@@ -366,6 +366,107 @@
 == examples/codec/qp.oro windows refused
    oro: examples/codec/qp.oro: in decode, line 37: `go/io`.Copy is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go/io` matched no file on the search path and this target provides no module go/io either, so every name from it is unbound. Check the path.
+== examples/crypto/dgst.oro go emitted 8757a81736b3b55fe68f028b98d274f6ff82079c9327fed2794b98ad67ee8a09
+== examples/crypto/dgst.oro browser refused
+   oro: examples/crypto/dgst.oro: in answer, line 93: `go/fmt`.Println is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/fmt` matched no file on the search path and this target provides no module go/fmt either, so every name from it is unbound. Check the path.
+== examples/crypto/dgst.oro java refused
+   oro: examples/crypto/dgst.oro: in answer, line 93: `go/fmt`.Println is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/fmt` matched no file on the search path and this target provides no module go/fmt either, so every name from it is unbound. Check the path.
+== examples/crypto/dgst.oro windows refused
+   oro: examples/crypto/dgst.oro: in answer, line 93: `go/fmt`.Println is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/fmt` matched no file on the search path and this target provides no module go/fmt either, so every name from it is unbound. Check the path.
+== examples/crypto/dsaverify.oro go emitted 8b732afdb594718505fb7b37501782c5369b42fa2c8bb6a87bbb143cd9e8c3bd
+   note: main: 12 operation(s) or conversion(s) in the unsigned word
+   note: main: 12 of 12 integer operations bounded; 0 of 0 loop(s) proven terminating
+== examples/crypto/dsaverify.oro browser refused
+   oro: examples/crypto/dsaverify.oro: in checked, line 62: `go/fmt`.Println is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/fmt` matched no file on the search path and this target provides no module go/fmt either, so every name from it is unbound. Check the path.
+== examples/crypto/dsaverify.oro java refused
+   oro: examples/crypto/dsaverify.oro: in checked, line 62: `go/fmt`.Println is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/fmt` matched no file on the search path and this target provides no module go/fmt either, so every name from it is unbound. Check the path.
+== examples/crypto/dsaverify.oro windows refused
+   oro: examples/crypto/dsaverify.oro: in checked, line 62: `go/fmt`.Println is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/fmt` matched no file on the search path and this target provides no module go/fmt either, so every name from it is unbound. Check the path.
+== examples/crypto/ecpub.oro go emitted b30987415c628f4e13aa83a2318030c959589b5859a6cf61ac38f8f6b7a822ea
+== examples/crypto/ecpub.oro browser refused
+   oro: examples/crypto/ecpub.oro: in curve, line 29: go.`==` is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go` matched no file on the search path and this target provides no module go either, so every name from it is unbound. Check the path.
+== examples/crypto/ecpub.oro java refused
+   oro: examples/crypto/ecpub.oro: in curve, line 29: go.`==` is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go` matched no file on the search path and this target provides no module go either, so every name from it is unbound. Check the path.
+== examples/crypto/ecpub.oro windows refused
+   oro: examples/crypto/ecpub.oro: in curve, line 29: go.`==` is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go` matched no file on the search path and this target provides no module go either, so every name from it is unbound. Check the path.
+== examples/crypto/etag.oro go emitted b0738fa53fc638d8b99163b64c3a70d07f4588714b380455bf32e1a03dcd95e5
+   note: main: 3 of 3 integer operations bounded; 3 of 3 loop(s) proven terminating
+== examples/crypto/etag.oro browser refused
+   oro: examples/crypto/etag.oro: in etag, line 55: `go/fmt`.Println is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/fmt` matched no file on the search path and this target provides no module go/fmt either, so every name from it is unbound. Check the path.
+== examples/crypto/etag.oro java refused
+   oro: examples/crypto/etag.oro: in etag, line 55: `go/fmt`.Println is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/fmt` matched no file on the search path and this target provides no module go/fmt either, so every name from it is unbound. Check the path.
+== examples/crypto/etag.oro windows refused
+   oro: examples/crypto/etag.oro: in etag, line 55: `go/fmt`.Println is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/fmt` matched no file on the search path and this target provides no module go/fmt either, so every name from it is unbound. Check the path.
+== examples/crypto/letter.oro go emitted fe9bee0bd662dc58980d3ad8867eccccec17753dad3c9380fe9cfc2f007f84ed
+   note: main: 1 of 1 integer operations bounded; 1 of 2 loop(s) proven terminating
+== examples/crypto/letter.oro browser refused
+   oro: examples/crypto/letter.oro: in info, line 41: go.bytes_of_string is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go` matched no file on the search path and this target provides no module go either, so every name from it is unbound. Check the path.
+== examples/crypto/letter.oro java refused
+   oro: examples/crypto/letter.oro: in info, line 41: go.bytes_of_string is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go` matched no file on the search path and this target provides no module go either, so every name from it is unbound. Check the path.
+== examples/crypto/letter.oro windows refused
+   oro: examples/crypto/letter.oro: in info, line 41: go.bytes_of_string is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go` matched no file on the search path and this target provides no module go either, so every name from it is unbound. Check the path.
+== examples/crypto/mkcert.oro go emitted 4e385176bc681fc2a7777234caabb816c3de02d0d8ee153fdf70f336cadb90a6
+   note: main: 9 operation(s) past every word and the double word, held exactly: mul; add; mul; add; mul; add; mul; add; n + 1
+   note: main: 2 operation(s) in arbitrary precision
+   note: main: 3 of 3 integer operations bounded; 1 of 1 loop(s) proven terminating
+== examples/crypto/mkcert.oro browser refused
+   oro: examples/crypto/mkcert.oro: in authority, line 93: `go/crypto/x509`.ParsePKCS8PrivateKey is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/crypto/x509` matched no file on the search path and this target provides no module go/crypto/x509 either, so every name from it is unbound. Check the path.
+== examples/crypto/mkcert.oro java refused
+   oro: examples/crypto/mkcert.oro: in authority, line 93: `go/crypto/x509`.ParsePKCS8PrivateKey is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/crypto/x509` matched no file on the search path and this target provides no module go/crypto/x509 either, so every name from it is unbound. Check the path.
+== examples/crypto/mkcert.oro windows refused
+   oro: examples/crypto/mkcert.oro: in authority, line 93: `go/crypto/x509`.ParsePKCS8PrivateKey is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/crypto/x509` matched no file on the search path and this target provides no module go/crypto/x509 either, so every name from it is unbound. Check the path.
+== examples/crypto/oldenc.oro go emitted f08d32ba979c4534996afd262674b1249214d5be5f1b54fb2f5b7faaca199f07
+   note: main: 6 of 6 integer operations bounded; 2 of 2 loop(s) proven terminating
+== examples/crypto/oldenc.oro browser refused
+   oro: examples/crypto/oldenc.oro: in block, line 90: `go/strings`.HasPrefix is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/strings` matched no file on the search path and this target provides no module go/strings either, so every name from it is unbound. Check the path.
+== examples/crypto/oldenc.oro java refused
+   oro: examples/crypto/oldenc.oro: in block, line 90: `go/strings`.HasPrefix is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/strings` matched no file on the search path and this target provides no module go/strings either, so every name from it is unbound. Check the path.
+== examples/crypto/oldenc.oro windows refused
+   oro: examples/crypto/oldenc.oro: in block, line 90: `go/strings`.HasPrefix is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/strings` matched no file on the search path and this target provides no module go/strings either, so every name from it is unbound. Check the path.
+== examples/crypto/seal.oro go emitted a1c828f05477b1a94fb53f6aaa6dd92638c7f93e444598a70da0abde36bfb32d
+   note: main: 1 of 1 integer operations bounded; 1 of 1 loop(s) proven terminating
+== examples/crypto/seal.oro browser refused
+   oro: examples/crypto/seal.oro: in failed, line 27: `go/fmt`.Fprintln is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/fmt` matched no file on the search path and this target provides no module go/fmt either, so every name from it is unbound. Check the path.
+== examples/crypto/seal.oro java refused
+   oro: examples/crypto/seal.oro: in failed, line 27: `go/fmt`.Fprintln is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/fmt` matched no file on the search path and this target provides no module go/fmt either, so every name from it is unbound. Check the path.
+== examples/crypto/seal.oro windows refused
+   oro: examples/crypto/seal.oro: in failed, line 27: `go/fmt`.Fprintln is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/fmt` matched no file on the search path and this target provides no module go/fmt either, so every name from it is unbound. Check the path.
+== examples/crypto/sha3log.oro go emitted 612ddbea734700a0bf1763be90802f676147b78f8988b1cc287249a85d3ec7c5
+   note: main: 3 operation(s) or conversion(s) in the unsigned word
+   note: main: 7 of 7 integer operations bounded; 1 of 1 loop(s) proven terminating
+== examples/crypto/sha3log.oro browser refused
+   oro: examples/crypto/sha3log.oro: in before, line 28: `go/os`.Stat is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/os` matched no file on the search path and this target provides no module go/os either, so every name from it is unbound. Check the path.
+== examples/crypto/sha3log.oro java refused
+   oro: examples/crypto/sha3log.oro: in before, line 28: `go/os`.Stat is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/os` matched no file on the search path and this target provides no module go/os either, so every name from it is unbound. Check the path.
+== examples/crypto/sha3log.oro windows refused
+   oro: examples/crypto/sha3log.oro: in before, line 28: `go/os`.Stat is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/os` matched no file on the search path and this target provides no module go/os either, so every name from it is unbound. Check the path.
 == examples/crypto/sig.oro go emitted e7b1b680340a8e8df944e8a9204d12193ac29351ffac76ebcc83f502acd515a1
    note: main: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
 == examples/crypto/sig.oro browser refused
@@ -388,6 +489,17 @@
 == examples/crypto/totp.oro windows refused
    oro: examples/crypto/totp.oro: in code, line 37: `go/hash/Hash`.Sum is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go/hash/Hash` matched no file on the search path and this target provides no module go/hash/Hash either, so every name from it is unbound. Check the path.
+== examples/db/migrate.oro go emitted ea94e0d6788203465033b2731f576e361d9f9bd6059a1c212cb226d2f94b12c6
+   note: main: 3 of 3 integer operations bounded; 1 of 1 loop(s) proven terminating
+== examples/db/migrate.oro browser refused
+   oro: examples/db/migrate.oro: in all, line 59: `go/strings`.HasSuffix is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/strings` matched no file on the search path and this target provides no module go/strings either, so every name from it is unbound. Check the path.
+== examples/db/migrate.oro java refused
+   oro: examples/db/migrate.oro: in all, line 59: `go/strings`.HasSuffix is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/strings` matched no file on the search path and this target provides no module go/strings either, so every name from it is unbound. Check the path.
+== examples/db/migrate.oro windows refused
+   oro: examples/db/migrate.oro: in all, line 59: `go/strings`.HasSuffix is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/strings` matched no file on the search path and this target provides no module go/strings either, so every name from it is unbound. Check the path.
 == examples/dot.oro go refused
    oro: examples/dot.oro: in `num/vec`.dot, line 23: `num/f64`.mul is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use num/f64` matched no file on the search path and this target provides no module num/f64 either, so every name from it is unbound. Check the path.
@@ -432,6 +544,106 @@
    note: parse: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
 == examples/errors/slots.oro windows emitted f4230478d4ef840a8d576836d2a96d6cc9cde175601f375560bb584e19e9a5d3
    note: parse: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
+== examples/gosrc/api.oro go emitted f96d8006adb2bab12d685603f0cd6c6ea46ee4f560892edad622231cfda96d6d
+   note: main: 5 of 5 integer operations bounded; 5 of 5 loop(s) proven terminating
+== examples/gosrc/api.oro browser refused
+   oro: examples/gosrc/api.oro: in check, line 80: `go/go/importer`.ForCompiler is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/go/importer` matched no file on the search path and this target provides no module go/go/importer either, so every name from it is unbound. Check the path.
+== examples/gosrc/api.oro java refused
+   oro: examples/gosrc/api.oro: in check, line 80: `go/go/importer`.ForCompiler is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/go/importer` matched no file on the search path and this target provides no module go/go/importer either, so every name from it is unbound. Check the path.
+== examples/gosrc/api.oro windows refused
+   oro: examples/gosrc/api.oro: in check, line 80: `go/go/importer`.ForCompiler is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/go/importer` matched no file on the search path and this target provides no module go/go/importer either, so every name from it is unbound. Check the path.
+== examples/gosrc/fmtcheck.oro go emitted a5eb5ba3d90b28661b91add815e12b1a3866846762961ba28db8515044415387
+   note: main: 4 of 4 integer operations bounded; 1 of 1 loop(s) proven terminating
+== examples/gosrc/fmtcheck.oro browser refused
+   oro: examples/gosrc/fmtcheck.oro: in fail, line 15: `go/fmt`.Fprintln is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/fmt` matched no file on the search path and this target provides no module go/fmt either, so every name from it is unbound. Check the path.
+== examples/gosrc/fmtcheck.oro java refused
+   oro: examples/gosrc/fmtcheck.oro: in fail, line 15: `go/fmt`.Fprintln is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/fmt` matched no file on the search path and this target provides no module go/fmt either, so every name from it is unbound. Check the path.
+== examples/gosrc/fmtcheck.oro windows refused
+   oro: examples/gosrc/fmtcheck.oro: in fail, line 15: `go/fmt`.Fprintln is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/fmt` matched no file on the search path and this target provides no module go/fmt either, so every name from it is unbound. Check the path.
+== examples/gosrc/godoc.oro go emitted 2860e6df257fe900147c943e2e607d535c0a2f0551e035d5b37445cb002b1c89
+   note: main: 7 of 7 integer operations bounded; 6 of 6 loop(s) proven terminating
+== examples/gosrc/godoc.oro browser refused
+   oro: examples/gosrc/godoc.oro: in funcs, line 45: `go/go/doc/Func`.Name is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/go/doc/Func` matched no file on the search path and this target provides no module go/go/doc/Func either, so every name from it is unbound. Check the path.
+== examples/gosrc/godoc.oro java refused
+   oro: examples/gosrc/godoc.oro: in funcs, line 45: `go/go/doc/Func`.Name is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/go/doc/Func` matched no file on the search path and this target provides no module go/go/doc/Func either, so every name from it is unbound. Check the path.
+== examples/gosrc/godoc.oro windows refused
+   oro: examples/gosrc/godoc.oro: in funcs, line 45: `go/go/doc/Func`.Name is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/go/doc/Func` matched no file on the search path and this target provides no module go/go/doc/Func either, so every name from it is unbound. Check the path.
+== examples/gosrc/imports.oro go emitted 881fa906004c4ea6ed953605cc1df49aedfbb60e1bfd015a6829dc6d084c45b6
+   note: main: 2 of 2 integer operations bounded; 2 of 2 loop(s) proven terminating
+== examples/gosrc/imports.oro browser refused
+   oro: examples/gosrc/imports.oro: in list, line 18: `go/fmt`.Println is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/fmt` matched no file on the search path and this target provides no module go/fmt either, so every name from it is unbound. Check the path.
+== examples/gosrc/imports.oro java refused
+   oro: examples/gosrc/imports.oro: in list, line 18: `go/fmt`.Println is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/fmt` matched no file on the search path and this target provides no module go/fmt either, so every name from it is unbound. Check the path.
+== examples/gosrc/imports.oro windows refused
+   oro: examples/gosrc/imports.oro: in list, line 18: `go/fmt`.Println is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/fmt` matched no file on the search path and this target provides no module go/fmt either, so every name from it is unbound. Check the path.
+== examples/gosrc/nodes.oro go emitted 4596fc131b76e9948126ac7480cdf17efe68a15eaf0500604603b6eae323adce
+   note: main: 3 of 3 integer operations bounded; 2 of 2 loop(s) proven terminating
+== examples/gosrc/nodes.oro browser refused
+   oro: examples/gosrc/nodes.oro: in main, line 50: `go/os`.Exit is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/os` matched no file on the search path and this target provides no module go/os either, so every name from it is unbound. Check the path.
+== examples/gosrc/nodes.oro java refused
+   oro: examples/gosrc/nodes.oro: in main, line 50: `go/os`.Exit is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/os` matched no file on the search path and this target provides no module go/os either, so every name from it is unbound. Check the path.
+== examples/gosrc/nodes.oro windows refused
+   oro: examples/gosrc/nodes.oro: in main, line 50: `go/os`.Exit is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/os` matched no file on the search path and this target provides no module go/os either, so every name from it is unbound. Check the path.
+== examples/gosrc/rpn.oro go emitted 6200be0e0b400cb73e11a985506bd32619a278c2b2dc222fcc280d59619ae0ca
+   note: main: 3 operation(s) or conversion(s) in the unsigned word
+   note: main: 8 of 8 integer operations bounded; 2 of 2 loop(s) proven terminating
+== examples/gosrc/rpn.oro browser refused
+   oro: examples/gosrc/rpn.oro: in apply, line 31: `go/go/constant`.BinaryOp is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/go/constant` matched no file on the search path and this target provides no module go/go/constant either, so every name from it is unbound. Check the path.
+== examples/gosrc/rpn.oro java refused
+   oro: examples/gosrc/rpn.oro: in apply, line 31: `go/go/constant`.BinaryOp is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/go/constant` matched no file on the search path and this target provides no module go/go/constant either, so every name from it is unbound. Check the path.
+== examples/gosrc/rpn.oro windows refused
+   oro: examples/gosrc/rpn.oro: in apply, line 31: `go/go/constant`.BinaryOp is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/go/constant` matched no file on the search path and this target provides no module go/go/constant either, so every name from it is unbound. Check the path.
+== examples/gosrc/tags.oro go emitted 4942fd41e4e6d40e0eff7c0a6bf39a1c24f43ac0ca93a21feb25c6570ddc7d09
+   note: main: 3 of 3 integer operations bounded; 3 of 3 loop(s) proven terminating
+== examples/gosrc/tags.oro browser refused
+   oro: examples/gosrc/tags.oro: in main, line 19: `go/bufio/Scanner`.Scan is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/bufio/Scanner` matched no file on the search path and this target provides no module go/bufio/Scanner either, so every name from it is unbound. Check the path.
+== examples/gosrc/tags.oro java refused
+   oro: examples/gosrc/tags.oro: in main, line 19: `go/bufio/Scanner`.Scan is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/bufio/Scanner` matched no file on the search path and this target provides no module go/bufio/Scanner either, so every name from it is unbound. Check the path.
+== examples/gosrc/tags.oro windows refused
+   oro: examples/gosrc/tags.oro: in main, line 19: `go/bufio/Scanner`.Scan is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/bufio/Scanner` matched no file on the search path and this target provides no module go/bufio/Scanner either, so every name from it is unbound. Check the path.
+== examples/gosrc/tokens.oro go emitted 5265e3d15e79fdd4fa2fb6e39c6d3ab78b6e686811dc59668b2e9d4310ff0165
+   note: main: 8 of 8 integer operations bounded; 4 of 4 loop(s) proven terminating
+== examples/gosrc/tokens.oro browser refused
+   oro: examples/gosrc/tokens.oro: in main, line 48: `go/os`.Exit is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/os` matched no file on the search path and this target provides no module go/os either, so every name from it is unbound. Check the path.
+== examples/gosrc/tokens.oro java refused
+   oro: examples/gosrc/tokens.oro: in main, line 48: `go/os`.Exit is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/os` matched no file on the search path and this target provides no module go/os either, so every name from it is unbound. Check the path.
+== examples/gosrc/tokens.oro windows refused
+   oro: examples/gosrc/tokens.oro: in main, line 48: `go/os`.Exit is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/os` matched no file on the search path and this target provides no module go/os either, so every name from it is unbound. Check the path.
+== examples/gosrc/undoc.oro go emitted cc71e7243609d0bb3fbfbf5aaf9bd09081ea38f3219ce20cf7a3725b6961ae24
+   note: main: 16 of 16 integer operations bounded; 4 of 4 loop(s) proven terminating
+== examples/gosrc/undoc.oro browser refused
+   oro: examples/gosrc/undoc.oro: in exported_type, line 55: go.as is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go` matched no file on the search path and this target provides no module go either, so every name from it is unbound. Check the path.
+== examples/gosrc/undoc.oro java refused
+   oro: examples/gosrc/undoc.oro: in exported_type, line 55: go.as is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go` matched no file on the search path and this target provides no module go either, so every name from it is unbound. Check the path.
+== examples/gosrc/undoc.oro windows refused
+   oro: examples/gosrc/undoc.oro: in exported_type, line 55: go.as is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go` matched no file on the search path and this target provides no module go either, so every name from it is unbound. Check the path.
 == examples/hash/crc32.oro go emitted ecf8eb07ad22c5c4bfbe2f417f6d1dcb5ed5002483109c7f36288d64821b5c62
    note: main: 12 of 12 integer operations bounded; 3 of 3 loop(s) proven terminating
 == examples/hash/crc32.oro browser refused
@@ -502,7 +714,40 @@
 == examples/hello.oro windows refused
    oro: examples/hello.oro: in main, line 19: `go/fmt`.Println is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go/fmt` matched no file on the search path and this target provides no module go/fmt either, so every name from it is unbound. Check the path.
-== examples/image/shrink.oro go emitted 1dc4d40df411d50dccca86fb8ad03b67fc742d8b4020336c5d8cd9b1a16082c8
+== examples/image/avatar.oro go emitted b22921c9724cfd74400162ef1d5109088c7264db7e1755dfefdb9f70e4dbd171
+   note: main: 31 of 31 integer operations bounded; 3 of 3 loop(s) proven terminating
+== examples/image/avatar.oro browser refused
+   oro: examples/image/avatar.oro: in avatar, line 72: `go/image/draw`.DrawMask is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/image/draw` matched no file on the search path and this target provides no module go/image/draw either, so every name from it is unbound. Check the path.
+== examples/image/avatar.oro java refused
+   oro: examples/image/avatar.oro: in avatar, line 72: `go/image/draw`.DrawMask is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/image/draw` matched no file on the search path and this target provides no module go/image/draw either, so every name from it is unbound. Check the path.
+== examples/image/avatar.oro windows refused
+   oro: examples/image/avatar.oro: in avatar, line 72: `go/image/draw`.DrawMask is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/image/draw` matched no file on the search path and this target provides no module go/image/draw either, so every name from it is unbound. Check the path.
+== examples/image/flipbook.oro go emitted 65d0eb63a1e9b2c89ecac4787d32e50a977a17dafc97b3a55d6499d1b05a0dcf
+   note: main: 8 of 8 integer operations bounded; 3 of 3 loop(s) proven terminating
+== examples/image/flipbook.oro browser refused
+   oro: examples/image/flipbook.oro: in colours, line 39: `go/image/color`.PaletteOf is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/image/color` matched no file on the search path and this target provides no module go/image/color either, so every name from it is unbound. Check the path.
+== examples/image/flipbook.oro java refused
+   oro: examples/image/flipbook.oro: in colours, line 39: `go/image/color`.PaletteOf is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/image/color` matched no file on the search path and this target provides no module go/image/color either, so every name from it is unbound. Check the path.
+== examples/image/flipbook.oro windows refused
+   oro: examples/image/flipbook.oro: in colours, line 39: `go/image/color`.PaletteOf is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/image/color` matched no file on the search path and this target provides no module go/image/color either, so every name from it is unbound. Check the path.
+== examples/image/levels.oro go emitted 8e11150d1033e231fab9c8db48b2b33d247afaf142237db0ba6e2ad7670da131
+   note: main: 26 of 26 integer operations bounded; 5 of 5 loop(s) proven terminating
+== examples/image/levels.oro browser refused
+   oro: examples/image/levels.oro: in main, line 64: `go/os`.Exit is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/os` matched no file on the search path and this target provides no module go/os either, so every name from it is unbound. Check the path.
+== examples/image/levels.oro java refused
+   oro: examples/image/levels.oro: in main, line 64: `go/os`.Exit is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/os` matched no file on the search path and this target provides no module go/os either, so every name from it is unbound. Check the path.
+== examples/image/levels.oro windows refused
+   oro: examples/image/levels.oro: in main, line 64: `go/os`.Exit is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/os` matched no file on the search path and this target provides no module go/os either, so every name from it is unbound. Check the path.
+== examples/image/shrink.oro go emitted 03ebff0230ea40dd1f7309098f410a9dc27ad63fe9c6c454903373114da1620f
    note: main: 38 of 38 integer operations bounded; 4 of 4 loop(s) proven terminating
 == examples/image/shrink.oro browser refused
    oro: examples/image/shrink.oro: in main, line 94: `go/os`.Exit is not bound — it is not a parameter, not a definition, and not a primitive on this target
@@ -646,6 +891,17 @@
 == examples/io/gz.oro windows refused
    oro: examples/io/gz.oro: in compress, line 23: `go/io`.Copy is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go/io` matched no file on the search path and this target provides no module go/io either, so every name from it is unbound. Check the path.
+== examples/io/gzkeep.oro go emitted 19340183849a7b4d202905c94d0eba7b6f63862466d8e61e8825bc09da663b87
+   note: main: 2 of 2 integer operations bounded; 0 of 0 loop(s) proven terminating
+== examples/io/gzkeep.oro browser refused
+   oro: examples/io/gzkeep.oro: in copied, line 31: `go/io`.Copy is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/io` matched no file on the search path and this target provides no module go/io either, so every name from it is unbound. Check the path.
+== examples/io/gzkeep.oro java refused
+   oro: examples/io/gzkeep.oro: in copied, line 31: `go/io`.Copy is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/io` matched no file on the search path and this target provides no module go/io either, so every name from it is unbound. Check the path.
+== examples/io/gzkeep.oro windows refused
+   oro: examples/io/gzkeep.oro: in copied, line 31: `go/io`.Copy is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/io` matched no file on the search path and this target provides no module go/io either, so every name from it is unbound. Check the path.
 == examples/io/jsonfmt.oro go emitted 9cd01ce88a302154642169eb0911037d52b9a604f5ae0fc8aec93deaf9d3d8b7
    note: main: 63 of 63 integer operations bounded; 6 of 6 loop(s) proven terminating
 == examples/io/jsonfmt.oro browser refused
@@ -665,6 +921,16 @@
      `use go/os` matched no file on the search path and this target provides no module go/os either, so every name from it is unbound. Check the path.
 == examples/io/lc.oro windows refused
    oro: examples/io/lc.oro: in main, line 29: `go/os`.Exit is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/os` matched no file on the search path and this target provides no module go/os either, so every name from it is unbound. Check the path.
+== examples/io/objects.oro go emitted 01f3ab42ad0452dbf8c15f3706bcc057213f97e1e5f7874c23b0b5e8a5f69ffc
+== examples/io/objects.oro browser refused
+   oro: examples/io/objects.oro: in file, line 60: `go/os`.Open is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/os` matched no file on the search path and this target provides no module go/os either, so every name from it is unbound. Check the path.
+== examples/io/objects.oro java refused
+   oro: examples/io/objects.oro: in file, line 60: `go/os`.Open is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/os` matched no file on the search path and this target provides no module go/os either, so every name from it is unbound. Check the path.
+== examples/io/objects.oro windows refused
+   oro: examples/io/objects.oro: in file, line 60: `go/os`.Open is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go/os` matched no file on the search path and this target provides no module go/os either, so every name from it is unbound. Check the path.
 == examples/io/roundtrip.oro go emitted 01e71c00eafc9bf1f27d674bb1cdd141f0f4f9c219389e8f0f63900e482a68ec
    note: main: 6 of 6 integer operations bounded; 0 of 0 loop(s) proven terminating
@@ -694,6 +960,17 @@
 == examples/json/jget.oro windows refused
    oro: examples/json/jget.oro: in chosen, line 93: `go/encoding/json/Decoder`.More is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go/encoding/json/Decoder` matched no file on the search path and this target provides no module go/encoding/json/Decoder either, so every name from it is unbound. Check the path.
+== examples/json/jlint.oro go emitted 0550ac28ed9119eb981335917dd3e073b80f3a23cd720008c35497ea75e4dd0d
+   note: main: 10 of 10 integer operations bounded; 3 of 3 loop(s) proven terminating
+== examples/json/jlint.oro browser refused
+   oro: examples/json/jlint.oro: in main, line 64: `go/os`.Exit is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/os` matched no file on the search path and this target provides no module go/os either, so every name from it is unbound. Check the path.
+== examples/json/jlint.oro java refused
+   oro: examples/json/jlint.oro: in main, line 64: `go/os`.Exit is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/os` matched no file on the search path and this target provides no module go/os either, so every name from it is unbound. Check the path.
+== examples/json/jlint.oro windows refused
+   oro: examples/json/jlint.oro: in main, line 64: `go/os`.Exit is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/os` matched no file on the search path and this target provides no module go/os either, so every name from it is unbound. Check the path.
 == examples/json/peg.oro go emitted 56b945bd5b2d0affebe927f2bacf1d36b47bb4987804a3febaf9e90b61107a2a
    note: parse: 64 of 64 integer operations bounded; 4 of 5 loop(s) proven terminating
 == examples/json/peg.oro browser emitted b4acbf9dc1bd5c3dc37407c4a4f02de6adcbcf389884265453755afbb9e510c1
@@ -702,6 +979,17 @@
    note: parse: 64 of 64 integer operations bounded; 4 of 5 loop(s) proven terminating
 == examples/json/peg.oro windows emitted b6516ba1a7f757dc36625e85928265592f3952dd0bcdc90a045e93a50e9f718c
    note: parse: 64 of 64 integer operations bounded; 4 of 5 loop(s) proven terminating
+== examples/json/redact.oro go emitted 666701fa463903137ace3e48106dde140e896e8ab84262f4ce509d9257f5909a
+   note: main: 2 of 2 integer operations bounded; 0 of 1 loop(s) proven terminating
+== examples/json/redact.oro browser refused
+   oro: examples/json/redact.oro: in main, line 76: `go/os`.Exit is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/os` matched no file on the search path and this target provides no module go/os either, so every name from it is unbound. Check the path.
+== examples/json/redact.oro java refused
+   oro: examples/json/redact.oro: in main, line 76: `go/os`.Exit is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/os` matched no file on the search path and this target provides no module go/os either, so every name from it is unbound. Check the path.
+== examples/json/redact.oro windows refused
+   oro: examples/json/redact.oro: in main, line 76: `go/os`.Exit is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/os` matched no file on the search path and this target provides no module go/os either, so every name from it is unbound. Check the path.
 == examples/json/tokenize.oro go emitted 9ee8d119b2bb5a057385f17e8fc419b1049187860aff8bf065f1a3449735769d
    note: tokens: 28 of 28 integer operations bounded; 3 of 3 loop(s) proven terminating
    note: run: 0 of 0 integer operations bounded; 0 of 0 loop(s) proven terminating
@@ -761,6 +1049,17 @@
 == examples/lines/ages.oro windows refused
    oro: examples/lines/ages.oro: in main, line 78: `go/os`.Exit is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go/os` matched no file on the search path and this target provides no module go/os either, so every name from it is unbound. Check the path.
+== examples/lines/burst.oro go emitted 597452fb97b02dbe0cbbc944a6c7396449ab6729c03c7c42a8961e9f6742ae76
+   note: main: 6 of 6 integer operations bounded; 3 of 3 loop(s) proven terminating
+== examples/lines/burst.oro browser refused
+   oro: examples/lines/burst.oro: in count, line 26: go.`==` is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go` matched no file on the search path and this target provides no module go either, so every name from it is unbound. Check the path.
+== examples/lines/burst.oro java refused
+   oro: examples/lines/burst.oro: in count, line 26: go.`==` is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go` matched no file on the search path and this target provides no module go either, so every name from it is unbound. Check the path.
+== examples/lines/burst.oro windows refused
+   oro: examples/lines/burst.oro: in count, line 26: go.`==` is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go` matched no file on the search path and this target provides no module go either, so every name from it is unbound. Check the path.
 == examples/lines/byhour.oro go emitted 05daca738dad7cc267a669aeb562653b471948dd13dde0767182835b2e9be55f
    note: main: 1 operation(s) or conversion(s) in the unsigned word
    note: main: 25 of 25 integer operations bounded; 7 of 7 loop(s) proven terminating
@@ -784,6 +1083,17 @@
 == examples/lines/csvcut.oro windows refused
    oro: examples/lines/csvcut.oro: in column, line 36: `go/strconv`.Atoi is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go/strconv` matched no file on the search path and this target provides no module go/strconv either, so every name from it is unbound. Check the path.
+== examples/lines/distinct.oro go emitted 230524a953ccc2fa771d70aa1a87478df30b31a22682b1085e8543e90b4430e6
+   note: main: 1 of 1 integer operations bounded; 1 of 1 loop(s) proven terminating
+== examples/lines/distinct.oro browser refused
+   oro: examples/lines/distinct.oro: in main, line 51: `go/os`.Exit is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/os` matched no file on the search path and this target provides no module go/os either, so every name from it is unbound. Check the path.
+== examples/lines/distinct.oro java refused
+   oro: examples/lines/distinct.oro: in main, line 51: `go/os`.Exit is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/os` matched no file on the search path and this target provides no module go/os either, so every name from it is unbound. Check the path.
+== examples/lines/distinct.oro windows refused
+   oro: examples/lines/distinct.oro: in main, line 51: `go/os`.Exit is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/os` matched no file on the search path and this target provides no module go/os either, so every name from it is unbound. Check the path.
 == examples/lines/grep.oro go emitted 96a84997a34c915bc8543763fc3b2137ad61dc4adec4f23f5dc2294963cd1472
    note: main: 11 of 11 integer operations bounded; 3 of 3 loop(s) proven terminating
 == examples/lines/grep.oro browser refused
@@ -806,6 +1116,19 @@
 == examples/lines/head.oro windows refused
    oro: examples/lines/head.oro: in fail, line 23: `go/fmt`.Fprintln is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go/fmt` matched no file on the search path and this target provides no module go/fmt either, so every name from it is unbound. Check the path.
+== examples/lines/hours.oro go emitted 61dfed4d8814bed7d7fd587dd7e43f0c454ec49855b4ca787d3099d33d87a78b
+   note: main: 4 operation(s) past every word and the double word, held exactly: total + `…`; k + 1; k + 1; d / b
+   note: main: 5 operation(s) in arbitrary precision
+   note: main: 6 of 6 integer operations bounded; 0 of 1 loop(s) proven terminating
+== examples/lines/hours.oro browser refused
+   oro: examples/lines/hours.oro: in add, line 58: `go/flag/FlagSet`.Parse is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/flag/FlagSet` matched no file on the search path and this target provides no module go/flag/FlagSet either, so every name from it is unbound. Check the path.
+== examples/lines/hours.oro java refused
+   oro: examples/lines/hours.oro: in add, line 58: `go/flag/FlagSet`.Parse is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/flag/FlagSet` matched no file on the search path and this target provides no module go/flag/FlagSet either, so every name from it is unbound. Check the path.
+== examples/lines/hours.oro windows refused
+   oro: examples/lines/hours.oro: in add, line 58: `go/flag/FlagSet`.Parse is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/flag/FlagSet` matched no file on the search path and this target provides no module go/flag/FlagSet either, so every name from it is unbound. Check the path.
 == examples/lines/lines.oro go emitted 6f828b4dcc60e5e913d3334c0d92f22b1b5784d7ddcd4a5bd8d09403d3ef7383
    note: main: 5 of 5 integer operations bounded; 1 of 1 loop(s) proven terminating
 == examples/lines/lines.oro browser refused
@@ -839,6 +1162,29 @@
 == examples/lines/occur.oro windows refused
    oro: examples/lines/occur.oro: in main, line 70: `go/os`.Exit is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go/os` matched no file on the search path and this target provides no module go/os either, so every name from it is unbound. Check the path.
+== examples/lines/places.oro go emitted d3b23241bcd293fa73527bc431aa97b99cde9f984d0ba2d66aa395d630bef339
+   note: main: 18 operation(s) or conversion(s) in the unsigned word
+   note: main: 11 of 11 integer operations bounded; 3 of 3 loop(s) proven terminating
+== examples/lines/places.oro browser refused
+   oro: examples/lines/places.oro: in main, line 46: `go/os`.Exit is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/os` matched no file on the search path and this target provides no module go/os either, so every name from it is unbound. Check the path.
+== examples/lines/places.oro java refused
+   oro: examples/lines/places.oro: in main, line 46: `go/os`.Exit is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/os` matched no file on the search path and this target provides no module go/os either, so every name from it is unbound. Check the path.
+== examples/lines/places.oro windows refused
+   oro: examples/lines/places.oro: in main, line 46: `go/os`.Exit is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/os` matched no file on the search path and this target provides no module go/os either, so every name from it is unbound. Check the path.
+== examples/lines/samelines.oro go emitted afef291509df03af00eb62dc664c35bfaf901cd58498d56baa482ccabe4b28da
+   note: main: 3 of 3 integer operations bounded; 2 of 3 loop(s) proven terminating
+== examples/lines/samelines.oro browser refused
+   oro: examples/lines/samelines.oro: in bag, line 41: `go/bufio/Scanner`.Scan is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/bufio/Scanner` matched no file on the search path and this target provides no module go/bufio/Scanner either, so every name from it is unbound. Check the path.
+== examples/lines/samelines.oro java refused
+   oro: examples/lines/samelines.oro: in bag, line 41: `go/bufio/Scanner`.Scan is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/bufio/Scanner` matched no file on the search path and this target provides no module go/bufio/Scanner either, so every name from it is unbound. Check the path.
+== examples/lines/samelines.oro windows refused
+   oro: examples/lines/samelines.oro: in bag, line 41: `go/bufio/Scanner`.Scan is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/bufio/Scanner` matched no file on the search path and this target provides no module go/bufio/Scanner either, so every name from it is unbound. Check the path.
 == examples/lines/shape.oro go emitted e522940d71806dfba96590e59ee80492f3b52b23462bfcb743feaf16d16f0986
    note: main: 4 of 4 integer operations bounded; 0 of 1 loop(s) proven terminating
 == examples/lines/shape.oro browser refused
@@ -850,6 +1196,30 @@
 == examples/lines/shape.oro windows refused
    oro: examples/lines/shape.oro: in ending, line 70: `go/errors`.Is is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go/errors` matched no file on the search path and this target provides no module go/errors either, so every name from it is unbound. Check the path.
+== examples/lines/uuids.oro go emitted 3ea6d52a496b681626fc2d618de95a6587223d468f1f79fd1b1f797a39545794
+   note: main: 2 operation(s) past every word and the double word, held exactly: n + 1; n + 1
+   note: main: 2 operation(s) in arbitrary precision
+   note: main: 0 of 0 integer operations bounded; 0 of 1 loop(s) proven terminating
+== examples/lines/uuids.oro browser refused
+   oro: examples/lines/uuids.oro: in line, line 21: `go/uuid/UUID`.AppendText is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/uuid/UUID` matched no file on the search path and this target provides no module go/uuid/UUID either, so every name from it is unbound. Check the path.
+== examples/lines/uuids.oro java refused
+   oro: examples/lines/uuids.oro: in line, line 21: `go/uuid/UUID`.AppendText is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/uuid/UUID` matched no file on the search path and this target provides no module go/uuid/UUID either, so every name from it is unbound. Check the path.
+== examples/lines/uuids.oro windows refused
+   oro: examples/lines/uuids.oro: in line, line 21: `go/uuid/UUID`.AppendText is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/uuid/UUID` matched no file on the search path and this target provides no module go/uuid/UUID either, so every name from it is unbound. Check the path.
+== examples/lines/wide.oro go emitted ce80a5e920744b8670df3b1272ab561436f1274266ff0fd2bc428848d7a96492
+   note: main: 2 of 2 integer operations bounded; 1 of 1 loop(s) proven terminating
+== examples/lines/wide.oro browser refused
+   oro: examples/lines/wide.oro: in fail, line 16: `go/fmt`.Fprintln is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/fmt` matched no file on the search path and this target provides no module go/fmt either, so every name from it is unbound. Check the path.
+== examples/lines/wide.oro java refused
+   oro: examples/lines/wide.oro: in fail, line 16: `go/fmt`.Fprintln is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/fmt` matched no file on the search path and this target provides no module go/fmt either, so every name from it is unbound. Check the path.
+== examples/lines/wide.oro windows refused
+   oro: examples/lines/wide.oro: in fail, line 16: `go/fmt`.Fprintln is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/fmt` matched no file on the search path and this target provides no module go/fmt either, so every name from it is unbound. Check the path.
 == examples/logic/anagram.oro go emitted 07dac46170630af5bd76fc80a71f24c9136b845c3f3800e2d238ee76e1d51bf3
    note: main: 15 of 15 integer operations bounded; 5 of 5 loop(s) proven terminating
 == examples/logic/anagram.oro browser emitted c942badcdd8e91cd4db34e415848c475d35405e4896c9210a8f3c3684a52c8e1
@@ -995,6 +1365,17 @@
      `use windows/winuser` matched no file on the search path and this target provides no module windows/winuser either, so every name from it is unbound. Check the path.
 == examples/logic/windowtext.oro windows emitted 55414c2f663b4cc7dc46938ae629c1ea2f0eaf279f51ac54f9a4116905ffd4f9
    note: main: 2 of 2 integer operations bounded; 3 of 3 loop(s) proven terminating
+== examples/mail/attach.oro go emitted 23adb2a7d39d697bb864abdbbb86d197ae0a1f0d9eab52e12aaf763dc9878ffc
+   note: main: 1 of 1 integer operations bounded; 1 of 2 loop(s) proven terminating
+== examples/mail/attach.oro browser refused
+   oro: examples/mail/attach.oro: in attached, line 67: `go/os`.Open is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/os` matched no file on the search path and this target provides no module go/os either, so every name from it is unbound. Check the path.
+== examples/mail/attach.oro java refused
+   oro: examples/mail/attach.oro: in attached, line 67: `go/os`.Open is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/os` matched no file on the search path and this target provides no module go/os either, so every name from it is unbound. Check the path.
+== examples/mail/attach.oro windows refused
+   oro: examples/mail/attach.oro: in attached, line 67: `go/os`.Open is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/os` matched no file on the search path and this target provides no module go/os either, so every name from it is unbound. Check the path.
 == examples/mail/mailhdr.oro go emitted f6469fafcc46f0979536ac2f10c05f8c76ca5d7d6be50b7d96d243c8e7cb26fa
    note: main: 3 of 3 integer operations bounded; 0 of 0 loop(s) proven terminating
 == examples/mail/mailhdr.oro browser refused
@@ -1006,6 +1387,17 @@
 == examples/mail/mailhdr.oro windows refused
    oro: examples/mail/mailhdr.oro: in addresses, line 29: `go/net/mail/Header`.AddressList is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go/net/mail/Header` matched no file on the search path and this target provides no module go/net/mail/Header either, so every name from it is unbound. Check the path.
+== examples/mail/parts.oro go emitted 58a4e92c9bfae04e6e2d95d45942b095ac8d6ec5f775555d84c0939db52dc5d0
+   note: main: 8 of 8 integer operations bounded; 1 of 2 loop(s) proven terminating
+== examples/mail/parts.oro browser refused
+   oro: examples/mail/parts.oro: in content, line 63: `go/io`.Copy is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/io` matched no file on the search path and this target provides no module go/io either, so every name from it is unbound. Check the path.
+== examples/mail/parts.oro java refused
+   oro: examples/mail/parts.oro: in content, line 63: `go/io`.Copy is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/io` matched no file on the search path and this target provides no module go/io either, so every name from it is unbound. Check the path.
+== examples/mail/parts.oro windows refused
+   oro: examples/mail/parts.oro: in content, line 63: `go/io`.Copy is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/io` matched no file on the search path and this target provides no module go/io either, so every name from it is unbound. Check the path.
 == examples/map/catalan.oro go emitted 24807a7d9aebfd5f6e6b1676b143bea5ad18741759ab4749a559543eae960b25
    note: main: 2 operation(s) past every word and the double word, held exactly: a * b; s + a * b
    note: main: 2 operation(s) in arbitrary precision
@@ -1150,6 +1542,17 @@
    note: dot: 1 of 1 integer operations bounded; 1 of 1 loop(s) proven terminating
 == examples/native/dot.oro windows emitted 962f237b3e7d87019e16fe8991168492d8b426df8798a9ebe461b915654ff812
    note: dot: 1 of 1 integer operations bounded; 1 of 1 loop(s) proven terminating
+== examples/native/dpi-win.oro go refused
+   oro: examples/native/dpi-win.oro: in main, line 19: `windows/winuser`.GetDC is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use windows/winuser` matched no file on the search path and this target provides no module windows/winuser either, so every name from it is unbound. Check the path.
+== examples/native/dpi-win.oro browser refused
+   oro: examples/native/dpi-win.oro: in main, line 19: `windows/winuser`.GetDC is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use windows/winuser` matched no file on the search path and this target provides no module windows/winuser either, so every name from it is unbound. Check the path.
+== examples/native/dpi-win.oro java refused
+   oro: examples/native/dpi-win.oro: in main, line 19: `windows/winuser`.GetDC is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use windows/winuser` matched no file on the search path and this target provides no module windows/winuser either, so every name from it is unbound. Check the path.
+== examples/native/dpi-win.oro windows emitted f2bb38e4ddb8584cebe298f859ffe97911bdb652b2762c86ab21bb7077502d1e
+   note: main: 1 of 1 integer operations bounded; 6 of 6 loop(s) proven terminating
 == examples/native/filter-go.oro go emitted 01a496cea50a0a6939f83ba66efbbdfc1edb9926eeb3cdf642a2fd45f3889fe8
    note: sum-positive: 1 of 1 integer operations bounded; 1 of 1 loop(s) proven terminating
 == examples/native/filter-go.oro browser refused
@@ -1456,6 +1859,115 @@
    note: wordcount: 11 of 11 integer operations bounded; 3 of 3 loop(s) proven terminating
 == examples/native/wordcount-win.oro windows emitted 9005239c90ea161768d0515a4b8fff60eca0f561575e7b67c45a47c92e73288c
    note: wordcount: 11 of 11 integer operations bounded; 28 of 28 loop(s) proven terminating
+== examples/net/callrpc.oro go emitted bc923e1f0d6e5554371152d26aae7d936869c342427d6adca0069cba3b9befd7
+== examples/net/callrpc.oro browser refused
+   oro: examples/net/callrpc.oro: in call, line 28: `go/encoding/json`.Unmarshal is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/encoding/json` matched no file on the search path and this target provides no module go/encoding/json either, so every name from it is unbound. Check the path.
+== examples/net/callrpc.oro java refused
+   oro: examples/net/callrpc.oro: in call, line 28: `go/encoding/json`.Unmarshal is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/encoding/json` matched no file on the search path and this target provides no module go/encoding/json either, so every name from it is unbound. Check the path.
+== examples/net/callrpc.oro windows refused
+   oro: examples/net/callrpc.oro: in call, line 28: `go/encoding/json`.Unmarshal is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/encoding/json` matched no file on the search path and this target provides no module go/encoding/json either, so every name from it is unbound. Check the path.
+== examples/net/fetch.oro go emitted e70c8d9088f650f26934af1a4ac1439f575e80f6591b6d52274d6c71a6d197dc
+   note: main: 2 of 2 integer operations bounded; 0 of 0 loop(s) proven terminating
+== examples/net/fetch.oro browser refused
+   oro: examples/net/fetch.oro: in answer, line 51: `go/net/http/Client`.Do is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/net/http/Client` matched no file on the search path and this target provides no module go/net/http/Client either, so every name from it is unbound. Check the path.
+== examples/net/fetch.oro java refused
+   oro: examples/net/fetch.oro: in answer, line 51: `go/net/http/Client`.Do is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/net/http/Client` matched no file on the search path and this target provides no module go/net/http/Client either, so every name from it is unbound. Check the path.
+== examples/net/fetch.oro windows refused
+   oro: examples/net/fetch.oro: in answer, line 51: `go/net/http/Client`.Do is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/net/http/Client` matched no file on the search path and this target provides no module go/net/http/Client either, so every name from it is unbound. Check the path.
+== examples/net/lookup.oro go emitted 2d8f7ff68b7a0b62ec6a2bac277dd64b13217c92326489360199d27a64c92277
+   note: main: 2 of 2 integer operations bounded; 1 of 1 loop(s) proven terminating
+== examples/net/lookup.oro browser refused
+   oro: examples/net/lookup.oro: in find, line 38: `go/os`.Open is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/os` matched no file on the search path and this target provides no module go/os either, so every name from it is unbound. Check the path.
+== examples/net/lookup.oro java refused
+   oro: examples/net/lookup.oro: in find, line 38: `go/os`.Open is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/os` matched no file on the search path and this target provides no module go/os either, so every name from it is unbound. Check the path.
+== examples/net/lookup.oro windows refused
+   oro: examples/net/lookup.oro: in find, line 38: `go/os`.Open is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/os` matched no file on the search path and this target provides no module go/os either, so every name from it is unbound. Check the path.
+== examples/net/proxy.oro go emitted 8bd5e74a179bd0d90b0043dad6a289d996f19b21651351e5975890a26d1c975f
+   note: main: 2 of 2 integer operations bounded; 0 of 0 loop(s) proven terminating
+== examples/net/proxy.oro browser refused
+   oro: examples/net/proxy.oro: in main, line 52: `go/net/url`.Parse is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/net/url` matched no file on the search path and this target provides no module go/net/url either, so every name from it is unbound. Check the path.
+== examples/net/proxy.oro java refused
+   oro: examples/net/proxy.oro: in main, line 52: `go/net/url`.Parse is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/net/url` matched no file on the search path and this target provides no module go/net/url either, so every name from it is unbound. Check the path.
+== examples/net/proxy.oro windows refused
+   oro: examples/net/proxy.oro: in main, line 52: `go/net/url`.Parse is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/net/url` matched no file on the search path and this target provides no module go/net/url either, so every name from it is unbound. Check the path.
+== examples/net/replay.oro go emitted 7fba013ff9a712c96e00e06c30da9799d880deee8b265616d271e26304cf03bc
+   note: main: 2 of 2 integer operations bounded; 1 of 1 loop(s) proven terminating
+== examples/net/replay.oro browser refused
+   oro: examples/net/replay.oro: in main, line 74: `go/net/url`.Parse is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/net/url` matched no file on the search path and this target provides no module go/net/url either, so every name from it is unbound. Check the path.
+== examples/net/replay.oro java refused
+   oro: examples/net/replay.oro: in main, line 74: `go/net/url`.Parse is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/net/url` matched no file on the search path and this target provides no module go/net/url either, so every name from it is unbound. Check the path.
+== examples/net/replay.oro windows refused
+   oro: examples/net/replay.oro: in main, line 74: `go/net/url`.Parse is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/net/url` matched no file on the search path and this target provides no module go/net/url either, so every name from it is unbound. Check the path.
+== examples/net/sendmail.oro go emitted 3d41cbab00d924d7c850cd6760c9f568253eec105a195bb57e5e0ec5df3f8bdc
+   note: main: 5 of 5 integer operations bounded; 1 of 1 loop(s) proven terminating
+== examples/net/sendmail.oro browser refused
+   oro: examples/net/sendmail.oro: in limit, line 29: `go/net/smtp/Client`.Extension is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/net/smtp/Client` matched no file on the search path and this target provides no module go/net/smtp/Client either, so every name from it is unbound. Check the path.
+== examples/net/sendmail.oro java refused
+   oro: examples/net/sendmail.oro: in limit, line 29: `go/net/smtp/Client`.Extension is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/net/smtp/Client` matched no file on the search path and this target provides no module go/net/smtp/Client either, so every name from it is unbound. Check the path.
+== examples/net/sendmail.oro windows refused
+   oro: examples/net/sendmail.oro: in limit, line 29: `go/net/smtp/Client`.Extension is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/net/smtp/Client` matched no file on the search path and this target provides no module go/net/smtp/Client either, so every name from it is unbound. Check the path.
+== examples/net/serve.oro go emitted 1bdc3aed15bfa14054034bd81c1b6534514af27c418efab9113579e1ccbbe280
+   note: main: 2 of 2 integer operations bounded; 0 of 0 loop(s) proven terminating
+== examples/net/serve.oro browser refused
+   oro: examples/net/serve.oro: in main, line 41: `go/flag`.NArg is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/flag` matched no file on the search path and this target provides no module go/flag either, so every name from it is unbound. Check the path.
+== examples/net/serve.oro java refused
+   oro: examples/net/serve.oro: in main, line 41: `go/flag`.NArg is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/flag` matched no file on the search path and this target provides no module go/flag either, so every name from it is unbound. Check the path.
+== examples/net/serve.oro windows refused
+   oro: examples/net/serve.oro: in main, line 41: `go/flag`.NArg is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/flag` matched no file on the search path and this target provides no module go/flag either, so every name from it is unbound. Check the path.
+== examples/net/site.oro go emitted 309d6e46c4538a98d39c1ea211829414ec9ae836b715db52b61b4c2ddada6859
+   note: main: 1 of 1 integer operations bounded; 1 of 1 loop(s) proven terminating
+== examples/net/site.oro browser refused
+   oro: examples/net/site.oro: in ask, line 34: `go/io`.Copy is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/io` matched no file on the search path and this target provides no module go/io either, so every name from it is unbound. Check the path.
+== examples/net/site.oro java refused
+   oro: examples/net/site.oro: in ask, line 34: `go/io`.Copy is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/io` matched no file on the search path and this target provides no module go/io either, so every name from it is unbound. Check the path.
+== examples/net/site.oro windows refused
+   oro: examples/net/site.oro: in ask, line 34: `go/io`.Copy is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/io` matched no file on the search path and this target provides no module go/io either, so every name from it is unbound. Check the path.
+== examples/net/tcpmap.oro go emitted 9c89fef6b813ae3334c3baf4efc17e7313d0efe32cb818677f0b2f7734e996af
+   note: main: 4 of 4 integer operations bounded; 3 of 3 loop(s) proven terminating
+== examples/net/tcpmap.oro browser refused
+   oro: examples/net/tcpmap.oro: in accept, line 94: `go/net/Listener`.Accept is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/net/Listener` matched no file on the search path and this target provides no module go/net/Listener either, so every name from it is unbound. Check the path.
+== examples/net/tcpmap.oro java refused
+   oro: examples/net/tcpmap.oro: in accept, line 94: `go/net/Listener`.Accept is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/net/Listener` matched no file on the search path and this target provides no module go/net/Listener either, so every name from it is unbound. Check the path.
+== examples/net/tcpmap.oro windows refused
+   oro: examples/net/tcpmap.oro: in accept, line 94: `go/net/Listener`.Accept is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/net/Listener` matched no file on the search path and this target provides no module go/net/Listener either, so every name from it is unbound. Check the path.
+== examples/net/tlscat.oro go emitted b26f9bbec1882daf4e0174e3b148decf8bd8a5789e827688f80edf279fe8ee9d
+   note: main: 1 of 1 integer operations bounded; 1 of 1 loop(s) proven terminating
+== examples/net/tlscat.oro browser refused
+   oro: examples/net/tlscat.oro: in client, line 40: `go/os`.ReadFile is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/os` matched no file on the search path and this target provides no module go/os either, so every name from it is unbound. Check the path.
+== examples/net/tlscat.oro java refused
+   oro: examples/net/tlscat.oro: in client, line 40: `go/os`.ReadFile is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/os` matched no file on the search path and this target provides no module go/os either, so every name from it is unbound. Check the path.
+== examples/net/tlscat.oro windows refused
+   oro: examples/net/tlscat.oro: in client, line 40: `go/os`.ReadFile is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/os` matched no file on the search path and this target provides no module go/os either, so every name from it is unbound. Check the path.
 == examples/net/urls.oro go emitted 542b980fffd541991d371fb3a527d5ba8ffd0ca36c562709e442858ee3e42c4e
    note: main: 2 of 2 integer operations bounded; 1 of 1 loop(s) proven terminating
 == examples/net/urls.oro browser refused
@@ -1467,6 +1979,17 @@
 == examples/net/urls.oro windows refused
    oro: examples/net/urls.oro: in lines, line 24: `go/log`.Printf is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go/log` matched no file on the search path and this target provides no module go/log either, so every name from it is unbound. Check the path.
+== examples/net/waitport.oro go emitted d4b2613d77d7daf17562b18c1a6c32ebaac193d67b3a352c6fe898383d874585
+   note: main: 3 of 3 integer operations bounded; 1 of 1 loop(s) proven terminating
+== examples/net/waitport.oro browser refused
+   oro: examples/net/waitport.oro: in main, line 59: `go/os`.Exit is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/os` matched no file on the search path and this target provides no module go/os either, so every name from it is unbound. Check the path.
+== examples/net/waitport.oro java refused
+   oro: examples/net/waitport.oro: in main, line 59: `go/os`.Exit is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/os` matched no file on the search path and this target provides no module go/os either, so every name from it is unbound. Check the path.
+== examples/net/waitport.oro windows refused
+   oro: examples/net/waitport.oro: in main, line 59: `go/os`.Exit is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/os` matched no file on the search path and this target provides no module go/os either, so every name from it is unbound. Check the path.
 == examples/num/cash.oro go emitted 6a99f3286056ad9d75b6858131908494c349c8cc050bc1b4aa26751cecd0a7fa
    note: receipt: 31 of 31 integer operations bounded; 1 of 1 loop(s) proven terminating
    note: main: 0 of 0 integer operations bounded; 0 of 0 loop(s) proven terminating
@@ -1495,6 +2018,17 @@
    note: main: 11 of 11 integer operations bounded; 2 of 2 loop(s) proven terminating
 == examples/num/heron.oro windows emitted 59d790c9a6ffa49cb6c867a7509b2a06156d9ac3e961e8620f6ba6dee053984f
    note: main: 12 of 12 integer operations bounded; 4 of 4 loop(s) proven terminating
+== examples/num/iq.oro go emitted fe20735a534e670fcfc057e8ee46fb58a903c44ba5177965e8726589a74e7c61
+   note: main: 3 of 3 integer operations bounded; 1 of 1 loop(s) proven terminating
+== examples/num/iq.oro browser refused
+   oro: examples/num/iq.oro: in main, line 22: `go/os`.Exit is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/os` matched no file on the search path and this target provides no module go/os either, so every name from it is unbound. Check the path.
+== examples/num/iq.oro java refused
+   oro: examples/num/iq.oro: in main, line 22: `go/os`.Exit is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/os` matched no file on the search path and this target provides no module go/os either, so every name from it is unbound. Check the path.
+== examples/num/iq.oro windows refused
+   oro: examples/num/iq.oro: in main, line 22: `go/os`.Exit is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/os` matched no file on the search path and this target provides no module go/os either, so every name from it is unbound. Check the path.
 == examples/num/ledger.oro go emitted b5718cabd7c70e864352065dc8b36bcdb8161c6a215619c3b9621675102d3906
    note: main: 50 of 50 integer operations bounded; 2 of 2 loop(s) proven terminating
 == examples/num/ledger.oro browser refused
@@ -1504,6 +2038,17 @@
    note: main: 50 of 50 integer operations bounded; 2 of 2 loop(s) proven terminating
 == examples/num/ledger.oro windows emitted 94822b8e71f3628a6bfbc9d67cf7701b22b1559bb457dc3570de63683b6cd9e2
    note: main: 128 of 128 integer operations bounded; 20 of 20 loop(s) proven terminating
+== examples/num/quantile.oro go emitted af405bbefde95ecb874f289790ea2eba5e94a74832bd6b7f29fb7308af51003d
+   note: main: 6 of 6 integer operations bounded; 1 of 1 loop(s) proven terminating
+== examples/num/quantile.oro browser refused
+   oro: examples/num/quantile.oro: in fail, line 27: `go/fmt`.Fprintln is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/fmt` matched no file on the search path and this target provides no module go/fmt either, so every name from it is unbound. Check the path.
+== examples/num/quantile.oro java refused
+   oro: examples/num/quantile.oro: in fail, line 27: `go/fmt`.Fprintln is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/fmt` matched no file on the search path and this target provides no module go/fmt either, so every name from it is unbound. Check the path.
+== examples/num/quantile.oro windows refused
+   oro: examples/num/quantile.oro: in fail, line 27: `go/fmt`.Fprintln is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/fmt` matched no file on the search path and this target provides no module go/fmt either, so every name from it is unbound. Check the path.
 == examples/num/ybc7289.oro go emitted a6ff3a26f98b3310fbe83ac14b89c883e9606a434554d654ee00af220c6142e9
    note: main: 0 of 0 integer operations bounded; 4 of 4 loop(s) proven terminating
 == examples/num/ybc7289.oro browser emitted 410d12a6c419d47280b81652cc9956bc88c5716b62948f90681b2766e2f4a471
@@ -1512,6 +2057,29 @@
    note: main: 0 of 0 integer operations bounded; 4 of 4 loop(s) proven terminating
 == examples/num/ybc7289.oro windows emitted 498f7a812331ae677a5038fdf03f36deda523d4c7dc5f8c4b0cdd46f65f922eb
    note: main: 1 of 1 integer operations bounded; 4 of 4 loop(s) proven terminating
+== examples/os/built.oro go emitted 57cb0d1822164c16c24821c91757451b33de41660e162c64ef4c87d091367b39
+   note: main: 3 of 3 integer operations bounded; 3 of 3 loop(s) proven terminating
+== examples/os/built.oro browser refused
+   oro: examples/os/built.oro: in main, line 37: `go/os`.Exit is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/os` matched no file on the search path and this target provides no module go/os either, so every name from it is unbound. Check the path.
+== examples/os/built.oro java refused
+   oro: examples/os/built.oro: in main, line 37: `go/os`.Exit is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/os` matched no file on the search path and this target provides no module go/os either, so every name from it is unbound. Check the path.
+== examples/os/built.oro windows refused
+   oro: examples/os/built.oro: in main, line 37: `go/os`.Exit is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/os` matched no file on the search path and this target provides no module go/os either, so every name from it is unbound. Check the path.
+== examples/os/busy.oro go emitted 394526f0ee823a446609d1d94a2affd604e1901dad9c83ebb4a0bd36eae11bc3
+   note: main: 4 operation(s) or conversion(s) in the unsigned word
+   note: main: 2 of 2 integer operations bounded; 1 of 1 loop(s) proven terminating
+== examples/os/busy.oro browser refused
+   oro: examples/os/busy.oro: in copied, line 32: `go/os`.Create is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/os` matched no file on the search path and this target provides no module go/os either, so every name from it is unbound. Check the path.
+== examples/os/busy.oro java refused
+   oro: examples/os/busy.oro: in copied, line 32: `go/os`.Create is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/os` matched no file on the search path and this target provides no module go/os either, so every name from it is unbound. Check the path.
+== examples/os/busy.oro windows refused
+   oro: examples/os/busy.oro: in copied, line 32: `go/os`.Create is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/os` matched no file on the search path and this target provides no module go/os either, so every name from it is unbound. Check the path.
 == examples/os/du.oro go emitted e648dae507be37f6110829d5ed57cba19bf4a680fff91cc6c66bfd0d12e0b49e
    note: main: 8 of 8 integer operations bounded; 1 of 2 loop(s) proven terminating
 == examples/os/du.oro browser refused
@@ -1534,6 +2102,43 @@
 == examples/os/dups.oro windows refused
    oro: examples/os/dups.oro: in digest, line 37: `go/os`.Open is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go/os` matched no file on the search path and this target provides no module go/os either, so every name from it is unbound. Check the path.
+== examples/os/every.oro go emitted 2282175396965ce277efb225c3510a1aac3bf2a44521d359bdc1450dccf1e3f4
+   note: main: 3 operation(s) past every word and the double word, held exactly: n + 1; n + 1; bad + 1
+   note: main: 9 operation(s) in arbitrary precision
+   note: main: 2 of 2 integer operations bounded; 1 of 2 loop(s) proven terminating
+== examples/os/every.oro browser refused
+   oro: examples/os/every.oro: in main, line 65: `go/os`.Exit is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/os` matched no file on the search path and this target provides no module go/os either, so every name from it is unbound. Check the path.
+== examples/os/every.oro java refused
+   oro: examples/os/every.oro: in main, line 65: `go/os`.Exit is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/os` matched no file on the search path and this target provides no module go/os either, so every name from it is unbound. Check the path.
+== examples/os/every.oro windows refused
+   oro: examples/os/every.oro: in main, line 65: `go/os`.Exit is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/os` matched no file on the search path and this target provides no module go/os either, so every name from it is unbound. Check the path.
+== examples/os/exe.oro go emitted d7321a7695054a081176539e0b5cf101d96292a53c5b8cddb5f1ea58b5b038dc
+   note: main: 1 operation(s) past every word and the double word, held exactly: add
+   note: main: 4 operation(s) in arbitrary precision
+   note: main: 9 of 9 integer operations bounded; 6 of 6 loop(s) proven terminating
+== examples/os/exe.oro browser refused
+   oro: examples/os/exe.oro: in asElf, line 118: `go/debug/elf/File`.Close is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/debug/elf/File` matched no file on the search path and this target provides no module go/debug/elf/File either, so every name from it is unbound. Check the path.
+== examples/os/exe.oro java refused
+   oro: examples/os/exe.oro: in asElf, line 118: `go/debug/elf/File`.Close is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/debug/elf/File` matched no file on the search path and this target provides no module go/debug/elf/File either, so every name from it is unbound. Check the path.
+== examples/os/exe.oro windows refused
+   oro: examples/os/exe.oro: in asElf, line 118: `go/debug/elf/File`.Close is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/debug/elf/File` matched no file on the search path and this target provides no module go/debug/elf/File either, so every name from it is unbound. Check the path.
+== examples/os/golden.oro go emitted 1270a8b116c6aaf24cba1536f7286d20db1138812ea5a01239c827545d317515
+   note: main: 5 of 5 integer operations bounded; 1 of 1 loop(s) proven terminating
+== examples/os/golden.oro browser refused
+   oro: examples/os/golden.oro: in all, line 95: `go/path/filepath`.Glob is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/path/filepath` matched no file on the search path and this target provides no module go/path/filepath either, so every name from it is unbound. Check the path.
+== examples/os/golden.oro java refused
+   oro: examples/os/golden.oro: in all, line 95: `go/path/filepath`.Glob is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/path/filepath` matched no file on the search path and this target provides no module go/path/filepath either, so every name from it is unbound. Check the path.
+== examples/os/golden.oro windows refused
+   oro: examples/os/golden.oro: in all, line 95: `go/path/filepath`.Glob is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/path/filepath` matched no file on the search path and this target provides no module go/path/filepath either, so every name from it is unbound. Check the path.
 == examples/os/ls.oro go emitted 9b85b719c7e666bad3e8d5e5fbae8f862ba832140eb292f4d22c1001ea74fab3
    note: main: 12 of 12 integer operations bounded; 1 of 2 loop(s) proven terminating
 == examples/os/ls.oro browser refused
@@ -1555,6 +2160,19 @@
 == examples/os/tarc.oro windows refused
    oro: examples/os/tarc.oro: in main, line 80: `go/os`.Exit is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go/os` matched no file on the search path and this target provides no module go/os either, so every name from it is unbound. Check the path.
+== examples/os/tarls.oro go emitted 4f4837fee1b8fba13d867cc5b28451bd2e6a0bc1fb215b7d2f744ae3044d45e2
+   note: main: 8 operation(s) past every word and the double word, held exactly: n + 1; sum + `go/archive/tar/Header`.Size(h); n + 1; sum + `go/archive/tar/Header`.Size(h); n + 1; sum + `go/archive/tar/Header`.Size(h); n + 1; sum + `go/archive/tar/Header`.Size(h)
+   note: main: 8 operation(s) in arbitrary precision
+   note: main: 0 of 0 integer operations bounded; 0 of 1 loop(s) proven terminating
+== examples/os/tarls.oro browser refused
+   oro: examples/os/tarls.oro: in each, line 41: `go/archive/tar/Reader`.Next is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/archive/tar/Reader` matched no file on the search path and this target provides no module go/archive/tar/Reader either, so every name from it is unbound. Check the path.
+== examples/os/tarls.oro java refused
+   oro: examples/os/tarls.oro: in each, line 41: `go/archive/tar/Reader`.Next is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/archive/tar/Reader` matched no file on the search path and this target provides no module go/archive/tar/Reader either, so every name from it is unbound. Check the path.
+== examples/os/tarls.oro windows refused
+   oro: examples/os/tarls.oro: in each, line 41: `go/archive/tar/Reader`.Next is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/archive/tar/Reader` matched no file on the search path and this target provides no module go/archive/tar/Reader either, so every name from it is unbound. Check the path.
 == examples/os/tree.oro go emitted e04ec0f2ab6a7635f691d7ba31080cd31134a2c93a11eed9da867800f6b4ed0f
    note: main: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
 == examples/os/tree.oro browser refused
@@ -1601,6 +2219,29 @@
 == examples/os/wc.oro windows refused
    oro: examples/os/wc.oro: in close, line 66: `go/os/File`.Close is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go/os/File` matched no file on the search path and this target provides no module go/os/File either, so every name from it is unbound. Check the path.
+== examples/os/ziped.oro go emitted a695c9b3adb5cc31d01c26d7eb11d2a72507f7bcadc315651d624522bdf75302
+   note: main: 6 operation(s) or conversion(s) in the unsigned word
+   note: main: 14 of 14 integer operations bounded; 5 of 5 loop(s) proven terminating
+== examples/os/ziped.oro browser refused
+   oro: examples/os/ziped.oro: in add, line 43: `go/os`.Open is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/os` matched no file on the search path and this target provides no module go/os either, so every name from it is unbound. Check the path.
+== examples/os/ziped.oro java refused
+   oro: examples/os/ziped.oro: in add, line 43: `go/os`.Open is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/os` matched no file on the search path and this target provides no module go/os either, so every name from it is unbound. Check the path.
+== examples/os/ziped.oro windows refused
+   oro: examples/os/ziped.oro: in add, line 43: `go/os`.Open is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/os` matched no file on the search path and this target provides no module go/os either, so every name from it is unbound. Check the path.
+== examples/os/zones.oro go emitted 426488683ceb49b85e2c6ac20459a2050d1dcb72fc69c10095f517de53e35e95
+   note: main: 0 of 0 integer operations bounded; 0 of 1 loop(s) proven terminating
+== examples/os/zones.oro browser refused
+   oro: examples/os/zones.oro: in clock, line 21: `go/time/Time`.Zone is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/time/Time` matched no file on the search path and this target provides no module go/time/Time either, so every name from it is unbound. Check the path.
+== examples/os/zones.oro java refused
+   oro: examples/os/zones.oro: in clock, line 21: `go/time/Time`.Zone is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/time/Time` matched no file on the search path and this target provides no module go/time/Time either, so every name from it is unbound. Check the path.
+== examples/os/zones.oro windows refused
+   oro: examples/os/zones.oro: in clock, line 21: `go/time/Time`.Zone is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/time/Time` matched no file on the search path and this target provides no module go/time/Time either, so every name from it is unbound. Check the path.
 == examples/page/counter.oro go refused
    oro: examples/page/counter.oro: in on, line 30: `browser/document`.getElementById is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use browser/document` matched no file on the search path and this target provides no module browser/document either, so every name from it is unbound. Check the path.
@@ -1624,6 +2265,29 @@
 == examples/pe/pe.oro windows emitted e4e0c9f21b147eecf3d62e2f8a179cb275ea57e6f22aeda4eccde54533018d68
    note: main: 14 operation(s) or conversion(s) in the unsigned word
    note: main: 188 of 188 integer operations bounded; 50 of 50 loop(s) proven terminating
+== examples/runtime/sortlines.oro go emitted 86145631088709fa82048554ddefcf9950ec5e425e2bb58558151a9f2068e302
+   note: main: 8 operation(s) or conversion(s) in the unsigned word
+   note: main: 8 of 8 integer operations bounded; 3 of 3 loop(s) proven terminating
+== examples/runtime/sortlines.oro browser refused
+   oro: examples/runtime/sortlines.oro: in cycles, line 47: `go/runtime/metrics/Value`.Kind is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/runtime/metrics/Value` matched no file on the search path and this target provides no module go/runtime/metrics/Value either, so every name from it is unbound. Check the path.
+== examples/runtime/sortlines.oro java refused
+   oro: examples/runtime/sortlines.oro: in cycles, line 47: `go/runtime/metrics/Value`.Kind is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/runtime/metrics/Value` matched no file on the search path and this target provides no module go/runtime/metrics/Value either, so every name from it is unbound. Check the path.
+== examples/runtime/sortlines.oro windows refused
+   oro: examples/runtime/sortlines.oro: in cycles, line 47: `go/runtime/metrics/Value`.Kind is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/runtime/metrics/Value` matched no file on the search path and this target provides no module go/runtime/metrics/Value either, so every name from it is unbound. Check the path.
+== examples/runtime/version.oro go emitted 96fea974b93a31b750f22238451d3fe966192f6fedd65e6231e6dd7d855c99f0
+   note: main: 3 of 3 integer operations bounded; 3 of 3 loop(s) proven terminating
+== examples/runtime/version.oro browser refused
+   oro: examples/runtime/version.oro: in all, line 23: `go/runtime/debug/BuildInfo`.Deps is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/runtime/debug/BuildInfo` matched no file on the search path and this target provides no module go/runtime/debug/BuildInfo either, so every name from it is unbound. Check the path.
+== examples/runtime/version.oro java refused
+   oro: examples/runtime/version.oro: in all, line 23: `go/runtime/debug/BuildInfo`.Deps is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/runtime/debug/BuildInfo` matched no file on the search path and this target provides no module go/runtime/debug/BuildInfo either, so every name from it is unbound. Check the path.
+== examples/runtime/version.oro windows refused
+   oro: examples/runtime/version.oro: in all, line 23: `go/runtime/debug/BuildInfo`.Deps is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/runtime/debug/BuildInfo` matched no file on the search path and this target provides no module go/runtime/debug/BuildInfo either, so every name from it is unbound. Check the path.
 == examples/smooth.oro go refused
    oro: examples/smooth.oro: in `num/vec`.dot, line 23: `num/f64`.mul is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use num/f64` matched no file on the search path and this target provides no module num/f64 either, so every name from it is unbound. Check the path.
@@ -1774,6 +2438,118 @@
    oro: examples\tally\tallyhost\java.oro holds a library's fragment (`provides T M { … }`), not a target's own forms; a fragment is read from the library path
 == examples/tally/tallyhost/java.oro windows refused
    oro: examples/tally/tallyhost/java.oro is a target fragment — it declares provides … and nothing else, so there is no program here to build
+== examples/testing/cuts.oro go emitted c8dddcb45d8618c5ac1252ee4eca1684408d92261a1b002f0629ea6da96efa2c
+   note: main: 4 of 4 integer operations bounded; 0 of 0 loop(s) proven terminating
+== examples/testing/cuts.oro browser refused
+   oro: examples/testing/cuts.oro: in decoded, line 27: `go/compress/gzip`.NewReader is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/compress/gzip` matched no file on the search path and this target provides no module go/compress/gzip either, so every name from it is unbound. Check the path.
+== examples/testing/cuts.oro java refused
+   oro: examples/testing/cuts.oro: in decoded, line 27: `go/compress/gzip`.NewReader is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/compress/gzip` matched no file on the search path and this target provides no module go/compress/gzip either, so every name from it is unbound. Check the path.
+== examples/testing/cuts.oro windows refused
+   oro: examples/testing/cuts.oro: in decoded, line 27: `go/compress/gzip`.NewReader is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/compress/gzip` matched no file on the search path and this target provides no module go/compress/gzip either, so every name from it is unbound. Check the path.
+== examples/testing/fscheck.oro go emitted 705b1b5f4baae559281f52a6d40ccb83b3744c4b6c6cabf81f395ba28f306886
+   note: main: 2 of 2 integer operations bounded; 1 of 1 loop(s) proven terminating
+== examples/testing/fscheck.oro browser refused
+   oro: examples/testing/fscheck.oro: in judged, line 27: `go/fmt`.Println is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/fmt` matched no file on the search path and this target provides no module go/fmt either, so every name from it is unbound. Check the path.
+== examples/testing/fscheck.oro java refused
+   oro: examples/testing/fscheck.oro: in judged, line 27: `go/fmt`.Println is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/fmt` matched no file on the search path and this target provides no module go/fmt either, so every name from it is unbound. Check the path.
+== examples/testing/fscheck.oro windows refused
+   oro: examples/testing/fscheck.oro: in judged, line 27: `go/fmt`.Println is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/fmt` matched no file on the search path and this target provides no module go/fmt either, so every name from it is unbound. Check the path.
+== examples/testing/speed.oro go emitted 1ab3409e4fec148580a545298850c0a3b72d4a5468f65f7b6c037677e61bb7fb
+   note: main: 1 of 1 integer operations bounded; 1 of 1 loop(s) proven terminating
+== examples/testing/speed.oro browser refused
+   oro: examples/testing/speed.oro: in line, line 27: `go/fmt`.Printf is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/fmt` matched no file on the search path and this target provides no module go/fmt either, so every name from it is unbound. Check the path.
+== examples/testing/speed.oro java refused
+   oro: examples/testing/speed.oro: in line, line 27: `go/fmt`.Printf is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/fmt` matched no file on the search path and this target provides no module go/fmt either, so every name from it is unbound. Check the path.
+== examples/testing/speed.oro windows refused
+   oro: examples/testing/speed.oro: in line, line 27: `go/fmt`.Printf is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/fmt` matched no file on the search path and this target provides no module go/fmt either, so every name from it is unbound. Check the path.
+== examples/text/dict.oro go emitted 0acbe429ae5c3a5bd2f0b46d4ac20293f8e2523a2704b4e1977387b286234bf7
+   note: main: 3 of 3 integer operations bounded; 3 of 3 loop(s) proven terminating
+== examples/text/dict.oro browser refused
+   oro: examples/text/dict.oro: in counted, line 49: `go/strconv`.Atoi is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/strconv` matched no file on the search path and this target provides no module go/strconv either, so every name from it is unbound. Check the path.
+== examples/text/dict.oro java refused
+   oro: examples/text/dict.oro: in counted, line 49: `go/strconv`.Atoi is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/strconv` matched no file on the search path and this target provides no module go/strconv either, so every name from it is unbound. Check the path.
+== examples/text/dict.oro windows refused
+   oro: examples/text/dict.oro: in counted, line 49: `go/strconv`.Atoi is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/strconv` matched no file on the search path and this target provides no module go/strconv either, so every name from it is unbound. Check the path.
+== examples/text/mixed.oro go emitted 9707ba2e39fb4c25db8e97b909c586f366a5349f0a67de3639f387897876032a
+   note: main: 8 operation(s) or conversion(s) in the unsigned word
+   note: main: 9 of 9 integer operations bounded; 4 of 5 loop(s) proven terminating
+== examples/text/mixed.oro browser refused
+   oro: examples/text/mixed.oro: in counted, line 37: go.`==` is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go` matched no file on the search path and this target provides no module go either, so every name from it is unbound. Check the path.
+== examples/text/mixed.oro java refused
+   oro: examples/text/mixed.oro: in counted, line 37: go.`==` is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go` matched no file on the search path and this target provides no module go either, so every name from it is unbound. Check the path.
+== examples/text/mixed.oro windows refused
+   oro: examples/text/mixed.oro: in counted, line 37: go.`==` is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go` matched no file on the search path and this target provides no module go either, so every name from it is unbound. Check the path.
+== examples/text/render.oro go emitted 5f677c2e0e92a4529f187f32bdeb772d351f030da1d8acf484925112691aa2ec
+   note: main: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
+== examples/text/render.oro browser refused
+   oro: examples/text/render.oro: in fail, line 25: `go/fmt`.Fprintln is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/fmt` matched no file on the search path and this target provides no module go/fmt either, so every name from it is unbound. Check the path.
+== examples/text/render.oro java refused
+   oro: examples/text/render.oro: in fail, line 25: `go/fmt`.Fprintln is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/fmt` matched no file on the search path and this target provides no module go/fmt either, so every name from it is unbound. Check the path.
+== examples/text/render.oro windows refused
+   oro: examples/text/render.oro: in fail, line 25: `go/fmt`.Fprintln is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/fmt` matched no file on the search path and this target provides no module go/fmt either, so every name from it is unbound. Check the path.
+== examples/text/rows.oro go emitted dcca5df8d36d86befe79d464464fa3cdb44e8f70fffa3d9273f19daf5f923b9c
+   note: main: 3 of 3 integer operations bounded; 1 of 1 loop(s) proven terminating
+== examples/text/rows.oro browser refused
+   oro: examples/text/rows.oro: in fail, line 28: `go/fmt`.Fprintln is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/fmt` matched no file on the search path and this target provides no module go/fmt either, so every name from it is unbound. Check the path.
+== examples/text/rows.oro java refused
+   oro: examples/text/rows.oro: in fail, line 28: `go/fmt`.Fprintln is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/fmt` matched no file on the search path and this target provides no module go/fmt either, so every name from it is unbound. Check the path.
+== examples/text/rows.oro windows refused
+   oro: examples/text/rows.oro: in fail, line 28: `go/fmt`.Fprintln is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/fmt` matched no file on the search path and this target provides no module go/fmt either, so every name from it is unbound. Check the path.
+== examples/text/rxinfo.oro go emitted 0143b6c01a8bc567c337555d495614c3726c4bac29533d66cb39c9d0a829bdf1
+   note: main: 7 of 7 integer operations bounded; 5 of 5 loop(s) proven terminating
+== examples/text/rxinfo.oro browser refused
+   oro: examples/text/rxinfo.oro: in info, line 62: `go/regexp/syntax`.Parse is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/regexp/syntax` matched no file on the search path and this target provides no module go/regexp/syntax either, so every name from it is unbound. Check the path.
+== examples/text/rxinfo.oro java refused
+   oro: examples/text/rxinfo.oro: in info, line 62: `go/regexp/syntax`.Parse is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/regexp/syntax` matched no file on the search path and this target provides no module go/regexp/syntax either, so every name from it is unbound. Check the path.
+== examples/text/rxinfo.oro windows refused
+   oro: examples/text/rxinfo.oro: in info, line 62: `go/regexp/syntax`.Parse is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/regexp/syntax` matched no file on the search path and this target provides no module go/regexp/syntax either, so every name from it is unbound. Check the path.
+== examples/text/todo.oro go emitted 69e1550bdbcba226938a028b98d7122223a714eedbe6bbc0ee635ba3f44139b2
+   note: main: 3 operation(s) or conversion(s) in the unsigned word
+   note: main: 5 of 5 integer operations bounded; 3 of 4 loop(s) proven terminating
+== examples/text/todo.oro browser refused
+   oro: examples/text/todo.oro: in bare, line 26: `go/strings`.TrimSuffix is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/strings` matched no file on the search path and this target provides no module go/strings either, so every name from it is unbound. Check the path.
+== examples/text/todo.oro java refused
+   oro: examples/text/todo.oro: in bare, line 26: `go/strings`.TrimSuffix is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/strings` matched no file on the search path and this target provides no module go/strings either, so every name from it is unbound. Check the path.
+== examples/text/todo.oro windows refused
+   oro: examples/text/todo.oro: in bare, line 26: `go/strings`.TrimSuffix is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/strings` matched no file on the search path and this target provides no module go/strings either, so every name from it is unbound. Check the path.
+== examples/text/uses.oro go emitted 3165bbb73a75ec287786ef467f88441a0f212557a8a5a6af4f2edf08c89bd9aa
+   note: main: 11 of 11 integer operations bounded; 4 of 5 loop(s) proven terminating
+== examples/text/uses.oro browser refused
+   oro: examples/text/uses.oro: in ask, line 56: `go/text/template/parse/Tree`.ErrorContext is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/text/template/parse/Tree` matched no file on the search path and this target provides no module go/text/template/parse/Tree either, so every name from it is unbound. Check the path.
+== examples/text/uses.oro java refused
+   oro: examples/text/uses.oro: in ask, line 56: `go/text/template/parse/Tree`.ErrorContext is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/text/template/parse/Tree` matched no file on the search path and this target provides no module go/text/template/parse/Tree either, so every name from it is unbound. Check the path.
+== examples/text/uses.oro windows refused
+   oro: examples/text/uses.oro: in ask, line 56: `go/text/template/parse/Tree`.ErrorContext is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/text/template/parse/Tree` matched no file on the search path and this target provides no module go/text/template/parse/Tree either, so every name from it is unbound. Check the path.
 == examples/u128/factorials.oro go emitted 07a5668cb3e1422560223c6edfe649f96cc7f293ac93b02efc578be13b326cf2
    note: main: 3 operation(s) past every word and the double word, held exactly: add; h * `18446744073709551616`; h * `18446744073709551616` + l
    note: main: 10 operation(s) in arbitrary precision

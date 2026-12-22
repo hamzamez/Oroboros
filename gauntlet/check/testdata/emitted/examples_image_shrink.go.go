@@ -131,8 +131,7 @@ func GenMain() int {
 											if (v286 >= v221) {
 												break
 											}
-											v320 := (v54.At(v286, v240))
-											v321h, v322h, v323h, v324h := v320.RGBA()
+											v321h, v322h, v323h, v324h := (v54.At(v286, v240)).RGBA()
 											v321 := int(v321h)
 											v322 := int(v322h)
 											v323 := int(v323h)

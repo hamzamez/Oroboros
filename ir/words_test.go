@@ -19,7 +19,6 @@ import (
 // remainder, digit loops over U, and results brought back into S.
 func TestTheWordSelectionKeepsEveryAnswer(t *testing.T) {
 	t.Parallel() // writes no switch and no package variable (differential-2026-11-13)
-	dir := t.TempDir()
 	r, cases := propertyCases(t, 17, 150)
 	shapes := []func() string{
 		func() string {
@@ -58,19 +57,18 @@ x %% (2^64-1) / %d
 		},
 	}
 	selected := 0
+	var srcs []string
 	for c := 0; c < cases; c++ {
 		// the result unclaimed, held as its yields are: a result `Int` is ℤ
 		// since ADR 0147, and its yields past S would go exact, not to U
 		src := fmt.Sprintf("export fn run(n ∈ 0..12) { %s }\n", shapes[c%len(shapes)]())
-		path := filepath.Join(dir, fmt.Sprintf("w%d.oro", c))
-		if err := os.WriteFile(path, []byte(src), 0o644); err != nil {
-			t.Fatal(err)
+		srcs = append(srcs, src)
+	}
+	for _, o := range together(t, srcs, "go", Options{Decided: true}) {
+		if o.f == nil {
+			t.Fatalf("refused:\n%s", o.src)
 		}
-		tg, p, err := compilePath(t, path, "go", Options{Decided: true})
-		if err != nil {
-			t.Fatalf("%v\n%s", err, src)
-		}
-		before := p.Funcs[0]
+		tg, before, src := o.tg, o.f, o.src
 		Decide(tg, before, false)
 		after := before.Clone()
 		after.facts = before.facts

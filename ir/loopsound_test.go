@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"math/rand"
 	"os"
-	"path/filepath"
 	"strings"
 	"testing"
 
@@ -214,7 +213,7 @@ loop i = 0, q = %d, acc = 0 {
 			fmt.Sprintf("2 * i < %d || i - %d > %d", k(-4, 8), k(-3, 3), k(0, 6)),
 			fmt.Sprintf("!(%d - i < %d)", k(-3, 6), k(-3, 3)),
 			fmt.Sprintf("i + %d == %d", k(-3, 3), k(-3, 9)),
-			"(< i m)",
+			"i < m",
 			fmt.Sprintf("i + %d >= m", k(-2, 2)),
 		}
 		c := conds[r.Intn(len(conds))]
@@ -296,9 +295,9 @@ t[0] + t[%d]
 
 func TestTheLoopRulesAreSound(t *testing.T) {
 	t.Parallel() // writes no switch and no package variable (differential-2026-11-13)
-	dir := t.TempDir()
 	r, cases := propertyCases(t, 7, 396)
 	compiled, ran := 0, 0
+	var srcs []string
 	for c := 0; c < cases; c++ {
 		shape := loopShapes[c%len(loopShapes)](r)
 		// the word, which a result `Int` meant at an export before ADR 0147;
@@ -306,16 +305,14 @@ func TestTheLoopRulesAreSound(t *testing.T) {
 		// mutates the object its receiver names, which this interpreter's
 		// values do not model
 		src := fmt.Sprintf("export fn run(n ∈ 0..12) (-2^63..2^63-1) { %s }\n", shape)
-		path := filepath.Join(dir, fmt.Sprintf("c%d.oro", c))
-		if err := os.WriteFile(path, []byte(src), 0o644); err != nil {
-			t.Fatal(err)
-		}
-		tg, p, err := compilePath(t, path, "go", Options{})
-		if err != nil {
+		srcs = append(srcs, src)
+	}
+	for c, o := range together(t, srcs, "go", Options{}) {
+		if o.f == nil {
 			continue
 		}
+		tg, f, src := o.tg, o.f, o.src
 		compiled++
-		f := p.Funcs[0]
 		fs := analyse(tg, f)
 		for n := int64(0); n <= 12; n += 3 {
 			seen, err := runFunc(f, []cval{intv(n)})

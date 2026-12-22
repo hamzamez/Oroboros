@@ -2,6 +2,7 @@ package build
 
 import (
 	"bytes"
+	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -136,30 +137,67 @@ func TestEachFaultChangesItsCorpusWitness(t *testing.T) {
 	if !planted.Due(t) {
 		return
 	}
-	for _, w := range corpusWitnesses {
-		gen := func(env []string) ([]byte, error) {
-			out := filepath.Join(t.TempDir(), w.emitted)
-			args := []string{"run", "-tags", "tree", "./cmd/oro", "gen", "-root=.", "-target=" + w.target, "-o", out}
-			if w.checked {
-				args = append(args, "-checked")
-			}
-			cmd := exec.Command("go", append(args, w.src)...)
-			cmd.Dir = "../.."
-			cmd.Env = env
-			if b, err := cmd.CombinedOutput(); err != nil {
-				return b, err
-			}
-			return os.ReadFile(out)
-		}
-		// the program's text is what this tree gives without the fault: whether that is the baseline is the emission step's to judge, and a tree whose accept is being asked has
-		// another (numerals-2026-12-12)
-		want, err := gen(witnessEnv(""))
-		if err != nil {
-			t.Errorf("%s on %s without the fault: %v\n%s", w.src, w.target, err, want)
-			continue
-		}
-		if got, err := gen(witnessEnv(w.plant)); err == nil && bytes.Equal(got, want) {
-			t.Errorf("%s on %s with %s on is its text without it: the fault is witnessed by nothing", w.src, w.target, w.plant)
-		}
+	oro := filepath.Join(t.TempDir(), "oro.exe")
+	b := exec.Command("go", "build", "-tags", "tree", "-o", oro, "./cmd/oro")
+	b.Dir = "../.."
+	if out, err := b.CombinedOutput(); err != nil {
+		t.Fatalf("building cmd/oro: %v\n%s", err, out)
 	}
+	// EACH COMPILE IS A PROCESS OF ITS OWN, four at a time, and a program two faults share is compiled without one once
+	slots := make(chan struct{}, 4)
+	gen := func(src, target string, checked bool, plant, out string) ([]byte, error) {
+		slots <- struct{}{}
+		defer func() { <-slots }()
+		args := []string{"gen", "-root=.", "-target=" + target, "-o", out}
+		if checked {
+			args = append(args, "-checked")
+		}
+		cmd := exec.Command(oro, append(args, src)...)
+		cmd.Dir = "../.."
+		cmd.Env = witnessEnv(plant)
+		if b, err := cmd.CombinedOutput(); err != nil {
+			return b, err
+		}
+		return os.ReadFile(out)
+	}
+	type program struct {
+		src, target, emitted string
+		checked              bool
+	}
+	type text struct {
+		once sync.Once
+		b    []byte
+		err  error
+	}
+	clean := map[program]*text{}
+	for _, w := range corpusWitnesses {
+		clean[program{w.src, w.target, w.emitted, w.checked}] = &text{}
+	}
+	dir := t.TempDir()
+	var all sync.WaitGroup
+	for i, w := range corpusWitnesses {
+		all.Add(1)
+		go func() {
+			defer all.Done()
+			at := func(kind string) string { return filepath.Join(dir, fmt.Sprintf("%s%d", kind, i), w.emitted) }
+			for _, k := range []string{"clean", "fault"} {
+				if err := os.MkdirAll(filepath.Dir(at(k)), 0o755); err != nil {
+					t.Error(err)
+					return
+				}
+			}
+			// the program's text is what this tree gives without the fault: whether that is the baseline is the emission step's to judge, and a tree whose accept is being asked has
+			// another (numerals-2026-12-12)
+			c := clean[program{w.src, w.target, w.emitted, w.checked}]
+			c.once.Do(func() { c.b, c.err = gen(w.src, w.target, w.checked, "", at("clean")) })
+			if c.err != nil {
+				t.Errorf("%s on %s without the fault: %v\n%s", w.src, w.target, c.err, c.b)
+				return
+			}
+			if got, err := gen(w.src, w.target, w.checked, w.plant, at("fault")); err == nil && bytes.Equal(got, c.b) {
+				t.Errorf("%s on %s with %s on is its text without it: the fault is witnessed by nothing", w.src, w.target, w.plant)
+			}
+		}()
+	}
+	all.Wait()
 }

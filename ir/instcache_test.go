@@ -131,3 +131,33 @@ func TestAStoredInstanceKnowsTheFilesItRead(t *testing.T) {
 		t.Errorf("with the files unchecked the stale entry should be read, so the test can fail: %d builds", builds-n)
 	}
 }
+
+// A VARIABLE THAT SAYS WHERE A FILE IS WRITTEN IS NOT OF THE KEY, and any other is, one nothing has declared among them: with a test's fresh directory in the key no compile read what the one before it
+// built (slowtests-2026-12-22).
+func TestTheKeyHoldsWhatChangesAnInstance(t *testing.T) {
+	was := NoCache
+	NoCache = false
+	defer func() { NoCache = was }()
+	tg, err := emit.LoadTargetLayers("windows", []string{"../targets"}, []string{"../lib"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	key := func() string {
+		k, ok := instanceCacheKey(tg, "nat", "sub", "")
+		if !ok {
+			t.Fatal("the store cannot key an instance here")
+		}
+		return k
+	}
+	for _, c := range []struct {
+		name string
+		same bool
+	}{{"ORO_IRA_DIR", true}, {"ORO_IRB_DIR", true}, {"ORO_IRC_DIR", true}, {"ORO_STATIC_FUEL", false}, {"ORO_STAGE_ONLY", false}, {"ORO_ADDED_TOMORROW", false}} {
+		t.Setenv(c.name, "one")
+		one := key()
+		t.Setenv(c.name, "two")
+		if same := one == key(); same != c.same {
+			t.Errorf("two values of %s give one key: %v, want %v", c.name, same, c.same)
+		}
+	}
+}

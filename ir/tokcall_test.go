@@ -33,36 +33,33 @@ func has(calls []string, name string) bool {
 //     and then written, and W12 refuses it;
 //   - PlantFitCount hands the call a count not its token's, and W12 refuses it.
 func TestADeadRegionCrossesACall(t *testing.T) {
-	calls, err := callsOn(t, factLoopSrc)
-	if err != nil {
-		t.Fatalf("the factorial loop: %v", err)
-	}
-	if !has(calls, natPrefix+"mul-small"+TokSuffix) {
-		t.Fatalf("the factorial loop should call mul-small's token variant, calls %v", calls)
-	}
-	if !planted.Due(t) {
-		return
-	}
-	PlantNoTokenCall = true
-	calls, err = callsOn(t, factLoopSrc)
-	PlantNoTokenCall = false
-	if err != nil || has(calls, natPrefix+"mul-small"+TokSuffix) || !has(calls, natPrefix+"mul-small") {
-		t.Errorf("with no token handed to a call: want the plain instance called, got %v, %v", calls, err)
-	}
+	// EACH COMPILE IS A PROCESS WITH ITS OWN FAULT, and derives the numerals' theory under it, twenty seconds alone: side by side
 	for _, c := range []struct {
-		name  string
-		plant *bool
-		want  string
+		name, plant string
+		ok          func(calls []string, err error) bool
 	}{
-		{"a token handed on and released", &PlantReuseKeepRelease, "W12"},
-		{"a count not the token's", &PlantFitCount, "W12"},
+		{"as written, mul-small's token variant is called", "", func(calls []string, err error) bool {
+			return err == nil && has(calls, natPrefix+"mul-small"+TokSuffix)
+		}},
+		{"with no token handed to a call, the plain instance is", "ir.PlantNoTokenCall", func(calls []string, err error) bool {
+			return err == nil && !has(calls, natPrefix+"mul-small"+TokSuffix) && has(calls, natPrefix+"mul-small")
+		}},
+		{"a token handed on and released is W12's refusal", "ir.PlantReuseKeepRelease", func(_ []string, err error) bool {
+			return err != nil && strings.Contains(err.Error(), "W12")
+		}},
+		{"a count not the token's is W12's refusal", "ir.PlantFitCount", func(_ []string, err error) bool {
+			return err != nil && strings.Contains(err.Error(), "W12")
+		}},
 	} {
-		*c.plant = true
-		_, err := callsOn(t, factLoopSrc)
-		*c.plant = false
-		if err == nil || !strings.Contains(err.Error(), c.want) {
-			t.Errorf("%s: want W12's refusal, got %v", c.name, err)
+		if c.plant != "" && !planted.Due(t) {
+			continue
 		}
+		t.Run(c.name, func(t *testing.T) {
+			t.Parallel()
+			if calls, err := callsUnder(t, c.plant, factLoopSrc); !c.ok(calls, err) {
+				t.Errorf("got %v, %v", calls, err)
+			}
+		})
 	}
 }
 

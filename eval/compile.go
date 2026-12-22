@@ -153,7 +153,7 @@ func compile(tg *emit.Target, r *core.Resolved, prefix string, checked bool, not
 		return nil, loading(err)
 	}
 	p := New(tg, r)
-	p.checked, p.run = checked, run
+	p.checked, p.run, p.unstaged = checked, run, map[string]bool{}
 	p.env = env
 	defer p.noteCounts(note)
 	p.general = p.general && general
@@ -193,6 +193,12 @@ func compile(tg *emit.Target, r *core.Resolved, prefix string, checked bool, not
 		}
 		if _, err := ir.EntryHeader(tg, u.Name, r.Sigs[q]); err != nil {
 			return nil, err
+		}
+		if stageOnly() {
+			if !p.unstaged[q] {
+				_, _, _ = p.Entry(q, u.Name) // its IR_A written, or, refused, no file
+			}
+			continue
 		}
 		finish := func(f *ir.Func, leg *ir.Legality, note func(string)) error {
 			// EACH ENTRY DECIDED, its representations chosen and not yet final, a file of its own (ir's tests, ADR 0038)

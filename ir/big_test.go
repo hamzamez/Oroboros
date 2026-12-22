@@ -94,7 +94,6 @@ func lowerUnselectedAs(t testing.TB, src, target, repr string) (*emit.Target, []
 // into it.
 func TestTheBigSelectionKeepsEveryAnswer(t *testing.T) {
 	t.Parallel() // writes no switch and no package variable (differential-2026-11-13)
-	dir := t.TempDir()
 	r, cases := propertyCases(t, 29, 220)
 	k := func(lo, n int) int { return lo + r.Intn(n) }
 	big := func() string { return fmt.Sprintf("%d%018d%06d", k(1, 9), r.Int63n(1e18), r.Intn(1e6)) }
@@ -165,17 +164,12 @@ func TestTheBigSelectionKeepsEveryAnswer(t *testing.T) {
 		},
 	}
 	accepted, dests, fits := 0, 0, 0
+	var srcs []string
 	for c := 0; c < cases; c++ {
-		src := provenInside(shapes[c%len(shapes)](), "0..") + "\n"
-		path := filepath.Join(dir, fmt.Sprintf("b%d.oro", c))
-		if err := os.WriteFile(path, []byte(src), 0o644); err != nil {
-			t.Fatal(err)
-		}
-		tg, units, err := lowerUnselected(t, path, "go")
-		if err != nil {
-			t.Fatalf("%v\n%s", err, src)
-		}
-		u := units[len(units)-1]
+		srcs = append(srcs, provenInside(shapes[c%len(shapes)](), "0..")+"\n")
+	}
+	for _, u := range unselectedTogether(t, srcs, "go", "") {
+		tg, src := u.tg, u.src
 		before := u.f
 		after := before.Clone()
 		after.facts = before.facts

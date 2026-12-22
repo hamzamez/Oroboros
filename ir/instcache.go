@@ -105,6 +105,15 @@ func cacheDir() string {
 	return filepath.Join(d, "oroboros", "instances")
 }
 
+// changesNoInstance are the variables that say where something is written, or how much of a test is run, and so change no instance. Any other is of the key, one added tomorrow among them. A test of this package
+// hands the compiler a fresh directory in each of the first three, so with them in the key no compile of its hundreds read what the one before it built: a numeral's theory was derived again in each, ten
+// seconds of twelve (slowtests-2026-12-22).
+var changesNoInstance = map[string]bool{
+	"ORO_IRA_DIR": true, "ORO_IRB_DIR": true, "ORO_IRC_DIR": true, "ORO_IRA": true,
+	"ORO_NOCACHE": true, "ORO_CACHE_DIR": true, "ORO_NAT_LOG": true, "ORO_BUILD_LOG": true,
+	"ORO_PROPERTY": true, "ORO_SEED": true, "ORO_SEEDS": true, "ORO_FAULTS": true, "ORO_FAULT_FILES": true, "ORO_CHANGED": true,
+}
+
 // instanceCacheKey is the key of an instance of kind and name at its static arguments on tg, false where the store cannot
 // answer: off, the executable unread, or a target not sealed at a load.
 func instanceCacheKey(tg *emit.Target, kind, name, fixed string) (string, bool) {
@@ -117,7 +126,7 @@ func instanceCacheKey(tg *emit.Target, kind, name, fixed string) (string, bool) 
 	}
 	var env []string
 	for _, kv := range os.Environ() {
-		if strings.HasPrefix(kv, "ORO_") && !strings.HasPrefix(kv, "ORO_NOCACHE") && !strings.HasPrefix(kv, "ORO_CACHE_DIR") {
+		if n, _, _ := strings.Cut(kv, "="); strings.HasPrefix(n, "ORO_") && !changesNoInstance[n] {
 			env = append(env, kv)
 		}
 	}

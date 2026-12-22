@@ -729,6 +729,12 @@ func (p *Program) Claims() (err error) {
 		}
 	}()
 	for _, n := range ns {
+		if stageOnly() && slices.Contains(p.Resolved.Exports, n) {
+			if p.claimRefused(n) {
+				p.unstaged[n] = true
+			}
+			continue
+		}
 		p.claim(n)
 	}
 	// A CLAIMED CONSTANT IS DECIDED WHERE IT IS WRITTEN (ADR 0072, 0204; the book's finding 45): `half ∈ 0..cap = cap * 2` is
@@ -749,6 +755,25 @@ func (p *Program) Claims() (err error) {
 		}
 	}
 	return nil
+}
+
+// stageOnly is whether the compiler is asked for each entry's IR_A and no more, an entry that is refused leaving its neighbours as they are: ir's properties of hundreds of
+// programs ask them as functions of one module (ir/together_test.go), where a compiler was started for each.
+func stageOnly() bool { return os.Getenv("ORO_STAGE_ONLY") != "" }
+
+// claimRefused is whether an entry's own claim is refused, and it with it.
+func (p *Program) claimRefused(n string) (refused bool) {
+	defer func() {
+		switch x := recover().(type) {
+		case nil:
+		case refusal:
+			refused = true
+		default:
+			panic(x)
+		}
+	}()
+	p.claim(n)
+	return false
 }
 
 // holdsNotation is whether a constant is made of a notation's block, whose text its notation may refuse: refused where it is written, as a claim is, whoever reads it

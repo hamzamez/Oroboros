@@ -111,6 +111,12 @@ func compiledWith(t testing.TB, target, src string, flags ...string) (*compiledP
 // compiledAt compiles the program at path, its own directory its library's (cmd/gen's), and reads back what was written.
 func compiledAt(t testing.TB, target, path string, flags ...string) (*compiledProg, error) {
 	t.Helper()
+	return compiledIn(t, nil, target, path, flags...)
+}
+
+// compiledIn is compiledAt with more in the compiler's environment.
+func compiledIn(t testing.TB, env []string, target, path string, flags ...string) (*compiledProg, error) {
+	t.Helper()
 	gen := genBinary(t)
 	if abs, err := filepath.Abs(path); err == nil {
 		path = abs // gen runs at the repository's root
@@ -131,6 +137,7 @@ func compiledAt(t testing.TB, target, path string, flags ...string) (*compiledPr
 	cmd.Dir = ".."
 	// the test's planted faults are the compiler's: a fault a test sets in this process is set in the one it runs
 	cmd.Env = append(os.Environ(), "ORO_IRA_DIR="+da, "ORO_IRB_DIR="+db, "ORO_IRC_DIR="+dc, "ORO_PLANTS="+core.ActivePlants())
+	cmd.Env = append(cmd.Env, env...)
 	if !ClosedLoopsRun { // a test's loops over constants kept as code, in the compiler it runs too (ADR 0250)
 		cmd.Env = append(cmd.Env, "ORO_CLOSED_LOOPS=0")
 	}

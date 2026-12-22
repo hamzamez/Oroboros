@@ -1,9 +1,12 @@
 package ir
 
 import (
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
+	"github.com/hamzamez/oroboros/core"
 	"github.com/hamzamez/oroboros/planted"
 )
 
@@ -11,7 +14,17 @@ import (
 // functions its entry calls, decided.
 func callsOn(t *testing.T, src string) ([]string, error) {
 	t.Helper()
-	c, err := compiled(t, "windows", src)
+	return callsUnder(t, core.ActivePlants(), src)
+}
+
+// callsUnder is callsOn with the faults named on in the compiler's process alone, so two may be asked at once.
+func callsUnder(t *testing.T, plants, src string) ([]string, error) {
+	t.Helper()
+	path := filepath.Join(t.TempDir(), "t.oro")
+	if err := os.WriteFile(path, []byte(src), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	c, err := compiledIn(t, []string{"ORO_PLANTS=" + plants}, "windows", path)
 	if err != nil {
 		return nil, err
 	}

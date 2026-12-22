@@ -3,8 +3,6 @@ package ir
 import (
 	"fmt"
 	"math/rand"
-	"os"
-	"path/filepath"
 	"testing"
 )
 
@@ -16,21 +14,19 @@ import (
 // give the same answer. The anti-vacuity guard asks that the rewrite fired.
 func TestTheShiftRewriteKeepsEveryAnswer(t *testing.T) {
 	t.Parallel() // writes no switch and no package variable (differential-2026-11-13)
-	dir := t.TempDir()
 	r := rand.New(rand.NewSource(11))
 	rewrote := 0
+	var srcs []string
 	for c := 0; c < 120; c++ {
 		k := 1 + r.Intn(4)
 		src := fmt.Sprintf("export fn run(n ∈ 0..12) (Int) {\n    loop i = n - %d, acc = 0 {\n        i >= %d -> acc\n        else -> again(i + 1, acc + (100 * (i / %d) + `%%`(i, %d)))\n    }\n}\n", r.Intn(2)*r.Intn(16), 8+r.Intn(8), 1<<k, 1<<(1+r.Intn(4)))
-		path := filepath.Join(dir, fmt.Sprintf("s%d.oro", c))
-		if err := os.WriteFile(path, []byte(src), 0o644); err != nil {
-			t.Fatal(err)
+		srcs = append(srcs, src)
+	}
+	for _, o := range together(t, srcs, "go", Options{Decided: true}) {
+		if o.f == nil {
+			t.Fatalf("refused:\n%s", o.src)
 		}
-		tg, p, err := compilePath(t, path, "go", Options{Decided: true})
-		if err != nil {
-			t.Fatalf("%v\n%s", err, src)
-		}
-		before := p.Funcs[0]
+		tg, before, src := o.tg, o.f, o.src
 		Decide(tg, before, false)
 		after := before.Clone()
 		after.facts = before.facts

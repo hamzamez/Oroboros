@@ -49,7 +49,13 @@ func compileOpt(t *testing.T, src, target string, opt Options) (*emit.Target, *P
 // old front half handed them on before any decision, their numbers selected.
 func compilePath(t testing.TB, src, target string, opt Options) (*emit.Target, *Program, error) {
 	t.Helper()
-	c, err := compiledAt(t, target, src)
+	return compilePathIn(t, nil, src, target, opt)
+}
+
+// compilePathIn is compilePath with more in the compiler's environment.
+func compilePathIn(t testing.TB, env []string, src, target string, opt Options) (*emit.Target, *Program, error) {
+	t.Helper()
+	c, err := compiledIn(t, env, target, src)
 	if c == nil || err != nil && len(c.A) == 0 {
 		if err == nil {
 			err = errors.New("no export staged")

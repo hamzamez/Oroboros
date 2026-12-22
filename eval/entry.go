@@ -69,8 +69,9 @@ type Program struct {
 	// and callbacks named as the first named them, and so the same functions
 	counters map[string][2]int
 	// phaseA are the entries' first stagings, their legality decided, continued where nothing is factored (compile.go)
-	phaseA map[string]*legalized
-	marked *ir.Func // the entry staged last in record, its marks carrying their calls' arguments
+	phaseA   map[string]*legalized
+	unstaged map[string]bool // the entries refused by their own claim, where the others are staged all the same (stageOnly)
+	marked   *ir.Func        // the entry staged last in record, its marks carrying their calls' arguments
 }
 
 // byBlocks says a target's functions are by shape (ir.Outline): LLVM's, where the code is the program's own and its size is the

@@ -10,8 +10,7 @@
 // - A GCSTATS is the collections up to a ReadGCStats: how many, when, and the pauses, the latest first; asked of n quantiles, n ≥ 2, the pauses' order
 //   statistics at 0, 1/(n−1), …, 1.
 //
-// NANOSECONDS are integers (go/time), and a list of Go's Durations is asked by its place, Pause(s, i) for i below its length, since it is no
-// table of integers to Go.
+// NANOSECONDS are integers (go/time), and a list of Go's Durations is copied to one, since it is no table of integers to Go.
 //
 // WHAT IS NOT DECLARED: WriteHeapDump, of a raw file descriptor; the literals of BuildInfo, Module and BuildSetting, which the linker makes and
 // ParseBuildInfo reads.
@@ -32,9 +31,9 @@ module go/runtime/debug {
 
     // The calls that led here, a line each, as a crash prints them
     pub fn Stack() (r ∈ Array(0..255)) ensure r ↦ _ { host expr "debug.Stack()" import "runtime/debug" }
-    pub fn PrintStack() (Any) { host stmt "debug.PrintStack()" import "runtime/debug" }
+    pub fn PrintStack() () { host stmt "debug.PrintStack()" import "runtime/debug" }
     // A collection, and what it frees given back to the system
-    pub fn FreeOSMemory() (Any) { host stmt "debug.FreeOSMemory()" import "runtime/debug" }
+    pub fn FreeOSMemory() () { host stmt "debug.FreeOSMemory()" import "runtime/debug" }
 
     // THE LIMITS, each answering what it was.
     pub fn SetGCPercent(percent ∈ Int) (Int) { host expr "debug.SetGCPercent(${percent})" import "runtime/debug" }
@@ -55,7 +54,7 @@ module go/runtime/debug {
     pub fn NewGCStats(n ∈ 0..65536) (r ∈ GCStats) ensure r ↦ _ {
         host expr "(&debug.GCStats{PauseQuantiles: make([]time.Duration, ${n})})" import "runtime/debug" "time"
     }
-    pub fn ReadGCStats(stats ∈ GCStats) (GCStats) { host stmt "debug.ReadGCStats(${stats})" import "runtime/debug" }
+    pub fn ReadGCStats(stats ∈ GCStats) (GCStats) ensure stats' ↦ _ { host stmt "debug.ReadGCStats(${stats})" import "runtime/debug" }
 
     module BuildInfo {
         pub fn GoVersion(self ∈ BuildInfo) (bytestring) pure { host expr "${self}.GoVersion" }
@@ -80,12 +79,13 @@ module go/runtime/debug {
         pub fn LastGC(self ∈ GCStats) (`go/time`.Time) pure { host expr "${self}.LastGC" }
         pub fn NumGC(self ∈ GCStats) (0..2^63-1) pure { host expr "${self}.NumGC" }
         pub fn PauseTotal(self ∈ GCStats) (-2^63..2^63-1) pure { host expr "int64(${self}.PauseTotal)" }
-        // how many pauses are remembered, the runtime's own number and no more than NumGC
-        pub fn pauses(self ∈ GCStats) (0..2^63-1) pure { host expr "len(${self}.Pause)" }
-        pub fn Pause(self ∈ GCStats, i ∈ 0..2^63-1) (-2^63..2^63-1) pure where i < pauses(self) { host expr "int64(${self}.Pause[${i}])" }
+        // The pauses remembered, the latest first, and the n quantiles NewGCStats was asked for, copied to integers
+        pub fn Pause(self ∈ GCStats) (r ∈ Array(-2^63..2^63-1)) pure ensure r ↦ _ {
+            host expr "func(d []time.Duration) []int { r := make([]int, len(d)); for i, x := range d { r[i] = int(x) }; return r }(${self}.Pause)" import "time"
+        }
+        pub fn PauseQuantiles(self ∈ GCStats) (r ∈ Array(-2^63..2^63-1)) pure ensure r ↦ _ {
+            host expr "func(d []time.Duration) []int { r := make([]int, len(d)); for i, x := range d { r[i] = int(x) }; return r }(${self}.PauseQuantiles)" import "time"
+        }
         pub fn PauseEnd(self ∈ GCStats) (Array(`go/time`.Time)) pure { host expr "${self}.PauseEnd" }
-        // the n that NewGCStats was given
-        pub fn quantiles(self ∈ GCStats) (0..2^63-1) pure { host expr "len(${self}.PauseQuantiles)" }
-        pub fn PauseQuantiles(self ∈ GCStats, i ∈ 0..2^63-1) (-2^63..2^63-1) pure where i < quantiles(self) { host expr "int64(${self}.PauseQuantiles[${i}])" }
     }
 }

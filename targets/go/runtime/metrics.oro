@@ -1,0 +1,51 @@
+// runtime/metrics, DECLARED BY HAND. Read off src/runtime/metrics/{sample,value,description,histogram}.go in the Go 1.27 toolchain.
+//
+// THE ALGEBRA. A METRIC is a name with its unit after a colon, "/gc/cycles/total:gc-cycles", and the runtime a partial map from names to VALUES, a sum
+// of three sets and a fourth case for a name it does not have:
+//
+//   Value = Bad ∪ Uint64 ∪ Float64 ∪ Float64Histogram            KIND is its tag, 0, 1, 2, 3, never another for one name
+//
+// So a projection is of its own kind alone, its `where`, and Go panics elsewhere. All is the names there are, sorted, which another release may add
+// to or take from: a program asks the kind and goes on without what is Bad. READ fills a table of SAMPLES, each a name and the value it finds, all
+// at about one instant; a CUMULATIVE metric only rises, so a difference of two readings is of the time between.
+//
+// A HISTOGRAM is n counts over n + 1 bounds, count i of the values in [b_i, b_{i+1}), the first and last bound maybe infinite.
+module go/runtime/metrics {
+    pub set Description = host "metrics.Description"
+    pub set Sample = host "metrics.Sample"
+    pub set Value = host "metrics.Value"
+    pub set Float64Histogram = host "*metrics.Float64Histogram"
+
+    pub KindBad ∈ set { 0 } = host "int(metrics.KindBad)" import "runtime/metrics"
+    pub KindUint64 ∈ set { 1 } = host "int(metrics.KindUint64)" import "runtime/metrics"
+    pub KindFloat64 ∈ set { 2 } = host "int(metrics.KindFloat64)" import "runtime/metrics"
+    pub KindFloat64Histogram ∈ set { 3 } = host "int(metrics.KindFloat64Histogram)" import "runtime/metrics"
+
+    pub fn All() (Array(Description)) { host expr "metrics.All()" import "runtime/metrics" }
+    // A sample of a name, its value Bad until a Read
+    pub fn NewSample(name ∈ bytestring) (Sample) pure { host expr "metrics.Sample{Name: ${name}}" import "runtime/metrics" }
+    pub fn Read(m ∈ Array(Sample) linear) () ensure len(m') == len(m) { host stmt "metrics.Read(${m})" import "runtime/metrics" }
+
+    module Description {
+        pub fn Name(self ∈ Description) (bytestring) pure { host expr "${self}.Name" }
+        pub fn Description(self ∈ `go/runtime/metrics`.Description) (bytestring) pure { host expr "${self}.Description" }
+        pub fn Kind(self ∈ Description) (0..3) pure { host expr "int(${self}.Kind)" }
+        pub fn Cumulative(self ∈ Description) (Bool) pure { host expr "${self}.Cumulative" }
+    }
+    module Sample {
+        pub fn Name(self ∈ Sample) (bytestring) pure { host expr "${self}.Name" }
+        pub fn Value(self ∈ Sample) (`go/runtime/metrics`.Value) pure { host expr "${self}.Value" }
+    }
+    module Value {
+        pub fn Kind(self ∈ `go/runtime/metrics`.Value) (0..3) pure { host expr "int(${self}.Kind())" }
+        pub fn Uint64(self ∈ `go/runtime/metrics`.Value) (0..2^64-1) pure where `go/runtime/metrics/Value`.Kind(self) == 1 { host expr "${self}.Uint64()" }
+        pub fn Float64(self ∈ `go/runtime/metrics`.Value) (F64) pure where `go/runtime/metrics/Value`.Kind(self) == 2 { host expr "${self}.Float64()" }
+        pub fn Float64Histogram(self ∈ `go/runtime/metrics`.Value) (`go/runtime/metrics`.Float64Histogram) pure where `go/runtime/metrics/Value`.Kind(self) == 3 {
+            host expr "${self}.Float64Histogram()"
+        }
+    }
+    module Float64Histogram {
+        pub fn Counts(self ∈ Float64Histogram) (Array(0..2^64-1)) pure { host expr "${self}.Counts" }
+        pub fn Buckets(self ∈ Float64Histogram) (Array(F64)) pure { host expr "${self}.Buckets" }
+    }
+}

@@ -25,6 +25,7 @@ const (
 	conversion = "one of Go's conversions of a named type, which the survey does not generate"
 	overAny    = "a function over Go's `any`, which the survey does not generate"
 	zeroOf     = "a type's zero value, new(T), which the survey does not generate for a struct of no exported field"
+	duringCall = "a callback during the call (ADR 0143): the survey generates no function-typed parameter"
 	noValue    = "a call of nothing that answers nothing, which the survey does not generate"
 	entryOf    = "the struct itself, an element of a table the host answers, whose fields are read and which has no method"
 )
@@ -84,7 +85,7 @@ func init() {
 		"go/sync/Once":      "Do alone, a callback during the call (ADR 0143): the survey generates no function-typed parameter",
 		"go/sync/Pool":      overAny,
 		"go/sync/Locker":    "an interface of two methods with no result, where the interfaces' check plants a result dropped: Go compiles both templates below",
-		"go/sync/Map.Range": "a callback during the call (ADR 0143): the survey generates no function-typed parameter",
+		"go/sync/Map.Range": duringCall,
 	}
 	exempting(n, zeroOf, "go/sync", "NewMap NewOnce NewPool NewMutex NewRWMutex NewWaitGroup")
 	exempting(n, overAny, "go/sync/Map", "Load Store LoadOrStore LoadAndDelete Delete Swap CompareAndSwap CompareAndDelete")
@@ -139,10 +140,53 @@ func init() {
 	exempting(n, fieldRead, "go/runtime/debug/BuildInfo", "GoVersion Path Main Deps Settings")
 	exempting(n, fieldRead, "go/runtime/debug/Module", "Path Version Sum Replace")
 	exempting(n, fieldRead, "go/runtime/debug/BuildSetting", "Key Value")
-	exempting(n, fieldRead, "go/runtime/debug/GCStats", "LastGC NumGC PauseTotal pauses Pause PauseEnd quantiles PauseQuantiles")
+	exempting(n, fieldRead, "go/runtime/debug/GCStats", "LastGC NumGC PauseTotal Pause PauseEnd PauseQuantiles")
 	handDeclared = append(handDeclared, handEntry{host: "go", dir: "targets/go", generated: "runtime/debug.oro",
 		modules: strings.Fields("go/runtime/debug go/runtime/debug/BuildInfo go/runtime/debug/Module go/runtime/debug/BuildSetting go/runtime/debug/GCStats"),
 		partial: true, exempt: n})
+
+	n = map[string]string{
+		"go/runtime.NewMemStats": zeroOf,
+		"go/runtime.NoPC":        conversion,
+		"go/runtime.KeepAlive":   overAny,
+	}
+	const ofAddresses = "a function of an address, Go's uintptr, which the survey does not generate"
+	exempting(n, noValue, "go/runtime", "GC SetDefaultGOMAXPROCS Gosched LockOSThread UnlockOSThread Goexit Breakpoint")
+	exempting(n, ofAddresses, "go/runtime", "Callers Caller CallersFrames FuncForPC")
+	exempting(n, ofAddresses, "go/runtime/Func", "Entry FileLine")
+	exempting(n, fieldRead, "go/runtime/Frame", "Function File Line PC Entry Func")
+	exempting(n, fieldRead, "go/runtime/MemStats", "Alloc TotalAlloc Sys Lookups Mallocs Frees HeapAlloc HeapSys HeapIdle HeapInuse HeapReleased HeapObjects StackInuse StackSys MSpanInuse MSpanSys MCacheInuse MCacheSys BuckHashSys GCSys OtherSys NextGC LastGC PauseTotalNs "+
+		"PauseNs PauseEnd NumGC NumForcedGC GCCPUFraction Size SizeMallocs SizeFrees")
+	handDeclared = append(handDeclared, handEntry{host: "go", dir: "targets/go", generated: "runtime.oro",
+		modules: strings.Fields("go/runtime go/runtime/Frames go/runtime/Frame go/runtime/Func go/runtime/MemStats"), partial: true, exempt: n})
+
+	n = map[string]string{"go/runtime/metrics.NewSample": "a sample of a name alone, its value Go's zero: the survey's literal asks for the value"}
+	exempting(n, fieldRead, "go/runtime/metrics/Description", "Name Description Kind Cumulative")
+	exempting(n, fieldRead, "go/runtime/metrics/Sample", "Name Value")
+	exempting(n, fieldRead, "go/runtime/metrics/Float64Histogram", "Counts Buckets")
+	handDeclared = append(handDeclared, handEntry{host: "go", dir: "targets/go", generated: "runtime/metrics.oro",
+		modules: strings.Fields("go/runtime/metrics go/runtime/metrics/Description go/runtime/metrics/Sample go/runtime/metrics/Value go/runtime/metrics/Float64Histogram"),
+		partial: true, exempt: n})
+
+	n = map[string]string{
+		"go/runtime/pprof.StopCPUProfile": noValue,
+		"go/runtime/pprof.Do":             duringCall,
+		"go/runtime/pprof.ForLabels":      duringCall,
+		"go/runtime/pprof/Profile.Add":    overAny,
+		"go/runtime/pprof/Profile.Remove": overAny,
+	}
+	handDeclared = append(handDeclared, handEntry{host: "go", dir: "targets/go", generated: "runtime/pprof.oro",
+		modules: strings.Fields("go/runtime/pprof go/runtime/pprof/Profile"), partial: true, exempt: n})
+
+	n = map[string]string{
+		"go/runtime/trace.Stop":                    noValue,
+		"go/runtime/trace.WithRegion":              duringCall,
+		"go/runtime/trace.Logf":                    overAny,
+		"go/runtime/trace.NewFlightRecorderConfig": "the struct of its two fields, a Duration as the integer it is",
+	}
+	handDeclared = append(handDeclared, handEntry{host: "go", dir: "targets/go", generated: "runtime/trace.oro",
+		modules: strings.Fields("go/runtime/trace go/runtime/trace/Region go/runtime/trace/Task go/runtime/trace/FlightRecorder"), partial: true, exempt: n})
+	handDeclared = append(handDeclared, handEntry{host: "go", dir: "targets/go", generated: "runtime/coverage.oro", modules: []string{"go/runtime/coverage"}})
 }
 
 // axiomsProgram is a Go package that assigns a value of each set to each set an axiom says it lies in, `var _ io.Reader = *new(*net.TCPConn)`:
@@ -221,7 +265,7 @@ func TestEveryAxiomOfTheHandLayerIsGos(t *testing.T) {
 }
 
 // netTemplates is the modules golib-net-2026-12-22 declared, by the package each is under.
-var netTemplates = []string{"go/context", "go/net", "go/net/url", "go/net/netip", "go/net/smtp", "go/sync", "go/sync/atomic", "go/database/sql", "go/database/sql/driver", "go/runtime/debug"}
+var netTemplates = []string{"go/context", "go/net", "go/net/url", "go/net/netip", "go/net/smtp", "go/sync", "go/sync/atomic", "go/database/sql", "go/database/sql/driver", "go/runtime/debug", "go/runtime", "go/runtime/metrics", "go/runtime/pprof", "go/runtime/trace", "go/runtime/coverage"}
 
 // templateCheck is a Go function that is one declaration: its parameters the declaration's sets as Go spells them, its body the template,
 // each result assigned at the set the declaration gives it, or converted to int where that is a range. "" where a set has no spelling

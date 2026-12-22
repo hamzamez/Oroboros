@@ -115,10 +115,8 @@ module go/flag {
     pub fn Visit(f ∈ Visitor) (Any) { host stmt "flag.Visit(${f})" import "flag" }
     pub fn VisitAll(f ∈ Visitor) (Any) { host stmt "flag.VisitAll(${f})" import "flag" }
 
-    // the package's own set, and a new one, empty: the name is what its usage says first. CommandLine is a constant and could be said
-    // pure; it is not, since the logic keeps a fact of an object that a pure call of nothing answers past the calls that change it
-    // (golib-files-2026-12-22)
-    pub fn CommandLine() (FlagSet) { host expr "flag.CommandLine" import "flag" }
+    // the package's own set, a constant, whose state is what changes; and a new one, empty: the name is what its usage says first
+    pub fn CommandLine() (FlagSet) pure { host expr "flag.CommandLine" import "flag" }
     pub fn NewFlagSet(name ∈ bytestring, errorHandling ∈ 0..2) (FlagSet) {
         host expr "flag.NewFlagSet(${name}, flag.ErrorHandling(${errorHandling}))" import "flag"
     }

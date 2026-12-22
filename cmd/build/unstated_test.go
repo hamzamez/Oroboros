@@ -37,7 +37,7 @@ export fn main() { pick(len(array { 1, 2 }) == 2, alloc(array { 7, 8, 9 })) }
 	}
 	ir.PlantUnstatedResultFixes = true
 	defer func() { ir.PlantUnstatedResultFixes = false }()
-	if _, err := runOn(t, ends, "go"); err == nil || !strings.Contains(err.Error(), "two fixed representations") {
+	if _, err := runOn(t, ends, "go"); err == nil || !strings.Contains(err.Error(), "one table is held in two ways") {
 		t.Errorf("the inferred type fixing its class should be refused for two fixed representations: %v", err)
 	}
 }

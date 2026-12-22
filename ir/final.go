@@ -1,6 +1,7 @@
 package ir
 
 import (
+	"cmp"
 	"fmt"
 	"math"
 	"math/big"
@@ -159,6 +160,27 @@ func finalTypes(tg *emit.Target, f *Func) error {
 	// The fixed representations: what a declaration says a value is, or what
 	// a primitive demands of an argument.
 	fixedAt := map[V]string{}
+	// WHO FIXED IT, in the program's words: two representations of one table are two things the program asks of it, and which two was said by a value's number and a theorem. PlantConflictUnsaid.
+	who, fixer := "", map[V]string{}
+	conflict := func(v V, old, oldBy, ty, by string) string {
+		if PlantConflictUnsaid {
+			return fmt.Sprintf("%%%d is fixed as %s and as %s", v, old, ty)
+		}
+		oldBy, by = cmp.Or(oldBy, "a row of a table"), cmp.Or(by, "a row of a table")
+		// a buffer the caller lent is handed back, a result no program wrote: it is the parameter
+		for i, x := range f.Params {
+			if i >= len(f.ParamNames) || f.ParamNames[i] == "" || !isTable(x) || find(x) != find(v) {
+				continue
+			}
+			switch n := "the parameter " + core.ShowName(f.ParamNames[i]); f.Types[x] {
+			case old:
+				oldBy = n
+			case ty:
+				old, oldBy, ty, by = ty, n, old, oldBy
+			}
+		}
+		return fmt.Sprintf("%s is a table of %s, and %s is one of %s", oldBy, core.ShowSet(core.ArrayElem(unbuffer(old))), by, core.ShowSet(core.ArrayElem(unbuffer(ty))))
+	}
 	// ONE VALUE FIXED AT TWO WIDTHS BY A KEPT FUNCTION is two representations
 	// of it: a host's result a byte table, handed to a kept function's
 	// Array(Int), which reads it eight bytes an element. The map holds one fix,
@@ -171,7 +193,7 @@ func finalTypes(tg *emit.Target, f *Func) error {
 	fixAt := func(v V, ty string, program bool) {
 		if v >= 0 && isTable(v) && declaresTable(tg, ty) {
 			if old, ok := fixedAt[v]; ok && (program || progFix[v]) && ElemBytes(tg, unbuffer(old)) != ElemBytes(tg, unbuffer(ty)) && !PlantWidthConflictUnseen {
-				twice = append(twice, fmt.Sprintf("%%%d is fixed as %s and as %s", v, old, ty))
+				twice = append(twice, conflict(v, old, fixer[v], ty, who))
 			}
 			progFix[v] = progFix[v] || program
 		}
@@ -182,13 +204,17 @@ func finalTypes(tg *emit.Target, f *Func) error {
 		delete(free, v)
 		fixAt(v, ty, false)
 		if v >= 0 && isTable(v) && declaresTable(tg, ty) {
-			fixedAt[v] = ty
+			fixedAt[v], fixer[v] = ty, who
 		}
 	}
-	for _, x := range f.Params {
+	for i, x := range f.Params {
+		if who = "a parameter"; i < len(f.ParamNames) && f.ParamNames[i] != "" {
+			who = "the parameter " + core.ShowName(f.ParamNames[i])
+		}
 		fix(x, f.Types[x])
 	}
 	// The function's declared results fix what its body yields.
+	who = "the result"
 	for _, ys := range exitsOf(f.Body, TYield) {
 		for j, y := range ys {
 			if j < len(f.Results) {
@@ -216,6 +242,7 @@ func finalTypes(tg *emit.Target, f *Func) error {
 		}
 		for i := range r.Stmts {
 			s := &r.Stmts[i]
+			who = "a field"
 			switch s.Op {
 			case OConst:
 				if s.Lit.Kind == core.KInt && (ElemOf(tg, f.Types[s.Res[0]]) == "" || PlantSmallNumeralAWord) { // a small one may be held as its numeral too
@@ -264,6 +291,7 @@ func finalTypes(tg *emit.Target, f *Func) error {
 				union(s.Res[0], s.Args[0]) // a restriction is a view: one representation
 			case OCall:
 				p := tg.Prims.At(s.Name)
+				who = "what " + core.ShowName(s.Name) + " takes"
 				// Δ'S SIDES ARE ONE CLASS (Theorem D): compared position by position, a literal table in read-only data and a
 				// host's []byte took two widths, and slices.Equal of an []int and a []byte did not build (ztable.go's the same)
 				if isTableDiagonal(tg, s) && !PlantDiagonalSidesApart {
@@ -281,6 +309,7 @@ func finalTypes(tg *emit.Target, f *Func) error {
 							fix(a, p.Args[j])
 						}
 					}
+					who = "what " + core.ShowName(s.Name) + " gives"
 					for j := k; j < len(s.Res) && j < len(p.Results); j++ {
 						fix(s.Res[j], p.Results[j])
 					}
@@ -307,6 +336,7 @@ func finalTypes(tg *emit.Target, f *Func) error {
 						tainted[a] = true
 					}
 				}
+				who = "what " + core.ShowName(s.Name) + " gives"
 				for j, v := range s.Res {
 					if len(p.Results) >= 2 && j < len(p.Results) {
 						fix(v, p.Results[j])
@@ -315,6 +345,7 @@ func finalTypes(tg *emit.Target, f *Func) error {
 					}
 				}
 			case OFn:
+				who = "a callback's parameter"
 				// the lent region's last parameter is the operand's version,
 				// and each exit hands its own back first (lend.go)
 				// A CALLBACK'S TABLE PARAMETER IS A BOUNDARY, as the function's own is:
@@ -438,6 +469,7 @@ func finalTypes(tg *emit.Target, f *Func) error {
 				again = true
 			}
 		}
+		who = ""
 		for _, h := range held {
 			r := find(h.t)
 			for v := 0; v < nv; v++ {
@@ -472,6 +504,7 @@ func finalTypes(tg *emit.Target, f *Func) error {
 		return c
 	}
 	conflicts := twice
+	by := map[V]string{} // who fixed a class first
 	keys := make([]V, 0, len(fixedAt))
 	for v := range fixedAt {
 		keys = append(keys, v)
@@ -484,9 +517,9 @@ func finalTypes(tg *emit.Target, f *Func) error {
 			continue
 		}
 		if c.fixed == "" {
-			c.fixed = ty
+			c.fixed, by[find(v)] = ty, fixer[v]
 		} else if tg.HostType(unbuffer(c.fixed)) != tg.HostType(unbuffer(ty)) {
-			conflicts = append(conflicts, fmt.Sprintf("%%%d is fixed as %s and as %s", v, c.fixed, ty))
+			conflicts = append(conflicts, conflict(v, c.fixed, by[find(v)], ty, fixer[v]))
 		}
 	}
 	given := map[int]bool{} // an unstated result whose class a declaration fixed
@@ -621,7 +654,10 @@ func finalTypes(tg *emit.Target, f *Func) error {
 		}
 	}
 	if len(conflicts) > 0 {
-		return fmt.Errorf("Theorem D′: a table class with two fixed representations: %s", strings.Join(conflicts, "; "))
+		if PlantConflictUnsaid {
+			return fmt.Errorf("Theorem D′: a table class with two fixed representations: %s", strings.Join(conflicts, "; "))
+		}
+		return fmt.Errorf("one table is held in two ways, and it has one representation: %s, which %s holds otherwise; make a table of the second set, array { t[k] : k ∈ 0..len(t)-1 }, and hand that on, or state one set of both", conflicts[0], tg.Name)
 	}
 	// proven is a class's element range: THE REDUCED PRODUCT of the two
 	// factors, each a sound over-approximation of the class's elements, so
@@ -1118,3 +1154,6 @@ var PlantDeadTableHoldsNothing bool
 
 // PlantZeroTableUnplaced leaves an unselected table slot's elements unknown, as before (TestAVariantsClaimIsItsPayloads).
 var PlantZeroTableUnplaced bool
+
+// PlantConflictUnsaid says a table's two representations by a value's number and a theorem's name, as before (TestATableHeldInTwoWaysSaysWhoAsks).
+var PlantConflictUnsaid bool

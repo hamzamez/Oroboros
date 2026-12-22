@@ -33,7 +33,9 @@ func has(calls []string, name string) bool {
 //     and then written, and W12 refuses it;
 //   - PlantFitCount hands the call a count not its token's, and W12 refuses it.
 func TestADeadRegionCrossesACall(t *testing.T) {
-	// EACH COMPILE IS A PROCESS WITH ITS OWN FAULT, and derives the numerals' theory under it, twenty seconds alone: side by side
+	// EACH COMPILE IS A PROCESS WITH ITS OWN FAULT, and derives the numerals' theory under it, twenty seconds alone and 0.8 GB: two at a time, since the check
+	// counts a test's memory as one compile's (four at once put a group of it off, twoways-2026-12-22)
+	slots := make(chan struct{}, 2)
 	for _, c := range []struct {
 		name, plant string
 		ok          func(calls []string, err error) bool
@@ -56,6 +58,8 @@ func TestADeadRegionCrossesACall(t *testing.T) {
 		}
 		t.Run(c.name, func(t *testing.T) {
 			t.Parallel()
+			slots <- struct{}{}
+			defer func() { <-slots }()
 			if calls, err := callsUnder(t, c.plant, factLoopSrc); !c.ok(calls, err) {
 				t.Errorf("got %v, %v", calls, err)
 			}

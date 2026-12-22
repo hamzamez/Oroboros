@@ -30,6 +30,10 @@ func ShowName(n string) string {
 	if i := strings.Index(n, "#nul"); i > 0 && len(n) > i+4 && strings.Trim(n[i+4:], "0123456789") == "" && !PlantVariantNamed {
 		n = n[:i]
 	}
+	// and so is a segment's (emit/segment.go), `Ints#seg0` the function a program called with b[1:3]: of one part, of several, or of a host's own call
+	if i := strings.Index(n, "#seg"); i > 0 && strings.Trim(n[i+4:], "0123456789-") == "" && !PlantVariantNamed {
+		n = n[:i]
+	}
 	// A RAW CALL IS ITS DECLARATION'S HOST PRODUCT (emit/retract.go), named by
 	// the declaration a program wrote: `#raw:windows/libloaderapi:F` is
 	// windows/libloaderapi.F, RawName's dots back (a module path holds no `:`)
@@ -692,5 +696,5 @@ func SetJName(n string) string {
 	return prefix + b.String()
 }
 
-// PlantVariantNamed shows a C string's variant by its own name, `CreateFileA#nul1`, as before (TestACStringsVariantIsItsDeclaration).
+// PlantVariantNamed shows a C string's variant and a segment's by its own name, `CreateFileA#nul1` and `Ints#seg0`, as before (TestACStringsVariantIsItsDeclaration, TestASegmentsVariantIsItsDeclaration).
 var PlantVariantNamed bool

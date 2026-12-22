@@ -11,7 +11,7 @@ A property test of `ir` asks one thing of hundreds of generated programs, and st
    file, and nothing after staging runs. Above the word a program has one set for all of it (ADR 0029), so there a module is made for each set.
 2. **A store nothing read.** The instances stored on disk were keyed by every `ORO_` variable, and a test hands the compiler a fresh directory in three of them. So no compile of `ir`'s tests ever read what the one before it had
    built. The variables that say where a file is written, or how much of a test runs, are out of the key; any other is in it, one added tomorrow among them (`TestTheKeyHoldsWhatChangesAnInstance`).
-3. **Processes in a row that share nothing**: the four compiles of `TestADeadRegionCrossesACall`, each under its own fault, and those of `TestEachFaultChangesItsCorpusWitness`, now four at a time.
+3. **Processes in a row that share nothing**: the four compiles of `TestADeadRegionCrossesACall`, each under its own fault, and those of `TestEachFaultChangesItsCorpusWitness`, now two at a time: at four, 0.8 GB each, the check met its memory limit and put a group off, for the first time.
 
 ## Measured
 
@@ -26,8 +26,8 @@ Seconds, each on the same seed before and after. The rows marked * ran beside ot
 | `TestTheLimbRungKeepsEveryAnswer`, 10 cases | 43* | 22* cold, 15* warm | 20 and 20 |
 | `TestATokenReachesTheRoundsPrefix` | 34 | 29* cold, 6* warm | |
 | `TestAProductTakesADeadRegion` | not measured before | 27* cold, 5* warm | |
-| `TestADeadRegionCrossesACall` | 82* | 44, two of its four compiles read from the store | |
-| `TestEachFaultChangesItsCorpusWitness` | 38 | 18 | every fault |
+| `TestADeadRegionCrossesACall` | 82* | 46 cold | |
+| `TestEachFaultChangesItsCorpusWitness` | 38 | 16 | every fault |
 
 Cold is a compiler just built, whose store is empty; a check meets each compiler cold once.
 

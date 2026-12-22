@@ -143,8 +143,8 @@ func TestEachFaultChangesItsCorpusWitness(t *testing.T) {
 	if out, err := b.CombinedOutput(); err != nil {
 		t.Fatalf("building cmd/oro: %v\n%s", err, out)
 	}
-	// EACH COMPILE IS A PROCESS OF ITS OWN, four at a time, and a program two faults share is compiled without one once
-	slots := make(chan struct{}, 4)
+	// EACH COMPILE IS A PROCESS OF ITS OWN, two at a time, for the memory the check gives a test, and a program two faults share is compiled without one once
+	slots := make(chan struct{}, 2)
 	gen := func(src, target string, checked bool, plant, out string) ([]byte, error) {
 		slots <- struct{}{}
 		defer func() { <-slots }()

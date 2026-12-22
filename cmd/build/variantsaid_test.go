@@ -50,3 +50,20 @@ func TestACStringsVariantIsItsDeclaration(t *testing.T) {
 		t.Errorf("with the variant named, the refusal is %v: the test cannot see the fault", err)
 	}
 }
+
+// A SEGMENT'S VARIANT IS ITS DECLARATION TOO: b[lo:hi] handed to WriteFile calls WriteFile, whatever variant takes the two ends. PlantVariantNamed names it `WriteFile#seg0`.
+func TestASegmentsVariantIsItsDeclaration(t *testing.T) {
+	for _, n := range []string{"go/sort.Ints#seg0", "go/sort.Ints#seg", "m.f#seg0-1"} {
+		if got := core.ShowName(n); strings.Contains(got, "#") {
+			t.Errorf("%s is shown as %s", n, got)
+		}
+	}
+	if !planted.Due(t) {
+		return
+	}
+	core.PlantVariantNamed = true
+	defer func() { core.PlantVariantNamed = false }()
+	if got := core.ShowName("go/sort.Ints#seg0"); !strings.Contains(got, "#seg0") {
+		t.Errorf("with the variant named it is shown as %s: the test cannot see the fault", got)
+	}
+}

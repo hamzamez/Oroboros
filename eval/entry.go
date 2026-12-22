@@ -352,7 +352,13 @@ func (p *Program) entry(name, irName string) (f *ir.Func, sig *core.Sig, more bo
 					panic(refusal{fmt.Sprintf("%s's parameter %s is a function, and an entry point's parameters are given by its host, which has no function of the "+
 						"language to give: a function is a definition's parameter, given at each call (ADR 0178)", name, orig.Params[i].Name), true, false})
 				}
+				from := len(params)
 				as = append(as, e.unknown(ty, &params))
+				// A PARAMETER IS CALLED WHAT ITS HEADER CALLS IT, before anything is staged: a value goes by the first name it is given, and the first was the inside's, sort.Ints' own x for
+				// the b handed to it. One of several parts, a record's, is its fields'. PlantParameterNamedInside.
+				if len(params) == from+1 && !PlantParameterNamedInside {
+					e.nameBound(params[from], c.lam.Params[i])
+				}
 			}
 			e.places(name, v, as)
 			lent := e.modes(name, v)
@@ -955,3 +961,6 @@ var PlantExportClaimUnasked bool
 
 // PlantTableOfRangeByName declares a table of a named range by the name, a set nothing is known of (TestANamedRangeIsItsRange).
 var PlantTableOfRangeByName bool
+
+// PlantParameterNamedInside leaves an entry's parameter to the first binder it meets, as before (TestATableHeldInTwoWaysSaysWhoAsks).
+var PlantParameterNamedInside bool

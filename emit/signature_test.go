@@ -1,6 +1,7 @@
 package emit
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/hamzamez/oroboros/planted"
@@ -46,5 +47,44 @@ func TestACallsSignatureIsItsDeclarations(t *testing.T) {
 	PlantUnsaidIsNothing = false
 	if got == (Lent{true, true}) {
 		t.Error("PlantUnsaidIsNothing: unseen")
+	}
+}
+
+// AND EACH ROW IS READ FROM A DECLARATION AS IT IS WRITTEN: what the loader makes of `linear`, `inout`, `x' == x` and `x' ↦ _` is the row, where the test above makes the loader's work by hand.
+// The last two parameters are a text and a host's object, whose rows are no different.
+func TestAWrittenDeclarationsRow(t *testing.T) {
+	for _, c := range []struct {
+		decl string
+		want Lent
+	}{
+		{"fn f(x ∈ Array(0..255)) ()", Lent{true, true}},
+		{"fn f(x ∈ Array(0..255)) () ensure x' == x", Lent{false, true}},
+		{"fn f(x ∈ Array(0..255)) () ensure x' ↦ _", Lent{true, false}},
+		{"fn f(x ∈ Array(0..255)) () ensure x' == x && x' ↦ _", Lent{false, false}},
+		{"fn f(x ∈ Array(0..255) linear) ()", Lent{true, false}},
+		{"fn f(x ∈ Array(0..255)) (r ∈ Int) pure", Lent{false, true}},
+		{"fn f(x ∈ Array(0..255)) (r ∈ Int) pure ensure x' ↦ _", Lent{false, false}},
+		{"fn f(x ∈ String) ()", Lent{true, true}},
+		{"fn f(x ∈ String) () ensure x' ↦ _", Lent{true, false}},
+		{"fn f(x ∈ T) ()", Lent{true, true}},
+		{"fn f(x ∈ T) () ensure x' ↦ _", Lent{true, false}},
+	} {
+		kind := "stmt"
+		if strings.Contains(c.decl, "(r ") {
+			kind = "expr"
+		}
+		tg, err := loadMine(t, "module my/host {\n    pub set T = host \"T\"\n    pub "+c.decl+" { host "+kind+" \"f(${x})\" }\n}\n")
+		if err != nil {
+			t.Errorf("%s: %v", c.decl, err)
+			continue
+		}
+		p := tg.Prims.At("my/host.f")
+		if len(p.Args) != 1 {
+			t.Errorf("%s: the test reads no declaration of one parameter: %+v", c.decl, p)
+			continue
+		}
+		if got := p.Lent(0); got != c.want {
+			t.Errorf("%s: %+v, want %+v", c.decl, got, c.want)
+		}
 	}
 }

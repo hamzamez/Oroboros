@@ -162,10 +162,10 @@ func (c *relCtx) callModes(s *Stmt, m *modes, all func(mode), first func(mode, V
 			all(borrows)
 		}
 		// AND ONE THAT DOES NOT SAY IT GIVES A TABLE BACK MAY KEEP IT (ADR 0261 item 1): a host that holds its address reads whatever the storage is given to next. A text
-		// has no memory another name may write (HasMemory), so no row: what a host does with one is not asked here.
+		// is asked too: nothing writes it, so no window reads its row, and its bytes are storage given back at its death like any table's.
 		if p.HostCall() && !p.Pure && !PlantHostKeepsNothing {
 			for j, a := range s.Args {
-				if c.table(a) && !isText(a) && p.Lent(j).Keeps {
+				if c.table(a) && p.Lent(j).Keeps && !(PlantHostKeepsNoText && isText(a)) {
 					m.args[j] = operand{keeps, -1}
 				}
 			}
@@ -176,6 +176,9 @@ func (c *relCtx) callModes(s *Stmt, m *modes, all func(mode), first func(mode, V
 // PlantHostKeepsNothing takes a table a host's call may keep for one it was lent, wherever the call answers no table, as before ADR 0261: the storage is given back while the host has its address
 // (TestATableTheHostMayKeepIsNotReleased).
 var PlantHostKeepsNothing bool
+
+// PlantHostKeepsNoText is the same of a text alone, whose row was not asked (TestATextTheHostMayKeepIsNotReleased).
+var PlantHostKeepsNoText bool
 
 // emptyText says v is the constant "", static data that is nobody's.
 func emptyText(d *Stmt) bool {

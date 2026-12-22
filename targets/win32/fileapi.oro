@@ -15,13 +15,13 @@ module windows/fileapi {
     // answers a HANDLE, INVALID_HANDLE_VALUE ((HANDLE)−1) on failure, the reason
     // in GetLastError. The path is a C string, read as UTF-8 under the
     // manifest's code page (ADR 0091).
-    pub fn CreateFileA(p ∈ String, a ∈ minwindef.DWORD, s ∈ minwindef.DWORD, sa ∈ Option(ptr), d ∈ minwindef.DWORD, f ∈ minwindef.DWORD, t ∈ Option(winnt.HANDLE)) (r ∈ Option(winnt.HANDLE)) where nulfree(p) {
+    pub fn CreateFileA(p ∈ String, a ∈ minwindef.DWORD, s ∈ minwindef.DWORD, sa ∈ Option(ptr), d ∈ minwindef.DWORD, f ∈ minwindef.DWORD, t ∈ Option(winnt.HANDLE)) (r ∈ Option(winnt.HANDLE)) where nulfree(p) ensure p' ↦ _ {
         host expr call CreateFileA stdcall lib "kernel32" niche -1
     }
 
     // BOOL DeleteFileA(_In_ LPCSTR lpFileName): the file removed, nonzero on
     // success; the path a C string (ADR 0091).
-    pub fn DeleteFileA(p ∈ String) (r ∈ minwindef.BOOL) where nulfree(p) { host expr call DeleteFileA stdcall lib "kernel32" }
+    pub fn DeleteFileA(p ∈ String) (r ∈ minwindef.BOOL) where nulfree(p) ensure p' ↦ _ { host expr call DeleteFileA stdcall lib "kernel32" }
 
     // WRITES the region s to h: WriteFile(h, s, len(s), &written, NULL). The
     // region is one table, its address and length the table's projections
@@ -57,7 +57,7 @@ module windows/fileapi {
     // these two follow, where every other HANDLE is the kernel's number, so a HANDLE
     // handed to FindNextFileA crashed (the book's finding 219).
     pub set FIND = host "FIND__*"
-    fn FindFirstFileA(p ∈ String) (d ∈ minwinbase.WIN32_FIND_DATAA, r ∈ Option(FIND)) where nulfree(p) {
+    fn FindFirstFileA(p ∈ String) (d ∈ minwinbase.WIN32_FIND_DATAA, r ∈ Option(FIND)) where nulfree(p) ensure p' ↦ _ {
         host expr call FindFirstFileA(p, &d) stdcall lib "kernel32" niche -1
     }
     fn FindNextFileA(h ∈ FIND) (d ∈ minwinbase.WIN32_FIND_DATAA, r ∈ minwindef.BOOL) {

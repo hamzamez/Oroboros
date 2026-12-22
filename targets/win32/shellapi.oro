@@ -7,7 +7,7 @@ module windows/shellapi {
     use windows/windef
     use windows/winnt
 
-    pub fn ShellExecuteA(w ∈ Option(windef.HWND), op ∈ String, f ∈ String, a ∈ String, d ∈ String, show ∈ minwindef.INT) (r ∈ minwindef.HINSTANCE) where nulfree(op) && nulfree(f) && nulfree(a) && nulfree(d) {
+    pub fn ShellExecuteA(w ∈ Option(windef.HWND), op ∈ String, f ∈ String, a ∈ String, d ∈ String, show ∈ minwindef.INT) (r ∈ minwindef.HINSTANCE) where nulfree(op) && nulfree(f) && nulfree(a) && nulfree(d) ensure op' ↦ _ && f' ↦ _ && a' ↦ _ && d' ↦ _ {
         host expr call ShellExecuteA stdcall lib "shell32"
     }
 

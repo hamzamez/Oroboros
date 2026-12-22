@@ -25,7 +25,7 @@ module windows/winuser {
 
     // WINDOWS. CreateWindowExA(exstyle, class, name, style, x, y, w, h, parent,
     // menu, instance, param) answers the window or null; DestroyWindow ends one.
-    pub fn CreateWindowExA(xs ∈ minwindef.DWORD, c ∈ String, t ∈ String, s ∈ minwindef.DWORD, x ∈ minwindef.INT, y ∈ minwindef.INT, w ∈ minwindef.INT, h ∈ minwindef.INT, p ∈ Option(windef.HWND), m ∈ Option(windef.HMENU), i ∈ Option(minwindef.HINSTANCE), a ∈ Option(ptr)) (r ∈ Option(windef.HWND)) where nulfree(c) && nulfree(t) {
+    pub fn CreateWindowExA(xs ∈ minwindef.DWORD, c ∈ String, t ∈ String, s ∈ minwindef.DWORD, x ∈ minwindef.INT, y ∈ minwindef.INT, w ∈ minwindef.INT, h ∈ minwindef.INT, p ∈ Option(windef.HWND), m ∈ Option(windef.HMENU), i ∈ Option(minwindef.HINSTANCE), a ∈ Option(ptr)) (r ∈ Option(windef.HWND)) where nulfree(c) && nulfree(t) ensure c' ↦ _ && t' ↦ _ {
         host expr call CreateWindowExA stdcall lib "user32" niche NULL
     }
     pub fn DestroyWindow(w ∈ windef.HWND) (r ∈ minwindef.BOOL) { host expr call DestroyWindow stdcall lib "user32" }
@@ -83,7 +83,7 @@ module windows/winuser {
     // (ADR 0130).
     pub fn RegisterClassA(wc ∈ WNDCLASSA) (r ∈ minwindef.ATOM) where nulfree(wc.lpszClassName) { host expr call RegisterClassA(&wc) stdcall lib "user32" }
     // BOOL UnregisterClassA(_In_ LPCSTR lpClassName, _In_opt_ HINSTANCE hInstance)
-    pub fn UnregisterClassA(c ∈ String, i ∈ Option(minwindef.HINSTANCE)) (r ∈ minwindef.BOOL) where nulfree(c) { host expr call UnregisterClassA stdcall lib "user32" }
+    pub fn UnregisterClassA(c ∈ String, i ∈ Option(minwindef.HINSTANCE)) (r ∈ minwindef.BOOL) where nulfree(c) ensure c' ↦ _ { host expr call UnregisterClassA stdcall lib "user32" }
     // BOOL GetClientRect(_In_ HWND hWnd, _Out_ LPRECT lpRect): the window's
     // client area, a RECT the host fills, a result (ADR 0131).
     pub fn GetClientRect(w ∈ windef.HWND) (rc ∈ windef.RECT, r ∈ minwindef.BOOL) { host expr call GetClientRect(w, &rc) stdcall lib "user32" }
@@ -109,7 +109,7 @@ module windows/winuser {
     pub fn GetDesktopWindow() (r ∈ windef.HWND) { host expr call GetDesktopWindow stdcall lib "user32" }
     pub fn ShowWindow(w ∈ windef.HWND, c ∈ minwindef.INT) (r ∈ minwindef.BOOL) { host expr call ShowWindow stdcall lib "user32" }
     pub fn SetWindowPos(w ∈ windef.HWND, after ∈ Option(windef.HWND), x ∈ minwindef.INT, y ∈ minwindef.INT, cx ∈ minwindef.INT, cy ∈ minwindef.INT, f ∈ minwindef.UINT) (r ∈ minwindef.BOOL) { host expr call SetWindowPos stdcall lib "user32" }
-    pub fn SetWindowTextA(w ∈ windef.HWND, t ∈ String) (r ∈ minwindef.BOOL) where nulfree(t) { host expr call SetWindowTextA stdcall lib "user32" }
+    pub fn SetWindowTextA(w ∈ windef.HWND, t ∈ String) (r ∈ minwindef.BOOL) where nulfree(t) ensure t' ↦ _ { host expr call SetWindowTextA stdcall lib "user32" }
     // int GetWindowTextA(_In_ HWND hWnd, _Out_ LPSTR lpString, _In_ int
     // nMaxCount): the text copied into b, a C string of r characters, its NUL
     // at b[r] (ADR 0145's L5, its sentence in host-ensures-evidence.txt). The
@@ -249,9 +249,9 @@ module windows/winuser {
     // int FillRect(_In_ HDC hDC, _In_ CONST RECT *lprc, _In_ HBRUSH hbr): the
     // rectangle filled with the brush, by its const T*.
     pub fn FillRect(dc ∈ windef.HDC, rc ∈ windef.RECT, b ∈ windef.HBRUSH) (r ∈ minwindef.INT) ensure dc' ↦ _ { host expr call FillRect(dc, &rc, b) stdcall lib "user32" }
-    pub fn RegisterWindowMessageA(s ∈ String) (r ∈ minwindef.UINT) where nulfree(s) { host expr call RegisterWindowMessageA stdcall lib "user32" }
+    pub fn RegisterWindowMessageA(s ∈ String) (r ∈ minwindef.UINT) where nulfree(s) ensure s' ↦ _ { host expr call RegisterWindowMessageA stdcall lib "user32" }
     // BOOL SetDlgItemTextA(_In_ HWND hDlg, _In_ int nIDDlgItem, _In_ LPCSTR lpString): the text of a dialog's control.
-    pub fn SetDlgItemTextA(d ∈ windef.HWND, id ∈ minwindef.INT, s ∈ String) (r ∈ minwindef.BOOL) where nulfree(s) { host expr call SetDlgItemTextA stdcall lib "user32" }
+    pub fn SetDlgItemTextA(d ∈ windef.HWND, id ∈ minwindef.INT, s ∈ String) (r ∈ minwindef.BOOL) where nulfree(s) ensure s' ↦ _ { host expr call SetDlgItemTextA stdcall lib "user32" }
     pub fn GetMessagePos() (r ∈ minwindef.DWORD) { host expr call GetMessagePos stdcall lib "user32" }
 
     // MENUS. A menu is a handle; CheckMenuItem answers the item's previous
@@ -260,9 +260,9 @@ module windows/winuser {
     pub fn CreateMenu() (r ∈ windef.HMENU) { host expr call CreateMenu stdcall lib "user32" }
     pub fn CreatePopupMenu() (r ∈ windef.HMENU) { host expr call CreatePopupMenu stdcall lib "user32" }
     pub fn DestroyMenu(m ∈ windef.HMENU) (r ∈ minwindef.BOOL) { host expr call DestroyMenu stdcall lib "user32" }
-    pub fn AppendMenuA(m ∈ windef.HMENU, f ∈ minwindef.UINT, id ∈ basetsd.UINT_PTR, t ∈ String) (r ∈ minwindef.BOOL) where nulfree(t) { host expr call AppendMenuA stdcall lib "user32" }
+    pub fn AppendMenuA(m ∈ windef.HMENU, f ∈ minwindef.UINT, id ∈ basetsd.UINT_PTR, t ∈ String) (r ∈ minwindef.BOOL) where nulfree(t) ensure t' ↦ _ { host expr call AppendMenuA stdcall lib "user32" }
     // AppendMenuA of a popup, MF_POPUP | MF_STRING, whose identifier is the menu it opens: the function's member there (ADR 0141)
-    pub fn AppendPopupA(m ∈ windef.HMENU, popup ∈ windef.HMENU, t ∈ String) (r ∈ minwindef.BOOL) where nulfree(t) { host expr call AppendMenuA(m, 16, popup, t) stdcall lib "user32" }
+    pub fn AppendPopupA(m ∈ windef.HMENU, popup ∈ windef.HMENU, t ∈ String) (r ∈ minwindef.BOOL) where nulfree(t) ensure t' ↦ _ { host expr call AppendMenuA(m, 16, popup, t) stdcall lib "user32" }
     pub fn CheckMenuItem(m ∈ windef.HMENU, id ∈ minwindef.UINT, c ∈ minwindef.UINT) (r ∈ minwindef.DWORD) { host expr call CheckMenuItem stdcall lib "user32" }
     pub fn GetMenu(w ∈ windef.HWND) (r ∈ windef.HMENU) { host expr call GetMenu stdcall lib "user32" }
     pub fn SetMenu(w ∈ windef.HWND, m ∈ Option(windef.HMENU)) (r ∈ minwindef.BOOL) { host expr call SetMenu stdcall lib "user32" }
@@ -298,7 +298,7 @@ module windows/winuser {
     // model's.
     pub fn GetDlgItemInt(d ∈ windef.HWND, id ∈ minwindef.INT, signed ∈ minwindef.BOOL) (ok ∈ minwindef.BOOL, r ∈ minwindef.UINT) { host expr call GetDlgItemInt(d, id, &ok, signed) stdcall lib "user32" }
     pub fn EndDialog(d ∈ windef.HWND, n ∈ basetsd.INT_PTR) (r ∈ minwindef.BOOL) { host expr call EndDialog stdcall lib "user32" }
-    pub fn MessageBoxA(w ∈ Option(windef.HWND), t ∈ String, c ∈ String, u ∈ minwindef.UINT) (r ∈ minwindef.INT) where nulfree(t) && nulfree(c) { host expr call MessageBoxA stdcall lib "user32" }
+    pub fn MessageBoxA(w ∈ Option(windef.HWND), t ∈ String, c ∈ String, u ∈ minwindef.UINT) (r ∈ minwindef.INT) where nulfree(t) && nulfree(c) ensure t' ↦ _ && c' ↦ _ { host expr call MessageBoxA stdcall lib "user32" }
     pub fn GetKeyState(k ∈ minwindef.INT) (r ∈ winnt.SHORT) { host expr call GetKeyState stdcall lib "user32" }
     pub fn GetSysColorBrush(i ∈ minwindef.INT) (r ∈ Option(windef.HBRUSH)) { host expr call GetSysColorBrush stdcall lib "user32" niche NULL }
 }

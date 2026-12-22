@@ -18,7 +18,7 @@ module windows/processenv {
     // GetEnvironmentVariableA(name, buffer, size): the length without the NUL
     // when it fits, the size it needs with the NUL when not, 0 when absent or
     // empty (ERROR_ENVVAR_NOT_FOUND 203 tells them apart).
-    pub fn GetEnvironmentVariableA(k ∈ String, b ∈ Array(0..255) linear, n ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) where nulfree(k) && n <= len(b) {
+    pub fn GetEnvironmentVariableA(k ∈ String, b ∈ Array(0..255) linear, n ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) where nulfree(k) && n <= len(b) ensure k' ↦ _ {
         host expr call GetEnvironmentVariableA stdcall lib "kernel32"
     }
 }

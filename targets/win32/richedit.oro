@@ -35,7 +35,7 @@ module windows/richedit {
     // window's function takes.
     pub set RICHEDIT = host "RICHEDIT__*"
     pub fn window(w ∈ RICHEDIT) (windef.HWND) pure { host expr "getelementptr i8, ${w}, i64 0" }
-    pub fn Create(xs ∈ minwindef.DWORD, t ∈ String, s ∈ minwindef.DWORD, x ∈ minwindef.INT, y ∈ minwindef.INT, cx ∈ minwindef.INT, cy ∈ minwindef.INT, p ∈ Option(windef.HWND)) (r ∈ Option(RICHEDIT)) where nulfree(t) {
+    pub fn Create(xs ∈ minwindef.DWORD, t ∈ String, s ∈ minwindef.DWORD, x ∈ minwindef.INT, y ∈ minwindef.INT, cx ∈ minwindef.INT, cy ∈ minwindef.INT, p ∈ Option(windef.HWND)) (r ∈ Option(RICHEDIT)) where nulfree(t) ensure t' ↦ _ {
         host expr call CreateWindowExA(xs, "RICHEDIT50W", t, s, x, y, cx, cy, p, NULL, NULL, NULL) stdcall lib "user32" niche NULL
     }
 
@@ -74,7 +74,7 @@ module windows/richedit {
     }
     // EM_REPLACESEL (0x00C2): the selection replaced by s, undoable when undo
     // is nonzero
-    pub fn ReplaceSel(w ∈ RICHEDIT, undo ∈ minwindef.WPARAM, s ∈ String) (r ∈ minwindef.LRESULT) where nulfree(s) {
+    pub fn ReplaceSel(w ∈ RICHEDIT, undo ∈ minwindef.WPARAM, s ∈ String) (r ∈ minwindef.LRESULT) where nulfree(s) ensure s' ↦ _ {
         host expr call SendMessageA(w, 194, undo, s) stdcall lib "user32"
     }
 

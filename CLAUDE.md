@@ -122,11 +122,10 @@ proven programs of the corpus (`examples/logic/`).
 
 By dependence, a wrong answer first (none known). What a call may do with memory is [ADR 0261](docs/decisions/0261-a-call-is-one-triple-and-the-frame-is-its-consequence.md)'s, built whole:
 
-1. **A text given to a host has a row in the signature**, and the rows are tested from written declarations.
-2. **A table made by a rule with an `if`**, copied by another rule, known equal to it.
-3. **A program over 250 lines on Go's packages**, chosen from the names not yet declared.
-4. **The five slow tests that share a process's state** ([slowtests](gauntlet/results/slowtests-2026-12-22.md)).
-5. **The book's findings** as they come.
+1. **A table made by a rule with an `if`**, copied by another rule, known equal to it.
+2. **A program over 250 lines on Go's packages**, chosen from the names not yet declared.
+3. **The five slow tests that share a process's state** ([slowtests](gauntlet/results/slowtests-2026-12-22.md)).
+4. **The book's findings** as they come.
 
 **Deliberately not next**: notations producing code (holes for the client's expressions, ADR 0251 item 5), a regular-expression notation; reader macros, a replaceable reader, productions added to J's grammar; MLIR as a host or as the compiler's infrastructure; J's reader, the IR's text and the passes as grammars or deltas, and Datalog for the analyses; the propagator network until a second client asks; deleting slow tests ([redundant](gauntlet/results/redundant-2026-12-20.md)); selection of tests by dependencies, a structural conversion memo, lazy congruence and `GOGC` (each measured, [checktrim](gauntlet/results/checktrim-2026-12-18.md)); the plain JVM; a union of two sorts; `float`; concurrency; Android's toolkit; ARM, Linux and macOS; overloading (ADR 0235); the product by 2ᵉ as a window and the multiply-accumulate of two numerals (each measured); Karatsuba in place until a program reaches it; the unsigned word as a reading (measured, closed; demand-research §7); the two allocations of π's round (measured); the guards' equalities in the numbering and a shared procedure of equality (each measured); a memo of a library definition's proof across programs; the propagator network; a function the host keeps beyond the call (the survey's A); the double word's refusal naming the program's operation; N's arithmetic in a claim as the logic's ℚ; a ∀'s instances by a pattern of a quotient.
 

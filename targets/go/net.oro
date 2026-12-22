@@ -34,7 +34,6 @@
 //   - SyscallConn, of every connection and listener: a syscall.RawConn, whose three methods hand the program a raw descriptor.
 //   - Dialer.Control, Dialer.ControlContext, ListenConfig.Control, Resolver.Dial: a function the host keeps in a field and calls at a
 //     later call. Dialer.Cancel: a channel (deprecated; DialContext is for it).
-//   - IP.UnmarshalText: writes the program's IP, which is ParseIP's answer.
 module go/net {
     use result
     pub set Addr = host "net.Addr"
@@ -532,7 +531,11 @@ module go/net {
         pub fn IsLinkLocalUnicast(self ∈ `go/net`.IP) (Bool) pure { host expr "${self}.IsLinkLocalUnicast()" }
         pub fn IsGlobalUnicast(self ∈ `go/net`.IP) (Bool) pure { host expr "${self}.IsGlobalUnicast()" }
         pub fn String(self ∈ `go/net`.IP) (bytestring) pure { host expr "${self}.String()" }
-        pub fn MarshalText(self ∈ `go/net`.IP) (result.Result(Array(0..255), error)) pure { host expr "${self}.MarshalText()" }
+        pub fn MarshalText(self ∈ `go/net`.IP) (b ∈ result.Result(Array(0..255), error)) pure ensure b ↦ _ { host expr "${self}.MarshalText()" }
+        // Into a cell: the text's address, an empty text the nil IP; a text that does not parse leaves what was there
+        pub fn UnmarshalText(self ∈ `go/net`.IP inout, text ∈ Array(0..255)) (result.Result((), error)) ensure text' == text && text' ↦ _ {
+            host expr "${self}.UnmarshalText(${text})"
+        }
         pub fn AppendText(self ∈ `go/net`.IP, b ∈ Array(0..255) linear) (b' ∈ Array(0..255) linear, r ∈ result.Result((), error))
                 ensure len(b') >= len(b) {
             host expr "${self}.AppendText(${b})"

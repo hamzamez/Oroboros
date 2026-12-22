@@ -1,6 +1,6 @@
 // syscall, DECLARED BY HAND, PROGRAM FIRST (examples/os/busy.oro). Read off src/syscall in the Go 1.27 toolchain.
 //
-// A PACKAGE EACH SYSTEM WRITES: 990 names on Windows, other hundreds on another. Go calls it locked down, and points to
+// A PACKAGE EACH SYSTEM WRITES: 992 names on Windows, other hundreds on another. Go calls it locked down, and points to
 // os, time and net for what they do. What is declared is what those packages hand to a program and no other name reaches:
 //
 //   ERRNO, the system's number for a failure, an error itself. It is what os's errors wrap, so errors.AsType(syscall.Errno)(e) is the number

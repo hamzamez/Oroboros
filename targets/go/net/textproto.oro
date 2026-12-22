@@ -132,7 +132,7 @@ module go/net/textproto {
         pub fn Keys(self ∈ `go/net/textproto`.MIMEHeader) (r ∈ Array(bytestring)) ensure r ↦ _ { host expr "slices.Sorted(maps.Keys(${self}))" import "maps" "slices" }
     }
     module Error {
-        pub fn new(code ∈ Word, msg ∈ bytestring) (`go/net/textproto`.Error) { host expr "&textproto.Error{Code: ${code}, Msg: ${msg}}" import "net/textproto" }
+        pub fn new(code ∈ Word, msg ∈ bytestring) (`go/net/textproto`.Error) { host expr "(&textproto.Error{Code: ${code}, Msg: ${msg}})" import "net/textproto" }
         pub fn Error(self ∈ `go/net/textproto`.Error) (bytestring) pure { host expr "${self}.Error()" }
         pub fn Code(self ∈ `go/net/textproto`.Error) (Word) pure { host expr "${self}.Code" }
         pub fn Msg(self ∈ `go/net/textproto`.Error) (bytestring) pure { host expr "${self}.Msg" }

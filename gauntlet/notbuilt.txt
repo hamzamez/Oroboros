@@ -208,3 +208,12 @@ A block given to a definition after its arguments (formers-research).
 refused: "after a statement"
 fn twice(g) { g(1) + g(2) }
 export fn f(n ∈ 0..9) (Int) { twice() { x -> x + n } }
+
+## choice-of-two-rows go
+A choice whose arms are held in two rows and whose own set is in neither word (ADR 0083, 0234; deadarms-2026-12-22).
+refused: "so it is held in the UNSIGNED word, not an `Int`"
+use io
+fn f(n ∈ Int, m ∈ Int) () { ignore(io.print_int(if m > (0 - 9223372036854775808) { (m - 1) } else { (n - 1) })) }
+fn mk(q ∈ 0..3, a ∈ Int) (Int) { loop i = 0, x = a { i >= q -> x; else -> again(i + 1, x * 3 - x * 2) } }
+export fn run(q ∈ 0..3) () { loop k = 0 { k > 7 -> (); else -> { n = case { k == 0 -> 2147483647; k == 1 -> 18446744073709551615; k == 2 -> 11; k == 3 -> 10; k == 4 -> (0 - 9223372036854775808); k == 5 -> 1; k == 6 -> (0 - 1); k == 7 -> (0 - 8); else -> 0 }; m = case { k == 0 -> 9223372036854775808; k == 1 -> (0 - 9223372036854775809); k == 2 -> (0 - 7); k == 3 -> 9223372036854775807; k == 4 -> 7; k == 5 -> (0 - 7); k == 6 -> (0 - 7); k == 7 -> 9223372036854775808; else -> 0 }; f(mk(q, n), mk(q, m)); again(k + 1) } } }
+export fn main() () { run(2) }

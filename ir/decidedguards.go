@@ -28,6 +28,12 @@ var PlantPastValueAlive bool
 // PlantPastTheWordTested leaves such a test a test (TestGuardsOverTheIntegers).
 var PlantPastTheWordTested bool
 
+// PlantUnequalUnread leaves x = c under x ≠ c a test (TestASettledTestOfAPastValue).
+var PlantUnequalUnread bool
+
+// PlantDeadArmYields hands on what is written in an arm no execution enters (TestASettledTestOfAPastValue).
+var PlantDeadArmYields bool
+
 // decideGuards writes each such test's answer and drops the arms ruled out; f is renumbered, its facts gone, where it found one.
 func decideGuards(tg *emit.Target, f *Func) bool {
 	fs := f.facts
@@ -123,47 +129,140 @@ func decideGuards(tg *emit.Target, f *Func) bool {
 		return true
 	}
 	leaves := func(v V) bool { return !alive(v, 12).within(ei(tg.Word.Lo), ei(tg.Word.Hi)) }
-	// AN ARM A VALUE PAST THE WORDS RULES OUT: `b < 0` of a b from 10^30 up. The test stays, since what it says is read after the rung, but held exactly it is the host's call, whose answer nothing knows,
-	// so what stands in the arm was decided as if it ran, and the `a * k` in it refused (pidigits-2026-12-13). PlantPastValueAlive.
+	wide := func(s *Stmt) bool { // of a number that may be no word
+		for _, a := range s.Args {
+			if leaves(a) {
+				return true
+			}
+		}
+		return false
+	}
+	// AN ARM NO EXECUTION ENTERS COMPUTES NOTHING AND HANDS NOTHING ON, in a function with a value past the words: a choice's is the zeros it would hand on, and in an arm that leaves a loop what is computed of a number that may be no word is any number, so 0. The test stays the host's, since what it says is read
+	// after the rung (examples/big/render.oro); but then nothing says the arm is dead, and what stands in it was decided as if it ran: the `a * k` under `b < 0` of a b from 10^30 up (pidigits-2026-12-13, PlantPastValueAlive). And the value after a choice is
+	// held as what the other arm yields is: `v = m % 7; if v == 2^53 { n } else { 1 }` was refused, n being no word (PlantDeadArmYields).
 	ruled := map[*Region]bool{}
-	far := func(v V) bool {
-		x := fs[v].v
-		return holdsAnInteger(tg, f, v) && !x.bot && !x.within(ei(tg.Word.Lo), ei(tg.Word.Hi)) && !x.within(ep{}, u64Max)
-	}
-	var under_ func(r *Region)
-	under_ = func(r *Region) {
-		ruled[r] = true
-		for i := range r.Stmts {
-			for _, q := range r.Stmts[i].Sub {
-				under_(q)
-			}
-		}
-		if r.T == TBranch {
-			under_(r.Then)
-			under_(r.Else)
-		}
-	}
-	rule := func(c V, yes, no *Region) {
-		d := def[c]
-		if d == nil || !d.Op.IsCmp() || len(d.Args) != 2 || d.Name != "" || !(far(d.Args[0]) || far(d.Args[1])) || fs[d.Args[0]].v.bot || fs[d.Args[1]].v.bot || PlantPastValueAlive {
-			return
-		}
-		if is := decided(d.Op, fs[d.Args[0]].v, fs[d.Args[1]].v); is != nil && *is {
-			under_(no)
-		} else if is != nil {
-			under_(yes)
-		}
-	}
+	above := map[V]Pi{} // what the arm that gives a name says of it
 	f.Walk(func(r *Region) {
-		for i := range r.Stmts {
-			if s := &r.Stmts[i]; s.Op == OIf {
-				rule(s.Args[0], s.Sub[0], s.Sub[1])
-			}
-		}
-		if r.T == TBranch {
-			rule(r.Cond, r.Then, r.Else)
+		for _, pi := range r.Pis {
+			above[pi.V] = pi
 		}
 	})
+	// x ≠ c, said by a test above, is no interval's: it answers x = c (deadarms-2026-12-22)
+	lit := func(v V) *big.Int {
+		if d := def[v]; d != nil && d.Op == OConst && d.Lit != nil {
+			if c, ok := ConstValue(d.Lit); ok {
+				return c
+			}
+		}
+		return nil
+	}
+	differs := func(x, y V) bool {
+		c := lit(y)
+		if c == nil || PlantUnequalUnread {
+			return false
+		}
+		for pi, ok := above[x]; ok; pi, ok = above[pi.Of] {
+			if d := lit(pi.Other); pi.Rel == "ne" && !pi.Len && d != nil && d.Cmp(c) == 0 {
+				return true
+			}
+		}
+		return false
+	}
+	// truth is a guard's answer where the facts give it, through the choices `&&`, `||` and `!` are.
+	var truth func(c V, deep int) (yes, ok bool)
+	truth = func(c V, deep int) (bool, bool) {
+		d := def[c]
+		switch {
+		case d == nil || deep == 0 || d.Name != "":
+		case d.Op == OConst && d.Lit != nil && d.Lit.Kind == core.KBool:
+			return d.Lit.IsTrue(), true
+		case d.Op.IsCmp() && len(d.Args) == 2 && holdsAnInteger(tg, f, d.Args[0]) && holdsAnInteger(tg, f, d.Args[1]):
+			if is := decided(d.Op, fs[d.Args[0]].v, fs[d.Args[1]].v); is != nil {
+				return *is, true
+			}
+			if (d.Op == OEq || d.Op == ONe) && (differs(d.Args[0], d.Args[1]) || differs(d.Args[1], d.Args[0])) {
+				return d.Op == ONe, true
+			}
+		case d.Op == OIf && len(d.Res) == 1 && len(d.Sub) == 2 && d.Sub[0].T == TYield && d.Sub[1].T == TYield:
+			a, aok := truth(d.Sub[0].Args[0], deep-1)
+			b, bok := truth(d.Sub[1].Args[0], deep-1)
+			if c, ok := truth(d.Args[0], deep-1); ok && c {
+				return a, aok
+			} else if ok {
+				return b, bok
+			}
+			return a, aok && bok && a == b
+		}
+		return false, false
+	}
+	// nothing is an arm of what is any number: its choice's results, each 0; nil where one is no integer. A truth value's arm stays, since what a guard implies is read through it (Theorem E).
+	nothing := func(res []V) *Region {
+		r := &Region{T: TYield}
+		for _, v := range res {
+			if !holdsAnInteger(tg, f, v) {
+				return nil
+			}
+			f.Types = append(f.Types, "int")
+			z := V(len(f.Types) - 1)
+			r.Stmts, r.Args = append(r.Stmts, Stmt{Op: OConst, Lit: core.Int(0), Res: []V{z}}), append(r.Args, z)
+		}
+		return r
+	}
+	// readsPast is whether a number that may be no word is read in r: an arm of words alone is the host's to compute, and stays as it is written.
+	var readsPast func(r *Region) bool
+	readsPast = func(r *Region) bool {
+		any := func(vs []V) bool {
+			for _, v := range vs {
+				if int(v) < len(fs) && holdsAnInteger(tg, f, v) && leaves(v) {
+					return true
+				}
+			}
+			return false
+		}
+		if any(r.Args) {
+			return true
+		}
+		for i := range r.Stmts {
+			if any(r.Stmts[i].Args) {
+				return true
+			}
+			for _, q := range r.Stmts[i].Sub {
+				if readsPast(q) {
+					return true
+				}
+			}
+		}
+		return r.T == TBranch && (readsPast(r.Then) || readsPast(r.Else))
+	}
+	var hands func(r *Region, never bool)
+	hands = func(r *Region, never bool) {
+		ruled[r] = never && !PlantPastValueAlive
+		for i := range r.Stmts {
+			s := &r.Stmts[i]
+			for k, q := range s.Sub {
+				dies := never
+				if s.Op == OIf && len(s.Sub) == 2 {
+					is, ok := truth(s.Args[0], 8)
+					dies = dies || ok && is == (k == 1)
+				}
+				if s.Op == OIf && dies && !PlantDeadArmYields && readsPast(q) {
+					if n := nothing(s.Res); n != nil {
+						s.Sub[k], dead = n, true
+						continue
+					}
+				}
+				hands(q, dies)
+			}
+		}
+		if r.T == TBranch {
+			is, ok := truth(r.Cond, 8)
+			hands(r.Then, never || ok && !is)
+			hands(r.Else, never || ok && is)
+		}
+	}
+	if exact {
+		hands(f.Body, false)
+	}
 	found := false
 	f.Walk(func(r *Region) {
 		for i := range r.Stmts {
@@ -176,7 +275,7 @@ func decideGuards(tg *emit.Target, f *Func) bool {
 				if c, ok := ConstValue(s.Lit); ok {
 					g.konst[s.Res[0]] = c
 				}
-			case exact && (s.Op.IsArith() || s.Op.IsBit()) && holdsAnInteger(tg, f, s.Res[0]) && fs[s.Res[0]].v.bot && !closed(s) && (leaves(s.Res[0]) || ruled[r]) && !PlantDeadComputed:
+			case exact && (s.Op.IsArith() || s.Op.IsBit()) && holdsAnInteger(tg, f, s.Res[0]) && !closed(s) && !PlantDeadComputed && (fs[s.Res[0]].v.bot && leaves(s.Res[0]) || ruled[r] && wide(s)):
 				*s = Stmt{Op: OConst, Lit: core.Int(0), Res: s.Res, Src: s.Src}
 				dead = true
 			case (s.Op == OAdd || s.Op == OSub || s.Op == OMul) && len(s.Args) == 2 && s.Mode != MWrap && s.Mode != MWrapPair:
@@ -236,32 +335,13 @@ func decideGuards(tg *emit.Target, f *Func) bool {
 		f.facts = nil
 		return true
 	}
-	// what such a test told its arm says nothing that is not known
-	f.Walk(func(r *Region) {
-		out := r.Pis[:0]
-		here := names{} // a name of this arm's is asked as what it was before the arm: what is known of it is what the arm's tests say, this one among them
-		before := here.root
-		for _, pi := range r.Pis {
-			here[pi.V] = pi.Of
-			if op, ok := opOfRel[pi.Rel]; ok && !pi.Len {
-				if _, ok := settled(op, before(pi.Of), before(pi.Other)); ok {
-					g.ren[pi.V] = pi.Of
-					continue
-				}
-			}
-			out = append(out, pi)
-		}
-		r.Pis = out
-	})
 	g.region(f.Body)
 	f.rename(g.ren)
+	dropUnimplied(tg, f)
 	Canonicalize(f)
 	f.facts = nil
 	return true
 }
-
-// opOfRel is the comparison a relation is.
-var opOfRel = map[string]Op{"eq": OEq, "lt": OLt, "le": OLe, "gt": OGt, "ge": OGe, "ne": OEq}
 
 type guards struct {
 	f     *Func

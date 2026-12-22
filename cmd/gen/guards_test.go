@@ -32,7 +32,7 @@ func TestGuardsOverTheIntegers(t *testing.T) {
 		{"a remainder against a constant past the words, in an arm of a value past them", "browser",
 			"export fn f(m ∈ Int) (Int) { if m == 2^64 { v = m % 10; if v == 18446744073709551615 { 10 } else { 1 } } else { 1 } }", nil, nil},
 		{"the same in the second of two tests", "go",
-			"export fn f(n ∈ Int, m ∈ Int) (Int) { v = m % 3; if v > m && v < 18446744073709551615 { m } else { n } }", &ir.PlantPastTheWordTested, nil},
+			"export fn f(n ∈ Int, m ∈ Int) (Int) { v = m % 3; if v > m && v < 18446744073709551615 { m } else { n } }", &ir.PlantPiFault, []*bool{&ir.PlantPastTheWordTested}},
 		{"a choice of an unsigned word and a negative one, in the double word", "go",
 			"export fn f(k ∈ 0..9) (Int) { x = if k == 0 { 9223372036854775809 } else { -5 }; x * 3 }", &ir.PlantDoubleJoinsWords, nil},
 		{"a choice of a constant past the word and a negative one", "browser",

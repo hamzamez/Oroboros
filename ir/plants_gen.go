@@ -4,7 +4,7 @@ package ir
 
 import "github.com/hamzamez/oroboros/core"
 
-// 639 planted faults, registered so that a memo can key on the active ones.
+// 642 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("ir", map[string]any{
 		"PlantAStoreIsNoVersion":            &PlantAStoreIsNoVersion,
@@ -111,6 +111,7 @@ func init() {
 		"PlantCounterGhostKept":             &PlantCounterGhostKept,
 		"PlantCutBeforeTheShift":            &PlantCutBeforeTheShift,
 		"PlantCutsOfTheWordOnly":            &PlantCutsOfTheWordOnly,
+		"PlantDeadArmYields":                &PlantDeadArmYields,
 		"PlantDeadComputed":                 &PlantDeadComputed,
 		"PlantDeadTableHoldsNothing":        &PlantDeadTableHoldsNothing,
 		"PlantDecidedFault":                 &PlantDecidedFault,
@@ -320,6 +321,7 @@ func init() {
 		"PlantMovesByPlace":                 &PlantMovesByPlace,
 		"PlantMultipleIsItself":             &PlantMultipleIsItself,
 		"PlantMultipleUnread":               &PlantMultipleUnread,
+		"PlantNameAgainstEUnnamed":          &PlantNameAgainstEUnnamed,
 		"PlantNameBelowKeepsRow":            &PlantNameBelowKeepsRow,
 		"PlantNameIsAValue":                 &PlantNameIsAValue,
 		"PlantNarrowNumeral":                &PlantNarrowNumeral,
@@ -603,6 +605,7 @@ func init() {
 		"PlantUZeroOpen":                    &PlantUZeroOpen,
 		"PlantUnboundedKeepsItsEnd":         &PlantUnboundedKeepsItsEnd,
 		"PlantUnclaimedResultInS":           &PlantUnclaimedResultInS,
+		"PlantUnequalUnread":                &PlantUnequalUnread,
 		"PlantUnitOneComponent":             &PlantUnitOneComponent,
 		"PlantUnitUnwritten":                &PlantUnitUnwritten,
 		"PlantUnknownIsConstant":            &PlantUnknownIsConstant,

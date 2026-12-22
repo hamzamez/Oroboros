@@ -826,7 +826,12 @@ func (x *dexp) region(r *Region) error {
 	var pis []Pi
 	for _, pi := range r.Pis {
 		if x.isE(pi.V) || x.isE(pi.Of) || x.isE(pi.Other) {
-			continue // a π of E is its source, and a guard against E's value is the theory's order now
+			// a π of E is its source, and a guard against E's value is the theory's order now: a word's name under one is the word. Dropped with nothing said, what read it read a name no one made (W2; TestRandomGuards' generator,
+			// seed 300093, deadarms-2026-12-22). PlantNameAgainstEUnnamed.
+			if !x.isE(pi.V) && !x.isE(pi.Of) && !PlantNameAgainstEUnnamed {
+				x.ren[pi.V] = pi.Of
+			}
+			continue
 		}
 		if pi.Len && x.etab(pi.Of) {
 			// a table of E's length against a guard: its stride's length is twice the guard's, so the π states what the
@@ -1262,3 +1267,6 @@ func (x *dexp) stmt(out []Stmt, s Stmt) []Stmt {
 	}
 	return append(out, s)
 }
+
+// PlantNameAgainstEUnnamed drops the name a guard against a double word's value gives a word, as before (TestAWordNamedAgainstADoubleWord).
+var PlantNameAgainstEUnnamed bool

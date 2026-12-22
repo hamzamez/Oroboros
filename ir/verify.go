@@ -67,6 +67,8 @@ type verifier struct {
 	lits    map[litKey]litSet // implied's memo: a guard's literals, by its value and side
 	consts  map[string]V      // a constant of each literal (verifycall.go)
 	dbl     map[V]bool        // the double word's intermediates (ADR 0103, W14)
+	// unimplied, where it is set, is given each π its arm's guard does not imply, in place of a complaint (dropUnimplied)
+	unimplied func(pi Pi)
 }
 
 type litKey struct {
@@ -83,6 +85,45 @@ func (v *verifier) run() {
 	if !PlantSecondClassUnchecked {
 		defer v.secondClass()
 	}
+	yields := v.regions()
+	for _, ys := range yields {
+		if len(ys) != len(v.f.Results) {
+			v.add("W4: the function yields %d values and declares %d results", len(ys), len(v.f.Results))
+			break
+		}
+		for j, y := range ys {
+			v.flowDeclared(y, v.f.Results[j], "the function's result")
+		}
+	}
+	// W7: linearity, path by path.
+	lin := &linear{v: v}
+	lin.region(v.f.Body, map[V]bool{}, 0)
+	// W9: the print stage.
+	if v.p.Stage == StageP {
+		v.f.Walk(func(r *Region) {
+			for i := range r.Stmts {
+				s := &r.Stmts[i]
+				switch {
+				case s.Op == OThe || s.Op == ORequire && !IsBlockMark(s):
+					v.add("W9: (%s …) in IR_P; the step to IR_P erases it", s.Op)
+				case s.Op.IsArith() && s.Mode != MExact && s.Mode != MTrap && s.Mode != MWrap && s.Mode != MWrapPair && s.Mode != MDouble &&
+					!(s.Op == ONeg && v.f.Types[s.Args[0]] == core.F64Name):
+					v.add("W9: (%s …) with no mode in IR_P", s.Op)
+				}
+			}
+		})
+		// A type is final where the host types its values; on a host with no
+		// static types (JavaScript, x86) `any` is the faithful type.
+		for x := 0; x < v.f.NV() && Typed(v.tg); x++ {
+			if v.defined[x] && strings.Contains(v.f.Types[x], "any") {
+				v.add("W9: %%%d's type %s is not final", x, v.f.Types[x])
+			}
+		}
+	}
+}
+
+// regions is the definitions (W1) and the one walk of the regions (W2–W6): the lists the function yields.
+func (v *verifier) regions() [][]V {
 	nv := v.f.NV()
 	v.defined = make([]bool, nv)
 	v.scope = make([]bool, nv)
@@ -158,41 +199,7 @@ func (v *verifier) run() {
 	for _, x := range v.f.Params {
 		v.enter(x)
 	}
-	yields := v.region(v.f.Body, ctx{kind: kFunc})
-	for _, ys := range yields {
-		if len(ys) != len(v.f.Results) {
-			v.add("W4: the function yields %d values and declares %d results", len(ys), len(v.f.Results))
-			break
-		}
-		for j, y := range ys {
-			v.flowDeclared(y, v.f.Results[j], "the function's result")
-		}
-	}
-	// W7: linearity, path by path.
-	lin := &linear{v: v}
-	lin.region(v.f.Body, map[V]bool{}, 0)
-	// W9: the print stage.
-	if v.p.Stage == StageP {
-		v.f.Walk(func(r *Region) {
-			for i := range r.Stmts {
-				s := &r.Stmts[i]
-				switch {
-				case s.Op == OThe || s.Op == ORequire && !IsBlockMark(s):
-					v.add("W9: (%s …) in IR_P; the step to IR_P erases it", s.Op)
-				case s.Op.IsArith() && s.Mode != MExact && s.Mode != MTrap && s.Mode != MWrap && s.Mode != MWrapPair && s.Mode != MDouble &&
-					!(s.Op == ONeg && v.f.Types[s.Args[0]] == core.F64Name):
-					v.add("W9: (%s …) with no mode in IR_P", s.Op)
-				}
-			}
-		})
-		// A type is final where the host types its values; on a host with no
-		// static types (JavaScript, x86) `any` is the faithful type.
-		for x := 0; x < nv && Typed(v.tg); x++ {
-			if v.defined[x] && strings.Contains(v.f.Types[x], "any") {
-				v.add("W9: %%%d's type %s is not final", x, v.f.Types[x])
-			}
-		}
-	}
+	return v.region(v.f.Body, ctx{kind: kFunc})
 }
 
 func (v *verifier) enter(x V) {
@@ -582,6 +589,10 @@ func (v *verifier) justified(pi Pi, c ctx) {
 			return
 		}
 	}
+	if v.unimplied != nil {
+		v.unimplied(pi)
+		return
+	}
 	what := fmt.Sprintf("%%%d %s %%%d", pi.Of, pi.Rel, pi.Other)
 	if pi.Len {
 		what = fmt.Sprintf("(len %%%d) %s %%%d", pi.Of, pi.Rel, pi.Other)
@@ -591,6 +602,32 @@ func (v *verifier) justified(pi Pi, c ctx) {
 		side = "false"
 	}
 	v.add("W6: π %%%d states %s, which its arm's guard %%%d = %s does not imply (Theorem E)", pi.V, what, c.guard, side)
+}
+
+// dropUnimplied drops each π its arm's guard does not imply, by the verifier's own rule: what a pass that answers a test calls after it. A test answered is a constant, which implies nothing, and neither does a connective over one
+// imply what that test said, though the facts make it true. A π is its source with a fact, so its uses become its source's; a fact dropped weakens and is never unsound. Which names go was a list of the tests answered, by their
+// operands, once in each of two passes, and a second copy of a constant was no operand of any (W6; deadarms-2026-12-22). PlantPiFault drops none.
+func dropUnimplied(tg *emit.Target, f *Func) {
+	if PlantPiFault {
+		return
+	}
+	ren := map[V]V{}
+	v := &verifier{tg: tg, p: &Program{Target: tg.Name, Stage: StageA, Funcs: []*Func{f}}, f: f, add: func(string, ...any) {}, globals: map[string]bool{},
+		unimplied: func(pi Pi) { ren[pi.V] = pi.Of }}
+	v.regions()
+	if len(ren) == 0 {
+		return
+	}
+	f.Walk(func(r *Region) {
+		keep := r.Pis[:0]
+		for _, pi := range r.Pis {
+			if _, gone := ren[pi.V]; !gone {
+				keep = append(keep, pi)
+			}
+		}
+		r.Pis = keep
+	})
+	f.rename(ren)
 }
 
 // literal is x REL y.

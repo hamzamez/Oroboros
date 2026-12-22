@@ -67,7 +67,9 @@ func selectWords(tg *emit.Target, f *Func, keep bool) (bool, error) {
 	if w.err != nil {
 		return false, w.err
 	}
-	dropDecidedPis(f, w.decidedGuards, w.decidedPairs)
+	if w.answered {
+		dropUnimplied(tg, f)
+	}
 	if w.rewrote == 0 && w.retyped == 0 {
 		return false, nil
 	}
@@ -97,10 +99,8 @@ type words struct {
 	// dbl are the double word's values (ADR 0105), whose operations are left
 	// as they are
 	dbl map[V]bool
-	// decidedGuards are the comparisons the facts decided, now constants, and
-	// decidedPairs their operands, the literal a π may have stated.
-	decidedGuards map[V]bool
-	decidedPairs  [][2]V
+	// answered is whether a comparison became the constant the facts give it (dropUnimplied)
+	answered bool
 	// keep: the realization of every value is its type's (SelectWordsOnImage)
 	keep bool
 	// rewrote counts conversions inserted and operations moved into U;
@@ -597,11 +597,7 @@ func (w *words) stmt(s *Stmt) {
 			// Only where a U value is involved, which is where it would be
 			// refused: elsewhere the comparison is left for the decision.
 			w.rewrote++
-			if w.decidedGuards == nil {
-				w.decidedGuards = map[V]bool{}
-			}
-			w.decidedGuards[s.Res[0]] = true
-			w.decidedPairs = append(w.decidedPairs, [2]V{a, b})
+			w.answered = true
 			w.stmts = append(w.stmts, Stmt{Op: OConst, Lit: core.Bool(*decided(s.Op, w.fs[a].v, w.fs[b].v)), Res: s.Res, Src: s.Src})
 		case s.Op.IsCmp() && len(s.Res) == 1 && !PlantOrderOfTwoWords && (w.at[a] == rowU && w.inS(b) || w.at[b] == rowU && w.inS(a)):
 			w.orderAcross(s)
@@ -857,18 +853,14 @@ func decided(op Op, x, y iv) *bool {
 //	u > k  ⟺  k < 0 ∨ u >ᵤ k        (and ≥, ≠, true there)
 //
 // where k ≥ 0 is in both words, and q(k), its residue, is k. The guard is the comparison's value as a decided one's is a constant, so a π that states
-// the comparison is dropped the same way (dropDecidedPis), what it proved having been read.
+// the comparison is dropped the same way (dropUnimplied), what it proved having been read.
 func (w *words) orderAcross(s *Stmt) {
 	u, k, op := s.Args[0], s.Args[1], s.Op
 	if w.at[k] == rowU {
 		u, k, op = k, u, map[Op]Op{OLt: OGt, OGt: OLt, OLe: OGe, OGe: OLe, OEq: OEq, ONe: ONe}[op]
 	}
 	w.rewrote++
-	if w.decidedGuards == nil {
-		w.decidedGuards = map[V]bool{}
-	}
-	w.decidedGuards[s.Res[0]] = true
-	w.decidedPairs = append(w.decidedPairs, [2]V{s.Args[0], s.Args[1]})
+	w.answered = true
 	dual, sign := op == OGt || op == OGe || op == ONe, OGe
 	if dual {
 		sign = OLt
@@ -894,60 +886,6 @@ var PlantOrderOfTwoWords bool
 
 // PlantOrderSignUnread answers for a negative k as for its residue, 2⁶⁴ + k, above every u: u < −1 is then true (TestAnOrderAcrossTheWords).
 var PlantOrderSignUnread bool
-
-// dropDecidedPis drops the π-parameters whose literal is a comparison the facts
-// decided (Theorem E): a π states a literal its arm's guard implies, and a
-// guard that is, or is a connective over, a constant no longer implies it,
-// though the facts make it true. So every π of a branch on a decided guard, and
-// every π stating a decided comparison's operands (x rel c, either order), as
-// one of a disjunction's literals does. A π is a renaming with a fact, so its
-// uses become the value it renamed; dropping a fact only weakens, never unsounds.
-func dropDecidedPis(f *Func, guards map[V]bool, pairs [][2]V) {
-	if len(guards) == 0 || PlantPiFault {
-		return
-	}
-	ren := map[V]V{}
-	drop := func(r *Region) {
-		if r == nil {
-			return
-		}
-		for _, pi := range r.Pis {
-			ren[pi.V] = pi.Of
-		}
-		r.Pis = nil
-	}
-	stated := func(pi Pi) bool {
-		for _, p := range pairs {
-			if pi.Of == p[0] && pi.Other == p[1] || pi.Of == p[1] && pi.Other == p[0] {
-				return true
-			}
-		}
-		return false
-	}
-	f.Walk(func(r *Region) {
-		var keep []Pi
-		for _, pi := range r.Pis {
-			if stated(pi) {
-				ren[pi.V] = pi.Of
-				continue
-			}
-			keep = append(keep, pi)
-		}
-		r.Pis = keep
-		for i := range r.Stmts {
-			if s := &r.Stmts[i]; s.Op == OIf && len(s.Args) == 1 && guards[s.Args[0]] {
-				for _, sub := range s.Sub {
-					drop(sub)
-				}
-			}
-		}
-		if r.T == TBranch && guards[r.Cond] {
-			drop(r.Then)
-			drop(r.Else)
-		}
-	})
-	f.rename(ren)
-}
 
 // signedRange says ty is a range inside the target's signed word with a
 // negative end, so not inside the unsigned word's: a parameter an unsigned

@@ -1,0 +1,71 @@
+package build
+
+import (
+	"testing"
+
+	"github.com/hamzamez/oroboros/ir"
+	"github.com/hamzamez/oroboros/planted"
+)
+
+// A TEST OF A NAME OF A VALUE PAST THE WORDS IS ANSWERED WHERE THE TESTS ABOVE IT ANSWER IT (ir/decidedguards.go; deadarms-2026-12-22): the arm it rules out is no part of the program. Left a test, the arm was compiled as if it ran, of facts the rung and the
+// double word had lost: a result in the unsigned word that nothing claims, an operation of nothing asked for a proof. By an interval (PlantDeadArmYields), and by the one thing said of a number that no interval says, x ≠ c (PlantUnequalUnread).
+func TestASettledTestOfAPastValue(t *testing.T) {
+	src := func(f, ns, ms string) string {
+		return "use io\nfn f(n ∈ Int, m ∈ Int) () { ignore(io.print_int(" + f + ")) }\nfn mk(q ∈ 0..3, a ∈ Int) (Int) { loop i = 0, x = a { i >= q -> x; else -> again(i + 1, x * 3 - x * 2) } }\n" +
+			"export fn run(q ∈ 0..3) () { loop k = 0 { k > 3 -> (); else -> { n = case { " + ns + " }; m = case { " + ms + " }; f(mk(q, n), mk(q, m)); again(k + 1) } } }\nexport fn main() () { run(2) }\n"
+	}
+	wide := "k == 0 -> 2^64 - 1; k == 1 -> 2^63 - 1; k == 2 -> 0 - 2^70; else -> 0"
+	between := src("if m >= 9 && m < 2^53 { if m > 0 - 7 { (m + 1) % 2^32 } else { if 1 == 2^64 - 1 { (m + 2^32) + n } else { n } } } else { 0 }", "k == 0 -> 2^64 - 1; k == 1 -> 2^31 - 1; else -> 11", "k == 0 -> 2^100; k == 1 -> 10; k == 2 -> 2^32; else -> 0 - 2^63 - 1")
+	unequal := src("if n == 2^63 - 1 { 1 } else { if n == 2^63 - 1 { n / 3 } else { m } }", wide, "k == 0 -> 9; k == 1 -> 12; k == 2 -> 2^90; else -> 0 - 3")
+	// the second test is answered under the first of its own conjunction, and what it says of its arm is stated of another copy of 2^63: that name goes by what the guard implies, which no list of the tests answered said (dropUnimplied)
+	copied := src("if n >= 2^53 && n < 2^100 { 1 } else { if n >= 2^31 && n < 2^63 { n } else { 2 } }", "k == 0 -> 0 - 2^63 - 1; k == 1 -> 2^40; k == 2 -> 2^63 - 2; else -> 0", "else -> 0")
+	for _, target := range []string{"go", "windows"} {
+		for _, c := range []struct{ src, want string }{{between, "0 11 1 0"}, {unequal, "9 1 1237940039285380274899124224 -3"}, {copied, "2 1099511627776 1 2"}} {
+			if got, err := runOn(t, c.src, target); err != nil || got != c.want {
+				t.Errorf("%s: %q, %v; want %s", target, got, err, c.want)
+			}
+		}
+	}
+	if !planted.Due(t) {
+		return
+	}
+	for _, p := range []struct {
+		name string
+		on   *bool
+		src  string
+	}{{"PlantDeadArmYields", &ir.PlantDeadArmYields, between}, {"PlantUnequalUnread", &ir.PlantUnequalUnread, unequal}, {"PlantPiFault", &ir.PlantPiFault, copied}} {
+		*p.on = true
+		_, err := runOn(t, p.src, "windows")
+		if err == nil {
+			_, err = runOn(t, p.src, "go")
+		}
+		*p.on = false
+		if err == nil {
+			t.Errorf("%s: unseen", p.name)
+		}
+	}
+}
+
+// A WORD NAMED BY A GUARD AGAINST A DOUBLE WORD'S VALUE IS THAT WORD (ir/expanddouble.go). The guard is the theory's order once the value is its digits, so the name goes; what read it then read a name no one made (W2). PlantNameAgainstEUnnamed.
+func TestAWordNamedAgainstADoubleWord(t *testing.T) {
+	const src = `use io
+fn f(n ∈ Int, m ∈ Int) () { ignore(io.print_int(if n == 2^100 { v = m / 7; if v >= m && v < 0 { m } else { n } } else { 1 })) }
+fn mk(q ∈ 0..3, a ∈ Int) (Int) { loop i = 0, x = a { i >= q -> x; else -> again(i + 1, x * 3 - x * 2) } }
+export fn run(q ∈ 0..3) () { loop k = 0 { k > 3 -> (); else -> { m = case { k == 0 -> 0 - 70; k == 1 -> 2^63; else -> 0 - 3 }; f(mk(q, if k == 3 { 7 } else { 2^100 }), mk(q, m)); again(k + 1) } } }
+export fn main() () { run(2) }
+`
+	const want = "-70 1267650600228229401496703205376 1267650600228229401496703205376 1"
+	for _, target := range []string{"go", "windows"} {
+		if got, err := runOn(t, src, target); err != nil || got != want {
+			t.Errorf("%s: %q, %v; want %s", target, got, err, want)
+		}
+	}
+	if !planted.Due(t) {
+		return
+	}
+	ir.PlantNameAgainstEUnnamed = true
+	defer func() { ir.PlantNameAgainstEUnnamed = false }()
+	if _, err := runOn(t, src, "go"); err == nil {
+		t.Error("PlantNameAgainstEUnnamed: unseen")
+	}
+}

@@ -14,7 +14,41 @@ import (
 )
 
 // filesPackages is the packages whose every template TestEveryTemplateIsGos gives to Go's compiler (golib-files-2026-12-22).
-var filesPackages = []string{"go/flag", "go/io", "go/io/fs", "go/os", "go/os/exec", "go/os/user", "go/path/filepath"}
+var filesPackages = []string{"go/flag", "go/io", "go/io/fs", "go/log/slog", "go/os", "go/os/exec", "go/os/user", "go/path/filepath"}
+
+const (
+	aField    = "a field read, the struct's projection; the survey generates its literal, not its projections"
+	aFieldSet = "a field written, which the survey does not generate"
+	aCallback = "a callback during the call (ADR 0143): the survey generates no function-typed parameter"
+	overAny   = "a function over Go's `any`, which the survey does not generate"
+	aNew      = "new(T): Go's zero value is a construct, not a name"
+)
+
+// exempts is one reason for several names of a module.
+func exempts(into map[string]string, module, why string, names ...string) {
+	for _, n := range names {
+		into[module+"."+n] = why
+	}
+}
+
+func init() {
+	slogEx := map[string]string{"go/log/slog.NewRecord": "its pc is a uintptr, which the survey does not generate"}
+	exempts(slogEx, "go/log/slog", "one of Go's conversions between a Level and its integer, which have no name", "LevelOf", "LevelInt")
+	exempts(slogEx, "go/log/slog", "a record's address or its copy, &r and *r, which the survey does not generate", "RefOf", "RecordOf")
+	exempts(slogEx, "go/log/slog/HandlerOptions", aNew, "zero")
+	exempts(slogEx, "go/log/slog/HandlerOptions", aFieldSet, "SetAddSource", "SetLevel")
+	exempts(slogEx, "go/log/slog", overAny, "Any", "AnyValue")
+	exempts(slogEx, "go/log/slog/Value", overAny, "Any")
+	exempts(slogEx, "go/log/slog/Attr", aField, "Key", "Value")
+	exempts(slogEx, "go/log/slog/Record", aField, "Time", "Message", "Level", "PC")
+	exempts(slogEx, "go/log/slog/Record", aCallback, "Attrs")
+	exempts(slogEx, "go/log/slog/Source", aField, "File", "Function", "Line")
+	exempts(slogEx, "go/log/slog/LevelVar", aNew, "new")
+	handDeclared = append(handDeclared, handEntry{"go", "targets/go", "log/slog.oro",
+		[]string{"go/log/slog", "go/log/slog/Logger", "go/log/slog/TextHandler", "go/log/slog/JSONHandler", "go/log/slog/MultiHandler", "go/log/slog/HandlerOptions",
+			"go/log/slog/Level", "go/log/slog/Kind", "go/log/slog/LevelVar", "go/log/slog/Attr", "go/log/slog/Value", "go/log/slog/Record", "go/log/slog/Source"},
+		nil, true, slogEx, []string{"go/log/slog/Handler", "go/log/slog/Leveler", "go/log/slog/LogValuer"}, nil})
+}
 
 // EVERY TEMPLATE IS GO'S. The check against the host compares a declaration's sets with Go's signature, and a program compiles the templates
 // it calls. A template no program calls, its conversion wrong or its import missing, was compiled by nothing. Here each is the body of a Go

@@ -1,0 +1,297 @@
+// log/slog, DECLARED BY HAND, PROGRAM FIRST (examples/os/golden.oro). Read off src/log/slog in the Go 1.27 toolchain.
+//
+// THE ALGEBRA. An ATTR is a pair (key, value), and a VALUE a tagged sum over ten KINDS, bool, int64, uint64, float64, string, time, duration,
+// a group, any, and a LogValuer, so an Attr's tree has scalars at its leaves and a group, a word of Attrs, at each node. Each constructor is an
+// injection (Int64Value into KindInt64) and each accessor its partial inverse, whose domain is the kind: Go panics at another, so it is a
+// `where`. Kind is the tag; Equal is the equality of the trees; Resolve replaces a LogValuer by what it answers, until none is left at the top.
+//
+// A RECORD is (time, message, level, a word of Attrs). A HANDLER is a sink of records with a CONTEXT of its own, the Attrs and groups given
+// it before: WithAttrs(as) is the handler whose every record begins with as, an action of the free monoid on handlers,
+//     h.WithAttrs(a).WithAttrs(b) = h.WithAttrs(a ++ b)       (in one group)
+// and WithGroup(g) prefixes the keys that follow it with g, the identity where g is "". Both answer a new handler and leave h as it was.
+// JSONHandler and TextHandler write one record as one line in one Write of w, a JSON object or key=value pairs; MultiHandler is the
+// product of its handlers, each record given to each that is enabled. DiscardHandler is the sink of none.
+//
+// A LEVEL is an integer: Debug -4, Info 0, Warn 4, Error 8, and all between and past them, "INFO+2" as text. It is held as Go's own type, which
+// a logger and a handler take, LevelOf and LevelInt the two conversions. ENABLED(l) is l >= the handler's level, and a call below it writes
+// nothing. A LEVELVAR is a level a program changes later, which a handler made with it reads at each record; both are LEVELERS.
+//
+// A LOGGER is a handler with the calls: Info(msg, args...) is Log at Info. ITS ARGUMENTS are a word of Go's any read as Attrs: an Attr is
+// itself, a text takes the next argument as its value, and what is neither is under the key "!BADKEY", as a last text alone is. So a program
+// gives a key and a value, or an Attr; a duration, an integer here, is given by Duration(key, d), which says it is one.
+//
+// PURITY. An Attr, a Value and a level are values, and what is asked of one is pure. A LevelVar's Level and a handler's Enabled read an
+// object. A logger's and a Handler's Enabled are not pure: one that is the default's asks the level SetLogLoggerLevel sets, which is given
+// no logger. A logger's calls write.
+//
+// WHAT IS NOT DECLARED, and what stops it:
+//   - HandlerOptions.ReplaceAttr, a function the handler keeps and calls at each record (callbacks kept, not built).
+//   - a Handler or a LogValuer of the program's own: a method the host calls on the program's value.
+//   - LogValuer is declared for what a host's answers; Value.Any answers Go's any.
+//   - the type Kind: Go's is an int, held as the integer it is.
+//   - Level.UnmarshalText and UnmarshalJSON, which write the level they are called on: LevelVar's UnmarshalText reads the same texts.
+module go/log/slog {
+    use result
+    pub set Logger = host "*slog.Logger"
+    pub set Handler = host "slog.Handler"
+    pub set TextHandler = host "*slog.TextHandler"
+    pub set JSONHandler = host "*slog.JSONHandler"
+    pub set MultiHandler = host "*slog.MultiHandler"
+    pub set HandlerOptions = host "*slog.HandlerOptions"
+    pub set Attr = host "slog.Attr"
+    pub set Value = host "slog.Value"
+    pub set LogValuer = host "slog.LogValuer"
+    pub set Level = host "slog.Level"
+    pub set Leveler = host "slog.Leveler"
+    pub set LevelVar = host "*slog.LevelVar"
+    pub set Record = host "slog.Record"
+    pub set RecordRef = host "*slog.Record"
+    pub set Source = host "*slog.Source"
+    repr HandlerOptions niche host expr "%s == nil"
+    repr Source niche host expr "%s == nil"
+
+    pub LevelDebug ∈ set { -4 } = host "int(slog.LevelDebug)" import "log/slog"
+    pub LevelInfo ∈ set { 0 } = host "int(slog.LevelInfo)" import "log/slog"
+    pub LevelWarn ∈ set { 4 } = host "int(slog.LevelWarn)" import "log/slog"
+    pub LevelError ∈ set { 8 } = host "int(slog.LevelError)" import "log/slog"
+    pub KindAny ∈ set { 0 } = host "int(slog.KindAny)" import "log/slog"
+    pub KindBool ∈ set { 1 } = host "int(slog.KindBool)" import "log/slog"
+    pub KindDuration ∈ set { 2 } = host "int(slog.KindDuration)" import "log/slog"
+    pub KindFloat64 ∈ set { 3 } = host "int(slog.KindFloat64)" import "log/slog"
+    pub KindInt64 ∈ set { 4 } = host "int(slog.KindInt64)" import "log/slog"
+    pub KindString ∈ set { 5 } = host "int(slog.KindString)" import "log/slog"
+    pub KindTime ∈ set { 6 } = host "int(slog.KindTime)" import "log/slog"
+    pub KindUint64 ∈ set { 7 } = host "int(slog.KindUint64)" import "log/slog"
+    pub KindGroup ∈ set { 8 } = host "int(slog.KindGroup)" import "log/slog"
+    pub KindLogValuer ∈ set { 9 } = host "int(slog.KindLogValuer)" import "log/slog"
+
+    // the keys of what every record has
+    pub fn TimeKey() (String) pure { host expr "slog.TimeKey" import "log/slog" }
+    pub fn LevelKey() (String) pure { host expr "slog.LevelKey" import "log/slog" }
+    pub fn MessageKey() (String) pure { host expr "slog.MessageKey" import "log/slog" }
+    pub fn SourceKey() (String) pure { host expr "slog.SourceKey" import "log/slog" }
+
+    // ------------------------------------------------------------- the attributes
+    pub fn Bool(key ∈ bytestring, value ∈ Bool) (`go/log/slog`.Attr) pure { host expr "slog.Bool(${key}, ${value})" import "log/slog" }
+    pub fn Duration(key ∈ bytestring, value ∈ -2^63..2^63-1) (`go/log/slog`.Attr) pure { host expr "slog.Duration(${key}, time.Duration(${value}))" import "log/slog" "time" }
+    pub fn Float64(key ∈ bytestring, value ∈ F64) (`go/log/slog`.Attr) pure { host expr "slog.Float64(${key}, ${value})" import "log/slog" }
+    pub fn Int(key ∈ bytestring, value ∈ Word) (`go/log/slog`.Attr) pure { host expr "slog.Int(${key}, ${value})" import "log/slog" }
+    pub fn Int64(key ∈ bytestring, value ∈ -2^63..2^63-1) (`go/log/slog`.Attr) pure { host expr "slog.Int64(${key}, int64(${value}))" import "log/slog" }
+    pub fn String(key ∈ bytestring, value ∈ bytestring) (`go/log/slog`.Attr) pure { host expr "slog.String(${key}, ${value})" import "log/slog" }
+    pub fn Time(key ∈ bytestring, value ∈ `go/time`.Time) (`go/log/slog`.Attr) pure { host expr "slog.Time(${key}, ${value})" import "log/slog" }
+    pub fn Uint64(key ∈ bytestring, value ∈ 0..2^64-1) (`go/log/slog`.Attr) pure { host expr "slog.Uint64(${key}, uint64(${value}))" import "log/slog" }
+    pub fn Any(key ∈ bytestring, value ∈ go.Value) (`go/log/slog`.Attr) pure { host expr "slog.Any(${key}, ${value})" import "log/slog" }
+    // a group's attributes, given as a logger's arguments are, and given as Attrs
+    pub fn Group(key ∈ bytestring, args ∈ Array(go.Value)) (`go/log/slog`.Attr) pure variadic { host expr "slog.Group(${key}, ${args}...)" import "log/slog" }
+    pub fn GroupAttrs(key ∈ bytestring, attrs ∈ Array(`go/log/slog`.Attr)) (`go/log/slog`.Attr) pure variadic { host expr "slog.GroupAttrs(${key}, ${attrs}...)" import "log/slog" }
+
+    pub fn BoolValue(value ∈ Bool) (`go/log/slog`.Value) pure { host expr "slog.BoolValue(${value})" import "log/slog" }
+    pub fn DurationValue(value ∈ -2^63..2^63-1) (`go/log/slog`.Value) pure { host expr "slog.DurationValue(time.Duration(${value}))" import "log/slog" "time" }
+    pub fn Float64Value(value ∈ F64) (`go/log/slog`.Value) pure { host expr "slog.Float64Value(${value})" import "log/slog" }
+    pub fn IntValue(value ∈ Word) (`go/log/slog`.Value) pure { host expr "slog.IntValue(${value})" import "log/slog" }
+    pub fn Int64Value(value ∈ -2^63..2^63-1) (`go/log/slog`.Value) pure { host expr "slog.Int64Value(int64(${value}))" import "log/slog" }
+    pub fn StringValue(value ∈ bytestring) (`go/log/slog`.Value) pure { host expr "slog.StringValue(${value})" import "log/slog" }
+    pub fn TimeValue(value ∈ `go/time`.Time) (`go/log/slog`.Value) pure { host expr "slog.TimeValue(${value})" import "log/slog" }
+    pub fn Uint64Value(value ∈ 0..2^64-1) (`go/log/slog`.Value) pure { host expr "slog.Uint64Value(uint64(${value}))" import "log/slog" }
+    pub fn AnyValue(v ∈ go.Value) (`go/log/slog`.Value) pure { host expr "slog.AnyValue(${v})" import "log/slog" }
+    pub fn GroupValue(as ∈ Array(`go/log/slog`.Attr)) (`go/log/slog`.Value) pure variadic { host expr "slog.GroupValue(${as}...)" import "log/slog" }
+
+    // --------------------------------------------------------------- the handlers
+    // options 'none are the default ones: no source, records at Info and above
+    pub fn NewJSONHandler(w ∈ `go/io`.Writer, opts ∈ Option(HandlerOptions)) (JSONHandler) { host expr "slog.NewJSONHandler(${w}, ${opts})" import "log/slog" }
+    pub fn NewTextHandler(w ∈ `go/io`.Writer, opts ∈ Option(HandlerOptions)) (TextHandler) { host expr "slog.NewTextHandler(${w}, ${opts})" import "log/slog" }
+    pub fn NewMultiHandler(handlers ∈ Array(`go/log/slog`.Handler)) (MultiHandler) variadic ensure handlers' == handlers { host expr "slog.NewMultiHandler(${handlers}...)" import "log/slog" }
+    pub fn DiscardHandler() (`go/log/slog`.Handler) pure { host expr "slog.DiscardHandler" import "log/slog" }
+    // the level of an integer and the integer of a level, Go's two conversions, each the other's inverse
+    pub fn LevelOf(n ∈ Word) (`go/log/slog`.Level) pure { host expr "slog.Level(${n})" import "log/slog" }
+    pub fn LevelInt(l ∈ `go/log/slog`.Level) (Word) pure { host expr "int(${l})" }
+
+    // ---------------------------------------------------------------- the loggers
+    pub fn New(h ∈ `go/log/slog`.Handler) (`go/log/slog`.Logger) { host expr "slog.New(${h})" import "log/slog" }
+    pub fn Default() (`go/log/slog`.Logger) { host expr "slog.Default()" import "log/slog" }
+    // l becomes the package's, and what log writes goes to it too
+    pub fn SetDefault(l ∈ `go/log/slog`.Logger) (`go/log/slog`.Logger) { host stmt "slog.SetDefault(${l})" import "log/slog" }
+    // log's Logger over a handler, each line a record at the level
+    pub fn NewLogLogger(h ∈ `go/log/slog`.Handler, level ∈ `go/log/slog`.Level) (`go/log`.Logger) { host expr "slog.NewLogLogger(${h}, ${level})" import "log/slog" }
+    // the level of what log writes to the default logger; the old one
+    pub fn SetLogLoggerLevel(level ∈ `go/log/slog`.Level) (`go/log/slog`.Level) { host expr "slog.SetLogLoggerLevel(${level})" import "log/slog" }
+    pub fn NewRecord(t ∈ `go/time`.Time, level ∈ `go/log/slog`.Level, msg ∈ bytestring, pc ∈ 0..2^64-1) (`go/log/slog`.Record) {
+        host expr "slog.NewRecord(${t}, ${level}, ${msg}, uintptr(${pc}))" import "log/slog"
+    }
+    pub fn With(args ∈ Array(go.Value)) (`go/log/slog`.Logger) variadic ensure args' == args { host expr "slog.With(${args}...)" import "log/slog" }
+    pub fn Debug(msg ∈ bytestring, args ∈ Array(go.Value)) (Any) variadic ensure args' == args && args' ↦ _ { host stmt "slog.Debug(${msg}, ${args}...)" import "log/slog" }
+    pub fn Info(msg ∈ bytestring, args ∈ Array(go.Value)) (Any) variadic ensure args' == args && args' ↦ _ { host stmt "slog.Info(${msg}, ${args}...)" import "log/slog" }
+    pub fn Warn(msg ∈ bytestring, args ∈ Array(go.Value)) (Any) variadic ensure args' == args && args' ↦ _ { host stmt "slog.Warn(${msg}, ${args}...)" import "log/slog" }
+    pub fn Error(msg ∈ bytestring, args ∈ Array(go.Value)) (Any) variadic ensure args' == args && args' ↦ _ { host stmt "slog.Error(${msg}, ${args}...)" import "log/slog" }
+    pub fn DebugContext(ctx ∈ `go/context`.Context, msg ∈ bytestring, args ∈ Array(go.Value)) (Any) variadic ensure args' == args && args' ↦ _ {
+        host stmt "slog.DebugContext(${ctx}, ${msg}, ${args}...)" import "log/slog"
+    }
+    pub fn InfoContext(ctx ∈ `go/context`.Context, msg ∈ bytestring, args ∈ Array(go.Value)) (Any) variadic ensure args' == args && args' ↦ _ {
+        host stmt "slog.InfoContext(${ctx}, ${msg}, ${args}...)" import "log/slog"
+    }
+    pub fn WarnContext(ctx ∈ `go/context`.Context, msg ∈ bytestring, args ∈ Array(go.Value)) (Any) variadic ensure args' == args && args' ↦ _ {
+        host stmt "slog.WarnContext(${ctx}, ${msg}, ${args}...)" import "log/slog"
+    }
+    pub fn ErrorContext(ctx ∈ `go/context`.Context, msg ∈ bytestring, args ∈ Array(go.Value)) (Any) variadic ensure args' == args && args' ↦ _ {
+        host stmt "slog.ErrorContext(${ctx}, ${msg}, ${args}...)" import "log/slog"
+    }
+    pub fn Log(ctx ∈ `go/context`.Context, level ∈ `go/log/slog`.Level, msg ∈ bytestring, args ∈ Array(go.Value)) (Any) variadic ensure args' == args && args' ↦ _ {
+        host stmt "slog.Log(${ctx}, ${level}, ${msg}, ${args}...)" import "log/slog"
+    }
+    pub fn LogAttrs(ctx ∈ `go/context`.Context, level ∈ `go/log/slog`.Level, msg ∈ bytestring, attrs ∈ Array(`go/log/slog`.Attr)) (Any) variadic ensure attrs' == attrs && attrs' ↦ _ {
+        host stmt "slog.LogAttrs(${ctx}, ${level}, ${msg}, ${attrs}...)" import "log/slog"
+    }
+
+    module Logger {
+        use result
+        pub fn Debug(self ∈ `go/log/slog`.Logger, msg ∈ bytestring, args ∈ Array(go.Value)) (Any) variadic ensure args' == args && args' ↦ _ { host stmt "${self}.Debug(${msg}, ${args}...)" import "log/slog" }
+        pub fn Info(self ∈ `go/log/slog`.Logger, msg ∈ bytestring, args ∈ Array(go.Value)) (Any) variadic ensure args' == args && args' ↦ _ { host stmt "${self}.Info(${msg}, ${args}...)" import "log/slog" }
+        pub fn Warn(self ∈ `go/log/slog`.Logger, msg ∈ bytestring, args ∈ Array(go.Value)) (Any) variadic ensure args' == args && args' ↦ _ { host stmt "${self}.Warn(${msg}, ${args}...)" import "log/slog" }
+        pub fn Error(self ∈ `go/log/slog`.Logger, msg ∈ bytestring, args ∈ Array(go.Value)) (Any) variadic ensure args' == args && args' ↦ _ { host stmt "${self}.Error(${msg}, ${args}...)" import "log/slog" }
+        pub fn DebugContext(self ∈ `go/log/slog`.Logger, ctx ∈ `go/context`.Context, msg ∈ bytestring, args ∈ Array(go.Value)) (Any) variadic ensure args' == args && args' ↦ _ {
+            host stmt "${self}.DebugContext(${ctx}, ${msg}, ${args}...)" import "log/slog"
+        }
+        pub fn InfoContext(self ∈ `go/log/slog`.Logger, ctx ∈ `go/context`.Context, msg ∈ bytestring, args ∈ Array(go.Value)) (Any) variadic ensure args' == args && args' ↦ _ {
+            host stmt "${self}.InfoContext(${ctx}, ${msg}, ${args}...)" import "log/slog"
+        }
+        pub fn WarnContext(self ∈ `go/log/slog`.Logger, ctx ∈ `go/context`.Context, msg ∈ bytestring, args ∈ Array(go.Value)) (Any) variadic ensure args' == args && args' ↦ _ {
+            host stmt "${self}.WarnContext(${ctx}, ${msg}, ${args}...)" import "log/slog"
+        }
+        pub fn ErrorContext(self ∈ `go/log/slog`.Logger, ctx ∈ `go/context`.Context, msg ∈ bytestring, args ∈ Array(go.Value)) (Any) variadic ensure args' == args && args' ↦ _ {
+            host stmt "${self}.ErrorContext(${ctx}, ${msg}, ${args}...)" import "log/slog"
+        }
+        pub fn Log(self ∈ `go/log/slog`.Logger, ctx ∈ `go/context`.Context, level ∈ `go/log/slog`.Level, msg ∈ bytestring, args ∈ Array(go.Value)) (Any) variadic ensure args' == args && args' ↦ _ {
+            host stmt "${self}.Log(${ctx}, ${level}, ${msg}, ${args}...)" import "log/slog"
+        }
+        pub fn LogAttrs(self ∈ `go/log/slog`.Logger, ctx ∈ `go/context`.Context, level ∈ `go/log/slog`.Level, msg ∈ bytestring, attrs ∈ Array(`go/log/slog`.Attr)) (Any) variadic ensure attrs' == attrs && attrs' ↦ _ {
+            host stmt "${self}.LogAttrs(${ctx}, ${level}, ${msg}, ${attrs}...)" import "log/slog"
+        }
+        // a logger whose every record begins with these attributes, and one whose keys from here on are under a name
+        pub fn With(self ∈ `go/log/slog`.Logger, args ∈ Array(go.Value)) (`go/log/slog`.Logger) variadic ensure args' == args { host expr "${self}.With(${args}...)" import "log/slog" }
+        pub fn WithGroup(self ∈ `go/log/slog`.Logger, name ∈ bytestring) (`go/log/slog`.Logger) { host expr "${self}.WithGroup(${name})" import "log/slog" }
+        pub fn Handler(self ∈ `go/log/slog`.Logger) (`go/log/slog`.Handler) pure { host expr "${self}.Handler()" import "log/slog" }
+        pub fn Enabled(self ∈ `go/log/slog`.Logger, ctx ∈ `go/context`.Context, level ∈ `go/log/slog`.Level) (Bool) { host expr "${self}.Enabled(${ctx}, ${level})" import "log/slog" }
+    }
+    // WithAttrs says nothing of its table: Go's Handler owns the slice, and may keep it, change it or drop it
+    module Handler {
+        use result
+        pub fn Enabled(self ∈ `go/log/slog`.Handler, ctx ∈ `go/context`.Context, level ∈ `go/log/slog`.Level) (Bool) { host expr "${self}.Enabled(${ctx}, ${level})" import "log/slog" }
+        pub fn Handle(self ∈ `go/log/slog`.Handler, ctx ∈ `go/context`.Context, r ∈ `go/log/slog`.Record) (result.Result((), error)) { host expr "${self}.Handle(${ctx}, ${r})" import "log/slog" }
+        pub fn WithAttrs(self ∈ `go/log/slog`.Handler, attrs ∈ Array(`go/log/slog`.Attr)) (`go/log/slog`.Handler) { host expr "${self}.WithAttrs(${attrs})" import "log/slog" }
+        pub fn WithGroup(self ∈ `go/log/slog`.Handler, name ∈ bytestring) (`go/log/slog`.Handler) { host expr "${self}.WithGroup(${name})" import "log/slog" }
+    }
+    module TextHandler {
+        use result
+        pub fn Enabled(self ∈ TextHandler, ctx ∈ `go/context`.Context, level ∈ `go/log/slog`.Level) (Bool) pure { host expr "${self}.Enabled(${ctx}, ${level})" import "log/slog" }
+        pub fn Handle(self ∈ TextHandler, ctx ∈ `go/context`.Context, r ∈ `go/log/slog`.Record) (result.Result((), error)) { host expr "${self}.Handle(${ctx}, ${r})" import "log/slog" }
+        pub fn WithAttrs(self ∈ TextHandler, attrs ∈ Array(`go/log/slog`.Attr)) (`go/log/slog`.Handler) { host expr "${self}.WithAttrs(${attrs})" import "log/slog" }
+        pub fn WithGroup(self ∈ TextHandler, name ∈ bytestring) (`go/log/slog`.Handler) { host expr "${self}.WithGroup(${name})" import "log/slog" }
+    }
+    module JSONHandler {
+        use result
+        pub fn Enabled(self ∈ JSONHandler, ctx ∈ `go/context`.Context, level ∈ `go/log/slog`.Level) (Bool) pure { host expr "${self}.Enabled(${ctx}, ${level})" import "log/slog" }
+        pub fn Handle(self ∈ JSONHandler, ctx ∈ `go/context`.Context, r ∈ `go/log/slog`.Record) (result.Result((), error)) { host expr "${self}.Handle(${ctx}, ${r})" import "log/slog" }
+        pub fn WithAttrs(self ∈ JSONHandler, attrs ∈ Array(`go/log/slog`.Attr)) (`go/log/slog`.Handler) { host expr "${self}.WithAttrs(${attrs})" import "log/slog" }
+        pub fn WithGroup(self ∈ JSONHandler, name ∈ bytestring) (`go/log/slog`.Handler) { host expr "${self}.WithGroup(${name})" import "log/slog" }
+    }
+    module MultiHandler {
+        use result
+        pub fn Enabled(self ∈ MultiHandler, ctx ∈ `go/context`.Context, level ∈ `go/log/slog`.Level) (Bool) { host expr "${self}.Enabled(${ctx}, ${level})" import "log/slog" }
+        pub fn Handle(self ∈ MultiHandler, ctx ∈ `go/context`.Context, r ∈ `go/log/slog`.Record) (result.Result((), error)) { host expr "${self}.Handle(${ctx}, ${r})" import "log/slog" }
+        pub fn WithAttrs(self ∈ MultiHandler, attrs ∈ Array(`go/log/slog`.Attr)) (`go/log/slog`.Handler) { host expr "${self}.WithAttrs(${attrs})" import "log/slog" }
+        pub fn WithGroup(self ∈ MultiHandler, name ∈ bytestring) (`go/log/slog`.Handler) { host expr "${self}.WithGroup(${name})" import "log/slog" }
+    }
+    axiom TextHandler ⊆ `go/log/slog`.Handler
+    axiom JSONHandler ⊆ `go/log/slog`.Handler
+    axiom MultiHandler ⊆ `go/log/slog`.Handler
+    axiom Level ⊆ `go/log/slog`.Leveler
+    axiom LevelVar ⊆ `go/log/slog`.Leveler
+
+    module HandlerOptions {
+        // the default ones: no source, records at Info and above
+        pub fn zero() (HandlerOptions) { host expr "new(slog.HandlerOptions)" import "log/slog" }
+        // whether a record says where in the program it was made, and the least level written
+        pub fn SetAddSource(self ∈ HandlerOptions, on ∈ Bool) (HandlerOptions) { host stmt "${self}.AddSource = ${on}" }
+        pub fn SetLevel(self ∈ HandlerOptions, l ∈ `go/log/slog`.Leveler) (HandlerOptions) { host stmt "${self}.Level = ${l}" }
+    }
+    module Leveler {
+        pub fn Level(self ∈ `go/log/slog`.Leveler) (`go/log/slog`.Level) pure { host expr "${self}.Level()" }
+    }
+    module LogValuer {
+        pub fn LogValue(self ∈ `go/log/slog`.LogValuer) (`go/log/slog`.Value) { host expr "${self}.LogValue()" }
+    }
+    module Level {
+        use result
+        // Go's text of it, "WARN+1", and that text quoted or not as a codec takes it
+        pub fn String(self ∈ `go/log/slog`.Level) (bytestring) pure { host expr "${self}.String()" import "log/slog" }
+        pub fn Level(self ∈ `go/log/slog`.Level) (`go/log/slog`.Level) pure { host expr "${self}.Level()" import "log/slog" }
+        pub fn MarshalJSON(self ∈ `go/log/slog`.Level) (result.Result(Array(0..255), error)) pure { host expr "${self}.MarshalJSON()" import "log/slog" }
+        pub fn MarshalText(self ∈ `go/log/slog`.Level) (result.Result(Array(0..255), error)) pure { host expr "${self}.MarshalText()" import "log/slog" }
+    }
+    module Kind {
+        pub fn String(self ∈ Word) (bytestring) pure { host expr "slog.Kind(${self}).String()" import "log/slog" }
+    }
+    module LevelVar {
+        use result
+        // at Info
+        pub fn new() (LevelVar) { host expr "new(slog.LevelVar)" import "log/slog" }
+        pub fn Level(self ∈ LevelVar) (`go/log/slog`.Level) pure { host expr "${self}.Level()" import "log/slog" }
+        pub fn Set(self ∈ LevelVar, l ∈ `go/log/slog`.Level) (LevelVar) { host stmt "${self}.Set(${l})" import "log/slog" }
+        pub fn String(self ∈ LevelVar) (bytestring) pure { host expr "${self}.String()" import "log/slog" }
+        pub fn MarshalText(self ∈ LevelVar) (result.Result(Array(0..255), error)) pure { host expr "${self}.MarshalText()" import "log/slog" }
+        // "debug", "INFO+2" and the like, in either case
+        pub fn UnmarshalText(self ∈ LevelVar, data ∈ Array(0..255)) (result.Result((), error)) ensure data' == data && data' ↦ _ {
+            host expr "${self}.UnmarshalText(${data})" import "log/slog"
+        }
+    }
+
+    module Attr {
+        pub fn new(key ∈ bytestring, value ∈ `go/log/slog`.Value) (`go/log/slog`.Attr) pure { host expr "(slog.Attr{Key: ${key}, Value: ${value}})" import "log/slog" }
+        pub fn Key(self ∈ `go/log/slog`.Attr) (bytestring) pure { host expr "${self}.Key" import "log/slog" }
+        pub fn Value(self ∈ `go/log/slog`.Attr) (`go/log/slog`.Value) pure { host expr "${self}.Value" import "log/slog" }
+        pub fn Equal(self ∈ `go/log/slog`.Attr, b ∈ `go/log/slog`.Attr) (Bool) pure { host expr "${self}.Equal(${b})" import "log/slog" }
+        pub fn String(self ∈ `go/log/slog`.Attr) (bytestring) pure { host expr "${self}.String()" import "log/slog" }
+    }
+    // A VALUE'S ACCESSOR IS DEFINED AT ITS KIND: Go panics at another
+    module Value {
+        pub fn Kind(self ∈ `go/log/slog`.Value) (0..9) pure { host expr "int(${self}.Kind())" import "log/slog" }
+        pub fn Bool(self ∈ `go/log/slog`.Value) (Bool) pure where `go/log/slog/Value`.Kind(self) == 1 { host expr "${self}.Bool()" import "log/slog" }
+        pub fn Duration(self ∈ `go/log/slog`.Value) (-2^63..2^63-1) pure where `go/log/slog/Value`.Kind(self) == 2 { host expr "int64(${self}.Duration())" import "log/slog" }
+        pub fn Float64(self ∈ `go/log/slog`.Value) (F64) pure where `go/log/slog/Value`.Kind(self) == 3 { host expr "${self}.Float64()" import "log/slog" }
+        pub fn Int64(self ∈ `go/log/slog`.Value) (-2^63..2^63-1) pure where `go/log/slog/Value`.Kind(self) == 4 { host expr "${self}.Int64()" import "log/slog" }
+        pub fn Time(self ∈ `go/log/slog`.Value) (`go/time`.Time) pure where `go/log/slog/Value`.Kind(self) == 6 { host expr "${self}.Time()" import "log/slog" }
+        pub fn Uint64(self ∈ `go/log/slog`.Value) (0..2^64-1) pure where `go/log/slog/Value`.Kind(self) == 7 { host expr "${self}.Uint64()" import "log/slog" }
+        pub fn Group(self ∈ `go/log/slog`.Value) (Array(`go/log/slog`.Attr)) pure where `go/log/slog/Value`.Kind(self) == 8 { host expr "${self}.Group()" import "log/slog" }
+        pub fn LogValuer(self ∈ `go/log/slog`.Value) (`go/log/slog`.LogValuer) pure where `go/log/slog/Value`.Kind(self) == 9 { host expr "${self}.LogValuer()" import "log/slog" }
+        // of every kind: its value in a box, and as fmt.Sprint writes it
+        pub fn Any(self ∈ `go/log/slog`.Value) (go.Value) pure { host expr "${self}.Any()" import "log/slog" }
+        pub fn String(self ∈ `go/log/slog`.Value) (bytestring) pure { host expr "${self}.String()" import "log/slog" }
+        pub fn Equal(self ∈ `go/log/slog`.Value, w ∈ `go/log/slog`.Value) (Bool) pure { host expr "${self}.Equal(${w})" import "log/slog" }
+        pub fn Resolve(self ∈ `go/log/slog`.Value) (`go/log/slog`.Value) { host expr "${self}.Resolve()" import "log/slog" }
+    }
+
+    pub set AttrPred = fn(a ∈ Attr) (more ∈ Bool) ordered
+    // A RECORD IS A VALUE, and Go's two methods that add to it change one in place: they are called on a REFERENCE, a record of its own,
+    // which RefOf makes of a copy and RecordOf reads as a copy, so that no two share what is added (Go's Clone, which its documentation asks for).
+    pub fn RefOf(r ∈ Record) (RecordRef) { host expr "func(r slog.Record) *slog.Record { return &r }(${r}.Clone())" import "log/slog" }
+    pub fn RecordOf(r ∈ RecordRef) (Record) pure { host expr "${r}.Clone()" }
+    module Record {
+        pub fn Add(self ∈ RecordRef, args ∈ Array(go.Value)) (Any) variadic ensure args' == args { host stmt "${self}.Add(${args}...)" import "log/slog" }
+        pub fn AddAttrs(self ∈ RecordRef, attrs ∈ Array(`go/log/slog`.Attr)) (Any) variadic ensure attrs' == attrs { host stmt "${self}.AddAttrs(${attrs}...)" import "log/slog" }
+        // each attribute in turn, until f says there is no more wanted
+        pub fn Attrs(self ∈ `go/log/slog`.Record, f ∈ AttrPred) (Any) { host stmt "${self}.Attrs(${f})" import "log/slog" }
+        pub fn NumAttrs(self ∈ `go/log/slog`.Record) (0..2^63-1) pure { host expr "${self}.NumAttrs()" import "log/slog" }
+        pub fn Clone(self ∈ `go/log/slog`.Record) (`go/log/slog`.Record) pure { host expr "${self}.Clone()" import "log/slog" }
+        // where in the program it was made, none where its pc is 0
+        pub fn Source(self ∈ `go/log/slog`.Record) (Option(`go/log/slog`.Source)) { host expr "${self}.Source()" import "log/slog" }
+        pub fn Time(self ∈ `go/log/slog`.Record) (`go/time`.Time) pure { host expr "${self}.Time" import "log/slog" }
+        pub fn Message(self ∈ `go/log/slog`.Record) (bytestring) pure { host expr "${self}.Message" import "log/slog" }
+        pub fn Level(self ∈ `go/log/slog`.Record) (`go/log/slog`.Level) pure { host expr "${self}.Level" import "log/slog" }
+        pub fn PC(self ∈ `go/log/slog`.Record) (0..2^64-1) pure { host expr "uint64(${self}.PC)" import "log/slog" }
+    }
+    module Source {
+        pub fn File(self ∈ `go/log/slog`.Source) (bytestring) pure { host expr "${self}.File" import "log/slog" }
+        pub fn Function(self ∈ `go/log/slog`.Source) (bytestring) pure { host expr "${self}.Function" import "log/slog" }
+        pub fn Line(self ∈ `go/log/slog`.Source) (Word) pure { host expr "${self}.Line" import "log/slog" }
+    }
+}

@@ -89,6 +89,9 @@ module go/os {
     pub set PathError = host "*fs.PathError"
     pub set LinkError = host "*os.LinkError"
     pub set SyscallError = host "*os.SyscallError"
+    // nil where there is none: a Cmd's before it starts and before it ends
+    repr Process niche host expr "%s == nil"
+    repr ProcessState niche host expr "%s == nil"
 
     // ---------------------------------------------------------------- constants
     pub `O_RDONLY` ∈ set { 0 } = host "os.O_RDONLY" import "os"

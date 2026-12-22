@@ -16,9 +16,13 @@
 //   status (−1 for a signal), Success that it is 0.
 // None is pure: each runs or reads the system.
 //
-// WHAT IS NOT DECLARED: CommandContext (context.Context, concurrency); the Cmd's
-// fields set before Start (Dir, Env, Stdin, Stdout, Stderr), field writes the
-// survey does not generate.
+// A CMD'S FIELDS are the description, written before it starts: Dir and Env, "nil" for this process's own, Stdin a stream it reads and
+// Stdout and Stderr two it writes, each kept until it ends and, where it is no File, copied by a goroutine Wait waits for. COMMANDCONTEXT
+// is Command with a context: when it is cancelled the process is killed, and WaitDelay bounds what Wait waits for after that.
+// Setting a field after Start changes nothing of the process.
+//
+// WHAT IS NOT DECLARED: Cmd.Cancel, a function the host keeps and calls on its own goroutine: what it is by default, Kill, is what a
+// CommandContext does.
 module go/os/exec {
     use result
     pub set Cmd = host "*exec.Cmd"
@@ -27,6 +31,9 @@ module go/os/exec {
 
     pub fn Command(name ∈ bytestring, arg ∈ Array(bytestring)) (Cmd) variadic ensure arg' == arg {
         host expr "exec.Command(${name}, ${arg}...)" import "os/exec"
+    }
+    pub fn CommandContext(ctx ∈ `go/context`.Context, name ∈ bytestring, arg ∈ Array(bytestring)) (Cmd) variadic ensure arg' == arg {
+        host expr "exec.CommandContext(${ctx}, ${name}, ${arg}...)" import "os/exec"
     }
     pub fn LookPath(file ∈ bytestring) (result.Result(bytestring, error)) { host expr "exec.LookPath(${file})" import "os/exec" }
     pub fn ErrNotFound() (error) pure { host expr "exec.ErrNotFound" import "os/exec" }
@@ -45,6 +52,30 @@ module go/os/exec {
         pub fn StdinPipe(self ∈ Cmd) (result.Result(`go/io`.WriteCloser, error)) { host expr "${self}.StdinPipe()" import "os/exec" }
         pub fn String(self ∈ Cmd) (bytestring) { host expr "${self}.String()" import "os/exec" }
         pub fn Environ(self ∈ Cmd) (r ∈ Array(bytestring)) ensure r ↦ _ { host expr "${self}.Environ()" import "os/exec" }
+
+        // THE DESCRIPTION, read and written as Go's fields are
+        pub fn Path(self ∈ Cmd) (bytestring) pure { host expr "${self}.Path" import "os/exec" }
+        pub fn SetPath(self ∈ Cmd, v ∈ bytestring) (Cmd) { host stmt "${self}.Path = ${v}" import "os/exec" }
+        // the arguments, the command's own name the first
+        pub fn Args(self ∈ Cmd) (Array(bytestring)) pure { host expr "${self}.Args" import "os/exec" }
+        pub fn SetArgs(self ∈ Cmd, v ∈ Array(bytestring)) (Cmd) { host stmt "${self}.Args = ${v}" import "os/exec" }
+        // each entry "key=value", the last of a key the one that counts; an empty table is an environment with nothing in it, but for
+        // what Go adds on Windows
+        pub fn SetEnv(self ∈ Cmd, v ∈ Array(bytestring)) (Cmd) { host stmt "${self}.Env = ${v}" import "os/exec" }
+        pub fn Dir(self ∈ Cmd) (bytestring) pure { host expr "${self}.Dir" import "os/exec" }
+        pub fn SetDir(self ∈ Cmd, v ∈ bytestring) (Cmd) { host stmt "${self}.Dir = ${v}" import "os/exec" }
+        pub fn SetStdin(self ∈ Cmd, v ∈ `go/io`.Reader) (Cmd) { host stmt "${self}.Stdin = ${v}" import "os/exec" }
+        pub fn SetStdout(self ∈ Cmd, v ∈ `go/io`.Writer) (Cmd) { host stmt "${self}.Stdout = ${v}" import "os/exec" }
+        pub fn SetStderr(self ∈ Cmd, v ∈ `go/io`.Writer) (Cmd) { host stmt "${self}.Stderr = ${v}" import "os/exec" }
+        // files the process inherits past the three, entry i its descriptor 3 + i: not on Windows, where Start fails
+        pub fn SetExtraFiles(self ∈ Cmd, v ∈ Array(`go/os`.File)) (Cmd) { host stmt "${self}.ExtraFiles = ${v}" import "os/exec" }
+        // a duration, the integer of nanoseconds it is (time.oro)
+        pub fn SetWaitDelay(self ∈ Cmd, v ∈ -2^63..2^63-1) (Cmd) { host stmt "${self}.WaitDelay = time.Duration(${v})" import "os/exec" "time" }
+        // why the command's program was not found, none where it was
+        pub fn Err(self ∈ Cmd) (Option(error)) pure { host expr "${self}.Err" import "os/exec" }
+        // the process, none before Start, and what it came to, none before Wait
+        pub fn Process(self ∈ Cmd) (Option(`go/os`.Process)) pure { host expr "${self}.Process" import "os/exec" }
+        pub fn ProcessState(self ∈ Cmd) (Option(`go/os`.ProcessState)) pure { host expr "${self}.ProcessState" import "os/exec" }
     }
     // The ProcessState's, promoted, through the pointer.
     module ExitError {
@@ -56,11 +87,14 @@ module go/os/exec {
         pub fn SystemTime(self ∈ ExitError) (-2^63..2^63-1) pure { host expr "int64(${self}.SystemTime())" import "os/exec" }
         pub fn UserTime(self ∈ ExitError) (-2^63..2^63-1) pure { host expr "int64(${self}.UserTime())" import "os/exec" }
         pub fn String(self ∈ ExitError) (bytestring) pure { host expr "${self}.String()" import "os/exec" }
+        // what Output kept of its standard error, where nothing else was given it
+        pub fn Stderr(self ∈ ExitError) (Array(0..255)) pure { host expr "${self}.Stderr" import "os/exec" }
         pub fn new(stderr ∈ Array(0..255)) (ExitError) pure { host expr "(&exec.ExitError{Stderr: ${stderr}})" import "os/exec" }
     }
     module Error {
         pub fn Error(self ∈ Error) (bytestring) pure { host expr "${self}.Error()" import "os/exec" }
         pub fn Unwrap(self ∈ Error) (error) pure { host expr "${self}.Unwrap()" import "os/exec" }
+        pub fn Name(self ∈ Error) (bytestring) pure { host expr "${self}.Name" import "os/exec" }
         pub fn new(err ∈ error, name ∈ bytestring) (Error) pure { host expr "(&exec.Error{Err: ${err}, Name: ${name}})" import "os/exec" }
     }
     axiom ExitError ⊆ error

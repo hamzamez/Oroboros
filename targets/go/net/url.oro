@@ -38,6 +38,7 @@ module go/net/url {
     pub set Values = host "url.Values"
     pub set Userinfo = host "*url.Userinfo"
     repr Userinfo niche host expr "%s == nil"
+    repr URL niche host expr "%s == nil" // a request to no proxy, go/net/http
     pub set Error = host "*url.Error"
     pub set EscapeError = host "url.EscapeError"
     pub set InvalidHostError = host "url.InvalidHostError"

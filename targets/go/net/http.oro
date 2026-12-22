@@ -42,10 +42,6 @@
 //
 // A MAP THAT MAY BE NIL. Trailer, Form and PostForm are Go's nil map until they are set or parsed: a read of it is a read of the empty one, and a
 // write to it ends the program. No declaration states which it is.
-// a request may have no body, and go to no proxy: the nil of each
-repr `go/io`.ReadCloser niche host expr "%s == nil"
-repr `go/net/url`.URL niche host expr "%s == nil"
-
 module go/net/http {
     use result
     pub set Client = host "*http.Client"

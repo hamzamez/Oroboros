@@ -91,25 +91,49 @@ func (p *printer) importsOf(q emit.Prim) {
 // Whether the text names it is read off its tokens, since Go refuses an import
 // nothing uses as it refuses a name nothing imports.
 func (p *printer) typePackages(out string) {
-	if len(p.tyImps) == 0 || PlantTypePackageUnimported {
-		return
+	named := qualifiers(out)
+	if !PlantTypePackageUnimported {
+		for n := range named {
+			if p.tyImps[n] != "" {
+				p.imps[p.tyImps[n]] = true
+			}
+		}
 	}
+	// AN IMPORT IS WHAT THE TEXT NAMES (goimport-2026-12-22). A declaration says the package its operation is of, and a method's or a field's text names none: `${self}.Width` of an image.Config that image/png answered was written with an import of image, which Go refuses. So what is said is
+	// where the package is found, and the text is asked whether it is wanted. A path of the standard library's, whose name its path gives; another's name may be any, and its import stands.
+	for imp := range p.imps {
+		if first, _, _ := strings.Cut(imp, "/"); strings.Contains(first, ".") || PlantImportUnnamed {
+			continue
+		}
+		if !named[emit.GoPackageName(imp)] && !named[p.tg.GoMark(imp)] {
+			delete(p.imps, imp)
+		}
+	}
+}
+
+// PlantImportUnnamed imports what a declaration says whether the text names it or not, as before (TestAnImportIsWhatTheTextNames).
+var PlantImportUnnamed bool
+
+// qualifiers are the names a text of Go's has before a dot and after none: a package's among them wherever it is used.
+func qualifiers(text string) map[string]bool {
 	var s scanner.Scanner
 	fset := token.NewFileSet()
-	src := []byte(out)
+	src := []byte(text)
 	s.Init(fset.AddFile("", fset.Base(), len(src)), src, func(token.Position, string) {}, 0)
-	last := ""
+	out := map[string]bool{}
+	last, before := "", token.ILLEGAL
 	for {
 		_, tok, lit := s.Scan()
 		if tok == token.EOF {
-			return
+			return out
 		}
-		if tok == token.PERIOD && p.tyImps[last] != "" {
-			p.imps[p.tyImps[last]] = true
+		if tok == token.PERIOD && last != "" {
+			out[last] = true
 		}
-		if last = ""; tok == token.IDENT {
+		if last = ""; tok == token.IDENT && before != token.PERIOD {
 			last = lit
 		}
+		before = tok
 	}
 }
 

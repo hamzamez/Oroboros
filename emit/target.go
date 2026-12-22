@@ -1227,20 +1227,20 @@ func libraryFragments(im *core.Imports, libDirs []string) (found []libFragment, 
 			// reported either, and the program was told `(use m)` matched no file.
 			// A bad escape in lib/os/java.oro made every Java program say `os` did
 			// not exist (hoststring-2026-09-24).
-			src, err := os.ReadFile(fp)
+			src, frag, err := fragmentText(fp, fs.FileInfoToDirEntry(info))
 			if err != nil {
 				return fmt.Errorf("%s: a library file on the search path cannot be read: %w", fp, err)
 			}
 			// Cheap reject before parsing: most library files have none, and a file
 			// that declares no `provides` is the module loader's to read and judge.
-			if !core.IsFragment(string(src)) {
+			if !frag {
 				return nil
 			}
 			// ITS PACKAGE, read off its header lines before any parse: a file out
 			// of the package of every module it provides is no fragment of them
 			pkg := filePackage(d, fp)
 			mine := false
-			for _, m := range core.FragmentModules(string(src)) {
+			for _, m := range core.FragmentModules(src) {
 				switch {
 				case PlantFragmentAnyPackage || modulePackage(m) == pkg:
 					mine = true
@@ -1253,9 +1253,9 @@ func libraryFragments(im *core.Imports, libDirs []string) (found []libFragment, 
 			}
 			seen[key] = true
 			if PlantFragment != nil {
-				src = []byte(PlantFragment(filepath.ToSlash(fp), string(src)))
+				src = PlantFragment(filepath.ToSlash(fp), src)
 			}
-			forms, err := core.ReadTargetFormsIn(im, string(src), fp, "")
+			forms, err := core.ReadTargetFormsIn(im, src, fp, "")
 			if err != nil {
 				return fmt.Errorf("%s: a library fragment does not parse, so nothing it provides "+
 					"exists: %w", fp, err)
@@ -1453,9 +1453,20 @@ func SearchPath(entry, extra string) ([]string, error) {
 // nothing — an absent layer is the empty fragment, which is `⊔`'s identity, so
 // there is no special case for it.
 func loadTargetLayers(name string, dirs []string, libDirs ...[]string) (*Target, error) {
+	return loadLayersWithout(nil, name, dirs, libDirs...)
+}
+
+// loadLayersWithout is loadTargetLayers of the files but those left out (loadpart.go).
+func loadLayersWithout(out0 []string, name string, dirs []string, libDirs ...[]string) (*Target, error) {
 	var out *Target
 	var found []string
 	im := core.NewImports() // one load: its reader's imports memoized (core.Imports)
+	if len(out0) > 0 {
+		im.Without = map[string]bool{}
+		for _, f := range out0 {
+			im.Without[f] = true
+		}
+	}
 	for i, d := range dirs {
 		if d == "" {
 			continue
@@ -2561,7 +2572,7 @@ func loadTargetDir(im *core.Imports, dir string) (*Target, error) {
 		if err != nil {
 			return err
 		}
-		if !info.IsDir() && strings.HasSuffix(fp, ".oro") {
+		if !info.IsDir() && strings.HasSuffix(fp, ".oro") && !im.Without[fp] {
 			files = append(files, fp)
 		}
 		return nil

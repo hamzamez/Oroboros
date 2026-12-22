@@ -62,6 +62,10 @@ func (e *ev) join(vs []Val, mark ir.V, cols *[][]Val, res *[]ir.V) Val {
 		all = all && same(first, v, mark)
 	}
 	if all {
+		if t, ok := first.(tup); ok {
+			t.rel = owedBy(vs)
+			return t
+		}
 		return first
 	}
 	// A CHOICE'S VALUE IS OF ONE SORT: two arms giving a String and an Int are no one value (emit/check.go's tails agree). The
@@ -110,7 +114,7 @@ func (e *ev) join(vs []Val, mark ir.V, cols *[][]Val, res *[]ir.V) Val {
 				e.refuse("one arm of a choice gives %s and another %s: no set holds both", e.armSaid(first), e.armSaid(v))
 			}
 		}
-		return tup{vs: parts(len(f.vs), func(v Val, i int) Val {
+		return tup{rel: owedBy(vs), vs: parts(len(f.vs), func(v Val, i int) Val {
 			w, ok := v.(tup)
 			if !ok || len(w.vs) != len(f.vs) {
 				e.refuse("one arm of a choice gives %s and another %s: no set holds both", e.armSaid(first), e.armSaid(v))
@@ -352,6 +356,20 @@ type frozen struct{ c Val }
 type column struct {
 	t Val
 	i int
+}
+
+// owedBy is what a join of variants' values owes: what one of them does, of the one definition that gave it, or of several.
+func owedBy(vs []Val) *relevance {
+	var out *relevance
+	for _, v := range vs {
+		if t, ok := v.(tup); ok && t.rel != nil {
+			if out != nil && *out != *t.rel {
+				return &relevance{}
+			}
+			out = t.rel
+		}
+	}
+	return out
 }
 
 // merge joins exits: their values and what the places in scope before them hold, each φ's arguments placed where its edge leaves.
@@ -768,11 +786,6 @@ func (e *ev) branch(c Val, a, b func() Val) Val {
 		e.cur.closed = true
 	}
 	e.sayJoin(v, cv, xs, mark)
-	for _, x := range xs {
-		if !x.r.closed && e.owed(x.val) {
-			v = e.owing(v)
-		}
-	}
 	return v
 }
 
@@ -1287,11 +1300,6 @@ func (e *ev) fuse(cv ir.V, a, b func() Val) (Val, bool) {
 		e.cur.closed = true
 	}
 	e.sayJoin(v, L.cv, xs, L.mark) // the arms are the first choice's, in its order
-	for _, x := range xs {
-		if !x.r.closed && e.owed(x.val) {
-			v = e.owing(v)
-		}
-	}
 	if !xs[0].r.closed && !xs[1].r.closed {
 		e.lastIf[e.cur] = &lastChoice{e.cur, L.idx, xs, append(append([]ir.V(nil), L.res...), res...), L.mark, L.cv, e.nwrites, e.nloc}
 	} else {

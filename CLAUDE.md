@@ -122,8 +122,8 @@ proven programs of the corpus (`examples/logic/`).
 
 By dependence, a wrong answer first (none known). What a call may do with memory is [ADR 0261](docs/decisions/0261-a-call-is-one-triple-and-the-frame-is-its-consequence.md)'s, built but for item 1:
 
-1. **A failure put in a cell, a record or a table is used too** ([held-failures-research](docs/held-failures-research.md) §3, §4): hamza decides. The walk item 2 needs for a lock given up at last.
-2. **`GlobalLock` to `GlobalUnlock`**, by the formulas, `ensure p ↦ _` and `where p ↦ _` ([lock-research](docs/lock-research.md) §4, D; hamza, 2026-12-22): a clipboard program, its test in a window station of its own.
+1. **A table's rule with an effect** runs once a read, twice or never, where effects.md says once: a wrong answer ([heldfailure](gauntlet/results/heldfailure-2026-12-22.md)).
+2. **`GlobalLock` to `GlobalUnlock`**, by the formulas, `ensure p ↦ _` and `where p ↦ _` ([lock-research](docs/lock-research.md) §4, D; hamza, 2026-12-22): a clipboard program, its test in a window station of its own; that it is given up at last is ADR 0262's walk.
 3. **The slowest tests made smaller**, what each checks kept (hamza, 2026-12-22).
 4. **The book's findings** as they come.
 

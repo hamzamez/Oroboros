@@ -44,7 +44,9 @@ type ev struct {
 	shaping int // inside joinShape: a literal's elements, joined for their shape, are no choice's arms
 	// placeName is each place's binder, for a message
 	placeName map[int]string
-	heldInit  map[int]bool // a cell whose initial value a name still holds: lent to be written, it is copied, never moved
+	// held is each place's scope, where what is written in it is asked for (held.go)
+	held     map[int]*heldScope
+	heldInit map[int]bool // a cell whose initial value a name still holds: lent to be written, it is copied, never moved
 	// piSrc is the value a π narrows, for a message
 	piSrc map[ir.V]ir.V
 	turn  *Loop // the loop whose round is evaluated (carried)
@@ -920,7 +922,11 @@ func (e *ev) evalAt(t Exp, en *env) Val {
 			e.refuse("`:=` writes a `var`, and the place written here, %s, is none: a name bound with `=` is a value, which never changes "+
 				"(ADR 0047). Declare it with `var x := …` where it is bound, or bind the new value to a new name", t.Said)
 		}
-		e.write(p, e.eval(t.X, en))
+		x := e.eval(t.X, en)
+		e.write(p, x)
+		if q, ok := p.(place); ok && !e.cur.closed {
+			e.stored(q, x, t.node, t.X.at())
+		}
 		return unit()
 	case Ignore:
 		// IN A FORMULA A DISCARD IS THE UNIT (ignore is !_A): its value is nothing the claim reads, and its effect is the
@@ -1009,6 +1015,10 @@ func (e *ev) cell(t Cell, en *env) *env {
 		e.placeName[e.nloc] = t.Name
 	}
 	e.store[e.nloc] = v
+	e.opens(e.nloc, t.Body)
+	if e.cur == nil || !e.cur.closed {
+		e.stored(place{l: e.nloc}, v, 0, t.Init.at())
+	}
 	if t.Held {
 		if e.heldInit == nil {
 			e.heldInit = map[int]bool{}
@@ -1968,7 +1978,7 @@ func (e *ev) apply(f Val, as []Val) Val {
 		// A RELEVANT VALUE A DEFINITION GIVES is that definition's result, as a message names it: the outermost, the call the
 		// discarding statement wrote, each return naming it again on the way out (the book's finding 313: `the result of
 		// result.err_map` where the program wrote os.WriteFile). PlantRelevantInnermost keeps the first.
-		if t, ok := v.(tup); ok && f.def != "" && e.owed(v) && (t.rel.from == "" || !PlantRelevantInnermost) {
+		if t, ok := v.(tup); ok && f.def != "" && t.rel != nil && (t.rel.from == "" || !PlantRelevantInnermost) {
 			t.rel = &relevance{f.def}
 			v = t
 		}

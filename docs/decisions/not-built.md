@@ -276,9 +276,6 @@ Each is named in its result document. Brought from CLAUDE.md as it stood on 2026
   or remainder's pattern, u[x / 2] (one of several variables was not needed, [reversal](../../gauntlet/results/reversal-2026-12-22.md));
   a table made by a rule with an `if` in it, copied by another rule, is not known equal to it (reversal); the outliner passes a merged constant as its own argument, unread;
 
-- relevance ([relevance](../../gauntlet/results/relevance-2026-12-22.md)): a failure put in a `var` and never read, or written over, is dropped in silence; what a cell owes for a relevant value is
-  said by no specification (ADR 0043 speaks of binders); a record, a pair not opened and a table drop one too. Researched, hamza decides: [held-failures-research](../held-failures-research.md);
-
 - noaddress (ADR 0084 item 3): an `&x` struct argument inside a target's own definition (`cell(S) is required here`); a host `ensure` naming
   another module's operation through its import;
 - segments (ADR 0084 item 6, 0070, 0191): a host function that writes two tables; a kept definition's table

@@ -91,7 +91,7 @@ func usageAgreement(t *testing.T) (disagree []string, params, programs int) {
 					}
 					for j := range m.defs[n].Params {
 						spec := u.ParamUsage(n, j).Relevant()
-						walk := everyPath(lam.Body, 0, j, nil)
+						walk := everyPath(lam.Body, j, nil, nil)
 						params++
 						if spec != walk {
 							note := ""

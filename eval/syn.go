@@ -121,6 +121,7 @@ type (
 		P, X Exp
 		// Said is the place as the statement wrote it, for a refusal (the book's finding 313): the syntax's variables have no names
 		Said string
+		node int // the store in the program's text
 	}
 	// Native is a value the evaluator computes by F, standing in a tree it writes itself (runclaim.go)
 	Native struct {
@@ -445,7 +446,7 @@ func (r *reader) read(t *core.Term) Exp {
 	case "set":
 		if len(args) == 2 {
 			p, x := r.exp(args[0]), r.exp(args[1])
-			return Assign{r.any(x), p, x, core.ShowTerm(args[0])}
+			return Assign{r.any(x), p, x, core.ShowTerm(args[0]), r.id()}
 		}
 	case core.IgnoreName:
 		x := r.exp(args[0])

@@ -224,6 +224,16 @@ loop r = os.WriteFile(p, b), i = 0 { i >= n -> 0; else -> again(…) }          
 if verbose { show(r) } else { 0 }                                                 refused: the quiet path
 ```
 
+**A `var` is the names of its versions** ([ADR 0262](../decisions/0262-what-is-held-is-used.md)): a store makes one, and its scope ends at the next store or where the block does. Each is used on every path of its scope:
+
+```
+var r := half(n); r := half(3)                                           refused: the first is written over
+loop i = 0 { i >= n -> look(r); else -> { r := half(i); again(i + 1) } }  refused: each round writes over the last's
+case r { result.'ok(v) -> { r := half(i) }; result.'err(e) -> () }       taken: r is read, then written
+```
+
+**What holds one owes it.** A record is asked by its fields, each a name of its own, and `p with { l : e }` and `p.l := e` read every field but l. A tuple and a table are asked whole: taking a tuple apart gives each part its own name, and reading any element is the table's use.
+
 ### 7.2 Where it is checked
 
 Where a binder meets its value, the evaluator having both: a block's name or statement, a definition's parameter, a λ's, a pattern's, a loop's
@@ -241,6 +251,8 @@ rule refuses. Its effects stay, and nothing else is emitted.
 
 ### 7.4 What it does not see
 
+- **A table's other elements**: `t[0]` is a use of t, whatever the others hold. That each was looked at is a claim over its indices.
+- **A table's rule that is never read**: none of its elements was made.
 - **A payload bound and left**, `result.'err(e) -> 0`: the failure was looked at, which is the rule; what it carried is the program's to read or not.
 - **A value handed to a host's call**: the host has it.
 

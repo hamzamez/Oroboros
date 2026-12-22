@@ -70,8 +70,14 @@ func TestARationalOfAnySize(t *testing.T) {
 	// an `if` of the double word joins a word of all S (eshapes-research §1): W5 reads its sort there, not its range
 	// on windows, whose LLVM joins the double word as its own i128 (the theory takes it on Go and the JVM, jvmkernel-2026-12-03)
 	if planted.Due(t) {
+		// of the program's last line alone, which has both and none of the big numerals' theory: a fault builds that again, 15 s of it each (heldfailure-2026-12-22)
+		i, j, k := strings.Index(rationals, "        h = harmonic(a)"), strings.Index(rationals, "        io.print_int(bit(halves("), strings.Index(rationals, "        0\n    } else")
+		halves := rationals[:i] + rationals[j:k] + rationals[k:]
+		if out, err := runOn(t, halves, "windows"); err != nil || out != "1" {
+			t.Errorf("windows, halves alone: %q, %v; want 1", out, err)
+		}
 		ir.PlantW5DoubleJoinRange = true
-		if _, err := runOnMayFail(t, rationals, "windows"); err == nil {
+		if _, err := runOnMayFail(t, halves, "windows"); err == nil || !strings.Contains(err.Error(), "W5") {
 			t.Error("with PlantW5DoubleJoinRange, windows' rationals should be refused, so the witness can fail")
 		}
 		ir.PlantW5DoubleJoinRange = false
@@ -79,7 +85,7 @@ func TestARationalOfAnySize(t *testing.T) {
 		func() {
 			ir.PlantDoubleOutlined = true
 			defer func() { ir.PlantDoubleOutlined = false }()
-			if _, err := runOnMayFail(t, rationals, "windows"); err == nil {
+			if _, err := runOnMayFail(t, halves, "windows"); err == nil || !strings.Contains(err.Error(), "W14") {
 				t.Error("ir.PlantDoubleOutlined: windows' rationals still build, so this test cannot see E outlined")
 			}
 		}()

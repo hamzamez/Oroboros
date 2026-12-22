@@ -1,6 +1,6 @@
 # A failure that is put somewhere: cells, pairs, records, tables
 
-2026-12-22. hamza: "Research?", of what [relevance](../gauntlet/results/relevance-2026-12-22.md) left open. **The answer: no new rule and no new word.** The rule for a name is already the rule for a cell once a cell is read as the names it stands for, and for a pair ADR 0043 decided it and it is not built. **One decision for hamza, §6.** Nothing is built.
+2026-12-22. hamza: "Research?", of what [relevance](../gauntlet/results/relevance-2026-12-22.md) left open. **The answer: no new rule and no new word.** The rule for a name is already the rule for a cell once a cell is read as the names it stands for, and for a pair ADR 0043 decided it and it is not built. **Decided by hamza, 2026-12-22, and built**: [ADR 0262](decisions/0262-what-is-held-is-used.md), [heldfailure](../gauntlet/results/heldfailure-2026-12-22.md); what follows is as it was asked.
 
 ## 1. What is dropped today
 

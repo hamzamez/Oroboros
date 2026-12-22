@@ -4,7 +4,7 @@ package eval
 
 import "github.com/hamzamez/oroboros/core"
 
-// 231 planted faults, registered so that a memo can key on the active ones.
+// 237 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("eval", map[string]any{
 		"PlantAbsentNotStatic":          &PlantAbsentNotStatic,
@@ -92,6 +92,7 @@ func init() {
 		"PlantFoldImpure":               &PlantFoldImpure,
 		"PlantFoldedUnnamed":            &PlantFoldedUnnamed,
 		"PlantFunctionStatementDropped": &PlantFunctionStatementDropped,
+		"PlantFunctionWhereWritten":     &PlantFunctionWhereWritten,
 		"PlantFusedArmStale":            &PlantFusedArmStale,
 		"PlantFusedChoiceUnrecorded":    &PlantFusedChoiceUnrecorded,
 		"PlantGeneralVerdict":           &PlantGeneralVerdict,
@@ -99,6 +100,7 @@ func init() {
 		"PlantHandedNotGiven":           &PlantHandedNotGiven,
 		"PlantHandedOnUsed":             &PlantHandedOnUsed,
 		"PlantHandleKindsEqual":         &PlantHandleKindsEqual,
+		"PlantHeldUnasked":              &PlantHeldUnasked,
 		"PlantHostAnswerUnnamed":        &PlantHostAnswerUnnamed,
 		"PlantHostGivenExempt":          &PlantHostGivenExempt,
 		"PlantHostLawUnsaid":            &PlantHostLawUnsaid,
@@ -155,6 +157,7 @@ func init() {
 		"PlantOpenDefinitionLaw":        &PlantOpenDefinitionLaw,
 		"PlantOpenEndUnbound":           &PlantOpenEndUnbound,
 		"PlantOpenRefused":              &PlantOpenRefused,
+		"PlantOverrideReads":            &PlantOverrideReads,
 		"PlantOwnEachRound":             &PlantOwnEachRound,
 		"PlantPartEscaped":              &PlantPartEscaped,
 		"PlantPatternArityUnsaid":       &PlantPatternArityUnsaid,
@@ -166,6 +169,7 @@ func init() {
 		"PlantPredicateKept":            &PlantPredicateKept,
 		"PlantPrimeIsBefore":            &PlantPrimeIsBefore,
 		"PlantPrinterNamesSaid":         &PlantPrinterNamesSaid,
+		"PlantProductOwesNothing":       &PlantProductOwesNothing,
 		"PlantProgramTableUnboxed":      &PlantProgramTableUnboxed,
 		"PlantPromiseOnItsBodysWord":    &PlantPromiseOnItsBodysWord,
 		"PlantPromiseWhole":             &PlantPromiseWhole,
@@ -180,6 +184,7 @@ func init() {
 		"PlantRelevantInnermost":        &PlantRelevantInnermost,
 		"PlantRenamedHeadOnly":          &PlantRenamedHeadOnly,
 		"PlantResultTagUnclaimed":       &PlantResultTagUnclaimed,
+		"PlantRoundUnasked":             &PlantRoundUnasked,
 		"PlantRowStoredInPlace":         &PlantRowStoredInPlace,
 		"PlantRowsEqualAsWords":         &PlantRowsEqualAsWords,
 		"PlantRuleClaimedAsFormula":     &PlantRuleClaimedAsFormula,
@@ -207,6 +212,7 @@ func init() {
 		"PlantSpreadAnywhere":           &PlantSpreadAnywhere,
 		"PlantStampBlindToHosts":        &PlantStampBlindToHosts,
 		"PlantStmtResultUnbound":        &PlantStmtResultUnbound,
+		"PlantStoreKeeps":               &PlantStoreKeeps,
 		"PlantStringIndexed":            &PlantStringIndexed,
 		"PlantSumComponentWhole":        &PlantSumComponentWhole,
 		"PlantTableOfIntWords":          &PlantTableOfIntWords,

@@ -43,7 +43,7 @@ Taken as the plan set by [assessment-2026-12-21f](assessment-2026-12-21f.md) end
 Seven wrong answers found and fixed ([wrong-answers](wrong-answers.md)): an export's false claim compiled; half a character decoded as text; windows printed 0 for 7; a failure dropped where its result was said to be in a range, and
 where it was held; a table's rule run twice or never; and a claim resting on an unproven promise. **The first six are in main**, which this branch is not merged into.
 
-The tests that plant a fault passed with every fault planted, 767 of them, at d7e1a007; the last step's own tests and the book's 2,030 blocks passed after it. The merge's first check from scratch refused it for two tests: `emit`'s of a table held in two ways asked for the old words, which I had looked for in three packages of four, and the clipboard's ran in a window station that Windows shares among a logon's processes (eight at once read each other's text; one at a time now, 48 of 48).
+The tests that plant a fault passed with every fault planted, 767 of them, at d7e1a007; the last step's own tests and the book's 2,030 blocks passed after it. The merge's first check from scratch refused it for two tests: `emit`'s of a table held in two ways asked for the old words, which I had looked for in three packages of four, and the clipboard's, in a window station of its own, was refused its clipboard by Windows, there and in the second check; it runs the same program over a DLL of the test's own now ([lock](../gauntlet/results/lock-2026-12-22.md)).
 
 ### 3.4 Process failures
 

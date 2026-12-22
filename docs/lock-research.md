@@ -39,4 +39,4 @@ With both, all three faults are one count, uses of p that take it: none is a lea
 
 C and D do not exclude each other. C alone gives a clipboard program today; D gives the rule.
 
-**The program's run.** A clipboard reader reads whoever's clipboard is there, and its test would print hamza's or write over it. A window station of the test's own has a clipboard of its own (`CreateWindowStation`), which the test would make and start the program in. That too is to be agreed before it runs on this machine.
+**The program's run.** A clipboard reader reads whoever's clipboard is there, and its test would print hamza's or write over it. A window station of the test's own has a clipboard of its own (`CreateWindowStation`), which the test would make and start the program in. That too is to be agreed before it runs on this machine. **Replaced the same day**: Windows refused that station's clipboard in two checks, so the test gives the program the clipboard's three functions from a DLL of its own ([lock](../gauntlet/results/lock-2026-12-22.md)).

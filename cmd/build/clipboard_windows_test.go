@@ -1,140 +1,102 @@
 package build
 
 import (
+	"bytes"
+	"errors"
 	"os"
+	"os/exec"
 	"path/filepath"
-	"runtime"
 	"strings"
-	"syscall"
 	"testing"
-	"time"
-	"unsafe"
 )
 
-// A BLOCK LENT FROM ITS LOCK TO ITS UNLOCK (ADR 0261 item 6): examples/clip/paste.oro reads the clipboard's text. The person at the machine has a clipboard, which a test neither reads nor writes, so the program
-// runs in a window station of the test's own, whose clipboard is another (Window Stations, learn.microsoft.com). A process has one station, so the test asks another process, this test binary run again, to make
-// it; and that process touches a clipboard only once Windows says its station is not the person's, WinSta0. The program is started in it by name, never by what a child inherits.
+// A BLOCK LENT FROM ITS LOCK TO ITS UNLOCK (ADR 0261 item 6): examples/clip/paste.oro reads the clipboard's text. The clipboard is a state of the person's session: a test neither reads nor writes it,
+// and a window station of the test's own, its first form, was refused its clipboard by Windows in two checks, `Access is denied` (2026-12-22; the screen was locked when it was looked into, the likely cause, not shown). So the program is built
+// as it is, and the name of one DLL it imports is changed in the file, user32.dll to one of the test's, which answers for the three functions of the clipboard. The block and its lock are Windows' own.
+//
+// The DLL SEES THE UNLOCK, as the station's clipboard did not: CloseClipboard ends the process with 77 if the block is locked still, and GetClipboardData with 78 if the clipboard is not open.
+// The harness is shown to see it: with the DLL's own lock never given up (ORO_CLIP_HELD), the same program ends with 77.
+const clipboardC = `
+typedef unsigned long long size; typedef void *handle;
+__declspec(dllimport) handle GlobalAlloc(unsigned, size); __declspec(dllimport) void *GlobalLock(handle); __declspec(dllimport) int GlobalUnlock(handle);
+__declspec(dllimport) unsigned GlobalFlags(handle); __declspec(dllimport) void ExitProcess(unsigned);
+__declspec(dllimport) unsigned GetEnvironmentVariableA(const char *, char *, unsigned);
+static int open; static handle block;
+__declspec(dllexport) int OpenClipboard(handle w) { open = 1; return 1; }
+__declspec(dllexport) handle GetClipboardData(unsigned format) {
+	char held[4];
+	if (!open || format != 1) ExitProcess(78);
+	unsigned n = GetEnvironmentVariableA("ORO_CLIP_TEXT", 0, 0);
+	if (n == 0) return 0;
+	block = GlobalAlloc(2, n);                       /* GMEM_MOVEABLE, as CF_TEXT's */
+	GetEnvironmentVariableA("ORO_CLIP_TEXT", GlobalLock(block), n);
+	if (GetEnvironmentVariableA("ORO_CLIP_HELD", held, 4) == 0) GlobalUnlock(block);
+	return block;
+}
+__declspec(dllexport) int CloseClipboard(void) {
+	if (!open || (block && (GlobalFlags(block) & 0xFF) != 0)) ExitProcess(77);   /* GMEM_LOCKCOUNT */
+	open = 0; return 1;
+}
+`
+
 func TestTheClipboardIsReadBetweenItsLockAndUnlock(t *testing.T) {
-	if exe := os.Getenv("ORO_CLIPBOARD_PROGRAM"); exe != "" {
-		inOwnStation(t, exe)
-		return
-	}
-	exe := filepath.Join(t.TempDir(), "paste.exe")
+	dir := t.TempDir()
+	exe := filepath.Join(dir, "paste.exe")
 	if err := run("../../targets", "../../examples/clip/paste.oro", "windows", exe, "../../lib", false, false, ""); err != nil {
 		t.Fatal(err)
 	}
-	c := program(os.Args[0], "-test.run=^TestTheClipboardIsReadBetweenItsLockAndUnlock$", "-test.v")
-	c.Env = append(os.Environ(), "ORO_CLIPBOARD_PROGRAM="+exe)
-	out, err := c.CombinedOutput()
-	if err != nil || !strings.Contains(string(out), "pasted in a station of its own") {
-		t.Errorf("%v\n%s", err, out)
+	b, err := os.ReadFile(exe)
+	if err != nil {
+		t.Fatal(err)
 	}
-}
-
-func inOwnStation(t *testing.T, exe string) {
-	user, kernel := syscall.NewLazyDLL("user32.dll"), syscall.NewLazyDLL("kernel32.dll")
-	call := func(d *syscall.LazyDLL, name string, args ...uintptr) uintptr {
+	if n := bytes.Count(b, []byte("user32.dll\x00")); n != 1 {
+		t.Fatalf("the program names user32.dll %d times, want its one import", n)
+	}
+	if err := os.WriteFile(exe, bytes.Replace(b, []byte("user32.dll\x00"), []byte("oclip0.dll\x00"), 1), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	for name, text := range map[string]string{"clip.c": clipboardC,
+		"k.def": "LIBRARY kernel32.dll\nEXPORTS\nGlobalAlloc\nGlobalLock\nGlobalUnlock\nGlobalFlags\nExitProcess\nGetEnvironmentVariableA\n"} {
+		if err := os.WriteFile(filepath.Join(dir, name), []byte(text), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	tool := func(name string, args ...string) {
 		t.Helper()
-		r, _, err := d.NewProc(name).Call(args...)
-		if r == 0 {
-			t.Fatalf("%s: %v", name, err)
+		at := filepath.Join(os.Getenv("LOCALAPPDATA"), "Programs", "LLVM", "bin", name+".exe")
+		if _, err := os.Stat(at); err != nil {
+			at = name
 		}
-		return r
+		c := program(at, args...)
+		c.Dir = dir
+		if out, err := c.CombinedOutput(); err != nil {
+			t.Fatalf("%s: %v\n%s", name, err, out)
+		}
 	}
-	// A CLIPBOARD IS HELD BY A THREAD, and a thread is on one desktop: a goroutine moved to another thread held nothing, or was on the person's desktop still. One thread, on the desktop made below.
-	runtime.LockOSThread()
-	// ONE RUN AT A TIME: an unnamed station is named by Windows for the logon, `Service-0x0-…$`, so two runs of this test are in one (eight at once read each other's text), and naming one takes an administrator.
-	mutex, _ := syscall.UTF16PtrFromString(`Local\oroboros-clipboard-test`)
-	turn := call(kernel, "CreateMutexW", 0, 0, uintptr(unsafe.Pointer(mutex)))
-	if r, _, _ := kernel.NewProc("WaitForSingleObject").Call(turn, 60000); r != 0 && r != 0x80 /* WAIT_ABANDONED, its holder ended */ {
-		t.Fatalf("another run of this test has the station: %#x", r)
-	}
-	defer kernel.NewProc("ReleaseMutex").Call(turn)
-	const all = 0x37F // WINSTA_ALL_ACCESS
-	station := call(user, "CreateWindowStationW", 0, 0, all, 0)
-	call(user, "SetProcessWindowStation", station)
-	var buf [256]uint16
-	var n uint32
-	const nameOf = 2 // UOI_NAME
-	call(user, "GetUserObjectInformationW", call(user, "GetProcessWindowStation"), nameOf, uintptr(unsafe.Pointer(&buf[0])), unsafe.Sizeof(buf), uintptr(unsafe.Pointer(&n)))
-	name := syscall.UTF16ToString(buf[:])
-	if name == "" || strings.EqualFold(name, "WinSta0") {
-		t.Fatalf("the station is %q, and a clipboard there may be the person's: nothing was read or written", name)
-	}
-	desk, _ := syscall.UTF16PtrFromString("oroboros")
-	call(user, "SetThreadDesktop", call(user, "CreateDesktopW", uintptr(unsafe.Pointer(desk)), 0, 0, 0, 0x10000000 /* GENERIC_ALL */, 0))
+	tool("llvm-dlltool", "-m", "i386:x86-64", "-d", "k.def", "-l", "k.lib")
+	tool("clang", "--target=x86_64-pc-windows-msvc", "-O2", "-ffreestanding", "-c", "clip.c", "-o", "clip.obj")
+	tool("lld-link", "/dll", "/noentry", "/nodefaultlib", "/out:oclip0.dll", "clip.obj", "k.lib")
 
-	put := func(text string) {
+	paste := func(env ...string) (string, int) {
 		t.Helper()
-		// refused while another has it open (OpenClipboard, learn.microsoft.com), as another program of the logon's station may for a moment: the check met it once, `Access is denied`
-		for tries := 0; ; tries++ {
-			if r, _, err := user.NewProc("OpenClipboard").Call(0); r != 0 {
-				break
-			} else if err != syscall.ERROR_ACCESS_DENIED || tries == 200 {
-				t.Fatalf("OpenClipboard: %v, asked %d times", err, tries+1)
-			}
-			time.Sleep(10 * time.Millisecond)
+		c := program(exe)
+		c.Env = append(os.Environ(), env...)
+		out, err := c.Output()
+		var ended *exec.ExitError
+		if err != nil && !errors.As(err, &ended) {
+			t.Fatal(err)
 		}
-		call(user, "EmptyClipboard")
-		if text != "" {
-			b := append([]byte(text), 0)
-			h := call(kernel, "GlobalAlloc", 2 /* GMEM_MOVEABLE */, uintptr(len(b)))
-			p := call(kernel, "GlobalLock", h)
-			kernel.NewProc("RtlMoveMemory").Call(p, uintptr(unsafe.Pointer(&b[0])), uintptr(len(b)))
-			kernel.NewProc("GlobalUnlock").Call(h)
-			call(user, "SetClipboardData", 1 /* CF_TEXT */, h)
-		}
-		call(user, "CloseClipboard")
+		return string(out), c.ProcessState.ExitCode()
 	}
-	for _, text := range []string{"what was copied\r\nand its second line", strings.Repeat("0123456789", 3000), ""} {
-		put(text)
-		got, code := startedIn(t, name+`\oroboros`, exe)
-		want := uint32(0)
-		if text == "" {
-			want = 1
-		}
-		if got != text || code != want {
-			t.Errorf("%d bytes and code %d, want %d bytes and code %d", len(got), code, len(text), want) // and not the bytes: were the station the wrong one, they would be the person's
+	for _, text := range []string{"what was copied\r\nand its second line", strings.Repeat("0123456789", 3000)} {
+		if got, code := paste("ORO_CLIP_TEXT=" + text); got != text || code != 0 {
+			t.Errorf("%d bytes and code %d, want the %d bytes copied and code 0", len(got), code, len(text))
 		}
 	}
-	t.Log("pasted in a station of its own")
-}
-
-// startedIn is what a program writes and its exit code, started on a desktop by its name.
-func startedIn(t *testing.T, desktop, exe string) (string, uint32) {
-	t.Helper()
-	path := filepath.Join(t.TempDir(), "out")
-	p16, _ := syscall.UTF16PtrFromString(path)
-	sa := syscall.SecurityAttributes{InheritHandle: 1}
-	sa.Length = uint32(unsafe.Sizeof(sa))
-	out, err := syscall.CreateFile(p16, syscall.GENERIC_WRITE, 0, &sa, syscall.CREATE_ALWAYS, syscall.FILE_ATTRIBUTE_NORMAL, 0)
-	if err != nil {
-		t.Fatal(err)
+	if got, code := paste(); got != "" || code != 1 {
+		t.Errorf("no text there: %d bytes and code %d, want none and code 1", len(got), code)
 	}
-	e16, _ := syscall.UTF16PtrFromString(exe)
-	d16, _ := syscall.UTF16PtrFromString(desktop)
-	si := syscall.StartupInfo{Desktop: d16, Flags: syscall.STARTF_USESTDHANDLES, StdOutput: out, StdErr: out}
-	si.Cb = uint32(unsafe.Sizeof(si))
-	var pi syscall.ProcessInformation
-	const noWindow = 0x08000000
-	err = syscall.CreateProcess(e16, nil, nil, nil, true, noWindow, nil, nil, &si, &pi)
-	syscall.CloseHandle(out)
-	if err != nil {
-		t.Fatal(err)
+	if _, code := paste("ORO_CLIP_TEXT=x", "ORO_CLIP_HELD=1"); code != 77 {
+		t.Errorf("a block locked still at CloseClipboard: code %d, want 77, so the test sees the unlock", code)
 	}
-	defer syscall.CloseHandle(pi.Process)
-	defer syscall.CloseHandle(pi.Thread)
-	if ev, err := syscall.WaitForSingleObject(pi.Process, 20000); err != nil || ev != 0 {
-		syscall.TerminateProcess(pi.Process, 99)
-		t.Fatalf("the program did not end: %d, %v", ev, err)
-	}
-	var code uint32
-	if err := syscall.GetExitCodeProcess(pi.Process, &code); err != nil {
-		t.Fatal(err)
-	}
-	b, err := os.ReadFile(path)
-	if err != nil {
-		t.Fatal(err)
-	}
-	return string(b), code
 }

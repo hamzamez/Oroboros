@@ -35,7 +35,9 @@ func (s *slot) find() *slot {
 	return s
 }
 
-func newSlot() *slot { return &slot{from: map[string]bool{}, uses: map[string]bool{}, taker: map[string]string{}} }
+func newSlot() *slot {
+	return &slot{from: map[string]bool{}, uses: map[string]bool{}, taker: map[string]string{}}
+}
 
 func (s *slot) element() *slot {
 	s = s.find()

@@ -34,9 +34,9 @@ module go/net/textproto {
 
     pub fn NewReader(r ∈ `go/bufio`.Reader) (Reader) { host expr "textproto.NewReader(${r})" import "net/textproto" }
     pub fn NewWriter(w ∈ `go/bufio`.Writer) (Writer) { host expr "textproto.NewWriter(${w})" import "net/textproto" }
-    pub fn NewConn(conn ∈ `go/io`.ReadWriteCloser) (Conn) { host expr "textproto.NewConn(${conn})" import "net/textproto" }
+    pub fn NewConn(conn ∈ `go/io`.ReadWriteCloser) (`go/net/textproto`.Conn) { host expr "textproto.NewConn(${conn})" import "net/textproto" }
     // net.Dial's connection, over it
-    pub fn Dial(network ∈ bytestring, addr ∈ bytestring) (result.Result(Conn, error)) { host expr "textproto.Dial(${network}, ${addr})" import "net/textproto" }
+    pub fn Dial(network ∈ bytestring, addr ∈ bytestring) (result.Result(`go/net/textproto`.Conn, error)) { host expr "textproto.Dial(${network}, ${addr})" import "net/textproto" }
 
     module Reader {
         use result

@@ -52,11 +52,12 @@ func memoryBudget(total, avail uint64) uint64 {
 
 // stepClaims is what each step that starts processes of its own claims, above its
 // measured peak alone (targetleak-2026-11-28: differential 5.5 GB, book 1.6,
-// tooling 1.1). The compiler step claims none: its groups claim, one by one.
+// tooling 1.1). The compiler step claims none: its groups claim, one by one. The ir step holds every emitted program's text and IR in the check itself, and
+// grows with the corpus: 2.5 GB of 961 programs (2026-12-22), where a claim of 1, measured of fewer, let the cap be reached.
 var stepClaims = map[string]uint64{
 	"differential": 6 * gigabyte, "differential-windows32": 6 * gigabyte,
 	"book": 2 * gigabyte, "tooling": gigabyte, "acceptance": 3 * gigabyte / 2,
-	"ir": gigabyte, "assemble": gigabyte, "vet": gigabyte, "gauntlet": gigabyte,
+	"ir": 5 * gigabyte / 2, "assemble": gigabyte, "vet": gigabyte, "gauntlet": gigabyte,
 }
 
 // PlantNoMemoryBound grants every claim at once, as before
@@ -245,6 +246,13 @@ func watchMemory(l uint64, p *pool, y *yielder) {
 			p.again()
 		}
 		m := jobMemory()
+		// THE CAP WAS REACHED, between two looks: a process may have been refused memory, and one that was may die or hang, so no verdict from here on
+		// is worth its wait. A check from scratch waited 40 minutes for two (stdmerge-2026-12-22).
+		if peak := peakMemory(); peak > l-l/200 {
+			fmt.Printf("check: it and what it started reached %.1f GB, the most it may use, and what is refused memory may hang: ended (cmd/check/memory.go)\n   %s\n",
+				float64(peak)/gigabyte, holders(jobProcesses()))
+			os.Exit(1)
+		}
 		if m > most+most/20 {
 			most = m
 			by := holders(jobProcesses())

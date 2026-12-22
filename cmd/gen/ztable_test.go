@@ -33,9 +33,8 @@ func TestAResultTablesFaults(t *testing.T) {
 	if _, err := gen("go", "0..2^40"); err == nil {
 		t.Error("a table declared in 0..2^40 is the words': a sum past them should be refused")
 	}
-	// a boundary fixes its class: the export says []int, so the product, whose quotient
-	// is claimed and proven a word, has nowhere to be held; with the boundary fixing
-	// nothing the table is []*big.Int
+	// a boundary fixes its class: the export says []int, and the product is held exactly beside it, its quotient, proven a word, stored as one.
+	// It was refused while go.Word in an export's header was a name and not its range (postings-2026-12-22)
 	const words = `use go
 export fn top(a ∈ go.Word, b ∈ go.Word, c ∈ go.Word) (Array(go.Word)) {
     var s := array { 0 : _ ∈ 0..1 }
@@ -44,14 +43,11 @@ export fn top(a ∈ go.Word, b ∈ go.Word, c ∈ go.Word) (Array(go.Word)) {
 }
 `
 	top := func() (string, error) { return surfaceGen(t, "go", map[string]string{"p.oro": words}) }
-	_, err := top()
-	const unproven = "cannot be proven to stay inside the word of target go"
-	// the old says it at the operation, the evaluator at the result's sort: the table it makes is ℤ's
-	if !says(err, unproven+"|its header declares result Array(go.Word), and the body yields Array(Int)") {
-		t.Errorf("an export's table of words is the words', and what flows into it stays one: %v", err)
+	if out, err := top(); err != nil || !strings.Contains(out, "[]int") || strings.Contains(out, "[]*big.Int") {
+		t.Errorf("an export's table of words is the words', and what flows into it is one: %v\n%s", err, out)
 	}
 	ir.PlantTableResultFixed = true
-	_, err = gen("go", "Int")
+	_, err := gen("go", "Int")
 	ir.PlantTableResultFixed = false
 	if err == nil {
 		t.Error("the result fixed at the word: prefix_sums should be refused")

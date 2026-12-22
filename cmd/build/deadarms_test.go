@@ -1,6 +1,7 @@
 package build
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/hamzamez/oroboros/ir"
@@ -67,5 +68,29 @@ export fn main() () { run(2) }
 	defer func() { ir.PlantNameAgainstEUnnamed = false }()
 	if _, err := runOn(t, src, "go"); err == nil {
 		t.Error("PlantNameAgainstEUnnamed: unseen")
+	}
+}
+
+// A CHOICE BETWEEN TWO WORDS IS OF ℤ: m − 1 is proven in the signed word and n − 1 in the unsigned, and the choice's set, −2^63 to 2^64 − 2, is in neither. Each word's inclusion into ℤ is there, and it was refused as an unsigned word at an `Int`.
+func TestAChoiceBetweenTwoWords(t *testing.T) {
+	const src = `use io
+fn f(n ∈ Int, m ∈ Int) () { ignore(io.print_int(if m > -2^63 { m - 1 } else { n - 1 })) }
+export fn run(q ∈ 0..3) () { loop k = 0 { k > 1 -> (); else -> { n = case { k == 0 -> 2^64 - 1; k == 1 -> -8; else -> 0 }; m = case { k == 0 -> -2^63 - 1; k == 1 -> 2^63; else -> 0 }; f(n, m); again(k + 1) } } }
+export fn main() () { run(2) }
+`
+	for _, target := range []string{"go", "windows", "browser"} {
+		got, err := runOn(t, src, target)
+		if err != nil || strings.Join(strings.Fields(got), " ") != "18446744073709551614 9223372036854775807" {
+			t.Errorf("%s: %q, %v", target, got, err)
+		}
+	}
+	if !planted.Due(t) {
+		return
+	}
+	ir.PlantTwoWordsUnjoined = true
+	_, err := runOn(t, src, "go")
+	ir.PlantTwoWordsUnjoined = false
+	if err == nil || !strings.Contains(err.Error(), "UNSIGNED word") {
+		t.Errorf("with the choice left a word it should be refused, got %v", err)
 	}
 }

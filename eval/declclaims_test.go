@@ -59,12 +59,14 @@ func TestEveryDeclarationsClaimIsAFormula(t *testing.T) {
 // declarationClaims is every declaration of the target whose `where` or `ensure` is refused at unknowns of its sets, with why.
 func declarationClaims(t *testing.T, target string, layers []string) map[string]string {
 	t.Helper()
+	// the libraries a promise speaks of (sort.Ints' count, OnesCount64's weight), which a program that uses neither does not load, and then has no claim to read
+	const uses = "use sort\nuse hamming\n"
 	emit.ResetImports()
 	tg, err := emit.LoadTargetLayers(target, layers, []string{filepath.Join("..", "lib")})
 	if err != nil {
 		t.Fatal(target, err)
 	}
-	forms, err := core.ReadModule("export fn main() { () }\n", "x.oro", "x")
+	forms, err := core.ReadModule(uses+"export fn main() { () }\n", "x.oro", "x")
 	if err != nil {
 		t.Fatal(err)
 	}

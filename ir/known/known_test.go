@@ -73,7 +73,7 @@ func TestAFactIsKnownWhereItHolds(t *testing.T) {
 func TestWhatIsKnownAnywhereIsAList(t *testing.T) {
 	want := map[string]map[string]int{
 		"Always": {
-			"prove.go": 4, // the name of a choice, which its join defines; a value of no region (of); what is computed of others, a product's and a quotient's laws (a side with no home); a spec's equation, under its domain
+			"prove.go": 5, // the name of a choice, which its join defines; a value of no region (of); what is computed of others, a product's and a quotient's laws (a side with no home); a spec's equation, under its domain; and a function's law, F(x̄) ∈ its set and what it promises, with x̄ ∈ its sets and its `where` the law's own premise (lawMet)
 			// equal reads at equal places, equal quotients, an instance under its ∀'s name, the quotient's adjunction at a number, equal functions at equal arguments; the two planted faults; and five laws of ℤ with their premises in
 			// them, true of any integers and so of any place: the adjunction at a term, a quotient by its divisor, a product and its factor, the same strictly, and a product and its factor's bound
 			"content.go": 12,

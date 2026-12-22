@@ -853,7 +853,7 @@ func (g *bigs) solve() {
 		// One of host results alone (JavaScript's `js.+` on `Any`, sieve-js's count) holds what the host computed, in its word,
 		// and taking it exact refused the host's own operator
 		d := demanded(j.v)
-		sys.take(j.v, func() bool { return d() && (g.anyExactable(j.in, promotable) || PlantJoinOfHostsExact) })
+		sys.take(j.v, func() bool { return d() && (g.anyExactable(j.in, promotable) || g.ofTwoWords(j) || PlantJoinOfHostsExact) })
 		sys.need(j.v, j.in)
 	}
 	sys.solve()
@@ -995,6 +995,24 @@ func (g *bigs) anyExactable(in []V, promotable map[V]bool) bool {
 	}
 	return false
 }
+
+// ofTwoWords is a join in neither word whose every input is in one: −2^63 ≤ m − 1 in the signed and n − 1 < 2^64 in the unsigned, the choice between them in ℤ alone, by S ↪ ℤ and U ↪ ℤ (widen). Each arm there is a word's residue with its set said (exact.go), no operation held
+// exactly, and it was taken for a join of a host's results and refused as an unsigned word at an `Int` (tworows-2026-12-22). A host's value of unknown size is in neither, and keeps the join its host's. PlantTwoWordsUnjoined.
+func (g *bigs) ofTwoWords(j bigJoin) bool {
+	inU := func(v V) bool { return g.fact(v).v.within(ep{}, u64Max) }
+	if PlantTwoWordsUnjoined || g.fits(j.v) || inU(j.v) {
+		return false
+	}
+	for _, u := range j.in {
+		if !g.fits(u) && !inU(u) {
+			return false
+		}
+	}
+	return true
+}
+
+// PlantTwoWordsUnjoined leaves a choice between a signed word and an unsigned one a word (TestAChoiceBetweenTwoWords).
+var PlantTwoWordsUnjoined bool
 
 // PlantConstantNoSupplyToAJoin holds no join exactly for a constant of it: `if c { -5 } else { 2^53 + 1 }` is refused on the browser (TestGuardsOverTheIntegers).
 var PlantConstantNoSupplyToAJoin bool

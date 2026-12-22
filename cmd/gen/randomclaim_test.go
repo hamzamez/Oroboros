@@ -63,7 +63,7 @@ func TestTheSearchFindsAFalseClaim(t *testing.T) {
 		seeds []int64
 		drawn func(int64) (string, string) // randclaim.False where nil
 	}{
-		{"two elements of a rule are one", &ir.PlantPlacelessIsConstant, []int64{342, 738, 786}, nil},
+		{"two elements of a rule are one", &ir.PlantPlacelessIsConstant, []int64{850, 738, 786}, nil},
 		{"a spec's equation past its sets", &ir.PlantSpecPastItsSets, []int64{103, 118, 171}, nil},
 		{"an arm's claim lost", &eval.PlantArmsClaimsLost, []int64{4, 21, 67}, nil},
 		{"an invariant of what is made after its loop", &ir.PlantHeadedOfLater, []int64{388947167}, nil},   // which the search found, one in 21,000

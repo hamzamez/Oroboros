@@ -2866,7 +2866,7 @@ func (x *prover) refute(way []step, neg *presburger.Formula, upto int) int {
 		// THE SAME QUESTION HAS THE SAME ANSWER: the last attempt goes twelve rounds where the one before went two, and in 97 of 107 the facts are the same,
 		// nothing being left to reach; asked again, they were a quarter of the codec's law and won nothing (proofcost-2026-12-19). What only the last attempt does
 		// is below, and is done. PlantAskedTwice.
-		again := k == 3 && !PlantAskedTwice && sameFacts(asked, hyps)
+		again := k == 3 && !PlantAskedTwice && presburger.SameSet(asked, hyps)
 		asked = hyps
 		if again {
 			SameAsked++
@@ -2922,23 +2922,6 @@ func (x *prover) refute(way []step, neg *presburger.Formula, upto int) int {
 		}
 	}
 	return 0
-}
-
-// sameFacts is whether two attempts are of the same facts, which a longer search comes to in another order.
-func sameFacts(a, b []*presburger.Formula) bool {
-	if len(a) != len(b) || len(a) == 0 {
-		return false
-	}
-	in := make(map[string]bool, len(a))
-	for _, f := range a {
-		in[f.String()] = true
-	}
-	for _, f := range b {
-		if !in[f.String()] {
-			return false
-		}
-	}
-	return true
 }
 
 // SameAsked counts the attempts that were of the facts of the one before, and HardTries those that gather all that a claim reaches, for a test.

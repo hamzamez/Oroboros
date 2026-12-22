@@ -186,7 +186,7 @@ func (e *ev) made(sig *core.Sig, v Val) Val {
 					vs[j] = table(vs[j])
 				}
 			}
-			v = tup{vs}
+			v = u.with(vs)
 		}
 	}
 	return v
@@ -226,7 +226,7 @@ func (e *ev) answers(f clo, as, before []Val, v Val) Val {
 			for i := range vs {
 				vs[i] = e.in(t.vs[i], sig.Results[i], "", "")
 			}
-			return tup{vs}
+			return t.with(vs)
 		}
 		return v
 	}
@@ -269,7 +269,7 @@ func (e *ev) in(v Val, ty, def, param string) Val {
 			for i := range cs {
 				vs[i] = e.in(w.vs[i], cs[i], def, fmt.Sprintf("%s.%d", param, i+1)) // a component, `x.1`
 			}
-			return tup{vs}
+			return w.with(vs)
 		}
 	case rec:
 		if core.IsRecord(ty) {
@@ -1177,7 +1177,7 @@ func (e *ev) ensured(f Val, given, as, outs, val []Val) {
 	if len(all) == 1 {
 		ns, vs = append(ns, core.ResultName), append(vs, all[0])
 	} else if len(all) > 1 {
-		ns, vs = append(ns, core.ResultName), append(vs, Val(tup{all}))
+		ns, vs = append(ns, core.ResultName), append(vs, Val(tup{vs: all}))
 	}
 	for i, c := range whole(p.Ensures) {
 		e.holds(e.over(fmt.Sprintf("%s#ensured%d", g.name, i), c, ns), vs, g.name, true)

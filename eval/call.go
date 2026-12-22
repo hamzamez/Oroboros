@@ -213,7 +213,7 @@ func (e *ev) placesCall(f Val, name string, as []Val, lent []int, results int, c
 	if len(val) == 1 {
 		return val[0]
 	}
-	return tup{val}
+	return tup{vs: val}
 }
 
 // A HOST WRITES A PLACE'S OWN STORAGE (ADR 0048: a host writes a cell through a reference to a fresh copy). What a place lent to
@@ -413,7 +413,7 @@ func (e *ev) applyThreaded(f Val, as []Val, n int) Val {
 		}
 		out = append(out, e.known(r, ty))
 	}
-	return tup{out}
+	return tup{vs: out}
 }
 
 // known is a host's value of a set.
@@ -442,7 +442,7 @@ func (e *ev) ofSet(ty string) Val {
 		for i, c := range cs {
 			vs[i] = e.ofSet(c)
 		}
-		return tup{vs}
+		return tup{vs: vs}
 	}
 	if core.IsRecord(ty) {
 		ls, ts := core.RecordFields(ty)
@@ -474,7 +474,7 @@ func (e *ev) reflect(p emit.Prim, res []ir.V) Val {
 		}
 		out = append(out, e.known(r, ty))
 	}
-	return tup{out}
+	return tup{vs: out}
 }
 
 // PlantUnitCallAValue answers a host call declared () as a value of no sort (TestAHostCallDeclaredUnitIsTheUnit).
@@ -764,7 +764,7 @@ func (e *ev) overTables(c *applied, i int, params []Val) {
 			e.logic.n++
 			name := fmt.Sprintf("x%d", e.logic.n)
 			v := term{&ir.Expr{K: ir.EVar, X: name}}
-			dom := e.member(v, tup{[]Val{integer(0), e.logicPrim("-", []Val{e.length(t), integer(1)})}})
+			dom := e.member(v, tup{vs: []Val{integer(0), e.logicPrim("-", []Val{e.length(t), integer(1)})}})
 			body := e.propOf(e.logicCompare("eq", x, e.apply(t, []Val{v})))
 			return prop{&ir.Prop{K: ir.PExists, X: name, Subs: []*ir.Prop{dom, body}}}
 		})
@@ -1195,7 +1195,7 @@ func (e *ev) storeInto(b, i, x Val) Val {
 		if n, ok := intOf(i); ok && n.IsInt64() && n.Sign() >= 0 && n.Int64() < int64(len(t.vs)) {
 			vs := append([]Val(nil), t.vs...)
 			vs[n.Int64()] = x
-			return tup{vs}
+			return t.with(vs)
 		}
 	}
 	if k := e.sortOf(b); k == "table" {
@@ -1272,7 +1272,7 @@ func (e *ev) insertedInto(m mapv, was []Val, x Val) {
 // PlantRangeAsPair makes it the pair again.
 func (e *ev) rangeSet(as []Val) Val {
 	if PlantRangeAsPair || len(as) != 2 {
-		return tup{as}
+		return tup{vs: as}
 	}
 	lo, ok1 := intOf(e.read(as[0]))
 	hi, ok2 := intOf(e.read(as[1]))

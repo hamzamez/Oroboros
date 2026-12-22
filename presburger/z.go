@@ -4,6 +4,7 @@ import (
 	"math"
 	"math/big"
 	"math/bits"
+	"strconv"
 )
 
 // Z IS AN INTEGER (zcoef-2026-12-14): a word where it fits in one, else a big one. The procedures decide arithmetic over ℤ, and a coefficient was a word of the machine's, past which a question was "unknown": a step of long
@@ -160,7 +161,12 @@ func (a Z) Divides(b Z) bool {
 	return new(big.Int).Rem(b.Big(), a.Big()).Sign() == 0
 }
 
-func (a Z) String() string { return a.Big().String() }
+func (a Z) String() string {
+	if a.b == nil {
+		return strconv.FormatInt(a.n, 10)
+	}
+	return a.b.String()
+}
 
 // Gcd is the greatest common divisor of their absolute values.
 func Gcd(a, b Z) Z { return gcdZ(a, b) }

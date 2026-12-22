@@ -246,17 +246,17 @@ func (e *ev) oneSet(a, b Val) {
 // owing marks a relevant variant's value: what it is bound to is used on every path.
 func (e *ev) owing(v Val) Val {
 	if t, ok := v.(tup); ok && len(t.vs) > 0 {
-		if e.rel == nil {
-			e.rel = map[*Val]bool{}
+		if t.rel == nil {
+			t.rel = &relevance{}
 		}
-		e.rel[&t.vs[0]] = true
+		return t
 	}
 	return v
 }
 
 func (e *ev) owed(v Val) bool {
 	t, ok := v.(tup)
-	return ok && len(t.vs) > 0 && e.rel[&t.vs[0]]
+	return ok && t.rel != nil
 }
 
 // bound refuses a relevant value its binder does not use on every path.
@@ -276,8 +276,8 @@ func (e *ev) bound(x string, v Val, body Exp, i int) {
 	if strings.HasPrefix(x, "#") || x == "_" {
 		what, how = "a value", "it is discarded"
 	}
-	if t, ok := v.(tup); ok && e.relFrom[&t.vs[0]] != "" {
-		what = "the result of " + core.ShowName(e.relFrom[&t.vs[0]])
+	if t, ok := v.(tup); ok && t.rel.from != "" {
+		what = "the result of " + core.ShowName(t.rel.from)
 	}
 	e.refuse("%s is a value of a relevant type (spec/errors.md §7), and %s: use it, or discard it with ignore(…)", what, how)
 }
@@ -289,6 +289,9 @@ func everyPath(x Exp, d, i int, unrun func(App, int) bool) bool {
 
 // PlantAgainUses reads a jump round the loop a variable is bound in as a use of it, as before (TestAFailureDroppedBeforeAJump).
 var PlantAgainUses bool
+
+// PlantInvariantUses counts a loop's invariant as a use of what it speaks of, as before (TestAFailureInItsSetIsStillOwed).
+var PlantInvariantUses bool
 
 // pathsUse is everyPath, inner where the tree is inside a loop the variable is bound outside of.
 func pathsUse(x Exp, d, i int, unrun func(App, int) bool, inner bool) bool {
@@ -360,6 +363,9 @@ func pathsUse(x Exp, d, i int, unrun func(App, int) bool, inner bool) bool {
 	case Require:
 		return any(t.X)
 	case Where:
+		if t.Def == core.LoopInvariantDef && !PlantInvariantUses { // never run, and 𝒰 reads none: a failure only an invariant speaks of is dropped
+			return any(t.Body)
+		}
 		return any(t.Cond, t.Body)
 	case Claim:
 		return any(t.X)

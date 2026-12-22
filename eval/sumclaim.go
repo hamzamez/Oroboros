@@ -142,7 +142,7 @@ func (e *ev) payloads(w tup, vr variant, def, param string) Val {
 		}
 		e.requireSaying(p, args, def, e.what(p, args)+" at "+at, say, false_)
 	}
-	return tup{out}
+	return w.with(out)
 }
 
 // armSaid is a value in a message of what a choice or a body gives: a variant's by its set, a product's by its size, any other's set.

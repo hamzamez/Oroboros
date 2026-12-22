@@ -161,7 +161,7 @@ func (e *ev) section(v Val, x, path string) Val {
 // retraction is r : the pointer → Option(X), NULL's none, its tag computed.
 func (e *ev) retraction(h Val, x string) Val {
 	tag := e.branch(e.prim(core.IsNullName(x), []Val{h}), func() Val { return e.global(core.NoneTag()) }, func() Val { return e.global(core.SomeTag()) })
-	return tup{[]Val{tag, h}}
+	return tup{vs: []Val{tag, h}}
 }
 
 // readBack is the record a struct's region holds, each leaf read; a leaf the host only reads is what was written.

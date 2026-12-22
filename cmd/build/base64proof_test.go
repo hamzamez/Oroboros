@@ -46,6 +46,30 @@ func TestAFunctionsNameIsItsDefinitions(t *testing.T) {
 	}
 }
 
+// roundsAndEndings writes a table k at a round and ends it in e + 1 ways, each writing its own of the last e places: r[k·g + j] == x[g] + j of every round, whichever ending. It takes this many for a rule of where a claim is asked to be needed and not only quicker (reversal-2026-12-22).
+func roundsAndEndings(k, e int) string {
+	var inv, ens, round, ends strings.Builder
+	for j := range k {
+		fmt.Fprintf(&inv, " && (∀ g ∈ 0..h - 1 : b[%d * g + %d] == x[g] + %d)", k, j, j)
+		fmt.Fprintf(&ens, " && (∀ g ∈ 0..len(x) - 1 : r[%d * g + %d] == x[g] + %d)", k, j, j)
+		fmt.Fprintf(&round, "            b[%d * h + %d] := x[h] + %d;\n", k, j, j)
+	}
+	for i := range e + 1 {
+		at := fmt.Sprint(i)
+		if i == e {
+			at = "_"
+		}
+		fmt.Fprintf(&ends, "            %s -> { ", at)
+		for j := range i {
+			fmt.Fprintf(&ends, "b[%d * n + %d] := %d; ", k, j, i+j)
+		}
+		ends.WriteString("b }\n")
+	}
+	return fmt.Sprintf("fn spaced(x ∈ Array(0..99)) (r ∈ Array(Int)) where len(x) <= 1000 ensure len(r) == %d * len(x) + %d%s {\n    n = len(x)\n    var b := array { 0 : _ ∈ 0..%d * n + %d - 1 }\n"+
+		"    loop h = 0 invariant 0 <= h && h <= n && len(b) == %d * n + %d%s {\n        h >= n -> case len(x) %% %d {\n%s        }\n        else -> {\n%s            again(h + 1)\n        }\n    }\n}\n"+
+		"export fn main() { r = spaced(alloc(array { 7 * i : i ∈ 0..4 })); ignore(r); 0 }\n", k, e, ens.String(), k, e, k, e, inv.String(), e+1, ends.String(), round.String())
+}
+
 // A CLAIM ABOUT WHAT A CHOICE OR A LOOP ENDED WITH IS OWED AT EACH EXIT (ir/prove.go, atExits; base64-2026-12-19). Each arm writes its own places of a
 // table and says nothing of the rest, and what it says of every element was lost where the arms meet: an encoder that writes its whole groups in a loop
 // and the last one in an arm of its length could not promise its groups.
@@ -73,11 +97,14 @@ func TestAClaimIsOwedAtEachExit(t *testing.T) {
 		}
 	}
 	refused("an arm that writes over a promised place")
+	if _, err := runOnMayFail(t, roundsAndEndings(16, 8), "go"); err != nil {
+		t.Errorf("sixteen a round and nine endings: %v", err)
+	}
 	if !planted.Due(t) {
 		return
 	}
 	ir.PlantExitsUnasked = true
-	if _, err := runOn(t, groupsAndALast, "go"); err == nil || !strings.Contains(err.Error(), "does not establish its `ensure`") {
+	if _, err := runOnMayFail(t, roundsAndEndings(16, 8), "go"); err == nil || !strings.Contains(err.Error(), "does not establish its `ensure`") {
 		t.Errorf("with the exits unasked: want the true claim refused, got %v", err)
 	}
 	ir.PlantExitsUnasked = false
@@ -243,9 +270,9 @@ func TestAProofAsksWhereItIsKnown(t *testing.T) {
 		t.Helper()
 		ir.HardTries, ir.SameAsked = 0, 0
 		n++ // another name each time: a theorem proven is not proven again, in this process or on this machine
-		src := strings.ReplaceAll(groupsAndALast, "encoded(", fmt.Sprintf("encoded%d%d(", time.Now().UnixNano()%1_000_000, n))
-		if got, err := runOn(t, src, "go"); err != nil || got != "8 66" {
-			t.Fatalf("want 8 66, got %q, %v", got, err)
+		src := strings.ReplaceAll(roundsAndEndings(16, 8), "spaced(", fmt.Sprintf("spaced%d%d(", time.Now().UnixNano()%1_000_000, n))
+		if _, err := runOnMayFail(t, src, "go"); err != nil {
+			t.Fatal(err)
 		}
 		if ir.HardTries == 0 {
 			t.Fatal("nothing was asked, so nothing is seen: the proof was had from before")

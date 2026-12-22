@@ -30,7 +30,7 @@ func (e *ev) tail(t Exp, en *env, xs, cs *[]exit) {
 		if e.cur.closed {
 			e.cur.T = ir.TUnreachable
 		}
-		*cs = append(*cs, exit{e.cur, tup{vs}, e.store, e.ren})
+		*cs = append(*cs, exit{e.cur, tup{vs: vs}, e.store, e.ren})
 	case If:
 		c := e.eval(t.C, en)
 		if b, ok := truth(c); ok {
@@ -138,7 +138,7 @@ func (e *ev) loop(t Loop, en *env) Val {
 	e.invariant(inv, inits, true, true)
 	was := e.again
 	defer func() { e.again = was }()
-	state := Val(tup{inits})
+	state := Val(tup{vs: inits})
 	store := copyStore(e.store)
 	mark := e.b.Next()
 	for round := 0; ; round++ {
@@ -203,7 +203,7 @@ func (e *ev) loop(t Loop, en *env) Val {
 			for _, id := range ids {
 				e.store[id] = e.adopt(e.store[id])
 			}
-			state, store, mark = Val(tup{inits}), copyStore(e.store), e.b.Next()
+			state, store, mark = Val(tup{vs: inits}), copyStore(e.store), e.b.Next()
 			continue
 		}
 		changed := false
@@ -251,7 +251,7 @@ func (e *ev) loop(t Loop, en *env) Val {
 			}
 		}
 		var args []ir.V
-		each(tup{inits}, e.store, func(v Val) { args = append(args, e.atom(v)) })
+		each(tup{vs: inits}, e.store, func(v Val) { args = append(args, e.atom(v)) })
 		for _, c := range cs {
 			if c.r.closed {
 				continue
@@ -263,7 +263,7 @@ func (e *ev) loop(t Loop, en *env) Val {
 		// map, or a dead scope's table, which may be reused in place); a value entering a loop variable is rebound, not written
 		// (render1's q = a, its numeral read again after the loop)
 		live := map[ir.V]bool{}
-		liveAtoms(tup{inits}, live)
+		liveAtoms(tup{vs: inits}, live)
 		for id := 1; id <= outer; id++ {
 			if v, ok := e.store[id]; ok {
 				liveAtoms(v, live)
@@ -377,7 +377,7 @@ func (e *ev) widen(assumed, now, got Val, changed *bool) Val {
 		g, ok1 := got.(tup)
 		n, ok2 := now.(tup)
 		if ok1 && ok2 {
-			return tup{each(a.vs, n.vs, g.vs)}
+			return a.with(each(a.vs, n.vs, g.vs))
 		}
 	case rec:
 		g, ok1 := got.(rec)
@@ -515,7 +515,7 @@ func (e *ev) staticLoop(t Loop, en *env, inits []Val, inv *clo) (Val, bool) {
 	// UNDER -checked A LOOP IS CODE: an operation the decision does not prove traps where the run leaves the word, and a run by
 	// staging computes in ℤ, so a value that would trap reached its word's sink whole and the program was refused where it ran
 	// and stopped (ADR 0217 item 7)
-	if PlantLoopNeverRun || StaticLoopFuel == 0 || e.logic != nil || e.prog != nil && e.prog.checked || !static(tup{inits}) {
+	if PlantLoopNeverRun || StaticLoopFuel == 0 || e.logic != nil || e.prog != nil && e.prog.checked || !static(tup{vs: inits}) {
 		return nil, false
 	}
 	outer := e.nloc

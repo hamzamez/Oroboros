@@ -1,6 +1,7 @@
 package build
 
 import (
+	"fmt"
 	"os"
 	"strings"
 	"testing"
@@ -19,7 +20,7 @@ func TestAnOpenClaimIsRun(t *testing.T) {
 		return "use io\nuse os\n\nfn low(t ∈ Array(0..99)) (Int) where (∀ i ∈ 0..len(t) - 1 : t[i] <= 8) { t[0] }\n" +
 			"fn half(n ∈ 0..99) (r ∈ Int) ensure 2 * r == n { n / 2 }\n" +
 			"fn up(n ∈ 0..9) (Int) { loop i = 0 invariant i * i <= 40 { i >= n -> i; else -> again(i + 1) } }\n" +
-			"export fn main() {\n    n = if len(os.Args()) > 0 { 1 } else { 0 }\n    t = alloc(array { 3 * k + n : k ∈ 0..2 })\n    " + claim + "\n    io.print_int(7)\n}\n"
+			"export fn main() {\n    n = if len(os.Args()) > 0 { 1 } else { 0 }\n    c = len(os.Args())\n    t = alloc(array { 3 * k + n : k ∈ 0..2 })\n    " + claim + "\n    io.print_int(7)\n}\n"
 	}
 	cases := []struct{ what, claim, stops string }{
 		{"a ∀", "assert ∀ i ∈ 0..len(t) - 1 : t[i] <= 7", "assert ∀ i ∈ 0..len(t) - 1 : t[i] <= 6"},
@@ -34,21 +35,36 @@ func TestAnOpenClaimIsRun(t *testing.T) {
 		{"a promise", "io.print_int(half(2 * n) - 1)", "io.print_int(half(t[0]))"},
 		{"an invariant", "io.print_int(up(5 * n) - 5)", "io.print_int(up(8 * n))"},
 	}
+	// ONE PROGRAM A TARGET of those that are true, run once, and one of those that are false, each an arm of its own, whose facts are its own, that the count of arguments given it chooses: 6 builds, where a program for each was 66
+	var trues, falses strings.Builder
+	for i, c := range cases {
+		fmt.Fprintf(&trues, "if c < 50 { %s\n ignore(0) }\n    ", c.claim)
+		fmt.Fprintf(&falses, "if c == %d { %s\n ignore(0) }\n    ", i+1, c.stops)
+	}
 	for _, target := range []string{"go", "java", "windows"} { // the browser has no os.Args: below
+		out, stopped, err := runChecked(t, prog(trues.String()), target, "a")
+		if err != nil || stopped || !strings.HasSuffix(out, "7") {
+			t.Errorf("%s, every claim true: %q, stopped %v, %v; want it to go on to 7", target, out, stopped, err)
+		}
+		again, err := buildChecked(t, prog(falses.String()), target)
+		if err != nil {
+			t.Errorf("%s, the false claims: %v", target, err)
+			continue
+		}
+		args := []string{}
 		for _, c := range cases {
-			out, stopped, err := runChecked(t, prog(c.claim), target)
-			if err != nil || stopped || !strings.HasSuffix(out, "7") {
-				t.Errorf("%s, %s true: %q, stopped %v, %v; want it to go on to 7", target, c.what, out, stopped, err)
+			if out, stopped := again(args...); !stopped || strings.HasSuffix(out, "7") { // the program's own name is the first of its arguments
+				t.Errorf("%s, %s false: %q, stopped %v; want it to stop before 7", target, c.what, out, stopped)
 			}
-			out, stopped, err = runChecked(t, prog(c.stops), target)
-			if err != nil || !stopped || strings.HasSuffix(out, "7") {
-				t.Errorf("%s, %s false: %q, stopped %v, %v; want it to stop before 7", target, c.what, out, stopped, err)
-			}
-			if target == "go" { // and without the flag, refused
-				if _, err := runOnMayFail(t, prog(c.claim), target); err == nil {
-					t.Errorf("%s is proven, so nothing here is open", c.what)
-				}
-			}
+			args = append(args, "a")
+		}
+		if out, stopped := again(args...); stopped || !strings.HasSuffix(out, "7") {
+			t.Errorf("%s, no claim chosen: %q, stopped %v; want it to go on to 7, so that the claim is what stops the others", target, out, stopped)
+		}
+	}
+	for _, c := range cases { // and without the flag, refused
+		if _, err := runOnMayFail(t, prog(c.claim), "go"); err == nil {
+			t.Errorf("%s is proven, so nothing here is open", c.what)
 		}
 	}
 	for what, c := range map[string][2]string{

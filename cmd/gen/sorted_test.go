@@ -1,6 +1,7 @@
 package gen
 
 import (
+	"os"
 	"strings"
 	"testing"
 
@@ -64,15 +65,22 @@ func TestASortedTableHoldsWhatItWasGiven(t *testing.T) {
 		{"each as often as before", of(often, "sort.count(c, 2, x) == 1"), ""},
 		{"more often than before", of(often, "sort.count(c, 2, x) == 2"), open},
 	})
-	said := func() int { // of members in sort.by's own proof, whose one fact of several variables is its comparator's order
+	lookup, err := os.ReadFile("../../examples/logic/lookup.oro")
+	if err != nil {
+		t.Fatal(err)
+	}
+	stored := ir.NoCache
+	ir.NoCache = true // a stored proof says nothing
+	defer func() { ir.NoCache = stored }()
+	said := func() int { // of members in a program that sorts by a comparator, whose order is its fact of several variables
 		was := ir.MembersSaid
-		if _, err := genGo(t, "use sort\nexport fn f(t ∈ Array(0..9)) (r ∈ 0..9) where len(t) > 0 {\n    s = sort.by(t, fn(x, y) { x - y })\n    s[0]\n}\n"); err != nil {
+		if _, err := genGo(t, string(lookup)); err != nil {
 			t.Error(err)
 		}
 		return ir.MembersSaid - was
 	}
 	few := said()
-	if few > 500 {
+	if few > 100 {
 		t.Errorf("%d formulas are said of members in a sort by a comparator", few)
 	}
 	if !planted.Due(t) {
@@ -81,7 +89,7 @@ func TestASortedTableHoldsWhatItWasGiven(t *testing.T) {
 	ir.PlantMembersOfPairs = true
 	many := said()
 	ir.PlantMembersOfPairs = false
-	if many < 10*few+1000 {
+	if many < few+300 {
 		t.Errorf("with each instance of a fact of several variables said of a member, %d formulas, and %d without: the count is of nothing", many, few)
 	}
 	if !refusedWith(t, &ir.PlantMembersOpaque, of(told, "t[1] >= 5")) {

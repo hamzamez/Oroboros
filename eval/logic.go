@@ -267,7 +267,7 @@ func (e *ev) logicPrim(name string, as []Val) Val {
 	case "len":
 		return e.length(e.read(as[0]))
 	case "..":
-		return tup{as}
+		return tup{vs: as}
 	case "inf", "sup":
 		return e.end(name, as)
 	case "table":
@@ -903,7 +903,7 @@ func (e *ev) logicChoice(p *ir.Prop, x, y Val) Val {
 			for i := range vs {
 				vs[i] = e.logicChoice(p, u.vs[i], w.vs[i])
 			}
-			return tup{vs}
+			return tup{vs: vs}
 		}
 	case rec:
 		if w, ok := y.(rec); ok && len(u.vs) == len(w.vs) {

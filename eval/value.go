@@ -20,8 +20,13 @@ type (
 	num struct{ n *big.Int }
 	// absent is ⊥: a slot no constructor selects, and what follows a crash.
 	absent struct{}
-	tup    struct{ vs []Val }
-	rec    struct {
+	// tup is a product's value, a variant's its tag and its slots. rel is what it owes where it is of a relevant variant, nil where it owes nothing: of the value, so it goes where the value goes,
+	// and what makes the same value again keeps it (with).
+	tup struct {
+		vs  []Val
+		rel *relevance
+	}
+	rec struct {
 		labels []string
 		vs     []Val
 	}
@@ -107,6 +112,20 @@ func (e *env) at(d, i int) Val {
 	return e.vs[i]
 }
 
+// relevance is that a value is used on every path (ADR 0043), and the definition whose result it is, for a message.
+type relevance struct{ from string }
+
+// with is t of other components, the same value still: one said to be in its set, read after a join, or left by a scope.
+func (t tup) with(vs []Val) tup {
+	if PlantRelevanceLeftBehind {
+		return tup{vs: vs}
+	}
+	return tup{vs, t.rel}
+}
+
+// PlantRelevanceLeftBehind makes a value again without what it owes, as before (TestAFailureInItsSetIsStillOwed).
+var PlantRelevanceLeftBehind bool
+
 func unit() Val { return tup{} }
 
 func integer(n int64) Val { return lit{core.Int(n)} }
@@ -155,7 +174,7 @@ func refill(v Val, vs []Val) (Val, []Val) {
 	}
 	switch s := v.(type) {
 	case tup:
-		return tup{each(s.vs)}, vs
+		return s.with(each(s.vs)), vs
 	case rec:
 		return rec{s.labels, each(s.vs)}, vs
 	case tab:

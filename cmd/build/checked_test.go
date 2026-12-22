@@ -14,7 +14,18 @@ import (
 // runChecked builds src with -checked for target and runs it, answering what
 // it printed and whether it stopped (a trap: a panic, an exception, an illegal
 // instruction). A build that fails is the test's failure, unless refuse.
-func runChecked(t *testing.T, src, target string) (out string, trapped bool, buildErr error) {
+func runChecked(t *testing.T, src, target string, args ...string) (out string, trapped bool, buildErr error) {
+	t.Helper()
+	again, err := buildChecked(t, src, target)
+	if err != nil {
+		return "", false, err
+	}
+	out, trapped = again(args...)
+	return out, trapped, nil
+}
+
+// buildChecked builds a program with -checked once, to be run with what arguments a test likes.
+func buildChecked(t *testing.T, src, target string) (func(args ...string) (string, bool), error) {
 	t.Helper()
 	dir := t.TempDir()
 	path := filepath.Join(dir, "p.oro")
@@ -24,19 +35,21 @@ func runChecked(t *testing.T, src, target string) (out string, trapped bool, bui
 	art := map[string]string{"go": "p.exe", "windows": "p.exe", "js": "p.mjs", "java": "classes"}[target]
 	art = filepath.Join(dir, art)
 	if err := run("../../targets", path, target, art, "../../lib", false, true, ""); err != nil {
-		return "", false, err
+		return nil, err
 	}
-	var cmd *exec.Cmd
-	switch target {
-	case "js":
-		cmd = program("node", art)
-	case "java":
-		cmd = program("java", "-cp", art, "Main")
-	default:
-		cmd = program(art)
-	}
-	b, err := cmd.Output()
-	return strings.TrimSpace(string(b)), err != nil, nil
+	return func(args ...string) (string, bool) {
+		var cmd *exec.Cmd
+		switch target {
+		case "js":
+			cmd = program("node", append([]string{art}, args...)...)
+		case "java":
+			cmd = program("java", append([]string{"-cp", art, "Main"}, args...)...)
+		default:
+			cmd = program(art, args...)
+		}
+		b, err := cmd.Output()
+		return strings.TrimSpace(string(b)), err != nil
+	}, nil
 }
 
 // wordTables holds every table in words for a test of the trap: a store is then a sink, where

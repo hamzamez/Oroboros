@@ -166,7 +166,7 @@ func claimAtUnknowns(p *Program, name string, q emit.Prim) (why string) {
 	if len(comps) == 1 {
 		names, vs = append(names, core.ResultName), append(vs, comps[0])
 	} else if len(comps) > 1 {
-		names, vs = append(names, core.ResultName), append(vs, Val(tup{comps}))
+		names, vs = append(names, core.ResultName), append(vs, Val(tup{vs: comps}))
 	}
 	return try("#ensures", q.Ensures, names, vs)
 }

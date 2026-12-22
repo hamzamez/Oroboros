@@ -462,7 +462,7 @@ func (e *ev) withLent(name string, sig *core.Sig, as []Val, r Val) Val {
 	if len(out) == 1 {
 		return out[0]
 	}
-	return tup{out}
+	return tup{vs: out}
 }
 
 // PlantHandedNotGiven claims a header's results of the body's value alone (TestWhatIsHandedBackIsOfItsSet).

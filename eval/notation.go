@@ -175,7 +175,7 @@ func (e *ev) staticOf(v Val, next func() ir.Static, line int) Val {
 		for i, y := range x.vs {
 			vs[i] = e.staticOf(y, next, line)
 		}
-		return tup{vs}
+		return x.with(vs)
 	case rec:
 		vs := make([]Val, len(x.vs))
 		for i, y := range x.vs {

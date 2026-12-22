@@ -48,8 +48,6 @@ type ev struct {
 	// piSrc is the value a π narrows, for a message
 	piSrc map[ir.V]ir.V
 	turn  *Loop // the loop whose round is evaluated (carried)
-	// relFrom is the definition whose result a relevant value is, for a message
-	relFrom map[*Val]string
 	// hostTy is the type a host declared of a value it gave, the one a box reads (ADR 0045, 0190 item 4)
 	hostTy map[ir.V]string
 	// madeOf is what a pure host function of one argument made a value of, which a law of the host's undoes in a claim
@@ -75,7 +73,6 @@ type ev struct {
 	sorts     map[ir.V]string
 	konst     map[ir.V]*core.Term // a value that is a constant, as one read through an arm is (choiceEq)
 	tagsOf    map[ir.V]string
-	rel       map[*Val]bool
 	watch     *seen
 	consts_   map[constKey]tab  // a table of constants, made once where it is (constTable)
 	hoisted   []ir.Stmt         // what constTable made, for the body's top
@@ -862,7 +859,7 @@ func (e *ev) evalAt(t Exp, en *env) Val {
 	case Lam:
 		return clo{lam: t, env: en}
 	case Tuple:
-		v := tup{e.evals(t.Xs, &env{[]Val{nil}, en})}
+		v := tup{vs: e.evals(t.Xs, &env{[]Val{nil}, en})}
 		if t.rel {
 			return e.owing(v)
 		}
@@ -1079,7 +1076,7 @@ func (e *ev) leave(v Val, first int) Val {
 		for i, x := range v.vs {
 			vs[i] = e.leave(x, first)
 		}
-		return tup{vs}
+		return v.with(vs)
 	case rec:
 		vs := make([]Val, len(v.vs))
 		for i, x := range v.vs {
@@ -1602,7 +1599,7 @@ func (e *ev) global(n string) Val {
 	}
 	if e.logic != nil && (n == "Int" || n == core.NatSet) {
 		if n == core.NatSet {
-			return tup{[]Val{integer(0), glob{"+inf"}}}
+			return tup{vs: []Val{integer(0), glob{"+inf"}}}
 		}
 		return set{n}
 	}
@@ -1971,11 +1968,9 @@ func (e *ev) apply(f Val, as []Val) Val {
 		// A RELEVANT VALUE A DEFINITION GIVES is that definition's result, as a message names it: the outermost, the call the
 		// discarding statement wrote, each return naming it again on the way out (the book's finding 313: `the result of
 		// result.err_map` where the program wrote os.WriteFile). PlantRelevantInnermost keeps the first.
-		if t, ok := v.(tup); ok && f.def != "" && e.owed(v) && (e.relFrom[&t.vs[0]] == "" || !PlantRelevantInnermost) {
-			if e.relFrom == nil {
-				e.relFrom = map[*Val]string{}
-			}
-			e.relFrom[&t.vs[0]] = f.def
+		if t, ok := v.(tup); ok && f.def != "" && e.owed(v) && (t.rel.from == "" || !PlantRelevantInnermost) {
+			t.rel = &relevance{f.def}
+			v = t
 		}
 		if e.logic != nil && f.def != "" && f.def != e.entryOf {
 			v = e.promised(f, as, v)
@@ -2047,7 +2042,7 @@ func (e *ev) apply(f Val, as []Val) Val {
 		}
 	}
 	if s, ok := f.(set); ok && e.logic != nil && s.ty == "int" && len(as) == 2 {
-		return tup{as}
+		return tup{vs: as}
 	}
 	// AN UNKNOWN APPLIED IS A NEUTRAL TERM (NbE, ADR 0212): in a normal form a parameter used as a function is reflected at its
 	// arrow, and its application is residual, read back as `plus(1, 2)`
@@ -2156,7 +2151,7 @@ func (e *ev) index(t, i Val) Val {
 		for k := range vs {
 			vs[k] = dyn{res[1+k]}
 		}
-		return tup{[]Val{dyn{res[0]}, with(t.shape, vs)}}
+		return tup{vs: []Val{dyn{res[0]}, with(t.shape, vs)}}
 	case mapLit:
 		if k, ok := i.(lit); ok {
 			known := true

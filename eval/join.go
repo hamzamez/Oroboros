@@ -110,13 +110,14 @@ func (e *ev) join(vs []Val, mark ir.V, cols *[][]Val, res *[]ir.V) Val {
 				e.refuse("one arm of a choice gives %s and another %s: no set holds both", e.armSaid(first), e.armSaid(v))
 			}
 		}
-		return tup{parts(len(f.vs), func(v Val, i int) Val {
+		return tup{vs: parts(len(f.vs), func(v Val, i int) Val {
 			w, ok := v.(tup)
 			if !ok || len(w.vs) != len(f.vs) {
 				e.refuse("one arm of a choice gives %s and another %s: no set holds both", e.armSaid(first), e.armSaid(v))
 			}
 			return w.vs[i]
 		})}
+
 	case rec:
 		return rec{f.labels, parts(len(f.vs), func(v Val, i int) Val {
 			w, ok := v.(rec)
@@ -548,7 +549,7 @@ func (e *ev) armsOf_(v Val) (Val, bool) {
 			out[i], changed = y, changed || ch
 		}
 		if changed {
-			return tup{out}, true
+			return w.with(out), true
 		}
 	}
 	return v, false
@@ -769,7 +770,7 @@ func (e *ev) branch(c Val, a, b func() Val) Val {
 	e.sayJoin(v, cv, xs, mark)
 	for _, x := range xs {
 		if !x.r.closed && e.owed(x.val) {
-			e.owing(v)
+			v = e.owing(v)
 		}
 	}
 	return v
@@ -871,7 +872,7 @@ func (e *ev) refined(v Val, ren map[ir.V]ir.V, cols *[][]Val, res *[]ir.V) Val {
 		for i, x := range w.vs {
 			vs[i] = e.refined(x, ren, cols, res)
 		}
-		return tup{vs}
+		return w.with(vs)
 	case rec:
 		vs := make([]Val, len(w.vs))
 		for i, x := range w.vs {
@@ -1288,7 +1289,7 @@ func (e *ev) fuse(cv ir.V, a, b func() Val) (Val, bool) {
 	e.sayJoin(v, L.cv, xs, L.mark) // the arms are the first choice's, in its order
 	for _, x := range xs {
 		if !x.r.closed && e.owed(x.val) {
-			e.owing(v)
+			v = e.owing(v)
 		}
 	}
 	if !xs[0].r.closed && !xs[1].r.closed {

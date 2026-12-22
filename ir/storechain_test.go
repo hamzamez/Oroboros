@@ -1,6 +1,7 @@
 package ir
 
 import (
+	"fmt"
 	"strings"
 	"testing"
 
@@ -136,9 +137,20 @@ export fn main(x ∈ Array(Byte)) (Int) where len(x) <= 1000 { t = alloc(array {
 	if !planted.Due(t) {
 		return
 	}
+	// of sixteen a round: eight are read one at a time too, since a ∀ is asked at an application's argument (reversal-2026-12-22)
+	var inv, round strings.Builder
+	for j := range 16 {
+		fmt.Fprintf(&inv, " && (∀ g ∈ 0..h - 1 : b[16 * g + %d] == x[g] + %d)", j, j)
+		fmt.Fprintf(&round, "b[16 * h + %d] := x[h] + %d; ", j, j)
+	}
+	sixteen := "export fn f(x ∈ Array(0..99)) (r ∈ Array(Int)) where len(x) <= 1000 {\n    n = len(x)\n    var b := array { 0 : _ ∈ 0..16 * n - 1 }\n" +
+		"    loop h = 0 invariant 0 <= h && h <= n && len(b) == 16 * n" + inv.String() + " { h >= n -> b; else -> { " + round.String() + "again(h + 1) } }\n}\n"
+	if err := lowerClaimed(t, sixteen); err != nil {
+		t.Fatalf("sixteen a round: %v", err)
+	}
 	PlantStoresOneAtATime = true
 	defer func() { PlantStoresOneAtATime = false }()
-	if err := lowerClaimed(t, src); err == nil || !strings.Contains(err.Error(), "not kept by every `again`") {
+	if err := lowerClaimed(t, sixteen); err == nil || !strings.Contains(err.Error(), "not kept by every `again`") {
 		t.Errorf("with one store read a round, the invariant is still kept (%v): the test cannot see the fault", err)
 	}
 }

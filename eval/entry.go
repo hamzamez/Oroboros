@@ -177,7 +177,7 @@ func (e *ev) entryAnswers(v Val, tys []string) []Val {
 	of = func(v Val, ty string) []Val {
 		ts := e.prog.parts(ty)
 		if ts == nil {
-			return e.results(tup{[]Val{v}})
+			return e.results(tup{vs: []Val{v}})
 		}
 		var vs []Val
 		switch w := e.read(v).(type) {
@@ -393,9 +393,9 @@ func (p *Program) entry(name, irName string) (f *ir.Func, sig *core.Sig, more bo
 			if len(back) > 0 {
 				u, unit := v.(tup)
 				if unit && len(u.vs) == 0 {
-					v = tup{back} // what is left in what it was lent is all it answers
+					v = tup{vs: back} // what is left in what it was lent is all it answers
 				} else {
-					v = tup{append(back, v)}
+					v = tup{vs: append(back, v)}
 				}
 				// WHAT AN ENTRY HANDS BACK OF A LENT BUFFER IS OF ITS PARAMETER'S SET, stated or not: a header `()` over a written
 				// `w ∈ Array(0..255) linear` declares no primed result (ADR 0140), and the buffer handed back took the word's type
@@ -577,7 +577,7 @@ func (e *ev) unknown(ty string, params *[]ir.V) Val {
 		for i, t := range cs {
 			vs[i] = e.unknown(t, params)
 		}
-		return tup{vs}
+		return tup{vs: vs}
 	}
 	if strings.HasPrefix(ty, "cell ") {
 		return e.unknown(ty[5:], params)
@@ -598,7 +598,7 @@ func (e *ev) unknown(ty string, params *[]ir.V) Val {
 			e.b.Declare(t, "int "+lo.String()+" "+hi.String())
 			e.sorts[t] = "int"
 			e.tagsOf[t] = e.prog.tagSets()[core.SomeTag()]
-			return tup{[]Val{dyn{t}, e.unknown(args[0], params)}}
+			return tup{vs: []Val{dyn{t}, e.unknown(args[0], params)}}
 		}
 	}
 	// AN UNKNOWN OF A PROGRAM'S VARIANT IS ITS TAG AND ITS SLOTS (ADR 0042, 0196): the tag one of its constructors', each slot an
@@ -656,7 +656,7 @@ func (e *ev) unknownSum(ty string, params *[]ir.V) (Val, bool) {
 	for _, st := range s.SlotTypes(args) {
 		vs = append(vs, e.unknown(st, params))
 	}
-	return tup{vs}, true
+	return tup{vs: vs}, true
 }
 
 // PlantUnknownSumPlain makes an unknown of Option(T) a plain value, as before (TestAnOptionsUnknownIsAVariant).

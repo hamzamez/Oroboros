@@ -165,18 +165,17 @@ func (x *prover) object(v V) bool {
 	return t == "any" || x.tg.HasMemory(t) && !strings.HasPrefix(t, "map ") && !strings.HasPrefix(t, "buffer ")
 }
 
-// asItIs is the name of the object v with the epoch it is read at; read at no known point, it is like no other.
-func (x *prover) asItIs(v V) string {
-	name := fmt.Sprintf("v%d", v)
+// stateOf is what the name of the object v is followed by: the epoch it is read at, and read at no known point, one like no other; nothing for a `spec`.
+func (x *prover) stateOf(v V) string {
 	if x.timeless {
-		return name
+		return ""
 	}
 	at, ok := x.points[x.now]
 	if !ok {
 		x.fresh++
-		return fmt.Sprintf("%s@?%d", name, x.fresh)
+		return fmt.Sprintf("@?%d", x.fresh)
 	}
-	return name + "@" + x.epochFor(v, at)
+	return "@" + x.epochFor(v, at)
 }
 
 // PlantObjectsTimeless names an object by its identity alone, as before (TestAnObjectIsNamedWithItsState).

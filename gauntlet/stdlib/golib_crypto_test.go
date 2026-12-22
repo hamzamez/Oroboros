@@ -77,5 +77,9 @@ func init() {
 				aFieldRead, "go/crypto/x509/pkix/RevokedCertificate", "SerialNumber RevocationTime Extensions",
 				aFieldRead, "go/crypto/x509/pkix/CertificateList", "TBSCertList SignatureAlgorithm",
 				aFieldRead, "go/crypto/x509/pkix/TBSCertificateList", "Version Signature Issuer ThisUpdate NextUpdate RevokedCertificates Extensions"), nil, nil},
+		handEntry{"go", "targets/go", "crypto/hpke.oro", []string{"go/crypto/hpke", "go/crypto/hpke/Sender", "go/crypto/hpke/Recipient"}, nil, false, nil,
+			[]string{"go/crypto/hpke/KEM", "go/crypto/hpke/KDF", "go/crypto/hpke/AEAD", "go/crypto/hpke/PublicKey", "go/crypto/hpke/PrivateKey"}, nil},
+		handEntry{"go", "targets/go", "crypto/fips140.oro", []string{"go/crypto/fips140"}, nil, true,
+			lacks("a callback during the call (ADR 0143): the survey generates no function-typed parameter", "go/crypto/fips140", "WithoutEnforcement"), nil, nil},
 	)
 }

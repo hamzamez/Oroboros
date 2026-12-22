@@ -1,0 +1,12 @@
+// crypto/fips140, DECLARED BY HAND, the whole package. Read off src/crypto/fips140 in the Go 1.27 toolchain (NIST's FIPS 140-3).
+//
+// THE ALGEBRA. Two Booleans of the process and a word. Enabled is fixed when the program starts, by GODEBUG's fips140, so it is a
+// constant of a run, and Version one of the build. Enforced is Enabled and a setting "only" and that no WithoutEnforcement is under way: a state,
+// so a reading of it is not pure. WithoutEnforcement(f) is f, once, with Enforced false during it: outside it nothing has changed.
+module go/crypto/fips140 {
+    pub fn Enabled() (Bool) pure { host expr "fips140.Enabled()" import "crypto/fips140" }
+    pub fn Enforced() (Bool) { host expr "fips140.Enforced()" import "crypto/fips140" }
+    // "latest", or the version of a frozen module the program was built with
+    pub fn Version() (bytestring) pure { host expr "fips140.Version()" import "crypto/fips140" }
+    pub fn WithoutEnforcement(f ∈ fn() () calls 1) (Any) { host stmt "fips140.WithoutEnforcement(${f})" import "crypto/fips140" }
+}

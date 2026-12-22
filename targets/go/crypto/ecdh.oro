@@ -1,4 +1,4 @@
-// crypto/ecdh, DECLARED BY HAND, in part. Read off src/crypto/ecdh in the Go 1.27 toolchain (RFC 7748, SEC 1).
+// crypto/ecdh, DECLARED BY HAND, the whole package. Read off src/crypto/ecdh in the Go 1.27 toolchain (RFC 7748, SEC 1).
 //
 // THE ALGEBRA. A curve's points form an abelian group E, and its scalars act on it: n·P, the group's own power. The action
 // is a module over ℤ, so scalars commute through it, a·(b·G) = (ab)·G = b·(a·G), and that one equation is the key exchange:
@@ -10,19 +10,24 @@
 //
 // A Curve is an interface whose values the package's four functions give; its methods are the curve's own.
 //
-// WHAT IS NOT DECLARED: GenerateKey (a key from a random source), Equal and Public (answering the crypto package's
-// interfaces), KeyExchanger, until a program needs them.
+// A KeyExchanger is a key that answers the exchange and does not show itself, one kept in a device among them, so its ECDH may do
+// something and is not pure; a PrivateKey is one, whose is.
 module go/crypto/ecdh {
     use result
     pub set Curve = host "ecdh.Curve"
     pub set PrivateKey = host "*ecdh.PrivateKey"
     pub set PublicKey = host "*ecdh.PublicKey"
+    pub set KeyExchanger = host "ecdh.KeyExchanger"
     pub fn X25519() (Curve) pure { host expr "ecdh.X25519()" import "crypto/ecdh" }
     pub fn P256() (Curve) pure { host expr "ecdh.P256()" import "crypto/ecdh" }
     pub fn P384() (Curve) pure { host expr "ecdh.P384()" import "crypto/ecdh" }
     pub fn P521() (Curve) pure { host expr "ecdh.P521()" import "crypto/ecdh" }
     module Curve {
         use result
+        // a scalar the system draws: rand is not read, unless the environment asks Go for its old behaviour
+        pub fn GenerateKey(self ∈ `go/crypto/ecdh`.Curve, rand ∈ `go/io`.Reader) (result.Result(`go/crypto/ecdh`.PrivateKey, error)) {
+            host expr "${self}.GenerateKey(${rand})"
+        }
         // the scalar's key: refused where the bytes are no scalar of the curve (X25519 takes any 32)
         pub fn NewPrivateKey(self ∈ `go/crypto/ecdh`.Curve, key ∈ Array(0..255)) (result.Result(`go/crypto/ecdh`.PrivateKey, error)) pure
                 ensure key' ↦ _ {
@@ -46,10 +51,24 @@ module go/crypto/ecdh {
             host expr "${self}.ECDH(${remote})"
         }
         pub fn Curve(self ∈ `go/crypto/ecdh`.PrivateKey) (`go/crypto/ecdh`.Curve) pure { host expr "${self}.Curve()" }
+        // PublicKey's answer at the interface; false of a key of another kind
+        pub fn Public(self ∈ `go/crypto/ecdh`.PrivateKey) (`go/crypto`.PublicKey) pure { host expr "${self}.Public()" }
+        pub fn Equal(self ∈ `go/crypto/ecdh`.PrivateKey, x ∈ `go/crypto`.PrivateKey) (Bool) pure { host expr "${self}.Equal(${x})" }
     }
     module PublicKey {
         // the point's encoding, a copy
         pub fn Bytes(self ∈ `go/crypto/ecdh`.PublicKey) (r ∈ Array(0..255)) pure ensure r ↦ _ { host expr "${self}.Bytes()" }
         pub fn Curve(self ∈ `go/crypto/ecdh`.PublicKey) (`go/crypto/ecdh`.Curve) pure { host expr "${self}.Curve()" }
+        // the same curve and encoding: two encodings of one X25519 point differ here
+        pub fn Equal(self ∈ `go/crypto/ecdh`.PublicKey, x ∈ `go/crypto`.PublicKey) (Bool) pure { host expr "${self}.Equal(${x})" }
+    }
+    module KeyExchanger {
+        use result
+        pub fn PublicKey(self ∈ KeyExchanger) (`go/crypto/ecdh`.PublicKey) pure { host expr "${self}.PublicKey()" }
+        pub fn Curve(self ∈ KeyExchanger) (`go/crypto/ecdh`.Curve) pure { host expr "${self}.Curve()" }
+        pub fn ECDH(self ∈ KeyExchanger, remote ∈ `go/crypto/ecdh`.PublicKey) (r ∈ result.Result(Array(0..255), error)) ensure r ↦ _ {
+            host expr "${self}.ECDH(${remote})"
+        }
     }
 }
+axiom `go/crypto/ecdh`.PrivateKey ⊆ `go/crypto/ecdh`.KeyExchanger

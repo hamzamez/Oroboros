@@ -1,0 +1,75 @@
+// sha3log: THE SHA3-256 OF A LOG THAT ONLY GROWS, without reading again what was read: each run takes up the digest where the last one left it.
+//
+//   sha3log LOG STATE       prints the digest of LOG as it stands and its length, and writes STATE: the length read, in 8 bytes, and the
+//                           digest's own state
+//
+// A PROGRAM THAT NEEDS A PACKAGE: Go's crypto/sha3 (targets/go/crypto/sha3.oro). THE ALGEBRA: a digest is the monoid B* acting on a finite set of states,
+// h(x ++ y) a function of the state after x and of y, so the state after the bytes already read is all that is kept of them. Its cost is a run's new bytes.
+// A log shorter than STATE says it was cut, and is refused: the state says nothing of a shorter word. So is a STATE of another program.
+use go
+use go/os as gos
+use go/os/File
+use go/io/fs/FileInfo
+use go/io
+use go/fmt
+use go/errors
+use go/encoding/hex
+use go/encoding/binary
+use go/encoding/binary/ByteOrder
+use go/crypto/sha3
+use go/crypto/sha3/SHA3
+use result
+
+fn failed(e) { ignore(fmt.Fprintln(gos.Stderr(), "sha3log:", e)); 1 }
+
+// the length read before and the digest at it; 0 and a fresh one where there is no STATE
+fn before(file) {
+    d = sha3.New256()
+    case gos.Stat(file) {
+        result.'err(e) -> result.'ok((0, d))
+        result.'ok(i) -> try result.'ok(s) = gos.ReadFile(file) {
+            if len(s) < 8 { result.'err(errors.New("the state is cut short")) } else {
+                n = ByteOrder.Uint64(binary.BigEndian(), s)
+                if n > 2^63-1 { result.'err(errors.New("the state is no sha3log's")) } else {
+                    try result.'ok(u) = SHA3.UnmarshalBinary(d, array { s[8 + i] : i ∈ 0..len(s)-9 }) { result.'ok((n, d)) }
+                }
+            }
+        }
+    }
+}
+
+// the digest over the log from byte n on, and how many there were
+fn read(log, n, d) {
+    try result.'ok(at) = File.Seek(log, n, 0) {
+        (m, r) = io.Copy(d, log)
+        case r { result.'ok(u) -> result.'ok(m); result.'err(e) -> result.'err(e) }
+    }
+}
+
+fn save(file, n, d) {
+    (s, r) = { var b := array { 0 : i ∈ 0..7 }; ByteOrder.PutUint64(binary.BigEndian(), b, n); r = SHA3.AppendBinary(d, b); (b, r) }
+    try result.'ok(u) = r { gos.WriteFile(file, s, 384) }
+}
+
+fn grown(path, state) {
+    try result.'ok(log) = gos.Open(path), result.'ok(old) = before(state), result.'ok(i) = File.Stat(log) {
+        (n, d) = old
+        size = FileInfo.Size(i)
+        if size < n { result.'err(fmt.Errorf("%s: %d bytes and %d were read before: it was cut", path, size, n)) } else {
+            try result.'ok(m) = read(log, n, d) {
+                if m > 2^63-1 - n { result.'err(errors.New("the log is too long")) } else {
+                    ignore(fmt.Println(hex.EncodeToString({ var b := array { }; SHA3.Sum(d, b); b }), n + m))
+                    ignore(File.Close(log))
+                    save(state, n + m, d)
+                }
+            }
+        }
+    }
+}
+
+export fn main() {
+    av = gos.Args()
+    gos.Exit(if len(av) != 3 { ignore(fmt.Fprintln(gos.Stderr(), "usage: sha3log LOG STATE")); 2 } else {
+        case grown(av[1], av[2]) { result.'ok(u) -> 0; result.'err(e) -> failed(e) }
+    })
+}

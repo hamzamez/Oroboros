@@ -1672,7 +1672,7 @@ var handDeclared = []handEntry{
 	}, nil, nil},
 	{"go", "targets/go", "crypto/des.oro", []string{"go/crypto/des", "go/crypto/des/KeySizeError"}, nil, true, nil, nil, nil},
 	{"go", "targets/go", "math/big.oro", []string{"go/math/big", "go/math/big/Int", "go/math/big/Rat"}, nil, true, nil, nil, nil},
-	{"go", "targets/go", "crypto/ecdh.oro", []string{"go/crypto/ecdh", "go/crypto/ecdh/PrivateKey", "go/crypto/ecdh/PublicKey"}, nil, true, nil, []string{"go/crypto/ecdh/Curve"}, nil},
+	{"go", "targets/go", "crypto/ecdh.oro", []string{"go/crypto/ecdh", "go/crypto/ecdh/PrivateKey", "go/crypto/ecdh/PublicKey"}, nil, true, nil, []string{"go/crypto/ecdh/Curve", "go/crypto/ecdh/KeyExchanger"}, nil},
 	{"go", "targets/go", "crypto/ed25519.oro", []string{"go/crypto/ed25519", "go/crypto/ed25519/PrivateKey", "go/crypto/ed25519/PublicKey", "go/crypto/ed25519/Options"}, nil, true,
 		whole(lacks(aConverted, "go/crypto/ed25519", "PublicOf PrivateOf", aFieldRead, "go/crypto/ed25519/Options", "Hash Context"),
 			"the key as a value of an interface, its methods the named type's, which the survey generates over the table", "go/crypto/ed25519/Public", "go/crypto/ed25519/Private"), nil, nil},

@@ -107,8 +107,10 @@ module go/crypto {
     }
     module Decapsulator {
         use result
+        // not pure: the key may be a device's, which is asked
         pub fn Encapsulator(self ∈ Decapsulator) (Encapsulator) pure { host expr "${self}.Encapsulator()" import "crypto" }
-        pub fn Decapsulate(self ∈ Decapsulator, ciphertext ∈ Array(0..255)) (r ∈ result.Result(Array(0..255), error)) pure ensure ciphertext' ↦ _ && r ↦ _ { host expr "${self}.Decapsulate(${ciphertext})" import "crypto" }
+        pub fn Decapsulate(self ∈ Decapsulator, ciphertext ∈ Array(0..255)) (r ∈ result.Result(Array(0..255), error))
+                ensure ciphertext' == ciphertext && ciphertext' ↦ _ && r ↦ _ { host expr "${self}.Decapsulate(${ciphertext})" import "crypto" }
     }
 }
 // the names of Go's `any`: every type of one host value is in each (go.oro's for go.Value)

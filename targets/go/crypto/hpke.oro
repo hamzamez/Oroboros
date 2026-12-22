@@ -1,0 +1,137 @@
+// crypto/hpke, DECLARED BY HAND, the whole package. Read off src/crypto/hpke in the Go 1.27 toolchain (RFC 9180; draft-ietf-hpke-pq).
+//
+// THE ALGEBRA. To encipher for a public key is three maps composed, each chosen on its own, a CIPHERSUITE (KEM, KDF, AEAD):
+//   - the KEM draws a secret z and gives it with its encapsulation e, and D_k(e) = z for the key's holder (targets/go/crypto/mlkem.oro);
+//   - the KDF makes of z and the public `info` a key, a base nonce v and an exporter's secret, a function of the four of them;
+//   - the AEAD seals the i-th message under the nonce v ⊕ i, so no nonce comes twice, i being the context's own count.
+// So a Sender and a Recipient are two states (key, v, i) that a pair (NewSender, NewRecipient) makes equal, and Open undoes Seal on them step
+// by step: the i-th Open answers the i-th Seal, and no other. A failed Open leaves the count as it was. Export is a function of the state's
+// secret alone and not of the count, so both sides export one value at any time. Seal and Open of the package are one message's, with
+// no associated data, e ++ c; Open(k, …, Seal(k's public key, …, p)) = p.
+//
+// WHAT IT DOES NOT SAY: who sent. Anyone with the public key seals.
+//
+// A HYBRID KEM is the product of two, its secret a hash of both, so it stands while either does: MLKEM768X25519, X-Wing, is the one to take.
+// A suite is made of its numbers (IANA's) by NewKEM, NewKDF and NewAEAD, each refusing a number it has not.
+//
+// The three component sets are closed: their interfaces have methods no other package can write.
+module go/crypto/hpke {
+    use result
+    pub set KEM = host "hpke.KEM"
+    pub set KDF = host "hpke.KDF"
+    pub set AEAD = host "hpke.AEAD"
+    pub set PublicKey = host "hpke.PublicKey"
+    pub set PrivateKey = host "hpke.PrivateKey"
+    pub set Sender = host "*hpke.Sender"
+    pub set Recipient = host "*hpke.Recipient"
+
+    // DHKEM over any other curve is a KEM whose every method fails
+    pub fn DHKEM(curve ∈ `go/crypto/ecdh`.Curve) (KEM) pure { host expr "hpke.DHKEM(${curve})" import "crypto/hpke" }
+    pub fn MLKEM768() (KEM) pure { host expr "hpke.MLKEM768()" import "crypto/hpke" }
+    pub fn MLKEM1024() (KEM) pure { host expr "hpke.MLKEM1024()" import "crypto/hpke" }
+    pub fn MLKEM768X25519() (KEM) pure { host expr "hpke.MLKEM768X25519()" import "crypto/hpke" }
+    pub fn MLKEM768P256() (KEM) pure { host expr "hpke.MLKEM768P256()" import "crypto/hpke" }
+    pub fn MLKEM1024P384() (KEM) pure { host expr "hpke.MLKEM1024P384()" import "crypto/hpke" }
+    pub fn NewKEM(id ∈ 0..65535) (result.Result(KEM, error)) pure { host expr "hpke.NewKEM(uint16(${id}))" import "crypto/hpke" }
+    pub fn HKDFSHA256() (KDF) pure { host expr "hpke.HKDFSHA256()" import "crypto/hpke" }
+    pub fn HKDFSHA384() (KDF) pure { host expr "hpke.HKDFSHA384()" import "crypto/hpke" }
+    pub fn HKDFSHA512() (KDF) pure { host expr "hpke.HKDFSHA512()" import "crypto/hpke" }
+    pub fn SHAKE128() (KDF) pure { host expr "hpke.SHAKE128()" import "crypto/hpke" }
+    pub fn SHAKE256() (KDF) pure { host expr "hpke.SHAKE256()" import "crypto/hpke" }
+    pub fn NewKDF(id ∈ 0..65535) (result.Result(KDF, error)) pure { host expr "hpke.NewKDF(uint16(${id}))" import "crypto/hpke" }
+    pub fn AES128GCM() (AEAD) pure { host expr "hpke.AES128GCM()" import "crypto/hpke" }
+    pub fn AES256GCM() (AEAD) pure { host expr "hpke.AES256GCM()" import "crypto/hpke" }
+    pub fn ChaCha20Poly1305() (AEAD) pure { host expr "hpke.ChaCha20Poly1305()" import "crypto/hpke" }
+    // none: a context of it seals and opens nothing, and only exports
+    pub fn ExportOnly() (AEAD) pure { host expr "hpke.ExportOnly()" import "crypto/hpke" }
+    pub fn NewAEAD(id ∈ 0..65535) (result.Result(AEAD, error)) pure { host expr "hpke.NewAEAD(uint16(${id}))" import "crypto/hpke" }
+
+    // one message, and its answer e ++ c: not pure, the KEM draws
+    pub fn Seal(pk ∈ `go/crypto/hpke`.PublicKey, kdf ∈ KDF, aead ∈ AEAD, info ∈ Array(0..255), plaintext ∈ Array(0..255)) (r ∈ result.Result(Array(0..255), error))
+            ensure r ↦ _ && info' == info && info' ↦ _ && plaintext' == plaintext && plaintext' ↦ _ {
+        host expr "hpke.Seal(${pk}, ${kdf}, ${aead}, ${info}, ${plaintext})" import "crypto/hpke"
+    }
+    pub fn Open(k ∈ `go/crypto/hpke`.PrivateKey, kdf ∈ KDF, aead ∈ AEAD, info ∈ Array(0..255), ciphertext ∈ Array(0..255)) (r ∈ result.Result(Array(0..255), error)) pure
+            ensure r ↦ _ && info' ↦ _ && ciphertext' ↦ _ {
+        host expr "hpke.Open(${k}, ${kdf}, ${aead}, ${info}, ${ciphertext})" import "crypto/hpke"
+    }
+    // the encapsulation to send, and the state
+    pub fn NewSender(pk ∈ `go/crypto/hpke`.PublicKey, kdf ∈ KDF, aead ∈ AEAD, info ∈ Array(0..255)) (r ∈ result.Result(Array(0..255) × Sender, error))
+            ensure r ↦ _ && info' == info && info' ↦ _ {
+        host expr "hpke.NewSender(${pk}, ${kdf}, ${aead}, ${info})" import "crypto/hpke"
+    }
+    pub fn NewRecipient(enc ∈ Array(0..255), k ∈ `go/crypto/hpke`.PrivateKey, kdf ∈ KDF, aead ∈ AEAD, info ∈ Array(0..255)) (result.Result(Recipient, error))
+            ensure enc' == enc && enc' ↦ _ && info' == info && info' ↦ _ {
+        host expr "hpke.NewRecipient(${enc}, ${k}, ${kdf}, ${aead}, ${info})" import "crypto/hpke"
+    }
+
+    // the keys of other packages as a suite's; refused of a curve or a size no suite has
+    pub fn NewDHKEMPublicKey(pub_ ∈ `go/crypto/ecdh`.PublicKey) (result.Result(`go/crypto/hpke`.PublicKey, error)) pure {
+        host expr "hpke.NewDHKEMPublicKey(${pub_})" import "crypto/hpke"
+    }
+    pub fn NewDHKEMPrivateKey(priv ∈ `go/crypto/ecdh`.KeyExchanger) (result.Result(`go/crypto/hpke`.PrivateKey, error)) pure {
+        host expr "hpke.NewDHKEMPrivateKey(${priv})" import "crypto/hpke"
+    }
+    pub fn NewMLKEMPublicKey(pub_ ∈ `go/crypto`.Encapsulator) (result.Result(`go/crypto/hpke`.PublicKey, error)) pure {
+        host expr "hpke.NewMLKEMPublicKey(${pub_})" import "crypto/hpke"
+    }
+    pub fn NewMLKEMPrivateKey(priv ∈ `go/crypto`.Decapsulator) (result.Result(`go/crypto/hpke`.PrivateKey, error)) pure {
+        host expr "hpke.NewMLKEMPrivateKey(${priv})" import "crypto/hpke"
+    }
+    pub fn NewHybridPublicKey(pq ∈ `go/crypto`.Encapsulator, t ∈ `go/crypto/ecdh`.PublicKey) (result.Result(`go/crypto/hpke`.PublicKey, error)) pure {
+        host expr "hpke.NewHybridPublicKey(${pq}, ${t})" import "crypto/hpke"
+    }
+    pub fn NewHybridPrivateKey(pq ∈ `go/crypto`.Decapsulator, t ∈ `go/crypto/ecdh`.KeyExchanger) (result.Result(`go/crypto/hpke`.PrivateKey, error)) pure {
+        host expr "hpke.NewHybridPrivateKey(${pq}, ${t})" import "crypto/hpke"
+    }
+
+    module KEM {
+        use result
+        pub fn ID(self ∈ KEM) (0..65535) pure { host expr "${self}.ID()" import "crypto/hpke" }
+        pub fn GenerateKey(self ∈ KEM) (result.Result(`go/crypto/hpke`.PrivateKey, error)) { host expr "${self}.GenerateKey()" import "crypto/hpke" }
+        pub fn NewPublicKey(self ∈ KEM, b ∈ Array(0..255)) (result.Result(`go/crypto/hpke`.PublicKey, error)) pure ensure b' ↦ _ {
+            host expr "${self}.NewPublicKey(${b})" import "crypto/hpke"
+        }
+        pub fn NewPrivateKey(self ∈ KEM, b ∈ Array(0..255)) (result.Result(`go/crypto/hpke`.PrivateKey, error)) pure ensure b' ↦ _ {
+            host expr "${self}.NewPrivateKey(${b})" import "crypto/hpke"
+        }
+        // the key a secret of the program's gives, always the one: ikm is to be as hard to guess as a key
+        pub fn DeriveKeyPair(self ∈ KEM, ikm ∈ Array(0..255)) (result.Result(`go/crypto/hpke`.PrivateKey, error)) pure ensure ikm' ↦ _ {
+            host expr "${self}.DeriveKeyPair(${ikm})" import "crypto/hpke"
+        }
+    }
+    module KDF { pub fn ID(self ∈ KDF) (0..65535) pure { host expr "${self}.ID()" import "crypto/hpke" } }
+    module AEAD { pub fn ID(self ∈ AEAD) (0..65535) pure { host expr "${self}.ID()" import "crypto/hpke" } }
+    module PublicKey {
+        pub fn KEM(self ∈ `go/crypto/hpke`.PublicKey) (`go/crypto/hpke`.KEM) pure { host expr "${self}.KEM()" import "crypto/hpke" }
+        pub fn Bytes(self ∈ `go/crypto/hpke`.PublicKey) (r ∈ Array(0..255)) pure ensure r ↦ _ { host expr "${self}.Bytes()" import "crypto/hpke" }
+    }
+    module PrivateKey {
+        use result
+        pub fn KEM(self ∈ `go/crypto/hpke`.PrivateKey) (`go/crypto/hpke`.KEM) pure { host expr "${self}.KEM()" import "crypto/hpke" }
+        // what NewPrivateKey reads back; of a hybrid key the key's own bytes and no copy, so nothing is said of who else holds them. For
+        // X25519 the bytes are clamped, and may differ from those the key was made of
+        pub fn Bytes(self ∈ `go/crypto/hpke`.PrivateKey) (result.Result(Array(0..255), error)) pure { host expr "${self}.Bytes()" import "crypto/hpke" }
+        pub fn PublicKey(self ∈ `go/crypto/hpke`.PrivateKey) (`go/crypto/hpke`.PublicKey) pure { host expr "${self}.PublicKey()" import "crypto/hpke" }
+    }
+    module Sender {
+        use result
+        pub fn Seal(self ∈ Sender, aad ∈ Array(0..255), plaintext ∈ Array(0..255)) (r ∈ result.Result(Array(0..255), error))
+                ensure r ↦ _ && aad' == aad && aad' ↦ _ && plaintext' == plaintext && plaintext' ↦ _ {
+            host expr "${self}.Seal(${aad}, ${plaintext})" import "crypto/hpke"
+        }
+        pub fn Export(self ∈ Sender, exporterContext ∈ bytestring, length ∈ Word) (r ∈ result.Result(Array(0..255), error)) pure ensure r ↦ _ {
+            host expr "${self}.Export(${exporterContext}, ${length})" import "crypto/hpke"
+        }
+    }
+    module Recipient {
+        use result
+        pub fn Open(self ∈ Recipient, aad ∈ Array(0..255), ciphertext ∈ Array(0..255)) (r ∈ result.Result(Array(0..255), error))
+                ensure r ↦ _ && aad' == aad && aad' ↦ _ && ciphertext' == ciphertext && ciphertext' ↦ _ {
+            host expr "${self}.Open(${aad}, ${ciphertext})" import "crypto/hpke"
+        }
+        pub fn Export(self ∈ Recipient, exporterContext ∈ bytestring, length ∈ Word) (r ∈ result.Result(Array(0..255), error)) pure ensure r ↦ _ {
+            host expr "${self}.Export(${exporterContext}, ${length})" import "crypto/hpke"
+        }
+    }
+}

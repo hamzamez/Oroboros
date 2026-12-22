@@ -1,0 +1,26 @@
+// cmp, DECLARED BY HAND. Read off src/cmp/cmp.go in the Go 1.27 toolchain.
+//
+// THE ALGEBRA. An ORDERED type T is a chain: its `<` is a strict total order, but for one point of the floats, NaN, which Go's `<`
+// relates to nothing. COMPARE is the chain's sign map T × T → {−1, 0, 1}, −1 where x < y, 0 where neither is below, 1 where y < x,
+// and it makes NaN the bottom, equal to itself, so it is a total preorder on every T: Compare(x, y) = −Compare(y, x), and
+// Compare(x, y) = 0 ∧ Compare(y, z) = 0 ⇒ Compare(x, z) = 0. LESS(x, y) is Compare(x, y) < 0. OR is the first element of a word
+// that is not T's zero, and the zero where there is none: the monoid (T, ⊕, 0) with x ⊕ y = x where x ≠ 0, else y, folded.
+//
+// ORDERED is Go's constraint, the union of the types with a `<`. It is the bound of a static parameter, `E ⊆ cmp.Ordered`, and
+// the axioms below are its members among the sets a program names: so slices.Max(Bool) is refused here, by the bound, as Go
+// refuses it. It is no type of a value: Go lets a constraint stand in a type parameter list alone.
+//
+// WHAT IS NOT DECLARED: Or at a set the program names, `cmp.Or(T)(a, b)`: a declaration of static parameters that is also
+// variadic is not one the language reads, so Or is declared at a host string, where Go's documentation uses it (the default of
+// a setting that is empty).
+module go/cmp {
+    pub set Ordered = host "cmp.Ordered"
+    pub fn Compare(T ⊆ Ordered) { fn(x ∈ T, y ∈ T) (-1..1) pure { host expr "cmp.Compare(${x}, ${y})" import "cmp" } }
+    pub fn Less(T ⊆ Ordered) { fn(x ∈ T, y ∈ T) (Bool) pure { host expr "cmp.Less(${x}, ${y})" import "cmp" } }
+    pub fn Or(vals ∈ Array(bytestring)) (bytestring) pure variadic { host expr "cmp.Or(${vals}...)" import "cmp" }
+}
+
+axiom Int ⊆ `go/cmp`.Ordered
+axiom F64 ⊆ `go/cmp`.Ordered
+axiom String ⊆ `go/cmp`.Ordered
+axiom go.bytestring ⊆ `go/cmp`.Ordered

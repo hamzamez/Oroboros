@@ -1,0 +1,77 @@
+// redact: A JSON STREAM WITH THE SECRETS TAKEN OUT.
+//
+//   redact NAME... < IN > OUT      the value of every member called NAME is written as "***", however deep, whatever it was
+//
+// Logs and requests are kept as JSON, and what is kept should not hold passwords and tokens. The input may be many values, one after
+// another, and of any size: nothing of it is held but the token at hand. On standard error it says how many were taken out, or where
+// the input is wrong, by its place in the value (RFC 6901) and in the bytes.
+//
+// WHAT IT IS. A JSON text is a word of tokens, and this is a transducer over it: the identity but at one place, where a member's name
+// is one of the NAMEs and the word of its value is replaced by the one token "***". Whether a string is a name is the automaton's to
+// say: inside an object, an even number of names and values read so far. The value is stepped over whole, so nothing in it is looked
+// at, and a NAME inside a secret is not counted.
+//
+// A PROGRAM THAT NEEDS A PACKAGE: Go's encoding/json/jsontext (targets/go), its Decoder and Encoder.
+use go
+use go/encoding/json/jsontext
+use go/encoding/json/jsontext/Decoder
+use go/encoding/json/jsontext/Encoder
+use go/encoding/json/jsontext/Pointer
+use go/encoding/json/jsontext/SyntacticError
+use go/encoding/json/jsontext/Token
+use go/errors
+use go/fmt
+use go/io
+use go/os as gos
+use go/slices
+use result
+
+fn say(what, e) { ignore(fmt.Fprintln(gos.Stderr(), "redact:", what, e)) }
+
+fn wrong(e) {
+    case errors.AsType(jsontext.SyntacticError)(e) {
+        'some(s) -> say(fmt.Sprintf("byte %d, at %q:", SyntacticError.ByteOffset(s), Pointer.String(SyntacticError.JSONPointer(s))), SyntacticError.Error(s))
+        'none -> say("the input:", e)
+    }
+}
+
+// whether the string just read is a name: in an object, and the first of its two
+fn name?(d) {
+    (k, n) = Decoder.StackIndex(d, Decoder.StackDepth(d))
+    k == jsontext.KindBeginObject && n % 2 == 1
+}
+
+// the names of the secrets are the program's arguments but the first, which is the program
+fn run(names) {
+    d = jsontext.NewDecoder(gos.Stdin())
+    w = jsontext.NewEncoder(gos.Stdout())
+    var taken := 0
+    failed = loop more = true {
+        !more -> false
+        else -> case Decoder.ReadToken(d) {
+            result.'err(e) -> if errors.Is(e, io.EOF()) { false } else { wrong(e); true }
+            result.'ok(t) -> {
+                secret = Token.Kind(t) == jsontext.KindString && name?(d) && slices.Contains(go.bytestring)(names, Token.String(t))
+                case Encoder.WriteToken(w, t) {
+                    result.'err(e) -> { say("the output:", e); true }
+                    result.'ok(u) -> if !secret { again(true) } else {
+                        case Decoder.SkipValue(d) {
+                            result.'err(e) -> { wrong(e); true }
+                            result.'ok(v) -> case Encoder.WriteToken(w, jsontext.String("***")) {
+                                result.'err(e) -> { say("the output:", e); true }
+                                result.'ok(x) -> { taken := if taken < 2^53 { taken + 1 } else { taken }; again(true) }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    ignore(fmt.Fprintf(gos.Stderr(), "redact: %d taken out\n", taken))
+    if failed { 1 } else { 0 }
+}
+
+export fn main() {
+    av = gos.Args()
+    gos.Exit(if len(av) < 2 { say("usage:", "redact NAME... < IN > OUT"); 2 } else { run(av[1:len(av)]) })
+}

@@ -1,0 +1,32 @@
+// every declaration of go/sort that is an Interface's: golib_encoding_test.go compares what it prints with Go's
+use go
+use go/fmt
+use go/sort
+use go/sort/Float64Slice
+use go/sort/IntSlice
+use go/sort/StringSlice
+
+export fn main() {
+    s = sort.IntSliceOf(array { 3, 1, 4, 1, 5, 9 })
+    fmt.Println(IntSlice.Len(s), sort.IsSorted(s), IntSlice.Less(s, 1, 0))
+    sort.Sort(sort.Reverse(s))
+    fmt.Println(go.ints(IntSlice.Values(s)), sort.IsSorted(s), sort.IsSorted(sort.Reverse(s)))
+    IntSlice.Swap(s, 0, 5)
+    fmt.Println(go.ints(IntSlice.Values(s)))
+    IntSlice.Sort(s)
+    fmt.Println(go.ints(IntSlice.Values(s)), IntSlice.Search(s, 4), IntSlice.Search(s, 100))
+    w = sort.StringSliceOf(array { "pear", "fig", "apple" })
+    sort.Stable(w)
+    v = StringSlice.Values(w)
+    fmt.Println(v[0], v[1], v[2], StringSlice.Len(w), StringSlice.Less(w, 0, 1), StringSlice.Search(w, "b"))
+    StringSlice.Swap(w, 0, 2)
+    fmt.Println(sort.IsSorted(w))
+    StringSlice.Sort(w)
+    fmt.Println(sort.IsSorted(w))
+    f = sort.Float64SliceOf(array { 2.5, 0.5, 1.5 })
+    Float64Slice.Swap(f, 0, 1)
+    fmt.Println(Float64Slice.Len(f), Float64Slice.Less(f, 0, 1), sort.IsSorted(f))
+    Float64Slice.Sort(f)
+    x = Float64Slice.Values(f)
+    fmt.Println(x[0], x[1], x[2], Float64Slice.Search(f, 1.0))
+}

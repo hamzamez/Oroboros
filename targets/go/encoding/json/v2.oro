@@ -1,0 +1,78 @@
+// encoding/json/v2, DECLARED BY HAND. Read off src/encoding/json/v2 in the Go 1.27 toolchain.
+//
+// THE ALGEBRA is encoding/json's: for each Go type T an encoder enc_T : T → L into the JSON texts and a decoder, its partial inverse,
+// dec_T(enc_T(v)) = v where T's values are JSON's. What v2 changes is L and which of the maps is the default one: names that repeat
+// and bytes that are no UTF-8 are errors, a nil slice is [], members are matched by their letters' case.
+// - THE THREE SHAPES of each are one map at three ends: a table of bytes, a stream (MarshalWrite, UnmarshalRead, which reads to the
+//   end), and a cursor in a longer text (MarshalEncode, UnmarshalDecode, one value of it).
+// - OPTIONS are a monoid, JOINOPTIONS its product, the empty join its unit: a finite partial function from settings to values, a
+//   later one over an earlier, so it is not commutative. DefaultOptionsV2 joined last is this package's meaning, encoding/json's
+//   DefaultOptionsV1 that one's. The settings of the text's form are jsontext's, and one type serves the three packages.
+//
+// A VALUE ENTERS as Go's `any`, at a type the program says: go.ints, go.strings, go.bytes, go.make_fields (go.oro). UnmarshalRead and
+// its kin write a place, `out go.Value`, or one of a type.
+//
+// WHAT IS NOT DECLARED:
+//   - MarshalFunc, MarshalToFunc, UnmarshalFunc, UnmarshalFromFunc: a function of the program's that the host keeps in the
+//     Marshalers it answers; so JoinMarshalers, JoinUnmarshalers, WithMarshalers, WithUnmarshalers, Marshalers and Unmarshalers
+//     have nothing to be given;
+//   - MarshalerTo and UnmarshalerFrom of the program's own, methods the host calls on its value;
+//   - GetOption, whose `setter` is one of these functions itself, read by its address: a program's λ is another function;
+//   - SemanticError.GoType, reflect's.
+module go/encoding/json/v2 {
+    use result
+    pub set SemanticError = host "*json.SemanticError"
+    pub set MarshalerTo = host "json.MarshalerTo"
+    pub set UnmarshalerFrom = host "json.UnmarshalerFrom"
+
+    pub fn ErrUnknownName() (error) pure { host expr "json.ErrUnknownName" import "encoding/json/v2" }
+    pub fn Marshal(in ∈ go.Value, opts ∈ Array(`go/encoding/json/jsontext`.Options)) (b ∈ result.Result(Array(0..255), error)) variadic ensure opts' == opts && opts' ↦ _ && b ↦ _ {
+        host expr "json.Marshal(${in}, ${opts}...)" import "encoding/json/v2"
+    }
+    pub fn MarshalWrite(out ∈ `go/io`.Writer, in ∈ go.Value, opts ∈ Array(`go/encoding/json/jsontext`.Options)) (result.Result((), error)) variadic ensure opts' == opts && opts' ↦ _ {
+        host expr "json.MarshalWrite(${out}, ${in}, ${opts}...)" import "encoding/json/v2"
+    }
+    pub fn MarshalEncode(out ∈ `go/encoding/json/jsontext`.Encoder, in ∈ go.Value, opts ∈ Array(`go/encoding/json/jsontext`.Options)) (result.Result((), error)) variadic ensure opts' == opts && opts' ↦ _ {
+        host expr "json.MarshalEncode(${out}, ${in}, ${opts}...)" import "encoding/json/v2"
+    }
+    pub fn Unmarshal(in ∈ Array(0..255), out ∈ go.Value inout, opts ∈ Array(`go/encoding/json/jsontext`.Options)) (result.Result((), error)) variadic ensure opts' == opts && opts' ↦ _ && in' == in {
+        host expr "json.Unmarshal(${in}, ${out}, ${opts}...)" import "encoding/json/v2"
+    }
+    pub fn UnmarshalRead(in ∈ `go/io`.Reader, out ∈ go.Value inout, opts ∈ Array(`go/encoding/json/jsontext`.Options)) (result.Result((), error)) variadic ensure opts' == opts && opts' ↦ _ {
+        host expr "json.UnmarshalRead(${in}, ${out}, ${opts}...)" import "encoding/json/v2"
+    }
+    pub fn UnmarshalDecode(in ∈ `go/encoding/json/jsontext`.Decoder, out ∈ go.Value inout, opts ∈ Array(`go/encoding/json/jsontext`.Options)) (result.Result((), error)) variadic ensure opts' == opts && opts' ↦ _ {
+        host expr "json.UnmarshalDecode(${in}, ${out}, ${opts}...)" import "encoding/json/v2"
+    }
+
+    pub fn DefaultOptionsV2() (`go/encoding/json/jsontext`.Options) pure { host expr "json.DefaultOptionsV2()" import "encoding/json/v2" }
+    pub fn JoinOptions(srcs ∈ Array(`go/encoding/json/jsontext`.Options)) (`go/encoding/json/jsontext`.Options) pure variadic { host expr "json.JoinOptions(${srcs}...)" import "encoding/json/v2" }
+    pub fn Deterministic(v ∈ Bool) (`go/encoding/json/jsontext`.Options) pure { host expr "json.Deterministic(${v})" import "encoding/json/v2" }
+    pub fn FormatNilMapAsNull(v ∈ Bool) (`go/encoding/json/jsontext`.Options) pure { host expr "json.FormatNilMapAsNull(${v})" import "encoding/json/v2" }
+    pub fn FormatNilSliceAsNull(v ∈ Bool) (`go/encoding/json/jsontext`.Options) pure { host expr "json.FormatNilSliceAsNull(${v})" import "encoding/json/v2" }
+    pub fn MatchCaseInsensitiveNames(v ∈ Bool) (`go/encoding/json/jsontext`.Options) pure { host expr "json.MatchCaseInsensitiveNames(${v})" import "encoding/json/v2" }
+    pub fn OmitZeroStructFields(v ∈ Bool) (`go/encoding/json/jsontext`.Options) pure { host expr "json.OmitZeroStructFields(${v})" import "encoding/json/v2" }
+    pub fn RejectUnknownMembers(v ∈ Bool) (`go/encoding/json/jsontext`.Options) pure { host expr "json.RejectUnknownMembers(${v})" import "encoding/json/v2" }
+    pub fn StringifyNumbers(v ∈ Bool) (`go/encoding/json/jsontext`.Options) pure { host expr "json.StringifyNumbers(${v})" import "encoding/json/v2" }
+
+    module SemanticError {
+        pub fn Error(self ∈ SemanticError) (bytestring) pure { host expr "${self}.Error()" }
+        pub fn Unwrap(self ∈ SemanticError) (Option(error)) pure { host expr "${self}.Unwrap()" }
+        pub fn ByteOffset(self ∈ SemanticError) (0..2^63-1) pure { host expr "${self}.ByteOffset" }
+        pub fn JSONPointer(self ∈ SemanticError) (`go/encoding/json/jsontext`.Pointer) pure { host expr "${self}.JSONPointer" }
+        // 0 where it is not known
+        pub fn JSONKind(self ∈ SemanticError) (0..255) pure { host expr "${self}.JSONKind" }
+        pub fn JSONValue(self ∈ SemanticError) (`go/encoding/json/jsontext`.Value) pure { host expr "${self}.JSONValue" }
+    }
+    module MarshalerTo {
+        use result
+        pub fn MarshalJSONTo(self ∈ MarshalerTo, enc ∈ `go/encoding/json/jsontext`.Encoder) (result.Result((), error)) { host expr "${self}.MarshalJSONTo(${enc})" }
+    }
+    module UnmarshalerFrom {
+        use result
+        pub fn UnmarshalJSONFrom(self ∈ UnmarshalerFrom, dec ∈ `go/encoding/json/jsontext`.Decoder) (result.Result((), error)) { host expr "${self}.UnmarshalJSONFrom(${dec})" }
+    }
+}
+
+axiom `go/encoding/json/v2`.SemanticError ⊆ error
+axiom `go/encoding/json`.Number ⊆ `go/encoding/json/v2`.MarshalerTo

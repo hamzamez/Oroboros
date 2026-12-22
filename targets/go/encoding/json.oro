@@ -31,10 +31,16 @@
 //   table by `go.ints` or `go.bytes`, which JSON writes as an array and as
 //   base64.
 //
+// - OPTIONS are a finite partial function from settings to their values. A Decoder or an Encoder here takes none: they are for
+//   encoding/json/v2, whose own are v2's meaning and whose DefaultOptionsV1 joined on is this package's.
+//
+// ONE TYPE HAS ONE NAME: Options and RawMessage are other names of jsontext's Options and Value, declared there; and the Marshaler and
+// Unmarshaler here are Go's v2 ones. A value of the host that is one, a jsontext.Value or a big.Int, is asked for its JSON here.
+//
 // WHAT IS NOT DECLARED:
-//   - the v2 options (CallMethodsWithLegacySemantics and the others): their type
-//     is the internal jsonopts.Options;
-//   - the error types whose fields are reflect.Type, and RawMessage.
+//   - a Marshaler or an Unmarshaler of the program's own: a method the host calls on a program's value, which it has no way to give;
+//   - Number.UnmarshalJSONFrom, which writes the number it is a method of: json/v2's UnmarshalDecode answers one, `out json.Number`;
+//   - UnsupportedTypeError.Type and the like, and UnmarshalFieldError.Field: reflect.Type's and reflect.StructField's.
 module go/encoding/json {
     use result
     pub set Decoder = host "*json.Decoder"
@@ -44,6 +50,15 @@ module go/encoding/json {
     pub set Delim = host "json.Delim"
     // a Token is Go's `any` by another name: the top of the host's interface order, as go.Value is (go.oro)
     pub set Token = host "json.Token"
+    pub set Marshaler = host "json.Marshaler"
+    pub set Unmarshaler = host "json.Unmarshaler"
+    pub set InvalidUTF8Error = host "*json.InvalidUTF8Error"
+    pub set InvalidUnmarshalError = host "*json.InvalidUnmarshalError"
+    pub set MarshalerError = host "*json.MarshalerError"
+    pub set UnmarshalFieldError = host "*json.UnmarshalFieldError"
+    pub set UnmarshalTypeError = host "*json.UnmarshalTypeError"
+    pub set UnsupportedTypeError = host "*json.UnsupportedTypeError"
+    pub set UnsupportedValueError = host "*json.UnsupportedValueError"
 
     pub fn Valid(data ∈ Array(0..255)) (Bool) pure { host expr "json.Valid(${data})" import "encoding/json" }
     pub fn Compact(dst ∈ `go/bytes`.Buffer, src ∈ Array(0..255)) (result.Result((), error)) ensure src' == src {
@@ -69,6 +84,21 @@ module go/encoding/json {
     pub fn NewDecoder(r ∈ `go/io`.Reader) (Decoder) { host expr "json.NewDecoder(${r})" import "encoding/json" }
     pub fn NewEncoder(w ∈ `go/io`.Writer) (Encoder) { host expr "json.NewEncoder(${w})" import "encoding/json" }
 
+    // every option below true, which is this package's meaning
+    pub fn DefaultOptionsV1() (`go/encoding/json/jsontext`.Options) pure { host expr "json.DefaultOptionsV1()" import "encoding/json" }
+    pub fn CallMethodsWithLegacySemantics(v ∈ Bool) (`go/encoding/json/jsontext`.Options) pure { host expr "json.CallMethodsWithLegacySemantics(${v})" import "encoding/json" }
+    pub fn FormatByteArrayAsArray(v ∈ Bool) (`go/encoding/json/jsontext`.Options) pure { host expr "json.FormatByteArrayAsArray(${v})" import "encoding/json" }
+    pub fn FormatBytesWithLegacySemantics(v ∈ Bool) (`go/encoding/json/jsontext`.Options) pure { host expr "json.FormatBytesWithLegacySemantics(${v})" import "encoding/json" }
+    pub fn FormatDurationAsNano(v ∈ Bool) (`go/encoding/json/jsontext`.Options) pure { host expr "json.FormatDurationAsNano(${v})" import "encoding/json" }
+    pub fn MatchCaseSensitiveDelimiter(v ∈ Bool) (`go/encoding/json/jsontext`.Options) pure { host expr "json.MatchCaseSensitiveDelimiter(${v})" import "encoding/json" }
+    pub fn MergeWithLegacySemantics(v ∈ Bool) (`go/encoding/json/jsontext`.Options) pure { host expr "json.MergeWithLegacySemantics(${v})" import "encoding/json" }
+    pub fn OmitEmptyWithLegacySemantics(v ∈ Bool) (`go/encoding/json/jsontext`.Options) pure { host expr "json.OmitEmptyWithLegacySemantics(${v})" import "encoding/json" }
+    pub fn ParseBytesWithLooseRFC4648(v ∈ Bool) (`go/encoding/json/jsontext`.Options) pure { host expr "json.ParseBytesWithLooseRFC4648(${v})" import "encoding/json" }
+    pub fn ParseTimeWithLooseRFC3339(v ∈ Bool) (`go/encoding/json/jsontext`.Options) pure { host expr "json.ParseTimeWithLooseRFC3339(${v})" import "encoding/json" }
+    pub fn ReportErrorsWithLegacySemantics(v ∈ Bool) (`go/encoding/json/jsontext`.Options) pure { host expr "json.ReportErrorsWithLegacySemantics(${v})" import "encoding/json" }
+    pub fn StringifyWithLegacySemantics(v ∈ Bool) (`go/encoding/json/jsontext`.Options) pure { host expr "json.StringifyWithLegacySemantics(${v})" import "encoding/json" }
+    pub fn UnmarshalArrayFromAnyLength(v ∈ Bool) (`go/encoding/json/jsontext`.Options) pure { host expr "json.UnmarshalArrayFromAnyLength(${v})" import "encoding/json" }
+
     module Decoder {
         use result
         pub fn Decode(self ∈ Decoder, v ∈ go.Value inout) (result.Result((), error)) { host expr "${self}.Decode(${v})" import "encoding/json" }
@@ -90,12 +120,57 @@ module go/encoding/json {
     module Number {
         use result
         pub fn String(self ∈ Number) (bytestring) pure { host expr "${self}.String()" import "encoding/json" }
+        // "an error" where the literal is past the type's range, and the infinity then answered is not given
+        pub fn Float64(self ∈ Number) (result.Result(F64, error)) pure { host expr "${self}.Float64()" import "encoding/json" }
+        pub fn MarshalJSONTo(self ∈ Number, enc ∈ `go/encoding/json/jsontext`.Encoder) (result.Result((), error)) { host expr "${self}.MarshalJSONTo(${enc})" import "encoding/json" }
         pub fn Int64(self ∈ Number) (result.Result(-2^63..2^63-1, error)) pure { host expr "${self}.Int64()" import "encoding/json" }
     }
     // A number's text, the conversion Number(s).
     pub fn NumberOf(s ∈ bytestring) (Number) pure { host expr "json.Number(${s})" import "encoding/json" }
     module SyntaxError {
         pub fn Error(self ∈ SyntaxError) (bytestring) pure { host expr "${self}.Error()" import "encoding/json" }
+        // "error occurred after reading Offset bytes"
+        pub fn Offset(self ∈ SyntaxError) (0..2^63-1) pure { host expr "${self}.Offset" import "encoding/json" }
+    }
+    // a value of JSON that the Go type at Field, a path of names, does not hold: Value says what it was
+    module UnmarshalTypeError {
+        pub fn Error(self ∈ UnmarshalTypeError) (bytestring) pure { host expr "${self}.Error()" import "encoding/json" }
+        pub fn Unwrap(self ∈ UnmarshalTypeError) (Option(error)) pure { host expr "${self}.Unwrap()" import "encoding/json" }
+        pub fn Value(self ∈ UnmarshalTypeError) (bytestring) pure { host expr "${self}.Value" import "encoding/json" }
+        pub fn Offset(self ∈ UnmarshalTypeError) (0..2^63-1) pure { host expr "${self}.Offset" import "encoding/json" }
+        pub fn Struct(self ∈ UnmarshalTypeError) (bytestring) pure { host expr "${self}.Struct" import "encoding/json" }
+        pub fn Field(self ∈ UnmarshalTypeError) (bytestring) pure { host expr "${self}.Field" import "encoding/json" }
+    }
+    module UnsupportedValueError {
+        pub fn Error(self ∈ UnsupportedValueError) (bytestring) pure { host expr "${self}.Error()" import "encoding/json" }
+        pub fn Str(self ∈ UnsupportedValueError) (bytestring) pure { host expr "${self}.Str" import "encoding/json" }
+    }
+    module UnsupportedTypeError {
+        pub fn Error(self ∈ UnsupportedTypeError) (bytestring) pure { host expr "${self}.Error()" import "encoding/json" }
+    }
+    module InvalidUnmarshalError {
+        pub fn Error(self ∈ InvalidUnmarshalError) (bytestring) pure { host expr "${self}.Error()" import "encoding/json" }
+    }
+    module MarshalerError {
+        pub fn Error(self ∈ MarshalerError) (bytestring) pure { host expr "${self}.Error()" import "encoding/json" }
+        pub fn Unwrap(self ∈ MarshalerError) (Option(error)) pure { host expr "${self}.Unwrap()" import "encoding/json" }
+    }
+    // "Deprecated: No longer used; kept for compatibility", as is InvalidUTF8Error
+    module UnmarshalFieldError {
+        pub fn Error(self ∈ UnmarshalFieldError) (bytestring) pure { host expr "${self}.Error()" import "encoding/json" }
+        pub fn Key(self ∈ UnmarshalFieldError) (bytestring) pure { host expr "${self}.Key" import "encoding/json" }
+    }
+    module InvalidUTF8Error {
+        pub fn Error(self ∈ InvalidUTF8Error) (bytestring) pure { host expr "${self}.Error()" import "encoding/json" }
+        pub fn S(self ∈ InvalidUTF8Error) (bytestring) pure { host expr "${self}.S" import "encoding/json" }
+    }
+    module Marshaler {
+        use result
+        pub fn MarshalJSON(self ∈ Marshaler) (result.Result(Array(0..255), error)) { host expr "${self}.MarshalJSON()" }
+    }
+    module Unmarshaler {
+        use result
+        pub fn UnmarshalJSON(self ∈ Unmarshaler, data ∈ Array(0..255)) (result.Result((), error)) { host expr "${self}.UnmarshalJSON(${data})" }
     }
     module Delim {
         pub fn String(self ∈ Delim) (bytestring) pure { host expr "${self}.String()" import "encoding/json" }
@@ -104,3 +179,12 @@ module go/encoding/json {
 
 // a Token is Go's `any`: every type of one host value is in it, the empty interface's edge (go.oro's for go.Value)
 axiom Any ⊆ `go/encoding/json`.Token
+axiom `go/encoding/json`.SyntaxError ⊆ error
+axiom `go/encoding/json`.UnmarshalTypeError ⊆ error
+axiom `go/encoding/json`.UnsupportedValueError ⊆ error
+axiom `go/encoding/json`.UnsupportedTypeError ⊆ error
+axiom `go/encoding/json`.InvalidUnmarshalError ⊆ error
+axiom `go/encoding/json`.MarshalerError ⊆ error
+axiom `go/encoding/json`.UnmarshalFieldError ⊆ error
+axiom `go/encoding/json`.InvalidUTF8Error ⊆ error
+axiom `go/encoding/json/jsontext`.Value ⊆ `go/encoding/json`.Marshaler

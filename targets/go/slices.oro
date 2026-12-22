@@ -1,22 +1,184 @@
-// Go's `slices`: generic functions on slices, under Go's names.
+// Go's `slices`, DECLARED BY HAND. Read off src/slices in the Go 1.27 toolchain.
 //
-// THE ALGEBRA, BEFORE THE NAMES. A slice here is a table, a function on
-// [0, len). EqualFunc decides whether two tables are equal under a relation
-// eq: len(a) = len(b) ∧ ∀i < len(a). eq(a[i], b[i]).
+// THE ALGEBRA, BEFORE THE NAMES. A slice is a table, a function on [0, len), so a word of the free monoid E*. The package is
+// what a word has by being one, and what E's structure adds.
+//   - THE MONOID. CONCAT is its product, REPEAT its power x^count, the empty word its unit; INSERT, DELETE and REPLACE are the
+//     product of three factors x[:i] ++ v ++ x[j:]; CHUNK is the factorization into words of n, the last one shorter, whose
+//     product is x. REVERSE is the anti-automorphism, an involution: (x ++ y)ᴿ = yᴿ ++ xᴿ.
+//   - AN EQUALITY ON E gives the diagonal of E*, EQUAL; membership, CONTAINS; the least place of a value, INDEX, −1 where there
+//     is none; and COMPACT, the word with each run x^k made x, idempotent.
+//   - AN ORDER ON E (cmp.Ordered) gives the lexicographic order on E*, COMPARE; the bounds of a word's elements, MIN and MAX,
+//     which the empty word has not, hence their `where`; SORT, the one word of the same bag that is increasing; and
+//     BINARYSEARCH in an increasing word, the insertion point: the least i with target <= x[i], or len(x).
+//   - A FUNCTION in place of the equality or the order: the `…Func` ones. CONTAINSFUNC is ∃ and INDEXFUNC the least witness.
+//     Those by a comparison ask a strict weak order, a law and no set, which nothing here states.
+//   - VALUES, ALL and BACKWARD are the word given an element at a time: an iter.Seq applied to its yield (golibseq-2026-11-29).
 //
-// ITS CALLS ARE A SEQUENCE ITS ARGUMENTS DETERMINE (ADR 0143), and Go's
-// documentation says so: "the elements are compared in increasing index
-// order, and the comparison stops at the first index for which eq returns
-// false". So the activations are eq(a[0], b[0]), eq(a[1], b[1]), …, up to and
-// including the first that answers false, and none when the lengths differ:
-// for equal lengths n, their number is min(lcp + 1, n), lcp the length of the
-// longest prefix eq relates. That is `ordered`, and a λ given to it may write
-// a cell of its caller's, threaded in that order (Theorem T₁).
+// WHERE E IS THE CALLER'S. A function that only reads takes E as a static parameter (spec/typevalues.md §4): slices.Max(Int)(t),
+// slices.Contains(go.bytestring)(names, s). WHERE E IS THE WORD: a static parameter is not read inside a callback's set
+// (typevalues.md §10), nor by a declaration that is lent a buffer, nor by a variadic one, so those are declared at Go's int, a
+// restriction of Go's function. A word's strings are sorted by sort.Strings, and lib/sort's sort.by is the language's own.
+//
+// THE CALLS OF A YIELD OR AN `eq` ARE A SEQUENCE ITS ARGUMENTS DETERMINE where Go's documentation says so (ADR 0143), and then
+// they are `ordered`: EqualFunc's, "the elements are compared in increasing index order, and the comparison stops at the first
+// index for which eq returns false", and a Seq's. For EqualFunc at equal lengths n their number is min(lcp + 1, n), lcp the length
+// of the longest prefix eq relates. Of the others no order is stated, so their functions are pure.
+//
+// WHAT IS NOT DECLARED:
+//   - Collect, AppendSeq, Sorted, SortedFunc and SortedStableFunc: they take an iter.Seq, a function the host is given that calls
+//     a function the host gives it, and a Seq is no value of a program (golibseq);
+//   - Grow and Clip: the room past a slice's end, which a table does not have. On tables both are the identity.
 module go/slices {
+    use sort as bag
+
+    // ---- read, at any E
+    pub fn Contains(E) {
+        fn(s ∈ Array(E), v ∈ E) (Bool) pure {
+            host expr "slices.Contains(${s}, ${v})" import "slices"
+        }
+    }
+    pub fn Index(E) {
+        fn(s ∈ Array(E), v ∈ E) (r ∈ -1..2^63-1) pure ensure r < len(s) {
+            host expr "slices.Index(${s}, ${v})" import "slices"
+        }
+    }
+    pub fn Equal(E) {
+        fn(s1 ∈ Array(E), s2 ∈ Array(E)) (r ∈ Bool) pure ensure r ⇒ len(s1) == len(s2) {
+            host expr "slices.Equal(${s1}, ${s2})" import "slices"
+        }
+    }
+    pub fn Compare(E ⊆ `go/cmp`.Ordered) {
+        fn(s1 ∈ Array(E), s2 ∈ Array(E)) (-1..1) pure {
+            host expr "slices.Compare(${s1}, ${s2})" import "slices"
+        }
+    }
+    pub fn IsSorted(E ⊆ `go/cmp`.Ordered) {
+        fn(x ∈ Array(E)) (Bool) pure {
+            host expr "slices.IsSorted(${x})" import "slices"
+        }
+    }
+    // "Min panics if x is empty."
+    pub fn Min(E ⊆ `go/cmp`.Ordered) {
+        fn(x ∈ Array(E)) (r ∈ E) pure where len(x) > 0 ensure r ∈ elems(x) {
+            host expr "slices.Min(${x})" import "slices"
+        }
+    }
+    pub fn Max(E ⊆ `go/cmp`.Ordered) {
+        fn(x ∈ Array(E)) (r ∈ E) pure where len(x) > 0 ensure r ∈ elems(x) {
+            host expr "slices.Max(${x})" import "slices"
+        }
+    }
+    // "The slice must be sorted in increasing order": otherwise the place is some place, in range still
+    pub fn BinarySearch(E ⊆ `go/cmp`.Ordered) {
+        fn(x ∈ Array(E), target ∈ E) (r ∈ 0..2^63-1, found ∈ Bool) pure ensure r <= len(x) && (found ⇒ r < len(x)) {
+            host expr "slices.BinarySearch(${x}, ${target})" import "slices"
+        }
+    }
+    pub fn Clone(E) {
+        fn(s ∈ Array(E)) (r ∈ Array(E)) pure ensure len(r) == len(s) && (∀ k ∈ 0..len(s) - 1 : r[k] == s[k]) && s' ↦ _ && r ↦ _ {
+            host expr "slices.Clone(${s})" import "slices"
+        }
+    }
+    // "Repeat panics if count is negative or if the result of (len(x) * count) overflows."
+    pub fn Repeat(E) {
+        fn(x ∈ Array(E), count ∈ Word) (r ∈ Array(E)) pure where count >= 0 && len(x) * count <= 2^63 - 1 ensure len(r) == len(x) * count && x' ↦ _ && r ↦ _ {
+            host expr "slices.Repeat(${x}, ${count})" import "slices"
+        }
+    }
+
+    // ---- read, a function in the relation's or the order's place, at the word
+    pub fn ContainsFunc(s ∈ Array(Word), f ∈ fn(v ∈ elems(s)) (r ∈ Bool)) (Bool) pure {
+        host expr "slices.ContainsFunc(${s}, ${f})" import "slices"
+    }
+    pub fn IndexFunc(s ∈ Array(Word), f ∈ fn(v ∈ elems(s)) (r ∈ Bool)) (r ∈ -1..2^63-1) pure ensure r < len(s) {
+        host expr "slices.IndexFunc(${s}, ${f})" import "slices"
+    }
+    pub fn CompareFunc(s1 ∈ Array(Word), s2 ∈ Array(Word), cmp ∈ fn(a ∈ elems(s1), b ∈ elems(s2)) (r ∈ Word)) (Word) pure {
+        host expr "slices.CompareFunc(${s1}, ${s2}, ${cmp})" import "slices"
+    }
+    pub fn IsSortedFunc(x ∈ Array(Word), cmp ∈ fn(a ∈ elems(x), b ∈ elems(x)) (r ∈ Word)) (Bool) pure {
+        host expr "slices.IsSortedFunc(${x}, ${cmp})" import "slices"
+    }
+    pub fn MinFunc(x ∈ Array(Word), cmp ∈ fn(a ∈ elems(x), b ∈ elems(x)) (r ∈ Word)) (r ∈ Word) pure where len(x) > 0 ensure r ∈ elems(x) {
+        host expr "slices.MinFunc(${x}, ${cmp})" import "slices"
+    }
+    pub fn MaxFunc(x ∈ Array(Word), cmp ∈ fn(a ∈ elems(x), b ∈ elems(x)) (r ∈ Word)) (r ∈ Word) pure where len(x) > 0 ensure r ∈ elems(x) {
+        host expr "slices.MaxFunc(${x}, ${cmp})" import "slices"
+    }
+    // cmp is asked of an element and the target, in that order
+    pub fn BinarySearchFunc(x ∈ Array(Word), target ∈ Word, cmp ∈ fn(e ∈ elems(x), t ∈ Word) (r ∈ Word)) (r ∈ 0..2^63-1, found ∈ Bool) pure
+            ensure r <= len(x) && (found ⇒ r < len(x)) {
+        host expr "slices.BinarySearchFunc(${x}, ${target}, ${cmp})" import "slices"
+    }
     // Each pair of elements in turn: the arrow over a and b (j.md §2.4, ADR
     // 0175), x an element of a and y of b, at most len(a) calls
     pub fn EqualFunc(a ∈ Array(Int), b ∈ Array(Int),
         eq ∈ fn(x ∈ elems(a), y ∈ elems(b)) (r ∈ Bool) ordered calls 0..len(a)) (Bool) pure {
         host expr "slices.EqualFunc(${a}, ${b}, ${eq})" import "slices"
+    }
+
+    pub fn Concat(slices ∈ Array(Array(Word))) (r ∈ Array(Word)) pure variadic ensure slices' ↦ _ && r ↦ _ {
+        host expr "slices.Concat(${slices}...)" import "slices"
+    }
+
+    // ---- an element at a time, at the word: "Values returns an iterator that yields the slice elements in order."
+    pub fn Values(s ∈ Array(Word), yield ∈ fn(v ∈ elems(s)) (r ∈ Bool) ordered calls 0..len(s)) () ensure s' == s && s' ↦ _ {
+        host stmt "slices.Values(${s})(${yield})" import "slices"
+    }
+    pub fn All(s ∈ Array(Word), yield ∈ fn(i ∈ 0..2^63-1, v ∈ elems(s)) (r ∈ Bool) ordered calls 0..len(s)) () ensure s' == s && s' ↦ _ {
+        host stmt "slices.All(${s})(${yield})" import "slices"
+    }
+    pub fn Backward(s ∈ Array(Word), yield ∈ fn(i ∈ 0..2^63-1, v ∈ elems(s)) (r ∈ Bool) ordered calls 0..len(s)) () ensure s' == s && s' ↦ _ {
+        host stmt "slices.Backward(${s})(${yield})" import "slices"
+    }
+    // "consecutive sub-slices of up to n elements of s"; "Chunk panics if n is less than 1."
+    pub fn Chunk(s ∈ Array(Word), n ∈ Word, yield ∈ fn(c ∈ Array(Word)) (r ∈ Bool) ordered calls 0..len(s)) () where n >= 1 ensure s' == s && s' ↦ _ {
+        host stmt "slices.Chunk(${s}, ${n})(${yield})" import "slices"
+    }
+
+    // ---- lent the word's storage, at the word
+    // sort.Ints is this function (src/sort/sort.go), and its claims are sort.Ints'
+    pub fn Sort(x ∈ Array(Word) linear) () ensure len(x') == len(x) && (∀ p ∈ 0..len(x) - 1 : x'[p] ∈ elems(x)) &&
+            (∀ p ∈ 0..len(x) - 1 : ∀ q ∈ 0..len(x) - 1 : p <= q ⇒ x'[p] <= x'[q]) && (∀ v ∈ Int : bag.count(x', len(x'), v) == bag.count(x, len(x), v)) {
+        host stmt "slices.Sort(${x})" import "slices"
+    }
+    // "not guaranteed to be stable", so of x' it says the bag and no order: what cmp is, no set says
+    pub fn SortFunc(x ∈ Array(Word) linear, cmp ∈ fn(a ∈ elems(x), b ∈ elems(x)) (r ∈ Word)) () ensure len(x') == len(x) &&
+            (∀ p ∈ 0..len(x) - 1 : x'[p] ∈ elems(x)) && (∀ v ∈ Int : bag.count(x', len(x'), v) == bag.count(x, len(x), v)) {
+        host stmt "slices.SortFunc(${x}, ${cmp})" import "slices"
+    }
+    pub fn SortStableFunc(x ∈ Array(Word) linear, cmp ∈ fn(a ∈ elems(x), b ∈ elems(x)) (r ∈ Word)) () ensure len(x') == len(x) &&
+            (∀ p ∈ 0..len(x) - 1 : x'[p] ∈ elems(x)) && (∀ v ∈ Int : bag.count(x', len(x'), v) == bag.count(x, len(x), v)) {
+        host stmt "slices.SortStableFunc(${x}, ${cmp})" import "slices"
+    }
+    pub fn Reverse(s ∈ Array(Word) linear) () ensure len(s') == len(s) && (∀ p ∈ 0..len(s) - 1 : s'[p] == s[len(s) - 1 - p]) {
+        host stmt "slices.Reverse(${s})" import "slices"
+    }
+    pub fn Compact(s ∈ Array(Word) linear) (s' ∈ Array(Word) linear) ensure len(s') <= len(s) && (len(s) > 0 ⇒ len(s') > 0) &&
+            (∀ p ∈ 0..len(s') - 1 : s'[p] ∈ elems(s)) && (∀ p ∈ 0..len(s') - 2 : s'[p] != s'[p + 1]) {
+        host expr "slices.Compact(${s})" import "slices"
+    }
+    pub fn CompactFunc(s ∈ Array(Word) linear, eq ∈ fn(a ∈ elems(s), b ∈ elems(s)) (r ∈ Bool)) (s' ∈ Array(Word) linear)
+            ensure len(s') <= len(s) && (len(s) > 0 ⇒ len(s') > 0) && (∀ p ∈ 0..len(s') - 1 : s'[p] ∈ elems(s)) {
+        host expr "slices.CompactFunc(${s}, ${eq})" import "slices"
+    }
+    // s[:i] ++ s[j:]; "Delete panics if j > len(s) or s[i:j] is not a valid slice of s."
+    pub fn Delete(s ∈ Array(Word) linear, i ∈ Word, j ∈ Word) (s' ∈ Array(Word) linear) where 0 <= i && i <= j && j <= len(s)
+            ensure len(s') == len(s) - (j - i) && (∀ p ∈ 0..i - 1 : s'[p] == s[p]) && (∀ p ∈ i..len(s) - (j - i) - 1 : s'[p] == s[p + (j - i)]) {
+        host expr "slices.Delete(${s}, ${i}, ${j})" import "slices"
+    }
+    pub fn DeleteFunc(s ∈ Array(Word) linear, del ∈ fn(v ∈ elems(s)) (r ∈ Bool)) (s' ∈ Array(Word) linear)
+            ensure len(s') <= len(s) && (∀ p ∈ 0..len(s') - 1 : s'[p] ∈ elems(s)) {
+        host expr "slices.DeleteFunc(${s}, ${del})" import "slices"
+    }
+    // s[:i] ++ v ++ s[i:]; "Insert panics if i > len(s)."
+    pub fn Insert(s ∈ Array(Word) linear, i ∈ Word, v ∈ Array(Word)) (s' ∈ Array(Word) linear) variadic where 0 <= i && i <= len(s)
+            ensure len(s') == len(s) + len(v) {
+        host expr "slices.Insert(${s}, ${i}, ${v}...)" import "slices"
+    }
+    // s[:i] ++ v ++ s[j:]; "Replace panics if j > len(s) or s[i:j] is not a valid slice of s."
+    pub fn Replace(s ∈ Array(Word) linear, i ∈ Word, j ∈ Word, v ∈ Array(Word)) (s' ∈ Array(Word) linear) variadic where 0 <= i && i <= j && j <= len(s)
+            ensure len(s') == len(s) - (j - i) + len(v) {
+        host expr "slices.Replace(${s}, ${i}, ${j}, ${v}...)" import "slices"
     }
 }

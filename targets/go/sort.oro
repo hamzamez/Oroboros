@@ -20,18 +20,28 @@
 //   default). FIND(n, cmp) is the search by a three-way comparison, the least
 //   i with cmp(i) <= 0, and whether cmp(i) = 0 there.
 //
+// - AN INTERFACE IS A SEQUENCE KNOWN BY ITS PLACES: a length n, the relation "place i below place j", and the transpositions of
+//   places. SORT applies a product of transpositions after which no place is below an earlier one; STABLE the one of them that
+//   leaves places neither below the other in the order they had; ISSORTED asks whether the identity will do. REVERSE(d) is d with
+//   the relation's converse, the same places: sorting it sorts d downwards, and it is an involution.
+// - THE HOST'S OWN THREE, IntSlice, StringSlice and Float64Slice, are a slice read as an Interface. Here one is made of a table
+//   by `IntSliceOf(t)`, a copy, since a table is immutable and Sort writes what it is given, and read back by `IntSlice.Values`,
+//   a copy again. Its length never changes, which `places` says.
+//
 // WHAT IS NOT DECLARED:
-//   - Sort, Stable, IsSorted, Reverse and the Interface type, with IntSlice,
-//     StringSlice and Float64Slice: the host calls the program's Len, Less and
-//     Swap, implementing a host interface (cause B);
-//   - Slice, SliceStable and SliceIsSorted: an `any` table and a less(i, j)
-//     that indexes it, which the program's λ cannot (the table is the host's,
-//     opaque); lib/sort.oro's sort.by is the language's;
-//   - Strings and SearchStrings' kin on our String (they take the host's).
+//   - Interface of the program's own: the host calls Len, Less and Swap of a type, methods a program has no way to give (cause
+//     B). lib/sort's sort.by sorts a table by the program's comparator, and slices.SortFunc is the host's;
+//   - Slice, SliceStable and SliceIsSorted: an `any` slice and a less(i, j) that indexes it, which the program's λ cannot, the
+//     table being lent to the host for the call.
 module go/sort {
     use sort as bag
     pub set IntPred = fn(i ∈ Word) (b ∈ Bool)
     pub set IntCmp = fn(i ∈ Word) (c ∈ Word)
+    pub set Interface = host "sort.Interface"
+    pub set IntSlice = host "sort.IntSlice"
+    pub set StringSlice = host "sort.StringSlice"
+    pub set Float64Slice = host "sort.Float64Slice"
+    pub spec places(d ∈ Interface) (0..2^63-1)
 
     // The host sorts x in place and returns nothing: a statement over a buffer,
     // B ⊸ B ⊗ 1, so x after the call is x's own storage (ADR 0070).
@@ -64,4 +74,71 @@ module go/sort {
     pub fn Find(n ∈ Word, cmp ∈ IntCmp) (0..2^63-1 × Bool) pure where n >= 0 {
         host expr "sort.Find(${n}, ${cmp})" import "sort"
     }
+
+    pub fn Sort(data ∈ Interface) (Interface) { host stmt "sort.Sort(${data})" import "sort" }
+    pub fn Stable(data ∈ Interface) (Interface) { host stmt "sort.Stable(${data})" import "sort" }
+    pub fn IsSorted(data ∈ Interface) (Bool) pure { host expr "sort.IsSorted(${data})" import "sort" }
+    pub fn Reverse(data ∈ Interface) (r ∈ Interface) pure ensure places(r) == places(data) { host expr "sort.Reverse(${data})" import "sort" }
+
+    pub fn IntSliceOf(x ∈ Array(Word)) (r ∈ IntSlice) ensure x' == x && x' ↦ _ && places(r) == len(x) {
+        host expr "sort.IntSlice(slices.Clone(${x}))" import "slices" "sort"
+    }
+    pub fn StringSliceOf(x ∈ Array(bytestring)) (r ∈ StringSlice) ensure x' == x && x' ↦ _ && places(r) == len(x) {
+        host expr "sort.StringSlice(slices.Clone(${x}))" import "slices" "sort"
+    }
+    pub fn Float64SliceOf(x ∈ Array(F64)) (r ∈ Float64Slice) ensure x' == x && x' ↦ _ && places(r) == len(x) {
+        host expr "sort.Float64Slice(slices.Clone(${x}))" import "slices" "sort"
+    }
+
+    // Search is that of a slice in increasing order, some place else
+    module IntSlice {
+        pub fn Len(self ∈ IntSlice) (n ∈ 0..2^63-1) pure ensure n == `go/sort`.places(self) { host expr "${self}.Len()" }
+        pub fn Less(self ∈ IntSlice, i ∈ Word, j ∈ Word) (Bool) pure where 0 <= i && i < `go/sort`.places(self) && 0 <= j && j < `go/sort`.places(self) {
+            host expr "${self}.Less(${i}, ${j})"
+        }
+        pub fn Swap(self ∈ IntSlice, i ∈ Word, j ∈ Word) (IntSlice) where 0 <= i && i < `go/sort`.places(self) && 0 <= j && j < `go/sort`.places(self) {
+            host stmt "${self}.Swap(${i}, ${j})"
+        }
+        pub fn Sort(self ∈ IntSlice) (IntSlice) { host stmt "${self}.Sort()" }
+        pub fn Search(self ∈ IntSlice, x ∈ Word) (r ∈ 0..2^63-1) pure ensure r <= `go/sort`.places(self) { host expr "${self}.Search(${x})" }
+        pub fn Values(self ∈ IntSlice) (r ∈ Array(Word)) pure ensure len(r) == `go/sort`.places(self) && r ↦ _ {
+            host expr "slices.Clone([]int(${self}))" import "slices"
+        }
+    }
+
+    // Search is that of a slice in increasing order, some place else
+    module StringSlice {
+        pub fn Len(self ∈ StringSlice) (n ∈ 0..2^63-1) pure ensure n == `go/sort`.places(self) { host expr "${self}.Len()" }
+        pub fn Less(self ∈ StringSlice, i ∈ Word, j ∈ Word) (Bool) pure where 0 <= i && i < `go/sort`.places(self) && 0 <= j && j < `go/sort`.places(self) {
+            host expr "${self}.Less(${i}, ${j})"
+        }
+        pub fn Swap(self ∈ StringSlice, i ∈ Word, j ∈ Word) (StringSlice) where 0 <= i && i < `go/sort`.places(self) && 0 <= j && j < `go/sort`.places(self) {
+            host stmt "${self}.Swap(${i}, ${j})"
+        }
+        pub fn Sort(self ∈ StringSlice) (StringSlice) { host stmt "${self}.Sort()" }
+        pub fn Search(self ∈ StringSlice, x ∈ bytestring) (r ∈ 0..2^63-1) pure ensure r <= `go/sort`.places(self) { host expr "${self}.Search(${x})" }
+        pub fn Values(self ∈ StringSlice) (r ∈ Array(bytestring)) pure ensure len(r) == `go/sort`.places(self) && r ↦ _ {
+            host expr "slices.Clone([]string(${self}))" import "slices"
+        }
+    }
+
+    // Search is that of a slice in increasing order, some place else
+    module Float64Slice {
+        pub fn Len(self ∈ Float64Slice) (n ∈ 0..2^63-1) pure ensure n == `go/sort`.places(self) { host expr "${self}.Len()" }
+        pub fn Less(self ∈ Float64Slice, i ∈ Word, j ∈ Word) (Bool) pure where 0 <= i && i < `go/sort`.places(self) && 0 <= j && j < `go/sort`.places(self) {
+            host expr "${self}.Less(${i}, ${j})"
+        }
+        pub fn Swap(self ∈ Float64Slice, i ∈ Word, j ∈ Word) (Float64Slice) where 0 <= i && i < `go/sort`.places(self) && 0 <= j && j < `go/sort`.places(self) {
+            host stmt "${self}.Swap(${i}, ${j})"
+        }
+        pub fn Sort(self ∈ Float64Slice) (Float64Slice) { host stmt "${self}.Sort()" }
+        pub fn Search(self ∈ Float64Slice, x ∈ F64) (r ∈ 0..2^63-1) pure ensure r <= `go/sort`.places(self) { host expr "${self}.Search(${x})" }
+        pub fn Values(self ∈ Float64Slice) (r ∈ Array(F64)) pure ensure len(r) == `go/sort`.places(self) && r ↦ _ {
+            host expr "slices.Clone([]float64(${self}))" import "slices"
+        }
+    }
 }
+
+axiom `go/sort`.IntSlice ⊆ `go/sort`.Interface
+axiom `go/sort`.StringSlice ⊆ `go/sort`.Interface
+axiom `go/sort`.Float64Slice ⊆ `go/sort`.Interface

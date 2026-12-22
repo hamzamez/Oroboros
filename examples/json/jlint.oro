@@ -1,0 +1,67 @@
+// jlint: WHERE A JSON FILE IS WRONG.
+//
+//   jlint FILE...      for each file that is no JSON text, FILE:LINE:COLUMN: what is wrong, and the line; status 0 where all are right
+//
+// WHAT IT IS. Go's decoder answers the place of the first letter no JSON text goes on with, as how many bytes it had read, and a
+// person looks for a line. Lines and bytes are one order in two numberings: the bytes before the place hold n newlines, so it is in
+// line n + 1, and its column is how far it is past the last of them. Both are counts over the word before it, one fold.
+//
+// The column is of bytes, as Go's own tools count it.
+use go
+use go/bytes
+use go/encoding/json
+use go/encoding/json/SyntaxError
+use go/errors
+use go/fmt
+use go/os as gos
+use result
+
+fn say(what, e) { ignore(fmt.Fprintln(gos.Stderr(), "jlint:", what, e)) }
+
+// the line of place p of b, from 1, and where that line begins
+fn line(b ∈ Array(0..255), p ∈ 0..2^40) (n ∈ 1..2^40 + 1, at ∈ 0..2^40) where p <= len(b) ensure at <= p {
+    loop i = 0, n = 1, at = 0 invariant 0 <= i && i <= p && 1 <= n && n <= i + 1 && 0 <= at && at <= i {
+        i >= p -> (n, at)
+        b[i] == 10 -> again(i + 1, n + 1, i + 1)
+        else -> again(i + 1, n, at)
+    }
+}
+
+// where the line that begins at place at ends: at its newline, or the file's end
+fn ends(b ∈ Array(0..255), at ∈ 0..2^40) (r ∈ 0..2^40) where at <= len(b) && len(b) <= 2^40 ensure at <= r && r <= len(b) {
+    loop i = at invariant at <= i && i <= len(b) { i >= len(b) -> i; b[i] == 10 || b[i] == 13 -> i; else -> again(i + 1) }
+}
+
+fn show(name, b ∈ Array(0..255), read, why) where 1 <= len(b) && len(b) <= 2^40 {
+    // the letter that is wrong is the last one read; where the text ends too soon nothing is, and the place is its end
+    p = if read >= 1 && read <= len(b) { read - 1 } else { len(b) - 1 }
+    (n, at) = line(b, p)
+    ignore(fmt.Printf("%s:%d:%d: %s\n    %s\n", name, n, p - at + 1, why, go.string_of_bytes(bytes.Clone(b[at:ends(b, at)]))))
+}
+
+// whether the file is right
+fn right?(name) {
+    case gos.ReadFile(name) {
+        result.'err(e) -> { say("the file:", e); false }
+        result.'ok(b) -> {
+            (v, r) = json.Unmarshal(b, out go.Value)
+            case r {
+                result.'ok(u) -> true
+                result.'err(e) -> {
+                    case errors.AsType(json.SyntaxError)(e) {
+                        'some(s) -> if len(b) == 0 || len(b) > 2^40 { say(name, SyntaxError.Error(s)) } else { show(name, b, SyntaxError.Offset(s), SyntaxError.Error(s)) }
+                        'none -> say(name, e)
+                    }
+                    false
+                }
+            }
+        }
+    }
+}
+
+export fn main() {
+    av = gos.Args()
+    if len(av) < 2 { say("usage:", "jlint FILE..."); gos.Exit(2) } else {
+        gos.Exit(loop i = 1, bad = 0 { i >= len(av) -> bad; else -> again(i + 1, if right?(av[i]) { bad } else { 1 }) })
+    }
+}

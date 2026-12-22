@@ -37,5 +37,24 @@ go/slices.EqualFunc	calls 0..len(a)	go doc slices.EqualFunc	EqualFunc reports wh
 go/slices.EqualFunc	elems(a)	go doc slices.EqualFunc	Otherwise, the elements are compared in increasing index order, and the comparison stops at the first index for which eq returns false.
 go/slices.EqualFunc	elems(b)	go doc slices.EqualFunc	Otherwise, the elements are compared in increasing index order, and the comparison stops at the first index for which eq returns false.
 go/slices.EqualFunc	calls 0..len(a)	go doc slices.EqualFunc	Otherwise, the elements are compared in increasing index order, and the comparison stops at the first index for which eq returns false.
+go/slices.ContainsFunc	elems(s)	go doc slices.ContainsFunc	ContainsFunc reports whether at least one element e of s satisfies f(e).
+go/slices.IndexFunc	elems(s)	go doc slices.IndexFunc	IndexFunc returns the first index i satisfying f(s[i]), or -1 if none do.
+go/slices.CompareFunc	elems(s1)	go doc slices.CompareFunc	CompareFunc is like Compare but uses a custom comparison function on each pair of elements.
+go/slices.CompareFunc	elems(s2)	go doc slices.CompareFunc	CompareFunc is like Compare but uses a custom comparison function on each pair of elements.
+go/slices.IsSortedFunc	elems(x)	go doc slices.IsSortedFunc	IsSortedFunc reports whether x is sorted in ascending order, with cmp as the comparison function as defined by SortFunc.
+go/slices.MinFunc	elems(x)	go doc slices.MinFunc	MinFunc returns the minimal value in x, using cmp to compare elements.
+go/slices.MaxFunc	elems(x)	go doc slices.MaxFunc	MaxFunc returns the maximal value in x, using cmp to compare elements.
+go/slices.BinarySearchFunc	elems(x)	go doc slices.BinarySearchFunc	cmp should return 0 if the slice element matches the target, a negative number if the slice element precedes the target, or a positive number if the slice element follows the target.
+go/slices.Values	elems(s)	go doc slices.Values	Values returns an iterator that yields the slice elements in order.
+go/slices.Values	calls 0..len(s)	go doc slices.Values	Values returns an iterator that yields the slice elements in order.
+go/slices.All	elems(s)	go doc slices.All	All returns an iterator over index-value pairs in the slice in the usual order.
+go/slices.All	calls 0..len(s)	go doc slices.All	All returns an iterator over index-value pairs in the slice in the usual order.
+go/slices.Backward	elems(s)	go doc slices.Backward	Backward returns an iterator over index-value pairs in the slice, traversing it backward with descending indices.
+go/slices.Backward	calls 0..len(s)	go doc slices.Backward	Backward returns an iterator over index-value pairs in the slice, traversing it backward with descending indices.
+go/slices.Chunk	calls 0..len(s)	go doc slices.Chunk	Chunk returns an iterator over consecutive sub-slices of up to n elements of s.
+go/slices.SortFunc	elems(x)	go doc slices.SortFunc	SortFunc sorts the slice x in ascending order as determined by the cmp function.
+go/slices.SortStableFunc	elems(x)	go doc slices.SortStableFunc	SortStableFunc sorts the slice x while keeping the original order of equal elements, using cmp to compare elements in the same way as SortFunc.
+go/slices.CompactFunc	elems(s)	go doc slices.CompactFunc	CompactFunc is like Compact but uses an equality function to compare elements.
+go/slices.DeleteFunc	elems(s)	go doc slices.DeleteFunc	DeleteFunc modifies s in place by removing any elements for which del returns true, and returns the modified slice.
 windows/winuser.EnumWindows	ordered	https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-enumwindows	Enumerates all top-level windows on the screen by passing the handle to each window, in turn, to an application-defined callback function.
 windows/winuser.DialogBoxIndirectParamA	ordered	https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-dialogboxindirectparama	The function displays the dialog box (regardless of whether the template specifies the WS_VISIBLE style), disables the owner window, and starts its own message loop to retrieve and dispatch messages for the dialog box.

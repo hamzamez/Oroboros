@@ -1,0 +1,90 @@
+// quantile: HOW LONG THE SLOWEST REQUESTS TOOK.
+//
+//   quantile [LIMIT] < FILE      FILE is integers between white space, milliseconds say
+//
+// It prints how many there are and how many are different, the least and the greatest, the 50th, 90th and 99th percentiles, and,
+// with a LIMIT, how many are at most it.
+//
+// WHAT IT IS. The values are a bag, and its increasing word t, len(t) = n, is what every answer is read off. The p-th percentile by
+// NEAREST RANK is t[⌈p·n/100⌉ − 1], the least value v such that at least p in a hundred of the values are ≤ v: a value that
+// happened, and no mean of two. For p in 1..100 and n ≥ 1 the rank ⌈p·n/100⌉ is in 1..n, so the reading has no test. How many are
+// at most LIMIT is where LIMIT + 1 would go in t, the insertion point, since the values are integers.
+//
+// A PROGRAM THAT NEEDS A PACKAGE: Go's slices (targets/go): Sort, whose answer the declaration says is in order, BinarySearch,
+// Compact and Max. The different values are the word with its runs made single, its length read off, done last since it writes t.
+use go
+use go/fmt
+use go/io
+use go/os as gos
+use go/slices
+use go/strconv
+use go/strings
+use result
+
+cap_n = 2^24
+
+fn fail(msg, what) {
+    ignore(fmt.Fprintln(gos.Stderr(), msg, what))
+    2
+}
+
+// the p-th percentile of an increasing t, by nearest rank
+fn percentile(t ∈ Array(go.Word), p ∈ 1..100) (go.Word) where 1 <= len(t) && len(t) <= 2^24 {
+    t[(p * len(t) + 99) / 100 - 1]
+}
+
+fn report(words ∈ Array(go.bytestring), limit) where 1 <= len(words) && len(words) <= 2^24 {
+    n = len(words)
+    var t := array { 0 : _ ∈ 0..n - 1 }
+    bad = loop i = 0 {
+        i >= n -> 'none
+        else -> {
+            (v, r) = strconv.Atoi(words[i])
+            case r {
+                result.'ok(u) -> { t[i] := v; again(i + 1) }
+                result.'err(e) -> 'some(e)
+            }
+        }
+    }
+    case bad {
+        'some(e) -> fail("quantile:", e)
+        'none -> {
+            slices.Sort(t)
+            fmt.Printf("min %d\np50 %d\np90 %d\np99 %d\nmax %d\n", t[0], percentile(t, 50), percentile(t, 90), percentile(t, 99), slices.Max(Int)(t))
+            case limit {
+                'some(l) -> {
+                    (at, found) = slices.BinarySearch(Int)(t, l + 1)
+                    fmt.Printf("%d of %d at most %d\n", at, n, l)
+                }
+                'none -> ()
+            }
+            slices.Compact(t)
+            fmt.Printf("%d values, %d different\n", n, len(t))
+            0
+        }
+    }
+}
+
+fn run(limit) {
+    (b, r) = io.ReadAll(gos.Stdin())
+    case r {
+        result.'err(e) -> fail("quantile:", e)
+        result.'ok(u) -> {
+            words = strings.Fields(go.string_of_bytes(b))
+            if len(words) == 0 { fail("quantile:", "no values") } else if len(words) > cap_n { fail("quantile:", "more than 16777216 values") } else {
+                report(words, limit)
+            }
+        }
+    }
+}
+
+export fn main() {
+    av = gos.Args()
+    gos.Exit(if len(av) > 2 { fail("usage:", "quantile [LIMIT] < FILE") } else if len(av) < 2 { run('none) } else {
+        (l, r) = strconv.Atoi(av[1])
+        case r {
+            result.'ok(u) -> if l < 2^62 { run('some(l)) } else { fail("quantile:", "the limit is too large") }
+            result.'err(e) -> fail("quantile:", e)
+        }
+    })
+}

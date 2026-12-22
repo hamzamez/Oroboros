@@ -1560,14 +1560,24 @@ var handDeclared = []handEntry{
 	}, nil, nil},
 	{"go", "targets/go", "compress/bzip2.oro", []string{"go/compress/bzip2", "go/compress/bzip2/StructuralError"}, nil, false, nil, nil, nil},
 	{"go", "targets/go", "math.oro", []string{"go/math"}, nil, false, nil, nil, nil},
-	{"go", "targets/go", "encoding/json.oro", []string{"go/encoding/json", "go/encoding/json/Decoder", "go/encoding/json/Encoder", "go/encoding/json/Number", "go/encoding/json/SyntaxError", "go/encoding/json/Delim"}, nil, true, map[string]string{
-		"go/encoding/json.Marshal":        "a function over Go's `any`, which the survey does not generate",
-		"go/encoding/json.MarshalIndent":  "a function over Go's `any`, which the survey does not generate",
-		"go/encoding/json.Unmarshal":      "a function over Go's `any`, which the survey does not generate",
-		"go/encoding/json/Encoder.Encode": "a function over Go's `any`, which the survey does not generate",
-		"go/encoding/json/Decoder.Decode": "a function over Go's `any`, which the survey does not generate",
-		"go/encoding/json.NumberOf":       "the conversion json.Number(s), a named string type's, which the survey does not generate",
-	}, nil, nil},
+	{"go", "targets/go", "encoding/json.oro", []string{"go/encoding/json", "go/encoding/json/Decoder", "go/encoding/json/Encoder", "go/encoding/json/Number", "go/encoding/json/SyntaxError", "go/encoding/json/Delim",
+		"go/encoding/json/UnmarshalTypeError", "go/encoding/json/UnsupportedValueError", "go/encoding/json/UnsupportedTypeError", "go/encoding/json/InvalidUnmarshalError", "go/encoding/json/MarshalerError",
+		"go/encoding/json/UnmarshalFieldError", "go/encoding/json/InvalidUTF8Error"}, nil, true, map[string]string{
+		"go/encoding/json/SyntaxError.Offset":        "a field read, the struct's projection; the survey generates its literal, not its projections",
+		"go/encoding/json/UnmarshalTypeError.Value":  "a field read, the struct's projection; the survey generates its literal, not its projections",
+		"go/encoding/json/UnmarshalTypeError.Offset": "a field read, the struct's projection; the survey generates its literal, not its projections",
+		"go/encoding/json/UnmarshalTypeError.Struct": "a field read, the struct's projection; the survey generates its literal, not its projections",
+		"go/encoding/json/UnmarshalTypeError.Field":  "a field read, the struct's projection; the survey generates its literal, not its projections",
+		"go/encoding/json/UnsupportedValueError.Str": "a field read, the struct's projection; the survey generates its literal, not its projections",
+		"go/encoding/json/UnmarshalFieldError.Key":   "a field read, the struct's projection; the survey generates its literal, not its projections",
+		"go/encoding/json/InvalidUTF8Error.S":        "a field read, the struct's projection; the survey generates its literal, not its projections",
+		"go/encoding/json.Marshal":                   "a function over Go's `any`, which the survey does not generate",
+		"go/encoding/json.MarshalIndent":             "a function over Go's `any`, which the survey does not generate",
+		"go/encoding/json.Unmarshal":                 "a function over Go's `any`, which the survey does not generate",
+		"go/encoding/json/Encoder.Encode":            "a function over Go's `any`, which the survey does not generate",
+		"go/encoding/json/Decoder.Decode":            "a function over Go's `any`, which the survey does not generate",
+		"go/encoding/json.NumberOf":                  "the conversion json.Number(s), a named string type's, which the survey does not generate",
+	}, []string{"go/encoding/json/Marshaler", "go/encoding/json/Unmarshaler"}, nil},
 	{"go", "targets/go", "mime.oro", []string{"go/mime", "go/mime/Params", "go/mime/WordEncoder", "go/mime/WordDecoder"}, nil, true, map[string]string{
 		"go/mime.FormatMediaType": "its parameters Go's map[string]string, which the survey does not declare; Go compiles it at the header's types (TestTheTextPackagesTemplatesAreGo)",
 		"go/mime.ParseMediaType":  "its parameters Go's map[string]string, which the survey does not declare; Go compiles it at the header's types (TestTheTextPackagesTemplatesAreGo)",
@@ -1607,9 +1617,15 @@ var handDeclared = []handEntry{
 	}, nil, nil},
 	{"go", "targets/go", "encoding/csv.oro", []string{"go/encoding/csv/Reader", "go/encoding/csv", "go/encoding/csv/Writer", "go/encoding/csv/ParseError"}, nil, true, nil, nil, nil},
 	{"go", "targets/go", "text/tabwriter.oro", []string{"go/text/tabwriter", "go/text/tabwriter/Writer"}, nil, false, nil, nil, nil},
-	{"go", "targets/go", "sort.oro", []string{"go/sort"}, nil, true, map[string]string{
-		"go/sort.Search": "a callback during the call (ADR 0143): the survey generates no function-typed parameter",
-		"go/sort.Find":   "a callback during the call (ADR 0143): the survey generates no function-typed parameter",
+	{"go", "targets/go", "sort.oro", []string{"go/sort", "go/sort/IntSlice", "go/sort/StringSlice", "go/sort/Float64Slice"}, nil, true, map[string]string{
+		"go/sort.IntSliceOf":          "the conversion sort.IntSlice(x) of a copy, a named slice type's, which the survey does not generate",
+		"go/sort.StringSliceOf":       "the conversion sort.StringSlice(x) of a copy, a named slice type's, which the survey does not generate",
+		"go/sort.Float64SliceOf":      "the conversion sort.Float64Slice(x) of a copy, a named slice type's, which the survey does not generate",
+		"go/sort/IntSlice.Values":     "the conversion back, []int(s), of a copy, which the survey does not generate",
+		"go/sort/StringSlice.Values":  "the conversion back, []string(s), of a copy, which the survey does not generate",
+		"go/sort/Float64Slice.Values": "the conversion back, []float64(s), of a copy, which the survey does not generate",
+		"go/sort.Search":              "a callback during the call (ADR 0143): the survey generates no function-typed parameter",
+		"go/sort.Find":                "a callback during the call (ADR 0143): the survey generates no function-typed parameter",
 	}, nil, nil},
 	{"go", "targets/go", "math/rand/v2.oro", []string{"go/math/rand/v2", "go/math/rand/v2/Rand", "go/math/rand/v2/PCG", "go/math/rand/v2/ChaCha8"}, nil, true, nil, nil, nil},
 	{"go", "targets/go", "crypto/md5.oro", []string{"go/crypto/md5"}, nil, false, nil, nil, nil},
@@ -2730,9 +2746,9 @@ func TestAPackageOfVariablesIsChecked(t *testing.T) {
 // checks at the program's assignment and this check cannot.
 func agreeVariable(module, name string, h emit.Prim, goType string, hres func(string) string) error {
 	pkg := strings.TrimPrefix(module, "go/")
-	base := pkg
-	if i := strings.LastIndex(pkg, "/"); i >= 0 {
-		base = pkg[i+1:]
+	base := goName(pkg) // a major version's is the element before it (hostforms_test.go)
+	if err := ofAnotherVersion(module, name, h); err != nil {
+		return err
 	}
 	switch {
 	case len(h.Args) != 0:
@@ -2856,6 +2872,10 @@ func agreeInterface(word core.Word, module string, hand map[string]emit.Prim, hr
 			continue
 		}
 		h := hand[n]
+		if err := ofAnotherVersion(module, n, h); err != nil {
+			errs = append(errs, err)
+			continue
+		}
 		g.Import = h.Import
 		// A METHOD WITH NO RESULT is a statement, whose value in the language is
 		// its receiver handed on (strings.Builder's Reset), as a restriction's
@@ -3050,10 +3070,7 @@ func manifestInterfaces() map[string]emit.Prim {
 					continue
 				}
 				pkg, typ, meth := m[1], m[2], m[3]
-				base := pkg
-				if i := strings.LastIndex(pkg, "/"); i >= 0 {
-					base = pkg[i+1:]
-				}
+				base := goName(pkg)
 				p := emit.Prim{Name: meth, Form: "%s." + meth + "("}
 				p.Args = []string{base + "." + typ}
 				// A type of the interface's own package is written unqualified
@@ -3195,6 +3212,9 @@ func goToHand(t string) string {
 	}
 	if strings.Contains(t, ".") && !strings.ContainsAny(t, "[]*(") {
 		return t // a named host type, as the realization spells it
+	}
+	if p, ok := foreignPointer(t); ok { // hostforms_test.go
+		return p
 	}
 	if e, ok := strings.CutPrefix(t, "[]"); ok {
 		if r := goToHand(e); !strings.HasPrefix(r, "unreadable ") {
@@ -3367,6 +3387,8 @@ func agreeOne(word core.Word, name string, h, g emit.Prim, hres, gres func(strin
 		inner := gres
 		gres = func(t string) string { return strings.ReplaceAll(inner(t), base+".", parent+".") }
 	}
+	// AN INTERNAL PACKAGE'S TYPE is read by the exported alias of it that a program can write (internalalias_test.go)
+	hres, gres = internalAs(hres), internalAs(gres)
 	if err, applies := freshReceiver(word, name, h, g, hres, gres); applies {
 		return err
 	}

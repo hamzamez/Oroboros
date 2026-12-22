@@ -1,0 +1,111 @@
+// the declarations of go/encoding/json that are new in golib-encoding-2026-12-22, and every one of go/encoding/json/v2: golib_json_test.go compares what it prints with Go's
+use go
+use go/bytes
+use go/bytes/Buffer
+use go/encoding/json
+use go/encoding/json/jsontext
+use go/encoding/json/jsontext/Decoder
+use go/encoding/json/jsontext/Kind
+use go/encoding/json/jsontext/Pointer
+use go/encoding/json/jsontext/Value
+use go/encoding/json/MarshalerError
+use go/encoding/json/InvalidUnmarshalError
+use go/encoding/json/InvalidUTF8Error
+use go/encoding/json/Number
+use go/encoding/json/SyntaxError
+use go/encoding/json/UnmarshalFieldError
+use go/encoding/json/UnmarshalTypeError
+use go/encoding/json/UnsupportedTypeError
+use go/encoding/json/UnsupportedValueError
+use go/encoding/json/v2
+use go/encoding/json/v2/MarshalerTo
+use go/encoding/json/v2/SemanticError
+use go/errors
+use go/fmt
+use go/math
+use go/strings
+use result
+
+fn ok?(r) { case r { result.'ok(u) -> true; result.'err(e) -> false } }
+fn show(r) { case r { result.'ok(b) -> { fmt.Println(go.string_of_bytes(b)); () }; result.'err(e) -> { fmt.Println("error:", e); () } } }
+
+fn whatis(r) {
+    case r {
+        result.'ok(u) -> { fmt.Println("no error"); () }
+        result.'err(e) -> {
+            case errors.AsType(json.SyntaxError)(e) { 'some(s) -> { fmt.Println("syntax", SyntaxError.Offset(s), SyntaxError.Error(s)); () }; 'none -> () }
+            case errors.AsType(json.UnmarshalTypeError)(e) {
+                'some(s) -> {
+                    fmt.Println("type", UnmarshalTypeError.Offset(s), UnmarshalTypeError.Value(s), UnmarshalTypeError.Struct(s), UnmarshalTypeError.Field(s), UnmarshalTypeError.Error(s),
+                        case UnmarshalTypeError.Unwrap(s) { 'some(u) -> fmt.Sprint(u); 'none -> "" })
+                    ()
+                }
+                'none -> ()
+            }
+            case errors.AsType(json.UnsupportedValueError)(e) { 'some(s) -> { fmt.Println("value", UnsupportedValueError.Str(s), UnsupportedValueError.Error(s)); () }; 'none -> () }
+            case errors.AsType(json.UnsupportedTypeError)(e) { 'some(s) -> { fmt.Println("unsupported", UnsupportedTypeError.Error(s)); () }; 'none -> () }
+            case errors.AsType(json.InvalidUnmarshalError)(e) { 'some(s) -> { fmt.Println("place", InvalidUnmarshalError.Error(s)); () }; 'none -> () }
+            case errors.AsType(json.MarshalerError)(e) { 'some(s) -> { fmt.Println("marshaler", MarshalerError.Error(s), case MarshalerError.Unwrap(s) { 'some(u) -> fmt.Sprint(u); 'none -> "" }); () }; 'none -> () }
+            case errors.AsType(json.UnmarshalFieldError)(e) { 'some(s) -> { fmt.Println("field", UnmarshalFieldError.Key(s), UnmarshalFieldError.Error(s)); () }; 'none -> () }
+            case errors.AsType(json.InvalidUTF8Error)(e) { 'some(s) -> { fmt.Println("utf8", InvalidUTF8Error.S(s), InvalidUTF8Error.Error(s)); () }; 'none -> () }
+            case errors.AsType(v2.SemanticError)(e) {
+                'some(s) -> {
+                    fmt.Println("semantic", SemanticError.ByteOffset(s), Pointer.String(SemanticError.JSONPointer(s)), Kind.String(SemanticError.JSONKind(s)), Value.String(SemanticError.JSONValue(s)),
+                        case SemanticError.Unwrap(s) { 'some(u) -> fmt.Sprint(u); 'none -> "" }, SemanticError.Error(s))
+                    ()
+                }
+                'none -> ()
+            }
+        }
+    }
+}
+
+fn number(s) {
+    n = json.NumberOf(s)
+    case Number.Float64(n) { result.'ok(f) -> { fmt.Println(f); () }; result.'err(e) -> { fmt.Println(e); () } }
+}
+
+export fn main() {
+    b = go.bytes_of_string("{\"x\": [1, 2,]}")
+    (v, r) = json.Unmarshal(b, out go.Value)
+    whatis(r)
+    (i, q) = json.Unmarshal(go.bytes_of_string("\"abc\""), out Int)
+    whatis(q)
+    case json.Marshal(math.Inf(1)) { result.'ok(x) -> (); result.'err(e) -> whatis(result.'err(e)) }
+    case json.Marshal(jsontext.ValueOf(go.bytes_of_string("[1"))) { result.'ok(x) -> (); result.'err(e) -> whatis(result.'err(e)) }
+    number("1.5")
+    number("1e999")
+    w = bytes.NewBufferString("")
+    d = jsontext.NewDecoder(strings.NewReader("-12.50 3"))
+    e = jsontext.NewEncoder(w)
+    (n, z) = v2.UnmarshalDecode(d, out json.Number)
+    fmt.Println(ok?(z), Number.String(n), ok?(Number.MarshalJSONTo(n, e)), ok?(MarshalerTo.MarshalJSONTo(n, e)))
+    fmt.Println(Buffer.String(w))
+
+    m = go.make_fields()
+    go.set_field(m, "b", go.ints(array { 1, 2 }))
+    go.set_field(m, "a", 7)
+    go.set_field(m, "s", "<\u{2028}>")
+    show(json.Marshal(m))
+    show(v2.Marshal(m, v2.Deterministic(true)))
+    show(v2.Marshal(m, json.DefaultOptionsV1()))
+    show(v2.Marshal(m, v2.JoinOptions(json.DefaultOptionsV1(), v2.DefaultOptionsV2(), v2.Deterministic(true), jsontext.Multiline(true))))
+    show(v2.Marshal(m, v2.Deterministic(true), v2.StringifyNumbers(true), v2.FormatNilMapAsNull(true), v2.FormatNilSliceAsNull(true), v2.OmitZeroStructFields(true),
+        v2.MatchCaseInsensitiveNames(true), v2.RejectUnknownMembers(true)))
+    show(v2.Marshal(go.bytes(array { 1, 2 }), json.FormatByteArrayAsArray(true), json.FormatBytesWithLegacySemantics(true), json.CallMethodsWithLegacySemantics(true),
+        json.FormatDurationAsNano(true), json.MatchCaseSensitiveDelimiter(true), json.MergeWithLegacySemantics(true), json.OmitEmptyWithLegacySemantics(true),
+        json.ParseBytesWithLooseRFC4648(true), json.ParseTimeWithLooseRFC3339(true), json.ReportErrorsWithLegacySemantics(true), json.StringifyWithLegacySemantics(true),
+        json.UnmarshalArrayFromAnyLength(true)))
+    o = bytes.NewBufferString("")
+    fmt.Println(ok?(v2.MarshalWrite(o, m, v2.Deterministic(true))), ok?(v2.MarshalEncode(jsontext.NewEncoder(o), 5)))
+    fmt.Println(Buffer.String(o))
+    (j, a) = v2.Unmarshal(go.bytes_of_string("12"), out Int)
+    (k, c) = v2.UnmarshalRead(strings.NewReader(" [1, true] "), out go.Value)
+    p = jsontext.NewDecoder(strings.NewReader("1 \"two\" \"three\""))
+    (l, f) = v2.UnmarshalDecode(p, out Int)
+    (s, g) = v2.UnmarshalDecode(p, out go.bytestring)
+    fmt.Println(j, ok?(a), k, ok?(c), l, ok?(f), s, ok?(g))
+    (t, h) = v2.UnmarshalDecode(p, out Int)
+    whatis(h)
+    fmt.Println(v2.ErrUnknownName())
+}

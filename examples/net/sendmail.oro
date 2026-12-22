@@ -1,0 +1,94 @@
+// sendmail HOST:PORT FROM TO… < MESSAGE: gives a message to a mail server, for every recipient the server takes, and says which it did not.
+// The status is 0 when all were taken, 1 when some were not or none could be, 2 for a command line that is none.
+//
+// WHY NOT net/smtp's SendMail. It stops at the first recipient refused, so one bad address keeps the message from everyone. A refused RCPT
+// leaves the server's state as it was (RFC 5321 §3.3, targets/go/net/smtp.oro), so the transaction is over the recipients accepted, and this
+// program folds over them: accepted ∈ ℕ, and the message is sent iff accepted > 0.
+//
+// THE SIZE IS ASKED BEFORE (RFC 1870): a server that announces SIZE n refuses a longer message only after it was sent whole, so it is
+// refused here first; n = 0 announces no limit.
+//
+// SMTP_USER and SMTP_PASSWORD, where both are set, authenticate it. Go's PlainAuth sends the password to localhost or over TLS alone.
+use go
+use go/os as gos
+use go/fmt
+use go/io
+use go/io/WriteCloser
+use go/net
+use go/net/smtp
+use go/net/smtp/Client
+use go/strconv
+use result
+
+fn say(what, why) { ignore(fmt.Fprintln(gos.Stderr(), "sendmail:", what, why)); 1 }
+
+no_limit = 2^63 - 1
+
+// how many bytes the server takes, none said being the top of the lengths
+fn limit(c) {
+    (has, param) = Client.Extension(c, "SIZE")
+    (n, e) = strconv.Atoi(param)
+    case e { result.'ok(u) -> if has && n > 0 { n } else { no_limit }; result.'err(x) -> no_limit }
+}
+
+fn login(c, host) {
+    (user, a) = gos.LookupEnv("SMTP_USER")
+    (password, b) = gos.LookupEnv("SMTP_PASSWORD")
+    if a && b { Client.Auth(c, smtp.PlainAuth("", user, password, host)) } else { result.'ok(()) }
+}
+
+// how many recipients the server took
+fn recipients(c, av) {
+    loop i = 3, n = 0 {
+        i >= len(av) -> n
+        else -> case Client.Rcpt(c, av[i]) {
+            result.'ok(u) -> again(i + 1, n + 1)
+            result.'err(e) -> { ignore(say(av[i], e)); again(i + 1, n) }
+        }
+    }
+}
+
+fn send(c, host, from, av, msg) {
+    try result.'ok(u) = login(c, host), result.'ok(v) = Client.Mail(c, from) {
+        n = recipients(c, av)
+        if n == 0 { result.'ok(0) } else {
+            try result.'ok(w) = Client.Data(c) {
+                (k, e) = WriteCloser.Write(w, msg)
+                try result.'ok(x) = e, result.'ok(y) = WriteCloser.Close(w) { result.'ok(n) }
+            }
+        }
+    }
+}
+
+export fn main() {
+    av = gos.Args()
+    status = if len(av) < 4 { ignore(fmt.Fprintln(gos.Stderr(), "usage: sendmail HOST:PORT FROM TO...")); 2 } else {
+        (msg, e) = io.ReadAll(gos.Stdin())
+        case e {
+            result.'err(x) -> say("the message:", x)
+            result.'ok(u) -> case net.SplitHostPort(av[1]) {
+                result.'err(x) -> say("the server:", x)
+                result.'ok(p) -> case smtp.Dial(av[1]) {
+                    result.'err(x) -> say("the server:", x)
+                    result.'ok(c) -> {
+                        (host, port) = p
+                        most = limit(c)
+                        s = if len(msg) > most { say("the message is longer than the server takes:", most) } else {
+                            case send(c, host, av[2], av, msg) {
+                                result.'err(x) -> say("not sent:", x)
+                                result.'ok(n) -> {
+                                    fmt.Printf("sent to %d of %d\n", n, len(av) - 3)
+                                    if n == len(av) - 3 { 0 } else { 1 }
+                                }
+                            }
+                        }
+                        ignore(Client.Quit(c))
+                        ignore(Client.Close(c))
+                        s
+                    }
+                }
+            }
+        }
+    }
+    gos.Exit(status)
+}

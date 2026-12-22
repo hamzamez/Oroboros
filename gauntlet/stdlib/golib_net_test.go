@@ -70,6 +70,11 @@ func init() {
 	}
 	handDeclared = append(handDeclared, handEntry{host: "go", dir: "targets/go", generated: "net.oro", modules: modules, partial: true, exempt: n,
 		ifaces: []string{"go/net/Addr", "go/net/Conn", "go/net/PacketConn", "go/net/Listener", "go/net/Error"}})
+
+	handDeclared = append(handDeclared, handEntry{host: "go", dir: "targets/go", generated: "net/smtp.oro",
+		modules: []string{"go/net/smtp", "go/net/smtp/Client"}, partial: true,
+		exempt: map[string]string{"go/net/smtp.NewServerInfo": "a *ServerInfo of its fields, what Auth.Start takes: the survey's literal is the value"},
+		ifaces: []string{"go/net/smtp/Auth"}})
 }
 
 // axiomsProgram is a Go package that assigns a value of each set to each set an axiom says it lies in, `var _ io.Reader = *new(*net.TCPConn)`:
@@ -148,7 +153,7 @@ func TestEveryAxiomOfTheHandLayerIsGos(t *testing.T) {
 }
 
 // netTemplates is the modules golib-net-2026-12-22 declared, by the package each is under.
-var netTemplates = []string{"go/context", "go/net", "go/net/url", "go/net/netip"}
+var netTemplates = []string{"go/context", "go/net", "go/net/url", "go/net/netip", "go/net/smtp"}
 
 // templateCheck is a Go function that is one declaration: its parameters the declaration's sets as Go spells them, its body the template,
 // each result assigned at the set the declaration gives it, or converted to int where that is a range. "" where a set has no spelling

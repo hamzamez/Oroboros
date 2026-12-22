@@ -3,9 +3,11 @@ package build
 import (
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"syscall"
 	"testing"
+	"time"
 	"unsafe"
 )
 
@@ -39,6 +41,15 @@ func inOwnStation(t *testing.T, exe string) {
 		}
 		return r
 	}
+	// A CLIPBOARD IS HELD BY A THREAD, and a thread is on one desktop: a goroutine moved to another thread held nothing, or was on the person's desktop still. One thread, on the desktop made below.
+	runtime.LockOSThread()
+	// ONE RUN AT A TIME: an unnamed station is named by Windows for the logon, `Service-0x0-…$`, so two runs of this test are in one (eight at once read each other's text), and naming one takes an administrator.
+	mutex, _ := syscall.UTF16PtrFromString(`Local\oroboros-clipboard-test`)
+	turn := call(kernel, "CreateMutexW", 0, 0, uintptr(unsafe.Pointer(mutex)))
+	if r, _, _ := kernel.NewProc("WaitForSingleObject").Call(turn, 60000); r != 0 && r != 0x80 /* WAIT_ABANDONED, its holder ended */ {
+		t.Fatalf("another run of this test has the station: %#x", r)
+	}
+	defer kernel.NewProc("ReleaseMutex").Call(turn)
 	const all = 0x37F // WINSTA_ALL_ACCESS
 	station := call(user, "CreateWindowStationW", 0, 0, all, 0)
 	call(user, "SetProcessWindowStation", station)
@@ -51,11 +62,19 @@ func inOwnStation(t *testing.T, exe string) {
 		t.Fatalf("the station is %q, and a clipboard there may be the person's: nothing was read or written", name)
 	}
 	desk, _ := syscall.UTF16PtrFromString("oroboros")
-	call(user, "CreateDesktopW", uintptr(unsafe.Pointer(desk)), 0, 0, 0, 0x10000000 /* GENERIC_ALL */, 0)
+	call(user, "SetThreadDesktop", call(user, "CreateDesktopW", uintptr(unsafe.Pointer(desk)), 0, 0, 0, 0x10000000 /* GENERIC_ALL */, 0))
 
 	put := func(text string) {
 		t.Helper()
-		call(user, "OpenClipboard", 0)
+		// refused while another has it open (OpenClipboard, learn.microsoft.com), as another program of the logon's station may for a moment: the check met it once, `Access is denied`
+		for tries := 0; ; tries++ {
+			if r, _, err := user.NewProc("OpenClipboard").Call(0); r != 0 {
+				break
+			} else if err != syscall.ERROR_ACCESS_DENIED || tries == 200 {
+				t.Fatalf("OpenClipboard: %v, asked %d times", err, tries+1)
+			}
+			time.Sleep(10 * time.Millisecond)
+		}
 		call(user, "EmptyClipboard")
 		if text != "" {
 			b := append([]byte(text), 0)

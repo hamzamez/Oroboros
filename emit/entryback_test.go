@@ -36,13 +36,13 @@ func TestAnEntrysLentBufferIsHandedBackInItsSet(t *testing.T) {
 		goBuilds(t, map[string]string{"f": code})
 	}
 	eval.PlantEntryBackUndeclared = true
-	if _, err := compiledCode(t, "go", bytesUnit); err == nil || !strings.Contains(err.Error(), "Theorem D′") {
+	if _, err := compiledCode(t, "go", bytesUnit); err == nil || !strings.Contains(err.Error(), "one table is held in two ways") {
 		t.Errorf("with what is handed back undeclared the bytes should be one class fixed two ways again, so the test sees the rule: %v", err)
 	}
 	eval.PlantEntryBackUndeclared = false
 	ir.PlantBoundaryTableUnasked = true
 	defer func() { ir.PlantBoundaryTableUnasked = false }()
-	if code, err := compiledCode(t, "go", zPrimed); err == nil && !strings.Contains(code, "v0[0] = 1") || err != nil && !strings.Contains(err.Error(), "Theorem D′") {
+	if code, err := compiledCode(t, "go", zPrimed); err == nil && !strings.Contains(code, "v0[0] = 1") || err != nil && !strings.Contains(err.Error(), "one table is held in two ways") {
 		t.Errorf("with a boundary's ℤ table asking nothing, no rung: want the store left the word's or a refusal, so the test sees the rule:\n%s", code)
 	}
 }

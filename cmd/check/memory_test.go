@@ -65,7 +65,7 @@ const memoryHelperEnv = "ORO_MEMORY_HELPER"
 
 // TestMemoryHelper is not a test: the process TestTheCheckEndsPastItsMemory
 // starts in a job under a watch ("cap"), under one that begins when the cap was reached ("late"), or in none ("nocap"), and the child
-// that process starts, which takes 512 MB in steps.
+// that process starts, which takes 1 GB in steps.
 func TestMemoryHelper(t *testing.T) {
 	switch os.Getenv(memoryHelperEnv) {
 	case "cap", "nocap":
@@ -83,25 +83,20 @@ func TestMemoryHelper(t *testing.T) {
 		if err := limitSelf(256<<20, true); err != nil {
 			t.Fatal(err)
 		}
-		// this process's own room, committed before the child takes the rest: held by the collector once it is garbage
-		room := make([]byte, 48<<20)
-		for j := 0; j < len(room); j += 4096 {
-			room[j] = 1
-		}
-		runtime.KeepAlive(room)
-		room = nil
-		runtime.GC()
-		ctx, cancel := context.WithTimeout(context.Background(), 8*time.Second)
-		defer cancel()
-		cmd := exec.CommandContext(ctx, os.Args[0], "-test.run=^TestMemoryHelper$")
+		cmd := exec.Command(os.Args[0], "-test.run=^TestMemoryHelper$")
 		cmd.Env = append(os.Environ(), memoryHelperEnv+"=child")
-		_ = cmd.Run()
-		go watchMemory(256<<20, nil, nil)
-		time.Sleep(5 * time.Second)
-		os.Stdout.WriteString("not ended\n")
+		time.AfterFunc(20*time.Second, func() { os.Stdout.WriteString("not ended\n"); os.Exit(0) })
+		if err := cmd.Start(); err != nil {
+			t.Fatal(err)
+		}
+		for peakMemory() < 256<<20 { // the look comes some time after the budget was passed
+			time.Sleep(50 * time.Millisecond)
+		}
+		time.Sleep(300 * time.Millisecond)
+		watchMemory(256<<20, nil, nil) // on this goroutine: another's stack is memory, which the watch has yet to free
 	case "child":
 		var held [][]byte
-		for i := 0; i < 64; i++ {
+		for i := 0; i < 128; i++ {
 			b := make([]byte, 8<<20)
 			for j := 0; j < len(b); j += 4096 {
 				b[j] = 1
@@ -115,7 +110,7 @@ func TestMemoryHelper(t *testing.T) {
 }
 
 // THE CHECK ENDS PAST ITS MEMORY, and what it started with it: a watched process
-// with a budget of 256 MB starts a child that takes 512 MB; it ends saying so,
+// with a budget of 256 MB starts a child that takes 1 GB; it ends saying so,
 // and the child does not finish. Planted: no job and no watch, and it does.
 func TestTheCheckEndsPastItsMemory(t *testing.T) {
 	if runtime.GOOS != "windows" {
@@ -130,7 +125,7 @@ func TestTheCheckEndsPastItsMemory(t *testing.T) {
 		return string(out), err
 	}
 	if out, err := try("cap"); err == nil || strings.Contains(out, "allocated all") || !strings.Contains(out, "it may use: ended") {
-		t.Errorf("a child took 512 MB under a budget of 256, or the process ended otherwise (%v):\n%.300s", err, out)
+		t.Errorf("a child took 1 GB under a budget of 256, or the process ended otherwise (%v):\n%.300s", err, out)
 	}
 	if out, err := try("late"); err == nil || strings.Contains(out, "not ended") || !strings.Contains(out, "may hang: ended") {
 		t.Errorf("the cap was reached with nothing looking, and the process went on (%v):\n%.300s", err, out)

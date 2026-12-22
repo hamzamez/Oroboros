@@ -13,6 +13,8 @@ import (
 )
 
 var (
+	virtualAlloc              = kernel32.NewProc("VirtualAlloc")
+	virtualFree               = kernel32.NewProc("VirtualFree")
 	globalMemoryStatusEx      = kernel32.NewProc("GlobalMemoryStatusEx")
 	createJobObject           = kernel32.NewProc("CreateJobObjectW")
 	setInformationJobObject   = kernel32.NewProc("SetInformationJobObject")
@@ -62,14 +64,15 @@ const (
 // theJob is the check's job, open until the process ends, which ends the job.
 var theJob uintptr
 
-// limitSelf puts this process in a new job whose committed memory is at most
-// cap bytes and whose processes end with it.
-func limitSelf(cap uint64, lowPriority bool) error {
+// limitSelf puts this process in a new job whose processes end with it and whose committed memory is at most budget and a margin.
+//
+// THE CAP IS ABOVE THE BUDGET, so that the watch sees the budget passed before a process is refused memory, this one among them. At one number a refusal could come and not be seen: a runtime asks for some megabytes at a time, and is refused them with the peak short of the cap by as many.
+func limitSelf(budget uint64, lowPriority bool) error {
 	h, _, e := createJobObject.Call(0, 0)
 	if h == 0 {
 		return fmt.Errorf("CreateJobObject: %v", e)
 	}
-	l := jobLimits{flags: limitJobMemory | limitKillOnClose, jobMemory: uintptr(cap)}
+	l := jobLimits{flags: limitJobMemory | limitKillOnClose, jobMemory: uintptr(budget + capMargin)}
 	if lowPriority {
 		l.flags |= limitPriority
 		l.priorityClass = belowNormal
@@ -85,7 +88,29 @@ func limitSelf(cap uint64, lowPriority bool) error {
 		return fmt.Errorf("AssignProcessToJobObject: %v", e)
 	}
 	theJob = h
+	reserve, _, _ = virtualAlloc.Call(0, reserveSize, memCommit|memReserve, pageReadWrite)
 	return nil
+}
+
+// THE CHECK KEEPS ROOM TO END IN. Its job's cap is its own too, and at the cap Go's runtime is refused 8 KB for a goroutine's stack, says "out of memory" and may hang there, the verdict unsaid (bigcompile-2026-12-22): the watch that would end it could not begin.
+// The room is committed outside Go's heap, whose garbage the runtime gives back to the system in its own time, and the watch frees it before anything else where the cap was reached.
+var reserve uintptr
+
+const (
+	reserveSize   = 32 << 20
+	capMargin     = 256 << 20
+	memCommit     = 0x1000
+	memReserve    = 0x2000
+	memRelease    = 0x8000
+	pageReadWrite = 4
+)
+
+// freeReserve gives the room back, once.
+func freeReserve() {
+	if reserve != 0 {
+		virtualFree.Call(reserve, 0, memRelease)
+		reserve = 0
+	}
 }
 
 // jobMemory is what the job's processes have committed now

@@ -21,3 +21,6 @@ func jobProcesses() map[string]holder { return nil }
 func peakMemory() uint64 { return 0 }
 
 func stopTree(p *os.Process) { _ = p.Kill() }
+
+// freeReserve frees nothing: there is no cap to keep room under.
+func freeReserve() {}

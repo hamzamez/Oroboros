@@ -264,6 +264,7 @@ func watchMemory(l uint64, p *pool, y *yielder) {
 		// THE CAP WAS REACHED, between two looks: a process may have been refused memory, and one that was may die or hang, so no verdict from here on
 		// is worth its wait. A check from scratch waited 40 minutes for two (stdmerge-2026-12-22).
 		if peak := peakMemory(); peak > l-l/200 {
+			freeReserve()
 			fmt.Printf("check: it and what it started reached %.1f GB, the most it may use, and what is refused memory may hang: ended (cmd/check/memory.go)\n   %s\n",
 				float64(peak)/gigabyte, holders(jobProcesses()))
 			os.Exit(1)

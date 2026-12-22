@@ -197,7 +197,7 @@ func (p *printer) hostTy(t string) string {
 	for _, n := range emit.TypeNames(t) {
 		if imp := emit.HostPackage(n); imp != "" {
 			if q := p.tg.Types[n]; strings.Contains(q, ".") {
-				p.tyImps[strings.TrimLeft(q[:strings.Index(q, ".")], "*[]")] = imp
+				p.tyImps[p.tg.GoMark(imp)] = imp
 			}
 		}
 	}
@@ -217,7 +217,7 @@ func (p *printer) hostTy(t string) string {
 		return "[]uint64" // two digits a position (double.go)
 	}
 	if strings.HasPrefix(t, "array ") {
-		return p.tg.HostType(t)
+		return p.hostType(t)
 	}
 	if _, _, ok := core.IntRangeBig(t); ok {
 		return p.tg.HostType(p.tg.ValueType(t))
@@ -237,7 +237,36 @@ func (p *printer) hostTy(t string) string {
 	if k, v, ok := core.MapTypes(t); ok && core.IsProd(v) {
 		return "map[" + p.hostTy(k) + "]" + p.hostTy(v)
 	}
-	return p.tg.HostType(t)
+	return p.hostType(t)
+}
+
+// hostType is the target's spelling of t, each package in it a reference to its path (emit.GoMark).
+func (p *printer) hostType(t string) string {
+	var paths []string
+	for _, n := range emit.TypeNames(t) {
+		if imp := emit.HostPackage(n); imp != "" && strings.Contains(p.tg.Types[n], ".") {
+			paths = append(paths, imp)
+		}
+	}
+	return p.references(p.tg.HostType(t), paths)
+}
+
+// form is a host operation's template, each package in it a reference to its path.
+func (p *printer) form(q emit.Prim) string {
+	paths := append([]string{}, q.Externs...)
+	paths = append(paths, q.TypeImports...)
+	if q.Import != "" {
+		paths = append(paths, q.Import)
+	}
+	return p.references(q.Form, paths)
+}
+
+func (p *printer) references(text string, paths []string) string {
+	out, ok := p.tg.GoReferences(text, paths)
+	if !ok {
+		p.fail("%s names two packages of one name, %s, and does not say which each is", text, strings.Join(paths, " and "))
+	}
+	return out
 }
 
 func (p *printer) typeOf(v ir.V) string { return p.hostTy(p.f.Types[v]) }
@@ -254,7 +283,7 @@ func (p *printer) storage(tab ir.V) (string, bool) {
 		return "", false
 	}
 	if _, _, ok := core.IntRangeBig(e); !ok {
-		return p.tg.HostType(e), false
+		return p.hostType(e), false
 	}
 	h := p.tg.HostType(e)
 	return h, h != p.tg.HostType("int")
@@ -1027,13 +1056,14 @@ func (p *printer) call(s *ir.Stmt) {
 		return
 	}
 	p.importsOf(q)
-	expr := emit.Fill(q.Form, p.callRefs(s.Args)...)
+	written := p.form(q)
+	expr := emit.Fill(written, p.callRefs(s.Args)...)
 	// GO'S OWN VARIADIC CALL for a list written at the call (variadicWords):
 	// the elements in the spread's place, `f(x, a, b)` for `f(x, []T{a, b}...)`.
 	if q.Variadic && len(s.Args) > 0 && p.words[s.Args[len(s.Args)-1]] != nil {
 		lit := p.words[s.Args[len(s.Args)-1]]
 		refs := p.refs(s.Args[:len(s.Args)-1])
-		form := q.Form
+		form := written
 		if elems := p.elements(lit); len(elems) > 0 {
 			form = strings.Replace(form, "%s...", "%s", 1)
 			refs = append(refs, strings.Join(elems, ", "))
@@ -1427,7 +1457,7 @@ func (p *printer) Call(s *ir.Stmt, args []string) string {
 		return "" // received and sliced, in a statement: Go slices no call's result (call)
 	}
 	p.importsOf(q)
-	e := "(" + emit.Fill(q.Form, args...) + ")"
+	e := "(" + emit.Fill(p.form(q), args...) + ")"
 	if scalarRange(q.Result) {
 		e = p.tg.HostType("int") + e
 	}

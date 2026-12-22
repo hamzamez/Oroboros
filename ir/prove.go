@@ -668,6 +668,24 @@ func (x *prover) valueName(v V) string {
 		return x.lin(v).String()
 	}
 	v = x.rep(v)
+	n := x.madeName(v)
+	if n == "" {
+		n = fmt.Sprintf("v%d", v)
+	} else if PlantMadeObjectTimeless {
+		return n
+	}
+	// HOWEVER IT IS NAMED, an object is named as it is there: by the value it is, or by what made it (epoch.go)
+	if x.object(v) {
+		return n + x.stateOf(v)
+	}
+	return n
+}
+
+// PlantMadeObjectTimeless names an object by what made it alone, a pure call or a table's element, whatever changed it since, as before (TestAnObjectNamedByWhatMadeItHasItsState).
+var PlantMadeObjectTimeless bool
+
+// madeName names a value by what makes it, two made alike one name; "" where nothing says more than which value it is.
+func (x *prover) madeName(v V) string {
 	if s := x.def[v]; s != nil {
 		switch {
 		case s.Op == OConst:
@@ -681,13 +699,7 @@ func (x *prover) valueName(v V) string {
 			return s.Name + "(" + x.names(s.Args) + ")"
 		}
 	}
-	if n := x.congruent(v); n != "" {
-		return n
-	}
-	if x.object(v) {
-		return x.asItIs(v)
-	}
-	return fmt.Sprintf("v%d", v)
+	return x.congruent(v)
 }
 
 // codomain is what a host's pure function gives, read of its symbol in a claim. A pure f : A → R with R not empty has a total extension into R,

@@ -104,9 +104,9 @@ func (m *sweepMemo) recall(key string, files [3]string) (outcome, bool) {
 	return e.Outcome, true
 }
 
-// store keeps a run's outcome and files under key.
+// store keeps a run's outcome and files under key; a run that died has none to keep.
 func (m *sweepMemo) store(key string, o outcome, files [3]string) {
-	if m == nil {
+	if m == nil || o.Died {
 		return
 	}
 	at := filepath.Join(m.dir, key)

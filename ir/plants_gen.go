@@ -4,7 +4,7 @@ package ir
 
 import "github.com/hamzamez/oroboros/core"
 
-// 653 planted faults, registered so that a memo can key on the active ones.
+// 657 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("ir", map[string]any{
 		"PlantAStoreIsNoVersion":            &PlantAStoreIsNoVersion,
@@ -40,7 +40,9 @@ func init() {
 		"PlantBitClaimOpaque":               &PlantBitClaimOpaque,
 		"PlantBitStepUnread":                &PlantBitStepUnread,
 		"PlantBitTermsApart":                &PlantBitTermsApart,
+		"PlantBitsIncongruent":              &PlantBitsIncongruent,
 		"PlantBitsNotTheLanguages":          &PlantBitsNotTheLanguages,
+		"PlantBitsOneNumber":                &PlantBitsOneNumber,
 		"PlantBodyKeyNoParams":              &PlantBodyKeyNoParams,
 		"PlantBodyKeyNoZone":                &PlantBodyKeyNoZone,
 		"PlantBodyMemoOff":                  &PlantBodyMemoOff,
@@ -265,6 +267,7 @@ func init() {
 		"PlantLastProductIsTheLargest":      &PlantLastProductIsTheLargest,
 		"PlantLatentCallPruned":             &PlantLatentCallPruned,
 		"PlantLaterKnown":                   &PlantLaterKnown,
+		"PlantLawPastItsSets":               &PlantLawPastItsSets,
 		"PlantLawsAnywhere":                 &PlantLawsAnywhere,
 		"PlantLayoutRenumbered":             &PlantLayoutRenumbered,
 		"PlantLcmAsMax":                     &PlantLcmAsMax,
@@ -649,6 +652,7 @@ func init() {
 		"PlantWrapMadeExact":                &PlantWrapMadeExact,
 		"PlantWrapUnstated":                 &PlantWrapUnstated,
 		"PlantWritesNoBranch":               &PlantWritesNoBranch,
+		"PlantXorQuantified":                &PlantXorQuantified,
 		"PlantYieldThroughBranch":           &PlantYieldThroughBranch,
 		"PlantZeroAnyEmpty":                 &PlantZeroAnyEmpty,
 		"PlantZeroFillNil":                  &PlantZeroFillNil,

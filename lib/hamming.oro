@@ -1,0 +1,29 @@
+// THE DIGITS OF A NATURAL NUMBER IN BASE 2, AS SETS (bits-research §1): x's is {i : digit i of x is 1}, x ⊕ y's the symmetric difference, and how many it has is how far apart x and y are.
+//
+// apart IS A METRIC on the n lowest digits, the Hamming distance: it is 0 of a number and itself, the same from either side, and no longer by way of a third, which is `triangle`. So what is far from p by much more than x is is far from x,
+// and need not be looked at: a search among neighbours stands on that one law.
+
+// how many of the n lowest digits are 1
+pub spec weight(n ∈ Nat, x ∈ Nat) (Int) { if n <= 0 { 0 } else { x % 2 + weight(n - 1, x / 2) } }
+
+// in how many of the n lowest digits x and y differ
+pub spec apart(n ∈ Nat, x ∈ Nat, y ∈ Nat) (Int) {
+    if n <= 0 { 0 } else { (if x % 2 == y % 2 { 0 } else { 1 }) + apart(n - 1, x / 2, y / 2) }
+}
+
+pub lemma least(n ∈ Nat, x ∈ Nat, y ∈ Nat) ensure 0 <= apart(n, x, y) && apart(n, x, y) <= n && apart(n, x, x) == 0 {
+    if n > 0 { assert least(n - 1, x / 2, y / 2) }
+}
+
+pub lemma mirror(n ∈ Nat, x ∈ Nat, y ∈ Nat) ensure apart(n, x, y) == apart(n, y, x) {
+    if n > 0 { assert mirror(n - 1, x / 2, y / 2) }
+}
+
+pub lemma triangle(n ∈ Nat, x ∈ Nat, y ∈ Nat, z ∈ Nat) ensure apart(n, x, z) <= apart(n, x, y) + apart(n, y, z) {
+    if n > 0 { assert triangle(n - 1, x / 2, y / 2, z / 2) }
+}
+
+// what a machine counts of x ⊕ y is their distance
+pub lemma differ(n ∈ Nat, x ∈ Nat, y ∈ Nat) ensure weight(n, x ⊕ y) == apart(n, x, y) {
+    if n > 0 { assert differ(n - 1, x / 2, y / 2) }
+}

@@ -59,6 +59,11 @@ func TestASortedTableHoldsWhatItWasGiven(t *testing.T) {
 		{"past the segment", of(part, "t[n] >= 5"), open},
 		{"what ties an element to its place", of(place, "t[1] >= 1 && t[0] == 0"), open},
 	})
+	often := "use go\nuse go/sort as gs\nuse sort\nexport fn f(a ∈ 0..9, b ∈ 0..9, x ∈ 0..9) (r ∈ Int) where a != x && b == x {\n    var c := array { a, b }\n    assert sort.count(c, 2, x) == 1\n    gs.Ints(c)\n    assert CLAIM\n    7\n}\n"
+	verdicts(t, []struct{ what, src, why string }{
+		{"each as often as before", of(often, "sort.count(c, 2, x) == 1"), ""},
+		{"more often than before", of(often, "sort.count(c, 2, x) == 2"), open},
+	})
 	said := func() int { // of members in sort.by's own proof, whose one fact of several variables is its comparator's order
 		was := ir.MembersSaid
 		if _, err := genGo(t, "use sort\nexport fn f(t ∈ Array(0..9)) (r ∈ 0..9) where len(t) > 0 {\n    s = sort.by(t, fn(x, y) { x - y })\n    s[0]\n}\n"); err != nil {

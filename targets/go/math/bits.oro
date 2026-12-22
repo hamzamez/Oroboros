@@ -44,6 +44,7 @@
 // several-result call). Go types `uint` apart from `uint64` though both hold U here,
 // and `uint32` apart from `int`; neither needs a closure (coercions-2026-11-27).
 module go/math/bits {
+    use hamming as digits
     // The size of Go's uint in bits, 64 on this target (ADR 0026), a constant
     // the survey does not generate.
     pub UintSize ∈ set { 64 } = host "bits.UintSize" import "math/bits"
@@ -90,7 +91,8 @@ module go/math/bits {
     pub fn OnesCount(x ∈ uint64) (0..64) pure {
         host expr "bits.OnesCount(uint(${x}))" import "math/bits"
     }
-    pub fn OnesCount64(x ∈ uint64) (0..64) pure {
+    // the Hamming weight, the language's own (lib/bits), so that of x ⊕ y is how far x is from y
+    pub fn OnesCount64(x ∈ uint64) (r ∈ 0..64) pure ensure r == digits.weight(64, x) {
         host expr "bits.OnesCount64(uint64(${x}))" import "math/bits"
     }
     pub fn OnesCount32(x ∈ uint32) (0..32) pure {

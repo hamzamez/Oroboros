@@ -39,8 +39,9 @@ type Expr struct {
 	L, R *Expr
 	Args []*Expr
 	Cond *Prop
-	// Spec is what the symbol is, where it is a program's spec (spec.go): nil for a host's function, of which nothing is said but its set
+	// Spec is what the symbol is, where it is a program's spec (spec.go): nil for a host's function, whose promise is Law
 	Spec *Spec
+	Law  *Law // a host function's promise of its value, nil where it makes none (spec.go)
 }
 
 // PropKind is a formula's former.

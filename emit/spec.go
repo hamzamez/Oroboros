@@ -2,6 +2,7 @@ package emit
 
 import (
 	"fmt"
+	"strings"
 
 	"github.com/hamzamez/oroboros/core"
 )
@@ -67,15 +68,16 @@ var PlantSpecNameBare bool
 // readSpecs reads every declaration's claims over specs: each name its module's or its import's, each spec in Bool its
 // equation. On the glued target, where another file's specs are there.
 func (tg *Target) readSpecs() error {
-	any := false
+	any, seen := false, map[string]map[string]string{}
 	for _, p := range tg.Prims.All() {
 		any = any || p.Spec
 	}
-	if !any {
-		return nil
-	}
 	uses := func(mod string) map[string]string {
+		if u, ok := seen[mod]; ok {
+			return u
+		}
 		u := map[string]string{}
+		seen[mod] = u
 		for _, f := range tg.Defs[mod] {
 			if f.Kind == "use" {
 				a := f.Alias
@@ -96,7 +98,13 @@ func (tg *Target) readSpecs() error {
 			bound[n] = true
 		}
 		if !PlantSpecNameBare {
-			t = core.QualifySpecs(t, mod, uses(mod), bound, tg.Spec)
+			if any {
+				t = core.QualifySpecs(t, mod, uses(mod), bound, tg.Spec)
+			}
+			t = tg.libraryNames(t, uses(mod), bound)
+		}
+		if !any {
+			return t
 		}
 		return core.SpecClaim(t, tg.Spec)
 	}
@@ -114,8 +122,116 @@ func (tg *Target) readSpecs() error {
 		c.Where = read(c.Where, c.Mod, c.Params)
 		tg.Callbacks[q] = c
 	}
+	if !PlantPromiseLoadsItsLibrary {
+		tg.importsOfPromises()
+	}
 	return nil
 }
+
+// importsOfPromises takes out of each module the imports that its promises alone speak through: the names are the library's own now (libraryNames), and an import left would load the library, and prove it, in every program that uses the module, for a promise it says nothing of.
+func (tg *Target) importsOfPromises() {
+	speaks := map[string]bool{} // module and path, by an `ensure`
+	owes := map[string]bool{}   // and by what is owed, which is asked in every program
+	of := func(m map[string]bool, mod string, t *core.Term) {
+		var walk func(t *core.Term)
+		walk = func(t *core.Term) {
+			if t == nil {
+				return
+			}
+			if t.Kind == core.KName {
+				if i := strings.LastIndex(t.Name, "."); i > 0 {
+					m[mod+"\x00"+t.Name[:i]] = true
+				}
+			}
+			for _, k := range t.Kids {
+				walk(k)
+			}
+		}
+		walk(t)
+	}
+	for n, p := range tg.Prims.All() {
+		of(speaks, moduleOf(n), p.Ensures)
+		of(owes, moduleOf(n), p.Where)
+	}
+	for _, c := range tg.Callbacks {
+		of(owes, c.Mod, c.Where)
+	}
+	sets := map[string]string{} // each module's declared sets, where an import may be a set's
+	for n, p := range tg.Prims.All() {
+		sets[moduleOf(n)] += " " + strings.Join(append(append([]string{p.Result}, p.Results...), p.Args...), " ")
+	}
+	for mod, fs := range tg.Defs {
+		var kept []core.Form
+		for _, f := range fs {
+			if f.Kind == "use" && speaks[mod+"\x00"+f.Name] && !owes[mod+"\x00"+f.Name] && tg.Defs[f.Name] == nil {
+				alias := f.Alias
+				if alias == "" {
+					alias = baseOfPath(f.Name)
+				}
+				in := map[string]bool{}
+				for _, g := range fs {
+					of(in, "", g.Term)
+					if g.Sig != nil {
+						of(in, "", g.Sig.Written)
+						for _, q := range g.Sig.Params {
+							sets[mod] += " " + q.Type
+						}
+						sets[mod] += " " + g.Sig.Result
+					}
+				}
+				if !in["\x00"+alias] && !strings.Contains(sets[mod], " "+alias+".") && !strings.Contains(sets[mod], " "+f.Name+".") {
+					continue
+				}
+			}
+			kept = append(kept, f)
+		}
+		if len(kept) == 0 {
+			delete(tg.Defs, mod)
+		} else if len(kept) < len(fs) {
+			tg.Defs[mod] = kept
+		}
+	}
+}
+
+// PlantPromiseLoadsItsLibrary keeps the import a promise alone speaks through (TestAHostsPromiseIsOfALibrarysFunction).
+var PlantPromiseLoadsItsLibrary bool
+
+// libraryNames is t with each `a.f` through the module's import a of a library its path's name, which is what the program calls it by.
+//
+// A PROMISE IS OF THE PROGRAM'S OWN SYMBOLS (nearbits-2026-12-22). What `r == digits.weight(64, x)` says is of use to a claim that says weight, and a program with such a claim has loaded the library that defines it; in any other the conjunct says
+// nothing the program can ask, and is not believed or missed (eval's holds takes a conjunction apart). So a declaration may promise a library's function of what its host answers, and a program that does not speak of it pays nothing. Left as it was written, the
+// name was one nothing else says, in every program, and the promise was lost without a word (PlantLibraryNameAsWritten).
+func (tg *Target) libraryNames(t *core.Term, uses map[string]string, bound map[string]bool) *core.Term {
+	if t == nil || len(uses) == 0 || PlantLibraryNameAsWritten {
+		return t
+	}
+	if t.Kind == core.KName {
+		i := strings.LastIndex(t.Name, ".")
+		if i <= 0 || bound[t.Name] || bound[t.Name[:i]] {
+			return t
+		}
+		path, ok := uses[t.Name[:i]]
+		if !ok || tg.Defs[path] != nil {
+			return t
+		}
+		if _, host := tg.Prims.Get(path + t.Name[i:]); host {
+			return t
+		}
+		return core.Name(path + t.Name[i:])
+	}
+	if len(t.Kids) == 0 {
+		return t
+	}
+	out := *t
+	out.Kids = make([]*core.Term, len(t.Kids))
+	for i, k := range t.Kids {
+		out.Kids[i] = tg.libraryNames(k, uses, bound)
+	}
+	return &out
+}
+
+// PlantLibraryNameAsWritten leaves a library's name in a declaration's claim as its module's import spells it (TestAHostsPromiseIsOfALibrarysFunction).
+var PlantLibraryNameAsWritten bool
 
 func baseOfPath(p string) string {
 	for i := len(p) - 1; i >= 0; i-- {

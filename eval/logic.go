@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"github.com/hamzamez/oroboros/core"
+	"github.com/hamzamez/oroboros/emit"
 	"github.com/hamzamez/oroboros/ir"
 )
 
@@ -358,8 +359,73 @@ func (e *ev) logicPrim(name string, as []Val) Val {
 	for _, a := range as {
 		xs = append(xs, e.termOf(e.read(a)))
 	}
-	return term{&ir.Expr{K: ir.ESym, X: name, Args: xs}}
+	return term{&ir.Expr{K: ir.ESym, X: name, Args: xs, Law: e.prog.hostLaw(name, p, known)}}
 }
+
+// hostLaw is what a host's pure function of integers promises of its value, as a law of its symbol (ir.Law), nil where it promises nothing the logic has a formula of.
+func (p *Program) hostLaw(name string, h emit.Prim, known bool) *ir.Law {
+	if !known || !h.Pure || h.Spec || h.Ensures == nil || len(h.Results) > 1 || len(h.Names) != len(h.Args) || PlantHostLawUnsaid {
+		return nil
+	}
+	if l, ok := p.laws[name]; ok {
+		return l
+	}
+	if p.laws == nil {
+		p.laws = map[string]*ir.Law{}
+	}
+	p.laws[name] = nil // of itself it says nothing more
+	for _, t := range append([]string{h.Result}, h.Args...) {
+		if p.denotes(t) != "int" && !strings.HasPrefix(p.denotes(t), "int ") {
+			return nil
+		}
+	}
+	e := p.ev(&core.Sig{Result: "any", Unstated: true})
+	e.cur = &region{Region: &ir.Region{T: ir.TYield}}
+	l := &ir.Law{Params: append([]string(nil), h.Names...)}
+	var as []Val
+	for _, q := range h.Names {
+		as = append(as, term{&ir.Expr{K: ir.EVar, X: q}})
+	}
+	of := func(key string, t *core.Term, ns []string, vs []Val) *ir.Prop {
+		var ps []*ir.Prop
+		for _, c := range termConjuncts(t) {
+			q, args, _ := e.formula(func() Val { return e.apply(e.over(name+key+c.String(), c, ns), vs) })
+			if q == nil || len(args) > 0 {
+				if key == "#where" { // where it holds has no formula, so neither has where the promise does
+					return nil
+				}
+				continue
+			}
+			ps = append(ps, q)
+		}
+		return ir.All(ps...)
+	}
+	in := []*ir.Prop{}
+	for i, a := range as {
+		q, args, _ := e.formula(func() Val { return prop{e.inSet(a, h.Args[i])} })
+		if q == nil || len(args) > 0 {
+			return nil
+		}
+		in = append(in, q)
+	}
+	if h.Where != nil {
+		w := of("#where", h.Where, h.Names, as)
+		if w == nil {
+			return nil
+		}
+		in = append(in, w)
+	}
+	l.In = ir.All(in...)
+	l.Says = of("#law", h.Ensures, append(append([]string(nil), h.Names...), core.ResultName), append(append([]Val(nil), as...), term{&ir.Expr{K: ir.EVar, X: core.ResultName}}))
+	if l.Says.K == ir.PTrue {
+		return nil
+	}
+	p.laws[name] = l
+	return l
+}
+
+// PlantHostLawUnsaid says of a host's function in a claim its set and not its promise (TestAHostsPromiseIsOfALibrarysFunction).
+var PlantHostLawUnsaid bool
 
 // ruled is a table a spec is applied to. A RULE IS A TABLE, and a spec of one is of its values: `h = array { a[i] % 10 : … }; assert sum(h, n) <= 9 * n` had no form, h being the
 // compiler's own function and a formula's operands values of the program. It is named here as the table it is, before the claim, which is the only thing that reads it, so it is gone with the claim

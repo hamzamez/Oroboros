@@ -61,13 +61,16 @@ type prover struct {
 	tabs         map[V][]*cand
 	skolems      []string
 	divs         []division
-	cells        map[V]int // how many calls are given a host's cell
+	bitTerms     map[string]bitTerm // a & b, a | b and a ⊕ b, by the name of their variable (digits)
+	cells        map[V]int          // how many calls are given a host's cell
 	tables       map[V]V
 	rules        []V                              // the rules' tables, in program order
 	syms1        map[*presburger.Formula][]string // each formula's free symbols, and
 	names1       map[*presburger.Formula][]string // its propositions
 	specs        map[string]*specUse              // the specs' applications met, by their value's variable
 	specEq       map[string]*presburger.Formula
+	laws         map[string]*specUse // the applications met of a host's functions that promise something of their value
+	lawSaid      map[string]*presburger.Formula
 	specDepth    int
 	monos        map[string][]string       // each product of variables, its factors in order
 	polys        map[string]presburger.Lin // each product of sums, its monomials
@@ -762,7 +765,13 @@ func (x *prover) arith(o Op, a, b presburger.Lin) presburger.Lin {
 		if a.String() > b.String() {
 			a, b = b, a
 		}
-	case OOr, OXor: // commutative, so one term for either order
+	case OOr, OXor: // commutative, so one term for either order; and 0 its unit
+		if k, ok := constantZ(b); ok && k.Zero() {
+			return a
+		}
+		if k, ok := constantZ(a); ok && k.Zero() {
+			return b
+		}
 		if a.String() > b.String() {
 			a, b = b, a
 		}
@@ -789,6 +798,12 @@ func (x *prover) arith(o Op, a, b presburger.Lin) presburger.Lin {
 		}
 	}
 	n := fmt.Sprintf("%s(%s,%s)", o, a, b)
+	if o == OAnd || o == OOr || o == OXor {
+		if x.bitTerms == nil {
+			x.bitTerms = map[string]bitTerm{}
+		}
+		x.bitTerms[n] = bitTerm{o, a, b}
+	}
 	// A PRODUCT OF UNKNOWNS IS A FUNCTION OF THEM (sorted-research §3.1, the squares' invariant): no linear procedure interprets
 	// it, but at equal arguments it is one value, so it is a symbol of the logic's congruence (content.go's symbols), i·i = j·j
 	// where i = j. Keyed by its text alone, the squares' back edge owed i·i = x1·x1 under x1 = i and could not.
@@ -802,6 +817,8 @@ func (x *prover) arith(o Op, a, b presburger.Lin) presburger.Lin {
 			x.symAt(n, "#mul", []presburger.Lin{a, b})
 		case (o == ODiv || o == ORem || o == OMod) && !PlantQuotientOpaque:
 			x.symAt(n, "#"+map[Op]string{ODiv: "div", ORem: "rem", OMod: "mod"}[o], []presburger.Lin{a, b})
+		case o.IsBit() && !PlantBitsIncongruent: // and a bit operation is one of its operands as much as they are
+			x.symAt(n, "#"+o.String(), []presburger.Lin{a, b})
 		}
 	}()
 	return x.compound(n, []presburger.Lin{a, b}, func(l presburger.Lin) []*presburger.Formula {
@@ -1057,7 +1074,8 @@ func (x *prover) divide(o Op, a presburger.Lin, k presburger.Z) presburger.Lin {
 	}
 	key := fmt.Sprintf("%s%s(%s)", kind, k, a)
 	q, r := presburger.Var("q"+key), presburger.Var("r"+key)
-	if x.vars["q"+key] == nil {
+	new := x.vars["q"+key] == nil
+	if new {
 		x.divs = append(x.divs, division{kind: kind, k: k, a: a, q: "q" + key, r: "r" + key})
 	}
 	top := presburger.ConstBig(k.Big()).Add(presburger.Const(1), -1)
@@ -1069,6 +1087,9 @@ func (x *prover) divide(o Op, a presburger.Lin, k presburger.Z) presburger.Lin {
 		side = presburger.Or(presburger.And(presburger.Ge(a), up), presburger.And(presburger.Ge(a.Scale(-1).Add(presburger.Const(1), -1)), down))
 	}
 	all := []*presburger.Formula{eq, side}
+	if new {
+		all = append(all, x.digits(o, a, k, q, r, floor)...)
+	}
 	x.compound("q"+key, []presburger.Lin{a}, func(presburger.Lin) []*presburger.Formula { return all })
 	x.compound("r"+key, []presburger.Lin{a}, func(presburger.Lin) []*presburger.Formula { return all })
 	if o == ODiv || o == OShr {
@@ -1076,6 +1097,59 @@ func (x *prover) divide(o Op, a presburger.Lin, k presburger.Z) presburger.Lin {
 	}
 	return r
 }
+
+// bitTerm is a bit operation of two terms.
+type bitTerm struct {
+	o    Op
+	a, b presburger.Lin
+}
+
+// digits is what a quotient and a remainder by 2ⁿ are of a bit operation: a & b, a | b and a ⊕ b are computed digit by digit, so taking the low n digits off, and taking them, are homomorphisms of each,
+//
+//	(a ⊕ b) / 2ⁿ = a / 2ⁿ ⊕ b / 2ⁿ    (a ⊕ b) mod 2ⁿ = a mod 2ⁿ ⊕ b mod 2ⁿ
+//
+// on ℤ by the floor, and where a and b are natural by any division; and at one digit ⊕ is a truth table, which is where an induction over the digits stands. Said of a quotient that is asked for, so the digits taken are those a program takes.
+// PlantBitsOneNumber.
+func (x *prover) digits(o Op, l presburger.Lin, k presburger.Z, q, r presburger.Lin, floor bool) []*presburger.Formula {
+	t, ok := x.bitTerms[only(l)]
+	if m, pow := mask(presburger.ZBig(new(big.Int).Sub(k.Big(), big.NewInt(1)))); !ok || !pow || m.Big().Cmp(k.Big()) != 0 || PlantBitsOneNumber {
+		return nil
+	}
+	quo, rem := ODiv, ORem
+	if floor {
+		quo, rem = OShr, OMod
+	}
+	part := func(o Op, a presburger.Lin) presburger.Lin {
+		if n, ok := number(a); ok && n.Sign() >= 0 { // of a constant, a constant
+			d, m := new(big.Int).QuoRem(n, k.Big(), new(big.Int))
+			if o == quo {
+				return presburger.ConstBig(d)
+			}
+			return presburger.ConstBig(m)
+		}
+		return x.divide(o, a, k)
+	}
+	qa, qb, ra, rb := part(quo, t.a), part(quo, t.b), part(rem, t.a), part(rem, t.b)
+	eq := func(a, b presburger.Lin) *presburger.Formula { return presburger.EqF(a.Add(b, -1)) }
+	out := []*presburger.Formula{eq(q, x.arith(t.o, qa, qb))}
+	if n, w := k.Int64(); w && n == 2 {
+		one, zero := presburger.Const(1), presburger.Const(0)
+		same, both := eq(ra, rb), eq(ra.Add(rb, 1), presburger.Const(2))
+		is := map[Op]*presburger.Formula{OXor: presburger.Not(same), OAnd: both, OOr: presburger.Not(eq(ra.Add(rb, 1), zero))}[t.o]
+		out = append(out, presburger.Or(presburger.And(is, eq(r, one)), presburger.And(presburger.Not(is), eq(r, zero))))
+	} else {
+		out = append(out, eq(r, x.arith(t.o, ra, rb)))
+	}
+	if !floor {
+		for i, f := range out {
+			out[i] = presburger.Implies(presburger.And(presburger.Ge(t.a), presburger.Ge(t.b)), f)
+		}
+	}
+	return out
+}
+
+// PlantBitsOneNumber says nothing of a bit operation's digits (TestABitOperationIsOfItsDigits).
+var PlantBitsOneNumber bool
 
 // length is a table's length.
 func (x *prover) length(t V) presburger.Lin {
@@ -1656,6 +1730,9 @@ func (q *query) spread(n int) {
 				}
 			}
 			if f := q.x.specEquation(v); f != nil {
+				q.add(known.Always(f))
+			}
+			if f := q.x.lawOf(v); f != nil {
 				q.add(known.Always(f))
 			}
 			if q.hard && q.x.specs[v] != nil {
@@ -2611,6 +2688,7 @@ func (x *prover) term(e *Expr, args []V, env map[string]presburger.Lin) []termCa
 		n := "s" + x.exprName(e, args, env)
 		x.symbolOf(n, e, args, env)
 		x.specMet(n, e, args, env)
+		x.lawMet(n, e, args, env)
 		return one(x.variable(n, nil, func(l presburger.Lin) []*presburger.Formula { return x.codomain(e.X, l) }))
 	case EIte:
 		c := x.native(e.Cond, args, env)
@@ -2665,16 +2743,22 @@ func (x *prover) term(e *Expr, args []V, env map[string]presburger.Lin) []termCa
 	return out
 }
 
-// bvars is whether a linear term reads a quantifier's variable.
+// bvars is whether a linear term reads a quantifier's variable, x and its number: `xor(a,b)` begins with an x too, and its quotient was an unknown of a quantifier's there was none of (nearbits-2026-12-22; PlantXorQuantified).
 func bvars(l presburger.Lin) bool {
 	for _, xc := range l.Terms() {
 		v := xc.X
-		if strings.HasPrefix(v, "x") {
+		if len(v) > 1 && v[0] == 'x' && (v[1] >= '0' && v[1] <= '9' || PlantXorQuantified) {
 			return true
 		}
 	}
 	return false
 }
+
+// PlantBitsIncongruent has a bit operation of equal operands be another value, where their texts differ (TestABitOperationIsOfItsDigits).
+var PlantBitsIncongruent bool
+
+// PlantXorQuantified takes a ⊕ for a quantifier's variable, by its name (TestABitOperationIsOfItsDigits).
+var PlantXorQuantified bool
 
 // prove decides a claim at a point, from near to far.
 func (x *prover) prove(r *Region, at int, p *Prop, args []V) (how int) {
@@ -3364,9 +3448,13 @@ func loseClaim(f *Func) {
 
 // ClaimRefused is a claim's refusal, and the question of what ended the fact it rests on (ended.go), asked where the refusal is the program's and is shown: a refusal may be an answer to a pass that goes on, and a question is proofs.
 type ClaimRefused struct {
-	Msg string
-	by  func() string
+	Msg   string
+	by    func() string
+	false func() bool
 }
+
+// False says whether the claim is false, its negation proven of what is known at its point, and not only unproven.
+func (c *ClaimRefused) False() bool { return c.false != nil && c.false() }
 
 func (c *ClaimRefused) Error() string { return c.Msg }
 
@@ -3471,7 +3559,12 @@ func provenOr(tg *emit.Target, f *Func, checked bool, keys *[]string) error {
 			if at != "" {
 				msg += "\n  false at: " + at
 			}
-			return &ClaimRefused{msg, func() string { return endedBy(tg, f, open[0]) }}
+			return &ClaimRefused{msg, func() string { return endedBy(tg, f, open[0]) }, func() bool {
+				p := c.P
+				defer func() { c.P = p }()
+				c.P = Neg(p)
+				return proves(tg, f, open[0])
+			}}
 		}
 		if c.Say == "" {
 			// as the decision says one (intervals, the refinement layer): what requires it, a label as it is (`an index`), and

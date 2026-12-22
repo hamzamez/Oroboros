@@ -73,9 +73,23 @@ func runAtFalse(tg *emit.Target, r *core.Resolved, q, irName string, err error) 
 	switch {
 	case serr != nil:
 		ran = "false there" // the staging itself met the claim false
-	case ir.Decide(tg, f, false).Refusal(irName, tg) != nil || !PlantRunByIntervalsAlone && ir.ClaimsRefused(tg, f) != nil:
+	case ir.Decide(tg, f, false).Refusal(irName, tg) != nil:
 		ran = "false there"
 	default:
+		// FALSE WHERE ITS NEGATION IS PROVEN, and where a host's answer is not known there it is no more decided than it was: `n == weight(64, z)` of n = OnesCount64(z) is true at z = 0 and was said to be false (nearbits-2026-12-22). PlantRunUndecidedIsFalse.
+		var c *ir.ClaimRefused
+		why := error(nil)
+		if !PlantRunByIntervalsAlone {
+			why = ir.ClaimsRefused(tg, f)
+		}
+		if errors.As(why, &c) && !PlantRunUndecidedIsFalse && !c.False() {
+			ran = "not decided there either"
+			break
+		}
+		if why != nil {
+			ran = "false there"
+			break
+		}
 		ran = "it holds there: what the compiler knows does not decide it"
 	}
 	return fmt.Errorf("%w\n  run at %s: %s", err, strings.Join(at, ", "), ran)
@@ -107,4 +121,5 @@ func isIntegerSet(ty string) bool {
 // PlantRunAtFalseUnasked runs nothing at a refusal's values; PlantRunByIntervalsAlone decides the run by the intervals and not the
 // claims, so a division's requirement is never asked there (TestARefusalsValuesAreRun).
 // PlantRunNeedsEveryValue runs only where the model names every parameter, as first built.
-var PlantRunAtFalseUnasked, PlantRunByIntervalsAlone, PlantRunNeedsEveryValue bool
+// PlantRunUndecidedIsFalse says a claim not proven there is false there.
+var PlantRunAtFalseUnasked, PlantRunByIntervalsAlone, PlantRunNeedsEveryValue, PlantRunUndecidedIsFalse bool

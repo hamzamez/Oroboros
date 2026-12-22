@@ -1,0 +1,95 @@
+// NEAR DUPLICATES: which of the fingerprints given differ in at most 3 of their 64 digits (a simhash's, where like texts have near fingerprints). How far apart two are is the Hamming distance, how many digits x ⊕ y has, and it is a metric.
+//
+//   echo 1000 1001 77777 1003 | near
+//
+// writes each near pair, and how many pairs it had to look at. The list is sorted by its distance from its first, p. Where y is further from p than x is by more than 3, y is not near x, and neither is what comes after y: d(x, y) >= d(p, y) - d(p, x), the
+// triangle's law. So the search for x's neighbours ends at the first such y, and `near` says none was missed.
+use go
+use go/os as gos
+use go/bufio
+use go/bufio/Scanner
+use go/math/bits as word
+use go/strconv
+use hamming
+use io
+use result
+use sort
+
+most = 2^16
+close = 3
+
+set Print = 0..2^63-1
+
+// in how many digits x and y differ
+fn far(x ∈ Print, y ∈ Print) (r ∈ 0..64) ensure r == hamming.apart(64, x, y) {
+    assert hamming.differ(64, x, y)
+    word.OnesCount64(x ⊕ y)
+}
+
+// what far counts from p to each of t's is their distance
+lemma counted(n ∈ Nat, t ∈ Array(Print), p ∈ Print) where n <= len(t) ensure ∀ q ∈ 0..n - 1 : far(p, t[q]) == hamming.apart(64, p, t[q]) {
+    if n > 0 {
+        assert counted(n - 1, t, p)
+        assert hamming.differ(64, p, t[n - 1])
+    }
+}
+
+// what is further from p than x is by more than k is not within k of x
+lemma beyond(n ∈ Nat, j ∈ Nat, t ∈ Array(Print), p ∈ Print, x ∈ Print, k ∈ Nat)
+    where n <= len(t) && (∀ q ∈ j..n - 1 : hamming.apart(64, p, t[q]) - hamming.apart(64, p, x) > k)
+    ensure ∀ q ∈ j..n - 1 : hamming.apart(64, x, t[q]) > k
+{
+    if n > j {
+        assert beyond(n - 1, j, t, p, x, k)
+        assert hamming.triangle(64, p, x, t[n - 1])
+    }
+}
+
+// each after place i that is within `close` of t[i], written, t being in order of its distance from p; and the place the search ended at, past which none is near
+fn near(t ∈ Array(Print), p ∈ Print, i ∈ 0..most) (j ∈ 0..most)
+    where i < len(t) && len(t) <= most && (∀ a ∈ 0..len(t) - 1 : ∀ b ∈ 0..len(t) - 1 : a <= b ⇒ far(p, t[a]) - far(p, t[b]) <= 0)
+    ensure i < j && j <= len(t) && (∀ q ∈ j..len(t) - 1 : hamming.apart(64, t[i], t[q]) > close)
+{
+    assert counted(len(t), t, p)
+    x = t[i]
+    d = far(p, x)
+    loop j = i + 1 invariant i < j && j <= len(t) {
+        j >= len(t) -> j
+        far(p, t[j]) - d > close -> {
+            assert beyond(len(t), j, t, p, x, close)
+            j
+        }
+        else -> {
+            if far(x, t[j]) <= close {
+                io.print_int(x)
+                io.print_int(t[j])
+            }
+            again(j + 1)
+        }
+    }
+}
+
+export fn main() {
+    s = bufio.NewScanner(gos.Stdin())
+    Scanner.Split(s, bufio.ScanWords)
+    var ids := array { 0 : _ ∈ 0..most - 1 }
+    n = loop n = 0 invariant n <= most && (∀ i ∈ 0..n - 1 : ids[i] >= 0) {
+        n >= most || !Scanner.Scan(s) -> n
+        else -> {
+            (v, r) = strconv.Atoi(Scanner.Text(s))
+            good = case r { result.'ok(u) -> v >= 0; result.'err(e) -> false }
+            if good { ids[n] := v; again(n + 1) } else { again(n) }
+        }
+    }
+    given = array { ids[i] : i ∈ 0..n - 1 }
+    if n > 0 {
+        p = given[0]
+        t = sort.by(given, fn(x, y) { far(p, x) - far(p, y) })
+        looked = loop i = 0, looked = 0 invariant 0 <= looked && looked <= i * most {
+            i >= n -> looked
+            else -> again(i + 1, looked + (near(t, p, i) - i - 1))
+        }
+        io.print_int(looked)
+    }
+    gos.Exit(0)
+}

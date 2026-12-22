@@ -4,7 +4,7 @@ package eval
 
 import "github.com/hamzamez/oroboros/core"
 
-// 223 planted faults, registered so that a memo can key on the active ones.
+// 226 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("eval", map[string]any{
 		"PlantAbsentNotStatic":          &PlantAbsentNotStatic,
@@ -100,6 +100,7 @@ func init() {
 		"PlantHandleKindsEqual":         &PlantHandleKindsEqual,
 		"PlantHostAnswerUnnamed":        &PlantHostAnswerUnnamed,
 		"PlantHostGivenExempt":          &PlantHostGivenExempt,
+		"PlantHostLawUnsaid":            &PlantHostLawUnsaid,
 		"PlantHostMadeAtHostsAlone":     &PlantHostMadeAtHostsAlone,
 		"PlantHostReadUnmade":           &PlantHostReadUnmade,
 		"PlantHostTextBesideHostString": &PlantHostTextBesideHostString,
@@ -112,6 +113,7 @@ func init() {
 		"PlantJoinGuardsAtCondition":    &PlantJoinGuardsAtCondition,
 		"PlantKeptPlaceAnywhere":        &PlantKeptPlaceAnywhere,
 		"PlantKnownIndexOwed":           &PlantKnownIndexOwed,
+		"PlantLemmaImpure":              &PlantLemmaImpure,
 		"PlantLemmaUnnamed":             &PlantLemmaUnnamed,
 		"PlantLentNameIsAfter":          &PlantLentNameIsAfter,
 		"PlantLentOneBuffer":            &PlantLentOneBuffer,
@@ -184,6 +186,7 @@ func init() {
 		"PlantRunAtFalseUnasked":        &PlantRunAtFalseUnasked,
 		"PlantRunByIntervalsAlone":      &PlantRunByIntervalsAlone,
 		"PlantRunNeedsEveryValue":       &PlantRunNeedsEveryValue,
+		"PlantRunUndecidedIsFalse":      &PlantRunUndecidedIsFalse,
 		"PlantSameArmsKept":             &PlantSameArmsKept,
 		"PlantSegmentUnowed":            &PlantSegmentUnowed,
 		"PlantSegmentsOverlap":          &PlantSegmentsOverlap,

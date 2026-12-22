@@ -29,13 +29,15 @@
 //     opaque); lib/sort.oro's sort.by is the language's;
 //   - Strings and SearchStrings' kin on our String (they take the host's).
 module go/sort {
+    use sort as bag
     pub set IntPred = fn(i ∈ Word) (b ∈ Bool)
     pub set IntCmp = fn(i ∈ Word) (c ∈ Word)
 
     // The host sorts x in place and returns nothing: a statement over a buffer,
     // B ⊸ B ⊗ 1, so x after the call is x's own storage (ADR 0070).
-    // "Ints sorts a slice of ints in increasing order": x' is in order, and each of its elements was one of x's
-    pub fn Ints(x ∈ Array(Word) linear) () ensure len(x') == len(x) && (∀ p ∈ 0..len(x) - 1 : x'[p] ∈ elems(x)) && (∀ p ∈ 0..len(x) - 1 : ∀ q ∈ 0..len(x) - 1 : p <= q ⇒ x'[p] <= x'[q]) {
+    // "Ints sorts a slice of ints in increasing order": x' is in order, each of its elements was one of x's, and each value is in it as often as it was in x (lib/sort's count): it is x in another order
+    pub fn Ints(x ∈ Array(Word) linear) () ensure len(x') == len(x) && (∀ p ∈ 0..len(x) - 1 : x'[p] ∈ elems(x)) && (∀ p ∈ 0..len(x) - 1 : ∀ q ∈ 0..len(x) - 1 : p <= q ⇒ x'[p] <= x'[q]) &&
+            (∀ v ∈ Int : bag.count(x', len(x'), v) == bag.count(x, len(x), v)) {
         host stmt "sort.Ints(${x})" import "sort"
     }
     pub fn Strings(x ∈ Array(bytestring) linear) () {

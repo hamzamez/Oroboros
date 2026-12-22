@@ -253,10 +253,15 @@ says otherwise ([given](gauntlet/results/given-2026-12-22.md)). A refusal names 
 ([ended](gauntlet/results/ended-2026-12-22.md)). An exported function's claims are always proven, where some false ones had compiled
 ([exportclaim](gauntlet/results/exportclaim-2026-12-22.md)).
 
-1. What sorting means, met by a program: a posting list of varints.
-2. The clipboard on Windows: memory lent until a named call ([lock-research](docs/lock-research.md)).
+`sort.Ints` now says what sorting is, the same numbers in order, so `postings` writes a sorted list as varints of its gaps with no gap checked
+([postings](gauntlet/results/postings-2026-12-22.md)); and the distance between two numbers' digits is a metric of the library, so `near` finds near
+duplicates, passing over half the pairs, and proves that it misses none ([nearbits](gauntlet/results/nearbits-2026-12-22.md)).
+
+Next:
+
+1. What a definition promises, known where a claim applies it, as a host function's promise now is.
+2. The clipboard on Windows: memory lent until a named call ([lock-research](docs/lock-research.md)), its notation to be decided.
 3. Sets defined by induction, such as a list held in a table: researched ([induction-research](docs/induction-research.md)), to be decided.
-4. Go's math/bits by its algebra, and a program that needs it.
 
 ## Try it
 

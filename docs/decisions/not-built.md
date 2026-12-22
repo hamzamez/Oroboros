@@ -86,7 +86,7 @@ and built; what remains is j.md's not-built column.
 
 | ADR | not built | blocker |
 |---|---|---|
-| [0082](0082-wrapping-is-the-residue-map-and-the-bits-are-the-integers.md) | fusion past 64 bits on JavaScript; decision procedures beyond intervals (BAPA for popcount, Büchi arithmetic, 𝔽₂-linear lemmas) | **trigger**: "not built until a program asks" (item 7) |
+| [0082](0082-wrapping-is-the-residue-map-and-the-bits-are-the-integers.md) | fusion past 64 bits on JavaScript; decision procedures beyond intervals and digits (a bit operation is its digits' and `lib/hamming` proves the distance a metric by induction, 2026-12-22; BAPA for popcount, Büchi arithmetic, 𝔽₂-linear lemmas not) | **trigger**: "not built until a program asks" (item 7) |
 | [0086](0086-a-number-is-an-element-of-z-tenth-and-a-rounding-is-its-one-lossy-operation.md) | exact interiors (a term of N held exactly and rounded once); `F(p, emin, emax)` as a set; `sqrt` and fma; the directed modes; `-checked` for a rounding | **trigger**: a correctly rounded sum or dot product, an exact geometric predicate; the cost of exact interiors is a **measurement** owed (a sum 2.96× scalar) |
 | [0086](0086-a-number-is-an-element-of-z-tenth-and-a-rounding-is-its-one-lossy-operation.md), numbers.md §6.3 | the host's double as its own type, every target's float declarations and the surveys' `float64 → F64` moved to it, and its decode, letting NaN in where a program asks (Java's and JavaScript's need an option of a double); `num.of_double` | **trigger**: a program reading a host's double into N (doubles-2026-11-01) |
 | [0188](0188-the-numeric-sort-is-the-field-q.md) | `float(b, …)`, decimal floats and a based literal | **trigger** |
@@ -403,7 +403,7 @@ Each is named in its result document. Brought from CLAUDE.md as it stood on 2026
 
 Researched, and built when a program needs it. Brought from CLAUDE.md as it stood on 2026-12-13; what §7 repeats is struck here.
 
-- **`sort.Ints` says that it keeps each value's count** ([postings](../../gauntlet/results/postings-2026-12-22.md)): it says it is in order and holds what it was given. The count, `sort.count`, is lib/sort's own, and naming it brings that library's proof, five seconds, into every program that sorts. Trigger: a program that counts what it sorted;
+- **what a program's own definition promises, where a claim applies it** ([nearbits](../../gauntlet/results/nearbits-2026-12-22.md)): a claim unfolds `far(p, t[q])` to its body, and what far's `ensure` says of it is not taken along, where a host's function brings its promise (ir.Law). `examples/hash/near.oro` has a lemma, `counted`, for want of it.
 - **a segment behind its own guard** ([segwhole](../../gauntlet/results/segwhole-2026-12-22.md)): `if utf8_valid(b[0:2]) { utf8_decode(b[0:2]) }` is refused, and so is Go's own pair on a whole table changed since, `if go.utf8_valid(b) { go.utf8_decode(b) }`: the guard is a symbol of `go.utf8_valid`, the `where` one of the language's `utf8_valid`, which a target states to be the same (`realize`).
   Trigger: a program that decodes a part of what it read;
 - **a pure call's table and its term** (qp): `b = ix.Bytes(x)` and a claim's `len(Bytes(x))` are not identified, where a pure call's

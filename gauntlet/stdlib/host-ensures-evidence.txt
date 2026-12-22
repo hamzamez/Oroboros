@@ -32,5 +32,6 @@ go/net/netip/Addr.IsValid	r ⇔ `go/net/netip`.bits(self) != 0	https://pkg.go.de
 go/net/netip/Addr.Is4In6	r ⇔ `go/net/netip`.mapped(self) == 1	https://pkg.go.dev/net/netip#Addr.Is4In6	Is4In6 reports whether ip is an "IPv4-mapped IPv6 address" as defined by RFC 4291.
 go/net/netip/Addr.Unmap	`go/net/netip`.mapped(self) == 1 ⇒ `go/net/netip`.bits(r) == 32	https://pkg.go.dev/net/netip#Addr.Unmap	if ip is an IPv6 address wrapping an IPv4 address, it returns the wrapped IPv4 address.
 go/sort.Ints	len(r) == len(x)	https://pkg.go.dev/sort#Ints	Ints sorts a slice of ints in increasing order.
+go/sort.Ints	∀ v ∈ `Int` : sort.count(r, len(r), v) == sort.count(x, len(x), v)	https://pkg.go.dev/sort#Ints	Ints sorts a slice of ints in increasing order.
 go/sort.Ints	∀ p ∈ 0..len(x) - 1 : r(p) ∈ elems(x)	https://pkg.go.dev/sort#Ints	Ints sorts a slice of ints in increasing order.
 go/sort.Ints	∀ p ∈ 0..len(x) - 1 : ∀ q ∈ 0..len(x) - 1 : p <= q ⇒ r(p) <= r(q)	https://pkg.go.dev/sort#Ints	Ints sorts a slice of ints in increasing order.

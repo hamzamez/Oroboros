@@ -50,7 +50,8 @@ func (e *ev) bodyImpurity(c clo, seen map[string]bool) (why string) {
 				why = "writes " + name
 			}
 		case App:
-			if g, ok := t.F.(Glob); ok {
+			// a lemma used, or a spec, is of the logic: it runs nothing (nearbits-2026-12-22; PlantLemmaImpure reads it as a value, which it is not)
+			if g, ok := t.F.(Glob); ok && (e.prog.logicKind(g.Name) == "" || PlantLemmaImpure) {
 				if p, ok := e.tg.Prims.Get(g.Name); ok && !p.Pure {
 					why = "runs an effect"
 				} else if e.p.Defs[g.Name] != nil && !seen[g.Name] {
@@ -164,6 +165,9 @@ func (e *ev) owesPurity(def string, i int, q core.SigParam, a Val) {
 			"captures and runs no effect (ADR 0178)", i+1, core.ShowName(def), core.ShowName(q.Name), why)
 	}
 }
+
+// PlantLemmaImpure reads a lemma a function's body uses as a value of it (TestAComparatorsFunctionMayUseALemma).
+var PlantLemmaImpure bool
 
 // PlantArgPurityUnowed takes a pure arrow's argument whatever it does (TestAPureArrowsArgumentIsAFunction).
 var PlantArgPurityUnowed bool

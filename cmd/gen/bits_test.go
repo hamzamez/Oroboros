@@ -1,0 +1,168 @@
+package gen
+
+import (
+	"os"
+	"path/filepath"
+	"regexp"
+	"strings"
+	"testing"
+
+	"github.com/hamzamez/oroboros/core"
+	"github.com/hamzamez/oroboros/emit"
+	"github.com/hamzamez/oroboros/eval"
+	"github.com/hamzamez/oroboros/ir"
+	"github.com/hamzamez/oroboros/planted"
+)
+
+const openAssert = "an `assert` "
+
+func bitsAt(set, claim string) string {
+	return "export fn f(x ∈ " + set + ", y ∈ " + set + ") (r ∈ Int) {\n    assert " + claim + "\n    7\n}\n"
+}
+
+// A BIT OPERATION IS ITS DIGITS', one at a time: the quotient and the remainder by a power of two of x ⊕ y are those of x and of y, by the same operation, and at one digit it is its table of truth; and it is a function of its operands. By the floor on ℤ, by the truncation where
+// both are natural, and of a negative number not.
+func TestABitOperationIsOfItsDigits(t *testing.T) {
+	const n = "0..2^32"
+	same := "export fn f(t ∈ Array(0..99), p ∈ 0..99, i ∈ 0..9, j ∈ 0..9) (r ∈ Int) where len(t) >= 10 && i == j {\n    assert t[i] ⊕ p == p ⊕ t[j]\n    7\n}\n"
+	verdicts(t, []struct{ what, src, why string }{
+		{"the rest of ⊕", bitsAt(n, "(x ⊕ y) / 2 == (x / 2) ⊕ (y / 2)"), ""},
+		{"the rest of &", bitsAt(n, "(x & y) / 2 == (x / 2) & (y / 2)"), ""},
+		{"the rest of |, by a byte", bitsAt(n, "(x | y) / 256 == (x / 256) | (y / 256)"), ""},
+		{"by a shift, of any integer", bitsAt("-99..99", "(x ⊕ y) >> 4 == (x >> 4) ⊕ (y >> 4)"), ""},
+		{"the digit of ⊕", bitsAt(n, "(x ⊕ y) % 2 == (if x % 2 == y % 2 { 0 } else { 1 })"), ""},
+		{"the digit of |", bitsAt(n, "(x | y) % 2 == (if x % 2 + y % 2 == 0 { 0 } else { 1 })"), ""},
+		{"the digit of &", bitsAt(n, "(x & y) % 2 == (if x % 2 + y % 2 == 2 { 1 } else { 0 })"), ""},
+		{"a constant's", bitsAt(n, "(x ⊕ 1) / 2 == x / 2"), ""},
+		{"of equal operands", same, ""},
+
+		{"another operation's", bitsAt(n, "(x | y) / 2 == (x / 2) ⊕ (y / 2)"), openAssert},
+		{"another digit", bitsAt(n, "(x ⊕ y) % 2 == (if x % 2 == y % 2 { 1 } else { 0 })"), openAssert},
+		{"by no power of two", bitsAt(n, "(x ⊕ y) / 3 == (x / 3) ⊕ (y / 3)"), openAssert},
+		{"truncated, of a negative one", bitsAt("-99..99", "(x ⊕ y) / 2 == (x / 2) ⊕ (y / 2)"), openAssert},
+		{"of other operands", strings.Replace(same, "i == j", "i <= j", 1), openAssert},
+	})
+	if !planted.Due(t) {
+		return
+	}
+	digit := bitsAt(n, "(x ⊕ y) % 2 == (if x % 2 == y % 2 { 0 } else { 1 })")
+	if !refusedWith(t, &ir.PlantBitsOneNumber, digit) {
+		t.Error("with nothing said of its digits, a bit operation's last should be any")
+	}
+	if !refusedWith(t, &ir.PlantXorQuantified, digit) {
+		t.Error("with ⊕ read as a quantifier's variable, its remainder should be an unknown")
+	}
+	if !refusedWith(t, &ir.PlantBitsIncongruent, same) {
+		t.Error("with a bit operation no function of its operands, equal ones should give two values")
+	}
+}
+
+// A HOST'S PROMISE MAY BE OF A LIBRARY'S FUNCTION, OnesCount64's of hamming's weight: a program that speaks of the weight knows it of the count, bound or in the claim itself, and one that does not compiles as it did. The promise is of the function's own sets, and past them nothing is known.
+func TestAHostsPromiseIsOfALibrarysFunction(t *testing.T) {
+	const head = "use hamming\nuse go/math/bits\n"
+	bound := head + "export fn f(x ∈ 0..2^32) (r ∈ Int) {\n    n = bits.OnesCount64(x)\n    assert n == hamming.weight(64, x)\n    n\n}\n"
+	inClaim := head + "export fn f(x ∈ 0..2^32) (r ∈ Int) {\n    assert bits.OnesCount64(x) == hamming.weight(64, x)\n    7\n}\n"
+	past := head + "export fn f(x ∈ -5..5) (r ∈ Int) {\n    assert bits.OnesCount64(x) == hamming.weight(64, x)\n    7\n}\n"
+	each := head + "export fn f(t ∈ Array(0..99), k ∈ 0..9) (r ∈ Int) where len(t) >= 10 {\n    assert ∀ i ∈ 0..9 : bits.OnesCount64(t[i]) == hamming.weight(64, t[i])\n    7\n}\n"
+	verdicts(t, []struct{ what, src, why string }{
+		{"of a value", bound, ""},
+		{"in a claim", inClaim, ""},
+		{"of each", each, ""},
+		{"where nothing speaks of it", "use go/math/bits\nexport fn f(x ∈ 0..2^32) (r ∈ 0..64) { bits.OnesCount64(x) }\n", ""},
+		{"past the function's sets", past, openAssert},
+		{"another number", strings.Replace(bound, "n == hamming.weight(64, x)", "n == hamming.weight(64, x) + 1", 1), openAssert},
+	})
+	if !planted.Due(t) {
+		return
+	}
+	if !refusedWith(t, &eval.PlantHostLawUnsaid, inClaim) {
+		t.Error("with a promise not said in a claim, the function there should be any of its set")
+	}
+	emit.PlantLibraryNameAsWritten = true
+	_, err := genGo(t, bound)
+	emit.PlantLibraryNameAsWritten = false
+	if err == nil {
+		t.Error("with a library's name as its module's import spells it, the promise should be of a name nothing else says")
+	}
+	loads := func() bool {
+		tg, err := emit.LoadTargetLayers("go", []string{"../../targets"}, []string{"../../lib"})
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, f := range tg.Defs["go/math/bits"] {
+			if f.Kind == "use" && f.Name == "hamming" {
+				return true
+			}
+		}
+		return false
+	}
+	if loads() {
+		t.Error("a program that uses math/bits loads the library its promise is of, and says nothing of it")
+	}
+	emit.PlantPromiseLoadsItsLibrary = true
+	if !loads() {
+		t.Error("with the import kept, the module should have it: this asks nothing")
+	}
+	emit.PlantPromiseLoadsItsLibrary = false
+	ir.PlantLawPastItsSets = true
+	_, err = genGo(t, past)
+	ir.PlantLawPastItsSets = false
+	if err != nil {
+		t.Errorf("with a promise taken past its sets, one past them should be believed: %v", err)
+	}
+}
+
+// Each library's function a declaration promises something of is one the library has: a name it has not would be a promise lost without a word.
+func TestADeclarationsLibraryNamesAreTheLibrarys(t *testing.T) {
+	met := 0
+	for _, target := range []string{"go", "browser", "java", "windows"} {
+		tg, err := emit.LoadTargetLayers(target, []string{"../../targets"}, []string{"../../lib"})
+		if err != nil {
+			t.Fatal(err)
+		}
+		for n, p := range tg.Prims.All() {
+			for _, c := range []*core.Term{p.Where, p.Ensures} {
+				eachName(c, func(name string) {
+					i := strings.LastIndex(name, ".")
+					if i <= 0 {
+						return
+					}
+					src, err := os.ReadFile(filepath.Join("../../lib", filepath.FromSlash(name[:i])+".oro"))
+					if err != nil { // no library's: the target's own
+						return
+					}
+					met++
+					if !regexp.MustCompile(`pub (spec|fn|lemma) ` + regexp.QuoteMeta(name[i+1:]) + `\(`).Match(src) {
+						t.Errorf("%s: %s promises something of %s, which lib/%s.oro does not have", target, n, name, name[:i])
+					}
+				})
+			}
+		}
+	}
+	if met == 0 {
+		t.Error("no declaration names a library's function: this test reads nothing")
+	}
+}
+
+func eachName(t *core.Term, f func(string)) {
+	if t == nil {
+		return
+	}
+	if t.Kind == core.KName {
+		f(t.Name)
+	}
+	for _, k := range t.Kids {
+		eachName(k, f)
+	}
+}
+
+// A FUNCTION WHOSE PROOF USES A LEMMA IS STILL A FUNCTION, and may be what a comparator compares by.
+func TestAComparatorsFunctionMayUseALemma(t *testing.T) {
+	src := "use sort\nspec half(n ∈ Nat) (Int) { if n <= 1 { 0 } else { half(n - 2) + 1 } }\nlemma halves(n ∈ Nat) ensure 2 * half(n) <= n && n <= 2 * half(n) + 1 { if n > 1 { assert halves(n - 2) } }\n" +
+		"fn of(n ∈ 0..99) (r ∈ 0..49) ensure 2 * r <= n && n <= 2 * r + 1 {\n    assert halves(n)\n    n / 2\n}\n" +
+		"export fn f(t ∈ Array(0..99)) (r ∈ 0..99) where len(t) > 0 {\n    s = sort.by(t, fn(x, y) { of(x) - of(y) })\n    s[0]\n}\n"
+	verdicts(t, []struct{ what, src, why string }{{"by half", src, ""}})
+	if planted.Due(t) && !refusedWith(t, &eval.PlantLemmaImpure, src) {
+		t.Error("with a lemma read as a value of the function that uses it, the comparator should be refused")
+	}
+}

@@ -176,6 +176,63 @@ var PlantSpecNoEquation bool
 // PlantSpecWrongArgument takes a spec's equation at its own argument for every application inside it (TestASpecIsItsEquation).
 var PlantSpecWrongArgument bool
 
+// A LAW IS WHAT A HOST'S PURE FUNCTION PROMISES OF ITS VALUE, OF ITS SYMBOL (nearbits-2026-12-22): F declared with `ensure ψ(x̄, r)` has ψ(x̄, F(x̄)) at every x̄ in its sets and its `where`, so in a claim F(ā) is a value with that known of it, as a spec's
+// application has its equation. It had its set alone (codomain), so `d = F(a); assert ψ(a, d)` was proven and `assert ψ(a, F(a))` was not, and of a table sorted by F nothing followed about what F counts. Said where ā is known to be in F's sets and not elsewhere: past them F
+// is some function no one says anything of.
+type Law struct {
+	Params []string
+	Says   *Prop // over EVar of Params and of core.ResultName
+	In     *Prop
+}
+
+// lawMet records an application of a function with a law, but for one under a quantifier.
+func (x *prover) lawMet(n string, e *Expr, args []V, env map[string]presburger.Lin) {
+	if e.Law == nil || len(e.Args) != len(e.Law.Params) {
+		return
+	}
+	for _, l := range env {
+		if bvars(l) {
+			return
+		}
+	}
+	if x.laws[n] == nil {
+		if x.laws == nil {
+			x.laws, x.lawSaid = map[string]*specUse{}, map[string]*presburger.Formula{}
+		}
+		x.laws[n] = &specUse{e: e, args: args, env: env}
+	}
+}
+
+// lawOf is what is promised of the application whose value is the variable v, nil where v is none.
+func (x *prover) lawOf(v string) *presburger.Formula {
+	u := x.laws[v]
+	if u == nil {
+		return nil
+	}
+	if f, ok := x.lawSaid[v]; ok {
+		return f
+	}
+	x.lawSaid[v] = nil // of itself, nothing more
+	m := map[string]*Expr{core.ResultName: u.e}
+	for i, p := range u.e.Law.Params {
+		m[p] = u.e.Args[i]
+	}
+	out := []*presburger.Formula{x.formula(u.e.Law.Says.at(m), false, u.args, u.env)}
+	if !PlantLawPastItsSets {
+		for _, c := range conjunctsOf(u.e.Law.In) {
+			if !x.inSetByFact(c, m, u.args) {
+				out = append(out, x.formula(c.at(m), true, u.args, u.env))
+			}
+		}
+	}
+	f := presburger.Or(out...)
+	x.lawSaid[v] = f
+	return f
+}
+
+// PlantLawPastItsSets takes a host's promise at every argument, its own or not (TestAHostsPromiseIsOfALibrarysFunction).
+var PlantLawPastItsSets bool
+
 // specUse is an application a decision has met: its value's variable is the key.
 type specUse struct {
 	e     *Expr

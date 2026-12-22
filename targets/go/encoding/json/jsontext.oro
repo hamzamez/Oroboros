@@ -1,0 +1,182 @@
+// encoding/json/jsontext, DECLARED BY HAND. Read off src/encoding/json/jsontext in the Go 1.27 toolchain (RFC 8259, RFC 7493's
+// restriction of it, RFC 8785's canonical form, RFC 6901's pointers).
+//
+// THE ALGEBRA. A JSON text is a word over TOKENS: null, false, true, the strings, the numbers, and the four delimiters. The commas and
+// colons are not tokens, since a token's place says where they go. The words that are values are Dyck words over { } and [ ] with
+// the rest between, and in an object the even places are strings, by default no two of one object the same.
+// - A TOKEN has a KIND, the first letter of its spelling, 34 for a string and 48 for any number, and is either one that this file's
+//   constructors made or a reading of a decoder's input. The accessors are partial, and their kind is their `where`.
+// - A VALUE is a whole such word as the bytes it is written with. APPENDFORMAT is the retraction of the texts of one value onto the
+//   one that its options say, written at the end of a table: with CanonicalizeRawInts, CanonicalizeRawFloats and ReorderRawObjects it
+//   is onto RFC 8785's one representative, idempotent.
+// - A DECODER and an ENCODER are the two halves of a transducer, a cursor in a word read and in one written: WriteToken ∘ ReadToken
+//   copies a value token for token, and WriteValue ∘ ReadValue in one step. Both are the Dyck word's pushdown automaton: STACKDEPTH its
+//   height, 0 between the top-level values, STACKINDEX(i) the kind of the i-th open container and how many names and values are in
+//   it, STACKPOINTER the path to the last one read or written. A token that does not fit is refused and changes nothing.
+// - A POINTER is a path from the root, a word of names and places: the monoid's action on values, Parent the prefix one shorter,
+//   LastToken its last letter, AppendToken the product by a letter, CONTAINS the prefix order.
+// - OPTIONS are finite partial functions from settings to their values, later ones over earlier.
+//
+// A TOKEN OR A VALUE READ is a view of the decoder's buffer, "only valid until the next Peek, Read, or Skip call": Token.Clone and
+// Value.Clone keep one longer. Go stops a program that uses such a token late; a value used late is other bytes.
+//
+// RESTRICTED: Float and Float32 are asked of a number's token; Go reads the strings "NaN", "Infinity" and "-Infinity" as numbers too,
+// which no `where` here says.
+//
+// ONE OPTIONS WHERE GO TAKES ANY NUMBER: AppendFormat and the two Resets, which lose nothing by it, since json/v2's JoinOptions(a, b, …) is
+// one Options that says what they all say.
+//
+// WHAT IS NOT DECLARED:
+//   - Value.Format, Compact, Indent, Canonicalize and UnmarshalJSON: each writes over the bytes its Value holds, and a Value is a
+//     value here, so another name of the same bytes would change with it. AppendFormat answers what each does, in a table of its own;
+//   - Encoder.AvailableBuffer, room past a slice's end, which a table has not;
+//   - Internal, "for internal use only".
+module go/encoding/json/jsontext {
+    use result
+    pub set Decoder = host "*jsontext.Decoder"
+    pub set Encoder = host "*jsontext.Encoder"
+    pub set Token = host "jsontext.Token"
+    pub set Value = host "jsontext.Value"
+    pub set Pointer = host "jsontext.Pointer"
+    pub set SyntacticError = host "*jsontext.SyntacticError"
+    // the Options of json, jsontext and json/v2 are one type, and are declared here
+    pub set Options = host "jsontext.Options"
+
+    // a token's kind never changes, nor a value's
+    pub spec kind(t ∈ `go/encoding/json/jsontext`.Token) (0..255)
+
+    pub KindInvalid ∈ set { 0 } = host "byte(jsontext.KindInvalid)" import "encoding/json/jsontext"
+    pub KindNull ∈ set { 110 } = host "byte(jsontext.KindNull)" import "encoding/json/jsontext"
+    pub KindFalse ∈ set { 102 } = host "byte(jsontext.KindFalse)" import "encoding/json/jsontext"
+    pub KindTrue ∈ set { 116 } = host "byte(jsontext.KindTrue)" import "encoding/json/jsontext"
+    pub KindString ∈ set { 34 } = host "byte(jsontext.KindString)" import "encoding/json/jsontext"
+    pub KindNumber ∈ set { 48 } = host "byte(jsontext.KindNumber)" import "encoding/json/jsontext"
+    pub KindBeginObject ∈ set { 123 } = host "byte(jsontext.KindBeginObject)" import "encoding/json/jsontext"
+    pub KindEndObject ∈ set { 125 } = host "byte(jsontext.KindEndObject)" import "encoding/json/jsontext"
+    pub KindBeginArray ∈ set { 91 } = host "byte(jsontext.KindBeginArray)" import "encoding/json/jsontext"
+    pub KindEndArray ∈ set { 93 } = host "byte(jsontext.KindEndArray)" import "encoding/json/jsontext"
+
+    pub fn Null() (t ∈ `go/encoding/json/jsontext`.Token) pure ensure kind(t) == 110 { host expr "jsontext.Null" import "encoding/json/jsontext" }
+    pub fn False() (t ∈ `go/encoding/json/jsontext`.Token) pure ensure kind(t) == 102 { host expr "jsontext.False" import "encoding/json/jsontext" }
+    pub fn True() (t ∈ `go/encoding/json/jsontext`.Token) pure ensure kind(t) == 116 { host expr "jsontext.True" import "encoding/json/jsontext" }
+    pub fn BeginObject() (t ∈ `go/encoding/json/jsontext`.Token) pure ensure kind(t) == 123 { host expr "jsontext.BeginObject" import "encoding/json/jsontext" }
+    pub fn EndObject() (t ∈ `go/encoding/json/jsontext`.Token) pure ensure kind(t) == 125 { host expr "jsontext.EndObject" import "encoding/json/jsontext" }
+    pub fn BeginArray() (t ∈ `go/encoding/json/jsontext`.Token) pure ensure kind(t) == 91 { host expr "jsontext.BeginArray" import "encoding/json/jsontext" }
+    pub fn EndArray() (t ∈ `go/encoding/json/jsontext`.Token) pure ensure kind(t) == 93 { host expr "jsontext.EndArray" import "encoding/json/jsontext" }
+    pub fn Bool(b ∈ Bool) (t ∈ `go/encoding/json/jsontext`.Token) pure ensure kind(t) == 116 || kind(t) == 102 { host expr "jsontext.Bool(${b})" import "encoding/json/jsontext" }
+    pub fn Int(n ∈ -2^63..2^63-1) (t ∈ `go/encoding/json/jsontext`.Token) pure ensure kind(t) == 48 { host expr "jsontext.Int(${n})" import "encoding/json/jsontext" }
+    pub fn Uint(n ∈ 0..2^64-1) (t ∈ `go/encoding/json/jsontext`.Token) pure ensure kind(t) == 48 { host expr "jsontext.Uint(${n})" import "encoding/json/jsontext" }
+    pub fn String(s ∈ bytestring) (t ∈ `go/encoding/json/jsontext`.Token) pure ensure kind(t) == 34 { host expr "jsontext.String(${s})" import "encoding/json/jsontext" }
+    // a number, or a string where n is NaN or infinite
+    pub fn Float(n ∈ F64) (t ∈ `go/encoding/json/jsontext`.Token) pure ensure kind(t) == 48 || kind(t) == 34 { host expr "jsontext.Float(${n})" import "encoding/json/jsontext" }
+    pub fn Float32(n ∈ F64) (t ∈ `go/encoding/json/jsontext`.Token) pure ensure kind(t) == 48 || kind(t) == 34 { host expr "jsontext.Float32(float32(${n}))" import "encoding/json/jsontext" }
+    // the Value of these bytes, a copy; whether they are a JSON value is IsValid's to say
+    pub fn ValueOf(b ∈ Array(0..255)) (r ∈ `go/encoding/json/jsontext`.Value) pure ensure b' ↦ _ { host expr "jsontext.Value(${b}).Clone()" import "encoding/json/jsontext" }
+    pub fn PointerOf(p ∈ bytestring) (Pointer) pure { host expr "jsontext.Pointer(${p})" import "encoding/json/jsontext" }
+
+    pub fn ErrDuplicateName() (error) pure { host expr "jsontext.ErrDuplicateName" import "encoding/json/jsontext" }
+    pub fn ErrNonStringName() (error) pure { host expr "jsontext.ErrNonStringName" import "encoding/json/jsontext" }
+
+    // dst ++ the text, dst's storage where it has room, so the table given is not used again
+    pub fn AppendFloat(dst ∈ Array(0..255) linear, src ∈ F64, bits ∈ Word) (dst' ∈ Array(0..255) linear) where bits == 32 || bits == 64 ensure len(dst') >= len(dst) {
+        host expr "jsontext.AppendFloat(${dst}, ${src}, ${bits})" import "encoding/json/jsontext"
+    }
+    pub fn AppendQuote(dst ∈ Array(0..255) linear, src ∈ bytestring) (dst' ∈ Array(0..255) linear, e ∈ result.Result((), error)) ensure len(dst') >= len(dst) {
+        host expr "jsontext.AppendQuote(${dst}, ${src})" import "encoding/json/jsontext"
+    }
+    pub fn AppendUnquote(dst ∈ Array(0..255) linear, src ∈ bytestring) (dst' ∈ Array(0..255) linear, e ∈ result.Result((), error)) ensure len(dst') >= len(dst) {
+        host expr "jsontext.AppendUnquote(${dst}, ${src})" import "encoding/json/jsontext"
+    }
+    pub fn AppendFormat(dst ∈ Array(0..255) linear, src ∈ bytestring, opts ∈ Options) (dst' ∈ Array(0..255) linear, e ∈ result.Result((), error)) ensure len(dst') >= len(dst) {
+        host expr "jsontext.AppendFormat(${dst}, ${src}, ${opts})" import "encoding/json/jsontext"
+    }
+
+    pub fn AllowDuplicateNames(v ∈ Bool) (Options) pure { host expr "jsontext.AllowDuplicateNames(${v})" import "encoding/json/jsontext" }
+    pub fn AllowInvalidUTF8(v ∈ Bool) (Options) pure { host expr "jsontext.AllowInvalidUTF8(${v})" import "encoding/json/jsontext" }
+    pub fn CanonicalizeRawFloats(v ∈ Bool) (Options) pure { host expr "jsontext.CanonicalizeRawFloats(${v})" import "encoding/json/jsontext" }
+    pub fn CanonicalizeRawInts(v ∈ Bool) (Options) pure { host expr "jsontext.CanonicalizeRawInts(${v})" import "encoding/json/jsontext" }
+    pub fn EscapeForHTML(v ∈ Bool) (Options) pure { host expr "jsontext.EscapeForHTML(${v})" import "encoding/json/jsontext" }
+    pub fn EscapeForJS(v ∈ Bool) (Options) pure { host expr "jsontext.EscapeForJS(${v})" import "encoding/json/jsontext" }
+    pub fn Multiline(v ∈ Bool) (Options) pure { host expr "jsontext.Multiline(${v})" import "encoding/json/jsontext" }
+    pub fn PreserveRawStrings(v ∈ Bool) (Options) pure { host expr "jsontext.PreserveRawStrings(${v})" import "encoding/json/jsontext" }
+    pub fn ReorderRawObjects(v ∈ Bool) (Options) pure { host expr "jsontext.ReorderRawObjects(${v})" import "encoding/json/jsontext" }
+    pub fn SpaceAfterColon(v ∈ Bool) (Options) pure { host expr "jsontext.SpaceAfterColon(${v})" import "encoding/json/jsontext" }
+    pub fn SpaceAfterComma(v ∈ Bool) (Options) pure { host expr "jsontext.SpaceAfterComma(${v})" import "encoding/json/jsontext" }
+    // "The indent must be composed of only space and tab characters", or Go panics: no `where` reads a string's letters, so a literal is asked for
+    pub fn WithIndent(indent ∈ bytestring) (Options) { host expr "jsontext.WithIndent(${indent})" import "encoding/json/jsontext" }
+    pub fn WithIndentPrefix(prefix ∈ bytestring) (Options) { host expr "jsontext.WithIndentPrefix(${prefix})" import "encoding/json/jsontext" }
+
+    pub fn NewDecoder(r ∈ `go/io`.Reader, opts ∈ Array(Options)) (`go/encoding/json/jsontext`.Decoder) variadic ensure opts' == opts && opts' ↦ _ { host expr "jsontext.NewDecoder(${r}, ${opts}...)" import "encoding/json/jsontext" }
+    pub fn NewEncoder(w ∈ `go/io`.Writer, opts ∈ Array(Options)) (`go/encoding/json/jsontext`.Encoder) variadic ensure opts' == opts && opts' ↦ _ { host expr "jsontext.NewEncoder(${w}, ${opts}...)" import "encoding/json/jsontext" }
+
+    module Kind {
+        pub fn String(self ∈ 0..255) (bytestring) pure { host expr "jsontext.Kind(${self}).String()" import "encoding/json/jsontext" }
+    }
+    module Token {
+        use result
+        pub fn Kind(self ∈ `go/encoding/json/jsontext`.Token) (k ∈ 0..255) pure ensure k == `go/encoding/json/jsontext`.kind(self) { host expr "${self}.Kind()" }
+        // "It panics if the token kind is not a JSON boolean", and so each of the four below of a number
+        pub fn Bool(self ∈ `go/encoding/json/jsontext`.Token) (Bool) pure where `go/encoding/json/jsontext`.kind(self) == 116 || `go/encoding/json/jsontext`.kind(self) == 102 { host expr "${self}.Bool()" }
+        // "Even if an error is reported, a reasonable value is still returned"
+        pub fn Int(self ∈ `go/encoding/json/jsontext`.Token) (-2^63..2^63-1 × result.Result((), error)) pure where `go/encoding/json/jsontext`.kind(self) == 48 { host expr "${self}.Int()" }
+        pub fn Uint(self ∈ `go/encoding/json/jsontext`.Token) (0..2^64-1 × result.Result((), error)) pure where `go/encoding/json/jsontext`.kind(self) == 48 { host expr "${self}.Uint()" }
+        pub fn Float(self ∈ `go/encoding/json/jsontext`.Token) (F64 × result.Result((), error)) pure where `go/encoding/json/jsontext`.kind(self) == 48 { host expr "${self}.Float()" }
+        pub fn Float32(self ∈ `go/encoding/json/jsontext`.Token) (F64 × result.Result((), error)) pure where `go/encoding/json/jsontext`.kind(self) == 48 { host expr "${self}.Float32()" }
+        // a string's own text, unescaped; any other token as it is written
+        pub fn String(self ∈ `go/encoding/json/jsontext`.Token) (bytestring) pure { host expr "${self}.String()" }
+        pub fn Clone(self ∈ `go/encoding/json/jsontext`.Token) (t ∈ `go/encoding/json/jsontext`.Token) pure ensure `go/encoding/json/jsontext`.kind(t) == `go/encoding/json/jsontext`.kind(self) { host expr "${self}.Clone()" }
+    }
+    module Value {
+        use result
+        pub fn Kind(self ∈ `go/encoding/json/jsontext`.Value) (0..255) pure { host expr "${self}.Kind()" }
+        pub fn String(self ∈ `go/encoding/json/jsontext`.Value) (bytestring) pure { host expr "${self}.String()" }
+        pub fn Clone(self ∈ `go/encoding/json/jsontext`.Value) (`go/encoding/json/jsontext`.Value) pure { host expr "${self}.Clone()" }
+        pub fn IsValid(self ∈ `go/encoding/json/jsontext`.Value, opts ∈ Array(Options)) (Bool) pure variadic { host expr "${self}.IsValid(${opts}...)" }
+        pub fn MarshalJSON(self ∈ `go/encoding/json/jsontext`.Value) (result.Result(Array(0..255), error)) { host expr "${self}.MarshalJSON()" }
+    }
+    module Pointer {
+        pub fn String(self ∈ Pointer) (bytestring) pure { host expr "string(${self})" import "encoding/json/jsontext" }
+        pub fn IsValid(self ∈ Pointer) (Bool) pure { host expr "${self}.IsValid()" }
+        pub fn Contains(self ∈ Pointer, pc ∈ Pointer) (Bool) pure { host expr "${self}.Contains(${pc})" }
+        pub fn Parent(self ∈ Pointer) (Pointer) pure { host expr "${self}.Parent()" }
+        pub fn LastToken(self ∈ Pointer) (bytestring) pure { host expr "${self}.LastToken()" }
+        pub fn AppendToken(self ∈ Pointer, tok ∈ bytestring) (Pointer) pure { host expr "${self}.AppendToken(${tok})" }
+        pub fn Tokens(self ∈ Pointer, yield ∈ fn(tok ∈ bytestring) (more ∈ Bool) ordered) () { host stmt "${self}.Tokens()(${yield})" }
+    }
+    module SyntacticError {
+        pub fn Error(self ∈ SyntacticError) (bytestring) pure { host expr "${self}.Error()" }
+        pub fn Unwrap(self ∈ SyntacticError) (Option(error)) pure { host expr "${self}.Unwrap()" }
+        pub fn ByteOffset(self ∈ SyntacticError) (0..2^63-1) pure { host expr "${self}.ByteOffset" }
+        pub fn JSONPointer(self ∈ SyntacticError) (Pointer) pure { host expr "${self}.JSONPointer" }
+    }
+    module Decoder {
+        use result
+        // "PeekKind … does not advance the read offset", but reads the input, so it is not pure
+        pub fn PeekKind(self ∈ `go/encoding/json/jsontext`.Decoder) (0..255) { host expr "${self}.PeekKind()" }
+        pub fn ReadToken(self ∈ `go/encoding/json/jsontext`.Decoder) (result.Result(`go/encoding/json/jsontext`.Token, error)) { host expr "${self}.ReadToken()" }
+        pub fn ReadValue(self ∈ `go/encoding/json/jsontext`.Decoder) (result.Result(`go/encoding/json/jsontext`.Value, error)) { host expr "${self}.ReadValue()" }
+        pub fn SkipValue(self ∈ `go/encoding/json/jsontext`.Decoder) (result.Result((), error)) { host expr "${self}.SkipValue()" }
+        pub fn InputOffset(self ∈ `go/encoding/json/jsontext`.Decoder) (0..2^63-1) pure { host expr "${self}.InputOffset()" }
+        // a view of its buffer, of the decoder until the next Peek, Read or Skip
+        pub fn UnreadBuffer(self ∈ `go/encoding/json/jsontext`.Decoder) (Array(0..255)) pure { host expr "${self}.UnreadBuffer()" }
+        pub fn StackDepth(self ∈ `go/encoding/json/jsontext`.Decoder) (0..2^63-1) pure { host expr "${self}.StackDepth()" }
+        // "It must be a number between 0 and Decoder.StackDepth, inclusive"
+        pub fn StackIndex(self ∈ `go/encoding/json/jsontext`.Decoder, i ∈ Word) (0..255 × 0..2^63-1) pure where 0 <= i && i <= `go/encoding/json/jsontext/Decoder`.StackDepth(self) { host expr "${self}.StackIndex(${i})" }
+        pub fn StackPointer(self ∈ `go/encoding/json/jsontext`.Decoder) (Pointer) pure { host expr "${self}.StackPointer()" }
+        pub fn Options(self ∈ `go/encoding/json/jsontext`.Decoder) (Options) pure { host expr "${self}.Options()" }
+        pub fn Reset(self ∈ `go/encoding/json/jsontext`.Decoder, r ∈ `go/io`.Reader, opts ∈ Options) (`go/encoding/json/jsontext`.Decoder) { host stmt "${self}.Reset(${r}, ${opts})" }
+    }
+    module Encoder {
+        use result
+        pub fn WriteToken(self ∈ `go/encoding/json/jsontext`.Encoder, t ∈ `go/encoding/json/jsontext`.Token) (result.Result((), error)) { host expr "${self}.WriteToken(${t})" }
+        pub fn WriteValue(self ∈ `go/encoding/json/jsontext`.Encoder, v ∈ `go/encoding/json/jsontext`.Value) (result.Result((), error)) { host expr "${self}.WriteValue(${v})" }
+        pub fn OutputOffset(self ∈ `go/encoding/json/jsontext`.Encoder) (0..2^63-1) pure { host expr "${self}.OutputOffset()" }
+        pub fn StackDepth(self ∈ `go/encoding/json/jsontext`.Encoder) (0..2^63-1) pure { host expr "${self}.StackDepth()" }
+        pub fn StackIndex(self ∈ `go/encoding/json/jsontext`.Encoder, i ∈ Word) (0..255 × 0..2^63-1) pure where 0 <= i && i <= `go/encoding/json/jsontext/Encoder`.StackDepth(self) { host expr "${self}.StackIndex(${i})" }
+        pub fn StackPointer(self ∈ `go/encoding/json/jsontext`.Encoder) (Pointer) pure { host expr "${self}.StackPointer()" }
+        pub fn Options(self ∈ `go/encoding/json/jsontext`.Encoder) (Options) pure { host expr "${self}.Options()" }
+        pub fn Reset(self ∈ `go/encoding/json/jsontext`.Encoder, w ∈ `go/io`.Writer, opts ∈ Options) (`go/encoding/json/jsontext`.Encoder) { host stmt "${self}.Reset(${w}, ${opts})" }
+    }
+}
+
+axiom `go/encoding/json/jsontext`.SyntacticError ⊆ error

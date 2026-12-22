@@ -1,0 +1,136 @@
+// every declaration of go/encoding/json/jsontext, called: golib_json_test.go compares what it prints with Go's
+use go
+use go/bytes
+use go/bytes/Buffer
+use go/encoding/json
+use go/encoding/json/jsontext
+use go/encoding/json/jsontext/Decoder
+use go/encoding/json/jsontext/Encoder
+use go/encoding/json/jsontext/Kind
+use go/encoding/json/jsontext/Pointer
+use go/encoding/json/jsontext/SyntacticError
+use go/encoding/json/jsontext/Token
+use go/encoding/json/jsontext/Value
+use go/encoding/json/Marshaler
+use go/encoding/json/v2
+use go/errors
+use go/fmt
+use go/strings
+use result
+
+fn ok?(r) { case r { result.'ok(u) -> true; result.'err(e) -> false } }
+
+fn token(t) {
+    k = Token.Kind(t)
+    fmt.Print(Kind.String(k), " ", Token.String(t))
+    if k == jsontext.KindTrue { ignore(fmt.Print(" ", Token.Bool(t))) } else if k == jsontext.KindFalse { ignore(fmt.Print(" ", Token.Bool(t))) }
+    if k == jsontext.KindNumber {
+        (i, a) = Token.Int(t)
+        (u, b) = Token.Uint(t)
+        (f, c) = Token.Float(t)
+        (g, d) = Token.Float32(t)
+        fmt.Print(" ", i, " ", ok?(a), " ", u, " ", ok?(b), " ", f, " ", ok?(c), " ", g, " ", ok?(d))
+    }
+    fmt.Println(" ", Token.String(Token.Clone(t)))
+}
+
+fn value(v) { ignore(fmt.Println(Value.String(v))) }
+
+fn formats(b) {
+    v = jsontext.ValueOf(b)
+    fmt.Println(Value.IsValid(v), Value.IsValid(v, jsontext.AllowDuplicateNames(true), jsontext.AllowInvalidUTF8(true)), Kind.String(Value.Kind(v)))
+    value(Value.Clone(v))
+    case Marshaler.MarshalJSON(v) { result.'ok(m) -> { fmt.Println(go.string_of_bytes(m)); () }; result.'err(e) -> () }
+    case Value.MarshalJSON(v) { result.'ok(m) -> { fmt.Println(go.string_of_bytes(m)); () }; result.'err(e) -> () }
+    var f := array { 58 }
+    s = Value.String(v)
+    fmt.Println(ok?(jsontext.AppendFormat(f, s, v2.JoinOptions())))
+    fmt.Println(ok?(jsontext.AppendFormat(f, s, v2.JoinOptions(jsontext.AllowDuplicateNames(true), jsontext.SpaceAfterColon(true), jsontext.SpaceAfterComma(true)))))
+    fmt.Println(ok?(jsontext.AppendFormat(f, s, v2.JoinOptions(jsontext.AllowDuplicateNames(true), jsontext.EscapeForHTML(true), jsontext.EscapeForJS(true), jsontext.PreserveRawStrings(false)))))
+    fmt.Println(ok?(jsontext.AppendFormat(f, s, v2.JoinOptions(jsontext.AllowDuplicateNames(true), jsontext.AllowInvalidUTF8(true), jsontext.WithIndent("  "), jsontext.WithIndentPrefix("\t"), jsontext.Multiline(true)))))
+    fmt.Println(ok?(jsontext.AppendFormat(f, s, v2.JoinOptions(jsontext.AllowDuplicateNames(true), jsontext.CanonicalizeRawInts(true), jsontext.CanonicalizeRawFloats(true), jsontext.ReorderRawObjects(true)))))
+    fmt.Println(go.string_of_bytes(f))
+}
+
+fn state(d) {
+    (k, n) = Decoder.StackIndex(d, Decoder.StackDepth(d))
+    ignore(fmt.Println(Decoder.InputOffset(d), Decoder.StackDepth(d), Kind.String(k), n, Pointer.String(Decoder.StackPointer(d))))
+}
+
+fn reads(d) {
+    loop n = 0 {
+        n >= 100 -> ()
+        else -> {
+            fmt.Print(Kind.String(Decoder.PeekKind(d)), " ")
+            case Decoder.ReadToken(d) {
+                result.'ok(t) -> { token(t); state(d); again(n + 1) }
+                result.'err(e) -> {
+                    case errors.AsType(jsontext.SyntacticError)(e) {
+                        'some(s) -> {
+                            fmt.Println(SyntacticError.Error(s), SyntacticError.ByteOffset(s), Pointer.String(SyntacticError.JSONPointer(s)), errors.Is(e, jsontext.ErrDuplicateName()),
+                                errors.Is(e, jsontext.ErrNonStringName()), case SyntacticError.Unwrap(s) { 'some(u) -> fmt.Sprint(u); 'none -> "" })
+                            ()
+                        }
+                        'none -> { fmt.Println("end", e); () }
+                    }
+                }
+            }
+        }
+    }
+}
+
+fn wrote(w, r) {
+    (k, n) = Encoder.StackIndex(w, Encoder.StackDepth(w))
+    ignore(fmt.Println(ok?(r), Encoder.OutputOffset(w), Encoder.StackDepth(w), Kind.String(k), n, Pointer.String(Encoder.StackPointer(w))))
+}
+
+fn writes() {
+    b = bytes.NewBufferString("")
+    w = jsontext.NewEncoder(b, jsontext.SpaceAfterColon(true))
+    wrote(w, Encoder.WriteToken(w, jsontext.BeginObject()))
+    wrote(w, Encoder.WriteToken(w, jsontext.Int(-5)))
+    wrote(w, Encoder.WriteToken(w, jsontext.String("a<\u{2028}")))
+    wrote(w, Encoder.WriteToken(w, jsontext.BeginArray()))
+    wrote(w, Encoder.WriteToken(w, jsontext.Int(-5)))
+    wrote(w, Encoder.WriteToken(w, jsontext.Uint(2^64 - 1)))
+    wrote(w, Encoder.WriteToken(w, jsontext.Float(round(F64, 0.1))))
+    wrote(w, Encoder.WriteToken(w, jsontext.Float32(round(F64, 0.1))))
+    wrote(w, Encoder.WriteToken(w, jsontext.Null()))
+    wrote(w, Encoder.WriteToken(w, jsontext.True()))
+    wrote(w, Encoder.WriteToken(w, jsontext.False()))
+    wrote(w, Encoder.WriteToken(w, jsontext.Bool(true)))
+    wrote(w, Encoder.WriteValue(w, jsontext.ValueOf(go.bytes_of_string("{\"x\" : [ ] }"))))
+    wrote(w, Encoder.WriteToken(w, jsontext.EndArray()))
+    wrote(w, Encoder.WriteToken(w, jsontext.EndObject()))
+    fmt.Print(Buffer.String(b))
+    c = bytes.NewBufferString("")
+    Encoder.Reset(w, c, v2.JoinOptions(Encoder.Options(w), jsontext.EscapeForJS(true)))
+    wrote(w, Encoder.WriteToken(w, jsontext.String("\u{2028}")))
+    ignore(fmt.Print(Buffer.String(c)))
+}
+
+export fn main() {
+    formats(go.bytes_of_string("{\"b\" : 1.50, \"a\":[1e3, \"\\u0041<\" ], \"c\" : null}"))
+    formats(go.bytes_of_string("{\"b\":1, \"b\":2}"))
+    d = jsontext.NewDecoder(strings.NewReader("{\"a\\n\":[1, -2.5, 1e400, true], \"b\":{\"a/~\":\"x\"}} null 7"))
+    reads(d)
+    Decoder.Reset(d, strings.NewReader("{\"a\":1,\"a\":2}"), v2.JoinOptions())
+    reads(d)
+    Decoder.Reset(d, strings.NewReader("{1:1}"), jsontext.AllowDuplicateNames(true))
+    reads(d)
+    e = jsontext.NewDecoder(strings.NewReader("[{\"x\":[1,2]}, 3]xyz"), Decoder.Options(d))
+    ignore(Decoder.ReadToken(e))
+    case Decoder.ReadValue(e) { result.'ok(v) -> value(v); result.'err(x) -> () }
+    fmt.Println(ok?(Decoder.SkipValue(e)), len(Decoder.UnreadBuffer(e)))
+    writes()
+    p = Pointer.AppendToken(jsontext.PointerOf("/a"), "b/c")
+    fmt.Println(Pointer.String(p), Pointer.IsValid(p), Pointer.IsValid(jsontext.PointerOf("x")), Pointer.Contains(Pointer.Parent(p), p), Pointer.Contains(p, Pointer.Parent(p)), Pointer.LastToken(p))
+    Pointer.Tokens(p, fn(t) { ignore(fmt.Println(t)); true })
+    var q := array { 62 }
+    jsontext.AppendFloat(q, 1.5, 64)
+    jsontext.AppendFloat(q, round(F64, 0.1), 32)
+    fmt.Println(ok?(jsontext.AppendQuote(q, "a\"b")))
+    fmt.Println(ok?(jsontext.AppendUnquote(q, "\"\\u0041\"")), ok?(jsontext.AppendUnquote(q, "x")))
+    fmt.Println(ok?(jsontext.AppendFormat(q, "[ 1 , 2 ]", jsontext.SpaceAfterComma(true))))
+    fmt.Println(go.string_of_bytes(q))
+}

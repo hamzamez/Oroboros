@@ -20,9 +20,12 @@ type wholePackage struct {
 }
 
 const (
-	takesASeq  = "takes an iter.Seq, a function the host is given that calls a function the host gives it"
-	readsLent  = "its less(i, j) reads the slice the host is permuting"
-	writesAMap = "writes the map it is given, and a map is lent to no host call"
+	takesASeq      = "takes an iter.Seq, a function the host is given that calls a function the host gives it"
+	readsLent      = "its less(i, j) reads the slice the host is permuting"
+	writesAMap     = "writes the map it is given, and a map is lent to no host call"
+	isJsontexts    = "jsontext.Value by another name (its alias), declared there"
+	writesItself   = "writes over the bytes its Value holds, which another name of the value shares"
+	keepsAFunction = "a function of the program's that the host keeps past the call, or what holds one"
 )
 
 var wholePackages = []wholePackage{
@@ -36,6 +39,20 @@ var wholePackages = []wholePackage{
 	{"cmp", "cmp.oro", "slices.oro", nil},
 	{"sort", "sort.oro", "", map[string]string{
 		"Slice": readsLent, "SliceStable": readsLent, "SliceIsSorted": readsLent,
+	}},
+	{"encoding/json", "encoding/json.oro", "", map[string]string{
+		"Number.UnmarshalJSONFrom": "writes the number it is a method of; UnmarshalDecode answers one", "Options": "jsontext's, declared there",
+		"RawMessage": isJsontexts, "RawMessage.MarshalJSON": isJsontexts, "RawMessage.UnmarshalJSON": isJsontexts,
+	}},
+	{"encoding/json/jsontext", "encoding/json/jsontext.oro", "", map[string]string{
+		"Encoder.AvailableBuffer": "the room past a slice's end, which a table has not", "Internal": "for the library's use only",
+		"Value.Format": writesItself, "Value.Compact": writesItself, "Value.Indent": writesItself, "Value.Canonicalize": writesItself, "Value.UnmarshalJSON": writesItself,
+	}},
+	{"encoding/json/v2", "encoding/json/v2.oro", "", map[string]string{
+		"MarshalFunc": keepsAFunction, "MarshalToFunc": keepsAFunction, "UnmarshalFunc": keepsAFunction, "UnmarshalFromFunc": keepsAFunction, "Marshalers": keepsAFunction, "Unmarshalers": keepsAFunction,
+		"JoinMarshalers": keepsAFunction, "JoinUnmarshalers": keepsAFunction, "WithMarshalers": keepsAFunction, "WithUnmarshalers": keepsAFunction,
+		"GetOption": "its setter is read by its address, one of the package's own functions", "Options": "jsontext's, declared there",
+		"Marshaler": "the same type as encoding/json's, declared there", "Unmarshaler": "the same type as encoding/json's, declared there",
 	}},
 	{"iter", "", "", map[string]string{
 		"Seq": "never a value of a program (golibseq-2026-11-29)", "Seq2": "never a value of a program (golibseq-2026-11-29)", "Pull": takesASeq, "Pull2": takesASeq,
@@ -154,4 +171,66 @@ func TestEveryNameIsDeclaredOrSaidNotToBe(t *testing.T) {
 			t.Errorf("planted: a name of %s nobody declares was accepted", w.pkg)
 		}
 	}
+}
+
+// The rows of handDeclared this file adds: its packages that had none.
+func init() {
+	const (
+		field    = "a field read, the struct's projection; the survey generates its literal, not its projections"
+		variable = "a package VARIABLE; the survey generates functions, methods and constants"
+		overAny  = "a function over Go's `any`, which the survey does not generate"
+		variadic = "a variadic function, which the survey does not generate"
+		generic  = "a function of a type parameter, declared at Go's string, which the survey does not generate"
+	)
+	handDeclared = append(handDeclared,
+		handEntry{"go", "targets/go", "encoding/json/jsontext.oro", []string{"go/encoding/json/jsontext", "go/encoding/json/jsontext/Decoder", "go/encoding/json/jsontext/Encoder", "go/encoding/json/jsontext/Kind", "go/encoding/json/jsontext/Pointer", "go/encoding/json/jsontext/SyntacticError", "go/encoding/json/jsontext/Token", "go/encoding/json/jsontext/Value"}, nil, true, map[string]string{
+			"go/encoding/json/jsontext.KindInvalid":                "a constant of the named type Kind, held as its integer, which the survey does not generate",
+			"go/encoding/json/jsontext.KindNull":                   "a constant of the named type Kind, held as its integer, which the survey does not generate",
+			"go/encoding/json/jsontext.KindFalse":                  "a constant of the named type Kind, held as its integer, which the survey does not generate",
+			"go/encoding/json/jsontext.KindTrue":                   "a constant of the named type Kind, held as its integer, which the survey does not generate",
+			"go/encoding/json/jsontext.KindString":                 "a constant of the named type Kind, held as its integer, which the survey does not generate",
+			"go/encoding/json/jsontext.KindNumber":                 "a constant of the named type Kind, held as its integer, which the survey does not generate",
+			"go/encoding/json/jsontext.KindBeginObject":            "a constant of the named type Kind, held as its integer, which the survey does not generate",
+			"go/encoding/json/jsontext.KindEndObject":              "a constant of the named type Kind, held as its integer, which the survey does not generate",
+			"go/encoding/json/jsontext.KindBeginArray":             "a constant of the named type Kind, held as its integer, which the survey does not generate",
+			"go/encoding/json/jsontext.KindEndArray":               "a constant of the named type Kind, held as its integer, which the survey does not generate",
+			"go/encoding/json/jsontext.Null":                       variable,
+			"go/encoding/json/jsontext.False":                      variable,
+			"go/encoding/json/jsontext.True":                       variable,
+			"go/encoding/json/jsontext.BeginObject":                variable,
+			"go/encoding/json/jsontext.EndObject":                  variable,
+			"go/encoding/json/jsontext.BeginArray":                 variable,
+			"go/encoding/json/jsontext.EndArray":                   variable,
+			"go/encoding/json/jsontext.ErrDuplicateName":           variable,
+			"go/encoding/json/jsontext.ErrNonStringName":           variable,
+			"go/encoding/json/jsontext.AppendQuote":                generic,
+			"go/encoding/json/jsontext.AppendUnquote":              generic,
+			"go/encoding/json/jsontext.AppendFormat":               generic,
+			"go/encoding/json/jsontext.NewDecoder":                 variadic,
+			"go/encoding/json/jsontext.NewEncoder":                 variadic,
+			"go/encoding/json/jsontext/Decoder.Reset":              variadic,
+			"go/encoding/json/jsontext/Encoder.Reset":              variadic,
+			"go/encoding/json/jsontext/Value.IsValid":              variadic,
+			"go/encoding/json/jsontext.ValueOf":                    "a conversion of a named type, which the survey does not generate",
+			"go/encoding/json/jsontext.PointerOf":                  "a conversion of a named type, which the survey does not generate",
+			"go/encoding/json/jsontext/Pointer.String":             "a conversion of a named type, which the survey does not generate",
+			"go/encoding/json/jsontext/SyntacticError.ByteOffset":  field,
+			"go/encoding/json/jsontext/SyntacticError.JSONPointer": field,
+			"go/encoding/json/jsontext/Pointer.Tokens":             "an iter.Seq applied to its yield (golibseq-2026-11-29), which the survey does not generate",
+		}, nil, nil},
+		handEntry{"go", "targets/go", "encoding/json/v2.oro", []string{"go/encoding/json/v2", "go/encoding/json/v2/SemanticError"}, nil, true, map[string]string{
+			"go/encoding/json/v2.ErrUnknownName":            variable,
+			"go/encoding/json/v2.Marshal":                   overAny,
+			"go/encoding/json/v2.MarshalWrite":              overAny,
+			"go/encoding/json/v2.MarshalEncode":             overAny,
+			"go/encoding/json/v2.Unmarshal":                 overAny,
+			"go/encoding/json/v2.UnmarshalRead":             overAny,
+			"go/encoding/json/v2.UnmarshalDecode":           overAny,
+			"go/encoding/json/v2.JoinOptions":               variadic,
+			"go/encoding/json/v2/SemanticError.ByteOffset":  field,
+			"go/encoding/json/v2/SemanticError.JSONPointer": field,
+			"go/encoding/json/v2/SemanticError.JSONKind":    field,
+			"go/encoding/json/v2/SemanticError.JSONValue":   field,
+		}, []string{"go/encoding/json/v2/MarshalerTo", "go/encoding/json/v2/UnmarshalerFrom"}, nil},
+	)
 }

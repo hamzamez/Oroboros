@@ -14,7 +14,7 @@ import (
 )
 
 // filesPackages is the packages whose every template TestEveryTemplateIsGos gives to Go's compiler (golib-files-2026-12-22).
-var filesPackages = []string{"go/flag", "go/io", "go/io/fs", "go/log/slog", "go/os", "go/os/exec", "go/os/user", "go/path/filepath"}
+var filesPackages = []string{"go/embed", "go/io/ioutil", "go/os/signal", "go/flag", "go/io", "go/io/fs", "go/log/slog", "go/os", "go/os/exec", "go/os/user", "go/path/filepath"}
 
 const (
 	aField    = "a field read, the struct's projection; the survey generates its literal, not its projections"
@@ -48,6 +48,13 @@ func init() {
 		[]string{"go/log/slog", "go/log/slog/Logger", "go/log/slog/TextHandler", "go/log/slog/JSONHandler", "go/log/slog/MultiHandler", "go/log/slog/HandlerOptions",
 			"go/log/slog/Level", "go/log/slog/Kind", "go/log/slog/LevelVar", "go/log/slog/Attr", "go/log/slog/Value", "go/log/slog/Record", "go/log/slog/Source"},
 		nil, true, slogEx, []string{"go/log/slog/Handler", "go/log/slog/Leveler", "go/log/slog/LogValuer"}, nil})
+}
+
+func init() {
+	handDeclared = append(handDeclared,
+		handEntry{"go", "targets/go", "os/signal.oro", []string{"go/os/signal"}, nil, true, nil, nil, nil},
+		handEntry{"go", "targets/go", "io/ioutil.oro", []string{"go/io/ioutil"}, nil, true, nil, nil, nil},
+		handEntry{"go", "targets/go", "embed.oro", []string{"go/embed/FS"}, nil, true, map[string]string{"go/embed/FS.zero": aNew}, nil, nil})
 }
 
 // EVERY TEMPLATE IS GO'S. The check against the host compares a declaration's sets with Go's signature, and a program compiles the templates

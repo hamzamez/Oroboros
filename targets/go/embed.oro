@@ -1,0 +1,21 @@
+// embed, DECLARED BY HAND. Read off src/embed/embed.go in the Go 1.27 toolchain.
+//
+// THE ALGEBRA. An FS is a finite tree of files fixed when the program is built: a partial map from a path to bytes, closed under its
+// directories, that nothing changes. So ReadFile, a function of the path, is pure, and its answer a copy ("FS.ReadFile returns a copy"). It
+// is one of io/fs's file systems, by the axiom.
+//
+// WHAT IS NOT DECLARED, and it is the package: THE DIRECTIVE, `//go:embed pattern` over a package variable, which is how an FS comes to hold a
+// file. It is a comment that Go's compiler reads at a declaration, and no name of a program's. A program here has the zero FS alone, the empty
+// tree; an FS with files comes from a Go package that has one.
+module go/embed {
+    pub set FS = host "embed.FS"
+    axiom FS ⊆ `go/io/fs`.ReadDirFS ∩ `go/io/fs`.ReadFileFS ∩ `go/io/fs`.FS
+    module FS {
+        use result
+        // the tree of no file, its root alone
+        pub fn zero() (FS) pure { host expr "embed.FS{}" import "embed" }
+        pub fn Open(self ∈ FS, name ∈ bytestring) (result.Result(`go/io/fs`.File, error)) { host expr "${self}.Open(${name})" import "embed" }
+        pub fn ReadDir(self ∈ FS, name ∈ bytestring) (result.Result(Array(`go/io/fs`.DirEntry), error)) { host expr "${self}.ReadDir(${name})" import "embed" }
+        pub fn ReadFile(self ∈ FS, name ∈ bytestring) (r ∈ result.Result(Array(0..255), error)) pure ensure r ↦ _ { host expr "${self}.ReadFile(${name})" import "embed" }
+    }
+}

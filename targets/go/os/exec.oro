@@ -58,17 +58,17 @@ module go/os/exec {
         pub fn SetPath(self ∈ Cmd, v ∈ bytestring) (Cmd) { host stmt "${self}.Path = ${v}" import "os/exec" }
         // the arguments, the command's own name the first
         pub fn Args(self ∈ Cmd) (Array(bytestring)) pure { host expr "${self}.Args" import "os/exec" }
-        pub fn SetArgs(self ∈ Cmd, v ∈ Array(bytestring)) (Cmd) { host stmt "${self}.Args = ${v}" import "os/exec" }
+        pub fn SetArgs(self ∈ Cmd, v ∈ Array(bytestring)) (Cmd) ensure v' == v { host stmt "${self}.Args = ${v}" import "os/exec" }
         // each entry "key=value", the last of a key the one that counts; an empty table is an environment with nothing in it, but for
         // what Go adds on Windows
-        pub fn SetEnv(self ∈ Cmd, v ∈ Array(bytestring)) (Cmd) { host stmt "${self}.Env = ${v}" import "os/exec" }
+        pub fn SetEnv(self ∈ Cmd, v ∈ Array(bytestring)) (Cmd) ensure v' == v { host stmt "${self}.Env = ${v}" import "os/exec" }
         pub fn Dir(self ∈ Cmd) (bytestring) pure { host expr "${self}.Dir" import "os/exec" }
         pub fn SetDir(self ∈ Cmd, v ∈ bytestring) (Cmd) { host stmt "${self}.Dir = ${v}" import "os/exec" }
         pub fn SetStdin(self ∈ Cmd, v ∈ `go/io`.Reader) (Cmd) { host stmt "${self}.Stdin = ${v}" import "os/exec" }
         pub fn SetStdout(self ∈ Cmd, v ∈ `go/io`.Writer) (Cmd) { host stmt "${self}.Stdout = ${v}" import "os/exec" }
         pub fn SetStderr(self ∈ Cmd, v ∈ `go/io`.Writer) (Cmd) { host stmt "${self}.Stderr = ${v}" import "os/exec" }
         // files the process inherits past the three, entry i its descriptor 3 + i: not on Windows, where Start fails
-        pub fn SetExtraFiles(self ∈ Cmd, v ∈ Array(`go/os`.File)) (Cmd) { host stmt "${self}.ExtraFiles = ${v}" import "os/exec" }
+        pub fn SetExtraFiles(self ∈ Cmd, v ∈ Array(`go/os`.File)) (Cmd) ensure v' == v { host stmt "${self}.ExtraFiles = ${v}" import "os/exec" }
         // a duration, the integer of nanoseconds it is (time.oro)
         pub fn SetWaitDelay(self ∈ Cmd, v ∈ -2^63..2^63-1) (Cmd) { host stmt "${self}.WaitDelay = time.Duration(${v})" import "os/exec" "time" }
         // why the command's program was not found, none where it was

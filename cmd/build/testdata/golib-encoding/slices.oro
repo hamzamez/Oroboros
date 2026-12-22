@@ -1,0 +1,70 @@
+// every declaration of go/slices, go/cmp and go/maps, called once: golib_encoding_test.go compares what it prints with Go's
+use go
+use go/cmp
+use go/fmt
+use go/maps
+use go/slices
+
+fn show(t ∈ Array(go.Word)) { ignore(fmt.Println(go.ints(slices.Clone(Int)(t)))) }
+fn dec(a, b) { if a < b { 1 } else if a > b { -1 } else { 0 } }
+
+export fn main() {
+    t = array { 3, 1, 4, 1, 5, 9, 2, 6 }
+    w = array { "pear", "fig", "apple" }
+    fmt.Println(slices.Contains(Int)(t, 4), slices.Contains(go.bytestring)(w, "plum"), slices.Contains(F64)(array { 0.5, 1.5 }, 1.5))
+    fmt.Println(slices.Index(Int)(t, 1), slices.Index(go.bytestring)(w, "apple"), slices.Index(Int)(t, 7))
+    fmt.Println(slices.Equal(Int)(t, t), slices.Equal(go.bytestring)(w, array { "pear", "fig" }))
+    fmt.Println(slices.Compare(Int)(t, array { 3, 1, 5 }), slices.Compare(go.bytestring)(w, w), slices.Compare(Int)(t, array { 3, 1 }))
+    fmt.Println(slices.IsSorted(Int)(t), slices.IsSorted(go.bytestring)(array { "a", "b" }), slices.IsSorted(F64)(array { 1.5, 0.5 }))
+    fmt.Println(slices.Min(Int)(t), slices.Max(Int)(t), slices.Min(go.bytestring)(w), slices.Max(go.bytestring)(w), slices.Max(F64)(array { 0.5, 2.5 }))
+    (i, f) = slices.BinarySearch(Int)(array { 1, 3, 5 }, 4)
+    (j, g) = slices.BinarySearch(go.bytestring)(array { "a", "b", "c" }, "c")
+    fmt.Println(i, f, j, g)
+    show(slices.Clone(Int)(t))
+    show(slices.Repeat(Int)(array { 1, 2 }, 3))
+    fmt.Println(slices.ContainsFunc(t, fn(v) { v > 8 }), slices.IndexFunc(t, fn(v) { v > 3 }), slices.IndexFunc(t, fn(v) { v > 9 }))
+    fmt.Println(slices.CompareFunc(t, array { 3, 0 }, fn(a, b) { if a < b { -1 } else if a > b { 1 } else { 0 } }))
+    fmt.Println(slices.IsSortedFunc(array { 3, 2, 1 }, fn(a, b) { dec(a, b) }), slices.MinFunc(t, fn(a, b) { dec(a, b) }), slices.MaxFunc(t, fn(a, b) { dec(a, b) }))
+    (k, h) = slices.BinarySearchFunc(array { 5, 3, 1 }, 3, fn(e, x) { dec(e, x) })
+    fmt.Println(k, h, slices.EqualFunc(t, t, fn(x, y) { x == y }))
+    show(slices.Concat(t, array { 7 }, array { 8, 8 }))
+    slices.Values(t, fn(v) { ignore(fmt.Print(v, " ")); v != 9 })
+    slices.All(t, fn(at, v) { ignore(fmt.Print(at, ":", v, " ")); true })
+    slices.Backward(t, fn(at, v) { ignore(fmt.Print(at, ":", v, " ")); true })
+    slices.Chunk(t, 3, fn(c) { ignore(fmt.Print(go.ints(c))); true })
+    fmt.Println()
+    var b := array { 3, 1, 4, 1, 5, 9, 2, 6 }
+    slices.Sort(b)
+    show(b)
+    slices.Compact(b)
+    show(b)
+    slices.SortFunc(b, fn(x, y) { dec(x, y) })
+    show(b)
+    slices.SortStableFunc(b, fn(x, y) { dec(x % 3, y % 3) })
+    show(b)
+    slices.Reverse(b)
+    show(b)
+    slices.CompactFunc(b, fn(x, y) { x % 3 == y % 3 })
+    show(b)
+    slices.Insert(b, 1, 70, 80, 90, 100)
+    show(b)
+    slices.Replace(b, 0, 2, 11)
+    show(b)
+    slices.Delete(b, 1, 3)
+    show(b)
+    slices.DeleteFunc(b, fn(v) { v == 11 })
+    show(b)
+    fmt.Println(cmp.Compare(Int)(2, 1), cmp.Compare(go.bytestring)("a", "b"), cmp.Less(F64)(1.5, 2.5), cmp.Or("", "", "default"), cmp.Or("", ""))
+    var m := map(8)
+    m["one"] := 1
+    m["two"] := 2
+    fmt.Println(maps.Equal(String, Int)(m, map { "two" : 2, "one" : 1 }), maps.Equal(Int, Int)(map { 1 : 1 }, map { 1 : 2 }))
+    c = maps.Clone(String, Int)(m)
+    m["two"] := 3
+    fmt.Println(case c["two"] { 'some(x) -> x; 'none -> 0 }, maps.EqualFunc(c, m, fn(x, y) { x <= y }), maps.EqualFunc(m, c, fn(x, y) { x <= y }))
+    var n := 0
+    maps.Keys(c, fn(q) { n := if n < 100 { n + 1 } else { n }; true })
+    maps.Values(c, fn(v) { n := if n < 100 && 0 <= v && v < 100 { n + v } else { n }; true })
+    maps.All(c, fn(q, v) { n := if n < 200 && 0 <= v && v < 100 { n + 10 * v } else { n }; true })
+    fmt.Println(n)
+}

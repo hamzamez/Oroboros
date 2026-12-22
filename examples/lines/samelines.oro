@@ -1,0 +1,95 @@
+// samelines: WHETHER TWO FILES HOLD THE SAME LINES, IN ANY ORDER.
+//
+//   samelines [-u] A B      status 0 and nothing printed where they do; else 1 and the lines that differ
+//
+// Two lists of names, hosts or dependencies, each kept by hand, are compared for what they hold and not for where they hold it.
+// `sort A | diff - <(sort B)` is the shell's way.
+//
+// WHAT IT IS. A file is a word of lines, and forgetting its order is the homomorphism from words to BAGS, w ↦ (ℓ ↦ how often ℓ is
+// in w), a finite partial function from lines to counts: a map. Two files hold the same lines iff the two maps are one, which is
+// Go's maps.Equal. With -u how often does not matter, and the bags are compared as sets, by their domains alone: maps.EqualFunc
+// with every two counts taken as equal.
+//
+// WHAT IT PRINTS is a line for each key where the maps differ, `-n+m LINE`, n times in A and m in B: A's lines in order,
+// then those B alone has, by the language's `keys`. Go gives a map's keys in no order, and a tool's output is one answer.
+//
+// THE LIMIT IS STATED: a file of 2^20 different lines may be refused.
+use go
+use go/bufio
+use go/bufio/Scanner
+use go/flag
+use go/fmt
+use go/maps
+use go/os as gos
+use go/os/File
+use result
+
+cap_lines = 2^20
+cap_count = 2^40
+
+fn at(m ∈ Map(String, 0..2^40), k ∈ String) (0..2^40) { case m[k] { 'some(n) -> n; 'none -> 0 } }
+
+// the bag of the lines the scanner gives, and what stopped it where the input is not whole
+fn bag(in) {
+    var m := map(1048576)
+    why = loop more = Scanner.Scan(in) {
+        !more -> case Scanner.Err(in) { result.'err(e) -> 'some(fmt.Sprint(e)); result.'ok(u) -> 'none }
+        else -> {
+            l = go.text(Scanner.Text(in))
+            if len(m) >= cap_lines { 'some("more than 1048575 different lines") } else {
+                m[l] := case m[l] { 'some(c) -> if c < cap_count { c + 1 } else { c }; 'none -> 1 }
+                again(Scanner.Scan(in))
+            }
+        }
+    }
+    (m, why)
+}
+
+fn say(what) { ignore(fmt.Fprintln(gos.Stderr(), "samelines:", what)) }
+
+fn line(n, m, k, once) { if n != m && (!once || n == 0 || m == 0) { ignore(fmt.Printf("-%d+%d %s\n", n, m, k)) } }
+
+fn differ(a, b, once) {
+    loop i = 0, k = keys(a) { i >= len(k) -> (); else -> { line(at(a, k[i]), at(b, k[i]), k[i], once); again(i + 1, k) } }
+    loop i = 0, k = keys(b) {
+        i >= len(k) -> ()
+        else -> {
+            case a[k[i]] { 'some(n) -> (); 'none -> line(0, at(b, k[i]), k[i], once) }
+            again(i + 1, k)
+        }
+    }
+}
+
+fn compare(f, g, once) {
+    (a, ea) = bag(bufio.NewScanner(f))
+    (b, eb) = bag(bufio.NewScanner(g))
+    case ea {
+        'some(e) -> { say(e); 2 }
+        'none -> case eb {
+            'some(e) -> { say(e); 2 }
+            'none -> {
+                same = if once { maps.EqualFunc(a, b, fn(x, y) { true }) } else { maps.Equal(String, Int)(a, b) }
+                if same { 0 } else { differ(a, b, once); 1 }
+            }
+        }
+    }
+}
+
+export fn main() {
+    u = flag.Bool("u", false, "do not count how often a line is there")
+    flag.Parse()
+    fs = flag.Args()
+    gos.Exit(if len(fs) != 2 { ignore(fmt.Fprintln(gos.Stderr(), "usage: samelines [-u] A B")); 2 } else {
+        case gos.Open(fs[0]) {
+            result.'err(e) -> { say(e); 2 }
+            result.'ok(f) -> {
+                s = case gos.Open(fs[1]) {
+                    result.'err(e) -> { say(e); 2 }
+                    result.'ok(g) -> { r = compare(f, g, flag.BoolValue(u)); ignore(File.Close(g)); r }
+                }
+                ignore(File.Close(f))
+                s
+            }
+        }
+    })
+}

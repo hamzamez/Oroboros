@@ -1,0 +1,33 @@
+// maps, DECLARED BY HAND. Read off src/maps/maps.go and iter.go in the Go 1.27 toolchain.
+//
+// THE ALGEBRA. A map is a finite partial function m : K ⇀ V, that is a finite set of pairs with one pair at most for each key.
+// EQUAL is the equality of the two sets of pairs, so two maps built in any orders are equal where the functions are, and
+// EQUALFUNC the same with a relation in place of V's equality. CLONE is the same function, held apart. KEYS, VALUES and ALL give
+// the domain, the values and the pairs one at a time: a set has no order, and Go says so, "The iteration order is not
+// specified and is not guaranteed to be the same from one call to the next." So none of the three is pure, two calls being two
+// orders; the calls of the yield are one after another, and what they are is the call's answer (ADR 0192). The language's own
+// `keys(m)` is the domain in ascending order, and is the one to use where a program's output depends on it.
+//
+// THE KEYS are integers or strings, as the language's maps' are (spec/maps.md §2).
+//
+// WHERE K AND V ARE THE CALLER'S. Equal and Clone take both as static parameters: maps.Equal(String, Int)(a, b). A static
+// parameter is not read inside a callback's set (spec/typevalues.md §10), so the ones that call a function are declared for the
+// maps from strings to the word, what a count of words is: a restriction of Go's function.
+//
+// WHAT IS NOT DECLARED:
+//   - Copy, DeleteFunc and Insert, which write the map they are given: a program's `var m := map(n)` is lent to no host call;
+//   - Collect and Insert, which take an iter.Seq2, no value of a program (golibseq-2026-11-29).
+module go/maps {
+    pub fn Equal(K, V) {
+        fn(m1 ∈ Map(K, V), m2 ∈ Map(K, V)) (Bool) pure { host expr "maps.Equal(${m1}, ${m2})" import "maps" }
+    }
+    pub fn Clone(K, V) {
+        fn(m ∈ Map(K, V)) (r ∈ Map(K, V)) pure ensure m' ↦ _ && r ↦ _ { host expr "maps.Clone(${m})" import "maps" }
+    }
+    pub fn EqualFunc(m1 ∈ Map(String, Word), m2 ∈ Map(String, Word), eq ∈ fn(v1 ∈ Word, v2 ∈ Word) (r ∈ Bool)) (Bool) pure {
+        host expr "maps.EqualFunc(${m1}, ${m2}, ${eq})" import "maps"
+    }
+    pub fn Keys(m ∈ Map(String, Word), yield ∈ fn(k ∈ String) (r ∈ Bool) ordered) () ensure m' == m && m' ↦ _ { host stmt "maps.Keys(${m})(${yield})" import "maps" }
+    pub fn Values(m ∈ Map(String, Word), yield ∈ fn(v ∈ Word) (r ∈ Bool) ordered) () ensure m' == m && m' ↦ _ { host stmt "maps.Values(${m})(${yield})" import "maps" }
+    pub fn All(m ∈ Map(String, Word), yield ∈ fn(k ∈ String, v ∈ Word) (r ∈ Bool) ordered) () ensure m' == m && m' ↦ _ { host stmt "maps.All(${m})(${yield})" import "maps" }
+}

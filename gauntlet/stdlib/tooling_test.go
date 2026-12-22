@@ -1582,7 +1582,13 @@ var handDeclared = []handEntry{
 	}, nil, nil},
 	{"go", "targets/go", "encoding/csv.oro", []string{"go/encoding/csv/Reader", "go/encoding/csv", "go/encoding/csv/Writer", "go/encoding/csv/ParseError"}, nil, true, nil, nil, nil},
 	{"go", "targets/go", "text/tabwriter.oro", []string{"go/text/tabwriter", "go/text/tabwriter/Writer"}, nil, false, nil, nil, nil},
-	{"go", "targets/go", "sort.oro", []string{"go/sort"}, nil, true, map[string]string{
+	{"go", "targets/go", "sort.oro", []string{"go/sort", "go/sort/IntSlice", "go/sort/StringSlice", "go/sort/Float64Slice"}, nil, true, map[string]string{
+		"go/sort.IntSliceOf":          "the conversion sort.IntSlice(x) of a copy, a named slice type's, which the survey does not generate",
+		"go/sort.StringSliceOf":       "the conversion sort.StringSlice(x) of a copy, a named slice type's, which the survey does not generate",
+		"go/sort.Float64SliceOf":      "the conversion sort.Float64Slice(x) of a copy, a named slice type's, which the survey does not generate",
+		"go/sort/IntSlice.Values":     "the conversion back, []int(s), of a copy, which the survey does not generate",
+		"go/sort/StringSlice.Values":  "the conversion back, []string(s), of a copy, which the survey does not generate",
+		"go/sort/Float64Slice.Values": "the conversion back, []float64(s), of a copy, which the survey does not generate",
 		"go/sort.Search": "a callback during the call (ADR 0143): the survey generates no function-typed parameter",
 		"go/sort.Find":   "a callback during the call (ADR 0143): the survey generates no function-typed parameter",
 	}, nil, nil},

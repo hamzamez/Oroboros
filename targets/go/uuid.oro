@@ -1,4 +1,4 @@
-// uuid, DECLARED BY HAND, the whole package but two functions. Read off src/uuid/uuid.go in the Go 1.27 toolchain (RFC 9562).
+// uuid, DECLARED BY HAND, the whole package but one function. Read off src/uuid/uuid.go in the Go 1.27 toolchain (RFC 9562).
 //
 // THE ALGEBRA. A UUID is an element of B¹⁶, sixteen bytes, the integers below 2¹²⁸ by their big-endian digits: UUIDOf and Bytes are the
 // bijection with the tables of length 16, each the other's inverse, as netip's AddrFrom4 and As4 are. On it
@@ -14,10 +14,10 @@
 // New, NewV4 and NewV7 read the system's randomness and its clock, so none is pure.
 //
 // MARSHALTEXT and APPENDTEXT are String over bytes, new or after a table's, and never fail.
+// UNMARSHALTEXT is Parse over bytes, onto a cell of the program's, `self ∈ UUID inout`, written once and whole: where the bytes spell no
+// UUID the cell is left as it was.
 //
-// WHAT IS NOT DECLARED: MustParse, which panics where Parse answers its error (a program writes expect); and UnmarshalText, Parse over
-// bytes, which writes a *UUID of the caller's: over a cell of the program's it loads and runs, but the check against the host knows no cell
-// for a pointer to a value.
+// WHAT IS NOT DECLARED: MustParse, which panics where Parse answers its error (a program writes expect).
 module go/uuid {
     use result
     pub set UUID = host "uuid.UUID"
@@ -36,6 +36,7 @@ module go/uuid {
         pub fn AppendText(self ∈ UUID, b ∈ Array(0..255) linear) (b' ∈ Array(0..255) linear, r ∈ result.Result((), error)) ensure len(b') == len(b) + 36 {
             host expr "${self}.AppendText(${b})" import "uuid"
         }
+        pub fn UnmarshalText(self ∈ UUID inout, b ∈ Array(0..255)) (result.Result((), error)) ensure b' == b && b' ↦ _ { host expr "${self}.UnmarshalText(${b})" import "uuid" }
         pub fn Compare(self ∈ UUID, v ∈ UUID) (-1..1) pure { host expr "${self}.Compare(${v})" import "uuid" }
     }
 }

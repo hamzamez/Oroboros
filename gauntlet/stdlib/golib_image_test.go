@@ -110,3 +110,31 @@ func TestAPictureIsItsCode(t *testing.T) {
 		t.Error("eight bytes a pixel do not fit a picture of sides below 2³⁰")
 	}
 }
+
+// WHAT A DECODER LEAVES IN THE CELL WHERE IT FAILS, as targets/go/time.oro says: the zero Time for a text or a JSON string that is no time, and the value it had for a JSON text
+// that is no string or is null and for bytes that are no Time's.
+func TestAFailedDecoderLeavesWhatItsDeclarationSays(t *testing.T) {
+	was := time.Unix(5, 6)
+	good, err := was.MarshalBinary()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, c := range []struct {
+		name  string
+		call  func(*time.Time) error
+		want  time.Time
+		fails bool
+	}{
+		{"UnmarshalText", func(x *time.Time) error { return x.UnmarshalText([]byte("2026-12-22T25:00:00Z")) }, time.Time{}, true},
+		{"UnmarshalJSON of a string", func(x *time.Time) error { return x.UnmarshalJSON([]byte(`"soon"`)) }, time.Time{}, true},
+		{"UnmarshalJSON of a number", func(x *time.Time) error { return x.UnmarshalJSON([]byte("12")) }, was, true},
+		{"UnmarshalJSON of null", func(x *time.Time) error { return x.UnmarshalJSON([]byte("null")) }, was, false},
+		{"UnmarshalBinary", func(x *time.Time) error { return x.UnmarshalBinary(good[:len(good)-1]) }, was, true},
+		{"GobDecode", func(x *time.Time) error { return x.GobDecode([]byte{9}) }, was, true},
+	} {
+		x := was
+		if err := c.call(&x); (err != nil) != c.fails || x != c.want {
+			t.Errorf("%s: %v, and the cell %v, want %v", c.name, err, x, c.want)
+		}
+	}
+}

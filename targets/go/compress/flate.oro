@@ -16,13 +16,14 @@
 //
 // A RESETTER is what NewReader and NewReaderDict answer, documented to be one, reached by `go.as`: Reset(r, dict) is the constant map onto what NewReaderDict(r, dict) answers, no
 // dictionary where dict is empty, and the reader's tables are used again. A READER here is what D reads from without reading past its end: Read and ReadByte.
-//
-// WHAT IS NOT DECLARED: ReadError and WriteError, which no function of Go's answers any more.
+// READERROR and WRITEERROR are deprecated: no function of Go's answers one any more.
 module go/compress/flate {
     use result
     pub set Writer = host "*flate.Writer"
     pub set CorruptInputError = host "flate.CorruptInputError"
     pub set InternalError = host "flate.InternalError"
+    pub set ReadError = host "*flate.ReadError"
+    pub set WriteError = host "*flate.WriteError"
     pub NoCompression ∈ set { 0 } = host "flate.NoCompression" import "compress/flate"
     pub BestSpeed ∈ set { 1 } = host "flate.BestSpeed" import "compress/flate"
     pub BestCompression ∈ set { 9 } = host "flate.BestCompression" import "compress/flate"
@@ -62,6 +63,12 @@ module go/compress/flate {
     }
     module CorruptInputError {
         pub fn Error(self ∈ CorruptInputError) (bytestring) pure { host expr "${self}.Error()" import "compress/flate" }
+    }
+    module ReadError {
+        pub fn Error(self ∈ ReadError) (bytestring) pure { host expr "${self}.Error()" import "compress/flate" }
+    }
+    module WriteError {
+        pub fn Error(self ∈ WriteError) (bytestring) pure { host expr "${self}.Error()" import "compress/flate" }
     }
     module InternalError {
         pub fn Error(self ∈ InternalError) (bytestring) pure { host expr "${self}.Error()" import "compress/flate" }

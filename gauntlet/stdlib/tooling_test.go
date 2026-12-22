@@ -1549,7 +1549,7 @@ var handDeclared = []handEntry{
 		"go/os/user/Group.Name":    "a field read, the struct's projection; the survey generates its literal, not its projections",
 	}, nil, nil},
 	{"go", "targets/go", "log.oro", []string{"go/log", "go/log/Logger"}, nil, true, nil, nil, nil},
-	{"go", "targets/go", "compress/flate.oro", []string{"go/compress/flate", "go/compress/flate/Writer", "go/compress/flate/CorruptInputError", "go/compress/flate/InternalError"}, nil, true, nil, []string{"go/compress/flate/Resetter", "go/compress/flate/Reader"}, nil},
+	{"go", "targets/go", "compress/flate.oro", []string{"go/compress/flate", "go/compress/flate/Writer", "go/compress/flate/CorruptInputError", "go/compress/flate/InternalError", "go/compress/flate/ReadError", "go/compress/flate/WriteError"}, nil, true, nil, []string{"go/compress/flate/Resetter", "go/compress/flate/Reader"}, nil},
 	{"go", "targets/go", "compress/gzip.oro", []string{"go/compress/gzip", "go/compress/gzip/Writer", "go/compress/gzip/Reader"}, nil, true, writesOf(fieldsOf(nil, "go/compress/gzip/Reader.Name Comment ModTime OS Extra", "go/compress/gzip/Writer.Name Comment ModTime OS Extra"), "go/compress/gzip/Writer.Name Comment ModTime OS"), nil, nil},
 	{"go", "targets/go", "compress/zlib.oro", []string{"go/compress/zlib", "go/compress/zlib/Writer"}, nil, true, nil, []string{"go/compress/zlib/Resetter"}, nil},
 	{"go", "targets/go", "compress/lzw.oro", []string{"go/compress/lzw", "go/compress/lzw/Writer", "go/compress/lzw/Reader"}, nil, true, map[string]string{

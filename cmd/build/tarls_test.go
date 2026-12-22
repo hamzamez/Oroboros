@@ -41,7 +41,7 @@ func TestTarlsListsTheWordATarIs(t *testing.T) {
 			size, to := "0", ""
 			switch c {
 			case '0', '7':
-				h.Size = int64(r.Intn(3000))
+				h.Size = int64(300 + r.Intn(3000)) // past the cut below, which else falls in the padding, and Go forgives a last entry's
 				size = fmt.Sprint(h.Size)
 			case '5':
 				h.Name += "/"

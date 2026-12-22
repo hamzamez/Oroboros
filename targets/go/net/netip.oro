@@ -62,13 +62,13 @@ module go/net/netip {
         pub fn Unmap(self ∈ `go/net/netip`.Addr) (r ∈ `go/net/netip`.Addr) pure ensure `go/net/netip`.mapped(self) ⇒ `go/net/netip`.bits(r) == 32 { host expr "${self}.Unmap()" }
 
         // ═══ THE DIGITS
-        pub fn As4(self ∈ `go/net/netip`.Addr) (r ∈ Array(0..255)) pure where `go/net/netip`.bits(self) == 32 || `go/net/netip`.mapped(self) ensure len(r) == 4 {
+        pub fn As4(self ∈ `go/net/netip`.Addr) (r ∈ Array(0..255)) pure where `go/net/netip`.bits(self) == 32 || `go/net/netip`.mapped(self) ensure len(r) == 4 && r ↦ _ {
             host expr "${self}.As4()"
         }
         // an IPv4 address mapped
-        pub fn As16(self ∈ `go/net/netip`.Addr) (r ∈ Array(0..255)) pure ensure len(r) == 16 { host expr "${self}.As16()" }
+        pub fn As16(self ∈ `go/net/netip`.Addr) (r ∈ Array(0..255)) pure ensure len(r) == 16 && r ↦ _ { host expr "${self}.As16()" }
         // 4 bytes, 16, or none
-        pub fn AsSlice(self ∈ `go/net/netip`.Addr) (r ∈ Array(0..255)) pure ensure 8 * len(r) == `go/net/netip`.bits(self) { host expr "${self}.AsSlice()" }
+        pub fn AsSlice(self ∈ `go/net/netip`.Addr) (r ∈ Array(0..255)) pure ensure 8 * len(r) == `go/net/netip`.bits(self) && r ↦ _ { host expr "${self}.AsSlice()" }
 
         // ═══ THE ORDER
         pub fn Next(self ∈ `go/net/netip`.Addr) (r ∈ `go/net/netip`.Addr) pure ensure `go/net/netip`.bits(r) == `go/net/netip`.bits(self) || `go/net/netip`.bits(r) == 0 { host expr "${self}.Next()" }
@@ -97,8 +97,8 @@ module go/net/netip {
         pub fn String(self ∈ `go/net/netip`.Addr) (bytestring) pure { host expr "${self}.String()" }
         // every group in full, nothing left out
         pub fn StringExpanded(self ∈ `go/net/netip`.Addr) (bytestring) pure { host expr "${self}.StringExpanded()" }
-        pub fn MarshalText(self ∈ `go/net/netip`.Addr) (result.Result(Array(0..255), error)) pure { host expr "${self}.MarshalText()" }
-        pub fn MarshalBinary(self ∈ `go/net/netip`.Addr) (result.Result(Array(0..255), error)) pure { host expr "${self}.MarshalBinary()" }
+        pub fn MarshalText(self ∈ `go/net/netip`.Addr) (b ∈ result.Result(Array(0..255), error)) pure ensure b ↦ _ { host expr "${self}.MarshalText()" }
+        pub fn MarshalBinary(self ∈ `go/net/netip`.Addr) (b ∈ result.Result(Array(0..255), error)) pure ensure b ↦ _ { host expr "${self}.MarshalBinary()" }
         // appended to b: the text String writes, "" for a value that is not valid, and MarshalBinary's bytes
         pub fn AppendTo(self ∈ `go/net/netip`.Addr, b ∈ Array(0..255) linear) (b' ∈ Array(0..255) linear) ensure len(b') >= len(b) { host expr "${self}.AppendTo(${b})" }
         pub fn AppendText(self ∈ `go/net/netip`.Addr, b ∈ Array(0..255) linear) (b' ∈ Array(0..255) linear, r ∈ result.Result((), error)) ensure len(b') >= len(b) {
@@ -127,8 +127,8 @@ module go/net/netip {
         pub fn Bits(self ∈ Prefix) (-1..128) pure { host expr "${self}.Bits()" }
         pub fn Addr(self ∈ Prefix) (`go/net/netip`.Addr) pure { host expr "${self}.Addr()" }
         pub fn String(self ∈ Prefix) (bytestring) pure { host expr "${self}.String()" }
-        pub fn MarshalText(self ∈ Prefix) (result.Result(Array(0..255), error)) pure { host expr "${self}.MarshalText()" }
-        pub fn MarshalBinary(self ∈ Prefix) (result.Result(Array(0..255), error)) pure { host expr "${self}.MarshalBinary()" }
+        pub fn MarshalText(self ∈ Prefix) (b ∈ result.Result(Array(0..255), error)) pure ensure b ↦ _ { host expr "${self}.MarshalText()" }
+        pub fn MarshalBinary(self ∈ Prefix) (b ∈ result.Result(Array(0..255), error)) pure ensure b ↦ _ { host expr "${self}.MarshalBinary()" }
         // appended to b: the text String writes, "" for a value that is not valid, and MarshalBinary's bytes
         pub fn AppendTo(self ∈ Prefix, b ∈ Array(0..255) linear) (b' ∈ Array(0..255) linear) ensure len(b') >= len(b) { host expr "${self}.AppendTo(${b})" }
         pub fn AppendText(self ∈ Prefix, b ∈ Array(0..255) linear) (b' ∈ Array(0..255) linear, r ∈ result.Result((), error)) ensure len(b') >= len(b) {
@@ -152,8 +152,8 @@ module go/net/netip {
         pub fn IsValid(self ∈ AddrPort) (Bool) pure { host expr "${self}.IsValid()" }
         pub fn Compare(self ∈ AddrPort, o ∈ AddrPort) (-1..1) pure { host expr "${self}.Compare(${o})" }
         pub fn String(self ∈ AddrPort) (bytestring) pure { host expr "${self}.String()" }
-        pub fn MarshalText(self ∈ AddrPort) (result.Result(Array(0..255), error)) pure { host expr "${self}.MarshalText()" }
-        pub fn MarshalBinary(self ∈ AddrPort) (result.Result(Array(0..255), error)) pure { host expr "${self}.MarshalBinary()" }
+        pub fn MarshalText(self ∈ AddrPort) (b ∈ result.Result(Array(0..255), error)) pure ensure b ↦ _ { host expr "${self}.MarshalText()" }
+        pub fn MarshalBinary(self ∈ AddrPort) (b ∈ result.Result(Array(0..255), error)) pure ensure b ↦ _ { host expr "${self}.MarshalBinary()" }
         // appended to b: the text String writes, "" for a value that is not valid, and MarshalBinary's bytes
         pub fn AppendTo(self ∈ AddrPort, b ∈ Array(0..255) linear) (b' ∈ Array(0..255) linear) ensure len(b') >= len(b) { host expr "${self}.AppendTo(${b})" }
         pub fn AppendText(self ∈ AddrPort, b ∈ Array(0..255) linear) (b' ∈ Array(0..255) linear, r ∈ result.Result((), error)) ensure len(b') >= len(b) {

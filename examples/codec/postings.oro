@@ -1,0 +1,65 @@
+// A POSTING LIST: the numbers of the documents a word is in, sorted, and each written as its distance from the one before, in as few bytes as it needs (LEB128, encoding/binary's varint). A distance is a natural
+// number because the list is in order, which is what sort.Ints promises.
+//
+//   echo 900 7 1000000 7 42 | postings
+//
+// writes the list as it is read back from its bytes, a number a line, and how many bytes it took: 8 here, where the numbers as they are take 40. What is no natural number is passed over.
+use go
+use go/os as gos
+use go/bufio
+use go/bufio/Scanner
+use io
+use go/sort
+use go/strconv
+use go/encoding/binary
+use result
+
+most = 2^16
+room = 10 * 2^16
+
+// ids sorted, then written into out from its beginning: how many bytes.
+fn encode(ids ∈ Array(go.Word) linear, n ∈ 0..most, out ∈ Array(0..255) linear) (k ∈ 0..room)
+        where n <= len(ids) && len(out) == room && (∀ i ∈ 0..n - 1 : ids[i] >= 0) {
+    sort.Ints(ids[0:n])
+    loop i = 0, prev = 0, k = 0 invariant k <= 10 * i && i <= n && (i == 0 ⇒ prev == 0) && (i > 0 ⇒ prev == ids[i - 1]) {
+        i >= n -> k
+        else -> {
+            x = ids[i]
+            gap ∈ 0..2^63-1 = x - prev
+            again(i + 1, x, k + binary.PutUvarint(out[k:len(out)], gap))
+        }
+    }
+}
+
+// The list back from its k bytes, a number a line; how many.
+fn decode(b ∈ Array(0..255), k ∈ 0..room) (r ∈ 0..room) where len(b) == room {
+    loop at = 0, prev = 0, n = 0 invariant 0 <= n && n <= at && at <= k {
+        at >= k -> n
+        else -> {
+            (gap, c) = binary.Uvarint(b[at:k])
+            if c <= 0 || c > k - at || gap > 2^63-1 - prev { n } else {
+                io.print_int(prev + gap)
+                again(at + c, prev + gap, n + 1)
+            }
+        }
+    }
+}
+
+export fn main() {
+    s = bufio.NewScanner(gos.Stdin())
+    Scanner.Split(s, bufio.ScanWords)
+    var ids := array { 0 : _ ∈ 0..most - 1 }
+    n = loop n = 0 invariant n <= most && (∀ i ∈ 0..n - 1 : ids[i] >= 0) {
+        n >= most || !Scanner.Scan(s) -> n
+        else -> {
+            (v, r) = strconv.Atoi(Scanner.Text(s))
+            good = case r { result.'ok(u) -> v >= 0; result.'err(e) -> false }
+            if good { ids[n] := v; again(n + 1) } else { again(n) }
+        }
+    }
+    var out := array { 0 : _ ∈ 0..room - 1 }
+    k = encode(ids, n, out)
+    m = decode(out, k)
+    io.print_int(k)
+    gos.Exit(if m == n { 0 } else { 1 })
+}

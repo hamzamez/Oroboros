@@ -196,12 +196,12 @@ func (tg *Target) restricted(q Prim, i int) (Prim, bool) {
 	return v, true
 }
 
-// THE RESTRICTION IS A HOMOMORPHISM OF THREE THINGS a claim says of a table: its length, its reads, and with them its quantified claims. A table given whole to a function, `bytes_of_string(r) == s`, is not among them: left as it was it spoke of all of b, and not of b[lo:hi].
+// THE RESTRICTION IS A HOMOMORPHISM OF WHAT a claim says of a table by its length, its reads and its elements. A table given whole to a function, `bytes_of_string(r) == s`, is not among them: left as it was it spoke of all of b, and not of b[lo:hi].
 // So `utf8_decode(b[0:2])` asked that b be UTF-8, and decoded the first byte of an é as text; and `string_of_bytes(b[0:2])` had b's own bytes (segwhole-2026-12-22).
 
 // givesWhole reports that a claim speaks of s other than by its length and its reads.
 func givesWhole(t *core.Term, s string) bool {
-	if t == nil || isApp(t, "len", 1) {
+	if t == nil || isApp(t, "len", 1) || isApp(t, core.SegmentName, 3) {
 		return false
 	}
 	for i, k := range t.Kids {

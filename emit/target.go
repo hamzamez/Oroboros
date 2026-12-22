@@ -5882,7 +5882,7 @@ func (tg *Target) resolveCArgs(q Prim) ([]CArg, error) {
 }
 
 // restrictTo is a claim over s restricted to [lo, lo + n): each (len s) is n
-// and each read (s e) is (s (+ lo e)). PlantSegmentReadsUnshifted leaves the
+// each read (s e) is (s (+ lo e)), and its elements are the segment's, elems(s[lo:lo + n]). PlantSegmentReadsUnshifted leaves the
 // reads, as first built: GetWindowTextA's NUL into b[8:40] is then claimed at
 // b[r], and a false `assert` is proven (TestATablesPropertyIsDecided).
 func restrictTo(t *core.Term, s, lo string, n *core.Term) *core.Term {
@@ -5890,7 +5890,26 @@ func restrictTo(t *core.Term, s, lo string, n *core.Term) *core.Term {
 	if PlantSegmentReadsUnshifted {
 		return t
 	}
-	return shiftReads(t, s, lo)
+	return shiftReads(segmentElems(t, s, core.App(core.Name(core.SegmentName), core.Name(s), core.Name(lo), core.App(core.Name("+"), core.Name(lo), n))), s, lo)
+}
+
+// PlantSegmentElemsWhole says of what sorts b[0:n] that it keeps b's elements (TestASortedTableHoldsWhatItWasGiven).
+var PlantSegmentElemsWhole bool
+
+// segmentElems is t with each elems(s) that of seg: what sorts b[0:n] keeps b[0:n]'s elements, and not some of b's (TestASortedTableHoldsWhatItWasGiven).
+func segmentElems(t *core.Term, s string, seg *core.Term) *core.Term {
+	if t == nil || len(t.Kids) == 0 {
+		return t
+	}
+	out := *t
+	out.Kids = make([]*core.Term, len(t.Kids))
+	for i, k := range t.Kids {
+		out.Kids[i] = segmentElems(k, s, seg)
+	}
+	if !PlantSegmentElemsWhole && t.Kind == core.KApp && len(t.Kids) >= 2 && t.Kids[0].Kind == core.KName && (t.Kids[0].Name == "elems" || t.Kids[0].Name == core.ElemsName) && t.Kids[1].Kind == core.KName && t.Kids[1].Name == s {
+		out.Kids[1] = seg
+	}
+	return &out
 }
 
 // PlantSegmentReadsUnshifted: see restrictTo.

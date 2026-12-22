@@ -27,6 +27,7 @@ func TestAnOpenClaimIsRun(t *testing.T) {
 		{"one in another", "assert ∀ i ∈ 0..len(t) - 1 : ∀ j ∈ 0..len(t) - 1 : i < j ⇒ t[i] != t[j]", "assert ∀ i ∈ 0..len(t) - 1 : ∀ j ∈ 0..len(t) - 1 : t[i] != t[j] + 3"},
 		{"a range with a hole", "assert ∀ i ∈ 0..2 : i != 1 ⇒ t[i] != 4", "assert ∀ i ∈ 0..2 : i != 0 ⇒ t[i] != 4"},
 		{"an element", "assert 4 ∈ elems(t)", "assert 5 ∈ elems(t)"},
+		{"a segment's element", "assert 4 ∈ elems(t[0:2])", "assert 7 ∈ elems(t[0:2])"}, // t's last is 7, past the segment
 		{"a call's", "io.print_int(low(t) - 1)", "io.print_int(low(array { 9 * n }))"},
 		{"a set's", "k ∈ 0..1 = t[0]", "k ∈ 0..3 = t[1]"},
 		{"an index", "io.print_int(t[2 * n] - 7)", "io.print_int(t[4 * n])"},

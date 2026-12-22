@@ -1093,7 +1093,8 @@ func (e *ev) ensured(f Val, given, as, outs, val []Val) {
 	if p.Ensures == nil || len(p.Names) < len(as) {
 		return
 	}
-	// a lent buffer's name is of what the call left in it (ADR 0070), and a struct's (ADR 0168); a cell's of what it held
+	// A LENT NAME IS WHAT IT WAS, AND PRIMED WHAT THE CALL LEFT (ADR 0070 item 3's own law, `len(dst') == len(dst)`; 0140): in a declaration's `ensure` as in a definition's. A buffer's bare name and a struct's were read as what was
+	// left, so a sort could not say that its elements are those it was given. PlantLentNameIsAfter.
 	in := map[int]int{}
 	for _, ip := range p.InPlace {
 		in[ip.Result] = ip.Arg
@@ -1115,7 +1116,7 @@ func (e *ev) ensured(f Val, given, as, outs, val []Val) {
 	for i := range as {
 		x := given[i]
 		if pl, ok := as[i].(place); ok {
-			if _, isRec := given[i].(rec); lent[i] || isRec {
+			if _, isRec := given[i].(rec); (lent[i] || isRec) && PlantLentNameIsAfter {
 				x = e.read(pl)
 			}
 			ns, vs = append(ns, p.Names[i]+"'"), append(vs, e.read(pl))
@@ -1605,3 +1606,6 @@ var PlantWhereTablesUnmade bool
 
 // PlantRangeUnowed owes no range at a definition's parameter, of a run-time value or a closed one (in).
 var PlantRangeUnowed bool
+
+// PlantLentNameIsAfter reads a lent buffer's bare name, and a struct's, in a declaration's `ensure` as what the call left (TestALentNameIsWhatItWas).
+var PlantLentNameIsAfter bool

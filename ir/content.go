@@ -5,6 +5,7 @@ import (
 	"math/big"
 	"slices"
 	"sort"
+	"strconv"
 	"strings"
 
 	"github.com/hamzamez/oroboros/core"
@@ -85,6 +86,7 @@ func (q *query) contents() bool {
 	}
 	q.galois()
 	q.grows()
+	q.members()
 	if full {
 		return false
 	}
@@ -120,6 +122,171 @@ func (q *query) contents() bool {
 	}
 	return q.known.Len() > before
 }
+
+// members is what a table's set of elements is, elems(t) = {t[k] : k ∈ 0..len(t) - 1} (ADR 0231): what is so of each of t's elements is so of a member, so that a sort's answer holds no element but what it was given bounds each of them.
+//
+//	∀ k ∈ D : P(t[k])   v ∈ elems(t[lo:hi])   gives   ∃ k ∈ lo..hi - 1 : k ∈ D ⇒ P(v)
+//
+// where P speaks of k by t[k] alone. The place is a number and no read of t is made: v = t[k] said as an equation is a read more, equal or not to each of the others, and each a member again, and sort.by's own proof went from 4 seconds to more than 100.
+// So what ties an element to its place, t[k] = u[k], is not carried over: it is no property of the element. PlantMembersOpaque.
+func (q *query) members() {
+	x := q.x
+	if PlantMembersOpaque {
+		return
+	}
+	for _, n := range x.symOrder {
+		t, ok := x.elemsOf[n]
+		if !ok || !q.seen[n] {
+			continue
+		}
+		as := x.syms[n].as
+		v, lo, hi := as[0], presburger.Const(0), x.length(t) // elems(t), and elems(t[lo:hi])
+		if len(as) == 3 {
+			lo, hi, v = as[0], as[1], as[2]
+		}
+		if r := x.reads[only(v)]; r != nil && r.t == x.rep(t) && len(as) == 1 {
+			continue // an element of t's own, of which each is known already
+		}
+		is := presburger.EqF(presburger.Var(n).Add(presburger.Const(1), -1))
+		key := "∈" + n
+		k := presburger.Var(key) // its place
+		if !q.read[key] {
+			q.read[key] = true
+			x.vars[key] = &pvar{v: -1, free: true}
+			q.said(t, presburger.Implies(is, presburger.And(append(boundsOf(x.elements(t), v), presburger.Ge(k.Add(lo, -1)), presburger.Ge(hi.Add(k, -1).Add(presburger.Const(1), -1)))...)))
+		}
+		// WHAT IS KNOWN OF t BY HOW IT WAS MADE: a member of set(t, i, w) is w, or t's at another place; of a table written out, the one written there.
+		var not []*presburger.Formula // the member is no element so far, k = i for a store at i
+		for depth := 0; depth < 32; depth++ {
+			t = x.rep(t)
+			for _, s := range x.sch {
+				at := key + "@" + strconv.Itoa(depth) + "@" + s.proxy
+				// A FACT OF ONE VARIABLE, and no instance of a fact of several: an order's law, ∀ u ∀ v ∀ w, is met at each pair already, and said again of each member it was 11,000 formulas of sort.by's own proof and a second of every program that sorts by a
+				// comparator, for no claim (postings-2026-12-22). PlantMembersOfPairs.
+				if !q.seen["?"+s.proxy] || s.neg || q.read[at] || len(s.env) > 0 && !PlantMembersOfPairs {
+					continue
+				}
+				body, ok := x.ofElement(s, t)
+				if !ok {
+					continue
+				}
+				q.read[at] = true
+				MembersSaid++
+				e := extend(extend(s.env, s.x, k), elementVar, v)
+				done := x.reading(s.state)
+				f := presburger.Or(append(slices.Clone(not), presburger.Not(is), presburger.Not(presburger.Prop(s.proxy)), x.formula(s.dom, true, s.args, e), x.formula(body, false, s.args, e))...)
+				done()
+				q.said(t, f)
+			}
+			d := x.def[t]
+			if d == nil || PlantMembersUnmade {
+				break
+			}
+			say := func(f *presburger.Formula) {
+				if at := key + "@" + strconv.Itoa(depth); !q.read[at] {
+					q.read[at] = true
+					q.said(t, presburger.Or(append(slices.Clone(not), presburger.Not(is), f)...))
+				}
+			}
+			eq := func(l presburger.Lin) *presburger.Formula { return presburger.EqF(v.Add(l, -1)) }
+			if d.Op == OSet && len(d.Args) == 3 && isZ(x.f.Types[d.Args[2]]) {
+				if !x.f.spared[d] {
+					here := presburger.EqF(k.Add(x.lin(d.Args[1]), -1))
+					say(presburger.Implies(here, eq(x.lin(d.Args[2]))))
+					not = append(not, here)
+				}
+				t = d.Args[0]
+				continue
+			}
+			if d.Op == ONew {
+				say(eq(presburger.Const(0)))
+			}
+			if d.Op == OArray && len(d.Args) <= 32 && len(d.Args) > 0 && isZ(x.f.Types[d.Args[0]]) {
+				var ds []*presburger.Formula
+				for i, a := range d.Args {
+					ds = append(ds, presburger.And(presburger.EqF(k.Add(presburger.Const(int64(i)), -1)), eq(x.lin(a))))
+				}
+				say(presburger.Or(ds...))
+			}
+			break
+		}
+	}
+}
+
+// PlantMembersOfPairs says of a member each instance of a fact of several variables too (TestASortedTableHoldsWhatItWasGiven).
+var PlantMembersOfPairs bool
+
+// MembersSaid counts what is said of members, for that test.
+var MembersSaid int
+
+// PlantMembersUnmade says of a member nothing its table's making says (TestASortedTableHoldsWhatItWasGiven).
+var PlantMembersUnmade bool
+
+// elementVar is the variable an element stands for in ofElement's formula, a name no program writes.
+const elementVar = "∈"
+
+// elements are the numbers t's elements are among, as far as its set says.
+func (x *prover) elements(t V) iv {
+	if e := x.fact(x.rep(t)); e.hasEl && !e.el.bot {
+		return e.el
+	}
+	return ivTop
+}
+
+// ofElement is a ∀'s body as a property of t's element, each t[k] the element, where it speaks of k by t[k] alone and of no other quantifier's variable; ok is false where it is no such property, or says only that t's elements are t's.
+func (x *prover) ofElement(s *schema, t V) (out *Prop, ok bool) {
+	t = x.rep(t)
+	met := false
+	ok = true
+	var ex func(e *Expr) *Expr
+	var pr func(p *Prop) *Prop
+	ex = func(e *Expr) *Expr {
+		if e == nil {
+			return nil
+		}
+		if e.K == EAt && e.L.K == EArg && e.R.K == EVar && e.R.X == s.x && x.rep(s.args[e.L.I]) == t {
+			met = true
+			return &Expr{K: EVar, X: elementVar}
+		}
+		if e.K == EVar && e.X == s.x || e.K == ESym && e.X == core.ElemsName {
+			ok = false
+		}
+		c := *e
+		c.L, c.R, c.Cond, c.Args = ex(e.L), ex(e.R), pr(e.Cond), nil
+		for _, a := range e.Args {
+			c.Args = append(c.Args, ex(a))
+		}
+		return &c
+	}
+	pr = func(p *Prop) *Prop {
+		if p == nil {
+			return nil
+		}
+		if nested(p) {
+			ok = false
+			return p
+		}
+		c := *p
+		c.L, c.R, c.Subs = ex(p.L), ex(p.R), nil
+		for _, q := range p.Subs {
+			c.Subs = append(c.Subs, pr(q))
+		}
+		return &c
+	}
+	out = pr(s.body)
+	return out, ok && met
+}
+
+// only is the variable a term is, "" where it is more.
+func only(l presburger.Lin) string {
+	if ts := l.Terms(); len(ts) == 1 && ts[0].C.Is1() && l.Konst().Zero() {
+		return ts[0].X
+	}
+	return ""
+}
+
+// PlantMembersOpaque leaves elems(t) a symbol nothing is known of (TestASortedTableHoldsWhatItWasGiven).
+var PlantMembersOpaque bool
 
 // galois is the quotient's own law at the numbers a quotient by an unknown is compared with: for a ≥ 0 and b > 0, m ≤ a / b exactly where m·b ≤ a, ⌊· / b⌋ being the right adjoint of · b. A product of two unknowns is
 // no linear term, but m is a number wherever the quotient is compared with one, and m·b is one: that a digit of a long division is a digit, (r·B + d) / k < B, is then r·B + d < B·k, which r < k and d < B give.
@@ -1162,11 +1329,14 @@ func (x *prover) symbol(n, f string, args []V) {
 
 func (x *prover) symbolOf(n string, e *Expr, args []V, env map[string]presburger.Lin) {
 	var as []presburger.Lin
-	f := e.X
+	f, of := e.X, V(-1)
 	for _, a := range e.Args {
 		// A SPEC OF A TABLE is a function for each table: sum(t, i) and sum(t, j) are one value where i = j, and t is one (ADR 0230)
 		if (e.Spec != nil || e.X == core.ElemsName) && a.K == EArg && !isZ(x.f.Types[args[a.I]]) && !PlantSpecTableIncongruent {
 			f += "|" + x.valueName(args[a.I])
+			if e.X == core.ElemsName {
+				of = args[a.I]
+			}
 			continue
 		}
 		if a.K == EArg && !isZ(x.f.Types[args[a.I]]) || a.K == ESym && len(a.Args) == 0 {
@@ -1179,6 +1349,12 @@ func (x *prover) symbolOf(n string, e *Expr, args []V, env map[string]presburger
 		as = append(as, cs[0].l)
 	}
 	x.symAt(n, f, as)
+	if of >= 0 && (len(as) == 1 || len(as) == 3) && isZ(core.ArrayElem(x.f.Types[of])) {
+		if x.elemsOf == nil {
+			x.elemsOf = map[string]V{}
+		}
+		x.elemsOf[n] = of
+	}
 }
 
 // PlantProductSided compares two products' factors side by side, as before (TestALoopComputesItsSpec).

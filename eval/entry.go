@@ -802,6 +802,9 @@ func flatTable(unfolded, ty string) string {
 	}
 	for _, p := range []string{"array ", "buffer "} {
 		el := strings.TrimPrefix(unfolded, p)
+		if el != unfolded && (el == "int" || strings.HasPrefix(el, "int ")) && unfolded != ty && !PlantTableOfRangeByName { // and a table of one, as a table of its range (below)
+			return unfolded
+		}
 		if el == unfolded || core.ProdTypes(el) == nil && !core.IsRecord(el) {
 			continue
 		}
@@ -946,3 +949,6 @@ var PlantExportClaimLost bool
 
 // PlantExportClaimUnasked owes an export's claim at its entry under -checked alone (TestAnExportsClaimIsOwed).
 var PlantExportClaimUnasked bool
+
+// PlantTableOfRangeByName declares a table of a named range by the name, a set nothing is known of (TestANamedRangeIsItsRange).
+var PlantTableOfRangeByName bool

@@ -34,7 +34,10 @@ module go/sort {
 
     // The host sorts x in place and returns nothing: a statement over a buffer,
     // B ⊸ B ⊗ 1, so x after the call is x's own storage (ADR 0070).
-    pub fn Ints(x ∈ Array(Word) linear) () { host stmt "sort.Ints(${x})" import "sort" }
+    // "Ints sorts a slice of ints in increasing order": x' is in order, and each of its elements was one of x's
+    pub fn Ints(x ∈ Array(Word) linear) () ensure len(x') == len(x) && (∀ p ∈ 0..len(x) - 1 : x'[p] ∈ elems(x)) && (∀ p ∈ 0..len(x) - 1 : ∀ q ∈ 0..len(x) - 1 : p <= q ⇒ x'[p] <= x'[q]) {
+        host stmt "sort.Ints(${x})" import "sort"
+    }
     pub fn Strings(x ∈ Array(bytestring) linear) () {
         host stmt "sort.Strings(${x})" import "sort"
     }

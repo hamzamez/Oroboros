@@ -574,6 +574,12 @@ func (e *ev) isElement(t, u Val) *ir.Prop {
 	if in := e.among(e.read(t), u); in != nil && !PlantLiteralElemsLost {
 		return in
 	}
+	// of a segment, by its range: {b[k] : k ∈ lo..hi - 1}, the table b's own symbol with its ends (content.go, members)
+	if s, ok := e.read(t).(seg); ok {
+		b := e.read(s.b)
+		e.logic.elems = append(e.logic.elems, b)
+		return ir.Cmp("eq", &ir.Expr{K: ir.ESym, X: core.ElemsName, Args: []*ir.Expr{e.termOf(b), e.termOf(s.lo), e.termOf(s.hi), e.termOf(u)}}, ir.Const(1))
+	}
 	e.logic.elems = append(e.logic.elems, e.read(t))
 	return ir.Cmp("eq", &ir.Expr{K: ir.ESym, X: core.ElemsName, Args: []*ir.Expr{e.termOf(e.read(t)), e.termOf(u)}}, ir.Const(1))
 }

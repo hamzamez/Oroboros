@@ -163,12 +163,16 @@ func termRunnable(x *ir.Expr, vars map[string]bool) string {
 
 // elementSought is x ∈ elems(t) as it is computed, ∃ k ∈ 0..len(t) - 1 : t[k] = x; nil where p is another claim.
 func elementSought(p *ir.Prop) *ir.Prop {
-	if p.K != ir.PCmp || p.Rel != "eq" || p.L.K != ir.ESym || p.L.X != core.ElemsName || len(p.L.Args) != 2 {
+	if p.K != ir.PCmp || p.Rel != "eq" || p.L.K != ir.ESym || p.L.X != core.ElemsName || len(p.L.Args) != 2 && len(p.L.Args) != 4 {
 		return nil
 	}
-	t, x, k := p.L.Args[0], p.L.Args[1], &ir.Expr{K: ir.EVar, X: "#sought"}
+	t, x, k := p.L.Args[0], p.L.Args[len(p.L.Args)-1], &ir.Expr{K: ir.EVar, X: "#sought"}
+	lo, hi := ir.Const(0), &ir.Expr{K: ir.ELen, L: t}
+	if len(p.L.Args) == 4 { // of a segment's, t[lo:hi]
+		lo, hi = p.L.Args[1], p.L.Args[2]
+	}
 	return &ir.Prop{K: ir.PExists, X: k.X, Subs: []*ir.Prop{
-		ir.All(ir.Cmp("le", ir.Const(0), k), ir.Cmp("lt", k, &ir.Expr{K: ir.ELen, L: t})),
+		ir.All(ir.Cmp("le", lo, k), ir.Cmp("lt", k, hi)),
 		ir.Cmp("eq", &ir.Expr{K: ir.EAt, L: t, R: k}, x)}}
 }
 

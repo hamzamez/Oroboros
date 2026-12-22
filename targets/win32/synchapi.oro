@@ -29,7 +29,7 @@ module windows/synchapi {
     // Ptr 1234567, crashed, hung, or answered that f had run. InitOnceInitialize makes one, and each call gives it back.
     pub spec block(p ∈ basetsd.ULONG_PTR) (Bool)
     pub fn InitOnceInitialize() (b ∈ INIT_ONCE) ensure block(b.Ptr) { host stmt call InitOnceInitialize(&b) stdcall lib "kernel32" }
-    pub fn InitOnceExecuteOnce(once ∈ INIT_ONCE inout, f ∈ INIT_ONCE_FN) (r ∈ minwindef.BOOL) where block(once.Ptr) ensure block(once.Ptr) {
+    pub fn InitOnceExecuteOnce(once ∈ INIT_ONCE inout, f ∈ INIT_ONCE_FN) (r ∈ minwindef.BOOL) where block(once.Ptr) ensure block(once'.Ptr) {
         host expr call InitOnceExecuteOnce(&once, f, ctx(f), NULL) stdcall lib "kernel32"
     }
 

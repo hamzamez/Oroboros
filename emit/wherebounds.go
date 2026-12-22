@@ -288,6 +288,39 @@ func intersectUnion(members []string, r string) ([]string, bool) {
 	return out, len(out) > 0
 }
 
+// rangesByName is a header with each name of a range, and of a table of one, read as its range (ADR 0073): `go.Word` is -2^63..2^63-1 and no type of the host's, and a result declared by it, r ∈ go.Word, was met by no integer. A host's own type keeps its name,
+// which is its representation. PlantRangeNameOpaque.
+func rangesByName(tg *Target, sig *core.Sig) *core.Sig {
+	if PlantRangeNameOpaque {
+		return sig
+	}
+	read := func(ty string) string {
+		u := tg.UnfoldType("", ty)
+		el := u
+		if e := core.ArrayElem(u); e != "" {
+			el = e
+		}
+		if u != ty && (el == "int" || strings.HasPrefix(el, "int ")) {
+			return u
+		}
+		return ty
+	}
+	out := *sig
+	out.Result = read(sig.Result)
+	out.Results = append([]string(nil), sig.Results...)
+	for i, r := range out.Results {
+		out.Results[i] = read(r)
+	}
+	out.Params = append([]core.SigParam(nil), sig.Params...)
+	for i, p := range out.Params {
+		out.Params[i].Type = read(p.Type)
+	}
+	return &out
+}
+
+// PlantRangeNameOpaque leaves a range's name in an entry's header (TestANamedRangeIsItsRange).
+var PlantRangeNameOpaque bool
+
 // EntrySig is an entry point's header as the host's interface: each parameter
 // declared `Int`, ℤ, takes the range its `where`'s constant bounds give it (ADR
 // 0075), the word's representation where they bound it inside the word, and
@@ -297,6 +330,7 @@ func EntrySig(tg *Target, sig *core.Sig) *core.Sig {
 	if sig == nil || !sig.Entry || PlantEntryIntIsTheWord {
 		return sig
 	}
+	sig = rangesByName(tg, sig)
 	lo, hi := EntryBounds(tg, sig)
 	return entrySigOf(tg, sig, *sig, lo, hi)
 }

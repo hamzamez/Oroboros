@@ -11,10 +11,10 @@
 # Columns, tab-separated: declaration, conjunct, source, sentence.
 windows/winuser.GetWindowTextA	0 <= r	https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-getwindowtexta	the return value is the length, in characters, of the copied string
 windows/winuser.GetWindowTextA	r <= len(b) - 1	https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-getwindowtexta	the string is truncated and terminated with a null character
-windows/winuser.GetWindowTextA	∀ i ∈ 0..r - 1 : b(i) != 0	https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-getwindowtexta	the length, in characters, of the copied string, not including the terminating null character
-windows/winuser.GetWindowTextA	r > 0 ⇒ b(r) == 0	https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-getwindowtexta	the length, in characters, of the copied string, not including the terminating null character
-windows/commdlg.GetOpenFileNameA	r != 0 ⇒ (∃ i ∈ 0..len(o.lpstrFile) - 1 : o.lpstrFile(i) == 0)	https://learn.microsoft.com/en-us/windows/win32/api/commdlg/ns-commdlg-openfilenamea	The buffer must be large enough to store the path and file name string or strings, including the terminating NULL character.
-windows/commdlg.GetSaveFileNameA	r != 0 ⇒ (∃ i ∈ 0..len(o.lpstrFile) - 1 : o.lpstrFile(i) == 0)	https://learn.microsoft.com/en-us/windows/win32/api/commdlg/ns-commdlg-openfilenamea	The buffer must be large enough to store the path and file name string or strings, including the terminating NULL character.
+windows/winuser.GetWindowTextA	∀ i ∈ 0..r - 1 : r0(i) != 0	https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-getwindowtexta	the length, in characters, of the copied string, not including the terminating null character
+windows/winuser.GetWindowTextA	r > 0 ⇒ r0(r) == 0	https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-getwindowtexta	the length, in characters, of the copied string, not including the terminating null character
+windows/commdlg.GetOpenFileNameA	r != 0 ⇒ (∃ i ∈ 0..len(`o'`.lpstrFile) - 1 : `o'`.lpstrFile(i) == 0)	https://learn.microsoft.com/en-us/windows/win32/api/commdlg/ns-commdlg-openfilenamea	The buffer must be large enough to store the path and file name string or strings, including the terminating NULL character.
+windows/commdlg.GetSaveFileNameA	r != 0 ⇒ (∃ i ∈ 0..len(`o'`.lpstrFile) - 1 : `o'`.lpstrFile(i) == 0)	https://learn.microsoft.com/en-us/windows/win32/api/commdlg/ns-commdlg-openfilenamea	The buffer must be large enough to store the path and file name string or strings, including the terminating NULL character.
 go/unicode/utf8.DecodeRune	r1 <= len(p)	https://pkg.go.dev/unicode/utf8#DecodeRune	DecodeRune unpacks the first UTF-8 encoding in p and returns the rune and its width in bytes.
 go/unicode/utf8.DecodeRune	len(p) > 0 ⇒ 1 <= r1	https://pkg.go.dev/unicode/utf8#DecodeRune	If p is empty it returns (RuneError, 0). Otherwise, if the encoding is invalid, it returns (RuneError, 1).
 go/index/suffixarray/Index.Lookup	n >= 0 ⇒ len(r) <= n	https://pkg.go.dev/index/suffixarray#Index.Lookup	Lookup returns an unsorted list of at most n indices where the byte string s occurs in the indexed data.
@@ -31,3 +31,6 @@ go/net/netip/Addr.Is6	r ⇔ `go/net/netip`.bits(self) == 128	https://pkg.go.dev/
 go/net/netip/Addr.IsValid	r ⇔ `go/net/netip`.bits(self) != 0	https://pkg.go.dev/net/netip#Addr.IsValid	IsValid reports whether the Addr is an initialized address (not the zero Addr).
 go/net/netip/Addr.Is4In6	r ⇔ `go/net/netip`.mapped(self) == 1	https://pkg.go.dev/net/netip#Addr.Is4In6	Is4In6 reports whether ip is an "IPv4-mapped IPv6 address" as defined by RFC 4291.
 go/net/netip/Addr.Unmap	`go/net/netip`.mapped(self) == 1 ⇒ `go/net/netip`.bits(r) == 32	https://pkg.go.dev/net/netip#Addr.Unmap	if ip is an IPv6 address wrapping an IPv4 address, it returns the wrapped IPv4 address.
+go/sort.Ints	len(r) == len(x)	https://pkg.go.dev/sort#Ints	Ints sorts a slice of ints in increasing order.
+go/sort.Ints	∀ p ∈ 0..len(x) - 1 : r(p) ∈ elems(x)	https://pkg.go.dev/sort#Ints	Ints sorts a slice of ints in increasing order.
+go/sort.Ints	∀ p ∈ 0..len(x) - 1 : ∀ q ∈ 0..len(x) - 1 : p <= q ⇒ r(p) <= r(q)	https://pkg.go.dev/sort#Ints	Ints sorts a slice of ints in increasing order.

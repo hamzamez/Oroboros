@@ -117,10 +117,10 @@ module windows/winuser {
     // a C string is the index of its first NUL, so b[0..r) holds none and
     // b[r] is it. On failure r is 0 and the page says nothing of b, so the NUL
     // is promised only for r > 0. The buffer is lent and written in place, so
-    // b in the `ensure` is its state after the call (ADR 0070).
+    // b' in the `ensure` is its state after the call, b what it was (ADR 0070).
     pub fn GetWindowTextA(w ∈ windef.HWND, b ∈ Array(0..255) linear) (r ∈ minwindef.INT)
         where len(b) >= 1 && len(b) <= 2^31-1
-        ensure 0 <= r && r <= len(b) - 1 && (∀ i ∈ 0..r-1 : b[i] != 0) && (r > 0 ⇒ b[r] == 0)
+        ensure 0 <= r && r <= len(b) - 1 && (∀ i ∈ 0..r-1 : b'[i] != 0) && (r > 0 ⇒ b'[r] == 0)
     {
         host expr call GetWindowTextA(w, b, len(b)) stdcall lib "user32"
     }

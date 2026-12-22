@@ -458,9 +458,9 @@ func showApp(t *Term, min int) string {
 			return paren(q+" "+ShowName(args[1].Params[0])+" ∈ "+showAt(args[0], pCmp+1)+" : "+ShowTerm(args[1].Body()), pLowest, min)
 		case n == MemberName && IsMember(t): // a separation inside a former (lift.go), as J writes it
 			return paren(showAt(args[1], pCmp+1)+" ∈ "+showMemberSet(args), pCmp, min)
-		case n == ElemsName && len(args) == 1: // the set of a table's elements, and what is in it
+		case (n == ElemsName || n == "elems") && len(args) == 1: // the set of a table's elements, and what is in it
 			return "elems(" + ShowTerm(args[0]) + ")"
-		case n == ElemsName && len(args) == 2:
+		case (n == ElemsName || n == "elems") && len(args) == 2:
 			return paren(showAt(args[1], pCmp+1)+" ∈ elems("+ShowTerm(args[0])+")", pCmp, min)
 		case n == ImpliesName && len(args) == 2:
 			return paren(showAt(args[0], pImp+1)+" ⇒ "+showAt(args[1], pImp), pImp, min)

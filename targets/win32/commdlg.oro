@@ -100,12 +100,12 @@ module windows/commdlg {
     // failure (FNERR_BUFFERTOOSMALL), so a NUL lies inside it; its sentence is
     // in host-ensures-evidence.txt.
     pub fn GetOpenFileNameA(o ∈ OPENFILENAMEA inout) (r ∈ minwindef.BOOL)
-        ensure r != 0 ⇒ (∃ i ∈ 0..len(o.lpstrFile) - 1 : o.lpstrFile[i] == 0)
+        ensure r != 0 ⇒ (∃ i ∈ 0..len(o'.lpstrFile) - 1 : o'.lpstrFile[i] == 0)
     {
         host expr call GetOpenFileNameA stdcall lib "comdlg32"
     }
     pub fn GetSaveFileNameA(o ∈ OPENFILENAMEA inout) (r ∈ minwindef.BOOL)
-        ensure r != 0 ⇒ (∃ i ∈ 0..len(o.lpstrFile) - 1 : o.lpstrFile[i] == 0)
+        ensure r != 0 ⇒ (∃ i ∈ 0..len(o'.lpstrFile) - 1 : o'.lpstrFile[i] == 0)
     {
         host expr call GetSaveFileNameA stdcall lib "comdlg32"
     }

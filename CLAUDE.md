@@ -122,11 +122,10 @@ proven programs of the corpus (`examples/logic/`).
 
 By dependence, a wrong answer first (none known). What a call may do with memory is [ADR 0261](docs/decisions/0261-a-call-is-one-triple-and-the-frame-is-its-consequence.md)'s, built but for item 2:
 
-1. **What sorting means, met by a program**: `sort.Ints` saying its result is ordered and holds what it was given; encoding/binary's varint with deltas, `postings`.
+1. **math/bits by its algebra**: F₂⁶⁴, the Hamming distance a metric; a program that needs it, near duplicates. What sorting means is built, [postings](gauntlet/results/postings-2026-12-22.md).
 2. **`GlobalLock` to `GlobalUnlock`**, a clipboard program: its notation is hamza's first ([lock-research](docs/lock-research.md) §4).
 3. **Sets defined by induction**: researched, nothing to add ([induction-research](docs/induction-research.md)); hamza decides.
-4. **math/bits by its algebra**: F₂⁶⁴, the Hamming distance a metric; a program that needs it.
-5. **The book's findings** as they come.
+4. **The book's findings** as they come.
 
 **Deliberately not next**: notations producing code (holes for the client's expressions, ADR 0251 item 5), a regular-expression notation; reader macros, a replaceable reader, productions added to J's grammar; MLIR as a host or as the compiler's infrastructure; J's reader, the IR's text and the passes as grammars or deltas, and Datalog for the analyses; the propagator network until a second client asks; deleting slow tests ([redundant](gauntlet/results/redundant-2026-12-20.md)); selection of tests by dependencies, a structural conversion memo, lazy congruence and `GOGC` (each measured, [checktrim](gauntlet/results/checktrim-2026-12-18.md)); the plain JVM; a union of two sorts; `float`; concurrency; Android's toolkit; ARM, Linux and macOS; overloading (ADR 0235); the product by 2ᵉ as a window and the multiply-accumulate of two numerals (each measured); Karatsuba in place until a program reaches it; the unsigned word as a reading (measured, closed; demand-research §7); the two allocations of π's round (measured); the guards' equalities in the numbering and a shared procedure of equality (each measured); a memo of a library definition's proof across programs; the propagator network; a function the host keeps beyond the call (the survey's A); the double word's refusal naming the program's operation; N's arithmetic in a claim as the logic's ℚ; a ∀'s instances by a pattern of several variables or of a quotient.
 
@@ -149,7 +148,7 @@ hits a wall that needs language work, stop, research it, design it.
 - **The gauntlet** ([docs/gauntlet.md](docs/gauntlet.md)), the one fixed commitment: seven programs at parity with hand-written code of the same algorithm. Last full benchmark
   [gauntlet-2026-11-16](gauntlet/results/gauntlet-2026-11-16.md): geometric means Go 1.001, JavaScript 0.965, Java 1.012, windows 0.978. Windows runs six of the seven; G4 1.04–1.08× and G3's tally 0.94–0.96× since
   [keystride](gauntlet/results/keystride-2026-12-08.md), G5 waits on F64's rendering. The files its harnesses call are listed in `gauntlet/regen.txt`, written by `bash gauntlet/regen.sh` and compared by the check.
-- **Provability**, once a definition: **8,048 of 8,050** integer operations proven inside their target's word, the two left a host map's count; **1,615 of 1,647** loops proven to end. Pinned by the check; the loops left, by
+- **Provability**, once a definition: **8,058 of 8,060** integer operations proven inside their target's word, the two left a host map's count; **1,617 of 1,650** loops proven to end. Pinned by the check; the loops left, by
   program, are in [percount](gauntlet/results/percount-2026-12-08.md) and the results since.
 - **Host APIs**, declarable and usable: Go 88.2% / 61.0%, the JVM 81.6% / 61.0%, Win32 91.2% / 35.4%. Declared by hand and checked against the host: 2,179 of the 3,121 names of 89 Go packages
   (`go run gauntlet/stdlib/coverage.go`, the golib results), 126 of Win32's in 19 headers.

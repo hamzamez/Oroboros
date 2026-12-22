@@ -403,8 +403,9 @@ Each is named in its result document. Brought from CLAUDE.md as it stood on 2026
 
 Researched, and built when a program needs it. Brought from CLAUDE.md as it stood on 2026-12-13; what §7 repeats is struck here.
 
-- **a permutation keeps a pointwise fact** ([qp](../../gauntlet/results/qp-2026-12-21.md)): `sort.Ints` keeps its multiset and does not say
-  so, so a ∀ over a table is lost by sorting it; `∀ k : x'[k] ∈ elems(x)` (ADR 0172) would state it. Trigger: `occur`, after the frame;
+- **`sort.Ints` says that it keeps each value's count** ([postings](../../gauntlet/results/postings-2026-12-22.md)): it says it is in order and holds what it was given. The count, `sort.count`, is lib/sort's own, and naming it brings that library's proof, five seconds, into every program that sorts. Trigger: a program that counts what it sorted;
+- **a segment behind its own guard** ([segwhole](../../gauntlet/results/segwhole-2026-12-22.md)): `if utf8_valid(b[0:2]) { utf8_decode(b[0:2]) }` is refused, and so is Go's own pair on a whole table changed since, `if go.utf8_valid(b) { go.utf8_decode(b) }`: the guard is a symbol of `go.utf8_valid`, the `where` one of the language's `utf8_valid`, which a target states to be the same (`realize`).
+  Trigger: a program that decodes a part of what it read;
 - **a pure call's table and its term** (qp): `b = ix.Bytes(x)` and a claim's `len(Bytes(x))` are not identified, where a pure call's
   integer value is its term. Trigger: the same;
 - **a bare name in a host declaration's claim** ([hashsize](../../gauntlet/results/hashsize-2026-12-21.md)): `Size(self)` in

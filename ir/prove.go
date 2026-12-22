@@ -75,6 +75,7 @@ type prover struct {
 	syms         map[string]sym            // a pure function at arguments
 	ranks        map[string]*rankInfo      // a comparator's rank, licensed or not (rank.go)
 	symOrder     []string
+	elemsOf      map[string]V   // a membership of a table's elements to the table (members)
 	quots        []string       // the quotients by an unknown (galois)
 	inside       map[*Stmt]bool // the joins being made
 	ctx          *presburger.Context
@@ -3361,7 +3362,7 @@ func loseClaim(f *Func) {
 	})
 }
 
-// ClaimRefused is a claim's refusal, and the question of what ended the fact it rests on (ended.go), asked where the refusal is the program's and is shown: many a refusal is an answer on the way, to a pass that goes on, and a question is proofs.
+// ClaimRefused is a claim's refusal, and the question of what ended the fact it rests on (ended.go), asked where the refusal is the program's and is shown: a refusal may be an answer to a pass that goes on, and a question is proofs.
 type ClaimRefused struct {
 	Msg string
 	by  func() string

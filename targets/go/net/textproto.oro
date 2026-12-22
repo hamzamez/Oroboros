@@ -1,11 +1,147 @@
-// net/textproto, DECLARED BY HAND, in part: its functions of a string. Read off src/net/textproto in the Go 1.27 toolchain.
+// net/textproto, DECLARED BY HAND. Read off src/net/textproto/{textproto,reader,writer,header,pipeline}.go in the Go 1.27 toolchain: what SMTP, NNTP, DICT and HTTP/1's headers share.
 //
-// THE ALGEBRA. CANONICALMIMEHEADERKEY is a retraction onto the canonical keys, f ∘ f = f, constant on the spellings of one key that differ in case: each
-// letter that begins the key or follows a hyphen upper case, the rest lower. A string that is no key, one with a space or a byte no
-// header field has, is its own class and itself. TRIMSTRING is a retraction onto the strings with no ASCII space at either end.
+// THE ALGEBRA.
+// - A LINE is a word of B* without LF, and its text the word and CR LF. READLINE is the factorization of the stream at LF, a CR before it dropped, so a line
+//   that ends in CR is not read back: read ∘ write is the identity on the words without LF that do not end in CR.
+// - A RESPONSE is a code of three digits and a message, a line `code message`, or several, `code-message` until the one with a space. A code's digits are a path in a tree:
+//   an expectCode of 2, 25 or 250 is the set of the codes under it, 0 or less every one.
+// - DOT-ENCODING is a code of a word of lines by a delimiter, the line ".": a line that begins with a dot is given one more, so no line of the text is the delimiter, and
+//   what follows it is the protocol's again. Decode ∘ encode is the text with CR LF read as LF and an LF at its end where it had none.
+// - CANONICALMIMEHEADERKEY is a retraction onto the canonical keys, f ∘ f = f, constant on the spellings of one key that differ in case: each
+//   letter that begins the key or follows a hyphen upper case, the rest lower. A string that is no key, one with a space or a byte no
+//   header field has, is its own class and itself. A MIMEHEADER is a finite map from keys to non-empty words of values, each operation at the key's canonical form: Add
+//   appends a value, Set makes the word one value, Del takes the key away. A key written past them in another spelling is one none of them finds.
+// - TRIMSTRING is a retraction onto the strings with no ASCII space at either end, a factor of its argument, and TRIMBYTES the same of a table, a window of it.
+// - A PIPELINE is two counters, requests' and responses': the number n waits until n-1 has ended, so requests sent by several are answered to each in the order sent.
 //
-// WHAT IS NOT DECLARED: TrimBytes, a window of its argument; Conn, Reader, Writer and Pipeline, a connection's; MIMEHeader, a map of tables.
+// A CONN is a Reader, a Writer and a Pipeline over one stream, each embedded, so each one's methods are the Conn's.
+//
+// WHAT IS NOT DECLARED: nothing. Go bounds no line's length nor a header's size: a program that reads from strangers gives a Reader over an io.LimitReader.
 module go/net/textproto {
+    use result
+    pub set Reader = host "*textproto.Reader"
+    pub set Writer = host "*textproto.Writer"
+    pub set Conn = host "*textproto.Conn"
+    pub set Pipeline = host "*textproto.Pipeline"
+    pub set MIMEHeader = host "textproto.MIMEHeader"
+    // a code the server answered that is not the one expected, and a line that is no response: each read from an error by errors.AsType
+    pub set Error = host "*textproto.Error"
+    pub set ProtocolError = host "textproto.ProtocolError"
+
     pub fn CanonicalMIMEHeaderKey(s ∈ bytestring) (bytestring) pure { host expr "textproto.CanonicalMIMEHeaderKey(${s})" import "net/textproto" }
     pub fn TrimString(s ∈ bytestring) (bytestring) pure { host expr "textproto.TrimString(${s})" import "net/textproto" }
+    pub fn TrimBytes(b ∈ Array(0..255)) (r ∈ Array(0..255)) pure ensure len(r) <= len(b) { host expr "textproto.TrimBytes(${b})" import "net/textproto" }
+
+    pub fn NewReader(r ∈ `go/bufio`.Reader) (Reader) { host expr "textproto.NewReader(${r})" import "net/textproto" }
+    pub fn NewWriter(w ∈ `go/bufio`.Writer) (Writer) { host expr "textproto.NewWriter(${w})" import "net/textproto" }
+    pub fn NewConn(conn ∈ `go/io`.ReadWriteCloser) (Conn) { host expr "textproto.NewConn(${conn})" import "net/textproto" }
+    // net.Dial's connection, over it
+    pub fn Dial(network ∈ bytestring, addr ∈ bytestring) (result.Result(Conn, error)) { host expr "textproto.Dial(${network}, ${addr})" import "net/textproto" }
+
+    module Reader {
+        use result
+        pub fn R(self ∈ `go/net/textproto`.Reader) (`go/bufio`.Reader) pure { host expr "${self}.R" }
+        // a line without its end, however long; the bytes are the program's own copy
+        pub fn ReadLine(self ∈ `go/net/textproto`.Reader) (result.Result(bytestring, error)) { host expr "${self}.ReadLine()" }
+        pub fn ReadLineBytes(self ∈ `go/net/textproto`.Reader) (r ∈ result.Result(Array(0..255), error)) ensure r ↦ _ { host expr "${self}.ReadLineBytes()" }
+        // a line and those after it that begin with a space or a tab, joined by one space
+        pub fn ReadContinuedLine(self ∈ `go/net/textproto`.Reader) (result.Result(bytestring, error)) { host expr "${self}.ReadContinuedLine()" }
+        pub fn ReadContinuedLineBytes(self ∈ `go/net/textproto`.Reader) (r ∈ result.Result(Array(0..255), error)) ensure r ↦ _ { host expr "${self}.ReadContinuedLineBytes()" }
+        // a response of one line, and of several: its code, its message, and an Error where the code does not begin with expectCode's digits, the code and the message read
+        // all the same. Three digits read by Atoi, a sign among them, so a code is -99 to 999
+        pub fn ReadCodeLine(self ∈ `go/net/textproto`.Reader, expectCode ∈ Word) (-99..999 × bytestring × result.Result((), error)) { host expr "${self}.ReadCodeLine(${expectCode})" }
+        pub fn ReadResponse(self ∈ `go/net/textproto`.Reader, expectCode ∈ Word) (-99..999 × bytestring × result.Result((), error)) { host expr "${self}.ReadResponse(${expectCode})" }
+        // a dot-encoded text, decoded: a stream that ends with the text, whole, and by lines. DotReader's is the block's until the next call on self, which drains it;
+        // the others answer what came before a failure
+        pub fn DotReader(self ∈ `go/net/textproto`.Reader) (`go/io`.Reader) { host expr "${self}.DotReader()" }
+        pub fn ReadDotBytes(self ∈ `go/net/textproto`.Reader) (t ∈ Array(0..255), e ∈ result.Result((), error)) ensure t ↦ _ { host expr "${self}.ReadDotBytes()" }
+        pub fn ReadDotLines(self ∈ `go/net/textproto`.Reader) (t ∈ Array(bytestring), e ∈ result.Result((), error)) ensure t ↦ _ { host expr "${self}.ReadDotLines()" }
+        // a header, up to its blank line; where a line is none, the fields before it and the error
+        pub fn ReadMIMEHeader(self ∈ `go/net/textproto`.Reader) (`go/net/textproto`.MIMEHeader × result.Result((), error)) { host expr "${self}.ReadMIMEHeader()" }
+    }
+    module Writer {
+        use result
+        pub fn W(self ∈ `go/net/textproto`.Writer) (`go/bufio`.Writer) pure { host expr "${self}.W" }
+        // fmt.Fprintf's text and CR LF, flushed
+        pub fn PrintfLine(self ∈ `go/net/textproto`.Writer, format ∈ bytestring, args ∈ Array(go.Value)) (result.Result((), error)) variadic ensure args' == args && args' ↦ _ {
+            host expr "${self}.PrintfLine(${format}, ${args}...)"
+        }
+        // a dot-encoding of what is written to it, ended by its Close or by the next call on self
+        pub fn DotWriter(self ∈ `go/net/textproto`.Writer) (`go/io`.WriteCloser) { host expr "${self}.DotWriter()" }
+    }
+    module Pipeline {
+        pub fn new() (`go/net/textproto`.Pipeline) { host expr "new(textproto.Pipeline)" import "net/textproto" }
+        // the next number, from 0; Start waits its turn, End gives it to the next. Go PANICS, "out of sync", at an End whose number is not the one started
+        pub fn Next(self ∈ `go/net/textproto`.Pipeline) (0..2^64-1) { host expr "uint64(${self}.Next())" }
+        pub fn StartRequest(self ∈ `go/net/textproto`.Pipeline, id ∈ 0..2^64-1) (`go/net/textproto`.Pipeline) { host stmt "${self}.StartRequest(uint(${id}))" }
+        pub fn EndRequest(self ∈ `go/net/textproto`.Pipeline, id ∈ 0..2^64-1) (`go/net/textproto`.Pipeline) { host stmt "${self}.EndRequest(uint(${id}))" }
+        pub fn StartResponse(self ∈ `go/net/textproto`.Pipeline, id ∈ 0..2^64-1) (`go/net/textproto`.Pipeline) { host stmt "${self}.StartResponse(uint(${id}))" }
+        pub fn EndResponse(self ∈ `go/net/textproto`.Pipeline, id ∈ 0..2^64-1) (`go/net/textproto`.Pipeline) { host stmt "${self}.EndResponse(uint(${id}))" }
+    }
+    module Conn {
+        use result
+        pub fn Close(self ∈ `go/net/textproto`.Conn) (result.Result((), error)) { host expr "${self}.Close()" }
+        // the next number's request, a line as PrintfLine's, sent in its turn; the number is for StartResponse and EndResponse
+        pub fn Cmd(self ∈ `go/net/textproto`.Conn, format ∈ bytestring, args ∈ Array(go.Value)) (result.Result(0..2^64-1, error)) variadic ensure args' == args && args' ↦ _ {
+            host expr "${self}.Cmd(${format}, ${args}...)"
+        }
+        // the three it is made of
+        pub fn Reader(self ∈ `go/net/textproto`.Conn) (`go/net/textproto`.Reader) pure { host expr "&${self}.Reader" }
+        pub fn Writer(self ∈ `go/net/textproto`.Conn) (`go/net/textproto`.Writer) pure { host expr "&${self}.Writer" }
+        pub fn Pipeline(self ∈ `go/net/textproto`.Conn) (`go/net/textproto`.Pipeline) pure { host expr "&${self}.Pipeline" }
+        // and their methods, as its own
+        // a line without its end, however long; the bytes are the program's own copy
+        pub fn ReadLine(self ∈ `go/net/textproto`.Conn) (result.Result(bytestring, error)) { host expr "${self}.ReadLine()" }
+        pub fn ReadLineBytes(self ∈ `go/net/textproto`.Conn) (r ∈ result.Result(Array(0..255), error)) ensure r ↦ _ { host expr "${self}.ReadLineBytes()" }
+        // a line and those after it that begin with a space or a tab, joined by one space
+        pub fn ReadContinuedLine(self ∈ `go/net/textproto`.Conn) (result.Result(bytestring, error)) { host expr "${self}.ReadContinuedLine()" }
+        pub fn ReadContinuedLineBytes(self ∈ `go/net/textproto`.Conn) (r ∈ result.Result(Array(0..255), error)) ensure r ↦ _ { host expr "${self}.ReadContinuedLineBytes()" }
+        // a response of one line, and of several: its code, its message, and an Error where the code does not begin with expectCode's digits, the code and the message read
+        // all the same. Three digits read by Atoi, a sign among them, so a code is -99 to 999
+        pub fn ReadCodeLine(self ∈ `go/net/textproto`.Conn, expectCode ∈ Word) (-99..999 × bytestring × result.Result((), error)) { host expr "${self}.ReadCodeLine(${expectCode})" }
+        pub fn ReadResponse(self ∈ `go/net/textproto`.Conn, expectCode ∈ Word) (-99..999 × bytestring × result.Result((), error)) { host expr "${self}.ReadResponse(${expectCode})" }
+        // a dot-encoded text, decoded: a stream that ends with the text, whole, and by lines. DotReader's is the block's until the next call on self, which drains it;
+        // the others answer what came before a failure
+        pub fn DotReader(self ∈ `go/net/textproto`.Conn) (`go/io`.Reader) { host expr "${self}.DotReader()" }
+        pub fn ReadDotBytes(self ∈ `go/net/textproto`.Conn) (t ∈ Array(0..255), e ∈ result.Result((), error)) ensure t ↦ _ { host expr "${self}.ReadDotBytes()" }
+        pub fn ReadDotLines(self ∈ `go/net/textproto`.Conn) (t ∈ Array(bytestring), e ∈ result.Result((), error)) ensure t ↦ _ { host expr "${self}.ReadDotLines()" }
+        // a header, up to its blank line; where a line is none, the fields before it and the error
+        pub fn ReadMIMEHeader(self ∈ `go/net/textproto`.Conn) (`go/net/textproto`.MIMEHeader × result.Result((), error)) { host expr "${self}.ReadMIMEHeader()" }
+        // fmt.Fprintf's text and CR LF, flushed
+        pub fn PrintfLine(self ∈ `go/net/textproto`.Conn, format ∈ bytestring, args ∈ Array(go.Value)) (result.Result((), error)) variadic ensure args' == args && args' ↦ _ {
+            host expr "${self}.PrintfLine(${format}, ${args}...)"
+        }
+        // a dot-encoding of what is written to it, ended by its Close or by the next call on self
+        pub fn DotWriter(self ∈ `go/net/textproto`.Conn) (`go/io`.WriteCloser) { host expr "${self}.DotWriter()" }
+        // the next number, from 0; Start waits its turn, End gives it to the next. Go PANICS, "out of sync", at an End whose number is not the one started
+        pub fn Next(self ∈ `go/net/textproto`.Conn) (0..2^64-1) { host expr "uint64(${self}.Next())" }
+        pub fn StartRequest(self ∈ `go/net/textproto`.Conn, id ∈ 0..2^64-1) (`go/net/textproto`.Conn) { host stmt "${self}.StartRequest(uint(${id}))" }
+        pub fn EndRequest(self ∈ `go/net/textproto`.Conn, id ∈ 0..2^64-1) (`go/net/textproto`.Conn) { host stmt "${self}.EndRequest(uint(${id}))" }
+        pub fn StartResponse(self ∈ `go/net/textproto`.Conn, id ∈ 0..2^64-1) (`go/net/textproto`.Conn) { host stmt "${self}.StartResponse(uint(${id}))" }
+        pub fn EndResponse(self ∈ `go/net/textproto`.Conn, id ∈ 0..2^64-1) (`go/net/textproto`.Conn) { host stmt "${self}.EndResponse(uint(${id}))" }
+    }
+    module MIMEHeader {
+        pub fn new() (`go/net/textproto`.MIMEHeader) { host expr "make(textproto.MIMEHeader)" import "net/textproto" }
+        // the key's first value, "" where it has none, and all of them: Go's own table, which no operation here writes in place, Set making another and Add writing past its end
+        pub fn Get(self ∈ `go/net/textproto`.MIMEHeader, key ∈ bytestring) (bytestring) pure { host expr "${self}.Get(${key})" }
+        pub fn Values(self ∈ `go/net/textproto`.MIMEHeader, key ∈ bytestring) (Array(bytestring)) pure { host expr "${self}.Values(${key})" }
+        pub fn Add(self ∈ `go/net/textproto`.MIMEHeader, key ∈ bytestring, value ∈ bytestring) (`go/net/textproto`.MIMEHeader) { host stmt "${self}.Add(${key}, ${value})" }
+        pub fn Set(self ∈ `go/net/textproto`.MIMEHeader, key ∈ bytestring, value ∈ bytestring) (`go/net/textproto`.MIMEHeader) { host stmt "${self}.Set(${key}, ${value})" }
+        pub fn Del(self ∈ `go/net/textproto`.MIMEHeader, key ∈ bytestring) (`go/net/textproto`.MIMEHeader) { host stmt "${self}.Del(${key})" }
+        // the map's keys, in order: a `for range` over it, which Go walks in none
+        pub fn Keys(self ∈ `go/net/textproto`.MIMEHeader) (r ∈ Array(bytestring)) ensure r ↦ _ { host expr "slices.Sorted(maps.Keys(${self}))" import "maps" "slices" }
+    }
+    module Error {
+        pub fn new(code ∈ Word, msg ∈ bytestring) (`go/net/textproto`.Error) { host expr "&textproto.Error{Code: ${code}, Msg: ${msg}}" import "net/textproto" }
+        pub fn Error(self ∈ `go/net/textproto`.Error) (bytestring) pure { host expr "${self}.Error()" }
+        pub fn Code(self ∈ `go/net/textproto`.Error) (Word) pure { host expr "${self}.Code" }
+        pub fn Msg(self ∈ `go/net/textproto`.Error) (bytestring) pure { host expr "${self}.Msg" }
+    }
+    module ProtocolError {
+        pub fn new(s ∈ bytestring) (`go/net/textproto`.ProtocolError) pure { host expr "textproto.ProtocolError(${s})" import "net/textproto" }
+        pub fn Error(self ∈ `go/net/textproto`.ProtocolError) (bytestring) pure { host expr "${self}.Error()" }
+    }
+    axiom Conn ⊆ `go/io`.Closer
+    axiom Error ⊆ error
+    axiom ProtocolError ⊆ error
 }

@@ -23,7 +23,29 @@ var textFiles = []textFile{
 	{"text/template/parse.oro", append([]string{"go/text/template/parse", "go/text/template/parse/Tree"}, prefixed("go/text/template/parse/", "Node", "Branch", "Text", "Action", "Bool", "Chain",
 		"Command", "Dot", "Field", "Identifier", "If", "List", "Nil", "Number", "Pipe", "Range", "String", "Template", "Variable", "With", "Comment", "Break", "Continue")...),
 		[]string{"go/text/template/parse/Trees", "go/text/template/parse/Node"}},
+	{"net/textproto.oro", append([]string{"go/net/textproto"}, prefixed("go/net/textproto/", "", "Reader", "Writer", "Conn", "Pipeline", "MIMEHeader", "Error", "ProtocolError")...), nil},
 	{"html/template.oro", []string{"go/html/template", "go/html/template/Template", "go/html/template/Error"}, nil},
+}
+
+const (
+	aField = "a field's read, which the survey does not declare; Go compiles it at the header's types (TestTheTextPackagesTemplatesAreGo)"
+	aConv  = "a conversion or a call with an `any`, which the survey does not declare; Go compiles it at the header's types (TestTheTextPackagesTemplatesAreGo)"
+)
+
+// exemptOf is each of names, `Module.Name` under base, for why.
+func exemptOf(base, why, names string, into map[string]string) map[string]string {
+	if into == nil {
+		into = map[string]string{}
+	}
+	for _, n := range strings.Fields(names) {
+		into[base+n] = why
+	}
+	return into
+}
+
+func textprotoExempt() map[string]string {
+	e := exemptOf("go/net/textproto/", aField, "Reader.R Writer.W Conn.Reader Conn.Writer Conn.Pipeline Error.Code Error.Msg", nil)
+	return exemptOf("go/net/textproto/", aConv, "Writer.PrintfLine Conn.PrintfLine Conn.Cmd Pipeline.new MIMEHeader.new MIMEHeader.Keys ProtocolError.new", e)
 }
 
 func prefixed(before, after string, names ...string) (out []string) {
@@ -36,8 +58,7 @@ func prefixed(before, after string, names ...string) (out []string) {
 // The rows. A FIELD'S READ, x.F, a conversion, T(x), and a call with an `any` are not the survey's: each is exempt from it by name, and is Go that Go compiles, at the
 // types its header says (TestTheTextPackagesTemplatesAreGo).
 func init() {
-	const field = "a field's read, which the survey does not declare; Go compiles it at the header's types (TestTheTextPackagesTemplatesAreGo)"
-	const conv = "a conversion or a call with an `any`, which the survey does not declare; Go compiles it at the header's types (TestTheTextPackagesTemplatesAreGo)"
+	const field, conv = aField, aConv
 	node := "go/text/template/parse/"
 	parse := map[string]string{
 		node + "Trees": "Go's map[string]*Tree, a type the package has no name for",
@@ -177,4 +198,4 @@ func TestTheTextPackagesTemplatesAreGo(t *testing.T) {
 	}
 }
 
-var textImports = []string{"io", "io/fs", "maps", "slices", "text/template", "text/template/parse"}
+var textImports = []string{"bufio", "io", "io/fs", "maps", "slices", "text/template", "text/template/parse"}

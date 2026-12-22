@@ -1669,7 +1669,8 @@ var handDeclared = []handEntry{
 		"go/text/template/Template.ExecuteTemplate": "its data an `any`, which the survey does not declare",
 		"go/text/template/ExecError.Name":           "a field read, the struct's projection",
 	}, nil, nil},
-	{"go", "targets/go", "net/textproto.oro", []string{"go/net/textproto"}, nil, true, nil, nil, nil},
+	{"go", "targets/go", "net/textproto.oro", append([]string{"go/net/textproto"}, prefixed("go/net/textproto/", "", "Reader", "Writer", "Conn", "Pipeline", "MIMEHeader", "Error", "ProtocolError")...),
+		nil, true, textprotoExempt(), nil, nil},
 	{"go", "targets/go", "image/jpeg.oro", []string{"go/image/jpeg"}, nil, true, map[string]string{
 		"go/image/jpeg.OptionsOf": "the struct literal &jpeg.Options{Quality: q}; the survey generates no constructor of a struct",
 	}, nil, nil},

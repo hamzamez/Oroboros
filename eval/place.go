@@ -69,7 +69,7 @@ func (e *ev) later(old, v Val) Val {
 		if d.v != was && e.name(d.v) != e.name(was) {
 			return d
 		}
-		return e.one(ir.Stmt{Op: ir.OThe, Name: ir.AfterName, Args: []ir.V{e.name(d.v)}})
+		return e.one(ir.Stmt{Op: ir.OThe, Name: ir.AfterName, Args: []ir.V{e.name(d.v)}, Wrote: e.wrote})
 	}
 	switch w := v.(type) {
 	case dyn:

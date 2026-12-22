@@ -1,0 +1,20 @@
+// THE LONGEST LINE OF THE INPUT, kept while the rest is read. A Scanner's line is a window into its buffer, which the next read writes: `line` answers a copy and says so, `r ↦ _`, and its body is where that is decided (ADR 0261 item 4).
+use go
+use go/os as gos
+use go/bufio
+use go/bufio/Scanner
+use go/bytes
+use go/fmt
+
+// The line last read, its memory its own.
+fn line(s ∈ bufio.Scanner) (r ∈ Array(0..255)) ensure r ↦ _ { bytes.Clone(Scanner.Bytes(s)) }
+
+export fn main() {
+    s = bufio.NewScanner(gos.Stdin())
+    longest = loop best = array {} {
+        !Scanner.Scan(s) -> best
+        len(Scanner.Bytes(s)) > len(best) -> again(line(s))
+        else -> again(best)
+    }
+    ignore(fmt.Println(go.string_of_bytes(longest)))
+}

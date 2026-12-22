@@ -268,6 +268,8 @@ type Stmt struct {
 	// (langOp reads it), and a derived statement is the language's
 	// operation whatever its source was. provenance reads Src, then Of.
 	Of *core.Term
+	// Wrote is a store, or a call that may write, as the program says it: for a refusal of a claim it ended (ended.go). In memory only.
+	Wrote *core.Term
 	// Node is the application in the program's text a staged operation is an instance of, 0 where none is known: in memory only,
 	// as Src is (eval's factor.go reads an operation's instances by it)
 	Node int
@@ -360,6 +362,10 @@ type Func struct {
 	// exactDemand is D_A (exact.go), the operations past every word and E that
 	// the rung holds exactly, set by the pipeline before it runs. In memory only.
 	exactDemand map[V]bool
+	// saidNew is what may be the memory an answer claims new, `r ↦ _` (given.go): no pass may make a table of it one of the pool's.
+	saidNew map[V]bool
+	// spared are the statements a question assumes leave all memory as it was (ended.go), of a refusal alone.
+	spared map[*Stmt]bool
 	// keyStride is, for each value that was a map keyed by strings before RealizeMaps made it the table of its cells, the
 	// cells a slot spans, 2 + w: a key's address at slot s's cell (2 + w)·s + 1 (lang.oro's maps_claim). The release pass reads
 	// it for the drop glue of a map that owns its keys (containment-research §3 item 4). In memory only; lost, a map's

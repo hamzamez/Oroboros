@@ -1,0 +1,95 @@
+// occur: WHERE WORDS OCCUR IN A FILE.
+//
+//   occur FILE WORD...      for each word, how many times it occurs, then each place as LINE:COLUMN and its line
+//
+// A PROGRAM THAT NEEDS A PACKAGE: Go's index/suffixarray (targets/go). The suffixes of the text t that begin with a word p are one
+// interval of its suffix array, the suffixes being sorted and sharing the prefix p, so Lookup(p) is the set of p's occurrences, each
+// an i with i + len(p) <= len(t): the declaration's claim, which makes every read of t at an occurrence a proven read. Its order is
+// none, and the program sorts it.
+//
+// A LINE IS A RANK: the starts of the lines, 0 and one past each newline, are a strictly increasing table s, and the line of an
+// offset i is the number of starts ≤ i, the least k with s[k] > i, found by bisection (the invariant s[lo] <= i < s[hi], the end of
+// the text a start past every offset).
+use go
+use go/os as gos
+use go/index/suffixarray as sa
+use go/index/suffixarray/Index as ix
+use sort
+use go/bufio
+use go/bufio/Writer
+use go/fmt
+use result
+
+cap_bytes = 2^32
+
+fn say(msg, what) { ignore(fmt.Fprintln(gos.Stderr(), msg, what)) }
+
+// the newlines of t
+fn newlines(t ∈ Array(0..255)) (0..2^32) where len(t) <= 2^32 {
+    loop i = 0, n = 0 {
+        i >= len(t) -> n
+        else -> again(i + 1, if t[i] == 10 { n + 1 } else { n })
+    }
+}
+
+// the line of offset i, 1 for the first: the number of starts at or before i, by bisection
+fn line(s ∈ Array(0..2^32 + 1), m ∈ 1..2^32 + 1, i ∈ 0..2^32) (r ∈ 1..2^32 + 1)
+        where m <= len(s) - 1 && s[0] <= i && i < s[m] ensure r <= m && s[r - 1] <= i && i < s[r] {
+    loop lo = 0, hi = m invariant 0 <= lo && lo < hi && hi <= m && s[lo] <= i && i < s[hi] {
+        hi - lo <= 1 -> lo + 1
+        else -> {
+            mid = lo + (hi - lo) / 2
+            if s[mid] <= i { again(mid, hi) } else { again(lo, mid) }
+        }
+    }
+}
+
+// each place of p in t, in order, with its line
+fn places(x ∈ sa.Index, t ∈ Array(0..255), s ∈ Array(0..2^32 + 1), m ∈ 1..2^32 + 1, p ∈ Array(0..255), out)
+        where len(t) <= 2^32 && m <= len(s) - 1 && ix.size(x) == len(t) &&
+              s[0] == 0 && s[m] == len(t) + 1 && (∀ j ∈ 0..m : s[j] <= len(t) + 1) {
+    l = sort.by(ix.Lookup(x, p, -1), fn(u, v) { if u < v { -1 } else if u > v { 1 } else { 0 } })
+    ignore(fmt.Fprintf(out, "%s: %d\n", go.string_of_bytes(p), len(l)))
+    loop k = 0 {
+        k >= len(l) -> ()
+        else -> {
+            i = l[k]
+            n = line(s, m, i)
+            lo = s[n - 1]
+            hi = s[n] - 1
+            ignore(fmt.Fprintf(out, "  %d:%d: ", n, i - lo + 1))
+            ignore(Writer.Write(out, t[lo:hi]))
+            ignore(Writer.WriteByte(out, 10))
+            again(k + 1)
+        }
+    }
+}
+
+export fn main() {
+    av = gos.Args()
+    gos.Exit(if len(av) < 3 { ignore(fmt.Fprintln(gos.Stderr(), "usage: occur FILE WORD...")); 2 } else {
+        case gos.ReadFile(av[1]) {
+            result.'err(e) -> { say("occur:", e); 2 }
+            result.'ok(t) -> if len(t) > cap_bytes { say("occur: too large:", av[1]); 2 } else {
+                // the starts of the lines, and past the last line the end of the text plus one, so that hi is one past each line's end
+                m = newlines(t) + 1
+                var s := array { 0 : j ∈ 0..m }
+                ignore(loop i = 0, k = 1 {
+                    i >= len(t) -> k
+                    else -> if t[i] == 10 && k < m { s[k] := i + 1; again(i + 1, k + 1) } else { again(i + 1, k) }
+                })
+                s[m] := len(t) + 1
+                x = sa.New(t)
+                out = bufio.NewWriter(gos.Stdout())
+                ignore(loop w = 2 {
+                    w >= len(av) -> ()
+                    else -> { places(x, t, s, m, go.bytes_of_string(av[w]), out); again(w + 1) }
+                })
+                case Writer.Flush(out) {
+                    result.'err(e) -> { say("occur:", e); 2 }
+                    result.'ok(u) -> 0
+                }
+            }
+        }
+    })
+}

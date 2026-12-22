@@ -10,27 +10,46 @@ import (
 // A host's call declared pure is a function of what it is given, and the logic has it as a symbol, equal at equal arguments. Of a number or a text an argument's name is its value. Of a host's object it is the object's identity, which a call that
 // is not pure leaves as it is while it changes what the object holds: `Set.has(s, n)` before `Set.add(s, n)` and after it were one proposition, `assert before == after` was proven, and a test of it would have been taken out of the program.
 //
-// So where the logic reads an object it names it as it is there: its value and its EPOCH, the last statement before the point that may have changed an object. Which calls change which objects nothing says, so each one that is not pure begins an
-// epoch for all. Two points of one epoch have no such call between them on any path: a statement with one inside it, a conditional or a loop, is one whole, and each round of a loop with one inside begins its own.
+// So where the logic reads an object it names it as it is there: its value and its EPOCH, the last statement before the point that may have changed it. Two points of one epoch have no such statement between them on any path: a statement with one
+// inside it, a conditional or a loop, is one whole, and each round of a loop with one inside begins its own.
+//
+// WHICH STATEMENTS MAY CHANGE IT IS THE FRAME RULE'S QUESTION (ADR 0261 item 2), asked of the connection graph a window's end is asked of (window.go): an object of the function's own, new where it was made and given only where nothing keeps it, is reached by
+// a call given it, or given an object it is connected with, and by no other. One that may be anyone's, a parameter, an element of the host's table, one a call kept, is reached by every call that is not pure.
 //
 // WHAT NEVER CHANGES IS SAID BY A `spec` (ADR 0200), a function of the object's identity: gif's frames, a cipher mode's block size. It is given the name alone.
 
-// epoch is the epoch of the point before the i-th statement of r.
+// point names the point before the i-th statement of r, where objects are read; the epoch is each object's own.
 func (x *prover) epoch(r *Region, i int) string {
+	at := step{r, i}
+	if n, ok := x.pointName[at]; ok {
+		return n
+	}
+	if x.points == nil {
+		x.points, x.pointName = map[string]step{}, map[step]string{}
+	}
+	n := fmt.Sprintf("p%d", len(x.points))
+	x.points[n], x.pointName[at] = at, n
+	return n
+}
+
+// epochFor is the epoch of the object v at a point.
+func (x *prover) epochFor(v V, at step) string {
+	g := x.ownersOf(v)
+	r, i := at.r, at.at
 	for r != nil {
 		for k := min(i, len(r.Stmts)) - 1; k >= 0; k-- {
-			if s := &r.Stmts[k]; x.changes(s) {
+			if s := &r.Stmts[k]; x.changes(s, g) {
 				return x.epochOf(s, "")
 			}
 		}
-		g, ok := x.up[r]
+		up, ok := x.up[r]
 		if !ok {
 			break
 		}
-		if g.s != nil && g.s.Op != OIf && x.changes(g.s) { // a round of it: what an earlier one changed is changed here
-			return x.epochOf(g.s, "in")
+		if up.s != nil && up.s.Op != OIf && x.changes(up.s, g) { // a round of it: what an earlier one changed is changed here
+			return x.epochOf(up.s, "in")
 		}
-		r, i = g.in, g.at
+		r, i = up.in, up.at
 	}
 	return "0"
 }
@@ -47,21 +66,52 @@ func (x *prover) epochOf(s *Stmt, in string) string {
 	return fmt.Sprintf("%s%d", in, n)
 }
 
-// changes is whether a statement may change what an object holds: a call that is not pure in it, or a pure one given a λ that makes one.
-func (x *prover) changes(s *Stmt) bool {
-	if c, ok := x.changing[s]; ok {
+// owned is a component of the connection graph, and what is known of which statements may change it: own nil is anyone's.
+type owned struct {
+	own      map[V]bool
+	changing map[*Stmt]bool
+}
+
+// ownersOf is the component v is of.
+func (x *prover) ownersOf(v V) *owned {
+	v = x.rep(v)
+	if g, ok := x.ownerOf[v]; ok {
+		return g
+	}
+	if x.ownerOf == nil {
+		x.ownerOf = map[V]*owned{}
+		x.anyones = &owned{changing: map[*Stmt]bool{}}
+	}
+	g := x.anyones
+	if !PlantOneEpoch {
+		if x.win == nil {
+			x.win = newWinCtx(x.tg, x.f)
+			x.win.scan(x.f.Body)
+			x.win.owned()
+		}
+		if own := x.win.component([]V{v}); own != nil {
+			g = &owned{own: own, changing: map[*Stmt]bool{}}
+			for o := range own {
+				x.ownerOf[x.rep(o)] = g
+			}
+		}
+	}
+	x.ownerOf[v] = g
+	return g
+}
+
+// changes is whether a statement may change what an object of the component holds: a call that is not pure and may reach it, or any given a λ that makes one.
+func (x *prover) changes(s *Stmt, g *owned) bool {
+	if c, ok := g.changing[s]; ok {
 		return c
 	}
-	if x.changing == nil {
-		x.changing = map[*Stmt]bool{}
-	}
 	c := false
-	if s.Op == OCall {
+	if s.Op == OCall && !x.f.spared[s] {
 		p, ok := x.tg.Prims.Get(s.Name)
-		c = !ok || !p.Pure
+		c = (!ok || !p.Pure) && (g.own == nil || x.win.ends(s, g.own))
 		for _, a := range s.Args {
 			if d := x.def[a]; d != nil && d.Op == OFn {
-				c = c || x.changes(d)
+				c = c || x.changes(d, g)
 			}
 		}
 	}
@@ -71,7 +121,7 @@ func (x *prover) changes(s *Stmt) bool {
 			return
 		}
 		for i := range r.Stmts {
-			c = c || x.changes(&r.Stmts[i])
+			c = c || x.changes(&r.Stmts[i], g)
 		}
 		if r.T == TBranch {
 			walk(r.Then)
@@ -81,9 +131,12 @@ func (x *prover) changes(s *Stmt) bool {
 	for _, r := range s.Sub {
 		walk(r)
 	}
-	x.changing[s] = c
+	g.changing[s] = c
 	return c
 }
+
+// PlantOneEpoch begins an epoch for every object at every call that is not pure, as before (TestAnObjectsFactOutlivesACallThatCannotReachIt).
+var PlantOneEpoch bool
 
 // at reads with the epoch of a point, and gives back the function that ends it.
 func (x *prover) reading(state string) func() {
@@ -112,16 +165,18 @@ func (x *prover) object(v V) bool {
 	return t == "any" || x.tg.HasMemory(t) && !strings.HasPrefix(t, "map ") && !strings.HasPrefix(t, "buffer ")
 }
 
-// asItIs is an object's name with the epoch it is read at; read at no known point, it is like no other.
-func (x *prover) asItIs(name string) string {
+// asItIs is the name of the object v with the epoch it is read at; read at no known point, it is like no other.
+func (x *prover) asItIs(v V) string {
+	name := fmt.Sprintf("v%d", v)
 	if x.timeless {
 		return name
 	}
-	if x.now == "" {
+	at, ok := x.points[x.now]
+	if !ok {
 		x.fresh++
 		return fmt.Sprintf("%s@?%d", name, x.fresh)
 	}
-	return name + "@" + x.now
+	return name + "@" + x.epochFor(v, at)
 }
 
 // PlantObjectsTimeless names an object by its identity alone, as before (TestAnObjectIsNamedWithItsState).

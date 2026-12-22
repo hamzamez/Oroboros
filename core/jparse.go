@@ -53,12 +53,12 @@ type parser struct {
 	i      int
 	parens []bool // the open brackets: true for ( and [, where a line break is a space
 
-	sets       map[string]string // a set's J name → its name in the abstract syntax (Result → result)
-	folded     map[Expr]*big.Int
-	indexed    map[Expr]bool // applications written as indexing, t[i]
-	hostEnsure bool          // reading a host declaration's `ensure`, where `x ↦ _` is a claim
-	at         int
-	x86        bool // reading x86's model, whose templates number their holes
+	sets    map[string]string // a set's J name → its name in the abstract syntax (Result → result)
+	folded  map[Expr]*big.Int
+	indexed map[Expr]bool // applications written as indexing, t[i]
+	ensures bool          // reading an `ensure`, where `x ↦ _` is a claim
+	at      int
+	x86     bool // reading x86's model, whose templates number their holes
 	// grouped are the expressions written in parentheses: `(A × B) × C` is a
 	// pair whose first component is a pair, TLA+'s product, where the chain
 	// `A × B × C` is a triple (ADR 0065).
@@ -959,7 +959,9 @@ func (p *parser) lamHeader(anon bool) (*Lam, error) {
 			claim.Pre, claimed = e, true
 			continue
 		case p.accept("ensure"):
+			p.ensures = true
 			e, err := p.expr()
+			p.ensures = false
 			if err != nil {
 				return nil, err
 			}
@@ -2008,9 +2010,9 @@ func (p *parser) binaryFrom(left Expr, min int) (Expr, error) {
 			next = prec
 		}
 		if t.text == "↦" {
-			if v, ok := left.(*Var); !ok || v.Name == "" || !p.hostEnsure || !p.accept("_") {
-				return nil, p.errorf("`x ↦ _` says a call gives the memory of its result x, new, and is a host " +
-					"declaration's `ensure` (ADR 0191)")
+			if v, ok := left.(*Var); !ok || v.Name == "" || !p.ensures || !p.accept("_") {
+				return nil, p.errorf("`x ↦ _` says a call gives the memory of its result x, new, or x', a parameter's, " +
+					"back, and stands in an `ensure` (ADR 0191, 0261)")
 			}
 			left = &Apply{Fn: &Var{Name: GivenName}, Args: []Expr{left}}
 			continue

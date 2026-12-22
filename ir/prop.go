@@ -146,6 +146,9 @@ type Claim struct {
 	Of, What string
 	// Assumed is a fact, and not an obligation: proven elsewhere, or a host's word.
 	Assumed bool
+	// Memory is a claim of memory (given.go), of the first Subjects of the statement's operands against the rest; P is then true
+	Memory   MemoryClaim
+	Subjects int
 	// Asked is a question, and no claim: nothing after it may take it as known (fit.go).
 	Asked bool
 	// Unsought is a question no loop's invariants are searched for: what is known answers it, or nothing does (fit.go)

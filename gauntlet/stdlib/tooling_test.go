@@ -1744,7 +1744,8 @@ var handDeclared = []handEntry{
 		"go/encoding/pem/Block.Bytes": "a field read, the struct's projection; the survey generates its literal, not its projections",
 	}, nil, nil},
 	{"go", "targets/go", "index/suffixarray.oro", []string{"go/index/suffixarray", "go/index/suffixarray/Index"}, nil, true, map[string]string{
-		"go/index/suffixarray/Index.new": "the struct literal new(Index), the zero Index Read fills; the survey generates no constructor for a struct with no exported field",
+		"go/index/suffixarray/Index.size": "len(x.Bytes()), the length of the text an Index is of, which New and Lookup promise by; no method gives it",
+		"go/index/suffixarray/Index.new":  "the struct literal new(Index), the zero Index Read fills; the survey generates no constructor for a struct with no exported field",
 	}, nil, nil},
 	{"go", "targets/go", "crypto/cipher.oro", []string{"go/crypto/cipher"}, nil, true, nil, []string{"go/crypto/cipher/Block", "go/crypto/cipher/AEAD", "go/crypto/cipher/Stream", "go/crypto/cipher/BlockMode"}, nil},
 	{"go", "targets/go", "hash/maphash.oro", []string{"go/hash/maphash", "go/hash/maphash/Hash"}, nil, true, map[string]string{

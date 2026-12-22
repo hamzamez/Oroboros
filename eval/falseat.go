@@ -25,6 +25,12 @@ var falsePair = regexp.MustCompile(`([^,=]+?) = (-?\d+)`)
 
 // runAtFalse is err with what a run of entry q at its `false at:` values says, where one can be made.
 func runAtFalse(tg *emit.Target, r *core.Resolved, q, irName string, err error) error {
+	// and what ended the fact it rests on (ADR 0261 item 5), asked here alone, of the one refusal the program is given
+	if c := (*ir.ClaimRefused)(nil); errors.As(err, &c) {
+		if by := c.Ended(); by != "" {
+			err = fmt.Errorf("%w\n  %s", err, by)
+		}
+	}
 	if PlantRunAtFalseUnasked || err == nil {
 		return err
 	}

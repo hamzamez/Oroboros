@@ -102,8 +102,9 @@ func TestAnInstanceReadBackIsTheOneBuilt(t *testing.T) {
 	// never neither: between the final types and the verifier of one function, and an instance is stored before them (typeNever)
 	// last and remembers neither: a function's last analysis, kept while a compile chooses its representations (lastfacts.go)
 	// tag and carries neither: whose loops' invariants they are, and whether a decision asks them, while the same compile goes on (heads.go)
-	if n := reflect.TypeOf(Func{}).NumField(); n != 34 {
-		t.Errorf("Func has %d fields where the store was written for 34: store the new one (store.go) or say why not", n)
+	// saidNew neither: what a header says is new, `r ↦ _`, read by the represent an instance is stored after; nor spared, a refusal's question (ended.go)
+	if n := reflect.TypeOf(Func{}).NumField(); n != 36 {
+		t.Errorf("Func has %d fields where the store was written for 36: store the new one (store.go) or say why not", n)
 	}
 	tg, err := emit.LoadTargetLayers("windows", []string{"../targets"}, []string{"../lib"})
 	if err != nil {

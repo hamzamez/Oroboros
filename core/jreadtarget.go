@@ -771,9 +771,9 @@ func (p *parser) hostSigRest(head *Term, statics []string) (*Term, error) {
 			sig = append(sig, app(Name("where"), e))
 			continue
 		case p.accept("ensure"):
-			p.hostEnsure = true
+			p.ensures = true
 			e, err := p.expr()
-			p.hostEnsure = false
+			p.ensures = false
 			if err != nil {
 				return nil, err
 			}

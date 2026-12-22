@@ -278,6 +278,7 @@ func (p *Program) atUnknowns(name string) (f *ir.Func, err error) {
 	r := e.eval(c.lam.Body, &env{as, c.env})
 	if !e.cur.closed && e.proving == "" { // a lemma's conclusion was owed at its proof's ends
 		e.given_ = false
+		r = e.made(sig, r)
 		e.owesOwn(name, sig, as, before, r)
 	}
 	if body.closed {
@@ -355,12 +356,13 @@ func (e *ev) owesOwn(name string, sig *core.Sig, as, before []Val, r Val) {
 			}
 		}
 	}
+	whole := e.withLent(name, sig, as, r)
 	if len(sig.Whole) > 0 && !PlantVariantSaysNothing {
 		// A VARIANT AMONG THE RESULTS is one set, its claim its payloads' under its tag (sumclaim.go), where the flattened slots
 		// were each claimed whatever the tag was: 'none of Option(1..9) was refused, its unselected slot the integer 0
 		if len(sig.Whole) == 1 {
-			e.owesSet(name, r, sig.Whole[0])
-		} else if t, ok := e.read(r).(tup); ok && len(t.vs) == len(sig.Whole) {
+			e.owesSet(name, whole, sig.Whole[0])
+		} else if t, ok := e.read(whole).(tup); ok && len(t.vs) == len(sig.Whole) {
 			for i, x := range t.vs {
 				e.claimPart = i + 1
 				e.owesSet(name, x, sig.Whole[i])
@@ -368,7 +370,7 @@ func (e *ev) owesOwn(name string, sig *core.Sig, as, before []Val, r Val) {
 			e.claimPart = 0
 		}
 	} else if len(sig.Results) > 1 {
-		if t, ok := r.(tup); ok && len(t.vs) == len(sig.Results) {
+		if t, ok := whole.(tup); ok && len(t.vs) == len(sig.Results) {
 			for i, x := range t.vs {
 				e.claimPart = i + 1
 				e.owesSet(name, x, sig.Results[i])
@@ -376,7 +378,7 @@ func (e *ev) owesOwn(name string, sig *core.Sig, as, before []Val, r Val) {
 			e.claimPart = 0
 		}
 	} else {
-		e.owesSet(name, r, sig.Result)
+		e.owesSet(name, whole, sig.Result)
 	}
 	for i, p := range sig.Params { // what is left in what it was lent
 		if _, ok := as[i].(place); ok && core.ArrayElem(p.Type) != "" && e.prog.saysOf(p.Type) {
@@ -408,6 +410,63 @@ func (e *ev) owesOwn(name string, sig *core.Sig, as, before []Val, r Val) {
 		e.ofResult(name, sig, t, as, before, r, false)
 	}
 }
+
+// withLent is what a definition gives, r, with what it hands back in its place: a result `b' ∈ Array(V) linear` is the parameter b as the body leaves it (ADR 0140), which a body ending in `()`, or in the
+// other results, does not say again. Without it the sets of the results had no value each: `(w' ∈ …, k ∈ 0..3)` of a body ending in an n of 0..99 was asked of none, and w' alone was asked of `()`.
+// A header that hands back fewer than it is lent does not say which here, the names being gone: each is asked of the first that is lent and its set of every other. PlantHandedNotGiven.
+func (e *ev) withLent(name string, sig *core.Sig, as []Val, r Val) Val {
+	sets := sig.Whole
+	if len(sets) == 0 {
+		sets = sig.Results
+	}
+	if len(sets) == 0 {
+		sets = []string{sig.Result}
+	}
+	own := []Val{r}
+	if t, ok := e.read(r).(tup); ok && (len(sets) > 1 || len(t.vs) == 0) {
+		own = t.vs
+	}
+	n := 0
+	for _, s := range sets {
+		if core.IsBuffer(s) {
+			n++
+		}
+	}
+	if n == 0 || len(own)+n != len(sets) || PlantHandedNotGiven {
+		return r
+	}
+	var lent []Val
+	for i, p := range sig.Params {
+		if _, ok := as[i].(place); ok && core.IsBuffer(p.Type) {
+			lent = append(lent, as[i])
+		}
+	}
+	if len(lent) < n {
+		return r
+	}
+	which := len(lent) == n
+	var out []Val
+	for _, s := range sets {
+		switch {
+		case !core.IsBuffer(s):
+			out, own = append(out, own[0]), own[1:]
+		case which:
+			out, lent = append(out, lent[0]), lent[1:]
+		default:
+			for _, x := range lent[1:] {
+				e.owesSet(name, x, s)
+			}
+			out = append(out, lent[0])
+		}
+	}
+	if len(out) == 1 {
+		return out[0]
+	}
+	return tup{out}
+}
+
+// PlantHandedNotGiven claims a header's results of the body's value alone (TestWhatIsHandedBackIsOfItsSet).
+var PlantHandedNotGiven bool
 
 func (e *ev) owesSet(name string, v Val, ty string) {
 	ty = e.prog.denotes(ty)
@@ -444,6 +503,9 @@ func (e *ev) owesSet(name string, v Val, ty string) {
 
 // ofResult owes or assumes a header's `ensure`: over its parameters, each a lent one's value before it, and what it gives.
 func (e *ev) ofResult(name string, sig *core.Sig, t *core.Term, as, before []Val, r Val, assumed bool) {
+	if t = e.ofMemory(name, sig, t, as, r, assumed); t == nil {
+		return
+	}
 	ns, vs := names(sig), append([]Val(nil), before...)
 	for i, a := range as {
 		if _, ok := a.(place); ok {
@@ -481,6 +543,96 @@ func (e *ev) ofResult(name string, sig *core.Sig, t *core.Term, as, before []Val
 		e.theorem = true
 	}
 	e.holds(c, vs, name, assumed)
+}
+
+// ofMemory owes what an `ensure` says of memory, `r ↦ _` and `x' ↦ _` (ADR 0261 item 4), and gives back the rest of it, nil where that was all. A host's is believed, read off its declaration; a function's own is decided at its body, on the connection graph (ir/given.go), and at a call
+// there is nothing to assume: the body is there.
+func (e *ev) ofMemory(name string, sig *core.Sig, t *core.Term, as []Val, r Val, assumed bool) *core.Term {
+	var rest []*core.Term
+	parts := whole(t)
+	for _, c := range parts {
+		if c.Kind != core.KApp || len(c.Kids) != 2 || c.Kids[0].Kind != core.KName || c.Kids[0].Name != core.GivenName {
+			rest = append(rest, c)
+			continue
+		}
+		x := c.Kids[1].Name
+		shown := x
+		if s, ok := sig.Said[x]; ok {
+			shown = s
+		}
+		var of, others []ir.V
+		mode := ir.GivesNew
+		if p, back := strings.CutSuffix(x, "'"); back {
+			mode = ir.GivesBack
+			i := slices.IndexFunc(sig.Params, func(q core.SigParam) bool { return q.Name == p })
+			if i < 0 {
+				e.refuse("%s claims %s ↦ _, and %s is no parameter of its (ADR 0261)", core.ShowName(name), shown, p)
+			}
+			of, others = e.memory(as[i]), e.memory(r)
+		} else {
+			v, ok := r, x == core.ResultName
+			if u, several := r.(tup); several && !ok {
+				for j := range u.vs {
+					if x == core.ResultComponent(j) {
+						v, ok = u.vs[j], true
+					} else { // no other name has it, another result's neither
+						others = append(others, e.memory(u.vs[j])...)
+					}
+				}
+			}
+			if !ok {
+				e.refuse("%s claims %s ↦ _, and %s is no result of its: a call gives the memory of its result, `r ↦ _`, or a parameter's back, `x' ↦ _` (ADR 0261)", core.ShowName(name), shown, shown)
+			}
+			of = e.memory(v)
+			for _, a := range as {
+				others = append(others, e.memory(a)...)
+			}
+		}
+		if assumed || len(of) == 0 {
+			continue
+		}
+		e.emit(ir.Stmt{Op: ir.ORequire, Args: append(append([]ir.V(nil), of...), others...),
+			Claim: &ir.Claim{P: &ir.Prop{K: ir.PTrue}, Of: name, What: shown + " ↦ _", Memory: mode, Subjects: len(of)}})
+	}
+	if len(rest) == len(parts) {
+		return t
+	}
+	var out *core.Term
+	for i := len(rest) - 1; i >= 0; i-- {
+		if out == nil {
+			out = rest[i]
+		} else {
+			out = core.App(core.Name("if"), rest[i], out, core.Bool(false))
+		}
+	}
+	return out
+}
+
+// memory is the values of the IR whose memory a value is.
+func (e *ev) memory(v Val) (out []ir.V) {
+	switch x := v.(type) {
+	case dyn:
+		out = append(out, x.v) // what has none is passed over there
+	case place:
+		return e.memory(e.store[x.l])
+	case tup:
+		for _, y := range x.vs {
+			out = append(out, e.memory(y)...)
+		}
+	case rec:
+		for _, y := range x.vs {
+			out = append(out, e.memory(y)...)
+		}
+	case tab:
+		for _, y := range x.cols {
+			out = append(out, e.memory(y)...)
+		}
+	case mapv:
+		return e.memory(x.v)
+	case seg:
+		return e.memory(x.b)
+	}
+	return out
 }
 
 // shown is a condition as a message says it: as written, a result by the name its header gives it (the book's finding 313).

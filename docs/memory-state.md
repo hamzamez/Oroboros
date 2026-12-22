@@ -65,7 +65,7 @@ call reads of an object. A value of `Bytes(x)` or `Lookup(x, p)` is a read of x'
 |---|---|---|
 | 0256 item 1 | `pure` says a call does nothing; it is a function of its arguments as they are where it stands | **yes** |
 | 0256 item 2 | no pass moves a pure call of an object past an impure one | **yes** (`ir/plan`) |
-| 0256 item 3 | the logic names an object with its epoch; **every impure call begins one, for every object** | **yes**, `ir/epoch.go`; the coarse rule, §1 |
+| 0256 item 3 | the logic names an object with its epoch; **every impure call begins one, for every object** | **reversed** (ADR 0261): a statement begins one for the objects it may reach ([frame](../gauntlet/results/frame-2026-12-22.md)) |
 | 0256 item 4 | what never changes of an object is a `spec`, given the name alone | **yes** (gif's frames, cipher modes, a hash's size since today) |
 | 0256 "Why not" | the epoch on the IR, an object a value for each state, as a buffer is: "the right shape", carried-research's | **no** |
 
@@ -115,7 +115,7 @@ Programs written in the language as it is and run, each asking for `↦` or `∗
 |---|---|---|
 | two parts of one buffer lent to one call, `mix(b[0:4], b[4:8])` | runs; overlapping, refused, saying why | nothing: two modes are the `∗` |
 | two parts handed back, `split(b, m) (head linear, tail linear)` | runs, on Go and windows, each part a copy | the storage and no copy; the two modes are the `∗` |
-| a packet: `b[0] := n`, then the body into `b[1:n + 1]`, `ensure b'[0] == n` | **refused**, a correct program; accepted with the two lines the other way round | **the frame inside a buffer**: a loop that writes one part keeps what is known of the rest. No notation |
-| the same frame written by hand, `ensure ∀ k ∈ 0..lo - 1 : b'[k] == b[k]` | **refused**: not established | the same |
-| `fn line(s ∈ Scanner) (r ∈ Array(0..255)) ensure r ↦ _`, its body `Scanner.Bytes(s)` | refused by the reader: a host declaration's alone | `↦` on a definition, decided at its body as every claim of a result is (ADR 0072), so the refusal is where the fault is and not at a caller |
-| a list held in a table, reversed in place, then read by its links | runs; neither loop that follows links is proven to end, and its length is refused as at most 8 | a set defined by induction, the list segment (Reynolds 2002), whose clauses are where `∗` is written; the logic has none |
+| a packet: `b[0] := n`, then the body into `b[1:n + 1]`, `ensure b'[0] == n` | **accepted since 2026-12-22**; it was refused, a correct program | the frame inside a buffer, [built](../gauntlet/results/frame-2026-12-22.md): a loop that writes one part keeps what is known of the rest. No notation |
+| the same frame written by hand, `ensure ∀ k ∈ 0..lo - 1 : b'[k] == b[k]` | **accepted since 2026-12-22**; it was not established | the same |
+| `fn line(s ∈ Scanner) (r ∈ Array(0..255)) ensure r ↦ _`, its body `Scanner.Bytes(s)` | **since 2026-12-22 refused where it is written**, and accepted with `Clone` ([given](../gauntlet/results/given-2026-12-22.md)); it was refused by the reader, as a host declaration's alone | `↦` on a definition, decided at its body as every claim of a result is (ADR 0072), so the refusal is where the fault is and not at a caller |
+| a list held in a table, reversed in place, then read by its links | runs; neither loop that follows links is proven to end, and its length is refused as at most 8 | a set defined by induction, the list segment (Reynolds 2002), whose clauses are where `∗` is written; the logic has none. **Looked at since** ([induction-research](induction-research.md)): the k-th cell, a `spec`, says it with neither |

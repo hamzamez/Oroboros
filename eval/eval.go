@@ -13,13 +13,15 @@ import (
 
 // ev evaluates one entry point.
 type ev struct {
-	node int   // the application being applied, its node in the program's text (factor.go)
-	line int32 // the source line of the node being evaluated, 0 where none: what a refusal says (eval)
-	tg   *emit.Target
-	p    *core.Resolved
-	prog *Program
-	rd   *reader
-	b    *ir.Builder
+	wrote *core.Term // the last call that may write, as the program says it
+	anew  bool       // a table made here is one a header says is new (made)
+	node  int        // the application being applied, its node in the program's text (factor.go)
+	line  int32      // the source line of the node being evaluated, 0 where none: what a refusal says (eval)
+	tg    *emit.Target
+	p     *core.Resolved
+	prog  *Program
+	rd    *reader
+	b     *ir.Builder
 
 	cur   *region
 	outer []*region
@@ -574,7 +576,7 @@ func (e *ev) put(b tab, i, x Val) tab {
 	for k, c := range b.cols {
 		e.writes(c, "a store")
 		cv, xv := e.atom(c), e.atom(xs[k])
-		out.cols = append(out.cols, e.one(ir.Stmt{Op: ir.OSet, Args: []ir.V{cv, iv, xv}}))
+		out.cols = append(out.cols, e.one(ir.Stmt{Op: ir.OSet, Args: []ir.V{cv, iv, xv}, Wrote: e.said_(":=", []Val{c, i, xs[k]})}))
 	}
 	return out
 }
@@ -1177,7 +1179,7 @@ var PlantConstTableAtTop bool
 // the program's one copy, read where it is read, made never and released never, named by its integers; otherwise the table made of
 // its elements.
 func (e *ev) column(g graph, shape Val, c int) Val {
-	if xs, ok := staticInts(g, shape, c); ok {
+	if xs, ok := staticInts(g, shape, c); ok && !e.anew { // one a header says is new is no part of the pool (made)
 		h := fnv.New64a()
 		for _, x := range xs {
 			fmt.Fprintf(h, "%d,", x)

@@ -357,16 +357,23 @@ func (p *Program) entry(name, irName string) (f *ir.Func, sig *core.Sig, more bo
 			// AN EXPORT'S OWN CLAIM IS ITS HOST CALL'S (the book's finding 317, ADR 0232 items 2 and 4): under -checked a claim its body does not establish at its unknowns is each call's, and run
 			// there; an export's call is its host's, which no call of the program stands for, so it is owed here, at the entry, where its body was staged as an anonymous λ and owed
 			// nothing. `export fn r(n ∈ 0..1000) (0..255) { n }` was `return v0` under -checked, with no note. PlantExportClaimLost.
+			// AND WITHOUT IT: a claim left to each call for any other cause, a map's values among the parameters, a claim false of a constant, which the evaluator refuses before there is a function to ask, a name nothing binds, was owed by no one,
+			// and `export fn f(n ∈ 0..9) (r ∈ Int) ensure r == 7 { 1 }` compiled (exportclaim-2026-12-22). PlantExportClaimUnasked.
 			own := c
 			own.def = name
 			var before []Val
-			owes := p.checked && !PlantExportClaimLost && p.Sigs[name] != nil && p.claimsOf(p.Sigs[name]) && p.claim(name) == each
+			owes := (p.checked || !PlantExportClaimUnasked) && !PlantExportClaimLost && p.Sigs[name] != nil && p.claimsOf(p.Sigs[name]) && p.claim(name) == each
 			if owes {
 				before = e.before(own, as)
 			}
 			v = e.apply(v, as)
+			if sg := p.Sigs[name]; sg != nil && !e.cur.closed {
+				v = e.made(sg, v)
+			}
 			if owes && !e.cur.closed {
 				e.owesOwn(name, p.Sigs[name], as, before, v)
+			} else if sg := p.Sigs[name]; sg != nil && sg.Stated() != nil && !e.cur.closed {
+				e.ofMemory(name, sg, sg.Stated(), as, v, false) // proven of the body, and owed of the entry too: the passes after choose what its tables are made of (ir's RunClosed)
 			}
 			if p.normal && !PlantNormalFormNoEta {
 				v = e.eta(v)
@@ -936,3 +943,6 @@ var PlantEntryArrowATable bool
 
 // PlantExportClaimLost owes an export's own result claim nowhere under -checked, as before: false, it was neither run nor refused (TestAnExportsClaimIsItsHostCalls).
 var PlantExportClaimLost bool
+
+// PlantExportClaimUnasked owes an export's claim at its entry under -checked alone (TestAnExportsClaimIsOwed).
+var PlantExportClaimUnasked bool

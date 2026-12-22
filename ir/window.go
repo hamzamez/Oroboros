@@ -53,8 +53,7 @@ var PlantPiForgetsItsWindow bool
 
 // CheckWindows refuses a window read past its end.
 func CheckWindows(tg *emit.Target, f *Func) error {
-	w := &winCtx{tg: tg, f: f, c: newRelCtx(tg, f), uses: map[V][]loc{}, flow: map[V][]V{},
-		draws: map[V][]V{}, asks: map[V][]V{}, same: map[V][]V{}, loose: map[V]bool{}, elem: map[V]bool{}, of: map[V]V{}, conn: map[V]V{}, into: map[V][]V{}, given: map[V]bool{}, elemOf: map[V]V{}}
+	w := newWinCtx(tg, f)
 	w.scan(f.Body)
 	if len(w.made) == 0 {
 		return nil
@@ -66,6 +65,11 @@ func CheckWindows(tg *emit.Target, f *Func) error {
 		}
 	}
 	return nil
+}
+
+func newWinCtx(tg *emit.Target, f *Func) *winCtx {
+	return &winCtx{tg: tg, f: f, c: newRelCtx(tg, f), uses: map[V][]loc{}, flow: map[V][]V{},
+		draws: map[V][]V{}, asks: map[V][]V{}, same: map[V][]V{}, loose: map[V]bool{}, elem: map[V]bool{}, of: map[V]V{}, conn: map[V]V{}, into: map[V][]V{}, given: map[V]bool{}, elemOf: map[V]V{}}
 }
 
 type winCtx struct {
@@ -564,49 +568,7 @@ func (w *winCtx) owners(made *Stmt) map[V]bool {
 		return nil
 	}
 	if !PlantOwnerGraphUnbuilt {
-		for x, ys := range w.all { // an object's names are one component
-			for _, y := range ys {
-				w.join(x, y)
-			}
-		}
-		roots := map[V]bool{}
-		for _, a := range made.Args {
-			if w.object(a) {
-				roots[w.find(a)] = true
-			}
-		}
-		if len(roots) == 0 {
-			return nil
-		}
-		out := map[V]bool{}
-		for v := V(0); int(v) < len(w.f.Types); v++ {
-			if w.object(v) && roots[w.find(v)] {
-				out[v] = true
-			}
-		}
-		// A MEMBER FROM OUTSIDE makes the component anyone's: a parameter, an answer the function yields, one stored where
-		// another name finds it (and its object's names), or an element of a table no member answered, whose other readers
-		// have it. An element of a member's own table, `Start.Attr(s)`'s, is the component's (feed-2026-12-21).
-		params := map[V]bool{}
-		for _, x := range w.f.Params {
-			params[x] = true
-		}
-		w.exits(w.f.Body, func(r *Region) {
-			if r.T == TYield {
-				for _, a := range r.Args {
-					params[a] = true
-				}
-			}
-		})
-		for v := range out {
-			if w.away[v] || params[v] {
-				return nil
-			}
-			if w.elem[v] && !w.fromMembers(w.elemOf[v], out) {
-				return nil
-			}
-		}
-		return out
+		return w.component(made.Args)
 	}
 	out := map[V]bool{}
 	for _, a := range made.Args {
@@ -634,6 +596,54 @@ func (w *winCtx) owners(made *Stmt) map[V]bool {
 	return out
 }
 
+// component is the names of the objects connected to those of, nil where one of them is anyone's or there is none. It is of objects alone: the table an object is made of and keeps is changed by
+// nothing while the object is there, since a call writes no table, a buffer handed to a host that may keep it is the program's no more, and a window given to one is refused (TestAnObjectsFactOutlivesACallThatCannotReachIt).
+func (w *winCtx) component(of []V) map[V]bool {
+	for x, ys := range w.all { // an object's names are one component
+		for _, y := range ys {
+			w.join(x, y)
+		}
+	}
+	roots := map[V]bool{}
+	for _, a := range of {
+		if w.object(a) {
+			roots[w.find(a)] = true
+		}
+	}
+	if len(roots) == 0 {
+		return nil
+	}
+	out := map[V]bool{}
+	for v := V(0); int(v) < len(w.f.Types); v++ {
+		if w.object(v) && roots[w.find(v)] {
+			out[v] = true
+		}
+	}
+	// A MEMBER FROM OUTSIDE makes the component anyone's: a parameter, an answer the function yields, one stored where
+	// another name finds it (and its object's names), or an element of a table no member answered, whose other readers
+	// have it. An element of a member's own table, `Start.Attr(s)`'s, is the component's (feed-2026-12-21).
+	params := map[V]bool{}
+	for _, x := range w.f.Params {
+		params[x] = true
+	}
+	w.exits(w.f.Body, func(r *Region) {
+		if r.T == TYield {
+			for _, a := range r.Args {
+				params[a] = true
+			}
+		}
+	})
+	for v := range out {
+		if w.away[v] || params[v] {
+			return nil
+		}
+		if w.elem[v] && !w.fromMembers(w.elemOf[v], out) {
+			return nil
+		}
+	}
+	return out
+}
+
 // ends reports that a call may write what the owners own.
 func (w *winCtx) ends(s *Stmt, owners map[V]bool) bool {
 	if owners == nil {
@@ -644,8 +654,23 @@ func (w *winCtx) ends(s *Stmt, owners map[V]bool) bool {
 			return true
 		}
 	}
+	// or is given them in a table built of them, which it may write
+	if p, ok := w.tg.Prims.Get(s.Name); !PlantOwnerInATable {
+		for o := range owners {
+			for _, t := range w.into[o] {
+				for i, a := range s.Args {
+					if a == t && !(ok && !p.Lent(i).Writes) {
+						return true
+					}
+				}
+			}
+		}
+	}
 	return false
 }
+
+// PlantOwnerInATable forgets that a call given a table built of an object is given the object (TestAnObjectsFactOutlivesACallThatCannotReachIt).
+var PlantOwnerInATable bool
 
 // reads reports that a call given the window m only reads it: it ends nothing, and
 // leaves the table as it was, keeping no part of it.

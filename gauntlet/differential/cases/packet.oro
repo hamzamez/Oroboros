@@ -1,0 +1,37 @@
+// PACKETS IN ONE BUFFER (ADR 0261 item 3): each packet its length, then that many
+// bytes. The byte of a packet's length is written first and its body after, by a
+// function lent the rest of the buffer, so that the length still stands is the
+// frame rule: what a loop writes it writes in the part it was lent. A second
+// packet leaves the first as it was, for the same reason, and `sum` reads each by
+// the length found in the buffer, every read proven.
+//
+// The expected values are Python's.
+//
+// inputs: 0 1 7 100 255
+// expect: 1330003480 1350003449 1470003519 3330003964 1566003255
+fn body(b ∈ Array(0..255) linear, v ∈ 0..255) {
+    loop i = 0 {
+        i >= len(b) -> ()
+        else -> { b[i] := (v + i * 7) mod 256; again(i + 1) }
+    }
+}
+
+fn packet(b ∈ Array(0..255) linear, n ∈ 1..60, v ∈ 0..255) where n < len(b) ensure b'[0] == n {
+    b[0] := n
+    body(b[1:n + 1], v)
+}
+
+fn sum(b ∈ Array(0..255), at ∈ 0..63) (0..2^14) where at < len(b) && at + b[at] < len(b) && b[at] <= 60 {
+    loop k = 0, t = 0 {
+        k >= b[at] || k >= 60 -> t
+        else -> again(k + 1, t + b[at + 1 + k])
+    }
+}
+
+export fn run(v ∈ 0..255) (0..2^34) {
+    var b := array { 0 : _ ∈ 0..63 }
+    packet(b[0:32], 20, v)
+    packet(b[32:64], 31, 255 - v)
+    assert b[0] == 20
+    sum(b, 0) * 1000000 + sum(b, 32)
+}

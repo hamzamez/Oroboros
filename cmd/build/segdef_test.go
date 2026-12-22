@@ -80,8 +80,8 @@ func TestASegmentIsLentToADefinition(t *testing.T) {
 		if holds && (err != nil || out != "7") {
 			t.Errorf("b[%s] == 7 after fill(b[1:3], 7): %q, %v", at, out, err)
 		}
-		if !holds && (err == nil || !strings.Contains(err.Error(), "an `assert` does not follow")) {
-			t.Errorf("b[%s] == 7 should not follow: %q, %v", at, out, err)
+		if !holds && (err == nil || !strings.Contains(err.Error(), "an `assert` is false: b("+at+") == 7")) { // the loop leaves what is beside its places as it was, 0 (ADR 0261 item 3)
+			t.Errorf("b[%s] == 7 should be false: %q, %v", at, out, err)
 		}
 	}
 	if !planted.Due(t) {

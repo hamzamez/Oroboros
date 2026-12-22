@@ -18,6 +18,7 @@ windows/commdlg.GetSaveFileNameA	r != 0 ⇒ (∃ i ∈ 0..len(o.lpstrFile) - 1 :
 go/unicode/utf8.DecodeRune	r1 <= len(p)	https://pkg.go.dev/unicode/utf8#DecodeRune	DecodeRune unpacks the first UTF-8 encoding in p and returns the rune and its width in bytes.
 go/unicode/utf8.DecodeRune	len(p) > 0 ⇒ 1 <= r1	https://pkg.go.dev/unicode/utf8#DecodeRune	If p is empty it returns (RuneError, 0). Otherwise, if the encoding is invalid, it returns (RuneError, 1).
 go/index/suffixarray/Index.Lookup	n >= 0 ⇒ len(r) <= n	https://pkg.go.dev/index/suffixarray#Index.Lookup	Lookup returns an unsorted list of at most n indices where the byte string s occurs in the indexed data.
+go/index/suffixarray/Index.Lookup	∀ k ∈ 0..len(r) - 1 : r(k) >= 0 && r(k) + len(s) <= `go/index/suffixarray/Index`.size(self)	https://pkg.go.dev/index/suffixarray#Index.Lookup	Lookup returns an unsorted list of at most n indices where the byte string s occurs in the indexed data.
 go/math/big.NewRat	`go/math/big`.sign(r) == 0 ⇔ a == 0	https://pkg.go.dev/math/big#NewRat	NewRat creates a new Rat with numerator a and denominator b.
 go/math/big/Rat.SetFrac	`go/math/big`.sign(r) == 0 ⇔ a == 0	https://pkg.go.dev/math/big#Rat.SetFrac	SetFrac sets z to a/b and returns z.
 go/math/big/Rat.SetFrac64	`go/math/big`.sign(r) == 0 ⇔ a == 0	https://pkg.go.dev/math/big#Rat.SetFrac64	SetFrac64 sets z to a/b and returns z.

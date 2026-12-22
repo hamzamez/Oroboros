@@ -4,7 +4,7 @@ package eval
 
 import "github.com/hamzamez/oroboros/core"
 
-// 217 planted faults, registered so that a memo can key on the active ones.
+// 221 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("eval", map[string]any{
 		"PlantAbsentNotStatic":          &PlantAbsentNotStatic,
@@ -83,6 +83,7 @@ func init() {
 		"PlantEntryBackUndeclared":      &PlantEntryBackUndeclared,
 		"PlantEveryPathOneArm":          &PlantEveryPathOneArm,
 		"PlantExportClaimLost":          &PlantExportClaimLost,
+		"PlantExportClaimUnasked":       &PlantExportClaimUnasked,
 		"PlantFactoredClaimsOwed":       &PlantFactoredClaimsOwed,
 		"PlantFalseUnsaid":              &PlantFalseUnsaid,
 		"PlantFieldUnsaid":              &PlantFieldUnsaid,
@@ -94,6 +95,7 @@ func init() {
 		"PlantFusedChoiceUnrecorded":    &PlantFusedChoiceUnrecorded,
 		"PlantGeneralVerdict":           &PlantGeneralVerdict,
 		"PlantGuardUnchecked":           &PlantGuardUnchecked,
+		"PlantHandedNotGiven":           &PlantHandedNotGiven,
 		"PlantHandedOnUsed":             &PlantHandedOnUsed,
 		"PlantHandleKindsEqual":         &PlantHandleKindsEqual,
 		"PlantHostAnswerUnnamed":        &PlantHostAnswerUnnamed,
@@ -133,6 +135,7 @@ func init() {
 		"PlantMixedEntriesRefused":      &PlantMixedEntriesRefused,
 		"PlantModeTakesValue":           &PlantModeTakesValue,
 		"PlantNegationOfComparisonOnly": &PlantNegationOfComparisonOnly,
+		"PlantNewTablePooled":           &PlantNewTablePooled,
 		"PlantNoEntryFirst":             &PlantNoEntryFirst,
 		"PlantNoHostTableBoxed":         &PlantNoHostTableBoxed,
 		"PlantNoStaticTables":           &PlantNoStaticTables,
@@ -176,6 +179,7 @@ func init() {
 		"PlantRuleGraphForgotten":       &PlantRuleGraphForgotten,
 		"PlantRuleReadAsRule":           &PlantRuleReadAsRule,
 		"PlantRuleReadsNow":             &PlantRuleReadsNow,
+		"PlantRuleSaidNew":              &PlantRuleSaidNew,
 		"PlantRunAtFalseUnasked":        &PlantRunAtFalseUnasked,
 		"PlantRunByIntervalsAlone":      &PlantRunByIntervalsAlone,
 		"PlantRunNeedsEveryValue":       &PlantRunNeedsEveryValue,

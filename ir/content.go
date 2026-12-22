@@ -530,6 +530,9 @@ func (q *query) defined(r *read) {
 			say(c.of(r.i, v, x.length(r.t), nil))
 		}
 	}
+	if l := x.param[r.t]; l != nil {
+		q.framed(l, r, true)
+	}
 	s := x.def[r.t]
 	if s == nil {
 		return
@@ -537,6 +540,10 @@ func (q *query) defined(r *read) {
 	eq := func(l presburger.Lin) *presburger.Formula { return presburger.EqF(v.Add(l, -1)) }
 	switch s.Op {
 	case OSet:
+		if x.f.spared[s] {
+			say(eq(x.read(s.Args[0], r.i)))
+			return
+		}
 		if !isZ(x.f.Types[s.Args[2]]) {
 			return
 		}
@@ -597,6 +604,10 @@ func (q *query) defined(r *read) {
 			}
 		}
 		x.made = nil
+	case OThe:
+		if x.f.spared[s] {
+			say(eq(x.read(s.Args[0], r.i)))
+		}
 	case ONew, OZero:
 		say(eq(presburger.Const(0)))
 	case OArray:
@@ -624,6 +635,9 @@ func (q *query) defined(r *read) {
 	case OIf, OLoop:
 		if q.withinLoop(s) { // a loop's exit is not read inside its body (withinLoop)
 			return
+		}
+		if s.Op == OLoop {
+			q.framed(s, r, false)
 		}
 		q.joined(s)
 		n := 0
@@ -1629,7 +1643,7 @@ func (x *prover) storeChain(s *Stmt) ([]*Stmt, V) {
 	below := s.Args[0]
 	for {
 		d := x.def[below]
-		if d == nil || d.Op != OSet || len(d.Args) != 3 || !isZ(x.f.Types[d.Args[2]]) {
+		if d == nil || d.Op != OSet || x.f.spared[d] || len(d.Args) != 3 || !isZ(x.f.Types[d.Args[2]]) {
 			break
 		}
 		j := x.lin(d.Args[1])

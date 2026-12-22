@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"math/big"
 	"os"
+	"slices"
 	"strings"
 
 	"github.com/hamzamez/oroboros/core"
@@ -155,6 +156,48 @@ func (e *ev) before(f clo, as []Val) []Val {
 // (TestAClaimedCallReadsOnlyWhatItsEnsureNames).
 var PlantBeforeAlways bool
 
+// made is what a definition answers, the tables it says are new made where it ends: `ensure r ↦ _` is of memory, and a table by a rule has none yet. Left a rule, `array { w[k] : … }` of a window w was read where its caller read it, past the window's end, and the caller refused.
+func (e *ev) made(sig *core.Sig, v Val) Val {
+	t := sig.Stated()
+	if t == nil || PlantRuleSaidNew {
+		return v
+	}
+	for _, c := range whole(t) {
+		if c.Kind != core.KApp || len(c.Kids) != 2 || c.Kids[0].Kind != core.KName || c.Kids[0].Name != core.GivenName {
+			continue
+		}
+		table := func(x Val) Val {
+			switch x.(type) {
+			case rule, graph, seg:
+				// THE POOL OF CONSTANTS (ADR 0209) IS A CHOICE OF REPRESENTATION, of one object for every call, and no table that is new
+				defer func(was bool) { e.anew = was }(e.anew)
+				e.anew = !PlantNewTablePooled
+				return e.table(x)
+			}
+			return x
+		}
+		if c.Kids[1].Name == core.ResultName {
+			v = table(v)
+		}
+		if u, ok := v.(tup); ok {
+			vs := slices.Clone(u.vs)
+			for j := range vs {
+				if c.Kids[1].Name == core.ResultComponent(j) {
+					vs[j] = table(vs[j])
+				}
+			}
+			v = tup{vs}
+		}
+	}
+	return v
+}
+
+// PlantNewTablePooled answers a table of constants a header says is new from the pool (TestAFunctionSaysWhatItGives).
+var PlantNewTablePooled bool
+
+// PlantRuleSaidNew leaves a table by a rule that a function says is new to be computed where it is read (TestAFunctionSaysWhatItGives).
+var PlantRuleSaidNew bool
+
 // answers is what a definition gives, in the set its header says.
 func (e *ev) answers(f clo, as, before []Val, v Val) Val {
 	sig := e.p.Sigs[f.def]
@@ -167,6 +210,7 @@ func (e *ev) answers(f clo, as, before []Val, v Val) Val {
 	if e.prog.normal { // a normal form decides no claim (ADR 0212): the value is what the call gives
 		return v
 	}
+	v = e.made(sig, v)
 	if e.prog.claim(f.def) == each && (!e.given_ || e.owesBody) && !e.believed {
 		e.owesOwn(f.def, sig, as, before, v)
 	} else if t := sig.Stated(); t != nil {

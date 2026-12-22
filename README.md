@@ -159,7 +159,7 @@ against the SDK's prototypes.
 
 ## Current work
 
-*Updated 2026-12-21.* [docs/assessment-2026-12-21e.md](docs/assessment-2026-12-21e.md) scored the last plan and set this one. Each
+*Updated 2026-12-22.* [docs/assessment-2026-12-21e.md](docs/assessment-2026-12-21e.md) scored the last plan and set this one. Each
 earlier plan, and how it ended, is in the assessments in [docs/](docs/). The order is the algebra's dependence: a wrong answer first,
 and a program first among the rest.
 
@@ -246,16 +246,17 @@ The book's findings 342 to 344 are fixed, among them a choice whose unit came fi
 defect of Go's ([qp](gauntlet/results/qp-2026-12-21.md)).
 
 What a call may do with the memory it is given is one signature, read off its declaration, where two parts of the compiler had answered
-differently ([signature](gauntlet/results/signature-2026-12-21.md)); it is the first step of
-[ADR 0261](docs/decisions/0261-a-call-is-one-triple-and-the-frame-is-its-consequence.md).
+differently ([signature](gauntlet/results/signature-2026-12-21.md)). What a call or a loop cannot reach is after it
+as it was: a packet's length is still known once its body is written after it, and an index outlives what is written beside it
+([frame](gauntlet/results/frame-2026-12-22.md)). A function may claim that its answer is new memory, `ensure r ↦ _`, and is refused where its body
+says otherwise ([given](gauntlet/results/given-2026-12-22.md)). A refusal names the write or the call that ended what it rested on
+([ended](gauntlet/results/ended-2026-12-22.md)). An exported function's claims are always proven, where some false ones had compiled
+([exportclaim](gauntlet/results/exportclaim-2026-12-22.md)).
 
-1. What a call or a write cannot reach is after it as it was, for a host's objects and for the parts of a program's own buffer.
-2. A function may claim that its answer is new memory, `ensure r ↦ _`, and is refused where its body says otherwise.
-3. A refusal names the call or the write that ended what it rested on.
-4. The clipboard on Windows: memory lent until a named call.
-5. Research: sets defined by induction, such as a list held in a table.
-6. What sorting means, met by a program: a posting list of varints.
-7. Go's math/bits by its algebra, and a program that needs it.
+1. What sorting means, met by a program: a posting list of varints.
+2. The clipboard on Windows: memory lent until a named call ([lock-research](docs/lock-research.md)).
+3. Sets defined by induction, such as a list held in a table: researched ([induction-research](docs/induction-research.md)), to be decided.
+4. Go's math/bits by its algebra, and a program that needs it.
 
 ## Try it
 

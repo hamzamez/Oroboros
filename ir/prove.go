@@ -28,18 +28,22 @@ type prover struct {
 	home map[V]*Region // the region a value is of
 	pi   map[V]Pi
 	up   map[*Region]rgn // a region's place in the text, and
-	// now is the epoch objects are read at (epoch.go), "" where no point is; timeless where a spec reads them
-	now      string
-	timeless bool
-	epochs   map[*Stmt]int
-	changing map[*Stmt]bool
-	place    map[*Region]*known.Place // as what is known holds there
-	param    map[V]*Stmt              // a loop's parameter ↦ its loop
-	nth      map[V]int                // which of its loop's parameters, or results
-	lenTo    map[V]V                  // a table ↦ one of the same length
-	facts    map[*Region][]fct
-	vars     map[string]*pvar
-	fresh    int
+	// now is the point objects are read at (epoch.go), "" where there is none; timeless where a spec reads them
+	now       string
+	timeless  bool
+	epochs    map[*Stmt]int
+	points    map[string]step
+	pointName map[step]string
+	win       *winCtx                  // the connection graph, built where an object is read
+	ownerOf   map[V]*owned             // an object to its component of it
+	anyones   *owned                   // of what may be anyone's
+	place     map[*Region]*known.Place // as what is known holds there
+	param     map[V]*Stmt              // a loop's parameter ↦ its loop
+	nth       map[V]int                // which of its loop's parameters, or results
+	lenTo     map[V]V                  // a table ↦ one of the same length
+	facts     map[*Region][]fct
+	vars      map[string]*pvar
+	fresh     int
 	// what one decision collects
 	sch          []*schema
 	boxed        map[string]*schema // by its proxy
@@ -78,6 +82,7 @@ type prover struct {
 	texts        map[string]int
 	claimAt      map[*Stmt]step
 	inv          map[*Stmt][]*cand
+	feet         map[footKey]*foot // what each loop writes of its buffers (footprint.go)
 	Trace        func(string)
 	// lastHyps are the hypotheses of the last attempt decide made, the negated goal first, for a refusal's `known:` (known.go)
 	lastHyps  []*presburger.Formula
@@ -674,7 +679,7 @@ func (x *prover) valueName(v V) string {
 		return n
 	}
 	if x.object(v) {
-		return x.asItIs(fmt.Sprintf("v%d", v))
+		return x.asItIs(v)
 	}
 	return fmt.Sprintf("v%d", v)
 }
@@ -3031,7 +3036,13 @@ func proveWith(tg *emit.Target, f *Func, only *Stmt, asked bool) (*ProveStats, [
 	}
 	if len(sought) > 0 {
 		Searches++
+		if !fits(func() { x.frames(sought) }) { // what the loops leave as it was, which the invariants are sought with
+			x.quick = false
+		}
 		x.search(sought)
+		if !fits(func() { x.frames(sought) }) {
+			x.quick = false
+		}
 		var still []*Stmt
 		for _, s := range open {
 			if s.Claim.Unsought && !PlantEveryQuestionSought {
@@ -3303,6 +3314,9 @@ var (
 
 // decideClaims decides f's claims and takes them out, or says the first not proven.
 func decideClaims(tg *emit.Target, f *Func, checked bool) error {
+	if err := decideMemory(tg, f); err != nil {
+		return err
+	}
 	var keys []string
 	err := provenOr(tg, f, checked, &keys)
 	if err != nil && len(keys) > 0 {
@@ -3345,6 +3359,22 @@ func loseClaim(f *Func) {
 			}
 		}
 	})
+}
+
+// ClaimRefused is a claim's refusal, and the question of what ended the fact it rests on (ended.go), asked where the refusal is the program's and is shown: many a refusal is an answer on the way, to a pass that goes on, and a question is proofs.
+type ClaimRefused struct {
+	Msg string
+	by  func() string
+}
+
+func (c *ClaimRefused) Error() string { return c.Msg }
+
+// Ended is the line that names the statement, "" where none is to be named.
+func (c *ClaimRefused) Ended() string {
+	if c.by == nil {
+		return ""
+	}
+	return c.by()
 }
 
 // OpenClaims says that claims of a program built with -checked are not proven and none of them is false, by the names they were given (Claim.Key): the program is
@@ -3440,7 +3470,7 @@ func provenOr(tg *emit.Target, f *Func, checked bool, keys *[]string) error {
 			if at != "" {
 				msg += "\n  false at: " + at
 			}
-			return fmt.Errorf("%s", msg)
+			return &ClaimRefused{msg, func() string { return endedBy(tg, f, open[0]) }}
 		}
 		if c.Say == "" {
 			// as the decision says one (intervals, the refinement layer): what requires it, a label as it is (`an index`), and

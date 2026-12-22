@@ -4,7 +4,7 @@ package ir
 
 import "github.com/hamzamez/oroboros/core"
 
-// 642 planted faults, registered so that a memo can key on the active ones.
+// 650 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("ir", map[string]any{
 		"PlantAStoreIsNoVersion":            &PlantAStoreIsNoVersion,
@@ -153,6 +153,8 @@ func init() {
 		"PlantElemsByteOrWord":              &PlantElemsByteOrWord,
 		"PlantElemsUnmatched":               &PlantElemsUnmatched,
 		"PlantEndForgotten":                 &PlantEndForgotten,
+		"PlantEndedAbsurd":                  &PlantEndedAbsurd,
+		"PlantEndedUnsaid":                  &PlantEndedUnsaid,
 		"PlantEndingLoopKept":               &PlantEndingLoopKept,
 		"PlantEndlessInClaim":               &PlantEndlessInClaim,
 		"PlantEndlessInLemma":               &PlantEndlessInLemma,
@@ -198,6 +200,7 @@ func init() {
 		"PlantFitUnchecked":                 &PlantFitUnchecked,
 		"PlantFnRegionUnworded":             &PlantFnRegionUnworded,
 		"PlantFnReleasedEarly":              &PlantFnReleasedEarly,
+		"PlantFootprintUnproven":            &PlantFootprintUnproven,
 		"PlantFusedKeepsItsLemma":           &PlantFusedKeepsItsLemma,
 		"PlantGaloisTwoEnds":                &PlantGaloisTwoEnds,
 		"PlantGhostKept":                    &PlantGhostKept,
@@ -310,6 +313,7 @@ func init() {
 		"PlantMaskNoRoot":                   &PlantMaskNoRoot,
 		"PlantMaskRerooted":                 &PlantMaskRerooted,
 		"PlantMeetForgets":                  &PlantMeetForgets,
+		"PlantMemoryBelieved":               &PlantMemoryBelieved,
 		"PlantMidpointOfAnyEnd":             &PlantMidpointOfAnyEnd,
 		"PlantMidpointUnread":               &PlantMidpointUnread,
 		"PlantMod64Kept":                    &PlantMod64Kept,
@@ -339,6 +343,7 @@ func init() {
 		"PlantNoCallSets":                   &PlantNoCallSets,
 		"PlantNoCheckedForm":                &PlantNoCheckedForm,
 		"PlantNoCone":                       &PlantNoCone,
+		"PlantNoFrame":                      &PlantNoFrame,
 		"PlantNoHornerBound":                &PlantNoHornerBound,
 		"PlantNoInlineFallback":             &PlantNoInlineFallback,
 		"PlantNoLazy":                       &PlantNoLazy,
@@ -363,6 +368,7 @@ func init() {
 		"PlantObjectsTimeless":              &PlantObjectsTimeless,
 		"PlantOffsetUninstantiated":         &PlantOffsetUninstantiated,
 		"PlantOldVersionUnsaid":             &PlantOldVersionUnsaid,
+		"PlantOneEpoch":                     &PlantOneEpoch,
 		"PlantOneExitAsked":                 &PlantOneExitAsked,
 		"PlantOneOrientation":               &PlantOneOrientation,
 		"PlantOnePassByAnyWord":             &PlantOnePassByAnyWord,
@@ -376,6 +382,7 @@ func init() {
 		"PlantOverflowEndsTheProof":         &PlantOverflowEndsTheProof,
 		"PlantOverwrittenKept":              &PlantOverwrittenKept,
 		"PlantOwnerGraphUnbuilt":            &PlantOwnerGraphUnbuilt,
+		"PlantOwnerInATable":                &PlantOwnerInATable,
 		"PlantOwnersOwn":                    &PlantOwnersOwn,
 		"PlantPairCompareLowOnly":           &PlantPairCompareLowOnly,
 		"PlantPairDecimalOfTheWord":         &PlantPairDecimalOfTheWord,
@@ -504,6 +511,7 @@ func init() {
 		"PlantRungFactsForgotten":           &PlantRungFactsForgotten,
 		"PlantRungNeedsNothing":             &PlantRungNeedsNothing,
 		"PlantRungOpaque":                   &PlantRungOpaque,
+		"PlantSaidNewPooled":                &PlantSaidNewPooled,
 		"PlantSameUnread":                   &PlantSameUnread,
 		"PlantSchemaTableUnseen":            &PlantSchemaTableUnseen,
 		"PlantSecondClassUnchecked":         &PlantSecondClassUnchecked,

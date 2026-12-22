@@ -503,6 +503,12 @@ func (e *ev) host(name string, p emit.Prim, as []Val) []ir.V {
 	default:
 		res = e.b.Call(e.cur.Region, name, p, vs)
 	}
+	if n := len(e.cur.Stmts); n > 0 && !p.Pure && !e.cur.closed {
+		if s := &e.cur.Stmts[n-1]; s.Op == ir.OCall {
+			s.Wrote = e.said_(name, as)
+			e.wrote = s.Wrote
+		}
+	}
 	for _, f := range c.after {
 		f()
 	}

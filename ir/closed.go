@@ -28,6 +28,9 @@ var ClosedLoopsRun = os.Getenv("ORO_CLOSED_LOOPS") != "0"
 // written (staticbuf-2026-12-08's crash).
 var PlantClosedTableWritten bool
 
+// PlantSaidNewPooled gives a table an answer claims new to the pool of constants (TestAFunctionSaysWhatItGives).
+var PlantSaidNewPooled bool
+
 // closedTableMost is the longest table a run gives as constants.
 const closedTableMost = 1 << 16
 
@@ -276,6 +279,9 @@ func (c *closure) run(tg *emit.Target, f *Func, s *Stmt) (out []Stmt, ok bool) {
 			readers := c.readers[r]
 			for _, u := range readers {
 				if u.Op != OFreeze && !PlantClosedTableWritten {
+					return nil, false
+				}
+				if u.Op == OFreeze && f.saidNew[u.Res[0]] && !PlantSaidNewPooled { // the pool's is one for every call
 					return nil, false
 				}
 			}

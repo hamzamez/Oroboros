@@ -1,0 +1,89 @@
+// levels: HOW LIGHT A PHOTOGRAPH IS.
+//
+//   levels FILE.jpg      sixteen lines, how many pixels in a hundred are that light, darkest first, then the mean and what is lost
+//
+// A PROGRAM THAT NEEDS A PACKAGE: Go's image/jpeg and image (targets/go). A JPEG holds a luma for each pixel and a chroma for each block of them, and Go gives the planes as they were in
+// the file: the picture is a YCbCr, and its luma is read and never computed. A photograph with no colour is a Gray, whose byte is its luma; any other, four inks, is asked of the grey
+// model, a luma of what it reads as.
+//
+// THE COUNT IS A MAP OF THE PLANE TO 0..255, its fibres' sizes: they sum to the pixels, and the mean is Σ v·n(v) / Σ n(v), exact until it is written.
+use go
+use go/os as gos
+use go/bytes
+use go/image
+use go/image/Image as Picture
+use go/image/Rectangle as Box
+use go/image/YCbCr as Planes
+use go/image/Gray as Grey
+use go/image/color
+use go/image/color/Model
+use go/image/color/Gray as Luma
+use go/image/color/YCbCr as Three
+use go/image/jpeg
+use go/fmt
+use result
+
+side = 2^16
+
+fn say(what, e) { ignore(fmt.Fprintln(gos.Stderr(), "levels:", what, e)) }
+
+// n[v] the pixels of p whose luma is v, of the lumas luma(x, y) gives
+fn count(luma, left ∈ 0..side, top ∈ 0..side, w ∈ 1..side, h ∈ 1..side) (r ∈ Array(0..2^32)) ensure len(r) == 256 {
+    var n := array { 0 : v ∈ 0..255 }
+    loop y = 0 {
+        y >= h -> ()
+        else -> {
+            loop x = 0 {
+                x >= w -> ()
+                else -> { v = luma(left + x, top + y); n[v] := if n[v] < 2^32 { n[v] + 1 } else { 2^32 }; again(x + 1) }
+            }
+            again(y + 1)
+        }
+    }
+    n
+}
+
+fn show(n ∈ Array(0..2^32), size ∈ 1..2^32) where len(n) == 256 {
+    loop k = 0, sum = 0 {
+        k >= 16 -> {
+            fmt.Printf("mean %d.%02d, black %d, white %d\n", sum / size, sum * 100 / size mod 100, n[0], n[255])
+        }
+        else -> {
+            (here, light) = loop v = 0, s = 0, l = 0 {
+                v >= 16 -> (s, l)
+                else -> { m = n[16 * k + v]; again(v + 1, s + m, l + m * (16 * k + v)) }
+            }
+            fmt.Printf("%3d-%3d %3d%%\n", 16 * k, 16 * k + 15, here * 100 / size)
+            again(k + 1, sum + light)
+        }
+    }
+}
+
+export fn main() {
+    av = gos.Args()
+    gos.Exit(if len(av) != 2 { ignore(fmt.Fprintln(gos.Stderr(), "usage: levels FILE.jpg")); 2 } else {
+        case gos.ReadFile(av[1]) {
+            result.'err(e) -> { say("", e); 2 }
+            result.'ok(b) -> case jpeg.Decode(bytes.NewReader(b)) {
+                result.'err(e) -> { say(go.text(av[1]) ++ ":", e); 2 }
+                result.'ok(p) -> {
+                    at = Picture.Bounds(p)
+                    (left, top, w, h) = (Box.MinX(at), Box.MinY(at), Box.Dx(at), Box.Dy(at))
+                    if w < 1 || h < 1 || w > side || h > side || left < 0 || left > side || top < 0 || top > side { say("not 1 to 65536 pixels by 1 to 65536:", av[1]); 2 } else {
+                        n = case go.as(image.Image, image.YCbCr)(p) {
+                            'some(m) -> count(fn(x, y) { Three.Y(Planes.YCbCrAt(m, x, y)) }, left, top, w, h)
+                            'none -> case go.as(image.Image, image.Gray)(p) {
+                                'some(m) -> count(fn(x, y) { Luma.Y(Grey.GrayAt(m, x, y)) }, left, top, w, h)
+                                'none -> count(fn(x, y) {
+                                    case go.as(color.Color, color.Gray)(Model.Convert(color.GrayModel(), Picture.At(p, x, y))) { 'some(g) -> Luma.Y(g); 'none -> 0 }
+                                }, left, top, w, h)
+                            }
+                        }
+                        show(n, w * h)
+                        0
+                    }
+                }
+            }
+        }
+    })
+}

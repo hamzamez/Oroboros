@@ -1,0 +1,102 @@
+// flipbook: PICTURES SHOWN IN TURN, AS A GIF.
+//
+//   flipbook DELAY OUT FRAME...      OUT a GIF of the frames, PNGs, each held DELAY hundredths of a second, played for ever
+//
+// A PROGRAM THAT NEEDS A PACKAGE: Go's image/gif and image/draw (targets/go). A frame of a GIF is a map from its pixels to a palette of at most 256 colours, and a picture has more; so
+// each is DRAWN ONTO a picture of the palette's, by Floyd and Steinberg's error diffusion: the colour a pixel could not have is owed to its neighbours not drawn yet, and a region
+// keeps its mean. The palette is Plan 9's with its last grey-blue given up for the clear colour, so what was clear in a frame is clear in the GIF.
+//
+// Every frame is the first one's size, the picture's top left at the frame's: a smaller one is clear past its end and a larger one is cut. The frame before is taken away as the next is
+// shown, so a clear pixel shows nothing of it.
+use go
+use go/os as gos
+use go/os/File
+use go/bufio
+use go/bufio/Reader as In
+use go/image
+use go/image/Image as Picture
+use go/image/Rectangle as Box
+use go/image/color
+use go/image/color/palette
+use go/image/draw
+use go/image/draw/Drawer
+use go/image/png
+use go/image/gif
+use go/strconv
+use go/fmt
+use result
+
+side = 2^14
+most = 4096 // frames
+
+fn say(what, e) { ignore(fmt.Fprintln(gos.Stderr(), "flipbook:", what, e)) }
+
+// Plan 9's colours, the last of them given up for the clear one
+fn colours() {
+    p = palette.Plan9()
+    var c := array { p[k] : k ∈ 0..len(p)-1 }
+    if len(c) > 0 { c[len(c) - 1] := color.Transparent() } else { () }
+    color.PaletteOf(c)
+}
+
+fn picture(path) {
+    case gos.Open(path) {
+        result.'err(e) -> result.'err(e)
+        result.'ok(f) -> { r = png.Decode(bufio.NewReader(f)); ignore(File.Close(f)); r }
+    }
+}
+
+// p as a frame of box at
+fn frame(p, at, w ∈ 1..side, h ∈ 1..side) {
+    m = image.NewPaletted(image.Rect(0, 0, w, h), colours())
+    ignore(draw.Draw(m, image.Rect(0, 0, w, h), image.Transparent(), image.Pt(0, 0), draw.Src))
+    ignore(Drawer.Draw(draw.FloydSteinberg(), m, image.Rect(0, 0, w, h), p, Box.Min(at)))
+    m
+}
+
+fn write(path, g) {
+    case gos.Create(path) {
+        result.'err(e) -> { say("the output:", e); 2 }
+        result.'ok(f) -> {
+            wrong = gif.EncodeAll(f, g)
+            closed = File.Close(f)
+            case wrong {
+                result.'err(e) -> { ignore(closed); say("the output:", e); 2 }
+                result.'ok(u) -> case closed { result.'err(e) -> { say("the output:", e); 2 }; result.'ok(u) -> 0 }
+            }
+        }
+    }
+}
+
+export fn main() {
+    av = gos.Args()
+    gos.Exit(if len(av) < 4 || len(av) - 3 > most { ignore(fmt.Fprintln(gos.Stderr(), "usage: flipbook DELAY OUT FRAME...    (1 to 4096 frames)")); 2 } else {
+        n = len(av) - 3
+        (delay, r) = strconv.Atoi(av[1])
+        case r {
+            result.'err(e) -> { say("the delay:", e); 2 }
+            result.'ok(u) -> if delay < 0 || delay > 65535 { say("the delay is 0 to 65535, and is", delay); 2 } else {
+                case picture(av[3]) {
+                    result.'err(e) -> { say(go.text(av[3]) ++ ":", e); 2 }
+                    result.'ok(p) -> {
+                        at = Picture.Bounds(p)
+                        (w, h) = (Box.Dx(at), Box.Dy(at))
+                        if w < 1 || h < 1 || w > side || h > side { say("not 1 to 16384 pixels by 1 to 16384:", av[3]); 2 } else {
+                            var frames := array { frame(p, at, w, h) : k ∈ 0..n-1 }
+                            bad = loop k = 1 {
+                                k >= n -> 0
+                                else -> case picture(av[k + 3]) {
+                                    result.'err(e) -> { say(go.text(av[k + 3]) ++ ":", e); 2 }
+                                    result.'ok(q) -> { frames[k] := frame(q, Picture.Bounds(q), w, h); again(k + 1) }
+                                }
+                            }
+                            if bad != 0 { bad } else {
+                                write(av[2], gif.GIFOf(frames, array { delay : k ∈ 0..n-1 }, array { gif.DisposalBackground : k ∈ 0..n-1 }, 0))
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    })
+}

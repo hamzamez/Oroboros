@@ -6,13 +6,40 @@
 // FormatError. Encode writes the whole image or fails with the Writer's error; it is a function of the pixels alone at Go's
 // default compression, so equal images encode to equal bytes.
 //
-// WHAT IS NOT DECLARED: the Encoder with its CompressionLevel and buffer pool, and the error types as types.
+// AN ENCODER is E with its compression's effort chosen, a CompressionLevel: another code of the same image, D ∘ E = id whatever the level.
+//
+// Off E's image D fails by its cause: a FormatError where the bytes are no PNG, an UnsupportedError where they are one Go does not read. Encode
+// answers a FormatError too, of an image with a side of 0, or of 2³² and more.
+//
+// WHAT IS NOT DECLARED: EncoderBufferPool and EncoderBuffer, the pool an interface whose methods would be the program's own (a wall).
 module go/image/png {
     use result
+    pub set Encoder = host "*png.Encoder"
+    // a CompressionLevel, held as the integer it is
+    pub DefaultCompression ∈ set { 0 } = host "int(png.DefaultCompression)" import "image/png"
+    pub NoCompression ∈ set { -1 } = host "int(png.NoCompression)" import "image/png"
+    pub BestSpeed ∈ set { -2 } = host "int(png.BestSpeed)" import "image/png"
+    pub BestCompression ∈ set { -3 } = host "int(png.BestCompression)" import "image/png"
+    pub set FormatError = host "png.FormatError"
+    pub set UnsupportedError = host "png.UnsupportedError"
+    // the Encoder of a level, the struct's literal at one of its fields
+    pub fn EncoderOf(level ∈ -3..0) (Encoder) pure { host expr "&png.Encoder{CompressionLevel: png.CompressionLevel(${level})}" import "image/png" }
     pub fn Encode(w ∈ `go/io`.Writer, m ∈ `go/image`.Image) (result.Result((), error)) {
         host expr "png.Encode(${w}, ${m})" import "image/png"
     }
     pub fn Decode(r ∈ `go/io`.Reader) (result.Result(`go/image`.Image, error)) { host expr "png.Decode(${r})" import "image/png" }
     // the header alone
     pub fn DecodeConfig(r ∈ `go/io`.Reader) (result.Result(`go/image`.Config, error)) { host expr "png.DecodeConfig(${r})" import "image/png" }
+    module Encoder {
+        use result
+        pub fn Encode(self ∈ Encoder, w ∈ `go/io`.Writer, m ∈ `go/image`.Image) (result.Result((), error)) { host expr "${self}.Encode(${w}, ${m})" import "image/png" }
+    }
+    module FormatError {
+        pub fn Error(self ∈ FormatError) (bytestring) pure { host expr "${self}.Error()" import "image/png" }
+    }
+    module UnsupportedError {
+        pub fn Error(self ∈ UnsupportedError) (bytestring) pure { host expr "${self}.Error()" import "image/png" }
+    }
+    axiom FormatError ⊆ error
+    axiom UnsupportedError ⊆ error
 }

@@ -1,0 +1,108 @@
+// avatar: A PICTURE'S MIDDLE IN A DISC.
+//
+//   avatar IN OUT        IN a PNG, a JPEG or a GIF; OUT a PNG, the largest square in the middle of IN, clear outside the disc in it
+//
+// A PROGRAM THAT NEEDS A PACKAGE: Go's image and image/draw (targets/go). A picture is a function from a box of ℤ² to colours. The square is its RESTRICTION, read where it is and
+// no copy. The disc is a picture of opacities alone, a MASK m, and DrawMask over a clear canvas is the pointwise product m · p: a colour of Go's is multiplied by its opacity already, so
+// scaling all four of its parts is what covering it does.
+//
+// THE EDGE IS SMOOTH BY COUNTING. A pixel's opacity is the part of it inside the disc, asked at 4 × 4 points of it, and all is in integers: in units of an eighth of a pixel the
+// points are at odd places, the centre is 4s, and a point is in where dx² + dy² <= (4s)². So the mask is the same under the square's eight symmetries, a corner's count its mirror's.
+use go
+use go/os as gos
+use go/os/File
+use go/image
+use go/image/Image as Picture
+use go/image/Alpha as Mask
+use go/image/Rectangle as Box
+use go/image/color/Alpha as Opacity
+use go/image/draw
+use go/image/png
+use go/image/png/Encoder
+use go/image/jpeg
+use go/image/gif
+use go/bytes
+use go/fmt
+use result
+
+side = 2^14
+far = 2^15
+
+fn say(what, e) { ignore(fmt.Fprintln(gos.Stderr(), "avatar:", what, e)) }
+
+// the picture the bytes hold: a PNG's first byte is 137, a GIF's is G, and a JPEG is asked of the rest
+fn read(b) {
+    r = bytes.NewReader(b)
+    case {
+        len(b) > 0 && b[0] == 137 -> png.Decode(r)
+        len(b) > 0 && b[0] == 71 -> gif.Decode(r)
+        else -> jpeg.Decode(r)
+    }
+}
+
+// how many of the 16 points of pixel (x, y) are in the disc of a square s pixels wide
+fn inside(x ∈ 0..side, y ∈ 0..side, s ∈ 1..side) (0..16) {
+    loop k = 0, n = 0 invariant 0 <= n && n <= k {
+        k >= 16 -> n
+        else -> {
+            dx = 8 * x + 2 * (k mod 4) + 1 - 4 * s
+            dy = 8 * y + 2 * (k / 4) + 1 - 4 * s
+            again(k + 1, if dx * dx + dy * dy <= 16 * s * s { n + 1 } else { n })
+        }
+    }
+}
+
+fn disc(s ∈ 1..side) {
+    m = image.NewAlpha(image.Rect(0, 0, s, s))
+    loop y = 0 {
+        y >= s -> m
+        else -> {
+            loop x = 0 {
+                x >= s -> ()
+                else -> { ignore(Mask.SetAlpha(m, x, y, Opacity.new(inside(x, y, s) * 255 / 16))); again(x + 1) }
+            }
+            again(y + 1)
+        }
+    }
+}
+
+// the square in the middle of p, s wide, its corner at (left, top), masked by the disc
+fn avatar(p, left ∈ 0..far, top ∈ 0..far, s ∈ 1..side) {
+    out = image.NewNRGBA(image.Rect(0, 0, s, s))
+    ignore(draw.DrawMask(out, image.Rect(0, 0, s, s), p, image.Pt(left, top), disc(s), image.Pt(0, 0), draw.Over))
+    out
+}
+
+fn write(path, p) {
+    case gos.Create(path) {
+        result.'err(e) -> { say("the output:", e); 2 }
+        result.'ok(f) -> {
+            wrong = Encoder.Encode(png.EncoderOf(png.BestCompression), f, p)
+            closed = File.Close(f)
+            case wrong {
+                result.'err(e) -> { ignore(closed); say("the output:", e); 2 }
+                result.'ok(u) -> case closed { result.'err(e) -> { say("the output:", e); 2 }; result.'ok(u) -> 0 }
+            }
+        }
+    }
+}
+
+export fn main() {
+    av = gos.Args()
+    gos.Exit(if len(av) != 3 { ignore(fmt.Fprintln(gos.Stderr(), "usage: avatar IN OUT")); 2 } else {
+        case gos.ReadFile(av[1]) {
+            result.'err(e) -> { say("", e); 2 }
+            result.'ok(b) -> case read(b) {
+                result.'err(e) -> { say(go.text(av[1]) ++ ":", e); 2 }
+                result.'ok(p) -> {
+                    at = Picture.Bounds(p)
+                    (left, top, w, h) = (Box.MinX(at), Box.MinY(at), Box.Dx(at), Box.Dy(at))
+                    if w < 1 || h < 1 || w > side || h > side || left < 0 || left > side || top < 0 || top > side { say("not 1 to 16384 pixels by 1 to 16384:", av[1]); 2 } else {
+                        s = if w < h { w } else { h }
+                        write(av[2], avatar(p, left + (w - s) / 2, top + (h - s) / 2, s))
+                    }
+                }
+            }
+        }
+    })
+}

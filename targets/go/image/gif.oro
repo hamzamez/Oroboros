@@ -7,8 +7,11 @@
 // diffusion, which is no retraction pointwise), and the identity holds of what that made. DecodeAll reads every frame, each with
 // its delay in hundredths of a second, and the animation's LoopCount.
 //
-// WHAT IS NOT DECLARED: EncodeAll and a GIF's construction (a Go table of *image.Paletted), the Options' Quantizer
-// and Drawer (draw's interfaces), until a program needs them.
+// ENCODEALL IS DECODEALL'S SECTION, on a GIF whose tables have a frame's, a delay's and a disposal's place for each frame (it answers an error where
+// they have not): the frames, the delays below 2¹⁶ (a greater one is written modulo it), the disposals and the count come back as they were. A
+// DISPOSAL is what is done with a frame as the next is shown: left, cleared to the background, or what was before it put back.
+//
+// WHAT IS NOT DECLARED: the Options' Quantizer, which Go has none of (image/draw), and the GIF's Config and BackgroundIndex written.
 module go/image/gif {
     use result
     pub DisposalNone ∈ set { 1 } = host "gif.DisposalNone" import "image/gif"
@@ -20,6 +23,15 @@ module go/image/gif {
     pub spec frames(g ∈ GIF) (0..2^63-1)
     // Options with NumColors n and Go's default quantizer and drawer
     pub fn OptionsOf(n ∈ 1..256) (Options) pure { host expr "&gif.Options{NumColors: int(${n})}" import "image/gif" }
+    // …and the drawing that takes a picture onto the palette chosen, draw.FloydSteinberg() being the default's
+    pub fn OptionsDrawn(n ∈ 1..256, d ∈ `go/image/draw`.Drawer) (Options) pure { host expr "&gif.Options{NumColors: int(${n}), Drawer: ${d}}" import "image/gif" }
+    // the GIF of these frames, each with its delay in hundredths of a second and its disposal, shown loop + 1 times, for ever at 0, once at -1.
+    // It holds the tables it is given, and nothing here writes a GIF's
+    pub fn GIFOf(frames ∈ Array(`go/image`.Paletted), delays ∈ Array(Word), disposals ∈ Array(0..255), loop ∈ Word) (g ∈ GIF)
+            ensure `go/image/gif`.frames(g) == len(frames) && frames' == frames && delays' == delays && disposals' == disposals {
+        host expr "&gif.GIF{Image: ${frames}, Delay: ${delays}, Disposal: ${disposals}, LoopCount: int(${loop})}" import "image/gif"
+    }
+    pub fn EncodeAll(w ∈ `go/io`.Writer, g ∈ GIF) (result.Result((), error)) { host expr "gif.EncodeAll(${w}, ${g})" import "image/gif" }
     pub fn Encode(w ∈ `go/io`.Writer, m ∈ `go/image`.Image, o ∈ Options) (result.Result((), error)) {
         host expr "gif.Encode(${w}, ${m}, ${o})" import "image/gif"
     }
@@ -33,6 +45,10 @@ module go/image/gif {
         pub fn Frame(self ∈ `go/image/gif`.GIF, i ∈ Word) (`go/image`.Paletted) pure where i >= 0 && i < `go/image/gif`.frames(self) {
             host expr "${self}.Image[${i}]" import "image/gif"
         }
+        // the fields Delay, Disposal and Config: a frame's delay and disposal, windows on the GIF's tables, and the size of the whole
+        pub fn Delay(self ∈ `go/image/gif`.GIF) (Array(Word)) { host expr "${self}.Delay" import "image/gif" }
+        pub fn Disposal(self ∈ `go/image/gif`.GIF) (Array(0..255)) { host expr "${self}.Disposal" import "image/gif" }
+        pub fn Config(self ∈ `go/image/gif`.GIF) (`go/image`.Config) pure { host expr "${self}.Config" import "image/gif" }
         pub fn LoopCount(self ∈ `go/image/gif`.GIF) (Word) pure { host expr "${self}.LoopCount" import "image/gif" }
     }
 }

@@ -1,113 +1,434 @@
-// image, DECLARED BY HAND. Read off src/image in the Go 1.27 toolchain.
+// image, DECLARED BY HAND. Read off src/image (image.go, geom.go, ycbcr.go, names.go, format.go) in the Go 1.27 toolchain.
 //
-// THE ALGEBRA. An image is a function from a rectangle of ℤ² to colours. A Rectangle is the box [x₀, x₁) × [y₀, y₁), and
-// `image.Rect` its canonical form: it orders each pair, so Rect(2, 3, 0, 0) is Rect(0, 0, 2, 3), and Dx = x₁ − x₀, Dy = y₁ − y₀.
-// An RGBA image is that function stored as a table: its Pix is [0, 4·Dx·Dy) → 0..255, the pixel at (x, y) the four bytes from
-// 4·((y − y₀)·Dx + (x − x₀)), so SetRGBA and RGBAAt are a store and a read of that table, McCarthy's read over write:
-// RGBAAt(x, y) after SetRGBA(x, y, c) is c, and another point is as it was. Outside the rectangle a SetRGBA does nothing and an
-// RGBAAt answers the zero colour: the function extended by 0. A fresh image is that 0 everywhere, transparent black.
+// THE ALGEBRA. An IMAGE is a function f from ℤ² to colours that is a colour's zero off a RECTANGLE R, its Bounds. A picture in memory is
+// one representation of such an f, and the package's twelve types are one construction taken at twelve codes:
+//   - a CODE is a set V with a reading ε : V → Color and a model ρ : Color → V, ρ ∘ ε the identity on V as Go's models are by their first
+//     line, so e = ε ∘ ρ is idempotent (image/color says each);
+//   - the TABLE is Pix, V's bytes laid at π(x, y) = (y − y₀)·Stride + (x − x₀)·|V|, PixOffset, injective on R where Stride ≥ |V|·Dx;
+//   - VAt reads a code and SetV stores one, McCarthy's select and store: VAt after SetV at one point is what was stored, and at another
+//     what it was. Outside R a store does nothing and a read answers V's zero (a palette's, its first colour): f extended by 0;
+//   - and the four that every type has follow. At = ε ∘ VAt, and Set = SetV ∘ ρ, so At after Set(c) is e(c); RGBA64At is At read to 16
+//     bits, RGBA() of it, and SetRGBA64 is Set of such a colour;
+//   - SUBIMAGE(r) is f restricted to r ∩ R, ON THE SAME TABLE: a store through either is seen through the other. Empty, it is an image of no
+//     pixel. OPAQUE is ∀ (x, y) ∈ R, alpha = 65535, a scan of the table.
+// YCbCr has three tables, its chroma's π taken over blocks of 1, 2 or 4 pixels by 1 or 2, the ratio's (its J:a:b), so f reads one chroma for a
+// block and Go gives it no store; NYCbCrA has a fourth, opacities. A UNIFORM is the constant f, over a rectangle of ±10⁹, and a colour and a
+// model too, both constant. A RECTANGLE is an image itself, its own characteristic function, opaque in it and clear off it: a mask.
 //
-// A GRAY image is the same function into one byte: Set(x, y, c) stores c's luma, GrayModel's, and GrayAt reads it back.
+// THE PLANE. A Point is a vector of the group ℤ² (Go's, of words: a sum past the word goes round), Mul and Div by a number. A Rectangle is the
+// box [x₀, x₁) × [y₀, y₁), a set of points. `Rect` orders each pair of ends, so every one it makes is well formed, and Canon does it to one
+// that is not. INTERSECT is ∩, whose empty answer is always the zero rectangle; UNION is no union but the least box holding both, the join of
+// the lattice of boxes, with the empty box its bottom, so the two are a lattice and not a distributive one. IN is ⊆, true of any empty box,
+// OVERLAPS says ∩ is not empty, EQ is equality of the SETS, every empty box one. Add and Sub act by translation, a homomorphism of all of that.
+// p.Mod(r) is p's representative in r under translation by r's sides.
 //
-// No call on an RGBA is pure: the image is state, read and written in place. Bounds of an image, and Dx and Dy of a rectangle,
-// are.
+// A NEW IMAGE is 0 everywhere. Go PANICS where its table's bytes pass the word or a side is negative, so each constructor asks it: sides not
+// negative and below 2³⁰, which every width of code fits. `Rect` says the sides of what it makes.
 //
-// NAMES. Go's own: image.RGBA, the image, and image/color.RGBA, the colour, are two symbols (ADR 0218). A bare RGBA here
-// is the image, the one scope on this chain that declares it; under image/color a bare RGBA would be declared by two scopes,
-// so it is written by its path there.
+// THE FORMATS. Decode asks the registered formats in turn which one's first bytes these are. A format is REGISTERED BY ITS PACKAGE'S IMPORT, and
+// a file imports what it calls, so Decode knows png where the program calls something of go/image/png, and else answers ErrFormat.
 //
-// A UNIFORM is the constant image, x ↦ c, over every point.
+// A bare name both here and in image/color, Alpha or RGBA, is written by its path (ADR 0218): image.RGBA the picture, color.RGBA the colour.
 //
-// WHAT IS NOT DECLARED: a Point's fields and a Rectangle's Max, the other image types (Alpha, YCbCr, the 16-bit ones …),
-// SubImage, Pix and Stride as a table the program reads, and draw, until a program needs one.
+// WHAT IS NOT DECLARED: RegisterFormat, whose two functions the host keeps (a wall); ZP and ZR, deprecated, Pt(0, 0) and Rect(0, 0, 0, 0). A
+// program's own type as an Image is a wall too, the host calling the program's methods.
 module go/image {
+    use result
     use go/image/color
-    pub set Rectangle = host "image.Rectangle"
-    pub set RGBA = host "*image.RGBA"
-    pub set Gray = host "*image.Gray"
-    pub set NRGBA = host "*image.NRGBA"
     pub set Point = host "image.Point"
-    pub set Uniform = host "*image.Uniform"
-    pub set Paletted = host "*image.Paletted"
+    pub set Rectangle = host "image.Rectangle"
+    // the interfaces
     pub set Image = host "image.Image"
+    pub set RGBA64Image = host "image.RGBA64Image"
+    pub set PalettedImage = host "image.PalettedImage"
+    // the pictures
+    pub set RGBA = host "*image.RGBA"
+    pub set RGBA64 = host "*image.RGBA64"
+    pub set NRGBA = host "*image.NRGBA"
+    pub set NRGBA64 = host "*image.NRGBA64"
+    pub set Alpha = host "*image.Alpha"
+    pub set Alpha16 = host "*image.Alpha16"
+    pub set Gray = host "*image.Gray"
+    pub set Gray16 = host "*image.Gray16"
+    pub set CMYK = host "*image.CMYK"
+    pub set Paletted = host "*image.Paletted"
+    pub set YCbCr = host "*image.YCbCr"
+    pub set NYCbCrA = host "*image.NYCbCrA"
+    pub set Uniform = host "*image.Uniform"
     // an image's size and colour model, read from its header
     pub set Config = host "image.Config"
-    pub fn Rect(x0 ∈ Word, y0 ∈ Word, x1 ∈ Word, y1 ∈ Word) (Rectangle) pure {
+
+    // THE RATIO of the lumas to the chromas, J:a:b, Go's YCbCrSubsampleRatio held as the integer it is: a chroma's block is 1 × 1, 2 × 1, 2 × 2,
+    // 1 × 2, 4 × 1 and 4 × 2 pixels
+    pub YCbCrSubsampleRatio444 ∈ set { 0 } = host "int(image.YCbCrSubsampleRatio444)" import "image"
+    pub YCbCrSubsampleRatio422 ∈ set { 1 } = host "int(image.YCbCrSubsampleRatio422)" import "image"
+    pub YCbCrSubsampleRatio420 ∈ set { 2 } = host "int(image.YCbCrSubsampleRatio420)" import "image"
+    pub YCbCrSubsampleRatio440 ∈ set { 3 } = host "int(image.YCbCrSubsampleRatio440)" import "image"
+    pub YCbCrSubsampleRatio411 ∈ set { 4 } = host "int(image.YCbCrSubsampleRatio411)" import "image"
+    pub YCbCrSubsampleRatio410 ∈ set { 5 } = host "int(image.YCbCrSubsampleRatio410)" import "image"
+
+    pub fn Pt(x ∈ Word, y ∈ Word) (p ∈ Point) pure ensure `go/image/Point`.X(p) == x && `go/image/Point`.Y(p) == y {
+        host expr "image.Pt(${x}, ${y})" import "image"
+    }
+    pub fn Rect(x0 ∈ Word, y0 ∈ Word, x1 ∈ Word, y1 ∈ Word) (r ∈ Rectangle) pure
+            ensure (x0 <= x1 && x1 - x0 <= 2^63-1 ⇒ `go/image/Rectangle`.Dx(r) == x1 - x0) && (x1 <= x0 && x0 - x1 <= 2^63-1 ⇒ `go/image/Rectangle`.Dx(r) == x0 - x1) &&
+                   (y0 <= y1 && y1 - y0 <= 2^63-1 ⇒ `go/image/Rectangle`.Dy(r) == y1 - y0) && (y1 <= y0 && y0 - y1 <= 2^63-1 ⇒ `go/image/Rectangle`.Dy(r) == y0 - y1) {
         host expr "image.Rect(${x0}, ${y0}, ${x1}, ${y1})" import "image"
     }
-    pub fn NewRGBA(r ∈ Rectangle) (RGBA) { host expr "image.NewRGBA(${r})" import "image" }
-    pub fn NewGray(r ∈ Rectangle) (Gray) { host expr "image.NewGray(${r})" import "image" }
-    pub fn NewNRGBA(r ∈ Rectangle) (NRGBA) { host expr "image.NewNRGBA(${r})" import "image" }
-    pub fn NewPaletted(r ∈ Rectangle, p ∈ color.Palette) (Paletted) { host expr "image.NewPaletted(${r}, ${p})" import "image" }
-    pub fn Pt(x ∈ Word, y ∈ Word) (Point) pure { host expr "image.Pt(${x}, ${y})" import "image" }
-    // the image of one colour everywhere, the constant function, over an unbounded rectangle
+
+    pub fn NewRGBA(r ∈ Rectangle) (m ∈ RGBA) where 0 <= `go/image/Rectangle`.Dx(r) && `go/image/Rectangle`.Dx(r) < 2^30 && 0 <= `go/image/Rectangle`.Dy(r) && `go/image/Rectangle`.Dy(r) < 2^30 ensure m ↦ _ { host expr "image.NewRGBA(${r})" import "image" }
+    pub fn NewRGBA64(r ∈ Rectangle) (m ∈ RGBA64) where 0 <= `go/image/Rectangle`.Dx(r) && `go/image/Rectangle`.Dx(r) < 2^30 && 0 <= `go/image/Rectangle`.Dy(r) && `go/image/Rectangle`.Dy(r) < 2^30 ensure m ↦ _ { host expr "image.NewRGBA64(${r})" import "image" }
+    pub fn NewNRGBA(r ∈ Rectangle) (m ∈ NRGBA) where 0 <= `go/image/Rectangle`.Dx(r) && `go/image/Rectangle`.Dx(r) < 2^30 && 0 <= `go/image/Rectangle`.Dy(r) && `go/image/Rectangle`.Dy(r) < 2^30 ensure m ↦ _ { host expr "image.NewNRGBA(${r})" import "image" }
+    pub fn NewNRGBA64(r ∈ Rectangle) (m ∈ NRGBA64) where 0 <= `go/image/Rectangle`.Dx(r) && `go/image/Rectangle`.Dx(r) < 2^30 && 0 <= `go/image/Rectangle`.Dy(r) && `go/image/Rectangle`.Dy(r) < 2^30 ensure m ↦ _ { host expr "image.NewNRGBA64(${r})" import "image" }
+    pub fn NewAlpha(r ∈ Rectangle) (m ∈ Alpha) where 0 <= `go/image/Rectangle`.Dx(r) && `go/image/Rectangle`.Dx(r) < 2^30 && 0 <= `go/image/Rectangle`.Dy(r) && `go/image/Rectangle`.Dy(r) < 2^30 ensure m ↦ _ { host expr "image.NewAlpha(${r})" import "image" }
+    pub fn NewAlpha16(r ∈ Rectangle) (m ∈ Alpha16) where 0 <= `go/image/Rectangle`.Dx(r) && `go/image/Rectangle`.Dx(r) < 2^30 && 0 <= `go/image/Rectangle`.Dy(r) && `go/image/Rectangle`.Dy(r) < 2^30 ensure m ↦ _ { host expr "image.NewAlpha16(${r})" import "image" }
+    pub fn NewGray(r ∈ Rectangle) (m ∈ Gray) where 0 <= `go/image/Rectangle`.Dx(r) && `go/image/Rectangle`.Dx(r) < 2^30 && 0 <= `go/image/Rectangle`.Dy(r) && `go/image/Rectangle`.Dy(r) < 2^30 ensure m ↦ _ { host expr "image.NewGray(${r})" import "image" }
+    pub fn NewGray16(r ∈ Rectangle) (m ∈ Gray16) where 0 <= `go/image/Rectangle`.Dx(r) && `go/image/Rectangle`.Dx(r) < 2^30 && 0 <= `go/image/Rectangle`.Dy(r) && `go/image/Rectangle`.Dy(r) < 2^30 ensure m ↦ _ { host expr "image.NewGray16(${r})" import "image" }
+    pub fn NewCMYK(r ∈ Rectangle) (m ∈ CMYK) where 0 <= `go/image/Rectangle`.Dx(r) && `go/image/Rectangle`.Dx(r) < 2^30 && 0 <= `go/image/Rectangle`.Dy(r) && `go/image/Rectangle`.Dy(r) < 2^30 ensure m ↦ _ { host expr "image.NewCMYK(${r})" import "image" }
+    pub fn NewPaletted(r ∈ Rectangle, p ∈ color.Palette) (Paletted) where 0 <= `go/image/Rectangle`.Dx(r) && `go/image/Rectangle`.Dx(r) < 2^30 && 0 <= `go/image/Rectangle`.Dy(r) && `go/image/Rectangle`.Dy(r) < 2^30 { host expr "image.NewPaletted(${r}, ${p})" import "image" }
+    pub fn NewYCbCr(r ∈ Rectangle, ratio ∈ 0..5) (m ∈ YCbCr) where 0 <= `go/image/Rectangle`.Dx(r) && `go/image/Rectangle`.Dx(r) < 2^30 && 0 <= `go/image/Rectangle`.Dy(r) && `go/image/Rectangle`.Dy(r) < 2^30 ensure m ↦ _ {
+        host expr "image.NewYCbCr(${r}, image.YCbCrSubsampleRatio(${ratio}))" import "image"
+    }
+    pub fn NewNYCbCrA(r ∈ Rectangle, ratio ∈ 0..5) (m ∈ NYCbCrA) where 0 <= `go/image/Rectangle`.Dx(r) && `go/image/Rectangle`.Dx(r) < 2^30 && 0 <= `go/image/Rectangle`.Dy(r) && `go/image/Rectangle`.Dy(r) < 2^30 ensure m ↦ _ {
+        host expr "image.NewNYCbCrA(${r}, image.YCbCrSubsampleRatio(${ratio}))" import "image"
+    }
+    // the image of one colour everywhere, the constant function, and the package's four
     pub fn NewUniform(c ∈ color.Color) (Uniform) { host expr "image.NewUniform(${c})" import "image" }
+    pub fn Black() (Uniform) pure { host expr "image.Black" import "image" }
+    pub fn White() (Uniform) pure { host expr "image.White" import "image" }
+    pub fn Transparent() (Uniform) pure { host expr "image.Transparent" import "image" }
+    pub fn Opaque() (Uniform) pure { host expr "image.Opaque" import "image" }
+
+    // the picture and its format's name, "png"; the header alone
+    pub fn Decode(r ∈ `go/io`.Reader) (m ∈ Image, format ∈ bytestring, e ∈ result.Result((), error)) { host expr "image.Decode(${r})" import "image" }
+    pub fn DecodeConfig(r ∈ `go/io`.Reader) (c ∈ Config, format ∈ bytestring, e ∈ result.Result((), error)) { host expr "image.DecodeConfig(${r})" import "image" }
+    pub fn ErrFormat() (error) pure { host expr "image.ErrFormat" import "image" }
+
+    module Point {
+        pub fn X(self ∈ Point) (Word) pure { host expr "${self}.X" import "image" }
+        pub fn Y(self ∈ Point) (Word) pure { host expr "${self}.Y" import "image" }
+        pub fn Add(self ∈ Point, q ∈ Point) (Point) pure { host expr "${self}.Add(${q})" import "image" }
+        pub fn Sub(self ∈ Point, q ∈ Point) (Point) pure { host expr "${self}.Sub(${q})" import "image" }
+        pub fn Mul(self ∈ Point, k ∈ Word) (Point) pure { host expr "${self}.Mul(${k})" import "image" }
+        pub fn Div(self ∈ Point, k ∈ Word) (Point) pure where k != 0 { host expr "${self}.Div(${k})" import "image" }
+        pub fn In(self ∈ Point, r ∈ Rectangle) (Bool) pure { host expr "${self}.In(${r})" import "image" }
+        pub fn Mod(self ∈ Point, r ∈ Rectangle) (Point) pure where `go/image/Rectangle`.Dx(r) != 0 && `go/image/Rectangle`.Dy(r) != 0 {
+            host expr "${self}.Mod(${r})" import "image"
+        }
+        pub fn Eq(self ∈ Point, q ∈ Point) (Bool) pure { host expr "${self}.Eq(${q})" import "image" }
+        pub fn String(self ∈ Point) (bytestring) pure { host expr "${self}.String()" import "image" }
+    }
     module Rectangle {
+        use go/image/color
         pub fn Dx(self ∈ Rectangle) (Word) pure { host expr "${self}.Dx()" import "image" }
         pub fn Dy(self ∈ Rectangle) (Word) pure { host expr "${self}.Dy()" import "image" }
-        // the fields Min.X and Min.Y, where the box begins
+        pub fn Size(self ∈ Rectangle) (Point) pure { host expr "${self}.Size()" import "image" }
+        // the fields Min and Max, the box's ends, and the four numbers they are
+        pub fn Min(self ∈ Rectangle) (Point) pure { host expr "${self}.Min" import "image" }
+        pub fn Max(self ∈ Rectangle) (Point) pure { host expr "${self}.Max" import "image" }
         pub fn MinX(self ∈ Rectangle) (Word) pure { host expr "${self}.Min.X" import "image" }
         pub fn MinY(self ∈ Rectangle) (Word) pure { host expr "${self}.Min.Y" import "image" }
+        pub fn MaxX(self ∈ Rectangle) (Word) pure { host expr "${self}.Max.X" import "image" }
+        pub fn MaxY(self ∈ Rectangle) (Word) pure { host expr "${self}.Max.Y" import "image" }
+        pub fn Add(self ∈ Rectangle, p ∈ Point) (Rectangle) pure { host expr "${self}.Add(${p})" import "image" }
+        pub fn Sub(self ∈ Rectangle, p ∈ Point) (Rectangle) pure { host expr "${self}.Sub(${p})" import "image" }
+        // each side moved in by n, out where n is negative
+        pub fn Inset(self ∈ Rectangle, n ∈ Word) (Rectangle) pure { host expr "${self}.Inset(${n})" import "image" }
+        pub fn Intersect(self ∈ Rectangle, s ∈ Rectangle) (Rectangle) pure { host expr "${self}.Intersect(${s})" import "image" }
+        pub fn Union(self ∈ Rectangle, s ∈ Rectangle) (Rectangle) pure { host expr "${self}.Union(${s})" import "image" }
+        pub fn Canon(self ∈ Rectangle) (Rectangle) pure { host expr "${self}.Canon()" import "image" }
         pub fn Empty(self ∈ Rectangle) (Bool) pure { host expr "${self}.Empty()" import "image" }
         pub fn Eq(self ∈ Rectangle, s ∈ Rectangle) (Bool) pure { host expr "${self}.Eq(${s})" import "image" }
+        pub fn Overlaps(self ∈ Rectangle, s ∈ Rectangle) (Bool) pure { host expr "${self}.Overlaps(${s})" import "image" }
+        pub fn In(self ∈ Rectangle, s ∈ Rectangle) (Bool) pure { host expr "${self}.In(${s})" import "image" }
+        pub fn String(self ∈ Rectangle) (bytestring) pure { host expr "${self}.String()" import "image" }
+        // the box as an image, color.Opaque in it and color.Transparent off it
+        pub fn ColorModel(self ∈ Rectangle) (color.Model) pure { host expr "${self}.ColorModel()" import "image" }
+        pub fn Bounds(self ∈ Rectangle) (Rectangle) pure { host expr "${self}.Bounds()" import "image" }
+        pub fn At(self ∈ Rectangle, x ∈ Word, y ∈ Word) (color.Color) pure { host expr "${self}.At(${x}, ${y})" import "image" }
+        pub fn RGBA64At(self ∈ Rectangle, x ∈ Word, y ∈ Word) (color.RGBA64) pure { host expr "${self}.RGBA64At(${x}, ${y})" import "image" }
     }
-    module RGBA {
-        use go/image/color
-        pub fn SetRGBA(self ∈ RGBA, x ∈ Word, y ∈ Word, c ∈ color.RGBA) (RGBA) { host stmt "${self}.SetRGBA(${x}, ${y}, ${c})" import "image" }
-        pub fn RGBAAt(self ∈ RGBA, x ∈ Word, y ∈ Word) (color.RGBA) { host expr "${self}.RGBAAt(${x}, ${y})" import "image" }
-        pub fn Bounds(self ∈ RGBA) (Rectangle) { host expr "${self}.Bounds()" import "image" }
-        pub fn Opaque(self ∈ RGBA) (Bool) { host expr "${self}.Opaque()" import "image" }
-        pub fn At(self ∈ RGBA, x ∈ Word, y ∈ Word) (color.Color) { host expr "${self}.At(${x}, ${y})" import "image" }
-    }
-    // A Gray image is the function into one byte, Y: Set stores a colour's luma, color.GrayModel's, and GrayAt reads it back
-    module Gray {
-        use go/image/color
-        pub fn Set(self ∈ Gray, x ∈ Word, y ∈ Word, c ∈ color.Color) (Gray) { host stmt "${self}.Set(${x}, ${y}, ${c})" import "image" }
-        pub fn SetGray(self ∈ Gray, x ∈ Word, y ∈ Word, c ∈ color.Gray) (Gray) { host stmt "${self}.SetGray(${x}, ${y}, ${c})" import "image" }
-        pub fn GrayAt(self ∈ Gray, x ∈ Word, y ∈ Word) (color.Gray) { host expr "${self}.GrayAt(${x}, ${y})" import "image" }
-        pub fn Bounds(self ∈ Gray) (Rectangle) { host expr "${self}.Bounds()" import "image" }
-        pub fn Opaque(self ∈ Gray) (Bool) { host expr "${self}.Opaque()" import "image" }
-        pub fn At(self ∈ Gray, x ∈ Word, y ∈ Word) (color.Color) { host expr "${self}.At(${x}, ${y})" import "image" }
-    }
-    // An NRGBA image stores a colour unpremultiplied: Set(x, y, c) stores NRGBAModel's retraction of c, NRGBAAt reads it back
-    module NRGBA {
-        use go/image/color
-        pub fn Set(self ∈ NRGBA, x ∈ Word, y ∈ Word, c ∈ color.Color) (NRGBA) { host stmt "${self}.Set(${x}, ${y}, ${c})" import "image" }
-        pub fn SetNRGBA(self ∈ NRGBA, x ∈ Word, y ∈ Word, c ∈ color.NRGBA) (NRGBA) { host stmt "${self}.SetNRGBA(${x}, ${y}, ${c})" import "image" }
-        pub fn NRGBAAt(self ∈ NRGBA, x ∈ Word, y ∈ Word) (color.NRGBA) { host expr "${self}.NRGBAAt(${x}, ${y})" import "image" }
-        pub fn Bounds(self ∈ NRGBA) (Rectangle) { host expr "${self}.Bounds()" import "image" }
-        pub fn Opaque(self ∈ NRGBA) (Bool) { host expr "${self}.Opaque()" import "image" }
-        pub fn At(self ∈ NRGBA, x ∈ Word, y ∈ Word) (color.Color) { host expr "${self}.At(${x}, ${y})" import "image" }
-    }
-    // A PALETTED image stores each pixel's index in its palette: Set(x, y, c) stores Index(c), so At after Set is Convert(c),
-    // the palette's retraction, and ColorIndexAt after Set is Index(c)
-    module Paletted {
-        use go/image/color
-        pub fn Set(self ∈ Paletted, x ∈ Word, y ∈ Word, c ∈ color.Color) (Paletted) { host stmt "${self}.Set(${x}, ${y}, ${c})" import "image" }
-        pub fn SetColorIndex(self ∈ Paletted, x ∈ Word, y ∈ Word, i ∈ 0..255) (Paletted) { host stmt "${self}.SetColorIndex(${x}, ${y}, uint8(${i}))" import "image" }
-        pub fn ColorIndexAt(self ∈ Paletted, x ∈ Word, y ∈ Word) (0..255) { host expr "int(${self}.ColorIndexAt(${x}, ${y}))" import "image" }
-        pub fn At(self ∈ Paletted, x ∈ Word, y ∈ Word) (color.Color) { host expr "${self}.At(${x}, ${y})" import "image" }
-        pub fn Bounds(self ∈ Paletted) (Rectangle) { host expr "${self}.Bounds()" import "image" }
-        pub fn Opaque(self ∈ Paletted) (Bool) { host expr "${self}.Opaque()" import "image" }
-    }
-    module Uniform {
-        use go/image/color
-        pub fn Bounds(self ∈ Uniform) (Rectangle) pure { host expr "${self}.Bounds()" import "image" }
-        pub fn At(self ∈ Uniform, x ∈ Word, y ∈ Word) (color.Color) pure { host expr "${self}.At(${x}, ${y})" import "image" }
-    }
-    module Image {
-        use go/image/color
-        pub fn Bounds(self ∈ Image) (Rectangle) { host expr "${self}.Bounds()" import "image" }
-        pub fn At(self ∈ Image, x ∈ Word, y ∈ Word) (color.Color) { host expr "${self}.At(${x}, ${y})" import "image" }
+    module YCbCrSubsampleRatio {
+        pub fn String(self ∈ Word) (String) pure { host expr "image.YCbCrSubsampleRatio(${self}).String()" import "image" }
     }
     module Config {
-        // the fields Width and Height
+        use go/image/color
+        // the fields
+        pub fn ColorModel(self ∈ Config) (color.Model) pure { host expr "${self}.ColorModel" import "image" }
         pub fn Width(self ∈ Config) (Word) pure { host expr "${self}.Width" import "image" }
         pub fn Height(self ∈ Config) (Word) pure { host expr "${self}.Height" import "image" }
     }
-    axiom RGBA ⊆ Image
-    axiom Gray ⊆ Image
-    axiom NRGBA ⊆ Image
-    axiom Uniform ⊆ Image
-    axiom Paletted ⊆ Image
+    module Image {
+        use go/image/color
+        pub fn ColorModel(self ∈ Image) (color.Model) pure { host expr "${self}.ColorModel()" import "image" }
+        pub fn Bounds(self ∈ Image) (Rectangle) pure { host expr "${self}.Bounds()" import "image" }
+        pub fn At(self ∈ Image, x ∈ Word, y ∈ Word) (color.Color) pure { host expr "${self}.At(${x}, ${y})" import "image" }
+    }
+    module RGBA64Image {
+        use go/image/color
+        pub fn ColorModel(self ∈ RGBA64Image) (color.Model) pure { host expr "${self}.ColorModel()" import "image" }
+        pub fn Bounds(self ∈ RGBA64Image) (Rectangle) pure { host expr "${self}.Bounds()" import "image" }
+        pub fn At(self ∈ RGBA64Image, x ∈ Word, y ∈ Word) (color.Color) pure { host expr "${self}.At(${x}, ${y})" import "image" }
+        pub fn RGBA64At(self ∈ RGBA64Image, x ∈ Word, y ∈ Word) (color.RGBA64) pure { host expr "${self}.RGBA64At(${x}, ${y})" import "image" }
+    }
+    // m.At(x, y) is the ColorModel's colour of ColorIndexAt(x, y), where the model is a Palette
+    module PalettedImage {
+        use go/image/color
+        pub fn ColorModel(self ∈ PalettedImage) (color.Model) pure { host expr "${self}.ColorModel()" import "image" }
+        pub fn Bounds(self ∈ PalettedImage) (Rectangle) pure { host expr "${self}.Bounds()" import "image" }
+        pub fn At(self ∈ PalettedImage, x ∈ Word, y ∈ Word) (color.Color) pure { host expr "${self}.At(${x}, ${y})" import "image" }
+        pub fn ColorIndexAt(self ∈ PalettedImage, x ∈ Word, y ∈ Word) (0..255) pure { host expr "int(${self}.ColorIndexAt(${x}, ${y}))" import "image" }
+    }
+    module Uniform {
+        use go/image/color
+        pub fn ColorModel(self ∈ Uniform) (color.Model) pure { host expr "${self}.ColorModel()" import "image" }
+        pub fn Bounds(self ∈ Uniform) (Rectangle) pure { host expr "${self}.Bounds()" import "image" }
+        pub fn At(self ∈ Uniform, x ∈ Word, y ∈ Word) (color.Color) pure { host expr "${self}.At(${x}, ${y})" import "image" }
+        pub fn RGBA64At(self ∈ Uniform, x ∈ Word, y ∈ Word) (color.RGBA64) pure { host expr "${self}.RGBA64At(${x}, ${y})" import "image" }
+        pub fn Opaque(self ∈ Uniform) (Bool) pure { host expr "${self}.Opaque()" import "image" }
+        // the colour it is, and the model whose every answer is that colour
+        pub fn RGBA(self ∈ Uniform) (r ∈ 0..65535, g ∈ 0..65535, b ∈ 0..65535, a ∈ 0..65535) pure { host expr "${self}.RGBA()" import "image" }
+        pub fn Convert(self ∈ Uniform, c ∈ color.Color) (color.Color) pure { host expr "${self}.Convert(${c})" import "image" }
+    }
+    // THE PICTURES IN MEMORY, the construction at each code
+    // four bytes, premultiplied: Set stores the high byte of each of c's RGBA
+    module RGBA {
+        use go/image/color
+        pub fn ColorModel(self ∈ `go/image`.RGBA) (color.Model) pure { host expr "${self}.ColorModel()" import "image" }
+        pub fn Bounds(self ∈ `go/image`.RGBA) (Rectangle) pure { host expr "${self}.Bounds()" import "image" }
+        pub fn At(self ∈ `go/image`.RGBA, x ∈ Word, y ∈ Word) (color.Color) pure { host expr "${self}.At(${x}, ${y})" import "image" }
+        pub fn RGBAAt(self ∈ `go/image`.RGBA, x ∈ Word, y ∈ Word) (color.RGBA) pure { host expr "${self}.RGBAAt(${x}, ${y})" import "image" }
+        pub fn RGBA64At(self ∈ `go/image`.RGBA, x ∈ Word, y ∈ Word) (color.RGBA64) pure { host expr "${self}.RGBA64At(${x}, ${y})" import "image" }
+        pub fn Set(self ∈ `go/image`.RGBA, x ∈ Word, y ∈ Word, c ∈ color.Color) (`go/image`.RGBA) { host stmt "${self}.Set(${x}, ${y}, ${c})" import "image" }
+        pub fn SetRGBA(self ∈ `go/image`.RGBA, x ∈ Word, y ∈ Word, c ∈ color.RGBA) (`go/image`.RGBA) { host stmt "${self}.SetRGBA(${x}, ${y}, ${c})" import "image" }
+        pub fn SetRGBA64(self ∈ `go/image`.RGBA, x ∈ Word, y ∈ Word, c ∈ color.RGBA64) (`go/image`.RGBA) { host stmt "${self}.SetRGBA64(${x}, ${y}, ${c})" import "image" }
+        pub fn SubImage(self ∈ `go/image`.RGBA, r ∈ Rectangle) (Image) pure { host expr "${self}.SubImage(${r})" import "image" }
+        pub fn Opaque(self ∈ `go/image`.RGBA) (Bool) pure { host expr "${self}.Opaque()" import "image" }
+        pub fn PixOffset(self ∈ `go/image`.RGBA, x ∈ Word, y ∈ Word) (Word) pure { host expr "${self}.PixOffset(${x}, ${y})" import "image" }
+        // the fields: the table, a window on it, and the bytes from one row to the next
+        pub fn Pix(self ∈ `go/image`.RGBA) (Array(0..255)) { host expr "${self}.Pix" import "image" }
+        pub fn Stride(self ∈ `go/image`.RGBA) (Word) pure { host expr "${self}.Stride" import "image" }
+    }
+    // four of 16 bits, premultiplied, the high byte first: At after Set answers c's own RGBA, whatever c
+    module RGBA64 {
+        use go/image/color
+        pub fn ColorModel(self ∈ `go/image`.RGBA64) (color.Model) pure { host expr "${self}.ColorModel()" import "image" }
+        pub fn Bounds(self ∈ `go/image`.RGBA64) (Rectangle) pure { host expr "${self}.Bounds()" import "image" }
+        pub fn At(self ∈ `go/image`.RGBA64, x ∈ Word, y ∈ Word) (color.Color) pure { host expr "${self}.At(${x}, ${y})" import "image" }
+        pub fn RGBA64At(self ∈ `go/image`.RGBA64, x ∈ Word, y ∈ Word) (color.RGBA64) pure { host expr "${self}.RGBA64At(${x}, ${y})" import "image" }
+        pub fn Set(self ∈ `go/image`.RGBA64, x ∈ Word, y ∈ Word, c ∈ color.Color) (`go/image`.RGBA64) { host stmt "${self}.Set(${x}, ${y}, ${c})" import "image" }
+        pub fn SetRGBA64(self ∈ `go/image`.RGBA64, x ∈ Word, y ∈ Word, c ∈ color.RGBA64) (`go/image`.RGBA64) { host stmt "${self}.SetRGBA64(${x}, ${y}, ${c})" import "image" }
+        pub fn SubImage(self ∈ `go/image`.RGBA64, r ∈ Rectangle) (Image) pure { host expr "${self}.SubImage(${r})" import "image" }
+        pub fn Opaque(self ∈ `go/image`.RGBA64) (Bool) pure { host expr "${self}.Opaque()" import "image" }
+        pub fn PixOffset(self ∈ `go/image`.RGBA64, x ∈ Word, y ∈ Word) (Word) pure { host expr "${self}.PixOffset(${x}, ${y})" import "image" }
+        // the fields: the table, a window on it, and the bytes from one row to the next
+        pub fn Pix(self ∈ `go/image`.RGBA64) (Array(0..255)) { host expr "${self}.Pix" import "image" }
+        pub fn Stride(self ∈ `go/image`.RGBA64) (Word) pure { host expr "${self}.Stride" import "image" }
+    }
+    // four bytes, not premultiplied: Set stores NRGBAModel's retraction of c
+    module NRGBA {
+        use go/image/color
+        pub fn ColorModel(self ∈ `go/image`.NRGBA) (color.Model) pure { host expr "${self}.ColorModel()" import "image" }
+        pub fn Bounds(self ∈ `go/image`.NRGBA) (Rectangle) pure { host expr "${self}.Bounds()" import "image" }
+        pub fn At(self ∈ `go/image`.NRGBA, x ∈ Word, y ∈ Word) (color.Color) pure { host expr "${self}.At(${x}, ${y})" import "image" }
+        pub fn NRGBAAt(self ∈ `go/image`.NRGBA, x ∈ Word, y ∈ Word) (color.NRGBA) pure { host expr "${self}.NRGBAAt(${x}, ${y})" import "image" }
+        pub fn RGBA64At(self ∈ `go/image`.NRGBA, x ∈ Word, y ∈ Word) (color.RGBA64) pure { host expr "${self}.RGBA64At(${x}, ${y})" import "image" }
+        pub fn Set(self ∈ `go/image`.NRGBA, x ∈ Word, y ∈ Word, c ∈ color.Color) (`go/image`.NRGBA) { host stmt "${self}.Set(${x}, ${y}, ${c})" import "image" }
+        pub fn SetNRGBA(self ∈ `go/image`.NRGBA, x ∈ Word, y ∈ Word, c ∈ color.NRGBA) (`go/image`.NRGBA) { host stmt "${self}.SetNRGBA(${x}, ${y}, ${c})" import "image" }
+        pub fn SetRGBA64(self ∈ `go/image`.NRGBA, x ∈ Word, y ∈ Word, c ∈ color.RGBA64) (`go/image`.NRGBA) { host stmt "${self}.SetRGBA64(${x}, ${y}, ${c})" import "image" }
+        pub fn SubImage(self ∈ `go/image`.NRGBA, r ∈ Rectangle) (Image) pure { host expr "${self}.SubImage(${r})" import "image" }
+        pub fn Opaque(self ∈ `go/image`.NRGBA) (Bool) pure { host expr "${self}.Opaque()" import "image" }
+        pub fn PixOffset(self ∈ `go/image`.NRGBA, x ∈ Word, y ∈ Word) (Word) pure { host expr "${self}.PixOffset(${x}, ${y})" import "image" }
+        // the fields: the table, a window on it, and the bytes from one row to the next
+        pub fn Pix(self ∈ `go/image`.NRGBA) (Array(0..255)) { host expr "${self}.Pix" import "image" }
+        pub fn Stride(self ∈ `go/image`.NRGBA) (Word) pure { host expr "${self}.Stride" import "image" }
+    }
+    // four of 16 bits, not premultiplied
+    module NRGBA64 {
+        use go/image/color
+        pub fn ColorModel(self ∈ `go/image`.NRGBA64) (color.Model) pure { host expr "${self}.ColorModel()" import "image" }
+        pub fn Bounds(self ∈ `go/image`.NRGBA64) (Rectangle) pure { host expr "${self}.Bounds()" import "image" }
+        pub fn At(self ∈ `go/image`.NRGBA64, x ∈ Word, y ∈ Word) (color.Color) pure { host expr "${self}.At(${x}, ${y})" import "image" }
+        pub fn NRGBA64At(self ∈ `go/image`.NRGBA64, x ∈ Word, y ∈ Word) (color.NRGBA64) pure { host expr "${self}.NRGBA64At(${x}, ${y})" import "image" }
+        pub fn RGBA64At(self ∈ `go/image`.NRGBA64, x ∈ Word, y ∈ Word) (color.RGBA64) pure { host expr "${self}.RGBA64At(${x}, ${y})" import "image" }
+        pub fn Set(self ∈ `go/image`.NRGBA64, x ∈ Word, y ∈ Word, c ∈ color.Color) (`go/image`.NRGBA64) { host stmt "${self}.Set(${x}, ${y}, ${c})" import "image" }
+        pub fn SetNRGBA64(self ∈ `go/image`.NRGBA64, x ∈ Word, y ∈ Word, c ∈ color.NRGBA64) (`go/image`.NRGBA64) { host stmt "${self}.SetNRGBA64(${x}, ${y}, ${c})" import "image" }
+        pub fn SetRGBA64(self ∈ `go/image`.NRGBA64, x ∈ Word, y ∈ Word, c ∈ color.RGBA64) (`go/image`.NRGBA64) { host stmt "${self}.SetRGBA64(${x}, ${y}, ${c})" import "image" }
+        pub fn SubImage(self ∈ `go/image`.NRGBA64, r ∈ Rectangle) (Image) pure { host expr "${self}.SubImage(${r})" import "image" }
+        pub fn Opaque(self ∈ `go/image`.NRGBA64) (Bool) pure { host expr "${self}.Opaque()" import "image" }
+        pub fn PixOffset(self ∈ `go/image`.NRGBA64, x ∈ Word, y ∈ Word) (Word) pure { host expr "${self}.PixOffset(${x}, ${y})" import "image" }
+        // the fields: the table, a window on it, and the bytes from one row to the next
+        pub fn Pix(self ∈ `go/image`.NRGBA64) (Array(0..255)) { host expr "${self}.Pix" import "image" }
+        pub fn Stride(self ∈ `go/image`.NRGBA64) (Word) pure { host expr "${self}.Stride" import "image" }
+    }
+    // one byte, an opacity: a mask. Set keeps c's alpha alone
+    module Alpha {
+        use go/image/color
+        pub fn ColorModel(self ∈ `go/image`.Alpha) (color.Model) pure { host expr "${self}.ColorModel()" import "image" }
+        pub fn Bounds(self ∈ `go/image`.Alpha) (Rectangle) pure { host expr "${self}.Bounds()" import "image" }
+        pub fn At(self ∈ `go/image`.Alpha, x ∈ Word, y ∈ Word) (color.Color) pure { host expr "${self}.At(${x}, ${y})" import "image" }
+        pub fn AlphaAt(self ∈ `go/image`.Alpha, x ∈ Word, y ∈ Word) (color.Alpha) pure { host expr "${self}.AlphaAt(${x}, ${y})" import "image" }
+        pub fn RGBA64At(self ∈ `go/image`.Alpha, x ∈ Word, y ∈ Word) (color.RGBA64) pure { host expr "${self}.RGBA64At(${x}, ${y})" import "image" }
+        pub fn Set(self ∈ `go/image`.Alpha, x ∈ Word, y ∈ Word, c ∈ color.Color) (`go/image`.Alpha) { host stmt "${self}.Set(${x}, ${y}, ${c})" import "image" }
+        pub fn SetAlpha(self ∈ `go/image`.Alpha, x ∈ Word, y ∈ Word, c ∈ color.Alpha) (`go/image`.Alpha) { host stmt "${self}.SetAlpha(${x}, ${y}, ${c})" import "image" }
+        pub fn SetRGBA64(self ∈ `go/image`.Alpha, x ∈ Word, y ∈ Word, c ∈ color.RGBA64) (`go/image`.Alpha) { host stmt "${self}.SetRGBA64(${x}, ${y}, ${c})" import "image" }
+        pub fn SubImage(self ∈ `go/image`.Alpha, r ∈ Rectangle) (Image) pure { host expr "${self}.SubImage(${r})" import "image" }
+        pub fn Opaque(self ∈ `go/image`.Alpha) (Bool) pure { host expr "${self}.Opaque()" import "image" }
+        pub fn PixOffset(self ∈ `go/image`.Alpha, x ∈ Word, y ∈ Word) (Word) pure { host expr "${self}.PixOffset(${x}, ${y})" import "image" }
+        // the fields: the table, a window on it, and the bytes from one row to the next
+        pub fn Pix(self ∈ `go/image`.Alpha) (Array(0..255)) { host expr "${self}.Pix" import "image" }
+        pub fn Stride(self ∈ `go/image`.Alpha) (Word) pure { host expr "${self}.Stride" import "image" }
+    }
+    // an opacity of 16 bits
+    module Alpha16 {
+        use go/image/color
+        pub fn ColorModel(self ∈ `go/image`.Alpha16) (color.Model) pure { host expr "${self}.ColorModel()" import "image" }
+        pub fn Bounds(self ∈ `go/image`.Alpha16) (Rectangle) pure { host expr "${self}.Bounds()" import "image" }
+        pub fn At(self ∈ `go/image`.Alpha16, x ∈ Word, y ∈ Word) (color.Color) pure { host expr "${self}.At(${x}, ${y})" import "image" }
+        pub fn Alpha16At(self ∈ `go/image`.Alpha16, x ∈ Word, y ∈ Word) (color.Alpha16) pure { host expr "${self}.Alpha16At(${x}, ${y})" import "image" }
+        pub fn RGBA64At(self ∈ `go/image`.Alpha16, x ∈ Word, y ∈ Word) (color.RGBA64) pure { host expr "${self}.RGBA64At(${x}, ${y})" import "image" }
+        pub fn Set(self ∈ `go/image`.Alpha16, x ∈ Word, y ∈ Word, c ∈ color.Color) (`go/image`.Alpha16) { host stmt "${self}.Set(${x}, ${y}, ${c})" import "image" }
+        pub fn SetAlpha16(self ∈ `go/image`.Alpha16, x ∈ Word, y ∈ Word, c ∈ color.Alpha16) (`go/image`.Alpha16) { host stmt "${self}.SetAlpha16(${x}, ${y}, ${c})" import "image" }
+        pub fn SetRGBA64(self ∈ `go/image`.Alpha16, x ∈ Word, y ∈ Word, c ∈ color.RGBA64) (`go/image`.Alpha16) { host stmt "${self}.SetRGBA64(${x}, ${y}, ${c})" import "image" }
+        pub fn SubImage(self ∈ `go/image`.Alpha16, r ∈ Rectangle) (Image) pure { host expr "${self}.SubImage(${r})" import "image" }
+        pub fn Opaque(self ∈ `go/image`.Alpha16) (Bool) pure { host expr "${self}.Opaque()" import "image" }
+        pub fn PixOffset(self ∈ `go/image`.Alpha16, x ∈ Word, y ∈ Word) (Word) pure { host expr "${self}.PixOffset(${x}, ${y})" import "image" }
+        // the fields: the table, a window on it, and the bytes from one row to the next
+        pub fn Pix(self ∈ `go/image`.Alpha16) (Array(0..255)) { host expr "${self}.Pix" import "image" }
+        pub fn Stride(self ∈ `go/image`.Alpha16) (Word) pure { host expr "${self}.Stride" import "image" }
+    }
+    // one byte, a luma, GrayModel's
+    module Gray {
+        use go/image/color
+        pub fn ColorModel(self ∈ `go/image`.Gray) (color.Model) pure { host expr "${self}.ColorModel()" import "image" }
+        pub fn Bounds(self ∈ `go/image`.Gray) (Rectangle) pure { host expr "${self}.Bounds()" import "image" }
+        pub fn At(self ∈ `go/image`.Gray, x ∈ Word, y ∈ Word) (color.Color) pure { host expr "${self}.At(${x}, ${y})" import "image" }
+        pub fn GrayAt(self ∈ `go/image`.Gray, x ∈ Word, y ∈ Word) (color.Gray) pure { host expr "${self}.GrayAt(${x}, ${y})" import "image" }
+        pub fn RGBA64At(self ∈ `go/image`.Gray, x ∈ Word, y ∈ Word) (color.RGBA64) pure { host expr "${self}.RGBA64At(${x}, ${y})" import "image" }
+        pub fn Set(self ∈ `go/image`.Gray, x ∈ Word, y ∈ Word, c ∈ color.Color) (`go/image`.Gray) { host stmt "${self}.Set(${x}, ${y}, ${c})" import "image" }
+        pub fn SetGray(self ∈ `go/image`.Gray, x ∈ Word, y ∈ Word, c ∈ color.Gray) (`go/image`.Gray) { host stmt "${self}.SetGray(${x}, ${y}, ${c})" import "image" }
+        pub fn SetRGBA64(self ∈ `go/image`.Gray, x ∈ Word, y ∈ Word, c ∈ color.RGBA64) (`go/image`.Gray) { host stmt "${self}.SetRGBA64(${x}, ${y}, ${c})" import "image" }
+        pub fn SubImage(self ∈ `go/image`.Gray, r ∈ Rectangle) (Image) pure { host expr "${self}.SubImage(${r})" import "image" }
+        pub fn Opaque(self ∈ `go/image`.Gray) (Bool) pure { host expr "${self}.Opaque()" import "image" }
+        pub fn PixOffset(self ∈ `go/image`.Gray, x ∈ Word, y ∈ Word) (Word) pure { host expr "${self}.PixOffset(${x}, ${y})" import "image" }
+        // the fields: the table, a window on it, and the bytes from one row to the next
+        pub fn Pix(self ∈ `go/image`.Gray) (Array(0..255)) { host expr "${self}.Pix" import "image" }
+        pub fn Stride(self ∈ `go/image`.Gray) (Word) pure { host expr "${self}.Stride" import "image" }
+    }
+    // a luma of 16 bits
+    module Gray16 {
+        use go/image/color
+        pub fn ColorModel(self ∈ `go/image`.Gray16) (color.Model) pure { host expr "${self}.ColorModel()" import "image" }
+        pub fn Bounds(self ∈ `go/image`.Gray16) (Rectangle) pure { host expr "${self}.Bounds()" import "image" }
+        pub fn At(self ∈ `go/image`.Gray16, x ∈ Word, y ∈ Word) (color.Color) pure { host expr "${self}.At(${x}, ${y})" import "image" }
+        pub fn Gray16At(self ∈ `go/image`.Gray16, x ∈ Word, y ∈ Word) (color.Gray16) pure { host expr "${self}.Gray16At(${x}, ${y})" import "image" }
+        pub fn RGBA64At(self ∈ `go/image`.Gray16, x ∈ Word, y ∈ Word) (color.RGBA64) pure { host expr "${self}.RGBA64At(${x}, ${y})" import "image" }
+        pub fn Set(self ∈ `go/image`.Gray16, x ∈ Word, y ∈ Word, c ∈ color.Color) (`go/image`.Gray16) { host stmt "${self}.Set(${x}, ${y}, ${c})" import "image" }
+        pub fn SetGray16(self ∈ `go/image`.Gray16, x ∈ Word, y ∈ Word, c ∈ color.Gray16) (`go/image`.Gray16) { host stmt "${self}.SetGray16(${x}, ${y}, ${c})" import "image" }
+        pub fn SetRGBA64(self ∈ `go/image`.Gray16, x ∈ Word, y ∈ Word, c ∈ color.RGBA64) (`go/image`.Gray16) { host stmt "${self}.SetRGBA64(${x}, ${y}, ${c})" import "image" }
+        pub fn SubImage(self ∈ `go/image`.Gray16, r ∈ Rectangle) (Image) pure { host expr "${self}.SubImage(${r})" import "image" }
+        pub fn Opaque(self ∈ `go/image`.Gray16) (Bool) pure { host expr "${self}.Opaque()" import "image" }
+        pub fn PixOffset(self ∈ `go/image`.Gray16, x ∈ Word, y ∈ Word) (Word) pure { host expr "${self}.PixOffset(${x}, ${y})" import "image" }
+        // the fields: the table, a window on it, and the bytes from one row to the next
+        pub fn Pix(self ∈ `go/image`.Gray16) (Array(0..255)) { host expr "${self}.Pix" import "image" }
+        pub fn Stride(self ∈ `go/image`.Gray16) (Word) pure { host expr "${self}.Stride" import "image" }
+    }
+    // four inks of a byte each and no opacity, so Opaque is true of every one
+    module CMYK {
+        use go/image/color
+        pub fn ColorModel(self ∈ `go/image`.CMYK) (color.Model) pure { host expr "${self}.ColorModel()" import "image" }
+        pub fn Bounds(self ∈ `go/image`.CMYK) (Rectangle) pure { host expr "${self}.Bounds()" import "image" }
+        pub fn At(self ∈ `go/image`.CMYK, x ∈ Word, y ∈ Word) (color.Color) pure { host expr "${self}.At(${x}, ${y})" import "image" }
+        pub fn CMYKAt(self ∈ `go/image`.CMYK, x ∈ Word, y ∈ Word) (color.CMYK) pure { host expr "${self}.CMYKAt(${x}, ${y})" import "image" }
+        pub fn RGBA64At(self ∈ `go/image`.CMYK, x ∈ Word, y ∈ Word) (color.RGBA64) pure { host expr "${self}.RGBA64At(${x}, ${y})" import "image" }
+        pub fn Set(self ∈ `go/image`.CMYK, x ∈ Word, y ∈ Word, c ∈ color.Color) (`go/image`.CMYK) { host stmt "${self}.Set(${x}, ${y}, ${c})" import "image" }
+        pub fn SetCMYK(self ∈ `go/image`.CMYK, x ∈ Word, y ∈ Word, c ∈ color.CMYK) (`go/image`.CMYK) { host stmt "${self}.SetCMYK(${x}, ${y}, ${c})" import "image" }
+        pub fn SetRGBA64(self ∈ `go/image`.CMYK, x ∈ Word, y ∈ Word, c ∈ color.RGBA64) (`go/image`.CMYK) { host stmt "${self}.SetRGBA64(${x}, ${y}, ${c})" import "image" }
+        pub fn SubImage(self ∈ `go/image`.CMYK, r ∈ Rectangle) (Image) pure { host expr "${self}.SubImage(${r})" import "image" }
+        pub fn Opaque(self ∈ `go/image`.CMYK) (Bool) pure { host expr "${self}.Opaque()" import "image" }
+        pub fn PixOffset(self ∈ `go/image`.CMYK, x ∈ Word, y ∈ Word) (Word) pure { host expr "${self}.PixOffset(${x}, ${y})" import "image" }
+        // the fields: the table, a window on it, and the bytes from one row to the next
+        pub fn Pix(self ∈ `go/image`.CMYK) (Array(0..255)) { host expr "${self}.Pix" import "image" }
+        pub fn Stride(self ∈ `go/image`.CMYK) (Word) pure { host expr "${self}.Stride" import "image" }
+    }
+    // one byte, an index in the image's palette: Set(x, y, c) stores Index(c), so At after it is Convert(c), the palette's retraction. At of an
+    // empty palette answers no colour, Go's nil
+    module Paletted {
+        use go/image/color
+        pub fn ColorModel(self ∈ `go/image`.Paletted) (color.Model) pure { host expr "${self}.ColorModel()" import "image" }
+        pub fn Bounds(self ∈ `go/image`.Paletted) (Rectangle) pure { host expr "${self}.Bounds()" import "image" }
+        pub fn At(self ∈ `go/image`.Paletted, x ∈ Word, y ∈ Word) (color.Color) pure { host expr "${self}.At(${x}, ${y})" import "image" }
+        pub fn RGBA64At(self ∈ `go/image`.Paletted, x ∈ Word, y ∈ Word) (color.RGBA64) pure { host expr "${self}.RGBA64At(${x}, ${y})" import "image" }
+        pub fn Set(self ∈ `go/image`.Paletted, x ∈ Word, y ∈ Word, c ∈ color.Color) (`go/image`.Paletted) { host stmt "${self}.Set(${x}, ${y}, ${c})" import "image" }
+        pub fn SetRGBA64(self ∈ `go/image`.Paletted, x ∈ Word, y ∈ Word, c ∈ color.RGBA64) (`go/image`.Paletted) { host stmt "${self}.SetRGBA64(${x}, ${y}, ${c})" import "image" }
+        pub fn ColorIndexAt(self ∈ `go/image`.Paletted, x ∈ Word, y ∈ Word) (0..255) pure { host expr "int(${self}.ColorIndexAt(${x}, ${y}))" import "image" }
+        pub fn SetColorIndex(self ∈ `go/image`.Paletted, x ∈ Word, y ∈ Word, i ∈ 0..255) (`go/image`.Paletted) { host stmt "${self}.SetColorIndex(${x}, ${y}, uint8(${i}))" import "image" }
+        pub fn SubImage(self ∈ `go/image`.Paletted, r ∈ Rectangle) (Image) pure { host expr "${self}.SubImage(${r})" import "image" }
+        pub fn Opaque(self ∈ `go/image`.Paletted) (Bool) pure { host expr "${self}.Opaque()" import "image" }
+        pub fn PixOffset(self ∈ `go/image`.Paletted, x ∈ Word, y ∈ Word) (Word) pure { host expr "${self}.PixOffset(${x}, ${y})" import "image" }
+        // the fields: the table, a window on it, and the bytes from one row to the next
+        pub fn Pix(self ∈ `go/image`.Paletted) (Array(0..255)) { host expr "${self}.Pix" import "image" }
+        pub fn Stride(self ∈ `go/image`.Paletted) (Word) pure { host expr "${self}.Stride" import "image" }
+    }
+    // three planes, the luma's one byte a pixel and each chroma's one a block, 1, 2 or 4 pixels wide and 1 or 2 high: read, and written by no method
+    module YCbCr {
+        use go/image/color
+        pub fn ColorModel(self ∈ `go/image`.YCbCr) (color.Model) pure { host expr "${self}.ColorModel()" import "image" }
+        pub fn Bounds(self ∈ `go/image`.YCbCr) (Rectangle) pure { host expr "${self}.Bounds()" import "image" }
+        pub fn At(self ∈ `go/image`.YCbCr, x ∈ Word, y ∈ Word) (color.Color) pure { host expr "${self}.At(${x}, ${y})" import "image" }
+        pub fn YCbCrAt(self ∈ `go/image`.YCbCr, x ∈ Word, y ∈ Word) (color.YCbCr) pure { host expr "${self}.YCbCrAt(${x}, ${y})" import "image" }
+        pub fn RGBA64At(self ∈ `go/image`.YCbCr, x ∈ Word, y ∈ Word) (color.RGBA64) pure { host expr "${self}.RGBA64At(${x}, ${y})" import "image" }
+        pub fn YOffset(self ∈ `go/image`.YCbCr, x ∈ Word, y ∈ Word) (Word) pure { host expr "${self}.YOffset(${x}, ${y})" import "image" }
+        pub fn COffset(self ∈ `go/image`.YCbCr, x ∈ Word, y ∈ Word) (Word) pure { host expr "${self}.COffset(${x}, ${y})" import "image" }
+        // the fields: the three planes, each a window, the rows' strides and the ratio
+        pub fn Y(self ∈ `go/image`.YCbCr) (Array(0..255)) { host expr "${self}.Y" import "image" }
+        pub fn Cb(self ∈ `go/image`.YCbCr) (Array(0..255)) { host expr "${self}.Cb" import "image" }
+        pub fn Cr(self ∈ `go/image`.YCbCr) (Array(0..255)) { host expr "${self}.Cr" import "image" }
+        pub fn YStride(self ∈ `go/image`.YCbCr) (Word) pure { host expr "${self}.YStride" import "image" }
+        pub fn CStride(self ∈ `go/image`.YCbCr) (Word) pure { host expr "${self}.CStride" import "image" }
+        pub fn SubsampleRatio(self ∈ `go/image`.YCbCr) (Word) pure { host expr "int(${self}.SubsampleRatio)" import "image" }
+        pub fn SubImage(self ∈ `go/image`.YCbCr, r ∈ Rectangle) (Image) pure { host expr "${self}.SubImage(${r})" import "image" }
+        pub fn Opaque(self ∈ `go/image`.YCbCr) (Bool) pure { host expr "${self}.Opaque()" import "image" }
+    }
+    // a YCbCr with a fourth plane, opacities, one byte a pixel
+    module NYCbCrA {
+        use go/image/color
+        pub fn ColorModel(self ∈ `go/image`.NYCbCrA) (color.Model) pure { host expr "${self}.ColorModel()" import "image" }
+        pub fn Bounds(self ∈ `go/image`.NYCbCrA) (Rectangle) pure { host expr "${self}.Bounds()" import "image" }
+        pub fn At(self ∈ `go/image`.NYCbCrA, x ∈ Word, y ∈ Word) (color.Color) pure { host expr "${self}.At(${x}, ${y})" import "image" }
+        pub fn NYCbCrAAt(self ∈ `go/image`.NYCbCrA, x ∈ Word, y ∈ Word) (color.NYCbCrA) pure { host expr "${self}.NYCbCrAAt(${x}, ${y})" import "image" }
+        pub fn RGBA64At(self ∈ `go/image`.NYCbCrA, x ∈ Word, y ∈ Word) (color.RGBA64) pure { host expr "${self}.RGBA64At(${x}, ${y})" import "image" }
+        pub fn YCbCrAt(self ∈ `go/image`.NYCbCrA, x ∈ Word, y ∈ Word) (color.YCbCr) pure { host expr "${self}.YCbCrAt(${x}, ${y})" import "image" }
+        pub fn AOffset(self ∈ `go/image`.NYCbCrA, x ∈ Word, y ∈ Word) (Word) pure { host expr "${self}.AOffset(${x}, ${y})" import "image" }
+        // the fields of its own: the opacities' plane, a window, and its stride
+        pub fn A(self ∈ `go/image`.NYCbCrA) (Array(0..255)) { host expr "${self}.A" import "image" }
+        pub fn AStride(self ∈ `go/image`.NYCbCrA) (Word) pure { host expr "${self}.AStride" import "image" }
+        pub fn YOffset(self ∈ `go/image`.NYCbCrA, x ∈ Word, y ∈ Word) (Word) pure { host expr "${self}.YOffset(${x}, ${y})" import "image" }
+        pub fn COffset(self ∈ `go/image`.NYCbCrA, x ∈ Word, y ∈ Word) (Word) pure { host expr "${self}.COffset(${x}, ${y})" import "image" }
+        // the fields: the three planes, each a window, the rows' strides and the ratio
+        pub fn Y(self ∈ `go/image`.NYCbCrA) (Array(0..255)) { host expr "${self}.Y" import "image" }
+        pub fn Cb(self ∈ `go/image`.NYCbCrA) (Array(0..255)) { host expr "${self}.Cb" import "image" }
+        pub fn Cr(self ∈ `go/image`.NYCbCrA) (Array(0..255)) { host expr "${self}.Cr" import "image" }
+        pub fn YStride(self ∈ `go/image`.NYCbCrA) (Word) pure { host expr "${self}.YStride" import "image" }
+        pub fn CStride(self ∈ `go/image`.NYCbCrA) (Word) pure { host expr "${self}.CStride" import "image" }
+        pub fn SubsampleRatio(self ∈ `go/image`.NYCbCrA) (Word) pure { host expr "int(${self}.SubsampleRatio)" import "image" }
+        pub fn SubImage(self ∈ `go/image`.NYCbCrA, r ∈ Rectangle) (Image) pure { host expr "${self}.SubImage(${r})" import "image" }
+        pub fn Opaque(self ∈ `go/image`.NYCbCrA) (Bool) pure { host expr "${self}.Opaque()" import "image" }
+    }
+    axiom RGBA64Image ⊆ Image
+    axiom PalettedImage ⊆ Image
+    axiom RGBA ⊆ RGBA64Image
+    axiom RGBA64 ⊆ RGBA64Image
+    axiom NRGBA ⊆ RGBA64Image
+    axiom NRGBA64 ⊆ RGBA64Image
+    axiom Alpha ⊆ RGBA64Image
+    axiom Alpha16 ⊆ RGBA64Image
+    axiom Gray ⊆ RGBA64Image
+    axiom Gray16 ⊆ RGBA64Image
+    axiom CMYK ⊆ RGBA64Image
+    axiom YCbCr ⊆ RGBA64Image
+    axiom NYCbCrA ⊆ RGBA64Image
+    axiom Rectangle ⊆ RGBA64Image
+    axiom Paletted ⊆ RGBA64Image ∩ PalettedImage
+    axiom Uniform ⊆ RGBA64Image ∩ color.Color ∩ color.Model
 }

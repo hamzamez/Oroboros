@@ -1,15 +1,17 @@
-// image/color, DECLARED BY HAND. Read off src/image/color in the Go 1.27 toolchain.
+// image/color, DECLARED BY HAND. Read off src/image/color (color.go, ycbcr.go) in the Go 1.27 toolchain.
 //
-// THE ALGEBRA. A colour of RGBA is an element of the product B⁴, B = 0..255, its four components the projections R, G, B and
-// A, and Go's composite literal `color.RGBA{r, g, b, a}` the pairing: R(RGBA(r, g, b, a)) = r, and so on. The interface Color
-// reads any colour as four 16-bit components, alpha-premultiplied; on RGBA it is the embedding of B into 0..65535 that
-// repeats the byte, x ↦ 257·x (x | x << 8), so it is injective and RGBA(c) determines c. RGBA's components are taken to be
-// premultiplied already: a component above its alpha is not a colour RGBA means, though Go stores it.
+// THE ALGEBRA. A COLOR is known by one function, RGBA(): four numbers of 0..65535, the last its opacity a, the others PREMULTIPLIED by it, so
+// c ≤ a in a colour that means one. The package's eleven types are CODES of colours: a set V, its reading ε = RGBA, and its MODEL ρ, Convert,
+// which takes any colour to V. Each model's first line answers a colour of its own type as it is, so ρ ∘ ε is the identity on V and e = ε ∘ ρ
+// is idempotent, e ∘ e = e: a model is a RETRACTION of the colours onto what its code can say.
+//
+// THE READINGS. A byte is read by x ↦ 257·x (x | x << 8), injective, 255 to 65535; so RGBA(c) determines an RGBA c, whose four are premultiplied
+// already: a component above its alpha is not a colour RGBA means, though Go stores it.
 //
 // A GREY is one byte Y, the colour (Y, Y, Y, 255). GrayModel takes a colour to its luma, the linear functional of its 16-bit
 // components ℓ(r, g, b) = ⌊(19595·r + 38470·g + 7471·b + 2¹⁵) / 2²⁴⌋, JFIF's 0.299, 0.587, 0.114 in units of 2⁻¹⁶. The weights
 // sum to 2¹⁶, so ℓ fixes the grey axis: ℓ(257x, 257x, 257x) = ⌊x + x/256 + 2⁻⁹⌋ = x for x ∈ 0..255. ℓ is monotone in each
-// component, and alpha is not read: a premultiplied colour's components already carry it.
+// component, and alpha is not read: a premultiplied colour's components already carry it. Gray16Model is the same over 2¹⁶.
 //
 // AN NRGBA is a colour not premultiplied, (x, a) per component. Color's RGBA() premultiplies it into 16 bits,
 // π(x, a) = ⌊257·x·a / 255⌋, alpha 257·a. NRGBAModel retracts a premultiplied colour, ν(p, A) = ⌊⌊p·65535 / A⌋ / 256⌋ for
@@ -18,71 +20,162 @@
 // [256·x·a/255, 257·x·a/255] holds an integer: 255·⌊257·x·a/255⌋ ≥ 256·x·a. That holds whenever x·a ≥ 255 (the interval is
 // then at least 1 long) and at a = 255; of the 65,280 pairs with a ≥ 1, 637 are lost (x = 1, a = 1 among them; x = 128, a = 1 survives).
 // A model's Convert is the identity on its own type: an NRGBA of alpha 0 set as itself keeps its components.
-// An RGBA64 is a premultiplied colour of 16-bit components, RGBA() itself.
 //
-// WHAT IS NOT DECLARED: the other models (Alpha, YCbCr, CMYK, NRGBA64 …), Model and its Convert (a type assertion to read
-// its answer), the palettes, until a program needs one.
+// AN ALPHA is an opacity and no colour: its model forgets the rest, and it reads as white of that opacity, so a picture of them is a mask.
+//
+// Y′CbCr is a linear map of RGB rounded and held to 0..255: Y the luma, Cb and Cr what blue and red have over it, 128 none. On a grey both are
+// 128 and Y is it, and back, so the map fixes the grey axis; elsewhere YCbCrToRGB after RGBToYCbCr is near and no identity. CMYK takes the
+// greatest of the three out as black, K = 255 − max, and says the rest as what each ink takes of it.
+//
+// A PALETTE is a finite set of colours, its model the nearest of them, below.
+//
+// WHAT IS NOT DECLARED: ModelFunc, whose function the host keeps (a wall).
 module go/image/color {
-    // A bare RGBA here is declared by two scopes, this one and go/image (the image), so it is written by its path (ADR 0218)
-    pub set RGBA = host "color.RGBA"
-    pub set Gray = host "color.Gray"
-    pub set NRGBA = host "color.NRGBA"
-    pub set RGBA64 = host "color.RGBA64"
     pub set Color = host "color.Color"
     pub set Model = host "color.Model"
     pub set Palette = host "color.Palette"
-    // the package's models, each a VARIABLE: an idempotent e of Color, e ∘ e = e, whose image is its own type
-    pub fn GrayModel() (Model) pure { host expr "color.GrayModel" import "image/color" }
-    pub fn NRGBAModel() (Model) pure { host expr "color.NRGBAModel" import "image/color" }
+    pub set RGBA = host "color.RGBA"
+    pub set RGBA64 = host "color.RGBA64"
+    pub set NRGBA = host "color.NRGBA"
+    pub set NRGBA64 = host "color.NRGBA64"
+    pub set Alpha = host "color.Alpha"
+    pub set Alpha16 = host "color.Alpha16"
+    pub set Gray = host "color.Gray"
+    pub set Gray16 = host "color.Gray16"
+    pub set YCbCr = host "color.YCbCr"
+    pub set NYCbCrA = host "color.NYCbCrA"
+    pub set CMYK = host "color.CMYK"
+
+    module Color {
+        pub fn RGBA(self ∈ Color) (r ∈ 0..65535, g ∈ 0..65535, b ∈ 0..65535, a ∈ 0..65535) pure { host expr "${self}.RGBA()" import "image/color" }
+    }
+    module Model {
+        pub fn Convert(self ∈ Model, c ∈ Color) (Color) pure { host expr "${self}.Convert(${c})" import "image/color" }
+    }
+    // the package's models, each a VARIABLE no program writes
     pub fn RGBAModel() (Model) pure { host expr "color.RGBAModel" import "image/color" }
+    pub fn RGBA64Model() (Model) pure { host expr "color.RGBA64Model" import "image/color" }
+    pub fn NRGBAModel() (Model) pure { host expr "color.NRGBAModel" import "image/color" }
+    pub fn NRGBA64Model() (Model) pure { host expr "color.NRGBA64Model" import "image/color" }
+    pub fn AlphaModel() (Model) pure { host expr "color.AlphaModel" import "image/color" }
+    pub fn Alpha16Model() (Model) pure { host expr "color.Alpha16Model" import "image/color" }
+    pub fn GrayModel() (Model) pure { host expr "color.GrayModel" import "image/color" }
+    pub fn Gray16Model() (Model) pure { host expr "color.Gray16Model" import "image/color" }
+    pub fn YCbCrModel() (Model) pure { host expr "color.YCbCrModel" import "image/color" }
+    pub fn NYCbCrAModel() (Model) pure { host expr "color.NYCbCrAModel" import "image/color" }
+    pub fn CMYKModel() (Model) pure { host expr "color.CMYKModel" import "image/color" }
+
+    // the four standard colours
+    pub fn Black() (`go/image/color`.Gray16) pure { host expr "color.Black" import "image/color" }
+    pub fn White() (`go/image/color`.Gray16) pure { host expr "color.White" import "image/color" }
+    pub fn Transparent() (`go/image/color`.Alpha16) pure { host expr "color.Transparent" import "image/color" }
+    pub fn Opaque() (`go/image/color`.Alpha16) pure { host expr "color.Opaque" import "image/color" }
+
+    // the maps between the three spaces
+    pub fn RGBToYCbCr(r ∈ 0..255, g ∈ 0..255, b ∈ 0..255) (y ∈ 0..255, cb ∈ 0..255, cr ∈ 0..255) pure {
+        host expr "color.RGBToYCbCr(uint8(${r}), uint8(${g}), uint8(${b}))" import "image/color"
+    }
+    pub fn YCbCrToRGB(y ∈ 0..255, cb ∈ 0..255, cr ∈ 0..255) (r ∈ 0..255, g ∈ 0..255, b ∈ 0..255) pure {
+        host expr "color.YCbCrToRGB(uint8(${y}), uint8(${cb}), uint8(${cr}))" import "image/color"
+    }
+    pub fn RGBToCMYK(r ∈ 0..255, g ∈ 0..255, b ∈ 0..255) (c ∈ 0..255, m ∈ 0..255, y ∈ 0..255, k ∈ 0..255) pure {
+        host expr "color.RGBToCMYK(uint8(${r}), uint8(${g}), uint8(${b}))" import "image/color"
+    }
+    pub fn CMYKToRGB(c ∈ 0..255, m ∈ 0..255, y ∈ 0..255, k ∈ 0..255) (r ∈ 0..255, g ∈ 0..255, b ∈ 0..255) pure {
+        host expr "color.CMYKToRGB(uint8(${c}), uint8(${m}), uint8(${y}), uint8(${k}))" import "image/color"
+    }
+
+    // THE CODES. `new` is Go's composite literal, the type's introduction rule, in its companion module (spec/typevalues.md §2), and the fields
+    // its projections. A bare name image has too, RGBA, is two scopes' here, so each is written by its path (ADR 0218).
+    // B⁴, premultiplied. RGBA() repeats each byte, x ↦ 257·x
     module RGBA {
-        // the pairing: Go's composite literal, the type's introduction rule, `new` in its companion module (spec/typevalues.md
-        // §2), as the survey writes every struct's
-        pub fn new(r ∈ 0..255, g ∈ 0..255, b ∈ 0..255, a ∈ 0..255) (`go/image/color`.RGBA) pure {
-            host expr "(color.RGBA{R: uint8(${r}), G: uint8(${g}), B: uint8(${b}), A: uint8(${a})})" import "image/color"
-        }
-        // the projections
+        pub fn new(r ∈ 0..255, g ∈ 0..255, b ∈ 0..255, a ∈ 0..255) (`go/image/color`.RGBA) pure { host expr "(color.RGBA{R: uint8(${r}), G: uint8(${g}), B: uint8(${b}), A: uint8(${a})})" import "image/color" }
         pub fn R(self ∈ `go/image/color`.RGBA) (0..255) pure { host expr "${self}.R" import "image/color" }
         pub fn G(self ∈ `go/image/color`.RGBA) (0..255) pure { host expr "${self}.G" import "image/color" }
         pub fn B(self ∈ `go/image/color`.RGBA) (0..255) pure { host expr "${self}.B" import "image/color" }
         pub fn A(self ∈ `go/image/color`.RGBA) (0..255) pure { host expr "${self}.A" import "image/color" }
-        pub fn RGBA(self ∈ `go/image/color`.RGBA) (r ∈ 0..65535, g ∈ 0..65535, b ∈ 0..65535, a ∈ 0..65535) pure {
-            host expr "${self}.RGBA()" import "image/color"
-        }
+        pub fn RGBA(self ∈ `go/image/color`.RGBA) (r ∈ 0..65535, g ∈ 0..65535, b ∈ 0..65535, a ∈ 0..65535) pure { host expr "${self}.RGBA()" import "image/color" }
     }
-    // A grey is one byte Y, read as the colour (Y, Y, Y, 255): its 16-bit RGBA repeats the byte, 257·Y, alpha 65535. A bare
-    // Gray here is declared by two scopes, this one and go/image (the image), so it is written by its path (ADR 0218)
-    module Gray {
-        pub fn new(y ∈ 0..255) (`go/image/color`.Gray) pure { host expr "(color.Gray{Y: uint8(${y})})" import "image/color" }
-        pub fn Y(self ∈ `go/image/color`.Gray) (0..255) pure { host expr "${self}.Y" import "image/color" }
-        pub fn RGBA(self ∈ `go/image/color`.Gray) (r ∈ 0..65535, g ∈ 0..65535, b ∈ 0..65535, a ∈ 0..65535) pure {
-            host expr "${self}.RGBA()" import "image/color"
-        }
+    // Color's own four numbers: RGBA() is the identity
+    module RGBA64 {
+        pub fn new(r ∈ 0..65535, g ∈ 0..65535, b ∈ 0..65535, a ∈ 0..65535) (`go/image/color`.RGBA64) pure { host expr "(color.RGBA64{R: uint16(${r}), G: uint16(${g}), B: uint16(${b}), A: uint16(${a})})" import "image/color" }
+        pub fn R(self ∈ `go/image/color`.RGBA64) (0..65535) pure { host expr "${self}.R" import "image/color" }
+        pub fn G(self ∈ `go/image/color`.RGBA64) (0..65535) pure { host expr "${self}.G" import "image/color" }
+        pub fn B(self ∈ `go/image/color`.RGBA64) (0..65535) pure { host expr "${self}.B" import "image/color" }
+        pub fn A(self ∈ `go/image/color`.RGBA64) (0..65535) pure { host expr "${self}.A" import "image/color" }
+        pub fn RGBA(self ∈ `go/image/color`.RGBA64) (r ∈ 0..65535, g ∈ 0..65535, b ∈ 0..65535, a ∈ 0..65535) pure { host expr "${self}.RGBA()" import "image/color" }
     }
-    // a bare NRGBA here is declared by two scopes, this one and go/image (the image), so it is written by its path (ADR 0218)
+    // B⁴, not premultiplied: RGBA() is ⌊257·x·a / 255⌋ of each and 257·a
     module NRGBA {
-        pub fn new(r ∈ 0..255, g ∈ 0..255, b ∈ 0..255, a ∈ 0..255) (`go/image/color`.NRGBA) pure {
-            host expr "(color.NRGBA{R: uint8(${r}), G: uint8(${g}), B: uint8(${b}), A: uint8(${a})})" import "image/color"
-        }
+        pub fn new(r ∈ 0..255, g ∈ 0..255, b ∈ 0..255, a ∈ 0..255) (`go/image/color`.NRGBA) pure { host expr "(color.NRGBA{R: uint8(${r}), G: uint8(${g}), B: uint8(${b}), A: uint8(${a})})" import "image/color" }
         pub fn R(self ∈ `go/image/color`.NRGBA) (0..255) pure { host expr "${self}.R" import "image/color" }
         pub fn G(self ∈ `go/image/color`.NRGBA) (0..255) pure { host expr "${self}.G" import "image/color" }
         pub fn B(self ∈ `go/image/color`.NRGBA) (0..255) pure { host expr "${self}.B" import "image/color" }
         pub fn A(self ∈ `go/image/color`.NRGBA) (0..255) pure { host expr "${self}.A" import "image/color" }
-        pub fn RGBA(self ∈ `go/image/color`.NRGBA) (r ∈ 0..65535, g ∈ 0..65535, b ∈ 0..65535, a ∈ 0..65535) pure {
-            host expr "${self}.RGBA()" import "image/color"
-        }
+        pub fn RGBA(self ∈ `go/image/color`.NRGBA) (r ∈ 0..65535, g ∈ 0..65535, b ∈ 0..65535, a ∈ 0..65535) pure { host expr "${self}.RGBA()" import "image/color" }
     }
-    module RGBA64 {
-        pub fn new(r ∈ 0..65535, g ∈ 0..65535, b ∈ 0..65535, a ∈ 0..65535) (RGBA64) pure {
-            host expr "(color.RGBA64{R: uint16(${r}), G: uint16(${g}), B: uint16(${b}), A: uint16(${a})})" import "image/color"
-        }
-        pub fn R(self ∈ RGBA64) (0..65535) pure { host expr "${self}.R" import "image/color" }
-        pub fn G(self ∈ RGBA64) (0..65535) pure { host expr "${self}.G" import "image/color" }
-        pub fn B(self ∈ RGBA64) (0..65535) pure { host expr "${self}.B" import "image/color" }
-        pub fn A(self ∈ RGBA64) (0..65535) pure { host expr "${self}.A" import "image/color" }
-        pub fn RGBA(self ∈ RGBA64) (r ∈ 0..65535, g ∈ 0..65535, b ∈ 0..65535, a ∈ 0..65535) pure {
-            host expr "${self}.RGBA()" import "image/color"
-        }
+    // not premultiplied, of 16 bits: ⌊x·a / 65535⌋ of each and a
+    module NRGBA64 {
+        pub fn new(r ∈ 0..65535, g ∈ 0..65535, b ∈ 0..65535, a ∈ 0..65535) (`go/image/color`.NRGBA64) pure { host expr "(color.NRGBA64{R: uint16(${r}), G: uint16(${g}), B: uint16(${b}), A: uint16(${a})})" import "image/color" }
+        pub fn R(self ∈ `go/image/color`.NRGBA64) (0..65535) pure { host expr "${self}.R" import "image/color" }
+        pub fn G(self ∈ `go/image/color`.NRGBA64) (0..65535) pure { host expr "${self}.G" import "image/color" }
+        pub fn B(self ∈ `go/image/color`.NRGBA64) (0..65535) pure { host expr "${self}.B" import "image/color" }
+        pub fn A(self ∈ `go/image/color`.NRGBA64) (0..65535) pure { host expr "${self}.A" import "image/color" }
+        pub fn RGBA(self ∈ `go/image/color`.NRGBA64) (r ∈ 0..65535, g ∈ 0..65535, b ∈ 0..65535, a ∈ 0..65535) pure { host expr "${self}.RGBA()" import "image/color" }
+    }
+    // an opacity alone, white under it: RGBA() is 257·a four times
+    module Alpha {
+        pub fn new(a ∈ 0..255) (`go/image/color`.Alpha) pure { host expr "(color.Alpha{A: uint8(${a})})" import "image/color" }
+        pub fn A(self ∈ `go/image/color`.Alpha) (0..255) pure { host expr "${self}.A" import "image/color" }
+        pub fn RGBA(self ∈ `go/image/color`.Alpha) (r ∈ 0..65535, g ∈ 0..65535, b ∈ 0..65535, a ∈ 0..65535) pure { host expr "${self}.RGBA()" import "image/color" }
+    }
+    // an opacity of 16 bits
+    module Alpha16 {
+        pub fn new(a ∈ 0..65535) (`go/image/color`.Alpha16) pure { host expr "(color.Alpha16{A: uint16(${a})})" import "image/color" }
+        pub fn A(self ∈ `go/image/color`.Alpha16) (0..65535) pure { host expr "${self}.A" import "image/color" }
+        pub fn RGBA(self ∈ `go/image/color`.Alpha16) (r ∈ 0..65535, g ∈ 0..65535, b ∈ 0..65535, a ∈ 0..65535) pure { host expr "${self}.RGBA()" import "image/color" }
+    }
+    // a grey, opaque: RGBA() is 257·y three times and 65535
+    module Gray {
+        pub fn new(y ∈ 0..255) (`go/image/color`.Gray) pure { host expr "(color.Gray{Y: uint8(${y})})" import "image/color" }
+        pub fn Y(self ∈ `go/image/color`.Gray) (0..255) pure { host expr "${self}.Y" import "image/color" }
+        pub fn RGBA(self ∈ `go/image/color`.Gray) (r ∈ 0..65535, g ∈ 0..65535, b ∈ 0..65535, a ∈ 0..65535) pure { host expr "${self}.RGBA()" import "image/color" }
+    }
+    // a grey of 16 bits
+    module Gray16 {
+        pub fn new(y ∈ 0..65535) (`go/image/color`.Gray16) pure { host expr "(color.Gray16{Y: uint16(${y})})" import "image/color" }
+        pub fn Y(self ∈ `go/image/color`.Gray16) (0..65535) pure { host expr "${self}.Y" import "image/color" }
+        pub fn RGBA(self ∈ `go/image/color`.Gray16) (r ∈ 0..65535, g ∈ 0..65535, b ∈ 0..65535, a ∈ 0..65535) pure { host expr "${self}.RGBA()" import "image/color" }
+    }
+    // a luma and two chromas, opaque: RGBA() is YCbCrToRGB kept to 16 bits, not that rounded to 8 and widened
+    module YCbCr {
+        pub fn new(y ∈ 0..255, cb ∈ 0..255, cr ∈ 0..255) (`go/image/color`.YCbCr) pure { host expr "(color.YCbCr{Y: uint8(${y}), Cb: uint8(${cb}), Cr: uint8(${cr})})" import "image/color" }
+        pub fn Y(self ∈ `go/image/color`.YCbCr) (0..255) pure { host expr "${self}.Y" import "image/color" }
+        pub fn Cb(self ∈ `go/image/color`.YCbCr) (0..255) pure { host expr "${self}.Cb" import "image/color" }
+        pub fn Cr(self ∈ `go/image/color`.YCbCr) (0..255) pure { host expr "${self}.Cr" import "image/color" }
+        pub fn RGBA(self ∈ `go/image/color`.YCbCr) (r ∈ 0..65535, g ∈ 0..65535, b ∈ 0..65535, a ∈ 0..65535) pure { host expr "${self}.RGBA()" import "image/color" }
+    }
+    // four inks, opaque: RGBA() is CMYKToRGB kept to 16 bits
+    module CMYK {
+        pub fn new(c ∈ 0..255, m ∈ 0..255, y ∈ 0..255, k ∈ 0..255) (`go/image/color`.CMYK) pure { host expr "(color.CMYK{C: uint8(${c}), M: uint8(${m}), Y: uint8(${y}), K: uint8(${k})})" import "image/color" }
+        pub fn C(self ∈ `go/image/color`.CMYK) (0..255) pure { host expr "${self}.C" import "image/color" }
+        pub fn M(self ∈ `go/image/color`.CMYK) (0..255) pure { host expr "${self}.M" import "image/color" }
+        pub fn Y(self ∈ `go/image/color`.CMYK) (0..255) pure { host expr "${self}.Y" import "image/color" }
+        pub fn K(self ∈ `go/image/color`.CMYK) (0..255) pure { host expr "${self}.K" import "image/color" }
+        pub fn RGBA(self ∈ `go/image/color`.CMYK) (r ∈ 0..65535, g ∈ 0..65535, b ∈ 0..65535, a ∈ 0..65535) pure { host expr "${self}.RGBA()" import "image/color" }
+    }
+    // a YCbCr under an opacity, not premultiplied; Go's struct holds the YCbCr, whose fields are its own, and NYCbCrAOf makes one
+    module NYCbCrA {
+        pub fn Y(self ∈ `go/image/color`.NYCbCrA) (0..255) pure { host expr "${self}.Y" import "image/color" }
+        pub fn Cb(self ∈ `go/image/color`.NYCbCrA) (0..255) pure { host expr "${self}.Cb" import "image/color" }
+        pub fn Cr(self ∈ `go/image/color`.NYCbCrA) (0..255) pure { host expr "${self}.Cr" import "image/color" }
+        pub fn A(self ∈ `go/image/color`.NYCbCrA) (0..255) pure { host expr "${self}.A" import "image/color" }
+        pub fn RGBA(self ∈ `go/image/color`.NYCbCrA) (r ∈ 0..65535, g ∈ 0..65535, b ∈ 0..65535, a ∈ 0..65535) pure { host expr "${self}.RGBA()" import "image/color" }
+    }
+
+    // the literal color.NYCbCrA{YCbCr{Y, Cb, Cr}, A}
+    pub fn NYCbCrAOf(y ∈ 0..255, cb ∈ 0..255, cr ∈ 0..255, a ∈ 0..255) (`go/image/color`.NYCbCrA) pure {
+        host expr "(color.NYCbCrA{YCbCr: color.YCbCr{Y: uint8(${y}), Cb: uint8(${cb}), Cr: uint8(${cr})}, A: uint8(${a})})" import "image/color"
     }
     // a palette of the given colours, Go's conversion of a []Color (color.Palette is that slice by name)
     pub fn PaletteOf(cs ∈ Array(Color)) (Palette) pure { host expr "color.Palette(${cs})" import "image/color" }
@@ -93,17 +186,16 @@ module go/image/color {
         pub fn Index(self ∈ Palette, c ∈ Color) (0..2^63-1) pure { host expr "${self}.Index(${c})" import "image/color" }
         pub fn Convert(self ∈ Palette, c ∈ Color) (Color) pure { host expr "${self}.Convert(${c})" import "image/color" }
     }
-    module Model {
-        pub fn Convert(self ∈ Model, c ∈ Color) (Color) pure { host expr "${self}.Convert(${c})" import "image/color" }
-    }
-    module Color {
-        pub fn RGBA(self ∈ Color) (r ∈ 0..65535, g ∈ 0..65535, b ∈ 0..65535, a ∈ 0..65535) pure {
-            host expr "${self}.RGBA()" import "image/color"
-        }
-    }
     axiom RGBA ⊆ Color
-    axiom Gray ⊆ Color
-    axiom NRGBA ⊆ Color
     axiom RGBA64 ⊆ Color
+    axiom NRGBA ⊆ Color
+    axiom NRGBA64 ⊆ Color
+    axiom Alpha ⊆ Color
+    axiom Alpha16 ⊆ Color
+    axiom Gray ⊆ Color
+    axiom Gray16 ⊆ Color
+    axiom YCbCr ⊆ Color
+    axiom NYCbCrA ⊆ Color
+    axiom CMYK ⊆ Color
     axiom Palette ⊆ Model
 }

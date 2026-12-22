@@ -24,6 +24,9 @@ var textFiles = []textFile{
 		"Command", "Dot", "Field", "Identifier", "If", "List", "Nil", "Number", "Pipe", "Range", "String", "Template", "Variable", "With", "Comment", "Break", "Continue")...),
 		[]string{"go/text/template/parse/Trees", "go/text/template/parse/Node"}},
 	{"net/textproto.oro", append([]string{"go/net/textproto"}, prefixed("go/net/textproto/", "", "Reader", "Writer", "Conn", "Pipeline", "MIMEHeader", "Error", "ProtocolError")...), nil},
+	{"mime.oro", []string{"go/mime", "go/mime/WordEncoder", "go/mime/WordDecoder"}, []string{"go/mime/Params"}},
+	{"mime/multipart.oro", append([]string{"go/mime/multipart"}, prefixed("go/mime/multipart/", "", "Writer", "Reader", "Part", "Form", "FileHeader", "File")...), nil},
+	{"net/mail.oro", append([]string{"go/net/mail"}, prefixed("go/net/mail/", "", "Address", "AddressParser", "Message", "Header")...), nil},
 	{"html/template.oro", []string{"go/html/template", "go/html/template/Template", "go/html/template/Error"}, nil},
 }
 
@@ -198,4 +201,4 @@ func TestTheTextPackagesTemplatesAreGo(t *testing.T) {
 	}
 }
 
-var textImports = []string{"bufio", "io", "io/fs", "maps", "slices", "text/template", "text/template/parse"}
+var textImports = []string{"bufio", "mime", "net/textproto", "time", "io", "io/fs", "maps", "slices", "text/template", "text/template/parse"}

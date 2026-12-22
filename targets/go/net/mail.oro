@@ -1,4 +1,4 @@
-// net/mail, DECLARED BY HAND, in part. Read off src/net/mail in the Go 1.27 toolchain (RFC 5322, RFC 2047).
+// net/mail, DECLARED BY HAND. Read off src/net/mail in the Go 1.27 toolchain (RFC 5322, RFC 2047).
 //
 // THE ALGEBRA. An address is a pair (name, addr-spec). ParseAddress reads RFC 5322's text of one, and String writes it back: the
 // name quoted where it needs quoting and RFC 2047-encoded where it is not ASCII. String is a SECTION of ParseAddress,
@@ -9,12 +9,16 @@
 // AN ADDRESS LIST is a word of addresses, a table of the host's made by the call (ParseAddressList, a Header's AddressList), each
 // normalized as one is: the list's text read back is the word of their Strings joined by ", ".
 //
-// WHAT IS NOT DECLARED: AddressParser (a WordDecoder of mime's), a Header's own map (map[string][]string), until a program needs them.
+// A HEADER IS textproto's MIMEHeader by another name, a finite map from canonical keys to words of values: MIMEHeader is that identity, the same map, and its operations
+// read the others of a key, the keys, and write.
+//
+// WHAT IS NOT DECLARED: nothing.
 module go/net/mail {
     use result
     pub set Address = host "*mail.Address"
     pub set Message = host "*mail.Message"
     pub set Header = host "mail.Header"
+    pub set AddressParser = host "*mail.AddressParser"
     pub fn ErrHeaderNotPresent() (error) pure { host expr "mail.ErrHeaderNotPresent" import "net/mail" }
     // the address (name, addr) as a value: the struct literal
     pub fn AddressOf(name ∈ bytestring, addr ∈ bytestring) (Address) pure { host expr "&mail.Address{Name: ${name}, Address: ${addr}}" import "net/mail" }
@@ -34,8 +38,18 @@ module go/net/mail {
         pub fn Header(self ∈ `go/net/mail`.Message) (`go/net/mail`.Header) pure { host expr "${self}.Header" import "net/mail" }
         pub fn Body(self ∈ `go/net/mail`.Message) (`go/io`.Reader) { host expr "${self}.Body" import "net/mail" }
     }
+    // ParseAddress and ParseAddressList, the names' encoded words read by the decoder of the program's
+    module AddressParser {
+        use result
+        pub fn new(dec ∈ `go/mime`.WordDecoder) (`go/net/mail`.AddressParser) pure { host expr "(&mail.AddressParser{WordDecoder: ${dec}})" import "net/mail" }
+        pub fn Parse(self ∈ `go/net/mail`.AddressParser, address ∈ bytestring) (result.Result(`go/net/mail`.Address, error)) pure { host expr "${self}.Parse(${address})" }
+        pub fn ParseList(self ∈ `go/net/mail`.AddressParser, list ∈ bytestring) (r ∈ result.Result(Array(`go/net/mail`.Address), error)) pure ensure r ↦ _ {
+            host expr "${self}.ParseList(${list})"
+        }
+    }
     module Header {
         use result
+        pub fn MIMEHeader(self ∈ `go/net/mail`.Header) (`go/net/textproto`.MIMEHeader) pure { host expr "textproto.MIMEHeader(${self})" import "net/textproto" }
         // the first value of the key, canonicalized; "" where it is missing
         pub fn Get(self ∈ `go/net/mail`.Header, key ∈ bytestring) (bytestring) pure { host expr "${self}.Get(${key})" import "net/mail" }
         pub fn Date(self ∈ `go/net/mail`.Header) (result.Result(`go/time`.Time, error)) pure { host expr "${self}.Date()" import "net/mail" }

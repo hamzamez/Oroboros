@@ -1566,7 +1566,10 @@ var handDeclared = []handEntry{
 		"go/encoding/json/Decoder.Decode": "a function over Go's `any`, which the survey does not generate",
 		"go/encoding/json.NumberOf":       "the conversion json.Number(s), a named string type's, which the survey does not generate",
 	}, nil, nil},
-	{"go", "targets/go", "mime.oro", []string{"go/mime", "go/mime/WordEncoder", "go/mime/WordDecoder"}, nil, true, map[string]string{
+	{"go", "targets/go", "mime.oro", []string{"go/mime", "go/mime/Params", "go/mime/WordEncoder", "go/mime/WordDecoder"}, nil, true, map[string]string{
+		"go/mime.FormatMediaType": "its parameters Go's map[string]string, which the survey does not declare; Go compiles it at the header's types (TestTheTextPackagesTemplatesAreGo)",
+		"go/mime.ParseMediaType":  "its parameters Go's map[string]string, which the survey does not declare; Go compiles it at the header's types (TestTheTextPackagesTemplatesAreGo)",
+		"go/mime/Params":          "Go's map[string]string, a type the package has no name for",
 		"go/mime.QEncoder":        "the WordEncoder value QEncoding, read as an encoder, where BEncoding and QEncoding are declared as the bytes they are",
 		"go/mime.BEncoder":        "the WordEncoder value BEncoding, read as an encoder, where BEncoding and QEncoding are declared as the bytes they are",
 		"go/mime/WordDecoder.new": "the zero decoder, new(mime.WordDecoder): the survey writes a literal with its function field",
@@ -1647,12 +1650,13 @@ var handDeclared = []handEntry{
 		"go/image/color/RGBA64.A":  "a field read, the struct's projection; the survey generates its literal, not its projections",
 	}, []string{"go/image/color/Color", "go/image/color/Model"}, nil},
 	{"go", "targets/go", "image/png.oro", []string{"go/image/png"}, nil, true, nil, nil, nil},
-	{"go", "targets/go", "net/mail.oro", []string{"go/net/mail", "go/net/mail/Address", "go/net/mail/Message", "go/net/mail/Header"}, nil, true, map[string]string{
-		"go/net/mail.AddressOf":       "the struct literal &mail.Address{Name: n, Address: a}; the survey generates no constructor of a struct",
-		"go/net/mail/Address.Name":    "a field read, the struct's projection",
-		"go/net/mail/Address.Address": "a field read, the struct's projection",
-		"go/net/mail/Message.Header":  "a field read, the struct's projection",
-		"go/net/mail/Message.Body":    "a field read, the struct's projection",
+	{"go", "targets/go", "net/mail.oro", []string{"go/net/mail", "go/net/mail/Address", "go/net/mail/AddressParser", "go/net/mail/Message", "go/net/mail/Header"}, nil, true, map[string]string{
+		"go/net/mail/Header.MIMEHeader": aConv,
+		"go/net/mail.AddressOf":         "the struct literal &mail.Address{Name: n, Address: a}; the survey generates no constructor of a struct",
+		"go/net/mail/Address.Name":      "a field read, the struct's projection",
+		"go/net/mail/Address.Address":   "a field read, the struct's projection",
+		"go/net/mail/Message.Header":    "a field read, the struct's projection",
+		"go/net/mail/Message.Body":      "a field read, the struct's projection",
 	}, nil, nil},
 	{"go", "targets/go", "image/gif.oro", []string{"go/image/gif", "go/image/gif/GIF"}, nil, true, map[string]string{
 		"go/image/gif.OptionsOf":     "the struct literal &gif.Options{NumColors: n}; the survey generates no constructor of a struct",
@@ -1699,7 +1703,8 @@ var handDeclared = []handEntry{
 		"go/uuid.UUIDOf":     "Go's conversion uuid.UUID(b) of sixteen bytes, total where len(b) == 16; the survey generates no conversion",
 		"go/uuid/UUID.Bytes": "Go's conversion [16]byte(u), the type's underlying array; the survey generates no conversion",
 	}, nil, nil},
-	{"go", "targets/go", "mime/multipart.oro", []string{"go/mime/multipart", "go/mime/multipart/Writer", "go/mime/multipart/Reader", "go/mime/multipart/Part"}, nil, true, nil, nil, nil},
+	{"go", "targets/go", "mime/multipart.oro", append([]string{"go/mime/multipart"}, prefixed("go/mime/multipart/", "", "Writer", "Reader", "Part", "Form", "FileHeader")...), nil, true,
+		exemptOf("go/mime/multipart/", aField, "Part.Header Form.Value Form.File Form.ValueNames Form.FileNames FileHeader.Filename FileHeader.Header FileHeader.Size", nil), []string{"go/mime/multipart/File"}, nil},
 	{"go", "targets/go", "image/color/palette.oro", []string{"go/image/color/palette"}, nil, true, nil, nil, nil},
 	{"go", "targets/go", "crypto/mlkem.oro", []string{"go/crypto/mlkem", "go/crypto/mlkem/DecapsulationKey768", "go/crypto/mlkem/EncapsulationKey768", "go/crypto/mlkem/DecapsulationKey1024", "go/crypto/mlkem/EncapsulationKey1024"}, nil, true, nil, nil, nil},
 	{"go", "targets/go", "crypto/elliptic.oro", []string{"go/crypto/elliptic", "go/crypto/elliptic/Curve", "go/crypto/elliptic/CurveParams"}, nil, true, map[string]string{

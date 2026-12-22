@@ -259,9 +259,11 @@ duplicates, passing over half the pairs, and proves that it misses none ([nearbi
 
 Next:
 
-1. What a definition promises, known where a claim applies it, as a host function's promise now is.
-2. The clipboard on Windows: memory lent until a named call ([lock-research](docs/lock-research.md)), its notation to be decided.
-3. Sets defined by induction, such as a list held in a table: researched ([induction-research](docs/induction-research.md)), to be decided.
+1. The slowest of the compiler's tests made smaller, each checking what it checked.
+
+Done since the last assessment: what a definition promises, known where a claim applies it ([defpromise](gauntlet/results/defpromise-2026-12-22.md)); a failure kept in a variable, a pair or a table, which has to be looked at
+([heldfailure](gauntlet/results/heldfailure-2026-12-22.md)); a table's rule that prints, once and in order ([ruleeffect](gauntlet/results/ruleeffect-2026-12-22.md)); and the clipboard on Windows: memory lent until a named call, built: `paste` prints the clipboard's text, and a lock read after it is given up, or never given up, is refused ([lock](gauntlet/results/lock-2026-12-22.md)). Sets
+defined by induction, such as a list held in a table, were researched ([induction-research](docs/induction-research.md)) and are not taken up.
 
 ## Try it
 

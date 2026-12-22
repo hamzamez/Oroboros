@@ -557,7 +557,7 @@ Highest first (ADR 0067 item 8):
 | 6 | `..` | none |
 | 7 | `×` | none |
 | 8 | `∪` `∩` `∖`, one level, mixed only in parentheses | — |
-| 9 | `==` `!=` `<` `<=` `>` `>=` `∈` `∉` `⊆` `⊂`, and `x ↦ _` (an `ensure`, of a result or of a parameter's `x'`: believed of a host's declaration, decided at a function's body; ADR 0191, 0261) | none: no chains |
+| 9 | `==` `!=` `<` `<=` `>` `>=` `∈` `∉` `⊆` `⊂`, and `x ↦ _` (an `ensure`, of a result or of a parameter's `x'`: believed of a host's declaration, decided at a function's body; and in a host declaration's `where`, of a parameter the call takes; ADR 0191, 0261) | none: no chains |
 | 10 | `&&` | left |
 | 11 | `\|\|` | left |
 | 12 | `⇒` | right |

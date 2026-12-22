@@ -164,8 +164,8 @@ func (w *winCtx) keptBy(names map[V]bool) (why string) {
 				continue
 			}
 			p, ok := w.tg.Prims.Get(s.Name)
-			if ok && !p.HostCall() {
-				continue
+			if ok && !p.HostCall() || emit.IsNiche(s.Name) && !PlantNicheKeeps {
+				continue // a niche's test compares an address and keeps nothing
 			}
 			one := false
 			for _, v := range s.Res {
@@ -190,6 +190,9 @@ func paramName(p emit.Prim, k int) string {
 	}
 	return "x"
 }
+
+// PlantNicheKeeps reads the test for a host's none as a call that may keep what it tests, as before (TestALockIsGivenUpOnce).
+var PlantNicheKeeps bool
 
 // PlantMemoryBelieved takes what a function says of memory without asking its body (TestAFunctionSaysWhatItGives).
 var PlantMemoryBelieved bool

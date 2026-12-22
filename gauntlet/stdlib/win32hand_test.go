@@ -223,14 +223,16 @@ func lacksPrototype(tg *emit.Target, n string) bool {
 
 // win32Exempt: the hand declarations the generator cannot produce, each with why.
 var win32Exempt = map[string]string{
-	"windows/winnt.RtlZeroMemory": "winnt.h writes it as a macro over memset; kernel32 exports the function",
-	"windows/winnt.MoveMemory":    "RtlMoveMemory by its C prototype, addresses, what a target's own terms call (ADR 0200)",
-	"windows/winnt.Copy":          "RtlMoveMemory from an address, a target's own",
-	"windows/winnt.lstrcpy":       "lstrcpynA from an address, a target's own",
-	"windows/winnt.lstrlen":       "lstrlenA of an address, a target's own",
-	"windows/winnt.RtlMoveMemory": "winnt.h writes it as a macro over memmove; kernel32 exports the function",
-	"windows/fileapi.ReadFile":    "the survey cannot resolve LPOVERLAPPED's typedef",
-	"windows/heapapi.HeapFree":    "the survey cannot resolve the `__drv_freesMem(Mem) LPVOID` parameter",
+	"windows/winnt.RtlZeroMemory":  "winnt.h writes it as a macro over memset; kernel32 exports the function",
+	"windows/winnt.MoveMemory":     "RtlMoveMemory by its C prototype, addresses, what a target's own terms call (ADR 0200)",
+	"windows/winnt.Copy":           "RtlMoveMemory from an address, a target's own",
+	"windows/winnt.lstrcpy":        "lstrcpynA from an address, a target's own",
+	"windows/winnt.lstrlen":        "lstrlenA of an address, a target's own",
+	"windows/winbase.LockedText":   "lstrcpynA from a locked block, whose address is a kind of its own (ADR 0261 item 6)",
+	"windows/winbase.LockedLength": "lstrlenA of a locked block",
+	"windows/winnt.RtlMoveMemory":  "winnt.h writes it as a macro over memmove; kernel32 exports the function",
+	"windows/fileapi.ReadFile":     "the survey cannot resolve LPOVERLAPPED's typedef",
+	"windows/heapapi.HeapFree":     "the survey cannot resolve the `__drv_freesMem(Mem) LPVOID` parameter",
 	"windows/fileapi.SetFilePointerEx": "LARGE_INTEGER by value, a union the survey counts as a struct; " +
 		"its eight bytes cross as an i64 does on both triples",
 	"windows/winuser.PtInRect": "POINT by value, which the survey refuses; its passing is the ABI's, measured " +

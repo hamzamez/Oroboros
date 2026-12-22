@@ -57,6 +57,7 @@ type parser struct {
 	folded  map[Expr]*big.Int
 	indexed map[Expr]bool // applications written as indexing, t[i]
 	ensures bool          // reading an `ensure`, where `x ↦ _` is a claim
+	taking  bool          // reading a host declaration's `where`, where `x ↦ _` says the call takes x's
 	at      int
 	x86     bool // reading x86's model, whose templates number their holes
 	// grouped are the expressions written in parentheses: `(A × B) × C` is a
@@ -2010,9 +2011,9 @@ func (p *parser) binaryFrom(left Expr, min int) (Expr, error) {
 			next = prec
 		}
 		if t.text == "↦" {
-			if v, ok := left.(*Var); !ok || v.Name == "" || !p.ensures || !p.accept("_") {
+			if v, ok := left.(*Var); !ok || v.Name == "" || !(p.ensures || p.taking) || !p.accept("_") {
 				return nil, p.errorf("`x ↦ _` says a call gives the memory of its result x, new, or x', a parameter's, " +
-					"back, and stands in an `ensure` (ADR 0191, 0261)")
+					"back, and stands in an `ensure`; or, in a host declaration's `where`, that the call takes the memory of its parameter x (ADR 0191, 0261)")
 			}
 			left = &Apply{Fn: &Var{Name: GivenName}, Args: []Expr{left}}
 			continue

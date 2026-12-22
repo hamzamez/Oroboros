@@ -14,6 +14,16 @@ module windows/winbase {
     pub fn lstrlenA(p ∈ processenv.CommandLine) (r ∈ minwindef.INT) { host expr call lstrlenA stdcall lib "kernel32" }
     pub fn lstrcpynA(d ∈ Array(0..255) linear, s ∈ processenv.CommandLine, n ∈ minwindef.INT) (r ∈ winnt.LPSTR) where n >= 1 && n <= len(d) { host expr call lstrcpynA stdcall lib "kernel32" }
 
+    // A BLOCK'S BYTES, LENT FROM ITS LOCK TO ITS UNLOCK (ADR 0261 item 6, lock-research.md): LPVOID GlobalLock(HGLOBAL) answers the address of the
+    // block's first byte, or NULL, and BOOL GlobalUnlock(HGLOBAL) ends it. The address is the permission: GlobalLock gives p, and GlobalUnlock takes
+    // it, so a program reads p only between the two, gives it up once, and on every path. C's GlobalUnlock is given the block alone.
+    pub set Locked = host "LOCKED__*"
+    pub fn GlobalLock(h ∈ minwindef.HGLOBAL) (p ∈ Option(Locked)) ensure p ↦ _ { host expr call GlobalLock stdcall lib "kernel32" niche NULL }
+    pub fn GlobalUnlock(h ∈ minwindef.HGLOBAL, p ∈ Locked) (r ∈ minwindef.BOOL) where p ↦ _ { host expr call GlobalUnlock(h) stdcall lib "kernel32" }
+    // a locked block holding a C string: its length before the NUL, and its first n − 1 bytes and a NUL
+    pub fn LockedLength(p ∈ Locked) (r ∈ minwindef.INT) ensure p' ↦ _ { host expr call lstrlenA stdcall lib "kernel32" }
+    pub fn LockedText(d ∈ Array(0..255) linear, p ∈ Locked, n ∈ minwindef.INT) (r ∈ winnt.LPSTR) where n >= 1 && n <= len(d) ensure p' ↦ _ { host expr call lstrcpynA stdcall lib "kernel32" }
+
     // THE TARGET'S OWN (ADR 0078, target-files.md §1d): a block freed twice corrupts the heap (win32-audit-2026-12-01 §A),
     // and no program here needs a block that is no table (views-finish-research: "a host allocation the program owns is
     // not offered"), so GlobalAlloc and GlobalFree are not `pub`.

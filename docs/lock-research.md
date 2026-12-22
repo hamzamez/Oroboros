@@ -1,6 +1,6 @@
 # A view that ends at a named call: `GlobalLock` to `GlobalUnlock`
 
-2026-12-22. The plan's item 4 ([ADR 0261](decisions/0261-a-call-is-one-triple-and-the-frame-is-its-consequence.md) item 6: "a row of the signature and no new pass; if it needs notation, that is hamza's first"). **Decided by hamza, 2026-12-22: D of §4**, the formulas, and a clipboard program whose test runs in a window station of its own. Nothing is built.
+2026-12-22. The plan's item 4 ([ADR 0261](decisions/0261-a-call-is-one-triple-and-the-frame-is-its-consequence.md) item 6: "a row of the signature and no new pass; if it needs notation, that is hamza's first"). **Decided by hamza, 2026-12-22: D of §4**, the formulas, and a clipboard program whose test runs in a window station of its own. **Built** ([lock](../gauntlet/results/lock-2026-12-22.md)), and the leak of §4 with it: what is given of a kind some call takes is owed to one, with no marker.
 
 ## 1. The two triples
 

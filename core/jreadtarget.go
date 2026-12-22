@@ -764,7 +764,9 @@ func (p *parser) hostSigRest(head *Term, statics []string) (*Term, error) {
 			sig = append(sig, Name(p.next().text))
 			continue
 		case p.accept("where"):
+			p.taking = true
 			e, err := p.rawExprTerm()
+			p.taking = false
 			if err != nil {
 				return nil, err
 			}

@@ -135,6 +135,7 @@ module go/strconv {
 | nothing, the operation not `pure` | may write the table it is given, so that is the program's to spare |
 | `ensure x' == x` | leaves x as it was |
 | `ensure x' ↦ _` | keeps no part of x |
+| `where x ↦ _` | takes x, a host object, and does not give it back: a program gives it up once, on every path, and reads it no more ([lock](../../gauntlet/results/lock-2026-12-22.md)) |
 | `ensure r ↦ _` | gives memory no one writes after; without it a table it answers is a **window**, the host's to write again ([ADR 0191](../decisions/0191-what-a-call-is-lent-is-a-formula.md)) |
 
 ### A result's set

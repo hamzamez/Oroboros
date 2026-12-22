@@ -419,6 +419,9 @@ a verifier, run after lowering and after every pass that rewrites the IR.
   (`ir.CheckWindows`, run on the function as lowered; window-2026-11-29). A call may write it where an
   owner, a host object the window's call was given, is among its arguments, or where an owner is not the
   function's own: new at every call it comes from, and only ever a receiver.
+- **W19 (what is taken).** A value a host's call gives, `ensure p ↦ _`, of a kind some call takes, `where p ↦ _`, is taken once on every path from the one, and neither it nor
+  what is made of it is an operand after; what is taken is such a value, given of the object it is taken with (ADR 0261 item 6,
+  [lock-2026-12-22](../../gauntlet/results/lock-2026-12-22.md)). `CheckTaken`, asked before the decision.
 
 ---
 

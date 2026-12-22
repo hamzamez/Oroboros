@@ -96,7 +96,8 @@ type LenClaim struct {
 }
 
 // GivenName is the claim `x ↦ _` as a declaration's `ensure` holds it, (#given x):
-// the call gives the memory of its result x, which no other name has (ADR 0191).
+// the call gives the memory of its result x, which no other name has (ADR 0191). In its `where`, the call takes the memory of its parameter x,
+// {x ↦ _} f {emp}: whoever calls it has it no more.
 const GivenName = "#given"
 
 // FixedLen is the set an inline array's length is claimed in, {n} (ADR 0136

@@ -286,6 +286,13 @@ module windows/winuser {
     // item's text copied into dwTypeData, NUL-terminated within cch.
     pub fn GetMenuItemInfoA(m ∈ windef.HMENU, item ∈ minwindef.UINT, byPos ∈ minwindef.BOOL, mii ∈ MENUITEMINFOA inout) (r ∈ minwindef.BOOL) { host expr call GetMenuItemInfoA stdcall lib "user32" }
 
+    // THE CLIPBOARD. BOOL OpenClipboard(_In_opt_ HWND), by one program at a time; HANDLE GetClipboardData(_In_ UINT uFormat), a block of the global heap
+    // for the text formats, NULL where there is none in that format, the clipboard's own: a program locks it (winbase.oro) and never frees it, and
+    // BOOL CloseClipboard(VOID) ends it.
+    pub fn OpenClipboard(w ∈ Option(windef.HWND)) (r ∈ minwindef.BOOL) { host expr call OpenClipboard stdcall lib "user32" }
+    pub fn GetClipboardData(f ∈ minwindef.UINT) (r ∈ Option(minwindef.HGLOBAL)) { host expr call GetClipboardData stdcall lib "user32" niche NULL }
+    pub fn CloseClipboard() (r ∈ minwindef.BOOL) { host expr call CloseClipboard stdcall lib "user32" }
+
     // DIALOGS AND THE REST. GetDlgItemInt's BOOL* is whether the text was a
     // number, a result (ADR 0131); EndDialog's result is an INT_PTR, the data
     // model's.

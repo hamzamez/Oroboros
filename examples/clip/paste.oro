@@ -1,0 +1,40 @@
+// paste, on windows: the clipboard's text on standard output, its exit code 1 where there is none.
+//
+//	oro run -target=windows examples/clip/paste.oro
+//
+// THE BLOCK IS LENT FROM ITS LOCK TO ITS UNLOCK (ADR 0261 item 6). GlobalLock gives p, `ensure p ↦ _`, and GlobalUnlock takes it, `where p ↦ _`. So the text
+// is copied between the two, and a read of p after the unlock, an arm that forgets the unlock, and a second unlock are each refused.
+use windows/fileapi
+use windows/minwindef
+use windows/processenv
+use windows/processthreadsapi
+use windows/winbase
+use windows/winuser
+
+// the text a block holds, written out, where it is text
+fn write(h ∈ minwindef.HGLOBAL) (0..1) {
+    case winbase.GlobalLock(h) {
+        'some(p) -> {
+            n = winbase.LockedLength(p)
+            if n < 0 || n > 2^30 {
+                ignore(winbase.GlobalUnlock(h, p))
+                1
+            } else {
+                var b := array { 0 : k ∈ 0..n }          // its bytes, and the NUL lstrcpynA writes
+                ignore(winbase.LockedText(b, p, n + 1))
+                ignore(winbase.GlobalUnlock(h, p))
+                (put, ok) = fileapi.WriteFile(processenv.GetStdHandle(4294967285), b[0:n])   // STD_OUTPUT_HANDLE
+                if ok != 0 && put == n { 0 } else { 1 }
+            }
+        }
+        'none -> 1
+    }
+}
+
+export fn main() {
+    processthreadsapi.ExitProcess(if winuser.OpenClipboard('none) == 0 { 1 } else {
+        left = case winuser.GetClipboardData(1) { 'some(h) -> write(h); 'none -> 1 }     // CF_TEXT
+        ignore(winuser.CloseClipboard())
+        left
+    })
+}

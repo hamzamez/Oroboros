@@ -8,8 +8,7 @@ variadic of places "agree to b, refuse it now"; on a λ over a lent cell "refuse
 [0069](0069-an-observer-at-a-host-parameter.md), [0070](0070-a-header-is-the-callers-view-of-a-borrow.md),
 [0048](0048-a-host-writes-a-cell-through-a-reference.md), [0046](0046-a-variadic-call-is-its-declaration-applied-to-a-word.md).
 **Item 5 built** ([modes](../../gauntlet/results/modes-2026-11-29.md)), **items 2
-and 3** ([unwritten](../../gauntlet/results/unwritten-2026-11-29.md), [window](../../gauntlet/results/window-2026-11-29.md)), but
-`GlobalLock`'s, `kept`'s triple at a C struct ([keptstruct](../../gauntlet/results/keptstruct-2026-11-30.md)), and **item 6 as corrected** ([words](../../gauntlet/results/words-2026-11-30.md)): `nonempty` is
+and 3** ([unwritten](../../gauntlet/results/unwritten-2026-11-29.md), [window](../../gauntlet/results/window-2026-11-29.md); `GlobalLock`'s, [lock](../../gauntlet/results/lock-2026-12-22.md)), `kept`'s triple at a C struct ([keptstruct](../../gauntlet/results/keptstruct-2026-11-30.md)), and **item 6 as corrected** ([words](../../gauntlet/results/words-2026-11-30.md)): `nonempty` is
 gone, `comma_ok`, `inout` and `linear` stay ("Why not").
 **Item 3 corrected 2026-12-20** ([unzip](../../gauntlet/results/unzip-2026-12-20.md)): a window read in an arm is asked from its making,
 a printer keeps its order, and a handle read out of one is a value, whose use ends it as its owner's does.

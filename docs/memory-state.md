@@ -40,7 +40,7 @@ call reads of an object. A value of `Bytes(x)` or `Lookup(x, p)` is a read of x'
 | 0084 item 10, P3 | a handle a host type with equality, its failure a niche | **yes** (ADR 0146) |
 | 0084 item 11, P4 | a pointer the host keeps is a protocol of views (FindTextA) | **yes**, as `kept` ([keptstruct](../gauntlet/results/keptstruct-2026-11-30.md), `examples/native/find-win.oro`) |
 | 0084 item 12, P5 | a family indexed by a constant, one declaration per member | **yes** (ADR 0141) |
-| 0084 item 13, P6 | memory the host returns: owned, persistent, or **lent for an epoch** (`GlobalLock` to `GlobalUnlock`) | owned and persistent **yes**; the epoch **no** (trigger: a clipboard reader; hamza 2026-11-29: a formula on the declarations, ADR 0191 item 3) |
+| 0084 item 13, P6 | memory the host returns: owned, persistent, or **lent for an epoch** (`GlobalLock` to `GlobalUnlock`) | owned and persistent **yes**; the epoch **yes** ([lock](../gauntlet/results/lock-2026-12-22.md)) |
 | 0084 item 14 | a codec, a partial isomorphism; a record's layout a codec | layouts **yes** (6d); a product of codecs **no** (trigger) |
 | 0084 item 15 | shared and atomic views | **no**: concurrency's (ADR 0081) |
 
@@ -51,7 +51,7 @@ call reads of an object. A value of `Bytes(x)` or `Lookup(x, p)` is a read of x'
 | 0191 item 1 | the claims are 0084's formulas, `b ↦ _` taken and given; `linear`/`inout` are {x ↦ _} f {x′ ↦ _}, `kept` x ↦ _ taken and not given back | `x′ ↦ _` and `r ↦ _` **yes**, read by the loader (`emit/unwritten.go`); the words **not** desugared into them (as 2.1) |
 | 0191 item 2 | the default is the weakest claim: an impure call given an object answers a window; it may write any table it is given | **yes** |
 | **0191 item 3** | **a window ends at a call that can reach its owner, by the connection graph; an owner not new falls back to every impure call** | **yes for windows** ([conngraph](../gauntlet/results/conngraph-2026-12-21.md)); **not for an object's state** (§1) |
-| 0191 item 3 | `GlobalLock`'s view, taken back by `GlobalUnlock`, the end required once | **no** (P6's epoch) |
+| 0191 item 3 | `GlobalLock`'s view, taken back by `GlobalUnlock`, the end required once | **yes** ([lock](../gauntlet/results/lock-2026-12-22.md)) |
 | 0191 item 4 | a variadic of places, the mode on its list | **no**: none asked (hamza, 2026-11-29) |
 | 0191 item 5 | what a call is lent it owns separately, x ↦ v ∗ y ↦ w: a place lent once per call | **yes**, as a rule (no ∗ written) |
 | 0191 item 6 | `nonempty` gone; `inout` and `linear` one word, `comma_ok` gone | the first **yes**; the other two **withdrawn** 2026-11-30 (its "Why not", [words](../gauntlet/results/words-2026-11-30.md)): `t ∈ Array(V) inout` lends the place, `linear` the table's elements, and the set cannot say which |
@@ -103,7 +103,7 @@ the bisection's claim, s[r − 1] ≤ i < s[r], was not established as first wri
 ## 4. Not built, and nothing decided against it
 
 From not-built and the documents, every item of the memory model left: Option D's expansion of the binders into formulas, and ∗; 0191's graph for an object's state (the epochs); `self′ == self` of a host object; a lent object
-(`Buffered`); P6's epoch (`GlobalLock`); a segment moved out without a copy; the frame inside a program's own buffer (§5); a host function writing two tables; a product of codecs;
+(`Buffered`); a segment moved out without a copy; the frame inside a program's own buffer (§5); a host function writing two tables; a product of codecs;
 LLVM's attributes from the modes; a variadic of places; shared and atomic views; uninit as a typestate; the root region; a word moved out of a dying table; per-window state; a host object holding our code. Each has its trigger in
 not-built.md; the first and the epochs have none, being the decided form of what is built.
 

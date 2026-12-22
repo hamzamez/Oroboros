@@ -1,0 +1,79 @@
+// dsaverify sha1|sha256 PUB SIGNATURE < FILE: an old release's signature checked, by DSA, as `openssl dgst -sha1 -verify PUB -signature SIGNATURE`.
+// "ok" and status 0, "bad" and status 1; 2 for a usage, a file or a key it does not know. Nothing new should be signed so.
+//
+// A PROGRAM THAT NEEDS A PACKAGE: Go's crypto/dsa (targets/go/crypto/dsa.oro). THE ALGEBRA: a signature is a pair (r, s) of ℤ/q, and holds of a digest
+// z where the two exponentiations g^(z/s) · y^(r/s) mod p, then mod q, give r again. The digest is an element of ℤ/q by its first bytes, as
+// many as q has, which the caller takes: Go's Verify says so. PUB is a PEM file of a PKIX key; the signature is ASN.1's DER of the
+// pair, SEQUENCE { INTEGER r, INTEGER s }, each at most 33 bytes for a q of 256 bits, so every length is one byte.
+use go
+use go/os as gos
+use go/io
+use go/fmt
+use go/errors
+use go/math/big/Int as bi
+use go/crypto/dsa
+use go/crypto/dsa/PublicKey
+use go/crypto/dsa/Parameters
+use go/crypto/sha1
+use go/crypto/sha256
+use go/crypto/x509
+use go/encoding/pem
+use go/encoding/pem/Block
+use result
+
+set Bytes = Array(0..255)
+
+fn wrong(e) { ignore(fmt.Fprintln(gos.Stderr(), "dsaverify:", e)); 2 }
+
+fn key(file) {
+    try result.'ok(text) = gos.ReadFile(file) {
+        (b, rest) = pem.Decode(text)
+        case b {
+            'none -> result.'err(errors.New("the key's file has no PEM block"))
+            'some(p) -> try result.'ok(k) = x509.ParsePKIXPublicKey(Block.Bytes(p)) {
+                case go.as(go.Value, dsa.PublicKey)(k) { 'some(d) -> result.'ok(d); 'none -> result.'err(errors.New("the key is not DSA's")) }
+            }
+        }
+    }
+}
+
+// where the INTEGER at i ends: its tag 2, its length n below 128, and n bytes of a number not negative and not longer than it need be; -1 of none
+fn integer(b ∈ Bytes, i) (r ∈ Int) where 0 <= i && i <= 1024 && len(b) <= 1024 ensure r == -1 || i + 3 <= r && r <= len(b) {
+    if i + 3 > len(b) { -1 } else {
+        n = b[i + 1]
+        if b[i] != 2 || n < 1 || n > 127 || i + 2 + n > len(b) || b[i + 2] > 127 { -1 } else {
+            if n > 1 && b[i + 2] == 0 && b[i + 3] < 128 { -1 } else { i + 2 + n }
+        }
+    }
+}
+
+// the relation, false of what is no pair's DER
+fn holds(k, z ∈ Bytes, b ∈ Bytes) (Bool) {
+    if len(b) < 2 || len(b) > 1024 { false } else {
+        mid = integer(b, 2)
+        if b[0] != 48 || b[1] != len(b) - 2 || mid < 0 { false } else {
+            integer(b, mid) == len(b) && dsa.Verify(k, z, bi.SetBytes(b[4:mid]), bi.SetBytes(b[mid + 2:len(b)]))
+        }
+    }
+}
+
+fn checked(k, d ∈ Bytes, sig) {
+    q = (bi.BitLen(Parameters.Q(PublicKey.Parameters(k))) + 7) / 8
+    if holds(k, d[0 : if q < len(d) { q } else { len(d) }], sig) { ignore(fmt.Println("ok")); 0 } else { ignore(fmt.Println("bad")); 1 }
+}
+
+export fn main() {
+    av = gos.Args()
+    gos.Exit(if len(av) != 4 || go.`!=`(av[1], "sha1") && go.`!=`(av[1], "sha256") { wrong("usage: dsaverify sha1|sha256 PUB SIGNATURE < FILE") } else {
+        case key(av[2]) {
+            result.'err(e) -> wrong(e)
+            result.'ok(k) -> case gos.ReadFile(av[3]) {
+                result.'err(e) -> wrong(e)
+                result.'ok(s) -> {
+                    (m, r) = io.ReadAll(gos.Stdin())
+                    case r { result.'err(e) -> wrong(e); result.'ok(u) -> if go.`==`(av[1], "sha1") { checked(k, sha1.Sum(m), s) } else { checked(k, sha256.Sum256(m), s) } }
+                }
+            }
+        }
+    })
+}

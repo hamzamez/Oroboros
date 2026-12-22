@@ -1,0 +1,113 @@
+// letter: A FILE FOR ONE PERSON, whose public key anyone may have, as age or `gpg --encrypt`.
+//
+//   letter keygen NAME             NAME.key, to keep, and NAME.pub, to give, each a line of hexadecimal
+//   letter seal NAME.pub < FILE    enciphered for NAME, to standard output
+//   letter open NAME.key < SEALED  the file again
+//
+// A PROGRAM THAT NEEDS A PACKAGE: Go's crypto/hpke (targets/go/crypto/hpke.oro). THE ALGEBRA: the encapsulation at the front makes one state of the
+// two sides, and the i-th sealing opens only as the i-th, so pieces are neither moved, dropped nor given twice. A file of any length goes by
+// in pieces of 64 KiB, and THE LAST IS THE ONE THAT IS SHORT, empty if it must be, and says so in its associated data: a file cut at a piece's
+// end then ends in no last piece, and is refused. The key exchange is X25519 and ML-KEM-768 together, whole while either is.
+//
+// It does not say who sent it. Opening writes each piece as it is found whole, so what is written before a failure is a beginning of
+// the file and never another's bytes: read the status, 0, 1 for a file that is not whole and a failed read or write, 2 for a usage
+// or a key it does not know.
+use go
+use go/os as gos
+use go/io
+use go/bufio
+use go/bufio/Writer as Out
+use go/fmt
+use go/errors
+use go/strings
+use go/encoding/hex
+use go/crypto/hpke
+use go/crypto/hpke/KEM
+use go/crypto/hpke/PublicKey
+use go/crypto/hpke/PrivateKey
+use go/crypto/hpke/Sender
+use go/crypto/hpke/Recipient
+use result
+
+set Bytes = Array(0..255)
+piece = 65536
+tag = 16
+
+fn told(e) { ignore(fmt.Fprintln(gos.Stderr(), "letter:", e)) }
+fn wrong(e) { told(e); 2 }
+fn failed(e) { told(e); 1 }
+
+fn kem() { hpke.MLKEM768X25519() }
+fn info() { go.bytes_of_string("oroboros letter 1") }
+fn mark(last) { if last { go.bytes_of_string("last") } else { go.bytes_of_string("more") } }
+
+fn keygen(name) {
+    try result.'ok(k) = KEM.GenerateKey(kem()), result.'ok(b) = PrivateKey.Bytes(k), result.'ok(u) = put(name, ".key", b, 384) {
+        put(name, ".pub", PublicKey.Bytes(PrivateKey.PublicKey(k)), 420)
+    }
+}
+fn put(name, ext, b, mode) { gos.WriteFile(strings.Join(array { name, ext }, ""), go.bytes_of_string(strings.Join(array { hex.EncodeToString(b), "\n" }, "")), mode) }
+
+fn key(file) {
+    try result.'ok(t) = gos.ReadFile(file) {
+        (b, r) = hex.DecodeString(strings.TrimSpace(go.string_of_bytes(t)))
+        case r { result.'ok(u) -> result.'ok(b); result.'err(e) -> result.'err(e) }
+    }
+}
+
+// the next n bytes of the input, or what is left of it
+fn next(n) where 1 <= n && n <= piece + tag {
+    var b := array { 0 : i ∈ 0..n-1 }
+    (m, r) = io.ReadFull(gos.Stdin(), b)
+    e = case r { result.'ok(u) -> result.'ok(()); result.'err(e) -> if errors.Is(e, io.EOF()) || errors.Is(e, io.ErrUnexpectedEOF()) { result.'ok(()) } else { result.'err(e) } }
+    (b, m, e)
+}
+fn write(out, b ∈ Bytes) { (n, r) = Out.Write(out, b); ignore(n); case r { 'none -> result.'ok(()); 'some(e) -> result.'err(e) } }
+
+// every piece of the input, of n bytes and a last one shorter, through f, which has the count: a sender's Seal or a recipient's Open
+fn pieces(out, n, f) where 1 <= n && n <= piece + tag {
+    loop done = false {
+        done -> 0
+        else -> {
+            (b, m, r) = next(n)
+            w = try result.'ok(u) = r, result.'ok(c) = f(mark(m < n), b[0:m]) { write(out, c) }
+            case w { result.'err(e) -> failed(e); result.'ok(u) -> again(m < n) }
+        }
+    }
+}
+
+fn sender(k) { try result.'ok(p) = KEM.NewPublicKey(kem(), k) { hpke.NewSender(p, hpke.HKDFSHA256(), hpke.ChaCha20Poly1305(), info()) } }
+fn seal(k, out) {
+    case sender(k) {
+        result.'err(e) -> wrong(e)
+        result.'ok(m) -> { (enc, s) = m; case write(out, enc) { result.'err(e) -> failed(e); result.'ok(u) -> pieces(out, piece, fn(ad, b) { Sender.Seal(s, ad, b) }) } }
+    }
+}
+
+// the encapsulation of this suite is 1,120 bytes: ML-KEM-768's 1,088 and X25519's 32
+fn recipient(p) {
+    (enc, m, r) = next(1120)
+    try result.'ok(u) = r { hpke.NewRecipient(enc[0:m], p, hpke.HKDFSHA256(), hpke.ChaCha20Poly1305(), info()) }
+}
+fn open(k, out) {
+    case KEM.NewPrivateKey(kem(), k) {
+        result.'err(e) -> wrong(e)
+        result.'ok(p) -> case recipient(p) { result.'err(e) -> failed(e); result.'ok(s) -> pieces(out, piece + tag, fn(ad, b) { Recipient.Open(s, ad, b) }) }
+    }
+}
+
+export fn main() {
+    av = gos.Args()
+    gos.Exit(case {
+        len(av) == 3 && go.`==`(av[1], "keygen") -> case keygen(av[2]) { result.'ok(u) -> 0; result.'err(e) -> failed(e) }
+        len(av) == 3 && (go.`==`(av[1], "seal") || go.`==`(av[1], "open")) -> case key(av[2]) {
+            result.'err(e) -> wrong(e)
+            result.'ok(k) -> {
+                out = bufio.NewWriter(gos.Stdout())
+                status = if go.`==`(av[1], "seal") { seal(k, out) } else { open(k, out) }
+                case Out.Flush(out) { result.'err(e) -> failed(e); result.'ok(u) -> status }
+            }
+        }
+        else -> { ignore(fmt.Fprintln(gos.Stderr(), "usage: letter keygen NAME | seal NAME.pub < FILE | open NAME.key < SEALED")); 2 }
+    })
+}

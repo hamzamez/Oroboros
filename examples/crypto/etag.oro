@@ -1,0 +1,74 @@
+// etag [PART] < FILE: THE NAME AN OBJECT STORE GIVES A FILE, its ETag, to tell without a download whether the store's copy is the file.
+//
+// Of a file sent whole it is the MD5 of its bytes. Of one sent in parts of PART bytes (8 MiB where none is given) it is the MD5 of the
+// parts' MD5s, one after another, and "-" and their number: S3's rule, and its imitators'. A file of one part or none is sent whole.
+//
+// A PROGRAM THAT NEEDS A PACKAGE: Go's crypto/fips140 (targets/go/crypto/fips140.oro). A machine may be set to refuse every algorithm NIST does not
+// approve, GODEBUG=fips140=only, and MD5 is one. Here it names bytes and guards nothing, which is what WithoutEnforcement is for: the
+// digests alone are taken in it, and the rest of the program stays under the machine's rule. THE ALGEBRA: h of a word is one function, and
+// the store's name a composition of it, h(h(p₀) ++ … ++ h(pₙ₋₁)), so it is no function of the bytes alone but of how they were cut. A digest
+// is an action on a state (targets/go/hash.oro), so neither a part nor the list of digests is held: a file of any length goes by.
+use go
+use go/os as gos
+use go/io
+use go/fmt
+use go/hash/Hash
+use go/strconv
+use go/errors
+use go/encoding/hex
+use go/crypto/md5
+use go/crypto/fips140
+use result
+
+fn failed(e, status) { ignore(fmt.Fprintln(gos.Stderr(), "etag:", e)); status }
+fn sum(h) {
+    var s := array { 0 : i ∈ 0..15 }
+    ignore(fips140.WithoutEnforcement(fn() {
+        d = { var b := array { }; Hash.Sum(h, b); b }
+        loop i = 0 { i >= 16 || i >= len(d) -> (); else -> { s[i] := d[i]; again(i + 1) } }
+    }))
+    s
+}
+
+// the next n bytes of the input, or what is left of it, into h: how many they were, and what went wrong
+fn part(h, n) where n >= 1 {
+    var m := 0
+    var bad := 'none
+    ignore(fips140.WithoutEnforcement(fn() {
+        (c, r) = io.CopyN(h, gos.Stdin(), n)
+        m := c
+        case r { result.'ok(u) -> (); result.'err(e) -> if errors.Is(e, io.EOF()) { () } else { bad := 'some(e) } }
+    }))
+    (m, bad)
+}
+
+fn etag(n) where n >= 1 {
+    all = md5.New()
+    loop k = 0, last = sum(md5.New()) {
+        k > 10000 -> failed("more than 10,000 parts, which a store does not take", 1)
+        else -> {
+            h = md5.New()
+            (m, bad) = part(h, n)
+            case bad {
+                'some(e) -> failed(e, 1)
+                'none -> if m == 0 {
+                    ignore(if k <= 1 { fmt.Println(hex.EncodeToString(last)) } else { fmt.Printf("%s-%d\n", hex.EncodeToString(sum(all)), k) })
+                    0
+                } else {
+                    d = sum(h)
+                    ignore(fips140.WithoutEnforcement(fn() { (c, r) = Hash.Write(all, d); ignore(c); ignore(r) }))
+                    again(k + 1, d)
+                }
+            }
+        }
+    }
+}
+
+export fn main() {
+    av = gos.Args()
+    (n, r) = if len(av) == 2 { strconv.Atoi(av[1]) } else { (8388608, result.'ok(())) }
+    gos.Exit(if len(av) > 2 { ignore(r); failed("usage: etag [PART] < FILE", 2) } else { case r {
+        result.'err(e) -> failed(e, 2)
+        result.'ok(u) -> if n < 1 { failed("a part is 1 byte or more", 2) } else { etag(n) }
+    } })
+}

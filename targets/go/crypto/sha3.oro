@@ -16,29 +16,33 @@
 // prefix of SumSHAKE(d, m) for n <= m. cSHAKE adds a function name and a
 // customization string to the domain.
 //
-// WHAT IS NOT DECLARED: Clone (a hash.Cloner, hash.oro's), and the Binary
-// marshalling of a sponge's state.
+// THE STATE IS A VALUE TOO: MarshalBinary writes it, and UnmarshalBinary
+// puts it back into a digest of the same kind, refusing another's, so a digest
+// of x is taken up again another day and written y sums as x ++ y.
+//
+// WHAT IS NOT DECLARED: SHA3's Clone, which answers a hash.Cloner, a set of
+// targets/go/hash.oro's that is not there.
 module go/crypto/sha3 {
     use result
     use go/hash
     pub set SHA3 = host "*sha3.SHA3"
     pub set SHAKE = host "*sha3.SHAKE"
-    pub fn Sum224(data ∈ Array(0..255)) (r ∈ Array(0..255)) pure ensure len(r) == 28 {
+    pub fn Sum224(data ∈ Array(0..255)) (r ∈ Array(0..255)) pure ensure len(r) == 28 && r ↦ _ {
         host expr "sha3.Sum224(${data})" import "crypto/sha3"
     }
-    pub fn Sum256(data ∈ Array(0..255)) (r ∈ Array(0..255)) pure ensure len(r) == 32 {
+    pub fn Sum256(data ∈ Array(0..255)) (r ∈ Array(0..255)) pure ensure len(r) == 32 && r ↦ _ {
         host expr "sha3.Sum256(${data})" import "crypto/sha3"
     }
-    pub fn Sum384(data ∈ Array(0..255)) (r ∈ Array(0..255)) pure ensure len(r) == 48 {
+    pub fn Sum384(data ∈ Array(0..255)) (r ∈ Array(0..255)) pure ensure len(r) == 48 && r ↦ _ {
         host expr "sha3.Sum384(${data})" import "crypto/sha3"
     }
-    pub fn Sum512(data ∈ Array(0..255)) (r ∈ Array(0..255)) pure ensure len(r) == 64 {
+    pub fn Sum512(data ∈ Array(0..255)) (r ∈ Array(0..255)) pure ensure len(r) == 64 && r ↦ _ {
         host expr "sha3.Sum512(${data})" import "crypto/sha3"
     }
-    pub fn SumSHAKE128(data ∈ Array(0..255), length ∈ Word) (r ∈ Array(0..255)) pure where length >= 0 ensure len(r) == length {
+    pub fn SumSHAKE128(data ∈ Array(0..255), length ∈ Word) (r ∈ Array(0..255)) pure where length >= 0 ensure len(r) == length && r ↦ _ {
         host expr "sha3.SumSHAKE128(${data}, ${length})" import "crypto/sha3"
     }
-    pub fn SumSHAKE256(data ∈ Array(0..255), length ∈ Word) (r ∈ Array(0..255)) pure where length >= 0 ensure len(r) == length {
+    pub fn SumSHAKE256(data ∈ Array(0..255), length ∈ Word) (r ∈ Array(0..255)) pure where length >= 0 ensure len(r) == length && r ↦ _ {
         host expr "sha3.SumSHAKE256(${data}, ${length})" import "crypto/sha3"
     }
     pub fn New224() (SHA3) { host expr "sha3.New224()" import "crypto/sha3" }
@@ -54,28 +58,44 @@ module go/crypto/sha3 {
 
     module SHA3 {
         use result
-        pub fn Write(self ∈ SHA3, p ∈ Array(0..255)) (n ∈ 0..2^63-1, r ∈ result.Result((), error)) ensure n == len(p) {
-            host expr "${self}.Write(${p})" import "crypto/sha3"
+        pub fn Write(self ∈ SHA3, p ∈ Array(0..255)) (n ∈ 0..2^63-1, r ∈ result.Result((), error)) ensure n == len(p) && p' == p && p' ↦ _ {
+            host expr "${self}.Write(${p})"
         }
         pub fn Sum(self ∈ SHA3, b ∈ Array(0..255) linear) (b' ∈ Array(0..255) linear) ensure len(b') >= len(b) {
-            host expr "${self}.Sum(${b})" import "crypto/sha3"
+            host expr "${self}.Sum(${b})"
         }
-        pub fn Reset(self ∈ SHA3) (SHA3) { host stmt "${self}.Reset()" import "crypto/sha3" }
-        pub fn Size(self ∈ SHA3) (0..2^63-1) pure { host expr "${self}.Size()" import "crypto/sha3" }
-        pub fn BlockSize(self ∈ SHA3) (0..2^63-1) pure { host expr "${self}.BlockSize()" import "crypto/sha3" }
+        pub fn Reset(self ∈ SHA3) (SHA3) { host stmt "${self}.Reset()" }
+        pub fn Size(self ∈ SHA3) (0..2^63-1) pure { host expr "${self}.Size()" }
+        pub fn BlockSize(self ∈ SHA3) (0..2^63-1) pure { host expr "${self}.BlockSize()" }
+        // b' = b ++ the state's encoding
+        pub fn AppendBinary(self ∈ SHA3, b ∈ Array(0..255) linear) (b' ∈ Array(0..255) linear, r ∈ result.Result((), error)) {
+            host expr "${self}.AppendBinary(${b})"
+        }
+        pub fn MarshalBinary(self ∈ SHA3) (r ∈ result.Result(Array(0..255), error)) pure ensure r ↦ _ { host expr "${self}.MarshalBinary()" }
+        pub fn UnmarshalBinary(self ∈ SHA3, data ∈ Array(0..255)) (result.Result((), error)) ensure data' == data && data' ↦ _ {
+            host expr "${self}.UnmarshalBinary(${data})"
+        }
     }
     module SHAKE {
         use result
-        pub fn Write(self ∈ SHAKE, p ∈ Array(0..255)) (n ∈ 0..2^63-1, r ∈ result.Result((), error)) ensure n == len(p) && p' == p {
-            host expr "${self}.Write(${p})" import "crypto/sha3"
+        pub fn Write(self ∈ SHAKE, p ∈ Array(0..255)) (n ∈ 0..2^63-1, r ∈ result.Result((), error)) ensure n == len(p) && p' == p && p' ↦ _ {
+            host expr "${self}.Write(${p})"
         }
         // The extendable output: len p more bytes of the stream, never an error.
         pub fn Read(self ∈ SHAKE, p ∈ Array(0..255) linear) (n ∈ 0..2^63-1, r ∈ result.Result((), error))
                 ensure n <= len(p') && len(p') == len(p) {
-            host expr "${self}.Read(${p})" import "crypto/sha3"
+            host expr "${self}.Read(${p})"
         }
-        pub fn Reset(self ∈ SHAKE) (SHAKE) { host stmt "${self}.Reset()" import "crypto/sha3" }
-        pub fn BlockSize(self ∈ SHAKE) (0..2^63-1) pure { host expr "${self}.BlockSize()" import "crypto/sha3" }
+        pub fn Reset(self ∈ SHAKE) (SHAKE) { host stmt "${self}.Reset()" }
+        pub fn BlockSize(self ∈ SHAKE) (0..2^63-1) pure { host expr "${self}.BlockSize()" }
+        // b' = b ++ the state's encoding
+        pub fn AppendBinary(self ∈ SHAKE, b ∈ Array(0..255) linear) (b' ∈ Array(0..255) linear, r ∈ result.Result((), error)) {
+            host expr "${self}.AppendBinary(${b})"
+        }
+        pub fn MarshalBinary(self ∈ SHAKE) (r ∈ result.Result(Array(0..255), error)) pure ensure r ↦ _ { host expr "${self}.MarshalBinary()" }
+        pub fn UnmarshalBinary(self ∈ SHAKE, data ∈ Array(0..255)) (result.Result((), error)) ensure data' == data && data' ↦ _ {
+            host expr "${self}.UnmarshalBinary(${data})"
+        }
     }
     // SHA3 implements hash.Hash, and the edge is not declared: the view check
     // compares Reset's result, the receiver handed on, which is SHA3 here and

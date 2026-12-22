@@ -1,0 +1,83 @@
+// crypto/x509/pkix, DECLARED BY HAND. Read off src/crypto/x509/pkix in the Go 1.27 toolchain (RFC 5280).
+//
+// THE ALGEBRA. A DISTINGUISHED NAME is a sequence of sets of (type, value) pairs, RDNSequence, and Name its projection on the types a program
+// reads: a list for a type that repeats, a text for one that does not, and the whole in Names. ToRDNSequence is the way back, of the fields
+// and of ExtraNames, never of Names, so Fill ∘ To is the identity on the fields, and To ∘ Fill forgets how a sequence was grouped.
+// String is RFC 2253's text, the sequence read from its end.
+//
+// The rest are ASN.1's structures by their fields, what x509 gives and takes: an extension, a revoked certificate, and the older revocation
+// list, whose every use Go gives to x509.RevocationList.
+//
+// WHAT IS NOT DECLARED is what waits for encoding/asn1, which another package declares: every field and literal over its ObjectIdentifier,
+// RawValue, BitString or RawContent, so an attribute and an extension are read by their values and made by no program, and
+// AlgorithmIdentifier is a set with no operation.
+module go/crypto/x509/pkix {
+    pub set Name = host "pkix.Name"
+    pub set AttributeTypeAndValue = host "pkix.AttributeTypeAndValue"
+    pub set AttributeTypeAndValueSET = host "pkix.AttributeTypeAndValueSET"
+    pub set AlgorithmIdentifier = host "pkix.AlgorithmIdentifier"
+    pub set Extension = host "pkix.Extension"
+    pub set RDNSequence = host "pkix.RDNSequence"
+    pub set RelativeDistinguishedNameSET = Array(AttributeTypeAndValue)
+    pub set RevokedCertificate = host "pkix.RevokedCertificate"
+    pub set CertificateList = host "*pkix.CertificateList"
+    pub set TBSCertificateList = host "pkix.TBSCertificateList"
+    module Name {
+        // every field; Names is read by nothing that marshals
+        pub fn of(commonName ∈ bytestring, country ∈ Array(bytestring), locality ∈ Array(bytestring), organization ∈ Array(bytestring), organizationalUnit ∈ Array(bytestring), postalCode ∈ Array(bytestring), province ∈ Array(bytestring), serialNumber ∈ bytestring, streetAddress ∈ Array(bytestring)) (Name) ensure country' == country && locality' == locality && organization' == organization && organizationalUnit' == organizationalUnit && postalCode' == postalCode && province' == province && streetAddress' == streetAddress {
+            host expr "pkix.Name{CommonName: ${commonName}, Country: ${country}, Locality: ${locality}, Organization: ${organization}, OrganizationalUnit: ${organizationalUnit}, PostalCode: ${postalCode}, Province: ${province}, SerialNumber: ${serialNumber}, StreetAddress: ${streetAddress}}" import "crypto/x509/pkix"
+        }
+        pub fn CommonName(self ∈ Name) (bytestring) pure { host expr "${self}.CommonName" }
+        pub fn Country(self ∈ Name) (Array(bytestring)) pure { host expr "${self}.Country" }
+        pub fn ExtraNames(self ∈ Name) (Array(AttributeTypeAndValue)) pure { host expr "${self}.ExtraNames" }
+        pub fn Locality(self ∈ Name) (Array(bytestring)) pure { host expr "${self}.Locality" }
+        pub fn Names(self ∈ Name) (Array(AttributeTypeAndValue)) pure { host expr "${self}.Names" }
+        pub fn Organization(self ∈ Name) (Array(bytestring)) pure { host expr "${self}.Organization" }
+        pub fn OrganizationalUnit(self ∈ Name) (Array(bytestring)) pure { host expr "${self}.OrganizationalUnit" }
+        pub fn PostalCode(self ∈ Name) (Array(bytestring)) pure { host expr "${self}.PostalCode" }
+        pub fn Province(self ∈ Name) (Array(bytestring)) pure { host expr "${self}.Province" }
+        pub fn SerialNumber(self ∈ Name) (bytestring) pure { host expr "${self}.SerialNumber" }
+        pub fn StreetAddress(self ∈ Name) (Array(bytestring)) pure { host expr "${self}.StreetAddress" }
+        pub fn String(self ∈ Name) (bytestring) pure { host expr "${self}.String()" }
+        // the name with a sequence's attributes added to it, Go's FillFromRDNSequence, which writes them into a name; a name is a value here
+        pub fn filled(self ∈ Name, rdns ∈ RDNSequence) (Name) pure { host expr "func() pkix.Name { n, s := ${self}, ${rdns}; n.FillFromRDNSequence(&s); return n }()" import "crypto/x509/pkix" }
+        pub fn ToRDNSequence(self ∈ Name) (RDNSequence) pure { host expr "${self}.ToRDNSequence()" }
+    }
+    module RDNSequence {
+        pub fn String(self ∈ RDNSequence) (bytestring) pure { host expr "${self}.String()" }
+        // its sets, in order
+        pub fn sets(self ∈ RDNSequence) (Array(Array(AttributeTypeAndValue))) pure { host expr "func() (r [][]pkix.AttributeTypeAndValue) { for _, s := range ${self} { r = append(r, s) }; return }()" import "crypto/x509/pkix" }
+    }
+    module AttributeTypeAndValue {
+        // a text for a string type, and otherwise what encoding/asn1 makes of the value; Go's nil for NULL
+        pub fn Value(self ∈ AttributeTypeAndValue) (go.Value) pure { host expr "${self}.Value" }
+    }
+    module AttributeTypeAndValueSET {
+        pub fn Value(self ∈ AttributeTypeAndValueSET) (Array(Array(AttributeTypeAndValue))) pure { host expr "${self}.Value" }
+    }
+    module Extension {
+        pub fn Critical(self ∈ Extension) (Bool) pure { host expr "${self}.Critical" }
+        pub fn Value(self ∈ Extension) (Array(0..255)) pure { host expr "${self}.Value" }
+    }
+    module RevokedCertificate {
+        pub fn new(extensions ∈ Array(Extension), revocationTime ∈ `go/time`.Time, serialNumber ∈ big) (RevokedCertificate) ensure extensions' == extensions { host expr "(pkix.RevokedCertificate{Extensions: ${extensions}, RevocationTime: ${revocationTime}, SerialNumber: ${serialNumber}})" import "crypto/x509/pkix" }
+        pub fn SerialNumber(self ∈ RevokedCertificate) (big) pure { host expr "${self}.SerialNumber" }
+        pub fn RevocationTime(self ∈ RevokedCertificate) (`go/time`.Time) pure { host expr "${self}.RevocationTime" }
+        pub fn Extensions(self ∈ RevokedCertificate) (Array(Extension)) pure { host expr "${self}.Extensions" }
+    }
+    module CertificateList {
+        // whether its next update is past at the time given
+        pub fn HasExpired(self ∈ CertificateList, now ∈ `go/time`.Time) (Bool) pure { host expr "${self}.HasExpired(${now})" }
+        pub fn TBSCertList(self ∈ CertificateList) (TBSCertificateList) pure { host expr "${self}.TBSCertList" }
+        pub fn SignatureAlgorithm(self ∈ CertificateList) (AlgorithmIdentifier) pure { host expr "${self}.SignatureAlgorithm" }
+    }
+    module TBSCertificateList {
+        pub fn Version(self ∈ TBSCertificateList) (Word) pure { host expr "${self}.Version" }
+        pub fn Signature(self ∈ TBSCertificateList) (AlgorithmIdentifier) pure { host expr "${self}.Signature" }
+        pub fn Issuer(self ∈ TBSCertificateList) (RDNSequence) pure { host expr "${self}.Issuer" }
+        pub fn ThisUpdate(self ∈ TBSCertificateList) (`go/time`.Time) pure { host expr "${self}.ThisUpdate" }
+        pub fn NextUpdate(self ∈ TBSCertificateList) (`go/time`.Time) pure { host expr "${self}.NextUpdate" }
+        pub fn RevokedCertificates(self ∈ TBSCertificateList) (Array(RevokedCertificate)) pure { host expr "${self}.RevokedCertificates" }
+        pub fn Extensions(self ∈ TBSCertificateList) (Array(Extension)) pure { host expr "${self}.Extensions" }
+    }
+}

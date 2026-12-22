@@ -1,4 +1,4 @@
-// crypto/mlkem, DECLARED BY HAND, the whole package but its crypto interface. Read off src/crypto/mlkem/mlkem.go and
+// crypto/mlkem, DECLARED BY HAND, the whole package. Read off src/crypto/mlkem/mlkem.go and
 // src/crypto/internal/fips140/mlkem in the Go 1.27 toolchain (FIPS 203).
 //
 // THE ALGEBRA. A key encapsulation is two maps over a pair of keys. ENCAPSULATE, from the public one, draws a message m and gives a shared
@@ -13,7 +13,7 @@
 //
 // Generate and Encapsulate read the system's randomness, so neither is pure.
 //
-// WHAT IS NOT DECLARED: Encapsulator, EncapsulationKey again at the crypto package's interface.
+// Each decapsulation key is a crypto.Decapsulator and each encapsulation key a crypto.Encapsulator, what crypto/hpke takes.
 module go/crypto/mlkem {
     use result
     pub set DecapsulationKey768 = host "*mlkem.DecapsulationKey768"
@@ -40,6 +40,7 @@ module go/crypto/mlkem {
             host expr "${self}.Decapsulate(${ciphertext})"
         }
         pub fn EncapsulationKey(self ∈ DecapsulationKey768) (EncapsulationKey768) pure { host expr "${self}.EncapsulationKey()" }
+        pub fn Encapsulator(self ∈ DecapsulationKey768) (`go/crypto`.Encapsulator) pure { host expr "${self}.Encapsulator()" }
     }
     module EncapsulationKey768 {
         pub fn Bytes(self ∈ EncapsulationKey768) (r ∈ Array(0..255)) pure ensure len(r) == 1184 && r ↦ _ { host expr "${self}.Bytes()" }
@@ -66,6 +67,7 @@ module go/crypto/mlkem {
             host expr "${self}.Decapsulate(${ciphertext})"
         }
         pub fn EncapsulationKey(self ∈ DecapsulationKey1024) (EncapsulationKey1024) pure { host expr "${self}.EncapsulationKey()" }
+        pub fn Encapsulator(self ∈ DecapsulationKey1024) (`go/crypto`.Encapsulator) pure { host expr "${self}.Encapsulator()" }
     }
     module EncapsulationKey1024 {
         pub fn Bytes(self ∈ EncapsulationKey1024) (r ∈ Array(0..255)) pure ensure len(r) == 1568 && r ↦ _ { host expr "${self}.Bytes()" }
@@ -75,3 +77,7 @@ module go/crypto/mlkem {
         }
     }
 }
+axiom `go/crypto/mlkem`.DecapsulationKey768 ⊆ `go/crypto`.Decapsulator
+axiom `go/crypto/mlkem`.EncapsulationKey768 ⊆ `go/crypto`.Encapsulator
+axiom `go/crypto/mlkem`.DecapsulationKey1024 ⊆ `go/crypto`.Decapsulator
+axiom `go/crypto/mlkem`.EncapsulationKey1024 ⊆ `go/crypto`.Encapsulator

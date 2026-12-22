@@ -1,0 +1,76 @@
+// seal: A FILE KEPT SECRET AND WHOLE under a key, by AES-256 in Galois/Counter Mode.
+//
+//   seal key > KEYFILE               a new key, 32 random bytes in hexadecimal
+//   seal shut KEYFILE < FILE         FILE enciphered and authenticated, to standard output
+//   seal open KEYFILE < SEALED       what was sealed; status 1 and nothing written where a byte of it was changed
+//
+// A PROGRAM THAT NEEDS PACKAGES: Go's crypto/aes, crypto/cipher and crypto/rand (targets/go). THE ALGEBRA: an AEAD's Open is Seal's left inverse
+// and fails off its image (targets/go/crypto/cipher.oro), which holds while no nonce is used twice under a key. The nonce is drawn by
+// Seal itself and stands before the ciphertext, so no program can repeat one by mistake: 2³² files under a key leave two alike
+// with probability 2⁻³³. The associated data names the format, so what another program sealed under the same key is not a file here.
+// Nothing is written before the tag is checked. Status 2 for a usage it does not know and a file that is no key.
+use go
+use go/os as gos
+use go/io
+use go/fmt
+use go/strings
+use go/encoding/hex
+use go/crypto/aes
+use go/crypto/cipher
+use go/crypto/cipher/AEAD
+use go/crypto/rand
+use result
+
+set Bytes = Array(0..255)
+
+fn wrong(e) { ignore(fmt.Fprintln(gos.Stderr(), "seal:", e)); 2 }
+fn failed(e) { ignore(fmt.Fprintln(gos.Stderr(), "seal:", e)); 1 }
+
+// rand.Read fills its buffer or ends the program: it has no error to answer
+fn key() {
+    k = { var b := array { 0 : i ∈ 0..31 }; (n, r) = rand.Read(b); ignore(n); ignore(r); b }
+    ignore(fmt.Println(hex.EncodeToString(k)))
+    0
+}
+
+// a file's key: hexadecimal, 32 bytes and no other number
+fn key_of(file) {
+    try result.'ok(text) = gos.ReadFile(file) {
+        (k, r) = hex.DecodeString(strings.TrimSpace(go.string_of_bytes(text)))
+        case r {
+            result.'err(e) -> result.'err(e)
+            result.'ok(u) -> if len(k) == 32 { result.'ok(k) } else { result.'err(fmt.Errorf("%s: a key of %d bytes and not 32", file, len(k))) }
+        }
+    }
+}
+// AES-256 in GCM under it, the nonces the mode's own
+fn sealer(file) { try result.'ok(k) = key_of(file), result.'ok(b) = aes.NewCipher(k) { cipher.NewGCMWithRandomNonce(b) } }
+
+fn put(b) { (n, r) = io.WriteString(gos.Stdout(), go.string_of_bytes(b)); ignore(n); case r { result.'ok(u) -> 0; result.'err(e) -> failed(e) } }
+fn format() { go.bytes_of_string("oroboros seal 1") }
+fn no_nonce() (Bytes) { array { } }
+
+fn shut(a, text ∈ Bytes) {
+    if AEAD.NonceSize(a) != 0 { wrong("a mode that wants a nonce") } else { put({ var out := array { }; AEAD.Seal(a, out, no_nonce(), text, format()); out }) }
+}
+fn open(a, text ∈ Bytes) {
+    if AEAD.NonceSize(a) != 0 { wrong("a mode that wants a nonce") } else {
+        (plain, r) = { var out := array { }; r = AEAD.Open(a, out, no_nonce(), text, format()); (out, r) }
+        case r { result.'err(e) -> failed(e); result.'ok(u) -> put(plain) }
+    }
+}
+
+export fn main() {
+    av = gos.Args()
+    gos.Exit(case {
+        len(av) == 2 && go.`==`(av[1], "key") -> key()
+        len(av) == 3 && (go.`==`(av[1], "shut") || go.`==`(av[1], "open")) -> case sealer(av[2]) {
+            result.'err(e) -> wrong(e)
+            result.'ok(a) -> {
+                (text, r) = io.ReadAll(gos.Stdin())
+                case r { result.'err(e) -> failed(e); result.'ok(u) -> if go.`==`(av[1], "shut") { shut(a, text) } else { open(a, text) } }
+            }
+        }
+        else -> { ignore(fmt.Fprintln(gos.Stderr(), "usage: seal key > KEYFILE | seal shut KEYFILE < FILE | seal open KEYFILE < SEALED")); 2 }
+    })
+}

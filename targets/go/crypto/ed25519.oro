@@ -1,4 +1,4 @@
-// crypto/ed25519, DECLARED BY HAND, in part. Read off src/crypto/ed25519 in the Go 1.27 toolchain (RFC 8032).
+// crypto/ed25519, DECLARED BY HAND, the whole package. Read off src/crypto/ed25519 in the Go 1.27 toolchain (RFC 8032).
 //
 // THE ALGEBRA. A signature scheme is a relation: Verify(pk, m, σ) holds of σ = Sign(sk, m) for sk's public key pk, and for a
 // forgery only with negligible probability. Ed25519's signatures are DETERMINISTIC, a function of (sk, m), so a test vector
@@ -7,34 +7,85 @@
 // assigning between it and []T, so the declarations take and answer tables, each length a claim (a seed of 32, a private key
 // of 64, a signature of 64); the hand check reads the manifest's `type PrivateKey []uint8` (namedtable-2026-12-10).
 //
-// PrivateKey's Seed is
-// the named type's method, its receiver the table converted, `ed25519.PrivateKey(t).Seed()`.
+// A method of the named type has its receiver the table converted, `ed25519.PrivateKey(t).Seed()`.
 //
-// WHAT IS NOT DECLARED: GenerateKey (a key from a random source), the crypto.Signer method and the Options of Ed25519ph and
-// Ed25519ctx, Equal and Public (answering the crypto package's interfaces), until a program needs them.
+// As a VALUE OF AN INTERFACE a key is its named type and no table: Public and Private are the host's types, PublicOf and PrivateOf the
+// conversions in, and Bytes the one out. Private is a crypto.Signer, and Public what go.as asks a crypto.PublicKey for.
+//
+// THE VARIANTS (RFC 8032 §5.1) are one relation each, told apart by the options: hash 0 and no context, Ed25519 of the message; hash 0
+// and a context, Ed25519ctx; SHA-512 and a context or none, Ed25519ph of the message's digest. A context is at most 255 bytes. A signature
+// of one variant or context verifies under no other.
+//
 module go/crypto/ed25519 {
+    use result
     pub PublicKeySize ∈ set { 32 } = host "ed25519.PublicKeySize" import "crypto/ed25519"
     pub PrivateKeySize ∈ set { 64 } = host "ed25519.PrivateKeySize" import "crypto/ed25519"
     pub SignatureSize ∈ set { 64 } = host "ed25519.SignatureSize" import "crypto/ed25519"
     pub SeedSize ∈ set { 32 } = host "ed25519.SeedSize" import "crypto/ed25519"
+    pub set Public = host "ed25519.PublicKey"
+    pub set Private = host "ed25519.PrivateKey"
+    pub set Options = host "*ed25519.Options"
+    pub fn PublicOf(k ∈ Array(0..255)) (Public) pure where len(k) == 32 { host expr "ed25519.PublicKey(${k})" import "crypto/ed25519" }
+    pub fn PrivateOf(k ∈ Array(0..255)) (Private) pure where len(k) == 64 { host expr "ed25519.PrivateKey(${k})" import "crypto/ed25519" }
     // a named []byte is the table as values
     pub set PublicKey = Array(0..255)
     pub set PrivateKey = Array(0..255)
-    pub fn NewKeyFromSeed(seed ∈ Array(0..255)) (r ∈ Array(0..255)) pure where len(seed) == 32 ensure len(r) == 64 && seed' ↦ _ {
+    pub fn NewKeyFromSeed(seed ∈ Array(0..255)) (r ∈ Array(0..255)) pure where len(seed) == 32 ensure len(r) == 64 && r ↦ _ && seed' ↦ _ {
         host expr "ed25519.NewKeyFromSeed(${seed})" import "crypto/ed25519"
     }
     pub fn Sign(priv ∈ Array(0..255), message ∈ Array(0..255)) (r ∈ Array(0..255)) pure where len(priv) == 64
-            ensure len(r) == 64 && priv' ↦ _ && message' ↦ _ {
+            ensure len(r) == 64 && r ↦ _ && priv' ↦ _ && message' ↦ _ {
         host expr "ed25519.Sign(${priv}, ${message})" import "crypto/ed25519"
     }
     pub fn Verify(pub ∈ Array(0..255), message ∈ Array(0..255), sig ∈ Array(0..255)) (Bool) pure where len(pub) == 32 {
         host expr "ed25519.Verify(${pub}, ${message}, ${sig})" import "crypto/ed25519"
     }
+    // a fresh pair, of 32 and 64 bytes where it did not fail
+    pub fn GenerateKey(random ∈ `go/io`.Reader) (public ∈ Array(0..255), private ∈ Array(0..255), e ∈ result.Result((), error)) ensure public ↦ _ && private ↦ _ {
+        host expr "ed25519.GenerateKey(${random})" import "crypto/ed25519"
+    }
+    pub fn VerifyWithOptions(pub ∈ Array(0..255), message ∈ Array(0..255), sig ∈ Array(0..255), opts ∈ Options) (result.Result((), error)) pure where len(pub) == 32
+            ensure pub' ↦ _ && message' ↦ _ && sig' ↦ _ {
+        host expr "ed25519.VerifyWithOptions(${pub}, ${message}, ${sig}, ${opts})" import "crypto/ed25519"
+    }
+    module Options {
+        pub fn new(context ∈ bytestring, hash ∈ `go/crypto`.Hash) (Options) pure { host expr "(&ed25519.Options{Context: ${context}, Hash: ${hash}})" import "crypto/ed25519" }
+        pub fn Hash(self ∈ Options) (`go/crypto`.Hash) pure { host expr "${self}.Hash" }
+        pub fn Context(self ∈ Options) (bytestring) pure { host expr "${self}.Context" }
+        pub fn HashFunc(self ∈ Options) (`go/crypto`.Hash) pure { host expr "${self}.HashFunc()" }
+    }
+    module PublicKey {
+        pub fn Equal(self ∈ Array(0..255), x ∈ `go/crypto`.PublicKey) (Bool) pure { host expr "ed25519.PublicKey(${self}).Equal(${x})" import "crypto/ed25519" }
+    }
     module PrivateKey {
+        use result
         // the seed, s of NewKeyFromSeed(s): the key's first 32 bytes, a copy
         pub fn Seed(self ∈ Array(0..255)) (r ∈ Array(0..255)) pure where len(self) == 64 ensure len(r) == 32 && self' ↦ _ && r ↦ _ {
             host expr "ed25519.PrivateKey(${self}).Seed()" import "crypto/ed25519"
         }
+        // the key's last 32 bytes, an ed25519.PublicKey, Public here
+        pub fn Public(self ∈ Array(0..255)) (`go/crypto`.PublicKey) pure where len(self) == 64 ensure self' ↦ _ { host expr "ed25519.PrivateKey(${self}).Public()" import "crypto/ed25519" }
+        pub fn Equal(self ∈ Array(0..255), x ∈ `go/crypto`.PrivateKey) (Bool) pure { host expr "ed25519.PrivateKey(${self}).Equal(${x})" import "crypto/ed25519" }
+        // the variant the options name; the reader is ignored. Go keeps the key's expansion beside its first byte's address, and compares
+        // the bytes before it uses it
+        pub fn Sign(self ∈ Array(0..255), rand ∈ `go/io`.Reader, message ∈ Array(0..255), opts ∈ `go/crypto`.SignerOpts) (r ∈ result.Result(Array(0..255), error))
+                where len(self) == 64 ensure self' == self && message' == message && message' ↦ _ && r ↦ _ {
+            host expr "ed25519.PrivateKey(${self}).Sign(${rand}, ${message}, ${opts})" import "crypto/ed25519"
+        }
     }
+    // the key as a value of an interface: its bytes, and a Signer's two methods
+    module Public {
+        pub fn Bytes(self ∈ Public) (Array(0..255)) pure { host expr "[]byte(${self})" }
+    }
+    module Private {
+        use result
+        pub fn Bytes(self ∈ Private) (Array(0..255)) pure { host expr "[]byte(${self})" }
+        pub fn Public(self ∈ Private) (`go/crypto`.PublicKey) pure { host expr "${self}.Public()" }
+        pub fn Sign(self ∈ Private, rand ∈ `go/io`.Reader, message ∈ Array(0..255), opts ∈ `go/crypto`.SignerOpts) (r ∈ result.Result(Array(0..255), error))
+                ensure message' == message && message' ↦ _ && r ↦ _ {
+            host expr "${self}.Sign(${rand}, ${message}, ${opts})"
+        }
     }
 }
+axiom `go/crypto/ed25519`.Private ⊆ `go/crypto`.Signer
+axiom `go/crypto/ed25519`.Options ⊆ `go/crypto`.SignerOpts

@@ -134,6 +134,9 @@ func numbered(form string) string {
 // function applied to its arguments and then to the yield, the arguments the
 // function's, a predicate a callback, and the yield's claim (V) (Bool) `ordered`.
 func agreeSeq(module, name string, h emit.Prim, hres func(string) string) error {
+	if err, is := agreeMethodSeq(module, name, h, hres); is { // a method's (hostforms_test.go)
+		return err
+	}
 	manifestSigs()
 	pkg := strings.TrimPrefix(module, "go/")
 	base := pathBase(pkg)

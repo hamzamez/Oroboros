@@ -261,7 +261,7 @@ Next:
 
 1. A large program's compile: a function decided once and not at each call, designed ([modular-research](docs/modular-research.md)).
 2. Fewer words: a proof is written as a function, and `inout` is the one mode of a cell and of a table ([ADR 0268](docs/decisions/0268-a-proof-is-a-function-and-what-is-unsaid-of-a-function-is-the-top.md)).
-3. What a call may do, computed once ([effects-research](docs/effects-research.md)); then a function the host keeps after the call, decided ([ADR 0267](docs/decisions/0267-a-function-whose-calls-may-overlap-holds-only-what-is-shared.md)); then concurrency, whose first program is a web server.
+3. What a call may do, computed once ([ADR 0269](docs/decisions/0269-an-effect-is-a-footprint-and-the-ways-a-call-may-not-come-back.md)); then a function the host keeps after the call, decided ([ADR 0267](docs/decisions/0267-a-function-whose-calls-may-overlap-holds-only-what-is-shared.md)); then concurrency, whose first program is a web server.
 4. A larger program on Go's packages, and the slow tests that are left.
 
 Done in this plan: a compile reads the part of Go's library its program names, so a small program takes 0.26 s where it took 0.42 ([loadpart](gauntlet/results/loadpart-2026-12-22.md)), and a long function's compile no longer grows with the square of its length

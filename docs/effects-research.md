@@ -1,6 +1,6 @@
 # What a call may do, computed once
 
-2026-12-22, asked for by hamza after the words' third pass ([words-audit](words-audit.md) §7.4). A design: **nothing of it is built**, and §8 is hamza's to decide. It rests on [effects.md](spec/effects.md), [ADR 0010](decisions/0010-effects-as-structural-rules.md), [0261](decisions/0261-a-call-is-one-triple-and-the-frame-is-its-consequence.md)
+2026-12-22, asked for by hamza after the words' third pass ([words-audit](words-audit.md) §7.4). A design: **decided by hamza the same day** ([ADR 0269](decisions/0269-an-effect-is-a-footprint-and-the-ways-a-call-may-not-come-back.md)), and nothing of it is built. It rests on [effects.md](spec/effects.md), [ADR 0010](decisions/0010-effects-as-structural-rules.md), [0261](decisions/0261-a-call-is-one-triple-and-the-frame-is-its-consequence.md)
 and [0267](decisions/0267-a-function-whose-calls-may-overlap-holds-only-what-is-shared.md).
 
 ## 1. The question is asked eleven times
@@ -103,7 +103,7 @@ Bought: one rule in place of eleven, and concurrency's two readers without a twe
 - **Keep order in the effect** (Gordon's effect quantales): needed to say that a lock taken is given back, which the permissions say (lock-research).
 - **Add the two readers and leave the rest**: a twelfth and a thirteenth.
 
-## 8. For hamza
+## 8. Decided by hamza, 2026-12-22, all as written
 
 1. **The design**, §2 and §3: an effect is a footprint and the ways a call may not come back, computed once.
 2. **A new refusal**: a λ that may not end, under a host that promises no order.

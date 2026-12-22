@@ -74,13 +74,14 @@ Each is a step with its own result, and 3 is of use without 4: the decision is s
 1. **Functions in the emitted code, on every target**: *decided, hamza, 2026-12-22.* It is ADR 0113's rule extended and no new one: the compiler chooses, a program marks nothing, and a target joins when its printer writes functions and its gauntlet timings hold. The size worth keeping is measured for each target.
    Asked the same day: opened for Go in a scratch build, ADR 0214's choice picks the functions already, and only the text of a function and of its call is missing. It does not make Go's compile shorter (11 layers: 27.9 s and 28.6), whose time is the proofs of the copies. One of three programs timed by hand was slower called than copied,
    a loop over 1,000 bytes, 4.02 µs against 3.56, its cause not found: it is owed before Go joins.
-2. **A header too weak for a call**: *open.* Opening a call is of the proof and never of the emitted code. What is asked is whether `oro check -v` names the functions proven again, by what that cost, a build saying nothing.
+2. **A header too weak for a call**: *decided, hamza, 2026-12-22.* The header first; where a proof fails, the calls it depends on are opened, for the proof and never for the emitted code; a loop-free body's equation is given beside its header; `oro check -v` names what was proven again and what that cost, and a build says nothing.
+   **How often a caller needs the inside is measured over the corpus before anything is built**, and stops the design if it is most calls.
 3. **Order**: the decision, then the printers, then the disk: *decided, hamza, 2026-12-22.*
 
 **What opening costs.** With n calls of f, k of them opened: |f| for the triple, k·|f| for the opened, against n·|f| today. So it is less where k < n − 1, and where every call is opened it is |f| and the failed attempts more than today. A call is opened one level: what f calls stays closed in the copy, and is opened by the same rule.
 The obligation that failed is asked again and no other. An attempt has a budget of work, which no verdict depends on, since what is past it is opened.
 
-**A body with no loop is its own summary**: r == (lo + hi) / 2 is the strongest postcondition of `mid`, an equation and no copy of code. Given to a caller beside the header, it leaves nothing to open for such a function. Not built.
+**A body with no loop is its own summary**: r == (lo + hi) / 2 is the strongest postcondition of `mid`, an equation and no copy of code. Given to a caller beside the header, it leaves nothing to open for such a function. Decided with item 2, not built.
 
 ## 7. Not here
 

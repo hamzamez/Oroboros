@@ -19,7 +19,7 @@ module go/mime/quotedprintable {
     pub fn NewWriter(w ∈ `go/io`.Writer) (Writer) { host expr "quotedprintable.NewWriter(${w})" import "mime/quotedprintable" }
     pub fn NewReader(r ∈ `go/io`.Reader) (Reader) { host expr "quotedprintable.NewReader(${r})" import "mime/quotedprintable" }
     // a Writer writes, and a Reader reads, as io's interfaces say
-    axiom Writer ⊆ `go/io`.Writer
+    axiom Writer ⊆ `go/io`.Writer ∩ `go/io`.WriteCloser
     axiom Reader ⊆ `go/io`.Reader
     module Reader {
         use result

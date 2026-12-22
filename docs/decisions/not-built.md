@@ -179,7 +179,7 @@ code or a result before it was kept.
 | target-system.md §11 (its §5.4) | the interface/implementation split of a target family | **hamza**: its trigger, "a second Windows ISA", is met by windows32; whether to build it |
 | theories.md §8.3, §5.4 | `const` and manifest types in a program module; "a target-provided module may not declare a new name" | **trigger** |
 | theories.md §7 | F3/F4 (`isqrt`, reserved); `length` respelled as `ensures`; facts in target layers beyond `max-len`; a proof that used one target's fact reported as not portable (§7.7; facts.md) | **trigger** each |
-| types.md §3.1, §3.2 | a table whose first constraint is a read and second a store, solved by the store; a map's value type solved where it is read; a join of a concrete type and its interface held at the interface | **trigger** each |
+| types.md §3.1, §3.2 | a table whose first constraint is a read and second a store, solved by the store; a map's value type solved where it is read | **trigger** each |
 | values.md §5 | a multi-result signature's types checked, not only its arity | **trigger** |
 | data-structures.md D-D | a named record whose layout the target chooses, array of structs or struct of arrays (aossoa-2026-09-11) | **trigger** |
 | typevars-research.md | type inference, and a program's parametric `sig` | **trigger** |

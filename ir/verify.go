@@ -1126,6 +1126,30 @@ func (v *verifier) stmt(s *Stmt) {
 			for _, a := range s.Args {
 				if x, y := valueKind(el), valueKind(v.ty(a)); x != "" && y != "" && x != y {
 					v.add("W5: %%%d is %s and is an entry of %s, whose element is %s", a, v.ty(a), where, el)
+				} else if hostSet(v.tg, el) && !PlantHostEntryUnchecked { // a host's value flows into its table's element (hostjoin.go)
+					v.flow(a, el, where+"'s entry")
+				}
+			}
+		}
+	case s.Op == OInsert || s.Op == OMap:
+		// a host's value flows into its map's, each slot of a product into its own (hostjoin.go)
+		if _, val, ok := core.MapTypes(strings.TrimPrefix(v.ty(s.Res[0]), "buffer ")); ok && !PlantHostEntryUnchecked {
+			ts := []string{val}
+			if ps := core.ProdTypes(val); ps != nil {
+				ts = ps
+			}
+			at := func(vs []V) {
+				for j, a := range vs {
+					if len(vs) == len(ts) && hostSet(v.tg, ts[j]) {
+						v.flow(a, ts[j], where+"'s value")
+					}
+				}
+			}
+			if s.Op == OInsert {
+				at(s.Args[2:])
+			} else {
+				for j := 1; j < len(s.Args); j += 2 {
+					at(s.Args[j : j+1])
 				}
 			}
 		}
@@ -1142,6 +1166,8 @@ func (v *verifier) stmt(s *Stmt) {
 			if el := core.ArrayElem(strings.Replace(v.ty(s.Args[0]), "buffer ", "array ", 1)); el != "" {
 				if a, b := valueKind(el), valueKind(v.ty(s.Args[2])); a != "" && b != "" && a != b {
 					v.add("W5: %%%d is %s and flows into %s's value, which is %s", s.Args[2], v.ty(s.Args[2]), where, el)
+				} else if hostSet(v.tg, el) && !PlantHostEntryUnchecked {
+					v.flow(s.Args[2], el, where+"'s value")
 				}
 			}
 		}
@@ -1535,3 +1561,6 @@ func numeralIn(tg *emit.Target, ty string, c *core.Term) bool {
 	}
 	return true
 }
+
+// PlantHostEntryUnchecked lets a table hold a host's value of another type than its element, as before: Go refused `[]*strings.Reader{v1, os.Stdin}` (TestAJoinOfTwoHostTypesIsAboveBoth).
+var PlantHostEntryUnchecked bool

@@ -327,6 +327,7 @@ func typeFunc(tg *emit.Target, f *Func, decl map[V]string, results []string) {
 		v  V
 		ty string
 	}
+	takers := map[int]string{}
 	elem := func(t V) int {
 		e := u.fresh()
 		u.unify(node[t], u.mk("table", e))
@@ -452,6 +453,7 @@ func typeFunc(tg *emit.Target, f *Func, decl map[V]string, results []string) {
 							v  V
 							ty string
 						}{a, p.Args[j]})
+						takers[len(demands)-1] = core.ShowName(p.Name)
 					}
 				}
 				switch {
@@ -728,6 +730,13 @@ func typeFunc(tg *emit.Target, f *Func, decl map[V]string, results []string) {
 		}
 	}
 	all(f.Body)
+	uses := make([]taking, len(demands))
+	for i, d := range demands {
+		if uses[i] = (taking{d.v, d.ty, takers[i]}); uses[i].by == "" {
+			uses[i].by = "what it is claimed to be"
+		}
+	}
+	joinHosts(tg, f, decl, uses)
 }
 
 // joinFlows raises each value that several values flow into to the join of

@@ -125,14 +125,13 @@ By dependence, a wrong answer first (none known). What a call may do with memory
 
 1. **A large program's compile**: each call's body is copied and decided again, so memory and time follow the copies and not the source (48 lines, 63,495 lines of IR; a real tool of 156 KB, 4.4 GB and 2 min 38 s for a small change). What was quadratic is gone ([bigcompile](gauntlet/results/bigcompile-2026-12-22.md)); a function decided once under its header, copied where
    that is not enough, its verdict kept on disk, is [modular-research](docs/modular-research.md)'s, whose §6 waits for hamza.
-2. **A join, a table and a loop of two host types** of the smallest set both lie in, not of the first's.
-3. **A function the host keeps beyond the call**: a research document, then hamza's decision; the wall most of Go's packages share ([stdmerge](gauntlet/results/stdmerge-2026-12-22.md)).
-4. **A table made by a rule with an `if`**, copied by another rule, known equal to it.
-5. **A program over 250 lines on Go's packages.**
-6. **The five slow tests that share a process's state** ([slowtests](gauntlet/results/slowtests-2026-12-22.md)), and the bugs stdmerge lists.
-7. **The book's findings** as they come, and a refusal that says a `Result` is "a tuple of 3" ([waits](gauntlet/results/waits-2026-12-22.md)).
+2. **A function the host keeps beyond the call**: a research document, then hamza's decision; the wall most of Go's packages share ([stdmerge](gauntlet/results/stdmerge-2026-12-22.md)).
+3. **A table made by a rule with an `if`**, copied by another rule, known equal to it.
+4. **A program over 250 lines on Go's packages.**
+5. **The five slow tests that share a process's state** ([slowtests](gauntlet/results/slowtests-2026-12-22.md)), and the bugs stdmerge lists.
+6. **The book's findings** as they come, and a refusal that says a `Result` is "a tuple of 3" ([waits](gauntlet/results/waits-2026-12-22.md)).
 
-**The plan after it begins with concurrency** (hamza, 2026-12-22; ADR 0081): it rests on item 3, since a goroutine is a function the host keeps; a type whose objects never change, which processes may share, is said there, where it is first of use ([persistent](gauntlet/results/persistent-2026-12-22.md)). Its first program is a web server with a shared counter; its six questions come to hamza with item 3's document.
+**The plan after it begins with concurrency** (hamza, 2026-12-22; ADR 0081): it rests on item 2, since a goroutine is a function the host keeps; a type whose objects never change, which processes may share, is said there, where it is first of use ([persistent](gauntlet/results/persistent-2026-12-22.md)). Its first program is a web server with a shared counter; its six questions come to hamza with item 2's document.
 
 **Deliberately not next**: notations producing code (holes for the client's expressions, ADR 0251 item 5), a regular-expression notation; reader macros, a replaceable reader, productions added to J's grammar; MLIR as a host or as the compiler's infrastructure; J's reader, the IR's text and the passes as grammars or deltas, and Datalog for the analyses; the propagator network until a second client asks; deleting slow tests ([redundant](gauntlet/results/redundant-2026-12-20.md)); selection of tests by dependencies, a structural conversion memo, lazy congruence and `GOGC` (each measured, [checktrim](gauntlet/results/checktrim-2026-12-18.md)); the plain JVM; a union of two sorts; `float`; concurrency; Android's toolkit; ARM, Linux and macOS; overloading (ADR 0235); the product by 2ᵉ as a window and the multiply-accumulate of two numerals (each measured); Karatsuba in place until a program reaches it; the unsigned word as a reading (measured, closed; demand-research §7); the two allocations of π's round (measured); the guards' equalities in the numbering and a shared procedure of equality (each measured); a memo of a library definition's proof across programs; the propagator network; the double word's refusal naming the program's operation; N's arithmetic in a claim as the logic's ℚ; a ∀'s instances by a pattern of a quotient.
 

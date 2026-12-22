@@ -241,16 +241,19 @@ and the mirror with B ≤ A. So `(if (< (len fs) col) "" (fs i))`, a literal on 
 string on the other, is a host string. It is not a `string`: the way back is a decode (ADR 0030),
 and a signature declaring one is refused.
 
-Two side conditions, each a limit and stated as one:
+**Two of the host's own types join above both** (ADR 0266): with S the types that reach a value and D those its uses take, it is of a declared T with S ≤ T ≤ D,
+any such T being right, since the coercion is the identity on the value; the largest is taken, and none is a refusal that names S and the use. So
+`if zip { gzip.NewWriter(out) } else { hex.Dumper(out) }`, copied into and closed, is an `io.WriteCloser`. The entries of a table meet at its element so, which is one type
+(`ir/hostjoin.go`, `joinHosts`).
+
+For the language's types beside the host's, two side conditions, each a limit and stated as one:
 - **A and B are comparable, strictly.** A least upper bound of two incomparable types need not exist
   or be unique (`*os.File` and `*strings.Builder` are both an `io.Writer` and an `io.StringWriter`),
   and choosing one would be inference the declared relation does not license. Two names of one host
   type subsume each other and are equal already.
 - **ρ(A) = ρ(B): one host representation.** The IR types a join by the same rule (below), and its
   value is held in one host variable. With `string` and `go.bytestring`, both Go's `string`, nothing
-  is converted. A concrete type and its interface are two host types; holding their join at the
-  interface is **not built**, and the checker refuses it with *"the branches of a conditional are …"*
-  so that W5 does not refuse it later with a worse message.
+  is converted.
 
 The relation is `emit.Target.JoinSameRepr`, one definition. **The IR reads the same one**
 (`ir/typing.go`, `joinFlows`): unification solves equations, and a join is an inequality, so after

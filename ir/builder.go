@@ -111,6 +111,9 @@ func (b *Builder) Finish(name string, params []V, body *Region) (f *Func, err er
 	} else if changed {
 		typeFunc(tg, f, b.decl, declared)
 	}
+	if f.Unjoined != "" {
+		return nil, fmt.Errorf("%s: %s (types.md §3.2)", name, f.Unjoined)
+	}
 	if sig != nil {
 		n := len(sig.Results)
 		// 1 = {()} IS THE EMPTY PRODUCT, no component (ADR 0198): a declared `()` yields none, its claim the result's kind's

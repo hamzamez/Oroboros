@@ -338,6 +338,8 @@ type Func struct {
 	ParamNames []string
 	Results    []string // canonical types
 	Body       *Region
+	// Unjoined says, in the program's words, that a value is of two of the host's types and no type stands for it (hostjoin.go). In memory only.
+	Unjoined string
 	// Unrun says the function is a lemma's proof, believed and never run (endsUnrun). In memory only.
 	Unrun bool
 	// ranNodes are the program's loops a closed loop's run ran, each counted proven to end, its run the proof (ADR 0250, 0217

@@ -1388,7 +1388,9 @@ func (p *printer) loop(s *ir.Stmt) {
 		init := p.ref(s.Args[j])
 		// U's literal past int64 is written with its type already (ADR 0252)
 		typed := strings.HasPrefix(init, "uint64(") && p.typeOf(q) == "uint64"
-		if p.f.Types[q] != "" && !typed && (p.pl.Const[p.pl.Res(s.Args[j])] != nil || strings.HasPrefix(p.typeOf(q), "int")) {
+		// a variable of a type above what it starts with, `r` an io.Reader that starts a *strings.Reader (types.md §3.2)
+		above := p.f.Types[q] != p.f.Types[s.Args[j]] && p.tg.Subsumes(p.f.Types[s.Args[j]], p.f.Types[q]) && p.typeOf(q) != p.typeOf(s.Args[j])
+		if p.f.Types[q] != "" && !typed && (above || p.pl.Const[p.pl.Res(s.Args[j])] != nil || strings.HasPrefix(p.typeOf(q), "int")) {
 			p.line("var %s %s = %s", p.name(q), p.typeOf(q), init)
 		} else {
 			p.line("%s := %s", p.name(q), init)

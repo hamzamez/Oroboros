@@ -5271,6 +5271,62 @@ func (tg *Target) JoinSameRepr(a, b string) (string, bool) {
 	return "", false
 }
 
+// Between is a declared type T with every one of from below it and it below every one of uses (types.md §3.2): the join of host types a value of
+// two is held at. The declared order is no lattice, so where several lie between, the one with no other above it, the first by name; "" for none.
+// The host's empty interface, which holds everything and answers nothing, only where a use takes that alone.
+func (tg *Target) Between(from, uses []string) string {
+	below := func(a, b string) bool { return a == b || tg.SameHostType(a, b) || tg.Subsumes(a, b) }
+	fits := func(t string) bool {
+		for _, s := range from {
+			if !below(s, t) {
+				return false
+			}
+		}
+		for _, u := range uses {
+			if u != "any" && !below(t, u) {
+				return false
+			}
+		}
+		return true
+	}
+	seen := map[string]bool{}
+	var found []string
+	add := func(t string) {
+		if !seen[t] && !tg.IsEmptyInterface(t) {
+			seen[t] = true
+			if fits(t) {
+				found = append(found, t)
+			}
+		}
+	}
+	for _, s := range from {
+		add(s)
+		for sub, ups := range tg.Implements {
+			if sub != "any" && (sub == s || tg.SameHostType(sub, s)) {
+				for _, t := range ups {
+					add(t)
+				}
+			}
+		}
+	}
+	sort.Strings(found)
+	for _, t := range found {
+		top := true
+		for _, u := range found {
+			top = top && (u == t || tg.SameHostType(u, t) || !tg.Subsumes(t, u))
+		}
+		if top {
+			return t
+		}
+	}
+	for _, u := range uses {
+		if tg.IsEmptyInterface(u) && fits(u) {
+			return u
+		}
+	}
+	return ""
+}
+
 // IsEmptyInterface says ty is the host's empty interface, Σ_T T (ADR 0045, 0190): every type that is one host value is below it.
 func (tg *Target) IsEmptyInterface(ty string) bool {
 	if tg == nil || ty == "" {

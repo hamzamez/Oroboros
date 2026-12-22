@@ -1,0 +1,41 @@
+// enc FORM: standard input on standard output, encoded: `hex`, a dump with its offsets and text, `base64`, `qp`, quoted-printable, or `gzip`.
+// Status 0, 1 where a read or a write failed, 2 for a form it does not know.
+//
+// THE ALGEBRA. An encoder is a Mealy machine B* → B* whose last output is made when it is told that no more comes: base64 holds up to two bytes, a dump
+// up to fifteen, gzip its trailer. So each is a stream that is written and then closed, and what differs is which one: the choice is made once,
+// by name, and the copy and the close are of the set that all four are in, an io.WriteCloser (docs/spec/types.md §3.2).
+use go
+use go/os as gos
+use go/io
+use go/io/WriteCloser as Enc
+use go/bufio
+use go/bufio/Writer as Out
+use go/encoding/base64
+use go/encoding/hex
+use go/mime/quotedprintable
+use go/compress/gzip
+use go/fmt
+use result
+
+fn failed(e) { ignore(fmt.Fprintln(gos.Stderr(), "enc:", e)); 1 }
+
+export fn main() {
+    av = gos.Args()
+    form = if len(av) == 2 { av[1] } else { "" }
+    if !(go.`==`(form, "hex") || go.`==`(form, "base64") || go.`==`(form, "qp") || go.`==`(form, "gzip")) {
+        ignore(fmt.Fprintln(gos.Stderr(), "usage: enc hex|base64|qp|gzip"))
+        gos.Exit(2)
+    }
+    out = bufio.NewWriter(gos.Stdout())
+    w = case {
+        go.`==`(form, "gzip") -> gzip.NewWriter(out)
+        go.`==`(form, "qp") -> quotedprintable.NewWriter(out)
+        go.`==`(form, "hex") -> hex.Dumper(out)
+        else -> base64.NewEncoder(base64.StdEncoding(), out)
+    }
+    (n, r) = io.Copy(w, gos.Stdin())
+    ignore(n)
+    copied = case r { result.'err(e) -> failed(e); result.'ok(u) -> 0 }
+    closed = case Enc.Close(w) { result.'err(e) -> failed(e); result.'ok(u) -> copied }
+    case Out.Flush(out) { result.'err(e) -> gos.Exit(failed(e)); result.'ok(u) -> gos.Exit(closed) }
+}

@@ -260,14 +260,13 @@ duplicates, passing over half the pairs, and proves that it misses none ([nearbi
 Next:
 
 1. A large program's compile: a function decided once and not at each call, designed ([modular-research](docs/modular-research.md)).
-2. Two types of a host in one table or one choice, held as what both are.
-3. A function the host keeps after the call, a research first; then concurrency, whose first program is a web server.
-4. A table made by a rule with a choice in it, known equal to its copy.
-5. A larger program on Go's packages, and the slow tests that are left.
+2. A function the host keeps after the call, a research first; then concurrency, whose first program is a web server.
+3. A table made by a rule with a choice in it, known equal to its copy.
+4. A larger program on Go's packages, and the slow tests that are left.
 
 Done in this plan: a compile reads the part of Go's library its program names, so a small program takes 0.26 s where it took 0.42 ([loadpart](gauntlet/results/loadpart-2026-12-22.md)), and a long function's compile no longer grows with the square of its length
 ([bigcompile](gauntlet/results/bigcompile-2026-12-22.md)); three wrong answers, a table's rule or a call that read an object after it had changed ([ruleobject](gauntlet/results/ruleobject-2026-12-22.md)); a program with a window opens no console beside it, and `Timer`, `Ticker` and a context can be waited
-for: `every` runs a command again and again without asking the time, `pace` copies lines at a rate ([waits](gauntlet/results/waits-2026-12-22.md)).
+for: `every` runs a command again and again without asking the time, `pace` copies lines at a rate ([waits](gauntlet/results/waits-2026-12-22.md)); and two types of a host in one choice, loop or table are held as what both are, so `enc` picks its encoder by name ([hostjoin](gauntlet/results/hostjoin-2026-12-22.md)).
 
 Done in the plan that ended: the slowest of the compiler's tests made shorter, each checking what it checked ([slowtests](gauntlet/results/slowtests-2026-12-22.md)); a table asked for in two forms, refused by saying who asks
 for each ([twoways](gauntlet/results/twoways-2026-12-22.md)); what a definition promises, known where a claim applies it ([defpromise](gauntlet/results/defpromise-2026-12-22.md)); a failure kept in a variable, a pair or a table, which has to be looked at

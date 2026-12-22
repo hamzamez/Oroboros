@@ -12,6 +12,8 @@
 // A key of another length is KeySizeError, a named int whose Error renders it.
 module go/crypto/des {
     use result
+    // the length of a key no cipher takes, the error of the constructors: errors.AsType tells it apart
+    pub set KeySizeError = host "des.KeySizeError"
     pub BlockSize ∈ set { 8 } = host "des.BlockSize" import "crypto/des"
     pub fn NewCipher(key ∈ Array(0..255)) (result.Result(`go/crypto/cipher`.Block, error)) pure ensure key' ↦ _ {
         host expr "des.NewCipher(${key})" import "crypto/des"
@@ -20,4 +22,8 @@ module go/crypto/des {
     pub fn NewTripleDESCipher(key ∈ Array(0..255)) (result.Result(`go/crypto/cipher`.Block, error)) pure ensure key' ↦ _ {
         host expr "des.NewTripleDESCipher(${key})" import "crypto/des"
     }
+    module KeySizeError {
+        pub fn Error(self ∈ KeySizeError) (bytestring) pure { host expr "${self}.Error()" import "crypto/des" }
+    }
 }
+axiom `go/crypto/des`.KeySizeError ⊆ error

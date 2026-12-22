@@ -1,0 +1,120 @@
+// oldenc -d CIPHER KEYFILE < OLD: what an old program enciphered, deciphered to standard output: `openssl enc -d -CIPHER -K … -iv …`
+// for the ciphers and modes nothing new should use, whose files are still about.
+//
+//   des-cbc  des-ede3-cbc  aes-cbc        blocks, the last filled up as PKCS #7 says
+//   des-cfb  aes-cfb  des-ofb  aes-ofb    a block cipher made a stream
+//   aes-ctr  rc4                          streams
+//
+// KEYFILE holds the key and, but for rc4, the iv, each in hexadecimal and a space or a line apart. They are read from a file because a
+// command line is shown to every user of a machine. aes is AES-128, 192 or 256 by its key's length.
+//
+// A PROGRAM THAT NEEDS PACKAGES: Go's crypto/des, crypto/rc4 and crypto/cipher (targets/go). THE ALGEBRA (targets/go/crypto/cipher.oro): a stream is
+// x ↦ x ⊕ K, so deciphering is one map over the input as it comes, io.Copy through a StreamReader; a chain of blocks is deciphered whole,
+// since only its last block says how much of it is the text. NONE OF THESE TELLS A CHANGED FILE: a padding that is wrong is found, and
+// nothing else. Status 1 for that and for a failed read or write, 2 for a usage, a cipher or a key it does not know.
+use go
+use go/os as gos
+use go/os/File
+use go/io
+use go/bufio
+use go/bufio/Writer as Out
+use go/fmt
+use go/errors
+use go/strings
+use go/encoding/hex
+use go/crypto/aes
+use go/crypto/des
+use go/crypto/rc4
+use go/crypto/rc4/Cipher as Rc4
+use go/crypto/cipher
+use go/crypto/cipher/Block
+use go/crypto/cipher/BlockMode
+use go/crypto/cipher/StreamReader
+use result
+
+set Bytes = Array(0..255)
+
+fn told(e) { ignore(fmt.Fprintln(gos.Stderr(), "oldenc:", e)) }
+fn wrong(e) { told(e); 2 }
+fn failed(e) { told(e); 1 }
+
+fn hexed(s) { (b, r) = hex.DecodeString(s); case r { result.'ok(u) -> result.'ok(b); result.'err(e) -> result.'err(e) } }
+
+// a stream's action on the whole input, as it comes
+fn through(s) {
+    out = bufio.NewWriter(gos.Stdout())
+    (n, r) = io.Copy(out, StreamReader.new(gos.Stdin(), s))
+    ignore(n)
+    f = Out.Flush(out)
+    case r { result.'err(e) -> { ignore(f); failed(e) }; result.'ok(u) -> case f { result.'err(e) -> failed(e); result.'ok(v) -> 0 } }
+}
+
+// the text's length where the last block is filled up by n bytes n, 1 ≤ n ≤ size: PKCS #7. -1 where it is not
+fn unpadded(t ∈ Bytes, size) where size >= 1 {
+    n = if len(t) > 0 { t[len(t)-1] } else { 0 }
+    if n < 1 || n > size || n > len(t) { -1 } else {
+        loop i = len(t) - n { i >= len(t) -> len(t) - n; t[i] != n -> -1; else -> again(i + 1) }
+    }
+}
+
+fn chained(b, iv ∈ Bytes) where len(iv) == cipher.blocks(b) {
+    (c, r) = io.ReadAll(gos.Stdin())
+    m = cipher.NewCBCDecrypter(b, iv)
+    case r {
+        result.'err(e) -> failed(e)
+        result.'ok(u) -> if len(c) % BlockMode.BlockSize(m) != 0 { failed(errors.New("the input is not whole blocks")) } else {
+            t = { var t := array { 0 : i ∈ 0..len(c)-1 }; BlockMode.CryptBlocks(m, t, c); t }
+            n = unpadded(t, BlockMode.BlockSize(m))
+            if n < 0 { failed(errors.New("the padding is wrong: another key, or the file was changed")) } else {
+                (w, s) = File.Write(gos.Stdout(), t[0:n])
+                ignore(w)
+                case s { result.'ok(v) -> 0; result.'err(e) -> failed(e) }
+            }
+        }
+    }
+}
+
+// a block cipher in the mode its name ends with
+fn moded(name, b, iv ∈ Bytes) {
+    if len(iv) != Block.BlockSize(b) { wrong(fmt.Errorf("an iv of %d bytes and not %d", len(iv), Block.BlockSize(b))) } else { case {
+        strings.HasSuffix(name, "-cbc") -> chained(b, iv)
+        strings.HasSuffix(name, "-cfb") -> through(cipher.NewCFBDecrypter(b, iv))
+        strings.HasSuffix(name, "-ofb") -> through(cipher.NewOFB(b, iv))
+        strings.HasSuffix(name, "-ctr") -> through(cipher.NewCTR(b, iv))
+        else -> wrong(fmt.Errorf("%s: no such cipher", name))
+    } }
+}
+
+fn block(name, k ∈ Bytes) {
+    case {
+        strings.HasPrefix(name, "des-ede3-") -> des.NewTripleDESCipher(k)
+        strings.HasPrefix(name, "des-") -> des.NewCipher(k)
+        strings.HasPrefix(name, "aes-") -> aes.NewCipher(k)
+        else -> result.'err(fmt.Errorf("%s: no such cipher", name))
+    }
+}
+
+fn undo(name, words ∈ Array(go.bytestring)) {
+    if len(words) == 0 { wrong(errors.New("the key's file is empty")) } else {
+        case hexed(words[0]) {
+            result.'err(e) -> wrong(e)
+            result.'ok(k) -> if go.`==`(name, "rc4") {
+                case rc4.NewCipher(k) { result.'err(e) -> wrong(e); result.'ok(c) -> through(Rc4.stream(c)) }
+            } else {
+                case block(name, k) {
+                    result.'err(e) -> wrong(e)
+                    result.'ok(b) -> if len(words) < 2 { wrong(errors.New("the key's file has no iv")) } else {
+                        case hexed(words[1]) { result.'err(e) -> wrong(e); result.'ok(iv) -> moded(name, b, iv) }
+                    }
+                }
+            }
+        }
+    }
+}
+
+export fn main() {
+    av = gos.Args()
+    gos.Exit(if len(av) != 4 || go.`!=`(av[1], "-d") { ignore(fmt.Fprintln(gos.Stderr(), "usage: oldenc -d CIPHER KEYFILE < OLD")); 2 } else {
+        case gos.ReadFile(av[3]) { result.'err(e) -> wrong(e); result.'ok(t) -> undo(av[2], strings.Fields(go.string_of_bytes(t))) }
+    })
+}

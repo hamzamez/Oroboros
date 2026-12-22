@@ -7,8 +7,14 @@
 // "crypto/aes: invalid key size n".
 module go/crypto/aes {
     use result
+    // the length of a key no cipher takes, the error of the constructors: errors.AsType tells it apart
+    pub set KeySizeError = host "aes.KeySizeError"
     pub BlockSize ∈ set { 16 } = host "aes.BlockSize" import "crypto/aes"
     pub fn NewCipher(key ∈ Array(0..255)) (result.Result(`go/crypto/cipher`.Block, error)) pure {
         host expr "aes.NewCipher(${key})" import "crypto/aes"
     }
+    module KeySizeError {
+        pub fn Error(self ∈ KeySizeError) (bytestring) pure { host expr "${self}.Error()" import "crypto/aes" }
+    }
 }
+axiom `go/crypto/aes`.KeySizeError ⊆ error

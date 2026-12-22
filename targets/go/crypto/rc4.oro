@@ -9,9 +9,11 @@
 // A key is 1 to 256 bytes; any other length is KeySizeError. A Cipher is a cipher.Stream, but the view is not declared: the hand
 // check reads a void method's statement as answering its receiver (the survey's convention, Reset's and XORKeyStream's here),
 // where cipher.Stream's interface declares XORKeyStream `()`, so `axiom Cipher ⊆ cipher.Stream` is refused on its result's arity;
-// one convention for a void method's value is owed (golibrc4-2026-12-10).
+// one convention for a void method's value is owed (golibrc4-2026-12-10). `stream` below is the conversion, written out.
 module go/crypto/rc4 {
     use result
+    // the length of a key no cipher takes, the error of the constructors: errors.AsType tells it apart
+    pub set KeySizeError = host "rc4.KeySizeError"
     pub set Cipher = host "*rc4.Cipher"
     pub fn NewCipher(key ∈ Array(0..255)) (result.Result(Cipher, error)) ensure key' == key && key' ↦ _ { host expr "rc4.NewCipher(${key})" import "crypto/rc4" }
     module Cipher {
@@ -21,7 +23,13 @@ module go/crypto/rc4 {
                 ensure src' == src && src' ↦ _ {
             host stmt "${self}.XORKeyStream(${dst}, ${src})" import "crypto/rc4"
         }
+        // the cipher as a cipher.Stream, the same object
+        pub fn stream(self ∈ `go/crypto/rc4`.Cipher) (`go/crypto/cipher`.Stream) { host expr "cipher.Stream(${self})" import "crypto/cipher" }
         // the state zeroed (deprecated: Go cannot promise it leaves memory)
         pub fn Reset(self ∈ `go/crypto/rc4`.Cipher) (`go/crypto/rc4`.Cipher) { host stmt "${self}.Reset()" import "crypto/rc4" }
     }
+    module KeySizeError {
+        pub fn Error(self ∈ KeySizeError) (bytestring) pure { host expr "${self}.Error()" import "crypto/rc4" }
+    }
 }
+axiom `go/crypto/rc4`.KeySizeError ⊆ error

@@ -1,4 +1,4 @@
-// crypto/cipher, DECLARED BY HAND, in part: the block cipher, Galois/Counter Mode and the counter-mode stream. Read off
+// crypto/cipher, DECLARED BY HAND, the whole package. Read off
 // src/crypto/cipher in the Go 1.27 toolchain.
 //
 // THE ALGEBRA. A BLOCK CIPHER is a family of permutations E_k of Array_b(B), the blocks of its size b, keyed by k, and
@@ -26,8 +26,15 @@
 // (`modes`, a fact the host gives, ADR 0200). CBC is MALLEABLE, a law of the construction: a difference Δ in cⱼ garbles
 // pⱼ and is exactly the difference of pⱼ₊₁, every other block as it was. The iv is copied by the constructor, not kept.
 //
-// WHAT IS NOT DECLARED: CFB and OFB (deprecated), the GCM constructors of another nonce or tag size and of a random
-// nonce, StreamReader and StreamWriter, until a program needs them.
+// CFB and OFB are streams over a block cipher too, their first block the iv: OFB's keystream is the orbit E_k(iv), E_k²(iv), …, a function
+// of the key and iv alone; CFB's block is E_k of the ciphertext before it, so its encrypter and decrypter differ, and each is the other's
+// inverse. Neither tells a changed ciphertext, and Go deprecates both for an AEAD or CTR.
+//
+// GCM of another nonce length hashes the nonce first, of a shorter tag forgets some of it, each for a format that fixes it. WITH A RANDOM
+// NONCE the draw is Seal's: nonces is 0, the 12 bytes drawn stand before the ciphertext, and overhead is 28, so Open undoes Seal as
+// before, and a program cannot give a nonce twice; it is over AES alone, and for at most 2³² messages of a key.
+//
+// StreamReader and StreamWriter are a stream's action on what passes: Read is the reader's and then ⊕ K, Write ⊕ K and then the writer's.
 module go/crypto/cipher {
     use result
     pub set Block = host "cipher.Block"
@@ -47,6 +54,30 @@ module go/crypto/cipher {
     pub fn NewCTR(b ∈ Block, iv ∈ Array(0..255)) (s ∈ Stream) where len(iv) == blocks(b) ensure s ↦ _ && iv' == iv && iv' ↦ _ {
         host expr "cipher.NewCTR(${b}, ${iv})" import "crypto/cipher"
     }
+
+    // refused where size is 0
+    pub fn NewGCMWithNonceSize(b ∈ Block, size ∈ Word) (result.Result(AEAD, error)) pure {
+        host expr "cipher.NewGCMWithNonceSize(${b}, ${size})" import "crypto/cipher"
+    }
+    // a tag of 12 to 16 bytes, refused out of them
+    pub fn NewGCMWithTagSize(b ∈ Block, tagSize ∈ Word) (result.Result(AEAD, error)) pure {
+        host expr "cipher.NewGCMWithTagSize(${b}, ${tagSize})" import "crypto/cipher"
+    }
+    // refused of a block that is not crypto/aes's
+    pub fn NewGCMWithRandomNonce(b ∈ Block) (result.Result(AEAD, error)) pure {
+        host expr "cipher.NewGCMWithRandomNonce(${b})" import "crypto/cipher"
+    }
+    pub fn NewCFBEncrypter(b ∈ Block, iv ∈ Array(0..255)) (s ∈ Stream) where len(iv) == blocks(b) ensure s ↦ _ && iv' == iv && iv' ↦ _ {
+        host expr "cipher.NewCFBEncrypter(${b}, ${iv})" import "crypto/cipher"
+    }
+    pub fn NewCFBDecrypter(b ∈ Block, iv ∈ Array(0..255)) (s ∈ Stream) where len(iv) == blocks(b) ensure s ↦ _ && iv' == iv && iv' ↦ _ {
+        host expr "cipher.NewCFBDecrypter(${b}, ${iv})" import "crypto/cipher"
+    }
+    pub fn NewOFB(b ∈ Block, iv ∈ Array(0..255)) (s ∈ Stream) where len(iv) == blocks(b) ensure s ↦ _ && iv' == iv && iv' ↦ _ {
+        host expr "cipher.NewOFB(${b}, ${iv})" import "crypto/cipher"
+    }
+    pub set StreamReader = host "cipher.StreamReader"
+    pub set StreamWriter = host "cipher.StreamWriter"
 
     pub fn NewCBCEncrypter(b ∈ Block, iv ∈ Array(0..255)) (m ∈ BlockMode) where len(iv) == blocks(b)
             ensure modes(m) == blocks(b) && iv' == iv && iv' ↦ _ {
@@ -99,4 +130,24 @@ module go/crypto/cipher {
             host stmt "${self}.XORKeyStream(${dst}, ${src})"
         }
     }
+    module StreamReader {
+        use result
+        pub fn new(r ∈ `go/io`.Reader, s ∈ Stream) (StreamReader) { host expr "(cipher.StreamReader{R: ${r}, S: ${s}})" import "crypto/cipher" }
+        pub fn Read(self ∈ StreamReader, p ∈ Array(0..255) linear) (n ∈ 0..2^63-1, r ∈ result.Result((), error)) ensure n <= len(p') && len(p') == len(p) {
+            host expr "${self}.Read(${p})" import "crypto/cipher"
+        }
+    }
+    module StreamWriter {
+        use result
+        // Go's third field, Err, is read by nothing
+        pub fn of(w ∈ `go/io`.Writer, s ∈ Stream) (StreamWriter) { host expr "cipher.StreamWriter{W: ${w}, S: ${s}}" import "crypto/cipher" }
+        // enciphers a copy; after a short write the stream is past what was written, and the writer is done with
+        pub fn Write(self ∈ StreamWriter, p ∈ Array(0..255)) (0..2^63-1 × result.Result((), error)) ensure p' == p && p' ↦ _ {
+            host expr "${self}.Write(${p})" import "crypto/cipher"
+        }
+        // the writer's own Close, where it has one
+        pub fn Close(self ∈ StreamWriter) (result.Result((), error)) { host expr "${self}.Close()" import "crypto/cipher" }
+    }
 }
+axiom `go/crypto/cipher`.StreamReader ⊆ `go/io`.Reader
+axiom `go/crypto/cipher`.StreamWriter ⊆ `go/io`.WriteCloser

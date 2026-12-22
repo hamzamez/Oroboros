@@ -1618,7 +1618,7 @@ var handDeclared = []handEntry{
 	{"go", "targets/go", "crypto/hmac.oro", []string{"go/crypto/hmac"}, nil, true, map[string]string{
 		"go/crypto/hmac.New": "its first parameter is a function, func() hash.Hash, a constant of go/hash.Factory (2A), which the survey does not generate",
 	}, nil, nil},
-	{"go", "targets/go", "crypto/aes.oro", []string{"go/crypto/aes"}, nil, true, nil, nil, nil},
+	{"go", "targets/go", "crypto/aes.oro", []string{"go/crypto/aes", "go/crypto/aes/KeySizeError"}, nil, true, nil, nil, nil},
 	{"go", "targets/go", "crypto/rand.oro", []string{"go/crypto/rand"}, nil, true, nil, nil, nil},
 	{"go", "targets/go", "image.oro", []string{"go/image", "go/image/Rectangle", "go/image/RGBA", "go/image/Gray", "go/image/NRGBA", "go/image/Uniform", "go/image/Paletted", "go/image/Config"}, nil, true, map[string]string{
 		"go/image/Rectangle.MinX": "a field read, the struct's projection; the survey generates its literal, not its projections",
@@ -1666,11 +1666,11 @@ var handDeclared = []handEntry{
 	{"go", "targets/go", "image/jpeg.oro", []string{"go/image/jpeg"}, nil, true, map[string]string{
 		"go/image/jpeg.OptionsOf": "the struct literal &jpeg.Options{Quality: q}; the survey generates no constructor of a struct",
 	}, nil, nil},
-	{"go", "targets/go", "crypto/rc4.oro", []string{"go/crypto/rc4", "go/crypto/rc4/Cipher"}, nil, true, nil, nil, nil},
+	{"go", "targets/go", "crypto/rc4.oro", []string{"go/crypto/rc4", "go/crypto/rc4/Cipher", "go/crypto/rc4/KeySizeError"}, nil, true, lacks(aConverted, "go/crypto/rc4/Cipher", "stream"), nil, nil},
 	{"go", "targets/go", "mime/quotedprintable.oro", []string{"go/mime/quotedprintable", "go/mime/quotedprintable/Reader", "go/mime/quotedprintable/Writer"}, nil, true, map[string]string{
 		"go/mime/quotedprintable/Writer.SetBinary": "a field's write, w.Binary = b; the survey generates no assignment",
 	}, nil, nil},
-	{"go", "targets/go", "crypto/des.oro", []string{"go/crypto/des"}, nil, true, nil, nil, nil},
+	{"go", "targets/go", "crypto/des.oro", []string{"go/crypto/des", "go/crypto/des/KeySizeError"}, nil, true, nil, nil, nil},
 	{"go", "targets/go", "math/big.oro", []string{"go/math/big", "go/math/big/Int", "go/math/big/Rat"}, nil, true, nil, nil, nil},
 	{"go", "targets/go", "crypto/ecdh.oro", []string{"go/crypto/ecdh", "go/crypto/ecdh/PrivateKey", "go/crypto/ecdh/PublicKey"}, nil, true, nil, []string{"go/crypto/ecdh/Curve"}, nil},
 	{"go", "targets/go", "crypto/ed25519.oro", []string{"go/crypto/ed25519", "go/crypto/ed25519/PrivateKey", "go/crypto/ed25519/PublicKey", "go/crypto/ed25519/Options"}, nil, true,
@@ -1773,7 +1773,7 @@ var handDeclared = []handEntry{
 		"go/index/suffixarray/Index.size": "len(x.Bytes()), the length of the text an Index is of, which New and Lookup promise by; no method gives it",
 		"go/index/suffixarray/Index.new":  "the struct literal new(Index), the zero Index Read fills; the survey generates no constructor for a struct with no exported field",
 	}, nil, nil},
-	{"go", "targets/go", "crypto/cipher.oro", []string{"go/crypto/cipher"}, nil, true, nil, []string{"go/crypto/cipher/Block", "go/crypto/cipher/AEAD", "go/crypto/cipher/Stream", "go/crypto/cipher/BlockMode"}, nil},
+	{"go", "targets/go", "crypto/cipher.oro", []string{"go/crypto/cipher", "go/crypto/cipher/StreamReader", "go/crypto/cipher/StreamWriter"}, nil, true, lacks(aLiteral, "go/crypto/cipher/StreamWriter", "of"), []string{"go/crypto/cipher/Block", "go/crypto/cipher/AEAD", "go/crypto/cipher/Stream", "go/crypto/cipher/BlockMode"}, nil},
 	{"go", "targets/go", "hash/maphash.oro", []string{"go/hash/maphash", "go/hash/maphash/Hash"}, nil, true, map[string]string{
 		"go/hash/maphash/Hash.new": "the zero Hash, new(maphash.Hash): the survey writes a literal only for a struct with exported fields",
 	}, nil, nil},

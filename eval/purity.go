@@ -12,7 +12,8 @@ import (
 // effect. PlantArgPurityUnowed takes it again.
 
 // deeds is what a function does that no function does: a place it did not make that it writes, and an effect it runs, "" where it does neither.
-type deeds struct{ writes, runs string }
+// reads is the host's call that asks an object, which does nothing and answers of the object as it is then.
+type deeds struct{ writes, runs, reads string }
 
 // impurity is why f is no function, or "".
 func (e *ev) impurity(f Val) string {
@@ -28,6 +29,8 @@ func (e *ev) deedsOf(f Val, seen map[string]bool) deeds {
 	case glob:
 		if p, ok := e.tg.Prims.Get(g.name); ok && !p.Pure {
 			return deeds{runs: "runs an effect, " + core.ShowName(g.name)}
+		} else if ok && e.tg.AsksObject(p) {
+			return deeds{reads: core.ShowName(g.name)}
 		}
 		if d := e.p.Defs[g.name]; d != nil && !seen[g.name] {
 			seen[g.name] = true
@@ -62,9 +65,12 @@ func (e *ev) bodyDeeds(c clo, seen map[string]bool) (did deeds) {
 		if did.runs == "" && o.runs != "" {
 			did.runs = "runs an effect"
 		}
+		if did.reads == "" {
+			did.reads = o.reads
+		}
 	}
 	walkExp(c.lam.Body, 0, func(x Exp, d int) bool {
-		if did.writes != "" && did.runs != "" {
+		if did.writes != "" && did.runs != "" && did.reads != "" {
 			return false
 		}
 		switch t := x.(type) {
@@ -81,6 +87,8 @@ func (e *ev) bodyDeeds(c clo, seen map[string]bool) (did deeds) {
 			if g, ok := t.F.(Glob); ok && (e.prog.logicKind(g.Name) == "" || PlantLemmaImpure) {
 				if p, ok := e.tg.Prims.Get(g.Name); ok && !p.Pure {
 					with(deeds{runs: "runs an effect"})
+				} else if ok && e.tg.AsksObject(p) {
+					with(deeds{reads: core.ShowName(g.Name)})
 				} else if e.p.Defs[g.Name] != nil {
 					f, _ := e.global(g.Name).(clo)
 					// a place lent to a definition is its to write (inout, linear), as a store is
@@ -93,7 +101,8 @@ func (e *ev) bodyDeeds(c clo, seen map[string]bool) (did deeds) {
 					}
 					if !seen[g.Name] {
 						seen[g.Name] = true
-						with(deeds{runs: e.bodyDeeds(f, seen).runs})
+						of := e.bodyDeeds(f, seen)
+						with(deeds{runs: of.runs, reads: of.reads})
 					}
 				}
 			}

@@ -1023,6 +1023,9 @@ func rename(s, x, y string) string {
 // that statement is printed (TestAReadIsPrintedBeforeTheStoreThatFollowsIt).
 var PlantReadAtItsConsumer bool
 
+// PlantLatentReadMoves moves a call past a store to what the function it is given reads, as before (TestACallReadsWhatItsFunctionReads).
+var PlantLatentReadMoves bool
+
 // Inlinable is the set of values a printer may write at their use instead of
 // binding them. Substituting a pure, total value at its unique use is β for
 // `let` (L1), and moving a central operation across others is L6, provided the
@@ -1061,7 +1064,27 @@ func (p *Plan) Inlinable() map[ir.V]bool {
 		}
 		return r.T == ir.TBranch && (readsRegion(r.Then) || readsRegion(r.Else))
 	}
+	// A CALL READS WHAT THE FUNCTION IT IS GIVEN READS, as it does what that function does (CallEffect): `i = strings.IndexFunc(s, fn(c) { c >= b[0] });
+	// b[0] := 5` was written after the store, and so was one that asks an object after the call that changes it (ruleobject-2026-12-22)
+	fns := map[ir.V]*ir.Region{}
+	p.F.Walk(func(r *ir.Region) {
+		for i := range r.Stmts {
+			if s := &r.Stmts[i]; s.Op == ir.OFn && len(s.Res) > 0 && len(s.Sub) == 1 && !PlantLatentReadMoves {
+				fns[p.Res(s.Res[0])] = s.Sub[0]
+			}
+		}
+	})
 	reads = func(s *ir.Stmt) bool {
+		if s.Op == ir.OCellGet {
+			return true
+		}
+		if s.Op == ir.OCall {
+			for _, a := range s.Args {
+				if f := fns[p.Res(a)]; f != nil && readsRegion(f) {
+					return true
+				}
+			}
+		}
 		if s.Op == ir.OLen && isMap(s.Args[0]) {
 			return true
 		}

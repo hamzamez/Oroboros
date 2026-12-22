@@ -73,13 +73,21 @@ func (e *ev) ruleOf(n, f Val) rule {
 // which a term may be that does nothing (effects.md §2). One that runs an effect or writes a place happens once at each index, in order, where it
 // is written, and the table is what it made. Read as a rule, `t = array { { io.print_int(k); k } : … }` printed nothing where t was not read, and
 // twice where t[1] was read twice (ruleeffect-2026-12-22). PlantRuleEffectAtReads reads it so.
+// NOR MAY ONE THAT ASKS A HOST'S OBJECT WAIT: the call does nothing, and answers of the object as it is where it stands (ADR 0256), so
+// `t = array { size(l) + k : … }; push(l); t[0]` gave the size after the push. A place is read as it was (ruleOf); an object cannot be kept.
 func (e *ev) byRule(n, f Val) Val {
 	r := e.ruleOf(n, f)
-	if e.logic != nil || PlantRuleEffectAtReads || e.impurity(f) == "" {
+	if e.logic != nil || PlantRuleEffectAtReads {
+		return r
+	}
+	if d := e.deedsOf(f, map[string]bool{}); d.writes == "" && d.runs == "" && (d.reads == "" || PlantRuleReadsObjectLate) {
 		return r
 	}
 	return e.tabulate(r)
 }
+
+// PlantRuleReadsObjectLate asks a host's object where the table is read, after what changed it, as before (TestARuleReadsAnObjectWhereItIsWritten).
+var PlantRuleReadsObjectLate bool
 
 // PlantRuleEffectAtReads runs a table's rule where the table is read, whatever it does, as before (TestARulesEffectHappensOnce).
 var PlantRuleEffectAtReads bool

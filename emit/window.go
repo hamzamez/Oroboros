@@ -2,6 +2,7 @@ package emit
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 
 	"github.com/hamzamez/oroboros/core"
@@ -106,6 +107,11 @@ func (tg *Target) ofAnObject(p Prim) bool {
 		}
 	}
 	return false
+}
+
+// AsksObject reports a host's pure call given an object, kept or given back: what it answers is of the object as it is where the call stands (ADR 0256).
+func (tg *Target) AsksObject(p Prim) bool {
+	return p.HostCall() && p.Pure && slices.ContainsFunc(p.Args, tg.Object)
 }
 
 // PlantPureReadNoWindow takes a table a pure call reads of an object for one nothing changes, as before (TestATableReadOfAnObjectIsAWindow).

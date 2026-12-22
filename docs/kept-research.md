@@ -97,9 +97,16 @@ nothing recovers it, and it ends the program, a supervisor that restarts nothing
 **A. A shared cell is written by lending it, and is a process** (§5), with no new word: `hit(n)` in a handler. *Recommended.* The other way is a word, `process counter { … }`. It would say in a construct what `inout` says; it is wanted when a process has a mailbox of its own, and can be added
 then with this as its case of one caller at a time.
 
-**B. The marker for a function run elsewhere.** `kept` stays the function run later on the program's thread. *Recommended:* `f ∈ Handler kept concurrent`, with the host's sentence in the evidence file, as `ordered` has. A declarer who leaves it out makes a wrong program, so the check asks of every `kept` which of the two it is.
+**B and C, proposed again without their words** (hamza asked, 2026-12-22, whether `concurrent` and `shared` are sugar for something more general; not decided). They are, and what is more general is here already.
 
-**C. The mark for an object that threads may share.** *Recommended:* `pub set Client = host "*http.Client" shared`, with the host's sentence as evidence. Without it the object is refused in such a function, saying what to look for. It is a claim about the host and cannot be proven here, as `pure` cannot.
+*B is the absence of `ordered`.* Write I for the state a kept function touches and P, Q for what a call gives it and gets back. Called one after another, {I ∗ P} f {I ∗ Q}: I is handed from each call to the next. Where two calls may overlap no one hands it on, so the proof of f may keep only what can be duplicated, a triple under Iris's □, and I stands behind a lock.
+`ordered` is the promise of one after another ([ADR 0192](decisions/0192-a-visitors-calls-are-its-answer.md) item 2), and by [ADR 0261](decisions/0261-a-call-is-one-triple-and-the-frame-is-its-consequence.md) what a declaration leaves unsaid is the top. So `kept` alone may overlap, and `kept` of an `ordered` arrow is what is built today: the four of `flag` and `addEventListener` say it.
+A `concurrent` forgotten was a wrong program; an `ordered` forgotten refuses one. What `ordered` says of *during the call* goes to the lack of `kept`, and `calls K` stands beside both: a function run once may use up what it is given, as a goroutine does.
+
+*C is a set.* `Shared` is the values the right to use which may be duplicated **and is the same in every process**. The second half is needed: Rust's `Cell` may be aliased and not shared between threads. A number, a text and a table are in it, and a record is where its leaves are, derived; of a host's type it is said by the axiom there is, `axiom Client ⊆ Shared`, with the host's sentence.
+A method that needs the object alone says so as `GlobalUnlock` does, `where self ↦ _`: Go's Regexp is safe to share "except for configuration methods", which a mark of the type could not say.
+
+The sources: Iris's own library (`is_lock` persistent, a triple boxed, a fork's not), Rust's reference and its `Sync`, Chajed's notes on Go's mutex. RustBelt's paper was not read, only what is written of it.
 
 **D. `abandon` ends its process, not always the program** (§6). *Recommended.* The alternative, `os.Exit` wherever a handler abandons, keeps the old sentence and takes a server down for one bad request.
 

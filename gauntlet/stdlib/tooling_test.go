@@ -3036,6 +3036,9 @@ func goToHandIn(base, t string) string {
 			return "array " + r // a slice of the package's own type
 		}
 	}
+	if k, v, ok := goMap(t); ok {
+		return goMapSpelled(base, k, v, t)
+	}
 	star, name := "", t
 	if n, ok := strings.CutPrefix(t, "*"); ok {
 		star, name = "*", n
@@ -3046,7 +3049,62 @@ func goToHandIn(base, t string) string {
 	return goToHand(t)
 }
 
+// goMap is the key and the element of a Go map type, `map[K]V`; a key is no map, so it ends at the first `]` past its own brackets.
+func goMap(t string) (key, elem string, ok bool) {
+	t, ok = strings.CutPrefix(t, "map[")
+	if !ok {
+		return "", "", false
+	}
+	for i, depth := 0, 1; i < len(t); i++ {
+		switch t[i] {
+		case '[':
+			depth++
+		case ']':
+			if depth--; depth == 0 {
+				return t[:i], t[i+1:], true
+			}
+		}
+	}
+	return "", "", false
+}
+
+// goMapSpelled is the map type t = map[key]elem inside package base (or "" where its names are qualified) as Go spells it outside, which is what a hand set over it
+// is spelled as (`set Trees = host "map[string]*parse.Tree"`). Its key and its element are read by the readers of any other type, and where either is
+// unreadable the whole is.
+func goMapSpelled(base, key, elem, t string) string {
+	read := func(e string) (string, bool) {
+		if base == "" {
+			e = goToHand(e)
+		} else {
+			e = goToHandIn(base, e)
+		}
+		return e, !strings.HasPrefix(e, "unreadable ")
+	}
+	k, okK := read(key)
+	v, okV := read(elem)
+	if !okK || !okV {
+		return "unreadable " + t
+	}
+	return "map[" + goSpelled(k) + "]" + goSpelled(v)
+}
+
+// goSpelled is a readable type of the hand files' vocabulary as Go spells it.
+func goSpelled(t string) string {
+	if e, ok := strings.CutPrefix(t, "array "); ok {
+		return "[]" + goSpelled(e)
+	}
+	for _, g := range []string{"uint8", "uint16", "uint32", "uint64", "int32", "int64"} {
+		if t == goToHand(g) {
+			return g
+		}
+	}
+	return t
+}
+
 func goToHand(t string) string {
+	if k, v, ok := goMap(t); ok {
+		return goMapSpelled("", k, v, t)
+	}
 	switch t {
 	case "[]uint8":
 		return "array int 0 255"

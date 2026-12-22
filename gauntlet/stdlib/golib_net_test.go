@@ -9,6 +9,7 @@ import (
 	"regexp"
 	"slices"
 	"sort"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -95,6 +96,38 @@ func init() {
 	handDeclared = append(handDeclared, handEntry{host: "go", dir: "targets/go", generated: "sync/atomic.oro",
 		modules: strings.Fields("go/sync/atomic go/sync/atomic/Bool go/sync/atomic/Int32 go/sync/atomic/Int64 go/sync/atomic/Uint32 go/sync/atomic/Uint64 go/sync/atomic/Value"),
 		partial: true, exempt: n})
+
+	n = map[string]string{
+		"go/database/sql.Named":            overAny,
+		"go/database/sql.IsolationLevelOf": conversion,
+		"go/database/sql.NewTxOptions":     "a *TxOptions of its fields, what BeginTx takes: the survey's literal is the value",
+	}
+	exempting(n, fieldRead, "go/database/sql/DBStats",
+		"MaxOpenConnections OpenConnections InUse Idle WaitCount MaxIdleClosed MaxIdleTimeClosed MaxLifetimeClosed WaitDuration")
+	for _, t := range strings.Fields("Bool Byte Float64 Int16 Int32 Int64 String Time") {
+		n["go/database/sql/Null"+t+".get"] = "its two fields as an Option, the value where Valid says it is one"
+	}
+	exempting(n, "a function over a list of Go's `any`, which the survey does not generate", "go/database/sql/DB", "Exec ExecContext Query QueryContext QueryRow QueryRowContext")
+	exempting(n, "a function over a list of Go's `any`, which the survey does not generate", "go/database/sql/Tx", "Exec ExecContext Query QueryContext QueryRow QueryRowContext")
+	exempting(n, "a function over a list of Go's `any`, which the survey does not generate", "go/database/sql/Stmt", "Exec ExecContext Query QueryContext QueryRow QueryRowContext")
+	exempting(n, "a function over a list of Go's `any`, which the survey does not generate", "go/database/sql/Conn", "ExecContext QueryContext QueryRowContext")
+	exempting(n, "a function over a list of Go's `any`, which the survey does not generate", "go/database/sql/Row", "Scan")
+	exempting(n, "a function over a list of Go's `any`, which the survey does not generate", "go/database/sql/Rows", "Scan")
+	handDeclared = append(handDeclared, handEntry{host: "go", dir: "targets/go", generated: "database/sql.oro",
+		modules: strings.Fields("go/database/sql go/database/sql/DB go/database/sql/Conn go/database/sql/Tx go/database/sql/Stmt go/database/sql/Row go/database/sql/Rows " +
+			"go/database/sql/ColumnType go/database/sql/IsolationLevel go/database/sql/DBStats go/database/sql/NullBool go/database/sql/NullByte go/database/sql/NullFloat64 " +
+			"go/database/sql/NullInt16 go/database/sql/NullInt32 go/database/sql/NullInt64 go/database/sql/NullString go/database/sql/NullTime"),
+		partial: true, exempt: n, ifaces: []string{"go/database/sql/Result"}})
+
+	n = map[string]string{
+		"go/database/sql/driver":                      "constants and variables of its own types, conversions and functions over Go's `any`: the survey generates none, and Go compiles each template below",
+		"go/database/sql/driver/Null.ConvertValue":    overAny,
+		"go/database/sql/driver/NotNull.ConvertValue": overAny,
+	}
+	handDeclared = append(handDeclared, handEntry{host: "go", dir: "targets/go", generated: "database/sql/driver.oro",
+		modules: strings.Fields("go/database/sql/driver/Null go/database/sql/driver go/database/sql/driver/NotNull go/database/sql/driver/RowsAffected"),
+		partial: true, exempt: n, ifaces: strings.Fields("go/database/sql/driver/Driver go/database/sql/driver/Connector go/database/sql/driver/Conn go/database/sql/driver/Stmt " +
+			"go/database/sql/driver/Tx go/database/sql/driver/Rows go/database/sql/driver/Result go/database/sql/driver/ValueConverter")})
 }
 
 // axiomsProgram is a Go package that assigns a value of each set to each set an axiom says it lies in, `var _ io.Reader = *new(*net.TCPConn)`:
@@ -173,7 +206,7 @@ func TestEveryAxiomOfTheHandLayerIsGos(t *testing.T) {
 }
 
 // netTemplates is the modules golib-net-2026-12-22 declared, by the package each is under.
-var netTemplates = []string{"go/context", "go/net", "go/net/url", "go/net/netip", "go/net/smtp", "go/sync", "go/sync/atomic"}
+var netTemplates = []string{"go/context", "go/net", "go/net/url", "go/net/netip", "go/net/smtp", "go/sync", "go/sync/atomic", "go/database/sql", "go/database/sql/driver"}
 
 // templateCheck is a Go function that is one declaration: its parameters the declaration's sets as Go spells them, its body the template,
 // each result assigned at the set the declaration gives it, or converted to int where that is a range. "" where a set has no spelling
@@ -230,8 +263,12 @@ func templateCheck(res func(string) string, name string, p emit.Prim) (src, why 
 		}
 		params, holes = append(params, fmt.Sprintf("a%d %s", i, s)), append(holes, fmt.Sprintf("a%d", i))
 	}
+	form := p.Form
+	for i, h := range holes { // a parameter the template names twice
+		form = strings.ReplaceAll(form, fmt.Sprintf("%%[%d]s", i+1), h)
+	}
 	body, at := "", 0
-	for i, part := range strings.Split(p.Form, "%s") {
+	for i, part := range strings.Split(form, "%s") {
 		if i > 0 {
 			if at >= len(holes) {
 				return "", "a hole of no parameter"
@@ -346,6 +383,11 @@ func TestEveryTemplateOfTheNetworksFilesCompiles(t *testing.T) {
 	args = append(args, main)
 	if out, err := exec.Command("go", args...).CombinedOutput(); err != nil {
 		t.Errorf("a template that is not Go's:\n%s", out)
+		if m := regexp.MustCompile(`(t\d+\.go):(\d+)`).FindStringSubmatch(string(out)); m != nil {
+			b, _ := os.ReadFile(filepath.Join(dir, m[1]))
+			line, _ := strconv.Atoi(m[2])
+			t.Errorf("it is %s", strings.Split(string(b), "\n")[line-1])
+		}
 	}
 	if n < 300 || len(left) > n/10 {
 		t.Errorf("%d templates asked and %d not: the check reads too little: %s", n, len(left), strings.Join(left, "; "))

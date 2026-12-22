@@ -238,7 +238,7 @@ The measurement: `gauntlet/surface/words.py`'s count with the words added since 
 
 ## 7. The third pass, 2026-12-22: what is sugar for something more general
 
-hamza, 2026-12-22: "what else is there that is not needed or is/should be sugar for something more general, built or unbuilt or in the literature?", after `concurrent` and `shared` turned out to need no word (ADR 0267). §6.1's test, with every pair written both ways and compiled. **Verdicts; nothing withdrawn.**
+hamza, 2026-12-22: "what else is there that is not needed or is/should be sugar for something more general, built or unbuilt or in the literature?", after `concurrent` and `shared` turned out to need no word (ADR 0267). §6.1's test, with every pair written both ways and compiled. **§7.1 decided by hamza the same day** ([ADR 0268](decisions/0268-a-proof-is-a-function-and-what-is-unsaid-of-a-function-is-the-top.md)); nothing withdrawn yet.
 
 ### 7.1 A word that can go
 
@@ -267,7 +267,7 @@ hamza, 2026-12-22: "what else is there that is not needed or is/should be sugar 
 
 ### 7.4 One thing missing under several lines
 
-`window` and `console` (ADR 0264), a step that may not wait and a program whose order cannot matter (ADR 0267), and `pure` itself each ask **what a call may do**, and each would walk the calls on its own. It is one computation: a set of effects for each host operation, joined over the calls, a graded monad's (Katsumata 2014). Two readers are built and two decided, so it is designed once before the third. No program writes it.
+`window` and `console` (ADR 0264), a step that may not wait and a program whose order cannot matter (ADR 0267), and `pure` itself each ask **what a call may do**, and each would walk the calls on its own. It is one computation: a set of effects for each host operation, joined over the calls, a graded monad's (Katsumata 2014). Two readers are built and two decided, so it is designed once before the third: [effects-research](effects-research.md). No program writes it.
 
 ### 7.5 Found with it
 

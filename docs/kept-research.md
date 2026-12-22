@@ -94,7 +94,7 @@ nothing recovers it, and it ends the program, a supervisor that restarts nothing
 
 ## 8. Decided by hamza, 2026-12-22 ([ADR 0267](decisions/0267-a-function-whose-calls-may-overlap-holds-only-what-is-shared.md))
 
-A with maps included, B and C in their second form, D, and of the six questions the first and the fourth; the second, third and fifth wait for a program.
+The word `kept` goes the same day ([ADR 0268](decisions/0268-a-proof-is-a-function-and-what-is-unsaid-of-a-function-is-the-top.md) item 3): it is what an arrow with no `f' ↦ _` says. A with maps included, B and C in their second form, D, and of the six questions the first and the fourth; the second, third and fifth wait for a program.
 
 **A. A shared cell is written by lending it, and is a process** (§5), with no new word: `hit(n)` in a handler. *Recommended.* The other way is a word, `process counter { … }`. It would say in a construct what `inout` says; it is wanted when a process has a mailbox of its own, and can be added
 then with this as its case of one caller at a time.

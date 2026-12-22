@@ -1,0 +1,8 @@
+use io
+
+export fn main() {
+    squares = array { { io.print_int(k); k * k } : k ∈ 0..3 }
+    io.print_line("made")
+    io.print_int(squares[2])
+    io.print_int(squares[2])
+}

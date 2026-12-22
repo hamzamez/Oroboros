@@ -1,0 +1,18 @@
+use windows/minwindef
+use windows/winbase
+use windows/winuser
+
+// how long is the text a block holds?
+fn length(h ∈ minwindef.HGLOBAL) (Int) {
+    case winbase.GlobalLock(h) {
+        'some(p) -> {
+            ignore(winbase.GlobalUnlock(h, p))
+            winbase.LockedLength(p)
+        }
+        'none -> 0 - 1
+    }
+}
+
+export fn main() (Int) {
+    case winuser.GetClipboardData(1) { 'some(h) -> length(h); 'none -> 0 - 1 }
+}

@@ -31,7 +31,7 @@ unheard error, why "it cannot fail" should be written down as a sentence in the 
 what a file system can say besides yes.
 
 The examples are in [code/fail/](code/fail/). `go run docs/book/check.go
-docs/book/17-failures.md` re-runs every block. Checked 2026-12-20.
+docs/book/17-failures.md` re-runs every block. Checked 2026-12-22.
 
 ---
 
@@ -506,6 +506,122 @@ func FailOrZero(v0 int) int {
 `ignore` emits nothing. It is a statement to the compiler and to the next person who reads
 the code: *I know this can fail, and here it does not matter.* `or_zero` shows the other
 kind of "handling": a `case` that turns a failure into an ordinary value, on purpose.
+
+### A failure put somewhere
+
+A result does not have to be read at once. It can be kept, in a `var`, in a record, in a table.
+That is a second way to lose one: put it somewhere, and then put something else there.
+
+<!-- file docs/book/code/fail/no-over.oro -->
+```oro
+use result
+
+fn half(n ∈ 0..1000000) { if n % 2 == 0 { result.'ok(n / 2) } else { result.'err(n) } }
+
+export fn f(n ∈ 0..1000000) (Int) {
+    var r := half(n)
+    r := half(n + 2)
+    case r { result.'ok(v) -> v; result.'err(e) -> -1 }
+}
+```
+
+<!-- gen go docs/book/code/fail/no-over.oro -->
+```
+oro: f, line 6: r holds the result of half, a value of a relevant type (spec/errors.md §7), and on some path nothing reads r before it is written again or its block ends: use it first, or discard it with ignore(…)
+```
+
+The first `half(n)` went into `r`, and the next line wrote over it. Nobody ever asked whether it
+had failed. To the compiler a `var` is the series of values it has held, and *each one* that
+must be used must be read before the next store replaces it, or before the block ends.
+
+That rule is easy to live with, because the thing it asks for is what you meant anyway. Here is
+a program that halves a list of numbers and stops asking at the first that cannot be halved:
+
+<!-- file docs/book/code/fail/first.oro -->
+```oro
+use io
+use result
+
+fn half(n ∈ 0..1000000) { if n % 2 == 0 { result.'ok(n / 2) } else { result.'err(n) } }
+
+// halve each number in turn, and stop asking at the first that cannot be halved
+export fn main() {
+    numbers = array { 12, 8, 9, 6, 5 }
+    var r := half(numbers[0])
+    loop i = 1 {
+        i >= len(numbers) -> ()
+        else -> {
+            case r { result.'ok(v) -> { r := half(numbers[i]) }; result.'err(e) -> () }
+            again(i + 1)
+        }
+    }
+    case r { result.'ok(v) -> io.print_int(v); result.'err(e) -> io.print_int(0 - e) }
+}
+```
+
+<!-- run go docs/book/code/fail/first.oro -->
+```
+-9
+```
+
+12 and 8 halve. 9 does not, and from then on `r` is left alone, so 6 and 5 are never asked. Each
+time round, the `case` reads `r` before the store that may replace it: a success is replaced by
+the next answer, and a failure is kept. The last `case` reads whatever `r` ended with.
+
+Write the loop without the `case`, storing a new answer every round, and each answer but the
+last is written over unread:
+
+<!-- file docs/book/code/fail/no-last.oro -->
+```oro
+use io
+use result
+
+fn half(n ∈ 0..1000000) { if n % 2 == 0 { result.'ok(n / 2) } else { result.'err(n) } }
+
+// halve each number in turn, and keep the last answer
+export fn main() {
+    numbers = array { 12, 8, 9, 6, 5 }
+    var r := half(numbers[0])
+    loop i = 1 {
+        i >= len(numbers) -> ()
+        else -> {
+            r := half(numbers[i])
+            again(i + 1)
+        }
+    }
+    case r { result.'ok(v) -> io.print_int(v); result.'err(e) -> io.print_int(0 - e) }
+}
+```
+
+<!-- gen go docs/book/code/fail/no-last.oro -->
+```
+oro: main, line 9: r holds the result of half, a value of a relevant type (spec/errors.md §7), and on some path nothing reads r before it is written again or its block ends: use it first, or discard it with ignore(…)
+```
+
+This program would print 5's failure and say nothing of 9's. The refusal is at line 9, where the
+`var` is made, since that is the name that held a failure nobody heard.
+
+What holds a result owes it, too. A record's field that is one must be read, like a name:
+
+<!-- file docs/book/code/fail/no-field.oro -->
+```oro
+use result
+
+fn half(n ∈ 0..1000000) { if n % 2 == 0 { result.'ok(n / 2) } else { result.'err(n) } }
+
+export fn f(n ∈ 0..1000000) (Int) {
+    p = record { asked : n, got : half(n) }
+    p.asked
+}
+```
+
+<!-- gen go docs/book/code/fail/no-field.oro -->
+```
+oro: f, line 6: the result of half is a value of a relevant type (spec/errors.md §7), and the binder p.got is not used on every path: use it, or discard it with ignore(…)
+```
+
+The record was built, one field was read, and the other, the one that could have said "this
+failed", was not. A pair and a table that hold results are owed whole, in the same way.
 
 Chapter 6 had three things the compiler may not do to an effect: drop it, copy it, move it.
 `relevant` is the first of those rules applied to a *value*. The logic of things that may

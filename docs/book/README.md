@@ -122,6 +122,11 @@ while the rest is read, and `no-keep.oro`, refused at the function and not at it
 (`code/claims/packet.oro`: a length written first is still there after the body is written behind it, because the body was lent only its part);
 §25.9's quote of `GetWindowTextA` has `b'` for the buffer the call left; and §18.4 names a third answer of a refusal's last line,
 *not decided there either*.
+Later the same day, with the compiler's batch whole: §17.5 gained "A failure put somewhere" (a result kept in a `var`, a record, a pair or a table
+is owed, ADR 0262; `code/fail/first.oro` keeps the first failure of a list); §14.5 "A rule that does something" (a rule with an effect happens once
+at each position, where it is written); and §25.9 "Text that Windows lends: the clipboard", `GlobalLock` and `GlobalUnlock` by `ensure p ↦ _` and
+`where p ↦ _`, with a read after the unlock, a path that forgets it and a second unlock each refused, so §24's list of what is not built lost that
+item and §24.7's table gained the `where` row. §19.10 shows a run that does not decide (`no-ones.oro`).
 
 **The findings below name chapters and sections by the numbers of 2026-11-23**; the result
 documents and the ADRs keep the numbers of their day. Nothing specified and not built gets a

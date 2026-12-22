@@ -656,13 +656,16 @@ from the module the targets give for Go's `bytes`, next to each other:
 Read `x ↦ _` as *the memory of x is given, whole, with whatever is in it*. Where it stands says
 who gives and who gets:
 
-| written in an `ensure` | read it as | without it |
+| written in a declaration | read it as | without it |
 |---|---|---|
 | `r ↦ _`, r the result | the call gives you r's memory: it is new, and nobody writes it after | a table it answers is a window, and an object it answers may be tied to anything |
 | `x' == x`, x a parameter | x after the call is x before it: the host did not write it | the host may have written it, so only a buffer may be given |
 | `x' ↦ _`, x a parameter | the call gives x's memory back: the host kept no part of it | the host may have kept it, so a buffer given is handed on |
+| `where x ↦ _`, x a parameter | the call *takes* x's memory, and it is not yours after | nothing is taken |
 
-`x'` is x after the call (§23.5). So the first declaration says: `buf` is left as it was, and the
+The fourth row is the one claim written in a `where`, before the call and not after it. It is
+for memory that one call hands out and a later call takes back, and §25.9 has the pair of
+Windows' functions that work this way. `x'` is x after the call (§23.5). So the first declaration says: `buf` is left as it was, and the
 `Buffer` is new. Look at how it can promise that. Its Go is not `bytes.NewBuffer(buf)` but
 `bytes.NewBuffer(bytes.Clone(buf))`: whoever wrote the declaration read Go's warning and chose to
 pay for a copy, so that every program may use it without thinking. §24.6's `over` made the other
@@ -981,10 +984,6 @@ Not built, each waiting for the step that brings it:
   objects and a callback's state are each ruled by what this chapter showed, and the rules were
   built one at a time. A single account, in which each operation says once what it does with
   what it is given, is designed and not built.
-- **A C pointer lent until a later call**: a table a host call answers, yours to read until its
-  owner's next call, is this chapter's window, and is built. The same for a pointer that C gives
-  with one call and takes back with another, as Windows' `GlobalLock` and `GlobalUnlock` do, is
-  not: those two are not declared.
 - **A function Go keeps**: `kept` is built on windows and in the browser. A function that a Go
   host holds beyond the call is not.
 - **Telling the code generator what a host call does with a pointer it is given.**

@@ -26,7 +26,7 @@ Along the way: why counting starts at zero, the bug that leaked the internet's p
 billion in thirty steps, and how to build lists and grids when there are no pointers.
 
 The examples are in [code/tables/](code/tables/). `go run docs/book/check.go
-docs/book/14-tables.md` re-runs every block. Checked 2026-12-20.
+docs/book/14-tables.md` re-runs every block. Checked 2026-12-22.
 
 ---
 
@@ -728,6 +728,41 @@ narrowest element the proof allows, a quarter of the memory of a table of Go `in
 
 `alloc` changes no answer, only where the work is done, so try the program without it first.
 Chapter 15 has the other way to get a table in memory: build it a piece at a time.
+
+### A rule that does something
+
+"The rule runs where the table is read" is safe to say only because a rule like `k * k` *does*
+nothing. Run it once, twice or never, and no one can tell. A rule may also do something, print
+for one (chapter 6), and then how often it runs is no longer a private matter:
+
+<!-- file docs/book/code/tables/once.oro -->
+```oro
+use io
+
+export fn main() {
+    squares = array { { io.print_int(k); k * k } : k ∈ 0..3 }
+    io.print_line("made")
+    io.print_int(squares[2])
+    io.print_int(squares[2])
+}
+```
+
+<!-- run go docs/book/code/tables/once.oro -->
+```
+0
+1
+2
+3
+made
+4
+4
+```
+
+The four numbers are printed once each, in order, at the line where the table is written, and
+before `made`. The two reads after it print nothing more. A rule that does something happens
+once at each position, where it is written, whether the table is read twice, once or not at all.
+That is chapter 6's rule for every effect, kept here: work that can be seen stays where the
+program put it. Only a rule that does nothing is free to wait until it is read.
 
 ---
 

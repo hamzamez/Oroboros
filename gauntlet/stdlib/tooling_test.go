@@ -3151,6 +3151,20 @@ func pointerReceiver(h, g emit.Prim, hres, gres func(string) string, hostTg *emi
 	return !strings.HasPrefix(host, "*") && hres(h.Args[0]) == "*"+host
 }
 
+// writtenCell is a justified difference: the host takes a *T and writes the T behind it, Go's `func (t *Time) UnmarshalText`, and the hand file takes a cell of T, `inout`, a variable of the
+// program's whose address the call is given. So the host spells the pointer to exactly the cell's type, and T is a value: of a T that is itself a pointer, `*T`'s own handle, the call changes
+// what it points at and not the variable, and is no cell's. A T by value is refused where the host takes *T, by the types' difference: the program's copy would be written and lost.
+// PlantCellAnyType accepts any cell (TestACellIsThePointerToItsValue).
+func writtenCell(hand, host string, hres func(string) string) bool {
+	if !core.IsCell(hand) {
+		return false
+	}
+	t := hres(core.CellElem(hand))
+	return PlantCellAnyType || !strings.HasPrefix(t, "*") && host == "*"+t
+}
+
+var PlantCellAnyType bool
+
 // PlantAliasAnyName takes a hand set naming any set of the aliased type's package for the alias (TestGosAliasIsOneSet).
 var PlantAliasAnyName bool
 
@@ -3207,7 +3221,9 @@ func agreeAll(word core.Word, hand, host map[string]emit.Prim, hres, gres func(s
 //   - a method's RECEIVER may be *T where Go declares the method on T: the
 //     method set of *T contains T's (the Go specification, "Method sets"), and
 //     `${self}.M(…)` dereferences, so the declaration is the call a Go program
-//     writes on the pointer it holds (base64.StdEncoding.WithPadding).
+//     writes on the pointer it holds (base64.StdEncoding.WithPadding);
+//   - an argument the host writes through, *T, is a CELL of T, `inout`
+//     (writtenCell).
 func agreeOne(word core.Word, name string, h, g emit.Prim, hres, gres func(string) string, hostTg *emit.Target) error {
 	// A MAJOR VERSION'S PACKAGE, math/rand/v2, is named in Go by the element
 	// before the version, `rand` (its package clause), where the survey spells
@@ -3229,7 +3245,7 @@ func agreeOne(word core.Word, name string, h, g emit.Prim, hres, gres func(strin
 	for i := range h.Args {
 		if !sameOrBuffer(hres(h.Args[i]), gres(g.Args[i])) && !underlyingWithin(word, hostTg, h, i, g.Args[i], hres) &&
 			!rangeIs(word, hres(h.Args[i]), gres(g.Args[i])) && !(i == 0 && pointerReceiver(h, g, hres, gres, hostTg)) &&
-			!namedTable(word, hres(h.Args[i]), g.Args[i]) {
+			!namedTable(word, hres(h.Args[i]), g.Args[i]) && !writtenCell(h.Args[i], gres(g.Args[i]), hres) {
 			return fmt.Errorf("%s: argument %d is %q by hand and %q on the host", name, i+1, h.Args[i], g.Args[i])
 		}
 	}

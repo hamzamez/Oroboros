@@ -16,9 +16,12 @@
 // address, dropped by a prefix.
 //
 // WHAT IS NOT DECLARED: MustParseAddr, MustParsePrefix and MustParseAddrPort, which panic on a text that does not parse, ParseAddr and
-// `expect` being the program's words for it; the six unmarshalers, which write a *Addr, *Prefix or *AddrPort of the caller's. Over a cell of
-// the program's, `self ∈ Prefix inout`, they load and run, but the check against the host knows no cell for a pointer to a value. A text's
-// is Parse of it, and an address's bytes AddrFromSlice; an AddrPort's and a Prefix's bytes have no other reader.
+// `expect` being the program's words for it.
+//
+// THE UNMARSHALERS are the marshalers' inverses, written into a cell of the program's, `var a := netip.IPv4Unspecified()`; an empty text, and
+// no bytes of an Addr, are the zero value, which IsValid refuses, and no error. WHAT A FAILURE LEAVES is by Go's source: UnmarshalText the zero value,
+// since it is Parse's answer put into the cell; UnmarshalBinary what was there. A Prefix's bytes with more bits than its address has are no error,
+// and a Prefix that IsValid refuses.
 module go/net/netip {
     use result
     pub set Addr = host "netip.Addr"
@@ -104,6 +107,12 @@ module go/net/netip {
         pub fn AppendBinary(self ∈ `go/net/netip`.Addr, b ∈ Array(0..255) linear) (b' ∈ Array(0..255) linear, r ∈ result.Result((), error)) ensure len(b') >= len(b) {
             host expr "${self}.AppendBinary(${b})"
         }
+        pub fn UnmarshalText(self ∈ `go/net/netip`.Addr inout, text ∈ Array(0..255)) (result.Result((), error)) ensure text' == text && text' ↦ _ {
+            host expr "${self}.UnmarshalText(${text})"
+        }
+        pub fn UnmarshalBinary(self ∈ `go/net/netip`.Addr inout, b ∈ Array(0..255)) (result.Result((), error)) ensure b' == b && b' ↦ _ {
+            host expr "${self}.UnmarshalBinary(${b})"
+        }
     }
     module Prefix {
         use result
@@ -128,6 +137,12 @@ module go/net/netip {
         pub fn AppendBinary(self ∈ Prefix, b ∈ Array(0..255) linear) (b' ∈ Array(0..255) linear, r ∈ result.Result((), error)) ensure len(b') >= len(b) {
             host expr "${self}.AppendBinary(${b})"
         }
+        pub fn UnmarshalText(self ∈ Prefix inout, text ∈ Array(0..255)) (result.Result((), error)) ensure text' == text && text' ↦ _ {
+            host expr "${self}.UnmarshalText(${text})"
+        }
+        pub fn UnmarshalBinary(self ∈ Prefix inout, b ∈ Array(0..255)) (result.Result((), error)) ensure b' == b && b' ↦ _ {
+            host expr "${self}.UnmarshalBinary(${b})"
+        }
     }
     // an address × a port, the pair's order its components'
     module AddrPort {
@@ -146,6 +161,12 @@ module go/net/netip {
         }
         pub fn AppendBinary(self ∈ AddrPort, b ∈ Array(0..255) linear) (b' ∈ Array(0..255) linear, r ∈ result.Result((), error)) ensure len(b') >= len(b) {
             host expr "${self}.AppendBinary(${b})"
+        }
+        pub fn UnmarshalText(self ∈ AddrPort inout, text ∈ Array(0..255)) (result.Result((), error)) ensure text' == text && text' ↦ _ {
+            host expr "${self}.UnmarshalText(${text})"
+        }
+        pub fn UnmarshalBinary(self ∈ AddrPort inout, b ∈ Array(0..255)) (result.Result((), error)) ensure b' == b && b' ↦ _ {
+            host expr "${self}.UnmarshalBinary(${b})"
         }
     }
 }

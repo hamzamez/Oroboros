@@ -2,6 +2,7 @@ package ir
 
 import (
 	"os"
+	"path/filepath"
 	"testing"
 
 	"github.com/hamzamez/oroboros/core"
@@ -12,5 +13,9 @@ import (
 // so it starts no such process itself; an environment variable read here is one the cache keys on.
 func TestMain(m *testing.M) {
 	core.PlantsFromEnv()
-	os.Exit(m.Run())
+	code := m.Run()
+	if genPath != "" { // genBinary's, 18 MB: 689 of them, 12 GB, were found on 2026-12-22
+		os.RemoveAll(filepath.Dir(genPath))
+	}
+	os.Exit(code)
 }

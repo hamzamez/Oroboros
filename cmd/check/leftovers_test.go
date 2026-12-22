@@ -22,7 +22,7 @@ func TestARunSweepsItsLeftovers(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	gone := []string{"book123", "differential9", "go-build77", "oro-build-5", "TestAVersionIsOneValue42", "oro-tooling-1"}
+	gone := []string{"book123", "differential9", "go-build77", "irgen5", "oro-build-5", "TestAVersionIsOneValue42", "oro-tooling-1"}
 	kept := []string{"q-real-backup", "book", "books1", "old", "Test9", "oro-buildx5", "headcore"}
 	for _, n := range append(append([]string(nil), gone...), kept...) {
 		mk(n, old)
@@ -31,7 +31,7 @@ func TestARunSweepsItsLeftovers(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(dir, "book789"), nil, 0o644); err != nil {
 		t.Fatal(err)
 	}
-	if n := sweepLeftovers(dir, now); n != len(gone) {
+	if n := sweepLeftovers(dir, leftoverName, now); n != len(gone) {
 		t.Errorf("removed %d, want %d", n, len(gone))
 	}
 	for _, n := range gone {
@@ -42,6 +42,17 @@ func TestARunSweepsItsLeftovers(t *testing.T) {
 	for _, n := range append(kept, "book456", "book789") {
 		if _, err := os.Stat(filepath.Join(dir, n)); err != nil {
 			t.Errorf("%s was removed", n)
+		}
+	}
+	for _, n := range append([]string{"irgen6", "oro-run-7"}, gone...) {
+		mk(n, old)
+	}
+	if n := sweepLeftovers(dir, leftoverOurs, now); n != 5 { // irgen5 and 6, oro-build-5, oro-tooling-1, oro-run-7
+		t.Errorf("removed %d of the system's folder, want 5", n)
+	}
+	for _, n := range []string{"book123", "go-build77", "TestAVersionIsOneValue42"} {
+		if _, err := os.Stat(filepath.Join(dir, n)); err != nil {
+			t.Errorf("%s, which may be another program's, was removed", n)
 		}
 	}
 }

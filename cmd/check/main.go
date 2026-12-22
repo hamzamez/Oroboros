@@ -288,10 +288,11 @@ func main() {
 	// and GOTMPDIR are the sibling folder oroboros-tmp when it exists, a folder
 	// the machine's owner chose to exclude; otherwise the system's, as before.
 	if side := filepath.Join(filepath.Dir(c.root), "oroboros-tmp"); dirExists(side) {
+		sweepLeftovers(os.TempDir(), leftoverOurs, time.Now())
 		for _, k := range []string{"TMP", "TEMP", "TMPDIR", "GOTMPDIR"} {
 			os.Setenv(k, side)
 		}
-		if n := sweepLeftovers(side, time.Now()); n > 0 {
+		if n := sweepLeftovers(side, leftoverName, time.Now()); n > 0 {
 			fmt.Printf("── %d director(ies) earlier runs left in %s removed\n", n, side)
 		}
 	}

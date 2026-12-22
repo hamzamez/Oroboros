@@ -39,21 +39,24 @@ Taken as hamza's request interrupts the plan set by [assessment-2026-12-22](asse
 
 By dependence, a wrong answer first (none known):
 
-1. **Every reader of `pure`**, listed and asked whether it means "does nothing" or "always the same": §2's second point, as a table with a test for each row.
-2. **A join, a table and a loop of two host types** is of the smallest set both lie in, not of the first's.
+1. **Every reader of `pure`**, asked whether it means "does nothing" or "always the same", a test for each: four wrong answers were readers of the second kind since pure calls read objects. With it, a sentence for a type whose objects never change, for hamza.
+2. **A large program's compile**: each call's body is copied and decided again, so memory and time follow the copies and not the source (48 lines, 63,495 lines of IR; a real tool of 156 KB, 4.4 GB and 2 min 38 s for a small change). First the type lookups repeated, a quarter of one such compile; then a design document for hamza, a
+   function decided once under its header, copied where that is not enough, its verdict kept on disk ([factor-research](factor-research.md) has the half after legality).
 3. **A compile reads the modules its program names**, and the imports a template needs are derived from it.
-4. **A function the host keeps beyond the call**: a research document, and hamza's decision. It is the wall most packages share, and an interface a program implements is the same closure with a receiver.
-5. **A table made by a rule with an `if`**, copied by another rule, known equal to it.
-6. **A program over 250 lines on Go's packages.**
-7. **The five slow tests that share a process's state**, and the bugs left ([stdmerge](../gauntlet/results/stdmerge-2026-12-22.md)).
-8. **The book's findings** as they come.
+4. **Two decisions of hamza's** (2026-12-22): a program that waits for window messages and itself uses no console opens none; a wait on a Go channel is declared as a call that blocks.
+5. **A join, a table and a loop of two host types** of the smallest set both lie in, not of the first's.
+6. **A function the host keeps beyond the call**: a research document, then hamza's decision; the wall most of Go's packages share ([stdmerge](../gauntlet/results/stdmerge-2026-12-22.md)).
+7. **A table made by a rule with an `if`**, copied by another rule, known equal to it.
+8. **A program over 250 lines on Go's packages.**
+9. **The five slow tests that share a process's state** ([slowtests](../gauntlet/results/slowtests-2026-12-22.md)), and the bugs stdmerge lists.
+10. **The book's findings** as they come.
 
 **Deliberately not next**: the list of CLAUDE.md's plan; and the packages not begun, reflect and encoding/gob among them, until a program asks.
 
 ## 6. For hamza
 
 1. **The push of main.**
-2. **Three pairs of Win32 that do not fit** the formulas, and **the console that opens with a window**.
-3. **A type whose objects never change**, and **an accessor that gives the same object each time**: a sentence for each, or none.
-4. **A channel's wait as a call that blocks**: `<-ctx.Done()` could be declared today, or waits for [ADR 0081](decisions/0081-concurrency-is-typed-processes.md).
-5. **A quiet machine for `check -timing`.**
+2. **Three pairs of Win32 that do not fit** the formulas: left as they are, recommended; a right program works, and a misuse is not all caught.
+3. **A type whose objects never change**, and an accessor that gives the same object each time: brought with the plan's item 1.
+
+Decided the same day: the console of a program with a window, a channel's wait as a call that blocks, and a large program's compile moved up, the plan's items 4 and 2.

@@ -473,7 +473,9 @@ func (c *checker) compilerStep() result {
 				args = append(args[:1], args[2:]...)
 			}
 			if g.pkg == "" {
-				args = append(args, g.pkgs...)
+				// FOUR PACKAGES AT ONCE: go links a test program for each, one a processor unless told, and fifteen links held 2.9 GB where the group
+				// claims 1.2, so a check reached its cap (stdmerge-2026-12-22)
+				args = append(append(args, "-p", "4"), g.pkgs...)
 			} else {
 				quoted := make([]string, len(g.tests))
 				for j, t := range g.tests {

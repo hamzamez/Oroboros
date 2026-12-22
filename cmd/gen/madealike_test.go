@@ -72,11 +72,13 @@ func TestTwoObjectsMadeAlikeAreTwo(t *testing.T) {
 			t.Errorf("PlantMadeAlikeIsOne, %s: refused still, the plant unseen: %v", name, err)
 		}
 	}
-	ir.PlantMadeAlikeIsOne, ir.PlantAskedWithoutState = false, true
+	ir.PlantMadeAlikeIsOne = false
+	ir.PlantAskedWithoutState = true
 	if err := compile("if reg.size(reg.all()) == 1 { reg.push(reg.all()); reg.whole() } else { () }"); err == nil || compile("if reg.size(reg.all()) == 1 { reg.whole() } else { () }") == nil {
 		t.Errorf("PlantAskedWithoutState: a claim of a call given nothing is met still, the plant unseen")
 	}
-	ir.PlantAskedWithoutState, ir.PlantMakerTimeless = false, true
+	ir.PlantAskedWithoutState = false
+	ir.PlantMakerTimeless = true
 	defer func() { ir.PlantMakerTimeless = false }()
 	if err := compile(grown); err != nil {
 		t.Errorf("PlantMakerTimeless: refused still, the plant unseen: %v", err)

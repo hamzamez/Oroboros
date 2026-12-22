@@ -195,6 +195,13 @@ func (u *uses) before(x Exp, n *binders, k bool) bool {
 	case Loop:
 		again := u.again
 		in := &binders{make([]known, len(t.Params)), n}
+		if put, ok := fills(t); ok && !PlantFillIsALoop {
+			u.again = k
+			u.again = k && u.before(put, in, k)
+			r := u.before(put, in, k)
+			u.again = again
+			return u.seq(n, r, t.Inits...)
+		}
 		// A JUMP (errors.md §7.1) goes to the round's beginning, so what it is worth is what the round is: the greatest such, since a path
 		// that goes round for ever ends nowhere and owes nothing. Of a name, which no round writes, that is ⊤.
 		u.again = true
@@ -387,6 +394,24 @@ func everyPath(body Exp, i int, path []string, unrun func(App, int) bool) bool {
 	u := &uses{path: path, unrun: unrun, again: PlantAgainUses}
 	return u.before(body, &binders{of, nil}, false)
 }
+
+// fills is what one round puts of the loop a `var`'s table is filled by (core/scope.go's localBinder, its index `#i`, which no program names). It is the
+// table's rule at an index, read as the rule is where no `var` holds the table, a function (𝒰 counts its body): not a loop that may go no round, where
+// `var o := array { r : _ ∈ 0..3 }` left r unused.
+func fills(t Loop) (Exp, bool) {
+	if len(t.Params) != 2 || t.Params[0] != "#i" {
+		return nil, false
+	}
+	b, ok := t.Body.(If)
+	if !ok {
+		return nil, false
+	}
+	_, ok = b.B.(Again)
+	return b.B, ok
+}
+
+// PlantFillIsALoop reads it as a loop, as before (TestTheEvaluatorsRelevanceIsUsages, mail/parts).
+var PlantFillIsALoop bool
 
 // PlantAgainUses reads a jump round the loop a variable is bound in as a use of it, as before (TestAFailureDroppedBeforeAJump).
 var PlantAgainUses bool

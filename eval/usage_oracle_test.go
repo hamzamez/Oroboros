@@ -170,6 +170,12 @@ func TestTheEvaluatorsRelevanceIsUsages(t *testing.T) {
 	if programs < 40 || n < 400 {
 		t.Fatalf("only %d programs and %d parameters: the walk found too little to test", programs, n)
 	}
+	PlantFillIsALoop = true
+	bad, _, _ = check()
+	PlantFillIsALoop = false
+	if len(bad) == 0 {
+		t.Error("the filling loop read as a loop agrees too: no program's `var` is filled by its parameter")
+	}
 	PlantEveryPathOneArm = true
 	defer func() { PlantEveryPathOneArm = false }()
 	if bad, _, _ := check(); len(bad) == 0 {

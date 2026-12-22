@@ -499,6 +499,10 @@ func TestEveryCommentReadIsADirective(t *testing.T) {
 		"gauntlet/differential/", "gauntlet/stdlib/", "cmd/check/"}
 	// each reads or writes the text of something else than a program, and must still be found, so none outlives its literal
 	exempt := []struct{ at, why string }{
+		{`cmd/build/gosrc_test.go: "//"`, "Go's comments, which a program of go/scanner's is given"},
+		{`cmd/build/gosrc_test.go: "// +build a`, "Go's build lines, which a program of go/build/constraint's is given"},
+		{`cmd/build/gosrc_test.go: "//go:build "`, "Go's build lines, which a program of go/build/constraint's is given"},
+		{`gauntlet/stdlib/golib_net_test.go: "// %s`, "Go the test writes"},
 		{`cmd/check/keys.go: "//[ \\t]*(?:`, "the directive's own pattern"},
 		{`gauntlet/stdlib/coverage.go: "//deprecated"`, "Go's API files, read for deprecations"},
 		{`gauntlet/stdlib/golib_test.go: "//x//"`, "a path, cleaned by path.Clean"},

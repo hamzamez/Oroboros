@@ -676,6 +676,9 @@ func (x *prover) valueName(v V) string {
 	}
 	// HOWEVER IT IS NAMED, an object is named as it is there: by the value it is, or by what made it (epoch.go)
 	if x.object(v) {
+		if x.apart(v) {
+			n = fmt.Sprintf("v%d", v)
+		}
 		return n + x.stateOf(v)
 	}
 	return n
@@ -683,6 +686,9 @@ func (x *prover) valueName(v V) string {
 
 // PlantMadeObjectTimeless names an object by what made it alone, a pure call or a table's element, whatever changed it since, as before (TestAnObjectNamedByWhatMadeItHasItsState).
 var PlantMadeObjectTimeless bool
+
+// PlantMakerTimeless drops the state of what an object was made from where a `spec` is asked of it, as before (TestTwoObjectsMadeAlikeAreTwo).
+var PlantMakerTimeless bool
 
 // madeName names a value by what makes it, two made alike one name; "" where nothing says more than which value it is.
 func (x *prover) madeName(v V) string {
@@ -696,6 +702,10 @@ func (x *prover) madeName(v V) string {
 			return fmt.Sprintf("(%s %s)", s.Op, x.names(s.Args))
 		case s.Op == OCall && len(s.Res) == 1 && x.tg.Prims.At(s.Name).Pure:
 			defer x.readAs(s.Res[0])()
+			if !PlantMakerTimeless { // of a `spec` what never changes is the object asked of; what made it was given each argument as it was then
+				defer func(was bool) { x.timeless = was }(x.timeless)
+				x.timeless = false
+			}
 			return s.Name + "(" + x.names(s.Args) + ")"
 		}
 	}

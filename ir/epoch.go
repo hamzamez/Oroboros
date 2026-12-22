@@ -173,5 +173,19 @@ func (x *prover) stateOf(v V) string {
 	return "@" + x.epochFor(v, at)
 }
 
+// apart is whether the object v may be another than the one a call written alike gives. A pure call is a function of what it is given, and WHICH object it gives is no part of that: `URL.Clone(u)` written twice gives two, alike when they are made and no longer once one is
+// written. So what made an object names it only while nothing may have changed it since; after that it is the value it is. A table's element and a cell's read are the object itself, whatever has changed it.
+func (x *prover) apart(v V) bool {
+	s := x.def[v]
+	if s == nil || s.Op == OIndex || s.Op == OCellGet || x.timeless || PlantMadeAlikeIsOne {
+		return false
+	}
+	at, ok := x.points[x.now]
+	return ok && x.epochFor(v, at) != x.epochFor(v, step{x.home[v], x.pos[v]})
+}
+
+// PlantMadeAlikeIsOne names two objects made alike as one, whatever has changed either since, as before (TestTwoObjectsMadeAlikeAreTwo).
+var PlantMadeAlikeIsOne bool
+
 // PlantObjectsTimeless names an object by its identity alone, as before (TestAnObjectIsNamedWithItsState).
 var PlantObjectsTimeless bool

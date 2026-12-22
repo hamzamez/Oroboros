@@ -40,11 +40,15 @@ func TestAnObjectNamedByWhatMadeItHasItsState(t *testing.T) {
 	}
 	for name, body := range map[string]string{
 		"nothing between":             "c = reg.all()\n    if reg.count(c) == 0 { zero(reg.count(c)) } else { () }",
-		"asked after it, by its call": "c = reg.all()\n    reg.fill(c)\n    if reg.count(c) == 0 { zero(reg.count(reg.all())) } else { () }",
+		"asked after it, by its name": "c = reg.all()\n    reg.fill(c)\n    if reg.count(c) == 0 { zero(reg.count(c)) } else { () }",
 	} {
 		if err := compile(body); err != nil {
 			t.Errorf("%s: %v", name, err)
 		}
+	}
+	// The price of TestTwoObjectsMadeAlikeAreTwo: this call gives one object however often it is written, and nothing in its declaration says so, so after a write the call written again is another's. The program names it once.
+	if err := compile("c = reg.all()\n    reg.fill(c)\n    if reg.count(c) == 0 { zero(reg.count(reg.all())) } else { () }"); err == nil {
+		t.Errorf("the call written again after a write is the object written: true of this host, and not said by its declaration")
 	}
 	if !planted.Due(t) {
 		return

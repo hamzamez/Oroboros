@@ -97,6 +97,7 @@ module go/io {
     pub set WriteSeeker = host "io.WriteSeeker"
     // nil where a host has none to give: a compressed section of debug/elf
     repr ReaderAt niche host expr "%s == nil"
+    repr ReadCloser niche host expr "%s == nil" // a request without a body, go/net/http
     pub set SectionReader = host "*io.SectionReader"
     pub set OffsetWriter = host "*io.OffsetWriter"
     pub set LimitedReader = host "*io.LimitedReader"

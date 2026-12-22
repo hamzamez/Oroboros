@@ -288,6 +288,8 @@ type Imports struct {
 	path  []string
 	roots map[string]rootAt
 	files map[string]*importedFile
+	// Without are the target's files the load leaves out, which its program does not mention (emit/loadpart.go)
+	Without map[string]bool
 }
 
 type rootAt struct {

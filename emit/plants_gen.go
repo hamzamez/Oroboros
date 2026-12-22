@@ -4,7 +4,7 @@ package emit
 
 import "github.com/hamzamez/oroboros/core"
 
-// 112 planted faults, registered so that a memo can key on the active ones.
+// 121 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("emit", map[string]any{
 		"PlantATextIsAView":              &PlantATextIsAView,
@@ -20,6 +20,7 @@ func init() {
 		"PlantCallsLiteralUnread":        &PlantCallsLiteralUnread,
 		"PlantClaimSetUnread":            &PlantClaimSetUnread,
 		"PlantClaimWhereUnread":          &PlantClaimWhereUnread,
+		"PlantCompilerUnread":            &PlantCompilerUnread,
 		"PlantCopyLosesAliases":          &PlantCopyLosesAliases,
 		"PlantCopySharesSigs":            &PlantCopySharesSigs,
 		"PlantDeclaredSetUnasked":        &PlantDeclaredSetUnasked,
@@ -38,6 +39,9 @@ func init() {
 		"PlantEntryIntIsTheWord":         &PlantEntryIntIsTheWord,
 		"PlantEntryTableIsWords":         &PlantEntryTableIsWords,
 		"PlantFamilyUntyped":             &PlantFamilyUntyped,
+		"PlantFolderHasNoFragment":       &PlantFolderHasNoFragment,
+		"PlantFolderIsNoLayer":           &PlantFolderIsNoLayer,
+		"PlantFolderIsNotAsked":          &PlantFolderIsNotAsked,
 		"PlantFormerUnresolved":          &PlantFormerUnresolved,
 		"PlantFragment":                  &PlantFragment,
 		"PlantFragmentAnyPackage":        &PlantFragmentAnyPackage,
@@ -58,6 +62,7 @@ func init() {
 		"PlantLimbDivisorUnstated":       &PlantLimbDivisorUnstated,
 		"PlantLoadKeyWithoutFiles":       &PlantLoadKeyWithoutFiles,
 		"PlantLoadShared":                &PlantLoadShared,
+		"PlantLoadsWhole":                &PlantLoadsWhole,
 		"PlantModuleFormerRefused":       &PlantModuleFormerRefused,
 		"PlantModwUnstated":              &PlantModwUnstated,
 		"PlantNatBase64":                 &PlantNatBase64,
@@ -83,8 +88,12 @@ func init() {
 		"PlantOneNameTwoPackages":        &PlantOneNameTwoPackages,
 		"PlantOverlayWritesTheLoad":      &PlantOverlayWritesTheLoad,
 		"PlantPairKernelHost":            &PlantPairKernelHost,
+		"PlantPartNotClosed":             &PlantPartNotClosed,
+		"PlantPartOfItsOwnName":          &PlantPartOfItsOwnName,
+		"PlantPartRefusalStands":         &PlantPartRefusalStands,
 		"PlantPastWordAccepted":          &PlantPastWordAccepted,
 		"PlantPrimNoVersion":             &PlantPrimNoVersion,
+		"PlantProgramsFolderKeyed":       &PlantProgramsFolderKeyed,
 		"PlantProgramsLibFirst":          &PlantProgramsLibFirst,
 		"PlantPromiseLoadsItsLibrary":    &PlantPromiseLoadsItsLibrary,
 		"PlantProvidesOwnNameOnly":       &PlantProvidesOwnNameOnly,

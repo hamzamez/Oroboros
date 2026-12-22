@@ -49,22 +49,59 @@ func Run(o Options) error {
 // notes is where a remark is written, never standard output, which is the program's where it is run at once (`oro run`).
 var notes io.Writer = os.Stderr
 
+// run builds src on the part of the target it mentions, and where that is refused on the whole, whose refusal is the program's (emit/loadpart.go).
 func run(targetDir, src, target, out, path string, keep, checked bool, bigRepr string) error {
+	part, err := buildOn(false, &heldNotes{to: notes}, targetDir, src, target, out, path, keep, checked, bigRepr)
+	if err != nil && part && !emit.PlantPartRefusalStands {
+		of := err
+		_, err = buildOn(true, &heldNotes{to: notes}, targetDir, src, target, out, path, keep, checked, bigRepr)
+		emit.PartRefused(src, of, err)
+	}
+	return err
+}
+
+// heldNotes keeps what a compile notes until its code is made, a refused compile on a part noting nothing; from then on, and at a refusal of the whole, what is noted is written.
+type heldNotes struct {
+	to   io.Writer
+	said []byte
+	made bool
+}
+
+func (h *heldNotes) Write(b []byte) (int, error) {
+	if h.made {
+		return h.to.Write(b)
+	}
+	h.said = append(h.said, b...)
+	return len(b), nil
+}
+
+func (h *heldNotes) release() {
+	if !h.made {
+		h.made = true
+		_, _ = h.to.Write(h.said)
+	}
+}
+
+// buildOn is one build, on the whole target or what src mentions of it; part is whether something was left out and the program's code is not yet made, so that an error is a refusal the whole may take back.
+func buildOn(whole bool, notes *heldNotes, targetDir, src, target, out, path string, keep, checked bool, bigRepr string) (part bool, err error) {
 	emit.ResetImports()
 	layers, err := emit.SearchPath(src, targetDir)
 	if err != nil {
-		return err
+		return part, err
 	}
-	tg, err := emit.LoadTargetLayers(target, layers, libDirs(src, path))
+	tg, part, err := emit.LoadTargetFor(whole, src, target, layers, libDirs(src, path))
+	if !part {
+		defer notes.release()
+	}
 	if err != nil {
-		return err
+		return part, err
 	}
 	// WHICH CODE GENERATOR COMPILES THIS TARGET, asked of the TARGET and not of
 	// the flag, and asked HERE so a target that cannot answer is refused before
 	// anything is reduced (target-system.md §1.1).
 	backend, err := tg.ResolveBackend()
 	if err != nil {
-		return err
+		return part, err
 	}
 	// AN OVERRIDE, NOT A DECISION. The target declares which representation it
 	// prefers, because that declaration is a measurement somebody took. This
@@ -73,30 +110,30 @@ func run(targetDir, src, target, out, path string, keep, checked bool, bigRepr s
 	// an answer would be ADR 0009's rule broken at the representation boundary.
 	if bigRepr != "" {
 		if bigRepr != "limbs" && bigRepr != "host" {
-			return fmt.Errorf("-big-repr is `limbs` or `host`, got %q", bigRepr)
+			return part, fmt.Errorf("-big-repr is `limbs` or `host`, got %q", bigRepr)
 		}
 		tg.BigRepr = bigRepr
 	}
 	if tg.Build == "" && tg.Artifact == "" {
-		return fmt.Errorf("target %q declares neither `build \"cmd\"` nor `artifact \"file\"`, so it can "+
+		return part, fmt.Errorf("target %q declares neither `build \"cmd\"` nor `artifact \"file\"`, so it can "+
 			"emit source but not produce a deliverable; use `oro gen` instead", target)
 	}
 	text, err := os.ReadFile(src)
 	if err != nil {
-		return err
+		return part, err
 	}
 	// A TARGET FRAGMENT IS NOT A PROGRAM. `provides TARGET PATH { … }` is read by
 	// the target loader — a fragment of the model written where the library
 	// lives — so a file that says nothing else has nothing to emit, and saying so
 	// beats reporting its first word as unexpected.
 	if core.IsFragment(string(text)) {
-		return fmt.Errorf("%s is a target fragment — it declares provides … and nothing else, "+
+		return part, fmt.Errorf("%s is a target fragment — it declares provides … and nothing else, "+
 			"so there is no program here to build", src)
 	}
 	// THE PROGRAM, READ IN J (spec/j.md, ADR 0068).
 	forms, err := core.ReadCompiled(string(text), src, filepath.SplitList(path))
 	if err != nil {
-		return fmt.Errorf("%s: %w", src, err)
+		return part, fmt.Errorf("%s: %w", src, err)
 	}
 	// THE LLVM LAYER'S PARAMETER IS IN SCOPE OF THE RUN (ADR 0093): the entry is
 	// composed with Σ_OS's exit below, so its module is loaded with the program.
@@ -109,13 +146,13 @@ func run(targetDir, src, target, out, path string, keep, checked bool, bigRepr s
 	// THE EVALUATOR (docs/spec/eval.md, ADR 0203), the compiler since step 5(d); the old one's route went at 5(e1)
 	r, err := core.LoadResolved(forms, core.SearchPath(libDirs(src, path)), tg)
 	if err != nil {
-		return fmt.Errorf("%s: %w", src, err)
+		return part, fmt.Errorf("%s: %w", src, err)
 	}
 	if fA, leg, entry, err = eval.Run(tg, r, checked, func(n string) { fmt.Fprintln(notes, "note:", n) }); err != nil {
 		if fe := (*eval.FileError)(nil); errors.As(err, &fe) { // a loading refusal says the file
-			return fmt.Errorf("%s: %w", src, err)
+			return part, fmt.Errorf("%s: %w", src, err)
 		}
-		return err
+		return part, err
 	}
 	if leg.Ops > 0 || leg.Loops > 0 {
 		fmt.Fprintf(notes, "note: %d of %d integer operations bounded; "+
@@ -131,7 +168,7 @@ func run(targetDir, src, target, out, path string, keep, checked bool, bigRepr s
 		// case to being proven unless it declares otherwise. The line is stable.
 		// An operation neither proven nor trapped is refused (finding 93).
 		if err := leg.CheckedRefusal(entry, tg); err != nil {
-			return err
+			return part, err
 		}
 		if leg.Proven < leg.Ops {
 			closed := ""
@@ -142,10 +179,10 @@ func run(targetDir, src, target, out, path string, keep, checked bool, bigRepr s
 				leg.Ops-leg.Proven-leg.Closed, leg.Ops, closed)
 		}
 	} else if err := leg.Refusal(entry, tg); err != nil {
-		return err
+		return part, err
 	}
 	if err := leg.SizeRefusal(entry, tg); err != nil {
-		return err
+		return part, err
 	}
 	// DIVISION BY A POWER OF TWO IS A SHIFT (ir/shift.go, cmd/gen).
 	if shifts := ir.SelectShifts(tg, fA); shifts > 0 {
@@ -181,10 +218,10 @@ func run(targetDir, src, target, out, path string, keep, checked bool, bigRepr s
 	case "go":
 		code, err = golang.FromFunc(tg, fA)
 	default:
-		return fmt.Errorf("no code generator for backend %q", backend)
+		return part, fmt.Errorf("no code generator for backend %q", backend)
 	}
 	if err != nil {
-		return eval.Renamed(err, fA.Name, "main") // the printers verify the IR, and name its function
+		return part, eval.Renamed(err, fA.Name, "main") // the printers verify the IR, and name its function
 	}
 	// THE IR (ADR 0032, ADR 0038), the IR_P the printer read, as `gen -ir`
 	// writes it. The differential runner reads it: its cases' entry points are
@@ -194,22 +231,24 @@ func run(targetDir, src, target, out, path string, keep, checked bool, bigRepr s
 		_ = ir.WriteFile(irOut, tg, p, nil)
 	}
 
+	part = false // the program is accepted, and what is refused from here on is the host's to say
+	notes.release()
 	if out == "" {
 		out = strings.TrimSuffix(filepath.Base(src), ".oro")
 	}
 	if out, err = filepath.Abs(out); err != nil {
-		return err
+		return part, err
 	}
 	work, err := os.MkdirTemp("", "oro-build-")
 	if err != nil {
-		return err
+		return part, err
 	}
 	if !keep {
 		defer os.RemoveAll(work)
 	}
 	lastCode = code
 	if err := tg.WriteProgram(work, code, "oro-main"); err != nil {
-		return err
+		return part, err
 	}
 
 	// A host with no compile step delivers the emitted source itself. Copy it
@@ -231,7 +270,7 @@ func run(targetDir, src, target, out, path string, keep, checked bool, bigRepr s
 		return os.WriteFile(out, b, 0o644)
 	}
 	if err := copyArtifact(false); err != nil {
-		return err
+		return part, err
 	}
 	// Print this BEFORE running the toolchain: a failed build is exactly when
 	// you need to see the source, and printing it afterwards hid it.
@@ -251,7 +290,7 @@ func run(targetDir, src, target, out, path string, keep, checked bool, bigRepr s
 				}
 			}
 			fmt.Fprintf(notes, "wrote %s\n", out)
-			return nil
+			return part, nil
 		}
 	}
 	if tg.Build != "" {
@@ -261,7 +300,7 @@ func run(targetDir, src, target, out, path string, keep, checked bool, bigRepr s
 		cmd.Stdout, cmd.Stderr = os.Stderr, os.Stderr // a toolchain's words are no output of the program's
 		t0 := time.Now()
 		if err := cmd.Run(); err != nil {
-			return fmt.Errorf("%s: %w", strings.Join(argv, " "), err)
+			return part, fmt.Errorf("%s: %w", strings.Join(argv, " "), err)
 		}
 		// ORO_BUILD_LOG appends each host build's target and milliseconds to a
 		// file: how the check's cost in host toolchains was measured
@@ -277,13 +316,13 @@ func run(targetDir, src, target, out, path string, keep, checked bool, bigRepr s
 		fmt.Fprintf(notes, "source kept in %s\n", work)
 	}
 	if err := copyArtifact(true); err != nil {
-		return err
+		return part, err
 	}
 	if keyed {
 		hostStore(key, out)
 	}
 	fmt.Fprintf(notes, "wrote %s\n", out)
-	return nil
+	return part, nil
 }
 
 func libDirs(entry, extra string) []string {

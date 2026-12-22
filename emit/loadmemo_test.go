@@ -2,6 +2,8 @@ package emit
 
 import (
 	"fmt"
+	"os"
+	"path/filepath"
 	"sort"
 	"strings"
 	"testing"
@@ -75,4 +77,81 @@ func TestALoadReadsEachImportOnce(t *testing.T) {
 		t.Error("the reader's import memo changed the target loaded")
 	}
 	t.Logf("one load: %d library module read, %d import files; with the memos off %d and %d", lib, imp, libL, impI)
+}
+
+// A PROGRAM'S FOLDER IS READ WHERE IT SPEAKS, AND SHARES A LOAD WHERE IT DOES NOT (loadfolder-2026-12-22). A load reads the folder as a layer, for its fragments and for a module a declaration names; each of the three, and a folder of none, gives the target
+// a load of its own gives, and two folders of none one load between them. Planted: each way left out loses what the folder says, and the folder in every key loads twice.
+func TestAProgramsFolderIsReadWhereItSpeaks(t *testing.T) {
+	root := t.TempDir()
+	write := func(p, s string) {
+		t.Helper()
+		p = filepath.Join(root, filepath.FromSlash(p))
+		if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(p, []byte(s), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	head := "backend go\nrepr -2^63..2^63-1 word\n"
+	write("decls/t.oro", head+"set error = host \"error\"\nrepr error niche host expr \"%s == nil\"\nmodule m {\n    use result\n    fn f(n ∈ Int) (result.Result(Int, error)) { host expr \"f(${n})\" }\n}\n")
+	write("lib/result.oro", "set Result(T, E) = 'ok(T) ∪ 'err(E) success 'ok relevant\n")
+	const program = "export fn main(n ∈ 0..9) (Int) { n }\n"
+	write("quiet/p.oro", program)
+	write("other/q.oro", program)
+	write("other/deep/r.oro", program)
+	write("layer/p.oro", program)
+	write("layer/t.oro", head+"module mine {\n    pub fn g(n ∈ Int) (Int) pure { host expr \"g(${n})\" }\n}\n")
+	write("fragment/p.oro", program)
+	write("fragment/k/go.oro", "provides t k {\n    pub fn g(n ∈ Int) (Int) pure { host expr \"g(${n})\" }\n}\n")
+	write("asked/p.oro", program)
+	write("asked/result.oro", "set Result(T, E) = 'fine(T) ∪ 'bad(E) success 'fine relevant\n")
+	load := func(folder string) string {
+		t.Helper()
+		d := filepath.Join(root, folder)
+		tg, err := LoadTargetLayers("t", []string{d, filepath.Join(root, "decls")}, []string{d, filepath.Join(root, "lib")})
+		if err != nil {
+			t.Fatalf("%s: %v", folder, err)
+		}
+		return fmt.Sprint(tg.FieldDigests(), tg.LibDirs, tg.OwnLibs)
+	}
+	alone := map[string]string{}
+	LoadAlone = true
+	for _, f := range []string{"quiet", "other", "layer", "fragment", "asked"} {
+		alone[f] = load(f)
+	}
+	LoadAlone = false
+	defer ForgetLoads()
+	ForgetLoads()
+	for _, f := range []string{"quiet", "other", "layer", "fragment", "asked"} {
+		if load(f) != alone[f] {
+			t.Errorf("%s: the shared load is not the one the folder alone gives", f)
+		}
+	}
+	bases := func() int { return len(loadMemo.order) }
+	ForgetLoads()
+	load("quiet")
+	load("other")
+	if n := bases(); n != 1 {
+		t.Errorf("two folders that say nothing made %d loads, not one", n)
+	}
+	for _, c := range []struct {
+		folder string
+		p      *bool
+	}{{"layer", &PlantFolderIsNoLayer}, {"fragment", &PlantFolderHasNoFragment}, {"asked", &PlantFolderIsNotAsked}} {
+		*c.p = true
+		got := load(c.folder)
+		*c.p = false
+		if got == alone[c.folder] {
+			t.Errorf("%s: with what it says unread the load is the same, so this test cannot fail", c.folder)
+		}
+	}
+	ForgetLoads()
+	PlantProgramsFolderKeyed = true
+	load("quiet")
+	load("other")
+	PlantProgramsFolderKeyed = false
+	if n := bases(); n != 2 {
+		t.Errorf("with the folder in every key two folders made %d loads, not two", n)
+	}
 }

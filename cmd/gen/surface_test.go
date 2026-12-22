@@ -26,6 +26,9 @@ func surfaceGen(t *testing.T, target string, files map[string]string) (string, e
 	}
 	defer os.RemoveAll(dir)
 	for n, src := range files {
+		if err := os.MkdirAll(filepath.Dir(filepath.Join(dir, n)), 0o755); err != nil { // a file of a folder, a target's or a module's
+			t.Fatal(err)
+		}
 		if err := os.WriteFile(filepath.Join(dir, n), []byte(src), 0o644); err != nil {
 			t.Fatal(err)
 		}

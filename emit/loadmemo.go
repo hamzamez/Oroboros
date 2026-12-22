@@ -34,8 +34,7 @@ var PlantLoadShared bool
 // (TestALoadIsKeyedOnItsFiles).
 var PlantLoadKeyWithoutFiles bool
 
-// loadMemoMost is how many loads a process keeps: a test's programs each sit in a directory of their own, so the key changes with
-// each; the last few are the ones asked again.
+// loadMemoMost is how many loads a process keeps: a program's folder that says something of its target makes a load of its own (saysNothing); the last few are the ones asked again.
 const loadMemoMost = 8
 
 var loadMemo struct {
@@ -75,13 +74,80 @@ func ForgetLoads() {
 // LoadTargetLayers is target name loaded from its layers dirs, nearest first, with the libraries libDirs (loadTargetLayers):
 // memoized, each caller given its own copy.
 func LoadTargetLayers(name string, dirs []string, libDirs ...[]string) (*Target, error) {
+	return loadLayers(nil, name, dirs, libDirs...)
+}
+
+// loadLayers is LoadTargetLayers of the files but those left out (loadpart.go).
+func loadLayers(without []string, name string, dirs []string, libDirs ...[]string) (*Target, error) {
+	if !LoadAlone && !PlantProgramsFolderKeyed && len(dirs) > 1 && len(libDirs) == 1 && len(libDirs[0]) > 1 && dirs[0] == libDirs[0][0] && saysNothing(dirs[0], dirs[1:]) {
+		lib := libDirs[0][1:]
+		if tg, err := loadLayers(without, name, dirs[1:], lib); err == nil && tg.asksNothingOf(dirs[0]) {
+			tg.LibDirs, tg.OwnLibs = slices.Clone(libDirs[0]), nil
+			tg.ownLibs(dirs)
+			return tg, nil
+		} // refused, or it asked: loaded with the folder, whose own message it is
+	}
 	roots := append([]string(nil), dirs...)
 	for _, lds := range libDirs {
 		roots = append(roots, lds...)
 	}
-	return memoLoad(fmt.Sprintf("layers\x00%s\x00%q\x00%q", name, dirs, libDirs), roots,
-		func() (*Target, error) { return loadTargetLayers(name, dirs, libDirs...) })
+	return memoLoad(fmt.Sprintf("layers\x00%s\x00%q\x00%q\x00%q", name, dirs, libDirs, without), roots,
+		func() (*Target, error) { return loadLayersWithout(without, name, dirs, libDirs...) })
 }
+
+// A PROGRAM'S FOLDER THAT SAYS NOTHING OF ITS TARGET IS NO PART OF THE LOAD. It is on both search paths, before the rest, and a load reads it in three ways: as a layer, for a folder or a file of a target's name; for the
+// fragments in it; and for a module a declaration names (OwnLibs). Where it answers none of the three the load runs as it would without it, step by step, so the two are one, and programs of a folder each share it. Keyed on every
+// folder, a test that wrote each program to a folder of its own loaded Go's library for each: 30 s of the 35 of 53 random claims (loadfolder-2026-12-22).
+//
+// saysNothing decides the first two of the folder's files; asksNothingOf the third, of what the load made without it asked for.
+
+// saysNothing is whether folder d holds no fragment, and nothing at its top that has the name of a target of the layers.
+func saysNothing(d string, layers []string) bool {
+	targets := map[string]bool{}
+	for _, l := range layers {
+		es, err := os.ReadDir(l)
+		if err != nil {
+			return false
+		}
+		for _, e := range es {
+			targets[strings.ToLower(strings.TrimSuffix(e.Name(), ".oro"))] = true
+		}
+	}
+	top, err := os.ReadDir(d)
+	if err != nil {
+		return false
+	}
+	for _, e := range top {
+		if targets[strings.ToLower(strings.TrimSuffix(e.Name(), ".oro"))] && !PlantFolderIsNoLayer {
+			return false
+		}
+	}
+	silent := true
+	filepath.WalkDir(d, func(p string, e fs.DirEntry, err error) error {
+		if err != nil || e.IsDir() || !strings.HasSuffix(p, ".oro") {
+			return nil
+		}
+		if _, frag, err := fragmentText(p, e); err != nil || frag && !PlantFolderHasNoFragment {
+			silent = false
+			return fs.SkipAll
+		}
+		return nil
+	})
+	return silent
+}
+
+// asksNothingOf is whether d has no module that tg's load asked for, found elsewhere or not.
+func (tg *Target) asksNothingOf(d string) bool {
+	for path := range tg.libForms {
+		if core.ExactFile(d, path+".oro") && !PlantFolderIsNotAsked {
+			return false
+		}
+	}
+	return true
+}
+
+// PlantProgramsFolderKeyed keys every load on the program's folder, as before; PlantFolderIsNoLayer, PlantFolderHasNoFragment and PlantFolderIsNotAsked leave out one of the three ways a load reads it (TestAProgramsFolderIsReadWhereItSpeaks).
+var PlantProgramsFolderKeyed, PlantFolderIsNoLayer, PlantFolderHasNoFragment, PlantFolderIsNotAsked bool
 
 // LoadTarget is the target in a file or a directory (loadTarget), memoized as LoadTargetLayers is: what it reads is the directory
 // that holds it, whose members it glues, and the library beside the targets (siblingLib).

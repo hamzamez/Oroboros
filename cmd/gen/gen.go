@@ -45,6 +45,7 @@ func Run(o Options) error {
 	var proven []*ir.Func
 	if o.Claims != "" {
 		ir.ProveHook = func(_ *emit.Target, f *ir.Func) { proven = append(proven, f.Clone()) }
+		again = func() { proven = nil }
 	}
 	// RESOLUTION ON THE TREES, COMPARED (frontend-research step 3): each definition's global names by its tree and by its term
 	core.CompareTreeResolution = os.Getenv("ORO_TREECOMPARE") != ""
@@ -61,7 +62,31 @@ func Run(o Options) error {
 	return err
 }
 
+// run compiles src on the part of the target it mentions, and where that is refused on the whole, whose refusal is the program's (emit/loadpart.go). What a part's compile noted is dropped with it.
 func run(targetDir, src, target, out, name, path string, checked bool, bigRepr string) error {
+	var notes []string
+	note := func(n string) { notes = append(notes, n) }
+	part, err := runOn(false, note, targetDir, src, target, out, name, path, checked, bigRepr)
+	if err != nil && part && !emit.PlantPartRefusalStands {
+		notes = nil
+		if again != nil {
+			again()
+		}
+		of := err
+		_, err = runOn(true, note, targetDir, src, target, out, name, path, checked, bigRepr)
+		emit.PartRefused(src, of, err)
+	}
+	for _, n := range notes {
+		fmt.Fprintln(os.Stderr, "note:", n)
+	}
+	return err
+}
+
+// again forgets what a refused compile on a part recorded.
+var again func()
+
+// runOn is one compile, on the whole target or what src mentions of it, and whether something was left out.
+func runOn(whole bool, note func(string), targetDir, src, target, out, name, path string, checked bool, bigRepr string) (part bool, err error) {
 	// each file its own imports, as cmd/build has them: a compile refused
 	// after printing a function left its packages for the next in the same
 	// process (a test's), an unused `fmt` and `math/big` in a later program
@@ -71,21 +96,21 @@ func run(targetDir, src, target, out, name, path string, checked bool, bigRepr s
 	defer func() { emit.GoUnit = "" }()
 	layers, err := emit.SearchPath(src, targetDir)
 	if err != nil {
-		return err
+		return part, err
 	}
-	tg, err := emit.LoadTargetLayers(target, layers, libDirs(src, path))
+	tg, part, err := emit.LoadTargetFor(whole, src, target, layers, libDirs(src, path))
 	if err != nil {
-		return err
+		return part, err
 	}
 	// WHICH CODE GENERATOR COMPILES THIS TARGET, asked of the TARGET and not of
 	// the flag, and asked HERE so a target that cannot answer is refused before
 	// anything is reduced (target-system.md §1.1).
 	backend, err := tg.ResolveBackend()
 	if err != nil {
-		return err
+		return part, err
 	}
 	if err := checkPackage(backend); err != nil {
-		return err
+		return part, err
 	}
 	// AN OVERRIDE, NOT A DECISION. The target declares which representation it
 	// prefers, because that declaration is a measurement somebody took. This
@@ -94,41 +119,41 @@ func run(targetDir, src, target, out, name, path string, checked bool, bigRepr s
 	// an answer would be ADR 0009's rule broken at the representation boundary.
 	if bigRepr != "" {
 		if bigRepr != "limbs" && bigRepr != "host" {
-			return fmt.Errorf("-big-repr is `limbs` or `host`, got %q", bigRepr)
+			return part, fmt.Errorf("-big-repr is `limbs` or `host`, got %q", bigRepr)
 		}
 		tg.BigRepr = bigRepr
 	}
 	text, err := os.ReadFile(src)
 	if err != nil {
-		return err
+		return part, err
 	}
 	// A TARGET FRAGMENT IS NOT A PROGRAM. `provides TARGET PATH { … }` is read by
 	// the target loader — a fragment of the model written where the library
 	// lives — so a file that says nothing else has nothing to emit, and saying so
 	// beats reporting its first word as unexpected.
 	if core.IsFragment(string(text)) {
-		return fmt.Errorf("%s is a target fragment — it declares provides … and nothing else, "+
+		return part, fmt.Errorf("%s is a target fragment — it declares provides … and nothing else, "+
 			"so there is no program here to build", src)
 	}
 	// THE PROGRAM, READ IN J (spec/j.md, ADR 0068).
 	forms, err := core.ReadCompiled(string(text), src, filepath.SplitList(path))
 	if err != nil {
-		return fmt.Errorf("%s: %w", src, err)
+		return part, fmt.Errorf("%s: %w", src, err)
 	}
 	// THE EVALUATOR (docs/spec/eval.md), beside the old compiler while it is built: every entry point, then the file
 	r, err := core.LoadResolved(forms, core.SearchPath(libDirs(src, path)), tg)
 	if err != nil {
-		return fmt.Errorf("%s: %w", src, err)
+		return part, fmt.Errorf("%s: %w", src, err)
 	}
 	prefix := name
 	if prefix == "" {
 		prefix = "gen"
 	}
-	us, err := eval.Compile(tg, r, prefix, checked, func(n string) { fmt.Fprintln(os.Stderr, "note:", n) })
+	us, err := eval.Compile(tg, r, prefix, checked, note)
 	if fe := (*eval.FileError)(nil); errors.As(err, &fe) { // a loading refusal says the file, as the old path's does
-		return fmt.Errorf("%s: %w", src, err)
+		return part, fmt.Errorf("%s: %w", src, err)
 	} else if err != nil { // a refusal staging finds says the definition it is in
-		return err
+		return part, err
 	}
 	funcs := map[string]string{}
 	for _, u := range us {
@@ -152,7 +177,7 @@ func run(targetDir, src, target, out, name, path string, checked bool, bigRepr s
 		for _, u := range us {
 			cs, fs, err := llvm.Callees(tg, u.Func)
 			if err != nil {
-				return fmt.Errorf("%s: %w", src, err)
+				return part, fmt.Errorf("%s: %w", src, err)
 			}
 			for n, c := range cs {
 				funcs[n], inner[n] = c, true
@@ -166,7 +191,7 @@ func run(targetDir, src, target, out, name, path string, checked bool, bigRepr s
 		}
 		if irOut != "" {
 			if err := os.WriteFile(irOut, []byte(ir.Print(&ir.Program{Target: target, Stage: ir.StageP, Funcs: irFuncs})), 0o644); err != nil {
-				return err
+				return part, err
 			}
 		}
 		code = llvm.FileOf(tg, funcs, "", inner)
@@ -176,13 +201,13 @@ func run(targetDir, src, target, out, name, path string, checked bool, bigRepr s
 			for _, u := range us {
 				e, err := llvm.RuntimeEntry(funcs[u.Name], strings.ReplaceAll(u.Local, "-", "_"), runtimeCC)
 				if err != nil {
-					return err
+					return part, err
 				}
 				code += "\n" + e
 			}
 		}
 	default:
-		return fmt.Errorf("no code generator for backend %q", backend)
+		return part, fmt.Errorf("no code generator for backend %q", backend)
 	}
 	// THE IR'S TEXT on every backend, the printers' whole input (ADR 0038): the entry points as printed, which the check's
 	// ir step reprints each program from; LLVM's above, with the functions each calls
@@ -192,14 +217,14 @@ func run(targetDir, src, target, out, name, path string, checked bool, bigRepr s
 			irFuncs = append(irFuncs, u.Func)
 		}
 		if err := os.WriteFile(irOut, []byte(ir.Print(&ir.Program{Target: target, Stage: ir.StageP, Funcs: irFuncs})), 0o644); err != nil {
-			return err
+			return part, err
 		}
 	}
 	if out == "" {
 		_, err := io.WriteString(os.Stdout, code)
-		return err
+		return part, err
 	}
-	return os.WriteFile(out, []byte(code), 0o644)
+	return part, os.WriteFile(out, []byte(code), 0o644)
 }
 
 // irOut is -ir's file.

@@ -1,0 +1,105 @@
+// objects DIR: WHAT A GIT REPOSITORY HAS LOOSE, a line an object, `ID TYPE SIZE`, in its ids' order, each read whole and asked whether it is what it is called. DIR is a repository's .git/objects.
+//
+// A PROGRAM THAT NEEDS A NAME OF ITS PACKAGE: compress/zlib's Resetter (targets/go). An object is a content under a header, `TYPE SIZE` and a zero byte, compressed by zlib in a file whose
+// path is the SHA-1 of the two before compressing: the name is a function of the value, so each object proves its own name and a changed byte is found. One reader is made and put to each
+// file in turn: Reset is the constant map onto a new one's state, so what was read before leaves nothing, a damaged object before too, and the tables are made once.
+//
+// Status 0, 1 where an object is damaged or cannot be read, said by its id, the rest still read, 2 for no directory. Packed objects are not read, nor a repository of SHA-256.
+use go
+use go/os as gos
+use go/os/File
+use go/io
+use go/io/ReadCloser as Zlib
+use go/io/fs/DirEntry as Node
+use go/hash/Hash
+use go/bytes
+use go/bufio
+use go/bufio/Reader as In
+use go/bufio/Writer as Out
+use go/path/filepath
+use go/compress/zlib
+use go/compress/zlib/Resetter
+use go/crypto/sha1
+use go/encoding/hex
+use go/strconv
+use go/strings
+use go/errors
+use go/fmt
+use result
+
+fn say(what, e) { ignore(fmt.Fprintln(gos.Stderr(), "objects:", what, e)) }
+
+// the content behind r, named id, a line of it on out: what is wrong, or none
+fn object(out, r, id) {
+    b = bufio.NewReader(r)
+    (head, e) = In.ReadString(b, 0)
+    case e {
+        result.'err(x) -> 'some(x)
+        result.'ok(u) -> {
+            h = sha1.New()
+            ignore(io.WriteString(h, head))
+            (n, c) = io.Copy(h, b)
+            var sum := array { 0 : k ∈ 0..-1 }
+            Hash.Sum(h, sum)
+            case c {
+                result.'err(x) -> 'some(x)
+                result.'ok(u) -> if go.`!=`(hex.EncodeToString(sum), id) { 'some(errors.New("the content is not its id's")) } else {
+                    (kind, rest, two) = strings.Cut(head, " ")
+                    if !two || go.`!=`(rest, strconv.Itoa(n) ++ "\u{0}") { 'some(errors.New("the header does not say the content's size")) } else {
+                        ignore(fmt.Fprintln(out, id, kind, n))
+                        'none
+                    }
+                }
+            }
+        }
+    }
+}
+
+// the object in the file at p, read by z
+fn file(out, z, p, id) {
+    case gos.Open(p) {
+        result.'err(e) -> 'some(e)
+        result.'ok(f) -> {
+            wrong = case go.as(go.Value, zlib.Resetter)(z) {
+                'none -> 'some(errors.New("no Resetter"))
+                'some(s) -> case Resetter.Reset(s, f, array { 0 : k ∈ 0..-1 }) { result.'err(e) -> 'some(e); result.'ok(u) -> object(out, z, id) }
+            }
+            ignore(File.Close(f))
+            wrong
+        }
+    }
+}
+
+export fn main() {
+    av = gos.Args()
+    gos.Exit(if len(av) != 2 { ignore(fmt.Fprintln(gos.Stderr(), "usage: objects DIR    (a repository's .git/objects)")); 2 } else {
+        // the stream of no bytes, for a reader to be made of
+        case zlib.NewReader(bytes.NewReader(array { 0x78, 0x9C, 3, 0, 0, 0, 0, 1 })) {
+            result.'err(e) -> { say("zlib:", e); 2 }
+            result.'ok(z) -> {
+                out = bufio.NewWriter(gos.Stdout())
+                var bad := 0
+                r = filepath.WalkDir(av[1], fn(p, d, err) {
+                    case err {
+                        'some(e) -> { say("the directory:", e); bad := 2; 'none }
+                        'none -> case d {
+                            'none -> 'none
+                            'some(x) -> {
+                                dir = filepath.Base(filepath.Dir(p))
+                                name = Node.Name(x)
+                                if !Node.IsDir(x) && len(dir) == 2 && len(name) == 38 {
+                                    id = strings.Join(array { dir, name }, "")
+                                    case file(out, z, p, id) { 'some(e) -> { say(go.text(id) ++ ":", e); if bad == 0 { bad := 1 } else { () } }; 'none -> () }
+                                } else { () }
+                                'none
+                            }
+                        }
+                    }
+                })
+                ignore(Zlib.Close(z))
+                case r { result.'err(e) -> { say("the directory:", e); bad := 2 }; result.'ok(u) -> () }
+                case Out.Flush(out) { result.'err(e) -> { say("the output:", e); 2 }; result.'ok(u) -> bad }
+            }
+        }
+    })
+}

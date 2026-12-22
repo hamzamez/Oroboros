@@ -1,0 +1,58 @@
+// zones FILE FROM TO: WHEN A PLACE'S CLOCKS CHANGE, from the first of January of the year FROM to that of the year TO, a line for each piece of time its offset is one: the instant it
+// begins at, in UTC, the clock's name for it and what is added to UTC, and `dst` where it is the summer's. FILE is a zoneinfo file, as /usr/share/zoneinfo has one a place.
+//
+// A PROGRAM THAT NEEDS A NAME OF ITS PACKAGE: time.LoadLocationFromTZData (targets/go). A location is a function from instants to offsets, constant on pieces; ZoneBounds is the piece an
+// instant is in, its two ends, and the next begins where one ends, so walking them is the function's graph. The last piece has no end, and Go says so by the zero instant.
+// A PIECE IS NOT MAXIMAL: past the file's table Go works a year at a time and ends one at the new year, so a summer over it comes in two; the pieces of one clock are joined here.
+use go
+use go/os as gos
+use go/time
+use go/time/Time
+use go/strconv
+use go/fmt
+use result
+
+fn say(what, e) { ignore(fmt.Fprintln(gos.Stderr(), "zones:", what, e)) }
+
+fn stamp(t) { Time.Format(Time.UTC(t), "2006-01-02 15:04:05") }
+
+// the clock at t: its name, what it adds to UTC and whether it is the summer's
+fn clock(t) {
+    (name, offset) = Time.Zone(t)
+    ignore(offset)
+    fmt.Sprintf("%s %s%s", name, Time.Format(t, "-07:00:00"), if Time.IsDST(t) { " dst" } else { "" })
+}
+
+// the pieces from the one t is in to the last that begins before `last`, a piece the one before it goes on in left out
+fn walk(t, last) {
+    loop t = t, was = fmt.Sprint() {
+        !Time.Before(t, last) -> 0
+        else -> {
+            (start, end) = Time.ZoneBounds(t)
+            now = clock(t)
+            if go.`!=`(now, was) { ignore(fmt.Println(if Time.IsZero(start) { "the beginning      " } else { stamp(start) }, now)) } else { () }
+            if Time.IsZero(end) { 0 } else { again(end, now) }
+        }
+    }
+}
+
+fn year(s) { case strconv.Atoi(s) { (y, r) -> case r { result.'err(e) -> 'none; result.'ok(u) -> if 1 <= y && y <= 9999 { 'some(y) } else { 'none } } } }
+
+export fn main() {
+    av = gos.Args()
+    gos.Exit(if len(av) != 4 { ignore(fmt.Fprintln(gos.Stderr(), "usage: zones FILE FROM TO    (years, 1 to 9999)")); 2 } else {
+        case gos.ReadFile(av[1]) {
+            result.'err(e) -> { say("the file:", e); 2 }
+            result.'ok(b) -> case time.LoadLocationFromTZData(av[1], b) {
+                result.'err(e) -> { say(go.text(av[1]) ++ ":", e); 2 }
+                result.'ok(place) -> case year(av[2]) {
+                    'none -> { say("not a year:", av[2]); 2 }
+                    'some(from) -> case year(av[3]) {
+                        'none -> { say("not a year:", av[3]); 2 }
+                        'some(to) -> walk(Time.In(time.Date(from, 1, 1, 0, 0, 0, 0, time.UTC()), place), time.Date(to, 1, 1, 0, 0, 0, 0, time.UTC()))
+                    }
+                }
+            }
+        }
+    })
+}

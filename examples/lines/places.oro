@@ -1,0 +1,68 @@
+// places FILE PATTERN...: WHERE EACH OF MANY PATTERNS IS IN ONE TEXT. For each pattern, a regular expression, a line of it and how many matches it has, then each match's line and column,
+// from 1, a column in bytes, and what it matched, in the text's order.
+//
+// A PROGRAM THAT NEEDS A NAME OF ITS PACKAGE: index/suffixarray's FindAllIndex (targets/go). The text is sorted once, by its suffixes, and every pattern that begins with letters is then
+// looked up by two binary searches and tried only where those letters are; one that begins otherwise is tried everywhere, the same matches. The matches of a pattern do not overlap and
+// ascend, so the lines are counted in one walk of the text beside them.
+//
+// Status 0, 1 where some pattern is nowhere, 2 for a pattern that is none or no file.
+use go
+use go/os as gos
+use go/bytes
+use go/index/suffixarray
+use go/index/suffixarray/Index
+use go/regexp
+use go/bufio
+use go/bufio/Writer as Out
+use go/fmt
+use result
+
+fn say(what, e) { ignore(fmt.Fprintln(gos.Stderr(), "places:", what, e)) }
+
+// the matches ms in t, each at its line and column, where i of t is read, on line n that begins at from
+fn show(out, t, ms) {
+    loop k = 0, i = 0, n = 1, from = 0 invariant 0 <= i && i <= len(t) && 1 <= n && n <= i + 1 && 0 <= from && from <= i {
+        k >= len(ms) -> ()
+        else -> {
+            m = ms[k]
+            if len(m) != 2 { again(k + 1, i, n, from) } else {
+                at = m[0]
+                to = m[1]
+                if at < i || to < at || to > len(t) { again(k + 1, i, n, from) } else {
+                    (line, begins) = loop j = i, line = n, begins = from invariant i <= j && j <= at && 1 <= line && line <= j + 1 && 0 <= begins && begins <= j {
+                        j >= at -> (line, begins)
+                        else -> if t[j] == 10 { again(j + 1, line + 1, j + 1) } else { again(j + 1, line, begins) }
+                    }
+                    ignore(fmt.Fprintf(out, "%d:%d %s\n", line, at - begins + 1, go.string_of_bytes(t[at:to])))
+                    again(k + 1, at, line, begins)
+                }
+            }
+        }
+    }
+}
+
+export fn main() {
+    av = gos.Args()
+    gos.Exit(if len(av) < 3 { ignore(fmt.Fprintln(gos.Stderr(), "usage: places FILE PATTERN...")); 2 } else {
+        case gos.ReadFile(av[1]) {
+            result.'err(e) -> { say("the text:", e); 2 }
+            result.'ok(t) -> {
+                x = suffixarray.New(t)
+                out = bufio.NewWriter(gos.Stdout())
+                s = loop k = 2, s = 0 {
+                    k >= len(av) -> s
+                    else -> case regexp.Compile(av[k]) {
+                        result.'err(e) -> { say("a pattern:", e); again(k + 1, 2) }
+                        result.'ok(p) -> {
+                            ms = Index.FindAllIndex(x, p, -1)
+                            ignore(fmt.Fprintf(out, "%s %d\n", av[k], len(ms)))
+                            show(out, t, ms)
+                            again(k + 1, if len(ms) == 0 && s == 0 { 1 } else { s })
+                        }
+                    }
+                }
+                case Out.Flush(out) { result.'err(e) -> { say("the output:", e); 2 }; result.'ok(u) -> s }
+            }
+        }
+    })
+}

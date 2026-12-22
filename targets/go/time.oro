@@ -46,12 +46,16 @@
 //   - Timer, Ticker, NewTimer, NewTicker, After, Tick, AfterFunc: a timer's
 //     value is a channel the host writes later, concurrency (ADR 0081, not
 //     built), and AfterFunc's callback runs on another goroutine;
-//   - Time's pointer-receiver methods that write the program's value
-//     (UnmarshalBinary, UnmarshalText, UnmarshalJSON, GobDecode): a cell the
-//     host writes, `inout`, not tried here;
+//   - UnmarshalText, UnmarshalJSON, UnmarshalBinary and GobDecode, which write a
+//     *Time of the caller's. Over a cell of the program's, `self ∈ Time inout`,
+//     they load and run, but the check against the host knows no cell for a
+//     pointer to a value;
 //   - the encoding interfaces' axioms (encoding.TextMarshaler and its kin), with
-//     encoding;
-//   - LoadLocationFromTZData, whose table is a zoneinfo file's bytes.
+//     encoding.
+//
+// A ZONEINFO FILE (LoadLocationFromTZData) is a location as a table: the instants
+// at which the offset changes, ascending, and the rule after the last. ZoneBounds
+// is the piece an instant is in, so the pieces walked end to start are the table.
 module go/time {
     use result
     pub set Time = host "time.Time"
@@ -147,6 +151,11 @@ module go/time {
     // Reads the zone database, an effect.
     pub fn LoadLocation(name ∈ bytestring) (result.Result(Location, error)) {
         host expr "time.LoadLocation(${name})" import "time"
+    }
+
+    // …of a zoneinfo file's bytes, read and not kept, under a name of the caller's
+    pub fn LoadLocationFromTZData(name ∈ bytestring, data ∈ Array(0..255)) (result.Result(Location, error)) ensure data' == data && data' ↦ _ {
+        host expr "time.LoadLocationFromTZData(${name}, ${data})" import "time"
     }
 
     module Location {

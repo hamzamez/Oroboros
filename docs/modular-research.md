@@ -18,6 +18,8 @@ A layer costs four lines and doubles the work. The largest program of the corpus
 - **the copies**, π(f), which only keeping a definition removes;
 - **the constant**, some 10 KB held for a line of IR in the first program, which has no copies. It is a fault of its own, asked by a heap profile (§5, M3).
 
+**The second part is gone since** ([bigcompile](../gauntlet/results/bigcompile-2026-12-22.md)): the 400 definitions take 248 MB and the 10 layers 2.2 s, and a function of 1,600 statements 178 MB where it took 1.5 GB. The 10 layers still take 393 MB: what is left is the copies.
+
 Nothing is kept between two builds, so a change of one line is a whole build.
 
 ## 2. What is decided and built already
@@ -50,7 +52,7 @@ and it is what Go does with a package's export data.
 
 ## 4. The design
 
-1. **The constant first** (M3): what a statement of the IR holds, and what is kept past the pass that needed it.
+1. **The constant first** (M3), done: what a statement of the IR holds, and what is kept past the pass that needed it.
 2. **K, the definitions decided apart**: first-order in every parameter and result, their triple proven whole. No annotation: a program does not say which.
 3. **The caller decided with K's calls opaque**, and opened by need, as above.
 4. **Each of K taken through the passes once, and printed as a function**, on every target. LLVM's printer does; Go's, JavaScript's and the JVM's learn it. A definition called once, or smaller than a call, is inlined as today.

@@ -98,6 +98,7 @@ Read these before planning anything in their area. A document stays here until e
 | [rewrite-research.md](docs/rewrite-research.md) §2–3: the compiler's faults by their algebra, and its design | ADR 0203 to 0207 | §3.6 and §3.7, one decision and one choice of representation |
 | [targetlang-research.md](docs/targetlang-research.md): a target file is the static level, run as phase 0 | ADR 0220 | steps 2 to 4: target declarations read as trees |
 | [bases-research.md](docs/bases-research.md): a number has no base; grids, formats, ℚ their union | ADR 0188 | `float`, at its trigger |
+| [modular-research.md](docs/modular-research.md): a definition decided once under its triple, a caller by the triple, the body opened where that is not enough | hamza, not yet | §4's items 2 to 5 |
 | [concurrency-research.md](docs/concurrency-research.md): a process is a Mealy machine, a crash an effect, a supervisor its handler | ADR 0081 | all of it |
 | [flexibility-research.md](docs/flexibility-research.md): Hanson and Sussman's flexibility moved to the static level: combinators with closure, codecs as pairs with a law, implementations chosen by proof, the compiler's facts as propagators with support | hamza, 2026-12-18, for guidance | §10: the propagator network, the library's rules, the leads |
 
@@ -122,19 +123,17 @@ proven programs of the corpus (`examples/logic/`).
 
 By dependence, a wrong answer first (none known). What a call may do with memory is [ADR 0261](docs/decisions/0261-a-call-is-one-triple-and-the-frame-is-its-consequence.md)'s, built whole:
 
-1. **Every reader of `pure`**, asked whether it means "does nothing" or "always the same", a test for each: four wrong answers were readers of the second kind since pure calls read objects. With it, a sentence for a type whose objects never change, for hamza.
-2. **A large program's compile**: each call's body is copied and decided again, so memory and time follow the copies and not the source (48 lines, 63,495 lines of IR; a real tool of 156 KB, 4.4 GB and 2 min 38 s for a small change). First the type lookups repeated, a quarter of one such compile; then a design document for hamza, a
-   function decided once under its header, copied where that is not enough, its verdict kept on disk ([factor-research](docs/factor-research.md) has the half after legality).
-3. **A compile reads the modules its program names**, and the imports a template needs are derived from it.
-4. **Two decisions of hamza's** (2026-12-22): a program that waits for window messages and itself uses no console opens none; a wait on a Go channel is declared as a call that blocks.
-5. **A join, a table and a loop of two host types** of the smallest set both lie in, not of the first's.
-6. **A function the host keeps beyond the call**: a research document, then hamza's decision; the wall most of Go's packages share ([stdmerge](gauntlet/results/stdmerge-2026-12-22.md)).
-7. **A table made by a rule with an `if`**, copied by another rule, known equal to it.
-8. **A program over 250 lines on Go's packages.**
-9. **The five slow tests that share a process's state** ([slowtests](gauntlet/results/slowtests-2026-12-22.md)), and the bugs stdmerge lists.
-10. **The book's findings** as they come.
+1. **A large program's compile**: each call's body is copied and decided again, so memory and time follow the copies and not the source (48 lines, 63,495 lines of IR; a real tool of 156 KB, 4.4 GB and 2 min 38 s for a small change). What was quadratic is gone ([bigcompile](gauntlet/results/bigcompile-2026-12-22.md)); a function decided once under its header, copied where
+   that is not enough, its verdict kept on disk, is [modular-research](docs/modular-research.md)'s, whose §6 waits for hamza.
+2. **A sentence for a type whose objects never change**, and one for an accessor that gives the same object each time: a proposal to hamza, with what each buys.
+3. **A join, a table and a loop of two host types** of the smallest set both lie in, not of the first's.
+4. **A function the host keeps beyond the call**: a research document, then hamza's decision; the wall most of Go's packages share ([stdmerge](gauntlet/results/stdmerge-2026-12-22.md)).
+5. **A table made by a rule with an `if`**, copied by another rule, known equal to it.
+6. **A program over 250 lines on Go's packages.**
+7. **The five slow tests that share a process's state** ([slowtests](gauntlet/results/slowtests-2026-12-22.md)), and the bugs stdmerge lists.
+8. **The book's findings** as they come, and a refusal that says a `Result` is "a tuple of 3" ([waits](gauntlet/results/waits-2026-12-22.md)).
 
-**The plan after it begins with concurrency** (hamza, 2026-12-22; ADR 0081): it rests on items 1 and 6, since a goroutine is a function the host keeps, and what never changes is what processes share. Its first program is a web server with a shared counter; its six questions come to hamza with item 6's document.
+**The plan after it begins with concurrency** (hamza, 2026-12-22; ADR 0081): it rests on items 2 and 4, since a goroutine is a function the host keeps, and what never changes is what processes share. Its first program is a web server with a shared counter; its six questions come to hamza with item 4's document.
 
 **Deliberately not next**: notations producing code (holes for the client's expressions, ADR 0251 item 5), a regular-expression notation; reader macros, a replaceable reader, productions added to J's grammar; MLIR as a host or as the compiler's infrastructure; J's reader, the IR's text and the passes as grammars or deltas, and Datalog for the analyses; the propagator network until a second client asks; deleting slow tests ([redundant](gauntlet/results/redundant-2026-12-20.md)); selection of tests by dependencies, a structural conversion memo, lazy congruence and `GOGC` (each measured, [checktrim](gauntlet/results/checktrim-2026-12-18.md)); the plain JVM; a union of two sorts; `float`; concurrency; Android's toolkit; ARM, Linux and macOS; overloading (ADR 0235); the product by 2ᵉ as a window and the multiply-accumulate of two numerals (each measured); Karatsuba in place until a program reaches it; the unsigned word as a reading (measured, closed; demand-research §7); the two allocations of π's round (measured); the guards' equalities in the numbering and a shared procedure of equality (each measured); a memo of a library definition's proof across programs; the propagator network; the double word's refusal naming the program's operation; N's arithmetic in a claim as the logic's ℚ; a ∀'s instances by a pattern of a quotient.
 
@@ -159,7 +158,7 @@ hits a wall that needs language work, stop, research it, design it.
   [keystride](gauntlet/results/keystride-2026-12-08.md), G5 waits on F64's rendering. The files its harnesses call are listed in `gauntlet/regen.txt`, written by `bash gauntlet/regen.sh` and compared by the check.
 - **Provability**, once a definition: **8,432 of 8,434** integer operations proven inside their target's word, the two left a host map's count; **1,765 of 1,812** loops proven to end. Pinned by the check; the loops left, by
   program, are in [percount](gauntlet/results/percount-2026-12-08.md) and the results since.
-- **Host APIs**, declarable and usable: Go 88.2% / 61.0%, the JVM 81.6% / 61.0%, Win32 91.2% / 35.4%. Declared by hand and checked against the host: 7,365 of the 9,134 names of 161 Go packages
+- **Host APIs**, declarable and usable: Go 88.2% / 61.0%, the JVM 81.6% / 61.0%, Win32 91.2% / 35.4%. Declared by hand and checked against the host: 7,374 of the 9,134 names of 161 Go packages
   (`go run gauntlet/stdlib/coverage.go`, the golib results), 126 of Win32's in 19 headers.
 - **What searches for faults**, in each check: random programs against their meaning (`cmd/gen/random_test.go`), random guards, bit terms and loops over integers of any size (`cmd/build`), random programs of host calls, none to reach the verifier (`cmd/gen/reach_test.go`, `ORO_REACH`), and random claims that are false,
   which must be refused (`cmd/gen/randomclaim_test.go`; `ORO_CLAIMS=20000` for a long run); proven claims changed, and what is still accepted run (`ir/changed_test.go`, `ORO_CHANGED`); and programs run, each value and each proof's premise asked of the run (`ir/factrun_test.go`, `ORO_FACTS=1000`).

@@ -889,7 +889,7 @@ func (p *printer) fnLit(s *ir.Stmt) {
 		for k, v := range saved {
 			p.held[k] = v
 		}
-		for _, v := range loopVarsIn(p.f, p.pl, body) {
+		for _, v := range plan.LoopVarsIn(p.f, p.pl, body) {
 			c := p.fresh("k")
 			p.line("const %s = %s;", c, p.name(v))
 			p.held[v] = c
@@ -920,68 +920,6 @@ func (p *printer) fnLit(s *ir.Stmt) {
 // PlantKeptCapturesVariable lets a kept λ capture a loop's variable, whose value has
 // moved on when the host calls it (TestAKeptFunctionsStateIsTheEntryPoints).
 var PlantKeptCapturesVariable bool
-
-// loopVarsIn are the loops' variables of f that region r uses and does not bind.
-func loopVarsIn(f *ir.Func, pl *plan.Plan, r *ir.Region) []ir.V {
-	vars, bound := map[ir.V]bool{}, map[ir.V]bool{}
-	f.Walk(func(x *ir.Region) {
-		for i := range x.Stmts {
-			if s := &x.Stmts[i]; s.Op == ir.OLoop && len(s.Sub) == 1 {
-				for _, v := range s.Sub[0].Params {
-					vars[pl.Res(v)] = true
-				}
-			}
-		}
-	})
-	var out []ir.V
-	seen := map[ir.V]bool{}
-	use := func(v ir.V) {
-		if v >= 0 {
-			if v = pl.Res(v); vars[v] && !seen[v] {
-				seen[v] = true
-				out = append(out, v)
-			}
-		}
-	}
-	var walk func(x *ir.Region)
-	walk = func(x *ir.Region) {
-		if x == nil {
-			return
-		}
-		for _, v := range x.Params {
-			bound[pl.Res(v)] = true
-		}
-		for _, pi := range x.Pis {
-			if pi.Other >= 0 {
-				use(pi.Other)
-			}
-			use(pi.Of)
-		}
-		for i := range x.Stmts {
-			s := &x.Stmts[i]
-			for _, a := range s.Args {
-				use(a)
-			}
-			for _, sub := range s.Sub {
-				walk(sub)
-			}
-		}
-		for _, a := range x.Args {
-			use(a)
-		}
-		use(x.Cond)
-		walk(x.Then)
-		walk(x.Else)
-	}
-	walk(r)
-	var free []ir.V
-	for _, v := range out {
-		if !bound[v] {
-			free = append(free, v)
-		}
-	}
-	return free
-}
 
 // PlantCellWriteLocal writes a callback's cell into a variable of the arrow's
 // own, shadowing the caller's, as a closure that copied its environment would:

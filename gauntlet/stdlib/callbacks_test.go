@@ -3,6 +3,10 @@ package stdlib
 import (
 	"archive/zip"
 	"fmt"
+	"go/ast"
+	"go/build"
+	"go/parser"
+	"go/token"
 	"io"
 	"os"
 	"os/exec"
@@ -53,9 +57,176 @@ func TestEveryOrderedCallbackIsItsHostsSentence(t *testing.T) {
 	}
 }
 
+// A `kept` CALLBACK IS CALLED LATER, ON THE PROGRAM'S OWN THREAD (kept-research §3): the places it touches are plain variables, so one the host called on a
+// goroutine of its own would race, a wrong answer no compiler could see. The markers file says which are, and the evidence is of two kinds: the
+// document's sentence saying when f is called, and the package's source, which starts no goroutine. Checked both ways:
+//   - a callback declared `kept` has a row marked P, its sentence in `go doc`, its package with no `go` statement;
+//   - a callback of a P, E or K row is not declared as one that is called during the call alone, and one of a C row, whose calls are on other
+//     goroutines while the call waits, is only where it is called once or may write nothing.
+//
+// The faults: a row that says the thread is unread, a sentence no document says, a package that starts one, and `kept` forgotten.
+func TestEveryKeptCallbackIsCalledLater(t *testing.T) {
+	rows, err := markerRows(filepath.Join(root, "gauntlet", "stdlib", "callbacks-go-markers.txt"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	tg, err := emit.LoadTarget(filepath.Join(root, "targets", "go"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	starts := map[string]bool{}
+	source := func(pkg string) (bool, error) {
+		if s, ok := starts[pkg]; ok {
+			return s, nil
+		}
+		s, err := startsGoroutine(pkg)
+		starts[pkg] = s
+		return s, err
+	}
+	n, errs := checkKeptLater(tg, rows, goDoc, source)
+	for _, e := range errs {
+		t.Error(e)
+	}
+	if n == 0 {
+		t.Fatal("no `kept` callback on Go: nothing is checked")
+	}
+	with := func(f func(r *markerRow)) map[string]markerRow {
+		out := map[string]markerRow{}
+		for k, v := range rows {
+			out[k] = v
+		}
+		r := out["flag.Func"]
+		f(&r)
+		out["flag.Func"] = r
+		return out
+	}
+	always := func(string) (bool, error) { return true, nil }
+	for what, c := range map[string]struct {
+		rows   map[string]markerRow
+		source func(string) (bool, error)
+	}{
+		"a row whose thread is unread":        {with(func(r *markerRow) { r.escape = "E" }), source},
+		"a sentence no document says":         {with(func(r *markerRow) { r.sentence = "fn is called at midnight" }), source},
+		"no sentence":                         {with(func(r *markerRow) { r.sentence = "" }), source},
+		"a package that starts goroutines":    {rows, always},
+		"a callback declared as during alone": {with(func(r *markerRow) { r.escape = "L" }), source},
+	} {
+		if _, errs := checkKeptLater(tg, c.rows, goDoc, c.source); len(errs) == 0 {
+			t.Errorf("%s was accepted: the check cannot fail", what)
+		}
+	}
+	r := rows["flag.VisitAll"] // declared as during the call
+	r.escape = "E"
+	rows["flag.VisitAll"] = r
+	if _, errs := checkKeptLater(tg, rows, goDoc, source); len(errs) == 0 {
+		t.Error("a function the host keeps, declared as one it calls during the call, was accepted")
+	}
+	// called many times at once, and declared in no order: were it given one, its writes would race
+	for n, p := range tg.Prims.All() {
+		if markerKey(n) != "testing.B.RunParallel" || p.LendOf != "" {
+			continue
+		}
+		for _, a := range p.Args {
+			if q, ok := strings.CutPrefix(a, emit.CallbackPrefix); ok {
+				c := tg.Callbacks[q]
+				was := c
+				c.Ordered = true
+				tg.Callbacks[q] = c
+				rows["flag.VisitAll"] = markerRow{escape: "L", order: "S"}
+				if _, errs := checkKeptLater(tg, rows, goDoc, source); len(errs) == 0 {
+					t.Error("a function called on many goroutines at once, declared `ordered`, was accepted")
+				}
+				tg.Callbacks[q] = was
+			}
+		}
+	}
+	// and the reader of the source finds one where there is one
+	if s, err := startsGoroutine("net/http"); err != nil || !s {
+		t.Errorf("net/http starts goroutines: %v, %v", s, err)
+	}
+}
+
+// checkKeptLater is the check, and how many `kept` parameters it read.
+func checkKeptLater(tg *emit.Target, rows map[string]markerRow, doc func(string) (string, error), starts func(string) (bool, error)) (int, []string) {
+	var errs []string
+	var names []string
+	for n, p := range tg.Prims.All() {
+		if p.LendOf == "" && !strings.Contains(n, "#seg") && !isSeq(p) {
+			names = append(names, n)
+		}
+	}
+	sort.Strings(names)
+	kept := 0
+	bad := func(f string, xs ...any) { errs = append(errs, fmt.Sprintf(f, xs...)) }
+	for _, n := range names {
+		p := tg.Prims.At(n)
+		for i, a := range p.Args {
+			if !strings.HasPrefix(a, emit.CallbackPrefix) {
+				continue
+			}
+			host := markerKey(n)
+			r, ok := rows[host]
+			if !p.Kept[i] {
+				// ON OTHER GOROUTINES, THE CALL WAITING FOR THEM (C): sound where f is called once, or writes nothing, which a λ of no stated order
+				// is held to (ADR 0143)
+				if ok && r.escape == "C" && (r.count == "1" || !tg.Callbacks[strings.TrimPrefix(a, emit.CallbackPrefix)].InOrder()) {
+					continue
+				}
+				if ok && r.escape != "L" {
+					bad("%s's function is not called during the call alone (%s in the markers file), and its declaration does not say it is kept", host, r.escape)
+				}
+				continue
+			}
+			kept++
+			if !ok || r.escape != "P" || r.sentence == "" {
+				bad("%s's function is declared `kept`, and the markers file gives no sentence saying it is called within a later call", host)
+				continue
+			}
+			if text, err := doc(host); err != nil {
+				bad("%v", err)
+			} else if !strings.Contains(text, strings.Join(strings.Fields(r.sentence), " ")) {
+				bad("%s: the markers file's sentence %q is not in go doc", host, r.sentence)
+			}
+			pkg := host[:strings.LastIndex(host, "/")+1] + strings.SplitN(host[strings.LastIndex(host, "/")+1:], ".", 2)[0]
+			if s, err := starts(pkg); err != nil {
+				bad("%v", err)
+			} else if s {
+				bad("%s's function is declared `kept`, and package %s starts goroutines: which calls it is not known", host, pkg)
+			}
+		}
+	}
+	return kept, errs
+}
+
+// startsGoroutine says whether a file of the host's package pkg, a test's aside, has a `go` statement.
+func startsGoroutine(pkg string) (bool, error) {
+	dir := filepath.Join(build.Default.GOROOT, "src", filepath.FromSlash(pkg))
+	es, err := os.ReadDir(dir)
+	if err != nil {
+		return false, err
+	}
+	found := false
+	for _, e := range es {
+		if !strings.HasSuffix(e.Name(), ".go") || strings.HasSuffix(e.Name(), "_test.go") {
+			continue
+		}
+		f, err := parser.ParseFile(token.NewFileSet(), filepath.Join(dir, e.Name()), nil, 0)
+		if err != nil {
+			return false, err
+		}
+		ast.Inspect(f, func(x ast.Node) bool {
+			if _, ok := x.(*ast.GoStmt); ok {
+				found = true
+			}
+			return true
+		})
+	}
+	return found, nil
+}
+
 type markerRow struct {
-	order, sentence string
-	at              string // the entry of go doc the sentence is in, where it is not the function's
+	escape, count, order, sentence string
+	at                             string // the entry of go doc the sentence is in, where it is not the function's
 }
 
 // markerRows reads the markers file: name, escape, count, order, sentence.
@@ -73,7 +244,7 @@ func markerRows(path string) (map[string]markerRow, error) {
 		if len(f) < 4 {
 			return nil, fmt.Errorf("a markers row has name, escape, count and order: %q", line)
 		}
-		r := markerRow{order: f[3]}
+		r := markerRow{escape: f[1], count: f[2], order: f[3]}
 		if len(f) > 4 {
 			r.sentence = f[4]
 		}

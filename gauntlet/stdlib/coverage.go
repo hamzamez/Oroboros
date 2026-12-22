@@ -79,7 +79,7 @@ var causeText = map[string]string{
 var causes = map[string]string{}
 
 // markerEscape is each callback-taking function's escape, read off go doc in callbacks-go-markers.txt: L during the call, E kept
-// beyond it, C another goroutine, K used uncalled.
+// beyond it, C another goroutine, K used uncalled, P kept and called only within a later call of the program's.
 var markerEscape = func() map[string]string {
 	out := map[string]string{}
 	b, err := os.ReadFile(filepath.Join("gauntlet", "stdlib", "callbacks-go-markers.txt"))
@@ -240,7 +240,7 @@ func causeOf(n name) string {
 	case strings.Contains(n.text, "func("):
 		// WHEN THE HOST CALLS IT decides (callbacks-tier1-research §2.1): during the call, a λ is built (ADR 0143), and the name is
 		// work; kept beyond it, on another goroutine or uncalled, it is the wall. Every A had read as not built (programnames-2026-12-21).
-		if markerEscape[n.pkg+"."+n.key] == "L" {
+		if e := markerEscape[n.pkg+"."+n.key]; e == "L" || e == "P" { // P: kept and called later on the program's thread, `kept` (gokept-2026-12-22)
 			return "L"
 		}
 		return "A"

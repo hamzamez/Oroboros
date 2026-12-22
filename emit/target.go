@@ -5111,7 +5111,7 @@ func sortedSet(m map[string]bool) []string {
 // checkKept holds `kept` to a callback parameter, whose function it is of, and to a host
 // whose own closure lives as long as something holds it. On LLVM a function a C call
 // keeps needs its code lifted and its storage static (llvm.md §6c), at a parameter not
-// built; Go and the JVM have the closure, and no declaration needs it there yet.
+// built; the JVM has the closure, and no declaration needs it there.
 func (tg *Target) checkKept() error {
 	b, _ := tg.ResolveBackend()
 	var names []string
@@ -5134,9 +5134,9 @@ func (tg *Target) checkKept() error {
 				return fmt.Errorf("%s keeps its parameter %d, which is no function and no C struct's cell: `kept` is a "+
 					"callback parameter's, or a struct's the host keeps the address of (ADR 0191)", core.ShowName(n), i+1)
 			}
-			if b != "js" && b != "" {
+			if b != "js" && b != "go" && b != "" {
 				return fmt.Errorf("%s keeps the function it is given, and target %s's `kept` is not built (ADR 0193): "+
-					"it is JavaScript's, whose closure lives as long as the host holds it", core.ShowName(n), tg.Name)
+					"it is JavaScript's and Go's, whose closure lives as long as the host holds it", core.ShowName(n), tg.Name)
 			}
 		}
 	}

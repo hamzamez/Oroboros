@@ -98,6 +98,8 @@ func (tg *Target) CallbackDecl(q string) (core.CallbackDecl, CallbackSig, bool) 
 func (tg *Target) RegisterSlotLeaf(n string, k int, lt string) error {
 	if b, _ := tg.ResolveBackend(); b == "js" {
 		return tg.registerJSSlotLeaf(n, k, lt)
+	} else if b == "go" {
+		return tg.registerGoSlotLeaf(n, k, lt)
 	}
 	ll, zero := "i64", "0"
 	switch {
@@ -181,6 +183,32 @@ func (tg *Target) registerJSSlotLeaf(n string, k int, lt string) error {
 	}
 	g := jsMangle(strings.NewReplacer("~", "_").Replace(fmt.Sprintf("%s~%d", n, k)))
 	decl := fmt.Sprintf("let %s = %s;", g, zero)
+	get, set := core.SlotLeafName(n, k, "get"), core.SlotLeafName(n, k, "set")
+	tg.SetPrim(get, Prim{Name: get, Result: lt, Kind: "expr", Form: g, Import: decl})
+	tg.SetPrim(set, Prim{Name: set, Args: []string{lt}, Names: []string{"v"}, Result: lt, Kind: "stmt",
+		Form: g + " = %s", Import: decl})
+	return nil
+}
+
+// GoUnitHole stands in a declaration of the package's for the program's name (GoUnit), which the printer knows: two programs of one package
+// declare two variables.
+const GoUnitHole = "oro\x00"
+
+// registerGoSlotLeaf is the leaf on Go, a variable of the package, where a function the host keeps finds it whenever it is called (ADR 0133's slot,
+// kept-research §3): an integer of the word, a truth value, or a text, the language's or Go's.
+func (tg *Target) registerGoSlotLeaf(n string, k int, lt string) error {
+	ty := tg.HostType(lt)
+	lo, hi, isRange := core.IntRangeBig(lt)
+	switch {
+	case isRange && tg.Word.Contains(lo, hi):
+		ty = tg.HostType("int")
+	case lt == "bool", !isRange && ty == "string":
+	default:
+		return fmt.Errorf("a kept function's state is a record of integers of the word, booleans and strings "+
+			"(ADR 0193), and its leaf %s is %s", core.ShowName(n), core.ShowSet(lt))
+	}
+	g := GoUnitHole + mangle(strings.NewReplacer("~", "_").Replace(fmt.Sprintf("%s~%d", n, k)))
+	decl := fmt.Sprintf("var %s %s", g, ty)
 	get, set := core.SlotLeafName(n, k, "get"), core.SlotLeafName(n, k, "set")
 	tg.SetPrim(get, Prim{Name: get, Result: lt, Kind: "expr", Form: g, Import: decl})
 	tg.SetPrim(set, Prim{Name: set, Args: []string{lt}, Names: []string{"v"}, Result: lt, Kind: "stmt",

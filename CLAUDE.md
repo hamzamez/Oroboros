@@ -126,7 +126,7 @@ By dependence, a wrong answer first (none known). What a call may do with memory
 
 1. **A large program's compile**: each call's body is copied and decided again, so memory and time follow the copies and not the source (48 lines, 63,495 lines of IR; a real tool of 156 KB, 4.4 GB and 2 min 38 s for a small change). What was quadratic is gone ([bigcompile](gauntlet/results/bigcompile-2026-12-22.md)); a function decided once under its header, copied where
    that is not enough, its verdict kept on disk, is [modular-research](docs/modular-research.md)'s, whose §6 waits for hamza.
-2. **A function the host keeps beyond the call**: researched ([kept-research](docs/kept-research.md)), its §8 and concurrency's six questions waiting for hamza; its first step, `kept` on Go, waits for none; the wall most of Go's packages share ([stdmerge](gauntlet/results/stdmerge-2026-12-22.md)).
+2. **A function the host keeps beyond the call**: researched ([kept-research](docs/kept-research.md)), its §8 and concurrency's six questions waiting for hamza; its first step, `kept` on Go, is built ([gokept](gauntlet/results/gokept-2026-12-22.md)); the wall most of Go's packages share ([stdmerge](gauntlet/results/stdmerge-2026-12-22.md)).
 3. **A table made by a rule with an `if`**, copied by another rule, known equal to it.
 4. **A program over 250 lines on Go's packages.**
 5. **The five slow tests that share a process's state** ([slowtests](gauntlet/results/slowtests-2026-12-22.md)), and the bugs stdmerge lists.
@@ -157,7 +157,7 @@ hits a wall that needs language work, stop, research it, design it.
   [keystride](gauntlet/results/keystride-2026-12-08.md), G5 waits on F64's rendering. The files its harnesses call are listed in `gauntlet/regen.txt`, written by `bash gauntlet/regen.sh` and compared by the check.
 - **Provability**, once a definition: **8,433 of 8,435** integer operations proven inside their target's word, the two left a host map's count; **1,765 of 1,813** loops proven to end. Pinned by the check; the loops left, by
   program, are in [percount](gauntlet/results/percount-2026-12-08.md) and the results since.
-- **Host APIs**, declarable and usable: Go 88.2% / 61.0%, the JVM 81.6% / 61.0%, Win32 91.2% / 35.4%. Declared by hand and checked against the host: 7,374 of the 9,134 names of 161 Go packages
+- **Host APIs**, declarable and usable: Go 88.2% / 61.0%, the JVM 81.6% / 61.0%, Win32 91.2% / 35.4%. Declared by hand and checked against the host: 7,378 of the 9,134 names of 161 Go packages
   (`go run gauntlet/stdlib/coverage.go`, the golib results), 126 of Win32's in 19 headers.
 - **What searches for faults**, in each check: random programs against their meaning (`cmd/gen/random_test.go`), random guards, bit terms and loops over integers of any size (`cmd/build`), random programs of host calls, none to reach the verifier (`cmd/gen/reach_test.go`, `ORO_REACH`), and random claims that are false,
   which must be refused (`cmd/gen/randomclaim_test.go`; `ORO_CLAIMS=20000` for a long run); proven claims changed, and what is still accepted run (`ir/changed_test.go`, `ORO_CHANGED`); and programs run, each value and each proof's premise asked of the run (`ir/factrun_test.go`, `ORO_FACTS=1000`).

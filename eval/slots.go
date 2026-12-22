@@ -364,6 +364,12 @@ func (e *ev) statics(f Val, d core.CallbackDecl) ([]int, map[int]slot) {
 				"keeps, or a loop's body): its one place cannot hold a value for each run (ADR 0133, 0205)", e.placeName[l])
 		}
 	}
+	// AND A RUN OF THE PROGRAM IS MAIN'S: a function exported to other code runs at each of its calls, and the function the host keeps from one run
+	// would find the next run's state in the one place (kept-research §3). PlantKeptOfAnyExport.
+	if len(ids) > 0 && !PlantKeptOfAnyExport && e.logic == nil && !e.given_ && !isMain(e.fname) {
+		e.refuse("a function the host keeps touches %s, a `var` of %s, which other code may call more than once: its one place cannot hold a value for each "+
+			"run, and only main runs once (ADR 0133, 0193)", e.placeName[ids[0]], core.ShowName(e.fname))
+	}
 	held := map[int]slot{}
 	for _, l := range ids {
 		set := w.sets[l]
@@ -462,3 +468,9 @@ type restart struct{}
 
 // PlantKeptPlaceAnywhere makes a slot of any place a function the host keeps touches, as before (TestAKeptPlaceIsOnePerRun).
 var PlantKeptPlaceAnywhere bool
+
+// PlantKeptOfAnyExport lets a function exported to other code give the host one that keeps its places, as before (TestAKeptPlaceIsMains).
+var PlantKeptOfAnyExport bool
+
+// isMain says a function is the program's own entry, run once: a command names it by its unit, `oro-main` and `gen-main`, which no program's name can be.
+func isMain(name string) bool { return name == "main" || strings.HasSuffix(name, "-main") }

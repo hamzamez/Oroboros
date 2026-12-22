@@ -74,7 +74,9 @@ func Func(tg *emit.Target, f *ir.Func) (string, error) {
 // importsOf registers what a primitive's template names: its packages, and an
 // instance's type arguments' packages (spec/typevalues.md §5).
 func (p *printer) importsOf(q emit.Prim) {
-	if q.Import != "" {
+	if strings.HasPrefix(q.Import, "var ") { // a kept function's state, the package's own variable (emit's registerGoSlotLeaf)
+		emit.GoTableDecls[ofUnit(q.Import)] = true
+	} else if q.Import != "" {
 		p.imps[q.Import] = true
 	}
 	for _, imp := range q.Externs {
@@ -277,12 +279,20 @@ func (p *printer) hostType(t string) string {
 
 // form is a host operation's template, each package in it a reference to its path.
 func (p *printer) form(q emit.Prim) string {
+	if strings.HasPrefix(q.Import, "var ") {
+		return ofUnit(q.Form)
+	}
 	paths := append([]string{}, q.Externs...)
 	paths = append(paths, q.TypeImports...)
 	if q.Import != "" {
 		paths = append(paths, q.Import)
 	}
 	return p.references(q.Form, paths)
+}
+
+// ofUnit names a declaration of the package's by its program.
+func ofUnit(text string) string {
+	return strings.ReplaceAll(text, emit.GoUnitHole, "oro"+emit.GoUnit)
 }
 
 func (p *printer) references(text string, paths []string) string {
@@ -1569,6 +1579,29 @@ func (p *printer) fnLit(s *ir.Stmt) {
 	if unit {
 		rt = "" // a callback whose host ignores its value
 	}
+	// WHAT A KEPT λ CAPTURES IS THE VALUE AT THE CALL, and Go's captures the variable: a loop's moves on with the loop, and an expression
+	// not yet written would be computed when the host calls (ADR 0193). Each is held first.
+	was := p.rename
+	if ir.KeptFns(p.tg, p.f)[s.Res[0]] && !PlantKeptCapturesVariable {
+		loops := map[ir.V]bool{}
+		for _, v := range plan.LoopVarsIn(p.f, p.pl, body) {
+			loops[v] = true
+		}
+		held := map[ir.V]string{}
+		for v, n := range p.rename {
+			held[v] = n
+		}
+		for _, v := range plan.Captured(p.pl, body) {
+			if _, late := p.pending[v]; !late && !loops[v] {
+				continue
+			}
+			k := fmt.Sprintf("k%d_%d", s.Res[0], v)
+			p.line("%s := %s", k, p.ref(v))
+			held[v] = k
+		}
+		p.rename = held
+	}
+	defer func() { p.rename = was }()
 	p.line("%s := func(%s) %s {", p.name(s.Res[0]), strings.Join(params, ", "), rt)
 	p.ind++
 	for _, c := range convs {
@@ -1631,3 +1664,6 @@ func statementExpr(expr string) bool {
 // notStatementBuiltin are the built-ins Go does not permit in statement context (the spec's "Expression statements").
 var notStatementBuiltin = map[string]bool{"append": true, "cap": true, "complex": true, "imag": true, "len": true,
 	"make": true, "max": true, "min": true, "new": true, "real": true}
+
+// PlantKeptCapturesVariable lets a kept λ capture a loop's variable, whose value has moved on when the host calls it (TestAFunctionGoKeeps).
+var PlantKeptCapturesVariable bool

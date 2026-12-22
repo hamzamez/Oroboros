@@ -238,7 +238,7 @@ of the compiler (a name in `code` is its case in `gauntlet/notbuilt.txt`). Four 
 | views-finish §4 | FINDREPLACE's view given back at FR_DIALOGTERM: a second dialog while it is lent is not refused | **trigger**; nothing checks it |
 | window-research | a lent host object (`json.Decoder.Buffered`) | **trigger** |
 | callbacks-buffer §8 | two buffers, or a map buffer, written in one λ | **trigger** |
-| browser-research, callbacks-research §4 | a λ the host keeps on Go, the JVM and Windows (`http.HandleFunc`); `removeEventListener`; one a list item | **trigger** |
+| browser-research, callbacks-research §4 | a λ the host keeps on the JVM, and on Windows at a parameter; `removeEventListener`; one a list item | **trigger** |
 | browser-research Theorem 3 | asynchronous browser functions, `fetch` and files | **dependency** on 0081 |
 | containment-research §4, §7 | on windows a word overwritten in a table, or moved out of a dying one, released; an arena a map | **trigger**: a leak, no wrong answer |
 | factor-research (ADR 0214) | a kept definition that answers a table, a string, a record or a variant, or takes one | **trigger**: ybc7289; the largest compile time left on windows |

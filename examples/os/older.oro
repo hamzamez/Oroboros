@@ -1,0 +1,78 @@
+// older [-than SPAN] [-dirs] FOLDER…: the names in each folder that have not changed for a span, one a line, `-than 2w3d` its form: weeks, days,
+// hours and minutes, one day where none is given. A folder's folders are left out but for `-dirs`. Status 0, 1 where a folder could not be read,
+// after the others, and 2 for a usage it does not know.
+//
+// THE ALGEBRA. A span's text is a word over the pairs (n, u), n a numeral and u one of w, d, h, m, and its value the homomorphism to (ℕ, +) with
+// (n, u) ↦ n · |u|: so `1d12h` and `36h` are one span, and the empty word is none. Every minute up to 2^40, two million years, is a value, and a
+// text whose sum is past it is refused.
+//
+// The flag's text is read by a function that Go's flag package keeps and calls while it parses (docs/kept-research.md §3), so a wrong one is refused in
+// the package's own words, with the flag's name. What it read is in `than`, a place of main's.
+use go
+use go/flag
+use go/errors
+use go/os as gos
+use go/io/fs/DirEntry as Entry
+use go/io/fs/FileInfo as Info
+use go/time
+use go/time/Time
+use go/fmt
+use result
+
+most = 2^40
+
+// a unit's minutes, or 0 for no unit
+fn minutes(u) { case { u == 119 -> 10080; u == 100 -> 1440; u == 104 -> 60; u == 109 -> 1; else -> 0 } }
+
+// a span's minutes, or -1 for a text that is none
+fn span(b ∈ Array(0..255)) (-1..most) {
+    loop i = 0, n = -1, sum = 0 {
+        i >= len(b) -> if n >= 0 || len(b) == 0 { -1 } else { sum }
+        48 <= b[i] && b[i] <= 57 -> {
+            k = (if n < 0 { 0 } else { n }) * 10 + b[i] - 48
+            if k > most { -1 } else { again(i + 1, k, sum) }
+        }
+        else -> {
+            t = if n < 0 || minutes(b[i]) == 0 { most + 1 } else { sum + n * minutes(b[i]) }
+            if t > most { -1 } else { again(i + 1, -1, t) }
+        }
+    }
+}
+
+fn keep(than ∈ 0..most inout, s ∈ go.bytestring) (Option(error)) {
+    m = span(go.bytes_of_string(s))
+    if m < 0 { 'some(errors.New("a span is like 2w3d or 12h30m")) } else { than := m; 'none }
+}
+
+// the names in a folder older than a number of minutes: 0, or 1 where it could not be read
+fn folder(name, than, dirs) {
+    (es, r) = gos.ReadDir(name)
+    now = time.Now()
+    loop i = 0 {
+        i < len(es) -> {
+            if dirs || !Entry.IsDir(es[i]) {
+                case Entry.Info(es[i]) {
+                    result.'err(e) -> ignore(e)          // gone since it was listed
+                    result.'ok(f) -> if Time.Sub(now, Info.ModTime(f)) / 60000000000 >= than { fmt.Println(Entry.Name(es[i])) } else { () }
+                }
+            } else { () }
+            again(i + 1)
+        }
+        else -> ()
+    }
+    case r { result.'err(e) -> { ignore(fmt.Fprintln(gos.Stderr(), "older:", e)); 1 }; result.'ok(u) -> 0 }
+}
+
+export fn main() {
+    var than := 1440
+    flag.Func("than", "a span, `2w3d12h30m`: the least a name has gone unchanged (1d)", fn(s) { keep(than, s) })
+    dirs = flag.Bool("dirs", false, "folders too")
+    flag.Parse()
+    least = than
+    fs = flag.Args()
+    if len(fs) == 0 { ignore(fmt.Fprintln(gos.Stderr(), "usage: older [-than SPAN] [-dirs] FOLDER…")); gos.Exit(2) }
+    gos.Exit(loop i = 0, bad = 0 {
+        i < len(fs) -> again(i + 1, if folder(fs[i], least, flag.BoolValue(dirs)) == 0 { bad } else { 1 })
+        else -> bad
+    })
+}

@@ -138,7 +138,7 @@ list of functions:
 | Win32 | 91.2% | 35.4%, and 30.4% callable *and* linkable; up to 46.2% as structs are declared ([hostpin](gauntlet/results/hostpin-2026-12-01.md)) |
 
 "Declarable" is not "supported". A Go package is supported when every function a program needs is
-declared by hand, with its preconditions, and checked against the package's source: 7,374 of the
+declared by hand, with its preconditions, and checked against the package's source: 7,378 of the
 9,134 names in 161 packages so far ([stdmerge](gauntlet/results/stdmerge-2026-12-22.md)). On Windows,
 126 declarations in 19 header modules are written as Microsoft's headers write them and checked
 against the SDK's prototypes.
@@ -266,7 +266,7 @@ Next:
 
 Done in this plan: a compile reads the part of Go's library its program names, so a small program takes 0.26 s where it took 0.42 ([loadpart](gauntlet/results/loadpart-2026-12-22.md)), and a long function's compile no longer grows with the square of its length
 ([bigcompile](gauntlet/results/bigcompile-2026-12-22.md)); three wrong answers, a table's rule or a call that read an object after it had changed ([ruleobject](gauntlet/results/ruleobject-2026-12-22.md)); a program with a window opens no console beside it, and `Timer`, `Ticker` and a context can be waited
-for: `every` runs a command again and again without asking the time, `pace` copies lines at a rate ([waits](gauntlet/results/waits-2026-12-22.md)); and two types of a host in one choice, loop or table are held as what both are, so `enc` picks its encoder by name ([hostjoin](gauntlet/results/hostjoin-2026-12-22.md)).
+for: `every` runs a command again and again without asking the time, `pace` copies lines at a rate ([waits](gauntlet/results/waits-2026-12-22.md)); and two types of a host in one choice, loop or table are held as what both are, so `enc` picks its encoder by name ([hostjoin](gauntlet/results/hostjoin-2026-12-22.md)); a function Go keeps and calls later, so `older` has a flag of its own kind, `-than 2w3d` ([gokept](gauntlet/results/gokept-2026-12-22.md)).
 
 Done in the plan that ended: the slowest of the compiler's tests made shorter, each checking what it checked ([slowtests](gauntlet/results/slowtests-2026-12-22.md)); a table asked for in two forms, refused by saying who asks
 for each ([twoways](gauntlet/results/twoways-2026-12-22.md)); what a definition promises, known where a claim applies it ([defpromise](gauntlet/results/defpromise-2026-12-22.md)); a failure kept in a variable, a pair or a table, which has to be looked at

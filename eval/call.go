@@ -601,18 +601,17 @@ func (e *ev) callback(c *applied, i int, ty string, f Val) ir.V {
 		return vs, args
 	}
 	// A FUNCTION THE HOST KEEPS runs after the call, at each event (ADR 0193): what it touches is static state from here, a slot
-	for _, a := range e.p.Callbacks[strings.TrimSuffix(c.name, emit.LendSuffix)] {
-		if a.Index == i && a.Kept {
-			ids, held := e.statics(f, d)
-			again := false
-			for _, l := range ids {
-				if _, is := e.store[l].(slot); !is {
-					e.prog.staticAt[l], again = held[l], true
-				}
+	// Read off the declaration itself: by the name a program writes, a host operation held as its raw call was not found (Go's flag.Func)
+	if kp, ok := e.tg.Prims.Get(strings.TrimSuffix(c.name, emit.LendSuffix)); ok && kp.Kept[i] {
+		ids, held := e.statics(f, d)
+		again := false
+		for _, l := range ids {
+			if _, is := e.store[l].(slot); !is {
+				e.prog.staticAt[l], again = held[l], true
 			}
-			if again { // static from where it is made, on every path: the entry point again, knowing it
-				panic(restart{})
-			}
+		}
+		if again { // static from where it is made, on every path: the entry point again, knowing it
+			panic(restart{})
 		}
 	}
 	// what it writes

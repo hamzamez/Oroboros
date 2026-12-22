@@ -1,6 +1,6 @@
 # Callbacks
 
-Status: built at a host's callback parameter on every target, at a C struct's field on windows, and kept on JavaScript
+Status: built at a host's callback parameter on every target, at a C struct's field on windows, and kept on JavaScript and Go
 ([ADR 0053](../decisions/0053-the-arrow-is-a-claim-on-a-host-parameter.md),
 [0133](../decisions/0133-the-window-procedure-is-a-lambda-at-the-hosts-field-over-a-cell-in-scope.md),
 [0143](../decisions/0143-a-callback-during-the-call-is-a-region-and-its-markers-are-the-hosts-promises.md),
@@ -184,16 +184,16 @@ finding 139). **Not built**: a count with a lower end (the middle strength's exa
 ## 9. A function the host keeps (ADR 0191, 0193)
 
 `f ∈ Q kept` on a declaration's callback parameter: the call takes the function's view and does not give it back, so the
-host applies it after the call, whenever it does (browser-research §2). Built on JavaScript, where a function's closure
+host applies it after the call, whenever it does (browser-research §2). Built on JavaScript and Go, where a function's closure
 lives as long as anything holds it; refused at the load elsewhere.
 
 - **The state is static** (Theorem 1). A cell the λ captures must outlive its scope, and the only scope with that extent
   is `main`'s own block, at any depth that runs once with it: an arm, a binding, not a loop's body, a definition, another
-  λ. It is the cell's slot (ADR 0133's, §7), a variable of the module's own scope on JavaScript, shared by every kept λ
-  that names it. A cell of any other scope, a cell a definition is lent and a buffer are refused, naming it.
+  λ. It is the cell's slot (ADR 0133's, §7), a variable of the module's own scope on JavaScript and of the package on Go, shared by every kept λ
+  that names it. An exported function that is not `main` has none, since other code may run it twice. A cell of any other scope, a cell a definition is lent and a buffer are refused, naming it.
 - **The slot's set** is the step's, `s ∈ S inout` (§7 item 6), one for every step. It is an invariant: each write is owed
   in S, and a read is known in S and no more, since anything may have run between two reads. A program reads it once and
-  names what it read. On JavaScript a leaf is an integer of the word, a Boolean or a string.
+  names what it read. On JavaScript and Go a leaf is an integer of the word, a Boolean or a string.
 - **Any other capture is the value at the call.** A λ of a host with mutable variables would capture a loop's variable,
   so the printer holds its value first.
 - **No `ordered` is owed** (Theorem 3): events come one after another, and their order is the program's input.

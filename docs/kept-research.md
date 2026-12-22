@@ -1,10 +1,10 @@
 # Research: a function the host keeps, and the first of concurrency
 
-*2026-12-22. The plan's item, for hamza's decision (§8), with [concurrency-research](concurrency-research.md) §7's six questions. Nothing here is built. It rests on
+*2026-12-22. The plan's item, for hamza's decision (§8), with [concurrency-research](concurrency-research.md) §7's six questions. Built: §9's step 1 ([gokept](../gauntlet/results/gokept-2026-12-22.md)). It rests on
 [ADR 0133](decisions/0133-the-window-procedure-is-a-lambda-at-the-hosts-field-over-a-cell-in-scope.md) (a window procedure and its state), [ADR 0193](decisions/0193-the-browser-is-a-layer-over-js-declared-by-its-own-names.md) and [browser-research](browser-research.md) §2 (`kept`, built on JavaScript),
 [ADR 0143](decisions/0143-a-callback-during-the-call-is-a-region-and-its-markers-are-the-hosts-promises.md) (a callback during the call) and [ADR 0081](decisions/0081-concurrency-is-typed-processes.md) (typed processes).*
 
-**The answer in short.** There are two kinds of kept function, and only one is new. One is run inside a later call the program makes, on its own thread: that is the browser's `kept`, already specified, and Go lacks only the printing.
+**The answer in short.** There are two kinds of kept function, and only one is new. One is run inside a later call the program makes, on its own thread: that is the browser's `kept`, already specified, and Go lacked only the printing.
 The other is run by the host on a thread of its own, while the program runs: a web server's handler. For that one the language already has the process it needs. **A cell in `main`, written only by definitions it is lent to, is a Mealy machine**, and
 where all it does is answer calls, a lock around its step is its whole implementation. The first web server needs no new construct: two markers in a declaration, and rules that refuse.
 
@@ -29,7 +29,7 @@ A function f given to a host at time t₀ has activations a₁, a₂, …. What 
 | kind | the activations | Go's, of the 27 undeclared | state of it |
 |---|---|---|---|
 | **during** the call | between the call and its return | none left | built (ADR 0143) |
-| **later**, `kept` | inside a later call the program makes, on its thread | `flag.Func` and its three kin, at `Parse`; `image.RegisterFormat`, at `Decode`; `color.ModelFunc`; json's four; `AddCertWithConstraint`; `testing`'s three `Cleanup`s: **14** | built on JavaScript, refused on Go |
+| **later**, `kept` | inside a later call the program makes, on its thread | `flag.Func` and its three kin, at `Parse`; `image.RegisterFormat`, at `Decode`; `color.ModelFunc`; json's four; `AddCertWithConstraint`; `testing`'s three `Cleanup`s: **14** | built on JavaScript and Go |
 | **elsewhere** | on the host's thread, unordered with the program and with each other | `http.HandleFunc` and the mux's, `time.AfterFunc`, `context.AfterFunc`, `WaitGroup.Go`, `RegisterOnShutdown`, `AddCleanup`, `ClientConn.SetStateHook` (*"in a separate goroutine"*): **8** | not built; the wall |
 | not one of these | | `T.Run`, elsewhere while its caller waits, so *during*, once; `sync`'s three `Once…`, which answer a function; `GetOption`, which never calls it: **5** | |
 
@@ -117,7 +117,7 @@ The six of concurrency-research §7, of which the first program needs only the f
 ## 9. In what order it is built
 
 Each a step with its program and planted faults.
-1. **`kept` on Go** (§3), with `flag.Func`: a program's own flag, a duration with days. No decision needed.
+1. **`kept` on Go** (§3), with `flag.Func`: a program's own flag, a span with weeks and days. **Built.**
 2. **`concurrent` and `shared`**, with a handler that has no state: it reads its request and answers.
 3. **The shared cell**: the server with its counter, tested by many clients at once under Go's race detector, the count at the end their number.
 4. **`oro check` reports determinacy.**

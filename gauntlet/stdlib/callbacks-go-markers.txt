@@ -1,13 +1,15 @@
 # Go's 150 callback-taking functions (callbacks.go -list take), classified by reading go doc.
 # docs/callbacks-tier1-research.md §2.1. Columns: name, escape (L during the call, E kept beyond it,
-# C another goroutine, K used uncalled), count (1, 01 at most once, w any number, 0 never), order
+# C another goroutine, K used uncalled, P kept beyond it and called only within a later call of the program's, on its goroutine), count (1, 01 at most once, w any number, 0 never), order
 # (S stated, U not stated, - one call or escaping).
 # Corrected 2026-11-20 (callbacks-derivation-2026-11-20): S only where go doc states the order of the
 # calls, 12 functions; the 52 others marked S stated a result ("the first index satisfying f",
 # "a copy with all its characters modified") and are U. strings.Map is one of them.
 # A fifth column, for an S row, is the sentence of `go doc NAME` that states the order: the evidence an
 # `ordered` declaration rests on (ADR 0143), checked both ways by TestEveryOrderedCallbackIsItsHostsSentence. S too where it states one
-# call after another, the sequence the host's answer (ADR 0192). A sixth, where the sentence is in another entry of go doc, names it.
+# call after another, the sequence the host's answer (ADR 0192). For a P row it is the sentence that says when f is called (kept-research §3), the evidence a
+# `kept` declaration rests on, checked both ways by TestEveryKeptCallbackIsCalledLater; an E row is one whose thread nobody has read. A C row's call waits for f:
+# testing.T.Run's does not where f calls t.Parallel, so it is E. A sixth, where the sentence is in another entry of go doc, names it.
 archive/zip.RegisterCompressor	E	w	-
 archive/zip.RegisterDecompressor	E	w	-
 archive/zip.ReadCloser.RegisterDecompressor	E	w	-
@@ -42,12 +44,12 @@ encoding/json/v2.UnmarshalFromFunc	E	w	-
 encoding/json/v2.UnmarshalFunc	E	w	-
 expvar.Do	L	w	U
 expvar.Map.Do	L	w	U
-flag.BoolFunc	E	w	-
-flag.Func	E	w	-
+flag.BoolFunc	P	w	-	Each time the flag is seen, fn is called with the value of the flag
+flag.Func	P	w	-	Each time the flag is seen, fn is called with the value of the flag
 flag.Visit	L	w	S	Visit visits the command-line flags in lexicographical order, calling fn for each
 flag.VisitAll	L	w	S	VisitAll visits the command-line flags in lexicographical order, calling fn for each
-flag.FlagSet.BoolFunc	E	w	-
-flag.FlagSet.Func	E	w	-
+flag.FlagSet.BoolFunc	P	w	-	Each time the flag is seen, fn is called with the value of the flag
+flag.FlagSet.Func	P	w	-	Each time the flag is seen, fn is called with the value of the flag
 flag.FlagSet.Visit	L	w	S	Visit visits the flags in lexicographical order, calling fn for each
 flag.FlagSet.VisitAll	L	w	S	VisitAll visits the flags in lexicographical order, calling fn for each
 go/ast.FilterDecl	L	w	U
@@ -153,7 +155,7 @@ testing.B.Run	L	w	S	The benchmark function is called multiple times with b.N adj
 testing.B.RunParallel	C	w	U
 testing.F.Cleanup	E	1	-
 testing.T.Cleanup	E	1	-
-testing.T.Run	C	1	-
+testing.T.Run	E	1	-
 testing/slogtest.Run	L	w	U
 testing/slogtest.TestHandler	L	1	-
 testing/synctest.Test	C	1	-

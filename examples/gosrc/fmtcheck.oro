@@ -1,0 +1,48 @@
+// fmtcheck FILE…: the Go files that are not in gofmt's form, a name to a line, as `gofmt -l`; the status is 1 where there is one, and 2
+// where a file cannot be read or is not Go. `fmtcheck -` formats its input to its output instead.
+//
+// THE ALGEBRA. format.Source is a retraction r of the texts that are Go onto those in the form, r ∘ r = r, so a text is in the form
+// exactly where r(s) = s: the check is the equation, and needs nothing of what the form is.
+use go/os as gos
+use go/os/File
+use go/io
+use go/fmt
+use go/bytes
+use go/strings
+use go/go/format
+use result
+
+fn fail(e) { ignore(fmt.Fprintln(gos.Stderr(), e)) }
+
+fn pipe() {
+    (src, read) = io.ReadAll(gos.Stdin())
+    case read {
+        result.'err(e) -> { fail(e); 2 }
+        result.'ok(u) -> case format.Source(src) {
+            result.'err(e) -> { fail(e); 2 }
+            result.'ok(r) -> {
+                (n, wrote) = File.Write(gos.Stdout(), r)
+                case wrote { result.'ok(u) -> 0; result.'err(e) -> { fail(e); 2 } }
+            }
+        }
+    }
+}
+
+export fn main() {
+    av = gos.Args()
+    if len(av) == 2 && strings.Compare(av[1], "-") == 0 { gos.Exit(pipe()) } else {
+        gos.Exit(loop i = 1, status = 0 {
+            i >= len(av) -> status
+            else -> case gos.ReadFile(av[i]) {
+                result.'err(e) -> { fail(e); again(i + 1, 2) }
+                result.'ok(src) -> case format.Source(src) {
+                    result.'err(e) -> { ignore(fmt.Fprintf(gos.Stderr(), "%s: %v\n", av[i], e)); again(i + 1, 2) }
+                    result.'ok(r) -> if bytes.Equal(r, src) { again(i + 1, status) } else {
+                        ignore(fmt.Println(av[i]))
+                        again(i + 1, if status == 0 { 1 } else { status })
+                    }
+                }
+            }
+        })
+    }
+}

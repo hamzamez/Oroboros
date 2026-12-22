@@ -1,0 +1,126 @@
+// api DIR: type-checks a folder's Go package from its source and says what it exports: each constant with its value, each variable,
+// function and type, and the methods of each type and of a pointer to it, one to a line, names of the package itself written bare. The
+// status is 1 where the package has a type error, each of which is said.
+//
+// THE ALGEBRA. A checked package is a scope, a finite map from names to objects, and what a reader sees is its restriction to the exported
+// names, in their order. A type's METHOD SET is that of *T, which contains T's (the Go specification, "Method sets"), so one list is all
+// of them; an interface's is its own.
+use go/os as gos
+use go/fmt
+use go/strings
+use go/path/filepath
+use go/go/token
+use go/go/token/FileSet
+use go/go/token/Position
+use go/go/parser
+use go/go/ast
+use go/go/build
+use go/go/build/Package as Built
+use go/go/constant/Value
+use go/go/importer
+use go/go/types
+use go/go/types/Config
+use go/go/types/Package
+use go/go/types/Scope
+use go/go/types/Object
+use go/go/types/Const
+use go/go/types/MethodSet
+use go/go/types/Selection
+use go
+
+fn tree(fset, dir, name) {
+    (t, e) = parser.ParsePath(fset, filepath.Join(dir, name), parser.SkipObjectResolution)
+    case e {
+        'some(err) -> { ignore(fmt.Fprintln(gos.Stderr(), err)); 'none }
+        'none -> t
+    }
+}
+
+fn methods(pkg, t) {
+    s = types.NewMethodSet(if types.IsInterface(t) { t } else { types.NewPointer(t) })
+    loop i = 0 {
+        i >= MethodSet.Len(s) -> ()
+        else -> {
+            f = Selection.Obj(MethodSet.At(s, i))
+            if Object.Exported(f) {
+                ignore(fmt.Println("   ", types.ObjectString(f, fn(p) { if strings.Compare(Package.Path(p), pkg) == 0 { "" } else { Package.Path(p) } })))
+            }
+            again(i + 1)
+        }
+    }
+}
+
+fn show(p) {
+    here = Package.Path(p)
+    s = Package.Scope(p)
+    ns = Scope.Names(s)
+    loop i = 0 {
+        i >= len(ns) -> ()
+        else -> {
+            case Scope.Lookup(s, ns[i]) {
+                'none -> ()
+                'some(o) -> if Object.Exported(o) {
+                    text = types.ObjectString(o, fn(p) { if strings.Compare(Package.Path(p), here) == 0 { "" } else { Package.Path(p) } })
+                    case go.as(types.Object, types.Const)(o) {
+                        'some(c) -> ignore(fmt.Println(text, "=", Value.String(Const.Val(c))))
+                        'none -> ignore(fmt.Println(text))
+                    }
+                    case go.as(types.Object, types.TypeName)(o) {
+                        'some(n) -> methods(here, Object.Type(o))
+                        'none -> ()
+                    }
+                }
+            }
+            again(i + 1)
+        }
+    }
+}
+
+fn check(fset, files, path) {
+    case importer.ForCompiler(fset, "source") {
+        'none -> 1
+        'some(imp) -> {
+            conf = Config.SetImporter(types.NewConfig(), imp)
+            (p, es) = Config.CheckAll(conf, path, fset, files, types.NewInfo())
+            loop i = 0 {
+                i >= len(es) -> ()
+                else -> { ignore(fmt.Fprintln(gos.Stderr(), es[i])); again(i + 1) }
+            }
+            show(p)
+            if len(es) == 0 { 0 } else { 1 }
+        }
+    }
+}
+
+export fn main() {
+    av = gos.Args()
+    if len(av) != 2 {
+        ignore(fmt.Fprintln(gos.Stderr(), "usage: api DIR"))
+        gos.Exit(2)
+    } else {
+        (b, e) = build.ImportDir(av[1], 0)
+        fset = token.NewFileSet()
+        gos.Exit(case e {
+            'some(err) -> { ignore(fmt.Fprintln(gos.Stderr(), err)); 1 }
+            'none -> {
+                names = Built.GoFiles(b)
+                if len(names) == 0 { 1 } else {
+                    case tree(fset, av[1], names[0]) {
+                        'none -> 1
+                        'some(first) -> {
+                            var ts := array { first : k ∈ 0..len(names) - 1 }
+                            ok = loop i = 1 {
+                                i >= len(names) -> true
+                                else -> case tree(fset, av[1], names[i]) {
+                                    'none -> false
+                                    'some(t) -> { ts[i] := t; again(i + 1) }
+                                }
+                            }
+                            if ok { check(fset, ts, Built.ImportPath(b)) } else { 1 }
+                        }
+                    }
+                }
+            }
+        })
+    }
+}

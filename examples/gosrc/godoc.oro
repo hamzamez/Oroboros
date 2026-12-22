@@ -1,0 +1,111 @@
+// godoc DIR: a folder's package as `go doc` reads it: its first sentence, its documentation as text, and each exported constant, variable,
+// function, type and method with its first sentence, one to a line.
+//
+// THE ALGEBRA. Four maps composed: the folder to its package's files (go/build), each file to its tree (go/parser), the trees to the
+// documentation (go/doc), and each comment to text (go/doc/comment). The first is chosen by the toolchain's own valuation of the tags, so
+// what is read is what `go build` would build. go/doc takes the trees and may change them, and nothing here reads one after.
+use go
+use go/os as gos
+use go/fmt
+use go/path/filepath
+use go/go/token
+use go/go/parser
+use go/go/ast
+use go/go/build
+use go/go/build/Package as Built
+use go/go/doc
+use go/go/doc/Package
+use go/go/doc/Value
+use go/go/doc/Type
+use go/go/doc/Func
+use result
+
+fn say(p, kind, name, text) { ignore(fmt.Printf("%s %s: %s\n", kind, name, Package.Synopsis(p, text))) }
+
+fn values(p, kind, vs) {
+    loop i = 0 {
+        i >= len(vs) -> ()
+        else -> {
+            ns = Value.Names(vs[i])
+            loop k = 0 {
+                k >= len(ns) -> ()
+                else -> { if ast.IsExported(ns[k]) { say(p, kind, ns[k], Value.Doc(vs[i])) }; again(k + 1) }
+            }
+            again(i + 1)
+        }
+    }
+}
+
+fn funcs(p, kind, fs) {
+    loop i = 0 {
+        i >= len(fs) -> ()
+        else -> { say(p, kind, Func.Name(fs[i]), Func.Doc(fs[i])); again(i + 1) }
+    }
+}
+
+fn show(p) {
+    ignore(fmt.Printf("package %s: %s\n\n%s\n", Package.Name(p), Package.Synopsis(p, Package.Doc(p)), go.string_of_bytes(Package.Text(p, Package.Doc(p)))))
+    values(p, "const", Package.Consts(p))
+    values(p, "var", Package.Vars(p))
+    funcs(p, "func", Package.Funcs(p))
+    ts = Package.Types(p)
+    loop i = 0 {
+        i >= len(ts) -> ()
+        else -> {
+            say(p, "type", Type.Name(ts[i]), Type.Doc(ts[i]))
+            values(p, "const", Type.Consts(ts[i]))
+            values(p, "var", Type.Vars(ts[i]))
+            funcs(p, "func", Type.Funcs(ts[i]))
+            funcs(p, "method", Type.Methods(ts[i]))
+            again(i + 1)
+        }
+    }
+}
+
+// The file's tree, its error said: 'none where there is none or it is no Go.
+fn tree(fset, dir, name) {
+    (t, e) = parser.ParsePath(fset, filepath.Join(dir, name), parser.ParseComments + parser.SkipObjectResolution)
+    case e {
+        'some(err) -> { ignore(fmt.Fprintln(gos.Stderr(), err)); 'none }
+        'none -> t
+    }
+}
+
+// The trees of the named files, a table made of the first and filled with the rest; a file with no tree stops it, with 1.
+fn show_all(fset, dir, names, path) {
+    if len(names) == 0 { 1 } else {
+        case tree(fset, dir, names[0]) {
+            'none -> 1
+            'some(first) -> {
+                var ts := array { first : k ∈ 0..len(names) - 1 }
+                ok = loop i = 1 {
+                    i >= len(names) -> true
+                    else -> case tree(fset, dir, names[i]) {
+                        'none -> false
+                        'some(t) -> { ts[i] := t; again(i + 1) }
+                    }
+                }
+                if ok {
+                    case doc.NewFromFiles(fset, ts, path, 0) {
+                        result.'err(e) -> { ignore(fmt.Fprintln(gos.Stderr(), e)); 1 }
+                        result.'ok(p) -> { show(p); 0 }
+                    }
+                } else { 1 }
+            }
+        }
+    }
+}
+
+export fn main() {
+    av = gos.Args()
+    if len(av) != 2 {
+        ignore(fmt.Fprintln(gos.Stderr(), "usage: godoc DIR"))
+        gos.Exit(2)
+    } else {
+        (b, e) = build.ImportDir(av[1], 0)
+        gos.Exit(case e {
+            'some(err) -> { ignore(fmt.Fprintln(gos.Stderr(), err)); 1 }
+            'none -> show_all(token.NewFileSet(), av[1], Built.GoFiles(b), Built.ImportPath(b))
+        })
+    }
+}

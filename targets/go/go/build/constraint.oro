@@ -1,0 +1,64 @@
+// go/build/constraint, DECLARED BY HAND, the whole package. Read off src/go/build/constraint (expr.go, vers.go) in the Go 1.27 toolchain.
+//
+// THE ALGEBRA. A build constraint is a term of the free Boolean algebra on the tags: EXPR is TagExpr ⊎ NotExpr ⊎ AndExpr ⊎ OrExpr, its
+// summands reached by `go.as`, as go/ast's are. EVAL is the homomorphism into 𝔹 that a valuation of the tags extends to, so
+// Eval(x ∧ y) = Eval(x) ∧ Eval(y); the valuation is asked in no stated order and is a function. STRING is a section of PARSE:
+// Parse("//go:build " + String(x)) = x up to parentheses. PLUSBUILDLINES is the older syntax's, a conjunction of lines, or an error where the
+// term is too large in that form. GOVERSION is the least Go release every way to satisfy x needs, "" where one needs none, each tag taken as independent.
+//
+// A TERM NEVER CHANGES, so everything here is pure.
+module go/go/build/constraint {
+    use result
+    pub set Expr = host "constraint.Expr"
+    pub set AndExpr = host "*constraint.AndExpr"
+    pub set OrExpr = host "*constraint.OrExpr"
+    pub set NotExpr = host "*constraint.NotExpr"
+    pub set TagExpr = host "*constraint.TagExpr"
+    pub set SyntaxError = host "*constraint.SyntaxError"
+    // a valuation of the tags
+    pub set Tags = fn(tag ∈ bytestring) (ok ∈ Bool)
+    axiom AndExpr ⊆ Expr
+    axiom OrExpr ⊆ Expr
+    axiom NotExpr ⊆ Expr
+    axiom TagExpr ⊆ Expr
+    axiom SyntaxError ⊆ error
+
+    // a line `//go:build …` or `// +build …`
+    pub fn Parse(line ∈ bytestring) (result.Result(Expr, error)) pure { host expr "constraint.Parse(${line})" import "go/build/constraint" }
+    pub fn IsGoBuild(line ∈ bytestring) (Bool) pure { host expr "constraint.IsGoBuild(${line})" import "go/build/constraint" }
+    pub fn IsPlusBuild(line ∈ bytestring) (Bool) pure { host expr "constraint.IsPlusBuild(${line})" import "go/build/constraint" }
+    pub fn GoVersion(x ∈ Expr) (bytestring) pure { host expr "constraint.GoVersion(${x})" import "go/build/constraint" }
+    pub fn PlusBuildLines(x ∈ Expr) (r ∈ result.Result(Array(bytestring), error)) pure ensure r ↦ _ { host expr "constraint.PlusBuildLines(${x})" import "go/build/constraint" }
+
+    module Expr {
+        pub fn String(self ∈ Expr) (bytestring) pure { host expr "${self}.String()" }
+        pub fn Eval(self ∈ Expr, ok ∈ Tags) (Bool) pure { host expr "${self}.Eval(${ok})" }
+    }
+    module AndExpr {
+        pub fn X(self ∈ AndExpr) (Expr) pure { host expr "${self}.X" }
+        pub fn Y(self ∈ AndExpr) (Expr) pure { host expr "${self}.Y" }
+        pub fn String(self ∈ AndExpr) (bytestring) pure { host expr "${self}.String()" }
+        pub fn Eval(self ∈ AndExpr, ok ∈ Tags) (Bool) pure { host expr "${self}.Eval(${ok})" }
+    }
+    module OrExpr {
+        pub fn X(self ∈ OrExpr) (Expr) pure { host expr "${self}.X" }
+        pub fn Y(self ∈ OrExpr) (Expr) pure { host expr "${self}.Y" }
+        pub fn String(self ∈ OrExpr) (bytestring) pure { host expr "${self}.String()" }
+        pub fn Eval(self ∈ OrExpr, ok ∈ Tags) (Bool) pure { host expr "${self}.Eval(${ok})" }
+    }
+    module NotExpr {
+        pub fn X(self ∈ NotExpr) (Expr) pure { host expr "${self}.X" }
+        pub fn String(self ∈ NotExpr) (bytestring) pure { host expr "${self}.String()" }
+        pub fn Eval(self ∈ NotExpr, ok ∈ Tags) (Bool) pure { host expr "${self}.Eval(${ok})" }
+    }
+    module TagExpr {
+        pub fn Tag(self ∈ TagExpr) (bytestring) pure { host expr "${self}.Tag" }
+        pub fn String(self ∈ TagExpr) (bytestring) pure { host expr "${self}.String()" }
+        pub fn Eval(self ∈ TagExpr, ok ∈ Tags) (Bool) pure { host expr "${self}.Eval(${ok})" }
+    }
+    module SyntaxError {
+        pub fn Offset(self ∈ SyntaxError) (0..2^63-1) pure { host expr "${self}.Offset" }
+        pub fn Err(self ∈ SyntaxError) (bytestring) pure { host expr "${self}.Err" }
+        pub fn Error(self ∈ SyntaxError) (bytestring) pure { host expr "${self}.Error()" }
+    }
+}

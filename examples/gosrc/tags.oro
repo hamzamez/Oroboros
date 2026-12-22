@@ -1,0 +1,38 @@
+// tags TAG…: reads build constraints, a line each, and says of each whether it holds where the tags given and no other are set, its form
+// in the older syntax, and the Go release it needs.
+//
+// THE ALGEBRA. A constraint is a term of the free Boolean algebra on the tags, and the arguments are a valuation; Eval is the
+// homomorphism it extends to.
+use go/os as gos
+use go/bufio
+use go/bufio/Scanner
+use go/fmt
+use go/strings
+use go/go/build/constraint
+use go/go/build/constraint/Expr
+use result
+
+export fn main() {
+    av = gos.Args()
+    in = bufio.NewScanner(gos.Stdin())
+    loop n = 0 {
+        n >= 2^40 || !Scanner.Scan(in) -> ()
+        else -> {
+            case constraint.Parse(Scanner.Text(in)) {
+                result.'err(e) -> ignore(fmt.Println("error:", e))
+                result.'ok(x) -> {
+                    holds = Expr.Eval(x, fn(t) {
+                        loop i = 1 { i >= len(av) -> false; strings.Compare(av[i], t) == 0 -> true; else -> again(i + 1) }
+                    })
+                    ignore(fmt.Printf("%t %s\n", holds, Expr.String(x)))
+                    case constraint.PlusBuildLines(x) {
+                        result.'err(e) -> ignore(fmt.Println("  no older form:", e))
+                        result.'ok(ls) -> loop i = 0 { i >= len(ls) -> (); else -> { ignore(fmt.Println(" ", ls[i])); again(i + 1) } }
+                    }
+                    if strings.Compare(constraint.GoVersion(x), "") != 0 { ignore(fmt.Println("  needs", constraint.GoVersion(x))) }
+                }
+            }
+            again(n + 1)
+        }
+    }
+}

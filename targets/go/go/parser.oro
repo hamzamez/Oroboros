@@ -1,0 +1,50 @@
+// go/parser, DECLARED BY HAND, the whole package. Read off src/go/parser (interface.go, parser.go) in the Go 1.27 toolchain.
+//
+// THE ALGEBRA. The parser is a map from texts to trees that is TOTAL ON WHAT IT CAN READ: a text that is no Go file has a tree too,
+// with BadExpr, BadStmt and BadDecl where it could not be read, and beside it the list of what was wrong. So the answer is the product
+// of a tree and an error, and not their sum: the tree is 'none exactly where the source could not be read, or, of an expression, where
+// the parser gave up. A program that wants the sum asks the error first. The errors are a scanner.ErrorList in the source's order,
+// `errors.AsType(scanner.ErrorList)(e)`, at most ten on different lines unless AllErrors is asked.
+//
+// Each call adds a file to fset, where the tree's positions are, so two calls are two files and none is pure.
+//
+// THE MODE is a set of flags, an integer that is their sum. SkipObjectResolution is what Go's documentation asks of a new program: with
+// it, File.Scope and Ident.Obj are none.
+//
+// GO'S src IS OF ANY TYPE, and nil says to read the file: ParseFile and ParseExprFrom are declared on a source that is given, a text, a
+// `go.bytes` table or an io.Reader (anything else is the error "invalid source"), and ParsePath is ParseFile at nil.
+module go/go/parser {
+    // package name → package
+    pub set Packages = host "map[string]*ast.Package"
+
+    pub PackageClauseOnly ∈ set { 1 } = host "int(parser.PackageClauseOnly)" import "go/parser"
+    pub ImportsOnly ∈ set { 2 } = host "int(parser.ImportsOnly)" import "go/parser"
+    pub ParseComments ∈ set { 4 } = host "int(parser.ParseComments)" import "go/parser"
+    pub Trace ∈ set { 8 } = host "int(parser.Trace)" import "go/parser"
+    pub DeclarationErrors ∈ set { 16 } = host "int(parser.DeclarationErrors)" import "go/parser"
+    pub SpuriousErrors ∈ set { 32 } = host "int(parser.SpuriousErrors)" import "go/parser"
+    pub SkipObjectResolution ∈ set { 64 } = host "int(parser.SkipObjectResolution)" import "go/parser"
+    pub AllErrors ∈ set { 32 } = host "int(parser.AllErrors)" import "go/parser"
+
+    pub fn ParseFile(fset ∈ `go/go/token`.FileSet, filename ∈ bytestring, src ∈ go.Value, mode ∈ 0..127) (f ∈ Option(`go/go/ast`.File), e ∈ Option(error)) ensure f ↦ _ {
+        host expr "parser.ParseFile(${fset}, ${filename}, ${src}, parser.Mode(${mode}))" import "go/parser"
+    }
+    // ParseFile at a nil source: the file at the path is read
+    pub fn ParsePath(fset ∈ `go/go/token`.FileSet, filename ∈ bytestring, mode ∈ 0..127) (f ∈ Option(`go/go/ast`.File), e ∈ Option(error)) ensure f ↦ _ {
+        host expr "parser.ParseFile(${fset}, ${filename}, nil, parser.Mode(${mode}))" import "go/parser"
+    }
+    pub fn ParseExprFrom(fset ∈ `go/go/token`.FileSet, filename ∈ bytestring, src ∈ go.Value, mode ∈ 0..127) (t ∈ Option(`go/go/ast`.Expr), e ∈ Option(error)) ensure t ↦ _ {
+        host expr "parser.ParseExprFrom(${fset}, ${filename}, ${src}, parser.Mode(${mode}))" import "go/parser"
+    }
+    // the positions are of a file set nobody holds
+    pub fn ParseExpr(x ∈ bytestring) (t ∈ Option(`go/go/ast`.Expr), e ∈ Option(error)) ensure t ↦ _ { host expr "parser.ParseExpr(${x})" import "go/parser" }
+    // the packages of a directory's files whose FileInfo filter holds of, and the first error; deprecated, since it reads no build tag
+    pub fn ParseDir(fset ∈ `go/go/token`.FileSet, path ∈ bytestring, filter ∈ fn(info ∈ `go/io/fs`.FileInfo) (Bool), mode ∈ 0..127) (p ∈ Packages, e ∈ Option(error)) ensure p ↦ _ {
+        host expr "parser.ParseDir(${fset}, ${path}, ${filter}, parser.Mode(${mode}))" import "go/parser"
+    }
+
+    module Packages {
+        pub fn Names(self ∈ Packages) (r ∈ Array(bytestring)) pure ensure r ↦ _ { host expr "slices.Sorted(maps.Keys(${self}))" import "slices" "maps" }
+        pub fn At(self ∈ Packages, name ∈ bytestring) (Option(`go/go/ast`.Package)) pure { host expr "${self}[${name}]" }
+    }
+}

@@ -1,0 +1,16 @@
+// go/importer, DECLARED BY HAND. Read off src/go/importer/importer.go in the Go 1.27 toolchain.
+//
+// THE ALGEBRA. An IMPORTER is a partial map from import paths to typed packages, memoized: two calls with one path answer one package,
+// which is what lets types be compared by identity. FORCOMPILER chooses how the map is computed: "gc" from the go command's export
+// data, "source" by checking the package's source, "gccgo" from that compiler's, and none for any other name, or for "gccgo" where
+// there is no gccgo to run.
+//
+// WHAT IS NOT DECLARED: Lookup, a function the importer keeps and calls at each Import (a callback the host keeps, spec/callbacks.md §9).
+// ForCompiler and For are declared at no lookup, which the documentation calls deprecated and "source" requires.
+module go/go/importer {
+    pub fn Default() (`go/go/types`.Importer) { host expr "importer.Default()" import "go/importer" }
+    pub fn For(compiler ∈ bytestring) (Option(`go/go/types`.Importer)) { host expr "importer.For(${compiler}, nil)" import "go/importer" }
+    pub fn ForCompiler(fset ∈ `go/go/token`.FileSet, compiler ∈ bytestring) (Option(`go/go/types`.Importer)) {
+        host expr "importer.ForCompiler(${fset}, ${compiler}, nil)" import "go/importer"
+    }
+}

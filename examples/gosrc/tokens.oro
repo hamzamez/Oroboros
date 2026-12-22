@@ -1,0 +1,49 @@
+// tokens FILE…: how many tokens of each kind the Go files have, in the order of go/token's numbers, and how many things were wrong.
+//
+// THE ALGEBRA. The scanner is a map from a file's bytes to a word over the 89 kinds of token, and the count is the word's image in the
+// free commutative monoid on them, ℕ⁸⁹: the count of two files is the sum of their counts. A file of n bytes has at most 2n + 2
+// tokens, since one of no byte is the end or a semicolon the scanner puts in after another token, so the loop over them is bounded.
+use go/os as gos
+use go/fmt
+use go/go/token
+use go/go/token/FileSet
+use go/go/token/Token
+use go/go/scanner
+use go/go/scanner/Scanner
+use result
+
+export fn main() {
+    av = gos.Args()
+    var n := array { 0 : k ∈ 0..88 }
+    var bad := 0
+    loop i = 1 {
+        i >= len(av) -> ()
+        else -> case gos.ReadFile(av[i]) {
+            result.'err(e) -> { ignore(fmt.Fprintln(gos.Stderr(), e)); bad := 1; again(i + 1) }
+            result.'ok(src) -> {
+                if len(src) <= 2^30 {
+                    file = FileSet.AddFile(token.NewFileSet(), av[i], -1, len(src))
+                    s = Scanner.Init(file, src, scanner.ScanComments)
+                    loop k = 0 {
+                        k > 2 * len(src) + 2 -> ()
+                        else -> {
+                            (p, t, l) = Scanner.Scan(s)
+                            if n[t] < 2^60 { n[t] := n[t] + 1 }
+                            if t == token.EOF { () } else { again(k + 1) }
+                        }
+                    }
+                    if Scanner.ErrorCount(s) > 0 { ignore(fmt.Fprintf(gos.Stderr(), "%s: %d wrong\n", av[i], Scanner.ErrorCount(s))); bad := 1 }
+                }
+                again(i + 1)
+            }
+        }
+    }
+    loop t = 0 {
+        t > 88 -> ()
+        else -> {
+            if n[t] > 0 { ignore(fmt.Printf("%8d %s\n", n[t], Token.String(t))) }
+            again(t + 1)
+        }
+    }
+    gos.Exit(bad)
+}

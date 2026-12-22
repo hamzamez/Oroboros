@@ -1,0 +1,125 @@
+// go/doc/comment, DECLARED BY HAND. Read off src/go/doc/comment (parse.go, print.go, html.go, markdown.go, text.go) in the Go 1.27 toolchain.
+//
+// THE ALGEBRA. A doc comment is a word of BLOCKS, Code ⊎ Heading ⊎ List ⊎ Paragraph, over words of TEXT, Plain ⊎ Italic ⊎ Link ⊎ DocLink;
+// a List is a word of items, each a word of blocks. The sums are Go's interfaces, their summands reached by `go.as`, as go/ast's are.
+// PARSE is total: every text is a comment. The printer's COMMENT is its section up to the formatting gofmt gives, so
+// Comment(Parse(Comment(Parse(s)))) = Comment(Parse(s)), and HTML, MARKDOWN and TEXT are three homomorphisms of the same tree.
+//
+// A tree a parse gave is changed by nobody, so its reads are pure. PARSE MARKS each LinkDef that a link used, in the tree it makes. A
+// PARSER AND A PRINTER are the program's structs, a zero one the default and each Set a field written.
+//
+// WHAT IS NOT DECLARED: Parser.LookupPackage and LookupSym, Printer.HeadingID and DocLinkURL, functions the struct keeps and a later call
+// asks (a callback the host keeps, spec/callbacks.md §9). `doc.Package.Parser` answers a parser with the first two set to the package's.
+module go/go/doc/comment {
+    pub set Doc = host "*comment.Doc"
+    pub set Block = host "comment.Block"
+    pub set Code = host "*comment.Code"
+    pub set Heading = host "*comment.Heading"
+    pub set List = host "*comment.List"
+    pub set Paragraph = host "*comment.Paragraph"
+    pub set ListItem = host "*comment.ListItem"
+    pub set Text = host "comment.Text"
+    pub set Plain = host "comment.Plain"
+    pub set Italic = host "comment.Italic"
+    pub set Link = host "*comment.Link"
+    pub set DocLink = host "*comment.DocLink"
+    pub set LinkDef = host "*comment.LinkDef"
+    pub set Parser = host "*comment.Parser"
+    pub set Printer = host "*comment.Printer"
+    axiom Code ⊆ Block
+    axiom Heading ⊆ Block
+    axiom List ⊆ Block
+    axiom Paragraph ⊆ Block
+    axiom Plain ⊆ Text
+    axiom Italic ⊆ Text
+    axiom Link ⊆ Text
+    axiom DocLink ⊆ Text
+
+    // the path of the standard library's package of that name, "" where there is none (`rand` is math/rand)
+    pub fn DefaultLookupPackage(name ∈ bytestring) (bytestring × Bool) pure { host expr "comment.DefaultLookupPackage(${name})" import "go/doc/comment" }
+    // the zero structs, new(comment.Parser) and new(comment.Printer)
+    pub fn NewParser() (r ∈ Parser) ensure r ↦ _ { host expr "new(comment.Parser)" import "go/doc/comment" }
+    pub fn NewPrinter() (r ∈ Printer) ensure r ↦ _ { host expr "new(comment.Printer)" import "go/doc/comment" }
+
+    module Parser {
+        // the text of a comment, its markers //, /* and */ taken off already
+        pub fn Parse(self ∈ `go/go/doc/comment`.Parser, text ∈ bytestring) (r ∈ Doc) ensure r ↦ _ { host expr "${self}.Parse(${text})" }
+        // Words[word] = link: the word is set in italics, and linked where link is not empty
+        pub fn SetWord(self ∈ `go/go/doc/comment`.Parser, word ∈ bytestring, link ∈ bytestring) (`go/go/doc/comment`.Parser) {
+            host stmt "func(p *comment.Parser, w, l string) { if p.Words == nil { p.Words = map[string]string{} }; p.Words[w] = l }(${self}, ${word}, ${link})" import "go/doc/comment"
+        }
+    }
+    module Printer {
+        // 0 is 3, <h3> and ###
+        pub fn HeadingLevel(self ∈ `go/go/doc/comment`.Printer) (Word) pure { host expr "${self}.HeadingLevel" }
+        pub fn SetHeadingLevel(self ∈ `go/go/doc/comment`.Printer, x ∈ Word) (`go/go/doc/comment`.Printer) { host stmt "${self}.HeadingLevel = ${x}" }
+        // DocLink.DefaultURL's
+        pub fn DocLinkBaseURL(self ∈ `go/go/doc/comment`.Printer) (bytestring) pure { host expr "${self}.DocLinkBaseURL" }
+        pub fn SetDocLinkBaseURL(self ∈ `go/go/doc/comment`.Printer, x ∈ bytestring) (`go/go/doc/comment`.Printer) { host stmt "${self}.DocLinkBaseURL = ${x}" }
+        // before each line of Text's
+        pub fn TextPrefix(self ∈ `go/go/doc/comment`.Printer) (bytestring) pure { host expr "${self}.TextPrefix" }
+        pub fn SetTextPrefix(self ∈ `go/go/doc/comment`.Printer, x ∈ bytestring) (`go/go/doc/comment`.Printer) { host stmt "${self}.TextPrefix = ${x}" }
+        // before each line of a Code; empty is TextPrefix and a tab
+        pub fn TextCodePrefix(self ∈ `go/go/doc/comment`.Printer) (bytestring) pure { host expr "${self}.TextCodePrefix" }
+        pub fn SetTextCodePrefix(self ∈ `go/go/doc/comment`.Printer, x ∈ bytestring) (`go/go/doc/comment`.Printer) { host stmt "${self}.TextCodePrefix = ${x}" }
+        // a line's length in Text, 0 is 80 less the prefix, and a negative one is no limit
+        pub fn TextWidth(self ∈ `go/go/doc/comment`.Printer) (Word) pure { host expr "${self}.TextWidth" }
+        pub fn SetTextWidth(self ∈ `go/go/doc/comment`.Printer, x ∈ Word) (`go/go/doc/comment`.Printer) { host stmt "${self}.TextWidth = ${x}" }
+        pub fn Comment(self ∈ `go/go/doc/comment`.Printer, d ∈ Doc) (r ∈ Array(0..255)) pure ensure r ↦ _ { host expr "${self}.Comment(${d})" }
+        pub fn HTML(self ∈ `go/go/doc/comment`.Printer, d ∈ Doc) (r ∈ Array(0..255)) pure ensure r ↦ _ { host expr "${self}.HTML(${d})" }
+        pub fn Markdown(self ∈ `go/go/doc/comment`.Printer, d ∈ Doc) (r ∈ Array(0..255)) pure ensure r ↦ _ { host expr "${self}.Markdown(${d})" }
+        pub fn Text(self ∈ `go/go/doc/comment`.Printer, d ∈ Doc) (r ∈ Array(0..255)) pure ensure r ↦ _ { host expr "${self}.Text(${d})" }
+    }
+    module Doc {
+        pub fn Content(self ∈ `go/go/doc/comment`.Doc) (Array(Block)) pure { host expr "${self}.Content" }
+        pub fn Links(self ∈ `go/go/doc/comment`.Doc) (Array(`go/go/doc/comment`.LinkDef)) pure { host expr "${self}.Links" }
+    }
+    module Code {
+        pub fn Text(self ∈ `go/go/doc/comment`.Code) (bytestring) pure { host expr "${self}.Text" }
+    }
+    module Heading {
+        pub fn Text(self ∈ `go/go/doc/comment`.Heading) (Array(`go/go/doc/comment`.Text)) pure { host expr "${self}.Text" }
+        // "hdr-" and the text, each rune that is no ASCII letter or digit written _
+        pub fn DefaultID(self ∈ `go/go/doc/comment`.Heading) (bytestring) pure { host expr "${self}.DefaultID()" }
+    }
+    module Paragraph {
+        pub fn Text(self ∈ `go/go/doc/comment`.Paragraph) (Array(`go/go/doc/comment`.Text)) pure { host expr "${self}.Text" }
+    }
+    module List {
+        pub fn Items(self ∈ `go/go/doc/comment`.List) (Array(`go/go/doc/comment`.ListItem)) pure { host expr "${self}.Items" }
+        pub fn ForceBlankBefore(self ∈ `go/go/doc/comment`.List) (Bool) pure { host expr "${self}.ForceBlankBefore" }
+        pub fn ForceBlankBetween(self ∈ `go/go/doc/comment`.List) (Bool) pure { host expr "${self}.ForceBlankBetween" }
+        pub fn BlankBefore(self ∈ `go/go/doc/comment`.List) (Bool) pure { host expr "${self}.BlankBefore()" }
+        pub fn BlankBetween(self ∈ `go/go/doc/comment`.List) (Bool) pure { host expr "${self}.BlankBetween()" }
+    }
+    module ListItem {
+        // "" in a list of bullets
+        pub fn Number(self ∈ `go/go/doc/comment`.ListItem) (bytestring) pure { host expr "${self}.Number" }
+        pub fn Content(self ∈ `go/go/doc/comment`.ListItem) (Array(Block)) pure { host expr "${self}.Content" }
+    }
+    module Plain {
+        // the string it is
+        pub fn Value(self ∈ `go/go/doc/comment`.Plain) (bytestring) pure { host expr "string(${self})" }
+    }
+    module Italic {
+        // the string it is
+        pub fn Value(self ∈ `go/go/doc/comment`.Italic) (bytestring) pure { host expr "string(${self})" }
+    }
+    module Link {
+        pub fn Auto(self ∈ `go/go/doc/comment`.Link) (Bool) pure { host expr "${self}.Auto" }
+        pub fn Text(self ∈ `go/go/doc/comment`.Link) (Array(`go/go/doc/comment`.Text)) pure { host expr "${self}.Text" }
+        pub fn URL(self ∈ `go/go/doc/comment`.Link) (bytestring) pure { host expr "${self}.URL" }
+    }
+    module DocLink {
+        pub fn Text(self ∈ `go/go/doc/comment`.DocLink) (Array(`go/go/doc/comment`.Text)) pure { host expr "${self}.Text" }
+        pub fn ImportPath(self ∈ `go/go/doc/comment`.DocLink) (bytestring) pure { host expr "${self}.ImportPath" }
+        pub fn Recv(self ∈ `go/go/doc/comment`.DocLink) (bytestring) pure { host expr "${self}.Recv" }
+        pub fn Name(self ∈ `go/go/doc/comment`.DocLink) (bytestring) pure { host expr "${self}.Name" }
+        pub fn DefaultURL(self ∈ `go/go/doc/comment`.DocLink, baseURL ∈ bytestring) (bytestring) pure { host expr "${self}.DefaultURL(${baseURL})" }
+    }
+    module LinkDef {
+        pub fn Text(self ∈ `go/go/doc/comment`.LinkDef) (bytestring) pure { host expr "${self}.Text" }
+        pub fn URL(self ∈ `go/go/doc/comment`.LinkDef) (bytestring) pure { host expr "${self}.URL" }
+        pub fn Used(self ∈ `go/go/doc/comment`.LinkDef) (Bool) pure { host expr "${self}.Used" }
+    }
+}

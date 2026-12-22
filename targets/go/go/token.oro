@@ -1,0 +1,215 @@
+// go/token, DECLARED BY HAND, the whole package but FileSet.Read. Read off src/go/token (token.go, position.go, serialize.go) in the
+// Go 1.27 toolchain. The token's numbers were taken from Go's API manifest, by a script, and are checked against it.
+//
+// THE ALGEBRA. Two things. A TOKEN is an element of a finite set of 89 numbers, named by constants. STRING renders one, and is
+// injective on the tokens there are. IsLiteral, IsOperator and IsKeyword are three disjoint subsets of it, and what is in none is
+// ILLEGAL, EOF, COMMENT. PRECEDENCE is a rank on it, 1 to 5 on the binary operators and 0 elsewhere. LOOKUP is the section of the
+// keywords' String: Lookup(String(k)) = k of a keyword k, and IDENT of any other word.
+//
+// A POSITION. A FileSet is a finite partial map from the positions 1, 2, … to pairs (file, offset). Each file has an interval
+// [base, base + size] of them, the intervals are disjoint, and a file is added after the others. So a Pos is an integer, two of one
+// file are ordered as their offsets, and one number is a place of a whole program. NoPos, 0, is no place. In a file f, Pos and Offset
+// are inverse on [0, size] ≅ [base, base + size], and both take what is outside to the nearest end (go.dev/issue/57490), so each is
+// total. POSITION refines a Pos by the file's table of lines into (name, offset, line, column), as `//line` comments say where
+// `adjusted`; its String is `file:line:column`, and of no place `-`.
+//
+// PURE IS OF THE OBJECT AS IT IS (ADR 0256): a file's lines grow while it is scanned, so LineCount and Position before a scan are
+// not those after it. A file's name, base and size never change. What adds a file or a line is not pure.
+//
+// A PRECONDITION ON THE STATE IS STATED by the reads: a line that LineStart is asked is one of LineCount's, and a base that AddFile
+// is given is Base or more, or negative, which means Base. Not stated: that the positions do not pass 2^63, where AddFile panics; a
+// file is at most 2^40 bytes here, so it takes 2^23 of them.
+//
+// WHAT IS NOT DECLARED: FileSet.Read. It gives the program a pointer to a struct of the package's own, that a decoder writes
+// through; json's Decode is declared on a cell of the program's, so no declaration takes that pointer. FileSet.Write is its other
+// half and needs the struct only as a value.
+module go/go/token {
+    pub set FileSet = host "*token.FileSet"
+    pub set File = host "*token.File"
+    pub set Position = host "token.Position"
+    repr File niche host expr "%s == nil"
+
+    pub NoPos ∈ set { 0 } = host "int(token.NoPos)" import "go/token"
+    pub LowestPrec ∈ set { 0 } = host "token.LowestPrec" import "go/token"
+    pub UnaryPrec ∈ set { 6 } = host "token.UnaryPrec" import "go/token"
+    pub HighestPrec ∈ set { 7 } = host "token.HighestPrec" import "go/token"
+
+    // special
+    pub ILLEGAL ∈ set { 0 } = host "int(token.ILLEGAL)" import "go/token"
+    pub EOF ∈ set { 1 } = host "int(token.EOF)" import "go/token"
+    pub COMMENT ∈ set { 2 } = host "int(token.COMMENT)" import "go/token"
+    // the classes of literals
+    pub IDENT ∈ set { 4 } = host "int(token.IDENT)" import "go/token"
+    pub INT ∈ set { 5 } = host "int(token.INT)" import "go/token"
+    pub FLOAT ∈ set { 6 } = host "int(token.FLOAT)" import "go/token"
+    pub IMAG ∈ set { 7 } = host "int(token.IMAG)" import "go/token"
+    pub CHAR ∈ set { 8 } = host "int(token.CHAR)" import "go/token"
+    pub STRING ∈ set { 9 } = host "int(token.STRING)" import "go/token"
+    // operators
+    pub ADD ∈ set { 12 } = host "int(token.ADD)" import "go/token"
+    pub SUB ∈ set { 13 } = host "int(token.SUB)" import "go/token"
+    pub MUL ∈ set { 14 } = host "int(token.MUL)" import "go/token"
+    pub QUO ∈ set { 15 } = host "int(token.QUO)" import "go/token"
+    pub REM ∈ set { 16 } = host "int(token.REM)" import "go/token"
+    pub AND ∈ set { 17 } = host "int(token.AND)" import "go/token"
+    pub OR ∈ set { 18 } = host "int(token.OR)" import "go/token"
+    pub XOR ∈ set { 19 } = host "int(token.XOR)" import "go/token"
+    pub SHL ∈ set { 20 } = host "int(token.SHL)" import "go/token"
+    pub SHR ∈ set { 21 } = host "int(token.SHR)" import "go/token"
+    pub AND_NOT ∈ set { 22 } = host "int(token.AND_NOT)" import "go/token"
+    pub ADD_ASSIGN ∈ set { 23 } = host "int(token.ADD_ASSIGN)" import "go/token"
+    pub SUB_ASSIGN ∈ set { 24 } = host "int(token.SUB_ASSIGN)" import "go/token"
+    pub MUL_ASSIGN ∈ set { 25 } = host "int(token.MUL_ASSIGN)" import "go/token"
+    pub QUO_ASSIGN ∈ set { 26 } = host "int(token.QUO_ASSIGN)" import "go/token"
+    pub REM_ASSIGN ∈ set { 27 } = host "int(token.REM_ASSIGN)" import "go/token"
+    pub AND_ASSIGN ∈ set { 28 } = host "int(token.AND_ASSIGN)" import "go/token"
+    pub OR_ASSIGN ∈ set { 29 } = host "int(token.OR_ASSIGN)" import "go/token"
+    pub XOR_ASSIGN ∈ set { 30 } = host "int(token.XOR_ASSIGN)" import "go/token"
+    pub SHL_ASSIGN ∈ set { 31 } = host "int(token.SHL_ASSIGN)" import "go/token"
+    pub SHR_ASSIGN ∈ set { 32 } = host "int(token.SHR_ASSIGN)" import "go/token"
+    pub AND_NOT_ASSIGN ∈ set { 33 } = host "int(token.AND_NOT_ASSIGN)" import "go/token"
+    pub LAND ∈ set { 34 } = host "int(token.LAND)" import "go/token"
+    pub LOR ∈ set { 35 } = host "int(token.LOR)" import "go/token"
+    pub ARROW ∈ set { 36 } = host "int(token.ARROW)" import "go/token"
+    pub INC ∈ set { 37 } = host "int(token.INC)" import "go/token"
+    pub DEC ∈ set { 38 } = host "int(token.DEC)" import "go/token"
+    pub EQL ∈ set { 39 } = host "int(token.EQL)" import "go/token"
+    pub LSS ∈ set { 40 } = host "int(token.LSS)" import "go/token"
+    pub GTR ∈ set { 41 } = host "int(token.GTR)" import "go/token"
+    pub ASSIGN ∈ set { 42 } = host "int(token.ASSIGN)" import "go/token"
+    pub NOT ∈ set { 43 } = host "int(token.NOT)" import "go/token"
+    pub NEQ ∈ set { 44 } = host "int(token.NEQ)" import "go/token"
+    pub LEQ ∈ set { 45 } = host "int(token.LEQ)" import "go/token"
+    pub GEQ ∈ set { 46 } = host "int(token.GEQ)" import "go/token"
+    pub DEFINE ∈ set { 47 } = host "int(token.DEFINE)" import "go/token"
+    pub ELLIPSIS ∈ set { 48 } = host "int(token.ELLIPSIS)" import "go/token"
+    pub LPAREN ∈ set { 49 } = host "int(token.LPAREN)" import "go/token"
+    pub LBRACK ∈ set { 50 } = host "int(token.LBRACK)" import "go/token"
+    pub LBRACE ∈ set { 51 } = host "int(token.LBRACE)" import "go/token"
+    pub COMMA ∈ set { 52 } = host "int(token.COMMA)" import "go/token"
+    pub PERIOD ∈ set { 53 } = host "int(token.PERIOD)" import "go/token"
+    pub RPAREN ∈ set { 54 } = host "int(token.RPAREN)" import "go/token"
+    pub RBRACK ∈ set { 55 } = host "int(token.RBRACK)" import "go/token"
+    pub RBRACE ∈ set { 56 } = host "int(token.RBRACE)" import "go/token"
+    pub SEMICOLON ∈ set { 57 } = host "int(token.SEMICOLON)" import "go/token"
+    pub COLON ∈ set { 58 } = host "int(token.COLON)" import "go/token"
+    // keywords
+    pub BREAK ∈ set { 61 } = host "int(token.BREAK)" import "go/token"
+    pub CASE ∈ set { 62 } = host "int(token.CASE)" import "go/token"
+    pub CHAN ∈ set { 63 } = host "int(token.CHAN)" import "go/token"
+    pub CONST ∈ set { 64 } = host "int(token.CONST)" import "go/token"
+    pub CONTINUE ∈ set { 65 } = host "int(token.CONTINUE)" import "go/token"
+    pub DEFAULT ∈ set { 66 } = host "int(token.DEFAULT)" import "go/token"
+    pub DEFER ∈ set { 67 } = host "int(token.DEFER)" import "go/token"
+    pub ELSE ∈ set { 68 } = host "int(token.ELSE)" import "go/token"
+    pub FALLTHROUGH ∈ set { 69 } = host "int(token.FALLTHROUGH)" import "go/token"
+    pub FOR ∈ set { 70 } = host "int(token.FOR)" import "go/token"
+    pub FUNC ∈ set { 71 } = host "int(token.FUNC)" import "go/token"
+    pub GO ∈ set { 72 } = host "int(token.GO)" import "go/token"
+    pub GOTO ∈ set { 73 } = host "int(token.GOTO)" import "go/token"
+    pub IF ∈ set { 74 } = host "int(token.IF)" import "go/token"
+    pub IMPORT ∈ set { 75 } = host "int(token.IMPORT)" import "go/token"
+    pub INTERFACE ∈ set { 76 } = host "int(token.INTERFACE)" import "go/token"
+    pub MAP ∈ set { 77 } = host "int(token.MAP)" import "go/token"
+    pub PACKAGE ∈ set { 78 } = host "int(token.PACKAGE)" import "go/token"
+    pub RANGE ∈ set { 79 } = host "int(token.RANGE)" import "go/token"
+    pub RETURN ∈ set { 80 } = host "int(token.RETURN)" import "go/token"
+    pub SELECT ∈ set { 81 } = host "int(token.SELECT)" import "go/token"
+    pub STRUCT ∈ set { 82 } = host "int(token.STRUCT)" import "go/token"
+    pub SWITCH ∈ set { 83 } = host "int(token.SWITCH)" import "go/token"
+    pub TYPE ∈ set { 84 } = host "int(token.TYPE)" import "go/token"
+    pub VAR ∈ set { 85 } = host "int(token.VAR)" import "go/token"
+    // and ~
+    pub TILDE ∈ set { 88 } = host "int(token.TILDE)" import "go/token"
+
+    pub fn IsExported(name ∈ bytestring) (Bool) pure { host expr "token.IsExported(${name})" import "go/token" }
+    pub fn IsIdentifier(name ∈ bytestring) (Bool) pure { host expr "token.IsIdentifier(${name})" import "go/token" }
+    pub fn IsKeyword(name ∈ bytestring) (Bool) pure { host expr "token.IsKeyword(${name})" import "go/token" }
+    pub fn Lookup(ident ∈ bytestring) (0..88) pure { host expr "token.Lookup(${ident})" import "go/token" }
+    pub fn NewFileSet() (r ∈ FileSet) ensure r ↦ _ { host expr "token.NewFileSet()" import "go/token" }
+    // the struct's literal
+    pub fn PositionOf(filename ∈ bytestring, offset ∈ Word, line ∈ Word, column ∈ Word) (Position) pure {
+        host expr "token.Position{Filename: ${filename}, Offset: ${offset}, Line: ${line}, Column: ${column}}" import "go/token"
+    }
+
+    module Token {
+        pub fn String(self ∈ Word) (String) pure { host expr "token.Token(${self}).String()" import "go/token" }
+        pub fn Precedence(self ∈ Word) (0..5) pure { host expr "token.Token(${self}).Precedence()" import "go/token" }
+        pub fn IsLiteral(self ∈ Word) (Bool) pure { host expr "token.Token(${self}).IsLiteral()" import "go/token" }
+        pub fn IsOperator(self ∈ Word) (Bool) pure { host expr "token.Token(${self}).IsOperator()" import "go/token" }
+        pub fn IsKeyword(self ∈ Word) (Bool) pure { host expr "token.Token(${self}).IsKeyword()" import "go/token" }
+    }
+    module Pos {
+        pub fn IsValid(self ∈ Word) (r ∈ Bool) pure ensure r == (self != 0) { host expr "token.Pos(${self}).IsValid()" import "go/token" }
+    }
+    module Position {
+        pub fn String(self ∈ Position) (bytestring) pure { host expr "${self}.String()" }
+        // "IsValid reports whether the position is valid": the method is the pointer's, and a value a call answers has no address
+        pub fn IsValid(self ∈ Position) (Bool) pure { host expr "func(p token.Position) bool { return p.IsValid() }(${self})" import "go/token" }
+        pub fn Filename(self ∈ Position) (bytestring) pure { host expr "${self}.Filename" }
+        pub fn Offset(self ∈ Position) (Word) pure { host expr "${self}.Offset" }
+        pub fn Line(self ∈ Position) (Word) pure { host expr "${self}.Line" }
+        pub fn Column(self ∈ Position) (Word) pure { host expr "${self}.Column" }
+    }
+
+    module FileSet {
+        use result
+        pub fn Base(self ∈ FileSet) (0..2^63-1) pure { host expr "${self}.Base()" }
+        // the file, and the next one's base after it
+        pub fn AddFile(self ∈ FileSet, filename ∈ bytestring, base ∈ Word, size ∈ Word) (f ∈ `go/go/token`.File)
+                where (base < 0 || base >= `go/go/token/FileSet`.Base(self)) && 0 <= size && size <= 2^40 ensure `go/go/token/File`.Size(f) == size {
+            host expr "${self}.AddFile(${filename}, ${base}, ${size})"
+        }
+        // "The caller must ensure that no pair of Files that would appear in the resulting FileSet overlap"
+        pub fn AddExistingFiles(self ∈ FileSet, files ∈ Array(`go/go/token`.File)) (Any) variadic ensure files' == files && files' ↦ _ {
+            host stmt "${self}.AddExistingFiles(${files}...)"
+        }
+        pub fn RemoveFile(self ∈ FileSet, file ∈ `go/go/token`.File) (FileSet) { host stmt "${self}.RemoveFile(${file})" }
+        // the file a place is in, or none
+        pub fn File(self ∈ FileSet, p ∈ 0..2^63-1) (Option(`go/go/token`.File)) pure { host expr "${self}.File(token.Pos(${p}))" import "go/token" }
+        pub fn Position(self ∈ FileSet, p ∈ 0..2^63-1) (`go/go/token`.Position) pure { host expr "${self}.Position(token.Pos(${p}))" import "go/token" }
+        pub fn PositionFor(self ∈ FileSet, p ∈ 0..2^63-1, adjusted ∈ Bool) (`go/go/token`.Position) pure {
+            host expr "${self}.PositionFor(token.Pos(${p}), ${adjusted})" import "go/token"
+        }
+        // "Iterate calls yield for the files in the file set in ascending Base order until yield returns false."
+        pub fn Iterate(self ∈ FileSet, yield ∈ fn(f ∈ `go/go/token`.File) (Bool) ordered) (FileSet) { host stmt "${self}.Iterate(${yield})" }
+        // what encode is given is a struct of the package's own, with exported fields: json's Encode and gob's take it
+        pub fn Write(self ∈ FileSet, encode ∈ fn(v ∈ go.Value) (r ∈ Option(error)) calls 1) (result.Result((), error)) { host expr "${self}.Write(${encode})" }
+    }
+
+    module File {
+        pub fn Name(self ∈ File) (bytestring) pure { host expr "${self}.Name()" }
+        pub fn Base(self ∈ File) (0..2^63-1) pure { host expr "${self}.Base()" }
+        pub fn Size(self ∈ File) (0..2^63-1) pure { host expr "${self}.Size()" }
+        pub fn End(self ∈ File) (0..2^63-1) pure { host expr "${self}.End()" }
+        pub fn String(self ∈ File) (bytestring) pure { host expr "${self}.String()" }
+        pub fn Pos(self ∈ File, offset ∈ Word) (0..2^63-1) pure { host expr "${self}.Pos(${offset})" }
+        pub fn Offset(self ∈ File, p ∈ 0..2^63-1) (0..2^63-1) pure { host expr "${self}.Offset(token.Pos(${p}))" import "go/token" }
+        pub fn Position(self ∈ File, p ∈ 0..2^63-1) (`go/go/token`.Position) pure { host expr "${self}.Position(token.Pos(${p}))" import "go/token" }
+        pub fn PositionFor(self ∈ File, p ∈ 0..2^63-1, adjusted ∈ Bool) (`go/go/token`.Position) pure {
+            host expr "${self}.PositionFor(token.Pos(${p}), ${adjusted})" import "go/token"
+        }
+        // THE LINES, which a scan of the file adds. Line is as `//line` comments say, so any number.
+        pub fn Line(self ∈ File, p ∈ 0..2^63-1) (Word) pure { host expr "${self}.Line(token.Pos(${p}))" import "go/token" }
+        pub fn LineCount(self ∈ File) (0..2^63-1) pure { host expr "${self}.LineCount()" }
+        pub fn LineStart(self ∈ File, line ∈ Word) (0..2^63-1) pure where 1 <= line && line <= `go/go/token/File`.LineCount(self) {
+            host expr "${self}.LineStart(${line})"
+        }
+        // the offsets where the lines start, a window that must not be written
+        pub fn Lines(self ∈ File) (Array(Word)) pure { host expr "${self}.Lines()" }
+        // an offset that is not after the last line's, or not before the file's end, is ignored
+        pub fn AddLine(self ∈ File, offset ∈ Word) (File) { host stmt "${self}.AddLine(${offset})" }
+        pub fn MergeLine(self ∈ File, line ∈ Word) (File) where 1 <= line && line < `go/go/token/File`.LineCount(self) { host stmt "${self}.MergeLine(${line})" }
+        // false where they do not ascend or one is past the file; the table is kept, so it is the file's afterwards
+        pub fn SetLines(self ∈ File, lines ∈ Array(Word)) (Bool) { host expr "${self}.SetLines(${lines})" }
+        pub fn SetLinesForContent(self ∈ File, content ∈ Array(0..255)) (File) ensure content' == content && content' ↦ _ {
+            host stmt "${self}.SetLinesForContent(${content})"
+        }
+        pub fn AddLineInfo(self ∈ File, offset ∈ Word, filename ∈ bytestring, line ∈ Word) (File) {
+            host stmt "${self}.AddLineInfo(${offset}, ${filename}, ${line})"
+        }
+        pub fn AddLineColumnInfo(self ∈ File, offset ∈ Word, filename ∈ bytestring, line ∈ Word, column ∈ Word) (File) {
+            host stmt "${self}.AddLineColumnInfo(${offset}, ${filename}, ${line}, ${column})"
+        }
+    }
+}

@@ -1,0 +1,124 @@
+// go/doc, DECLARED BY HAND, the whole package. Read off src/go/doc (doc.go, reader.go, example.go, filter.go) in the Go 1.27 toolchain.
+//
+// THE ALGEBRA. NEW is a map from a package's trees to its documentation: the declarations of a package PARTITIONED into constants, types,
+// variables and functions, a function that answers a type of the package under that type, and a method under its receiver's. Each list is
+// sorted by name, and each entry holds the comment before it and the declaration's node, without a function's body.
+//
+// IT TAKES THE TREES. "New takes ownership of the AST pkg and may edit or overwrite it", unless PreserveAST is asked, so it is not pure
+// and claims nothing of the trees: what a program reads of them after is what the call left. The Package it answers is changed by FILTER
+// alone, so its reads are pure of it as it is.
+//
+// THE TEXT of a comment is read by the package's PARSER, which knows its imports and symbols, and written by a PRINTER: Text, HTML and
+// Markdown of a Package are the two composed.
+//
+// NewFromFiles takes "a single extra argument of type Mode": declared here as its fourth parameter, 0 the default.
+module go/go/doc {
+    use result
+    pub set Package = host "*doc.Package"
+    pub set Value = host "*doc.Value"
+    pub set Type = host "*doc.Type"
+    pub set Func = host "*doc.Func"
+    pub set Example = host "*doc.Example"
+    pub set Note = host "*doc.Note"
+    // a marker, BUG or TODO → its notes
+    pub set Notes = host "map[string][]*doc.Note"
+
+    pub set Filter = fn(name ∈ bytestring) (Bool)
+
+    pub AllDecls ∈ set { 1 } = host "int(doc.AllDecls)" import "go/doc"
+    pub AllMethods ∈ set { 2 } = host "int(doc.AllMethods)" import "go/doc"
+    pub PreserveAST ∈ set { 4 } = host "int(doc.PreserveAST)" import "go/doc"
+    // the lower-case beginnings of a comment that documents nothing
+    pub fn IllegalPrefixes() (Array(bytestring)) { host expr "doc.IllegalPrefixes" import "go/doc" }
+
+    // the mode a set of the three flags, an integer that is their sum
+    pub fn New(pkg ∈ `go/go/ast`.Package, importPath ∈ bytestring, mode ∈ 0..7) (Package) { host expr "doc.New(${pkg}, ${importPath}, doc.Mode(${mode}))" import "go/doc" }
+    // an error where a file is not of fset, or is not named .go; the _test.go files give the examples
+    pub fn NewFromFiles(fset ∈ `go/go/token`.FileSet, files ∈ Array(`go/go/ast`.File), importPath ∈ bytestring, mode ∈ 0..7) (result.Result(Package, error)) ensure files' == files {
+        host expr "doc.NewFromFiles(${fset}, ${files}, ${importPath}, doc.Mode(${mode}))" import "go/doc"
+    }
+    // the examples of test files, sorted by name; each holds a part of its file's tree
+    pub fn Examples(testFiles ∈ Array(`go/go/ast`.File)) (Array(Example)) variadic ensure testFiles' == testFiles { host expr "doc.Examples(${testFiles}...)" import "go/doc" }
+    pub fn IsPredeclared(s ∈ bytestring) (Bool) pure { host expr "doc.IsPredeclared(${s})" import "go/doc" }
+    // the three deprecated ones, of a text whose package is not known
+    pub fn Synopsis(text ∈ bytestring) (bytestring) pure { host expr "doc.Synopsis(${text})" import "go/doc" }
+    // Go's ToHTML at no words
+    pub fn ToHTML(w ∈ `go/io`.Writer, text ∈ bytestring) (`go/io`.Writer) { host stmt "doc.ToHTML(${w}, ${text}, nil)" import "go/doc" }
+    pub fn ToText(w ∈ `go/io`.Writer, text ∈ bytestring, prefix ∈ bytestring, codePrefix ∈ bytestring, width ∈ Word) (`go/io`.Writer) {
+        host stmt "doc.ToText(${w}, ${text}, ${prefix}, ${codePrefix}, ${width})" import "go/doc"
+    }
+
+    module Package {
+        pub fn Doc(self ∈ `go/go/doc`.Package) (bytestring) pure { host expr "${self}.Doc" }
+        pub fn Name(self ∈ `go/go/doc`.Package) (bytestring) pure { host expr "${self}.Name" }
+        pub fn ImportPath(self ∈ `go/go/doc`.Package) (bytestring) pure { host expr "${self}.ImportPath" }
+        pub fn Imports(self ∈ `go/go/doc`.Package) (Array(bytestring)) pure { host expr "${self}.Imports" }
+        pub fn Filenames(self ∈ `go/go/doc`.Package) (Array(bytestring)) pure { host expr "${self}.Filenames" }
+        pub fn Notes(self ∈ `go/go/doc`.Package) (`go/go/doc`.Notes) pure { host expr "${self}.Notes" }
+        // deprecated for Notes
+        pub fn Bugs(self ∈ `go/go/doc`.Package) (Array(bytestring)) pure { host expr "${self}.Bugs" }
+        pub fn Consts(self ∈ `go/go/doc`.Package) (Array(`go/go/doc`.Value)) pure { host expr "${self}.Consts" }
+        pub fn Types(self ∈ `go/go/doc`.Package) (Array(`go/go/doc`.Type)) pure { host expr "${self}.Types" }
+        pub fn Vars(self ∈ `go/go/doc`.Package) (Array(`go/go/doc`.Value)) pure { host expr "${self}.Vars" }
+        pub fn Funcs(self ∈ `go/go/doc`.Package) (Array(`go/go/doc`.Func)) pure { host expr "${self}.Funcs" }
+        pub fn Examples(self ∈ `go/go/doc`.Package) (Array(`go/go/doc`.Example)) pure { host expr "${self}.Examples" }
+        // each name that f holds of is kept, and the package is changed
+        pub fn Filter(self ∈ `go/go/doc`.Package, f ∈ `go/go/doc`.Filter) (`go/go/doc`.Package) { host stmt "${self}.Filter(${f})" }
+        pub fn HTML(self ∈ `go/go/doc`.Package, text ∈ bytestring) (r ∈ Array(0..255)) pure ensure r ↦ _ { host expr "${self}.HTML(${text})" }
+        pub fn Markdown(self ∈ `go/go/doc`.Package, text ∈ bytestring) (r ∈ Array(0..255)) pure ensure r ↦ _ { host expr "${self}.Markdown(${text})" }
+        pub fn Text(self ∈ `go/go/doc`.Package, text ∈ bytestring) (r ∈ Array(0..255)) pure ensure r ↦ _ { host expr "${self}.Text(${text})" }
+        // the first sentence of a comment, on one line
+        pub fn Synopsis(self ∈ `go/go/doc`.Package, text ∈ bytestring) (bytestring) pure { host expr "${self}.Synopsis(${text})" }
+        // "Each call returns a new parser, so that the caller may customize it before use", and the printer likewise
+        pub fn Parser(self ∈ `go/go/doc`.Package) (r ∈ `go/go/doc/comment`.Parser) ensure r ↦ _ { host expr "${self}.Parser()" }
+        pub fn Printer(self ∈ `go/go/doc`.Package) (r ∈ `go/go/doc/comment`.Printer) ensure r ↦ _ { host expr "${self}.Printer()" }
+    }
+    module Notes {
+        pub fn Names(self ∈ `go/go/doc`.Notes) (r ∈ Array(bytestring)) pure ensure r ↦ _ { host expr "slices.Sorted(maps.Keys(${self}))" import "slices" "maps" }
+        pub fn At(self ∈ `go/go/doc`.Notes, marker ∈ bytestring) (Array(`go/go/doc`.Note)) pure { host expr "${self}[${marker}]" }
+    }
+    module Value {
+        pub fn Doc(self ∈ `go/go/doc`.Value) (bytestring) pure { host expr "${self}.Doc" }
+        pub fn Names(self ∈ `go/go/doc`.Value) (Array(bytestring)) pure { host expr "${self}.Names" }
+        pub fn Decl(self ∈ `go/go/doc`.Value) (`go/go/ast`.GenDecl) pure { host expr "${self}.Decl" }
+    }
+    module Type {
+        pub fn Doc(self ∈ `go/go/doc`.Type) (bytestring) pure { host expr "${self}.Doc" }
+        pub fn Name(self ∈ `go/go/doc`.Type) (bytestring) pure { host expr "${self}.Name" }
+        pub fn Decl(self ∈ `go/go/doc`.Type) (`go/go/ast`.GenDecl) pure { host expr "${self}.Decl" }
+        pub fn Consts(self ∈ `go/go/doc`.Type) (Array(`go/go/doc`.Value)) pure { host expr "${self}.Consts" }
+        pub fn Vars(self ∈ `go/go/doc`.Type) (Array(`go/go/doc`.Value)) pure { host expr "${self}.Vars" }
+        pub fn Funcs(self ∈ `go/go/doc`.Type) (Array(`go/go/doc`.Func)) pure { host expr "${self}.Funcs" }
+        pub fn Methods(self ∈ `go/go/doc`.Type) (Array(`go/go/doc`.Func)) pure { host expr "${self}.Methods" }
+        pub fn Examples(self ∈ `go/go/doc`.Type) (Array(`go/go/doc`.Example)) pure { host expr "${self}.Examples" }
+    }
+    module Func {
+        pub fn Doc(self ∈ `go/go/doc`.Func) (bytestring) pure { host expr "${self}.Doc" }
+        pub fn Name(self ∈ `go/go/doc`.Func) (bytestring) pure { host expr "${self}.Name" }
+        pub fn Decl(self ∈ `go/go/doc`.Func) (`go/go/ast`.FuncDecl) pure { host expr "${self}.Decl" }
+        // "T" or "*T" of a method and "" of a function; Orig before an embedding, and how deep it is
+        pub fn Recv(self ∈ `go/go/doc`.Func) (bytestring) pure { host expr "${self}.Recv" }
+        pub fn Orig(self ∈ `go/go/doc`.Func) (bytestring) pure { host expr "${self}.Orig" }
+        pub fn Level(self ∈ `go/go/doc`.Func) (Word) pure { host expr "${self}.Level" }
+        pub fn Examples(self ∈ `go/go/doc`.Func) (Array(`go/go/doc`.Example)) pure { host expr "${self}.Examples" }
+    }
+    module Example {
+        pub fn Name(self ∈ `go/go/doc`.Example) (bytestring) pure { host expr "${self}.Name" }
+        pub fn Suffix(self ∈ `go/go/doc`.Example) (bytestring) pure { host expr "${self}.Suffix" }
+        pub fn Doc(self ∈ `go/go/doc`.Example) (bytestring) pure { host expr "${self}.Doc" }
+        pub fn Code(self ∈ `go/go/doc`.Example) (`go/go/ast`.Node) pure { host expr "${self}.Code" }
+        // a whole program, where the example is one
+        pub fn Play(self ∈ `go/go/doc`.Example) (Option(`go/go/ast`.File)) pure { host expr "${self}.Play" }
+        pub fn Comments(self ∈ `go/go/doc`.Example) (Array(`go/go/ast`.CommentGroup)) pure { host expr "${self}.Comments" }
+        pub fn Output(self ∈ `go/go/doc`.Example) (bytestring) pure { host expr "${self}.Output" }
+        pub fn Unordered(self ∈ `go/go/doc`.Example) (Bool) pure { host expr "${self}.Unordered" }
+        pub fn EmptyOutput(self ∈ `go/go/doc`.Example) (Bool) pure { host expr "${self}.EmptyOutput" }
+        pub fn Order(self ∈ `go/go/doc`.Example) (Word) pure { host expr "${self}.Order" }
+    }
+    module Note {
+        pub fn Pos(self ∈ `go/go/doc`.Note) (0..2^63-1) pure { host expr "${self}.Pos" }
+        pub fn End(self ∈ `go/go/doc`.Note) (0..2^63-1) pure { host expr "${self}.End" }
+        pub fn UID(self ∈ `go/go/doc`.Note) (bytestring) pure { host expr "${self}.UID" }
+        pub fn Body(self ∈ `go/go/doc`.Note) (bytestring) pure { host expr "${self}.Body" }
+    }
+}

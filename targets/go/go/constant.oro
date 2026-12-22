@@ -1,0 +1,149 @@
+// go/constant, DECLARED BY HAND, the whole package. Read off src/go/constant/value.go in the Go 1.27 toolchain.
+//
+// THE ALGEBRA. The untyped constants of Go are a sum of five sets and one point: Bool, String, Int = ℤ, Float (ℚ while the terms are
+// small, else a binary float of 512 bits), Complex = Float², and Unknown, what an error has given. KIND is the summand. The three numeric
+// ones are a tower, Int ⊆ Float ⊆ Complex, and an operation of two takes both to the larger; TOINT, TOFLOAT and TOCOMPLEX are its
+// partial retractions, Unknown where the value is in no smaller set. UNKNOWN ABSORBS: an operation of it is it, a comparison false.
+//
+// BINARYOP is the family of operations named by a token: + − × of numbers (and + of strings), / the field's quotient, so that of two
+// Ints it is a Float or an Int, and token.QUO_ASSIGN the integer quotient, truncated as Go's. SHIFT is the product by 2^s or the floor of
+// the quotient by it. COMPARE is the order, or only the equality on Bool and Complex. Exact while the value is an Int or a fraction;
+// a floatVal rounds, as the spec allows a compiler to.
+//
+// A VALUE NEVER CHANGES, so each function is pure. Every operation is PARTIAL, and Go panics outside its domain: the domain is each
+// `where`, stated by the kinds, which a program knows by asking them. The kinds are 0 Unknown, 1 Bool, 2 String, 3 Int, 4 Float, 5 Complex,
+// and the tokens go/token's: 12 +, 13 −, 14 ×, 15 /, 16 %, 17 &, 18 |, 19 ^, 20 <<, 21 >>, 22 &^, 26 the integer quotient, 34 &&, 35 ||,
+// 39 ==, 40 <, 41 >, 43 !, 44 !=, 45 <=, 46 >=.
+//
+// NARROWED: a shift is by at most 2^20 and a ^'s size at most 2^16 bits, past which Go asks for the memory of the number and may die.
+// FLOAT32VAL answers the float32 as the float64 it is.
+module go/go/constant {
+    pub set Value = host "constant.Value"
+    repr Value niche host expr "%s == nil"
+
+    // `constant.Int` names the language's set and not the package's number, so three of the kinds are spelled with Kind
+    pub Unknown ∈ set { 0 } = host "int(constant.Unknown)" import "go/constant"
+    pub BoolKind ∈ set { 1 } = host "int(constant.Bool)" import "go/constant"
+    pub StringKind ∈ set { 2 } = host "int(constant.String)" import "go/constant"
+    pub IntKind ∈ set { 3 } = host "int(constant.Int)" import "go/constant"
+    pub Float ∈ set { 4 } = host "int(constant.Float)" import "go/constant"
+    pub Complex ∈ set { 5 } = host "int(constant.Complex)" import "go/constant"
+
+    // ------------------------------------------------------------ made
+    pub fn MakeUnknown() (r ∈ `go/go/constant`.Value) pure ensure `go/go/constant/Value`.Kind(r) == 0 { host expr "constant.MakeUnknown()" import "go/constant" }
+    pub fn MakeBool(b ∈ Bool) (r ∈ `go/go/constant`.Value) pure ensure `go/go/constant/Value`.Kind(r) == 1 { host expr "constant.MakeBool(${b})" import "go/constant" }
+    pub fn MakeString(s ∈ bytestring) (r ∈ `go/go/constant`.Value) pure ensure `go/go/constant/Value`.Kind(r) == 2 { host expr "constant.MakeString(${s})" import "go/constant" }
+    pub fn MakeInt64(x ∈ int64) (r ∈ `go/go/constant`.Value) pure ensure `go/go/constant/Value`.Kind(r) == 3 { host expr "constant.MakeInt64(int64(${x}))" import "go/constant" }
+    pub fn MakeUint64(x ∈ uint64) (r ∈ `go/go/constant`.Value) pure ensure `go/go/constant/Value`.Kind(r) == 3 { host expr "constant.MakeUint64(uint64(${x}))" import "go/constant" }
+    // Unknown where x is not finite, and 0 where it is −0
+    pub fn MakeFloat64(x ∈ F64) (r ∈ `go/go/constant`.Value) pure ensure `go/go/constant/Value`.Kind(r) == 0 || `go/go/constant/Value`.Kind(r) == 4 { host expr "constant.MakeFloat64(${x})" import "go/constant" }
+    // a Go literal of the token INT, FLOAT, IMAG, CHAR or STRING; Unknown where it is not one
+    pub fn MakeFromLiteral(lit ∈ bytestring, tok ∈ 5..9, zero ∈ uint64) (`go/go/constant`.Value) pure where zero == 0 { host expr "constant.MakeFromLiteral(${lit}, token.Token(${tok}), uint(${zero}))" import "go/constant" "go/token" }
+    // BYTES is an integer's absolute value in base 256, the least digit first, and MAKEFROMBYTES its inverse on ℕ
+    pub fn MakeFromBytes(bytes ∈ Array(0..255)) (r ∈ `go/go/constant`.Value) pure ensure `go/go/constant/Value`.Kind(r) == 3 { host expr "constant.MakeFromBytes(${bytes})" import "go/constant" }
+    pub fn Bytes(x ∈ `go/go/constant`.Value) (r ∈ Array(0..255)) pure where `go/go/constant/Value`.Kind(x) == 3 ensure r ↦ _ { host expr "constant.Bytes(${x})" import "go/constant" }
+    // of a bool, a string, an int64 (`go.as_int64`), a *big.Int, *big.Rat or *big.Float, and Unknown of anything else
+    pub fn Make(x ∈ go.Value) (`go/go/constant`.Value) pure { host expr "constant.Make(${x})" import "go/constant" }
+    // Make's inverse: a bool, a string, an int64 or *big.Int, a *big.Rat or *big.Float, and nil of Unknown and Complex
+    pub fn Val(x ∈ `go/go/constant`.Value) (go.Value) pure { host expr "constant.Val(${x})" import "go/constant" }
+
+    // ------------------------------------------------------------ read
+    pub fn BoolVal(x ∈ `go/go/constant`.Value) (Bool) pure
+            where `go/go/constant/Value`.Kind(x) <= 1 {
+        host expr "constant.BoolVal(${x})" import "go/constant"
+    }
+    pub fn StringVal(x ∈ `go/go/constant`.Value) (bytestring) pure
+            where `go/go/constant/Value`.Kind(x) == 0 || `go/go/constant/Value`.Kind(x) == 2 {
+        host expr "constant.StringVal(${x})" import "go/constant"
+    }
+    pub fn StringLen(x ∈ `go/go/constant`.Value) (0..2^63-1) pure
+            where `go/go/constant/Value`.Kind(x) == 0 || `go/go/constant/Value`.Kind(x) == 2 {
+        host expr "constant.StringLen(${x})" import "go/constant"
+    }
+    // "If the result is not exact, its value is undefined": none
+    pub fn Int64Val(x ∈ `go/go/constant`.Value) (Option(int64)) pure
+            where `go/go/constant/Value`.Kind(x) == 0 || `go/go/constant/Value`.Kind(x) == 3 {
+        host expr "constant.Int64Val(${x})" import "go/constant" comma_ok
+    }
+    pub fn Uint64Val(x ∈ `go/go/constant`.Value) (Option(uint64)) pure
+            where `go/go/constant/Value`.Kind(x) == 0 || `go/go/constant/Value`.Kind(x) == 3 {
+        host expr "constant.Uint64Val(${x})" import "go/constant" comma_ok
+    }
+    // the nearest double, and whether it is x
+    pub fn Float64Val(x ∈ `go/go/constant`.Value) (F64 × Bool) pure
+            where `go/go/constant/Value`.Kind(x) == 0 || `go/go/constant/Value`.Kind(x) == 3 || `go/go/constant/Value`.Kind(x) == 4 {
+        host expr "constant.Float64Val(${x})" import "go/constant"
+    }
+    pub fn Float32Val(x ∈ `go/go/constant`.Value) (F64 × Bool) pure
+            where `go/go/constant/Value`.Kind(x) == 0 || `go/go/constant/Value`.Kind(x) == 3 || `go/go/constant/Value`.Kind(x) == 4 {
+        host expr "func(x constant.Value) (float64, bool) { f, ok := constant.Float32Val(x); return float64(f), ok }(${x})" import "go/constant"
+    }
+    pub fn BitLen(x ∈ `go/go/constant`.Value) (0..2^63-1) pure
+            where `go/go/constant/Value`.Kind(x) == 0 || `go/go/constant/Value`.Kind(x) == 3 {
+        host expr "constant.BitLen(${x})" import "go/constant"
+    }
+    // 1 of Unknown; of a Complex, 0 exactly where it is 0
+    pub fn Sign(x ∈ `go/go/constant`.Value) (-1..1) pure
+            where `go/go/constant/Value`.Kind(x) == 0 || `go/go/constant/Value`.Kind(x) >= 3 {
+        host expr "constant.Sign(${x})" import "go/constant"
+    }
+
+    // ------------------------------------------------------------ the parts and the tower
+    pub fn Num(x ∈ `go/go/constant`.Value) (`go/go/constant`.Value) pure
+            where `go/go/constant/Value`.Kind(x) == 0 || `go/go/constant/Value`.Kind(x) == 3 || `go/go/constant/Value`.Kind(x) == 4 {
+        host expr "constant.Num(${x})" import "go/constant"
+    }
+    pub fn Denom(x ∈ `go/go/constant`.Value) (`go/go/constant`.Value) pure
+            where `go/go/constant/Value`.Kind(x) == 0 || `go/go/constant/Value`.Kind(x) == 3 || `go/go/constant/Value`.Kind(x) == 4 {
+        host expr "constant.Denom(${x})" import "go/constant"
+    }
+    pub fn MakeImag(x ∈ `go/go/constant`.Value) (`go/go/constant`.Value) pure
+            where `go/go/constant/Value`.Kind(x) == 0 || `go/go/constant/Value`.Kind(x) == 3 || `go/go/constant/Value`.Kind(x) == 4 {
+        host expr "constant.MakeImag(${x})" import "go/constant"
+    }
+    pub fn Real(x ∈ `go/go/constant`.Value) (`go/go/constant`.Value) pure
+            where `go/go/constant/Value`.Kind(x) == 0 || `go/go/constant/Value`.Kind(x) >= 3 {
+        host expr "constant.Real(${x})" import "go/constant"
+    }
+    pub fn Imag(x ∈ `go/go/constant`.Value) (`go/go/constant`.Value) pure
+            where `go/go/constant/Value`.Kind(x) == 0 || `go/go/constant/Value`.Kind(x) >= 3 {
+        host expr "constant.Imag(${x})" import "go/constant"
+    }
+    // Unknown where x is in no such set, so what is answered is of that kind or 0
+    pub fn ToInt(x ∈ `go/go/constant`.Value) (r ∈ `go/go/constant`.Value) pure ensure `go/go/constant/Value`.Kind(r) == 0 || `go/go/constant/Value`.Kind(r) == 3 { host expr "constant.ToInt(${x})" import "go/constant" }
+    pub fn ToFloat(x ∈ `go/go/constant`.Value) (r ∈ `go/go/constant`.Value) pure ensure `go/go/constant/Value`.Kind(r) == 0 || `go/go/constant/Value`.Kind(r) == 4 { host expr "constant.ToFloat(${x})" import "go/constant" }
+    pub fn ToComplex(x ∈ `go/go/constant`.Value) (r ∈ `go/go/constant`.Value) pure ensure `go/go/constant/Value`.Kind(r) == 0 || `go/go/constant/Value`.Kind(r) == 5 { host expr "constant.ToComplex(${x})" import "go/constant" }
+
+    // ------------------------------------------------------------ the operations
+    pub fn UnaryOp(op ∈ 0..88, y ∈ `go/go/constant`.Value, prec ∈ uint64) (`go/go/constant`.Value) pure
+            where ((op == 12 || op == 13) && (`go/go/constant/Value`.Kind(y) == 0 || `go/go/constant/Value`.Kind(y) >= 3) || op == 19 && (`go/go/constant/Value`.Kind(y) == 0 || `go/go/constant/Value`.Kind(y) == 3) || op == 43 && `go/go/constant/Value`.Kind(y) <= 1) && prec <= 2^16 {
+        host expr "constant.UnaryOp(token.Token(${op}), ${y}, uint(${prec}))" import "go/constant" "go/token"
+    }
+    pub fn BinaryOp(x ∈ `go/go/constant`.Value, op ∈ 0..88, y ∈ `go/go/constant`.Value) (`go/go/constant`.Value) pure
+            where `go/go/constant/Value`.Kind(x) == 0 || `go/go/constant/Value`.Kind(y) == 0 || `go/go/constant/Value`.Kind(x) == 1 && `go/go/constant/Value`.Kind(y) == 1 && (op == 34 || op == 35) || `go/go/constant/Value`.Kind(x) == 2 && `go/go/constant/Value`.Kind(y) == 2 && op == 12 ||
+            `go/go/constant/Value`.Kind(x) >= 3 && `go/go/constant/Value`.Kind(y) >= 3 && (12 <= op && op <= 14 || op == 15 && `go/go/constant`.Sign(y) != 0) ||
+            `go/go/constant/Value`.Kind(x) == 3 && `go/go/constant/Value`.Kind(y) == 3 && (17 <= op && op <= 19 || op == 22 || (op == 16 || op == 26) && `go/go/constant`.Sign(y) != 0) {
+        host expr "constant.BinaryOp(${x}, token.Token(${op}), ${y})" import "go/constant" "go/token"
+    }
+    pub fn Shift(x ∈ `go/go/constant`.Value, op ∈ 20..21, s ∈ uint64) (`go/go/constant`.Value) pure
+            where (`go/go/constant/Value`.Kind(x) == 0 || `go/go/constant/Value`.Kind(x) == 3) && s <= 2^20 {
+        host expr "constant.Shift(${x}, token.Token(${op}), uint(${s}))" import "go/constant" "go/token"
+    }
+    pub fn Compare(x ∈ `go/go/constant`.Value, op ∈ 0..88, y ∈ `go/go/constant`.Value) (Bool) pure
+            where `go/go/constant/Value`.Kind(x) == 0 || `go/go/constant/Value`.Kind(y) == 0 ||
+            (op == 39 || op == 44) && (`go/go/constant/Value`.Kind(x) == 1 && `go/go/constant/Value`.Kind(y) == 1 || `go/go/constant/Value`.Kind(x) >= 3 && `go/go/constant/Value`.Kind(y) >= 3) ||
+            (39 <= op && op <= 41 || 44 <= op && op <= 46) && (`go/go/constant/Value`.Kind(x) == 2 && `go/go/constant/Value`.Kind(y) == 2 || 3 <= `go/go/constant/Value`.Kind(x) && `go/go/constant/Value`.Kind(x) <= 4 && 3 <= `go/go/constant/Value`.Kind(y) && `go/go/constant/Value`.Kind(y) <= 4) {
+        host expr "constant.Compare(${x}, token.Token(${op}), ${y})" import "go/constant" "go/token"
+    }
+
+    module Kind {
+        pub fn String(self ∈ Word) (bytestring) pure { host expr "constant.Kind(${self}).String()" import "go/constant" }
+    }
+    module Value {
+        pub fn Kind(self ∈ `go/go/constant`.Value) (0..5) pure { host expr "${self}.Kind()" }
+        // "a short, quoted (human-readable) form", an approximation of a number and at most 72 characters of a string
+        pub fn String(self ∈ `go/go/constant`.Value) (bytestring) pure { host expr "${self}.String()" }
+        // the value whole: a fraction as a/b
+        pub fn ExactString(self ∈ `go/go/constant`.Value) (bytestring) pure { host expr "${self}.ExactString()" }
+    }
+}

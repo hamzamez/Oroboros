@@ -24,7 +24,7 @@ solving inequalities that is two hundred years old, a sorting method that was wr
 thirteen years, and a way to find out what the compiler knows.
 
 The examples are in [code/claims/](code/claims/). `go run docs/book/check.go
-docs/book/18-claims.md` re-runs every block. Checked 2026-12-20.
+docs/book/18-claims.md` re-runs every block. Checked 2026-12-22.
 
 ---
 
@@ -385,6 +385,10 @@ range, and for all it can tell it might be 2 when n is 1. It offered n = 1, ran 
 of −1. So it says so: *it holds there*. The refusal stands, since one good run proves nothing about the
 others, but now you know its kind. The program is not wrong at the value the compiler suspected, and what is
 wanted is a fact or a test, not a repair.
+
+There is a third answer, *not decided there either*. The compiler says *false there* only when it has shown the
+claim false at those values, and a run can stop short of that, for one where it meets a host's function, whose
+answer the compiler cannot compute. Then the line tells you only that the run did not settle it.
 
 There is no `run at` line where the values include a table, since `len(t) = 0` says how long a table is and
 not what is in it. And there is no `false at:` where the compiler could not find whole values in the effort

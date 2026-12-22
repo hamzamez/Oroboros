@@ -1,0 +1,19 @@
+use go
+use go/bufio
+use go/bufio/Scanner
+use go/bytes
+use go/strings
+use go/fmt
+
+// the line last read, in memory of its own
+fn line(s ∈ bufio.Scanner) (r ∈ Array(0..255)) ensure r ↦ _ { Scanner.Bytes(s) }
+
+export fn main() {
+    s = bufio.NewScanner(strings.NewReader("ada\nedsger\nalan\n"))
+    longest = loop best = array {} {
+        !Scanner.Scan(s) -> best
+        len(Scanner.Bytes(s)) > len(best) -> again(line(s))
+        else -> again(best)
+    }
+    fmt.Println(go.string_of_bytes(longest))
+}

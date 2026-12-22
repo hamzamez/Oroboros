@@ -116,6 +116,13 @@ after Targets, whose declarations half of it reads, and before Calling C, which 
 | 27 State machines | 22 State machines |
 | 28 Memory | 24 Memory |
 
+On 2026-12-22 the book followed the compiler's step on memory (ADR 0261): §24.7's "Not on your own functions" became "On your own functions it is
+proven", since `ensure r ↦ _` and `ensure x' ↦ _` now stand on any function and its body decides them (`code/memory/keep.oro`, the longest line kept
+while the rest is read, and `no-keep.oro`, refused at the function and not at its caller); §19.5 gained "What a function leaves alone"
+(`code/claims/packet.oro`: a length written first is still there after the body is written behind it, because the body was lent only its part);
+§25.9's quote of `GetWindowTextA` has `b'` for the buffer the call left; and §18.4 names a third answer of a refusal's last line,
+*not decided there either*.
+
 **The findings below name chapters and sections by the numbers of 2026-11-23**; the result
 documents and the ADRs keep the numbers of their day. Nothing specified and not built gets a
 chapter (concurrency); each is named in the last section of the chapter it

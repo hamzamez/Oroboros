@@ -34,7 +34,7 @@ what it means for a function to obey a law, the theorem that says where every su
 must stop, and what all of this costs when the program runs, which is nothing.
 
 The examples are in [code/claims/](code/claims/), with chapter 18's. `go run docs/book/check.go
-docs/book/19-proofs.md` re-runs every block. Checked 2026-12-20.
+docs/book/19-proofs.md` re-runs every block. Checked 2026-12-22.
 
 ---
 
@@ -671,6 +671,129 @@ assignment `b[3] := 1` then makes another table, whose element 3 is 1 and whose 
 and the second assertion is of that one. An assertion is a claim and is never run, so its condition may not write
 anything.
 
+### What a function leaves alone
+
+A claim about a buffer usually has two halves, and the second is easy to forget: what the function wrote, and what
+it did *not* write. Here is a small format that needs both. A packet is a length in one byte, and after it that many
+bytes. The length is written first and the body after it:
+
+<!-- file docs/book/code/claims/no-packet.oro -->
+```oro
+use io
+
+// fill a buffer's bytes: v, v + 1, v + 2, …
+fn body(b ∈ Array(0..255) linear, v ∈ 0..255) {
+    loop i = 0 {
+        i >= len(b) -> ()
+        else -> { b[i] := (v + i) mod 256; again(i + 1) }
+    }
+}
+
+// a packet: its length in the first byte, then that many bytes
+fn packet(b ∈ Array(0..255) linear, n ∈ 1..60, v ∈ 0..255) where n < len(b) ensure b'[0] == n {
+    b[0] := n
+    body(b, v)
+}
+
+export fn main() {
+    var b := array { 0 : _ ∈ 0..63 }
+    packet(b[0:32], 20, 7)
+    packet(b[32:64], 31, 100)
+    assert b[0] == 20 && b[32] == 31
+    io.print_int(b[0])
+    io.print_int(b[20])
+    io.print_int(b[32])
+    io.print_int(b[63])
+}
+```
+
+<!-- build go docs/book/code/claims/no-packet.oro -->
+```
+oro: packet: the body does not establish its `ensure`, `b'`(0) == n
+```
+
+The refusal is right. `packet` stores the length in `b[0]` and then lends the *whole* buffer to `body`, which
+writes every byte of it, the first included. The length is gone by the time the function returns.
+
+The body belongs after the length, in `b[1]` to `b[n]`. Lend `body` that part and no more:
+
+<!-- file docs/book/code/claims/packet.oro -->
+```oro
+use io
+
+// fill a buffer's bytes: v, v + 1, v + 2, …
+fn body(b ∈ Array(0..255) linear, v ∈ 0..255) {
+    loop i = 0 {
+        i >= len(b) -> ()
+        else -> { b[i] := (v + i) mod 256; again(i + 1) }
+    }
+}
+
+// a packet: its length in the first byte, then that many bytes
+fn packet(b ∈ Array(0..255) linear, n ∈ 1..60, v ∈ 0..255) where n < len(b) ensure b'[0] == n {
+    b[0] := n
+    body(b[1:n + 1], v)
+}
+
+export fn main() {
+    var b := array { 0 : _ ∈ 0..63 }
+    packet(b[0:32], 20, 7)
+    packet(b[32:64], 31, 100)
+    assert b[0] == 20 && b[32] == 31
+    io.print_int(b[0])
+    io.print_int(b[20])
+    io.print_int(b[32])
+    io.print_int(b[63])
+}
+```
+
+<!-- run go docs/book/code/claims/packet.oro -->
+```
+20
+26
+31
+130
+```
+
+Nothing in `body` says "I leave `b[0]` alone". It could not: it was never given `b[0]`. It was lent the part from 1,
+a function writes only inside what it is lent, and so everything outside that part is as it was. That is the whole
+argument, and the compiler makes it without being asked: the length stored before the call is still the length
+after it, and `ensure b'[0] == n` is proven.
+
+`main` leans on the same argument twice more. The second packet is written into `b[32:64]`, so the first, in
+`b[0:32]`, is untouched, and the assertion about both lengths holds after both calls.
+
+A loop gets the same treatment by the range of positions it writes. A loop that stores from 1 up leaves position 0
+as it was. But the range is all the compiler looks at:
+
+<!-- file docs/book/code/claims/no-skip.oro -->
+```oro
+// write every byte but the first, by a test inside the loop
+fn rest(b ∈ Array(0..255) linear, v ∈ 0..255) where len(b) > 0 ensure b'[0] == b[0] {
+    loop i = 0 {
+        i >= len(b) -> ()
+        i == 0 -> again(i + 1)
+        else -> { b[i] := v; again(i + 1) }
+    }
+}
+
+export fn main() (Int) {
+    var b := array { 5 : _ ∈ 0..7 }
+    rest(b, 9)
+    b[0]
+}
+```
+
+<!-- gen go docs/book/code/claims/no-skip.oro -->
+```
+oro: rest: the body does not establish its `ensure`, `b'`(0) == b(0)
+```
+
+This claim is true. The loop steps over position 0 by a test, and never stores there. But its positions run from 0,
+and the compiler does not follow the test to see that one of them is skipped. Start the loop at 1 and drop the test,
+and the same claim is proven. Where you mean "this part and not that", say it with where the loop starts and stops,
+or with the part you lend.
+
 ## 19.6 The set of what a function gives back
 
 `Array(0..9)` in a header says "every element is in 0..9" wherever it stands. At a parameter the call owes it
@@ -1199,8 +1322,8 @@ That changes how to read a refusal. **"Does not follow" is not "this is wrong".*
 could not show this from what I have". Sometimes the program is wrong, and the compiler has
 just saved you (§18.4's `no-strict`, every off-by-one in chapter 14). Sometimes the program
 is right and the compiler is short of a fact or of a method. The `run at` line tells you which,
-where there is one (§18.4): *false there* is a bug with its input attached, and *it holds there* is a
-gap. You have three responses, and you have used the first two.
+where there is one (§18.4): *false there* is a bug with its input attached, *it holds there* is a
+gap, and *not decided there either* says the run could not tell. You have three responses, and you have used the first two.
 
 **Say more in a header.** Narrow a parameter's set, add a `where`. It costs nothing at run
 time and makes the function's assumptions part of its interface. Most refusals end here.

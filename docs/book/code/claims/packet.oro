@@ -1,0 +1,26 @@
+use io
+
+// fill a buffer's bytes: v, v + 1, v + 2, …
+fn body(b ∈ Array(0..255) linear, v ∈ 0..255) {
+    loop i = 0 {
+        i >= len(b) -> ()
+        else -> { b[i] := (v + i) mod 256; again(i + 1) }
+    }
+}
+
+// a packet: its length in the first byte, then that many bytes
+fn packet(b ∈ Array(0..255) linear, n ∈ 1..60, v ∈ 0..255) where n < len(b) ensure b'[0] == n {
+    b[0] := n
+    body(b[1:n + 1], v)
+}
+
+export fn main() {
+    var b := array { 0 : _ ∈ 0..63 }
+    packet(b[0:32], 20, 7)
+    packet(b[32:64], 31, 100)
+    assert b[0] == 20 && b[32] == 31
+    io.print_int(b[0])
+    io.print_int(b[20])
+    io.print_int(b[32])
+    io.print_int(b[63])
+}

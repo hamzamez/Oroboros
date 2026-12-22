@@ -16,7 +16,7 @@ C, leans on it.
 > **Memory a host gives you is yours only where its declaration says so.**
 
 Every block below is checked: `go run docs/book/check.go docs/book/24-memory.md` re-runs it.
-Checked 2026-12-21.
+Checked 2026-12-22.
 
 ---
 
@@ -710,7 +710,12 @@ with the claim to add named in the refusal. Write it on a function that does not
 program is accepted in silence. When you declare a host function, read what its documentation
 says about the memory before you write a `↦`, and leave it out when the documentation is silent.
 
-### Not on your own functions
+### On your own functions it is proven
+
+A function you write may make the same two claims, `r ↦ _` of its result and `x' ↦ _` of a
+parameter. The difference is who answers for them. A host's declaration is believed, because
+there is nothing to check it against. Your function has a body, and the compiler decides the
+claim there. Start with one that is false:
 
 <!-- file docs/book/code/memory/no-mine.oro -->
 ```oro
@@ -719,13 +724,89 @@ export fn same(t ∈ Array(0..9)) (r ∈ Array(0..9)) ensure r ↦ _ { t }
 
 <!-- gen go docs/book/code/memory/no-mine.oro -->
 ```
-oro: docs/book/code/memory/no-mine.oro: line 1: `x ↦ _` says a call gives the memory of its result x, new, and is a host declaration's `ensure` (ADR 0191)
+oro: same: the body does not establish its `ensure`, r ↦ _: it may be a part of what the function is given (ADR 0261)
 ```
 
-A function written in this language has a body, and the compiler reads the body. It can see what
-the function writes and what it answers, so there is nothing to promise. (This one answers the
-table it was given, which is not new at all.) The symbol is for the one place the compiler is
-blind.
+The function answers the table it was given, which is not new at all. This is `lie` of the last
+section, written in the language and not in a declaration, and here it does not compile.
+
+Now a claim that is true. The program reads lines and keeps the longest one while it goes on
+reading, which is exactly what a scanner's window cannot be used for (§24.5):
+
+<!-- file docs/book/code/memory/keep.oro -->
+```oro
+use go
+use go/bufio
+use go/bufio/Scanner
+use go/bytes
+use go/strings
+use go/fmt
+
+// the line last read, in memory of its own
+fn line(s ∈ bufio.Scanner) (r ∈ Array(0..255)) ensure r ↦ _ { bytes.Clone(Scanner.Bytes(s)) }
+
+export fn main() {
+    s = bufio.NewScanner(strings.NewReader("ada\nedsger\nalan\n"))
+    longest = loop best = array {} {
+        !Scanner.Scan(s) -> best
+        len(Scanner.Bytes(s)) > len(best) -> again(line(s))
+        else -> again(best)
+    }
+    fmt.Println(go.string_of_bytes(longest))
+}
+```
+
+<!-- run go docs/book/code/memory/keep.oro -->
+```
+edsger
+```
+
+`line` answers a copy, made by `bytes.Clone`, whose own declaration says its result is new. So
+the body establishes `r ↦ _`, and `main` may hold a line across any number of later `Scan`s.
+Take the copy out, and the function claims what its body does not do:
+
+<!-- file docs/book/code/memory/no-keep.oro -->
+```oro
+use go
+use go/bufio
+use go/bufio/Scanner
+use go/bytes
+use go/strings
+use go/fmt
+
+// the line last read, in memory of its own
+fn line(s ∈ bufio.Scanner) (r ∈ Array(0..255)) ensure r ↦ _ { Scanner.Bytes(s) }
+
+export fn main() {
+    s = bufio.NewScanner(strings.NewReader("ada\nedsger\nalan\n"))
+    longest = loop best = array {} {
+        !Scanner.Scan(s) -> best
+        len(Scanner.Bytes(s)) > len(best) -> again(line(s))
+        else -> again(best)
+    }
+    fmt.Println(go.string_of_bytes(longest))
+}
+```
+
+<!-- gen go docs/book/code/memory/no-keep.oro -->
+```
+oro: line: the body does not establish its `ensure`, r ↦ _: it may be a part of what `go/bufio/Scanner`.Bytes answers, a window into the host's memory. Answer a copy (ADR 0261)
+```
+
+Look at *where* that was refused: in `line`, at its header. Without the claim the same program is
+refused too, but in `main`, as a window read after a `Scan`, three lines away from the function
+that caused it. A claim on a function moves the refusal to the function. That matters most for
+code other people call: the author of `line` learns of the mistake, once, and no caller has to.
+
+So the one symbol has two readings, and it is worth keeping them apart:
+
+| where `↦` is written | who answers for it | a false claim |
+|---|---|---|
+| a host's declaration | you, by reading the host's documentation | is accepted, and the program is wrong |
+| a function of your own | the compiler, by reading the body | is refused |
+
+A true claim on your own function may still be refused, where the compiler cannot see that the
+memory is new. A false one is never taken.
 
 **Where the symbol comes from.** In 1972 Rod Burstall showed how to prove programs that change
 linked data, by describing the memory as separate pieces, each of which a change touches alone.
@@ -883,8 +964,10 @@ declaration.
 - **A host's answer is a window unless its declaration says `r ↦ _`.** A window ends at a call
   that can reach its owner. It may not leave the function, and may not be given to its owner.
 - **A buffer given to a host that does not say `x' ↦ _` is handed on**, and is not yours after.
-- **`↦` is a promise you make for the host.** Left out, a correct program may be refused. Written
-  falsely, a wrong program is accepted.
+- **On a host's declaration, `↦` is a promise you make for the host.** Left out, a correct
+  program may be refused. Written falsely, a wrong program is accepted.
+- **On a function of your own, `↦` is proven from its body**, and a false one is refused where
+  the function is written.
 - **There is no `free`.** A host's collector gives memory back, or on windows the compiler does,
   at the last use, and only where it can show there is no other reader.
 

@@ -1,0 +1,40 @@
+// built FILE...: how each program was built, by what Go's linker wrote in it: the toolchain, the main package, the modules with their versions, what
+// stands in the place of one, and the settings. Status 0, or 1 where a file is no program of Go's, the others said all the same.
+//
+// Of targets/go/debug/buildinfo.oro.
+use go/debug/buildinfo as buildinfo
+use go/fmt as fmt
+use go/os as gos
+use go/runtime/debug/BuildInfo as BuildInfo
+use go/runtime/debug/BuildSetting as BuildSetting
+use go/runtime/debug/Module as Module
+use result
+
+fn module(what, m) {
+    fmt.Println(what, Module.Path(m), Module.Version(m), Module.Sum(m))
+    case Module.Replace(m) { 'some(r) -> fmt.Println("    =>", Module.Path(r), Module.Version(r)); 'none -> () }
+}
+
+// 0 where the file says how it was built, 1 where it does not
+fn said(name) {
+    case buildinfo.ReadFile(name) {
+        result.'err(e) -> { ignore(fmt.Fprintln(gos.Stderr(), "built:", e)); 1 }
+        result.'ok(b) -> {
+            fmt.Println(name, BuildInfo.GoVersion(b))
+            fmt.Println("  path", BuildInfo.Path(b))
+            module("  mod", BuildInfo.Main(b))
+            deps = BuildInfo.Deps(b)
+            loop i = 0 { i >= len(deps) -> (); else -> { module("  dep", deps[i]); again(i + 1) } }
+            settings = BuildInfo.Settings(b)
+            loop i = 0 { i >= len(settings) -> (); else -> { fmt.Println("  build", BuildSetting.Key(settings[i]), BuildSetting.Value(settings[i])); again(i + 1) } }
+            0
+        }
+    }
+}
+
+export fn main() {
+    av = gos.Args()
+    gos.Exit(if len(av) < 2 { ignore(fmt.Fprintln(gos.Stderr(), "usage: built FILE...")); 2 } else {
+        loop i = 1, s = 0 { i >= len(av) -> s; else -> again(i + 1, if said(av[i]) == 0 { s } else { 1 }) }
+    })
+}

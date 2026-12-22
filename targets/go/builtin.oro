@@ -207,6 +207,10 @@ module go {
     pub set IntSlices = host "[][]int"
     pub set Runes = host "[]rune"
     pub set Uint16s = host "[]uint16"
+    pub set Strings = host "[]string"
+    // Go's map[string]any, the record a program names its fields of while it runs: a template's data, a JSON object, the functions a parser is told of. The program's
+    // to write, by `set_field`; a key not there is the absent point, not Go's nil, which a value may be.
+    pub set Fields = host "map[string]any"
     // AND AN INTEGER AT ONE OF GO'S OTHER INTEGER TYPES: as it is, it enters as `int`, the
     // word, which encoding/binary has no size for.
     pub set Int16 = host "int16"
@@ -228,6 +232,17 @@ module go {
     pub fn int_slices(t ∈ Array(Array(Word))) (IntSlices) pure { host expr "${t}" }
     pub fn runes(t ∈ Array(int32)) (Runes) pure { host expr "${t}" }
     pub fn uint16s(t ∈ Array(0..65535)) (Uint16s) pure { host expr "${t}" }
+    pub fn strings(t ∈ Array(bytestring)) (Strings) pure { host expr "${t}" }
+    pub fn make_fields() (Fields) { host expr "make(map[string]any)" }
+    pub fn at_field(m ∈ Fields, k ∈ bytestring) (Option(Value)) pure { host expr "${m}[${k}]" comma_ok }
+    pub fn set_field(m ∈ Fields, k ∈ bytestring, v ∈ Value) (Fields) { host stmt "${m}[${k}] = ${v}" }
+    // GO'S complex128, A HOST'S OPAQUE TYPE as `error` is: F64 × F64, its pairing `complex` and its projections `real` and `imag`, so real(complex(a, b)) is a
+    // and imag(complex(a, b)) is b, NaN and ±Inf included. No complex number is the language's: no literal, no operator, and no equality claimed, since Go's `==` is
+    // the parts', where NaN is not itself. Its functions are strconv's (its text) and math/cmplx's.
+    pub set complex128 = host "complex128"
+    pub fn complex(re ∈ F64, im ∈ F64) (complex128) pure { host expr "complex(${re}, ${im})" }
+    pub fn real(z ∈ complex128) (F64) pure { host expr "real(${z})" }
+    pub fn imag(z ∈ complex128) (F64) pure { host expr "imag(${z})" }
     // B* ≅ Array(0..255), the two conversions inverse, and on Σ* ⊂ B* the
     // language's own isomorphism (ADR 0190 item 3, emit/hostlaw.go)
     pub fn string_of_bytes(b ∈ Array(0..255)) (s ∈ bytestring) pure ensure bytes_of_string(s) == b { host expr "string(${b})" }

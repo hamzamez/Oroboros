@@ -1,5 +1,5 @@
-// mime/multipart, DECLARED BY HAND, in part: writing a message of parts and reading it back. Read off src/mime/multipart (writer.go,
-// multipart.go) in the Go 1.27 toolchain (RFC 2046 §5.1, RFC 7578).
+// mime/multipart, DECLARED BY HAND: writing a message of parts and reading it back. Read off src/mime/multipart (writer.go,
+// multipart.go, formdata.go) in the Go 1.27 toolchain (RFC 2046 §5.1, RFC 7578).
 //
 // THE ALGEBRA. A message is a word of parts, each a header and a content, coded by a DELIMITER: for a boundary B, with δ = CRLF "--" B,
 //   m(c₁ … cₙ) = "--" B CRLF h₁ CRLF c₁ · δ CRLF h₂ CRLF c₂ · … · δ "--" CRLF
@@ -12,13 +12,22 @@
 // A BOUNDARY is 1 to 70 of RFC 2046's 74 characters, not ending in a space; SetBoundary refuses any other, and any from the
 // first part until Close.
 //
-// WHAT IS NOT DECLARED: CreatePart, the part's Header and NextRawPart, over net/textproto's MIMEHeader, a map keyed by strings whose values
-// are tables; ReadForm, Form, FileHeader and File, over maps of those and the disk.
+// NextPart reads a part's quoted-printable content decoded, its header without the line that said so; NextRawPart reads every one as it was written.
+//
+// A FORM is two finite maps from names to non-empty words, of values and of files. ReadForm reads the whole message into one: a value's bytes in memory, a file's in memory up to
+// maxMemory and past it in a temporary file, which RemoveAll removes. It refuses a message of more than maxMemory + 10 MiB outside its files, or of more than 1,000 parts:
+// ErrMessageTooLarge.
+//
+// WHAT IS NOT DECLARED: nothing. A Form's maps are read by name, Values and Files, and by their names in order.
 module go/mime/multipart {
     use result
     pub set Writer = host "*multipart.Writer"
     pub set Reader = host "*multipart.Reader"
     pub set Part = host "*multipart.Part"
+    pub set Form = host "*multipart.Form"
+    pub set FileHeader = host "*multipart.FileHeader"
+    pub set File = host "multipart.File"
+    pub fn ErrMessageTooLarge() (error) pure { host expr "multipart.ErrMessageTooLarge" import "mime/multipart" }
     pub fn NewWriter(w ∈ `go/io`.Writer) (Writer) { host expr "multipart.NewWriter(${w})" import "mime/multipart" }
     pub fn NewReader(r ∈ `go/io`.Reader, boundary ∈ bytestring) (Reader) { host expr "multipart.NewReader(${r}, ${boundary})" import "mime/multipart" }
     pub fn FileContentDisposition(fieldname ∈ bytestring, filename ∈ bytestring) (bytestring) pure {
@@ -29,6 +38,8 @@ module go/mime/multipart {
         pub fn Boundary(self ∈ Writer) (bytestring) { host expr "${self}.Boundary()" import "mime/multipart" }
         pub fn SetBoundary(self ∈ Writer, boundary ∈ bytestring) (result.Result((), error)) { host expr "${self}.SetBoundary(${boundary})" import "mime/multipart" }
         pub fn FormDataContentType(self ∈ Writer) (bytestring) { host expr "${self}.FormDataContentType()" import "mime/multipart" }
+        // a part of any header, its lines written in its keys' order; the part's content is what is written to the result, until the next part
+        pub fn CreatePart(self ∈ Writer, header ∈ `go/net/textproto`.MIMEHeader) (result.Result(`go/io`.Writer, error)) { host expr "${self}.CreatePart(${header})" import "mime/multipart" }
         pub fn CreateFormField(self ∈ Writer, fieldname ∈ bytestring) (result.Result(`go/io`.Writer, error)) { host expr "${self}.CreateFormField(${fieldname})" import "mime/multipart" }
         pub fn CreateFormFile(self ∈ Writer, fieldname ∈ bytestring, filename ∈ bytestring) (result.Result(`go/io`.Writer, error)) {
             host expr "${self}.CreateFormFile(${fieldname}, ${filename})" import "mime/multipart"
@@ -39,6 +50,8 @@ module go/mime/multipart {
     module Reader {
         use result
         pub fn NextPart(self ∈ Reader) (result.Result(Part, error)) { host expr "${self}.NextPart()" import "mime/multipart" }
+        pub fn NextRawPart(self ∈ Reader) (result.Result(Part, error)) { host expr "${self}.NextRawPart()" import "mime/multipart" }
+        pub fn ReadForm(self ∈ Reader, maxMemory ∈ -2^63..2^63-1) (result.Result(Form, error)) { host expr "${self}.ReadForm(int64(${maxMemory}))" import "mime/multipart" }
     }
     module Part {
         use result
@@ -46,10 +59,35 @@ module go/mime/multipart {
                 ensure n <= len(d') && len(d') == len(d) {
             host expr "${self}.Read(${d})" import "mime/multipart"
         }
+        pub fn Header(self ∈ Part) (`go/net/textproto`.MIMEHeader) pure { host expr "${self}.Header" import "mime/multipart" }
         pub fn FormName(self ∈ Part) (bytestring) { host expr "${self}.FormName()" import "mime/multipart" }
         pub fn FileName(self ∈ Part) (bytestring) { host expr "${self}.FileName()" import "mime/multipart" }
         pub fn Close(self ∈ Part) (result.Result((), error)) { host expr "${self}.Close()" import "mime/multipart" }
     }
+    module Form {
+        use result
+        // the fields Value and File at a name, empty where the form has none of it, and the names each has, in order
+        pub fn Value(self ∈ `go/mime/multipart`.Form, name ∈ bytestring) (Array(bytestring)) pure { host expr "${self}.Value[${name}]" }
+        pub fn File(self ∈ `go/mime/multipart`.Form, name ∈ bytestring) (Array(`go/mime/multipart`.FileHeader)) pure { host expr "${self}.File[${name}]" }
+        pub fn ValueNames(self ∈ `go/mime/multipart`.Form) (r ∈ Array(bytestring)) ensure r ↦ _ { host expr "slices.Sorted(maps.Keys(${self}.Value))" import "maps" "slices" }
+        pub fn FileNames(self ∈ `go/mime/multipart`.Form) (r ∈ Array(bytestring)) ensure r ↦ _ { host expr "slices.Sorted(maps.Keys(${self}.File))" import "maps" "slices" }
+        pub fn RemoveAll(self ∈ `go/mime/multipart`.Form) (result.Result((), error)) { host expr "${self}.RemoveAll()" }
+    }
+    module FileHeader {
+        use result
+        pub fn Filename(self ∈ `go/mime/multipart`.FileHeader) (bytestring) pure { host expr "${self}.Filename" }
+        pub fn Header(self ∈ `go/mime/multipart`.FileHeader) (`go/net/textproto`.MIMEHeader) pure { host expr "${self}.Header" }
+        pub fn Size(self ∈ `go/mime/multipart`.FileHeader) (0..2^63-1) pure { host expr "${self}.Size" }
+        // the file's bytes, from memory or from the temporary file
+        pub fn Open(self ∈ `go/mime/multipart`.FileHeader) (result.Result(`go/mime/multipart`.File, error)) { host expr "${self}.Open()" }
+    }
+    module File {
+        include `go/io/Reader`
+        include `go/io/ReaderAt`
+        include `go/io/Seeker`
+        include `go/io/Closer`
+    }
 }
 
-axiom `go/mime/multipart`.Part ⊆ `go/io`.Reader
+axiom `go/mime/multipart`.Part ⊆ `go/io`.Reader ∩ `go/io`.Closer ∩ `go/io`.ReadCloser
+axiom `go/mime/multipart`.File ⊆ `go/io`.Reader ∩ `go/io`.ReaderAt ∩ `go/io`.Seeker ∩ `go/io`.Closer ∩ `go/io`.ReadSeeker ∩ `go/io`.ReadCloser ∩ `go/io`.ReadSeekCloser

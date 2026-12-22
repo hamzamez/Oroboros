@@ -1,4 +1,4 @@
-// mime, DECLARED BY HAND, in part. Read off src/mime/type.go and
+// mime, DECLARED BY HAND. Read off src/mime/type.go, mediatype.go and
 // encodedword.go in the Go 1.27 toolchain (RFC 2045, RFC 2047).
 //
 // THE ALGEBRA.
@@ -13,13 +13,18 @@
 //   WordDecoder.Decode is its left inverse, a sum, for UTF-8 and the charsets
 //   Go knows; DecodeHeader decodes every encoded word in a header's text.
 //
-// WHAT IS NOT DECLARED: FormatMediaType and ParseMediaType, whose parameters
-// are a map from strings to strings, a host map keyed by strings
-// (assessment-2026-11-28 §4.5); WordDecoder's CharsetReader, a function field.
+// - A MEDIA TYPE's text is a type and a finite map from names to values, `text/plain; charset=utf-8`. FormatMediaType writes the pair, the names in order and
+//   lower case, a value that is no token quoted or in RFC 2231's percent form, and "" where the type or a name is no token. ParseMediaType is its left inverse on
+//   what it writes, the type and the names in lower case, and joins RFC 2231's pieces of one value (`name*0`, `name*1`).
+//
+// A WALL: WordDecoder's CharsetReader, a function the decoder keeps and calls for a charset Go does not know: a λ here is lent for one call.
 module go/mime {
     use result
     pub set WordEncoder = host "mime.WordEncoder"
     pub set WordDecoder = host "*mime.WordDecoder"
+    // a media type's parameters, Go's map[string]string, which has no name of its own: the program's to write
+    pub set Params = host "map[string]string"
+    repr Params niche host expr "%s == nil"
 
     pub BEncoding ∈ set { 98 } = host "int32(mime.BEncoding)" import "mime"
     pub QEncoding ∈ set { 113 } = host "int32(mime.QEncoding)" import "mime"
@@ -31,10 +36,20 @@ module go/mime {
     pub fn AddExtensionType(ext ∈ bytestring, typ ∈ bytestring) (result.Result((), error)) {
         host expr "mime.AddExtensionType(${ext}, ${typ})" import "mime"
     }
+    pub fn ErrInvalidMediaParameter() (error) pure { host expr "mime.ErrInvalidMediaParameter" import "mime" }
+    pub fn FormatMediaType(t ∈ bytestring, param ∈ Params) (bytestring) pure { host expr "mime.FormatMediaType(${t}, ${param})" import "mime" }
+    // the type, its parameters and whether the text was one: where only a parameter was wrong the error is ErrInvalidMediaParameter, the type is there and no parameter is
+    pub fn ParseMediaType(v ∈ bytestring) (bytestring × Option(Params) × result.Result((), error)) { host expr "mime.ParseMediaType(${v})" import "mime" }
     // The two encoders, Q and B: WordEncoder is a byte, 'q' or 'b'.
     pub fn QEncoder() (WordEncoder) pure { host expr "mime.QEncoding" import "mime" }
     pub fn BEncoder() (WordEncoder) pure { host expr "mime.BEncoding" import "mime" }
 
+    module Params {
+        pub fn new() (`go/mime`.Params) { host expr "make(map[string]string)" }
+        pub fn At(self ∈ `go/mime`.Params, name ∈ bytestring) (Option(bytestring)) pure { host expr "${self}[${name}]" comma_ok }
+        pub fn Put(self ∈ `go/mime`.Params, name ∈ bytestring, value ∈ bytestring) (`go/mime`.Params) { host stmt "${self}[${name}] = ${value}" }
+        pub fn Names(self ∈ `go/mime`.Params) (r ∈ Array(bytestring)) ensure r ↦ _ { host expr "slices.Sorted(maps.Keys(${self}))" import "maps" "slices" }
+    }
     module WordEncoder {
         pub fn Encode(self ∈ WordEncoder, charset ∈ bytestring, s ∈ bytestring) (bytestring) pure {
             host expr "${self}.Encode(${charset}, ${s})" import "mime"

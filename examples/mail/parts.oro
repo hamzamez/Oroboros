@@ -1,0 +1,110 @@
+// parts < MESSAGE: WHAT A MAIL MESSAGE IS MADE OF, a line for each part: its place, its media type, its content's length decoded, and its file's name.
+//
+//   1      multipart/alternative
+//   1.1    text/plain       312
+//   1.2    text/html        1804
+//   2      application/pdf  48213    report.pdf
+//
+// A PROGRAM THAT NEEDS A PACKAGE: Go's mime/multipart and mime (targets/go). A message is a tree, whose leaves are contents and whose nodes are words of parts, each coded by its own
+// boundary, so a part of type multipart/… is read as a message is. The walk is the tree's order with a stack of the readers open and the parts each has given, and no recursion: a
+// node's reader is over its part's content, so what is under it is read before the part after it.
+//
+// A type that is missing is text/plain (RFC 2045 §5.2), and one that is no media type is written as `?`. A name in RFC 2047's words is decoded, as most mail programs write one.
+//
+// Status 0; 1 where the message is no message, ends inside a part, has a content that is not in the encoding it says, or nests deeper than 32, each said on standard error.
+use go
+use go/os as gos
+use go/io
+use go/bufio
+use go/bufio/Writer
+use go/encoding/base64
+use go/fmt
+use go/mime
+use go/mime/Params
+use go/mime/WordDecoder
+use go/mime/multipart
+use go/mime/multipart/Part
+use go/mime/multipart/Reader
+use go/mime/quotedprintable
+use go/net/mail
+use go/net/mail/Header
+use go/net/mail/Message
+use go/net/textproto
+use go/net/textproto/MIMEHeader
+use go/strconv
+use go/strings
+use result
+
+depth = 32 // the messages open at once
+most = 2^40 // more parts than any message of one reader holds
+
+fn say(e) (1..1) { ignore(fmt.Fprintln(gos.Stderr(), "parts:", e)); 1 }
+
+// a header's media type, `?` where it is none, and its boundary, "" where it is no word of parts
+fn kind(h ∈ textproto.MIMEHeader) (go.bytestring × go.bytestring) {
+    text = MIMEHeader.Get(h, "Content-Type")
+    if go.`==`(text, "") { ("text/plain", "") } else {
+        (t, params, r) = mime.ParseMediaType(text)
+        ignore(r)
+        boundary = case params { 'some(m) -> if strings.HasPrefix(t, "multipart/") { case Params.At(m, "boundary") { 'some(b) -> b; 'none -> "" } } else { "" }; 'none -> "" }
+        (if go.`==`(t, "") { "?" } else { t }, boundary)
+    }
+}
+
+// the content r of a part of header h, as it was before it was encoded for the mail
+fn decoded(h ∈ textproto.MIMEHeader, r ∈ io.Reader) (io.Reader) {
+    how = MIMEHeader.Get(h, "Content-Transfer-Encoding")
+    if strings.EqualFold(how, "base64") { base64.NewDecoder(base64.StdEncoding(), r) }
+    else { if strings.EqualFold(how, "quoted-printable") { quotedprintable.NewReader(r) } else { r } }
+}
+
+// the line of a content, and whether it could not be read
+fn content(out, place, t, name, r) (0..1) {
+    (n, e) = io.Copy(io.Discard(), r)
+    ignore(fmt.Fprintf(out, "%s\t%s\t%d\t%s\n", place, t, n, name))
+    case e { result.'ok(u) -> 0; result.'err(e) -> say(fmt.Sprintf("%s: %v", place, e)) }
+}
+
+fn decode(text) { case WordDecoder.DecodeHeader(WordDecoder.new(), text) { result.'ok(d) -> d; result.'err(e) -> text } }
+
+// the parts of the message r reads, each with its line: 0, or 1 where something was wrong
+fn walk(out, r ∈ multipart.Reader) (0..1) {
+    var open := array { r : _ ∈ 0..depth - 1 }
+    var given := array { 0 : _ ∈ 0..depth - 1 }
+    loop d = 0, bad = 0 invariant 0 <= d && d < depth {
+        given[d] >= most -> say("more parts than a message holds")
+        else -> case Reader.NextPart(open[d]) {
+            result.'err(e) -> if go.`==`(e, io.EOF()) { if d == 0 { bad } else { again(d - 1, bad) } } else { say(e) }
+            result.'ok(p) -> {
+                given[d] := given[d] + 1
+                place = strings.Join(array { strconv.Itoa(given[i]) : i ∈ 0..d }, ".")
+                h = Part.Header(p)
+                (t, boundary) = kind(h)
+                if go.`==`(boundary, "") {
+                    wrong = content(out, place, t, decode(Part.FileName(p)), decoded(h, p))
+                    again(d, if wrong == 1 { 1 } else { bad })
+                } else {
+                    ignore(fmt.Fprintf(out, "%s\t%s\n", place, t))
+                    if d + 1 >= depth { say(fmt.Sprintf("%s: nested too deep", place)) } else {
+                        open[d + 1] := multipart.NewReader(p, boundary)
+                        given[d + 1] := 0
+                        again(d + 1, bad)
+                    }
+                }
+            }
+        }
+    }
+}
+
+export fn main() {
+    case mail.ReadMessage(bufio.NewReader(gos.Stdin())) {
+        result.'err(e) -> { status = say(e); gos.Exit(status) }
+        result.'ok(m) -> {
+            out = bufio.NewWriter(gos.Stdout())
+            h = Header.MIMEHeader(Message.Header(m))
+            (t, boundary) = kind(h)
+            bad = if go.`==`(boundary, "") { content(out, "1", t, "", decoded(h, Message.Body(m))) } else { walk(out, multipart.NewReader(Message.Body(m), boundary)) }
+            gos.Exit(case Writer.Flush(out) { result.'err(e) -> say(e); result.'ok(u) -> bad })
+        }
+    }
+}

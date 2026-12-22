@@ -1,0 +1,44 @@
+// iq < SAMPLES: THE MEAN AND THE POWER OF A SIGNAL, whose samples are complex numbers, one a line, as Go and numpy write them: `(0.5-0.25i)` or `0.5-0.25i`.
+//
+//   samples 48000
+//   mean    (0.0013-0.0002i)
+//   power   0.3125
+//
+// A PROGRAM THAT NEEDS A PACKAGE: Go's strconv, ParseComplex and FormatComplex. ℂ is ℝ × ℝ, its sum by components, so the program holds two doubles for a sum and Go's opaque
+// complex128 only between a text and its parts; the arithmetic is Go's on doubles, since a sample may be NaN or infinite. The power is the mean of |z|² = x² + y². An empty line is none.
+//
+// Status 0; 1 for a line that is no complex number, said with its number on standard error, or where there is no sample.
+use go
+use go/os as gos
+use go/bufio
+use go/bufio/Scanner
+use go/fmt
+use go/strconv
+use go/strings
+use result
+
+export fn main() {
+    s = bufio.NewScanner(gos.Stdin())
+    gos.Exit(loop at = 1, n = 0, re = go.fint(0), im = go.fint(0), power = go.fint(0) {
+        at >= 2^40 || n >= 2^40 -> 1
+        else -> if Scanner.Scan(s) {
+            text = strings.TrimSpace(Scanner.Text(s))
+            if go.`==`(text, "") { again(at + 1, n, re, im, power) } else {
+                (z, r) = strconv.ParseComplex(text, 128)
+                case r {
+                    result.'err(e) -> { ignore(fmt.Fprintf(gos.Stderr(), "iq: line %d: %v\n", at, e)); 1 }
+                    result.'ok(u) -> { x = go.real(z); y = go.imag(z); again(at + 1, n + 1, go.`f+`(re, x), go.`f+`(im, y), go.`f+`(power, go.`f+`(go.`f*`(x, x), go.`f*`(y, y)))) }
+                }
+            }
+        } else {
+            case Scanner.Err(s) {
+                result.'err(e) -> { ignore(fmt.Fprintln(gos.Stderr(), "iq:", e)); 1 }
+                result.'ok(u) -> if n == 0 { ignore(fmt.Fprintln(gos.Stderr(), "iq: no sample")); 1 } else {
+                    d = go.fint(n)
+                    ignore(fmt.Printf("samples %d\nmean    %s\npower   %s\n", n, strconv.FormatComplex(go.complex(go.`f/`(re, d), go.`f/`(im, d)), 103, -1, 128), strconv.FormatFloat(go.`f/`(power, d), 103, -1, 64)))
+                    0
+                }
+            }
+        }
+    })
+}

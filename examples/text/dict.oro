@@ -1,0 +1,103 @@
+// dict HOST:PORT DATABASE WORD...: what a dictionary server says each word means, by DICT (RFC 2229).
+//
+//   dict dict.example.org:2628 wn "sea horse" kelp
+//
+// A PROGRAM THAT NEEDS A PACKAGE: Go's net/textproto (targets/go/net/textproto.oro). A session is a word of exchanges, each a line sent and a response read: a code of three digits, and
+// after some a text ended by a line of one dot. The client says `DEFINE database "word"`; the server answers 552 for none, or 150 with a count and that many texts, each after a 151 line that says
+// where it comes from, then 250. ReadCodeLine is asked for the code the exchange is at, so whatever else the server says is an error with its own code, and no text is read as a response.
+//
+// A WORD IS QUOTED, its quotes and its backslashes escaped, and one with a line's end is refused: it would be a second command.
+//
+// Status 0; 1 where a word has no definition, said on standard error; 2 for a connection that fails, a server that answers something else, or arguments that are none.
+use go
+use go/os as gos
+use go/io
+use go/bufio
+use go/bufio/Writer
+use go/fmt
+use go/net/textproto
+use go/net/textproto/Conn
+use go/strconv
+use go/strings
+use result
+
+fn fail(e) { ignore(fmt.Fprintln(gos.Stderr(), "dict:", e)); 2 }
+
+// a word as the protocol quotes one
+fn quoted(w) { fmt.Sprintf("\"%s\"", strings.ReplaceAll(strings.ReplaceAll(w, "\\", "\\\\"), "\"", "\\\"")) }
+
+// the n texts after a 150, each written under the line that says where it is from, and the 250 that ends them
+fn definitions(c, out, n ∈ 0..2^31) {
+    loop k = 0 {
+        k >= n -> { (code, message, r) = Conn.ReadCodeLine(c, 250); r }
+        else -> {
+            (code, message, r) = Conn.ReadCodeLine(c, 151)
+            case r {
+                result.'err(e) -> result.'err(e)
+                result.'ok(u) -> {
+                    ignore(fmt.Fprintf(out, "%s\n\n", message))
+                    (size, copied) = io.Copy(out, Conn.DotReader(c))
+                    case copied { result.'err(e) -> result.'err(e); result.'ok(u) -> { ignore(fmt.Fprintln(out)); again(k + 1) } }
+                }
+            }
+        }
+    }
+}
+
+// how many definitions a 150's message says there are; none it can be read as is 0, and the 151 that follows is then the error
+fn counted(message) {
+    (n, r) = strconv.Atoi({ (first, rest, more) = strings.Cut(message, " "); first })
+    ignore(r)
+    if 0 <= n && n <= 2^31 { n } else { 0 }
+}
+
+// one word's exchange: 0, 1 where it has no definition, or the error that ends the session
+fn define(c, out, database, word) (result.Result(0..1, error)) {
+    case Conn.Cmd(c, "DEFINE %s %s", quoted(database), quoted(word)) {
+        result.'err(e) -> result.'err(e)
+        result.'ok(id) -> {
+            Conn.StartResponse(c, id)
+            (code, message, r) = Conn.ReadCodeLine(c, 150)
+            answer = case r {
+                result.'ok(u) -> case definitions(c, out, counted(message)) { result.'err(e) -> result.'err(e); result.'ok(u) -> result.'ok(0) }
+                result.'err(e) -> if code == 552 { ignore(fmt.Fprintf(gos.Stderr(), "dict: %s: no definition\n", word)); result.'ok(1) } else { result.'err(e) }
+            }
+            Conn.EndResponse(c, id)
+            answer
+        }
+    }
+}
+
+// the words from av[3] on, and the farewell; the status is the greatest of theirs
+fn session(c, out, av) (result.Result(0..1, error)) {
+    (code, banner, r) = Conn.ReadCodeLine(c, 220)
+    case r {
+        result.'err(e) -> result.'err(e)
+        result.'ok(u) -> loop i = 3, status = 0 {
+            i >= len(av) -> { ignore(Conn.PrintfLine(c, "QUIT")); result.'ok(status) }
+            else -> case define(c, out, av[2], av[i]) {
+                result.'err(e) -> result.'err(e)
+                result.'ok(s) -> again(i + 1, if s == 1 { 1 } else { status })
+            }
+        }
+    }
+}
+
+// whether every argument is one line
+fn lines(av) { loop i = 0 { i >= len(av) -> true; strings.ContainsAny(av[i], "\r\n") -> false; else -> again(i + 1) } }
+
+export fn main() {
+    av = gos.Args()
+    gos.Exit(if len(av) < 4 || !lines(av) { ignore(fmt.Fprintln(gos.Stderr(), "usage: dict HOST:PORT DATABASE WORD...")); 2 } else {
+        case textproto.Dial("tcp", av[1]) {
+            result.'err(e) -> fail(e)
+            result.'ok(c) -> {
+                out = bufio.NewWriter(gos.Stdout())
+                said = session(c, out, av)
+                ignore(Conn.Close(c))
+                written = Writer.Flush(out)
+                case said { result.'err(e) -> { ignore(written); fail(e) }; result.'ok(status) -> case written { result.'err(e) -> fail(e); result.'ok(u) -> status } }
+            }
+        }
+    })
+}

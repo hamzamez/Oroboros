@@ -34,10 +34,8 @@
 // WHAT IS NOT DECLARED:
 //   - MustCompile and MustCompilePOSIX: they panic on a pattern that does not
 //     parse, a property of a word the language cannot state at a parameter;
-//     Compile is the sum;
-//   - Longest: it changes a shared Regexp in place, which would make every
-//     match impure;
-//   - UnmarshalText: the host writes the program's *Regexp, a cell.
+//     Compile is the sum.
+// LONGEST AND UNMARSHALTEXT CHANGE A Regexp IN PLACE, for all who hold it, so they are no functions of it; a match reads it as it is where the call stands, and stays pure.
 // The Reader forms read a stream, so they are not pure.
 module go/regexp {
     use result
@@ -79,6 +77,8 @@ module go/regexp {
         pub fn LiteralPrefix(self ∈ Regexp) (bytestring × Bool) pure { host expr "${self}.LiteralPrefix()" import "regexp" }
         pub fn Copy(self ∈ Regexp) (Regexp) pure { host expr "${self}.Copy()" import "regexp" }
 
+        // from here on, each match the longest from its beginning and not the first the pattern prefers: the Regexp changed in place, for all who hold it
+        pub fn Longest(self ∈ Regexp) (Regexp) { host stmt "${self}.Longest()" import "regexp" }
         pub fn MatchString(self ∈ Regexp, s ∈ bytestring) (Bool) pure { host expr "${self}.MatchString(${s})" import "regexp" }
         pub fn Match(self ∈ Regexp, b ∈ Array(0..255)) (Bool) pure { host expr "${self}.Match(${b})" import "regexp" }
         pub fn MatchReader(self ∈ Regexp, r ∈ `go/io`.RuneReader) (Bool) { host expr "${self}.MatchReader(${r})" import "regexp" }
@@ -156,6 +156,8 @@ module go/regexp {
                 match ∈ Array(Int)) (dst' ∈ Array(0..255) linear) ensure len(dst') >= len(dst) && match' == match {
             host expr "${self}.ExpandString(${dst}, ${template}, ${src}, ${match})" import "regexp"
         }
+        // the Regexp made the text's, its semantics leftmost-first, or left as it was where the text is no pattern
+        pub fn UnmarshalText(self ∈ Regexp, text ∈ Array(0..255)) (result.Result((), error)) ensure text' == text && text' ↦ _ { host expr "${self}.UnmarshalText(${text})" import "regexp" }
         // The pattern's text; never an error (src/regexp/regexp.go).
         pub fn MarshalText(self ∈ Regexp) (r ∈ result.Result(Array(0..255), error)) pure ensure r ↦ _ { host expr "${self}.MarshalText()" import "regexp" }
         pub fn AppendText(self ∈ Regexp, b ∈ Array(0..255) linear) (b' ∈ Array(0..255) linear, r ∈ result.Result((), error))

@@ -54,8 +54,6 @@
 //     and Truncate's `where` state the bounds.
 //
 // WHAT IS NOT DECLARED:
-//   - Buffer's Peek and AvailableBuffer, windows as Bytes and Next are (ADR 0191),
-//     which no program calls yet;
 //   - the iterators, Lines, SplitSeq, SplitAfterSeq, FieldsSeq, FieldsFuncSeq:
 //     an iter.Seq the program would call with its own yield (strings.oro's);
 //   - Title, deprecated.
@@ -286,6 +284,10 @@ module go/bytes {
         pub fn Next(self ∈ Buffer, n ∈ Word) (t ∈ Array(0..255)) where n >= 0 ensure len(t) <= n {
             host expr "${self}.Next(${n})" import "bytes"
         }
+        // the next n unread bytes, not consumed: fewer, and io.EOF, where there are fewer; Go panics on a negative n
+        pub fn Peek(self ∈ Buffer, n ∈ Word) (t ∈ Array(0..255), e ∈ result.Result((), error)) where n >= 0 ensure len(t) <= n { host expr "${self}.Peek(${n})" import "bytes" }
+        // an empty window onto the free part of the Buffer, lent to be appended to and written by the next Write
+        pub fn AvailableBuffer(self ∈ Buffer) (t ∈ Array(0..255)) ensure len(t) == 0 { host expr "${self}.AvailableBuffer()" import "bytes" }
         // A PARTIAL SUCCESS: the bytes up to and including delim, or all that
         // is left with io.EOF, copied.
         pub fn ReadBytes(self ∈ Buffer, delim ∈ 0..255) (t ∈ Array(0..255), e ∈ result.Result((), error)) ensure t ↦ _ {

@@ -1,0 +1,68 @@
+// rows TEMPLATE.html < ITEMS: AN HTML PAGE OF A STREAM OF JSON VALUES, one after another as a log or an export writes them.
+//
+//   {{define "head"}}<!DOCTYPE html><title>Orders</title><table>{{end}}
+//   {{define "row"}}<tr><td><a href="{{.url}}">{{.name}}</a></td></tr>{{end}}
+//   {{define "foot"}}</table><p>{{.}} rows</p>{{end}}
+//
+// The template file defines the three: `head` is run once over nothing, `row` over each value as it is read, and `foot` over how many there were. So the page is written in
+// constant space, whatever the input's length: page = ⟦head⟧ · ⟦row⟧(v₁) · … · ⟦row⟧(vₙ) · ⟦foot⟧(n).
+//
+// A PROGRAM THAT NEEDS A PACKAGE: Go's html/template (targets/go/html/template.oro). The items are somebody else's and the template is not, so each is escaped for where it
+// stands: a name of `<script>` is the text &lt;script&gt; in a cell, and a link of `javascript:…` is written #ZgotmplZ.
+//
+// Status 0; 1 where the template or an item is wrong, said on standard error with the item's number, the rows before it written; 2 for no template.
+use go
+use go/os as gos
+use go/io
+use go/bufio
+use go/bufio/Writer
+use go/encoding/json
+use go/encoding/json/Decoder
+use go/html/template
+use go/html/template/Template
+use go/fmt
+use result
+
+most = 2^62 // more values than any input holds
+
+fn fail(what, e) { ignore(fmt.Fprintln(gos.Stderr(), "rows:", what, e)); 1 }
+
+// one of the three run over v
+fn part(t, out, name, v ∈ go.Value) (result.Result((), error)) { Template.ExecuteTemplate(t, out, name, v) }
+
+// the rows of the values d reads, and the page's end
+fn rows(t, out, d) {
+    loop n = 0 {
+        n >= most -> fail("item", n)
+        else -> {
+            (item, r) = Decoder.Decode(d, out go.Value)
+            case r {
+                result.'err(e) -> if go.`==`(e, io.EOF()) {
+                    case part(t, out, "foot", n) { result.'err(e) -> fail("foot:", e); result.'ok(u) -> 0 }
+                } else { fail(fmt.Sprintf("item %d:", n + 1), e) }
+                result.'ok(u) -> case part(t, out, "row", item) {
+                    result.'err(e) -> fail(fmt.Sprintf("item %d:", n + 1), e)
+                    result.'ok(u) -> again(n + 1)
+                }
+            }
+        }
+    }
+}
+
+export fn main() {
+    av = gos.Args()
+    gos.Exit(if len(av) != 2 { ignore(fmt.Fprintln(gos.Stderr(), "usage: rows TEMPLATE.html < ITEMS")); 2 } else {
+        case template.ParseFiles(av[1]) {
+            result.'err(e) -> fail("the template:", e)
+            result.'ok(t) -> {
+                ignore(Template.Option(t, "missingkey=error"))
+                out = bufio.NewWriter(gos.Stdout())
+                status = case part(t, out, "head", "") {
+                    result.'err(e) -> fail("head:", e)
+                    result.'ok(u) -> rows(t, out, Decoder.UseNumber(json.NewDecoder(bufio.NewReader(gos.Stdin()))))
+                }
+                case Writer.Flush(out) { result.'err(e) -> fail("standard output:", e); result.'ok(u) -> status }
+            }
+        }
+    })
+}

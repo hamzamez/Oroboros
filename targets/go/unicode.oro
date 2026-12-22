@@ -36,18 +36,23 @@
 // each is checked against Go's manifest as a variable (tooling_test.go,
 // agreeVariable). They are listed from the manifest: 262 tables, one claim.
 //
-// WHAT IS NOT DECLARED:
-// - the six maps from names to tables (Categories, Scripts, Properties,
-//   FoldCategory, FoldScript) and CategoryAliases: a host map keyed by strings,
-//   whose read the language's maps, keyed by integers, are not (maps.md);
-// - CaseRanges, a table of CaseRange, whose Delta is an unexported array the
-//   program cannot read;
-// - the struct constructors of RangeTable, Range16, Range32 and CaseRange: a
-//   table a program builds needs its address taken, &RangeTable{…}, which no
-//   declaration here gives.
+// THE FAMILIES, Categories, Scripts and the rest, are finite maps from names to tables, Go's own: read by a name, Tables.At, and by their names in order. They are variables a program of
+// Go could write, and no declaration here writes one, so a read is pure. The scripts are disjoint, and each scalar an encoded character is in one: Common and Inherited are the
+// characters of many.
+//
+// A TABLE BY ITS PARTS: R16 and R32 are its progressions below 2^16 and above, each a word of them in increasing order with none meeting another, which is what Is searches by; Of makes one of
+// a program's own, and asks that order of the program. LatinOffset is how many of R16 end at U+00FF or below.
+//
+// WHAT IS NOT DECLARED: nothing.
 module go/unicode {
     pub set RangeTable = host "*unicode.RangeTable"
     pub set SpecialCase = host "unicode.SpecialCase"
+    pub set Range16 = host "unicode.Range16"
+    pub set Range32 = host "unicode.Range32"
+    pub set CaseRange = host "unicode.CaseRange"
+    // Go's map[string]*unicode.RangeTable and map[string]string, which have no names of their own
+    pub set Tables = host "map[string]*unicode.RangeTable"
+    pub set Aliases = host "map[string]string"
 
     pub MaxRune ∈ set { 1114111 } = host "unicode.MaxRune" import "unicode"
     pub ReplacementChar ∈ set { 65533 } = host "unicode.ReplacementChar" import "unicode"
@@ -94,7 +99,56 @@ module go/unicode {
     // ------------------------------------------------------- the special cases
     pub fn AzeriCase() (SpecialCase) pure { host expr "unicode.AzeriCase" import "unicode" }
     pub fn TurkishCase() (SpecialCase) pure { host expr "unicode.TurkishCase" import "unicode" }
+    pub fn Categories() (Tables) pure { host expr "unicode.Categories" import "unicode" }
+    pub fn Scripts() (Tables) pure { host expr "unicode.Scripts" import "unicode" }
+    pub fn Properties() (Tables) pure { host expr "unicode.Properties" import "unicode" }
+    pub fn FoldCategory() (Tables) pure { host expr "unicode.FoldCategory" import "unicode" }
+    pub fn FoldScript() (Tables) pure { host expr "unicode.FoldScript" import "unicode" }
+    // a category's long name to its short one, `Letter` to `L`
+    pub fn CategoryAliases() (Aliases) pure { host expr "unicode.CategoryAliases" import "unicode" }
+    pub fn CaseRanges() (Array(CaseRange)) pure { host expr "unicode.CaseRanges" import "unicode" }
+
+    module Tables {
+        pub fn At(self ∈ `go/unicode`.Tables, name ∈ bytestring) (Option(`go/unicode`.RangeTable)) pure { host expr "${self}[${name}]" comma_ok }
+        pub fn Names(self ∈ `go/unicode`.Tables) (r ∈ Array(bytestring)) pure ensure r ↦ _ { host expr "slices.Sorted(maps.Keys(${self}))" import "maps" "slices" }
+    }
+    module Aliases {
+        pub fn At(self ∈ `go/unicode`.Aliases, name ∈ bytestring) (Option(bytestring)) pure { host expr "${self}[${name}]" comma_ok }
+        pub fn Names(self ∈ `go/unicode`.Aliases) (r ∈ Array(bytestring)) pure ensure r ↦ _ { host expr "slices.Sorted(maps.Keys(${self}))" import "maps" "slices" }
+    }
+    module RangeTable {
+        pub fn R16(self ∈ `go/unicode`.RangeTable) (Array(`go/unicode`.Range16)) pure { host expr "${self}.R16" }
+        pub fn R32(self ∈ `go/unicode`.RangeTable) (Array(`go/unicode`.Range32)) pure { host expr "${self}.R32" }
+        pub fn LatinOffset(self ∈ `go/unicode`.RangeTable) (0..2^63-1) pure { host expr "${self}.LatinOffset" }
+        pub fn Of(r16 ∈ Array(`go/unicode`.Range16), r32 ∈ Array(`go/unicode`.Range32), latinOffset ∈ 0..2^63-1) (`go/unicode`.RangeTable) pure {
+            host expr "&unicode.RangeTable{R16: ${r16}, R32: ${r32}, LatinOffset: ${latinOffset}}" import "unicode"
+        }
+    }
+    // lo, lo + stride, … up to hi: Go divides by the stride, so it is not 0
+    module Range16 {
+        pub fn Of(lo ∈ 0..2^16-1, hi ∈ 0..2^16-1, stride ∈ 1..2^16-1) (`go/unicode`.Range16) pure { host expr "unicode.Range16{Lo: uint16(${lo}), Hi: uint16(${hi}), Stride: uint16(${stride})}" import "unicode" }
+        pub fn Lo(self ∈ `go/unicode`.Range16) (0..2^16-1) pure { host expr "${self}.Lo" }
+        pub fn Hi(self ∈ `go/unicode`.Range16) (0..2^16-1) pure { host expr "${self}.Hi" }
+        pub fn Stride(self ∈ `go/unicode`.Range16) (0..2^16-1) pure { host expr "${self}.Stride" }
+    }
+    module Range32 {
+        pub fn Of(lo ∈ 0..2^32-1, hi ∈ 0..2^32-1, stride ∈ 1..2^32-1) (`go/unicode`.Range32) pure { host expr "unicode.Range32{Lo: uint32(${lo}), Hi: uint32(${hi}), Stride: uint32(${stride})}" import "unicode" }
+        pub fn Lo(self ∈ `go/unicode`.Range32) (0..2^32-1) pure { host expr "${self}.Lo" }
+        pub fn Hi(self ∈ `go/unicode`.Range32) (0..2^32-1) pure { host expr "${self}.Hi" }
+        pub fn Stride(self ∈ `go/unicode`.Range32) (0..2^32-1) pure { host expr "${self}.Stride" }
+    }
+    // the characters lo to hi and what each mapping adds to one, c UpperCase, LowerCase or TitleCase; UpperLower says that they alternate, upper then lower
+    module CaseRange {
+        pub fn Of(lo ∈ 0..2^32-1, hi ∈ 0..2^32-1, upper ∈ int32, lower ∈ int32, title ∈ int32) (`go/unicode`.CaseRange) pure {
+            host expr "unicode.CaseRange{Lo: uint32(${lo}), Hi: uint32(${hi}), Delta: [unicode.MaxCase]rune{int32(${upper}), int32(${lower}), int32(${title})}}" import "unicode"
+        }
+        pub fn Lo(self ∈ `go/unicode`.CaseRange) (0..2^32-1) pure { host expr "${self}.Lo" }
+        pub fn Hi(self ∈ `go/unicode`.CaseRange) (0..2^32-1) pure { host expr "${self}.Hi" }
+        pub fn Delta(self ∈ `go/unicode`.CaseRange, c ∈ 0..2) (int32) pure { host expr "${self}.Delta[${c}]" }
+    }
     module SpecialCase {
+        // the ranges in increasing order, as Go's own case ranges are
+        pub fn Of(t ∈ Array(`go/unicode`.CaseRange)) (`go/unicode`.SpecialCase) pure { host expr "unicode.SpecialCase(${t})" import "unicode" }
         pub fn ToUpper(self ∈ SpecialCase, r ∈ int32) (int32) pure { host expr "${self}.ToUpper(int32(${r}))" import "unicode" }
         pub fn ToLower(self ∈ SpecialCase, r ∈ int32) (int32) pure { host expr "${self}.ToLower(int32(${r}))" import "unicode" }
         pub fn ToTitle(self ∈ SpecialCase, r ∈ int32) (int32) pure { host expr "${self}.ToTitle(int32(${r}))" import "unicode" }

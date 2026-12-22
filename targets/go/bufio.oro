@@ -26,8 +26,8 @@
 //
 //   THE BOUND. A token is under MaxScanTokenSize bytes: a line of 65,536 or
 //   more fills the buffer before its LF is seen, and Scan stops with
-//   ErrTooLong. So a program's line is at most 65,535 bytes, a fact of this
-//   file as long as it does not declare Scanner.Buffer, which moves the bound.
+//   ErrTooLong. So a program's line is at most 65,535 bytes, until BufferOf moves
+//   the bound.
 //   cmd/build's TestLinesFoldsTheLineSplit runs both sides of it: a token of
 //   65,535 bytes is read and one of 65,536 ends the scan.
 //
@@ -67,8 +67,8 @@
 //   - a SplitFunc of the program's own: a function the host keeps and calls at
 //     every later Scan, which waits on P4's `kept`. The four the package gives are
 //     declared, constants of SplitFunc (golibseq-2026-11-29).
-//   - Scanner.Buffer: scratch the host may overwrite (cause J), and it would
-//     make the bound above false.
+//   - Scanner.Buffer on a buffer of the program's: the Scanner keeps it and writes it at every later Scan, memory lent past the call. BufferOf is Buffer on one the
+//     host makes, which is what moves the bound.
 //
 // THE REST OF THE READER AND THE WRITER (golib-2026-11-28). Buffered is the
 // count of bytes read from the stream and not yet consumed, Size the buffer's
@@ -137,6 +137,8 @@ module go/bufio {
         // The split function, until the next Split; it panics if called after
         // scanning has begun, so a program states it right after NewScanner.
         pub fn Split(self ∈ Scanner, split ∈ SplitFunc) (Scanner) { host stmt "${self}.Split(${split})" import "bufio" }
+        // Buffer on a new one of size bytes, grown up to max, so a token is under max(size, max) bytes; it panics if called after scanning has begun
+        pub fn BufferOf(self ∈ Scanner, size ∈ 0..2^31-1, max ∈ Word) (Scanner) { host stmt "${self}.Buffer(make([]byte, 0, ${size}), ${max})" import "bufio" }
         // The token as a new string of its bytes. Any bytes: a line of a file is
         // not text until it is decoded (ADR 0030).
         pub fn Text(self ∈ Scanner) (bytestring) { host expr "${self}.Text()" import "bufio" }

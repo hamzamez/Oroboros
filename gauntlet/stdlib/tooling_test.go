@@ -1520,6 +1520,8 @@ var handDeclared = []handEntry{
 		"go/strconv.IntSize":       "an ideal constant of the platform's, which the survey does not generate",
 		"go/strconv.ErrSyntax":     "a package VARIABLE; the survey generates functions, methods and constants",
 		"go/strconv.ErrRange":      "a package VARIABLE; the survey generates functions, methods and constants",
+		"go/strconv.FormatComplex": "Go's complex128, opaque here (builtin.oro), which the survey does not declare; TestIqSumsComplexNumbers runs it",
+		"go/strconv.ParseComplex":  "Go's complex128, opaque here (builtin.oro), which the survey does not declare; TestIqSumsComplexNumbers runs it",
 		"go/strconv/NumError.Err":  "a field read, the struct's projection; the survey generates its literal, not its projections",
 		"go/strconv/NumError.Func": "a field read, the struct's projection; the survey generates its literal, not its projections",
 		"go/strconv/NumError.Num":  "a field read, the struct's projection; the survey generates its literal, not its projections",
@@ -1566,7 +1568,10 @@ var handDeclared = []handEntry{
 		"go/encoding/json/Decoder.Decode": "a function over Go's `any`, which the survey does not generate",
 		"go/encoding/json.NumberOf":       "the conversion json.Number(s), a named string type's, which the survey does not generate",
 	}, nil, nil},
-	{"go", "targets/go", "mime.oro", []string{"go/mime", "go/mime/WordEncoder", "go/mime/WordDecoder"}, nil, true, map[string]string{
+	{"go", "targets/go", "mime.oro", []string{"go/mime", "go/mime/Params", "go/mime/WordEncoder", "go/mime/WordDecoder"}, nil, true, map[string]string{
+		"go/mime.FormatMediaType": "its parameters Go's map[string]string, which the survey does not declare; Go compiles it at the header's types (TestTheTextPackagesTemplatesAreGo)",
+		"go/mime.ParseMediaType":  "its parameters Go's map[string]string, which the survey does not declare; Go compiles it at the header's types (TestTheTextPackagesTemplatesAreGo)",
+		"go/mime/Params":          "Go's map[string]string, a type the package has no name for",
 		"go/mime.QEncoder":        "the WordEncoder value QEncoding, read as an encoder, where BEncoding and QEncoding are declared as the bytes they are",
 		"go/mime.BEncoder":        "the WordEncoder value BEncoding, read as an encoder, where BEncoding and QEncoding are declared as the bytes they are",
 		"go/mime/WordDecoder.new": "the zero decoder, new(mime.WordDecoder): the survey writes a literal with its function field",
@@ -1667,12 +1672,13 @@ var handDeclared = []handEntry{
 		"go/image/color/RGBA64.A":  "a field read, the struct's projection; the survey generates its literal, not its projections",
 	}, []string{"go/image/color/Color", "go/image/color/Model"}, nil},
 	{"go", "targets/go", "image/png.oro", []string{"go/image/png"}, nil, true, nil, nil, nil},
-	{"go", "targets/go", "net/mail.oro", []string{"go/net/mail", "go/net/mail/Address", "go/net/mail/Message", "go/net/mail/Header"}, nil, true, map[string]string{
-		"go/net/mail.AddressOf":       "the struct literal &mail.Address{Name: n, Address: a}; the survey generates no constructor of a struct",
-		"go/net/mail/Address.Name":    "a field read, the struct's projection",
-		"go/net/mail/Address.Address": "a field read, the struct's projection",
-		"go/net/mail/Message.Header":  "a field read, the struct's projection",
-		"go/net/mail/Message.Body":    "a field read, the struct's projection",
+	{"go", "targets/go", "net/mail.oro", []string{"go/net/mail", "go/net/mail/Address", "go/net/mail/AddressParser", "go/net/mail/Message", "go/net/mail/Header"}, nil, true, map[string]string{
+		"go/net/mail/Header.MIMEHeader": aConv,
+		"go/net/mail.AddressOf":         "the struct literal &mail.Address{Name: n, Address: a}; the survey generates no constructor of a struct",
+		"go/net/mail/Address.Name":      "a field read, the struct's projection",
+		"go/net/mail/Address.Address":   "a field read, the struct's projection",
+		"go/net/mail/Message.Header":    "a field read, the struct's projection",
+		"go/net/mail/Message.Body":      "a field read, the struct's projection",
 	}, nil, nil},
 	{"go", "targets/go", "image/gif.oro", []string{"go/image/gif", "go/image/gif/GIF"}, nil, true, map[string]string{
 		"go/image/gif.OptionsOf":     "the struct literal &gif.Options{NumColors: n}; the survey generates no constructor of a struct",
@@ -1681,8 +1687,16 @@ var handDeclared = []handEntry{
 		"go/image/gif/GIF.LoopCount": "a field read, the struct's projection",
 	}, nil, nil},
 	{"go", "targets/go", "go/version.oro", []string{"go/go/version"}, nil, true, nil, nil, nil},
-	{"go", "targets/go", "text/template.oro", []string{"go/text/template"}, nil, true, nil, nil, nil},
-	{"go", "targets/go", "net/textproto.oro", []string{"go/net/textproto"}, nil, true, nil, nil, nil},
+	{"go", "targets/go", "text/template.oro", []string{"go/text/template", "go/text/template/Template", "go/text/template/ExecError"}, nil, true, map[string]string{
+		"go/text/template.IsTrue":                   "the manifest's (truth, ok bool) of an `any`, which the survey does not declare",
+		"go/text/template.FuncMapOf":                "a conversion, FuncMap(m)",
+		"go/text/template/Template.Tree":            "a field read, the struct's projection",
+		"go/text/template/Template.Execute":         "its data an `any`, which the survey does not declare",
+		"go/text/template/Template.ExecuteTemplate": "its data an `any`, which the survey does not declare",
+		"go/text/template/ExecError.Name":           "a field read, the struct's projection",
+	}, nil, nil},
+	{"go", "targets/go", "net/textproto.oro", append([]string{"go/net/textproto"}, prefixed("go/net/textproto/", "", "Reader", "Writer", "Conn", "Pipeline", "MIMEHeader", "Error", "ProtocolError")...),
+		nil, true, textprotoExempt(), nil, nil},
 	{"go", "targets/go", "image/jpeg.oro", []string{"go/image/jpeg"}, nil, true, map[string]string{
 		"go/image/jpeg.OptionsOf": "the struct literal &jpeg.Options{Quality: q}; the survey generates no constructor of a struct",
 	}, nil, nil},
@@ -1711,7 +1725,8 @@ var handDeclared = []handEntry{
 		"go/uuid.UUIDOf":     "Go's conversion uuid.UUID(b) of sixteen bytes, total where len(b) == 16; the survey generates no conversion",
 		"go/uuid/UUID.Bytes": "Go's conversion [16]byte(u), the type's underlying array; the survey generates no conversion",
 	}, nil, nil},
-	{"go", "targets/go", "mime/multipart.oro", []string{"go/mime/multipart", "go/mime/multipart/Writer", "go/mime/multipart/Reader", "go/mime/multipart/Part"}, nil, true, nil, nil, nil},
+	{"go", "targets/go", "mime/multipart.oro", append([]string{"go/mime/multipart"}, prefixed("go/mime/multipart/", "", "Writer", "Reader", "Part", "Form", "FileHeader")...), nil, true,
+		exemptOf("go/mime/multipart/", aField, "Part.Header Form.Value Form.File Form.ValueNames Form.FileNames FileHeader.Filename FileHeader.Header FileHeader.Size", nil), []string{"go/mime/multipart/File"}, nil},
 	{"go", "targets/go", "image/color/palette.oro", []string{"go/image/color/palette"}, nil, true, nil, nil, nil},
 	{"go", "targets/go", "crypto/mlkem.oro", []string{"go/crypto/mlkem", "go/crypto/mlkem/DecapsulationKey768", "go/crypto/mlkem/EncapsulationKey768", "go/crypto/mlkem/DecapsulationKey1024", "go/crypto/mlkem/EncapsulationKey1024"}, nil, true, nil, nil, nil},
 	{"go", "targets/go", "crypto/elliptic.oro", []string{"go/crypto/elliptic", "go/crypto/elliptic/Curve", "go/crypto/elliptic/CurveParams"}, nil, true, map[string]string{
@@ -1847,7 +1862,7 @@ var handDeclared = []handEntry{
 			"go/strings.TrimRightFunc": "a callback during the call (ADR 0143): the survey generates no function-typed parameter",
 			"go/strings.FieldsFunc":    "a callback during the call (ADR 0143): the survey generates no function-typed parameter",
 		}, nil, nil},
-	{"go", "targets/go", "fmt.oro", nil, nil, true, nil, []string{"go/fmt/Stringer"}, []string{"go/fmt"}},
+	{"go", "targets/go", "fmt.oro", nil, nil, true, nil, []string{"go/fmt/Stringer", "go/fmt/GoStringer", "go/fmt/Formatter", "go/fmt/Scanner", "go/fmt/State", "go/fmt/ScanState"}, []string{"go/fmt"}},
 	{"go", "targets/go", "io.oro", []string{"go/io", "go/io/PipeReader", "go/io/PipeWriter", "go/io/SectionReader", "go/io/OffsetWriter", "go/io/LimitedReader"},
 		nil, true, map[string]string{
 			"go/io.EOF":              "a package VARIABLE; the survey generates functions, methods and constants",
@@ -1902,7 +1917,7 @@ var handDeclared = []handEntry{
 	}, nil, nil},
 	// PROGRAM FIRST (examples/os/wc.oro): a word count's predicate, χ of
 	// Unicode's White_Space, the second package of K with a file.
-	{"go", "targets/go", "unicode.oro", []string{"go/unicode", "go/unicode/SpecialCase"}, unicodeMistakes, true, nil, nil, nil},
+	{"go", "targets/go", "unicode.oro", append([]string{"go/unicode"}, prefixed("go/unicode/", "", "SpecialCase", "Range16", "Range32", "CaseRange", "RangeTable", "Tables", "Aliases")...), unicodeMistakes, true, unicodeExempt(), nil, nil},
 	// PROGRAM FIRST (observer-2026-10-21): what examples/lines/shape.oro's
 	// segments are built on. The segments themselves are checked against these by
 	// TestASegmentIsItsFunctionRestricted.
@@ -1919,7 +1934,9 @@ var handDeclared = []handEntry{
 	// PROGRAM FIRST (bufio-2026-10-01): what examples/lines/lines.oro calls,
 	// and Writer.Write, which the io.Writer edge demands.
 	{"go", "targets/go", "bufio.oro", []string{"go/bufio", "go/bufio/Scanner", "go/bufio/Writer", "go/bufio/Reader", "go/bufio/ReadWriter"},
-		bufioMistakes, true, nil, nil, nil},
+		bufioMistakes, true, map[string]string{
+			"go/bufio/Scanner.BufferOf": "Scanner.Buffer on a buffer the host makes, make([]byte, 0, size): one of the program's is kept past the call",
+		}, nil, nil},
 	// PROGRAM FIRST (shape-2026-10-21): what examples/lines/shape.oro calls.
 	{"go", "targets/go", "bufio.oro", []string{"go/bufio/Reader"}, bufioReaderMistakes, true, nil, nil, nil},
 }
@@ -3145,7 +3162,7 @@ func goToHand(t string) string {
 		return "int 0 65535"
 	case "uint32":
 		return "int 0 4294967295"
-	case "uint64":
+	case "uint64", "uint": // the survey spells uint so too, 0..2^64-1
 		return "int 0 18446744073709551615"
 	case "int64":
 		return "int -9223372036854775808 9223372036854775807"

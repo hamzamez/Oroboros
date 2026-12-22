@@ -1,0 +1,98 @@
+// mixed < TEXT: THE WORDS WRITTEN IN TWO SCRIPTS AT ONCE, each with its line and its scripts.
+//
+//   3   pаypal   Latin, Cyrillic
+//
+// The `а` there is U+0430, and no eye tells it from the letter it is not: a name, a link or an address made so is somebody else's. A word is a run of letters, marks and digits.
+//
+// A PROGRAM THAT NEEDS A PACKAGE: Go's unicode (targets/go/unicode.oro). The scripts are a family of disjoint sets of characters, Scripts, so a letter has one, and a word the set of its
+// letters'. Common and Inherited, the characters many scripts share, count for none; and the scripts one language is written in at once, Japanese's, Korean's and Chinese's,
+// for one, as UTS #39 §5.1 has it.
+//
+// Status 0 where there is none, 1 where there is one, 2 where the text cannot be read.
+use go
+use go/os as gos
+use go/io
+use go/bufio
+use go/bufio/Reader
+use go/bufio/Writer
+use go/fmt
+use go/strings
+use go/unicode
+use go/unicode/Tables
+use go/unicode/utf8
+use result
+
+most = 2^40 // more lines than any text has, and more names than there are
+
+fn fail(e) (2..2) { ignore(fmt.Fprintln(gos.Stderr(), "mixed:", e)); 2 }
+
+fn part(r) { unicode.IsLetter(r) || unicode.IsMark(r) || unicode.IsDigit(r) }
+
+// where name is in names, -1 where it is not
+fn index(names, name) (-1..2^40) { loop i = 0 { i >= len(names) || i >= most -> -1; go.`==`(names[i], name) -> i; else -> again(i + 1) } }
+
+// the script that names[i] is counted for, -1 for one of characters that many scripts share: the ones Japanese, Korean and Chinese are written in at once are Han
+fn counted(names, i) (-1..2^40) {
+    name = names[i]
+    if go.`==`(name, "Common") || go.`==`(name, "Inherited") { -1 } else {
+        index(names, if go.`==`(name, "Hiragana") || go.`==`(name, "Katakana") || go.`==`(name, "Hangul") || go.`==`(name, "Bopomofo") { "Han" } else { name })
+    }
+}
+
+// the script the character r is counted for, -1 for none
+fn script(sets, family, r) (-1..2^40) {
+    loop i = 0 { i >= len(sets) || i >= len(family) -> -1; else -> if unicode.Is(sets[i], r) { family[i] } else { again(i + 1) } }
+}
+
+// the scripts of the word's characters, each once in the order they come, joined; and how many
+fn scripts(names, sets, family, word) (go.bytestring × 0..2^40) {
+    b = go.bytes_of_string(word)
+    var seen := array { false : _ ∈ 0..len(names) - 1 }
+    loop k = 0, said = "", n = 0 {
+        k >= len(b) || n >= most -> (said, n)
+        else -> {
+            (r, size) = utf8.DecodeRune(b[k:len(b)])
+            s = script(sets, family, r)
+            if s < 0 || s >= len(names) || s >= len(seen) || seen[s] { again(k + size, said, n) } else {
+                seen[s] := true
+                again(k + size, if n == 0 { names[s] } else { fmt.Sprintf("%s, %s", said, names[s]) }, n + 1)
+            }
+        }
+    }
+}
+
+// the mixed words of a line, written: whether there is one
+fn line(out, names, sets, family, text, at) (Bool) {
+    words = strings.FieldsFunc(text, fn(c) { !part(c) })
+    loop i = 0, any = false {
+        i >= len(words) -> any
+        else -> {
+            word = words[i]
+            if utf8.RuneCountInString(word) == len(go.bytes_of_string(word)) { again(i + 1, any) } else {
+                (said, n) = scripts(names, sets, family, word)
+                if n > 1 { ignore(fmt.Fprintf(out, "%d\t%s\t%s\n", at, word, said)); again(i + 1, true) } else { again(i + 1, any) }
+            }
+        }
+    }
+}
+
+export fn main() {
+    all = unicode.Scripts()
+    names = Tables.Names(all)
+    sets = array { case Tables.At(all, names[i]) { 'some(t) -> t; 'none -> unicode.Common() } : i ∈ 0..len(names) - 1 }
+    family = array { counted(names, i) : i ∈ 0..len(names) - 1 }
+    r = bufio.NewReader(gos.Stdin())
+    out = bufio.NewWriter(gos.Stdout())
+    status = loop n = 1, any = false {
+        n >= most -> fail("a text of 2^40 lines")
+        else -> {
+            (text, e) = Reader.ReadString(r, 10)
+            found = line(out, names, sets, family, text, n)
+            case e {
+                result.'ok(u) -> again(n + 1, any || found)
+                result.'err(x) -> if !go.`==`(x, io.EOF()) { fail(x) } else { if any || found { 1 } else { 0 } }
+            }
+        }
+    }
+    gos.Exit(case Writer.Flush(out) { result.'err(e) -> fail(e); result.'ok(u) -> status })
+}

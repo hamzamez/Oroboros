@@ -1,0 +1,109 @@
+// attach FROM TO SUBJECT FILE... < TEXT: A MAIL MESSAGE OF A TEXT AND FILES, on standard output, for sendmail or a file.
+//
+//   attach 'Ana Ruiz <ana@x.org>' bob@y.org 'The plans' plan.pdf photo.jpg < note.txt | sendmail -t
+//
+// A PROGRAM THAT NEEDS A PACKAGE: Go's mime/multipart, mime and net/mail (targets/go). It writes what `parts` reads: a word of parts under a random boundary, the first the text in
+// quoted-printable, each file after it in base64, in lines of 76, so every byte of the message is ASCII and no line passes the 998 of RFC 5322. A header holds what the arguments say
+// and never a line of theirs: an address is parsed and written back, and a subject or a file's name that is not plain ASCII is encoded (RFC 2047, RFC 2231).
+//
+// A file's type is application/octet-stream: a type read from its name is the reader's to choose, from the machine it is read on.
+//
+// Status 0; 1 for an address that is none or a file that cannot be read, said on standard error, the message cut there; 2 for fewer than three arguments.
+use go
+use go/os as gos
+use go/os/File
+use go/io
+use go/bufio
+use go/bufio/Writer
+use go/encoding/base64
+use go/encoding/base64/Encoding
+use go/fmt
+use go/mime
+use go/mime/Params
+use go/mime/WordEncoder
+use go/mime/multipart
+use go/mime/multipart/Writer as Parts
+use go/mime/quotedprintable
+use go/mime/quotedprintable/Writer as Quoted
+use go/net/mail
+use go/net/mail/Address
+use go/net/textproto/MIMEHeader
+use go/path/filepath
+use go/time
+use go/time/Time
+use result
+
+// a media type or a disposition with one parameter
+fn typed(t, name, value) { p = Params.new(); Params.Put(p, name, value); mime.FormatMediaType(t, p) }
+
+// a part's header: its type, its encoding and what it is for
+fn header(t, encoding, disposition) {
+    h = MIMEHeader.new()
+    MIMEHeader.Set(h, "Content-Type", t)
+    MIMEHeader.Set(h, "Content-Transfer-Encoding", encoding)
+    MIMEHeader.Set(h, "Content-Disposition", disposition)
+    h
+}
+
+// r's bytes in base64, 57 of them a line, so each line but the last is a word with no padding and the lines are the encoding of the whole. A write that fails is the
+// buffered writer's to keep, and the last Flush's to say
+fn encoded(w ∈ io.Writer, r ∈ io.Reader) (result.Result((), error)) {
+    var piece := array { 0 : _ ∈ 0..56 }
+    loop more = true {
+        !more -> result.'ok(())
+        else -> {
+            (n, e) = io.ReadFull(r, piece)
+            if n > 0 { ignore(fmt.Fprintf(w, "%s\r\n", Encoding.EncodeToString(base64.StdEncoding(), piece[0:n]))) } else { () }
+            case e {
+                result.'ok(u) -> again(true)
+                result.'err(x) -> if go.`==`(x, io.EOF()) || go.`==`(x, io.ErrUnexpectedEOF()) { again(false) } else { result.'err(x) }
+            }
+        }
+    }
+}
+
+// the file at path as the next part
+fn attached(parts, path) (result.Result((), error)) {
+    try result.'ok(f) = gos.Open(path), result.'ok(w) = Parts.CreatePart(parts, header("application/octet-stream", "base64", typed("attachment", "filename", filepath.Base(path)))) {
+        done = encoded(w, f)
+        ignore(File.Close(f))
+        done
+    }
+}
+
+// the text r as the next part
+fn written(parts, r) (result.Result((), error)) {
+    try result.'ok(w) = Parts.CreatePart(parts, header("text/plain; charset=utf-8", "quoted-printable", "inline")) {
+        q = quotedprintable.NewWriter(w)
+        (n, copied) = io.Copy(q, r)
+        try result.'ok(u) = copied { Quoted.Close(q) }
+    }
+}
+
+// the message, the two addresses read before a byte of it is written
+fn message(out, av) (result.Result((), error)) {
+    try result.'ok(from) = mail.ParseAddress(av[1]), result.'ok(to) = mail.ParseAddress(av[2]) {
+        parts = multipart.NewWriter(out)
+        ignore(fmt.Fprintf(out, "From: %s\r\nTo: %s\r\nSubject: %s\r\nDate: %s\r\nMIME-Version: 1.0\r\nContent-Type: %s\r\n\r\n", Address.String(from), Address.String(to),
+            WordEncoder.Encode(mime.QEncoder(), "utf-8", av[3]), Time.Format(time.Now(), time.RFC1123Z()), typed("multipart/mixed", "boundary", Parts.Boundary(parts))))
+        try result.'ok(u) = written(parts, gos.Stdin()) {
+            loop i = 4 {
+                i >= len(av) -> Parts.Close(parts)
+                else -> case attached(parts, av[i]) { result.'err(e) -> result.'err(e); result.'ok(u) -> again(i + 1) }
+            }
+        }
+    }
+}
+
+export fn main() {
+    av = gos.Args()
+    gos.Exit(if len(av) < 4 { ignore(fmt.Fprintln(gos.Stderr(), "usage: attach FROM TO SUBJECT FILE... < TEXT")); 2 } else {
+        out = bufio.NewWriter(gos.Stdout())
+        said = message(out, av)
+        flushed = Writer.Flush(out)
+        case (case said { result.'err(e) -> { ignore(flushed); result.'err(e) }; result.'ok(u) -> flushed }) {
+            result.'err(e) -> { ignore(fmt.Fprintln(gos.Stderr(), "attach:", e)); 1 }
+            result.'ok(u) -> 0
+        }
+    })
+}

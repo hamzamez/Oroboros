@@ -1,0 +1,272 @@
+// text/template/parse, DECLARED BY HAND. Read off src/text/template/parse/{node,parse}.go in the Go 1.27 toolchain.
+//
+// THE ALGEBRA. A template's text is a word of the free monoid on its actions and its plain text, with `if`, `range`, `with` and `define` as brackets, and a TREE is that
+// word's syntax tree: a sum of 20 constructors, the nodes. TYPE names a node's constructor, and `go.as(parse.Node, parse.FieldNode)` is the projection onto one,
+// Go's type assertion. Under each constructor's module are its parts, the product it holds.
+//   - STRING is the printer, a homomorphism into (B*, ·): a list prints its elements' texts, in order. Parsing what it prints gives the tree again but for what the
+//     text did not keep: the spaces a `{{-` trims, and the comments, which are kept only in the mode that asks.
+//   - COPY is a deep copy, whose String is the node's. POSITION is the byte of the text the node begins at, and ERRORCONTEXT(n) its name:line:byte and its String.
+//   - An IfNode, a RangeNode and a WithNode are one product, a BRANCH: a pipeline, what is done where it holds, and what where it does not, which may be absent.
+//   - A PIPELINE is (the variables it declares or assigns, its commands), a COMMAND a word of operands, and an operand a node: so the tree's depth is the parentheses' and the
+//     branches'.
+//   - PARSE(name, text, left, right, funcs) is a sum: the map from each template's name to its tree, one for each `define` and one for the name, or the first error. A
+//     function a template calls must be a key of one of funcs, whatever its value: the values are not looked at but for nil. The mode SkipFuncCheck asks for none.
+//
+// A LIST that is not there, a tree's Root before it is parsed or a branch's `else`, is Go's nil and here the absent point.
+//
+// WHAT IS PURE. A node is built by the parser and read after: each read is of the node as it is. SetPos, SetTree, SetMode, Add and Parse change the node or the tree
+// they are given, and what shares it.
+//
+// WHAT IS NOT DECLARED: a node's literal, &parse.IfNode{…}. A node made by hand has no tree, an unexported field, and its String or its Copy is Go's nil dereference for a
+// comment, an action, a branch and a list; a program makes a node by parsing its text. NewIdentifier is the package's own constructor, and is declared.
+module go/text/template/parse {
+    use result
+    pub set Tree = host "*parse.Tree"
+    pub set Trees = host "map[string]*parse.Tree"
+    pub set Node = host "parse.Node"
+    pub set BranchNode = host "*parse.BranchNode"
+    pub set TextNode = host "*parse.TextNode"
+    pub set ActionNode = host "*parse.ActionNode"
+    pub set BoolNode = host "*parse.BoolNode"
+    pub set ChainNode = host "*parse.ChainNode"
+    pub set CommandNode = host "*parse.CommandNode"
+    pub set DotNode = host "*parse.DotNode"
+    pub set FieldNode = host "*parse.FieldNode"
+    pub set IdentifierNode = host "*parse.IdentifierNode"
+    pub set IfNode = host "*parse.IfNode"
+    pub set ListNode = host "*parse.ListNode"
+    pub set NilNode = host "*parse.NilNode"
+    pub set NumberNode = host "*parse.NumberNode"
+    pub set PipeNode = host "*parse.PipeNode"
+    pub set RangeNode = host "*parse.RangeNode"
+    pub set StringNode = host "*parse.StringNode"
+    pub set TemplateNode = host "*parse.TemplateNode"
+    pub set VariableNode = host "*parse.VariableNode"
+    pub set WithNode = host "*parse.WithNode"
+    pub set CommentNode = host "*parse.CommentNode"
+    pub set BreakNode = host "*parse.BreakNode"
+    pub set ContinueNode = host "*parse.ContinueNode"
+    // a *Tree and a *ListNode that are not there are nil
+    repr Tree niche host expr "%s == nil"
+    repr ListNode niche host expr "%s == nil"
+    repr PipeNode niche host expr "%s == nil"
+
+    // a node's constructor, what Type answers
+    pub NodeText ∈ set { 0 } = host "parse.NodeText" import "text/template/parse"
+    pub NodeAction ∈ set { 1 } = host "parse.NodeAction" import "text/template/parse"
+    pub NodeBool ∈ set { 2 } = host "parse.NodeBool" import "text/template/parse"
+    pub NodeChain ∈ set { 3 } = host "parse.NodeChain" import "text/template/parse"
+    pub NodeCommand ∈ set { 4 } = host "parse.NodeCommand" import "text/template/parse"
+    pub NodeDot ∈ set { 5 } = host "parse.NodeDot" import "text/template/parse"
+    pub NodeField ∈ set { 8 } = host "parse.NodeField" import "text/template/parse"
+    pub NodeIdentifier ∈ set { 9 } = host "parse.NodeIdentifier" import "text/template/parse"
+    pub NodeIf ∈ set { 10 } = host "parse.NodeIf" import "text/template/parse"
+    pub NodeList ∈ set { 11 } = host "parse.NodeList" import "text/template/parse"
+    pub NodeNil ∈ set { 12 } = host "parse.NodeNil" import "text/template/parse"
+    pub NodeNumber ∈ set { 13 } = host "parse.NodeNumber" import "text/template/parse"
+    pub NodePipe ∈ set { 14 } = host "parse.NodePipe" import "text/template/parse"
+    pub NodeRange ∈ set { 15 } = host "parse.NodeRange" import "text/template/parse"
+    pub NodeString ∈ set { 16 } = host "parse.NodeString" import "text/template/parse"
+    pub NodeTemplate ∈ set { 17 } = host "parse.NodeTemplate" import "text/template/parse"
+    pub NodeVariable ∈ set { 18 } = host "parse.NodeVariable" import "text/template/parse"
+    pub NodeWith ∈ set { 19 } = host "parse.NodeWith" import "text/template/parse"
+    pub NodeComment ∈ set { 20 } = host "parse.NodeComment" import "text/template/parse"
+    pub NodeBreak ∈ set { 21 } = host "parse.NodeBreak" import "text/template/parse"
+    pub NodeContinue ∈ set { 22 } = host "parse.NodeContinue" import "text/template/parse"
+    // a parser's modes, a set of flags
+    pub ParseComments ∈ set { 1 } = host "parse.ParseComments" import "text/template/parse"
+    pub SkipFuncCheck ∈ set { 2 } = host "parse.SkipFuncCheck" import "text/template/parse"
+
+    pub fn New(name ∈ bytestring, funcs ∈ Array(go.Fields)) (Tree) variadic ensure funcs' == funcs { host expr "parse.New(${name}, ${funcs}...)" import "text/template/parse" }
+    pub fn Parse(name ∈ bytestring, text ∈ bytestring, leftDelim ∈ bytestring, rightDelim ∈ bytestring, funcs ∈ Array(go.Fields)) (result.Result(Trees, error)) variadic ensure funcs' == funcs && funcs' ↦ _ {
+        host expr "parse.Parse(${name}, ${text}, ${leftDelim}, ${rightDelim}, ${funcs}...)" import "text/template/parse"
+    }
+    pub fn NewIdentifier(ident ∈ bytestring) (IdentifierNode) { host expr "parse.NewIdentifier(${ident})" import "text/template/parse" }
+    // "whether this tree (node) is empty of everything but space or comments", of a node a list holds: Go panics on an operand's
+    pub fn IsEmptyTree(n ∈ Node) (Bool) pure { host expr "parse.IsEmptyTree(${n})" import "text/template/parse" }
+
+    // Go's map from a template's name to its tree
+    module Trees {
+        pub fn new() (`go/text/template/parse`.Trees) { host expr "make(map[string]*parse.Tree)" import "text/template/parse" }
+        pub fn At(self ∈ `go/text/template/parse`.Trees, name ∈ bytestring) (Option(`go/text/template/parse`.Tree)) pure { host expr "${self}[${name}]" comma_ok }
+        // the names, in increasing order
+        pub fn Names(self ∈ `go/text/template/parse`.Trees) (r ∈ Array(bytestring)) pure ensure r ↦ _ { host expr "slices.Sorted(maps.Keys(${self}))" import "maps" "slices" }
+    }
+    module Tree {
+        use result
+        pub fn Name(self ∈ `go/text/template/parse`.Tree) (bytestring) pure { host expr "${self}.Name" }
+        pub fn ParseName(self ∈ `go/text/template/parse`.Tree) (bytestring) pure { host expr "${self}.ParseName" }
+        pub fn Root(self ∈ `go/text/template/parse`.Tree) (Option(ListNode)) pure { host expr "${self}.Root" }
+        pub fn Mode(self ∈ `go/text/template/parse`.Tree) (0..2^64-1) pure { host expr "uint64(${self}.Mode)" }
+        // the field's write: the mode of the Parse after it
+        pub fn SetMode(self ∈ `go/text/template/parse`.Tree, mode ∈ 0..2^64-1) (`go/text/template/parse`.Tree) { host stmt "${self}.Mode = parse.Mode(${mode})" import "text/template/parse" }
+        pub fn Copy(self ∈ `go/text/template/parse`.Tree) (`go/text/template/parse`.Tree) { host expr "${self}.Copy()" }
+        // the text's templates added to treeSet, this tree the one of its name
+        pub fn Parse(self ∈ `go/text/template/parse`.Tree, text ∈ bytestring, leftDelim ∈ bytestring, rightDelim ∈ bytestring, treeSet ∈ Trees, funcs ∈ Array(go.Fields))
+                (result.Result(`go/text/template/parse`.Tree, error)) variadic ensure funcs' == funcs && funcs' ↦ _ {
+            host expr "${self}.Parse(${text}, ${leftDelim}, ${rightDelim}, ${treeSet}, ${funcs}...)"
+        }
+        // where a node of the tree is, name:line:byte, and its text
+        pub fn ErrorContext(self ∈ `go/text/template/parse`.Tree, n ∈ Node) (bytestring × bytestring) pure { host expr "${self}.ErrorContext(${n})" }
+    }
+
+    // ------------------------------------------------------------------- what every node has
+    module Node {
+        pub fn Type(self ∈ Node) (0..22) pure { host expr "int(${self}.Type())" }
+        pub fn String(self ∈ Node) (bytestring) pure { host expr "${self}.String()" }
+        pub fn Copy(self ∈ Node) (Node) { host expr "${self}.Copy()" }
+        pub fn Position(self ∈ Node) (0..2^63-1) pure { host expr "int(${self}.Position())" }
+    }
+    module BranchNode {
+        include `go/text/template/parse/Node`
+        // deprecated by Go, "kept for compatibility"
+        pub fn Line(self ∈ BranchNode) (0..2^63-1) pure { host expr "${self}.Line" }
+        pub fn Pipe(self ∈ BranchNode) (PipeNode) pure { host expr "${self}.Pipe" }
+        pub fn List(self ∈ BranchNode) (ListNode) pure { host expr "${self}.List" }
+        pub fn ElseList(self ∈ BranchNode) (Option(ListNode)) pure { host expr "${self}.ElseList" }
+    }
+    module TextNode {
+        include `go/text/template/parse/Node`
+        pub fn Text(self ∈ TextNode) (Array(0..255)) pure { host expr "${self}.Text" }
+    }
+    module ActionNode {
+        include `go/text/template/parse/Node`
+        // deprecated by Go, "kept for compatibility"
+        pub fn Line(self ∈ ActionNode) (0..2^63-1) pure { host expr "${self}.Line" }
+        pub fn Pipe(self ∈ ActionNode) (PipeNode) pure { host expr "${self}.Pipe" }
+    }
+    module BoolNode {
+        include `go/text/template/parse/Node`
+        pub fn True(self ∈ BoolNode) (Bool) pure { host expr "${self}.True" }
+    }
+    module ChainNode {
+        include `go/text/template/parse/Node`
+        pub fn Node(self ∈ ChainNode) (`go/text/template/parse`.Node) pure { host expr "${self}.Node" }
+        pub fn Field(self ∈ ChainNode) (Array(bytestring)) pure { host expr "${self}.Field" }
+        // the field, which begins with a period, at the chain's end; Go panics on another
+        pub fn Add(self ∈ ChainNode, field ∈ bytestring) (ChainNode) { host stmt "${self}.Add(${field})" }
+    }
+    module CommandNode {
+        include `go/text/template/parse/Node`
+        pub fn Args(self ∈ CommandNode) (Array(Node)) pure { host expr "${self}.Args" }
+    }
+    module DotNode {
+        include `go/text/template/parse/Node`
+    }
+    module FieldNode {
+        include `go/text/template/parse/Node`
+        pub fn Ident(self ∈ FieldNode) (Array(bytestring)) pure { host expr "${self}.Ident" }
+    }
+    module IdentifierNode {
+        include `go/text/template/parse/Node`
+        pub fn Ident(self ∈ IdentifierNode) (bytestring) pure { host expr "${self}.Ident" }
+        pub fn SetPos(self ∈ IdentifierNode, pos ∈ Word) (IdentifierNode) { host expr "${self}.SetPos(parse.Pos(${pos}))" import "text/template/parse" }
+        pub fn SetTree(self ∈ IdentifierNode, t ∈ `go/text/template/parse`.Tree) (IdentifierNode) { host expr "${self}.SetTree(${t})" }
+    }
+    module IfNode {
+        include `go/text/template/parse/Node`
+        // deprecated by Go, "kept for compatibility"
+        pub fn Line(self ∈ IfNode) (0..2^63-1) pure { host expr "${self}.Line" }
+        pub fn Pipe(self ∈ IfNode) (PipeNode) pure { host expr "${self}.Pipe" }
+        pub fn List(self ∈ IfNode) (ListNode) pure { host expr "${self}.List" }
+        pub fn ElseList(self ∈ IfNode) (Option(ListNode)) pure { host expr "${self}.ElseList" }
+    }
+    module ListNode {
+        include `go/text/template/parse/Node`
+        pub fn Nodes(self ∈ ListNode) (Array(Node)) pure { host expr "${self}.Nodes" }
+        pub fn CopyList(self ∈ ListNode) (ListNode) { host expr "${self}.CopyList()" }
+    }
+    module NilNode {
+        include `go/text/template/parse/Node`
+    }
+    module NumberNode {
+        include `go/text/template/parse/Node`
+        pub fn IsInt(self ∈ NumberNode) (Bool) pure { host expr "${self}.IsInt" }
+        pub fn IsUint(self ∈ NumberNode) (Bool) pure { host expr "${self}.IsUint" }
+        pub fn IsFloat(self ∈ NumberNode) (Bool) pure { host expr "${self}.IsFloat" }
+        pub fn IsComplex(self ∈ NumberNode) (Bool) pure { host expr "${self}.IsComplex" }
+        pub fn Int64(self ∈ NumberNode) (-2^63..2^63-1) pure { host expr "${self}.Int64" }
+        pub fn Uint64(self ∈ NumberNode) (0..2^64-1) pure { host expr "${self}.Uint64" }
+        pub fn Float64(self ∈ NumberNode) (F64) pure { host expr "${self}.Float64" }
+        pub fn Complex128(self ∈ NumberNode) (go.complex128) pure { host expr "${self}.Complex128" }
+        pub fn Text(self ∈ NumberNode) (bytestring) pure { host expr "${self}.Text" }
+    }
+    module PipeNode {
+        include `go/text/template/parse/Node`
+        // deprecated by Go, "kept for compatibility"
+        pub fn Line(self ∈ PipeNode) (0..2^63-1) pure { host expr "${self}.Line" }
+        pub fn IsAssign(self ∈ PipeNode) (Bool) pure { host expr "${self}.IsAssign" }
+        pub fn Decl(self ∈ PipeNode) (Array(VariableNode)) pure { host expr "${self}.Decl" }
+        pub fn Cmds(self ∈ PipeNode) (Array(CommandNode)) pure { host expr "${self}.Cmds" }
+        pub fn CopyPipe(self ∈ PipeNode) (PipeNode) { host expr "${self}.CopyPipe()" }
+    }
+    module RangeNode {
+        include `go/text/template/parse/Node`
+        // deprecated by Go, "kept for compatibility"
+        pub fn Line(self ∈ RangeNode) (0..2^63-1) pure { host expr "${self}.Line" }
+        pub fn Pipe(self ∈ RangeNode) (PipeNode) pure { host expr "${self}.Pipe" }
+        pub fn List(self ∈ RangeNode) (ListNode) pure { host expr "${self}.List" }
+        pub fn ElseList(self ∈ RangeNode) (Option(ListNode)) pure { host expr "${self}.ElseList" }
+    }
+    module StringNode {
+        include `go/text/template/parse/Node`
+        pub fn Quoted(self ∈ StringNode) (bytestring) pure { host expr "${self}.Quoted" }
+        pub fn Text(self ∈ StringNode) (bytestring) pure { host expr "${self}.Text" }
+    }
+    module TemplateNode {
+        include `go/text/template/parse/Node`
+        // deprecated by Go, "kept for compatibility"
+        pub fn Line(self ∈ TemplateNode) (0..2^63-1) pure { host expr "${self}.Line" }
+        pub fn Name(self ∈ TemplateNode) (bytestring) pure { host expr "${self}.Name" }
+        pub fn Pipe(self ∈ TemplateNode) (Option(PipeNode)) pure { host expr "${self}.Pipe" }
+    }
+    module VariableNode {
+        include `go/text/template/parse/Node`
+        pub fn Ident(self ∈ VariableNode) (Array(bytestring)) pure { host expr "${self}.Ident" }
+    }
+    module WithNode {
+        include `go/text/template/parse/Node`
+        // deprecated by Go, "kept for compatibility"
+        pub fn Line(self ∈ WithNode) (0..2^63-1) pure { host expr "${self}.Line" }
+        pub fn Pipe(self ∈ WithNode) (PipeNode) pure { host expr "${self}.Pipe" }
+        pub fn List(self ∈ WithNode) (ListNode) pure { host expr "${self}.List" }
+        pub fn ElseList(self ∈ WithNode) (Option(ListNode)) pure { host expr "${self}.ElseList" }
+    }
+    module CommentNode {
+        include `go/text/template/parse/Node`
+        pub fn Text(self ∈ CommentNode) (bytestring) pure { host expr "${self}.Text" }
+    }
+    module BreakNode {
+        include `go/text/template/parse/Node`
+        // deprecated by Go, "kept for compatibility"
+        pub fn Line(self ∈ BreakNode) (0..2^63-1) pure { host expr "${self}.Line" }
+    }
+    module ContinueNode {
+        include `go/text/template/parse/Node`
+        // deprecated by Go, "kept for compatibility"
+        pub fn Line(self ∈ ContinueNode) (0..2^63-1) pure { host expr "${self}.Line" }
+    }
+
+    axiom BranchNode ⊆ Node
+    axiom TextNode ⊆ Node
+    axiom ActionNode ⊆ Node
+    axiom BoolNode ⊆ Node
+    axiom ChainNode ⊆ Node
+    axiom CommandNode ⊆ Node
+    axiom DotNode ⊆ Node
+    axiom FieldNode ⊆ Node
+    axiom IdentifierNode ⊆ Node
+    axiom IfNode ⊆ Node
+    axiom ListNode ⊆ Node
+    axiom NilNode ⊆ Node
+    axiom NumberNode ⊆ Node
+    axiom PipeNode ⊆ Node
+    axiom RangeNode ⊆ Node
+    axiom StringNode ⊆ Node
+    axiom TemplateNode ⊆ Node
+    axiom VariableNode ⊆ Node
+    axiom WithNode ⊆ Node
+    axiom CommentNode ⊆ Node
+    axiom BreakNode ⊆ Node
+    axiom ContinueNode ⊆ Node
+}

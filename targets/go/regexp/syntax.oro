@@ -1,0 +1,158 @@
+// regexp/syntax, DECLARED BY HAND. Read off src/regexp/syntax/{parse,regexp,simplify,compile,prog,op_string}.go in the Go 1.27 toolchain: what a pattern is, for a program that asks
+// something of patterns and not of texts.
+//
+// THE ALGEBRA. A PATTERN is a word of the free algebra of regular expressions, and Parse reads its text into the TREE, a node an operation (Op) over the nodes under it:
+// the unit and the zero (OpEmptyMatch, OpNoMatch), a literal and a class of characters, the empty matches that ask where they are (^, $, \b), the star and its kin, the product
+// (OpConcat) and the sum (OpAlternate). String is a section of Parse up to the tree's equality: Parse ∘ String gives an Equal tree. SIMPLIFY is an endomorphism that keeps the language and
+// writes x{n,m} without a count. COMPILE is Thompson's construction: a graph whose vertices are instructions, `Out` and, for a choice, `Arg` its edges, an instruction that reads a
+// character an edge of weight 1 and every other of weight 0, so a match is a path from Start to InstMatch.
+//
+// AN INTEGER FOR EACH ENUMERATION: Op 1 to 19, InstOp 0 to 10, and Flags and EmptyOp the words over 10 and 6 bits, whose union is `|`.
+//
+// NOTHING HERE CHANGES A TREE OR A PROGRAM, so every reading is pure and every table a window on the host's own.
+//
+// Go PANICS where MatchEmptyWidth is asked of an instruction whose Arg is no single condition: it is asked of an InstEmptyWidth alone.
+//
+// WHAT IS NOT DECLARED: the struct literals Regexp, Inst, Prog, and Regexp's Sub0 and Rune0, storage for a short Sub and Rune: a program that makes a pattern writes its text.
+module go/regexp/syntax {
+    use result
+    pub set Regexp = host "*syntax.Regexp"
+    pub set Prog = host "*syntax.Prog"
+    pub set Inst = host "*syntax.Inst"
+    // what Parse answers of a text that is no pattern: read by errors.AsType
+    pub set Error = host "*syntax.Error"
+    pub set ErrorCode = host "syntax.ErrorCode"
+    // the number of a program's instructions, the logic's symbol: Len answers it, At owes it
+    pub spec insts(p ∈ Prog) (0..2^32-1)
+    // that a tree holds no counted repetition: Simplify answers it, Compile owes it
+    pub spec simple(re ∈ `go/regexp/syntax`.Regexp) (Bool)
+
+    // Flags: how a text is read, and in a tree how a node was
+    pub FoldCase ∈ set { 1 } = host "int(syntax.FoldCase)" import "regexp/syntax"
+    pub Literal ∈ set { 2 } = host "int(syntax.Literal)" import "regexp/syntax"
+    pub ClassNL ∈ set { 4 } = host "int(syntax.ClassNL)" import "regexp/syntax"
+    pub DotNL ∈ set { 8 } = host "int(syntax.DotNL)" import "regexp/syntax"
+    pub OneLine ∈ set { 16 } = host "int(syntax.OneLine)" import "regexp/syntax"
+    pub NonGreedy ∈ set { 32 } = host "int(syntax.NonGreedy)" import "regexp/syntax"
+    pub PerlX ∈ set { 64 } = host "int(syntax.PerlX)" import "regexp/syntax"
+    pub UnicodeGroups ∈ set { 128 } = host "int(syntax.UnicodeGroups)" import "regexp/syntax"
+    pub WasDollar ∈ set { 256 } = host "int(syntax.WasDollar)" import "regexp/syntax"
+    pub Simple ∈ set { 512 } = host "int(syntax.Simple)" import "regexp/syntax"
+    pub MatchNL ∈ set { 12 } = host "int(syntax.MatchNL)" import "regexp/syntax"
+    pub Perl ∈ set { 212 } = host "int(syntax.Perl)" import "regexp/syntax"
+    pub POSIX ∈ set { 0 } = host "int(syntax.POSIX)" import "regexp/syntax"
+    // Op: a node's operation
+    pub OpNoMatch ∈ set { 1 } = host "int(syntax.OpNoMatch)" import "regexp/syntax"
+    pub OpEmptyMatch ∈ set { 2 } = host "int(syntax.OpEmptyMatch)" import "regexp/syntax"
+    pub OpLiteral ∈ set { 3 } = host "int(syntax.OpLiteral)" import "regexp/syntax"
+    pub OpCharClass ∈ set { 4 } = host "int(syntax.OpCharClass)" import "regexp/syntax"
+    pub OpAnyCharNotNL ∈ set { 5 } = host "int(syntax.OpAnyCharNotNL)" import "regexp/syntax"
+    pub OpAnyChar ∈ set { 6 } = host "int(syntax.OpAnyChar)" import "regexp/syntax"
+    pub OpBeginLine ∈ set { 7 } = host "int(syntax.OpBeginLine)" import "regexp/syntax"
+    pub OpEndLine ∈ set { 8 } = host "int(syntax.OpEndLine)" import "regexp/syntax"
+    pub OpBeginText ∈ set { 9 } = host "int(syntax.OpBeginText)" import "regexp/syntax"
+    pub OpEndText ∈ set { 10 } = host "int(syntax.OpEndText)" import "regexp/syntax"
+    pub OpWordBoundary ∈ set { 11 } = host "int(syntax.OpWordBoundary)" import "regexp/syntax"
+    pub OpNoWordBoundary ∈ set { 12 } = host "int(syntax.OpNoWordBoundary)" import "regexp/syntax"
+    pub OpCapture ∈ set { 13 } = host "int(syntax.OpCapture)" import "regexp/syntax"
+    pub OpStar ∈ set { 14 } = host "int(syntax.OpStar)" import "regexp/syntax"
+    pub OpPlus ∈ set { 15 } = host "int(syntax.OpPlus)" import "regexp/syntax"
+    pub OpQuest ∈ set { 16 } = host "int(syntax.OpQuest)" import "regexp/syntax"
+    pub OpRepeat ∈ set { 17 } = host "int(syntax.OpRepeat)" import "regexp/syntax"
+    pub OpConcat ∈ set { 18 } = host "int(syntax.OpConcat)" import "regexp/syntax"
+    pub OpAlternate ∈ set { 19 } = host "int(syntax.OpAlternate)" import "regexp/syntax"
+    // InstOp: an instruction's
+    pub InstAlt ∈ set { 0 } = host "int(syntax.InstAlt)" import "regexp/syntax"
+    pub InstAltMatch ∈ set { 1 } = host "int(syntax.InstAltMatch)" import "regexp/syntax"
+    pub InstCapture ∈ set { 2 } = host "int(syntax.InstCapture)" import "regexp/syntax"
+    pub InstEmptyWidth ∈ set { 3 } = host "int(syntax.InstEmptyWidth)" import "regexp/syntax"
+    pub InstMatch ∈ set { 4 } = host "int(syntax.InstMatch)" import "regexp/syntax"
+    pub InstFail ∈ set { 5 } = host "int(syntax.InstFail)" import "regexp/syntax"
+    pub InstNop ∈ set { 6 } = host "int(syntax.InstNop)" import "regexp/syntax"
+    pub InstRune ∈ set { 7 } = host "int(syntax.InstRune)" import "regexp/syntax"
+    pub InstRune1 ∈ set { 8 } = host "int(syntax.InstRune1)" import "regexp/syntax"
+    pub InstRuneAny ∈ set { 9 } = host "int(syntax.InstRuneAny)" import "regexp/syntax"
+    pub InstRuneAnyNotNL ∈ set { 10 } = host "int(syntax.InstRuneAnyNotNL)" import "regexp/syntax"
+    // EmptyOp: the conditions of an empty match
+    pub EmptyBeginLine ∈ set { 1 } = host "int(syntax.EmptyBeginLine)" import "regexp/syntax"
+    pub EmptyEndLine ∈ set { 2 } = host "int(syntax.EmptyEndLine)" import "regexp/syntax"
+    pub EmptyBeginText ∈ set { 4 } = host "int(syntax.EmptyBeginText)" import "regexp/syntax"
+    pub EmptyEndText ∈ set { 8 } = host "int(syntax.EmptyEndText)" import "regexp/syntax"
+    pub EmptyWordBoundary ∈ set { 16 } = host "int(syntax.EmptyWordBoundary)" import "regexp/syntax"
+    pub EmptyNoWordBoundary ∈ set { 32 } = host "int(syntax.EmptyNoWordBoundary)" import "regexp/syntax"
+    // ErrorCode: what is wrong with a text
+    pub fn ErrInternalError() (ErrorCode) pure { host expr "syntax.ErrInternalError" import "regexp/syntax" }
+    pub fn ErrInvalidCharClass() (ErrorCode) pure { host expr "syntax.ErrInvalidCharClass" import "regexp/syntax" }
+    pub fn ErrInvalidCharRange() (ErrorCode) pure { host expr "syntax.ErrInvalidCharRange" import "regexp/syntax" }
+    pub fn ErrInvalidEscape() (ErrorCode) pure { host expr "syntax.ErrInvalidEscape" import "regexp/syntax" }
+    pub fn ErrInvalidNamedCapture() (ErrorCode) pure { host expr "syntax.ErrInvalidNamedCapture" import "regexp/syntax" }
+    pub fn ErrInvalidPerlOp() (ErrorCode) pure { host expr "syntax.ErrInvalidPerlOp" import "regexp/syntax" }
+    pub fn ErrInvalidRepeatOp() (ErrorCode) pure { host expr "syntax.ErrInvalidRepeatOp" import "regexp/syntax" }
+    pub fn ErrInvalidRepeatSize() (ErrorCode) pure { host expr "syntax.ErrInvalidRepeatSize" import "regexp/syntax" }
+    pub fn ErrInvalidUTF8() (ErrorCode) pure { host expr "syntax.ErrInvalidUTF8" import "regexp/syntax" }
+    pub fn ErrMissingBracket() (ErrorCode) pure { host expr "syntax.ErrMissingBracket" import "regexp/syntax" }
+    pub fn ErrMissingParen() (ErrorCode) pure { host expr "syntax.ErrMissingParen" import "regexp/syntax" }
+    pub fn ErrMissingRepeatArgument() (ErrorCode) pure { host expr "syntax.ErrMissingRepeatArgument" import "regexp/syntax" }
+    pub fn ErrTrailingBackslash() (ErrorCode) pure { host expr "syntax.ErrTrailingBackslash" import "regexp/syntax" }
+    pub fn ErrUnexpectedParen() (ErrorCode) pure { host expr "syntax.ErrUnexpectedParen" import "regexp/syntax" }
+    pub fn ErrNestingDepth() (ErrorCode) pure { host expr "syntax.ErrNestingDepth" import "regexp/syntax" }
+    pub fn ErrLarge() (ErrorCode) pure { host expr "syntax.ErrLarge" import "regexp/syntax" }
+
+    pub fn Parse(s ∈ bytestring, flags ∈ 0..65535) (result.Result(`go/regexp/syntax`.Regexp, error)) pure { host expr "syntax.Parse(${s}, syntax.Flags(${flags}))" import "regexp/syntax" }
+    // of a tree with no counted repetition, one that Simplify answered: Go panics on any other
+    pub fn Compile(re ∈ `go/regexp/syntax`.Regexp) (result.Result(Prog, error)) pure where simple(re) { host expr "syntax.Compile(${re})" import "regexp/syntax" }
+    pub fn IsWordChar(r ∈ int32) (Bool) pure { host expr "syntax.IsWordChar(int32(${r}))" import "regexp/syntax" }
+    // the conditions that hold between two characters, -1 for none, a text's end
+    pub fn EmptyOpContext(r1 ∈ int32, r2 ∈ int32) (0..63) pure { host expr "int(syntax.EmptyOpContext(int32(${r1}), int32(${r2})))" import "regexp/syntax" }
+
+    module Regexp {
+        pub fn Op(self ∈ `go/regexp/syntax`.Regexp) (1..19) pure { host expr "int(${self}.Op)" }
+        pub fn Flags(self ∈ `go/regexp/syntax`.Regexp) (0..65535) pure { host expr "int(${self}.Flags)" }
+        pub fn Sub(self ∈ `go/regexp/syntax`.Regexp) (Array(`go/regexp/syntax`.Regexp)) pure { host expr "${self}.Sub" }
+        // a literal's characters, or a class's ranges, each a pair of its ends
+        pub fn Rune(self ∈ `go/regexp/syntax`.Regexp) (Array(int32)) pure { host expr "${self}.Rune" }
+        // a repetition's bounds, Max -1 where it has none
+        pub fn Min(self ∈ `go/regexp/syntax`.Regexp) (Word) pure { host expr "${self}.Min" }
+        pub fn Max(self ∈ `go/regexp/syntax`.Regexp) (Word) pure { host expr "${self}.Max" }
+        // a group's number and name
+        pub fn Cap(self ∈ `go/regexp/syntax`.Regexp) (Word) pure { host expr "${self}.Cap" }
+        pub fn Name(self ∈ `go/regexp/syntax`.Regexp) (bytestring) pure { host expr "${self}.Name" }
+        pub fn CapNames(self ∈ `go/regexp/syntax`.Regexp) (r ∈ Array(bytestring)) pure ensure len(r) >= 1 { host expr "${self}.CapNames()" }
+        pub fn MaxCap(self ∈ `go/regexp/syntax`.Regexp) (0..2^63-1) pure { host expr "${self}.MaxCap()" }
+        pub fn Equal(self ∈ `go/regexp/syntax`.Regexp, y ∈ `go/regexp/syntax`.Regexp) (Bool) pure { host expr "${self}.Equal(${y})" }
+        pub fn Simplify(self ∈ `go/regexp/syntax`.Regexp) (r ∈ `go/regexp/syntax`.Regexp) pure ensure `go/regexp/syntax`.simple(r) { host expr "${self}.Simplify()" }
+        pub fn String(self ∈ `go/regexp/syntax`.Regexp) (bytestring) pure { host expr "${self}.String()" }
+    }
+    module Prog {
+        // the field Inst, by its length and its instructions
+        pub fn Len(self ∈ `go/regexp/syntax`.Prog) (r ∈ 0..2^32-1) pure ensure r == `go/regexp/syntax`.insts(self) { host expr "len(${self}.Inst)" }
+        pub fn At(self ∈ `go/regexp/syntax`.Prog, i ∈ Word) (`go/regexp/syntax`.Inst) pure where i >= 0 && i < `go/regexp/syntax`.insts(self) { host expr "&${self}.Inst[${i}]" }
+        pub fn Start(self ∈ `go/regexp/syntax`.Prog) (i ∈ 0..2^32-1) pure ensure i < `go/regexp/syntax`.insts(self) { host expr "${self}.Start" }
+        pub fn NumCap(self ∈ `go/regexp/syntax`.Prog) (0..2^63-1) pure { host expr "${self}.NumCap" }
+        // the literal every match begins with, and whether it is the match; the conditions every match begins under, 255 where there is none
+        pub fn Prefix(self ∈ `go/regexp/syntax`.Prog) (bytestring × Bool) pure { host expr "${self}.Prefix()" }
+        pub fn StartCond(self ∈ `go/regexp/syntax`.Prog) (0..255) pure { host expr "int(${self}.StartCond())" }
+        pub fn String(self ∈ `go/regexp/syntax`.Prog) (bytestring) pure { host expr "${self}.String()" }
+    }
+    module Inst {
+        pub fn Op(self ∈ `go/regexp/syntax`.Inst) (0..10) pure { host expr "int(${self}.Op)" }
+        // the next instruction, of all but InstMatch and InstFail; and a choice's second, a group's number, the conditions, or a character's flags
+        pub fn Out(self ∈ `go/regexp/syntax`.Inst) (0..2^32-1) pure { host expr "${self}.Out" }
+        pub fn Arg(self ∈ `go/regexp/syntax`.Inst) (0..2^32-1) pure { host expr "${self}.Arg" }
+        pub fn Rune(self ∈ `go/regexp/syntax`.Inst) (Array(int32)) pure { host expr "${self}.Rune" }
+        pub fn MatchRune(self ∈ `go/regexp/syntax`.Inst, r ∈ int32) (Bool) pure { host expr "${self}.MatchRune(int32(${r}))" }
+        pub fn MatchRunePos(self ∈ `go/regexp/syntax`.Inst, r ∈ int32) (-1..2^31) pure { host expr "${self}.MatchRunePos(int32(${r}))" }
+        pub fn MatchEmptyWidth(self ∈ `go/regexp/syntax`.Inst, before ∈ int32, after ∈ int32) (Bool) pure { host expr "${self}.MatchEmptyWidth(int32(${before}), int32(${after}))" }
+        pub fn String(self ∈ `go/regexp/syntax`.Inst) (bytestring) pure { host expr "${self}.String()" }
+    }
+    // the names of the enumerations' numbers
+    module Op { pub fn String(op ∈ 0..255) (bytestring) pure { host expr "syntax.Op(${op}).String()" import "regexp/syntax" } }
+    module InstOp { pub fn String(op ∈ 0..255) (bytestring) pure { host expr "syntax.InstOp(${op}).String()" import "regexp/syntax" } }
+    module ErrorCode { pub fn String(self ∈ `go/regexp/syntax`.ErrorCode) (bytestring) pure { host expr "${self}.String()" } }
+    module Error {
+        pub fn Error(self ∈ `go/regexp/syntax`.Error) (bytestring) pure { host expr "${self}.Error()" }
+        pub fn Code(self ∈ `go/regexp/syntax`.Error) (`go/regexp/syntax`.ErrorCode) pure { host expr "${self}.Code" }
+        pub fn Expr(self ∈ `go/regexp/syntax`.Error) (bytestring) pure { host expr "${self}.Expr" }
+    }
+    axiom Error ⊆ error
+}

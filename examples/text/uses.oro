@@ -1,0 +1,144 @@
+// uses TEMPLATE...: WHAT EACH TEMPLATE ASKS FOR, with its place: the fields of its data, the functions and the templates it calls.
+//
+//   page.tmpl:3:9   field      .User.Name
+//   page.tmpl:5:12  function   upper
+//   page.tmpl:9:11  template   footer
+//
+// It answers, before a template is run, what its data must hold and which functions it must be given, which the template says nowhere and its execution says one error at a time.
+//
+// A PROGRAM THAT NEEDS A PACKAGE: Go's text/template/parse (targets/go/text/template/parse.oro). A template is a tree of 20 constructors, and what it asks for is at the
+// leaves. There is no recursion here, so the walk is a loop over the nodes that wait, a stack: a node taken off is written if it is a leaf that asks, and its children are put
+// on last first, so the leaves come in the text's order. The stack's most is the tree's depth times its widest list, and a template past it is refused, not cut.
+//
+// The mode SkipFuncCheck parses a call of a function nobody has given, which is what this program is for. Status 0; 1 where a file is not read or does not parse, said on
+// standard error, the others still read; 2 for no argument.
+use go
+use go/os as gos
+use go/bufio
+use go/bufio/Writer
+use go/path/filepath
+use go/strings
+use go/text/template/parse
+use go/text/template/parse/Tree
+use go/text/template/parse/Trees
+use go/text/template/parse/Node
+use go/text/template/parse/ListNode
+use go/text/template/parse/ActionNode
+use go/text/template/parse/IfNode
+use go/text/template/parse/RangeNode
+use go/text/template/parse/WithNode
+use go/text/template/parse/PipeNode
+use go/text/template/parse/CommandNode
+use go/text/template/parse/ChainNode
+use go/text/template/parse/TemplateNode
+use go/text/template/parse/VariableNode
+use go/fmt
+use result
+
+most = 2^16
+over = 2^16 + 1 // a height past the most: the stack did not hold them
+
+fn say(what, e) { ignore(fmt.Fprintln(gos.Stderr(), "uses:", what, e)) }
+
+// the xs on the stack, the first of them on top; the stack's height after, or past `most` where they do not fit
+fn put(stack ∈ Array(parse.Node) linear, n ∈ 0..over, xs) (h ∈ 0..over) where len(stack) == most {
+    k = len(xs)
+    if n > most || k > most - n { over } else {
+        loop i = 0 invariant i <= k {
+            i >= k -> n + k
+            else -> { stack[n + i] := xs[k - 1 - i]; again(i + 1) }
+        }
+    }
+}
+
+// one thing asked for: its place, what it is and its text
+fn ask(out, t, x, what, name) {
+    (at, text) = Tree.ErrorContext(t, x)
+    ignore(text)
+    ignore(fmt.Fprintf(out, "%s\t%s\t%s\n", at, what, name))
+}
+
+// the tree t's leaves that ask, written to out: whether the stack held it
+fn asks(out, t, root) {
+    // a buffer's elements are of the set its first values are of, so the first is a Node, as a ListNode's Copy is, and not the ListNode (golib-text-2026-12-22)
+    none = ListNode.Copy(root)
+    var stack := array { none : _ ∈ 0..most - 1 }
+    loop n = 1 invariant n <= over {
+        n == 0 -> true
+        n > most -> false
+        else -> {
+            x = stack[n - 1]
+            m = n - 1
+            k = Node.Type(x)
+            again(case {
+                k == parse.NodeList -> case go.as(parse.Node, parse.ListNode)(x) { 'some(l) -> put(stack, m, ListNode.Nodes(l)); 'none -> m }
+                k == parse.NodeAction -> case go.as(parse.Node, parse.ActionNode)(x) { 'some(a) -> put(stack, m, array { ActionNode.Pipe(a) }); 'none -> m }
+                k == parse.NodeIf -> case go.as(parse.Node, parse.IfNode)(x) { 'some(b) -> branch(stack, m, IfNode.Pipe(b), IfNode.List(b), IfNode.ElseList(b)); 'none -> m }
+                k == parse.NodeRange -> case go.as(parse.Node, parse.RangeNode)(x) { 'some(b) -> branch(stack, m, RangeNode.Pipe(b), RangeNode.List(b), RangeNode.ElseList(b)); 'none -> m }
+                k == parse.NodeWith -> case go.as(parse.Node, parse.WithNode)(x) { 'some(b) -> branch(stack, m, WithNode.Pipe(b), WithNode.List(b), WithNode.ElseList(b)); 'none -> m }
+                k == parse.NodePipe -> case go.as(parse.Node, parse.PipeNode)(x) { 'some(p) -> put(stack, m, PipeNode.Cmds(p)); 'none -> m }
+                k == parse.NodeCommand -> case go.as(parse.Node, parse.CommandNode)(x) { 'some(c) -> put(stack, m, CommandNode.Args(c)); 'none -> m }
+                k == parse.NodeChain -> case go.as(parse.Node, parse.ChainNode)(x) {
+                    'some(c) -> { ask(out, t, x, "field", fmt.Sprint(".", strings.Join(ChainNode.Field(c), "."))); put(stack, m, array { ChainNode.Node(c) }) }
+                    'none -> m
+                }
+                k == parse.NodeTemplate -> case go.as(parse.Node, parse.TemplateNode)(x) {
+                    'some(c) -> {
+                        ask(out, t, x, "template", TemplateNode.Name(c))
+                        case TemplateNode.Pipe(c) { 'some(p) -> put(stack, m, array { p }); 'none -> m }
+                    }
+                    'none -> m
+                }
+                k == parse.NodeField -> { ask(out, t, x, "field", Node.String(x)); m }
+                k == parse.NodeIdentifier -> { ask(out, t, x, "function", Node.String(x)); m }
+                k == parse.NodeVariable -> case go.as(parse.Node, parse.VariableNode)(x) {
+                    'some(v) -> { if len(VariableNode.Ident(v)) > 1 { ask(out, t, x, "field", Node.String(x)) }; m }
+                    'none -> m
+                }
+                else -> m
+            })
+        }
+    }
+}
+
+fn branch(stack ∈ Array(parse.Node) linear, n ∈ 0..over, pipe, list, other) (h ∈ 0..over) where len(stack) == most {
+    a = case other { 'some(l) -> put(stack, n, array { l }); 'none -> n }
+    b = put(stack, a, array { list })
+    put(stack, b, array { pipe })
+}
+
+// the file's templates, in their names' order; 1 where it is not read
+fn file(out, path) {
+    case gos.ReadFile(path) {
+        result.'err(e) -> { say(path, e); 1 }
+        result.'ok(b) -> {
+            t = Tree.SetMode(parse.New(filepath.Base(path)), parse.SkipFuncCheck)
+            trees = Trees.new()
+            case Tree.Parse(t, go.string_of_bytes(b), "", "", trees) {
+                result.'err(e) -> { say(path, e); 1 }
+                result.'ok(u) -> {
+                    names = Trees.Names(trees)
+                    loop i = 0, bad = 0 {
+                        i >= len(names) -> bad
+                        else -> again(i + 1, case Trees.At(trees, names[i]) {
+                            'none -> bad
+                            'some(tree) -> case Tree.Root(tree) {
+                                'none -> bad
+                                'some(root) -> if asks(out, tree, root) { bad } else { say(path, "too deep"); 1 }
+                            }
+                        })
+                    }
+                }
+            }
+        }
+    }
+}
+
+export fn main() {
+    av = gos.Args()
+    gos.Exit(if len(av) < 2 { ignore(fmt.Fprintln(gos.Stderr(), "usage: uses TEMPLATE...")); 2 } else {
+        out = bufio.NewWriter(gos.Stdout())
+        bad = loop i = 1, bad = 0 { i >= len(av) -> bad; else -> again(i + 1, if file(out, av[i]) == 0 { bad } else { 1 }) }
+        case Writer.Flush(out) { result.'err(e) -> { say("standard output", e); 1 }; result.'ok(u) -> bad }
+    })
+}

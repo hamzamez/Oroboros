@@ -1,0 +1,80 @@
+// todo FILE...: THE NOTES LEFT IN A SOURCE, each comment line that says TODO, FIXME, BUG or XXX, with its place.
+//
+//   server.go:41   TODO    (ana) close the listener
+//
+// A PROGRAM THAT NEEDS A PACKAGE: Go's text/scanner (targets/go/text/scanner.oro). The source is cut into tokens as Go's own is, so a note is one where a comment holds it, and a string
+// or a character that spells one is none: "// TODO" in a literal is a token, and no search of lines tells them apart. It reads what is written as Go is: Go itself, C, Java, JavaScript.
+//
+// A note is the word at the beginning of a comment's line, after its slashes, stars and spaces, followed by no letter; the rest of the line is what it says.
+//
+// Status 0; 1 where a file cannot be read, or holds a token that does not end, said on standard error; 2 for no file.
+use go
+use go/os as gos
+use go/os/File
+use go/bufio
+use go/bufio/Writer
+use go/fmt
+use go/strings
+use go/text/scanner
+use go/text/scanner/Position
+use go/text/scanner/Scanner
+use go/unicode/utf8
+use go/unicode
+use result
+
+// what a comment's line says, without what begins a comment or ends one
+fn bare(line) { strings.TrimSuffix(strings.TrimSpace(strings.TrimLeft(strings.TrimSpace(line), "/* \t")), "*/") }
+
+// the line's note, "" where it has none, and what it says
+fn note(line) (go.bytestring × go.bytestring) {
+    s = bare(line)
+    kinds = array { "TODO", "FIXME", "BUG", "XXX" }
+    loop k = 0 {
+        k >= 4 -> ("", "")
+        else -> {
+            (rest, found) = strings.CutPrefix(s, kinds[k])
+            (r, size) = utf8.DecodeRuneInString(rest)
+            if found && !unicode.IsLetter(r) && r != 95 { (kinds[k], strings.TrimSpace(strings.TrimLeft(rest, ": "))) } else { again(k + 1) }
+        }
+    }
+}
+
+// the notes of the comment text, whose first line is the file's line at
+fn notes(out, name, text, at) {
+    lines = strings.Split(text, "\n")
+    loop k = 0 {
+        k >= len(lines) -> ()
+        else -> {
+            (kind, says) = note(lines[k])
+            if go.`==`(kind, "") { () } else { ignore(fmt.Fprintf(out, "%s:%d\t%s\t%s\n", name, at + k, kind, says)) }
+            again(k + 1)
+        }
+    }
+}
+
+// a file's notes: 1 where something in it is no token, which the Scanner has said
+fn file(out, name) (0..1) {
+    case gos.Open(name) {
+        result.'err(e) -> { ignore(fmt.Fprintln(gos.Stderr(), "todo:", e)); 1 }
+        result.'ok(f) -> {
+            s = Scanner.Init(Scanner.new(), f)
+            Scanner.SetFilename(s, name)
+            Scanner.SetMode(s, scanner.GoTokens - scanner.SkipComments)
+            loop token = Scanner.Scan(s) {
+                token == scanner.EOF -> ()
+                else -> { if token == scanner.Comment { notes(out, name, Scanner.TokenText(s), Position.Line(Scanner.Position(s))) } else { () }; again(Scanner.Scan(s)) }
+            }
+            ignore(File.Close(f))
+            if Scanner.ErrorCount(s) > 0 { 1 } else { 0 }
+        }
+    }
+}
+
+export fn main() {
+    av = gos.Args()
+    gos.Exit(if len(av) < 2 { ignore(fmt.Fprintln(gos.Stderr(), "usage: todo FILE...")); 2 } else {
+        out = bufio.NewWriter(gos.Stdout())
+        bad = loop i = 1, bad = 0 { i >= len(av) -> bad; else -> { wrong = file(out, av[i]); again(i + 1, if wrong == 1 { 1 } else { bad }) } }
+        case Writer.Flush(out) { result.'err(e) -> { ignore(fmt.Fprintln(gos.Stderr(), "todo:", e)); 1 }; result.'ok(u) -> bad }
+    })
+}

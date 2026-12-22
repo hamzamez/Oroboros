@@ -1,0 +1,36 @@
+// wide N < FILE: THE LINES LONGER THAN N CHARACTERS, each by its number and its length: what a diff or an editor chokes on, a minified script or a log's one line of JSON.
+//
+// A PROGRAM THAT NEEDS A PACKAGE: Go's bufio.Scanner with a buffer of the program's choice. A Scanner's token is under 64 KiB unless Buffer says otherwise, and the lines looked for here
+// are the ones past it: BufferOf lets one be 1 GiB, the memory growing with the longest line and no further.
+//
+// Status 0 where there is none, 1 where there is one, 2 where the file cannot be read or a line is longer yet.
+use go
+use go/os as gos
+use go/bufio
+use go/bufio/Scanner
+use go/fmt
+use go/strconv
+use go/unicode/utf8
+use result
+
+fn fail(e) (2..2) { ignore(fmt.Fprintln(gos.Stderr(), "wide:", e)); 2 }
+
+fn wide(limit) {
+    s = bufio.NewScanner(gos.Stdin())
+    Scanner.BufferOf(s, 2^16, 2^30)
+    loop at = 1, any = false {
+        at >= 2^40 -> fail("a file of 2^40 lines")
+        else -> if Scanner.Scan(s) {
+            n = utf8.RuneCount(Scanner.Bytes(s))
+            if n > limit { ignore(fmt.Printf("%d\t%d\n", at, n)); again(at + 1, true) } else { again(at + 1, any) }
+        } else { case Scanner.Err(s) { result.'err(e) -> fail(e); result.'ok(u) -> if any { 1 } else { 0 } } }
+    }
+}
+
+export fn main() {
+    av = gos.Args()
+    gos.Exit(if len(av) != 2 { fail("usage: wide N < FILE") } else {
+        (n, r) = strconv.Atoi(av[1])
+        case r { result.'err(e) -> fail(e); result.'ok(u) -> wide(n) }
+    })
+}

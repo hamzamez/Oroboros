@@ -223,7 +223,22 @@ func (a *intervals) measures(s *Stmt, cur []fact, lc *exitFacts, taken []*Region
 	n := len(body.Params)
 	// Each step aⱼ − pᵢ at each taken continue: the symbolic step against
 	// base pᵢ, met with the facts' difference there (tripRefine's reading).
-	step := func(cr *Region, i, j int) iv {
+	type edge struct {
+		cr   *Region
+		i, j int
+	}
+	known := map[edge]iv{}
+	var ask func(cr *Region, i, j int) iv
+	step := func(cr *Region, i, j int) iv { // a function of the back edge and the pair, while the facts stand: asked again for the second orientation
+		k := edge{cr, i, j}
+		d, ok := known[k]
+		if !ok {
+			d = ask(cr, i, j)
+			known[k] = d
+		}
+		return d
+	}
+	ask = func(cr *Region, i, j int) iv {
 		rec := lc.at[cr]
 		if on != nil { // an argument's value is what its name is of, and so is every other use of it
 			was := map[V]fact{}

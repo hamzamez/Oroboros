@@ -39,6 +39,9 @@ func restrictLoops(f *Func) int {
 	})
 	root := alias.root
 	le := assumedLengths(f, def, root)
+	if len(le) == 0 {
+		return 0
+	}
 	n := 0
 	var walk func(r *Region)
 	walk = func(r *Region) {
@@ -233,27 +236,31 @@ func restrictOne(f *Func, loop *Stmt, le map[[2]V]bool, root func(V) V, def map[
 	// length of an invariant table, measured in the body or before the loop: a
 	// value is immutable, so `len X` bound outside is the same term, and β
 	// binds a length where the program wrote it (ADR 0071).
-	lenOf := map[V]V{}
-	for v, d := range def {
-		if d.Op == OLen && !inside[v] && !inside[root(d.Args[0])] {
-			lenOf[v] = root(d.Args[0])
+	here := map[V]V{}
+	lenOf := func(v V) (V, bool) { // asked of a guard's operand, and never of every value: that was a loop's cost the function's size (bigcompile-2026-12-23)
+		if x, ok := here[v]; ok {
+			return x, true
 		}
+		if d := def[v]; d != nil && d.Op == OLen && !inside[v] && !inside[root(d.Args[0])] {
+			return root(d.Args[0]), true
+		}
+		return -1, false
 	}
 	param, bound, measured := V(-1), V(-1), V(-1)
 	for i := range body.Stmts {
 		s := &body.Stmts[i]
 		if s.Op == OLen && !inside[root(s.Args[0])] {
-			lenOf[s.Res[0]] = root(s.Args[0])
+			here[s.Res[0]] = root(s.Args[0])
 			continue
 		}
 		if !s.Op.IsCmp() {
 			continue
 		}
-		if x, ok := lenOf[s.Args[1]]; ok && isParam[root(s.Args[0])] {
+		if x, ok := lenOf(s.Args[1]); ok && isParam[root(s.Args[0])] {
 			param, bound, measured = root(s.Args[0]), x, s.Args[1]
 			break
 		}
-		if x, ok := lenOf[s.Args[0]]; ok && isParam[root(s.Args[1])] {
+		if x, ok := lenOf(s.Args[0]); ok && isParam[root(s.Args[1])] {
 			param, bound, measured = root(s.Args[1]), x, s.Args[0]
 			break
 		}

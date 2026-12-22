@@ -88,7 +88,7 @@ fn size_of(w ∈ go.bytestring) (Option(0..top)) {
 }
 
 // the request a line is, or none
-fn request(b ∈ Array(0..255)) {
+fn request(b ∈ Array(0..255)) (Option(Request)) {
     open = bytes.IndexByte(b, 91)   // [
     shut = bytes.IndexByte(b, 93)   // ]
     quote = bytes.IndexByte(b, 34)  // "

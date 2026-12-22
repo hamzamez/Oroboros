@@ -65,6 +65,13 @@ type Set struct {
 	on   map[*Place]int
 	from *Place
 	fs   []*presburger.Formula
+	told map[told]bool
+}
+
+// told is a fact as it was said: the formula and the one point it rests on, the zero Point where it rests on none.
+type told struct {
+	f  *presburger.Formula
+	at Point
 }
 
 // At is what is known at a point, its way the points from it outward. The way may begin at an arm: what is above is come to, where the arm is.
@@ -91,10 +98,25 @@ func (s *Set) Here(p Point) bool {
 	return on && p.at < at
 }
 
-// Add takes a fact, under the condition that what it rests on was come to. One of a statement still to come is not known, and not added.
+// Add takes a fact, under the condition that what it rests on was come to. One of a statement still to come is not known, and not added; one told already is
+// known, and known once: what a choice of four results ended with was told for each of them, and in what each arm knew again, 4⁴ times at four choices deep
+// (bigcompile-2026-12-23).
 func (s *Set) Add(x Fact) (*presburger.Formula, bool) {
 	if x.f == nil {
 		panic("known: a fact that says nothing")
+	}
+	if len(x.at) <= 1 {
+		k := told{f: x.f}
+		if len(x.at) == 1 {
+			k.at = x.at[0]
+		}
+		if s.told[k] {
+			return nil, false
+		}
+		if s.told == nil {
+			s.told = map[told]bool{}
+		}
+		s.told[k] = true
 	}
 	f := x.f
 	for _, p := range x.at {

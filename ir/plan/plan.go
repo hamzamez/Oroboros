@@ -17,6 +17,7 @@
 package plan
 
 import (
+	"slices"
 	"sort"
 	"strings"
 
@@ -27,6 +28,7 @@ import (
 
 // Plan is the host-independent analysis of one function a printer reads.
 type Plan struct {
+	froze *[]frozenBuild // frozen's answer
 	Tg    *emit.Target
 	F     *ir.Func
 	Alias []ir.V // a π is its source; a store's or statement's value is its buffer
@@ -680,6 +682,41 @@ func (p *Plan) decidePost(s *ir.Stmt, out *Loop) {
 	}
 }
 
+// frozenBuild is a frozen table and the `new` its storage was made by.
+type frozenBuild struct {
+	v    ir.V
+	from *ir.Stmt
+}
+
+// frozen are the function's, found once: found at each loop they were the function walked at each (bigcompile-2026-12-23).
+func (p *Plan) frozen() []frozenBuild {
+	if p.froze != nil {
+		return *p.froze
+	}
+	defs := map[ir.V]*ir.Stmt{}
+	var vs []ir.V
+	p.F.Walk(func(r *ir.Region) {
+		for i := range r.Stmts {
+			b := &r.Stmts[i]
+			for _, v := range b.Res {
+				defs[v] = b
+			}
+			if b.Op == ir.OFreeze && len(b.Args) == 1 {
+				vs = append(vs, b.Res...)
+			}
+		}
+	})
+	origin := bufferOrigins(p.F, defs)
+	out := []frozenBuild{}
+	for _, v := range vs {
+		if e := origin(defs[v].Args[0]); e != nil {
+			out = append(out, frozenBuild{v, e})
+		}
+	}
+	p.froze = &out
+	return out
+}
+
 // decideReuse is Rule R (emit/target.go's LoopBufferReuse, 2.5–2.7× measured):
 // parameter j alternates with a spare when (1) the continue's argument j is a
 // build of literal length n, (2) j's initial value is a build of the same
@@ -691,29 +728,22 @@ func (p *Plan) decideReuse(s *ir.Stmt, out *Loop) {
 	if len(conts) != 1 {
 		return // (4)
 	}
+	if !slices.ContainsFunc(body.Params, func(q ir.V) bool {
+		t := p.F.Types[q]
+		return strings.HasPrefix(t, "array ") || strings.HasPrefix(t, "buffer ")
+	}) {
+		return // no parameter is a table
+	}
 	builds := map[ir.V]*ir.Stmt{}
-	defs := map[ir.V]*ir.Stmt{}
-	p.F.Walk(func(r *ir.Region) {
-		for i := range r.Stmts {
-			b := &r.Stmts[i]
-			for _, v := range b.Res {
-				defs[v] = b
-			}
-		}
-	})
 	// THE EVALUATOR'S TABLE IS A BUFFER (spec/eval.md §7): `new` its birth, each `set` its next version, `freeze` the table,
 	// one storage throughout; so a frozen table is the build of the `new` its set chain starts at, and Rule R reads it as one
 	// (the theories by the evaluator, 5(e2), had lost the spare: a limb loop allocated at every iteration, irtext's emit tests).
 	// PlantNewNoSpare reads none, the IR's `build` scope having been the only origin before (deleted, written by no compile).
 	if !PlantNewNoSpare {
-		origin := bufferOrigins(p.F, defs)
-		for v, d := range defs {
-			if d.Op == ir.OFreeze && len(d.Args) == 1 {
-				if e := origin(d.Args[0]); e != nil {
-					// by the value and by its representative, which may be the buffer the freeze aliases
-					builds[v], builds[p.Res(v)], builds[e.Res[0]], builds[p.Res(e.Res[0])] = e, e, e, e
-				}
-			}
+		for _, z := range p.frozen() {
+			// by the value and by its representative, which may be the buffer the freeze aliases
+			v, e := z.v, z.from
+			builds[v], builds[p.Res(v)], builds[e.Res[0]], builds[p.Res(e.Res[0])] = e, e, e, e
 		}
 	}
 

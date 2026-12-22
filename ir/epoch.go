@@ -2,6 +2,7 @@ package ir
 
 import (
 	"fmt"
+	"sort"
 
 	"github.com/hamzamez/oroboros/emit"
 )
@@ -36,25 +37,32 @@ func (x *prover) epoch(r *Region, i int) string {
 // epochFor is the epoch of the object v at a point.
 func (x *prover) epochFor(v V, at step) string { return x.epochOver(x.ownersOf(v), at) }
 
-// epochOver is the epoch at a point of what a component of the connection graph holds.
+// epochOver is the epoch at a point of what a component of the connection graph holds: of the statements that may change it, the last before the point.
 func (x *prover) epochOver(g *owned, at step) string {
+	changing := x.changing(g)
 	r, i := at.r, at.at
 	for r != nil {
-		for k := min(i, len(r.Stmts)) - 1; k >= 0; k-- {
-			if s := &r.Stmts[k]; x.changes(s, g) {
-				return x.epochOf(s, "")
-			}
+		if k := lastBelow(changing[r], i); k >= 0 {
+			return x.epochOf(&r.Stmts[k], "")
 		}
 		up, ok := x.up[r]
 		if !ok {
 			break
 		}
-		if up.s != nil && up.s.Op != OIf && x.changes(up.s, g) { // a round of it: what an earlier one changed is changed here
+		if up.s != nil && up.s.Op != OIf && lastBelow(changing[up.in], up.at+1) == up.at { // a round of it: what an earlier one changed is changed here
 			return x.epochOf(up.s, "in")
 		}
 		r, i = up.in, up.at
 	}
 	return "0"
+}
+
+// lastBelow is the greatest of ks, in order, that is below i, -1 where there is none.
+func lastBelow(ks []int, i int) int {
+	if n := sort.SearchInts(ks, i); n > 0 {
+		return ks[n-1]
+	}
+	return -1
 }
 
 func (x *prover) epochOf(s *Stmt, in string) string {
@@ -72,13 +80,13 @@ func (x *prover) epochOf(s *Stmt, in string) string {
 // owned is a component of the connection graph, and what is known of which statements may change it: own nil is anyone's.
 type owned struct {
 	own      map[V]bool
-	changing map[*Stmt]bool
+	changing map[*Region][]int // of each region, the statements that may, by their places, in order
 }
 
 // anyone is the component of what may be anyone's.
 func (x *prover) anyone() *owned {
 	if x.anyones == nil {
-		x.anyones = &owned{changing: map[*Stmt]bool{}}
+		x.anyones = &owned{}
 	}
 	return x.anyones
 }
@@ -100,7 +108,7 @@ func (x *prover) ownersOf(v V) *owned {
 			x.win.owned()
 		}
 		if own := x.win.component([]V{v}); own != nil {
-			g = &owned{own: own, changing: map[*Stmt]bool{}}
+			g = &owned{own: own}
 			for o := range own {
 				x.ownerOf[x.rep(o)] = g
 			}
@@ -110,39 +118,102 @@ func (x *prover) ownersOf(v V) *owned {
 	return g
 }
 
-// changes is whether a statement may change what an object of the component holds: a call that is not pure and may reach it, or any given a λ that makes one.
-func (x *prover) changes(s *Stmt, g *owned) bool {
-	if c, ok := g.changing[s]; ok {
-		return c
+// changing are the statements that may change what an object of the component holds: a call that is not pure and may reach it, one given a λ that makes
+// such a call, and each statement one of these is inside. Found from the calls that name a member, once: asked of every statement before a point, for every
+// component, they were a program's length times its objects (bigcompile-2026-12-23).
+func (x *prover) changing(g *owned) map[*Region][]int {
+	if g.changing != nil {
+		return g.changing
 	}
-	c := false
-	if s.Op == OCall && !x.f.spared[s] {
-		p, ok := x.tg.Prims.Get(s.Name)
-		c = (!ok || !p.Pure) && (g.own == nil || x.win.ends(s, g.own))
-		for _, a := range s.Args {
-			if d := x.def[a]; d != nil && d.Op == OFn {
-				c = c || x.changes(d, g)
+	if x.givenTo == nil {
+		x.indexCalls()
+	}
+	in := map[*Region]map[int]bool{}
+	var mark func(s *Stmt, at step)
+	mark = func(s *Stmt, at step) {
+		if in[at.r][at.at] {
+			return
+		}
+		if in[at.r] == nil {
+			in[at.r] = map[int]bool{}
+		}
+		in[at.r][at.at] = true
+		if s.Op == OFn { // a call given the λ makes its calls
+			for _, v := range s.Res {
+				for _, c := range x.givenTo[v] {
+					mark(c.s, c.at)
+				}
+			}
+		}
+		for r := at.r; r != nil; { // the statement it is inside
+			up, ok := x.up[r]
+			if !ok {
+				return
+			}
+			if up.s != nil {
+				mark(up.s, step{up.in, up.at})
+				return
+			}
+			r = up.in
+		}
+	}
+	impure := func(c callAt) bool {
+		p, ok := x.tg.Prims.Get(c.s.Name)
+		return !ok || !p.Pure
+	}
+	if g.own == nil {
+		for _, c := range x.calls {
+			if impure(c) {
+				mark(c.s, c.at)
+			}
+		}
+	} else {
+		of := func(v V) {
+			for _, c := range x.givenTo[v] {
+				if impure(c) && x.win.ends(c.s, g.own) {
+					mark(c.s, c.at)
+				}
+			}
+		}
+		for o := range g.own {
+			of(o)
+			for _, t := range x.win.into[o] { // a table built of it, which the call may write
+				of(t)
 			}
 		}
 	}
-	var walk func(r *Region)
-	walk = func(r *Region) {
-		if r == nil || c {
-			return
+	g.changing = map[*Region][]int{}
+	for r, ks := range in {
+		for k := range ks {
+			g.changing[r] = append(g.changing[r], k)
 		}
+		sort.Ints(g.changing[r])
+	}
+	return g.changing
+}
+
+// callAt is a host's call and its place.
+type callAt struct {
+	s  *Stmt
+	at step
+}
+
+// indexCalls finds the function's calls, and each value's: the calls it is given to. A call spared (ended.go) is none.
+func (x *prover) indexCalls() {
+	x.givenTo = map[V][]callAt{}
+	x.f.Walk(func(r *Region) {
 		for i := range r.Stmts {
-			c = c || x.changes(&r.Stmts[i], g)
+			s := &r.Stmts[i]
+			if s.Op != OCall || x.f.spared[s] {
+				continue
+			}
+			c := callAt{s, step{r, i}}
+			x.calls = append(x.calls, c)
+			for _, a := range s.Args {
+				x.givenTo[a] = append(x.givenTo[a], c)
+			}
 		}
-		if r.T == TBranch {
-			walk(r.Then)
-			walk(r.Else)
-		}
-	}
-	for _, r := range s.Sub {
-		walk(r)
-	}
-	g.changing[s] = c
-	return c
+	})
 }
 
 // PlantOneEpoch begins an epoch for every object at every call that is not pure, as before (TestAnObjectsFactOutlivesACallThatCannotReachIt).

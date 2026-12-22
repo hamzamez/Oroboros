@@ -2,6 +2,7 @@ package ir
 
 import (
 	"fmt"
+	"slices"
 	"sort"
 	"strings"
 
@@ -92,6 +93,45 @@ type winCtx struct {
 	askedOf map[V][]V   // the objects a table was answered by a call given them
 	tableOf map[V][]V   // a table to the objects that own its elements, none where one may be another's
 	given   map[V]bool  // a table given to a call that keeps no part of it
+	comps   *comps      // the components, once the graph is whole
+	callNo  map[loc]int // a call's place in calls
+}
+
+// comps are the connection graph's components of objects, by their root, each found once: the graph does not change after owned, and asked of each
+// value a component was the whole function walked, so a function of n objects cost n² (bigcompile-2026-12-23).
+type comps struct {
+	of  map[V][]V        // a root to its objects, in order
+	out map[V]bool       // the function's parameters and what it answers
+	own map[V]map[V]bool // a root to its component's names, nil where one of them is anyone's
+}
+
+func (w *winCtx) components() *comps {
+	if w.comps != nil {
+		return w.comps
+	}
+	for x, ys := range w.all { // an object's names are one component
+		for _, y := range ys {
+			w.join(x, y)
+		}
+	}
+	c := &comps{of: map[V][]V{}, out: map[V]bool{}, own: map[V]map[V]bool{}}
+	for v := V(0); int(v) < len(w.f.Types); v++ {
+		if w.object(v) {
+			c.of[w.find(v)] = append(c.of[w.find(v)], v)
+		}
+	}
+	for _, x := range w.f.Params {
+		c.out[x] = true
+	}
+	w.exits(w.f.Body, func(r *Region) {
+		if r.T == TYield {
+			for _, a := range r.Args {
+				c.out[a] = true
+			}
+		}
+	})
+	w.comps = c
+	return c
 }
 
 // find is v's component in the connection graph.
@@ -644,47 +684,40 @@ func (w *winCtx) owners(made *Stmt) map[V]bool {
 // component is the names of the objects connected to those of, nil where one of them is anyone's or there is none. It is of objects alone: the table an object is made of and keeps is changed by
 // nothing while the object is there, since a call writes no table, a buffer handed to a host that may keep it is the program's no more, and a window given to one is refused (TestAnObjectsFactOutlivesACallThatCannotReachIt).
 func (w *winCtx) component(of []V) map[V]bool {
-	for x, ys := range w.all { // an object's names are one component
-		for _, y := range ys {
-			w.join(x, y)
-		}
-	}
-	roots := map[V]bool{}
+	c := w.components()
+	var roots []V
 	for _, a := range of {
 		if w.object(a) {
-			roots[w.find(a)] = true
+			if r := w.find(a); !slices.Contains(roots, r) {
+				roots = append(roots, r)
+			}
 		}
 	}
 	if len(roots) == 0 {
 		return nil
 	}
+	if len(roots) == 1 {
+		if own, ok := c.own[roots[0]]; ok {
+			return own
+		}
+	}
 	out := map[V]bool{}
-	for v := V(0); int(v) < len(w.f.Types); v++ {
-		if w.object(v) && roots[w.find(v)] {
+	for _, r := range roots {
+		for _, v := range c.of[r] {
 			out[v] = true
 		}
 	}
 	// A MEMBER FROM OUTSIDE makes the component anyone's: a parameter, an answer the function yields, one stored where
 	// another name finds it (and its object's names), or an element of a table no member answered, whose other readers
 	// have it. An element of a member's own table, `Start.Attr(s)`'s, is the component's (feed-2026-12-21).
-	params := map[V]bool{}
-	for _, x := range w.f.Params {
-		params[x] = true
-	}
-	w.exits(w.f.Body, func(r *Region) {
-		if r.T == TYield {
-			for _, a := range r.Args {
-				params[a] = true
-			}
-		}
-	})
 	for v := range out {
-		if w.away[v] || params[v] {
-			return nil
+		if w.away[v] || c.out[v] || w.elem[v] && !w.fromMembers(w.elemOf[v], out) {
+			out = nil
+			break
 		}
-		if w.elem[v] && !w.fromMembers(w.elemOf[v], out) {
-			return nil
-		}
+	}
+	if len(roots) == 1 {
+		c.own[roots[0]] = out
 	}
 	return out
 }
@@ -773,13 +806,22 @@ func (w *winCtx) check(v V) error {
 	if left != nil {
 		return left
 	}
+	// the calls that may write what its owners own, by their places in w.calls: found once, and each use asked of these and of itself alone, where asked of
+	// every call a program's windows were its uses times its calls (bigcompile-2026-12-23)
+	var ending []int
+	for k, o := range w.calls {
+		if so := stmtAt(o); w.ends(so, owners) && (PlantCrashEndsAWindow || !w.tg.IsBottom(so.Name)) { // a call into ∅: nothing follows it (ADR 0090)
+			ending = append(ending, k)
+		}
+	}
 	for _, m := range ms {
 		d, ok := w.c.def[m]
 		if !ok {
 			continue
 		}
 		for _, u := range w.uses[m] {
-			for _, o := range w.calls {
+			for _, k := range w.with(ending, u) {
+				o := w.calls[k]
 				so := stmtAt(o)
 				// a call outside the region m is defined in runs before or after
 				// the whole of one activation of it, and m's uses are inside
@@ -793,10 +835,7 @@ func (w *winCtx) check(v V) error {
 					}
 					continue
 				}
-				if w.tg.IsBottom(so.Name) && !PlantCrashEndsAWindow {
-					continue // a call into ∅: nothing follows it (ADR 0090)
-				}
-				if w.ends(so, owners) && w.c.mayFollow(d.r, d, o) && w.c.mayFollow(d.r, o, u) {
+				if w.c.mayFollow(d.r, d, o) && w.c.mayFollow(d.r, o, u) {
 					return fmt.Errorf("%s %s, and it is read after %s, which may write that memory. Copy it before that call, "+
 						"or read it before (ADR 0191)", w.text(made), is, w.text(so))
 				}
@@ -804,6 +843,25 @@ func (w *winCtx) check(v V) error {
 		}
 	}
 	return nil
+}
+
+// with is ks, places in w.calls in order, and u's among them where it is one of those calls.
+func (w *winCtx) with(ks []int, u loc) []int {
+	if w.callNo == nil {
+		w.callNo = map[loc]int{}
+		for k, o := range w.calls {
+			w.callNo[o] = k
+		}
+	}
+	k, ok := w.callNo[u]
+	if !ok {
+		return ks
+	}
+	i, there := slices.BinarySearch(ks, k)
+	if there {
+		return ks
+	}
+	return slices.Insert(slices.Clone(ks), i, k)
 }
 
 // inside reports that o is in a region of the statement at d.

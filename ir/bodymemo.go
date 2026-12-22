@@ -83,7 +83,6 @@ type bodyRecord struct {
 	assumed map[[2]V]iv
 	held    map[V]iv
 	lentOut map[V][]fact
-	fnCall  map[V]*Stmt
 }
 
 type tripRec struct {
@@ -458,7 +457,7 @@ func (a *intervals) evalBody(s *Stmt, body *Region, lc *exitFacts) {
 		return
 	}
 	info.misses++
-	assumed0, held0, lent0, call0 := copyMap(a.assumed), copyMap(a.held), copyLent(a.lentOut), copyMap(a.fnCall)
+	assumed0, held0, lent0 := copyMap(a.assumed), copyMap(a.held), copyLent(a.lentOut)
 	a.region(body)
 	rec := &bodyRecord{defs: make([]fact, len(info.defs)), lc: copyExit(*lc),
 		trips: map[*Stmt]tripRec{}, halts: map[*Stmt]haltRec{}}
@@ -479,9 +478,6 @@ func (a *intervals) evalBody(s *Stmt, body *Region, lc *exitFacts) {
 	}
 	if !sameLent(lent0, a.lentOut) {
 		rec.lentOut = copyLent(a.lentOut)
-	}
-	if !sameMap(call0, a.fnCall) {
-		rec.fnCall = copyMap(a.fnCall)
 	}
 	info.memo[k] = rec
 }
@@ -514,9 +510,6 @@ func (a *intervals) replay(info *bodyInfo, rec *bodyRecord, lc *exitFacts) {
 	}
 	if rec.lentOut != nil {
 		a.lentOut = copyLent(rec.lentOut)
-	}
-	if rec.fnCall != nil {
-		a.fnCall = copyMap(rec.fnCall)
 	}
 }
 

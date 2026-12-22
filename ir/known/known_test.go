@@ -116,3 +116,24 @@ func TestWhatIsKnownAnywhereIsAList(t *testing.T) {
 		}
 	}
 }
+
+// WHAT IS KNOWN IS A SET: a fact told again where it was told adds nothing, and the same formula told of another point is another fact, since what it rests on
+// is (bigcompile-2026-12-23: a choice of four results was known four times, and in what each of its arms knew four times again).
+func TestAFactToldAgainIsKnownOnce(t *testing.T) {
+	body := known.Body()
+	a, e := body.Part(named("then")), body.Part(named("else"))
+	f := presburger.Ge(presburger.Var("x"))
+	s := known.At([]known.Point{body.Past(3)})
+	for i := 0; i < 3; i++ {
+		s.Add(known.Said(a.Head(), f))
+	}
+	if s.Len() != 1 {
+		t.Errorf("one fact told three times is known %d times", s.Len())
+	}
+	if _, ok := s.Add(known.Said(e.Head(), f)); !ok || s.Len() != 2 {
+		t.Errorf("the same said in the other arm is another fact; %d known", s.Len())
+	}
+	if _, ok := s.Add(known.Always(f)); !ok || s.Len() != 3 {
+		t.Errorf("and said of every point is another; %d known", s.Len())
+	}
+}

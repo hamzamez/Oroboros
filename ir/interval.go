@@ -526,11 +526,12 @@ var PlantMeetForgets bool
 
 // intervals analyses one function and returns every value's fact.
 type intervals struct {
-	stepAt  *Region             // the back edge a loop's step is read at (terminates), nil elsewhere
-	above   map[*Region]*Region // the region each stands in (regionAbove)
-	guarded map[*Region]*Region // the nearest of those a guard names values of (guardedAbove)
-	halting bool                // whether each loop ends is asked, and not taken as the decision had it
-	keyBuf  []byte              // a body key's argument, serialized (bodymemo.go), reused
+	stepAt  *Region                    // the back edge a loop's step is read at (terminates), nil elsewhere
+	above   map[*Region]*Region        // the region each stands in (regionAbove)
+	guarded map[*Region]*Region        // the nearest of those a guard names values of (guardedAbove)
+	guards  map[guardedValue][]guardOf // what they say of a value (guardsOf)
+	halting bool                       // whether each loop ends is asked, and not taken as the decision had it
+	keyBuf  []byte                     // a body key's argument, serialized (bodymemo.go), reused
 	// cur is the region being evaluated, and cmps the comparisons assumed in each (propagate.go)
 	cur  *Region
 	cmps map[*Region][]assumedCmp
@@ -569,7 +570,7 @@ type intervals struct {
 	// lentOut is, for each lent region's `fn` value, its buffer's fixpoint,
 	// which the call it is given to hands back as b′ (emit/lend.go)
 	lentOut map[V][]fact
-	// fnCall is each value's consuming call, for a callback region's `over`
+	// fnCall is each value's consuming call, for a callback region's `over`: the function's text and no fact, so no body's record holds it
 	fnCall map[V]*Stmt
 	// assumed is what the entry's assumptions say of differences: for a
 	// conjunct x rel y of a `where`, the half-line x − y lies in, keyed by the

@@ -1031,18 +1031,34 @@ func (a *intervals) orderedAt(r *Region, v V, base func(V) bool) iv {
 	if PlantGuardsUnreadAtExits {
 		return out
 	}
-	same := func(u V) bool { return a.oneValue(u, v) }
-	read := func(pi Pi) {
-		if pi.Len {
-			return
-		}
-		if base(pi.V) && same(pi.Other) {
-			out = meetIV(out, negIV(diffOf(pi.Rel)))
-		}
-		if base(pi.Other) && same(pi.V) {
-			out = meetIV(out, diffOf(pi.Rel))
+	for _, g := range a.guardsOf(r, v) {
+		if base(g.of) {
+			out = meetIV(out, g.d)
 		}
 	}
+	return out
+}
+
+// guardOf is what one guard says of a value v: v − of ∈ d.
+type guardOf struct {
+	of V
+	d  iv
+}
+
+type guardedValue struct {
+	r *Region
+	v V
+}
+
+// guardsOf are the guards r stands under that name v. What they are is the function's text and no fact of a round, so they are found once: asked for each
+// pair of a loop's variables at each of its back edges, over all the guards of a parser's arms, they were half of a compile (bigcompile-2026-12-23).
+func (a *intervals) guardsOf(r *Region, v V) []guardOf {
+	k := guardedValue{r, v}
+	if gs, ok := a.guards[k]; ok {
+		return gs
+	}
+	var gs []guardOf
+	same := func(u V) bool { return a.oneValue(u, v) }
 	for ; r != nil; r = a.guardedAbove(r) {
 		pis := r.Pis
 		if up := a.regionAbove(r); PlantGuardOfTheOtherArm && up != nil {
@@ -1053,10 +1069,22 @@ func (a *intervals) orderedAt(r *Region, v V, base func(V) bool) iv {
 			}
 		}
 		for _, pi := range pis {
-			read(pi)
+			if pi.Len || pi.Other < 0 {
+				continue
+			}
+			if same(pi.Other) {
+				gs = append(gs, guardOf{pi.V, negIV(diffOf(pi.Rel))})
+			}
+			if same(pi.V) {
+				gs = append(gs, guardOf{pi.Other, diffOf(pi.Rel)})
+			}
 		}
 	}
-	return out
+	if a.guards == nil {
+		a.guards = map[guardedValue][]guardOf{}
+	}
+	a.guards[k] = gs
+	return gs
 }
 
 // oneValue is whether two names are one value: of one place, of one constant (a guard's 5 and an arm's 5), or the length of one table, which has one wherever it is asked: `hi = if at < 0 { len(b) } else { lo + at }` where `lo < len(b)`

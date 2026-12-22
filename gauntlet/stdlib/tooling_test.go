@@ -1589,8 +1589,8 @@ var handDeclared = []handEntry{
 		"go/sort/IntSlice.Values":     "the conversion back, []int(s), of a copy, which the survey does not generate",
 		"go/sort/StringSlice.Values":  "the conversion back, []string(s), of a copy, which the survey does not generate",
 		"go/sort/Float64Slice.Values": "the conversion back, []float64(s), of a copy, which the survey does not generate",
-		"go/sort.Search": "a callback during the call (ADR 0143): the survey generates no function-typed parameter",
-		"go/sort.Find":   "a callback during the call (ADR 0143): the survey generates no function-typed parameter",
+		"go/sort.Search":              "a callback during the call (ADR 0143): the survey generates no function-typed parameter",
+		"go/sort.Find":                "a callback during the call (ADR 0143): the survey generates no function-typed parameter",
 	}, nil, nil},
 	{"go", "targets/go", "math/rand/v2.oro", []string{"go/math/rand/v2", "go/math/rand/v2/Rand", "go/math/rand/v2/PCG", "go/math/rand/v2/ChaCha8"}, nil, true, nil, nil, nil},
 	{"go", "targets/go", "crypto/md5.oro", []string{"go/crypto/md5"}, nil, false, nil, nil, nil},
@@ -2677,9 +2677,9 @@ func TestAPackageOfVariablesIsChecked(t *testing.T) {
 // checks at the program's assignment and this check cannot.
 func agreeVariable(module, name string, h emit.Prim, goType string, hres func(string) string) error {
 	pkg := strings.TrimPrefix(module, "go/")
-	base := pkg
-	if i := strings.LastIndex(pkg, "/"); i >= 0 {
-		base = pkg[i+1:]
+	base := goName(pkg) // a major version's is the element before it (hostforms_test.go)
+	if err := ofAnotherVersion(module, name, h); err != nil {
+		return err
 	}
 	switch {
 	case len(h.Args) != 0:
@@ -2803,6 +2803,10 @@ func agreeInterface(word core.Word, module string, hand map[string]emit.Prim, hr
 			continue
 		}
 		h := hand[n]
+		if err := ofAnotherVersion(module, n, h); err != nil {
+			errs = append(errs, err)
+			continue
+		}
 		g.Import = h.Import
 		// A METHOD WITH NO RESULT is a statement, whose value in the language is
 		// its receiver handed on (strings.Builder's Reset), as a restriction's
@@ -2997,10 +3001,7 @@ func manifestInterfaces() map[string]emit.Prim {
 					continue
 				}
 				pkg, typ, meth := m[1], m[2], m[3]
-				base := pkg
-				if i := strings.LastIndex(pkg, "/"); i >= 0 {
-					base = pkg[i+1:]
-				}
+				base := goName(pkg)
 				p := emit.Prim{Name: meth, Form: "%s." + meth + "("}
 				p.Args = []string{base + "." + typ}
 				// A type of the interface's own package is written unqualified

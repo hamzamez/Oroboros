@@ -174,3 +174,85 @@ func TestAPointerToAnotherPackagesTypeIsRead(t *testing.T) {
 		t.Error("with every pointer read as one, a third type is still refused: the test cannot see the fault")
 	}
 }
+
+// A MAJOR VERSION'S VARIABLES AND INTERFACE METHODS. encoding/json/v2 is the package `json` in a program, by its package clause, and so is encoding/json: a name is of the one its declaration
+// imports, and a declaration in v2's file that imports encoding/json reads the other version's. agreeOne reads the version's functions so already.
+//
+// PlantOtherVersion reads no import, so either version's name is the other's.
+var PlantOtherVersion bool
+
+// ofAnotherVersion says that a declaration of a package, or of a type's module in it, imports another version of that package.
+func ofAnotherVersion(module, name string, h emit.Prim) error {
+	pkg := strings.TrimPrefix(module, "go/")
+	if h.Import == "" || PlantOtherVersion {
+		return nil
+	}
+	family := func(p string) string {
+		if goName(p) != pathBase(p) {
+			return strings.TrimSuffix(p, "/"+pathBase(p))
+		}
+		return p
+	}
+	for _, imp := range strings.Fields(strings.ReplaceAll(h.Import, `"`, " ")) {
+		if imp == pkg || strings.HasPrefix(pkg, imp+"/") && !isVersion(strings.Split(strings.TrimPrefix(pkg, imp+"/"), "/")[0]) {
+			return nil // the package itself, or the one whose type's module this is
+		}
+	}
+	for _, imp := range strings.Fields(strings.ReplaceAll(h.Import, `"`, " ")) {
+		if f := family(imp); pkg == f || strings.HasPrefix(pkg, f+"/") {
+			return fmt.Errorf("%s is %s's by hand, and imports %s, another version of it", name, pkg, imp)
+		}
+	}
+	return nil
+}
+
+func isVersion(s string) bool {
+	return len(s) > 1 && s[0] == 'v' && strings.Trim(s[1:], "0123456789") == ""
+}
+
+func TestAMajorVersionsNamesAreItsOwn(t *testing.T) {
+	same := func(s string) string { return s }
+	const v2, v1 = "encoding/json/v2", "encoding/json"
+	variable := func(module, imp, form string) error {
+		return agreeVariable("go/"+module, "ErrUnknownName", emit.Prim{Form: form, Import: imp, Result: "error"}, "error", same)
+	}
+	method := func(imp, arg string) error {
+		h := emit.Prim{Name: "MarshalJSONTo", Kind: "expr", Form: "%s.MarshalJSONTo(%s)", Import: imp, Args: []string{arg, "*jsontext.Encoder"}, Result: "error"}
+		if errs := agreeInterface(goHand.Word, "go/"+v2+"/MarshalerTo", map[string]emit.Prim{"MarshalJSONTo": h}, same); len(errs) > 0 {
+			return errs[0]
+		}
+		return nil
+	}
+	manifestSigs()
+	if err := variable(v2, v2, "json.ErrUnknownName"); err != nil {
+		t.Error(err)
+	}
+	if err := variable("io", "io", "io.ErrUnknownName"); err != nil {
+		t.Error(err)
+	}
+	for _, imp := range []string{"", v2} {
+		if err := method(imp, "json.MarshalerTo"); err != nil {
+			t.Error(err)
+		}
+	}
+	other := map[string]func() error{
+		"v2's variable read of encoding/json":                func() error { return variable(v2, v1, "json.ErrUnknownName") },
+		"encoding/json's variable read of v2":                func() error { return variable(v1, v2, "json.ErrUnknownName") },
+		"v2's interface method called through encoding/json": func() error { return method(v1, "json.MarshalerTo") },
+	}
+	for what, err := range other {
+		if err() == nil {
+			t.Errorf("%s was accepted", what)
+		}
+	}
+	if variable(v2, v2, "v2.ErrUnknownName") == nil || method(v2, "v2.MarshalerTo") == nil {
+		t.Error("v2 is taken for the package's name in a program, which is json")
+	}
+	PlantOtherVersion = true
+	defer func() { PlantOtherVersion = false }()
+	for what, err := range other {
+		if e := err(); e != nil {
+			t.Errorf("with no import read, %s is still refused (%v): the test cannot see the fault", what, e)
+		}
+	}
+}

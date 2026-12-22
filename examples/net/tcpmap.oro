@@ -1,0 +1,140 @@
+// tcpmap FILE ADDRESS CIDR N: answers Postfix's tcp_table queries (tcp_table(5)) from a table of `KEY VALUE` lines, to clients of the network CIDR
+// alone, and ends after N connections. It prints the address it listens on, so ADDRESS may have port 0, the system's choice.
+//
+//   get KEY    ->    200 VALUE        the key is there
+//                    500 not found    it is not
+//                    400 …            the request is none
+//
+// THE ALGEBRA. The table is a finite partial function T : B* ⇀ B*, the last line of a key winning. A request and a reply are one line each,
+// so what may hold a space, a newline or a `%` is written %XX: e is injective and u ∘ e = id (net/url), and the answer to `get e(k)` is
+// `200 e(T(k))`. A connection is a stream of requests, answered in order.
+//
+// ONE CONNECTION AT A TIME, the others waiting in the listener's queue: the language has no concurrency yet. So a client that says nothing
+// would hold the rest: each request has `patience` to arrive, and the connection is closed when it does not.
+use go
+use go/os as gos
+use go/bufio
+use go/bufio/Scanner
+use go/fmt
+use go/net
+use go/net/Addr
+use go/net/Conn
+use go/net/IPNet
+use go/net/Listener
+use go/net/TCPAddr
+use go/net/url
+use go/net/url/Values
+use go/strconv
+use go/strings
+use go/time
+use go/time/Time
+use result
+
+cap_lines = 2^40
+cap_conns = 2^32
+patience = 500 * time.Millisecond
+
+fn say(what) { ignore(fmt.Fprintln(gos.Stderr(), "tcpmap:", what)); 1 }
+
+// T, of the file's lines; a line with no space is a key whose value is ""
+fn read(f, t) {
+    in = bufio.NewScanner(f)
+    loop k = 0 {
+        k < cap_lines && Scanner.Scan(in) -> {
+            (key, value, found) = strings.Cut(Scanner.Text(in), " ")
+            ignore(Values.Set(t, key, value))
+            again(k + 1)
+        }
+        else -> Scanner.Err(in)
+    }
+}
+
+fn answer(t, line, c) {
+    (verb, key, found) = strings.Cut(line, " ")
+    if !(found && go.`==`(verb, "get")) { ignore(fmt.Fprintf(c, "400 not a get\n")) } else {
+        case url.PathUnescape(key) {
+            result.'err(e) -> ignore(fmt.Fprintf(c, "400 %s\n", url.PathEscape("the key is not encoded")))
+            result.'ok(k) -> if Values.Has(t, k) { ignore(fmt.Fprintf(c, "200 %s\n", url.PathEscape(Values.Get(t, k)))) } else {
+                ignore(fmt.Fprintf(c, "500 not%%20found\n"))
+            }
+        }
+    }
+}
+
+// how many requests a connection asked, until its end or until one did not come in time
+fn serve(t, c) {
+    in = bufio.NewScanner(c)
+    n = loop k = 0 {
+        k >= cap_lines -> k
+        else -> {
+            ignore(Conn.SetReadDeadline(c, Time.Add(time.Now(), patience)))
+            if Scanner.Scan(in) {
+                answer(t, Scanner.Text(in), c)
+                again(k + 1)
+            } else { k }
+        }
+    }
+    n
+}
+
+// whether a connection's other end is in the network
+fn allowed(nw, c) {
+    case Conn.RemoteAddr(c) {
+        'none -> false
+        'some(a) -> case go.as(net.Addr, net.TCPAddr)(a) {
+            'none -> false
+            'some(t) -> case TCPAddr.IP(t) { 'none -> false; 'some(ip) -> IPNet.Contains(nw, ip) }
+        }
+    }
+}
+
+fn accept(t, l, nw, n) {
+    loop k = 0 {
+        k >= n -> 0
+        else -> case Listener.Accept(l) {
+            result.'err(e) -> say(e)
+            result.'ok(c) -> {
+                if allowed(nw, c) { fmt.Println(serve(t, c), "asked") } else { fmt.Println("refused") }
+                ignore(Conn.Close(c))
+                again(k + 1)
+            }
+        }
+    }
+}
+
+fn load(path, t) {
+    case gos.Open(path) {
+        result.'err(e) -> result.'err(e)
+        result.'ok(f) -> read(f, t)
+    }
+}
+
+fn count(s) {
+    (n, e) = strconv.Atoi(s)
+    case e { result.'ok(u) -> n; result.'err(x) -> -1 }
+}
+
+export fn main() {
+    av = gos.Args()
+    n = if len(av) == 5 { count(av[4]) } else { -1 }
+    t = url.NewValues()
+    status = if n < 0 || n > cap_conns { say("usage: tcpmap FILE ADDRESS CIDR N") } else {
+        case load(av[1], t) {
+            result.'err(e) -> say(e)
+            result.'ok(u) -> case net.ParseCIDR(av[3]) {
+                result.'err(e) -> say(e)
+                result.'ok(p) -> case net.Listen("tcp", av[2]) {
+                    result.'err(e) -> say(e)
+                    result.'ok(l) -> {
+                        (ip, nw) = p
+                        fmt.Println(Addr.String(Listener.Addr(l)))
+                        s = accept(t, l, nw, n)
+                        ignore(Listener.Close(l))
+                        s
+                    }
+                }
+            }
+        }
+    }
+    gos.Exit(status)
+}

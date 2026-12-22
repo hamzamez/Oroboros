@@ -25,6 +25,7 @@ const (
 	conversion = "one of Go's conversions of a named type, which the survey does not generate"
 	overAny    = "a function over Go's `any`, which the survey does not generate"
 	zeroOf     = "a type's zero value, new(T), which the survey does not generate for a struct of no exported field"
+	noValue    = "a call of nothing that answers nothing, which the survey does not generate"
 	entryOf    = "the struct itself, an element of a table the host answers, whose fields are read and which has no method"
 )
 
@@ -128,6 +129,20 @@ func init() {
 		modules: strings.Fields("go/database/sql/driver/Null go/database/sql/driver go/database/sql/driver/NotNull go/database/sql/driver/RowsAffected"),
 		partial: true, exempt: n, ifaces: strings.Fields("go/database/sql/driver/Driver go/database/sql/driver/Connector go/database/sql/driver/Conn go/database/sql/driver/Stmt " +
 			"go/database/sql/driver/Tx go/database/sql/driver/Rows go/database/sql/driver/Result go/database/sql/driver/ValueConverter")})
+
+	n = map[string]string{
+		"go/runtime/debug.NoCrashOutput":   "SetCrashOutput of a nil file, which turns it off",
+		"go/runtime/debug.NewCrashOptions": "the struct of no field, its one value",
+		"go/runtime/debug.NewGCStats":      "a GCStats with room for n quantiles, which the survey's literal of six fields does not say",
+	}
+	exempting(n, noValue, "go/runtime/debug", "PrintStack FreeOSMemory")
+	exempting(n, fieldRead, "go/runtime/debug/BuildInfo", "GoVersion Path Main Deps Settings")
+	exempting(n, fieldRead, "go/runtime/debug/Module", "Path Version Sum Replace")
+	exempting(n, fieldRead, "go/runtime/debug/BuildSetting", "Key Value")
+	exempting(n, fieldRead, "go/runtime/debug/GCStats", "LastGC NumGC PauseTotal pauses Pause PauseEnd quantiles PauseQuantiles")
+	handDeclared = append(handDeclared, handEntry{host: "go", dir: "targets/go", generated: "runtime/debug.oro",
+		modules: strings.Fields("go/runtime/debug go/runtime/debug/BuildInfo go/runtime/debug/Module go/runtime/debug/BuildSetting go/runtime/debug/GCStats"),
+		partial: true, exempt: n})
 }
 
 // axiomsProgram is a Go package that assigns a value of each set to each set an axiom says it lies in, `var _ io.Reader = *new(*net.TCPConn)`:
@@ -206,7 +221,7 @@ func TestEveryAxiomOfTheHandLayerIsGos(t *testing.T) {
 }
 
 // netTemplates is the modules golib-net-2026-12-22 declared, by the package each is under.
-var netTemplates = []string{"go/context", "go/net", "go/net/url", "go/net/netip", "go/net/smtp", "go/sync", "go/sync/atomic", "go/database/sql", "go/database/sql/driver"}
+var netTemplates = []string{"go/context", "go/net", "go/net/url", "go/net/netip", "go/net/smtp", "go/sync", "go/sync/atomic", "go/database/sql", "go/database/sql/driver", "go/runtime/debug"}
 
 // templateCheck is a Go function that is one declaration: its parameters the declaration's sets as Go spells them, its body the template,
 // each result assigned at the set the declaration gives it, or converted to int where that is a range. "" where a set has no spelling

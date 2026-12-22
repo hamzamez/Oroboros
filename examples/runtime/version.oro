@@ -1,0 +1,45 @@
+// version [SETTING…]: what this very program was built from, as a tool's own `version` says: its main package, Go's version, and each module in
+// it with the one put in its place; or, of the settings named, the value of each (vcs.revision, GOOS, -trimpath …), one a line. The status is 1
+// when a setting was not said at the build.
+//
+// THE LINKER WROTE IT (targets/go/runtime/debug.oro), so nothing is kept up to date by hand and no flag is given at the build. The settings are a
+// partial map held as its pairs, and a name is looked up through them.
+use go
+use go/os as gos
+use go/fmt
+use go/runtime/debug
+use go/runtime/debug/BuildInfo
+use go/runtime/debug/BuildSetting
+use go/runtime/debug/Module
+
+fn show(m) {
+    fmt.Print("  ", Module.Path(m), " ", Module.Version(m))
+    case Module.Replace(m) { 'none -> ignore(fmt.Println()); 'some(r) -> ignore(fmt.Println(" =>", Module.Path(r), Module.Version(r))) }
+}
+
+fn all(b) {
+    fmt.Println(BuildInfo.Path(b), BuildInfo.GoVersion(b))
+    show(BuildInfo.Main(b))
+    deps = BuildInfo.Deps(b)
+    loop i = 0 { i >= len(deps) -> 0; else -> { show(deps[i]); again(i + 1) } }
+}
+
+fn setting(b, key) {
+    s = BuildInfo.Settings(b)
+    loop i = 0 {
+        i >= len(s) -> { ignore(fmt.Fprintln(gos.Stderr(), "version: the build does not say", key)); 1 }
+        go.`==`(BuildSetting.Key(s[i]), key) -> { fmt.Println(BuildSetting.Value(s[i])); 0 }
+        else -> again(i + 1)
+    }
+}
+
+export fn main() {
+    av = gos.Args()
+    status = case debug.ReadBuildInfo() {
+        'none -> { ignore(fmt.Fprintln(gos.Stderr(), "version: built without modules")); 1 }
+        'some(b) -> if len(av) < 2 { all(b) } else {
+            loop i = 1, s = 0 { i >= len(av) -> s; else -> { r = setting(b, av[i]); again(i + 1, if r == 1 { 1 } else { s }) } }
+        }
+    }
+    gos.Exit(status)
+}

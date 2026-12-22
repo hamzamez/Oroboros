@@ -110,6 +110,7 @@ func TestANumberIsReturnedOnItsGrid(t *testing.T) {
 // computed on the host's integers, or as a numeral by a library's function on
 // windows, and the word read back from either has the fact that placed it there.
 // Planted: the rung's operations and the read-back ⊤, and a − a mod v is refused.
+// What reads it is a ⊕, which is the word's: printed, it was held in windows' double word and answered, right, once the arm of `v <= 0` was known dead (nightly-2026-12-22).
 func TestTheRungsRemainderIsKnown(t *testing.T) {
 	loopsAsCode(t) // its loops over constants are the witness's subject, so code (ADR 0250)
 	const src = `use io
@@ -119,14 +120,14 @@ export fn main() {
     k = t[2]
     if a >= 0 && a <= 1000 && k >= 1 && k <= 200 {
         v = loop i = 0, y = 1 { i < k -> again(i + 1, y * 2); else -> y }
-        if v <= 0 { io.print_int(0) } else { io.print_int((a - a mod v) * 2) }
+        if v <= 0 { io.print_int(0) } else { io.print_int(((a - a mod v) * 2) ⊕ 1) }
         0
     } else { 0 }
 }
 `
 	for _, target := range []string{"go", "js", "java", "windows"} {
-		if out, err := runOn(t, src, target); err != nil || out != "192" {
-			t.Errorf("%s: %q, %v; want 192", target, out, err)
+		if out, err := runOn(t, src, target); err != nil || out != "193" {
+			t.Errorf("%s: %q, %v; want 193", target, out, err)
 		}
 	}
 	// in the pipeline inlined: factored, a − a mod v is proven where the program was decided inlined, before the rung (ADR 0214)

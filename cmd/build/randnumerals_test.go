@@ -138,20 +138,32 @@ func TestRandomTablesOwnTheirNumerals(t *testing.T) {
 }
 
 // A JOIN OF BORROWED VALUES PUT IN A TABLE IS COPIED (ir/contract.go, owedCopies; ownrule-2026-12-15): `v7 = if q > 0 { b[2] } else { a[0] }; a[0] := v7` is a join, and was taken for the function's
-// to give by its shape; two reads it is not owned, and the table must own what it holds. W11 refused it, on windows32 at seed 306447101.
+// to give by its shape; two reads it is not owned, and the table must own what it holds. W11 refused it, on windows32 at seed 306447101, whose program asks `q > 0` under `q > 3`: an arm no run enters, and no join since such an arm hands nothing on
+// (nightly-2026-12-22). This is that statement alone.
 func TestAJoinOfReadsPutInATableIsCopied(t *testing.T) {
-	src := randomNumerals(306447101)
+	const src = `use io
+fn run(q ∈ 0..5) () {
+    var a := array { 10^30 + k : k ∈ 0..3 }
+    var b := array { q * 10^25 : _ ∈ 0..3 }
+    v = if q > 0 { b[2] } else { a[1] }
+    a[0] := v
+    loop j = 0 { j > 7 -> (); else -> { ignore(io.print_int(if j < 4 { a[j] } else { b[j - 4] })); again(j + 1) } }
+}
+export fn main() () { loop q = 0 { q > 5 -> (); else -> { run(q); again(q + 1) } } }
+`
 	want, err := runOn(t, src, "go")
 	if err != nil {
 		t.Fatalf("on go: %v", err)
 	}
-	if got, err := runOn(t, src, "windows32"); err != nil || got != want {
-		t.Errorf("on windows32: %v\ngot  %.300s\nwant %.300s", err, got, want)
-	}
-	ir.PlantPutOwnedByShape = true
-	_, err = runOn(t, src, "windows32")
-	ir.PlantPutOwnedByShape = false
-	if err == nil || !strings.Contains(err.Error(), "W11") {
-		t.Errorf("with a put's owner read by shape, W11 is to refuse it, got %v", err)
+	for _, target := range []string{"windows", "windows32"} {
+		if got, err := runOn(t, src, target); err != nil || got != want {
+			t.Errorf("on %s: %v\ngot  %.300s\nwant %.300s", target, err, got, want)
+		}
+		ir.PlantPutOwnedByShape = true
+		_, err = runOn(t, src, target)
+		ir.PlantPutOwnedByShape = false
+		if err == nil || !strings.Contains(err.Error(), "W11") {
+			t.Errorf("on %s: with a put's owner read by shape, W11 is to refuse it, got %v", target, err)
+		}
 	}
 }

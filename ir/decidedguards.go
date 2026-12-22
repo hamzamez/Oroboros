@@ -141,6 +141,9 @@ func decideGuards(tg *emit.Target, f *Func) bool {
 	// after the rung (examples/big/render.oro); but then nothing says the arm is dead, and what stands in it was decided as if it ran: the `a * k` under `b < 0` of a b from 10^30 up (pidigits-2026-12-13, PlantPastValueAlive). And the value after a choice is
 	// held as what the other arm yields is: `v = m % 7; if v == 2^53 { n } else { 1 }` was refused, n being no word (PlantDeadArmYields).
 	ruled := map[*Region]bool{}
+	// AND BY WHICH TEST: one of two words the decision after the rung reads again, and knows the arm dead by it; one of a value past them is the host's then, and nothing knows. So of an arm such a test rules out no operation is left that the facts give no value,
+	// one of words alone too: the `a * k` above, a and k words (nightly-2026-12-22).
+	unseen := map[*Region]bool{}
 	above := map[V]Pi{} // what the arm that gives a name says of it
 	f.Walk(func(r *Region) {
 		for _, pi := range r.Pis {
@@ -195,6 +198,19 @@ func decideGuards(tg *emit.Target, f *Func) bool {
 		}
 		return false, false
 	}
+	// tested is whether a guard is, or is a connective over, a comparison of a number that may be no word.
+	var tested func(c V, deep int) bool
+	tested = func(c V, deep int) bool {
+		d := def[c]
+		switch {
+		case d == nil || deep == 0:
+		case d.Op.IsCmp():
+			return wide(d)
+		case d.Op == OIf && len(d.Sub) == 2 && d.Sub[0].T == TYield && d.Sub[1].T == TYield && len(d.Res) == 1:
+			return tested(d.Args[0], deep-1) || tested(d.Sub[0].Args[0], deep-1) || tested(d.Sub[1].Args[0], deep-1)
+		}
+		return false
+	}
 	// nothing is an arm of what is any number: its choice's results, each 0; nil where one is no integer. A truth value's arm stays, since what a guard implies is read through it (Theorem E).
 	nothing := func(res []V) *Region {
 		r := &Region{T: TYield}
@@ -234,16 +250,18 @@ func decideGuards(tg *emit.Target, f *Func) bool {
 		}
 		return r.T == TBranch && (readsPast(r.Then) || readsPast(r.Else))
 	}
-	var hands func(r *Region, never bool)
-	hands = func(r *Region, never bool) {
+	var hands func(r *Region, never, hidden bool)
+	hands = func(r *Region, never, hidden bool) {
 		ruled[r] = never && !PlantPastValueAlive
+		unseen[r] = hidden && !PlantPastValueAlive
 		for i := range r.Stmts {
 			s := &r.Stmts[i]
 			for k, q := range s.Sub {
-				dies := never
+				dies, hid := never, hidden
 				if s.Op == OIf && len(s.Sub) == 2 {
-					is, ok := truth(s.Args[0], 8)
-					dies = dies || ok && is == (k == 1)
+					if is, ok := truth(s.Args[0], 8); ok && is == (k == 1) {
+						dies, hid = true, hidden || tested(s.Args[0], 8)
+					}
 				}
 				if s.Op == OIf && dies && !PlantDeadArmYields && readsPast(q) {
 					if n := nothing(s.Res); n != nil {
@@ -251,17 +269,18 @@ func decideGuards(tg *emit.Target, f *Func) bool {
 						continue
 					}
 				}
-				hands(q, dies)
+				hands(q, dies, hid)
 			}
 		}
 		if r.T == TBranch {
 			is, ok := truth(r.Cond, 8)
-			hands(r.Then, never || ok && !is)
-			hands(r.Else, never || ok && is)
+			hid := ok && tested(r.Cond, 8)
+			hands(r.Then, never || ok && !is, hidden || hid && !is)
+			hands(r.Else, never || ok && is, hidden || hid && is)
 		}
 	}
 	if exact {
-		hands(f.Body, false)
+		hands(f.Body, false, false)
 	}
 	found := false
 	f.Walk(func(r *Region) {
@@ -275,7 +294,7 @@ func decideGuards(tg *emit.Target, f *Func) bool {
 				if c, ok := ConstValue(s.Lit); ok {
 					g.konst[s.Res[0]] = c
 				}
-			case exact && (s.Op.IsArith() || s.Op.IsBit()) && holdsAnInteger(tg, f, s.Res[0]) && !closed(s) && !PlantDeadComputed && (fs[s.Res[0]].v.bot && leaves(s.Res[0]) || ruled[r] && wide(s)):
+			case exact && (s.Op.IsArith() || s.Op.IsBit()) && holdsAnInteger(tg, f, s.Res[0]) && !closed(s) && !PlantDeadComputed && (fs[s.Res[0]].v.bot && (leaves(s.Res[0]) || unseen[r]) || ruled[r] && wide(s)):
 				*s = Stmt{Op: OConst, Lit: core.Int(0), Res: s.Res, Src: s.Src}
 				dead = true
 			case (s.Op == OAdd || s.Op == OSub || s.Op == OMul) && len(s.Args) == 2 && s.Mode != MWrap && s.Mode != MWrapPair:

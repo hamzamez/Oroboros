@@ -12,7 +12,7 @@
 // WHO HOLDS A T: only what the host's runner applies, `go test`'s or RunTests'. So of T, F, M and PB the methods are here and no program holds a value.
 //
 // WHAT IS NOT DECLARED, and what stops it (golib-http-2026-12-22): Main, MainStart, RunTests, RunBenchmarks, RunExamples, and the InternalTest,
-// InternalBenchmark, InternalFuzzTarget and InternalExample they take, each a record that holds a function; Cleanup, a function kept until the test ends;
+// InternalBenchmark, InternalFuzzTarget and InternalExample they take, each a record that holds a function; Cleanup, a function kept until the test ends; T.Run, whose f, where it calls Parallel, goes on after Run has answered;
 // F.Fuzz, whose target is a function read by reflection. Of Cover, the coverage tool's own, no value is made here: its counters are a map of tables Go code generates.
 module go/testing {
     pub set TB = host "testing.TB"
@@ -43,10 +43,10 @@ module go/testing {
 
     module TB {
         pub fn Name(self ∈ TB) (bytestring) pure { host expr "${self}.Name()" }
-        pub fn Log(self ∈ TB, args ∈ Array(go.Value)) (Any) variadic { host stmt "${self}.Log(${args}...)" }
-        pub fn Logf(self ∈ TB, format ∈ bytestring, args ∈ Array(go.Value)) (Any) variadic { host stmt "${self}.Logf(${format}, ${args}...)" }
-        pub fn Error(self ∈ TB, args ∈ Array(go.Value)) (Any) variadic { host stmt "${self}.Error(${args}...)" }
-        pub fn Errorf(self ∈ TB, format ∈ bytestring, args ∈ Array(go.Value)) (Any) variadic { host stmt "${self}.Errorf(${format}, ${args}...)" }
+        pub fn Log(self ∈ TB, args ∈ Array(go.Value)) (Any) variadic ensure args' == args && args' ↦ _ { host stmt "${self}.Log(${args}...)" }
+        pub fn Logf(self ∈ TB, format ∈ bytestring, args ∈ Array(go.Value)) (Any) variadic ensure args' == args && args' ↦ _ { host stmt "${self}.Logf(${format}, ${args}...)" }
+        pub fn Error(self ∈ TB, args ∈ Array(go.Value)) (Any) variadic ensure args' == args && args' ↦ _ { host stmt "${self}.Error(${args}...)" }
+        pub fn Errorf(self ∈ TB, format ∈ bytestring, args ∈ Array(go.Value)) (Any) variadic ensure args' == args && args' ↦ _ { host stmt "${self}.Errorf(${format}, ${args}...)" }
         pub fn Fail(self ∈ TB) (TB) { host stmt "${self}.Fail()" }
         // each ends the test's goroutine, by runtime.Goexit
         pub fn FailNow(self ∈ TB) (∅) { host stmt "${self}.FailNow()" }
@@ -74,10 +74,10 @@ module go/testing {
     module T {
         // as TB's, each its own type
         pub fn Name(self ∈ T) (bytestring) pure { host expr "${self}.Name()" }
-        pub fn Log(self ∈ T, args ∈ Array(go.Value)) (Any) variadic { host stmt "${self}.Log(${args}...)" }
-        pub fn Logf(self ∈ T, format ∈ bytestring, args ∈ Array(go.Value)) (Any) variadic { host stmt "${self}.Logf(${format}, ${args}...)" }
-        pub fn Error(self ∈ T, args ∈ Array(go.Value)) (Any) variadic { host stmt "${self}.Error(${args}...)" }
-        pub fn Errorf(self ∈ T, format ∈ bytestring, args ∈ Array(go.Value)) (Any) variadic { host stmt "${self}.Errorf(${format}, ${args}...)" }
+        pub fn Log(self ∈ T, args ∈ Array(go.Value)) (Any) variadic ensure args' == args && args' ↦ _ { host stmt "${self}.Log(${args}...)" }
+        pub fn Logf(self ∈ T, format ∈ bytestring, args ∈ Array(go.Value)) (Any) variadic ensure args' == args && args' ↦ _ { host stmt "${self}.Logf(${format}, ${args}...)" }
+        pub fn Error(self ∈ T, args ∈ Array(go.Value)) (Any) variadic ensure args' == args && args' ↦ _ { host stmt "${self}.Error(${args}...)" }
+        pub fn Errorf(self ∈ T, format ∈ bytestring, args ∈ Array(go.Value)) (Any) variadic ensure args' == args && args' ↦ _ { host stmt "${self}.Errorf(${format}, ${args}...)" }
         pub fn Fail(self ∈ T) (T) { host stmt "${self}.Fail()" }
         pub fn FailNow(self ∈ T) (∅) { host stmt "${self}.FailNow()" }
         pub fn Fatal(self ∈ T, args ∈ Array(go.Value)) (∅) variadic { host stmt "${self}.Fatal(${args}...)" }
@@ -99,16 +99,14 @@ module go/testing {
         pub fn Deadline(self ∈ T) (Option(`go/time`.Time)) { host expr "${self}.Deadline()" comma_ok }
         // waits for the tests that are not parallel, and then runs beside the others that are
         pub fn Parallel(self ∈ T) (T) { host stmt "${self}.Parallel()" }
-        // "It runs f in a separate goroutine and blocks until f returns or calls t.Parallel"
-        pub fn Run(self ∈ T, name ∈ bytestring, f ∈ fn(t ∈ T) () calls 1) (Bool) { host expr "${self}.Run(${name}, ${f})" }
     }
     module B {
         // as TB's, each its own type
         pub fn Name(self ∈ B) (bytestring) pure { host expr "${self}.Name()" }
-        pub fn Log(self ∈ B, args ∈ Array(go.Value)) (Any) variadic { host stmt "${self}.Log(${args}...)" }
-        pub fn Logf(self ∈ B, format ∈ bytestring, args ∈ Array(go.Value)) (Any) variadic { host stmt "${self}.Logf(${format}, ${args}...)" }
-        pub fn Error(self ∈ B, args ∈ Array(go.Value)) (Any) variadic { host stmt "${self}.Error(${args}...)" }
-        pub fn Errorf(self ∈ B, format ∈ bytestring, args ∈ Array(go.Value)) (Any) variadic { host stmt "${self}.Errorf(${format}, ${args}...)" }
+        pub fn Log(self ∈ B, args ∈ Array(go.Value)) (Any) variadic ensure args' == args && args' ↦ _ { host stmt "${self}.Log(${args}...)" }
+        pub fn Logf(self ∈ B, format ∈ bytestring, args ∈ Array(go.Value)) (Any) variadic ensure args' == args && args' ↦ _ { host stmt "${self}.Logf(${format}, ${args}...)" }
+        pub fn Error(self ∈ B, args ∈ Array(go.Value)) (Any) variadic ensure args' == args && args' ↦ _ { host stmt "${self}.Error(${args}...)" }
+        pub fn Errorf(self ∈ B, format ∈ bytestring, args ∈ Array(go.Value)) (Any) variadic ensure args' == args && args' ↦ _ { host stmt "${self}.Errorf(${format}, ${args}...)" }
         pub fn Fail(self ∈ B) (B) { host stmt "${self}.Fail()" }
         pub fn FailNow(self ∈ B) (∅) { host stmt "${self}.FailNow()" }
         pub fn Fatal(self ∈ B, args ∈ Array(go.Value)) (∅) variadic { host stmt "${self}.Fatal(${args}...)" }
@@ -152,10 +150,10 @@ module go/testing {
     module F {
         // as TB's, each its own type
         pub fn Name(self ∈ F) (bytestring) pure { host expr "${self}.Name()" }
-        pub fn Log(self ∈ F, args ∈ Array(go.Value)) (Any) variadic { host stmt "${self}.Log(${args}...)" }
-        pub fn Logf(self ∈ F, format ∈ bytestring, args ∈ Array(go.Value)) (Any) variadic { host stmt "${self}.Logf(${format}, ${args}...)" }
-        pub fn Error(self ∈ F, args ∈ Array(go.Value)) (Any) variadic { host stmt "${self}.Error(${args}...)" }
-        pub fn Errorf(self ∈ F, format ∈ bytestring, args ∈ Array(go.Value)) (Any) variadic { host stmt "${self}.Errorf(${format}, ${args}...)" }
+        pub fn Log(self ∈ F, args ∈ Array(go.Value)) (Any) variadic ensure args' == args && args' ↦ _ { host stmt "${self}.Log(${args}...)" }
+        pub fn Logf(self ∈ F, format ∈ bytestring, args ∈ Array(go.Value)) (Any) variadic ensure args' == args && args' ↦ _ { host stmt "${self}.Logf(${format}, ${args}...)" }
+        pub fn Error(self ∈ F, args ∈ Array(go.Value)) (Any) variadic ensure args' == args && args' ↦ _ { host stmt "${self}.Error(${args}...)" }
+        pub fn Errorf(self ∈ F, format ∈ bytestring, args ∈ Array(go.Value)) (Any) variadic ensure args' == args && args' ↦ _ { host stmt "${self}.Errorf(${format}, ${args}...)" }
         pub fn Fail(self ∈ F) (F) { host stmt "${self}.Fail()" }
         pub fn FailNow(self ∈ F) (∅) { host stmt "${self}.FailNow()" }
         pub fn Fatal(self ∈ F, args ∈ Array(go.Value)) (∅) variadic { host stmt "${self}.Fatal(${args}...)" }

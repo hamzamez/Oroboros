@@ -30,9 +30,9 @@ module go/testing/fstest {
         pub fn Sub(self ∈ MapFS, dir ∈ bytestring) (result.Result(`go/io/fs`.FS, error)) { host expr "${self}.Sub(${dir})" }
     }
     module MapFile {
-        // the literal's address at three of its fields; the file keeps the bytes
-        pub fn ref(data ∈ Array(0..255), mode ∈ `go/io/fs`.FileMode, modTime ∈ `go/time`.Time) (MapFile) {
-            host expr "(&fstest.MapFile{Data: ${data}, Mode: ${mode}, ModTime: ${modTime}})" import "testing/fstest"
+        // the literal's address at three of its fields, the mode the integer of its bits; the file keeps the bytes
+        pub fn ref(data ∈ Array(0..255), mode ∈ 0..2^32-1, modTime ∈ `go/time`.Time) (MapFile) {
+            host expr "(&fstest.MapFile{Data: ${data}, Mode: fs.FileMode(${mode}), ModTime: ${modTime}})" import "testing/fstest" "io/fs"
         }
         pub fn Data(self ∈ MapFile) (Array(0..255)) { host expr "${self}.Data" }
         pub fn Mode(self ∈ MapFile) (`go/io/fs`.FileMode) pure { host expr "${self}.Mode" }

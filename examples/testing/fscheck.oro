@@ -1,0 +1,56 @@
+// fscheck: IS THIS A TREE OF FILES?
+//
+//   fscheck DIR [NAME…]    whether the directory DIR is a right file system: every file opened, read twice, listed and described
+//                          the same, and each NAME below it, a path with slashes
+//   fscheck - < NAMES      whether files of these names, one to a line, can all be of one tree: a name is a right path, and none is a directory of
+//                          another's, "a" and "a/b"
+//
+// It says what does not hold, one line each. Status 0 for a right tree, 1 for one that is not, and 2 for a usage it does not know.
+//
+// THE ALGEBRA. A file system is a partial function on paths with laws (targets/go/io/fs.oro), and TestFS decides them over a finite tree. A set
+// of names is a tree's leaves iff each is a path and none is above another. A MapFS of the names, given their directories by itself, is a file
+// system in which each of them is found iff that holds: below a file nothing is.
+use go
+use go/os as gos
+use go/io
+use go/fmt
+use go/strings
+use go/time
+use go/testing/fstest
+use go/testing/fstest/MapFS
+use go/testing/fstest/MapFile
+use result
+
+fn judged(r) {
+    case r {
+        result.'ok(u) -> 0
+        result.'err(e) -> { ignore(fmt.Println(e)); 1 }
+    }
+}
+
+fn named() {
+    (text, r) = io.ReadAll(gos.Stdin())
+    case r {
+        result.'err(e) -> { ignore(fmt.Println(e)); 1 }
+        result.'ok(u) -> {
+            m = fstest.NewMapFS()
+            names = strings.Split(strings.TrimSuffix(go.string_of_bytes(text), "\n"), "\n")
+            loop k = 0 {
+                k >= len(names) -> ()
+                else -> { ignore(MapFS.put(m, names[k], MapFile.ref(array {}, 420, time.UnixMilli(0)))); again(k + 1) }
+            }
+            judged(fstest.TestFS(m, names...))
+        }
+    }
+}
+
+export fn main() {
+    av = gos.Args()
+    n = len(av)
+    if n < 2 {
+        ignore(fmt.Fprintln(gos.Stderr(), "usage: fscheck DIR [NAME...], or fscheck - < NAMES"))
+        gos.Exit(2)
+    } else {
+        gos.Exit(if go.`==`(av[1], "-") { named() } else { judged(fstest.TestFS(gos.DirFS(av[1]), av[2:n]...)) })
+    }
+}

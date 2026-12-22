@@ -1,0 +1,75 @@
+// cuts FILE.gz: DOES THE DECODER DEPEND ON HOW ITS BYTES ARRIVE?
+//
+// The file is decompressed as it is read, and again a byte at a time, half of what is asked at a time, and with the end told beside the last
+// bytes: a line for each, the SHA-256 and the length of what came out. Then the decoder itself is judged as a reader, by TestReader, and
+// given a stream that fails at its second read, which it must say. Status 0 where the four agree and both hold, 1 where not or the file is no gzip,
+// and 2 for a usage it does not know.
+//
+// THE ALGEBRA. A stream is a word and a cut of it; OneByteReader, HalfReader and DataErrReader change the cut and not the word
+// (targets/go/testing/iotest.oro). A decoder D is right only if D ∘ T = D for each. One that fails is a function of its network.
+use go
+use go/os as gos
+use go/bufio
+use go/bytes
+use go/crypto/sha256
+use go/encoding/hex
+use go/errors
+use go/fmt
+use go/io
+use go/compress/gzip
+use go/testing/iotest
+use result
+
+fn say(e) { ignore(fmt.Fprintln(gos.Stderr(), "cuts:", e)); 1 }
+
+// what comes out of the decoder over the stream s, a line of it; 'err where it is refused
+fn decoded(name, s) {
+    case gzip.NewReader(s) {
+        result.'err(e) -> say(e)
+        result.'ok(z) -> {
+            (b, r) = io.ReadAll(z)
+            case r {
+                result.'err(e) -> say(e)
+                result.'ok(u) -> { ignore(fmt.Printf("%s %d %s\n", hex.EncodeToString(sha256.Sum256(b)), len(b), name)); 0 }
+            }
+        }
+    }
+}
+
+// the decoder as a reader of the word it decodes, and over a stream that breaks
+fn judged(file) {
+    case gzip.NewReader(bytes.NewReader(file)) {
+        result.'err(e) -> say(e)
+        result.'ok(z) -> {
+            (b, r) = io.ReadAll(z)
+            ignore(r)
+            right = case gzip.NewReader(bytes.NewReader(file)) {
+                result.'err(e) -> say(e)
+                result.'ok(y) -> case iotest.TestReader(y, b) { result.'err(e) -> say(e); result.'ok(u) -> 0 }
+            }
+            case gzip.NewReader(iotest.TimeoutReader(iotest.OneByteReader(bytes.NewReader(file)))) {
+                result.'ok(y) -> say("a stream broken at its second byte was read")
+                result.'err(e) -> if errors.Is(e, iotest.ErrTimeout()) { right } else { say(e) }
+            }
+        }
+    }
+}
+
+export fn main() {
+    av = gos.Args()
+    if len(av) != 2 {
+        ignore(fmt.Fprintln(gos.Stderr(), "usage: cuts FILE.gz"))
+        gos.Exit(2)
+    } else {
+        case gos.ReadFile(av[1]) {
+            result.'err(e) -> gos.Exit(say(e))
+            result.'ok(file) -> {
+                bad = decoded("whole", bytes.NewReader(file))
+                one = decoded("a byte at a time", iotest.OneByteReader(bytes.NewReader(file)))
+                half = decoded("halves", iotest.HalfReader(bytes.NewReader(file)))
+                end = decoded("the end beside the data", iotest.DataErrReader(bytes.NewReader(file)))
+                gos.Exit(if bad + one + half + end + judged(file) > 0 { 1 } else { 0 })
+            }
+        }
+    }
+}

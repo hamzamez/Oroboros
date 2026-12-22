@@ -91,7 +91,7 @@ func init() {
 		"/IntVar /FloatVar /StringVar /MapVar": "Go's Int, Float, String and Map under a name the language leaves free (ADR 0159), compared by TestExpvarsRenamedTypesAgree",
 		"/KeyValue.Key /KeyValue.Value":        fieldRead, "Do": callback})
 	httpRow("testing.oro", "T B PB F M BenchmarkResult Metrics", "TB", map[string]string{
-		"AllocsPerRun Benchmark /T.Run /B.Run /B.RunParallel": callback,
+		"AllocsPerRun Benchmark /B.Run /B.RunParallel": callback,
 		"Init": bareCall, "/Metrics": hostMap,
 		"/B.N /BenchmarkResult.Bytes /BenchmarkResult.Extra /BenchmarkResult.MemAllocs /BenchmarkResult.MemBytes /BenchmarkResult.N /BenchmarkResult.T": fieldRead})
 	httpRow("testing/fstest.oro", "MapFS MapFile", "", map[string]string{

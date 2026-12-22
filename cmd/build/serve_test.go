@@ -125,6 +125,9 @@ func TestServeServesAsGosHandlersDo(t *testing.T) {
 	if err := json.Unmarshal([]byte(ask(at, "GET", "/debug/vars").body), &vars); err != nil || vars["cmdline"] == nil || vars["memstats"] == nil {
 		t.Errorf("/debug/vars: %v, %d names", err, len(vars))
 	}
+	if a := ask(at, "GET", "/debug/goroutines?debug=1"); a.status != 200 || !strings.HasPrefix(a.body, "goroutine profile: total ") {
+		t.Errorf("/debug/goroutines: status %d and %.80q", a.status, a.body)
+	}
 	if _, errs, status := ranFor(t, server, "", "-a", strings.TrimPrefix(at, "http://"), www); status != 1 || errs == "" {
 		t.Errorf("a port already taken: status %d and %q, want 1", status, errs)
 	}

@@ -17,5 +17,5 @@ module go/testing/iotest {
     pub fn TruncateWriter(w ∈ `go/io`.Writer, n ∈ -2^63..2^63-1) (`go/io`.Writer) { host expr "iotest.TruncateWriter(${w}, int64(${n}))" import "testing/iotest" }
     pub fn NewReadLogger(prefix ∈ bytestring, r ∈ `go/io`.Reader) (`go/io`.Reader) { host expr "iotest.NewReadLogger(${prefix}, ${r})" import "testing/iotest" }
     pub fn NewWriteLogger(prefix ∈ bytestring, w ∈ `go/io`.Writer) (`go/io`.Writer) { host expr "iotest.NewWriteLogger(${prefix}, ${w})" import "testing/iotest" }
-    pub fn TestReader(r ∈ `go/io`.Reader, content ∈ Array(0..255)) (result.Result((), error)) { host expr "iotest.TestReader(${r}, ${content})" import "testing/iotest" }
+    pub fn TestReader(r ∈ `go/io`.Reader, content ∈ Array(0..255)) (result.Result((), error)) ensure content' == content { host expr "iotest.TestReader(${r}, ${content})" import "testing/iotest" }
 }

@@ -1,0 +1,128 @@
+// golden: A COMMAND'S ANSWERS, COMPARED WITH THE ONES KEPT.
+//
+//   golden [-log FILE] [-limit 10s] CASES COMMAND [ARG...]
+//
+// Each file CASES/NAME.in is given to the command as its standard input, and what it writes is compared with CASES/NAME.out, byte for byte.
+// The command runs in CASES. A line is said of each case, in the order of the names; with -log a record of each is added to FILE, a JSON object.
+//
+// A PROGRAM THAT NEEDS PACKAGES: Go's os/exec and log/slog (targets/go/os/exec.oro, log/slog.oro). A Cmd is a DESCRIPTION, its fields written
+// before it is run, and running it is the one effect. A command has a status whatever its output, so its output is written to a buffer of the
+// program's and its status read from what Run answers: 0, or an ExitError's, or no status at all, where nothing ran or the time ran out.
+//
+// THE TIME IS A CONTEXT'S. A command that never ends is killed when its context's instant passes, by the host, on the host's timer, and Run
+// answers then; the context's own error says that this was why. Nothing here waits or asks twice.
+//
+// A RECORD is a function from keys to values, written once: slog's JSON is its text, and the program reads none of it back.
+//
+// Status 0, or 1 where a case differs or has no answer kept, or 2 where nothing could be run.
+use go
+use go/os as gos
+use go/os/File
+use go/os/exec
+use go/os/exec/Cmd
+use go/os/exec/ExitError
+use go/bytes
+use go/bytes/Buffer
+use go/context
+use go/context/Context
+use go/context/CancelFunc
+use go/errors
+use go/flag
+use go/log/slog
+use go/log/slog/Logger
+use go/path/filepath
+use go/strings
+use go/time
+use go/fmt
+use result
+
+// what a run came to: a status, or why there is none
+set Ran = 'ended(Word) ∪ 'late ∪ 'failed(error)
+
+fn say(msg, what) { ignore(fmt.Fprintln(gos.Stderr(), "golden:", msg, what)) }
+
+// the command on one input, what it writes put in out
+fn ran(dir, command, args, input, out, limit) {
+    (ctx, cancel) = context.WithTimeout(context.Background(), limit)
+    c = exec.CommandContext(ctx, command, args...)
+    ignore(Cmd.SetDir(c, dir))
+    ignore(Cmd.SetStdin(c, input))
+    ignore(Cmd.SetStdout(c, out))
+    ignore(Cmd.SetWaitDelay(c, time.Second))
+    r = Cmd.Run(c)
+    late = case Context.Err(ctx) { 'some(e) -> { ignore(e); true }; 'none -> false }
+    ignore(CancelFunc.call(cancel))
+    case r {
+        result.'ok(u) -> 'ended(0)
+        result.'err(e) -> if late { ignore(e); 'late } else {
+            case errors.AsType(exec.ExitError)(e) {
+                'some(x) -> 'ended(ExitError.ExitCode(x))
+                'none -> 'failed(e)
+            }
+        }
+    }
+}
+
+// one case, its record written: whether the command answered as is kept
+fn same(log, dir, command, args, limit, path) {
+    name = go.text(strings.TrimSuffix(filepath.Base(path), ".in"))
+    out = bytes.NewBufferString("")
+    began = time.Now()
+    (ok, why) = case gos.Open(path) {
+        result.'err(e) -> (false, go.text(fmt.Sprint(e)))
+        result.'ok(f) -> {
+            r = ran(dir, command, args, f, out, limit)
+            ignore(File.Close(f))
+            case r {
+                'late -> (false, "it did not end in time")
+                'failed(e) -> (false, go.text(fmt.Sprint(e)))
+                'ended(s) -> case gos.ReadFile(fmt.Sprintf("%s.out", strings.TrimSuffix(path, ".in"))) {
+                    result.'err(e) -> { ignore(e); (false, "no answer is kept") }
+                    result.'ok(want) -> if s != 0 { (false, "status " ++ decimal(s)) }
+                        else if bytes.Equal(want, Buffer.Bytes(out)) { (true, "") } else { (false, "its output differs") }
+                }
+            }
+        }
+    }
+    ignore(if ok { fmt.Println("ok  ", name) } else { fmt.Println("FAIL", name ++ ":", why) })
+    wrote = Buffer.Len(out)
+    ignore(Logger.Log(log, context.Background(), slog.LevelOf(if ok { slog.LevelInfo } else { slog.LevelError }), "case", "name", name, "ok", ok, "why", why, "bytes", wrote,
+        slog.Duration("took", time.Since(began))))
+    ok
+}
+
+fn all(log, dir, command, args, limit) {
+    case filepath.Glob(filepath.Join(dir, "*.in")) {
+        result.'err(e) -> { say("the cases:", e); 2 }
+        result.'ok(cases) -> if len(cases) == 0 { say("no case in", dir); 2 } else {
+            bad = loop i = 0, bad = 0 {
+                i >= len(cases) -> bad
+                else -> again(i + 1, if same(log, dir, command, args, limit, cases[i]) { bad } else { 1 })
+            }
+            bad
+        }
+    }
+}
+
+export fn main() {
+    log = flag.String("log", "", "add a record of each case to this file")
+    limit = flag.Duration("limit", 10 * time.Second, "how long a case may take")
+    flag.Parse()
+    av = flag.Args()
+    gos.Exit(if len(av) < 2 { say("usage: golden [-log FILE] [-limit 10s] CASES COMMAND [ARG...]", ""); 2 } else {
+        dir = av[0]
+        command = av[1]
+        args = av[2:len(av)]
+        name = flag.StringValue(log)
+        if go.`==`(name, "") { all(slog.New(slog.DiscardHandler()), dir, command, args, flag.DurationValue(limit)) } else {
+            case gos.OpenFile(name, gos.`O_APPEND`() | gos.`O_CREATE`() | gos.`O_WRONLY`, 0x1A4) {
+                result.'err(e) -> { say("the log:", e); 2 }
+                result.'ok(f) -> {
+                    s = all(Logger.With(slog.New(slog.NewJSONHandler(f, 'none)), "command", command), dir, command, args, flag.DurationValue(limit))
+                    ignore(File.Close(f))
+                    s
+                }
+            }
+        }
+    })
+}

@@ -1,0 +1,1023 @@
+// debug/elf, DECLARED BY HAND, PROGRAM FIRST (examples/os/exe.oro). Read off src/debug/elf in the Go 1.27 toolchain.
+//
+// THE ALGEBRA. An ELF file, the object file of Linux and the BSDs, is seen twice: as SECTIONS, what a linker reads, and as PROGS, the segments
+// a loader maps, each a range of the file and a range of memory. Section(name) and SectionByType are partial maps to the first of a name or a
+// type. A SYMBOL is a name, a value, a size and two packed bytes: Info is the pair (binding, type), ST_INFO its constructor and ST_BIND and
+// ST_TYPE its projections,
+//     ST_BIND(ST_INFO(b, t)) = b and ST_TYPE(ST_INFO(b, t)) = t     for b, t < 16,
+// and Other's low two bits the visibility. A relocation's info is likewise a pair, (symbol, type), of 24 and 8 bits in a 32-bit file and of
+// 32 and 32 in a 64-bit one: R_INFO, R_SYM64, R_TYPE64. The dynamic section is a relation from a tag to values, DynValue and DynString.
+//
+// EACH NAMED INTEGER is held as the integer it is (a Machine, a SectionType, an R_X86_64), its constants single points, and its String, a
+// partial inverse of the names completed by "name+k", is found under the type's name: Machine.String(elf.`EM_X86_64`).
+//
+// An object file is read once, when it is opened, and its fields do not change after that: each is a read, and pure. What reads the file again
+// is not: a section's Data and Open, a symbol table. A file given by its name is closed by Close, one given as a ReaderAt by whoever made it.
+//
+// The types named 32 and 64 are the records as they lie in the file, for encoding/binary to read into: zero makes one.
+//
+// WHAT IS NOT DECLARED: the 962 constants of relocation types, `R_386_32` to `R_X86_64_TPOFF64`, one processor's each. A target's files are read
+// at every compile, and these cost a program that uses none 0.08 s of 0.56 (golib-files-2026-12-22). A type is read as an integer and named by
+// its String, which is all that is needed to say what a relocation is: `R_X86_64`.String(n).
+module go/debug/elf {
+    use result
+    pub set Chdr32 = host "*elf.Chdr32"
+    pub set Chdr64 = host "*elf.Chdr64"
+    pub set Dyn32 = host "*elf.Dyn32"
+    pub set Dyn64 = host "*elf.Dyn64"
+    pub set DynamicVersion = host "elf.DynamicVersion"
+    pub set DynamicVersionDep = host "elf.DynamicVersionDep"
+    pub set DynamicVersionNeed = host "elf.DynamicVersionNeed"
+    pub set File = host "*elf.File"
+    pub set FileHeader = host "*elf.FileHeader"
+    pub set FormatError = host "*elf.FormatError"
+    pub set Header32 = host "*elf.Header32"
+    pub set Header64 = host "*elf.Header64"
+    pub set ImportedSymbol = host "elf.ImportedSymbol"
+    pub set Prog = host "*elf.Prog"
+    pub set Prog32 = host "*elf.Prog32"
+    pub set Prog64 = host "*elf.Prog64"
+    pub set ProgHeader = host "*elf.ProgHeader"
+    pub set Rel32 = host "*elf.Rel32"
+    pub set Rel64 = host "*elf.Rel64"
+    pub set Rela32 = host "*elf.Rela32"
+    pub set Rela64 = host "*elf.Rela64"
+    pub set Section = host "*elf.Section"
+    repr Section niche host expr "%s == nil"
+    pub set Section32 = host "*elf.Section32"
+    pub set Section64 = host "*elf.Section64"
+    pub set SectionHeader = host "*elf.SectionHeader"
+    pub set Sym32 = host "*elf.Sym32"
+    pub set Sym64 = host "*elf.Sym64"
+    pub set Symbol = host "elf.Symbol"
+
+    pub `ARM_MAGIC_TRAMP_NUMBER` ∈ set { 1543503875 } = host "elf.ARM_MAGIC_TRAMP_NUMBER" import "debug/elf"
+    pub `COMPRESS_HIOS` ∈ set { 1879048191 } = host "int(elf.COMPRESS_HIOS)" import "debug/elf"
+    pub `COMPRESS_HIPROC` ∈ set { 2147483647 } = host "int(elf.COMPRESS_HIPROC)" import "debug/elf"
+    pub `COMPRESS_LOOS` ∈ set { 1610612736 } = host "int(elf.COMPRESS_LOOS)" import "debug/elf"
+    pub `COMPRESS_LOPROC` ∈ set { 1879048192 } = host "int(elf.COMPRESS_LOPROC)" import "debug/elf"
+    pub `COMPRESS_ZLIB` ∈ set { 1 } = host "int(elf.COMPRESS_ZLIB)" import "debug/elf"
+    pub `COMPRESS_ZSTD` ∈ set { 2 } = host "int(elf.COMPRESS_ZSTD)" import "debug/elf"
+    pub `DF_1_CONFALT` ∈ set { 8192 } = host "uint32(elf.DF_1_CONFALT)" import "debug/elf"
+    pub `DF_1_DIRECT` ∈ set { 256 } = host "uint32(elf.DF_1_DIRECT)" import "debug/elf"
+    pub `DF_1_DISPRELDNE` ∈ set { 32768 } = host "uint32(elf.DF_1_DISPRELDNE)" import "debug/elf"
+    pub `DF_1_DISPRELPND` ∈ set { 65536 } = host "uint32(elf.DF_1_DISPRELPND)" import "debug/elf"
+    pub `DF_1_EDITED` ∈ set { 2097152 } = host "uint32(elf.DF_1_EDITED)" import "debug/elf"
+    pub `DF_1_ENDFILTEE` ∈ set { 16384 } = host "uint32(elf.DF_1_ENDFILTEE)" import "debug/elf"
+    pub `DF_1_GLOBAL` ∈ set { 2 } = host "uint32(elf.DF_1_GLOBAL)" import "debug/elf"
+    pub `DF_1_GLOBAUDIT` ∈ set { 16777216 } = host "uint32(elf.DF_1_GLOBAUDIT)" import "debug/elf"
+    pub `DF_1_GROUP` ∈ set { 4 } = host "uint32(elf.DF_1_GROUP)" import "debug/elf"
+    pub `DF_1_IGNMULDEF` ∈ set { 262144 } = host "uint32(elf.DF_1_IGNMULDEF)" import "debug/elf"
+    pub `DF_1_INITFIRST` ∈ set { 32 } = host "uint32(elf.DF_1_INITFIRST)" import "debug/elf"
+    pub `DF_1_INTERPOSE` ∈ set { 1024 } = host "uint32(elf.DF_1_INTERPOSE)" import "debug/elf"
+    pub `DF_1_KMOD` ∈ set { 268435456 } = host "uint32(elf.DF_1_KMOD)" import "debug/elf"
+    pub `DF_1_LOADFLTR` ∈ set { 16 } = host "uint32(elf.DF_1_LOADFLTR)" import "debug/elf"
+    pub `DF_1_NOCOMMON` ∈ set { 1073741824 } = host "uint32(elf.DF_1_NOCOMMON)" import "debug/elf"
+    pub `DF_1_NODEFLIB` ∈ set { 2048 } = host "uint32(elf.DF_1_NODEFLIB)" import "debug/elf"
+    pub `DF_1_NODELETE` ∈ set { 8 } = host "uint32(elf.DF_1_NODELETE)" import "debug/elf"
+    pub `DF_1_NODIRECT` ∈ set { 131072 } = host "uint32(elf.DF_1_NODIRECT)" import "debug/elf"
+    pub `DF_1_NODUMP` ∈ set { 4096 } = host "uint32(elf.DF_1_NODUMP)" import "debug/elf"
+    pub `DF_1_NOHDR` ∈ set { 1048576 } = host "uint32(elf.DF_1_NOHDR)" import "debug/elf"
+    pub `DF_1_NOKSYMS` ∈ set { 524288 } = host "uint32(elf.DF_1_NOKSYMS)" import "debug/elf"
+    pub `DF_1_NOOPEN` ∈ set { 64 } = host "uint32(elf.DF_1_NOOPEN)" import "debug/elf"
+    pub `DF_1_NORELOC` ∈ set { 4194304 } = host "uint32(elf.DF_1_NORELOC)" import "debug/elf"
+    pub `DF_1_NOW` ∈ set { 1 } = host "uint32(elf.DF_1_NOW)" import "debug/elf"
+    pub `DF_1_ORIGIN` ∈ set { 128 } = host "uint32(elf.DF_1_ORIGIN)" import "debug/elf"
+    pub `DF_1_PIE` ∈ set { 134217728 } = host "uint32(elf.DF_1_PIE)" import "debug/elf"
+    pub `DF_1_SINGLETON` ∈ set { 33554432 } = host "uint32(elf.DF_1_SINGLETON)" import "debug/elf"
+    pub `DF_1_STUB` ∈ set { 67108864 } = host "uint32(elf.DF_1_STUB)" import "debug/elf"
+    pub `DF_1_SYMINTPOSE` ∈ set { 8388608 } = host "uint32(elf.DF_1_SYMINTPOSE)" import "debug/elf"
+    pub `DF_1_TRANS` ∈ set { 512 } = host "uint32(elf.DF_1_TRANS)" import "debug/elf"
+    pub `DF_1_WEAKFILTER` ∈ set { 536870912 } = host "uint32(elf.DF_1_WEAKFILTER)" import "debug/elf"
+    pub `DF_BIND_NOW` ∈ set { 8 } = host "int(elf.DF_BIND_NOW)" import "debug/elf"
+    pub `DF_ORIGIN` ∈ set { 1 } = host "int(elf.DF_ORIGIN)" import "debug/elf"
+    pub `DF_STATIC_TLS` ∈ set { 16 } = host "int(elf.DF_STATIC_TLS)" import "debug/elf"
+    pub `DF_SYMBOLIC` ∈ set { 2 } = host "int(elf.DF_SYMBOLIC)" import "debug/elf"
+    pub `DF_TEXTREL` ∈ set { 4 } = host "int(elf.DF_TEXTREL)" import "debug/elf"
+    pub `DT_ADDRRNGHI` ∈ set { 1879047935 } = host "int(elf.DT_ADDRRNGHI)" import "debug/elf"
+    pub `DT_ADDRRNGLO` ∈ set { 1879047680 } = host "int(elf.DT_ADDRRNGLO)" import "debug/elf"
+    pub `DT_AUDIT` ∈ set { 1879047932 } = host "int(elf.DT_AUDIT)" import "debug/elf"
+    pub `DT_AUXILIARY` ∈ set { 2147483645 } = host "int(elf.DT_AUXILIARY)" import "debug/elf"
+    pub `DT_BIND_NOW` ∈ set { 24 } = host "int(elf.DT_BIND_NOW)" import "debug/elf"
+    pub `DT_CHECKSUM` ∈ set { 1879047672 } = host "int(elf.DT_CHECKSUM)" import "debug/elf"
+    pub `DT_CONFIG` ∈ set { 1879047930 } = host "int(elf.DT_CONFIG)" import "debug/elf"
+    pub `DT_DEBUG` ∈ set { 21 } = host "int(elf.DT_DEBUG)" import "debug/elf"
+    pub `DT_DEPAUDIT` ∈ set { 1879047931 } = host "int(elf.DT_DEPAUDIT)" import "debug/elf"
+    pub `DT_ENCODING` ∈ set { 32 } = host "int(elf.DT_ENCODING)" import "debug/elf"
+    pub `DT_FEATURE` ∈ set { 1879047676 } = host "int(elf.DT_FEATURE)" import "debug/elf"
+    pub `DT_FILTER` ∈ set { 2147483647 } = host "int(elf.DT_FILTER)" import "debug/elf"
+    pub `DT_FINI` ∈ set { 13 } = host "int(elf.DT_FINI)" import "debug/elf"
+    pub `DT_FINI_ARRAY` ∈ set { 26 } = host "int(elf.DT_FINI_ARRAY)" import "debug/elf"
+    pub `DT_FINI_ARRAYSZ` ∈ set { 28 } = host "int(elf.DT_FINI_ARRAYSZ)" import "debug/elf"
+    pub `DT_FLAGS` ∈ set { 30 } = host "int(elf.DT_FLAGS)" import "debug/elf"
+    pub `DT_FLAGS_1` ∈ set { 1879048187 } = host "int(elf.DT_FLAGS_1)" import "debug/elf"
+    pub `DT_GNU_CONFLICT` ∈ set { 1879047928 } = host "int(elf.DT_GNU_CONFLICT)" import "debug/elf"
+    pub `DT_GNU_CONFLICTSZ` ∈ set { 1879047670 } = host "int(elf.DT_GNU_CONFLICTSZ)" import "debug/elf"
+    pub `DT_GNU_HASH` ∈ set { 1879047925 } = host "int(elf.DT_GNU_HASH)" import "debug/elf"
+    pub `DT_GNU_LIBLIST` ∈ set { 1879047929 } = host "int(elf.DT_GNU_LIBLIST)" import "debug/elf"
+    pub `DT_GNU_LIBLISTSZ` ∈ set { 1879047671 } = host "int(elf.DT_GNU_LIBLISTSZ)" import "debug/elf"
+    pub `DT_GNU_PRELINKED` ∈ set { 1879047669 } = host "int(elf.DT_GNU_PRELINKED)" import "debug/elf"
+    pub `DT_HASH` ∈ set { 4 } = host "int(elf.DT_HASH)" import "debug/elf"
+    pub `DT_HIOS` ∈ set { 1879044096 } = host "int(elf.DT_HIOS)" import "debug/elf"
+    pub `DT_HIPROC` ∈ set { 2147483647 } = host "int(elf.DT_HIPROC)" import "debug/elf"
+    pub `DT_INIT` ∈ set { 12 } = host "int(elf.DT_INIT)" import "debug/elf"
+    pub `DT_INIT_ARRAY` ∈ set { 25 } = host "int(elf.DT_INIT_ARRAY)" import "debug/elf"
+    pub `DT_INIT_ARRAYSZ` ∈ set { 27 } = host "int(elf.DT_INIT_ARRAYSZ)" import "debug/elf"
+    pub `DT_JMPREL` ∈ set { 23 } = host "int(elf.DT_JMPREL)" import "debug/elf"
+    pub `DT_LOOS` ∈ set { 1610612749 } = host "int(elf.DT_LOOS)" import "debug/elf"
+    pub `DT_LOPROC` ∈ set { 1879048192 } = host "int(elf.DT_LOPROC)" import "debug/elf"
+    pub `DT_MIPS_AUX_DYNAMIC` ∈ set { 1879048241 } = host "int(elf.DT_MIPS_AUX_DYNAMIC)" import "debug/elf"
+    pub `DT_MIPS_BASE_ADDRESS` ∈ set { 1879048198 } = host "int(elf.DT_MIPS_BASE_ADDRESS)" import "debug/elf"
+    pub `DT_MIPS_COMPACT_SIZE` ∈ set { 1879048239 } = host "int(elf.DT_MIPS_COMPACT_SIZE)" import "debug/elf"
+    pub `DT_MIPS_CONFLICT` ∈ set { 1879048200 } = host "int(elf.DT_MIPS_CONFLICT)" import "debug/elf"
+    pub `DT_MIPS_CONFLICTNO` ∈ set { 1879048203 } = host "int(elf.DT_MIPS_CONFLICTNO)" import "debug/elf"
+    pub `DT_MIPS_CXX_FLAGS` ∈ set { 1879048226 } = host "int(elf.DT_MIPS_CXX_FLAGS)" import "debug/elf"
+    pub `DT_MIPS_DELTA_CLASS` ∈ set { 1879048215 } = host "int(elf.DT_MIPS_DELTA_CLASS)" import "debug/elf"
+    pub `DT_MIPS_DELTA_CLASSSYM` ∈ set { 1879048224 } = host "int(elf.DT_MIPS_DELTA_CLASSSYM)" import "debug/elf"
+    pub `DT_MIPS_DELTA_CLASSSYM_NO` ∈ set { 1879048225 } = host "int(elf.DT_MIPS_DELTA_CLASSSYM_NO)" import "debug/elf"
+    pub `DT_MIPS_DELTA_CLASS_NO` ∈ set { 1879048216 } = host "int(elf.DT_MIPS_DELTA_CLASS_NO)" import "debug/elf"
+    pub `DT_MIPS_DELTA_INSTANCE` ∈ set { 1879048217 } = host "int(elf.DT_MIPS_DELTA_INSTANCE)" import "debug/elf"
+    pub `DT_MIPS_DELTA_INSTANCE_NO` ∈ set { 1879048218 } = host "int(elf.DT_MIPS_DELTA_INSTANCE_NO)" import "debug/elf"
+    pub `DT_MIPS_DELTA_RELOC` ∈ set { 1879048219 } = host "int(elf.DT_MIPS_DELTA_RELOC)" import "debug/elf"
+    pub `DT_MIPS_DELTA_RELOC_NO` ∈ set { 1879048220 } = host "int(elf.DT_MIPS_DELTA_RELOC_NO)" import "debug/elf"
+    pub `DT_MIPS_DELTA_SYM` ∈ set { 1879048221 } = host "int(elf.DT_MIPS_DELTA_SYM)" import "debug/elf"
+    pub `DT_MIPS_DELTA_SYM_NO` ∈ set { 1879048222 } = host "int(elf.DT_MIPS_DELTA_SYM_NO)" import "debug/elf"
+    pub `DT_MIPS_DYNSTR_ALIGN` ∈ set { 1879048235 } = host "int(elf.DT_MIPS_DYNSTR_ALIGN)" import "debug/elf"
+    pub `DT_MIPS_FLAGS` ∈ set { 1879048197 } = host "int(elf.DT_MIPS_FLAGS)" import "debug/elf"
+    pub `DT_MIPS_GOTSYM` ∈ set { 1879048211 } = host "int(elf.DT_MIPS_GOTSYM)" import "debug/elf"
+    pub `DT_MIPS_GP_VALUE` ∈ set { 1879048240 } = host "int(elf.DT_MIPS_GP_VALUE)" import "debug/elf"
+    pub `DT_MIPS_HIDDEN_GOTIDX` ∈ set { 1879048231 } = host "int(elf.DT_MIPS_HIDDEN_GOTIDX)" import "debug/elf"
+    pub `DT_MIPS_HIPAGENO` ∈ set { 1879048212 } = host "int(elf.DT_MIPS_HIPAGENO)" import "debug/elf"
+    pub `DT_MIPS_ICHECKSUM` ∈ set { 1879048195 } = host "int(elf.DT_MIPS_ICHECKSUM)" import "debug/elf"
+    pub `DT_MIPS_INTERFACE` ∈ set { 1879048234 } = host "int(elf.DT_MIPS_INTERFACE)" import "debug/elf"
+    pub `DT_MIPS_INTERFACE_SIZE` ∈ set { 1879048236 } = host "int(elf.DT_MIPS_INTERFACE_SIZE)" import "debug/elf"
+    pub `DT_MIPS_IVERSION` ∈ set { 1879048196 } = host "int(elf.DT_MIPS_IVERSION)" import "debug/elf"
+    pub `DT_MIPS_LIBLIST` ∈ set { 1879048201 } = host "int(elf.DT_MIPS_LIBLIST)" import "debug/elf"
+    pub `DT_MIPS_LIBLISTNO` ∈ set { 1879048208 } = host "int(elf.DT_MIPS_LIBLISTNO)" import "debug/elf"
+    pub `DT_MIPS_LOCALPAGE_GOTIDX` ∈ set { 1879048229 } = host "int(elf.DT_MIPS_LOCALPAGE_GOTIDX)" import "debug/elf"
+    pub `DT_MIPS_LOCAL_GOTIDX` ∈ set { 1879048230 } = host "int(elf.DT_MIPS_LOCAL_GOTIDX)" import "debug/elf"
+    pub `DT_MIPS_LOCAL_GOTNO` ∈ set { 1879048202 } = host "int(elf.DT_MIPS_LOCAL_GOTNO)" import "debug/elf"
+    pub `DT_MIPS_MSYM` ∈ set { 1879048199 } = host "int(elf.DT_MIPS_MSYM)" import "debug/elf"
+    pub `DT_MIPS_OPTIONS` ∈ set { 1879048233 } = host "int(elf.DT_MIPS_OPTIONS)" import "debug/elf"
+    pub `DT_MIPS_PERF_SUFFIX` ∈ set { 1879048238 } = host "int(elf.DT_MIPS_PERF_SUFFIX)" import "debug/elf"
+    pub `DT_MIPS_PIXIE_INIT` ∈ set { 1879048227 } = host "int(elf.DT_MIPS_PIXIE_INIT)" import "debug/elf"
+    pub `DT_MIPS_PLTGOT` ∈ set { 1879048242 } = host "int(elf.DT_MIPS_PLTGOT)" import "debug/elf"
+    pub `DT_MIPS_PROTECTED_GOTIDX` ∈ set { 1879048232 } = host "int(elf.DT_MIPS_PROTECTED_GOTIDX)" import "debug/elf"
+    pub `DT_MIPS_RLD_MAP` ∈ set { 1879048214 } = host "int(elf.DT_MIPS_RLD_MAP)" import "debug/elf"
+    pub `DT_MIPS_RLD_MAP_REL` ∈ set { 1879048245 } = host "int(elf.DT_MIPS_RLD_MAP_REL)" import "debug/elf"
+    pub `DT_MIPS_RLD_TEXT_RESOLVE_ADDR` ∈ set { 1879048237 } = host "int(elf.DT_MIPS_RLD_TEXT_RESOLVE_ADDR)" import "debug/elf"
+    pub `DT_MIPS_RLD_VERSION` ∈ set { 1879048193 } = host "int(elf.DT_MIPS_RLD_VERSION)" import "debug/elf"
+    pub `DT_MIPS_RWPLT` ∈ set { 1879048244 } = host "int(elf.DT_MIPS_RWPLT)" import "debug/elf"
+    pub `DT_MIPS_SYMBOL_LIB` ∈ set { 1879048228 } = host "int(elf.DT_MIPS_SYMBOL_LIB)" import "debug/elf"
+    pub `DT_MIPS_SYMTABNO` ∈ set { 1879048209 } = host "int(elf.DT_MIPS_SYMTABNO)" import "debug/elf"
+    pub `DT_MIPS_TIME_STAMP` ∈ set { 1879048194 } = host "int(elf.DT_MIPS_TIME_STAMP)" import "debug/elf"
+    pub `DT_MIPS_UNREFEXTNO` ∈ set { 1879048210 } = host "int(elf.DT_MIPS_UNREFEXTNO)" import "debug/elf"
+    pub `DT_MOVEENT` ∈ set { 1879047674 } = host "int(elf.DT_MOVEENT)" import "debug/elf"
+    pub `DT_MOVESZ` ∈ set { 1879047675 } = host "int(elf.DT_MOVESZ)" import "debug/elf"
+    pub `DT_MOVETAB` ∈ set { 1879047934 } = host "int(elf.DT_MOVETAB)" import "debug/elf"
+    pub `DT_NEEDED` ∈ set { 1 } = host "int(elf.DT_NEEDED)" import "debug/elf"
+    pub `DT_NULL` ∈ set { 0 } = host "int(elf.DT_NULL)" import "debug/elf"
+    pub `DT_PLTGOT` ∈ set { 3 } = host "int(elf.DT_PLTGOT)" import "debug/elf"
+    pub `DT_PLTPAD` ∈ set { 1879047933 } = host "int(elf.DT_PLTPAD)" import "debug/elf"
+    pub `DT_PLTPADSZ` ∈ set { 1879047673 } = host "int(elf.DT_PLTPADSZ)" import "debug/elf"
+    pub `DT_PLTREL` ∈ set { 20 } = host "int(elf.DT_PLTREL)" import "debug/elf"
+    pub `DT_PLTRELSZ` ∈ set { 2 } = host "int(elf.DT_PLTRELSZ)" import "debug/elf"
+    pub `DT_POSFLAG_1` ∈ set { 1879047677 } = host "int(elf.DT_POSFLAG_1)" import "debug/elf"
+    pub `DT_PPC64_GLINK` ∈ set { 1879048192 } = host "int(elf.DT_PPC64_GLINK)" import "debug/elf"
+    pub `DT_PPC64_OPD` ∈ set { 1879048193 } = host "int(elf.DT_PPC64_OPD)" import "debug/elf"
+    pub `DT_PPC64_OPDSZ` ∈ set { 1879048194 } = host "int(elf.DT_PPC64_OPDSZ)" import "debug/elf"
+    pub `DT_PPC64_OPT` ∈ set { 1879048195 } = host "int(elf.DT_PPC64_OPT)" import "debug/elf"
+    pub `DT_PPC_GOT` ∈ set { 1879048192 } = host "int(elf.DT_PPC_GOT)" import "debug/elf"
+    pub `DT_PPC_OPT` ∈ set { 1879048193 } = host "int(elf.DT_PPC_OPT)" import "debug/elf"
+    pub `DT_PREINIT_ARRAY` ∈ set { 32 } = host "int(elf.DT_PREINIT_ARRAY)" import "debug/elf"
+    pub `DT_PREINIT_ARRAYSZ` ∈ set { 33 } = host "int(elf.DT_PREINIT_ARRAYSZ)" import "debug/elf"
+    pub `DT_REL` ∈ set { 17 } = host "int(elf.DT_REL)" import "debug/elf"
+    pub `DT_RELA` ∈ set { 7 } = host "int(elf.DT_RELA)" import "debug/elf"
+    pub `DT_RELACOUNT` ∈ set { 1879048185 } = host "int(elf.DT_RELACOUNT)" import "debug/elf"
+    pub `DT_RELAENT` ∈ set { 9 } = host "int(elf.DT_RELAENT)" import "debug/elf"
+    pub `DT_RELASZ` ∈ set { 8 } = host "int(elf.DT_RELASZ)" import "debug/elf"
+    pub `DT_RELCOUNT` ∈ set { 1879048186 } = host "int(elf.DT_RELCOUNT)" import "debug/elf"
+    pub `DT_RELENT` ∈ set { 19 } = host "int(elf.DT_RELENT)" import "debug/elf"
+    pub `DT_RELSZ` ∈ set { 18 } = host "int(elf.DT_RELSZ)" import "debug/elf"
+    pub `DT_RPATH` ∈ set { 15 } = host "int(elf.DT_RPATH)" import "debug/elf"
+    pub `DT_RUNPATH` ∈ set { 29 } = host "int(elf.DT_RUNPATH)" import "debug/elf"
+    pub `DT_SONAME` ∈ set { 14 } = host "int(elf.DT_SONAME)" import "debug/elf"
+    pub `DT_SPARC_REGISTER` ∈ set { 1879048193 } = host "int(elf.DT_SPARC_REGISTER)" import "debug/elf"
+    pub `DT_STRSZ` ∈ set { 10 } = host "int(elf.DT_STRSZ)" import "debug/elf"
+    pub `DT_STRTAB` ∈ set { 5 } = host "int(elf.DT_STRTAB)" import "debug/elf"
+    pub `DT_SYMBOLIC` ∈ set { 16 } = host "int(elf.DT_SYMBOLIC)" import "debug/elf"
+    pub `DT_SYMENT` ∈ set { 11 } = host "int(elf.DT_SYMENT)" import "debug/elf"
+    pub `DT_SYMINENT` ∈ set { 1879047679 } = host "int(elf.DT_SYMINENT)" import "debug/elf"
+    pub `DT_SYMINFO` ∈ set { 1879047935 } = host "int(elf.DT_SYMINFO)" import "debug/elf"
+    pub `DT_SYMINSZ` ∈ set { 1879047678 } = host "int(elf.DT_SYMINSZ)" import "debug/elf"
+    pub `DT_SYMTAB` ∈ set { 6 } = host "int(elf.DT_SYMTAB)" import "debug/elf"
+    pub `DT_SYMTAB_SHNDX` ∈ set { 34 } = host "int(elf.DT_SYMTAB_SHNDX)" import "debug/elf"
+    pub `DT_TEXTREL` ∈ set { 22 } = host "int(elf.DT_TEXTREL)" import "debug/elf"
+    pub `DT_TLSDESC_GOT` ∈ set { 1879047927 } = host "int(elf.DT_TLSDESC_GOT)" import "debug/elf"
+    pub `DT_TLSDESC_PLT` ∈ set { 1879047926 } = host "int(elf.DT_TLSDESC_PLT)" import "debug/elf"
+    pub `DT_USED` ∈ set { 2147483646 } = host "int(elf.DT_USED)" import "debug/elf"
+    pub `DT_VALRNGHI` ∈ set { 1879047679 } = host "int(elf.DT_VALRNGHI)" import "debug/elf"
+    pub `DT_VALRNGLO` ∈ set { 1879047424 } = host "int(elf.DT_VALRNGLO)" import "debug/elf"
+    pub `DT_VERDEF` ∈ set { 1879048188 } = host "int(elf.DT_VERDEF)" import "debug/elf"
+    pub `DT_VERDEFNUM` ∈ set { 1879048189 } = host "int(elf.DT_VERDEFNUM)" import "debug/elf"
+    pub `DT_VERNEED` ∈ set { 1879048190 } = host "int(elf.DT_VERNEED)" import "debug/elf"
+    pub `DT_VERNEEDNUM` ∈ set { 1879048191 } = host "int(elf.DT_VERNEEDNUM)" import "debug/elf"
+    pub `DT_VERSYM` ∈ set { 1879048176 } = host "int(elf.DT_VERSYM)" import "debug/elf"
+    pub `EI_ABIVERSION` ∈ set { 8 } = host "elf.EI_ABIVERSION" import "debug/elf"
+    pub `EI_CLASS` ∈ set { 4 } = host "elf.EI_CLASS" import "debug/elf"
+    pub `EI_DATA` ∈ set { 5 } = host "elf.EI_DATA" import "debug/elf"
+    pub `EI_NIDENT` ∈ set { 16 } = host "elf.EI_NIDENT" import "debug/elf"
+    pub `EI_OSABI` ∈ set { 7 } = host "elf.EI_OSABI" import "debug/elf"
+    pub `EI_PAD` ∈ set { 9 } = host "elf.EI_PAD" import "debug/elf"
+    pub `EI_VERSION` ∈ set { 6 } = host "elf.EI_VERSION" import "debug/elf"
+    pub ELFCLASS32 ∈ set { 1 } = host "byte(elf.ELFCLASS32)" import "debug/elf"
+    pub ELFCLASS64 ∈ set { 2 } = host "byte(elf.ELFCLASS64)" import "debug/elf"
+    pub ELFCLASSNONE ∈ set { 0 } = host "byte(elf.ELFCLASSNONE)" import "debug/elf"
+    pub ELFDATA2LSB ∈ set { 1 } = host "byte(elf.ELFDATA2LSB)" import "debug/elf"
+    pub ELFDATA2MSB ∈ set { 2 } = host "byte(elf.ELFDATA2MSB)" import "debug/elf"
+    pub ELFDATANONE ∈ set { 0 } = host "byte(elf.ELFDATANONE)" import "debug/elf"
+    pub fn ELFMAG() (bytestring) pure { host expr "elf.ELFMAG" import "debug/elf" }
+    pub `ELFOSABI_86OPEN` ∈ set { 5 } = host "byte(elf.ELFOSABI_86OPEN)" import "debug/elf"
+    pub `ELFOSABI_AIX` ∈ set { 7 } = host "byte(elf.ELFOSABI_AIX)" import "debug/elf"
+    pub `ELFOSABI_ARM` ∈ set { 97 } = host "byte(elf.ELFOSABI_ARM)" import "debug/elf"
+    pub `ELFOSABI_AROS` ∈ set { 15 } = host "byte(elf.ELFOSABI_AROS)" import "debug/elf"
+    pub `ELFOSABI_CLOUDABI` ∈ set { 17 } = host "byte(elf.ELFOSABI_CLOUDABI)" import "debug/elf"
+    pub `ELFOSABI_FENIXOS` ∈ set { 16 } = host "byte(elf.ELFOSABI_FENIXOS)" import "debug/elf"
+    pub `ELFOSABI_FREEBSD` ∈ set { 9 } = host "byte(elf.ELFOSABI_FREEBSD)" import "debug/elf"
+    pub `ELFOSABI_HPUX` ∈ set { 1 } = host "byte(elf.ELFOSABI_HPUX)" import "debug/elf"
+    pub `ELFOSABI_HURD` ∈ set { 4 } = host "byte(elf.ELFOSABI_HURD)" import "debug/elf"
+    pub `ELFOSABI_IRIX` ∈ set { 8 } = host "byte(elf.ELFOSABI_IRIX)" import "debug/elf"
+    pub `ELFOSABI_LINUX` ∈ set { 3 } = host "byte(elf.ELFOSABI_LINUX)" import "debug/elf"
+    pub `ELFOSABI_MODESTO` ∈ set { 11 } = host "byte(elf.ELFOSABI_MODESTO)" import "debug/elf"
+    pub `ELFOSABI_NETBSD` ∈ set { 2 } = host "byte(elf.ELFOSABI_NETBSD)" import "debug/elf"
+    pub `ELFOSABI_NONE` ∈ set { 0 } = host "byte(elf.ELFOSABI_NONE)" import "debug/elf"
+    pub `ELFOSABI_NSK` ∈ set { 14 } = host "byte(elf.ELFOSABI_NSK)" import "debug/elf"
+    pub `ELFOSABI_OPENBSD` ∈ set { 12 } = host "byte(elf.ELFOSABI_OPENBSD)" import "debug/elf"
+    pub `ELFOSABI_OPENVMS` ∈ set { 13 } = host "byte(elf.ELFOSABI_OPENVMS)" import "debug/elf"
+    pub `ELFOSABI_SOLARIS` ∈ set { 6 } = host "byte(elf.ELFOSABI_SOLARIS)" import "debug/elf"
+    pub `ELFOSABI_STANDALONE` ∈ set { 255 } = host "byte(elf.ELFOSABI_STANDALONE)" import "debug/elf"
+    pub `ELFOSABI_TRU64` ∈ set { 10 } = host "byte(elf.ELFOSABI_TRU64)" import "debug/elf"
+    pub `EM_386` ∈ set { 3 } = host "uint16(elf.EM_386)" import "debug/elf"
+    pub `EM_486` ∈ set { 6 } = host "uint16(elf.EM_486)" import "debug/elf"
+    pub `EM_56800EX` ∈ set { 200 } = host "uint16(elf.EM_56800EX)" import "debug/elf"
+    pub `EM_68HC05` ∈ set { 72 } = host "uint16(elf.EM_68HC05)" import "debug/elf"
+    pub `EM_68HC08` ∈ set { 71 } = host "uint16(elf.EM_68HC08)" import "debug/elf"
+    pub `EM_68HC11` ∈ set { 70 } = host "uint16(elf.EM_68HC11)" import "debug/elf"
+    pub `EM_68HC12` ∈ set { 53 } = host "uint16(elf.EM_68HC12)" import "debug/elf"
+    pub `EM_68HC16` ∈ set { 69 } = host "uint16(elf.EM_68HC16)" import "debug/elf"
+    pub `EM_68K` ∈ set { 4 } = host "uint16(elf.EM_68K)" import "debug/elf"
+    pub `EM_78KOR` ∈ set { 199 } = host "uint16(elf.EM_78KOR)" import "debug/elf"
+    pub `EM_8051` ∈ set { 165 } = host "uint16(elf.EM_8051)" import "debug/elf"
+    pub `EM_860` ∈ set { 7 } = host "uint16(elf.EM_860)" import "debug/elf"
+    pub `EM_88K` ∈ set { 5 } = host "uint16(elf.EM_88K)" import "debug/elf"
+    pub `EM_960` ∈ set { 19 } = host "uint16(elf.EM_960)" import "debug/elf"
+    pub `EM_AARCH64` ∈ set { 183 } = host "uint16(elf.EM_AARCH64)" import "debug/elf"
+    pub `EM_ALPHA` ∈ set { 36902 } = host "uint16(elf.EM_ALPHA)" import "debug/elf"
+    pub `EM_ALPHA_STD` ∈ set { 41 } = host "uint16(elf.EM_ALPHA_STD)" import "debug/elf"
+    pub `EM_ALTERA_NIOS2` ∈ set { 113 } = host "uint16(elf.EM_ALTERA_NIOS2)" import "debug/elf"
+    pub `EM_AMDGPU` ∈ set { 224 } = host "uint16(elf.EM_AMDGPU)" import "debug/elf"
+    pub `EM_ARC` ∈ set { 45 } = host "uint16(elf.EM_ARC)" import "debug/elf"
+    pub `EM_ARCA` ∈ set { 109 } = host "uint16(elf.EM_ARCA)" import "debug/elf"
+    pub `EM_ARC_COMPACT` ∈ set { 93 } = host "uint16(elf.EM_ARC_COMPACT)" import "debug/elf"
+    pub `EM_ARC_COMPACT2` ∈ set { 195 } = host "uint16(elf.EM_ARC_COMPACT2)" import "debug/elf"
+    pub `EM_ARM` ∈ set { 40 } = host "uint16(elf.EM_ARM)" import "debug/elf"
+    pub `EM_AVR` ∈ set { 83 } = host "uint16(elf.EM_AVR)" import "debug/elf"
+    pub `EM_AVR32` ∈ set { 185 } = host "uint16(elf.EM_AVR32)" import "debug/elf"
+    pub `EM_BA1` ∈ set { 201 } = host "uint16(elf.EM_BA1)" import "debug/elf"
+    pub `EM_BA2` ∈ set { 202 } = host "uint16(elf.EM_BA2)" import "debug/elf"
+    pub `EM_BLACKFIN` ∈ set { 106 } = host "uint16(elf.EM_BLACKFIN)" import "debug/elf"
+    pub `EM_BPF` ∈ set { 247 } = host "uint16(elf.EM_BPF)" import "debug/elf"
+    pub `EM_C166` ∈ set { 116 } = host "uint16(elf.EM_C166)" import "debug/elf"
+    pub `EM_CDP` ∈ set { 215 } = host "uint16(elf.EM_CDP)" import "debug/elf"
+    pub `EM_CE` ∈ set { 119 } = host "uint16(elf.EM_CE)" import "debug/elf"
+    pub `EM_CLOUDSHIELD` ∈ set { 192 } = host "uint16(elf.EM_CLOUDSHIELD)" import "debug/elf"
+    pub `EM_COGE` ∈ set { 216 } = host "uint16(elf.EM_COGE)" import "debug/elf"
+    pub `EM_COLDFIRE` ∈ set { 52 } = host "uint16(elf.EM_COLDFIRE)" import "debug/elf"
+    pub `EM_COOL` ∈ set { 217 } = host "uint16(elf.EM_COOL)" import "debug/elf"
+    pub `EM_COREA_1ST` ∈ set { 193 } = host "uint16(elf.EM_COREA_1ST)" import "debug/elf"
+    pub `EM_COREA_2ND` ∈ set { 194 } = host "uint16(elf.EM_COREA_2ND)" import "debug/elf"
+    pub `EM_CR` ∈ set { 103 } = host "uint16(elf.EM_CR)" import "debug/elf"
+    pub `EM_CR16` ∈ set { 177 } = host "uint16(elf.EM_CR16)" import "debug/elf"
+    pub `EM_CRAYNV2` ∈ set { 172 } = host "uint16(elf.EM_CRAYNV2)" import "debug/elf"
+    pub `EM_CRIS` ∈ set { 76 } = host "uint16(elf.EM_CRIS)" import "debug/elf"
+    pub `EM_CRX` ∈ set { 114 } = host "uint16(elf.EM_CRX)" import "debug/elf"
+    pub `EM_CSR_KALIMBA` ∈ set { 219 } = host "uint16(elf.EM_CSR_KALIMBA)" import "debug/elf"
+    pub `EM_CUDA` ∈ set { 190 } = host "uint16(elf.EM_CUDA)" import "debug/elf"
+    pub `EM_CYPRESS_M8C` ∈ set { 161 } = host "uint16(elf.EM_CYPRESS_M8C)" import "debug/elf"
+    pub `EM_D10V` ∈ set { 85 } = host "uint16(elf.EM_D10V)" import "debug/elf"
+    pub `EM_D30V` ∈ set { 86 } = host "uint16(elf.EM_D30V)" import "debug/elf"
+    pub `EM_DSP24` ∈ set { 136 } = host "uint16(elf.EM_DSP24)" import "debug/elf"
+    pub `EM_DSPIC30F` ∈ set { 118 } = host "uint16(elf.EM_DSPIC30F)" import "debug/elf"
+    pub `EM_DXP` ∈ set { 112 } = host "uint16(elf.EM_DXP)" import "debug/elf"
+    pub `EM_ECOG1` ∈ set { 168 } = host "uint16(elf.EM_ECOG1)" import "debug/elf"
+    pub `EM_ECOG16` ∈ set { 176 } = host "uint16(elf.EM_ECOG16)" import "debug/elf"
+    pub `EM_ECOG1X` ∈ set { 168 } = host "uint16(elf.EM_ECOG1X)" import "debug/elf"
+    pub `EM_ECOG2` ∈ set { 134 } = host "uint16(elf.EM_ECOG2)" import "debug/elf"
+    pub `EM_ETPU` ∈ set { 178 } = host "uint16(elf.EM_ETPU)" import "debug/elf"
+    pub `EM_EXCESS` ∈ set { 111 } = host "uint16(elf.EM_EXCESS)" import "debug/elf"
+    pub `EM_F2MC16` ∈ set { 104 } = host "uint16(elf.EM_F2MC16)" import "debug/elf"
+    pub `EM_FIREPATH` ∈ set { 78 } = host "uint16(elf.EM_FIREPATH)" import "debug/elf"
+    pub `EM_FR20` ∈ set { 37 } = host "uint16(elf.EM_FR20)" import "debug/elf"
+    pub `EM_FR30` ∈ set { 84 } = host "uint16(elf.EM_FR30)" import "debug/elf"
+    pub `EM_FT32` ∈ set { 222 } = host "uint16(elf.EM_FT32)" import "debug/elf"
+    pub `EM_FX66` ∈ set { 66 } = host "uint16(elf.EM_FX66)" import "debug/elf"
+    pub `EM_H8S` ∈ set { 48 } = host "uint16(elf.EM_H8S)" import "debug/elf"
+    pub `EM_H8_300` ∈ set { 46 } = host "uint16(elf.EM_H8_300)" import "debug/elf"
+    pub `EM_H8_300H` ∈ set { 47 } = host "uint16(elf.EM_H8_300H)" import "debug/elf"
+    pub `EM_H8_500` ∈ set { 49 } = host "uint16(elf.EM_H8_500)" import "debug/elf"
+    pub `EM_HUANY` ∈ set { 81 } = host "uint16(elf.EM_HUANY)" import "debug/elf"
+    pub `EM_IA_64` ∈ set { 50 } = host "uint16(elf.EM_IA_64)" import "debug/elf"
+    pub `EM_INTEL205` ∈ set { 205 } = host "uint16(elf.EM_INTEL205)" import "debug/elf"
+    pub `EM_INTEL206` ∈ set { 206 } = host "uint16(elf.EM_INTEL206)" import "debug/elf"
+    pub `EM_INTEL207` ∈ set { 207 } = host "uint16(elf.EM_INTEL207)" import "debug/elf"
+    pub `EM_INTEL208` ∈ set { 208 } = host "uint16(elf.EM_INTEL208)" import "debug/elf"
+    pub `EM_INTEL209` ∈ set { 209 } = host "uint16(elf.EM_INTEL209)" import "debug/elf"
+    pub `EM_IP2K` ∈ set { 101 } = host "uint16(elf.EM_IP2K)" import "debug/elf"
+    pub `EM_JAVELIN` ∈ set { 77 } = host "uint16(elf.EM_JAVELIN)" import "debug/elf"
+    pub `EM_K10M` ∈ set { 181 } = host "uint16(elf.EM_K10M)" import "debug/elf"
+    pub `EM_KM32` ∈ set { 210 } = host "uint16(elf.EM_KM32)" import "debug/elf"
+    pub `EM_KMX16` ∈ set { 212 } = host "uint16(elf.EM_KMX16)" import "debug/elf"
+    pub `EM_KMX32` ∈ set { 211 } = host "uint16(elf.EM_KMX32)" import "debug/elf"
+    pub `EM_KMX8` ∈ set { 213 } = host "uint16(elf.EM_KMX8)" import "debug/elf"
+    pub `EM_KVARC` ∈ set { 214 } = host "uint16(elf.EM_KVARC)" import "debug/elf"
+    pub `EM_L10M` ∈ set { 180 } = host "uint16(elf.EM_L10M)" import "debug/elf"
+    pub `EM_LANAI` ∈ set { 244 } = host "uint16(elf.EM_LANAI)" import "debug/elf"
+    pub `EM_LATTICEMICO32` ∈ set { 138 } = host "uint16(elf.EM_LATTICEMICO32)" import "debug/elf"
+    pub `EM_LOONGARCH` ∈ set { 258 } = host "uint16(elf.EM_LOONGARCH)" import "debug/elf"
+    pub `EM_M16C` ∈ set { 117 } = host "uint16(elf.EM_M16C)" import "debug/elf"
+    pub `EM_M32` ∈ set { 1 } = host "uint16(elf.EM_M32)" import "debug/elf"
+    pub `EM_M32C` ∈ set { 120 } = host "uint16(elf.EM_M32C)" import "debug/elf"
+    pub `EM_M32R` ∈ set { 88 } = host "uint16(elf.EM_M32R)" import "debug/elf"
+    pub `EM_MANIK` ∈ set { 171 } = host "uint16(elf.EM_MANIK)" import "debug/elf"
+    pub `EM_MAX` ∈ set { 102 } = host "uint16(elf.EM_MAX)" import "debug/elf"
+    pub `EM_MAXQ30` ∈ set { 169 } = host "uint16(elf.EM_MAXQ30)" import "debug/elf"
+    pub `EM_MCHP_PIC` ∈ set { 204 } = host "uint16(elf.EM_MCHP_PIC)" import "debug/elf"
+    pub `EM_MCST_ELBRUS` ∈ set { 175 } = host "uint16(elf.EM_MCST_ELBRUS)" import "debug/elf"
+    pub `EM_ME16` ∈ set { 59 } = host "uint16(elf.EM_ME16)" import "debug/elf"
+    pub `EM_METAG` ∈ set { 174 } = host "uint16(elf.EM_METAG)" import "debug/elf"
+    pub `EM_MICROBLAZE` ∈ set { 189 } = host "uint16(elf.EM_MICROBLAZE)" import "debug/elf"
+    pub `EM_MIPS` ∈ set { 8 } = host "uint16(elf.EM_MIPS)" import "debug/elf"
+    pub `EM_MIPS_RS3_LE` ∈ set { 10 } = host "uint16(elf.EM_MIPS_RS3_LE)" import "debug/elf"
+    pub `EM_MIPS_RS4_BE` ∈ set { 10 } = host "uint16(elf.EM_MIPS_RS4_BE)" import "debug/elf"
+    pub `EM_MIPS_X` ∈ set { 51 } = host "uint16(elf.EM_MIPS_X)" import "debug/elf"
+    pub `EM_MMA` ∈ set { 54 } = host "uint16(elf.EM_MMA)" import "debug/elf"
+    pub `EM_MMDSP_PLUS` ∈ set { 160 } = host "uint16(elf.EM_MMDSP_PLUS)" import "debug/elf"
+    pub `EM_MMIX` ∈ set { 80 } = host "uint16(elf.EM_MMIX)" import "debug/elf"
+    pub `EM_MN10200` ∈ set { 90 } = host "uint16(elf.EM_MN10200)" import "debug/elf"
+    pub `EM_MN10300` ∈ set { 89 } = host "uint16(elf.EM_MN10300)" import "debug/elf"
+    pub `EM_MOXIE` ∈ set { 223 } = host "uint16(elf.EM_MOXIE)" import "debug/elf"
+    pub `EM_MSP430` ∈ set { 105 } = host "uint16(elf.EM_MSP430)" import "debug/elf"
+    pub `EM_NCPU` ∈ set { 56 } = host "uint16(elf.EM_NCPU)" import "debug/elf"
+    pub `EM_NDR1` ∈ set { 57 } = host "uint16(elf.EM_NDR1)" import "debug/elf"
+    pub `EM_NDS32` ∈ set { 167 } = host "uint16(elf.EM_NDS32)" import "debug/elf"
+    pub `EM_NONE` ∈ set { 0 } = host "uint16(elf.EM_NONE)" import "debug/elf"
+    pub `EM_NORC` ∈ set { 218 } = host "uint16(elf.EM_NORC)" import "debug/elf"
+    pub `EM_NS32K` ∈ set { 97 } = host "uint16(elf.EM_NS32K)" import "debug/elf"
+    pub `EM_OPEN8` ∈ set { 196 } = host "uint16(elf.EM_OPEN8)" import "debug/elf"
+    pub `EM_OPENRISC` ∈ set { 92 } = host "uint16(elf.EM_OPENRISC)" import "debug/elf"
+    pub `EM_PARISC` ∈ set { 15 } = host "uint16(elf.EM_PARISC)" import "debug/elf"
+    pub `EM_PCP` ∈ set { 55 } = host "uint16(elf.EM_PCP)" import "debug/elf"
+    pub `EM_PDP10` ∈ set { 64 } = host "uint16(elf.EM_PDP10)" import "debug/elf"
+    pub `EM_PDP11` ∈ set { 65 } = host "uint16(elf.EM_PDP11)" import "debug/elf"
+    pub `EM_PDSP` ∈ set { 63 } = host "uint16(elf.EM_PDSP)" import "debug/elf"
+    pub `EM_PJ` ∈ set { 91 } = host "uint16(elf.EM_PJ)" import "debug/elf"
+    pub `EM_PPC` ∈ set { 20 } = host "uint16(elf.EM_PPC)" import "debug/elf"
+    pub `EM_PPC64` ∈ set { 21 } = host "uint16(elf.EM_PPC64)" import "debug/elf"
+    pub `EM_PRISM` ∈ set { 82 } = host "uint16(elf.EM_PRISM)" import "debug/elf"
+    pub `EM_QDSP6` ∈ set { 164 } = host "uint16(elf.EM_QDSP6)" import "debug/elf"
+    pub `EM_R32C` ∈ set { 162 } = host "uint16(elf.EM_R32C)" import "debug/elf"
+    pub `EM_RCE` ∈ set { 39 } = host "uint16(elf.EM_RCE)" import "debug/elf"
+    pub `EM_RH32` ∈ set { 38 } = host "uint16(elf.EM_RH32)" import "debug/elf"
+    pub `EM_RISCV` ∈ set { 243 } = host "uint16(elf.EM_RISCV)" import "debug/elf"
+    pub `EM_RL78` ∈ set { 197 } = host "uint16(elf.EM_RL78)" import "debug/elf"
+    pub `EM_RS08` ∈ set { 132 } = host "uint16(elf.EM_RS08)" import "debug/elf"
+    pub `EM_RX` ∈ set { 173 } = host "uint16(elf.EM_RX)" import "debug/elf"
+    pub `EM_S370` ∈ set { 9 } = host "uint16(elf.EM_S370)" import "debug/elf"
+    pub `EM_S390` ∈ set { 22 } = host "uint16(elf.EM_S390)" import "debug/elf"
+    pub `EM_SCORE7` ∈ set { 135 } = host "uint16(elf.EM_SCORE7)" import "debug/elf"
+    pub `EM_SEP` ∈ set { 108 } = host "uint16(elf.EM_SEP)" import "debug/elf"
+    pub `EM_SE_C17` ∈ set { 139 } = host "uint16(elf.EM_SE_C17)" import "debug/elf"
+    pub `EM_SE_C33` ∈ set { 107 } = host "uint16(elf.EM_SE_C33)" import "debug/elf"
+    pub `EM_SH` ∈ set { 42 } = host "uint16(elf.EM_SH)" import "debug/elf"
+    pub `EM_SHARC` ∈ set { 133 } = host "uint16(elf.EM_SHARC)" import "debug/elf"
+    pub `EM_SLE9X` ∈ set { 179 } = host "uint16(elf.EM_SLE9X)" import "debug/elf"
+    pub `EM_SNP1K` ∈ set { 99 } = host "uint16(elf.EM_SNP1K)" import "debug/elf"
+    pub `EM_SPARC` ∈ set { 2 } = host "uint16(elf.EM_SPARC)" import "debug/elf"
+    pub `EM_SPARC32PLUS` ∈ set { 18 } = host "uint16(elf.EM_SPARC32PLUS)" import "debug/elf"
+    pub `EM_SPARCV9` ∈ set { 43 } = host "uint16(elf.EM_SPARCV9)" import "debug/elf"
+    pub `EM_ST100` ∈ set { 60 } = host "uint16(elf.EM_ST100)" import "debug/elf"
+    pub `EM_ST19` ∈ set { 74 } = host "uint16(elf.EM_ST19)" import "debug/elf"
+    pub `EM_ST200` ∈ set { 100 } = host "uint16(elf.EM_ST200)" import "debug/elf"
+    pub `EM_ST7` ∈ set { 68 } = host "uint16(elf.EM_ST7)" import "debug/elf"
+    pub `EM_ST9PLUS` ∈ set { 67 } = host "uint16(elf.EM_ST9PLUS)" import "debug/elf"
+    pub `EM_STARCORE` ∈ set { 58 } = host "uint16(elf.EM_STARCORE)" import "debug/elf"
+    pub `EM_STM8` ∈ set { 186 } = host "uint16(elf.EM_STM8)" import "debug/elf"
+    pub `EM_STXP7X` ∈ set { 166 } = host "uint16(elf.EM_STXP7X)" import "debug/elf"
+    pub `EM_SVX` ∈ set { 73 } = host "uint16(elf.EM_SVX)" import "debug/elf"
+    pub `EM_TILE64` ∈ set { 187 } = host "uint16(elf.EM_TILE64)" import "debug/elf"
+    pub `EM_TILEGX` ∈ set { 191 } = host "uint16(elf.EM_TILEGX)" import "debug/elf"
+    pub `EM_TILEPRO` ∈ set { 188 } = host "uint16(elf.EM_TILEPRO)" import "debug/elf"
+    pub `EM_TINYJ` ∈ set { 61 } = host "uint16(elf.EM_TINYJ)" import "debug/elf"
+    pub `EM_TI_ARP32` ∈ set { 143 } = host "uint16(elf.EM_TI_ARP32)" import "debug/elf"
+    pub `EM_TI_C2000` ∈ set { 141 } = host "uint16(elf.EM_TI_C2000)" import "debug/elf"
+    pub `EM_TI_C5500` ∈ set { 142 } = host "uint16(elf.EM_TI_C5500)" import "debug/elf"
+    pub `EM_TI_C6000` ∈ set { 140 } = host "uint16(elf.EM_TI_C6000)" import "debug/elf"
+    pub `EM_TI_PRU` ∈ set { 144 } = host "uint16(elf.EM_TI_PRU)" import "debug/elf"
+    pub `EM_TMM_GPP` ∈ set { 96 } = host "uint16(elf.EM_TMM_GPP)" import "debug/elf"
+    pub `EM_TPC` ∈ set { 98 } = host "uint16(elf.EM_TPC)" import "debug/elf"
+    pub `EM_TRICORE` ∈ set { 44 } = host "uint16(elf.EM_TRICORE)" import "debug/elf"
+    pub `EM_TRIMEDIA` ∈ set { 163 } = host "uint16(elf.EM_TRIMEDIA)" import "debug/elf"
+    pub `EM_TSK3000` ∈ set { 131 } = host "uint16(elf.EM_TSK3000)" import "debug/elf"
+    pub `EM_UNICORE` ∈ set { 110 } = host "uint16(elf.EM_UNICORE)" import "debug/elf"
+    pub `EM_V800` ∈ set { 36 } = host "uint16(elf.EM_V800)" import "debug/elf"
+    pub `EM_V850` ∈ set { 87 } = host "uint16(elf.EM_V850)" import "debug/elf"
+    pub `EM_VAX` ∈ set { 75 } = host "uint16(elf.EM_VAX)" import "debug/elf"
+    pub `EM_VIDEOCORE` ∈ set { 95 } = host "uint16(elf.EM_VIDEOCORE)" import "debug/elf"
+    pub `EM_VIDEOCORE3` ∈ set { 137 } = host "uint16(elf.EM_VIDEOCORE3)" import "debug/elf"
+    pub `EM_VIDEOCORE5` ∈ set { 198 } = host "uint16(elf.EM_VIDEOCORE5)" import "debug/elf"
+    pub `EM_VISIUM` ∈ set { 221 } = host "uint16(elf.EM_VISIUM)" import "debug/elf"
+    pub `EM_VPP500` ∈ set { 17 } = host "uint16(elf.EM_VPP500)" import "debug/elf"
+    pub `EM_X86_64` ∈ set { 62 } = host "uint16(elf.EM_X86_64)" import "debug/elf"
+    pub `EM_XCORE` ∈ set { 203 } = host "uint16(elf.EM_XCORE)" import "debug/elf"
+    pub `EM_XGATE` ∈ set { 115 } = host "uint16(elf.EM_XGATE)" import "debug/elf"
+    pub `EM_XIMO16` ∈ set { 170 } = host "uint16(elf.EM_XIMO16)" import "debug/elf"
+    pub `EM_XTENSA` ∈ set { 94 } = host "uint16(elf.EM_XTENSA)" import "debug/elf"
+    pub `EM_Z80` ∈ set { 220 } = host "uint16(elf.EM_Z80)" import "debug/elf"
+    pub `EM_ZSP` ∈ set { 79 } = host "uint16(elf.EM_ZSP)" import "debug/elf"
+    pub `ET_CORE` ∈ set { 4 } = host "uint16(elf.ET_CORE)" import "debug/elf"
+    pub `ET_DYN` ∈ set { 3 } = host "uint16(elf.ET_DYN)" import "debug/elf"
+    pub `ET_EXEC` ∈ set { 2 } = host "uint16(elf.ET_EXEC)" import "debug/elf"
+    pub `ET_HIOS` ∈ set { 65279 } = host "uint16(elf.ET_HIOS)" import "debug/elf"
+    pub `ET_HIPROC` ∈ set { 65535 } = host "uint16(elf.ET_HIPROC)" import "debug/elf"
+    pub `ET_LOOS` ∈ set { 65024 } = host "uint16(elf.ET_LOOS)" import "debug/elf"
+    pub `ET_LOPROC` ∈ set { 65280 } = host "uint16(elf.ET_LOPROC)" import "debug/elf"
+    pub `ET_NONE` ∈ set { 0 } = host "uint16(elf.ET_NONE)" import "debug/elf"
+    pub `ET_REL` ∈ set { 1 } = host "uint16(elf.ET_REL)" import "debug/elf"
+    pub `EV_CURRENT` ∈ set { 1 } = host "byte(elf.EV_CURRENT)" import "debug/elf"
+    pub `EV_NONE` ∈ set { 0 } = host "byte(elf.EV_NONE)" import "debug/elf"
+    pub fn ErrNoSymbols() (error) pure { host expr "elf.ErrNoSymbols" import "debug/elf" }
+    pub `NT_FPREGSET` ∈ set { 2 } = host "int(elf.NT_FPREGSET)" import "debug/elf"
+    pub `NT_PRPSINFO` ∈ set { 3 } = host "int(elf.NT_PRPSINFO)" import "debug/elf"
+    pub `NT_PRSTATUS` ∈ set { 1 } = host "int(elf.NT_PRSTATUS)" import "debug/elf"
+    pub `PF_MASKOS` ∈ set { 267386880 } = host "uint32(elf.PF_MASKOS)" import "debug/elf"
+    pub `PF_MASKPROC` ∈ set { 4026531840 } = host "uint32(elf.PF_MASKPROC)" import "debug/elf"
+    pub `PF_R` ∈ set { 4 } = host "uint32(elf.PF_R)" import "debug/elf"
+    pub `PF_W` ∈ set { 2 } = host "uint32(elf.PF_W)" import "debug/elf"
+    pub `PF_X` ∈ set { 1 } = host "uint32(elf.PF_X)" import "debug/elf"
+    pub `PT_AARCH64_ARCHEXT` ∈ set { 1879048192 } = host "int(elf.PT_AARCH64_ARCHEXT)" import "debug/elf"
+    pub `PT_AARCH64_UNWIND` ∈ set { 1879048193 } = host "int(elf.PT_AARCH64_UNWIND)" import "debug/elf"
+    pub `PT_ARM_ARCHEXT` ∈ set { 1879048192 } = host "int(elf.PT_ARM_ARCHEXT)" import "debug/elf"
+    pub `PT_ARM_EXIDX` ∈ set { 1879048193 } = host "int(elf.PT_ARM_EXIDX)" import "debug/elf"
+    pub `PT_DYNAMIC` ∈ set { 2 } = host "int(elf.PT_DYNAMIC)" import "debug/elf"
+    pub `PT_GNU_EH_FRAME` ∈ set { 1685382480 } = host "int(elf.PT_GNU_EH_FRAME)" import "debug/elf"
+    pub `PT_GNU_MBIND_HI` ∈ set { 1685386580 } = host "int(elf.PT_GNU_MBIND_HI)" import "debug/elf"
+    pub `PT_GNU_MBIND_LO` ∈ set { 1685382485 } = host "int(elf.PT_GNU_MBIND_LO)" import "debug/elf"
+    pub `PT_GNU_PROPERTY` ∈ set { 1685382483 } = host "int(elf.PT_GNU_PROPERTY)" import "debug/elf"
+    pub `PT_GNU_RELRO` ∈ set { 1685382482 } = host "int(elf.PT_GNU_RELRO)" import "debug/elf"
+    pub `PT_GNU_STACK` ∈ set { 1685382481 } = host "int(elf.PT_GNU_STACK)" import "debug/elf"
+    pub `PT_HIOS` ∈ set { 1879048191 } = host "int(elf.PT_HIOS)" import "debug/elf"
+    pub `PT_HIPROC` ∈ set { 2147483647 } = host "int(elf.PT_HIPROC)" import "debug/elf"
+    pub `PT_INTERP` ∈ set { 3 } = host "int(elf.PT_INTERP)" import "debug/elf"
+    pub `PT_LOAD` ∈ set { 1 } = host "int(elf.PT_LOAD)" import "debug/elf"
+    pub `PT_LOOS` ∈ set { 1610612736 } = host "int(elf.PT_LOOS)" import "debug/elf"
+    pub `PT_LOPROC` ∈ set { 1879048192 } = host "int(elf.PT_LOPROC)" import "debug/elf"
+    pub `PT_MIPS_ABIFLAGS` ∈ set { 1879048195 } = host "int(elf.PT_MIPS_ABIFLAGS)" import "debug/elf"
+    pub `PT_MIPS_OPTIONS` ∈ set { 1879048194 } = host "int(elf.PT_MIPS_OPTIONS)" import "debug/elf"
+    pub `PT_MIPS_REGINFO` ∈ set { 1879048192 } = host "int(elf.PT_MIPS_REGINFO)" import "debug/elf"
+    pub `PT_MIPS_RTPROC` ∈ set { 1879048193 } = host "int(elf.PT_MIPS_RTPROC)" import "debug/elf"
+    pub `PT_NOTE` ∈ set { 4 } = host "int(elf.PT_NOTE)" import "debug/elf"
+    pub `PT_NULL` ∈ set { 0 } = host "int(elf.PT_NULL)" import "debug/elf"
+    pub `PT_OPENBSD_BOOTDATA` ∈ set { 1705253862 } = host "int(elf.PT_OPENBSD_BOOTDATA)" import "debug/elf"
+    pub `PT_OPENBSD_NOBTCFI` ∈ set { 1705237480 } = host "int(elf.PT_OPENBSD_NOBTCFI)" import "debug/elf"
+    pub `PT_OPENBSD_RANDOMIZE` ∈ set { 1705237478 } = host "int(elf.PT_OPENBSD_RANDOMIZE)" import "debug/elf"
+    pub `PT_OPENBSD_WXNEEDED` ∈ set { 1705237479 } = host "int(elf.PT_OPENBSD_WXNEEDED)" import "debug/elf"
+    pub `PT_PAX_FLAGS` ∈ set { 1694766464 } = host "int(elf.PT_PAX_FLAGS)" import "debug/elf"
+    pub `PT_PHDR` ∈ set { 6 } = host "int(elf.PT_PHDR)" import "debug/elf"
+    pub `PT_RISCV_ATTRIBUTES` ∈ set { 1879048195 } = host "int(elf.PT_RISCV_ATTRIBUTES)" import "debug/elf"
+    pub `PT_S390_PGSTE` ∈ set { 1879048192 } = host "int(elf.PT_S390_PGSTE)" import "debug/elf"
+    pub `PT_SHLIB` ∈ set { 5 } = host "int(elf.PT_SHLIB)" import "debug/elf"
+    pub `PT_SUNWSTACK` ∈ set { 1879048187 } = host "int(elf.PT_SUNWSTACK)" import "debug/elf"
+    pub `PT_SUNW_EH_FRAME` ∈ set { 1685382480 } = host "int(elf.PT_SUNW_EH_FRAME)" import "debug/elf"
+    pub `PT_TLS` ∈ set { 7 } = host "int(elf.PT_TLS)" import "debug/elf"
+    pub `SHF_ALLOC` ∈ set { 2 } = host "uint32(elf.SHF_ALLOC)" import "debug/elf"
+    pub `SHF_COMPRESSED` ∈ set { 2048 } = host "uint32(elf.SHF_COMPRESSED)" import "debug/elf"
+    pub `SHF_EXECINSTR` ∈ set { 4 } = host "uint32(elf.SHF_EXECINSTR)" import "debug/elf"
+    pub `SHF_GROUP` ∈ set { 512 } = host "uint32(elf.SHF_GROUP)" import "debug/elf"
+    pub `SHF_INFO_LINK` ∈ set { 64 } = host "uint32(elf.SHF_INFO_LINK)" import "debug/elf"
+    pub `SHF_LINK_ORDER` ∈ set { 128 } = host "uint32(elf.SHF_LINK_ORDER)" import "debug/elf"
+    pub `SHF_MASKOS` ∈ set { 267386880 } = host "uint32(elf.SHF_MASKOS)" import "debug/elf"
+    pub `SHF_MASKPROC` ∈ set { 4026531840 } = host "uint32(elf.SHF_MASKPROC)" import "debug/elf"
+    pub `SHF_MERGE` ∈ set { 16 } = host "uint32(elf.SHF_MERGE)" import "debug/elf"
+    pub `SHF_OS_NONCONFORMING` ∈ set { 256 } = host "uint32(elf.SHF_OS_NONCONFORMING)" import "debug/elf"
+    pub `SHF_STRINGS` ∈ set { 32 } = host "uint32(elf.SHF_STRINGS)" import "debug/elf"
+    pub `SHF_TLS` ∈ set { 1024 } = host "uint32(elf.SHF_TLS)" import "debug/elf"
+    pub `SHF_WRITE` ∈ set { 1 } = host "uint32(elf.SHF_WRITE)" import "debug/elf"
+    pub `SHN_ABS` ∈ set { 65521 } = host "int(elf.SHN_ABS)" import "debug/elf"
+    pub `SHN_COMMON` ∈ set { 65522 } = host "int(elf.SHN_COMMON)" import "debug/elf"
+    pub `SHN_HIOS` ∈ set { 65343 } = host "int(elf.SHN_HIOS)" import "debug/elf"
+    pub `SHN_HIPROC` ∈ set { 65311 } = host "int(elf.SHN_HIPROC)" import "debug/elf"
+    pub `SHN_HIRESERVE` ∈ set { 65535 } = host "int(elf.SHN_HIRESERVE)" import "debug/elf"
+    pub `SHN_LOOS` ∈ set { 65312 } = host "int(elf.SHN_LOOS)" import "debug/elf"
+    pub `SHN_LOPROC` ∈ set { 65280 } = host "int(elf.SHN_LOPROC)" import "debug/elf"
+    pub `SHN_LORESERVE` ∈ set { 65280 } = host "int(elf.SHN_LORESERVE)" import "debug/elf"
+    pub `SHN_UNDEF` ∈ set { 0 } = host "int(elf.SHN_UNDEF)" import "debug/elf"
+    pub `SHN_XINDEX` ∈ set { 65535 } = host "int(elf.SHN_XINDEX)" import "debug/elf"
+    pub `SHT_DYNAMIC` ∈ set { 6 } = host "uint32(elf.SHT_DYNAMIC)" import "debug/elf"
+    pub `SHT_DYNSYM` ∈ set { 11 } = host "uint32(elf.SHT_DYNSYM)" import "debug/elf"
+    pub `SHT_FINI_ARRAY` ∈ set { 15 } = host "uint32(elf.SHT_FINI_ARRAY)" import "debug/elf"
+    pub `SHT_GNU_ATTRIBUTES` ∈ set { 1879048181 } = host "uint32(elf.SHT_GNU_ATTRIBUTES)" import "debug/elf"
+    pub `SHT_GNU_HASH` ∈ set { 1879048182 } = host "uint32(elf.SHT_GNU_HASH)" import "debug/elf"
+    pub `SHT_GNU_LIBLIST` ∈ set { 1879048183 } = host "uint32(elf.SHT_GNU_LIBLIST)" import "debug/elf"
+    pub `SHT_GNU_VERDEF` ∈ set { 1879048189 } = host "uint32(elf.SHT_GNU_VERDEF)" import "debug/elf"
+    pub `SHT_GNU_VERNEED` ∈ set { 1879048190 } = host "uint32(elf.SHT_GNU_VERNEED)" import "debug/elf"
+    pub `SHT_GNU_VERSYM` ∈ set { 1879048191 } = host "uint32(elf.SHT_GNU_VERSYM)" import "debug/elf"
+    pub `SHT_GROUP` ∈ set { 17 } = host "uint32(elf.SHT_GROUP)" import "debug/elf"
+    pub `SHT_HASH` ∈ set { 5 } = host "uint32(elf.SHT_HASH)" import "debug/elf"
+    pub `SHT_HIOS` ∈ set { 1879048191 } = host "uint32(elf.SHT_HIOS)" import "debug/elf"
+    pub `SHT_HIPROC` ∈ set { 2147483647 } = host "uint32(elf.SHT_HIPROC)" import "debug/elf"
+    pub `SHT_HIUSER` ∈ set { 4294967295 } = host "uint32(elf.SHT_HIUSER)" import "debug/elf"
+    pub `SHT_INIT_ARRAY` ∈ set { 14 } = host "uint32(elf.SHT_INIT_ARRAY)" import "debug/elf"
+    pub `SHT_LOOS` ∈ set { 1610612736 } = host "uint32(elf.SHT_LOOS)" import "debug/elf"
+    pub `SHT_LOPROC` ∈ set { 1879048192 } = host "uint32(elf.SHT_LOPROC)" import "debug/elf"
+    pub `SHT_LOUSER` ∈ set { 2147483648 } = host "uint32(elf.SHT_LOUSER)" import "debug/elf"
+    pub `SHT_MIPS_ABIFLAGS` ∈ set { 1879048234 } = host "uint32(elf.SHT_MIPS_ABIFLAGS)" import "debug/elf"
+    pub `SHT_NOBITS` ∈ set { 8 } = host "uint32(elf.SHT_NOBITS)" import "debug/elf"
+    pub `SHT_NOTE` ∈ set { 7 } = host "uint32(elf.SHT_NOTE)" import "debug/elf"
+    pub `SHT_NULL` ∈ set { 0 } = host "uint32(elf.SHT_NULL)" import "debug/elf"
+    pub `SHT_PREINIT_ARRAY` ∈ set { 16 } = host "uint32(elf.SHT_PREINIT_ARRAY)" import "debug/elf"
+    pub `SHT_PROGBITS` ∈ set { 1 } = host "uint32(elf.SHT_PROGBITS)" import "debug/elf"
+    pub `SHT_REL` ∈ set { 9 } = host "uint32(elf.SHT_REL)" import "debug/elf"
+    pub `SHT_RELA` ∈ set { 4 } = host "uint32(elf.SHT_RELA)" import "debug/elf"
+    pub `SHT_RISCV_ATTRIBUTES` ∈ set { 1879048195 } = host "uint32(elf.SHT_RISCV_ATTRIBUTES)" import "debug/elf"
+    pub `SHT_SHLIB` ∈ set { 10 } = host "uint32(elf.SHT_SHLIB)" import "debug/elf"
+    pub `SHT_STRTAB` ∈ set { 3 } = host "uint32(elf.SHT_STRTAB)" import "debug/elf"
+    pub `SHT_SYMTAB` ∈ set { 2 } = host "uint32(elf.SHT_SYMTAB)" import "debug/elf"
+    pub `SHT_SYMTAB_SHNDX` ∈ set { 18 } = host "uint32(elf.SHT_SYMTAB_SHNDX)" import "debug/elf"
+    pub `STB_GLOBAL` ∈ set { 1 } = host "int(elf.STB_GLOBAL)" import "debug/elf"
+    pub `STB_HIOS` ∈ set { 12 } = host "int(elf.STB_HIOS)" import "debug/elf"
+    pub `STB_HIPROC` ∈ set { 15 } = host "int(elf.STB_HIPROC)" import "debug/elf"
+    pub `STB_LOCAL` ∈ set { 0 } = host "int(elf.STB_LOCAL)" import "debug/elf"
+    pub `STB_LOOS` ∈ set { 10 } = host "int(elf.STB_LOOS)" import "debug/elf"
+    pub `STB_LOPROC` ∈ set { 13 } = host "int(elf.STB_LOPROC)" import "debug/elf"
+    pub `STB_WEAK` ∈ set { 2 } = host "int(elf.STB_WEAK)" import "debug/elf"
+    pub `STT_COMMON` ∈ set { 5 } = host "int(elf.STT_COMMON)" import "debug/elf"
+    pub `STT_FILE` ∈ set { 4 } = host "int(elf.STT_FILE)" import "debug/elf"
+    pub `STT_FUNC` ∈ set { 2 } = host "int(elf.STT_FUNC)" import "debug/elf"
+    pub `STT_GNU_IFUNC` ∈ set { 10 } = host "int(elf.STT_GNU_IFUNC)" import "debug/elf"
+    pub `STT_HIOS` ∈ set { 12 } = host "int(elf.STT_HIOS)" import "debug/elf"
+    pub `STT_HIPROC` ∈ set { 15 } = host "int(elf.STT_HIPROC)" import "debug/elf"
+    pub `STT_LOOS` ∈ set { 10 } = host "int(elf.STT_LOOS)" import "debug/elf"
+    pub `STT_LOPROC` ∈ set { 13 } = host "int(elf.STT_LOPROC)" import "debug/elf"
+    pub `STT_NOTYPE` ∈ set { 0 } = host "int(elf.STT_NOTYPE)" import "debug/elf"
+    pub `STT_OBJECT` ∈ set { 1 } = host "int(elf.STT_OBJECT)" import "debug/elf"
+    pub `STT_RELC` ∈ set { 8 } = host "int(elf.STT_RELC)" import "debug/elf"
+    pub `STT_SECTION` ∈ set { 3 } = host "int(elf.STT_SECTION)" import "debug/elf"
+    pub `STT_SRELC` ∈ set { 9 } = host "int(elf.STT_SRELC)" import "debug/elf"
+    pub `STT_TLS` ∈ set { 6 } = host "int(elf.STT_TLS)" import "debug/elf"
+    pub `STV_DEFAULT` ∈ set { 0 } = host "int(elf.STV_DEFAULT)" import "debug/elf"
+    pub `STV_HIDDEN` ∈ set { 2 } = host "int(elf.STV_HIDDEN)" import "debug/elf"
+    pub `STV_INTERNAL` ∈ set { 1 } = host "int(elf.STV_INTERNAL)" import "debug/elf"
+    pub `STV_PROTECTED` ∈ set { 3 } = host "int(elf.STV_PROTECTED)" import "debug/elf"
+    pub Sym32Size ∈ set { 16 } = host "elf.Sym32Size" import "debug/elf"
+    pub Sym64Size ∈ set { 24 } = host "elf.Sym64Size" import "debug/elf"
+    pub `VER_FLG_BASE` ∈ set { 1 } = host "uint16(elf.VER_FLG_BASE)" import "debug/elf"
+    pub `VER_FLG_INFO` ∈ set { 4 } = host "uint16(elf.VER_FLG_INFO)" import "debug/elf"
+    pub `VER_FLG_WEAK` ∈ set { 2 } = host "uint16(elf.VER_FLG_WEAK)" import "debug/elf"
+
+    pub fn NewFile(r ∈ `go/io`.ReaderAt) (result.Result(`go/debug/elf`.File, error)) { host expr "elf.NewFile(${r})" import "debug/elf" }
+    pub fn Open(name ∈ bytestring) (result.Result(`go/debug/elf`.File, error)) { host expr "elf.Open(${name})" import "debug/elf" }
+    pub fn `R_INFO`(sym ∈ 0..2^32-1, typ ∈ 0..2^32-1) (0..2^64-1) pure { host expr "elf.R_INFO(uint32(${sym}), uint32(${typ}))" import "debug/elf" }
+    pub fn `R_INFO32`(sym ∈ 0..2^32-1, typ ∈ 0..2^32-1) (0..2^32-1) pure { host expr "elf.R_INFO32(uint32(${sym}), uint32(${typ}))" import "debug/elf" }
+    pub fn `R_SYM32`(info ∈ 0..2^32-1) (0..2^32-1) pure { host expr "elf.R_SYM32(uint32(${info}))" import "debug/elf" }
+    pub fn `R_SYM64`(info ∈ 0..2^64-1) (0..2^32-1) pure { host expr "elf.R_SYM64(uint64(${info}))" import "debug/elf" }
+    pub fn `R_TYPE32`(info ∈ 0..2^32-1) (0..2^32-1) pure { host expr "elf.R_TYPE32(uint32(${info}))" import "debug/elf" }
+    pub fn `R_TYPE64`(info ∈ 0..2^64-1) (0..2^32-1) pure { host expr "elf.R_TYPE64(uint64(${info}))" import "debug/elf" }
+    pub fn `ST_BIND`(info ∈ 0..255) (Word) pure { host expr "elf.ST_BIND(uint8(${info}))" import "debug/elf" }
+    pub fn `ST_INFO`(bind ∈ Word, typ ∈ Word) (0..255) pure { host expr "elf.ST_INFO(elf.SymBind(${bind}), elf.SymType(${typ}))" import "debug/elf" }
+    pub fn `ST_TYPE`(info ∈ 0..255) (Word) pure { host expr "elf.ST_TYPE(uint8(${info}))" import "debug/elf" }
+    pub fn `ST_VISIBILITY`(other ∈ 0..255) (Word) pure { host expr "elf.ST_VISIBILITY(uint8(${other}))" import "debug/elf" }
+
+    module Chdr32 {
+        pub fn zero() (`go/debug/elf`.Chdr32) { host expr "new(elf.Chdr32)" import "debug/elf" }
+        pub fn Type(self ∈ `go/debug/elf`.Chdr32) (0..2^32-1) pure { host expr "${self}.Type" }
+        pub fn Size(self ∈ `go/debug/elf`.Chdr32) (0..2^32-1) pure { host expr "${self}.Size" }
+        pub fn Addralign(self ∈ `go/debug/elf`.Chdr32) (0..2^32-1) pure { host expr "${self}.Addralign" }
+    }
+    module Chdr64 {
+        pub fn zero() (`go/debug/elf`.Chdr64) { host expr "new(elf.Chdr64)" import "debug/elf" }
+        pub fn Type(self ∈ `go/debug/elf`.Chdr64) (0..2^32-1) pure { host expr "${self}.Type" }
+        pub fn Size(self ∈ `go/debug/elf`.Chdr64) (0..2^64-1) pure { host expr "${self}.Size" }
+        pub fn Addralign(self ∈ `go/debug/elf`.Chdr64) (0..2^64-1) pure { host expr "${self}.Addralign" }
+    }
+    module Class {
+        pub fn GoString(self ∈ 0..255) (bytestring) pure { host expr "elf.Class(${self}).GoString()" import "debug/elf" }
+        pub fn String(self ∈ 0..255) (bytestring) pure { host expr "elf.Class(${self}).String()" import "debug/elf" }
+    }
+    module CompressionType {
+        pub fn GoString(self ∈ Word) (bytestring) pure { host expr "elf.CompressionType(${self}).GoString()" import "debug/elf" }
+        pub fn String(self ∈ Word) (bytestring) pure { host expr "elf.CompressionType(${self}).String()" import "debug/elf" }
+    }
+    module Data {
+        pub fn GoString(self ∈ 0..255) (bytestring) pure { host expr "elf.Data(${self}).GoString()" import "debug/elf" }
+        pub fn String(self ∈ 0..255) (bytestring) pure { host expr "elf.Data(${self}).String()" import "debug/elf" }
+    }
+    module Dyn32 {
+        pub fn zero() (`go/debug/elf`.Dyn32) { host expr "new(elf.Dyn32)" import "debug/elf" }
+        pub fn Tag(self ∈ `go/debug/elf`.Dyn32) (-2^31..2^31-1) pure { host expr "${self}.Tag" }
+        pub fn Val(self ∈ `go/debug/elf`.Dyn32) (0..2^32-1) pure { host expr "${self}.Val" }
+    }
+    module Dyn64 {
+        pub fn zero() (`go/debug/elf`.Dyn64) { host expr "new(elf.Dyn64)" import "debug/elf" }
+        pub fn Tag(self ∈ `go/debug/elf`.Dyn64) (-2^63..2^63-1) pure { host expr "${self}.Tag" }
+        pub fn Val(self ∈ `go/debug/elf`.Dyn64) (0..2^64-1) pure { host expr "${self}.Val" }
+    }
+    module DynFlag {
+        pub fn GoString(self ∈ Word) (bytestring) pure { host expr "elf.DynFlag(${self}).GoString()" import "debug/elf" }
+        pub fn String(self ∈ Word) (bytestring) pure { host expr "elf.DynFlag(${self}).String()" import "debug/elf" }
+    }
+    module DynFlag1 {
+        pub fn GoString(self ∈ 0..2^32-1) (bytestring) pure { host expr "elf.DynFlag1(${self}).GoString()" import "debug/elf" }
+        pub fn String(self ∈ 0..2^32-1) (bytestring) pure { host expr "elf.DynFlag1(${self}).String()" import "debug/elf" }
+    }
+    module DynTag {
+        pub fn GoString(self ∈ Word) (bytestring) pure { host expr "elf.DynTag(${self}).GoString()" import "debug/elf" }
+        pub fn String(self ∈ Word) (bytestring) pure { host expr "elf.DynTag(${self}).String()" import "debug/elf" }
+    }
+    module DynamicVersion {
+        pub fn Name(self ∈ `go/debug/elf`.DynamicVersion) (bytestring) pure { host expr "${self}.Name" }
+        pub fn Index(self ∈ `go/debug/elf`.DynamicVersion) (0..65535) pure { host expr "${self}.Index" }
+        pub fn Flags(self ∈ `go/debug/elf`.DynamicVersion) (0..65535) pure { host expr "${self}.Flags" }
+        pub fn Deps(self ∈ `go/debug/elf`.DynamicVersion) (Array(bytestring)) pure { host expr "${self}.Deps" }
+    }
+    module DynamicVersionDep {
+        pub fn Flags(self ∈ `go/debug/elf`.DynamicVersionDep) (0..65535) pure { host expr "${self}.Flags" }
+        pub fn Index(self ∈ `go/debug/elf`.DynamicVersionDep) (0..65535) pure { host expr "${self}.Index" }
+        pub fn Dep(self ∈ `go/debug/elf`.DynamicVersionDep) (bytestring) pure { host expr "${self}.Dep" }
+    }
+    module DynamicVersionNeed {
+        pub fn Name(self ∈ `go/debug/elf`.DynamicVersionNeed) (bytestring) pure { host expr "${self}.Name" }
+        pub fn Needs(self ∈ `go/debug/elf`.DynamicVersionNeed) (Array(`go/debug/elf`.DynamicVersionDep)) pure { host expr "${self}.Needs" }
+    }
+    module File {
+        use result
+        pub fn Class(self ∈ `go/debug/elf`.File) (0..255) pure { host expr "${self}.Class" }
+        pub fn Data(self ∈ `go/debug/elf`.File) (0..255) pure { host expr "${self}.Data" }
+        pub fn Version(self ∈ `go/debug/elf`.File) (0..255) pure { host expr "${self}.Version" }
+        pub fn OSABI(self ∈ `go/debug/elf`.File) (0..255) pure { host expr "${self}.OSABI" }
+        pub fn ABIVersion(self ∈ `go/debug/elf`.File) (0..255) pure { host expr "${self}.ABIVersion" }
+        pub fn ByteOrder(self ∈ `go/debug/elf`.File) (`go/encoding/binary`.ByteOrder) pure { host expr "${self}.ByteOrder" }
+        pub fn Type(self ∈ `go/debug/elf`.File) (0..65535) pure { host expr "${self}.Type" }
+        pub fn Machine(self ∈ `go/debug/elf`.File) (0..65535) pure { host expr "${self}.Machine" }
+        pub fn Entry(self ∈ `go/debug/elf`.File) (0..2^64-1) pure { host expr "${self}.Entry" }
+        pub fn Sections(self ∈ `go/debug/elf`.File) (Array(`go/debug/elf`.Section)) pure { host expr "${self}.Sections" }
+        pub fn Progs(self ∈ `go/debug/elf`.File) (Array(`go/debug/elf`.Prog)) pure { host expr "${self}.Progs" }
+        pub fn Close(self ∈ `go/debug/elf`.File) (result.Result((), error)) { host expr "${self}.Close()" import "debug/elf" }
+        pub fn DWARF(self ∈ `go/debug/elf`.File) (result.Result(`go/debug/dwarf`.Data, error)) { host expr "${self}.DWARF()" import "debug/elf" }
+        pub fn DynString(self ∈ `go/debug/elf`.File, tag ∈ Word) (r ∈ result.Result(Array(bytestring), error)) ensure r ↦ _ {
+            host expr "${self}.DynString(elf.DynTag(${tag}))" import "debug/elf"
+        }
+        pub fn DynValue(self ∈ `go/debug/elf`.File, tag ∈ Word) (r ∈ result.Result(Array(0..2^64-1), error)) ensure r ↦ _ {
+            host expr "${self}.DynValue(elf.DynTag(${tag}))" import "debug/elf"
+        }
+        // the dynamic symbols but the first, which is index 0 of the file's table
+        pub fn DynamicSymbols(self ∈ `go/debug/elf`.File) (r ∈ result.Result(Array(`go/debug/elf`.Symbol), error)) ensure r ↦ _ {
+            host expr "${self}.DynamicSymbols()" import "debug/elf"
+        }
+        pub fn DynamicVersionNeeds(self ∈ `go/debug/elf`.File) (result.Result(Array(`go/debug/elf`.DynamicVersionNeed), error)) {
+            host expr "${self}.DynamicVersionNeeds()" import "debug/elf"
+        }
+        pub fn DynamicVersions(self ∈ `go/debug/elf`.File) (result.Result(Array(`go/debug/elf`.DynamicVersion), error)) {
+            host expr "${self}.DynamicVersions()" import "debug/elf"
+        }
+        pub fn ImportedLibraries(self ∈ `go/debug/elf`.File) (r ∈ result.Result(Array(bytestring), error)) ensure r ↦ _ {
+            host expr "${self}.ImportedLibraries()" import "debug/elf"
+        }
+        pub fn ImportedSymbols(self ∈ `go/debug/elf`.File) (r ∈ result.Result(Array(`go/debug/elf`.ImportedSymbol), error)) ensure r ↦ _ {
+            host expr "${self}.ImportedSymbols()" import "debug/elf"
+        }
+        pub fn Section(self ∈ `go/debug/elf`.File, name ∈ bytestring) (Option(`go/debug/elf`.Section)) pure { host expr "${self}.Section(${name})" import "debug/elf" }
+        pub fn SectionByType(self ∈ `go/debug/elf`.File, typ ∈ 0..2^32-1) (Option(`go/debug/elf`.Section)) pure {
+            host expr "${self}.SectionByType(elf.SectionType(${typ}))" import "debug/elf"
+        }
+        // the symbols but the first, which is index 0 of the file's table
+        pub fn Symbols(self ∈ `go/debug/elf`.File) (r ∈ result.Result(Array(`go/debug/elf`.Symbol), error)) ensure r ↦ _ { host expr "${self}.Symbols()" import "debug/elf" }
+    }
+    module FileHeader {
+        pub fn zero() (`go/debug/elf`.FileHeader) { host expr "new(elf.FileHeader)" import "debug/elf" }
+        pub fn Class(self ∈ `go/debug/elf`.FileHeader) (0..255) pure { host expr "${self}.Class" }
+        pub fn Data(self ∈ `go/debug/elf`.FileHeader) (0..255) pure { host expr "${self}.Data" }
+        pub fn Version(self ∈ `go/debug/elf`.FileHeader) (0..255) pure { host expr "${self}.Version" }
+        pub fn OSABI(self ∈ `go/debug/elf`.FileHeader) (0..255) pure { host expr "${self}.OSABI" }
+        pub fn ABIVersion(self ∈ `go/debug/elf`.FileHeader) (0..255) pure { host expr "${self}.ABIVersion" }
+        pub fn ByteOrder(self ∈ `go/debug/elf`.FileHeader) (`go/encoding/binary`.ByteOrder) pure { host expr "${self}.ByteOrder" }
+        pub fn Type(self ∈ `go/debug/elf`.FileHeader) (0..65535) pure { host expr "${self}.Type" }
+        pub fn Machine(self ∈ `go/debug/elf`.FileHeader) (0..65535) pure { host expr "${self}.Machine" }
+        pub fn Entry(self ∈ `go/debug/elf`.FileHeader) (0..2^64-1) pure { host expr "${self}.Entry" }
+    }
+    module FormatError {
+        pub fn Error(self ∈ `go/debug/elf`.FormatError) (bytestring) pure { host expr "${self}.Error()" import "debug/elf" }
+    }
+    module Header32 {
+        pub fn zero() (`go/debug/elf`.Header32) { host expr "new(elf.Header32)" import "debug/elf" }
+        pub fn Ident(self ∈ `go/debug/elf`.Header32) (r ∈ Array(0..255)) pure ensure len(r) == 16 { host expr "${self}.Ident[:]" }
+        pub fn Type(self ∈ `go/debug/elf`.Header32) (0..65535) pure { host expr "${self}.Type" }
+        pub fn Machine(self ∈ `go/debug/elf`.Header32) (0..65535) pure { host expr "${self}.Machine" }
+        pub fn Version(self ∈ `go/debug/elf`.Header32) (0..2^32-1) pure { host expr "${self}.Version" }
+        pub fn Entry(self ∈ `go/debug/elf`.Header32) (0..2^32-1) pure { host expr "${self}.Entry" }
+        pub fn Phoff(self ∈ `go/debug/elf`.Header32) (0..2^32-1) pure { host expr "${self}.Phoff" }
+        pub fn Shoff(self ∈ `go/debug/elf`.Header32) (0..2^32-1) pure { host expr "${self}.Shoff" }
+        pub fn Flags(self ∈ `go/debug/elf`.Header32) (0..2^32-1) pure { host expr "${self}.Flags" }
+        pub fn Ehsize(self ∈ `go/debug/elf`.Header32) (0..65535) pure { host expr "${self}.Ehsize" }
+        pub fn Phentsize(self ∈ `go/debug/elf`.Header32) (0..65535) pure { host expr "${self}.Phentsize" }
+        pub fn Phnum(self ∈ `go/debug/elf`.Header32) (0..65535) pure { host expr "${self}.Phnum" }
+        pub fn Shentsize(self ∈ `go/debug/elf`.Header32) (0..65535) pure { host expr "${self}.Shentsize" }
+        pub fn Shnum(self ∈ `go/debug/elf`.Header32) (0..65535) pure { host expr "${self}.Shnum" }
+        pub fn Shstrndx(self ∈ `go/debug/elf`.Header32) (0..65535) pure { host expr "${self}.Shstrndx" }
+    }
+    module Header64 {
+        pub fn zero() (`go/debug/elf`.Header64) { host expr "new(elf.Header64)" import "debug/elf" }
+        pub fn Ident(self ∈ `go/debug/elf`.Header64) (r ∈ Array(0..255)) pure ensure len(r) == 16 { host expr "${self}.Ident[:]" }
+        pub fn Type(self ∈ `go/debug/elf`.Header64) (0..65535) pure { host expr "${self}.Type" }
+        pub fn Machine(self ∈ `go/debug/elf`.Header64) (0..65535) pure { host expr "${self}.Machine" }
+        pub fn Version(self ∈ `go/debug/elf`.Header64) (0..2^32-1) pure { host expr "${self}.Version" }
+        pub fn Entry(self ∈ `go/debug/elf`.Header64) (0..2^64-1) pure { host expr "${self}.Entry" }
+        pub fn Phoff(self ∈ `go/debug/elf`.Header64) (0..2^64-1) pure { host expr "${self}.Phoff" }
+        pub fn Shoff(self ∈ `go/debug/elf`.Header64) (0..2^64-1) pure { host expr "${self}.Shoff" }
+        pub fn Flags(self ∈ `go/debug/elf`.Header64) (0..2^32-1) pure { host expr "${self}.Flags" }
+        pub fn Ehsize(self ∈ `go/debug/elf`.Header64) (0..65535) pure { host expr "${self}.Ehsize" }
+        pub fn Phentsize(self ∈ `go/debug/elf`.Header64) (0..65535) pure { host expr "${self}.Phentsize" }
+        pub fn Phnum(self ∈ `go/debug/elf`.Header64) (0..65535) pure { host expr "${self}.Phnum" }
+        pub fn Shentsize(self ∈ `go/debug/elf`.Header64) (0..65535) pure { host expr "${self}.Shentsize" }
+        pub fn Shnum(self ∈ `go/debug/elf`.Header64) (0..65535) pure { host expr "${self}.Shnum" }
+        pub fn Shstrndx(self ∈ `go/debug/elf`.Header64) (0..65535) pure { host expr "${self}.Shstrndx" }
+    }
+    module ImportedSymbol {
+        pub fn Name(self ∈ `go/debug/elf`.ImportedSymbol) (bytestring) pure { host expr "${self}.Name" }
+        pub fn Version(self ∈ `go/debug/elf`.ImportedSymbol) (bytestring) pure { host expr "${self}.Version" }
+        pub fn Library(self ∈ `go/debug/elf`.ImportedSymbol) (bytestring) pure { host expr "${self}.Library" }
+    }
+    module Machine {
+        pub fn GoString(self ∈ 0..65535) (bytestring) pure { host expr "elf.Machine(${self}).GoString()" import "debug/elf" }
+        pub fn String(self ∈ 0..65535) (bytestring) pure { host expr "elf.Machine(${self}).String()" import "debug/elf" }
+    }
+    module NType {
+        pub fn GoString(self ∈ Word) (bytestring) pure { host expr "elf.NType(${self}).GoString()" import "debug/elf" }
+        pub fn String(self ∈ Word) (bytestring) pure { host expr "elf.NType(${self}).String()" import "debug/elf" }
+    }
+    module OSABI {
+        pub fn GoString(self ∈ 0..255) (bytestring) pure { host expr "elf.OSABI(${self}).GoString()" import "debug/elf" }
+        pub fn String(self ∈ 0..255) (bytestring) pure { host expr "elf.OSABI(${self}).String()" import "debug/elf" }
+    }
+    module Prog {
+        pub fn Type(self ∈ `go/debug/elf`.Prog) (Word) pure { host expr "${self}.Type" }
+        pub fn Flags(self ∈ `go/debug/elf`.Prog) (0..2^32-1) pure { host expr "${self}.Flags" }
+        pub fn Off(self ∈ `go/debug/elf`.Prog) (0..2^64-1) pure { host expr "${self}.Off" }
+        pub fn Vaddr(self ∈ `go/debug/elf`.Prog) (0..2^64-1) pure { host expr "${self}.Vaddr" }
+        pub fn Paddr(self ∈ `go/debug/elf`.Prog) (0..2^64-1) pure { host expr "${self}.Paddr" }
+        pub fn Filesz(self ∈ `go/debug/elf`.Prog) (0..2^64-1) pure { host expr "${self}.Filesz" }
+        pub fn Memsz(self ∈ `go/debug/elf`.Prog) (0..2^64-1) pure { host expr "${self}.Memsz" }
+        pub fn Align(self ∈ `go/debug/elf`.Prog) (0..2^64-1) pure { host expr "${self}.Align" }
+        include `go/io/ReaderAt`
+        pub fn ReaderAt(self ∈ `go/debug/elf`.Prog) (`go/io`.ReaderAt) pure { host expr "${self}.ReaderAt" }
+        pub fn Open(self ∈ `go/debug/elf`.Prog) (`go/io`.ReadSeeker) { host expr "${self}.Open()" import "debug/elf" }
+    }
+    module Prog32 {
+        pub fn zero() (`go/debug/elf`.Prog32) { host expr "new(elf.Prog32)" import "debug/elf" }
+        pub fn Type(self ∈ `go/debug/elf`.Prog32) (0..2^32-1) pure { host expr "${self}.Type" }
+        pub fn Off(self ∈ `go/debug/elf`.Prog32) (0..2^32-1) pure { host expr "${self}.Off" }
+        pub fn Vaddr(self ∈ `go/debug/elf`.Prog32) (0..2^32-1) pure { host expr "${self}.Vaddr" }
+        pub fn Paddr(self ∈ `go/debug/elf`.Prog32) (0..2^32-1) pure { host expr "${self}.Paddr" }
+        pub fn Filesz(self ∈ `go/debug/elf`.Prog32) (0..2^32-1) pure { host expr "${self}.Filesz" }
+        pub fn Memsz(self ∈ `go/debug/elf`.Prog32) (0..2^32-1) pure { host expr "${self}.Memsz" }
+        pub fn Flags(self ∈ `go/debug/elf`.Prog32) (0..2^32-1) pure { host expr "${self}.Flags" }
+        pub fn Align(self ∈ `go/debug/elf`.Prog32) (0..2^32-1) pure { host expr "${self}.Align" }
+    }
+    module Prog64 {
+        pub fn zero() (`go/debug/elf`.Prog64) { host expr "new(elf.Prog64)" import "debug/elf" }
+        pub fn Type(self ∈ `go/debug/elf`.Prog64) (0..2^32-1) pure { host expr "${self}.Type" }
+        pub fn Flags(self ∈ `go/debug/elf`.Prog64) (0..2^32-1) pure { host expr "${self}.Flags" }
+        pub fn Off(self ∈ `go/debug/elf`.Prog64) (0..2^64-1) pure { host expr "${self}.Off" }
+        pub fn Vaddr(self ∈ `go/debug/elf`.Prog64) (0..2^64-1) pure { host expr "${self}.Vaddr" }
+        pub fn Paddr(self ∈ `go/debug/elf`.Prog64) (0..2^64-1) pure { host expr "${self}.Paddr" }
+        pub fn Filesz(self ∈ `go/debug/elf`.Prog64) (0..2^64-1) pure { host expr "${self}.Filesz" }
+        pub fn Memsz(self ∈ `go/debug/elf`.Prog64) (0..2^64-1) pure { host expr "${self}.Memsz" }
+        pub fn Align(self ∈ `go/debug/elf`.Prog64) (0..2^64-1) pure { host expr "${self}.Align" }
+    }
+    module ProgFlag {
+        pub fn GoString(self ∈ 0..2^32-1) (bytestring) pure { host expr "elf.ProgFlag(${self}).GoString()" import "debug/elf" }
+        pub fn String(self ∈ 0..2^32-1) (bytestring) pure { host expr "elf.ProgFlag(${self}).String()" import "debug/elf" }
+    }
+    module ProgHeader {
+        pub fn zero() (`go/debug/elf`.ProgHeader) { host expr "new(elf.ProgHeader)" import "debug/elf" }
+        pub fn Type(self ∈ `go/debug/elf`.ProgHeader) (Word) pure { host expr "${self}.Type" }
+        pub fn Flags(self ∈ `go/debug/elf`.ProgHeader) (0..2^32-1) pure { host expr "${self}.Flags" }
+        pub fn Off(self ∈ `go/debug/elf`.ProgHeader) (0..2^64-1) pure { host expr "${self}.Off" }
+        pub fn Vaddr(self ∈ `go/debug/elf`.ProgHeader) (0..2^64-1) pure { host expr "${self}.Vaddr" }
+        pub fn Paddr(self ∈ `go/debug/elf`.ProgHeader) (0..2^64-1) pure { host expr "${self}.Paddr" }
+        pub fn Filesz(self ∈ `go/debug/elf`.ProgHeader) (0..2^64-1) pure { host expr "${self}.Filesz" }
+        pub fn Memsz(self ∈ `go/debug/elf`.ProgHeader) (0..2^64-1) pure { host expr "${self}.Memsz" }
+        pub fn Align(self ∈ `go/debug/elf`.ProgHeader) (0..2^64-1) pure { host expr "${self}.Align" }
+    }
+    module ProgType {
+        pub fn GoString(self ∈ Word) (bytestring) pure { host expr "elf.ProgType(${self}).GoString()" import "debug/elf" }
+        pub fn String(self ∈ Word) (bytestring) pure { host expr "elf.ProgType(${self}).String()" import "debug/elf" }
+    }
+    module R_386 {
+        pub fn GoString(self ∈ Word) (bytestring) pure { host expr "elf.R_386(${self}).GoString()" import "debug/elf" }
+        pub fn String(self ∈ Word) (bytestring) pure { host expr "elf.R_386(${self}).String()" import "debug/elf" }
+    }
+    module R_390 {
+        pub fn GoString(self ∈ Word) (bytestring) pure { host expr "elf.R_390(${self}).GoString()" import "debug/elf" }
+        pub fn String(self ∈ Word) (bytestring) pure { host expr "elf.R_390(${self}).String()" import "debug/elf" }
+    }
+    module R_AARCH64 {
+        pub fn GoString(self ∈ Word) (bytestring) pure { host expr "elf.R_AARCH64(${self}).GoString()" import "debug/elf" }
+        pub fn String(self ∈ Word) (bytestring) pure { host expr "elf.R_AARCH64(${self}).String()" import "debug/elf" }
+    }
+    module R_ALPHA {
+        pub fn GoString(self ∈ Word) (bytestring) pure { host expr "elf.R_ALPHA(${self}).GoString()" import "debug/elf" }
+        pub fn String(self ∈ Word) (bytestring) pure { host expr "elf.R_ALPHA(${self}).String()" import "debug/elf" }
+    }
+    module R_ARM {
+        pub fn GoString(self ∈ Word) (bytestring) pure { host expr "elf.R_ARM(${self}).GoString()" import "debug/elf" }
+        pub fn String(self ∈ Word) (bytestring) pure { host expr "elf.R_ARM(${self}).String()" import "debug/elf" }
+    }
+    module R_LARCH {
+        pub fn GoString(self ∈ Word) (bytestring) pure { host expr "elf.R_LARCH(${self}).GoString()" import "debug/elf" }
+        pub fn String(self ∈ Word) (bytestring) pure { host expr "elf.R_LARCH(${self}).String()" import "debug/elf" }
+    }
+    module R_MIPS {
+        pub fn GoString(self ∈ Word) (bytestring) pure { host expr "elf.R_MIPS(${self}).GoString()" import "debug/elf" }
+        pub fn String(self ∈ Word) (bytestring) pure { host expr "elf.R_MIPS(${self}).String()" import "debug/elf" }
+    }
+    module R_PPC {
+        pub fn GoString(self ∈ Word) (bytestring) pure { host expr "elf.R_PPC(${self}).GoString()" import "debug/elf" }
+        pub fn String(self ∈ Word) (bytestring) pure { host expr "elf.R_PPC(${self}).String()" import "debug/elf" }
+    }
+    module R_PPC64 {
+        pub fn GoString(self ∈ Word) (bytestring) pure { host expr "elf.R_PPC64(${self}).GoString()" import "debug/elf" }
+        pub fn String(self ∈ Word) (bytestring) pure { host expr "elf.R_PPC64(${self}).String()" import "debug/elf" }
+    }
+    module R_RISCV {
+        pub fn GoString(self ∈ Word) (bytestring) pure { host expr "elf.R_RISCV(${self}).GoString()" import "debug/elf" }
+        pub fn String(self ∈ Word) (bytestring) pure { host expr "elf.R_RISCV(${self}).String()" import "debug/elf" }
+    }
+    module R_SPARC {
+        pub fn GoString(self ∈ Word) (bytestring) pure { host expr "elf.R_SPARC(${self}).GoString()" import "debug/elf" }
+        pub fn String(self ∈ Word) (bytestring) pure { host expr "elf.R_SPARC(${self}).String()" import "debug/elf" }
+    }
+    module R_X86_64 {
+        pub fn GoString(self ∈ Word) (bytestring) pure { host expr "elf.R_X86_64(${self}).GoString()" import "debug/elf" }
+        pub fn String(self ∈ Word) (bytestring) pure { host expr "elf.R_X86_64(${self}).String()" import "debug/elf" }
+    }
+    module Rel32 {
+        pub fn zero() (`go/debug/elf`.Rel32) { host expr "new(elf.Rel32)" import "debug/elf" }
+        pub fn Off(self ∈ `go/debug/elf`.Rel32) (0..2^32-1) pure { host expr "${self}.Off" }
+        pub fn Info(self ∈ `go/debug/elf`.Rel32) (0..2^32-1) pure { host expr "${self}.Info" }
+    }
+    module Rel64 {
+        pub fn zero() (`go/debug/elf`.Rel64) { host expr "new(elf.Rel64)" import "debug/elf" }
+        pub fn Off(self ∈ `go/debug/elf`.Rel64) (0..2^64-1) pure { host expr "${self}.Off" }
+        pub fn Info(self ∈ `go/debug/elf`.Rel64) (0..2^64-1) pure { host expr "${self}.Info" }
+    }
+    module Rela32 {
+        pub fn zero() (`go/debug/elf`.Rela32) { host expr "new(elf.Rela32)" import "debug/elf" }
+        pub fn Off(self ∈ `go/debug/elf`.Rela32) (0..2^32-1) pure { host expr "${self}.Off" }
+        pub fn Info(self ∈ `go/debug/elf`.Rela32) (0..2^32-1) pure { host expr "${self}.Info" }
+        pub fn Addend(self ∈ `go/debug/elf`.Rela32) (-2^31..2^31-1) pure { host expr "${self}.Addend" }
+    }
+    module Rela64 {
+        pub fn zero() (`go/debug/elf`.Rela64) { host expr "new(elf.Rela64)" import "debug/elf" }
+        pub fn Off(self ∈ `go/debug/elf`.Rela64) (0..2^64-1) pure { host expr "${self}.Off" }
+        pub fn Info(self ∈ `go/debug/elf`.Rela64) (0..2^64-1) pure { host expr "${self}.Info" }
+        pub fn Addend(self ∈ `go/debug/elf`.Rela64) (-2^63..2^63-1) pure { host expr "${self}.Addend" }
+    }
+    module Section {
+        use result
+        pub fn Name(self ∈ `go/debug/elf`.Section) (bytestring) pure { host expr "${self}.Name" }
+        pub fn Type(self ∈ `go/debug/elf`.Section) (0..2^32-1) pure { host expr "${self}.Type" }
+        pub fn Flags(self ∈ `go/debug/elf`.Section) (0..2^32-1) pure { host expr "${self}.Flags" }
+        pub fn Addr(self ∈ `go/debug/elf`.Section) (0..2^64-1) pure { host expr "${self}.Addr" }
+        pub fn Offset(self ∈ `go/debug/elf`.Section) (0..2^64-1) pure { host expr "${self}.Offset" }
+        pub fn Size(self ∈ `go/debug/elf`.Section) (0..2^64-1) pure { host expr "${self}.Size" }
+        pub fn Link(self ∈ `go/debug/elf`.Section) (0..2^32-1) pure { host expr "${self}.Link" }
+        pub fn Info(self ∈ `go/debug/elf`.Section) (0..2^32-1) pure { host expr "${self}.Info" }
+        pub fn Addralign(self ∈ `go/debug/elf`.Section) (0..2^64-1) pure { host expr "${self}.Addralign" }
+        pub fn Entsize(self ∈ `go/debug/elf`.Section) (0..2^64-1) pure { host expr "${self}.Entsize" }
+        pub fn FileSize(self ∈ `go/debug/elf`.Section) (0..2^64-1) pure { host expr "${self}.FileSize" }
+        // the section's bytes as they lie in the file; none for a compressed one, which Open and Data read
+        pub fn ReaderAt(self ∈ `go/debug/elf`.Section) (Option(`go/io`.ReaderAt)) pure { host expr "${self}.ReaderAt" }
+        pub fn Data(self ∈ `go/debug/elf`.Section) (r ∈ result.Result(Array(0..255), error)) ensure r ↦ _ { host expr "${self}.Data()" import "debug/elf" }
+        // the bytes, expanded where they are compressed. In a section .zdebug it writes the section's Size, so Size is what it is after
+        pub fn Open(self ∈ `go/debug/elf`.Section) (`go/io`.ReadSeeker) { host expr "${self}.Open()" import "debug/elf" }
+    }
+    module Section32 {
+        pub fn zero() (`go/debug/elf`.Section32) { host expr "new(elf.Section32)" import "debug/elf" }
+        pub fn Name(self ∈ `go/debug/elf`.Section32) (0..2^32-1) pure { host expr "${self}.Name" }
+        pub fn Type(self ∈ `go/debug/elf`.Section32) (0..2^32-1) pure { host expr "${self}.Type" }
+        pub fn Flags(self ∈ `go/debug/elf`.Section32) (0..2^32-1) pure { host expr "${self}.Flags" }
+        pub fn Addr(self ∈ `go/debug/elf`.Section32) (0..2^32-1) pure { host expr "${self}.Addr" }
+        pub fn Off(self ∈ `go/debug/elf`.Section32) (0..2^32-1) pure { host expr "${self}.Off" }
+        pub fn Size(self ∈ `go/debug/elf`.Section32) (0..2^32-1) pure { host expr "${self}.Size" }
+        pub fn Link(self ∈ `go/debug/elf`.Section32) (0..2^32-1) pure { host expr "${self}.Link" }
+        pub fn Info(self ∈ `go/debug/elf`.Section32) (0..2^32-1) pure { host expr "${self}.Info" }
+        pub fn Addralign(self ∈ `go/debug/elf`.Section32) (0..2^32-1) pure { host expr "${self}.Addralign" }
+        pub fn Entsize(self ∈ `go/debug/elf`.Section32) (0..2^32-1) pure { host expr "${self}.Entsize" }
+    }
+    module Section64 {
+        pub fn zero() (`go/debug/elf`.Section64) { host expr "new(elf.Section64)" import "debug/elf" }
+        pub fn Name(self ∈ `go/debug/elf`.Section64) (0..2^32-1) pure { host expr "${self}.Name" }
+        pub fn Type(self ∈ `go/debug/elf`.Section64) (0..2^32-1) pure { host expr "${self}.Type" }
+        pub fn Flags(self ∈ `go/debug/elf`.Section64) (0..2^64-1) pure { host expr "${self}.Flags" }
+        pub fn Addr(self ∈ `go/debug/elf`.Section64) (0..2^64-1) pure { host expr "${self}.Addr" }
+        pub fn Off(self ∈ `go/debug/elf`.Section64) (0..2^64-1) pure { host expr "${self}.Off" }
+        pub fn Size(self ∈ `go/debug/elf`.Section64) (0..2^64-1) pure { host expr "${self}.Size" }
+        pub fn Link(self ∈ `go/debug/elf`.Section64) (0..2^32-1) pure { host expr "${self}.Link" }
+        pub fn Info(self ∈ `go/debug/elf`.Section64) (0..2^32-1) pure { host expr "${self}.Info" }
+        pub fn Addralign(self ∈ `go/debug/elf`.Section64) (0..2^64-1) pure { host expr "${self}.Addralign" }
+        pub fn Entsize(self ∈ `go/debug/elf`.Section64) (0..2^64-1) pure { host expr "${self}.Entsize" }
+    }
+    module SectionFlag {
+        pub fn GoString(self ∈ 0..2^32-1) (bytestring) pure { host expr "elf.SectionFlag(${self}).GoString()" import "debug/elf" }
+        pub fn String(self ∈ 0..2^32-1) (bytestring) pure { host expr "elf.SectionFlag(${self}).String()" import "debug/elf" }
+    }
+    module SectionHeader {
+        pub fn zero() (`go/debug/elf`.SectionHeader) { host expr "new(elf.SectionHeader)" import "debug/elf" }
+        pub fn Name(self ∈ `go/debug/elf`.SectionHeader) (bytestring) pure { host expr "${self}.Name" }
+        pub fn Type(self ∈ `go/debug/elf`.SectionHeader) (0..2^32-1) pure { host expr "${self}.Type" }
+        pub fn Flags(self ∈ `go/debug/elf`.SectionHeader) (0..2^32-1) pure { host expr "${self}.Flags" }
+        pub fn Addr(self ∈ `go/debug/elf`.SectionHeader) (0..2^64-1) pure { host expr "${self}.Addr" }
+        pub fn Offset(self ∈ `go/debug/elf`.SectionHeader) (0..2^64-1) pure { host expr "${self}.Offset" }
+        pub fn Size(self ∈ `go/debug/elf`.SectionHeader) (0..2^64-1) pure { host expr "${self}.Size" }
+        pub fn Link(self ∈ `go/debug/elf`.SectionHeader) (0..2^32-1) pure { host expr "${self}.Link" }
+        pub fn Info(self ∈ `go/debug/elf`.SectionHeader) (0..2^32-1) pure { host expr "${self}.Info" }
+        pub fn Addralign(self ∈ `go/debug/elf`.SectionHeader) (0..2^64-1) pure { host expr "${self}.Addralign" }
+        pub fn Entsize(self ∈ `go/debug/elf`.SectionHeader) (0..2^64-1) pure { host expr "${self}.Entsize" }
+        pub fn FileSize(self ∈ `go/debug/elf`.SectionHeader) (0..2^64-1) pure { host expr "${self}.FileSize" }
+    }
+    module SectionIndex {
+        pub fn GoString(self ∈ Word) (bytestring) pure { host expr "elf.SectionIndex(${self}).GoString()" import "debug/elf" }
+        pub fn String(self ∈ Word) (bytestring) pure { host expr "elf.SectionIndex(${self}).String()" import "debug/elf" }
+    }
+    module SectionType {
+        pub fn GoString(self ∈ 0..2^32-1) (bytestring) pure { host expr "elf.SectionType(${self}).GoString()" import "debug/elf" }
+        pub fn String(self ∈ 0..2^32-1) (bytestring) pure { host expr "elf.SectionType(${self}).String()" import "debug/elf" }
+    }
+    module Sym32 {
+        pub fn zero() (`go/debug/elf`.Sym32) { host expr "new(elf.Sym32)" import "debug/elf" }
+        pub fn Name(self ∈ `go/debug/elf`.Sym32) (0..2^32-1) pure { host expr "${self}.Name" }
+        pub fn Value(self ∈ `go/debug/elf`.Sym32) (0..2^32-1) pure { host expr "${self}.Value" }
+        pub fn Size(self ∈ `go/debug/elf`.Sym32) (0..2^32-1) pure { host expr "${self}.Size" }
+        pub fn Info(self ∈ `go/debug/elf`.Sym32) (0..255) pure { host expr "${self}.Info" }
+        pub fn Other(self ∈ `go/debug/elf`.Sym32) (0..255) pure { host expr "${self}.Other" }
+        pub fn Shndx(self ∈ `go/debug/elf`.Sym32) (0..65535) pure { host expr "${self}.Shndx" }
+    }
+    module Sym64 {
+        pub fn zero() (`go/debug/elf`.Sym64) { host expr "new(elf.Sym64)" import "debug/elf" }
+        pub fn Name(self ∈ `go/debug/elf`.Sym64) (0..2^32-1) pure { host expr "${self}.Name" }
+        pub fn Info(self ∈ `go/debug/elf`.Sym64) (0..255) pure { host expr "${self}.Info" }
+        pub fn Other(self ∈ `go/debug/elf`.Sym64) (0..255) pure { host expr "${self}.Other" }
+        pub fn Shndx(self ∈ `go/debug/elf`.Sym64) (0..65535) pure { host expr "${self}.Shndx" }
+        pub fn Value(self ∈ `go/debug/elf`.Sym64) (0..2^64-1) pure { host expr "${self}.Value" }
+        pub fn Size(self ∈ `go/debug/elf`.Sym64) (0..2^64-1) pure { host expr "${self}.Size" }
+    }
+    module SymBind {
+        pub fn GoString(self ∈ Word) (bytestring) pure { host expr "elf.SymBind(${self}).GoString()" import "debug/elf" }
+        pub fn String(self ∈ Word) (bytestring) pure { host expr "elf.SymBind(${self}).String()" import "debug/elf" }
+    }
+    module SymType {
+        pub fn GoString(self ∈ Word) (bytestring) pure { host expr "elf.SymType(${self}).GoString()" import "debug/elf" }
+        pub fn String(self ∈ Word) (bytestring) pure { host expr "elf.SymType(${self}).String()" import "debug/elf" }
+    }
+    module SymVis {
+        pub fn GoString(self ∈ Word) (bytestring) pure { host expr "elf.SymVis(${self}).GoString()" import "debug/elf" }
+        pub fn String(self ∈ Word) (bytestring) pure { host expr "elf.SymVis(${self}).String()" import "debug/elf" }
+    }
+    module Symbol {
+        pub fn Name(self ∈ `go/debug/elf`.Symbol) (bytestring) pure { host expr "${self}.Name" }
+        pub fn Info(self ∈ `go/debug/elf`.Symbol) (0..255) pure { host expr "${self}.Info" }
+        pub fn Other(self ∈ `go/debug/elf`.Symbol) (0..255) pure { host expr "${self}.Other" }
+        pub fn HasVersion(self ∈ `go/debug/elf`.Symbol) (Bool) pure { host expr "${self}.HasVersion" }
+        pub fn VersionIndex(self ∈ `go/debug/elf`.Symbol) (0..65535) pure { host expr "${self}.VersionIndex" }
+        pub fn Section(self ∈ `go/debug/elf`.Symbol) (Word) pure { host expr "${self}.Section" }
+        pub fn Value(self ∈ `go/debug/elf`.Symbol) (0..2^64-1) pure { host expr "${self}.Value" }
+        pub fn Size(self ∈ `go/debug/elf`.Symbol) (0..2^64-1) pure { host expr "${self}.Size" }
+        pub fn Version(self ∈ `go/debug/elf`.Symbol) (bytestring) pure { host expr "${self}.Version" }
+        pub fn Library(self ∈ `go/debug/elf`.Symbol) (bytestring) pure { host expr "${self}.Library" }
+    }
+    module Type {
+        pub fn GoString(self ∈ 0..65535) (bytestring) pure { host expr "elf.Type(${self}).GoString()" import "debug/elf" }
+        pub fn String(self ∈ 0..65535) (bytestring) pure { host expr "elf.Type(${self}).String()" import "debug/elf" }
+    }
+    module Version {
+        pub fn GoString(self ∈ 0..255) (bytestring) pure { host expr "elf.Version(${self}).GoString()" import "debug/elf" }
+        pub fn String(self ∈ 0..255) (bytestring) pure { host expr "elf.Version(${self}).String()" import "debug/elf" }
+    }
+    module VersionIndex {
+        pub fn Index(self ∈ 0..65535) (0..65535) pure { host expr "elf.VersionIndex(${self}).Index()" import "debug/elf" }
+        pub fn IsHidden(self ∈ 0..65535) (Bool) pure { host expr "elf.VersionIndex(${self}).IsHidden()" import "debug/elf" }
+    }
+    axiom Prog ⊆ `go/io`.ReaderAt
+    axiom File ⊆ `go/io`.Closer
+    axiom FormatError ⊆ error
+}

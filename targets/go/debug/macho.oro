@@ -1,0 +1,547 @@
+// debug/macho, DECLARED BY HAND, PROGRAM FIRST (examples/os/exe.oro). Read off src/debug/macho in the Go 1.27 toolchain.
+//
+// THE ALGEBRA. A Mach-O file, macOS's object file, is a header and a sequence of LOAD COMMANDS, a sum: a Segment, a Dylib, a Symtab, a
+// Dysymtab, an Rpath, or the bytes of a command this package does not read (a Thread is declared, and none is given as a load). Sections are listed over all the segments; Section
+// and Segment are the partial maps from a name. A FAT file is a table of Mach-O files, one for each processor: NewFatFile and OpenFat answer
+// the error ErrNotFat for a file that is a single one.
+//
+// An object file is read once, when it is opened, and its fields do not change after that: each is a read, and pure. What reads the file again
+// is not: a section's Data and Open, a symbol table. A file given by its name is closed by Close, one given as a ReaderAt by whoever made it.
+//
+// The types named 32, 64, Cmd and Header are the records as they lie in the file, for encoding/binary to read into: zero makes one.
+module go/debug/macho {
+    use result
+    pub set Dylib = host "*macho.Dylib"
+    pub set DylibCmd = host "*macho.DylibCmd"
+    pub set Dysymtab = host "*macho.Dysymtab"
+    repr Dysymtab niche host expr "%s == nil"
+    pub set DysymtabCmd = host "*macho.DysymtabCmd"
+    pub set FatArch = host "macho.FatArch"
+    pub set FatArchHeader = host "*macho.FatArchHeader"
+    pub set FatFile = host "*macho.FatFile"
+    pub set File = host "*macho.File"
+    pub set FileHeader = host "*macho.FileHeader"
+    pub set FormatError = host "*macho.FormatError"
+    pub set Load = host "macho.Load"
+    pub set Nlist32 = host "*macho.Nlist32"
+    pub set Nlist64 = host "*macho.Nlist64"
+    pub set Regs386 = host "*macho.Regs386"
+    pub set RegsAMD64 = host "*macho.RegsAMD64"
+    pub set Reloc = host "macho.Reloc"
+    pub set Rpath = host "*macho.Rpath"
+    pub set RpathCmd = host "*macho.RpathCmd"
+    pub set Section = host "*macho.Section"
+    repr Section niche host expr "%s == nil"
+    pub set Section32 = host "*macho.Section32"
+    pub set Section64 = host "*macho.Section64"
+    pub set SectionHeader = host "*macho.SectionHeader"
+    pub set Segment = host "*macho.Segment"
+    repr Segment niche host expr "%s == nil"
+    pub set Segment32 = host "*macho.Segment32"
+    pub set Segment64 = host "*macho.Segment64"
+    pub set SegmentHeader = host "*macho.SegmentHeader"
+    pub set Symbol = host "macho.Symbol"
+    pub set Symtab = host "*macho.Symtab"
+    repr Symtab niche host expr "%s == nil"
+    pub set SymtabCmd = host "*macho.SymtabCmd"
+    pub set Thread = host "*macho.Thread"
+
+    pub `ARM64_RELOC_ADDEND` ∈ set { 10 } = host "int(macho.ARM64_RELOC_ADDEND)" import "debug/macho"
+    pub `ARM64_RELOC_BRANCH26` ∈ set { 2 } = host "int(macho.ARM64_RELOC_BRANCH26)" import "debug/macho"
+    pub `ARM64_RELOC_GOT_LOAD_PAGE21` ∈ set { 5 } = host "int(macho.ARM64_RELOC_GOT_LOAD_PAGE21)" import "debug/macho"
+    pub `ARM64_RELOC_GOT_LOAD_PAGEOFF12` ∈ set { 6 } = host "int(macho.ARM64_RELOC_GOT_LOAD_PAGEOFF12)" import "debug/macho"
+    pub `ARM64_RELOC_PAGE21` ∈ set { 3 } = host "int(macho.ARM64_RELOC_PAGE21)" import "debug/macho"
+    pub `ARM64_RELOC_PAGEOFF12` ∈ set { 4 } = host "int(macho.ARM64_RELOC_PAGEOFF12)" import "debug/macho"
+    pub `ARM64_RELOC_POINTER_TO_GOT` ∈ set { 7 } = host "int(macho.ARM64_RELOC_POINTER_TO_GOT)" import "debug/macho"
+    pub `ARM64_RELOC_SUBTRACTOR` ∈ set { 1 } = host "int(macho.ARM64_RELOC_SUBTRACTOR)" import "debug/macho"
+    pub `ARM64_RELOC_TLVP_LOAD_PAGE21` ∈ set { 8 } = host "int(macho.ARM64_RELOC_TLVP_LOAD_PAGE21)" import "debug/macho"
+    pub `ARM64_RELOC_TLVP_LOAD_PAGEOFF12` ∈ set { 9 } = host "int(macho.ARM64_RELOC_TLVP_LOAD_PAGEOFF12)" import "debug/macho"
+    pub `ARM64_RELOC_UNSIGNED` ∈ set { 0 } = host "int(macho.ARM64_RELOC_UNSIGNED)" import "debug/macho"
+    pub `ARM_RELOC_BR24` ∈ set { 5 } = host "int(macho.ARM_RELOC_BR24)" import "debug/macho"
+    pub `ARM_RELOC_HALF` ∈ set { 8 } = host "int(macho.ARM_RELOC_HALF)" import "debug/macho"
+    pub `ARM_RELOC_HALF_SECTDIFF` ∈ set { 9 } = host "int(macho.ARM_RELOC_HALF_SECTDIFF)" import "debug/macho"
+    pub `ARM_RELOC_LOCAL_SECTDIFF` ∈ set { 3 } = host "int(macho.ARM_RELOC_LOCAL_SECTDIFF)" import "debug/macho"
+    pub `ARM_RELOC_PAIR` ∈ set { 1 } = host "int(macho.ARM_RELOC_PAIR)" import "debug/macho"
+    pub `ARM_RELOC_PB_LA_PTR` ∈ set { 4 } = host "int(macho.ARM_RELOC_PB_LA_PTR)" import "debug/macho"
+    pub `ARM_RELOC_SECTDIFF` ∈ set { 2 } = host "int(macho.ARM_RELOC_SECTDIFF)" import "debug/macho"
+    pub `ARM_RELOC_VANILLA` ∈ set { 0 } = host "int(macho.ARM_RELOC_VANILLA)" import "debug/macho"
+    pub `ARM_THUMB_32BIT_BRANCH` ∈ set { 7 } = host "int(macho.ARM_THUMB_32BIT_BRANCH)" import "debug/macho"
+    pub `ARM_THUMB_RELOC_BR22` ∈ set { 6 } = host "int(macho.ARM_THUMB_RELOC_BR22)" import "debug/macho"
+    pub Cpu386 ∈ set { 7 } = host "uint32(macho.Cpu386)" import "debug/macho"
+    pub CpuAmd64 ∈ set { 16777223 } = host "uint32(macho.CpuAmd64)" import "debug/macho"
+    pub CpuArm ∈ set { 12 } = host "uint32(macho.CpuArm)" import "debug/macho"
+    pub CpuArm64 ∈ set { 16777228 } = host "uint32(macho.CpuArm64)" import "debug/macho"
+    pub CpuPpc ∈ set { 18 } = host "uint32(macho.CpuPpc)" import "debug/macho"
+    pub CpuPpc64 ∈ set { 16777234 } = host "uint32(macho.CpuPpc64)" import "debug/macho"
+    pub fn ErrNotFat() (`go/debug/macho`.FormatError) pure { host expr "macho.ErrNotFat" import "debug/macho" }
+    pub FlagAllModsBound ∈ set { 4096 } = host "macho.FlagAllModsBound" import "debug/macho"
+    pub FlagAllowStackExecution ∈ set { 131072 } = host "macho.FlagAllowStackExecution" import "debug/macho"
+    pub FlagAppExtensionSafe ∈ set { 33554432 } = host "macho.FlagAppExtensionSafe" import "debug/macho"
+    pub FlagBindAtLoad ∈ set { 8 } = host "macho.FlagBindAtLoad" import "debug/macho"
+    pub FlagBindsToWeak ∈ set { 65536 } = host "macho.FlagBindsToWeak" import "debug/macho"
+    pub FlagCanonical ∈ set { 16384 } = host "macho.FlagCanonical" import "debug/macho"
+    pub FlagDeadStrippableDylib ∈ set { 4194304 } = host "macho.FlagDeadStrippableDylib" import "debug/macho"
+    pub FlagDyldLink ∈ set { 4 } = host "macho.FlagDyldLink" import "debug/macho"
+    pub FlagForceFlat ∈ set { 256 } = host "macho.FlagForceFlat" import "debug/macho"
+    pub FlagHasTLVDescriptors ∈ set { 8388608 } = host "macho.FlagHasTLVDescriptors" import "debug/macho"
+    pub FlagIncrLink ∈ set { 2 } = host "macho.FlagIncrLink" import "debug/macho"
+    pub FlagLazyInit ∈ set { 64 } = host "macho.FlagLazyInit" import "debug/macho"
+    pub FlagNoFixPrebinding ∈ set { 1024 } = host "macho.FlagNoFixPrebinding" import "debug/macho"
+    pub FlagNoHeapExecution ∈ set { 16777216 } = host "macho.FlagNoHeapExecution" import "debug/macho"
+    pub FlagNoMultiDefs ∈ set { 512 } = host "macho.FlagNoMultiDefs" import "debug/macho"
+    pub FlagNoReexportedDylibs ∈ set { 1048576 } = host "macho.FlagNoReexportedDylibs" import "debug/macho"
+    pub FlagNoUndefs ∈ set { 1 } = host "macho.FlagNoUndefs" import "debug/macho"
+    pub FlagPIE ∈ set { 2097152 } = host "macho.FlagPIE" import "debug/macho"
+    pub FlagPrebindable ∈ set { 2048 } = host "macho.FlagPrebindable" import "debug/macho"
+    pub FlagPrebound ∈ set { 16 } = host "macho.FlagPrebound" import "debug/macho"
+    pub FlagRootSafe ∈ set { 262144 } = host "macho.FlagRootSafe" import "debug/macho"
+    pub FlagSetuidSafe ∈ set { 524288 } = host "macho.FlagSetuidSafe" import "debug/macho"
+    pub FlagSplitSegs ∈ set { 32 } = host "macho.FlagSplitSegs" import "debug/macho"
+    pub FlagSubsectionsViaSymbols ∈ set { 8192 } = host "macho.FlagSubsectionsViaSymbols" import "debug/macho"
+    pub FlagTwoLevel ∈ set { 128 } = host "macho.FlagTwoLevel" import "debug/macho"
+    pub FlagWeakDefines ∈ set { 32768 } = host "macho.FlagWeakDefines" import "debug/macho"
+    pub `GENERIC_RELOC_LOCAL_SECTDIFF` ∈ set { 4 } = host "int(macho.GENERIC_RELOC_LOCAL_SECTDIFF)" import "debug/macho"
+    pub `GENERIC_RELOC_PAIR` ∈ set { 1 } = host "int(macho.GENERIC_RELOC_PAIR)" import "debug/macho"
+    pub `GENERIC_RELOC_PB_LA_PTR` ∈ set { 3 } = host "int(macho.GENERIC_RELOC_PB_LA_PTR)" import "debug/macho"
+    pub `GENERIC_RELOC_SECTDIFF` ∈ set { 2 } = host "int(macho.GENERIC_RELOC_SECTDIFF)" import "debug/macho"
+    pub `GENERIC_RELOC_TLV` ∈ set { 5 } = host "int(macho.GENERIC_RELOC_TLV)" import "debug/macho"
+    pub `GENERIC_RELOC_VANILLA` ∈ set { 0 } = host "int(macho.GENERIC_RELOC_VANILLA)" import "debug/macho"
+    pub LoadCmdDylib ∈ set { 12 } = host "uint32(macho.LoadCmdDylib)" import "debug/macho"
+    pub LoadCmdDylinker ∈ set { 15 } = host "uint32(macho.LoadCmdDylinker)" import "debug/macho"
+    pub LoadCmdDysymtab ∈ set { 11 } = host "uint32(macho.LoadCmdDysymtab)" import "debug/macho"
+    pub LoadCmdRpath ∈ set { 2147483676 } = host "uint32(macho.LoadCmdRpath)" import "debug/macho"
+    pub LoadCmdSegment ∈ set { 1 } = host "uint32(macho.LoadCmdSegment)" import "debug/macho"
+    pub LoadCmdSegment64 ∈ set { 25 } = host "uint32(macho.LoadCmdSegment64)" import "debug/macho"
+    pub LoadCmdSymtab ∈ set { 2 } = host "uint32(macho.LoadCmdSymtab)" import "debug/macho"
+    pub LoadCmdThread ∈ set { 4 } = host "uint32(macho.LoadCmdThread)" import "debug/macho"
+    pub LoadCmdUnixThread ∈ set { 5 } = host "uint32(macho.LoadCmdUnixThread)" import "debug/macho"
+    pub Magic32 ∈ set { 4277009102 } = host "macho.Magic32" import "debug/macho"
+    pub Magic64 ∈ set { 4277009103 } = host "macho.Magic64" import "debug/macho"
+    pub MagicFat ∈ set { 3405691582 } = host "macho.MagicFat" import "debug/macho"
+    pub TypeBundle ∈ set { 8 } = host "uint32(macho.TypeBundle)" import "debug/macho"
+    pub TypeDylib ∈ set { 6 } = host "uint32(macho.TypeDylib)" import "debug/macho"
+    pub TypeExec ∈ set { 2 } = host "uint32(macho.TypeExec)" import "debug/macho"
+    pub TypeObj ∈ set { 1 } = host "uint32(macho.TypeObj)" import "debug/macho"
+    pub `X86_64_RELOC_BRANCH` ∈ set { 2 } = host "int(macho.X86_64_RELOC_BRANCH)" import "debug/macho"
+    pub `X86_64_RELOC_GOT` ∈ set { 4 } = host "int(macho.X86_64_RELOC_GOT)" import "debug/macho"
+    pub `X86_64_RELOC_GOT_LOAD` ∈ set { 3 } = host "int(macho.X86_64_RELOC_GOT_LOAD)" import "debug/macho"
+    pub `X86_64_RELOC_SIGNED` ∈ set { 1 } = host "int(macho.X86_64_RELOC_SIGNED)" import "debug/macho"
+    pub `X86_64_RELOC_SIGNED_1` ∈ set { 6 } = host "int(macho.X86_64_RELOC_SIGNED_1)" import "debug/macho"
+    pub `X86_64_RELOC_SIGNED_2` ∈ set { 7 } = host "int(macho.X86_64_RELOC_SIGNED_2)" import "debug/macho"
+    pub `X86_64_RELOC_SIGNED_4` ∈ set { 8 } = host "int(macho.X86_64_RELOC_SIGNED_4)" import "debug/macho"
+    pub `X86_64_RELOC_SUBTRACTOR` ∈ set { 5 } = host "int(macho.X86_64_RELOC_SUBTRACTOR)" import "debug/macho"
+    pub `X86_64_RELOC_TLV` ∈ set { 9 } = host "int(macho.X86_64_RELOC_TLV)" import "debug/macho"
+    pub `X86_64_RELOC_UNSIGNED` ∈ set { 0 } = host "int(macho.X86_64_RELOC_UNSIGNED)" import "debug/macho"
+
+    pub fn NewFatFile(r ∈ `go/io`.ReaderAt) (result.Result(`go/debug/macho`.FatFile, error)) { host expr "macho.NewFatFile(${r})" import "debug/macho" }
+    pub fn NewFile(r ∈ `go/io`.ReaderAt) (result.Result(`go/debug/macho`.File, error)) { host expr "macho.NewFile(${r})" import "debug/macho" }
+    pub fn Open(name ∈ bytestring) (result.Result(`go/debug/macho`.File, error)) { host expr "macho.Open(${name})" import "debug/macho" }
+    pub fn OpenFat(name ∈ bytestring) (result.Result(`go/debug/macho`.FatFile, error)) { host expr "macho.OpenFat(${name})" import "debug/macho" }
+
+    module Cpu {
+        pub fn GoString(self ∈ 0..2^32-1) (bytestring) pure { host expr "macho.Cpu(${self}).GoString()" import "debug/macho" }
+        pub fn String(self ∈ 0..2^32-1) (bytestring) pure { host expr "macho.Cpu(${self}).String()" import "debug/macho" }
+    }
+    module Dylib {
+        pub fn zero() (`go/debug/macho`.Dylib) { host expr "new(macho.Dylib)" import "debug/macho" }
+        pub fn LoadBytes(self ∈ `go/debug/macho`.Dylib) (Array(0..255)) pure { host expr "${self}.LoadBytes" }
+        pub fn Name(self ∈ `go/debug/macho`.Dylib) (bytestring) pure { host expr "${self}.Name" }
+        pub fn Time(self ∈ `go/debug/macho`.Dylib) (0..2^32-1) pure { host expr "${self}.Time" }
+        pub fn CurrentVersion(self ∈ `go/debug/macho`.Dylib) (0..2^32-1) pure { host expr "${self}.CurrentVersion" }
+        pub fn CompatVersion(self ∈ `go/debug/macho`.Dylib) (0..2^32-1) pure { host expr "${self}.CompatVersion" }
+        pub fn Raw(self ∈ `go/debug/macho`.Dylib) (Array(0..255)) pure { host expr "${self}.Raw()" import "debug/macho" }
+    }
+    module DylibCmd {
+        pub fn zero() (`go/debug/macho`.DylibCmd) { host expr "new(macho.DylibCmd)" import "debug/macho" }
+        pub fn Cmd(self ∈ `go/debug/macho`.DylibCmd) (0..2^32-1) pure { host expr "${self}.Cmd" }
+        pub fn Len(self ∈ `go/debug/macho`.DylibCmd) (0..2^32-1) pure { host expr "${self}.Len" }
+        pub fn Name(self ∈ `go/debug/macho`.DylibCmd) (0..2^32-1) pure { host expr "${self}.Name" }
+        pub fn Time(self ∈ `go/debug/macho`.DylibCmd) (0..2^32-1) pure { host expr "${self}.Time" }
+        pub fn CurrentVersion(self ∈ `go/debug/macho`.DylibCmd) (0..2^32-1) pure { host expr "${self}.CurrentVersion" }
+        pub fn CompatVersion(self ∈ `go/debug/macho`.DylibCmd) (0..2^32-1) pure { host expr "${self}.CompatVersion" }
+    }
+    module Dysymtab {
+        pub fn LoadBytes(self ∈ `go/debug/macho`.Dysymtab) (Array(0..255)) pure { host expr "${self}.LoadBytes" }
+        pub fn Cmd(self ∈ `go/debug/macho`.Dysymtab) (0..2^32-1) pure { host expr "${self}.Cmd" }
+        pub fn Len(self ∈ `go/debug/macho`.Dysymtab) (0..2^32-1) pure { host expr "${self}.Len" }
+        pub fn Ilocalsym(self ∈ `go/debug/macho`.Dysymtab) (0..2^32-1) pure { host expr "${self}.Ilocalsym" }
+        pub fn Nlocalsym(self ∈ `go/debug/macho`.Dysymtab) (0..2^32-1) pure { host expr "${self}.Nlocalsym" }
+        pub fn Iextdefsym(self ∈ `go/debug/macho`.Dysymtab) (0..2^32-1) pure { host expr "${self}.Iextdefsym" }
+        pub fn Nextdefsym(self ∈ `go/debug/macho`.Dysymtab) (0..2^32-1) pure { host expr "${self}.Nextdefsym" }
+        pub fn Iundefsym(self ∈ `go/debug/macho`.Dysymtab) (0..2^32-1) pure { host expr "${self}.Iundefsym" }
+        pub fn Nundefsym(self ∈ `go/debug/macho`.Dysymtab) (0..2^32-1) pure { host expr "${self}.Nundefsym" }
+        pub fn Tocoffset(self ∈ `go/debug/macho`.Dysymtab) (0..2^32-1) pure { host expr "${self}.Tocoffset" }
+        pub fn Ntoc(self ∈ `go/debug/macho`.Dysymtab) (0..2^32-1) pure { host expr "${self}.Ntoc" }
+        pub fn Modtaboff(self ∈ `go/debug/macho`.Dysymtab) (0..2^32-1) pure { host expr "${self}.Modtaboff" }
+        pub fn Nmodtab(self ∈ `go/debug/macho`.Dysymtab) (0..2^32-1) pure { host expr "${self}.Nmodtab" }
+        pub fn Extrefsymoff(self ∈ `go/debug/macho`.Dysymtab) (0..2^32-1) pure { host expr "${self}.Extrefsymoff" }
+        pub fn Nextrefsyms(self ∈ `go/debug/macho`.Dysymtab) (0..2^32-1) pure { host expr "${self}.Nextrefsyms" }
+        pub fn Indirectsymoff(self ∈ `go/debug/macho`.Dysymtab) (0..2^32-1) pure { host expr "${self}.Indirectsymoff" }
+        pub fn Nindirectsyms(self ∈ `go/debug/macho`.Dysymtab) (0..2^32-1) pure { host expr "${self}.Nindirectsyms" }
+        pub fn Extreloff(self ∈ `go/debug/macho`.Dysymtab) (0..2^32-1) pure { host expr "${self}.Extreloff" }
+        pub fn Nextrel(self ∈ `go/debug/macho`.Dysymtab) (0..2^32-1) pure { host expr "${self}.Nextrel" }
+        pub fn Locreloff(self ∈ `go/debug/macho`.Dysymtab) (0..2^32-1) pure { host expr "${self}.Locreloff" }
+        pub fn Nlocrel(self ∈ `go/debug/macho`.Dysymtab) (0..2^32-1) pure { host expr "${self}.Nlocrel" }
+        pub fn IndirectSyms(self ∈ `go/debug/macho`.Dysymtab) (Array(0..2^32-1)) pure { host expr "${self}.IndirectSyms" }
+        pub fn Raw(self ∈ `go/debug/macho`.Dysymtab) (Array(0..255)) pure { host expr "${self}.Raw()" import "debug/macho" }
+    }
+    module DysymtabCmd {
+        pub fn zero() (`go/debug/macho`.DysymtabCmd) { host expr "new(macho.DysymtabCmd)" import "debug/macho" }
+        pub fn Cmd(self ∈ `go/debug/macho`.DysymtabCmd) (0..2^32-1) pure { host expr "${self}.Cmd" }
+        pub fn Len(self ∈ `go/debug/macho`.DysymtabCmd) (0..2^32-1) pure { host expr "${self}.Len" }
+        pub fn Ilocalsym(self ∈ `go/debug/macho`.DysymtabCmd) (0..2^32-1) pure { host expr "${self}.Ilocalsym" }
+        pub fn Nlocalsym(self ∈ `go/debug/macho`.DysymtabCmd) (0..2^32-1) pure { host expr "${self}.Nlocalsym" }
+        pub fn Iextdefsym(self ∈ `go/debug/macho`.DysymtabCmd) (0..2^32-1) pure { host expr "${self}.Iextdefsym" }
+        pub fn Nextdefsym(self ∈ `go/debug/macho`.DysymtabCmd) (0..2^32-1) pure { host expr "${self}.Nextdefsym" }
+        pub fn Iundefsym(self ∈ `go/debug/macho`.DysymtabCmd) (0..2^32-1) pure { host expr "${self}.Iundefsym" }
+        pub fn Nundefsym(self ∈ `go/debug/macho`.DysymtabCmd) (0..2^32-1) pure { host expr "${self}.Nundefsym" }
+        pub fn Tocoffset(self ∈ `go/debug/macho`.DysymtabCmd) (0..2^32-1) pure { host expr "${self}.Tocoffset" }
+        pub fn Ntoc(self ∈ `go/debug/macho`.DysymtabCmd) (0..2^32-1) pure { host expr "${self}.Ntoc" }
+        pub fn Modtaboff(self ∈ `go/debug/macho`.DysymtabCmd) (0..2^32-1) pure { host expr "${self}.Modtaboff" }
+        pub fn Nmodtab(self ∈ `go/debug/macho`.DysymtabCmd) (0..2^32-1) pure { host expr "${self}.Nmodtab" }
+        pub fn Extrefsymoff(self ∈ `go/debug/macho`.DysymtabCmd) (0..2^32-1) pure { host expr "${self}.Extrefsymoff" }
+        pub fn Nextrefsyms(self ∈ `go/debug/macho`.DysymtabCmd) (0..2^32-1) pure { host expr "${self}.Nextrefsyms" }
+        pub fn Indirectsymoff(self ∈ `go/debug/macho`.DysymtabCmd) (0..2^32-1) pure { host expr "${self}.Indirectsymoff" }
+        pub fn Nindirectsyms(self ∈ `go/debug/macho`.DysymtabCmd) (0..2^32-1) pure { host expr "${self}.Nindirectsyms" }
+        pub fn Extreloff(self ∈ `go/debug/macho`.DysymtabCmd) (0..2^32-1) pure { host expr "${self}.Extreloff" }
+        pub fn Nextrel(self ∈ `go/debug/macho`.DysymtabCmd) (0..2^32-1) pure { host expr "${self}.Nextrel" }
+        pub fn Locreloff(self ∈ `go/debug/macho`.DysymtabCmd) (0..2^32-1) pure { host expr "${self}.Locreloff" }
+        pub fn Nlocrel(self ∈ `go/debug/macho`.DysymtabCmd) (0..2^32-1) pure { host expr "${self}.Nlocrel" }
+    }
+    module FatArch {
+        pub fn Cpu(self ∈ `go/debug/macho`.FatArch) (0..2^32-1) pure { host expr "${self}.Cpu" }
+        pub fn SubCpu(self ∈ `go/debug/macho`.FatArch) (0..2^32-1) pure { host expr "${self}.SubCpu" }
+        pub fn Offset(self ∈ `go/debug/macho`.FatArch) (0..2^32-1) pure { host expr "${self}.Offset" }
+        pub fn Size(self ∈ `go/debug/macho`.FatArch) (0..2^32-1) pure { host expr "${self}.Size" }
+        pub fn Align(self ∈ `go/debug/macho`.FatArch) (0..2^32-1) pure { host expr "${self}.Align" }
+        // the architecture's own object file
+        pub fn File(self ∈ `go/debug/macho`.FatArch) (`go/debug/macho`.File) pure { host expr "${self}.File" }
+    }
+    module FatArchHeader {
+        pub fn zero() (`go/debug/macho`.FatArchHeader) { host expr "new(macho.FatArchHeader)" import "debug/macho" }
+        pub fn Cpu(self ∈ `go/debug/macho`.FatArchHeader) (0..2^32-1) pure { host expr "${self}.Cpu" }
+        pub fn SubCpu(self ∈ `go/debug/macho`.FatArchHeader) (0..2^32-1) pure { host expr "${self}.SubCpu" }
+        pub fn Offset(self ∈ `go/debug/macho`.FatArchHeader) (0..2^32-1) pure { host expr "${self}.Offset" }
+        pub fn Size(self ∈ `go/debug/macho`.FatArchHeader) (0..2^32-1) pure { host expr "${self}.Size" }
+        pub fn Align(self ∈ `go/debug/macho`.FatArchHeader) (0..2^32-1) pure { host expr "${self}.Align" }
+    }
+    module FatFile {
+        use result
+        pub fn Magic(self ∈ `go/debug/macho`.FatFile) (0..2^32-1) pure { host expr "${self}.Magic" }
+        pub fn Arches(self ∈ `go/debug/macho`.FatFile) (Array(`go/debug/macho`.FatArch)) pure { host expr "${self}.Arches" }
+        pub fn Close(self ∈ `go/debug/macho`.FatFile) (result.Result((), error)) { host expr "${self}.Close()" import "debug/macho" }
+    }
+    module File {
+        use result
+        pub fn Magic(self ∈ `go/debug/macho`.File) (0..2^32-1) pure { host expr "${self}.Magic" }
+        pub fn Cpu(self ∈ `go/debug/macho`.File) (0..2^32-1) pure { host expr "${self}.Cpu" }
+        pub fn SubCpu(self ∈ `go/debug/macho`.File) (0..2^32-1) pure { host expr "${self}.SubCpu" }
+        pub fn Type(self ∈ `go/debug/macho`.File) (0..2^32-1) pure { host expr "${self}.Type" }
+        pub fn Ncmd(self ∈ `go/debug/macho`.File) (0..2^32-1) pure { host expr "${self}.Ncmd" }
+        pub fn Cmdsz(self ∈ `go/debug/macho`.File) (0..2^32-1) pure { host expr "${self}.Cmdsz" }
+        pub fn Flags(self ∈ `go/debug/macho`.File) (0..2^32-1) pure { host expr "${self}.Flags" }
+        pub fn ByteOrder(self ∈ `go/debug/macho`.File) (`go/encoding/binary`.ByteOrder) pure { host expr "${self}.ByteOrder" }
+        // the load commands, each a Dylib, a Segment, a Symtab, a Dysymtab or an Rpath, which go.as tells apart, or bytes of another
+        pub fn Loads(self ∈ `go/debug/macho`.File) (Array(`go/debug/macho`.Load)) pure { host expr "${self}.Loads" }
+        pub fn Sections(self ∈ `go/debug/macho`.File) (Array(`go/debug/macho`.Section)) pure { host expr "${self}.Sections" }
+        pub fn Symtab(self ∈ `go/debug/macho`.File) (Option(`go/debug/macho`.Symtab)) pure { host expr "${self}.Symtab" }
+        pub fn Dysymtab(self ∈ `go/debug/macho`.File) (Option(`go/debug/macho`.Dysymtab)) pure { host expr "${self}.Dysymtab" }
+        pub fn Close(self ∈ `go/debug/macho`.File) (result.Result((), error)) { host expr "${self}.Close()" import "debug/macho" }
+        pub fn DWARF(self ∈ `go/debug/macho`.File) (result.Result(`go/debug/dwarf`.Data, error)) { host expr "${self}.DWARF()" import "debug/macho" }
+        pub fn ImportedLibraries(self ∈ `go/debug/macho`.File) (r ∈ result.Result(Array(bytestring), error)) ensure r ↦ _ {
+            host expr "${self}.ImportedLibraries()" import "debug/macho"
+        }
+        pub fn ImportedSymbols(self ∈ `go/debug/macho`.File) (r ∈ result.Result(Array(bytestring), error)) ensure r ↦ _ {
+            host expr "${self}.ImportedSymbols()" import "debug/macho"
+        }
+        pub fn Section(self ∈ `go/debug/macho`.File, name ∈ bytestring) (Option(`go/debug/macho`.Section)) pure { host expr "${self}.Section(${name})" import "debug/macho" }
+        pub fn Segment(self ∈ `go/debug/macho`.File, name ∈ bytestring) (Option(`go/debug/macho`.Segment)) pure { host expr "${self}.Segment(${name})" import "debug/macho" }
+    }
+    module FileHeader {
+        pub fn zero() (`go/debug/macho`.FileHeader) { host expr "new(macho.FileHeader)" import "debug/macho" }
+        pub fn Magic(self ∈ `go/debug/macho`.FileHeader) (0..2^32-1) pure { host expr "${self}.Magic" }
+        pub fn Cpu(self ∈ `go/debug/macho`.FileHeader) (0..2^32-1) pure { host expr "${self}.Cpu" }
+        pub fn SubCpu(self ∈ `go/debug/macho`.FileHeader) (0..2^32-1) pure { host expr "${self}.SubCpu" }
+        pub fn Type(self ∈ `go/debug/macho`.FileHeader) (0..2^32-1) pure { host expr "${self}.Type" }
+        pub fn Ncmd(self ∈ `go/debug/macho`.FileHeader) (0..2^32-1) pure { host expr "${self}.Ncmd" }
+        pub fn Cmdsz(self ∈ `go/debug/macho`.FileHeader) (0..2^32-1) pure { host expr "${self}.Cmdsz" }
+        pub fn Flags(self ∈ `go/debug/macho`.FileHeader) (0..2^32-1) pure { host expr "${self}.Flags" }
+    }
+    module FormatError {
+        pub fn Error(self ∈ `go/debug/macho`.FormatError) (bytestring) pure { host expr "${self}.Error()" import "debug/macho" }
+    }
+    module Load {
+        pub fn Raw(self ∈ `go/debug/macho`.Load) (Array(0..255)) pure { host expr "${self}.Raw()" import "debug/macho" }
+    }
+    module LoadBytes {
+        pub fn Raw(self ∈ Array(0..255)) (Array(0..255)) pure { host expr "macho.LoadBytes(${self}).Raw()" import "debug/macho" }
+    }
+    module LoadCmd {
+        pub fn GoString(self ∈ 0..2^32-1) (bytestring) pure { host expr "macho.LoadCmd(${self}).GoString()" import "debug/macho" }
+        pub fn String(self ∈ 0..2^32-1) (bytestring) pure { host expr "macho.LoadCmd(${self}).String()" import "debug/macho" }
+    }
+    module Nlist32 {
+        pub fn zero() (`go/debug/macho`.Nlist32) { host expr "new(macho.Nlist32)" import "debug/macho" }
+        pub fn Name(self ∈ `go/debug/macho`.Nlist32) (0..2^32-1) pure { host expr "${self}.Name" }
+        pub fn Type(self ∈ `go/debug/macho`.Nlist32) (0..255) pure { host expr "${self}.Type" }
+        pub fn Sect(self ∈ `go/debug/macho`.Nlist32) (0..255) pure { host expr "${self}.Sect" }
+        pub fn Desc(self ∈ `go/debug/macho`.Nlist32) (0..65535) pure { host expr "${self}.Desc" }
+        pub fn Value(self ∈ `go/debug/macho`.Nlist32) (0..2^32-1) pure { host expr "${self}.Value" }
+    }
+    module Nlist64 {
+        pub fn zero() (`go/debug/macho`.Nlist64) { host expr "new(macho.Nlist64)" import "debug/macho" }
+        pub fn Name(self ∈ `go/debug/macho`.Nlist64) (0..2^32-1) pure { host expr "${self}.Name" }
+        pub fn Type(self ∈ `go/debug/macho`.Nlist64) (0..255) pure { host expr "${self}.Type" }
+        pub fn Sect(self ∈ `go/debug/macho`.Nlist64) (0..255) pure { host expr "${self}.Sect" }
+        pub fn Desc(self ∈ `go/debug/macho`.Nlist64) (0..65535) pure { host expr "${self}.Desc" }
+        pub fn Value(self ∈ `go/debug/macho`.Nlist64) (0..2^64-1) pure { host expr "${self}.Value" }
+    }
+    module Regs386 {
+        pub fn zero() (`go/debug/macho`.Regs386) { host expr "new(macho.Regs386)" import "debug/macho" }
+        pub fn AX(self ∈ `go/debug/macho`.Regs386) (0..2^32-1) pure { host expr "${self}.AX" }
+        pub fn BX(self ∈ `go/debug/macho`.Regs386) (0..2^32-1) pure { host expr "${self}.BX" }
+        pub fn CX(self ∈ `go/debug/macho`.Regs386) (0..2^32-1) pure { host expr "${self}.CX" }
+        pub fn DX(self ∈ `go/debug/macho`.Regs386) (0..2^32-1) pure { host expr "${self}.DX" }
+        pub fn DI(self ∈ `go/debug/macho`.Regs386) (0..2^32-1) pure { host expr "${self}.DI" }
+        pub fn SI(self ∈ `go/debug/macho`.Regs386) (0..2^32-1) pure { host expr "${self}.SI" }
+        pub fn BP(self ∈ `go/debug/macho`.Regs386) (0..2^32-1) pure { host expr "${self}.BP" }
+        pub fn SP(self ∈ `go/debug/macho`.Regs386) (0..2^32-1) pure { host expr "${self}.SP" }
+        pub fn SS(self ∈ `go/debug/macho`.Regs386) (0..2^32-1) pure { host expr "${self}.SS" }
+        pub fn FLAGS(self ∈ `go/debug/macho`.Regs386) (0..2^32-1) pure { host expr "${self}.FLAGS" }
+        pub fn IP(self ∈ `go/debug/macho`.Regs386) (0..2^32-1) pure { host expr "${self}.IP" }
+        pub fn CS(self ∈ `go/debug/macho`.Regs386) (0..2^32-1) pure { host expr "${self}.CS" }
+        pub fn DS(self ∈ `go/debug/macho`.Regs386) (0..2^32-1) pure { host expr "${self}.DS" }
+        pub fn ES(self ∈ `go/debug/macho`.Regs386) (0..2^32-1) pure { host expr "${self}.ES" }
+        pub fn FS(self ∈ `go/debug/macho`.Regs386) (0..2^32-1) pure { host expr "${self}.FS" }
+        pub fn GS(self ∈ `go/debug/macho`.Regs386) (0..2^32-1) pure { host expr "${self}.GS" }
+    }
+    module RegsAMD64 {
+        pub fn zero() (`go/debug/macho`.RegsAMD64) { host expr "new(macho.RegsAMD64)" import "debug/macho" }
+        pub fn AX(self ∈ `go/debug/macho`.RegsAMD64) (0..2^64-1) pure { host expr "${self}.AX" }
+        pub fn BX(self ∈ `go/debug/macho`.RegsAMD64) (0..2^64-1) pure { host expr "${self}.BX" }
+        pub fn CX(self ∈ `go/debug/macho`.RegsAMD64) (0..2^64-1) pure { host expr "${self}.CX" }
+        pub fn DX(self ∈ `go/debug/macho`.RegsAMD64) (0..2^64-1) pure { host expr "${self}.DX" }
+        pub fn DI(self ∈ `go/debug/macho`.RegsAMD64) (0..2^64-1) pure { host expr "${self}.DI" }
+        pub fn SI(self ∈ `go/debug/macho`.RegsAMD64) (0..2^64-1) pure { host expr "${self}.SI" }
+        pub fn BP(self ∈ `go/debug/macho`.RegsAMD64) (0..2^64-1) pure { host expr "${self}.BP" }
+        pub fn SP(self ∈ `go/debug/macho`.RegsAMD64) (0..2^64-1) pure { host expr "${self}.SP" }
+        pub fn R8(self ∈ `go/debug/macho`.RegsAMD64) (0..2^64-1) pure { host expr "${self}.R8" }
+        pub fn R9(self ∈ `go/debug/macho`.RegsAMD64) (0..2^64-1) pure { host expr "${self}.R9" }
+        pub fn R10(self ∈ `go/debug/macho`.RegsAMD64) (0..2^64-1) pure { host expr "${self}.R10" }
+        pub fn R11(self ∈ `go/debug/macho`.RegsAMD64) (0..2^64-1) pure { host expr "${self}.R11" }
+        pub fn R12(self ∈ `go/debug/macho`.RegsAMD64) (0..2^64-1) pure { host expr "${self}.R12" }
+        pub fn R13(self ∈ `go/debug/macho`.RegsAMD64) (0..2^64-1) pure { host expr "${self}.R13" }
+        pub fn R14(self ∈ `go/debug/macho`.RegsAMD64) (0..2^64-1) pure { host expr "${self}.R14" }
+        pub fn R15(self ∈ `go/debug/macho`.RegsAMD64) (0..2^64-1) pure { host expr "${self}.R15" }
+        pub fn IP(self ∈ `go/debug/macho`.RegsAMD64) (0..2^64-1) pure { host expr "${self}.IP" }
+        pub fn FLAGS(self ∈ `go/debug/macho`.RegsAMD64) (0..2^64-1) pure { host expr "${self}.FLAGS" }
+        pub fn CS(self ∈ `go/debug/macho`.RegsAMD64) (0..2^64-1) pure { host expr "${self}.CS" }
+        pub fn FS(self ∈ `go/debug/macho`.RegsAMD64) (0..2^64-1) pure { host expr "${self}.FS" }
+        pub fn GS(self ∈ `go/debug/macho`.RegsAMD64) (0..2^64-1) pure { host expr "${self}.GS" }
+    }
+    module Reloc {
+        pub fn Addr(self ∈ `go/debug/macho`.Reloc) (0..2^32-1) pure { host expr "${self}.Addr" }
+        pub fn Value(self ∈ `go/debug/macho`.Reloc) (0..2^32-1) pure { host expr "${self}.Value" }
+        pub fn Type(self ∈ `go/debug/macho`.Reloc) (0..255) pure { host expr "${self}.Type" }
+        pub fn Len(self ∈ `go/debug/macho`.Reloc) (0..255) pure { host expr "${self}.Len" }
+        pub fn Pcrel(self ∈ `go/debug/macho`.Reloc) (Bool) pure { host expr "${self}.Pcrel" }
+        pub fn Extern(self ∈ `go/debug/macho`.Reloc) (Bool) pure { host expr "${self}.Extern" }
+        pub fn Scattered(self ∈ `go/debug/macho`.Reloc) (Bool) pure { host expr "${self}.Scattered" }
+    }
+    module RelocTypeARM {
+        pub fn GoString(self ∈ Word) (bytestring) pure { host expr "macho.RelocTypeARM(${self}).GoString()" import "debug/macho" }
+        pub fn String(self ∈ Word) (bytestring) pure { host expr "macho.RelocTypeARM(${self}).String()" import "debug/macho" }
+    }
+    module RelocTypeARM64 {
+        pub fn GoString(self ∈ Word) (bytestring) pure { host expr "macho.RelocTypeARM64(${self}).GoString()" import "debug/macho" }
+        pub fn String(self ∈ Word) (bytestring) pure { host expr "macho.RelocTypeARM64(${self}).String()" import "debug/macho" }
+    }
+    module RelocTypeGeneric {
+        pub fn GoString(self ∈ Word) (bytestring) pure { host expr "macho.RelocTypeGeneric(${self}).GoString()" import "debug/macho" }
+        pub fn String(self ∈ Word) (bytestring) pure { host expr "macho.RelocTypeGeneric(${self}).String()" import "debug/macho" }
+    }
+    module RelocTypeX86_64 {
+        pub fn GoString(self ∈ Word) (bytestring) pure { host expr "macho.RelocTypeX86_64(${self}).GoString()" import "debug/macho" }
+        pub fn String(self ∈ Word) (bytestring) pure { host expr "macho.RelocTypeX86_64(${self}).String()" import "debug/macho" }
+    }
+    module Rpath {
+        pub fn zero() (`go/debug/macho`.Rpath) { host expr "new(macho.Rpath)" import "debug/macho" }
+        pub fn LoadBytes(self ∈ `go/debug/macho`.Rpath) (Array(0..255)) pure { host expr "${self}.LoadBytes" }
+        pub fn Path(self ∈ `go/debug/macho`.Rpath) (bytestring) pure { host expr "${self}.Path" }
+        pub fn Raw(self ∈ `go/debug/macho`.Rpath) (Array(0..255)) pure { host expr "${self}.Raw()" import "debug/macho" }
+    }
+    module RpathCmd {
+        pub fn zero() (`go/debug/macho`.RpathCmd) { host expr "new(macho.RpathCmd)" import "debug/macho" }
+        pub fn Cmd(self ∈ `go/debug/macho`.RpathCmd) (0..2^32-1) pure { host expr "${self}.Cmd" }
+        pub fn Len(self ∈ `go/debug/macho`.RpathCmd) (0..2^32-1) pure { host expr "${self}.Len" }
+        pub fn Path(self ∈ `go/debug/macho`.RpathCmd) (0..2^32-1) pure { host expr "${self}.Path" }
+    }
+    module Section {
+        use result
+        pub fn Name(self ∈ `go/debug/macho`.Section) (bytestring) pure { host expr "${self}.Name" }
+        pub fn Seg(self ∈ `go/debug/macho`.Section) (bytestring) pure { host expr "${self}.Seg" }
+        pub fn Addr(self ∈ `go/debug/macho`.Section) (0..2^64-1) pure { host expr "${self}.Addr" }
+        pub fn Size(self ∈ `go/debug/macho`.Section) (0..2^64-1) pure { host expr "${self}.Size" }
+        pub fn Offset(self ∈ `go/debug/macho`.Section) (0..2^32-1) pure { host expr "${self}.Offset" }
+        pub fn Align(self ∈ `go/debug/macho`.Section) (0..2^32-1) pure { host expr "${self}.Align" }
+        pub fn Reloff(self ∈ `go/debug/macho`.Section) (0..2^32-1) pure { host expr "${self}.Reloff" }
+        pub fn Nreloc(self ∈ `go/debug/macho`.Section) (0..2^32-1) pure { host expr "${self}.Nreloc" }
+        pub fn Flags(self ∈ `go/debug/macho`.Section) (0..2^32-1) pure { host expr "${self}.Flags" }
+        pub fn Relocs(self ∈ `go/debug/macho`.Section) (Array(`go/debug/macho`.Reloc)) pure { host expr "${self}.Relocs" }
+        include `go/io/ReaderAt`
+        pub fn ReaderAt(self ∈ `go/debug/macho`.Section) (`go/io`.ReaderAt) pure { host expr "${self}.ReaderAt" }
+        pub fn Data(self ∈ `go/debug/macho`.Section) (r ∈ result.Result(Array(0..255), error)) ensure r ↦ _ { host expr "${self}.Data()" import "debug/macho" }
+        pub fn Open(self ∈ `go/debug/macho`.Section) (`go/io`.ReadSeeker) { host expr "${self}.Open()" import "debug/macho" }
+    }
+    module Section32 {
+        pub fn zero() (`go/debug/macho`.Section32) { host expr "new(macho.Section32)" import "debug/macho" }
+        pub fn Name(self ∈ `go/debug/macho`.Section32) (r ∈ Array(0..255)) pure ensure len(r) == 16 { host expr "${self}.Name[:]" }
+        pub fn Seg(self ∈ `go/debug/macho`.Section32) (r ∈ Array(0..255)) pure ensure len(r) == 16 { host expr "${self}.Seg[:]" }
+        pub fn Addr(self ∈ `go/debug/macho`.Section32) (0..2^32-1) pure { host expr "${self}.Addr" }
+        pub fn Size(self ∈ `go/debug/macho`.Section32) (0..2^32-1) pure { host expr "${self}.Size" }
+        pub fn Offset(self ∈ `go/debug/macho`.Section32) (0..2^32-1) pure { host expr "${self}.Offset" }
+        pub fn Align(self ∈ `go/debug/macho`.Section32) (0..2^32-1) pure { host expr "${self}.Align" }
+        pub fn Reloff(self ∈ `go/debug/macho`.Section32) (0..2^32-1) pure { host expr "${self}.Reloff" }
+        pub fn Nreloc(self ∈ `go/debug/macho`.Section32) (0..2^32-1) pure { host expr "${self}.Nreloc" }
+        pub fn Flags(self ∈ `go/debug/macho`.Section32) (0..2^32-1) pure { host expr "${self}.Flags" }
+        pub fn Reserve1(self ∈ `go/debug/macho`.Section32) (0..2^32-1) pure { host expr "${self}.Reserve1" }
+        pub fn Reserve2(self ∈ `go/debug/macho`.Section32) (0..2^32-1) pure { host expr "${self}.Reserve2" }
+    }
+    module Section64 {
+        pub fn zero() (`go/debug/macho`.Section64) { host expr "new(macho.Section64)" import "debug/macho" }
+        pub fn Name(self ∈ `go/debug/macho`.Section64) (r ∈ Array(0..255)) pure ensure len(r) == 16 { host expr "${self}.Name[:]" }
+        pub fn Seg(self ∈ `go/debug/macho`.Section64) (r ∈ Array(0..255)) pure ensure len(r) == 16 { host expr "${self}.Seg[:]" }
+        pub fn Addr(self ∈ `go/debug/macho`.Section64) (0..2^64-1) pure { host expr "${self}.Addr" }
+        pub fn Size(self ∈ `go/debug/macho`.Section64) (0..2^64-1) pure { host expr "${self}.Size" }
+        pub fn Offset(self ∈ `go/debug/macho`.Section64) (0..2^32-1) pure { host expr "${self}.Offset" }
+        pub fn Align(self ∈ `go/debug/macho`.Section64) (0..2^32-1) pure { host expr "${self}.Align" }
+        pub fn Reloff(self ∈ `go/debug/macho`.Section64) (0..2^32-1) pure { host expr "${self}.Reloff" }
+        pub fn Nreloc(self ∈ `go/debug/macho`.Section64) (0..2^32-1) pure { host expr "${self}.Nreloc" }
+        pub fn Flags(self ∈ `go/debug/macho`.Section64) (0..2^32-1) pure { host expr "${self}.Flags" }
+        pub fn Reserve1(self ∈ `go/debug/macho`.Section64) (0..2^32-1) pure { host expr "${self}.Reserve1" }
+        pub fn Reserve2(self ∈ `go/debug/macho`.Section64) (0..2^32-1) pure { host expr "${self}.Reserve2" }
+        pub fn Reserve3(self ∈ `go/debug/macho`.Section64) (0..2^32-1) pure { host expr "${self}.Reserve3" }
+    }
+    module SectionHeader {
+        pub fn zero() (`go/debug/macho`.SectionHeader) { host expr "new(macho.SectionHeader)" import "debug/macho" }
+        pub fn Name(self ∈ `go/debug/macho`.SectionHeader) (bytestring) pure { host expr "${self}.Name" }
+        pub fn Seg(self ∈ `go/debug/macho`.SectionHeader) (bytestring) pure { host expr "${self}.Seg" }
+        pub fn Addr(self ∈ `go/debug/macho`.SectionHeader) (0..2^64-1) pure { host expr "${self}.Addr" }
+        pub fn Size(self ∈ `go/debug/macho`.SectionHeader) (0..2^64-1) pure { host expr "${self}.Size" }
+        pub fn Offset(self ∈ `go/debug/macho`.SectionHeader) (0..2^32-1) pure { host expr "${self}.Offset" }
+        pub fn Align(self ∈ `go/debug/macho`.SectionHeader) (0..2^32-1) pure { host expr "${self}.Align" }
+        pub fn Reloff(self ∈ `go/debug/macho`.SectionHeader) (0..2^32-1) pure { host expr "${self}.Reloff" }
+        pub fn Nreloc(self ∈ `go/debug/macho`.SectionHeader) (0..2^32-1) pure { host expr "${self}.Nreloc" }
+        pub fn Flags(self ∈ `go/debug/macho`.SectionHeader) (0..2^32-1) pure { host expr "${self}.Flags" }
+    }
+    module Segment {
+        use result
+        pub fn LoadBytes(self ∈ `go/debug/macho`.Segment) (Array(0..255)) pure { host expr "${self}.LoadBytes" }
+        pub fn Cmd(self ∈ `go/debug/macho`.Segment) (0..2^32-1) pure { host expr "${self}.Cmd" }
+        pub fn Len(self ∈ `go/debug/macho`.Segment) (0..2^32-1) pure { host expr "${self}.Len" }
+        pub fn Name(self ∈ `go/debug/macho`.Segment) (bytestring) pure { host expr "${self}.Name" }
+        pub fn Addr(self ∈ `go/debug/macho`.Segment) (0..2^64-1) pure { host expr "${self}.Addr" }
+        pub fn Memsz(self ∈ `go/debug/macho`.Segment) (0..2^64-1) pure { host expr "${self}.Memsz" }
+        pub fn Offset(self ∈ `go/debug/macho`.Segment) (0..2^64-1) pure { host expr "${self}.Offset" }
+        pub fn Filesz(self ∈ `go/debug/macho`.Segment) (0..2^64-1) pure { host expr "${self}.Filesz" }
+        pub fn Maxprot(self ∈ `go/debug/macho`.Segment) (0..2^32-1) pure { host expr "${self}.Maxprot" }
+        pub fn Prot(self ∈ `go/debug/macho`.Segment) (0..2^32-1) pure { host expr "${self}.Prot" }
+        pub fn Nsect(self ∈ `go/debug/macho`.Segment) (0..2^32-1) pure { host expr "${self}.Nsect" }
+        pub fn Flag(self ∈ `go/debug/macho`.Segment) (0..2^32-1) pure { host expr "${self}.Flag" }
+        include `go/io/ReaderAt`
+        pub fn ReaderAt(self ∈ `go/debug/macho`.Segment) (`go/io`.ReaderAt) pure { host expr "${self}.ReaderAt" }
+        pub fn Data(self ∈ `go/debug/macho`.Segment) (r ∈ result.Result(Array(0..255), error)) ensure r ↦ _ { host expr "${self}.Data()" import "debug/macho" }
+        pub fn Open(self ∈ `go/debug/macho`.Segment) (`go/io`.ReadSeeker) { host expr "${self}.Open()" import "debug/macho" }
+        pub fn Raw(self ∈ `go/debug/macho`.Segment) (Array(0..255)) pure { host expr "${self}.Raw()" import "debug/macho" }
+    }
+    module Segment32 {
+        pub fn zero() (`go/debug/macho`.Segment32) { host expr "new(macho.Segment32)" import "debug/macho" }
+        pub fn Cmd(self ∈ `go/debug/macho`.Segment32) (0..2^32-1) pure { host expr "${self}.Cmd" }
+        pub fn Len(self ∈ `go/debug/macho`.Segment32) (0..2^32-1) pure { host expr "${self}.Len" }
+        pub fn Name(self ∈ `go/debug/macho`.Segment32) (r ∈ Array(0..255)) pure ensure len(r) == 16 { host expr "${self}.Name[:]" }
+        pub fn Addr(self ∈ `go/debug/macho`.Segment32) (0..2^32-1) pure { host expr "${self}.Addr" }
+        pub fn Memsz(self ∈ `go/debug/macho`.Segment32) (0..2^32-1) pure { host expr "${self}.Memsz" }
+        pub fn Offset(self ∈ `go/debug/macho`.Segment32) (0..2^32-1) pure { host expr "${self}.Offset" }
+        pub fn Filesz(self ∈ `go/debug/macho`.Segment32) (0..2^32-1) pure { host expr "${self}.Filesz" }
+        pub fn Maxprot(self ∈ `go/debug/macho`.Segment32) (0..2^32-1) pure { host expr "${self}.Maxprot" }
+        pub fn Prot(self ∈ `go/debug/macho`.Segment32) (0..2^32-1) pure { host expr "${self}.Prot" }
+        pub fn Nsect(self ∈ `go/debug/macho`.Segment32) (0..2^32-1) pure { host expr "${self}.Nsect" }
+        pub fn Flag(self ∈ `go/debug/macho`.Segment32) (0..2^32-1) pure { host expr "${self}.Flag" }
+    }
+    module Segment64 {
+        pub fn zero() (`go/debug/macho`.Segment64) { host expr "new(macho.Segment64)" import "debug/macho" }
+        pub fn Cmd(self ∈ `go/debug/macho`.Segment64) (0..2^32-1) pure { host expr "${self}.Cmd" }
+        pub fn Len(self ∈ `go/debug/macho`.Segment64) (0..2^32-1) pure { host expr "${self}.Len" }
+        pub fn Name(self ∈ `go/debug/macho`.Segment64) (r ∈ Array(0..255)) pure ensure len(r) == 16 { host expr "${self}.Name[:]" }
+        pub fn Addr(self ∈ `go/debug/macho`.Segment64) (0..2^64-1) pure { host expr "${self}.Addr" }
+        pub fn Memsz(self ∈ `go/debug/macho`.Segment64) (0..2^64-1) pure { host expr "${self}.Memsz" }
+        pub fn Offset(self ∈ `go/debug/macho`.Segment64) (0..2^64-1) pure { host expr "${self}.Offset" }
+        pub fn Filesz(self ∈ `go/debug/macho`.Segment64) (0..2^64-1) pure { host expr "${self}.Filesz" }
+        pub fn Maxprot(self ∈ `go/debug/macho`.Segment64) (0..2^32-1) pure { host expr "${self}.Maxprot" }
+        pub fn Prot(self ∈ `go/debug/macho`.Segment64) (0..2^32-1) pure { host expr "${self}.Prot" }
+        pub fn Nsect(self ∈ `go/debug/macho`.Segment64) (0..2^32-1) pure { host expr "${self}.Nsect" }
+        pub fn Flag(self ∈ `go/debug/macho`.Segment64) (0..2^32-1) pure { host expr "${self}.Flag" }
+    }
+    module SegmentHeader {
+        pub fn zero() (`go/debug/macho`.SegmentHeader) { host expr "new(macho.SegmentHeader)" import "debug/macho" }
+        pub fn Cmd(self ∈ `go/debug/macho`.SegmentHeader) (0..2^32-1) pure { host expr "${self}.Cmd" }
+        pub fn Len(self ∈ `go/debug/macho`.SegmentHeader) (0..2^32-1) pure { host expr "${self}.Len" }
+        pub fn Name(self ∈ `go/debug/macho`.SegmentHeader) (bytestring) pure { host expr "${self}.Name" }
+        pub fn Addr(self ∈ `go/debug/macho`.SegmentHeader) (0..2^64-1) pure { host expr "${self}.Addr" }
+        pub fn Memsz(self ∈ `go/debug/macho`.SegmentHeader) (0..2^64-1) pure { host expr "${self}.Memsz" }
+        pub fn Offset(self ∈ `go/debug/macho`.SegmentHeader) (0..2^64-1) pure { host expr "${self}.Offset" }
+        pub fn Filesz(self ∈ `go/debug/macho`.SegmentHeader) (0..2^64-1) pure { host expr "${self}.Filesz" }
+        pub fn Maxprot(self ∈ `go/debug/macho`.SegmentHeader) (0..2^32-1) pure { host expr "${self}.Maxprot" }
+        pub fn Prot(self ∈ `go/debug/macho`.SegmentHeader) (0..2^32-1) pure { host expr "${self}.Prot" }
+        pub fn Nsect(self ∈ `go/debug/macho`.SegmentHeader) (0..2^32-1) pure { host expr "${self}.Nsect" }
+        pub fn Flag(self ∈ `go/debug/macho`.SegmentHeader) (0..2^32-1) pure { host expr "${self}.Flag" }
+    }
+    module Symbol {
+        pub fn Name(self ∈ `go/debug/macho`.Symbol) (bytestring) pure { host expr "${self}.Name" }
+        pub fn Type(self ∈ `go/debug/macho`.Symbol) (0..255) pure { host expr "${self}.Type" }
+        pub fn Sect(self ∈ `go/debug/macho`.Symbol) (0..255) pure { host expr "${self}.Sect" }
+        pub fn Desc(self ∈ `go/debug/macho`.Symbol) (0..65535) pure { host expr "${self}.Desc" }
+        pub fn Value(self ∈ `go/debug/macho`.Symbol) (0..2^64-1) pure { host expr "${self}.Value" }
+    }
+    module Symtab {
+        pub fn LoadBytes(self ∈ `go/debug/macho`.Symtab) (Array(0..255)) pure { host expr "${self}.LoadBytes" }
+        pub fn Cmd(self ∈ `go/debug/macho`.Symtab) (0..2^32-1) pure { host expr "${self}.Cmd" }
+        pub fn Len(self ∈ `go/debug/macho`.Symtab) (0..2^32-1) pure { host expr "${self}.Len" }
+        pub fn Symoff(self ∈ `go/debug/macho`.Symtab) (0..2^32-1) pure { host expr "${self}.Symoff" }
+        pub fn Nsyms(self ∈ `go/debug/macho`.Symtab) (0..2^32-1) pure { host expr "${self}.Nsyms" }
+        pub fn Stroff(self ∈ `go/debug/macho`.Symtab) (0..2^32-1) pure { host expr "${self}.Stroff" }
+        pub fn Strsize(self ∈ `go/debug/macho`.Symtab) (0..2^32-1) pure { host expr "${self}.Strsize" }
+        pub fn Syms(self ∈ `go/debug/macho`.Symtab) (Array(`go/debug/macho`.Symbol)) pure { host expr "${self}.Syms" }
+        pub fn Raw(self ∈ `go/debug/macho`.Symtab) (Array(0..255)) pure { host expr "${self}.Raw()" import "debug/macho" }
+    }
+    module SymtabCmd {
+        pub fn zero() (`go/debug/macho`.SymtabCmd) { host expr "new(macho.SymtabCmd)" import "debug/macho" }
+        pub fn Cmd(self ∈ `go/debug/macho`.SymtabCmd) (0..2^32-1) pure { host expr "${self}.Cmd" }
+        pub fn Len(self ∈ `go/debug/macho`.SymtabCmd) (0..2^32-1) pure { host expr "${self}.Len" }
+        pub fn Symoff(self ∈ `go/debug/macho`.SymtabCmd) (0..2^32-1) pure { host expr "${self}.Symoff" }
+        pub fn Nsyms(self ∈ `go/debug/macho`.SymtabCmd) (0..2^32-1) pure { host expr "${self}.Nsyms" }
+        pub fn Stroff(self ∈ `go/debug/macho`.SymtabCmd) (0..2^32-1) pure { host expr "${self}.Stroff" }
+        pub fn Strsize(self ∈ `go/debug/macho`.SymtabCmd) (0..2^32-1) pure { host expr "${self}.Strsize" }
+    }
+    module Thread {
+        pub fn zero() (`go/debug/macho`.Thread) { host expr "new(macho.Thread)" import "debug/macho" }
+        pub fn Cmd(self ∈ `go/debug/macho`.Thread) (0..2^32-1) pure { host expr "${self}.Cmd" }
+        pub fn Len(self ∈ `go/debug/macho`.Thread) (0..2^32-1) pure { host expr "${self}.Len" }
+        pub fn Type(self ∈ `go/debug/macho`.Thread) (0..2^32-1) pure { host expr "${self}.Type" }
+        pub fn Data(self ∈ `go/debug/macho`.Thread) (Array(0..2^32-1)) pure { host expr "${self}.Data" }
+    }
+    module Type {
+        pub fn GoString(self ∈ 0..2^32-1) (bytestring) pure { host expr "macho.Type(${self}).GoString()" import "debug/macho" }
+        pub fn String(self ∈ 0..2^32-1) (bytestring) pure { host expr "macho.Type(${self}).String()" import "debug/macho" }
+    }
+    axiom Dylib ⊆ Load
+    axiom Dysymtab ⊆ Load
+    axiom Rpath ⊆ Load
+    axiom Segment ⊆ Load
+    axiom Symtab ⊆ Load
+    axiom Section ⊆ `go/io`.ReaderAt
+    axiom Segment ⊆ `go/io`.ReaderAt
+    axiom File ⊆ `go/io`.Closer
+    axiom FatFile ⊆ `go/io`.Closer
+    axiom FormatError ⊆ error
+}

@@ -1,0 +1,106 @@
+// debug/gosym, DECLARED BY HAND, PROGRAM FIRST (examples/os/exe.oro). Read off src/debug/gosym in the Go 1.27 toolchain.
+//
+// THE ALGEBRA. What Go's linker leaves of a program: functions, disjoint ranges [Entry, End) of addresses in order, and on each a step function
+// from an address to a file and a line. PCTOFUNC is the partial map from an address to the range that holds it, a binary search; PCTOLINE its
+// line; LINETOPC the least address whose line is the one asked, so for a line that has code
+//     PCToLine(LineToPC(file, line)) = (file, line).
+// A table is made of two sections, .gosymtab, empty since Go 1.3, and .gopclntab, with the address of the text: on ELF they are sections of
+// those names, on Windows and on Go's own PE files the table is found by its symbols runtime.pclntab and runtime.epclntab.
+//
+// Every read is pure: the table keeps names it has decoded, which no answer shows.
+//
+// WHAT IS NOT DECLARED: Table.Files, a Go map from a file's name to its object; since Go 1.2 it has one object alone, Table.Objs's.
+module go/debug/gosym {
+    use result
+    pub set DecodingError = host "*gosym.DecodingError"
+    pub set Func = host "*gosym.Func"
+    repr Func niche host expr "%s == nil"
+    pub set LineTable = host "*gosym.LineTable"
+    repr LineTable niche host expr "%s == nil"
+    pub set Obj = host "*gosym.Obj"
+    repr Obj niche host expr "%s == nil"
+    pub set Sym = host "*gosym.Sym"
+    repr Sym niche host expr "%s == nil"
+    pub set Table = host "*gosym.Table"
+    pub set UnknownFileError = host "gosym.UnknownFileError"
+    pub set UnknownLineError = host "*gosym.UnknownLineError"
+
+
+    pub fn NewLineTable(data ∈ Array(0..255), text ∈ 0..2^64-1) (`go/debug/gosym`.LineTable) ensure data' == data {
+        host expr "gosym.NewLineTable(${data}, uint64(${text}))" import "debug/gosym"
+    }
+    pub fn NewTable(symtab ∈ Array(0..255), pcln ∈ `go/debug/gosym`.LineTable) (result.Result(`go/debug/gosym`.Table, error)) ensure symtab' == symtab {
+        host expr "gosym.NewTable(${symtab}, ${pcln})" import "debug/gosym"
+    }
+
+    module DecodingError {
+        pub fn Error(self ∈ `go/debug/gosym`.DecodingError) (bytestring) pure { host expr "${self}.Error()" import "debug/gosym" }
+    }
+    module Func {
+        pub fn Entry(self ∈ `go/debug/gosym`.Func) (0..2^64-1) pure { host expr "${self}.Entry" }
+        pub fn Sym(self ∈ `go/debug/gosym`.Func) (`go/debug/gosym`.Sym) pure { host expr "${self}.Sym" }
+        pub fn End(self ∈ `go/debug/gosym`.Func) (0..2^64-1) pure { host expr "${self}.End" }
+        pub fn Params(self ∈ `go/debug/gosym`.Func) (Array(`go/debug/gosym`.Sym)) pure { host expr "${self}.Params" }
+        pub fn Locals(self ∈ `go/debug/gosym`.Func) (Array(`go/debug/gosym`.Sym)) pure { host expr "${self}.Locals" }
+        pub fn FrameSize(self ∈ `go/debug/gosym`.Func) (Word) pure { host expr "${self}.FrameSize" }
+        pub fn LineTable(self ∈ `go/debug/gosym`.Func) (Option(`go/debug/gosym`.LineTable)) pure { host expr "${self}.LineTable" }
+        pub fn Obj(self ∈ `go/debug/gosym`.Func) (Option(`go/debug/gosym`.Obj)) pure { host expr "${self}.Obj" }
+    }
+    module LineTable {
+        pub fn Data(self ∈ `go/debug/gosym`.LineTable) (Array(0..255)) pure { host expr "${self}.Data" }
+        pub fn PC(self ∈ `go/debug/gosym`.LineTable) (0..2^64-1) pure { host expr "${self}.PC" }
+        pub fn Line(self ∈ `go/debug/gosym`.LineTable) (Word) pure { host expr "${self}.Line" }
+        // deprecated by Go: Table's LineToPC
+        pub fn LineToPC(self ∈ `go/debug/gosym`.LineTable, line ∈ Word, maxpc ∈ 0..2^64-1) (0..2^64-1) pure {
+            host expr "${self}.LineToPC(${line}, uint64(${maxpc}))" import "debug/gosym"
+        }
+        // deprecated by Go: Table's PCToLine
+        pub fn PCToLine(self ∈ `go/debug/gosym`.LineTable, pc ∈ 0..2^64-1) (Word) pure { host expr "${self}.PCToLine(uint64(${pc}))" import "debug/gosym" }
+    }
+    module Obj {
+        pub fn Funcs(self ∈ `go/debug/gosym`.Obj) (r ∈ Array(`go/debug/gosym`.Func)) pure ensure r ↦ _ { host expr "func(s []gosym.Func) []*gosym.Func { r := make([]*gosym.Func, len(s)); for i := range s { r[i] = &s[i] }; return r }(${self}.Funcs)" import "debug/gosym" }
+        pub fn Paths(self ∈ `go/debug/gosym`.Obj) (r ∈ Array(`go/debug/gosym`.Sym)) pure ensure r ↦ _ { host expr "func(s []gosym.Sym) []*gosym.Sym { r := make([]*gosym.Sym, len(s)); for i := range s { r[i] = &s[i] }; return r }(${self}.Paths)" import "debug/gosym" }
+    }
+    module Sym {
+        pub fn Value(self ∈ `go/debug/gosym`.Sym) (0..2^64-1) pure { host expr "${self}.Value" }
+        pub fn Type(self ∈ `go/debug/gosym`.Sym) (0..255) pure { host expr "${self}.Type" }
+        pub fn Name(self ∈ `go/debug/gosym`.Sym) (bytestring) pure { host expr "${self}.Name" }
+        pub fn GoType(self ∈ `go/debug/gosym`.Sym) (0..2^64-1) pure { host expr "${self}.GoType" }
+        pub fn Func(self ∈ `go/debug/gosym`.Sym) (Option(`go/debug/gosym`.Func)) pure { host expr "${self}.Func" }
+        pub fn BaseName(self ∈ `go/debug/gosym`.Sym) (bytestring) pure { host expr "${self}.BaseName()" import "debug/gosym" }
+        pub fn PackageName(self ∈ `go/debug/gosym`.Sym) (bytestring) pure { host expr "${self}.PackageName()" import "debug/gosym" }
+        pub fn ReceiverName(self ∈ `go/debug/gosym`.Sym) (bytestring) pure { host expr "${self}.ReceiverName()" import "debug/gosym" }
+        pub fn Static(self ∈ `go/debug/gosym`.Sym) (Bool) pure { host expr "${self}.Static()" import "debug/gosym" }
+    }
+    module Table {
+        use result
+        pub fn Syms(self ∈ `go/debug/gosym`.Table) (r ∈ Array(`go/debug/gosym`.Sym)) pure ensure r ↦ _ { host expr "func(s []gosym.Sym) []*gosym.Sym { r := make([]*gosym.Sym, len(s)); for i := range s { r[i] = &s[i] }; return r }(${self}.Syms)" import "debug/gosym" }
+        pub fn Funcs(self ∈ `go/debug/gosym`.Table) (r ∈ Array(`go/debug/gosym`.Func)) pure ensure r ↦ _ { host expr "func(s []gosym.Func) []*gosym.Func { r := make([]*gosym.Func, len(s)); for i := range s { r[i] = &s[i] }; return r }(${self}.Funcs)" import "debug/gosym" }
+        pub fn Objs(self ∈ `go/debug/gosym`.Table) (r ∈ Array(`go/debug/gosym`.Obj)) pure ensure r ↦ _ { host expr "func(s []gosym.Obj) []*gosym.Obj { r := make([]*gosym.Obj, len(s)); for i := range s { r[i] = &s[i] }; return r }(${self}.Objs)" import "debug/gosym" }
+        // the least address of a line's code
+        pub fn LineToPC(self ∈ `go/debug/gosym`.Table, file ∈ bytestring, line ∈ Word) (0..2^64-1 × Option(`go/debug/gosym`.Func) × result.Result((), error)) pure {
+            host expr "${self}.LineToPC(${file}, ${line})" import "debug/gosym"
+        }
+        pub fn LookupFunc(self ∈ `go/debug/gosym`.Table, name ∈ bytestring) (Option(`go/debug/gosym`.Func)) pure { host expr "${self}.LookupFunc(${name})" import "debug/gosym" }
+        pub fn LookupSym(self ∈ `go/debug/gosym`.Table, name ∈ bytestring) (Option(`go/debug/gosym`.Sym)) pure { host expr "${self}.LookupSym(${name})" import "debug/gosym" }
+        pub fn PCToFunc(self ∈ `go/debug/gosym`.Table, pc ∈ 0..2^64-1) (Option(`go/debug/gosym`.Func)) pure { host expr "${self}.PCToFunc(uint64(${pc}))" import "debug/gosym" }
+        // the file and the line of pc, and the function that holds it, none and line 0 where there is none
+        pub fn PCToLine(self ∈ `go/debug/gosym`.Table, pc ∈ 0..2^64-1) (bytestring × Word × Option(`go/debug/gosym`.Func)) pure {
+            host expr "${self}.PCToLine(uint64(${pc}))" import "debug/gosym"
+        }
+        pub fn SymByAddr(self ∈ `go/debug/gosym`.Table, addr ∈ 0..2^64-1) (Option(`go/debug/gosym`.Sym)) pure {
+            host expr "${self}.SymByAddr(uint64(${addr}))" import "debug/gosym"
+        }
+    }
+    module UnknownFileError {
+        pub fn Error(self ∈ `go/debug/gosym`.UnknownFileError) (bytestring) pure { host expr "${self}.Error()" import "debug/gosym" }
+    }
+    module UnknownLineError {
+        pub fn File(self ∈ `go/debug/gosym`.UnknownLineError) (bytestring) pure { host expr "${self}.File" }
+        pub fn Line(self ∈ `go/debug/gosym`.UnknownLineError) (Word) pure { host expr "${self}.Line" }
+        pub fn Error(self ∈ `go/debug/gosym`.UnknownLineError) (bytestring) pure { host expr "${self}.Error()" import "debug/gosym" }
+    }
+    axiom DecodingError ⊆ error
+    axiom UnknownFileError ⊆ error
+    axiom UnknownLineError ⊆ error
+}

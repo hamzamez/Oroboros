@@ -1,0 +1,18 @@
+// io/ioutil, DECLARED BY HAND. Read off src/io/ioutil in the Go 1.27 toolchain.
+//
+// DEPRECATED SINCE GO 1.16, and whole: each name is another package's, "As of Go 1.16, this function simply calls" it. ReadAll, NopCloser and
+// Discard are io's, ReadFile, WriteFile, TempFile (CreateTemp) and TempDir (MkdirTemp) os's. ReadDir alone is not a new name: it answers the
+// FileInfo of each entry, sorted by name, where os.ReadDir answers a DirEntry and asks for no FileInfo. New programs call those.
+module go/io/ioutil {
+    use result
+    pub fn ReadAll(r ∈ `go/io`.Reader) (t ∈ result.Result(Array(0..255), error)) ensure t ↦ _ { host expr "ioutil.ReadAll(${r})" import "io/ioutil" }
+    pub fn ReadFile(filename ∈ bytestring) (r ∈ result.Result(Array(0..255), error)) ensure r ↦ _ { host expr "ioutil.ReadFile(${filename})" import "io/ioutil" }
+    pub fn WriteFile(filename ∈ bytestring, data ∈ Array(0..255), perm ∈ 0..2^32-1) (result.Result((), error)) ensure data' == data && data' ↦ _ {
+        host expr "ioutil.WriteFile(${filename}, ${data}, fs.FileMode(${perm}))" import "io/ioutil" "io/fs"
+    }
+    pub fn ReadDir(dirname ∈ bytestring) (r ∈ result.Result(Array(`go/io/fs`.FileInfo), error)) ensure r ↦ _ { host expr "ioutil.ReadDir(${dirname})" import "io/ioutil" }
+    pub fn NopCloser(r ∈ `go/io`.Reader) (`go/io`.ReadCloser) { host expr "ioutil.NopCloser(${r})" import "io/ioutil" }
+    pub fn Discard() (`go/io`.Writer) pure { host expr "ioutil.Discard" import "io/ioutil" }
+    pub fn TempFile(dir ∈ bytestring, pattern ∈ bytestring) (result.Result(`go/os`.File, error)) { host expr "ioutil.TempFile(${dir}, ${pattern})" import "io/ioutil" }
+    pub fn TempDir(dir ∈ bytestring, pattern ∈ bytestring) (result.Result(bytestring, error)) { host expr "ioutil.TempDir(${dir}, ${pattern})" import "io/ioutil" }
+}

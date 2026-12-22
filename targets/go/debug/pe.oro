@@ -1,0 +1,335 @@
+// debug/pe, DECLARED BY HAND, PROGRAM FIRST (examples/os/exe.oro). Read off src/debug/pe in the Go 1.27 toolchain.
+//
+// THE ALGEBRA. A Portable Executable, Windows' object file, is a header, an optional header (an executable's) of 32 or of 64 bits, and a
+// sequence of sections. A SECTION is a range of the file and a range of memory: [Offset, Offset + Size) and, from the image's base,
+// [VirtualAddress, VirtualAddress + VirtualSize), and what a DATA DIRECTORY gives is an address of memory, so the section that holds it is the
+// one whose range has it. Section(name) is the partial map from a name to the first section of that name; Data is a section's bytes.
+// A STRING TABLE is a table of bytes, a name's offset counted from the 4 bytes before it, and String the text from there to a 0.
+//
+// An object file is read once, when it is opened, and its fields do not change after that: each is a read, and pure. What reads the file again
+// is not: a section's Data and Open, a symbol table. A file given by its name is closed by Close, one given as a ReaderAt by whoever made it.
+//
+// SectionHeader32 and FileHeader are the records as they lie in the file, for encoding/binary to read into: zero makes one.
+module go/debug/pe {
+    use result
+    pub set COFFSymbol = host "*pe.COFFSymbol"
+    pub set COFFSymbolAuxFormat5 = host "*pe.COFFSymbolAuxFormat5"
+    pub set DataDirectory = host "pe.DataDirectory"
+    pub set File = host "*pe.File"
+    pub set FileHeader = host "*pe.FileHeader"
+    pub set FormatError = host "*pe.FormatError"
+    pub set ImportDirectory = host "*pe.ImportDirectory"
+    pub set OptionalHeader32 = host "*pe.OptionalHeader32"
+    pub set OptionalHeader64 = host "*pe.OptionalHeader64"
+    pub set Reloc = host "pe.Reloc"
+    pub set Section = host "*pe.Section"
+    repr Section niche host expr "%s == nil"
+    pub set SectionHeader = host "*pe.SectionHeader"
+    pub set SectionHeader32 = host "*pe.SectionHeader32"
+    pub set Symbol = host "*pe.Symbol"
+
+    pub COFFSymbolSize ∈ set { 18 } = host "pe.COFFSymbolSize" import "debug/pe"
+    pub `IMAGE_COMDAT_SELECT_ANY` ∈ set { 2 } = host "pe.IMAGE_COMDAT_SELECT_ANY" import "debug/pe"
+    pub `IMAGE_COMDAT_SELECT_ASSOCIATIVE` ∈ set { 5 } = host "pe.IMAGE_COMDAT_SELECT_ASSOCIATIVE" import "debug/pe"
+    pub `IMAGE_COMDAT_SELECT_EXACT_MATCH` ∈ set { 4 } = host "pe.IMAGE_COMDAT_SELECT_EXACT_MATCH" import "debug/pe"
+    pub `IMAGE_COMDAT_SELECT_LARGEST` ∈ set { 6 } = host "pe.IMAGE_COMDAT_SELECT_LARGEST" import "debug/pe"
+    pub `IMAGE_COMDAT_SELECT_NODUPLICATES` ∈ set { 1 } = host "pe.IMAGE_COMDAT_SELECT_NODUPLICATES" import "debug/pe"
+    pub `IMAGE_COMDAT_SELECT_SAME_SIZE` ∈ set { 3 } = host "pe.IMAGE_COMDAT_SELECT_SAME_SIZE" import "debug/pe"
+    pub `IMAGE_DIRECTORY_ENTRY_ARCHITECTURE` ∈ set { 7 } = host "pe.IMAGE_DIRECTORY_ENTRY_ARCHITECTURE" import "debug/pe"
+    pub `IMAGE_DIRECTORY_ENTRY_BASERELOC` ∈ set { 5 } = host "pe.IMAGE_DIRECTORY_ENTRY_BASERELOC" import "debug/pe"
+    pub `IMAGE_DIRECTORY_ENTRY_BOUND_IMPORT` ∈ set { 11 } = host "pe.IMAGE_DIRECTORY_ENTRY_BOUND_IMPORT" import "debug/pe"
+    pub `IMAGE_DIRECTORY_ENTRY_COM_DESCRIPTOR` ∈ set { 14 } = host "pe.IMAGE_DIRECTORY_ENTRY_COM_DESCRIPTOR" import "debug/pe"
+    pub `IMAGE_DIRECTORY_ENTRY_DEBUG` ∈ set { 6 } = host "pe.IMAGE_DIRECTORY_ENTRY_DEBUG" import "debug/pe"
+    pub `IMAGE_DIRECTORY_ENTRY_DELAY_IMPORT` ∈ set { 13 } = host "pe.IMAGE_DIRECTORY_ENTRY_DELAY_IMPORT" import "debug/pe"
+    pub `IMAGE_DIRECTORY_ENTRY_EXCEPTION` ∈ set { 3 } = host "pe.IMAGE_DIRECTORY_ENTRY_EXCEPTION" import "debug/pe"
+    pub `IMAGE_DIRECTORY_ENTRY_EXPORT` ∈ set { 0 } = host "pe.IMAGE_DIRECTORY_ENTRY_EXPORT" import "debug/pe"
+    pub `IMAGE_DIRECTORY_ENTRY_GLOBALPTR` ∈ set { 8 } = host "pe.IMAGE_DIRECTORY_ENTRY_GLOBALPTR" import "debug/pe"
+    pub `IMAGE_DIRECTORY_ENTRY_IAT` ∈ set { 12 } = host "pe.IMAGE_DIRECTORY_ENTRY_IAT" import "debug/pe"
+    pub `IMAGE_DIRECTORY_ENTRY_IMPORT` ∈ set { 1 } = host "pe.IMAGE_DIRECTORY_ENTRY_IMPORT" import "debug/pe"
+    pub `IMAGE_DIRECTORY_ENTRY_LOAD_CONFIG` ∈ set { 10 } = host "pe.IMAGE_DIRECTORY_ENTRY_LOAD_CONFIG" import "debug/pe"
+    pub `IMAGE_DIRECTORY_ENTRY_RESOURCE` ∈ set { 2 } = host "pe.IMAGE_DIRECTORY_ENTRY_RESOURCE" import "debug/pe"
+    pub `IMAGE_DIRECTORY_ENTRY_SECURITY` ∈ set { 4 } = host "pe.IMAGE_DIRECTORY_ENTRY_SECURITY" import "debug/pe"
+    pub `IMAGE_DIRECTORY_ENTRY_TLS` ∈ set { 9 } = host "pe.IMAGE_DIRECTORY_ENTRY_TLS" import "debug/pe"
+    pub `IMAGE_DLLCHARACTERISTICS_APPCONTAINER` ∈ set { 4096 } = host "pe.IMAGE_DLLCHARACTERISTICS_APPCONTAINER" import "debug/pe"
+    pub `IMAGE_DLLCHARACTERISTICS_DYNAMIC_BASE` ∈ set { 64 } = host "pe.IMAGE_DLLCHARACTERISTICS_DYNAMIC_BASE" import "debug/pe"
+    pub `IMAGE_DLLCHARACTERISTICS_FORCE_INTEGRITY` ∈ set { 128 } = host "pe.IMAGE_DLLCHARACTERISTICS_FORCE_INTEGRITY" import "debug/pe"
+    pub `IMAGE_DLLCHARACTERISTICS_GUARD_CF` ∈ set { 16384 } = host "pe.IMAGE_DLLCHARACTERISTICS_GUARD_CF" import "debug/pe"
+    pub `IMAGE_DLLCHARACTERISTICS_HIGH_ENTROPY_VA` ∈ set { 32 } = host "pe.IMAGE_DLLCHARACTERISTICS_HIGH_ENTROPY_VA" import "debug/pe"
+    pub `IMAGE_DLLCHARACTERISTICS_NO_BIND` ∈ set { 2048 } = host "pe.IMAGE_DLLCHARACTERISTICS_NO_BIND" import "debug/pe"
+    pub `IMAGE_DLLCHARACTERISTICS_NO_ISOLATION` ∈ set { 512 } = host "pe.IMAGE_DLLCHARACTERISTICS_NO_ISOLATION" import "debug/pe"
+    pub `IMAGE_DLLCHARACTERISTICS_NO_SEH` ∈ set { 1024 } = host "pe.IMAGE_DLLCHARACTERISTICS_NO_SEH" import "debug/pe"
+    pub `IMAGE_DLLCHARACTERISTICS_NX_COMPAT` ∈ set { 256 } = host "pe.IMAGE_DLLCHARACTERISTICS_NX_COMPAT" import "debug/pe"
+    pub `IMAGE_DLLCHARACTERISTICS_TERMINAL_SERVER_AWARE` ∈ set { 32768 } = host "pe.IMAGE_DLLCHARACTERISTICS_TERMINAL_SERVER_AWARE" import "debug/pe"
+    pub `IMAGE_DLLCHARACTERISTICS_WDM_DRIVER` ∈ set { 8192 } = host "pe.IMAGE_DLLCHARACTERISTICS_WDM_DRIVER" import "debug/pe"
+    pub `IMAGE_FILE_32BIT_MACHINE` ∈ set { 256 } = host "pe.IMAGE_FILE_32BIT_MACHINE" import "debug/pe"
+    pub `IMAGE_FILE_AGGRESIVE_WS_TRIM` ∈ set { 16 } = host "pe.IMAGE_FILE_AGGRESIVE_WS_TRIM" import "debug/pe"
+    pub `IMAGE_FILE_BYTES_REVERSED_HI` ∈ set { 32768 } = host "pe.IMAGE_FILE_BYTES_REVERSED_HI" import "debug/pe"
+    pub `IMAGE_FILE_BYTES_REVERSED_LO` ∈ set { 128 } = host "pe.IMAGE_FILE_BYTES_REVERSED_LO" import "debug/pe"
+    pub `IMAGE_FILE_DEBUG_STRIPPED` ∈ set { 512 } = host "pe.IMAGE_FILE_DEBUG_STRIPPED" import "debug/pe"
+    pub `IMAGE_FILE_DLL` ∈ set { 8192 } = host "pe.IMAGE_FILE_DLL" import "debug/pe"
+    pub `IMAGE_FILE_EXECUTABLE_IMAGE` ∈ set { 2 } = host "pe.IMAGE_FILE_EXECUTABLE_IMAGE" import "debug/pe"
+    pub `IMAGE_FILE_LARGE_ADDRESS_AWARE` ∈ set { 32 } = host "pe.IMAGE_FILE_LARGE_ADDRESS_AWARE" import "debug/pe"
+    pub `IMAGE_FILE_LINE_NUMS_STRIPPED` ∈ set { 4 } = host "pe.IMAGE_FILE_LINE_NUMS_STRIPPED" import "debug/pe"
+    pub `IMAGE_FILE_LOCAL_SYMS_STRIPPED` ∈ set { 8 } = host "pe.IMAGE_FILE_LOCAL_SYMS_STRIPPED" import "debug/pe"
+    pub `IMAGE_FILE_MACHINE_AM33` ∈ set { 467 } = host "pe.IMAGE_FILE_MACHINE_AM33" import "debug/pe"
+    pub `IMAGE_FILE_MACHINE_AMD64` ∈ set { 34404 } = host "pe.IMAGE_FILE_MACHINE_AMD64" import "debug/pe"
+    pub `IMAGE_FILE_MACHINE_ARM` ∈ set { 448 } = host "pe.IMAGE_FILE_MACHINE_ARM" import "debug/pe"
+    pub `IMAGE_FILE_MACHINE_ARM64` ∈ set { 43620 } = host "pe.IMAGE_FILE_MACHINE_ARM64" import "debug/pe"
+    pub `IMAGE_FILE_MACHINE_ARMNT` ∈ set { 452 } = host "pe.IMAGE_FILE_MACHINE_ARMNT" import "debug/pe"
+    pub `IMAGE_FILE_MACHINE_EBC` ∈ set { 3772 } = host "pe.IMAGE_FILE_MACHINE_EBC" import "debug/pe"
+    pub `IMAGE_FILE_MACHINE_I386` ∈ set { 332 } = host "pe.IMAGE_FILE_MACHINE_I386" import "debug/pe"
+    pub `IMAGE_FILE_MACHINE_IA64` ∈ set { 512 } = host "pe.IMAGE_FILE_MACHINE_IA64" import "debug/pe"
+    pub `IMAGE_FILE_MACHINE_LOONGARCH32` ∈ set { 25138 } = host "pe.IMAGE_FILE_MACHINE_LOONGARCH32" import "debug/pe"
+    pub `IMAGE_FILE_MACHINE_LOONGARCH64` ∈ set { 25188 } = host "pe.IMAGE_FILE_MACHINE_LOONGARCH64" import "debug/pe"
+    pub `IMAGE_FILE_MACHINE_M32R` ∈ set { 36929 } = host "pe.IMAGE_FILE_MACHINE_M32R" import "debug/pe"
+    pub `IMAGE_FILE_MACHINE_MIPS16` ∈ set { 614 } = host "pe.IMAGE_FILE_MACHINE_MIPS16" import "debug/pe"
+    pub `IMAGE_FILE_MACHINE_MIPSFPU` ∈ set { 870 } = host "pe.IMAGE_FILE_MACHINE_MIPSFPU" import "debug/pe"
+    pub `IMAGE_FILE_MACHINE_MIPSFPU16` ∈ set { 1126 } = host "pe.IMAGE_FILE_MACHINE_MIPSFPU16" import "debug/pe"
+    pub `IMAGE_FILE_MACHINE_POWERPC` ∈ set { 496 } = host "pe.IMAGE_FILE_MACHINE_POWERPC" import "debug/pe"
+    pub `IMAGE_FILE_MACHINE_POWERPCFP` ∈ set { 497 } = host "pe.IMAGE_FILE_MACHINE_POWERPCFP" import "debug/pe"
+    pub `IMAGE_FILE_MACHINE_R4000` ∈ set { 358 } = host "pe.IMAGE_FILE_MACHINE_R4000" import "debug/pe"
+    pub `IMAGE_FILE_MACHINE_RISCV128` ∈ set { 20776 } = host "pe.IMAGE_FILE_MACHINE_RISCV128" import "debug/pe"
+    pub `IMAGE_FILE_MACHINE_RISCV32` ∈ set { 20530 } = host "pe.IMAGE_FILE_MACHINE_RISCV32" import "debug/pe"
+    pub `IMAGE_FILE_MACHINE_RISCV64` ∈ set { 20580 } = host "pe.IMAGE_FILE_MACHINE_RISCV64" import "debug/pe"
+    pub `IMAGE_FILE_MACHINE_SH3` ∈ set { 418 } = host "pe.IMAGE_FILE_MACHINE_SH3" import "debug/pe"
+    pub `IMAGE_FILE_MACHINE_SH3DSP` ∈ set { 419 } = host "pe.IMAGE_FILE_MACHINE_SH3DSP" import "debug/pe"
+    pub `IMAGE_FILE_MACHINE_SH4` ∈ set { 422 } = host "pe.IMAGE_FILE_MACHINE_SH4" import "debug/pe"
+    pub `IMAGE_FILE_MACHINE_SH5` ∈ set { 424 } = host "pe.IMAGE_FILE_MACHINE_SH5" import "debug/pe"
+    pub `IMAGE_FILE_MACHINE_THUMB` ∈ set { 450 } = host "pe.IMAGE_FILE_MACHINE_THUMB" import "debug/pe"
+    pub `IMAGE_FILE_MACHINE_UNKNOWN` ∈ set { 0 } = host "pe.IMAGE_FILE_MACHINE_UNKNOWN" import "debug/pe"
+    pub `IMAGE_FILE_MACHINE_WCEMIPSV2` ∈ set { 361 } = host "pe.IMAGE_FILE_MACHINE_WCEMIPSV2" import "debug/pe"
+    pub `IMAGE_FILE_NET_RUN_FROM_SWAP` ∈ set { 2048 } = host "pe.IMAGE_FILE_NET_RUN_FROM_SWAP" import "debug/pe"
+    pub `IMAGE_FILE_RELOCS_STRIPPED` ∈ set { 1 } = host "pe.IMAGE_FILE_RELOCS_STRIPPED" import "debug/pe"
+    pub `IMAGE_FILE_REMOVABLE_RUN_FROM_SWAP` ∈ set { 1024 } = host "pe.IMAGE_FILE_REMOVABLE_RUN_FROM_SWAP" import "debug/pe"
+    pub `IMAGE_FILE_SYSTEM` ∈ set { 4096 } = host "pe.IMAGE_FILE_SYSTEM" import "debug/pe"
+    pub `IMAGE_FILE_UP_SYSTEM_ONLY` ∈ set { 16384 } = host "pe.IMAGE_FILE_UP_SYSTEM_ONLY" import "debug/pe"
+    pub `IMAGE_SCN_CNT_CODE` ∈ set { 32 } = host "pe.IMAGE_SCN_CNT_CODE" import "debug/pe"
+    pub `IMAGE_SCN_CNT_INITIALIZED_DATA` ∈ set { 64 } = host "pe.IMAGE_SCN_CNT_INITIALIZED_DATA" import "debug/pe"
+    pub `IMAGE_SCN_CNT_UNINITIALIZED_DATA` ∈ set { 128 } = host "pe.IMAGE_SCN_CNT_UNINITIALIZED_DATA" import "debug/pe"
+    pub `IMAGE_SCN_LNK_COMDAT` ∈ set { 4096 } = host "pe.IMAGE_SCN_LNK_COMDAT" import "debug/pe"
+    pub `IMAGE_SCN_MEM_DISCARDABLE` ∈ set { 33554432 } = host "pe.IMAGE_SCN_MEM_DISCARDABLE" import "debug/pe"
+    pub `IMAGE_SCN_MEM_EXECUTE` ∈ set { 536870912 } = host "pe.IMAGE_SCN_MEM_EXECUTE" import "debug/pe"
+    pub `IMAGE_SCN_MEM_READ` ∈ set { 1073741824 } = host "pe.IMAGE_SCN_MEM_READ" import "debug/pe"
+    pub `IMAGE_SCN_MEM_WRITE` ∈ set { 2147483648 } = host "pe.IMAGE_SCN_MEM_WRITE" import "debug/pe"
+    pub `IMAGE_SUBSYSTEM_EFI_APPLICATION` ∈ set { 10 } = host "pe.IMAGE_SUBSYSTEM_EFI_APPLICATION" import "debug/pe"
+    pub `IMAGE_SUBSYSTEM_EFI_BOOT_SERVICE_DRIVER` ∈ set { 11 } = host "pe.IMAGE_SUBSYSTEM_EFI_BOOT_SERVICE_DRIVER" import "debug/pe"
+    pub `IMAGE_SUBSYSTEM_EFI_ROM` ∈ set { 13 } = host "pe.IMAGE_SUBSYSTEM_EFI_ROM" import "debug/pe"
+    pub `IMAGE_SUBSYSTEM_EFI_RUNTIME_DRIVER` ∈ set { 12 } = host "pe.IMAGE_SUBSYSTEM_EFI_RUNTIME_DRIVER" import "debug/pe"
+    pub `IMAGE_SUBSYSTEM_NATIVE` ∈ set { 1 } = host "pe.IMAGE_SUBSYSTEM_NATIVE" import "debug/pe"
+    pub `IMAGE_SUBSYSTEM_NATIVE_WINDOWS` ∈ set { 8 } = host "pe.IMAGE_SUBSYSTEM_NATIVE_WINDOWS" import "debug/pe"
+    pub `IMAGE_SUBSYSTEM_OS2_CUI` ∈ set { 5 } = host "pe.IMAGE_SUBSYSTEM_OS2_CUI" import "debug/pe"
+    pub `IMAGE_SUBSYSTEM_POSIX_CUI` ∈ set { 7 } = host "pe.IMAGE_SUBSYSTEM_POSIX_CUI" import "debug/pe"
+    pub `IMAGE_SUBSYSTEM_UNKNOWN` ∈ set { 0 } = host "pe.IMAGE_SUBSYSTEM_UNKNOWN" import "debug/pe"
+    pub `IMAGE_SUBSYSTEM_WINDOWS_BOOT_APPLICATION` ∈ set { 16 } = host "pe.IMAGE_SUBSYSTEM_WINDOWS_BOOT_APPLICATION" import "debug/pe"
+    pub `IMAGE_SUBSYSTEM_WINDOWS_CE_GUI` ∈ set { 9 } = host "pe.IMAGE_SUBSYSTEM_WINDOWS_CE_GUI" import "debug/pe"
+    pub `IMAGE_SUBSYSTEM_WINDOWS_CUI` ∈ set { 3 } = host "pe.IMAGE_SUBSYSTEM_WINDOWS_CUI" import "debug/pe"
+    pub `IMAGE_SUBSYSTEM_WINDOWS_GUI` ∈ set { 2 } = host "pe.IMAGE_SUBSYSTEM_WINDOWS_GUI" import "debug/pe"
+    pub `IMAGE_SUBSYSTEM_XBOX` ∈ set { 14 } = host "pe.IMAGE_SUBSYSTEM_XBOX" import "debug/pe"
+
+    pub fn NewFile(r ∈ `go/io`.ReaderAt) (result.Result(`go/debug/pe`.File, error)) { host expr "pe.NewFile(${r})" import "debug/pe" }
+    pub fn Open(name ∈ bytestring) (result.Result(`go/debug/pe`.File, error)) { host expr "pe.Open(${name})" import "debug/pe" }
+
+    module COFFSymbol {
+        use result
+        pub fn Name(self ∈ `go/debug/pe`.COFFSymbol) (r ∈ Array(0..255)) pure ensure len(r) == 8 { host expr "${self}.Name[:]" }
+        pub fn Value(self ∈ `go/debug/pe`.COFFSymbol) (0..2^32-1) pure { host expr "${self}.Value" }
+        pub fn SectionNumber(self ∈ `go/debug/pe`.COFFSymbol) (-2^15..2^15-1) pure { host expr "${self}.SectionNumber" }
+        pub fn Type(self ∈ `go/debug/pe`.COFFSymbol) (0..65535) pure { host expr "${self}.Type" }
+        pub fn StorageClass(self ∈ `go/debug/pe`.COFFSymbol) (0..255) pure { host expr "${self}.StorageClass" }
+        pub fn NumberOfAuxSymbols(self ∈ `go/debug/pe`.COFFSymbol) (0..255) pure { host expr "${self}.NumberOfAuxSymbols" }
+        // its name, read in the string table where it is longer than 8 bytes
+        pub fn FullName(self ∈ `go/debug/pe`.COFFSymbol, st ∈ Array(0..255)) (result.Result(bytestring, error)) pure { host expr "${self}.FullName(${st})" import "debug/pe" }
+    }
+    module COFFSymbolAuxFormat5 {
+        pub fn Size(self ∈ `go/debug/pe`.COFFSymbolAuxFormat5) (0..2^32-1) pure { host expr "${self}.Size" }
+        pub fn NumRelocs(self ∈ `go/debug/pe`.COFFSymbolAuxFormat5) (0..65535) pure { host expr "${self}.NumRelocs" }
+        pub fn NumLineNumbers(self ∈ `go/debug/pe`.COFFSymbolAuxFormat5) (0..65535) pure { host expr "${self}.NumLineNumbers" }
+        pub fn Checksum(self ∈ `go/debug/pe`.COFFSymbolAuxFormat5) (0..2^32-1) pure { host expr "${self}.Checksum" }
+        pub fn SecNum(self ∈ `go/debug/pe`.COFFSymbolAuxFormat5) (0..65535) pure { host expr "${self}.SecNum" }
+        pub fn Selection(self ∈ `go/debug/pe`.COFFSymbolAuxFormat5) (0..255) pure { host expr "${self}.Selection" }
+    }
+    module DataDirectory {
+        pub fn VirtualAddress(self ∈ `go/debug/pe`.DataDirectory) (0..2^32-1) pure { host expr "${self}.VirtualAddress" }
+        pub fn Size(self ∈ `go/debug/pe`.DataDirectory) (0..2^32-1) pure { host expr "${self}.Size" }
+    }
+    module File {
+        use result
+        pub fn Machine(self ∈ `go/debug/pe`.File) (0..65535) pure { host expr "${self}.Machine" }
+        pub fn NumberOfSections(self ∈ `go/debug/pe`.File) (0..65535) pure { host expr "${self}.NumberOfSections" }
+        pub fn TimeDateStamp(self ∈ `go/debug/pe`.File) (0..2^32-1) pure { host expr "${self}.TimeDateStamp" }
+        pub fn PointerToSymbolTable(self ∈ `go/debug/pe`.File) (0..2^32-1) pure { host expr "${self}.PointerToSymbolTable" }
+        pub fn NumberOfSymbols(self ∈ `go/debug/pe`.File) (0..2^32-1) pure { host expr "${self}.NumberOfSymbols" }
+        pub fn SizeOfOptionalHeader(self ∈ `go/debug/pe`.File) (0..65535) pure { host expr "${self}.SizeOfOptionalHeader" }
+        pub fn Characteristics(self ∈ `go/debug/pe`.File) (0..65535) pure { host expr "${self}.Characteristics" }
+        // an OptionalHeader32 or an OptionalHeader64 in a box, which go.as tells apart, or Go's nil where the file has none
+        pub fn OptionalHeader(self ∈ `go/debug/pe`.File) (go.Value) pure { host expr "${self}.OptionalHeader" }
+        pub fn Sections(self ∈ `go/debug/pe`.File) (Array(`go/debug/pe`.Section)) pure { host expr "${self}.Sections" }
+        pub fn Symbols(self ∈ `go/debug/pe`.File) (Array(`go/debug/pe`.Symbol)) pure { host expr "${self}.Symbols" }
+        // every record of the table, the auxiliary ones included, each by its address: a table made at each read
+        pub fn COFFSymbols(self ∈ `go/debug/pe`.File) (r ∈ Array(`go/debug/pe`.COFFSymbol)) pure ensure r ↦ _ { host expr "func(s []pe.COFFSymbol) []*pe.COFFSymbol { r := make([]*pe.COFFSymbol, len(s)); for i := range s { r[i] = &s[i] }; return r }(${self}.COFFSymbols)" import "debug/pe" }
+        pub fn StringTable(self ∈ `go/debug/pe`.File) (Array(0..255)) pure { host expr "${self}.StringTable" }
+        // the auxiliary record after symbol idx, which must be static and have one
+        pub fn COFFSymbolReadSectionDefAux(self ∈ `go/debug/pe`.File, idx ∈ Word) (result.Result(`go/debug/pe`.COFFSymbolAuxFormat5, error)) pure {
+            host expr "${self}.COFFSymbolReadSectionDefAux(${idx})" import "debug/pe"
+        }
+        pub fn Close(self ∈ `go/debug/pe`.File) (result.Result((), error)) { host expr "${self}.Close()" import "debug/pe" }
+        pub fn DWARF(self ∈ `go/debug/pe`.File) (result.Result(`go/debug/dwarf`.Data, error)) { host expr "${self}.DWARF()" import "debug/pe" }
+        // Go's answer is the empty table and no error, whatever the file: ImportedSymbols names the library of each symbol, "Beep:KERNEL32.dll"
+        pub fn ImportedLibraries(self ∈ `go/debug/pe`.File) (result.Result(Array(bytestring), error)) { host expr "${self}.ImportedLibraries()" import "debug/pe" }
+        pub fn ImportedSymbols(self ∈ `go/debug/pe`.File) (r ∈ result.Result(Array(bytestring), error)) ensure r ↦ _ { host expr "${self}.ImportedSymbols()" import "debug/pe" }
+        pub fn Section(self ∈ `go/debug/pe`.File, name ∈ bytestring) (Option(`go/debug/pe`.Section)) pure { host expr "${self}.Section(${name})" import "debug/pe" }
+    }
+    module FileHeader {
+        pub fn zero() (`go/debug/pe`.FileHeader) { host expr "new(pe.FileHeader)" import "debug/pe" }
+        pub fn Machine(self ∈ `go/debug/pe`.FileHeader) (0..65535) pure { host expr "${self}.Machine" }
+        pub fn NumberOfSections(self ∈ `go/debug/pe`.FileHeader) (0..65535) pure { host expr "${self}.NumberOfSections" }
+        pub fn TimeDateStamp(self ∈ `go/debug/pe`.FileHeader) (0..2^32-1) pure { host expr "${self}.TimeDateStamp" }
+        pub fn PointerToSymbolTable(self ∈ `go/debug/pe`.FileHeader) (0..2^32-1) pure { host expr "${self}.PointerToSymbolTable" }
+        pub fn NumberOfSymbols(self ∈ `go/debug/pe`.FileHeader) (0..2^32-1) pure { host expr "${self}.NumberOfSymbols" }
+        pub fn SizeOfOptionalHeader(self ∈ `go/debug/pe`.FileHeader) (0..65535) pure { host expr "${self}.SizeOfOptionalHeader" }
+        pub fn Characteristics(self ∈ `go/debug/pe`.FileHeader) (0..65535) pure { host expr "${self}.Characteristics" }
+    }
+    module FormatError {
+        pub fn Error(self ∈ `go/debug/pe`.FormatError) (bytestring) pure { host expr "${self}.Error()" import "debug/pe" }
+    }
+    module ImportDirectory {
+        pub fn zero() (`go/debug/pe`.ImportDirectory) { host expr "new(pe.ImportDirectory)" import "debug/pe" }
+        pub fn OriginalFirstThunk(self ∈ `go/debug/pe`.ImportDirectory) (0..2^32-1) pure { host expr "${self}.OriginalFirstThunk" }
+        pub fn TimeDateStamp(self ∈ `go/debug/pe`.ImportDirectory) (0..2^32-1) pure { host expr "${self}.TimeDateStamp" }
+        pub fn ForwarderChain(self ∈ `go/debug/pe`.ImportDirectory) (0..2^32-1) pure { host expr "${self}.ForwarderChain" }
+        pub fn Name(self ∈ `go/debug/pe`.ImportDirectory) (0..2^32-1) pure { host expr "${self}.Name" }
+        pub fn FirstThunk(self ∈ `go/debug/pe`.ImportDirectory) (0..2^32-1) pure { host expr "${self}.FirstThunk" }
+    }
+    module OptionalHeader32 {
+        pub fn zero() (`go/debug/pe`.OptionalHeader32) { host expr "new(pe.OptionalHeader32)" import "debug/pe" }
+        pub fn Magic(self ∈ `go/debug/pe`.OptionalHeader32) (0..65535) pure { host expr "${self}.Magic" }
+        pub fn MajorLinkerVersion(self ∈ `go/debug/pe`.OptionalHeader32) (0..255) pure { host expr "${self}.MajorLinkerVersion" }
+        pub fn MinorLinkerVersion(self ∈ `go/debug/pe`.OptionalHeader32) (0..255) pure { host expr "${self}.MinorLinkerVersion" }
+        pub fn SizeOfCode(self ∈ `go/debug/pe`.OptionalHeader32) (0..2^32-1) pure { host expr "${self}.SizeOfCode" }
+        pub fn SizeOfInitializedData(self ∈ `go/debug/pe`.OptionalHeader32) (0..2^32-1) pure { host expr "${self}.SizeOfInitializedData" }
+        pub fn SizeOfUninitializedData(self ∈ `go/debug/pe`.OptionalHeader32) (0..2^32-1) pure { host expr "${self}.SizeOfUninitializedData" }
+        pub fn AddressOfEntryPoint(self ∈ `go/debug/pe`.OptionalHeader32) (0..2^32-1) pure { host expr "${self}.AddressOfEntryPoint" }
+        pub fn BaseOfCode(self ∈ `go/debug/pe`.OptionalHeader32) (0..2^32-1) pure { host expr "${self}.BaseOfCode" }
+        pub fn BaseOfData(self ∈ `go/debug/pe`.OptionalHeader32) (0..2^32-1) pure { host expr "${self}.BaseOfData" }
+        pub fn ImageBase(self ∈ `go/debug/pe`.OptionalHeader32) (0..2^32-1) pure { host expr "${self}.ImageBase" }
+        pub fn SectionAlignment(self ∈ `go/debug/pe`.OptionalHeader32) (0..2^32-1) pure { host expr "${self}.SectionAlignment" }
+        pub fn FileAlignment(self ∈ `go/debug/pe`.OptionalHeader32) (0..2^32-1) pure { host expr "${self}.FileAlignment" }
+        pub fn MajorOperatingSystemVersion(self ∈ `go/debug/pe`.OptionalHeader32) (0..65535) pure { host expr "${self}.MajorOperatingSystemVersion" }
+        pub fn MinorOperatingSystemVersion(self ∈ `go/debug/pe`.OptionalHeader32) (0..65535) pure { host expr "${self}.MinorOperatingSystemVersion" }
+        pub fn MajorImageVersion(self ∈ `go/debug/pe`.OptionalHeader32) (0..65535) pure { host expr "${self}.MajorImageVersion" }
+        pub fn MinorImageVersion(self ∈ `go/debug/pe`.OptionalHeader32) (0..65535) pure { host expr "${self}.MinorImageVersion" }
+        pub fn MajorSubsystemVersion(self ∈ `go/debug/pe`.OptionalHeader32) (0..65535) pure { host expr "${self}.MajorSubsystemVersion" }
+        pub fn MinorSubsystemVersion(self ∈ `go/debug/pe`.OptionalHeader32) (0..65535) pure { host expr "${self}.MinorSubsystemVersion" }
+        pub fn Win32VersionValue(self ∈ `go/debug/pe`.OptionalHeader32) (0..2^32-1) pure { host expr "${self}.Win32VersionValue" }
+        pub fn SizeOfImage(self ∈ `go/debug/pe`.OptionalHeader32) (0..2^32-1) pure { host expr "${self}.SizeOfImage" }
+        pub fn SizeOfHeaders(self ∈ `go/debug/pe`.OptionalHeader32) (0..2^32-1) pure { host expr "${self}.SizeOfHeaders" }
+        pub fn CheckSum(self ∈ `go/debug/pe`.OptionalHeader32) (0..2^32-1) pure { host expr "${self}.CheckSum" }
+        pub fn Subsystem(self ∈ `go/debug/pe`.OptionalHeader32) (0..65535) pure { host expr "${self}.Subsystem" }
+        pub fn DllCharacteristics(self ∈ `go/debug/pe`.OptionalHeader32) (0..65535) pure { host expr "${self}.DllCharacteristics" }
+        pub fn SizeOfStackReserve(self ∈ `go/debug/pe`.OptionalHeader32) (0..2^32-1) pure { host expr "${self}.SizeOfStackReserve" }
+        pub fn SizeOfStackCommit(self ∈ `go/debug/pe`.OptionalHeader32) (0..2^32-1) pure { host expr "${self}.SizeOfStackCommit" }
+        pub fn SizeOfHeapReserve(self ∈ `go/debug/pe`.OptionalHeader32) (0..2^32-1) pure { host expr "${self}.SizeOfHeapReserve" }
+        pub fn SizeOfHeapCommit(self ∈ `go/debug/pe`.OptionalHeader32) (0..2^32-1) pure { host expr "${self}.SizeOfHeapCommit" }
+        pub fn LoaderFlags(self ∈ `go/debug/pe`.OptionalHeader32) (0..2^32-1) pure { host expr "${self}.LoaderFlags" }
+        pub fn NumberOfRvaAndSizes(self ∈ `go/debug/pe`.OptionalHeader32) (0..2^32-1) pure { host expr "${self}.NumberOfRvaAndSizes" }
+        pub fn DataDirectory(self ∈ `go/debug/pe`.OptionalHeader32) (r ∈ Array(`go/debug/pe`.DataDirectory)) pure ensure len(r) == 16 { host expr "${self}.DataDirectory[:]" }
+    }
+    module OptionalHeader64 {
+        pub fn zero() (`go/debug/pe`.OptionalHeader64) { host expr "new(pe.OptionalHeader64)" import "debug/pe" }
+        pub fn Magic(self ∈ `go/debug/pe`.OptionalHeader64) (0..65535) pure { host expr "${self}.Magic" }
+        pub fn MajorLinkerVersion(self ∈ `go/debug/pe`.OptionalHeader64) (0..255) pure { host expr "${self}.MajorLinkerVersion" }
+        pub fn MinorLinkerVersion(self ∈ `go/debug/pe`.OptionalHeader64) (0..255) pure { host expr "${self}.MinorLinkerVersion" }
+        pub fn SizeOfCode(self ∈ `go/debug/pe`.OptionalHeader64) (0..2^32-1) pure { host expr "${self}.SizeOfCode" }
+        pub fn SizeOfInitializedData(self ∈ `go/debug/pe`.OptionalHeader64) (0..2^32-1) pure { host expr "${self}.SizeOfInitializedData" }
+        pub fn SizeOfUninitializedData(self ∈ `go/debug/pe`.OptionalHeader64) (0..2^32-1) pure { host expr "${self}.SizeOfUninitializedData" }
+        pub fn AddressOfEntryPoint(self ∈ `go/debug/pe`.OptionalHeader64) (0..2^32-1) pure { host expr "${self}.AddressOfEntryPoint" }
+        pub fn BaseOfCode(self ∈ `go/debug/pe`.OptionalHeader64) (0..2^32-1) pure { host expr "${self}.BaseOfCode" }
+        pub fn ImageBase(self ∈ `go/debug/pe`.OptionalHeader64) (0..2^64-1) pure { host expr "${self}.ImageBase" }
+        pub fn SectionAlignment(self ∈ `go/debug/pe`.OptionalHeader64) (0..2^32-1) pure { host expr "${self}.SectionAlignment" }
+        pub fn FileAlignment(self ∈ `go/debug/pe`.OptionalHeader64) (0..2^32-1) pure { host expr "${self}.FileAlignment" }
+        pub fn MajorOperatingSystemVersion(self ∈ `go/debug/pe`.OptionalHeader64) (0..65535) pure { host expr "${self}.MajorOperatingSystemVersion" }
+        pub fn MinorOperatingSystemVersion(self ∈ `go/debug/pe`.OptionalHeader64) (0..65535) pure { host expr "${self}.MinorOperatingSystemVersion" }
+        pub fn MajorImageVersion(self ∈ `go/debug/pe`.OptionalHeader64) (0..65535) pure { host expr "${self}.MajorImageVersion" }
+        pub fn MinorImageVersion(self ∈ `go/debug/pe`.OptionalHeader64) (0..65535) pure { host expr "${self}.MinorImageVersion" }
+        pub fn MajorSubsystemVersion(self ∈ `go/debug/pe`.OptionalHeader64) (0..65535) pure { host expr "${self}.MajorSubsystemVersion" }
+        pub fn MinorSubsystemVersion(self ∈ `go/debug/pe`.OptionalHeader64) (0..65535) pure { host expr "${self}.MinorSubsystemVersion" }
+        pub fn Win32VersionValue(self ∈ `go/debug/pe`.OptionalHeader64) (0..2^32-1) pure { host expr "${self}.Win32VersionValue" }
+        pub fn SizeOfImage(self ∈ `go/debug/pe`.OptionalHeader64) (0..2^32-1) pure { host expr "${self}.SizeOfImage" }
+        pub fn SizeOfHeaders(self ∈ `go/debug/pe`.OptionalHeader64) (0..2^32-1) pure { host expr "${self}.SizeOfHeaders" }
+        pub fn CheckSum(self ∈ `go/debug/pe`.OptionalHeader64) (0..2^32-1) pure { host expr "${self}.CheckSum" }
+        pub fn Subsystem(self ∈ `go/debug/pe`.OptionalHeader64) (0..65535) pure { host expr "${self}.Subsystem" }
+        pub fn DllCharacteristics(self ∈ `go/debug/pe`.OptionalHeader64) (0..65535) pure { host expr "${self}.DllCharacteristics" }
+        pub fn SizeOfStackReserve(self ∈ `go/debug/pe`.OptionalHeader64) (0..2^64-1) pure { host expr "${self}.SizeOfStackReserve" }
+        pub fn SizeOfStackCommit(self ∈ `go/debug/pe`.OptionalHeader64) (0..2^64-1) pure { host expr "${self}.SizeOfStackCommit" }
+        pub fn SizeOfHeapReserve(self ∈ `go/debug/pe`.OptionalHeader64) (0..2^64-1) pure { host expr "${self}.SizeOfHeapReserve" }
+        pub fn SizeOfHeapCommit(self ∈ `go/debug/pe`.OptionalHeader64) (0..2^64-1) pure { host expr "${self}.SizeOfHeapCommit" }
+        pub fn LoaderFlags(self ∈ `go/debug/pe`.OptionalHeader64) (0..2^32-1) pure { host expr "${self}.LoaderFlags" }
+        pub fn NumberOfRvaAndSizes(self ∈ `go/debug/pe`.OptionalHeader64) (0..2^32-1) pure { host expr "${self}.NumberOfRvaAndSizes" }
+        pub fn DataDirectory(self ∈ `go/debug/pe`.OptionalHeader64) (r ∈ Array(`go/debug/pe`.DataDirectory)) pure ensure len(r) == 16 { host expr "${self}.DataDirectory[:]" }
+    }
+    module Reloc {
+        pub fn VirtualAddress(self ∈ `go/debug/pe`.Reloc) (0..2^32-1) pure { host expr "${self}.VirtualAddress" }
+        pub fn SymbolTableIndex(self ∈ `go/debug/pe`.Reloc) (0..2^32-1) pure { host expr "${self}.SymbolTableIndex" }
+        pub fn Type(self ∈ `go/debug/pe`.Reloc) (0..65535) pure { host expr "${self}.Type" }
+    }
+    module Section {
+        use result
+        pub fn Name(self ∈ `go/debug/pe`.Section) (bytestring) pure { host expr "${self}.Name" }
+        pub fn VirtualSize(self ∈ `go/debug/pe`.Section) (0..2^32-1) pure { host expr "${self}.VirtualSize" }
+        pub fn VirtualAddress(self ∈ `go/debug/pe`.Section) (0..2^32-1) pure { host expr "${self}.VirtualAddress" }
+        pub fn Size(self ∈ `go/debug/pe`.Section) (0..2^32-1) pure { host expr "${self}.Size" }
+        pub fn Offset(self ∈ `go/debug/pe`.Section) (0..2^32-1) pure { host expr "${self}.Offset" }
+        pub fn PointerToRelocations(self ∈ `go/debug/pe`.Section) (0..2^32-1) pure { host expr "${self}.PointerToRelocations" }
+        pub fn PointerToLineNumbers(self ∈ `go/debug/pe`.Section) (0..2^32-1) pure { host expr "${self}.PointerToLineNumbers" }
+        pub fn NumberOfRelocations(self ∈ `go/debug/pe`.Section) (0..65535) pure { host expr "${self}.NumberOfRelocations" }
+        pub fn NumberOfLineNumbers(self ∈ `go/debug/pe`.Section) (0..65535) pure { host expr "${self}.NumberOfLineNumbers" }
+        pub fn Characteristics(self ∈ `go/debug/pe`.Section) (0..2^32-1) pure { host expr "${self}.Characteristics" }
+        pub fn Relocs(self ∈ `go/debug/pe`.Section) (Array(`go/debug/pe`.Reloc)) pure { host expr "${self}.Relocs" }
+        include `go/io/ReaderAt`
+        pub fn ReaderAt(self ∈ `go/debug/pe`.Section) (`go/io`.ReaderAt) pure { host expr "${self}.ReaderAt" }
+        pub fn Data(self ∈ `go/debug/pe`.Section) (r ∈ result.Result(Array(0..255), error)) ensure r ↦ _ { host expr "${self}.Data()" import "debug/pe" }
+        pub fn Open(self ∈ `go/debug/pe`.Section) (`go/io`.ReadSeeker) { host expr "${self}.Open()" import "debug/pe" }
+    }
+    module SectionHeader {
+        pub fn zero() (`go/debug/pe`.SectionHeader) { host expr "new(pe.SectionHeader)" import "debug/pe" }
+        pub fn Name(self ∈ `go/debug/pe`.SectionHeader) (bytestring) pure { host expr "${self}.Name" }
+        pub fn VirtualSize(self ∈ `go/debug/pe`.SectionHeader) (0..2^32-1) pure { host expr "${self}.VirtualSize" }
+        pub fn VirtualAddress(self ∈ `go/debug/pe`.SectionHeader) (0..2^32-1) pure { host expr "${self}.VirtualAddress" }
+        pub fn Size(self ∈ `go/debug/pe`.SectionHeader) (0..2^32-1) pure { host expr "${self}.Size" }
+        pub fn Offset(self ∈ `go/debug/pe`.SectionHeader) (0..2^32-1) pure { host expr "${self}.Offset" }
+        pub fn PointerToRelocations(self ∈ `go/debug/pe`.SectionHeader) (0..2^32-1) pure { host expr "${self}.PointerToRelocations" }
+        pub fn PointerToLineNumbers(self ∈ `go/debug/pe`.SectionHeader) (0..2^32-1) pure { host expr "${self}.PointerToLineNumbers" }
+        pub fn NumberOfRelocations(self ∈ `go/debug/pe`.SectionHeader) (0..65535) pure { host expr "${self}.NumberOfRelocations" }
+        pub fn NumberOfLineNumbers(self ∈ `go/debug/pe`.SectionHeader) (0..65535) pure { host expr "${self}.NumberOfLineNumbers" }
+        pub fn Characteristics(self ∈ `go/debug/pe`.SectionHeader) (0..2^32-1) pure { host expr "${self}.Characteristics" }
+    }
+    module SectionHeader32 {
+        pub fn zero() (`go/debug/pe`.SectionHeader32) { host expr "new(pe.SectionHeader32)" import "debug/pe" }
+        pub fn Name(self ∈ `go/debug/pe`.SectionHeader32) (r ∈ Array(0..255)) pure ensure len(r) == 8 { host expr "${self}.Name[:]" }
+        pub fn VirtualSize(self ∈ `go/debug/pe`.SectionHeader32) (0..2^32-1) pure { host expr "${self}.VirtualSize" }
+        pub fn VirtualAddress(self ∈ `go/debug/pe`.SectionHeader32) (0..2^32-1) pure { host expr "${self}.VirtualAddress" }
+        pub fn SizeOfRawData(self ∈ `go/debug/pe`.SectionHeader32) (0..2^32-1) pure { host expr "${self}.SizeOfRawData" }
+        pub fn PointerToRawData(self ∈ `go/debug/pe`.SectionHeader32) (0..2^32-1) pure { host expr "${self}.PointerToRawData" }
+        pub fn PointerToRelocations(self ∈ `go/debug/pe`.SectionHeader32) (0..2^32-1) pure { host expr "${self}.PointerToRelocations" }
+        pub fn PointerToLineNumbers(self ∈ `go/debug/pe`.SectionHeader32) (0..2^32-1) pure { host expr "${self}.PointerToLineNumbers" }
+        pub fn NumberOfRelocations(self ∈ `go/debug/pe`.SectionHeader32) (0..65535) pure { host expr "${self}.NumberOfRelocations" }
+        pub fn NumberOfLineNumbers(self ∈ `go/debug/pe`.SectionHeader32) (0..65535) pure { host expr "${self}.NumberOfLineNumbers" }
+        pub fn Characteristics(self ∈ `go/debug/pe`.SectionHeader32) (0..2^32-1) pure { host expr "${self}.Characteristics" }
+    }
+    module StringTable {
+        use result
+        pub fn String(self ∈ Array(0..255), start ∈ 0..2^32-1) (result.Result(bytestring, error)) pure {
+            host expr "pe.StringTable(${self}).String(uint32(${start}))" import "debug/pe"
+        }
+    }
+    module Symbol {
+        pub fn Name(self ∈ `go/debug/pe`.Symbol) (bytestring) pure { host expr "${self}.Name" }
+        pub fn Value(self ∈ `go/debug/pe`.Symbol) (0..2^32-1) pure { host expr "${self}.Value" }
+        pub fn SectionNumber(self ∈ `go/debug/pe`.Symbol) (-2^15..2^15-1) pure { host expr "${self}.SectionNumber" }
+        pub fn Type(self ∈ `go/debug/pe`.Symbol) (0..65535) pure { host expr "${self}.Type" }
+        pub fn StorageClass(self ∈ `go/debug/pe`.Symbol) (0..255) pure { host expr "${self}.StorageClass" }
+    }
+    axiom Section ⊆ `go/io`.ReaderAt
+    axiom File ⊆ `go/io`.Closer
+    axiom FormatError ⊆ error
+}

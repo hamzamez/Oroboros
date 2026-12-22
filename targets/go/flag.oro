@@ -1,41 +1,80 @@
-// flag, DECLARED BY HAND, PROGRAM FIRST. Every claim below was read off src/flag/flag.go in the Go 1.27 toolchain. What is
-// declared is what examples/lines/head.oro calls, and the rest of the package-level reading of flags; the header names what is
-// not declared and why.
+// flag, DECLARED BY HAND, PROGRAM FIRST. Every claim below was read off src/flag/flag.go in the Go 1.27 toolchain. The package's own
+// set of flags is examples/lines/head.oro's, and a FlagSet for each command examples/lines/hours.oro's.
 //
-// THE ALGEBRA. The command line's flag set is a finite partial function F : names ⇀ cells, each cell typed (bool, int, string)
-// and holding its default. Bool, Int and String extend F by one name, its cell made by the host and given back as the host's
-// pointer to it. A name defined twice is the host's panic ("flag redefined"), a precondition on the state of F that no
-// declaration states: the program defines each name once.
+// THE ALGEBRA. A flag set is a finite partial function F : names ⇀ cells, each cell typed (bool, int, string, …) and holding its
+// default. Bool, Int, String and their kin extend F by one name, its cell made by the host and given back as the host's pointer to
+// it. A name defined twice is the host's panic ("flag redefined"), as is one that begins with `-` or holds `=`: preconditions, the
+// first on the state of F, that no declaration states, so the program defines each name once.
 //
-// Parse is a fold over os.Args[1:]. Each step reads one argument: `-name`, `--name`, `-name=v` or `--name=v` sets F(name)'s
-// cell, a bool's to true without a value, any other's to the parse of v or of the next argument; the fold stops at the first
-// argument that is no flag, at a lone `-`, or after `--`, which it consumes. What is left is Args, the suffix that was not read:
-// NArg its length, Arg(i) its element or "" past it (a total function, as Go's is). The command line's error handling is
-// ExitOnError: an unknown flag or a value that does not parse prints the usage on standard error and exits 2, and -h or -help
-// exits 0, so Parse returns only when every flag was read.
+// Parse is a fold over the arguments, os.Args[1:] for the package's own set. Each step reads one: `-name`, `--name`, `-name=v` or
+// `--name=v` sets F(name)'s cell, a bool's to true without a value, any other's to the parse of v or of the next argument; the fold
+// stops at the first argument that is no flag, at a lone `-`, or after `--`, which it consumes. What is left is Args, the suffix that
+// was not read: NArg its length, Arg(i) its element or "" past it (a total function, as Go's is).
+//
+// WHAT A FAILURE DOES is the set's ErrorHandling: ContinueOnError answers it, after the message and the usage are written to Output;
+// ExitOnError exits 2, or 0 for -h or -help where no such flag is defined; PanicOnError panics. The package's own set is
+// ExitOnError's, so its Parse returns only when every flag was read. ErrHelp is the answer to -h.
+//
+// SET(name, v) is one step of the fold without the arguments: F(name)'s cell to the parse of v, the flag counted as set. LOOKUP is F
+// itself, an Option, Go's nil its none. The package's functions are CommandLine's methods.
 //
 // THE CELL IS THE HOST'S. Int answers the host's pointer, an opaque name in the program (pointers-research §2.5): the program
 // never holds the memory, and reads it by IntValue, which is impure, as a read of state is, so program order places a read after
 // Parse where it is written after it (ADR 0010). Read before Parse it is the default. This is not §2.4's retained shape, a
-// program's own cell kept by the host until a later call (IntVar, BoolVar), which is not built.
+// program's own cell kept by the host until a later call (IntVar, BoolVar), which is not built. A Value is the cell with its type
+// forgotten: String its rendering now, Set its parse of a text.
 //
-// PURITY. Nothing here is pure: the definitions extend F, Parse writes the cells and Args, and the reads read what Parse wrote.
+// PURITY. A FlagSet's reads do nothing and are of the set as it is where they stand (ADR 0256): NArg, Args, Lookup and their kin are
+// pure, and Parse, Set, Init and SetOutput, which change it, are not. The package's own reads take no set, so nothing in such a
+// call says what it is of: they are not pure. A Flag's fields are fixed by its definition, and UnquoteUsage is a function of them.
+//
+// WHAT A SET KEEPS: Parse keeps the table of arguments it is given, and Args is a window onto it, for a FlagSet as Go has it.
 //
 // WHAT IS NOT DECLARED, and what stops it:
 //   - IntVar, BoolVar, StringVar and their kind: the program's cell retained by the host until Parse (pointers-research §2.4,
 //     not built).
-//   - Func, BoolFunc, Var and TextVar: a function or a Value the host keeps and calls at Parse (P4's kept).
-//   - FlagSet with ContinueOnError, whose Parse answers its error: the package-level set's ExitOnError is what a tool uses.
-//   - Float64, Uint64, Int64: when a program reads one (the language's float). Duration is the integer it is (time.oro).
+//   - Func, BoolFunc, Var and TextVar, and a program's Usage, assigned: a function or a Value the host keeps and calls at Parse (P4's kept).
+//   - Usage called: a variable that holds a function, which the check against the host reads as a variable alone. PrintDefaults is
+//     what the package's own writes after its first line.
+//   - Getter.Get: Go's any, which nothing here takes apart.
 module go/flag {
+    use result
     pub set BoolPtr = host "*bool"
     pub set IntPtr = host "*int"
+    pub set Int64Ptr = host "*int64"
+    pub set UintPtr = host "*uint"
+    pub set Uint64Ptr = host "*uint64"
+    pub set Float64Ptr = host "*float64"
     pub set StringPtr = host "*string"
     pub set DurationPtr = host "*time.Duration"
     pub set Flag = host "*flag.Flag"
+    pub set FlagSet = host "*flag.FlagSet"
+    pub set Value = host "flag.Value"
+    repr Flag niche host expr "%s == nil"
+
+    // what a failure of Parse does: Go's ErrorHandling is an int, held as the integer it is, and these three are all it names. A set
+    // made with another would read a wrong argument and go on, so the parameters ask for one of them
+    pub ContinueOnError ∈ set { 0 } = host "int(flag.ContinueOnError)" import "flag"
+    pub ExitOnError ∈ set { 1 } = host "int(flag.ExitOnError)" import "flag"
+    pub PanicOnError ∈ set { 2 } = host "int(flag.PanicOnError)" import "flag"
+
+    // the answer to -h and -help where neither is defined
+    pub fn ErrHelp() (error) pure { host expr "flag.ErrHelp" import "flag" }
 
     pub fn Bool(name ∈ bytestring, value ∈ Bool, usage ∈ bytestring) (BoolPtr) { host expr "flag.Bool(${name}, ${value}, ${usage})" import "flag" }
     pub fn Int(name ∈ bytestring, value ∈ Word, usage ∈ bytestring) (IntPtr) { host expr "flag.Int(${name}, ${value}, ${usage})" import "flag" }
+    pub fn Int64(name ∈ bytestring, value ∈ -2^63..2^63-1, usage ∈ bytestring) (Int64Ptr) {
+        host expr "flag.Int64(${name}, int64(${value}), ${usage})" import "flag"
+    }
+    pub fn Uint(name ∈ bytestring, value ∈ 0..2^64-1, usage ∈ bytestring) (UintPtr) {
+        host expr "flag.Uint(${name}, uint(${value}), ${usage})" import "flag"
+    }
+    pub fn Uint64(name ∈ bytestring, value ∈ 0..2^64-1, usage ∈ bytestring) (Uint64Ptr) {
+        host expr "flag.Uint64(${name}, uint64(${value}), ${usage})" import "flag"
+    }
+    pub fn Float64(name ∈ bytestring, value ∈ F64, usage ∈ bytestring) (Float64Ptr) {
+        host expr "flag.Float64(${name}, ${value}, ${usage})" import "flag"
+    }
     pub fn String(name ∈ bytestring, value ∈ bytestring, usage ∈ bytestring) (StringPtr) { host expr "flag.String(${name}, ${value}, ${usage})" import "flag" }
     // a duration is the integer of nanoseconds it is (`type Duration int64`, time.oro), as the command line writes it: "1m30s"
     pub fn Duration(name ∈ bytestring, value ∈ -2^63..2^63-1, usage ∈ bytestring) (DurationPtr) {
@@ -54,20 +93,101 @@ module go/flag {
     // a cell's value, read where the program reads it
     pub fn BoolValue(p ∈ BoolPtr) (Bool) { host expr "*${p}" }
     pub fn IntValue(p ∈ IntPtr) (Word) { host expr "*${p}" }
+    pub fn Int64Value(p ∈ Int64Ptr) (-2^63..2^63-1) { host expr "*${p}" }
+    pub fn UintValue(p ∈ UintPtr) (0..2^64-1) { host expr "uint64(*${p})" }
+    pub fn Uint64Value(p ∈ Uint64Ptr) (0..2^64-1) { host expr "*${p}" }
+    pub fn Float64Value(p ∈ Float64Ptr) (F64) { host expr "*${p}" }
     pub fn StringValue(p ∈ StringPtr) (bytestring) { host expr "*${p}" }
     pub fn DurationValue(p ∈ DurationPtr) (-2^63..2^63-1) { host expr "int64(*${p})" }
 
-    // the usage message on standard error, the command line's own
+    // the usage message on the command line's output, standard error where SetOutput gave no other
     pub fn PrintDefaults() () { host stmt "flag.PrintDefaults()" import "flag" }
+
+    // one flag by its name: its parse of a text, and the flag itself, none where none is defined
+    pub fn Set(name ∈ bytestring, value ∈ bytestring) (result.Result((), error)) { host expr "flag.Set(${name}, ${value})" import "flag" }
+    pub fn Lookup(name ∈ bytestring) (Option(Flag)) { host expr "flag.Lookup(${name})" import "flag" }
+    // a flag's usage with the name its text gives between back quotes, or its type's, "" for a bool's
+    pub fn UnquoteUsage(f ∈ Flag) (bytestring × bytestring) pure { host expr "flag.UnquoteUsage(${f})" import "flag" }
 
     // "Visit visits the command-line flags in lexicographical order, calling fn for each. It visits only those flags that
     // have been set"; VisitAll every one
-    pub fn Visit(f ∈ fn(x ∈ Flag) () ordered) (Any) { host stmt "flag.Visit(${f})" import "flag" }
-    pub fn VisitAll(f ∈ fn(x ∈ Flag) () ordered) (Any) { host stmt "flag.VisitAll(${f})" import "flag" }
+    pub set Visitor = fn(x ∈ Flag) () ordered
+    pub fn Visit(f ∈ Visitor) (Any) { host stmt "flag.Visit(${f})" import "flag" }
+    pub fn VisitAll(f ∈ Visitor) (Any) { host stmt "flag.VisitAll(${f})" import "flag" }
+
+    // the package's own set, a constant, whose state is what changes; and a new one, empty: the name is what its usage says first
+    pub fn CommandLine() (FlagSet) pure { host expr "flag.CommandLine" import "flag" }
+    pub fn NewFlagSet(name ∈ bytestring, errorHandling ∈ 0..2) (FlagSet) {
+        host expr "flag.NewFlagSet(${name}, flag.ErrorHandling(${errorHandling}))" import "flag"
+    }
 
     module Flag {
         pub fn Name(self ∈ Flag) (bytestring) pure { host expr "${self}.Name" import "flag" }
         pub fn Usage(self ∈ Flag) (bytestring) pure { host expr "${self}.Usage" import "flag" }
         pub fn DefValue(self ∈ Flag) (bytestring) pure { host expr "${self}.DefValue" import "flag" }
+        // the cell, its type forgotten: what the flag holds now is String of it
+        pub fn Value(self ∈ Flag) (`go/flag`.Value) pure { host expr "${self}.Value" import "flag" }
+    }
+    module Value {
+        use result
+        pub fn String(self ∈ `go/flag`.Value) (bytestring) pure { host expr "${self}.String()" }
+        pub fn Set(self ∈ `go/flag`.Value, s ∈ bytestring) (result.Result((), error)) { host expr "${self}.Set(${s})" }
+    }
+
+    // A SET OF ITS OWN: the package's functions are these, of CommandLine
+    module FlagSet {
+        use result
+        pub fn Bool(self ∈ FlagSet, name ∈ bytestring, value ∈ Bool, usage ∈ bytestring) (BoolPtr) {
+            host expr "${self}.Bool(${name}, ${value}, ${usage})" import "flag"
+        }
+        pub fn Int(self ∈ FlagSet, name ∈ bytestring, value ∈ Word, usage ∈ bytestring) (IntPtr) {
+            host expr "${self}.Int(${name}, ${value}, ${usage})" import "flag"
+        }
+        pub fn Int64(self ∈ FlagSet, name ∈ bytestring, value ∈ -2^63..2^63-1, usage ∈ bytestring) (Int64Ptr) {
+            host expr "${self}.Int64(${name}, int64(${value}), ${usage})" import "flag"
+        }
+        pub fn Uint(self ∈ FlagSet, name ∈ bytestring, value ∈ 0..2^64-1, usage ∈ bytestring) (UintPtr) {
+            host expr "${self}.Uint(${name}, uint(${value}), ${usage})" import "flag"
+        }
+        pub fn Uint64(self ∈ FlagSet, name ∈ bytestring, value ∈ 0..2^64-1, usage ∈ bytestring) (Uint64Ptr) {
+            host expr "${self}.Uint64(${name}, uint64(${value}), ${usage})" import "flag"
+        }
+        pub fn Float64(self ∈ FlagSet, name ∈ bytestring, value ∈ F64, usage ∈ bytestring) (Float64Ptr) {
+            host expr "${self}.Float64(${name}, ${value}, ${usage})" import "flag"
+        }
+        pub fn String(self ∈ FlagSet, name ∈ bytestring, value ∈ bytestring, usage ∈ bytestring) (StringPtr) {
+            host expr "${self}.String(${name}, ${value}, ${usage})" import "flag"
+        }
+        pub fn Duration(self ∈ FlagSet, name ∈ bytestring, value ∈ -2^63..2^63-1, usage ∈ bytestring) (DurationPtr) {
+            host expr "${self}.Duration(${name}, time.Duration(${value}), ${usage})" import "flag" "time"
+        }
+
+        // the fold, over a table the set keeps and does not write
+        pub fn Parse(self ∈ FlagSet, arguments ∈ Array(bytestring)) (result.Result((), error)) ensure arguments' == arguments {
+            host expr "${self}.Parse(${arguments})" import "flag"
+        }
+        pub fn Parsed(self ∈ FlagSet) (Bool) pure { host expr "${self}.Parsed()" import "flag" }
+        // a window onto the table Parse was given
+        pub fn Args(self ∈ FlagSet) (Array(bytestring)) pure { host expr "${self}.Args()" import "flag" }
+        pub fn NArg(self ∈ FlagSet) (0..2^63-1) pure { host expr "${self}.NArg()" import "flag" }
+        pub fn Arg(self ∈ FlagSet, i ∈ Word) (bytestring) pure { host expr "${self}.Arg(${i})" import "flag" }
+        pub fn NFlag(self ∈ FlagSet) (0..2^63-1) pure { host expr "${self}.NFlag()" import "flag" }
+
+        pub fn Set(self ∈ FlagSet, name ∈ bytestring, value ∈ bytestring) (result.Result((), error)) {
+            host expr "${self}.Set(${name}, ${value})" import "flag"
+        }
+        pub fn Lookup(self ∈ FlagSet, name ∈ bytestring) (Option(Flag)) pure { host expr "${self}.Lookup(${name})" import "flag" }
+        pub fn Visit(self ∈ FlagSet, f ∈ Visitor) (Any) { host stmt "${self}.Visit(${f})" import "flag" }
+        pub fn VisitAll(self ∈ FlagSet, f ∈ Visitor) (Any) { host stmt "${self}.VisitAll(${f})" import "flag" }
+
+        // the set's name and what a failure does, which Init writes, and where messages go, which SetOutput writes
+        pub fn Init(self ∈ FlagSet, name ∈ bytestring, errorHandling ∈ 0..2) (FlagSet) {
+            host stmt "${self}.Init(${name}, flag.ErrorHandling(${errorHandling}))" import "flag"
+        }
+        pub fn Name(self ∈ FlagSet) (bytestring) pure { host expr "${self}.Name()" import "flag" }
+        pub fn ErrorHandling(self ∈ FlagSet) (0..2) pure { host expr "int(${self}.ErrorHandling())" import "flag" }
+        pub fn Output(self ∈ FlagSet) (`go/io`.Writer) pure { host expr "${self}.Output()" import "flag" }
+        pub fn SetOutput(self ∈ FlagSet, output ∈ `go/io`.Writer) (FlagSet) { host stmt "${self}.SetOutput(${output})" import "flag" }
+        pub fn PrintDefaults(self ∈ FlagSet) (FlagSet) { host stmt "${self}.PrintDefaults()" import "flag" }
     }
 }

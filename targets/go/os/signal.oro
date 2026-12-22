@@ -1,0 +1,24 @@
+// os/signal, DECLARED BY HAND, PROGRAM FIRST (examples/os/every.oro). Read off src/os/signal in the Go 1.27 toolchain.
+//
+// THE ALGEBRA. A process has a DISPOSITION for each signal, one of three: the default (an interrupt ends the process), ignored, and notified.
+// Ignore(s) sets s ignored and Reset(s) the default, each idempotent, each over every signal where it is given none; Ignored reads it.
+// NOTIFYCONTEXT makes the arrival of a signal an element of a context: the context is cancelled at the first of its signals, or when its
+// parent is or its stop function is called, and stop gives the signals back their disposition. So a program of one thread of control asks
+// between two pieces of work whether it was interrupted (Context.Err), or gives the context to the calls that wait.
+//
+// ON WINDOWS an interrupt is Ctrl-C and Ctrl-Break, and Ignored and NotifyContext see no other signal sent by a process.
+//
+// NONE IS PURE: each reads or sets what the process does.
+//
+// WHAT IS NOT DECLARED, and what stops it: Notify and Stop, which take a channel (concurrency-research, not built). NotifyContext says that a
+// signal came and, by context's Cause, which.
+module go/os/signal {
+    pub fn Ignore(sig ∈ Array(`go/os`.Signal)) (Any) variadic ensure sig' == sig { host stmt "signal.Ignore(${sig}...)" import "os/signal" }
+    pub fn Reset(sig ∈ Array(`go/os`.Signal)) (Any) variadic ensure sig' == sig { host stmt "signal.Reset(${sig}...)" import "os/signal" }
+    pub fn Ignored(sig ∈ `go/os`.Signal) (Bool) { host expr "signal.Ignored(${sig})" import "os/signal" }
+    // the context, and its stop, which a program calls when it no longer asks
+    pub fn NotifyContext(parent ∈ `go/context`.Context, signals ∈ Array(`go/os`.Signal)) (`go/context`.Context × `go/context`.CancelFunc) variadic
+            ensure signals' == signals {
+        host expr "signal.NotifyContext(${parent}, ${signals}...)" import "os/signal"
+    }
+}

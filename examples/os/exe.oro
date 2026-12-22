@@ -1,0 +1,190 @@
+// exe FILE [ADDRESS]: what an object file is, one of ELF, PE, Mach-O and Plan 9's: its format, its processor, its sections and their sizes, and the
+// libraries it asks for. With an address, the line of source its code came from: by DWARF, what a C compiler leaves, and by Go's own table,
+// what Go's linker leaves in a PE file. Status 0, 1 where the address has no line, 2 where the file is none of the four.
+//
+// Of targets/go/debug: each package opens a file as its own format or says it is not one, so the four are asked in turn.
+use go
+use go/debug/dwarf as dwarf
+use go/debug/dwarf/Data as Data
+use go/debug/dwarf/LineEntry as LineEntry
+use go/debug/dwarf/LineFile as LineFile
+use go/debug/dwarf/LineReader as LineReader
+use go/debug/dwarf/Reader as Reader
+use go/debug/elf as elf
+use go/debug/elf/File as ElfFile
+use go/debug/elf/Machine as ElfMachine
+use go/debug/elf/Section as ElfSection
+use go/debug/gosym as gosym
+use go/debug/gosym/Func as Func
+use go/debug/gosym/Sym as Sym
+use go/debug/gosym/Table as Table
+use go/debug/macho as macho
+use go/debug/macho/Cpu as Cpu
+use go/debug/macho/File as MachFile
+use go/debug/macho/Section as MachSection
+use go/debug/pe as pe
+use go/debug/pe/File as PeFile
+use go/debug/pe/OptionalHeader64 as Header64
+use go/debug/pe/Section as PeSection
+use go/debug/pe/Symbol as PeSymbol
+use go/debug/plan9obj as plan9obj
+use go/debug/plan9obj/File as PlanFile
+use go/debug/plan9obj/Section as PlanSection
+use go/fmt as fmt
+use go/os as gos
+use go/strconv as strconv
+use result
+
+fn say(msg, what) { ignore(fmt.Fprintln(gos.Stderr(), "exe:", msg, what)) }
+
+fn libraries(l) {
+    case l {
+        result.'err(e) -> fmt.Println("  no libraries read:", e)
+        result.'ok(t) -> loop i = 0 { i >= len(t) -> (); else -> { fmt.Println("  library", t[i]); again(i + 1) } }
+    }
+}
+
+// 0 where the line of pc is found and said, 1 where it is not
+fn line(data, pc) {
+    case data {
+        result.'err(e) -> { say("no DWARF:", e); 1 }
+        result.'ok(d) -> case Reader.SeekPC(Data.Reader(d), pc) {
+            result.'err(e) -> { say("the address:", e); 1 }
+            result.'ok(unit) -> case Data.LineReader(d, unit) {
+                result.'err(e) -> { say("the lines:", e); 1 }
+                result.'ok(found) -> case found {
+                    'none -> { say("the unit has no lines", ""); 1 }
+                    'some(lines) -> {
+                        row = LineEntry.zero()
+                        case LineReader.SeekPC(lines, pc, row) {
+                            result.'err(e) -> { say("the address:", e); 1 }
+                            result.'ok(u) -> {
+                                ignore(u)
+                                case LineEntry.File(row) { 'some(f) -> fmt.Println("dwarf", LineFile.Name(f), LineEntry.Line(row)); 'none -> fmt.Println("dwarf ?", LineEntry.Line(row)) }
+                                0
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+// the symbol of a name: its index in the table, or the table's length
+fn symbol(t, name) (r ∈ Nat) ensure r <= len(t) {
+    loop i = 0 { i >= len(t) -> len(t); go.`==`(PeSymbol.Name(t[i]), name) -> i; else -> again(i + 1) }
+}
+
+// Go's own table of lines, which its linker leaves between two symbols of one section
+fn goline(f, base, pc) {
+    syms = PeFile.Symbols(f)
+    secs = PeFile.Sections(f)
+    from = symbol(syms, "runtime.pclntab")
+    to = symbol(syms, "runtime.epclntab")
+    text = symbol(syms, "runtime.text")
+    if from < len(syms) && to < len(syms) && text < len(syms) {
+        s = PeSymbol.SectionNumber(syms[from])
+        x = PeSymbol.SectionNumber(syms[text])
+        if 1 <= s && s <= len(secs) && 1 <= x && x <= len(secs) {
+            case PeSection.Data(secs[s - 1]) {
+                result.'err(e) -> say("the table:", e)
+                result.'ok(b) -> {
+                    lo = PeSymbol.Value(syms[from])
+                    hi = PeSymbol.Value(syms[to])
+                    start = base + PeSection.VirtualAddress(secs[x - 1]) + PeSymbol.Value(syms[text])
+                    if lo <= hi && hi <= len(b) && start < 2^64 {
+                        case gosym.NewTable(array {}, gosym.NewLineTable(b[lo:hi], start)) {
+                            result.'err(e) -> say("the table:", e)
+                            result.'ok(t) -> {
+                                (file, n, f) = Table.PCToLine(t, pc)
+                                case f { 'some(g) -> fmt.Println("go", Sym.Name(Func.Sym(g)), file, n); 'none -> say("no Go function there", "") }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+fn asElf(f, pc) {
+    fmt.Println("elf", ElfMachine.String(ElfFile.Machine(f)))
+    t = ElfFile.Sections(f)
+    loop i = 0 { i >= len(t) -> (); else -> { fmt.Println("  section", ElfSection.Name(t[i]), ElfSection.Size(t[i])); again(i + 1) } }
+    libraries(ElfFile.ImportedLibraries(f))
+    s = case pc { 'some(a) -> line(ElfFile.DWARF(f), a); 'none -> 0 }
+    ignore(ElfFile.Close(f))
+    s
+}
+
+fn asPe(f, pc) {
+    fmt.Println("pe", if PeFile.Machine(f) == pe.`IMAGE_FILE_MACHINE_AMD64` { "amd64" } else if PeFile.Machine(f) == pe.`IMAGE_FILE_MACHINE_I386` { "386" } else { "another processor" })
+    t = PeFile.Sections(f)
+    loop i = 0 { i >= len(t) -> (); else -> { fmt.Println("  section", PeSection.Name(t[i]), PeSection.Size(t[i])); again(i + 1) } }
+    libraries(PeFile.ImportedSymbols(f))
+    s = case pc {
+        'none -> 0
+        'some(a) -> {
+            case go.as(go.Value, pe.OptionalHeader64)(PeFile.OptionalHeader(f)) { 'some(h) -> goline(f, Header64.ImageBase(h), a); 'none -> () }
+            line(PeFile.DWARF(f), a)
+        }
+    }
+    ignore(PeFile.Close(f))
+    s
+}
+
+fn asMacho(f, pc) {
+    fmt.Println("macho", Cpu.String(MachFile.Cpu(f)))
+    t = MachFile.Sections(f)
+    loop i = 0 { i >= len(t) -> (); else -> { fmt.Println("  section", MachSection.Name(t[i]), MachSection.Size(t[i])); again(i + 1) } }
+    libraries(MachFile.ImportedLibraries(f))
+    s = case pc { 'some(a) -> line(MachFile.DWARF(f), a); 'none -> 0 }
+    ignore(MachFile.Close(f))
+    s
+}
+
+fn asPlan(f) {
+    fmt.Println("plan9", PlanFile.PtrSize(f))
+    t = PlanFile.Sections(f)
+    loop i = 0 { i >= len(t) -> (); else -> { fmt.Println("  section", PlanSection.Name(t[i]), PlanSection.Size(t[i])); again(i + 1) } }
+    case PlanFile.Symbols(f) { result.'ok(y) -> fmt.Println("  symbols", len(y)); result.'err(e) -> fmt.Println("  no symbols:", e) }
+    ignore(PlanFile.Close(f))
+    0
+}
+
+fn asked(name, pc) {
+    case elf.Open(name) {
+        result.'ok(f) -> asElf(f, pc)
+        result.'err(e) -> {
+            ignore(e)
+            case pe.Open(name) {
+                result.'ok(f) -> asPe(f, pc)
+                result.'err(e) -> {
+                    ignore(e)
+                    case macho.Open(name) {
+                        result.'ok(f) -> asMacho(f, pc)
+                        result.'err(e) -> {
+                            ignore(e)
+                            case plan9obj.Open(name) {
+                                result.'ok(f) -> asPlan(f)
+                                result.'err(e) -> { say("no object file this program knows:", e); 2 }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+export fn main() {
+    av = gos.Args()
+    gos.Exit(if len(av) == 2 { asked(av[1], 'none) } else if len(av) == 3 {
+        (a, r) = strconv.ParseUint(av[2], 0, 64)
+        case r {
+            result.'ok(u) -> { ignore(u); asked(av[1], 'some(a)) }
+            result.'err(e) -> { say("the address:", e); 2 }
+        }
+    } else { say("usage: exe FILE [ADDRESS]", ""); 2 })
+}

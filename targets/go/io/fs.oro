@@ -57,9 +57,7 @@
 // SkipAll to stop, any other error to stop with it. Each is an Option at the
 // host's nil (ADR 0190 item 2): f̂ = s ∘ f ∘ r.
 //
-// WHAT IS NOT DECLARED, named rather than hidden: FileInfo.Sys (any); the FS interfaces' methods for a program-made FS (the host calls
-// the program's Open: cause B); the mode constants, which os.oro declares as
-// integers; File and its kin.
+// WHAT IS NOT DECLARED, named rather than hidden: a file system the PROGRAM makes, whose Open the host would call (cause B).
 module go/io/fs {
     pub set DirEntry = host "fs.DirEntry"
     pub set FileInfo = host "fs.FileInfo"
@@ -67,6 +65,13 @@ module go/io/fs {
     pub set FS = host "fs.FS"
     pub set PathError = host "*fs.PathError"
     pub set File = host "fs.File"
+    pub set GlobFS = host "fs.GlobFS"
+    pub set ReadDirFS = host "fs.ReadDirFS"
+    pub set ReadFileFS = host "fs.ReadFileFS"
+    pub set StatFS = host "fs.StatFS"
+    pub set SubFS = host "fs.SubFS"
+    pub set ReadLinkFS = host "fs.ReadLinkFS"
+    pub set ReadDirFile = host "fs.ReadDirFile"
     use result
     repr DirEntry niche host expr "%s == nil"
     repr FileInfo niche host expr "%s == nil"
@@ -136,6 +141,59 @@ module go/io/fs {
     }
     axiom File ⊆ `go/io`.Reader ∩ `go/io`.Closer
 
+    // THE FILE SYSTEMS THAT DO MORE. Each is an FS with one operation of its own, and the function above of the same name asks for it: ReadFile
+    // calls ReadFile where the FS has it and opens and reads where it has not, the same answer by a shorter way. A host's own FS is given to one
+    // of these by an axiom of its package (embed.FS).
+    module GlobFS {
+        use result
+        pub fn Open(self ∈ GlobFS, name ∈ bytestring) (result.Result(File, error)) { host expr "${self}.Open(${name})" }
+        pub fn Glob(self ∈ GlobFS, pattern ∈ bytestring) (r ∈ result.Result(Array(bytestring), error)) { host expr "${self}.Glob(${pattern})" }
+    }
+    module ReadDirFS {
+        use result
+        pub fn Open(self ∈ ReadDirFS, name ∈ bytestring) (result.Result(File, error)) { host expr "${self}.Open(${name})" }
+        pub fn ReadDir(self ∈ ReadDirFS, name ∈ bytestring) (r ∈ result.Result(Array(DirEntry), error)) { host expr "${self}.ReadDir(${name})" }
+    }
+    module ReadFileFS {
+        use result
+        pub fn Open(self ∈ ReadFileFS, name ∈ bytestring) (result.Result(File, error)) { host expr "${self}.Open(${name})" }
+        pub fn ReadFile(self ∈ ReadFileFS, name ∈ bytestring) (r ∈ result.Result(Array(0..255), error)) { host expr "${self}.ReadFile(${name})" }
+    }
+    module StatFS {
+        use result
+        pub fn Open(self ∈ StatFS, name ∈ bytestring) (result.Result(File, error)) { host expr "${self}.Open(${name})" }
+        pub fn Stat(self ∈ StatFS, name ∈ bytestring) (result.Result(FileInfo, error)) { host expr "${self}.Stat(${name})" }
+    }
+    module SubFS {
+        use result
+        pub fn Open(self ∈ SubFS, name ∈ bytestring) (result.Result(File, error)) { host expr "${self}.Open(${name})" }
+        pub fn Sub(self ∈ SubFS, dir ∈ bytestring) (result.Result(FS, error)) { host expr "${self}.Sub(${dir})" }
+    }
+    module ReadLinkFS {
+        use result
+        pub fn Open(self ∈ ReadLinkFS, name ∈ bytestring) (result.Result(File, error)) { host expr "${self}.Open(${name})" }
+        pub fn ReadLink(self ∈ ReadLinkFS, name ∈ bytestring) (result.Result(bytestring, error)) { host expr "${self}.ReadLink(${name})" }
+        pub fn Lstat(self ∈ ReadLinkFS, name ∈ bytestring) (result.Result(FileInfo, error)) { host expr "${self}.Lstat(${name})" }
+    }
+    module ReadDirFile {
+        use result
+        pub fn Read(self ∈ ReadDirFile, p ∈ Array(0..255) linear) (n ∈ 0..2^63-1, r ∈ result.Result((), error))
+                ensure n <= len(p') && len(p') == len(p) {
+            host expr "${self}.Read(${p})"
+        }
+        pub fn Stat(self ∈ ReadDirFile) (result.Result(FileInfo, error)) { host expr "${self}.Stat()" }
+        pub fn Close(self ∈ ReadDirFile) (result.Result((), error)) { host expr "${self}.Close()" }
+        // the next n entries, or all that are left where n <= 0
+        pub fn ReadDir(self ∈ ReadDirFile, n ∈ Word) (t ∈ Array(DirEntry), e ∈ result.Result((), error)) { host expr "${self}.ReadDir(${n})" }
+    }
+    axiom GlobFS ⊆ FS
+    axiom ReadDirFS ⊆ FS
+    axiom ReadFileFS ⊆ FS
+    axiom StatFS ⊆ FS
+    axiom SubFS ⊆ FS
+    axiom ReadLinkFS ⊆ FS
+    axiom ReadDirFile ⊆ File ∩ `go/io`.Reader ∩ `go/io`.Closer
+
     module PathError {
         pub fn Error(self ∈ PathError) (bytestring) pure { host expr "${self}.Error()" import "io/fs" }
         pub fn Timeout(self ∈ PathError) (Bool) pure { host expr "${self}.Timeout()" import "io/fs" }
@@ -152,6 +210,8 @@ module go/io/fs {
     }
 
     module FileInfo {
+        // what the file system said of it, in a box, or Go's nil
+        pub fn Sys(self ∈ FileInfo) (go.Value) pure { host expr "${self}.Sys()" }
         pub fn Name(self ∈ FileInfo) (bytestring) pure { host expr "${self}.Name()" }
         pub fn Size(self ∈ FileInfo) (int64) pure { host expr "${self}.Size()" }
         pub fn Mode(self ∈ FileInfo) (FileMode) pure { host expr "${self}.Mode()" }

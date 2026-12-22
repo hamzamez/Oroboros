@@ -95,6 +95,8 @@ module go/io {
     pub set ReadWriteCloser = host "io.ReadWriteCloser"
     pub set ReadWriteSeeker = host "io.ReadWriteSeeker"
     pub set WriteSeeker = host "io.WriteSeeker"
+    // nil where a host has none to give: a compressed section of debug/elf
+    repr ReaderAt niche host expr "%s == nil"
     pub set SectionReader = host "*io.SectionReader"
     pub set OffsetWriter = host "*io.OffsetWriter"
     pub set LimitedReader = host "*io.LimitedReader"

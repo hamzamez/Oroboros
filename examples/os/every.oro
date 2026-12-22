@@ -1,0 +1,77 @@
+// every [-n COUNT] INTERVAL COMMAND [ARG...]: runs the command, waits INTERVAL, and runs it again, until it has run COUNT times (without
+// end where COUNT is 0) or the person presses Ctrl-C or closes the console. The command writes where every does. Then every says how many runs there were and how
+// many failed. Its status is 0, 1 where a run failed, and 2 where the command could not be run at all.
+//
+// Of targets/go/os/signal.oro: an interrupt is an element of a context, which this program asks between two steps of its wait and gives to the
+// command, so that Ctrl-C ends the command too.
+use go
+use go/context as context
+use go/context/Context as Context
+use go/context/CancelFunc as CancelFunc
+use go/errors as errors
+use go/flag as flag
+use go/fmt as fmt
+use go/os as gos
+use go/os/exec as exec
+use go/os/exec/Cmd as Cmd
+use go/os/signal as signal
+use go/syscall as syscall
+use go/time as time
+use result
+
+STEP = 20000000
+
+fn say(msg, what) { ignore(fmt.Fprintln(gos.Stderr(), msg, what)) }
+
+fn over(ctx) { case Context.Err(ctx) { 'some(e) -> { ignore(e); true }; 'none -> false } }
+
+// waits d nanoseconds, or until ctx is over, asked every STEP
+fn wait(ctx, d) {
+    loop left = d {
+        left <= 0 || over(ctx) -> ()
+        else -> { time.Sleep(if left < STEP { left } else { STEP }); again(left - STEP) }
+    }
+}
+
+set Run = 'fine ∪ 'failed ∪ 'lost(error)
+
+fn once(ctx, command, args) {
+    cmd = exec.CommandContext(ctx, command, args...)
+    ignore(Cmd.SetStdout(cmd, gos.Stdout()))
+    ignore(Cmd.SetStderr(cmd, gos.Stderr()))
+    case Cmd.Run(cmd) {
+        result.'ok(u) -> { ignore(u); 'fine }
+        result.'err(e) -> case errors.AsType(exec.ExitError)(e) { 'some(x) -> { ignore(x); 'failed }; 'none -> 'lost(e) }
+    }
+}
+
+// (runs, those that failed, whether the command was found)
+fn runs(ctx, command, args, d ∈ Nat, count ∈ Nat) (Nat × Nat × Bool) {
+    loop n = 0, bad = 0 {
+        (count > 0 && n >= count) || over(ctx) -> (n, bad, true)
+        else -> case once(ctx, command, args) {
+            'lost(e) -> { say("every:", e); (n, bad, false) }
+            'fine -> { if count == 0 || n + 1 < count { wait(ctx, d) } else { () }; again(n + 1, bad) }
+            'failed -> { if count == 0 || n + 1 < count { wait(ctx, d) } else { () }; again(n + 1, bad + 1) }
+        }
+    }
+}
+
+export fn main() {
+    count = flag.Int("n", 0, "how many times to run it; 0 is without end")
+    flag.Parse()
+    av = flag.Args()
+    n = flag.IntValue(count)
+    gos.Exit(if len(av) < 2 || n < 0 { say("usage: every [-n COUNT] INTERVAL COMMAND [ARG...]", ""); 2 } else {
+        case time.ParseDuration(av[0]) {
+            result.'err(e) -> { say("every:", e); 2 }
+            result.'ok(d) -> if d < 0 { say("every: an interval is not below 0", ""); 2 } else {
+                (ctx, stop) = signal.NotifyContext(context.Background(), gos.Interrupt(), syscall.SignalOf(syscall.SIGTERM))
+                (n, bad, found) = runs(ctx, av[1], av[2:len(av)], d, n)
+                CancelFunc.call(stop)
+                fmt.Println(decimal(n), "runs,", decimal(bad), "failed")
+                if !found { 2 } else if bad > 0 { 1 } else { 0 }
+            }
+        }
+    })
+}

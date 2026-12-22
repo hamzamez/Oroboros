@@ -1,0 +1,59 @@
+// busy [-wait 5s] FROM TO: copies a file that another program may still hold open, as a log or a download is: while Windows answers that the file is
+// in use, it waits and asks again. Status 0, 1 where the file is still in use when the wait is over, 2 where it cannot be copied at all.
+//
+// Of targets/go/syscall.oro: os says that a file could not be opened, and only the system's own number says why.
+use go
+use go/errors as errors
+use go/flag as flag
+use go/fmt as fmt
+use go/io as io
+use go/os as gos
+use go/os/File as File
+use go/syscall as syscall
+use go/time as time
+use result
+
+// ERROR_SHARING_VIOLATION and ERROR_LOCK_VIOLATION, winerror.h's: Go's syscall names neither
+SHARING = 32
+LOCKED = 33
+STEP = 50000000
+
+fn say(msg, what) { ignore(fmt.Fprintln(gos.Stderr(), "busy:", msg, what)) }
+
+// whether e says that the file is in use
+fn used(e) {
+    case errors.AsType(syscall.Errno)(e) {
+        'some(n) -> syscall.ErrnoInt(n) == SHARING || syscall.ErrnoInt(n) == LOCKED
+        'none -> false
+    }
+}
+
+fn copied(f, to) {
+    case gos.Create(to) {
+        result.'err(e) -> { say("the copy:", e); 2 }
+        result.'ok(g) -> {
+            (n, r) = io.Copy(g, f)
+            s = case File.Close(g) { result.'ok(u) -> { ignore(u); 0 }; result.'err(e) -> { say("the copy:", e); 2 } }
+            case r {
+                result.'ok(u) -> { ignore(u); if s == 0 { fmt.Println("copied", n, "bytes") } else { () }; s }
+                result.'err(e) -> { say("copying:", e); 2 }
+            }
+        }
+    }
+}
+
+export fn main() {
+    wait = flag.Duration("wait", 5 * time.Second, "how long to wait for the file")
+    flag.Parse()
+    av = flag.Args()
+    gos.Exit(if len(av) != 2 { say("usage: busy [-wait 5s] FROM TO", ""); 2 } else {
+        loop left = flag.DurationValue(wait) {
+            else -> case gos.Open(av[0]) {
+                result.'ok(f) -> { s = copied(f, av[1]); ignore(File.Close(f)); s }
+                result.'err(e) -> if !used(e) { say("cannot open it:", e); 2 }
+                    else if left <= 0 { say("still in use:", av[0]); 1 }
+                    else { time.Sleep(STEP); again(left - STEP) }
+            }
+        }
+    })
+}

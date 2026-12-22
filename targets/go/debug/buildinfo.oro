@@ -1,0 +1,13 @@
+// debug/buildinfo, DECLARED BY HAND, PROGRAM FIRST (examples/os/built.oro). Read off src/debug/buildinfo in the Go 1.27 toolchain.
+//
+// THE ALGEBRA. A partial map from a file to what Go's linker wrote in it of its making, runtime/debug's BuildInfo: the toolchain, the main package,
+// the modules with their versions and sums, and the settings, a relation from a key to a value. It is defined on what Go built, in ELF, PE,
+// Mach-O, Plan 9 and XCOFF, and an error elsewhere: "unrecognized file format", or "not a Go executable". The program's own is runtime/debug's
+// ReadBuildInfo, the same record.
+module go/debug/buildinfo {
+    use result
+    // GO'S ALIAS, one type by two names
+    pub set BuildInfo = `go/runtime/debug`.BuildInfo
+    pub fn Read(r ∈ `go/io`.ReaderAt) (result.Result(BuildInfo, error)) { host expr "buildinfo.Read(${r})" import "debug/buildinfo" }
+    pub fn ReadFile(name ∈ bytestring) (result.Result(BuildInfo, error)) { host expr "buildinfo.ReadFile(${name})" import "debug/buildinfo" }
+}

@@ -6,11 +6,16 @@
 // sum whose error names the key it lacked (UnknownUserError and its kin);
 // Current is the user the process runs as. GROUPIDS is the user's groups, a sum.
 // A User is (Uid, Gid, Username, Name, HomeDir), read as projections; none is
-// pure: each reads the system.
+// pure: each reads the system. The four errors say which key had no account, three a name or an id as text and UnknownUserIdError an
+// integer, which Windows never gives; errors.AsType takes one out of an error.
 module go/os/user {
     use result
     pub set User = host "*user.User"
     pub set Group = host "*user.Group"
+    pub set UnknownUserError = host "user.UnknownUserError"
+    pub set UnknownUserIdError = host "user.UnknownUserIdError"
+    pub set UnknownGroupError = host "user.UnknownGroupError"
+    pub set UnknownGroupIdError = host "user.UnknownGroupIdError"
 
     pub fn Current() (result.Result(User, error)) { host expr "user.Current()" import "os/user" }
     pub fn Lookup(username ∈ bytestring) (result.Result(User, error)) { host expr "user.Lookup(${username})" import "os/user" }
@@ -26,6 +31,18 @@ module go/os/user {
         pub fn Username(self ∈ User) (bytestring) pure { host expr "${self}.Username" import "os/user" }
         pub fn Name(self ∈ User) (bytestring) pure { host expr "${self}.Name" import "os/user" }
         pub fn HomeDir(self ∈ User) (bytestring) pure { host expr "${self}.HomeDir" import "os/user" }
+    }
+    module UnknownUserError {
+        pub fn Error(self ∈ UnknownUserError) (bytestring) pure { host expr "${self}.Error()" import "os/user" }
+    }
+    module UnknownUserIdError {
+        pub fn Error(self ∈ UnknownUserIdError) (bytestring) pure { host expr "${self}.Error()" import "os/user" }
+    }
+    module UnknownGroupError {
+        pub fn Error(self ∈ UnknownGroupError) (bytestring) pure { host expr "${self}.Error()" import "os/user" }
+    }
+    module UnknownGroupIdError {
+        pub fn Error(self ∈ UnknownGroupIdError) (bytestring) pure { host expr "${self}.Error()" import "os/user" }
     }
     module Group {
         pub fn Gid(self ∈ Group) (bytestring) pure { host expr "${self}.Gid" import "os/user" }

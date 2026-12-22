@@ -1,0 +1,121 @@
+// hours: A TIME SHEET.
+//
+//   hours -file SHEET add -for 1h30m [-on 2026-12-22] PROJECT     one line more
+//   hours -file SHEET sum [-since DATE] [-project P] [-l]         the time of the lines asked for, -l each of them first
+//
+// A PROGRAM THAT NEEDS A PACKAGE: Go's flag, its FlagSet (targets/go/flag.oro). A command line with commands is a sum: the flags before
+// the command are one set, and each command has a set of its own, read from what the first left. Parse with ContinueOnError ANSWERS its
+// failure, where the package's own exits, so the program says which command was asked and gives its own status: 2 for a line it cannot
+// read, 0 for -h, which is no failure of the program's.
+//
+// THE SHEET is a word of lines DATE DURATION PROJECT, and `sum` its image in (ℤ, +), a duration being an integer of nanoseconds: a
+// homomorphism, so the sum of two sheets put end to end is the sum of their sums. It is an integer of any size, and no sheet is too long.
+// A DATE is written year first, so the order of dates is the order of their texts, and -since compares texts.
+use go
+use go/os as gos
+use go/os/File
+use go/bufio
+use go/bufio/Scanner
+use go/flag
+use go/flag/FlagSet
+use go/flag/Flag
+use go/strings
+use go/time
+use go/time/Time
+use go/time/Duration
+use go/fmt
+use result
+
+fn say(msg, what) { ignore(fmt.Fprintln(gos.Stderr(), "hours:", msg, what)) }
+
+// the time d as hours and minutes, seconds dropped
+fn clock(d ∈ Nat) { decimal(d / time.Hour) ++ "h" ++ decimal(d mod time.Hour / time.Minute) ++ "m" }
+
+fn is_date(s) { case time.Parse(time.DateOnly(), s) { result.'ok(t) -> true; result.'err(e) -> { ignore(e); false } } }
+
+// the sheet's line for a project, at its end
+fn write(sheet, on, d, project) {
+    case gos.OpenFile(sheet, gos.`O_APPEND`() | gos.`O_CREATE`() | gos.`O_WRONLY`, 0x1A4) {
+        result.'err(e) -> { say("the sheet:", e); 1 }
+        result.'ok(f) -> {
+            (n, r) = File.WriteString(f, fmt.Sprintf("%s %s %s\n", on, Duration.String(d), project))
+            closed = File.Close(f)
+            case r {
+                result.'err(e) -> { ignore(closed); say("the sheet:", e); 1 }
+                result.'ok(u) -> case closed { result.'err(e) -> { say("the sheet:", e); 1 }; result.'ok(u) -> 0 }
+            }
+        }
+    }
+}
+
+// what a command does with a line it could not read
+fn refused(e) { if go.`==`(e, flag.ErrHelp()) { 0 } else { 2 } }
+
+fn add(sheet, args) {
+    fs = flag.NewFlagSet("hours add", flag.ContinueOnError)
+    d = FlagSet.Duration(fs, "for", 0, "how long, as 1h30m")
+    on = FlagSet.String(fs, "on", go.text(Time.Format(time.Now(), time.DateOnly())), "the day")
+    case FlagSet.Parse(fs, args) {
+        result.'err(e) -> refused(e)
+        result.'ok(u) ->
+            if FlagSet.NArg(fs) != 1 { say("add: one project is asked for, not", FlagSet.NArg(fs)); 2 }
+            else if flag.DurationValue(d) <= 0 { say("add: how long?", "-for 1h30m"); 2 }
+            else if !is_date(flag.StringValue(on)) { say("add: no date:", flag.StringValue(on)); 2 }
+            else { write(sheet, flag.StringValue(on), flag.DurationValue(d), FlagSet.Arg(fs, 0)) }
+    }
+}
+
+// the sum of the lines asked for, and the number of the first that is none, or 0
+fn counted(in, since, p, long) (Nat × Nat) {
+    loop total = 0, k = 1 {
+        !Scanner.Scan(in) -> (total, 0)
+        else -> {
+            w = strings.SplitN(Scanner.Text(in), " ", 3)
+            if len(w) != 3 { (total, k) } else {
+                case time.ParseDuration(w[1]) {
+                    result.'err(e) -> { ignore(e); (total, k) }
+                    result.'ok(d) -> if d < 0 { (total, k) } else {
+                        if strings.Compare(w[0], since) >= 0 && (go.`==`(p, "") || go.`==`(p, w[2])) {
+                            if long { ignore(fmt.Println(w[0], clock(d), w[2])) }
+                            again(total + d, k + 1)
+                        } else { again(total, k + 1) }
+                    }
+                }
+            }
+        }
+    }
+}
+
+fn sum(sheet, args) {
+    fs = flag.NewFlagSet("hours sum", flag.ContinueOnError)
+    since = FlagSet.String(fs, "since", "", "the first day counted")
+    project = FlagSet.String(fs, "project", "", "one project alone")
+    long = FlagSet.Bool(fs, "l", false, "each line counted too")
+    case FlagSet.Parse(fs, args) {
+        result.'err(e) -> refused(e)
+        result.'ok(u) -> case gos.Open(sheet) {
+            result.'err(e) -> { say("the sheet:", e); 1 }
+            result.'ok(f) -> {
+                in = bufio.NewScanner(f)
+                (total, bad) = counted(in, flag.StringValue(since), flag.StringValue(project), flag.BoolValue(long))
+                ignore(File.Close(f))
+                if bad > 0 { say("the sheet is not one at line", decimal(bad)); 1 } else {
+                    case Scanner.Err(in) {
+                        result.'err(e) -> { say("the sheet:", e); 1 }
+                        result.'ok(u) -> { ignore(fmt.Println(clock(total))); 0 }
+                    }
+                }
+            }
+        }
+    }
+}
+
+export fn main() {
+    sheet = flag.String("file", "hours.txt", "the sheet")
+    flag.Parse()
+    args = flag.Args()
+    gos.Exit(if len(args) == 0 { say("a command is asked for:", "add or sum"); 2 }
+        else if go.`==`(args[0], "add") { add(flag.StringValue(sheet), args[1:len(args)]) }
+        else if go.`==`(args[0], "sum") { sum(flag.StringValue(sheet), args[1:len(args)]) }
+        else { say("no command", args[0]); 2 })
+}

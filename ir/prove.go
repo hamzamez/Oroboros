@@ -1315,6 +1315,9 @@ func (x *prover) read(t V, i presburger.Lin) presburger.Lin {
 	defer func() { x.vars[n].home = x.home[t] }() // what its elements are is known where it is
 	return x.compound(n, []presburger.Lin{i}, func(l presburger.Lin) []*presburger.Formula {
 		var out []*presburger.Formula
+		if isBits(x.f.Types[t]) {
+			return []*presburger.Formula{presburger.Ge(l), presburger.Ge(presburger.Const(1).Add(l, -1))}
+		}
 		if e := x.fact(t); e.hasEl && !e.el.bot {
 			out = append(out, boundsOf(e.el, l)...)
 		}
@@ -1443,7 +1446,7 @@ func (x *prover) truth(v V, depth int) *presburger.Formula {
 				return presburger.Prop("s" + s.Name + "(" + x.names(s.Args) + ")")
 			}
 		case OIndex:
-			return presburger.Prop(fmt.Sprintf("e%d[%s]", x.rep(s.Args[0]), x.lin(s.Args[1])))
+			return x.bitAt(s.Args[0], x.lin(s.Args[1]))
 		}
 	}
 	if n := x.congruent(v); n != "" {
@@ -1451,6 +1454,25 @@ func (x *prover) truth(v V, depth int) *presburger.Formula {
 	}
 	return presburger.Prop(fmt.Sprintf("b%d", v))
 }
+
+// A TABLE OF TRUTH VALUES IS ONE OF 0 AND 1, its characteristic function: t[i] is t(i) ≥ 1, a read as a number's is. Named by its text, a truth value read was no read, so no
+// ∀ was asked at its index and no two indices that are equal gave one value: `var b := array { k < 3 : … }` was not known equal to its rule (truthtable-2026-12-22).
+// PlantTruthReadOpaque.
+func (x *prover) bitAt(t V, i presburger.Lin) *presburger.Formula {
+	if PlantTruthReadOpaque || !isBits(x.f.Types[x.rep(t)]) {
+		return presburger.Prop(fmt.Sprintf("e%d[%s]", x.rep(t), i))
+	}
+	return presburger.Ge(x.read(t, i).Add(presburger.Const(1), -1))
+}
+
+// PlantTruthReadOpaque names a truth value read from a table by its text, as before (TestATableOfTruthValuesIsRead).
+var PlantTruthReadOpaque bool
+
+// PlantTruthOfAnyIndex says a rule's truth value at its own index of whichever is read, so any two are one (TestTheSearchFindsAFalseClaim).
+var PlantTruthOfAnyIndex bool
+
+// isBits is whether a type is a table's of truth values.
+func isBits(t string) bool { return isTable(t) && elemOf(t) == "bool" }
 
 func relName(o Op) string {
 	return map[Op]string{OEq: "eq", ONe: "ne", OLt: "lt", OLe: "le", OGt: "gt", OGe: "ge"}[o]
@@ -2644,7 +2666,7 @@ func (x *prover) boolOf(e *Expr, args []V, env map[string]presburger.Lin) *presb
 	case EAt:
 		if e.L.K == EArg {
 			if cs := x.term(e.R, args, env); len(cs) == 1 {
-				return presburger.Prop(fmt.Sprintf("e%d[%s]", x.rep(args[e.L.I]), cs[0].l))
+				return x.bitAt(args[e.L.I], cs[0].l)
 			}
 		}
 	case EIte:

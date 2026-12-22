@@ -127,10 +127,9 @@ By dependence, a wrong answer first (none known). What a call may do with memory
 1. **A large program's compile**: each call's body is copied and decided again, so memory and time follow the copies and not the source (48 lines, 63,495 lines of IR; a real tool of 156 KB, 4.4 GB and 2 min 38 s for a small change). What was quadratic is gone ([bigcompile](gauntlet/results/bigcompile-2026-12-22.md)); a function decided once under its header, copied where
    that is not enough, its verdict kept on disk, is [modular-research](docs/modular-research.md)'s, whose §6 waits for hamza.
 2. **A function the host keeps beyond the call**: researched ([kept-research](docs/kept-research.md)), its §8 and concurrency's six questions waiting for hamza; its first step, `kept` on Go, is built ([gokept](gauntlet/results/gokept-2026-12-22.md)); the wall most of Go's packages share ([stdmerge](gauntlet/results/stdmerge-2026-12-22.md)).
-3. **A table of truth values held as one of 0 and 1**, so that what is known of a read is known of its reads ([fillrule](gauntlet/results/fillrule-2026-12-22.md)).
-4. **A program over 250 lines on Go's packages.**
-5. **The five slow tests that share a process's state** ([slowtests](gauntlet/results/slowtests-2026-12-22.md)), and the bugs stdmerge lists.
-6. **The book's findings** as they come, and a refusal that says a `Result` is "a tuple of 3" ([waits](gauntlet/results/waits-2026-12-22.md)).
+3. **A program over 250 lines on Go's packages.**
+4. **The five slow tests that share a process's state** ([slowtests](gauntlet/results/slowtests-2026-12-22.md)), and the bugs stdmerge lists.
+5. **The book's findings** as they come, and a refusal that says a `Result` is "a tuple of 3" ([waits](gauntlet/results/waits-2026-12-22.md)).
 
 **The plan after it begins with concurrency** (hamza, 2026-12-22; ADR 0081): it rests on item 2, since a goroutine is a function the host keeps; a type whose objects never change, which processes may share, is said there, where it is first of use ([persistent](gauntlet/results/persistent-2026-12-22.md)). Its first program is a web server with a shared counter; its six questions are in item 2's document.
 

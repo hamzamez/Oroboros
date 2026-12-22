@@ -717,27 +717,36 @@ func (q *query) defined(r *read) {
 		return
 	}
 	eq := func(l presburger.Lin) *presburger.Formula { return presburger.EqF(v.Add(l, -1)) }
+	bits := isBits(x.f.Types[r.t]) && !PlantTruthReadOpaque
+	holds := func(a V) bool { return isZ(x.f.Types[a]) || bits && x.f.Types[a] == "bool" }
+	// is says the element is the value a: a number's equation, and for a truth value that it is 1 where a is true
+	is := func(a V) *presburger.Formula {
+		if isZ(x.f.Types[a]) {
+			return eq(x.lin(a))
+		}
+		return presburger.Iff(presburger.Ge(v.Add(presburger.Const(1), -1)), x.truthOf(a))
+	}
 	switch s.Op {
 	case OSet:
 		if x.f.spared[s] {
 			say(eq(x.read(s.Args[0], r.i)))
 			return
 		}
-		if !isZ(x.f.Types[s.Args[2]]) {
+		if !holds(s.Args[2]) {
 			return
 		}
 		j := x.lin(s.Args[1])
 		d := r.i.Add(j, -1)
 		if n, ok := number(d); ok {
 			if n.Sign() == 0 {
-				say(eq(x.lin(s.Args[2])))
+				say(is(s.Args[2]))
 				return
 			}
 			// every store of the chain is then a constant away from i: the one at i, or none, is known now, not a round a store
 			if chain, below := x.storeChain(s); len(chain) > 1 && !PlantStoresOneAtATime {
 				for _, c := range chain[1:] {
 					if m, ok := number(r.i.Add(x.lin(c.Args[1]), -1)); ok && m.Sign() == 0 {
-						say(eq(x.lin(c.Args[2])))
+						say(is(c.Args[2]))
 						return
 					}
 				}
@@ -756,7 +765,7 @@ func (q *query) defined(r *read) {
 			var cases, none []*presburger.Formula
 			for _, c := range chain {
 				at := presburger.EqF(r.i.Add(x.lin(c.Args[1]), -1))
-				cases = append(cases, presburger.And(at, eq(x.lin(c.Args[2]))))
+				cases = append(cases, presburger.And(at, is(c.Args[2])))
 				none = append(none, presburger.Not(at))
 			}
 			cases = append(cases, presburger.And(append(none, eq(x.read(below, r.i)))...))
@@ -764,10 +773,21 @@ func (q *query) defined(r *read) {
 			return
 		}
 		at := presburger.EqF(d)
-		say(presburger.Or(presburger.And(at, eq(x.lin(s.Args[2]))), presburger.And(presburger.Not(at), eq(x.read(s.Args[0], r.i)))))
+		say(presburger.Or(presburger.And(at, is(s.Args[2])), presburger.And(presburger.Not(at), eq(x.read(s.Args[0], r.i)))))
 	case OTabulate:
 		b := s.Sub[0]
-		if b.T != TYield || len(b.Args) != 1 || !isZ(x.f.Types[b.Args[0]]) {
+		if b.T != TYield || len(b.Args) != 1 || !holds(b.Args[0]) {
+			return
+		}
+		if !isZ(x.f.Types[b.Args[0]]) {
+			f, ok := x.truthOf(b.Args[0]).Terms(func(l presburger.Lin) (presburger.Lin, bool) { return x.instance(l, b, r.i) })
+			if PlantTruthOfAnyIndex {
+				f, ok = x.truthOf(b.Args[0]), true
+			}
+			if ok {
+				out := presburger.Or(presburger.Ge(r.i.Scale(-1).Add(presburger.Const(1), -1)), presburger.Ge(r.i.Add(x.lin(s.Args[0]), -1)))
+				say(presburger.Or(out, presburger.Iff(presburger.Ge(v.Add(presburger.Const(1), -1)), f)))
+			}
 			return
 		}
 		x.made = &[]madeAt{}
@@ -790,12 +810,12 @@ func (q *query) defined(r *read) {
 	case ONew, OZero:
 		say(eq(presburger.Const(0)))
 	case OArray:
-		if len(s.Args) == 0 || len(s.Args) > 32 || !isZ(x.f.Types[s.Args[0]]) {
+		if len(s.Args) == 0 || len(s.Args) > 32 || !holds(s.Args[0]) {
 			return
 		}
 		var ds []*presburger.Formula
 		for k, a := range s.Args {
-			ds = append(ds, presburger.And(presburger.EqF(r.i.Add(presburger.Const(int64(k)), -1)), eq(x.lin(a))))
+			ds = append(ds, presburger.And(presburger.EqF(r.i.Add(presburger.Const(int64(k)), -1)), is(a)))
 		}
 		out := presburger.Or(presburger.Ge(r.i.Scale(-1).Add(presburger.Const(1), -1)), presburger.Ge(r.i.Add(presburger.Const(int64(len(s.Args))), -1)))
 		say(presburger.Or(append(ds, out)...))

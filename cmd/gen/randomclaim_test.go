@@ -50,7 +50,12 @@ func TestNoFalseClaimIsProven(t *testing.T) {
 	_, ofCalls := acceptedOf(t, randclaim.Promised, from, n/2, true)
 	_, ofExports := acceptedOf(t, randclaim.Exported, from, n/2, true)
 	_, ofStores := acceptedOf(t, randclaim.Stored, from, n/2, true)
+	_, ofMarks := acceptedOf(t, randclaim.Marks, from, n/2, true)
 	t.Logf("%d false claims, %d of either arm of a choice, %d of a function that is given, %d of tables made by calls, %d of an export's result and %d of a buffer after loops, from seed %d", asked, ofArms, ofGiven, ofCalls, ofExports, ofStores, from)
+	t.Logf("and %d of tables of truth values", ofMarks)
+	if ofMarks < int(n)/6 {
+		t.Errorf("only %d of %d programs state a false claim of a table of truth values", ofMarks, n/2)
+	}
 	if asked < int(n)/2 || ofArms < int(n)/4 || ofGiven < int(n)/4 || ofCalls < int(n)/4 || ofExports < int(n)/4 || ofStores < int(n)/5 {
 		t.Errorf("only %d of %d programs state a false claim, and %d, %d, %d, %d and %d of %d", asked, n, ofArms, ofGiven, ofCalls, ofExports, ofStores, n/2)
 	}
@@ -74,6 +79,7 @@ func TestTheSearchFindsAFalseClaim(t *testing.T) {
 		{"a product of a bound variable one symbol", &ir.PlantBoundInProduct, []int64{711629754}, randclaim.Arm},  // one in 47,000, a night's search (ringrow-2026-12-15)
 		{"an export's claim is not asked", &eval.PlantExportClaimUnasked, []int64{3, 10, 33}, randclaim.Exported}, // the bug that shipped
 		{"a loop's writes said to be apart, unproven", &ir.PlantFootprintUnproven, []int64{17, 27, 37}, randclaim.Stored},
+		{"a rule's truth value that of any index", &ir.PlantTruthOfAnyIndex, []int64{8, 10, 30}, randclaim.Marks},
 	} {
 		drawn := c.drawn
 		if drawn == nil {

@@ -49,7 +49,9 @@ The least fixed point is not needed, because **m is given**: a list of m cells i
 
 The last was refused when this was first written, after 66 to 128 s, and this note said a ∀ of two variables wanted a pattern of two applications (Detlefs, Nelson and Saxe 2005). **It did not.** The pattern of one variable that is built (Bradley, Manna and Sipma 2006) was not solving for an application's argument, took a read at at(j) for one at j, and gave what each instance made its allowance over again. With those three put right each variable is found by its own application, one after the other ([reversal](../gauntlet/results/reversal-2026-12-22.md)).
 
-## 5. For hamza
+## 5. Decided
+
+hamza, 2026-12-22: the first, no inductive sets and no `∗`.
 
 1. **No inductive sets, and no `∗` in a claim.** Recommended: they would add a procedure for each shape, and say nothing the contents do not.
 2. A sugar for §2's first two rows, if programs ask: `set List(next, h, m)`, a set definition as any, in a library.

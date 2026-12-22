@@ -81,8 +81,8 @@ func mentionsLen(t *core.Term, s string) bool {
 	return false
 }
 
-// restricted is F|ᵢ, F with (s, s#lo, s#hi) in parameter i's place.
-func (tg *Target) restricted(q Prim, i int) Prim {
+// restricted is F|ᵢ, F with (s, s#lo, s#hi) in parameter i's place; ok is false where F's `where` gives s itself to a function, utf8_valid(s): it is owed of the segment, and no claim over (s, lo, hi) says so. The segment is then a table of its own, and F is called on that.
+func (tg *Target) restricted(q Prim, i int) (Prim, bool) {
 	shift := func(j int) int {
 		if j > i {
 			return j + 2
@@ -168,12 +168,16 @@ func (tg *Target) restricted(q Prim, i int) Prim {
 	// of s(lo + i) (logic3-2026-11-20); a length alone was every claim's
 	// before, so the reads were latent.
 	if q.Where != nil {
-		v.Where = core.App(core.Name("if"), formed, restrictTo(q.Where, s, lo, diff), core.Bool(false))
+		where := restrictTo(q.Where, s, lo, diff)
+		if where != nil && givesWhole(where, s) && !PlantSegmentClaimWhole {
+			return Prim{}, false
+		}
+		v.Where = core.App(core.Name("if"), formed, where, core.Bool(false))
 	} else {
 		v.Where = formed
 	}
 	if q.Ensures != nil {
-		v.Ensures = restrictTo(q.Ensures, s, lo, diff)
+		v.Ensures = ofSegment(restrictTo(q.Ensures, s, lo, diff), s)
 	}
 	// WHAT IS HANDED BACK IS THE WHOLE BUFFER, and F's claims speak of its segment:
 	// s' is b'|[lo, hi), so they are read by the same restriction. A lending
@@ -182,15 +186,48 @@ func (tg *Target) restricted(q Prim, i int) Prim {
 	// hi − lo on both its sides.
 	if back := handedBack(q, i); back != "" {
 		if v.Ensures != nil && !PlantSegmentBackUnrestricted {
-			v.Ensures = restrictTo(v.Ensures, back, lo, diff)
+			v.Ensures = ofSegment(restrictTo(v.Ensures, back, lo, diff), back)
 		}
 		if q.Kind == "stmt" {
 			v.Ensures = conjTerm(v.Ensures, core.App(core.Name("="), core.App(core.Name("len"), core.Name(back)),
 				core.App(core.Name("len"), core.Name(s))))
 		}
 	}
-	return v
+	return v, true
 }
+
+// THE RESTRICTION IS A HOMOMORPHISM OF THREE THINGS a claim says of a table: its length, its reads, and with them its quantified claims. A table given whole to a function, `bytes_of_string(r) == s`, is not among them: left as it was it spoke of all of b, and not of b[lo:hi].
+// So `utf8_decode(b[0:2])` asked that b be UTF-8, and decoded the first byte of an é as text; and `string_of_bytes(b[0:2])` had b's own bytes (segwhole-2026-12-22).
+
+// givesWhole reports that a claim speaks of s other than by its length and its reads.
+func givesWhole(t *core.Term, s string) bool {
+	if t == nil || isApp(t, "len", 1) {
+		return false
+	}
+	for i, k := range t.Kids {
+		if k.Kind == core.KName && k.Name == s && (t.Kind != core.KApp || i > 0) || givesWhole(k, s) {
+			return true
+		}
+	}
+	return false
+}
+
+// ofSegment is what a promise restricted says of the segment: its conjuncts, but those that speak of s whole, which are not said. Less is promised, and nothing false. PlantSegmentClaimWhole says them of the whole buffer.
+func ofSegment(t *core.Term, s string) *core.Term {
+	if t == nil || PlantSegmentClaimWhole || !givesWhole(t, s) {
+		return t
+	}
+	var out *core.Term
+	for _, c := range conjuncts(t) {
+		if !givesWhole(c, s) {
+			out = conjTerm(out, c)
+		}
+	}
+	return out
+}
+
+// PlantSegmentClaimWhole reads a claim of a table given whole to a function as the whole buffer's (TestAClaimOfAWholeTableIsNotItsSegments).
+var PlantSegmentClaimWhole bool
 
 // PlantSegmentBackByResults finds what a call hands back among its results alone, which a
 // fallible one has not yet: Decode's len(dst') = len(dst) is then of the whole buffer and
@@ -356,7 +393,9 @@ func (tg *Target) hostSegmentVariants() {
 				!tg.segmentable(q.Args[i]) && !(q.SegForm != "" && q.SegAt == i) {
 				continue
 			}
-			tg.addSegment(n, tg.restricted(q, i), fmt.Sprintf("#seg%d", i), false, i)
+			if v, ok := tg.restricted(q, i); ok {
+				tg.addSegment(n, v, fmt.Sprintf("#seg%d", i), false, i)
+			}
 		}
 	}
 }
@@ -466,7 +505,9 @@ func (tg *Target) segmentVariants() {
 			if k > 0 {
 				suffix = fmt.Sprintf("#seg%d", i)
 			}
-			add(tg.restricted(q, i), suffix, false, i)
+			if v, ok := tg.restricted(q, i); ok {
+				add(v, suffix, false, i)
+			}
 		}
 		if PlantNoSegmentPair {
 			continue
@@ -474,7 +515,13 @@ func (tg *Target) segmentVariants() {
 		for a, i := range is {
 			for _, j := range is[a+1:] {
 				lo, hi := min(i, j), max(i, j)
-				both := tg.restricted(tg.restricted(q, hi), lo)
+				both, ok := tg.restricted(q, hi)
+				if ok {
+					both, ok = tg.restricted(both, lo)
+				}
+				if !ok {
+					continue
+				}
 				add(both, fmt.Sprintf("#seg%d-%d", lo, hi), false, lo, hi)
 				wl, wh := core.IsBuffer(q.Args[lo]), core.IsBuffer(q.Args[hi])
 				if wl == wh {

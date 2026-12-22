@@ -3231,6 +3231,8 @@ func agreeOne(word core.Word, name string, h, g emit.Prim, hres, gres func(strin
 		inner := gres
 		gres = func(t string) string { return strings.ReplaceAll(inner(t), base+".", parent+".") }
 	}
+	// AN INTERNAL PACKAGE'S TYPE is read by the exported alias of it that a program can write (internalalias_test.go)
+	hres, gres = internalAs(hres), internalAs(gres)
 	if err, applies := freshReceiver(word, name, h, g, hres, gres); applies {
 		return err
 	}

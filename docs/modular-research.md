@@ -71,9 +71,16 @@ Each is a step with its own result, and 3 is of use without 4: the decision is s
 
 ## 6. For hamza
 
-1. **The Go, JavaScript and Java we emit would contain your program's functions**, where today everything is copied into one. It would be closer to what a person writes, and every emitted file with a kept definition changes once. *Recommended.*
-2. **A definition whose header is too weak is still copied, and costs what it costs today.** Should the compiler say so? *Recommended*: silent in a build, named by `oro check -v` with the obligation it left, so whoever asks why a build is slow is told which header to strengthen.
-3. **Order**: the constant, then the decision, then the printers, then the disk. *Recommended*, each measured before the next.
+1. **Functions in the emitted code, on every target**: *decided, hamza, 2026-12-22.* It is ADR 0113's rule extended and no new one: the compiler chooses, a program marks nothing, and a target joins when its printer writes functions and its gauntlet timings hold. The size worth keeping is measured for each target.
+   Asked the same day: opened for Go in a scratch build, ADR 0214's choice picks the functions already, and only the text of a function and of its call is missing. It does not make Go's compile shorter (11 layers: 27.9 s and 28.6), whose time is the proofs of the copies. One of three programs timed by hand was slower called than copied,
+   a loop over 1,000 bytes, 4.02 µs against 3.56, its cause not found: it is owed before Go joins.
+2. **A header too weak for a call**: *open.* Opening a call is of the proof and never of the emitted code. What is asked is whether `oro check -v` names the functions proven again, by what that cost, a build saying nothing.
+3. **Order**: the decision, then the printers, then the disk: *decided, hamza, 2026-12-22.*
+
+**What opening costs.** With n calls of f, k of them opened: |f| for the triple, k·|f| for the opened, against n·|f| today. So it is less where k < n − 1, and where every call is opened it is |f| and the failed attempts more than today. A call is opened one level: what f calls stays closed in the copy, and is opened by the same rule.
+The obligation that failed is asked again and no other. An attempt has a budget of work, which no verdict depends on, since what is past it is opened.
+
+**A body with no loop is its own summary**: r == (lo + hi) / 2 is the strongest postcondition of `mid`, an equation and no copy of code. Given to a caller beside the header, it leaves nothing to open for such a function. Not built.
 
 ## 7. Not here
 

@@ -42,7 +42,8 @@ export fn main() {
     opt = compile("a(x)?b")
     fmt.Println(go.ints(re.FindStringSubmatchIndex(opt, "ab")), re.FindStringSubmatch(opt, "axb"))
     named = compile("(?P<year>\\d{4})-(?P<month>\\d{2})")
-    fmt.Println(re.SubexpIndex(named, "month"), re.SubexpIndex(named, "day"), re.SubexpNames(named))
+    names = re.SubexpNames(named) // the pattern's own table: its names are read before a call that may do anything
+    if len(names) == 3 { ignore(fmt.Printf("%d %d [%s %s %s]\n", re.SubexpIndex(named, "month"), re.SubexpIndex(named, "day"), names[0], names[1], names[2])) }
     sep = compile("[,;]\\s*")
     t = "a, b;c,  d"
     parts = re.Split(sep, t, -1)

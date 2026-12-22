@@ -178,13 +178,13 @@ module go/bytes {
     pub fn ToUpper(s ∈ Array(0..255)) (Array(0..255)) pure { host expr "bytes.ToUpper(${s})" import "bytes" }
     pub fn ToLower(s ∈ Array(0..255)) (Array(0..255)) pure { host expr "bytes.ToLower(${s})" import "bytes" }
     pub fn ToTitle(s ∈ Array(0..255)) (Array(0..255)) pure { host expr "bytes.ToTitle(${s})" import "bytes" }
-    pub fn ToUpperSpecial(c ∈ `go/unicode`.SpecialCase, s ∈ Array(0..255)) (Array(0..255)) pure {
+    pub fn ToUpperSpecial(c ∈ `go/unicode`.SpecialCase, s ∈ Array(0..255)) (r ∈ Array(0..255)) pure ensure r ↦ _ {
         host expr "bytes.ToUpperSpecial(${c}, ${s})" import "bytes"
     }
-    pub fn ToLowerSpecial(c ∈ `go/unicode`.SpecialCase, s ∈ Array(0..255)) (Array(0..255)) pure {
+    pub fn ToLowerSpecial(c ∈ `go/unicode`.SpecialCase, s ∈ Array(0..255)) (r ∈ Array(0..255)) pure ensure r ↦ _ {
         host expr "bytes.ToLowerSpecial(${c}, ${s})" import "bytes"
     }
-    pub fn ToTitleSpecial(c ∈ `go/unicode`.SpecialCase, s ∈ Array(0..255)) (Array(0..255)) pure {
+    pub fn ToTitleSpecial(c ∈ `go/unicode`.SpecialCase, s ∈ Array(0..255)) (r ∈ Array(0..255)) pure ensure r ↦ _ {
         host expr "bytes.ToTitleSpecial(${c}, ${s})" import "bytes"
     }
     pub fn ToValidUTF8(s ∈ Array(0..255), replacement ∈ Array(0..255)) (Array(0..255)) pure {

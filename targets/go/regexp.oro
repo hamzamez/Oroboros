@@ -66,7 +66,7 @@ module go/regexp {
         pub fn ReplaceAllStringFunc(self ∈ Regexp, src ∈ bytestring, repl ∈ fn(m ∈ bytestring) (r ∈ bytestring)) (bytestring) pure {
             host expr "${self}.ReplaceAllStringFunc(${src}, ${repl})" import "regexp"
         }
-        pub fn ReplaceAllFunc(self ∈ Regexp, src ∈ Array(0..255), repl ∈ fn(m ∈ Array(0..255)) (r ∈ Array(0..255))) (Array(0..255)) pure {
+        pub fn ReplaceAllFunc(self ∈ Regexp, src ∈ Array(0..255), repl ∈ fn(m ∈ Array(0..255)) (r ∈ Array(0..255))) (r ∈ Array(0..255)) pure ensure r ↦ _ {
             host expr "${self}.ReplaceAllFunc(${src}, ${repl})" import "regexp"
         }
         use result
@@ -90,45 +90,45 @@ module go/regexp {
         }
 
         pub fn FindString(self ∈ Regexp, s ∈ bytestring) (bytestring) pure { host expr "${self}.FindString(${s})" import "regexp" }
-        pub fn FindStringIndex(self ∈ Regexp, s ∈ bytestring) (Array(Word)) pure {
+        pub fn FindStringIndex(self ∈ Regexp, s ∈ bytestring) (r ∈ Array(Word)) pure ensure r ↦ _ {
             host expr "${self}.FindStringIndex(${s})" import "regexp"
         }
-        pub fn FindStringSubmatch(self ∈ Regexp, s ∈ bytestring) (Array(bytestring)) pure {
+        pub fn FindStringSubmatch(self ∈ Regexp, s ∈ bytestring) (r ∈ Array(bytestring)) pure ensure r ↦ _ {
             host expr "${self}.FindStringSubmatch(${s})" import "regexp"
         }
-        pub fn FindStringSubmatchIndex(self ∈ Regexp, s ∈ bytestring) (Array(Word)) pure {
+        pub fn FindStringSubmatchIndex(self ∈ Regexp, s ∈ bytestring) (r ∈ Array(Word)) pure ensure r ↦ _ {
             host expr "${self}.FindStringSubmatchIndex(${s})" import "regexp"
         }
-        pub fn FindAllString(self ∈ Regexp, s ∈ bytestring, n ∈ Word) (Array(bytestring)) pure {
+        pub fn FindAllString(self ∈ Regexp, s ∈ bytestring, n ∈ Word) (r ∈ Array(bytestring)) pure ensure r ↦ _ {
             host expr "${self}.FindAllString(${s}, ${n})" import "regexp"
         }
-        pub fn FindAllStringIndex(self ∈ Regexp, s ∈ bytestring, n ∈ Word) (Array(Array(Word))) pure {
+        pub fn FindAllStringIndex(self ∈ Regexp, s ∈ bytestring, n ∈ Word) (r ∈ Array(Array(Word))) pure ensure r ↦ _ {
             host expr "${self}.FindAllStringIndex(${s}, ${n})" import "regexp"
         }
-        pub fn FindAllStringSubmatch(self ∈ Regexp, s ∈ bytestring, n ∈ Word) (Array(Array(bytestring))) pure {
+        pub fn FindAllStringSubmatch(self ∈ Regexp, s ∈ bytestring, n ∈ Word) (r ∈ Array(Array(bytestring))) pure ensure r ↦ _ {
             host expr "${self}.FindAllStringSubmatch(${s}, ${n})" import "regexp"
         }
-        pub fn FindAllStringSubmatchIndex(self ∈ Regexp, s ∈ bytestring, n ∈ Word) (Array(Array(Word))) pure {
+        pub fn FindAllStringSubmatchIndex(self ∈ Regexp, s ∈ bytestring, n ∈ Word) (r ∈ Array(Array(Word))) pure ensure r ↦ _ {
             host expr "${self}.FindAllStringSubmatchIndex(${s}, ${n})" import "regexp"
         }
-        pub fn Find(self ∈ Regexp, b ∈ Array(0..255)) (Array(0..255)) pure { host expr "${self}.Find(${b})" import "regexp" }
-        pub fn FindIndex(self ∈ Regexp, b ∈ Array(0..255)) (Array(Word)) pure { host expr "${self}.FindIndex(${b})" import "regexp" }
-        pub fn FindSubmatch(self ∈ Regexp, b ∈ Array(0..255)) (Array(Array(0..255))) pure {
+        pub fn Find(self ∈ Regexp, b ∈ Array(0..255)) (Array(0..255)) pure ensure self' ↦ _ { host expr "${self}.Find(${b})" import "regexp" }
+        pub fn FindIndex(self ∈ Regexp, b ∈ Array(0..255)) (r ∈ Array(Word)) pure ensure r ↦ _ { host expr "${self}.FindIndex(${b})" import "regexp" }
+        pub fn FindSubmatch(self ∈ Regexp, b ∈ Array(0..255)) (Array(Array(0..255))) pure ensure self' ↦ _ {
             host expr "${self}.FindSubmatch(${b})" import "regexp"
         }
-        pub fn FindSubmatchIndex(self ∈ Regexp, b ∈ Array(0..255)) (Array(Word)) pure {
+        pub fn FindSubmatchIndex(self ∈ Regexp, b ∈ Array(0..255)) (r ∈ Array(Word)) pure ensure r ↦ _ {
             host expr "${self}.FindSubmatchIndex(${b})" import "regexp"
         }
-        pub fn FindAll(self ∈ Regexp, b ∈ Array(0..255), n ∈ Word) (Array(Array(0..255))) pure {
+        pub fn FindAll(self ∈ Regexp, b ∈ Array(0..255), n ∈ Word) (Array(Array(0..255))) pure ensure self' ↦ _ {
             host expr "${self}.FindAll(${b}, ${n})" import "regexp"
         }
-        pub fn FindAllIndex(self ∈ Regexp, b ∈ Array(0..255), n ∈ Word) (Array(Array(Word))) pure {
+        pub fn FindAllIndex(self ∈ Regexp, b ∈ Array(0..255), n ∈ Word) (r ∈ Array(Array(Word))) pure ensure r ↦ _ {
             host expr "${self}.FindAllIndex(${b}, ${n})" import "regexp"
         }
-        pub fn FindAllSubmatch(self ∈ Regexp, b ∈ Array(0..255), n ∈ Word) (Array(Array(Array(0..255)))) pure {
+        pub fn FindAllSubmatch(self ∈ Regexp, b ∈ Array(0..255), n ∈ Word) (Array(Array(Array(0..255)))) pure ensure self' ↦ _ {
             host expr "${self}.FindAllSubmatch(${b}, ${n})" import "regexp"
         }
-        pub fn FindAllSubmatchIndex(self ∈ Regexp, b ∈ Array(0..255), n ∈ Word) (Array(Array(Word))) pure {
+        pub fn FindAllSubmatchIndex(self ∈ Regexp, b ∈ Array(0..255), n ∈ Word) (r ∈ Array(Array(Word))) pure ensure r ↦ _ {
             host expr "${self}.FindAllSubmatchIndex(${b}, ${n})" import "regexp"
         }
 
@@ -138,13 +138,13 @@ module go/regexp {
         pub fn ReplaceAllLiteralString(self ∈ Regexp, src ∈ bytestring, repl ∈ bytestring) (bytestring) pure {
             host expr "${self}.ReplaceAllLiteralString(${src}, ${repl})" import "regexp"
         }
-        pub fn ReplaceAll(self ∈ Regexp, src ∈ Array(0..255), repl ∈ Array(0..255)) (Array(0..255)) pure {
+        pub fn ReplaceAll(self ∈ Regexp, src ∈ Array(0..255), repl ∈ Array(0..255)) (r ∈ Array(0..255)) pure ensure r ↦ _ {
             host expr "${self}.ReplaceAll(${src}, ${repl})" import "regexp"
         }
-        pub fn ReplaceAllLiteral(self ∈ Regexp, src ∈ Array(0..255), repl ∈ Array(0..255)) (Array(0..255)) pure {
+        pub fn ReplaceAllLiteral(self ∈ Regexp, src ∈ Array(0..255), repl ∈ Array(0..255)) (r ∈ Array(0..255)) pure ensure r ↦ _ {
             host expr "${self}.ReplaceAllLiteral(${src}, ${repl})" import "regexp"
         }
-        pub fn Split(self ∈ Regexp, s ∈ bytestring, n ∈ Word) (Array(bytestring)) pure {
+        pub fn Split(self ∈ Regexp, s ∈ bytestring, n ∈ Word) (r ∈ Array(bytestring)) pure ensure r ↦ _ {
             host expr "${self}.Split(${s}, ${n})" import "regexp"
         }
         // CONSUME AND RETURN: the template expanded at the match, appended to dst.
@@ -157,7 +157,7 @@ module go/regexp {
             host expr "${self}.ExpandString(${dst}, ${template}, ${src}, ${match})" import "regexp"
         }
         // The pattern's text; never an error (src/regexp/regexp.go).
-        pub fn MarshalText(self ∈ Regexp) (result.Result(Array(0..255), error)) pure { host expr "${self}.MarshalText()" import "regexp" }
+        pub fn MarshalText(self ∈ Regexp) (r ∈ result.Result(Array(0..255), error)) pure ensure r ↦ _ { host expr "${self}.MarshalText()" import "regexp" }
         pub fn AppendText(self ∈ Regexp, b ∈ Array(0..255) linear) (b' ∈ Array(0..255) linear, r ∈ result.Result((), error))
                 ensure len(b') >= len(b) {
             host expr "${self}.AppendText(${b})" import "regexp"

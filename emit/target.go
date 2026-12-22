@@ -4810,7 +4810,7 @@ func (tg *Target) WriteProgram(dir, code, entry string) error {
 			return err
 		}
 		return os.WriteFile(filepath.Join(dir, "go.mod"),
-			[]byte("module oroprog\n\ngo 1.21\n"), 0o644)
+			[]byte("module oroprog\n\ngo "+goLine(installedGo())+"\n"), 0o644)
 
 	case "js":
 		// One ES module. The entry is called at load, which is what running a

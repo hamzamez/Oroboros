@@ -958,12 +958,28 @@ func holdings(tg *emit.Target, f *Func) []holding {
 // PlantRowsApart chooses a width for each row of a table of tables by itself, as before (TestATableOfTablesIsReadAtItsRowsWidth).
 var PlantRowsApart bool
 
+// openType reports `any`, or a type made of it: `array any`, `prod(int,any)`. It is a word of the type and no part of a name, so a host's set `Company` is a type like another.
+func openType(ty string) bool {
+	if PlantOpenByItsLetters {
+		return strings.Contains(ty, "any")
+	}
+	for _, w := range strings.FieldsFunc(ty, func(r rune) bool { return strings.ContainsRune(" (),", r) }) {
+		if w == "any" {
+			return true
+		}
+	}
+	return false
+}
+
+// PlantOpenByItsLetters looks for the letters of `any` in a type's text, as before (TestATypesNameIsNotOpenByItsLetters).
+var PlantOpenByItsLetters bool
+
 // untypedValue refuses the first value of f whose type is still open, naming
 // the operation that defines it.
 func untypedValue(f *Func) error {
 	var err error
 	open := func(x V, what string) {
-		if err == nil && x >= 0 && int(x) < len(f.Types) && strings.Contains(f.Types[x], "any") {
+		if err == nil && x >= 0 && int(x) < len(f.Types) && openType(f.Types[x]) {
 			err = fmt.Errorf("cannot determine a type for %s, of type %s: nothing stored into it, "+
 				"read from it or declared of it fixes the open part, and the target types every value",
 				what, f.Types[x])

@@ -18,7 +18,7 @@ module go/index/suffixarray {
         // a WINDOW onto the text the Index was made of (ADR 0191), which the program must not write
         pub fn Bytes(self ∈ Index) (Array(0..255)) { host expr "${self}.Bytes()" import "index/suffixarray" }
         pub fn size(self ∈ Index) (0..2^63-1) pure { host expr "len(${self}.Bytes())" import "index/suffixarray" }
-        pub fn Lookup(self ∈ Index, s ∈ Array(0..255), n ∈ Word) (r ∈ Array(Word)) pure ensure (n >= 0 ⇒ len(r) <= n) && s' ↦ _ &&
+        pub fn Lookup(self ∈ Index, s ∈ Array(0..255), n ∈ Word) (r ∈ Array(Word)) pure ensure (n >= 0 ⇒ len(r) <= n) && r ↦ _ && s' ↦ _ &&
                 (∀ k ∈ 0..len(r) - 1 : r[k] >= 0 && r[k] + len(s) <= `go/index/suffixarray/Index`.size(self)) {
             host expr "${self}.Lookup(${s}, ${n})" import "index/suffixarray"
         }

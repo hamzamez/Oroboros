@@ -1180,11 +1180,7 @@ func (p *Plan) object(v ir.V) bool {
 	if PlantObjectReadMoves {
 		return false
 	}
-	t := p.F.Types[p.Res(v)]
-	for strings.HasPrefix(t, "array ") {
-		t = t[len("array "):]
-	}
-	return t == "any" || p.Tg.HasMemory(t) && !strings.HasPrefix(t, "map ") && !strings.HasPrefix(t, "buffer ") // JavaScript's Set is an Any
+	return p.Tg.Object(p.F.Types[p.Res(v)])
 }
 
 // PlantObjectReadMoves moves a pure call of a host's object past the calls that write it (TestAReadOfAnObjectStaysBeforeItsChange).

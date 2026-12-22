@@ -289,6 +289,9 @@ func (w *winCtx) call(s *Stmt, at loc) {
 		// `ensure r ↦ _`, as the path below reads it for a call that is not pure: bytes.Clone of a window is the program's
 		// own, a copy (golibpem-2026-12-09). PlantPureAnswerShared shares it with the arguments, as before.
 		for j, v := range s.Res {
+			if w.tg.Window(p, j) { // a table read of an object, which is the object's until a call changes it
+				w.made = append(w.made, v)
+			}
 			if p.Gives(j) && !PlantPureAnswerShared {
 				w.stored(v)
 				continue

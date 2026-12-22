@@ -17,7 +17,7 @@ func TestAnObjectNamedByWhatMadeItHasItsState(t *testing.T) {
     pub fn all() (Set) pure { host expr "flag.CommandLine" import "flag" }
     pub fn one(n ∈ 0..1) (Set) { host expr "flag.NewFlagSet(\"t\", flag.ErrorHandling(${n}))" import "flag" }
     pub fn look(s ∈ Set, n ∈ 0..9) (Set) pure { host expr "func(s *flag.FlagSet, n int) *flag.FlagSet { return s }(${s}, ${n})" import "flag" }
-    pub fn these(s ∈ Set) (r ∈ Array(Set)) pure ensure len(r) == 1 { host expr "[]*flag.FlagSet{${s}}" import "flag" }
+    pub fn these(s ∈ Set) (r ∈ Array(Set)) pure ensure len(r) == 1 && r ↦ _ { host expr "[]*flag.FlagSet{${s}}" import "flag" }
     pub fn count(s ∈ Set) (0..2^31) pure { host expr "${s}.NArg()" import "flag" }
     pub fn fill(s ∈ Set) () { host stmt "_ = ${s}.Parse([]string{\"a\", \"b\"})" import "flag" }
 }

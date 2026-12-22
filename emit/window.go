@@ -11,7 +11,8 @@ import (
 // §3): a part of a host object's memory, or of the host's own, good until a call
 // that may write it. `Scanner.Bytes` answers one. A declaration that says nothing
 // of its result says the weakest triple, so a call that is not pure and answers a
-// table answers a window, unless it claims the memory is given, `ensure r ↦ _`:
+// table answers a window, and so does a pure one given a host's object it does not
+// give back whole (ofAnObject), unless it claims the memory is given, `ensure r ↦ _`:
 // then no other name has it. A claim forgotten is a refusal (ir/window.go).
 
 // errBack says the claim was a parameter's, `x' ↦ _`, and no result's.
@@ -71,7 +72,7 @@ func (tg *Target) HasMemory(ty string) bool {
 
 // Window reports that result j of a call of p may be a window.
 func (tg *Target) Window(p Prim, j int) bool {
-	if p.Pure || !p.HostCall() || PlantNoWindows {
+	if !p.HostCall() || PlantNoWindows || p.Pure && !tg.ofAnObject(p) {
 		return false
 	}
 	res := p.Results
@@ -83,6 +84,32 @@ func (tg *Target) Window(p Prim, j int) bool {
 	}
 	return !p.Gives(j)
 }
+
+// Object reports a type of a host's object, or of a table of them: what holds a state a call may change while its name stays the same value.
+func (tg *Target) Object(ty string) bool {
+	for strings.HasPrefix(ty, "array ") {
+		ty = ty[len("array "):]
+	}
+	return ty == "any" || tg.HasMemory(ty) && !strings.HasPrefix(ty, "map ") && !strings.HasPrefix(ty, "buffer ") // JavaScript's Set is an any
+}
+
+// ofAnObject reports a declaration given a host's object. A PURE CALL OF ONE IS OF THE OBJECT AS IT IS (ADR 0256), so the table it answers may be the object's own, and what changes the object changes the table: ast's `File.Decls`, read before FileExports
+// and after it (purewindow-2026-12-22). Given none, or one it gives back whole, `x' ↦ _`, a pure call's table is
+// of its other arguments, which nothing changes, or new.
+func (tg *Target) ofAnObject(p Prim) bool {
+	if PlantPureReadNoWindow {
+		return false
+	}
+	for i, t := range p.Args {
+		if tg.Object(t) && p.Lent(i).Keeps {
+			return true
+		}
+	}
+	return false
+}
+
+// PlantPureReadNoWindow takes a table a pure call reads of an object for one nothing changes, as before (TestATableReadOfAnObjectIsAWindow).
+var PlantPureReadNoWindow bool
 
 // PlantNoWindows reads every table a host call answers as an ordinary one, as
 // before ADR 0191: Scanner.Bytes' line is then the next one's bytes

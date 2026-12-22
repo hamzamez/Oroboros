@@ -26,7 +26,7 @@ module go/uuid {
     pub fn NewV4() (UUID) { host expr "uuid.NewV4()" import "uuid" }
     pub fn NewV7() (UUID) { host expr "uuid.NewV7()" import "uuid" }
     module UUID {
-        pub fn Bytes(self ∈ UUID) (r ∈ Array(0..255)) pure ensure len(r) == 16 { host expr "[16]byte(${self})" import "uuid" }
+        pub fn Bytes(self ∈ UUID) (r ∈ Array(0..255)) pure ensure len(r) == 16 && r ↦ _ { host expr "[16]byte(${self})" import "uuid" }
         pub fn String(self ∈ UUID) (bytestring) pure { host expr "${self}.String()" import "uuid" }
         pub fn Compare(self ∈ UUID, v ∈ UUID) (-1..1) pure { host expr "${self}.Compare(${v})" import "uuid" }
     }

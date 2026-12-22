@@ -57,13 +57,13 @@ module go/net/netip {
         pub fn Unmap(self ∈ Addr) (r ∈ Addr) pure ensure `go/net/netip`.mapped(self) ⇒ `go/net/netip`.bits(r) == 32 { host expr "${self}.Unmap()" import "net/netip" }
 
         // ═══ THE DIGITS
-        pub fn As4(self ∈ Addr) (r ∈ Array(0..255)) pure where `go/net/netip`.bits(self) == 32 || `go/net/netip`.mapped(self) ensure len(r) == 4 {
+        pub fn As4(self ∈ Addr) (r ∈ Array(0..255)) pure where `go/net/netip`.bits(self) == 32 || `go/net/netip`.mapped(self) ensure len(r) == 4 && r ↦ _ {
             host expr "${self}.As4()" import "net/netip"
         }
         // an IPv4 address mapped
-        pub fn As16(self ∈ Addr) (r ∈ Array(0..255)) pure ensure len(r) == 16 { host expr "${self}.As16()" import "net/netip" }
+        pub fn As16(self ∈ Addr) (r ∈ Array(0..255)) pure ensure len(r) == 16 && r ↦ _ { host expr "${self}.As16()" import "net/netip" }
         // 4 bytes, 16, or none
-        pub fn AsSlice(self ∈ Addr) (r ∈ Array(0..255)) pure ensure 8 * len(r) == `go/net/netip`.bits(self) { host expr "${self}.AsSlice()" import "net/netip" }
+        pub fn AsSlice(self ∈ Addr) (r ∈ Array(0..255)) pure ensure 8 * len(r) == `go/net/netip`.bits(self) && r ↦ _ { host expr "${self}.AsSlice()" import "net/netip" }
 
         // ═══ THE ORDER
         pub fn Next(self ∈ Addr) (r ∈ Addr) pure ensure `go/net/netip`.bits(r) == `go/net/netip`.bits(self) || `go/net/netip`.bits(r) == 0 { host expr "${self}.Next()" import "net/netip" }
@@ -92,8 +92,8 @@ module go/net/netip {
         pub fn String(self ∈ Addr) (bytestring) pure { host expr "${self}.String()" import "net/netip" }
         // every group in full, nothing left out
         pub fn StringExpanded(self ∈ Addr) (bytestring) pure { host expr "${self}.StringExpanded()" import "net/netip" }
-        pub fn MarshalText(self ∈ Addr) (result.Result(Array(0..255), error)) pure { host expr "${self}.MarshalText()" import "net/netip" }
-        pub fn MarshalBinary(self ∈ Addr) (result.Result(Array(0..255), error)) pure { host expr "${self}.MarshalBinary()" import "net/netip" }
+        pub fn MarshalText(self ∈ Addr) (r ∈ result.Result(Array(0..255), error)) pure ensure r ↦ _ { host expr "${self}.MarshalText()" import "net/netip" }
+        pub fn MarshalBinary(self ∈ Addr) (r ∈ result.Result(Array(0..255), error)) pure ensure r ↦ _ { host expr "${self}.MarshalBinary()" import "net/netip" }
     }
     module Prefix {
         use result
@@ -108,8 +108,8 @@ module go/net/netip {
         pub fn Bits(self ∈ Prefix) (-1..128) pure { host expr "${self}.Bits()" import "net/netip" }
         pub fn Addr(self ∈ Prefix) (`go/net/netip`.Addr) pure { host expr "${self}.Addr()" import "net/netip" }
         pub fn String(self ∈ Prefix) (bytestring) pure { host expr "${self}.String()" import "net/netip" }
-        pub fn MarshalText(self ∈ Prefix) (result.Result(Array(0..255), error)) pure { host expr "${self}.MarshalText()" import "net/netip" }
-        pub fn MarshalBinary(self ∈ Prefix) (result.Result(Array(0..255), error)) pure { host expr "${self}.MarshalBinary()" import "net/netip" }
+        pub fn MarshalText(self ∈ Prefix) (r ∈ result.Result(Array(0..255), error)) pure ensure r ↦ _ { host expr "${self}.MarshalText()" import "net/netip" }
+        pub fn MarshalBinary(self ∈ Prefix) (r ∈ result.Result(Array(0..255), error)) pure ensure r ↦ _ { host expr "${self}.MarshalBinary()" import "net/netip" }
     }
     // an address × a port, the pair's order its components'
     module AddrPort {
@@ -119,7 +119,7 @@ module go/net/netip {
         pub fn IsValid(self ∈ AddrPort) (Bool) pure { host expr "${self}.IsValid()" import "net/netip" }
         pub fn Compare(self ∈ AddrPort, o ∈ AddrPort) (-1..1) pure { host expr "${self}.Compare(${o})" import "net/netip" }
         pub fn String(self ∈ AddrPort) (bytestring) pure { host expr "${self}.String()" import "net/netip" }
-        pub fn MarshalText(self ∈ AddrPort) (result.Result(Array(0..255), error)) pure { host expr "${self}.MarshalText()" import "net/netip" }
-        pub fn MarshalBinary(self ∈ AddrPort) (result.Result(Array(0..255), error)) pure { host expr "${self}.MarshalBinary()" import "net/netip" }
+        pub fn MarshalText(self ∈ AddrPort) (r ∈ result.Result(Array(0..255), error)) pure ensure r ↦ _ { host expr "${self}.MarshalText()" import "net/netip" }
+        pub fn MarshalBinary(self ∈ AddrPort) (r ∈ result.Result(Array(0..255), error)) pure ensure r ↦ _ { host expr "${self}.MarshalBinary()" import "net/netip" }
     }
 }

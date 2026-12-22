@@ -81,7 +81,7 @@ module go/encoding/base32 {
                 (dst' ∈ Array(0..255) linear, r ∈ result.Result((), error)) ensure len(dst') >= len(dst) && src' == src {
             host expr "${self}.AppendDecode(${dst}, ${src})" import "encoding/base32"
         }
-        pub fn DecodeString(self ∈ Encoding, s ∈ bytestring) (Array(0..255) × result.Result((), error)) pure {
+        pub fn DecodeString(self ∈ Encoding, s ∈ bytestring) (r ∈ Array(0..255) × result.Result((), error)) pure ensure r ↦ _ {
             host expr "${self}.DecodeString(${s})" import "encoding/base32"
         }
         // A method of the value type, through the pointer (base64's).

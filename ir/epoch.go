@@ -2,7 +2,6 @@ package ir
 
 import (
 	"fmt"
-	"strings"
 )
 
 // AN OBJECT IS NAMED WITH ITS STATE (objectstate-2026-12-20).
@@ -158,11 +157,7 @@ func (x *prover) object(v V) bool {
 	if x.tg == nil || PlantObjectsTimeless {
 		return false
 	}
-	t := x.f.Types[v]
-	for strings.HasPrefix(t, "array ") {
-		t = t[len("array "):]
-	}
-	return t == "any" || x.tg.HasMemory(t) && !strings.HasPrefix(t, "map ") && !strings.HasPrefix(t, "buffer ")
+	return x.tg.Object(x.f.Types[v])
 }
 
 // stateOf is what the name of the object v is followed by: the epoch it is read at, and read at no known point, one like no other; nothing for a `spec`.

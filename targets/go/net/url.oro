@@ -76,7 +76,7 @@ module go/net/url {
         pub fn Parse(self ∈ URL, ref ∈ bytestring) (result.Result(URL, error)) pure { host expr "${self}.Parse(${ref})" import "net/url" }
         pub fn ResolveReference(self ∈ URL, ref ∈ URL) (URL) pure { host expr "${self}.ResolveReference(${ref})" import "net/url" }
         pub fn Clone(self ∈ URL) (URL) pure { host expr "${self}.Clone()" import "net/url" }
-        pub fn MarshalBinary(self ∈ URL) (result.Result(Array(0..255), error)) pure { host expr "${self}.MarshalBinary()" import "net/url" }
+        pub fn MarshalBinary(self ∈ URL) (r ∈ result.Result(Array(0..255), error)) pure ensure r ↦ _ { host expr "${self}.MarshalBinary()" import "net/url" }
         pub fn AppendBinary(self ∈ URL, b ∈ Array(0..255) linear) (b' ∈ Array(0..255) linear, r ∈ result.Result((), error))
                 ensure len(b') >= len(b) {
             host expr "${self}.AppendBinary(${b})" import "net/url"

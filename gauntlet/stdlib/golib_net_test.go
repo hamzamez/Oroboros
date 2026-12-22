@@ -2,9 +2,11 @@ package stdlib
 
 import (
 	"fmt"
+	"maps"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"sort"
 	"strings"
@@ -142,5 +144,189 @@ func TestEveryAxiomOfTheHandLayerIsGos(t *testing.T) {
 	files["planted.go"] = "package main\n\nimport \"net\"\n\nvar _ net.Conn = *new(*net.TCPAddr)\n"
 	if _, ok := compiles(files); ok {
 		t.Error("planted: an address said to be a connection was accepted")
+	}
+}
+
+// netTemplates is the modules golib-net-2026-12-22 declared, by the package each is under.
+var netTemplates = []string{"go/context", "go/net", "go/net/url", "go/net/netip"}
+
+// templateCheck is a Go function that is one declaration: its parameters the declaration's sets as Go spells them, its body the template,
+// each result assigned at the set the declaration gives it, or converted to int where that is a range. "" where a set has no spelling
+// here (a set parameter, a claim's λ), with its reason.
+func templateCheck(res func(string) string, name string, p emit.Prim) (src, why string) {
+	spell := func(ty string) (string, bool) {
+		ty = strings.TrimSpace(ty)
+		slices := 0
+		for {
+			rest, ok := strings.CutPrefix(ty, "array ")
+			if !ok {
+				if rest, ok = strings.CutPrefix(ty, "buffer "); !ok {
+					break
+				}
+			}
+			ty, slices = strings.Trim(strings.TrimSpace(rest), "()"), slices+1
+		}
+		if cell, ok := strings.CutPrefix(ty, "cell "); ok {
+			s, ok := map[string]string{"any": "any", "go.Value": "any"}[strings.Trim(cell, "()")]
+			if !ok { // a host object's, whose address the call takes
+				s = res(strings.Trim(cell, "()"))
+				ok = s != "" && !strings.ContainsAny(s, " /")
+			}
+			return strings.Repeat("[]", slices) + s, ok
+		}
+		switch {
+		case ty == "error":
+		case strings.HasPrefix(ty, "int "):
+			if slices == 0 {
+				if strings.HasSuffix(ty, " 18446744073709551615") {
+					return "uint64", true
+				}
+				return "int", true
+			}
+			e, ok := map[string]string{"int 0 255": "byte", "int 0 65535": "uint16", "int 0 4294967295": "uint32", "int -9223372036854775808 9223372036854775807": "int"}[ty]
+			if !ok {
+				return "", false
+			}
+			ty = e
+		default:
+			s := res(ty)
+			if s == ty && strings.Contains(ty, "/") || strings.ContainsAny(s, " $#") && !strings.HasPrefix(s, "func") && !strings.HasPrefix(s, "interface") {
+				return "", false
+			}
+			ty = s
+		}
+		return strings.Repeat("[]", slices) + ty, true
+	}
+	var params, holes []string
+	for i, a := range p.Args {
+		s, ok := spell(a)
+		if !ok {
+			return "", "its parameter " + a
+		}
+		params, holes = append(params, fmt.Sprintf("a%d %s", i, s)), append(holes, fmt.Sprintf("a%d", i))
+	}
+	body, at := "", 0
+	for i, part := range strings.Split(p.Form, "%s") {
+		if i > 0 {
+			if at >= len(holes) {
+				return "", "a hole of no parameter"
+			}
+			body, at = body+holes[at], at+1
+		}
+		body += part
+	}
+	results := p.Results
+	if len(results) == 0 && p.Result != "" && p.Result != "prod()" {
+		results = []string{p.Result}
+	}
+	if p.Kind == "stmt" {
+		results = nil
+	}
+	// a buffer written where it is comes back as itself, which is no result of the host's (ADR 0070)
+	results = slices.Clone(results)
+	for i := len(p.InPlace) - 1; i >= 0; i-- {
+		results = slices.Delete(results, p.InPlace[i].Result, p.InPlace[i].Result+1)
+	}
+	if len(results) > 0 {
+		var vs []string
+		tail := ""
+		for i, r := range results {
+			s, ok := spell(r)
+			if !ok {
+				return "", "its result " + r
+			}
+			vs = append(vs, fmt.Sprintf("r%d", i))
+			if strings.HasPrefix(s, "[]") {
+				tail += fmt.Sprintf("; var _ %s = r%d[:]", s, i) // a table, or one of Go's arrays, which the printer slices
+			} else if s == "int" || s == "uint64" {
+				tail += fmt.Sprintf("; _ = %s(r%d)", s, i)
+			} else {
+				tail += fmt.Sprintf("; var _ %s = r%d", s, i)
+			}
+		}
+		body = strings.Join(vs, ", ") + " := " + body + tail
+	}
+	return fmt.Sprintf("// %s\nfunc _(%s) { %s }\n", name, strings.Join(params, ", "), body), ""
+}
+
+// EVERY TEMPLATE OF THESE FILES IS GO (golib-net-2026-12-22): a field's read, a conversion and a field's write are exempt from the
+// comparison with the survey, which generates none, so nothing had asked whether `${self}.Pref` is a field or of what type. Each
+// declaration is a Go function here, and Go's compiler takes the package. THE FAULT: a field that is not one.
+func TestEveryTemplateOfTheNetworksFilesCompiles(t *testing.T) {
+	tg, err := emit.LoadTarget(filepath.Join(root, "targets", "go"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	res := realization(tg)
+	dir, args, n, left := t.TempDir(), []string{"vet", "-unusedresult=false", "-copylocks=false", "-lostcancel=false"}, 0, []string{}
+	reImported := regexp.MustCompile(`\b([a-z]{2,})\.[A-Z]`)
+	paths := map[string]string{"netip": "net/netip", "url": "net/url", "driver": "database/sql/driver", "sql": "database/sql", "fs": "io/fs", "debug": "runtime/debug",
+		"metrics": "runtime/metrics", "pprof": "runtime/pprof", "trace": "runtime/trace", "coverage": "runtime/coverage", "atomic": "sync/atomic", "tls": "crypto/tls",
+		"smtp": "net/smtp", "textproto": "net/textproto", "mail": "net/mail", "rpc": "net/rpc", "jsonrpc": "net/rpc/jsonrpc"}
+	planted := ""
+	write := func(at int, src string) string {
+		imports := map[string]bool{}
+		for _, m := range reImported.FindAllStringSubmatch(src, -1) {
+			p := m[1]
+			if path, ok := paths[p]; ok {
+				p = path
+			}
+			imports[p] = true
+		}
+		s := "package main\n\n"
+		for _, p := range slices.Sorted(maps.Keys(imports)) {
+			s += fmt.Sprintf("import %q\n", p)
+		}
+		f := filepath.Join(dir, fmt.Sprintf("t%d.go", at))
+		if err := os.WriteFile(f, []byte(s+src), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		return f
+	}
+	names := []string{}
+	for k := range tg.Prims.All() {
+		names = append(names, k)
+	}
+	sort.Strings(names)
+	files := map[string]string{}
+	for _, k := range names {
+		p := tg.Prims.At(k)
+		if d, ok := emit.DeclaredName(k); ok {
+			k = d
+		}
+		module := k[:max(strings.LastIndex(k, "."), 0)]
+		at := strings.LastIndex(module, "/") // a type's module, `go/net/TCPAddr`, is its package's; `go/net/mail` is another package
+		mine := slices.Contains(netTemplates, module) || at > 0 && slices.Contains(netTemplates, module[:at]) && strings.ToUpper(module[at+1:at+2]) == module[at+1:at+2]
+		if p.Spec || p.Form == "" || strings.Contains(k, "#") || !mine {
+			continue
+		}
+		src, why := templateCheck(res, k, p)
+		if why != "" {
+			left = append(left, k+": "+why)
+			continue
+		}
+		files[module] += src
+		n++
+		if k == "go/net/MX.Pref" {
+			planted = strings.Replace(src, "a0.Pref", "a0.Preference", 1)
+		}
+	}
+	for at, m := range slices.Sorted(maps.Keys(files)) {
+		args = append(args, write(at, files[m]))
+	}
+	main := filepath.Join(dir, "main.go")
+	if err := os.WriteFile(main, []byte("package main\n\nfunc main() {}\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	args = append(args, main)
+	if out, err := exec.Command("go", args...).CombinedOutput(); err != nil {
+		t.Errorf("a template that is not Go's:\n%s", out)
+	}
+	if n < 300 || len(left) > n/10 {
+		t.Errorf("%d templates asked and %d not: the check reads too little: %s", n, len(left), strings.Join(left, "; "))
+	}
+	t.Logf("%d templates asked; not asked: %s", n, strings.Join(left, "; "))
+	if out, err := exec.Command("go", append(args, write(len(args), planted))...).CombinedOutput(); err == nil {
+		t.Errorf("planted: a field Go does not have was accepted: %s", out)
 	}
 }

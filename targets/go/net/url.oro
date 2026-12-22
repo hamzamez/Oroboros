@@ -24,20 +24,20 @@
 // - A USERINFO is (username, password?); Password's Bool says whether one was
 //   given.
 //
-// A URL's FIELDS (Scheme, Host, Path, RawQuery, Fragment, Opaque) are read as
-// projections, each a method of the same name on the *URL; no program writes
-// one, so a URL Parse gave is immutable and its reads are pure.
+// A URL's FIELDS are lenses on the tuple: each is read by a method of its name on the *URL, and written by Set and its name, which answers the
+// URL written. The laws are a field's, get ∘ set = the value set and set ∘ get = id, and not String's: a RawPath that is no encoding of
+// Path is ignored by EscapedPath, so a program sets Path alone, or uses JoinPath.
 //
-// WHAT IS NOT DECLARED: URL.JoinPath, a variadic METHOD, which the spread check
-// does not read (it reads the manifest's variadic functions; url.JoinPath, the
-// function, is declared); the URL struct literal (fourteen fields, a constructor
-// a program would build by Parse instead); UnmarshalBinary (writes the
-// program's *URL); the field writes.
+// VALUES AT A KEY is a list, read whole by `at`, a table that is a view of the map's own; its keys in no order by `keys`, so a program sorts
+// them (go/sort). Encode's order is the keys', sorted.
+//
+// WHAT IS NOT DECLARED: the URL struct literal of fourteen fields, `new` with its writes being it.
 module go/net/url {
     use result
     pub set URL = host "*url.URL"
     pub set Values = host "url.Values"
     pub set Userinfo = host "*url.Userinfo"
+    repr Userinfo niche host expr "%s == nil"
     pub set Error = host "*url.Error"
     pub set EscapeError = host "url.EscapeError"
     pub set InvalidHostError = host "url.InvalidHostError"
@@ -62,6 +62,9 @@ module go/net/url {
     // An empty Values, the zero map made.
     pub fn NewValues() (Values) { host expr "make(url.Values)" import "net/url" }
 
+    // A URL of empty fields, to be written.
+    pub fn NewURL() (r ∈ URL) ensure r ↦ _ { host expr "new(url.URL)" import "net/url" }
+
     module URL {
         use result
         pub fn String(self ∈ URL) (bytestring) pure { host expr "${self}.String()" }
@@ -76,6 +79,12 @@ module go/net/url {
         pub fn Parse(self ∈ URL, ref ∈ bytestring) (result.Result(URL, error)) pure { host expr "${self}.Parse(${ref})" }
         pub fn ResolveReference(self ∈ URL, ref ∈ URL) (URL) pure { host expr "${self}.ResolveReference(${ref})" }
         pub fn Clone(self ∈ URL) (URL) pure { host expr "${self}.Clone()" }
+        // Path elements already escaped, as PathEscape writes them; joined and cleaned.
+        pub fn JoinPath(self ∈ URL, elem ∈ Array(bytestring)) (URL) pure variadic { host expr "${self}.JoinPath(${elem}...)" }
+        // MarshalBinary's inverse, String's text parsed into this URL; on an error it is as it was.
+        pub fn UnmarshalBinary(self ∈ URL, text ∈ Array(0..255)) (result.Result((), error)) ensure text' == text && text' ↦ _ {
+            host expr "${self}.UnmarshalBinary(${text})"
+        }
         pub fn MarshalBinary(self ∈ URL) (result.Result(Array(0..255), error)) pure { host expr "${self}.MarshalBinary()" }
         pub fn AppendBinary(self ∈ URL, b ∈ Array(0..255) linear) (b' ∈ Array(0..255) linear, r ∈ result.Result((), error))
                 ensure len(b') >= len(b) {
@@ -86,8 +95,25 @@ module go/net/url {
         pub fn Opaque(self ∈ URL) (bytestring) pure { host expr "${self}.Opaque" }
         pub fn Host(self ∈ URL) (bytestring) pure { host expr "${self}.Host" }
         pub fn Path(self ∈ URL) (bytestring) pure { host expr "${self}.Path" }
+        pub fn RawPath(self ∈ URL) (bytestring) pure { host expr "${self}.RawPath" }
+        pub fn RawFragment(self ∈ URL) (bytestring) pure { host expr "${self}.RawFragment" }
+        pub fn ForceQuery(self ∈ URL) (Bool) pure { host expr "${self}.ForceQuery" }
+        pub fn OmitHost(self ∈ URL) (Bool) pure { host expr "${self}.OmitHost" }
+        // The user information, or none written
+        pub fn User(self ∈ URL) (Option(Userinfo)) pure { host expr "${self}.User" }
         pub fn RawQuery(self ∈ URL) (bytestring) pure { host expr "${self}.RawQuery" }
         pub fn Fragment(self ∈ URL) (bytestring) pure { host expr "${self}.Fragment" }
+        // THE FIELDS, written: Go's assignment, no call, the URL it was written in answered.
+        pub fn SetScheme(self ∈ URL, v ∈ bytestring) (URL) { host stmt "${self}.Scheme = ${v}" }
+        pub fn SetOpaque(self ∈ URL, v ∈ bytestring) (URL) { host stmt "${self}.Opaque = ${v}" }
+        pub fn SetUser(self ∈ URL, v ∈ Option(Userinfo)) (URL) { host stmt "${self}.User = ${v}" }
+        pub fn SetHost(self ∈ URL, v ∈ bytestring) (URL) { host stmt "${self}.Host = ${v}" }
+        pub fn SetPath(self ∈ URL, v ∈ bytestring) (URL) { host stmt "${self}.Path = ${v}" }
+        pub fn SetRawPath(self ∈ URL, v ∈ bytestring) (URL) { host stmt "${self}.RawPath = ${v}" }
+        pub fn SetRawQuery(self ∈ URL, v ∈ bytestring) (URL) { host stmt "${self}.RawQuery = ${v}" }
+        pub fn SetForceQuery(self ∈ URL, v ∈ Bool) (URL) { host stmt "${self}.ForceQuery = ${v}" }
+        pub fn SetFragment(self ∈ URL, v ∈ bytestring) (URL) { host stmt "${self}.Fragment = ${v}" }
+        pub fn SetRawFragment(self ∈ URL, v ∈ bytestring) (URL) { host stmt "${self}.RawFragment = ${v}" }
     }
     module Values {
         pub fn Get(self ∈ Values, key ∈ bytestring) (bytestring) { host expr "${self}.Get(${key})" }
@@ -97,6 +123,10 @@ module go/net/url {
         pub fn Set(self ∈ Values, key ∈ bytestring, value ∈ bytestring) (Values) { host stmt "${self}.Set(${key}, ${value})" }
         pub fn Del(self ∈ Values, key ∈ bytestring) (Values) { host stmt "${self}.Del(${key})" }
         pub fn Clone(self ∈ Values) (Values) { host expr "${self}.Clone()" }
+        // Every value of a key, in the order they were added: none when it is not there
+        pub fn at(self ∈ Values, key ∈ bytestring) (Array(bytestring)) { host expr "${self}[${key}]" }
+        // The keys, in no order
+        pub fn keys(self ∈ Values) (Array(bytestring)) { host expr "slices.Collect(maps.Keys(${self}))" import "slices" "maps" }
     }
     module Userinfo {
         pub fn Username(self ∈ Userinfo) (bytestring) pure { host expr "${self}.Username()" }
@@ -111,6 +141,8 @@ module go/net/url {
         pub fn new(err ∈ error, op ∈ bytestring, uRL ∈ bytestring) (`go/net/url`.Error) pure {
             host expr "(&url.Error{Err: ${err}, Op: ${op}, URL: ${uRL}})" import "net/url"
         }
+        pub fn Op(self ∈ `go/net/url`.Error) (bytestring) pure { host expr "${self}.Op" }
+        pub fn URL(self ∈ `go/net/url`.Error) (bytestring) pure { host expr "${self}.URL" }
     }
     module EscapeError {
         pub fn Error(self ∈ EscapeError) (bytestring) pure { host expr "${self}.Error()" }

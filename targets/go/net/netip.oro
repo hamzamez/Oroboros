@@ -16,7 +16,9 @@
 // address, dropped by a prefix.
 //
 // WHAT IS NOT DECLARED: MustParseAddr, MustParsePrefix and MustParseAddrPort, which panic on a text that does not parse, ParseAddr and
-// `expect` being the program's words for it; the unmarshalers, which write the program's value; the three AppendTo.
+// `expect` being the program's words for it; the six unmarshalers, which write a *Addr, *Prefix or *AddrPort of the caller's. Over a cell of
+// the program's, `self ∈ Prefix inout`, they load and run, but the check against the host knows no cell for a pointer to a value. A text's
+// is Parse of it, and an address's bytes AddrFromSlice; an AddrPort's and a Prefix's bytes have no other reader.
 module go/net/netip {
     use result
     pub set Addr = host "netip.Addr"
@@ -94,6 +96,14 @@ module go/net/netip {
         pub fn StringExpanded(self ∈ `go/net/netip`.Addr) (bytestring) pure { host expr "${self}.StringExpanded()" }
         pub fn MarshalText(self ∈ `go/net/netip`.Addr) (result.Result(Array(0..255), error)) pure { host expr "${self}.MarshalText()" }
         pub fn MarshalBinary(self ∈ `go/net/netip`.Addr) (result.Result(Array(0..255), error)) pure { host expr "${self}.MarshalBinary()" }
+        // appended to b: the text String writes, "" for a value that is not valid, and MarshalBinary's bytes
+        pub fn AppendTo(self ∈ `go/net/netip`.Addr, b ∈ Array(0..255) linear) (b' ∈ Array(0..255) linear) ensure len(b') >= len(b) { host expr "${self}.AppendTo(${b})" }
+        pub fn AppendText(self ∈ `go/net/netip`.Addr, b ∈ Array(0..255) linear) (b' ∈ Array(0..255) linear, r ∈ result.Result((), error)) ensure len(b') >= len(b) {
+            host expr "${self}.AppendText(${b})"
+        }
+        pub fn AppendBinary(self ∈ `go/net/netip`.Addr, b ∈ Array(0..255) linear) (b' ∈ Array(0..255) linear, r ∈ result.Result((), error)) ensure len(b') >= len(b) {
+            host expr "${self}.AppendBinary(${b})"
+        }
     }
     module Prefix {
         use result
@@ -110,6 +120,14 @@ module go/net/netip {
         pub fn String(self ∈ Prefix) (bytestring) pure { host expr "${self}.String()" }
         pub fn MarshalText(self ∈ Prefix) (result.Result(Array(0..255), error)) pure { host expr "${self}.MarshalText()" }
         pub fn MarshalBinary(self ∈ Prefix) (result.Result(Array(0..255), error)) pure { host expr "${self}.MarshalBinary()" }
+        // appended to b: the text String writes, "" for a value that is not valid, and MarshalBinary's bytes
+        pub fn AppendTo(self ∈ Prefix, b ∈ Array(0..255) linear) (b' ∈ Array(0..255) linear) ensure len(b') >= len(b) { host expr "${self}.AppendTo(${b})" }
+        pub fn AppendText(self ∈ Prefix, b ∈ Array(0..255) linear) (b' ∈ Array(0..255) linear, r ∈ result.Result((), error)) ensure len(b') >= len(b) {
+            host expr "${self}.AppendText(${b})"
+        }
+        pub fn AppendBinary(self ∈ Prefix, b ∈ Array(0..255) linear) (b' ∈ Array(0..255) linear, r ∈ result.Result((), error)) ensure len(b') >= len(b) {
+            host expr "${self}.AppendBinary(${b})"
+        }
     }
     // an address × a port, the pair's order its components'
     module AddrPort {
@@ -121,5 +139,13 @@ module go/net/netip {
         pub fn String(self ∈ AddrPort) (bytestring) pure { host expr "${self}.String()" }
         pub fn MarshalText(self ∈ AddrPort) (result.Result(Array(0..255), error)) pure { host expr "${self}.MarshalText()" }
         pub fn MarshalBinary(self ∈ AddrPort) (result.Result(Array(0..255), error)) pure { host expr "${self}.MarshalBinary()" }
+        // appended to b: the text String writes, "" for a value that is not valid, and MarshalBinary's bytes
+        pub fn AppendTo(self ∈ AddrPort, b ∈ Array(0..255) linear) (b' ∈ Array(0..255) linear) ensure len(b') >= len(b) { host expr "${self}.AppendTo(${b})" }
+        pub fn AppendText(self ∈ AddrPort, b ∈ Array(0..255) linear) (b' ∈ Array(0..255) linear, r ∈ result.Result((), error)) ensure len(b') >= len(b) {
+            host expr "${self}.AppendText(${b})"
+        }
+        pub fn AppendBinary(self ∈ AddrPort, b ∈ Array(0..255) linear) (b' ∈ Array(0..255) linear, r ∈ result.Result((), error)) ensure len(b') >= len(b) {
+            host expr "${self}.AppendBinary(${b})"
+        }
     }
 }

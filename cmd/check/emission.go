@@ -47,6 +47,7 @@ type outcome struct {
 	Emitted bool
 	Hash    string   // hex SHA-256 of the emitted text; "" when refused
 	Lines   []string // everything the compiler printed on stderr, normalised
+	Died    bool     // the compiler ended without an answer (died): no outcome of the program
 
 	// What the compile COST, which is not part of an outcome: outcomes.txt must
 	// be byte-identical across runs, and a time never is. See compiletime.go.
@@ -196,6 +197,19 @@ func (c *checker) sweep(dir string) ([]outcome, error) {
 	// NO TARGET STANDS BESIDE ANOTHER since `node` was archived (ADR 0223): a program the browser refuses, one that reads
 	// files, is that refusal, and its JavaScript is no outcome
 	outs := pool(jobs)
+	// A COMPILE THAT DIED IS NO REFUSAL (sweepdied-2026-12-22): killed for want of memory it says nothing of the program. Asked again alone, and one that dies twice is said to have, kept by no memo.
+	for i, o := range outs {
+		if !o.Died {
+			continue
+		}
+		j, files := jobs[i], c.runFiles(dir, jobs[i].source, jobs[i].target)
+		if outs[i] = c.compile(gen, dir, j.source, j.target, j.checked); outs[i].Died {
+			outs[i].Lines = append([]string{"check: the compiler died twice, the second time alone; this is no refusal"}, outs[i].Lines...)
+		} else if memo != nil {
+			memo.store(memo.key(j.source, j.target, j.checked), outs[i], files)
+		}
+		c.sweepDied++
+	}
 	if memo != nil {
 		memo.trim()
 		c.sweepHits += memo.hits
@@ -226,6 +240,7 @@ func (c *checker) compile(gen, dir, source, target string, checked bool) outcome
 	o.Lines = normalise(stderr.String(), c.root, dir)
 	if err != nil {
 		_ = os.Remove(file)
+		o.Died = died(cmd.ProcessState)
 		return o
 	}
 	text, rerr := os.ReadFile(file)
@@ -237,6 +252,14 @@ func (c *checker) compile(gen, dir, source, target string, checked bool) outcome
 	o.Emitted, o.Hash = true, hex.EncodeToString(sum[:])
 	return o
 }
+
+// died reports that the compiler ended without an answer: it was not started, or its exit code is neither 0, compiled, nor 1, refused; Go's runtime ends with 2 when it panics or finds no memory.
+func died(s *os.ProcessState) bool {
+	return !PlantDiedIsRefused && (s == nil || s.ExitCode() != 1)
+}
+
+// PlantDiedIsRefused reads a compile that died as one that was refused, as before: remembered, and said of the program at every sweep after (TestACompileThatDiedIsNoRefusal).
+var PlantDiedIsRefused bool
 
 // normalise makes compiler output comparable across machines and runs: line
 // endings, trailing space, blank lines, and any absolute path of this checkout
@@ -450,6 +473,9 @@ func (c *checker) emission() result {
 	b, ops, p, loops := proofTotals(outs)
 	summary := fmt.Sprintf("%d runs: %d emitted, %d refused; %d of %d integer operations bounded, %d of %d loops proven",
 		len(outs), e, r, b, ops, p, loops)
+	if c.sweepDied > 0 {
+		summary += fmt.Sprintf(" (%d compile(s) died and were asked again alone: is the machine short of memory?)", c.sweepDied)
+	}
 	if c.sweepHits > 0 {
 		summary += fmt.Sprintf(" (%d of the runs read from the sweep's memo, their inputs unchanged)", c.sweepHits)
 	}

@@ -130,6 +130,7 @@ type checker struct {
 	night           bool              // the night's run: every planted fault, every random search whole (faults.go)
 	witnesses       bool              // the compiler step's tests that plant a fault, each fault planted, and nothing else (witnesses.go)
 	lightTier       bool              // a plain run: the heavy tests left to the run from scratch (groups.go)
+	sweepDied       int               // the sweep's runs whose compiler died, each asked again alone (emission.go)
 	sweepHits       int               // the sweep's runs read from its memo (sweepmemo.go)
 	testKeys        map[string]string // each compiler test's key, "package test" (testcorpus.go)
 	testsPassed     map[string]bool   // and whether it passed in this run

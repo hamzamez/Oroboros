@@ -284,30 +284,30 @@ module go/net {
         pub fn SetKeepAlive(self ∈ Dialer, d ∈ -2^63..2^63-1) (Dialer) { host stmt "${self}.KeepAlive = time.Duration(${d})" import "time" }
         pub fn SetKeepAliveConfig(self ∈ Dialer, c ∈ KeepAliveConfig) (Dialer) { host stmt "${self}.KeepAliveConfig = ${c}" }
         pub fn SetResolver(self ∈ Dialer, r ∈ Resolver) (Dialer) { host stmt "${self}.Resolver = ${r}" }
-        pub fn MultipathTCP(self ∈ Dialer) (Bool) pure { host expr "${self}.MultipathTCP()" import "net" }
-        pub fn SetMultipathTCP(self ∈ Dialer, use ∈ Bool) (Dialer) { host stmt "${self}.SetMultipathTCP(${use})" import "net" }
+        pub fn MultipathTCP(self ∈ Dialer) (Bool) pure { host expr "${self}.MultipathTCP()" }
+        pub fn SetMultipathTCP(self ∈ Dialer, use ∈ Bool) (Dialer) { host stmt "${self}.SetMultipathTCP(${use})" }
         pub fn Dial(self ∈ Dialer, network ∈ bytestring, address ∈ bytestring) (result.Result(Conn, error)) {
-            host expr "${self}.Dial(${network}, ${address})" import "net"
+            host expr "${self}.Dial(${network}, ${address})"
         }
         pub fn DialContext(self ∈ Dialer, ctx ∈ `go/context`.Context, network ∈ bytestring, address ∈ bytestring) (result.Result(Conn, error)) {
-            host expr "${self}.DialContext(${ctx}, ${network}, ${address})" import "net"
+            host expr "${self}.DialContext(${ctx}, ${network}, ${address})"
         }
         // a local address that is not valid is the system's choice
         pub fn DialTCP(self ∈ Dialer, ctx ∈ `go/context`.Context, network ∈ bytestring, laddr ∈ `go/net/netip`.AddrPort, raddr ∈ `go/net/netip`.AddrPort)
                 (result.Result(TCPConn, error)) {
-            host expr "${self}.DialTCP(${ctx}, ${network}, ${laddr}, ${raddr})" import "net"
+            host expr "${self}.DialTCP(${ctx}, ${network}, ${laddr}, ${raddr})"
         }
         pub fn DialUDP(self ∈ Dialer, ctx ∈ `go/context`.Context, network ∈ bytestring, laddr ∈ `go/net/netip`.AddrPort, raddr ∈ `go/net/netip`.AddrPort)
                 (result.Result(UDPConn, error)) {
-            host expr "${self}.DialUDP(${ctx}, ${network}, ${laddr}, ${raddr})" import "net"
+            host expr "${self}.DialUDP(${ctx}, ${network}, ${laddr}, ${raddr})"
         }
         pub fn DialIP(self ∈ Dialer, ctx ∈ `go/context`.Context, network ∈ bytestring, laddr ∈ `go/net/netip`.Addr, raddr ∈ `go/net/netip`.Addr)
                 (result.Result(IPConn, error)) {
-            host expr "${self}.DialIP(${ctx}, ${network}, ${laddr}, ${raddr})" import "net"
+            host expr "${self}.DialIP(${ctx}, ${network}, ${laddr}, ${raddr})"
         }
         pub fn DialUnix(self ∈ Dialer, ctx ∈ `go/context`.Context, network ∈ bytestring, laddr ∈ Option(UnixAddr), raddr ∈ UnixAddr)
                 (result.Result(UnixConn, error)) {
-            host expr "${self}.DialUnix(${ctx}, ${network}, ${laddr}, ${raddr})" import "net"
+            host expr "${self}.DialUnix(${ctx}, ${network}, ${laddr}, ${raddr})"
         }
     }
     module ListenConfig {
@@ -316,13 +316,13 @@ module go/net {
             host expr "(&net.ListenConfig{KeepAlive: time.Duration(${keepAlive}), KeepAliveConfig: ${keepAliveConfig}})" import "net" "time"
         }
         pub fn Listen(self ∈ ListenConfig, ctx ∈ `go/context`.Context, network ∈ bytestring, address ∈ bytestring) (result.Result(Listener, error)) {
-            host expr "${self}.Listen(${ctx}, ${network}, ${address})" import "net"
+            host expr "${self}.Listen(${ctx}, ${network}, ${address})"
         }
         pub fn ListenPacket(self ∈ ListenConfig, ctx ∈ `go/context`.Context, network ∈ bytestring, address ∈ bytestring) (result.Result(PacketConn, error)) {
-            host expr "${self}.ListenPacket(${ctx}, ${network}, ${address})" import "net"
+            host expr "${self}.ListenPacket(${ctx}, ${network}, ${address})"
         }
-        pub fn MultipathTCP(self ∈ ListenConfig) (Bool) pure { host expr "${self}.MultipathTCP()" import "net" }
-        pub fn SetMultipathTCP(self ∈ ListenConfig, use ∈ Bool) (ListenConfig) { host stmt "${self}.SetMultipathTCP(${use})" import "net" }
+        pub fn MultipathTCP(self ∈ ListenConfig) (Bool) pure { host expr "${self}.MultipathTCP()" }
+        pub fn SetMultipathTCP(self ∈ ListenConfig, use ∈ Bool) (ListenConfig) { host stmt "${self}.SetMultipathTCP(${use})" }
     }
     module KeepAliveConfig {
         // a duration or a count of 0 is the package's default, one below 0 the system's
@@ -336,22 +336,23 @@ module go/net {
         use result
         include `go/net/Conn`
         // each half closed alone: the peer reads EOF after CloseWrite, and what it still sends is read
-        pub fn CloseRead(self ∈ TCPConn) (result.Result((), error)) { host expr "${self}.CloseRead()" import "net" }
-        pub fn CloseWrite(self ∈ TCPConn) (result.Result((), error)) { host expr "${self}.CloseWrite()" import "net" }
+        pub fn CloseRead(self ∈ TCPConn) (result.Result((), error)) { host expr "${self}.CloseRead()" }
+        pub fn CloseWrite(self ∈ TCPConn) (result.Result((), error)) { host expr "${self}.CloseWrite()" }
         // io.Copy's two halves, by the system's own copy where it has one
-        pub fn ReadFrom(self ∈ TCPConn, r ∈ `go/io`.Reader) (0..2^63-1 × result.Result((), error)) { host expr "${self}.ReadFrom(${r})" import "net" }
-        pub fn WriteTo(self ∈ TCPConn, w ∈ `go/io`.Writer) (0..2^63-1 × result.Result((), error)) { host expr "${self}.WriteTo(${w})" import "net" }
+        pub fn ReadFrom(self ∈ TCPConn, r ∈ `go/io`.Reader) (0..2^63-1 × result.Result((), error)) { host expr "${self}.ReadFrom(${r})" }
+        pub fn WriteTo(self ∈ TCPConn, w ∈ `go/io`.Writer) (0..2^63-1 × result.Result((), error)) { host expr "${self}.WriteTo(${w})" }
         // what Close does with data not sent: below 0 it is sent, 0 it is dropped, above 0 it is sent for that many seconds
-        pub fn SetLinger(self ∈ TCPConn, sec ∈ Word) (result.Result((), error)) { host expr "${self}.SetLinger(${sec})" import "net" }
-        pub fn SetNoDelay(self ∈ TCPConn, noDelay ∈ Bool) (result.Result((), error)) { host expr "${self}.SetNoDelay(${noDelay})" import "net" }
-        pub fn SetKeepAlive(self ∈ TCPConn, keepalive ∈ Bool) (result.Result((), error)) { host expr "${self}.SetKeepAlive(${keepalive})" import "net" }
+        pub fn SetLinger(self ∈ TCPConn, sec ∈ Word) (result.Result((), error)) { host expr "${self}.SetLinger(${sec})" }
+        pub fn SetNoDelay(self ∈ TCPConn, noDelay ∈ Bool) (result.Result((), error)) { host expr "${self}.SetNoDelay(${noDelay})" }
+        pub fn SetKeepAlive(self ∈ TCPConn, keepalive ∈ Bool) (result.Result((), error)) { host expr "${self}.SetKeepAlive(${keepalive})" }
+        // imports net too, as the check against the host asks: a *net.TCPConn comes of a call that names net, so it is never unused
         pub fn SetKeepAlivePeriod(self ∈ TCPConn, d ∈ -2^63..2^63-1) (result.Result((), error)) { host expr "${self}.SetKeepAlivePeriod(time.Duration(${d}))" import "net" "time" }
-        pub fn SetKeepAliveConfig(self ∈ TCPConn, config ∈ KeepAliveConfig) (result.Result((), error)) { host expr "${self}.SetKeepAliveConfig(${config})" import "net" }
-        pub fn MultipathTCP(self ∈ TCPConn) (result.Result(Bool, error)) { host expr "${self}.MultipathTCP()" import "net" }
-        pub fn SetReadBuffer(self ∈ TCPConn, bytes ∈ Word) (result.Result((), error)) { host expr "${self}.SetReadBuffer(${bytes})" import "net" }
-        pub fn SetWriteBuffer(self ∈ TCPConn, bytes ∈ Word) (result.Result((), error)) { host expr "${self}.SetWriteBuffer(${bytes})" import "net" }
+        pub fn SetKeepAliveConfig(self ∈ TCPConn, config ∈ KeepAliveConfig) (result.Result((), error)) { host expr "${self}.SetKeepAliveConfig(${config})" }
+        pub fn MultipathTCP(self ∈ TCPConn) (result.Result(Bool, error)) { host expr "${self}.MultipathTCP()" }
+        pub fn SetReadBuffer(self ∈ TCPConn, bytes ∈ Word) (result.Result((), error)) { host expr "${self}.SetReadBuffer(${bytes})" }
+        pub fn SetWriteBuffer(self ∈ TCPConn, bytes ∈ Word) (result.Result((), error)) { host expr "${self}.SetWriteBuffer(${bytes})" }
         // a copy of the descriptor, the program to close; no use of it on Windows, where it is an error
-        pub fn File(self ∈ TCPConn) (result.Result(`go/os`.File, error)) { host expr "${self}.File()" import "net" }
+        pub fn File(self ∈ TCPConn) (result.Result(`go/os`.File, error)) { host expr "${self}.File()" }
     }
     module UDPConn {
         use result
@@ -359,42 +360,42 @@ module go/net {
         // one message, its sender by the network's own address
         pub fn ReadFromUDP(self ∈ UDPConn, b ∈ Array(0..255) linear) (n ∈ 0..2^63-1, addr ∈ Option(UDPAddr), r ∈ result.Result((), error))
                 ensure n <= len(b') && len(b') == len(b) {
-            host expr "${self}.ReadFromUDP(${b})" import "net"
+            host expr "${self}.ReadFromUDP(${b})"
         }
         pub fn WriteToUDP(self ∈ UDPConn, b ∈ Array(0..255), addr ∈ UDPAddr) (0..2^63-1 × result.Result((), error)) ensure b' == b && b' ↦ _ {
-            host expr "${self}.WriteToUDP(${b}, ${addr})" import "net"
+            host expr "${self}.WriteToUDP(${b}, ${addr})"
         }
         pub fn ReadFromUDPAddrPort(self ∈ UDPConn, b ∈ Array(0..255) linear) (n ∈ 0..2^63-1, addr ∈ `go/net/netip`.AddrPort, r ∈ result.Result((), error))
                 ensure n <= len(b') && len(b') == len(b) {
-            host expr "${self}.ReadFromUDPAddrPort(${b})" import "net"
+            host expr "${self}.ReadFromUDPAddrPort(${b})"
         }
         pub fn WriteToUDPAddrPort(self ∈ UDPConn, b ∈ Array(0..255), addr ∈ `go/net/netip`.AddrPort) (0..2^63-1 × result.Result((), error)) ensure b' == b && b' ↦ _ {
-            host expr "${self}.WriteToUDPAddrPort(${b}, ${addr})" import "net"
+            host expr "${self}.WriteToUDPAddrPort(${b}, ${addr})"
         }
         // the payload into b and the out-of-band data into oob: how many of each, and the message's flags
         pub fn ReadMsgUDP(self ∈ UDPConn, b ∈ Array(0..255) linear, oob ∈ Array(0..255) linear)
                 (n ∈ 0..2^63-1, oobn ∈ 0..2^63-1, flags ∈ Word, addr ∈ Option(UDPAddr), r ∈ result.Result((), error))
                 ensure n <= len(b') && len(b') == len(b) && oobn <= len(oob') && len(oob') == len(oob) {
-            host expr "${self}.ReadMsgUDP(${b}, ${oob})" import "net"
+            host expr "${self}.ReadMsgUDP(${b}, ${oob})"
         }
         pub fn WriteMsgUDP(self ∈ UDPConn, b ∈ Array(0..255), oob ∈ Array(0..255), addr ∈ UDPAddr) (n ∈ 0..2^63-1, oobn ∈ 0..2^63-1, r ∈ result.Result((), error))
                 ensure b' == b && b' ↦ _ && oob' == oob && oob' ↦ _ {
-            host expr "${self}.WriteMsgUDP(${b}, ${oob}, ${addr})" import "net"
+            host expr "${self}.WriteMsgUDP(${b}, ${oob}, ${addr})"
         }
         // the payload into b and the out-of-band data into oob: how many of each, and the message's flags
         pub fn ReadMsgUDPAddrPort(self ∈ UDPConn, b ∈ Array(0..255) linear, oob ∈ Array(0..255) linear)
                 (n ∈ 0..2^63-1, oobn ∈ 0..2^63-1, flags ∈ Word, addr ∈ `go/net/netip`.AddrPort, r ∈ result.Result((), error))
                 ensure n <= len(b') && len(b') == len(b) && oobn <= len(oob') && len(oob') == len(oob) {
-            host expr "${self}.ReadMsgUDPAddrPort(${b}, ${oob})" import "net"
+            host expr "${self}.ReadMsgUDPAddrPort(${b}, ${oob})"
         }
         pub fn WriteMsgUDPAddrPort(self ∈ UDPConn, b ∈ Array(0..255), oob ∈ Array(0..255), addr ∈ `go/net/netip`.AddrPort) (n ∈ 0..2^63-1, oobn ∈ 0..2^63-1, r ∈ result.Result((), error))
                 ensure b' == b && b' ↦ _ && oob' == oob && oob' ↦ _ {
-            host expr "${self}.WriteMsgUDPAddrPort(${b}, ${oob}, ${addr})" import "net"
+            host expr "${self}.WriteMsgUDPAddrPort(${b}, ${oob}, ${addr})"
         }
-        pub fn SetReadBuffer(self ∈ UDPConn, bytes ∈ Word) (result.Result((), error)) { host expr "${self}.SetReadBuffer(${bytes})" import "net" }
-        pub fn SetWriteBuffer(self ∈ UDPConn, bytes ∈ Word) (result.Result((), error)) { host expr "${self}.SetWriteBuffer(${bytes})" import "net" }
+        pub fn SetReadBuffer(self ∈ UDPConn, bytes ∈ Word) (result.Result((), error)) { host expr "${self}.SetReadBuffer(${bytes})" }
+        pub fn SetWriteBuffer(self ∈ UDPConn, bytes ∈ Word) (result.Result((), error)) { host expr "${self}.SetWriteBuffer(${bytes})" }
         // a copy of the descriptor, the program to close; no use of it on Windows, where it is an error
-        pub fn File(self ∈ UDPConn) (result.Result(`go/os`.File, error)) { host expr "${self}.File()" import "net" }
+        pub fn File(self ∈ UDPConn) (result.Result(`go/os`.File, error)) { host expr "${self}.File()" }
     }
     module IPConn {
         use result
@@ -402,71 +403,71 @@ module go/net {
         // one message, its sender by the network's own address
         pub fn ReadFromIP(self ∈ IPConn, b ∈ Array(0..255) linear) (n ∈ 0..2^63-1, addr ∈ Option(IPAddr), r ∈ result.Result((), error))
                 ensure n <= len(b') && len(b') == len(b) {
-            host expr "${self}.ReadFromIP(${b})" import "net"
+            host expr "${self}.ReadFromIP(${b})"
         }
         pub fn WriteToIP(self ∈ IPConn, b ∈ Array(0..255), addr ∈ IPAddr) (0..2^63-1 × result.Result((), error)) ensure b' == b && b' ↦ _ {
-            host expr "${self}.WriteToIP(${b}, ${addr})" import "net"
+            host expr "${self}.WriteToIP(${b}, ${addr})"
         }
         // the payload into b and the out-of-band data into oob: how many of each, and the message's flags
         pub fn ReadMsgIP(self ∈ IPConn, b ∈ Array(0..255) linear, oob ∈ Array(0..255) linear)
                 (n ∈ 0..2^63-1, oobn ∈ 0..2^63-1, flags ∈ Word, addr ∈ Option(IPAddr), r ∈ result.Result((), error))
                 ensure n <= len(b') && len(b') == len(b) && oobn <= len(oob') && len(oob') == len(oob) {
-            host expr "${self}.ReadMsgIP(${b}, ${oob})" import "net"
+            host expr "${self}.ReadMsgIP(${b}, ${oob})"
         }
         pub fn WriteMsgIP(self ∈ IPConn, b ∈ Array(0..255), oob ∈ Array(0..255), addr ∈ IPAddr) (n ∈ 0..2^63-1, oobn ∈ 0..2^63-1, r ∈ result.Result((), error))
                 ensure b' == b && b' ↦ _ && oob' == oob && oob' ↦ _ {
-            host expr "${self}.WriteMsgIP(${b}, ${oob}, ${addr})" import "net"
+            host expr "${self}.WriteMsgIP(${b}, ${oob}, ${addr})"
         }
-        pub fn SetReadBuffer(self ∈ IPConn, bytes ∈ Word) (result.Result((), error)) { host expr "${self}.SetReadBuffer(${bytes})" import "net" }
-        pub fn SetWriteBuffer(self ∈ IPConn, bytes ∈ Word) (result.Result((), error)) { host expr "${self}.SetWriteBuffer(${bytes})" import "net" }
+        pub fn SetReadBuffer(self ∈ IPConn, bytes ∈ Word) (result.Result((), error)) { host expr "${self}.SetReadBuffer(${bytes})" }
+        pub fn SetWriteBuffer(self ∈ IPConn, bytes ∈ Word) (result.Result((), error)) { host expr "${self}.SetWriteBuffer(${bytes})" }
         // a copy of the descriptor, the program to close; no use of it on Windows, where it is an error
-        pub fn File(self ∈ IPConn) (result.Result(`go/os`.File, error)) { host expr "${self}.File()" import "net" }
+        pub fn File(self ∈ IPConn) (result.Result(`go/os`.File, error)) { host expr "${self}.File()" }
     }
     module UnixConn {
         use result
         include `go/net/Conn` `go/net/PacketConn`
-        pub fn CloseRead(self ∈ UnixConn) (result.Result((), error)) { host expr "${self}.CloseRead()" import "net" }
-        pub fn CloseWrite(self ∈ UnixConn) (result.Result((), error)) { host expr "${self}.CloseWrite()" import "net" }
+        pub fn CloseRead(self ∈ UnixConn) (result.Result((), error)) { host expr "${self}.CloseRead()" }
+        pub fn CloseWrite(self ∈ UnixConn) (result.Result((), error)) { host expr "${self}.CloseWrite()" }
         // one message, its sender by the network's own address
         pub fn ReadFromUnix(self ∈ UnixConn, b ∈ Array(0..255) linear) (n ∈ 0..2^63-1, addr ∈ Option(UnixAddr), r ∈ result.Result((), error))
                 ensure n <= len(b') && len(b') == len(b) {
-            host expr "${self}.ReadFromUnix(${b})" import "net"
+            host expr "${self}.ReadFromUnix(${b})"
         }
         pub fn WriteToUnix(self ∈ UnixConn, b ∈ Array(0..255), addr ∈ UnixAddr) (0..2^63-1 × result.Result((), error)) ensure b' == b && b' ↦ _ {
-            host expr "${self}.WriteToUnix(${b}, ${addr})" import "net"
+            host expr "${self}.WriteToUnix(${b}, ${addr})"
         }
         // the payload into b and the out-of-band data into oob: how many of each, and the message's flags
         pub fn ReadMsgUnix(self ∈ UnixConn, b ∈ Array(0..255) linear, oob ∈ Array(0..255) linear)
                 (n ∈ 0..2^63-1, oobn ∈ 0..2^63-1, flags ∈ Word, addr ∈ Option(UnixAddr), r ∈ result.Result((), error))
                 ensure n <= len(b') && len(b') == len(b) && oobn <= len(oob') && len(oob') == len(oob) {
-            host expr "${self}.ReadMsgUnix(${b}, ${oob})" import "net"
+            host expr "${self}.ReadMsgUnix(${b}, ${oob})"
         }
         pub fn WriteMsgUnix(self ∈ UnixConn, b ∈ Array(0..255), oob ∈ Array(0..255), addr ∈ UnixAddr) (n ∈ 0..2^63-1, oobn ∈ 0..2^63-1, r ∈ result.Result((), error))
                 ensure b' == b && b' ↦ _ && oob' == oob && oob' ↦ _ {
-            host expr "${self}.WriteMsgUnix(${b}, ${oob}, ${addr})" import "net"
+            host expr "${self}.WriteMsgUnix(${b}, ${oob}, ${addr})"
         }
-        pub fn SetReadBuffer(self ∈ UnixConn, bytes ∈ Word) (result.Result((), error)) { host expr "${self}.SetReadBuffer(${bytes})" import "net" }
-        pub fn SetWriteBuffer(self ∈ UnixConn, bytes ∈ Word) (result.Result((), error)) { host expr "${self}.SetWriteBuffer(${bytes})" import "net" }
+        pub fn SetReadBuffer(self ∈ UnixConn, bytes ∈ Word) (result.Result((), error)) { host expr "${self}.SetReadBuffer(${bytes})" }
+        pub fn SetWriteBuffer(self ∈ UnixConn, bytes ∈ Word) (result.Result((), error)) { host expr "${self}.SetWriteBuffer(${bytes})" }
         // a copy of the descriptor, the program to close; no use of it on Windows, where it is an error
-        pub fn File(self ∈ UnixConn) (result.Result(`go/os`.File, error)) { host expr "${self}.File()" import "net" }
+        pub fn File(self ∈ UnixConn) (result.Result(`go/os`.File, error)) { host expr "${self}.File()" }
     }
     module TCPListener {
         use result
         include `go/net/Listener`
-        pub fn AcceptTCP(self ∈ TCPListener) (result.Result(TCPConn, error)) { host expr "${self}.AcceptTCP()" import "net" }
+        pub fn AcceptTCP(self ∈ TCPListener) (result.Result(TCPConn, error)) { host expr "${self}.AcceptTCP()" }
         // an instant after which Accept fails and no longer blocks
-        pub fn SetDeadline(self ∈ TCPListener, t ∈ `go/time`.Time) (result.Result((), error)) { host expr "${self}.SetDeadline(${t})" import "net" }
-        pub fn File(self ∈ TCPListener) (result.Result(`go/os`.File, error)) { host expr "${self}.File()" import "net" }
+        pub fn SetDeadline(self ∈ TCPListener, t ∈ `go/time`.Time) (result.Result((), error)) { host expr "${self}.SetDeadline(${t})" }
+        pub fn File(self ∈ TCPListener) (result.Result(`go/os`.File, error)) { host expr "${self}.File()" }
     }
     module UnixListener {
         use result
         include `go/net/Listener`
-        pub fn AcceptUnix(self ∈ UnixListener) (result.Result(UnixConn, error)) { host expr "${self}.AcceptUnix()" import "net" }
+        pub fn AcceptUnix(self ∈ UnixListener) (result.Result(UnixConn, error)) { host expr "${self}.AcceptUnix()" }
         // an instant after which Accept fails and no longer blocks
-        pub fn SetDeadline(self ∈ UnixListener, t ∈ `go/time`.Time) (result.Result((), error)) { host expr "${self}.SetDeadline(${t})" import "net" }
-        pub fn File(self ∈ UnixListener) (result.Result(`go/os`.File, error)) { host expr "${self}.File()" import "net" }
+        pub fn SetDeadline(self ∈ UnixListener, t ∈ `go/time`.Time) (result.Result((), error)) { host expr "${self}.SetDeadline(${t})" }
+        pub fn File(self ∈ UnixListener) (result.Result(`go/os`.File, error)) { host expr "${self}.File()" }
         // whether Close removes the socket's file, as it does for a listener this package made
-        pub fn SetUnlinkOnClose(self ∈ UnixListener, unlink ∈ Bool) (UnixListener) { host stmt "${self}.SetUnlinkOnClose(${unlink})" import "net" }
+        pub fn SetUnlinkOnClose(self ∈ UnixListener, unlink ∈ Bool) (UnixListener) { host stmt "${self}.SetUnlinkOnClose(${unlink})" }
     }
 
     // ═══════════════════════════════════════════════════════════════ THE ADDRESSES
@@ -477,9 +478,9 @@ module go/net {
         pub fn Port(self ∈ TCPAddr) (Word) pure { host expr "${self}.Port" }
         pub fn Zone(self ∈ TCPAddr) (bytestring) pure { host expr "${self}.Zone" }
         // the port modulo 2¹⁶
-        pub fn AddrPort(self ∈ TCPAddr) (`go/net/netip`.AddrPort) pure { host expr "${self}.AddrPort()" import "net" }
-        pub fn Network(self ∈ TCPAddr) (bytestring) pure { host expr "${self}.Network()" import "net" }
-        pub fn String(self ∈ TCPAddr) (bytestring) pure { host expr "${self}.String()" import "net" }
+        pub fn AddrPort(self ∈ TCPAddr) (`go/net/netip`.AddrPort) pure { host expr "${self}.AddrPort()" }
+        pub fn Network(self ∈ TCPAddr) (bytestring) pure { host expr "${self}.Network()" }
+        pub fn String(self ∈ TCPAddr) (bytestring) pure { host expr "${self}.String()" }
     }
     module UDPAddr {
         pub fn new(iP ∈ Option(`go/net`.IP), port ∈ Word, zone ∈ bytestring) (UDPAddr) pure { host expr "(&net.UDPAddr{IP: ${iP}, Port: ${port}, Zone: ${zone}})" import "net" }
@@ -488,16 +489,16 @@ module go/net {
         pub fn Port(self ∈ UDPAddr) (Word) pure { host expr "${self}.Port" }
         pub fn Zone(self ∈ UDPAddr) (bytestring) pure { host expr "${self}.Zone" }
         // the port modulo 2¹⁶
-        pub fn AddrPort(self ∈ UDPAddr) (`go/net/netip`.AddrPort) pure { host expr "${self}.AddrPort()" import "net" }
-        pub fn Network(self ∈ UDPAddr) (bytestring) pure { host expr "${self}.Network()" import "net" }
-        pub fn String(self ∈ UDPAddr) (bytestring) pure { host expr "${self}.String()" import "net" }
+        pub fn AddrPort(self ∈ UDPAddr) (`go/net/netip`.AddrPort) pure { host expr "${self}.AddrPort()" }
+        pub fn Network(self ∈ UDPAddr) (bytestring) pure { host expr "${self}.Network()" }
+        pub fn String(self ∈ UDPAddr) (bytestring) pure { host expr "${self}.String()" }
     }
     module IPAddr {
         pub fn new(iP ∈ Option(`go/net`.IP), zone ∈ bytestring) (IPAddr) pure { host expr "(&net.IPAddr{IP: ${iP}, Zone: ${zone}})" import "net" }
         pub fn IP(self ∈ IPAddr) (Option(`go/net`.IP)) pure { host expr "${self}.IP" }
         pub fn Zone(self ∈ IPAddr) (bytestring) pure { host expr "${self}.Zone" }
-        pub fn Network(self ∈ IPAddr) (bytestring) pure { host expr "${self}.Network()" import "net" }
-        pub fn String(self ∈ IPAddr) (bytestring) pure { host expr "${self}.String()" import "net" }
+        pub fn Network(self ∈ IPAddr) (bytestring) pure { host expr "${self}.Network()" }
+        pub fn String(self ∈ IPAddr) (bytestring) pure { host expr "${self}.String()" }
     }
     module IPAddrEntry {
         pub fn IP(self ∈ IPAddrEntry) (Option(`go/net`.IP)) pure { host expr "${self}.IP" }
@@ -507,53 +508,53 @@ module go/net {
         pub fn new(name ∈ bytestring, net ∈ bytestring) (UnixAddr) pure { host expr "(&net.UnixAddr{Name: ${name}, Net: ${net}})" import "net" }
         pub fn Name(self ∈ UnixAddr) (bytestring) pure { host expr "${self}.Name" }
         pub fn Net(self ∈ UnixAddr) (bytestring) pure { host expr "${self}.Net" }
-        pub fn Network(self ∈ UnixAddr) (bytestring) pure { host expr "${self}.Network()" import "net" }
-        pub fn String(self ∈ UnixAddr) (bytestring) pure { host expr "${self}.String()" import "net" }
+        pub fn Network(self ∈ UnixAddr) (bytestring) pure { host expr "${self}.Network()" }
+        pub fn String(self ∈ UnixAddr) (bytestring) pure { host expr "${self}.String()" }
     }
     module IP {
         use result
         // the bytes, a WINDOW onto the IP (ADR 0191), which the program must not write
         pub fn bytes(self ∈ `go/net`.IP) (Array(0..255)) pure { host expr "[]byte(${self})" }
         // a.b.c.d is ::ffff:a.b.c.d
-        pub fn Equal(self ∈ `go/net`.IP, x ∈ `go/net`.IP) (Bool) pure { host expr "${self}.Equal(${x})" import "net" }
-        pub fn To4(self ∈ `go/net`.IP) (Option(`go/net`.IP)) pure { host expr "${self}.To4()" import "net" }
-        pub fn To16(self ∈ `go/net`.IP) (Option(`go/net`.IP)) pure { host expr "${self}.To16()" import "net" }
+        pub fn Equal(self ∈ `go/net`.IP, x ∈ `go/net`.IP) (Bool) pure { host expr "${self}.Equal(${x})" }
+        pub fn To4(self ∈ `go/net`.IP) (Option(`go/net`.IP)) pure { host expr "${self}.To4()" }
+        pub fn To16(self ∈ `go/net`.IP) (Option(`go/net`.IP)) pure { host expr "${self}.To16()" }
         // none where the two have different lengths, a mapped IPv4 address's aside
-        pub fn Mask(self ∈ `go/net`.IP, mask ∈ IPMask) (Option(`go/net`.IP)) pure { host expr "${self}.Mask(${mask})" import "net" }
+        pub fn Mask(self ∈ `go/net`.IP, mask ∈ IPMask) (Option(`go/net`.IP)) pure { host expr "${self}.Mask(${mask})" }
         // the old classes' mask, of an IPv4 address alone
-        pub fn DefaultMask(self ∈ `go/net`.IP) (Option(IPMask)) pure { host expr "${self}.DefaultMask()" import "net" }
-        pub fn IsUnspecified(self ∈ `go/net`.IP) (Bool) pure { host expr "${self}.IsUnspecified()" import "net" }
-        pub fn IsLoopback(self ∈ `go/net`.IP) (Bool) pure { host expr "${self}.IsLoopback()" import "net" }
-        pub fn IsPrivate(self ∈ `go/net`.IP) (Bool) pure { host expr "${self}.IsPrivate()" import "net" }
-        pub fn IsMulticast(self ∈ `go/net`.IP) (Bool) pure { host expr "${self}.IsMulticast()" import "net" }
-        pub fn IsInterfaceLocalMulticast(self ∈ `go/net`.IP) (Bool) pure { host expr "${self}.IsInterfaceLocalMulticast()" import "net" }
-        pub fn IsLinkLocalMulticast(self ∈ `go/net`.IP) (Bool) pure { host expr "${self}.IsLinkLocalMulticast()" import "net" }
-        pub fn IsLinkLocalUnicast(self ∈ `go/net`.IP) (Bool) pure { host expr "${self}.IsLinkLocalUnicast()" import "net" }
-        pub fn IsGlobalUnicast(self ∈ `go/net`.IP) (Bool) pure { host expr "${self}.IsGlobalUnicast()" import "net" }
-        pub fn String(self ∈ `go/net`.IP) (bytestring) pure { host expr "${self}.String()" import "net" }
-        pub fn MarshalText(self ∈ `go/net`.IP) (result.Result(Array(0..255), error)) pure { host expr "${self}.MarshalText()" import "net" }
+        pub fn DefaultMask(self ∈ `go/net`.IP) (Option(IPMask)) pure { host expr "${self}.DefaultMask()" }
+        pub fn IsUnspecified(self ∈ `go/net`.IP) (Bool) pure { host expr "${self}.IsUnspecified()" }
+        pub fn IsLoopback(self ∈ `go/net`.IP) (Bool) pure { host expr "${self}.IsLoopback()" }
+        pub fn IsPrivate(self ∈ `go/net`.IP) (Bool) pure { host expr "${self}.IsPrivate()" }
+        pub fn IsMulticast(self ∈ `go/net`.IP) (Bool) pure { host expr "${self}.IsMulticast()" }
+        pub fn IsInterfaceLocalMulticast(self ∈ `go/net`.IP) (Bool) pure { host expr "${self}.IsInterfaceLocalMulticast()" }
+        pub fn IsLinkLocalMulticast(self ∈ `go/net`.IP) (Bool) pure { host expr "${self}.IsLinkLocalMulticast()" }
+        pub fn IsLinkLocalUnicast(self ∈ `go/net`.IP) (Bool) pure { host expr "${self}.IsLinkLocalUnicast()" }
+        pub fn IsGlobalUnicast(self ∈ `go/net`.IP) (Bool) pure { host expr "${self}.IsGlobalUnicast()" }
+        pub fn String(self ∈ `go/net`.IP) (bytestring) pure { host expr "${self}.String()" }
+        pub fn MarshalText(self ∈ `go/net`.IP) (result.Result(Array(0..255), error)) pure { host expr "${self}.MarshalText()" }
         pub fn AppendText(self ∈ `go/net`.IP, b ∈ Array(0..255) linear) (b' ∈ Array(0..255) linear, r ∈ result.Result((), error))
                 ensure len(b') >= len(b) {
-            host expr "${self}.AppendText(${b})" import "net"
+            host expr "${self}.AppendText(${b})"
         }
     }
     module IPMask {
         pub fn bytes(self ∈ IPMask) (Array(0..255)) pure { host expr "[]byte(${self})" }
         // (ones, bits), (0, 0) where the mask is not ones and then zeros
-        pub fn Size(self ∈ IPMask) (0..2^63-1 × 0..2^63-1) pure { host expr "${self}.Size()" import "net" }
-        pub fn String(self ∈ IPMask) (bytestring) pure { host expr "${self}.String()" import "net" }
+        pub fn Size(self ∈ IPMask) (0..2^63-1 × 0..2^63-1) pure { host expr "${self}.Size()" }
+        pub fn String(self ∈ IPMask) (bytestring) pure { host expr "${self}.String()" }
     }
     module IPNet {
         pub fn new(iP ∈ `go/net`.IP, mask ∈ IPMask) (IPNet) pure { host expr "(&net.IPNet{IP: ${iP}, Mask: ${mask}})" import "net" }
         pub fn IP(self ∈ IPNet) (Option(`go/net`.IP)) pure { host expr "${self}.IP" }
         pub fn Mask(self ∈ IPNet) (Option(IPMask)) pure { host expr "${self}.Mask" }
-        pub fn Contains(self ∈ IPNet, ip ∈ `go/net`.IP) (Bool) pure { host expr "${self}.Contains(${ip})" import "net" }
-        pub fn Network(self ∈ IPNet) (bytestring) pure { host expr "${self}.Network()" import "net" }
-        pub fn String(self ∈ IPNet) (bytestring) pure { host expr "${self}.String()" import "net" }
+        pub fn Contains(self ∈ IPNet, ip ∈ `go/net`.IP) (Bool) pure { host expr "${self}.Contains(${ip})" }
+        pub fn Network(self ∈ IPNet) (bytestring) pure { host expr "${self}.Network()" }
+        pub fn String(self ∈ IPNet) (bytestring) pure { host expr "${self}.String()" }
     }
     module HardwareAddr {
         pub fn bytes(self ∈ HardwareAddr) (Array(0..255)) pure { host expr "[]byte(${self})" }
-        pub fn String(self ∈ HardwareAddr) (bytestring) pure { host expr "${self}.String()" import "net" }
+        pub fn String(self ∈ HardwareAddr) (bytestring) pure { host expr "${self}.String()" }
     }
 
     // ═══════════════════════════════════════════════════════════════ AN INTERFACE, its fields as they were when it was asked for
@@ -568,8 +569,8 @@ module go/net {
         pub fn HardwareAddr(self ∈ Interface) (`go/net`.HardwareAddr) pure { host expr "${self}.HardwareAddr" }
         pub fn Flags(self ∈ Interface) (`go/net`.Flags) pure { host expr "${self}.Flags" }
         // the addresses it has now, asked of the system
-        pub fn Addrs(self ∈ Interface) (r ∈ result.Result(Array(`go/net`.Addr), error)) ensure r ↦ _ { host expr "${self}.Addrs()" import "net" }
-        pub fn MulticastAddrs(self ∈ Interface) (r ∈ result.Result(Array(`go/net`.Addr), error)) ensure r ↦ _ { host expr "${self}.MulticastAddrs()" import "net" }
+        pub fn Addrs(self ∈ Interface) (r ∈ result.Result(Array(`go/net`.Addr), error)) ensure r ↦ _ { host expr "${self}.Addrs()" }
+        pub fn MulticastAddrs(self ∈ Interface) (r ∈ result.Result(Array(`go/net`.Addr), error)) ensure r ↦ _ { host expr "${self}.MulticastAddrs()" }
     }
     module InterfaceEntry {
         pub fn Index(self ∈ InterfaceEntry) (Word) pure { host expr "${self}.Index" }
@@ -582,7 +583,7 @@ module go/net {
     module Flags {
         // the bits as the integer they are
         pub fn bits(self ∈ `go/net`.Flags) (0..2^64-1) pure { host expr "uint64(${self})" }
-        pub fn String(self ∈ `go/net`.Flags) (bytestring) pure { host expr "${self}.String()" import "net" }
+        pub fn String(self ∈ `go/net`.Flags) (bytestring) pure { host expr "${self}.String()" }
     }
 
     // ═══════════════════════════════════════════════════════════════ SEVERAL TABLES AS ONE STREAM, written by one system call where there is one
@@ -591,9 +592,9 @@ module go/net {
         // net.Buffers(v) in a cell of its own; the tables are read and not written, and the table of them is consumed
         pub fn of(v ∈ Array(Array(0..255))) (Buffers) { host expr "new(net.Buffers(${v}))" import "net" }
         pub fn Read(self ∈ Buffers, p ∈ Array(0..255) linear) (n ∈ 0..2^63-1, r ∈ result.Result((), error)) ensure n <= len(p') && len(p') == len(p) {
-            host expr "${self}.Read(${p})" import "net"
+            host expr "${self}.Read(${p})"
         }
-        pub fn WriteTo(self ∈ Buffers, w ∈ `go/io`.Writer) (0..2^63-1 × result.Result((), error)) { host expr "${self}.WriteTo(${w})" import "net" }
+        pub fn WriteTo(self ∈ Buffers, w ∈ `go/io`.Writer) (0..2^63-1 × result.Result((), error)) { host expr "${self}.WriteTo(${w})" }
     }
 
     // ═══════════════════════════════════════════════════════════════ NAMES
@@ -601,17 +602,17 @@ module go/net {
     module Resolver {
         use result
         pub fn new(preferGo ∈ Bool, strictErrors ∈ Bool) (Resolver) { host expr "(&net.Resolver{PreferGo: ${preferGo}, StrictErrors: ${strictErrors}})" import "net" }
-        pub fn LookupHost(self ∈ Resolver, ctx ∈ `go/context`.Context, host ∈ bytestring) (r ∈ result.Result(Array(bytestring), error)) ensure r ↦ _ { host expr "${self}.LookupHost(${ctx}, ${host})" import "net" }
-        pub fn LookupIP(self ∈ Resolver, ctx ∈ `go/context`.Context, network ∈ bytestring, host ∈ bytestring) (r ∈ result.Result(Array(`go/net`.IP), error)) ensure r ↦ _ { host expr "${self}.LookupIP(${ctx}, ${network}, ${host})" import "net" }
-        pub fn LookupIPAddr(self ∈ Resolver, ctx ∈ `go/context`.Context, host ∈ bytestring) (r ∈ result.Result(Array(IPAddrEntry), error)) ensure r ↦ _ { host expr "${self}.LookupIPAddr(${ctx}, ${host})" import "net" }
-        pub fn LookupNetIP(self ∈ Resolver, ctx ∈ `go/context`.Context, network ∈ bytestring, host ∈ bytestring) (r ∈ result.Result(Array(`go/net/netip`.Addr), error)) ensure r ↦ _ { host expr "${self}.LookupNetIP(${ctx}, ${network}, ${host})" import "net" }
-        pub fn LookupPort(self ∈ Resolver, ctx ∈ `go/context`.Context, network ∈ bytestring, service ∈ bytestring) (result.Result(0..65535, error)) { host expr "${self}.LookupPort(${ctx}, ${network}, ${service})" import "net" }
-        pub fn LookupCNAME(self ∈ Resolver, ctx ∈ `go/context`.Context, host ∈ bytestring) (result.Result(bytestring, error)) { host expr "${self}.LookupCNAME(${ctx}, ${host})" import "net" }
-        pub fn LookupAddr(self ∈ Resolver, ctx ∈ `go/context`.Context, addr ∈ bytestring) (t ∈ Array(bytestring), r ∈ result.Result((), error)) ensure t ↦ _ { host expr "${self}.LookupAddr(${ctx}, ${addr})" import "net" }
-        pub fn LookupMX(self ∈ Resolver, ctx ∈ `go/context`.Context, name ∈ bytestring) (t ∈ Array(MX), r ∈ result.Result((), error)) ensure t ↦ _ { host expr "${self}.LookupMX(${ctx}, ${name})" import "net" }
-        pub fn LookupNS(self ∈ Resolver, ctx ∈ `go/context`.Context, name ∈ bytestring) (t ∈ Array(NS), r ∈ result.Result((), error)) ensure t ↦ _ { host expr "${self}.LookupNS(${ctx}, ${name})" import "net" }
-        pub fn LookupSRV(self ∈ Resolver, ctx ∈ `go/context`.Context, service ∈ bytestring, proto ∈ bytestring, name ∈ bytestring) (c ∈ bytestring, t ∈ Array(SRV), r ∈ result.Result((), error)) ensure t ↦ _ { host expr "${self}.LookupSRV(${ctx}, ${service}, ${proto}, ${name})" import "net" }
-        pub fn LookupTXT(self ∈ Resolver, ctx ∈ `go/context`.Context, name ∈ bytestring) (r ∈ result.Result(Array(bytestring), error)) ensure r ↦ _ { host expr "${self}.LookupTXT(${ctx}, ${name})" import "net" }
+        pub fn LookupHost(self ∈ Resolver, ctx ∈ `go/context`.Context, host ∈ bytestring) (r ∈ result.Result(Array(bytestring), error)) ensure r ↦ _ { host expr "${self}.LookupHost(${ctx}, ${host})" }
+        pub fn LookupIP(self ∈ Resolver, ctx ∈ `go/context`.Context, network ∈ bytestring, host ∈ bytestring) (r ∈ result.Result(Array(`go/net`.IP), error)) ensure r ↦ _ { host expr "${self}.LookupIP(${ctx}, ${network}, ${host})" }
+        pub fn LookupIPAddr(self ∈ Resolver, ctx ∈ `go/context`.Context, host ∈ bytestring) (r ∈ result.Result(Array(IPAddrEntry), error)) ensure r ↦ _ { host expr "${self}.LookupIPAddr(${ctx}, ${host})" }
+        pub fn LookupNetIP(self ∈ Resolver, ctx ∈ `go/context`.Context, network ∈ bytestring, host ∈ bytestring) (r ∈ result.Result(Array(`go/net/netip`.Addr), error)) ensure r ↦ _ { host expr "${self}.LookupNetIP(${ctx}, ${network}, ${host})" }
+        pub fn LookupPort(self ∈ Resolver, ctx ∈ `go/context`.Context, network ∈ bytestring, service ∈ bytestring) (result.Result(0..65535, error)) { host expr "${self}.LookupPort(${ctx}, ${network}, ${service})" }
+        pub fn LookupCNAME(self ∈ Resolver, ctx ∈ `go/context`.Context, host ∈ bytestring) (result.Result(bytestring, error)) { host expr "${self}.LookupCNAME(${ctx}, ${host})" }
+        pub fn LookupAddr(self ∈ Resolver, ctx ∈ `go/context`.Context, addr ∈ bytestring) (t ∈ Array(bytestring), r ∈ result.Result((), error)) ensure t ↦ _ { host expr "${self}.LookupAddr(${ctx}, ${addr})" }
+        pub fn LookupMX(self ∈ Resolver, ctx ∈ `go/context`.Context, name ∈ bytestring) (t ∈ Array(MX), r ∈ result.Result((), error)) ensure t ↦ _ { host expr "${self}.LookupMX(${ctx}, ${name})" }
+        pub fn LookupNS(self ∈ Resolver, ctx ∈ `go/context`.Context, name ∈ bytestring) (t ∈ Array(NS), r ∈ result.Result((), error)) ensure t ↦ _ { host expr "${self}.LookupNS(${ctx}, ${name})" }
+        pub fn LookupSRV(self ∈ Resolver, ctx ∈ `go/context`.Context, service ∈ bytestring, proto ∈ bytestring, name ∈ bytestring) (c ∈ bytestring, t ∈ Array(SRV), r ∈ result.Result((), error)) ensure t ↦ _ { host expr "${self}.LookupSRV(${ctx}, ${service}, ${proto}, ${name})" }
+        pub fn LookupTXT(self ∈ Resolver, ctx ∈ `go/context`.Context, name ∈ bytestring) (r ∈ result.Result(Array(bytestring), error)) ensure r ↦ _ { host expr "${self}.LookupTXT(${ctx}, ${name})" }
     }
     // the records' fields
     module MX {
@@ -637,10 +638,10 @@ module go/net {
         pub fn Net(self ∈ OpError) (bytestring) pure { host expr "${self}.Net" }
         pub fn Source(self ∈ OpError) (Option(`go/net`.Addr)) pure { host expr "${self}.Source" }
         pub fn Addr(self ∈ OpError) (Option(`go/net`.Addr)) pure { host expr "${self}.Addr" }
-        pub fn Unwrap(self ∈ OpError) (error) pure { host expr "${self}.Unwrap()" import "net" }
-        pub fn Error(self ∈ OpError) (bytestring) pure { host expr "${self}.Error()" import "net" }
-        pub fn Timeout(self ∈ OpError) (Bool) pure { host expr "${self}.Timeout()" import "net" }
-        pub fn Temporary(self ∈ OpError) (Bool) pure { host expr "${self}.Temporary()" import "net" }
+        pub fn Unwrap(self ∈ OpError) (error) pure { host expr "${self}.Unwrap()" }
+        pub fn Error(self ∈ OpError) (bytestring) pure { host expr "${self}.Error()" }
+        pub fn Timeout(self ∈ OpError) (Bool) pure { host expr "${self}.Timeout()" }
+        pub fn Temporary(self ∈ OpError) (Bool) pure { host expr "${self}.Temporary()" }
     }
     module DNSError {
         pub fn new(err ∈ bytestring, isNotFound ∈ Bool, isTemporary ∈ Bool, isTimeout ∈ Bool, name ∈ bytestring, server ∈ bytestring, unwrapErr ∈ Option(error)) (DNSError) pure {
@@ -653,43 +654,43 @@ module go/net {
         pub fn IsNotFound(self ∈ DNSError) (Bool) pure { host expr "${self}.IsNotFound" }
         pub fn IsTimeout(self ∈ DNSError) (Bool) pure { host expr "${self}.IsTimeout" }
         pub fn IsTemporary(self ∈ DNSError) (Bool) pure { host expr "${self}.IsTemporary" }
-        pub fn Unwrap(self ∈ DNSError) (Option(error)) pure { host expr "${self}.Unwrap()" import "net" }
-        pub fn Error(self ∈ DNSError) (bytestring) pure { host expr "${self}.Error()" import "net" }
-        pub fn Timeout(self ∈ DNSError) (Bool) pure { host expr "${self}.Timeout()" import "net" }
-        pub fn Temporary(self ∈ DNSError) (Bool) pure { host expr "${self}.Temporary()" import "net" }
+        pub fn Unwrap(self ∈ DNSError) (Option(error)) pure { host expr "${self}.Unwrap()" }
+        pub fn Error(self ∈ DNSError) (bytestring) pure { host expr "${self}.Error()" }
+        pub fn Timeout(self ∈ DNSError) (Bool) pure { host expr "${self}.Timeout()" }
+        pub fn Temporary(self ∈ DNSError) (Bool) pure { host expr "${self}.Temporary()" }
     }
     module DNSConfigError {
         pub fn new(err ∈ error) (DNSConfigError) pure { host expr "(&net.DNSConfigError{Err: ${err}})" import "net" }
-        pub fn Unwrap(self ∈ DNSConfigError) (error) pure { host expr "${self}.Unwrap()" import "net" }
-        pub fn Error(self ∈ DNSConfigError) (bytestring) pure { host expr "${self}.Error()" import "net" }
-        pub fn Timeout(self ∈ DNSConfigError) (Bool) pure { host expr "${self}.Timeout()" import "net" }
-        pub fn Temporary(self ∈ DNSConfigError) (Bool) pure { host expr "${self}.Temporary()" import "net" }
+        pub fn Unwrap(self ∈ DNSConfigError) (error) pure { host expr "${self}.Unwrap()" }
+        pub fn Error(self ∈ DNSConfigError) (bytestring) pure { host expr "${self}.Error()" }
+        pub fn Timeout(self ∈ DNSConfigError) (Bool) pure { host expr "${self}.Timeout()" }
+        pub fn Temporary(self ∈ DNSConfigError) (Bool) pure { host expr "${self}.Temporary()" }
     }
     module AddrError {
         pub fn new(addr ∈ bytestring, err ∈ bytestring) (AddrError) pure { host expr "(&net.AddrError{Addr: ${addr}, Err: ${err}})" import "net" }
         pub fn Err(self ∈ AddrError) (bytestring) pure { host expr "${self}.Err" }
         pub fn Addr(self ∈ AddrError) (bytestring) pure { host expr "${self}.Addr" }
-        pub fn Error(self ∈ AddrError) (bytestring) pure { host expr "${self}.Error()" import "net" }
-        pub fn Timeout(self ∈ AddrError) (Bool) pure { host expr "${self}.Timeout()" import "net" }
-        pub fn Temporary(self ∈ AddrError) (Bool) pure { host expr "${self}.Temporary()" import "net" }
+        pub fn Error(self ∈ AddrError) (bytestring) pure { host expr "${self}.Error()" }
+        pub fn Timeout(self ∈ AddrError) (Bool) pure { host expr "${self}.Timeout()" }
+        pub fn Temporary(self ∈ AddrError) (Bool) pure { host expr "${self}.Temporary()" }
     }
     module ParseError {
         pub fn new(text ∈ bytestring, type ∈ bytestring) (ParseError) pure { host expr "(&net.ParseError{Text: ${text}, Type: ${type}})" import "net" }
         pub fn Type(self ∈ ParseError) (bytestring) pure { host expr "${self}.Type" }
         pub fn Text(self ∈ ParseError) (bytestring) pure { host expr "${self}.Text" }
-        pub fn Error(self ∈ ParseError) (bytestring) pure { host expr "${self}.Error()" import "net" }
-        pub fn Timeout(self ∈ ParseError) (Bool) pure { host expr "${self}.Timeout()" import "net" }
-        pub fn Temporary(self ∈ ParseError) (Bool) pure { host expr "${self}.Temporary()" import "net" }
+        pub fn Error(self ∈ ParseError) (bytestring) pure { host expr "${self}.Error()" }
+        pub fn Timeout(self ∈ ParseError) (Bool) pure { host expr "${self}.Timeout()" }
+        pub fn Temporary(self ∈ ParseError) (Bool) pure { host expr "${self}.Temporary()" }
     }
     module UnknownNetworkError {
-        pub fn Error(self ∈ UnknownNetworkError) (bytestring) pure { host expr "${self}.Error()" import "net" }
-        pub fn Timeout(self ∈ UnknownNetworkError) (Bool) pure { host expr "${self}.Timeout()" import "net" }
-        pub fn Temporary(self ∈ UnknownNetworkError) (Bool) pure { host expr "${self}.Temporary()" import "net" }
+        pub fn Error(self ∈ UnknownNetworkError) (bytestring) pure { host expr "${self}.Error()" }
+        pub fn Timeout(self ∈ UnknownNetworkError) (Bool) pure { host expr "${self}.Timeout()" }
+        pub fn Temporary(self ∈ UnknownNetworkError) (Bool) pure { host expr "${self}.Temporary()" }
     }
     module InvalidAddrError {
-        pub fn Error(self ∈ InvalidAddrError) (bytestring) pure { host expr "${self}.Error()" import "net" }
-        pub fn Timeout(self ∈ InvalidAddrError) (Bool) pure { host expr "${self}.Timeout()" import "net" }
-        pub fn Temporary(self ∈ InvalidAddrError) (Bool) pure { host expr "${self}.Temporary()" import "net" }
+        pub fn Error(self ∈ InvalidAddrError) (bytestring) pure { host expr "${self}.Error()" }
+        pub fn Timeout(self ∈ InvalidAddrError) (Bool) pure { host expr "${self}.Timeout()" }
+        pub fn Temporary(self ∈ InvalidAddrError) (Bool) pure { host expr "${self}.Temporary()" }
     }
 
     axiom Error ⊆ error

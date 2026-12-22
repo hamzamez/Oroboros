@@ -166,3 +166,47 @@ func TestAComparatorsFunctionMayUseALemma(t *testing.T) {
 		t.Error("with a lemma read as a value of the function that uses it, the comparator should be refused")
 	}
 }
+
+// A DEFINITION IN A CLAIM KEEPS ITS PROMISE, a theorem of it: where its body applies a host's function there is nothing else to know of its value. One whose promise is not proven once, for every argument of its sets, brings none; and past its sets nothing is known.
+func TestADefinitionInAClaimKeepsItsPromise(t *testing.T) {
+	const head = "use hamming\nuse go/math/bits as word\nset Print = 0..2^63-1\n" +
+		"fn far(x ∈ Print, y ∈ Print) (r ∈ 0..64) ensure r == hamming.apart(64, x, y) {\n    assert hamming.differ(64, x, y)\n    word.OnesCount64(x ⊕ y)\n}\n"
+	of := func(claim string) string {
+		return head + "export fn f(t ∈ Array(0..2^63-1), p ∈ 0..2^63-1, z ∈ -5..5) (r ∈ Int) where len(t) > 0 {\n    " + claim + "\n    7\n}\n"
+	}
+	one := of("assert far(p, t[0]) == hamming.apart(64, p, t[0])")
+	// under -checked, a claim not proven is each call's, and run there: it says nothing of a call that is not made
+	openly := "use go/math/bits as word\nfn few(x ∈ 0..2^32, k ∈ 0..100) (r ∈ Int) ensure r <= k { word.OnesCount64(x) }\nexport fn f(x ∈ 0..2^32) (r ∈ Int) {\n    n = few(x, 70)\n    assert CLAIM\n    n\n}\n"
+	verdicts(t, []struct{ what, src, why string }{
+		{"of one", one, ""},
+		{"of each", of("assert ∀ q ∈ 0..len(t) - 1 : far(p, t[q]) == hamming.apart(64, p, t[q])"), ""},
+		{"the value the program computed", of("d = far(p, t[0])\n    assert d == far(p, t[0])"), ""},
+		{"its body still", of("assert far(p, t[0]) == word.OnesCount64(p ⊕ t[0])"), ""},
+
+		{"another number", of("assert far(p, t[0]) == hamming.apart(64, p, t[0]) + 1"), openAssert},
+		{"past its sets", of("assert far(p, z) == hamming.apart(64, p, z)"), openAssert},
+	})
+	checked := func() error { // whether the claim is taken as proven: open, it would be run, and of a host's function it is not
+		dir := t.TempDir()
+		src := filepath.Join(dir, "p.oro")
+		if err := os.WriteFile(src, []byte(strings.Replace(openly, "CLAIM", "few(x, 3) <= 3", 1)), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		return run("../../targets", src, "go", filepath.Join(dir, "p.go"), "", "../../lib", true, "")
+	}
+	if err := checked(); err == nil || !strings.Contains(err.Error(), openAssert) {
+		t.Errorf("a promise not proven, of a call that is not made: want it refused, got %v", err)
+	}
+	if !planted.Due(t) {
+		return
+	}
+	if !refusedWith(t, &eval.PlantDefinitionLawUnsaid, one) {
+		t.Error("with a definition unfolded and its promise left, the claim should not follow")
+	}
+	eval.PlantOpenDefinitionLaw = true
+	err := checked()
+	eval.PlantOpenDefinitionLaw = false
+	if err != nil {
+		t.Errorf("with a promise believed that is not proven, the claim should follow from it: %v", err)
+	}
+}

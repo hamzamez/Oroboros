@@ -33,8 +33,22 @@ func TestAnExistentialIsTriedAtItsEnds(t *testing.T) {
 			t.Errorf("%s is false, and: %v", claim, err)
 		}
 	}
+	// THE SAME CLAIM BY ITS NEGATION: ¬∀k. φ is ∃k. ¬φ, tried at its ends as that is
+	tens := "export fn pair(n ∈ 10..10) (Int) {\n    var t := array { n : _ ∈ 0..1 }\n    assert !(∀ k ∈ 0..1 : t[k] < 10)\n    t[0]\n}\n"
+	if err := prog(tens); err != nil {
+		t.Errorf("not every one of two tens is below ten: %v", err)
+	}
+	if err := prog(strings.Replace(tens, "0..1 : t[k] < 10", "1..0 : t[k] < 10", 1)); err == nil {
+		t.Error("of no place every claim is so, and its negation was proven")
+	}
+	ir.PlantEndsByTheSign = true
+	err := prog(tens)
+	ir.PlantEndsByTheSign = false
+	if err == nil || !strings.Contains(err.Error(), "an `assert` does not follow") {
+		t.Errorf("with the ends tried by the sign, the negation should not be proven, got %v", err)
+	}
 	ir.PlantGuardEndsUntried = true
-	err := prog(maximum)
+	err = prog(maximum)
 	ir.PlantGuardEndsUntried = false
 	if err == nil || !strings.Contains(err.Error(), "invariant does not hold on entry") {
 		t.Errorf("with the ends untried the maximum's claim should be refused, got %v", err)

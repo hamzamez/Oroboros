@@ -20,8 +20,8 @@ func TestARefusalsValuesAreRun(t *testing.T) {
 		{"export fn f(t ∈ Array(Int), i ∈ 0..100) (Int) { if i < len(t) + 2 { t[i] } else { 0 } }\n", ""},
 		// a parameter the model does not name takes a value of its set: total, beside people
 		{"fn first(a, b) { a }\nexport fn share(total ∈ 0..100, people ∈ 0..10) (Int) { first(total, total / people) }\n", "run at total = 0, people = 0: false there"},
-		// a host's answer is not known at the values either: 1 has one digit that is 1, and nothing here says so
-		{"use go/math/bits\nexport fn f(n ∈ 0..20) (Int) { k = bits.OnesCount64(n); assert k <= n; k }\n", "run at n = 1: not decided there either"},
+		// a host's answer is not known at the values either: 0 has no digit that is 1, by an induction nothing here makes
+		{"use go/math/bits\nexport fn f(n ∈ 0..20) (Int) { k = bits.OnesCount64(n); assert k <= n; k }\n", "run at n = 0: not decided there either"},
 	}
 	say := func(src string) string {
 		_, err := genGo(t, src)
@@ -48,7 +48,7 @@ func TestARefusalsValuesAreRun(t *testing.T) {
 	eval.PlantRunUndecidedIsFalse = true
 	msg = say(cases[5].src)
 	eval.PlantRunUndecidedIsFalse = false
-	if !strings.Contains(msg, "run at n = 1: false there") {
+	if !strings.Contains(msg, "run at n = 0: false there") {
 		t.Errorf("with what is not decided there called false, the test sees:\n%s", msg)
 	}
 	eval.PlantRunNeedsEveryValue = true

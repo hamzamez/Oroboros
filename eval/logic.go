@@ -367,6 +367,63 @@ func (p *Program) hostLaw(name string, h emit.Prim, known bool) *ir.Law {
 	if !known || !h.Pure || h.Spec || h.Ensures == nil || len(h.Results) > 1 || len(h.Names) != len(h.Args) || PlantHostLawUnsaid {
 		return nil
 	}
+	return p.lawOf(name, h, nil)
+}
+
+// promised is what a definition gives in a claim, v, as a value of its own with the definition's `ensure` known of it (ir.Law): F(x̄) = its body, and ψ(x̄, F(x̄)), a theorem where the definition's claim is proven once for every argument of its header's sets.
+//
+// WHERE THE BODY IS OPAQUE, a host's function applied in it, the `ensure` is all there is to know: `far(p, t[q])` unfolded to OnesCount64(p ⊕ t[q]), and that far promises a distance was left behind with its name, so a program that sorts by far proved by a lemma of its own what far says
+// (near's counted). Where the body is arithmetic, unfolding says all of it, and it is unfolded as before. PlantDefinitionLawUnsaid.
+func (e *ev) promised(f clo, as []Val, v Val) Val {
+	sig := e.p.Sigs[f.def]
+	x, ok := v.(term)
+	if !ok || f.env != nil || sig == nil || sig.Stated() == nil || len(sig.Results) > 1 || len(sig.Params) != len(as) || PlantDefinitionLawUnsaid || !opaque(x.x) {
+		return v
+	}
+	h := emit.Prim{Result: sig.Result, Where: sig.Written, Ensures: sig.Stated()}
+	for _, q := range sig.Params {
+		h.Names, h.Args = append(h.Names, q.Name), append(h.Args, q.Type)
+	}
+	for _, t := range append([]string{h.Result}, h.Args...) {
+		if d := e.prog.denotes(t); d != "int" && !strings.HasPrefix(d, "int ") {
+			return v
+		}
+	}
+	if e.prog.claim(f.def) != proven && !PlantOpenDefinitionLaw {
+		return v
+	}
+	l := e.prog.lawOf(f.def, h, f.lam.Body)
+	if l == nil {
+		return v
+	}
+	xs := make([]*ir.Expr, len(as))
+	for i, a := range as {
+		xs[i] = e.termOf(e.read(a))
+	}
+	return term{&ir.Expr{K: ir.ESym, X: f.def, Args: xs, Law: l}}
+}
+
+// PlantDefinitionLawUnsaid unfolds a definition in a claim and says nothing of what it promises. PlantOpenDefinitionLaw takes the promise of one whose claim is not proven once (TestADefinitionInAClaimKeepsItsPromise).
+var PlantDefinitionLawUnsaid, PlantOpenDefinitionLaw bool
+
+// opaque is whether a term applies a function the logic has no equation of.
+func opaque(x *ir.Expr) bool {
+	if x == nil {
+		return false
+	}
+	if o, bit := ir.LanguageOp[x.X]; x.K == ir.ESym && x.Spec == nil && len(x.Args) > 0 && !(bit && o.IsBit()) {
+		return true
+	}
+	for _, a := range append([]*ir.Expr{x.L, x.R}, x.Args...) {
+		if opaque(a) {
+			return true
+		}
+	}
+	return false
+}
+
+// lawOf is a function's law, of its sets, its `where` and its `ensure`, and that it is its body where one is given.
+func (p *Program) lawOf(name string, h emit.Prim, body Exp) *ir.Law {
 	if l, ok := p.laws[name]; ok {
 		return l
 	}
@@ -419,6 +476,15 @@ func (p *Program) hostLaw(name string, h emit.Prim, known bool) *ir.Law {
 	l.Says = of("#law", h.Ensures, append(append([]string(nil), h.Names...), core.ResultName), append(append([]Val(nil), as...), term{&ir.Expr{K: ir.EVar, X: core.ResultName}}))
 	if l.Says.K == ir.PTrue {
 		return nil
+	}
+	if body != nil {
+		q, args, _ := e.formula(func() Val {
+			return prop{ir.Cmp("eq", &ir.Expr{K: ir.EVar, X: core.ResultName}, e.termOf(e.eval(body, &env{as, nil})))}
+		})
+		if q == nil || len(args) > 0 {
+			return nil
+		}
+		l.Says = ir.All(q, l.Says)
 	}
 	p.laws[name] = l
 	return l

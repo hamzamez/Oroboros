@@ -21,13 +21,14 @@ import (
 // arm says of its own values is said inside that arm's disjunct.
 
 type prover struct {
-	tg   *emit.Target
-	f    *Func
-	def  map[V]*Stmt
-	pos  map[V]int     // the statement's place in its region
-	home map[V]*Region // the region a value is of
-	pi   map[V]Pi
-	up   map[*Region]rgn // a region's place in the text, and
+	ofGoal bool // the formula being made is of the claim asked
+	tg     *emit.Target
+	f      *Func
+	def    map[V]*Stmt
+	pos    map[V]int     // the statement's place in its region
+	home   map[V]*Region // the region a value is of
+	pi     map[V]Pi
+	up     map[*Region]rgn // a region's place in the text, and
 	// now is the point objects are read at (epoch.go), "" where there is none; timeless where a spec reads them
 	now       string
 	timeless  bool
@@ -150,6 +151,7 @@ type schema struct {
 	dom   *Prop
 	body  *Prop
 	neg   bool // the body is negated: ¬∃
+	goal  bool // it is of the claim asked, negated, and no hypothesis
 	args  []V
 	env   map[string]presburger.Lin
 	done  map[string]bool
@@ -2141,7 +2143,7 @@ func (x *prover) quantified(p *Prop, no bool, args []V, env map[string]presburge
 		return presburger.And(out...)
 	}
 	x.fresh++
-	s := &schema{proxy: fmt.Sprintf("∀%d", x.fresh), x: p.X, dom: p.Subs[0], body: p.Subs[1], neg: no, args: args, env: env, done: map[string]bool{}, state: x.now}
+	s := &schema{proxy: fmt.Sprintf("∀%d", x.fresh), x: p.X, dom: p.Subs[0], body: p.Subs[1], neg: no, goal: x.ofGoal, args: args, env: env, done: map[string]bool{}, state: x.now}
 	x.sch = append(x.sch, s)
 	if x.boxed == nil {
 		x.boxed = map[string]*schema{}
@@ -2803,7 +2805,10 @@ func (x *prover) proveAs(r *Region, at int, p *Prop, args []V, upto int) (how in
 		return 1
 	}
 	defer x.reading(x.epoch(r, at))()
-	return x.decide(way, x.formula(p, true, args, nil), upto)
+	x.ofGoal = true
+	neg := x.formula(p, true, args, nil)
+	x.ofGoal = false
+	return x.decide(way, neg, upto)
 }
 
 // decide refutes a negated claim with what is known on the way, from near to far: it is how far it went, 0 where it is not refuted.

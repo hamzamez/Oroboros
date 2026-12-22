@@ -1977,6 +1977,9 @@ func (e *ev) apply(f Val, as []Val) Val {
 			}
 			e.relFrom[&t.vs[0]] = f.def
 		}
+		if e.logic != nil && f.def != "" && f.def != e.entryOf {
+			v = e.promised(f, as, v)
+		}
 		return e.answers(f, as, before, e.ofVariant(f.def, v))
 	case glob:
 		return e.prim(f.name, as)

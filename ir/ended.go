@@ -88,7 +88,7 @@ func writesBefore(tg *emit.Target, f *Func, claim *Stmt) (out []*Stmt) {
 			for k := len(s.Sub) - 1; k >= 0; k-- {
 				in(s.Sub[k], len(s.Sub[k].Stmts))
 			}
-			if s.Wrote != nil && !seen[s] {
+			if s.Wrote != nil && !seen[s] && !ownStore(s) {
 				seen[s] = true
 				out = append(out, s)
 			}
@@ -100,7 +100,7 @@ func writesBefore(tg *emit.Target, f *Func, claim *Stmt) (out []*Stmt) {
 			for k := len(s.Sub) - 1; k >= 0; k-- {
 				in(s.Sub[k], len(s.Sub[k].Stmts))
 			}
-			if s.Wrote != nil && !seen[s] {
+			if s.Wrote != nil && !seen[s] && !ownStore(s) {
 				seen[s] = true
 				out = append(out, s)
 			}
@@ -117,6 +117,12 @@ func writesBefore(tg *emit.Target, f *Func, claim *Stmt) (out []*Stmt) {
 	return out
 }
 
+// ownStore is a store the program did not write: of `var t := array { n : _ ∈ 0..1 }`, D's loop fills t at its own #i (core's localBinder). It is t's making and ended nothing, and a message of it showed “…`[#i] := n` (the book's no-lend). PlantOwnStoreNamed.
+func ownStore(s *Stmt) bool {
+	k := s.Wrote.Kids
+	return s.Op == OSet && len(k) == 4 && k[2].Kind == core.KName && strings.HasPrefix(k[2].Name, "#") && !PlantOwnStoreNamed
+}
+
 // wroteText is a store as `b[i] := x`, a call as the program writes it.
 func wroteText(s *Stmt) string {
 	k := s.Wrote.Kids
@@ -125,6 +131,9 @@ func wroteText(s *Stmt) string {
 	}
 	return "`" + strings.ReplaceAll(core.ShowTerm(s.Wrote), "`", "") + "`"
 }
+
+// PlantOwnStoreNamed names the store of a loop the compiler wrote (TestARefusalNamesWhatEndedItsFact).
+var PlantOwnStoreNamed bool
 
 // PlantEndedUnsaid names nothing, as before (TestARefusalNamesWhatEndedItsFact).
 var PlantEndedUnsaid bool

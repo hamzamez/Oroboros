@@ -26,14 +26,6 @@ fn far(x ∈ Print, y ∈ Print) (r ∈ 0..64) ensure r == hamming.apart(64, x, 
     word.OnesCount64(x ⊕ y)
 }
 
-// what far counts from p to each of t's is their distance
-lemma counted(n ∈ Nat, t ∈ Array(Print), p ∈ Print) where n <= len(t) ensure ∀ q ∈ 0..n - 1 : far(p, t[q]) == hamming.apart(64, p, t[q]) {
-    if n > 0 {
-        assert counted(n - 1, t, p)
-        assert hamming.differ(64, p, t[n - 1])
-    }
-}
-
 // what is further from p than x is by more than k is not within k of x
 lemma beyond(n ∈ Nat, j ∈ Nat, t ∈ Array(Print), p ∈ Print, x ∈ Print, k ∈ Nat)
     where n <= len(t) && (∀ q ∈ j..n - 1 : hamming.apart(64, p, t[q]) - hamming.apart(64, p, x) > k)
@@ -50,7 +42,6 @@ fn near(t ∈ Array(Print), p ∈ Print, i ∈ 0..most) (j ∈ 0..most)
     where i < len(t) && len(t) <= most && (∀ a ∈ 0..len(t) - 1 : ∀ b ∈ 0..len(t) - 1 : a <= b ⇒ far(p, t[a]) - far(p, t[b]) <= 0)
     ensure i < j && j <= len(t) && (∀ q ∈ j..len(t) - 1 : hamming.apart(64, t[i], t[q]) > close)
 {
-    assert counted(len(t), t, p)
     x = t[i]
     d = far(p, x)
     loop j = i + 1 invariant i < j && j <= len(t) {

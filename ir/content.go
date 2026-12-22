@@ -115,7 +115,10 @@ func (q *query) contents() bool {
 			e := extend(s.env, s.x, i)
 			done := x.reading(s.state)
 			dom := x.formula(s.dom, true, s.args, e)
+			was := x.ofGoal
+			x.ofGoal = s.goal
 			body := x.formula(s.body, s.neg, s.args, e)
+			x.ofGoal = was
 			done()
 			q.add(known.Always(presburger.Or(presburger.Not(presburger.Prop(s.proxy)), dom, body))) // where ∀ is so, an instance is; the name of ∀ is known at its own place
 		}
@@ -1649,7 +1652,9 @@ func (x *prover) matching(s *schema, rs []*read, syms, old []sym, seen map[strin
 	// binder, so no instance was ever made and the claim was refused (specj-2026-12-12). A hypothesis's ∀ is left to the reads there
 	// are: at its ends too the procedure would be complete, and merge's and msort's sequents pass their budget (both refused,
 	// measured). PlantGuardEndsUntried.
-	if len(out) == 0 && s.neg && !PlantGuardEndsUntried {
+	// Which it is, is where the ∀ comes from and not how it is written: ¬∀k. φ to prove is ∃k. ¬φ, and assumed it is a ∀ with no sign on it. Taken by its sign, `!(∀ k ∈ 0..1 : t[k] < 10)` was not proven of a t of tens, and a claim false at a refusal's values was said not to be decided there
+	// (goalends-2026-12-22). PlantEndsByTheSign.
+	if len(out) == 0 && (s.neg || s.goal && !PlantEndsByTheSign) && !PlantGuardEndsUntried {
 		var ends func(p *Prop)
 		ends = func(p *Prop) {
 			if p.K == PAnd {
@@ -1675,6 +1680,9 @@ func (x *prover) matching(s *schema, rs []*read, syms, old []sym, seen map[strin
 
 // PlantSpecUnmatched instantiates no ∀ at what a spec of a table is applied to (TestASpecReadsBelowItsCount).
 var PlantSpecUnmatched bool
+
+// PlantEndsByTheSign tries the ends of an ∃ to prove and not of a ¬∀ (TestAnExistentialIsTriedAtItsEnds).
+var PlantEndsByTheSign bool
 
 // PlantGuardEndsUntried instantiates a ∀ at nothing where nothing is read, as before (TestAnExistentialIsTriedAtItsEnds).
 var PlantGuardEndsUntried bool

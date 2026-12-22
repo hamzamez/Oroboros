@@ -16,6 +16,7 @@ func TestARefusalNamesWhatEndedItsFact(t *testing.T) {
 		ends = "what it rests on ended at "
 		// were the store to leave b as it was, b[3] is 1 and the guard says 2: everything follows from that, and the store ended nothing
 		absurd = "export fn f(n ∈ 0..9, m ∈ 0..9, p ∈ 0..9) (Int) {\n    var b := array { 0 : _ ∈ 0..9 }\n    b[3] := 1\n    b[n] := m\n    if b[3] == 2 { assert p < 5; () } else { () }" + tail
+		making = "fn total(b ∈ Array(0..9) linear) (Int) where len(b) > 1 { b[0] + b[1] }\nexport fn pair(n ∈ 0..1000) (Int) {\n    var t := array { n : _ ∈ 0..1 }\n    total(t)\n}\n"
 	)
 	for _, c := range []struct{ what, src, by string }{
 		{"a store", head + "    b[3] := 7\n    b[n] := m\n    assert b[3] == 7" + tail, "`b[n] := m`, which may write the place it reads"},
@@ -32,6 +33,7 @@ func TestARefusalNamesWhatEndedItsFact(t *testing.T) {
 		{"never known", head + "    b[3] := m\n    b[n] := m\n    assert b[3] == 7" + tail, ""},
 		{"of no memory", head + "    b[n] := m\n    assert n < 9" + tail, ""},
 		{"where the write is known to have written", absurd, ""},
+		{"a buffer's making", making, ""},
 		{"what a store wrote", head + "    b[3] := 7\n    b[3] := m\n    assert b[3] == m && m < 9" + tail, ""},
 	} {
 		_, err := genGo(t, c.src)
@@ -52,6 +54,12 @@ func TestARefusalNamesWhatEndedItsFact(t *testing.T) {
 	ir.PlantEndedUnsaid = false
 	if err == nil || strings.Contains(err.Error(), ends) {
 		t.Errorf("with nothing named: %v", err)
+	}
+	ir.PlantOwnStoreNamed = true
+	_, err = genGo(t, making)
+	ir.PlantOwnStoreNamed = false
+	if err == nil || !strings.Contains(err.Error(), ends) {
+		t.Errorf("with the compiler's own store named: %v", err)
 	}
 	ir.PlantEndedAbsurd = true
 	_, err = genGo(t, absurd)

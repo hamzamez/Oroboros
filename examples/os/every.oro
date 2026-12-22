@@ -1,5 +1,5 @@
 // every [-n COUNT] INTERVAL COMMAND [ARG...]: runs the command, waits INTERVAL, and runs it again, until it has run COUNT times (without
-// end where COUNT is 0) or the person presses Ctrl-C. The command writes where every does. Then every says how many runs there were and how
+// end where COUNT is 0) or the person presses Ctrl-C or closes the console. The command writes where every does. Then every says how many runs there were and how
 // many failed. Its status is 0, 1 where a run failed, and 2 where the command could not be run at all.
 //
 // Of targets/go/os/signal.oro: an interrupt is an element of a context, which this program asks between two steps of its wait and gives to the
@@ -15,6 +15,7 @@ use go/os as gos
 use go/os/exec as exec
 use go/os/exec/Cmd as Cmd
 use go/os/signal as signal
+use go/syscall as syscall
 use go/time as time
 use result
 
@@ -65,7 +66,7 @@ export fn main() {
         case time.ParseDuration(av[0]) {
             result.'err(e) -> { say("every:", e); 2 }
             result.'ok(d) -> if d < 0 { say("every: an interval is not below 0", ""); 2 } else {
-                (ctx, stop) = signal.NotifyContext(context.Background(), gos.Interrupt())
+                (ctx, stop) = signal.NotifyContext(context.Background(), gos.Interrupt(), syscall.SignalOf(syscall.SIGTERM))
                 (n, bad, found) = runs(ctx, av[1], av[2:len(av)], d, n)
                 CancelFunc.call(stop)
                 fmt.Println(decimal(n), "runs,", decimal(bad), "failed")

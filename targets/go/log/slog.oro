@@ -225,8 +225,8 @@ module go/log/slog {
         // Go's text of it, "WARN+1", and that text quoted or not as a codec takes it
         pub fn String(self ∈ `go/log/slog`.Level) (bytestring) pure { host expr "${self}.String()" import "log/slog" }
         pub fn Level(self ∈ `go/log/slog`.Level) (`go/log/slog`.Level) pure { host expr "${self}.Level()" import "log/slog" }
-        pub fn MarshalJSON(self ∈ `go/log/slog`.Level) (result.Result(Array(0..255), error)) pure { host expr "${self}.MarshalJSON()" import "log/slog" }
-        pub fn MarshalText(self ∈ `go/log/slog`.Level) (result.Result(Array(0..255), error)) pure { host expr "${self}.MarshalText()" import "log/slog" }
+        pub fn MarshalJSON(self ∈ `go/log/slog`.Level) (r ∈ result.Result(Array(0..255), error)) pure ensure r ↦ _ { host expr "${self}.MarshalJSON()" import "log/slog" }
+        pub fn MarshalText(self ∈ `go/log/slog`.Level) (r ∈ result.Result(Array(0..255), error)) pure ensure r ↦ _ { host expr "${self}.MarshalText()" import "log/slog" }
     }
     module Kind {
         pub fn String(self ∈ Word) (bytestring) pure { host expr "slog.Kind(${self}).String()" import "log/slog" }
@@ -238,7 +238,7 @@ module go/log/slog {
         pub fn Level(self ∈ LevelVar) (`go/log/slog`.Level) pure { host expr "${self}.Level()" import "log/slog" }
         pub fn Set(self ∈ LevelVar, l ∈ `go/log/slog`.Level) (LevelVar) { host stmt "${self}.Set(${l})" import "log/slog" }
         pub fn String(self ∈ LevelVar) (bytestring) pure { host expr "${self}.String()" import "log/slog" }
-        pub fn MarshalText(self ∈ LevelVar) (result.Result(Array(0..255), error)) pure { host expr "${self}.MarshalText()" import "log/slog" }
+        pub fn MarshalText(self ∈ LevelVar) (r ∈ result.Result(Array(0..255), error)) pure ensure r ↦ _ { host expr "${self}.MarshalText()" import "log/slog" }
         // "debug", "INFO+2" and the like, in either case
         pub fn UnmarshalText(self ∈ LevelVar, data ∈ Array(0..255)) (result.Result((), error)) ensure data' == data && data' ↦ _ {
             host expr "${self}.UnmarshalText(${data})" import "log/slog"

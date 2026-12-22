@@ -1,0 +1,76 @@
+// debug/plan9obj, DECLARED BY HAND, PROGRAM FIRST (examples/os/exe.oro). Read off src/debug/plan9obj in the Go 1.27 toolchain.
+//
+// THE ALGEBRA. A Plan 9 a.out is a header and a sequence of sections laid end to end, each a name, a size and an offset: text, data, syms,
+// spsz and pcsz. Section(name) is the partial map from a name; Data is a section's bytes, and Symbols the symbol table decoded, an error,
+// ErrNoSymbols, where there is none. A symbol is (value, type, name), its type a letter, small for one of its file alone.
+//
+// An object file is read once, when it is opened, and its fields do not change after that: each is a read, and pure. What reads the file again
+// is not: a section's Data and Open, a symbol table. A file given by its name is closed by Close, one given as a ReaderAt by whoever made it.
+module go/debug/plan9obj {
+    use result
+    pub set File = host "*plan9obj.File"
+    pub set FileHeader = host "*plan9obj.FileHeader"
+    pub set Section = host "*plan9obj.Section"
+    repr Section niche host expr "%s == nil"
+    pub set SectionHeader = host "*plan9obj.SectionHeader"
+    pub set Sym = host "plan9obj.Sym"
+
+    pub fn ErrNoSymbols() (error) pure { host expr "plan9obj.ErrNoSymbols" import "debug/plan9obj" }
+    pub Magic386 ∈ set { 491 } = host "plan9obj.Magic386" import "debug/plan9obj"
+    pub Magic64 ∈ set { 32768 } = host "plan9obj.Magic64" import "debug/plan9obj"
+    pub MagicAMD64 ∈ set { 35479 } = host "plan9obj.MagicAMD64" import "debug/plan9obj"
+    pub MagicARM ∈ set { 1607 } = host "plan9obj.MagicARM" import "debug/plan9obj"
+
+    pub fn NewFile(r ∈ `go/io`.ReaderAt) (result.Result(`go/debug/plan9obj`.File, error)) { host expr "plan9obj.NewFile(${r})" import "debug/plan9obj" }
+    pub fn Open(name ∈ bytestring) (result.Result(`go/debug/plan9obj`.File, error)) { host expr "plan9obj.Open(${name})" import "debug/plan9obj" }
+
+    module File {
+        use result
+        pub fn Magic(self ∈ `go/debug/plan9obj`.File) (0..2^32-1) pure { host expr "${self}.Magic" }
+        pub fn Bss(self ∈ `go/debug/plan9obj`.File) (0..2^32-1) pure { host expr "${self}.Bss" }
+        pub fn Entry(self ∈ `go/debug/plan9obj`.File) (0..2^64-1) pure { host expr "${self}.Entry" }
+        pub fn PtrSize(self ∈ `go/debug/plan9obj`.File) (Word) pure { host expr "${self}.PtrSize" }
+        pub fn LoadAddress(self ∈ `go/debug/plan9obj`.File) (0..2^64-1) pure { host expr "${self}.LoadAddress" }
+        pub fn HdrSize(self ∈ `go/debug/plan9obj`.File) (0..2^64-1) pure { host expr "${self}.HdrSize" }
+        pub fn Sections(self ∈ `go/debug/plan9obj`.File) (Array(`go/debug/plan9obj`.Section)) pure { host expr "${self}.Sections" }
+        pub fn Close(self ∈ `go/debug/plan9obj`.File) (result.Result((), error)) { host expr "${self}.Close()" import "debug/plan9obj" }
+        pub fn Section(self ∈ `go/debug/plan9obj`.File, name ∈ bytestring) (Option(`go/debug/plan9obj`.Section)) pure {
+            host expr "${self}.Section(${name})" import "debug/plan9obj"
+        }
+        pub fn Symbols(self ∈ `go/debug/plan9obj`.File) (r ∈ result.Result(Array(`go/debug/plan9obj`.Sym), error)) ensure r ↦ _ {
+            host expr "${self}.Symbols()" import "debug/plan9obj"
+        }
+    }
+    module FileHeader {
+        pub fn zero() (`go/debug/plan9obj`.FileHeader) { host expr "new(plan9obj.FileHeader)" import "debug/plan9obj" }
+        pub fn Magic(self ∈ `go/debug/plan9obj`.FileHeader) (0..2^32-1) pure { host expr "${self}.Magic" }
+        pub fn Bss(self ∈ `go/debug/plan9obj`.FileHeader) (0..2^32-1) pure { host expr "${self}.Bss" }
+        pub fn Entry(self ∈ `go/debug/plan9obj`.FileHeader) (0..2^64-1) pure { host expr "${self}.Entry" }
+        pub fn PtrSize(self ∈ `go/debug/plan9obj`.FileHeader) (Word) pure { host expr "${self}.PtrSize" }
+        pub fn LoadAddress(self ∈ `go/debug/plan9obj`.FileHeader) (0..2^64-1) pure { host expr "${self}.LoadAddress" }
+        pub fn HdrSize(self ∈ `go/debug/plan9obj`.FileHeader) (0..2^64-1) pure { host expr "${self}.HdrSize" }
+    }
+    module Section {
+        use result
+        pub fn Name(self ∈ `go/debug/plan9obj`.Section) (bytestring) pure { host expr "${self}.Name" }
+        pub fn Size(self ∈ `go/debug/plan9obj`.Section) (0..2^32-1) pure { host expr "${self}.Size" }
+        pub fn Offset(self ∈ `go/debug/plan9obj`.Section) (0..2^32-1) pure { host expr "${self}.Offset" }
+        include `go/io/ReaderAt`
+        pub fn ReaderAt(self ∈ `go/debug/plan9obj`.Section) (`go/io`.ReaderAt) pure { host expr "${self}.ReaderAt" }
+        pub fn Data(self ∈ `go/debug/plan9obj`.Section) (r ∈ result.Result(Array(0..255), error)) ensure r ↦ _ { host expr "${self}.Data()" import "debug/plan9obj" }
+        pub fn Open(self ∈ `go/debug/plan9obj`.Section) (`go/io`.ReadSeeker) { host expr "${self}.Open()" import "debug/plan9obj" }
+    }
+    module SectionHeader {
+        pub fn zero() (`go/debug/plan9obj`.SectionHeader) { host expr "new(plan9obj.SectionHeader)" import "debug/plan9obj" }
+        pub fn Name(self ∈ `go/debug/plan9obj`.SectionHeader) (bytestring) pure { host expr "${self}.Name" }
+        pub fn Size(self ∈ `go/debug/plan9obj`.SectionHeader) (0..2^32-1) pure { host expr "${self}.Size" }
+        pub fn Offset(self ∈ `go/debug/plan9obj`.SectionHeader) (0..2^32-1) pure { host expr "${self}.Offset" }
+    }
+    module Sym {
+        pub fn Value(self ∈ `go/debug/plan9obj`.Sym) (0..2^64-1) pure { host expr "${self}.Value" }
+        pub fn Type(self ∈ `go/debug/plan9obj`.Sym) (-2^31..2^31-1) pure { host expr "${self}.Type" }
+        pub fn Name(self ∈ `go/debug/plan9obj`.Sym) (bytestring) pure { host expr "${self}.Name" }
+    }
+    axiom Section ⊆ `go/io`.ReaderAt
+    axiom File ⊆ `go/io`.Closer
+}

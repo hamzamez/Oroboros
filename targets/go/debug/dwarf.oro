@@ -1,0 +1,629 @@
+// debug/dwarf, DECLARED BY HAND, PROGRAM FIRST (examples/os/exe.oro). Read off src/debug/dwarf in the Go 1.27 toolchain.
+//
+// THE ALGEBRA. DWARF is what a compiler says of a program, beside its code. Its INFO is a FOREST of ENTRIES, written in preorder: an entry is a
+// tag, a flag that says whether children follow, and attributes; a list of children ends with an entry of tag 0. So a READER is a cursor on a
+// word that is a tree, Next the next letter, SkipChildren the end of the subtree, and a program that keeps a stack, or skips, walks it. The
+// roots are the compile units. An ATTRIBUTE's value is in one of the 15 CLASSES, and its Go type is the class's.
+//
+// THE LINE TABLE of a unit is a monotone sequence of rows (address, file, line, ...), cut in sequences by a row whose EndSequence is true:
+// the row of an address pc is the last one whose address is <= pc, in the sequence that holds it, which SeekPC finds. A LineReader is a
+// cursor too, Tell and Seek its position.
+//
+// A TYPE is a term, a sum over what C has: a base type, a pointer, an array, a struct, a function, a name for another. Each is a host type
+// here, included in Type by an axiom, and go.as(dwarf.Type, dwarf.StructType) is the inclusion's partial inverse. A struct may hold a pointer
+// to itself, so the term is a graph.
+//
+// A reader's calls move it, so none but its reads is pure. Data.Type keeps what it has decoded, which no answer shows.
+//
+// WHAT IS NOT DECLARED: LineReader.Files, a table whose entry 0 is Go's nil before version 5: a table of `Option` is no result a host may give.
+// Each row's own File is one of them.
+module go/debug/dwarf {
+    use result
+    pub set AddrType = host "*dwarf.AddrType"
+    pub set ArrayType = host "*dwarf.ArrayType"
+    pub set BasicType = host "*dwarf.BasicType"
+    pub set BoolType = host "*dwarf.BoolType"
+    pub set CharType = host "*dwarf.CharType"
+    pub set CommonType = host "*dwarf.CommonType"
+    pub set ComplexType = host "*dwarf.ComplexType"
+    pub set Data = host "*dwarf.Data"
+    pub set DecodeError = host "dwarf.DecodeError"
+    pub set DotDotDotType = host "*dwarf.DotDotDotType"
+    pub set Entry = host "*dwarf.Entry"
+    repr Entry niche host expr "%s == nil"
+    pub set EnumType = host "*dwarf.EnumType"
+    pub set EnumValue = host "*dwarf.EnumValue"
+    pub set Field = host "*dwarf.Field"
+    repr Field niche host expr "%s == nil"
+    pub set FloatType = host "*dwarf.FloatType"
+    pub set FuncType = host "*dwarf.FuncType"
+    pub set IntType = host "*dwarf.IntType"
+    pub set LineEntry = host "*dwarf.LineEntry"
+    pub set LineFile = host "*dwarf.LineFile"
+    repr LineFile niche host expr "%s == nil"
+    pub set LineReader = host "*dwarf.LineReader"
+    repr LineReader niche host expr "%s == nil"
+    pub set LineReaderPos = host "dwarf.LineReaderPos"
+    pub set PtrType = host "*dwarf.PtrType"
+    pub set QualType = host "*dwarf.QualType"
+    pub set Reader = host "*dwarf.Reader"
+    pub set StructField = host "*dwarf.StructField"
+    pub set StructType = host "*dwarf.StructType"
+    pub set Type = host "dwarf.Type"
+    pub set TypedefType = host "*dwarf.TypedefType"
+    pub set UcharType = host "*dwarf.UcharType"
+    pub set UintType = host "*dwarf.UintType"
+    pub set UnspecifiedType = host "*dwarf.UnspecifiedType"
+    pub set UnsupportedType = host "*dwarf.UnsupportedType"
+    pub set VoidType = host "*dwarf.VoidType"
+
+    pub AttrAbstractOrigin ∈ set { 49 } = host "uint32(dwarf.AttrAbstractOrigin)" import "debug/dwarf"
+    pub AttrAccessibility ∈ set { 50 } = host "uint32(dwarf.AttrAccessibility)" import "debug/dwarf"
+    pub AttrAddrBase ∈ set { 115 } = host "uint32(dwarf.AttrAddrBase)" import "debug/dwarf"
+    pub AttrAddrClass ∈ set { 51 } = host "uint32(dwarf.AttrAddrClass)" import "debug/dwarf"
+    pub AttrAlignment ∈ set { 136 } = host "uint32(dwarf.AttrAlignment)" import "debug/dwarf"
+    pub AttrAllocated ∈ set { 78 } = host "uint32(dwarf.AttrAllocated)" import "debug/dwarf"
+    pub AttrArtificial ∈ set { 52 } = host "uint32(dwarf.AttrArtificial)" import "debug/dwarf"
+    pub AttrAssociated ∈ set { 79 } = host "uint32(dwarf.AttrAssociated)" import "debug/dwarf"
+    pub AttrBaseTypes ∈ set { 53 } = host "uint32(dwarf.AttrBaseTypes)" import "debug/dwarf"
+    pub AttrBinaryScale ∈ set { 91 } = host "uint32(dwarf.AttrBinaryScale)" import "debug/dwarf"
+    pub AttrBitOffset ∈ set { 12 } = host "uint32(dwarf.AttrBitOffset)" import "debug/dwarf"
+    pub AttrBitSize ∈ set { 13 } = host "uint32(dwarf.AttrBitSize)" import "debug/dwarf"
+    pub AttrByteSize ∈ set { 11 } = host "uint32(dwarf.AttrByteSize)" import "debug/dwarf"
+    pub AttrCallAllCalls ∈ set { 122 } = host "uint32(dwarf.AttrCallAllCalls)" import "debug/dwarf"
+    pub AttrCallAllSourceCalls ∈ set { 123 } = host "uint32(dwarf.AttrCallAllSourceCalls)" import "debug/dwarf"
+    pub AttrCallAllTailCalls ∈ set { 124 } = host "uint32(dwarf.AttrCallAllTailCalls)" import "debug/dwarf"
+    pub AttrCallColumn ∈ set { 87 } = host "uint32(dwarf.AttrCallColumn)" import "debug/dwarf"
+    pub AttrCallDataLocation ∈ set { 133 } = host "uint32(dwarf.AttrCallDataLocation)" import "debug/dwarf"
+    pub AttrCallDataValue ∈ set { 134 } = host "uint32(dwarf.AttrCallDataValue)" import "debug/dwarf"
+    pub AttrCallFile ∈ set { 88 } = host "uint32(dwarf.AttrCallFile)" import "debug/dwarf"
+    pub AttrCallLine ∈ set { 89 } = host "uint32(dwarf.AttrCallLine)" import "debug/dwarf"
+    pub AttrCallOrigin ∈ set { 127 } = host "uint32(dwarf.AttrCallOrigin)" import "debug/dwarf"
+    pub AttrCallPC ∈ set { 129 } = host "uint32(dwarf.AttrCallPC)" import "debug/dwarf"
+    pub AttrCallParameter ∈ set { 128 } = host "uint32(dwarf.AttrCallParameter)" import "debug/dwarf"
+    pub AttrCallReturnPC ∈ set { 125 } = host "uint32(dwarf.AttrCallReturnPC)" import "debug/dwarf"
+    pub AttrCallTailCall ∈ set { 130 } = host "uint32(dwarf.AttrCallTailCall)" import "debug/dwarf"
+    pub AttrCallTarget ∈ set { 131 } = host "uint32(dwarf.AttrCallTarget)" import "debug/dwarf"
+    pub AttrCallTargetClobbered ∈ set { 132 } = host "uint32(dwarf.AttrCallTargetClobbered)" import "debug/dwarf"
+    pub AttrCallValue ∈ set { 126 } = host "uint32(dwarf.AttrCallValue)" import "debug/dwarf"
+    pub AttrCalling ∈ set { 54 } = host "uint32(dwarf.AttrCalling)" import "debug/dwarf"
+    pub AttrCommonRef ∈ set { 26 } = host "uint32(dwarf.AttrCommonRef)" import "debug/dwarf"
+    pub AttrCompDir ∈ set { 27 } = host "uint32(dwarf.AttrCompDir)" import "debug/dwarf"
+    pub AttrConstExpr ∈ set { 108 } = host "uint32(dwarf.AttrConstExpr)" import "debug/dwarf"
+    pub AttrConstValue ∈ set { 28 } = host "uint32(dwarf.AttrConstValue)" import "debug/dwarf"
+    pub AttrContainingType ∈ set { 29 } = host "uint32(dwarf.AttrContainingType)" import "debug/dwarf"
+    pub AttrCount ∈ set { 55 } = host "uint32(dwarf.AttrCount)" import "debug/dwarf"
+    pub AttrDataBitOffset ∈ set { 107 } = host "uint32(dwarf.AttrDataBitOffset)" import "debug/dwarf"
+    pub AttrDataLocation ∈ set { 80 } = host "uint32(dwarf.AttrDataLocation)" import "debug/dwarf"
+    pub AttrDataMemberLoc ∈ set { 56 } = host "uint32(dwarf.AttrDataMemberLoc)" import "debug/dwarf"
+    pub AttrDecimalScale ∈ set { 92 } = host "uint32(dwarf.AttrDecimalScale)" import "debug/dwarf"
+    pub AttrDecimalSign ∈ set { 94 } = host "uint32(dwarf.AttrDecimalSign)" import "debug/dwarf"
+    pub AttrDeclColumn ∈ set { 57 } = host "uint32(dwarf.AttrDeclColumn)" import "debug/dwarf"
+    pub AttrDeclFile ∈ set { 58 } = host "uint32(dwarf.AttrDeclFile)" import "debug/dwarf"
+    pub AttrDeclLine ∈ set { 59 } = host "uint32(dwarf.AttrDeclLine)" import "debug/dwarf"
+    pub AttrDeclaration ∈ set { 60 } = host "uint32(dwarf.AttrDeclaration)" import "debug/dwarf"
+    pub AttrDefaultValue ∈ set { 30 } = host "uint32(dwarf.AttrDefaultValue)" import "debug/dwarf"
+    pub AttrDefaulted ∈ set { 139 } = host "uint32(dwarf.AttrDefaulted)" import "debug/dwarf"
+    pub AttrDeleted ∈ set { 138 } = host "uint32(dwarf.AttrDeleted)" import "debug/dwarf"
+    pub AttrDescription ∈ set { 90 } = host "uint32(dwarf.AttrDescription)" import "debug/dwarf"
+    pub AttrDigitCount ∈ set { 95 } = host "uint32(dwarf.AttrDigitCount)" import "debug/dwarf"
+    pub AttrDiscr ∈ set { 21 } = host "uint32(dwarf.AttrDiscr)" import "debug/dwarf"
+    pub AttrDiscrList ∈ set { 61 } = host "uint32(dwarf.AttrDiscrList)" import "debug/dwarf"
+    pub AttrDiscrValue ∈ set { 22 } = host "uint32(dwarf.AttrDiscrValue)" import "debug/dwarf"
+    pub AttrDwoName ∈ set { 118 } = host "uint32(dwarf.AttrDwoName)" import "debug/dwarf"
+    pub AttrElemental ∈ set { 102 } = host "uint32(dwarf.AttrElemental)" import "debug/dwarf"
+    pub AttrEncoding ∈ set { 62 } = host "uint32(dwarf.AttrEncoding)" import "debug/dwarf"
+    pub AttrEndianity ∈ set { 101 } = host "uint32(dwarf.AttrEndianity)" import "debug/dwarf"
+    pub AttrEntrypc ∈ set { 82 } = host "uint32(dwarf.AttrEntrypc)" import "debug/dwarf"
+    pub AttrEnumClass ∈ set { 109 } = host "uint32(dwarf.AttrEnumClass)" import "debug/dwarf"
+    pub AttrExplicit ∈ set { 99 } = host "uint32(dwarf.AttrExplicit)" import "debug/dwarf"
+    pub AttrExportSymbols ∈ set { 137 } = host "uint32(dwarf.AttrExportSymbols)" import "debug/dwarf"
+    pub AttrExtension ∈ set { 84 } = host "uint32(dwarf.AttrExtension)" import "debug/dwarf"
+    pub AttrExternal ∈ set { 63 } = host "uint32(dwarf.AttrExternal)" import "debug/dwarf"
+    pub AttrFrameBase ∈ set { 64 } = host "uint32(dwarf.AttrFrameBase)" import "debug/dwarf"
+    pub AttrFriend ∈ set { 65 } = host "uint32(dwarf.AttrFriend)" import "debug/dwarf"
+    pub AttrHighpc ∈ set { 18 } = host "uint32(dwarf.AttrHighpc)" import "debug/dwarf"
+    pub AttrIdentifierCase ∈ set { 66 } = host "uint32(dwarf.AttrIdentifierCase)" import "debug/dwarf"
+    pub AttrImport ∈ set { 24 } = host "uint32(dwarf.AttrImport)" import "debug/dwarf"
+    pub AttrInline ∈ set { 32 } = host "uint32(dwarf.AttrInline)" import "debug/dwarf"
+    pub AttrIsOptional ∈ set { 33 } = host "uint32(dwarf.AttrIsOptional)" import "debug/dwarf"
+    pub AttrLanguage ∈ set { 19 } = host "uint32(dwarf.AttrLanguage)" import "debug/dwarf"
+    pub AttrLinkageName ∈ set { 110 } = host "uint32(dwarf.AttrLinkageName)" import "debug/dwarf"
+    pub AttrLocation ∈ set { 2 } = host "uint32(dwarf.AttrLocation)" import "debug/dwarf"
+    pub AttrLoclistsBase ∈ set { 140 } = host "uint32(dwarf.AttrLoclistsBase)" import "debug/dwarf"
+    pub AttrLowerBound ∈ set { 34 } = host "uint32(dwarf.AttrLowerBound)" import "debug/dwarf"
+    pub AttrLowpc ∈ set { 17 } = host "uint32(dwarf.AttrLowpc)" import "debug/dwarf"
+    pub AttrMacroInfo ∈ set { 67 } = host "uint32(dwarf.AttrMacroInfo)" import "debug/dwarf"
+    pub AttrMacros ∈ set { 121 } = host "uint32(dwarf.AttrMacros)" import "debug/dwarf"
+    pub AttrMainSubprogram ∈ set { 106 } = host "uint32(dwarf.AttrMainSubprogram)" import "debug/dwarf"
+    pub AttrMutable ∈ set { 97 } = host "uint32(dwarf.AttrMutable)" import "debug/dwarf"
+    pub AttrName ∈ set { 3 } = host "uint32(dwarf.AttrName)" import "debug/dwarf"
+    pub AttrNamelistItem ∈ set { 68 } = host "uint32(dwarf.AttrNamelistItem)" import "debug/dwarf"
+    pub AttrNoreturn ∈ set { 135 } = host "uint32(dwarf.AttrNoreturn)" import "debug/dwarf"
+    pub AttrObjectPointer ∈ set { 100 } = host "uint32(dwarf.AttrObjectPointer)" import "debug/dwarf"
+    pub AttrOrdering ∈ set { 9 } = host "uint32(dwarf.AttrOrdering)" import "debug/dwarf"
+    pub AttrPictureString ∈ set { 96 } = host "uint32(dwarf.AttrPictureString)" import "debug/dwarf"
+    pub AttrPriority ∈ set { 69 } = host "uint32(dwarf.AttrPriority)" import "debug/dwarf"
+    pub AttrProducer ∈ set { 37 } = host "uint32(dwarf.AttrProducer)" import "debug/dwarf"
+    pub AttrPrototyped ∈ set { 39 } = host "uint32(dwarf.AttrPrototyped)" import "debug/dwarf"
+    pub AttrPure ∈ set { 103 } = host "uint32(dwarf.AttrPure)" import "debug/dwarf"
+    pub AttrRanges ∈ set { 85 } = host "uint32(dwarf.AttrRanges)" import "debug/dwarf"
+    pub AttrRank ∈ set { 113 } = host "uint32(dwarf.AttrRank)" import "debug/dwarf"
+    pub AttrRecursive ∈ set { 104 } = host "uint32(dwarf.AttrRecursive)" import "debug/dwarf"
+    pub AttrReference ∈ set { 119 } = host "uint32(dwarf.AttrReference)" import "debug/dwarf"
+    pub AttrReturnAddr ∈ set { 42 } = host "uint32(dwarf.AttrReturnAddr)" import "debug/dwarf"
+    pub AttrRnglistsBase ∈ set { 116 } = host "uint32(dwarf.AttrRnglistsBase)" import "debug/dwarf"
+    pub AttrRvalueReference ∈ set { 120 } = host "uint32(dwarf.AttrRvalueReference)" import "debug/dwarf"
+    pub AttrSegment ∈ set { 70 } = host "uint32(dwarf.AttrSegment)" import "debug/dwarf"
+    pub AttrSibling ∈ set { 1 } = host "uint32(dwarf.AttrSibling)" import "debug/dwarf"
+    pub AttrSignature ∈ set { 105 } = host "uint32(dwarf.AttrSignature)" import "debug/dwarf"
+    pub AttrSmall ∈ set { 93 } = host "uint32(dwarf.AttrSmall)" import "debug/dwarf"
+    pub AttrSpecification ∈ set { 71 } = host "uint32(dwarf.AttrSpecification)" import "debug/dwarf"
+    pub AttrStartScope ∈ set { 44 } = host "uint32(dwarf.AttrStartScope)" import "debug/dwarf"
+    pub AttrStaticLink ∈ set { 72 } = host "uint32(dwarf.AttrStaticLink)" import "debug/dwarf"
+    pub AttrStmtList ∈ set { 16 } = host "uint32(dwarf.AttrStmtList)" import "debug/dwarf"
+    pub AttrStrOffsetsBase ∈ set { 114 } = host "uint32(dwarf.AttrStrOffsetsBase)" import "debug/dwarf"
+    pub AttrStride ∈ set { 81 } = host "uint32(dwarf.AttrStride)" import "debug/dwarf"
+    pub AttrStrideSize ∈ set { 46 } = host "uint32(dwarf.AttrStrideSize)" import "debug/dwarf"
+    pub AttrStringLength ∈ set { 25 } = host "uint32(dwarf.AttrStringLength)" import "debug/dwarf"
+    pub AttrStringLengthBitSize ∈ set { 111 } = host "uint32(dwarf.AttrStringLengthBitSize)" import "debug/dwarf"
+    pub AttrStringLengthByteSize ∈ set { 112 } = host "uint32(dwarf.AttrStringLengthByteSize)" import "debug/dwarf"
+    pub AttrThreadsScaled ∈ set { 98 } = host "uint32(dwarf.AttrThreadsScaled)" import "debug/dwarf"
+    pub AttrTrampoline ∈ set { 86 } = host "uint32(dwarf.AttrTrampoline)" import "debug/dwarf"
+    pub AttrType ∈ set { 73 } = host "uint32(dwarf.AttrType)" import "debug/dwarf"
+    pub AttrUpperBound ∈ set { 47 } = host "uint32(dwarf.AttrUpperBound)" import "debug/dwarf"
+    pub AttrUseLocation ∈ set { 74 } = host "uint32(dwarf.AttrUseLocation)" import "debug/dwarf"
+    pub AttrUseUTF8 ∈ set { 83 } = host "uint32(dwarf.AttrUseUTF8)" import "debug/dwarf"
+    pub AttrVarParam ∈ set { 75 } = host "uint32(dwarf.AttrVarParam)" import "debug/dwarf"
+    pub AttrVirtuality ∈ set { 76 } = host "uint32(dwarf.AttrVirtuality)" import "debug/dwarf"
+    pub AttrVisibility ∈ set { 23 } = host "uint32(dwarf.AttrVisibility)" import "debug/dwarf"
+    pub AttrVtableElemLoc ∈ set { 77 } = host "uint32(dwarf.AttrVtableElemLoc)" import "debug/dwarf"
+    pub ClassAddrPtr ∈ set { 15 } = host "int(dwarf.ClassAddrPtr)" import "debug/dwarf"
+    pub ClassAddress ∈ set { 1 } = host "int(dwarf.ClassAddress)" import "debug/dwarf"
+    pub ClassBlock ∈ set { 2 } = host "int(dwarf.ClassBlock)" import "debug/dwarf"
+    pub ClassConstant ∈ set { 3 } = host "int(dwarf.ClassConstant)" import "debug/dwarf"
+    pub ClassExprLoc ∈ set { 4 } = host "int(dwarf.ClassExprLoc)" import "debug/dwarf"
+    pub ClassFlag ∈ set { 5 } = host "int(dwarf.ClassFlag)" import "debug/dwarf"
+    pub ClassLinePtr ∈ set { 6 } = host "int(dwarf.ClassLinePtr)" import "debug/dwarf"
+    pub ClassLocList ∈ set { 16 } = host "int(dwarf.ClassLocList)" import "debug/dwarf"
+    pub ClassLocListPtr ∈ set { 7 } = host "int(dwarf.ClassLocListPtr)" import "debug/dwarf"
+    pub ClassMacPtr ∈ set { 8 } = host "int(dwarf.ClassMacPtr)" import "debug/dwarf"
+    pub ClassRangeListPtr ∈ set { 9 } = host "int(dwarf.ClassRangeListPtr)" import "debug/dwarf"
+    pub ClassReference ∈ set { 10 } = host "int(dwarf.ClassReference)" import "debug/dwarf"
+    pub ClassReferenceAlt ∈ set { 13 } = host "int(dwarf.ClassReferenceAlt)" import "debug/dwarf"
+    pub ClassReferenceSig ∈ set { 11 } = host "int(dwarf.ClassReferenceSig)" import "debug/dwarf"
+    pub ClassRngList ∈ set { 17 } = host "int(dwarf.ClassRngList)" import "debug/dwarf"
+    pub ClassRngListsPtr ∈ set { 18 } = host "int(dwarf.ClassRngListsPtr)" import "debug/dwarf"
+    pub ClassStrOffsetsPtr ∈ set { 19 } = host "int(dwarf.ClassStrOffsetsPtr)" import "debug/dwarf"
+    pub ClassString ∈ set { 12 } = host "int(dwarf.ClassString)" import "debug/dwarf"
+    pub ClassStringAlt ∈ set { 14 } = host "int(dwarf.ClassStringAlt)" import "debug/dwarf"
+    pub ClassUnknown ∈ set { 0 } = host "int(dwarf.ClassUnknown)" import "debug/dwarf"
+    pub fn ErrUnknownPC() (error) pure { host expr "dwarf.ErrUnknownPC" import "debug/dwarf" }
+    pub TagAccessDeclaration ∈ set { 35 } = host "uint32(dwarf.TagAccessDeclaration)" import "debug/dwarf"
+    pub TagArrayType ∈ set { 1 } = host "uint32(dwarf.TagArrayType)" import "debug/dwarf"
+    pub TagAtomicType ∈ set { 71 } = host "uint32(dwarf.TagAtomicType)" import "debug/dwarf"
+    pub TagBaseType ∈ set { 36 } = host "uint32(dwarf.TagBaseType)" import "debug/dwarf"
+    pub TagCallSite ∈ set { 72 } = host "uint32(dwarf.TagCallSite)" import "debug/dwarf"
+    pub TagCallSiteParameter ∈ set { 73 } = host "uint32(dwarf.TagCallSiteParameter)" import "debug/dwarf"
+    pub TagCatchDwarfBlock ∈ set { 37 } = host "uint32(dwarf.TagCatchDwarfBlock)" import "debug/dwarf"
+    pub TagClassType ∈ set { 2 } = host "uint32(dwarf.TagClassType)" import "debug/dwarf"
+    pub TagCoarrayType ∈ set { 68 } = host "uint32(dwarf.TagCoarrayType)" import "debug/dwarf"
+    pub TagCommonDwarfBlock ∈ set { 26 } = host "uint32(dwarf.TagCommonDwarfBlock)" import "debug/dwarf"
+    pub TagCommonInclusion ∈ set { 27 } = host "uint32(dwarf.TagCommonInclusion)" import "debug/dwarf"
+    pub TagCompileUnit ∈ set { 17 } = host "uint32(dwarf.TagCompileUnit)" import "debug/dwarf"
+    pub TagCondition ∈ set { 63 } = host "uint32(dwarf.TagCondition)" import "debug/dwarf"
+    pub TagConstType ∈ set { 38 } = host "uint32(dwarf.TagConstType)" import "debug/dwarf"
+    pub TagConstant ∈ set { 39 } = host "uint32(dwarf.TagConstant)" import "debug/dwarf"
+    pub TagDwarfProcedure ∈ set { 54 } = host "uint32(dwarf.TagDwarfProcedure)" import "debug/dwarf"
+    pub TagDynamicType ∈ set { 70 } = host "uint32(dwarf.TagDynamicType)" import "debug/dwarf"
+    pub TagEntryPoint ∈ set { 3 } = host "uint32(dwarf.TagEntryPoint)" import "debug/dwarf"
+    pub TagEnumerationType ∈ set { 4 } = host "uint32(dwarf.TagEnumerationType)" import "debug/dwarf"
+    pub TagEnumerator ∈ set { 40 } = host "uint32(dwarf.TagEnumerator)" import "debug/dwarf"
+    pub TagFileType ∈ set { 41 } = host "uint32(dwarf.TagFileType)" import "debug/dwarf"
+    pub TagFormalParameter ∈ set { 5 } = host "uint32(dwarf.TagFormalParameter)" import "debug/dwarf"
+    pub TagFriend ∈ set { 42 } = host "uint32(dwarf.TagFriend)" import "debug/dwarf"
+    pub TagGenericSubrange ∈ set { 69 } = host "uint32(dwarf.TagGenericSubrange)" import "debug/dwarf"
+    pub TagImmutableType ∈ set { 75 } = host "uint32(dwarf.TagImmutableType)" import "debug/dwarf"
+    pub TagImportedDeclaration ∈ set { 8 } = host "uint32(dwarf.TagImportedDeclaration)" import "debug/dwarf"
+    pub TagImportedModule ∈ set { 58 } = host "uint32(dwarf.TagImportedModule)" import "debug/dwarf"
+    pub TagImportedUnit ∈ set { 61 } = host "uint32(dwarf.TagImportedUnit)" import "debug/dwarf"
+    pub TagInheritance ∈ set { 28 } = host "uint32(dwarf.TagInheritance)" import "debug/dwarf"
+    pub TagInlinedSubroutine ∈ set { 29 } = host "uint32(dwarf.TagInlinedSubroutine)" import "debug/dwarf"
+    pub TagInterfaceType ∈ set { 56 } = host "uint32(dwarf.TagInterfaceType)" import "debug/dwarf"
+    pub TagLabel ∈ set { 10 } = host "uint32(dwarf.TagLabel)" import "debug/dwarf"
+    pub TagLexDwarfBlock ∈ set { 11 } = host "uint32(dwarf.TagLexDwarfBlock)" import "debug/dwarf"
+    pub TagMember ∈ set { 13 } = host "uint32(dwarf.TagMember)" import "debug/dwarf"
+    pub TagModule ∈ set { 30 } = host "uint32(dwarf.TagModule)" import "debug/dwarf"
+    pub TagMutableType ∈ set { 62 } = host "uint32(dwarf.TagMutableType)" import "debug/dwarf"
+    pub TagNamelist ∈ set { 43 } = host "uint32(dwarf.TagNamelist)" import "debug/dwarf"
+    pub TagNamelistItem ∈ set { 44 } = host "uint32(dwarf.TagNamelistItem)" import "debug/dwarf"
+    pub TagNamespace ∈ set { 57 } = host "uint32(dwarf.TagNamespace)" import "debug/dwarf"
+    pub TagPackedType ∈ set { 45 } = host "uint32(dwarf.TagPackedType)" import "debug/dwarf"
+    pub TagPartialUnit ∈ set { 60 } = host "uint32(dwarf.TagPartialUnit)" import "debug/dwarf"
+    pub TagPointerType ∈ set { 15 } = host "uint32(dwarf.TagPointerType)" import "debug/dwarf"
+    pub TagPtrToMemberType ∈ set { 31 } = host "uint32(dwarf.TagPtrToMemberType)" import "debug/dwarf"
+    pub TagReferenceType ∈ set { 16 } = host "uint32(dwarf.TagReferenceType)" import "debug/dwarf"
+    pub TagRestrictType ∈ set { 55 } = host "uint32(dwarf.TagRestrictType)" import "debug/dwarf"
+    pub TagRvalueReferenceType ∈ set { 66 } = host "uint32(dwarf.TagRvalueReferenceType)" import "debug/dwarf"
+    pub TagSetType ∈ set { 32 } = host "uint32(dwarf.TagSetType)" import "debug/dwarf"
+    pub TagSharedType ∈ set { 64 } = host "uint32(dwarf.TagSharedType)" import "debug/dwarf"
+    pub TagSkeletonUnit ∈ set { 74 } = host "uint32(dwarf.TagSkeletonUnit)" import "debug/dwarf"
+    pub TagStringType ∈ set { 18 } = host "uint32(dwarf.TagStringType)" import "debug/dwarf"
+    pub TagStructType ∈ set { 19 } = host "uint32(dwarf.TagStructType)" import "debug/dwarf"
+    pub TagSubprogram ∈ set { 46 } = host "uint32(dwarf.TagSubprogram)" import "debug/dwarf"
+    pub TagSubrangeType ∈ set { 33 } = host "uint32(dwarf.TagSubrangeType)" import "debug/dwarf"
+    pub TagSubroutineType ∈ set { 21 } = host "uint32(dwarf.TagSubroutineType)" import "debug/dwarf"
+    pub TagTemplateAlias ∈ set { 67 } = host "uint32(dwarf.TagTemplateAlias)" import "debug/dwarf"
+    pub TagTemplateTypeParameter ∈ set { 47 } = host "uint32(dwarf.TagTemplateTypeParameter)" import "debug/dwarf"
+    pub TagTemplateValueParameter ∈ set { 48 } = host "uint32(dwarf.TagTemplateValueParameter)" import "debug/dwarf"
+    pub TagThrownType ∈ set { 49 } = host "uint32(dwarf.TagThrownType)" import "debug/dwarf"
+    pub TagTryDwarfBlock ∈ set { 50 } = host "uint32(dwarf.TagTryDwarfBlock)" import "debug/dwarf"
+    pub TagTypeUnit ∈ set { 65 } = host "uint32(dwarf.TagTypeUnit)" import "debug/dwarf"
+    pub TagTypedef ∈ set { 22 } = host "uint32(dwarf.TagTypedef)" import "debug/dwarf"
+    pub TagUnionType ∈ set { 23 } = host "uint32(dwarf.TagUnionType)" import "debug/dwarf"
+    pub TagUnspecifiedParameters ∈ set { 24 } = host "uint32(dwarf.TagUnspecifiedParameters)" import "debug/dwarf"
+    pub TagUnspecifiedType ∈ set { 59 } = host "uint32(dwarf.TagUnspecifiedType)" import "debug/dwarf"
+    pub TagVariable ∈ set { 52 } = host "uint32(dwarf.TagVariable)" import "debug/dwarf"
+    pub TagVariant ∈ set { 25 } = host "uint32(dwarf.TagVariant)" import "debug/dwarf"
+    pub TagVariantPart ∈ set { 51 } = host "uint32(dwarf.TagVariantPart)" import "debug/dwarf"
+    pub TagVolatileType ∈ set { 53 } = host "uint32(dwarf.TagVolatileType)" import "debug/dwarf"
+    pub TagWithStmt ∈ set { 34 } = host "uint32(dwarf.TagWithStmt)" import "debug/dwarf"
+
+    pub fn New(abbrev ∈ Array(0..255), aranges ∈ Array(0..255), frame ∈ Array(0..255), info ∈ Array(0..255), line ∈ Array(0..255), pubnames ∈ Array(0..255), ranges ∈ Array(0..255), str ∈ Array(0..255)) (result.Result(`go/debug/dwarf`.Data, error)) ensure abbrev' == abbrev && aranges' == aranges && frame' == frame && info' == info && line' == line && pubnames' == pubnames && ranges' == ranges && str' == str {
+        host expr "dwarf.New(${abbrev}, ${aranges}, ${frame}, ${info}, ${line}, ${pubnames}, ${ranges}, ${str})" import "debug/dwarf"
+    }
+
+    module AddrType {
+        pub fn zero() (`go/debug/dwarf`.AddrType) { host expr "new(dwarf.AddrType)" import "debug/dwarf" }
+        pub fn ByteSize(self ∈ `go/debug/dwarf`.AddrType) (-2^63..2^63-1) pure { host expr "${self}.ByteSize" }
+        pub fn Name(self ∈ `go/debug/dwarf`.AddrType) (bytestring) pure { host expr "${self}.Name" }
+        pub fn BitSize(self ∈ `go/debug/dwarf`.AddrType) (-2^63..2^63-1) pure { host expr "${self}.BitSize" }
+        pub fn BitOffset(self ∈ `go/debug/dwarf`.AddrType) (-2^63..2^63-1) pure { host expr "${self}.BitOffset" }
+        pub fn DataBitOffset(self ∈ `go/debug/dwarf`.AddrType) (-2^63..2^63-1) pure { host expr "${self}.DataBitOffset" }
+        pub fn Basic(self ∈ `go/debug/dwarf`.AddrType) (`go/debug/dwarf`.BasicType) pure { host expr "${self}.Basic()" import "debug/dwarf" }
+        pub fn Common(self ∈ `go/debug/dwarf`.AddrType) (`go/debug/dwarf`.CommonType) pure { host expr "${self}.Common()" import "debug/dwarf" }
+        pub fn Size(self ∈ `go/debug/dwarf`.AddrType) (-2^63..2^63-1) pure { host expr "${self}.Size()" import "debug/dwarf" }
+        pub fn String(self ∈ `go/debug/dwarf`.AddrType) (bytestring) pure { host expr "${self}.String()" import "debug/dwarf" }
+    }
+    module ArrayType {
+        pub fn ByteSize(self ∈ `go/debug/dwarf`.ArrayType) (-2^63..2^63-1) pure { host expr "${self}.ByteSize" }
+        pub fn Name(self ∈ `go/debug/dwarf`.ArrayType) (bytestring) pure { host expr "${self}.Name" }
+        pub fn Type(self ∈ `go/debug/dwarf`.ArrayType) (`go/debug/dwarf`.Type) pure { host expr "${self}.Type" }
+        pub fn StrideBitSize(self ∈ `go/debug/dwarf`.ArrayType) (-2^63..2^63-1) pure { host expr "${self}.StrideBitSize" }
+        pub fn Count(self ∈ `go/debug/dwarf`.ArrayType) (-2^63..2^63-1) pure { host expr "${self}.Count" }
+        pub fn Common(self ∈ `go/debug/dwarf`.ArrayType) (`go/debug/dwarf`.CommonType) pure { host expr "${self}.Common()" import "debug/dwarf" }
+        pub fn Size(self ∈ `go/debug/dwarf`.ArrayType) (-2^63..2^63-1) pure { host expr "${self}.Size()" import "debug/dwarf" }
+        pub fn String(self ∈ `go/debug/dwarf`.ArrayType) (bytestring) pure { host expr "${self}.String()" import "debug/dwarf" }
+    }
+    module Attr {
+        pub fn GoString(self ∈ 0..2^32-1) (bytestring) pure { host expr "dwarf.Attr(${self}).GoString()" import "debug/dwarf" }
+        pub fn String(self ∈ 0..2^32-1) (bytestring) pure { host expr "dwarf.Attr(${self}).String()" import "debug/dwarf" }
+    }
+    module BasicType {
+        pub fn ByteSize(self ∈ `go/debug/dwarf`.BasicType) (-2^63..2^63-1) pure { host expr "${self}.ByteSize" }
+        pub fn Name(self ∈ `go/debug/dwarf`.BasicType) (bytestring) pure { host expr "${self}.Name" }
+        pub fn BitSize(self ∈ `go/debug/dwarf`.BasicType) (-2^63..2^63-1) pure { host expr "${self}.BitSize" }
+        pub fn BitOffset(self ∈ `go/debug/dwarf`.BasicType) (-2^63..2^63-1) pure { host expr "${self}.BitOffset" }
+        pub fn DataBitOffset(self ∈ `go/debug/dwarf`.BasicType) (-2^63..2^63-1) pure { host expr "${self}.DataBitOffset" }
+        pub fn Basic(self ∈ `go/debug/dwarf`.BasicType) (`go/debug/dwarf`.BasicType) pure { host expr "${self}.Basic()" import "debug/dwarf" }
+        pub fn Common(self ∈ `go/debug/dwarf`.BasicType) (`go/debug/dwarf`.CommonType) pure { host expr "${self}.Common()" import "debug/dwarf" }
+        pub fn Size(self ∈ `go/debug/dwarf`.BasicType) (-2^63..2^63-1) pure { host expr "${self}.Size()" import "debug/dwarf" }
+        pub fn String(self ∈ `go/debug/dwarf`.BasicType) (bytestring) pure { host expr "${self}.String()" import "debug/dwarf" }
+    }
+    module BoolType {
+        pub fn zero() (`go/debug/dwarf`.BoolType) { host expr "new(dwarf.BoolType)" import "debug/dwarf" }
+        pub fn ByteSize(self ∈ `go/debug/dwarf`.BoolType) (-2^63..2^63-1) pure { host expr "${self}.ByteSize" }
+        pub fn Name(self ∈ `go/debug/dwarf`.BoolType) (bytestring) pure { host expr "${self}.Name" }
+        pub fn BitSize(self ∈ `go/debug/dwarf`.BoolType) (-2^63..2^63-1) pure { host expr "${self}.BitSize" }
+        pub fn BitOffset(self ∈ `go/debug/dwarf`.BoolType) (-2^63..2^63-1) pure { host expr "${self}.BitOffset" }
+        pub fn DataBitOffset(self ∈ `go/debug/dwarf`.BoolType) (-2^63..2^63-1) pure { host expr "${self}.DataBitOffset" }
+        pub fn Basic(self ∈ `go/debug/dwarf`.BoolType) (`go/debug/dwarf`.BasicType) pure { host expr "${self}.Basic()" import "debug/dwarf" }
+        pub fn Common(self ∈ `go/debug/dwarf`.BoolType) (`go/debug/dwarf`.CommonType) pure { host expr "${self}.Common()" import "debug/dwarf" }
+        pub fn Size(self ∈ `go/debug/dwarf`.BoolType) (-2^63..2^63-1) pure { host expr "${self}.Size()" import "debug/dwarf" }
+        pub fn String(self ∈ `go/debug/dwarf`.BoolType) (bytestring) pure { host expr "${self}.String()" import "debug/dwarf" }
+    }
+    module CharType {
+        pub fn zero() (`go/debug/dwarf`.CharType) { host expr "new(dwarf.CharType)" import "debug/dwarf" }
+        pub fn ByteSize(self ∈ `go/debug/dwarf`.CharType) (-2^63..2^63-1) pure { host expr "${self}.ByteSize" }
+        pub fn Name(self ∈ `go/debug/dwarf`.CharType) (bytestring) pure { host expr "${self}.Name" }
+        pub fn BitSize(self ∈ `go/debug/dwarf`.CharType) (-2^63..2^63-1) pure { host expr "${self}.BitSize" }
+        pub fn BitOffset(self ∈ `go/debug/dwarf`.CharType) (-2^63..2^63-1) pure { host expr "${self}.BitOffset" }
+        pub fn DataBitOffset(self ∈ `go/debug/dwarf`.CharType) (-2^63..2^63-1) pure { host expr "${self}.DataBitOffset" }
+        pub fn Basic(self ∈ `go/debug/dwarf`.CharType) (`go/debug/dwarf`.BasicType) pure { host expr "${self}.Basic()" import "debug/dwarf" }
+        pub fn Common(self ∈ `go/debug/dwarf`.CharType) (`go/debug/dwarf`.CommonType) pure { host expr "${self}.Common()" import "debug/dwarf" }
+        pub fn Size(self ∈ `go/debug/dwarf`.CharType) (-2^63..2^63-1) pure { host expr "${self}.Size()" import "debug/dwarf" }
+        pub fn String(self ∈ `go/debug/dwarf`.CharType) (bytestring) pure { host expr "${self}.String()" import "debug/dwarf" }
+    }
+    module Class {
+        pub fn GoString(self ∈ Word) (bytestring) pure { host expr "dwarf.Class(${self}).GoString()" import "debug/dwarf" }
+        pub fn String(self ∈ Word) (bytestring) pure { host expr "dwarf.Class(${self}).String()" import "debug/dwarf" }
+    }
+    module CommonType {
+        pub fn ByteSize(self ∈ `go/debug/dwarf`.CommonType) (-2^63..2^63-1) pure { host expr "${self}.ByteSize" }
+        pub fn Name(self ∈ `go/debug/dwarf`.CommonType) (bytestring) pure { host expr "${self}.Name" }
+        pub fn Common(self ∈ `go/debug/dwarf`.CommonType) (`go/debug/dwarf`.CommonType) pure { host expr "${self}.Common()" import "debug/dwarf" }
+        pub fn Size(self ∈ `go/debug/dwarf`.CommonType) (-2^63..2^63-1) pure { host expr "${self}.Size()" import "debug/dwarf" }
+    }
+    module ComplexType {
+        pub fn zero() (`go/debug/dwarf`.ComplexType) { host expr "new(dwarf.ComplexType)" import "debug/dwarf" }
+        pub fn ByteSize(self ∈ `go/debug/dwarf`.ComplexType) (-2^63..2^63-1) pure { host expr "${self}.ByteSize" }
+        pub fn Name(self ∈ `go/debug/dwarf`.ComplexType) (bytestring) pure { host expr "${self}.Name" }
+        pub fn BitSize(self ∈ `go/debug/dwarf`.ComplexType) (-2^63..2^63-1) pure { host expr "${self}.BitSize" }
+        pub fn BitOffset(self ∈ `go/debug/dwarf`.ComplexType) (-2^63..2^63-1) pure { host expr "${self}.BitOffset" }
+        pub fn DataBitOffset(self ∈ `go/debug/dwarf`.ComplexType) (-2^63..2^63-1) pure { host expr "${self}.DataBitOffset" }
+        pub fn Basic(self ∈ `go/debug/dwarf`.ComplexType) (`go/debug/dwarf`.BasicType) pure { host expr "${self}.Basic()" import "debug/dwarf" }
+        pub fn Common(self ∈ `go/debug/dwarf`.ComplexType) (`go/debug/dwarf`.CommonType) pure { host expr "${self}.Common()" import "debug/dwarf" }
+        pub fn Size(self ∈ `go/debug/dwarf`.ComplexType) (-2^63..2^63-1) pure { host expr "${self}.Size()" import "debug/dwarf" }
+        pub fn String(self ∈ `go/debug/dwarf`.ComplexType) (bytestring) pure { host expr "${self}.String()" import "debug/dwarf" }
+    }
+    module Data {
+        use result
+        pub fn AddSection(self ∈ `go/debug/dwarf`.Data, name ∈ bytestring, contents ∈ Array(0..255)) (result.Result((), error)) ensure contents' == contents {
+            host expr "${self}.AddSection(${name}, ${contents})" import "debug/dwarf"
+        }
+        pub fn AddTypes(self ∈ `go/debug/dwarf`.Data, name ∈ bytestring, types ∈ Array(0..255)) (result.Result((), error)) ensure types' == types {
+            host expr "${self}.AddTypes(${name}, ${types})" import "debug/dwarf"
+        }
+        // none for a unit that has no line table
+        pub fn LineReader(self ∈ `go/debug/dwarf`.Data, cu ∈ `go/debug/dwarf`.Entry) (result.Result(Option(`go/debug/dwarf`.LineReader), error)) {
+            host expr "${self}.LineReader(${cu})" import "debug/dwarf"
+        }
+        // the entry's ranges of addresses, each a pair [low, high) as a table of two
+        pub fn Ranges(self ∈ `go/debug/dwarf`.Data, e ∈ `go/debug/dwarf`.Entry) (r ∈ result.Result(Array(Array(0..2^64-1)), error)) ensure r ↦ _ {
+            host expr "func(p [][2]uint64, err error) ([][]uint64, error) { r := make([][]uint64, len(p)); for i := range p { r[i] = p[i][:] }; return r, err }(${self}.Ranges(${e}))"
+        }
+        pub fn Reader(self ∈ `go/debug/dwarf`.Data) (`go/debug/dwarf`.Reader) { host expr "${self}.Reader()" import "debug/dwarf" }
+        pub fn Type(self ∈ `go/debug/dwarf`.Data, off ∈ 0..2^32-1) (result.Result(`go/debug/dwarf`.Type, error)) {
+            host expr "${self}.Type(dwarf.Offset(${off}))" import "debug/dwarf"
+        }
+    }
+    module DecodeError {
+        pub fn Name(self ∈ `go/debug/dwarf`.DecodeError) (bytestring) pure { host expr "${self}.Name" }
+        pub fn Offset(self ∈ `go/debug/dwarf`.DecodeError) (0..2^32-1) pure { host expr "${self}.Offset" }
+        pub fn Err(self ∈ `go/debug/dwarf`.DecodeError) (bytestring) pure { host expr "${self}.Err" }
+        pub fn Error(self ∈ `go/debug/dwarf`.DecodeError) (bytestring) pure { host expr "${self}.Error()" import "debug/dwarf" }
+    }
+    module DotDotDotType {
+        pub fn ByteSize(self ∈ `go/debug/dwarf`.DotDotDotType) (-2^63..2^63-1) pure { host expr "${self}.ByteSize" }
+        pub fn Name(self ∈ `go/debug/dwarf`.DotDotDotType) (bytestring) pure { host expr "${self}.Name" }
+        pub fn Common(self ∈ `go/debug/dwarf`.DotDotDotType) (`go/debug/dwarf`.CommonType) pure { host expr "${self}.Common()" import "debug/dwarf" }
+        pub fn Size(self ∈ `go/debug/dwarf`.DotDotDotType) (-2^63..2^63-1) pure { host expr "${self}.Size()" import "debug/dwarf" }
+        pub fn String(self ∈ `go/debug/dwarf`.DotDotDotType) (bytestring) pure { host expr "${self}.String()" import "debug/dwarf" }
+    }
+    module Entry {
+        pub fn Offset(self ∈ `go/debug/dwarf`.Entry) (0..2^32-1) pure { host expr "${self}.Offset" }
+        pub fn Tag(self ∈ `go/debug/dwarf`.Entry) (0..2^32-1) pure { host expr "${self}.Tag" }
+        pub fn Children(self ∈ `go/debug/dwarf`.Entry) (Bool) pure { host expr "${self}.Children" }
+        pub fn Field(self ∈ `go/debug/dwarf`.Entry) (r ∈ Array(`go/debug/dwarf`.Field)) pure ensure r ↦ _ { host expr "func(s []dwarf.Field) []*dwarf.Field { r := make([]*dwarf.Field, len(s)); for i := range s { r[i] = &s[i] }; return r }(${self}.Field)" import "debug/dwarf" }
+        pub fn AttrField(self ∈ `go/debug/dwarf`.Entry, a ∈ 0..2^32-1) (Option(`go/debug/dwarf`.Field)) pure {
+            host expr "${self}.AttrField(dwarf.Attr(${a}))" import "debug/dwarf"
+        }
+        // the attribute's value in a box: an integer, a text, a truth or bytes by its class, or Go's nil where there is none
+        pub fn Val(self ∈ `go/debug/dwarf`.Entry, a ∈ 0..2^32-1) (go.Value) pure { host expr "${self}.Val(dwarf.Attr(${a}))" import "debug/dwarf" }
+    }
+    module EnumType {
+        pub fn ByteSize(self ∈ `go/debug/dwarf`.EnumType) (-2^63..2^63-1) pure { host expr "${self}.ByteSize" }
+        pub fn Name(self ∈ `go/debug/dwarf`.EnumType) (bytestring) pure { host expr "${self}.Name" }
+        pub fn EnumName(self ∈ `go/debug/dwarf`.EnumType) (bytestring) pure { host expr "${self}.EnumName" }
+        pub fn Val(self ∈ `go/debug/dwarf`.EnumType) (Array(`go/debug/dwarf`.EnumValue)) pure { host expr "${self}.Val" }
+        pub fn Common(self ∈ `go/debug/dwarf`.EnumType) (`go/debug/dwarf`.CommonType) pure { host expr "${self}.Common()" import "debug/dwarf" }
+        pub fn Size(self ∈ `go/debug/dwarf`.EnumType) (-2^63..2^63-1) pure { host expr "${self}.Size()" import "debug/dwarf" }
+        pub fn String(self ∈ `go/debug/dwarf`.EnumType) (bytestring) pure { host expr "${self}.String()" import "debug/dwarf" }
+    }
+    module EnumValue {
+        pub fn Name(self ∈ `go/debug/dwarf`.EnumValue) (bytestring) pure { host expr "${self}.Name" }
+        pub fn Val(self ∈ `go/debug/dwarf`.EnumValue) (-2^63..2^63-1) pure { host expr "${self}.Val" }
+    }
+    module Field {
+        pub fn Attr(self ∈ `go/debug/dwarf`.Field) (0..2^32-1) pure { host expr "${self}.Attr" }
+        pub fn Val(self ∈ `go/debug/dwarf`.Field) (go.Value) pure { host expr "${self}.Val" }
+        pub fn Class(self ∈ `go/debug/dwarf`.Field) (Word) pure { host expr "${self}.Class" }
+    }
+    module FloatType {
+        pub fn zero() (`go/debug/dwarf`.FloatType) { host expr "new(dwarf.FloatType)" import "debug/dwarf" }
+        pub fn ByteSize(self ∈ `go/debug/dwarf`.FloatType) (-2^63..2^63-1) pure { host expr "${self}.ByteSize" }
+        pub fn Name(self ∈ `go/debug/dwarf`.FloatType) (bytestring) pure { host expr "${self}.Name" }
+        pub fn BitSize(self ∈ `go/debug/dwarf`.FloatType) (-2^63..2^63-1) pure { host expr "${self}.BitSize" }
+        pub fn BitOffset(self ∈ `go/debug/dwarf`.FloatType) (-2^63..2^63-1) pure { host expr "${self}.BitOffset" }
+        pub fn DataBitOffset(self ∈ `go/debug/dwarf`.FloatType) (-2^63..2^63-1) pure { host expr "${self}.DataBitOffset" }
+        pub fn Basic(self ∈ `go/debug/dwarf`.FloatType) (`go/debug/dwarf`.BasicType) pure { host expr "${self}.Basic()" import "debug/dwarf" }
+        pub fn Common(self ∈ `go/debug/dwarf`.FloatType) (`go/debug/dwarf`.CommonType) pure { host expr "${self}.Common()" import "debug/dwarf" }
+        pub fn Size(self ∈ `go/debug/dwarf`.FloatType) (-2^63..2^63-1) pure { host expr "${self}.Size()" import "debug/dwarf" }
+        pub fn String(self ∈ `go/debug/dwarf`.FloatType) (bytestring) pure { host expr "${self}.String()" import "debug/dwarf" }
+    }
+    module FuncType {
+        pub fn ByteSize(self ∈ `go/debug/dwarf`.FuncType) (-2^63..2^63-1) pure { host expr "${self}.ByteSize" }
+        pub fn Name(self ∈ `go/debug/dwarf`.FuncType) (bytestring) pure { host expr "${self}.Name" }
+        pub fn ReturnType(self ∈ `go/debug/dwarf`.FuncType) (`go/debug/dwarf`.Type) pure { host expr "${self}.ReturnType" }
+        pub fn ParamType(self ∈ `go/debug/dwarf`.FuncType) (Array(`go/debug/dwarf`.Type)) pure { host expr "${self}.ParamType" }
+        pub fn Common(self ∈ `go/debug/dwarf`.FuncType) (`go/debug/dwarf`.CommonType) pure { host expr "${self}.Common()" import "debug/dwarf" }
+        pub fn Size(self ∈ `go/debug/dwarf`.FuncType) (-2^63..2^63-1) pure { host expr "${self}.Size()" import "debug/dwarf" }
+        pub fn String(self ∈ `go/debug/dwarf`.FuncType) (bytestring) pure { host expr "${self}.String()" import "debug/dwarf" }
+    }
+    module IntType {
+        pub fn zero() (`go/debug/dwarf`.IntType) { host expr "new(dwarf.IntType)" import "debug/dwarf" }
+        pub fn ByteSize(self ∈ `go/debug/dwarf`.IntType) (-2^63..2^63-1) pure { host expr "${self}.ByteSize" }
+        pub fn Name(self ∈ `go/debug/dwarf`.IntType) (bytestring) pure { host expr "${self}.Name" }
+        pub fn BitSize(self ∈ `go/debug/dwarf`.IntType) (-2^63..2^63-1) pure { host expr "${self}.BitSize" }
+        pub fn BitOffset(self ∈ `go/debug/dwarf`.IntType) (-2^63..2^63-1) pure { host expr "${self}.BitOffset" }
+        pub fn DataBitOffset(self ∈ `go/debug/dwarf`.IntType) (-2^63..2^63-1) pure { host expr "${self}.DataBitOffset" }
+        pub fn Basic(self ∈ `go/debug/dwarf`.IntType) (`go/debug/dwarf`.BasicType) pure { host expr "${self}.Basic()" import "debug/dwarf" }
+        pub fn Common(self ∈ `go/debug/dwarf`.IntType) (`go/debug/dwarf`.CommonType) pure { host expr "${self}.Common()" import "debug/dwarf" }
+        pub fn Size(self ∈ `go/debug/dwarf`.IntType) (-2^63..2^63-1) pure { host expr "${self}.Size()" import "debug/dwarf" }
+        pub fn String(self ∈ `go/debug/dwarf`.IntType) (bytestring) pure { host expr "${self}.String()" import "debug/dwarf" }
+    }
+    module LineEntry {
+        pub fn zero() (`go/debug/dwarf`.LineEntry) { host expr "new(dwarf.LineEntry)" import "debug/dwarf" }
+        pub fn Address(self ∈ `go/debug/dwarf`.LineEntry) (0..2^64-1) pure { host expr "${self}.Address" }
+        pub fn OpIndex(self ∈ `go/debug/dwarf`.LineEntry) (Word) pure { host expr "${self}.OpIndex" }
+        pub fn File(self ∈ `go/debug/dwarf`.LineEntry) (Option(`go/debug/dwarf`.LineFile)) pure { host expr "${self}.File" }
+        pub fn Line(self ∈ `go/debug/dwarf`.LineEntry) (Word) pure { host expr "${self}.Line" }
+        pub fn Column(self ∈ `go/debug/dwarf`.LineEntry) (Word) pure { host expr "${self}.Column" }
+        pub fn IsStmt(self ∈ `go/debug/dwarf`.LineEntry) (Bool) pure { host expr "${self}.IsStmt" }
+        pub fn BasicBlock(self ∈ `go/debug/dwarf`.LineEntry) (Bool) pure { host expr "${self}.BasicBlock" }
+        pub fn PrologueEnd(self ∈ `go/debug/dwarf`.LineEntry) (Bool) pure { host expr "${self}.PrologueEnd" }
+        pub fn EpilogueBegin(self ∈ `go/debug/dwarf`.LineEntry) (Bool) pure { host expr "${self}.EpilogueBegin" }
+        pub fn ISA(self ∈ `go/debug/dwarf`.LineEntry) (Word) pure { host expr "${self}.ISA" }
+        pub fn Discriminator(self ∈ `go/debug/dwarf`.LineEntry) (Word) pure { host expr "${self}.Discriminator" }
+        pub fn EndSequence(self ∈ `go/debug/dwarf`.LineEntry) (Bool) pure { host expr "${self}.EndSequence" }
+    }
+    module LineFile {
+        pub fn Name(self ∈ `go/debug/dwarf`.LineFile) (bytestring) pure { host expr "${self}.Name" }
+        pub fn Mtime(self ∈ `go/debug/dwarf`.LineFile) (0..2^64-1) pure { host expr "${self}.Mtime" }
+        pub fn Length(self ∈ `go/debug/dwarf`.LineFile) (Word) pure { host expr "${self}.Length" }
+    }
+    module LineReader {
+        use result
+        // the next row of the table, written over entry; the error io.EOF after the last
+        pub fn Next(self ∈ `go/debug/dwarf`.LineReader, entry ∈ `go/debug/dwarf`.LineEntry) (result.Result((), error)) { host expr "${self}.Next(${entry})" import "debug/dwarf" }
+        pub fn Reset(self ∈ `go/debug/dwarf`.LineReader) (`go/debug/dwarf`.LineReader) { host stmt "${self}.Reset()" import "debug/dwarf" }
+        pub fn Seek(self ∈ `go/debug/dwarf`.LineReader, pos ∈ `go/debug/dwarf`.LineReaderPos) (`go/debug/dwarf`.LineReader) {
+            host stmt "${self}.Seek(${pos})" import "debug/dwarf"
+        }
+        // the row of pc, written over entry; ErrUnknownPC where no row has it
+        pub fn SeekPC(self ∈ `go/debug/dwarf`.LineReader, pc ∈ 0..2^64-1, entry ∈ `go/debug/dwarf`.LineEntry) (result.Result((), error)) {
+            host expr "${self}.SeekPC(uint64(${pc}), ${entry})" import "debug/dwarf"
+        }
+        pub fn Tell(self ∈ `go/debug/dwarf`.LineReader) (`go/debug/dwarf`.LineReaderPos) pure { host expr "${self}.Tell()" import "debug/dwarf" }
+    }
+    module PtrType {
+        pub fn ByteSize(self ∈ `go/debug/dwarf`.PtrType) (-2^63..2^63-1) pure { host expr "${self}.ByteSize" }
+        pub fn Name(self ∈ `go/debug/dwarf`.PtrType) (bytestring) pure { host expr "${self}.Name" }
+        pub fn Type(self ∈ `go/debug/dwarf`.PtrType) (`go/debug/dwarf`.Type) pure { host expr "${self}.Type" }
+        pub fn Common(self ∈ `go/debug/dwarf`.PtrType) (`go/debug/dwarf`.CommonType) pure { host expr "${self}.Common()" import "debug/dwarf" }
+        pub fn Size(self ∈ `go/debug/dwarf`.PtrType) (-2^63..2^63-1) pure { host expr "${self}.Size()" import "debug/dwarf" }
+        pub fn String(self ∈ `go/debug/dwarf`.PtrType) (bytestring) pure { host expr "${self}.String()" import "debug/dwarf" }
+    }
+    module QualType {
+        pub fn ByteSize(self ∈ `go/debug/dwarf`.QualType) (-2^63..2^63-1) pure { host expr "${self}.ByteSize" }
+        pub fn Name(self ∈ `go/debug/dwarf`.QualType) (bytestring) pure { host expr "${self}.Name" }
+        pub fn Qual(self ∈ `go/debug/dwarf`.QualType) (bytestring) pure { host expr "${self}.Qual" }
+        pub fn Type(self ∈ `go/debug/dwarf`.QualType) (`go/debug/dwarf`.Type) pure { host expr "${self}.Type" }
+        pub fn Common(self ∈ `go/debug/dwarf`.QualType) (`go/debug/dwarf`.CommonType) pure { host expr "${self}.Common()" import "debug/dwarf" }
+        pub fn Size(self ∈ `go/debug/dwarf`.QualType) (-2^63..2^63-1) pure { host expr "${self}.Size()" import "debug/dwarf" }
+        pub fn String(self ∈ `go/debug/dwarf`.QualType) (bytestring) pure { host expr "${self}.String()" import "debug/dwarf" }
+    }
+    module Reader {
+        use result
+        pub fn AddressSize(self ∈ `go/debug/dwarf`.Reader) (Word) pure { host expr "${self}.AddressSize()" import "debug/dwarf" }
+        pub fn ByteOrder(self ∈ `go/debug/dwarf`.Reader) (`go/encoding/binary`.ByteOrder) pure { host expr "${self}.ByteOrder()" import "debug/dwarf" }
+        // the next entry in the file's order; none after the last
+        pub fn Next(self ∈ `go/debug/dwarf`.Reader) (result.Result(Option(`go/debug/dwarf`.Entry), error)) { host expr "${self}.Next()" import "debug/dwarf" }
+        pub fn Seek(self ∈ `go/debug/dwarf`.Reader, off ∈ 0..2^32-1) (`go/debug/dwarf`.Reader) { host stmt "${self}.Seek(dwarf.Offset(${off}))" import "debug/dwarf" }
+        // the unit that holds pc, the reader left at its first child
+        pub fn SeekPC(self ∈ `go/debug/dwarf`.Reader, pc ∈ 0..2^64-1) (result.Result(`go/debug/dwarf`.Entry, error)) {
+            host expr "${self}.SeekPC(uint64(${pc}))" import "debug/dwarf"
+        }
+        pub fn SkipChildren(self ∈ `go/debug/dwarf`.Reader) (`go/debug/dwarf`.Reader) { host stmt "${self}.SkipChildren()" import "debug/dwarf" }
+    }
+    module StructField {
+        pub fn Name(self ∈ `go/debug/dwarf`.StructField) (bytestring) pure { host expr "${self}.Name" }
+        pub fn Type(self ∈ `go/debug/dwarf`.StructField) (`go/debug/dwarf`.Type) pure { host expr "${self}.Type" }
+        pub fn ByteOffset(self ∈ `go/debug/dwarf`.StructField) (-2^63..2^63-1) pure { host expr "${self}.ByteOffset" }
+        pub fn ByteSize(self ∈ `go/debug/dwarf`.StructField) (-2^63..2^63-1) pure { host expr "${self}.ByteSize" }
+        pub fn BitOffset(self ∈ `go/debug/dwarf`.StructField) (-2^63..2^63-1) pure { host expr "${self}.BitOffset" }
+        pub fn DataBitOffset(self ∈ `go/debug/dwarf`.StructField) (-2^63..2^63-1) pure { host expr "${self}.DataBitOffset" }
+        pub fn BitSize(self ∈ `go/debug/dwarf`.StructField) (-2^63..2^63-1) pure { host expr "${self}.BitSize" }
+    }
+    module StructType {
+        pub fn ByteSize(self ∈ `go/debug/dwarf`.StructType) (-2^63..2^63-1) pure { host expr "${self}.ByteSize" }
+        pub fn Name(self ∈ `go/debug/dwarf`.StructType) (bytestring) pure { host expr "${self}.Name" }
+        pub fn StructName(self ∈ `go/debug/dwarf`.StructType) (bytestring) pure { host expr "${self}.StructName" }
+        pub fn Kind(self ∈ `go/debug/dwarf`.StructType) (bytestring) pure { host expr "${self}.Kind" }
+        pub fn Field(self ∈ `go/debug/dwarf`.StructType) (Array(`go/debug/dwarf`.StructField)) pure { host expr "${self}.Field" }
+        pub fn Incomplete(self ∈ `go/debug/dwarf`.StructType) (Bool) pure { host expr "${self}.Incomplete" }
+        pub fn Common(self ∈ `go/debug/dwarf`.StructType) (`go/debug/dwarf`.CommonType) pure { host expr "${self}.Common()" import "debug/dwarf" }
+        pub fn Defn(self ∈ `go/debug/dwarf`.StructType) (bytestring) pure { host expr "${self}.Defn()" import "debug/dwarf" }
+        pub fn Size(self ∈ `go/debug/dwarf`.StructType) (-2^63..2^63-1) pure { host expr "${self}.Size()" import "debug/dwarf" }
+        pub fn String(self ∈ `go/debug/dwarf`.StructType) (bytestring) pure { host expr "${self}.String()" import "debug/dwarf" }
+    }
+    module Tag {
+        pub fn GoString(self ∈ 0..2^32-1) (bytestring) pure { host expr "dwarf.Tag(${self}).GoString()" import "debug/dwarf" }
+        pub fn String(self ∈ 0..2^32-1) (bytestring) pure { host expr "dwarf.Tag(${self}).String()" import "debug/dwarf" }
+    }
+    module Type {
+        pub fn Common(self ∈ `go/debug/dwarf`.Type) (`go/debug/dwarf`.CommonType) pure { host expr "${self}.Common()" import "debug/dwarf" }
+        pub fn Size(self ∈ `go/debug/dwarf`.Type) (-2^63..2^63-1) pure { host expr "${self}.Size()" import "debug/dwarf" }
+        pub fn String(self ∈ `go/debug/dwarf`.Type) (bytestring) pure { host expr "${self}.String()" import "debug/dwarf" }
+    }
+    module TypedefType {
+        pub fn ByteSize(self ∈ `go/debug/dwarf`.TypedefType) (-2^63..2^63-1) pure { host expr "${self}.ByteSize" }
+        pub fn Name(self ∈ `go/debug/dwarf`.TypedefType) (bytestring) pure { host expr "${self}.Name" }
+        pub fn Type(self ∈ `go/debug/dwarf`.TypedefType) (`go/debug/dwarf`.Type) pure { host expr "${self}.Type" }
+        pub fn Common(self ∈ `go/debug/dwarf`.TypedefType) (`go/debug/dwarf`.CommonType) pure { host expr "${self}.Common()" import "debug/dwarf" }
+        pub fn Size(self ∈ `go/debug/dwarf`.TypedefType) (-2^63..2^63-1) pure { host expr "${self}.Size()" import "debug/dwarf" }
+        pub fn String(self ∈ `go/debug/dwarf`.TypedefType) (bytestring) pure { host expr "${self}.String()" import "debug/dwarf" }
+    }
+    module UcharType {
+        pub fn zero() (`go/debug/dwarf`.UcharType) { host expr "new(dwarf.UcharType)" import "debug/dwarf" }
+        pub fn ByteSize(self ∈ `go/debug/dwarf`.UcharType) (-2^63..2^63-1) pure { host expr "${self}.ByteSize" }
+        pub fn Name(self ∈ `go/debug/dwarf`.UcharType) (bytestring) pure { host expr "${self}.Name" }
+        pub fn BitSize(self ∈ `go/debug/dwarf`.UcharType) (-2^63..2^63-1) pure { host expr "${self}.BitSize" }
+        pub fn BitOffset(self ∈ `go/debug/dwarf`.UcharType) (-2^63..2^63-1) pure { host expr "${self}.BitOffset" }
+        pub fn DataBitOffset(self ∈ `go/debug/dwarf`.UcharType) (-2^63..2^63-1) pure { host expr "${self}.DataBitOffset" }
+        pub fn Basic(self ∈ `go/debug/dwarf`.UcharType) (`go/debug/dwarf`.BasicType) pure { host expr "${self}.Basic()" import "debug/dwarf" }
+        pub fn Common(self ∈ `go/debug/dwarf`.UcharType) (`go/debug/dwarf`.CommonType) pure { host expr "${self}.Common()" import "debug/dwarf" }
+        pub fn Size(self ∈ `go/debug/dwarf`.UcharType) (-2^63..2^63-1) pure { host expr "${self}.Size()" import "debug/dwarf" }
+        pub fn String(self ∈ `go/debug/dwarf`.UcharType) (bytestring) pure { host expr "${self}.String()" import "debug/dwarf" }
+    }
+    module UintType {
+        pub fn zero() (`go/debug/dwarf`.UintType) { host expr "new(dwarf.UintType)" import "debug/dwarf" }
+        pub fn ByteSize(self ∈ `go/debug/dwarf`.UintType) (-2^63..2^63-1) pure { host expr "${self}.ByteSize" }
+        pub fn Name(self ∈ `go/debug/dwarf`.UintType) (bytestring) pure { host expr "${self}.Name" }
+        pub fn BitSize(self ∈ `go/debug/dwarf`.UintType) (-2^63..2^63-1) pure { host expr "${self}.BitSize" }
+        pub fn BitOffset(self ∈ `go/debug/dwarf`.UintType) (-2^63..2^63-1) pure { host expr "${self}.BitOffset" }
+        pub fn DataBitOffset(self ∈ `go/debug/dwarf`.UintType) (-2^63..2^63-1) pure { host expr "${self}.DataBitOffset" }
+        pub fn Basic(self ∈ `go/debug/dwarf`.UintType) (`go/debug/dwarf`.BasicType) pure { host expr "${self}.Basic()" import "debug/dwarf" }
+        pub fn Common(self ∈ `go/debug/dwarf`.UintType) (`go/debug/dwarf`.CommonType) pure { host expr "${self}.Common()" import "debug/dwarf" }
+        pub fn Size(self ∈ `go/debug/dwarf`.UintType) (-2^63..2^63-1) pure { host expr "${self}.Size()" import "debug/dwarf" }
+        pub fn String(self ∈ `go/debug/dwarf`.UintType) (bytestring) pure { host expr "${self}.String()" import "debug/dwarf" }
+    }
+    module UnspecifiedType {
+        pub fn zero() (`go/debug/dwarf`.UnspecifiedType) { host expr "new(dwarf.UnspecifiedType)" import "debug/dwarf" }
+        pub fn ByteSize(self ∈ `go/debug/dwarf`.UnspecifiedType) (-2^63..2^63-1) pure { host expr "${self}.ByteSize" }
+        pub fn Name(self ∈ `go/debug/dwarf`.UnspecifiedType) (bytestring) pure { host expr "${self}.Name" }
+        pub fn BitSize(self ∈ `go/debug/dwarf`.UnspecifiedType) (-2^63..2^63-1) pure { host expr "${self}.BitSize" }
+        pub fn BitOffset(self ∈ `go/debug/dwarf`.UnspecifiedType) (-2^63..2^63-1) pure { host expr "${self}.BitOffset" }
+        pub fn DataBitOffset(self ∈ `go/debug/dwarf`.UnspecifiedType) (-2^63..2^63-1) pure { host expr "${self}.DataBitOffset" }
+        pub fn Basic(self ∈ `go/debug/dwarf`.UnspecifiedType) (`go/debug/dwarf`.BasicType) pure { host expr "${self}.Basic()" import "debug/dwarf" }
+        pub fn Common(self ∈ `go/debug/dwarf`.UnspecifiedType) (`go/debug/dwarf`.CommonType) pure { host expr "${self}.Common()" import "debug/dwarf" }
+        pub fn Size(self ∈ `go/debug/dwarf`.UnspecifiedType) (-2^63..2^63-1) pure { host expr "${self}.Size()" import "debug/dwarf" }
+        pub fn String(self ∈ `go/debug/dwarf`.UnspecifiedType) (bytestring) pure { host expr "${self}.String()" import "debug/dwarf" }
+    }
+    module UnsupportedType {
+        pub fn ByteSize(self ∈ `go/debug/dwarf`.UnsupportedType) (-2^63..2^63-1) pure { host expr "${self}.ByteSize" }
+        pub fn Name(self ∈ `go/debug/dwarf`.UnsupportedType) (bytestring) pure { host expr "${self}.Name" }
+        pub fn Tag(self ∈ `go/debug/dwarf`.UnsupportedType) (0..2^32-1) pure { host expr "${self}.Tag" }
+        pub fn Common(self ∈ `go/debug/dwarf`.UnsupportedType) (`go/debug/dwarf`.CommonType) pure { host expr "${self}.Common()" import "debug/dwarf" }
+        pub fn Size(self ∈ `go/debug/dwarf`.UnsupportedType) (-2^63..2^63-1) pure { host expr "${self}.Size()" import "debug/dwarf" }
+        pub fn String(self ∈ `go/debug/dwarf`.UnsupportedType) (bytestring) pure { host expr "${self}.String()" import "debug/dwarf" }
+    }
+    module VoidType {
+        pub fn ByteSize(self ∈ `go/debug/dwarf`.VoidType) (-2^63..2^63-1) pure { host expr "${self}.ByteSize" }
+        pub fn Name(self ∈ `go/debug/dwarf`.VoidType) (bytestring) pure { host expr "${self}.Name" }
+        pub fn Common(self ∈ `go/debug/dwarf`.VoidType) (`go/debug/dwarf`.CommonType) pure { host expr "${self}.Common()" import "debug/dwarf" }
+        pub fn Size(self ∈ `go/debug/dwarf`.VoidType) (-2^63..2^63-1) pure { host expr "${self}.Size()" import "debug/dwarf" }
+        pub fn String(self ∈ `go/debug/dwarf`.VoidType) (bytestring) pure { host expr "${self}.String()" import "debug/dwarf" }
+    }
+    axiom AddrType ⊆ Type
+    axiom ArrayType ⊆ Type
+    axiom BasicType ⊆ Type
+    axiom BoolType ⊆ Type
+    axiom CharType ⊆ Type
+    axiom ComplexType ⊆ Type
+    axiom DotDotDotType ⊆ Type
+    axiom EnumType ⊆ Type
+    axiom FloatType ⊆ Type
+    axiom FuncType ⊆ Type
+    axiom IntType ⊆ Type
+    axiom PtrType ⊆ Type
+    axiom QualType ⊆ Type
+    axiom StructType ⊆ Type
+    axiom TypedefType ⊆ Type
+    axiom UcharType ⊆ Type
+    axiom UintType ⊆ Type
+    axiom UnspecifiedType ⊆ Type
+    axiom UnsupportedType ⊆ Type
+    axiom VoidType ⊆ Type
+    axiom DecodeError ⊆ error
+}

@@ -1,0 +1,120 @@
+// syscall, DECLARED BY HAND, PROGRAM FIRST (examples/os/busy.oro). Read off src/syscall in the Go 1.27 toolchain.
+//
+// A PACKAGE EACH SYSTEM WRITES: 990 names on Windows, other hundreds on another. Go calls it locked down, and points to
+// os, time and net for what they do. What is declared is what those packages hand to a program and no other name reaches:
+//
+//   ERRNO, the system's number for a failure, an error itself. It is what os's errors wrap, so errors.AsType(syscall.Errno)(e) is the number
+//   and errors.Is(e, syscall.ErrnoOf(syscall.EPIPE())) the question. The constants are integers and each system's own: ENOENT is 2 on all, and one
+//   that Windows has no number for, ENOTSUP, is given one past 2^29. Is(self, target) relates a number to os's errors, ErrPermission,
+//   ErrExist, ErrNotExist and errors.ErrUnsupported: a relation from numbers to classes, several numbers to one.
+//   SIGNAL, the number of a signal, an os.Signal: what os/signal is asked for beside os.Interrupt, SignalOf(SIGTERM). On Windows a console that is closed, a log
+//   off and a shutdown are SIGTERM.
+//   WAITSTATUS, how a process ended, in ProcessState.Sys's box: go.as(go.Value, syscall.WaitStatus).
+//   SYSPROCATTR, how a process is begun, for exec's Cmd and os's ProcAttr: Windows' fields that take no handle.
+//
+// WHAT IS NOT DECLARED, by cause: a raw handle or a uintptr (the calls of Windows over a Handle or a Token, the loaded DLLs and their procedures, NewCallback);
+// a pointer into a program's memory or a C record (the certificates', the sockets' and the find data's types and calls); the 491 untyped
+// constants those calls take; the other Errnos, which ErrnoOf makes; and what os, net and unicode/utf16 declare already (Getpid, Mkdir,
+// Getenv, UTF16FromString), Go's own advice.
+module go/syscall {
+    pub set Errno = host "syscall.Errno"
+    pub set Signal = host "syscall.Signal"
+    pub set WaitStatus = host "syscall.WaitStatus"
+    pub set SysProcAttr = host "*syscall.SysProcAttr"
+
+    // a system's number as its error, and the number, each Go's conversion
+    pub fn ErrnoOf(n ∈ 0..2^32-1) (Errno) pure { host expr "syscall.Errno(${n})" import "syscall" }
+    pub fn ErrnoInt(e ∈ Errno) (0..2^64-1) pure { host expr "uint64(${e})" }
+    pub fn SignalOf(n ∈ Word) (`go/syscall`.Signal) pure { host expr "syscall.Signal(${n})" import "syscall" }
+    pub fn SignalInt(s ∈ `go/syscall`.Signal) (Word) pure { host expr "int(${s})" }
+
+    pub fn E2BIG() (0..2^32-1) pure { host expr "uint32(syscall.E2BIG)" import "syscall" }
+    pub fn EACCES() (0..2^32-1) pure { host expr "uint32(syscall.EACCES)" import "syscall" }
+    pub fn EADDRINUSE() (0..2^32-1) pure { host expr "uint32(syscall.EADDRINUSE)" import "syscall" }
+    pub fn EADDRNOTAVAIL() (0..2^32-1) pure { host expr "uint32(syscall.EADDRNOTAVAIL)" import "syscall" }
+    pub fn EAGAIN() (0..2^32-1) pure { host expr "uint32(syscall.EAGAIN)" import "syscall" }
+    pub fn EBADF() (0..2^32-1) pure { host expr "uint32(syscall.EBADF)" import "syscall" }
+    pub fn EBUSY() (0..2^32-1) pure { host expr "uint32(syscall.EBUSY)" import "syscall" }
+    pub fn ECANCELED() (0..2^32-1) pure { host expr "uint32(syscall.ECANCELED)" import "syscall" }
+    pub fn ECONNABORTED() (0..2^32-1) pure { host expr "uint32(syscall.ECONNABORTED)" import "syscall" }
+    pub fn ECONNREFUSED() (0..2^32-1) pure { host expr "uint32(syscall.ECONNREFUSED)" import "syscall" }
+    pub fn ECONNRESET() (0..2^32-1) pure { host expr "uint32(syscall.ECONNRESET)" import "syscall" }
+    pub fn EEXIST() (0..2^32-1) pure { host expr "uint32(syscall.EEXIST)" import "syscall" }
+    pub fn EFBIG() (0..2^32-1) pure { host expr "uint32(syscall.EFBIG)" import "syscall" }
+    pub fn EHOSTUNREACH() (0..2^32-1) pure { host expr "uint32(syscall.EHOSTUNREACH)" import "syscall" }
+    pub fn EINTR() (0..2^32-1) pure { host expr "uint32(syscall.EINTR)" import "syscall" }
+    pub fn EINVAL() (0..2^32-1) pure { host expr "uint32(syscall.EINVAL)" import "syscall" }
+    pub fn EIO() (0..2^32-1) pure { host expr "uint32(syscall.EIO)" import "syscall" }
+    pub fn EISDIR() (0..2^32-1) pure { host expr "uint32(syscall.EISDIR)" import "syscall" }
+    pub fn EMFILE() (0..2^32-1) pure { host expr "uint32(syscall.EMFILE)" import "syscall" }
+    pub fn ENAMETOOLONG() (0..2^32-1) pure { host expr "uint32(syscall.ENAMETOOLONG)" import "syscall" }
+    pub fn ENETUNREACH() (0..2^32-1) pure { host expr "uint32(syscall.ENETUNREACH)" import "syscall" }
+    pub ENOENT ∈ set { 2 } = host "int(syscall.ENOENT)" import "syscall"
+    pub fn ENOMEM() (0..2^32-1) pure { host expr "uint32(syscall.ENOMEM)" import "syscall" }
+    pub fn ENOSPC() (0..2^32-1) pure { host expr "uint32(syscall.ENOSPC)" import "syscall" }
+    pub fn ENOSYS() (0..2^32-1) pure { host expr "uint32(syscall.ENOSYS)" import "syscall" }
+    pub fn ENOTDIR() (0..2^32-1) pure { host expr "uint32(syscall.ENOTDIR)" import "syscall" }
+    pub fn ENOTEMPTY() (0..2^32-1) pure { host expr "uint32(syscall.ENOTEMPTY)" import "syscall" }
+    pub fn ENOTSUP() (0..2^32-1) pure { host expr "uint32(syscall.ENOTSUP)" import "syscall" }
+    pub fn EPERM() (0..2^32-1) pure { host expr "uint32(syscall.EPERM)" import "syscall" }
+    pub fn EPIPE() (0..2^32-1) pure { host expr "uint32(syscall.EPIPE)" import "syscall" }
+    pub fn ERANGE() (0..2^32-1) pure { host expr "uint32(syscall.ERANGE)" import "syscall" }
+    pub fn EROFS() (0..2^32-1) pure { host expr "uint32(syscall.EROFS)" import "syscall" }
+    pub fn ETIMEDOUT() (0..2^32-1) pure { host expr "uint32(syscall.ETIMEDOUT)" import "syscall" }
+    pub fn EWOULDBLOCK() (0..2^32-1) pure { host expr "uint32(syscall.EWOULDBLOCK)" import "syscall" }
+    pub fn EXDEV() (0..2^32-1) pure { host expr "uint32(syscall.EXDEV)" import "syscall" }
+
+    pub SIGHUP ∈ set { 1 } = host "int(syscall.SIGHUP)" import "syscall"
+    pub SIGINT ∈ set { 2 } = host "int(syscall.SIGINT)" import "syscall"
+    pub SIGQUIT ∈ set { 3 } = host "int(syscall.SIGQUIT)" import "syscall"
+    pub SIGILL ∈ set { 4 } = host "int(syscall.SIGILL)" import "syscall"
+    pub SIGTRAP ∈ set { 5 } = host "int(syscall.SIGTRAP)" import "syscall"
+    pub SIGABRT ∈ set { 6 } = host "int(syscall.SIGABRT)" import "syscall"
+    pub fn SIGBUS() (Word) pure { host expr "int(syscall.SIGBUS)" import "syscall" }
+    pub SIGFPE ∈ set { 8 } = host "int(syscall.SIGFPE)" import "syscall"
+    pub SIGKILL ∈ set { 9 } = host "int(syscall.SIGKILL)" import "syscall"
+    pub SIGSEGV ∈ set { 11 } = host "int(syscall.SIGSEGV)" import "syscall"
+    pub SIGPIPE ∈ set { 13 } = host "int(syscall.SIGPIPE)" import "syscall"
+    pub SIGALRM ∈ set { 14 } = host "int(syscall.SIGALRM)" import "syscall"
+    pub SIGTERM ∈ set { 15 } = host "int(syscall.SIGTERM)" import "syscall"
+
+    // s as a command line of Windows writes it, quoted where it has a space
+    pub fn EscapeArg(s ∈ bytestring) (bytestring) pure { host expr "syscall.EscapeArg(${s})" import "syscall" }
+
+    axiom Errno ⊆ error
+    axiom Signal ⊆ `go/os`.Signal
+
+    module Errno {
+        pub fn Error(self ∈ Errno) (bytestring) pure { host expr "${self}.Error()" import "syscall" }
+        pub fn Is(self ∈ Errno, target ∈ error) (Bool) pure { host expr "${self}.Is(${target})" import "syscall" }
+        pub fn Temporary(self ∈ Errno) (Bool) pure { host expr "${self}.Temporary()" import "syscall" }
+        pub fn Timeout(self ∈ Errno) (Bool) pure { host expr "${self}.Timeout()" import "syscall" }
+    }
+    module Signal {
+        pub fn String(self ∈ `go/syscall`.Signal) (bytestring) pure { host expr "${self}.String()" import "syscall" }
+        // it does nothing: what makes a Signal an os.Signal
+        pub fn Signal(self ∈ `go/syscall`.Signal) (`go/syscall`.Signal) { host stmt "${self}.Signal()" import "syscall" }
+    }
+    module WaitStatus {
+        pub fn ExitStatus(self ∈ WaitStatus) (Word) pure { host expr "${self}.ExitStatus()" import "syscall" }
+        // a process of Windows ends by exiting, so of the rest Exited alone is ever true there, and each signal is -1
+        pub fn Exited(self ∈ WaitStatus) (Bool) pure { host expr "${self}.Exited()" import "syscall" }
+        pub fn Signaled(self ∈ WaitStatus) (Bool) pure { host expr "${self}.Signaled()" import "syscall" }
+        pub fn Signal(self ∈ WaitStatus) (`go/syscall`.Signal) pure { host expr "${self}.Signal()" import "syscall" }
+        pub fn CoreDump(self ∈ WaitStatus) (Bool) pure { host expr "${self}.CoreDump()" import "syscall" }
+        pub fn Stopped(self ∈ WaitStatus) (Bool) pure { host expr "${self}.Stopped()" import "syscall" }
+        pub fn StopSignal(self ∈ WaitStatus) (`go/syscall`.Signal) pure { host expr "${self}.StopSignal()" import "syscall" }
+        pub fn Continued(self ∈ WaitStatus) (Bool) pure { host expr "${self}.Continued()" import "syscall" }
+        pub fn TrapCause(self ∈ WaitStatus) (Word) pure { host expr "${self}.TrapCause()" import "syscall" }
+    }
+    // Windows' fields: a program that sets one is Tier 2, as any of this package is
+    module SysProcAttr {
+        pub fn zero() (SysProcAttr) { host expr "new(syscall.SysProcAttr)" import "syscall" }
+        // whether a window of the process begins hidden
+        pub fn SetHideWindow(self ∈ SysProcAttr, v ∈ Bool) (SysProcAttr) { host stmt "${self}.HideWindow = ${v}" }
+        // the command line as it is, where the arguments' own escaping is not what the program reads
+        pub fn SetCmdLine(self ∈ SysProcAttr, v ∈ bytestring) (SysProcAttr) { host stmt "${self}.CmdLine = ${v}" }
+        pub fn SetCreationFlags(self ∈ SysProcAttr, v ∈ 0..2^32-1) (SysProcAttr) { host stmt "${self}.CreationFlags = uint32(${v})" }
+        pub fn SetNoInheritHandles(self ∈ SysProcAttr, v ∈ Bool) (SysProcAttr) { host stmt "${self}.NoInheritHandles = ${v}" }
+    }
+}

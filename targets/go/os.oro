@@ -69,7 +69,6 @@
 //
 // WHAT IS NOT DECLARED:
 //   - File.SyscallConn, whose RawConn calls the program with a raw descriptor, and Process.WithHandle, a callback receiving a raw handle.
-//   - ProcAttr's Sys, syscall's struct, whose fields are each platform's.
 module go/os {
     // THE ERROR MODEL (spec/errors.md, ADR 0040): a fallible call's result is a
     // value of lib/result's marked sum, read off Go's (T, error) through error's
@@ -215,6 +214,7 @@ module go/os {
         pub fn zero() (ProcAttr) { host expr "new(os.ProcAttr)" import "os" }
         pub fn SetDir(self ∈ ProcAttr, v ∈ bytestring) (ProcAttr) { host stmt "${self}.Dir = ${v}" }
         pub fn SetEnv(self ∈ ProcAttr, v ∈ Array(bytestring)) (ProcAttr) ensure v' == v { host stmt "${self}.Env = ${v}" }
+        pub fn SetSys(self ∈ ProcAttr, v ∈ `go/syscall`.SysProcAttr) (ProcAttr) { host stmt "${self}.Sys = ${v}" }
         pub fn SetFiles(self ∈ ProcAttr, v ∈ Array(File)) (ProcAttr) ensure v' == v { host stmt "${self}.Files = ${v}" }
     }
     pub fn Truncate(name ∈ bytestring, size ∈ -2^63..2^63-1) (result.Result((), error)) {

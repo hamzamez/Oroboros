@@ -1,0 +1,42 @@
+// testing/fstest, DECLARED BY HAND. Read off src/testing/fstest in the Go 1.27 toolchain.
+//
+// THE ALGEBRA. A file system is a partial function from the names ValidPath accepts to files (io/fs.oro), with laws: a directory lists
+// what opens below it, Stat is what the listing says, reading twice reads the same. TESTFS(fs, ns) decides them over fs's whole tree, and
+// that each of ns is there, or that nothing is where ns is empty; its answer is the laws that do not hold. A MAPFS is the
+// file system that is a finite map from names to files, a directory there for each name below it, and an edit of the map is an edit of
+// the file system. It keeps the bytes it is given.
+//
+// WHAT IS NOT DECLARED: MapFile.Sys, Go's any, which nothing reads.
+module go/testing/fstest {
+    use result
+    pub set MapFS = host "fstest.MapFS"
+    pub set MapFile = host "*fstest.MapFile"
+    pub fn TestFS(fsys ∈ `go/io/fs`.FS, expected ∈ Array(bytestring)) (result.Result((), error)) variadic ensure expected' == expected {
+        host expr "fstest.TestFS(${fsys}, ${expected}...)" import "testing/fstest"
+    }
+    pub fn NewMapFS() (r ∈ MapFS) ensure r ↦ _ { host expr "make(fstest.MapFS)" import "testing/fstest" }
+    module MapFS {
+        use result
+        // Go's index of the map: the file at a name, put
+        pub fn put(self ∈ MapFS, name ∈ bytestring, f ∈ `go/testing/fstest`.MapFile) (MapFS) { host stmt "${self}[${name}] = ${f}" }
+        pub fn remove(self ∈ MapFS, name ∈ bytestring) (MapFS) { host stmt "delete(${self}, ${name})" }
+        pub fn Open(self ∈ MapFS, name ∈ bytestring) (result.Result(`go/io/fs`.File, error)) { host expr "${self}.Open(${name})" }
+        pub fn ReadFile(self ∈ MapFS, name ∈ bytestring) (r ∈ result.Result(Array(0..255), error)) ensure r ↦ _ { host expr "${self}.ReadFile(${name})" }
+        pub fn ReadDir(self ∈ MapFS, name ∈ bytestring) (r ∈ result.Result(Array(`go/io/fs`.DirEntry), error)) ensure r ↦ _ { host expr "${self}.ReadDir(${name})" }
+        pub fn ReadLink(self ∈ MapFS, name ∈ bytestring) (result.Result(bytestring, error)) { host expr "${self}.ReadLink(${name})" }
+        pub fn Glob(self ∈ MapFS, pattern ∈ bytestring) (r ∈ result.Result(Array(bytestring), error)) ensure r ↦ _ { host expr "${self}.Glob(${pattern})" }
+        pub fn Stat(self ∈ MapFS, name ∈ bytestring) (result.Result(`go/io/fs`.FileInfo, error)) { host expr "${self}.Stat(${name})" }
+        pub fn Lstat(self ∈ MapFS, name ∈ bytestring) (result.Result(`go/io/fs`.FileInfo, error)) { host expr "${self}.Lstat(${name})" }
+        pub fn Sub(self ∈ MapFS, dir ∈ bytestring) (result.Result(`go/io/fs`.FS, error)) { host expr "${self}.Sub(${dir})" }
+    }
+    module MapFile {
+        // the literal's address at three of its fields; the file keeps the bytes
+        pub fn ref(data ∈ Array(0..255), mode ∈ `go/io/fs`.FileMode, modTime ∈ `go/time`.Time) (MapFile) {
+            host expr "(&fstest.MapFile{Data: ${data}, Mode: ${mode}, ModTime: ${modTime}})" import "testing/fstest"
+        }
+        pub fn Data(self ∈ MapFile) (Array(0..255)) { host expr "${self}.Data" }
+        pub fn Mode(self ∈ MapFile) (`go/io/fs`.FileMode) pure { host expr "${self}.Mode" }
+        pub fn ModTime(self ∈ MapFile) (`go/time`.Time) pure { host expr "${self}.ModTime" }
+    }
+    axiom MapFS ⊆ `go/io/fs`.FS
+}

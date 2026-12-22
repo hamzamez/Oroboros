@@ -1,0 +1,205 @@
+// testing, DECLARED BY HAND. Read off src/testing in the Go 1.27 toolchain.
+//
+// THE ALGEBRA. A test's report is an element of the join semilattice {passed, skipped, failed} with a log beside it, a word of lines: FAIL
+// joins `failed`, LOG appends, ERROR is both, FATAL is both and ends the test, so it is a function into ∅ (ADR 0090), as FailNow and
+// Skip are. TB is what the three kinds of test share. T is a test, B a benchmark, F a fuzz test, M the whole program's, PB a parallel
+// benchmark's counter.
+//
+// BENCHMARK(f) is a measurement: f is applied to one b, again and again with a greater b.N, until it lasts long enough to be timed, and the
+// answer is the last run's count over its time. Both ways to say the loop are here, b.N and Loop. ALLOCSPERRUN(n, f) is f applied 1 + n times and
+// the allocations of the last n over n, an integer, which Go rounds down; n = 0 divides by it and ends the program.
+//
+// WHO HOLDS A T: only what the host's runner applies, `go test`'s or RunTests'. So of T, F, M and PB the methods are here and no program holds a value.
+//
+// WHAT IS NOT DECLARED, and what stops it (golib-http-2026-12-22): Main, MainStart, RunTests, RunBenchmarks, RunExamples, and the InternalTest,
+// InternalBenchmark, InternalFuzzTarget and InternalExample they take, each a record that holds a function; Cleanup, a function kept until the test ends;
+// F.Fuzz, whose target is a function read by reflection. Of Cover, the coverage tool's own, no value is made here: its counters are a map of tables Go code generates.
+module go/testing {
+    pub set TB = host "testing.TB"
+    pub set T = host "*testing.T"
+    pub set B = host "*testing.B"
+    pub set F = host "*testing.F"
+    pub set M = host "*testing.M"
+    pub set PB = host "*testing.PB"
+    pub set BenchmarkResult = host "testing.BenchmarkResult"
+    pub set Cover = host "testing.Cover"
+    pub set CoverBlock = host "testing.CoverBlock"
+    // a benchmark's own metrics by their units
+    pub set Metrics = host "map[string]float64"
+    // "Init registers testing flags", on the command line's own set
+    pub fn Init() () { host stmt "testing.Init()" import "testing" }
+    pub fn Testing() (Bool) pure { host expr "testing.Testing()" import "testing" }
+    // Go panics on each where Init has not run or the flags are not parsed
+    pub fn Short() (Bool) { host expr "testing.Short()" import "testing" }
+    pub fn Verbose() (Bool) { host expr "testing.Verbose()" import "testing" }
+    pub fn CoverMode() (bytestring) pure { host expr "testing.CoverMode()" import "testing" }
+    pub fn Coverage() (F64) { host expr "testing.Coverage()" import "testing" }
+    // "b.N is adjusted until the benchmark function lasts long enough to be timed reliably": one application after another
+    pub fn Benchmark(f ∈ fn(b ∈ B) () ordered) (BenchmarkResult) { host expr "testing.Benchmark(${f})" import "testing" }
+    // "the function will first be run once as a warm-up"
+    pub fn AllocsPerRun(runs ∈ 1..2^31-1, f ∈ fn() () ordered) (F64) { host expr "testing.AllocsPerRun(${runs}, ${f})" import "testing" }
+    // the coverage tool's own, "not covered (yet) by the Go 1 compatibility guidelines"
+    pub fn RegisterCover(c ∈ Cover) () { host stmt "testing.RegisterCover(${c})" import "testing" }
+
+    module TB {
+        pub fn Name(self ∈ TB) (bytestring) pure { host expr "${self}.Name()" }
+        pub fn Log(self ∈ TB, args ∈ Array(go.Value)) (Any) variadic { host stmt "${self}.Log(${args}...)" }
+        pub fn Logf(self ∈ TB, format ∈ bytestring, args ∈ Array(go.Value)) (Any) variadic { host stmt "${self}.Logf(${format}, ${args}...)" }
+        pub fn Error(self ∈ TB, args ∈ Array(go.Value)) (Any) variadic { host stmt "${self}.Error(${args}...)" }
+        pub fn Errorf(self ∈ TB, format ∈ bytestring, args ∈ Array(go.Value)) (Any) variadic { host stmt "${self}.Errorf(${format}, ${args}...)" }
+        pub fn Fail(self ∈ TB) (TB) { host stmt "${self}.Fail()" }
+        // each ends the test's goroutine, by runtime.Goexit
+        pub fn FailNow(self ∈ TB) (∅) { host stmt "${self}.FailNow()" }
+        pub fn Fatal(self ∈ TB, args ∈ Array(go.Value)) (∅) variadic { host stmt "${self}.Fatal(${args}...)" }
+        pub fn Fatalf(self ∈ TB, format ∈ bytestring, args ∈ Array(go.Value)) (∅) variadic { host stmt "${self}.Fatalf(${format}, ${args}...)" }
+        pub fn Skip(self ∈ TB, args ∈ Array(go.Value)) (∅) variadic { host stmt "${self}.Skip(${args}...)" }
+        pub fn Skipf(self ∈ TB, format ∈ bytestring, args ∈ Array(go.Value)) (∅) variadic { host stmt "${self}.Skipf(${format}, ${args}...)" }
+        pub fn SkipNow(self ∈ TB) (∅) { host stmt "${self}.SkipNow()" }
+        // another goroutine of the test may have failed it, so neither is pure
+        pub fn Failed(self ∈ TB) (Bool) { host expr "${self}.Failed()" }
+        pub fn Skipped(self ∈ TB) (Bool) { host expr "${self}.Skipped()" }
+        pub fn Helper(self ∈ TB) (TB) { host stmt "${self}.Helper()" }
+        pub fn Attr(self ∈ TB, key ∈ bytestring, value ∈ bytestring) (TB) { host stmt "${self}.Attr(${key}, ${value})" }
+        // a directory of the test's own, made now, another at each call and taken away at its end; ArtifactDir's is kept
+        pub fn TempDir(self ∈ TB) (bytestring) { host expr "${self}.TempDir()" }
+        pub fn ArtifactDir(self ∈ TB) (bytestring) { host expr "${self}.ArtifactDir()" }
+        // put back at its end; not of a parallel test, which Go refuses by a panic
+        pub fn Setenv(self ∈ TB, key ∈ bytestring, value ∈ bytestring) (TB) { host stmt "${self}.Setenv(${key}, ${value})" }
+        pub fn Chdir(self ∈ TB, dir ∈ bytestring) (TB) { host stmt "${self}.Chdir(${dir})" }
+        // cancelled just before the test's Cleanups
+        pub fn Context(self ∈ TB) (`go/context`.Context) { host expr "${self}.Context()" }
+        // what is written to it is the log's, a line at a time
+        pub fn Output(self ∈ TB) (`go/io`.Writer) { host expr "${self}.Output()" }
+    }
+    module T {
+        // as TB's, each its own type
+        pub fn Name(self ∈ T) (bytestring) pure { host expr "${self}.Name()" }
+        pub fn Log(self ∈ T, args ∈ Array(go.Value)) (Any) variadic { host stmt "${self}.Log(${args}...)" }
+        pub fn Logf(self ∈ T, format ∈ bytestring, args ∈ Array(go.Value)) (Any) variadic { host stmt "${self}.Logf(${format}, ${args}...)" }
+        pub fn Error(self ∈ T, args ∈ Array(go.Value)) (Any) variadic { host stmt "${self}.Error(${args}...)" }
+        pub fn Errorf(self ∈ T, format ∈ bytestring, args ∈ Array(go.Value)) (Any) variadic { host stmt "${self}.Errorf(${format}, ${args}...)" }
+        pub fn Fail(self ∈ T) (T) { host stmt "${self}.Fail()" }
+        pub fn FailNow(self ∈ T) (∅) { host stmt "${self}.FailNow()" }
+        pub fn Fatal(self ∈ T, args ∈ Array(go.Value)) (∅) variadic { host stmt "${self}.Fatal(${args}...)" }
+        pub fn Fatalf(self ∈ T, format ∈ bytestring, args ∈ Array(go.Value)) (∅) variadic { host stmt "${self}.Fatalf(${format}, ${args}...)" }
+        pub fn Skip(self ∈ T, args ∈ Array(go.Value)) (∅) variadic { host stmt "${self}.Skip(${args}...)" }
+        pub fn Skipf(self ∈ T, format ∈ bytestring, args ∈ Array(go.Value)) (∅) variadic { host stmt "${self}.Skipf(${format}, ${args}...)" }
+        pub fn SkipNow(self ∈ T) (∅) { host stmt "${self}.SkipNow()" }
+        pub fn Failed(self ∈ T) (Bool) { host expr "${self}.Failed()" }
+        pub fn Skipped(self ∈ T) (Bool) { host expr "${self}.Skipped()" }
+        pub fn Helper(self ∈ T) (T) { host stmt "${self}.Helper()" }
+        pub fn Attr(self ∈ T, key ∈ bytestring, value ∈ bytestring) (T) { host stmt "${self}.Attr(${key}, ${value})" }
+        pub fn TempDir(self ∈ T) (bytestring) { host expr "${self}.TempDir()" }
+        pub fn ArtifactDir(self ∈ T) (bytestring) { host expr "${self}.ArtifactDir()" }
+        pub fn Setenv(self ∈ T, key ∈ bytestring, value ∈ bytestring) (T) { host stmt "${self}.Setenv(${key}, ${value})" }
+        pub fn Chdir(self ∈ T, dir ∈ bytestring) (T) { host stmt "${self}.Chdir(${dir})" }
+        pub fn Context(self ∈ T) (`go/context`.Context) { host expr "${self}.Context()" }
+        pub fn Output(self ∈ T) (`go/io`.Writer) { host expr "${self}.Output()" }
+        // when the test's -timeout ends it; none without one
+        pub fn Deadline(self ∈ T) (Option(`go/time`.Time)) { host expr "${self}.Deadline()" comma_ok }
+        // waits for the tests that are not parallel, and then runs beside the others that are
+        pub fn Parallel(self ∈ T) (T) { host stmt "${self}.Parallel()" }
+        // "It runs f in a separate goroutine and blocks until f returns or calls t.Parallel"
+        pub fn Run(self ∈ T, name ∈ bytestring, f ∈ fn(t ∈ T) () calls 1) (Bool) { host expr "${self}.Run(${name}, ${f})" }
+    }
+    module B {
+        // as TB's, each its own type
+        pub fn Name(self ∈ B) (bytestring) pure { host expr "${self}.Name()" }
+        pub fn Log(self ∈ B, args ∈ Array(go.Value)) (Any) variadic { host stmt "${self}.Log(${args}...)" }
+        pub fn Logf(self ∈ B, format ∈ bytestring, args ∈ Array(go.Value)) (Any) variadic { host stmt "${self}.Logf(${format}, ${args}...)" }
+        pub fn Error(self ∈ B, args ∈ Array(go.Value)) (Any) variadic { host stmt "${self}.Error(${args}...)" }
+        pub fn Errorf(self ∈ B, format ∈ bytestring, args ∈ Array(go.Value)) (Any) variadic { host stmt "${self}.Errorf(${format}, ${args}...)" }
+        pub fn Fail(self ∈ B) (B) { host stmt "${self}.Fail()" }
+        pub fn FailNow(self ∈ B) (∅) { host stmt "${self}.FailNow()" }
+        pub fn Fatal(self ∈ B, args ∈ Array(go.Value)) (∅) variadic { host stmt "${self}.Fatal(${args}...)" }
+        pub fn Fatalf(self ∈ B, format ∈ bytestring, args ∈ Array(go.Value)) (∅) variadic { host stmt "${self}.Fatalf(${format}, ${args}...)" }
+        pub fn Skip(self ∈ B, args ∈ Array(go.Value)) (∅) variadic { host stmt "${self}.Skip(${args}...)" }
+        pub fn Skipf(self ∈ B, format ∈ bytestring, args ∈ Array(go.Value)) (∅) variadic { host stmt "${self}.Skipf(${format}, ${args}...)" }
+        pub fn SkipNow(self ∈ B) (∅) { host stmt "${self}.SkipNow()" }
+        pub fn Failed(self ∈ B) (Bool) { host expr "${self}.Failed()" }
+        pub fn Skipped(self ∈ B) (Bool) { host expr "${self}.Skipped()" }
+        pub fn Helper(self ∈ B) (B) { host stmt "${self}.Helper()" }
+        pub fn Attr(self ∈ B, key ∈ bytestring, value ∈ bytestring) (B) { host stmt "${self}.Attr(${key}, ${value})" }
+        pub fn TempDir(self ∈ B) (bytestring) { host expr "${self}.TempDir()" }
+        pub fn ArtifactDir(self ∈ B) (bytestring) { host expr "${self}.ArtifactDir()" }
+        pub fn Setenv(self ∈ B, key ∈ bytestring, value ∈ bytestring) (B) { host stmt "${self}.Setenv(${key}, ${value})" }
+        pub fn Chdir(self ∈ B, dir ∈ bytestring) (B) { host stmt "${self}.Chdir(${dir})" }
+        pub fn Context(self ∈ B) (`go/context`.Context) { host expr "${self}.Context()" }
+        pub fn Output(self ∈ B) (`go/io`.Writer) { host expr "${self}.Output()" }
+        // how many times the measured code is to run
+        pub fn N(self ∈ B) (Word) pure { host expr "${self}.N" }
+        // true while there are more iterations to run, the timer reset at the first and stopped at the last
+        pub fn Loop(self ∈ B) (Bool) { host expr "${self}.Loop()" }
+        pub fn Elapsed(self ∈ B) (-2^63..2^63-1) { host expr "int(${self}.Elapsed())" }
+        pub fn StartTimer(self ∈ B) (B) { host stmt "${self}.StartTimer()" }
+        pub fn StopTimer(self ∈ B) (B) { host stmt "${self}.StopTimer()" }
+        pub fn ResetTimer(self ∈ B) (B) { host stmt "${self}.ResetTimer()" }
+        pub fn ReportAllocs(self ∈ B) (B) { host stmt "${self}.ReportAllocs()" }
+        // Go panics on a unit that is empty or holds a space
+        pub fn ReportMetric(self ∈ B, n ∈ F64, unit ∈ bytestring) (B) { host stmt "${self}.ReportMetric(${n}, ${unit})" }
+        // the bytes one iteration reads, for a speed in MB/s
+        pub fn SetBytes(self ∈ B, n ∈ -2^63..2^63-1) (B) { host stmt "${self}.SetBytes(int64(${n}))" }
+        // below 1 it does nothing
+        pub fn SetParallelism(self ∈ B, p ∈ Word) (B) { host stmt "${self}.SetParallelism(${p})" }
+        // "Run benchmarks f as a subbenchmark with the given name"
+        pub fn Run(self ∈ B, name ∈ bytestring, f ∈ fn(b ∈ B) () ordered) (Bool) { host expr "${self}.Run(${name}, ${f})" }
+        // several goroutines at once, each with the whole of f, sharing the iterations by Next
+        pub fn RunParallel(self ∈ B, body ∈ fn(pb ∈ PB) ()) (B) { host stmt "${self}.RunParallel(${body})" }
+    }
+    module PB {
+        pub fn Next(self ∈ PB) (Bool) { host expr "${self}.Next()" }
+    }
+    module F {
+        // as TB's, each its own type
+        pub fn Name(self ∈ F) (bytestring) pure { host expr "${self}.Name()" }
+        pub fn Log(self ∈ F, args ∈ Array(go.Value)) (Any) variadic { host stmt "${self}.Log(${args}...)" }
+        pub fn Logf(self ∈ F, format ∈ bytestring, args ∈ Array(go.Value)) (Any) variadic { host stmt "${self}.Logf(${format}, ${args}...)" }
+        pub fn Error(self ∈ F, args ∈ Array(go.Value)) (Any) variadic { host stmt "${self}.Error(${args}...)" }
+        pub fn Errorf(self ∈ F, format ∈ bytestring, args ∈ Array(go.Value)) (Any) variadic { host stmt "${self}.Errorf(${format}, ${args}...)" }
+        pub fn Fail(self ∈ F) (F) { host stmt "${self}.Fail()" }
+        pub fn FailNow(self ∈ F) (∅) { host stmt "${self}.FailNow()" }
+        pub fn Fatal(self ∈ F, args ∈ Array(go.Value)) (∅) variadic { host stmt "${self}.Fatal(${args}...)" }
+        pub fn Fatalf(self ∈ F, format ∈ bytestring, args ∈ Array(go.Value)) (∅) variadic { host stmt "${self}.Fatalf(${format}, ${args}...)" }
+        pub fn Skip(self ∈ F, args ∈ Array(go.Value)) (∅) variadic { host stmt "${self}.Skip(${args}...)" }
+        pub fn Skipf(self ∈ F, format ∈ bytestring, args ∈ Array(go.Value)) (∅) variadic { host stmt "${self}.Skipf(${format}, ${args}...)" }
+        pub fn SkipNow(self ∈ F) (∅) { host stmt "${self}.SkipNow()" }
+        pub fn Failed(self ∈ F) (Bool) { host expr "${self}.Failed()" }
+        pub fn Skipped(self ∈ F) (Bool) { host expr "${self}.Skipped()" }
+        pub fn Helper(self ∈ F) (F) { host stmt "${self}.Helper()" }
+        pub fn Attr(self ∈ F, key ∈ bytestring, value ∈ bytestring) (F) { host stmt "${self}.Attr(${key}, ${value})" }
+        pub fn TempDir(self ∈ F) (bytestring) { host expr "${self}.TempDir()" }
+        pub fn ArtifactDir(self ∈ F) (bytestring) { host expr "${self}.ArtifactDir()" }
+        pub fn Setenv(self ∈ F, key ∈ bytestring, value ∈ bytestring) (F) { host stmt "${self}.Setenv(${key}, ${value})" }
+        pub fn Chdir(self ∈ F, dir ∈ bytestring) (F) { host stmt "${self}.Chdir(${dir})" }
+        pub fn Context(self ∈ F) (`go/context`.Context) { host expr "${self}.Context()" }
+        pub fn Output(self ∈ F) (`go/io`.Writer) { host expr "${self}.Output()" }
+        // a corpus entry, of the types of the fuzz target's parameters, which Go checks as it runs
+        pub fn Add(self ∈ F, args ∈ Array(go.Value)) (Any) variadic { host stmt "${self}.Add(${args}...)" }
+    }
+    module M {
+        // the exit code
+        pub fn Run(self ∈ M) (Word) { host expr "${self}.Run()" }
+    }
+    module BenchmarkResult {
+        pub fn N(self ∈ BenchmarkResult) (Word) pure { host expr "${self}.N" }
+        // nanoseconds, all N of them
+        pub fn T(self ∈ BenchmarkResult) (-2^63..2^63-1) pure { host expr "int(${self}.T)" }
+        pub fn Bytes(self ∈ BenchmarkResult) (-2^63..2^63-1) pure { host expr "int(${self}.Bytes)" }
+        pub fn MemAllocs(self ∈ BenchmarkResult) (0..2^64-1) pure { host expr "${self}.MemAllocs" }
+        pub fn MemBytes(self ∈ BenchmarkResult) (0..2^64-1) pure { host expr "${self}.MemBytes" }
+        pub fn Extra(self ∈ BenchmarkResult) (`go/testing`.Metrics) pure { host expr "${self}.Extra" }
+        // the quotients by N, 0 where N is 0
+        pub fn NsPerOp(self ∈ BenchmarkResult) (-2^63..2^63-1) pure { host expr "int(${self}.NsPerOp())" }
+        pub fn AllocsPerOp(self ∈ BenchmarkResult) (-2^63..2^63-1) pure { host expr "int(${self}.AllocsPerOp())" }
+        pub fn AllocedBytesPerOp(self ∈ BenchmarkResult) (-2^63..2^63-1) pure { host expr "int(${self}.AllocedBytesPerOp())" }
+        // go test's own line, its N, its ns/op and its metrics; MemString its B/op and allocs/op
+        pub fn String(self ∈ BenchmarkResult) (bytestring) pure { host expr "${self}.String()" }
+        pub fn MemString(self ∈ BenchmarkResult) (bytestring) pure { host expr "${self}.MemString()" }
+    }
+    module Metrics {
+        pub fn get(self ∈ Metrics, unit ∈ bytestring) (Option(F64)) pure { host expr "${self}[${unit}]" comma_ok }
+    }
+    axiom T ⊆ `go/testing`.TB
+    axiom B ⊆ `go/testing`.TB
+    axiom F ⊆ `go/testing`.TB
+}

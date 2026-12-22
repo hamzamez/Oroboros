@@ -1,0 +1,12 @@
+// testing/synctest, DECLARED BY HAND. Read off src/testing/synctest in the Go 1.27 toolchain.
+//
+// THE ALGEBRA. A BUBBLE is a set of goroutines with a clock of its own, which moves only when every one of them is blocked, and then to the
+// next moment one of them waits for. So inside it time is a function of the program and not of the machine: a sleep of an hour takes none.
+// TEST(t, f) runs f in a new one and waits for all of its goroutines; WAIT ends when every other goroutine of the bubble is blocked, and
+// SLEEP(d) is time.Sleep(d) and then Wait. Outside a bubble Wait and Sleep panic.
+module go/testing/synctest {
+    pub fn Test(t ∈ `go/testing`.T, f ∈ fn(t ∈ `go/testing`.T) () calls 1) () { host stmt "synctest.Test(${t}, ${f})" import "testing/synctest" }
+    pub fn Wait() () { host stmt "synctest.Wait()" import "testing/synctest" }
+    // a duration is the integer of nanoseconds it is (time.oro)
+    pub fn Sleep(d ∈ -2^63..2^63-1) () { host stmt "synctest.Sleep(time.Duration(${d}))" import "testing/synctest" "time" }
+}

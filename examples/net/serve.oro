@@ -1,0 +1,66 @@
+// serve: A DIRECTORY, SERVED.
+//
+//   serve [-a 127.0.0.1:8080] [-cgi PROGRAM [-env NAME]] DIR
+//
+//   /             a redirection to /files/
+//   /files/…      the directory's files, with their types, ranges and dates, and a listing of a directory that has no index.html
+//   /cgi/…        what PROGRAM answers, one process a request (RFC 3875), where -cgi is given: lookup.oro is one;
+//                 -env names a variable of the server's that PROGRAM is given
+//   /debug/vars   the process's counts, as JSON
+//
+// It says on standard error the address it serves on, the port the system's where 0 is asked, and serves until it is stopped. Status 1 where it cannot listen, and 2 for a usage it does not know.
+//
+// THE ALGEBRA. A handler is a function from requests to responses, and what builds one from others is a combinator of the package's:
+// FileServer of a file system, RedirectHandler of a URL, StripPrefix(p, h) the action of the prefix, h ∘ (p·x ↦ x), TimeoutHandler(h, d)
+// h cut at d. A mux is the copairing of handlers on disjoint sets of paths, the most particular pattern that matches taken. So this
+// server is a term over handlers the host has, and none of them is a function of this program.
+use go
+use go/os as gos
+use go/flag
+use go/fmt
+use go/log
+use go/time
+use go/expvar
+use go/net
+use go/net/Addr
+use go/net/Listener
+use go/net/http
+use go/net/http/Server
+use go/net/http/ServeMux
+use go/net/http/cgi
+use go/net/http/cgi/Handler as Child
+use result
+
+export fn main() {
+    a = flag.String("a", "127.0.0.1:8080", "the address")
+    p = flag.String("cgi", "", "a program that answers what is under /cgi/")
+    v = flag.String("env", "", "a variable of the server's that program is given")
+    flag.Parse()
+    if flag.NArg() != 1 {
+        ignore(fmt.Fprintln(gos.Stderr(), "usage: serve [-a ADDRESS] [-cgi PROGRAM [-env NAME]] DIR"))
+        flag.PrintDefaults()
+        gos.Exit(2)
+    } else {
+        mux = http.NewServeMux()
+        files = http.FileServer(http.DirOf(flag.Arg(0)))
+        ignore(ServeMux.Handle(mux, "/files/", http.StripPrefix("/files/", files)))
+        ignore(ServeMux.Handle(mux, "/{$}", http.RedirectHandler("/files/", http.StatusFound)))
+        ignore(ServeMux.Handle(mux, "/debug/vars", expvar.Handler()))
+        program = flag.StringValue(p)
+        if go.`!=`(program, "") {
+            child = cgi.HandlerOf(program, "/cgi")
+            ignore(Child.SetInheritEnv(child, array { flag.StringValue(v) }))
+            ignore(ServeMux.Handle(mux, "/cgi/", http.TimeoutHandler(child, 10 * time.Second, "the program took too long\n")))
+        }
+        s = http.ServerOf(flag.StringValue(a), mux)
+        ignore(Server.SetReadHeaderTimeout(s, 10 * time.Second))
+        case net.Listen("tcp", flag.StringValue(a)) {
+            result.'err(e) -> ignore(log.Println(e))
+            result.'ok(l) -> {
+                ignore(log.Printf("serving %s on http://%s/", flag.Arg(0), Addr.String(Listener.Addr(l))))
+                ignore(log.Println(Server.Serve(s, l)))
+            }
+        }
+        gos.Exit(1)
+    }
+}

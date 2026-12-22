@@ -1,0 +1,65 @@
+// site DIR < PATHS: WHAT A WEB SERVER WOULD ANSWER for each path, one to a line, of a directory's files: the check of a static site
+// before it is put anywhere.
+//
+//   STATUS  LENGTH  TYPE  PATH [-> LOCATION]
+//
+// Status 0 where every path is answered below 400, 1 where one is not, and 2 for a usage it does not know.
+//
+// THE ALGEBRA. The server is a function h from requests to responses and nothing of it needs a connection: a recorder is the response as
+// a value, and serving one request is h applied to (recorder, request) (net/http/httptest). So the check is the map of h over the paths,
+// and the status their conjunction. Length is the body's, counted, and not what a header says.
+use go
+use go/os as gos
+use go/io
+use go/bufio
+use go/bufio/Scanner
+use go/bufio/Writer as Out
+use go/fmt
+use go/strings
+use go/net/url
+use go/net/http
+use go/net/http/Handler
+use go/net/http/Header
+use go/net/http/Response
+use go/net/http/httptest
+use go/net/http/httptest/ResponseRecorder
+use result
+
+cap_paths = 2^40
+
+fn ask(out, h, path) {
+    w = httptest.NewRecorder()
+    ignore(Handler.ServeHTTP(h, w, httptest.NewRequest(http.MethodGet(), path, http.NoBody())))
+    a = ResponseRecorder.Result(w)
+    (n, r) = io.Copy(io.Discard(), Response.Body(a))
+    ignore(r)
+    to = Header.Get(Response.Header(a), "Location")
+    ignore(fmt.Fprintf(out, "%d  %d  %s  %s", Response.StatusCode(a), n, Header.Get(Response.Header(a), "Content-Type"), path))
+    if go.`!=`(to, "") { ignore(fmt.Fprint(out, " -> ", to)) }
+    ignore(fmt.Fprintln(out))
+    if Response.StatusCode(a) >= 400 { 1 } else { 0 }
+}
+
+export fn main() {
+    av = gos.Args()
+    if len(av) != 2 {
+        ignore(fmt.Fprintln(gos.Stderr(), "usage: site DIR < PATHS"))
+        gos.Exit(2)
+    } else {
+        h = http.FileServer(http.DirOf(av[1]))
+        in = bufio.NewScanner(gos.Stdin())
+        out = bufio.NewWriter(gos.Stdout())
+        bad = loop k = 0, bad = 0 {
+            k >= cap_paths || !Scanner.Scan(in) -> bad
+            else -> {
+                path = Scanner.Text(in)
+                // a request's target is a path that parses, or NewRequest stops the program
+                right = strings.HasPrefix(path, "/") && !strings.ContainsAny(path, " \t") && (case url.ParseRequestURI(path) { result.'ok(u) -> true; result.'err(e) -> false })
+                r = if right { ask(out, h, path) } else { ignore(fmt.Fprintf(out, "no path: %q\n", path)); 1 }
+                again(k + 1, if r == 0 { bad } else { 1 })
+            }
+        }
+        ignore(Out.Flush(out))
+        gos.Exit(bad)
+    }
+}

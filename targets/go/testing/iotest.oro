@@ -1,0 +1,21 @@
+// testing/iotest, DECLARED BY HAND. Read off src/testing/iotest in the Go 1.27 toolchain.
+//
+// THE ALGEBRA. A Reader is a stream cut into pieces, and what a program computes of it should be of the stream and not of the cut. Each
+// transformer here keeps the stream and changes the cut: OneByteReader into single bytes, HalfReader into halves of what is asked,
+// DataErrReader moves the end into the last piece. So for a right consumer f, f ∘ T = f for each such T, and that is a test of f.
+// TimeoutReader fails once, at the second read; ErrReader(e) is the stream that is e; TruncateWriter(w, n) is w of the first n bytes, the
+// rest accepted and dropped; the loggers are the identity, saying each piece on standard error. TESTREADER(r, c) asks whether r is a
+// right reader of the word c, and answers what is not.
+module go/testing/iotest {
+    use result
+    pub fn ErrTimeout() (error) pure { host expr "iotest.ErrTimeout" import "testing/iotest" }
+    pub fn OneByteReader(r ∈ `go/io`.Reader) (`go/io`.Reader) { host expr "iotest.OneByteReader(${r})" import "testing/iotest" }
+    pub fn HalfReader(r ∈ `go/io`.Reader) (`go/io`.Reader) { host expr "iotest.HalfReader(${r})" import "testing/iotest" }
+    pub fn DataErrReader(r ∈ `go/io`.Reader) (`go/io`.Reader) { host expr "iotest.DataErrReader(${r})" import "testing/iotest" }
+    pub fn TimeoutReader(r ∈ `go/io`.Reader) (`go/io`.Reader) { host expr "iotest.TimeoutReader(${r})" import "testing/iotest" }
+    pub fn ErrReader(err ∈ error) (`go/io`.Reader) { host expr "iotest.ErrReader(${err})" import "testing/iotest" }
+    pub fn TruncateWriter(w ∈ `go/io`.Writer, n ∈ -2^63..2^63-1) (`go/io`.Writer) { host expr "iotest.TruncateWriter(${w}, int64(${n}))" import "testing/iotest" }
+    pub fn NewReadLogger(prefix ∈ bytestring, r ∈ `go/io`.Reader) (`go/io`.Reader) { host expr "iotest.NewReadLogger(${prefix}, ${r})" import "testing/iotest" }
+    pub fn NewWriteLogger(prefix ∈ bytestring, w ∈ `go/io`.Writer) (`go/io`.Writer) { host expr "iotest.NewWriteLogger(${prefix}, ${w})" import "testing/iotest" }
+    pub fn TestReader(r ∈ `go/io`.Reader, content ∈ Array(0..255)) (result.Result((), error)) { host expr "iotest.TestReader(${r}, ${content})" import "testing/iotest" }
+}

@@ -2685,7 +2685,7 @@ func agreeVariable(module, name string, h emit.Prim, goType string, hres func(st
 		strings.HasPrefix(goToHand(t), "unreadable ") {
 		return nil // unexported: Go's compiler checks the interface
 	}
-	if want := goToHandIn(base, goType); hres(resultsOf(h)[0]) != want && !(strings.HasPrefix(want, "int ") && rangeIs(core.Word{}, hres(resultsOf(h)[0]), want)) && !PlantVariableAnyForm {
+	if want := goToHandIn(base, goType); hres(resultsOf(h)[0]) != want && !samePointer(hres(resultsOf(h)[0]), want) && !(strings.HasPrefix(want, "int ") && rangeIs(core.Word{}, hres(resultsOf(h)[0]), want)) && !PlantVariableAnyForm {
 		return fmt.Errorf("%s is a package variable of type %s, and is declared %s", name, want, hres(resultsOf(h)[0]))
 	}
 	return nil
@@ -2979,7 +2979,7 @@ func manifestInterfaces() map[string]emit.Prim {
 			return
 		}
 		files, _ := filepath.Glob(filepath.Join(strings.TrimSpace(string(out)), "api", "go1*.txt"))
-		re := regexp.MustCompile(`^pkg ([^, ]+), type (\w+) interface, (\w+)\((.*?)\) ?(.*?)( #\d+)?$`)
+		re := regexp.MustCompile(`^pkg ([^, ]+), type (\w+) interface, (\w+)\((.*?)\)( [^#]*?)?( #\d+)?$`)
 		for _, f := range files {
 			b, err := os.ReadFile(f)
 			if err != nil {
@@ -3001,9 +3001,12 @@ func manifestInterfaces() map[string]emit.Prim {
 				// there, `FileInfo` inside io/fs, and read as the realization
 				// spells it (goToHandIn), as the other readers do.
 				for _, a := range splitGoList(m[4]) {
+					if e, ok := strings.CutPrefix(a, "..."); ok { // a variadic's last, which a hand declaration spreads a table into (agreeSpread)
+						a = "[]" + e
+					}
 					p.Args = append(p.Args, goToHandIn(base, a))
 				}
-				for _, r := range splitGoList(strings.Trim(m[5], "()")) {
+				for _, r := range splitGoList(strings.Trim(strings.TrimSpace(m[5]), "()")) {
 					p.Results = append(p.Results, goToHandIn(base, r))
 				}
 				manifestIf["go/"+pkg+"/"+typ+"."+meth] = p
@@ -3102,6 +3105,12 @@ func goSpelled(t string) string {
 }
 
 func goToHand(t string) string {
+	// os's names of io/fs's types, aliases since Go 1.16 (`type FileInfo = fs.FileInfo`), which older lines of the manifest still use
+	for _, alias := range []string{"FileInfo", "FileMode", "DirEntry"} {
+		if e, ok := strings.CutSuffix(t, "os."+alias); ok && (e == "" || e == "[]") {
+			t = e + "fs." + alias
+		}
+	}
 	if k, v, ok := goMap(t); ok {
 		return goMapSpelled("", k, v, t)
 	}
@@ -3290,7 +3299,7 @@ func agreeOne(word core.Word, name string, h, g emit.Prim, hres, gres func(strin
 		return fmt.Errorf("%s takes %d argument(s) by hand and %d on the host", name, len(h.Args), len(g.Args))
 	}
 	for i := range h.Args {
-		if !sameOrBuffer(hres(h.Args[i]), gres(g.Args[i])) && !underlyingWithin(word, hostTg, h, i, g.Args[i], hres) &&
+		if !sameOrBuffer(hres(h.Args[i]), gres(g.Args[i])) && !samePointer(hres(h.Args[i]), g.Args[i]) && !underlyingWithin(word, hostTg, h, i, g.Args[i], hres) &&
 			!rangeIs(word, hres(h.Args[i]), gres(g.Args[i])) && !(i == 0 && pointerReceiver(h, g, hres, gres, hostTg)) &&
 			!namedTable(word, hres(h.Args[i]), g.Args[i]) {
 			return fmt.Errorf("%s: argument %d is %q by hand and %q on the host", name, i+1, h.Args[i], g.Args[i])
@@ -3301,11 +3310,16 @@ func agreeOne(word core.Word, name string, h, g emit.Prim, hres, gres func(strin
 	// its in-place components must be the host's exactly. AppendInt declared in
 	// place, or Encode as handing back storage, fails here on the count.
 	hr, gr := emit.HostResults(h), resultsOf(g)
+	// A STATEMENT INTO () OR INTO ∅: the host answers nothing, which is the unit, where the survey threads the first argument; and that it never
+	// returns (ADR 0090) is the person's claim, read off its source, as Win32's check has it (`noreturn`)
+	if h.Kind == "stmt" && g.Kind == "stmt" && len(hr) == 1 && (hr[0] == "empty" || hr[0] == "prod()") {
+		hr, gr = nil, nil
+	}
 	if len(hr) != len(gr) {
 		return fmt.Errorf("%s returns %d value(s) by hand and %d on the host", name, len(hr), len(gr))
 	}
 	for i := range hr {
-		if !sameOrBuffer(hres(hr[i]), gres(gr[i])) && !rangeWithin(word, hres(hr[i]), gres(gr[i])) &&
+		if !sameOrBuffer(hres(hr[i]), gres(gr[i])) && !samePointer(hres(hr[i]), gr[i]) && !rangeWithin(word, hres(hr[i]), gres(gr[i])) &&
 			!rangeIs(word, hres(hr[i]), gres(gr[i])) && !underlyingResult(word, hostTg, h, hres(hr[i]), gr[i]) &&
 			!namedTable(word, hres(hr[i]), gr[i]) {
 			return fmt.Errorf("%s: result %d is %q by hand, which is not the host's %q or a range inside it",
@@ -3578,6 +3592,12 @@ func resultsOf(p emit.Prim) []string {
 		return []string{p.Result}
 	}
 	return nil
+}
+
+// samePointer is whether a hand set over a pointer to another package's type, `*http.ProtocolError`, is the manifest's own spelling of it, which goToHand reads
+// as no type of the hand files' vocabulary.
+func samePointer(hand, host string) bool {
+	return strings.HasPrefix(hand, "*") && host == "unreadable "+hand
 }
 
 func sameOrBuffer(hand, host string) bool {

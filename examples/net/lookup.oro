@@ -1,0 +1,67 @@
+// lookup: A CGI PROGRAM (RFC 3875), a web server's request answered by a process: the lines of a file that contain a word.
+//
+//   the file is the variable LOOKUP_FILE; the word is the request's q, in its query or its form
+//
+//   GET /cgi/?q=word      200 and the lines, each with its number; 404 where there is none
+//   no q                  400          another method than GET, HEAD or POST      405          a file that cannot be read      500
+//
+// THE ALGEBRA. A CGI program is a function Request → Response given its argument by its environment and standard input, and answering on
+// standard output: a header, a blank line and a body, the status a header of its own. One process a request, so its state is none and
+// two requests can meet nowhere in it: what a handler kept by a server must be shown to have, a CGI program has by its form.
+use go
+use go/os as gos
+use go/bufio
+use go/bufio/Scanner
+use go/bufio/Writer as Out
+use go/bytes
+use go/bytes/Buffer
+use go/fmt
+use go/strings
+use go/net/http
+use go/net/http/Request
+use go/net/http/cgi
+use result
+
+cap_lines = 2^40
+
+// the header, and the body after it
+fn reply(status ∈ 100..599, body ∈ go.bytestring) (Int) {
+    out = bufio.NewWriter(gos.Stdout())
+    ignore(fmt.Fprintf(out, "Status: %d %s\r\n", status, http.StatusText(status)))
+    ignore(fmt.Fprint(out, "Content-Type: text/plain; charset=utf-8\r\n\r\n"))
+    ignore(fmt.Fprint(out, body))
+    case Out.Flush(out) { result.'ok(u) -> 0; result.'err(e) -> 1 }
+}
+
+// the lines of the file that contain q, numbered from 1
+fn find(q ∈ go.bytestring) (Int) {
+    case gos.Open(gos.Getenv("LOOKUP_FILE")) {
+        result.'err(e) -> reply(http.StatusInternalServerError, "no file to look in\n")
+        result.'ok(f) -> {
+            in = bufio.NewScanner(f)
+            found = bytes.NewBufferString("")
+            n = loop k = 1, n = 0 {
+                k >= cap_lines || !Scanner.Scan(in) -> n
+                else -> {
+                    line = Scanner.Text(in)
+                    if strings.Contains(line, q) { ignore(fmt.Fprintf(found, "%d: %s\n", k, line)); again(k + 1, 1) } else { again(k + 1, n) }
+                }
+            }
+            if n == 0 { reply(http.StatusNotFound, "no line has it\n") } else { reply(http.StatusOK, Buffer.String(found)) }
+        }
+    }
+}
+
+export fn main() {
+    case cgi.Request() {
+        result.'err(e) -> { ignore(fmt.Fprintln(gos.Stderr(), "lookup:", e)); gos.Exit(1) }
+        result.'ok(r) -> {
+            m = Request.Method(r)
+            known = go.`==`(m, http.MethodGet()) || go.`==`(m, http.MethodHead()) || go.`==`(m, http.MethodPost())
+            q = if known { Request.FormValue(r, "q") } else { "" }
+            gos.Exit(if !known { reply(http.StatusMethodNotAllowed, "GET, HEAD or POST\n") } else {
+                if go.`==`(q, "") { reply(http.StatusBadRequest, "which word? q=\n") } else { find(q) }
+            })
+        }
+    }
+}

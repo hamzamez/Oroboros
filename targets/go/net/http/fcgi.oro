@@ -1,0 +1,14 @@
+// net/http/fcgi, DECLARED BY HAND. Read off src/net/http/fcgi in the Go 1.27 toolchain.
+//
+// THE ALGEBRA. FastCGI is CGI's isomorphism (cgi.oro) with the process kept: a web server's requests come over connections it opens,
+// several on one, and SERVE(l, h) is the loop that accepts them and answers each by h, on goroutines of its own. It ends by failing.
+//
+// WHAT IS NOT DECLARED: Serve on standard input, Go's nil listener.
+module go/net/http/fcgi {
+    use result
+    pub fn ErrConnClosed() (error) pure { host expr "fcgi.ErrConnClosed" import "net/http/fcgi" }
+    pub fn ErrRequestAborted() (error) pure { host expr "fcgi.ErrRequestAborted" import "net/http/fcgi" }
+    pub fn Serve(l ∈ `go/net`.Listener, handler ∈ `go/net/http`.Handler) (result.Result((), error)) { host expr "fcgi.Serve(${l}, ${handler})" import "net/http/fcgi" }
+    // the variables of the request's process that its fields do not hold; empty of a request that is not FastCGI's
+    pub fn ProcessEnv(r ∈ `go/net/http`.Request) (`go/net/http/cgi`.Env) pure { host expr "fcgi.ProcessEnv(${r})" import "net/http/fcgi" }
+}

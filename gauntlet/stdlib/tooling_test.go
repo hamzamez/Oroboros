@@ -1661,7 +1661,14 @@ var handDeclared = []handEntry{
 		"go/image/gif/GIF.LoopCount": "a field read, the struct's projection",
 	}, nil, nil},
 	{"go", "targets/go", "go/version.oro", []string{"go/go/version"}, nil, true, nil, nil, nil},
-	{"go", "targets/go", "text/template.oro", []string{"go/text/template"}, nil, true, nil, nil, nil},
+	{"go", "targets/go", "text/template.oro", []string{"go/text/template", "go/text/template/Template", "go/text/template/ExecError"}, nil, true, map[string]string{
+		"go/text/template.IsTrue":                   "the manifest's (truth, ok bool) of an `any`, which the survey does not declare",
+		"go/text/template.FuncMapOf":                "a conversion, FuncMap(m)",
+		"go/text/template/Template.Tree":            "a field read, the struct's projection",
+		"go/text/template/Template.Execute":         "its data an `any`, which the survey does not declare",
+		"go/text/template/Template.ExecuteTemplate": "its data an `any`, which the survey does not declare",
+		"go/text/template/ExecError.Name":           "a field read, the struct's projection",
+	}, nil, nil},
 	{"go", "targets/go", "net/textproto.oro", []string{"go/net/textproto"}, nil, true, nil, nil, nil},
 	{"go", "targets/go", "image/jpeg.oro", []string{"go/image/jpeg"}, nil, true, map[string]string{
 		"go/image/jpeg.OptionsOf": "the struct literal &jpeg.Options{Quality: q}; the survey generates no constructor of a struct",

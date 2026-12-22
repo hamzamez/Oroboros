@@ -1,14 +1,99 @@
-// text/template, DECLARED BY HAND, in part: its escapers of a string. Read off src/text/template/funcs.go in the Go 1.27 toolchain.
+// text/template, DECLARED BY HAND. Read off src/text/template/{template,exec,helper,funcs,option}.go in the Go 1.27 toolchain.
 //
-// THE ALGEBRA. HTMLEscapeString is the homomorphism of B* that html.EscapeString is, and at the byte 0 the text of U+FFFD, so it is that function on
+// THE ALGEBRA. A TEMPLATE denotes a partial function ⟦t⟧ : Value ⇀ B*, defined by its tree (text/template/parse): text is a constant, `{{.F}}` the projection F of the
+// value printed as fmt.Print does, `range` the concatenation over a table or a map in its keys' order, `if` and `with` a choice, and `{{template "n" e}}` is ⟦n⟧ ∘ e.
+// The names are bound in a SET of templates, which New, Parse and AddParseTree extend and every template of it shares, so the meanings are the set's least fixed point: a
+// template may call itself. EXECUTE writes ⟦t⟧(v), and an error where it is undefined, a field the value has not or a comparison of two kinds, after what came
+// before it. PARSE is a sum. Two texts of one name: the later is its definition, but for one of spaces and comments, which does not replace it.
+//
+// THE DATA is a Go value read by reflection, so it enters `any` at a stated type (go.oro's go.Value): go.Fields is the record whose fields are named while the program
+// runs, `{{.Name}}` its key, go.strings and go.ints a table to range over, and what encoding/json decoded into a go.Value is one whole.
+//
+// HTMLEscapeString is the homomorphism of B* that html.EscapeString is, and at the byte 0 the text of U+FFFD, so it is that function on
 // the strings without a NUL and injective there alone. JSEscapeString is a homomorphism of the scalars: a quote, a backslash, <, >, & and =
 // are written by an escape, a control character and a scalar that does not print by `\u` and its number in hexadecimal, at least
 // four digits. JAVASCRIPT READS EXACTLY FOUR, so a scalar past U+FFFF that does not print comes back as two others, and the map is not
 // injective: U+E0001 and "\uE000" followed by "1" have one image.
 //
-// WHAT IS NOT DECLARED: templates, which read a Go value by reflection; HTMLEscaper, JSEscaper and URLQueryEscaper, fmt.Sprint of
-// any values first; HTMLEscape and JSEscape, the same to a Writer; IsTrue, reflection's.
+// WHAT IS NOT DECLARED: Must, which panics where Parse answers its error: a program writes `expect`.
+// A WALL: a function of the program's in a FuncMap. The set keeps it and calls it at every later Execute, by reflection, and a λ here is lent for one call
+// (docs/callbacks-tier1-research.md §3). FuncMapOf and Funcs are declared, and no value a program can put in the map is a function.
 module go/text/template {
+    use result
+    pub set Template = host "*template.Template"
+    pub set FuncMap = host "template.FuncMap"
+    pub set ExecError = host "template.ExecError"
+    // a *Template that is not there is nil
+    repr Template niche host expr "%s == nil"
+
+    // the escapes, of a string, of the text fmt.Sprint writes of the values, and of bytes to a Writer
     pub fn HTMLEscapeString(s ∈ bytestring) (bytestring) pure { host expr "template.HTMLEscapeString(${s})" import "text/template" }
     pub fn JSEscapeString(s ∈ bytestring) (bytestring) pure { host expr "template.JSEscapeString(${s})" import "text/template" }
+    pub fn HTMLEscaper(args ∈ Array(go.Value)) (bytestring) pure variadic { host expr "template.HTMLEscaper(${args}...)" import "text/template" }
+    pub fn JSEscaper(args ∈ Array(go.Value)) (bytestring) pure variadic { host expr "template.JSEscaper(${args}...)" import "text/template" }
+    pub fn URLQueryEscaper(args ∈ Array(go.Value)) (bytestring) pure variadic { host expr "template.URLQueryEscaper(${args}...)" import "text/template" }
+    pub fn HTMLEscape(w ∈ `go/io`.Writer, b ∈ Array(0..255)) (`go/io`.Writer) ensure b' == b && b' ↦ _ { host stmt "template.HTMLEscape(${w}, ${b})" import "text/template" }
+    pub fn JSEscape(w ∈ `go/io`.Writer, b ∈ Array(0..255)) (`go/io`.Writer) ensure b' == b && b' ↦ _ { host stmt "template.JSEscape(${w}, ${b})" import "text/template" }
+    // what `if` decides: whether the value is not its type's zero, and whether that has a meaning
+    pub fn IsTrue(val ∈ go.Value) (Bool × Bool) pure { host expr "template.IsTrue(${val})" import "text/template" }
+
+    pub fn New(name ∈ bytestring) (Template) { host expr "template.New(${name})" import "text/template" }
+    // the templates of the files, or of the files a pattern matches, the first's its result: one file at least, or an error
+    pub fn ParseFiles(filenames ∈ Array(bytestring)) (result.Result(Template, error)) variadic ensure filenames' == filenames && filenames' ↦ _ {
+        host expr "template.ParseFiles(${filenames}...)" import "text/template"
+    }
+    pub fn ParseGlob(pattern ∈ bytestring) (result.Result(Template, error)) { host expr "template.ParseGlob(${pattern})" import "text/template" }
+    pub fn ParseFS(fsys ∈ `go/io/fs`.FS, patterns ∈ Array(bytestring)) (result.Result(Template, error)) variadic ensure patterns' == patterns && patterns' ↦ _ {
+        host expr "template.ParseFS(${fsys}, ${patterns}...)" import "text/template"
+    }
+    // a map from a function's name in a template to the function; `Funcs` panics where a value is no function, and no program of this language has one to give
+    pub fn FuncMapOf(m ∈ go.Fields) (FuncMap) pure { host expr "template.FuncMap(${m})" import "text/template" }
+
+    module Template {
+        use result
+        pub fn Name(self ∈ `go/text/template`.Template) (bytestring) pure { host expr "${self}.Name()" }
+        pub fn Tree(self ∈ `go/text/template`.Template) (Option(`go/text/template/parse`.Tree)) pure { host expr "${self}.Tree" }
+        // a template of this one's set, defined by nothing yet
+        pub fn New(self ∈ `go/text/template`.Template, name ∈ bytestring) (`go/text/template`.Template) { host expr "${self}.New(${name})" }
+        pub fn Lookup(self ∈ `go/text/template`.Template, name ∈ bytestring) (Option(`go/text/template`.Template)) pure { host expr "${self}.Lookup(${name})" }
+        // the set, in no order: Go walks a map, so two answers differ, and neither call is pure
+        pub fn Templates(self ∈ `go/text/template`.Template) (r ∈ Array(`go/text/template`.Template)) ensure r ↦ _ { host expr "${self}.Templates()" }
+        pub fn DefinedTemplates(self ∈ `go/text/template`.Template) (bytestring) { host expr "${self}.DefinedTemplates()" }
+        pub fn Clone(self ∈ `go/text/template`.Template) (result.Result(`go/text/template`.Template, error)) { host expr "${self}.Clone()" }
+
+        // these answer the template they are given
+        pub fn Delims(self ∈ `go/text/template`.Template, left ∈ bytestring, right ∈ bytestring) (`go/text/template`.Template) { host expr "${self}.Delims(${left}, ${right})" }
+        pub fn Funcs(self ∈ `go/text/template`.Template, funcMap ∈ `go/text/template`.FuncMap) (`go/text/template`.Template) { host expr "${self}.Funcs(${funcMap})" }
+        // "missingkey=default", "missingkey=invalid", "missingkey=zero" or "missingkey=error"; Go panics on any other
+        pub fn Option(self ∈ `go/text/template`.Template, opt ∈ Array(bytestring)) (`go/text/template`.Template) variadic ensure opt' == opt && opt' ↦ _ { host expr "${self}.Option(${opt}...)" }
+
+        // the text's templates put in the set, this one's own its text's
+        pub fn Parse(self ∈ `go/text/template`.Template, text ∈ bytestring) (result.Result(`go/text/template`.Template, error)) { host expr "${self}.Parse(${text})" }
+        pub fn ParseFiles(self ∈ `go/text/template`.Template, filenames ∈ Array(bytestring)) (result.Result(`go/text/template`.Template, error)) variadic ensure filenames' == filenames && filenames' ↦ _ {
+            host expr "${self}.ParseFiles(${filenames}...)"
+        }
+        pub fn ParseGlob(self ∈ `go/text/template`.Template, pattern ∈ bytestring) (result.Result(`go/text/template`.Template, error)) { host expr "${self}.ParseGlob(${pattern})" }
+        pub fn ParseFS(self ∈ `go/text/template`.Template, fsys ∈ `go/io/fs`.FS, patterns ∈ Array(bytestring)) (result.Result(`go/text/template`.Template, error)) variadic ensure patterns' == patterns && patterns' ↦ _ {
+            host expr "${self}.ParseFS(${fsys}, ${patterns}...)"
+        }
+        pub fn AddParseTree(self ∈ `go/text/template`.Template, name ∈ bytestring, tree ∈ `go/text/template/parse`.Tree) (result.Result(`go/text/template`.Template, error)) {
+            host expr "${self}.AddParseTree(${name}, ${tree})"
+        }
+
+        // run over the data, its output to wr; what was written before an error is written
+        pub fn Execute(self ∈ `go/text/template`.Template, wr ∈ `go/io`.Writer, data ∈ go.Value) (result.Result((), error)) { host expr "${self}.Execute(${wr}, ${data})" }
+        pub fn ExecuteTemplate(self ∈ `go/text/template`.Template, wr ∈ `go/io`.Writer, name ∈ bytestring, data ∈ go.Value) (result.Result((), error)) {
+            host expr "${self}.ExecuteTemplate(${wr}, ${name}, ${data})"
+        }
+        // the embedded tree's (parse.oro): a copy of it where the template is defined, and where a node of it is
+        pub fn Copy(self ∈ `go/text/template`.Template) (Option(`go/text/template/parse`.Tree)) { host expr "${self}.Copy()" }
+        pub fn ErrorContext(self ∈ `go/text/template`.Template, n ∈ `go/text/template/parse`.Node) (bytestring × bytestring) pure { host expr "${self}.ErrorContext(${n})" }
+    }
+    // what Execute answers of a template it could not run, and never of a write that failed: read by errors.AsType
+    module ExecError {
+        pub fn Error(self ∈ `go/text/template`.ExecError) (bytestring) pure { host expr "${self}.Error()" }
+        pub fn Unwrap(self ∈ `go/text/template`.ExecError) (error) pure { host expr "${self}.Unwrap()" }
+        pub fn Name(self ∈ `go/text/template`.ExecError) (bytestring) pure { host expr "${self}.Name" }
+    }
+    axiom ExecError ⊆ error
 }

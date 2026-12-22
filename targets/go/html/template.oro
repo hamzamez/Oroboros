@@ -1,0 +1,122 @@
+// html/template, DECLARED BY HAND. Read off src/html/template/{template,escape,content,error}.go in the Go 1.27 toolchain.
+//
+// THE ALGEBRA. A template is text/template's (its file says what one means), and its text is a word of HTML with holes. Each hole stands in a CONTEXT, the state of HTML's,
+// CSS's, JavaScript's and a URL's lexers where it is: a finite automaton read over the text, whose arms must agree at a join and at a loop's end. The ESCAPER
+// at a hole is the context's: the map from any value to the words that context reads back as one token, a text, a quoted string, a JSON value or a URL
+// whose scheme is http, https or mailto, any other written `#ZgotmplZ`. So whatever the data, the tokens and the tags of the page are the template's: that is the theorem the
+// package is for, and it rests on the template's author being trusted and the data's not.
+//
+// THE FIRST EXECUTION rewrites the set's trees with their escapers, once, and closes it: after it Parse, New's Parse, AddParseTree and Clone answer an error. Where a
+// hole's context is not one, Execute answers an Error, its code saying why.
+//
+// A TEXT OF ONE CONTEXT's type, HTML, CSS, JS and the rest, is written there as it is.
+//
+// WHAT IS NOT DECLARED: Must, which panics where Parse answers its error: a program writes `expect`; an Error's Node, nil where it is not known.
+// A WALL: a function of the program's in a FuncMap (text/template's file). FuncMap is text/template's type, by Go's alias.
+module go/html/template {
+    use result
+    pub set Template = host "*template.Template"
+    pub set Error = host "*template.Error"
+    // a *Template that is not there is nil
+    repr Template niche host expr "%s == nil"
+
+    // TEXT KNOWN TO BE SAFE IN ONE CONTEXT, which the escaper writes there as it is: a promise the program makes of the text, and what the escaping is for is lost where
+    // the text came from somebody else. Each is a string by another name, and goes into the data as itself.
+    pub set CSS = host "template.CSS"
+    pub set HTML = host "template.HTML"
+    pub set HTMLAttr = host "template.HTMLAttr"
+    pub set JS = host "template.JS"
+    pub set JSStr = host "template.JSStr"
+    pub set Srcset = host "template.Srcset"
+    pub set URL = host "template.URL"
+    pub fn CSSOf(s ∈ bytestring) (CSS) pure { host expr "template.CSS(${s})" import "html/template" }   // a style sheet's, a rule's or a declaration's text
+    pub fn HTMLOf(s ∈ bytestring) (HTML) pure { host expr "template.HTML(${s})" import "html/template" }   // a fragment with its tags closed
+    pub fn HTMLAttrOf(s ∈ bytestring) (HTMLAttr) pure { host expr "template.HTMLAttr(${s})" import "html/template" }   // an attribute, ` dir="ltr"`
+    pub fn JSOf(s ∈ bytestring) (JS) pure { host expr "template.JS(${s})" import "html/template" }   // an expression
+    pub fn JSStrOf(s ∈ bytestring) (JSStr) pure { host expr "template.JSStr(${s})" import "html/template" }   // the inside of a quoted JavaScript string
+    pub fn SrcsetOf(s ∈ bytestring) (Srcset) pure { host expr "template.Srcset(${s})" import "html/template" }   // a srcset attribute
+    pub fn URLOf(s ∈ bytestring) (URL) pure { host expr "template.URL(${s})" import "html/template" }   // a URL, whatever its scheme
+
+    // what is wrong with a template whose escaping is not decided, an Error's code
+    pub OK ∈ set { 0 } = host "template.OK" import "html/template"
+    pub ErrAmbigContext ∈ set { 1 } = host "template.ErrAmbigContext" import "html/template"
+    pub ErrBadHTML ∈ set { 2 } = host "template.ErrBadHTML" import "html/template"
+    pub ErrBranchEnd ∈ set { 3 } = host "template.ErrBranchEnd" import "html/template"
+    pub ErrEndContext ∈ set { 4 } = host "template.ErrEndContext" import "html/template"
+    pub ErrNoSuchTemplate ∈ set { 5 } = host "template.ErrNoSuchTemplate" import "html/template"
+    pub ErrOutputContext ∈ set { 6 } = host "template.ErrOutputContext" import "html/template"
+    pub ErrPartialCharset ∈ set { 7 } = host "template.ErrPartialCharset" import "html/template"
+    pub ErrPartialEscape ∈ set { 8 } = host "template.ErrPartialEscape" import "html/template"
+    pub ErrRangeLoopReentry ∈ set { 9 } = host "template.ErrRangeLoopReentry" import "html/template"
+    pub ErrSlashAmbig ∈ set { 10 } = host "template.ErrSlashAmbig" import "html/template"
+    pub ErrPredefinedEscaper ∈ set { 11 } = host "template.ErrPredefinedEscaper" import "html/template"
+    pub ErrJSTemplate ∈ set { 12 } = host "template.ErrJSTemplate" import "html/template"
+
+    // the escapes, of a string, of the text fmt.Sprint writes of the values, and of bytes to a Writer
+    pub fn HTMLEscapeString(s ∈ bytestring) (bytestring) pure { host expr "template.HTMLEscapeString(${s})" import "html/template" }
+    pub fn JSEscapeString(s ∈ bytestring) (bytestring) pure { host expr "template.JSEscapeString(${s})" import "html/template" }
+    pub fn HTMLEscaper(args ∈ Array(go.Value)) (bytestring) pure variadic { host expr "template.HTMLEscaper(${args}...)" import "html/template" }
+    pub fn JSEscaper(args ∈ Array(go.Value)) (bytestring) pure variadic { host expr "template.JSEscaper(${args}...)" import "html/template" }
+    pub fn URLQueryEscaper(args ∈ Array(go.Value)) (bytestring) pure variadic { host expr "template.URLQueryEscaper(${args}...)" import "html/template" }
+    pub fn HTMLEscape(w ∈ `go/io`.Writer, b ∈ Array(0..255)) (`go/io`.Writer) ensure b' == b && b' ↦ _ { host stmt "template.HTMLEscape(${w}, ${b})" import "html/template" }
+    pub fn JSEscape(w ∈ `go/io`.Writer, b ∈ Array(0..255)) (`go/io`.Writer) ensure b' == b && b' ↦ _ { host stmt "template.JSEscape(${w}, ${b})" import "html/template" }
+    // what `if` decides: whether the value is not its type's zero, and whether that has a meaning
+    pub fn IsTrue(val ∈ go.Value) (Bool × Bool) pure { host expr "template.IsTrue(${val})" import "html/template" }
+
+    pub fn New(name ∈ bytestring) (Template) { host expr "template.New(${name})" import "html/template" }
+    // the templates of the files, or of the files a pattern matches, the first's its result: one file at least, or an error
+    pub fn ParseFiles(filenames ∈ Array(bytestring)) (result.Result(Template, error)) variadic ensure filenames' == filenames && filenames' ↦ _ {
+        host expr "template.ParseFiles(${filenames}...)" import "html/template"
+    }
+    pub fn ParseGlob(pattern ∈ bytestring) (result.Result(Template, error)) { host expr "template.ParseGlob(${pattern})" import "html/template" }
+    pub fn ParseFS(fsys ∈ `go/io/fs`.FS, patterns ∈ Array(bytestring)) (result.Result(Template, error)) variadic ensure patterns' == patterns && patterns' ↦ _ {
+        host expr "template.ParseFS(${fsys}, ${patterns}...)" import "html/template"
+    }
+
+    module Template {
+        use result
+        pub fn Name(self ∈ `go/html/template`.Template) (bytestring) pure { host expr "${self}.Name()" }
+        pub fn Tree(self ∈ `go/html/template`.Template) (Option(`go/text/template/parse`.Tree)) pure { host expr "${self}.Tree" }
+        // a template of this one's set, defined by nothing yet
+        pub fn New(self ∈ `go/html/template`.Template, name ∈ bytestring) (`go/html/template`.Template) { host expr "${self}.New(${name})" }
+        pub fn Lookup(self ∈ `go/html/template`.Template, name ∈ bytestring) (Option(`go/html/template`.Template)) pure { host expr "${self}.Lookup(${name})" }
+        // the set, in no order: Go walks a map, so two answers differ, and neither call is pure
+        pub fn Templates(self ∈ `go/html/template`.Template) (r ∈ Array(`go/html/template`.Template)) ensure r ↦ _ { host expr "${self}.Templates()" }
+        pub fn DefinedTemplates(self ∈ `go/html/template`.Template) (bytestring) { host expr "${self}.DefinedTemplates()" }
+        pub fn Clone(self ∈ `go/html/template`.Template) (result.Result(`go/html/template`.Template, error)) { host expr "${self}.Clone()" }
+
+        // these answer the template they are given
+        pub fn Delims(self ∈ `go/html/template`.Template, left ∈ bytestring, right ∈ bytestring) (`go/html/template`.Template) { host expr "${self}.Delims(${left}, ${right})" }
+        pub fn Funcs(self ∈ `go/html/template`.Template, funcMap ∈ `go/text/template`.FuncMap) (`go/html/template`.Template) { host expr "${self}.Funcs(${funcMap})" }
+        // "missingkey=default", "missingkey=invalid", "missingkey=zero" or "missingkey=error"; Go panics on any other
+        pub fn Option(self ∈ `go/html/template`.Template, opt ∈ Array(bytestring)) (`go/html/template`.Template) variadic ensure opt' == opt && opt' ↦ _ { host expr "${self}.Option(${opt}...)" }
+
+        // the text's templates put in the set, this one's own its text's
+        pub fn Parse(self ∈ `go/html/template`.Template, text ∈ bytestring) (result.Result(`go/html/template`.Template, error)) { host expr "${self}.Parse(${text})" }
+        pub fn ParseFiles(self ∈ `go/html/template`.Template, filenames ∈ Array(bytestring)) (result.Result(`go/html/template`.Template, error)) variadic ensure filenames' == filenames && filenames' ↦ _ {
+            host expr "${self}.ParseFiles(${filenames}...)"
+        }
+        pub fn ParseGlob(self ∈ `go/html/template`.Template, pattern ∈ bytestring) (result.Result(`go/html/template`.Template, error)) { host expr "${self}.ParseGlob(${pattern})" }
+        pub fn ParseFS(self ∈ `go/html/template`.Template, fsys ∈ `go/io/fs`.FS, patterns ∈ Array(bytestring)) (result.Result(`go/html/template`.Template, error)) variadic ensure patterns' == patterns && patterns' ↦ _ {
+            host expr "${self}.ParseFS(${fsys}, ${patterns}...)"
+        }
+        pub fn AddParseTree(self ∈ `go/html/template`.Template, name ∈ bytestring, tree ∈ `go/text/template/parse`.Tree) (result.Result(`go/html/template`.Template, error)) {
+            host expr "${self}.AddParseTree(${name}, ${tree})"
+        }
+
+        // run over the data, its output to wr; what was written before an error is written
+        pub fn Execute(self ∈ `go/html/template`.Template, wr ∈ `go/io`.Writer, data ∈ go.Value) (result.Result((), error)) { host expr "${self}.Execute(${wr}, ${data})" }
+        pub fn ExecuteTemplate(self ∈ `go/html/template`.Template, wr ∈ `go/io`.Writer, name ∈ bytestring, data ∈ go.Value) (result.Result((), error)) {
+            host expr "${self}.ExecuteTemplate(${wr}, ${name}, ${data})"
+        }
+    }
+    // why a template's escaping is not decided: read from Execute's error by errors.AsType
+    module Error {
+        pub fn Error(self ∈ `go/html/template`.Error) (bytestring) pure { host expr "${self}.Error()" }
+        pub fn ErrorCode(self ∈ `go/html/template`.Error) (0..12) pure { host expr "int(${self}.ErrorCode)" }
+        pub fn Name(self ∈ `go/html/template`.Error) (bytestring) pure { host expr "${self}.Name" }
+        pub fn Line(self ∈ `go/html/template`.Error) (0..2^63-1) pure { host expr "${self}.Line" }
+        pub fn Description(self ∈ `go/html/template`.Error) (bytestring) pure { host expr "${self}.Description" }
+    }
+    axiom Error ⊆ error
+}

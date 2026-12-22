@@ -1,0 +1,180 @@
+package stdlib
+
+import (
+	"fmt"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"sort"
+	"strings"
+	"testing"
+
+	"github.com/hamzamez/oroboros/emit"
+)
+
+// textFile is one hand file of golib-text-2026-12-22 and the modules it declares: what the survey also declares, and the companions it has none of.
+type textFile struct {
+	file          string
+	modules, only []string
+}
+
+var textFiles = []textFile{
+	{"text/template.oro", []string{"go/text/template", "go/text/template/Template", "go/text/template/ExecError"}, nil},
+	{"text/template/parse.oro", append([]string{"go/text/template/parse", "go/text/template/parse/Tree"}, prefixed("go/text/template/parse/", "Node", "Branch", "Text", "Action", "Bool", "Chain",
+		"Command", "Dot", "Field", "Identifier", "If", "List", "Nil", "Number", "Pipe", "Range", "String", "Template", "Variable", "With", "Comment", "Break", "Continue")...),
+		[]string{"go/text/template/parse/Trees", "go/text/template/parse/Node"}},
+	{"html/template.oro", []string{"go/html/template", "go/html/template/Template", "go/html/template/Error"}, nil},
+}
+
+func prefixed(before, after string, names ...string) (out []string) {
+	for _, n := range names {
+		out = append(out, before+n+after)
+	}
+	return
+}
+
+// The rows. A FIELD'S READ, x.F, a conversion, T(x), and a call with an `any` are not the survey's: each is exempt from it by name, and is Go that Go compiles, at the
+// types its header says (TestTheTextPackagesTemplatesAreGo).
+func init() {
+	const field = "a field's read, which the survey does not declare; Go compiles it at the header's types (TestTheTextPackagesTemplatesAreGo)"
+	const conv = "a conversion or a call with an `any`, which the survey does not declare; Go compiles it at the header's types (TestTheTextPackagesTemplatesAreGo)"
+	node := "go/text/template/parse/"
+	parse := map[string]string{
+		node + "Trees": "Go's map[string]*Tree, a type the package has no name for",
+		node + "Node":  "an interface whose methods answer named integers, which the interface check does not read; Go compiles each (TestTheTextPackagesTemplatesAreGo)",
+	}
+	for k, fs := range map[string]string{
+		"Tree": "Mode Name ParseName Root SetMode", "BranchNode": "Line Pipe List ElseList", "IfNode": "Line Pipe List ElseList", "RangeNode": "Line Pipe List ElseList",
+		"WithNode": "Line Pipe List ElseList", "TextNode": "Text", "ActionNode": "Line Pipe", "BoolNode": "True", "ChainNode": "Field Node", "CommandNode": "Args", "FieldNode": "Ident",
+		"IdentifierNode": "Ident", "ListNode": "Nodes", "NumberNode": "IsInt IsUint IsFloat IsComplex Int64 Uint64 Float64 Complex128 Text", "PipeNode": "Line IsAssign Decl Cmds",
+		"StringNode": "Quoted Text", "TemplateNode": "Line Name Pipe", "VariableNode": "Ident", "CommentNode": "Text", "BreakNode": "Line", "ContinueNode": "Line",
+	} {
+		for _, f := range strings.Fields(fs) {
+			parse[node+k+"."+f] = field
+		}
+	}
+	html := map[string]string{"go/html/template/Template.Tree": field}
+	for _, f := range strings.Fields("ErrorCode Name Line Description") {
+		html["go/html/template/Error."+f] = field
+	}
+	for _, f := range strings.Fields("CSSOf HTMLOf HTMLAttrOf JSOf JSStrOf SrcsetOf URLOf IsTrue") {
+		html["go/html/template."+f] = conv
+	}
+	html["go/html/template/Template.Execute"], html["go/html/template/Template.ExecuteTemplate"] = conv, conv
+	rows := map[string]map[string]string{"text/template/parse.oro": parse, "html/template.oro": html}
+	for _, f := range textFiles {
+		exempt, own := rows[f.file]
+		if !own {
+			continue // a row of tooling_test.go's
+		}
+		handDeclared = append(handDeclared, handEntry{"go", "targets/go", f.file, append(append([]string(nil), f.modules...), f.only...), nil, true, exempt, nil, nil})
+	}
+}
+
+// goFuncOf is a Go function whose body is the declaration's template at parameters of the header's types, its results assigned at the header's types. An integer's
+// result is received in the host's own type, as the printer receives it, so what is asked of it is that it is an integer.
+func goFuncOf(tg *emit.Target, name string, p emit.Prim) string {
+	var holes []any
+	var ps []string
+	for i, a := range p.Args {
+		ps = append(ps, fmt.Sprintf("a%d %s", i, strings.ReplaceAll(tg.HostType(strings.Replace(a, "buffer ", "array ", 1)), "\n", "")))
+		holes = append(holes, fmt.Sprintf("a%d", i))
+	}
+	form := p.Form
+	if strings.Contains(form, "%s") || strings.Contains(form, "%[") {
+		form = fmt.Sprintf(form, holes...)
+	}
+	b := fmt.Sprintf("func f_%s(%s) {\n", name, strings.Join(ps, ", "))
+	rs := emit.HostResults(p)
+	if p.Kind == "stmt" || len(rs) == 0 {
+		return b + "\t" + form + "\n}\n"
+	}
+	var lhs []string
+	for i := range rs {
+		lhs = append(lhs, fmt.Sprintf("r%d", i))
+	}
+	b += "\t" + strings.Join(lhs, ", ") + " := " + form + "\n"
+	for i, r := range rs {
+		if strings.HasPrefix(r, "int") {
+			b += fmt.Sprintf("\t_ = r%d + 0\n\t_ = 1 << r%d\n", i, i)
+		} else {
+			b += fmt.Sprintf("\tvar _ %s = r%d\n", tg.HostType(r), i)
+		}
+	}
+	return b + "}\n"
+}
+
+// EVERY TEMPLATE OF THESE FILES IS GO, at the types its header says: a field's read, a conversion and a call with an `any`, which the survey does not declare, are
+// checked by Go's compiler. THE FAULTS: a field the struct has not, and a result of another type.
+func TestTheTextPackagesTemplatesAreGo(t *testing.T) {
+	tg, err := emit.LoadTarget(filepath.Join(root, "targets", "go"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	write := func(dir string, f textFile, plant func(n string, p *emit.Prim)) {
+		imports := map[string]bool{}
+		var fns []string
+		for _, m := range append(append([]string(nil), f.modules...), f.only...) {
+			for n, p := range modulePrims(tg, m) {
+				if plant != nil {
+					plant(n, &p)
+				}
+				fns = append(fns, goFuncOf(tg, strings.NewReplacer("/", "_", ".", "_").Replace(m+"_"+n), p))
+			}
+		}
+		sort.Strings(fns)
+		body := strings.Join(fns, "\n")
+		for _, l := range append(textImports, "go/"+strings.TrimSuffix(f.file, ".oro")) {
+			l = strings.TrimPrefix(l, "go/")
+			if strings.Contains(body, pathBase(l)+".") && !imports[pathBase(l)] {
+				imports[l] = true
+			}
+		}
+		src := "package p\n\n"
+		for l := range imports {
+			if pathBase(l) == "template" && l != strings.TrimSuffix(f.file, ".oro") && f.file != "text/template/parse.oro" {
+				continue
+			}
+			src += fmt.Sprintf("import %q\n", l)
+		}
+		if err := os.MkdirAll(dir, 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(dir, "p.go"), []byte(src+"\n"+body), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	compile := func(dir string) ([]byte, error) {
+		cmd := exec.Command("go", "build", "-gcflags=-e", "./...")
+		cmd.Dir = dir
+		return cmd.CombinedOutput()
+	}
+	tmp := t.TempDir()
+	if err := os.WriteFile(filepath.Join(tmp, "go.mod"), []byte("module m\n\ngo 1.27\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	for _, f := range textFiles {
+		write(filepath.Join(tmp, strings.TrimSuffix(strings.ReplaceAll(f.file, "/", "_"), ".oro")), f, nil)
+	}
+	if out, err := compile(tmp); err != nil {
+		t.Errorf("Go refuses a template: %v\n%s", err, out)
+	}
+	bad := t.TempDir()
+	if err := os.WriteFile(filepath.Join(bad, "go.mod"), []byte("module m\n\ngo 1.27\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	write(filepath.Join(bad, "a"), textFiles[1], func(n string, p *emit.Prim) {
+		switch n {
+		case "Quoted":
+			p.Form = "%s.Quote"
+		case "True":
+			p.Result = "go/text/template/parse.Node"
+		}
+	})
+	out, err := compile(bad)
+	if err == nil || !strings.Contains(string(out), "Quote undefined") || !strings.Contains(string(out), "a0.True") && !strings.Contains(string(out), "as parse.Node") {
+		t.Errorf("a field that is not there and a result of another type: want both refused, got %v\n%s", err, out)
+	}
+}
+
+var textImports = []string{"io", "io/fs", "maps", "slices", "text/template", "text/template/parse"}

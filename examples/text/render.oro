@@ -1,0 +1,51 @@
+// render TEMPLATE... < DATA.json: the first template run over the data, on standard output; the others are what it calls by name.
+//
+//   render letter.tmpl footer.tmpl < person.json
+//
+// A PROGRAM THAT NEEDS A PACKAGE: Go's text/template (targets/go/text/template.oro). A template denotes a partial function of a value, and the value here is a JSON text's: what
+// encoding/json decodes into an `any`, a map for an object and a table for an array, is what a template reads by name and ranges over. So the program holds no type of the
+// data's, and says none.
+//
+// A NUMBER IS WRITTEN AS THE DATA HAS IT, by UseNumber: decoded as a double, 10000000 would be written 1e+07. A key the data has not is an error, not the text "<no value>".
+//
+// Status 0; 1 where a template does not parse, the data is no JSON or a template asks for what the data has not, said on standard error, what came before it written; 2
+// for no template.
+use go
+use go/os as gos
+use go/bufio
+use go/bufio/Writer
+use go/encoding/json
+use go/encoding/json/Decoder
+use go/path/filepath
+use go/text/template
+use go/text/template/Template
+use go/fmt
+use result
+
+fn fail(e) { ignore(fmt.Fprintln(gos.Stderr(), "render:", e)); 1 }
+
+// the templates of the files, a missing key an error; the first file's is the one New names
+fn templates(files) (result.Result(template.Template, error)) {
+    Template.ParseFiles(Template.Option(template.New(filepath.Base(files[0])), "missingkey=error"), files...)
+}
+
+export fn main() {
+    av = gos.Args()
+    gos.Exit(if len(av) < 2 { ignore(fmt.Fprintln(gos.Stderr(), "usage: render TEMPLATE... < DATA.json")); 2 } else {
+        case templates(av[1:]) {
+            result.'err(e) -> fail(e)
+            result.'ok(t) -> {
+                (data, r) = Decoder.Decode(Decoder.UseNumber(json.NewDecoder(bufio.NewReader(gos.Stdin()))), out go.Value)
+                case r {
+                    result.'err(e) -> fail(e)
+                    result.'ok(u) -> {
+                        out = bufio.NewWriter(gos.Stdout())
+                        done = Template.Execute(t, out, data)
+                        written = Writer.Flush(out)
+                        case done { result.'err(e) -> { ignore(written); fail(e) }; result.'ok(u) -> case written { result.'err(e) -> fail(e); result.'ok(u) -> 0 } }
+                    }
+                }
+            }
+        }
+    })
+}

@@ -37,11 +37,11 @@ module go/go/doc {
     pub fn NewFromFiles(fset ∈ `go/go/token`.FileSet, files ∈ Array(`go/go/ast`.File), importPath ∈ bytestring, mode ∈ 0..7) (result.Result(Package, error)) ensure files' == files {
         host expr "doc.NewFromFiles(${fset}, ${files}, ${importPath}, doc.Mode(${mode}))" import "go/doc"
     }
-    // the examples of test files, sorted by name
+    // the examples of test files, sorted by name; each holds a part of its file's tree
     pub fn Examples(testFiles ∈ Array(`go/go/ast`.File)) (Array(Example)) variadic ensure testFiles' == testFiles { host expr "doc.Examples(${testFiles}...)" import "go/doc" }
     pub fn IsPredeclared(s ∈ bytestring) (Bool) pure { host expr "doc.IsPredeclared(${s})" import "go/doc" }
     // the three deprecated ones, of a text whose package is not known
-    pub fn Synopsis(text ∈ bytestring) (bytestring) { host expr "doc.Synopsis(${text})" import "go/doc" }
+    pub fn Synopsis(text ∈ bytestring) (bytestring) pure { host expr "doc.Synopsis(${text})" import "go/doc" }
     // Go's ToHTML at no words
     pub fn ToHTML(w ∈ `go/io`.Writer, text ∈ bytestring) (`go/io`.Writer) { host stmt "doc.ToHTML(${w}, ${text}, nil)" import "go/doc" }
     pub fn ToText(w ∈ `go/io`.Writer, text ∈ bytestring, prefix ∈ bytestring, codePrefix ∈ bytestring, width ∈ Word) (`go/io`.Writer) {
@@ -64,11 +64,11 @@ module go/go/doc {
         pub fn Examples(self ∈ `go/go/doc`.Package) (Array(`go/go/doc`.Example)) pure { host expr "${self}.Examples" }
         // each name that f holds of is kept, and the package is changed
         pub fn Filter(self ∈ `go/go/doc`.Package, f ∈ `go/go/doc`.Filter) (`go/go/doc`.Package) { host stmt "${self}.Filter(${f})" }
-        pub fn HTML(self ∈ `go/go/doc`.Package, text ∈ bytestring) (r ∈ Array(0..255)) ensure r ↦ _ { host expr "${self}.HTML(${text})" }
-        pub fn Markdown(self ∈ `go/go/doc`.Package, text ∈ bytestring) (r ∈ Array(0..255)) ensure r ↦ _ { host expr "${self}.Markdown(${text})" }
-        pub fn Text(self ∈ `go/go/doc`.Package, text ∈ bytestring) (r ∈ Array(0..255)) ensure r ↦ _ { host expr "${self}.Text(${text})" }
+        pub fn HTML(self ∈ `go/go/doc`.Package, text ∈ bytestring) (r ∈ Array(0..255)) pure ensure r ↦ _ { host expr "${self}.HTML(${text})" }
+        pub fn Markdown(self ∈ `go/go/doc`.Package, text ∈ bytestring) (r ∈ Array(0..255)) pure ensure r ↦ _ { host expr "${self}.Markdown(${text})" }
+        pub fn Text(self ∈ `go/go/doc`.Package, text ∈ bytestring) (r ∈ Array(0..255)) pure ensure r ↦ _ { host expr "${self}.Text(${text})" }
         // the first sentence of a comment, on one line
-        pub fn Synopsis(self ∈ `go/go/doc`.Package, text ∈ bytestring) (bytestring) { host expr "${self}.Synopsis(${text})" }
+        pub fn Synopsis(self ∈ `go/go/doc`.Package, text ∈ bytestring) (bytestring) pure { host expr "${self}.Synopsis(${text})" }
         // "Each call returns a new parser, so that the caller may customize it before use", and the printer likewise
         pub fn Parser(self ∈ `go/go/doc`.Package) (r ∈ `go/go/doc/comment`.Parser) ensure r ↦ _ { host expr "${self}.Parser()" }
         pub fn Printer(self ∈ `go/go/doc`.Package) (r ∈ `go/go/doc/comment`.Printer) ensure r ↦ _ { host expr "${self}.Printer()" }

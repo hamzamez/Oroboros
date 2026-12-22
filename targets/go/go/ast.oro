@@ -720,7 +720,7 @@ module go/go/ast {
         // the groups of one node, none for a node it has not
         pub fn At(self ∈ CommentMap, n ∈ Node) (Array(CommentGroup)) pure { host expr "${self}[${n}]" }
         // in the source's order
-        pub fn Comments(self ∈ CommentMap) (Array(CommentGroup)) pure { host expr "${self}.Comments()" }
+        pub fn Comments(self ∈ CommentMap) (r ∈ Array(CommentGroup)) pure ensure r ↦ _ { host expr "${self}.Comments()" }
         // a new map, of the nodes of the tree at node
         pub fn Filter(self ∈ CommentMap, node ∈ Node) (CommentMap) { host expr "${self}.Filter(${node})" }
         // old's groups given to new, which is answered
@@ -738,7 +738,7 @@ module go/go/ast {
         pub fn Pos(self ∈ Directive) (0..2^63-1) pure { host expr "func(d ast.Directive) token.Pos { return d.Pos() }(${self})" import "go/ast" "go/token" }
         pub fn End(self ∈ Directive) (0..2^63-1) pure { host expr "func(d ast.Directive) token.Pos { return d.End() }(${self})" import "go/ast" "go/token" }
         // the words and the quoted strings of Args, or the error of a string not closed
-        pub fn ParseArgs(self ∈ Directive) (result.Result(Array(DirectiveArg), error)) pure {
+        pub fn ParseArgs(self ∈ Directive) (r ∈ result.Result(Array(DirectiveArg), error)) pure ensure r ↦ _ {
             host expr "func(d ast.Directive) ([]ast.DirectiveArg, error) { return d.ParseArgs() }(${self})" import "go/ast"
         }
     }

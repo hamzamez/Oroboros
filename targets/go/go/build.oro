@@ -37,8 +37,8 @@ module go/go/build {
     pub fn ToolDir() (bytestring) { host expr "build.ToolDir" import "go/build" }
 
     // the mode a set of the flags above, an integer that is their sum
-    pub fn Import(path ∈ bytestring, srcDir ∈ bytestring, mode ∈ 0..15) (Package × Option(error)) { host expr "build.Import(${path}, ${srcDir}, build.ImportMode(${mode}))" import "go/build" }
-    pub fn ImportDir(dir ∈ bytestring, mode ∈ 0..15) (Package × Option(error)) { host expr "build.ImportDir(${dir}, build.ImportMode(${mode}))" import "go/build" }
+    pub fn Import(path ∈ bytestring, srcDir ∈ bytestring, mode ∈ 0..15) (p ∈ Package, e ∈ Option(error)) ensure p ↦ _ { host expr "build.Import(${path}, ${srcDir}, build.ImportMode(${mode}))" import "go/build" }
+    pub fn ImportDir(dir ∈ bytestring, mode ∈ 0..15) (p ∈ Package, e ∈ Option(error)) ensure p ↦ _ { host expr "build.ImportDir(${dir}, build.ImportMode(${mode}))" import "go/build" }
     // ".", ".." and what begins with "./" or "../"
     pub fn IsLocalImport(path ∈ bytestring) (Bool) pure { host expr "build.IsLocalImport(${path})" import "go/build" }
     // always "?" and an error, since Go 1.5
@@ -69,10 +69,10 @@ module go/go/build {
         pub fn SetUseAllFiles(self ∈ Context, x ∈ Bool) (Context) { host stmt "${self}.UseAllFiles = ${x}" }
         // the table is kept, and only read
         pub fn SetBuildTags(self ∈ Context, x ∈ Array(bytestring)) (Context) ensure x' == x { host stmt "${self}.BuildTags = ${x}" }
-        pub fn Import(self ∈ Context, path ∈ bytestring, srcDir ∈ bytestring, mode ∈ 0..15) (Package × Option(error)) {
+        pub fn Import(self ∈ Context, path ∈ bytestring, srcDir ∈ bytestring, mode ∈ 0..15) (p ∈ Package, e ∈ Option(error)) ensure p ↦ _ {
             host expr "${self}.Import(${path}, ${srcDir}, build.ImportMode(${mode}))" import "go/build"
         }
-        pub fn ImportDir(self ∈ Context, dir ∈ bytestring, mode ∈ 0..15) (Package × Option(error)) {
+        pub fn ImportDir(self ∈ Context, dir ∈ bytestring, mode ∈ 0..15) (p ∈ Package, e ∈ Option(error)) ensure p ↦ _ {
             host expr "${self}.ImportDir(${dir}, build.ImportMode(${mode}))" import "go/build"
         }
         // whether ImportDir of the folder would have the file

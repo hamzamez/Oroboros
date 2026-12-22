@@ -28,7 +28,7 @@ module go/go/build/constraint {
     pub fn IsGoBuild(line ∈ bytestring) (Bool) pure { host expr "constraint.IsGoBuild(${line})" import "go/build/constraint" }
     pub fn IsPlusBuild(line ∈ bytestring) (Bool) pure { host expr "constraint.IsPlusBuild(${line})" import "go/build/constraint" }
     pub fn GoVersion(x ∈ Expr) (bytestring) pure { host expr "constraint.GoVersion(${x})" import "go/build/constraint" }
-    pub fn PlusBuildLines(x ∈ Expr) (result.Result(Array(bytestring), error)) pure { host expr "constraint.PlusBuildLines(${x})" import "go/build/constraint" }
+    pub fn PlusBuildLines(x ∈ Expr) (r ∈ result.Result(Array(bytestring), error)) pure ensure r ↦ _ { host expr "constraint.PlusBuildLines(${x})" import "go/build/constraint" }
 
     module Expr {
         pub fn String(self ∈ Expr) (bytestring) pure { host expr "${self}.String()" }

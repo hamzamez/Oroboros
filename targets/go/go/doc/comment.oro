@@ -43,7 +43,7 @@ module go/go/doc/comment {
 
     module Parser {
         // the text of a comment, its markers //, /* and */ taken off already
-        pub fn Parse(self ∈ `go/go/doc/comment`.Parser, text ∈ bytestring) (Doc) { host expr "${self}.Parse(${text})" }
+        pub fn Parse(self ∈ `go/go/doc/comment`.Parser, text ∈ bytestring) (r ∈ Doc) ensure r ↦ _ { host expr "${self}.Parse(${text})" }
         // Words[word] = link: the word is set in italics, and linked where link is not empty
         pub fn SetWord(self ∈ `go/go/doc/comment`.Parser, word ∈ bytestring, link ∈ bytestring) (`go/go/doc/comment`.Parser) {
             host stmt "func(p *comment.Parser, w, l string) { if p.Words == nil { p.Words = map[string]string{} }; p.Words[w] = l }(${self}, ${word}, ${link})" import "go/doc/comment"
@@ -65,10 +65,10 @@ module go/go/doc/comment {
         // a line's length in Text, 0 is 80 less the prefix, and a negative one is no limit
         pub fn TextWidth(self ∈ `go/go/doc/comment`.Printer) (Word) pure { host expr "${self}.TextWidth" }
         pub fn SetTextWidth(self ∈ `go/go/doc/comment`.Printer, x ∈ Word) (`go/go/doc/comment`.Printer) { host stmt "${self}.TextWidth = ${x}" }
-        pub fn Comment(self ∈ `go/go/doc/comment`.Printer, d ∈ Doc) (r ∈ Array(0..255)) ensure r ↦ _ { host expr "${self}.Comment(${d})" }
-        pub fn HTML(self ∈ `go/go/doc/comment`.Printer, d ∈ Doc) (r ∈ Array(0..255)) ensure r ↦ _ { host expr "${self}.HTML(${d})" }
-        pub fn Markdown(self ∈ `go/go/doc/comment`.Printer, d ∈ Doc) (r ∈ Array(0..255)) ensure r ↦ _ { host expr "${self}.Markdown(${d})" }
-        pub fn Text(self ∈ `go/go/doc/comment`.Printer, d ∈ Doc) (r ∈ Array(0..255)) ensure r ↦ _ { host expr "${self}.Text(${d})" }
+        pub fn Comment(self ∈ `go/go/doc/comment`.Printer, d ∈ Doc) (r ∈ Array(0..255)) pure ensure r ↦ _ { host expr "${self}.Comment(${d})" }
+        pub fn HTML(self ∈ `go/go/doc/comment`.Printer, d ∈ Doc) (r ∈ Array(0..255)) pure ensure r ↦ _ { host expr "${self}.HTML(${d})" }
+        pub fn Markdown(self ∈ `go/go/doc/comment`.Printer, d ∈ Doc) (r ∈ Array(0..255)) pure ensure r ↦ _ { host expr "${self}.Markdown(${d})" }
+        pub fn Text(self ∈ `go/go/doc/comment`.Printer, d ∈ Doc) (r ∈ Array(0..255)) pure ensure r ↦ _ { host expr "${self}.Text(${d})" }
     }
     module Doc {
         pub fn Content(self ∈ `go/go/doc/comment`.Doc) (Array(Block)) pure { host expr "${self}.Content" }

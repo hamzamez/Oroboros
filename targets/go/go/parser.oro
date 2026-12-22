@@ -26,20 +26,20 @@ module go/go/parser {
     pub SkipObjectResolution ∈ set { 64 } = host "int(parser.SkipObjectResolution)" import "go/parser"
     pub AllErrors ∈ set { 32 } = host "int(parser.AllErrors)" import "go/parser"
 
-    pub fn ParseFile(fset ∈ `go/go/token`.FileSet, filename ∈ bytestring, src ∈ go.Value, mode ∈ 0..127) (Option(`go/go/ast`.File) × Option(error)) {
+    pub fn ParseFile(fset ∈ `go/go/token`.FileSet, filename ∈ bytestring, src ∈ go.Value, mode ∈ 0..127) (f ∈ Option(`go/go/ast`.File), e ∈ Option(error)) ensure f ↦ _ {
         host expr "parser.ParseFile(${fset}, ${filename}, ${src}, parser.Mode(${mode}))" import "go/parser"
     }
     // ParseFile at a nil source: the file at the path is read
-    pub fn ParsePath(fset ∈ `go/go/token`.FileSet, filename ∈ bytestring, mode ∈ 0..127) (Option(`go/go/ast`.File) × Option(error)) {
+    pub fn ParsePath(fset ∈ `go/go/token`.FileSet, filename ∈ bytestring, mode ∈ 0..127) (f ∈ Option(`go/go/ast`.File), e ∈ Option(error)) ensure f ↦ _ {
         host expr "parser.ParseFile(${fset}, ${filename}, nil, parser.Mode(${mode}))" import "go/parser"
     }
-    pub fn ParseExprFrom(fset ∈ `go/go/token`.FileSet, filename ∈ bytestring, src ∈ go.Value, mode ∈ 0..127) (Option(`go/go/ast`.Expr) × Option(error)) {
+    pub fn ParseExprFrom(fset ∈ `go/go/token`.FileSet, filename ∈ bytestring, src ∈ go.Value, mode ∈ 0..127) (t ∈ Option(`go/go/ast`.Expr), e ∈ Option(error)) ensure t ↦ _ {
         host expr "parser.ParseExprFrom(${fset}, ${filename}, ${src}, parser.Mode(${mode}))" import "go/parser"
     }
     // the positions are of a file set nobody holds
-    pub fn ParseExpr(x ∈ bytestring) (Option(`go/go/ast`.Expr) × Option(error)) { host expr "parser.ParseExpr(${x})" import "go/parser" }
+    pub fn ParseExpr(x ∈ bytestring) (t ∈ Option(`go/go/ast`.Expr), e ∈ Option(error)) ensure t ↦ _ { host expr "parser.ParseExpr(${x})" import "go/parser" }
     // the packages of a directory's files whose FileInfo filter holds of, and the first error; deprecated, since it reads no build tag
-    pub fn ParseDir(fset ∈ `go/go/token`.FileSet, path ∈ bytestring, filter ∈ fn(info ∈ `go/io/fs`.FileInfo) (Bool), mode ∈ 0..127) (Packages × Option(error)) {
+    pub fn ParseDir(fset ∈ `go/go/token`.FileSet, path ∈ bytestring, filter ∈ fn(info ∈ `go/io/fs`.FileInfo) (Bool), mode ∈ 0..127) (p ∈ Packages, e ∈ Option(error)) ensure p ↦ _ {
         host expr "parser.ParseDir(${fset}, ${path}, ${filter}, parser.Mode(${mode}))" import "go/parser"
     }
 

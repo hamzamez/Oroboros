@@ -37,10 +37,7 @@ func TestServeServesAsGosHandlersDo(t *testing.T) {
 		}
 	}
 	cmd := program(server, "-a", "127.0.0.1:0", "-cgi", child, "-env", "LOOKUP_FILE", www)
-	// A PROGRAM IS BUILT AS GO 1.21'S (emit/target.go writes `go 1.21` in its go.mod), so Go gives it that year's behaviour: a mux with no patterns
-	// ("/{$}" matches nothing), and a refusal of a range that keeps the file's headers. The variable asks for the toolchain's own; it goes
-	// when the module says the toolchain's version (golib-http-2026-12-22, bugs).
-	cmd.Env = append(os.Environ(), "LOOKUP_FILE="+words, "GODEBUG=httpmuxgo121=0,httpservecontentkeepheaders=0")
+	cmd.Env = append(os.Environ(), "LOOKUP_FILE="+words)
 	says, err := cmd.StderrPipe()
 	if err != nil {
 		t.Fatal(err)

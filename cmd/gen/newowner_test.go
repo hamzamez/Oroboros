@@ -100,7 +100,7 @@ func TestAnElementIsItsTablesOwners(t *testing.T) {
 `
 	compile := func(table, between string) error {
 		t.Helper()
-		_, err := genTree(t, map[string]string{"reg/go.oro": reg, "p.oro": "use reg\nuse go/fmt\nexport fn f(b ∈ Bool) (Int) {\n    o = reg.made(1)\n    ks = " + table + "\n    if len(ks) > 0 {\n        w = reg.words(ks[0])\n        " + between +
+		_, err := genTree(t, map[string]string{"reg/go.oro": reg, "p.oro": "use reg\nuse go/fmt\nexport fn f(b ∈ Bool, xs ∈ Array(reg.T)) (Int) {\n    o = reg.made(1)\n    ks = " + table + "\n    if len(ks) > 0 {\n        w = reg.words(ks[0])\n        " + between +
 			"\n        if len(w) > 0 { w[0] } else { 0 }\n    } else { 0 }\n}\n"})
 		return err
 	}
@@ -110,18 +110,43 @@ func TestAnElementIsItsTablesOwners(t *testing.T) {
 			t.Errorf("%s: %v", name, err)
 		}
 	}
+	const either = "if b { reg.kids(o) } else { xs }" // the caller's table, whose elements the caller may have elsewhere
 	for name, c := range map[string][2]string{
 		"its owner written":           {"reg.kids(o)", "ignore(reg.grow(o))"},
 		"anyone's table":              {"reg.all()", printed},
-		"one object's or anyone's":    {"if b { reg.kids(o) } else { reg.all() }", printed},
+		"one object's or anyone's":    {either, printed},
 		"one of two, the other grown": {"if b { reg.kids(o) } else { reg.kids(reg.made(2)) }", "ignore(reg.grow(o))"},
 	} {
 		if err := compile(c[0], c[1]); err == nil || !strings.Contains(err.Error(), "is a window") {
 			t.Errorf("%s: %v", name, err)
 		}
 	}
+	// AN ELEMENT OF ONE OBJECT'S TABLE OR OF ANYONE'S is a way to the first all the same: its component is nobody's, and what is read of the object ends at a call given it
+	const grown = `use reg
+use go/fmt
+export fn f(b ∈ Bool) (Int) {
+    o = reg.made(1)
+    ks = if b { reg.kids(o) } else { reg.all() }
+    w = reg.words(o)
+    if len(ks) > 0 { reg.grow(ks[0]) } else { () }
+    if len(w) > 0 { w[0] } else { 0 }
+}
+`
+	joined := func() error {
+		_, err := genTree(t, map[string]string{"reg/go.oro": reg, "p.oro": grown})
+		return err
+	}
+	if err := joined(); err == nil || !strings.Contains(err.Error(), "is a window") {
+		t.Errorf("an element of either table grown: %v", err)
+	}
 	if !planted.Due(t) {
 		return
+	}
+	ir.PlantEitherUnowned = true
+	err := compile(either, printed)
+	ir.PlantEitherUnowned = false
+	if err != nil {
+		t.Errorf("under PlantEitherUnowned one object's or anyone's is refused still: %v", err)
 	}
 	ir.PlantElementUnowned = true
 	defer func() { ir.PlantElementUnowned = false }()

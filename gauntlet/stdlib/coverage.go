@@ -34,12 +34,25 @@ import (
 	"strings"
 
 	"github.com/hamzamez/oroboros/core"
+	"github.com/hamzamez/oroboros/emit"
 )
 
-// The packages targets/go has a file for. `math/big` is not one: bigint.oro
-// declares the rung above the word, not the package.
-var pkgs = []string{"bufio", "bytes", "flag", "crypto/aes", "crypto/cipher", "index/suffixarray", "encoding/pem", "image/draw", "container/ring", "container/list", "net/netip", "archive/zip", "uuid", "mime/multipart", "image/color/palette", "crypto/mlkem", "crypto/elliptic", "crypto/ecdsa", "crypto", "crypto/rsa", "archive/tar", "crypto/ed25519", "crypto/ecdh", "crypto/hkdf", "math/big", "crypto/des", "mime/quotedprintable", "crypto/rc4", "image/gif", "image/jpeg", "go/version", "text/template", "net/textproto", "crypto/pbkdf2", "net/mail", "crypto/hmac", "crypto/rand", "crypto/md5", "crypto/sha1", "crypto/sha256", "crypto/sha3", "crypto/sha512", "crypto/subtle", "encoding/ascii85", "encoding/base32", "encoding/base64", "encoding/binary", "encoding/hex", "fmt", "io/fs", "hash", "hash/adler32", "hash/crc32", "hash/crc64", "hash/fnv", "hash/maphash", "io", "math/bits", "html", "os", "path", "path/filepath", "regexp", "sort", "math/rand/v2", "encoding/csv", "text/tabwriter", "errors", "net/url", "encoding/json", "mime", "math", "compress/flate", "compress/gzip", "compress/zlib", "compress/lzw", "compress/bzip2", "log", "os/exec", "os/user",
-	"strconv", "strings", "time", "unicode", "unicode/utf16", "unicode/utf8", "image", "image/color", "image/png"}
+// The packages targets/go has a file for, read off the files: a list kept by hand had missed 89 (stdmerge-2026-12-22). A file that is no
+// package of Go's, the language's own bigint or lang, is in no manifest and counts nothing.
+var pkgs = func() []string {
+	var out []string
+	err := filepath.WalkDir(filepath.Join("targets", "go"), func(p string, d os.DirEntry, err error) error {
+		if err == nil && !d.IsDir() && strings.HasSuffix(p, ".oro") {
+			rel, _ := filepath.Rel(filepath.Join("targets", "go"), p)
+			out = append(out, strings.TrimSuffix(filepath.ToSlash(rel), ".oro"))
+		}
+		return err
+	})
+	if err != nil {
+		fail(err)
+	}
+	return out
+}()
 
 // The causes, each with what stops it. The letter orders the report.
 var causeText = map[string]string{
@@ -140,6 +153,7 @@ func main() {
 	}
 	api := manifest(strings.TrimSpace(string(goroot)))
 	have := declared("targets/go")
+	loaded(have)
 
 	type row struct {
 		n     name
@@ -175,7 +189,7 @@ func main() {
 	}
 
 	fmt.Printf("%-16s %6s %9s %6s\n", "package", "names", "declared", "")
-	all, dec := 0, 0
+	all, dec, packages := 0, 0, 0
 	for _, p := range pkgs {
 		n, d := 0, 0
 		for _, r := range rows {
@@ -186,10 +200,15 @@ func main() {
 				}
 			}
 		}
+		if n == 0 {
+			continue // no package of Go's
+		}
+		packages++
 		all += n
 		dec += d
 		fmt.Printf("%-16s %6d %9d %5.0f%%\n", p, n, d, 100*float64(d)/float64(n))
 	}
+	fmt.Printf("%d packages\n", packages)
 	fmt.Printf("%-16s %6d %9d %5.1f%%\n\nthe missing %d, by cause:\n", "all", all, dec, 100*float64(dec)/float64(all), all-dec)
 	count := map[string]int{}
 	for _, r := range rows {
@@ -360,6 +379,34 @@ func declared(dir string) map[string]map[string]bool {
 	return have
 }
 
+// loaded adds what a file has by `include` and not by a header of its own: every name of the target as the compiler loads it.
+func loaded(have map[string]map[string]bool) {
+	tg, err := emit.LoadTarget(filepath.Join("targets", "go"))
+	if err != nil {
+		fail(err)
+	}
+	put := func(n string) {
+		if d, ok := emit.DeclaredName(n); ok {
+			n = d
+		}
+		if i := strings.LastIndex(n, "."); i > 0 && strings.HasPrefix(n, "go/") && !strings.Contains(n, "#") {
+			if have[n[:i]] == nil {
+				have[n[:i]] = map[string]bool{}
+			}
+			have[n[:i]][n[i+1:]] = true
+		}
+	}
+	for n := range tg.Prims.All() {
+		put(n)
+	}
+	for n := range tg.Types {
+		put(n)
+	}
+	for n := range tg.Aliases {
+		put(n)
+	}
+}
+
 func isDeclared(have map[string]map[string]bool, n name) bool {
 	path, member := "go/"+n.pkg, n.key
 	if i := strings.IndexByte(n.key, '.'); i >= 0 {
@@ -367,6 +414,7 @@ func isDeclared(have map[string]map[string]bool, n name) bool {
 	}
 	family := regexp.MustCompile(`^` + regexp.QuoteMeta(member) + `[0-9]$`)
 	for d := range have[path] {
+		d = strings.ReplaceAll(d, "-", "_") // the core spells Go's IMAGE_FILE_DLL with hyphens
 		if d == member || family.MatchString(d) {
 			return true
 		}

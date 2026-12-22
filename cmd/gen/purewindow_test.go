@@ -58,3 +58,38 @@ func TestATableReadOfAnObjectIsAWindow(t *testing.T) {
 		}
 	}
 }
+
+// THE PROGRAM IT WAS FOUND BY: a file's declarations asked, the file's exported ones kept, and the first of the list read. Go's FileExports writes the
+// very table Decls answers, so ds[0] was another declaration.
+func TestAFilesDeclarationsAreReadBeforeItIsFiltered(t *testing.T) {
+	text := func(between, after string) string {
+		return `use go
+use go/fmt
+use go/go/ast
+use go/go/ast/File
+use go/go/parser
+use go/go/token
+export fn main() {
+    (f, e) = parser.ParseFile(token.NewFileSet(), "a.go", "package p\nfunc a() {}\nfunc B() {}\n", 0)
+    ignore(e)
+    case f {
+        'some(f) -> {
+            ds = File.Decls(f)
+            ` + between + `
+            first = len(ds) > 0 && (case go.as(ast.Decl, ast.FuncDecl)(ds[0]) { 'some(d) -> { ignore(d); true }; 'none -> false })
+            ` + after + `
+            ignore(fmt.Println(first))
+        }
+        'none -> ()
+    }
+}
+`
+	}
+	const change = "ignore(ast.FileExports(f))"
+	if _, err := genTree(t, map[string]string{"p.oro": text("", change)}); err != nil {
+		t.Errorf("read before the change: %v", err)
+	}
+	if _, err := genTree(t, map[string]string{"p.oro": text(change, "")}); err == nil || !strings.Contains(err.Error(), "is a window into the host's memory") {
+		t.Errorf("read after the change: want the window's refusal, got %v", err)
+	}
+}

@@ -51,7 +51,7 @@ module go/math/rand/v2 {
     pub fn Uint32() (0..2^32-1) { host expr "rand.Uint32()" import "math/rand/v2" }
     pub fn Uint() (0..2^64-1) { host expr "rand.Uint()" import "math/rand/v2" }
     pub fn Float64() (F64) { host expr "rand.Float64()" import "math/rand/v2" }
-    pub fn Float32() (F64) { host expr "rand.Float32()" import "math/rand/v2" }
+    pub fn Float32() (F64) { host expr "float64(rand.Float32())" import "math/rand/v2" }
     pub fn NormFloat64() (F64) { host expr "rand.NormFloat64()" import "math/rand/v2" }
     pub fn ExpFloat64() (F64) { host expr "rand.ExpFloat64()" import "math/rand/v2" }
     pub fn Perm(n ∈ Word) (r ∈ Array(Word)) where n >= 0 ensure len(r) == n && r ↦ _ { host expr "rand.Perm(${n})" import "math/rand/v2" }
@@ -92,7 +92,7 @@ module go/math/rand/v2 {
         pub fn Uint32(self ∈ Rand) (0..2^32-1) { host expr "${self}.Uint32()" import "math/rand/v2" }
         pub fn Uint(self ∈ Rand) (0..2^64-1) { host expr "${self}.Uint()" import "math/rand/v2" }
         pub fn Float64(self ∈ Rand) (F64) { host expr "${self}.Float64()" import "math/rand/v2" }
-        pub fn Float32(self ∈ Rand) (F64) { host expr "${self}.Float32()" import "math/rand/v2" }
+        pub fn Float32(self ∈ Rand) (F64) { host expr "float64(${self}.Float32())" import "math/rand/v2" }
         pub fn NormFloat64(self ∈ Rand) (F64) { host expr "${self}.NormFloat64()" import "math/rand/v2" }
         pub fn ExpFloat64(self ∈ Rand) (F64) { host expr "${self}.ExpFloat64()" import "math/rand/v2" }
         pub fn Perm(self ∈ Rand, n ∈ Word) (r ∈ Array(Word)) where n >= 0 ensure len(r) == n && r ↦ _ {

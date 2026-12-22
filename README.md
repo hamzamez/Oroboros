@@ -122,8 +122,8 @@ rejected and why.
 | | how | the numbers |
 |---|---|---|
 | **as fast as hand-written code** | seven benchmark programs against hand-written Go, JavaScript, Java, and C compiled by the same compiler, each the same algorithm | generated over hand-written: **1.001** on Go, **0.965** on JavaScript, **1.012** on Java, **0.978** on Windows ([gauntlet-2026-11-16](gauntlet/results/gauntlet-2026-11-16.md)); word frequency on Windows in the language's own map **1.08×**, the generic tally **0.98×** ([zerofill](gauntlet/results/zerofill-2026-12-07.md)) |
-| **no integer silently overflows** | an interval analysis against each platform's word; unproven means held as the integer itself, reported, or refused | **8,097 of 8,099** integer operations in the corpus proven, each counted once where the program writes it; the two left are a host map's count |
-| **loops stop** | size-change termination | **1,638 of 1,672** loops proven, each once; the rest read input, count through numbers past the word, or shrink a range from both ends, in ways the check does not see |
+| **no integer silently overflows** | an interval analysis against each platform's word; unproven means held as the integer itself, reported, or refused | **8,432 of 8,434** integer operations in the corpus proven, each counted once where the program writes it; the two left are a host map's count |
+| **loops stop** | size-change termination | **1,765 of 1,812** loops proven, each once; the rest read input, count through numbers past the word, or shrink a range from both ends, in ways the check does not see |
 | **every platform agrees** | 112 test programs built and run on every platform that accepts them, each required to print the same, correct answer | [gauntlet/differential/](gauntlet/differential/) |
 | **each rule is tested broken** | a fault is planted in every rule that decides what is legal, and its test must fail | over 600 faults, each named in the result that planted it in in [gauntlet/results/](gauntlet/results/) |
 | **nothing drifts by accident** | every emitted file, proof count and error message, on five platform targets, compared with a committed baseline | `go run ./cmd/check` |
@@ -138,8 +138,8 @@ list of functions:
 | Win32 | 91.2% | 35.4%, and 30.4% callable *and* linkable; up to 46.2% as structs are declared ([hostpin](gauntlet/results/hostpin-2026-12-01.md)) |
 
 "Declarable" is not "supported". A Go package is supported when every function a program needs is
-declared by hand, with its preconditions, and checked against the package's source: 2,120 of the
-3,121 names in 89 packages so far ([golibflag](gauntlet/results/golibflag-2026-12-17.md)). On Windows,
+declared by hand, with its preconditions, and checked against the package's source: 7,365 of the
+9,134 names in 161 packages so far ([stdmerge](gauntlet/results/stdmerge-2026-12-22.md)). On Windows,
 126 declarations in 19 header modules are written as Microsoft's headers write them and checked
 against the SDK's prototypes.
 
@@ -159,7 +159,7 @@ against the SDK's prototypes.
 
 ## Current work
 
-*Updated 2026-12-22.* [docs/assessment-2026-12-22.md](docs/assessment-2026-12-22.md) scored the last plan and set this one. Each
+*Updated 2026-12-22.* [docs/assessment-2026-12-22b.md](docs/assessment-2026-12-22b.md) scored the last round and set this plan. Each
 earlier plan, and how it ended, is in the assessments in [docs/](docs/). The order is the algebra's dependence: a wrong answer first,
 and a program first among the rest.
 
@@ -269,6 +269,10 @@ Done in the plan that ended: the slowest of the compiler's tests made shorter, e
 for each ([twoways](gauntlet/results/twoways-2026-12-22.md)); what a definition promises, known where a claim applies it ([defpromise](gauntlet/results/defpromise-2026-12-22.md)); a failure kept in a variable, a pair or a table, which has to be looked at
 ([heldfailure](gauntlet/results/heldfailure-2026-12-22.md)); a table's rule that prints, once and in order ([ruleeffect](gauntlet/results/ruleeffect-2026-12-22.md)); and the clipboard on Windows: memory lent until a named call, built: `paste` prints the clipboard's text, and a lock read after it is given up, or never given up, is refused ([lock](gauntlet/results/lock-2026-12-22.md)). Sets
 defined by induction, such as a list held in a table, were researched ([induction-research](docs/induction-research.md)) and are not taken up.
+
+Most of Go's standard library is declared, 161 packages, by eight workers at once, each package with a program compared with the same program in Go: a TLS client and server, a certificate maker, Go's own
+documentation and type checker, a web server, a reader of executables. It found six wrong answers of the compiler, all fixed, four of them one mistake: a fact about an object kept after the object changed
+([stdmerge](gauntlet/results/stdmerge-2026-12-22.md)). What is not declared is mostly a function the host keeps after the call, which the language has no way to give yet.
 
 ## Try it
 

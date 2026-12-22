@@ -38,15 +38,12 @@ import (
 // and does not share: it may be used past the window's end, given to any call,
 // and put in a table of the program's own, which is the copy a refusal asks
 // for. What a call answers of it, a table, is the host's memory again. But the
-// handle is a way to the owner, whose memory it was found in: a call given it,
+// handle is a part of the owner, whose memory it was found in (tableOwners): a call given it,
 // or what is made of it, ends the window as a call given the owner does.
 
 // PlantPureAnswerShared reads a pure call's answer as sharing its arguments' memory even where the declaration claims it
 // new (TestAPureCallsNewAnswerIsNoWindow).
 var PlantPureAnswerShared bool
-
-// PlantHandleEndsNothing forgets that a handle read out of a window leads to its owner (TestAHandleOfAWindowIsAValue).
-var PlantHandleEndsNothing bool
 
 // PlantPiForgetsItsWindow asks a window's end of each π alone, from its arm on, as before (TestAWindowEnds).
 var PlantPiForgetsItsWindow bool
@@ -391,17 +388,17 @@ func (w *winCtx) exits(r *Region, on func(*Region)) {
 // new.
 var PlantWindowNotShared, PlantWindowBackEdge, PlantWindowOwnerKept, PlantWindowOwnerNew bool
 
-// tableOwners is the objects a table's elements are parts of: those the calls that answered it were given, whichever of its sources it is, round a
-// loop or out of a join; none where a source is something else, whose elements may be anyone's.
-func (w *winCtx) tableOwners(t V, from map[V][]V) []V {
-	var out []V
+// tableOwners is the objects a table's elements may be parts of: those the calls that answered it were given, whichever of its sources it is, round
+// a loop or out of a join; and whether that is every source, since of another its elements may be anyone's.
+func (w *winCtx) tableOwners(t V, from map[V][]V) (out []V, every bool) {
+	every = true
 	seen, todo := map[V]bool{t: true}, []V{t}
 	for len(todo) > 0 {
 		x := todo[0]
 		todo = todo[1:]
 		if len(from[x]) == 0 {
 			if len(w.askedOf[x]) == 0 {
-				return nil
+				every = false
 			}
 			out = append(out, w.askedOf[x]...)
 		}
@@ -412,7 +409,7 @@ func (w *winCtx) tableOwners(t V, from map[V][]V) []V {
 			}
 		}
 	}
-	return out
+	return out, every
 }
 
 // owned closes what is not the function's own under an object's names, a
@@ -435,13 +432,19 @@ func (w *winCtx) owned() {
 				from[b] = append(from[b], a)
 			}
 		}
+		// joined to each it may be a part of, so a call given it ends what is read of that one; and the component's own only where there is no other
 		w.tableOf = map[V][]V{}
+		of := map[V][]V{}
 		for v := range w.elem {
 			t := w.elemOf[v]
-			if _, ok := w.tableOf[t]; !ok {
-				w.tableOf[t] = w.tableOwners(t, from)
+			if _, ok := of[t]; !ok {
+				ms, every := w.tableOwners(t, from)
+				of[t] = ms
+				if every || PlantEitherUnowned {
+					w.tableOf[t] = ms
+				}
 			}
-			for _, m := range w.tableOf[t] {
+			for _, m := range of[t] {
 				w.join(m, v)
 			}
 		}
@@ -568,9 +571,9 @@ func (w *winCtx) close(vs map[V]bool) map[V]bool {
 	return out
 }
 
-// members are the values that may share the window v's memory, and the handles read out of it with what holds one.
-func (w *winCtx) members(v V) (shares, holds map[V]bool) {
-	shares, holds = map[V]bool{v: true}, map[V]bool{}
+// members are the values that may share the window v's memory. A handle read out of it is followed, and is none of them: a table asked of it is.
+func (w *winCtx) members(v V) map[V]bool {
+	shares, holds := map[V]bool{v: true}, map[V]bool{}
 	type at struct {
 		v    V
 		held bool
@@ -599,30 +602,7 @@ func (w *winCtx) members(v V) (shares, holds map[V]bool) {
 			to(y, x.held && w.object(y))
 		}
 	}
-	return shares, holds
-}
-
-// reach adds to the window's owners the handles read out of it, and answers nil where one has gone where any call finds it.
-func (w *winCtx) reach(owners, holds map[V]bool) map[V]bool {
-	if owners == nil || PlantHandleEndsNothing {
-		return owners
-	}
-	hs := map[V]bool{}
-	for h := range holds {
-		if w.object(h) {
-			hs[h] = true
-		}
-	}
-	out := w.close(hs)
-	for h := range out {
-		if w.away[h] {
-			return nil
-		}
-	}
-	for o := range owners {
-		out[o] = true
-	}
-	return out
+	return shares
 }
 
 // owners are the names of the objects a window's call was given, nil where one is
@@ -758,6 +738,9 @@ var PlantGivenBackIsKept bool
 // PlantElementUnowned leaves an element out of the component of the object its table was asked of, so it is anyone's unless a member was asked too (TestAnElementIsItsTablesOwners).
 var PlantElementUnowned bool
 
+// PlantEitherUnowned takes an element of one object's table or of anyone's for the object's own (TestAnElementIsItsTablesOwners).
+var PlantEitherUnowned bool
+
 // PlantPureNewAnyones takes what a pure call claims new for one another name may have, so every call may change it, as before
 // (TestAPureCallsNewObjectIsItsCallers).
 var PlantPureNewAnyones bool
@@ -766,14 +749,14 @@ var PlantPureNewAnyones bool
 var PlantCrashEndsAWindow bool
 
 func (w *winCtx) check(v V) error {
-	members, holds := w.members(v)
+	members := w.members(v)
 	var ms []V
 	for m := range members {
 		ms = append(ms, m)
 	}
 	sort.Slice(ms, func(i, j int) bool { return ms[i] < ms[j] })
 	made := stmtAt(w.c.def[v])
-	owners := w.reach(w.owners(made), holds)
+	owners := w.owners(made)
 	const is = "is a window into the host's memory"
 	var left error
 	w.exits(w.f.Body, func(r *Region) {

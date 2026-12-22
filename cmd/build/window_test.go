@@ -154,7 +154,7 @@ export fn main() {
 
 // A HANDLE READ OUT OF A WINDOW IS A VALUE (ADR 0191, ir/window.go): the archive's table of entries is the host's, an entry is one wherever it is kept, and opening one is a call that
 // leads back to the archive. So the table is not read after it, and its copy is, which the rule before refused too: a handle was read as the table's memory. The fault forgets the way
-// back, and a read after the call is taken.
+// back, that an element is a part of its table's owner, and a read after the call is taken.
 func TestAHandleOfAWindowIsAValue(t *testing.T) {
 	prog := func(table, body string) string {
 		return `use go/archive/zip
@@ -183,6 +183,9 @@ export fn main() {
 	const all = `fmt.Println(loop i = 0, n = 0 { i >= len(es) -> n; else -> again(i + 1, n + opens(es[i])) })`
 	const held = `if len(es) == 2 { e = es[1]; k = opens(e); fmt.Println(k, Entry.Name(e)) }`
 	const late = `if len(es) == 2 { k = opens(es[0]); fmt.Println(k, Entry.Name(es[1])) }`
+	// the handle out of a copy of the table: no element of the archive's own table, and still a way to the archive
+	const through = `hs = alloc(es)
+ if len(hs) == 2 && len(es) == 2 { k = opens(hs[0]); fmt.Println(k, Entry.Name(es[1])) }`
 	for _, c := range []struct{ name, table, body, want string }{
 		{"each entry opened, of a copy", "alloc(Archive.File(a))", all, "2"},
 		{"an entry kept past the call", "Archive.File(a)", held, "1 two"},
@@ -192,15 +195,15 @@ export fn main() {
 			t.Errorf("%s: %q, %v; want %q", c.name, out, err, c.want)
 		}
 	}
-	for _, body := range []string{all, late} {
+	for _, body := range []string{all, late, through} {
 		if _, err := buildOnly(t, prog("Archive.File(a)", body), "go"); err == nil || !strings.Contains(err.Error(), "read after `go/archive/zip/File`.Open") {
 			t.Errorf("the archive's table read after an entry is opened: %v", err)
 		}
 	}
 	if planted.Due(t) {
-		ir.PlantHandleEndsNothing = true
-		_, err := buildOnly(t, prog("Archive.File(a)", late), "go")
-		ir.PlantHandleEndsNothing = false
+		ir.PlantElementUnowned, ir.PlantOwnerGraphUnbuilt = true, true
+		_, err := buildOnly(t, prog("Archive.File(a)", through), "go")
+		ir.PlantElementUnowned, ir.PlantOwnerGraphUnbuilt = false, false
 		if err != nil {
 			t.Errorf("with the way back forgotten, the late read is to be taken: %v", err)
 		}

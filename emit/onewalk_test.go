@@ -2,6 +2,8 @@ package emit
 
 import (
 	"slices"
+	"sort"
+	"strings"
 	"testing"
 )
 
@@ -22,6 +24,23 @@ func TestALoadWalksTheLibraryOnce(t *testing.T) {
 	if n := LibraryWalks.Load() - was; n != 1 {
 		t.Errorf("want one walk, got %d", n)
 	}
+}
+
+// namesUnder is every declaration of one module, in a total order, by a scan of every name.
+func namesUnder(tg *Target, mod string) []string {
+	var out []string
+	for n := range tg.Prims.All() {
+		// A fallible declaration's raw call is the host's method, under the name
+		// it was declared with (retract.go).
+		if d, ok := DeclaredName(n); ok {
+			n = d
+		}
+		if strings.HasPrefix(n, mod+".") && !strings.Contains(n[len(mod)+1:], ".") {
+			out = append(out, n)
+		}
+	}
+	sort.Strings(out)
+	return out
 }
 
 // TestNamesByModuleIsNamesUnder: the one pass gives what the scan of each module gave, on every module of every target.

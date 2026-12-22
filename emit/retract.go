@@ -35,6 +35,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strings"
 
@@ -123,6 +124,14 @@ func (tg *Target) retractions() error {
 			return fmt.Errorf("%s: %w", q, err)
 		}
 	}
+	// ONCE, when each is done: at each, every name of the target was walked and sorted for each fallible one, a third of the load of Go's
+	// library (stdmerge-2026-12-22)
+	gone := map[string]bool{}
+	for _, q := range names {
+		gone[q] = true
+	}
+	tg.Names = slices.DeleteFunc(tg.Names, func(n string) bool { return gone[n] })
+	sort.Strings(tg.Names)
 	return nil
 }
 
@@ -218,7 +227,7 @@ func (tg *Target) retract(q string) error {
 	}
 	tg.DeletePrim(q)
 	tg.SetPrim(raw.Name, raw)
-	tg.Names = replaceName(tg.Names, q, raw.Name)
+	tg.Names = append(tg.Names, raw.Name) // q's own name leaves with the others', after the last (retractions)
 	// THE DECLARATION'S NICHE (ADR 0146 item 4): Win32's failure is each
 	// function's sentinel, n_f, so the retraction r_f tests the host value
 	// against it, NULL or all ones, by the LLVM layer's own test of that
@@ -248,7 +257,6 @@ func (tg *Target) retract(q string) error {
 			return err
 		}
 	}
-	sort.Strings(tg.Names)
 	// THE DEFINITION: NAME applies r to the raw call's values.
 	params := make([]string, len(p.Args))
 	for i := range params {
@@ -422,16 +430,6 @@ func spelled(name string) string {
 		return d
 	}
 	return name
-}
-
-func replaceName(names []string, from, to string) []string {
-	out := names[:0]
-	for _, n := range names {
-		if n != from {
-			out = append(out, n)
-		}
-	}
-	return append(out, to)
 }
 
 // resolve maps every type in the shape.

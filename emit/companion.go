@@ -63,6 +63,8 @@ func (tg *Target) expandCompanions() error {
 		mods = append(mods, m)
 	}
 	sort.Strings(mods) // a total order: the emitter is a function of its input
+	// each module's names, walked once and kept as names are added: a companion is whole before one that includes it reads it
+	under := namesByModule(tg)
 	done := map[string]bool{}
 	var expand func(mod string, path []string) error
 	expand = func(mod string, path []string) error {
@@ -92,7 +94,8 @@ func (tg *Target) expandCompanions() error {
 			// THE DECLARATIONS, with the receiver retyped. A method of `Writer`
 			// applies to a `WriteCloser` because a WriteCloser IS one, and the
 			// host's own call syntax is the template either way.
-			for _, name := range namesUnder(tg, inc) {
+			sort.Strings(under[inc])
+			for _, name := range under[inc] {
 				local := name[len(inc)+1:]
 				into := mod + "." + local
 				if _, have := tg.Prims.Get(into); have {
@@ -108,6 +111,7 @@ func (tg *Target) expandCompanions() error {
 				}
 				tg.SetPrim(into, p)
 				tg.Names = append(tg.Names, into)
+				under[mod] = append(under[mod], into)
 			}
 			// AND THE EDGE, derived: methods(I) ⊆ methods(T) is what `T ≤ I` says.
 			if tg.Implements == nil {
@@ -126,23 +130,6 @@ func (tg *Target) expandCompanions() error {
 		}
 	}
 	return nil
-}
-
-// namesUnder is every declaration of one module, in a total order.
-func namesUnder(tg *Target, mod string) []string {
-	var out []string
-	for n := range tg.Prims.All() {
-		// A fallible declaration's raw call is the host's method, under the name
-		// it was declared with (retract.go).
-		if d, ok := DeclaredName(n); ok {
-			n = d
-		}
-		if strings.HasPrefix(n, mod+".") && !strings.Contains(n[len(mod)+1:], ".") {
-			out = append(out, n)
-		}
-	}
-	sort.Strings(out)
-	return out
 }
 
 // namesByModule is namesUnder of every module, in one pass over the target's names: a check that asks an interface's for each edge scanned

@@ -161,7 +161,7 @@ func TestEveryTemplateIsGos(t *testing.T) {
 	}
 	write("go.mod", "module templates\n\ngo 1.27\n")
 	write("used.go", "package templates\n\nfunc used(...any) {}\n")
-	n, names := 0, map[string]string{}
+	n, unwritten, names := 0, 0, map[string]string{}
 	var keys []string
 	prims := map[string]emit.Prim{}
 	for k, p := range tg.Prims.All() {
@@ -178,11 +178,12 @@ func TestEveryTemplateIsGos(t *testing.T) {
 		} else if strings.Contains(k, "#") {
 			continue // a variant the compiler derives
 		}
-		mine := false
-		for _, g := range filesPackages {
-			mine = mine || strings.HasPrefix(name, g+".") || regexp.MustCompile(`^`+g+`/[A-Z]\w*\.`).MatchString(name)
-		}
+		mine := strings.HasPrefix(name, "go/")
 		if !mine || p.Spec || p.Form == "" {
+			continue
+		}
+		if filesUnwritten(p) {
+			unwritten++
 			continue
 		}
 		file := fmt.Sprintf("t%d.go", n)
@@ -190,8 +191,8 @@ func TestEveryTemplateIsGos(t *testing.T) {
 		write(file, filesTemplateFile(n, p, tg))
 		n++
 	}
-	if n < 60 {
-		t.Fatalf("%d templates: the check reads nothing", n)
+	if n < 7000 || unwritten > 60 {
+		t.Fatalf("%d templates, and %d left out: the check reads too little", n, unwritten)
 	}
 	build := func() string {
 		cmd := exec.Command("go", "build", "-gcflags=-e", "./...")
@@ -206,10 +207,32 @@ func TestEveryTemplateIsGos(t *testing.T) {
 	p := prims["go/flag.Int64"]
 	p.Form = strings.Replace(p.Form, "int64(%s)", "%s", 1)
 	write("planted.go", filesTemplateFile(n, p, tg))
-	if out := build(); !strings.Contains(out, "planted.go") {
+	write("planted2.go", strings.Replace(filesTemplateFile(n+1, prims["go/math.Float32frombits"], tg), "float64(math", "(math", 1))
+	if out := build(); !strings.Contains(out, "planted.go") || !strings.Contains(out, "planted2.go") {
 		t.Errorf("planted: a template with its conversion left out was accepted: %q", out)
 	}
 }
+
+// filesUnwritten: a parameter over a type parameter, a set at its arguments or a map, whose Go type this file does not write.
+func filesUnwritten(p emit.Prim) bool {
+	for _, a := range p.Args {
+		if !strings.HasPrefix(a, "callback ") && (strings.Contains(a, "(") || strings.HasPrefix(a, "map ") || strings.HasPrefix(a, "Map")) {
+			return true
+		}
+	}
+	return len(p.Static) > 0
+}
+
+// filesPackageName is the name a package is used by: its path's last part, and a version's is the part before it.
+func filesPackageName(path string) string {
+	if base := pathBase(path); base != "v2" {
+		return base
+	}
+	return pathBase(strings.TrimSuffix(path, "/v2"))
+}
+
+// filesPath is a package of Go's in a set's name.
+var filesPath = regexp.MustCompile(`\bgo/([\w/]+)\.`)
 
 // filesTemplateFile is a Go file whose one function's body is p's template, over parameters of the types p's sets are held as.
 func filesTemplateFile(n int, p emit.Prim, tg *emit.Target) string {
@@ -218,7 +241,7 @@ func filesTemplateFile(n int, p emit.Prim, tg *emit.Target) string {
 	paths := map[string]string{}
 	for ty := range tg.Types { // a host type may be spelled with another package's name, `*time.Duration`
 		if j := strings.LastIndex(ty, "."); j > 0 && strings.HasPrefix(ty, "go/") {
-			paths[pathBase(ty[:j])] = strings.TrimPrefix(ty[:j], "go/")
+			paths[filesPackageName(ty[:j])] = strings.TrimPrefix(ty[:j], "go/")
 		}
 	}
 	for i, a := range p.Args {
@@ -226,22 +249,24 @@ func filesTemplateFile(n int, p emit.Prim, tg *emit.Target) string {
 			holes = append(holes, "nil")
 			continue
 		}
-		for _, w := range strings.Fields(a) {
-			if j := strings.LastIndex(w, "."); j > 0 && strings.HasPrefix(w, "go/") {
-				paths[pathBase(w[:j])] = strings.TrimPrefix(w[:j], "go/")
-			}
+		for _, m := range filesPath.FindAllStringSubmatch(a, -1) { // a set at its arguments names one in each
+			paths[filesPackageName(m[1])] = m[1]
 		}
 		x := fmt.Sprintf("x%d", i)
 		params, holes = append(params, x+" "+filesGoTypeOf(a, tg)), append(holes, x)
 	}
 	for _, i := range append([]string{p.Import}, p.Externs...) {
 		if i != "" {
-			paths[pathBase(i)] = i
+			paths[filesPackageName(i)] = i
 		}
 	}
 	body := fmt.Sprintf(p.Form, holes...)
 	if p.Kind != "stmt" {
-		body = "used(" + body + ")" // of any number of results
+		if p.Result == "f64" { // a float32 is used as one and refused beside a float64: its template widens it
+			body = "var r float64 = " + body + "\n\tused(r)"
+		} else {
+			body = "used(" + body + ")" // of any number of results
+		}
 	}
 	text := fmt.Sprintf("func f%d(%s) {\n\t%s\n}\n", n, strings.Join(params, ", "), body)
 	head := "package templates\n\n"

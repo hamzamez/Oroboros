@@ -1,0 +1,74 @@
+// tarls [FILE]: WHAT A TAR ARCHIVE HAS, an entry a line, as `ls -l` would say it: its mode, its owners, its size or its device's two numbers, its time, its name and what it links to.
+// FILE, or standard input; one that begins as a gzip does is read through one. Then a line of the count and the sum of the regular files' sizes.
+//
+// A PROGRAM THAT NEEDS A PACKAGE: Go's archive/tar (targets/go). An archive is a word of entries and Next its uncons, so the listing is a fold, and nothing of a content is kept: Next passes
+// over it. A sum of sizes each below 2⁶³ is an integer of any size.
+//
+// Status 0, 1 where the archive breaks off or is none, said after what was read of it, 2 where there is nothing to read.
+use go
+use go/os as gos
+use go/os/File
+use go/io
+use go/io/fs/FileInfo as Info
+use go/io/fs/FileMode as Mode
+use go/archive/tar
+use go/archive/tar/Header
+use go/archive/tar/Reader as Tar
+use go/bufio
+use go/bufio/Reader as In
+use go/bufio/Writer as Out
+use go/compress/gzip
+use go/errors
+use go/time/Time
+use go/fmt
+use result
+
+fn say(what, e) { ignore(fmt.Fprintln(gos.Stderr(), "tarls:", what, e)) }
+
+fn owner(name, id) (String) { if go.`==`(name, "") { decimal(id) } else { go.text(name) } }
+
+fn line(out, h) {
+    t = Header.Typeflag(h)
+    size = if t == tar.TypeChar || t == tar.TypeBlock { decimal(Header.Devmajor(h)) ++ "," ++ decimal(Header.Devminor(h)) } else { decimal(Header.Size(h)) }
+    to = if t == tar.TypeSymlink { " -> " ++ go.text(Header.Linkname(h)) } else if t == tar.TypeLink { " link to " ++ go.text(Header.Linkname(h)) } else { "" }
+    ignore(fmt.Fprintf(out, "%s %s/%s %10s %s %s%s\n", Mode.String(Info.Mode(Header.FileInfo(h))), owner(Header.Uname(h), Header.Uid(h)), owner(Header.Gname(h), Header.Gid(h)),
+        size, Time.Format(Time.UTC(Header.ModTime(h)), "2006-01-02 15:04"), Header.Name(h), to))
+}
+
+// the entries of a, written: how many, the regular files' sizes and what broke it off
+fn each(a, out) (Nat × Nat × Option(error)) {
+    loop n = 0, sum = 0 {
+        else -> case Tar.Next(a) {
+            result.'err(e) -> (n, sum, if errors.Is(e, io.EOF()) { 'none } else { 'some(e) })
+            result.'ok(h) -> { line(out, h); size = Header.Size(h); again(n + 1, if Header.Typeflag(h) == tar.TypeReg && size > 0 { sum + size } else { sum }) }
+        }
+    }
+}
+
+fn list(r) {
+    a = tar.NewReader(r)
+    out = bufio.NewWriter(gos.Stdout())
+    (n, sum, wrong) = each(a, out)
+    ignore(fmt.Fprintf(out, "%s entries, %s bytes\n", decimal(n), decimal(sum)))
+    shown = Out.Flush(out)
+    case wrong {
+        'some(e) -> { ignore(shown); say("the archive:", e); 1 }
+        'none -> case shown { result.'err(e) -> { say("the output:", e); 1 }; result.'ok(u) -> 0 }
+    }
+}
+
+// r, through a gzip reader where it begins as one
+fn read(r) {
+    b = bufio.NewReader(r)
+    (p, e) = In.Peek(b, 2)
+    zipped = len(p) == 2 && p[0] == 0x1F && p[1] == 0x8B
+    ignore(e)
+    if zipped { case gzip.NewReader(b) { result.'err(e) -> { say("the archive:", e); 1 }; result.'ok(z) -> list(z) } } else { list(b) }
+}
+
+export fn main() {
+    av = gos.Args()
+    gos.Exit(if len(av) > 2 { ignore(fmt.Fprintln(gos.Stderr(), "usage: tarls [FILE]")); 2 } else if len(av) < 2 { read(gos.Stdin()) } else {
+        case gos.Open(av[1]) { result.'err(e) -> { say("the archive:", e); 2 }; result.'ok(f) -> { s = read(f); ignore(File.Close(f)); s } }
+    })
+}

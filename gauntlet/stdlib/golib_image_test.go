@@ -11,6 +11,17 @@ import (
 	"time"
 )
 
+// writesOf adds to the exemptions a hand file's writes of its struct's fields, SetF of each field F of names, spelled as fieldsOf's.
+func writesOf(out map[string]string, names ...string) map[string]string {
+	for _, n := range names {
+		at := strings.LastIndex(n, ".")
+		for _, f := range strings.Fields(n[at+1:]) {
+			out[n[:at+1]+"Set"+f] = "a field's write, x.F = v; the survey generates no assignment"
+		}
+	}
+	return out
+}
+
 // fieldsOf is the exemptions of a hand file whose module declares its struct's fields: each of names is "module.F G H", F, G and H read as methods of the module, which the survey generates
 // none of (it generates the literal). others are the file's own exemptions, each with its reason.
 func fieldsOf(others map[string]string, names ...string) map[string]string {

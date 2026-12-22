@@ -102,6 +102,7 @@ module go/archive/tar {
         pub fn Mode(self ∈ FileInfoNames) (`go/io/fs`.FileMode) pure { host expr "${self}.Mode()" }
         pub fn IsDir(self ∈ FileInfoNames) (Bool) pure { host expr "${self}.IsDir()" }
         pub fn ModTime(self ∈ FileInfoNames) (`go/time`.Time) pure { host expr "${self}.ModTime()" }
+        pub fn Sys(self ∈ FileInfoNames) (go.Value) pure { host expr "${self}.Sys()" }
         pub fn Uname(self ∈ FileInfoNames) (result.Result(bytestring, error)) { host expr "${self}.Uname()" }
         pub fn Gname(self ∈ FileInfoNames) (result.Result(bytestring, error)) { host expr "${self}.Gname()" }
     }

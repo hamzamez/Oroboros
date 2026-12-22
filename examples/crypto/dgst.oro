@@ -1,0 +1,134 @@
+// dgst: A MESSAGE SIGNED OR CHECKED WITH THE KEY A PEM FILE HOLDS, whichever kind it is, as `openssl dgst -sign` and `-verify`.
+//
+//   dgst keygen rsa|ec|ed25519|mldsa PRIV PUB    a new key, PKCS #8 in PRIV and PKIX in PUB, both PEM
+//   dgst sign PRIV < MESSAGE > SIGNATURE         the signature, its bytes as they are
+//   dgst verify PUB SIGNATURE < MESSAGE          "ok" and status 0, "bad" and status 1
+//
+// A PROGRAM THAT NEEDS PACKAGES: Go's crypto, crypto/x509 and four signature schemes (targets/go). THE ALGEBRA: a scheme is a relation
+// V ⊆ PUBLIC × MESSAGE × SIGNATURE with a section, sign : PRIVATE × MESSAGE → SIGNATURE, V(pub(k), m, sign(k, m)). A file's key is an
+// element of the sum of the schemes' keys, and PEM's text its encoding. Signing needs no case of the sum, since every private key is a
+// crypto.Signer: the scheme is in the value. Verifying takes the sum apart, one relation for each scheme, and RSA and ECDSA are of the
+// message's SHA-256 where Ed25519 and ML-DSA are of the message.
+// The status is 2 for a usage it does not know, a file it cannot read and a key it does not have a relation for.
+use go
+use go/os as gos
+use go/io
+use go/fmt
+use go/crypto
+use go/crypto/Hash
+use go/crypto/Signer
+use go/crypto/rand
+use go/crypto/rsa
+use go/crypto/ecdsa
+use go/crypto/ed25519
+use go/crypto/ed25519/Public
+use go/crypto/elliptic
+use go/crypto/mldsa
+use go/crypto/mldsa/Options
+use go/crypto/sha256
+use go/crypto/x509
+use go/encoding/pem
+use go/encoding/pem/Block
+use result
+
+set Bytes = Array(0..255)
+
+fn said(what ∈ String, e) { ignore(fmt.Fprintf(gos.Stderr(), "dgst: %s: %v\n", what, e)); 2 }
+fn wrong(what ∈ String) { ignore(fmt.Fprintln(gos.Stderr(), "dgst: " ++ what)); 2 }
+
+// the first PEM block of the file, its bytes
+fn block(name) {
+    case gos.ReadFile(name) {
+        result.'err(e) -> result.'err(e)
+        result.'ok(text) -> {
+            (b, rest) = pem.Decode(text)
+            case b { 'some(p) -> result.'ok(Block.Bytes(p)); 'none -> result.'err(fmt.Errorf("%s: no PEM block", name)) }
+        }
+    }
+}
+
+// der in a PEM block of its kind, written to name, readable by its owner alone
+fn save(name, kind, der ∈ Bytes) { gos.WriteFile(name, pem.EncodeToMemory(Block.ref(array { der[i] : i ∈ 0..len(der)-1 }, kind)), 384) }
+
+// both of a key's files
+fn keep(k ∈ crypto.Signer, priv, public) {
+    case x509.MarshalPKCS8PrivateKey(k) {
+        result.'err(e) -> said("the private key", e)
+        result.'ok(d) -> case x509.MarshalPKIXPublicKey(Signer.Public(k)) {
+            result.'err(e) -> said("the public key", e)
+            result.'ok(p) -> case save(priv, "PRIVATE KEY", d) {
+                result.'err(e) -> said("the private key's file", e)
+                result.'ok(u) -> case save(public, "PUBLIC KEY", p) { result.'err(e) -> said("the public key's file", e); result.'ok(v) -> 0 }
+            }
+        }
+    }
+}
+
+fn keygen(alg, priv, public) {
+    case {
+        go.`==`(alg, "rsa") -> case rsa.GenerateKey(rand.Reader(), 2048) { result.'ok(k) -> keep(k, priv, public); result.'err(e) -> said("rsa", e) }
+        go.`==`(alg, "ec") -> case ecdsa.GenerateKey(elliptic.P256(), rand.Reader()) { result.'ok(k) -> keep(k, priv, public); result.'err(e) -> said("ec", e) }
+        go.`==`(alg, "ed25519") -> { (p, k, r) = ed25519.GenerateKey(rand.Reader()); case r { result.'err(e) -> said("ed25519", e); result.'ok(u) -> if len(k) == 64 { keep(ed25519.PrivateOf(k), priv, public) } else { wrong("a key of another length") } } }
+        go.`==`(alg, "mldsa") -> case mldsa.GenerateKey(mldsa.MLDSA44()) { result.'ok(k) -> keep(k, priv, public); result.'err(e) -> said("mldsa", e) }
+        else -> wrong("the key is one of rsa, ec, ed25519, mldsa")
+    }
+}
+
+// whether the scheme signs the message itself: Ed25519 and ML-DSA; the others sign a digest of it
+fn whole(p ∈ crypto.PublicKey) (Bool) {
+    case go.as(crypto.PublicKey, ed25519.Public)(p) {
+        'some(k) -> true
+        'none -> case go.as(crypto.PublicKey, mldsa.PublicKey)(p) { 'some(k) -> true; 'none -> false }
+    }
+}
+
+fn sign(k ∈ crypto.Signer, m ∈ Bytes) {
+    opts = if whole(Signer.Public(k)) { crypto.HashOf(0) } else { crypto.HashOf(crypto.SHA256) }
+    case crypto.SignMessage(k, rand.Reader(), m, opts) {
+        result.'err(e) -> said("signing", e)
+        result.'ok(s) -> { (n, r) = io.WriteString(gos.Stdout(), go.string_of_bytes(s)); ignore(n); case r { result.'ok(u) -> 0; result.'err(e) -> said("standard output", e) } }
+    }
+}
+
+fn answer(good ∈ Bool) { if good { ignore(fmt.Println("ok")); 0 } else { ignore(fmt.Println("bad")); 1 } }
+fn holds(r) { case r { result.'ok(u) -> true; result.'err(e) -> false } }
+
+// V's characteristic function, by the key's scheme
+fn verify(p ∈ go.Value, m ∈ Bytes, s ∈ Bytes) {
+    d = sha256.Sum256(m)
+    case go.as(go.Value, rsa.PublicKey)(p) { 'some(k) -> answer(holds(rsa.VerifyPKCS1v15(k, crypto.HashOf(crypto.SHA256), d, s)))
+    'none -> case go.as(go.Value, ecdsa.PublicKey)(p) { 'some(k) -> answer(ecdsa.VerifyASN1(k, d, s))
+    'none -> case go.as(go.Value, ed25519.Public)(p) { 'some(k) -> { b = Public.Bytes(k); answer(len(b) == 32 && ed25519.Verify(b, m, s)) }
+    'none -> case go.as(go.Value, mldsa.PublicKey)(p) { 'some(k) -> answer(holds(mldsa.Verify(k, m, s, Options.new(""))))
+    'none -> wrong("a key of a scheme it does not know") } } } }
+}
+
+fn message() { io.ReadAll(gos.Stdin()) }
+
+export fn main() {
+    av = gos.Args()
+    gos.Exit(case {
+        len(av) == 5 && go.`==`(av[1], "keygen") -> keygen(av[2], av[3], av[4])
+        len(av) == 3 && go.`==`(av[1], "sign") -> case block(av[2]) {
+            result.'err(e) -> said("the key", e)
+            result.'ok(der) -> case x509.ParsePKCS8PrivateKey(der) {
+                result.'err(e) -> said("the key", e)
+                result.'ok(k) -> case go.as(go.Value, crypto.Signer)(k) {
+                    'none -> wrong("the key signs nothing")
+                    'some(s) -> { (m, r) = message(); case r { result.'ok(u) -> sign(s, m); result.'err(e) -> said("standard input", e) } }
+                }
+            }
+        }
+        len(av) == 4 && go.`==`(av[1], "verify") -> case block(av[2]) {
+            result.'err(e) -> said("the key", e)
+            result.'ok(der) -> case x509.ParsePKIXPublicKey(der) {
+                result.'err(e) -> said("the key", e)
+                result.'ok(p) -> case gos.ReadFile(av[3]) {
+                    result.'err(e) -> said("the signature", e)
+                    result.'ok(s) -> { (m, r) = message(); case r { result.'ok(u) -> verify(p, m, s); result.'err(e) -> said("standard input", e) } }
+                }
+            }
+        }
+        else -> { ignore(fmt.Fprintln(gos.Stderr(), "usage: dgst keygen rsa|ec|ed25519|mldsa PRIV PUB | sign PRIV < MESSAGE | verify PUB SIGNATURE < MESSAGE")); 2 }
+    })
+}

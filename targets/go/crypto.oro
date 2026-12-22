@@ -1,22 +1,119 @@
-// crypto, DECLARED BY HAND, in part. Read off src/crypto/crypto.go in the Go 1.27 toolchain.
+// crypto, DECLARED BY HAND. Read off src/crypto/crypto.go in the Go 1.27 toolchain.
 //
-// THE ALGEBRA. A finite set of names for digests, h ↦ the digest's function and the length of its answer. What signs a digest takes
-// the name beside it, so that the signature says which function made it.
+// THE ALGEBRA. A HASH is a name in a finite set, h ↦ the digest's function and the length of its answer: 1..20, 0 being no hash. What signs
+// a digest takes the name beside it, so that the signature says which function made it, and 0 there says the message is given whole.
+// A name's function is in the program only where its package is, which registers it: `available`, what New owes, is that. 20 names no
+// function of a message (FIPS 204's μ), so New is defined at none of its values and Available is false of it.
 //
-// WHAT IS NOT DECLARED: New and Available (the registry: a digest is made by its own package), RegisterHash, the interfaces PublicKey,
-// PrivateKey, Signer, Decrypter and their options, which the host asks a program's own values for.
+// THE INTERFACES are a scheme's key with the scheme inside it:
+//   SIGNER       a private key k with its public one: Public k and Sign(k, digest), V(Public k, digest, Sign(k, digest)) for the scheme's V.
+//                SignMessage(k, m) is Sign(k, h(m)) with h the options' hash, m itself where that is 0;
+//   DECRYPTER    Public k and Decrypt(k, c), Decrypt(k, Encrypt(Public k, m)) = m;
+//   DECAPSULATOR and ENCAPSULATOR, a key encapsulation's two sides, Decapsulate(k, c) = K where (K, c) is what Encapsulator k drew.
+// PublicKey, PrivateKey and DecrypterOpts are Go's `any` by other names: go.as takes one back to a scheme's key.
+//
+// Sign, Decrypt and Encapsulate may read a random source, so none is pure. That none writes or keeps the message it is given is read off
+// the keys of Go's own library, which are all the keys a program here can hold.
+//
+// WHAT IS NOT DECLARED: RegisterHash, which keeps a function of the program's and calls it from New, later (a callback the host keeps).
+// A program's own Signer, a value of its own whose methods the host calls, is not in the language, for this package or any.
 module go/crypto {
+    use result
     pub set Hash = host "crypto.Hash"
+    pub set PublicKey = host "crypto.PublicKey"
+    pub set PrivateKey = host "crypto.PrivateKey"
+    pub set Signer = host "crypto.Signer"
+    pub set MessageSigner = host "crypto.MessageSigner"
+    pub set SignerOpts = host "crypto.SignerOpts"
+    pub set Decrypter = host "crypto.Decrypter"
+    pub set DecrypterOpts = host "crypto.DecrypterOpts"
+    pub set Encapsulator = host "crypto.Encapsulator"
+    pub set Decapsulator = host "crypto.Decapsulator"
+    // a name's number, and whether its function is linked into the program: a package's initialization registers it, and nothing after
+    pub spec number(h ∈ Hash) (0..2^64-1)
+    pub spec available(h ∈ Hash) (Bool)
     // the names' numbers, and a number as the host's type
+    pub MD4 ∈ set { 1 } = host "crypto.MD4" import "crypto"
+    pub MD5 ∈ set { 2 } = host "crypto.MD5" import "crypto"
     pub SHA1 ∈ set { 3 } = host "crypto.SHA1" import "crypto"
     pub SHA224 ∈ set { 4 } = host "crypto.SHA224" import "crypto"
     pub SHA256 ∈ set { 5 } = host "crypto.SHA256" import "crypto"
     pub SHA384 ∈ set { 6 } = host "crypto.SHA384" import "crypto"
     pub SHA512 ∈ set { 7 } = host "crypto.SHA512" import "crypto"
-    pub fn HashOf(n ∈ 1..19) (Hash) pure { host expr "crypto.Hash(${n})" import "crypto" }
+    pub MD5SHA1 ∈ set { 8 } = host "crypto.MD5SHA1" import "crypto"
+    pub RIPEMD160 ∈ set { 9 } = host "crypto.RIPEMD160" import "crypto"
+    pub SHA3_224 ∈ set { 10 } = host "crypto.SHA3_224" import "crypto"
+    pub SHA3_256 ∈ set { 11 } = host "crypto.SHA3_256" import "crypto"
+    pub SHA3_384 ∈ set { 12 } = host "crypto.SHA3_384" import "crypto"
+    pub SHA3_512 ∈ set { 13 } = host "crypto.SHA3_512" import "crypto"
+    pub SHA512_224 ∈ set { 14 } = host "crypto.SHA512_224" import "crypto"
+    pub SHA512_256 ∈ set { 15 } = host "crypto.SHA512_256" import "crypto"
+    pub BLAKE2s_256 ∈ set { 16 } = host "crypto.BLAKE2s_256" import "crypto"
+    pub BLAKE2b_256 ∈ set { 17 } = host "crypto.BLAKE2b_256" import "crypto"
+    pub BLAKE2b_384 ∈ set { 18 } = host "crypto.BLAKE2b_384" import "crypto"
+    pub BLAKE2b_512 ∈ set { 19 } = host "crypto.BLAKE2b_512" import "crypto"
+    pub MLDSAMu ∈ set { 20 } = host "crypto.MLDSAMu" import "crypto"
+    pub fn HashOf(n ∈ 0..20) (h ∈ Hash) pure ensure number(h) == n { host expr "crypto.Hash(${n})" import "crypto" }
+    // m signed: by the key's own SignMessage where it is a MessageSigner, else the options' digest of it, by Sign
+    pub fn SignMessage(signer ∈ Signer, rand ∈ `go/io`.Reader, msg ∈ Array(0..255), opts ∈ SignerOpts) (r ∈ result.Result(Array(0..255), error))
+                ensure msg' == msg && msg' ↦ _ && r ↦ _ {
+        host expr "crypto.SignMessage(${signer}, ${rand}, ${msg}, ${opts})" import "crypto"
+    }
     module Hash {
-        // the length of the digest it names
-        pub fn Size(self ∈ Hash) (0..64) pure { host expr "${self}.Size()" import "crypto" }
+        // the length of the digest it names; 0 names none, and Go panics
+        pub fn Size(self ∈ Hash) (0..64) pure where 1 <= `go/crypto`.number(self) && `go/crypto`.number(self) <= 20 { host expr "${self}.Size()" import "crypto" }
         pub fn String(self ∈ Hash) (bytestring) pure { host expr "${self}.String()" import "crypto" }
+        pub fn Available(self ∈ Hash) (r ∈ Bool) pure ensure r ⇔ `go/crypto`.available(self) { host expr "${self}.Available()" import "crypto" }
+        // a fresh hash; Go panics where the function is not in the program
+        pub fn New(self ∈ Hash) (h ∈ `go/hash`.Hash) where `go/crypto`.available(self) ensure h ↦ _ { host expr "${self}.New()" import "crypto" }
+        // itself: a name of a hash is the simplest of a signer's options
+        pub fn HashFunc(self ∈ Hash) (h ∈ Hash) pure ensure h == self { host expr "${self}.HashFunc()" import "crypto" }
+    }
+    module Signer {
+        use result
+        pub fn Public(self ∈ Signer) (PublicKey) pure { host expr "${self}.Public()" import "crypto" }
+        pub fn Sign(self ∈ Signer, rand ∈ `go/io`.Reader, digest ∈ Array(0..255), opts ∈ SignerOpts) (r ∈ result.Result(Array(0..255), error))
+                ensure digest' == digest && digest' ↦ _ && r ↦ _ {
+            host expr "${self}.Sign(${rand}, ${digest}, ${opts})" import "crypto"
+        }
+    }
+    // a Signer that hashes for itself, Signer's methods and one more
+    module MessageSigner {
+        use result
+        pub fn Public(self ∈ MessageSigner) (PublicKey) pure { host expr "${self}.Public()" import "crypto" }
+        pub fn Sign(self ∈ MessageSigner, rand ∈ `go/io`.Reader, digest ∈ Array(0..255), opts ∈ SignerOpts) (r ∈ result.Result(Array(0..255), error))
+                ensure digest' == digest && digest' ↦ _ && r ↦ _ {
+            host expr "${self}.Sign(${rand}, ${digest}, ${opts})" import "crypto"
+        }
+        pub fn SignMessage(self ∈ MessageSigner, rand ∈ `go/io`.Reader, msg ∈ Array(0..255), opts ∈ SignerOpts) (r ∈ result.Result(Array(0..255), error))
+                ensure msg' == msg && msg' ↦ _ && r ↦ _ {
+            host expr "${self}.SignMessage(${rand}, ${msg}, ${opts})" import "crypto"
+        }
+    }
+    module SignerOpts {
+        pub fn HashFunc(self ∈ SignerOpts) (Hash) pure { host expr "${self}.HashFunc()" import "crypto" }
+    }
+    module Decrypter {
+        use result
+        pub fn Public(self ∈ Decrypter) (PublicKey) pure { host expr "${self}.Public()" import "crypto" }
+        pub fn Decrypt(self ∈ Decrypter, rand ∈ `go/io`.Reader, msg ∈ Array(0..255), opts ∈ DecrypterOpts) (r ∈ result.Result(Array(0..255), error))
+                ensure msg' == msg && msg' ↦ _ && r ↦ _ {
+            host expr "${self}.Decrypt(${rand}, ${msg}, ${opts})" import "crypto"
+        }
+    }
+    module Encapsulator {
+        pub fn Bytes(self ∈ Encapsulator) (r ∈ Array(0..255)) pure ensure r ↦ _ { host expr "${self}.Bytes()" import "crypto" }
+        pub fn Encapsulate(self ∈ Encapsulator) (sharedKey ∈ Array(0..255), ciphertext ∈ Array(0..255)) ensure sharedKey ↦ _ && ciphertext ↦ _ { host expr "${self}.Encapsulate()" import "crypto" }
+    }
+    module Decapsulator {
+        use result
+        pub fn Encapsulator(self ∈ Decapsulator) (Encapsulator) pure { host expr "${self}.Encapsulator()" import "crypto" }
+        pub fn Decapsulate(self ∈ Decapsulator, ciphertext ∈ Array(0..255)) (r ∈ result.Result(Array(0..255), error)) pure ensure ciphertext' ↦ _ && r ↦ _ { host expr "${self}.Decapsulate(${ciphertext})" import "crypto" }
     }
 }
+// the names of Go's `any`: every type of one host value is in each (go.oro's for go.Value)
+axiom Any ⊆ `go/crypto`.PublicKey
+axiom Any ⊆ `go/crypto`.PrivateKey
+axiom Any ⊆ `go/crypto`.DecrypterOpts
+axiom `go/crypto`.Hash ⊆ `go/crypto`.SignerOpts
+axiom `go/crypto`.MessageSigner ⊆ `go/crypto`.Signer

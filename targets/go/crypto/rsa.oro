@@ -1,4 +1,4 @@
-// crypto/rsa, DECLARED BY HAND, in part. Read off src/crypto/rsa (rsa.go, fips.go, pkcs1v15.go) in the Go 1.27 toolchain (RFC 8017).
+// crypto/rsa, DECLARED BY HAND, the whole package. Read off src/crypto/rsa (rsa.go, fips.go, pkcs1v15.go) in the Go 1.27 toolchain (RFC 8017).
 //
 // THE ALGEBRA. n = p·q of two primes, and e, d with e·d ≡ 1 mod lcm(p − 1, q − 1). Then on ℤ/n
 //   x ↦ x^e   is a permutation, and x ↦ x^d its inverse  (Euler's theorem at each prime, and the Chinese remainder theorem),
@@ -10,48 +10,138 @@
 //
 // The Sign and Encrypt that take randomness are impure, SignPKCS1v15 as Go declares it though it reads none; Verify and Decrypt are pure.
 //
-// WHAT IS NOT DECLARED: Equal, Public, PrivateKey.Sign and Decrypt (the crypto package's interfaces), the precomputed values, the
-// several-prime keys (Go deprecates them), DecryptPKCS1v15SessionKey (it writes a key it is given), the options' structs but PSS's.
+// ENCRYPTING pads a message the same way, with bytes drawn, so one message has many ciphertexts:
+//   OAEP           EM = 00 ‖ (seed ⊕ mgf(DB)) ‖ (DB ⊕ mgf(seed)),  DB = h(label) ‖ 0 … 0 01 ‖ m: Decrypt(Encrypt(m, label), label) = m and
+//                  another label's is refused; a message is at most Size − 2·(h's length) − 2 bytes;
+//   PKCS #1 v1.5   refused or not tells what the ciphertext held, and that is enough to decrypt by asking (Bleichenbacher 1998), so Go
+//                  deprecates it; DecryptPKCS1v15SessionKey leaves the key it was given where the padding is wrong, telling nothing.
+//
+// As a crypto.Signer a key signs PSS where the options are a PSSOptions and PKCS #1 v1.5 otherwise; as a crypto.Decrypter it decrypts OAEP
+// or PKCS #1 v1.5 by its options.
+//
+// PRECOMPUTED is d reduced at each prime and q's inverse, by the Chinese remainder theorem a power mod n from two of half the length. Every
+// key the package makes has it. A key of a program's own numbers, `ref`, has none until Precompute, and Validate checks the numbers.
 module go/crypto/rsa {
     use result
-    use go/crypto as c
     pub set PublicKey = host "*rsa.PublicKey"
     pub set PrivateKey = host "*rsa.PrivateKey"
-    pub fn GenerateKey(random ∈ `go/io`.Reader, bits ∈ Word) (result.Result(PrivateKey, error)) { host expr "rsa.GenerateKey(${random}, ${bits})" import "crypto/rsa" }
+    // how many primes a private key has; no call of the package changes them
+    pub spec factors(k ∈ `go/crypto/rsa`.PrivateKey) (0..2^63-1)
+    pub fn GenerateKey(random ∈ `go/io`.Reader, bits ∈ Word) (result.Result(`go/crypto/rsa`.PrivateKey, error)) { host expr "rsa.GenerateKey(${random}, ${bits})" import "crypto/rsa" }
     // the digest's one signature under the key
-    pub fn SignPKCS1v15(random ∈ `go/io`.Reader, priv ∈ PrivateKey, hash ∈ c.Hash, hashed ∈ Array(0..255)) (result.Result(Array(0..255), error)) ensure hashed' == hashed && hashed' ↦ _ {
+    pub fn SignPKCS1v15(random ∈ `go/io`.Reader, priv ∈ `go/crypto/rsa`.PrivateKey, hash ∈ `go/crypto`.Hash, hashed ∈ Array(0..255)) (result.Result(Array(0..255), error)) ensure hashed' == hashed && hashed' ↦ _ {
         host expr "rsa.SignPKCS1v15(${random}, ${priv}, ${hash}, ${hashed})" import "crypto/rsa"
     }
-    pub fn VerifyPKCS1v15(pub_ ∈ PublicKey, hash ∈ c.Hash, hashed ∈ Array(0..255), sig ∈ Array(0..255)) (result.Result((), error)) pure ensure hashed' ↦ _ && sig' ↦ _ {
+    pub fn VerifyPKCS1v15(pub_ ∈ `go/crypto/rsa`.PublicKey, hash ∈ `go/crypto`.Hash, hashed ∈ Array(0..255), sig ∈ Array(0..255)) (result.Result((), error)) pure ensure hashed' ↦ _ && sig' ↦ _ {
         host expr "rsa.VerifyPKCS1v15(${pub_}, ${hash}, ${hashed}, ${sig})" import "crypto/rsa"
     }
     // the options at their one field a program gives, how many bytes of salt
     pub set PSSOptions = host "*rsa.PSSOptions"
     pub fn PSSOptionsOf(saltLength ∈ Word) (PSSOptions) pure { host expr "&rsa.PSSOptions{SaltLength: ${saltLength}}" import "crypto/rsa" }
     // a digest's signature with a salt of Go's choice
-    pub fn SignPSS(random ∈ `go/io`.Reader, priv ∈ PrivateKey, hash ∈ c.Hash, digest ∈ Array(0..255), opts ∈ PSSOptions) (result.Result(Array(0..255), error)) ensure digest' == digest && digest' ↦ _ {
+    pub fn SignPSS(random ∈ `go/io`.Reader, priv ∈ `go/crypto/rsa`.PrivateKey, hash ∈ `go/crypto`.Hash, digest ∈ Array(0..255), opts ∈ PSSOptions) (result.Result(Array(0..255), error)) ensure digest' == digest && digest' ↦ _ {
         host expr "rsa.SignPSS(${random}, ${priv}, ${hash}, ${digest}, ${opts})" import "crypto/rsa"
     }
-    pub fn VerifyPSS(pub_ ∈ PublicKey, hash ∈ c.Hash, digest ∈ Array(0..255), sig ∈ Array(0..255), opts ∈ PSSOptions) (result.Result((), error)) pure ensure digest' ↦ _ && sig' ↦ _ {
+    pub fn VerifyPSS(pub_ ∈ `go/crypto/rsa`.PublicKey, hash ∈ `go/crypto`.Hash, digest ∈ Array(0..255), sig ∈ Array(0..255), opts ∈ PSSOptions) (result.Result((), error)) pure ensure digest' ↦ _ && sig' ↦ _ {
         host expr "rsa.VerifyPSS(${pub_}, ${hash}, ${digest}, ${sig}, ${opts})" import "crypto/rsa"
     }
-    pub fn EncryptPKCS1v15(random ∈ `go/io`.Reader, pub_ ∈ PublicKey, msg ∈ Array(0..255)) (result.Result(Array(0..255), error)) ensure msg' == msg && msg' ↦ _ {
+    pub fn EncryptPKCS1v15(random ∈ `go/io`.Reader, pub_ ∈ `go/crypto/rsa`.PublicKey, msg ∈ Array(0..255)) (result.Result(Array(0..255), error)) ensure msg' == msg && msg' ↦ _ {
         host expr "rsa.EncryptPKCS1v15(${random}, ${pub_}, ${msg})" import "crypto/rsa"
     }
-    pub fn DecryptPKCS1v15(random ∈ `go/io`.Reader, priv ∈ PrivateKey, ciphertext ∈ Array(0..255)) (result.Result(Array(0..255), error)) ensure ciphertext' == ciphertext && ciphertext' ↦ _ {
+    pub fn DecryptPKCS1v15(random ∈ `go/io`.Reader, priv ∈ `go/crypto/rsa`.PrivateKey, ciphertext ∈ Array(0..255)) (result.Result(Array(0..255), error)) ensure ciphertext' == ciphertext && ciphertext' ↦ _ {
         host expr "rsa.DecryptPKCS1v15(${random}, ${priv}, ${ciphertext})" import "crypto/rsa"
     }
+    // the options with their hash, which PrivateKey.Sign asks them for; PSSSaltLengthAuto takes the longest salt, and finds it when verifying
+    pub PSSSaltLengthAuto ∈ set { 0 } = host "rsa.PSSSaltLengthAuto" import "crypto/rsa"
+    pub PSSSaltLengthEqualsHash ∈ set { -1 } = host "rsa.PSSSaltLengthEqualsHash" import "crypto/rsa"
+    // the package's errors, variables no program writes
+    pub fn ErrDecryption() (error) pure { host expr "rsa.ErrDecryption" import "crypto/rsa" }
+    pub fn ErrMessageTooLong() (error) pure { host expr "rsa.ErrMessageTooLong" import "crypto/rsa" }
+    pub fn ErrVerification() (error) pure { host expr "rsa.ErrVerification" import "crypto/rsa" }
+    // of nprimes primes, at least 2; Go deprecates any other number
+    pub fn GenerateMultiPrimeKey(random ∈ `go/io`.Reader, nprimes ∈ Word, bits ∈ Word) (result.Result(`go/crypto/rsa`.PrivateKey, error)) {
+        host expr "rsa.GenerateMultiPrimeKey(${random}, ${nprimes}, ${bits})" import "crypto/rsa"
+    }
+    // OAEP with the hash given, which is reset before and after
+    pub fn EncryptOAEP(hash ∈ `go/hash`.Hash, random ∈ `go/io`.Reader, pub_ ∈ `go/crypto/rsa`.PublicKey, msg ∈ Array(0..255), label ∈ Array(0..255)) (r ∈ result.Result(Array(0..255), error))
+            ensure msg' == msg && msg' ↦ _ && label' == label && label' ↦ _ && r ↦ _ {
+        host expr "rsa.EncryptOAEP(${hash}, ${random}, ${pub_}, ${msg}, ${label})" import "crypto/rsa"
+    }
+    pub fn DecryptOAEP(hash ∈ `go/hash`.Hash, random ∈ `go/io`.Reader, priv ∈ `go/crypto/rsa`.PrivateKey, ciphertext ∈ Array(0..255), label ∈ Array(0..255)) (r ∈ result.Result(Array(0..255), error))
+            ensure ciphertext' == ciphertext && ciphertext' ↦ _ && label' == label && label' ↦ _ && r ↦ _ {
+        host expr "rsa.DecryptOAEP(${hash}, ${random}, ${priv}, ${ciphertext}, ${label})" import "crypto/rsa"
+    }
+    // OAEP's hash, the mask's hash (0 for the same) and the label
+    pub set OAEPOptions = host "*rsa.OAEPOptions"
+    pub fn EncryptOAEPWithOptions(random ∈ `go/io`.Reader, pub_ ∈ `go/crypto/rsa`.PublicKey, msg ∈ Array(0..255), opts ∈ OAEPOptions) (r ∈ result.Result(Array(0..255), error))
+            ensure msg' == msg && msg' ↦ _ && r ↦ _ {
+        host expr "rsa.EncryptOAEPWithOptions(${random}, ${pub_}, ${msg}, ${opts})" import "crypto/rsa"
+    }
+    pub set PKCS1v15DecryptOptions = host "*rsa.PKCS1v15DecryptOptions"
+    // the message into key where the padding is right and the length key's, and key as it was where not, with no error for either
+    pub fn DecryptPKCS1v15SessionKey(random ∈ `go/io`.Reader, priv ∈ `go/crypto/rsa`.PrivateKey, ciphertext ∈ Array(0..255), key ∈ Array(0..255) linear) (result.Result((), error))
+            ensure ciphertext' == ciphertext && ciphertext' ↦ _ {
+        host expr "rsa.DecryptPKCS1v15SessionKey(${random}, ${priv}, ${ciphertext}, ${key})" import "crypto/rsa"
+    }
+    pub set PrecomputedValues = host "rsa.PrecomputedValues"
+    pub set CRTValue = host "rsa.CRTValue"
+    module PSSOptions {
+        pub fn new(hash ∈ `go/crypto`.Hash, saltLength ∈ Word) (PSSOptions) pure { host expr "(&rsa.PSSOptions{Hash: ${hash}, SaltLength: ${saltLength}})" import "crypto/rsa" }
+        pub fn SaltLength(self ∈ PSSOptions) (Word) pure { host expr "${self}.SaltLength" import "crypto/rsa" }
+        pub fn HashFunc(self ∈ PSSOptions) (`go/crypto`.Hash) pure { host expr "${self}.HashFunc()" import "crypto/rsa" }
+    }
+    module OAEPOptions {
+        // the label is kept, not copied
+        pub fn ref(hash ∈ `go/crypto`.Hash, mgf ∈ `go/crypto`.Hash, label ∈ Array(0..255)) (OAEPOptions) { host expr "&rsa.OAEPOptions{Hash: ${hash}, MGFHash: ${mgf}, Label: ${label}}" import "crypto/rsa" }
+    }
+    module PKCS1v15DecryptOptions {
+        // the length of a session key, whose failure Decrypt then hides behind a random one; 0 for a message
+        pub fn ref(sessionKeyLen ∈ Word) (PKCS1v15DecryptOptions) { host expr "&rsa.PKCS1v15DecryptOptions{SessionKeyLen: ${sessionKeyLen}}" import "crypto/rsa" }
+    }
+    // d mod p − 1, d mod q − 1 and q⁻¹ mod p, none of them where Precompute could not find them; and the same of each prime past the second
+    module PrecomputedValues {
+        pub fn Dp(self ∈ PrecomputedValues) (Option(big)) pure { host expr "func() (*big.Int, bool) { r := ${self}.Dp; return r, r != nil }()" import "math/big" comma_ok }
+        pub fn Dq(self ∈ PrecomputedValues) (Option(big)) pure { host expr "func() (*big.Int, bool) { r := ${self}.Dq; return r, r != nil }()" import "math/big" comma_ok }
+        pub fn Qinv(self ∈ PrecomputedValues) (Option(big)) pure { host expr "func() (*big.Int, bool) { r := ${self}.Qinv; return r, r != nil }()" import "math/big" comma_ok }
+        pub fn CRTValues(self ∈ PrecomputedValues) (Array(CRTValue)) pure { host expr "${self}.CRTValues" import "crypto/rsa" }
+    }
+    module CRTValue {
+        pub fn Exp(self ∈ CRTValue) (big) pure { host expr "${self}.Exp" import "crypto/rsa" }
+        pub fn Coeff(self ∈ CRTValue) (big) pure { host expr "${self}.Coeff" import "crypto/rsa" }
+        pub fn R(self ∈ CRTValue) (big) pure { host expr "${self}.R" import "crypto/rsa" }
+    }
     module PublicKey {
-        pub fn N(self ∈ PublicKey) (big) pure { host expr "${self}.N" import "crypto/rsa" }
-        pub fn E(self ∈ PublicKey) (Word) pure { host expr "${self}.E" import "crypto/rsa" }
+        pub fn ref(n ∈ big, e ∈ Word) (`go/crypto/rsa`.PublicKey) { host expr "&rsa.PublicKey{N: ${n}, E: ${e}}" import "crypto/rsa" }
+        pub fn Equal(self ∈ `go/crypto/rsa`.PublicKey, x ∈ `go/crypto`.PublicKey) (Bool) pure { host expr "${self}.Equal(${x})" import "crypto/rsa" }
+        pub fn N(self ∈ `go/crypto/rsa`.PublicKey) (big) pure { host expr "${self}.N" import "crypto/rsa" }
+        pub fn E(self ∈ `go/crypto/rsa`.PublicKey) (Word) pure { host expr "${self}.E" import "crypto/rsa" }
         // the bytes of an element of ℤ/n
-        pub fn Size(self ∈ PublicKey) (0..2^31-1) pure { host expr "${self}.Size()" import "crypto/rsa" }
+        pub fn Size(self ∈ `go/crypto/rsa`.PublicKey) (0..2^31-1) pure { host expr "${self}.Size()" import "crypto/rsa" }
     }
     module PrivateKey {
         use result
-        pub fn D(self ∈ PrivateKey) (big) pure { host expr "${self}.D" import "crypto/rsa" }
-        pub fn Primes(self ∈ PrivateKey) (r ∈ Array(big)) pure ensure r ↦ _ { host expr "${self}.Primes" import "crypto/rsa" }
-        pub fn Validate(self ∈ PrivateKey) (result.Result((), error)) pure { host expr "${self}.Validate()" import "crypto/rsa" }
-        pub fn PublicKey(self ∈ PrivateKey) (`go/crypto/rsa`.PublicKey) pure { host expr "&${self}.PublicKey" import "crypto/rsa" }
+        pub fn D(self ∈ `go/crypto/rsa`.PrivateKey) (big) pure { host expr "${self}.D" import "crypto/rsa" }
+        pub fn Primes(self ∈ `go/crypto/rsa`.PrivateKey) (r ∈ Array(big)) pure ensure len(r) == `go/crypto/rsa`.factors(self) && r ↦ _ { host expr "${self}.Primes" import "crypto/rsa" }
+        pub fn Validate(self ∈ `go/crypto/rsa`.PrivateKey) (result.Result((), error)) pure { host expr "${self}.Validate()" import "crypto/rsa" }
+        pub fn PublicKey(self ∈ `go/crypto/rsa`.PrivateKey) (`go/crypto/rsa`.PublicKey) pure { host expr "&${self}.PublicKey" import "crypto/rsa" }
+        // d and the primes with the public key, as they are; the primes are kept, not copied. Precompute, then Validate
+        pub fn ref(pub_ ∈ `go/crypto/rsa`.PublicKey, d ∈ big, primes ∈ Array(big)) (k ∈ `go/crypto/rsa`.PrivateKey) ensure `go/crypto/rsa`.factors(k) == len(primes) {
+            host expr "&rsa.PrivateKey{PublicKey: *${pub_}, D: ${d}, Primes: ${primes}}" import "crypto/rsa"
+        }
+        pub fn Precompute(self ∈ `go/crypto/rsa`.PrivateKey) (`go/crypto/rsa`.PrivateKey) { host stmt "${self}.Precompute()" import "crypto/rsa" }
+        pub fn Precomputed(self ∈ `go/crypto/rsa`.PrivateKey) (PrecomputedValues) pure { host expr "${self}.Precomputed" import "crypto/rsa" }
+        pub fn Size(self ∈ `go/crypto/rsa`.PrivateKey) (0..2^31-1) pure { host expr "${self}.Size()" import "crypto/rsa" }
+        pub fn Public(self ∈ `go/crypto/rsa`.PrivateKey) (`go/crypto`.PublicKey) pure { host expr "${self}.Public()" import "crypto/rsa" }
+        pub fn Equal(self ∈ `go/crypto/rsa`.PrivateKey, x ∈ `go/crypto`.PrivateKey) (Bool) pure { host expr "${self}.Equal(${x})" import "crypto/rsa" }
+        pub fn Sign(self ∈ `go/crypto/rsa`.PrivateKey, rand ∈ `go/io`.Reader, digest ∈ Array(0..255), opts ∈ `go/crypto`.SignerOpts) (r ∈ result.Result(Array(0..255), error))
+                ensure digest' == digest && digest' ↦ _ && r ↦ _ {
+            host expr "${self}.Sign(${rand}, ${digest}, ${opts})" import "crypto/rsa"
+        }
+        pub fn Decrypt(self ∈ `go/crypto/rsa`.PrivateKey, rand ∈ `go/io`.Reader, ciphertext ∈ Array(0..255), opts ∈ `go/crypto`.DecrypterOpts) (r ∈ result.Result(Array(0..255), error))
+                ensure ciphertext' == ciphertext && ciphertext' ↦ _ && r ↦ _ {
+            host expr "${self}.Decrypt(${rand}, ${ciphertext}, ${opts})" import "crypto/rsa"
+        }
     }
 }
+axiom `go/crypto/rsa`.PrivateKey ⊆ `go/crypto`.Signer ∩ `go/crypto`.Decrypter
+axiom `go/crypto/rsa`.PSSOptions ⊆ `go/crypto`.SignerOpts

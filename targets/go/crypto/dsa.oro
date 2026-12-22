@@ -1,0 +1,55 @@
+// crypto/dsa, DECLARED BY HAND, the whole package. Read off src/crypto/dsa in the Go 1.27 toolchain (FIPS 186-3).
+//
+// THE ALGEBRA. p and q are primes with q | p − 1, and g of order q in (ℤ/p)*, so k ↦ gᵏ is an isomorphism of ℤ/q with the subgroup g
+// generates. A private key is x ∈ [1, q) and its public key y = gˣ mod p. A signature of a digest z is a pair (r, s) in [1, q)² with
+//   r = (g^(z·s⁻¹) · y^(r·s⁻¹) mod p) mod q,
+// ECDSA's relation in this group: Sign draws k and gives r = (gᵏ mod p) mod q, s = k⁻¹(z + x·r) mod q, one of many. A k drawn twice for
+// two digests gives x, so the source is the system's. FIPS truncates z to q's length and this package does not: the program does.
+//
+// Go deprecates the scheme and x509 reads its public keys only. Parameters, a public key and a private key are structs a program makes
+// whole, `ref`; GenerateParameters and GenerateKey write into the one they are given, from zeros.
+module go/crypto/dsa {
+    use result
+    pub set Parameters = host "*dsa.Parameters"
+    pub set PublicKey = host "*dsa.PublicKey"
+    pub set PrivateKey = host "*dsa.PrivateKey"
+    // the lengths of p and of q, in bits
+    pub L1024N160 ∈ set { 0 } = host "dsa.L1024N160" import "crypto/dsa"
+    pub L2048N224 ∈ set { 1 } = host "dsa.L2048N224" import "crypto/dsa"
+    pub L2048N256 ∈ set { 2 } = host "dsa.L2048N256" import "crypto/dsa"
+    pub L3072N256 ∈ set { 3 } = host "dsa.L3072N256" import "crypto/dsa"
+    // the error of a key no signature can be made with; a package variable
+    pub fn ErrInvalidPublicKey() (error) pure { host expr "dsa.ErrInvalidPublicKey" import "crypto/dsa" }
+    // writes p, q and g, "many seconds, even on fast machines"
+    pub fn GenerateParameters(params ∈ Parameters, rand ∈ `go/io`.Reader, sizes ∈ 0..3) (result.Result((), error)) {
+        host expr "dsa.GenerateParameters(${params}, ${rand}, dsa.ParameterSizes(${sizes}))" import "crypto/dsa"
+    }
+    // writes x and y; a q of fewer than 8 bits has no x of its length, and the call does not end
+    pub fn GenerateKey(priv ∈ `go/crypto/dsa`.PrivateKey, rand ∈ `go/io`.Reader) (result.Result((), error)) { host expr "dsa.GenerateKey(${priv}, ${rand})" import "crypto/dsa" }
+    pub fn Sign(rand ∈ `go/io`.Reader, priv ∈ `go/crypto/dsa`.PrivateKey, hash ∈ Array(0..255)) (r ∈ big, s ∈ big, e ∈ result.Result((), error)) ensure hash' == hash && hash' ↦ _ {
+        host expr "dsa.Sign(${rand}, ${priv}, ${hash})" import "crypto/dsa"
+    }
+    pub fn Verify(pub_ ∈ `go/crypto/dsa`.PublicKey, hash ∈ Array(0..255), r ∈ big, s ∈ big) (Bool) pure ensure hash' ↦ _ {
+        host expr "dsa.Verify(${pub_}, ${hash}, ${r}, ${s})" import "crypto/dsa"
+    }
+    module Parameters {
+        pub fn ref(p ∈ big, q ∈ big, g ∈ big) (Parameters) { host expr "&dsa.Parameters{P: ${p}, Q: ${q}, G: ${g}}" import "crypto/dsa" }
+        pub fn P(self ∈ Parameters) (big) pure { host expr "${self}.P" import "crypto/dsa" }
+        pub fn Q(self ∈ Parameters) (big) pure { host expr "${self}.Q" import "crypto/dsa" }
+        pub fn G(self ∈ Parameters) (big) pure { host expr "${self}.G" import "crypto/dsa" }
+    }
+    module PublicKey {
+        pub fn ref(params ∈ Parameters, y ∈ big) (`go/crypto/dsa`.PublicKey) { host expr "&dsa.PublicKey{Parameters: *${params}, Y: ${y}}" import "crypto/dsa" }
+        // the parameters, a copy
+        pub fn Parameters(self ∈ `go/crypto/dsa`.PublicKey) (Parameters) { host expr "&dsa.Parameters{P: ${self}.P, Q: ${self}.Q, G: ${self}.G}" import "crypto/dsa" }
+        pub fn Y(self ∈ `go/crypto/dsa`.PublicKey) (big) pure { host expr "${self}.Y" import "crypto/dsa" }
+    }
+    module PrivateKey {
+        pub fn ref(pub_ ∈ `go/crypto/dsa`.PublicKey, x ∈ big) (`go/crypto/dsa`.PrivateKey) { host expr "&dsa.PrivateKey{PublicKey: *${pub_}, X: ${x}}" import "crypto/dsa" }
+        // the public key, a copy
+        pub fn PublicKey(self ∈ `go/crypto/dsa`.PrivateKey) (`go/crypto/dsa`.PublicKey) {
+            host expr "&dsa.PublicKey{Parameters: ${self}.Parameters, Y: ${self}.Y}" import "crypto/dsa"
+        }
+        pub fn X(self ∈ `go/crypto/dsa`.PrivateKey) (big) pure { host expr "${self}.X" import "crypto/dsa" }
+    }
+}

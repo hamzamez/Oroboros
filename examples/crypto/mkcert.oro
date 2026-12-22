@@ -1,0 +1,178 @@
+// mkcert: A CERTIFICATE AUTHORITY OF ONE'S OWN, for the servers of a workshop, as FiloSottile's mkcert.
+//
+//   mkcert ca DIR NAME             a root, DIR/ca.pem and its key DIR/ca.key, ten years
+//   mkcert server DIR HOST         a server's certificate, DIR/HOST.pem and DIR/HOST.key, 90 days, signed by the root
+//   mkcert revoke DIR CERT         DIR/ca.crl, the root's list of revoked certificates, with CERT's serial number after those it had
+//   mkcert show CERT               its subject, issuer, serial number, times, names and whether it is an authority's
+//   mkcert verify DIR CERT HOST    "ok" where CERT is for HOST, leads to the root, and is not on its list: status 0; else why, status 1
+//
+// A PROGRAM THAT NEEDS PACKAGES: Go's crypto/x509 and x509/pkix, crypto/rand's Int, encoding/pem (targets/go). THE ALGEBRA (targets/go/crypto/x509.oro): a
+// certificate is a signed statement, and trust a path of them to a root. So the root signs itself and only it is an authority, with no
+// room for another below it (a path length of 0); a server's certificate says so by its usages; and a certificate is taken back by a list
+// signed by who gave it, one number longer each time. SERIAL NUMBERS are drawn below 2¹²⁸, so two agree with probability about 2⁻⁶⁴
+// after 2³² of them, and no count is kept.
+//
+// The keys are ECDSA's on P-256, each file readable by its owner alone. Times start an hour back, for a clock that is behind.
+use go
+use go/os as gos
+use go/fmt
+use go/errors
+use go/time
+use go/time/Time
+use go/math/big/Int as bi
+use go/path/filepath
+use go/strings
+use go/crypto
+use go/crypto/rand
+use go/crypto/ecdsa
+use go/crypto/ecdsa/PrivateKey as key
+use go/crypto/elliptic
+use go/crypto/x509
+use go/crypto/x509/Certificate as cert
+use go/crypto/x509/CertPool as pool
+use go/crypto/x509/RevocationList as crl
+use go/crypto/x509/RevocationListEntry as entry
+use go/crypto/x509/VerifyOptions as options
+use go/crypto/x509/SignatureAlgorithm
+use go/crypto/x509/pkix
+use go/crypto/x509/pkix/Name
+use go/encoding/pem
+use go/encoding/pem/Block
+use result
+
+set Bytes = Array(0..255)
+hour = 3600000000000
+
+fn none() (Array(go.bytestring)) { array { } }
+fn name(common) { Name.of(common, none(), none(), array { "mkcert, a workshop's authority" }, none(), none(), none(), "", none()) }
+fn draw() { rand.Int(rand.Reader(), 2^128) }
+
+fn block(file) {
+    try result.'ok(text) = gos.ReadFile(file) {
+        (b, rest) = pem.Decode(text)
+        case b { 'some(p) -> result.'ok(Block.Bytes(p)); 'none -> result.'err(fmt.Errorf("%s: no PEM block", file)) }
+    }
+}
+fn save(file, kind, der ∈ Bytes) { gos.WriteFile(file, pem.EncodeToMemory(Block.ref(array { der[i] : i ∈ 0..len(der)-1 }, kind)), 384) }
+fn certificate(file) { try result.'ok(der) = block(file) { x509.ParseCertificate(der) } }
+fn path(dir, file, ext) { filepath.Join(dir, strings.Join(array { file, ext }, "")) }
+
+// a template of a subject's, good from an hour ago for so many days
+fn template(serial, subject, days, usage) {
+    now = time.Now()
+    t = cert.ref(serial)
+    ignore(cert.SetSubject(t, name(subject)))
+    ignore(cert.SetNotBefore(t, Time.Add(now, -hour)))
+    ignore(cert.SetNotAfter(t, Time.AddDate(now, 0, 0, days)))
+    ignore(cert.SetKeyUsage(t, usage))
+    ignore(cert.SetBasicConstraintsValid(t, true))
+    t
+}
+
+// the template signed by the parent's key, and its own key beside it
+fn issue(dir, file, t, parent, k, signer) {
+    try result.'ok(der) = x509.CreateCertificate(rand.Reader(), t, parent, key.Public(k), signer), result.'ok(u) = save(path(dir, file, ".pem"), "CERTIFICATE", der),
+            result.'ok(d) = x509.MarshalPKCS8PrivateKey(k) {
+        save(path(dir, file, ".key"), "PRIVATE KEY", d)
+    }
+}
+
+fn ca(dir, who) {
+    try result.'ok(k) = ecdsa.GenerateKey(elliptic.P256(), rand.Reader()), result.'ok(serial) = draw() {
+        t = template(serial, who, 3650, x509.KeyUsageCertSign + x509.KeyUsageCRLSign)
+        ignore(cert.SetIsCA(t, true))
+        ignore(cert.SetMaxPathLenZero(t, true))
+        issue(dir, "ca", t, t, k, k)
+    }
+}
+
+// the root and its key, which signs
+fn authority(dir) {
+    try result.'ok(root) = certificate(path(dir, "ca", ".pem")), result.'ok(der) = block(path(dir, "ca", ".key")), result.'ok(k) = x509.ParsePKCS8PrivateKey(der) {
+        case go.as(go.Value, crypto.Signer)(k) { 'some(s) -> result.'ok((root, s)); 'none -> result.'err(errors.New("the authority's key signs nothing")) }
+    }
+}
+
+fn server(dir, host) {
+    try result.'ok(a) = authority(dir), result.'ok(k) = ecdsa.GenerateKey(elliptic.P256(), rand.Reader()), result.'ok(serial) = draw() {
+        (root, signer) = a
+        t = template(serial, host, 90, x509.KeyUsageDigitalSignature)
+        ignore(cert.SetDNSNames(t, array { host }))
+        ignore(cert.SetExtKeyUsage(t, array { x509.ExtKeyUsageOf(x509.ExtKeyUsageServerAuth) }))
+        issue(dir, host, t, root, k, signer)
+    }
+}
+
+// the root's list as it stands: its number and its entries, 0 and none where there is no file
+fn revoked(dir, root) {
+    file = path(dir, "ca", ".crl")
+    case gos.Stat(file) {
+        result.'err(e) -> result.'ok((0, no_entry()))
+        result.'ok(i) -> try result.'ok(der) = block(file), result.'ok(l) = x509.ParseRevocationList(der), result.'ok(u) = crl.CheckSignatureFrom(l, root) {
+            result.'ok((case crl.Number(l) { 'some(n) -> n; 'none -> 0 }, crl.RevokedCertificateEntries(l)))
+        }
+    }
+}
+fn no_entry() (Array(x509.RevocationListEntry)) { array { } }
+
+fn revoke(dir, file) {
+    try result.'ok(a) = authority(dir), result.'ok(c) = certificate(file), result.'ok(old) = { (root, signer) = a; revoked(dir, root) } {
+        (root, signer) = a
+        (n, es) = old
+        if len(es) >= 2^20 { result.'err(errors.New("the list is full")) } else { list(dir, root, signer, n, es, cert.SerialNumber(c)) }
+    }
+}
+
+// the list of number n + 1, es and the serial number revoked now, next due in a week
+fn list(dir, root, signer, n, es ∈ Array(x509.RevocationListEntry), serial) where len(es) < 2^20 {
+    now = time.Now()
+    t = crl.ref(n + 1, now, Time.AddDate(now, 0, 0, 7))
+    mine = entry.of(serial, now, 0)
+    ignore(crl.SetRevokedCertificateEntries(t, array { if i < len(es) { es[i] } else { mine } : i ∈ 0..len(es) }))
+    try result.'ok(der) = x509.CreateRevocationList(rand.Reader(), t, root, signer) { save(path(dir, "ca", ".crl"), "X509 CRL", der) }
+}
+
+fn show(file) {
+    try result.'ok(c) = certificate(file) {
+        day = time.DateOnly()
+        ignore(fmt.Printf("subject %s\nissuer  %s\nserial  %s\n", Name.String(cert.Subject(c)), Name.String(cert.Issuer(c)), bi.Text(cert.SerialNumber(c), 16)))
+        ignore(fmt.Printf("from    %s to %s\n", Time.Format(Time.UTC(cert.NotBefore(c)), day), Time.Format(Time.UTC(cert.NotAfter(c)), day)))
+        ignore(fmt.Printf("names   %v\nauthority %t\nsigned by %s\n", cert.DNSNames(c), cert.IsCA(c), SignatureAlgorithm.String(cert.SignatureAlgorithm(c))))
+        result.'ok(())
+    }
+}
+
+// whether the number is among the entries'
+fn listed(es ∈ Array(x509.RevocationListEntry), serial) {
+    loop i = 0 {
+        i >= len(es) -> false
+        entry.SerialNumber(es[i]) == serial -> true
+        else -> again(i + 1)
+    }
+}
+
+fn verify(dir, file, host) {
+    try result.'ok(root) = certificate(path(dir, "ca", ".pem")), result.'ok(c) = certificate(file), result.'ok(old) = revoked(dir, root) {
+        (n, es) = old
+        roots = x509.NewCertPool()
+        ignore(pool.AddCert(roots, root))
+        o = options.new(array { }, time.Now(), host, x509.NewCertPool(), array { x509.ExtKeyUsageOf(x509.ExtKeyUsageServerAuth) }, 0, roots)
+        try result.'ok(chains) = cert.Verify(c, o) {
+            if listed(es, cert.SerialNumber(c)) { result.'err(errors.New("the certificate is revoked")) } else { ignore(fmt.Println("ok")); result.'ok(()) }
+        }
+    }
+}
+
+fn status(r) { case r { result.'ok(u) -> 0; result.'err(e) -> { ignore(fmt.Fprintln(gos.Stderr(), "mkcert:", e)); 1 } } }
+
+export fn main() {
+    av = gos.Args()
+    gos.Exit(case {
+        len(av) == 4 && go.`==`(av[1], "ca") -> status(ca(av[2], av[3]))
+        len(av) == 4 && go.`==`(av[1], "server") -> status(server(av[2], av[3]))
+        len(av) == 4 && go.`==`(av[1], "revoke") -> status(revoke(av[2], av[3]))
+        len(av) == 3 && go.`==`(av[1], "show") -> status(show(av[2]))
+        len(av) == 5 && go.`==`(av[1], "verify") -> status(verify(av[2], av[3], av[4]))
+        else -> { ignore(fmt.Fprintln(gos.Stderr(), "usage: mkcert ca DIR NAME | server DIR HOST | revoke DIR CERT | show CERT | verify DIR CERT HOST")); 2 }
+    })
+}

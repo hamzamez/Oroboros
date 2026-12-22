@@ -1,4 +1,4 @@
-// crypto/rand, DECLARED BY HAND, in part. Read off src/crypto/rand in the Go 1.27 toolchain.
+// crypto/rand, DECLARED BY HAND, the whole package. Read off src/crypto/rand in the Go 1.27 toolchain.
 //
 // THE ALGEBRA. A cryptographic source is no function: each call is an effect, a draw from the uniform distribution on its
 // codomain that no one can predict, so nothing here is pure, and two calls answer different values. What a declaration can
@@ -8,8 +8,9 @@
 // longer texts"), so no length is claimed but the bound the 128 bits give: the alphabet is ASCII, a byte a character, and
 // 26 ≤ len(utf8_encode(s)).
 //
-// WHAT IS NOT DECLARED: Int and Prime, whose integers are *big.Int, the rung above the word (math/big), until a program
-// needs them.
+// Int(r, m) is uniform on [0, m), by drawing numbers of m's length until one is below m: a rejected draw is the price of no bias, which
+// reducing mod m would have. Prime(r, k) is a prime of exactly k bits, its two top bits set where k > 1, so that the product of two is of
+// exactly their lengths' sum: what RSA asks. "Prime with high probability", the error of a test repeated.
 module go/crypto/rand {
     use result
     pub fn Read(b ∈ Array(0..255) linear) (n ∈ 0..2^63-1, r ∈ result.Result((), error)) ensure n == len(b) && len(b') == len(b) {
@@ -18,4 +19,6 @@ module go/crypto/rand {
     // the source itself, what crypto/ecdsa draws its nonce from: a package variable, which a program does not write
     pub fn Reader() (`go/io`.Reader) pure { host expr "rand.Reader" import "crypto/rand" }
     pub fn Text() (s ∈ String) ensure len(utf8_encode(s)) >= 26 { host expr "rand.Text()" import "crypto/rand" }
+    pub fn Int(rand ∈ `go/io`.Reader, max ∈ big) (result.Result(big, error)) where max >= 1 { host expr "rand.Int(${rand}, ${max})" import "crypto/rand" }
+    pub fn Prime(rand ∈ `go/io`.Reader, bits ∈ Word) (result.Result(big, error)) { host expr "rand.Prime(${rand}, ${bits})" import "crypto/rand" }
 }

@@ -29,15 +29,26 @@
 // WHERE GO PANICS: an operation with no answer in 𝔻ₚ, ∞ − ∞, 0·∞, 0/0, ∞/∞, and a root below 0. What a Float holds changes, so no `where` can say it, and a program
 // asks Sign and IsInf. A finite x over 0 is ±∞ and no panic.
 //
+// AN INT'S DIGITS, |x| = Σ dᵢ·2⁶⁴ⁱ, the least first and the last not 0. Go's Bits lends the number's own memory and SetBits keeps the table it is given, so whoever
+// writes one writes the other. A value of ℤ is written by no one, so both are copies here, BitsOf the map to its digits and SetBitsOf the sum back: SetBitsOf(BitsOf(x)) = |x|.
+//
+// READ FROM OUTSIDE, a method of Go's writes its receiver and answers an error. A Float is the object it writes. An Int or a Rat is a value, so the function computed
+// answers it: UnmarshalTextOf, UnmarshalJSONOf, GobDecodeOf and ScanOf, `func(bytes) (x, error)`, each Go's method on a new number. They have names of their own since the
+// check against the host reads no receiver among the results.
+//
+// Format and Scan are what fmt calls for `%x` of a number and for a number scanned. A fmt.State and a fmt.ScanState are Go's own, made for the length of a print or a scan, and
+// a program of this language is never given one: these are declared as they are, and `fmt.Printf("%x", n)` is how they are reached.
+//
 // WHAT IS NOT DECLARED:
-//   - Format and Scan: given a fmt.State or ScanState, which Go hands only to a type's own method, the program's (a wall);
-//   - Int's Bits and SetBits, and Word: the host's limbs, whose table IS the number's and is written through, against ℤ's values;
-//   - Int's and Rat's UnmarshalText, UnmarshalJSON and GobDecode: each writes its receiver and answers an error, so the function computed answers the receiver, a form the
-//     check against the host does not read. SetString reads the texts;
-//   - Float's Int and Rat with a number to write: IntOf and RatOf are those calls with none, `x.Int(nil)`. DivideOf is Int's Divide, by a name of its own since the check
-//     against the host reads an out parameter first or last, and Divide's is third of four.
+//   - under Go's own name, what is here by another: Bits and SetBits, and UnmarshalText, UnmarshalJSON, GobDecode and Scan of Int and Rat, above; Float's Int and Rat, IntOf and RatOf here, which are
+//     those calls with no number to write, `x.Int(nil)`; Int's Divide, DivideOf here, since the check reads an out parameter first or last and Divide's is third of four;
+//   - `Int`, the language's ℤ, and `Word`, the word of the target: names no module defines. Go's Word, a digit, is 0..2^64-1.
 module go/math/big {
     use result
+    pub set Rat = host "*big.Rat"
+    // Go's named integers, each held as the integer it is
+    pub set RoundingMode = 0..255
+    pub set Accuracy = -128..127
     // the largest base Text and SetString take: 10 digits and 52 letters
     pub MaxBase ∈ set { 62 } = host "big.MaxBase" import "math/big"
     pub fn NewInt(x ∈ Word) (big) pure { host expr "big.NewInt(int64(${x}))" import "math/big" }
@@ -139,6 +150,29 @@ module go/math/big {
         // the magnitude's big-endian bytes read back
         pub fn SetBytes(buf ∈ Array(0..255)) (big) pure ensure buf' ↦ _ { host expr "new(big.Int).SetBytes(${buf})" import "math/big" }
 
+        // the digits of |x| in base 2⁶⁴, the least first, none of 0; and the number of some digits, zeros at the end allowed. Go's makeslice asks at most
+        // maxAlloc, 2⁴⁸ bytes on a machine of 64 bits (runtime/malloc.go), which is 2⁴⁵ digits
+        pub fn BitsOf(self ∈ big) (r ∈ Array(0..2^64-1)) pure ensure r ↦ _ && len(r) <= 2^45 {
+            host expr "func(x []big.Word) []uint64 { d := make([]uint64, len(x)); for i, w := range x { d[i] = uint64(w) }; return d }(${self}.Bits())" import "math/big"
+        }
+        pub fn SetBitsOf(abs ∈ Array(0..2^64-1)) (r ∈ big) pure ensure abs' ↦ _ && r >= 0 {
+            host expr "func(d []uint64) *big.Int { x := make([]big.Word, len(d)); for i, w := range d { x[i] = big.Word(w) }; return new(big.Int).SetBits(x) }(${abs})" import "math/big"
+        }
+        // a new number read from its bytes: SetString's at base 0; JSON's, where null is 0; and GobEncode's
+        pub fn UnmarshalTextOf(text ∈ Array(0..255)) (result.Result(big, error)) pure ensure text' ↦ _ {
+            host expr "func(b []byte) (*big.Int, error) { z := new(big.Int); err := z.UnmarshalText(b); return z, err }(${text})" import "math/big"
+        }
+        pub fn UnmarshalJSONOf(text ∈ Array(0..255)) (result.Result(big, error)) pure ensure text' ↦ _ {
+            host expr "func(b []byte) (*big.Int, error) { z := new(big.Int); err := z.UnmarshalJSON(b); return z, err }(${text})" import "math/big"
+        }
+        pub fn GobDecodeOf(buf ∈ Array(0..255)) (result.Result(big, error)) pure ensure buf' ↦ _ {
+            host expr "func(b []byte) (*big.Int, error) { z := new(big.Int); err := z.GobDecode(b); return z, err }(${buf})" import "math/big"
+        }
+        // what fmt's own Scan does at a verb, b o d x X, or s and v, which read Go's prefixes
+        pub fn ScanOf(s ∈ `go/fmt`.ScanState, ch ∈ int32) (result.Result(big, error)) {
+            host expr "func(s fmt.ScanState, ch rune) (*big.Int, error) { z := new(big.Int); err := z.Scan(s, ch); return z, err }(${s}, int32(${ch}))" import "math/big" "fmt"
+        }
+
         // uniform on [0, n), its bits rnd's
         pub fn Rand(rnd ∈ `go/math/rand`.Rand, n ∈ big) (r ∈ big) where n > 0 ensure 0 <= r && r < n { host expr "new(big.Int).Rand(${rnd}, ${n})" import "math/big" }
 
@@ -158,6 +192,8 @@ module go/math/big {
         // the numeral in base b, 2..62
         pub fn Text(self ∈ big, base ∈ Word) (bytestring) pure where base >= 2 && base <= 62 { host expr "${self}.Text(int(${base}))" import "math/big" }
         pub fn String(self ∈ big) (bytestring) pure { host expr "${self}.String()" import "math/big" }
+        // the number as a verb and the state's options write it, to the state
+        pub fn Format(self ∈ big, s ∈ `go/fmt`.State, ch ∈ int32) (big) { host stmt "${self}.Format(${s}, int32(${ch}))" import "math/big" }
         // |x| big-endian
         pub fn Bytes(self ∈ big) (r ∈ Array(0..255)) pure ensure r ↦ _ { host expr "${self}.Bytes()" import "math/big" }
         // |x| big-endian over the whole of buf, zeros before it; Go panics where it does not fit
@@ -177,7 +213,6 @@ module go/math/big {
         pub fn Float64(self ∈ big) (F64 × -1..1) pure { host expr "${self}.Float64()" import "math/big" }
     }
 
-    pub set Rat = host "*big.Rat"
     // x's sign, which only the host can say (ADR 0200): ℚ has no zero divisors, so what is not 0 is known through the field's operations
     pub fn sign(x ∈ Rat) (-1..1)
     // a/b in lowest terms; Go panics on a denominator of 0
@@ -197,6 +232,17 @@ module go/math/big {
         }
         // "a/b", or a decimal with an exponent, whole; none where s is neither
         pub fn SetString(s ∈ bytestring) (Option(Rat)) pure { host expr "new(big.Rat).SetString(${s})" import "math/big" comma_ok }
+
+        // the same from bytes, the text's and GobEncode's, with the error that says why not; and scanned, at a verb of e f g E F G v
+        pub fn UnmarshalTextOf(text ∈ Array(0..255)) (result.Result(Rat, error)) pure ensure text' ↦ _ {
+            host expr "func(b []byte) (*big.Rat, error) { z := new(big.Rat); err := z.UnmarshalText(b); return z, err }(${text})" import "math/big"
+        }
+        pub fn GobDecodeOf(buf ∈ Array(0..255)) (result.Result(Rat, error)) pure ensure buf' ↦ _ {
+            host expr "func(b []byte) (*big.Rat, error) { z := new(big.Rat); err := z.GobDecode(b); return z, err }(${buf})" import "math/big"
+        }
+        pub fn ScanOf(s ∈ `go/fmt`.ScanState, ch ∈ int32) (result.Result(Rat, error)) {
+            host expr "func(s fmt.ScanState, ch rune) (*big.Rat, error) { z := new(big.Rat); err := z.Scan(s, ch); return z, err }(${s}, int32(${ch}))" import "math/big" "fmt"
+        }
 
         // ═══ THE FIELD: the function computed, the receiver fresh; Inv and Quo on ℚ ∖ 0, which Sign decides
         pub fn Abs(x ∈ Rat) (Rat) pure { host expr "new(big.Rat).Abs(${x})" import "math/big" }
@@ -280,6 +326,9 @@ module go/math/big {
         pub fn UnmarshalText(self ∈ Float, text ∈ Array(0..255)) (result.Result((), error)) ensure text' == text && text' ↦ _ { host expr "${self}.UnmarshalText(${text})" import "math/big" }
         pub fn GobDecode(self ∈ Float, buf ∈ Array(0..255)) (result.Result((), error)) ensure buf' == buf && buf' ↦ _ { host expr "${self}.GobDecode(${buf})" import "math/big" }
 
+        // what fmt's own Scan does, at any verb
+        pub fn Scan(self ∈ Float, s ∈ `go/fmt`.ScanState, ch ∈ int32) (result.Result((), error)) { host expr "${self}.Scan(${s}, int32(${ch}))" import "math/big" }
+
         // ═══ THE OPERATIONS: self := ρ(p, m) of what the reals have
         pub fn Abs(self ∈ Float, x ∈ Float) (Float) { host stmt "${self}.Abs(${x})" import "math/big" }
         pub fn Neg(self ∈ Float, x ∈ Float) (Float) { host stmt "${self}.Neg(${x})" import "math/big" }
@@ -308,6 +357,7 @@ module go/math/big {
         pub fn RatOf(self ∈ Float) (Option(Rat)) { host expr "func() (*big.Rat, bool) { r, _ := ${self}.Rat(nil); return r, r != nil }()" import "math/big" comma_ok }
         // by a format, e E f g G x p b as strconv's and two of its own, and prec digits, below 0 the fewest that say x; String is 'g' at 10
         pub fn Text(self ∈ Float, format ∈ 0..255, prec ∈ Word) (bytestring) { host expr "${self}.Text(uint8(${format}), ${prec})" import "math/big" }
+        pub fn Format(self ∈ Float, s ∈ `go/fmt`.State, format ∈ int32) (Float) { host stmt "${self}.Format(${s}, int32(${format}))" import "math/big" }
         pub fn String(self ∈ Float) (bytestring) { host expr "${self}.String()" import "math/big" }
         pub fn Append(self ∈ Float, buf ∈ Array(0..255) inout, fmt ∈ 0..255, prec ∈ Word) (buf' ∈ Array(0..255)) ensure len(buf') > len(buf) {
             host expr "${self}.Append(${buf}, uint8(${fmt}), ${prec})" import "math/big"

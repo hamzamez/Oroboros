@@ -1,0 +1,66 @@
+// totals: WHAT A SET OF NUMBERS CAN ADD UP TO, each used once or not at all.
+//
+//   echo 1 2 4 9 20 | totals       of stamps, weights, coins or bills in a purse
+//
+// writes how many totals there are of 0 to the whole sum, the first that cannot be made, and the most even way to part the numbers in two.
+//
+// WHAT IT IS. The totals of a list are the exponents of ∏ (1 + xʷ), and a set of naturals is an integer, m in it where bit m is 1. So one more number w is
+// s ∪ (s + w), which on the integer is s | s << w: the whole sum's bits, 64 at a time, for each number. The three questions are of the integer's digits in base
+// 2⁶⁴: the count is their ones; the first gap is in the first digit that is not all ones; and the total nearest below the half is the last one bit there.
+// The totals are the same read from either end, m made where sum − m is, so the half above is the half below.
+//
+// A PROGRAM THAT NEEDS A PACKAGE: Go's math/big, whose Int gives its digits, and math/bits.
+use go/bufio
+use go/bufio/Scanner
+use go/fmt
+use go/math/big/Int as integer
+use go/math/bits
+use go/os as gos
+use go/strconv
+use result
+
+// the numbers' sum may be this
+most ∈ Nat = 2^30
+
+fn fail(what, x) {
+    ignore(fmt.Fprintln(gos.Stderr(), "totals:", what, x))
+    1
+}
+
+// the place of the first 0 of all the digits, which is one of theirs or the first past them
+fn gap(d ∈ Array(0..2^64-1)) {
+    loop i = 0 {
+        i >= len(d) -> i * 64
+        d[i] != 2^64 - 1 -> i * 64 + bits.TrailingZeros64(2^64 - 1 - d[i])
+        else -> again(i + 1)
+    }
+}
+
+fn ones(d ∈ Array(0..2^64-1)) {
+    loop i = 0, n = 0 { i < len(d) -> again(i + 1, n + bits.OnesCount64(d[i])); else -> n }
+}
+
+fn report(s ∈ Nat, sum ∈ 0..most) {
+    d = integer.BitsOf(s)
+    // 0 is a total always, so the bits up to the half are not all 0
+    half = integer.BitLen(s & ((1 << (sum / 2 + 1)) - 1)) - 1
+    ignore(fmt.Printf("%d totals of 0 to %d\nthe first that cannot be made is %d\nthe most even parts are %d and %d\n", ones(d), sum, gap(d), half, sum - half))
+    0
+}
+
+export fn main() {
+    in = bufio.NewScanner(gos.Stdin())
+    Scanner.Split(in, bufio.ScanWords)
+    none ∈ Nat = 1
+    gos.Exit(loop s = none, sum = 0 invariant 0 <= sum && sum <= most {
+        !Scanner.Scan(in) -> report(s, sum)
+        else -> {
+            w = Scanner.Text(in)
+            (v, r) = strconv.Atoi(w)
+            case r {
+                result.'err(e) -> fail("not a number:", w)
+                result.'ok(u) -> if v < 0 || v > most - sum { fail("below 0, or a sum past 2^30:", w) } else { again(s | s << v, sum + v) }
+            }
+        }
+    })
+}

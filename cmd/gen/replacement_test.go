@@ -140,6 +140,8 @@ export fn receipt(total ∈ 0..100000) {
     c = rounded(total)
     io.print_line("total " ++ num.decimal(price(total), 2))
     io.print_line("cash  " ++ num.decimal(price(c), 2))
+    io.print_line("half  " ++ num.decimal(price(total / 2), 2))
+    io.print_line("third " ++ num.decimal(price(total / 3), 2))
     pay(c)
 }
 `

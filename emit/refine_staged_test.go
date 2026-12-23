@@ -447,15 +447,15 @@ func TestTheOldCheckersProgramsStaged(t *testing.T) {
 // `array { 1.0, "a" }` claimed Array(F64) printed `[]float64{1.0, "a"}`, and `b[0] := "x"` into a buffer of F64 printed
 // `v0[0] = "x"`, which Go and javac refuse: a double was of no kind to the verifier, and a literal's entries were not asked.
 // Since rows-2026-12-06 a literal's entries are the language's refusal, said where it is written (eval's entriesOneSort: a
-// table is a function [0, n) → S); a store's value stays the verifier's (a table's element sort is not known while it is
-// staged). PLANTED: eval.PlantEntriesTwoSorts, and the literal reaches the verifier, which refuses it in W5's words;
-// ir.PlantArrayEntryUnchecked beside it, and it compiles; ir.PlantDoubleKindless, and the store compiles.
+// table is a function [0, n) → S); a store's value is asked once the program is staged, where its table's element sort is known
+// (ir/sorts.go). PLANTED: eval.PlantEntriesTwoSorts and ir.PlantInnerKindsUnasked, and each reaches the verifier, which refuses
+// it in W5's words; ir.PlantArrayEntryUnchecked beside them, and the literal compiles; ir.PlantDoubleKindless, and the store does.
 func TestATablesEntriesAreOfItsElementsKind(t *testing.T) {
 	const entry = "export fn bad(a ∈ Array(F64)) (Array(F64)) { array { 1.0, \"a\" } }"
 	const store = "export fn put(b ∈ Array(F64) inout) (b' ∈ Array(F64)) where 0 < len(b) { b[0] := \"x\" }"
 	verdicts(t, []verdictCase{
 		{"a string among doubles", entry, "a table's elements are of one sort, and its entry 1 is a number and its entry 2 a String"},
-		{"a string stored among doubles", store, "W5"},
+		{"a string stored among doubles", store, "the value stored is String, and every element of this table is in N"},
 		{"an integer among doubles", "export fn ok(a ∈ Array(F64)) (Array(F64)) { array { 1.0, 2 } }", ""},
 	})
 	if !planted.Due(t) {
@@ -465,6 +465,11 @@ func TestATablesEntriesAreOfItsElementsKind(t *testing.T) {
 	defer func() { eval.PlantEntriesTwoSorts = false }()
 	if _, err := compileOn(t, "go", entry); err == nil || !strings.Contains(err.Error(), "W5") {
 		t.Errorf("with the entries let through, the verifier should refuse the literal (W5), so the test sees the language's rule: %v", err)
+	}
+	ir.PlantInnerKindsUnasked = true
+	defer func() { ir.PlantInnerKindsUnasked = false }()
+	if _, err := compileOn(t, "go", store); err == nil || !strings.Contains(err.Error(), "W5") {
+		t.Errorf("with the store's kind unasked, the verifier should refuse it (W5), so the test sees the rule before it: %v", err)
 	}
 	for _, c := range []struct {
 		plant *bool

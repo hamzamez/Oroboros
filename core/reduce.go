@@ -206,6 +206,8 @@ type Env struct {
 	// Instantiate makes its instance at sets, f#[T̄], the δ-rule of a static
 	// application: (f T̄) ⟶ f#[T̄].
 	Sets map[string]bool
+	// Formers are the target's functions of sets, a constructor each (ADR 0220 item 4), by name.
+	Formers map[string]bool
 	// UnfoldSet is a target's set name read as its definition, where a target
 	// made this environment: zero(T) of a C type's record (ADR 0128).
 	UnfoldSet func(string) string
@@ -2234,12 +2236,32 @@ func (e *Env) checkScope(terms []*Term) error {
 	return nil
 }
 
+// scopeSet is scope of a set, `out S`'s: one a constructor makes, `sql.Null(Int)`, is headed by the target's own function of sets (ADR 0220 item 4), which is
+// no function of the program's; the sets it is of are asked in turn. PlantOutTakesNoFormer asks it as a call's.
+func (e *Env) scopeSet(t *Term, bound map[string]bool, where string) error {
+	if t.Kind != KApp || len(t.Kids) < 2 || t.Kids[0].Kind != KName || !e.Formers[t.Kids[0].Name] {
+		return e.scope(t, bound, where)
+	}
+	for _, k := range t.Kids[1:] {
+		if err := e.scopeSet(k, bound, where); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// PlantOutTakesNoFormer refuses `out S`, S a constructor's set, as a call of what is not bound (TestAnOutCellOfAFormersSet).
+var PlantOutTakesNoFormer bool
+
 func (e *Env) scope(t *Term, bound map[string]bool, where string) error {
 	// zero(T)'S ARGUMENT IS A SET, a static value the reducer reads by its name
 	// (a target's C type included, record.go), not a term whose names are bound.
 	if t.Kind == KApp && len(t.Kids) == 2 && t.Kids[0].Kind == KName && t.Kids[0].Name == ZeroName &&
 		e.Defs[ZeroName] == nil && !bound[ZeroName] {
 		return nil
+	}
+	if t.Kind == KApp && len(t.Kids) == 2 && t.Kids[0].Kind == KName && IsOut(t.Kids[0].Name) && !PlantOutTakesNoFormer {
+		return e.scopeSet(t.Kids[1], bound, where)
 	}
 	switch t.Kind {
 	case KInt, KDec, KStr, KBool, KBound:

@@ -207,7 +207,7 @@ func TestHostHeaderIsTheCallersView(t *testing.T) {
 	}
 	for _, c := range []struct{ src, why string }{
 		{`fn Old(a ∈ Array(0..255) inout) (buffer(0..255) × Int) { host expr "old(${a})" }`, "caller's view"},
-		{`fn Odd(a ∈ Array(0..255) inout, q ∈ Int) (q' ∈ Array(0..255)) { host expr "odd(${a}, ${q})" }`, "linear"},
+		{`fn Odd(a ∈ Array(0..255) inout, q ∈ Int) (q' ∈ Array(0..255)) { host expr "odd(${a}, ${q})" }`, "names no `inout` parameter's storage"},
 	} {
 		ts, err := core.ReadAll(c.src)
 		if err == nil {

@@ -71,6 +71,7 @@ func (e *ev) placesCall(f Val, name string, as []Val, lent []int, results int, c
 	var outs []dyn
 	structs := map[int]string{} // the struct a cell argument is of
 	var outRecs []string
+	outSets := map[ir.V]string{}
 	var outAt []int
 	for i := range args {
 		if !cells || !cd.At(i) && keptAt(cd, i) == "" || isLent[i] {
@@ -138,6 +139,7 @@ func (e *ev) placesCall(f Val, name string, as []Val, lent []int, results int, c
 			ty = strings.TrimPrefix(e.tg.UnfoldType("", "cell "+a.ty), "cell ")
 			r := e.one(ir.Stmt{Op: ir.OCellFresh, Type: ty})
 			e.b.Declare(r.v, "cell "+ty)
+			outSets[r.v] = ty
 			outs, outRecs, outAt = append(outs, r), append(outRecs, ""), append(outAt, i)
 			args[i] = r
 		case graph: // a variadic list of cells (fmt.Sscan): each a cell of its own, the list a table of their addresses
@@ -152,6 +154,7 @@ func (e *ev) placesCall(f Val, name string, as []Val, lent []int, results int, c
 					ty := strings.TrimPrefix(e.tg.UnfoldType("", "cell "+c.ty), "cell ")
 					r := e.one(ir.Stmt{Op: ir.OCellFresh, Type: ty})
 					e.b.Declare(r.v, "cell "+ty)
+					outSets[r.v] = ty
 					outs, outRecs, outAt = append(outs, r), append(outRecs, ""), append(outAt, i)
 					vs = append(vs, r.v)
 				default:
@@ -206,7 +209,14 @@ func (e *ev) placesCall(f Val, name string, as []Val, lent []int, results int, c
 			val = append(val, e.readBack(o, outRecs[k], nil, func(j int) string { return cd.LenAt(at, j) }))
 			continue
 		}
-		val = append(val, e.one(ir.Stmt{Op: ir.OCellGet, Args: []ir.V{o.v}}))
+		// WHAT A HOST WRITES IS OF THE SET THE CELL IS OF, known as its answer is: a time.Time out of json.Unmarshal went to a function of another host's type, and
+		// the IR's verifier alone refused it, in its own words
+		got := e.one(ir.Stmt{Op: ir.OCellGet, Args: []ir.V{o.v}})
+		if ty := outSets[o.v]; ty != "" && !PlantOutsSetUnknown {
+			val = append(val, e.known(got.v, ty))
+			continue
+		}
+		val = append(val, got)
 	}
 	e.ensured(f, given, as, val, parts[len(lent):])
 	val = append(val, parts[len(lent):]...)
@@ -1660,6 +1670,9 @@ var PlantAbsentUnequal bool
 
 // PlantPlaceLentTwice lends one place to one call twice (apart).
 var PlantPlaceLentTwice bool
+
+// PlantOutsSetUnknown knows of a value a host wrote in an out cell nothing of its set, as before (TestAnOutCellOfAFormersSet).
+var PlantOutsSetUnknown bool
 
 // PlantSegmentsOverlap owes nothing of two parts of one buffer lent at once, or one lent and one read (apart, readApart).
 var PlantSegmentsOverlap bool

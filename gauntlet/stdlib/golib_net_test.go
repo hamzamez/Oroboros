@@ -109,6 +109,7 @@ func init() {
 	for _, t := range strings.Fields("Bool Byte Float64 Int16 Int32 Int64 String Time") {
 		n["go/database/sql/Null"+t+".get"] = "its two fields as an Option, the value where Valid says it is one"
 	}
+	n["go/database/sql/Null.get"] = "its two fields as an Option, over a type parameter: the survey generates no generic function"
 	exempting(n, "a function over a list of Go's `any`, which the survey does not generate", "go/database/sql/DB", "Exec ExecContext Query QueryContext QueryRow QueryRowContext")
 	exempting(n, "a function over a list of Go's `any`, which the survey does not generate", "go/database/sql/Tx", "Exec ExecContext Query QueryContext QueryRow QueryRowContext")
 	exempting(n, "a function over a list of Go's `any`, which the survey does not generate", "go/database/sql/Stmt", "Exec ExecContext Query QueryContext QueryRow QueryRowContext")
@@ -118,7 +119,7 @@ func init() {
 	handDeclared = append(handDeclared, handEntry{host: "go", dir: "targets/go", generated: "database/sql.oro",
 		modules: strings.Fields("go/database/sql go/database/sql/DB go/database/sql/Conn go/database/sql/Tx go/database/sql/Stmt go/database/sql/Row go/database/sql/Rows " +
 			"go/database/sql/ColumnType go/database/sql/IsolationLevel go/database/sql/DBStats go/database/sql/NullBool go/database/sql/NullByte go/database/sql/NullFloat64 " +
-			"go/database/sql/NullInt16 go/database/sql/NullInt32 go/database/sql/NullInt64 go/database/sql/NullString go/database/sql/NullTime"),
+			"go/database/sql/NullInt16 go/database/sql/NullInt32 go/database/sql/NullInt64 go/database/sql/NullString go/database/sql/NullTime go/database/sql/Null"),
 		partial: true, exempt: n, ifaces: []string{"go/database/sql/Result"}})
 
 	n = map[string]string{

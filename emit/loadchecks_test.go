@@ -45,7 +45,7 @@ func TestTheLoadersChecksOfMeaningAreMet(t *testing.T) {
 		{"an axiom that is no bound of a table's length", "axiom ∀ a ∈ Array(A) : len(a) >= 3", "what a target may state today is"},
 		{"a word that is gone", "structural foo expr pure", "begins no form of a target file"},
 		{"index on one parameter", mod("fn at(v ∈ Array(Int)) (Int) pure index { host expr \"${v}[0]\" }"), "is marked index but does not take a container and an index"},
-		{"a segment call over a parameter lent no buffer", mod("fn f(x ∈ Int) () { host stmt \"f(${x})\" segment \"g(${x}, ${x.lo}, ${x.hi})\" }"), "a segment is of a `linear` table"},
+		{"a segment call over a parameter lent no buffer", mod("fn f(x ∈ Int) () { host stmt \"f(${x})\" segment \"g(${x}, ${x.lo}, ${x.hi})\" }"), "a segment is of a table lent, `inout`"},
 		{"a target with no word", "// no-word\nfn g() (Int) { host expr \"1\" }", "does not say what interval its native integers hold exactly"},
 		// D's refusal of a target's own definition is the target's: DeclTerms ignored it, and the definition vanished
 		// (targetforms-2026-12-11)

@@ -22,7 +22,7 @@
 //
 // WHAT IS NOT DECLARED: Conn.Raw, a function over the driver's own any; ColumnType.ScanType, a reflect.Type; Out, whose Dest is a pointer kept until
 // the call and written by it; the NullT's Scan and Value, the calls Scan and Exec make; ConvertAssign, a driver's; RawBytes, bytes of the
-// driver's own that end at the next Next; Null[T], since `out` takes no set constructor applied, `out sql.Null(Int)`, and nothing else makes one.
+// driver's own that end at the next Next.
 module go/database/sql {
     use result
     pub set DB = host "*sql.DB"
@@ -46,6 +46,8 @@ module go/database/sql {
     pub set NullInt64 = host "sql.NullInt64"
     pub set NullString = host "sql.NullString"
     pub set NullTime = host "sql.NullTime"
+    // A column of T that may be NULL, for a T that has none of the above: Scan converts the driver's value into T
+    pub set Null(T) = host "sql.Null[${T}]"
 
     // the default options of a transaction
     repr TxOptions niche host expr "%s == nil"
@@ -262,6 +264,11 @@ module go/database/sql {
     }
     module NullString {
         pub fn get(self ∈ NullString) (Option(bytestring)) pure { host expr "${self}.String, ${self}.Valid" comma_ok }
+    }
+    module Null {
+        pub fn get(T ⊆ Any) {
+            fn(self ∈ `go/database/sql`.Null(T)) (Option(T)) pure { host expr "${self}.V, ${self}.Valid" comma_ok }
+        }
     }
     module NullTime {
         pub fn get(self ∈ NullTime) (Option(`go/time`.Time)) pure { host expr "${self}.Time, ${self}.Valid" comma_ok }

@@ -6479,6 +6479,10 @@ func (tg *Target) EnvResolved(r *core.Resolved) (*core.Env, error) {
 	for n := range tg.Types {
 		e.Sets[n] = true
 	}
+	e.Formers = map[string]bool{}
+	for n := range tg.Formers {
+		e.Formers[n] = true
+	}
 	for _, n := range tg.Names {
 		e.Prim[n], e.Pure[n] = true, tg.Prims.At(n).Pure
 		if k := len(tg.Prims.At(n).Static); k > 0 {

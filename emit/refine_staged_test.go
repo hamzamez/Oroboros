@@ -497,7 +497,7 @@ func TestAScopesProductStaged(t *testing.T) {
 	}
 	verdicts(t, []verdictCase{
 		{"a store into a frozen table", "export fn f(n ∈ 0..100) (Int) {\n    t = { var b := array { 0 : _ ∈ 0..3 }; b[0] := n; b }\n" +
-			"    t2 = store(t, 1, n)\n    t2[0] + t[1]\n}", "as they were before a store"},
+			"    t[1] := n\n    t[0] + t[1]\n}", "what is written here is a table, a value, which never changes"},
 		{"a store into a live buffer", "export fn f(n ∈ 0..100) (Int) {\n    t = { var b := array { 0 : _ ∈ 0..3 }; b[0] := n; b[1] := n; b }\n    t[1]\n}", ""},
 		{"inserts into a live map", "export fn f(n ∈ 0..100) (Int) { len({ var m := map(8); m[1] := n; m[2] := n; m }) }", ""},
 		// A PLACE IS A STATIC VALUE (ADR 0205): `m2 = m` is m's value then, the empty map, and len(m2) is 0, where the old layer

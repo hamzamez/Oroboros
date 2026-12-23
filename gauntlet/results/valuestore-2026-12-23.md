@@ -39,7 +39,8 @@ two stores into no `var` refused; `PlantValueStored` and `PlantWidthBeforeCopies
 ## Paid and bought
 
 - **Bought**: the programs above; one rule for a map and a table.
-- **Emitted text, refusals, proofs, compile time**: @@
+- **An idle loop goes** (`ir/prune.go`, `PlantIdleLoopLeft`): the copy before a loop left a loop of the caller's with no effect and no result read, proven to end; such a loop is taken out, in every program.
+- **Emitted text, refusals, proofs**: 390 programs compiled for Go and for windows by the compiler before and after, every text, refusal and count of proofs the same. **Compile time**: not measured apart; the timing check is owed.
 - **Compiler**: 20 lines in the evaluator, 40 in `ir/contract.go`. **Language**: nothing new to write; a refusal fewer.
 - **Run time**: a copy of the table at the first store after it is given, where the program was refused before.
 - **Not built**: the copy is made where the giver is dead too, unless the table was just made (`adopt`).

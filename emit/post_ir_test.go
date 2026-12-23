@@ -109,7 +109,7 @@ func TestThePostClauseRules(t *testing.T) {
 	}{
 		{"reads another variable", "loop i = 0, j = 0 { go.`>=`(j, n) -> i; else -> again(go.`+`(i, j), go.`+`(j, 1)) }", 1},
 		{"disagreeing updates", "loop i = 0 { go.`>=`(i, n) -> i; go.`==`(go.`%`(i, 3), 0) -> again(go.`+`(i, 1)); else -> again(go.`+`(i, 2)) }", 0},
-		{"an unchanged variable", "loop i = 0, k = 5 { go.`>=`(i, n) -> k; else -> again(go.`+`(i, 1), k) }", 1},
+		{"an unchanged variable", "loop i = 0, k = 5 { go.`>=`(i, n) -> go.`+`(i, k); else -> again(go.`+`(i, 1), k) }", 1},
 		{"a value the body computes", "loop v = 0, i = 0 { go.`>=`(i, n) -> v; else -> { nv = go.`/`(go.`+`(v, 300), 2); again(nv, go.`+`(i, 1)) } }", 1},
 		{"an enclosing name", "loop i = 0 { go.`>=`(i, n) -> i; else -> again(go.`+`(i, n)) }", 0},
 	} {

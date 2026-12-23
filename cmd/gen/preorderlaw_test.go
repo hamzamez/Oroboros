@@ -310,9 +310,10 @@ func TestALoopsInvariantIsProvenOnce(t *testing.T) {
 	if n := owed(); n != 0 {
 		t.Errorf("%d of the loop's invariants are owed at the calls, want none", n)
 	}
-	// a definition called twice is proven once too, its invariants with it (eval/shared.go), so that is off beside it
-	eval.PlantInvariantEachCall, eval.PlantProvenEachCopy = true, true
-	defer func() { eval.PlantInvariantEachCall, eval.PlantProvenEachCopy = false, false }()
+	// a definition called twice is proven once too, its invariants with it (eval/shared.go), and at the hull of its calls (ir/copies.go), so those are
+	// off beside it
+	eval.PlantInvariantEachCall, eval.PlantProvenEachCopy, ir.PlantHullUnasked = true, true, true
+	defer func() { eval.PlantInvariantEachCall, eval.PlantProvenEachCopy, ir.PlantHullUnasked = false, false, false }()
 	if n := owed(); n == 0 {
 		t.Error("with the rule off the calls owe nothing either: the witness cannot fail")
 	}

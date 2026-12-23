@@ -107,11 +107,11 @@ export fn pair(a ∈ Int, b ∈ Int) (Any) { (a, b) }`, "pair")
 // scrutinee that is a bare name becomes the loop variable under that name.
 func TestLoopMayShadowAParameter(t *testing.T) {
 	cases := []struct{ target, src, want string }{
-		{"js", "export fn f(n ∈ 0..1000) (Int) { loop n = n { n == 0 -> 7; else -> again(n - 1) } }",
+		{"js", "export fn f(n ∈ 0..1000) (Int) { loop n = n, s = 0 { n == 0 -> s; else -> again(n - 1, (s * 3 + n) mod 97) } }",
 			`let (v\d+) = (v\d+);`},
-		{"go", "export fn f(n ∈ 0..1000) (Int) { loop n = n { n == 0 -> 7; else -> again(n - 1) } }",
+		{"go", "export fn f(n ∈ 0..1000) (Int) { loop n = n, s = 0 { n == 0 -> s; else -> again(n - 1, (s * 3 + n) mod 97) } }",
 			`var (v\d+) int = (v\d+)`},
-		{"java", "export fn f(n ∈ 0..1000) (Int) { loop n = n { n == 0 -> 7; else -> again(n - 1) } }",
+		{"java", "export fn f(n ∈ 0..1000) (Int) { loop n = n, s = 0 { n == 0 -> s; else -> again(n - 1, (s * 3 + n) mod 97) } }",
 			`(long|int) (v\d+) = (v\d+);`},
 	}
 	for _, c := range cases {

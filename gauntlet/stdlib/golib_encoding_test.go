@@ -20,8 +20,6 @@ type wholePackage struct {
 }
 
 const (
-	takesASeq      = "takes an iter.Seq, a function the host is given that calls a function the host gives it"
-	readsLent      = "its less(i, j) reads the slice the host is permuting"
 	writesAMap     = "writes the map it is given, and a map is lent to no host call"
 	isJsontexts    = "jsontext.Value by another name (its alias), declared there"
 	writesItself   = "writes over the bytes its Value holds, which another name of the value shares"
@@ -29,17 +27,12 @@ const (
 )
 
 var wholePackages = []wholePackage{
-	{"slices", "slices.oro", "slices.oro", map[string]string{
-		"Collect": takesASeq, "AppendSeq": takesASeq, "Sorted": takesASeq, "SortedFunc": takesASeq, "SortedStableFunc": takesASeq,
-		"Grow": "the room past a slice's end, which a table has not", "Clip": "the room past a slice's end, which a table has not",
-	}},
+	{"slices", "slices.oro", "slices.oro", nil},
 	{"maps", "maps.oro", "slices.oro", map[string]string{
-		"Collect": takesASeq, "Insert": takesASeq, "Copy": writesAMap, "DeleteFunc": writesAMap,
+		"Insert": writesAMap, "Copy": writesAMap, "DeleteFunc": writesAMap,
 	}},
 	{"cmp", "cmp.oro", "slices.oro", nil},
-	{"sort", "sort.oro", "", map[string]string{
-		"Slice": readsLent, "SliceStable": readsLent, "SliceIsSorted": readsLent,
-	}},
+	{"sort", "sort.oro", "", nil},
 	{"encoding/json", "encoding/json.oro", "", map[string]string{
 		"Options":    "jsontext's, declared there",
 		"RawMessage": isJsontexts, "RawMessage.MarshalJSON": isJsontexts, "RawMessage.UnmarshalJSON": isJsontexts,
@@ -53,9 +46,7 @@ var wholePackages = []wholePackage{
 		"GetOption": "its setter is read by its address, one of the package's own functions", "Options": "jsontext's, declared there",
 		"Marshaler": "the same type as encoding/json's, declared there", "Unmarshaler": "the same type as encoding/json's, declared there",
 	}},
-	{"iter", "", "", map[string]string{
-		"Seq": "never a value of a program (golibseq-2026-11-29)", "Seq2": "never a value of a program (golibseq-2026-11-29)", "Pull": takesASeq, "Pull2": takesASeq,
-	}},
+	{"iter", "iter.oro", "", nil},
 }
 
 // manifestNames is every exported name of pkg by Go's manifest: a function, a type, a constant, a variable as itself, and a method as Type.Method.

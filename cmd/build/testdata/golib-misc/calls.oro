@@ -1,0 +1,56 @@
+// what golib3-misc declared and no program of examples/ calls, called once: golib_misc_test.go compares what it prints with Go's
+use go
+use go/fmt
+use go/iter
+use go/iter/Next2Fn
+use go/iter/NextFn
+use go/iter/Seq
+use go/iter/Seq2
+use go/iter/StopFn
+use go/math/rand
+use go/math/rand/Rand as draw
+use go/slices
+use go/sort
+use go/strings
+use go/sync
+use go/sync/OnceValuesFn
+
+fn shorter(a, b) { len(a) < len(b) }
+fn one(x) { case x { 'some(v) -> v; 'none -> -1 } }
+fn show(t ∈ Array(go.bytestring)) { ignore(fmt.Println(strings.Join(t, " "))) }
+
+export fn main() {
+    words = array { "pear", "fig", "apple", "kiwi", "plum", "date" }
+    var w := array { words[k] : k ∈ 0..5 }
+    ignore(fmt.Println(sort.SliceIsSorted(words, fn(a, b) { shorter(a, b) })))
+    sort.SliceStable(w, fn(a, b) { shorter(a, b) })
+    show(w)
+    ignore(fmt.Println(sort.SliceIsSorted(w, fn(a, b) { shorter(a, b) })))
+
+    // two tables in step
+    var t := array { k : k ∈ 0..9 }
+    var u := array { 10 * k : k ∈ 0..9 }
+    ignore(draw.Shuffle(rand.New(rand.NewSource(3)), 10, fn(i, j) {
+        if i < len(t) && j < len(t) && i < len(u) && j < len(u) { x = t[i]; t[i] := t[j]; t[j] := x; y = u[i]; u[i] := u[j]; u[j] := y }
+    }))
+    loop k = 0 { k < 10 -> { ignore(fmt.Print(t[k], ":", u[k], " ")); again(k + 1) }; else -> ignore(fmt.Println()) }
+
+    f = sync.OnceValues(Int, go.bytestring)(fn() { ignore(fmt.Println("made")); (7, "seven") })
+    (a, b) = OnceValuesFn.call(Int, go.bytestring)(f)
+    (c, d) = OnceValuesFn.call(Int, go.bytestring)(f)
+    ignore(fmt.Println(a, b, c, d))
+
+    // a sequence pulled, left off, and ranged over again
+    s = slices.ValuesSeq(Int)(array { 5, 6, 7 })
+    (next, stop) = iter.Pull(Int)(s)
+    fmt.Println(one(NextFn.call(Int)(next)), one(NextFn.call(Int)(next)))
+    ignore(StopFn.call(StopFn.call(stop)))
+    fmt.Println(one(NextFn.call(Int)(next)))
+    Seq.call(Int)(s, fn(v) { ignore(fmt.Print(v, " ")); v != 6 })
+    q = slices.AllSeq(go.bytestring)(words)
+    Seq2.call(Int, go.bytestring)(q, fn(i, v) { ignore(fmt.Print(i, v, " ")); i < 2 })
+    fmt.Println()
+    (more, _) = iter.Pull2(Int, go.bytestring)(q)
+    (i, v, ok) = Next2Fn.call(Int, go.bytestring)(more)
+    fmt.Println(i, v, ok)
+}

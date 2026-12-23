@@ -1,0 +1,40 @@
+// iter, DECLARED BY HAND. Read off src/iter/iter.go in the Go 1.27 toolchain.
+//
+// THE ALGEBRA. Seq(V) IS THE FUNCTION TYPE (V → Bool) → (), and Seq2(K, V) is (K × V → Bool) → (): a sequence is what gives its elements to a yield, one after another, until
+// there are no more or the yield answers false. TO RANGE OVER ONE IS TO APPLY IT, `Seq.call(V)(seq, yield)`, and by the exponential law a function S → Seq(V) is S × (V → Bool) → (),
+// which is how slices.Values, strings.Lines and their like are declared, the yield their last argument (golibseq-2026-11-29). That form is the one to loop with. A Seq as a VALUE
+// is for what takes one: `slices.Sorted(String)(maps.KeysSeq(String, Int)(m))`, a map's keys in order.
+//
+// ONLY GO MAKES ONE. A Seq is made by a function of Go's whose name here ends in Seq, slices.ValuesSeq and AllSeq, maps.KeysSeq, ValuesSeq and AllSeq, where Go's own name is taken
+// by the applied form. One of the program's own would be a function given a function, which a host's arrow does not say (a wall).
+//
+// A SEQUENCE READS ITS SOURCE WHILE IT IS RANGED OVER, once or many times, as its maker's document says. So NOTHING OVER ONE IS PURE, and what makes one of a table or a map KEEPS
+// it: a `var` given to it is given up, and a later write of it, which the sequence would see, is refused (ADR 0191). A map's order is another each time it is ranged.
+//
+// PULL IS THE TURN OF THE ARROW: the sequence asked for its next element in place of giving it. NextFn.call answers the element, 'none once they are over, and 'none ever after;
+// StopFn.call ends it, as many times as it is called. WHAT IS NOT SAID: a program that leaves off before 'none owes a call of stop, or what the sequence holds is held to the end
+// of the program; no word of a declaration says that a value must be used up. "It is an error to call next or stop from multiple goroutines simultaneously": neither is `Shared`, so
+// no function that may overlap holds one.
+//
+// EVERY NAME IS DECLARED, and none is in the check against the host, as unique's and weak's are not: the survey declares no generic function. cmd/build's
+// TestTheMiscellanysCallsAreGos calls each, beside Go.
+module go/iter {
+    pub set Seq(V) = host "iter.Seq[${V}]"
+    pub set Seq2(K, V) = host "iter.Seq2[${K}, ${V}]"
+    // the functions Pull and Pull2 answer
+    pub set NextFn(V) = host "func() (${V}, bool)"
+    pub set Next2Fn(K, V) = host "func() (${K}, ${V}, bool)"
+    pub set StopFn = host "func()"
+    pub fn Pull(V ⊆ Any) { fn(seq ∈ Seq(V)) (next ∈ NextFn(V), stop ∈ StopFn) { host expr "iter.Pull(${seq})" import "iter" } }
+    pub fn Pull2(K ⊆ Any, V ⊆ Any) { fn(seq ∈ Seq2(K, V)) (next ∈ Next2Fn(K, V), stop ∈ StopFn) { host expr "iter.Pull2(${seq})" import "iter" } }
+    module Seq {
+        pub fn call(V ⊆ Any) { fn(self ∈ `go/iter`.Seq(V), yield ∈ fn(v ∈ V) (more ∈ Bool) ordered) () ensure yield' ↦ _ { host stmt "${self}(${yield})" } }
+    }
+    module Seq2 {
+        pub fn call(K ⊆ Any, V ⊆ Any) { fn(self ∈ `go/iter`.Seq2(K, V), yield ∈ fn(k ∈ K, v ∈ V) (more ∈ Bool) ordered) () ensure yield' ↦ _ { host stmt "${self}(${yield})" } }
+    }
+    module NextFn { pub fn call(V ⊆ Any) { fn(self ∈ `go/iter`.NextFn(V)) (Option(V)) { host expr "${self}()" comma_ok } } }
+    // the pair, and whether there is one: past the end k and v are their sets' zeros
+    module Next2Fn { pub fn call(K ⊆ Any, V ⊆ Any) { fn(self ∈ `go/iter`.Next2Fn(K, V)) (k ∈ K, v ∈ V, ok ∈ Bool) { host expr "${self}()" } } }
+    module StopFn { pub fn call(self ∈ StopFn) (StopFn) { host stmt "${self}()" } }
+}

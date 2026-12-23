@@ -64,11 +64,12 @@
 // pure: each stores through its operands, and Scan, Scanln, Scanf and Fscan…
 // read their input.
 //
-// WHAT IS NOT DECLARED, and why:
-//   - FormatString, a function of a State, and ScanState's Token, over a function: no program has either to call.
-//     FORMATTER, GoStringer and Scanner are what a value may be: a type of the host's that is one, big.Int or time.Time, is printed and read by its own method.
-//     A WALL: State and ScanState are given to those methods by fmt and to nobody else, and no type of a program of this language has methods, so no program obtains
-//     one: their methods are declared as they are, and nothing calls them.
+// EVERY NAME IS DECLARED. FORMATSTRING(state, verb) is the directive a State was made from, Printf's parse taken back. ScanState's Token takes the runes its function
+// holds at, each whole.
+//
+// FORMATTER, GoStringer and Scanner are what a value may be: a type of the host's that is one, big.Int or time.Time, is printed and read by its own method.
+// A WALL: State and ScanState are given to those methods by fmt and to nobody else, and no type of a program of this language has methods, so no program obtains
+// one: their methods are declared as they are, and nothing calls them.
 module go/fmt {
     use result
     pub set Stringer = host "fmt.Stringer"
@@ -83,6 +84,7 @@ module go/fmt {
     module GoStringer {
         pub fn GoString(self ∈ GoStringer) (bytestring) { host expr "${self}.GoString()" }
     }
+    pub fn FormatString(state ∈ State, verb ∈ int32) (bytestring) { host expr "fmt.FormatString(${state}, int32(${verb}))" import "fmt" }
     module Formatter {
         pub fn Format(self ∈ Formatter, f ∈ State, verb ∈ int32) (Formatter) { host stmt "${self}.Format(${f}, int32(${verb}))" }
     }
@@ -102,6 +104,10 @@ module go/fmt {
         use result
         pub fn ReadRune(self ∈ ScanState) (result.Result(0..1114111 × 0..4, error)) { host expr "${self}.ReadRune()" }
         pub fn UnreadRune(self ∈ ScanState) (result.Result((), error)) { host expr "${self}.UnreadRune()" }
+        // the runes f holds at, after the spaces where skipSpace; Go's own table, written again at the next Token, and here a copy
+        pub fn Token(self ∈ ScanState, skipSpace ∈ Bool, f ∈ fn(c ∈ int32) (r ∈ Bool)) (Array(0..255) × result.Result((), error)) ensure f' ↦ _ {
+            host expr "func(b []byte, err error) ([]byte, error) { return bytes.Clone(b), err }(${self}.Token(${skipSpace}, ${f}))" import "bytes"
+        }
         pub fn SkipSpace(self ∈ ScanState) (ScanState) { host stmt "${self}.SkipSpace()" }
         pub fn Width(self ∈ ScanState) (Word × Bool) pure { host expr "${self}.Width()" }
         pub fn Read(self ∈ ScanState, buf ∈ Array(0..255) inout) (n ∈ 0..2^63-1, r ∈ result.Result((), error))

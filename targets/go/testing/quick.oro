@@ -1,22 +1,43 @@
 // testing/quick, DECLARED BY HAND. Read off src/testing/quick in the Go 1.27 toolchain; Go's package is frozen.
 //
 // THE ALGEBRA. CHECK(f) searches the domain of f : A → Bool for an a with f(a) false, by drawing: it refutes ∀a. f(a) and never proves
-// it. CHECKEQUAL(f, g) is Check of a ↦ f(a) = g(a). A CHECKERROR is the witness, and the count of the draw it was.
+// it. CHECKEQUAL(f, g) is Check of a ↦ f(a) = g(a). A CHECKERROR is the witness, and the count of the draw it was. The draws are a function of the Config's
+// source, so of its seed where SetRand gives it one (examples/testing/laws.oro).
 //
-// WHAT IS NOT DECLARED, and what stops it (golib-http-2026-12-22): Check and CheckEqual, whose f is a function given as Go's `any` and read by
-// reflection; Value, over reflect's Type and Value; Config's Values, a function the host keeps, and Rand, math/rand's, which has no declarations yet; a Generator, an interface the program
-// would implement. So an error of these types comes from no call here.
+// WHAT IS DRAWN IS A TYPE'S: a set the program names, `quick.Check(go.bytestring)(f, 'none)`, whose Go type reflection reads off f: any int, any text of up to fifty scalars, any
+// float64, and of a slice type, sort.IntSlice, any table of up to fifty. A table's own set is no name an argument may be, and a range is drawn as the int it is held in, so of a
+// law on 0..99 the program says what is out of it, `x < 0 || x > 99 || …`. Go's Check takes a function of any number of arguments, and here one.
+//
+// f IS PURE, as a law is, called one argument after another during the call alone (src/testing/quick/quick.go), and Go's document says neither.
+//
+// WHAT IS NOT DECLARED: Config's Values, a function that writes the table of arguments it is lent; a Generator of the program's own, whose method Go would call (a wall).
 module go/testing/quick {
+    use result
     pub set Config = host "*quick.Config"
+    repr Config niche host expr "%s == nil"
     pub set CheckError = host "*quick.CheckError"
     pub set CheckEqualError = host "*quick.CheckEqualError"
     pub set SetupError = host "quick.SetupError"
     pub set Generator = host "quick.Generator"
     // the zero Config: a hundred draws, times -quickchecks, from a source of its own
     pub fn NewConfig() (Config) { host expr "new(quick.Config)" import "testing/quick" }
+    // one value of a Go type, 'none where Go cannot draw it
+    pub fn Value(t ∈ `go/reflect`.Type, r ∈ `go/math/rand`.Rand) (Option(`go/reflect`.Value)) { host expr "quick.Value(${t}, ${r})" import "testing/quick" comma_ok }
+    // 'err a CheckError, the first argument f is false at, or a SetupError where Go cannot draw an A
+    pub fn Check(A ⊆ Any) {
+        fn(f ∈ fn(a ∈ A) (r ∈ Bool), config ∈ Option(Config)) (result.Result((), error)) ensure f' ↦ _ { host expr "quick.Check(${f}, ${config})" import "testing/quick" }
+    }
+    // 'err a CheckEqualError, the first argument f and g differ at
+    pub fn CheckEqual(A ⊆ Any, B ⊆ Any) {
+        fn(f ∈ fn(a ∈ A) (r ∈ B), g ∈ fn(a ∈ A) (r ∈ B), config ∈ Option(Config)) (result.Result((), error)) ensure f' ↦ _ && g' ↦ _ {
+            host expr "quick.CheckEqual(${f}, ${g}, ${config})" import "testing/quick"
+        }
+    }
     module Config {
         pub fn SetMaxCount(self ∈ Config, n ∈ Word) (Config) { host stmt "${self}.MaxCount = ${n}" }
         pub fn SetMaxCountScale(self ∈ Config, x ∈ F64) (Config) { host stmt "${self}.MaxCountScale = ${x}" }
+        // the source the arguments are drawn from, its own where none is set
+        pub fn SetRand(self ∈ Config, r ∈ `go/math/rand`.Rand) (Config) { host stmt "${self}.Rand = ${r}" }
     }
     module CheckError {
         pub fn Count(self ∈ CheckError) (Word) pure { host expr "${self}.Count" }

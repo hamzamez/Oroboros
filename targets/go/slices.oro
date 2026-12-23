@@ -24,10 +24,14 @@
 // index for which eq returns false", and a Seq's. For EqualFunc at equal lengths n their number is min(lcp + 1, n), lcp the length
 // of the longest prefix eq relates. Of the others no order is stated, so their functions are pure.
 //
-// WHAT IS NOT DECLARED:
-//   - Collect, AppendSeq, Sorted, SortedFunc and SortedStableFunc: they take an iter.Seq, a function the host is given that calls
-//     a function the host gives it, and a Seq is no value of a program (golibseq);
-//   - Grow and Clip: the room past a slice's end, which a table does not have. On tables both are the identity.
+// OVER A SEQUENCE (targets/go/iter.oro): COLLECT is the word a Seq gives, SORTED that word sorted, SORTEDFUNC and SORTEDSTABLEFUNC by a comparison, APPENDSEQ a buffer times it;
+//   VALUESSEQ and ALLSEQ are Go's Values and All as the Seqs they are, by names of their own, `Values` and `All` being those applied. None is pure: a Seq reads its source when it is
+//   ranged over, and a map's gives another order each time.
+//
+// GROW AND CLIP are the identity on the word, and what they change is the room after it: Grow(s, n) is s with room for n more, so that what is appended next moves nothing, Clip(s) is
+//   s with none. Each takes a buffer and gives back the memory it is in then, as an append does.
+//
+// EVERY NAME IS DECLARED.
 module go/slices {
     use sort as bag
 
@@ -181,4 +185,22 @@ module go/slices {
             ensure len(s') == len(s) - (j - i) + len(v) {
         host expr "slices.Replace(${s}, ${i}, ${j}, ${v}...)" import "slices"
     }
+
+    // ---- the room after a buffer's elements. "If n is negative or too large to allocate the memory, Grow will panic."
+    pub fn Grow(s ∈ Array(Word) inout, n ∈ 0..2^63-1) (s' ∈ Array(Word)) ensure len(s') == len(s) { host expr "slices.Grow(${s}, ${n})" import "slices" }
+    pub fn Clip(s ∈ Array(Word) inout) (s' ∈ Array(Word)) ensure len(s') == len(s) { host expr "slices.Clip(${s})" import "slices" }
+
+    // ---- over a sequence. The two that make one keep the table
+    pub fn ValuesSeq(E ⊆ Any) { fn(s ∈ Array(E)) (`go/iter`.Seq(E)) ensure s' == s { host expr "slices.Values(${s})" import "slices" } }
+    pub fn AllSeq(E ⊆ Any) { fn(s ∈ Array(E)) (`go/iter`.Seq2(Int, E)) ensure s' == s { host expr "slices.All(${s})" import "slices" } }
+    pub fn Collect(E ⊆ Any) { fn(seq ∈ `go/iter`.Seq(E)) (r ∈ Array(E)) ensure r ↦ _ { host expr "slices.Collect(${seq})" import "slices" } }
+    pub fn Sorted(E ⊆ `go/cmp`.Ordered) { fn(seq ∈ `go/iter`.Seq(E)) (r ∈ Array(E)) ensure r ↦ _ { host expr "slices.Sorted(${seq})" import "slices" } }
+    pub fn SortedFunc(E ⊆ Any) {
+        fn(seq ∈ `go/iter`.Seq(E), cmp ∈ fn(a ∈ E, b ∈ E) (r ∈ Word)) (r ∈ Array(E)) ensure cmp' ↦ _ && r ↦ _ { host expr "slices.SortedFunc(${seq}, ${cmp})" import "slices" }
+    }
+    // "keeping the original order of equal elements", the sequence's
+    pub fn SortedStableFunc(E ⊆ Any) {
+        fn(seq ∈ `go/iter`.Seq(E), cmp ∈ fn(a ∈ E, b ∈ E) (r ∈ Word)) (r ∈ Array(E)) ensure cmp' ↦ _ && r ↦ _ { host expr "slices.SortedStableFunc(${seq}, ${cmp})" import "slices" }
+    }
+    pub fn AppendSeq(s ∈ Array(Word) inout, seq ∈ `go/iter`.Seq(Int)) (s' ∈ Array(Word)) ensure len(s') >= len(s) { host expr "slices.AppendSeq(${s}, ${seq})" import "slices" }
 }

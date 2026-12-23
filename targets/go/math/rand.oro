@@ -9,8 +9,9 @@
 // - PERM(n) is a uniform permutation of [0, n): every k below n once, which is what lets a program index a table of n by it;
 // - the package's own functions draw from a source seeded at random, which SEED no longer sets (since Go 1.24, but by GODEBUG).
 //
-// WHAT IS NOT DECLARED: Shuffle and Rand.Shuffle (a swap callback that writes the program's table, which go doc does not say is called in an order, so a λ may write
-// nothing there). A table is shuffled by Perm (examples/lines/shuffle.oro). A Source of the program's own: Go calls its methods (a wall).
+// SHUFFLE is math/rand/v2's, `ordered` for the same reason and on the same evidence, the loop of src/math/rand/rand.go.
+//
+// WHAT IS NOT DECLARED: a Source of the program's own, whose methods Go calls (a wall).
 module go/math/rand {
     use result
     pub set Rand = host "*rand.Rand"
@@ -37,6 +38,8 @@ module go/math/rand {
     pub fn Float32() (F64) { host expr "float64(rand.Float32())" import "math/rand" }
     pub fn NormFloat64() (F64) { host expr "rand.NormFloat64()" import "math/rand" }
     pub fn ExpFloat64() (F64) { host expr "rand.ExpFloat64()" import "math/rand" }
+    pub set Swap = fn(i ∈ 0..2^63-1, j ∈ 0..2^63-1) () ordered
+    pub fn Shuffle(n ∈ 0..2^63-1, swap ∈ Swap) () ensure swap' ↦ _ { host stmt "rand.Shuffle(${n}, ${swap})" import "math/rand" }
     pub fn Perm(n ∈ Word) (r ∈ Array(Word)) where n >= 0 ensure len(r) == n && (∀ k ∈ 0..n - 1 : 0 <= r[k] && r[k] < n) && r ↦ _ { host expr "rand.Perm(${n})" import "math/rand" }
     pub fn Read(p ∈ Array(0..255) inout) (n ∈ 0..2^63-1, r ∈ result.Result((), error)) ensure len(p') == len(p) && n == len(p) { host expr "rand.Read(${p})" import "math/rand" }
 
@@ -69,6 +72,7 @@ module go/math/rand {
         pub fn Float32(self ∈ Rand) (F64) { host expr "float64(${self}.Float32())" import "math/rand" }
         pub fn NormFloat64(self ∈ Rand) (F64) { host expr "${self}.NormFloat64()" import "math/rand" }
         pub fn ExpFloat64(self ∈ Rand) (F64) { host expr "${self}.ExpFloat64()" import "math/rand" }
+        pub fn Shuffle(self ∈ Rand, n ∈ 0..2^63-1, swap ∈ Swap) (Rand) ensure swap' ↦ _ { host stmt "${self}.Shuffle(${n}, ${swap})" import "math/rand" }
         pub fn Perm(self ∈ Rand, n ∈ Word) (r ∈ Array(Word)) where n >= 0 ensure len(r) == n && (∀ k ∈ 0..n - 1 : 0 <= r[k] && r[k] < n) && r ↦ _ { host expr "${self}.Perm(${n})" import "math/rand" }
         pub fn Read(self ∈ Rand, p ∈ Array(0..255) inout) (n ∈ 0..2^63-1, r ∈ result.Result((), error)) ensure len(p') == len(p) && n == len(p) { host expr "${self}.Read(${p})" import "math/rand" }
     }

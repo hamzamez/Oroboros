@@ -21,7 +21,8 @@ const mathOfASet = "generic, declared of a set (spec/typevalues.md): the survey 
 
 func init() {
 	handDeclared = append(handDeclared,
-		handEntry{"go", "targets/go", "math/rand.oro", []string{"go/math/rand", "go/math/rand/Rand", "go/math/rand/Zipf"}, nil, true, nil,
+		handEntry{"go", "targets/go", "math/rand.oro", []string{"go/math/rand", "go/math/rand/Rand", "go/math/rand/Zipf"}, nil, true,
+			map[string]string{"go/math/rand.Shuffle": filesACallback, "go/math/rand/Rand.Shuffle": filesACallback},
 			[]string{"go/math/rand/Source", "go/math/rand/Source64"}, nil})
 }
 

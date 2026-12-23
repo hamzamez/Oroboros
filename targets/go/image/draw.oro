@@ -34,6 +34,7 @@ module go/image/draw {
     pub set Drawer = host "draw.Drawer"
     pub set Quantizer = host "draw.Quantizer"
     // the two operators, Go's Op held as the integer it is
+    pub set Op = -2^63..2^63-1
     pub Over ∈ set { 0 } = host "int(draw.Over)" import "image/draw"
     pub Src ∈ set { 1 } = host "int(draw.Src)" import "image/draw"
     pub fn FloydSteinberg() (Drawer) pure { host expr "draw.FloydSteinberg" import "image/draw" }

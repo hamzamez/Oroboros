@@ -31,7 +31,6 @@
 // WHAT IS NOT DECLARED, and what stops it:
 //   - a Handler or a LogValuer of the program's own: a method the host calls on the program's value.
 //   - LogValuer is declared for what a host's answers; Value.Any answers Go's any.
-//   - the type Kind: Go's is an int, held as the integer it is.
 module go/log/slog {
     use result
     pub set Logger = host "*slog.Logger"
@@ -58,6 +57,7 @@ module go/log/slog {
     pub LevelInfo ∈ set { 0 } = host "int(slog.LevelInfo)" import "log/slog"
     pub LevelWarn ∈ set { 4 } = host "int(slog.LevelWarn)" import "log/slog"
     pub LevelError ∈ set { 8 } = host "int(slog.LevelError)" import "log/slog"
+    pub set Kind = -2^63..2^63-1
     pub KindAny ∈ set { 0 } = host "int(slog.KindAny)" import "log/slog"
     pub KindBool ∈ set { 1 } = host "int(slog.KindBool)" import "log/slog"
     pub KindDuration ∈ set { 2 } = host "int(slog.KindDuration)" import "log/slog"
@@ -309,3 +309,5 @@ module go/log/slog {
         pub fn Line(self ∈ `go/log/slog`.Source) (Word) pure { host expr "${self}.Line" import "log/slog" }
     }
 }
+// what flag.TextVar takes: a level a flag of the command line sets
+axiom `go/log/slog`.LevelVar ⊆ `go/encoding`.TextMarshaler ∩ `go/encoding`.TextUnmarshaler

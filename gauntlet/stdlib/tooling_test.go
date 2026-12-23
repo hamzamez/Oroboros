@@ -1654,10 +1654,15 @@ var handDeclared = []handEntry{
 		"go/sort/Float64Slice.Values": "the conversion back, []float64(s), of a copy, which the survey does not generate",
 		"go/sort.Search":              "a callback during the call (ADR 0143): the survey generates no function-typed parameter",
 		"go/sort.Find":                "a callback during the call (ADR 0143): the survey generates no function-typed parameter",
+		"go/sort.Slice":               "a callback during the call (ADR 0143): the survey generates no function-typed parameter",
+		"go/sort.SliceStable":         "a callback during the call (ADR 0143): the survey generates no function-typed parameter",
+		"go/sort.SliceIsSorted":       "a callback during the call (ADR 0143): the survey generates no function-typed parameter",
 	}, nil, nil},
 	{"go", "targets/go", "math/rand/v2.oro", []string{"go/math/rand/v2", "go/math/rand/v2/Rand", "go/math/rand/v2/PCG", "go/math/rand/v2/ChaCha8", "go/math/rand/v2/Zipf"}, nil, true, map[string]string{
-		"go/math/rand/v2.N":      mathGeneric,
-		"go/math/rand/v2/Rand.N": mathGeneric,
+		"go/math/rand/v2.N":            mathGeneric,
+		"go/math/rand/v2/Rand.N":       mathGeneric,
+		"go/math/rand/v2.Shuffle":      "a callback during the call (ADR 0143): the survey generates no function-typed parameter",
+		"go/math/rand/v2/Rand.Shuffle": "a callback during the call (ADR 0143): the survey generates no function-typed parameter",
 	}, nil, nil},
 	{"go", "targets/go", "crypto/md5.oro", []string{"go/crypto/md5"}, nil, false, nil, nil, nil},
 	{"go", "targets/go", "crypto/sha1.oro", []string{"go/crypto/sha1"}, nil, false, map[string]string{
@@ -1672,6 +1677,14 @@ var handDeclared = []handEntry{
 	}, nil, nil},
 	// checked since surveywalls-2026-12-21, which found NArg and NFlag claiming Nat, past the int Go answers
 	{"go", "targets/go", "flag.oro", []string{"go/flag", "go/flag/Flag", "go/flag/FlagSet"}, nil, true, map[string]string{
+		"go/flag.NewBool":          "new(T), a cell of Go's: its zero value is a construct, not a name",
+		"go/flag.NewInt":           "new(T), a cell of Go's: its zero value is a construct, not a name",
+		"go/flag.NewInt64":         "new(T), a cell of Go's: its zero value is a construct, not a name",
+		"go/flag.NewUint":          "new(T), a cell of Go's: its zero value is a construct, not a name",
+		"go/flag.NewUint64":        "new(T), a cell of Go's: its zero value is a construct, not a name",
+		"go/flag.NewFloat64":       "new(T), a cell of Go's: its zero value is a construct, not a name",
+		"go/flag.NewString":        "new(T), a cell of Go's: its zero value is a construct, not a name",
+		"go/flag.NewDuration":      "new(T), a cell of Go's: its zero value is a construct, not a name",
 		"go/flag.BoolValue":        "a pointer's dereference, *p, which the survey does not generate",
 		"go/flag.IntValue":         "a pointer's dereference, *p, which the survey does not generate",
 		"go/flag.StringValue":      "a pointer's dereference, *p, which the survey does not generate",
@@ -1727,17 +1740,19 @@ var handDeclared = []handEntry{
 		"go/image/color/Alpha", "go/image/color/Alpha16", "go/image/color/Gray", "go/image/color/Gray16", "go/image/color/YCbCr", "go/image/color/NYCbCrA",
 		"go/image/color/CMYK"}, nil, true, fieldsOf(map[string]string{
 		"go/image/color.NYCbCrAOf": "the struct literal color.NYCbCrA{YCbCr{Y, Cb, Cr}, A}; the survey generates it at the field A alone",
+		"go/image/color.ModelFunc": "over a function the host keeps, which the survey does not generate: cmd/build's TestAProgramsModelRecordsAndMatcher calls it",
 		"go/image/color.PaletteOf": "Go's conversion color.Palette([]Color), a slice type's name; the survey generates no conversion",
 	}, "go/image/color/RGBA.R G B A", "go/image/color/RGBA64.R G B A", "go/image/color/NRGBA.R G B A", "go/image/color/NRGBA64.R G B A",
 		"go/image/color/Alpha.A", "go/image/color/Alpha16.A", "go/image/color/Gray.Y", "go/image/color/Gray16.Y",
 		"go/image/color/YCbCr.Y Cb Cr", "go/image/color/NYCbCrA.Y Cb Cr A", "go/image/color/CMYK.C M Y K"), []string{"go/image/color/Color", "go/image/color/Model"}, nil},
 	{"go", "targets/go", "image/png.oro", []string{"go/image/png", "go/image/png/Encoder", "go/image/png/FormatError", "go/image/png/UnsupportedError"}, nil, true, map[string]string{
-		"go/image/png.DefaultCompression": "a CompressionLevel the survey does not generate (a named type), held as its integer",
-		"go/image/png.NoCompression":      "a CompressionLevel the survey does not generate (a named type), held as its integer",
-		"go/image/png.BestSpeed":          "a CompressionLevel the survey does not generate (a named type), held as its integer",
-		"go/image/png.BestCompression":    "a CompressionLevel the survey does not generate (a named type), held as its integer",
-		"go/image/png.EncoderOf":          "the struct literal &png.Encoder{CompressionLevel: l}; the survey generates no constructor of a struct",
-	}, nil, nil},
+		"go/image/png/Encoder.SetBufferPool": "a field written; the survey generates the struct's literal, not its projections",
+		"go/image/png.DefaultCompression":    "a CompressionLevel the survey does not generate (a named type), held as its integer",
+		"go/image/png.NoCompression":         "a CompressionLevel the survey does not generate (a named type), held as its integer",
+		"go/image/png.BestSpeed":             "a CompressionLevel the survey does not generate (a named type), held as its integer",
+		"go/image/png.BestCompression":       "a CompressionLevel the survey does not generate (a named type), held as its integer",
+		"go/image/png.EncoderOf":             "the struct literal &png.Encoder{CompressionLevel: l}; the survey generates no constructor of a struct",
+	}, []string{"go/image/png/EncoderBufferPool"}, nil},
 	{"go", "targets/go", "net/mail.oro", []string{"go/net/mail", "go/net/mail/Address", "go/net/mail/AddressParser", "go/net/mail/Message", "go/net/mail/Header"}, nil, true, map[string]string{
 		"go/net/mail/Header.MIMEHeader": aConv,
 		"go/net/mail.AddressOf":         "the struct literal &mail.Address{Name: n, Address: a}; the survey generates no constructor of a struct",
@@ -1842,10 +1857,11 @@ var handDeclared = []handEntry{
 		"go/crypto/ecdsa/PublicKey.Y":          aFieldRead,
 		"go/crypto/ecdsa/PublicKey.Curve":      aFieldRead,
 	}, nil, nil},
-	{"go", "targets/go", "archive/tar.oro", []string{"go/archive/tar", "go/archive/tar/Header", "go/archive/tar/Format", "go/archive/tar/Writer", "go/archive/tar/Reader"}, nil, true,
+	{"go", "targets/go", "archive/tar.oro", []string{"go/archive/tar", "go/archive/tar/Header", "go/archive/tar/Format", "go/archive/tar/Writer", "go/archive/tar/Reader", "go/archive/tar/Records"}, nil, true,
 		writesOf(fieldsOf(map[string]string{
+			"go/archive/tar/Records":  "Go's map[string]string, which has no name and no method: cmd/build's TestAProgramsModelRecordsAndMatcher calls each",
 			"go/archive/tar.HeaderOf": "a regular file's header, &tar.Header{Name, Mode, Size}: the struct's literal at three of its fields, by the language's names; the survey generates it at all of them",
-		}, "go/archive/tar/Header.Name Mode Size Typeflag Linkname Uid Gid Uname Gname ModTime AccessTime ChangeTime Devmajor Devminor Format"), "go/archive/tar/Header.Name Mode Size Typeflag Linkname Uid Gid Uname Gname ModTime AccessTime ChangeTime Devmajor Devminor Format"), []string{"go/archive/tar/FileInfoNames"}, nil},
+		}, "go/archive/tar/Header.Name Mode Size Typeflag Linkname Uid Gid Uname Gname ModTime AccessTime ChangeTime Devmajor Devminor Format PAXRecords"), "go/archive/tar/Header.Name Mode Size Typeflag Linkname Uid Gid Uname Gname ModTime AccessTime ChangeTime Devmajor Devminor Format PAXRecords"), []string{"go/archive/tar/FileInfoNames"}, nil},
 	{"go", "targets/go", "net/netip.oro", []string{"go/net/netip", "go/net/netip/Addr", "go/net/netip/Prefix", "go/net/netip/AddrPort"}, nil, true, nil, nil, nil},
 	{"go", "targets/go", "container/list.oro", []string{"go/container/list", "go/container/list/List", "go/container/list/Element"}, nil, true, map[string]string{
 		"go/container/list/Element.Value":     "a field read, the struct's projection; the survey generates its literal, not its projections",
@@ -1961,7 +1977,9 @@ var handDeclared = []handEntry{
 			"go/strings.TrimRightFunc": "a callback during the call (ADR 0143): the survey generates no function-typed parameter",
 			"go/strings.FieldsFunc":    "a callback during the call (ADR 0143): the survey generates no function-typed parameter",
 		}, nil, nil},
-	{"go", "targets/go", "fmt.oro", nil, nil, true, nil, []string{"go/fmt/Stringer", "go/fmt/GoStringer", "go/fmt/Formatter", "go/fmt/Scanner", "go/fmt/State", "go/fmt/ScanState"}, []string{"go/fmt"}},
+	{"go", "targets/go", "fmt.oro", []string{"go/fmt"}, nil, true, map[string]string{
+		"go/fmt/ScanState.Token": "its parameter is a function, which the reader of an interface's methods does not read; Go compiles the call (TestEveryTemplateIsGos)",
+	}, []string{"go/fmt/Stringer", "go/fmt/GoStringer", "go/fmt/Formatter", "go/fmt/Scanner", "go/fmt/State", "go/fmt/ScanState"}, nil},
 	{"go", "targets/go", "io.oro", []string{"go/io", "go/io/PipeReader", "go/io/PipeWriter", "go/io/SectionReader", "go/io/OffsetWriter", "go/io/LimitedReader"},
 		nil, true, map[string]string{
 			"go/io.EOF":              "a package VARIABLE; the survey generates functions, methods and constants",
@@ -2039,7 +2057,8 @@ var handDeclared = []handEntry{
 	// and Writer.Write, which the io.Writer edge demands.
 	{"go", "targets/go", "bufio.oro", []string{"go/bufio", "go/bufio/Scanner", "go/bufio/Writer", "go/bufio/Reader", "go/bufio/ReadWriter"},
 		bufioMistakes, true, map[string]string{
-			"go/bufio/Scanner.BufferOf": "Scanner.Buffer on a buffer the host makes, make([]byte, 0, size): one of the program's is kept past the call",
+			"go/bufio/Scanner.BufferOf": "Scanner.Buffer on a buffer the host makes, make([]byte, 0, size)",
+			"go/bufio.SplitFuncOf":      "a SplitFunc of the program's, its token the bounds in what it was given: examples/lines/paras.oro",
 		}, nil, nil},
 	// PROGRAM FIRST (shape-2026-10-21): what examples/lines/shape.oro calls.
 	{"go", "targets/go", "bufio.oro", []string{"go/bufio/Reader"}, bufioReaderMistakes, true, nil, nil, nil},
@@ -2489,6 +2508,9 @@ func TestHandDeclarationsAgreeWithTheHost(t *testing.T) {
 					t.Errorf("%s declares no methods, so nothing is checked", module)
 				}
 				for _, e := range agreeInterface(hostTg.Word, module, hand, realization(handTg)) {
+					if name, _, _ := strings.Cut(e.Error(), ":"); h.exempt[module+"."+name] != "" {
+						continue
+					}
 					t.Errorf("%s: %v", module, e)
 				}
 			}

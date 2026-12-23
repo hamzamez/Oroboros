@@ -89,7 +89,7 @@ func init() {
 		"go/sync/Locker":    "an interface of two methods with no result, where the interfaces' check plants a result dropped: Go compiles both templates below",
 		"go/sync/Map.Range": duringCall,
 	}
-	exempting(n, keptFunc, "go/sync", "OnceFunc OnceValue")
+	exempting(n, keptFunc, "go/sync", "OnceFunc OnceValue OnceValues")
 	exempting(n, keptFunc, "go/sync/WaitGroup", "Go")
 	exempting(n, zeroOf, "go/sync", "NewMap NewOnce NewPool NewMutex NewRWMutex NewWaitGroup")
 	exempting(n, overAny, "go/sync/Map", "Load Store LoadOrStore LoadAndDelete Delete Swap CompareAndSwap CompareAndDelete")

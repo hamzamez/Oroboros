@@ -1,0 +1,70 @@
+// teams [-k K] [-seed S] < NAMES: THE NAMES OF STANDARD INPUT, one a line, DRAWN INTO K TEAMS, 2 where -k says none.
+//
+//   teams -k 3 < class             three teams, others at the next run
+//   teams -k 3 -seed 7 < class     the same three for the same seed
+//
+// WHAT IT IS. A drawing is a uniform permutation of the names, and the teams are the segments it is cut into, team t the places n·t/K up to n·(t + 1)/K: every
+// name is in one team, and two teams differ by one name at most. In each the names are written in the alphabet's order, a capital being its letter: that order is a
+// relation on two names, which Go's sort asks of the pairs it likes.
+//
+// The permutation is Go's Shuffle, whose swaps are one after another and write the program's own table; that the places it gives are in the table is asked, since
+// nothing says so of a function's parameters (targets/go/math/rand/v2.oro).
+//
+// A PROGRAM THAT NEEDED TWO NAMES (golib3-misc-2026-12-23): rand's Shuffle and sort's Slice.
+use go
+use go/bufio
+use go/bufio/Writer
+use go/flag
+use go/fmt
+use go/io
+use go/math/rand/v2 as rand
+use go/math/rand/v2/Rand as draw
+use go/os as gos
+use go/sort
+use go/strings
+use result
+
+cap_names = 2^20
+cap_teams = 2^10
+
+fn fail(what) { ignore(fmt.Fprintln(gos.Stderr(), "teams:", what)); 1 }
+
+fn before(a, b) { strings.Compare(strings.ToLower(a), strings.ToLower(b)) < 0 }
+
+fn deal(names ∈ Array(go.bytestring), k ∈ 1..cap_teams, seed ∈ 0..2^64-1) where len(names) <= cap_names {
+    n = len(names)
+    var t := array { names[i] : i ∈ 0..n - 1 }
+    swap = fn(i, j) { if i < len(t) && j < len(t) { x = t[i]; t[i] := t[j]; t[j] := x } }
+    if seed == 0 { rand.Shuffle(n, swap) } else { ignore(draw.Shuffle(rand.New(rand.NewPCG(seed, 0)), n, swap)) }
+    out = bufio.NewWriter(gos.Stdout())
+    loop team = 0 {
+        team == k -> ()
+        else -> {
+            (lo, hi) = (n * team / k, n * (team + 1) / k)
+            sort.Slice(t[lo:hi], fn(a, b) { before(a, b) })
+            ignore(fmt.Fprintf(out, "team %d\n", team + 1))
+            loop i = lo { i < hi -> { ignore(fmt.Fprintln(out, " ", t[i])); again(i + 1) }; else -> () }
+            again(team + 1)
+        }
+    }
+    case Writer.Flush(out) { result.'ok(u) -> 0; result.'err(e) -> fail(e) }
+}
+
+export fn main() {
+    k = flag.Int("k", 2, "how many teams")
+    s = flag.Uint64("seed", 0, "what the drawing is made from, 0 for another each time")
+    flag.Parse()
+    teams = flag.IntValue(k)
+    (b, r) = io.ReadAll(gos.Stdin())
+    gos.Exit(case r {
+        result.'err(e) -> fail(e)
+        result.'ok(u) -> {
+            text = strings.TrimSpace(go.string_of_bytes(b))
+            names = strings.Split(text, "\n")
+            if go.`==`(text, "") { fail("no names") }
+            else if teams < 1 || teams > cap_teams { fail("-k is 1 to 1024") }
+            else if len(names) > cap_names { fail("more than 1048576 names") }
+            else { deal(names, teams, flag.Uint64Value(s)) }
+        }
+    })
+}

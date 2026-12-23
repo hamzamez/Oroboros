@@ -1,0 +1,65 @@
+// paras [-v] WORD: THE PARAGRAPHS OF STANDARD INPUT THAT HAVE THE WORD, each whole, a blank line between two; -v, those that have not.
+//
+// Status 0 where one was written, 1 where none was, and 2 for a usage it does not know or an input that cannot be read, a paragraph over 16 MiB among them.
+//
+// THE ALGEBRA. A text is a word over its lines, and a paragraph a longest run of lines that are not empty: the cut of B* at the runs of two newlines and more, its pieces the
+// tokens of a transducer (targets/go/bufio.oro). The step sees the bytes not used yet and says a token's bounds, or that it must see more: here the newlines a text begins with are
+// no token's, a token ends where two newlines are, and at the end of the text it is what is left. It reads as the paragraphs come, so it holds one and not the text.
+use go
+use go/os as gos
+use go/bufio
+use go/bufio/Scanner
+use go/bufio/Writer
+use go/bytes
+use go/flag
+use go/fmt
+use result
+
+// how many newlines t begins with
+fn led(t ∈ Array(0..255)) (r ∈ Int) ensure 0 <= r && r <= len(t) {
+    loop i = 0 { i < len(t) && t[i] == 10 -> again(i + 1); else -> i }
+}
+
+// the step: how far to go on, and the token [lo, hi), lo = -1 where there is none yet
+fn step(data ∈ Array(0..255), end ∈ Bool) (on ∈ 0..2^63-1, lo ∈ -1..2^63-1, hi ∈ 0..2^63-1) ensure on <= len(data) && lo <= hi && hi <= len(data) {
+    lo = led(data)
+    i = bytes.Index(data[lo:len(data)], array { 10, 10 })
+    if i >= 0 { (lo + i + 2, lo, lo + i) }
+    else if !end { (0, -1, 0) }
+    else if lo == len(data) { (lo, -1, 0) }
+    else { (len(data), lo, if data[len(data) - 1] == 10 { len(data) - 1 } else { len(data) }) }
+}
+
+fn paragraphs() { bufio.SplitFuncOf(fn(data, end) { (on, lo, hi) = step(data, end); (on, lo, hi, 'none) }) }
+
+export fn main() {
+    but = flag.Bool("v", false, "the paragraphs that have not the word")
+    flag.Parse()
+    if flag.NArg() != 1 {
+        flag.PrintDefaults()
+        gos.Exit(2)
+    } else {
+        hide = flag.BoolValue(but)
+        word = go.bytes_of_string(flag.Arg(0))
+        s = bufio.NewScanner(gos.Stdin())
+        ignore(Scanner.Buffer(s, array { 0 : k ∈ 0..65535 }, 2^24))
+        ignore(Scanner.Split(s, paragraphs()))
+        w = bufio.NewWriter(gos.Stdout())
+        found = loop k = 0 {
+            Scanner.Scan(s) -> {
+                if bytes.Contains(Scanner.Bytes(s), word) == hide { again(k) } else {
+                    if k > 0 { ignore(Writer.WriteString(w, "\n")) } else { () }
+                    ignore(Writer.WriteString(w, Scanner.Text(s)))
+                    ignore(Writer.WriteString(w, "\n"))
+                    again(1)
+                }
+            }
+            else -> k
+        }
+        ignore(Writer.Flush(w))
+        case Scanner.Err(s) {
+            result.'err(e) -> { ignore(fmt.Fprintln(gos.Stderr(), "paras:", e)); gos.Exit(2) }
+            result.'ok(u) -> gos.Exit(1 - found)
+        }
+    }
+}

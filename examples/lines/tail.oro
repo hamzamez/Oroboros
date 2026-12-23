@@ -1,0 +1,64 @@
+// tail [-n N | -lines N] [-log LEVEL] < FILE: THE LAST N LINES OF STANDARD INPUT, 10 where no flag says.
+//
+//   tail -n 3 < access.log
+//   tail -lines=3 -log debug < access.log      and says on standard error how many it read
+//
+// A FLAG AND ITS SHORTHAND ARE TWO NAMES OF ONE CELL: `-n` and `-lines` are IntVar's of one cell of Go's (targets/go/flag.oro), so the last of the two on the command line
+// is what is read, and there is no "which of them was given" to ask. A LEVEL is a cell that reads itself from a text, slog's LevelVar: TextVar gives it to
+// the command line, and the logger that holds it writes from then on what it says. A level that is none is the package's to refuse, status 2, as a number that is none.
+//
+// WHAT IT KEEPS. The last n of a stream are a queue of n places written round and round: line k is at k mod n, so what is there at the end are the lines
+// from `at` on, the oldest, and then those before it. Constant space on an input of any length.
+//
+// A PROGRAM THAT NEEDED A PACKAGE (golib3-misc-2026-12-23): flag's IntVar and TextVar.
+use go
+use go/bufio
+use go/bufio/Scanner
+use go/bufio/Writer
+use go/flag
+use go/fmt
+use go/log/slog
+use go/log/slog/HandlerOptions
+use go/log/slog/LevelVar
+use go/log/slog/Logger
+use go/os as gos
+use result
+
+most = 2^16
+
+fn say(what) { ignore(fmt.Fprintln(gos.Stderr(), "tail:", what)); 1 }
+
+fn last(n ∈ 1..most, log) {
+    in = bufio.NewScanner(gos.Stdin())
+    var kept := array { "" : k ∈ 0..n - 1 }
+    // `at` the place the next line goes to, `full` whether every place has had one
+    (at, full) = loop at = 0, full = false {
+        !Scanner.Scan(in) -> (at, full)
+        else -> {
+            kept[at] := Scanner.Text(in)
+            if at + 1 < n { again(at + 1, full) } else { again(0, true) }
+        }
+    }
+    case Scanner.Err(in) {
+        result.'err(e) -> say(e)
+        result.'ok(u) -> {
+            out = bufio.NewWriter(gos.Stdout())
+            if full { loop k = at { k < n -> { ignore(fmt.Fprintln(out, kept[k])); again(k + 1) }; else -> () } }
+            loop k = 0 { k < at -> { ignore(fmt.Fprintln(out, kept[k])); again(k + 1) }; else -> () }
+            ignore(Logger.Debug(log, "read", "lines", if full { n } else { at }, "asked", n))
+            case Writer.Flush(out) { result.'ok(u) -> 0; result.'err(e) -> say(e) }
+        }
+    }
+}
+
+export fn main() {
+    lines = flag.NewInt()
+    flag.IntVar(lines, "lines", 10, "how many lines")
+    flag.IntVar(lines, "n", 10, "-lines, by its shorthand")
+    level = LevelVar.new()
+    flag.TextVar(level, "log", LevelVar.new(), "the least level logged: debug, info, warn or error")
+    flag.Parse()
+    log = slog.New(slog.NewTextHandler(gos.Stderr(), 'some(HandlerOptions.SetLevel(HandlerOptions.zero(), level))))
+    n = flag.IntValue(lines)
+    gos.Exit(if n == 0 { 0 } else if n > 0 && n <= most { last(n, log) } else { say("-n is 0 to 65536") })
+}

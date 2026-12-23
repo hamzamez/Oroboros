@@ -14,9 +14,11 @@
 // parameter is not read inside a callback's set (spec/typevalues.md §10), so the ones that call a function are declared for the
 // maps from strings to the word, what a count of words is: a restriction of Go's function.
 //
-// WHAT IS NOT DECLARED:
-//   - Copy, DeleteFunc and Insert, which write the map they are given: a program's `var m := map(n)` is lent to no host call;
-//   - Collect and Insert, which take an iter.Seq2, no value of a program (golibseq-2026-11-29).
+// AS A SEQUENCE (targets/go/iter.oro), KEYSSEQ, VALUESSEQ and ALLSEQ are Go's Keys, Values and All, which here are those applied: `slices.Sorted(String)(maps.KeysSeq(String, Int)(m))`
+// is a map's keys in order. Each keeps the map, so a `var` given to one is given up. COLLECT is the map a sequence of pairs gives, a key's last value its value.
+//
+// WHAT IS NOT DECLARED: Copy, DeleteFunc and Insert, which write the map they are given (a wall): a `var m := map(n)` is lent to no host call, "an in-place result is argument 1,
+// which is no buffer".
 module go/maps {
     pub fn Equal(K, V) {
         fn(m1 ∈ Map(K, V), m2 ∈ Map(K, V)) (Bool) pure ensure m1' ↦ _ && m2' ↦ _ { host expr "maps.Equal(${m1}, ${m2})" import "maps" }
@@ -30,4 +32,10 @@ module go/maps {
     pub fn Keys(m ∈ Map(String, Word), yield ∈ fn(k ∈ String) (r ∈ Bool) ordered) () ensure yield' ↦ _ && m' == m && m' ↦ _ { host stmt "maps.Keys(${m})(${yield})" import "maps" }
     pub fn Values(m ∈ Map(String, Word), yield ∈ fn(v ∈ Word) (r ∈ Bool) ordered) () ensure yield' ↦ _ && m' == m && m' ↦ _ { host stmt "maps.Values(${m})(${yield})" import "maps" }
     pub fn All(m ∈ Map(String, Word), yield ∈ fn(k ∈ String, v ∈ Word) (r ∈ Bool) ordered) () ensure yield' ↦ _ && m' == m && m' ↦ _ { host stmt "maps.All(${m})(${yield})" import "maps" }
+
+    // ---- as a sequence, and from one
+    pub fn KeysSeq(K ⊆ Any, V ⊆ Any) { fn(m ∈ Map(K, V)) (`go/iter`.Seq(K)) ensure m' == m { host expr "maps.Keys(${m})" import "maps" } }
+    pub fn ValuesSeq(K ⊆ Any, V ⊆ Any) { fn(m ∈ Map(K, V)) (`go/iter`.Seq(V)) ensure m' == m { host expr "maps.Values(${m})" import "maps" } }
+    pub fn AllSeq(K ⊆ Any, V ⊆ Any) { fn(m ∈ Map(K, V)) (`go/iter`.Seq2(K, V)) ensure m' == m { host expr "maps.All(${m})" import "maps" } }
+    pub fn Collect(K ⊆ Any, V ⊆ Any) { fn(seq ∈ `go/iter`.Seq2(K, V)) (r ∈ Map(K, V)) ensure r ↦ _ { host expr "maps.Collect(${seq})" import "maps" } }
 }

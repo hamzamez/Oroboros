@@ -275,8 +275,13 @@ func markerRows(path string) (map[string]markerRow, error) {
 	return out, nil
 }
 
-// goDoc is `go doc NAME`'s text with its whitespace collapsed.
+// goDoc is `go doc NAME`'s text with its whitespace collapsed, or, of a NAME that is `src/…`, that file of Go's source: math/rand's Shuffle, whose
+// document does not say that its swaps are one after another, and whose source is a loop.
 func goDoc(name string) (string, error) {
+	if strings.HasPrefix(name, "src/") {
+		b, err := os.ReadFile(filepath.Join(build.Default.GOROOT, filepath.FromSlash(name)))
+		return strings.Join(strings.Fields(string(b)), " "), err
+	}
 	out, err := exec.Command("go", "doc", name).Output()
 	if err != nil {
 		return "", fmt.Errorf("go doc %s: %v", name, err)

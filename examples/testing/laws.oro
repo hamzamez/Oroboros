@@ -1,0 +1,75 @@
+// laws: A CHECKSUM AND A CODEC WRITTEN HERE, HELD TO THEIR LAWS BY DRAWING.
+//
+//   laws [-seed N] [-n COUNT] [-weak]
+//
+// COUNT texts are drawn from the seed for each law, and each law is a line: "holds", or the first text it is false of and which draw that was. Status 0 where all hold, 1 where one
+// does not, 2 for a usage it does not know. With -weak the checksum forgets its modulus after the first sum, a mistake a text of a few bytes shows.
+//
+// THE ALGEBRA. Adler-32 is the action of the free monoid of bytes on pairs, (a, b)·x = (a + x, a + x + b) mod 65521, from (1, 0), and the sum is a + 65536 b (RFC 1950).
+// - It IS the host's: two functions of a text are equal, testing/quick's CheckEqual, which draws until they differ. That is a refutation or a silence, never a proof.
+// - It splits: S(u ++ v) is S(v) taken from S(u)'s state, an action's law, asked of a text cut in its middle.
+// - Hexadecimal is injective, its decoder the left inverse: D(E(t)) = t.
+use go
+use go/os as gos
+use go/bytes
+use go/encoding/hex
+use go/flag
+use go/fmt
+use go/hash/adler32
+use go/math/rand
+use go/testing/quick
+use go/testing/quick/Config
+use result
+
+m = 65521
+set Residue = 0..65520
+
+// the state (a, b) after the bytes of t from lo, from the state given
+fn run(t ∈ Array(0..255), a0 ∈ Residue, b0 ∈ Residue) (a ∈ Residue, b ∈ Residue) {
+    loop i = 0, a = a0, b = b0 { i < len(t) -> { x = (a + t[i]) % m; again(i + 1, x, (b + x) % m) }; else -> (a, b) }
+}
+
+fn sum(t ∈ Array(0..255)) (0..2^32-1) { (a, b) = run(t, 1, 0); a + 65536 * b }
+
+fn weak_sum(t ∈ Array(0..255)) (0..2^32-1) { (a, b) = run(t, 1, 0); if b < 2000 { a + 65536 * b } else { a } }
+
+fn say(name, r) {
+    case r {
+        result.'ok(u) -> { ignore(fmt.Printf("%-22s holds\n", name)); 0 }
+        result.'err(e) -> { ignore(fmt.Printf("%-22s %v\n", name, e)); 1 }
+    }
+}
+
+export fn main() {
+    seed = flag.Int("seed", 1, "where the draws start")
+    n = flag.Int("n", 200, "the texts drawn for each law")
+    weak = flag.Bool("weak", false, "a checksum with a mistake in it")
+    flag.Parse()
+    if flag.NArg() != 0 || flag.IntValue(n) < 1 {
+        flag.PrintDefaults()
+        gos.Exit(2)
+    } else {
+        c = quick.NewConfig()
+        ignore(Config.SetMaxCount(c, flag.IntValue(n)))
+        ignore(Config.SetRand(c, rand.New(rand.NewSource(flag.IntValue(seed)))))
+        of_host = fn(s) { adler32.Checksum(go.bytes_of_string(s)) }
+        one = if flag.BoolValue(weak) {
+            say("the host's checksum", quick.CheckEqual(go.bytestring, Int)(fn(s) { weak_sum(go.bytes_of_string(s)) }, of_host, 'some(c)))
+        } else {
+            say("the host's checksum", quick.CheckEqual(go.bytestring, Int)(fn(s) { sum(go.bytes_of_string(s)) }, of_host, 'some(c)))
+        }
+        two = say("an action", quick.Check(go.bytestring)(fn(s) {
+            t = go.bytes_of_string(s)
+            k = len(t) / 2
+            (a, b) = run(t[0:k], 1, 0)
+            (x, y) = run(t[k:len(t)], a, b)
+            x + 65536 * y == sum(t)
+        }, 'some(c)))
+        three = say("hex read back", quick.Check(go.bytestring)(fn(s) {
+            t = go.bytes_of_string(s)
+            (u, r) = hex.DecodeString(hex.EncodeToString(t))
+            case r { result.'ok(x) -> bytes.Equal(u, t); result.'err(e) -> false }
+        }, 'some(c)))
+        gos.Exit(if one + two + three > 0 { 1 } else { 0 })
+    }
+}

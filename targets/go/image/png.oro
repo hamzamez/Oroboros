@@ -11,15 +11,19 @@
 // Off E's image D fails by its cause: a FormatError where the bytes are no PNG, an UnsupportedError where they are one Go does not read. Encode
 // answers a FormatError too, of an image with a side of 0, or of 2³² and more.
 //
-// WHAT IS NOT DECLARED: EncoderBufferPool and EncoderBuffer, the pool an interface whose methods would be the program's own (a wall).
+// A WALL: an EncoderBufferPool is an interface no type of Go's has, its Get and Put the program's own methods (kept-research §9), so no program holds one. It is declared, as
+// EncoderBuffer is, the memory an encoding reuses, and nothing makes either.
 module go/image/png {
     use result
     pub set Encoder = host "*png.Encoder"
     // a CompressionLevel, held as the integer it is
+    pub set CompressionLevel = -2^63..2^63-1
     pub DefaultCompression ∈ set { 0 } = host "int(png.DefaultCompression)" import "image/png"
     pub NoCompression ∈ set { -1 } = host "int(png.NoCompression)" import "image/png"
     pub BestSpeed ∈ set { -2 } = host "int(png.BestSpeed)" import "image/png"
     pub BestCompression ∈ set { -3 } = host "int(png.BestCompression)" import "image/png"
+    pub set EncoderBuffer = host "*png.EncoderBuffer"
+    pub set EncoderBufferPool = host "png.EncoderBufferPool"
     pub set FormatError = host "png.FormatError"
     pub set UnsupportedError = host "png.UnsupportedError"
     // the Encoder of a level, the struct's literal at one of its fields
@@ -32,7 +36,12 @@ module go/image/png {
     pub fn DecodeConfig(r ∈ `go/io`.Reader) (result.Result(`go/image`.Config, error)) { host expr "png.DecodeConfig(${r})" import "image/png" }
     module Encoder {
         use result
+        pub fn SetBufferPool(self ∈ Encoder, p ∈ EncoderBufferPool) (Encoder) { host stmt "${self}.BufferPool = ${p}" }
         pub fn Encode(self ∈ Encoder, w ∈ `go/io`.Writer, m ∈ `go/image`.Image) (result.Result((), error)) { host expr "${self}.Encode(${w}, ${m})" import "image/png" }
+    }
+    module EncoderBufferPool {
+        pub fn Get(self ∈ EncoderBufferPool) (EncoderBuffer) { host expr "${self}.Get()" }
+        pub fn Put(self ∈ EncoderBufferPool, b ∈ EncoderBuffer) (EncoderBufferPool) { host stmt "${self}.Put(${b})" }
     }
     module FormatError {
         pub fn Error(self ∈ FormatError) (bytestring) pure { host expr "${self}.Error()" import "image/png" }

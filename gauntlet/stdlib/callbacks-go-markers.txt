@@ -9,7 +9,8 @@
 # `ordered` declaration rests on (ADR 0143), checked both ways by TestEveryOrderedCallbackIsItsHostsSentence. S too where it states one
 # call after another, the sequence the host's answer (ADR 0192). For a P row it is the sentence that says when f is called (kept-research §3), the evidence a
 # `kept` declaration rests on, checked both ways by TestEveryKeptCallbackIsCalledLater; an E row is one whose thread nobody has read. A C row's call waits for f:
-# testing.T.Run's does not where f calls t.Parallel, so it is E. A sixth, where the sentence is in another entry of go doc, names it.
+# testing.T.Run's does not where f calls t.Parallel, so it is E. A sixth, where the sentence is in another entry of go doc, names it;
+# or, where go doc states no order and Go's source is one loop on the caller's goroutine, the source file, `src/…`, and the sentence is that loop.
 archive/zip.RegisterCompressor	E	w	-
 archive/zip.RegisterDecompressor	E	w	-
 archive/zip.ReadCloser.RegisterDecompressor	E	w	-
@@ -89,10 +90,10 @@ maps.Collect	L	1	-
 maps.DeleteFunc	L	w	U
 maps.EqualFunc	L	w	U
 maps.Insert	L	1	-
-math/rand.Shuffle	L	w	U
-math/rand.Rand.Shuffle	L	w	U
-math/rand/v2.Shuffle	L	w	U
-math/rand/v2.Rand.Shuffle	L	w	U
+math/rand.Shuffle	L	w	S	for ; i > 0; i-- { j := int(r.int31n(int32(i + 1))) swap(i, j) }	src/math/rand/rand.go
+math/rand.Rand.Shuffle	L	w	S	for ; i > 0; i-- { j := int(r.int31n(int32(i + 1))) swap(i, j) }	src/math/rand/rand.go
+math/rand/v2.Shuffle	L	w	S	for i := n - 1; i > 0; i-- { j := int(r.uint64n(uint64(i + 1))) swap(i, j) }	src/math/rand/v2/rand.go
+math/rand/v2.Rand.Shuffle	L	w	S	for i := n - 1; i > 0; i-- { j := int(r.uint64n(uint64(i + 1))) swap(i, j) }	src/math/rand/v2/rand.go
 net/http.HandleFunc	E	w	-
 net/http.ClientConn.SetStateHook	E	w	-
 net/http.ServeMux.HandleFunc	E	w	-
@@ -110,6 +111,8 @@ runtime/pprof.Do	L	1	-
 runtime/pprof.ForLabels	L	w	S	The function f should return true to continue iteration or false to stop iteration early.
 runtime/trace.WithRegion	L	1	-
 slices.AppendSeq	L	1	-
+iter.Seq.call	L	w	S	When called as seq(yield), seq calls yield(v) for each value v in the sequence, stopping early if yield returns false.	iter.Seq
+iter.Seq2.call	L	w	S	When called as seq(yield), seq calls yield(k, v) for each pair (k, v) in the sequence, stopping early if yield returns false.	iter.Seq2
 slices.BinarySearchFunc	L	w	U
 slices.Collect	L	1	-
 slices.CompactFunc	L	w	U

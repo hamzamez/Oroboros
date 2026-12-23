@@ -4,6 +4,7 @@ use go/cmp
 use go/fmt
 use go/maps
 use go/slices
+use go/strings
 
 fn show(t ∈ Array(go.Word)) { ignore(fmt.Println(go.ints(slices.Clone(Int)(t)))) }
 fn dec(a, b) { if a < b { 1 } else if a > b { -1 } else { 0 } }
@@ -67,4 +68,16 @@ export fn main() {
     maps.Values(c, fn(v) { n := if n < 100 && 0 <= v && v < 100 { n + v } else { n }; true })
     maps.All(c, fn(q, v) { n := if n < 200 && 0 <= v && v < 100 { n + 10 * v } else { n }; true })
     fmt.Println(n)
+    // over a sequence
+    var g := array { 3, 1 }
+    slices.Grow(g, 100)
+    slices.AppendSeq(g, slices.ValuesSeq(Int)(t))
+    slices.Clip(g)
+    show(g)
+    show(slices.Collect(Int)(slices.ValuesSeq(Int)(t)))
+    fmt.Println(strings.Join(slices.Sorted(go.bytestring)(slices.ValuesSeq(go.bytestring)(w)), " "), strings.Join(slices.Sorted(String)(maps.KeysSeq(String, Int)(c)), " "))
+    show(slices.SortedFunc(Int)(slices.ValuesSeq(Int)(t), fn(a, b) { dec(a, b) }))
+    show(slices.SortedStableFunc(Int)(slices.ValuesSeq(Int)(t), fn(a, b) { dec(a % 3, b % 3) }))
+    show(slices.Sorted(Int)(maps.ValuesSeq(String, Int)(c)))
+    fmt.Println(maps.Equal(String, Int)(c, maps.Collect(String, Int)(maps.AllSeq(String, Int)(c))), len(maps.Collect(Int, Int)(slices.AllSeq(Int)(t))))
 }

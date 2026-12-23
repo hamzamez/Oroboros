@@ -201,7 +201,8 @@ func TestEveryTemplateIsGos(t *testing.T) {
 		write(file, filesTemplateFile(n, p, tg))
 		n++
 	}
-	if n < 7000 || unwritten > 60 {
+	// the templates over a type parameter are left out, and compiled by the programs that call them: 66 with iter's and slices' sequences
+	if n < 7000 || unwritten > 100 {
 		t.Fatalf("%d templates, and %d left out: the check reads too little", n, unwritten)
 	}
 	build := func() string {

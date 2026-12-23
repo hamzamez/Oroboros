@@ -97,18 +97,18 @@ func init() {
 	httpRow("expvar.oro", "IntVar FloatVar StringVar MapVar KeyValue Func", "Var", map[string]string{
 		"/IntVar /FloatVar /StringVar /MapVar": "Go's Int, Float, String and Map under a name the language leaves free (ADR 0159), compared by TestExpvarsRenamedTypesAgree",
 		"/KeyValue.Key /KeyValue.Value":        fieldRead, "Do": callback, "FuncOf /Func.Value": keptByHost})
-	httpRow("testing.oro", "T B PB F M BenchmarkResult Metrics InternalTest InternalBenchmark InternalExample", "TB", map[string]string{
-		"AllocsPerRun Benchmark /B.Run /B.RunParallel":                                                       callback,
-		"/InternalTest.Of /InternalBenchmark.Of /InternalExample.Of /T.Run /T.Cleanup /B.Cleanup /F.Cleanup": keptByHost,
-		"RegexpMatcher Main RunTests RunBenchmarks RunExamples":                                              functionOf,
+	httpRow("testing.oro", "T B PB F M BenchmarkResult Metrics InternalTest InternalBenchmark InternalExample InternalFuzzTarget", "TB", map[string]string{
+		"AllocsPerRun Benchmark /B.Run /B.RunParallel /F.Fuzz":                                                                                callback,
+		"MatcherOf /InternalTest.Of /InternalBenchmark.Of /InternalExample.Of /InternalFuzzTarget.Of /T.Run /T.Cleanup /B.Cleanup /F.Cleanup": keptByHost,
+		"RegexpMatcher Main RunTests RunBenchmarks RunExamples":                                                                               functionOf,
 		"Init": bareCall, "/Metrics": hostMap,
 		"/B.N /BenchmarkResult.Bytes /BenchmarkResult.Extra /BenchmarkResult.MemAllocs /BenchmarkResult.MemBytes /BenchmarkResult.N /BenchmarkResult.T": fieldRead})
 	httpRow("testing/fstest.oro", "MapFS MapFile", "", map[string]string{
 		"/": "", "/MapFS.put /MapFS.remove": hostMap, "/MapFile.ref": partLiteral, "/MapFile.Data /MapFile.Mode /MapFile.ModTime": fieldRead})
 	httpRow("testing/iotest.oro", "", "", nil)
 	httpRow("testing/quick.oro", "Config CheckError CheckEqualError SetupError", "", map[string]string{
-		"NewConfig": partLiteral,
-		"/Config.SetMaxCount /Config.SetMaxCountScale":                                                             fieldWrite,
+		"NewConfig": partLiteral, "Check CheckEqual": callback,
+		"/Config.SetMaxCount /Config.SetMaxCountScale /Config.SetRand":                                             fieldWrite,
 		"/CheckError.Count /CheckError.In /CheckEqualError.CheckError /CheckEqualError.Out1 /CheckEqualError.Out2": fieldRead,
 		"/SetupError.new": conversion})
 	httpRow("testing/synctest.oro", "", "", map[string]string{"Test": callback, "Wait": bareCall})

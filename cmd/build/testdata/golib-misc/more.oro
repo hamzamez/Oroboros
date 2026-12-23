@@ -1,0 +1,52 @@
+// The calls of golib3-misc that no program of the corpus makes, once each; a test of the host's own runs last, and Main ends the program.
+use go
+use go/archive/tar
+use go/archive/tar/Header
+use go/archive/tar/Reader as treader
+use go/archive/tar/Records
+use go/archive/tar/Writer as twriter
+use go/bytes
+use go/bytes/Buffer
+use go/fmt
+use go/image/color
+use go/image/color/Color
+use go/image/color/Gray
+use go/image/color/Model
+use go/regexp
+use go/testing
+use go/testing/F
+use go/testing/InternalFuzzTarget
+use go/testing/InternalTest
+use go/testing/T
+use result
+
+fn at(r, key) { case Records.At(r, key) { 'some(x) -> x; 'none -> "none" } }
+
+fn records() {
+    b = bytes.NewBufferString("")
+    w = tar.NewWriter(b)
+    h = tar.HeaderOf("a", 420, 0)
+    r = Records.new()
+    ignore(Records.Put(r, "OROBOROS.law", "D of E is the identity"))
+    ignore(Records.Put(r, "OROBOROS.a", "1"))
+    ignore(Header.SetPAXRecords(h, r))
+    ignore(twriter.WriteHeader(w, h))
+    ignore(twriter.Close(w))
+    case treader.Next(tar.NewReader(b)) {
+        result.'err(e) -> ignore(fmt.Println(e))
+        result.'ok(g) -> case Header.PAXRecords(g) {
+            'none -> ignore(fmt.Println("no records"))
+            'some(q) -> { ks = Records.Keys(q); ignore(fmt.Println(len(ks), if len(ks) > 0 { ks[0] } else { "" }, at(q, "OROBOROS.law"), at(q, "x"))) }
+        }
+    }
+}
+
+export fn main() {
+    records()
+    // black or white, whichever is nearer the red
+    m = color.ModelFunc(fn(c) { (r, g, b, a) = Color.RGBA(c); if r > 32767 { color.White() } else { color.Black() } })
+    ignore(fmt.Println(Model.Convert(m, Gray.new(200)), Model.Convert(m, Gray.new(20))))
+    ignore(InternalFuzzTarget.Of("FuzzNone", fn(f) { F.Fuzz(go.bytestring)(f, fn(t, x) { ignore(T.Log(t, x)) }) }))
+    testing.Main(testing.MatcherOf(fn(pat, str) { (pat == str, 'none) }),
+        array { InternalTest.Of("TestNot", fn(t) { ignore(fmt.Println("not asked")) }), InternalTest.Of("TestIt", fn(t) { ignore(fmt.Println("asked", T.Name(t))) }) }, array {}, array {})
+}

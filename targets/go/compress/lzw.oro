@@ -13,7 +13,7 @@
 //
 // THE ORDER is the bit packing, LSB (GIF) or MSB (TIFF, PDF), and LITWIDTH the
 // literal code width in [2, 8]: Reader and Writer must agree on both. LSB and
-// MSB are the Order's two values, read as the integers they are.
+// MSB are the Order's two values, read as the integers they are, and an Order a Go int.
 //
 // THE TYPES. NewWriter and NewReader answer the io interfaces, and Go documents the values to be a *Writer and a *Reader,
 // whose Reset the interfaces lack: the program reaches them by `go.as`, the retraction of `Writer ⊆ io.WriteCloser`.
@@ -24,6 +24,7 @@ module go/compress/lzw {
     use result
     pub set Writer = host "*lzw.Writer"
     pub set Reader = host "*lzw.Reader"
+    pub set Order = -2^63..2^63-1
     pub LSB ∈ set { 0 } = host "int(lzw.LSB)" import "compress/lzw"
     pub MSB ∈ set { 1 } = host "int(lzw.MSB)" import "compress/lzw"
     pub fn NewWriter(w ∈ `go/io`.Writer, order ∈ 0..1, litWidth ∈ Word) (`go/io`.WriteCloser) where 2 <= litWidth && litWidth <= 8 {

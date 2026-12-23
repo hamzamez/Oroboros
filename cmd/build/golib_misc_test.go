@@ -3,15 +3,18 @@ package build
 import (
 	"cmp"
 	"fmt"
+	"hash/adler32"
 	"iter"
 	"maps"
 	oldrand "math/rand"
 	"math/rand/v2"
+	"regexp"
 	"slices"
 	"sort"
 	"strings"
 	"sync"
 	"testing"
+	"testing/quick"
 )
 
 // WHAT golib3-misc DECLARED AND NO PROGRAM CALLS, called once, and its answer Go's.
@@ -133,4 +136,55 @@ func TestSumsAreAMapsKeysInOrder(t *testing.T) {
 	if got := sums("rent 7\nrent\n"); !strings.Contains(got, "line 2 is not KEY AMOUNT") {
 		t.Errorf("a line of one word: %q", got)
 	}
+}
+
+// A map of texts beside a tar's header read back, a model of a function of the program's, and a test run by testing.Main with a matcher of the program's.
+func TestAProgramsModelRecordsAndMatcher(t *testing.T) {
+	t.Parallel()
+	got := golibEncoding(t, "testdata/golib-misc/more.oro")("", "-test.run", "TestIt")
+	sameLines(t, got, "2 OROBOROS.a D of E is the identity none\n{65535} {0}\nasked TestIt\nPASS\n")
+}
+
+// examples/lines/paras.oro IS THE TEXT CUT AT ITS EMPTY LINES: over texts whose paragraphs are longer than the reads that bring them, and with newlines before, between and after.
+func TestParasAreTheTextCutAtItsEmptyLines(t *testing.T) {
+	t.Parallel()
+	paras := golibEncoding(t, "../../examples/lines/paras.oro")
+	long := strings.Repeat("a line of a long paragraph\n", 9000)
+	for _, in := range []string{"", "\n", "\n\n\n", "a fig", "a fig\n", "\n\n\na fig\nb\n\n\nc\n\nd fig\n\n", "c\n\n\n\n\nfig\nfig", long + "\n\n\n" + long + "fig\n\nz", long + "fig"} {
+		for _, but := range []bool{false, true} {
+			var want []string
+			for _, p := range regexp.MustCompile(`\n\n+`).Split(strings.Trim(in, "\n"), -1) {
+				if p != "" && strings.Contains(p, "fig") != but {
+					want = append(want, p+"\n")
+				}
+			}
+			args := []string{"fig"}
+			if but {
+				args = []string{"-v", "fig"}
+			}
+			out := strings.Join(want, "\n")
+			if want == nil {
+				out = "exit status 1\n"
+			}
+			sameLines(t, paras(in, args...), out)
+		}
+	}
+}
+
+// examples/testing/laws.oro DRAWS WHAT GO DRAWS: the checksum written there is Go's Adler-32, and a wrong one is refuted by the text Go's own Check refutes it with.
+func TestLawsAreHeldOrRefutedAsGoDoes(t *testing.T) {
+	t.Parallel()
+	laws := golibEncoding(t, "../../examples/testing/laws.oro")
+	sameLines(t, laws("", "-seed", "5"), "the host's checksum    holds\nan action              holds\nhex read back          holds\n")
+	err := quick.CheckEqual(func(s string) int {
+		h := adler32.Checksum([]byte(s))
+		if h>>16 < 2000 {
+			return int(h)
+		}
+		return int(h & 0xffff)
+	}, func(s string) int { return int(adler32.Checksum([]byte(s))) }, &quick.Config{MaxCount: 200, Rand: oldrand.New(oldrand.NewSource(5))})
+	if err == nil {
+		t.Fatal("Go refutes nothing: the mistake is none")
+	}
+	sameLines(t, strings.SplitAfter(laws("", "-weak", "-seed", "5"), "\n")[0], fmt.Sprintf("%-22s %v\n", "the host's checksum", err))
 }

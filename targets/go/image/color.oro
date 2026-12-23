@@ -29,8 +29,8 @@
 //
 // A PALETTE is a finite set of colours, its model the nearest of them, below.
 //
-// WHAT IS NOT DECLARED: ModelFunc, whose function the host keeps. A Model's Convert is pure here, as every model of Go's own is, and that the function given must be pure too
-// has no spelling on a host's arrow (a wall): given one that prints, a Convert whose answer nothing reads would print nothing.
+// EVERY NAME IS DECLARED. A MODEL is an idempotent map of colours where it is one of Go's; MODELFUNC(f) is whatever f is, a function of the program's the host keeps and calls at each
+// Convert. That it must be pure has no spelling on a host's arrow, so Convert is not pure: a model of a function that prints is asked as often as it is written.
 module go/image/color {
     pub set Color = host "color.Color"
     pub set Model = host "color.Model"
@@ -51,8 +51,10 @@ module go/image/color {
         pub fn RGBA(self ∈ Color) (r ∈ 0..65535, g ∈ 0..65535, b ∈ 0..65535, a ∈ 0..65535) pure { host expr "${self}.RGBA()" import "image/color" }
     }
     module Model {
-        pub fn Convert(self ∈ Model, c ∈ Color) (Color) pure { host expr "${self}.Convert(${c})" import "image/color" }
+        pub fn Convert(self ∈ Model, c ∈ Color) (Color) { host expr "${self}.Convert(${c})" import "image/color" }
     }
+    // f is kept, and called by Convert alone
+    pub fn ModelFunc(f ∈ fn(c ∈ Color) (r ∈ Color)) (Model) { host expr "color.ModelFunc(${f})" import "image/color" }
     // the package's models, each a VARIABLE no program writes
     pub fn RGBAModel() (Model) pure { host expr "color.RGBAModel" import "image/color" }
     pub fn RGBA64Model() (Model) pure { host expr "color.RGBA64Model" import "image/color" }

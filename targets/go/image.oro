@@ -61,6 +61,7 @@ module go/image {
 
     // THE RATIO of the lumas to the chromas, J:a:b, Go's YCbCrSubsampleRatio held as the integer it is: a chroma's block is 1 × 1, 2 × 1, 2 × 2,
     // 1 × 2, 4 × 1 and 4 × 2 pixels
+    pub set YCbCrSubsampleRatio = -2^63..2^63-1
     pub YCbCrSubsampleRatio444 ∈ set { 0 } = host "int(image.YCbCrSubsampleRatio444)" import "image"
     pub YCbCrSubsampleRatio422 ∈ set { 1 } = host "int(image.YCbCrSubsampleRatio422)" import "image"
     pub YCbCrSubsampleRatio420 ∈ set { 2 } = host "int(image.YCbCrSubsampleRatio420)" import "image"

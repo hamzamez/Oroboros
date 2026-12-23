@@ -16,6 +16,7 @@ module go/runtime/metrics {
     pub set Value = host "metrics.Value"
     pub set Float64Histogram = host "*metrics.Float64Histogram"
 
+    pub set ValueKind = -2^63..2^63-1
     pub KindBad ∈ set { 0 } = host "int(metrics.KindBad)" import "runtime/metrics"
     pub KindUint64 ∈ set { 1 } = host "int(metrics.KindUint64)" import "runtime/metrics"
     pub KindFloat64 ∈ set { 2 } = host "int(metrics.KindFloat64)" import "runtime/metrics"

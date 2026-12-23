@@ -51,7 +51,6 @@
 //
 // WHAT IS NOT DECLARED:
 //   - Tick, whose channel is all it answers: a Ticker nobody can stop, which NewTicker is;
-//   - the types Duration, Month and Weekday, which are the integers they are;
 //   - the encoding interfaces' axioms (encoding.TextMarshaler and its kin), with
 //     encoding.
 //
@@ -76,6 +75,11 @@ module go/time {
     axiom Time ⊆ Shared
     pub set Location = host "*time.Location"
     pub set ParseError = host "*time.ParseError"
+
+    // Go's names of three integers
+    pub set Duration = -2^63..2^63-1
+    pub set Month = -2^63..2^63-1
+    pub set Weekday = -2^63..2^63-1
 
     // ------------------------------------------------------------ the units
     pub Nanosecond ∈ set { 1 } = host "int64(time.Nanosecond)" import "time"

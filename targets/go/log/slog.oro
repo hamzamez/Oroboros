@@ -57,6 +57,7 @@ module go/log/slog {
     pub LevelInfo ∈ set { 0 } = host "int(slog.LevelInfo)" import "log/slog"
     pub LevelWarn ∈ set { 4 } = host "int(slog.LevelWarn)" import "log/slog"
     pub LevelError ∈ set { 8 } = host "int(slog.LevelError)" import "log/slog"
+    pub set Kind = -2^63..2^63-1
     pub KindAny ∈ set { 0 } = host "int(slog.KindAny)" import "log/slog"
     pub KindBool ∈ set { 1 } = host "int(slog.KindBool)" import "log/slog"
     pub KindDuration ∈ set { 2 } = host "int(slog.KindDuration)" import "log/slog"

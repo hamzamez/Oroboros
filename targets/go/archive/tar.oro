@@ -18,7 +18,9 @@
 // A FORMAT is which headers can be said: USTAR in PAX and in GNU, two that disagree. The set of formats that hold a header is a union, written as a bit each, and 0 none known; a header
 // written at Unknown goes in the first that holds it. A header made here is a regular file's.
 //
-// WHAT IS NOT DECLARED: PAXRecords and Xattrs, Go maps of strings, and Reader.WriteTo and Writer.ReadFrom, which Go does not export.
+// PAX RECORDS are a finite map of texts beside the header, those of a tool named VENDOR.keyword; one the header's own fields give takes precedence as it is written.
+//
+// WHAT IS NOT DECLARED: Xattrs, deprecated, the records under SCHILY.xattr.; Reader.WriteTo and Writer.ReadFrom Go does not export.
 module go/archive/tar {
     use result
     pub set Header = host "*tar.Header"
@@ -48,6 +50,10 @@ module go/archive/tar {
     pub TypeGNUSparse ∈ set { 83 } = host "int(tar.TypeGNUSparse)" import "archive/tar"
     pub TypeGNULongName ∈ set { 76 } = host "int(tar.TypeGNULongName)" import "archive/tar"
     pub TypeGNULongLink ∈ set { 75 } = host "int(tar.TypeGNULongLink)" import "archive/tar"
+    pub set Format = -2^63..2^63-1
+    // Go's map[string]string, which has no name of its own
+    pub set Records = host "map[string]string"
+    repr Records niche host expr "%s == nil"
     pub FormatUnknown ∈ set { 0 } = host "int(tar.FormatUnknown)" import "archive/tar"
     pub FormatUSTAR ∈ set { 2 } = host "int(tar.FormatUSTAR)" import "archive/tar"
     pub FormatPAX ∈ set { 4 } = host "int(tar.FormatPAX)" import "archive/tar"
@@ -74,7 +80,9 @@ module go/archive/tar {
         pub fn Devminor(self ∈ Header) (Word) pure { host expr "int(${self}.Devminor)" import "archive/tar" }
         pub fn Format(self ∈ Header) (0..31) pure { host expr "int(${self}.Format)" import "archive/tar" }
         pub fn FileInfo(self ∈ Header) (`go/io/fs`.FileInfo) pure { host expr "${self}.FileInfo()" import "archive/tar" }
+        pub fn PAXRecords(self ∈ Header) (Option(Records)) { host expr "${self}.PAXRecords" }
         // the fields written
+        pub fn SetPAXRecords(self ∈ Header, x ∈ Records) (Header) { host stmt "${self}.PAXRecords = ${x}" }
         pub fn SetName(self ∈ Header, x ∈ bytestring) (Header) { host stmt "${self}.Name = ${x}" import "archive/tar" }
         pub fn SetMode(self ∈ Header, x ∈ Word) (Header) { host stmt "${self}.Mode = int64(${x})" import "archive/tar" }
         pub fn SetSize(self ∈ Header, x ∈ Word) (Header) { host stmt "${self}.Size = int64(${x})" import "archive/tar" }
@@ -90,6 +98,12 @@ module go/archive/tar {
         pub fn SetDevmajor(self ∈ Header, x ∈ Word) (Header) { host stmt "${self}.Devmajor = int64(${x})" import "archive/tar" }
         pub fn SetDevminor(self ∈ Header, x ∈ Word) (Header) { host stmt "${self}.Devminor = int64(${x})" import "archive/tar" }
         pub fn SetFormat(self ∈ Header, x ∈ 0..31) (Header) { host stmt "${self}.Format = tar.Format(${x})" import "archive/tar" }
+    }
+    module Records {
+        pub fn new() (r ∈ Records) ensure r ↦ _ { host expr "make(map[string]string)" }
+        pub fn At(self ∈ Records, key ∈ bytestring) (Option(bytestring)) { host expr "${self}[${key}]" comma_ok }
+        pub fn Put(self ∈ Records, key ∈ bytestring, value ∈ bytestring) (Records) { host stmt "${self}[${key}] = ${value}" }
+        pub fn Keys(self ∈ Records) (r ∈ Array(bytestring)) ensure r ↦ _ { host expr "slices.Sorted(maps.Keys(${self}))" import "maps" "slices" }
     }
     // a Format, held as the integer it is
     module Format {

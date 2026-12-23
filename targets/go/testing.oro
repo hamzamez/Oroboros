@@ -16,8 +16,9 @@
 //
 // WHO HOLDS A T: only what the host's runner applies, `go test`'s or Main's. Of M no program holds a value.
 //
-// WHAT IS NOT DECLARED, and what stops it (golib-hosted-2026-12-23): MainStart, whose first parameter is an interface nobody outside Go can write, with
-// InternalFuzzTarget, which it alone takes; TB.Cleanup, declared on T, B and F, since the reader of an interface's methods reads no function among a method's arguments; F.Fuzz, whose target is a function read by reflection; a Matcher of the program's own, which answers a value and an error. Of
+// WHAT IS NOT DECLARED, and what stops it: MainStart, whose first parameter is an interface of the package's own, testDeps, which no type outside `go test` is written for;
+// TB.Cleanup, declared on T, B and F, since the reader of an interface's methods reads no function among a method's arguments. An F and an InternalFuzzTarget are
+// so of `go test` alone: what is declared of them no program here runs. Of
 // Cover, the coverage tool's own, no value is made here: its counters are a map of tables Go code generates.
 module go/testing {
     pub set TB = host "testing.TB"
@@ -48,15 +49,22 @@ module go/testing {
 
     // whether a pattern is found in a name, or is none: `go test`'s own is regexp's
     pub set Matcher = host "func(string, string) (bool, error)"
+    // a matcher of the program's own; an error ends the run, status 1
+    pub fn MatcherOf(f ∈ fn(pat ∈ bytestring, str ∈ bytestring) (ok ∈ Bool, err ∈ Option(error))) (Matcher) { host expr "${f}" }
     pub fn RegexpMatcher() (Matcher) pure { host expr "regexp.MatchString" import "regexp" }
     pub set InternalTest = host "testing.InternalTest"
     pub set InternalBenchmark = host "testing.InternalBenchmark"
     pub set InternalExample = host "testing.InternalExample"
+    pub set InternalFuzzTarget = host "testing.InternalFuzzTarget"
     module InternalTest {
         pub fn Of(name ∈ bytestring, f ∈ fn(t ∈ T) ()) (InternalTest) { host expr "testing.InternalTest{Name: ${name}, F: ${f}}" import "testing" }
     }
     module InternalBenchmark {
         pub fn Of(name ∈ bytestring, f ∈ fn(b ∈ B) ()) (InternalBenchmark) { host expr "testing.InternalBenchmark{Name: ${name}, F: ${f}}" import "testing" }
+    }
+    // what MainStart alone takes
+    module InternalFuzzTarget {
+        pub fn Of(name ∈ bytestring, f ∈ fn(f ∈ F) ()) (InternalFuzzTarget) { host expr "testing.InternalFuzzTarget{Name: ${name}, Fn: ${f}}" import "testing" }
     }
     module InternalExample {
         // f, whose standard output is to be this one but for the spaces at its ends, its lines in any order where unordered
@@ -209,6 +217,9 @@ module go/testing {
         pub fn Context(self ∈ F) (`go/context`.Context) { host expr "${self}.Context()" }
         pub fn Output(self ∈ F) (`go/io`.Writer) { host expr "${self}.Output()" }
         pub fn Cleanup(self ∈ F, f ∈ CleanupFunc) (F) { host stmt "${self}.Cleanup(${f})" }
+        // ff of each argument, a text or an int or whatever A is, those Add gave and, under -fuzz, those the engine makes. Go's takes any number of them, and here one. ff is run on
+        // goroutines of its own, so it holds only what is `Shared` (ADR 0267)
+        pub fn Fuzz(A ⊆ Any) { fn(self ∈ F, ff ∈ fn(t ∈ T, a ∈ A) ()) () { host stmt "${self}.Fuzz(${ff})" } }
         // a corpus entry, of the types of the fuzz target's parameters, which Go checks as it runs
         pub fn Add(self ∈ F, args ∈ Array(go.Value)) (Any) variadic { host stmt "${self}.Add(${args}...)" }
     }

@@ -93,11 +93,16 @@ func (tg *Target) text(ty string) bool {
 // observes reports whether argument i of p is a table parameter p observes:
 // where a live buffer may stand for a frozen array.
 func (tg *Target) observes(p Prim, i int) bool {
-	if i >= len(p.Args) || !strings.HasPrefix(p.Args[i], "array ") {
-		return false
-	}
-	return tg.Observer(p) || p.givesBack(i)
+	return Holds(p, i) && (tg.Observer(p) || p.givesBack(i))
 }
+
+// Holds says argument i of p is storage the program may own, a table or a map.
+func Holds(p Prim, i int) bool {
+	return i < len(p.Args) && (strings.HasPrefix(p.Args[i], "array ") || strings.HasPrefix(p.Args[i], "map ") && !PlantMapNotHandedOn)
+}
+
+// PlantMapNotHandedOn marks no map as handed on, as before (TestAHostsWalkGivesItsBufferBack).
+var PlantMapNotHandedOn bool
 
 // Observes is observes: the call reads the table at argument i and keeps no part of it, a pure observer's or one that gives
 // it back (ADR 0069, 0191), so a live buffer there is the program's still after the call.

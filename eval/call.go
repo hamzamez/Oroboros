@@ -573,9 +573,9 @@ func (e *ev) hostArgs(c *applied, as []Val) []ir.V {
 				a = e.read(pl)
 			}
 			// a buffer at a table parameter the call does not give back (no `x' ↦ _`) is handed on (ADR 0191)
-			if i < len(p.Args) && strings.HasPrefix(p.Args[i], "array ") && !e.tg.Observes(p, i) {
+			if emit.Holds(p, i) && !e.tg.Observes(p, i) {
 				for _, v := range storage(a) {
-					c.handing = append(c.handing, handing{v, c.name, at(p.Names, i)})
+					c.handing = append(c.handing, handing{v, c.name, at(p.Names, i), p.Lent(i).Keeps})
 				}
 			}
 			vs[i] = e.atom(a)

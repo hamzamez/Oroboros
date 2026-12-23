@@ -710,7 +710,11 @@ func (e *ev) read(v Val) Val {
 	// the place is storage of its own, so the mark is on the storage, the version handed on, and not on the place.
 	if e.logic == nil && !PlantHandedOnUsed {
 		for _, v := range storage(w) {
-			if by, handed := e.handed[v]; handed {
+			if by, handed := e.handed[v]; handed && !by.keeps {
+				e.refuse("the buffer %s is used after it has already been handed on, to %s, whose declaration gives it back and does not say it is as it was "+
+					"(`ensure %s' == %s`): the host may have written it, which a parameter `inout` says (ADR 0261)", e.bufName(p.l),
+					core.ShowName(strings.SplitN(by.call, "#", 2)[0]), by.param, by.param)
+			} else if handed {
 				e.refuse("the buffer %s is used after it has already been handed on, to %s, whose declaration does not give it "+
 					"back (`ensure %s' ↦ _`): the host may keep it (ADR 0191). Give the call a copy, or a table the program does not "+
 					"use after", e.bufName(p.l), core.ShowName(strings.SplitN(by.call, "#", 2)[0]), by.param)
@@ -2421,6 +2425,7 @@ type handing struct {
 	v     ir.V
 	call  string
 	param string
+	keeps bool // it may keep it; else it gives it back, and does not say it left it as it was
 }
 
 // storage is the storage a buffer's version is, its columns. A rule, a graph or a segment has none of the program's: a host
@@ -2439,6 +2444,10 @@ func storage(v Val) []ir.V {
 			}
 		}
 		return vs
+	case mapv:
+		if d, ok := w.v.(dyn); ok && w.live && !emit.PlantMapNotHandedOn {
+			return []ir.V{d.v}
+		}
 	}
 	return nil
 }

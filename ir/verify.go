@@ -1325,7 +1325,7 @@ func (l *linear) region(r *Region, consumed map[V]bool, loop int) map[V]bool {
 		case OFreeze:
 			cons(s.Args[0], where)
 		case OCall:
-			if p := l.v.tg.Prims.At(s.Name); p.Kind == "stmt" && len(s.Args) > p.Value {
+			if p := l.v.tg.Prims.At(s.Name); p.Kind == "stmt" && len(s.Args) > p.Value && (p.Result != core.UnitType || PlantUnitCallConsumes) {
 				cons(s.Args[p.Value], s.Name)
 			}
 			// A MAP'S GROWTH IS A MOVE (ADR 0215), B ⊸ B, called as its term's function (realize.go's storage callees) as
@@ -1564,3 +1564,7 @@ func numeralIn(tg *emit.Target, ty string, c *core.Term) bool {
 
 // PlantHostEntryUnchecked lets a table hold a host's value of another type than its element, as before: Go refused `[]*strings.Reader{v1, os.Stdin}` (TestAJoinOfTwoHostTypesIsAboveBoth).
 var PlantHostEntryUnchecked bool
+
+// PlantUnitCallConsumes takes a host statement that answers nothing for one whose value is the buffer it is given, as before
+// (TestAHostsWalkGivesItsBufferBack).
+var PlantUnitCallConsumes bool

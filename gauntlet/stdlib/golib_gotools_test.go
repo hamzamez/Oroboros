@@ -32,8 +32,8 @@ var goTools = []goTool{
 	{file: "go/token.oro", pkg: "go/go/token",
 		modules: ". Token Pos Position FileSet File",
 		lacks: []string{
-			". PositionOf",
-			"FileSet Iterate Write",
+			". GobDecode JSONDecode PositionOf",
+			"FileSet Iterate Read Write",
 			"Position Column Filename Line Offset",
 		},
 		differs: map[string]string{
@@ -183,7 +183,7 @@ var goTools = []goTool{
 		own:     "Places",
 		lacks: []string{
 			". DefaultContext",
-			"Context BuildTags CgoEnabled Compiler Dir GOARCH GOOS GOPATH GOROOT InstallSuffix ReleaseTags SetBuildTags SetIsAbsPath SetIsDir SetJoinPath SetSplitPathList SetCgoEnabled SetCompiler SetDir SetGOARCH SetGOOS SetGOPATH SetGOROOT SetInstallSuffix SetUseAllFiles ToolTags UseAllFiles",
+			"Context BuildTags CgoEnabled Compiler Dir GOARCH GOOS GOPATH GOROOT InstallSuffix ReleaseTags SetBuildTags SetIsAbsPath SetIsDir SetHasSubdir SetJoinPath SetOpenFile SetReadDir SetSplitPathList SetCgoEnabled SetCompiler SetDir SetGOARCH SetGOOS SetGOPATH SetGOROOT SetInstallSuffix SetUseAllFiles ToolTags UseAllFiles",
 			"Directive Pos Text",
 			"MultiplePackageError Dir Files Packages",
 			"NoGoError Dir",
@@ -206,7 +206,7 @@ var goTools = []goTool{
 			"List ForceBlankBefore ForceBlankBetween Items",
 			"ListItem Content Number",
 			"Paragraph Text",
-			"Parser SetLookupSym SetWord",
+			"Parser SetLookupPackage SetLookupSym SetWord",
 			"Plain Value",
 			"Printer SetDocLinkURL SetHeadingID DocLinkBaseURL HeadingLevel SetDocLinkBaseURL SetHeadingLevel SetTextCodePrefix SetTextPrefix SetTextWidth TextCodePrefix TextPrefix TextWidth",
 		},
@@ -251,11 +251,11 @@ var goTools = []goTool{
 			"Type String Underlying",
 			"TypeAndValue Type Value",
 		},
-		walls: []string{"RelativeTo"},
 		differs: map[string]string{
 			"Scope.Innermost":    "the template converts by token.Pos and names nothing of go/types, so it imports go/token alone, where the survey imports the method's package",
 			"Scope.Contains":     "the template converts by token.Pos and names nothing of go/types, so it imports go/token alone, where the survey imports the method's package",
 			"Scope.LookupParent": "the template converts by token.Pos and names nothing of go/types, so it imports go/token alone, where the survey imports the method's package",
+			"RelativeTo":         "Go's answers a function of a package, and this is that function of the two packages",
 			"ObjectString":       "Go's named function type with no Option in it, which the survey spells as an opaque type and the check reads no claim of (claim_test.go's namedClaim)",
 			"SelectionString":    "Go's named function type with no Option in it, which the survey spells as an opaque type and the check reads no claim of (claim_test.go's namedClaim)",
 			"TypeString":         "Go's named function type with no Option in it, which the survey spells as an opaque type and the check reads no claim of (claim_test.go's namedClaim)",
@@ -271,6 +271,9 @@ var goTools = []goTool{
 	},
 	{file: "go/importer.oro", pkg: "go/go/importer",
 		modules: ".",
+		lacks: []string{
+			". ForGcWith",
+		},
 		differs: map[string]string{
 			"For":         "declared at no lookup, a function the importer would keep",
 			"ForCompiler": "declared at no lookup, a function the importer would keep",
@@ -505,6 +508,9 @@ func (w *templateFiles) goSpelling(ty string) (string, bool, error) {
 		}
 		s, _, err := w.goSpelling(el)
 		return "[]" + s, false, err
+	case strings.HasPrefix(ty, "result.Result(") && strings.HasSuffix(ty, ", error)"): // what a function that may fail answers, a value and an error
+		s, _, err := w.goSpelling(strings.TrimSuffix(strings.TrimPrefix(ty, "result.Result("), ", error)"))
+		return s + ", error", false, err
 	case strings.HasPrefix(ty, emit.CallbackPrefix):
 		d, _, ok := w.tg.CallbackDecl(strings.TrimPrefix(ty, emit.CallbackPrefix))
 		if !ok {
@@ -527,7 +533,7 @@ func (w *templateFiles) goSpelling(ty string) (string, bool, error) {
 			rs = append(rs, s)
 		}
 		r := strings.Join(rs, ", ")
-		if len(rs) > 1 {
+		if strings.Contains(r, ", ") {
 			r = "(" + r + ")"
 		}
 		return "func(" + strings.Join(ps, ", ") + ") " + r, false, nil
@@ -619,7 +625,7 @@ func (w *templateFiles) build(t *testing.T) string {
 				}
 			}
 			if path == "" {
-				path = map[string]string{"fs": "io/fs", "template": "text/template", "maphash": "hash/maphash"}[q[1]]
+				path = map[string]string{"fs": "io/fs", "template": "text/template", "maphash": "hash/maphash", "gob": "encoding/gob", "json": "encoding/json"}[q[1]]
 			}
 			if path == "" {
 				path = q[1]

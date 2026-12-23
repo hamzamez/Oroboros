@@ -27,7 +27,7 @@
 //
 // WHAT IS NOT DECLARED, and what stops it:
 //   - Visitor and Walk: a method the host calls on a value of the program's. Inspect is Walk at the visitor that is a function.
-//   - FieldFilter and NotNilFilter: a function of a reflect.Value. Print is Fprint at NotNilFilter, and Fprint is declared at the two
+//   - FieldFilter and NotNilFilter: a function of a reflect.Value, a set of go/reflect's own, which had none when this was written. Print is Fprint at NotNilFilter, and Fprint is declared at the two
 //     filters there are, none and NotNilFilter.
 //   - Importer and NewPackage, both deprecated: NewPackage panics of a file whose Scope is nil, which is every file parsed with
 //     SkipObjectResolution, and no `where` states a thing of each value of a host's map.

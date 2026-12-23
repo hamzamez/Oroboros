@@ -1,0 +1,77 @@
+// draft DIR [NAME=FILE | -NAME]...: what a folder's Go package would be with some of its files changed and none written: NAME read from FILE, and
+// what is after a - gone. It is the question an editor asks of what is typed and not saved.
+//
+//   draft ./server main.go=/tmp/main.go -old.go
+//
+// writes the package's name, its files, its test files and what they import, and says what would be wrong with it.
+//
+// THE ALGEBRA. A folder is a map from names to texts, and a package a function of that map. Go's build.Context takes the map as two functions, the names of
+// a folder and the text of a name, so a change is composition: OPENFILE is the folder's own after the renaming NAME ↦ FILE, and READDIR the names less some.
+// A draft of a name the folder does not have is refused: Go asks a FileInfo of each name, and there is none of a file that is not there.
+use go
+use go/fmt
+use go/go/build
+use go/go/build/Context
+use go/go/build/Package
+use go/io/fs/FileInfo
+use go/io/ioutil
+use go/os as gos
+use go/path/filepath
+use go/strings
+use result
+
+// the file a name is read from, where a change says one
+fn instead(av ∈ Array(go.bytestring), name) {
+    loop i = 2 {
+        i >= len(av) -> 'none
+        else -> {
+            (n, file, said) = strings.Cut(av[i], "=")
+            if said && n == name { 'some(file) } else { again(i + 1) }
+        }
+    }
+}
+
+fn gone(av ∈ Array(go.bytestring), name) {
+    loop i = 2 {
+        i >= len(av) -> false
+        else -> {
+            (n, said) = strings.CutPrefix(av[i], "-")
+            if said && n == name { true } else { again(i + 1) }
+        }
+    }
+}
+
+fn left(av ∈ Array(go.bytestring), dir) {
+    try result.'ok(all) = ioutil.ReadDir(dir) {
+        var keep := array { 0 : _ ∈ 0..len(all) - 1 }
+        n = loop i = 0, n = 0 invariant 0 <= n && n <= i && (∀ k ∈ 0..n - 1 : keep[k] >= 0 && keep[k] < len(all)) {
+            i >= len(all) -> n
+            gone(av, FileInfo.Name(all[i])) -> again(i + 1, n)
+            else -> { keep[n] := i; again(i + 1, n + 1) }
+        }
+        result.'ok(array { all[keep[k]] : k ∈ 0..n - 1 })
+    }
+}
+
+fn open(path) { case gos.Open(path) { result.'ok(f) -> result.'ok(f); result.'err(e) -> result.'err(e) } }
+
+fn list(what, xs) {
+    loop i = 0 { i >= len(xs) -> (); else -> { ignore(fmt.Println(what, xs[i])); again(i + 1) } }
+}
+
+export fn main() {
+    av = gos.Args()
+    if len(av) < 2 {
+        ignore(fmt.Fprintln(gos.Stderr(), "usage: draft DIR [NAME=FILE | -NAME]..."))
+        gos.Exit(2)
+    } else {
+        c = Context.SetReadDir(build.DefaultContext(), fn(dir) { left(av, dir) })
+        c = Context.SetOpenFile(c, fn(path) { case instead(av, filepath.Base(path)) { 'some(file) -> open(file); 'none -> open(path) } })
+        (p, e) = Context.ImportDir(c, av[1], 0)
+        ignore(fmt.Println("package", Package.Name(p)))
+        list("file", Package.GoFiles(p))
+        list("test", Package.TestGoFiles(p))
+        list("import", Package.Imports(p))
+        gos.Exit(case e { 'none -> 0; 'some(err) -> { ignore(fmt.Fprintln(gos.Stderr(), err)); 1 } })
+    }
+}

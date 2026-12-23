@@ -38,7 +38,7 @@ crypto/pbkdf2.Key	L	w	U
 crypto/subtle.WithDataIndependentTiming	L	1	-
 crypto/x509.CertPool.AddCertWithConstraint	E	w	-
 database/sql.Conn.Raw	L	1	-
-encoding/json/v2.GetOption	K	0	-
+encoding/json/v2.GetOption	L	1	S	var zero T switch opt := setter(zero).(type) {	src/encoding/json/internal/jsonopts/options.go
 encoding/json/v2.MarshalFunc	E	w	-
 encoding/json/v2.MarshalToFunc	E	w	-
 encoding/json/v2.UnmarshalFromFunc	E	w	-
@@ -104,6 +104,9 @@ path/filepath.Walk	L	w	S	The files are walked in lexical order
 path/filepath.WalkDir	L	w	S	The files are walked in lexical order
 reflect.MakeFunc	E	w	-
 reflect.Value.FieldByNameFunc	L	w	U
+reflect.Value.Fields	L	w	S	The sequence is equivalent to calling Value.Field successively for each index i in the range [0, NumField()).
+reflect.Value.Methods	L	w	S	The sequence is equivalent to calling Value.Method successively for each index i in the range [0, NumMethod()).
+reflect.Value.Seq2	L	w	S	When called as seq(yield), seq calls yield(k, v) for each pair (k, v) in the sequence, stopping early if yield returns false.	iter.Seq2
 regexp.Regexp.ReplaceAllFunc	L	w	U
 regexp.Regexp.ReplaceAllStringFunc	L	w	U
 runtime.AddCleanup	E	01	-

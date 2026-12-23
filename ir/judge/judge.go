@@ -524,6 +524,22 @@ func (j *reader) puts(what string, v ir.V, has rng, related func(says rng) bool)
 	}
 }
 
+// entries is what the static data xs holds at the indices of at: every entry where at says nothing of them. PlantEntriesAnywhere reads the first alone.
+func entries(xs []*big.Int, at rng) rng {
+	has := rng{none: true}
+	for i, x := range xs {
+		if n := big.NewInt(int64(i)); (at.lo == nil || n.Cmp(at.lo) >= 0) && (at.hi == nil || n.Cmp(at.hi) <= 0) || PlantEntriesAnywhere {
+			if has = hull(has, point(x)); PlantEntriesAnywhere {
+				break
+			}
+		}
+	}
+	return has
+}
+
+// PlantEntriesAnywhere reads static data at any index as its first entry (TestTheTextIsAsked).
+var PlantEntriesAnywhere bool
+
 // flows asks of v what the text says it is, as it comes from x: an integer its range, a table its length and what it holds.
 func (j *reader) flows(what string, v, x ir.V) {
 	j.ask(what, v, x, j.at(x), true)
@@ -830,6 +846,11 @@ func (j *reader) stmt(s, loop *ir.Stmt) {
 		}
 	case ir.OIndex:
 		e, _ := j.elems(s.Args[0])
+		if d := j.def[s.Args[0]]; d != nil && d.Op == ir.OGlobal { // of static data, the entries the index may name
+			if xs, ok := ir.GlobalInts(d); ok {
+				e = entries(xs, arg(1))
+			}
+		}
 		j.asks(what, s.Res[0], e)
 	case ir.OCellRef, ir.OCellSet: // what is put in a cell is of its type
 		x := s.Args[len(s.Args)-1]

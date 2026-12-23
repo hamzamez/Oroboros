@@ -260,4 +260,4 @@ func TestTheTextPackagesTemplatesAreGo(t *testing.T) {
 	}
 }
 
-var textImports = []string{"bufio", "mime", "net/textproto", "time", "io", "io/fs", "maps", "slices", "text/template", "text/template/parse"}
+var textImports = []string{"bufio", "bytes", "mime", "net/textproto", "time", "io", "io/fs", "maps", "slices", "text/template", "text/template/parse"}

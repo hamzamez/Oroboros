@@ -57,7 +57,7 @@ func TestAReadOfALiteralTableIsItsEntries(t *testing.T) {
 	planted.Beside(t)
 	const table = "fn pow10(k ∈ 0..18) (1..10^18) { array { 1, 10, 100, 1000, 10000, 100000, 1000000, 10000000, 100000000, 1000000000, 10000000000, 100000000000, 1000000000000,\n" +
 		"    10000000000000, 100000000000000, 1000000000000000, 10000000000000000, 100000000000000000, 1000000000000000000 }[k] }\n"
-	const src = table + "export fn f(n ∈ -2^53+1..2^53-1) (String) { p = pow10(0); decimal(n * p) }\n"
+	const src = table + "export fn f(n ∈ -2^53+1..2^53-1, k ∈ 0..1) (String) { p = pow10(k); decimal(n * p) }\n" // of a k known here, the call is its value
 	big := func() bool {
 		code, err := surfaceGen(t, "windows", map[string]string{"p.oro": src})
 		if err != nil {
@@ -66,7 +66,7 @@ func TestAReadOfALiteralTableIsItsEntries(t *testing.T) {
 		return strings.Contains(code, "i128") || strings.Contains(code, "nat.")
 	}
 	if big() {
-		t.Error("n times a table's first entry, 1, left the word")
+		t.Error("n times one of a table's first two entries, 1 and 10, left the word")
 	}
 	claim := func(i, r string) error {
 		_, err := surfaceGen(t, "windows", map[string]string{"p.oro": "export fn f(i ∈ " + i + ") (" + r + ") { array { 100, 1, 2, 100 }[i] }\n"})

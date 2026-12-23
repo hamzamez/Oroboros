@@ -89,6 +89,7 @@ func agreeMethodSeq(module, name string, h emit.Prim, hres func(string) string) 
 	}
 	want := goToHandIn(base, strings.TrimSuffix(strings.TrimPrefix(sig.results, "iter.Seq["), "]"))
 	q := strings.TrimPrefix(h.Args[len(h.Args)-1], emit.CallbackPrefix)
+	manifestSigs() // which loads goHand
 	d, c, ok := goHand.CallbackDecl(q)
 	if !ok || len(d.Params) != 1 || hres(d.Params[0]) != want || d.Result != "bool" || !c.Ordered {
 		return fmt.Errorf("%s: the yield's claim %s is not (v ∈ %s) (Bool) ordered", name, q, want), true

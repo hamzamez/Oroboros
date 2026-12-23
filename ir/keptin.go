@@ -144,7 +144,9 @@ func (k *keptIn) objects() {
 		for _, o := range objs {
 			k.join(objs[0], o)
 		}
-		if p, ok := w.tg.Prims.Get(s.Name); (!ok || !p.Pure) && (len(objs) == 1 && !answers || len(objs) > 0 && answers && !memory) {
+		// put where no object of the function's holds it, or come from there: what is given alone, but a receiver, which is lent for the call, and a cell, which is the program's
+		if p, ok := w.tg.Prims.Get(s.Name); (!ok || !p.Pure) && (len(objs) == 1 && !answers && !core.IsCell(w.f.Types[objs[0]]) && !(ok && len(p.Names) > 0 && p.Names[0] == "self" && s.Args[0] == objs[0]) ||
+			len(objs) > 0 && answers && !memory) {
 			k.join(objs[0], anyones)
 		}
 	}

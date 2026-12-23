@@ -320,7 +320,7 @@ To be decided when a program needs them:
 1. **P3**: a pure rendering library plus truthful sinks, or something else?
 2. **Win32 by header (W1), or by metadata namespace (W2)?** And may the metadata be downloaded to
    measure M6?
-3. **The float notation** (provisionally ECMA-262's, [ADR 0274](decisions/0274-a-double-is-written-as-its-shortest-decimal.md), built): which one? Go's, JavaScript's (an ECMA standard), or the language's own?
+3. **The float notation**: decided, ECMA-262's (hamza, 2026-12-23; [ADR 0274](decisions/0274-a-double-is-written-as-its-shortest-decimal.md), built).
 4. **The Windows sink (M5) now**? It is a bug in what ships, not only a design question.
 
 ---

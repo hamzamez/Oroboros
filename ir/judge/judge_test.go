@@ -34,8 +34,10 @@ func TestTheTextIsAsked(t *testing.T) {
 		// what an assumption comes after is foreseen and then read, so an operation of it meets itself, which is no other name of it: a name that was one was followed for ever
 		{"an operation read twice is itself", `(val (%1 (int 0 18)) (add exact %0 %0)) (val (%2 (int 0 36)) (add exact %1 %1)) (val (%3 bool) (ge %2 %0)) (do (assume %3)) (yield %2)`, ""},
 		{"a length a statement gives", `(val (%1 (int 3 3)) (const 3)) (val (%2 (array (int 0 9))) (tabulate %1 (region (params (%3 (int 0 2))) (yield %0)))) (val (%4 (int 3 3)) (len %2)) (yield %4)`, ""},
+		{"an entry of static data, at an index known", `(val (%1 (array (int 3 9))) (global tb (array 3 9 5))) (val (%2 (int 1 1)) (const 1)) (val (%3 (int 9 9)) (index %1 %2)) (yield %3)`, ""},
+		{"and one that is not that entry", `(val (%1 (array (int 3 9))) (global tb (array 3 9 5))) (val (%2 (int 2 2)) (const 2)) (val (%3 (int 9 9)) (index %1 %2)) (yield %3)`, "wrong"},
 	} {
-		p, err := ir.Read("(ir 1 (target go) (stage P) (ops const add div rem assume ge gt len tabulate if loop yield break continue branch)\n(func f (params (%0 (int 0 9))) (results int) (region " + c.body + ")))")
+		p, err := ir.Read("(ir 1 (target go) (stage P) (ops global index const add div rem assume ge gt len tabulate if loop yield break continue branch)\n(func f (params (%0 (int 0 9))) (results int) (region " + c.body + ")))")
 		if err != nil {
 			t.Fatalf("%s: %v", c.what, err)
 		}
@@ -56,6 +58,14 @@ func TestTheTextIsAsked(t *testing.T) {
 			judge.PlantLikeOfAnyOperand = false
 			if len(r.Owed) != 0 {
 				t.Errorf("%s, with the second operand unread: want the wrong range taken, the test sees nothing", c.what)
+			}
+		}
+		if strings.HasPrefix(c.what, "an entry of static data") && planted.Due(t) {
+			judge.PlantEntriesAnywhere = true
+			r := judge.Read(p, host)
+			judge.PlantEntriesAnywhere = false
+			if len(r.Wrong) == 0 {
+				t.Errorf("%s, read as the first: want the text judged wrong, the test sees nothing", c.what)
 			}
 		}
 		// THE PLANTED FAULT reads a value against itself by its ranges alone: the arm of 0 is taken as one a run may come to

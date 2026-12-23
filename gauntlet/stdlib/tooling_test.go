@@ -2936,7 +2936,7 @@ func manifestVars() map[string]string {
 				continue
 			}
 			for _, line := range strings.Split(string(b), "\n") {
-				if m := re.FindStringSubmatch(strings.TrimSpace(line)); m != nil {
+				if m := re.FindStringSubmatch(strings.TrimSpace(line)); m != nil && m[3] != "//deprecated" { // a deprecation says the name again, and no type
 					manifestVar["go/"+m[1]+"."+m[2]] = m[3]
 				}
 			}
@@ -3635,7 +3635,7 @@ func manifestSlices() map[string]string {
 				if m := re.FindStringSubmatch(strings.TrimSpace(line)); m != nil {
 					manifestSlice[pathBase(m[1])+"-"+m[2]] = m[3]
 				}
-				if m := ty.FindStringSubmatch(strings.TrimSpace(line)); m != nil {
+				if m := ty.FindStringSubmatch(strings.TrimSpace(line)); m != nil && m[3] != "//deprecated" {
 					manifestType["go/"+m[1]+"."+m[2]] = m[3]
 				}
 			}

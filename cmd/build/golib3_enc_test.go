@@ -17,7 +17,6 @@ import (
 // WHAT json, jsontext AND json/v2 DECLARE SINCE golib3-enc-2026-12-23, called, and each answer Go's: a value's four forms on a copy, a setting read back by its setter, and the four
 // functions at a type the program names.
 func TestJsonAtATypeIsGos(t *testing.T) {
-	t.Parallel()
 	got := golibEncoding(t, "testdata/golib3-enc/json.oro")("")
 	var o strings.Builder
 	p := func(a ...any) { fmt.Fprintln(&o, a...) }

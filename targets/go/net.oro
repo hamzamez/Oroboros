@@ -329,7 +329,7 @@ module go/net {
         }
         pub fn MultipathTCP(self ∈ ListenConfig) (Bool) pure { host expr "${self}.MultipathTCP()" }
         // before the socket is bound: what an address used again needs, say
-        pub set ControlFunc = fn(network ∈ bytestring, address ∈ bytestring, c ∈ `go/syscall`.RawConn) (e ∈ Option(error)) ordered
+        pub set ControlFunc = fn(network ∈ bytestring, address ∈ bytestring, c ∈ `go/syscall`.RawConn) (e ∈ Option(error))
         pub fn SetControl(self ∈ ListenConfig, f ∈ ControlFunc) (ListenConfig) { host stmt "${self}.Control = ${f}" }
         pub fn SetMultipathTCP(self ∈ ListenConfig, use ∈ Bool) (ListenConfig) { host stmt "${self}.SetMultipathTCP(${use})" }
     }

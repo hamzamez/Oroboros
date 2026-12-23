@@ -62,11 +62,15 @@ fn option(raw, opt) {
     v
 }
 
+// a step of what a call of any goroutine may touch
+fn mark(seen ∈ Bool inout) () { seen := true }
+fn marked(seen ∈ Bool inout) (r ∈ Bool) { seen }
+
 fn listening() {
     var seen := false
     c = ListenConfig.new(0, KeepAliveConfig.new(0, false, 0, 0))
     ListenConfig.SetControl(c, fn(network, address, raw) {
-        seen := true
+        mark(seen)
         ignore(fmt.Println("control", network, address))
         ignore(RawConn.Control(raw, fn(fd) { say(syscall.SetsockoptInt(fd, syscall.`SOL_SOCKET`(), syscall.`SO_RCVBUF`(), 12345)) }))
         'none
@@ -80,7 +84,7 @@ fn listening() {
             ignore(Listener.Close(l))
         }
     }
-    ignore(fmt.Println("seen", seen))
+    ignore(fmt.Println("seen", marked(seen)))
 }
 
 fn dialing(address) {

@@ -1,7 +1,7 @@
 # 0274 — A double is written as its shortest decimal, in ECMA-262's notation
 
 Date: 2026-12-23
-Status: Accepted, built. **The notation is provisional: hamza's to confirm** (printing-research §7, question 3).
+Status: Accepted, built. The notation confirmed by hamza, 2026-12-23 (printing-research §7, question 3).
 
 ## Context
 

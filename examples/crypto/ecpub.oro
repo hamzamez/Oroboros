@@ -45,7 +45,7 @@ fn whole(c, b ∈ Bytes) {
 
 fn text(c, b ∈ Bytes) {
     try result.'ok(w) = whole(c, b), result.'ok(k) = ecdsa.ParseUncompressedPublicKey(c, w), result.'ok(der) = x509.MarshalPKIXPublicKey(k) {
-        result.'ok(pem.EncodeToMemory(Block.ref(array { der[i] : i ∈ 0..len(der)-1 }, "PUBLIC KEY")))
+        result.'ok(pem.EncodeToMemory(Block.ref(der, "PUBLIC KEY")))
     }
 }
 

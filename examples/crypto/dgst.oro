@@ -48,7 +48,7 @@ fn block(name) {
 }
 
 // der in a PEM block of its kind, written to name, readable by its owner alone
-fn save(name, kind, der ∈ Bytes) { gos.WriteFile(name, pem.EncodeToMemory(Block.ref(array { der[i] : i ∈ 0..len(der)-1 }, kind)), 384) }
+fn save(name, kind, der ∈ Bytes) { gos.WriteFile(name, pem.EncodeToMemory(Block.ref(der, kind)), 384) }
 
 // both of a key's files
 fn keep(k ∈ crypto.Signer, priv, public) {

@@ -78,7 +78,7 @@ No wrong answer was found.
    `a buffer is kept here as it was before a later store into it`. `maps.Keys` of a `var` map likewise. A table that is not a `var` passes. (`ir/verify.go`, the case of a host call, `p.Kind == "stmt"`.)
 3. **A host's constant in a guard with `||` says nothing.** `k = Token.Kind(t); if k == jsontext.KindTrue || k == jsontext.KindFalse { Token.Bool(t) }` is refused, with the numbers 116 and 102 proven, and with one
    of the two alone proven.
-4. **A `where` that is false in an arm that cannot run.** The same guard with the token known, `jsontext.Null()`, is ``Bool's `where` is false at a call``.
+4. (Not seen again on 2026-12-23: accepted.) **A `where` that is false in an arm that cannot run.** The same guard with the token known, `jsontext.Null()`, is ``Bool's `where` is false at a call``.
 
 ## Paid and bought
 

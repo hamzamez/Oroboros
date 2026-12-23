@@ -17,8 +17,8 @@ module go/encoding/pem {
     pub fn EncodeToMemory(b ∈ Block) (r ∈ Array(0..255)) pure ensure r ↦ _ { host expr "pem.EncodeToMemory(${b})" import "encoding/pem" }
     module Block {
         // the pairing: the struct literal's ADDRESS, &pem.Block{…}, which every function of the package takes (the survey's
-        // `new` answers the value, pem.Block, a struct with no method), Headers none
-        pub fn ref(b ∈ Array(0..255), t ∈ bytestring) (`go/encoding/pem`.Block) { host expr "(&pem.Block{Bytes: ${b}, Type: ${t}})" import "encoding/pem" }
+        // `new` answers the value, pem.Block, a struct with no method), Headers none. The Block keeps b and nothing writes it.
+        pub fn ref(b ∈ Array(0..255), t ∈ bytestring) (`go/encoding/pem`.Block) ensure b' == b { host expr "(&pem.Block{Bytes: ${b}, Type: ${t}})" import "encoding/pem" }
         // the projections
         pub fn Type(self ∈ `go/encoding/pem`.Block) (bytestring) pure { host expr "${self}.Type" import "encoding/pem" }
         pub fn Bytes(self ∈ `go/encoding/pem`.Block) (Array(0..255)) pure { host expr "${self}.Bytes" import "encoding/pem" }

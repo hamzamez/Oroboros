@@ -54,7 +54,7 @@ fn block(file) {
         case b { 'some(p) -> result.'ok(Block.Bytes(p)); 'none -> result.'err(fmt.Errorf("%s: no PEM block", file)) }
     }
 }
-fn save(file, kind, der ∈ Bytes) { gos.WriteFile(file, pem.EncodeToMemory(Block.ref(array { der[i] : i ∈ 0..len(der)-1 }, kind)), 384) }
+fn save(file, kind, der ∈ Bytes) { gos.WriteFile(file, pem.EncodeToMemory(Block.ref(der, kind)), 384) }
 // a certificate keeps the bytes it was read from, so it is given its own
 fn certificate(file) { try result.'ok(der) = block(file) { x509.ParseCertificate(bytes.Clone(der)) } }
 fn path(dir, file, ext) { filepath.Join(dir, strings.Join(array { file, ext }, "")) }

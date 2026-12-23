@@ -34,12 +34,13 @@ type rfn struct {
 
 type runner struct {
 	deep  int  // the specs being computed
-	kept  bool // a kept definition's value was made up
+	kept  bool // a kept definition's value was made up, or a host's that promises something of it: a theorem may rest on what the made-up value breaks
 	tg    *emit.Target
 	rnd   *rand.Rand
 	f     *ir.Func
 	steps int
 	seen  int
+	pures map[string][]any // what a pure host's function answered, by its arguments
 }
 
 type renv map[ir.V]any
@@ -315,7 +316,7 @@ func (r *runner) stmt(s *ir.Stmt, e renv) {
 		}
 		ok := r.prop(s.Claim.P, s.Args, e, nil)
 		if s.Claim.Assumed && (!s.Claim.Theorem || r.kept) { // a theorem is a claim of every run, and a caller's or a host's word is not, nor one of a value this
-			// model made up for a kept definition's
+			// model made up for a kept definition's or a promising host's
 			if !ok {
 				r.stop("an assumption")
 			}
@@ -349,6 +350,17 @@ func (r *runner) call(s *ir.Stmt, e renv) {
 		e[s.Res[0]] = string(rune(n.Int64()))
 	case "decimal":
 		e[s.Res[0]] = num(r, arg(0)).String()
+	case "utf8-encode":
+		w, ok := arg(0).(string)
+		if !ok {
+			r.host(s, e)
+			return
+		}
+		t := &rtab{}
+		for _, b := range []byte(w) {
+			t.els = append(t.els, big.NewInt(int64(b)))
+		}
+		e[s.Res[0]] = t
 	default:
 		if strings.Contains(s.Name, "Println") || strings.Contains(s.Name, "print") {
 			for _, v := range s.Res {
@@ -356,7 +368,35 @@ func (r *runner) call(s *ir.Stmt, e renv) {
 			}
 			return
 		}
+		// A PURE FUNCTION OF VALUES IS A FUNCTION: asked twice of the same, it answers the same, which a proof rests on (congruence) and so a run keeps
+		key, plain := s.Name, r.tg.Prims.At(s.Name).Pure
+		for _, a := range s.Args {
+			switch x := e[a].(type) {
+			case string, bool, *big.Int:
+				key += "\x00" + fmt.Sprintf("%T %v", x, x)
+			case *rtab:
+				key += "\x00" + show(x)
+			default: // an object may have changed between
+				plain = false
+			}
+		}
+		if vs, ok := r.pures[key]; ok && plain && len(vs) == len(s.Res) {
+			for j, v := range s.Res {
+				e[v] = vs[j]
+			}
+			return
+		}
 		r.host(s, e)
+		if plain {
+			if r.pures == nil {
+				r.pures = map[string][]any{}
+			}
+			var vs []any
+			for _, v := range s.Res {
+				vs = append(vs, e[v])
+			}
+			r.pures[key] = vs
+		}
 	}
 }
 
@@ -393,6 +433,12 @@ func (r *runner) host(s *ir.Stmt, e renv) {
 	}
 	if _, known := r.tg.Prims.Get(s.Name); !known {
 		r.kept = true // a definition kept as a function of its own, which this model answers for with any value
+	}
+	// A HOST'S PROMISE IS NOT KEPT BY A MADE-UP ANSWER, and a definition proven once is copied without the promises its body met (modular-research §6), so
+	// its theorem, false of this answer, says nothing of the proof: order.compare_strings over Go's strings.Compare (sharedproof-2026-12-23).
+	raw := strings.TrimPrefix(s.Name, "#host:") // the host's own call inside a declaration's body, a promise the declaration's (emit.HostName)
+	if r.tg.Prims.At(s.Name).Ensures != nil || raw != s.Name && r.tg.Prims.At(strings.Replace(raw, ":", ".", 1)).Ensures != nil {
+		r.kept = true
 	}
 	var lent []any
 	for _, a := range s.Args {

@@ -191,7 +191,8 @@ func (c *checker) ir() result {
 // 1873: examples/image/topng.oro's 18, the lower bound of a number read digit by digit, as peg.oro's: each digit is tested in the guard and read again in the sum (handshake-2026-12-23).
 // 1887: examples/native/report-win.oro brings 23, 15 of them on windows, `double.decimal`'s products of two words, whose ends the text gives apart; the entries of static data are
 // read at their index since, 62 fewer (f64text-2026-12-23).
-const mostOwed = 1887
+// 1898: teams 9 and sums 4 on Go, a callback's variables by its claim, a row's place by i*size + k < len, which is between values, and what a map holds by its set (golib3-tools-2026-12-23).
+const mostOwed = 1898
 
 func countEmittedN(outs []outcome) int {
 	n := 0

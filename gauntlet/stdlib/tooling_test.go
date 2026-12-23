@@ -3400,6 +3400,17 @@ var PlantCellAnyType bool
 // PlantAliasAnyName takes a hand set naming any set of the aliased type's package for the alias (TestGosAliasIsOneSet).
 var PlantAliasAnyName bool
 
+// PlantNamedIntegerAnyRange takes any range for a named integer's (TestANamedIntegerIsItsKindsRange).
+var PlantNamedIntegerAnyRange bool
+
+// goIntegerKinds are Go's integer kinds as sets, a word of 64 bits as the target has it.
+var goIntegerKinds = map[string]string{
+	"int8": "int -128 127", "int16": "int -32768 32767", "int32": "int -2147483648 2147483647", "int64": "int -9223372036854775808 9223372036854775807",
+	"int":   "int -9223372036854775808 9223372036854775807",
+	"uint8": "int 0 255", "uint16": "int 0 65535", "uint32": "int 0 4294967295", "uint64": "int 0 18446744073709551615",
+	"uint": "int 0 18446744073709551615", "uintptr": "int 0 18446744073709551615",
+}
+
 // reConvertedCall is a template that converts a call's result to a Go type, `int64(%s.M())`, its call inside.
 var reConvertedCall = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_.]*\((%s\..*)\)$`)
 
@@ -3649,6 +3660,14 @@ func aliasesAgree(word core.Word, handTg *emit.Target, module string) []error {
 			if i := strings.LastIndex(v, "."); i > 0 && pathBase(v[:i]) == q && (v[i+1:] == n || PlantAliasAnyName) {
 				continue
 			}
+		}
+		// A NAMED INTEGER IS ITS KIND'S SET, `type NType int`: a value of it is any the kind holds, a constant of the package or not, so
+		// the set is the whole range and no part of it. PlantNamedIntegerAnyRange.
+		if kind, ok := goIntegerKinds[def]; ok {
+			if !rangeIs(word, v, kind) && !(PlantNamedIntegerAnyRange && strings.HasPrefix(v, "int ")) {
+				errs = append(errs, fmt.Errorf("set %s is %q by hand, and Go's %s is any %s, %q", short, v, short, def, kind))
+			}
+			continue
 		}
 		errs = append(errs, fmt.Errorf("set %s is %q by hand, and Go's %s is %s, for which this check justifies no alias", short, v, short, def))
 	}
@@ -3902,5 +3921,54 @@ func TestGosAliasIsOneSet(t *testing.T) {
 	defer func() { PlantAliasAnyName = false }()
 	if refused() {
 		t.Error("with any name of the package taken, the wrong alias is still refused: the test cannot see the fault")
+	}
+}
+
+// A named integer of Go's, `type SectionType uint32`, may be stated as its kind's whole range, signed or not, and as nothing else: the constants
+// alone, a range one off at either end and another kind's are each refused.
+func TestANamedIntegerIsItsKindsRange(t *testing.T) {
+	handTg, err := emit.LoadTarget(filepath.Join(root, "targets", "go"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	refused := func(module, name, set string) bool {
+		k := module + "." + name
+		was, had := handTg.Aliases[k]
+		handTg.Aliases[k] = set
+		defer func() {
+			if had {
+				handTg.Aliases[k] = was
+			} else {
+				delete(handTg.Aliases, k)
+			}
+		}()
+		for _, e := range aliasesAgree(handTg.Word, handTg, module) {
+			if strings.Contains(e.Error(), "set "+name+" ") {
+				return true
+			}
+		}
+		return false
+	}
+	manifestSlices()
+	for _, c := range []struct{ module, name, def, right, wrong string }{
+		{"go/debug/elf", "SectionType", "uint32", "int 0 4294967295", "int 0 4294967294"},
+		{"go/debug/elf", "NType", "int", "int -9223372036854775808 9223372036854775807", "int 0 3"},
+		{"go/math/big", "RoundingMode", "uint8", "int 0 255", "int -128 127"},
+		{"go/math/big", "Accuracy", "int8", "int -128 127", "int -1 1"},
+	} {
+		if got := manifestType[c.module+"."+c.name]; got != c.def {
+			t.Fatalf("Go's %s.%s is %q, and the test says %s", c.module, c.name, got, c.def)
+		}
+		if refused(c.module, c.name, c.right) {
+			t.Errorf("%s as %s is refused, and is what %s holds", c.name, c.right, c.def)
+		}
+		if !refused(c.module, c.name, c.wrong) {
+			t.Errorf("%s as %s is accepted, and is not what %s holds", c.name, c.wrong, c.def)
+		}
+	}
+	PlantNamedIntegerAnyRange = true
+	defer func() { PlantNamedIntegerAnyRange = false }()
+	if refused("go/debug/elf", "SectionType", "int 0 4294967294") {
+		t.Error("with any range taken, the wrong one is still refused: the test cannot see the fault")
 	}
 }

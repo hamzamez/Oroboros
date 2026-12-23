@@ -7,7 +7,7 @@
 //   as its start and its end. RAWTOKEN is the lexer alone: the tags are matched by nobody, and a name's Space is its prefix as written.
 // - An ENCODER is the other half, a word written letter by letter: EncodeToken refuses an end that matches no open start, and Close a word with one still open. INDENT changes
 //   the text between tags and nothing else. Encode ∘ Decode is not the identity: the encoder writes a name's Space as an `xmlns` of its element, never as a prefix, so a
-//   program that keeps a document's prefixes reads it by RawToken and writes each name with its prefix in Local (examples/xml/xmltidy.oro).
+//   program that keeps a document's prefixes reads it by RawToken and writes each name with its prefix in Local (examples/xml/xmlmin.oro).
 // - A TOKEN is Go's `any`: a StartElement, an EndElement, a CharData, a Comment, a ProcInst or a Directive, taken apart by `go.as`, the retraction of each kind's inclusion
 //   into Go's `any`. Any other value is refused by EncodeToken.
 // - THE BYTES of a CharData, a Comment, a Directive and a ProcInst's Inst are "valid only until the next call to Token": they are LENT by the decoder until its next step:

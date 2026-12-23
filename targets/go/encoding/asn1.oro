@@ -1,0 +1,114 @@
+// encoding/asn1, DECLARED BY HAND. Read off src/encoding/asn1/{asn1,marshal,common}.go in the Go 1.27 toolchain (ITU-T X.690, its Distinguished Encoding Rules).
+//
+// THE ALGEBRA. A value of ASN.1 is a tree, and DER writes each as one word of B*, TAG LENGTH CONTENTS: the tag a pair (Class, Tag) with a bit that says whether the contents
+// are values again, the length written first, so the words are a prefix code and a run of them parses in one way. Of a value's BER words DER takes one: the least length, the
+// least digits, a truth value 0 or 255.
+// - UNMARSHAL reads the first word of a table into a place of a Go type and gives the rest, so repeated it reads a run. It is partial twice: a word off DER is a SyntaxError, and
+//   one of another type than the place's a StructuralError. MARSHAL is its section, Unmarshal(Marshal(v)) = v with nothing left.
+// - THE TYPES a place may have, by `out T`: an INTEGER is an Int or a `big`, by whose word it fits; a BOOLEAN a Bool; a BIT STRING a BitString; an OCTET STRING go.Bytes; an
+//   OBJECT IDENTIFIER an ObjectIdentifier; an ENUMERATED an Enumerated; a time go/time.Time; a string of letters go.bytestring; a SEQUENCE OF integers go.Ints; and any of
+//   them go.Value, the Go type then its tag's.
+// - A RAWVALUE is any word taken apart once: its tag, its contents and itself whole, FullBytes the contents with the tag and the length before them. It is how a program reads a
+//   SEQUENCE of values of several types, whose Go is a struct: the contents are a run (examples/crypto/derdump.oro); and how it writes one, a RawValue of the parts' words one
+//   after another. Marshal writes FullBytes as they are where there are any, and otherwise the tag, the length and the contents.
+// - PARAMS are a field's tag in Go, "explicit,tag:0", for the value itself: another tag, or which kind of string or time is meant.
+// - An OBJECT IDENTIFIER is a word of naturals, a path in the tree of names; STRING writes it with dots. A BITSTRING is a word of bits, eight to a byte and the last byte's
+//   spare bits 0: AT is its i-th bit, 0 outside, and RIGHTALIGN the same bits with the spare ones first, so the bytes are the number the bits are.
+//
+// The tables read out of a word share its bytes, which the package reads and never writes: they are as frozen as the table they were read from.
+//
+// WHAT IS NOT DECLARED: RawContent, which means something as the first field of a Go struct alone, and a struct of the program's has no Go type to give Unmarshal.
+module go/encoding/asn1 {
+    use result
+    pub set BitString = host "asn1.BitString"
+    pub set ObjectIdentifier = host "asn1.ObjectIdentifier"
+    pub set RawValue = host "asn1.RawValue"
+    pub set Enumerated = host "asn1.Enumerated"
+    pub set Flag = host "asn1.Flag"
+    pub set StructuralError = host "asn1.StructuralError"
+    pub set SyntaxError = host "asn1.SyntaxError"
+
+    pub ClassApplication ∈ set { 1 } = host "asn1.ClassApplication" import "encoding/asn1"
+    pub ClassContextSpecific ∈ set { 2 } = host "asn1.ClassContextSpecific" import "encoding/asn1"
+    pub ClassPrivate ∈ set { 3 } = host "asn1.ClassPrivate" import "encoding/asn1"
+    pub ClassUniversal ∈ set { 0 } = host "asn1.ClassUniversal" import "encoding/asn1"
+    pub TagBMPString ∈ set { 30 } = host "asn1.TagBMPString" import "encoding/asn1"
+    pub TagBitString ∈ set { 3 } = host "asn1.TagBitString" import "encoding/asn1"
+    pub TagBoolean ∈ set { 1 } = host "asn1.TagBoolean" import "encoding/asn1"
+    pub TagEnum ∈ set { 10 } = host "asn1.TagEnum" import "encoding/asn1"
+    pub TagGeneralString ∈ set { 27 } = host "asn1.TagGeneralString" import "encoding/asn1"
+    pub TagGeneralizedTime ∈ set { 24 } = host "asn1.TagGeneralizedTime" import "encoding/asn1"
+    pub TagIA5String ∈ set { 22 } = host "asn1.TagIA5String" import "encoding/asn1"
+    pub TagInteger ∈ set { 2 } = host "asn1.TagInteger" import "encoding/asn1"
+    pub TagNull ∈ set { 5 } = host "asn1.TagNull" import "encoding/asn1"
+    pub TagNumericString ∈ set { 18 } = host "asn1.TagNumericString" import "encoding/asn1"
+    pub TagOID ∈ set { 6 } = host "asn1.TagOID" import "encoding/asn1"
+    pub TagOctetString ∈ set { 4 } = host "asn1.TagOctetString" import "encoding/asn1"
+    pub TagPrintableString ∈ set { 19 } = host "asn1.TagPrintableString" import "encoding/asn1"
+    pub TagSequence ∈ set { 16 } = host "asn1.TagSequence" import "encoding/asn1"
+    pub TagSet ∈ set { 17 } = host "asn1.TagSet" import "encoding/asn1"
+    pub TagT61String ∈ set { 20 } = host "asn1.TagT61String" import "encoding/asn1"
+    pub TagUTCTime ∈ set { 23 } = host "asn1.TagUTCTime" import "encoding/asn1"
+    pub TagUTF8String ∈ set { 12 } = host "asn1.TagUTF8String" import "encoding/asn1"
+
+    pub fn NullBytes() (r ∈ Array(0..255)) pure ensure r ↦ _ { host expr "asn1.NullBytes" import "encoding/asn1" }
+    pub fn NullRawValue() (RawValue) pure { host expr "asn1.NullRawValue" import "encoding/asn1" }
+
+    pub fn Marshal(val ∈ go.Value) (b ∈ result.Result(Array(0..255), error)) ensure b ↦ _ { host expr "asn1.Marshal(${val})" import "encoding/asn1" }
+    pub fn MarshalWithParams(val ∈ go.Value, params ∈ bytestring) (b ∈ result.Result(Array(0..255), error)) ensure b ↦ _ {
+        host expr "asn1.MarshalWithParams(${val}, ${params})" import "encoding/asn1"
+    }
+    // "any bytes that were leftover and not used to fill val will be returned in rest"
+    pub fn Unmarshal(b ∈ Array(0..255), val ∈ go.Value inout) (rest ∈ result.Result(Array(0..255), error)) ensure b' == b && rest ↦ _ { host expr "asn1.Unmarshal(${b}, ${val})" import "encoding/asn1" }
+    pub fn UnmarshalWithParams(b ∈ Array(0..255), val ∈ go.Value inout, params ∈ bytestring) (rest ∈ result.Result(Array(0..255), error)) ensure b' == b && rest ↦ _ {
+        host expr "asn1.UnmarshalWithParams(${b}, ${val}, ${params})" import "encoding/asn1"
+    }
+
+    // the conversions of the named types, an identifier's a copy
+    pub fn ObjectIdentifierOf(arcs ∈ Array(Word)) (ObjectIdentifier) pure ensure arcs' ↦ _ { host expr "slices.Clone(asn1.ObjectIdentifier(${arcs}))" import "encoding/asn1" "slices" }
+    pub fn EnumeratedOf(n ∈ Word) (Enumerated) pure { host expr "asn1.Enumerated(${n})" import "encoding/asn1" }
+
+    module BitString {
+        pub fn new(bitLength ∈ Word, bytes ∈ Array(0..255)) (BitString) where 0 <= bitLength && bitLength <= 8 * len(bytes) ensure bytes' == bytes { host expr "(asn1.BitString{BitLength: ${bitLength}, Bytes: ${bytes}})" import "encoding/asn1" }
+        pub fn BitLength(self ∈ BitString) (Word) pure { host expr "${self}.BitLength" import "encoding/asn1" }
+        pub fn Bytes(self ∈ BitString) (r ∈ Array(0..255)) pure ensure r ↦ _ { host expr "${self}.Bytes" import "encoding/asn1" }
+        // "returns the bit at the given index. If the index is out of range it returns 0"
+        pub fn At(self ∈ BitString, i ∈ Word) (0..1) pure { host expr "${self}.At(${i})" import "encoding/asn1" }
+        pub fn RightAlign(self ∈ BitString) (r ∈ Array(0..255)) pure ensure r ↦ _ { host expr "${self}.RightAlign()" import "encoding/asn1" }
+    }
+    module ObjectIdentifier {
+        pub fn Equal(self ∈ ObjectIdentifier, other ∈ ObjectIdentifier) (Bool) pure { host expr "${self}.Equal(${other})" import "encoding/asn1" }
+        pub fn String(self ∈ ObjectIdentifier) (bytestring) pure { host expr "${self}.String()" import "encoding/asn1" }
+        pub fn Arcs(self ∈ ObjectIdentifier) (r ∈ Array(Word)) pure ensure r ↦ _ { host expr "[]int(${self})" import "encoding/asn1" }
+    }
+    module RawValue {
+        pub fn new(bytes ∈ Array(0..255), class ∈ Word, fullBytes ∈ Array(0..255), isCompound ∈ Bool, tag ∈ Word) (RawValue) ensure bytes' == bytes && fullBytes' == fullBytes {
+            host expr "(asn1.RawValue{Bytes: ${bytes}, Class: ${class}, FullBytes: ${fullBytes}, IsCompound: ${isCompound}, Tag: ${tag}})" import "encoding/asn1"
+        }
+        pub fn Class(self ∈ RawValue) (Word) pure { host expr "${self}.Class" import "encoding/asn1" }
+        pub fn Tag(self ∈ RawValue) (Word) pure { host expr "${self}.Tag" import "encoding/asn1" }
+        pub fn IsCompound(self ∈ RawValue) (Bool) pure { host expr "${self}.IsCompound" import "encoding/asn1" }
+        pub fn Bytes(self ∈ RawValue) (r ∈ Array(0..255)) pure ensure r ↦ _ { host expr "${self}.Bytes" import "encoding/asn1" }
+        pub fn FullBytes(self ∈ RawValue) (r ∈ Array(0..255)) pure ensure r ↦ _ { host expr "${self}.FullBytes" import "encoding/asn1" }
+    }
+    module Enumerated {
+        pub fn Int(self ∈ Enumerated) (Word) pure { host expr "int(${self})" import "encoding/asn1" }
+    }
+    module Flag {
+        pub fn Bool(self ∈ Flag) (Bool) pure { host expr "bool(${self})" import "encoding/asn1" }
+    }
+    module StructuralError {
+        pub fn new(msg ∈ bytestring) (StructuralError) pure { host expr "(asn1.StructuralError{Msg: ${msg}})" import "encoding/asn1" }
+        pub fn Error(self ∈ StructuralError) (bytestring) pure { host expr "${self}.Error()" import "encoding/asn1" }
+        pub fn Msg(self ∈ StructuralError) (bytestring) pure { host expr "${self}.Msg" import "encoding/asn1" }
+    }
+    module SyntaxError {
+        pub fn new(msg ∈ bytestring) (SyntaxError) pure { host expr "(asn1.SyntaxError{Msg: ${msg}})" import "encoding/asn1" }
+        pub fn Error(self ∈ SyntaxError) (bytestring) pure { host expr "${self}.Error()" import "encoding/asn1" }
+        pub fn Msg(self ∈ SyntaxError) (bytestring) pure { host expr "${self}.Msg" import "encoding/asn1" }
+    }
+}
+
+axiom `go/encoding/asn1`.StructuralError ⊆ error
+axiom `go/encoding/asn1`.SyntaxError ⊆ error
+axiom `go/encoding/asn1`.ObjectIdentifier ⊆ `go/fmt`.Stringer

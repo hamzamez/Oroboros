@@ -1,0 +1,104 @@
+// the declarations of go/encoding/asn1 and go/encoding that examples/crypto's derdump and growsum do not call: golib_asn1_test.go compares what it prints with Go's
+use go
+use go/encoding
+use go/encoding/TextMarshaler
+use go/encoding/TextAppender
+use go/encoding/BinaryMarshaler
+use go/encoding/asn1
+use go/encoding/asn1/BitString
+use go/encoding/asn1/Enumerated
+use go/encoding/asn1/Flag
+use go/encoding/asn1/ObjectIdentifier
+use go/encoding/asn1/RawValue
+use go/encoding/asn1/StructuralError
+use go/encoding/asn1/SyntaxError
+use go/encoding/hex
+use go/errors
+use go/fmt
+use go/net/netip
+use go/regexp
+use go/time
+use result
+
+fn whatis(e) {
+    fmt.Println(e)
+    case errors.AsType(asn1.StructuralError)(e) { 'some(s) -> { fmt.Println("structure", StructuralError.Msg(s), StructuralError.Error(s)); () }; 'none -> () }
+    case errors.AsType(asn1.SyntaxError)(e) { 'some(s) -> { fmt.Println("syntax", SyntaxError.Msg(s), SyntaxError.Error(s)); () }; 'none -> () }
+}
+fn show(r) { case r { result.'ok(b) -> { fmt.Println(hex.EncodeToString(b)); () }; result.'err(e) -> whatis(e) } }
+fn bytesof(s) { (b, r) = hex.DecodeString(s); ignore(r); b }
+
+// a value's text, by the interface alone
+fn text(m ∈ encoding.TextMarshaler) { case TextMarshaler.MarshalText(m) { result.'ok(b) -> { fmt.Println(go.string_of_bytes(b)); () }; result.'err(e) -> whatis(e) } }
+
+export fn main() {
+    show(asn1.Marshal(300))
+    show(asn1.Marshal(-1))
+    show(asn1.Marshal(true))
+    show(asn1.Marshal("plain"))
+    show(asn1.Marshal("é"))
+    show(asn1.Marshal(go.ints(array { 1, 2, 300 })))
+    show(asn1.Marshal(go.bytes(array { 1, 2, 3 })))
+    show(asn1.Marshal(asn1.ObjectIdentifierOf(array { 1, 2, 840, 113549 })))
+    show(asn1.Marshal(asn1.EnumeratedOf(7)))
+    show(asn1.Marshal(BitString.new(12, array { 171, 192 })))
+    show(asn1.Marshal(time.Unix(0, 0)))
+    show(asn1.Marshal(1.5))
+    show(asn1.Marshal(asn1.ObjectIdentifierOf(array { 9 })))
+    show(asn1.Marshal(asn1.NullRawValue()))
+    show(result.'ok(asn1.NullBytes()))
+    show(asn1.MarshalWithParams("a@b", "ia5"))
+    show(asn1.MarshalWithParams(5, "explicit,tag:0"))
+    show(asn1.MarshalWithParams(5, "tag:x"))
+
+    // a SEQUENCE of a number and a text, which Go writes of a struct
+    parts = { var b := array { }; case asn1.Marshal(5) { result.'ok(x) -> { fmt.Append(b, go.string_of_bytes(x)); () }; result.'err(e) -> whatis(e) }
+        case asn1.Marshal("five") { result.'ok(x) -> { fmt.Append(b, go.string_of_bytes(x)); () }; result.'err(e) -> whatis(e) }; b }
+    show(asn1.Marshal(RawValue.new(parts, asn1.ClassUniversal, array { }, true, asn1.TagSequence)))
+
+    (n, r) = asn1.Unmarshal(bytesof("02012a0500"), out Int)
+    fmt.Println(n)
+    show(r)
+    (z, q) = asn1.UnmarshalWithParams(bytesof("a003020105"), out Int, "explicit,tag:0")
+    fmt.Println(z)
+    show(q)
+    (l, s) = asn1.Unmarshal(bytesof("3006020101020102"), out Array(-2^63..2^63-1))
+    fmt.Println(len(l), if len(l) > 1 { l[1] } else { 0 })
+    show(s)
+    (f, t) = asn1.Unmarshal(bytesof("0101ff"), out asn1.Flag)
+    fmt.Println(Flag.Bool(f))
+    show(t)
+    (e, u) = asn1.Unmarshal(bytesof("0a0107"), out asn1.Enumerated)
+    fmt.Println(Enumerated.Int(e))
+    show(u)
+    (o, v) = asn1.Unmarshal(bytesof("06062a864886f70d"), out asn1.ObjectIdentifier)
+    a = ObjectIdentifier.Arcs(o)
+    fmt.Println(len(a), if len(a) > 3 { a[3] } else { 0 }, ObjectIdentifier.Equal(o, asn1.ObjectIdentifierOf(a)), ObjectIdentifier.Equal(o, asn1.ObjectIdentifierOf(array { 1 })), o)
+    show(v)
+    (b, w) = asn1.Unmarshal(bytesof("030304abc0"), out asn1.BitString)
+    fmt.Println(BitString.BitLength(b), BitString.At(b, 0), BitString.At(b, 1), BitString.At(b, 11), BitString.At(b, 99), BitString.At(b, -1), hex.EncodeToString(BitString.RightAlign(b)), hex.EncodeToString(BitString.Bytes(b)))
+    show(w)
+    // off DER, and of another type
+    (c, x) = asn1.Unmarshal(bytesof("0280012a"), out Int)
+    show(x)
+    (d, y) = asn1.Unmarshal(bytesof("0101ff"), out Int)
+    show(y)
+    (g, k) = asn1.Unmarshal(bytesof("0209010000000000000000"), out Int)
+    show(k)
+    (h, m) = asn1.Unmarshal(bytesof("0209010000000000000000"), out big)
+    fmt.Println(h)
+    show(asn1.Marshal(h))
+    show(m)
+    whatis(StructuralError.new("mine"))
+    whatis(SyntaxError.new("mine"))
+
+    // the interfaces of encoding, of values of several types
+    text(time.Unix(0, 5))
+    text(netip.IPv6Loopback())
+    case regexp.Compile("a+b") { result.'ok(x) -> text(x); result.'err(x) -> whatis(x) }
+    var line := array { 58 }
+    j = TextAppender.AppendText(netip.IPv6Loopback(), line)
+    show(result.'ok(line))
+    ignore(j)
+    case BinaryMarshaler.MarshalBinary(netip.IPv6Loopback()) { result.'ok(p) -> show(result.'ok(p)); result.'err(p) -> whatis(p) }
+}

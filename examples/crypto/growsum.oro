@@ -1,0 +1,94 @@
+// growsum FILE STATE: the SHA-256 of FILE, a file that only grows, reading what was added since the last time: its digest and how many bytes were read now. STATE holds
+// where the last time ended; it is made the first time. Status 1 where the file is shorter than it was, or either cannot be read or written.
+//
+// A PROGRAM THAT NEEDS A PACKAGE: Go's encoding (targets/go/encoding.oro). A digest is an action of the bytes on a state (targets/go/hash.oro), s·(x ++ y) = (s·x)·y, so the
+// digest of a file that grew by y is had from the state after x and from y alone. Go's digests give their state as bytes, by the interfaces encoding.BinaryAppender and
+// BinaryUnmarshaler, which the digest is asked for: hash.Hash does not say it has them. That u ∘ m = id is the interface's promise, and is all this program rests on.
+//
+// STATE is eight bytes, how many of the file were read, the most significant first, and then the digest's own. A state that is none is refused by the digest.
+use go
+use go/os as gos
+use go/os/File
+use go/io
+use go/fmt
+use go/errors
+use go/hash
+use go/hash/Hash
+use go/crypto/sha256
+use go/encoding
+use go/encoding/BinaryAppender
+use go/encoding/BinaryUnmarshaler
+use go/encoding/binary
+use go/encoding/binary/ByteOrder
+use go/encoding/hex
+use result
+
+fn say(what, e) { ignore(fmt.Fprintln(gos.Stderr(), "growsum:", what, e)); 1 }
+
+// h set to the state b holds after its first eight bytes
+fn take(h, b) (result.Result((), error)) where len(b) >= 8 {
+    case go.as(go.Value, encoding.BinaryUnmarshaler)(h) {
+        'some(u) -> BinaryUnmarshaler.UnmarshalBinary(u, b[8:len(b)])
+        'none -> result.'err(errors.New("this digest cannot be taken up again"))
+    }
+}
+
+// h's state after n bytes, written to file
+fn keep(h, n ∈ 0..2^63-1, file) (result.Result((), error)) {
+    case go.as(go.Value, encoding.BinaryAppender)(h) {
+        'some(m) -> {
+            var b := array { 0 : _ ∈ 0..7 }
+            ignore(ByteOrder.PutUint64(binary.BigEndian(), b, n))
+            r = BinaryAppender.AppendBinary(m, b)
+            try result.'ok(_) = r { gos.WriteFile(file, b, 420) }
+        }
+        'none -> result.'err(errors.New("this digest does not give its state"))
+    }
+}
+
+// what was added to f after its first n bytes, into h, the digest printed and the state kept
+fn grown(f, h, n ∈ 0..2^63-1, state) {
+    case File.Seek(f, 0, io.SeekEnd) {
+        result.'err(e) -> say("the file:", e)
+        result.'ok(size) -> if size < n { say("the file:", "shorter than it was") } else {
+            case File.Seek(f, n, io.SeekStart) {
+                result.'err(e) -> say("the file:", e)
+                result.'ok(_) -> {
+                    (m, r) = io.CopyN(h, f, size - n)
+                    case r {
+                        result.'err(e) -> say("the file:", e)
+                        result.'ok(_) -> {
+                            d = { var b := array { }; Hash.Sum(h, b); b }
+                            ignore(fmt.Println(hex.EncodeToString(d), m))
+                            case keep(h, size, state) { result.'err(e) -> say("the state:", e); result.'ok(_) -> 0 }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+export fn main() {
+    av = gos.Args()
+    gos.Exit(if len(av) != 3 { ignore(fmt.Fprintln(gos.Stderr(), "usage: growsum FILE STATE")); 2 } else {
+        case gos.Open(av[1]) {
+            result.'err(e) -> say("the file:", e)
+            result.'ok(f) -> {
+                h = sha256.New()
+                status = case gos.ReadFile(av[2]) {
+                    result.'err(e) -> if errors.Is(e, gos.ErrNotExist()) { grown(f, h, 0, av[2]) } else { say("the state:", e) }
+                    result.'ok(b) -> if len(b) < 8 { say("the state:", "too short") } else {
+                        n = ByteOrder.Uint64(binary.BigEndian(), b)
+                        case take(h, b) {
+                            result.'err(e) -> say("the state:", e)
+                            result.'ok(_) -> if n < 2^63 { grown(f, h, n, av[2]) } else { say("the state:", "of no file") }
+                        }
+                    }
+                }
+                ignore(File.Close(f))
+                status
+            }
+        }
+    })
+}

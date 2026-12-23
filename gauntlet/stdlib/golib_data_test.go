@@ -40,5 +40,20 @@ func init() {
 			"/TagPathError.Field1": dataField, "/TagPathError.Tag1": dataField, "/TagPathError.Field2": dataField, "/TagPathError.Tag2": dataField,
 		})
 
-	wholePackages = append(wholePackages, wholePackage{"encoding/xml", "encoding/xml.oro", "", nil})
+	// all interfaces, so no module of the survey's: each method is asked of Go's manifest
+	handDeclared = append(handDeclared, handEntry{host: "go", dir: "targets/go", generated: "encoding.oro", partial: true,
+		ifaces: []string{"go/encoding/BinaryMarshaler", "go/encoding/BinaryUnmarshaler", "go/encoding/BinaryAppender", "go/encoding/TextMarshaler", "go/encoding/TextUnmarshaler", "go/encoding/TextAppender"}})
+	row("encoding/asn1.oro", "go/encoding/asn1", []string{"BitString", "ObjectIdentifier", "RawValue", "StructuralError", "SyntaxError"}, nil, map[string]string{
+		".NullBytes": dataVariable, ".NullRawValue": dataVariable,
+		".Marshal": dataOverAny, ".MarshalWithParams": dataOverAny, ".Unmarshal": dataOverAny, ".UnmarshalWithParams": dataOverAny,
+		".ObjectIdentifierOf": dataConv, ".EnumeratedOf": dataConv, "/Enumerated": dataConv, "/Flag": dataConv, "/ObjectIdentifier.Arcs": dataConv,
+		"/BitString.BitLength": dataField, "/BitString.Bytes": dataField,
+		"/RawValue.Class": dataField, "/RawValue.Tag": dataField, "/RawValue.IsCompound": dataField, "/RawValue.Bytes": dataField, "/RawValue.FullBytes": dataField,
+		"/StructuralError.Msg": dataField, "/SyntaxError.Msg": dataField,
+	})
+
+	wholePackages = append(wholePackages,
+		wholePackage{"encoding/xml", "encoding/xml.oro", "", nil},
+		wholePackage{"encoding", "encoding.oro", "", nil},
+		wholePackage{"encoding/asn1", "encoding/asn1.oro", "", map[string]string{"RawContent": "the first field of a Go struct, and no program has one"}})
 }

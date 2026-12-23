@@ -1,11 +1,11 @@
 use io
 
-set Shape = 'circle(Int) ∪ 'rect((Int, Int)) ∪ 'point
+set Shape = 'circle(Int) ∪ 'rect(Int, Int) ∪ 'point
 
 fn area(s ∈ Shape) (Int) {
     case s {
         'circle(r) -> 3 * r * r
-        'rect(p) -> p[0] * p[1]
+        'rect(w, h) -> w * h
         'point -> 0
     }
 }

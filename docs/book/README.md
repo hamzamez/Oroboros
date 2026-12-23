@@ -148,12 +148,16 @@ claims no range of its keys; §22.5's lock loop lost its `invariant` line, which
 Then (L201) a constructor came to carry a pair, a record, a table or a map, and nine refusals were reworded. §11.6 has a pair in a
 tag, §11.8 its pattern and §11.10 its slots at the edge; §12.8 a record in a tag and §12.9 what is left of one; §14.9 bytes in a tag,
 with the Go that copies none; §16.5 a map in one. §12.10 lost "a variant cannot carry a record", and §14.11's rectangles in tables
-are a choice now and no longer a debt. A constructor of several arguments, `'say(n, "a")`, and another module's `pub` set are built
-and not taught: their decision (ADR 0271) is proposed, and waits for hamza.
+are a choice now and no longer a debt. A constructor of several arguments, `'say(n, "a")`, and another module's `pub` set were
+built with it and waited for their decision (ADR 0271).
 After it (L202) seven quoted refusals became more exact: a table refused for an element says which entry (§14.9, §15.3), and a
 refusal decided inside a `case` says the line of the `case` or of its arm (chapter 22's four, §25.6's one).
-Last of that day (L203), a refused program is told all its mistakes in one run. §0.3 shows three at once, and the one that is
+Then (L203) a refused program is told all its mistakes in one run. §0.3 shows three at once, and the one that is
 not told because it only follows from another; no quoted refusal changed.
+Last of that day (L204), ADR 0271 was accepted and its three items are taught. §11.6's rectangle is `'rect(Int, Int)`, made as
+`'rect(3, 4)` and matched as `'rect(w, h)`, with the pair given whole and a circle given two numbers as its edges; §11.8 and §11.10
+write it so too. §11.12 names another module's set, `shapes.Shape`, after the bare name is refused. §4.6 shows that what a block
+defines ends at its brace, and that its own name hides its file's.
 
 **The findings below name chapters and sections by the numbers of 2026-11-23**; the result
 documents and the ADRs keep the numbers of their day. Nothing specified and not built gets a
@@ -1788,6 +1792,24 @@ Rereading every chapter against the compiler of 2026-12-15 (`5dea4490`) found th
      Looking at it found a wrong answer the book had not met: a table that is a part of a record or of a pair was never asked
      for its set, so `record { b : array { 72, 305, 33 }, k : 1 }` given where `b ∈ Array(0..255)` compiled and answered 305.
      It is refused now, with the entry. No chapter showed one accepted.
+354. **A pattern of too many names in a tag is refused at another function's name and line** (2026-12-23, §11.6): with
+     `set Shape = 'circle(Int) ∪ 'rect(Int, Int) ∪ 'point` and, in `fn area(s ∈ Shape) (Int)`, the arm `'rect(w, h, d) -> w * h` on
+     line 8, the program is refused *main, line 5: a pattern of 3 name(s) takes apart a value of 2 components: a product is its
+     components, each named once (products.md)*. The pattern is `area`'s and on line 8; line 5 is `area`'s header, and `main` is
+     only where it is called from. `'rect((w, h, d))` says the same. The chapter shows the value of three parts, whose refusal
+     is exact, and not this pattern. (`repro/finding-354/`.)
+355. **A set that is not `pub` is refused from another module as if it did not exist** (2026-12-23, §11.12): with `set Side =
+     0..1000` in `shapes.oro` and no `pub`, `fn double(n ∈ shapes.Side)` in a file that uses `shapes` is refused *its header's
+     parameter n names shapes.Side, which is no set: not one of the language's and not declared by target go … Declare it, import
+     the module that does, or correct the name*. The module is imported and the name is correct; what is missing is `pub`. A
+     function gets the exact words (§4.4): *module geometry defines twice and does not make it `pub`*. A name `shapes` never had,
+     `shapes.Nope`, is refused in the same words as the private one. The chapter says the private one in a sentence.
+     (`repro/finding-355/`.)
+356. **A header that names no set is followed by a refusal that only follows from it** (2026-12-23, §11.12): `fn double(n ∈ Side)
+     (0..2000) { n * 2 }`, with no `Side` anywhere, is told twice: *double: its header's parameter n names Side, which is no set
+     …*, and then *double, line 3: the body does not establish 0 <= result && result <= 2000; its result is [-inf, +inf]*. The
+     second is true only because the first left `n` with no set, and §0.3 says a mistake that follows from another is not told.
+     The chapter's refused header answers `0..4` from constants, so it prints the first line alone. (`repro/finding-356/`.)
 
 A chapter is also allowed to teach something that is not about this language. Chapter 3's last
 section is Church encodings, because the compiler's own vector type turns out to be one; chapter

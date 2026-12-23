@@ -1,0 +1,15 @@
+use io
+
+set Shape = 'circle(Int) ∪ 'rect(Int, Int) ∪ 'point
+
+fn area(s ∈ Shape) (Int) {
+    case s {
+        'circle(r) -> 3 * r * r
+        'rect(w, h) -> w * h
+        'point -> 0
+    }
+}
+
+export fn main() {
+    io.print_int(area('circle(3, 4)))
+}

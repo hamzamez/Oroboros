@@ -463,6 +463,58 @@ Without the `use` line, `run` cannot name `inner`, although it is a few lines up
 oro: docs/book/code/no-after-blocks.oro: run, line 5: inner is not imported: add `use inner` or `use PATH as inner`
 ```
 
+**What a block defines ends at its brace too.** Here a block keeps a number for itself, and the
+file's last line reaches for it:
+
+<!-- file docs/book/code/no-block-cap.oro -->
+```oro
+module inner {
+    cap = 5
+
+    pub fn k(u) { h(u, cap) }
+}
+
+use inner
+
+export fn run(u) { h(inner.k(u), cap) }
+```
+
+<!-- oro tutorial docs/book/code/no-block-cap.oro -->
+```
+oro: docs/book/code/no-block-cap.oro: in run, line 9: cap is not bound — it is not a parameter, not a definition, and not a primitive on this target
+```
+
+`k` reads `cap` and `run` cannot, though the two stand a few lines apart: `cap` was defined
+between `inner`'s braces, and there it stays. The file may have a `cap` of its own, and the
+block's, once it is `pub`, is reached as any module's member is:
+
+<!-- file docs/book/code/block-cap.oro -->
+```oro
+cap = 9
+
+module inner {
+    pub cap = 5
+
+    pub fn k(u) { h(u, cap) }
+}
+
+use inner
+
+export fn run(u) { h(inner.k(u), h(cap, inner.cap)) }
+```
+
+<!-- oro tutorial docs/book/code/block-cap.oro -->
+```oro
+run =
+fn(u) { h(h(u, 5), h(9, 5)) }
+```
+
+`cap` is written three times and means two things. Between the braces it is the block's 5:
+a block's own name hides its file's. After the brace it is the file's 9 again, and the block's
+is `inner.cap`. The hiding goes one way only. A name the block does not define is looked for in
+its file, so without a `cap` of its own `k` would have read 9; and nothing the block defines
+is a bare name outside it.
+
 Two modules may give their members the same name, and nothing needs renaming:
 
 <!-- file docs/book/code/same-name.oro -->
@@ -917,6 +969,8 @@ one day does about sharing code, a program's modules today are files you can see
   exports are the program's, and only its `main` starts it.
 - **The entry file may hold several modules**, each in a `module { … }` block. In a file reached by
   `use`, a block is the file's child: `module inner` in `holder.oro` is `use holder/inner`.
+- **What a block defines ends at its brace.** Inside, its own name hides the file's; outside, it
+  is `inner.name` where it is `pub`, and no name at all where it is not.
 - **Modules may use each other in a cycle.** Definitions still may not.
 - **Modules are resolution, not computation.** They are gone before staging starts, and what is
   left shows full paths.
@@ -941,7 +995,9 @@ interface is what it marks `pub`, and `export` is the host's
 declaration a header and a body
 ([0064](../decisions/0064-a-file-is-a-theory-and-a-declaration-is-a-header-and-one-body.md)); a
 block in a library file is its child
-([0166](../decisions/0166-a-block-in-a-library-file-is-its-child.md)); a host module keeps its
+([0166](../decisions/0166-a-block-in-a-library-file-is-its-child.md)); a block's definitions end
+with it ([0271](../decisions/0271-a-constructors-arguments-are-one-product-and-a-modules-set-is-its-definition.md));
+a host module keeps its
 host's path ([0025](../decisions/0025-a-module-path-is-the-hosts.md)); a target and a library write
 into one namespace ([0021](../decisions/0021-declarations-are-theories.md),
 [0002](../decisions/0002-capability-graph.md)).

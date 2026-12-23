@@ -13,10 +13,11 @@ import (
 // Builder makes a function of the IR statement by statement: the evaluator's code (spec/eval.md), where the old compiler's
 // comes of lowering a residual (lower.go).
 type Builder struct {
-	tg   *emit.Target
-	l    *lowerer
-	sig  *core.Sig
-	decl map[V]string
+	tg     *emit.Target
+	l      *lowerer
+	sig    *core.Sig
+	decl   map[V]string
+	copies *Copies // the definitions' bodies in what it makes (copies.go)
 }
 
 // Refused is a construction the IR has no meaning for, raised as a panic.
@@ -90,7 +91,7 @@ func Rel(o Op) string          { return cmpRel[o] }
 func (b *Builder) Finish(name string, params []V, body *Region) (f *Func, err error) {
 	sig, tg := b.sig, b.tg
 	f = &Func{Name: name, Params: params, Body: body, Types: make([]string, b.l.nv)}
-	f.claims = claimsOwed(f)
+	f.claims, f.copies = claimsOwed(f), b.copies
 	var declared []string
 	if sig != nil {
 		declared = sig.Results

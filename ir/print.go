@@ -478,6 +478,7 @@ func Canonicalize(f *Func) {
 			ms[t] = out
 		}
 	}
+	f.copies = f.copies.renumbered(func(v V) (V, bool) { return m(v), v >= 0 && int(v) < len(pr.num) && pr.num[v] >= 0 })
 	if f.keyStride != nil {
 		ks := map[V]int{}
 		for v, n := range f.keyStride {

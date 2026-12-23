@@ -351,6 +351,8 @@ type Func struct {
 	fusedMasks map[V]bool
 	// claims is how many claims the function was made with that it owes (claimsOwed), which the decision finds again or stops. In memory only.
 	claims int
+	// copies are the definitions' bodies staged in it, each at its call (copies.go). In memory only.
+	copies *Copies
 	// assumes are the sets a library's instance was proven under, and its operations' facts with them (fit.go). In memory only.
 	assumes []string
 	Types   []string // every value's type, canonical spelling, indexed by V

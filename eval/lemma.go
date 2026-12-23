@@ -385,6 +385,7 @@ func (p *Program) specFunction(name string) {
 	}
 	e.top(body.Region)
 	ir.Prune(p.Target, body.Region, params)
+	e.tellCopies()
 	f, err := e.b.Finish("claim-"+name, params, body.Region)
 	if err == nil {
 		err = ir.ProveDefinition(p.Target, f)

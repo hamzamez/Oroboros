@@ -165,6 +165,8 @@ type Claim struct {
 	// SayPart and FalsePart say a conjunct of Parts where Say and False say the whole: each a sentence with one %s, the conjunct
 	// (a call's `where`, `g requires %s, which does not follow here`)
 	SayPart, FalsePart string
+	// Copy is the definition's copy the claim was staged in (Func.copies), 0 the function's own body. In memory only.
+	Copy int
 	// Key names the claim where it may be run, under -checked (eval/runclaim.go): an OpenClaims says which are open by it
 	Key string
 	// Known is what was known where it did not follow, in the program's names, set by Prove (known.go)

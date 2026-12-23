@@ -3594,6 +3594,7 @@ func provenOr(tg *emit.Target, f *Func, checked bool, keys *[]string) error {
 	if err := endsUnrun(tg, f); err != nil {
 		return err
 	}
+	takeCopies(tg, f)
 	st, open := Prove(tg, f)
 	ProveTotal.Claims += st.Claims
 	ProveTotal.Near += st.Near

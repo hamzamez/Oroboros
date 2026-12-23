@@ -201,7 +201,9 @@ func (p *Program) atUnknowns(name string) (f *ir.Func, err error) {
 	if def == nil || def.Kind != core.KFn || sig == nil || len(def.Params) != len(sig.Params) {
 		return nil, fmt.Errorf("no body")
 	}
-	for _, q := range sig.Params {
+	set := make([]string, len(sig.Params)) // what each parameter is an unknown of
+	for i, q := range sig.Params {
+		set[i] = q.Type
 		if q.Arrow != nil && p.Target.Prims.At(arrowName(q.Name)).Form == "" {
 			return nil, fmt.Errorf("a function")
 		}
@@ -209,8 +211,13 @@ func (p *Program) atUnknowns(name string) (f *ir.Func, err error) {
 		// proven at its unknowns would assume them of every call, and `f(m ∈ Map(Int, 0..9)) ensure r <= 9` given 500 was
 		// believed in 0..9, a read past a table proven by it. Decided at each call instead, its claim is owed of what the call
 		// gives (TestAParametersSetIsOwedAtTheCall). PlantMapValuesAssumed.
-		if _, x, ok := core.MapTypes(p.Target.UnfoldType("", q.Type)); ok && p.saysOf(x) && !PlantMapValuesAssumed {
-			return nil, fmt.Errorf("a map's values")
+		// A PROOF OF ITS BODY'S OWN CLAIMS IS ANOTHER THING: it may do without the premise, of a map of any values of their kind, and then it is of every call's (`ranked`, whose sort is one of any counts).
+		if k, x, ok := core.MapTypes(p.Target.UnfoldType("", q.Type)); ok && p.saysOf(x) && !PlantMapValuesAssumed {
+			any, ok := p.unsaid(x)
+			if !ok || !p.owing {
+				return nil, fmt.Errorf("a map's values")
+			}
+			set[i] = "map " + k + " " + any
 		}
 		// A PARAMETER WITH NO SET has no unknowns to range over: the claim is of each call's argument, decided at each instance
 		// (ADR 0101), as the old compiler decided it. At an unbounded unknown, `fn r(x) (0..255) { round(0..255, x) }` was refused
@@ -255,7 +262,7 @@ func (p *Program) atUnknowns(name string) (f *ir.Func, err error) {
 			as = append(as, glob{arrowName(q.Name)})
 			continue
 		}
-		as = append(as, e.unknown(q.Type, &params))
+		as = append(as, e.unknown(set[len(as)], &params))
 	}
 	e.places(name, v, as)
 	e.elementsOf(sig, as)
@@ -289,10 +296,33 @@ func (p *Program) atUnknowns(name string) (f *ir.Func, err error) {
 	}
 	e.top(body.Region)
 	ir.Prune(p.Target, body.Region, params)
+	e.tellCopies()
 	if f, err = e.b.Finish("claim-"+name, params, body.Region); err == nil {
 		f.Unrun = p.logicKind(name) == "lemma" // here, whichever way its claims are then decided
 	}
 	return f, err
+}
+
+// unsaid is a set's kind, the least set that says nothing of its values; false where a variant's payload is to be taken apart for it.
+func (p *Program) unsaid(ty string) (string, bool) {
+	ty = p.Target.UnfoldType("", ty)
+	switch {
+	case !p.saysOf(ty):
+		return ty, true
+	case strings.HasPrefix(ty, "int "):
+		return "int", true
+	case core.IsRecord(ty):
+		ls, ts := core.RecordFields(ty)
+		for i, t := range ts {
+			u, ok := p.unsaid(t)
+			if !ok {
+				return "", false
+			}
+			ls[i] += ": " + u
+		}
+		return "record{" + strings.Join(ls, "; ") + "}", true
+	}
+	return "", false
 }
 
 // PlantLemmaUnnamed says a lemma's parameter as `…` (TestALemmaIsAnInduction).

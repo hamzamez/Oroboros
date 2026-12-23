@@ -113,6 +113,8 @@ type ev struct {
 	saidElems map[ir.V]bool       // and these tables' are, at the head
 	assuming  bool                // a formula being made is assumed, not owed (elems: logic.go)
 	byCode    *coded              // a claim being proven at its elements, its calls run (element.go)
+	copies    []ir.Copy           // the definitions' bodies staged here, each at its call (copies.go)
+	copy      int                 // the one being, 0 the function's own
 	byPromise bool                // a claim owed is being made, and a host's call whose promise is no law has no term there (element.go)
 	theorem   bool                // what is assumed now is proven elsewhere in the program (ir.Claim.Theorem)
 	unkMod    string              // the module a target definition at its unknowns names its sets in
@@ -199,6 +201,9 @@ func kind(v Val) string {
 func (e *ev) emit(s ir.Stmt) {
 	if e.logic != nil {
 		panic(undecided{"an operation the logic has no meaning for, (" + s.Op.String() + " " + s.Name + ")"})
+	}
+	if s.Claim != nil {
+		s.Claim.Copy = e.copy
 	}
 	e.sortStmt(&s)
 	e.sizes(&s)
@@ -1976,7 +1981,9 @@ func (e *ev) apply(f Val, as []Val) Val {
 				if whole && !e.takes() {
 					e.believed = true
 				}
+				ends := e.copyOf(f.def, as)
 				v = e.blockOf(f.def, as, func() Val { return e.eval(f.lam.Body, &env{as, f.env}) })
+				ends()
 				e.believed = now
 			}
 			e.defs--

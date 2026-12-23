@@ -29,6 +29,7 @@ type Program struct {
 	inProof    map[string]bool     // the lemmas being proven
 	notProven  map[string]refusal  // why a definition's claims were not
 	speaks     map[string]bool     // whether a definition speaks of one
+	standingAt map[string]bool     // whether its body's claims are at its calls' sets (copies.go)
 	standing   map[string]bool     // whether a definition's claim stands with its body's, where asked (logic.go)
 	pathsOf    map[string]int      // how many call paths come to a definition (shared.go)
 	wholes     map[string]bool     // the definitions proven whole, their bodies' claims with them (element.go)
@@ -471,6 +472,7 @@ func (p *Program) entry(name, irName string) (f *ir.Func, sig *core.Sig, more bo
 		ir.StripBlockArgsIn(body.Region)
 	}
 	ir.Prune(p.Target, body.Region, params)
+	e.tellCopies()
 	f, err = e.b.Finish(irName, params, body.Region)
 	if f != nil {
 		f.ParamNames = e.paramNames(params)

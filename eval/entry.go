@@ -265,8 +265,11 @@ func (p *Program) Entry(name, irName string) (f *ir.Func, sig *core.Sig, err err
 	for again := 0; ; again++ {
 		slots, cbs, more := p.slots, p.cbs, false
 		f, sig, more, err = p.entry(name, irName)
-		if !more || again > 20 {
+		if !more {
 			return f, sig, err
+		}
+		if again > 20 { // never seen but where a rule is missing, and an answer all the same
+			return nil, nil, fmt.Errorf("%s: a cell a function the host keeps touches is not placed after %d stagings, a fault of the compiler's", core.ShowName(name), again)
 		}
 		if len(p.staticAt) == 0 {
 			p.slots = slots // a slot's name stands once given

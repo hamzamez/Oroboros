@@ -195,6 +195,8 @@ export fn main() { var n := 0; ` + handle + `step(n) }) }`, "`go/time`.Sleep, wh
 export fn main() { var n := 0; ` + handle + `step(n) }) }`, "a loop that is not proven to end", "ir.PlantStepMayWait"},
 		{"a step in a step", `fn on(n ∈ 0..9 inout, f ∈ fn() ()) () { f(); n := 3 }
 export fn main() { var n := 0; var m := 0; ` + handle + `on(n, fn() { ignore(hit(m)) }) }) }`, "a step waits for nothing", "eval.PlantStepInAStep"},
+		{"given to the host inside its step", `fn wrap(n ∈ 0..9 inout) () { ` + handle + `n := 3 }) }
+export fn main() { var n := 0; wrap(n) }`, "it is given inside a step that has n", "eval.PlantKeptInsideItsStep"},
 		{"alone after it is given", `export fn main() { case regexp.Compile("a+") { result.'err(_) -> (); result.'ok(re) -> { ` + handle + `if Regexp.MatchString(re, "a") { ignore(fmt.Fprintf(w, "x")) } else { () } }); ignore(Regexp.Longest(re)) } } }`, "to itself while it runs", "ir.PlantAloneUnasked"},
 		{"alone in the function", `export fn main() { case regexp.Compile("a+") { result.'err(_) -> (); result.'ok(re) -> { ` + handle + `ignore(Regexp.Longest(re)) }) } } }`, "to itself while it runs", "ir.PlantAloneUnasked"},
 	} {

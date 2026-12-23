@@ -653,6 +653,9 @@ func (e *ev) readsWhatIsWritten(c *applied, as []Val, vs []ir.V) {
 	}
 }
 
+// PlantKeptInsideItsStep gives a host a function to keep that touches what the step around it has, as before: staged without end, and a crash (TestACallThatMayOverlapHoldsWhatIsShared).
+var PlantKeptInsideItsStep bool
+
 // PlantReadsWhatIsWritten lets a function a call is given read what the call writes, as before (TestAFunctionReadsNothingItsCallWrites).
 var PlantReadsWhatIsWritten bool
 
@@ -679,6 +682,13 @@ func (e *ev) callback(c *applied, i int, ty string, f Val) ir.V {
 		ids, held := e.statics(f, d)
 		again := false
 		for _, l := range ids {
+			for _, h := range e.locks {
+				if h.l == l && !PlantKeptInsideItsStep { // the entry was staged again and again, and came to nothing
+					e.refuse("the function %s keeps touches %s, and it is given inside a step that has %s: called before the step ends it would wait for ever, and "+
+						"after it %s is not the step's to lend (ADR 0267). Give it to the host where %s is a `var`, outside the definition %s is lent to",
+						core.ShowName(c.name), e.placeName[l], e.placeName[l], e.placeName[l], e.placeName[l], e.placeName[l])
+				}
+			}
 			// ITS CALLS MAY OVERLAP, one another and main, where its host promises nothing of their order: a count does not say when
 			s, is := e.store[l].(slot)
 			if overlap := !cs.Ordered; !is || overlap && !s.shared {

@@ -66,40 +66,26 @@ func GenMain() int {
 					v79 := []string{"ca", ".pem"}
 					v81 := (strings.Join(v79, ""))
 					v83 := (filepath.Join(v15, v81))
-					var n85 int = len(v73)
-					v85 := make([]byte, n85)
-					for v86 := 0; v86 < n85; v86++ {
-						var e85 int
-						e85 = int(v73[v86])
-						v85[v86] = byte(e85)
-					}
-					v89 := ((&pem.Block{Bytes: v85, Type: "CERTIFICATE"}))
-					v92 := (os.WriteFile(v83, (pem.EncodeToMemory(v89)), os.FileMode(384)))
-					if (v92 == nil) {
-						v95, v96 := x509.MarshalPKCS8PrivateKey(v20)
-						if (v96 == nil) {
-							v101 := []string{"ca", ".key"}
-							v103 := (strings.Join(v101, ""))
-							v105 := (filepath.Join(v15, v103))
-							var n107 int = len(v95)
-							v107 := make([]byte, n107)
-							for v108 := 0; v108 < n107; v108++ {
-								var e107 int
-								e107 = int(v95[v108])
-								v107[v108] = byte(e107)
-							}
-							v111 := ((&pem.Block{Bytes: v107, Type: "PRIVATE KEY"}))
-							v114 := (os.WriteFile(v105, (pem.EncodeToMemory(v111)), os.FileMode(384)))
-							if (v114 == nil) {
+					v85 := ((&pem.Block{Bytes: v73, Type: "CERTIFICATE"}))
+					v88 := (os.WriteFile(v83, (pem.EncodeToMemory(v85)), os.FileMode(384)))
+					if (v88 == nil) {
+						v91, v92 := x509.MarshalPKCS8PrivateKey(v20)
+						if (v92 == nil) {
+							v97 := []string{"ca", ".key"}
+							v99 := (strings.Join(v97, ""))
+							v101 := (filepath.Join(v15, v99))
+							v103 := ((&pem.Block{Bytes: v91, Type: "PRIVATE KEY"}))
+							v106 := (os.WriteFile(v101, (pem.EncodeToMemory(v103)), os.FileMode(384)))
+							if (v106 == nil) {
 								v23, v24 = 0, nil
 							} else {
-								v23, v24 = 1, v114
+								v23, v24 = 1, v106
 							}
 						} else {
-							v23, v24 = 1, v96
+							v23, v24 = 1, v92
 						}
 					} else {
-						v23, v24 = 1, v92
+						v23, v24 = 1, v88
 					}
 				} else {
 					v23, v24 = 1, v74
@@ -110,662 +96,641 @@ func GenMain() int {
 		} else {
 			v23, v24 = 1, v21
 		}
-		var v131 int
+		var v123 int
 		if (v23 == 0) {
-			v131 = 0
+			v123 = 0
 		} else {
-			v135 := (os.Stderr)
-			fmt.Fprintln(v135, "mkcert:", v24)
-			v131 = 1
+			v127 := (os.Stderr)
+			fmt.Fprintln(v127, "mkcert:", v24)
+			v123 = 1
 		}
-		v12 = v131
+		v12 = v123
 	} else {
-		v141 := len(v0)
-		v143 := (v141 == 4)
-		var v152 int
-		if (v143 && (v0[1] == "server")) {
-			v155 := v0[2]
-			v157 := v0[3]
-			v160 := []string{"ca", ".pem"}
-			v162 := (strings.Join(v160, ""))
-			v164 := (filepath.Join(v155, v162))
-			v165, v166 := os.ReadFile(v164)
-			var v168 int
-			var v169 []byte
-			var v170 error
-			if (v166 == nil) {
-				v172, _ := pem.Decode(v165)
-				if (v172 == nil) {
-					v179 := (fmt.Errorf("%s: no PEM block", v164))
-					v168, v169, v170 = 1, nil, v179
+		v133 := len(v0)
+		v135 := (v133 == 4)
+		var v144 int
+		if (v135 && (v0[1] == "server")) {
+			v147 := v0[2]
+			v149 := v0[3]
+			v152 := []string{"ca", ".pem"}
+			v154 := (strings.Join(v152, ""))
+			v156 := (filepath.Join(v147, v154))
+			v157, v158 := os.ReadFile(v156)
+			var v160 int
+			var v161 []byte
+			var v162 error
+			if (v158 == nil) {
+				v164, _ := pem.Decode(v157)
+				if (v164 == nil) {
+					v171 := (fmt.Errorf("%s: no PEM block", v156))
+					v160, v161, v162 = 1, nil, v171
 				} else {
-					v168, v169, v170 = 0, (v172.Bytes), nil
+					v160, v161, v162 = 0, (v164.Bytes), nil
 				}
 			} else {
-				v168, v169, v170 = 1, nil, v166
+				v160, v161, v162 = 1, nil, v158
 			}
-			var v192 int
-			var v193 *x509.Certificate
-			var v194 error
-			if (v168 == 0) {
-				v197, v198 := x509.ParseCertificate((bytes.Clone(v169)))
-				if (v198 == nil) {
-					v192, v193, v194 = 0, v197, nil
+			var v184 int
+			var v185 *x509.Certificate
+			var v186 error
+			if (v160 == 0) {
+				v189, v190 := x509.ParseCertificate((bytes.Clone(v161)))
+				if (v190 == nil) {
+					v184, v185, v186 = 0, v189, nil
 				} else {
-					v192, v193, v194 = 1, nil, v198
+					v184, v185, v186 = 1, nil, v190
 				}
 			} else {
-				v192, v193, v194 = 1, nil, v170
+				v184, v185, v186 = 1, nil, v162
 			}
-			var v209 int
-			var v210 *x509.Certificate
-			var v211 crypto.Signer
-			var v212 error
-			if (v192 == 0) {
-				v216 := []string{"ca", ".key"}
-				v218 := (strings.Join(v216, ""))
-				v220 := (filepath.Join(v155, v218))
-				v221, v222 := os.ReadFile(v220)
-				var v224 int
-				var v225 []byte
-				var v226 error
-				if (v222 == nil) {
-					v228, _ := pem.Decode(v221)
-					if (v228 == nil) {
-						v235 := (fmt.Errorf("%s: no PEM block", v220))
-						v224, v225, v226 = 1, nil, v235
+			var v201 int
+			var v202 *x509.Certificate
+			var v203 crypto.Signer
+			var v204 error
+			if (v184 == 0) {
+				v208 := []string{"ca", ".key"}
+				v210 := (strings.Join(v208, ""))
+				v212 := (filepath.Join(v147, v210))
+				v213, v214 := os.ReadFile(v212)
+				var v216 int
+				var v217 []byte
+				var v218 error
+				if (v214 == nil) {
+					v220, _ := pem.Decode(v213)
+					if (v220 == nil) {
+						v227 := (fmt.Errorf("%s: no PEM block", v212))
+						v216, v217, v218 = 1, nil, v227
 					} else {
-						v224, v225, v226 = 0, (v228.Bytes), nil
+						v216, v217, v218 = 0, (v220.Bytes), nil
 					}
 				} else {
-					v224, v225, v226 = 1, nil, v222
+					v216, v217, v218 = 1, nil, v214
 				}
-				if (v224 == 0) {
-					v249, v250 := x509.ParsePKCS8PrivateKey(v225)
-					if (v250 == nil) {
-						v253, v254 := any(v249).(crypto.Signer)
-						if v254 {
-							v209, v210, v211, v212 = 0, v193, v253, nil
+				if (v216 == 0) {
+					v241, v242 := x509.ParsePKCS8PrivateKey(v217)
+					if (v242 == nil) {
+						v245, v246 := any(v241).(crypto.Signer)
+						if v246 {
+							v201, v202, v203, v204 = 0, v185, v245, nil
 						} else {
-							v260 := (errors.New("the authority's key signs nothing"))
-							v209, v210, v211, v212 = 1, nil, *new(crypto.Signer), v260
+							v252 := (errors.New("the authority's key signs nothing"))
+							v201, v202, v203, v204 = 1, nil, *new(crypto.Signer), v252
 						}
 					} else {
-						v209, v210, v211, v212 = 1, nil, *new(crypto.Signer), v250
+						v201, v202, v203, v204 = 1, nil, *new(crypto.Signer), v242
 					}
 				} else {
-					v209, v210, v211, v212 = 1, nil, *new(crypto.Signer), v226
+					v201, v202, v203, v204 = 1, nil, *new(crypto.Signer), v218
 				}
 			} else {
-				v209, v210, v211, v212 = 1, nil, *new(crypto.Signer), v194
+				v201, v202, v203, v204 = 1, nil, *new(crypto.Signer), v186
 			}
-			var v278 int
-			var v279 error
-			if (v209 == 0) {
-				v281 := (elliptic.P256())
-				v282 := (rand.Reader)
-				v283, v284 := ecdsa.GenerateKey(v281, v282)
-				if (v284 == nil) {
-					v287 := (rand.Reader)
-					v297, v298 := rand.Int(v287, oroGenBig0)
-					if (v298 == nil) {
-						v301 := int(x509.KeyUsageDigitalSignature)
-						v302 := (time.Now())
-						v303 := (&x509.Certificate{SerialNumber: v297})
+			var v270 int
+			var v271 error
+			if (v201 == 0) {
+				v273 := (elliptic.P256())
+				v274 := (rand.Reader)
+				v275, v276 := ecdsa.GenerateKey(v273, v274)
+				if (v276 == nil) {
+					v279 := (rand.Reader)
+					v289, v290 := rand.Int(v279, oroGenBig0)
+					if (v290 == nil) {
+						v293 := int(x509.KeyUsageDigitalSignature)
+						v294 := (time.Now())
+						v295 := (&x509.Certificate{SerialNumber: v289})
+						v296 := []string{}
+						v297 := []string{}
+						v299 := []string{"mkcert, a workshop's authority"}
+						v300 := []string{}
+						v301 := []string{}
+						v302 := []string{}
 						v304 := []string{}
-						v305 := []string{}
-						v307 := []string{"mkcert, a workshop's authority"}
-						v308 := []string{}
-						v309 := []string{}
-						v310 := []string{}
-						v312 := []string{}
-						v313 := (pkix.Name{CommonName: v157, Country: v304, Locality: v305, Organization: v307, OrganizationalUnit: v308, PostalCode: v309, Province: v310, SerialNumber: "", StreetAddress: v312})
-						v303.Subject = v313
-						v316 := (v302.Add(time.Duration(-3600000000000)))
-						v303.NotBefore = v316
-						v321 := (v302.AddDate(0, 0, 90))
-						v303.NotAfter = v321
-						v303.KeyUsage = x509.KeyUsage(v301)
-						v303.BasicConstraintsValid = true
-						v326 := []string{v157}
-						v303.DNSNames = v326
-						v328 := int(x509.ExtKeyUsageServerAuth)
-						v329 := (x509.ExtKeyUsage(v328))
-						v330 := []x509.ExtKeyUsage{v329}
-						v303.ExtKeyUsage = v330
-						v332 := (rand.Reader)
-						v334, v335 := x509.CreateCertificate(v332, v303, v210, (v283.Public()), v211)
-						if (v335 == nil) {
-							v339 := []string{v157, ".pem"}
-							v341 := (strings.Join(v339, ""))
-							v343 := (filepath.Join(v155, v341))
-							var n345 int = len(v334)
-							v345 := make([]byte, n345)
-							for v346 := 0; v346 < n345; v346++ {
-								var e345 int
-								e345 = int(v334[v346])
-								v345[v346] = byte(e345)
-							}
-							v349 := ((&pem.Block{Bytes: v345, Type: "CERTIFICATE"}))
-							v352 := (os.WriteFile(v343, (pem.EncodeToMemory(v349)), os.FileMode(384)))
-							if (v352 == nil) {
-								v355, v356 := x509.MarshalPKCS8PrivateKey(v283)
-								if (v356 == nil) {
-									v360 := []string{v157, ".key"}
-									v362 := (strings.Join(v360, ""))
-									v364 := (filepath.Join(v155, v362))
-									var n366 int = len(v355)
-									v366 := make([]byte, n366)
-									for v367 := 0; v367 < n366; v367++ {
-										var e366 int
-										e366 = int(v355[v367])
-										v366[v367] = byte(e366)
-									}
-									v370 := ((&pem.Block{Bytes: v366, Type: "PRIVATE KEY"}))
-									v373 := (os.WriteFile(v364, (pem.EncodeToMemory(v370)), os.FileMode(384)))
-									if (v373 == nil) {
-										v278, v279 = 0, nil
+						v305 := (pkix.Name{CommonName: v149, Country: v296, Locality: v297, Organization: v299, OrganizationalUnit: v300, PostalCode: v301, Province: v302, SerialNumber: "", StreetAddress: v304})
+						v295.Subject = v305
+						v308 := (v294.Add(time.Duration(-3600000000000)))
+						v295.NotBefore = v308
+						v313 := (v294.AddDate(0, 0, 90))
+						v295.NotAfter = v313
+						v295.KeyUsage = x509.KeyUsage(v293)
+						v295.BasicConstraintsValid = true
+						v318 := []string{v149}
+						v295.DNSNames = v318
+						v320 := int(x509.ExtKeyUsageServerAuth)
+						v321 := (x509.ExtKeyUsage(v320))
+						v322 := []x509.ExtKeyUsage{v321}
+						v295.ExtKeyUsage = v322
+						v324 := (rand.Reader)
+						v326, v327 := x509.CreateCertificate(v324, v295, v202, (v275.Public()), v203)
+						if (v327 == nil) {
+							v331 := []string{v149, ".pem"}
+							v333 := (strings.Join(v331, ""))
+							v335 := (filepath.Join(v147, v333))
+							v337 := ((&pem.Block{Bytes: v326, Type: "CERTIFICATE"}))
+							v340 := (os.WriteFile(v335, (pem.EncodeToMemory(v337)), os.FileMode(384)))
+							if (v340 == nil) {
+								v343, v344 := x509.MarshalPKCS8PrivateKey(v275)
+								if (v344 == nil) {
+									v348 := []string{v149, ".key"}
+									v350 := (strings.Join(v348, ""))
+									v352 := (filepath.Join(v147, v350))
+									v354 := ((&pem.Block{Bytes: v343, Type: "PRIVATE KEY"}))
+									v357 := (os.WriteFile(v352, (pem.EncodeToMemory(v354)), os.FileMode(384)))
+									if (v357 == nil) {
+										v270, v271 = 0, nil
 									} else {
-										v278, v279 = 1, v373
+										v270, v271 = 1, v357
 									}
 								} else {
-									v278, v279 = 1, v356
+									v270, v271 = 1, v344
 								}
 							} else {
-								v278, v279 = 1, v352
+								v270, v271 = 1, v340
 							}
 						} else {
-							v278, v279 = 1, v335
+							v270, v271 = 1, v327
 						}
 					} else {
-						v278, v279 = 1, v298
+						v270, v271 = 1, v290
 					}
 				} else {
-					v278, v279 = 1, v284
+					v270, v271 = 1, v276
 				}
 			} else {
-				v278, v279 = 1, v212
+				v270, v271 = 1, v204
 			}
-			var v392 int
-			if (v278 == 0) {
-				v392 = 0
+			var v376 int
+			if (v270 == 0) {
+				v376 = 0
 			} else {
-				v396 := (os.Stderr)
-				fmt.Fprintln(v396, "mkcert:", v279)
-				v392 = 1
+				v380 := (os.Stderr)
+				fmt.Fprintln(v380, "mkcert:", v271)
+				v376 = 1
 			}
-			v152 = v392
+			v144 = v376
 		} else {
-			v402 := len(v0)
-			v404 := (v402 == 4)
-			var v413 int
-			if (v404 && (v0[1] == "revoke")) {
-				v416 := v0[2]
-				v418 := v0[3]
-				v421 := []string{"ca", ".pem"}
-				v423 := (strings.Join(v421, ""))
-				v425 := (filepath.Join(v416, v423))
-				v426, v427 := os.ReadFile(v425)
-				var v429 int
-				var v430 []byte
-				var v431 error
-				if (v427 == nil) {
-					v433, _ := pem.Decode(v426)
-					if (v433 == nil) {
-						v440 := (fmt.Errorf("%s: no PEM block", v425))
-						v429, v430, v431 = 1, nil, v440
+			v386 := len(v0)
+			v388 := (v386 == 4)
+			var v397 int
+			if (v388 && (v0[1] == "revoke")) {
+				v400 := v0[2]
+				v402 := v0[3]
+				v405 := []string{"ca", ".pem"}
+				v407 := (strings.Join(v405, ""))
+				v409 := (filepath.Join(v400, v407))
+				v410, v411 := os.ReadFile(v409)
+				var v413 int
+				var v414 []byte
+				var v415 error
+				if (v411 == nil) {
+					v417, _ := pem.Decode(v410)
+					if (v417 == nil) {
+						v424 := (fmt.Errorf("%s: no PEM block", v409))
+						v413, v414, v415 = 1, nil, v424
 					} else {
-						v429, v430, v431 = 0, (v433.Bytes), nil
+						v413, v414, v415 = 0, (v417.Bytes), nil
 					}
 				} else {
-					v429, v430, v431 = 1, nil, v427
+					v413, v414, v415 = 1, nil, v411
 				}
-				var v453 int
-				var v454 *x509.Certificate
-				var v455 error
-				if (v429 == 0) {
-					v458, v459 := x509.ParseCertificate((bytes.Clone(v430)))
-					if (v459 == nil) {
-						v453, v454, v455 = 0, v458, nil
+				var v437 int
+				var v438 *x509.Certificate
+				var v439 error
+				if (v413 == 0) {
+					v442, v443 := x509.ParseCertificate((bytes.Clone(v414)))
+					if (v443 == nil) {
+						v437, v438, v439 = 0, v442, nil
 					} else {
-						v453, v454, v455 = 1, nil, v459
+						v437, v438, v439 = 1, nil, v443
 					}
 				} else {
-					v453, v454, v455 = 1, nil, v431
+					v437, v438, v439 = 1, nil, v415
 				}
-				var v470 int
-				var v471 *x509.Certificate
-				var v472 crypto.Signer
-				var v473 error
-				if (v453 == 0) {
-					v477 := []string{"ca", ".key"}
-					v479 := (strings.Join(v477, ""))
-					v481 := (filepath.Join(v416, v479))
-					v482, v483 := os.ReadFile(v481)
-					var v485 int
-					var v486 []byte
-					var v487 error
-					if (v483 == nil) {
-						v489, _ := pem.Decode(v482)
-						if (v489 == nil) {
-							v496 := (fmt.Errorf("%s: no PEM block", v481))
-							v485, v486, v487 = 1, nil, v496
+				var v454 int
+				var v455 *x509.Certificate
+				var v456 crypto.Signer
+				var v457 error
+				if (v437 == 0) {
+					v461 := []string{"ca", ".key"}
+					v463 := (strings.Join(v461, ""))
+					v465 := (filepath.Join(v400, v463))
+					v466, v467 := os.ReadFile(v465)
+					var v469 int
+					var v470 []byte
+					var v471 error
+					if (v467 == nil) {
+						v473, _ := pem.Decode(v466)
+						if (v473 == nil) {
+							v480 := (fmt.Errorf("%s: no PEM block", v465))
+							v469, v470, v471 = 1, nil, v480
 						} else {
-							v485, v486, v487 = 0, (v489.Bytes), nil
+							v469, v470, v471 = 0, (v473.Bytes), nil
 						}
 					} else {
-						v485, v486, v487 = 1, nil, v483
+						v469, v470, v471 = 1, nil, v467
 					}
-					if (v485 == 0) {
-						v510, v511 := x509.ParsePKCS8PrivateKey(v486)
-						if (v511 == nil) {
-							v514, v515 := any(v510).(crypto.Signer)
-							if v515 {
-								v470, v471, v472, v473 = 0, v454, v514, nil
+					if (v469 == 0) {
+						v494, v495 := x509.ParsePKCS8PrivateKey(v470)
+						if (v495 == nil) {
+							v498, v499 := any(v494).(crypto.Signer)
+							if v499 {
+								v454, v455, v456, v457 = 0, v438, v498, nil
 							} else {
-								v521 := (errors.New("the authority's key signs nothing"))
-								v470, v471, v472, v473 = 1, nil, *new(crypto.Signer), v521
+								v505 := (errors.New("the authority's key signs nothing"))
+								v454, v455, v456, v457 = 1, nil, *new(crypto.Signer), v505
 							}
 						} else {
-							v470, v471, v472, v473 = 1, nil, *new(crypto.Signer), v511
+							v454, v455, v456, v457 = 1, nil, *new(crypto.Signer), v495
 						}
 					} else {
-						v470, v471, v472, v473 = 1, nil, *new(crypto.Signer), v487
+						v454, v455, v456, v457 = 1, nil, *new(crypto.Signer), v471
 					}
 				} else {
-					v470, v471, v472, v473 = 1, nil, *new(crypto.Signer), v455
+					v454, v455, v456, v457 = 1, nil, *new(crypto.Signer), v439
 				}
-				var v539 int
-				var v540 error
-				if (v470 == 0) {
-					v542, v543 := os.ReadFile(v418)
-					var v545 int
-					var v546 []byte
-					var v547 error
-					if (v543 == nil) {
-						v549, _ := pem.Decode(v542)
-						if (v549 == nil) {
-							v556 := (fmt.Errorf("%s: no PEM block", v418))
-							v545, v546, v547 = 1, nil, v556
+				var v523 int
+				var v524 error
+				if (v454 == 0) {
+					v526, v527 := os.ReadFile(v402)
+					var v529 int
+					var v530 []byte
+					var v531 error
+					if (v527 == nil) {
+						v533, _ := pem.Decode(v526)
+						if (v533 == nil) {
+							v540 := (fmt.Errorf("%s: no PEM block", v402))
+							v529, v530, v531 = 1, nil, v540
 						} else {
-							v545, v546, v547 = 0, (v549.Bytes), nil
+							v529, v530, v531 = 0, (v533.Bytes), nil
 						}
 					} else {
-						v545, v546, v547 = 1, nil, v543
+						v529, v530, v531 = 1, nil, v527
 					}
-					var v569 int
-					var v570 *x509.Certificate
-					var v571 error
-					if (v545 == 0) {
-						v574, v575 := x509.ParseCertificate((bytes.Clone(v546)))
-						if (v575 == nil) {
-							v569, v570, v571 = 0, v574, nil
+					var v553 int
+					var v554 *x509.Certificate
+					var v555 error
+					if (v529 == 0) {
+						v558, v559 := x509.ParseCertificate((bytes.Clone(v530)))
+						if (v559 == nil) {
+							v553, v554, v555 = 0, v558, nil
 						} else {
-							v569, v570, v571 = 1, nil, v575
+							v553, v554, v555 = 1, nil, v559
 						}
 					} else {
-						v569, v570, v571 = 1, nil, v547
+						v553, v554, v555 = 1, nil, v531
 					}
-					if (v569 == 0) {
-						v589 := []string{"ca", ".crl"}
-						v591 := (strings.Join(v589, ""))
-						v593 := (filepath.Join(v416, v591))
-						_, v595 := os.Stat(v593)
-						var v597 int
-						var v598 *big.Int
-						var v599 []x509.RevocationListEntry
-						var v600 error
-						if (v595 == nil) {
-							v603, v604 := os.ReadFile(v593)
-							var v606 int
-							var v607 []byte
-							var v608 error
-							if (v604 == nil) {
-								v610, _ := pem.Decode(v603)
-								if (v610 == nil) {
-									v617 := (fmt.Errorf("%s: no PEM block", v593))
-									v606, v607, v608 = 1, nil, v617
+					if (v553 == 0) {
+						v573 := []string{"ca", ".crl"}
+						v575 := (strings.Join(v573, ""))
+						v577 := (filepath.Join(v400, v575))
+						_, v579 := os.Stat(v577)
+						var v581 int
+						var v582 *big.Int
+						var v583 []x509.RevocationListEntry
+						var v584 error
+						if (v579 == nil) {
+							v587, v588 := os.ReadFile(v577)
+							var v590 int
+							var v591 []byte
+							var v592 error
+							if (v588 == nil) {
+								v594, _ := pem.Decode(v587)
+								if (v594 == nil) {
+									v601 := (fmt.Errorf("%s: no PEM block", v577))
+									v590, v591, v592 = 1, nil, v601
 								} else {
-									v606, v607, v608 = 0, (v610.Bytes), nil
+									v590, v591, v592 = 0, (v594.Bytes), nil
 								}
 							} else {
-								v606, v607, v608 = 1, nil, v604
+								v590, v591, v592 = 1, nil, v588
 							}
-							if (v606 == 0) {
-								v632, v633 := x509.ParseRevocationList((bytes.Clone(v607)))
-								if (v633 == nil) {
-									v636 := (v632.CheckSignatureFrom(v471))
-									if (v636 == nil) {
-										v639 := (v632.RevokedCertificateEntries)
-										v640, v641 := func() (*big.Int, bool) { r := v632.Number; return r, r != nil }()
-										var v642 *big.Int
-										if v641 {
-											v642 = v640
+							if (v590 == 0) {
+								v616, v617 := x509.ParseRevocationList((bytes.Clone(v591)))
+								if (v617 == nil) {
+									v620 := (v616.CheckSignatureFrom(v455))
+									if (v620 == nil) {
+										v623 := (v616.RevokedCertificateEntries)
+										v624, v625 := func() (*big.Int, bool) { r := v616.Number; return r, r != nil }()
+										var v626 *big.Int
+										if v625 {
+											v626 = v624
 										} else {
-											v642 = new(big.Int).Set(oroGenBig1)
+											v626 = new(big.Int).Set(oroGenBig1)
 										}
-										var n647 int = len(v639)
-										v647 := make([]x509.RevocationListEntry, n647)
-										for v648 := 0; v648 < n647; v648++ {
-											var e647 x509.RevocationListEntry
-											e647 = v639[v648]
-											v647[v648] = e647
+										var n631 int = len(v623)
+										v631 := make([]x509.RevocationListEntry, n631)
+										for v632 := 0; v632 < n631; v632++ {
+											var e631 x509.RevocationListEntry
+											e631 = v623[v632]
+											v631[v632] = e631
 										}
-										v597, v598, v599, v600 = 0, v642, v647, nil
+										v581, v582, v583, v584 = 0, v626, v631, nil
 									} else {
-										v597, v598, v599, v600 = 1, nil, nil, v636
+										v581, v582, v583, v584 = 1, nil, nil, v620
 									}
 								} else {
-									v597, v598, v599, v600 = 1, nil, nil, v633
+									v581, v582, v583, v584 = 1, nil, nil, v617
 								}
 							} else {
-								v597, v598, v599, v600 = 1, nil, nil, v608
+								v581, v582, v583, v584 = 1, nil, nil, v592
 							}
 						} else {
-							v668 := []x509.RevocationListEntry{}
-							v597, v598, v599, v600 = 0, new(big.Int).Set(oroGenBig1), v668, nil
+							v652 := []x509.RevocationListEntry{}
+							v581, v582, v583, v584 = 0, new(big.Int).Set(oroGenBig1), v652, nil
 						}
-						if (v597 == 0) {
-							if (len(v599) >= 1048576) {
-								v678 := (errors.New("the list is full"))
-								v539, v540 = 1, v678
+						if (v581 == 0) {
+							if (len(v583) >= 1048576) {
+								v662 := (errors.New("the list is full"))
+								v523, v524 = 1, v662
 							} else {
-								v681 := (v570.SerialNumber)
-								v682 := (time.Now())
-								v684 := (big.NewInt(int64(1)))
-								v689 := (v682.AddDate(0, 0, 7))
-								v690 := (&x509.RevocationList{Number: (new(big.Int).Add(v598, v684)), ThisUpdate: v682, NextUpdate: v689})
-								v692 := (x509.RevocationListEntry{SerialNumber: v681, RevocationTime: v682, ReasonCode: 0})
-								var n696 int = (len(v599) + 1)
-								v696 := make([]x509.RevocationListEntry, n696)
-								for v697 := 0; v697 < n696; v697++ {
-									var e696 x509.RevocationListEntry
-									var v700 x509.RevocationListEntry
-									if (v697 < len(v599)) {
-										v700 = v599[v697]
+								v665 := (v554.SerialNumber)
+								v666 := (time.Now())
+								v668 := (big.NewInt(int64(1)))
+								v673 := (v666.AddDate(0, 0, 7))
+								v674 := (&x509.RevocationList{Number: (new(big.Int).Add(v582, v668)), ThisUpdate: v666, NextUpdate: v673})
+								v676 := (x509.RevocationListEntry{SerialNumber: v665, RevocationTime: v666, ReasonCode: 0})
+								var n680 int = (len(v583) + 1)
+								v680 := make([]x509.RevocationListEntry, n680)
+								for v681 := 0; v681 < n680; v681++ {
+									var e680 x509.RevocationListEntry
+									var v684 x509.RevocationListEntry
+									if (v681 < len(v583)) {
+										v684 = v583[v681]
 									} else {
-										v700 = v692
+										v684 = v676
 									}
-									e696 = v700
-									v696[v697] = e696
+									e680 = v684
+									v680[v681] = e680
 								}
-								v690.RevokedCertificateEntries = v696
-								v707 := (rand.Reader)
-								v708, v709 := x509.CreateRevocationList(v707, v690, v471, v472)
-								if (v709 == nil) {
-									v714 := []string{"ca", ".crl"}
-									v716 := (strings.Join(v714, ""))
-									v718 := (filepath.Join(v416, v716))
-									var n720 int = len(v708)
-									v720 := make([]byte, n720)
-									for v721 := 0; v721 < n720; v721++ {
-										var e720 int
-										e720 = int(v708[v721])
-										v720[v721] = byte(e720)
-									}
-									v724 := ((&pem.Block{Bytes: v720, Type: "X509 CRL"}))
-									v727 := (os.WriteFile(v718, (pem.EncodeToMemory(v724)), os.FileMode(384)))
-									if (v727 == nil) {
-										v539, v540 = 0, nil
+								v674.RevokedCertificateEntries = v680
+								v691 := (rand.Reader)
+								v692, v693 := x509.CreateRevocationList(v691, v674, v455, v456)
+								if (v693 == nil) {
+									v698 := []string{"ca", ".crl"}
+									v700 := (strings.Join(v698, ""))
+									v702 := (filepath.Join(v400, v700))
+									v704 := ((&pem.Block{Bytes: v692, Type: "X509 CRL"}))
+									v707 := (os.WriteFile(v702, (pem.EncodeToMemory(v704)), os.FileMode(384)))
+									if (v707 == nil) {
+										v523, v524 = 0, nil
 									} else {
-										v539, v540 = 1, v727
+										v523, v524 = 1, v707
 									}
 								} else {
-									v539, v540 = 1, v709
+									v523, v524 = 1, v693
 								}
 							}
 						} else {
-							v539, v540 = 1, v600
+							v523, v524 = 1, v584
 						}
 					} else {
-						v539, v540 = 1, v571
+						v523, v524 = 1, v555
 					}
 				} else {
-					v539, v540 = 1, v473
+					v523, v524 = 1, v457
 				}
-				var v742 int
-				if (v539 == 0) {
-					v742 = 0
+				var v722 int
+				if (v523 == 0) {
+					v722 = 0
 				} else {
-					v746 := (os.Stderr)
-					fmt.Fprintln(v746, "mkcert:", v540)
-					v742 = 1
+					v726 := (os.Stderr)
+					fmt.Fprintln(v726, "mkcert:", v524)
+					v722 = 1
 				}
-				v413 = v742
+				v397 = v722
 			} else {
-				v752 := len(v0)
-				v754 := (v752 == 3)
-				var v763 int
-				if (v754 && (v0[1] == "show")) {
-					v766 := v0[2]
-					v767, v768 := os.ReadFile(v766)
-					var v770 int
-					var v771 []byte
-					var v772 error
-					if (v768 == nil) {
-						v774, _ := pem.Decode(v767)
-						if (v774 == nil) {
-							v781 := (fmt.Errorf("%s: no PEM block", v766))
-							v770, v771, v772 = 1, nil, v781
+				v732 := len(v0)
+				v734 := (v732 == 3)
+				var v743 int
+				if (v734 && (v0[1] == "show")) {
+					v746 := v0[2]
+					v747, v748 := os.ReadFile(v746)
+					var v750 int
+					var v751 []byte
+					var v752 error
+					if (v748 == nil) {
+						v754, _ := pem.Decode(v747)
+						if (v754 == nil) {
+							v761 := (fmt.Errorf("%s: no PEM block", v746))
+							v750, v751, v752 = 1, nil, v761
 						} else {
-							v770, v771, v772 = 0, (v774.Bytes), nil
+							v750, v751, v752 = 0, (v754.Bytes), nil
 						}
 					} else {
-						v770, v771, v772 = 1, nil, v768
+						v750, v751, v752 = 1, nil, v748
 					}
-					var v794 int
-					var v795 *x509.Certificate
-					var v796 error
-					if (v770 == 0) {
-						v799, v800 := x509.ParseCertificate((bytes.Clone(v771)))
-						if (v800 == nil) {
-							v794, v795, v796 = 0, v799, nil
+					var v774 int
+					var v775 *x509.Certificate
+					var v776 error
+					if (v750 == 0) {
+						v779, v780 := x509.ParseCertificate((bytes.Clone(v751)))
+						if (v780 == nil) {
+							v774, v775, v776 = 0, v779, nil
 						} else {
-							v794, v795, v796 = 1, nil, v800
+							v774, v775, v776 = 1, nil, v780
 						}
 					} else {
-						v794, v795, v796 = 1, nil, v772
+						v774, v775, v776 = 1, nil, v752
 					}
-					var v811 int
-					if (v794 == 0) {
-						v813 := (time.DateOnly)
-						fmt.Printf("subject %s\nissuer  %s\nserial  %s\n", ((v795.Subject).String()), ((v795.Issuer).String()), ((v795.SerialNumber).Text(int(16))))
-						fmt.Printf("from    %s to %s\n", (((v795.NotBefore).UTC()).Format(v813)), (((v795.NotAfter).UTC()).Format(v813)))
-						fmt.Printf("names   %v\nauthority %t\nsigned by %s\n", (v795.DNSNames), (v795.IsCA), (x509.SignatureAlgorithm(int(int(v795.SignatureAlgorithm))).String()))
-						v811 = 0
+					var v791 int
+					if (v774 == 0) {
+						v793 := (time.DateOnly)
+						fmt.Printf("subject %s\nissuer  %s\nserial  %s\n", ((v775.Subject).String()), ((v775.Issuer).String()), ((v775.SerialNumber).Text(int(16))))
+						fmt.Printf("from    %s to %s\n", (((v775.NotBefore).UTC()).Format(v793)), (((v775.NotAfter).UTC()).Format(v793)))
+						fmt.Printf("names   %v\nauthority %t\nsigned by %s\n", (v775.DNSNames), (v775.IsCA), (x509.SignatureAlgorithm(int(int(v775.SignatureAlgorithm))).String()))
+						v791 = 0
 					} else {
-						v844 := (os.Stderr)
-						fmt.Fprintln(v844, "mkcert:", v796)
-						v811 = 1
+						v824 := (os.Stderr)
+						fmt.Fprintln(v824, "mkcert:", v776)
+						v791 = 1
 					}
-					v763 = v811
+					v743 = v791
 				} else {
-					v850 := len(v0)
-					v852 := (v850 == 5)
-					var v861 int
-					if (v852 && (v0[1] == "verify")) {
-						v864 := v0[2]
-						v866 := v0[3]
-						v868 := v0[4]
-						v871 := []string{"ca", ".pem"}
-						v873 := (strings.Join(v871, ""))
-						v875 := (filepath.Join(v864, v873))
-						v876, v877 := os.ReadFile(v875)
-						var v879 int
-						var v880 []byte
-						var v881 error
-						if (v877 == nil) {
-							v883, _ := pem.Decode(v876)
-							if (v883 == nil) {
-								v890 := (fmt.Errorf("%s: no PEM block", v875))
-								v879, v880, v881 = 1, nil, v890
+					v830 := len(v0)
+					v832 := (v830 == 5)
+					var v841 int
+					if (v832 && (v0[1] == "verify")) {
+						v844 := v0[2]
+						v846 := v0[3]
+						v848 := v0[4]
+						v851 := []string{"ca", ".pem"}
+						v853 := (strings.Join(v851, ""))
+						v855 := (filepath.Join(v844, v853))
+						v856, v857 := os.ReadFile(v855)
+						var v859 int
+						var v860 []byte
+						var v861 error
+						if (v857 == nil) {
+							v863, _ := pem.Decode(v856)
+							if (v863 == nil) {
+								v870 := (fmt.Errorf("%s: no PEM block", v855))
+								v859, v860, v861 = 1, nil, v870
 							} else {
-								v879, v880, v881 = 0, (v883.Bytes), nil
+								v859, v860, v861 = 0, (v863.Bytes), nil
 							}
 						} else {
-							v879, v880, v881 = 1, nil, v877
+							v859, v860, v861 = 1, nil, v857
 						}
-						var v903 int
-						var v904 *x509.Certificate
-						var v905 error
-						if (v879 == 0) {
-							v908, v909 := x509.ParseCertificate((bytes.Clone(v880)))
-							if (v909 == nil) {
-								v903, v904, v905 = 0, v908, nil
+						var v883 int
+						var v884 *x509.Certificate
+						var v885 error
+						if (v859 == 0) {
+							v888, v889 := x509.ParseCertificate((bytes.Clone(v860)))
+							if (v889 == nil) {
+								v883, v884, v885 = 0, v888, nil
 							} else {
-								v903, v904, v905 = 1, nil, v909
+								v883, v884, v885 = 1, nil, v889
 							}
 						} else {
-							v903, v904, v905 = 1, nil, v881
+							v883, v884, v885 = 1, nil, v861
 						}
-						var v920 int
-						var v921 error
-						if (v903 == 0) {
-							v923, v924 := os.ReadFile(v866)
-							var v926 int
-							var v927 []byte
-							var v928 error
-							if (v924 == nil) {
-								v930, _ := pem.Decode(v923)
-								if (v930 == nil) {
-									v937 := (fmt.Errorf("%s: no PEM block", v866))
-									v926, v927, v928 = 1, nil, v937
+						var v900 int
+						var v901 error
+						if (v883 == 0) {
+							v903, v904 := os.ReadFile(v846)
+							var v906 int
+							var v907 []byte
+							var v908 error
+							if (v904 == nil) {
+								v910, _ := pem.Decode(v903)
+								if (v910 == nil) {
+									v917 := (fmt.Errorf("%s: no PEM block", v846))
+									v906, v907, v908 = 1, nil, v917
 								} else {
-									v926, v927, v928 = 0, (v930.Bytes), nil
+									v906, v907, v908 = 0, (v910.Bytes), nil
 								}
 							} else {
-								v926, v927, v928 = 1, nil, v924
+								v906, v907, v908 = 1, nil, v904
 							}
-							var v950 int
-							var v951 *x509.Certificate
-							var v952 error
-							if (v926 == 0) {
-								v955, v956 := x509.ParseCertificate((bytes.Clone(v927)))
+							var v930 int
+							var v931 *x509.Certificate
+							var v932 error
+							if (v906 == 0) {
+								v935, v936 := x509.ParseCertificate((bytes.Clone(v907)))
+								if (v936 == nil) {
+									v930, v931, v932 = 0, v935, nil
+								} else {
+									v930, v931, v932 = 1, nil, v936
+								}
+							} else {
+								v930, v931, v932 = 1, nil, v908
+							}
+							if (v930 == 0) {
+								v950 := []string{"ca", ".crl"}
+								v952 := (strings.Join(v950, ""))
+								v954 := (filepath.Join(v844, v952))
+								_, v956 := os.Stat(v954)
+								var v958 int
+								var v959 []x509.RevocationListEntry
+								var v960 error
 								if (v956 == nil) {
-									v950, v951, v952 = 0, v955, nil
-								} else {
-									v950, v951, v952 = 1, nil, v956
-								}
-							} else {
-								v950, v951, v952 = 1, nil, v928
-							}
-							if (v950 == 0) {
-								v970 := []string{"ca", ".crl"}
-								v972 := (strings.Join(v970, ""))
-								v974 := (filepath.Join(v864, v972))
-								_, v976 := os.Stat(v974)
-								var v978 int
-								var v979 []x509.RevocationListEntry
-								var v980 error
-								if (v976 == nil) {
-									v983, v984 := os.ReadFile(v974)
-									var v986 int
-									var v987 []byte
-									var v988 error
-									if (v984 == nil) {
-										v990, _ := pem.Decode(v983)
-										if (v990 == nil) {
-											v997 := (fmt.Errorf("%s: no PEM block", v974))
-											v986, v987, v988 = 1, nil, v997
+									v963, v964 := os.ReadFile(v954)
+									var v966 int
+									var v967 []byte
+									var v968 error
+									if (v964 == nil) {
+										v970, _ := pem.Decode(v963)
+										if (v970 == nil) {
+											v977 := (fmt.Errorf("%s: no PEM block", v954))
+											v966, v967, v968 = 1, nil, v977
 										} else {
-											v986, v987, v988 = 0, (v990.Bytes), nil
+											v966, v967, v968 = 0, (v970.Bytes), nil
 										}
 									} else {
-										v986, v987, v988 = 1, nil, v984
+										v966, v967, v968 = 1, nil, v964
 									}
-									if (v986 == 0) {
-										v1012, v1013 := x509.ParseRevocationList((bytes.Clone(v987)))
-										if (v1013 == nil) {
-											v1016 := (v1012.CheckSignatureFrom(v904))
-											if (v1016 == nil) {
-												v1019 := (v1012.RevokedCertificateEntries)
-												var n1021 int = len(v1019)
-												v1021 := make([]x509.RevocationListEntry, n1021)
-												for v1022 := 0; v1022 < n1021; v1022++ {
-													var e1021 x509.RevocationListEntry
-													e1021 = v1019[v1022]
-													v1021[v1022] = e1021
+									if (v966 == 0) {
+										v992, v993 := x509.ParseRevocationList((bytes.Clone(v967)))
+										if (v993 == nil) {
+											v996 := (v992.CheckSignatureFrom(v884))
+											if (v996 == nil) {
+												v999 := (v992.RevokedCertificateEntries)
+												var n1001 int = len(v999)
+												v1001 := make([]x509.RevocationListEntry, n1001)
+												for v1002 := 0; v1002 < n1001; v1002++ {
+													var e1001 x509.RevocationListEntry
+													e1001 = v999[v1002]
+													v1001[v1002] = e1001
 												}
-												v978, v979, v980 = 0, v1021, nil
+												v958, v959, v960 = 0, v1001, nil
 											} else {
-												v978, v979, v980 = 1, nil, v1016
+												v958, v959, v960 = 1, nil, v996
 											}
 										} else {
-											v978, v979, v980 = 1, nil, v1013
+											v958, v959, v960 = 1, nil, v993
 										}
 									} else {
-										v978, v979, v980 = 1, nil, v988
+										v958, v959, v960 = 1, nil, v968
 									}
 								} else {
-									v1039 := []x509.RevocationListEntry{}
-									v978, v979, v980 = 0, v1039, nil
+									v1019 := []x509.RevocationListEntry{}
+									v958, v959, v960 = 0, v1019, nil
 								}
-								if (v978 == 0) {
-									v1044 := (x509.NewCertPool())
-									v1044.AddCert(v904)
-									v1046 := (time.Now())
-									v1047 := (x509.NewCertPool())
-									v1048 := int(x509.ExtKeyUsageServerAuth)
-									v1049 := (x509.ExtKeyUsage(v1048))
-									v1050 := []x509.OID{}
-									v1051 := []x509.ExtKeyUsage{v1049}
-									v1053 := ((x509.VerifyOptions{CertificatePolicies: v1050, CurrentTime: v1046, DNSName: v868, Intermediates: v1047, KeyUsages: v1051, MaxConstraintComparisions: 0, Roots: v1044}))
-									_, v1055 := v951.Verify(v1053)
-									if (v1055 == nil) {
-										v1058 := (v951.SerialNumber)
-										var v1061 int = 0
-										var v1060 bool
-										for ; ; v1061 = (v1061 + 1) {
-											if (v1061 >= len(v979)) {
-												v1060 = false
+								if (v958 == 0) {
+									v1024 := (x509.NewCertPool())
+									v1024.AddCert(v884)
+									v1026 := (time.Now())
+									v1027 := (x509.NewCertPool())
+									v1028 := int(x509.ExtKeyUsageServerAuth)
+									v1029 := (x509.ExtKeyUsage(v1028))
+									v1030 := []x509.OID{}
+									v1031 := []x509.ExtKeyUsage{v1029}
+									v1033 := ((x509.VerifyOptions{CertificatePolicies: v1030, CurrentTime: v1026, DNSName: v848, Intermediates: v1027, KeyUsages: v1031, MaxConstraintComparisions: 0, Roots: v1024}))
+									_, v1035 := v931.Verify(v1033)
+									if (v1035 == nil) {
+										v1038 := (v931.SerialNumber)
+										var v1041 int = 0
+										var v1040 bool
+										for ; ; v1041 = (v1041 + 1) {
+											if (v1041 >= len(v959)) {
+												v1040 = false
 												break
 											}
-											if ((v979[v1061].SerialNumber).Cmp(v1058) == 0) {
-												v1060 = true
+											if ((v959[v1041].SerialNumber).Cmp(v1038) == 0) {
+												v1040 = true
 												break
 											}
 											continue
 										}
-										if v1060 {
-											v1076 := (errors.New("the certificate is revoked"))
-											v920, v921 = 1, v1076
+										if v1040 {
+											v1056 := (errors.New("the certificate is revoked"))
+											v900, v901 = 1, v1056
 										} else {
 											fmt.Println("ok")
-											v920, v921 = 0, nil
+											v900, v901 = 0, nil
 										}
 									} else {
-										v920, v921 = 1, v1055
+										v900, v901 = 1, v1035
 									}
 								} else {
-									v920, v921 = 1, v980
+									v900, v901 = 1, v960
 								}
 							} else {
-								v920, v921 = 1, v952
+								v900, v901 = 1, v932
 							}
 						} else {
-							v920, v921 = 1, v905
+							v900, v901 = 1, v885
 						}
-						var v1093 int
-						if (v920 == 0) {
-							v1093 = 0
+						var v1073 int
+						if (v900 == 0) {
+							v1073 = 0
 						} else {
-							v1097 := (os.Stderr)
-							fmt.Fprintln(v1097, "mkcert:", v921)
-							v1093 = 1
+							v1077 := (os.Stderr)
+							fmt.Fprintln(v1077, "mkcert:", v901)
+							v1073 = 1
 						}
-						v861 = v1093
+						v841 = v1073
 					} else {
-						v1103 := (os.Stderr)
-						fmt.Fprintln(v1103, "usage: mkcert ca DIR NAME | server DIR HOST | revoke DIR CERT | show CERT | verify DIR CERT HOST")
-						v861 = 2
+						v1083 := (os.Stderr)
+						fmt.Fprintln(v1083, "usage: mkcert ca DIR NAME | server DIR HOST | revoke DIR CERT | show CERT | verify DIR CERT HOST")
+						v841 = 2
 					}
-					v763 = v861
+					v743 = v841
 				}
-				v413 = v763
+				v397 = v743
 			}
-			v152 = v413
+			v144 = v397
 		}
-		v12 = v152
+		v12 = v144
 	}
 	os.Exit(v12)
 	return v12

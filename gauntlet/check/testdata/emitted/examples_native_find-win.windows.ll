@@ -460,8 +460,8 @@ entry:
 
 define internal i64 @"gen_main~1~cb"(ptr %v0, i64 range(i64 0, 4294967296) %v1, i64 %v2, i64 %v3) #0 {
 entry:
-  %v6 = call i64 @"step~6f4ea88419"(i64 %v1, ptr %v0, i64 %v2, i64 %v3)
-  ret i64 %v6
+  %v8 = call i64 @"step~6f4ea88419"(i64 %v1, ptr %v0, i64 %v2, i64 %v3)
+  ret i64 %v8
 }
 
 define internal i64 @"gen_main~1~cb~c"(ptr %a0, i32 %a1, i64 %a2, i64 %a3) #0 {

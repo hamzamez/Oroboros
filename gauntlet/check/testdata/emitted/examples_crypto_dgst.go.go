@@ -38,513 +38,457 @@ func GenMain() int {
 					v37, v38 := x509.MarshalPKIXPublicKey((v25.Public()))
 					var v40 int
 					if (v38 == nil) {
-						var n44 int = len(v30)
-						v44 := make([]byte, n44)
-						for v45 := 0; v45 < n44; v45++ {
-							var e44 int
-							e44 = int(v30[v45])
-							v44[v45] = byte(e44)
-						}
-						v48 := ((&pem.Block{Bytes: v44, Type: "PRIVATE KEY"}))
-						v51 := (os.WriteFile(v17, (pem.EncodeToMemory(v48)), os.FileMode(384)))
-						var v53 int
-						if (v51 == nil) {
-							var n57 int = len(v37)
-							v57 := make([]byte, n57)
-							for v58 := 0; v58 < n57; v58++ {
-								var e57 int
-								e57 = int(v37[v58])
-								v57[v58] = byte(e57)
-							}
-							v61 := ((&pem.Block{Bytes: v57, Type: "PUBLIC KEY"}))
-							v64 := (os.WriteFile(v19, (pem.EncodeToMemory(v61)), os.FileMode(384)))
-							var v66 int
-							if (v64 == nil) {
-								v66 = 0
+						v44 := ((&pem.Block{Bytes: v30, Type: "PRIVATE KEY"}))
+						v47 := (os.WriteFile(v17, (pem.EncodeToMemory(v44)), os.FileMode(384)))
+						var v49 int
+						if (v47 == nil) {
+							v53 := ((&pem.Block{Bytes: v37, Type: "PUBLIC KEY"}))
+							v56 := (os.WriteFile(v19, (pem.EncodeToMemory(v53)), os.FileMode(384)))
+							var v58 int
+							if (v56 == nil) {
+								v58 = 0
 							} else {
-								v72 := (os.Stderr)
-								fmt.Fprintf(v72, "dgst: %s: %v\n", "the public key's file", v64)
-								v66 = 2
+								v64 := (os.Stderr)
+								fmt.Fprintf(v64, "dgst: %s: %v\n", "the public key's file", v56)
+								v58 = 2
 							}
-							v53 = v66
+							v49 = v58
 						} else {
-							v81 := (os.Stderr)
-							fmt.Fprintf(v81, "dgst: %s: %v\n", "the private key's file", v51)
-							v53 = 2
+							v73 := (os.Stderr)
+							fmt.Fprintf(v73, "dgst: %s: %v\n", "the private key's file", v47)
+							v49 = 2
 						}
-						v40 = v53
+						v40 = v49
 					} else {
-						v90 := (os.Stderr)
-						fmt.Fprintf(v90, "dgst: %s: %v\n", "the public key", v38)
+						v82 := (os.Stderr)
+						fmt.Fprintf(v82, "dgst: %s: %v\n", "the public key", v38)
 						v40 = 2
 					}
 					v33 = v40
 				} else {
-					v99 := (os.Stderr)
-					fmt.Fprintf(v99, "dgst: %s: %v\n", "the private key", v31)
+					v91 := (os.Stderr)
+					fmt.Fprintf(v91, "dgst: %s: %v\n", "the private key", v31)
 					v33 = 2
 				}
 				v28 = v33
 			} else {
-				v107 := (os.Stderr)
-				fmt.Fprintf(v107, "dgst: %s: %v\n", "rsa", v26)
+				v99 := (os.Stderr)
+				fmt.Fprintf(v99, "dgst: %s: %v\n", "rsa", v26)
 				v28 = 2
 			}
 			v22 = v28
 		} else {
-			v115 := (v15 == "ec")
-			var v116 int
-			if v115 {
-				v117 := (elliptic.P256())
-				v118 := (rand.Reader)
-				v119, v120 := ecdsa.GenerateKey(v117, v118)
-				var v122 int
-				if (v120 == nil) {
-					v124, v125 := x509.MarshalPKCS8PrivateKey(v119)
-					var v127 int
-					if (v125 == nil) {
-						v131, v132 := x509.MarshalPKIXPublicKey((v119.Public()))
-						var v134 int
-						if (v132 == nil) {
-							var n138 int = len(v124)
-							v138 := make([]byte, n138)
-							for v139 := 0; v139 < n138; v139++ {
-								var e138 int
-								e138 = int(v124[v139])
-								v138[v139] = byte(e138)
-							}
-							v142 := ((&pem.Block{Bytes: v138, Type: "PRIVATE KEY"}))
-							v145 := (os.WriteFile(v17, (pem.EncodeToMemory(v142)), os.FileMode(384)))
-							var v147 int
-							if (v145 == nil) {
-								var n151 int = len(v131)
-								v151 := make([]byte, n151)
-								for v152 := 0; v152 < n151; v152++ {
-									var e151 int
-									e151 = int(v131[v152])
-									v151[v152] = byte(e151)
-								}
-								v155 := ((&pem.Block{Bytes: v151, Type: "PUBLIC KEY"}))
-								v158 := (os.WriteFile(v19, (pem.EncodeToMemory(v155)), os.FileMode(384)))
-								var v160 int
-								if (v158 == nil) {
-									v160 = 0
+			v107 := (v15 == "ec")
+			var v108 int
+			if v107 {
+				v109 := (elliptic.P256())
+				v110 := (rand.Reader)
+				v111, v112 := ecdsa.GenerateKey(v109, v110)
+				var v114 int
+				if (v112 == nil) {
+					v116, v117 := x509.MarshalPKCS8PrivateKey(v111)
+					var v119 int
+					if (v117 == nil) {
+						v123, v124 := x509.MarshalPKIXPublicKey((v111.Public()))
+						var v126 int
+						if (v124 == nil) {
+							v130 := ((&pem.Block{Bytes: v116, Type: "PRIVATE KEY"}))
+							v133 := (os.WriteFile(v17, (pem.EncodeToMemory(v130)), os.FileMode(384)))
+							var v135 int
+							if (v133 == nil) {
+								v139 := ((&pem.Block{Bytes: v123, Type: "PUBLIC KEY"}))
+								v142 := (os.WriteFile(v19, (pem.EncodeToMemory(v139)), os.FileMode(384)))
+								var v144 int
+								if (v142 == nil) {
+									v144 = 0
 								} else {
-									v166 := (os.Stderr)
-									fmt.Fprintf(v166, "dgst: %s: %v\n", "the public key's file", v158)
-									v160 = 2
+									v150 := (os.Stderr)
+									fmt.Fprintf(v150, "dgst: %s: %v\n", "the public key's file", v142)
+									v144 = 2
 								}
-								v147 = v160
+								v135 = v144
 							} else {
-								v175 := (os.Stderr)
-								fmt.Fprintf(v175, "dgst: %s: %v\n", "the private key's file", v145)
-								v147 = 2
+								v159 := (os.Stderr)
+								fmt.Fprintf(v159, "dgst: %s: %v\n", "the private key's file", v133)
+								v135 = 2
 							}
-							v134 = v147
+							v126 = v135
 						} else {
-							v184 := (os.Stderr)
-							fmt.Fprintf(v184, "dgst: %s: %v\n", "the public key", v132)
-							v134 = 2
+							v168 := (os.Stderr)
+							fmt.Fprintf(v168, "dgst: %s: %v\n", "the public key", v124)
+							v126 = 2
 						}
-						v127 = v134
+						v119 = v126
 					} else {
-						v193 := (os.Stderr)
-						fmt.Fprintf(v193, "dgst: %s: %v\n", "the private key", v125)
-						v127 = 2
+						v177 := (os.Stderr)
+						fmt.Fprintf(v177, "dgst: %s: %v\n", "the private key", v117)
+						v119 = 2
 					}
-					v122 = v127
+					v114 = v119
 				} else {
-					v201 := (os.Stderr)
-					fmt.Fprintf(v201, "dgst: %s: %v\n", "ec", v120)
-					v122 = 2
+					v185 := (os.Stderr)
+					fmt.Fprintf(v185, "dgst: %s: %v\n", "ec", v112)
+					v114 = 2
 				}
-				v116 = v122
+				v108 = v114
 			} else {
-				v209 := (v15 == "ed25519")
-				var v210 int
-				if v209 {
-					v211 := (rand.Reader)
-					_, v213, v214 := ed25519.GenerateKey(v211)
-					var v216 int
-					if (v214 == nil) {
-						var v222 int
-						if (len(v213) == 64) {
-							v224 := (ed25519.PrivateKey(v213))
-							v225, v226 := x509.MarshalPKCS8PrivateKey(v224)
-							var v228 int
-							if (v226 == nil) {
-								v232, v233 := x509.MarshalPKIXPublicKey((v224.Public()))
-								var v235 int
-								if (v233 == nil) {
-									var n239 int = len(v225)
-									v239 := make([]byte, n239)
-									for v240 := 0; v240 < n239; v240++ {
-										var e239 int
-										e239 = int(v225[v240])
-										v239[v240] = byte(e239)
-									}
-									v243 := ((&pem.Block{Bytes: v239, Type: "PRIVATE KEY"}))
-									v246 := (os.WriteFile(v17, (pem.EncodeToMemory(v243)), os.FileMode(384)))
-									var v248 int
-									if (v246 == nil) {
-										var n252 int = len(v232)
-										v252 := make([]byte, n252)
-										for v253 := 0; v253 < n252; v253++ {
-											var e252 int
-											e252 = int(v232[v253])
-											v252[v253] = byte(e252)
-										}
-										v256 := ((&pem.Block{Bytes: v252, Type: "PUBLIC KEY"}))
-										v259 := (os.WriteFile(v19, (pem.EncodeToMemory(v256)), os.FileMode(384)))
-										var v261 int
-										if (v259 == nil) {
-											v261 = 0
+				v193 := (v15 == "ed25519")
+				var v194 int
+				if v193 {
+					v195 := (rand.Reader)
+					_, v197, v198 := ed25519.GenerateKey(v195)
+					var v200 int
+					if (v198 == nil) {
+						var v206 int
+						if (len(v197) == 64) {
+							v208 := (ed25519.PrivateKey(v197))
+							v209, v210 := x509.MarshalPKCS8PrivateKey(v208)
+							var v212 int
+							if (v210 == nil) {
+								v216, v217 := x509.MarshalPKIXPublicKey((v208.Public()))
+								var v219 int
+								if (v217 == nil) {
+									v223 := ((&pem.Block{Bytes: v209, Type: "PRIVATE KEY"}))
+									v226 := (os.WriteFile(v17, (pem.EncodeToMemory(v223)), os.FileMode(384)))
+									var v228 int
+									if (v226 == nil) {
+										v232 := ((&pem.Block{Bytes: v216, Type: "PUBLIC KEY"}))
+										v235 := (os.WriteFile(v19, (pem.EncodeToMemory(v232)), os.FileMode(384)))
+										var v237 int
+										if (v235 == nil) {
+											v237 = 0
 										} else {
-											v267 := (os.Stderr)
-											fmt.Fprintf(v267, "dgst: %s: %v\n", "the public key's file", v259)
-											v261 = 2
+											v243 := (os.Stderr)
+											fmt.Fprintf(v243, "dgst: %s: %v\n", "the public key's file", v235)
+											v237 = 2
 										}
-										v248 = v261
+										v228 = v237
 									} else {
-										v276 := (os.Stderr)
-										fmt.Fprintf(v276, "dgst: %s: %v\n", "the private key's file", v246)
-										v248 = 2
+										v252 := (os.Stderr)
+										fmt.Fprintf(v252, "dgst: %s: %v\n", "the private key's file", v226)
+										v228 = 2
 									}
-									v235 = v248
+									v219 = v228
 								} else {
-									v285 := (os.Stderr)
-									fmt.Fprintf(v285, "dgst: %s: %v\n", "the public key", v233)
-									v235 = 2
+									v261 := (os.Stderr)
+									fmt.Fprintf(v261, "dgst: %s: %v\n", "the public key", v217)
+									v219 = 2
 								}
-								v228 = v235
+								v212 = v219
 							} else {
-								v294 := (os.Stderr)
-								fmt.Fprintf(v294, "dgst: %s: %v\n", "the private key", v226)
-								v228 = 2
+								v270 := (os.Stderr)
+								fmt.Fprintf(v270, "dgst: %s: %v\n", "the private key", v210)
+								v212 = 2
 							}
-							v222 = v228
+							v206 = v212
 						} else {
-							v302 := (os.Stderr)
-							fmt.Fprintln(v302, "dgst: a key of another length")
-							v222 = 2
+							v278 := (os.Stderr)
+							fmt.Fprintln(v278, "dgst: a key of another length")
+							v206 = 2
 						}
-						v216 = v222
+						v200 = v206
 					} else {
-						v310 := (os.Stderr)
-						fmt.Fprintf(v310, "dgst: %s: %v\n", "ed25519", v214)
-						v216 = 2
+						v286 := (os.Stderr)
+						fmt.Fprintf(v286, "dgst: %s: %v\n", "ed25519", v198)
+						v200 = 2
 					}
-					v210 = v216
+					v194 = v200
 				} else {
-					v318 := (v15 == "mldsa")
-					var v319 int
-					if v318 {
-						v320 := (mldsa.MLDSA44())
-						v321, v322 := mldsa.GenerateKey(v320)
-						var v324 int
-						if (v322 == nil) {
-							v326, v327 := x509.MarshalPKCS8PrivateKey(v321)
-							var v329 int
-							if (v327 == nil) {
-								v333, v334 := x509.MarshalPKIXPublicKey((v321.Public()))
-								var v336 int
-								if (v334 == nil) {
-									var n340 int = len(v326)
-									v340 := make([]byte, n340)
-									for v341 := 0; v341 < n340; v341++ {
-										var e340 int
-										e340 = int(v326[v341])
-										v340[v341] = byte(e340)
-									}
-									v344 := ((&pem.Block{Bytes: v340, Type: "PRIVATE KEY"}))
-									v347 := (os.WriteFile(v17, (pem.EncodeToMemory(v344)), os.FileMode(384)))
-									var v349 int
-									if (v347 == nil) {
-										var n353 int = len(v333)
-										v353 := make([]byte, n353)
-										for v354 := 0; v354 < n353; v354++ {
-											var e353 int
-											e353 = int(v333[v354])
-											v353[v354] = byte(e353)
-										}
-										v357 := ((&pem.Block{Bytes: v353, Type: "PUBLIC KEY"}))
-										v360 := (os.WriteFile(v19, (pem.EncodeToMemory(v357)), os.FileMode(384)))
-										var v362 int
-										if (v360 == nil) {
-											v362 = 0
+					v294 := (v15 == "mldsa")
+					var v295 int
+					if v294 {
+						v296 := (mldsa.MLDSA44())
+						v297, v298 := mldsa.GenerateKey(v296)
+						var v300 int
+						if (v298 == nil) {
+							v302, v303 := x509.MarshalPKCS8PrivateKey(v297)
+							var v305 int
+							if (v303 == nil) {
+								v309, v310 := x509.MarshalPKIXPublicKey((v297.Public()))
+								var v312 int
+								if (v310 == nil) {
+									v316 := ((&pem.Block{Bytes: v302, Type: "PRIVATE KEY"}))
+									v319 := (os.WriteFile(v17, (pem.EncodeToMemory(v316)), os.FileMode(384)))
+									var v321 int
+									if (v319 == nil) {
+										v325 := ((&pem.Block{Bytes: v309, Type: "PUBLIC KEY"}))
+										v328 := (os.WriteFile(v19, (pem.EncodeToMemory(v325)), os.FileMode(384)))
+										var v330 int
+										if (v328 == nil) {
+											v330 = 0
 										} else {
-											v368 := (os.Stderr)
-											fmt.Fprintf(v368, "dgst: %s: %v\n", "the public key's file", v360)
-											v362 = 2
+											v336 := (os.Stderr)
+											fmt.Fprintf(v336, "dgst: %s: %v\n", "the public key's file", v328)
+											v330 = 2
 										}
-										v349 = v362
+										v321 = v330
 									} else {
-										v377 := (os.Stderr)
-										fmt.Fprintf(v377, "dgst: %s: %v\n", "the private key's file", v347)
-										v349 = 2
+										v345 := (os.Stderr)
+										fmt.Fprintf(v345, "dgst: %s: %v\n", "the private key's file", v319)
+										v321 = 2
 									}
-									v336 = v349
+									v312 = v321
 								} else {
-									v386 := (os.Stderr)
-									fmt.Fprintf(v386, "dgst: %s: %v\n", "the public key", v334)
-									v336 = 2
+									v354 := (os.Stderr)
+									fmt.Fprintf(v354, "dgst: %s: %v\n", "the public key", v310)
+									v312 = 2
 								}
-								v329 = v336
+								v305 = v312
 							} else {
-								v395 := (os.Stderr)
-								fmt.Fprintf(v395, "dgst: %s: %v\n", "the private key", v327)
-								v329 = 2
+								v363 := (os.Stderr)
+								fmt.Fprintf(v363, "dgst: %s: %v\n", "the private key", v303)
+								v305 = 2
 							}
-							v324 = v329
+							v300 = v305
 						} else {
-							v403 := (os.Stderr)
-							fmt.Fprintf(v403, "dgst: %s: %v\n", "mldsa", v322)
-							v324 = 2
+							v371 := (os.Stderr)
+							fmt.Fprintf(v371, "dgst: %s: %v\n", "mldsa", v298)
+							v300 = 2
 						}
-						v319 = v324
+						v295 = v300
 					} else {
-						v410 := (os.Stderr)
-						fmt.Fprintln(v410, "dgst: the key is one of rsa, ec, ed25519, mldsa")
-						v319 = 2
+						v378 := (os.Stderr)
+						fmt.Fprintln(v378, "dgst: the key is one of rsa, ec, ed25519, mldsa")
+						v295 = 2
 					}
-					v210 = v319
+					v194 = v295
 				}
-				v116 = v210
+				v108 = v194
 			}
-			v22 = v116
+			v22 = v108
 		}
 		v12 = v22
 	} else {
-		v416 := len(v0)
-		v418 := (v416 == 3)
-		var v427 int
-		if (v418 && (v0[1] == "sign")) {
-			v430 := v0[2]
-			v431, v432 := os.ReadFile(v430)
-			var v434 int
-			var v435 []byte
-			var v436 error
-			if (v432 == nil) {
-				v439, _ := pem.Decode(v431)
+		v384 := len(v0)
+		v386 := (v384 == 3)
+		var v395 int
+		if (v386 && (v0[1] == "sign")) {
+			v398 := v0[2]
+			v399, v400 := os.ReadFile(v398)
+			var v402 int
+			var v403 []byte
+			var v404 error
+			if (v400 == nil) {
+				v407, _ := pem.Decode(v399)
+				if (v407 == nil) {
+					v414 := (fmt.Errorf("%s: no PEM block", v398))
+					v402, v403, v404 = 1, nil, v414
+				} else {
+					v402, v403, v404 = 0, (v407.Bytes), nil
+				}
+			} else {
+				v402, v403, v404 = 1, nil, v400
+			}
+			var v428 int
+			if (v402 == 1) {
+				v430 := (os.Stderr)
+				fmt.Fprintf(v430, "dgst: %s: %v\n", "the key", v404)
+				v428 = 2
+			} else {
+				v438, v439 := x509.ParsePKCS8PrivateKey(v403)
+				var v441 int
 				if (v439 == nil) {
-					v446 := (fmt.Errorf("%s: no PEM block", v430))
-					v434, v435, v436 = 1, nil, v446
-				} else {
-					v434, v435, v436 = 0, (v439.Bytes), nil
-				}
-			} else {
-				v434, v435, v436 = 1, nil, v432
-			}
-			var v460 int
-			if (v434 == 1) {
-				v462 := (os.Stderr)
-				fmt.Fprintf(v462, "dgst: %s: %v\n", "the key", v436)
-				v460 = 2
-			} else {
-				v470, v471 := x509.ParsePKCS8PrivateKey(v435)
-				var v473 int
-				if (v471 == nil) {
-					v476, v477 := any(v470).(crypto.Signer)
-					var v478 int
-					if v477 {
-						v481 := (os.Stdin)
-						v482, v483 := io.ReadAll(v481)
-						var v485 int
-						if (v483 == nil) {
-							v487 := (v476.Public())
-							_, v489 := crypto.PublicKey(v487).(ed25519.PublicKey)
-							var v490 bool
-							if v489 {
-								v490 = true
+					v444, v445 := any(v438).(crypto.Signer)
+					var v446 int
+					if v445 {
+						v449 := (os.Stdin)
+						v450, v451 := io.ReadAll(v449)
+						var v453 int
+						if (v451 == nil) {
+							v455 := (v444.Public())
+							_, v457 := crypto.PublicKey(v455).(ed25519.PublicKey)
+							var v458 bool
+							if v457 {
+								v458 = true
 							} else {
-								_, v495 := crypto.PublicKey(v487).(*mldsa.PublicKey)
-								v490 = (v495 || false)
+								_, v463 := crypto.PublicKey(v455).(*mldsa.PublicKey)
+								v458 = (v463 || false)
 							}
-							var v501 crypto.Hash
-							if v490 {
-								v503 := (crypto.Hash(0))
-								v501 = v503
+							var v469 crypto.Hash
+							if v458 {
+								v471 := (crypto.Hash(0))
+								v469 = v471
 							} else {
-								v504 := int(crypto.SHA256)
-								v505 := (crypto.Hash(v504))
-								v501 = v505
+								v472 := int(crypto.SHA256)
+								v473 := (crypto.Hash(v472))
+								v469 = v473
 							}
-							v506 := (rand.Reader)
-							v507, v508 := crypto.SignMessage(v476, v506, v482, v501)
-							var v510 int
-							if (v508 == nil) {
-								v513 := (os.Stdout)
-								_, v516 := io.WriteString(v513, (string(v507)))
-								var v518 int
-								if (v516 == nil) {
-									v518 = 0
+							v474 := (rand.Reader)
+							v475, v476 := crypto.SignMessage(v444, v474, v450, v469)
+							var v478 int
+							if (v476 == nil) {
+								v481 := (os.Stdout)
+								_, v484 := io.WriteString(v481, (string(v475)))
+								var v486 int
+								if (v484 == nil) {
+									v486 = 0
 								} else {
-									v522 := (os.Stderr)
-									fmt.Fprintf(v522, "dgst: %s: %v\n", "standard output", v516)
-									v518 = 2
+									v490 := (os.Stderr)
+									fmt.Fprintf(v490, "dgst: %s: %v\n", "standard output", v484)
+									v486 = 2
 								}
-								v510 = v518
+								v478 = v486
 							} else {
-								v531 := (os.Stderr)
-								fmt.Fprintf(v531, "dgst: %s: %v\n", "signing", v508)
-								v510 = 2
+								v499 := (os.Stderr)
+								fmt.Fprintf(v499, "dgst: %s: %v\n", "signing", v476)
+								v478 = 2
 							}
-							v485 = v510
+							v453 = v478
 						} else {
-							v539 := (os.Stderr)
-							fmt.Fprintf(v539, "dgst: %s: %v\n", "standard input", v483)
-							v485 = 2
+							v507 := (os.Stderr)
+							fmt.Fprintf(v507, "dgst: %s: %v\n", "standard input", v451)
+							v453 = 2
 						}
-						v478 = v485
+						v446 = v453
 					} else {
-						v548 := (os.Stderr)
-						fmt.Fprintln(v548, "dgst: the key signs nothing")
-						v478 = 2
+						v516 := (os.Stderr)
+						fmt.Fprintln(v516, "dgst: the key signs nothing")
+						v446 = 2
 					}
-					v473 = v478
+					v441 = v446
 				} else {
-					v556 := (os.Stderr)
-					fmt.Fprintf(v556, "dgst: %s: %v\n", "the key", v471)
-					v473 = 2
+					v524 := (os.Stderr)
+					fmt.Fprintf(v524, "dgst: %s: %v\n", "the key", v439)
+					v441 = 2
 				}
-				v460 = v473
+				v428 = v441
 			}
-			v427 = v460
+			v395 = v428
 		} else {
-			v563 := len(v0)
-			v565 := (v563 == 4)
-			var v574 int
-			if (v565 && (v0[1] == "verify")) {
-				v577 := v0[2]
-				v578, v579 := os.ReadFile(v577)
-				var v581 int
-				var v582 []byte
-				var v583 error
-				if (v579 == nil) {
-					v586, _ := pem.Decode(v578)
-					if (v586 == nil) {
-						v593 := (fmt.Errorf("%s: no PEM block", v577))
-						v581, v582, v583 = 1, nil, v593
+			v531 := len(v0)
+			v533 := (v531 == 4)
+			var v542 int
+			if (v533 && (v0[1] == "verify")) {
+				v545 := v0[2]
+				v546, v547 := os.ReadFile(v545)
+				var v549 int
+				var v550 []byte
+				var v551 error
+				if (v547 == nil) {
+					v554, _ := pem.Decode(v546)
+					if (v554 == nil) {
+						v561 := (fmt.Errorf("%s: no PEM block", v545))
+						v549, v550, v551 = 1, nil, v561
 					} else {
-						v581, v582, v583 = 0, (v586.Bytes), nil
+						v549, v550, v551 = 0, (v554.Bytes), nil
 					}
 				} else {
-					v581, v582, v583 = 1, nil, v579
+					v549, v550, v551 = 1, nil, v547
 				}
-				var v607 int
-				if (v581 == 1) {
-					v609 := (os.Stderr)
-					fmt.Fprintf(v609, "dgst: %s: %v\n", "the key", v583)
-					v607 = 2
+				var v575 int
+				if (v549 == 1) {
+					v577 := (os.Stderr)
+					fmt.Fprintf(v577, "dgst: %s: %v\n", "the key", v551)
+					v575 = 2
 				} else {
-					v617, v618 := x509.ParsePKIXPublicKey(v582)
-					var v620 int
-					if (v618 == nil) {
-						v624 := v0[3]
-						v625, v626 := os.ReadFile(v624)
-						var v628 int
-						if (v626 == nil) {
-							v631 := (os.Stdin)
-							v632, v633 := io.ReadAll(v631)
-							var v635 int
-							if (v633 == nil) {
-								v637h := sha256.Sum256(v632)
-								v637 := v637h[:]
-								v638, v639 := any(v617).(*rsa.PublicKey)
-								var v640 int
-								if v639 {
-									v642 := int(crypto.SHA256)
-									v643 := (crypto.Hash(v642))
-									var v651 int
-									if (((rsa.VerifyPKCS1v15(v638, v643, v637, v625)) == nil) || false) {
+					v585, v586 := x509.ParsePKIXPublicKey(v550)
+					var v588 int
+					if (v586 == nil) {
+						v592 := v0[3]
+						v593, v594 := os.ReadFile(v592)
+						var v596 int
+						if (v594 == nil) {
+							v599 := (os.Stdin)
+							v600, v601 := io.ReadAll(v599)
+							var v603 int
+							if (v601 == nil) {
+								v605h := sha256.Sum256(v600)
+								v605 := v605h[:]
+								v606, v607 := any(v585).(*rsa.PublicKey)
+								var v608 int
+								if v607 {
+									v610 := int(crypto.SHA256)
+									v611 := (crypto.Hash(v610))
+									var v619 int
+									if (((rsa.VerifyPKCS1v15(v606, v611, v605, v593)) == nil) || false) {
 										fmt.Println("ok")
-										v651 = 0
+										v619 = 0
 									} else {
 										fmt.Println("bad")
-										v651 = 1
+										v619 = 1
 									}
-									v640 = v651
+									v608 = v619
 								} else {
-									v661, v662 := any(v617).(*ecdsa.PublicKey)
-									var v663 int
-									if v662 {
-										var v666 int
-										if (ecdsa.VerifyASN1(v661, v637, v625)) {
+									v629, v630 := any(v585).(*ecdsa.PublicKey)
+									var v631 int
+									if v630 {
+										var v634 int
+										if (ecdsa.VerifyASN1(v629, v605, v593)) {
 											fmt.Println("ok")
-											v666 = 0
+											v634 = 0
 										} else {
 											fmt.Println("bad")
-											v666 = 1
+											v634 = 1
 										}
-										v663 = v666
+										v631 = v634
 									} else {
-										v676, v677 := any(v617).(ed25519.PublicKey)
-										var v678 int
-										if v677 {
-											v680 := ([]byte(v676))
-											var v689 int
-											if ((len(v680) == 32) && (ed25519.Verify(v680, v632, v625))) {
+										v644, v645 := any(v585).(ed25519.PublicKey)
+										var v646 int
+										if v645 {
+											v648 := ([]byte(v644))
+											var v657 int
+											if ((len(v648) == 32) && (ed25519.Verify(v648, v600, v593))) {
 												fmt.Println("ok")
-												v689 = 0
+												v657 = 0
 											} else {
 												fmt.Println("bad")
-												v689 = 1
+												v657 = 1
 											}
-											v678 = v689
+											v646 = v657
 										} else {
-											v700, v701 := any(v617).(*mldsa.PublicKey)
-											var v702 int
-											if v701 {
-												v705 := ((&mldsa.Options{Context: ""}))
-												var v713 int
-												if (((mldsa.Verify(v700, v632, v625, v705)) == nil) || false) {
+											v668, v669 := any(v585).(*mldsa.PublicKey)
+											var v670 int
+											if v669 {
+												v673 := ((&mldsa.Options{Context: ""}))
+												var v681 int
+												if (((mldsa.Verify(v668, v600, v593, v673)) == nil) || false) {
 													fmt.Println("ok")
-													v713 = 0
+													v681 = 0
 												} else {
 													fmt.Println("bad")
-													v713 = 1
+													v681 = 1
 												}
-												v702 = v713
+												v670 = v681
 											} else {
-												v723 := (os.Stderr)
-												fmt.Fprintln(v723, "dgst: a key of a scheme it does not know")
-												v702 = 2
+												v691 := (os.Stderr)
+												fmt.Fprintln(v691, "dgst: a key of a scheme it does not know")
+												v670 = 2
 											}
-											v678 = v702
+											v646 = v670
 										}
-										v663 = v678
+										v631 = v646
 									}
-									v640 = v663
+									v608 = v631
 								}
-								v635 = v640
+								v603 = v608
 							} else {
-								v730 := (os.Stderr)
-								fmt.Fprintf(v730, "dgst: %s: %v\n", "standard input", v633)
-								v635 = 2
+								v698 := (os.Stderr)
+								fmt.Fprintf(v698, "dgst: %s: %v\n", "standard input", v601)
+								v603 = 2
 							}
-							v628 = v635
+							v596 = v603
 						} else {
-							v739 := (os.Stderr)
-							fmt.Fprintf(v739, "dgst: %s: %v\n", "the signature", v626)
-							v628 = 2
+							v707 := (os.Stderr)
+							fmt.Fprintf(v707, "dgst: %s: %v\n", "the signature", v594)
+							v596 = 2
 						}
-						v620 = v628
+						v588 = v596
 					} else {
-						v748 := (os.Stderr)
-						fmt.Fprintf(v748, "dgst: %s: %v\n", "the key", v618)
-						v620 = 2
+						v716 := (os.Stderr)
+						fmt.Fprintf(v716, "dgst: %s: %v\n", "the key", v586)
+						v588 = 2
 					}
-					v607 = v620
+					v575 = v588
 				}
-				v574 = v607
+				v542 = v575
 			} else {
-				v755 := (os.Stderr)
-				fmt.Fprintln(v755, "usage: dgst keygen rsa|ec|ed25519|mldsa PRIV PUB | sign PRIV < MESSAGE | verify PUB SIGNATURE < MESSAGE")
-				v574 = 2
+				v723 := (os.Stderr)
+				fmt.Fprintln(v723, "usage: dgst keygen rsa|ec|ed25519|mldsa PRIV PUB | sign PRIV < MESSAGE | verify PUB SIGNATURE < MESSAGE")
+				v542 = 2
 			}
-			v427 = v574
+			v395 = v542
 		}
-		v12 = v427
+		v12 = v395
 	}
 	os.Exit(v12)
 	return v12

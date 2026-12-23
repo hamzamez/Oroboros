@@ -178,103 +178,100 @@ public final class gauntlet_differential_cases_lexorder.java {
 		final int v171 = (int) (v0 & 3);
 		final int v173 = (v0 % 3);
 		final int v175 = (int) (v0 & 1);
-		int v178 = 0;
-		int v177 = 0;
-		for (;; v178 = (v178 + 1)) {
-			final boolean v186 = (v178 >= 3);
-			if (v186) {
-				final boolean v189 = (v178 >= 3);
-				int v190 = 0;
-				if (v189) {
-					v190 = 0;
+		final byte[] v178 = new byte[]{(byte) (v171), 2, (byte) (v173)};
+		final byte[] v181 = new byte[]{(byte) (v175), 2, 1};
+		int v183 = 0;
+		int v182 = 0;
+		for (;; v183 = (v183 + 1)) {
+			final boolean v191 = (v183 >= 3);
+			if (v191) {
+				final boolean v194 = (v183 >= 3);
+				int v195 = 0;
+				if (v194) {
+					v195 = 0;
 				} else {
-					v190 = (int) (-1);
+					v195 = (int) (-1);
 				}
-				v177 = v190;
+				v182 = v195;
 				break;
 			}
-			final boolean v197 = (v178 >= 3);
-			if (v197) {
-				v177 = (int) (1);
+			final boolean v202 = (v183 >= 3);
+			if (v202) {
+				v182 = (int) (1);
 				break;
 			}
-			final byte[] v202 = new byte[]{(byte) (v171), 2, (byte) (v173)};
-			final int v203 = v202[v178];
-			final byte[] v206 = new byte[]{(byte) (v175), 2, 1};
-			final int v207 = v206[v178];
-			final boolean v208 = (v203 == v207);
+			final int v206 = v178[v183];
+			final int v207 = v181[v183];
+			final boolean v208 = (v206 == v207);
 			if (v208) {
 				continue;
 			}
-			final byte[] v216 = new byte[]{(byte) (v171), 2, (byte) (v173)};
-			final int v217 = v216[v178];
-			final byte[] v220 = new byte[]{(byte) (v175), 2, 1};
-			final int v221 = v220[v178];
-			final boolean v222 = (v217 < v221);
-			int v223 = 0;
-			if (v222) {
-				v223 = -1;
+			final int v215 = v178[v183];
+			final int v216 = v181[v183];
+			final boolean v217 = (v215 < v216);
+			int v218 = 0;
+			if (v217) {
+				v218 = -1;
 			} else {
-				v223 = 1;
+				v218 = 1;
 			}
-			v177 = v223;
+			v182 = v218;
 			break;
 		}
-		final int v231 = (2 * v0);
-		final int v233 = (3 * v0);
-		final int v235 = (int) (v0 & 1);
-		final int v236 = (v233 + v235);
-		int v239 = 0;
-		int v238 = 0;
-		for (;; v239 = (v239 + 1)) {
-			final boolean v247 = (v239 >= 4);
-			if (v247) {
-				final boolean v250 = (v239 >= 4);
-				int v251 = 0;
-				if (v250) {
-					v251 = 0;
+		final int v226 = (2 * v0);
+		final int v228 = (3 * v0);
+		final int v230 = (int) (v0 & 1);
+		final int v231 = (v228 + v230);
+		final byte[] v234 = new byte[]{0, (byte) (v0), (byte) (v226), (byte) (v231)};
+		int v236 = 0;
+		int v235 = 0;
+		for (;; v236 = (v236 + 1)) {
+			final boolean v244 = (v236 >= 4);
+			if (v244) {
+				final boolean v247 = (v236 >= 4);
+				int v248 = 0;
+				if (v247) {
+					v248 = 0;
 				} else {
-					v251 = (int) (-1);
+					v248 = (int) (-1);
 				}
-				v238 = v251;
+				v235 = v248;
 				break;
 			}
-			final boolean v258 = (v239 >= 4);
-			if (v258) {
-				v238 = (int) (1);
+			final boolean v255 = (v236 >= 4);
+			if (v255) {
+				v235 = (int) (1);
 				break;
 			}
-			final int v262 = (v239 * v0);
-			final byte[] v264 = new byte[]{0, (byte) (v0), (byte) (v231), (byte) (v236)};
-			final int v265 = v264[v239];
-			final boolean v266 = (v262 == v265);
-			if (v266) {
+			final int v259 = (v236 * v0);
+			final int v260 = v234[v236];
+			final boolean v261 = (v259 == v260);
+			if (v261) {
 				continue;
 			}
-			final int v273 = (v239 * v0);
-			final byte[] v275 = new byte[]{0, (byte) (v0), (byte) (v231), (byte) (v236)};
-			final int v276 = v275[v239];
-			final boolean v277 = (v273 < v276);
-			int v278 = 0;
-			if (v277) {
-				v278 = -1;
+			final int v268 = (v236 * v0);
+			final int v269 = v234[v236];
+			final boolean v270 = (v268 < v269);
+			int v271 = 0;
+			if (v270) {
+				v271 = -1;
 			} else {
-				v278 = 1;
+				v271 = 1;
 			}
-			v238 = v278;
+			v235 = v271;
 			break;
 		}
-		final int v286 = (v117 + 1);
-		final int v288 = (v121 + 1);
-		final int v290 = (3 * v288);
-		final int v291 = (v286 + v290);
-		final int v293 = (v177 + 1);
-		final int v295 = (9 * v293);
-		final int v296 = (v291 + v295);
-		final int v298 = (v238 + 1);
-		final int v300 = (27 * v298);
-		final int v301 = (v296 + v300);
-		return v301;
+		final int v279 = (v117 + 1);
+		final int v281 = (v121 + 1);
+		final int v283 = (3 * v281);
+		final int v284 = (v279 + v283);
+		final int v286 = (v182 + 1);
+		final int v288 = (9 * v286);
+		final int v289 = (v284 + v288);
+		final int v291 = (v235 + 1);
+		final int v293 = (27 * v291);
+		final int v294 = (v289 + v293);
+		return v294;
 	}
 
 }

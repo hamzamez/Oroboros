@@ -145,75 +145,67 @@ func GenRun(v0 int) int {
 		v121 = v163
 		break
 	}
-	v171 := (v0 & 3)
-	v173 := (v0 % 3)
-	v175 := (v0 & 1)
-	var v178 int = 0
-	var v177 int
-	for ; ; v178 = (v178 + 1) {
-		if (v178 >= 3) {
-			var v190 int
-			if (v178 >= 3) {
-				v190 = 0
+	v178 := []byte{byte((v0 & 3)), 2, byte((v0 % 3))}
+	v181 := []byte{byte((v0 & 1)), 2, 1}
+	var v183 int = 0
+	var v182 int
+	for ; ; v183 = (v183 + 1) {
+		if (v183 >= 3) {
+			var v195 int
+			if (v183 >= 3) {
+				v195 = 0
 			} else {
-				v190 = -1
+				v195 = -1
 			}
-			v177 = v190
+			v182 = v195
 			break
 		}
-		if (v178 >= 3) {
-			v177 = 1
+		if (v183 >= 3) {
+			v182 = 1
 			break
 		}
-		v202 := []byte{byte(v171), 2, byte(v173)}
-		v206 := []byte{byte(v175), 2, 1}
-		if (int(v202[v178]) == int(v206[v178])) {
+		if (int(v178[v183]) == int(v181[v183])) {
 			continue
 		}
-		v216 := []byte{byte(v171), 2, byte(v173)}
-		v220 := []byte{byte(v175), 2, 1}
-		var v223 int
-		if (int(v216[v178]) < int(v220[v178])) {
-			v223 = -1
+		var v218 int
+		if (int(v178[v183]) < int(v181[v183])) {
+			v218 = -1
 		} else {
-			v223 = 1
+			v218 = 1
 		}
-		v177 = v223
+		v182 = v218
 		break
 	}
-	v231 := (2 * v0)
-	v236 := ((3 * v0) + (v0 & 1))
-	var v239 int = 0
-	var v238 int
-	for ; ; v239 = (v239 + 1) {
-		if (v239 >= 4) {
-			var v251 int
-			if (v239 >= 4) {
-				v251 = 0
+	v234 := []byte{0, byte(v0), byte((2 * v0)), byte(((3 * v0) + (v0 & 1)))}
+	var v236 int = 0
+	var v235 int
+	for ; ; v236 = (v236 + 1) {
+		if (v236 >= 4) {
+			var v248 int
+			if (v236 >= 4) {
+				v248 = 0
 			} else {
-				v251 = -1
+				v248 = -1
 			}
-			v238 = v251
+			v235 = v248
 			break
 		}
-		if (v239 >= 4) {
-			v238 = 1
+		if (v236 >= 4) {
+			v235 = 1
 			break
 		}
-		v264 := []byte{0, byte(v0), byte(v231), byte(v236)}
-		if ((v239 * v0) == int(v264[v239])) {
+		if ((v236 * v0) == int(v234[v236])) {
 			continue
 		}
-		v275 := []byte{0, byte(v0), byte(v231), byte(v236)}
-		var v278 int
-		if ((v239 * v0) < int(v275[v239])) {
-			v278 = -1
+		var v271 int
+		if ((v236 * v0) < int(v234[v236])) {
+			v271 = -1
 		} else {
-			v278 = 1
+			v271 = 1
 		}
-		v238 = v278
+		v235 = v271
 		break
 	}
-	return ((((int(strings.Compare(v3, v64)) + 1) + (3 * (v121 + 1))) + (9 * (v177 + 1))) + (27 * (v238 + 1)))
+	return ((((int(strings.Compare(v3, v64)) + 1) + (3 * (v121 + 1))) + (9 * (v182 + 1))) + (27 * (v235 + 1)))
 }
 

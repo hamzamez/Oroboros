@@ -23,51 +23,43 @@ export function genRun(v0) {
 		v121 = ((v118[v122] < v119[v122]) ? -1 : 1);
 		break;
 	}
-	const v171 = (v0 & 3);
-	const v173 = (((v0 % 3) + 0));
-	const v175 = (v0 & 1);
-	let v178 = 0;
-	let v177;
-	for (;; v178 = (v178 + 1)) {
-		if ((v178 >= 3)) {
-			v177 = ((v178 >= 3) ? 0 : -1);
+	const v178 = Uint8Array.of((v0 & 3), 2, (((v0 % 3) + 0)));
+	const v181 = Uint8Array.of((v0 & 1), 2, 1);
+	let v183 = 0;
+	let v182;
+	for (;; v183 = (v183 + 1)) {
+		if ((v183 >= 3)) {
+			v182 = ((v183 >= 3) ? 0 : -1);
 			break;
 		}
-		if ((v178 >= 3)) {
-			v177 = 1;
+		if ((v183 >= 3)) {
+			v182 = 1;
 			break;
 		}
-		const v202 = Uint8Array.of(v171, 2, v173);
-		const v206 = Uint8Array.of(v175, 2, 1);
-		if ((v202[v178] === v206[v178])) {
+		if ((v178[v183] === v181[v183])) {
 			continue;
 		}
-		const v216 = Uint8Array.of(v171, 2, v173);
-		const v220 = Uint8Array.of(v175, 2, 1);
-		v177 = ((v216[v178] < v220[v178]) ? -1 : 1);
+		v182 = ((v178[v183] < v181[v183]) ? -1 : 1);
 		break;
 	}
-	const v231 = (2 * v0);
-	const v236 = ((3 * v0) + (v0 & 1));
-	let v239 = 0;
-	let v238;
-	for (;; v239 = (v239 + 1)) {
-		if ((v239 >= 4)) {
-			v238 = ((v239 >= 4) ? 0 : -1);
+	const v234 = Uint8Array.of(0, v0, (2 * v0), ((3 * v0) + (v0 & 1)));
+	let v236 = 0;
+	let v235;
+	for (;; v236 = (v236 + 1)) {
+		if ((v236 >= 4)) {
+			v235 = ((v236 >= 4) ? 0 : -1);
 			break;
 		}
-		if ((v239 >= 4)) {
-			v238 = 1;
+		if ((v236 >= 4)) {
+			v235 = 1;
 			break;
 		}
-		const v264 = Uint8Array.of(0, v0, v231, v236);
-		if (((v239 * v0) === v264[v239])) {
+		if (((v236 * v0) === v234[v236])) {
 			continue;
 		}
-		const v275 = Uint8Array.of(0, v0, v231, v236);
-		v238 = (((v239 * v0) < v275[v239]) ? -1 : 1);
+		v235 = (((v236 * v0) < v234[v236]) ? -1 : 1);
 		break;
 	}
-	return (((((((a, b) => { if (!/[\uD800-\uDFFF]/.test(a) && !/[\uD800-\uDFFF]/.test(b)) return a < b ? -1 : a > b ? 1 : 0; const n = Math.min(a.length, b.length); for (let i = 0; i < n; i++) { let x = a.charCodeAt(i), y = b.charCodeAt(i); if (x !== y) { if (x >= 0xD800 && y >= 0xD800) { x = x >= 0xE000 ? x - 0x800 : x + 0x2000; y = y >= 0xE000 ? y - 0x800 : y + 0x2000; } return x < y ? -1 : 1; } } return a.length < b.length ? -1 : a.length > b.length ? 1 : 0; })(v3, v64)) + 1) + (3 * (v121 + 1))) + (9 * (v177 + 1))) + (27 * (v238 + 1)));
+	return (((((((a, b) => { if (!/[\uD800-\uDFFF]/.test(a) && !/[\uD800-\uDFFF]/.test(b)) return a < b ? -1 : a > b ? 1 : 0; const n = Math.min(a.length, b.length); for (let i = 0; i < n; i++) { let x = a.charCodeAt(i), y = b.charCodeAt(i); if (x !== y) { if (x >= 0xD800 && y >= 0xD800) { x = x >= 0xE000 ? x - 0x800 : x + 0x2000; y = y >= 0xE000 ? y - 0x800 : y + 0x2000; } return x < y ? -1 : 1; } } return a.length < b.length ? -1 : a.length > b.length ? 1 : 0; })(v3, v64)) + 1) + (3 * (v121 + 1))) + (9 * (v182 + 1))) + (27 * (v235 + 1)));
 }
 

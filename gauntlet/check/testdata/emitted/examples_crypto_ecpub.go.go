@@ -151,15 +151,8 @@ func GenMain() int {
 						if (v184 == nil) {
 							v187, v188 := x509.MarshalPKIXPublicKey(v183)
 							if (v188 == nil) {
-								var n192 int = len(v187)
-								v192 := make([]byte, n192)
-								for v193 := 0; v193 < n192; v193++ {
-									var e192 int
-									e192 = int(v187[v193])
-									v192[v193] = byte(e192)
-								}
-								v196 := ((&pem.Block{Bytes: v192, Type: "PUBLIC KEY"}))
-								v179, v180, v181 = 0, (pem.EncodeToMemory(v196)), nil
+								v192 := ((&pem.Block{Bytes: v187, Type: "PUBLIC KEY"}))
+								v179, v180, v181 = 0, (pem.EncodeToMemory(v192)), nil
 							} else {
 								v179, v180, v181 = 1, nil, v188
 							}
@@ -169,27 +162,27 @@ func GenMain() int {
 					} else {
 						v179, v180, v181 = 1, nil, v162
 					}
-					var v211 int
+					var v207 int
 					if (v179 == 1) {
-						v213 := (os.Stderr)
-						fmt.Fprintln(v213, "ecpub:", v181)
-						v211 = 1
+						v209 := (os.Stderr)
+						fmt.Fprintln(v209, "ecpub:", v181)
+						v207 = 1
 					} else {
 						fmt.Print((string(v180)))
-						v211 = 0
+						v207 = 0
 					}
-					v126 = v211
+					v126 = v207
 				} else {
-					v226 := (os.Stderr)
-					fmt.Fprintln(v226, "ecpub:", v124)
+					v222 := (os.Stderr)
+					fmt.Fprintln(v222, "ecpub:", v124)
 					v126 = 2
 				}
 				v111 = v126
 			}
 			v85 = v111
 		} else {
-			v233 := (os.Stderr)
-			fmt.Fprintln(v233, "ecpub:", "usage: ecpub CURVE HEX | ecpub PUB")
+			v229 := (os.Stderr)
+			fmt.Fprintln(v229, "ecpub:", "usage: ecpub CURVE HEX | ecpub PUB")
 			v85 = 2
 		}
 		v4 = v85

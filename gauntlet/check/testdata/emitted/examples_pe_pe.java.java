@@ -502,32 +502,32 @@ public final class examples_pe_pe.java {
 									final int v747 = (40 * v742);
 									final int v748 = (v154 + v747);
 									final int v750 = (v748 + 8);
-									int v754 = 0;
-									String v755 = "";
-									for (;; v754 = (v754 + 1)) {
-										final int v756 = (v750 - v748);
-										final boolean v757 = (v754 < v756);
-										boolean v758 = false;
-										if (v757) {
-											final int v761 = (v748 + v754);
-											final int v764 = (v13[v761] & 0xFF);
-											final boolean v766 = (v764 == 0);
-											final boolean v767 = (!v766);
-											v758 = v767;
+									int v758 = 0;
+									String v759 = "";
+									for (;; v758 = (v758 + 1)) {
+										final int v760 = (v750 - v748);
+										final boolean v761 = (v758 < v760);
+										boolean v762 = false;
+										if (v761) {
+											final int v765 = (v748 + v758);
+											final int v766 = (v13[v765] & 0xFF);
+											final boolean v768 = (v766 == 0);
+											final boolean v769 = (!v768);
+											v762 = v769;
 										} else {
-											v758 = false;
+											v762 = false;
 										}
-										if (v758) {
-											final int v779 = (v748 + v754);
-											final int v782 = (v13[v779] & 0xFF);
+										if (v762) {
+											final int v781 = (v748 + v758);
+											final int v782 = (v13[v781] & 0xFF);
 											final String v783 = (new String(Character.toChars((int) v782)));
-											final String v784 = (v755.concat(v783));
-											v755 = v784;
+											final String v784 = (v759.concat(v783));
+											v759 = v784;
 											continue;
 										}
 										break;
 									}
-									final String v786 = ("section ".concat(v755));
+									final String v786 = ("section ".concat(v759));
 									final String v788 = (v786.concat(" "));
 									final int v790 = (v748 + 8);
 									final int v793 = (v13[v790] & 0xFF);

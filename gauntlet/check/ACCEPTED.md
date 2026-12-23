@@ -12847,3 +12847,597 @@ ir\plants_gen.go:183:41: undefined: PlantJoinsForBuffersAlone, 4ae74a0 for 2, 62
 - emitted text renamed (α) — `gauntlet/differential/cases/lent-cell.oro go`
 - emitted text renamed (α) — `gauntlet/differential/cases/lent-cell.oro java`
 - emitted text renamed (α) — `gauntlet/differential/cases/lent-cell.oro windows`
+
+## 2026-12-23 — on 410f302d, with uncommitted changes
+
+**Reason:** next at 410f302d: a value in its set wherever it is put, constructors of several parts, Go's library to 8,979 names with 30 programs, every refusal of a program told at once, an index a word by its obligation
+
+1692 runs: 1005 emitted, 687 refused; 8854 of 8856 integer operations bounded, 1833 of 1893 loops proven. compiler pass, differential pass, tooling pass.
+
+585 change(s), 1 of them a renaming alone, α-equivalent to the baseline (alpha.go):
+
+- compiler output changed — `examples/big/render.oro windows`
+- compiler output changed — `examples/callbacks/allwindows.oro browser`
+- compiler output changed — `examples/callbacks/allwindows.oro go`
+- compiler output changed — `examples/callbacks/allwindows.oro java`
+- compiler output changed — `examples/callbacks/once.oro browser`
+- compiler output changed — `examples/callbacks/once.oro go`
+- compiler output changed — `examples/callbacks/once.oro java`
+- compiler output changed — `examples/callbacks/visitor.oro browser`
+- compiler output changed — `examples/callbacks/visitor.oro go`
+- compiler output changed — `examples/callbacks/visitor.oro java`
+- compiler output changed — `examples/clip/paste.oro browser`
+- compiler output changed — `examples/clip/paste.oro go`
+- compiler output changed — `examples/clip/paste.oro java`
+- compiler output changed — `examples/codec/b32.oro browser`
+- compiler output changed — `examples/codec/b32.oro java`
+- compiler output changed — `examples/codec/b32.oro windows`
+- compiler output changed — `examples/codec/b64.oro browser`
+- compiler output changed — `examples/codec/b64.oro java`
+- compiler output changed — `examples/codec/b64.oro windows`
+- compiler output changed — `examples/codec/postings.oro browser`
+- compiler output changed — `examples/codec/postings.oro java`
+- compiler output changed — `examples/codec/postings.oro windows`
+- compiler output changed — `examples/codec/qp.oro browser`
+- compiler output changed — `examples/codec/qp.oro java`
+- compiler output changed — `examples/codec/qp.oro windows`
+- new source — `examples/crypto/derdump.oro browser`
+- new source — `examples/crypto/derdump.oro go`
+- new source — `examples/crypto/derdump.oro java`
+- new source — `examples/crypto/derdump.oro windows`
+- compiler output changed — `examples/crypto/dgst.oro browser`
+- emitted text changed — `examples/crypto/dgst.oro go`
+- compiler output changed — `examples/crypto/dgst.oro java`
+- compiler output changed — `examples/crypto/dgst.oro windows`
+- compiler output changed — `examples/crypto/dsaverify.oro browser`
+- compiler output changed — `examples/crypto/dsaverify.oro java`
+- compiler output changed — `examples/crypto/dsaverify.oro windows`
+- compiler output changed — `examples/crypto/ecpub.oro browser`
+- emitted text changed — `examples/crypto/ecpub.oro go`
+- compiler output changed — `examples/crypto/ecpub.oro java`
+- compiler output changed — `examples/crypto/ecpub.oro windows`
+- compiler output changed — `examples/crypto/etag.oro browser`
+- compiler output changed — `examples/crypto/etag.oro java`
+- compiler output changed — `examples/crypto/etag.oro windows`
+- new source — `examples/crypto/exts.oro browser`
+- new source — `examples/crypto/exts.oro go`
+- new source — `examples/crypto/exts.oro java`
+- new source — `examples/crypto/exts.oro windows`
+- new source — `examples/crypto/growsum.oro browser`
+- new source — `examples/crypto/growsum.oro go`
+- new source — `examples/crypto/growsum.oro java`
+- new source — `examples/crypto/growsum.oro windows`
+- compiler output changed — `examples/crypto/letter.oro browser`
+- compiler output changed — `examples/crypto/letter.oro java`
+- compiler output changed — `examples/crypto/letter.oro windows`
+- compiler output changed — `examples/crypto/mkcert.oro browser`
+- emitted text changed — `examples/crypto/mkcert.oro go`
+- compiler output changed — `examples/crypto/mkcert.oro java`
+- compiler output changed — `examples/crypto/mkcert.oro windows`
+- compiler output changed — `examples/crypto/oldenc.oro browser`
+- compiler output changed — `examples/crypto/oldenc.oro java`
+- compiler output changed — `examples/crypto/oldenc.oro windows`
+- compiler output changed — `examples/crypto/seal.oro browser`
+- compiler output changed — `examples/crypto/seal.oro java`
+- compiler output changed — `examples/crypto/seal.oro windows`
+- compiler output changed — `examples/crypto/sha3log.oro browser`
+- compiler output changed — `examples/crypto/sha3log.oro java`
+- compiler output changed — `examples/crypto/sha3log.oro windows`
+- compiler output changed — `examples/crypto/sig.oro browser`
+- compiler output changed — `examples/crypto/sig.oro java`
+- compiler output changed — `examples/crypto/sig.oro windows`
+- compiler output changed — `examples/crypto/totp.oro browser`
+- compiler output changed — `examples/crypto/totp.oro java`
+- compiler output changed — `examples/crypto/totp.oro windows`
+- new source — `examples/db/caps.oro browser`
+- new source — `examples/db/caps.oro go`
+- new source — `examples/db/caps.oro java`
+- new source — `examples/db/caps.oro windows`
+- compiler output changed — `examples/db/migrate.oro browser`
+- compiler output changed — `examples/db/migrate.oro java`
+- compiler output changed — `examples/db/migrate.oro windows`
+- compiler output changed — `examples/dot.oro browser`
+- compiler output changed — `examples/dot.oro go`
+- compiler output changed — `examples/dot.oro java`
+- compiler output changed — `examples/dot.oro windows`
+- compiler output changed — `examples/gosrc/api.oro browser`
+- compiler output changed — `examples/gosrc/api.oro java`
+- compiler output changed — `examples/gosrc/api.oro windows`
+- compiler output changed — `examples/gosrc/fmtcheck.oro browser`
+- compiler output changed — `examples/gosrc/fmtcheck.oro java`
+- compiler output changed — `examples/gosrc/fmtcheck.oro windows`
+- compiler output changed — `examples/gosrc/godoc.oro browser`
+- compiler output changed — `examples/gosrc/godoc.oro java`
+- compiler output changed — `examples/gosrc/godoc.oro windows`
+- compiler output changed — `examples/gosrc/imports.oro browser`
+- compiler output changed — `examples/gosrc/imports.oro java`
+- compiler output changed — `examples/gosrc/imports.oro windows`
+- compiler output changed — `examples/gosrc/nodes.oro browser`
+- compiler output changed — `examples/gosrc/nodes.oro java`
+- compiler output changed — `examples/gosrc/nodes.oro windows`
+- new source — `examples/gosrc/notes.oro browser`
+- new source — `examples/gosrc/notes.oro go`
+- new source — `examples/gosrc/notes.oro java`
+- new source — `examples/gosrc/notes.oro windows`
+- compiler output changed — `examples/gosrc/rpn.oro browser`
+- compiler output changed — `examples/gosrc/rpn.oro java`
+- compiler output changed — `examples/gosrc/rpn.oro windows`
+- compiler output changed — `examples/gosrc/tags.oro browser`
+- compiler output changed — `examples/gosrc/tags.oro java`
+- compiler output changed — `examples/gosrc/tags.oro windows`
+- compiler output changed — `examples/gosrc/tokens.oro browser`
+- compiler output changed — `examples/gosrc/tokens.oro java`
+- compiler output changed — `examples/gosrc/tokens.oro windows`
+- new source — `examples/gosrc/typeck.oro browser`
+- new source — `examples/gosrc/typeck.oro go`
+- new source — `examples/gosrc/typeck.oro java`
+- new source — `examples/gosrc/typeck.oro windows`
+- compiler output changed — `examples/gosrc/undoc.oro browser`
+- compiler output changed — `examples/gosrc/undoc.oro java`
+- compiler output changed — `examples/gosrc/undoc.oro windows`
+- compiler output changed — `examples/hash/near.oro browser`
+- compiler output changed — `examples/hash/near.oro java`
+- compiler output changed — `examples/hash/near.oro windows`
+- compiler output changed — `examples/hash/sha256sum.oro browser`
+- compiler output changed — `examples/hash/sha256sum.oro java`
+- compiler output changed — `examples/hash/sha256sum.oro windows`
+- compiler output changed — `examples/hello.oro browser`
+- compiler output changed — `examples/hello.oro java`
+- compiler output changed — `examples/hello.oro windows`
+- compiler output changed — `examples/image/avatar.oro browser`
+- compiler output changed — `examples/image/avatar.oro java`
+- compiler output changed — `examples/image/avatar.oro windows`
+- compiler output changed — `examples/image/flipbook.oro browser`
+- compiler output changed — `examples/image/flipbook.oro java`
+- compiler output changed — `examples/image/flipbook.oro windows`
+- compiler output changed — `examples/image/levels.oro browser`
+- compiler output changed — `examples/image/levels.oro java`
+- compiler output changed — `examples/image/levels.oro windows`
+- compiler output changed — `examples/image/shrink.oro browser`
+- compiler output changed — `examples/image/shrink.oro java`
+- compiler output changed — `examples/image/shrink.oro windows`
+- new source — `examples/image/topng.oro browser`
+- new source — `examples/image/topng.oro go`
+- new source — `examples/image/topng.oro java`
+- new source — `examples/image/topng.oro windows`
+- compiler output changed — `examples/int/collatz.oro go`
+- compiler output changed — `examples/int/fib.oro go`
+- compiler output changed — `examples/int/power.oro go`
+- compiler output changed — `examples/io/cmp.oro browser`
+- compiler output changed — `examples/io/enc.oro browser`
+- compiler output changed — `examples/io/enc.oro java`
+- compiler output changed — `examples/io/enc.oro windows`
+- compiler output changed — `examples/io/freq.oro browser`
+- compiler output changed — `examples/io/gz.oro browser`
+- compiler output changed — `examples/io/gz.oro java`
+- compiler output changed — `examples/io/gz.oro windows`
+- compiler output changed — `examples/io/gzkeep.oro browser`
+- compiler output changed — `examples/io/gzkeep.oro java`
+- compiler output changed — `examples/io/gzkeep.oro windows`
+- compiler output changed — `examples/io/jsonfmt.oro browser`
+- compiler output changed — `examples/io/lc.oro browser`
+- compiler output changed — `examples/io/lc.oro java`
+- compiler output changed — `examples/io/lc.oro windows`
+- compiler output changed — `examples/io/objects.oro browser`
+- compiler output changed — `examples/io/objects.oro java`
+- compiler output changed — `examples/io/objects.oro windows`
+- compiler output changed — `examples/io/roundtrip.oro browser`
+- compiler output changed — `examples/json/jget.oro browser`
+- compiler output changed — `examples/json/jget.oro java`
+- compiler output changed — `examples/json/jget.oro windows`
+- compiler output changed — `examples/json/jlint.oro browser`
+- compiler output changed — `examples/json/jlint.oro java`
+- compiler output changed — `examples/json/jlint.oro windows`
+- new source — `examples/json/jsoneq.oro browser`
+- new source — `examples/json/jsoneq.oro go`
+- new source — `examples/json/jsoneq.oro java`
+- new source — `examples/json/jsoneq.oro windows`
+- compiler output changed — `examples/json/redact.oro browser`
+- compiler output changed — `examples/json/redact.oro java`
+- compiler output changed — `examples/json/redact.oro windows`
+- compiler output changed — `examples/kara/core.oro browser`
+- compiler output changed — `examples/kara/core.oro java`
+- compiler output changed — `examples/kara/core.oro windows`
+- new source — `examples/lines/about.oro browser`
+- new source — `examples/lines/about.oro go`
+- new source — `examples/lines/about.oro java`
+- new source — `examples/lines/about.oro windows`
+- compiler output changed — `examples/lines/ages.oro browser`
+- compiler output changed — `examples/lines/ages.oro java`
+- compiler output changed — `examples/lines/ages.oro windows`
+- compiler output changed — `examples/lines/burst.oro browser`
+- compiler output changed — `examples/lines/burst.oro java`
+- compiler output changed — `examples/lines/burst.oro windows`
+- compiler output changed — `examples/lines/byhour.oro browser`
+- compiler output changed — `examples/lines/byhour.oro java`
+- compiler output changed — `examples/lines/byhour.oro windows`
+- compiler output changed — `examples/lines/csvcut.oro browser`
+- compiler output changed — `examples/lines/csvcut.oro java`
+- compiler output changed — `examples/lines/csvcut.oro windows`
+- compiler output changed — `examples/lines/distinct.oro browser`
+- compiler output changed — `examples/lines/distinct.oro java`
+- compiler output changed — `examples/lines/distinct.oro windows`
+- compiler output changed — `examples/lines/grep.oro browser`
+- compiler output changed — `examples/lines/grep.oro java`
+- compiler output changed — `examples/lines/grep.oro windows`
+- compiler output changed — `examples/lines/head.oro browser`
+- compiler output changed — `examples/lines/head.oro java`
+- compiler output changed — `examples/lines/head.oro windows`
+- compiler output changed — `examples/lines/hours.oro browser`
+- compiler output changed — `examples/lines/hours.oro java`
+- compiler output changed — `examples/lines/hours.oro windows`
+- compiler output changed — `examples/lines/lines.oro browser`
+- compiler output changed — `examples/lines/lines.oro java`
+- compiler output changed — `examples/lines/lines.oro windows`
+- compiler output changed — `examples/lines/longest.oro browser`
+- compiler output changed — `examples/lines/longest.oro java`
+- compiler output changed — `examples/lines/longest.oro windows`
+- compiler output changed — `examples/lines/occur.oro browser`
+- compiler output changed — `examples/lines/occur.oro java`
+- compiler output changed — `examples/lines/occur.oro windows`
+- compiler output changed — `examples/lines/places.oro browser`
+- compiler output changed — `examples/lines/places.oro java`
+- compiler output changed — `examples/lines/places.oro windows`
+- compiler output changed — `examples/lines/request.oro browser`
+- compiler output changed — `examples/lines/request.oro java`
+- compiler output changed — `examples/lines/request.oro windows`
+- compiler output changed — `examples/lines/samelines.oro browser`
+- compiler output changed — `examples/lines/samelines.oro java`
+- compiler output changed — `examples/lines/samelines.oro windows`
+- compiler output changed — `examples/lines/shape.oro browser`
+- compiler output changed — `examples/lines/shape.oro java`
+- compiler output changed — `examples/lines/shape.oro windows`
+- new source — `examples/lines/shuffle.oro browser`
+- new source — `examples/lines/shuffle.oro go`
+- new source — `examples/lines/shuffle.oro java`
+- new source — `examples/lines/shuffle.oro windows`
+- compiler output changed — `examples/lines/uuids.oro browser`
+- compiler output changed — `examples/lines/uuids.oro java`
+- compiler output changed — `examples/lines/uuids.oro windows`
+- compiler output changed — `examples/lines/weblog.oro browser`
+- compiler output changed — `examples/lines/weblog.oro java`
+- compiler output changed — `examples/lines/weblog.oro windows`
+- compiler output changed — `examples/lines/wide.oro browser`
+- compiler output changed — `examples/lines/wide.oro java`
+- compiler output changed — `examples/lines/wide.oro windows`
+- compiler output changed — `examples/logic/segment.oro browser`
+- compiler output changed — `examples/logic/segment.oro go`
+- compiler output changed — `examples/logic/segment.oro java`
+- compiler output changed — `examples/logic/windowtext.oro browser`
+- compiler output changed — `examples/logic/windowtext.oro go`
+- compiler output changed — `examples/logic/windowtext.oro java`
+- compiler output changed — `examples/mail/attach.oro browser`
+- compiler output changed — `examples/mail/attach.oro java`
+- compiler output changed — `examples/mail/attach.oro windows`
+- compiler output changed — `examples/mail/mailhdr.oro browser`
+- compiler output changed — `examples/mail/mailhdr.oro java`
+- compiler output changed — `examples/mail/mailhdr.oro windows`
+- compiler output changed — `examples/mail/parts.oro browser`
+- compiler output changed — `examples/mail/parts.oro java`
+- compiler output changed — `examples/mail/parts.oro windows`
+- compiler output changed — `examples/map/dynamic.oro browser`
+- compiler output changed — `examples/map/dynamic.oro java`
+- compiler output changed — `examples/map/dynamic.oro windows`
+- compiler output changed — `examples/modules.oro browser`
+- compiler output changed — `examples/modules.oro go`
+- compiler output changed — `examples/modules.oro java`
+- compiler output changed — `examples/modules.oro windows`
+- compiler output changed — `examples/native/caret-win.oro browser`
+- compiler output changed — `examples/native/caret-win.oro go`
+- compiler output changed — `examples/native/caret-win.oro java`
+- compiler output changed — `examples/native/dpi-win.oro browser`
+- compiler output changed — `examples/native/dpi-win.oro go`
+- compiler output changed — `examples/native/dpi-win.oro java`
+- compiler output changed — `examples/native/find-win.oro browser`
+- compiler output changed — `examples/native/find-win.oro go`
+- compiler output changed — `examples/native/find-win.oro java`
+- emitted text changed — `examples/native/find-win.oro windows`
+- compiler output changed — `examples/native/generic-go.oro browser`
+- compiler output changed — `examples/native/generic-go.oro java`
+- compiler output changed — `examples/native/generic-go.oro windows`
+- compiler output changed — `examples/native/generic-java.oro browser`
+- compiler output changed — `examples/native/generic-java.oro go`
+- compiler output changed — `examples/native/generic-java.oro windows`
+- compiler output changed — `examples/native/generic-js.oro go`
+- compiler output changed — `examples/native/generic-js.oro java`
+- compiler output changed — `examples/native/generic-js.oro windows`
+- compiler output changed — `examples/native/header-win.oro browser`
+- compiler output changed — `examples/native/header-win.oro go`
+- compiler output changed — `examples/native/header-win.oro java`
+- compiler output changed — `examples/native/hello-win.oro browser`
+- compiler output changed — `examples/native/hello-win.oro go`
+- compiler output changed — `examples/native/hello-win.oro java`
+- compiler output changed — `examples/native/listview-win.oro browser`
+- compiler output changed — `examples/native/listview-win.oro go`
+- compiler output changed — `examples/native/listview-win.oro java`
+- compiler output changed — `examples/native/note-win.oro browser`
+- compiler output changed — `examples/native/note-win.oro go`
+- compiler output changed — `examples/native/note-win.oro java`
+- compiler output changed — `examples/native/shortcircuit-go.oro browser`
+- compiler output changed — `examples/native/shortcircuit-go.oro java`
+- compiler output changed — `examples/native/shortcircuit-go.oro windows`
+- compiler output changed — `examples/native/shortcircuit-win.oro browser`
+- compiler output changed — `examples/native/shortcircuit-win.oro go`
+- compiler output changed — `examples/native/shortcircuit-win.oro java`
+- compiler output changed — `examples/native/sieve-js.oro go`
+- compiler output changed — `examples/native/sieve-js.oro java`
+- compiler output changed — `examples/native/sieve-js.oro windows`
+- compiler output changed — `examples/native/tail-win.oro browser`
+- compiler output changed — `examples/native/tail-win.oro go`
+- compiler output changed — `examples/native/tail-win.oro java`
+- compiler output changed — `examples/native/wndproc-win.oro browser`
+- compiler output changed — `examples/native/wndproc-win.oro go`
+- compiler output changed — `examples/native/wndproc-win.oro java`
+- compiler output changed — `examples/native/wordcount-go.oro browser`
+- compiler output changed — `examples/native/wordcount-go.oro java`
+- compiler output changed — `examples/native/wordcount-go.oro windows`
+- compiler output changed — `examples/native/wordcount-java.oro browser`
+- compiler output changed — `examples/native/wordcount-java.oro go`
+- compiler output changed — `examples/native/wordcount-java.oro windows`
+- compiler output changed — `examples/native/wordcount-js.oro go`
+- compiler output changed — `examples/native/wordcount-js.oro java`
+- compiler output changed — `examples/native/wordcount-js.oro windows`
+- compiler output changed — `examples/net/callrpc.oro browser`
+- compiler output changed — `examples/net/callrpc.oro java`
+- compiler output changed — `examples/net/callrpc.oro windows`
+- compiler output changed — `examples/net/fetch.oro browser`
+- compiler output changed — `examples/net/fetch.oro java`
+- compiler output changed — `examples/net/fetch.oro windows`
+- new source — `examples/net/forward.oro browser`
+- new source — `examples/net/forward.oro go`
+- new source — `examples/net/forward.oro java`
+- new source — `examples/net/forward.oro windows`
+- new source — `examples/net/gateway.oro browser`
+- new source — `examples/net/gateway.oro go`
+- new source — `examples/net/gateway.oro java`
+- new source — `examples/net/gateway.oro windows`
+- compiler output changed — `examples/net/hits.oro browser`
+- compiler output changed — `examples/net/hits.oro java`
+- compiler output changed — `examples/net/hits.oro windows`
+- new source — `examples/net/hops.oro browser`
+- new source — `examples/net/hops.oro go`
+- new source — `examples/net/hops.oro java`
+- new source — `examples/net/hops.oro windows`
+- compiler output changed — `examples/net/lookup.oro browser`
+- compiler output changed — `examples/net/lookup.oro java`
+- compiler output changed — `examples/net/lookup.oro windows`
+- compiler output changed — `examples/net/proxy.oro browser`
+- compiler output changed — `examples/net/proxy.oro java`
+- compiler output changed — `examples/net/proxy.oro windows`
+- compiler output changed — `examples/net/replay.oro browser`
+- compiler output changed — `examples/net/replay.oro java`
+- compiler output changed — `examples/net/replay.oro windows`
+- compiler output changed — `examples/net/sendmail.oro browser`
+- compiler output changed — `examples/net/sendmail.oro java`
+- compiler output changed — `examples/net/sendmail.oro windows`
+- compiler output changed — `examples/net/serve.oro browser`
+- compiler output changed — `examples/net/serve.oro java`
+- compiler output changed — `examples/net/serve.oro windows`
+- compiler output changed — `examples/net/site.oro browser`
+- compiler output changed — `examples/net/site.oro java`
+- compiler output changed — `examples/net/site.oro windows`
+- new source — `examples/net/smoke.oro browser`
+- new source — `examples/net/smoke.oro go`
+- new source — `examples/net/smoke.oro java`
+- new source — `examples/net/smoke.oro windows`
+- compiler output changed — `examples/net/tcpmap.oro browser`
+- compiler output changed — `examples/net/tcpmap.oro java`
+- compiler output changed — `examples/net/tcpmap.oro windows`
+- compiler output changed — `examples/net/tlscat.oro browser`
+- compiler output changed — `examples/net/tlscat.oro java`
+- compiler output changed — `examples/net/tlscat.oro windows`
+- new source — `examples/net/trust.oro browser`
+- new source — `examples/net/trust.oro go`
+- new source — `examples/net/trust.oro java`
+- new source — `examples/net/trust.oro windows`
+- compiler output changed — `examples/net/urls.oro browser`
+- compiler output changed — `examples/net/urls.oro java`
+- compiler output changed — `examples/net/urls.oro windows`
+- new source — `examples/net/vhost.oro browser`
+- new source — `examples/net/vhost.oro go`
+- new source — `examples/net/vhost.oro java`
+- new source — `examples/net/vhost.oro windows`
+- compiler output changed — `examples/net/waitport.oro browser`
+- compiler output changed — `examples/net/waitport.oro java`
+- compiler output changed — `examples/net/waitport.oro windows`
+- new source — `examples/num/exp.oro browser`
+- new source — `examples/num/exp.oro go`
+- new source — `examples/num/exp.oro java`
+- new source — `examples/num/exp.oro windows`
+- compiler output changed — `examples/num/iq.oro browser`
+- compiler output changed — `examples/num/iq.oro java`
+- compiler output changed — `examples/num/iq.oro windows`
+- compiler output changed — `examples/num/quantile.oro browser`
+- compiler output changed — `examples/num/quantile.oro java`
+- compiler output changed — `examples/num/quantile.oro windows`
+- new source — `examples/num/response.oro browser`
+- new source — `examples/num/response.oro go`
+- new source — `examples/num/response.oro java`
+- new source — `examples/num/response.oro windows`
+- new source — `examples/num/visits.oro browser`
+- new source — `examples/num/visits.oro go`
+- new source — `examples/num/visits.oro java`
+- new source — `examples/num/visits.oro windows`
+- compiler output changed — `examples/os/built.oro browser`
+- compiler output changed — `examples/os/built.oro java`
+- compiler output changed — `examples/os/built.oro windows`
+- compiler output changed — `examples/os/busy.oro browser`
+- compiler output changed — `examples/os/busy.oro java`
+- compiler output changed — `examples/os/busy.oro windows`
+- new source — `examples/os/changed.oro browser`
+- new source — `examples/os/changed.oro go`
+- new source — `examples/os/changed.oro java`
+- new source — `examples/os/changed.oro windows`
+- compiler output changed — `examples/os/du.oro browser`
+- compiler output changed — `examples/os/du.oro java`
+- compiler output changed — `examples/os/du.oro windows`
+- compiler output changed — `examples/os/dups.oro browser`
+- compiler output changed — `examples/os/dups.oro java`
+- compiler output changed — `examples/os/dups.oro windows`
+- compiler output changed — `examples/os/every.oro browser`
+- compiler output changed — `examples/os/every.oro java`
+- compiler output changed — `examples/os/every.oro windows`
+- compiler output changed — `examples/os/exe.oro browser`
+- compiler output changed — `examples/os/exe.oro java`
+- compiler output changed — `examples/os/exe.oro windows`
+- compiler output changed — `examples/os/golden.oro browser`
+- compiler output changed — `examples/os/golden.oro java`
+- compiler output changed — `examples/os/golden.oro windows`
+- new source — `examples/os/include.oro browser`
+- new source — `examples/os/include.oro go`
+- new source — `examples/os/include.oro java`
+- new source — `examples/os/include.oro windows`
+- compiler output changed — `examples/os/ls.oro browser`
+- compiler output changed — `examples/os/ls.oro java`
+- compiler output changed — `examples/os/ls.oro windows`
+- compiler output changed — `examples/os/older.oro browser`
+- compiler output changed — `examples/os/older.oro java`
+- compiler output changed — `examples/os/older.oro windows`
+- compiler output changed — `examples/os/pace.oro browser`
+- compiler output changed — `examples/os/pace.oro java`
+- compiler output changed — `examples/os/pace.oro windows`
+- new source — `examples/os/psum.oro browser`
+- new source — `examples/os/psum.oro go`
+- new source — `examples/os/psum.oro java`
+- new source — `examples/os/psum.oro windows`
+- new source — `examples/os/relog.oro browser`
+- new source — `examples/os/relog.oro go`
+- new source — `examples/os/relog.oro java`
+- new source — `examples/os/relog.oro windows`
+- new source — `examples/os/stall.oro browser`
+- new source — `examples/os/stall.oro go`
+- new source — `examples/os/stall.oro java`
+- new source — `examples/os/stall.oro windows`
+- compiler output changed — `examples/os/tarc.oro browser`
+- compiler output changed — `examples/os/tarc.oro java`
+- compiler output changed — `examples/os/tarc.oro windows`
+- compiler output changed — `examples/os/tarls.oro browser`
+- compiler output changed — `examples/os/tarls.oro java`
+- compiler output changed — `examples/os/tarls.oro windows`
+- compiler output changed — `examples/os/tree.oro browser`
+- compiler output changed — `examples/os/tree.oro java`
+- compiler output changed — `examples/os/tree.oro windows`
+- compiler output changed — `examples/os/unzip.oro browser`
+- compiler output changed — `examples/os/unzip.oro java`
+- compiler output changed — `examples/os/unzip.oro windows`
+- compiler output changed — `examples/os/wc-nested.oro browser`
+- compiler output changed — `examples/os/wc-nested.oro java`
+- compiler output changed — `examples/os/wc-nested.oro windows`
+- compiler output changed — `examples/os/wc.oro browser`
+- compiler output changed — `examples/os/wc.oro java`
+- compiler output changed — `examples/os/wc.oro windows`
+- new source — `examples/os/zipcat.oro browser`
+- new source — `examples/os/zipcat.oro go`
+- new source — `examples/os/zipcat.oro java`
+- new source — `examples/os/zipcat.oro windows`
+- compiler output changed — `examples/os/ziped.oro browser`
+- compiler output changed — `examples/os/ziped.oro java`
+- compiler output changed — `examples/os/ziped.oro windows`
+- compiler output changed — `examples/os/zones.oro browser`
+- compiler output changed — `examples/os/zones.oro java`
+- compiler output changed — `examples/os/zones.oro windows`
+- compiler output changed — `examples/page/counter.oro go`
+- compiler output changed — `examples/page/counter.oro java`
+- compiler output changed — `examples/page/counter.oro windows`
+- emitted text changed — `examples/pe/pe.oro go`
+- compiler output changed — `examples/pe/pe.oro go`
+- emitted text renamed (α) — `examples/pe/pe.oro java`
+- compiler output changed — `examples/pe/pe.oro java`
+- emitted text changed — `examples/pe/pe.oro windows`
+- compiler output changed — `examples/pe/pe.oro windows`
+- compiler output changed — `examples/runtime/sortlines.oro browser`
+- compiler output changed — `examples/runtime/sortlines.oro java`
+- compiler output changed — `examples/runtime/sortlines.oro windows`
+- compiler output changed — `examples/runtime/version.oro browser`
+- compiler output changed — `examples/runtime/version.oro java`
+- compiler output changed — `examples/runtime/version.oro windows`
+- compiler output changed — `examples/smooth.oro browser`
+- compiler output changed — `examples/smooth.oro go`
+- compiler output changed — `examples/smooth.oro java`
+- compiler output changed — `examples/smooth.oro windows`
+- compiler output changed — `examples/table/certified.oro browser`
+- compiler output changed — `examples/table/certified.oro go`
+- compiler output changed — `examples/table/certified.oro java`
+- compiler output changed — `examples/table/certified.oro windows`
+- compiler output changed — `examples/table/sieve-win.oro browser`
+- compiler output changed — `examples/table/sieve-win.oro go`
+- compiler output changed — `examples/table/sieve-win.oro java`
+- compiler output changed — `examples/tally/tally.oro browser`
+- compiler output changed — `examples/tally/tally.oro java`
+- compiler output changed — `examples/testing/cuts.oro browser`
+- compiler output changed — `examples/testing/cuts.oro java`
+- compiler output changed — `examples/testing/cuts.oro windows`
+- compiler output changed — `examples/testing/fscheck.oro browser`
+- compiler output changed — `examples/testing/fscheck.oro java`
+- compiler output changed — `examples/testing/fscheck.oro windows`
+- compiler output changed — `examples/testing/speed.oro browser`
+- compiler output changed — `examples/testing/speed.oro java`
+- compiler output changed — `examples/testing/speed.oro windows`
+- new source — `examples/text/bill.oro browser`
+- new source — `examples/text/bill.oro go`
+- new source — `examples/text/bill.oro java`
+- new source — `examples/text/bill.oro windows`
+- new source — `examples/text/cfglint.oro browser`
+- new source — `examples/text/cfglint.oro go`
+- new source — `examples/text/cfglint.oro java`
+- new source — `examples/text/cfglint.oro windows`
+- compiler output changed — `examples/text/dict.oro browser`
+- compiler output changed — `examples/text/dict.oro java`
+- compiler output changed — `examples/text/dict.oro windows`
+- compiler output changed — `examples/text/mixed.oro browser`
+- compiler output changed — `examples/text/mixed.oro java`
+- compiler output changed — `examples/text/mixed.oro windows`
+- compiler output changed — `examples/text/render.oro browser`
+- compiler output changed — `examples/text/render.oro java`
+- compiler output changed — `examples/text/render.oro windows`
+- compiler output changed — `examples/text/rows.oro browser`
+- compiler output changed — `examples/text/rows.oro java`
+- compiler output changed — `examples/text/rows.oro windows`
+- compiler output changed — `examples/text/rxinfo.oro browser`
+- compiler output changed — `examples/text/rxinfo.oro java`
+- compiler output changed — `examples/text/rxinfo.oro windows`
+- compiler output changed — `examples/text/todo.oro browser`
+- compiler output changed — `examples/text/todo.oro java`
+- compiler output changed — `examples/text/todo.oro windows`
+- compiler output changed — `examples/text/uses.oro browser`
+- emitted text changed — `examples/text/uses.oro go`
+- compiler output changed — `examples/text/uses.oro java`
+- compiler output changed — `examples/text/uses.oro windows`
+- compiler output changed — `examples/xml/feed.oro browser`
+- compiler output changed — `examples/xml/feed.oro java`
+- compiler output changed — `examples/xml/feed.oro windows`
+- new source — `examples/xml/latin.oro browser`
+- new source — `examples/xml/latin.oro go`
+- new source — `examples/xml/latin.oro java`
+- new source — `examples/xml/latin.oro windows`
+- new source — `examples/xml/sitemap.oro browser`
+- new source — `examples/xml/sitemap.oro go`
+- new source — `examples/xml/sitemap.oro java`
+- new source — `examples/xml/sitemap.oro windows`
+- new source — `examples/xml/xmlmin.oro browser`
+- new source — `examples/xml/xmlmin.oro go`
+- new source — `examples/xml/xmlmin.oro java`
+- new source — `examples/xml/xmlmin.oro windows`
+- emitted text changed — `gauntlet/differential/cases/lexorder.oro browser`
+- emitted text changed — `gauntlet/differential/cases/lexorder.oro go`
+- emitted text changed — `gauntlet/differential/cases/lexorder.oro java`
+- emitted text changed — `gauntlet/differential/cases/lexorder.oro windows`
+- new source — `gauntlet/differential/cases/parts.oro browser`
+- new source — `gauntlet/differential/cases/parts.oro go`
+- new source — `gauntlet/differential/cases/parts.oro java`
+- new source — `gauntlet/differential/cases/parts.oro windows`
+- new source — `gauntlet/differential/cases/payload-parts.oro browser`
+- new source — `gauntlet/differential/cases/payload-parts.oro go`
+- new source — `gauntlet/differential/cases/payload-parts.oro java`
+- new source — `gauntlet/differential/cases/payload-parts.oro windows`
+- compiler output changed — `lib/num/vec.oro browser`
+- compiler output changed — `lib/num/vec.oro go`
+- compiler output changed — `lib/num/vec.oro java`
+- compiler output changed — `lib/num/vec.oro windows`
+- compiler output changed — `lib/rt/i686.oro browser`
+- compiler output changed — `lib/rt/i686.oro go`
+- compiler output changed — `lib/rt/i686.oro java`
+- compiler output changed — `lib/rt/i686.oro windows`
+- compiler output changed — `lib/win/print.oro browser`
+- compiler output changed — `lib/win/print.oro go`
+- compiler output changed — `lib/win/print.oro java`

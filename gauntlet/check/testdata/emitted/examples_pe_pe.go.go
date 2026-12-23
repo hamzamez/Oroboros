@@ -196,12 +196,12 @@ func GenMain() int {
 						for ; ; v704 = (v704 + 1) {
 							if (v704 < v151) {
 								v710 := (v167 + (40 * v704))
-								v712 := (v710 + 8)
-								var v716 int = 0
-								var v717 string = ""
-								for ; ; v716 = (v716 + 1) {
-									if ((v716 < (v712 - v710)) && (!(int(v23[(0 + (v710 + v716))]) == 0))) {
-										v717 = (v717 + (string(rune(int(v23[(v710 + v716)])))))
+								v714 := (v710 + 8)
+								var v720 int = 0
+								var v721 string = ""
+								for ; ; v720 = (v720 + 1) {
+									if ((v720 < (v714 - v710)) && (!(int(v23[(v710 + v720)]) == 0))) {
+										v721 = (v721 + (string(rune(int(v23[(v710 + v720)])))))
 										continue
 									}
 									break
@@ -281,7 +281,7 @@ func GenMain() int {
 									v1056, v1057 = (v1056 >> 4), ((string(rune((87 + (v1056 & 15))))) + v1057)
 									continue
 								}
-								fmt.Println(((((((((((("section " + v717) + " ") + v785) + " ") + v853) + " ") + v921) + " ") + v989) + " ") + v1057))
+								fmt.Println(((((((((((("section " + v721) + " ") + v785) + " ") + v853) + " ") + v921) + " ") + v989) + " ") + v1057))
 								continue
 							}
 							break

@@ -8,12 +8,9 @@
 // A tree a parse gave is changed by nobody, so its reads are pure. PARSE MARKS each LinkDef that a link used, in the tree it makes. A
 // PARSER AND A PRINTER are the program's structs, a zero one the default and each Set a field written.
 //
-// THREE FUNCTIONS THE STRUCTS KEEP, each asked by a later call on that call's goroutine: LOOKUPSYM, which names are the package's, of Parse; HEADINGID, a heading's anchor, and
+// FOUR FUNCTIONS THE STRUCTS KEEP, each asked by a later call on that call's goroutine: LOOKUPSYM, which names are the package's, and LOOKUPPACKAGE, the path a package's name stands for, of Parse; HEADINGID, a heading's anchor, and
 // DOCLINKURL, a link's address, of HTML and Markdown. Nothing says that two calls are not at once, so none is `ordered` (ADR 0267), and HTML and Markdown are not pure, for what the
 // program's functions do.
-//
-// WHAT IS NOT DECLARED: Parser.LookupPackage, a function that answers a path and whether there is one, two values, where a λ answers one. `doc.Package.Parser` answers a parser with
-// it set to the package's.
 module go/go/doc/comment {
     pub set Doc = host "*comment.Doc"
     pub set Block = host "comment.Block"
@@ -54,6 +51,9 @@ module go/go/doc/comment {
         }
         // whether recv, "" for none, has the name: what [Name] and [Recv.Name] are links to
         pub set LookupFunc = fn(recv ∈ bytestring, name ∈ bytestring) (Bool)
+        // the import path of the package a name stands for in [name.Sym], and whether it is one; "" for the package the comment is in. None set is DefaultLookupPackage
+        pub set LookupPackageFunc = fn(name ∈ bytestring) (importPath ∈ bytestring, ok ∈ Bool)
+        pub fn SetLookupPackage(self ∈ `go/go/doc/comment`.Parser, f ∈ LookupPackageFunc) (`go/go/doc/comment`.Parser) { host stmt "${self}.LookupPackage = ${f}" }
         pub fn SetLookupSym(self ∈ `go/go/doc/comment`.Parser, f ∈ LookupFunc) (`go/go/doc/comment`.Parser) { host stmt "${self}.LookupSym = ${f}" }
     }
     module Printer {

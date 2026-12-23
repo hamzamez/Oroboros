@@ -1,0 +1,109 @@
+// peer SELF: syscall's records and the calls that take them (golib3-tools), against the same calls in Go. SELF is this program, begun again with two arguments, which it says.
+use go
+use go/fmt
+use go/net
+use go/net/Conn as conn
+use go/net/Listener
+use go/os as gos
+use go/os/File
+use go/os/Process
+use go/os/ProcessState
+use go/sync/RWMutex
+use go/syscall
+use go/syscall/Conn
+use go/syscall/IPMreq
+use go/syscall/IPv6Mreq
+use go/syscall/Linger
+use go/syscall/ProcAttr
+use go/syscall/RawConn
+use go/syscall/Rusage
+use go/syscall/SockaddrInet4
+use go/syscall/SockaddrInet6
+use go/syscall/SockaddrUnix
+use result
+
+fn say(what, r) { case r { result.'ok(_) -> ignore(fmt.Println(what, "ok")); result.'err(e) -> ignore(fmt.Println(what, e)) } }
+
+fn bytes(t ∈ Array(0..255)) { ignore(fmt.Println(go.bytes(t))) }
+
+fn address(what, r) {
+    case r {
+        result.'err(e) -> ignore(fmt.Println(what, e))
+        result.'ok(a) -> case go.as(syscall.Sockaddr, syscall.SockaddrInet4)(a) {
+            'some(x) -> { ignore(fmt.Println(what, SockaddrInet4.Port(x))); bytes(SockaddrInet4.Addr(x)) }
+            'none -> case go.as(syscall.Sockaddr, syscall.SockaddrInet6)(a) {
+                'some(x) -> { ignore(fmt.Println(what, SockaddrInet6.Port(x), SockaddrInet6.ZoneId(x))); bytes(SockaddrInet6.Addr(x)) }
+                'none -> case go.as(syscall.Sockaddr, syscall.SockaddrUnix)(a) { 'some(x) -> ignore(fmt.Println(what, SockaddrUnix.Name(x))); 'none -> ignore(fmt.Println(what, "?")) }
+            }
+        }
+    }
+}
+
+// what a function does with the descriptor of a connection
+fn asked(c) {
+    case go.as(go.Value, syscall.Conn)(c) { 'none -> (); 'some(sc) -> case Conn.SyscallConn(sc) {
+        result.'err(e) -> ignore(fmt.Println(e))
+        result.'ok(raw) -> ignore(RawConn.Control(raw, fn(fd) {
+            address("own", syscall.Getsockname(fd))
+            address("other", syscall.Getpeername(fd))
+            say("linger", syscall.SetsockoptLinger(fd, syscall.`SOL_SOCKET`(), syscall.`SO_LINGER`(), Linger.Of(1, 5)))
+            case syscall.GetsockoptInt(fd, syscall.`SOL_SOCKET`(), syscall.`SO_LINGER`()) { result.'ok(n) -> ignore(fmt.Println(n)); result.'err(e) -> ignore(fmt.Println(e)) }
+            // 1.2.3.4 is no group, so nothing is joined
+            say("group", syscall.SetsockoptIPMreq(fd, syscall.`IPPROTO_IP`, syscall.`IP_ADD_MEMBERSHIP`(), IPMreq.Of(array { 1, 2, 3, 4 }, array { 127, 0, 0, 1 })))
+            say("group", syscall.SetsockoptIPv6Mreq(fd, syscall.`IPPROTO_IPV6`, syscall.`IPV6_JOIN_GROUP`(), IPv6Mreq.Of(array { 1 : _ ∈ 0..15 }, 1)))
+            say("bind", syscall.Bind(fd, SockaddrInet4.Of(array { 127, 0, 0, 1 }, 0)))
+        }))
+    } }
+}
+
+fn child(name) {
+    a = ProcAttr.zero()
+    a = ProcAttr.SetEnv(a, array { "GREETING=hello" })
+    a = ProcAttr.SetFiles(a, array { go.as_uintptr(0), go.as_uintptr(File.Fd(gos.Stdout())), go.as_uintptr(File.Fd(gos.Stderr())) })
+    l = syscall.ForkLockVar()
+    ignore(RWMutex.RLock(l))
+    ignore(RWMutex.RUnlock(l))
+    (pid, h, r) = syscall.StartProcess(name, array { "child", "a b", "c" }, a)
+    case r {
+        result.'err(e) -> ignore(fmt.Println(e))
+        result.'ok(_) -> {
+            case gos.FindProcess(pid) {
+                result.'err(e) -> ignore(fmt.Println(e))
+                result.'ok(p) -> case Process.Wait(p) {
+                    result.'err(e) -> ignore(fmt.Println(e))
+                    result.'ok(s) -> {
+                        ignore(fmt.Println("ended", ProcessState.ExitCode(s)))
+                        case go.as(go.Value, syscall.Rusage)(ProcessState.SysUsage(s)) {
+                            'none -> ()
+                            'some(u) -> ignore(fmt.Println(Rusage.CreationTime(u) > 0 && Rusage.CreationTime(u) <= Rusage.ExitTime(u), Rusage.KernelTime(u) >= 0 && Rusage.UserTime(u) >= 0))
+                        }
+                    }
+                }
+            }
+            say("closed", syscall.CloseHandle(h))
+        }
+    }
+    (_, _, r) = syscall.StartProcess(name, array { "child" }, ProcAttr.zero())
+    say("no files", r)
+}
+
+export fn main() {
+    av = gos.Args()
+    if len(av) == 2 {
+        case net.Listen("tcp4", "127.0.0.1:0") {
+            result.'err(e) -> ignore(fmt.Println(e))
+            result.'ok(l) -> { asked(l); case net.Dial("tcp4", fmt.Sprint(Listener.Addr(l))) { result.'err(e) -> ignore(fmt.Println(e)); result.'ok(c) -> { asked(c); ignore(conn.Close(c)) } } }
+        }
+        address("made", result.'ok(SockaddrInet6.Of(array { i : i ∈ 0..15 }, 80, 3)))
+        address("made", result.'ok(SockaddrUnix.Of("a.sock")))
+        l = Linger.Of(1, 7)
+        ignore(fmt.Println(Linger.Onoff(l), Linger.Linger(l)))
+        case syscall.BytePtrFromStringOf("az") { result.'ok(p) -> case go.at(go.Uint8)(p) { 'some(b) -> ignore(fmt.Println(b)); 'none -> () }; result.'err(e) -> ignore(fmt.Println(e)) }
+        case syscall.BytePtrFromStringOf("a\u{0}z") { result.'ok(p) -> case go.at(go.Uint8)(p) { 'some(b) -> ignore(fmt.Println(b)); 'none -> () }; result.'err(e) -> ignore(fmt.Println(e)) }
+        child(av[1])
+        ()
+    } else if len(av) == 3 {
+        ignore(fmt.Println(av[0], av[1], av[2], gos.Getenv("GREETING")))
+        ignore(gos.Exit(3))
+    }
+}

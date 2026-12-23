@@ -34,6 +34,13 @@ func bigExempt() map[string]string {
 		"go/math/big/Int.DivideOf": "z.Divide(x, y, r, mode) with z and r fresh: r stands between the arguments, where the rule of a fresh receiver (ADR 0219) reads an out parameter first or last",
 		"go/math/big/Float.RatOf":  "x.Rat(nil), the rational the host makes, as IntOf",
 	}
+	const answersIt = "the method on a new number, answered with its error: the survey's writes its receiver, and the rule of a fresh receiver (ADR 0219) reads no receiver beside another result"
+	for _, n := range strings.Fields("Int.UnmarshalTextOf Int.UnmarshalJSONOf Int.GobDecodeOf Int.ScanOf Rat.UnmarshalTextOf Rat.GobDecodeOf Rat.ScanOf") {
+		out["go/math/big/"+n] = answersIt
+	}
+	for _, n := range strings.Fields("BitsOf SetBitsOf") {
+		out["go/math/big/Int."+n] = "a number's digits, copied: Go's Bits and SetBits share the number's memory, which no value of the language gives away; cmd/build's TestTheDigitsOfAnInteger"
+	}
 	for _, n := range strings.Fields("ToNearestEven ToNearestAway ToZero AwayFromZero ToNegativeInf ToPositiveInf Trunc Floor Round Ceil Below Exact Above") {
 		out["go/math/big."+n] = mathAConstant
 	}

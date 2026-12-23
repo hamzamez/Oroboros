@@ -1,0 +1,107 @@
+// kept EXPORT: the functions Go's tools keep, and answer two values (golib3-tools). EXPORT is a file of the package errors' export data, which an importer asks for.
+use go
+use go/bytes
+use go/bytes/Buffer
+use go/encoding/gob
+use go/encoding/gob/Encoder
+use go/encoding/json
+use go/encoding/json/Encoder as jsonEncoder
+use go/fmt
+use go/go/ast
+use go/go/build
+use go/go/build/Context
+use go/go/build/Package as folder
+use go/go/doc/comment
+use go/go/doc/comment/Parser
+use go/go/doc/comment/Printer
+use go/go/importer
+use go/go/parser
+use go/go/token
+use go/go/token/File
+use go/go/token/FileSet
+use go/go/token/Position
+use go/go/types
+use go/go/types/Config
+use go/go/types/Object
+use go/go/types/Package as checked
+use go/go/types/Scope
+use go/io/ioutil
+use go/os as gos
+use go/path/filepath
+use go/strings
+use result
+
+fn names(text ∈ go.bytestring) {
+    p = comment.NewParser()
+    ignore(Parser.SetLookupPackage(p, fn(name) { if go.`==`(name, "oro") { ("example.org/oro", true) } else { ("", false) } }))
+    ignore(fmt.Print(go.string_of_bytes(Printer.HTML(comment.NewPrinter(), Parser.Parse(p, text)))))
+}
+
+fn source(path) { case gos.Open(path) { result.'ok(f) -> result.'ok(f); result.'err(e) -> result.'err(e) } }
+
+fn check(export_ ∈ go.bytestring) {
+    fset = token.NewFileSet()
+    (f, e) = parser.ParseFile(fset, "p.go", "package p\nimport \"errors\"\nvar E = errors.New(\"x\")\ntype T struct{ X *T }\nvar V T\n", 0)
+    ignore(e)
+    case f { 'none -> (); 'some(file) -> {
+        c = types.NewConfig()
+        i = importer.ForGcWith(fset, fn(path) { if go.`==`(path, "errors") { source(export_) } else { result.'err(fmt.Errorf("no export data of %s", path)) } })
+        ignore(Config.SetImporter(c, i))
+        (pkg, wrong) = Config.Check(c, "p", fset, array { file }, types.NewInfo())
+        case wrong { 'some(w) -> ignore(fmt.Println(w)); 'none -> () }
+        each(pkg, "E", pkg)
+        each(pkg, "V", pkg)
+        is = checked.Imports(pkg)
+        if len(is) > 0 { each(pkg, "V", is[0]) }
+    } }
+}
+// a name's type, written in a text about `of`
+fn each(pkg, name, of) {
+    case Scope.Lookup(checked.Scope(pkg), name) {
+        'none -> ()
+        'some(o) -> ignore(fmt.Println(name, types.TypeString(Object.Type(o), fn(p) { types.RelativeTo(of, p) })))
+    }
+}
+
+fn place(s) { Position.String(FileSet.Position(s, 9)) }
+fn copied() {
+    s = token.NewFileSet()
+    a = FileSet.AddFile(s, "a.go", 0 - 1, 20)
+    ignore(File.AddLine(a, 5))
+    b = bytes.NewBufferString("")
+    enc = gob.NewEncoder(b)
+    r = FileSet.Write(s, fn(v) { case Encoder.Encode(enc, v) { result.'ok(_) -> 'none; result.'err(e) -> 'some(e) } })
+    ignore(r)
+    d = token.GobDecode(gob.NewDecoder(b))
+    t = token.NewFileSet()
+    r = FileSet.Read(t, d)
+    ignore(r)
+    ignore(fmt.Println(place(s), place(t)))
+    e2 = token.NewFileSet()
+    r = FileSet.Read(e2, d)
+    case r { result.'ok(_) -> ignore(fmt.Println("read twice")); result.'err(e) -> ignore(fmt.Println(e)) }
+    j = bytes.NewBufferString("")
+    je = json.NewEncoder(j)
+    r = FileSet.Write(s, fn(v) { case jsonEncoder.Encode(je, v) { result.'ok(_) -> 'none; result.'err(e) -> 'some(e) } })
+    ignore(r)
+    d = token.JSONDecode(json.NewDecoder(j))
+    u = token.NewFileSet()
+    if FileSet.Base(u) == 1 { r = FileSet.Read(u, d); ignore(r) } else { () }
+    ignore(fmt.Println(place(u)))
+}
+
+export fn main() {
+    av = gos.Args()
+    if len(av) == 3 {
+        names("See [oro.Run] and [rand.Intn].")
+        check(av[1])
+        copied()
+        c = build.DefaultContext()
+        c = Context.SetGOPATH(c, av[2])
+        c = Context.SetReadDir(c, fn(dir) { ioutil.ReadDir(dir) })
+        c = Context.SetHasSubdir(c, fn(root, dir) { (rel, ok) = strings.CutPrefix(dir, root); (strings.TrimPrefix(filepath.ToSlash(rel), "/"), ok) })
+        (p, e) = Context.ImportDir(c, filepath.Join(av[2], "src", "x", "y"), 0)
+        ignore(e)
+        ignore(fmt.Println(folder.Name(p), folder.ImportPath(p)))
+    }
+}

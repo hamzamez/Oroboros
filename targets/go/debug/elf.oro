@@ -19,6 +19,40 @@
 // A RELOCATION'S type is one of 962 constants, one processor's each and the most of this file, which a program that names none reads past (golib-system-2026-12-23). `R_X86_64`.String(n) names one.
 module go/debug/elf {
     use result
+    // GO'S NAMED INTEGERS, each its kind's whole range, since a program of Go's may make any number one: the constants here are among them
+    pub set Class = 0..255
+    pub set CompressionType = -2^63..2^63-1
+    pub set Data = 0..255
+    pub set DynFlag = -2^63..2^63-1
+    pub set DynFlag1 = 0..2^32-1
+    pub set DynTag = -2^63..2^63-1
+    pub set DynamicVersionFlag = 0..65535
+    pub set Machine = 0..65535
+    pub set NType = -2^63..2^63-1
+    pub set OSABI = 0..255
+    pub set ProgFlag = 0..2^32-1
+    pub set ProgType = -2^63..2^63-1
+    pub set `R_386` = -2^63..2^63-1
+    pub set `R_390` = -2^63..2^63-1
+    pub set `R_AARCH64` = -2^63..2^63-1
+    pub set `R_ALPHA` = -2^63..2^63-1
+    pub set `R_ARM` = -2^63..2^63-1
+    pub set `R_LARCH` = -2^63..2^63-1
+    pub set `R_MIPS` = -2^63..2^63-1
+    pub set `R_PPC` = -2^63..2^63-1
+    pub set `R_PPC64` = -2^63..2^63-1
+    pub set `R_RISCV` = -2^63..2^63-1
+    pub set `R_SPARC` = -2^63..2^63-1
+    pub set `R_X86_64` = -2^63..2^63-1
+    pub set SectionFlag = 0..2^32-1
+    pub set SectionIndex = -2^63..2^63-1
+    pub set SectionType = 0..2^32-1
+    pub set SymBind = -2^63..2^63-1
+    pub set SymType = -2^63..2^63-1
+    pub set SymVis = -2^63..2^63-1
+    pub set Type = 0..65535
+    pub set Version = 0..255
+    pub set VersionIndex = 0..65535
     pub set Chdr32 = host "*elf.Chdr32"
     pub set Chdr64 = host "*elf.Chdr64"
     pub set Dyn32 = host "*elf.Dyn32"

@@ -12,6 +12,7 @@
 // SectionHeader32 and FileHeader are the records as they lie in the file, for encoding/binary to read into: zero makes one.
 module go/debug/pe {
     use result
+    pub set StringTable = Array(0..255)
     pub set COFFSymbol = host "*pe.COFFSymbol"
     pub set COFFSymbolAuxFormat5 = host "*pe.COFFSymbolAuxFormat5"
     pub set DataDirectory = host "pe.DataDirectory"

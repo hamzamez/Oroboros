@@ -14,13 +14,20 @@
 //   A RAWCONN lends the descriptor of a file or a connection to a function, a number, go.Uintptr, which SetsockoptInt and GetsockoptInt take: what a net.Dialer's or a ListenConfig's own
 //   settings do not reach, a socket's buffers or its address used again.
 //
+//   STARTPROCESS, what os.StartProcess is made of. It answers three things, the process's number, a handle of it and the error, and the handle is the program's
+//   to close, CLOSEHANDLE, once: a handle is a number, so nothing here says that it is, or that it is not used after. os.StartProcess answers a Process, which has
+//   an owner, and a program that waits asks os.FindProcess of the number.
+//   SOCKADDR, a socket's address as the system names it, the sum of three: SOCKADDRINET4, SOCKADDRINET6 and SOCKADDRUNIX, each a set in it, go.as(syscall.Sockaddr,
+//   syscall.SockaddrInet4) the partial inverse. GETSOCKNAME and GETPEERNAME are the two ends' of a descriptor.
+//   LINGER, IPMREQ and IPV6MREQ, records that are the value of one option each: how long a close waits, and the group a socket joins at an interface.
+//   RUSAGE, the times of a process that ended, in os.ProcessState.SysUsage's box. FORKLOCK, ForkLockVar here, which os holds while it makes a descriptor that a child should not have.
+//
 // WHAT IS NOT DECLARED, by cause:
-//   - A POINTER INTO A PROGRAM'S MEMORY, or to a C record the system keeps: BytePtrFromString, and Windows' calls over *uint16 and *byte.
-//   - WHAT IS OVER A HANDLE THE PROGRAM OWNS and must close: StartProcess, with its ProcAttr, whose answer has the process's (os.StartProcess is the same call with an owner), Open, Socket, Pipe, the
-//     Tokens, the certificates' stores, the registry's keys. A Handle is a number here, so nothing would say it is closed once and not used after.
-//   - THE RECORDS THOSE CALLS READ, of no use without them: the Sockaddrs and their raw forms, IPMreq, IPv6Mreq, Linger, Rusage (os.ProcessState has its two times).
+//   - A POINTER INTO A PROGRAM'S MEMORY, or to a C record the system keeps: Windows' calls over *uint16 and *byte. BytePtrFromString is, as BytePtrFromStringOf, whose bytes are Go's own.
+//   - THE RAW FORMS OF AN ADDRESS, RawSockaddr, RawSockaddrAny, RawSockaddrInet4, RawSockaddrInet6 and RawSockaddrUnix: the C records a Sockaddr is written to and
+//     read from. Only a call over an unsafe.Pointer takes one, and none here answers one.
+//   - WHAT IS OVER ANOTHER HANDLE THE PROGRAM OWNS: Open, Socket, Pipe, the Tokens, the certificates' stores, the registry's keys. os and net have owners for them.
 //   - THE LOADED DLLS and their procedures, called at an address with numbers no one can check, and NewCallback.
-//   - ForkLock, which a program of Unix that forks by itself holds.
 //   - the untyped constants Windows alone has, which those calls take.
 module go/syscall {
     use result
@@ -33,6 +40,18 @@ module go/syscall {
     pub set Conn = host "syscall.Conn"
     pub set Timespec = host "syscall.Timespec"
     pub set Timeval = host "syscall.Timeval"
+    pub set ProcAttr = host "*syscall.ProcAttr"
+    pub set Rusage = host "*syscall.Rusage"
+    pub set Sockaddr = host "syscall.Sockaddr"
+    pub set SockaddrInet4 = host "*syscall.SockaddrInet4"
+    pub set SockaddrInet6 = host "*syscall.SockaddrInet6"
+    pub set SockaddrUnix = host "*syscall.SockaddrUnix"
+    pub set Linger = host "syscall.Linger"
+    pub set IPMreq = host "syscall.IPMreq"
+    pub set IPv6Mreq = host "syscall.IPv6Mreq"
+    axiom SockaddrInet4 ⊆ Sockaddr
+    axiom SockaddrInet6 ⊆ Sockaddr
+    axiom SockaddrUnix ⊆ Sockaddr
 
     // a system's number as its error, and the number, each Go's conversion
     pub fn ErrnoOf(n ∈ 0..2^32-1) (Errno) pure { host expr "syscall.Errno(${n})" import "syscall" }
@@ -243,6 +262,9 @@ module go/syscall {
     // s and a NUL; an error where s has one
     pub fn ByteSliceFromString(s ∈ bytestring) (r ∈ result.Result(Array(0..255), error)) pure ensure r ↦ _ { host expr "syscall.ByteSliceFromString(${s})" import "syscall" }
 
+    // the first of the same bytes, which go.at reads and a program goes no further from
+    pub fn BytePtrFromStringOf(s ∈ bytestring) (result.Result(go.Ref(go.Uint8), error)) pure { host expr "syscall.BytePtrFromString(${s})" import "syscall" }
+
     // A TIME AS THE SYSTEM HOLDS IT, seconds and what is over, in nanoseconds or, a Timeval, microseconds: NsecToTimeval rounds to one, toward
     // zero on Windows and up on Unix. Utimes and UtimesNano take two, when the file was last read and when written
     pub fn NsecToTimespec(nsec ∈ -2^63..2^63-1) (Timespec) pure { host expr "syscall.NsecToTimespec(int64(${nsec}))" import "syscall" }
@@ -256,6 +278,29 @@ module go/syscall {
     // Go's descriptor is a Handle here, Windows' type: on another system it is an int, and this pair is not built
     pub fn SetsockoptInt(fd ∈ go.Uintptr, level ∈ 0..2^31-1, opt ∈ 0..2^31-1, value ∈ -2^31..2^31-1) (result.Result((), error)) { host expr "syscall.SetsockoptInt(syscall.Handle(${fd}), ${level}, ${opt}, ${value})" import "syscall" }
     pub fn GetsockoptInt(fd ∈ go.Uintptr, level ∈ 0..2^31-1, opt ∈ 0..2^31-1) (result.Result(Word, error)) { host expr "syscall.GetsockoptInt(syscall.Handle(${fd}), ${level}, ${opt})" import "syscall" }
+
+    // the options whose value is a record
+    pub fn SetsockoptLinger(fd ∈ go.Uintptr, level ∈ 0..2^31-1, opt ∈ 0..2^31-1, l ∈ Linger) (result.Result((), error)) {
+        host expr "func(l syscall.Linger) error { return syscall.SetsockoptLinger(syscall.Handle(${fd}), ${level}, ${opt}, &l) }(${l})" import "syscall"
+    }
+    pub fn SetsockoptIPMreq(fd ∈ go.Uintptr, level ∈ 0..2^31-1, opt ∈ 0..2^31-1, mreq ∈ IPMreq) (result.Result((), error)) {
+        host expr "func(m syscall.IPMreq) error { return syscall.SetsockoptIPMreq(syscall.Handle(${fd}), ${level}, ${opt}, &m) }(${mreq})" import "syscall"
+    }
+    pub fn SetsockoptIPv6Mreq(fd ∈ go.Uintptr, level ∈ 0..2^31-1, opt ∈ 0..2^31-1, mreq ∈ IPv6Mreq) (result.Result((), error)) {
+        host expr "func(m syscall.IPv6Mreq) error { return syscall.SetsockoptIPv6Mreq(syscall.Handle(${fd}), ${level}, ${opt}, &m) }(${mreq})" import "syscall"
+    }
+    // the address of the descriptor's own end, and of the other; the address a socket that has none is to have
+    pub fn Getsockname(fd ∈ go.Uintptr) (result.Result(Sockaddr, error)) { host expr "syscall.Getsockname(syscall.Handle(${fd}))" import "syscall" }
+    pub fn Getpeername(fd ∈ go.Uintptr) (result.Result(Sockaddr, error)) { host expr "syscall.Getpeername(syscall.Handle(${fd}))" import "syscall" }
+    pub fn Bind(fd ∈ go.Uintptr, sa ∈ Sockaddr) (result.Result((), error)) { host expr "syscall.Bind(syscall.Handle(${fd}), ${sa})" import "syscall" }
+
+    // argv0 run with argv, whose first is the name it is told; pid and handle are 0 where there is an error, and attr has the three standard files or it is EINVAL
+    pub fn StartProcess(argv0 ∈ bytestring, argv ∈ Array(bytestring), attr ∈ ProcAttr) (pid ∈ Word, handle ∈ go.Uintptr, r ∈ result.Result((), error))
+            ensure argv' == argv && argv' ↦ _ {
+        host expr "syscall.StartProcess(${argv0}, ${argv}, ${attr})" import "syscall"
+    }
+    pub fn CloseHandle(handle ∈ go.Uintptr) (result.Result((), error)) { host expr "syscall.CloseHandle(syscall.Handle(${handle}))" import "syscall" }
+    pub fn ForkLockVar() (`go/sync`.RWMutex) pure { host expr "&syscall.ForkLock" import "syscall" }
 
     // whether this program makes no socket of IPv6
     pub fn SocketDisableIPv6() (Bool) { host expr "syscall.SocketDisableIPv6" import "syscall" }
@@ -309,6 +354,58 @@ module go/syscall {
         pub fn Control(self ∈ RawConn, f ∈ fn(fd ∈ go.Uintptr) () calls 0..1) (result.Result((), error)) ensure f' ↦ _ { host expr "${self}.Control(${f})" }
         pub fn Read(self ∈ RawConn, f ∈ fn(fd ∈ go.Uintptr) (done ∈ Bool)) (result.Result((), error)) ensure f' ↦ _ { host expr "${self}.Read(${f})" }
         pub fn Write(self ∈ RawConn, f ∈ fn(fd ∈ go.Uintptr) (done ∈ Bool)) (result.Result((), error)) ensure f' ↦ _ { host expr "${self}.Write(${f})" }
+    }
+    // zero has no file: SetFiles gives the three, 0 one that is not there. The tables are kept, and read when a process is begun
+    module ProcAttr {
+        pub fn zero() (`go/syscall`.ProcAttr) { host expr "new(syscall.ProcAttr)" import "syscall" }
+        pub fn SetDir(self ∈ `go/syscall`.ProcAttr, v ∈ bytestring) (`go/syscall`.ProcAttr) { host stmt "${self}.Dir = ${v}" }
+        pub fn SetEnv(self ∈ `go/syscall`.ProcAttr, v ∈ Array(bytestring)) (`go/syscall`.ProcAttr) ensure v' == v { host stmt "${self}.Env = ${v}" }
+        pub fn SetFiles(self ∈ `go/syscall`.ProcAttr, v ∈ Array(go.Uintptr)) (`go/syscall`.ProcAttr) ensure v' == v { host stmt "${self}.Files = ${v}" }
+        pub fn SetSys(self ∈ `go/syscall`.ProcAttr, v ∈ `go/syscall`.SysProcAttr) (`go/syscall`.ProcAttr) { host stmt "${self}.Sys = ${v}" }
+    }
+    // when it began and ended, in nanoseconds of Unix's clock, and how long it ran in the system and in itself, nanoseconds too
+    module Rusage {
+        pub fn CreationTime(self ∈ Rusage) (-2^63..2^63-1) pure { host expr "${self}.CreationTime.Nanoseconds()" }
+        pub fn ExitTime(self ∈ Rusage) (-2^63..2^63-1) pure { host expr "${self}.ExitTime.Nanoseconds()" }
+        pub fn KernelTime(self ∈ Rusage) (-2^63..2^63-1) pure { host expr "func(t syscall.Filetime) int64 { return (int64(t.HighDateTime)<<32 + int64(t.LowDateTime)) * 100 }(${self}.KernelTime)" import "syscall" }
+        pub fn UserTime(self ∈ Rusage) (-2^63..2^63-1) pure { host expr "func(t syscall.Filetime) int64 { return (int64(t.HighDateTime)<<32 + int64(t.LowDateTime)) * 100 }(${self}.UserTime)" import "syscall" }
+    }
+    module SockaddrInet4 {
+        pub fn Of(addr ∈ Array(0..255), port ∈ 0..65535) (`go/syscall`.SockaddrInet4) where len(addr) == 4 ensure addr' == addr && addr' ↦ _ {
+            host expr "&syscall.SockaddrInet4{Port: ${port}, Addr: [4]byte(${addr})}" import "syscall"
+        }
+        pub fn Port(self ∈ `go/syscall`.SockaddrInet4) (Word) pure { host expr "${self}.Port" }
+        pub fn Addr(self ∈ `go/syscall`.SockaddrInet4) (r ∈ Array(0..255)) pure ensure len(r) == 4 && r ↦ _ { host expr "func(a [4]byte) []byte { return a[:] }(${self}.Addr)" }
+    }
+    module SockaddrInet6 {
+        pub fn Of(addr ∈ Array(0..255), port ∈ 0..65535, zone ∈ 0..2^32-1) (`go/syscall`.SockaddrInet6) where len(addr) == 16 ensure addr' == addr && addr' ↦ _ {
+            host expr "&syscall.SockaddrInet6{Port: ${port}, ZoneId: uint32(${zone}), Addr: [16]byte(${addr})}" import "syscall"
+        }
+        pub fn Port(self ∈ `go/syscall`.SockaddrInet6) (Word) pure { host expr "${self}.Port" }
+        pub fn ZoneId(self ∈ `go/syscall`.SockaddrInet6) (0..2^32-1) pure { host expr "${self}.ZoneId" }
+        pub fn Addr(self ∈ `go/syscall`.SockaddrInet6) (r ∈ Array(0..255)) pure ensure len(r) == 16 && r ↦ _ { host expr "func(a [16]byte) []byte { return a[:] }(${self}.Addr)" }
+    }
+    module SockaddrUnix {
+        pub fn Of(name ∈ bytestring) (`go/syscall`.SockaddrUnix) { host expr "&syscall.SockaddrUnix{Name: ${name}}" import "syscall" }
+        pub fn Name(self ∈ `go/syscall`.SockaddrUnix) (bytestring) pure { host expr "${self}.Name" }
+    }
+    // whether a close waits for what is not sent, and for how many seconds
+    module Linger {
+        pub fn Of(onoff ∈ 0..1, linger ∈ 0..65535) (`go/syscall`.Linger) pure { host expr "syscall.Linger{Onoff: int32(${onoff}), Linger: int32(${linger})}" import "syscall" }
+        pub fn Onoff(self ∈ `go/syscall`.Linger) (int32) pure { host expr "${self}.Onoff" }
+        pub fn Linger(self ∈ `go/syscall`.Linger) (int32) pure { host expr "${self}.Linger" }
+    }
+    // the group, and the interface it is joined at: an address of its own, or, for IPv6, its number
+    module IPMreq {
+        pub fn Of(multiaddr ∈ Array(0..255), at ∈ Array(0..255)) (`go/syscall`.IPMreq) where len(multiaddr) == 4 && len(at) == 4
+                ensure multiaddr' == multiaddr && multiaddr' ↦ _ && at' == at && at' ↦ _ {
+            host expr "syscall.IPMreq{Multiaddr: [4]byte(${multiaddr}), Interface: [4]byte(${at})}" import "syscall"
+        }
+    }
+    module IPv6Mreq {
+        pub fn Of(multiaddr ∈ Array(0..255), at ∈ 0..2^32-1) (`go/syscall`.IPv6Mreq) where len(multiaddr) == 16 ensure multiaddr' == multiaddr && multiaddr' ↦ _ {
+            host expr "syscall.IPv6Mreq{Multiaddr: [16]byte(${multiaddr}), Interface: uint32(${at})}" import "syscall"
+        }
     }
     // Windows' fields: a program that sets one is Tier 2, as any of this package is
     module SysProcAttr {

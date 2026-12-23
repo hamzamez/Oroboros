@@ -6,6 +6,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"sort"
 	"strings"
 	"testing"
@@ -78,6 +79,9 @@ func filesDebugExempt(pkg string) map[string]string {
 			out[mod+".zero"] = filesANew
 		} else if strings.HasPrefix(l, "        pub fn Val(self ∈ `go/debug/dwarf`.Entry,") {
 			out[mod+".Val"] = filesOverAny
+			out[mod+".IntVal"] = "Val at the one type of its box that is an integer"
+		} else if strings.HasPrefix(l, "        pub fn FilesOf(self ∈ `go/debug/dwarf`.LineReader)") {
+			out["go/debug/dwarf/LineFiles"], out[mod+".FilesOf"] = "the package's own table, as a set", "Files, the table as a set of its own, since an entry of it may be nil"
 		}
 	}
 	return out
@@ -128,7 +132,7 @@ func init() {
 			"go/debug/dwarf/BoolType", "go/debug/dwarf/CharType", "go/debug/dwarf/Class", "go/debug/dwarf/CommonType", "go/debug/dwarf/ComplexType",
 			"go/debug/dwarf/Data", "go/debug/dwarf/DecodeError", "go/debug/dwarf/DotDotDotType", "go/debug/dwarf/Entry", "go/debug/dwarf/EnumType",
 			"go/debug/dwarf/EnumValue", "go/debug/dwarf/Field", "go/debug/dwarf/FloatType", "go/debug/dwarf/FuncType", "go/debug/dwarf/IntType",
-			"go/debug/dwarf/LineEntry", "go/debug/dwarf/LineFile", "go/debug/dwarf/LineReader", "go/debug/dwarf/PtrType", "go/debug/dwarf/QualType",
+			"go/debug/dwarf/LineEntry", "go/debug/dwarf/LineFile", "go/debug/dwarf/LineFiles", "go/debug/dwarf/LineReader", "go/debug/dwarf/PtrType", "go/debug/dwarf/QualType",
 			"go/debug/dwarf/Reader", "go/debug/dwarf/StructField", "go/debug/dwarf/StructType", "go/debug/dwarf/Tag", "go/debug/dwarf/TypedefType",
 			"go/debug/dwarf/UcharType", "go/debug/dwarf/UintType", "go/debug/dwarf/UnspecifiedType", "go/debug/dwarf/UnsupportedType",
 			"go/debug/dwarf/VoidType",
@@ -151,8 +155,21 @@ func init() {
 	filesExempts(ex, "go/syscall", "a conversion between an Errno or a Signal and its integer, which has no name", "ErrnoOf", "ErrnoInt", "SignalOf", "SignalInt")
 	filesExempts(ex, "go/syscall", "a platform's constant, which the survey does not generate",
 		strings.Fields("E2BIG EACCES EADDRINUSE EADDRNOTAVAIL EAGAIN EBADF EBUSY ECANCELED ECONNABORTED ECONNREFUSED ECONNRESET EEXIST EFBIG EHOSTUNREACH EINTR EINVAL EIO EISDIR EMFILE ENAMETOOLONG ENETUNREACH ENOMEM ENOSPC ENOSYS ENOTDIR ENOTEMPTY ENOTSUP EPERM EPIPE ERANGE EROFS ETIMEDOUT EWOULDBLOCK EXDEV SIGBUS")...)
+	filesExempts(ex, "go/syscall", "over the handle or the descriptor Go names with a type of each system's", "SetsockoptLinger", "SetsockoptIPMreq", "SetsockoptIPv6Mreq", "Getsockname",
+		"Getpeername", "Bind", "CloseHandle")
+	filesExempts(ex, "go/syscall", "a package VARIABLE, by its address", "ForkLockVar")
+	filesExempts(ex, "go/syscall", "a pointer to a byte, as go.Ref", "BytePtrFromStringOf")
+	filesExempts(ex, "go/syscall", "a function whose answer has a handle, which the survey does not generate: TestSyscallsRecordsAreGos calls it", "StartProcess")
+	ex["go/syscall/Rusage"] = "one system's times, which the survey, of what is Go's on every system, has none of: TestSyscallsRecordsAreGos calls them"
+	records := []string{"go/syscall/Rusage"}
+	for r, names := range map[string]string{"ProcAttr": "zero SetDir SetEnv SetFiles SetSys", "SockaddrInet4": "Of Port Addr",
+		"SockaddrInet6": "Of Port ZoneId Addr", "SockaddrUnix": "Of Name", "Linger": "Of Onoff Linger", "IPMreq": "Of", "IPv6Mreq": "Of"} {
+		records = append(records, "go/syscall/"+r)
+		filesExempts(ex, "go/syscall/"+r, "a record's literal or its field, which the survey does not generate: TestSyscallsRecordsAreGos calls them", strings.Fields(names)...)
+	}
+	slices.Sort(records)
 	handDeclared = append(handDeclared, handEntry{"go", "targets/go", "syscall.oro",
-		[]string{"go/syscall", "go/syscall/Errno", "go/syscall/Signal", "go/syscall/WaitStatus", "go/syscall/SysProcAttr"}, nil, true, ex, []string{"go/syscall/Conn"}, nil})
+		append([]string{"go/syscall", "go/syscall/Errno", "go/syscall/Signal", "go/syscall/WaitStatus", "go/syscall/SysProcAttr"}, records...), nil, true, ex, []string{"go/syscall/Conn"}, nil})
 }
 
 // EVERY TEMPLATE IS GO'S. The check against the host compares a declaration's sets with Go's signature, and a program compiles the templates

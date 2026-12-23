@@ -6,6 +6,8 @@
 // that is no File does not hold.
 module go/go/printer {
     use result
+    // GO'S NAMED INTEGERS, each its kind's whole range, since a program of Go's may make any number one: the constants here are among them
+    pub set Mode = 0..2^64-1
     pub set Config = host "*printer.Config"
     pub set CommentedNode = host "*printer.CommentedNode"
 

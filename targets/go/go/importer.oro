@@ -5,12 +5,20 @@
 // data, "source" by checking the package's source, "gccgo" from that compiler's, and none for any other name, or for "gccgo" where
 // there is no gccgo to run.
 //
-// WHAT IS NOT DECLARED: Lookup, a function the importer keeps and calls at each Import (a callback the host keeps, spec/callbacks.md §9).
-// ForCompiler and For are declared at no lookup, which the documentation calls deprecated and "source" requires.
+// LOOKUP is a function the importer keeps: "it is called to obtain a reader for accessing export data for an imported package each time the
+// resulting importer needs to resolve an import path", and closed when it was read. Nothing says on which goroutine or one at a time, so it is
+// not `ordered` (ADR 0267). FORGCWITH is ForCompiler at "gc" and a lookup, "only invoked with canonical import paths". It is its own function because
+// ForCompiler panics of a lookup with "source", and a domain that says so of a text is not decided of a literal: `"gc" != "source"` "does not follow
+// here" (golib3-tools-2026-12-23). ForCompiler and For are at no lookup, the default way to a package.
 module go/go/importer {
+    use result
+    pub set Lookup = fn(path ∈ bytestring) (result.Result(`go/io`.ReadCloser, error))
     pub fn Default() (`go/go/types`.Importer) { host expr "importer.Default()" import "go/importer" }
     pub fn For(compiler ∈ bytestring) (Option(`go/go/types`.Importer)) { host expr "importer.For(${compiler}, nil)" import "go/importer" }
     pub fn ForCompiler(fset ∈ `go/go/token`.FileSet, compiler ∈ bytestring) (Option(`go/go/types`.Importer)) {
         host expr "importer.ForCompiler(${fset}, ${compiler}, nil)" import "go/importer"
+    }
+    pub fn ForGcWith(fset ∈ `go/go/token`.FileSet, lookup ∈ Lookup) (`go/go/types`.Importer) {
+        host expr "importer.ForCompiler(${fset}, \"gc\", ${lookup})" import "go/importer"
     }
 }

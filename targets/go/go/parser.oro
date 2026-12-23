@@ -14,6 +14,8 @@
 // GO'S src IS OF ANY TYPE, and nil says to read the file: ParseFile and ParseExprFrom are declared on a source that is given, a text, a
 // `go.bytes` table or an io.Reader (anything else is the error "invalid source"), and ParsePath is ParseFile at nil.
 module go/go/parser {
+    // GO'S NAMED INTEGERS, each its kind's whole range, since a program of Go's may make any number one: the constants here are among them
+    pub set Mode = 0..2^64-1
     // package name → package
     pub set Packages = host "map[string]*ast.Package"
 

@@ -21,13 +21,23 @@
 // two Distinct…, Unbound, and Named.Takes. A size's domain is a recursion over the type, so Sizeof, Alignof and Offsetsof are partial
 // functions, 'none where Go panics. `NewTypeName` at no type, which NewNamed, NewAlias and NewTypeParam complete, is the two at once, Declare….
 //
-// WHAT IS NOT DECLARED. RelativeTo, which answers a function: a program writes the one it means at the call, `fn(p) { Package.Path(p) }`.
-// An Importer of the program's own, whose method the host would call. NewSignatureType at a receiver's type parameters.
+// A QUALIFIER is a function of a package. Go's RELATIVETO answers one, RelativeTo : P → (P → S), and here it is that function of the two, P × P → S, which
+// says the same: `fn(p) { types.RelativeTo(pkg, p) }`.
+//
+// WHAT IS NOT DECLARED. Under Go's own names, five that the language or the target has: Array, Map and Tuple are ArrayType, MapType and TupleType
+// here, the kinds Bool and String BoolKind and StringKind. An Importer of the program's own, whose method the host would call. NewSignatureType at a receiver's type parameters.
 //
 // CONFIG.ERROR is a function the struct keeps: each error is given to it as it is found, and the check goes on, where it stops at the first without one (ADR 0267).
 // The document says nothing of the goroutine, so it is not `ordered`. CheckAll is it at the function that makes a list.
 module go/go/types {
     use result
+    // GO'S NAMED INTEGERS, each its kind's whole range, since a program of Go's may make any number one: the constants here are among them
+    pub set BasicInfo = -2^63..2^63-1
+    pub set BasicKind = -2^63..2^63-1
+    pub set ChanDir = -2^63..2^63-1
+    pub set ImportMode = -2^63..2^63-1
+    pub set SelectionKind = -2^63..2^63-1
+    pub set VarKind = 0..255
     pub set Type = host "types.Type"
     pub set Object = host "types.Object"
     pub set Importer = host "types.Importer"
@@ -192,6 +202,8 @@ module go/go/types {
     pub fn LookupSelection(T ∈ Type, addressable ∈ Bool, pkg ∈ Option(Package), name ∈ bytestring) (Option(Selection)) pure { host expr "func(t types.Type, a bool, p *types.Package, n string) (*types.Selection, bool) { s, ok := types.LookupSelection(t, a, p, n); return &s, ok }(${T}, ${addressable}, ${pkg}, ${name})" import "go/types" comma_ok }
     pub fn NewMethodSet(T ∈ Type) (MethodSet) pure { host expr "types.NewMethodSet(${T})" import "go/types" }
     // ------------------------------------------------------------ written
+    // how other is written in a text about pkg: "" of pkg itself, and else its path
+    pub fn RelativeTo(pkg ∈ Package, other ∈ Package) (bytestring) pure { host expr "types.RelativeTo(${pkg})(${other})" import "go/types" }
     pub fn TypeString(typ ∈ Type, qf ∈ Qualifier) (bytestring) pure ensure qf' ↦ _ { host expr "types.TypeString(${typ}, ${qf})" import "go/types" }
     pub fn ObjectString(obj ∈ Object, qf ∈ Qualifier) (bytestring) pure ensure qf' ↦ _ { host expr "types.ObjectString(${obj}, ${qf})" import "go/types" }
     pub fn SelectionString(s ∈ Selection, qf ∈ Qualifier) (bytestring) pure ensure qf' ↦ _ { host expr "types.SelectionString(${s}, ${qf})" import "go/types" }

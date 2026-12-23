@@ -14,10 +14,13 @@
 // each call; a Set writes one field. The variable itself is read by Import and ImportDir of the package.
 //
 // THE FILES ARE A FUNCTION TOO: a Context keeps the operations on paths it is to use, nil for the operating system's, and Import, ImportDir, MatchFile and SrcDirs ask them, on the
-// caller's goroutine; that two are never at once is said nowhere, so none is `ordered` (ADR 0267).
+// caller's goroutine; that two are never at once is said nowhere, so none is `ordered` (ADR 0267). With ReadDir and OpenFile a package is read of files that are in no folder.
 //
-// WHAT IS NOT DECLARED: Context's HasSubdir, ReadDir and OpenFile, whose functions answer two values, where a λ answers one. They are nil, which means the operating system's.
+// `Default`, the package's variable, is DefaultContext() here, a copy.
 module go/go/build {
+    use result
+    // Go's named integer, a set of the four flags below
+    pub set ImportMode = 0..2^64-1
     // a folder's package, its context, and what is wrong with a folder
     pub set Context = host "*build.Context"
     pub set Package = host "*build.Package"
@@ -47,6 +50,7 @@ module go/go/build {
     pub fn ArchChar(goarch ∈ bytestring) (bytestring × Option(error)) pure { host expr "build.ArchChar(${goarch})" import "go/build" }
 
     module Context {
+        use result
         pub fn GOARCH(self ∈ Context) (bytestring) pure { host expr "${self}.GOARCH" }
         pub fn GOOS(self ∈ Context) (bytestring) pure { host expr "${self}.GOOS" }
         pub fn GOROOT(self ∈ Context) (bytestring) pure { host expr "${self}.GOROOT" }
@@ -79,6 +83,13 @@ module go/go/build {
         pub fn SetSplitPathList(self ∈ Context, f ∈ SplitFunc) (Context) { host stmt "${self}.SplitPathList = ${f}" }
         pub fn SetIsAbsPath(self ∈ Context, f ∈ PathFunc) (Context) { host stmt "${self}.IsAbsPath = ${f}" }
         pub fn SetIsDir(self ∈ Context, f ∈ PathFunc) (Context) { host stmt "${self}.IsDir = ${f}" }
+        // the way from root down to dir, written with /, and whether there is one; a folder's files in the order of their names; a file to read, closed when it was
+        pub set SubdirFunc = fn(root ∈ bytestring, dir ∈ bytestring) (rel ∈ bytestring, ok ∈ Bool)
+        pub set ReadDirFunc = fn(dir ∈ bytestring) (result.Result(Array(`go/io/fs`.FileInfo), error))
+        pub set OpenFunc = fn(path ∈ bytestring) (result.Result(`go/io`.ReadCloser, error))
+        pub fn SetHasSubdir(self ∈ Context, f ∈ SubdirFunc) (Context) { host stmt "${self}.HasSubdir = ${f}" }
+        pub fn SetReadDir(self ∈ Context, f ∈ ReadDirFunc) (Context) { host stmt "${self}.ReadDir = ${f}" }
+        pub fn SetOpenFile(self ∈ Context, f ∈ OpenFunc) (Context) { host stmt "${self}.OpenFile = ${f}" }
         pub fn Import(self ∈ Context, path ∈ bytestring, srcDir ∈ bytestring, mode ∈ 0..15) (p ∈ Package, e ∈ Option(error)) ensure p ↦ _ {
             host expr "${self}.Import(${path}, ${srcDir}, build.ImportMode(${mode}))" import "go/build"
         }

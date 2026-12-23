@@ -18,6 +18,8 @@
 // NARROWED: a shift is by at most 2^20 and a ^'s size at most 2^16 bits, past which Go asks for the memory of the number and may die.
 // FLOAT32VAL answers the float32 as the float64 it is.
 module go/go/constant {
+    // GO'S NAMED INTEGERS, each its kind's whole range, since a program of Go's may make any number one: the constants here are among them
+    pub set Kind = -2^63..2^63-1
     pub set Value = host "constant.Value"
     repr Value niche host expr "%s == nil"
 

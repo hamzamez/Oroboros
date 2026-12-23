@@ -70,13 +70,6 @@ A quantifier with several binders (ADR 0145).
 refused: "a quantifier ranges over a set"
 export fn f(t ∈ Array(0..9)) (Int) where ∀ i, j ∈ 0..len(t) - 1 : t[i] <= t[j] { 1 }
 
-## set-of-another-module go
-A module's set named from another, `m.T` (ADR 0063's algebra of sorts; ADR 0021's manifest types).
-refused: "is the algebra of sorts'"
-module m { pub set T = 0..4 }
-use m
-export fn f(n ∈ m.T) (Int) { n }
-
 ## variant-at-an-entry-point go
 A variant as an entry point's parameter (ADR 0165).
 refused: "as a parameter it is not built"
@@ -129,12 +122,6 @@ A mode on an anonymous λ's parameter (ADR 0158).
 refused: "on an anonymous λ's parameter x"
 export fn f(n ∈ 0..9) (Int) { g = fn(x ∈ 0..9 inout) () { x := 3 }; var c := 1; g(c); c }
 
-## payload-of-two-parts go
-A constructor's payload of several parts.
-refused: "\",\" where \")\" was expected"
-set S = 'point(Int, Int) ∪ 'no
-export fn f(n ∈ 0..9) (Int) { s = if n > 3 { S.'point(n, 2) } else { S.'no }; case s { 'point(a, b) -> a + b; 'no -> 0 } }
-
 ## label-as-data go
 A label as data, a function on a static set of labels.
 refused: "is no constructor of a set in scope"
@@ -158,7 +145,7 @@ export fn f(c ∈ Bool) (Int) { var m := map(2); m[c] := 1; len(m) }
 
 ## map-by-pair go
 A map keyed by a pair.
-refused: "a tuple of 2 is several values where one is wanted"
+refused: "a map's key is an integer or a string, and this one is of (Int, Int)"
 export fn f(n ∈ 0..9) (Int) { var m := map(2); m[(n, 1)] := 1; len(m) }
 
 ## rational-in-a-table go

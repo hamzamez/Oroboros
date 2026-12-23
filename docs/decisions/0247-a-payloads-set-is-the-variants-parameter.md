@@ -33,7 +33,7 @@ compiles, and `I`'s membership is tag(y) = call ⇒ payload(y) ∈ 0..5. The ref
 4. **The claim is ADR 0228's**: owed where a value is claimed in I, a parameter, a result or a binder's set, and known in a `case`
    arm. A constructor alone owes nothing; `'call(9)` is a value of the generic variant, refused where it is said to be in I.
 5. **A message names the program's set**: the reader's instance, a name no program can write, is shown as I.
-6. **Refused, saying the form that works**: a `pub` variant (a set definition is not named from another module, typevalues.md §10),
+6. (Lifted by [0271](0271-a-constructors-arguments-are-one-product-and-a-modules-set-is-its-definition.md).) **Refused, saying the form that works**: a `pub` variant (a set definition is not named from another module, typevalues.md §10),
    and a variant with parameters of its own (its payloads' sets become its parameters too: `set R(T, S) = …`).
 
 ## Why not

@@ -88,7 +88,7 @@ func (e *ev) ofKind(v Val, ty, where string) {
 					s = core.UnitType
 				}
 				if len(w.vs) == len(vr.slots)+1 && len(vr.of[j]) > 0 {
-					e.ofKind(w.vs[j+1], s, where+"'"+vr.of[j][0].name)
+					e.ofKind(w.vs[j+1], s, where+", '"+vr.of[j][0].name)
 				}
 			}
 			return
@@ -98,6 +98,8 @@ func (e *ev) ofKind(v Val, ty, where string) {
 				e.ofKind(w.vs[i], c, fmt.Sprintf("%s.%d", where, i+1))
 			}
 			return
+		} else if cs != nil && !PlantTwoKindsTogether {
+			e.refuse("%s: %s is of %d values, but %s is required here, of %d", where, e.nameOf(v), len(w.vs), core.ShowSet(ty), len(cs))
 		}
 	case rec:
 		if ls, ts := core.RecordFields(ty); core.IsRecord(ty) {

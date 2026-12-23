@@ -58,6 +58,10 @@ NAME.member         a member, by the alias
 - **A name with a dot is always an import's**, and one without is this module's, a binder's, or the language's.
 - **An alias is one module's.** Two paths bound to one alias are refused.
 - **`pub` marks a member of the interface, and the default is private.** Naming another module's private member is refused, saying so.
+- **A `pub` set is its definition wherever it is named** ([ADR 0271](../decisions/0271-a-constructors-arguments-are-one-product-and-a-modules-set-is-its-definition.md)):
+  after `pub set Point = record { x ∈ Int, y ∈ Int }` in m, `m.Point` is that record's set. What the definition names is m's, and its imports', whatever the importer
+  calls by the same alias.
+- **A block's definitions end with it**: a block `module m { … }` sees its file's sets and constants, its own shadow them, and neither is a name after its `}`.
 - **A tag is qualified as a name is**, `result.'ok`.
 
 ### 3.1 A host module's path is the host's own

@@ -291,7 +291,8 @@ A module's own and the language's are written bare, and an imported module's thr
 
 Inside the program nothing asks for them: `'some(3)` is of `Option(Int)` by its payload. A header says them, `(Option(Int))`, whole: `Option` alone is refused, and so is
 the wrong number. A payload written as a set of its own, `'call(0..5)`, is a parameter the reader gives the variant and applies at that set
-(ADR 0247, sums.md §2).
+(ADR 0247, sums.md §2). **Of several arguments, a constructor is of their product**: `'at(Int, Int)` is `'at((Int, Int))`, declared, made and matched, `'at(x, y)` naming
+the pair's two parts ([ADR 0271](../decisions/0271-a-constructors-arguments-are-one-product-and-a-modules-set-is-its-definition.md)).
 
 #### 5.5.4 A variant's parameter
 
@@ -359,6 +360,4 @@ In the core a variant's declaration is `variant`, and a tuple `tuple`; no progra
 ## 11. Not built
 
 - A variant as an entry point's parameter.
-- A constructor of several arguments, `'at(Int, Int)`: its payload is the pair, `'at((Int, Int))`.
-- A payload of several parts in a `pub` variant.
 - `Array(())`, `Map(K, ())`: refused by name, the length and the keys saying as much.

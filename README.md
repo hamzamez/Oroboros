@@ -167,8 +167,8 @@ one may die and the others go on; and a program says nothing of threads, sizes o
 ([ADR 0270](docs/decisions/0270-the-world-is-processes-and-a-death-loses-what-it-held.md)).
 
 1. **What a message holds**, each of use without processes. A constructor carries a pair, a record or a table
-   ([payloadparts](gauntlet/results/payloadparts-2026-12-23.md)); left, one of several arguments, and a set that names itself through
-   an address.
+   ([payloadparts](gauntlet/results/payloadparts-2026-12-23.md)), written `'say(from, text)`, of sets named from any module
+   ([consargs](gauntlet/results/consargs-2026-12-23.md)); left, a set that names itself through an address.
 2. **Three programs on paper** ([concurrency-programs](docs/concurrency-programs.md)): a chat, a supervised pipeline, a server given
    more than it can do. Written; what they ask for is to be decided.
 3. **What is not known, measured by hand** against Go, Erlang and [Tokio](gauntlet/results/conc-tokio-2026-12-23.md).

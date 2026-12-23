@@ -50,7 +50,8 @@ nothing to carry, so an enumeration needs nothing more.
 module's is written with its module, `result.'ok`. Its arguments are sets: `set Maybe(T) = 'just(T) ∪ 'nothing`, used as `Maybe(Int)`
 ([typevalues.md](typevalues.md)). `Option(T) = 'some(T) ∪ 'none` is the language's.
 
-**A payload may be any set** ([ADR 0247](../decisions/0247-a-payloads-set-is-the-variants-parameter.md)). A variant is a polynomial
+**A payload may be any set** ([ADR 0247](../decisions/0247-a-payloads-set-is-the-variants-parameter.md)), and of several arguments
+it is their product, `'c(a, b)` = `'c((a, b))` ([ADR 0271](../decisions/0271-a-constructors-arguments-are-one-product-and-a-modules-set-is-its-definition.md)). A variant is a polynomial
 functor, and a payload written as a set of its own, a range or a separation, is that functor applied to it: the reader writes
 
 ```oro
@@ -167,8 +168,7 @@ Each answer is the compiler's, asked 2026-12-12.
 | `set U = 'a(Int) ∪ Int` | *""Int" where a tag was expected in a set of tags"*: `∪` of sets that share values is no coproduct, and no host can say which |
 | `'x` in two variants of one module | *"x is defined twice — sum B declares a variant of that name"* |
 | `'x` twice in one | *"variant A: x is declared twice"* |
-| `pub set P = 'a(0..9) ∪ …` | *"a payload of a set of its own makes P a set definition … write the variant's parameters"* |
-| `set Q(T) = 'a(T) ∪ 'b(0..9)` | *"a variant with parameters of its own takes its payloads' sets as parameters too"* |
+| `'a(1, 2, 3)` of `'a(Int, Int)` | *"a value is of 3 values, but Int × Int is required here, of 2"* |
 | another variant's value at a `case` | *"two variants are two sets, whatever their shapes"* |
 | a variant at an entry point's parameter | *"as a parameter it is not built. Inside the program a definition may take one"* |
 | a relevant value as a statement | *"the result of g is a value of a relevant type, and it is discarded: use it, or discard it with ignore(…)"* |

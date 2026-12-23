@@ -1060,8 +1060,11 @@ func (e *ev) ofOneSort(as []Val, said string) {
 		if !e.twoSets(as[0], b) {
 			continue
 		}
-		i := strings.LastIndex(said, " and ")
-		panic(refusal{fmt.Sprintf("%s 1 is %s%s %d %s (data.md: a table is a function [0, n) → S)", said, is(as[0]), said[i:], k+2, is(b)), true, false, 0})
+		i, why := strings.LastIndex(said, " and "), "data.md: a table is a function [0, n) → S"
+		if strings.HasPrefix(said, "a map") { // it cited the table's (the book's finding 351)
+			why = "maps.md: a map is a finite function, its keys of one set and its values of one"
+		}
+		panic(refusal{fmt.Sprintf("%s 1 is %s%s %d %s (%s)", said, is(as[0]), said[i:], k+2, is(b), why), true, false, 0})
 	}
 }
 

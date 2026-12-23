@@ -186,7 +186,7 @@ generated from the form.
   `p.l := e` writes a cell's component in program order. A claim on a record is a claim on each
   component. Erased into the tuple of its components in ascending label order (`core/record.go`,
   `recerase.go`); a record goes wherever a tuple goes, and into a map's value and an export's
-  parameter. Not built: a constructor of several arguments (`'at((Int, Int))` is), a table of records written as a list
+  parameter. `'at(a, b)` is `'at((a, b))` (ADR 0271). Not built: a table of records written as a list
   and read at an unknown index. **A set may not mention itself**, a record as a variant.
 
 A range means three things, kept apart:

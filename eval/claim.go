@@ -207,6 +207,10 @@ func (e *ev) answersKind(def string, sig *core.Sig, as []Val, v Val) {
 		return
 	}
 	v = e.withLent(def, sig, as, v)
+	its := core.ShowName(def) + "'s"
+	if def == e.entryOf { // the message opens with its name
+		its = "its"
+	}
 	said := sig.Results
 	if len(sig.Whole) > 0 { // a variant's results are its tag and its slots, and what it is said to be is here
 		said = sig.Whole
@@ -219,16 +223,16 @@ func (e *ev) answersKind(def string, sig *core.Sig, as []Val, v Val) {
 		for i, s := range sets {
 			sets[i] = core.ShowSet(s)
 		}
-		e.refuse("%s's header says it answers %s, and its body answers nothing, ()", core.ShowName(def), strings.Join(sets, " × "))
+		e.refuse("%s header says it answers %s, and its body answers nothing, ()", its, strings.Join(sets, " × "))
 	}
 	if len(said) == 1 {
-		e.ofKind(v, said[0], core.ShowName(def)+"'s answer")
+		e.ofKind(v, said[0], its+" answer")
 	} else if vs, ok := e.read(v).(tup); ok && len(said) > 1 && len(vs.vs) == len(said) {
 		for i, x := range vs.vs {
-			e.ofKind(x, said[i], fmt.Sprintf("%s's answer %d", core.ShowName(def), i+1))
+			e.ofKind(x, said[i], fmt.Sprintf("%s answer %d", its, i+1))
 		}
 	} else if len(sig.Results) <= 1 && sig.Result != core.UnitType {
-		e.ofKind(v, sig.Result, core.ShowName(def)+"'s answer")
+		e.ofKind(v, sig.Result, its+" answer")
 	}
 }
 

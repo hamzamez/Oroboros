@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"github.com/hamzamez/oroboros/tally"
+	"maps"
 	"math/big"
 	"os"
 	"path/filepath"
@@ -54,6 +55,14 @@ type parser struct {
 	toks   []token
 	i      int
 	parens []bool // the open brackets: true for ( and [, where a line break is a space
+
+	// a module read for the sets it gives (importSets): the modules being read so, each import's alias there and the name for its path, and those names' paths
+	inside        map[string]bool
+	alias, hidden map[string]string
+
+	blocks *has // whether the file has a module block, nil until asked
+
+	own map[string]bool // the sets this scope defines, a file or a block of it
 
 	sets    map[string]string // a set's J name → its name in the abstract syntax (Result → result)
 	folded  map[Expr]*big.Int
@@ -220,6 +229,11 @@ func readProgram(im *Imports, src, module, dir, root string) (read []Decl, err e
 		markLine(d, line)
 		decls = append(decls, d)
 	}
+	for _, a := range slices.Sorted(maps.Keys(p.hidden)) {
+		u := &UseDecl{Path: p.hidden[a], As: a, At: p.nextAt()}
+		markLine(u, 1)
+		decls = append(decls, u)
+	}
 	decls = append(decls, items...)
 	return decls, nil
 }
@@ -230,19 +244,18 @@ func (p *parser) nextAt() int { p.at++; return p.at }
 // imported library.
 func (p *parser) registerSets(src, dir, root string) {
 	toks := p.toks
+	p.setAt = definedAt(outsideBlocks(toks))
 	for i := 0; i+1 < len(toks); i++ {
 		if toks[i].kind == tIdent && toks[i].text == "set" && toks[i+1].kind == tIdent && declStart(toks, i) && isVariantAt(toks, i+2) {
 			p.sets[toks[i+1].text] = unsetName(toks[i+1].text)
-		} else if toks[i].kind == tIdent && toks[i].text == "set" && i+2 < len(toks) && toks[i+1].kind == tIdent && toks[i+2].text == "=" && declStart(toks, i) {
-			if p.setAt == nil {
-				p.setAt = map[string]int{}
-			}
-			p.setAt[toks[i+1].text] = toks[i].line
 		}
 		if toks[i].kind == tIdent && toks[i].text == "use" && toks[i].nl {
 			path, alias := "", ""
 			j := i + 1
 			for ; j < len(toks) && (toks[j].kind == tIdent || toks[j].text == "/") && !(j > i+1 && toks[j].nl); j++ {
+				if j > i+1 && toks[j].kind == tIdent && toks[j-1].kind == tIdent && !PlantAliasReadAsPath {
+					break // `use PATH as a`: a name after a name is no part of the path
+				}
 				path += toks[j].text
 			}
 			if j+1 < len(toks) && toks[j].text == "as" && !toks[j].nl {
@@ -251,21 +264,77 @@ func (p *parser) registerSets(src, dir, root string) {
 			if alias == "" {
 				alias = path[strings.LastIndex(path, "/")+1:]
 			}
+			by := alias // what its names are written by here: the alias, or in a module read for its sets (inside) a name for its path (pathAlias)
+			if p.inside != nil && !PlantCarriedSetCaptured {
+				by = p.pathAlias(path)
+				p.alias[alias] = by
+			}
 			for _, name := range p.imports.variants(path, dir, root) {
-				p.sets[Spell(alias)+"."+name] = alias + "." + unsetName(name)
+				p.sets[Spell(alias)+"."+name] = by + "." + unsetName(name)
 			}
 			if !PlantSetFnsUnimported {
-				p.importSetFns(path, alias, dir, root)
+				p.importSets(path, alias, by, dir, root)
 			}
 		}
 	}
 }
 
+// definedAt is the line each set definition of toks is on.
+func definedAt(toks []token) map[string]int {
+	at := map[string]int{}
+	for i := 0; i+2 < len(toks); i++ {
+		if toks[i].kind == tIdent && toks[i].text == "set" && toks[i+1].kind == tIdent && toks[i+2].text == "=" && !isVariantAt(toks, i+2) && declStart(toks, i) {
+			at[toks[i+1].text] = toks[i].line
+		}
+	}
+	return at
+}
+
+// A BLOCK IS A MODULE, SO WHAT IT DEFINES ENDS WITH IT (ADR 0064, 0271): inside, the file's sets and constants are in scope and its own shadow them; after it, neither its
+// sets nor its constants are, and another block defines its own. They were left to the rest of the file, `0..cap` reading a constant of a module it never named.
+// scope is that of the module whose text begins at toks[i], and answers its end. PlantBlockLeavesItsSets.
+func (p *parser) scope(i int) func() {
+	if PlantBlockLeavesItsSets {
+		return func() {}
+	}
+	defs, fns, consts, at, named, own := p.setDefs, p.setFns, p.consts, p.setAt, p.namedAt, p.own
+	p.setDefs, p.setFns, p.consts = maps.Clone(defs), maps.Clone(fns), maps.Clone(consts)
+	p.namedAt, p.own, p.setAt = nil, nil, maps.Clone(at)
+	if end, _ := blockAt(p.toks, i); end > 0 {
+		if p.setAt == nil {
+			p.setAt = map[string]int{}
+		}
+		for _, v := range importedVariants(p.toks[i:end]) { // the block's variant, which an enclosing scope's definition of the name gives way to
+			delete(p.setAt, v)
+		}
+		maps.Copy(p.setAt, definedAt(p.toks[i:end]))
+	}
+	return func() { p.setDefs, p.setFns, p.consts, p.setAt, p.namedAt, p.own = defs, fns, consts, at, named, own }
+}
+
+// defineSet is the scope's one definition of the set jn, which an enclosing scope's gives way to.
+func (p *parser) defineSet(jn string) error {
+	if p.own[jn] {
+		return p.errorf("set %s is defined twice", jn)
+	}
+	if p.own == nil {
+		p.own = map[string]bool{}
+	}
+	p.own[jn] = true
+	delete(p.setDefs, jn)
+	delete(p.setFns, jn)
+	return nil
+}
+
+// PlantBlockLeavesItsSets leaves a block's sets and constants to the rest of its file, as before (TestABlocksDefinitionsEndWithIt).
+var PlantBlockLeavesItsSets bool
+
 // declStart reports whether toks[i] begins a declaration: it begins a line, or
-// it follows the markers that begin one, `pub` and `export` (ADR 0078).
+// it follows the markers that begin one, `pub` and `export` (ADR 0078), or a
+// block's `{` or a `;`, as in `module m { pub set T = 0..4 }`.
 func declStart(toks []token, i int) bool {
 	for j := i; j >= 0; j-- {
-		if toks[j].nl || j == 0 {
+		if toks[j].nl || j == 0 || toks[j-1].kind == tSym && (toks[j-1].text == "{" || toks[j-1].text == "}" || toks[j-1].text == ";") {
 			return true
 		}
 		if k := toks[j-1]; k.kind != tIdent || (k.text != "pub" && k.text != "export") {
@@ -319,6 +388,7 @@ type importedFile struct {
 	variants []string
 	// notations are the names its `pub notation` lines declare (ADR 0251), read from its text, before and apart from its tokens
 	notations []string
+	has       *has // nil until asked
 }
 
 // NewImports is an empty memo for one load.
@@ -587,6 +657,7 @@ func (p *parser) itemUnlined() ([]Decl, map[string][]string, error) {
 		}
 		return []Decl{u}, nil, nil
 	case p.is("module"):
+		begins := p.i
 		p.next()
 		path := p.path()
 		if err := p.expect("{"); err != nil {
@@ -604,7 +675,9 @@ func (p *parser) itemUnlined() ([]Decl, map[string][]string, error) {
 			enclosing = p.mods[n-1]
 		}
 		p.mods = append(p.mods, path)
+		leave := p.scope(begins)
 		inner, names, err := p.items()
+		leave()
 		p.mods = p.mods[:len(p.mods)-1]
 		if err != nil {
 			return nil, nil, err
@@ -651,12 +724,11 @@ func (p *parser) itemUnlined() ([]Decl, map[string][]string, error) {
 		jtok := p.next()
 		jn := jtok.text
 		p.next()
-		if pub || export {
-			return nil, nil, p.errorf("set %s is a definition unfolded where its module uses it; naming "+
-				"it from another module is the algebra of sorts' (spec/typevalues.md §10), not built", jn)
+		if export || pub && PlantSetFnsUnimported {
+			return nil, nil, p.errorf("set %s is a definition unfolded where it is used, and is no entry point", jn)
 		}
-		if _, dup := p.setDefs[jn]; dup {
-			return nil, nil, p.errorf("set %s is defined twice", jn)
+		if err := p.defineSet(jn); err != nil {
+			return nil, nil, err
 		}
 		e, err := p.expr()
 		if err != nil {
@@ -687,7 +759,7 @@ func (p *parser) itemUnlined() ([]Decl, map[string][]string, error) {
 		// fn F(x̄) (subsets(any)) { e }, an abbreviation over its parameters,
 		// unfolded at each application, F(ā) = e[ā/x̄], as `set Head = S` is
 		// unfolded where it is named (Padoa: a definition is eliminable). A
-		// `pub` one is named from a module that uses this one (importSetFns).
+		// `pub` one is named from a module that uses this one (importSets).
 		if export {
 			return nil, nil, p.errorf("a set-valued function is unfolded where it is used, and is no entry point")
 		}
@@ -695,11 +767,8 @@ func (p *parser) itemUnlined() ([]Decl, map[string][]string, error) {
 		if err != nil {
 			return nil, nil, err
 		}
-		if _, dup := p.setFns[jn]; dup {
-			return nil, nil, p.errorf("set %s is defined twice", jn)
-		}
-		if _, dup := p.setDefs[jn]; dup {
-			return nil, nil, p.errorf("set %s is defined twice", jn)
+		if err := p.defineSet(jn); err != nil {
+			return nil, nil, err
 		}
 		if p.setFns == nil {
 			p.setFns = map[string]setFn{}
@@ -714,6 +783,10 @@ func (p *parser) itemUnlined() ([]Decl, map[string][]string, error) {
 			p.defining = p.peek().text
 		}
 		jn := p.defining
+		if !p.own[jn] { // an enclosing scope's of the name gives way
+			delete(p.setDefs, jn)
+			delete(p.setFns, jn)
+		}
 		v, err := p.variant()
 		p.defining = ""
 		if err != nil {
@@ -1160,6 +1233,16 @@ func (p *parser) variant() (*VariantDecl, error) {
 			if err != nil {
 				return nil, err
 			}
+			if p.is(",") && !PlantTagOfOneArgument {
+				parts := []Expr{s} // 'c(S, T) is 'c((S, T)), as 'c(a, b) is 'c((a, b))
+				for p.accept(",") {
+					if s, err = p.expr(); err != nil {
+						return nil, err
+					}
+					parts = append(parts, s)
+				}
+				s = &Apply{Fn: &Var{Name: "tuple"}, Args: parts}
+			}
 			it.Payload = p.toSet(s, "")
 			if holdsSep(it.Payload) && PlantPayloadSetRefused { // as before the shorthand: a separation refused here (ADR 0228 item 4)
 				return nil, p.errorf("a constructor's payload is a set with no claim of its own, and '%s's holds a separation, set { x ∈ S : φ }: make "+
@@ -1231,28 +1314,52 @@ func (p *parser) liftPayloads(v *VariantDecl, named bool) error {
 	}
 	jn := v.Name
 	switch {
-	case named:
+	case named && PlantSetFnsUnimported:
 		return p.errorf("set %s: a payload of a set of its own makes %s a set definition, an instance of a variant the reader writes, and a "+
 			"set definition is not named from another module (spec/typevalues.md §10): write the variant's parameters, "+
 			"`pub set R(T) = '%s(T) ∪ …`, and R(the set) where it is claimed", jn, jn, Spell(v.Items[0].Ctor))
-	case len(v.Params) > 0:
+	case len(v.Params) > 0 && PlantTagOfOneArgument:
 		return p.errorf("set %s: a variant with parameters of its own takes its payloads' sets as parameters too: `set %s(%s, T) = …(T) …`, "+
 			"and the set written at its instance", jn, jn, strings.Join(v.Params, ", "))
 	}
-	if _, dup := p.setDefs[jn]; dup {
-		return p.errorf("set %s is defined twice", jn)
+	if err := p.defineSet(jn); err != nil {
+		return err
+	}
+	generic := v.Name + "#sets"
+	v.Name = generic
+	own := v.Params
+	// OF ITS OWN PARAMETERS the generic variant keeps those a payload still names, and N(T̄) is its instance at them and at the sets written, a set-valued function:
+	// `set M(T) = 'one(T) ∪ 'two(T, T)` is M#sets(T, P) = 'one(T) ∪ 'two(P), and M(T) = M#sets(T, T × T)
+	v.Params = nil
+	var given []Expr
+	for _, t := range own {
+		for _, it := range v.Items {
+			if x, ok := it.Payload.(*Var); ok && x.Name == t {
+				v.Params, given = append(v.Params, t), append(given, &Var{Name: t})
+				break
+			}
+		}
 	}
 	for _, a := range args {
 		v.Params = append(v.Params, param[p.showSet(a)])
 	}
-	generic := v.Name + "#sets"
-	v.Name = generic
+	args = append(given, args...)
+	if len(own) > 0 {
+		if p.setFns == nil {
+			p.setFns = map[string]setFn{}
+		}
+		p.setFns[jn] = setFn{params: own, body: &Apply{Fn: &Var{Name: generic}, Args: args}}
+		return nil
+	}
 	if p.setDefs == nil {
 		p.setDefs = map[string]Expr{}
 	}
 	p.setDefs[jn] = &Apply{Fn: &Var{Name: generic}, Args: args}
 	return nil
 }
+
+// PlantTagOfOneArgument leaves a constructor of several arguments refused, as before (TestAConstructorOfSeveralArgumentsIsOfTheirProduct).
+var PlantTagOfOneArgument bool
 
 // PlantPayloadPartsRefused refuses a payload of several parts, as before payloadparts-2026-12-23 (TestAPayloadOfSeveralPartsIsTheVariantsParameter).
 var PlantPayloadPartsRefused bool
@@ -1439,40 +1546,234 @@ func (p *parser) setFnDecl() (string, setFn, error) {
 	return jn, setFn{params: params, body: e}, nil
 }
 
-// importSetFns registers the set-valued functions a module that this one uses
-// marks `pub`, under the import's alias, `order.Preorder` (preorder-research
-// §3.3): each read by setFnDecl from the module's own source in J, found as
-// importedVariants finds it. Its body is unfolded where it is applied, so it
-// may name only its parameters and the language's sets and operators.
-func (p *parser) importSetFns(path, alias, dir, root string) {
-	for _, file := range p.imports.importFiles(path, dir, root) {
-		f := p.imports.file(file)
-		if !f.present {
+// importSets registers what the sets a used module marks `pub` are, under the import's alias: a set-valued function, `order.Preorder` (preorder-research §3.3), a set
+// defined as another, and a variant whose payloads are sets of their own (ADR 0247), each an abbreviation the importer unfolds as its module does (Padoa: a definition is
+// eliminable). The module's set declarations are read in their order from its own source, found as importedVariants finds it, and what a body names of the module, a
+// variant or a constant, is that module's: `m.Msg#sets`, `m.cap`. A NAME IT IMPORTS IS ITS IMPORT'S, WHATEVER THE IMPORTER CALLS BY THAT ALIAS: `n.Q` in the body is written by
+// a name for n's path no program can write (pathAlias), an import added to the importer's, so an importer's own `n` never captures it. PlantCarriedSetCaptured.
+func (p *parser) importSets(path, alias, by, dir, root string) {
+	if p.inside[path] {
+		return // modules that use each other, which loading refuses
+	}
+	toks, dir := p.moduleText(path, dir, root)
+	if len(toks) == 0 {
+		return
+	}
+	sub := &parser{toks: toks, sets: map[string]string{"Option": "option"}, folded: map[Expr]*big.Int{}, indexed: map[Expr]bool{}, imports: p.imports,
+		inside: map[string]bool{path: true}, alias: map[string]string{}, hidden: map[string]string{}}
+	for q := range p.inside {
+		sub.inside[q] = true
+	}
+	if !p.target {
+		sub.registerSets("", dir, p.imports.Root(dir))
+	}
+	its := map[string]bool{} // what a body may name of the module
+	for _, n := range importedVariants(toks) {
+		sub.sets[n] = unsetName(n)
+		its[unsetName(n)] = true
+	}
+	var pubs []string
+	for i := 0; i+3 < len(toks); i++ {
+		if toks[i].kind == tIdent && toks[i+1].text == "=" && toks[i+1].kind == tSym && declStart(toks, i) && !p.target {
+			its[toks[i].text] = true
+			sub.i = i + 2
+			if e, err := sub.expr(); err == nil { // a range's end is a number where the program is read: the constant's, read in its module
+				sub.constant(toks[i].text, e)
+			}
+		}
+		if toks[i].kind != tIdent || toks[i].text != "set" || toks[i+1].kind != tIdent || !declStart(toks, i) {
 			continue
 		}
-		if f.lexErr != nil {
-			return
+		jn := toks[i+1].text
+		if p.target && (toks[i+2].text != "(" || isVariantAt(toks, i+2)) { // a target's file: `set Color = host "…"` declares a host's type, and its loader names it (emit)
+			continue
 		}
-		toks := f.toks
-		sub := &parser{toks: toks, sets: map[string]string{"Option": "option"}, folded: map[Expr]*big.Int{},
-			indexed: map[Expr]bool{}}
-		for i := 0; i+3 < len(toks); i++ {
-			if toks[i].kind == tIdent && toks[i].text == "pub" && toks[i+1].text == "set" && toks[i+2].kind == tIdent &&
-				toks[i+3].text == "(" && declStart(toks, i) && !isVariantAt(toks, i+3) {
-				sub.i = i + 1
-				name, fn, err := sub.setFnDecl()
-				if err != nil {
-					continue
-				}
+		sub.i = i
+		switch {
+		case isVariantAt(toks, i+2):
+			sub.next()
+			v, err := sub.variant()
+			if err != nil || sub.liftPayloads(v, false) != nil {
+				continue
+			}
+			its[v.Name] = true
+		case toks[i+2].text == "(":
+			_, fn, err := sub.setFnDecl()
+			if err != nil {
+				continue
+			}
+			if sub.setFns == nil {
+				sub.setFns = map[string]setFn{}
+			}
+			sub.setFns[jn] = fn
+		case toks[i+2].text == "=":
+			sub.i = i + 3
+			e, err := sub.expr()
+			if err != nil {
+				continue
+			}
+			if sub.setDefs == nil {
+				sub.setDefs = map[string]Expr{}
+			}
+			sub.setDefs[jn] = sub.set(e)
+		}
+		if i > 0 && toks[i-1].text == "pub" {
+			pubs = append(pubs, jn)
+		}
+	}
+	of := func(e Expr, params []string) (Expr, bool) {
+		m := map[string]Expr{}
+		for n := range its {
+			if !slices.Contains(params, n) {
+				m[n] = &Var{Name: by + "." + n}
+			}
+		}
+		for i := 0; i+2 < len(toks); i++ {
+			if a := sub.alias[toks[i].text]; a != "" && toks[i+1].text == "." {
+				n := "." + Unspell(toks[i+2].text)
+				m[toks[i].text+n] = &Var{Name: a + n}
+			}
+		}
+		return substExpr(e, m)
+	}
+	for a, q := range sub.hidden {
+		if p.hidden == nil {
+			p.hidden = map[string]string{}
+		}
+		p.hidden[a] = q
+	}
+	for _, jn := range pubs {
+		at := alias + "." + Unspell(jn)
+		if fn, ok := sub.setFns[jn]; ok {
+			if fn.body, ok = of(sub.set(fn.body), fn.params); ok {
 				if p.setFns == nil {
 					p.setFns = map[string]setFn{}
 				}
-				p.setFns[alias+"."+Unspell(name)] = fn
+				p.setFns[at] = fn
+			}
+		} else if d, ok := sub.setDefs[jn]; ok {
+			if d, ok = of(d, nil); ok {
+				if p.setDefs == nil {
+					p.setDefs = map[string]Expr{}
+				}
+				p.setDefs[at] = d
 			}
 		}
-		return
 	}
 }
+
+// moduleText is the tokens of the module path names and the directory its imports are found from: a block of this file, `module path { … }`, a file outside its
+// blocks, or a block of its parent's file (ADR 0166). None where it is not found or does not lex.
+func (p *parser) moduleText(path, dir, root string) ([]token, string) {
+	if p.blocks == nil {
+		p.blocks = &has{blocks: holdsBlock(p.toks)}
+	}
+	if p.blocks.blocks {
+		if b := moduleBlock(p.toks, path); b != nil {
+			return b, dir
+		}
+	}
+	for _, file := range p.imports.importFiles(path, dir, root) {
+		if f := p.imports.file(file); f.present { // none where it does not lex
+			if f.has == nil {
+				f.has = &has{blocks: holdsBlock(f.toks), sets: importableSets(f.toks, false), fns: importableSets(f.toks, true)}
+			}
+			switch {
+			case p.target && !f.has.fns || !f.has.sets:
+				return nil, dir
+			case f.has.blocks:
+				return outsideBlocks(f.toks), filepath.Dir(file)
+			}
+			return f.toks, filepath.Dir(file)
+		}
+	}
+	if i := strings.LastIndex(path, "/"); i > 0 {
+		for _, file := range p.imports.importFiles(path[:i], dir, root) {
+			if f := p.imports.file(file); f.present {
+				return moduleBlock(f.toks, path[i+1:]), filepath.Dir(file)
+			}
+		}
+	}
+	return nil, dir
+}
+
+// has is what a file's text holds that an import looks for: blocks, sets it marks `pub`, and set-valued functions among those, asked once a file.
+type has struct{ blocks, sets, fns bool }
+
+func holdsBlock(toks []token) bool {
+	return slices.ContainsFunc(toks, func(t token) bool { return t.kind == tIdent && t.text == "module" })
+}
+
+func importableSets(toks []token, fns bool) bool {
+	for i := 1; i+2 < len(toks); i++ {
+		if toks[i].kind == tIdent && toks[i].text == "set" && toks[i-1].text == "pub" && toks[i+1].kind == tIdent && (!fns || toks[i+2].text == "(") {
+			return true
+		}
+	}
+	return false
+}
+
+// blockAt is the end of the module block that begins at toks[i], `module X {` to its `}`, and X; 0 where none begins there.
+func blockAt(toks []token, i int) (end int, name string) {
+	if toks[i].kind != tIdent || toks[i].text != "module" || !declStart(toks, i) {
+		return 0, ""
+	}
+	depth := 0
+	for j := i + 1; j < len(toks); j++ {
+		switch t := toks[j]; {
+		case t.kind == tSym && t.text == "{":
+			depth++
+		case t.kind == tSym && t.text == "}":
+			if depth--; depth == 0 {
+				return j + 1, name
+			}
+		case depth == 0:
+			name += t.text
+		}
+	}
+	return 0, ""
+}
+
+// moduleBlock is the text of the block of toks named name, and outsideBlocks what is in no block.
+func moduleBlock(toks []token, name string) []token {
+	for i := range toks {
+		if end, x := blockAt(toks, i); end > 0 && x == name {
+			at := i
+			for toks[at].kind != tSym || toks[at].text != "{" {
+				at++
+			}
+			return append(slices.Clone(toks[at+1:end-1]), toks[len(toks)-1])
+		}
+	}
+	return nil
+}
+
+func outsideBlocks(toks []token) []token {
+	var out []token
+	from := 0
+	for i := 0; i < len(toks); i++ {
+		if end, _ := blockAt(toks, i); end > 0 {
+			out, from, i = append(out, toks[from:i]...), end, end-1
+		}
+	}
+	if from == 0 {
+		return toks
+	}
+	return append(out, toks[from:]...)
+}
+
+// pathAlias is the alias path is imported by where a set carried from another module names it: `#` begins no name a program writes.
+func (p *parser) pathAlias(path string) string {
+	a := "#" + strings.ReplaceAll(path, ".", "#")
+	p.hidden[a] = path
+	return a
+}
+
+// PlantCarriedSetCaptured leaves a carried set's names of its module's imports by their aliases there, which the importer's own may be (TestAModulesSetIsNamedFromAnother).
+var PlantCarriedSetCaptured bool
+
+// PlantAliasReadAsPath reads `use m as q` as an import of `masq`, so none of m's sets is known by q, as before (TestAModulesSetIsNamedFromAnother).
+var PlantAliasReadAsPath bool
 
 // setFn is a set-valued function's parameters and body, as written.
 type setFn struct {
@@ -2365,6 +2666,11 @@ func (p *parser) postfix(e Expr) (Expr, error) {
 				}
 				e = &Apply{Fn: &Var{Name: RoundScopeName}, Args: []Expr{args[0], x}}
 				continue
+			}
+			// A CONSTRUCTOR OF SEVERAL ARGUMENTS IS OF THEIR PRODUCT, 'c(a, b) = 'c((a, b)): an injection takes one value, and the product's is the one pair of
+			// a and b. A pattern is read as an expression first, so 'c(x, y) takes the pair apart (consargs-2026-12-23). PlantTagOfOneArgument.
+			if c, ok := e.(*Var); ok && c.Tag && len(args) > 1 && !PlantTagOfOneArgument {
+				args = []Expr{&Apply{Fn: &Var{Name: "tuple"}, Args: args}}
 			}
 			e = &Apply{Fn: e, Args: args}
 		case p.is("["):

@@ -112,6 +112,9 @@ func (e *ev) ofItsVariant(v Val, ty, where string) {
 	case absent:
 	case tup:
 		if s := w.variantOf(e); s != "" && s != head {
+			if e.nameOf(v) == e.armSaid(w) { // a value written, whose name is what it is of
+				e.refuse("%s is %s, but %s is required here", where, e.armSaid(w), core.ShowSet(ty))
+			}
 			e.refuse("%s: %s is %s, but %s is required here", where, e.nameOf(v), e.armSaid(w), core.ShowSet(ty))
 		}
 	default:
@@ -129,7 +132,12 @@ func (e *ev) keyKind(k Val) {
 	switch s := strings.TrimSuffix(e.oneKind(e.read(k)), "?"); s {
 	case "", "int", "string":
 	default:
-		e.refuse("a map's keys are of Int or of String (maps.md), and %s is %s", e.nameOf(k), e.armSaid(k))
+		if e.nameOf(k) == e.armSaid(k) {
+			e.refuse("a map's key is an integer or a string, and this one is of %s: a lookup needs a dictionary whose equality is the key's on every target, built for the "+
+				"two alone (maps.md §2, ADR 0189)", e.armSaid(k))
+		}
+		e.refuse("a map's key is an integer or a string, and %s is %s: a lookup needs a dictionary whose equality is the key's on every target, built for the two alone "+
+			"(maps.md §2, ADR 0189)", e.nameOf(k), e.armSaid(k))
 	}
 }
 

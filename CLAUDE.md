@@ -101,6 +101,7 @@ Read these before planning anything in their area. A document stays here until e
 | [modular-research.md](docs/modular-research.md): a definition decided once under its triple, a caller by the triple, the body opened where that is not enough | hamza, not yet | §4's items 2 to 5 |
 | [kept-research.md](docs/kept-research.md): a function the host keeps is run later on the program's thread, or elsewhere; a cell lent to steps is a process, a lock where it only answers | hamza, not yet | §9 |
 | [concurrency-research.md](docs/concurrency-research.md): a process is a Mealy machine, a crash an effect, a supervisor its handler | ADR 0081 | all of it |
+| [messages-research.md](docs/messages-research.md): its surface, Erlang's model with messages first: `start`, `send`, `receive`, an inbox a parameter, a reply an address used once | hamza, in part (its §1) | all of it |
 | [flexibility-research.md](docs/flexibility-research.md): Hanson and Sussman's flexibility moved to the static level: combinators with closure, codecs as pairs with a law, implementations chosen by proof, the compiler's facts as propagators with support | hamza, 2026-12-18, for guidance | §10: the propagator network, the library's rules, the leads |
 
 **Before changing one thing**, read what its soundness rests on: the logic, [logic-research.md](docs/logic-research.md) §3–4 and [sorted-research.md](docs/sorted-research.md); what a set means,

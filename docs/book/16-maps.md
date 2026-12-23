@@ -108,6 +108,76 @@ believed, a web form with a field named `constructor`, a map that grew because s
 it. Go's two-result form and Python's `get` are the honest versions, and both are optional. Here
 the two-answer form is the only one there is.
 
+### Keys of one kind, values of one kind
+
+A map's keys are integers or they are strings. One map does not have both:
+
+<!-- file docs/book/code/state/no-key-kinds.oro -->
+```oro
+use io
+
+export fn main() {
+    var m := map(8)
+    m[1] := 10
+    m["two"] := 20
+    io.print_int(len(m))
+}
+```
+
+<!-- gen go docs/book/code/state/no-key-kinds.oro -->
+```
+oro: main, line 6: a key is String, and every key of this map is in Int
+```
+
+The first store made it a map of integer keys, and the second is refused where it stands. A
+lookup is asked the same question, so `m["one"]` in that program has the same refusal: a
+string is not a key that might be missing from a map of integers, it is a key the map cannot
+have. JavaScript is the cautionary tale. An object used as a map turns every key into a
+string, so `m[1]` and `m["1"]` are one entry, and a program that kept an account under the
+number and a note under the text has kept one of the two.
+
+The values are of one kind too:
+
+<!-- file docs/book/code/state/no-value-kinds.oro -->
+```oro
+use io
+
+export fn main() {
+    m = map { 1 : "one", 2 : 2 }
+    io.print_int(len(m))
+}
+```
+
+<!-- gen go docs/book/code/state/no-value-kinds.oro -->
+```
+oro: main, line 4: a map's values are of one sort, and the value of its row 1 is a String and the value of its row 2 an integer (data.md: a table is a function [0, n) → S)
+```
+
+Whoever looks a key up gets `'some(v)` and must know what `v` is without knowing which key
+it was. (A *sort* is the compiler's word for a kind of value: integer, string, truth value.
+The rows are counted from 1, as written.)
+
+A function that takes a map says both kinds in its header, `Map(String, Int)`, and a call is
+held to it:
+
+<!-- file docs/book/code/state/no-map-claim.oro -->
+```oro
+use io
+
+fn count(m ∈ Map(String, Int)) (Int) { len(m) }
+
+export fn main() {
+    var m := map(8)
+    m[1] := 10
+    io.print_int(count(m))
+}
+```
+
+<!-- gen go docs/book/code/state/no-map-claim.oro -->
+```
+oro: main, line 8: count's m: m is Map(Int, Int), but Map(String, Int) is required here
+```
+
 <!-- file docs/book/code/state/lookup.oro -->
 ```oro
 export fn lookup(k ∈ 0..1000) (Int) {
@@ -290,10 +360,10 @@ export fn main() {
 
 <!-- gen go docs/book/code/state/no-full.oro -->
 ```
-oro: main, line 5: a map's capacity requires len(m) < 2, which does not follow
+oro: main, line 7: a map's capacity requires len(m) < 2, which does not follow
 ```
 
-Before each
+Line 7 is the third store. Before each
 store the compiler must know that there is room: that the map holds fewer keys than its
 capacity. It counts. An empty map has none, and a store adds at most one: at most, because
 storing to a key already present adds nothing. After two stores there may be two, and two
@@ -828,8 +898,22 @@ What maps do not do today, plainly:
 - **Keys are integers and strings.** A key needs `==`, which every first-order value has, and on
   every host a dictionary that decides by it, which is built for those two. A pair, a record or
   a Boolean is no key yet.
+- **A header does not say a range for the keys** (below).
 - **A value is bounded by its loop, where the loop is.** Counted in one loop it needs no guard;
   a map handed to a function and stored into there is bounded by what that function says.
+
+The keys' range, as the compiler says it. A header claims a map's keys to be integers or to
+be strings, and no narrower:
+
+<!-- file docs/book/code/state/no-key-range.oro -->
+```oro
+export fn digits(m ∈ Map(0..9, Int)) (Int) { len(m) }
+```
+
+<!-- gen go docs/book/code/state/no-key-range.oro -->
+```
+oro: digits: its header's parameter m has its map's keys in 0..9, and a map's keys are claimed of Int or of String alone: that each is in a range is not built (maps.md). Write Map(Int, …)
+```
 
 ---
 
@@ -837,6 +921,8 @@ What maps do not do today, plainly:
 
 - **A map is a table with keys you choose, integers or strings.** `m[k] := v` stores, `m[k]`
   gives `'some(v)` or `'none`, `keys(m)` is the keys in ascending order, `len(m)` how many.
+- **One map, one kind of key and one kind of value.** A store or a lookup with another kind
+  of key is refused.
 - **A lookup that might miss says so.** There is no default value and no error at run time;
   the `case` on the answer is where the program says what a missing key means.
 - **`map { k : v, … }` is a map written out**, and `var m := map(c)` one you fill, in a scope,

@@ -1,0 +1,7 @@
+export fn preview(t ∈ Array(0..255), q ∈ 0..64) (Int) where len(t) <= 64 {
+    head = if q < len(t) { t[0:q] } else { t }
+    loop i = 0, s = 0 {
+        i < len(head) -> again(i + 1, s + head[i])
+        else -> s
+    }
+}

@@ -577,6 +577,83 @@ proven a digit.
 10
 ```
 
+### What a buffer is made of
+
+Both buffers so far were made of `0` and then held numbers. The value a buffer is made of says
+what it will hold. So a buffer of labels cannot begin as zeros:
+
+<!-- file docs/book/code/state/no-zeros.oro -->
+```oro
+export fn label(n ∈ 0..3) (String) {
+    var b := array { 0 : _ ∈ 0..3 }
+    b[n] := "here"
+    b[1]
+}
+```
+
+<!-- gen go docs/book/code/state/no-zeros.oro -->
+```
+oro: label, line 2: this table is made of 0, a number, and its elements are in String: make it of a value of that set
+```
+
+Ask what `label(0)` would answer. The store went to position 0, so position 1 still holds
+what the buffer was made of, the number 0, and the header promises a text. There is no text
+to give. Languages that fill fresh memory with "the zero of the type" answer the empty text
+here, and the program runs on with a value nobody wrote. This compiler answered that too,
+until it was caught doing so, by an example written for this page.
+
+The refusal says what to do: make the buffer of a value of the set it will hold.
+
+<!-- file docs/book/code/state/blanks.oro -->
+```oro
+use io
+use os
+
+fn label(n ∈ 0..3) (String) {
+    var b := array { "" : _ ∈ 0..3 }
+    b[n] := "here"
+    b[1]
+}
+
+export fn main() {
+    io.print_line("[" ++ label(len(os.Args()) % 4) ++ "]")
+    io.print_line("[" ++ label(2) ++ "]")
+}
+```
+
+<!-- run go docs/book/code/state/blanks.oro -->
+```
+[here]
+[]
+```
+
+<!-- run windows docs/book/code/state/blanks.oro -->
+```
+[here]
+[]
+```
+
+Now the empty text at position 1 is one the program wrote. The rule is the same for every
+kind: a buffer of flags is made of `false`, as §15.7's sieve will make its own, and a buffer
+of pairs of `(0, 0)`.
+
+And once made, a buffer holds one kind. A store of another is refused at the store:
+
+<!-- file docs/book/code/state/no-store-kind.oro -->
+```oro
+export fn total(n ∈ 0..3) (Int) {
+    var b := array { 0 : _ ∈ 0..3 }
+    b[n] := 7
+    b[1] := "seven"
+    b[0] + b[1]
+}
+```
+
+<!-- gen go docs/book/code/state/no-store-kind.oro -->
+```
+oro: total, line 4: the value stored is String, and every element of this table is in Int
+```
+
 ### A buffer filled from what is known
 
 Chapter 13 said that a loop whose every value is known is run while compiling. A loop that
@@ -1768,6 +1845,8 @@ which chapter 6 met: a thing that must be used exactly once.
   trips and not others.
 - **A `var` holding a table is a buffer**: `var b := array { 0 : _ ∈ 0..n-1 }`, then
   `b[i] := v`. Stores go into one block of memory, in place.
+- **A buffer is made of a value of what it will hold**: `0` for numbers, `""` for texts,
+  `false` for flags, `(0, 0)` for pairs. A store of another kind is refused.
 - **A rule gathers, a buffer scatters.** Use a buffer when the data decides where to write.
 - **A store's position must be inside the buffer**, proven as a read's is. One past the end
   is refused.

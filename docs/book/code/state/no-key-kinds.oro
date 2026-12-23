@@ -1,0 +1,8 @@
+use io
+
+export fn main() {
+    var m := map(8)
+    m[1] := 10
+    m["two"] := 20
+    io.print_int(len(m))
+}

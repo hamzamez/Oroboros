@@ -1,0 +1,1 @@
+export fn digits(m ∈ Map(0..9, Int)) (Int) { len(m) }

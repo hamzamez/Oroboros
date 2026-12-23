@@ -1,0 +1,24 @@
+use io
+
+fn has(t, x) {
+    loop s = t {
+        len(s) == 0 -> false
+        else -> {
+            m = len(s) / 2
+            case {
+                s[m] < x -> again(s[m + 1:])
+                s[m] > x -> again(s[0:m])
+                else -> true
+            }
+        }
+    }
+}
+
+fn say(found) { io.print_line(if found { "there" } else { "not there" }) }
+
+export fn main() {
+    primes = array { 2, 3, 5, 7, 11, 13, 17, 19, 23, 29 }
+    say(has(primes, 17))
+    say(has(primes, 18))
+    say(has(array { }, 5))
+}

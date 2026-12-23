@@ -140,6 +140,11 @@ words. A reader of the earlier chapters 15, 20 and 23 reads those three sections
 The same day a refusal decided after staging began to say its line (L199), `clamp, line 1: the body does not establish …` where it
 said `clamp: …`: 146 quoted refusals in 23 chapters gained it and nothing else of them changed. Chapter 0's fourth step and §2's
 reading of a refusal say that it opens with where it is; §15.6 writes a lent table handed back `(dst' ∈ S)`, with no mode.
+Later that day (L200) what a table or a map holds began to be asked, and a part of a table became a value a choice or a loop may
+carry. §11.1 refuses a choice between a pair and a number, and §11.12 two sets that carry each other; §14.8 has a part's own bounds
+and a part that is chosen, and §14.10 the binary search that goes on with the half, with what it is in Go; §15.3 says what a buffer
+is made of, a table made of `0` being of numbers; §16.1 says a map has one kind of key and one of value, and §16.6 that a header
+claims no range of its keys; §22.5's lock loop lost its `invariant` line, which the compiler now finds in the step's header.
 
 **The findings below name chapters and sections by the numbers of 2026-11-23**; the result
 documents and the ADRs keep the numbers of their day. Nothing specified and not built gets a
@@ -1673,7 +1678,8 @@ Rereading every chapter against the compiler of 2026-12-15 (`5dea4490`) found th
      bank's loop over `pay`, whose `where` is `s.a + s.b == 1000`, needs no `invariant`; the lock's loop over `step` is refused without the
      line, *step requires … which does not follow here … false at: i = 2*, though the candidate is `step`'s own `where`, written on both
      sides of its header. A question more than a defect: a callee's `where` that is also its `ensure` is a candidate worth trying whole.
-     §27.5 teaches the line as needed. Open.
+     §27.5 teaches the line as needed. **Fixed** (2026-12-23, L200): a claim not proven in a loop, of the loop's variables alone, is
+     tried whole as its invariant. §22.5's lock loop has no `invariant` line and says why none is needed.
 339. **An invariant that multiplies a loop's count by a number with a point reaches the verifier** (2026-12-21, chapter 9): over
      `loop i = 0, a = 1000.000`, whose step is `round(D(3, 0..10^4), a - 0.0056, 'down)`, the line `invariant 1000 - i * 0.02 <= a` gives
      *IR_P does not verify: f: W9: (mul …) with no mode in IR_P*. **Fixed** the same day: the operation takes the mode its fact proves. (`repro/finding-339/invariant-mul.oro`.)
@@ -1743,6 +1749,15 @@ Rereading every chapter against the compiler of 2026-12-15 (`5dea4490`) found th
      that and not of the refusal. **Fixed** (2026-12-23, `next` 85dec8c6): the editor builds unchanged. The small program of the
      repro is still refused, truly: its window procedure counts in a `var` with no bound.
      (`repro/finding-349/`; the sure repro is TinyRetroPad itself, d109f2b.)
+350. **A buffer made of `""` or of `(0, 0)` is filled by a loop the host already ran** (2026-12-23, §15.3): on Go,
+     `var b := array { "" : _ ∈ 0..3 }` is `make([]string, 4)` and then a loop storing `""` at each position, and one made of `(0, 0)`
+     two `make`s and a loop storing `byte(0)` into each; made of `0` or of `false` it is the `make` alone. Since a table made of `0`
+     is of numbers (L200), `""` and `(0, 0)` are what a program must write, so the form the compiler asks for is the one that pays.
+     A cost, no wrong answer; the other targets not looked at. §15.3 does not say that the buffer costs nothing. Open.
+     (`repro/finding-350/`.)
+351. **A map's refusal cites a table's definition** (2026-12-23, §16.1): `m = map { 1 : "one", 2 : 2 }` is refused, rightly, *a map's
+     values are of one sort, and the value of its row 1 is a String and the value of its row 2 an integer (data.md: a table is a
+     function [0, n) → S)*. The parenthesis is a table's, and a map is no function on [0, n). The chapter quotes it as it is. Open.
 
 A chapter is also allowed to teach something that is not about this language. Chapter 3's last
 section is Church encodings, because the compiler's own vector type turns out to be one; chapter

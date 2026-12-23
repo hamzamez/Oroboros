@@ -1,0 +1,9 @@
+use io
+
+fn count(m ∈ Map(String, Int)) (Int) { len(m) }
+
+export fn main() {
+    var m := map(8)
+    m[1] := 10
+    io.print_int(count(m))
+}

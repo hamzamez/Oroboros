@@ -374,7 +374,7 @@ Two things happened that the source does not show.
 total to be 1000. The loop never says it is. Chapter 18 §18.5 showed the compiler looking for a
 fact that holds at a loop's start and is kept by each trip; here the fact it needed was written on
 `pay`'s own header, on both sides, so it tried that and it held. You may write `invariant s.a +
-s.b == 1000` on the loop, and for a harder machine you will have to.
+s.b == 1000` on the loop, and where the fact a loop needs is on no header you will have to.
 
 **Account `b` is gone.** The Go has one number, `v6`, which is `a`. Nothing reads `b`, so nothing
 computes it. The invariant was used to prove the program and then, like every claim, it was erased.
@@ -482,9 +482,7 @@ fn name(pc ∈ Pc) (String) { case pc { 'idle -> "idle"; 'waiting -> "waiting"; 
 
 export fn main() {
     turns = array { 'a_moves, 'b_moves, 'a_moves, 'b_moves, 'a_moves, 'b_moves, 'b_moves }
-    loop i = 0, s = record { a : 'idle, b : 'idle, locked : false }
-        invariant !(s.a == 'critical && s.b == 'critical) && s.locked == (s.a == 'critical || s.b == 'critical)
-    {
+    loop i = 0, s = record { a : 'idle, b : 'idle, locked : false } {
         i >= len(turns) -> ()
         else -> {
             t = step(s, turns[i])
@@ -510,11 +508,13 @@ Accepted, and the run shows the fourth line doing its work: `b` moved, found the
 stayed waiting. The stronger sentence rules out the state that broke the weaker one, and it is
 itself kept by every step, so the pair is an invariant. The claim that was wanted is half of it.
 
-The loop in `main` states the invariant too, and here it must. The bank's loop got its invariant
-from the compiler; this one is two sentences joined, about three fields, and the compiler does not
-guess it. Leave the line out and the call of `step` is refused, since nothing says the state it is
-given is a good one. So the full argument is on the page: the first state satisfies the invariant,
-`step` keeps it, and the loop that runs the machine carries it from one trip to the next.
+The loop in `main` does not state the invariant, and need not. Each trip calls `step`, and `step`
+requires it of the state it is given. As with the bank, the compiler takes what `step` requires,
+whole, two sentences about three fields, and tries it as the loop's invariant: it holds of the
+first state, where both are idle and the lock is free, and `step`'s `ensure` gives it of the next.
+So the full argument is there, though you wrote it once: the first state satisfies the invariant,
+`step` keeps it, and the loop that runs the machine carries it from one trip to the next. An
+`invariant` line is for a fact no header states, as in §22.7's ledger.
 
 ### Three bugs
 
@@ -1035,6 +1035,7 @@ says less. What it has that they do not is the last column. The `step` that was 
   every event at once. A `case` must cover every combination.
 - **An invariant is a claim written the same way on both sides of a step**: `where` before,
   `ensure` after. With a first state that satisfies it, it holds for as long as the machine runs.
+  The loop that runs the machine need not repeat it: the compiler tries what the step requires.
 - **A true claim may not be kept.** The compiler proves the step from every state the `where`
   allows, reachable or not. Add the fact that made you believe the claim.
 - **Not stuck** is a function that tries every move, with `ensure` that one of them changes

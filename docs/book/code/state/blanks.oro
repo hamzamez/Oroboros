@@ -1,0 +1,13 @@
+use io
+use os
+
+fn label(n ∈ 0..3) (String) {
+    var b := array { "" : _ ∈ 0..3 }
+    b[n] := "here"
+    b[1]
+}
+
+export fn main() {
+    io.print_line("[" ++ label(len(os.Args()) % 4) ++ "]")
+    io.print_line("[" ++ label(2) ++ "]")
+}

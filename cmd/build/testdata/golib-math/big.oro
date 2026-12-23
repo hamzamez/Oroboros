@@ -1,0 +1,133 @@
+// every name of math/big that examples/num/exp.oro does not call, called: TestBigIsGos compares what it prints with Go's own
+use go
+use go/fmt
+use go/math/big
+use go/math/big/Accuracy as accuracy
+use go/math/big/Float as fl
+use go/math/big/Int as bi
+use go/math/big/Rat as rat
+use go/math/big/RoundingMode as rounding
+use result
+
+fn text(r) {
+    case r {
+        result.'ok(b) -> go.string_of_bytes(b)
+        result.'err(e) -> "failed"
+    }
+}
+
+fn size(r) {
+    case r {
+        result.'ok(b) -> len(b)
+        result.'err(e) -> -1
+    }
+}
+
+fn took(r) {
+    case r {
+        result.'ok(u) -> "taken"
+        result.'err(e) -> "failed"
+    }
+}
+
+fn show(x) { fmt.Println(fl.Text(x, 103, -1), fl.Prec(x), fl.Mode(x), accuracy.String(fl.Acc(x))) }
+
+fn divided(x, y) {
+    (a, b) = bi.DivideOf(x, y, big.Trunc)
+    (c, d) = bi.DivideOf(x, y, big.Floor)
+    (e, f) = bi.DivideOf(x, y, big.Round)
+    (g, h) = bi.DivideOf(x, y, big.Ceil)
+    fmt.Println(bi.String(a), bi.String(b), bi.String(c), bi.String(d), bi.String(e), bi.String(f), bi.String(g), bi.String(h))
+}
+
+export fn main() {
+    // the modes and the ends
+    loop m = 0 { m <= 5 -> { fmt.Println(rounding.String(m)); again(m + 1) } else -> () }
+    fmt.Println(big.ToNearestAway, big.ToZero, big.AwayFromZero, big.Below, big.Exact, big.Above, big.MaxPrec, big.MaxExp, big.MinExp)
+    // 1/3 of 10 bits each way
+    loop m = 0 {
+        m <= 5 -> {
+            z = fl.SetMode(fl.SetPrec(fl.new(), 10), m)
+            fl.Quo(z, big.NewFloat(1), big.NewFloat(-3))
+            show(z)
+            again(m + 1)
+        }
+        else -> ()
+    }
+    // each way in
+    a = fl.SetInt(fl.new(), 3 ^ 90)
+    show(a)
+    show(fl.SetInt64(fl.new(), -7))
+    show(fl.SetUint64(fl.new(), 2^64 - 1))
+    show(fl.SetFloat64(fl.new(), round(F64, 0.1)))
+    show(fl.SetRat(fl.new(), big.NewRat(22, 7)))
+    show(fl.SetInf(fl.new(), true))
+    show(fl.Set(fl.SetPrec(fl.new(), 8), a))
+    show(fl.Copy(fl.SetPrec(fl.new(), 8), a))
+    case fl.SetString(fl.new(), "0x1.8p3") { 'some(x) -> show(x); 'none -> fmt.Println("none") }
+    case fl.Parse(fl.new(), "1010.1", 2) { result.'ok((x, b)) -> { show(x); fmt.Println(b) } result.'err(e) -> fmt.Println("no") }
+    case fl.Parse(fl.new(), "12z", 10) { result.'ok((x, b)) -> show(x); result.'err(e) -> fmt.Println(e) }
+    case big.ParseFloat("0.1", 0, 20, big.ToPositiveInf) { result.'ok((x, b)) -> { show(x); fmt.Println(b) } result.'err(e) -> fmt.Println("no") }
+    // the operations, the operand and the answer one Float
+    b = big.NewFloat(2)
+    fl.Sqrt(b, b)
+    show(b)
+    fl.Mul(b, b, b)
+    show(b)
+    fl.Sub(b, b, big.NewFloat(2))
+    fl.Abs(b, b)
+    show(b)
+    fl.Neg(b, b)
+    show(fl.Add(b, b, big.NewFloat(1.5)))
+    // out of it
+    fmt.Println(fl.Cmp(a, b), fl.Sign(b), fl.Signbit(fl.Neg(fl.new(), fl.new())), fl.IsInf(a), fl.IsInt(a), fl.MinPrec(a))
+    m = fl.new()
+    fmt.Println(fl.MantExp(a, m), fl.String(m))
+    (i, ia) = fl.Int64(a)
+    (u, ua) = fl.Uint64(big.NewFloat(-2.5))
+    (d, da) = fl.Float64(a)
+    (f, fa) = fl.Float32(a)
+    fmt.Println(i, ia, u, ua, d, da, f, fa)
+    case fl.IntOf(big.NewFloat(-2.5)) { 'some(x) -> fmt.Println(bi.String(x)); 'none -> fmt.Println("none") }
+    case fl.IntOf(fl.SetInf(fl.new(), false)) { 'some(x) -> fmt.Println(bi.String(x)); 'none -> fmt.Println("none") }
+    case fl.RatOf(big.NewFloat(0.375)) { 'some(x) -> fmt.Println(rat.String(x)); 'none -> fmt.Println("none") }
+    fmt.Println(text(fl.MarshalText(a)))
+    var w := array { 61 }
+    fl.Append(big.NewFloat(0.5), w, 101, 3)
+    ignore(fl.AppendText(big.NewFloat(0.25), w))
+    fmt.Println(go.string_of_bytes(w))
+    // the whole object kept and read back, its precision and its mode
+    case fl.GobEncode(b) {
+        result.'ok(g) -> {
+            c = fl.new()
+            fmt.Println(took(fl.GobDecode(c, g)))
+            show(c)
+        }
+        result.'err(e) -> fmt.Println("no")
+    }
+    c = fl.SetPrec(fl.new(), 5)
+    fmt.Println(took(fl.UnmarshalText(c, go.bytes_of_string("3.3"))))
+    show(c)
+    // Int
+    divided(7, 2)
+    divided(-7, 2)
+    divided(-(3 ^ 60), 2 ^ 70)
+    n = 3 ^ 60
+    fmt.Println(bi.String(bi.Set(n)), bi.String(bi.SetInt64(-5)), bi.String(bi.SetUint64(2^64 - 1)))
+    (nd, na) = bi.Float64(n)
+    fmt.Println(nd, na, text(bi.MarshalText(n)), text(bi.MarshalJSON(-n)), size(bi.GobEncode(n)))
+    var room := array { 9 : _ ∈ 0..15 }
+    if bi.BitLen(n) <= 8 * len(room) { bi.FillBytes(n, room) }
+    fmt.Println(room[3], room[4], room[15])
+    var t := array { 45 }
+    bi.Append(n, t, 16)
+    ignore(bi.AppendText(-7, t))
+    fmt.Println(go.string_of_bytes(t))
+    // Rat
+    r = big.NewRat(-3, 7)
+    (rf, re) = rat.Float32(r)
+    fmt.Println(rf, re, rat.String(rat.Set(r)), text(rat.MarshalText(r)), size(rat.GobEncode(r)))
+    var q := array { 58 }
+    ignore(rat.AppendText(r, q))
+    fmt.Println(go.string_of_bytes(q))
+}

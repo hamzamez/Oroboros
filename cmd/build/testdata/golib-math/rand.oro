@@ -1,0 +1,78 @@
+// every name of math/rand, and those of math/rand/v2 declared with it, called: TestRandIsGos compares the seeded ones with Go's own
+use go
+use go/fmt
+use go/io
+use go/math/big/Int as bi
+use go/math/rand
+use go/math/rand/Rand as draw
+use go/math/rand/Source as source
+use go/math/rand/Source64 as source64
+use go/math/rand/Zipf as zipf
+use go/math/rand/v2 as rand2
+use go/math/rand/v2/ChaCha8 as chacha
+use go/math/rand/v2/PCG as pcg
+use go/math/rand/v2/Rand as draw2
+use go/math/rand/v2/Zipf as zipf2
+use result
+
+fn took(r) {
+    case r {
+        result.'ok(u) -> "taken"
+        result.'err(e) -> "failed"
+    }
+}
+
+export fn main() {
+    s = rand.NewSource(7)
+    fmt.Println(source.Int63(s))
+    source.Seed(s, -3)
+    fmt.Println(source.Int63(s))
+    case go.as(rand.Source, rand.Source64)(s) {
+        'some(t) -> { fmt.Println(source64.Uint64(t), source64.Int63(t)); source64.Seed(t, 9); () }
+        'none -> fmt.Println("no")
+    }
+    r = rand.New(s)
+    fmt.Println(draw.Intn(r, 1000), draw.Int63n(r, 10 ^ 12), draw.Int31n(r, 77), draw.`Int`(r), draw.Int63(r), draw.Int31(r), draw.Uint64(r), draw.Uint32(r))
+    fmt.Println(draw.Float64(r), draw.Float32(r), draw.NormFloat64(r), draw.ExpFloat64(r))
+    var b := array { 0 : _ ∈ 0..10 }
+    ignore(draw.Read(r, b))
+    fmt.Println(b[0], b[5], b[10])
+    draw.Seed(r, 12)
+    p = draw.Perm(r, 9)
+    // each place below 9, so an index of a table of 9 with no test
+    t = array { 0, 1, 4, 9, 16, 25, 36, 49, 64 }
+    fmt.Println(t[p[0]], t[p[4]], t[p[8]])
+    case rand.NewZipf(r, 2, 3, 1000) { 'some(z) -> fmt.Println(zipf.Uint64(z), zipf.Uint64(z)); 'none -> fmt.Println("none") }
+    case rand.NewZipf(r, 1, 3, 1000) { 'some(z) -> fmt.Println("some"); 'none -> fmt.Println("none") }
+    fmt.Println(bi.String(bi.Rand(r, 10 ^ 40)))
+    // the package's own, from a source seeded at random: that each is in its set
+    rand.Seed(5)
+    ignore(rand.Read(b))
+    q = rand.Perm(9)
+    fmt.Println(rand.Intn(5) < 5, rand.Int63n(5) < 5, rand.Int31n(5) < 5, rand.`Int`() >= 0, rand.Int63() >= 0, rand.Int31() >= 0, rand.Uint64() >= 0, rand.Uint32() >= 0,
+        go.`f<`(rand.Float64(), 1), go.`f<`(rand.Float32(), 1), go.`f<`(rand.NormFloat64(), 1000), go.`f<`(rand.ExpFloat64(), 1000), t[q[3]] < 100)
+    // math/rand/v2: a state kept in the middle of a sequence, and gone on from
+    c = rand2.NewPCG(1, 2)
+    fmt.Println(pcg.Uint64(c))
+    d = rand2.NewPCG(0, 0)
+    case pcg.MarshalBinary(c) { result.'ok(m) -> fmt.Println(len(m), took(pcg.UnmarshalBinary(d, m))); result.'err(e) -> fmt.Println("no") }
+    fmt.Println(pcg.Uint64(c), pcg.Uint64(d), took(pcg.UnmarshalBinary(d, b)))
+    e = rand2.NewChaCha8(array { k : k ∈ 0..31 })
+    f = rand2.NewChaCha8(array { 0 : k ∈ 0..31 })
+    ignore(chacha.Read(e, b))
+    fmt.Println(b[0], b[5], b[10])
+    case chacha.MarshalBinary(e) { result.'ok(m) -> fmt.Println(len(m), took(chacha.UnmarshalBinary(f, m))); result.'err(x) -> fmt.Println("no") }
+    ignore(chacha.Read(f, b))
+    fmt.Println(b[0], b[5], b[10], chacha.Uint64(f))
+    (x, y) = io.ReadAll(io.LimitReader(e, 5))
+    ignore(y)
+    if len(x) == 5 { fmt.Println(x[0], x[4]) }
+    var state := array { 1 }
+    ignore(pcg.AppendBinary(c, state))
+    n = len(state)
+    ignore(chacha.AppendBinary(f, state))
+    if len(state) > 1 { fmt.Println(n, len(state), state[1]) }
+    g = rand2.New(c)
+    fmt.Println(draw2.N(g, 1000), rand2.N(10) < 10)
+    case rand2.NewZipf(g, 2, 3, 1000) { 'some(z) -> fmt.Println(zipf2.Uint64(z), zipf2.Uint64(z)); 'none -> fmt.Println("none") }
+}

@@ -21,24 +21,38 @@
 // The package's functions draw from a global source seeded at random, so none
 // is pure; a Rand's methods change its source's state, so none is pure either.
 //
-// WHAT IS NOT DECLARED: N (generic over integer types: type parameters);
-// Shuffle (a swap callback that writes the program's table, which go doc does not say is called in an order (callbacks-go-markers.txt, U), so
-// a λ may write nothing there); NewZipf (F64 parameters with a domain, s > 1
-// and v >= 1); the Binary marshalling of a source's state.
+// N is IntN at any of Go's integer types; it is declared at `int`, where it is IntN by its other name (a type parameter is not
+// read beside a word's range, spec/typevalues.md §10).
+//
+// A STATE IS A VALUE TOO: MarshalBinary writes s and UnmarshalBinary sets it, so a sequence cut anywhere goes on as if it had
+// not been, out(nextᵏ(s)) being a function of s alone (examples/num/visits.oro). A Rand holds nothing of its own beside its source, so
+// the source's state is its state. ChaCha8's Read takes the same bits as Uint64 eight bytes at a time, and keeps what is over
+// of the last eight for the next Read alone.
+//
+// A ZIPF draws k ∈ [0, imax] with P(k) proportional to (v + k)^−s, by rejection-inversion (Hörmann and Derflinger 1996): each draw
+// takes one or more of the Rand's. Its domain is s > 1 and v >= 1, off which Go answers nil, the 'none.
+//
+// WHAT IS NOT DECLARED: Shuffle (a swap callback that writes the program's table, which go doc does not say is called in an
+// order (callbacks-go-markers.txt, U), so a λ may write nothing there).
+//
+// A bare Rand, Source or Zipf here is declared by two scopes, this one and go/math/rand, so each is written by its path (ADR 0218).
 module go/math/rand/v2 {
     use result
     pub set Rand = host "*rand.Rand"
     pub set PCG = host "*rand.PCG"
     pub set ChaCha8 = host "*rand.ChaCha8"
     pub set Source = host "rand.Source"
+    pub set Zipf = host "*rand.Zipf"
+    repr Zipf niche host expr "%s == nil"
 
     pub fn NewPCG(seed1 ∈ 0..2^64-1, seed2 ∈ 0..2^64-1) (PCG) { host expr "rand.NewPCG(uint64(${seed1}), uint64(${seed2}))" import "math/rand/v2" }
-    pub fn New(src ∈ Source) (Rand) { host expr "rand.New(${src})" import "math/rand/v2" }
+    pub fn New(src ∈ `go/math/rand/v2`.Source) (`go/math/rand/v2`.Rand) { host expr "rand.New(${src})" import "math/rand/v2" }
     pub fn NewChaCha8(seed ∈ Array(0..255)) (ChaCha8) where len(seed) == 32 ensure seed' == seed {
         host expr "rand.NewChaCha8([32]uint8(${seed}))" import "math/rand/v2"
     }
 
     pub fn IntN(n ∈ Word) (r ∈ 0..2^63-1) where n > 0 ensure r < n { host expr "rand.IntN(${n})" import "math/rand/v2" }
+    pub fn N(n ∈ Word) (r ∈ 0..2^63-1) where n > 0 ensure r < n { host expr "rand.N(int(${n}))" import "math/rand/v2" }
     pub fn Int64N(n ∈ -2^63..2^63-1) (r ∈ 0..2^63-1) where n > 0 ensure r < n { host expr "rand.Int64N(int64(${n}))" import "math/rand/v2" }
     pub fn Int32N(n ∈ -2^31..2^31-1) (r ∈ 0..2^31-1) where n > 0 ensure r < n { host expr "rand.Int32N(int32(${n}))" import "math/rand/v2" }
     pub fn Uint64N(n ∈ 0..2^64-1) (r ∈ 0..2^64-1) where n > 0 ensure r < n { host expr "rand.Uint64N(uint64(${n}))" import "math/rand/v2" }
@@ -54,51 +68,78 @@ module go/math/rand/v2 {
     pub fn Float32() (F64) { host expr "float64(rand.Float32())" import "math/rand/v2" }
     pub fn NormFloat64() (F64) { host expr "rand.NormFloat64()" import "math/rand/v2" }
     pub fn ExpFloat64() (F64) { host expr "rand.ExpFloat64()" import "math/rand/v2" }
-    pub fn Perm(n ∈ Word) (r ∈ Array(Word)) where n >= 0 ensure len(r) == n && r ↦ _ { host expr "rand.Perm(${n})" import "math/rand/v2" }
+    pub fn Perm(n ∈ Word) (r ∈ Array(Word)) where n >= 0 ensure len(r) == n && (∀ k ∈ 0..n - 1 : 0 <= r[k] && r[k] < n) && r ↦ _ { host expr "rand.Perm(${n})" import "math/rand/v2" }
 
+    pub fn NewZipf(r ∈ `go/math/rand/v2`.Rand, s ∈ F64, v ∈ F64, imax ∈ 0..2^64-1) (Option(`go/math/rand/v2`.Zipf)) { host expr "rand.NewZipf(${r}, ${s}, ${v}, uint64(${imax}))" import "math/rand/v2" }
+
+    module Zipf {
+        pub fn Uint64(self ∈ `go/math/rand/v2`.Zipf) (0..2^64-1) { host expr "${self}.Uint64()" import "math/rand/v2" }
+    }
     module ChaCha8 {
+        use result
         pub fn Uint64(self ∈ ChaCha8) (0..2^64-1) { host expr "${self}.Uint64()" import "math/rand/v2" }
         pub fn Seed(self ∈ ChaCha8, seed ∈ Array(0..255)) (ChaCha8) where len(seed) == 32 ensure seed' == seed {
             host stmt "${self}.Seed([32]uint8(${seed}))" import "math/rand/v2"
         }
+        // "Read reads exactly len(p) bytes into p. It always returns len(p) and a nil error."
+        pub fn Read(self ∈ ChaCha8, p ∈ Array(0..255) inout) (n ∈ 0..2^63-1, r ∈ result.Result((), error)) ensure len(p') == len(p) && n == len(p) {
+            host expr "${self}.Read(${p})" import "math/rand/v2"
+        }
+        // the state as bytes: its own, appended, and set
+        pub fn MarshalBinary(self ∈ ChaCha8) (r ∈ result.Result(Array(0..255), error)) ensure r ↦ _ { host expr "${self}.MarshalBinary()" import "math/rand/v2" }
+        pub fn AppendBinary(self ∈ ChaCha8, b ∈ Array(0..255) inout) (b' ∈ Array(0..255), r ∈ result.Result((), error)) { host expr "${self}.AppendBinary(${b})" import "math/rand/v2" }
+        // a failure may have changed what Read keeps
+        pub fn UnmarshalBinary(self ∈ ChaCha8, data ∈ Array(0..255)) (result.Result((), error)) ensure data' == data && data' ↦ _ {
+            host expr "${self}.UnmarshalBinary(${data})" import "math/rand/v2"
+        }
     }
     module PCG {
+        use result
         pub fn Uint64(self ∈ PCG) (0..2^64-1) { host expr "${self}.Uint64()" import "math/rand/v2" }
         pub fn Seed(self ∈ PCG, seed1 ∈ 0..2^64-1, seed2 ∈ 0..2^64-1) (PCG) {
             host stmt "${self}.Seed(uint64(${seed1}), uint64(${seed2}))" import "math/rand/v2"
         }
+        // the state as bytes: its own, appended, and set
+        pub fn MarshalBinary(self ∈ PCG) (r ∈ result.Result(Array(0..255), error)) ensure r ↦ _ { host expr "${self}.MarshalBinary()" import "math/rand/v2" }
+        pub fn AppendBinary(self ∈ PCG, b ∈ Array(0..255) inout) (b' ∈ Array(0..255), r ∈ result.Result((), error)) { host expr "${self}.AppendBinary(${b})" import "math/rand/v2" }
+        // a failure leaves it as it was
+        pub fn UnmarshalBinary(self ∈ PCG, data ∈ Array(0..255)) (result.Result((), error)) ensure data' == data && data' ↦ _ {
+            host expr "${self}.UnmarshalBinary(${data})" import "math/rand/v2"
+        }
     }
     module Rand {
-        pub fn IntN(self ∈ Rand, n ∈ Word) (r ∈ 0..2^63-1) where n > 0 ensure r < n { host expr "${self}.IntN(${n})" import "math/rand/v2" }
-        pub fn Int64N(self ∈ Rand, n ∈ -2^63..2^63-1) (r ∈ 0..2^63-1) where n > 0 ensure r < n {
+        pub fn IntN(self ∈ `go/math/rand/v2`.Rand, n ∈ Word) (r ∈ 0..2^63-1) where n > 0 ensure r < n { host expr "${self}.IntN(${n})" import "math/rand/v2" }
+        pub fn N(self ∈ `go/math/rand/v2`.Rand, n ∈ Word) (r ∈ 0..2^63-1) where n > 0 ensure r < n { host expr "${self}.N(int(${n}))" import "math/rand/v2" }
+        pub fn Int64N(self ∈ `go/math/rand/v2`.Rand, n ∈ -2^63..2^63-1) (r ∈ 0..2^63-1) where n > 0 ensure r < n {
             host expr "${self}.Int64N(int64(${n}))" import "math/rand/v2"
         }
-        pub fn Int32N(self ∈ Rand, n ∈ -2^31..2^31-1) (r ∈ 0..2^31-1) where n > 0 ensure r < n {
+        pub fn Int32N(self ∈ `go/math/rand/v2`.Rand, n ∈ -2^31..2^31-1) (r ∈ 0..2^31-1) where n > 0 ensure r < n {
             host expr "${self}.Int32N(int32(${n}))" import "math/rand/v2"
         }
-        pub fn Uint64N(self ∈ Rand, n ∈ 0..2^64-1) (r ∈ 0..2^64-1) where n > 0 ensure r < n {
+        pub fn Uint64N(self ∈ `go/math/rand/v2`.Rand, n ∈ 0..2^64-1) (r ∈ 0..2^64-1) where n > 0 ensure r < n {
             host expr "${self}.Uint64N(uint64(${n}))" import "math/rand/v2"
         }
-        pub fn Uint32N(self ∈ Rand, n ∈ 0..2^32-1) (r ∈ 0..2^32-1) where n > 0 ensure r < n {
+        pub fn Uint32N(self ∈ `go/math/rand/v2`.Rand, n ∈ 0..2^32-1) (r ∈ 0..2^32-1) where n > 0 ensure r < n {
             host expr "${self}.Uint32N(uint32(${n}))" import "math/rand/v2"
         }
-        pub fn UintN(self ∈ Rand, n ∈ 0..2^64-1) (r ∈ 0..2^64-1) where n > 0 ensure r < n {
+        pub fn UintN(self ∈ `go/math/rand/v2`.Rand, n ∈ 0..2^64-1) (r ∈ 0..2^64-1) where n > 0 ensure r < n {
             host expr "${self}.UintN(uint(${n}))" import "math/rand/v2"
         }
-        pub fn `Int`(self ∈ Rand) (0..2^63-1) { host expr "${self}.Int()" import "math/rand/v2" }
-        pub fn Int64(self ∈ Rand) (0..2^63-1) { host expr "${self}.Int64()" import "math/rand/v2" }
-        pub fn Int32(self ∈ Rand) (0..2^31-1) { host expr "${self}.Int32()" import "math/rand/v2" }
-        pub fn Uint64(self ∈ Rand) (0..2^64-1) { host expr "${self}.Uint64()" import "math/rand/v2" }
-        pub fn Uint32(self ∈ Rand) (0..2^32-1) { host expr "${self}.Uint32()" import "math/rand/v2" }
-        pub fn Uint(self ∈ Rand) (0..2^64-1) { host expr "${self}.Uint()" import "math/rand/v2" }
-        pub fn Float64(self ∈ Rand) (F64) { host expr "${self}.Float64()" import "math/rand/v2" }
-        pub fn Float32(self ∈ Rand) (F64) { host expr "float64(${self}.Float32())" import "math/rand/v2" }
-        pub fn NormFloat64(self ∈ Rand) (F64) { host expr "${self}.NormFloat64()" import "math/rand/v2" }
-        pub fn ExpFloat64(self ∈ Rand) (F64) { host expr "${self}.ExpFloat64()" import "math/rand/v2" }
-        pub fn Perm(self ∈ Rand, n ∈ Word) (r ∈ Array(Word)) where n >= 0 ensure len(r) == n && r ↦ _ {
+        pub fn `Int`(self ∈ `go/math/rand/v2`.Rand) (0..2^63-1) { host expr "${self}.Int()" import "math/rand/v2" }
+        pub fn Int64(self ∈ `go/math/rand/v2`.Rand) (0..2^63-1) { host expr "${self}.Int64()" import "math/rand/v2" }
+        pub fn Int32(self ∈ `go/math/rand/v2`.Rand) (0..2^31-1) { host expr "${self}.Int32()" import "math/rand/v2" }
+        pub fn Uint64(self ∈ `go/math/rand/v2`.Rand) (0..2^64-1) { host expr "${self}.Uint64()" import "math/rand/v2" }
+        pub fn Uint32(self ∈ `go/math/rand/v2`.Rand) (0..2^32-1) { host expr "${self}.Uint32()" import "math/rand/v2" }
+        pub fn Uint(self ∈ `go/math/rand/v2`.Rand) (0..2^64-1) { host expr "${self}.Uint()" import "math/rand/v2" }
+        pub fn Float64(self ∈ `go/math/rand/v2`.Rand) (F64) { host expr "${self}.Float64()" import "math/rand/v2" }
+        pub fn Float32(self ∈ `go/math/rand/v2`.Rand) (F64) { host expr "float64(${self}.Float32())" import "math/rand/v2" }
+        pub fn NormFloat64(self ∈ `go/math/rand/v2`.Rand) (F64) { host expr "${self}.NormFloat64()" import "math/rand/v2" }
+        pub fn ExpFloat64(self ∈ `go/math/rand/v2`.Rand) (F64) { host expr "${self}.ExpFloat64()" import "math/rand/v2" }
+        pub fn Perm(self ∈ `go/math/rand/v2`.Rand, n ∈ Word) (r ∈ Array(Word)) where n >= 0 ensure len(r) == n && (∀ k ∈ 0..n - 1 : 0 <= r[k] && r[k] < n) && r ↦ _ {
             host expr "${self}.Perm(${n})" import "math/rand/v2"
         }
     }
     axiom PCG ⊆ `go/math/rand/v2`.Source
     axiom ChaCha8 ⊆ `go/math/rand/v2`.Source
+    axiom ChaCha8 ⊆ `go/io`.Reader
 }

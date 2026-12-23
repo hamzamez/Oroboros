@@ -1,0 +1,77 @@
+// math/rand, DECLARED BY HAND. Read off src/math/rand (rand.go, rng.go, zipf.go) in the Go 1.27 toolchain. The first of Go's two: math/rand/v2 is the one to write
+// with, and this one is what older programs draw from.
+//
+// THE ALGEBRA is math/rand/v2's (targets/go/math/rand/v2.oro): a SOURCE is a machine (S, next, out), a RAND draws distributions from one, and both are state, so nothing
+// here is pure. What is its own:
+// - THE SOURCE OF A SEED is an additive lagged Fibonacci generator, xₙ = xₙ₋₂₇₃ + xₙ₋₆₀₇ mod 2⁶⁴, its 607 first numbers made from the seed taken mod 2³¹ − 1. So
+//   there are 2³¹ − 1 sequences and no more, seeds alike mod 2³¹ − 1 giving one, and each is the same on every machine;
+// - the numbers have 63 or 31 bits: Int63, Int31 and their n are uniform on [0, 2⁶³), [0, 2³¹) and [0, n);
+// - PERM(n) is a uniform permutation of [0, n): every k below n once, which is what lets a program index a table of n by it;
+// - the package's own functions draw from a source seeded at random, which SEED no longer sets (since Go 1.24, but by GODEBUG).
+//
+// WHAT IS NOT DECLARED: Shuffle and Rand.Shuffle (a swap callback that writes the program's table, which go doc does not say is called in an order, so a λ may write
+// nothing there). A table is shuffled by Perm (examples/lines/shuffle.oro). A Source of the program's own: Go calls its methods (a wall).
+module go/math/rand {
+    use result
+    pub set Rand = host "*rand.Rand"
+    pub set Source = host "rand.Source"
+    pub set Source64 = host "rand.Source64"
+    pub set Zipf = host "*rand.Zipf"
+    repr Zipf niche host expr "%s == nil"
+
+    pub fn NewSource(seed ∈ -2^63..2^63-1) (Source) { host expr "rand.NewSource(int64(${seed}))" import "math/rand" }
+    pub fn New(src ∈ Source) (Rand) { host expr "rand.New(${src})" import "math/rand" }
+    // s > 1 and v >= 1, off which Go answers nil
+    pub fn NewZipf(r ∈ Rand, s ∈ F64, v ∈ F64, imax ∈ 0..2^64-1) (Option(Zipf)) { host expr "rand.NewZipf(${r}, ${s}, ${v}, uint64(${imax}))" import "math/rand" }
+    pub fn Seed(seed ∈ -2^63..2^63-1) () { host stmt "rand.Seed(int64(${seed}))" import "math/rand" }
+
+    pub fn Intn(n ∈ Word) (r ∈ 0..2^63-1) where n > 0 ensure r < n { host expr "rand.Intn(${n})" import "math/rand" }
+    pub fn Int63n(n ∈ -2^63..2^63-1) (r ∈ 0..2^63-1) where n > 0 ensure r < n { host expr "rand.Int63n(int64(${n}))" import "math/rand" }
+    pub fn Int31n(n ∈ -2^31..2^31-1) (r ∈ 0..2^31-1) where n > 0 ensure r < n { host expr "rand.Int31n(int32(${n}))" import "math/rand" }
+    pub fn `Int`() (0..2^63-1) { host expr "rand.Int()" import "math/rand" }
+    pub fn Int63() (0..2^63-1) { host expr "rand.Int63()" import "math/rand" }
+    pub fn Int31() (0..2^31-1) { host expr "rand.Int31()" import "math/rand" }
+    pub fn Uint64() (0..2^64-1) { host expr "rand.Uint64()" import "math/rand" }
+    pub fn Uint32() (0..2^32-1) { host expr "rand.Uint32()" import "math/rand" }
+    pub fn Float64() (F64) { host expr "rand.Float64()" import "math/rand" }
+    pub fn Float32() (F64) { host expr "float64(rand.Float32())" import "math/rand" }
+    pub fn NormFloat64() (F64) { host expr "rand.NormFloat64()" import "math/rand" }
+    pub fn ExpFloat64() (F64) { host expr "rand.ExpFloat64()" import "math/rand" }
+    pub fn Perm(n ∈ Word) (r ∈ Array(Word)) where n >= 0 ensure len(r) == n && (∀ k ∈ 0..n - 1 : 0 <= r[k] && r[k] < n) && r ↦ _ { host expr "rand.Perm(${n})" import "math/rand" }
+    pub fn Read(p ∈ Array(0..255) inout) (n ∈ 0..2^63-1, r ∈ result.Result((), error)) ensure len(p') == len(p) && n == len(p) { host expr "rand.Read(${p})" import "math/rand" }
+
+    module Source {
+        pub fn Int63(self ∈ Source) (0..2^63-1) { host expr "${self}.Int63()" import "math/rand" }
+        pub fn Seed(self ∈ Source, seed ∈ -2^63..2^63-1) (Source) { host stmt "${self}.Seed(int64(${seed}))" import "math/rand" }
+    }
+    // what NewSource's is too, and go.as asks it
+    module Source64 {
+        pub fn Int63(self ∈ Source64) (0..2^63-1) { host expr "${self}.Int63()" import "math/rand" }
+        pub fn Seed(self ∈ Source64, seed ∈ -2^63..2^63-1) (Source64) { host stmt "${self}.Seed(int64(${seed}))" import "math/rand" }
+        pub fn Uint64(self ∈ Source64) (0..2^64-1) { host expr "${self}.Uint64()" import "math/rand" }
+    }
+    module Zipf {
+        pub fn Uint64(self ∈ Zipf) (0..2^64-1) { host expr "${self}.Uint64()" import "math/rand" }
+    }
+    module Rand {
+        use result
+        // its source begun again, and what Read keeps thrown away
+        pub fn Seed(self ∈ Rand, seed ∈ -2^63..2^63-1) (Rand) { host stmt "${self}.Seed(int64(${seed}))" import "math/rand" }
+        pub fn Intn(self ∈ Rand, n ∈ Word) (r ∈ 0..2^63-1) where n > 0 ensure r < n { host expr "${self}.Intn(${n})" import "math/rand" }
+        pub fn Int63n(self ∈ Rand, n ∈ -2^63..2^63-1) (r ∈ 0..2^63-1) where n > 0 ensure r < n { host expr "${self}.Int63n(int64(${n}))" import "math/rand" }
+        pub fn Int31n(self ∈ Rand, n ∈ -2^31..2^31-1) (r ∈ 0..2^31-1) where n > 0 ensure r < n { host expr "${self}.Int31n(int32(${n}))" import "math/rand" }
+        pub fn `Int`(self ∈ Rand) (0..2^63-1) { host expr "${self}.Int()" import "math/rand" }
+        pub fn Int63(self ∈ Rand) (0..2^63-1) { host expr "${self}.Int63()" import "math/rand" }
+        pub fn Int31(self ∈ Rand) (0..2^31-1) { host expr "${self}.Int31()" import "math/rand" }
+        pub fn Uint64(self ∈ Rand) (0..2^64-1) { host expr "${self}.Uint64()" import "math/rand" }
+        pub fn Uint32(self ∈ Rand) (0..2^32-1) { host expr "${self}.Uint32()" import "math/rand" }
+        pub fn Float64(self ∈ Rand) (F64) { host expr "${self}.Float64()" import "math/rand" }
+        pub fn Float32(self ∈ Rand) (F64) { host expr "float64(${self}.Float32())" import "math/rand" }
+        pub fn NormFloat64(self ∈ Rand) (F64) { host expr "${self}.NormFloat64()" import "math/rand" }
+        pub fn ExpFloat64(self ∈ Rand) (F64) { host expr "${self}.ExpFloat64()" import "math/rand" }
+        pub fn Perm(self ∈ Rand, n ∈ Word) (r ∈ Array(Word)) where n >= 0 ensure len(r) == n && (∀ k ∈ 0..n - 1 : 0 <= r[k] && r[k] < n) && r ↦ _ { host expr "${self}.Perm(${n})" import "math/rand" }
+        pub fn Read(self ∈ Rand, p ∈ Array(0..255) inout) (n ∈ 0..2^63-1, r ∈ result.Result((), error)) ensure len(p') == len(p) && n == len(p) { host expr "${self}.Read(${p})" import "math/rand" }
+    }
+    axiom Source64 ⊆ `go/math/rand`.Source
+    axiom Rand ⊆ `go/math/rand`.Source64
+}

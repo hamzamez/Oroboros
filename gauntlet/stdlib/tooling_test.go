@@ -1648,7 +1648,10 @@ var handDeclared = []handEntry{
 		"go/sort.Search":              "a callback during the call (ADR 0143): the survey generates no function-typed parameter",
 		"go/sort.Find":                "a callback during the call (ADR 0143): the survey generates no function-typed parameter",
 	}, nil, nil},
-	{"go", "targets/go", "math/rand/v2.oro", []string{"go/math/rand/v2", "go/math/rand/v2/Rand", "go/math/rand/v2/PCG", "go/math/rand/v2/ChaCha8"}, nil, true, nil, nil, nil},
+	{"go", "targets/go", "math/rand/v2.oro", []string{"go/math/rand/v2", "go/math/rand/v2/Rand", "go/math/rand/v2/PCG", "go/math/rand/v2/ChaCha8", "go/math/rand/v2/Zipf"}, nil, true, map[string]string{
+		"go/math/rand/v2.N":      mathGeneric,
+		"go/math/rand/v2/Rand.N": mathGeneric,
+	}, nil, nil},
 	{"go", "targets/go", "crypto/md5.oro", []string{"go/crypto/md5"}, nil, false, nil, nil, nil},
 	{"go", "targets/go", "crypto/sha1.oro", []string{"go/crypto/sha1"}, nil, false, map[string]string{
 		"go/crypto/sha1.NewFunc": "New itself as a value, a constant of go/hash.Factory (2A): Go's sha1.New unapplied, which the survey does not generate",
@@ -1757,7 +1760,7 @@ var handDeclared = []handEntry{
 		"go/mime/quotedprintable/Writer.SetBinary": "a field's write, w.Binary = b; the survey generates no assignment",
 	}, nil, nil},
 	{"go", "targets/go", "crypto/des.oro", []string{"go/crypto/des", "go/crypto/des/KeySizeError"}, nil, true, nil, nil, nil},
-	{"go", "targets/go", "math/big.oro", []string{"go/math/big", "go/math/big/Int", "go/math/big/Rat"}, nil, true, nil, nil, nil},
+	{"go", "targets/go", "math/big.oro", []string{"go/math/big", "go/math/big/Int", "go/math/big/Rat", "go/math/big/Float", "go/math/big/RoundingMode", "go/math/big/Accuracy", "go/math/big/ErrNaN"}, nil, true, bigExempt(), nil, nil},
 	{"go", "targets/go", "crypto/ecdh.oro", []string{"go/crypto/ecdh", "go/crypto/ecdh/PrivateKey", "go/crypto/ecdh/PublicKey"}, nil, true, nil, []string{"go/crypto/ecdh/Curve", "go/crypto/ecdh/KeyExchanger"}, nil},
 	{"go", "targets/go", "crypto/ed25519.oro", []string{"go/crypto/ed25519", "go/crypto/ed25519/PrivateKey", "go/crypto/ed25519/PublicKey", "go/crypto/ed25519/Options"}, nil, true,
 		whole(lacks(aConverted, "go/crypto/ed25519", "PublicOf PrivateOf", aFieldRead, "go/crypto/ed25519/Options", "Hash Context"),

@@ -7,6 +7,9 @@ import (
 	"fmt"
 	"net/http"
 	"net/url"
+	"os"
+	"os/exec"
+	"path/filepath"
 	"reflect"
 	"slices"
 	"strings"
@@ -171,21 +174,35 @@ func TestReflectsValuesAreGos(t *testing.T) {
 		p(v.Len(), v.Cap())
 		v.Grow(10)
 		p(v.Len(), v.Cap() >= 12)
-		show(v)
-		v.Clear()
 	})
 	show(y)
 	asked(y.Addr())
 	p(y.UnsafeAddr() != 0)
 
+	// A slice is a value there (targets/go/reflect.oro, WHAT IS WRITTEN): what is written here is a copy each time
 	strs := reflect.TypeFor[[]string]()
+	copied := func(v reflect.Value) reflect.Value {
+		c := reflect.MakeSlice(v.Type(), v.Len(), v.Len())
+		reflect.Copy(c, v)
+		return c
+	}
 	a := reflect.MakeSlice(strs, 1, 4)
-	b := reflect.Append(a, reflect.ValueOf("x"), reflect.ValueOf("y"))
-	c := reflect.AppendSlice(b, b)
+	x, z := reflect.ValueOf("x"), reflect.ValueOf("y")
+	b := reflect.Append(copied(a), x)
+	c := reflect.Append(copied(b), z, z)
+	show(reflect.Append(copied(b), x))
 	show(c)
-	p(reflect.Copy(c, a), c.Len())
-	reflect.Swapper(c.Interface())(0, 1)
-	show(c)
+	d := reflect.AppendSlice(copied(c), c)
+	show(d)
+	e := reflect.New(strs).Elem()
+	e.Set(copied(d))
+	p(reflect.Copy(e, a), e.Len())
+	show(e)
+	show(d)
+	p(false, false) // where Go says true twice: an element of a slice is no place
+	reflect.Swapper(e.Interface())(1, 2)
+	show(e)
+	show(d)
 	show(reflect.Indirect(c))
 	show(reflect.Indirect(reflect.New(strs)))
 	show(reflect.Zero(strs))
@@ -194,9 +211,19 @@ func TestReflectsValuesAreGos(t *testing.T) {
 	}
 	for i, e := range c.Seq2() {
 		show(i)
-		show(e)
+		p(e, false) // and there too
 		break
 	}
+	ar := reflect.New(reflect.ArrayOf(2, reflect.TypeFor[string]())).Elem()
+	ar.Index(1).SetString("set")
+	show(ar)
+	show(ar.Index(1))
+	p(false)
+	ar.Index(0).SetString("one")
+	show(ar)
+	s2 := reflect.ValueOf([]string{"p", "q"})
+	p(reflect.Copy(ar, s2))
+	show(ar)
 
 	mt := reflect.TypeFor[map[string]int]()
 	m := reflect.MakeMap(mt)
@@ -273,15 +300,16 @@ func TestReflectsValuesAreGos(t *testing.T) {
 	p("no URL")
 	p("nothing")
 
+	var ok bool
 	ch, hi := reflect.MakeChan(reflect.TypeFor[chan string](), 2), reflect.ValueOf("hi")
 	cases := []reflect.SelectCase{{Dir: reflect.SelectRecv, Chan: ch}, {Dir: reflect.SelectSend, Chan: ch, Send: hi}}
 	k, _, _ := reflect.Select(cases)
 	p(k, ch.Len(), int(cases[1].Dir), cases[1].Send.IsValid(), cases[0].Send.IsValid(), cases[0].Chan.IsValid())
 	ch.Send(hi)
 	p(ch.TrySend(hi))
-	x, _ := ch.Recv()
+	x, _ = ch.Recv()
 	show(x)
-	_, x, ok := reflect.Select([]reflect.SelectCase{{Dir: reflect.SelectRecv, Chan: ch}, {Dir: reflect.SelectDefault}})
+	_, x, ok = reflect.Select([]reflect.SelectCase{{Dir: reflect.SelectRecv, Chan: ch}, {Dir: reflect.SelectDefault}})
 	show(x)
 	p(ok)
 	x, ok = ch.TryRecv()
@@ -293,4 +321,61 @@ func TestReflectsValuesAreGos(t *testing.T) {
 	p(ok)
 	p("none")
 	sameLines(t, got, o.String())
+}
+
+// A TABLE OF THE PROGRAM'S IS WHAT IT WAS, whatever reflect is asked to write: in a struct in a box, behind a pointer, in a box, and Set into an object whose own method exchanges its elements
+// (golib3-refl-2026-12-23, a wrong answer). With Go's own Index in the declaration's place the first two are changed, so the test can fail.
+func TestReflectWritesNoTable(t *testing.T) {
+	t.Parallel()
+	const src = "testdata/golib-reflect/tables.oro"
+	sameLines(t, golibEncoding(t, src)(""), `an element is a place: false
+appended: 2
+read: 2
+the table: ab
+an element is a place: false
+appended: 2
+read: 2
+the place now holds: [64 100]
+copied: 2 [121 121]
+the table: cd
+the value: [b a]
+the table: b a
+the object: [a b]
+the table: b a
+`)
+	dir := t.TempDir()
+	targets := filepath.Join(dir, "targets")
+	for _, d := range []string{"go", "theory"} { // the target and what it glues
+		if err := os.CopyFS(filepath.Join(targets, d), os.DirFS("../../targets/"+d)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	file := filepath.Join(targets, "go", "reflect.oro")
+	b, err := os.ReadFile(file)
+	if err != nil {
+		t.Fatal(err)
+	}
+	head, rest, found := strings.Cut(string(b), "pub fn Index(self ∈ `go/reflect`.Value, i ∈ Word)")
+	was, after, ends := strings.Cut(rest, "\n        }\n")
+	claim, _, says := strings.Cut(was, "host expr")
+	if !found || !ends || !says {
+		t.Fatal("no declaration of Value.Index to change")
+	}
+	changed := head + "pub fn Index(self ∈ `go/reflect`.Value, i ∈ Word)" + claim + "host expr \"${self}.Index(${i})\"\n        }\n" + after
+	if err := os.WriteFile(file, []byte(changed), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	exe := filepath.Join(dir, "p.exe")
+	if err := run(targets, src, "go", exe, "../../lib", false, false, ""); err != nil {
+		t.Fatal(err)
+	}
+	out, err := exec.Command(exe).Output()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, w := range []string{"the table: $b\n", "the table: $d\n"} {
+		if !strings.Contains(string(out), w) {
+			t.Errorf("with Go's own Index no %q in\n%s", w, out)
+		}
+	}
 }

@@ -68,7 +68,7 @@ fn written() {
     if Value.CanSet(s) && Value.Kind(s) == reflect.StringKind { Value.SetString(s, "written"); show(s) } else { () }
     t = val("given")
     if Value.CanSet(s) { if Value.CanInterface(t) { if Type.AssignableTo(Value.Type(t), Value.Type(s)) { Value.Set(s, t); show(s) } else { () } } else { () } } else { () }
-    var w := array { 97, 98, 99, 100 }
+    w = array { 97, 98, 99, 100 }
     y = place(of(go.bytes(array { 1 })))
     if Value.CanSet(y) && Value.Kind(y) == reflect.Slice {
         if Type.Kind(Type.Elem(Value.Type(y))) == reflect.Uint8 { Value.SetBytes(y, w) } else { () }
@@ -77,8 +77,6 @@ fn written() {
         ignore(fmt.Println(Value.Len(y), Value.Cap(y)))
         Value.Grow(y, 10)
         ignore(fmt.Println(Value.Len(y), Value.Cap(y) >= 12))
-        show(y)
-        Value.Clear(y)
         show(y)
     } else { () }
     if Value.CanAddr(y) { asked(Value.Addr(y)) } else { () }
@@ -90,18 +88,61 @@ fn slices() {
     if Type.Kind(t) == reflect.Slice {
         a = reflect.MakeSlice(t, 1, 4)
         (x, y) = (val("x"), val("y"))
-        b = reflect.Append(a, x, y)
-        c = reflect.AppendSlice(b, b)
+        b = reflect.Append(a, x)
+        // two appends to one slice with room are two slices
+        c = reflect.Append(b, y, y)
+        show(reflect.Append(b, x))
         show(c)
-        ignore(fmt.Println(reflect.Copy(c, a), Value.Len(c)))
-        if 2 <= Value.Len(c) { reflect.Swapper(c, 0, 1) } else { () }
-        show(c)
+        d = reflect.AppendSlice(c, c)
+        show(d)
+        e = place(t)
+        if Value.CanSet(e) { if Type.AssignableTo(Value.Type(d), Value.Type(e)) { if Value.CanInterface(d) { Value.Set(e, d) } else { () } } else { () } } else { () }
+        if Value.CanSet(e) && Value.Kind(e) == reflect.Slice {
+            ignore(fmt.Println(reflect.Copy(e, a), Value.Len(e)))
+            show(e)
+            show(d)
+            if 1 < Value.Len(e) { ignore(fmt.Println(Value.CanSet(Value.Index(e, 1)), Value.CanAddr(Value.Index(e, 1)))) } else { () }
+            exchange(e, 1, 2)
+            show(e)
+            show(d)
+        } else { () }
         there(reflect.Indirect(c))
         there(reflect.Indirect(reflect.New(t)))
         show(reflect.Zero(t))
         // the values yielded are Go's ints
         if Type.CanSeq(Value.Type(c)) { Value.Seq(c, fn(i) { show(i); true }); () } else { () }
-        if Type.CanSeq2(Value.Type(c)) { Value.Seq2(c, fn(i, e) { show(i); show(e); false }); () } else { () }
+        if Type.CanSeq2(Value.Type(c)) { Value.Seq2(c, fn(i, e) { show(i); ignore(fmt.Println(e, Value.CanSet(e))); false }); () } else { () }
+    } else { () }
+    arrays()
+}
+// v's i-th element and its j-th, each where the other was
+fn exchange(v, i, j) {
+    if Value.CanSet(v) && Value.Kind(v) == reflect.Slice && i < Value.Len(v) && j < Value.Len(v) {
+        (x, y) = (Value.Index(v, i), Value.Index(v, j))
+        put_at(v, i, y)
+        put_at(v, j, x)
+    } else { () }
+}
+fn put_at(v, i, x) {
+    if Value.CanSet(v) && Value.Kind(v) == reflect.Slice {
+        if Value.CanInterface(x) && i < Value.Len(v) { if Type.AssignableTo(Value.Type(x), Type.Elem(Value.Type(v))) { Value.SetIndex(v, i, x) } else { () } } else { () }
+    } else { () }
+}
+
+// an array is part of its place, and so are its elements
+fn arrays() {
+    a = place(reflect.ArrayOf(2, of("a")))
+    if Value.Kind(a) == reflect.ArrayKind && 1 < Value.Len(a) {
+        e = Value.Place(a, 1)
+        if Value.CanSet(e) && Value.Kind(e) == reflect.StringKind { Value.SetString(e, "set"); show(a); out(a, 1); put_array(a, val("one")) } else { () }
+    } else { () }
+    s = val(go.strings(array { "p", "q" }))
+    if Value.CanSet(a) && Value.Kind(a) == reflect.ArrayKind { if Value.CanInterface(s) && Value.Kind(s) == reflect.Slice { p(reflect.Copy(a, s)); show(a) } else { () } } else { () }
+}
+fn out(a, i) { if Value.Kind(a) == reflect.ArrayKind && 0 <= i && i < Value.Len(a) { x = Value.Index(a, i); is = Value.CanSet(x); show(x); p(is) } else { () } }
+fn put_array(a, x) {
+    if Value.CanSet(a) && Value.Kind(a) == reflect.ArrayKind {
+        if Value.CanInterface(x) && 0 < Value.Len(a) { if Type.AssignableTo(Value.Type(x), Type.Elem(Value.Type(a))) { Value.SetIndex(a, 0, x); show(a) } else { () } } else { () }
     } else { () }
 }
 
@@ -211,7 +252,7 @@ fn calls() {
 fn turned() {
     v = val(65)
     f = of(1.5)
-    if Value.CanConvert(v, f) { show(Value.Convert(v, f)) } else { () }
+    if Value.CanConvert(v, f) && Value.Kind(v) == reflect.IntKind { show(Value.Convert(v, f)) } else { () }
     ignore(fmt.Println(Value.CanConvert(v, reflect.TypeFor(time.Time)())))
     (a, b) = (val(65), val("65"))
     if Value.Comparable(v) { ignore(fmt.Println(Value.Equal(v, a), Value.Equal(v, b))) } else { () }

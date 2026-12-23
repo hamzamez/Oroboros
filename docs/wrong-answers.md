@@ -231,3 +231,7 @@ call is its host's: it was owed at the entry under `-checked` alone, since findi
   `r = bytes.Index(s, array { 1, 2, 3 }); s[r + 1]` was proven inside s and panics on an empty one. It is said of an r that is found. *A host's promise believed*: it was one of the promises no test runs.
 - **`\a\bc` from a table that held `abc`** ([keptin](../gauntlet/results/keptin-2026-12-23.md), found by a worker 2026-12-23): given to `Block.ref`, which keeps it, it was written by `json.Unmarshal` through the block. *Who owns a storage*: "a call writes no table" was said of
   the call it is given to, and believed of every later one.
+- **a table changed through reflect** ([golib3-refl](../gauntlet/results/golib3-refl-2026-12-23.md)), never in main, found by the worker declaring `reflect`: `t = go.bytes_of_string("ab")`, a pkix.Extension made
+  of it, and `Value.SetUint` at the first element of that field of `reflect.ValueOf` of the struct: t was `$b`. The struct was made by a call that says it keeps the table, and the writer was given a Value got
+  from the struct: a table inside a host's object is reached by a writer nothing related to it. *Who owns a storage*. Closed in the declarations: no function of `reflect` writes an element of a slice where it
+  lies, a setter gives the place a new slice.

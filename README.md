@@ -170,12 +170,15 @@ one may die and the others go on; and a program says nothing of threads, sizes o
    ([payloadparts](gauntlet/results/payloadparts-2026-12-23.md)), written `'say(from, text)`, of sets named from any module
    ([consargs](gauntlet/results/consargs-2026-12-23.md)); left, a set that names itself through an address.
 2. **Three programs on paper** ([concurrency-programs](docs/concurrency-programs.md)): a chat, a supervised pipeline, a server given
-   more than it can do. Written; what they ask for is to be decided.
+   more than it can do. Written, and what they asked for is decided: `start`, `send`,
+   `receive`, an address and `watch`.
 3. **What is not known, measured by hand** against Go, Erlang and [Tokio](gauntlet/results/conc-tokio-2026-12-23.md).
 4. **The pass in the compiler**, once for every platform.
 5. **The supervisor**, a clock and a question that waits for its answer, in the library.
 6. **Go's own concurrency**, in Go's layer: `go f()`, channels, `select`.
-7. **The book's findings** as they come. A program's mistakes are told all at once ([others](gauntlet/results/others-2026-12-23.md)).
+7. **A decimal number printed on Windows**, and a platform's own files read as the language's trees.
+8. **The platforms' libraries whole**, beside the rest: what is left of Go's, then the browser's, then Windows'.
+9. **The book's findings** as they come. A program's mistakes are told all at once ([others](gauntlet/results/others-2026-12-23.md)).
 
 Its first item is done: a value of the wrong set is refused wherever a program puts it, asked of 1,501 programs, every place by every
 kind of value. The search found a wrong answer and a compile without end ([onekind](gauntlet/results/onekind-2026-12-23.md)).

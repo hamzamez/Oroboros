@@ -5,8 +5,8 @@ import (
 	"testing"
 
 	"github.com/hamzamez/oroboros/core"
-	"github.com/hamzamez/oroboros/planted"
 	"github.com/hamzamez/oroboros/eval"
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // A REFUSAL SAYS ITS LINE (set-aside-2026-12-10 §2, hamza 2026-12-11: "I will let the algebra decide"): the line is an

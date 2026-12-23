@@ -119,7 +119,7 @@ Measurements in [gauntlet/results/](gauntlet/results/) are the authority: every 
 and the IR (`ir/`), rewritten in December 2026; nothing of the old one is left. The logic proves what a program claims, by its own procedures: the sieve of Eratosthenes, radix sort, binary search and a merge sort are
 proven programs of the corpus (`examples/logic/`).
 
-**The current assessment is [assessment-2026-12-23.md](docs/assessment-2026-12-23.md).**
+**The current assessment is [assessment-2026-12-23b.md](docs/assessment-2026-12-23b.md).**
 
 ### The plan in force, set 2026-12-23: concurrency
 
@@ -160,7 +160,7 @@ hits a wall that needs language work, stop, research it, design it.
   (`go run gauntlet/stdlib/coverage.go`, the golib results), 126 of Win32's in 19 headers.
 - **What searches for faults**, in each check: random programs against their meaning (`cmd/gen/random_test.go`), random guards, bit terms and loops over integers of any size (`cmd/build`), random programs of host calls, none to reach the verifier (`cmd/gen/reach_test.go`, `ORO_REACH`), and random claims that are false,
   which must be refused (`cmd/gen/randomclaim_test.go`; `ORO_CLAIMS=20000` for a long run); proven claims changed, and what is still accepted run (`ir/changed_test.go`, `ORO_CHANGED`); and programs run, each value and each proof's premise asked of the run (`ir/factrun_test.go`, `ORO_FACTS=1000`).
-- **The balance**, named in every assessment: `python gauntlet/balance.py [--nodes] [REV…]`, 13.9 : 1 in the latest. The largest program is `examples/lines/weblog.oro`, 307 lines. **Write programs, and let them demand the analysis.**
+- **The balance**, named in every assessment: `python gauntlet/balance.py [--nodes] [REV…]`, 12.1 : 1 in the latest. The largest program is `examples/lines/weblog.oro`, 307 lines. **Write programs, and let them demand the analysis.**
 
 ## The compiler
 

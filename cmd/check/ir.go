@@ -188,7 +188,8 @@ func (c *checker) ir() result {
 // 1827: payload-parts' `len(t)` in the arm of its table's tag, once a target: another arm leaves the slot empty, and the text says nothing of a tag and its slot (consargs-2026-12-23).
 // 1855: the library's second round brings 30 on Go, a counter below 2^63 by how often its loop runs, a host's answer by its `ensure`, a callback's variable by its declaration, and the
 // case parts' ways home 14 on its four targets, where the rest lost 16 (golib2-2026-12-23).
-const mostOwed = 1855
+// 1873: examples/image/topng.oro's 18, the lower bound of a number read digit by digit, as peg.oro's: each digit is tested in the guard and read again in the sum (handshake-2026-12-23).
+const mostOwed = 1873
 
 func countEmittedN(outs []outcome) int {
 	n := 0

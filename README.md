@@ -159,7 +159,7 @@ against the SDK's prototypes.
 
 ## Current work
 
-*Updated 2026-12-23.* [docs/assessment-2026-12-23.md](docs/assessment-2026-12-23.md) scored the last round and set this plan. Each
+*Updated 2026-12-23.* [docs/assessment-2026-12-23b.md](docs/assessment-2026-12-23b.md) scored the last round and kept this plan. Each
 earlier plan, and how it ended, is in the assessments in [docs/](docs/). The order is dependence's: a wrong answer first.
 
 The plan is **concurrency**. Its meaning is decided and nothing of it is built: a program is processes that send each other messages;

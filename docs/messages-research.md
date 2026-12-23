@@ -92,7 +92,7 @@ Each written by hand in Go and Erlang beside. **What would prove this wrong**: a
 
 Taken as agreed ("looks good so far", 2026-12-23): `Inbox(Msg)` as a parameter and no `receives`; `reply` gone, `send` to a `Reply(R)`, `call` the library's (§2); the state of a shared `var` kept after a crash, a process's lost (§3).
 
-To decide: §10's five additions, and what a table in a message does on windows.
+To decide: §10's six additions, and what a table in a message does on windows.
 
 ## References
 
@@ -119,14 +119,15 @@ or a yield at a long loop's back edge, its cost to be measured (concurrency-rese
 
 ## 10. Is it as expressive as it can be?
 
-Nearly, and not as §2 has it. In principle nothing is lost beside Erlang or Go: actors and channels translate into each other with types and meaning kept (Fowler, Lindley and Wadler). What a program meets is another matter. **Five things are missing from §2**, each needed by an ordinary server:
+Nearly, and not as §2 has it. In principle nothing is lost beside Erlang or Go: actors and channels translate into each other with types and meaning kept (Fowler, Lindley and Wadler). What a program meets is another matter. **Six things are missing from §2**, each needed by an ordinary server:
 
-1. **A message that holds an address of its own kind.** `set Msg = 'join(Address(Msg)) ∪ …` is refused today, as is a pair of sets that name each other: a set that mentions itself contains itself. True of `Array(Msg)`, whose values are made of Msg's. An address is a name and is made of no message, so under `Address` and `Reply` the equation is well founded, whatever Msg is. The rule is to be
+1. **A message that holds an address of its own kind.** `set Msg = 'join(Address(Msg)) ∪ …` has a set that names itself, which is refused today (*recursive data is a flat table and indices into it*); and two sets that name each other end the compiler, its stack exhausted, which is a bug and is on the plan. The refusal is right of `'peer(Msg)`, whose values are made of Msg's. An address is a name and is made of no message, so under `Address` and `Reply` the equation is well founded, whatever Msg is. The rule is to be
    *no set contains itself but through an address*. Without it no ring, no chat and no process that introduces itself can be written.
 2. **`offer(c, m)`**, `send` that answers whether there was room, and never waits.
 3. **`via(c, 'got)`**, the address that puts what it is sent under a constructor: `via : Address(B) × (A → B) → Address(A)`, for f a constructor, so data and no closure. A library's process answers a client whose messages it cannot know, and a process asks without waiting.
 4. **A question withdrawn.** A `call` that gives up takes its message out of the queue if nobody has taken it, and a server can ask whether a reply is still wanted. It is what broke Discord twice, and Erlang cannot: the queue is the receiver's.
 5. **Processes made as the program runs**, one for a connection, and tables and maps of addresses.
+6. **A table in a message.** A constructor carries a number, a range of them or a text, and `'data(Array(Int))` is refused: *a constructor has no contract to decide it*. A contract is what §2's sets are; without it a file's bytes cannot be sent.
 
 **What stays out, and what it costs:**
 - *A function in a message.* No closure outlives staging. A program is closed, so its jobs are finitely many and a variant says them (Reynolds, 1972). A spelling is lost and no program.

@@ -896,10 +896,22 @@ func (e *ev) inSet(v Val, ty string) *ir.Prop {
 		i := term{&ir.Expr{K: ir.EVar, X: x}}
 		v = e.read(v)
 		in := ir.All(ir.Cmp("le", ir.Const(0), i.x), ir.Cmp("lt", i.x, e.termOf(e.length(v))))
+		// WHAT A PART HOLDS IS WHAT ITS TABLE HOLDS BETWEEN ITS ENDS (part.go), asked over the table's own index, x ∈ lo..hi-1 where it said b(lo + k) for k < hi - lo: so
+		// what the whole holds is said of the same term, and b[1:n] of a table of squares is of squares. That x is an index of b follows (segOwes) and is said.
+		for s, ok := v.(seg); ok && !PlantPartHeldByOffset; s, ok = v.(seg) {
+			v = e.read(s.b)
+			in = ir.All(ir.Cmp("le", ir.Const(0), i.x), ir.Cmp("le", e.termOf(s.lo), i.x), ir.Cmp("lt", i.x, e.termOf(s.hi)), ir.Cmp("lt", i.x, e.termOf(e.length(v))))
+			if t, ok := v.(seg); ok { // a part of a part, as one of the table
+				v = seg{b: t.b, lo: e.prim("+", []Val{t.lo, s.lo}), hi: e.prim("+", []Val{t.lo, s.hi})}
+			}
+		}
 		return &ir.Prop{K: ir.PForall, X: x, Subs: []*ir.Prop{in, e.inSet(e.elementAt(v, i), el)}}
 	}
 	return e.unsaid(v, ty)
 }
+
+// PlantPartHeldByOffset asks what a part holds at lo + k, as before (TestAChoiceOfSegmentsIsASegmentOfTheChoice).
+var PlantPartHeldByOffset bool
 
 // PlantMapValuesUnowed owes nothing of a map's values, which a definition assumes (TestAParametersSetIsOwedAtTheCall).
 var PlantMapValuesUnowed bool

@@ -138,7 +138,7 @@ func (e *ev) loop(t Loop, en *env) Val {
 	e.invariant(inv, inits, true, true)
 	was := e.again
 	defer func() { e.again = was }()
-	state := Val(tup{vs: inits})
+	state := opened(tup{vs: inits})
 	store := copyStore(e.store)
 	mark := e.b.Next()
 	for round := 0; ; round++ {
@@ -160,7 +160,8 @@ func (e *ev) loop(t Loop, en *env) Val {
 			}
 			return with(v, out)
 		}
-		now := gen(state)
+		leaves := gen(state)
+		now := closed(leaves)
 		// a loop variable is shown by its binder's name in a message (`p * p`, not `… * …`)
 		if vs, ok := now.(tup); ok && len(vs.vs) == len(t.Params) {
 			for i, x := range vs.vs {
@@ -203,8 +204,21 @@ func (e *ev) loop(t Loop, en *env) Val {
 			for _, id := range ids {
 				e.store[id] = e.adopt(e.store[id])
 			}
-			state, store, mark = Val(tup{vs: inits}), copyStore(e.store), e.b.Next()
+			state, store, mark = opened(tup{vs: inits}), copyStore(e.store), e.b.Next()
 			continue
+		}
+		// A LOOP THAT ENTERS WITH A TABLE AND GOES ROUND WITH A PART OF ONE carries a part throughout, the whole its first: `loop s = t { …; again(s[1:len(s)]) }`
+		if is := partsLater(inits, cs); len(is) > 0 {
+			e.undo(snap)
+			e.forget(gone)
+			for _, i := range is {
+				inits[i] = seg{b: inits[i], lo: integer(0), hi: e.length(inits[i])}
+			}
+			state, store, mark = opened(tup{vs: inits}), copyStore(e.store), e.b.Next()
+			continue
+		}
+		for k := range cs {
+			cs[k].val = openedAs(state, cs[k].val)
 		}
 		changed := false
 		state2, store2 := state, copyStore(store)
@@ -212,7 +226,7 @@ func (e *ev) loop(t Loop, en *env) Val {
 			if c.r.closed {
 				continue
 			}
-			state2 = e.widen(state2, now, c.val, &changed)
+			state2 = e.widen(state2, leaves, c.val, &changed)
 			for id := 1; id <= outer; id++ {
 				if v, ok := store2[id]; ok {
 					store2[id] = e.widen(v, held[id], c.store[id], &changed)
@@ -251,7 +265,7 @@ func (e *ev) loop(t Loop, en *env) Val {
 			}
 		}
 		var args []ir.V
-		each(tup{vs: inits}, e.store, func(v Val) { args = append(args, e.atom(v)) })
+		each(opened(tup{vs: inits}), e.store, func(v Val) { args = append(args, e.atom(v)) })
 		for _, c := range cs {
 			if c.r.closed {
 				continue
@@ -425,7 +439,7 @@ func (e *ev) widen(assumed, now, got Val, changed *bool) Val {
 		}
 	case dyn, lit, num, mapLit:
 		switch g := got.(type) {
-		case dyn, lit, num:
+		case dyn, lit, num, length:
 			e.loopSort(assumed, g)
 			*changed = true
 			return changes{}

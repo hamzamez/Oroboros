@@ -4,7 +4,7 @@ package eval
 
 import "github.com/hamzamez/oroboros/core"
 
-// 266 planted faults, registered so that a memo can key on the active ones.
+// 272 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("eval", map[string]any{
 		"PlantAbsentNotStatic":          &PlantAbsentNotStatic,
@@ -81,6 +81,7 @@ func init() {
 		"PlantElementsUnstated":         &PlantElementsUnstated,
 		"PlantElemsDomainUnowed":        &PlantElemsDomainUnowed,
 		"PlantElemsUnassumed":           &PlantElemsUnassumed,
+		"PlantEmptyPartByEquality":      &PlantEmptyPartByEquality,
 		"PlantEmptyRangeEnd":            &PlantEmptyRangeEnd,
 		"PlantEncodingApart":            &PlantEncodingApart,
 		"PlantEntriesTwoSorts":          &PlantEntriesTwoSorts,
@@ -142,6 +143,7 @@ func init() {
 		"PlantLoadingUnfiled":           &PlantLoadingUnfiled,
 		"PlantLogicRationalSymbol":      &PlantLogicRationalSymbol,
 		"PlantLoopNeverRun":             &PlantLoopNeverRun,
+		"PlantLoopPartsShut":            &PlantLoopPartsShut,
 		"PlantLoopSortsUnchecked":       &PlantLoopSortsUnchecked,
 		"PlantLoopVariableUnowed":       &PlantLoopVariableUnowed,
 		"PlantLoopWritesValues":         &PlantLoopWritesValues,
@@ -175,6 +177,8 @@ func init() {
 		"PlantOwnEachRound":             &PlantOwnEachRound,
 		"PlantParameterNamedInside":     &PlantParameterNamedInside,
 		"PlantPartEscaped":              &PlantPartEscaped,
+		"PlantPartHeldByOffset":         &PlantPartHeldByOffset,
+		"PlantPartOfPartNested":         &PlantPartOfPartNested,
 		"PlantPatternArityUnsaid":       &PlantPatternArityUnsaid,
 		"PlantPatternShapeUnsaid":       &PlantPatternShapeUnsaid,
 		"PlantPayloadOneSlot":           &PlantPayloadOneSlot,
@@ -219,8 +223,10 @@ func init() {
 		"PlantRunNeedsEveryValue":       &PlantRunNeedsEveryValue,
 		"PlantRunUndecidedIsFalse":      &PlantRunUndecidedIsFalse,
 		"PlantSameArmsKept":             &PlantSameArmsKept,
+		"PlantSegmentUnnamed":           &PlantSegmentUnnamed,
 		"PlantSegmentUnowed":            &PlantSegmentUnowed,
 		"PlantSegmentsOverlap":          &PlantSegmentsOverlap,
+		"PlantSegmentsUnjoined":         &PlantSegmentsUnjoined,
 		"PlantSetNameUnfolded":          &PlantSetNameUnfolded,
 		"PlantSetNamesUnchecked":        &PlantSetNamesUnchecked,
 		"PlantShapeAcrossEntries":       &PlantShapeAcrossEntries,

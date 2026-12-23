@@ -88,6 +88,9 @@ func (e *ev) join(vs []Val, mark ir.V, cols *[][]Val, res *[]ir.V) Val {
 			}
 		}
 	}
+	if s, ok := e.segments(vs, mark, cols, res); ok {
+		return s
+	}
 	parts := func(n int, part func(v Val, i int) Val) []Val {
 		o := make([]Val, n)
 		for i := range o {
@@ -209,7 +212,7 @@ func (e *ev) join(vs []Val, mark ir.V, cols *[][]Val, res *[]ir.V) Val {
 	}
 	for _, v := range vs {
 		switch v.(type) {
-		case dyn, lit, num, absent, frozen, column, mapLit:
+		case dyn, lit, num, absent, frozen, column, mapLit, length:
 		case clo, glob:
 			e.refuse("which function a choice gives is not known before the program runs, and a function is a value of staging " +
 				"(closures-direction.md): apply it in each arm")
@@ -323,7 +326,7 @@ func tables(vs []Val) []Val {
 func (e *ev) besideTable(vs []Val) (Val, bool) {
 	for _, v := range vs {
 		switch w := v.(type) {
-		case tab, graph, rule, absent, dyn:
+		case tab, graph, rule, absent, dyn, seg:
 			continue
 		case lit:
 			if w.t.Kind == core.KStr && PlantTextJoinedAsBytes {
@@ -362,6 +365,44 @@ type column struct {
 	t Val
 	i int
 }
+
+// length is a table's length at a join, read where its edge leaves.
+type length struct{ t Val }
+
+// segments joins arms of which one is a segment (arms-2026-12-23). A choice between two parts of tables is a part of the choice between the tables, its ends
+// chosen with it, and a table whole is a part of itself:
+//
+//	(c ? a[l:h] : b[m:k]) = (c ? a : b)[(c ? l : m) : (c ? h : k)]      a = a[0:len(a)]
+//
+// so nothing is copied, and where a is b it is one table and two numbers. PlantSegmentsUnjoined refuses it, as before.
+func (e *ev) segments(vs []Val, mark ir.V, cols *[][]Val, res *[]ir.V) (Val, bool) {
+	part := false
+	for _, v := range vs {
+		_, ok := v.(seg)
+		part = part || ok
+	}
+	if !part || PlantSegmentsUnjoined {
+		return nil, false
+	}
+	if v, ok := e.besideTable(vs); ok {
+		return v, true
+	}
+	b, lo, hi := make([]Val, len(vs)), make([]Val, len(vs)), make([]Val, len(vs))
+	for k, v := range tables(vs) {
+		switch w := v.(type) {
+		case absent:
+			b[k], lo[k], hi[k] = w, w, w
+		case seg:
+			b[k], lo[k], hi[k] = w.b, w.lo, w.hi
+		default:
+			b[k], lo[k], hi[k] = w, integer(0), length{w}
+		}
+	}
+	return seg{b: e.join(b, mark, cols, res), lo: e.join(lo, mark, cols, res), hi: e.join(hi, mark, cols, res)}, true
+}
+
+// PlantSegmentsUnjoined joins no segment (TestAChoiceOfSegmentsIsASegmentOfTheChoice).
+var PlantSegmentsUnjoined bool
 
 // owedBy is what a join of variants' values owes: what one of them does, of the one definition that gave it, or of several.
 func owedBy(vs []Val) *relevance {

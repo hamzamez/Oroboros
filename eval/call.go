@@ -982,7 +982,7 @@ func (e *ev) made_(name string, p emit.Prim, as []Val, v Val) {
 		e.madeOf[d.v] = made{name, as[0]}
 	}
 	if f, at, ok := strings.Cut(name, "#seg"); ok && at == "0" && len(as) == 3 && !PlantMadeOfAPartUnread { // of a part alone (emit/segment.go)
-		e.madeOf[d.v] = made{f, seg{as[0], as[1], as[2]}}
+		e.madeOf[d.v] = made{f, seg{b: as[0], lo: as[1], hi: as[2]}}
 	}
 }
 
@@ -1232,7 +1232,7 @@ func (e *ev) storeInto(b, i, x Val) Val {
 	case mapv, mapLit:
 		return e.insert(b, i, x)
 	case seg:
-		return seg{e.storeInto(t.b, e.prim("+", []Val{t.lo, i}), x), t.lo, t.hi}
+		return seg{b: e.storeInto(t.b, e.prim("+", []Val{t.lo, i}), x), lo: t.lo, hi: t.hi}
 	case absent:
 		return t
 	case tup: // a component of a table's element, written alone (products.md)
@@ -1358,6 +1358,12 @@ func (e *ev) equal(a, b Val) (Val, bool) {
 			return e.branch(e.prim("=", []Val{xs[i], ys[i]}), func() Val { return at(i + 1) }, func() Val { return boolean(false) })
 		}
 		return at(0)
+	}
+	if e.partIsEmpty(a, b) {
+		return e.prim("<=", []Val{a, b}), true
+	}
+	if e.partIsEmpty(b, a) {
+		return e.prim("<=", []Val{b, a}), true
 	}
 	switch x := a.(type) {
 	case tup:

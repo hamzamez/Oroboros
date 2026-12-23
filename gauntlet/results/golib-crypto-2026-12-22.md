@@ -111,7 +111,7 @@ Left undone and no wall: x509's OID.UnmarshalBinary and OID.UnmarshalText, on a 
 2. A callback kept by the host compiles where somebody declares it, as above.
 3. A graph of host tables loses the length of its entries: `array { k, k }` with `len(k) == 32` known does not prove `∀ i ∈ 0..len(keys)-1 : len(keys[i]) == 32`, where the rule `array { k : i ∈ 0..1 }` does.
 4. In a callback's λ, the length of a captured buffer is lost: `b[16*k+i] := …` is refused though the buffer's length is known outside.
-5. `if q < len(d) { d[0:q] } else { d }`, with `d` a host's table of fixed length, is refused with "one arm of a choice gives a table and another a table: no set holds both", which says nothing to the reader.
+5. (Built since, [arms](arms-2026-12-23.md).) `if q < len(d) { d[0:q] } else { d }`, with `d` a host's table of fixed length, is refused with "one arm of a choice gives a table and another a table: no set holds both", which says nothing to the reader.
 6. `encoding/pem`'s `Block.ref` lacks `ensure b' == b`, so a program that writes a block copies its bytes first.
 7. `SHAKE.Write` after a `Read` panics in Go, and no `where` can say it: it is an order of calls.
 8. `coverage.go` reads `SHA3_224` as missing.

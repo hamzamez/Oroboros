@@ -19,12 +19,12 @@
 //   - Collect and Insert, which take an iter.Seq2, no value of a program (golibseq-2026-11-29).
 module go/maps {
     pub fn Equal(K, V) {
-        fn(m1 ∈ Map(K, V), m2 ∈ Map(K, V)) (Bool) pure { host expr "maps.Equal(${m1}, ${m2})" import "maps" }
+        fn(m1 ∈ Map(K, V), m2 ∈ Map(K, V)) (Bool) pure ensure m1' ↦ _ && m2' ↦ _ { host expr "maps.Equal(${m1}, ${m2})" import "maps" }
     }
     pub fn Clone(K, V) {
         fn(m ∈ Map(K, V)) (r ∈ Map(K, V)) pure ensure m' ↦ _ && r ↦ _ { host expr "maps.Clone(${m})" import "maps" }
     }
-    pub fn EqualFunc(m1 ∈ Map(String, Word), m2 ∈ Map(String, Word), eq ∈ fn(v1 ∈ Word, v2 ∈ Word) (r ∈ Bool)) (Bool) pure ensure eq' ↦ _ {
+    pub fn EqualFunc(m1 ∈ Map(String, Word), m2 ∈ Map(String, Word), eq ∈ fn(v1 ∈ Word, v2 ∈ Word) (r ∈ Bool)) (Bool) pure ensure eq' ↦ _ && m1' ↦ _ && m2' ↦ _ {
         host expr "maps.EqualFunc(${m1}, ${m2}, ${eq})" import "maps"
     }
     pub fn Keys(m ∈ Map(String, Word), yield ∈ fn(k ∈ String) (r ∈ Bool) ordered) () ensure yield' ↦ _ && m' == m && m' ↦ _ { host stmt "maps.Keys(${m})(${yield})" import "maps" }

@@ -25,6 +25,8 @@ type (
 	tup struct {
 		vs  []Val
 		rel *relevance
+		// part says it is a segment of a loop's state, its table and its two ends (opened, part.go)
+		part bool
 	}
 	rec struct {
 		labels []string
@@ -87,7 +89,10 @@ type (
 	// set is a set's canonical spelling.
 	set struct{ ty string }
 	// seg is a table's segment b[lo:hi], not yet a table.
-	seg struct{ b, lo, hi Val }
+	seg struct {
+		b, lo, hi Val
+		name      string // the binder it is bound to, for a message
+	}
 	// word is a variadic call's list, written as one.
 	word struct{ x Val }
 	// out is a host's cell for this one call.
@@ -118,9 +123,9 @@ type relevance struct{ from string }
 // with is t of other components, the same value still: one said to be in its set, read after a join, or left by a scope.
 func (t tup) with(vs []Val) tup {
 	if PlantRelevanceLeftBehind {
-		return tup{vs: vs}
+		return tup{vs: vs, part: t.part}
 	}
-	return tup{vs, t.rel}
+	return tup{vs, t.rel, t.part}
 }
 
 // PlantRelevanceLeftBehind makes a value again without what it owes, as before (TestAFailureInItsSetIsStillOwed).
@@ -259,6 +264,12 @@ func same(a, b Val, mark ir.V) bool {
 	case shifted:
 		b, ok := b.(shifted)
 		return ok && same(a.b, b.b, mark) && same(a.lo, b.lo, mark)
+	case seg:
+		b, ok := b.(seg)
+		return ok && same(a.b, b.b, mark) && same(a.lo, b.lo, mark) && same(a.hi, b.hi, mark)
+	case length:
+		b, ok := b.(length)
+		return ok && same(a.t, b.t, mark)
 	case absent:
 		_, ok := b.(absent)
 		return ok

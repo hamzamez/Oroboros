@@ -33,6 +33,8 @@ func (e *ev) sortOf(v Val) string {
 		return e.sorts[w.v]
 	case tab, rule, graph, seg:
 		return "table"
+	case length:
+		return "int"
 	case mapv, mapLit:
 		return "map"
 	case rec:

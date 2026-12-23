@@ -56,6 +56,7 @@ type ev struct {
 	// elemOf is the set a table's elements are in where each is a value a host gave of it, "" for a new table none is stored in
 	elemOf map[ir.V]string
 	lenOf  map[ir.V]ir.V // a length's table
+	partOf map[ir.V]seg  // a length's part of a table (part.go)
 	shape  map[int]Val   // the shape of the buffer a tree makes, once a store has said it
 	depth  int
 	steps  int
@@ -280,6 +281,8 @@ func (e *ev) lift(v Val, r *region) ir.V {
 		return e.one(ir.Stmt{Op: ir.OFreeze, Args: []ir.V{e.lift(v.c, r)}}).v
 	case column:
 		return e.lift(e.table(v.t).cols[v.i], r)
+	case length:
+		return e.lift(e.length(v.t), r)
 	case word:
 		return e.lift(v.x, r)
 	case clo, glob:
@@ -658,7 +661,10 @@ func (e *ev) length(t Val) Val {
 	case graph:
 		return integer(int64(len(t.vs)))
 	case seg:
-		return e.prim("-", []Val{t.hi, t.lo})
+		if e.logic != nil && isZero(t.lo) { // said of a length, n for n - 0
+			return t.hi
+		}
+		return e.partLength(t)
 	case mapLit:
 		return integer(int64(len(t.rows)))
 	case dyn, lit:
@@ -741,7 +747,7 @@ func (e *ev) read(v Val) Val {
 		w = e.load(s)
 	}
 	if p.of != nil {
-		return seg{w, p.of.lo, p.of.hi}
+		return seg{b: w, lo: p.of.lo, hi: p.of.hi}
 	}
 	return w
 }
@@ -859,7 +865,7 @@ func (e *ev) lent(t Exp, en *env) Val {
 			return place{p.l, p.path, &window{lo, hi}}
 		}
 		e.segOwes(b, lo, hi)
-		return seg{b, lo, hi}
+		return e.part(b, lo, hi)
 	}
 	return e.eval(t, en)
 }
@@ -991,7 +997,7 @@ func (e *ev) evalAt(t Exp, en *env) Val {
 	case Segment:
 		b, lo, hi := e.eval(t.B, en), e.eval(t.Lo, en), e.eval(t.Hi, en)
 		e.segOwes(b, lo, hi)
-		return seg{b, lo, hi}
+		return e.part(b, lo, hi)
 	case MapLit:
 		var rows [][2]Val
 		for _, r := range t.Rows {
@@ -2577,6 +2583,15 @@ func (e *ev) nameBound(v ir.V, x string) {
 	}
 }
 
+// PlantSegmentUnnamed says a part of a table by what it is, `a segment[5]` (TestAChoiceOfSegmentsIsASegmentOfTheChoice).
+var PlantSegmentUnnamed bool
+
+// isZero says a value is the number 0, known while compiling.
+func isZero(v Val) bool {
+	l, ok := v.(lit)
+	return ok && l.t.Kind == core.KInt && l.t.Int == 0
+}
+
 // PlantBoundNameOfPhiOnly names a bound value only as the φ it was, as before (TestACaseOverAChoiceIsDecidedInItsArms).
 var PlantBoundNameOfPhiOnly bool
 
@@ -2606,6 +2621,14 @@ func (e *ev) binds(f clo, as []Val) {
 					e.binder = map[ir.V]string{}
 				}
 				e.binder[e.name(w.v)] = f.lam.Params[i]
+			}
+		case seg: // a part of a table by its binder's name, its length with it where the part begins the table
+			if w.name == "" && !PlantSegmentUnnamed {
+				w.name = f.lam.Params[i]
+				as[i] = w
+				if d, ok := w.hi.(dyn); ok && isZero(w.lo) && e.names[d.v] == nil && e.shown(d.v).Name == "…" {
+					e.names[d.v] = core.App(core.Name("len"), core.Name(w.name))
+				}
 			}
 		case tab: // a table by its binder's name, `len(p)`
 			if len(w.cols) == 1 {

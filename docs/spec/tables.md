@@ -228,6 +228,27 @@ export fn small(t ∈ Array(0..99)) (Array(0..99)) {
 `t[lo:hi]` owes 0 <= lo, lo <= hi and hi <= len(t), and is a rule: read in a loop it is an addition. Given to a host it is the host's own view, `t[lo:hi]` on Go, no element copied, which is safe
 because the table under it never changes (ADR 0074).
 
+A segment is its table and two ends, so three laws copy nothing ([arms](../../gauntlet/results/arms-2026-12-23.md)):
+
+| | |
+|---|---|
+| a part of a part | `t[a:b][c:d]` is `t[a+c:a+d]` |
+| a choice of parts | `if c { s[l:h] } else { t[m:k] }` is the part from `l` or `m` to `h` or `k` of the chosen table; a table whole is `t[0:len(t)]` |
+| a loop's variable | a choice between what it enters with and what each round brings, so `again(s[1:len(s)])` changes a number |
+
+```oro
+fn first(q ∈ Nat, t ∈ Array(0..255)) { if q < len(t) { t[0:q] } else { t } }      // at most the first q
+
+fn holds(t ∈ Array(0..255), x ∈ 0..255) (Bool) {                                   // t in ascending order
+    loop s = t { len(s) == 0 -> false; else -> {
+        m = len(s) / 2
+        if s[m] == x { true } else { if s[m] < x { again(s[m + 1:len(s)]) } else { again(s[0:m]) } }
+    } }
+}
+```
+
+What a part holds is what its table holds between its ends, and is asked so: `b[1:n]` of a table in `Array(0..99)` is in it.
+
 ## 15. Edge cases, and what each says
 
 Each answer is the compiler's, asked 2026-12-12.

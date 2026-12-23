@@ -1556,6 +1556,10 @@ func (e *ev) tableName(t Val) string {
 		return "array { " + strings.Join(es, ", ") + " }"
 	case dyn:
 		return e.nameOf(w)
+	case seg:
+		if w.name != "" {
+			return w.name
+		}
 	}
 	return kind(t)
 }

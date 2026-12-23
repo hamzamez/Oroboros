@@ -61,7 +61,7 @@ module go/flag {
     // A FLAG OF THE PROGRAM'S OWN: f is kept, and called with the flag's text each time Parse meets it, on Parse's thread and before it answers
     // (`funcValue.Set`, called by parseOne), so any number of times and in the arguments' order, which is the program's input (ADR 0193). An error f
     // answers is Parse's failure, `invalid value "…" for flag -…: …`. BoolFunc's flag takes no text of its own, `-v`, and f is given "true".
-    pub set FlagFunc = fn(s ∈ bytestring) (e ∈ Option(error))
+    pub set FlagFunc = fn(s ∈ bytestring) (e ∈ Option(error)) ordered
     pub fn Func(name ∈ bytestring, usage ∈ bytestring, f ∈ FlagFunc) () { host stmt "flag.Func(${name}, ${usage}, ${f})" import "flag" }
     pub fn BoolFunc(name ∈ bytestring, usage ∈ bytestring, f ∈ FlagFunc) () { host stmt "flag.BoolFunc(${name}, ${usage}, ${f})" import "flag" }
 

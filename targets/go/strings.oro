@@ -61,6 +61,7 @@ module go/strings {
     pub set Builder = host "*strings.Builder"
     pub set Reader = host "*strings.Reader"
     pub set Replacer = host "*strings.Replacer"
+    axiom Replacer ⊆ Shared
 
     // ---------------------------------------------------------------- predicates
     pub fn Contains(s ∈ bytestring, substr ∈ bytestring) (Bool) pure {

@@ -40,6 +40,7 @@
 module go/regexp {
     use result
     pub set Regexp = host "*regexp.Regexp"
+    axiom Regexp ⊆ Shared
 
     pub fn Compile(expr ∈ bytestring) (result.Result(Regexp, error)) pure {
         host expr "regexp.Compile(${expr})" import "regexp"
@@ -78,7 +79,7 @@ module go/regexp {
         pub fn Copy(self ∈ Regexp) (Regexp) pure { host expr "${self}.Copy()" import "regexp" }
 
         // from here on, each match the longest from its beginning and not the first the pattern prefers: the Regexp changed in place, for all who hold it
-        pub fn Longest(self ∈ Regexp) (Regexp) { host stmt "${self}.Longest()" import "regexp" }
+        pub fn Longest(self ∈ Regexp) (Regexp) where self ↦ _ ensure self' ↦ _ { host stmt "${self}.Longest()" import "regexp" }
         pub fn MatchString(self ∈ Regexp, s ∈ bytestring) (Bool) pure { host expr "${self}.MatchString(${s})" import "regexp" }
         pub fn Match(self ∈ Regexp, b ∈ Array(0..255)) (Bool) pure { host expr "${self}.Match(${b})" import "regexp" }
         pub fn MatchReader(self ∈ Regexp, r ∈ `go/io`.RuneReader) (Bool) { host expr "${self}.MatchReader(${r})" import "regexp" }
@@ -157,7 +158,7 @@ module go/regexp {
             host expr "${self}.ExpandString(${dst}, ${template}, ${src}, ${match})" import "regexp"
         }
         // the Regexp made the text's, its semantics leftmost-first, or left as it was where the text is no pattern
-        pub fn UnmarshalText(self ∈ Regexp, text ∈ Array(0..255)) (result.Result((), error)) ensure text' == text && text' ↦ _ { host expr "${self}.UnmarshalText(${text})" import "regexp" }
+        pub fn UnmarshalText(self ∈ Regexp, text ∈ Array(0..255)) (result.Result((), error)) where self ↦ _ ensure self' ↦ _ && text' == text && text' ↦ _ { host expr "${self}.UnmarshalText(${text})" import "regexp" }
         // The pattern's text; never an error (src/regexp/regexp.go).
         pub fn MarshalText(self ∈ Regexp) (r ∈ result.Result(Array(0..255), error)) pure ensure r ↦ _ { host expr "${self}.MarshalText()" import "regexp" }
         pub fn AppendText(self ∈ Regexp, b ∈ Array(0..255) inout) (b' ∈ Array(0..255) inout, r ∈ result.Result((), error))

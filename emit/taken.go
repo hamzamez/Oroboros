@@ -47,8 +47,12 @@ func takeTaken(p *Prim, path string) error {
 				"(ADR 0261)", path, name, core.Spell(x), core.Spell(x), core.Spell(x))
 		case p.Pure:
 			return fmt.Errorf("%s: %s is pure and takes %s ↦ _: taking is an effect (ADR 0261)", path, name, core.Spell(x))
-		case p.Back[x]:
-			return fmt.Errorf("%s: %s takes %s ↦ _ and gives it back, `%s' ↦ _`, which is what a call is lent and says without either (ADR 0261)", path, name, core.Spell(x), core.Spell(x))
+		case p.Back[x]: // the whole of it for as long as it runs, which says more than being lent it where a type is shared (checkAlone)
+			if p.Alone == nil {
+				p.Alone = map[int]bool{}
+			}
+			p.Alone[at] = true
+			continue
 		}
 		if p.Takes == nil {
 			p.Takes = map[int]bool{}
@@ -64,6 +68,28 @@ func takeTaken(p *Prim, path string) error {
 			p.Where = rest[i]
 		} else {
 			p.Where = core.App(core.Name("if"), rest[i], p.Where, core.Bool(false))
+		}
+	}
+	return nil
+}
+
+// checkAlone holds a call that needs an object to itself to a type that is shared: of any other, being lent it is having it alone.
+func (tg *Target) checkAlone() error {
+	var names []string
+	for n, p := range tg.Prims.All() {
+		if len(p.Alone) > 0 {
+			names = append(names, n)
+		}
+	}
+	sort.Strings(names)
+	for _, n := range names {
+		p := tg.Prims.At(n)
+		for i := range p.Alone {
+			if !tg.IsShared(p.Args[i]) {
+				x := core.Spell(p.Names[i])
+				return fmt.Errorf("%s takes %s ↦ _ and gives it back, `%s' ↦ _`, which is what a call is lent and says without either, where nothing says that a %s is shared, `axiom %s ⊆ Shared` (ADR 0261, 0267)",
+					core.ShowName(n), x, x, core.ShowSet(p.Args[i]), core.ShowSet(p.Args[i]))
+			}
 		}
 	}
 	return nil

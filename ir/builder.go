@@ -281,6 +281,9 @@ func legal(tg *emit.Target, f *Func, sig *core.Sig, all []*core.Sig, checked boo
 	if err := CheckCallbackEffects(tg, f); err != nil {
 		return emit.BigPlan{}, nil, fmt.Errorf("%s: %v", f.Name, err)
 	}
+	if err := CheckShared(tg, f); err != nil {
+		return emit.BigPlan{}, nil, fmt.Errorf("%s: %v", f.Name, err)
+	}
 	if RecombineYields(tg, f, sig) {
 		leg = Decide(tg, f, checked)
 	}

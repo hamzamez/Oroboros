@@ -101,7 +101,7 @@ func (tg *Target) lendVariants() error {
 		}
 		q := strings.TrimPrefix(p.Args[at], CallbackPrefix)
 		c, ok := tg.Callbacks[q]
-		if !ok || !c.InOrder() || c.Lent || len(p.InPlace) > 0 || p.Retract != nil {
+		if !ok || !c.InOrder() || c.Lent || p.Kept[at] || len(p.InPlace) > 0 || p.Retract != nil {
 			continue
 		}
 		for k := 1; k <= LendMost; k++ {

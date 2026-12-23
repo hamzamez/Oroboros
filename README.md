@@ -260,7 +260,7 @@ duplicates, passing over half the pairs, and proves that it misses none ([nearbi
 Next:
 
 1. A large program's compile ([modular-research](docs/modular-research.md)): a function is proven once, and a proof is kept from one compile to the next ([verdict](gauntlet/results/verdict-2026-12-23.md)); left, a large program from outside, measured.
-2. A function the host keeps after the call, decided ([ADR 0267](docs/decisions/0267-a-function-whose-calls-may-overlap-holds-only-what-is-shared.md)); then concurrency, whose first program is a web server.
+2. A function the host keeps after the call: a web server that counts its visits is built ([sharedcell](gauntlet/results/sharedcell-2026-12-23.md)), and `oro check` is to say where the order of the calls can change what a program prints; then concurrency.
 3. The slow tests that are left.
 
 Done in this plan: a definition proven once is believed at its calls, and what a statement does is found once, so `weblog`, a reader of web servers' logs and the largest program yet, 307 lines on 25 modules, compiles where its compile did not end

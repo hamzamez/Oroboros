@@ -4,7 +4,7 @@ package eval
 
 import "github.com/hamzamez/oroboros/core"
 
-// 254 planted faults, registered so that a memo can key on the active ones.
+// 258 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("eval", map[string]any{
 		"PlantAbsentNotStatic":          &PlantAbsentNotStatic,
@@ -68,6 +68,7 @@ func init() {
 		"PlantConstTableAtTop":          &PlantConstTableAtTop,
 		"PlantConstantClaimUnread":      &PlantConstantClaimUnread,
 		"PlantCrashJoinForgets":         &PlantCrashJoinForgets,
+		"PlantCrashKeepsTheLock":        &PlantCrashKeepsTheLock,
 		"PlantDeedsOfItsOwn":            &PlantDeedsOfItsOwn,
 		"PlantDefinitionLawUnsaid":      &PlantDefinitionLawUnsaid,
 		"PlantDiscardInClaim":           &PlantDiscardInClaim,
@@ -222,11 +223,14 @@ func init() {
 		"PlantShapeOfOneCall":           &PlantShapeOfOneCall,
 		"PlantShapeOneInstance":         &PlantShapeOneInstance,
 		"PlantSharedClaimAsked":         &PlantSharedClaimAsked,
+		"PlantSharedTouchedApart":       &PlantSharedTouchedApart,
 		"PlantSharedUnproven":           &PlantSharedUnproven,
 		"PlantSpecComputed":             &PlantSpecComputed,
 		"PlantSpecInInvariant":          &PlantSpecInInvariant,
 		"PlantSpreadAnywhere":           &PlantSpreadAnywhere,
 		"PlantStampBlindToHosts":        &PlantStampBlindToHosts,
+		"PlantStepInAStep":              &PlantStepInAStep,
+		"PlantStepTakesNoLock":          &PlantStepTakesNoLock,
 		"PlantStmtResultUnbound":        &PlantStmtResultUnbound,
 		"PlantStoreKeeps":               &PlantStoreKeeps,
 		"PlantStringIndexed":            &PlantStringIndexed,

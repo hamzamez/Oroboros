@@ -4,6 +4,8 @@ import (
 	"math/big"
 	"math/rand"
 	"testing"
+
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // The value of what spine writes, by its own statements.
@@ -43,6 +45,9 @@ func TestAConstantHasAllItsDigits(t *testing.T) {
 		return n
 	}
 	fails()
+	if !planted.Due(t) {
+		return
+	}
 	PlantConstantInTwoDigits = true
 	n := fails()
 	PlantConstantInTwoDigits = false

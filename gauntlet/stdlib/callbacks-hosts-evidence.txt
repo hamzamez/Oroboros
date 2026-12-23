@@ -58,3 +58,9 @@ go/slices.CompactFunc	elems(s)	go doc slices.CompactFunc	CompactFunc is like Com
 go/slices.DeleteFunc	elems(s)	go doc slices.DeleteFunc	DeleteFunc modifies s in place by removing any elements for which del returns true, and returns the modified slice.
 windows/winuser.EnumWindows	ordered	https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-enumwindows	Enumerates all top-level windows on the screen by passing the handle to each window, in turn, to an application-defined callback function.
 windows/winuser.DialogBoxIndirectParamA	ordered	https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-dialogboxindirectparama	The function displays the dialog box (regardless of whether the template specifies the WS_VISIBLE style), disables the owner window, and starts its own message loop to retrieve and dispatch messages for the dialog box.
+browser/EventTarget.addEventListener	ordered	https://tc39.es/ecma262/#sec-jobs	Only one Job may be actively undergoing evaluation at any point in time in an agent.
+browser/EventTarget.addEventListener	ordered	https://tc39.es/ecma262/#sec-jobs	Once evaluation of a Job starts, it must run to completion before evaluation of any other Job starts in an agent.
+browser/Node.addEventListener	ordered	https://tc39.es/ecma262/#sec-jobs	Only one Job may be actively undergoing evaluation at any point in time in an agent.
+browser/Node.addEventListener	ordered	https://tc39.es/ecma262/#sec-jobs	Once evaluation of a Job starts, it must run to completion before evaluation of any other Job starts in an agent.
+browser/Element.addEventListener	ordered	https://tc39.es/ecma262/#sec-jobs	Only one Job may be actively undergoing evaluation at any point in time in an agent.
+browser/Element.addEventListener	ordered	https://tc39.es/ecma262/#sec-jobs	Once evaluation of a Job starts, it must run to completion before evaluation of any other Job starts in an agent.

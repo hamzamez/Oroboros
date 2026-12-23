@@ -138,6 +138,9 @@ type Prim struct {
 	// Takes are the parameters whose view the call takes and does not give back, `where x ↦ _` with no `ensure x' ↦ _` (ADR 0191 item 1): what
 	// GlobalLock gave, GlobalUnlock takes (ir/taken.go).
 	Takes map[int]bool
+	// Alone are the parameters the call needs to itself while it runs, `where x ↦ _` and `ensure x' ↦ _` both, of a type in `Shared` (ADR 0267 item 2): Go's Regexp is
+	// safe to share "except for configuration methods" (ir/shared.go).
+	Alone map[int]bool
 
 	// InPlace are the components of the threaded result that are a write-borrow's
 	// buffer handed back as THE SAME STORAGE (ADR 0070): component Result is the
@@ -783,6 +786,9 @@ func (tg *Target) finish(wrap func(error) error) error {
 		}
 	}
 	tg.closeImplements()
+	if err := tg.checkAlone(); err != nil {
+		return wrap(err)
+	}
 	if err := tg.checkViews(); err != nil {
 		return wrap(err)
 	}
@@ -5124,6 +5130,9 @@ func (tg *Target) resolveEdges() error {
 				"so another module's type goes at the file's root", core.ShowSet(sub), core.ShowSet(sub))
 		}
 		for j, i := range tg.Implements[sub] {
+			if i == SharedSet { // what every process may hold at once (ADR 0267): no type of a host's
+				continue
+			}
 			r := tg.ResolveTypeIn(moduleOf(sub), i)
 			if _, ok := tg.Types[r]; !ok {
 				return fmt.Errorf("`axiom %s ⊆ %s`: no set %s is declared", core.ShowSet(sub), core.ShowSet(i), core.ShowSet(i))
@@ -5133,6 +5142,42 @@ func (tg *Target) resolveEdges() error {
 	}
 	return nil
 }
+
+// IsShared says every value of ty may be held by two processes at once. A language's value never changes, so a number, a text, a table and a product of them are; a
+// buffer and a cell are written, and by whom is not said; a host's own type is where an axiom says so.
+func (tg *Target) IsShared(ty string) bool {
+	for _, mode := range []string{"buffer ", "cell ", CallbackPrefix} {
+		if strings.HasPrefix(ty, mode) {
+			return false
+		}
+	}
+	if x := core.ArrayElem(ty); x != "" {
+		return tg.IsShared(x)
+	}
+	if x := core.OptionElem(ty); x != "" {
+		return tg.IsShared(x)
+	}
+	if _, v, ok := core.MapTypes(ty); ok {
+		return tg.IsShared(v)
+	}
+	switch ty { // a language's sort is among the types a target gives a host's
+	case "int", "bool", "string", "u64", core.F64Name, core.NumType, core.BigType, core.UnitType:
+		return true
+	}
+	if _, host := tg.Types[ty]; !host {
+		return !strings.Contains(ty, ".") // a module's name that names no type is no language's sort
+	}
+	for _, i := range tg.Implements[ty] {
+		if i == SharedSet {
+			return true
+		}
+	}
+	return false
+}
+
+// SharedSet is the values the right to use which may be duplicated and is the same in every process (ADR 0267 item 2): the language's values, and a host's type
+// where `axiom T ⊆ Shared` says it, on the host's own sentence (TestEverySharedTypeIsItsHostsSentence).
+const SharedSet = "Shared"
 
 // PlantAxiomSubjectUnchecked lets an axiom's subject name no declared set, its edge dropped in silence
 // (TestAnAxiomsSubjectIsADeclaredSet).

@@ -26,6 +26,7 @@
 module go/sync {
     use result
     pub set Map = host "*sync.Map"
+    axiom Map ⊆ Shared
     pub set Once = host "*sync.Once"
     pub set Pool = host "*sync.Pool"
     pub set Mutex = host "*sync.Mutex"

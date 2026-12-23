@@ -60,11 +60,12 @@ func TestEveryOrderedCallbackIsItsHostsSentence(t *testing.T) {
 // A `kept` CALLBACK IS CALLED LATER, ON THE PROGRAM'S OWN THREAD (kept-research §3): the places it touches are plain variables, so one the host called on a
 // goroutine of its own would race, a wrong answer no compiler could see. The markers file says which are, and the evidence is of two kinds: the
 // document's sentence saying when f is called, and the package's source, which starts no goroutine. Checked both ways:
-//   - a callback declared `kept` has a row marked P, its sentence in `go doc`, its package with no `go` statement;
+//   - a callback the host keeps, declared `ordered` (ADR 0267), has a row marked P, its sentence in `go doc`, its package with no `go` statement; one not declared so may be
+//     called whenever, and two calls at once, which promises nothing;
 //   - a callback of a P, E or K row is not declared as one that is called during the call alone, and one of a C row, whose calls are on other
 //     goroutines while the call waits, is only where it is called once or may write nothing.
 //
-// The faults: a row that says the thread is unread, a sentence no document says, a package that starts one, and `kept` forgotten.
+// The faults: a row that says the thread is unread, a sentence no document says, a package that starts one, `kept` forgotten, and `ordered` said of a handler.
 func TestEveryKeptCallbackIsCalledLater(t *testing.T) {
 	rows, err := markerRows(filepath.Join(root, "gauntlet", "stdlib", "callbacks-go-markers.txt"))
 	if err != nil {
@@ -114,6 +115,17 @@ func TestEveryKeptCallbackIsCalledLater(t *testing.T) {
 		if _, errs := checkKeptLater(tg, c.rows, goDoc, c.source); len(errs) == 0 {
 			t.Errorf("%s was accepted: the check cannot fail", what)
 		}
+	}
+	if c := tg.Callbacks["go/net/http.HandlerFunc"]; c.Ordered {
+		t.Error("a handler's calls are ordered")
+	} else {
+		was := c
+		c.Ordered = true
+		tg.Callbacks["go/net/http.HandlerFunc"] = c
+		if _, errs := checkKeptLater(tg, rows, goDoc, source); len(errs) == 0 {
+			t.Error("a handler declared `ordered` was accepted")
+		}
+		tg.Callbacks["go/net/http.HandlerFunc"] = was
 	}
 	r := rows["flag.VisitAll"] // declared as during the call
 	r.escape = "E"
@@ -177,9 +189,12 @@ func checkKeptLater(tg *emit.Target, rows map[string]markerRow, doc func(string)
 				}
 				continue
 			}
+			if !tg.Callbacks[strings.TrimPrefix(a, emit.CallbackPrefix)].Ordered {
+				continue // whenever, and two at once: nothing is promised, and nothing is to be shown (ADR 0267)
+			}
 			kept++
 			if !ok || r.escape != "P" || r.sentence == "" {
-				bad("%s's function is not said to be given back, `ensure f' ↦ _`, so it is kept, and the markers file gives no sentence saying it is called within a later call", host)
+				bad("%s's function is not said to be given back, `ensure f' ↦ _`, so it is kept, its claim is `ordered`, and the markers file gives no sentence saying it is called within a later call", host)
 				continue
 			}
 			if text, err := doc(host); err != nil {
@@ -301,7 +316,7 @@ func checkOrdered(tg *emit.Target, rows map[string]markerRow, doc func(string) (
 	sort.Strings(names)
 	for _, n := range names {
 		p := tg.Prims.At(n)
-		for _, a := range p.Args {
+		for i, a := range p.Args {
 			q, ok := strings.CutPrefix(a, emit.CallbackPrefix)
 			if !ok {
 				continue
@@ -309,7 +324,7 @@ func checkOrdered(tg *emit.Target, rows map[string]markerRow, doc func(string) (
 			host := markerKey(n)
 			declared[host] = true
 			c := tg.Callbacks[q]
-			if !c.Ordered {
+			if !c.Ordered || p.Kept[i] { // one it keeps is TestEveryKeptCallbackIsCalledLater's
 				continue
 			}
 			r, ok := rows[host]
@@ -378,7 +393,7 @@ func TestEveryCallbackMarkerIsItsHostsSentence(t *testing.T) {
 		t.Fatal(err)
 	}
 	var tgs []*emit.Target
-	for _, d := range []string{"js", "java", "windows", "go"} {
+	for _, d := range []string{"browser", "js", "java", "windows", "go"} {
 		tg, err := emit.LoadTarget(filepath.Join(root, "targets", d))
 		if err != nil {
 			t.Fatal(err)

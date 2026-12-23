@@ -26,6 +26,7 @@
 module go/database/sql {
     use result
     pub set DB = host "*sql.DB"
+    axiom DB ⊆ Shared
     pub set Conn = host "*sql.Conn"
     pub set Tx = host "*sql.Tx"
     pub set Stmt = host "*sql.Stmt"

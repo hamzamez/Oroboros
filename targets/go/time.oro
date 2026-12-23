@@ -70,6 +70,7 @@
 module go/time {
     use result
     pub set Time = host "time.Time"
+    axiom Time ⊆ Shared
     pub set Location = host "*time.Location"
     pub set ParseError = host "*time.ParseError"
 

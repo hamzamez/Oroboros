@@ -196,7 +196,10 @@ lives as long as anything holds it; refused at the load elsewhere.
   names what it read. On JavaScript and Go a leaf is an integer of the word, a Boolean or a string.
 - **Any other capture is the value at the call.** A λ of a host with mutable variables would capture a loop's variable,
   so the printer holds its value first.
-- **No `ordered` is owed** (Theorem 3): events come one after another, and their order is the program's input.
+- **`ordered` says that its calls come one after another** ([ADR 0267](../decisions/0267-a-function-whose-calls-may-overlap-holds-only-what-is-shared.md)), on the program's thread, and their order is the program's input (Theorem 3). What follows is of an arrow that does not say it.
+- **Two calls may run at once**, or one beside `main`. The function holds from outside it only what is in `Shared`: a number, a text, a table, a product of them, and a host's type where `axiom T ⊆ Shared`. An operation that needs such an object alone says `where self ↦ _ ensure self' ↦ _`, and is refused once the function has it.
+- **A place it touches is touched by steps**, calls of a definition it is lent to, `hit(n)`, each under the place's lock, in `main` too. A read or a write outside one is refused. A step ends, waits for nothing (its host calls are pure, and it holds no step), stores the place in its set, and one that ends in `abandon` stores nothing and gives the lock back.
+  Several places lent to one definition are taken in the order they are bound. Built on Go.
 - **A definition that gives its λ to a kept parameter keeps it too**, the least fixpoint over the program's definitions.
 
 **`fr ∈ T inout kept`, a struct the host keeps the address of** (LLVM; [keptstruct](../../gauntlet/results/keptstruct-2026-11-30.md)):
@@ -227,5 +230,5 @@ Each answer is the compiler's, asked 2026-12-12.
 | `strings.IndexFunc(s, fn(r, q) { … })` | refused: a function of two arguments is given one |
 | `fn digit(c ∈ 0..9)` given by name | *"digit's parameter c is in 0..9, which is not proven here"* |
 
-**Not built**: a function a host returns, which is a host's value whose one use is application ([arrow-research.md](../arrow-research.md)); a kept function on the JVM and windows; taking a kept function back (`removeEventListener`), where the host compares functions by identity; a callback
-on another thread; a lower end to the number of calls.
+**Not built**: a function a host returns, which is a host's value whose one use is application ([arrow-research.md](../arrow-research.md)); a kept function on the JVM and windows; taking a kept function back (`removeEventListener`), where the host compares functions by identity; a lock
+on windows and the JVM; a table, a map or an object in a place calls share; a lower end to the number of calls.

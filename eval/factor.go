@@ -110,7 +110,7 @@ func (e *ev) markArgs(def string, as []Val) ([]ir.V, string) {
 // keptCall is a call of a kept definition, where its arguments are of the kinds it takes: the call of its program function.
 func (e *ev) keptCall(def string, as []Val) (Val, bool) {
 	k, ok := e.prog.kept[def]
-	if !ok || e.logic != nil || e.cur.closed || e.given_ {
+	if !ok || e.logic != nil || e.cur.closed || e.given_ || len(e.locks) > 0 { // a step is where its lock is
 		return nil, false
 	}
 	if _, kinds := e.markArgs(def, as); kinds != k.kinds || !k.nodes[e.node] && !PlantShapeAnyCall {

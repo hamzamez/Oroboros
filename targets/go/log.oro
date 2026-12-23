@@ -20,6 +20,7 @@
 module go/log {
     use result
     pub set Logger = host "*log.Logger"
+    axiom Logger ⊆ Shared
 
     pub Ldate ∈ set { 1 } = host "log.Ldate" import "log"
     pub Ltime ∈ set { 2 } = host "log.Ltime" import "log"

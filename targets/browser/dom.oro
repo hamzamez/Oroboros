@@ -11,7 +11,7 @@ module browser {
     repr Element niche host expr "%s === null"
 
     // EventListener, what a target calls at each event of its type
-    pub set EventListener = fn(event ∈ Event) ()
+    pub set EventListener = fn(event ∈ Event) () ordered
 
     module document {
         pub fn getElementById(elementId ∈ String) (Option(Element)) { host expr "document.getElementById(${elementId})" }

@@ -31,8 +31,7 @@
 // panic at Handle, as is a scheme registered twice.
 //
 // WHAT IS NOT DECLARED, and what stops it:
-//   - HandleFunc, HandlerFunc, ServeMux.HandleFunc: the program's function, kept by the host and applied on its goroutines, two at once
-//     (golib-http-2026-12-22's first wall); RegisterOnShutdown and ClientConn.SetStateHook, the same; so too the fields that hold one:
+//   - RegisterOnShutdown and ClientConn.SetStateHook, which run the program's function on a goroutine of their own, and the fields that hold one:
 //     Client.CheckRedirect, Request.GetBody, Server.ConnState, BaseContext and ConnContext, Transport's Dials, OnProxyConnectResponse,
 //     GetProxyConnectHeader and TLSNextProto, HTTP2Config.CountError;
 //   - CloseNotifier and Request.Cancel: a channel;
@@ -254,6 +253,10 @@ module go/net/http {
     pub fn NewServeMux() (ServeMux) { host expr "http.NewServeMux()" import "net/http" }
     pub fn DefaultServeMux() (ServeMux) pure { host expr "http.DefaultServeMux" import "net/http" }
     // on DefaultServeMux; a pattern it has, or cannot parse, is a panic (the header)
+    // A HANDLER OF THE PROGRAM'S OWN: f is kept, and applied to each request on a goroutine of its own, two at once and beside main. So it
+    // captures only what is `Shared`, and a `var` it touches is a step's (ADR 0267).
+    pub set HandlerFunc = fn(w ∈ ResponseWriter, r ∈ Request) ()
+    pub fn HandleFunc(pattern ∈ bytestring, handler ∈ HandlerFunc) () { host stmt "http.HandleFunc(${pattern}, ${handler})" import "net/http" }
     pub fn Handle(pattern ∈ bytestring, handler ∈ Handler) () { host stmt "http.Handle(${pattern}, ${handler})" import "net/http" }
 
     // ------------------------------------------------------- an answer, written
@@ -573,6 +576,7 @@ module go/net/http {
     module ServeMux {
         pub fn ServeHTTP(self ∈ ServeMux, w ∈ `go/net/http`.ResponseWriter, r ∈ `go/net/http`.Request) (ServeMux) { host stmt "${self}.ServeHTTP(${w}, ${r})" }
         pub fn Handle(self ∈ ServeMux, pattern ∈ bytestring, handler ∈ `go/net/http`.Handler) (ServeMux) { host stmt "${self}.Handle(${pattern}, ${handler})" }
+        pub fn HandleFunc(self ∈ ServeMux, pattern ∈ bytestring, handler ∈ `go/net/http`.HandlerFunc) (ServeMux) { host stmt "${self}.HandleFunc(${pattern}, ${handler})" }
         // the handler the request would be given to, and its pattern, "" where it is no pattern's
         pub fn Handler(self ∈ ServeMux, r ∈ `go/net/http`.Request) (`go/net/http`.Handler × bytestring) { host expr "${self}.Handler(${r})" }
     }

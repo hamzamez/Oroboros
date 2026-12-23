@@ -576,6 +576,10 @@ func RegisterProgram(tg *emit.Target, p *Program) {
 				if !ok {
 					continue
 				}
+				if op == "lock" || op == "unlock" {
+					_ = tg.RegisterSlotLock(n)
+					continue
+				}
 				ty := ""
 				switch {
 				case op == "get" && len(s.Res) == 1:
@@ -637,7 +641,7 @@ func slotLeafOf(name string) (string, int, string, bool) {
 	}
 	op := parts[len(parts)-1]
 	k, err := strconv.Atoi(parts[len(parts)-2])
-	if err != nil || op != "get" && op != "set" {
+	if err != nil || op != "get" && op != "set" && op != "lock" && op != "unlock" {
 		return "", 0, "", false
 	}
 	return strings.Join(parts[:len(parts)-2], "~"), k, op, true

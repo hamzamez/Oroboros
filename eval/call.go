@@ -483,6 +483,9 @@ var PlantUnitCallAValue bool
 // host emits a call of a primitive, and is what it answers: its results, after its lent buffers' versions where it is lent some.
 func (e *ev) host(name string, p emit.Prim, as []Val) []ir.V {
 	e.hostN++ // what a slot held may be written from here (slots.go)
+	if len(e.locks) > 0 && e.tg.IsBottom(name) {
+		e.crash()
+	}
 	as = e.inStructs(name, as)
 	c := &applied{name: name, p: p}
 	vs := e.hostArgs(c, as)
@@ -606,8 +609,12 @@ func (e *ev) callback(c *applied, i int, ty string, f Val) ir.V {
 		ids, held := e.statics(f, d)
 		again := false
 		for _, l := range ids {
-			if _, is := e.store[l].(slot); !is {
-				e.prog.staticAt[l], again = held[l], true
+			// ITS CALLS MAY OVERLAP, one another and main, where its host promises nothing of their order: a count does not say when
+			s, is := e.store[l].(slot)
+			if overlap := !cs.Ordered; !is || overlap && !s.shared {
+				h := held[l]
+				h.shared = overlap
+				e.prog.staticAt[l], again = h, true
 			}
 		}
 		if again { // static from where it is made, on every path: the entry point again, knowing it

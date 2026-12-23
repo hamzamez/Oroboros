@@ -193,9 +193,12 @@ module go {
     pub fn int_of_float64(x ∈ F64) (Word) pure { host expr "int(${x})" }
     pub fn float64_of_int(n ∈ Word) (F64) pure { host expr "float64(${n})" }
 
+    // A TYPE WHOSE VALUES EVERY GOROUTINE MAY HOLD AT ONCE is `⊆ Shared` (ADR 0267), here and in its own package's file, on the
+    // sentence of its documents that gauntlet/stdlib/shared-go.txt keeps.
     // ---- the host's string (ADR 0030). string ≤ bytestring is declared in
     // go.oro as `(implements string go.bytestring)`, the identity on bytes.
     pub set bytestring = host "string"
+    axiom bytestring ⊆ Shared
     // ---- Go's `any`, the empty interface ∃X. X (go.oro, and its
     // `(implements any go.Value)`): a box, and a type, as ours is not.
     pub set Value = host "any"

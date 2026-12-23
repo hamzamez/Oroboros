@@ -1,0 +1,187 @@
+package ir
+
+import (
+	"fmt"
+	"strings"
+
+	"github.com/hamzamez/oroboros/core"
+	"github.com/hamzamez/oroboros/emit"
+)
+
+// WHAT CALLS THAT MAY OVERLAP MAY HOLD, AND WHAT A STEP MAY DO (ADR 0267). Two calls of a function the host keeps, or one and main, run at once where the host does not
+// promise otherwise, so of what is around it the function takes only what may be held twice; and a step, the statements between a lock taken and given up, ends and
+// waits for nothing, or every other call waits with it.
+
+// CheckShared refuses a function given to such a host for what it captures, and a step for what it does.
+func CheckShared(tg *emit.Target, f *Func) error {
+	var err error
+	kept := KeptFns(tg, f)
+	f.Walk(func(r *Region) {
+		for i := range r.Stmts {
+			s := &r.Stmts[i]
+			if s.Op != OFn || err != nil || len(s.Res) != 1 || !kept[s.Res[0]] || PlantCaptureUnasked {
+				continue
+			}
+			q := strings.TrimPrefix(s.Type, core.CallbackPrefix)
+			if _, cs, ok := tg.CallbackDecl(q); !ok || cs.Ordered {
+				continue
+			}
+			free(s.Sub[0], func(v V) {
+				if t := f.Types[v]; err == nil && !tg.IsShared(t) {
+					who := "the function"
+					if s.Src != nil {
+						who = core.ShowTerm(s.Src)
+					}
+					err = fmt.Errorf("%s holds %s, %s, from outside it, and its host may run two calls of it at once (%s is not `ordered`): only what every call may hold at once "+
+						"is safe there, a number, a text, a table, or a host's object whose type is in `Shared` (ADR 0267). Make one in the function, or keep what changes in a `var` lent to a definition",
+						who, nameOf(f, v), core.ShowSet(t), core.ShowSet(q))
+				}
+			})
+		}
+	})
+	if err == nil {
+		err = heldAlone(tg, f, kept)
+	}
+	if err != nil {
+		return err
+	}
+	w := &waits{tg: tg}
+	w.region(f.Body, "")
+	return w.err
+}
+
+// heldAlone refuses a call that needs an object to itself (`where x ↦ _`, `ensure x' ↦ _`) once a function whose calls may overlap has it: in that function, and after it was
+// given, a loop's body read twice, since what a round gives the next still shares. An object a call answers for itself, `re.Longest()`, is the one it was given.
+func heldAlone(tg *emit.Target, f *Func, kept map[V]bool) error {
+	same := map[V]V{}
+	root := func(v V) V {
+		for {
+			w, ok := same[v]
+			if !ok || w == v {
+				return v
+			}
+			v = w
+		}
+	}
+	shared, lam := map[V]bool{}, map[V]*Region{}
+	var err error
+	var walk func(r *Region)
+	walk = func(r *Region) {
+		if r == nil {
+			return
+		}
+		for _, p := range r.Pis {
+			same[p.V] = p.Of
+		}
+		for i := range r.Stmts {
+			s := &r.Stmts[i]
+			if s.Op == OFn && len(s.Res) == 1 {
+				lam[s.Res[0]] = s.Sub[0]
+				if !kept[s.Res[0]] {
+					walk(s.Sub[0])
+				}
+				continue
+			}
+			if s.Op == OCall {
+				p := tg.Prims.At(s.Name)
+				for j, a := range s.Args {
+					if kept[a] && lam[a] != nil {
+						if _, cs, ok := tg.CallbackDecl(strings.TrimPrefix(f.Types[a], core.CallbackPrefix)); ok && !cs.Ordered {
+							free(lam[a], func(v V) { shared[root(v)] = true })
+						}
+						walk(lam[a])
+					} else if p.Alone[j] && shared[root(a)] && err == nil && !PlantAloneUnasked {
+						err = fmt.Errorf("%s needs %s to itself while it runs, and a function whose calls may run at once with this has it too (ADR 0267). Call it before the function is given, or make the function one of its own",
+							core.ShowName(s.Name), nameOf(f, root(a)))
+					}
+				}
+				if len(s.Res) == 1 && len(s.Args) > 0 && p.Kind == "stmt" && f.Types[s.Res[0]] == f.Types[s.Args[0]] {
+					same[s.Res[0]] = s.Args[0]
+				}
+			}
+			for _, sub := range s.Sub {
+				walk(sub)
+				if s.Op == OLoop {
+					walk(sub)
+				}
+			}
+		}
+		walk(r.Then)
+		walk(r.Else)
+	}
+	walk(f.Body)
+	return err
+}
+
+// nameOf is what a value is, as the program wrote it, or nothing more than one.
+func nameOf(f *Func, v V) string {
+	out := "a value"
+	f.Walk(func(r *Region) {
+		for i := range r.Stmts {
+			for _, x := range r.Stmts[i].Res {
+				if x == v && r.Stmts[i].Src != nil {
+					out = core.ShowTerm(r.Stmts[i].Src)
+				}
+			}
+		}
+	})
+	return out
+}
+
+// waits finds what a step does that may wait or not end.
+type waits struct {
+	tg  *emit.Target
+	err error
+}
+
+// region reads r where the lock in is held, "" where none is.
+func (w *waits) region(r *Region, in string) {
+	if r == nil {
+		return
+	}
+	for i := range r.Stmts {
+		s := &r.Stmts[i]
+		if s.Op == OCall {
+			if n, _, op, ok := slotLeafOf(s.Name); ok {
+				switch op {
+				case "lock":
+					in = n
+				case "unlock":
+					in = ""
+				}
+				continue
+			}
+		}
+		if in != "" && w.err == nil && !PlantStepMayWait {
+			w.stmt(s)
+		}
+		for _, sub := range s.Sub {
+			w.region(sub, in)
+		}
+	}
+	w.region(r.Then, in)
+	w.region(r.Else, in)
+}
+
+func (w *waits) stmt(s *Stmt) {
+	at := ""
+	if s.Src != nil {
+		at = " in " + core.ShowTerm(s.Src)
+	}
+	const step = "a call of a definition lent a `var` that calls running at once share is one step, and every other call waits for it (ADR 0267): "
+	switch {
+	case s.Op == OCall:
+		if p, ok := w.tg.Prims.Get(s.Name); (!ok || !p.Pure) && !w.tg.IsBottom(s.Name) {
+			w.err = fmt.Errorf("%sit does nothing outside itself, and calls %s%s, which may wait. Call it before the step or after, and give the step what it answers", step, core.ShowName(s.Name), at)
+		}
+	case s.Op == OLoop && !s.Halts:
+		w.err = fmt.Errorf("%sit has a loop that is not proven to end%s. Give the loop a bound it counts to", step, at)
+	case s.Mode == MTrap:
+		w.err = fmt.Errorf("%sit has an operation checked as it runs%s, and one that stops the program with the lock taken is not built. Prove it, or compile without `-checked`", step, at)
+	}
+}
+
+// PlantCaptureUnasked lets a function whose calls may overlap hold what it finds, as `kept` alone did (TestACallThatMayOverlapHoldsWhatIsShared).
+// PlantStepMayWait lets a step do what may wait or not end (TestACallThatMayOverlapHoldsWhatIsShared).
+// PlantAloneUnasked lets an object another call may be using be changed as if it were held alone (TestACallThatMayOverlapHoldsWhatIsShared).
+var PlantCaptureUnasked, PlantStepMayWait, PlantAloneUnasked bool

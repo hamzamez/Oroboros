@@ -38,8 +38,10 @@ module go/net {
     use result
     pub set Addr = host "net.Addr"
     pub set Conn = host "net.Conn"
+    axiom Conn ⊆ Shared
     pub set PacketConn = host "net.PacketConn"
     pub set Listener = host "net.Listener"
+    axiom Listener ⊆ Shared
     pub set Error = host "net.Error"
     pub set Dialer = host "*net.Dialer"
     pub set ListenConfig = host "*net.ListenConfig"

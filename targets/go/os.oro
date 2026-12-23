@@ -75,6 +75,7 @@ module go/os {
     // niche. The raw call stays the host's, under a name no program can write.
     use result
     pub set File = host "*os.File"
+    axiom File ⊆ Shared
     pub set Process = host "*os.Process"
     pub set ProcessState = host "*os.ProcessState"
     // Go's alias, `type DirEntry = fs.DirEntry`: one set by two names

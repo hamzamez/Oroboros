@@ -1,0 +1,13 @@
+# Go's types that every goroutine may hold at once, `axiom T ⊆ Shared` (ADR 0267 item 2), each with the sentence of its documents that says so, which no compiler can check.
+# Checked both ways by TestEverySharedTypeIsItsHostsSentence: every type declared so has a row, every row names one, and its sentence is in `go doc` of the third column.
+# Columns, tab-separated: the set, the sentence, where. A method the sentence sets aside says `where self ↦ _ ensure self' ↦ _`: it needs the object alone.
+go.bytestring	Values of string type are immutable.	builtin.string
+go/database/sql.DB	It's safe for concurrent use by multiple goroutines.	database/sql.DB
+go/log.Logger	A Logger can be used simultaneously from multiple goroutines	log.Logger
+go/net.Conn	Multiple goroutines may invoke methods on a Conn simultaneously.	net.Conn
+go/net.Listener	Multiple goroutines may invoke methods on a Listener simultaneously.	net.Listener
+go/os.File	The methods of File are safe for concurrent use.	os.File
+go/regexp.Regexp	A Regexp is safe for concurrent use by multiple goroutines, except for configuration methods	regexp.Regexp
+go/strings.Replacer	It is safe for concurrent use by multiple goroutines.	strings.Replacer
+go/sync.map	but is safe for concurrent use by multiple goroutines without additional locking or coordination.	sync.Map
+go/time.Time	A Time value can be used by multiple goroutines simultaneously	time.Time

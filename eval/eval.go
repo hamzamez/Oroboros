@@ -80,6 +80,7 @@ type ev struct {
 	loaded    map[string]loaded // each slot leaf's last read and its stamp (slots.go, set ∘ get)
 	leafSets  map[string]int    // each slot leaf's writes so far
 	hostN     int
+	locks     []taken // the shared places the step staged now has (step.go)
 	entryOf   string
 	defs      int                     // how many definitions the point is in, the entry point not counted
 	run       map[int]bool            // the places that are for the whole run
@@ -711,6 +712,7 @@ func (e *ev) read(v Val) Val {
 			}
 		}
 	}
+	e.outside(p.l, "read")
 	e.touch(p.l)
 	for _, l := range p.path {
 		w = e.get(w, l)
@@ -765,6 +767,7 @@ func (e *ev) write(v Val, x Val) {
 		}
 		return e.override(v, path[0], at(e.get(v, path[0]), path[1:]))
 	}
+	e.outside(p.l, "written")
 	e.touch(p.l)
 	if s, ok := e.store[p.l].(slot); ok {
 		for _, l := range p.path {
@@ -1934,6 +1937,9 @@ func (e *ev) apply(f Val, as []Val) Val {
 	case clo:
 		if len(f.lam.Params) != len(as) {
 			e.refuse("a function of %d argument(s) is given %d", len(f.lam.Params), len(as))
+		}
+		if v, ok := e.step(f, as); ok {
+			return v
 		}
 		e.depth++
 		if e.depth > 5000 { // said by what is applied again and again, as written

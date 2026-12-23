@@ -18,6 +18,7 @@ import (
 type slot struct {
 	name, rec string
 	path      []string
+	shared    bool // calls that may overlap touch it (step.go)
 }
 
 // sub is the set of a slot's component, and the leaves of it.
@@ -36,7 +37,7 @@ func (s slot) sub() string {
 }
 
 func (s slot) in(l string) slot {
-	return slot{s.name, s.rec, append(append([]string(nil), s.path...), l)}
+	return slot{s.name, s.rec, append(append([]string(nil), s.path...), l), s.shared}
 }
 
 // leaves visits a slot's leaves with each one's place in the whole.

@@ -216,6 +216,23 @@ func (tg *Target) registerGoSlotLeaf(n string, k int, lt string) error {
 	return nil
 }
 
+// RegisterSlotLock registers the lock of slot n, which calls that may overlap share (ADR 0267): `n~0~lock` takes it and `n~0~unlock` gives it up, impure, so each
+// keeps its place in program order. On Go a mutex beside the slot; a page has one thread, and windows is not built.
+func (tg *Target) RegisterSlotLock(n string) error {
+	if b, _ := tg.ResolveBackend(); b != "go" {
+		return fmt.Errorf("calls that may overlap share %s, whose lock is not built on target %s (ADR 0267)", core.ShowName(n), tg.Name)
+	}
+	g := GoUnitHole + mangle(strings.NewReplacer("~", "_").Replace(n+"~mu"))
+	for op, m := range map[string]string{"lock": "Lock", "unlock": "Unlock"} {
+		k := core.SlotLeafName(n, 0, op)
+		tg.SetPrim(k, Prim{Name: k, Result: core.UnitType, Kind: "stmt", Form: g + "." + m + "()", Import: "var " + g + GoMutex})
+	}
+	return nil
+}
+
+// GoMutex ends the declaration of a slot's lock, whose package the printer imports.
+const GoMutex = " sync.Mutex"
+
 // CallbackPrefix begins a callback type's set, `callback Q`: opaque to every
 // set operation, a pointer at a C boundary.
 const CallbackPrefix = core.CallbackPrefix

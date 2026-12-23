@@ -76,6 +76,9 @@ func Func(tg *emit.Target, f *ir.Func) (string, error) {
 func (p *printer) importsOf(q emit.Prim) {
 	if strings.HasPrefix(q.Import, "var ") { // a kept function's state, the package's own variable (emit's registerGoSlotLeaf)
 		emit.GoTableDecls[ofUnit(q.Import)] = true
+		if strings.HasSuffix(q.Import, emit.GoMutex) { // named by the declaration alone, which the program's text is not
+			emit.Imports["sync"] = true
+		}
 	} else if q.Import != "" {
 		p.imps[q.Import] = true
 	}

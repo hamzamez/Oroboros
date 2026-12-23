@@ -1,0 +1,11 @@
+fn twice(n ∈ 0..100) { n * 2 }
+
+export fn grow(n ∈ 0..100) (0..150) { twice(n) }
+
+export fn far(k ∈ 0..9) { twice(500) + k }
+
+export fn chain(k ∈ 0..9) {
+    a = twice(300)
+    b = twice(a)
+    b + k
+}

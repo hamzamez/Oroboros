@@ -183,7 +183,8 @@ func TestKeptDataFunctionsAreGos(t *testing.T) {
 	z.RegisterDecompressor(12, func(r io.Reader) io.ReadCloser { return io.NopCloser(io.LimitReader(r, 3)) })
 	z.RegisterDecompressor(99, func(r io.Reader) io.ReadCloser { return io.NopCloser(strings.NewReader("mine")) })
 	each()
-	sameLines(t, got, o.String())
+	one := strings.NewReplacer("json: cannot ", "json: unable to ").Replace // Go draws which of the two it says, once a process (errorModalVerb)
+	sameLines(t, one(got), one(o.String()))
 	// the comparison is of something: the two methods' contents, read by the program's functions
 	for _, want := range []string{hex.EncodeToString([]byte("bzip2 bzip2 ")), hex.EncodeToString([]byte("mine")), zip.ErrAlgorithm.Error(), io.ErrUnexpectedEOF.Error()} {
 		if !strings.Contains(got, want) {

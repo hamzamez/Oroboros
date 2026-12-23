@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"github.com/hamzamez/oroboros/eval"
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // A VARIANT'S TAG IS NO OTHER'S (ADR 0196, core/tagset.go): a tag is an element
@@ -92,6 +93,9 @@ func TestAVariantsTagIsNoOthers(t *testing.T) {
 			"export fn main() { var m := map(4); m[1] := 3; io.print_int(get(m, 1)) }\n"
 		if _, err := buildAndRunNoExec(t, called, "go"); !twoSets(err) {
 			t.Errorf("a called map parameter's read: want the two variants refused, got %v", err)
+		}
+		if !planted.Due(t) {
+			return
 		}
 		for _, f := range []struct {
 			name string

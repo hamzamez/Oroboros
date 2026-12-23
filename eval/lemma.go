@@ -294,7 +294,15 @@ func (p *Program) spec(name string) *ir.Spec {
 	}
 	def, sig := p.Defs[name], p.Sigs[name]
 	s := &ir.Spec{Name: name, Falls: p.descends(name)}
-	p.specs[name] = s
+	p.specs[name] = s // while its own right side is read, which names it
+	defer func() {
+		if x := recover(); x != nil { // refused: no equation, so whoever asks again is told why, and not of a function of no parameters (the book's finding 347)
+			if !PlantRefusedSpecKept {
+				delete(p.specs, name)
+			}
+			panic(x)
+		}
+	}()
 	if r := p.denotes(sig.Result); r != "int" {
 		panic(refusal{msg: fmt.Sprintf("%s calls itself and is in %s: such a function's values are integers, `(Int)`, and what set they lie in is a theorem's to prove; one of another sort is "+
 			"not built (ADR 0230)", core.ShowName(name), core.ShowSet(sig.Result))})
@@ -397,3 +405,6 @@ func (p *Program) specFunction(name string) {
 		panic(refusal{msg: strings.TrimPrefix(err.Error(), "claim-"+name+": ")})
 	}
 }
+
+// PlantRefusedSpecKept keeps the equation of a function of the logic that was refused, half read (TestARefusedFunctionOfTheLogicSaysWhyAgain).
+var PlantRefusedSpecKept bool

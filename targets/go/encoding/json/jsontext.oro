@@ -78,16 +78,16 @@ module go/encoding/json/jsontext {
     pub fn ErrNonStringName() (error) pure { host expr "jsontext.ErrNonStringName" import "encoding/json/jsontext" }
 
     // dst ++ the text, dst's storage where it has room, so the table given is not used again
-    pub fn AppendFloat(dst ∈ Array(0..255) inout, src ∈ F64, bits ∈ Word) (dst' ∈ Array(0..255) inout) where bits == 32 || bits == 64 ensure len(dst') >= len(dst) {
+    pub fn AppendFloat(dst ∈ Array(0..255) inout, src ∈ F64, bits ∈ Word) (dst' ∈ Array(0..255)) where bits == 32 || bits == 64 ensure len(dst') >= len(dst) {
         host expr "jsontext.AppendFloat(${dst}, ${src}, ${bits})" import "encoding/json/jsontext"
     }
-    pub fn AppendQuote(dst ∈ Array(0..255) inout, src ∈ bytestring) (dst' ∈ Array(0..255) inout, e ∈ result.Result((), error)) ensure len(dst') >= len(dst) {
+    pub fn AppendQuote(dst ∈ Array(0..255) inout, src ∈ bytestring) (dst' ∈ Array(0..255), e ∈ result.Result((), error)) ensure len(dst') >= len(dst) {
         host expr "jsontext.AppendQuote(${dst}, ${src})" import "encoding/json/jsontext"
     }
-    pub fn AppendUnquote(dst ∈ Array(0..255) inout, src ∈ bytestring) (dst' ∈ Array(0..255) inout, e ∈ result.Result((), error)) ensure len(dst') >= len(dst) {
+    pub fn AppendUnquote(dst ∈ Array(0..255) inout, src ∈ bytestring) (dst' ∈ Array(0..255), e ∈ result.Result((), error)) ensure len(dst') >= len(dst) {
         host expr "jsontext.AppendUnquote(${dst}, ${src})" import "encoding/json/jsontext"
     }
-    pub fn AppendFormat(dst ∈ Array(0..255) inout, src ∈ bytestring, opts ∈ Options) (dst' ∈ Array(0..255) inout, e ∈ result.Result((), error)) ensure len(dst') >= len(dst) {
+    pub fn AppendFormat(dst ∈ Array(0..255) inout, src ∈ bytestring, opts ∈ Options) (dst' ∈ Array(0..255), e ∈ result.Result((), error)) ensure len(dst') >= len(dst) {
         host expr "jsontext.AppendFormat(${dst}, ${src}, ${opts})" import "encoding/json/jsontext"
     }
 

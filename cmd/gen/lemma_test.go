@@ -78,7 +78,7 @@ func TestALemmaIsAnInduction(t *testing.T) {
 	const isFalse = "fn f(n ∈ Nat) () ensure n < 0 { assert f(n - 1) }\n"
 	logicAsk(t, []logicCase{
 		{"a bound", b(le, step) + g, ""},
-		{"a bound too tight", b("sum(t, n) <= 99 * n", step) + g, "b: the body does not establish its `ensure`, sum(t, n) <= 99 * n"},
+		{"a bound too tight", b("sum(t, n) <= 99 * n", step) + g, "b, line 2: the body does not establish its `ensure`, sum(t, n) <= 99 * n"},
 		{"no step", b(le, "") + g, "does not establish its `ensure`"},
 		{"itself at itself", b(le, "if n > 0 { assert b(t, n) }") + g, "no parameter of it falls at every mention"},
 		{"itself at a larger", b(le, "if n > 0 { assert b(t, n + 1) }") + g, "b uses itself where n does not fall: n + 1 < n is false"},

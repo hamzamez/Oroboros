@@ -120,7 +120,7 @@ module go/encoding/hex {
 }
 
 module go/strconv {
-    pub fn AppendInt(dst ∈ Array(0..255) inout, i ∈ -2^63..2^63-1, base ∈ 2..36) (dst' ∈ Array(0..255) inout)
+    pub fn AppendInt(dst ∈ Array(0..255) inout, i ∈ -2^63..2^63-1, base ∈ 2..36) (dst' ∈ Array(0..255))
             ensure len(dst') > len(dst) {
         host expr "strconv.AppendInt(${dst}, int64(${i}), ${base})" import "strconv"
     }
@@ -130,7 +130,7 @@ module go/strconv {
 | written | the call |
 |---|---|
 | `b ∈ Array(V) inout` | writes b, in place |
-| a result `b' ∈ Array(V) inout` | gives back other memory in b's place, as an append does |
+| a result `b' ∈ Array(V)` | gives back other memory in b's place, as an append does |
 | `b'` in `ensure` | is b after the call |
 | `x ∈ S inout` | writes a cell ([local.md](local.md) §5) |
 | nothing, the operation not `pure` | may write the table it is given, so that is the program's to spare |

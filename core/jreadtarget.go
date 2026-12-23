@@ -153,8 +153,7 @@ func (p *parser) pubItem() (TargetForm, error) {
 	t := f.Datum()
 	names := itemNames(t)
 	if len(names) == 0 {
-		return nil, p.errorf("`pub` marks a declaration a program may name (a function, a definition, a set, a constant, "+
-			"a spec), not %s", ShowTerm(t))
+		return nil, p.errorf("`pub` marks a declaration a program may name (a function, a definition, a set or a constant), not %s", ShowTerm(t))
 	}
 	var forms formGroup
 	if g, ok := f.(formGroup); ok {
@@ -630,13 +629,15 @@ func (p *parser) hostSigRest(head *Term, statics []string) (*Term, error) {
 			if err := p.coreFormer(s); err != nil {
 				return nil, err
 			}
-			// A RESULT'S MODE (ADR 0135): `b' ∈ Array(V) inout`, a buffer
-			// the host hands back, the core's (buffer V)
+			// A PRIMED RESULT, `b' ∈ Array(V)`, is a buffer the host hands back, the core's (buffer V): the prime says it, and a
+			// result takes no mode (ADR 0140, 0268)
 			if p.is("linear") && !p.peek().nl {
 				return nil, p.gone()
 			}
-			if p.is("inout") && strings.HasSuffix(name, "'") && !p.peek().nl {
-				p.next()
+			if strings.HasSuffix(name, "'") {
+				if p.is("inout") && !p.peek().nl {
+					return nil, p.errorf("`inout` on the result %s: a result takes no mode, and the prime says it is the parameter the host hands back, `(%s ∈ S)` (ADR 0268)", name, name)
+				}
 				s = p.toSet(s, "linear")
 			}
 			parts, rnames = append(parts, s), append(rnames, name)
@@ -700,7 +701,7 @@ func (p *parser) hostSigRest(head *Term, statics []string) (*Term, error) {
 			continue
 		}
 		if strings.HasSuffix(rnames[k], "'") {
-			return nil, p.errorf("the result %s names no `linear` parameter's storage", rnames[k])
+			return nil, p.errorf("the result %s names no `inout` parameter's storage", rnames[k])
 		}
 		if len(linear) > 0 && rnames[k] == "" && isBufferSet(part) {
 			return nil, p.errorf("a buffer among the results of a declaration that borrows one: the header " +

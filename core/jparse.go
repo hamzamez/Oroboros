@@ -897,14 +897,16 @@ func (p *parser) lamHeader(anon bool) (*Lam, error) {
 				if p.is("linear") {
 					return nil, p.gone()
 				}
-				// A PLACE HANDED BACK, `(b' ∈ Array(V) inout)` with b a parameter lent as one (ADR 0070, 0140): the core's
-				// (buffer V), as a host declaration writes it. Any other result is a value, its caller's own where its `ensure` says so.
+				// A PLACE HANDED BACK, `(b' ∈ Array(V))` with b a parameter lent as one (ADR 0070, 0140): the prime says it, and the
+				// core's is (buffer V). Any other result is a value, its caller's own where its `ensure` says so; neither takes a mode.
+				base, primed := strings.CutSuffix(rname, "'")
 				if p.is("inout") {
-					base, primed := strings.CutSuffix(rname, "'")
 					if !primed {
 						return nil, p.errorf("`inout` on the result %s, which is a value and no place lent: a table that is its caller's own is `(%s ∈ S) ensure %s ↦ _` (ADR 0268)", Spell(rname), Spell(rname), Spell(rname))
 					}
-					p.next()
+					return nil, p.errorf("`inout` on the result %s: a result takes no mode, and the prime says it is the parameter %s as the call leaves it, `(%s ∈ S)` (ADR 0268)", rname, base, rname)
+				}
+				if primed {
 					if !containsString(lam.Borrows, Unspell(base)) {
 						return nil, p.errorf("the result %s is primed, so it is the parameter %s handed back, and %s is no `inout` parameter of this definition (ADR 0140)", rname, base, base)
 					}
@@ -1241,7 +1243,7 @@ func (p *parser) coreFormer(e Expr) error {
 	case "cell":
 		return p.errorf("a cell is a place, not a set: write the value's set and the mode, `x ∈ T inout`, not `cell(T)` (ADR 0135)")
 	case "buffer":
-		return p.errorf("a buffer is a place, not a set: write the table's set and the mode, `b ∈ Array(V) inout`, not `buffer(V)` (ADR 0135); at a result, the buffer parameter b handed back is `(b' ∈ Array(V) inout)` (ADR 0140)")
+		return p.errorf("a buffer is a place, not a set: write the table's set and the mode, `b ∈ Array(V) inout`, not `buffer(V)` (ADR 0135); at a result, the buffer parameter b handed back is `(b' ∈ Array(V))` (ADR 0140)")
 	}
 	return nil
 }

@@ -87,7 +87,7 @@ module go/net/url {
             host expr "${self}.UnmarshalBinary(${text})"
         }
         pub fn MarshalBinary(self ∈ URL) (b ∈ result.Result(Array(0..255), error)) pure ensure b ↦ _ { host expr "${self}.MarshalBinary()" }
-        pub fn AppendBinary(self ∈ URL, b ∈ Array(0..255) inout) (b' ∈ Array(0..255) inout, r ∈ result.Result((), error))
+        pub fn AppendBinary(self ∈ URL, b ∈ Array(0..255) inout) (b' ∈ Array(0..255), r ∈ result.Result((), error))
                 ensure len(b') >= len(b) {
             host expr "${self}.AppendBinary(${b})"
         }

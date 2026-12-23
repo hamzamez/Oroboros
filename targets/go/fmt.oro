@@ -129,16 +129,16 @@ module go/fmt {
     }
 
     // ------------------------------------------------------------- to a buffer
-    pub fn Append(b ∈ Array(0..255) inout, a ∈ Array(go.Value)) (b' ∈ Array(0..255) inout) variadic
+    pub fn Append(b ∈ Array(0..255) inout, a ∈ Array(go.Value)) (b' ∈ Array(0..255)) variadic
             ensure len(b') >= len(b) && a' == a {
         host expr "fmt.Append(${b}, ${a}...)" import "fmt"
     }
-    pub fn Appendln(b ∈ Array(0..255) inout, a ∈ Array(go.Value)) (b' ∈ Array(0..255) inout) variadic
+    pub fn Appendln(b ∈ Array(0..255) inout, a ∈ Array(go.Value)) (b' ∈ Array(0..255)) variadic
             ensure len(b') > len(b) && a' == a {
         host expr "fmt.Appendln(${b}, ${a}...)" import "fmt"
     }
     pub fn Appendf(b ∈ Array(0..255) inout, format ∈ bytestring,
-        a ∈ Array(go.Value)) (b' ∈ Array(0..255) inout) variadic ensure len(b') >= len(b) && a' == a {
+        a ∈ Array(go.Value)) (b' ∈ Array(0..255)) variadic ensure len(b') >= len(b) && a' == a {
         host expr "fmt.Appendf(${b}, ${format}, ${a}...)" import "fmt"
     }
 

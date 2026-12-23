@@ -48,7 +48,7 @@ module go/hash {
             host expr "${self}.Write(${p})"
         }
         // CONSUME AND RETURN: out appended to b, which may grow, by Size bytes ("Size returns the number of bytes Sum will return")
-        pub fn Sum(self ∈ Hash, b ∈ Array(0..255) inout) (b' ∈ Array(0..255) inout)
+        pub fn Sum(self ∈ Hash, b ∈ Array(0..255) inout) (b' ∈ Array(0..255))
                 ensure len(b') == len(b) + `go/hash`.size(self) {
             host expr "${self}.Sum(${b})"
         }

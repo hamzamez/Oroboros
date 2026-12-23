@@ -18,8 +18,8 @@ func TestWhatACellIsLeftHoldingIsClaimed(t *testing.T) {
 		"export fn f(n ∈ 0..9) (Int) { var s := record { a : 0, b : 0 }\n    z = bump2(s, n)\n    z + s.b\n}\n"
 	kept := "fn bump(x ∈ 0..5 inout, k ∈ 0..9) (0..5) { if x + k <= 5 { x := x + k }; 5 }\n" + main
 	for what, c := range map[string]struct{ src, says string }{
-		"a scalar":   {scalar, "bump: the body does not establish that what it leaves in the cell it is lent is in 0..5; it leaves [0, 9]"},
-		"a record's": {record, "bump2: the body does not establish that what it leaves in the cell it is lent is in record { a ∈ 0..5, b ∈ 0..5 }"},
+		"a scalar":   {scalar, "bump, line 1: the body does not establish that what it leaves in the cell it is lent is in 0..5; it leaves [0, 9]"},
+		"a record's": {record, "bump2, line 2: the body does not establish that what it leaves in the cell it is lent is in record { a ∈ 0..5, b ∈ 0..5 }"},
 	} {
 		if _, err := onGo(t, c.src); err == nil || !strings.Contains(err.Error(), c.says) {
 			t.Errorf("%s: want %q, got %v", what, c.says, err)

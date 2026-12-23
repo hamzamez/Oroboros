@@ -4,7 +4,8 @@ Date: 2026-11-19
 Status: Accepted (hamza, 2026-11-19: "a lent buffer handed back (dst' ∈ Array(V) linear) looks
 better and more consistent"). Completes [ADR 0135](0135-a-cell-parameter-is-the-mode-inout-not-the-set-cell.md)
 at a result. **Built 2026-11-19**: `smooth_into` and `kara/workspace` respelled, their emission
-identical; `TestALentBufferHandedBackIsAPrimedResult`.
+identical; `TestALentBufferHandedBackIsAPrimedResult`. **Since [ADR 0268](0268-a-proof-is-a-function-and-what-is-unsaid-of-a-function-is-the-top.md) it is
+written `(b' ∈ Array(V))`**: a result takes no mode, and the prime says what `linear` said.
 
 ## Context
 

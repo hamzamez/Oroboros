@@ -172,8 +172,8 @@ generated from the form.
 - **Tables:** `Array(V)` and `Map(K, V)`.
 - **A buffer parameter** is `b ∈ Array(V) inout`, the core's `(buffer V)`
   ([ADR 0020](../decisions/0020-uniqueness-on-parameters.md), [ADR 0052](../decisions/0052-a-buffer-is-a-state-binder-holding-a-table.md));
-  a buffer may not be an element type. **Handed back** at a result it is primed, `(b' ∈ Array(V)
-  inout)`, the caller's buffer written; `buffer(V)` there is refused ([ADR 0140](../decisions/0140-a-lent-buffer-handed-back-is-a-primed-result.md)).
+  a buffer may not be an element type. **Handed back** at a result it is primed, `(b' ∈ Array(V))`,
+  the caller's buffer written, and takes no mode (ADR 0268); `buffer(V)` there is refused ([ADR 0140](../decisions/0140-a-lent-buffer-handed-back-is-a-primed-result.md)).
   **A cell a definition writes** is the mode `x ∈ T inout`, the core's `(cell T)`, on a host's
   declaration and a program's own ([ADR 0135](../decisions/0135-a-cell-parameter-is-the-mode-inout-not-the-set-cell.md));
   `cell(T)` at a J binder is refused naming `inout`.

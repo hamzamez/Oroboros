@@ -452,7 +452,7 @@ func TestTheOldCheckersProgramsStaged(t *testing.T) {
 // ir.PlantArrayEntryUnchecked beside it, and it compiles; ir.PlantDoubleKindless, and the store compiles.
 func TestATablesEntriesAreOfItsElementsKind(t *testing.T) {
 	const entry = "export fn bad(a ∈ Array(F64)) (Array(F64)) { array { 1.0, \"a\" } }"
-	const store = "export fn put(b ∈ Array(F64) inout) (b' ∈ Array(F64) inout) where 0 < len(b) { b[0] := \"x\" }"
+	const store = "export fn put(b ∈ Array(F64) inout) (b' ∈ Array(F64)) where 0 < len(b) { b[0] := \"x\" }"
 	verdicts(t, []verdictCase{
 		{"a string among doubles", entry, "a table's elements are of one sort, and its entry 1 is a number and its entry 2 a String"},
 		{"a string stored among doubles", store, "W5"},

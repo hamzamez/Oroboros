@@ -32,12 +32,12 @@ func TestACellIsAModeNotASet(t *testing.T) {
 }
 
 // A LENT BUFFER HANDED BACK IS A PRIMED RESULT (ADR 0140): `(b' ∈ Array(V)
-// linear)`, b a `linear` parameter, reads as the core's (buffer V) result, the
+// linear)`, b an `inout` parameter, reads as the core's (buffer V) result, the
 // term `(buffer(V))` gave; `buffer(V)` at a result is refused naming the primed
 // form; a prime naming no linear parameter is refused; an unprimed linear
 // result is still ADR 0084's moved-out region.
 func TestALentBufferHandedBackIsAPrimedResult(t *testing.T) {
-	primed, err := Read("fn f(b ∈ Array(0..9) inout) (b' ∈ Array(0..9) inout) { b }\n")
+	primed, err := Read("fn f(b ∈ Array(0..9) inout) (b' ∈ Array(0..9)) { b }\n")
 	if err != nil {
 		t.Fatalf("the primed result should read: %v", err)
 	}
@@ -53,7 +53,7 @@ func TestALentBufferHandedBackIsAPrimedResult(t *testing.T) {
 	if _, err := Read("fn f(b ∈ Array(0..9) inout) (buffer(0..9)) { b }\n"); err == nil || !strings.Contains(err.Error(), "ADR 0140") {
 		t.Errorf("buffer(V) at a result should be refused naming the primed form, got %v", err)
 	}
-	if _, err := Read("fn f(b ∈ Array(0..9) inout) (c' ∈ Array(0..9) inout) { b }\n"); err == nil || !strings.Contains(err.Error(), "no `inout` parameter") {
+	if _, err := Read("fn f(b ∈ Array(0..9) inout) (c' ∈ Array(0..9)) { b }\n"); err == nil || !strings.Contains(err.Error(), "no `inout` parameter") {
 		t.Errorf("a prime naming no linear parameter should be refused, got %v", err)
 	}
 	if _, err := Read("fn f(n ∈ 0..9) (r ∈ Array(0..9) inout) { var r := array { 0 : _ ∈ 0..n }; r }\n"); err == nil || !strings.Contains(err.Error(), "ensure r ↦ _") {
@@ -69,6 +69,7 @@ func TestTheWordsThatAreGoneAreRefused(t *testing.T) {
 		{"fn f(b ∈ Array(Int) linear) { b[0] := 1 }\n", "`x ∈ S inout`"},
 		{"fn f(n ∈ 1..9) (r ∈ Array(Int) linear) { array { 0 : _ ∈ 0..n } }\n", "`(r ∈ S) ensure r ↦ _`"},
 		{"fn f(b ∈ Array(Int) inout) (b' ∈ Array(Int) linear) { b }\n", "`x ∈ S inout`"},
+		{"fn f(b ∈ Array(Int) inout) (b' ∈ Array(Int) inout) { b }\n", "a result takes no mode, and the prime says it is the parameter b"},
 		{"fn f(n ∈ 1..9) (r ∈ Array(Int) inout) { array { 0 : _ ∈ 0..n } }\n", "is a value and no place lent"},
 		{"fn f(n) { b linear = array { 0 }; b[0] }\n", "a place is `var b := …` (ADR 0047, 0268)"},
 	} {
@@ -80,6 +81,7 @@ func TestTheWordsThatAreGoneAreRefused(t *testing.T) {
 		{"module go/x {\n    pub spec size(h ∈ Int) (Int)\n}\n", "a host's symbol is a header with no body"},
 		{"module go/x {\n    pub fn F(f ∈ fn(x ∈ Int) () kept) () { host stmt \"x.F(${f})\" }\n}\n", "`ensure f' ↦ _`"},
 		{"module go/x {\n    pub fn F(b ∈ Array(Int) linear) () { host stmt \"x.F(${b})\" }\n}\n", "`x ∈ S inout`"},
+		{"module go/x {\n    pub fn F(b ∈ Array(Int) inout) (b' ∈ Array(Int) inout) { host expr \"x.F(${b})\" }\n}\n", "a result takes no mode"},
 		{"module go/x {\n    include `go/y/Y`\n}\n", "`axiom T ⊆ I`"},
 		{"module go/x {\n    fact max_len (a ∈ Array(A)) len(a) <= 5\n}\n", "`axiom ∀ a ∈ Array(A) : len(a) <= N`"},
 	} {

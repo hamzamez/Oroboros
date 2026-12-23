@@ -121,3 +121,28 @@ func TestARefusedClaimSaysItsLine(t *testing.T) {
 		}
 	}
 }
+
+// A FUNCTION OF THE LOGIC REFUSED IS REFUSED FOR THE SAME REASON EACH TIME (the book's finding 347): its equation is remembered while
+// its right side is read, and one refused half way was left behind, with no parameters, so the second claim to name `even` was told
+// *even is a function of 0, given 1*. Planted: the half read equation kept.
+func TestARefusedFunctionOfTheLogicSaysWhyAgain(t *testing.T) {
+	const src = "fn even(n ∈ Nat) (Bool) { if n == 0 { true } else { !even(n - 1) } }\nfn two(n ∈ Nat) () ensure even(2 * n) == true { if n > 0 { two(n - 1) } }\nexport fn main() { two(3) }\n"
+	says := func() string {
+		_, err := surfaceGen(t, "go", map[string]string{"p.oro": src})
+		if err == nil {
+			t.Fatal("a Bool of the logic: want it refused")
+		}
+		return err.Error()
+	}
+	if msg := says(); !strings.Contains(msg, "even calls itself and is in Bool") {
+		t.Errorf("want the reason, got %s", msg)
+	}
+	if !planted.Due(t) {
+		return
+	}
+	eval.PlantRefusedSpecKept = true
+	defer func() { eval.PlantRefusedSpecKept = false }()
+	if msg := says(); strings.Contains(msg, "calls itself") {
+		t.Errorf("eval.PlantRefusedSpecKept: still the reason, so this test cannot see it: %s", msg)
+	}
+}

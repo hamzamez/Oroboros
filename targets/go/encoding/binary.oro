@@ -59,10 +59,10 @@ module go/encoding/binary {
 
     // MaxVarintLen64
     // CONSUME AND RETURN, B ⊸ B: C(x) appended, growing buf when it must.
-    pub fn AppendUvarint(buf ∈ Array(0..255) inout, x ∈ uint64) (buf' ∈ Array(0..255) inout) ensure len(buf') > len(buf) {
+    pub fn AppendUvarint(buf ∈ Array(0..255) inout, x ∈ uint64) (buf' ∈ Array(0..255)) ensure len(buf') > len(buf) {
         host expr "binary.AppendUvarint(${buf}, uint64(${x}))" import "encoding/binary"
     }
-    pub fn AppendVarint(buf ∈ Array(0..255) inout, x ∈ int64) (buf' ∈ Array(0..255) inout) ensure len(buf') > len(buf) {
+    pub fn AppendVarint(buf ∈ Array(0..255) inout, x ∈ int64) (buf' ∈ Array(0..255)) ensure len(buf') > len(buf) {
         host expr "binary.AppendVarint(${buf}, int64(${x}))" import "encoding/binary"
     }
 
@@ -137,15 +137,15 @@ module go/encoding/binary {
     module AppendByteOrder {
         // CONSUME AND RETURN, k bytes appended.
         pub fn AppendUint16(self ∈ AppendByteOrder, b ∈ Array(0..255) inout, v ∈ 0..65535)
-                (b' ∈ Array(0..255) inout) ensure len(b') == len(b) + 2 {
+                (b' ∈ Array(0..255)) ensure len(b') == len(b) + 2 {
             host expr "${self}.AppendUint16(${b}, uint16(${v}))"
         }
         pub fn AppendUint32(self ∈ AppendByteOrder, b ∈ Array(0..255) inout, v ∈ 0..2^32-1)
-                (b' ∈ Array(0..255) inout) ensure len(b') == len(b) + 4 {
+                (b' ∈ Array(0..255)) ensure len(b') == len(b) + 4 {
             host expr "${self}.AppendUint32(${b}, uint32(${v}))"
         }
         pub fn AppendUint64(self ∈ AppendByteOrder, b ∈ Array(0..255) inout, v ∈ 0..2^64-1)
-                (b' ∈ Array(0..255) inout) ensure len(b') == len(b) + 8 {
+                (b' ∈ Array(0..255)) ensure len(b') == len(b) + 8 {
             host expr "${self}.AppendUint64(${b}, uint64(${v}))"
         }
         pub fn String(self ∈ AppendByteOrder) (bytestring) pure { host expr "${self}.String()" }

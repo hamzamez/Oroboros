@@ -42,7 +42,7 @@ module go/strconv {
         host expr "strconv.ParseBool(${s})" import "strconv"
     }
     // CONSUME AND RETURN, B ⊸ B: appends, growing dst when it must.
-    pub fn AppendBool(dst ∈ Array(0..255) inout, b ∈ Bool) (dst' ∈ Array(0..255) inout) ensure len(dst') > len(dst) {
+    pub fn AppendBool(dst ∈ Array(0..255) inout, b ∈ Bool) (dst' ∈ Array(0..255)) ensure len(dst') > len(dst) {
         host expr "strconv.AppendBool(${dst}, ${b})" import "strconv"
     }
 
@@ -59,11 +59,11 @@ module go/strconv {
     }
     // F_10 on Go's int, which is the word.
     pub fn Itoa(i ∈ Word) (String) pure { host expr "strconv.Itoa(${i})" import "strconv" }
-    pub fn AppendInt(dst ∈ Array(0..255) inout, i ∈ int64, base ∈ Int) (dst' ∈ Array(0..255) inout)
+    pub fn AppendInt(dst ∈ Array(0..255) inout, i ∈ int64, base ∈ Int) (dst' ∈ Array(0..255))
         where 2 <= base && base <= 36 ensure len(dst') > len(dst) {
         host expr "strconv.AppendInt(${dst}, int64(${i}), ${base})" import "strconv"
     }
-    pub fn AppendUint(dst ∈ Array(0..255) inout, i ∈ uint64, base ∈ Int) (dst' ∈ Array(0..255) inout)
+    pub fn AppendUint(dst ∈ Array(0..255) inout, i ∈ uint64, base ∈ Int) (dst' ∈ Array(0..255))
         where 2 <= base && base <= 36 ensure len(dst') > len(dst) {
         host expr "strconv.AppendUint(${dst}, uint64(${i}), ${base})" import "strconv"
     }
@@ -92,7 +92,7 @@ module go/strconv {
         host expr "strconv.FormatFloat(${f}, uint8(${fmt}), ${prec}, ${bitSize})" import "strconv"
     }
     pub fn AppendFloat(dst ∈ Array(0..255) inout, f ∈ F64, fmt ∈ uint8, prec ∈ Int,
-        bitSize ∈ Int) (dst' ∈ Array(0..255) inout)
+        bitSize ∈ Int) (dst' ∈ Array(0..255))
         where 64 <= bitSize && bitSize <= 64 ensure len(dst') > len(dst) {
         host expr "strconv.AppendFloat(${dst}, ${f}, uint8(${fmt}), ${prec}, ${bitSize})" import "strconv"
     }
@@ -128,27 +128,27 @@ module go/strconv {
     pub fn QuoteRuneToGraphic(r ∈ int32) (String) pure {
         host expr "strconv.QuoteRuneToGraphic(int32(${r}))" import "strconv"
     }
-    pub fn AppendQuote(dst ∈ Array(0..255) inout, s ∈ bytestring) (dst' ∈ Array(0..255) inout)
+    pub fn AppendQuote(dst ∈ Array(0..255) inout, s ∈ bytestring) (dst' ∈ Array(0..255))
             ensure len(dst') > len(dst) {
         host expr "strconv.AppendQuote(${dst}, ${s})" import "strconv"
     }
-    pub fn AppendQuoteToASCII(dst ∈ Array(0..255) inout, s ∈ bytestring) (dst' ∈ Array(0..255) inout)
+    pub fn AppendQuoteToASCII(dst ∈ Array(0..255) inout, s ∈ bytestring) (dst' ∈ Array(0..255))
             ensure len(dst') > len(dst) {
         host expr "strconv.AppendQuoteToASCII(${dst}, ${s})" import "strconv"
     }
-    pub fn AppendQuoteToGraphic(dst ∈ Array(0..255) inout, s ∈ bytestring) (dst' ∈ Array(0..255) inout)
+    pub fn AppendQuoteToGraphic(dst ∈ Array(0..255) inout, s ∈ bytestring) (dst' ∈ Array(0..255))
             ensure len(dst') > len(dst) {
         host expr "strconv.AppendQuoteToGraphic(${dst}, ${s})" import "strconv"
     }
-    pub fn AppendQuoteRune(dst ∈ Array(0..255) inout, r ∈ int32) (dst' ∈ Array(0..255) inout)
+    pub fn AppendQuoteRune(dst ∈ Array(0..255) inout, r ∈ int32) (dst' ∈ Array(0..255))
             ensure len(dst') > len(dst) {
         host expr "strconv.AppendQuoteRune(${dst}, int32(${r}))" import "strconv"
     }
-    pub fn AppendQuoteRuneToASCII(dst ∈ Array(0..255) inout, r ∈ int32) (dst' ∈ Array(0..255) inout)
+    pub fn AppendQuoteRuneToASCII(dst ∈ Array(0..255) inout, r ∈ int32) (dst' ∈ Array(0..255))
             ensure len(dst') > len(dst) {
         host expr "strconv.AppendQuoteRuneToASCII(${dst}, int32(${r}))" import "strconv"
     }
-    pub fn AppendQuoteRuneToGraphic(dst ∈ Array(0..255) inout, r ∈ int32) (dst' ∈ Array(0..255) inout)
+    pub fn AppendQuoteRuneToGraphic(dst ∈ Array(0..255) inout, r ∈ int32) (dst' ∈ Array(0..255))
             ensure len(dst') > len(dst) {
         host expr "strconv.AppendQuoteRuneToGraphic(${dst}, int32(${r}))" import "strconv"
     }

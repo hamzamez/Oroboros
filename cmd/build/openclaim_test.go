@@ -75,7 +75,7 @@ func TestAnOpenClaimIsRun(t *testing.T) {
 		src := prog(c[0]) + "fn sq(k ∈ Nat) (Int) { if k == 0 { 0 } else { sq(k - 1) + 2 * k - 1 } }\n"
 		if what == "of a function of nothing" { // and a theorem is proven, whatever the flag: it is of no call, where it could be run
 			bad := src + "fn least(k ∈ Nat) () ensure sq(k) > k { if k > 0 { assert least(k - 1) } }\n"
-			if _, _, err := runChecked(t, bad, "go"); err == nil || !strings.Contains(err.Error(), "least: the body does not establish its `ensure`") {
+			if _, _, err := runChecked(t, bad, "go"); err == nil || !strings.Contains(err.Error(), "least, line 15: the body does not establish its `ensure`") {
 				t.Errorf("a false lemma under -checked: %v", err)
 			}
 		}

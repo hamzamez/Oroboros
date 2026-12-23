@@ -150,18 +150,18 @@ module go/regexp {
         }
         // CONSUME AND RETURN: the template expanded at the match, appended to dst.
         pub fn Expand(self ∈ Regexp, dst ∈ Array(0..255) inout, template ∈ Array(0..255), src ∈ Array(0..255),
-                match ∈ Array(Int)) (dst' ∈ Array(0..255) inout) ensure len(dst') >= len(dst) && template' == template && src' == src && match' == match {
+                match ∈ Array(Int)) (dst' ∈ Array(0..255)) ensure len(dst') >= len(dst) && template' == template && src' == src && match' == match {
             host expr "${self}.Expand(${dst}, ${template}, ${src}, ${match})" import "regexp"
         }
         pub fn ExpandString(self ∈ Regexp, dst ∈ Array(0..255) inout, template ∈ bytestring, src ∈ bytestring,
-                match ∈ Array(Int)) (dst' ∈ Array(0..255) inout) ensure len(dst') >= len(dst) && match' == match {
+                match ∈ Array(Int)) (dst' ∈ Array(0..255)) ensure len(dst') >= len(dst) && match' == match {
             host expr "${self}.ExpandString(${dst}, ${template}, ${src}, ${match})" import "regexp"
         }
         // the Regexp made the text's, its semantics leftmost-first, or left as it was where the text is no pattern
         pub fn UnmarshalText(self ∈ Regexp, text ∈ Array(0..255)) (result.Result((), error)) where self ↦ _ ensure self' ↦ _ && text' == text && text' ↦ _ { host expr "${self}.UnmarshalText(${text})" import "regexp" }
         // The pattern's text; never an error (src/regexp/regexp.go).
         pub fn MarshalText(self ∈ Regexp) (r ∈ result.Result(Array(0..255), error)) pure ensure r ↦ _ { host expr "${self}.MarshalText()" import "regexp" }
-        pub fn AppendText(self ∈ Regexp, b ∈ Array(0..255) inout) (b' ∈ Array(0..255) inout, r ∈ result.Result((), error))
+        pub fn AppendText(self ∈ Regexp, b ∈ Array(0..255) inout) (b' ∈ Array(0..255), r ∈ result.Result((), error))
                 ensure len(b') >= len(b) {
             host expr "${self}.AppendText(${b})" import "regexp"
         }

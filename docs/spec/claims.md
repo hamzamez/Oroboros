@@ -135,7 +135,7 @@ Each answer is the compiler's, asked 2026-12-12.
 
 | written | answer |
 |---|---|
-| `fn clamp(n ∈ 0..999) (r ∈ 0..50) { if n > 100 { 100 } else { n } }` | *"the body does not establish 0 <= result && result <= 50; its result is [0, 100]"* |
+| `fn clamp(n ∈ 0..999) (r ∈ 0..50) { if n > 100 { 100 } else { n } }` | *"clamp, line 1: the body does not establish 0 <= result && result <= 50; its result is [0, 100]"* |
 | `fn bad(x ∈ 0..100) (0..5) { x + 10 }`, called by nothing | the same: it is decided at the definition |
 | `f(a)`, where f has `where n % 2 == 0` and a is any of 0..99 | *"f requires n % 2 == 0, which does not follow here"*, and *"known: 0 <= a, a <= 99"* |
 | `f(100)`, where f takes `n ∈ 0..99` | *"f's parameter n is declared in 0..99, and a call passes 100"* |

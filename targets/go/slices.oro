@@ -154,30 +154,30 @@ module go/slices {
     pub fn Reverse(s ∈ Array(Word) inout) () ensure len(s') == len(s) && (∀ p ∈ 0..len(s) - 1 : s'[p] == s[len(s) - 1 - p]) {
         host stmt "slices.Reverse(${s})" import "slices"
     }
-    pub fn Compact(s ∈ Array(Word) inout) (s' ∈ Array(Word) inout) ensure len(s') <= len(s) && (len(s) > 0 ⇒ len(s') > 0) &&
+    pub fn Compact(s ∈ Array(Word) inout) (s' ∈ Array(Word)) ensure len(s') <= len(s) && (len(s) > 0 ⇒ len(s') > 0) &&
             (∀ p ∈ 0..len(s') - 1 : s'[p] ∈ elems(s)) && (∀ p ∈ 0..len(s') - 2 : s'[p] != s'[p + 1]) {
         host expr "slices.Compact(${s})" import "slices"
     }
-    pub fn CompactFunc(s ∈ Array(Word) inout, eq ∈ fn(a ∈ elems(s), b ∈ elems(s)) (r ∈ Bool)) (s' ∈ Array(Word) inout)
+    pub fn CompactFunc(s ∈ Array(Word) inout, eq ∈ fn(a ∈ elems(s), b ∈ elems(s)) (r ∈ Bool)) (s' ∈ Array(Word))
             ensure eq' ↦ _ && (len(s') <= len(s) && (len(s) > 0 ⇒ len(s') > 0) && (∀ p ∈ 0..len(s') - 1 : s'[p] ∈ elems(s))) {
         host expr "slices.CompactFunc(${s}, ${eq})" import "slices"
     }
     // s[:i] ++ s[j:]; "Delete panics if j > len(s) or s[i:j] is not a valid slice of s."
-    pub fn Delete(s ∈ Array(Word) inout, i ∈ Word, j ∈ Word) (s' ∈ Array(Word) inout) where 0 <= i && i <= j && j <= len(s)
+    pub fn Delete(s ∈ Array(Word) inout, i ∈ Word, j ∈ Word) (s' ∈ Array(Word)) where 0 <= i && i <= j && j <= len(s)
             ensure len(s') == len(s) - (j - i) && (∀ p ∈ 0..i - 1 : s'[p] == s[p]) && (∀ p ∈ i..len(s) - (j - i) - 1 : s'[p] == s[p + (j - i)]) {
         host expr "slices.Delete(${s}, ${i}, ${j})" import "slices"
     }
-    pub fn DeleteFunc(s ∈ Array(Word) inout, del ∈ fn(v ∈ elems(s)) (r ∈ Bool)) (s' ∈ Array(Word) inout)
+    pub fn DeleteFunc(s ∈ Array(Word) inout, del ∈ fn(v ∈ elems(s)) (r ∈ Bool)) (s' ∈ Array(Word))
             ensure del' ↦ _ && (len(s') <= len(s) && (∀ p ∈ 0..len(s') - 1 : s'[p] ∈ elems(s))) {
         host expr "slices.DeleteFunc(${s}, ${del})" import "slices"
     }
     // s[:i] ++ v ++ s[i:]; "Insert panics if i > len(s)."
-    pub fn Insert(s ∈ Array(Word) inout, i ∈ Word, v ∈ Array(Word)) (s' ∈ Array(Word) inout) variadic where 0 <= i && i <= len(s)
+    pub fn Insert(s ∈ Array(Word) inout, i ∈ Word, v ∈ Array(Word)) (s' ∈ Array(Word)) variadic where 0 <= i && i <= len(s)
             ensure len(s') == len(s) + len(v) {
         host expr "slices.Insert(${s}, ${i}, ${v}...)" import "slices"
     }
     // s[:i] ++ v ++ s[j:]; "Replace panics if j > len(s) or s[i:j] is not a valid slice of s."
-    pub fn Replace(s ∈ Array(Word) inout, i ∈ Word, j ∈ Word, v ∈ Array(Word)) (s' ∈ Array(Word) inout) variadic where 0 <= i && i <= j && j <= len(s)
+    pub fn Replace(s ∈ Array(Word) inout, i ∈ Word, j ∈ Word, v ∈ Array(Word)) (s' ∈ Array(Word)) variadic where 0 <= i && i <= j && j <= len(s)
             ensure len(s') == len(s) - (j - i) + len(v) {
         host expr "slices.Replace(${s}, ${i}, ${j}, ${v}...)" import "slices"
     }

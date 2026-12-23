@@ -20,11 +20,11 @@ import (
 // word's, or the class fixed two ways).
 func TestAnEntrysLentBufferIsHandedBackInItsSet(t *testing.T) {
 	const bytesUnit = "export fn f(w ∈ Array(0..255) inout) () where 4 < len(w) { w[0] := 1 }"
-	const zPrimed = "export fn f(w ∈ Array(Int) inout) (w' ∈ Array(Int) inout) where 4 < len(w) { w[0] := 1 }"
+	const zPrimed = "export fn f(w ∈ Array(Int) inout) (w' ∈ Array(Int)) where 4 < len(w) { w[0] := 1 }"
 	for _, src := range []string{
 		bytesUnit,
 		"export fn f(w ∈ Array(0..255) inout) (Int) where 4 < len(w) { w[0] := 1; 7 }",
-		"export fn f(w ∈ Array(0..255) inout) (w' ∈ Array(0..255) inout) where 4 < len(w) { w[0] := 1 }",
+		"export fn f(w ∈ Array(0..255) inout) (w' ∈ Array(0..255)) where 4 < len(w) { w[0] := 1 }",
 		"export fn f(w ∈ Array(Int) inout) () where 4 < len(w) { w[0] := 1 }",
 		zPrimed,
 	} {

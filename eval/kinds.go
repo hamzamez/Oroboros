@@ -309,7 +309,7 @@ func (e *ev) shared(name string, p emit.Prim, as []Val, ts []Exp) {
 		}
 		e.refuse("argument %d of %s is a table the call may write: it is not pure, and its declaration does not say it is left as it was (ADR 0191). "+
 			"A table is immutable, and every other name of it would see the write: %s", i+1, core.ShowName(name),
-			fmt.Sprintf("declare it `ensure x' == x` where the host says so, or `linear`; or give it a buffer, or a copy"))
+			fmt.Sprintf("declare it `ensure x' == x` where the host says so, or lend it, `inout`; or give it a buffer, or a copy"))
 	}
 }
 

@@ -4342,7 +4342,7 @@ func primOf(nameT, argsT, resultT, kindT *core.Term, rest []*core.Term, path str
 			p.SegAt, p.SegForm = int(rest.Kids[1].Int), rest.Kids[2].Str
 			if p.SegAt >= len(p.Args) || !core.IsBuffer(p.Args[p.SegAt]) {
 				return Prim{}, fmt.Errorf("%s: %s states a segment call for a parameter that is lent no buffer: "+
-					"a segment is of a `linear` table (ADR 0190 item 1)", path, core.ShowName(p.Name))
+					"a segment is of a table lent, `inout` (ADR 0190 item 1)", path, core.ShowName(p.Name))
 			}
 		case rest.Kind == core.KApp && len(rest.Kids) == 1 && rest.Kids[0].Kind == core.KName &&
 			rest.Kids[0].Name == "comma-ok":

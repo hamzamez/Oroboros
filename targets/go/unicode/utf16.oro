@@ -28,7 +28,7 @@ module go/unicode/utf16 {
     pub fn Decode(s ∈ Array(0..65535)) (r ∈ Array(-2^31..2^31-1)) pure ensure len(r) <= len(s) && len(s) <= 2 * len(r) {
         host expr "utf16.Decode(${s})" import "unicode/utf16"
     }
-    pub fn AppendRune(a ∈ Array(0..65535) inout, r ∈ -2^31..2^31-1) (a' ∈ Array(0..65535) inout)
+    pub fn AppendRune(a ∈ Array(0..65535) inout, r ∈ -2^31..2^31-1) (a' ∈ Array(0..65535))
             ensure len(a') >= len(a) + 1 && len(a') <= len(a) + 2 {
         host expr "utf16.AppendRune(${a}, int32(${r}))" import "unicode/utf16"
     }

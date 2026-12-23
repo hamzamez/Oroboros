@@ -213,7 +213,11 @@ func (p *Program) decideClaim(name string) status {
 			return p.claimed[name]
 		} else if why != nil {
 			// the definition's name, once: the claim's function is its own (claim-f), which the message need not name again
-			r := refusal{msg: core.ShowLifted(name) + strings.TrimPrefix(why.Error(), f.Name)}
+			shown, said := core.ShowLifted(name), strings.TrimPrefix(why.Error(), f.Name)
+			if _, line, ok := strings.Cut(shown, " at line "); ok { // `the λ at line 1` has said it
+				said = strings.TrimPrefix(said, ", line "+line)
+			}
+			r := refusal{msg: shown + said}
 			if p.notProven == nil {
 				p.notProven = map[string]refusal{}
 			}

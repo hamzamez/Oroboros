@@ -254,7 +254,7 @@ export fn main() {
 	if err == nil && got == "100003" {
 		t.Errorf("the value read as the first argument: want another answer or a refusal, the fault seen, got %s", got)
 	}
-	back := strings.Replace(decl, "inout) () where", "inout) (d' ∈ Array(0..255) inout) where", 1)
+	back := strings.Replace(decl, "inout) () where", "inout) (d' ∈ Array(0..255)) where", 1)
 	if _, err := bothTriples(t, back, second, "windows"); err == nil || !strings.Contains(err.Error(), "is a host statement, which returns nothing, and its header hands back d'") {
 		t.Errorf("a statement handing back a buffer: want it refused, got %v", err)
 	}

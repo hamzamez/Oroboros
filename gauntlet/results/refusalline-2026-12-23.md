@@ -31,4 +31,10 @@ A loop not proven to end is counted by `oro check` and named by no line. A refus
 
 ## Paid and bought
 
-Compiler: two short files' worth, 175 lines added and 75 removed, a third of them the test. Language: none. Emitted text: none meant to change; asked by the emission step. Memory: 4 bytes a statement. Compile time: not measured, one store a statement. Refusals: none more, none fewer; every one of these kinds reworded, 19 chapters of the book quoting some. Witness `TestARefusedClaimSaysItsLine`, three faults.
+Compiler: two short files' worth, 175 lines added and 75 removed, a third of them the test. Language: none. Emitted text: none changed, 967 programs of 967, and eight refusals of the corpus reworded, each with its line; 8,479 of 8,481 operations and 1,777 of 1,826 loops, as before. Seven expectations of tests rewritten, each for its line alone. Memory: 4 bytes a statement. Compile time: not measured, one store a statement. Refusals: none more, none fewer; every one of these kinds reworded, 19 chapters of the book quoting some. Witness `TestARefusedClaimSaysItsLine`, three faults.
+
+## With it, three of the book's findings
+
+- **346**, four refusals that named words of the language that are gone (`linear`, `spec`): each says `inout`, or nothing.
+- **347**, a function of the logic that is refused, `even` in `Bool`, was refused for its reason once, and the second claim that named it was told *even is a function of 0, given 1*. Its equation is remembered while its own right side is read, and a refusal left it there half read. It is forgotten when it is refused (`TestARefusedFunctionOfTheLogicSaysWhyAgain`, planted).
+- **348**, a lent table handed back, `(dst' ∈ Array(0..10000))`, needed `inout` after its set, and without it was refused as *not decided: len of ()*. The prime says it, and a result takes no mode (ADR 0268): written there it is refused, in a program and in a target file. 87 places respelled, and no program's text changed.

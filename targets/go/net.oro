@@ -529,7 +529,7 @@ module go/net {
         pub fn UnmarshalText(self ∈ `go/net`.IP inout, text ∈ Array(0..255)) (result.Result((), error)) ensure text' == text && text' ↦ _ {
             host expr "${self}.UnmarshalText(${text})"
         }
-        pub fn AppendText(self ∈ `go/net`.IP, b ∈ Array(0..255) inout) (b' ∈ Array(0..255) inout, r ∈ result.Result((), error))
+        pub fn AppendText(self ∈ `go/net`.IP, b ∈ Array(0..255) inout) (b' ∈ Array(0..255), r ∈ result.Result((), error))
                 ensure len(b') >= len(b) {
             host expr "${self}.AppendText(${b})"
         }

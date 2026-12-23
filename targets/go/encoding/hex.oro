@@ -67,7 +67,7 @@ module go/encoding/hex {
 
     // CONSUME AND RETURN, B ⊸ B: appends H(src) to dst, growing it when it must
     // (slices.Grow), so dst is dead either way.
-    pub fn AppendEncode(dst ∈ Array(0..255) inout, src ∈ Array(0..255)) (dst' ∈ Array(0..255) inout)
+    pub fn AppendEncode(dst ∈ Array(0..255) inout, src ∈ Array(0..255)) (dst' ∈ Array(0..255))
         ensure len(dst') == len(dst) + 2 * len(src) && src' == src {
         host expr "hex.AppendEncode(${dst}, ${src})" import "encoding/hex"
     }
@@ -91,7 +91,7 @@ module go/encoding/hex {
     // CONSUME AND RETURN with a fallible result: the decoded prefix is appended
     // either way.
     pub fn AppendDecode(dst ∈ Array(0..255) inout, src ∈ Array(0..255))
-            (dst' ∈ Array(0..255) inout, r ∈ result.Result((), error)) ensure len(dst') >= len(dst) && src' == src {
+            (dst' ∈ Array(0..255), r ∈ result.Result((), error)) ensure len(dst') >= len(dst) && src' == src {
         host expr "hex.AppendDecode(${dst}, ${src})" import "encoding/hex"
     }
 

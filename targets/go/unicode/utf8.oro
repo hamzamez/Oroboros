@@ -79,7 +79,7 @@ module go/unicode/utf8 {
     // CONSUME AND RETURN: B ⊸ B. "appends the UTF-8 encoding of r to the end of p
     // and returns the extended buffer" — the same storage when p has capacity, new
     // storage when not, and p is dead either way.
-    pub fn AppendRune(p ∈ Array(uint8) inout, r ∈ int32) (p' ∈ Array(uint8) inout) ensure len(p') > len(p) {
+    pub fn AppendRune(p ∈ Array(uint8) inout, r ∈ int32) (p' ∈ Array(uint8)) ensure len(p') > len(p) {
         host expr "utf8.AppendRune(${p}, int32(${r}))" import "unicode/utf8"
     }
 

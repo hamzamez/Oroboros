@@ -225,3 +225,5 @@ call is its host's: it was owed at the entry under `-checked` alone, since findi
   not asked. *Who owns a storage*: what a shared object hands out is held by all who hold it.
 - **`305` from a definition answering `0..255`** ([recordpart](../gauntlet/results/recordpart-2026-12-23.md)): a record's part said to be `Array(0..255)` was never asked for its set, nor a pair's.
   *A claim assumed and not owed*: membership in a set was two functions, one for a value and one for its parts.
+- **`48` given to a host for 304 said to be in 0..255** ([callbackanswers](../gauntlet/results/callbackanswers-2026-12-23.md)): the answer of a λ that also writes its caller's buffer was not decided. *A shape a rule
+  does not know is passed over*: the check read exits of one value. No shipped declaration reached it.

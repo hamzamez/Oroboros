@@ -714,7 +714,15 @@ func (w *words) stmt(s *Stmt) {
 		w.stmts = append(w.stmts, *s)
 		recv := []int{rowS}
 		if d, _, ok := w.tg.CallbackDecl(strings.TrimPrefix(s.Type, core.CallbackPrefix)); ok {
-			if r, ok := w.declares(d.Result); ok {
+			if ts := emit.AnswerSets(d.Result); len(ts) > 1 && len(s.Args) == 0 {
+				recv = make([]int, len(ts))
+				for i, t := range ts {
+					recv[i] = rowS
+					if r, ok := w.declares(t); ok {
+						recv[i] = rowOf(r == upper)
+					}
+				}
+			} else if r, ok := w.declares(d.Result); ok {
 				recv = []int{rowOf(r == upper)}
 			}
 		}

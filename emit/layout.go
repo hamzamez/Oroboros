@@ -44,6 +44,7 @@ type CallbackSig struct {
 	Mod           string
 	Params, Types []string
 	Result        string
+	Answer        *core.Term // Result as it is written, whose variant's names are the module's (answers.go)
 	Order         []string
 	Conv          string
 	// The host's promises about its calls (ADR 0143): Calls the count, a

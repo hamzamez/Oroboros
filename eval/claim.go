@@ -149,6 +149,9 @@ func (e *ev) tableIn(w Val, ty, def, param string) {
 	}
 	// said by its sentence (ADR 0204): a host's argument by its place, a definition's parameter by its name
 	said := fmt.Sprintf("%s's parameter %s is in %s", core.ShowName(def), core.ShowName(param), core.ShowSet(ty))
+	if strings.HasPrefix(param, "the function's answer") {
+		said = fmt.Sprintf("the function given to %s answers in %s", core.ShowName(def), core.ShowSet(ty))
+	}
 	if strings.HasPrefix(param, "argument ") {
 		said = fmt.Sprintf("%s of %s is in %s", param, core.ShowName(def), core.ShowSet(ty))
 	}

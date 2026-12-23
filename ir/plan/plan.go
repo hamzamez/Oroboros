@@ -345,7 +345,13 @@ func (p *Plan) CountUses() {
 							region(sub, res, breakRes)
 							continue
 						}
-						region(sub, s.Res, breakRes)
+						res := []ir.V{s.Res[0]} // and each of several answers with it
+						for _, y := range Exits(sub, ir.TYield) {
+							for len(res) < len(y) {
+								res = append(res, s.Res[0])
+							}
+						}
+						region(sub, res, breakRes)
 					default:
 						region(sub, s.Res, breakRes)
 					}

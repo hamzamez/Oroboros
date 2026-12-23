@@ -1421,12 +1421,10 @@ func (v *verifier) fnRegion(s *Stmt, where string) {
 	// A LENDING VARIANT'S λ (emit/lend.go) takes the lent buffer as its one
 	// operand and its last parameter, and each exit hands its version back
 	// first, then the claim's own result if it has one; any other takes none
-	operands, yields := 0, 1
+	operands, yields := 0, max(1, len(emit.AnswerSets(d.Result)))
 	if k := cs.Lends(); k > 0 {
 		operands, yields = k, k
-		if emit.UnlentResult(d.Result) != core.UnitType {
-			yields = k + 1
-		}
+		yields += len(emit.AnswerSets(d.Result))
 	}
 	if len(s.Args) != operands {
 		v.add("W4: %s of %s takes %d operand(s), given %d", where, q, operands, len(s.Args))

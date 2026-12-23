@@ -120,7 +120,7 @@ func (tg *Target) claimOptions(q string) bool {
 			return true
 		}
 	}
-	return false
+	return tg.answerShape(c) != nil
 }
 
 func (tg *Target) optionCallback(p Prim) bool {
@@ -164,6 +164,25 @@ func (tg *Target) encodeCallback(q string, f *core.Term, lent bool) (*core.Term,
 		call.Kids = append(call.Kids, core.Fn([]string{core.TupleBinder}, core.App(core.Name(core.TupleBinder), tag, x)))
 	}
 	body := call
+	if sh := tg.answerShape(c); sh != nil && !lent {
+		n := 0
+		var err error
+		if body, err = tg.answer(sh, c.Mod, call, &n, func(xs []*core.Term) *core.Term {
+			if len(xs) == 1 {
+				return xs[0]
+			}
+			return core.Fn([]string{core.TupleBinder}, core.App(core.Name(core.TupleBinder), xs...))
+		}); err != nil {
+			return nil, "", fmt.Errorf("%s's answer: %w", core.ShowSet(q), err)
+		}
+		rc.Result, rc.Answer = "prod("+strings.Join(sh.host(), ", ")+")", nil
+		if h := sh.host(); len(h) == 1 {
+			rc.Result = h[0]
+		}
+		rq := q + RawSuffix
+		tg.Callbacks[rq] = rc
+		return core.Fn(params, body), rq, nil
+	}
 	var none *core.Term
 	if e := core.OptionElem(c.Result); e != "" {
 		k := tg.resolveSet(c.Mod, e)

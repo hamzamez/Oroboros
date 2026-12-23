@@ -518,11 +518,19 @@ func (w *templateFiles) goSpelling(ty string) (string, bool, error) {
 			}
 			ps = append(ps, s)
 		}
-		r, _, err := w.goSpelling(d.Result)
-		if d.Result == "" || d.Result == "unit" || d.Result == "prod()" {
-			r, err = "", nil
+		var rs []string
+		for _, r := range emit.AnswerSets(d.Result) {
+			s, _, err := w.goSpelling(r)
+			if err != nil {
+				return "", false, err
+			}
+			rs = append(rs, s)
 		}
-		return "func(" + strings.Join(ps, ", ") + ") " + r, false, err
+		r := strings.Join(rs, ", ")
+		if len(rs) > 1 {
+			r = "(" + r + ")"
+		}
+		return "func(" + strings.Join(ps, ", ") + ") " + r, false, nil
 	}
 	if s, ok := w.tg.Types[ty]; ok && s != "" {
 		return s, false, nil

@@ -175,32 +175,43 @@ func CheckCallbackResults(tg *emit.Target, f *Func) error {
 			if !ok {
 				continue
 			}
-			lo, hi, isRange := core.IntRangeBig(d.Result)
-			if !isRange {
-				continue
+			// EACH OF ITS ANSWERS, which are an exit's last values: a λ lent a buffer hands its version back before them, and its
+			// answer was not decided, so 304 said to be in 0..255 was given to the host as 48 (callbackanswers-2026-12-23). PlantLentAnswerUndecided.
+			sets := emit.AnswerSets(d.Result)
+			if len(s.Args) > 0 && PlantLentAnswerUndecided {
+				sets = nil
 			}
-			want := iv{}
-			want.lo, _ = fromBig(lo)
-			want.hi, _ = fromBig(hi)
-			res := ivBot
-			for _, y := range exitsOf(s.Sub[0], TYield) {
-				if len(y) == 1 {
-					res = joinIV(res, fs[y[0]].v)
+			for j, set := range sets {
+				lo, hi, isRange := core.IntRangeBig(set)
+				if !isRange || err != nil {
+					continue
 				}
-			}
-			if !res.bot && meetIV(res, want) != res {
-				who := core.ShowSet(q)
-				if s.Src != nil {
-					who = core.ShowTerm(s.Src)
+				want := iv{}
+				want.lo, _ = fromBig(lo)
+				want.hi, _ = fromBig(hi)
+				res := ivBot
+				for _, y := range exitsOf(s.Sub[0], TYield) {
+					if at := len(y) - len(sets) + j; at >= 0 {
+						res = joinIV(res, fs[y[at]].v)
+					}
 				}
-				err = fmt.Errorf("%s answers %s, which is not proven inside %s, the claim's result: the host "+
-					"receives it as that set (ADR 0053 item 4, ADR 0143). Narrow the λ's result, or guard it",
-					who, termShow(res), core.ShowSet(d.Result))
+				if !res.bot && meetIV(res, want) != res {
+					who := core.ShowSet(strings.TrimSuffix(strings.TrimSuffix(q, emit.LendSuffix), emit.RawSuffix))
+					if s.Src != nil {
+						who = core.ShowTerm(s.Src)
+					}
+					err = fmt.Errorf("%s answers %s, which is not proven inside %s, the claim's result: the host "+
+						"receives it as that set (ADR 0053 item 4, ADR 0143). Narrow the λ's result, or guard it",
+						who, termShow(res), core.ShowSet(set))
+				}
 			}
 		}
 	})
 	return err
 }
+
+// PlantLentAnswerUndecided decides nothing of what a λ lent a buffer answers, as before (TestALentFunctionsAnswerIsDecided).
+var PlantLentAnswerUndecided bool
 
 // PlantCallbackResultUnchecked skips CheckCallbackResults: a λ answering
 // outside its claim's result is then printed, and the host truncates it.

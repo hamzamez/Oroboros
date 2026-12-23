@@ -166,6 +166,7 @@ type printer struct {
 	// retConv converts a callback's result to its host type at each return
 	// (fnLit): a narrow integer, `int32(v)`. Empty elsewhere.
 	retConv string
+	retEach []string // and each of several, "" where it is the host's already
 	rename  map[ir.V]string
 	spare   map[*ir.Stmt]string // a back-edge build that writes into its loop's spare (reuse)
 	words   map[ir.V]*ir.Stmt   // a table literal written only as a variadic call's list
@@ -585,6 +586,16 @@ func (p *printer) region(r *ir.Region, lp *loopCtx, top bool) {
 					p.line("return")
 					return
 				}
+			}
+			if len(p.retEach) > 0 && len(args) == len(p.retEach) {
+				rs := p.refs(args)
+				for i, c := range p.retEach {
+					if c != "" {
+						rs[i] = c + "(" + rs[i] + ")"
+					}
+				}
+				p.line("return %s", strings.Join(rs, ", "))
+				return
 			}
 			if p.retConv != "" && len(args) == 1 {
 				p.line("return %s(%s)", p.retConv, p.ref(args[0]))
@@ -1575,6 +1586,18 @@ func (p *printer) fnLit(s *ir.Stmt) {
 		}
 	}
 	rt, narrow := host(d.Result)
+	var each []string // several values, each converted to its host type at a return
+	if ts := emit.AnswerSets(d.Result); len(ts) > 1 {
+		rs := make([]string, len(ts))
+		each = make([]string, len(ts))
+		for i, t := range ts {
+			h, narrow := host(t)
+			if rs[i] = h; narrow {
+				each[i] = h
+			}
+		}
+		rt = "(" + strings.Join(rs, ", ") + ")"
+	}
 	// A λ THAT ANSWERS NOTHING, () its result, is a Go func with no result, whose exits return nothing: lent or not. Only a lent
 	// one's had been, and flag.VisitAll's λ printed `func(…) /*prod()?*/ { …; return 0 }` (programnames-2026-12-21).
 	// PlantUnitCallbackValued.
@@ -1610,13 +1633,13 @@ func (p *printer) fnLit(s *ir.Stmt) {
 	for _, c := range convs {
 		p.line("%s", c)
 	}
-	saved, savedTo, savedLent, savedUnit := p.retConv, p.yieldTo, p.lentRet, p.unitRet
-	p.retConv, p.yieldTo, p.lentRet, p.unitRet = "", nil, lent, unit && lent == 0
+	saved, savedTo, savedLent, savedUnit, savedEach := p.retConv, p.yieldTo, p.lentRet, p.unitRet, p.retEach
+	p.retConv, p.yieldTo, p.lentRet, p.unitRet, p.retEach = "", nil, lent, unit && lent == 0, each
 	if narrow {
 		p.retConv = rt
 	}
 	p.region(body, nil, true)
-	p.retConv, p.yieldTo, p.lentRet, p.unitRet = saved, savedTo, savedLent, savedUnit
+	p.retConv, p.yieldTo, p.lentRet, p.unitRet, p.retEach = saved, savedTo, savedLent, savedUnit, savedEach
 	p.ind--
 	p.line("}")
 }

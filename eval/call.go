@@ -794,12 +794,32 @@ func (e *ev) callback(c *applied, i int, ty string, f Val) ir.V {
 		// value, of the claim's result set. 'some(3) where WalkDirFunc answers Option(error) reached go build.
 		if res := d.Result; res != "" && res != core.UnitType && !e.cur.closed && !PlantCallbackAnswerUnread {
 			where := "the function given to " + core.ShowName(strings.TrimSuffix(c.name, emit.LendSuffix)) + " answers"
-			e.fits(v, res, where)
-			// AN ANSWER IS AN ARGUMENT OF THE HOST, so what it may be is what an argument may be: the language's value where the
-			// target says it is among the host's (`axiom String ⊆ go.bytestring`), by W5's relation. Every language value was refused
-			// here, and os.Expand's λ could not answer "1" (surveywalls-2026-12-21). PlantAnswerNoArgument.
-			if e.opaqueHost(res) && e.setOfVal(v) != "" && e.tagOf(v) == "" && (PlantAnswerNoArgument || !e.languageAgrees(v, res)) {
-				e.refuse("%s: %s is %s, but %s is required here", where, e.showVal(v), e.setOfVal(v), core.ShowSet(res))
+			sets, vs := emit.AnswerSets(res), []Val{v}
+			if len(sets) > 1 {
+				if b, err := e.tg.ResolveBackend(); err == nil && b != "go" {
+					e.refuse("%s %s, several values, and a host's function answers one: several are Go's", where, core.ShowSet(res))
+				}
+				t, ok := e.read(v).(tup)
+				if !ok || len(t.vs) != len(sets) {
+					e.refuse("%s: %s is %s, but %s is required here", where, e.showVal(v), e.setOfVal(v), core.ShowSet(res))
+				}
+				vs = t.vs
+			}
+			for i, res := range sets {
+				v := vs[i]
+				e.fits(v, res, where)
+				if e.prog.saysOf(res) && !PlantAnswerTableUnowed { // a number's range is decided on the IR (ir.CheckCallbackResults), a table's elements owed here
+					switch w := e.read(v).(type) {
+					case tab, rule, graph, seg, mapv, mapLit:
+						e.tableIn(w, res, strings.TrimSuffix(c.name, emit.LendSuffix), "the function's answer")
+					}
+				}
+				// AN ANSWER IS AN ARGUMENT OF THE HOST, so what it may be is what an argument may be: the language's value where the
+				// target says it is among the host's (`axiom String ⊆ go.bytestring`), by W5's relation. Every language value was refused
+				// here, and os.Expand's λ could not answer "1" (surveywalls-2026-12-21). PlantAnswerNoArgument.
+				if e.opaqueHost(res) && e.setOfVal(v) != "" && e.tagOf(v) == "" && (PlantAnswerNoArgument || !e.languageAgrees(v, res)) {
+					e.refuse("%s: %s is %s, but %s is required here", where, e.showVal(v), e.setOfVal(v), core.ShowSet(res))
+				}
 			}
 		}
 		if e.cur.closed {
@@ -820,6 +840,12 @@ func (e *ev) callback(c *applied, i int, ty string, f Val) ir.V {
 				return
 			}
 		}
+		if t, ok := e.read(v).(tup); ok && len(t.vs) > 1 && len(emit.AnswerSets(d.Result)) == len(t.vs) {
+			for _, x := range t.vs { // several answers, each the host's
+				body.Args = append(body.Args, e.atom(x))
+			}
+			return
+		}
 		body.Args = append(body.Args, e.atom(v))
 	})
 	st.Sub = []*ir.Region{body.Region}
@@ -835,6 +861,9 @@ func (e *ev) callback(c *applied, i int, ty string, f Val) ir.V {
 // claim parameter over a table is one of its elements, ∃ j ∈ 0..len(a) − 1 : x = a(j), a hypothesis at the region's head the
 // logic Skolemizes (ADR 0168). The IR's intervals read a table's element facts; a table bounded only by a `where` ∀ is the
 // logic's, and x was nothing to it: a histogram over forEach, its h[x] refused (TestACountIsAtMostBMinusOneWhenRead).
+// PlantAnswerTableUnowed asks nothing of the elements of a table a host's function answers, as before: Go refused the program (TestAFunctionGivenToAHostAnswersSeveral).
+var PlantAnswerTableUnowed bool
+
 // PlantElemsUnassumed assumes nothing.
 func (e *ev) overTables(c *applied, i int, params []Val) {
 	if PlantElemsUnassumed || e.logic != nil {

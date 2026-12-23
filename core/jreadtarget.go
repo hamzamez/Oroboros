@@ -1382,16 +1382,15 @@ func (p *parser) inlineClaim(cname string, earlier []string, params []*Term) (Ta
 			r = p.name()
 			p.next()
 		}
-		s, err := p.expr()
+		s, err := p.claimAnswer()
+		p.close()
 		if err != nil {
-			p.close()
 			return nil, nil, nil, err
 		}
-		p.close()
 		if err := p.expect(")"); err != nil {
-			return nil, nil, nil, p.errorf("a claim has one result, `(r ∈ R)`")
+			return nil, nil, nil, p.errorf("a claim states its result, `(r ∈ R)`, or each of several, `(R, S)`")
 		}
-		kids = append(kids, app(Name(r), p.setDatum(s, "")))
+		kids = append(kids, app(Name(r), s))
 	}
 	bEnd := len(kids) // the binders and the result end here; the markers follow
 	// THE MARKERS, `calls K` with K's upper end a table's length among them
@@ -1493,17 +1492,39 @@ func (p *parser) claimSet(name *Term) (TargetForm, error) {
 		r = p.name()
 		p.next()
 	}
-	s, err := p.expr()
+	s, err := p.claimAnswer()
+	p.close()
 	if err != nil {
-		p.close()
 		return nil, err
 	}
-	p.close()
 	if err := p.expect(")"); err != nil {
-		return nil, p.errorf("a claim has one result, `(r ∈ R)`")
+		return nil, p.errorf("a claim states its result, `(r ∈ R)`, or each of several, `(R, S)`")
 	}
-	kids = append(kids, app(Name(r), p.setDatum(s, "")))
+	kids = append(kids, app(Name(r), s))
 	return p.claimMarkers(name.Name, kids[2:])
+}
+
+// claimAnswer reads a claim's result after its name, and what follows it: `(R, S)` and `(r ∈ R, s ∈ S)` are the product R × S, as a definition's results are.
+func (p *parser) claimAnswer() (*Term, error) {
+	var sets []*Term
+	for {
+		s, err := p.expr()
+		if err != nil {
+			return nil, err
+		}
+		sets = append(sets, p.setDatum(s, ""))
+		if !p.accept(",") {
+			break
+		}
+		if t := p.peek(); t.kind == tIdent && p.peekN(1).text == "∈" {
+			p.name()
+			p.next()
+		}
+	}
+	if len(sets) == 1 {
+		return sets[0], nil
+	}
+	return Fn([]string{TupleBinder}, App(Name(TupleBinder), sets...)), nil
 }
 
 // claimMarkers reads THE HOST'S PROMISES ABOUT ITS CALLS (ADR 0143), after the

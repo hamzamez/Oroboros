@@ -499,11 +499,13 @@ func typeFunc(tg *emit.Target, f *Func, decl map[V]string, results []string) {
 						if k := c.Lends(); k > 0 && len(y) >= k {
 							y = y[k:]
 						}
-						if t := emit.UnlentResult(d.Result); len(y) == 1 && t != "" && t != core.UnitType {
-							demands = append(demands, struct {
-								v  V
-								ty string
-							}{y[0], t})
+						if ts := emit.AnswerSets(d.Result); len(y) == len(ts) {
+							for i, t := range ts {
+								demands = append(demands, struct {
+									v  V
+									ty string
+								}{y[i], t})
+							}
 						}
 					}
 				}

@@ -2709,7 +2709,7 @@ func (tg *Target) combine(o *Target, from string, how combiner) error {
 		}
 		old := tg.Callbacks[n]
 		if c.Params == nil {
-			c.Params, c.Types, c.Result, c.Mod = old.Params, old.Types, old.Result, old.Mod
+			c.Params, c.Types, c.Result, c.Answer, c.Mod = old.Params, old.Types, old.Result, old.Answer, old.Mod
 		}
 		if c.Conv == "" {
 			c.Order, c.Conv = old.Order, old.Conv
@@ -5178,6 +5178,9 @@ func (tg *Target) IsShared(ty string) bool {
 	return false
 }
 
+// PlantTextHolds counts a text among what a value is put in, so the calls that take a text and any value are refused (TestWhatASharedObjectHoldsIsShared).
+var PlantTextHolds bool
+
 // handsKey is the target's cache of the shared types a value can be got out of.
 type handsKey struct{}
 
@@ -5190,6 +5193,9 @@ func (tg *Target) HandsOut(ty string) bool {
 	out := map[string]bool{}
 	for _, p := range tg.Prims.All() {
 		box := false
+		if p.Kind == "stmt" { // its value is what it was given, not one got out
+			continue
+		}
 		for _, r := range append([]string{p.Result}, p.Results...) {
 			if x := core.OptionElem(r); x != "" {
 				r = x
@@ -5197,8 +5203,8 @@ func (tg *Target) HandsOut(ty string) bool {
 			box = box || r != "" && tg.IsEmptyInterface(r)
 		}
 		for _, a := range p.Args {
-			if box && a != "" && strings.Contains(a, ".") && !strings.Contains(a, " ") && tg.IsShared(a) {
-				out[a] = true
+			if box && a != "" && strings.Contains(a, ".") && !strings.Contains(a, " ") && tg.IsShared(a) && (tg.Types[a] != "string" || PlantTextHolds) {
+				out[a] = true // not of a text, whose value never changes: nothing is put in one
 			}
 		}
 	}
@@ -6643,7 +6649,7 @@ func declareClaim(frag *Target, cf core.ClaimForm, mod, path string) error {
 			return fmt.Errorf("%s: in %s, %s is no set a claim can state", path, q, core.ShowTerm(b.Set))
 		}
 		if i == len(cf.Binders)-1 {
-			c.Result = ty
+			c.Result, c.Answer = ty, b.Set
 			break
 		}
 		c.Params = append(c.Params, b.Name)

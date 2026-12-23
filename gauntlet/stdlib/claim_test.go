@@ -35,7 +35,7 @@ func namedClaim(tg *emit.Target, ty string) (string, bool) {
 	name := strings.TrimSuffix(q, emit.RawSuffix)
 	i := strings.LastIndex(name, ".")
 	host, err := hostFuncType(strings.TrimPrefix(name[:i], "go/") + name[i:])
-	mine := "func(" + strings.Join(ps, ", ") + ") " + goType(tg, d.Result)
+	mine := "func(" + strings.Join(ps, ", ") + ") " + answersType(tg, d.Result)
 	if err != nil || host != mine {
 		return fmt.Sprintf("%s = %s, where the host's is %s", name, mine, host), true
 	}
@@ -50,6 +50,22 @@ func goType(tg *emit.Target, ty string) string {
 	return ty[strings.LastIndex(ty, ".")+1:]
 }
 
+// answersType is a claim's answers as Go writes a function's results.
+func answersType(tg *emit.Target, r string) string {
+	var rs []string
+	for _, s := range emit.AnswerSets(r) {
+		rs = append(rs, goType(tg, s))
+	}
+	return answered(rs)
+}
+
+func answered(rs []string) string {
+	if len(rs) == 1 {
+		return rs[0]
+	}
+	return "(" + strings.Join(rs, ", ") + ")"
+}
+
 var funcTypes = map[string]string{}
 
 // hostFuncType is the function type Go's documentation writes for the named type,
@@ -62,7 +78,7 @@ func hostFuncType(name string) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	m := regexp.MustCompile(`type ` + name[strings.LastIndex(name, ".")+1:] + ` (func\([^)]*\) \S+)`).FindStringSubmatch(doc)
+	m := regexp.MustCompile(`type ` + name[strings.LastIndex(name, ".")+1:] + ` (func\([^)]*\) (?:\([^)]*\)|\S+))`).FindStringSubmatch(doc)
 	if m == nil {
 		return "", fmt.Errorf("go doc %s writes no function type", name)
 	}
@@ -71,8 +87,8 @@ func hostFuncType(name string) (string, error) {
 		return "", err
 	}
 	ft, ok := e.(*ast.FuncType)
-	if !ok || ft.Results == nil || len(ft.Results.List) != 1 {
-		return "", fmt.Errorf("%s is no function of one result", m[1])
+	if !ok || ft.Results == nil {
+		return "", fmt.Errorf("%s is no function of a result", m[1])
 	}
 	show := func(x ast.Expr) string {
 		var b strings.Builder
@@ -86,7 +102,13 @@ func hostFuncType(name string) (string, error) {
 			ps = append(ps, show(f.Type))
 		}
 	}
-	t := "func(" + strings.Join(ps, ", ") + ") " + show(ft.Results.List[0].Type)
+	var rs []string
+	for _, f := range ft.Results.List {
+		for range max(len(f.Names), 1) {
+			rs = append(rs, show(f.Type))
+		}
+	}
+	t := "func(" + strings.Join(ps, ", ") + ") " + answered(rs)
 	funcTypes[name] = t
 	return t, nil
 }

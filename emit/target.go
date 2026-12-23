@@ -6272,6 +6272,9 @@ func (tg *Target) HandleKind(ty string) bool {
 	return ok && strings.HasSuffix(strings.TrimSpace(h), "*")
 }
 
+// PlantMadeSetNoHosts reads a set a constructor makes as no host set (TestAModulesOwnConstructorIsBare).
+var PlantMadeSetNoHosts bool
+
 // HostDiagonal is Δ at a host's set of its own (ADR 0186), where the target states it: `eq_S` in S's module, two arguments,
 // as a language sort's is `eq_KEY`. A host set is opaque, so the language knows its diagonal only as the target states it: Go's
 // string is its bytes, injective, and its `==` is `bytestring`'s diagonal, stated so (builtin.oro's `eq_bytestring`); a
@@ -6279,6 +6282,12 @@ func (tg *Target) HandleKind(ty string) bool {
 // no `==` (ir/lower.go's diagonals refuses it). host is false for a type that is no host set of the target's, a host's name of a
 // language sort, or a handle kind, whose equality within its kind is ADR 0146's (HandleEq).
 func (tg *Target) HostDiagonal(ty string) (name string, stated, host bool) {
+	// A SET A HOST'S CONSTRUCTOR MAKES, `unique.Handle(go.bytestring)`, is one, and states none: it was no name of the target's, so its `==` stayed the integers' and the verifier refused it in its own words (formername-2026-12-23).
+	if head, _, applied := core.Applied(ty); applied && !PlantMadeSetNoHosts {
+		if _, ok := tg.Formers[head]; ok {
+			return "", false, true
+		}
+	}
 	if _, ok := tg.Types[ty]; !ok || tg.HandleKind(ty) || ty == core.BigType {
 		return "", false, false
 	}

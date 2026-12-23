@@ -109,7 +109,7 @@ func (b *Builder) Finish(name string, params []V, body *Region) (f *Func, err er
 		typeFunc(tg, f, b.decl, declared)
 	}
 	if changed, err := diagonals(tg, f); err != nil {
-		return nil, fmt.Errorf("%s: %w", name, err)
+		return nil, err // which says the function and its line
 	} else if changed {
 		typeFunc(tg, f, b.decl, declared)
 	}

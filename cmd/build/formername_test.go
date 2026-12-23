@@ -44,9 +44,25 @@ func TestAModulesOwnConstructorIsBare(t *testing.T) {
 	} else {
 		t.Log(err)
 	}
+	compared := func() error {
+		p := filepath.Join(t.TempDir(), "p.oro")
+		if err := os.WriteFile(p, []byte("use go\nuse go/unique\nuse io\n\nexport fn main() {\n    a = unique.Make(go.bytestring)(\"ab\")\n    b = unique.Make(go.bytestring)(\"ab\")\n    io.print_int(if a == b { 2 } else { 0 })\n}\n"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		return run("../../targets", p, "go", p+".exe", "../../lib", false, false, "")
+	}
+	// `==` AT A SET A CONSTRUCTOR MADE is refused as at any host set that states no diagonal, and not in the verifier's words
+	if err := compared(); err == nil || !strings.Contains(err.Error(), "main, line 8: `==` at the host's set") {
+		t.Errorf("a == b of two handles: want the refusal of a host's set, got %v", err)
+	}
 	if !planted.Due(t) {
 		return
 	}
+	emit.PlantMadeSetNoHosts = true
+	if err := compared(); err == nil || !strings.Contains(err.Error(), "W5") {
+		t.Errorf("PlantMadeSetNoHosts: want the verifier's refusal, got %v", err)
+	}
+	emit.PlantMadeSetNoHosts = false
 	emit.PlantFormerByPath = true
 	defer func() { emit.PlantFormerByPath = false }()
 	if _, err := built("Handle"); err == nil {

@@ -579,9 +579,9 @@ func diagonals(tg *emit.Target, f *Func) (bool, error) {
 				if name, stated, host := tg.HostDiagonal(ty); host && f.Types[s.Args[1]] == ty {
 					if !stated {
 						if err == nil {
-							err = fmt.Errorf("`==` at the host's set %s, whose diagonal target %s states none: the host's `==` on it "+
+							err = fmt.Errorf("%s: `==` at the host's set %s, whose diagonal target %s states none: the host's `==` on it "+
 								"may be no equality of values (a pointer's is its identity), so the language does not read one "+
-								"into it (ADR 0186); call the host's own where its relation is meant", core.ShowSet(ty), tg.Name)
+								"into it (ADR 0186); call the host's own where its relation is meant", f.at(&s), core.ShowSet(ty), tg.Name)
 						}
 						out = append(out, s)
 						continue
@@ -608,7 +608,7 @@ func diagonals(tg *emit.Target, f *Func) (bool, error) {
 			c, e := Instance(tg, name)
 			if e != nil {
 				if err == nil {
-					err = fmt.Errorf("Δ at %s on target %s: %w", key, tg.Name, e)
+					err = fmt.Errorf("%s: Δ at %s on target %s: %w", f.at(&s), key, tg.Name, e)
 				}
 				out = append(out, s)
 				continue

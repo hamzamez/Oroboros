@@ -144,9 +144,9 @@ func runOn(whole bool, note func(string), o Options) (part bool, err error) {
 	}
 	us, err := eval.Compile(tg, r, prefix, o.Checked, note)
 	if fe := (*eval.FileError)(nil); errors.As(err, &fe) { // a loading refusal says the file, as the old path's does
-		return part, fmt.Errorf("%s: %w", src, err)
+		return part, eval.Told(tg, r, prefix, o.Checked, fmt.Errorf("%s: %w", src, err))
 	} else if err != nil { // a refusal staging finds says the definition it is in
-		return part, err
+		return part, eval.Told(tg, r, prefix, o.Checked, err)
 	}
 	funcs := map[string]string{}
 	for _, u := range us {

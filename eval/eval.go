@@ -62,6 +62,9 @@ type ev struct {
 	steps  int
 	// logic is the formula being made, where a tree means one (logic.go)
 	logic *claimant
+	// all is where every refusal is kept, and at the entry they are said of (others.go)
+	all     *refusals
+	ofEntry string
 	// inInvariant is whether a loop's invariant is being decided (ADR 0200 item 6)
 	inInvariant bool
 	// inv is the invariant of the loop about to begin, and again what the innermost loop's back edges owe
@@ -853,7 +856,7 @@ func (e *ev) override(v Val, l string, x Val) Val {
 func (e *ev) lent(t Exp, en *env) Val {
 	switch t := t.(type) {
 	case Var:
-		return en.at(t.D, t.I)
+		return e.unlost(en.at(t.D, t.I))
 	case Get:
 		if p, ok := e.lent(t.X, en).(place); ok {
 			return place{l: p.l, path: append(append([]string(nil), p.path...), t.L)}
@@ -879,6 +882,9 @@ func (e *ev) lent(t Exp, en *env) Val {
 // ---- evaluation
 
 func (e *ev) evals(ts []Exp, en *env) []Val {
+	if e.asking() {
+		return e.eachOf(len(ts), func(i int) Val { return e.eval(ts[i], en) })
+	}
 	vs := make([]Val, len(ts))
 	for i, t := range ts {
 		vs[i] = e.eval(t, en)
@@ -905,7 +911,7 @@ func (e *ev) evalAt(t Exp, en *env) Val {
 	case Lit:
 		return lit{t.T}
 	case Var:
-		return e.read(en.at(t.D, t.I))
+		return e.read(e.unlost(en.at(t.D, t.I)))
 	case Glob:
 		return e.global(t.Name)
 	case Lam:
@@ -945,7 +951,10 @@ func (e *ev) evalAt(t Exp, en *env) Val {
 		x := e.eval(t.X, en)
 		return e.override(x, t.L, e.eval(t.V, en))
 	case Cell:
-		return e.scoped(func() Val { return e.eval(t.Body, e.cell(t, en)) })
+		return e.scoped(func() Val {
+			in := e.begun(t.Init, en, func() *env { return e.cell(t, en) })
+			return e.eval(t.Body, in)
+		})
 	case Borrow:
 		var vs []Val
 		for _, x := range t.Xs {
@@ -960,7 +969,10 @@ func (e *ev) evalAt(t Exp, en *env) Val {
 		}
 		return e.eval(t.Body, &env{vs, en})
 	case Build:
-		return e.building(t, func() Val { return e.eval(t.Body, &env{[]Val{e.newBuffer(t, en)}, en}) })
+		return e.building(t, func() Val {
+			in := e.begun(t.N, en, func() *env { return &env{[]Val{e.newBuffer(t, en)}, en} })
+			return e.eval(t.Body, in)
+		})
 	case Adopt:
 		// A NAME THAT HOLDS THE VALUE ELSEWHERE KEEPS IT (mapvalue-2026-12-07's finding): the buffer is a copy, never the
 		// value's storage, which a move takes only where nothing else holds it. `before = make(); var after := before`
@@ -1041,7 +1053,7 @@ func (e *ev) evalAt(t Exp, en *env) Val {
 			return tup{}
 		}
 		was := e.cur.closed
-		f, as := e.call(t, en)
+		f, as := e.called(t, en)
 		// A CALL WHOSE ARGUMENT NEVER RETURNS IS THAT (ADR 0090, k ∘ h = h at an application's head and at its arguments): nothing of the call's is owed, for nothing reaches it.
 		// `pow(b, positive(p - 1), p)` in the arm where p is 1 asked pow's `where` of no value, and the program was refused (golibrsa-2026-12-13)
 		if !was && e.cur.closed && e.logic == nil && !PlantCallPastACrash {
@@ -1653,6 +1665,7 @@ func (e *ev) round(t Round, en *env) Val {
 
 // global is what a name is: a definition's value, a primitive, a set.
 func (e *ev) global(n string) Val {
+	e.prog.unrefused(n)
 	if n == core.AnyName {
 		return absent{}
 	}
@@ -1745,8 +1758,9 @@ func (e *ev) call(t App, en *env) (Val, []Val) {
 	}
 	modes := e.modes(g.Name, f)
 	as := make([]Val, len(t.Args))
+	refused := false
 	for i, a := range t.Args {
-		func() {
+		_, ok := e.tried(func() Val {
 			// AN ARGUMENT'S ERROR IS REPORTED AT ITS CALL (ADR 0195): a value of another kind met while an argument is evaluated is
 			// that argument's, of the innermost call it is an argument of, `in argument 1 of f: in argument 2 of concat: …`
 			if named && !PlantArgumentUnplaced {
@@ -1767,7 +1781,12 @@ func (e *ev) call(t App, en *env) (Val, []Val) {
 			} else {
 				as[i] = e.eval(a, en)
 			}
-		}()
+			return nil
+		})
+		refused = refused || !ok
+	}
+	if refused {
+		panic(already{})
 	}
 	e.apart(g.Name, as)
 	if p, ok := e.tg.Prims.Get(g.Name); ok && named && e.logic == nil {
@@ -1923,6 +1942,7 @@ func (e *ev) restricted(name string, as []Val) (string, []Val, bool) {
 
 // callee is what a called name is, a primitive left to its call.
 func (e *ev) callee(n string) Val {
+	e.prog.unrefused(n)
 	if _, ok := e.tg.Prims.Get(n); ok {
 		return glob{n}
 	}

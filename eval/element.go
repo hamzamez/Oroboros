@@ -41,8 +41,10 @@ func (e *ev) byElements(x Exp, en *env, claim func(p *ir.Prop, args []ir.V)) (wh
 }
 
 // takes is whether a claim met here is taken and not owed: a definition's body at unknowns, whose claims are its calls', a program decided already, and
-// the body of a definition proven whole.
-func (e *ev) takes() bool { return e.given_ && !e.owesBody || e.decided() || e.believed }
+// the body of a definition proven whole; and what may rest on something refused before it (others.go).
+func (e *ev) takes() bool {
+	return e.given_ && !e.owesBody || e.decided() || e.believed || e.all != nil && e.all.rests && !PlantClaimPastARefusal
+}
 
 // A DEFINITION THAT TAKES A FUNCTION IS PROVEN WHOLE (ADR 0231; Hoare's rule of a procedure, of one with a procedure for its argument): its body's
 // claims, its loops' invariants, its assertions, its indices and stores, once at unknowns of its sets with its function a symbol of which its header

@@ -407,7 +407,7 @@ func (e *ev) etaOf(g glob, n int) Val {
 func (e *ev) placeAt(t Exp, en *env) (place, bool) {
 	switch t := t.(type) {
 	case Var:
-		p, ok := en.at(t.D, t.I).(place)
+		p, ok := e.unlost(en.at(t.D, t.I)).(place)
 		return p, ok
 	case Get:
 		if p, ok := e.placeAt(t.X, en); ok && p.of == nil {

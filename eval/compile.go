@@ -62,11 +62,11 @@ func Compile(tg *emit.Target, r *core.Resolved, prefix string, checked bool, not
 		}
 	}()
 	err = ran(checked, note, func(run map[string]bool) error {
-		us, err = compile(tg, r, prefix, checked, note, true, run)
+		us, err = compile(tg, r, prefix, checked, note, true, run, nil)
 		var o *ir.OpenClaims
 		if err != nil && byBlocks(tg) && !PlantGeneralVerdict && !errors.As(err, &o) { // the size dial never changes a verdict (general)
 			ir.ForgetBlocked(tg)
-			us, err = compile(tg, r, prefix, checked, note, false, run)
+			us, err = compile(tg, r, prefix, checked, note, false, run, nil)
 		}
 		if err != nil && byBlocks(tg) {
 			ir.ForgetBlocked(tg)
@@ -134,7 +134,7 @@ var PlantUncanonical bool
 // PlantGeneralVerdict lets the size dial refuse a program that its specialized code would compile.
 var PlantGeneralVerdict bool
 
-func compile(tg *emit.Target, r *core.Resolved, prefix string, checked bool, note func(string), general bool, run map[string]bool) ([]Unit, error) {
+func compile(tg *emit.Target, r *core.Resolved, prefix string, checked bool, note func(string), general bool, run map[string]bool, all *refusals) ([]Unit, error) {
 	backend, err := tg.ResolveBackend()
 	if err != nil {
 		return nil, err
@@ -143,8 +143,14 @@ func compile(tg *emit.Target, r *core.Resolved, prefix string, checked bool, not
 	if err != nil {
 		return nil, loading(err)
 	}
+	if all != nil {
+		env.Every = all.unbound(env)
+	}
 	if err := env.CheckProgram(r.Terms); err != nil {
 		return nil, loading(err)
+	}
+	if all != nil && len(all.absent) > 0 { // a program of another target's: the rest of it rests on what this one lacks
+		return nil, nil
 	}
 	if err := r.CheckAddresses(tg); err != nil {
 		return nil, loading(err)
@@ -154,7 +160,7 @@ func compile(tg *emit.Target, r *core.Resolved, prefix string, checked bool, not
 	}
 	p := New(tg, r)
 	p.checked, p.run, p.unstaged = checked, run, map[string]bool{}
-	p.env = env
+	p.env, p.all = env, all
 	defer p.noteCounts(note)
 	p.general = p.general && general
 	var sigs []*core.Sig
@@ -169,7 +175,7 @@ func compile(tg *emit.Target, r *core.Resolved, prefix string, checked bool, not
 	// LEGALITY PER INSTANCE, REPRESENTATION PER SHAPE (factor.go): every entry's legality decided inlined, then the definitions
 	// its calls make one shape kept as functions at their hulls
 	var legA map[string]*ir.Legality
-	if Factor && p.blocks && backend == "llvm" && !p.normal {
+	if Factor && p.blocks && backend == "llvm" && !p.normal && all == nil {
 		var es [][2]string
 		for _, q := range r.Exports {
 			es = append(es, [2]string{q, prefix + "-" + strings.TrimSuffix(q[strings.LastIndex(q, ".")+1:], core.OwnSuffix)})
@@ -178,7 +184,8 @@ func compile(tg *emit.Target, r *core.Resolved, prefix string, checked bool, not
 			return nil, err
 		}
 	}
-	for _, q := range r.Exports {
+	// each entry's refusal is its own: where every one is asked for, the next is asked too
+	one := func(q string) error {
 		local := strings.TrimSuffix(q[strings.LastIndex(q, ".")+1:], core.OwnSuffix)
 		u := Unit{Name: prefix + "-" + local, Local: local}
 		// an entry point's header is refused at the line it is written on
@@ -187,23 +194,23 @@ func compile(tg *emit.Target, r *core.Resolved, prefix string, checked bool, not
 			at += ", " + core.Where(d.Line, q)
 		}
 		if d := r.Defs[q]; r.Sigs[q] == nil && d != nil && d.Kind == core.KFn && len(d.Params) > 0 && !core.IsTupleBinder(d.Params[0]) {
-			return nil, fmt.Errorf("%s: its parameter %s states no set: a compiled entry point is called from outside the program, which cannot see what is asked of it (ADR 0206)", at, core.ShowName(d.Params[0]))
+			return fmt.Errorf("%s: its parameter %s states no set: a compiled entry point is called from outside the program, which cannot see what is asked of it (ADR 0206)", at, core.ShowName(d.Params[0]))
 		}
 		if s := r.Sigs[q]; s != nil {
 			for _, x := range s.Params {
 				if x.Type == "" || x.Unstated || x.Type == "any" && PlantAnyIsUnstated {
-					return nil, fmt.Errorf("%s: its parameter %s states no set: a compiled entry point is called from outside the program, which cannot see what is asked of it (ADR 0206)", at, core.ShowName(x.Name))
+					return fmt.Errorf("%s: its parameter %s states no set: a compiled entry point is called from outside the program, which cannot see what is asked of it (ADR 0206)", at, core.ShowName(x.Name))
 				}
 			}
 		}
 		if _, err := ir.EntryHeader(tg, at, r.Sigs[q]); err != nil {
-			return nil, err
+			return err
 		}
 		if stageOnly() {
 			if !p.unstaged[q] {
 				_, _, _ = p.Entry(q, u.Name) // its IR_A written, or, refused, no file
 			}
-			continue
+			return nil
 		}
 		finish := func(f *ir.Func, leg *ir.Legality, note func(string)) error {
 			// EACH ENTRY DECIDED, its representations chosen and not yet final, a file of its own (ir's tests, ADR 0038)
@@ -250,10 +257,19 @@ func compile(tg *emit.Target, r *core.Resolved, prefix string, checked bool, not
 		}
 		f, leg, _, err := p.completed(q, u.Name, sigs, checked, note, legA[q], finish)
 		if err != nil {
-			return nil, runAtFalse(tg, r, q, u.Name, err)
+			return runAtFalse(tg, r, q, u.Name, err)
 		}
 		u.Func, u.Leg = f, leg
 		out = append(out, u)
+		return nil
+	}
+	for _, q := range r.Exports {
+		if err := one(q); err != nil && !all.takes(err) {
+			return nil, err
+		}
+	}
+	if all != nil {
+		return nil, nil
 	}
 	// the blocks of every entry point are calls, then each is printed
 	if p.blocks {

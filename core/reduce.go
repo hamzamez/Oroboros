@@ -73,6 +73,8 @@ type Program struct {
 // Env is a program viewed through one target: which names reduce, and which are
 // the irreducible floor.
 type Env struct {
+	// Every is given each name that nothing binds, and what refuses it, where a refused program is asked for every refusal (eval/others.go); nil, the first is the program's
+	Every func(name string, err error)
 	// SumDecls are the program's variants, by key: a structured claim's shape (setclaim.go).
 	SumDecls map[string]*Sum
 	// tailDepth is how many binders mapTails has gone under.
@@ -2253,6 +2255,14 @@ func (e *Env) scopeSet(t *Term, bound map[string]bool, where string) error {
 // PlantOutTakesNoFormer refuses `out S`, S a constructor's set, as a call of what is not bound (TestAnOutCellOfAFormersSet).
 var PlantOutTakesNoFormer bool
 
+func (e *Env) unbound(name string, err error) error {
+	if e.Every == nil {
+		return err
+	}
+	e.Every(name, err)
+	return nil
+}
+
 func (e *Env) scope(t *Term, bound map[string]bool, where string) error {
 	// zero(T)'S ARGUMENT IS A SET, a static value the reducer reads by its name
 	// (a target's C type included, record.go), not a term whose names are bound.
@@ -2301,11 +2311,11 @@ func (e *Env) scope(t *Term, bound map[string]bool, where string) error {
 			where = fmt.Sprintf("%s, %s", where, Where(t.Line, where))
 		}
 		if TagWord(t.Name) != t.Name {
-			return fmt.Errorf("%s: %s is no constructor of a set in scope: declare it, set S = %s ∪ …, or name the module it is of, "+
-				"alias.%s (ADR 0059)", where, ShowName(t.Name), ShowName(t.Name), ShowName(t.Name[strings.LastIndexByte(t.Name, '.')+1:]))
+			return e.unbound(t.Name, fmt.Errorf("%s: %s is no constructor of a set in scope: declare it, set S = %s ∪ …, or name the module it is of, "+
+				"alias.%s (ADR 0059)", where, ShowName(t.Name), ShowName(t.Name), ShowName(t.Name[strings.LastIndexByte(t.Name, '.')+1:])))
 		}
-		return fmt.Errorf("%s: %s is not bound — it is not a parameter, not a definition, "+
-			"and not a primitive on this target%s", where, ShowName(t.Name), e.importHint(t.Name))
+		return e.unbound(t.Name, fmt.Errorf("%s: %s is not bound — it is not a parameter, not a definition, "+
+			"and not a primitive on this target%s", where, ShowName(t.Name), e.importHint(t.Name)))
 	case KFn:
 		inner := make(map[string]bool, len(bound)+len(t.Params))
 		for k := range bound {

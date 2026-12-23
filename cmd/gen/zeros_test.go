@@ -32,7 +32,7 @@ func TestATableOfZerosIsOfNumbers(t *testing.T) {
 		{"a pair among pairs", "export fn f(n ∈ 0..3) (Int) { var b := array { (0, 0) : _ ∈ 0..3 }; b[n] := (1, 2); (x, y) = b[1]; x }\n", ""},
 		{"a pair of zeros of two sets", two, ""},
 		{"a pair of zeros, a part of another set", "export fn f(n ∈ 0..3) (Int) { var b := array { (0, false) : _ ∈ 0..3 }; b[n] := (1, 2); b[1][0] }\n", "a table holds values of N × Bool"},
-		{"a record", "export fn f(n ∈ 0..3) (Int) { var b := array { 0 : _ ∈ 0..3 }; b[n] := record { a : 1, b : 2 }; b[1].a }\n", "what is stored in it here is a record"},
+		{"a record", "export fn f(n ∈ 0..3) (Int) { var b := array { 0 : _ ∈ 0..3 }; b[n] := record { a : 1, b : 2 }; b[1].a }\n", "what is stored in it here is record { a ∈ Int, b ∈ Int }"},
 	})
 	if !planted.Due(t) {
 		return

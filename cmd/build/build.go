@@ -146,9 +146,9 @@ func buildOn(whole bool, notes *heldNotes, o Options, emitted func(code string))
 	}
 	if fA, leg, entry, err = eval.Run(tg, r, checked, func(n string) { fmt.Fprintln(notes, "note:", n) }); err != nil {
 		if fe := (*eval.FileError)(nil); errors.As(err, &fe) { // a loading refusal says the file
-			return part, fmt.Errorf("%s: %w", src, err)
+			return part, eval.Told(tg, r, "oro", checked, fmt.Errorf("%s: %w", src, err))
 		}
-		return part, err
+		return part, eval.Told(tg, r, "oro", checked, err)
 	}
 	if leg.Ops > 0 || leg.Loops > 0 {
 		fmt.Fprintf(notes, "note: %d of %d integer operations bounded; "+

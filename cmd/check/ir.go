@@ -186,7 +186,9 @@ func (c *checker) ir() result {
 // (totp-2026-12-21); weblog and request 126 on Go, a day's instants a host gives and a status under two guards, where the rest lost 37 (strorder-2026-12-23);
 // the case parts 2 on each target, lo + (m + 1) of a search by halves, below the end by a relation between the two (arms-2026-12-23).
 // 1827: payload-parts' `len(t)` in the arm of its table's tag, once a target: another arm leaves the slot empty, and the text says nothing of a tag and its slot (consargs-2026-12-23).
-const mostOwed = 1827
+// 1855: the library's second round brings 30 on Go, a counter below 2^63 by how often its loop runs, a host's answer by its `ensure`, a callback's variable by its declaration, and the
+// case parts' ways home 14 on its four targets, where the rest lost 16 (golib2-2026-12-23).
+const mostOwed = 1855
 
 func countEmittedN(outs []outcome) int {
 	n := 0

@@ -121,6 +121,7 @@ type fct struct {
 	hard bool // a disjunction
 	p    *stated
 	cond bool // the condition of the region it is the fact of
+	said bool // a promise, a call's `ensure`: what an obligation says is proven of what is known already, and is nothing new
 }
 
 // stated is a formula over a statement's operands, not yet taken.
@@ -1610,7 +1611,7 @@ func (x *prover) say(r *Region) {
 		case s.Op == ORequire && s.Claim != nil && s.Claim.Asked && !PlantQuestionBelieved:
 		case s.Op == ORequire && s.Claim != nil:
 			p := miniscope(s.Claim.P)
-			out = append(out, fct{at: i, p: &stated{p: p, args: s.Args, state: x.epoch(r, i)}, hard: !conjunctive(p)})
+			out = append(out, fct{at: i, p: &stated{p: p, args: s.Args, state: x.epoch(r, i)}, hard: !conjunctive(p), said: s.Claim.Assumed})
 		case s.Op == ORequire || s.Op == OAssume:
 			if len(s.Args) == 1 && x.f.Types[s.Args[0]] == "bool" {
 				add(i, true, x.truthOf(s.Args[0]))
@@ -1700,7 +1701,7 @@ type query struct {
 	ofAll bool // of a claim that says something of every element
 	n     int
 	cands map[*cand]bool
-	arms  map[*Region]bool // the arms of truth values' choices whose statements are taken (stated)
+	arms  []*Region // the arms of truth values' choices whose statements are asked (stated)
 	early []sym
 	round int
 	read  map[string]bool // the axioms added
@@ -1844,23 +1845,33 @@ func (q *query) operand(home *Region, fs []*presburger.Formula) {
 
 // stated is what is said in such an arm, known as what is known of its values is: the second call of `Rat.Sign(a) != 0 && Rat.Sign(t) != 0` says its answer is t's
 // sign, in the arm the `&&` puts it in, and after the `&&` nothing said it (golib-encoding-2026-12-22). PlantArmsClaimsForgotten.
+//
+// ONLY A PROMISE IS NEW. An obligation of the arm, an index in its table, is proven of what is known, so it says nothing that is not, and it was taken, an implication the procedures split
+// on: the proof of the library's sort took 5.2 s where it had taken 1.9 (others-2026-12-23). And a promise is taken where it touches the question, as one on the way to it is.
 func (q *query) stated(home *Region) {
-	if _, in := q.way[home]; in || home == nil || q.arms[home] {
+	if _, in := q.way[home]; in || home == nil || slices.Contains(q.arms, home) {
 		return
 	}
-	if q.arms == nil {
-		q.arms = map[*Region]bool{}
-	}
-	q.arms[home] = true
-	for i, f := range q.x.facts[home] {
-		if f.cond || f.f == nil && f.p == nil {
-			continue
+	q.arms = append(q.arms, home)
+	q.used[home] = make([]bool, len(q.x.facts[home]))
+}
+
+// armsFacts takes what is said in those arms and touches the question.
+func (q *query) armsFacts() {
+	for _, home := range q.arms {
+		for i, f := range q.x.facts[home] {
+			if f.p == nil || q.used[home][i] || !f.said {
+				continue
+			}
+			if f.f == nil {
+				q.x.facts[home][i].f = q.x.taken(f.p)
+				f.f = q.x.facts[home][i].f
+			}
+			if q.touches(f.f) || f.p != nil && q.about(f.p) {
+				q.used[home][i] = true
+				q.operand(home, []*presburger.Formula{f.f})
+			}
 		}
-		if f.f == nil {
-			q.x.facts[home][i].f = q.x.taken(f.p)
-			f.f = q.x.facts[home][i].f
-		}
-		q.operand(home, []*presburger.Formula{f.f})
 	}
 }
 
@@ -1926,6 +1937,7 @@ func (q *query) spread(n int) {
 				q.joined(p.s)
 			}
 		}
+		q.armsFacts()
 		for _, r := range q.regions() {
 			fs := q.x.facts[r]
 			if q.used[r] == nil {
@@ -3751,87 +3763,96 @@ func provenOr(tg *emit.Target, f *Func, checked bool, keys *[]string) error {
 			}
 			*keys = append(*keys, o.Claim.Key)
 		}
-		c, at := open[0].Claim, f.at(open[0])
-		whole, wholeAt := c.Known, c.Instance // taken before any question below asks the prover again, which writes both
-		// what is known where it does not follow, said after it (known.go)
-		knownSaid := func(msg, k, where string) error {
-			if k != "" && !PlantKnownUnsaid {
-				msg += "\n  known: " + k
+		saying := func(o *Stmt) error {
+			c, at := o.Claim, f.at(o)
+			whole, wholeAt := c.Known, c.Instance // taken before any question below asks the prover again, which writes both
+			// what is known where it does not follow, said after it (known.go)
+			knownSaid := func(msg, k, where string) error {
+				if k != "" && !PlantKnownUnsaid {
+					msg += "\n  known: " + k
+				}
+				if where != "" {
+					msg += "\n  false at: " + where
+				}
+				return &ClaimRefused{msg, func() string { return endedBy(tg, f, o) }, func() bool {
+					p := c.P
+					defer func() { c.P = p }()
+					c.P = Neg(p)
+					return proves(tg, f, o)
+				}}
 			}
-			if where != "" {
-				msg += "\n  false at: " + where
+			if c.Say == "" {
+				// as the decision says one (intervals, the refinement layer): what requires it, a label as it is (`an index`), and
+				// that it does not follow from the facts at its point
+				of := core.ShowName(c.Of)
+				if strings.Contains(c.Of, " ") {
+					of = c.Of
+				}
+				// the conjunct that does not follow alone, where one is the whole's failure (x + 200 < len(p))
+				// and false where its negation is proven (ADR 0049): `SendMessageA requires 12 >= 32768` is no open question
+				follows := func(q *Prop) bool {
+					p := c.P
+					c.P = q
+					ok := proves(tg, f, o)
+					c.P = p
+					return ok
+				}
+				said := func(what string, q *Prop, k, where string) error {
+					if !PlantRefutationUntried && follows(Neg(q)) {
+						return fmt.Errorf("%s: %s requires %s, which is false here", at, of, what)
+					}
+					return knownSaid(fmt.Sprintf("%s: %s requires %s, which does not follow", at, of, what), k, where)
+				}
+				if c.P.K == PAnd && len(c.Parts) == len(c.P.Subs) && !PlantConjunctUnnamed {
+					for i, q := range c.P.Subs {
+						if !follows(q) {
+							return said(c.Parts[i], q, c.Known, c.Instance)
+						}
+					}
+				}
+				return said(c.What, c.P, whole, wholeAt)
 			}
-			return &ClaimRefused{msg, func() string { return endedBy(tg, f, open[0]) }, func() bool {
+			// THE CONJUNCT THAT FAILS, said by the claim's kind (a call's `where`): the first not proven alone, false where its own
+			// negation is proven. Said whole, `Notify requires message(m, w, l) == 1 && m == 78` hid which one m == 5 broke.
+			if c.P.K == PAnd && len(c.Parts) == len(c.P.Subs) && c.SayPart != "" && !PlantConjunctUnnamed {
 				p := c.P
-				defer func() { c.P = p }()
+				for i, q := range p.Subs {
+					c.P = q
+					if proves(tg, f, o) {
+						continue
+					}
+					part, partAt := c.Known, c.Instance
+					if c.FalsePart != "" && !PlantRefutationUntried {
+						c.P = Neg(q)
+						if proves(tg, f, o) {
+							c.P = p
+							return fmt.Errorf("%s: %s", at, fmt.Sprintf(c.FalsePart, c.Parts[i]))
+						}
+					}
+					c.P = p
+					return knownSaid(fmt.Sprintf("%s: %s", at, fmt.Sprintf(c.SayPart, c.Parts[i])), part, partAt)
+				}
+				c.P = p
+			}
+			// A CLAIM REFUTED IS FALSE, ONE NOT PROVEN IS OPEN (ADR 0049): its negation decided under the same hypotheses
+			if c.False != "" && !PlantRefutationUntried {
+				p := c.P
 				c.P = Neg(p)
-				return proves(tg, f, open[0])
-			}}
-		}
-		if c.Say == "" {
-			// as the decision says one (intervals, the refinement layer): what requires it, a label as it is (`an index`), and
-			// that it does not follow from the facts at its point
-			of := core.ShowName(c.Of)
-			if strings.Contains(c.Of, " ") {
-				of = c.Of
-			}
-			// the conjunct that does not follow alone, where one is the whole's failure (x + 200 < len(p))
-			// and false where its negation is proven (ADR 0049): `SendMessageA requires 12 >= 32768` is no open question
-			follows := func(q *Prop) bool {
-				p := c.P
-				c.P = q
-				ok := proves(tg, f, open[0])
+				refuted := proves(tg, f, o)
 				c.P = p
-				return ok
-			}
-			said := func(what string, q *Prop, k, where string) error {
-				if !PlantRefutationUntried && follows(Neg(q)) {
-					return fmt.Errorf("%s: %s requires %s, which is false here", at, of, what)
-				}
-				return knownSaid(fmt.Sprintf("%s: %s requires %s, which does not follow", at, of, what), k, where)
-			}
-			if c.P.K == PAnd && len(c.Parts) == len(c.P.Subs) && !PlantConjunctUnnamed {
-				for i, q := range c.P.Subs {
-					if !follows(q) {
-						return said(c.Parts[i], q, c.Known, c.Instance)
-					}
+				if refuted {
+					return fmt.Errorf("%s: %s", at, c.False)
 				}
 			}
-			return said(c.What, c.P, whole, wholeAt)
+			return knownSaid(fmt.Sprintf("%s: %s%s", at, c.Say, resultSaid(f, o)), whole, wholeAt)
 		}
-		// THE CONJUNCT THAT FAILS, said by the claim's kind (a call's `where`): the first not proven alone, false where its own
-		// negation is proven. Said whole, `Notify requires message(m, w, l) == 1 && m == 78` hid which one m == 5 broke.
-		if c.P.K == PAnd && len(c.Parts) == len(c.P.Subs) && c.SayPart != "" && !PlantConjunctUnnamed {
-			p := c.P
-			for i, q := range p.Subs {
-				c.P = q
-				if proves(tg, f, open[0]) {
-					continue
-				}
-				part, partAt := c.Known, c.Instance
-				if c.FalsePart != "" && !PlantRefutationUntried {
-					c.P = Neg(q)
-					if proves(tg, f, open[0]) {
-						c.P = p
-						return fmt.Errorf("%s: %s", at, fmt.Sprintf(c.FalsePart, c.Parts[i]))
-					}
-				}
-				c.P = p
-				return knownSaid(fmt.Sprintf("%s: %s", at, fmt.Sprintf(c.SayPart, c.Parts[i])), part, partAt)
-			}
-			c.P = p
+		if f.Every == nil {
+			return saying(open[0])
 		}
-		// A CLAIM REFUTED IS FALSE, ONE NOT PROVEN IS OPEN (ADR 0049): its negation decided under the same hypotheses
-		if c.False != "" && !PlantRefutationUntried {
-			p := c.P
-			c.P = Neg(p)
-			refuted := proves(tg, f, open[0])
-			c.P = p
-			if refuted {
-				return fmt.Errorf("%s: %s", at, c.False)
-			}
+		for _, o := range open { // every one asked for: the function goes on, and is no program's
+			f.Every(saying(o))
 		}
-		return knownSaid(fmt.Sprintf("%s: %s%s", at, c.Say, resultSaid(f, open[0])), whole, wholeAt)
+		keep = false
 	}
 	if keep {
 		storeProof(key, st)

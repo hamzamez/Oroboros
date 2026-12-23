@@ -740,7 +740,8 @@ func (e *ev) branch(c Val, a, b func() Val) Val {
 	}
 	e.condition(c)
 	cv := e.atom(c)
-	if v, ok := e.fuse(cv, a, b); ok {
+	a, b, both := e.arms(a, b)
+	if v, ok := e.fuse(cv, a, b, both); ok {
 		return v
 	}
 	mark := e.b.Next()
@@ -786,6 +787,7 @@ func (e *ev) branch(c Val, a, b func() Val) Val {
 			r.T = ir.TUnreachable
 		}
 	}
+	both(nil)
 	e.again_(over)
 	// A CHOICE OF FUNCTIONS IS A VALUE OF STAGING (the book's 5.10): where both arms give a function and do nothing else (no
 	// statement, and every place left as the other leaves it, their stores' merge needing no φ), the choice is c ? f : g, applied
@@ -1238,7 +1240,7 @@ type lastChoice struct {
 // PlantFusedArmStale keeps gone, in a fused choice's arm, a version only the other arm wrote over (TestAFusedArmReadsItsOwnPath).
 var PlantFusedArmStale bool
 
-func (e *ev) fuse(cv ir.V, a, b func() Val) (Val, bool) {
+func (e *ev) fuse(cv ir.V, a, b func() Val, both func(undo func())) (Val, bool) {
 	L := e.lastIf[e.cur]
 	if L == nil || PlantChoicesApart || e.logic != nil || L.r != e.cur || len(e.cur.Stmts) != L.idx+1 ||
 		e.cur.Stmts[L.idx].Op != ir.OIf || e.nwrites != L.nwrites || e.nloc != L.nloc {
@@ -1254,6 +1256,19 @@ func (e *ev) fuse(cv ir.V, a, b func() Val) (Val, bool) {
 	}
 	stmt := &e.cur.Stmts[L.idx]
 	oldArgs := make([][]ir.V, len(L.xs))
+	var undone func() // the first choice as it was, where the second is refused
+	if e.asking() {
+		var back []func()
+		for _, old := range L.xs {
+			r, stmts, closed, over, args := old.r, len(old.r.Stmts), old.r.closed, old.r.over, append([]ir.V(nil), old.r.Args...)
+			back = append(back, func() { r.Stmts, r.closed, r.over, r.Args = r.Stmts[:stmts], closed, over, args })
+		}
+		undone = func() {
+			for _, f := range back {
+				f()
+			}
+		}
+	}
 	var xs []exit
 	var over []ir.V
 	for i, old := range L.xs {
@@ -1333,6 +1348,7 @@ func (e *ev) fuse(cv ir.V, a, b func() Val) (Val, bool) {
 			over = append(over, r.over...)
 		}
 	}
+	both(undone)
 	e.again_(over)
 	v, st, res := e.merge(xs, L.mark, e.store)
 	e.store = st

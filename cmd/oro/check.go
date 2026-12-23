@@ -92,7 +92,7 @@ func proven(targetDir, src, target, path string, verbose bool) error {
 	}
 	us, err := eval.Compile(tg, r, "intervals", false, nil)
 	if err != nil {
-		return err
+		return eval.Told(tg, r, "intervals", false, err)
 	}
 	total, held, loops, halts := 0, 0, 0, 0
 	var order, endless []string

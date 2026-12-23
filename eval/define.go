@@ -764,7 +764,7 @@ func (p *Program) Claims() (err error) {
 		}
 		sort.Strings(hs)
 		for _, n := range hs {
-			if err := p.Target.HeaderSets(n, p.Sigs[n], p.Resolved.Sums); err != nil {
+			if err := p.Target.HeaderSets(n, p.Sigs[n], p.Resolved.Sums); err != nil && !p.all.takes(err) {
 				return err
 			}
 		}
@@ -794,7 +794,7 @@ func (p *Program) Claims() (err error) {
 			}
 			continue
 		}
-		p.claim(n)
+		p.each(n, func() { p.claim(n) })
 	}
 	// A CLAIMED CONSTANT IS DECIDED WHERE IT IS WRITTEN (ADR 0072, 0204; the book's finding 45): `half ∈ 0..cap = cap * 2` is
 	// false whether or not anything reads half. Its value is closed, so evaluating it decides it. PlantConstantClaimUnread
@@ -808,9 +808,11 @@ func (p *Program) Claims() (err error) {
 		}
 		sort.Strings(cs)
 		for _, n := range cs {
-			e := p.ev(nil)
-			e.cur = &region{Region: &ir.Region{T: ir.TYield}}
-			e.eval(p.rd.exp(p.Defs[n]), nil)
+			p.each(n, func() {
+				e := p.ev(nil)
+				e.cur = &region{Region: &ir.Region{T: ir.TYield}}
+				e.eval(p.rd.exp(p.Defs[n]), nil)
+			})
 		}
 	}
 	return nil

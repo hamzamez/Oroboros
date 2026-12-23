@@ -575,6 +575,9 @@ func (e *ev) holds(c clo, as []Val, of string, assumed bool) {
 			fmt.Println("DROPPED", of, why)
 		}
 	case p == nil:
+		if e.asking() { // its header's fault, one at every call
+			defer func() { e.all.defs[of] = true }()
+		}
 		e.refuse("%s's condition is not decided: %s", core.ShowName(of), why)
 	case assumed:
 		e.assumeThat(p, args, of)
@@ -1152,6 +1155,7 @@ func conjuncts(t Exp) []Exp {
 // assumed states a comparison where the program is, as a value the intervals read; what is no comparison is left to the logic.
 func (e *ev) assumed(c clo, as []Val) {
 	cur, n, st, depth, defs, outer, line := e.cur, len(e.cur.Stmts), e.store, e.depth, e.defs, len(e.outer), e.line
+	defer e.quiet()()
 	defer func() {
 		switch x := recover().(type) {
 		case nil:
@@ -1690,6 +1694,7 @@ func (e *ev) falseInstance(t *core.Term, ns []string, as []Val, depth int) *core
 		var v Val
 		func() {
 			line := e.line
+			defer e.quiet()()
 			defer func() {
 				if r := recover(); r != nil {
 					ok, e.line = false, line

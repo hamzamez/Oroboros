@@ -54,13 +54,16 @@ func (e *ev) tail(t Exp, en *env, xs, cs *[]exit) {
 		r := e.cur
 		th, el := &region{Region: &ir.Region{}}, &region{Region: &ir.Region{}}
 		r.T, r.Cond, r.Then, r.Else = ir.TBranch, cv, th.Region, el.Region
-		e.within(th, func() { e.assume(cv, true); e.tail(t.A, en, xs, cs) })
-		e.within(el, func() { e.assume(cv, false); e.tail(t.B, en, xs, cs) })
+		a, b, both := e.arms(func() Val { e.tail(t.A, en, xs, cs); return nil }, func() Val { e.tail(t.B, en, xs, cs); return nil })
+		e.within(th, func() { e.assume(cv, true); a() })
+		e.within(el, func() { e.assume(cv, false); b() })
+		both(nil)
 	case Where:
 		e.where(t, en)
 		e.tail(t.Body, en, xs, cs)
 	case Cell:
-		e.tail(t.Body, e.cell(t, en), xs, cs)
+		in := e.begun(t.Init, en, func() *env { return e.cell(t, en) })
+		e.tail(t.Body, in, xs, cs)
 	case Build:
 		e.tail(t.Body, &env{[]Val{e.newBuffer(t, en)}, en}, xs, cs)
 	case Adopt:
@@ -68,7 +71,7 @@ func (e *ev) tail(t Exp, en *env, xs, cs *[]exit) {
 	case The:
 		e.tail(t.X, en, xs, cs)
 	case App:
-		f, as := e.call(t, en)
+		f, as := e.called(t, en)
 		if !PlantTailBindsUnread {
 			e.functionStatement(t, as)
 		}
@@ -550,6 +553,7 @@ func (e *ev) staticLoop(t Loop, en *env, inits []Val, inv *clo) (Val, bool) {
 		// words (an invariant false at a state the run reached is not kept by every `again`)
 		refused := false
 		func() {
+			defer e.quiet()()
 			defer func() {
 				if x := recover(); x != nil {
 					if _, ok := x.(refusal); !ok {

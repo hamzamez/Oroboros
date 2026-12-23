@@ -175,7 +175,7 @@ one may die and the others go on; and a program says nothing of threads, sizes o
 4. **The pass in the compiler**, once for every platform.
 5. **The supervisor**, a clock and a question that waits for its answer, in the library.
 6. **Go's own concurrency**, in Go's layer: `go f()`, channels, `select`.
-7. **The book's findings** as they come; every refusal of a program printed at once.
+7. **The book's findings** as they come. A program's mistakes are told all at once ([others](gauntlet/results/others-2026-12-23.md)).
 
 Its first item is done: a value of the wrong set is refused wherever a program puts it, asked of 1,501 programs, every place by every
 kind of value. The search found a wrong answer and a compile without end ([onekind](gauntlet/results/onekind-2026-12-23.md)).

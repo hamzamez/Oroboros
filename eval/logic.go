@@ -540,6 +540,7 @@ func (e *ev) ruled(v Val) Val {
 	}
 	was := e.logic
 	e.logic = nil
+	defer e.quiet()()
 	defer func() {
 		e.logic = was
 		if x := recover(); x != nil {

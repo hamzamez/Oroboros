@@ -15,6 +15,7 @@ import (
 
 // Program is a program being staged for a target.
 type Program struct {
+	all     *refusals               // where every refusal is kept, of a program being asked for all of them (others.go)
 	reach   map[string]bool         // what the entry points name, themselves or through what they name (reached)
 	run     map[string]bool         // -checked: the claims found open when the program was staged before, run now (runclaim.go)
 	checked bool                    // -checked: an unproven operation traps at run time (ADR 0217 item 7: no loop is run by staging)
@@ -314,6 +315,8 @@ func (p *Program) entry(name, irName string) (f *ir.Func, sig *core.Sig, more bo
 		case nil:
 		case restart:
 			more = true
+		case already:
+			f, err = nil, said_{}
 		case refusal:
 			// A REFUSAL SAYS ITS LINE, the line of the node it was raised in (D's attribute, read into syn's nodes), as resolution's
 			// does (c594a765); a refusal of no node's says none
@@ -333,6 +336,9 @@ func (p *Program) entry(name, irName string) (f *ir.Func, sig *core.Sig, more bo
 	body := &region{Region: &ir.Region{T: ir.TYield}}
 	e.cur = body
 	e.fname, e.entryOf = irName, name
+	if e.all, e.ofEntry = p.all, name; p.all != nil {
+		p.all.rests = false
+	}
 	var params []ir.V
 	var val Val
 	lentBack := 0 // what it hands back of what it was lent, before its value
@@ -481,6 +487,9 @@ func (p *Program) entry(name, irName string) (f *ir.Func, sig *core.Sig, more bo
 	f, err = e.b.Finish(irName, params, body.Region)
 	if f != nil {
 		f.ParamNames = e.paramNames(params)
+		if p.all != nil {
+			f.Every = func(err error) { p.all.takes(err) }
+		}
 		ir.DifferenceCompared(f) // what the reducer's staging did, a law of ℤ's order (ir/difference.go)
 		ir.TailBranches(f)       // a choice in a tail is a tail (ADR 0202, ir/tailbranch.go)
 	}

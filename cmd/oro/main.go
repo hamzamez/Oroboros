@@ -24,6 +24,7 @@ import (
 	"github.com/hamzamez/oroboros/cmd/build"
 	"github.com/hamzamez/oroboros/cmd/gen"
 	"github.com/hamzamez/oroboros/core"
+	"github.com/hamzamez/oroboros/eval"
 	"github.com/hamzamez/oroboros/ir"
 	"github.com/hamzamez/oroboros/library"
 )
@@ -91,6 +92,10 @@ func main() {
 		os.Exit(ended.code)
 	default:
 		fmt.Fprintln(os.Stderr, "oro:", err)
+		var refused *eval.Refused
+		if errors.As(err, &refused) {
+			tellOthers(refused.Others())
+		}
 		os.Exit(1)
 	}
 }
@@ -425,4 +430,18 @@ func stageCmd(c *command, args []string) error {
 		return err
 	}
 	return stage(os.Stdout, targets, src, f.target, f.steps, path, !f.terms)
+}
+
+// othersMost is how many refusals are printed after the first: a program of many is mended from the top.
+const othersMost = 9
+
+// tellOthers prints a program's refusals after its first.
+func tellOthers(rs []string) {
+	for i, r := range rs {
+		if i == othersMost {
+			fmt.Fprintf(os.Stderr, "oro: and %d more\n", len(rs)-i)
+			return
+		}
+		fmt.Fprintln(os.Stderr, "oro:", r)
+	}
 }

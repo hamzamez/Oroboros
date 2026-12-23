@@ -4,9 +4,10 @@ package eval
 
 import "github.com/hamzamez/oroboros/core"
 
-// 285 planted faults, registered so that a memo can key on the active ones.
+// 289 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("eval", map[string]any{
+		"PlantAbsentModuleEach":         &PlantAbsentModuleEach,
 		"PlantAbsentNotStatic":          &PlantAbsentNotStatic,
 		"PlantAbsentUnequal":            &PlantAbsentUnequal,
 		"PlantAddressNoKind":            &PlantAddressNoKind,
@@ -59,6 +60,7 @@ func init() {
 		"PlantClaimCallsUnrun":          &PlantClaimCallsUnrun,
 		"PlantClaimEffectRun":           &PlantClaimEffectRun,
 		"PlantClaimHalfProven":          &PlantClaimHalfProven,
+		"PlantClaimPastARefusal":        &PlantClaimPastARefusal,
 		"PlantClaimSaidAsParameter":     &PlantClaimSaidAsParameter,
 		"PlantClaimUnsaid":              &PlantClaimUnsaid,
 		"PlantClaimWriteTaken":          &PlantClaimWriteTaken,
@@ -98,6 +100,7 @@ func init() {
 		"PlantFieldUnsaid":              &PlantFieldUnsaid,
 		"PlantFillIsALoop":              &PlantFillIsALoop,
 		"PlantFillUnstated":             &PlantFillUnstated,
+		"PlantFirstRefusalAlone":        &PlantFirstRefusalAlone,
 		"PlantFoldImpure":               &PlantFoldImpure,
 		"PlantFoldedUnnamed":            &PlantFoldedUnnamed,
 		"PlantFrozenMapWritten":         &PlantFrozenMapWritten,
@@ -212,6 +215,7 @@ func init() {
 		"PlantReadsWhatIsWritten":       &PlantReadsWhatIsWritten,
 		"PlantRecordOfOneWhole":         &PlantRecordOfOneWhole,
 		"PlantRefusalLineDropped":       &PlantRefusalLineDropped,
+		"PlantRefusedRead":              &PlantRefusedRead,
 		"PlantRefusedSpecKept":          &PlantRefusedSpecKept,
 		"PlantRegionStateLeaks":         &PlantRegionStateLeaks,
 		"PlantRelevanceLeftBehind":      &PlantRelevanceLeftBehind,

@@ -580,7 +580,8 @@ type intervals struct {
 	held map[V]iv
 	// lentOut is, for each lent region's `fn` value, its buffer's fixpoint,
 	// which the call it is given to hands back as b′ (emit/lend.go)
-	lentOut map[V][]fact
+	lentOut  map[V][]fact
+	numbered factTable // of the records of loops' bodies (bodymemo.go)
 	// fnCall is each value's consuming call, for a callback region's `over`: the function's text and no fact, so no body's record holds it
 	fnCall map[V]*Stmt
 	// assumed is what the entry's assumptions say of differences: for a

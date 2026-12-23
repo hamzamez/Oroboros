@@ -76,7 +76,7 @@ type bodyKey [2]uint64
 
 // bodyRecord is what one evaluation of a body wrote.
 type bodyRecord struct {
-	defs    []fact // the facts of the values the body defines, in defsOf's order
+	defs    []factNo // the facts of the values the body defines, in defsOf's order, by their numbers (factTable)
 	lc      exitFacts
 	trips   map[*Stmt]tripRec // the inner loops'
 	halts   map[*Stmt]haltRec
@@ -84,6 +84,31 @@ type bodyRecord struct {
 	held    map[V]iv
 	lentOut map[V][]fact
 }
+
+// factNo is a fact's number in its analysis's table.
+type factNo uint32
+
+// A FACT IS KEPT ONCE. Records are many and what they hold is not: round after round most values of a body have the fact they had, and an outer loop's record holds its inner loops' values again. Written out, 280 bytes a value, the records were three quarters of what a compile of
+// 2,700 lines held at its most (ownkit-2026-12-23); numbered, four bytes each. A number is asked first of the loop's last record, whose fact there is most often the same, and of the table after.
+type factTable struct {
+	at []fact
+	no map[fact]factNo
+}
+
+func (t *factTable) number(f fact) factNo {
+	if n, ok := t.no[f]; ok {
+		return n
+	}
+	if t.no == nil {
+		t.no = map[fact]factNo{}
+	}
+	n := factNo(len(t.at))
+	t.at, t.no[f] = append(t.at, f), n
+	return n
+}
+
+// PlantFactOfTheLast takes each fact for the one of the loop's last record (TestAFactIsKeptOnce).
+var PlantFactOfTheLast bool
 
 type tripRec struct {
 	n  *big.Int
@@ -102,6 +127,7 @@ type bodyInfo struct {
 	defs   []V
 	inner  []*Stmt
 	memo   map[bodyKey]*bodyRecord
+	last   *bodyRecord // the last one written
 	hits   int
 	misses int
 }
@@ -462,10 +488,14 @@ func (a *intervals) evalBody(s *Stmt, body *Region, lc *exitFacts) {
 	info.misses++
 	assumed0, held0, lent0 := copyMap(a.assumed), copyMap(a.held), copyLent(a.lentOut)
 	a.region(body)
-	rec := &bodyRecord{defs: make([]fact, len(info.defs)), lc: copyExit(*lc),
+	rec := &bodyRecord{defs: make([]factNo, len(info.defs)), lc: copyExit(*lc),
 		trips: map[*Stmt]tripRec{}, halts: map[*Stmt]haltRec{}}
 	for i, v := range info.defs {
-		rec.defs[i] = a.fs[v]
+		if info.last != nil && (a.numbered.at[info.last.defs[i]] == a.fs[v] || PlantFactOfTheLast) {
+			rec.defs[i] = info.last.defs[i]
+			continue
+		}
+		rec.defs[i] = a.numbered.number(a.fs[v])
 	}
 	for _, t := range info.inner {
 		n, ok := a.trips[t]
@@ -482,13 +512,13 @@ func (a *intervals) evalBody(s *Stmt, body *Region, lc *exitFacts) {
 	if !sameLent(lent0, a.lentOut) {
 		rec.lentOut = copyLent(a.lentOut)
 	}
-	info.memo[k] = rec
+	info.memo[k], info.last = rec, rec
 }
 
 // replay writes a record's facts and state as its evaluation wrote them.
 func (a *intervals) replay(info *bodyInfo, rec *bodyRecord, lc *exitFacts) {
 	for i, v := range info.defs {
-		a.fs[v] = rec.defs[i]
+		a.fs[v] = a.numbered.at[rec.defs[i]]
 	}
 	*lc = copyExit(rec.lc)
 	for t, r := range rec.trips {

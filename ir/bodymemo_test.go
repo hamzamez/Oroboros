@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/hamzamez/oroboros/emit"
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // analysisOf is every fact, trip count and halting verdict one analysis of f
@@ -111,4 +112,57 @@ func TestTheBodyMemoChangesNoFact(t *testing.T) {
 	differ, _, _, _ = compare()
 	PlantConeNotClosed = false
 	t.Logf("with the cone not closed upward, %d functions' facts differ: %v", len(differ), differ)
+}
+
+// A FACT IS KEPT ONCE (factTable): the records of a function hold each distinct fact one time, which is what a compile's memory is, and what they give back is what was written. Planted: each value given the fact it had in the loop's last record.
+func TestAFactIsKeptOnce(t *testing.T) {
+	tg, p, err := compilePath(t, filepath.Join("..", "examples", "native", "dot.oro"), "go", Options{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	units := p.Funcs
+	for _, w := range numeralTargets(t) {
+		if w.Name == "windows" {
+			f, err := buildNatCallee(w, "mul", natPrefix+"mul")
+			if err != nil {
+				t.Fatal(err)
+			}
+			tg, units = w, append(units[:0:0], f)
+		}
+	}
+	for _, f := range units {
+		PlantBodyMemoOff = true
+		want := analysisOf(tg, f)
+		PlantBodyMemoOff = false
+		if got := analysisOf(tg, f); got != want {
+			t.Errorf("%s: a numbered fact is not the one written", f.Name)
+		}
+		a := newIntervals(tg, f)
+		a.region(f.Body)
+		held, seen := 0, map[fact]bool{}
+		for _, info := range a.bodies {
+			for _, r := range info.memo {
+				held += len(r.defs)
+			}
+		}
+		for _, x := range a.numbered.at {
+			if seen[x] {
+				t.Fatalf("%s: %v is kept twice", f.Name, x)
+			}
+			seen[x] = true
+		}
+		t.Logf("%s: %d facts held, %d of them different", f.Name, held, len(seen))
+		if held < 4*len(seen) {
+			t.Errorf("%s: %d facts held and %d different: the records share nothing, so this test sees nothing", f.Name, held, len(seen))
+		}
+		if !planted.Due(t) {
+			continue
+		}
+		PlantFactOfTheLast = true
+		got := analysisOf(tg, f)
+		PlantFactOfTheLast = false
+		if got == want {
+			t.Errorf("%s: with each fact the last record's, some fact should differ", f.Name)
+		}
+	}
 }

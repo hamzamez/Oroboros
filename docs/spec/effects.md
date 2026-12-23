@@ -68,6 +68,10 @@ costly, and is kept to the one evaluation written for a reason of its own (§7d)
 - a call of a function held in a variable has the effects of what the variable may hold
   ([latent-2026-12-01](../../gauntlet/results/latent-2026-12-01.md)).
 
+**Not coming back is an effect too** (ADR 0269): a loop not proven to end, `abandon`, a host's call that is not `pure`, and under `-checked` an operation that may
+stop the program. What may not come back is never dropped, though nothing reads it, and what is known after it is not known before it. A host that does not
+promise the order of its calls is given no function that has any of these.
+
 A program writes none of this, but for an arrow whose callback must do nothing, `c ∈ fn(u ∈ S, v ∈ S) (Int) pure`
 ([ADR 0178](../decisions/0178-a-function-parameters-set-is-an-arrow-and-a-pure-one-is-a-symbol-of-the-logic.md)).
 

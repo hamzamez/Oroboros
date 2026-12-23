@@ -4,7 +4,7 @@ package ir
 
 import "github.com/hamzamez/oroboros/core"
 
-// 689 planted faults, registered so that a memo can key on the active ones.
+// 692 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("ir", map[string]any{
 		"PlantAStoreIsNoVersion":            &PlantAStoreIsNoVersion,
@@ -164,8 +164,10 @@ func init() {
 		"PlantEndedAbsurd":                  &PlantEndedAbsurd,
 		"PlantEndedUnsaid":                  &PlantEndedUnsaid,
 		"PlantEndingLoopKept":               &PlantEndingLoopKept,
+		"PlantEndlessCallback":              &PlantEndlessCallback,
 		"PlantEndlessInClaim":               &PlantEndlessInClaim,
 		"PlantEndlessInLemma":               &PlantEndlessInLemma,
+		"PlantEndlessUnread":                &PlantEndlessUnread,
 		"PlantEndsByTheSign":                &PlantEndsByTheSign,
 		"PlantEndsSaturate":                 &PlantEndsSaturate,
 		"PlantEnsureAffineUnread":           &PlantEnsureAffineUnread,
@@ -276,7 +278,7 @@ func init() {
 		"PlantKnownUnsaid":                  &PlantKnownUnsaid,
 		"PlantLastFactsOfAnother":           &PlantLastFactsOfAnother,
 		"PlantLastProductIsTheLargest":      &PlantLastProductIsTheLargest,
-		"PlantLatentCallPruned":             &PlantLatentCallPruned,
+		"PlantLatentEffectUnread":           &PlantLatentEffectUnread,
 		"PlantLaterKnown":                   &PlantLaterKnown,
 		"PlantLawPastItsSets":               &PlantLawPastItsSets,
 		"PlantLawsAnywhere":                 &PlantLawsAnywhere,
@@ -648,6 +650,7 @@ func init() {
 		"PlantUConstantSupply":              &PlantUConstantSupply,
 		"PlantUNoInclusion":                 &PlantUNoInclusion,
 		"PlantUZeroOpen":                    &PlantUZeroOpen,
+		"PlantUnappliedLambdaKept":          &PlantUnappliedLambdaKept,
 		"PlantUnboundedKeepsItsEnd":         &PlantUnboundedKeepsItsEnd,
 		"PlantUnclaimedResultInS":           &PlantUnclaimedResultInS,
 		"PlantUnequalUnread":                &PlantUnequalUnread,

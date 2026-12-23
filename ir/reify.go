@@ -25,7 +25,7 @@ import (
 
 // Reify is f's body as a core term: λ params. ⟦body⟧.
 func Reify(tg *emit.Target, f *Func, params []string) *core.Term {
-	r := &reifier{tg: tg, f: f, uses: usesNotPis(f), names: map[V]string{}, taken: map[string]bool{}, inl: map[V]*core.Term{},
+	r := &reifier{tg: tg, f: f, fx: EffectsOf(tg, f.Body), uses: usesNotPis(f), names: map[V]string{}, taken: map[string]bool{}, inl: map[V]*core.Term{},
 		alias: names{}}
 	ps := make([]string, len(f.Params))
 	for i, p := range f.Params {
@@ -40,6 +40,7 @@ func Reify(tg *emit.Target, f *Func, params []string) *core.Term {
 
 type reifier struct {
 	tg    *emit.Target
+	fx    *Effects
 	f     *Func
 	uses  map[V]int
 	names map[V]string     // a bound value's name
@@ -97,37 +98,10 @@ func (r *reifier) refs(vs []V) []*core.Term {
 	return out
 }
 
-// effect says whether a statement does something whether or not it is read: Prune's rule, and a region that does.
+// effect says whether a statement does something whether or not it is read, or what is written of it says when it is.
 func (r *reifier) effect(s *Stmt) bool {
-	switch s.Op {
-	case OCall:
-		q, ok := r.tg.Prims.Get(s.Name)
-		return !ok || !q.Pure
-	case ORequire, OAssume, OCellSet, OCellRef, OCellFresh, OCellGet, OSet, OInsert:
-		return true
-	case OIf, OLoop, OTabulate:
-		for _, sub := range s.Sub {
-			if r.acts(sub) {
-				return true
-			}
-		}
-	}
-	return false
-}
-
-func (r *reifier) acts(g *Region) bool {
-	if g == nil {
-		return false
-	}
-	if g.T == TUnreachable {
-		return true
-	}
-	for i := range g.Stmts {
-		if r.effect(&g.Stmts[i]) {
-			return true
-		}
-	}
-	return g.T == TBranch && (r.acts(g.Then) || r.acts(g.Else))
+	e := r.fx.Stmt(s)
+	return e.Seen() || e.Asks || e.Stores || e.Claims || e.Assumes
 }
 
 // region is a region's value as a term: its bindings, then what its exit gives.

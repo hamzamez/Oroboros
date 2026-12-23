@@ -511,6 +511,9 @@ func (rd *reader) op(t *core.Term) (Stmt, error) {
 		}
 		return s, nil
 	case OLoop:
+		if len(args) > 0 && args[0].Kind == core.KName && args[0].Name == "ends" {
+			s.Halts, s.HaltsAsked, args = true, true, args[1:]
+		}
 		if len(args) != 2 || head(args[0]) != "init" {
 			return s, fmt.Errorf("(loop (init …) REGION)")
 		}

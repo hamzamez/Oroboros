@@ -221,7 +221,7 @@ var PlantCallbackResultUnchecked bool
 // history is that sequence's.
 func CheckCallbackEffects(tg *emit.Target, f *Func) error {
 	var err error
-	kept := KeptFns(tg, f)
+	kept, fx := KeptFns(tg, f), EffectsOf(tg, f.Body)
 	f.Walk(func(r *Region) {
 		for i := range r.Stmts {
 			s := &r.Stmts[i]
@@ -239,15 +239,25 @@ func CheckCallbackEffects(tg *emit.Target, f *Func) error {
 			if !ok || cs.InOrder() || PlantCallbackEffectUnchecked {
 				continue
 			}
-			if name, impure := firstEffect(tg, s.Sub[0]); impure {
-				who := "the λ"
-				if s.Src != nil {
-					who = core.ShowTerm(s.Src)
-				}
+			e, who := fx.Region(s.Sub[0]), "the λ"
+			if s.Src != nil {
+				who = core.ShowTerm(s.Src)
+			}
+			if name := e.Calls; name != "" {
 				err = fmt.Errorf("%s calls %s, an effect, and its host does not promise the order or the number "+
 					"of its calls (%s is not `ordered`): the effect's history would be the host's, which may "+
 					"differ between releases (Theorem D, ADR 0143). Make the λ pure, or pass it to a host whose "+
 					"declaration is `ordered`", who, core.ShowName(name), core.ShowSet(q))
+			} else if e.Out&Abandons != 0 && !PlantEndlessCallback {
+				err = fmt.Errorf("%s has an operation checked as it runs, which may stop the program, and its host does not promise the order or the "+
+					"number of its calls (%s is not `ordered`): where the program stops would be the host's, which may differ between releases (ADR 0269). "+
+					"Narrow what it computes of, or pass the λ to a host whose declaration is `ordered`", who, core.ShowSet(q))
+			} else if e.Out&Endless != 0 && !PlantEndlessCallback {
+				// whether it is called at all is the host's too, and so whether the program goes on (ADR 0269 item 3)
+				err = fmt.Errorf("%s has a loop that is not proven to end, and its host does not promise the order or the number "+
+					"of its calls (%s is not `ordered`): whether the program goes on would be the host's, which may "+
+					"differ between releases (ADR 0269). Give the loop a bound it counts to, or pass the λ to a host whose "+
+					"declaration is `ordered`", who, core.ShowSet(q))
 			}
 		}
 	})
@@ -274,32 +284,8 @@ func KeptFns(tg *emit.Target, f *Func) map[V]bool {
 	return out
 }
 
-// firstEffect is the first impure host call in r or a region inside it.
-func firstEffect(tg *emit.Target, r *Region) (string, bool) {
-	var name string
-	var found func(r *Region) bool
-	found = func(r *Region) bool {
-		for i := range r.Stmts {
-			s := &r.Stmts[i]
-			if s.Op == OCall {
-				if p, ok := tg.Prims.Get(s.Name); ok && !p.Pure {
-					name = s.Name
-					return true
-				}
-			}
-			for _, sub := range s.Sub {
-				if found(sub) {
-					return true
-				}
-			}
-		}
-		if r.T == TBranch {
-			return found(r.Then) || found(r.Else)
-		}
-		return false
-	}
-	return name, found(r)
-}
+// PlantEndlessCallback lets a host with no order apply what may never end (TestACallOfWhatNeverEndsStays).
+var PlantEndlessCallback bool
 
 // PlantCallbackEffectUnchecked skips Theorem D's check: a print in a λ under
 // an unordered host is then printed, its output the host's order.

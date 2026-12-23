@@ -392,25 +392,11 @@ func registerProgramFunc(tg *emit.Target, f *Func) {
 	programFuncs[f.Name] = true
 }
 
-// funcPure says f's body calls nothing impure: a call of it is then pure, and
-// otherwise it keeps its place among its caller's effects (ADR 0010, 0113).
+// funcPure says a call of f does nothing but give its results: it may then go where they are read, or nowhere. Otherwise it keeps its place among its caller's
+// effects (ADR 0010, 0113). A cell or a table f makes is its own, and what it writes of one it is lent is the next version of it, a result.
 func funcPure(tg *emit.Target, f *Func) bool {
-	// A LENT BUFFER IS THREADED, NOT AN EFFECT: on the IR the call is B × X → B × R (ADR 0113, Proposition C), its buffer argument
-	// one version and its result the next, so the write is in the data flow and orders the calls by itself, two calls of one version
-	// being one by linearity (eval's versions, PlantVersionStands). The rule that a call lending a buffer is impure stated that law
-	// again, for the deleted in-place binding: since ADR 0214 the decision is the program's inlined, the kept staging deciding nothing,
-	// and its fault changed no compile of the 48 on windows that keep 150 such functions (owedsweep-2026-12-10)
-	pure := true
-	f.Walk(func(r *Region) {
-		for _, s := range r.Stmts {
-			if s.Op == OCall {
-				if q, ok := tg.Prims.Get(s.Name); !ok || !q.Pure {
-					pure = false
-				}
-			}
-		}
-	})
-	return pure
+	e := EffectsOf(tg, f.Body).Region(f.Body)
+	return e.Calls == "" && e.Out == 0
 }
 
 // programFuncs are the program functions registered on any target: K(ℕ*)'s

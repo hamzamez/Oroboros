@@ -299,6 +299,9 @@ func (pr *printer) op(s *Stmt) []string {
 	case OIf:
 		return wrap("(if "+pr.vs(s.Args), append(pr.region(s.Sub[0]), pr.region(s.Sub[1])...))
 	case OLoop:
+		if s.Halts { // PROVEN TO END, which a printer reads where a λ has the loop (effect.go): what is not said is not known
+			return wrap("(loop ends (init"+lead([]string{pr.vs(s.Args)})+")", pr.region(s.Sub[0]))
+		}
 		return wrap("(loop (init"+lead([]string{pr.vs(s.Args)})+")", pr.region(s.Sub[0]))
 	case OTabulate:
 		return wrap("("+name+pr.store(s)+" "+pr.vs(s.Args), pr.region(s.Sub[0]))

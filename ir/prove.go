@@ -3350,10 +3350,10 @@ var PlantEveryQuestionSought bool
 
 func endsUnrun(tg *emit.Target, f *Func) error {
 	if f.Unrun {
-		if name, ok := firstEffect(tg, f.Body); ok && !PlantStopInLemma {
+		if name := EffectsOf(tg, f.Body).Region(f.Body).Calls; name != "" && !PlantStopInLemma {
 			return fmt.Errorf("%s: a lemma calls %s, which has an effect, and a lemma is never run: a proof does nothing and stops nothing (ADR 0230)", f.Name, core.ShowName(name))
 		}
-		if endless(f.Body) && !PlantEndlessInLemma {
+		if endless(tg, f.Body) && !PlantEndlessInLemma {
 			return fmt.Errorf("%s: a loop in a lemma is not proven to end, and a lemma is never run: what is known after a loop is so only where it has an end (ADR 0230)", f.Name)
 		}
 		return nil
@@ -3361,7 +3361,7 @@ func endsUnrun(tg *emit.Target, f *Func) error {
 	var why error
 	f.Walk(func(r *Region) {
 		for i := range r.Stmts {
-			if s := &r.Stmts[i]; s.Op == OFn && s.Type == ProofRegion && why == nil && endless(s.Sub[0]) && !PlantEndlessInClaim {
+			if s := &r.Stmts[i]; s.Op == OFn && s.Type == ProofRegion && why == nil && endless(tg, s.Sub[0]) && !PlantEndlessInClaim {
 				why = fmt.Errorf("%s: a claim calls a function with a loop that is not proven to end, and the claim is not run: what a function says of its result is "+
 					"so only where it has one (ADR 0231)", f.Name)
 			}
@@ -3370,15 +3370,8 @@ func endsUnrun(tg *emit.Target, f *Func) error {
 	return why
 }
 
-// endless is whether a region has a loop the decision did not prove to end.
-func endless(body *Region) (found bool) {
-	(&Func{Body: body}).Walk(func(r *Region) {
-		for i := range r.Stmts {
-			found = found || r.Stmts[i].Op == OLoop && !r.Stmts[i].Halts
-		}
-	})
-	return found
-}
+// endless is whether running a region may never end.
+func endless(tg *emit.Target, r *Region) bool { return EffectsOf(tg, r).Region(r).Out&Endless != 0 }
 
 // PlantEndlessInClaim takes what a function that may not end says of its result for a fact in a claim (TestAClaimCallsWhatEnds).
 var PlantEndlessInClaim bool

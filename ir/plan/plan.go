@@ -40,17 +40,14 @@ type Plan struct {
 	// a slot its tag does not select. A printer spells its host's zero there.
 	Zero  map[ir.V]bool
 	Spell map[ir.Op][2]string // an integer operation's form: exact, and trap
-	// EffectFn holds each λ value (ir.OFn) whose region has an effect, a cell
-	// it writes under an ordered host (ADR 0143): applying it does, so a call
-	// it is given to does too (CallEffect)
-	EffectFn map[ir.V]bool
+	fx    *ir.Effects         // what each statement does (ADR 0269)
 }
 
 // NewPlan computes the aliases, the constants, the spellings and liveness.
 func New(tg *emit.Target, f *ir.Func) *Plan {
 	nv := f.NV()
 	p := &Plan{Tg: tg, F: f, Alias: make([]ir.V, nv), Const: map[ir.V]*core.Term{}, Zero: map[ir.V]bool{},
-		EffectFn: map[ir.V]bool{}}
+		fx: ir.EffectsOf(tg, f.Body)}
 	for i := range p.Alias {
 		p.Alias[i] = -1
 	}
@@ -90,85 +87,17 @@ func New(tg *emit.Target, f *ir.Func) *Plan {
 						p.Alias[ps[len(ps)-k+i]] = x
 					}
 				}
-				if len(s.Res) > 0 && len(s.Sub) == 1 && !PlantLatentEffectIgnored {
-					p.EffectFn[s.Res[0]] = true // decided below, once every region is seen
-				}
 			}
 		}
 	})
-	for v := range p.EffectFn {
-		p.EffectFn[v] = false
-	}
-	// innermost first: a λ inside a λ is decided before the call it is given to
-	var fns []*ir.Stmt
-	f.Walk(func(r *ir.Region) {
-		for i := range r.Stmts {
-			if s := &r.Stmts[i]; s.Op == ir.OFn && len(s.Res) > 0 && len(s.Sub) == 1 && !PlantLatentEffectIgnored {
-				fns = append(fns, s)
-			}
-		}
-	})
-	for i := len(fns) - 1; i >= 0; i-- {
-		p.EffectFn[fns[i].Res[0]] = p.effectRegion(fns[i].Sub[0])
-	}
 	p.Spell = Spellings(tg)
 	p.CountUses()
 	return p
 }
 
-// CallEffect says a call has an effect: its operation's, or THE LATENT
-// EFFECT of a λ it is given (Lucassen and Gifford 1988; Talpin and Jouvelot
-// 1992): a function value is pure, and applying it has its body's effect, so
-// a host that applies f has its own effect joined with f's. slices.EqualFunc
-// is pure, and given a λ that writes a cell its call is not: unread, it was
-// dropped, and the cell kept its value from before the call.
-func (p *Plan) CallEffect(s *ir.Stmt) bool {
-	if q := p.Tg.Prims.At(s.Name); !q.Pure || q.Kind == "stmt" {
-		return true
-	}
-	for _, a := range s.Args {
-		if p.EffectFn[a] {
-			return true
-		}
-	}
-	return false
-}
-
-// effectRegion says running r does something its caller sees: a cell
-// written, a call with an effect (CallEffect, a λ's own latent one included),
-// a trap. Partiality is not one: a division's divisor is an obligation, so in
-// a program accepted it is total (unlike PureRegion, which asks for total).
-func (p *Plan) effectRegion(r *ir.Region) bool {
-	for i := range r.Stmts {
-		s := &r.Stmts[i]
-		switch s.Op {
-		case ir.OCellSet:
-			return true
-		case ir.OCall:
-			if p.CallEffect(s) {
-				return true
-			}
-		case ir.OAdd, ir.OSub, ir.OMul, ir.ONeg:
-			if s.Mode == ir.MTrap {
-				return true
-			}
-		}
-		for _, sub := range s.Sub {
-			if p.effectRegion(sub) {
-				return true
-			}
-		}
-	}
-	if r.T == ir.TBranch {
-		return p.effectRegion(r.Then) || p.effectRegion(r.Else)
-	}
-	return false
-}
-
-// PlantLatentEffectIgnored takes every λ value for pure, as the plan did: an
-// ordered host's unread call whose λ writes a cell is dropped again
-// (TestALatentEffectKeepsTheCall).
-var PlantLatentEffectIgnored bool
+// CallEffect says a call has an effect: its operation's, or THE LATENT EFFECT of a λ it is given (ir/effect.go): slices.EqualFunc is pure, and given a λ that writes a
+// cell its call is not: unread, it was dropped, and the cell kept its value from before the call.
+func (p *Plan) CallEffect(s *ir.Stmt) bool { return p.fx.Stmt(s).Seen() }
 
 // LentFn says s is a lending variant's λ (emit/lend.go): its operand the
 // buffer the call lends, its last parameter that buffer, each exit handing its
@@ -479,34 +408,10 @@ func (p *Plan) liveIn(s *ir.Stmt, uses []int) bool {
 	return false
 }
 
-// PureRegion: every operation in r is pure and total.
+// PureRegion: every operation in r is pure and total, and makes nothing to be filled.
 func (p *Plan) PureRegion(r *ir.Region) bool {
-	for i := range r.Stmts {
-		s := &r.Stmts[i]
-		switch s.Op {
-		case ir.OLoop, ir.OTabulate, ir.OSet, ir.OInsert, ir.OCellSet, ir.ONew, ir.ONewMap:
-			return false
-		case ir.OCall:
-			if p.CallEffect(s) {
-				return false
-			}
-		case ir.OAdd, ir.OSub, ir.OMul, ir.ONeg:
-			if s.Mode == ir.MTrap {
-				return false
-			}
-		case ir.ODiv, ir.ORem, ir.OMod:
-			return false // a zero divisor stops the program: not total
-		}
-		for _, sub := range s.Sub {
-			if !p.PureRegion(sub) {
-				return false
-			}
-		}
-	}
-	if r.T == ir.TBranch {
-		return p.PureRegion(r.Then) && p.PureRegion(r.Else)
-	}
-	return true
+	e := p.fx.Region(r)
+	return !e.Seen() && !e.Stores && !e.Makes && !e.Loops && !e.Partial
 }
 
 // ---------------------------------------------------------------- regions
@@ -1256,14 +1161,11 @@ func (p *Plan) Still(r *ir.Region, i, j int) bool {
 // effect is whether a statement writes what another may read, or is a loop.
 func (p *Plan) effect(s *ir.Stmt) bool {
 	switch s.Op {
-	case ir.OSet, ir.OInsert, ir.OLoop, ir.OTabulate, ir.OCellSet, ir.ONew, ir.ONewMap:
-		return true
-	case ir.OCall:
-		return p.CallEffect(s)
-	case ir.OIf:
-		return !p.PureRegion(s.Sub[0]) || !p.PureRegion(s.Sub[1])
+	case ir.OAdd, ir.OSub, ir.OMul, ir.ONeg, ir.ODiv, ir.ORem, ir.OMod: // a trap here moves with the statement it is in, and a division is where its obligation holds
+		return false
 	}
-	return false
+	e := p.fx.Stmt(s)
+	return e.Seen() || e.Stores || e.Makes || e.Loops || e.Partial
 }
 
 // windows are the values that may be a part of the host's memory (ADR 0191 item 2): what a call that is not pure answers where its

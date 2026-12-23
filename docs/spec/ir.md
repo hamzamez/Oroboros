@@ -200,7 +200,7 @@ op       ::= (const LIT) | (global NAME)
            | (index %t %i) | (len %t) | (array [STORE] %a…) | (map (%k %v)…)
            | (read %m %k) | (keys %m) | (set %b %i %x) | (insert %m %k %x)
            | (if %c region region)
-           | (loop (init %a…) region)
+           | (loop [ends] (init %a…) region)  ; ends: proven to
            | (tabulate [STORE] %n region)
            | (the τ %a) | (require %c) | (assume %c) | (restrict %t %n)
 term     ::= (yield %a…) | (break %a…) | (continue %a…) | (branch %c region region)
@@ -216,6 +216,9 @@ integer operation is computed by on a target that states its realizations (ADR 0
 realization whose sets hold the operands' facts and the result's (ADR 0225), `(and exact via js.and-u32 %1
 %2)`, or one a realization's term names, `(shl exact via llvm.shl %1 %2)`. Its meaning is the operation's;
 `via` says only which host operation computes it. A name no program can write is a string, `via "go.f<="`.
+
+**A loop proven to end** says `ends` (ADR 0269), for a printer to know what a call given a λ does, one that holds a
+loop not proven to end being a call that may not come back. Where it is not said it is not known.
 
 **A table's storage** (ADR 0092): on a target that realizes the allocator by a term, `store %p` names
 the value `alloc(n, w)` answered, the region a `build`, `tabulate` or array literal makes its table in.

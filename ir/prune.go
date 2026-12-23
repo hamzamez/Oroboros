@@ -18,6 +18,7 @@ func PruneDecided(tg *emit.Target, body *Region) { prune(tg, body, true) }
 func prune(tg *emit.Target, body *Region, decided bool) {
 	p := &pruner{tg: tg, def: map[V]*Stmt{}, of: map[V]Pi{}, pis: map[V][]Pi{}, owner: map[V]*Stmt{}, need: map[V]bool{},
 		guarded: map[*Stmt]bool{}, decided: decided}
+	p.fx = EffectsOf(tg, body)
 	p.index(body)
 	p.roots(body, true)
 	p.drain()
@@ -44,6 +45,17 @@ func (p *pruner) drain() {
 		p.operands(v)
 	}
 }
+
+// applied marks what a λ that a call applies needs: its region answers its host.
+func (p *pruner) applied(s *Stmt) {
+	p.answers(s.Sub[0])
+	for _, a := range s.Args {
+		p.mark(a)
+	}
+}
+
+// PlantUnappliedLambdaKept keeps a λ whose call is dropped (TestACallOfWhatNeverEndsStays).
+var PlantUnappliedLambdaKept bool
 
 func (p *pruner) anyNeeded(vs []V) bool {
 	for _, v := range vs {
@@ -73,6 +85,7 @@ var PlantEndingLoopKept bool
 
 type pruner struct {
 	tg       *emit.Target
+	fx       *Effects
 	def      map[V]*Stmt
 	of       map[V]Pi    // a π's value
 	pis      map[V][]Pi  // what is known of a value on its arms, which the decision reads whoever else does
@@ -120,31 +133,15 @@ func (p *pruner) mark(v V) {
 	}
 }
 
-// effect says whether a statement is done whether or not it is read.
+// effect says whether a statement is done whether or not it is read; one of regions is asked by them (acts).
 func (p *pruner) effect(s *Stmt) bool {
-	switch s.Op {
-	case OCall:
-		q, ok := p.tg.Prims.Get(s.Name)
-		if !ok || !q.Pure {
-			return true
-		}
-		// A LATENT EFFECT IS ITS CALL'S (finding 139, ADR 0143): a pure host applying a λ that writes a cell has the λ's
-		// effect, so the call stays when its answer is unread. Dropped, its λ was left used 0 times (W16), EqualFunc's count.
-		// PlantLatentCallPruned drops it again.
-		for _, a := range s.Args {
-			if d := p.def[a]; d != nil && d.Op == OFn && len(d.Sub) == 1 && p.acts(d.Sub[0]) && !PlantLatentCallPruned {
-				return true
-			}
-		}
-		return false
-	case OAssume:
-		return !p.noAssume
-	case ORequire, OCellSet, OCellRef, OCellFresh, OCellGet:
-		return true
-	case OAdd, OSub, OMul, ONeg:
-		return s.Mode == MTrap
-	}
-	return false
+	return len(s.Sub) == 0 && p.stays(p.fx.Stmt(s))
+}
+
+// stays is the condition put to an effect (effect.go): it is seen, or it is of the logic, whose claims are asked and whose assumptions are taken. While a loop's
+// verdict is still to be counted, a loop stays.
+func (p *pruner) stays(e Effect) bool {
+	return e.Seen() || e.Asks || e.Claims || e.Assumes && !p.noAssume || e.Loops && !p.decided
 }
 
 // actsAtEach is whether making a table does something at each index: it is then made though nothing reads it, as a loop that does something is
@@ -157,23 +154,7 @@ func (p *pruner) actsAtEach(s *Stmt) bool {
 var PlantTableActsDropped bool
 
 // acts says whether a region does anything.
-func (p *pruner) acts(r *Region) bool {
-	if r.T == TUnreachable {
-		return true
-	}
-	for i := range r.Stmts {
-		s := &r.Stmts[i]
-		if p.effect(s) || s.Op == OLoop {
-			return true
-		}
-		for _, sub := range s.Sub {
-			if p.acts(sub) {
-				return true
-			}
-		}
-	}
-	return r.T == TBranch && (p.acts(r.Then) || p.acts(r.Else))
-}
+func (p *pruner) acts(r *Region) bool { return p.stays(p.fx.Region(r)) }
 
 // roots marks what is needed whoever reads it: outer says the region is the function's, whose exits are its answer.
 func (p *pruner) roots(r *Region, outer bool) {
@@ -194,12 +175,11 @@ func (p *pruner) roots(r *Region, outer bool) {
 				p.mark(s.Args[0])
 				p.answers(s.Sub[0])
 			}
-		case OFn:
-			// a callback's region answers its host
-			p.answers(s.Sub[0])
-			for _, a := range s.Args {
-				p.mark(a)
+		case OFn: // MADE, NOT RUN: it is needed where the call it is given to is, and what it reads then (operands)
+			if !PlantUnappliedLambdaKept {
+				continue
 			}
+			p.applied(s)
 		}
 		for _, sub := range s.Sub {
 			p.roots(sub, false)
@@ -295,6 +275,11 @@ func (p *pruner) operands(v V) {
 	case OTabulate:
 		p.mark(s.Args[0])
 		p.answers(s.Sub[0])
+	case OFn:
+		p.applied(s)
+		if !PlantUnappliedLambdaKept {
+			p.roots(s.Sub[0], false)
+		}
 	default:
 		for _, a := range s.Args {
 			p.mark(a)
@@ -343,7 +328,7 @@ func (p *pruner) sweep(r *Region) {
 		case OTabulate:
 			live = live || p.actsAtEach(&s)
 		case OFn:
-			live = true
+			live = live || PlantUnappliedLambdaKept
 		case OConst:
 			// a π reads it, whose other side it is
 			live = true
@@ -378,9 +363,6 @@ func (p *pruner) sweep(r *Region) {
 		p.sweep(r.Else)
 	}
 }
-
-// PlantLatentCallPruned drops an unread pure call whose λ acts (TestALatentEffectKeepsTheCall).
-var PlantLatentCallPruned bool
 
 // THE LOGIC'S OWN TABLES ARE ERASED WITH IT (ADR 0049, ADR 0177 item 4). A table the computation never reads, written only for
 // the claims (the merge sort's run tables, sorted-research §5), is needed by the assumptions alone once every claim is decided:
@@ -457,7 +439,7 @@ func eraseGhosts(tg *emit.Target, f *Func, counters bool) bool {
 		return false
 	}
 	p := &pruner{tg: tg, def: map[V]*Stmt{}, of: map[V]Pi{}, pis: map[V][]Pi{}, owner: map[V]*Stmt{}, need: map[V]bool{},
-		guarded: map[*Stmt]bool{}, noAssume: true}
+		guarded: map[*Stmt]bool{}, noAssume: true, fx: EffectsOf(tg, f.Body)}
 	p.index(f.Body)
 	p.roots(f.Body, true)
 	p.drain()

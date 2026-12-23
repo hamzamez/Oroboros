@@ -107,7 +107,7 @@ func (a *intervals) comesTo(r *Region, from, to int) bool {
 	return true
 }
 
-// ends is whether s always comes to its end: a loop proven to, and a host's pure function. ARITHMETIC ALWAYS DOES, under -checked too: a fact is of the run over ℤ, where no operation traps, and the run on the target is that one up to its first trap, so each value it makes is the other's. The intervals take nothing from a trap, which is what it rests on.
+// ends is whether s always comes to its end: a loop proven to, and a host's pure function of what does. ARITHMETIC ALWAYS DOES, under -checked too: a fact is of the run over ℤ, where no operation traps, and the run on the target is that one up to its first trap, so each value it makes is the other's. The intervals take nothing from a trap, which is what it rests on.
 // An exit or a back edge inside s leaves a loop that is in it.
 //
 // A CLAIM NOT YET PROVEN MAY BE WHERE THE RUN ENDS, so nothing past it is known before it. A loop's invariant is claimed on entry and then assumed at its head, and what the head assumed of a value from before the loop proved the claim: `i == n`, i from 0 and n in 0..1000, made n 0 and itself true, and a table of five was read at n
@@ -122,8 +122,17 @@ func (a *intervals) ends(s *Stmt) bool {
 	case s.Op == ORequire && s.Claim != nil && !s.Claim.Assumed && !s.Claim.Asked && !PlantClaimEnds:
 		return false
 	case s.Op == OCall:
-		p, ok := a.tg.Prims.Get(s.Name)
-		return ok && p.Pure
+		if p, ok := a.tg.Prims.Get(s.Name); !ok || !p.Pure {
+			return false
+		}
+		for _, x := range s.Args { // and of what it applies (ADR 0269)
+			if d := a.def[x]; d != nil && d.Op == OFn && !PlantLatentEffectUnread && !a.regionEnds(d.Sub[0]) {
+				return false
+			}
+		}
+		return true
+	case s.Op == OFn:
+		return true // made, not run
 	}
 	for _, r := range s.Sub {
 		if !a.regionEnds(r) {

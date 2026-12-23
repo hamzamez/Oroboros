@@ -54,6 +54,56 @@ func TestAnAssumptionAfterALoopThatMayNotEnd(t *testing.T) {
 	}
 }
 
+// AND AFTER A CALL OF WHAT MAY NOT END (ADR 0269): the same loop in a function given to a host whose function is pure.
+func TestAnAssumptionAfterACallOfWhatMayNotEnd(t *testing.T) {
+	tg, err := emit.LoadTarget("../targets/go")
+	if err != nil {
+		t.Fatal(err)
+	}
+	top := func(next string) ep {
+		p, err := Read(`(ir 1 (target go) (stage A) (ops const add ge lt loop fn call assume yield break continue branch)
+  (func g (params (%0 (int 0 1048576))) (results int)
+    (region
+      (val (%1 int) (const 1000))
+      (val (%8 string) (const "abc"))
+      (val (%9 (callback "go/strings.RunePred"))
+        (fn (callback "go/strings.RunePred")
+          (region
+            (params (%10 int))
+            (val (%2 int) (const 0))
+            (do (loop (init %2)
+              (region
+                (params (%3 int))
+                (val (%4 bool) (` + next + `))
+                (branch %4
+                  (region (break))
+                  (region (val (%5 int) (const 1)) (val (%6 int) (add %3 %5)) (continue %6))))))
+            (val (%11 bool) (const true))
+            (yield %11))))
+      (val (%12 int) (call "go/strings.IndexFunc" %8 %9))
+      (val (%7 bool) (lt %0 %1))
+      (do (assume %7))
+      (yield %0))))`)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return analyse(tg, p.Funcs[0])[0].v.hi
+	}
+	const may, does = "lt %0 %1", "ge %3 %1"
+	if x := top(may); x != ei(1048576) {
+		t.Errorf("after a call of what may not end, its p is to be what it was: %v", x)
+	}
+	if x := top(does); x != ei(999) {
+		t.Errorf("after one of what ends, p is below 1000: %v", x)
+	}
+	PlantLatentEffectUnread = true
+	x := top(may)
+	PlantLatentEffectUnread = false
+	if x != ei(999) {
+		t.Errorf("with the call taken for its host's alone, p is below 1000 before it too: %v", x)
+	}
+}
+
 // WHAT A LOOP'S HEAD ASSUMES IS OF THE LOOP (holds.go, until): the head is come to where the loop is, so an n assumed below 10 there is below 10 after it, and from where it is made. In an arm it is so in the arm, after the loop too, and nowhere else.
 func TestAnAssumptionAtALoopsHeadIsOfTheLoop(t *testing.T) {
 	tg, err := emit.LoadTarget("../targets/go")

@@ -1,0 +1,71 @@
+// the declarations of go/encoding/gob that examples/os/changed.oro does not call: golib_gob_test.go compares what it prints with Go's
+use go
+use go/bytes
+use go/bytes/Buffer
+use go/encoding/gob
+use go/encoding/gob/Encoder
+use go/encoding/gob/Decoder
+use go/encoding/gob/GobEncoder
+use go/encoding/hex
+use go/errors
+use go/fmt
+use go/io
+use go/time
+use go/time/Time
+use result
+
+fn said(r) { case r { result.'ok(_) -> { fmt.Println("ok"); () }; result.'err(e) -> { fmt.Println(e, errors.Is(e, io.EOF()), errors.Is(e, io.ErrUnexpectedEOF())); () } } }
+
+export fn main() {
+    b = bytes.NewBufferString("")
+    w = gob.NewEncoder(b)
+    said(Encoder.Encode(w, -7))
+    said(Encoder.Encode(w, true))
+    said(Encoder.Encode(w, 2.5))
+    said(Encoder.Encode(w, "é"))
+    said(Encoder.Encode(w, go.bytes(array { 1, 2 })))
+    said(Encoder.Encode(w, time.UnixMilli(5)))
+    said(Encoder.Encode(w, go.ints(array { 5, 300, -2^63 })))
+    fields = go.make_fields()
+    go.set_field(fields, "n", 3)
+    said(Encoder.Encode(w, fields))
+    // a narrow number, and what cannot be sent: a value under a field whose type has no name yet
+    said(Encoder.Encode(w, go.as_int16(9)))
+    go.set_field(fields, "n", time.UnixMilli(5))
+    c = gob.NewEncoder(bytes.NewBufferString(""))
+    said(Encoder.Encode(c, fields))
+    gob.Register(time.UnixMilli(0))
+    said(Encoder.Encode(gob.NewEncoder(bytes.NewBufferString("")), fields))
+    gob.RegisterName("fields", fields)
+    fmt.Println(Buffer.Len(b), hex.EncodeToString(Buffer.Bytes(b)))
+
+    r = gob.NewDecoder(b)
+    (n, e1) = Decoder.Decode(r, out Int)
+    fmt.Println(n)
+    said(e1)
+    said(Decoder.Skip(r))
+    (x, e2) = Decoder.Decode(r, out F64)
+    fmt.Println(x)
+    said(e2)
+    // another type than the message's
+    (y, e3) = Decoder.Decode(r, out Int)
+    fmt.Println(y)
+    said(e3)
+    (z, e4) = Decoder.Decode(r, out go.Bytes)
+    fmt.Println(z)
+    said(e4)
+    (t, e5) = Decoder.Decode(r, out time.Time)
+    fmt.Println(Time.UnixMilli(t))
+    said(e5)
+    (l, e6) = Decoder.Decode(r, out Array(-2^63..2^63-1))
+    fmt.Println(len(l), if len(l) > 2 { l[2] } else { 0 })
+    said(e6)
+    (m, e7) = Decoder.Decode(r, out go.Fields)
+    fmt.Println(m)
+    said(e7)
+    (o, e8) = Decoder.Decode(r, out Int)
+    fmt.Println(o)
+    said(e8)
+    said(Decoder.Skip(r))
+    case GobEncoder.GobEncode(time.UnixMilli(5)) { result.'ok(g) -> { fmt.Println(len(g)); () }; result.'err(e) -> { fmt.Println(e); () } }
+}

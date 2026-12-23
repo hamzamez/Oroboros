@@ -52,8 +52,15 @@ func init() {
 		"/StructuralError.Msg": dataField, "/SyntaxError.Msg": dataField,
 	})
 
+	row("encoding/gob.oro", "go/encoding/gob", []string{"Encoder", "Decoder"}, []string{"GobEncoder", "GobDecoder"}, map[string]string{
+		".Register": dataOverAny, ".RegisterName": dataOverAny,
+		"/Encoder.Encode": dataOverAny, "/Decoder.Decode": dataOverAny, "/Decoder.Skip": "Decode of nil, which discards a value",
+	})
+
 	wholePackages = append(wholePackages,
 		wholePackage{"encoding/xml", "encoding/xml.oro", "", nil},
 		wholePackage{"encoding", "encoding.oro", "", nil},
-		wholePackage{"encoding/asn1", "encoding/asn1.oro", "", map[string]string{"RawContent": "the first field of a Go struct, and no program has one"}})
+		wholePackage{"encoding/asn1", "encoding/asn1.oro", "", map[string]string{"RawContent": "the first field of a Go struct, and no program has one"}},
+		wholePackage{"encoding/gob", "encoding/gob.oro", "", map[string]string{
+			"Encoder.EncodeValue": "over reflect.Value, no set of the language's", "Decoder.DecodeValue": "over reflect.Value, no set of the language's", "CommonType": "not intended for direct use by clients, and its Id of a type the package does not give"}})
 }

@@ -1,0 +1,63 @@
+// encoding/gob, DECLARED BY HAND. Read off src/encoding/gob/{doc,encoder,decoder,type}.go in the Go 1.27 toolchain.
+//
+// THE ALGEBRA. A stream of gobs is a word of messages, each a value under its type's number, and a type is told once, before its first value: so an Encoder and a Decoder are a pair of
+// machines whose state is the set of types told so far, and the k-th Decode reads what the k-th Encode wrote.
+// - DECODE ∘ ENCODE is the identity up to the type's NUMBERS: a stream holds integers, signed or not, of any width, and a place takes one where it holds it. An empty table is
+//   read as none, and one whose length is 0 is what the language has of both.
+// - A PLACE is by `out T`, as json's: Int, Bool, F64, go.bytestring, a table of any of them, go.Fields, and the package's own values that encode themselves (time.Time, big: a
+//   GobEncoder, an encoding.BinaryMarshaler). A place of another type than the message's is an error and the message is passed over; a message past the end is io.EOF, and a stream
+//   cut within one io.ErrUnexpectedEOF.
+// - A VALUE UNDER `any`, a field of go.Fields, goes with its type's NAME, which must have been said on both sides: Register and RegisterName write the process's one table of
+//   names, where the types that need no name are from the start: the numbers, the truth values, strings, and the tables of them.
+// - Decode MERGES into what a place holds; a place of `out T` begins as T's zero, so here it is what was sent.
+//
+// "This package is not designed to be hardened against adversarial inputs": a stream is a program's own.
+//
+// WHAT IS NOT DECLARED: Encoder.EncodeValue and Decoder.DecodeValue, over reflect.Value, no set of the language's; CommonType, "a historical artifact ... not intended for direct use
+// by clients", whose Id is of a type the package does not give. A record of the program's is no Go struct, so it goes field by field, a message each, as examples/os/changed.oro's
+// columns do. A program's own type cannot be a GobEncoder: Go would call a method of it.
+axiom `go/time`.Time ⊆ `go/encoding/gob`.GobEncoder
+
+module go/encoding/gob {
+    use result
+    pub set Encoder = host "*gob.Encoder"
+    pub set Decoder = host "*gob.Decoder"
+    pub set GobEncoder = host "gob.GobEncoder"
+    pub set GobDecoder = host "gob.GobDecoder"
+
+    // "It is safe for concurrent use by multiple goroutines."
+    axiom Encoder ⊆ Shared
+    axiom Decoder ⊆ Shared
+
+    pub fn NewEncoder(w ∈ `go/io`.Writer) (Encoder) { host expr "gob.NewEncoder(${w})" import "encoding/gob" }
+    pub fn NewDecoder(r ∈ `go/io`.Reader) (Decoder) { host expr "gob.NewDecoder(${r})" import "encoding/gob" }
+
+    // it panics where the name or the type is taken by another
+    pub fn Register(value ∈ go.Value) () { host stmt "gob.Register(${value})" import "encoding/gob" }
+    // "attempt to register empty name" panics
+    pub fn RegisterName(name ∈ bytestring, value ∈ go.Value) () where `!=`(name, "") { host stmt "gob.RegisterName(${name}, ${value})" import "encoding/gob" }
+
+    module Encoder {
+        use result
+        pub fn Encode(self ∈ Encoder, e ∈ go.Value) (result.Result((), error)) { host expr "${self}.Encode(${e})" }
+    }
+
+    module Decoder {
+        use result
+        pub fn Decode(self ∈ Decoder, e ∈ go.Value inout) (result.Result((), error)) { host expr "${self}.Decode(${e})" }
+        // "If e is nil, the value will be discarded."
+        pub fn Skip(self ∈ Decoder) (result.Result((), error)) { host expr "${self}.Decode(nil)" }
+    }
+
+    module GobEncoder {
+        use result
+        pub fn GobEncode(self ∈ GobEncoder) (result.Result(Array(0..255), error)) { host expr "${self}.GobEncode()" }
+    }
+
+    module GobDecoder {
+        use result
+        // It overwrites the value it is a method of, and Go's integers of any size have it, whose values are the language's, which nothing may write: so it takes a value given to the
+        // program alone (ADR 0261; go/encoding's TextUnmarshaler)
+        pub fn GobDecode(self ∈ GobDecoder, data ∈ Array(0..255)) (result.Result((), error)) where self ↦ _ ensure data' == data { host expr "${self}.GobDecode(${data})" }
+    }
+}

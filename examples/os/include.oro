@@ -1,0 +1,69 @@
+// include FILE: writes FILE with each line `@include NAME` replaced by the file NAME as it is. A name that cannot be read is said on standard error with its line, and the status is 1.
+//
+// THE ALGEBRA. The file is a word of lines, and the answer its image under the homomorphism that sends `@include n` to read(n) and every other line to itself. read is asked of few names, many
+// times each, so it is memoized: the memo is a table from a name's place among those met to a WEAK pointer of its text. A memo may forget and stay right, since read(n) is made again; so
+// what it holds is the collector's to take when memory is short, and a list of a thousand includes holds only what it must. A file that changes while this runs may be seen as it was or as it is.
+use go
+use go/bufio
+use go/bufio/Scanner
+use go/fmt
+use go/io
+use go/os as gos
+use go/strings
+use go/sync
+use go/sync/Map
+use go/weak
+use result
+
+cap = 4096
+
+// the place of a name among those met, one after the last where it is new
+fn place(seen, name, n) {
+    case Map.Load(seen, name) {
+        'some(v) -> case go.as(go.Value, Int)(v) { 'some(k) -> k; 'none -> n }
+        'none -> n
+    }
+}
+
+export fn main() {
+    av = gos.Args()
+    if len(av) != 2 { ignore(fmt.Fprintln(gos.Stderr(), "usage: include FILE")); gos.Exit(2) } else {
+        case gos.Open(av[1]) {
+            result.'err(e) -> { ignore(fmt.Fprintln(gos.Stderr(), "include:", e)); gos.Exit(1) }
+            result.'ok(f) -> {
+                in = bufio.NewScanner(f)
+                seen = sync.NewMap()
+                var memo := array { weak.Make(go.bytestring)(go.ref(go.bytestring)("")) : _ ∈ 0..cap-1 }
+                var n := 0
+                var bad := 0
+                loop line = 1 {
+                    line < 2^40 && Scanner.Scan(in) -> {
+                        l = Scanner.Text(in)
+                        (name, named) = strings.CutPrefix(l, "@include ")
+                        if !named { ignore(fmt.Println(l)) } else {
+                            k = place(seen, name, n)
+                            held = if 0 <= k && k < n && k < cap { go.at(go.bytestring)(weak.Value(go.bytestring)(memo[k])) } else { 'none }
+                            case held {
+                                'some(s) -> ignore(io.WriteString(gos.Stdout(), s))
+                                'none -> case gos.ReadFile(name) {
+                                    result.'err(e) -> { ignore(fmt.Fprintf(gos.Stderr(), "include: %s:%d: %v\n", av[1], line, e)); bad := 1 }
+                                    result.'ok(b) -> {
+                                        r = go.ref(go.bytestring)(go.string_of_bytes(b))
+                                        if 0 <= k && k < cap {
+                                            memo[k] := weak.Make(go.bytestring)(r)
+                                            if k == n { ignore(Map.Store(seen, name, k)); n := n + 1 } else { () }
+                                        } else { () }
+                                        case go.at(go.bytestring)(r) { 'some(s) -> ignore(io.WriteString(gos.Stdout(), s)); 'none -> () }
+                                    }
+                                }
+                            }
+                        }
+                        again(line + 1)
+                    }
+                    else -> case Scanner.Err(in) { result.'err(e) -> { ignore(fmt.Fprintln(gos.Stderr(), "include:", e)); bad := 1 }; result.'ok(_) -> () }
+                }
+                gos.Exit(bad)
+            }
+        }
+    }
+}

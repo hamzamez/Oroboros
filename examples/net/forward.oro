@@ -1,0 +1,93 @@
+// forward [-for D] LISTEN TARGET: gives each connection made to LISTEN a connection of its own to TARGET, and copies the bytes both ways, until Ctrl-C or D has passed. It says
+// on standard error the address it listens on, the port the system's where 0 is asked, and at its end how many connections there were and how many bytes went through.
+//
+// THE ALGEBRA. A connection is two streams with nothing to do with each other but their ends, so each way is a copy of its own, on its own goroutine, and the pair is their product: over when both are.
+// An end is carried across: where one side has written its last byte, the other is told so and no more (CloseWrite), and may still answer, which is what a `nc` with its input at an end needs.
+// The whole is a fold of the connections into two counts, sums of what is met in whatever order it ends: + is commutative, so an atomic each says it.
+//
+// THE END. One context is over at Ctrl-C or at D, whichever comes first. A call that waits on the network takes no context, so what it waits on is closed when the context is over
+// (context.AfterFunc): the listener, whose Accept then fails, and each connection, whose copies then end. The count is said when every way has ended.
+use go
+use go/context
+use go/context/CancelFunc
+use go/context/Context
+use go/context/StopFunc
+use go/flag
+use go/fmt
+use go/io
+use go/io/Closer
+use go/net
+use go/net/Addr
+use go/net/Dialer
+use go/net/Listener
+use go/net/TCPConn
+use go/os as gos
+use go/os/signal
+use go/sync
+use go/sync/WaitGroup
+use go/sync/atomic
+use go/sync/atomic/Int64
+use go/time
+use result
+
+fn say(what, e) { ignore(fmt.Fprintln(gos.Stderr(), "forward:", what, e)) }
+
+fn over(ctx) { case Context.Err(ctx) { 'some(e) -> { ignore(e); true }; 'none -> false } }
+
+// all that from says, said to to, and then that it is all
+fn way(to, from, bytes) {
+    (n, r) = io.Copy(to, from)
+    ignore(r) // the connection's end, whoever made it
+    ignore(Int64.Add(bytes, n))
+    case go.as(net.Conn, net.TCPConn)(to) { 'some(t) -> ignore(TCPConn.CloseWrite(t)); 'none -> ignore(Closer.Close(to)) }
+}
+
+// one connection, from its beginning to its end
+fn pass(ctx, a, target, bytes) {
+    case Dialer.DialContext(Dialer.zero(), ctx, "tcp", target) {
+        result.'err(e) -> { if over(ctx) { () } else { say("no connection:", e) }; ignore(Closer.Close(a)) }
+        result.'ok(b) -> {
+            stop = context.AfterFunc(ctx, fn() { ignore(Closer.Close(a)); ignore(Closer.Close(b)) })
+            ways = sync.NewWaitGroup()
+            ignore(WaitGroup.Go(ways, fn() { way(b, a, bytes) }))
+            way(a, b, bytes)
+            ignore(WaitGroup.Wait(ways))
+            ignore(StopFunc.call(stop))
+            ignore(Closer.Close(a))
+            ignore(Closer.Close(b))
+        }
+    }
+}
+
+export fn main() {
+    long = flag.Duration("for", 0, "how long to run; 0 is until Ctrl-C")
+    flag.Parse()
+    av = flag.Args()
+    if len(av) != 2 { ignore(fmt.Fprintln(gos.Stderr(), "usage: forward [-for D] LISTEN TARGET")); gos.Exit(2) } else {
+        target = av[1]
+        case net.Listen("tcp", av[0]) {
+            result.'err(e) -> { say("cannot listen:", e); gos.Exit(1) }
+            result.'ok(l) -> {
+                ignore(fmt.Fprintln(gos.Stderr(), Addr.String(Listener.Addr(l))))
+                (asked, stop) = signal.NotifyContext(context.Background(), gos.Interrupt())
+                d = flag.DurationValue(long)
+                (ctx, cancel) = context.WithTimeout(asked, if d > 0 { d } else { 2^62 })
+                ignore(context.AfterFunc(ctx, fn() { ignore(Closer.Close(l)) }))
+                conns = atomic.NewInt64()
+                bytes = atomic.NewInt64()
+                all = sync.NewWaitGroup()
+                loop i = 0 {
+                    else -> case Listener.Accept(l) {
+                        result.'err(e) -> if over(ctx) { () } else { say("listening:", e) }
+                        result.'ok(c) -> { ignore(Int64.Add(conns, 1)); ignore(WaitGroup.Go(all, fn() { pass(ctx, c, target, bytes) })); again(0) }
+                    }
+                }
+                CancelFunc.call(cancel)
+                CancelFunc.call(stop)
+                ignore(WaitGroup.Wait(all))
+                ignore(fmt.Fprintln(gos.Stderr(), Int64.Load(conns), "connections,", Int64.Load(bytes), "bytes"))
+                gos.Exit(0)
+            }
+        }
+    }
+}

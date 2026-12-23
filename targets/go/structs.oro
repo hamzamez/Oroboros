@@ -1,0 +1,8 @@
+// structs, DECLARED BY HAND. Read off src/structs/hostlayout.go in the Go 1.27 toolchain.
+//
+// ONE TYPE OF ONE VALUE, A MARK: a struct of Go's with a field of HostLayout is laid out as the platform's C lays it out. This language writes no struct of Go's, so there is nothing here for it to
+// mark: its own records take C's layout at C's calls (ADR 0128). It is declared so that a host's literal that has the field can be given it.
+module go/structs {
+    pub set HostLayout = host "structs.HostLayout"
+    pub fn NewHostLayout() (HostLayout) pure { host expr "structs.HostLayout{}" import "structs" }
+}

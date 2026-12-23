@@ -209,6 +209,7 @@ module go/debug/macho {
         pub fn Nlocrel(self ∈ `go/debug/macho`.DysymtabCmd) (0..2^32-1) pure { host expr "${self}.Nlocrel" }
     }
     module FatArch {
+        use result
         pub fn Cpu(self ∈ `go/debug/macho`.FatArch) (0..2^32-1) pure { host expr "${self}.Cpu" }
         pub fn SubCpu(self ∈ `go/debug/macho`.FatArch) (0..2^32-1) pure { host expr "${self}.SubCpu" }
         pub fn Offset(self ∈ `go/debug/macho`.FatArch) (0..2^32-1) pure { host expr "${self}.Offset" }
@@ -216,6 +217,13 @@ module go/debug/macho {
         pub fn Align(self ∈ `go/debug/macho`.FatArch) (0..2^32-1) pure { host expr "${self}.Align" }
         // the architecture's own object file
         pub fn File(self ∈ `go/debug/macho`.FatArch) (`go/debug/macho`.File) pure { host expr "${self}.File" }
+        // that file's own, as Go promotes them
+        pub fn Close(self ∈ `go/debug/macho`.FatArch) (result.Result((), error)) { host expr "${self}.Close()" import "debug/macho" }
+        pub fn DWARF(self ∈ `go/debug/macho`.FatArch) (result.Result(`go/debug/dwarf`.Data, error)) { host expr "${self}.DWARF()" import "debug/macho" }
+        pub fn ImportedLibraries(self ∈ `go/debug/macho`.FatArch) (r ∈ result.Result(Array(bytestring), error)) ensure r ↦ _ { host expr "${self}.ImportedLibraries()" import "debug/macho" }
+        pub fn ImportedSymbols(self ∈ `go/debug/macho`.FatArch) (r ∈ result.Result(Array(bytestring), error)) ensure r ↦ _ { host expr "${self}.ImportedSymbols()" import "debug/macho" }
+        pub fn Section(self ∈ `go/debug/macho`.FatArch, name ∈ bytestring) (Option(`go/debug/macho`.Section)) pure { host expr "${self}.Section(${name})" import "debug/macho" }
+        pub fn Segment(self ∈ `go/debug/macho`.FatArch, name ∈ bytestring) (Option(`go/debug/macho`.Segment)) pure { host expr "${self}.Segment(${name})" import "debug/macho" }
     }
     module FatArchHeader {
         pub fn zero() (`go/debug/macho`.FatArchHeader) { host expr "new(macho.FatArchHeader)" import "debug/macho" }

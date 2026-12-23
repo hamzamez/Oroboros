@@ -223,6 +223,8 @@ module go {
     pub set Uint16 = host "uint16"
     pub set Uint32 = host "uint32"
     pub set Uint64 = host "uint64"
+    // a system's handle or descriptor, or an address: a number that holds nothing alive
+    pub set Uintptr = host "uintptr"
     pub fn as_int16(n ∈ int16) (Int16) pure { host expr "int16(${n})" }
     pub fn as_int32(n ∈ int32) (Int32) pure { host expr "int32(${n})" }
     pub fn as_int64(n ∈ int64) (Int64) pure { host expr "int64(${n})" }
@@ -230,6 +232,8 @@ module go {
     pub fn as_uint16(n ∈ uint16) (Uint16) pure { host expr "uint16(${n})" }
     pub fn as_uint32(n ∈ uint32) (Uint32) pure { host expr "uint32(${n})" }
     pub fn as_uint64(n ∈ uint64) (Uint64) pure { host expr "uint64(${n})" }
+    pub fn as_uintptr(n ∈ uint64) (Uintptr) pure { host expr "uintptr(${n})" }
+    pub fn of_uintptr(p ∈ Uintptr) (uint64) pure { host expr "uint64(${p})" }
     pub fn ints(t ∈ Array(Word)) (Ints) pure { host expr "${t}" }
     pub fn bytes(t ∈ Array(0..255)) (Bytes) pure { host expr "${t}" }
     pub fn int_slices(t ∈ Array(Array(Word))) (IntSlices) pure { host expr "${t}" }

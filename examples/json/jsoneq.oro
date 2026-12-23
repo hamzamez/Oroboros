@@ -1,0 +1,54 @@
+// jsoneq A B: whether two files hold the same JSON, as cmp does of bytes. Status 0 where they do, 1 where they do not, and 2 where one cannot be read or is no JSON.
+//
+// THE ALGEBRA. A document is a text for a value, and two texts are the same where their values are: the kernel of the decoder. The spaces are gone, an object is a map, so the order of its names is
+// none and the last of a name repeated is its value, and an array is a word, whose order is kept. A number is the F64 nearest to it, as most readers take one, so 1 and 1.0 are the same and
+// 9007199254740993 is 9007199254740992. The values are a host's trees of any depth, and to compare two all the way down is the host's (reflect.DeepEqual); where they differ, what each is says the
+// most common reason, an object in place of a list of one.
+use go
+use go/encoding/json
+use go/fmt
+use go/os as gos
+use go/reflect
+use go/reflect/Type
+use result
+
+fn kind(v) {
+    case reflect.TypeOf(v) {
+        'none -> "null"
+        'some(t) -> {
+            k = Type.Kind(t)
+            if k == reflect.MapKind { "an object" } else if k == reflect.Slice { "an array" } else if k == reflect.StringKind { "a string" } else if k == reflect.BoolKind { "a Boolean" } else { "a number" }
+        }
+    }
+}
+
+// the value in the file p, and whether there is one
+fn read(p) {
+    case gos.ReadFile(p) {
+        result.'err(e) -> { ignore(fmt.Fprintln(gos.Stderr(), "jsoneq:", e)); 'none }
+        result.'ok(b) -> {
+            (v, r) = json.Unmarshal(b, out go.Value)
+            case r {
+                result.'ok(_) -> 'some(v)
+                result.'err(e) -> { ignore(fmt.Fprintf(gos.Stderr(), "jsoneq: %s: %v\n", p, e)); 'none }
+            }
+        }
+    }
+}
+
+export fn main() {
+    av = gos.Args()
+    gos.Exit(if len(av) != 3 { ignore(fmt.Fprintln(gos.Stderr(), "usage: jsoneq A B")); 2 } else {
+        case read(av[1]) {
+            'none -> 2
+            'some(a) -> case read(av[2]) {
+                'none -> 2
+                'some(b) -> if reflect.DeepEqual(a, b) { 0 } else {
+                    (x, y) = (kind(a), kind(b))
+                    if x != y { ignore(fmt.Println(av[1], "is", x ++ ",", av[2], y)) } else { ignore(fmt.Println(av[1], av[2], "differ")) }
+                    1
+                }
+            }
+        }
+    })
+}

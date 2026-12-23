@@ -11,16 +11,28 @@
 //   off and a shutdown are SIGTERM.
 //   WAITSTATUS, how a process ended, in ProcessState.Sys's box: go.as(go.Value, syscall.WaitStatus).
 //   SYSPROCATTR, how a process is begun, for exec's Cmd and os's ProcAttr: Windows' fields that take no handle.
+//   A RAWCONN lends the descriptor of a file or a connection to a function, a number, go.Uintptr, which SetsockoptInt and GetsockoptInt take: what a net.Dialer's or a ListenConfig's own
+//   settings do not reach, a socket's buffers or its address used again.
 //
-// WHAT IS NOT DECLARED, by cause: a raw handle or a uintptr (the calls of Windows over a Handle or a Token, the loaded DLLs and their procedures, NewCallback);
-// a pointer into a program's memory or a C record (the certificates', the sockets' and the find data's types and calls); the 491 untyped
-// constants those calls take; the other Errnos, which ErrnoOf makes; and what os, net and unicode/utf16 declare already (Getpid, Mkdir,
-// Getenv, UTF16FromString), Go's own advice.
+// WHAT IS NOT DECLARED, by cause:
+//   - A POINTER INTO A PROGRAM'S MEMORY, or to a C record the system keeps: BytePtrFromString, and Windows' calls over *uint16 and *byte.
+//   - WHAT IS OVER A HANDLE THE PROGRAM OWNS and must close: StartProcess, with its ProcAttr, whose answer has the process's (os.StartProcess is the same call with an owner), Open, Socket, Pipe, the
+//     Tokens, the certificates' stores, the registry's keys. A Handle is a number here, so nothing would say it is closed once and not used after.
+//   - THE RECORDS THOSE CALLS READ, of no use without them: the Sockaddrs and their raw forms, IPMreq, IPv6Mreq, Linger, Rusage (os.ProcessState has its two times).
+//   - THE LOADED DLLS and their procedures, called at an address with numbers no one can check, and NewCallback.
+//   - ForkLock, which a program of Unix that forks by itself holds.
+//   - the untyped constants Windows alone has, which those calls take.
 module go/syscall {
+    use result
     pub set Errno = host "syscall.Errno"
     pub set Signal = host "syscall.Signal"
     pub set WaitStatus = host "syscall.WaitStatus"
     pub set SysProcAttr = host "*syscall.SysProcAttr"
+    // what lends a program a connection's or a file's descriptor, and what has one
+    pub set RawConn = host "syscall.RawConn"
+    pub set Conn = host "syscall.Conn"
+    pub set Timespec = host "syscall.Timespec"
+    pub set Timeval = host "syscall.Timeval"
 
     // a system's number as its error, and the number, each Go's conversion
     pub fn ErrnoOf(n ∈ 0..2^32-1) (Errno) pure { host expr "syscall.Errno(${n})" import "syscall" }
@@ -64,6 +76,54 @@ module go/syscall {
     pub fn EWOULDBLOCK() (0..2^32-1) pure { host expr "uint32(syscall.EWOULDBLOCK)" import "syscall" }
     pub fn EXDEV() (0..2^32-1) pure { host expr "uint32(syscall.EXDEV)" import "syscall" }
 
+    // the numbers a program meets less often
+    pub fn EAFNOSUPPORT() (0..2^32-1) pure { host expr "uint32(syscall.EAFNOSUPPORT)" import "syscall" }
+    pub fn EALREADY() (0..2^32-1) pure { host expr "uint32(syscall.EALREADY)" import "syscall" }
+    pub fn EBADMSG() (0..2^32-1) pure { host expr "uint32(syscall.EBADMSG)" import "syscall" }
+    pub fn ECHILD() (0..2^32-1) pure { host expr "uint32(syscall.ECHILD)" import "syscall" }
+    pub fn EDEADLK() (0..2^32-1) pure { host expr "uint32(syscall.EDEADLK)" import "syscall" }
+    pub fn EDESTADDRREQ() (0..2^32-1) pure { host expr "uint32(syscall.EDESTADDRREQ)" import "syscall" }
+    pub fn EDOM() (0..2^32-1) pure { host expr "uint32(syscall.EDOM)" import "syscall" }
+    pub fn EDQUOT() (0..2^32-1) pure { host expr "uint32(syscall.EDQUOT)" import "syscall" }
+    pub fn EFAULT() (0..2^32-1) pure { host expr "uint32(syscall.EFAULT)" import "syscall" }
+    pub fn EHOSTDOWN() (0..2^32-1) pure { host expr "uint32(syscall.EHOSTDOWN)" import "syscall" }
+    pub fn EIDRM() (0..2^32-1) pure { host expr "uint32(syscall.EIDRM)" import "syscall" }
+    pub fn EILSEQ() (0..2^32-1) pure { host expr "uint32(syscall.EILSEQ)" import "syscall" }
+    pub fn EINPROGRESS() (0..2^32-1) pure { host expr "uint32(syscall.EINPROGRESS)" import "syscall" }
+    pub fn EISCONN() (0..2^32-1) pure { host expr "uint32(syscall.EISCONN)" import "syscall" }
+    pub fn ELOOP() (0..2^32-1) pure { host expr "uint32(syscall.ELOOP)" import "syscall" }
+    pub fn EMLINK() (0..2^32-1) pure { host expr "uint32(syscall.EMLINK)" import "syscall" }
+    pub fn EMSGSIZE() (0..2^32-1) pure { host expr "uint32(syscall.EMSGSIZE)" import "syscall" }
+    pub fn ENETDOWN() (0..2^32-1) pure { host expr "uint32(syscall.ENETDOWN)" import "syscall" }
+    pub fn ENETRESET() (0..2^32-1) pure { host expr "uint32(syscall.ENETRESET)" import "syscall" }
+    pub fn ENFILE() (0..2^32-1) pure { host expr "uint32(syscall.ENFILE)" import "syscall" }
+    pub fn ENOBUFS() (0..2^32-1) pure { host expr "uint32(syscall.ENOBUFS)" import "syscall" }
+    pub fn ENODEV() (0..2^32-1) pure { host expr "uint32(syscall.ENODEV)" import "syscall" }
+    pub fn ENOEXEC() (0..2^32-1) pure { host expr "uint32(syscall.ENOEXEC)" import "syscall" }
+    pub fn ENOLCK() (0..2^32-1) pure { host expr "uint32(syscall.ENOLCK)" import "syscall" }
+    pub fn ENOMSG() (0..2^32-1) pure { host expr "uint32(syscall.ENOMSG)" import "syscall" }
+    pub fn ENOPROTOOPT() (0..2^32-1) pure { host expr "uint32(syscall.ENOPROTOOPT)" import "syscall" }
+    pub fn ENOTBLK() (0..2^32-1) pure { host expr "uint32(syscall.ENOTBLK)" import "syscall" }
+    pub fn ENOTCONN() (0..2^32-1) pure { host expr "uint32(syscall.ENOTCONN)" import "syscall" }
+    pub fn ENOTSOCK() (0..2^32-1) pure { host expr "uint32(syscall.ENOTSOCK)" import "syscall" }
+    pub fn ENOTTY() (0..2^32-1) pure { host expr "uint32(syscall.ENOTTY)" import "syscall" }
+    pub fn ENXIO() (0..2^32-1) pure { host expr "uint32(syscall.ENXIO)" import "syscall" }
+    pub fn EOPNOTSUPP() (0..2^32-1) pure { host expr "uint32(syscall.EOPNOTSUPP)" import "syscall" }
+    pub fn EOVERFLOW() (0..2^32-1) pure { host expr "uint32(syscall.EOVERFLOW)" import "syscall" }
+    pub fn EPFNOSUPPORT() (0..2^32-1) pure { host expr "uint32(syscall.EPFNOSUPPORT)" import "syscall" }
+    pub fn EPROTO() (0..2^32-1) pure { host expr "uint32(syscall.EPROTO)" import "syscall" }
+    pub fn EPROTONOSUPPORT() (0..2^32-1) pure { host expr "uint32(syscall.EPROTONOSUPPORT)" import "syscall" }
+    pub fn EPROTOTYPE() (0..2^32-1) pure { host expr "uint32(syscall.EPROTOTYPE)" import "syscall" }
+    pub fn EREMOTE() (0..2^32-1) pure { host expr "uint32(syscall.EREMOTE)" import "syscall" }
+    pub fn ESHUTDOWN() (0..2^32-1) pure { host expr "uint32(syscall.ESHUTDOWN)" import "syscall" }
+    pub fn ESOCKTNOSUPPORT() (0..2^32-1) pure { host expr "uint32(syscall.ESOCKTNOSUPPORT)" import "syscall" }
+    pub fn ESPIPE() (0..2^32-1) pure { host expr "uint32(syscall.ESPIPE)" import "syscall" }
+    pub fn ESRCH() (0..2^32-1) pure { host expr "uint32(syscall.ESRCH)" import "syscall" }
+    pub fn ESTALE() (0..2^32-1) pure { host expr "uint32(syscall.ESTALE)" import "syscall" }
+    pub fn ETOOMANYREFS() (0..2^32-1) pure { host expr "uint32(syscall.ETOOMANYREFS)" import "syscall" }
+    pub fn ETXTBSY() (0..2^32-1) pure { host expr "uint32(syscall.ETXTBSY)" import "syscall" }
+    pub fn EUSERS() (0..2^32-1) pure { host expr "uint32(syscall.EUSERS)" import "syscall" }
+
     pub SIGHUP ∈ set { 1 } = host "int(syscall.SIGHUP)" import "syscall"
     pub SIGINT ∈ set { 2 } = host "int(syscall.SIGINT)" import "syscall"
     pub SIGQUIT ∈ set { 3 } = host "int(syscall.SIGQUIT)" import "syscall"
@@ -77,6 +137,130 @@ module go/syscall {
     pub SIGPIPE ∈ set { 13 } = host "int(syscall.SIGPIPE)" import "syscall"
     pub SIGALRM ∈ set { 14 } = host "int(syscall.SIGALRM)" import "syscall"
     pub SIGTERM ∈ set { 15 } = host "int(syscall.SIGTERM)" import "syscall"
+
+    // THE CONSTANTS, for the calls that are the system's and those of a RawConn's descriptor: a set where every system has the one value, a function where each has its own
+    pub `AF_INET` ∈ set { 2 } = host "int(syscall.AF_INET)" import "syscall"
+    pub `AF_UNIX` ∈ set { 1 } = host "int(syscall.AF_UNIX)" import "syscall"
+    pub `AF_UNSPEC` ∈ set { 0 } = host "int(syscall.AF_UNSPEC)" import "syscall"
+    pub `IFF_BROADCAST` ∈ set { 2 } = host "int(syscall.IFF_BROADCAST)" import "syscall"
+    pub `IFF_UP` ∈ set { 1 } = host "int(syscall.IFF_UP)" import "syscall"
+    pub `IPPROTO_IP` ∈ set { 0 } = host "int(syscall.IPPROTO_IP)" import "syscall"
+    pub `IPPROTO_IPV6` ∈ set { 41 } = host "int(syscall.IPPROTO_IPV6)" import "syscall"
+    pub `IPPROTO_TCP` ∈ set { 6 } = host "int(syscall.IPPROTO_TCP)" import "syscall"
+    pub `IPPROTO_UDP` ∈ set { 17 } = host "int(syscall.IPPROTO_UDP)" import "syscall"
+    pub `O_RDONLY` ∈ set { 0 } = host "int(syscall.O_RDONLY)" import "syscall"
+    pub `O_RDWR` ∈ set { 2 } = host "int(syscall.O_RDWR)" import "syscall"
+    pub `O_WRONLY` ∈ set { 1 } = host "int(syscall.O_WRONLY)" import "syscall"
+    pub `SHUT_RD` ∈ set { 0 } = host "int(syscall.SHUT_RD)" import "syscall"
+    pub `SHUT_RDWR` ∈ set { 2 } = host "int(syscall.SHUT_RDWR)" import "syscall"
+    pub `SHUT_WR` ∈ set { 1 } = host "int(syscall.SHUT_WR)" import "syscall"
+    pub `SOCK_DGRAM` ∈ set { 2 } = host "int(syscall.SOCK_DGRAM)" import "syscall"
+    pub `SOCK_RAW` ∈ set { 3 } = host "int(syscall.SOCK_RAW)" import "syscall"
+    pub `SOCK_SEQPACKET` ∈ set { 5 } = host "int(syscall.SOCK_SEQPACKET)" import "syscall"
+    pub `SOCK_STREAM` ∈ set { 1 } = host "int(syscall.SOCK_STREAM)" import "syscall"
+    pub `S_IFBLK` ∈ set { 24576 } = host "int(syscall.S_IFBLK)" import "syscall"
+    pub `S_IFCHR` ∈ set { 8192 } = host "int(syscall.S_IFCHR)" import "syscall"
+    pub `S_IFDIR` ∈ set { 16384 } = host "int(syscall.S_IFDIR)" import "syscall"
+    pub `S_IFIFO` ∈ set { 4096 } = host "int(syscall.S_IFIFO)" import "syscall"
+    pub `S_IFLNK` ∈ set { 40960 } = host "int(syscall.S_IFLNK)" import "syscall"
+    pub `S_IFREG` ∈ set { 32768 } = host "int(syscall.S_IFREG)" import "syscall"
+    pub `S_IFSOCK` ∈ set { 49152 } = host "int(syscall.S_IFSOCK)" import "syscall"
+    pub `S_IRUSR` ∈ set { 256 } = host "int(syscall.S_IRUSR)" import "syscall"
+    pub `S_ISGID` ∈ set { 1024 } = host "int(syscall.S_ISGID)" import "syscall"
+    pub `S_ISUID` ∈ set { 2048 } = host "int(syscall.S_ISUID)" import "syscall"
+    pub `S_ISVTX` ∈ set { 512 } = host "int(syscall.S_ISVTX)" import "syscall"
+    pub `S_IWUSR` ∈ set { 128 } = host "int(syscall.S_IWUSR)" import "syscall"
+    pub `S_IXUSR` ∈ set { 64 } = host "int(syscall.S_IXUSR)" import "syscall"
+    pub `TCP_NODELAY` ∈ set { 1 } = host "int(syscall.TCP_NODELAY)" import "syscall"
+    pub fn `AF_INET6`() (0..2^31-1) pure { host expr "int(syscall.AF_INET6)" import "syscall" }
+    pub fn `IFF_LOOPBACK`() (0..2^31-1) pure { host expr "int(syscall.IFF_LOOPBACK)" import "syscall" }
+    pub fn `IFF_MULTICAST`() (0..2^31-1) pure { host expr "int(syscall.IFF_MULTICAST)" import "syscall" }
+    pub fn `IPV6_JOIN_GROUP`() (0..2^31-1) pure { host expr "int(syscall.IPV6_JOIN_GROUP)" import "syscall" }
+    pub fn `IPV6_LEAVE_GROUP`() (0..2^31-1) pure { host expr "int(syscall.IPV6_LEAVE_GROUP)" import "syscall" }
+    pub fn `IPV6_MULTICAST_HOPS`() (0..2^31-1) pure { host expr "int(syscall.IPV6_MULTICAST_HOPS)" import "syscall" }
+    pub fn `IPV6_MULTICAST_IF`() (0..2^31-1) pure { host expr "int(syscall.IPV6_MULTICAST_IF)" import "syscall" }
+    pub fn `IPV6_MULTICAST_LOOP`() (0..2^31-1) pure { host expr "int(syscall.IPV6_MULTICAST_LOOP)" import "syscall" }
+    pub fn `IPV6_UNICAST_HOPS`() (0..2^31-1) pure { host expr "int(syscall.IPV6_UNICAST_HOPS)" import "syscall" }
+    pub fn `IPV6_V6ONLY`() (0..2^31-1) pure { host expr "int(syscall.IPV6_V6ONLY)" import "syscall" }
+    pub fn `IP_ADD_MEMBERSHIP`() (0..2^31-1) pure { host expr "int(syscall.IP_ADD_MEMBERSHIP)" import "syscall" }
+    pub fn `IP_DROP_MEMBERSHIP`() (0..2^31-1) pure { host expr "int(syscall.IP_DROP_MEMBERSHIP)" import "syscall" }
+    pub fn `IP_MULTICAST_IF`() (0..2^31-1) pure { host expr "int(syscall.IP_MULTICAST_IF)" import "syscall" }
+    pub fn `IP_MULTICAST_LOOP`() (0..2^31-1) pure { host expr "int(syscall.IP_MULTICAST_LOOP)" import "syscall" }
+    pub fn `IP_MULTICAST_TTL`() (0..2^31-1) pure { host expr "int(syscall.IP_MULTICAST_TTL)" import "syscall" }
+    pub fn `IP_TOS`() (0..2^31-1) pure { host expr "int(syscall.IP_TOS)" import "syscall" }
+    pub fn `IP_TTL`() (0..2^31-1) pure { host expr "int(syscall.IP_TTL)" import "syscall" }
+    pub fn `O_APPEND`() (0..2^31-1) pure { host expr "int(syscall.O_APPEND)" import "syscall" }
+    pub fn `O_ASYNC`() (0..2^31-1) pure { host expr "int(syscall.O_ASYNC)" import "syscall" }
+    pub fn `O_CLOEXEC`() (0..2^31-1) pure { host expr "int(syscall.O_CLOEXEC)" import "syscall" }
+    pub fn `O_CREAT`() (0..2^31-1) pure { host expr "int(syscall.O_CREAT)" import "syscall" }
+    pub fn `O_EXCL`() (0..2^31-1) pure { host expr "int(syscall.O_EXCL)" import "syscall" }
+    pub fn `O_NOCTTY`() (0..2^31-1) pure { host expr "int(syscall.O_NOCTTY)" import "syscall" }
+    pub fn `O_NONBLOCK`() (0..2^31-1) pure { host expr "int(syscall.O_NONBLOCK)" import "syscall" }
+    pub fn `O_SYNC`() (0..2^31-1) pure { host expr "int(syscall.O_SYNC)" import "syscall" }
+    pub fn `O_TRUNC`() (0..2^31-1) pure { host expr "int(syscall.O_TRUNC)" import "syscall" }
+    pub fn `SOL_SOCKET`() (0..2^31-1) pure { host expr "int(syscall.SOL_SOCKET)" import "syscall" }
+    pub fn SOMAXCONN() (0..2^31-1) pure { host expr "int(syscall.SOMAXCONN)" import "syscall" }
+    pub fn `SO_BROADCAST`() (0..2^31-1) pure { host expr "int(syscall.SO_BROADCAST)" import "syscall" }
+    pub fn `SO_DONTROUTE`() (0..2^31-1) pure { host expr "int(syscall.SO_DONTROUTE)" import "syscall" }
+    pub fn `SO_KEEPALIVE`() (0..2^31-1) pure { host expr "int(syscall.SO_KEEPALIVE)" import "syscall" }
+    pub fn `SO_LINGER`() (0..2^31-1) pure { host expr "int(syscall.SO_LINGER)" import "syscall" }
+    pub fn `SO_RCVBUF`() (0..2^31-1) pure { host expr "int(syscall.SO_RCVBUF)" import "syscall" }
+    pub fn `SO_REUSEADDR`() (0..2^31-1) pure { host expr "int(syscall.SO_REUSEADDR)" import "syscall" }
+    pub fn `SO_SNDBUF`() (0..2^31-1) pure { host expr "int(syscall.SO_SNDBUF)" import "syscall" }
+    pub fn `S_IFMT`() (0..2^31-1) pure { host expr "int(syscall.S_IFMT)" import "syscall" }
+
+    // THE CALLS EACH SYSTEM HAS, which os declares too and says more of: what fails here is the Errno alone, where os's names the call and the file. Windows answers
+    // EWINDOWS, which is not supported, to Chown, Lchown, Link, Symlink and Exec, and -1 to who the user is
+    pub fn Getpid() (Word) { host expr "syscall.Getpid()" import "syscall" }
+    pub fn Getppid() (Word) { host expr "syscall.Getppid()" import "syscall" }
+    pub fn Getuid() (Word) { host expr "syscall.Getuid()" import "syscall" }
+    pub fn Geteuid() (Word) { host expr "syscall.Geteuid()" import "syscall" }
+    pub fn Getgid() (Word) { host expr "syscall.Getgid()" import "syscall" }
+    pub fn Getegid() (Word) { host expr "syscall.Getegid()" import "syscall" }
+    pub fn Getgroups() (r ∈ result.Result(Array(Word), error)) ensure r ↦ _ { host expr "syscall.Getgroups()" import "syscall" }
+    pub fn Getpagesize() (Word) pure { host expr "syscall.Getpagesize()" import "syscall" }
+    pub fn Getenv(key ∈ bytestring) (bytestring × Bool) { host expr "syscall.Getenv(${key})" import "syscall" }
+    pub fn Setenv(key ∈ bytestring, value ∈ bytestring) (result.Result((), error)) { host expr "syscall.Setenv(${key}, ${value})" import "syscall" }
+    pub fn Unsetenv(key ∈ bytestring) (result.Result((), error)) { host expr "syscall.Unsetenv(${key})" import "syscall" }
+    pub fn Clearenv() () { host stmt "syscall.Clearenv()" import "syscall" }
+    pub fn Environ() (r ∈ Array(bytestring)) ensure r ↦ _ { host expr "syscall.Environ()" import "syscall" }
+    pub fn Getwd() (result.Result(bytestring, error)) { host expr "syscall.Getwd()" import "syscall" }
+    pub fn Chdir(path ∈ bytestring) (result.Result((), error)) { host expr "syscall.Chdir(${path})" import "syscall" }
+    pub fn Mkdir(path ∈ bytestring, mode ∈ 0..2^32-1) (result.Result((), error)) { host expr "syscall.Mkdir(${path}, uint32(${mode}))" import "syscall" }
+    pub fn Chmod(path ∈ bytestring, mode ∈ 0..2^32-1) (result.Result((), error)) { host expr "syscall.Chmod(${path}, uint32(${mode}))" import "syscall" }
+    pub fn Rmdir(path ∈ bytestring) (result.Result((), error)) { host expr "syscall.Rmdir(${path})" import "syscall" }
+    pub fn Unlink(path ∈ bytestring) (result.Result((), error)) { host expr "syscall.Unlink(${path})" import "syscall" }
+    pub fn Rename(from ∈ bytestring, to ∈ bytestring) (result.Result((), error)) { host expr "syscall.Rename(${from}, ${to})" import "syscall" }
+    pub fn Link(from ∈ bytestring, to ∈ bytestring) (result.Result((), error)) { host expr "syscall.Link(${from}, ${to})" import "syscall" }
+    pub fn Symlink(from ∈ bytestring, to ∈ bytestring) (result.Result((), error)) { host expr "syscall.Symlink(${from}, ${to})" import "syscall" }
+    pub fn Chown(path ∈ bytestring, uid ∈ Word, gid ∈ Word) (result.Result((), error)) { host expr "syscall.Chown(${path}, ${uid}, ${gid})" import "syscall" }
+    pub fn Lchown(path ∈ bytestring, uid ∈ Word, gid ∈ Word) (result.Result((), error)) { host expr "syscall.Lchown(${path}, ${uid}, ${gid})" import "syscall" }
+    // the first bytes of the link's own text, as many as buf has room for; n is -1 where there is an error
+    pub fn Readlink(path ∈ bytestring, buf ∈ Array(0..255) inout) (n ∈ -1..2^63-1, r ∈ result.Result((), error)) ensure n <= len(buf') && len(buf') == len(buf) { host expr "syscall.Readlink(${path}, ${buf})" import "syscall" }
+    // in the place of this program, which does not go on where there is no error
+    pub fn Exec(argv0 ∈ bytestring, argv ∈ Array(bytestring), envv ∈ Array(bytestring)) (result.Result((), error)) { host expr "syscall.Exec(${argv0}, ${argv}, ${envv})" import "syscall" }
+    pub fn Exit(code ∈ Word) (Word) where code >= 0 && code <= 255 { host stmt "syscall.Exit(${code})" import "syscall" }
+    // s and a NUL; an error where s has one
+    pub fn ByteSliceFromString(s ∈ bytestring) (r ∈ result.Result(Array(0..255), error)) pure ensure r ↦ _ { host expr "syscall.ByteSliceFromString(${s})" import "syscall" }
+
+    // A TIME AS THE SYSTEM HOLDS IT, seconds and what is over, in nanoseconds or, a Timeval, microseconds: NsecToTimeval rounds to one, toward
+    // zero on Windows and up on Unix. Utimes and UtimesNano take two, when the file was last read and when written
+    pub fn NsecToTimespec(nsec ∈ -2^63..2^63-1) (Timespec) pure { host expr "syscall.NsecToTimespec(int64(${nsec}))" import "syscall" }
+    pub fn NsecToTimeval(nsec ∈ -2^63..2^63-1) (Timeval) pure { host expr "syscall.NsecToTimeval(int64(${nsec}))" import "syscall" }
+    pub fn TimespecToNsec(ts ∈ Timespec) (-2^63..2^63-1) pure { host expr "syscall.TimespecToNsec(${ts})" import "syscall" }
+    pub fn Gettimeofday(tv ∈ Timeval inout) (result.Result((), error)) { host expr "syscall.Gettimeofday(${tv})" import "syscall" }
+    pub fn Utimes(path ∈ bytestring, tv ∈ Array(Timeval)) (result.Result((), error)) where len(tv) == 2 ensure tv' == tv { host expr "syscall.Utimes(${path}, ${tv})" import "syscall" }
+    pub fn UtimesNano(path ∈ bytestring, ts ∈ Array(Timespec)) (result.Result((), error)) where len(ts) == 2 ensure ts' == ts { host expr "syscall.UtimesNano(${path}, ${ts})" import "syscall" }
+
+    // A SOCKET'S OPTIONS, of the descriptor RawConn lends: an integer at a level (SOL_SOCKET, IPPROTO_TCP) and a name (SO_RCVBUF, TCP_NODELAY). Of a number that is no socket's, an error.
+    // Go's descriptor is a Handle here, Windows' type: on another system it is an int, and this pair is not built
+    pub fn SetsockoptInt(fd ∈ go.Uintptr, level ∈ 0..2^31-1, opt ∈ 0..2^31-1, value ∈ -2^31..2^31-1) (result.Result((), error)) { host expr "syscall.SetsockoptInt(syscall.Handle(${fd}), ${level}, ${opt}, ${value})" import "syscall" }
+    pub fn GetsockoptInt(fd ∈ go.Uintptr, level ∈ 0..2^31-1, opt ∈ 0..2^31-1) (result.Result(Word, error)) { host expr "syscall.GetsockoptInt(syscall.Handle(${fd}), ${level}, ${opt})" import "syscall" }
+
+    // whether this program makes no socket of IPv6
+    pub fn SocketDisableIPv6() (Bool) { host expr "syscall.SocketDisableIPv6" import "syscall" }
+    pub fn SetSocketDisableIPv6(v ∈ Bool) (Bool) { host stmt "syscall.SocketDisableIPv6 = ${v}" import "syscall" }
+    pub fn ImplementsGetwd() (Bool) pure { host expr "syscall.ImplementsGetwd" import "syscall" }
 
     // s as a command line of Windows writes it, quoted where it has a space
     pub fn EscapeArg(s ∈ bytestring) (bytestring) pure { host expr "syscall.EscapeArg(${s})" import "syscall" }
@@ -106,6 +290,25 @@ module go/syscall {
         pub fn StopSignal(self ∈ WaitStatus) (`go/syscall`.Signal) pure { host expr "${self}.StopSignal()" import "syscall" }
         pub fn Continued(self ∈ WaitStatus) (Bool) pure { host expr "${self}.Continued()" import "syscall" }
         pub fn TrapCause(self ∈ WaitStatus) (Word) pure { host expr "${self}.TrapCause()" import "syscall" }
+    }
+    // the seconds, and the nanoseconds over them
+    module Timespec {
+        pub fn Nano(self ∈ Timespec) (-2^63..2^63-1) pure { host expr "func(t syscall.Timespec) int64 { return t.Nano() }(${self})" import "syscall" }
+        pub fn Unix(self ∈ Timespec) (-2^63..2^63-1 × -2^63..2^63-1) pure { host expr "func(t syscall.Timespec) (int64, int64) { return t.Unix() }(${self})" import "syscall" }
+    }
+    module Timeval {
+        pub fn Nano(self ∈ Timeval) (-2^63..2^63-1) pure { host expr "func(t syscall.Timeval) int64 { return t.Nano() }(${self})" import "syscall" }
+        pub fn Unix(self ∈ Timeval) (-2^63..2^63-1 × -2^63..2^63-1) pure { host expr "func(t syscall.Timeval) (int64, int64) { return t.Unix() }(${self})" import "syscall" }
+    }
+    module Conn { use result
+        pub fn SyscallConn(self ∈ Conn) (result.Result(RawConn, error)) { host expr "${self}.SyscallConn()" }
+    }
+    // fd is the host's for as long as f runs. Read and Write call f until it answers true, waiting between two calls until the other end is ready
+    module RawConn {
+        use result
+        pub fn Control(self ∈ RawConn, f ∈ fn(fd ∈ go.Uintptr) () calls 0..1) (result.Result((), error)) ensure f' ↦ _ { host expr "${self}.Control(${f})" }
+        pub fn Read(self ∈ RawConn, f ∈ fn(fd ∈ go.Uintptr) (done ∈ Bool)) (result.Result((), error)) ensure f' ↦ _ { host expr "${self}.Read(${f})" }
+        pub fn Write(self ∈ RawConn, f ∈ fn(fd ∈ go.Uintptr) (done ∈ Bool)) (result.Result((), error)) ensure f' ↦ _ { host expr "${self}.Write(${f})" }
     }
     // Windows' fields: a program that sets one is Tier 2, as any of this package is
     module SysProcAttr {

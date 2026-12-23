@@ -12,7 +12,7 @@
 //
 // NANOSECONDS are integers (go/time), and a list of Go's Durations is copied to one, since it is no table of integers to Go.
 //
-// WHAT IS NOT DECLARED: WriteHeapDump, of a raw file descriptor; the literals of BuildInfo, Module and BuildSetting, which the linker makes and
+// WHAT IS NOT DECLARED: the literals of BuildInfo, Module and BuildSetting, which the linker makes and
 // ParseBuildInfo reads.
 module go/runtime/debug {
     use result
@@ -34,6 +34,9 @@ module go/runtime/debug {
     pub fn PrintStack() () { host stmt "debug.PrintStack()" import "runtime/debug" }
     // A collection, and what it frees given back to the system
     pub fn FreeOSMemory() () { host stmt "debug.FreeOSMemory()" import "runtime/debug" }
+
+    // Every object there is, written to the file whose descriptor is fd (File.Fd), the program stopped meanwhile: fd is no pipe this program reads, which would wait for ever
+    pub fn WriteHeapDump(fd ∈ 0..2^64-1) (0..2^64-1) { host stmt "debug.WriteHeapDump(uintptr(${fd}))" import "runtime/debug" }
 
     // THE LIMITS, each answering what it was.
     pub fn SetGCPercent(percent ∈ Int) (Int) { host expr "debug.SetGCPercent(${percent})" import "runtime/debug" }

@@ -1,0 +1,80 @@
+// reflect, DECLARED BY HAND, PROGRAM FIRST (examples/json/jsoneq.oro). Read off src/reflect/{type,value,deepequal}.go in the Go 1.27 toolchain.
+//
+// WHAT OF IT MEANS ANYTHING HERE. A set of this language is a claim, proven and gone before the program runs, so no value of its own has a type to ask for. ONE THING DOES, Go's `any`, go.Value: a
+// box a host fills, a decoded JSON tree, a context's value, what a sync.Map holds, whose content was made at a type Go wrote beside it. Of a box there are two questions that go.as, which
+// asks for one set the program names, does not answer: WHICH TYPE IS IT, TypeOf, to say what came where something else was wanted, and ARE TWO THE SAME all the way down, DeepEqual, which no program
+// can write, the depth being the box's. Those two are declared, and what a Type says of itself.
+//
+// THE ALGEBRA. TYPEOF is a function from the boxes to Go's types, none of the box of nothing; its fibers are Go's identical types, so go.as(go.Value, T)(x) is 'some exactly where
+// TypeOf(x) is T's. A TYPE is a term over Go's constructors, KIND its head and ELEM, KEY and LEN its arguments, each defined at the heads that have it; two are identical where Go's
+// `==` says so. ASSIGNABLETO is the preorder of what may be given where, IMPLEMENTS its part above an interface, and COMPARABLE the domain of Go's `==`: a key of a sync.Map that is not
+// in it ends the program. DEEPEQUAL is `==` carried through pointers, slices and maps, the greatest such relation where a value holds itself; it is an equivalence but for a NaN and a
+// function, which are not equal to themselves, and an empty slice is not a nil one.
+//
+// THE KINDS whose names are the language's own have `Kind` after them, ArrayKind, as in go/constant.
+//
+// WHAT IS NOT DECLARED, and why: VALUE and all of its operations, which take a box apart with no set named and make one, call a function or write a field by its name: a program that wants a
+// component knows the set it is in, and asks go.as. The making of types while running (SliceOf, StructOf, FuncOf); a struct's fields, tags and methods (StructField, StructTag, Method,
+// VisibleFields), which are of a declaration in Go; TypeFor, whose type a program names already; Select and Swapper, over Values; SliceHeader and StringHeader, which are deprecated.
+module go/reflect {
+    pub set Type = host "reflect.Type"
+    // the type of the box of nothing
+    repr Type niche host expr "%s == nil"
+
+    pub fn TypeOf(i ∈ go.Value) (Option(Type)) pure { host expr "reflect.TypeOf(${i})" import "reflect" }
+    // Not pure: what the two hold may be written between two calls
+    pub fn DeepEqual(x ∈ go.Value, y ∈ go.Value) (Bool) { host expr "reflect.DeepEqual(${x}, ${y})" import "reflect" }
+
+    pub Invalid ∈ set { 0 } = host "int(reflect.Invalid)" import "reflect"
+    pub BoolKind ∈ set { 1 } = host "int(reflect.Bool)" import "reflect"
+    pub IntKind ∈ set { 2 } = host "int(reflect.Int)" import "reflect"
+    pub Int8 ∈ set { 3 } = host "int(reflect.Int8)" import "reflect"
+    pub Int16 ∈ set { 4 } = host "int(reflect.Int16)" import "reflect"
+    pub Int32 ∈ set { 5 } = host "int(reflect.Int32)" import "reflect"
+    pub Int64 ∈ set { 6 } = host "int(reflect.Int64)" import "reflect"
+    pub Uint ∈ set { 7 } = host "int(reflect.Uint)" import "reflect"
+    pub Uint8 ∈ set { 8 } = host "int(reflect.Uint8)" import "reflect"
+    pub Uint16 ∈ set { 9 } = host "int(reflect.Uint16)" import "reflect"
+    pub Uint32 ∈ set { 10 } = host "int(reflect.Uint32)" import "reflect"
+    pub Uint64 ∈ set { 11 } = host "int(reflect.Uint64)" import "reflect"
+    pub Uintptr ∈ set { 12 } = host "int(reflect.Uintptr)" import "reflect"
+    pub Float32 ∈ set { 13 } = host "int(reflect.Float32)" import "reflect"
+    pub Float64 ∈ set { 14 } = host "int(reflect.Float64)" import "reflect"
+    pub Complex64 ∈ set { 15 } = host "int(reflect.Complex64)" import "reflect"
+    pub Complex128 ∈ set { 16 } = host "int(reflect.Complex128)" import "reflect"
+    pub ArrayKind ∈ set { 17 } = host "int(reflect.Array)" import "reflect"
+    pub Chan ∈ set { 18 } = host "int(reflect.Chan)" import "reflect"
+    pub Func ∈ set { 19 } = host "int(reflect.Func)" import "reflect"
+    pub Interface ∈ set { 20 } = host "int(reflect.Interface)" import "reflect"
+    pub MapKind ∈ set { 21 } = host "int(reflect.Map)" import "reflect"
+    pub Pointer ∈ set { 22 } = host "int(reflect.Pointer)" import "reflect"
+    pub Ptr ∈ set { 22 } = host "int(reflect.Ptr)" import "reflect"
+    pub Slice ∈ set { 23 } = host "int(reflect.Slice)" import "reflect"
+    pub StringKind ∈ set { 24 } = host "int(reflect.String)" import "reflect"
+    pub Struct ∈ set { 25 } = host "int(reflect.Struct)" import "reflect"
+    pub UnsafePointer ∈ set { 26 } = host "int(reflect.UnsafePointer)" import "reflect"
+
+    module Kind {
+        pub fn String(self ∈ 0..26) (bytestring) pure { host expr "reflect.Kind(${self}).String()" import "reflect" }
+    }
+    module Type {
+        // as Go writes it, a package by its name: map[string]interface {}, *bytes.Buffer
+        pub fn String(self ∈ `go/reflect`.Type) (bytestring) pure { host expr "${self}.String()" }
+        // of a type with a name, its name and its package's path; "" of one with none, []int, and the path "" of Go's own, string
+        pub fn Name(self ∈ `go/reflect`.Type) (bytestring) pure { host expr "${self}.Name()" }
+        pub fn PkgPath(self ∈ `go/reflect`.Type) (bytestring) pure { host expr "${self}.PkgPath()" }
+        pub fn Kind(self ∈ `go/reflect`.Type) (0..26) pure { host expr "int(${self}.Kind())" }
+        // what is in it: of these kinds alone, where of any other Go panics
+        pub fn Elem(self ∈ `go/reflect`.Type) (`go/reflect`.Type) pure where `go/reflect/Type`.Kind(self) == 17 || `go/reflect/Type`.Kind(self) == 18 || `go/reflect/Type`.Kind(self) == 21 || `go/reflect/Type`.Kind(self) == 22 || `go/reflect/Type`.Kind(self) == 23 { host expr "${self}.Elem()" }
+        pub fn Key(self ∈ `go/reflect`.Type) (`go/reflect`.Type) pure where `go/reflect/Type`.Kind(self) == 21 { host expr "${self}.Key()" }
+        pub fn Len(self ∈ `go/reflect`.Type) (0..2^63-1) pure where `go/reflect/Type`.Kind(self) == 17 { host expr "${self}.Len()" }
+        // the bytes of one in memory
+        pub fn Size(self ∈ `go/reflect`.Type) (0..2^64-1) pure { host expr "uint64(${self}.Size())" }
+        // whether Go's == is defined of it; one of an interface's still panics where what it holds is not
+        pub fn Comparable(self ∈ `go/reflect`.Type) (Bool) pure { host expr "${self}.Comparable()" }
+        // u is an interface's, or Go panics
+        pub fn Implements(self ∈ `go/reflect`.Type, u ∈ `go/reflect`.Type) (Bool) pure where `go/reflect/Type`.Kind(u) == 20 { host expr "${self}.Implements(${u})" }
+        pub fn AssignableTo(self ∈ `go/reflect`.Type, u ∈ `go/reflect`.Type) (Bool) pure { host expr "${self}.AssignableTo(${u})" }
+        pub fn ConvertibleTo(self ∈ `go/reflect`.Type, u ∈ `go/reflect`.Type) (Bool) pure { host expr "${self}.ConvertibleTo(${u})" }
+    }
+}

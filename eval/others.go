@@ -201,7 +201,8 @@ func (e *ev) keep(x any) {
 // refusedAt is a refusal with the entry it is in and its line.
 func (e *ev) refusedAt(msg string) string {
 	if e.line > 0 && !PlantRefusalLineDropped {
-		return fmt.Sprintf("%s, %s: %s", core.ShowName(e.ofEntry), core.Where(e.line, e.ofEntry), msg)
+		in := e.prog.Resolved.Within(e.line, e.ofEntry)
+		return fmt.Sprintf("%s, %s: %s", core.ShowName(in), core.Where(e.line, in), msg)
 	}
 	return fmt.Sprintf("%s: %s", core.ShowName(e.ofEntry), msg)
 }

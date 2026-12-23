@@ -351,7 +351,7 @@ export fn main() { io.print_int(max(array { 3, 1, 4, 1, 5, 9, 2, 6 })) }
 
 <!-- gen go docs/book/code/claims/no-max.oro -->
 ```
-oro: main, line 7: a loop's invariant does not hold at every iteration: it is not kept by every `again`, ∀ j ∈ 0..i - 1 : a(j) <= m
+oro: max, line 7: a loop's invariant does not hold at every iteration: it is not kept by every `again`, ∀ j ∈ 0..i - 1 : a(j) <= m
 ```
 
 With the greater one kept:

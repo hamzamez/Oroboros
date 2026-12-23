@@ -58,5 +58,17 @@ func TestWhatASecondOperandSaidIsKnown(t *testing.T) {
 		{"the second is nothing", quo("Rat.Sign(a) != 0 && Rat.Sign(t) == 0"), "Quo's `where` is false at a call"},
 		{"the second is asked only where the first is nothing", quo("Rat.Sign(a) != 0 && (Rat.Sign(a) != 0 || Rat.Sign(t) != 0)"), "Quo requires"},
 	})
+	// AND A TRUTH VALUE'S CALL, whose answer is no variable (boolpromise-2026-12-23)
+	take := func(guard string) string {
+		return "use go/fmt\nuse go/reflect\nuse go/reflect/Value\n" +
+			"export fn main() { case reflect.ValueOf(7) { 'some(v) -> if " + guard + " { fmt.Println(Value.Interface(v)); () } else { () }; 'none -> () } }\n"
+	}
+	logicAsk(t, []logicCase{
+		{"a truth value's promise, last", take("Value.Kind(v) == 2 && Value.CanInterface(v)"), ""},
+		{"and first", take("Value.CanInterface(v) && Value.Kind(v) == 2"), ""},
+		{"one or the other", take("Value.Kind(v) == 2 || Value.CanInterface(v)"), "Interface requires"},
+		{"and not it", take("Value.Kind(v) == 2 && !Value.CanInterface(v)"), "Interface requires"},
+	})
+	logicPlanted(t, &ir.PlantTruthPromiseUnseen, "with a truth value's promise unseen", take("Value.Kind(v) == 2 && Value.CanInterface(v)"), "Interface requires")
 	logicPlanted(t, &ir.PlantArmsClaimsForgotten, "with what the second's call says forgotten", quo("Rat.Sign(a) != 0 && Rat.Sign(t) != 0"), "Quo requires")
 }

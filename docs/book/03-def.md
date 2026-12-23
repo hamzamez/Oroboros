@@ -1225,7 +1225,7 @@ export fn run() { exp(two, two)(g, 0) }
 <!-- oro tutorial docs/book/code/def/no-exp.oro -->
 ```oro
 run =
-oro: docs/book/code/def/no-exp.oro: run, line 3: a function of 2 argument(s) is given 1
+oro: docs/book/code/def/no-exp.oro: exp, line 3: a function of 2 argument(s) is given 1
 ```
 
 The application it quotes is `n(m)` with both numerals unfolded: `two`, a function of `s` and `z`,
@@ -1267,7 +1267,7 @@ export fn run() { Y(f) }
 <!-- oro tutorial docs/book/code/def/no-y.oro -->
 ```oro
 run =
-oro: docs/book/code/def/no-y.oro: run, line 1: staging does not end: the depth limit, applying fn(a) { k(a(a)) }
+oro: docs/book/code/def/no-y.oro: Y, line 1: staging does not end: the depth limit, applying fn(a) { k(a(a)) }
 ```
 
 No definition there mentions itself, so §3.8's check has nothing to refuse; but running `Y(f)`

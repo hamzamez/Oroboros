@@ -49,9 +49,11 @@ type prover struct {
 	vars      map[string]*pvar
 	fresh     int
 	// what one decision collects
-	sch          []*schema
-	boxed        map[string]*schema // by its proxy
-	choices      map[string]*Stmt   // a truth value's choice, by its name in a formula
+	sch   []*schema
+	boxed map[string]*schema // by its proxy
+	// answers are the regions a call that answers a truth value is made in, by the proposition its answer is
+	answers      map[string][]*Region
+	choices      map[string]*Stmt // a truth value's choice, by its name in a formula
 	reads        map[string]*read
 	order        []string
 	Open         []string // the claims not proven
@@ -1507,7 +1509,14 @@ func (x *prover) truth(v V, depth int) *presburger.Formula {
 					return x.strPred(s.Name, s.Args[0], 0)
 				}
 				defer x.readAs(s.Res[0])()
-				return presburger.Prop("s" + s.Name + "(" + x.names(s.Args) + ")")
+				name := "s" + s.Name + "(" + x.names(s.Args) + ")"
+				if h := x.home[s.Res[0]]; h != nil && !slices.Contains(x.answers[name], h) {
+					if x.answers == nil {
+						x.answers = map[string][]*Region{}
+					}
+					x.answers[name] = append(x.answers[name], h)
+				}
+				return presburger.Prop(name)
 			}
 		case OIndex:
 			return x.bitAt(s.Args[0], x.lin(s.Args[1]))
@@ -1774,6 +1783,13 @@ func (q *query) sees(f *presburger.Formula) {
 				q.joined(s)
 			}
 		}
+		// A TRUTH VALUE A CALL OF AN ARM ANSWERS has no variable to be seen by, so what its call promises was not found: `Value.Kind(v) == 2 && Value.CanInterface(v)` gave
+		// nothing of CanInterface's `ensure`, where the two the other way round did (refl's report, boolpromise-2026-12-23). PlantTruthPromiseUnseen.
+		if q.hard && !PlantArmsClaimsForgotten && !PlantTruthPromiseUnseen {
+			for _, h := range q.x.answers[name] {
+				q.stated(h)
+			}
+		}
 		if s := q.x.boxed[name]; s != nil && !q.seen[name] { // what is said of every element is of the table
 			q.seen[name] = true
 			for _, a := range s.args {
@@ -1793,6 +1809,9 @@ func (q *query) sees(f *presburger.Formula) {
 		}
 	}
 }
+
+// PlantTruthPromiseUnseen leaves out what a call of an arm promises of the truth value it answers, as before (TestWhatASecondOperandSaidIsKnown).
+var PlantTruthPromiseUnseen bool
 
 // see takes a variable, and what it is computed of.
 func (q *query) see(v string) {

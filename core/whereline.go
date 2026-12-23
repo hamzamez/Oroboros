@@ -87,5 +87,33 @@ func Where(line int32, in string) string {
 	return fmt.Sprintf("line %d of module %s", at, path)
 }
 
+// Within is the definition of the root module that line is written in, as a refusal names it, and in where none is known. Staging inlines, so what is refused in a definition is met
+// in the entry point that called it: the line says which definition's text it is, the last that begins at or before it. Two on one line are told apart by nothing, and a line of
+// another module says its module (Where).
+func (r *Resolved) Within(line int32, in string) string {
+	if r == nil || r.Program == nil || line <= 0 || line>>lineBits != 0 || PlantRefusalEntryNamed {
+		return in
+	}
+	best, at, two := in, int32(0), false
+	for n, d := range r.Defs {
+		if d == nil || d.Line <= 0 || d.Line>>lineBits != 0 || d.Line > line || strings.ContainsAny(n, ".#") {
+			continue
+		}
+		switch {
+		case d.Line > at:
+			best, at, two = n, d.Line, false
+		case d.Line == at:
+			two = true
+		}
+	}
+	if two {
+		return in
+	}
+	return best
+}
+
+// PlantRefusalEntryNamed names every refusal's entry point, whatever definition its line is in (TestARefusalNamesTheFunctionItsLineIsIn).
+var PlantRefusalEntryNamed bool
+
 // PlantLineModuleUnmarked marks no line with its module (TestAnInlinedRefusalNamesItsModule).
 var PlantLineModuleUnmarked bool

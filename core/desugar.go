@@ -374,6 +374,9 @@ func armApart(pat, body *Term) (*Term, *Term) {
 			}
 		}
 		out := &Term{Kind: KApp, Kids: kids}
+		if !PlantArmLineLost {
+			out.Line = t.Line
+		}
 		if len(guards) > 0 && guards[len(guards)-1] == t {
 			kids[2] = renameFree(kids[2], binds)
 		}
@@ -382,6 +385,9 @@ func armApart(pat, body *Term) (*Term, *Term) {
 	p := walk(pat, true)
 	return p, renameFree(body, binds)
 }
+
+// PlantArmLineLost leaves an arm's pattern no line, so what does not match it is refused at the definition's (TestARefusalNamesTheFunctionItsLineIsIn).
+var PlantArmLineLost bool
 
 // PlantArmBinderShared leaves an arm's binder the name the program wrote
 // (TestAnArmsBinderIsItsOwn).

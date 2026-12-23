@@ -1582,7 +1582,7 @@ export fn run() (Int) { apply(inc, 7) }
 
 <!-- gen go docs/book/code/state/no-handed.oro -->
 ```
-oro: run, line 3: inc's parameter x takes a cell in scope, and is given an integer literal: a definition with a mode is called by its name, with a `var` (spec/local.md §5)
+oro: apply, line 3: inc's parameter x takes a cell in scope, and is given an integer literal: a definition with a mode is called by its name, with a `var` (spec/local.md §5)
 ```
 
 This is also how a function that writes a cell carries a claim. §15.2's `twice` was handed a

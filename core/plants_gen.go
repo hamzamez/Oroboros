@@ -2,7 +2,7 @@
 
 package core
 
-// 112 planted faults, registered so that a memo can key on the active ones.
+// 115 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	RegisterPlants("core", map[string]any{
 		"PlantAddressSetFree":        &PlantAddressSetFree,
@@ -10,6 +10,7 @@ func init() {
 		"PlantAliasRaw":              &PlantAliasRaw,
 		"PlantAliasReadAsPath":       &PlantAliasReadAsPath,
 		"PlantArmBinderShared":       &PlantArmBinderShared,
+		"PlantArmLineLost":           &PlantArmLineLost,
 		"PlantArmLinesLost":          &PlantArmLinesLost,
 		"PlantArrowCodomainDropped":  &PlantArrowCodomainDropped,
 		"PlantBinderAliasUnresolved": &PlantBinderAliasUnresolved,
@@ -73,9 +74,11 @@ func init() {
 		"PlantPlaceReadFirst":        &PlantPlaceReadFirst,
 		"PlantPlaceWrittenTwice":     &PlantPlaceWrittenTwice,
 		"PlantPrefixMinusUnary":      &PlantPrefixMinusUnary,
+		"PlantPrivateSetUnsaid":      &PlantPrivateSetUnsaid,
 		"PlantProjectionAsImport":    &PlantProjectionAsImport,
 		"PlantQuantifierSetUnread":   &PlantQuantifierSetUnread,
 		"PlantReaderFindsItsOwn":     &PlantReaderFindsItsOwn,
+		"PlantRefusalEntryNamed":     &PlantRefusalEntryNamed,
 		"PlantRefusalUnlined":        &PlantRefusalUnlined,
 		"PlantResultEndsDropped":     &PlantResultEndsDropped,
 		"PlantRewriteCopies":         &PlantRewriteCopies,

@@ -1,0 +1,44 @@
+package stdlib
+
+// The rows of what golib-data-2026-12-23 declares: the encodings, and what was left of the archives and of the packages every program meets.
+
+const (
+	dataField    = "a field read or written, the struct's projection or its update; the survey generates its literal alone"
+	dataConv     = "a conversion of a named type, of a copy, which the survey does not generate"
+	dataOverAny  = "a function over Go's `any`, which the survey does not generate"
+	dataVariable = "a package VARIABLE; the survey generates functions, methods and constants"
+)
+
+func init() {
+	row := func(file, module string, companions, ifaces []string, exempt map[string]string) {
+		e := handEntry{host: "go", dir: "targets/go", generated: file, modules: []string{module}, partial: true, exempt: map[string]string{}}
+		for _, c := range companions {
+			e.modules = append(e.modules, module+"/"+c)
+		}
+		for _, c := range ifaces {
+			e.ifaces = append(e.ifaces, module+"/"+c)
+		}
+		for n, why := range exempt {
+			e.exempt[module+n] = why
+		}
+		handDeclared = append(handDeclared, e)
+	}
+	row("encoding/xml.oro", "go/encoding/xml",
+		[]string{"Decoder", "Encoder", "StartElement", "EndElement", "CharData", "Comment", "Directive", "ProcInst", "Name", "Attr", "SyntaxError", "UnmarshalError", "UnsupportedTypeError", "TagPathError"},
+		[]string{"TokenReader", "Marshaler", "MarshalerAttr", "Unmarshaler", "UnmarshalerAttr"},
+		map[string]string{
+			".HTMLAutoClose": dataVariable, ".HTMLEntity": dataVariable,
+			".Marshal": dataOverAny, ".MarshalIndent": dataOverAny, ".Unmarshal": dataOverAny,
+			".CharDataOf": dataConv, ".CommentOf": dataConv, ".DirectiveOf": dataConv,
+			"/Decoder.Decode": dataOverAny, "/Decoder.DecodeElement": dataOverAny, "/Encoder.Encode": dataOverAny, "/Encoder.EncodeElement": dataOverAny,
+			"/Decoder.SetStrict": dataField, "/Decoder.SetAutoClose": dataField, "/Decoder.SetEntity": dataField, "/Decoder.SetDefaultSpace": dataField,
+			"/Entities":          "Go's map[string]string, which has no name of its own, and a map's three operations",
+			"/StartElement.Name": dataField, "/StartElement.Attr": dataField, "/EndElement.Name": dataField,
+			"/CharData.Text": dataConv, "/CharData.Bytes": dataConv, "/Comment.Text": dataConv, "/Comment.Bytes": dataConv, "/Directive.Text": dataConv, "/Directive.Bytes": dataConv,
+			"/ProcInst.Target": dataField, "/ProcInst.Inst": dataField, "/Name.Space": dataField, "/Name.Local": dataField, "/Attr.Name": dataField, "/Attr.Value": dataField,
+			"/SyntaxError.Line": dataField, "/SyntaxError.Msg": dataField,
+			"/TagPathError.Field1": dataField, "/TagPathError.Tag1": dataField, "/TagPathError.Field2": dataField, "/TagPathError.Tag2": dataField,
+		})
+
+	wholePackages = append(wholePackages, wholePackage{"encoding/xml", "encoding/xml.oro", "", nil})
+}

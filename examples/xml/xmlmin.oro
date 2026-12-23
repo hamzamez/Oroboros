@@ -1,0 +1,101 @@
+// xmlmin FILE: an XML document as small as it goes with no loss of what it says, on standard output: its comments gone, and each text that is white space alone, but inside
+// an element that says xml:space="preserve" (XML 1.0 §2.10). Status 1 where it is no XML in UTF-8, after what came before.
+//
+// A PROGRAM THAT NEEDS A PACKAGE: Go's encoding/xml, token by token with no name space looked up (targets/go/encoding/xml.oro). A document is a word of a Dyck language, and
+// this is a transducer on its letters: RawToken reads one, matching nothing, and the encoder writes one, matching the tags, so an end that closes nothing is refused where
+// it would be written. RawToken gives a name's prefix apart, as its Space, which the encoder would write as a declaration of its own: the prefix goes back in front of the
+// name first. An encoding other than UTF-8 needs the decoder's CharsetReader, a function that answers a value and an error, which a program cannot give a host today.
+use go
+use go/os as gos
+use go/os/File
+use go/encoding/xml
+use go/encoding/xml/Decoder
+use go/encoding/xml/Encoder
+use go/encoding/xml/StartElement as Start
+use go/encoding/xml/EndElement as End
+use go/encoding/xml/CharData as Text
+use go/encoding/xml/Name
+use go/encoding/xml/Attr
+use go/bytes
+use go/strings
+use go/errors
+use go/io
+use go/fmt
+use result
+
+fn say(what) { ignore(fmt.Fprintln(gos.Stderr(), "xmlmin:", what)) }
+
+// a name as the document wrote it
+fn whole(n) (xml.Name) { if go.`==`(Name.Space(n), "") { n } else { Name.new(strings.Join(array { Name.Space(n), Name.Local(n) }, ":"), "") } }
+
+fn start(s) {
+    a = Start.Attr(s)
+    Start.new(array { Attr.new(whole(Attr.Name(a[i])), Attr.Value(a[i])) : i ∈ 0..len(a)-1 }, whole(Start.Name(s)))
+}
+
+// what s says of the white space in it: that it is to be kept, that it is not, or nothing, and then what is so outside, kept, holds
+fn keeps(s, kept) {
+    a = Start.Attr(s)
+    loop i = 0 {
+        i >= len(a) -> kept
+        go.`==`(Name.Space(Attr.Name(a[i])), "xml") && go.`==`(Name.Local(Attr.Name(a[i])), "space") -> go.`==`(Attr.Value(a[i]), "preserve")
+        else -> again(i + 1)
+    }
+}
+
+deepest = 1000
+
+// the document d written to e, and what broke it off
+fn copy(d, e) (result.Result((), error)) {
+    // whether white space is kept at each depth; at 0, outside every element, it is not
+    var kept := array { false : _ ∈ 0..deepest }
+    loop depth = 0 {
+        else -> case Decoder.RawToken(d) {
+            result.'err(x) -> if errors.Is(x, io.EOF()) { result.'ok(()) } else { result.'err(x) }
+            result.'ok(t) -> case go.as(xml.Token, xml.StartElement)(t) {
+                'some(s) -> if depth >= deepest { result.'err(errors.New("elements too deep")) } else {
+                    kept[depth + 1] := keeps(s, kept[depth])
+                    try result.'ok(_) = Encoder.EncodeToken(e, start(s)) { again(depth + 1) }
+                }
+                'none -> case go.as(xml.Token, xml.EndElement)(t) {
+                    // the encoder refuses an end where nothing is open
+                    'some(s) -> try result.'ok(_) = Encoder.EncodeToken(e, End.new(whole(End.Name(s)))) { again(if depth > 0 { depth - 1 } else { 0 }) }
+                    'none -> case go.as(xml.Token, xml.CharData)(t) {
+                        'some(c) -> if len(bytes.TrimSpace(Text.Bytes(c))) > 0 || kept[depth] {
+                            try result.'ok(_) = Encoder.EncodeToken(e, c) { again(depth) }
+                        } else { again(depth) }
+                        'none -> case go.as(xml.Token, xml.Comment)(t) {
+                            'some(_) -> again(depth)
+                            'none -> case go.as(xml.Token, xml.ProcInst)(t) {
+                                'some(o) -> try result.'ok(_) = Encoder.EncodeToken(e, o) { again(depth) }
+                                // a directive, <!DOCTYPE …>
+                                'none -> try result.'ok(_) = Encoder.EncodeToken(e, t) { again(depth) }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+export fn main() {
+    av = gos.Args()
+    gos.Exit(if len(av) != 2 { ignore(fmt.Fprintln(gos.Stderr(), "usage: xmlmin FILE")); 2 } else {
+        case gos.Open(av[1]) {
+            result.'err(x) -> { say(x); 1 }
+            result.'ok(f) -> {
+                d = xml.NewDecoder(f)
+                e = xml.NewEncoder(gos.Stdout())
+                done = copy(d, e)
+                ignore(File.Close(f))
+                ended = Encoder.Close(e)
+                ignore(fmt.Fprintln(gos.Stdout()))
+                case done {
+                    result.'err(x) -> { ignore(ended); say(x); 1 }
+                    result.'ok(_) -> case ended { result.'err(x) -> { say(x); 1 }; result.'ok(_) -> 0 }
+                }
+            }
+        }
+    })
+}

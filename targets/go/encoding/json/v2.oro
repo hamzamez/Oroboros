@@ -17,13 +17,21 @@
 // pointer no set names, so a function asks by an interface: go.as(go.Value, fmt.Stringer)(v). An UNMARSHALER writes the place it is given, by a method of it: go.as(go.Value,
 // encoding.BinaryUnmarshaler)(v). They are kept, and called at each Marshal or Unmarshal they are an option of, from any goroutine, so they capture only what is `Shared` (ADR 0267).
 //
+// AT A TYPE T of the program's choice, one of Go's by its name (time.Time, url.URL), each is a map between T and the texts, and what the package does about where it stands is Go's:
+//   - MARSHALFUNC(T) is an encoder enc_T : T → L, its answer the value's whole text, checked; it may not answer ErrUnsupported, being asked of nothing but a T. MARSHALTOFUNCAT(T)
+//     writes one value to the encoder it is lent, and may;
+//   - UNMARSHALFUNC(T) is a decoder: Go gives its function one value's text, read during the call and not kept, and a place *T; here it is the function on what the place holds that this is,
+//     (text, old) ↦ (new, none) or (new, the error), and the declaration puts new there, so one that fails answers old. UNMARSHALFROMFUNCAT(T) reads one value from the decoder it is
+//     lent, and may answer ErrUnsupported where it has read nothing.
+//   At T = go.Value a decoder is asked of every place that is an `any`, so of every value inside a go.Fields: a tree of a program's own leaves (examples/json/logtime.oro).
+//   A T that is Go's int64 by another name, a time.Duration, is the integer it is here, with no name for a function to be at.
+//
+// GETOPTION(T)(o, setter) is the value a setting has in o, 'none where o does not say: o is a finite function, and the setter, a function of T in T's setting, says which place of it
+// by the setting it makes: fn(v) { json.Deterministic(v) }. A function that makes no one setting, a join, is Go's panic, which no `where` here states.
+//
 // WHAT IS NOT DECLARED:
-//   - MarshalFunc, which may not answer ErrUnsupported, "not mine", so at `any` it would have to write every value there is: MarshalToFunc may;
-//   - the two others at a type T of the program's choice, since a set given to a declaration does not reach inside its function's own set: they are at T = any;
-//   - UnmarshalFunc, which may not answer ErrUnsupported, so at `any` it would have to write every place there is: UnmarshalFromFunc may;
 //   - MarshalerTo and UnmarshalerFrom of the program's own, methods the host calls on its value;
-//   - GetOption, whose `setter` is one of these functions itself, read by its address: a program's λ is another function;
-//   - SemanticError.GoType, reflect's.
+//   - Options, Marshaler and Unmarshaler, which are jsontext's and encoding/json's, one type each, and are declared there.
 module go/encoding/json/v2 {
     use result
     pub set SemanticError = host "*json.SemanticError"
@@ -34,7 +42,22 @@ module go/encoding/json/v2 {
     pub set Unmarshalers = host "*json.Unmarshalers"
 
     // lists that are made once and never written
-
+    pub fn MarshalFunc(T ⊆ Any) {
+        fn(f ∈ fn(v ∈ T) (r ∈ result.Result(Array(0..255), error))) (Marshalers) { host expr "json.MarshalFunc[${T}](${f})" import "encoding/json/v2" }
+    }
+    pub fn MarshalToFuncAt(T ⊆ Any) {
+        fn(f ∈ fn(enc ∈ `go/encoding/json/jsontext`.Encoder, v ∈ T) (r ∈ Option(error))) (Marshalers) { host expr "json.MarshalToFunc[${T}](${f})" import "encoding/json/v2" }
+    }
+    pub fn UnmarshalFunc(T ⊆ Any) {
+        fn(f ∈ fn(data ∈ Array(0..255), old ∈ T) (new ∈ T, e ∈ Option(error))) (Unmarshalers) {
+            host expr "json.UnmarshalFunc(func(f func([]byte, ${T}) (${T}, error)) func([]byte, *${T}) error { return func(b []byte, p *${T}) (err error) { *p, err = f(b, *p); return } }(${f}))" import "encoding/json/v2"
+        }
+    }
+    pub fn UnmarshalFromFuncAt(T ⊆ Any) {
+        fn(f ∈ fn(dec ∈ `go/encoding/json/jsontext`.Decoder, old ∈ T) (new ∈ T, e ∈ Option(error))) (Unmarshalers) {
+            host expr "json.UnmarshalFromFunc(func(f func(*jsontext.Decoder, ${T}) (${T}, error)) func(*jsontext.Decoder, *${T}) error { return func(d *jsontext.Decoder, p *${T}) (err error) { *p, err = f(d, *p); return } }(${f}))" import "encoding/json/v2" "encoding/json/jsontext"
+        }
+    }
     pub fn MarshalToFunc(f ∈ fn(enc ∈ `go/encoding/json/jsontext`.Encoder, v ∈ go.Value) (r ∈ Option(error))) (Marshalers) { host expr "json.MarshalToFunc[any](${f})" import "encoding/json/v2" }
     pub fn UnmarshalFromFunc(f ∈ fn(dec ∈ `go/encoding/json/jsontext`.Decoder, v ∈ go.Value) (r ∈ Option(error))) (Unmarshalers) { host expr "json.UnmarshalFromFunc[any](${f})" import "encoding/json/v2" }
     pub fn JoinMarshalers(ms ∈ Array(Marshalers)) (Marshalers) variadic ensure ms' == ms && ms' ↦ _ { host expr "json.JoinMarshalers(${ms}...)" import "encoding/json/v2" }
@@ -62,6 +85,12 @@ module go/encoding/json/v2 {
         host expr "json.UnmarshalDecode(${in}, ${out}, ${opts}...)" import "encoding/json/v2"
     }
 
+    // the setter is asked once, of T's zero, before it answers: setter(zero) in the source's one place
+    pub fn GetOption(T ⊆ Any) {
+        fn(opts ∈ `go/encoding/json/jsontext`.Options, setter ∈ fn(v ∈ T) (r ∈ `go/encoding/json/jsontext`.Options) ordered) (Option(T)) pure ensure setter' ↦ _ {
+            host expr "json.GetOption[${T}](${opts}, ${setter})" import "encoding/json/v2" comma_ok
+        }
+    }
     pub fn DefaultOptionsV2() (`go/encoding/json/jsontext`.Options) pure { host expr "json.DefaultOptionsV2()" import "encoding/json/v2" }
     pub fn JoinOptions(srcs ∈ Array(`go/encoding/json/jsontext`.Options)) (`go/encoding/json/jsontext`.Options) pure variadic { host expr "json.JoinOptions(${srcs}...)" import "encoding/json/v2" }
     pub fn Deterministic(v ∈ Bool) (`go/encoding/json/jsontext`.Options) pure { host expr "json.Deterministic(${v})" import "encoding/json/v2" }
@@ -73,6 +102,8 @@ module go/encoding/json/v2 {
     pub fn StringifyNumbers(v ∈ Bool) (`go/encoding/json/jsontext`.Options) pure { host expr "json.StringifyNumbers(${v})" import "encoding/json/v2" }
 
     module SemanticError {
+        // the Go type that would not hold the value or be written, none where it is not known
+        pub fn GoType(self ∈ SemanticError) (Option(`go/reflect`.Type)) pure { host expr "${self}.GoType" }
         pub fn Error(self ∈ SemanticError) (bytestring) pure { host expr "${self}.Error()" }
         pub fn Unwrap(self ∈ SemanticError) (Option(error)) pure { host expr "${self}.Unwrap()" }
         pub fn ByteOffset(self ∈ SemanticError) (0..2^63-1) pure { host expr "${self}.ByteOffset" }

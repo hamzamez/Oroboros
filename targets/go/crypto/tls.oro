@@ -27,11 +27,14 @@
 // WHAT IS NOT DECLARED:
 //   - UnwrapSession, which answers a state, an error, or neither, (nil, nil), "a full handshake": what a function of the program's gives is a value or a failure;
 //   - NameToCertificate, a map from strings, which a Map is not; deprecated;
-//   - ClientHelloInfo's, QUICConfig's and RecordHeaderError's Conn, and the Contexts of ClientHelloInfo and CertificateRequestInfo: fields of what only a
-//     function the Config keeps is given.
 module go/crypto/tls {
     use result
     pub set Config = host "*tls.Config"
+    // what a program holds as integers, by the constants below; any an int is
+    pub set ClientAuthType = -2^63..2^63-1
+    pub set RenegotiationSupport = -2^63..2^63-1
+    pub set QUICEncryptionLevel = -2^63..2^63-1
+    pub set QUICEventKind = -2^63..2^63-1
     repr Config niche host expr "%s == nil"
     pub set Conn = host "*tls.Conn"
     pub set Dialer = host "*tls.Dialer"
@@ -401,6 +404,10 @@ module go/crypto/tls {
         pub fn SupportedVersions(self ∈ ClientHelloInfo) (Array(0..65535)) pure { host expr "${self}.SupportedVersions" }
         pub fn Extensions(self ∈ ClientHelloInfo) (Array(0..65535)) pure { host expr "${self}.Extensions" }
         pub fn HelloRetryRequest(self ∈ ClientHelloInfo) (Bool) pure { host expr "${self}.HelloRetryRequest" }
+        // the connection under the handshake, for who is at its other end: "Do not read from, or write to, this connection". None in one `of` made
+        pub fn Conn(self ∈ ClientHelloInfo) (Option(`go/net`.Conn)) pure { host expr "func() (net.Conn, bool) { c := ${self}.Conn; return c, c != nil }()" import "net" comma_ok }
+        // the handshake's, done when it is over: a child of what HandshakeContext was given. One `of` made is of no handshake, and its context Go's nil: here the one never done
+        pub fn Context(self ∈ ClientHelloInfo) (`go/context`.Context) pure { host expr "func(c context.Context) context.Context { var _ *tls.ClientHelloInfo; if c == nil { return context.Background() }; return c }(${self}.Context())" import "crypto/tls" "context" }
     }
     module CertificateRequestInfo {
         use result
@@ -409,6 +416,8 @@ module go/crypto/tls {
         }
         // whether the certificate would do for this one, and why not
         pub fn SupportsCertificate(self ∈ CertificateRequestInfo, c ∈ CertificateRef) (result.Result((), error)) { host expr "${self}.SupportsCertificate(${c})" }
+        // the handshake's, as ClientHelloInfo's
+        pub fn Context(self ∈ CertificateRequestInfo) (`go/context`.Context) pure { host expr "func(c context.Context) context.Context { var _ *tls.CertificateRequestInfo; if c == nil { return context.Background() }; return c }(${self}.Context())" import "crypto/tls" "context" }
         pub fn AcceptableCAs(self ∈ CertificateRequestInfo) (Array(Array(0..255))) pure { host expr "${self}.AcceptableCAs" }
         pub fn SignatureSchemes(self ∈ CertificateRequestInfo) (Array(SignatureScheme)) pure { host expr "${self}.SignatureSchemes" }
         pub fn Version(self ∈ CertificateRequestInfo) (0..65535) pure { host expr "int(${self}.Version)" }
@@ -441,12 +450,17 @@ module go/crypto/tls {
     }
     module RecordHeaderError {
         pub fn Error(self ∈ RecordHeaderError) (bytestring) pure { host expr "${self}.Error()" }
+        // the connection still, where the other side's first word was no TLS, so that a server may answer it in its own: 'none after a handshake, or where an alert was written
+        pub fn Conn(self ∈ RecordHeaderError) (Option(`go/net`.Conn)) pure { host expr "func() (net.Conn, bool) { c := ${self}.Conn; return c, c != nil }()" import "net" comma_ok }
         pub fn Msg(self ∈ RecordHeaderError) (bytestring) pure { host expr "${self}.Msg" }
         pub fn RecordHeader(self ∈ RecordHeaderError) (r ∈ Array(0..255)) pure ensure len(r) == 5 { host expr "func(h [5]byte) []byte { return h[:] }(${self}.RecordHeader)" }
     }
     module QUICConfig {
         pub fn ref(tLSConfig ∈ Config, enableSessionEvents ∈ Bool) (QUICConfig) { host expr "&tls.QUICConfig{TLSConfig: ${tLSConfig}, EnableSessionEvents: ${enableSessionEvents}}" import "crypto/tls" }
         pub fn TLSConfig(self ∈ QUICConfig) (Config) pure { host expr "${self}.TLSConfig" }
+        // what each ClientHelloInfo's Conn is to be
+        pub fn ClientHelloInfoConn(self ∈ QUICConfig) (Option(`go/net`.Conn)) pure { host expr "func() (net.Conn, bool) { c := ${self}.ClientHelloInfoConn; return c, c != nil }()" import "net" comma_ok }
+        pub fn SetClientHelloInfoConn(self ∈ QUICConfig, c ∈ `go/net`.Conn) (QUICConfig) { host stmt "${self}.ClientHelloInfoConn = ${c}" }
         pub fn EnableSessionEvents(self ∈ QUICConfig) (Bool) pure { host expr "${self}.EnableSessionEvents" }
     }
     module QUICConn {

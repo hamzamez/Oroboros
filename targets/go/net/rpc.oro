@@ -13,10 +13,17 @@
 // go/encoding/json reads into a cell of a go.Value is any of JSON's values, and is written as it was (examples/net/callrpc.oro).
 //
 // REGISTER takes a value whose METHODS are the service. A program has values of the host's with methods and none of its own, so to serve
-// something of its own is a wall; the server's half is declared for a value of a package's.
+// something of its own by Register is a wall; the server's half is declared for a value of a package's.
 //
-// WHAT IS NOT DECLARED: Client.Go, which answers by a channel, and Call, what it answers with; Request, Response and the codecs' methods, which are a codec's
-// to write.
+// UNDER REGISTER IS THE CODEC, and with it a program is a server without a method: ReadRequestHeader gives the question's name and its number, ReadRequestBody its argument, into a cell, and
+// WriteResponse the answer to that number, the map from a name to a function being a `case` of the program's (examples/net/servrpc.oro). A question's body must be read, or discarded, before
+// the next header; its answer may wait. A codec's writes are the program's to put one after another; Go's own server has a lock for it.
+//
+// GO, ONE QUESTION AMONG SEVERAL. Client.Go sends the question and answers a Call at once; the connection's own goroutine writes the reply when it comes, so the reply is a memory of the
+// Call's, a T, and not a cell of the program's. DONE waits for it, `<-call.Done`, once: a second Done of the same Call waits for ever. Before Done, Reply and Error are being written, and
+// what a program reads there is nothing it may use.
+//
+// WHAT IS NOT DECLARED: a ClientCodec or a ServerCodec of the program's own, methods the host calls on its value; Call.Args, which the program gave.
 module go/net/rpc {
     use result
     pub set Client = host "*rpc.Client"
@@ -24,6 +31,10 @@ module go/net/rpc {
     pub set ServerError = host "rpc.ServerError"
     pub set ClientCodec = host "rpc.ClientCodec"
     pub set ServerCodec = host "rpc.ServerCodec"
+    // what a codec writes before a question and before an answer
+    pub set Request = host "*rpc.Request"
+    pub set Response = host "*rpc.Response"
+    pub set Call = host "*rpc.Call"
 
     pub fn ErrShutdown() (error) pure { host expr "rpc.ErrShutdown" import "net/rpc" }
     pub fn DefaultRPCPath() (bytestring) pure { host expr "rpc.DefaultRPCPath" import "net/rpc" }
@@ -57,6 +68,10 @@ module go/net/rpc {
         pub fn Call(self ∈ Client, serviceMethod ∈ bytestring, args ∈ go.Value, reply ∈ go.Value inout) (result.Result((), error)) {
             host expr "${self}.Call(${serviceMethod}, ${args}, ${reply})"
         }
+        // sent, and not waited for: the Call holds a T for the reply, `reply` until it is written
+        pub fn Go(T ⊆ Any) { fn(self ∈ Client, serviceMethod ∈ bytestring, args ∈ go.Value, reply ∈ T) (`go/net/rpc`.Call) {
+            host expr "${self}.Go(${serviceMethod}, ${args}, func(v ${T}) *${T} { return &v }(${reply}), nil)"
+        } }
         pub fn Close(self ∈ Client) (result.Result((), error)) { host expr "${self}.Close()" }
     }
     module Server {
@@ -73,10 +88,56 @@ module go/net/rpc {
         // what HandleHTTP puts at rpcPath: a CONNECT takes the connection over, and any other request is a 405
         pub fn ServeHTTP(self ∈ Server, w ∈ `go/net/http`.ResponseWriter, req ∈ `go/net/http`.Request) (Server) { host stmt "${self}.ServeHTTP(${w}, ${req})" }
     }
+    module Call {
+        // until the answer is come, once for each Call
+        pub fn Done(self ∈ `go/net/rpc`.Call) (`go/net/rpc`.Call) { host expr "<-${self}.Done" }
+        pub fn ServiceMethod(self ∈ `go/net/rpc`.Call) (bytestring) pure { host expr "${self}.ServiceMethod" }
+        // after Done: the reply, at the T the question was sent at, and 'none at another
+        pub fn Reply(T ⊆ Any) { fn(self ∈ `go/net/rpc`.Call) (Option(T)) { host expr "func(c *rpc.Call) (v ${T}, ok bool) { p, ok := c.Reply.(*${T}); if ok { v = *p }; return v, ok }(${self})" import "net/rpc" comma_ok } }
+        // after Done: 'none where the reply is written
+        pub fn Error(self ∈ `go/net/rpc`.Call) (Option(error)) { host expr "${self}.Error" }
+    }
+    module Request {
+        pub fn zero() (`go/net/rpc`.Request) { host expr "new(rpc.Request)" import "net/rpc" }
+        pub fn ref(serviceMethod ∈ bytestring, seq ∈ 0..2^64-1) (`go/net/rpc`.Request) { host expr "&rpc.Request{ServiceMethod: ${serviceMethod}, Seq: ${seq}}" import "net/rpc" }
+        pub fn ServiceMethod(self ∈ `go/net/rpc`.Request) (bytestring) pure { host expr "${self}.ServiceMethod" }
+        // the number a server answers with
+        pub fn Seq(self ∈ `go/net/rpc`.Request) (0..2^64-1) pure { host expr "${self}.Seq" }
+    }
+    module Response {
+        pub fn zero() (`go/net/rpc`.Response) { host expr "new(rpc.Response)" import "net/rpc" }
+        // an error of "" is an answer, and any other in the value's place
+        pub fn ref(serviceMethod ∈ bytestring, seq ∈ 0..2^64-1, error ∈ bytestring) (`go/net/rpc`.Response) {
+            host expr "&rpc.Response{ServiceMethod: ${serviceMethod}, Seq: ${seq}, Error: ${error}}" import "net/rpc"
+        }
+        pub fn ServiceMethod(self ∈ `go/net/rpc`.Response) (bytestring) pure { host expr "${self}.ServiceMethod" }
+        pub fn Seq(self ∈ `go/net/rpc`.Response) (0..2^64-1) pure { host expr "${self}.Seq" }
+        pub fn Error(self ∈ `go/net/rpc`.Response) (bytestring) pure { host expr "${self}.Error" }
+    }
+    // A client's half: a question written, then of each answer its header and its body, into a cell or passed over
+    module ClientCodec {
+        use result
+        pub fn WriteRequest(self ∈ ClientCodec, r ∈ `go/net/rpc`.Request, body ∈ go.Value) (result.Result((), error)) { host expr "${self}.WriteRequest(${r}, ${body})" }
+        pub fn ReadResponseHeader(self ∈ ClientCodec, r ∈ `go/net/rpc`.Response) (result.Result((), error)) { host expr "${self}.ReadResponseHeader(${r})" }
+        pub fn ReadResponseBody(self ∈ ClientCodec, body ∈ go.Value inout) (result.Result((), error)) { host expr "${self}.ReadResponseBody(${body})" }
+        pub fn discardResponseBody(self ∈ ClientCodec) (result.Result((), error)) { host expr "${self}.ReadResponseBody(nil)" }
+        pub fn Close(self ∈ ClientCodec) (result.Result((), error)) { host expr "${self}.Close()" }
+    }
+    module ServerCodec {
+        use result
+        // io.EOF where the other end is done
+        pub fn ReadRequestHeader(self ∈ ServerCodec, r ∈ `go/net/rpc`.Request) (result.Result((), error)) { host expr "${self}.ReadRequestHeader(${r})" }
+        pub fn ReadRequestBody(self ∈ ServerCodec, body ∈ go.Value inout) (result.Result((), error)) { host expr "${self}.ReadRequestBody(${body})" }
+        pub fn discardRequestBody(self ∈ ServerCodec) (result.Result((), error)) { host expr "${self}.ReadRequestBody(nil)" }
+        pub fn WriteResponse(self ∈ ServerCodec, r ∈ `go/net/rpc`.Response, body ∈ go.Value) (result.Result((), error)) { host expr "${self}.WriteResponse(${r}, ${body})" }
+        pub fn Close(self ∈ ServerCodec) (result.Result((), error)) { host expr "${self}.Close()" }
+    }
     module ServerError {
         pub fn Error(self ∈ ServerError) (bytestring) pure { host expr "${self}.Error()" }
     }
     axiom Client ⊆ `go/io`.Closer
+    axiom ClientCodec ⊆ `go/io`.Closer
+    axiom ServerCodec ⊆ `go/io`.Closer
     axiom Server ⊆ `go/net/http`.Handler
     axiom ServerError ⊆ error
 }

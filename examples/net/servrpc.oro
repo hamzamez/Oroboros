@@ -1,0 +1,78 @@
+// servrpc ADDRESS N: a server of JSON-RPC 1.0, for N connections one after another, each until its other end closes it. A program in Python, in JavaScript or in Go asks it:
+//
+//     {"method": "Words.Count", "params": ["one two  three"], "id": 1}  →  {"id": 1, "result": 3, "error": null}
+//
+// THE ALGEBRA. A codec is a stream of numbered questions and a stream of answers, each answer carrying its question's number, and a service is a partial map
+// (method, argument) ⇀ value: outside it the answer is an error, and the connection goes on. Go's own server, rpc.Register, finds the methods on a Go value by reflection, and a program of
+// this language has none to give it. The codec is under that: ReadRequestHeader, ReadRequestBody and WriteResponse are the server, and the map from a name to a function is a `case` of the program's.
+//
+// An argument is any of JSON's values: a text is a go.bytestring in Go's `any`, a number a float64, and a method says what it takes by go.as.
+use go
+use go/context
+use go/context/Context
+use go/fmt
+use go/net
+use go/net/Addr
+use go/net/Listener
+use go/net/rpc
+use go/net/rpc/Request
+use go/net/rpc/Response
+use go/net/rpc/ServerCodec
+use go/net/rpc/jsonrpc
+use go/os as gos
+use go/strconv
+use go/strings
+use result
+
+fn say(e) { ignore(fmt.Fprintln(gos.Stderr(), "servrpc:", e)) }
+
+fn null() { Context.Value(context.Background(), 0) }
+
+// one question: whether there may be another
+fn ask(c) {
+    r = Request.zero()
+    case ServerCodec.ReadRequestHeader(c, r) {
+        result.'err(e) -> false
+        result.'ok(_) -> {
+            var x := null()
+            read = ServerCodec.ReadRequestBody(c, x)
+            m = Request.ServiceMethod(r)
+            // the answer to this question, or why there is none
+            reply = fn(y) { ServerCodec.WriteResponse(c, Response.ref(m, Request.Seq(r), ""), y) }
+            refuse = fn(e) { ServerCodec.WriteResponse(c, Response.ref(m, Request.Seq(r), e), 0) }
+            wrote = case read {
+                result.'err(e) -> refuse(fmt.Sprint(e))
+                result.'ok(_) -> case go.as(go.Value, go.bytestring)(x) {
+                    'none -> refuse("the argument is no text")
+                    'some(s) -> if go.`==`(m, "Words.Count") { reply(len(strings.Fields(s))) }
+                        else { if go.`==`(m, "Words.Upper") { reply(strings.ToUpper(s)) }
+                        else { refuse(fmt.Sprint("no method ", strconv.Quote(m))) } }
+                }
+            }
+            case wrote { result.'ok(_) -> true; result.'err(e) -> { say(e); false } }
+        }
+    }
+}
+
+fn serve(c) { loop more = true { more -> again(ask(c)); else -> ignore(ServerCodec.Close(c)) } }
+
+export fn main() {
+    av = gos.Args()
+    (k, r) = if len(av) == 3 { strconv.Atoi(av[2]) } else { (0, result.'ok(())) }
+    n = case r { result.'ok(_) -> k; result.'err(_) -> 0 }
+    gos.Exit(if n < 1 { ignore(fmt.Fprintln(gos.Stderr(), "use: servrpc ADDRESS CONNECTIONS")); 2 } else {
+        case net.Listen("tcp", av[1]) {
+            result.'err(e) -> { say(e); 1 }
+            result.'ok(l) -> {
+                fmt.Println(Addr.String(Listener.Addr(l)))
+                loop k = 0 {
+                    k == n -> 0
+                    else -> case Listener.Accept(l) {
+                        result.'err(e) -> { say(e); 1 }
+                        result.'ok(c) -> { serve(jsonrpc.NewServerCodec(c)); again(k + 1) }
+                    }
+                }
+            }
+        }
+    })
+}

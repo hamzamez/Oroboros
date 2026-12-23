@@ -24,8 +24,9 @@
 // NullT, on a fresh one (ADR 0219); Value goes back, NULL the any that holds nothing. RAWBYTES is a column's bytes in the driver's own memory: `bytes`
 // is a window of it, the host's to write again at the next Next, so it is read before.
 //
-// WHAT IS NOT DECLARED: ColumnType.ScanType, a reflect.Type; Out, whose Dest is a pointer kept until the call and written by it; ConvertAssign, which writes
-// a driver's destination, and a driver is methods of the program's.
+// AN OUTPUT PARAMETER, Out, holds a memory that the statement writes when it runs, a T: o = Out.of(T)(v, false) is an argument, and Out.Dest(T)(o) what the procedure left there.
+//
+// EVERY EXPORTED NAME IS HERE; a Scanner of the program's own is methods the host calls on its value, a wall.
 module go/database/sql {
     use result
     pub set DB = host "*sql.DB"
@@ -41,6 +42,12 @@ module go/database/sql {
     pub set Result = host "sql.Result"
     pub set DBStats = host "sql.DBStats"
     pub set IsolationLevel = host "sql.IsolationLevel"
+    pub set Out = host "sql.Out"
+    // dest := src by Scan's rules, dest a cell of any set as Scan's are, an error where src would lose something: a number's text to a number, bytes to a text, a NULL to a NullT alone. The context is what RowsColumnScanner is
+    // given, and ScanContext.zero() elsewhere
+    pub fn ConvertAssign(scanCtx ∈ `go/database/sql/driver`.ScanContext, dest ∈ go.Value inout, src ∈ go.Value) (result.Result((), error)) {
+        host expr "sql.ConvertAssign(${scanCtx}, ${dest}, ${src})" import "database/sql"
+    }
     pub set NamedArg = host "sql.NamedArg"
     pub set NullBool = host "sql.NullBool"
     pub set NullByte = host "sql.NullByte"
@@ -238,6 +245,15 @@ module go/database/sql {
         pub fn DecimalSize(self ∈ ColumnType) (precision ∈ -2^63..2^63-1, scale ∈ -2^63..2^63-1, ok ∈ Bool) pure { host expr "${self}.DecimalSize()" }
         pub fn Length(self ∈ ColumnType) (Option(-2^63..2^63-1)) pure { host expr "${self}.Length()" comma_ok }
         pub fn Nullable(self ∈ ColumnType) (nullable ∈ Bool, ok ∈ Bool) pure { host expr "${self}.Nullable()" }
+        // the Go type a Scan would do best to have, `interface {}` where the driver does not say
+        pub fn ScanType(self ∈ ColumnType) (Option(`go/reflect`.Type)) pure { host expr "${self}.ScanType()" }
+    }
+    module Out {
+        // `in`: the parameter goes in as well, with what dest holds
+        pub fn of(T ⊆ Any) { fn(dest ∈ T, in ∈ Bool) (`go/database/sql`.Out) { host expr "sql.Out{Dest: func(v ${T}) *${T} { return &v }(${dest}), In: ${in}}" import "database/sql" } }
+        pub fn In(self ∈ `go/database/sql`.Out) (Bool) pure { host expr "${self}.In" }
+        // what it holds, at the T it was made at, and 'none at another
+        pub fn Dest(T ⊆ Any) { fn(self ∈ `go/database/sql`.Out) (Option(T)) { host expr "func(o sql.Out) (v ${T}, ok bool) { p, ok := o.Dest.(*${T}); if ok { v = *p }; return v, ok }(${self})" import "database/sql" comma_ok } }
     }
     module IsolationLevel {
         pub fn String(self ∈ IsolationLevel) (bytestring) pure { host expr "${self}.String()" }
@@ -305,6 +321,14 @@ module go/database/sql {
         pub fn get(self ∈ NullString) (Option(bytestring)) pure { host expr "${self}.String, ${self}.Valid" comma_ok }
     }
     module Null {
+        use result
+        // an argument that is v or, where not valid, NULL
+        pub fn Of(T ⊆ Any) { fn(v ∈ T, valid ∈ Bool) (`go/database/sql`.Null(T)) pure { host expr "sql.Null[${T}]{V: ${v}, Valid: ${valid}}" import "database/sql" } }
+        // the function Go's Scan computes on a fresh one: 'none of a NULL, and T's conversion elsewhere
+        pub fn Scan(T ⊆ Any) { fn(value ∈ go.Value) (result.Result(`go/database/sql`.Null(T), error)) {
+            host expr "func() (n sql.Null[${T}], err error) { err = n.Scan(${value}); return n, err }()" import "database/sql"
+        } }
+        pub fn Value(T ⊆ Any) { fn(self ∈ `go/database/sql`.Null(T)) (result.Result(`go/database/sql/driver`.Value, error)) { host expr "${self}.Value()" } }
         pub fn get(T ⊆ Any) {
             fn(self ∈ `go/database/sql`.Null(T)) (Option(T)) pure { host expr "${self}.V, ${self}.Valid" comma_ok }
         }

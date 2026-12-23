@@ -21,6 +21,10 @@
 // comment, an action, a branch and a list; a program makes a node by parsing its text. NewIdentifier is the package's own constructor, and is declared.
 module go/text/template/parse {
     use result
+    // Go's named integers: a node's kind, a byte of the text, and a tree's word of modes; Go's methods Type and Position of the first two are the identity
+    pub set NodeType = -2^63..2^63-1
+    pub set Pos = -2^63..2^63-1
+    pub set Mode = 0..2^64-1
     pub set Tree = host "*parse.Tree"
     pub set Trees = host "map[string]*parse.Tree"
     pub set Node = host "parse.Node"

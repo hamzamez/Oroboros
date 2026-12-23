@@ -11,7 +11,7 @@
 // WHAT A DRIVER MAY DO BESIDES is an interface each, which Go asks of a Conn, a Stmt, a Driver or a Rows as a program does here, by the inclusion's
 // retraction: go.as(driver.Conn, driver.Pinger)(c), or of the any that sql.Conn.Raw gives. The deprecated Execer, Queryer and ColumnConverter are not here.
 //
-// NOT DECLARED: RowsColumnTypeScanType, whose answer is a reflect.Type; RowsColumnScanner.ScanColumn, which writes a pointer it is given as an any.
+// NOT DECLARED: a Driver of the program's own, above. Go's variables Bool, Int32 and String are BoolConverter, Int32Converter and StringConverter.
 module go/database/sql/driver {
     use result
     pub set Driver = host "driver.Driver"
@@ -42,6 +42,9 @@ module go/database/sql/driver {
     pub set RowsColumnTypeNullable = host "driver.RowsColumnTypeNullable"
     pub set RowsColumnTypePrecisionScale = host "driver.RowsColumnTypePrecisionScale"
     pub set RowsNextResultSet = host "driver.RowsNextResultSet"
+    pub set RowsColumnTypeScanType = host "driver.RowsColumnTypeScanType"
+    // a level of database/sql's by its place in Go's list, any an int is
+    pub set IsolationLevel = -2^63..2^63-1
     pub set ScanContext = host "driver.ScanContext"
     pub set SessionResetter = host "driver.SessionResetter"
     pub set StmtExecContext = host "driver.StmtExecContext"
@@ -189,6 +192,13 @@ module go/database/sql/driver {
     module RowsColumnTypePrecisionScale {
         pub fn ColumnTypePrecisionScale(self ∈ RowsColumnTypePrecisionScale, index ∈ Word) (precision ∈ -2^63..2^63-1, scale ∈ -2^63..2^63-1, ok ∈ Bool) where 0 <= index { host expr "${self}.ColumnTypePrecisionScale(${index})" }
     }
+    module RowsColumnTypeScanType {
+        pub fn ColumnTypeScanType(self ∈ RowsColumnTypeScanType, index ∈ Word) (Option(`go/reflect`.Type)) where 0 <= index { host expr "${self}.ColumnTypeScanType(${index})" }
+    }
+    module ScanContext {
+        // of no query under way
+        pub fn zero() (ScanContext) pure { host expr "driver.ScanContext{}" import "database/sql/driver" }
+    }
     module RowsNextResultSet {
         use result
         pub fn HasNextResultSet(self ∈ RowsNextResultSet) (Bool) { host expr "${self}.HasNextResultSet()" }
@@ -199,6 +209,10 @@ module go/database/sql/driver {
         use result
         // io.EOF after the last
         pub fn NextRow(self ∈ RowsColumnScanner) (result.Result((), error)) { host expr "${self}.NextRow()" }
+        // the row's column into a cell, by database/sql's ConvertAssign or the driver's own rules
+        pub fn ScanColumn(self ∈ RowsColumnScanner, scanCtx ∈ ScanContext, index ∈ Word, dest ∈ go.Value inout) (result.Result((), error)) where 0 <= index {
+            host expr "${self}.ScanColumn(${scanCtx}, ${index}, ${dest})"
+        }
     }
     module TxOptions {
         // an isolation is a level of database/sql's, its place in Go's list
@@ -223,6 +237,7 @@ module go/database/sql/driver {
     axiom NotNull ⊆ ValueConverter
     axiom RowsColumnScanner ⊆ `go/database/sql/driver`.Rows
     axiom RowsColumnTypeDatabaseTypeName ⊆ `go/database/sql/driver`.Rows
+    axiom RowsColumnTypeScanType ⊆ `go/database/sql/driver`.Rows
     axiom RowsColumnTypeLength ⊆ `go/database/sql/driver`.Rows
     axiom RowsColumnTypeNullable ⊆ `go/database/sql/driver`.Rows
     axiom RowsColumnTypePrecisionScale ⊆ `go/database/sql/driver`.Rows

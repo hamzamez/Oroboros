@@ -12,7 +12,6 @@ use go/encoding/json/jsontext/SyntacticError
 use go/encoding/json/jsontext/Token
 use go/encoding/json/jsontext/Value
 use go/encoding/json/Marshaler
-use go/encoding/json/v2
 use go/errors
 use go/fmt
 use go/strings
@@ -44,11 +43,11 @@ fn formats(b) {
     case Value.MarshalJSON(v) { result.'ok(m) -> { fmt.Println(go.string_of_bytes(m)); () }; result.'err(e) -> () }
     var f := array { 58 }
     s = Value.String(v)
-    fmt.Println(ok?(jsontext.AppendFormat(f, s, v2.JoinOptions())))
-    fmt.Println(ok?(jsontext.AppendFormat(f, s, v2.JoinOptions(jsontext.AllowDuplicateNames(true), jsontext.SpaceAfterColon(true), jsontext.SpaceAfterComma(true)))))
-    fmt.Println(ok?(jsontext.AppendFormat(f, s, v2.JoinOptions(jsontext.AllowDuplicateNames(true), jsontext.EscapeForHTML(true), jsontext.EscapeForJS(true), jsontext.PreserveRawStrings(false)))))
-    fmt.Println(ok?(jsontext.AppendFormat(f, s, v2.JoinOptions(jsontext.AllowDuplicateNames(true), jsontext.AllowInvalidUTF8(true), jsontext.WithIndent("  "), jsontext.WithIndentPrefix("\t"), jsontext.Multiline(true)))))
-    fmt.Println(ok?(jsontext.AppendFormat(f, s, v2.JoinOptions(jsontext.AllowDuplicateNames(true), jsontext.CanonicalizeRawInts(true), jsontext.CanonicalizeRawFloats(true), jsontext.ReorderRawObjects(true)))))
+    fmt.Println(ok?(jsontext.AppendFormat(f, s)))
+    fmt.Println(ok?(jsontext.AppendFormat(f, s, jsontext.AllowDuplicateNames(true), jsontext.SpaceAfterColon(true), jsontext.SpaceAfterComma(true))))
+    fmt.Println(ok?(jsontext.AppendFormat(f, s, jsontext.AllowDuplicateNames(true), jsontext.EscapeForHTML(true), jsontext.EscapeForJS(true), jsontext.PreserveRawStrings(false))))
+    fmt.Println(ok?(jsontext.AppendFormat(f, s, jsontext.AllowDuplicateNames(true), jsontext.AllowInvalidUTF8(true), jsontext.WithIndent("  "), jsontext.WithIndentPrefix("\t"), jsontext.Multiline(true))))
+    fmt.Println(ok?(jsontext.AppendFormat(f, s, jsontext.AllowDuplicateNames(true), jsontext.CanonicalizeRawInts(true), jsontext.CanonicalizeRawFloats(true), jsontext.ReorderRawObjects(true))))
     fmt.Println(go.string_of_bytes(f))
 }
 
@@ -104,7 +103,7 @@ fn writes() {
     wrote(w, Encoder.WriteToken(w, jsontext.EndObject()))
     fmt.Print(Buffer.String(b))
     c = bytes.NewBufferString("")
-    Encoder.Reset(w, c, v2.JoinOptions(Encoder.Options(w), jsontext.EscapeForJS(true)))
+    Encoder.Reset(w, c, Encoder.Options(w), jsontext.EscapeForJS(true))
     wrote(w, Encoder.WriteToken(w, jsontext.String("\u{2028}")))
     ignore(fmt.Print(Buffer.String(c)))
 }
@@ -114,7 +113,7 @@ export fn main() {
     formats(go.bytes_of_string("{\"b\":1, \"b\":2}"))
     d = jsontext.NewDecoder(strings.NewReader("{\"a\\n\":[1, -2.5, 1e400, true], \"b\":{\"a/~\":\"x\"}} null 7"))
     reads(d)
-    Decoder.Reset(d, strings.NewReader("{\"a\":1,\"a\":2}"), v2.JoinOptions())
+    Decoder.Reset(d, strings.NewReader("{\"a\":1,\"a\":2}"))
     reads(d)
     Decoder.Reset(d, strings.NewReader("{1:1}"), jsontext.AllowDuplicateNames(true))
     reads(d)

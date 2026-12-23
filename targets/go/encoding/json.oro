@@ -34,12 +34,14 @@
 // - OPTIONS are a finite partial function from settings to their values. A Decoder or an Encoder here takes none: they are for
 //   encoding/json/v2, whose own are v2's meaning and whose DefaultOptionsV1 joined on is this package's.
 //
-// ONE TYPE HAS ONE NAME: Options and RawMessage are other names of jsontext's Options and Value, declared there; and the Marshaler and
-// Unmarshaler here are Go's v2 ones. A value of the host that is one, a jsontext.Value or a big.Int, is asked for its JSON here.
+// ONE TYPE HAS ONE NAME: RawMessage is another name of jsontext's Value, whose operations are declared there; and the Marshaler and Unmarshaler
+// here are Go's v2 ones. A value of the host that is one, a jsontext.Value or a big.Int, is asked for its JSON here.
 //
 // WHAT IS NOT DECLARED:
-//   - a Marshaler or an Unmarshaler of the program's own: a method the host calls on a program's value, which it has no way to give;
-//   - UnsupportedTypeError.Type and the like, and UnmarshalFieldError.Field: reflect.Type's and reflect.StructField's.
+//   - Options, which is jsontext's, one type, and is declared there;
+//   - a Marshaler or an Unmarshaler of the program's own: a method the host calls on a program's value, which it has no way to give. What one would do, json/v2's MarshalFunc
+//     and UnmarshalFunc do for a type of Go's;
+//   - UnmarshalFieldError.Field, a reflect.StructField, of an error no longer used.
 module go/encoding/json {
     use result
     pub set Decoder = host "*json.Decoder"
@@ -51,6 +53,7 @@ module go/encoding/json {
     pub set Token = host "json.Token"
     pub set Marshaler = host "json.Marshaler"
     pub set Unmarshaler = host "json.Unmarshaler"
+    pub set RawMessage = `go/encoding/json/jsontext`.Value
     pub set InvalidUTF8Error = host "*json.InvalidUTF8Error"
     pub set InvalidUnmarshalError = host "*json.InvalidUnmarshalError"
     pub set MarshalerError = host "*json.MarshalerError"
@@ -136,6 +139,8 @@ module go/encoding/json {
     }
     // a value of JSON that the Go type at Field, a path of names, does not hold: Value says what it was
     module UnmarshalTypeError {
+        // the Go type that would not hold it, none where it is not known
+        pub fn Type(self ∈ UnmarshalTypeError) (Option(`go/reflect`.Type)) pure { host expr "${self}.Type" }
         pub fn Error(self ∈ UnmarshalTypeError) (bytestring) pure { host expr "${self}.Error()" import "encoding/json" }
         pub fn Unwrap(self ∈ UnmarshalTypeError) (Option(error)) pure { host expr "${self}.Unwrap()" import "encoding/json" }
         pub fn Value(self ∈ UnmarshalTypeError) (bytestring) pure { host expr "${self}.Value" import "encoding/json" }
@@ -148,12 +153,16 @@ module go/encoding/json {
         pub fn Str(self ∈ UnsupportedValueError) (bytestring) pure { host expr "${self}.Str" import "encoding/json" }
     }
     module UnsupportedTypeError {
+        pub fn Type(self ∈ UnsupportedTypeError) (Option(`go/reflect`.Type)) pure { host expr "${self}.Type" }
         pub fn Error(self ∈ UnsupportedTypeError) (bytestring) pure { host expr "${self}.Error()" import "encoding/json" }
     }
     module InvalidUnmarshalError {
+        // none where a place was no value at all
+        pub fn Type(self ∈ InvalidUnmarshalError) (Option(`go/reflect`.Type)) pure { host expr "${self}.Type" }
         pub fn Error(self ∈ InvalidUnmarshalError) (bytestring) pure { host expr "${self}.Error()" import "encoding/json" }
     }
     module MarshalerError {
+        pub fn Type(self ∈ MarshalerError) (`go/reflect`.Type) pure { host expr "${self}.Type" }
         pub fn Error(self ∈ MarshalerError) (bytestring) pure { host expr "${self}.Error()" import "encoding/json" }
         pub fn Unwrap(self ∈ MarshalerError) (Option(error)) pure { host expr "${self}.Unwrap()" import "encoding/json" }
     }

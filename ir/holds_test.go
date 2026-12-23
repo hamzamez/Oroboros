@@ -96,6 +96,9 @@ func TestAnAssumptionAfterACallOfWhatMayNotEnd(t *testing.T) {
 	if x := top(does); x != ei(999) {
 		t.Errorf("after one of what ends, p is below 1000: %v", x)
 	}
+	if !planted.Due(t) {
+		return
+	}
 	PlantLatentEffectUnread = true
 	x := top(may)
 	PlantLatentEffectUnread = false

@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/hamzamez/oroboros/ir"
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // A CALL OF WHAT NEVER ENDS NEVER COMES BACK (ADR 0269), and so it stays though nothing reads what it gives: the program printed 1 and ended. Under a host that promises no
@@ -34,6 +35,9 @@ func TestACallOfWhatNeverEndsStays(t *testing.T) {
 	}
 	if _, err := genGo(t, src(any, round)); err == nil || !strings.Contains(err.Error(), "has a loop that is not proven to end") {
 		t.Errorf("under a host that promises no order, what never ends: %v", err)
+	}
+	if !planted.Due(t) {
+		return
 	}
 	ir.PlantEndlessUnread = true
 	kept := calls(src(ordered, round), "slices.EqualFunc")
@@ -76,6 +80,9 @@ func TestACallOfWhatMayStop(t *testing.T) {
 	}
 	if err := ask(true); err == nil || !strings.Contains(err.Error(), "checked as it runs, which may stop the program") {
 		t.Errorf("checked, it may stop the program under a host with no order: %v", err)
+	}
+	if !planted.Due(t) {
+		return
 	}
 	ir.PlantEndlessCallback = true
 	err := ask(true)

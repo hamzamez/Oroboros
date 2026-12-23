@@ -9,11 +9,16 @@
 // answer is the last run's count over its time. Both ways to say the loop are here, b.N and Loop. ALLOCSPERRUN(n, f) is f applied 1 + n times and
 // the allocations of the last n over n, an integer, which Go rounds down; n = 0 divides by it and ends the program.
 //
-// WHO HOLDS A T: only what the host's runner applies, `go test`'s or RunTests'. So of T, F, M and PB the methods are here and no program holds a value.
+// MAIN MAKES A PROGRAM A TEST BINARY: given tests, benchmarks and examples, each a name with a function, it reads the command line as `go test`'s binaries do
+// (-test.run, -test.v, -test.count, -test.bench, …), runs those whose names a Matcher finds in the pattern, says what `go test` says and ends the program, with status 0 or 1.
+// The functions are kept (ADR 0267): each is called later, a test's and a subtest's on a goroutine of its own, and two overlap where a test says
+// Parallel, so none is `ordered`; a Cleanup's is called when its test and all its subtests are done, the last given first.
 //
-// WHAT IS NOT DECLARED, and what stops it (golib-http-2026-12-22): Main, MainStart, RunTests, RunBenchmarks, RunExamples, and the InternalTest,
-// InternalBenchmark, InternalFuzzTarget and InternalExample they take, each a record that holds a function; Cleanup, a function kept until the test ends; T.Run, whose f, where it calls Parallel, goes on after Run has answered;
-// F.Fuzz, whose target is a function read by reflection. Of Cover, the coverage tool's own, no value is made here: its counters are a map of tables Go code generates.
+// WHO HOLDS A T: only what the host's runner applies, `go test`'s or Main's. Of M no program holds a value.
+//
+// WHAT IS NOT DECLARED, and what stops it (golib-hosted-2026-12-23): MainStart, whose first parameter is an interface nobody outside Go can write, with
+// InternalFuzzTarget, which it alone takes; TB.Cleanup, declared on T, B and F, since the reader of an interface's methods reads no function among a method's arguments; F.Fuzz, whose target is a function read by reflection; a Matcher of the program's own, which answers a value and an error. Of
+// Cover, the coverage tool's own, no value is made here: its counters are a map of tables Go code generates.
 module go/testing {
     pub set TB = host "testing.TB"
     pub set T = host "*testing.T"
@@ -41,6 +46,33 @@ module go/testing {
     // the coverage tool's own, "not covered (yet) by the Go 1 compatibility guidelines"
     pub fn RegisterCover(c ∈ Cover) () { host stmt "testing.RegisterCover(${c})" import "testing" }
 
+    // whether a pattern is found in a name, or is none: `go test`'s own is regexp's
+    pub set Matcher = host "func(string, string) (bool, error)"
+    pub fn RegexpMatcher() (Matcher) pure { host expr "regexp.MatchString" import "regexp" }
+    pub set InternalTest = host "testing.InternalTest"
+    pub set InternalBenchmark = host "testing.InternalBenchmark"
+    pub set InternalExample = host "testing.InternalExample"
+    module InternalTest {
+        pub fn Of(name ∈ bytestring, f ∈ fn(t ∈ T) ()) (InternalTest) { host expr "testing.InternalTest{Name: ${name}, F: ${f}}" import "testing" }
+    }
+    module InternalBenchmark {
+        pub fn Of(name ∈ bytestring, f ∈ fn(b ∈ B) ()) (InternalBenchmark) { host expr "testing.InternalBenchmark{Name: ${name}, F: ${f}}" import "testing" }
+    }
+    module InternalExample {
+        // f, whose standard output is to be this one but for the spaces at its ends, its lines in any order where unordered
+        pub fn Of(name ∈ bytestring, f ∈ fn() (), output ∈ bytestring, unordered ∈ Bool) (InternalExample) {
+            host expr "testing.InternalExample{Name: ${name}, F: ${f}, Output: ${output}, Unordered: ${unordered}}" import "testing"
+        }
+    }
+    pub fn Main(matchString ∈ Matcher, tests ∈ Array(InternalTest), benchmarks ∈ Array(InternalBenchmark), examples ∈ Array(InternalExample)) (∅) {
+        host stmt "testing.Main(${matchString}, ${tests}, ${benchmarks}, ${examples})" import "testing"
+    }
+    // Main's parts, which run nothing before a Main has read the flags
+    pub fn RunTests(matchString ∈ Matcher, tests ∈ Array(InternalTest)) (Bool) { host expr "testing.RunTests(${matchString}, ${tests})" import "testing" }
+    pub fn RunBenchmarks(matchString ∈ Matcher, benchmarks ∈ Array(InternalBenchmark)) () { host stmt "testing.RunBenchmarks(${matchString}, ${benchmarks})" import "testing" }
+    pub fn RunExamples(matchString ∈ Matcher, examples ∈ Array(InternalExample)) (Bool) { host expr "testing.RunExamples(${matchString}, ${examples})" import "testing" }
+
+    pub set CleanupFunc = fn() ()
     module TB {
         pub fn Name(self ∈ TB) (bytestring) pure { host expr "${self}.Name()" }
         pub fn Log(self ∈ TB, args ∈ Array(go.Value)) (Any) variadic ensure args' == args && args' ↦ _ { host stmt "${self}.Log(${args}...)" }
@@ -70,6 +102,7 @@ module go/testing {
         pub fn Context(self ∈ TB) (`go/context`.Context) { host expr "${self}.Context()" }
         // what is written to it is the log's, a line at a time
         pub fn Output(self ∈ TB) (`go/io`.Writer) { host expr "${self}.Output()" }
+        // f when the test and all its subtests are done, the last given first
     }
     module T {
         // as TB's, each its own type
@@ -95,10 +128,13 @@ module go/testing {
         pub fn Chdir(self ∈ T, dir ∈ bytestring) (T) { host stmt "${self}.Chdir(${dir})" }
         pub fn Context(self ∈ T) (`go/context`.Context) { host expr "${self}.Context()" }
         pub fn Output(self ∈ T) (`go/io`.Writer) { host expr "${self}.Output()" }
+        pub fn Cleanup(self ∈ T, f ∈ CleanupFunc) (T) { host stmt "${self}.Cleanup(${f})" }
         // when the test's -timeout ends it; none without one
         pub fn Deadline(self ∈ T) (Option(`go/time`.Time)) { host expr "${self}.Deadline()" comma_ok }
         // waits for the tests that are not parallel, and then runs beside the others that are
         pub fn Parallel(self ∈ T) (T) { host stmt "${self}.Parallel()" }
+        // f as a test of this one's, on its own goroutine, until it returns or says Parallel; false where it had failed by then
+        pub fn Run(self ∈ T, name ∈ bytestring, f ∈ fn(t ∈ T) ()) (Bool) { host expr "${self}.Run(${name}, ${f})" }
     }
     module B {
         // as TB's, each its own type
@@ -124,6 +160,7 @@ module go/testing {
         pub fn Chdir(self ∈ B, dir ∈ bytestring) (B) { host stmt "${self}.Chdir(${dir})" }
         pub fn Context(self ∈ B) (`go/context`.Context) { host expr "${self}.Context()" }
         pub fn Output(self ∈ B) (`go/io`.Writer) { host expr "${self}.Output()" }
+        pub fn Cleanup(self ∈ B, f ∈ CleanupFunc) (B) { host stmt "${self}.Cleanup(${f})" }
         // how many times the measured code is to run
         pub fn N(self ∈ B) (Word) pure { host expr "${self}.N" }
         // true while there are more iterations to run, the timer reset at the first and stopped at the last
@@ -171,6 +208,7 @@ module go/testing {
         pub fn Chdir(self ∈ F, dir ∈ bytestring) (F) { host stmt "${self}.Chdir(${dir})" }
         pub fn Context(self ∈ F) (`go/context`.Context) { host expr "${self}.Context()" }
         pub fn Output(self ∈ F) (`go/io`.Writer) { host expr "${self}.Output()" }
+        pub fn Cleanup(self ∈ F, f ∈ CleanupFunc) (F) { host stmt "${self}.Cleanup(${f})" }
         // a corpus entry, of the types of the fuzz target's parameters, which Go checks as it runs
         pub fn Add(self ∈ F, args ∈ Array(go.Value)) (Any) variadic { host stmt "${self}.Add(${args}...)" }
     }

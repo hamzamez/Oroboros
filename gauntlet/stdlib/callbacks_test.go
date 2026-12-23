@@ -197,10 +197,14 @@ func checkKeptLater(tg *emit.Target, rows map[string]markerRow, doc func(string)
 				bad("%s's function is not said to be given back, `ensure f' ↦ _`, so it is kept, its claim is `ordered`, and the markers file gives no sentence saying it is called within a later call", host)
 				continue
 			}
-			if text, err := doc(host); err != nil {
+			at := host // a field the declaration sets is written of where Go declares it, the row's last column
+			if r.at != "" {
+				at = r.at
+			}
+			if text, err := doc(at); err != nil {
 				bad("%v", err)
 			} else if !strings.Contains(text, strings.Join(strings.Fields(r.sentence), " ")) {
-				bad("%s: the markers file's sentence %q is not in go doc", host, r.sentence)
+				bad("%s: the markers file's sentence %q is not in go doc %s", host, r.sentence, at)
 			}
 			pkg := host[:strings.LastIndex(host, "/")+1] + strings.SplitN(host[strings.LastIndex(host, "/")+1:], ".", 2)[0]
 			if s, err := starts(pkg); err != nil {

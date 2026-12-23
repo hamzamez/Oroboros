@@ -1,0 +1,92 @@
+// smoke -url URL [-test.v] [-test.run PATTERN] [-test.count N] …: a site's smoke test, its own test binary.
+//
+//   smoke -url http://127.0.0.1:8080 -test.v
+//
+// What every site is to do, asked of one that is running: its first page answers; a page that is not there is said not to be, by its status; a page asked twice is one
+// page, by its ETag where it has one; and it does not send a method's answer for another's. Each is a test, by a name -test.run picks, and what is said is what `go test` says,
+// which every tool that reads `go test` reads. Status 0, 1 where a test failed, 2 for a usage.
+//
+// WHAT IT IS. A test is a name and a function, and its report the join of what the function said of it (targets/go/testing.oro): Go's own runner is given four and runs
+// them, each on a goroutine of its own, so each asks the command line for the address itself. The pages of a test that asks several are subtests,
+// `TestMissing/no-such-page`, beside each other, as Parallel says.
+use go
+use go/flag
+use go/flag/Flag
+use go/flag/Value
+use go/fmt
+use go/io
+use go/io/Closer
+use go/net/http
+use go/net/http/Header
+use go/net/http/Request
+use go/net/http/Response
+use go/net/http/Client
+use go/strings
+use go/testing
+use go/testing/InternalTest
+use go/testing/T
+use result
+
+fn url(path) { case flag.Lookup("url") { 'some(f) -> fmt.Sprintf("%s%s", strings.TrimSuffix(Value.String(Flag.Value(f)), "/"), path); 'none -> path } }
+
+// the answer to a request: its status and its header
+fn ask(t, method, path, tag) {
+    case http.NewRequest(method, url(path), http.NoBody()) {
+        result.'err(e) -> { T.Fatal(t, e) }
+        result.'ok(r) -> {
+            if go.text(tag) != "" { Header.Set(Request.Header(r), "If-None-Match", tag) }
+            case Client.Do(http.DefaultClient(), r) {
+                result.'err(e) -> { T.Fatal(t, e) }
+                result.'ok(a) -> {
+                    ignore(io.Copy(io.Discard(), Response.Body(a)))
+                    ignore(Closer.Close(Response.Body(a)))
+                    (Response.StatusCode(a), Response.Header(a))
+                }
+            }
+        }
+    }
+}
+
+fn first(t) {
+    (status, header) = ask(t, "GET", "/", "")
+    if status != 200 { ignore(T.Errorf(t, "GET / answered %d", status)) }
+    if go.text(Header.Get(header, "Content-Type")) == "" { ignore(T.Error(t, "GET / said no Content-Type")) }
+}
+
+fn missing(t) {
+    paths = array { "/no-such-page", "/no/such/page.html", "/%20" }
+    loop i = 0 {
+        i == len(paths) -> ()
+        else -> {
+            path = paths[i]
+            ignore(T.Run(t, strings.TrimPrefix(path, "/"), fn(u) {
+                T.Parallel(u)
+                (status, header) = ask(u, "GET", path, "")
+                if status != 404 { ignore(T.Errorf(u, "GET %s answered %d", path, status)) }
+            }))
+            again(i + 1)
+        }
+    }
+}
+
+fn same(t) {
+    (status, header) = ask(t, "GET", "/", "")
+    tag = Header.Get(header, "ETag")
+    if go.text(tag) == "" { T.Skip(t, "the first page has no ETag") } else {
+        (second, h) = ask(t, "GET", "/", tag)
+        if second != 304 { ignore(T.Errorf(t, "GET / of the page it had answered %d", second)) }
+    }
+}
+
+fn method(t) {
+    (status, header) = ask(t, "BREW", "/", "")
+    if 200 <= status && status <= 299 { ignore(T.Errorf(t, "BREW / answered %d", status)) }
+}
+
+export fn main() {
+    ignore(flag.String("url", "", "the site's address"))
+    testing.Main(testing.RegexpMatcher(), array {
+        InternalTest.Of("TestFirstPage", fn(t) { first(t) }), InternalTest.Of("TestMissing", fn(t) { missing(t) }),
+        InternalTest.Of("TestSamePage", fn(t) { same(t) }), InternalTest.Of("TestUnknownMethod", fn(t) { method(t) })
+    }, array {}, array {})
+}

@@ -11,3 +11,17 @@ go/regexp.Regexp	A Regexp is safe for concurrent use by multiple goroutines, exc
 go/strings.Replacer	It is safe for concurrent use by multiple goroutines.	strings.Replacer
 go/sync.map	but is safe for concurrent use by multiple goroutines without additional locking or coordination.	sync.Map
 go/time.Time	A Time value can be used by multiple goroutines simultaneously	time.Time
+go/net/http.Client	Clients are safe for concurrent use by multiple goroutines.	net/http.Client
+go/net/http.Transport	Transports are safe for concurrent use by multiple goroutines.	net/http.Transport
+go/net/http.RoundTripper	A RoundTripper must be safe for concurrent use by multiple goroutines.	net/http.RoundTripper
+go/net/http.CookieJar	Implementations of CookieJar must be safe for concurrent use by multiple goroutines.	net/http.CookieJar
+go/net/http.Handler	creating a new service goroutine for each. The service goroutines read requests and then call handler to reply to them.	net/http.Serve
+go/expvar.IntVar	Operations to set or modify these public variables are atomic.	expvar
+go/expvar.FloatVar	Operations to set or modify these public variables are atomic.	expvar
+go/expvar.StringVar	Operations to set or modify these public variables are atomic.	expvar
+go/expvar.MapVar	Operations to set or modify these public variables are atomic.	expvar
+go/database/sql.Stmt	A Stmt is safe for concurrent use by multiple goroutines.	database/sql.Stmt
+go/log/slog.Handler	Any of the Handler's methods may be called concurrently with itself or with other methods.	log/slog.Handler
+go/log/slog.LevelVar	it is safe for use by multiple goroutines.	log/slog.LevelVar
+go/text/template.Template	A template may be executed safely in parallel	text/template.Template.Execute
+go/html/template.Template	A template may be executed safely in parallel	html/template.Template.Execute

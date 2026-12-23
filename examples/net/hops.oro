@@ -1,0 +1,64 @@
+// hops: WHERE AN ADDRESS LEADS.
+//
+//   hops [-n 10] URL
+//
+// A line for each redirection, `301 http://a/ -> http://b/`, and the last answer's, `200 http://b/`; then the connections it took,
+// `2 connections made, 1 used again`. At most n redirections are followed. Status 1 where the answer cannot be had, and 2 for a usage it does not know.
+//
+// THE ALGEBRA. A client's exchange is the iteration of one step, request ↦ answer, over redirections (targets/go/net/http.oro). The program hangs a function
+// on each of the two events of that iteration: a redirection, where it says the step made and whether to go on; and a connection had, which adds one to one
+// of two counts. The second runs on whatever goroutine has the connection, so the counts are steps of a process, `one`, and additions commute.
+use go/context
+use go/flag
+use go/fmt
+use go/io/Closer
+use go/net/http
+use go/net/http/Client
+use go/net/http/Request
+use go/net/http/Response
+use go/net/http/httptrace
+use go/net/http/httptrace/ClientTrace
+use go/net/http/httptrace/GotConnInfo
+use go/net/url/URL
+use go/os as gos
+use result
+
+fn one(made ∈ 0..2^62 inout, again ∈ 0..2^62 inout, reused ∈ Bool) () {
+    if reused { if again < 2^62 { again := again + 1 } } else { if made < 2^62 { made := made + 1 } }
+}
+fn read(n ∈ 0..2^62 inout) (0..2^62) { n }
+
+fn where_of(r) { URL.Redacted(Request.URL(r)) }
+
+export fn main() {
+    n = flag.Uint("n", 10, "the most redirections followed")
+    flag.Parse()
+    if flag.NArg() != 1 { ignore(fmt.Fprintln(gos.Stderr(), "usage: hops [-n 10] URL")); ignore(gos.Exit(2)) }
+    most = flag.UintValue(n)
+    var made := 0
+    var again := 0
+    t = httptrace.NewClientTrace()
+    ignore(ClientTrace.SetGotConn(t, fn(info) { one(made, again, GotConnInfo.Reused(info)) }))
+    c = http.NewClient()
+    ignore(Client.SetCheckRedirect(c, fn(next, before) {
+        k = len(before)
+        if k > 0 {
+            case Request.Response(next) {
+                'some(a) -> ignore(fmt.Printf("%d %s -> %s\n", Response.StatusCode(a), where_of(before[k - 1]), where_of(next)))
+                'none -> ()
+            }
+        }
+        if k > most { 'some(fmt.Errorf("stopped after %d redirections", most)) } else { 'none }
+    }))
+    case http.NewRequestWithContext(httptrace.WithClientTrace(context.Background(), t), "GET", flag.Arg(0), http.NoBody()) {
+        result.'err(e) -> { ignore(fmt.Fprintln(gos.Stderr(), "hops:", e)); ignore(gos.Exit(2)) }
+        result.'ok(q) -> case Client.Do(c, q) {
+            result.'err(e) -> { ignore(fmt.Fprintln(gos.Stderr(), "hops:", e)); ignore(gos.Exit(1)) }
+            result.'ok(a) -> {
+                case Response.Request(a) { 'some(last) -> ignore(fmt.Println(Response.StatusCode(a), where_of(last))); 'none -> () }
+                ignore(Closer.Close(Response.Body(a)))
+                ignore(fmt.Printf("%d connections made, %d used again\n", read(made), read(again)))
+            }
+        }
+    }
+}

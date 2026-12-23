@@ -31,13 +31,22 @@
 // panic at Handle, as is a scheme registered twice.
 //
 // WHAT IS NOT DECLARED, and what stops it:
-//   - RegisterOnShutdown and ClientConn.SetStateHook, which run the program's function on a goroutine of their own, and the fields that hold one:
-//     Client.CheckRedirect, Request.GetBody, Server.ConnState, BaseContext and ConnContext, Transport's Dials, OnProxyConnectResponse,
-//     GetProxyConnectHeader and TLSNextProto, HTTP2Config.CountError;
+//   - the fields whose function answers a value AND an error, Transport's four Dials, Proxy as a function of the program's and GetProxyConnectHeader, and
+//     Request.GetBody: a λ answers one value (golib-hosted-2026-12-23, wall 1). NewRequest sets GetBody for the readers it knows. TLSNextProto is a
+//     map Go says Protocols replaces;
 //   - CloseNotifier and Request.Cancel: a channel;
 //   - a Handler, a RoundTripper, a CookieJar, a FileSystem or a ResponseWriter the program makes: the host calls the program's methods;
-//   - Request.MultipartForm and FormFile: mime/multipart's Form, File and FileHeader, which that package's declarations do not have yet
-//     (MultipartReader reads the same parts, one after another).
+//
+// A FUNCTION THE HOST KEEPS (ADR 0267) is called later than the call it is given to, on whatever goroutine the event is on, and two at once: none here is
+// `ordered`, so each captures only what is `Shared`, and a `var` it touches is a step's. When, by the source: a Client's CheckRedirect on the goroutine
+// of the Do under way, before each redirection; a Server's ConnState on the connection's or the accept loop's, BaseContext once a Serve, on its
+// goroutine, ConnContext once a connection, on the accept loop's, a function of RegisterOnShutdown on a goroutine of its own at Shutdown, which does not
+// wait for it; a Transport's OnProxyConnectResponse on the one that dials; ClientConn's hook never two at once, on the goroutine of a RoundTrip or of a
+// body's Close, or on one of its own; CountError on an HTTP/2 connection's.
+//
+// SHARED, by Go's sentences: a Client, a Transport and any RoundTripper, a CookieJar, and a Handler, which a server calls from the goroutine of each
+// connection. Their fields are written before they are used, which Go leaves to the program: each SetF asks for the object alone, so a program that
+// writes one after a handler has it is refused.
 //
 // A MAP THAT MAY BE NIL. Trailer, Form and PostForm are Go's nil map until they are set or parsed: a read of it is a read of the empty one, and a
 // write to it ends the program. No declaration states which it is.
@@ -75,6 +84,13 @@ module go/net/http {
     // a request no redirection made has no Response, a recorder's response no Request, and a request may have no Body
     repr Response niche host expr "%s == nil"
     repr Request niche host expr "%s == nil"
+
+    // what every goroutine may hold, by the documents (gauntlet/stdlib/shared-go.txt)
+    axiom Client ⊆ Shared
+    axiom Transport ⊆ Shared
+    axiom RoundTripper ⊆ Shared
+    axiom CookieJar ⊆ Shared
+    axiom Handler ⊆ Shared
 
     // ------------------------------------------------------------ constants
     pub fn MethodGet() (String) pure { host expr "http.MethodGet" import "net/http" }
@@ -258,6 +274,8 @@ module go/net/http {
     pub set HandlerFunc = fn(w ∈ ResponseWriter, r ∈ Request) ()
     pub fn HandleFunc(pattern ∈ bytestring, handler ∈ HandlerFunc) () { host stmt "http.HandleFunc(${pattern}, ${handler})" import "net/http" }
     pub fn Handle(pattern ∈ bytestring, handler ∈ Handler) () { host stmt "http.Handle(${pattern}, ${handler})" import "net/http" }
+    // the program's function as a Handler, Go's conversion http.HandlerFunc(f), whose ServeHTTP is f
+    pub fn HandlerOf(f ∈ HandlerFunc) (Handler) { host expr "http.HandlerFunc(${f})" import "net/http" }
 
     // ------------------------------------------------------- an answer, written
     pub fn Error(w ∈ ResponseWriter, error ∈ bytestring, code ∈ Word) () where 100 <= code && code <= 999 {
@@ -360,9 +378,13 @@ module go/net/http {
             host expr "(&http.Client{Jar: ${jar}, Timeout: time.Duration(${timeout}), Transport: ${transport}})" import "net/http" "time"
         }
         // the timeout is of the whole exchange, the body's reading in it, and 0 is none
-        pub fn SetTimeout(self ∈ Client, d ∈ -2^63..2^63-1) (Client) { host stmt "${self}.Timeout = time.Duration(${d})" import "time" }
-        pub fn SetTransport(self ∈ Client, t ∈ `go/net/http`.RoundTripper) (Client) { host stmt "${self}.Transport = ${t}" }
-        pub fn SetJar(self ∈ Client, j ∈ `go/net/http`.CookieJar) (Client) { host stmt "${self}.Jar = ${j}" }
+        pub fn SetTimeout(self ∈ Client, d ∈ -2^63..2^63-1) (Client) where self ↦ _ ensure self' ↦ _ { host stmt "${self}.Timeout = time.Duration(${d})" import "time" }
+        pub fn SetTransport(self ∈ Client, t ∈ `go/net/http`.RoundTripper) (Client) where self ↦ _ ensure self' ↦ _ { host stmt "${self}.Transport = ${t}" }
+        pub fn SetJar(self ∈ Client, j ∈ `go/net/http`.CookieJar) (Client) where self ↦ _ ensure self' ↦ _ { host stmt "${self}.Jar = ${j}" }
+        // asked before each redirection with the request to come and those made, oldest first; an error is the exchange's, and
+        // ErrUseLastResponse stops it with the last response, its body open. With none set, ten requests are the limit
+        pub set RedirectFunc = fn(req ∈ `go/net/http`.Request, via ∈ Array(`go/net/http`.Request)) (e ∈ Option(error))
+        pub fn SetCheckRedirect(self ∈ Client, f ∈ RedirectFunc) (Client) where self ↦ _ ensure self' ↦ _ { host stmt "${self}.CheckRedirect = ${f}" }
         pub fn Do(self ∈ Client, req ∈ `go/net/http`.Request) (result.Result(`go/net/http`.Response, error)) { host expr "${self}.Do(${req})" }
         pub fn Get(self ∈ Client, url ∈ bytestring) (result.Result(`go/net/http`.Response, error)) { host expr "${self}.Get(${url})" }
         pub fn Head(self ∈ Client, url ∈ bytestring) (result.Result(`go/net/http`.Response, error)) { host expr "${self}.Head(${url})" }
@@ -383,6 +405,8 @@ module go/net/http {
         pub fn Available(self ∈ ClientConn) (Word) { host expr "${self}.Available()" }
         pub fn InFlight(self ∈ ClientConn) (Word) { host expr "${self}.InFlight()" }
         pub fn Err(self ∈ ClientConn) (result.Result((), error)) { host expr "${self}.Err()" }
+        // f is called when more requests may be sent, when one ends, and when the connection is no longer usable; never two at once
+        pub fn SetStateHook(self ∈ ClientConn, f ∈ fn(cc ∈ `go/net/http`.ClientConn) ()) (ClientConn) { host stmt "${self}.SetStateHook(${f})" }
         pub fn Close(self ∈ ClientConn) (result.Result((), error)) { host expr "${self}.Close()" }
     }
     module RoundTripper {
@@ -393,7 +417,7 @@ module go/net/http {
         use result
         pub fn TLSClientConfig(self ∈ Transport) (Option(`go/crypto/tls`.Config)) pure { host expr "${self}.TLSClientConfig" }
         // before the first request: Go reads it then, on a goroutine of its own
-        pub fn SetTLSClientConfig(self ∈ Transport, v ∈ `go/crypto/tls`.Config) (Transport) { host stmt "${self}.TLSClientConfig = ${v}" }
+        pub fn SetTLSClientConfig(self ∈ Transport, v ∈ `go/crypto/tls`.Config) (Transport) where self ↦ _ ensure self' ↦ _ { host stmt "${self}.TLSClientConfig = ${v}" }
         pub fn Clone(self ∈ Transport) (Transport) { host expr "${self}.Clone()" }
         pub fn CloseIdleConnections(self ∈ Transport) (Transport) { host stmt "${self}.CloseIdleConnections()" }
         pub fn NewClientConn(self ∈ Transport, ctx ∈ `go/context`.Context, scheme ∈ bytestring, address ∈ bytestring) (result.Result(`go/net/http`.ClientConn, error)) {
@@ -405,23 +429,26 @@ module go/net/http {
         pub fn RegisterProtocol(self ∈ Transport, scheme ∈ bytestring, rt ∈ `go/net/http`.RoundTripper) (Transport) {
             host stmt "${self}.RegisterProtocol(${scheme}, ${rt})"
         }
-        pub fn SetProxy(self ∈ Transport, f ∈ `go/net/http`.ProxyFunc) (Transport) { host stmt "${self}.Proxy = ${f}" }
-        pub fn SetTLSHandshakeTimeout(self ∈ Transport, d ∈ -2^63..2^63-1) (Transport) { host stmt "${self}.TLSHandshakeTimeout = time.Duration(${d})" import "time" }
-        pub fn SetResponseHeaderTimeout(self ∈ Transport, d ∈ -2^63..2^63-1) (Transport) { host stmt "${self}.ResponseHeaderTimeout = time.Duration(${d})" import "time" }
-        pub fn SetExpectContinueTimeout(self ∈ Transport, d ∈ -2^63..2^63-1) (Transport) { host stmt "${self}.ExpectContinueTimeout = time.Duration(${d})" import "time" }
-        pub fn SetIdleConnTimeout(self ∈ Transport, d ∈ -2^63..2^63-1) (Transport) { host stmt "${self}.IdleConnTimeout = time.Duration(${d})" import "time" }
-        pub fn SetDisableKeepAlives(self ∈ Transport, v ∈ Bool) (Transport) { host stmt "${self}.DisableKeepAlives = ${v}" }
-        pub fn SetDisableCompression(self ∈ Transport, v ∈ Bool) (Transport) { host stmt "${self}.DisableCompression = ${v}" }
-        pub fn SetForceAttemptHTTP2(self ∈ Transport, v ∈ Bool) (Transport) { host stmt "${self}.ForceAttemptHTTP2 = ${v}" }
-        pub fn SetMaxIdleConns(self ∈ Transport, n ∈ Word) (Transport) { host stmt "${self}.MaxIdleConns = ${n}" }
-        pub fn SetMaxIdleConnsPerHost(self ∈ Transport, n ∈ Word) (Transport) { host stmt "${self}.MaxIdleConnsPerHost = ${n}" }
-        pub fn SetMaxConnsPerHost(self ∈ Transport, n ∈ Word) (Transport) { host stmt "${self}.MaxConnsPerHost = ${n}" }
-        pub fn SetMaxResponseHeaderBytes(self ∈ Transport, n ∈ -2^63..2^63-1) (Transport) { host stmt "${self}.MaxResponseHeaderBytes = int64(${n})" }
-        pub fn SetProxyConnectHeader(self ∈ Transport, h ∈ `go/net/http`.Header) (Transport) { host stmt "${self}.ProxyConnectHeader = ${h}" }
-        pub fn SetWriteBufferSize(self ∈ Transport, n ∈ Word) (Transport) { host stmt "${self}.WriteBufferSize = ${n}" }
-        pub fn SetReadBufferSize(self ∈ Transport, n ∈ Word) (Transport) { host stmt "${self}.ReadBufferSize = ${n}" }
-        pub fn SetProtocols(self ∈ Transport, p ∈ `go/net/http`.Protocols) (Transport) { host stmt "${self}.Protocols = ${p}" }
-        pub fn SetHTTP2(self ∈ Transport, c ∈ `go/net/http`.HTTP2Config) (Transport) { host stmt "${self}.HTTP2 = ${c}" }
+        pub fn SetProxy(self ∈ Transport, f ∈ `go/net/http`.ProxyFunc) (Transport) where self ↦ _ ensure self' ↦ _ { host stmt "${self}.Proxy = ${f}" }
+        pub fn SetTLSHandshakeTimeout(self ∈ Transport, d ∈ -2^63..2^63-1) (Transport) where self ↦ _ ensure self' ↦ _ { host stmt "${self}.TLSHandshakeTimeout = time.Duration(${d})" import "time" }
+        pub fn SetResponseHeaderTimeout(self ∈ Transport, d ∈ -2^63..2^63-1) (Transport) where self ↦ _ ensure self' ↦ _ { host stmt "${self}.ResponseHeaderTimeout = time.Duration(${d})" import "time" }
+        pub fn SetExpectContinueTimeout(self ∈ Transport, d ∈ -2^63..2^63-1) (Transport) where self ↦ _ ensure self' ↦ _ { host stmt "${self}.ExpectContinueTimeout = time.Duration(${d})" import "time" }
+        pub fn SetIdleConnTimeout(self ∈ Transport, d ∈ -2^63..2^63-1) (Transport) where self ↦ _ ensure self' ↦ _ { host stmt "${self}.IdleConnTimeout = time.Duration(${d})" import "time" }
+        pub fn SetDisableKeepAlives(self ∈ Transport, v ∈ Bool) (Transport) where self ↦ _ ensure self' ↦ _ { host stmt "${self}.DisableKeepAlives = ${v}" }
+        pub fn SetDisableCompression(self ∈ Transport, v ∈ Bool) (Transport) where self ↦ _ ensure self' ↦ _ { host stmt "${self}.DisableCompression = ${v}" }
+        pub fn SetForceAttemptHTTP2(self ∈ Transport, v ∈ Bool) (Transport) where self ↦ _ ensure self' ↦ _ { host stmt "${self}.ForceAttemptHTTP2 = ${v}" }
+        pub fn SetMaxIdleConns(self ∈ Transport, n ∈ Word) (Transport) where self ↦ _ ensure self' ↦ _ { host stmt "${self}.MaxIdleConns = ${n}" }
+        pub fn SetMaxIdleConnsPerHost(self ∈ Transport, n ∈ Word) (Transport) where self ↦ _ ensure self' ↦ _ { host stmt "${self}.MaxIdleConnsPerHost = ${n}" }
+        pub fn SetMaxConnsPerHost(self ∈ Transport, n ∈ Word) (Transport) where self ↦ _ ensure self' ↦ _ { host stmt "${self}.MaxConnsPerHost = ${n}" }
+        pub fn SetMaxResponseHeaderBytes(self ∈ Transport, n ∈ -2^63..2^63-1) (Transport) where self ↦ _ ensure self' ↦ _ { host stmt "${self}.MaxResponseHeaderBytes = int64(${n})" }
+        pub fn SetProxyConnectHeader(self ∈ Transport, h ∈ `go/net/http`.Header) (Transport) where self ↦ _ ensure self' ↦ _ { host stmt "${self}.ProxyConnectHeader = ${h}" }
+        pub fn SetWriteBufferSize(self ∈ Transport, n ∈ Word) (Transport) where self ↦ _ ensure self' ↦ _ { host stmt "${self}.WriteBufferSize = ${n}" }
+        pub fn SetReadBufferSize(self ∈ Transport, n ∈ Word) (Transport) where self ↦ _ ensure self' ↦ _ { host stmt "${self}.ReadBufferSize = ${n}" }
+        pub fn SetProtocols(self ∈ Transport, p ∈ `go/net/http`.Protocols) (Transport) where self ↦ _ ensure self' ↦ _ { host stmt "${self}.Protocols = ${p}" }
+        pub fn SetHTTP2(self ∈ Transport, c ∈ `go/net/http`.HTTP2Config) (Transport) where self ↦ _ ensure self' ↦ _ { host stmt "${self}.HTTP2 = ${c}" }
+        // of the proxy's answer to a CONNECT, before its status is looked at; an error is the request's
+        pub set ProxyConnectFunc = fn(ctx ∈ `go/context`.Context, proxyURL ∈ `go/net/url`.URL, connectReq ∈ `go/net/http`.Request, connectRes ∈ `go/net/http`.Response) (e ∈ Option(error))
+        pub fn SetOnProxyConnectResponse(self ∈ Transport, f ∈ ProxyConnectFunc) (Transport) where self ↦ _ ensure self' ↦ _ { host stmt "${self}.OnProxyConnectResponse = ${f}" }
     }
     module Protocols {
         pub fn HTTP1(self ∈ Protocols) (Bool) pure { host expr "${self}.HTTP1()" }
@@ -439,6 +466,8 @@ module go/net/http {
                 sendPingTimeout ∈ -2^63..2^63-1, strictMaxConcurrentRequests ∈ Bool, writeByteTimeout ∈ -2^63..2^63-1) (HTTP2Config) {
             host expr "(&http.HTTP2Config{MaxConcurrentStreams: ${maxConcurrentStreams}, MaxDecoderHeaderTableSize: ${maxDecoderHeaderTableSize}, MaxEncoderHeaderTableSize: ${maxEncoderHeaderTableSize}, MaxReadFrameSize: ${maxReadFrameSize}, MaxReceiveBufferPerConnection: ${maxReceiveBufferPerConnection}, MaxReceiveBufferPerStream: ${maxReceiveBufferPerStream}, PermitProhibitedCipherSuites: ${permitProhibitedCipherSuites}, PingTimeout: time.Duration(${pingTimeout}), SendPingTimeout: time.Duration(${sendPingTimeout}), StrictMaxConcurrentRequests: ${strictMaxConcurrentRequests}, WriteByteTimeout: time.Duration(${writeByteTimeout})})" import "net/http" "time"
         }
+        // told of each HTTP/2 error, by a name for a metric
+        pub fn SetCountError(self ∈ HTTP2Config, f ∈ fn(errType ∈ bytestring) ()) (HTTP2Config) { host stmt "${self}.CountError = ${f}" }
     }
 
     module Request {
@@ -501,6 +530,10 @@ module go/net/http {
         pub fn ParseForm(self ∈ Request) (result.Result((), error)) { host expr "${self}.ParseForm()" }
         pub fn ParseMultipartForm(self ∈ Request, maxMemory ∈ -2^63..2^63-1) (result.Result((), error)) { host expr "${self}.ParseMultipartForm(int64(${maxMemory}))" }
         pub fn FormValue(self ∈ Request, key ∈ bytestring) (bytestring) { host expr "${self}.FormValue(${key})" }
+        // the first file the form has at the key, to be closed by the program; ErrMissingFile where it has none
+        pub fn FormFile(self ∈ Request, key ∈ bytestring) (result.Result(`go/mime/multipart`.File × `go/mime/multipart`.FileHeader, error)) { host expr "${self}.FormFile(${key})" }
+        // what ParseMultipartForm read, 'none before it
+        pub fn MultipartForm(self ∈ Request) (Option(`go/mime/multipart`.Form)) pure { host expr "${self}.MultipartForm" }
         pub fn PostFormValue(self ∈ Request, key ∈ bytestring) (bytestring) { host expr "${self}.PostFormValue(${key})" }
         pub fn MultipartReader(self ∈ Request) (result.Result(`go/mime/multipart`.Reader, error)) { host expr "${self}.MultipartReader()" }
         // the text a mux's pattern matched at {name}, or ""
@@ -598,6 +631,16 @@ module go/net/http {
         pub fn SetHTTP2(self ∈ Server, c ∈ `go/net/http`.HTTP2Config) (Server) { host stmt "${self}.HTTP2 = ${c}" }
         pub fn SetDisableGeneralOptionsHandler(self ∈ Server, v ∈ Bool) (Server) { host stmt "${self}.DisableGeneralOptionsHandler = ${v}" }
         pub fn SetDisableClientPriority(self ∈ Server, v ∈ Bool) (Server) { host stmt "${self}.DisableClientPriority = ${v}" }
+        // functions the server keeps (the header says when each is called), set before it serves. A connection's states are the package's five
+        pub set StateFunc = fn(c ∈ `go/net`.Conn, state ∈ 0..4) ()
+        pub fn SetConnState(self ∈ Server, f ∈ StateFunc) (Server) {
+            host stmt "${self}.ConnState = func(f func(net.Conn, byte)) func(net.Conn, http.ConnState) { return func(c net.Conn, s http.ConnState) { f(c, byte(s)) } }(${f})" import "net" "net/http"
+        }
+        pub set BaseFunc = fn(l ∈ `go/net`.Listener) (`go/context`.Context)
+        pub fn SetBaseContext(self ∈ Server, f ∈ BaseFunc) (Server) { host stmt "${self}.BaseContext = ${f}" }
+        pub set ConnFunc = fn(ctx ∈ `go/context`.Context, c ∈ `go/net`.Conn) (`go/context`.Context)
+        pub fn SetConnContext(self ∈ Server, f ∈ ConnFunc) (Server) { host stmt "${self}.ConnContext = ${f}" }
+        pub fn RegisterOnShutdown(self ∈ Server, f ∈ fn() ()) (Server) { host stmt "${self}.RegisterOnShutdown(${f})" }
         pub fn SetKeepAlivesEnabled(self ∈ Server, v ∈ Bool) (Server) { host stmt "${self}.SetKeepAlivesEnabled(${v})" }
         // "ListenAndServe always returns a non-nil error"
         pub fn ListenAndServe(self ∈ Server) (error) { host expr "${self}.ListenAndServe()" }

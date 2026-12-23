@@ -6,7 +6,7 @@ Nothing here is built or measured except where a result is named. hamza, 2026-12
 ## 1. Agreed, 2026-12-23
 
 1. **Sending is a function**, `send(c, m)`; `!` is the language's *not*.
-2. **A death loses its state, and may lose the messages that waited**; the address stays the process's. Inside one program nothing else loses a message ([ADR 0270](decisions/0270-the-world-is-processes-and-a-death-loses-what-it-held.md), which decides §12 and §13; where §2, §4, §9 and §10 differ, it holds).
+2. **A death loses its state, and may lose the messages that waited**; the address stays the process's. Inside one program nothing else loses a message ([ADR 0270](decisions/0270-the-world-is-processes-and-a-death-loses-what-it-held.md), which decides §12 and §13; where §2, §4, §9 and §10 differ, it holds). **An inbox is no value**: the set is said in the header, `receive M`, and the process's address is `self` ([ADR 0272](decisions/0272-what-a-process-takes-is-said-on-its-arrow.md), which replaces §2's `Inbox`).
 3. **A process says the set of messages it takes**, and a message outside it is refused while compiling.
 
 ## 2. What is said, with one new word

@@ -2,26 +2,36 @@
 
 *2026-12-23, the plan's third item, asked for by [ADR 0270](decisions/0270-the-world-is-processes-and-a-death-loses-what-it-held.md): "on paper before the pass: a chat, a supervised pipeline, an overloaded server". Nothing here compiles today. What is agreed is ADR 0270's; what a program was found to need and is not agreed is in §4.*
 
-The surface used is the agreed one: `start`, `send`, `receive`, an inbox as a parameter, an address in a message, `call` from the library. No size, no time, no thread is written.
+The surface used is the agreed one: `start`, `send`, `receive`; the set a process takes said in its header, `receive M`, and `self` its address ([ADR 0272](decisions/0272-what-a-process-takes-is-said-on-its-arrow.md)); an address in a message; `call` from the library. No size, no time, no thread is written.
 
 ## 1. A chat
 
-A room, and a process for each member. A member's death is told to the room, and the others go on.
+A room, and a process for each member. Whoever wants to join gives the address of its screen. A member's death is told to the room, and the others go on.
 
 ```oro
-set ToMember = 'heard(String) ∪ 'typed(String) ∪ 'full
-set ToRoom   = 'join(Address(ToMember)) ∪ 'say(0..999, String) ∪ 'left(0..999)
+set ToScreen = 'here(Address(ToMember)) ∪ 'line(String) ∪ 'full
+set ToMember = 'heard(String) ∪ 'typed(String)
+set ToRoom   = 'join(Address(ToScreen)) ∪ 'say(0..999, String) ∪ 'left(0..999)
 
-fn room(in ∈ Inbox(ToRoom)) () {
+fn member(me ∈ 0..999, screen ∈ Address(ToScreen), room ∈ Address(ToRoom)) () receive ToMember {
+    send(screen, 'here(self))                 // where what is typed is to be sent
+    loop {
+        receive {
+            'heard(text) -> { send(screen, 'line(text)); again() }
+            'typed(text) -> { send(room, 'say(me, text)); again() }
+        }
+    }
+}
+
+fn room() () receive ToRoom {
     var members := map(1000)                  // who is here, by the number the room gave each
     var next := 0
     loop {
-        receive in {
-            'join(who) -> {
-                if next > 999 { send(who, 'full) }
+        receive {
+            'join(screen) -> {
+                if next > 999 { send(screen, 'full) }
                 else {
-                    start(member(next, who, address(in)), via(address(in), 'left(next)))
-                    members[next] := who
+                    members[next] := start(member(next, screen, self), via(self, 'left(next)))
                     next := next + 1
                 }
                 again()
@@ -38,7 +48,8 @@ fn room(in ∈ Inbox(ToRoom)) () {
 ```
 
 **What it shows.**
-- *Two sets that name each other through an address.* Here the circle is short, `ToRoom` holds an address of `ToMember`; a member that asks the room something needs the other direction.
+- *Each header says what its process hears*, and it is all that who sends to it has to read. `self` is an address of ToMember in one and of ToRoom in the other.
+- *An address in a message, both ways*: a screen's goes to the room, a member's to its screen. No set here names itself; two processes of one kind that introduce themselves to each other would need it.
 - *The room numbers its members.* Nothing compares two addresses and none is a key of a map, so an address needs no equality. Erlang programs compare process names all the time; this one does not have to.
 - *A claim that holds at every moment*: each key of `members` is below `next`. It is the room's loop's invariant, proven of the room alone.
 - *One order for all*: every member hears the lines in the order the room took them, since the messages from one process to another stay in order.
@@ -51,21 +62,21 @@ The numbers of a file's lines are summed by several workers; a line that is no n
 set ToBoss   = 'ready(0..7) ∪ 'sum(0..7, Int) ∪ 'died(0..7)
 set ToWorker = 'job(String) ∪ 'stop
 
-fn worker(in ∈ Inbox(ToWorker), me ∈ 0..7, boss ∈ Address(ToBoss)) () {
+fn worker(me ∈ 0..7, boss ∈ Address(ToBoss)) () receive ToWorker {
     send(boss, 'ready(me))
     loop {
-        receive in {
+        receive {
             'job(line) -> { send(boss, 'sum(me, expect(parse_int(line)))); again() }   // no number: the worker dies here
             'stop -> ()
         }
     }
 }
 
-fn total(lines ∈ Array(String), in ∈ Inbox(ToBoss)) (sum ∈ Int, bad ∈ Nat) {
-    …                                          // starts 8 workers, each with via(address(in), 'died(k))
+fn total(lines ∈ Array(String)) (sum ∈ Int, bad ∈ Nat) receive ToBoss {
+    …                                          // starts 8 workers, start(worker(k, self), via(self, 'died(k)))
     loop given = 0, done = 0, sum = 0, bad = 0 {
         done >= len(lines) -> (sum, bad)
-        else -> receive in {
+        else -> receive {
             'ready(k)  -> …                    // the next line is given to k
             'sum(k, x) -> …                    // one more done, and the next line to k
             'died(k)   -> …                    // one more done, one more bad, and k started again
@@ -77,6 +88,7 @@ fn total(lines ∈ Array(String), in ∈ Inbox(ToBoss)) (sum ∈ Int, bad ∈ Na
 **What it shows.**
 - **What must not be lost is held by one who does not die of it.** The first form gave each worker many lines at once. A bad line then lost the good ones that waited behind it, which the rule allows, and the sum was wrong with nothing said. Here the boss gives one line at a time, so it knows
   what a death took with it: one line, which it counts. The rule of ADR 0270 item 3 decides the shape of the program, as it should.
+- **It receives and it answers**, so it is a helper and no process of its own: its header says both, `(sum, bad)` and `receive ToBoss`. Who may call it is §4's first question.
 - **There is one answer**, `(sum, bad)`, whichever worker takes which line, since + commutes. This is what `oro check` is to say.
 - *It ends*, and the proof is a count: each message either raises `done` or hands out a line, and there are finitely many of both.
 
@@ -86,9 +98,9 @@ fn total(lines ∈ Array(String), in ∈ Inbox(ToBoss)) (sum ∈ Int, bad ∈ Na
 set ToFront = 'ask(String, Reply(Answer)) ∪ 'done
 set Answer  = 'page(String) ∪ 'busy
 
-fn front(in ∈ Inbox(ToFront), workers ∈ Array(Address(ToWorker))) () {
+fn front(workers ∈ Array(Address(ToWorker))) () receive ToFront {
     loop at_work = 0, turn = 0 {
-        else -> receive in {
+        else -> receive {
             'ask(path, from) ->
                 if at_work >= 200 { send(from, 'busy); again(at_work, turn) }
                 else { send(workers[turn], 'work(path, from)); again(at_work + 1, (turn + 1) % len(workers)) }
@@ -106,13 +118,20 @@ fn front(in ∈ Inbox(ToFront), workers ∈ Array(Address(ToWorker))) () {
 
 ## 4. What the programs ask for that is not agreed
 
-1. **`via` with part of a message given.** `via(c, 'left)` puts what arrives under a constructor. Every program here needs to say *which* one died: `via(c, 'left(next))`. It is still data, a constructor and the values it was given (Reynolds, 1972), so nothing is stored but them. In the
-   programs, what the death itself says, its reason, is dropped.
-2. **Its own address**, `address(in)`, of the inbox a process was given.
-3. **A constructor of several values**, `'say(0..999, String)`: the pair is built ([payloadparts](../gauntlet/results/payloadparts-2026-12-23.md)), and these are its second parentheses left out: built, `'say(a, b)` = `'say((a, b))` ([ADR 0271](decisions/0271-a-constructors-arguments-are-one-product-and-a-modules-set-is-its-definition.md)), accepted.
-4. **How a process's other parameters are given**: `start(member(next, who, …), …)`. A function applied to all but its inbox is no value of the language, so `start` has to be read as a form, its call written without the inbox, or the parameters go in a first message. The first is
-   shorter; it is what `go f(x)` is in Go.
-5. **An address of a dead process.** A message sent to one is dropped, and whoever has to know has asked to be told. This follows from ADR 0270 and is said nowhere.
+1. **A process run to its end, its answer given: `run`.** `total` receives, and answers `(sum, bad)`. Whoever wants the sum has another set of messages, or none, and may not call it (ADR 0272 item 3). `(sum, bad) = run(total(lines))` starts it as a process of its own, waits, and has its answer: run : T_M(R) → R, for any M. A death of it is its caller's too, as everywhere.
+   **Then `call` is a definition again**, and no operation:
+
+   ```oro
+   fn ask(c ∈ Address(Msg), q) (R) receive R { send(c, q(self)); receive { r -> r } }
+   fn call(c, q) { run(ask(c, q)) }
+   ```
+
+   A process that asks one question and ends. It costs what a wait costs, the process being known to live no longer than the call. Without `run`, `call` is an operation of the language, and `total` can be used by a program that receives `ToBoss` and by no other. Fowler, Lindley and Wadler add the synchronous call to their calculus as an extension, for this reason.
+2. **What `start` is given.** `start(member(next, who))`: a call that is not made here, and is what the process does. It is a form of the language, as Go's `go f(x)` is, and its arguments are computed by who starts it.
+3. **What is said of a death.** `start(p, via(self, 'left(next)))`: the message to be sent when p dies. Where the reason is wanted, `_` is where it goes, `via(self, 'died(next, _))`. It is data, a constructor and the values it was given (Reynolds, 1972), so nothing is stored but them.
+4. **A message to a dead process** is dropped, and whoever has to know has asked to be told. This follows from ADR 0270 and is said nowhere.
+
+Agreed since the first form of this page: the clause `receive M` and `self` ([ADR 0272](decisions/0272-what-a-process-takes-is-said-on-its-arrow.md)), and a constructor of several values ([ADR 0271](decisions/0271-a-constructors-arguments-are-one-product-and-a-modules-set-is-its-definition.md)).
 
 Nothing here needs a size, a time, a way to stop another process, or a comparison of addresses.
 

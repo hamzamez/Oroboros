@@ -1,7 +1,7 @@
 # 0270 — The world is processes that send messages, and a death loses what it held
 
 Date: 2026-12-23
-Status: Accepted (hamza, 2026-12-23: "yes I agree to all three", "looks good so far", "I mostly agree", "yes I agree to both"), on [messages-research](../messages-research.md) §12 and §13. Not built. Gives [0081](0081-concurrency-is-typed-processes.md) its meaning and its surface; its lowering, item 5 there, stands.
+Status: Accepted (hamza, 2026-12-23: "yes I agree to all three", "looks good so far", "I mostly agree", "yes I agree to both"), on [messages-research](../messages-research.md) §12 and §13. Not built. Its item 2 is amended by [0272](0272-what-a-process-takes-is-said-on-its-arrow.md): an inbox is no parameter, and the header says `receive Msg`. Gives [0081](0081-concurrency-is-typed-processes.md) its meaning and its surface; its lowering, item 5 there, stands.
 
 ## Context
 

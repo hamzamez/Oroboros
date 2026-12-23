@@ -101,7 +101,7 @@ Read these before planning anything in their area. A document stays here until e
 | [modular-research.md](docs/modular-research.md): a definition decided once under its triple, a caller by the triple, the body opened where that is not enough | hamza, not yet | §4's items 2 to 5 |
 | [kept-research.md](docs/kept-research.md): a function the host keeps is run later on the program's thread, or elsewhere; a cell lent to steps is a process, a lock where it only answers | hamza, not yet | §9 |
 | [concurrency-research.md](docs/concurrency-research.md): a process is a Mealy machine, a crash an effect, a supervisor its handler | ADR 0081 | all of it |
-| [messages-research.md](docs/messages-research.md): its meaning and surface, Erlang's model with messages first, nothing of the machine said: `start`, `send`, `receive`; a death loses what it held | ADR 0270 | all of it |
+| [messages-research.md](docs/messages-research.md): its meaning and surface, Erlang's model with messages first, nothing of the machine said: `start`, `send`, `receive M` in the header; a death loses what it held | ADR 0270, 0272 | all of it |
 | [flexibility-research.md](docs/flexibility-research.md): Hanson and Sussman's flexibility moved to the static level: combinators with closure, codecs as pairs with a law, implementations chosen by proof, the compiler's facts as propagators with support | hamza, 2026-12-18, for guidance | §10: the propagator network, the library's rules, the leads |
 
 **Before changing one thing**, read what its soundness rests on: the logic, [logic-research.md](docs/logic-research.md) §3–4 and [sorted-research.md](docs/sorted-research.md); what a set means,
@@ -123,7 +123,7 @@ proven programs of the corpus (`examples/logic/`).
 
 ### The plan in force, set 2026-12-23: concurrency
 
-By dependence, a wrong answer first (none known). It rests on [ADR 0267](docs/decisions/0267-a-function-whose-calls-may-overlap-holds-only-what-is-shared.md), built on Go; its meaning and surface are [ADR 0270](docs/decisions/0270-the-world-is-processes-and-a-death-loses-what-it-held.md)'s, its lowering ADR 0081's item 5:
+By dependence, a wrong answer first (none known). It rests on [ADR 0267](docs/decisions/0267-a-function-whose-calls-may-overlap-holds-only-what-is-shared.md), built on Go; its meaning and surface are [ADR 0270](docs/decisions/0270-the-world-is-processes-and-a-death-loses-what-it-held.md)'s and [0272](docs/decisions/0272-what-a-process-takes-is-said-on-its-arrow.md)'s, its lowering ADR 0081's item 5:
 
 1. **What a message holds**, each of use without processes: a pair, a record or a table ([payloadparts](gauntlet/results/payloadparts-2026-12-23.md)), several arguments and another module's sets ([consargs](gauntlet/results/consargs-2026-12-23.md), ADR 0271) are built; left, a set that names itself through an address ([messages-research](docs/messages-research.md) §10).
 2. **Three programs on paper** ([concurrency-programs](docs/concurrency-programs.md)): written; what they ask for that is not agreed is its §4, for hamza. A type whose objects never change, which processes may share, is said where one needs it ([persistent](gauntlet/results/persistent-2026-12-22.md)).

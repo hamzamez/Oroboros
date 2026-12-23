@@ -20,7 +20,7 @@ module go/image/gif {
     pub set GIF = host "*gif.GIF"
     pub set Options = host "*gif.Options"
     // the number of a GIF's frames, the logic's symbol: Frames answers it, Frame owes it
-    pub spec frames(g ∈ GIF) (0..2^63-1)
+    pub fn frames(g ∈ GIF) (0..2^63-1)
     // Options with NumColors n and Go's default quantizer and drawer
     pub fn OptionsOf(n ∈ 1..256) (Options) pure { host expr "&gif.Options{NumColors: int(${n})}" import "image/gif" }
     // …and the drawing that takes a picture onto the palette chosen, draw.FloydSteinberg() being the default's

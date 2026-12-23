@@ -107,7 +107,7 @@ provides win32 os/host {
     // Its count is at most len(b): k ≤ n ≤ len(b) − lo each round, so
     // lo ≤ len(b) at every iteration, a relation the intervals lose across the
     // loop and Hoare's rule keeps (`invariant`, j.md §2.8); the claim is 0..2^48.
-    pub fn readinto(h ∈ winnt.HANDLE, b ∈ Array(0..255) linear) (0..2^48 × error) {
+    pub fn readinto(h ∈ winnt.HANDLE, b ∈ Array(0..255) inout) (0..2^48 × error) {
         loop lo = 0, got = 1, e = 0 invariant 0 <= lo && lo <= len(b) {
             e != 0 -> (lo, e)
             got == 0 || lo >= len(b) -> (lo, 0)
@@ -185,11 +185,11 @@ provides win32 os/host {
     // THE SUM IS BUILT ONCE, AT THE TAIL, as a host call's retraction builds it
     // (errors.md §4.2): the raw outcome (n, code) crosses the joins, two
     // integers, and `case` meets the sum by case-of-case where it is used.
-    pub fn ReadAt(path ∈ String, off ∈ 0..2^62, b ∈ Array(0..255) linear) (0..2^62 × result.Result((), error)) {
+    pub fn ReadAt(path ∈ String, off ∈ 0..2^62, b ∈ Array(0..255) inout) (0..2^62 × result.Result((), error)) {
         (n, c) = readat(path, off, b)
         (n, if c != 0 { result.'err(c) } else { result.'ok(()) })
     }
-    pub fn readat(path ∈ String, off ∈ 0..2^62, b ∈ Array(0..255) linear) (0..2^62 × error) {
+    pub fn readat(path ∈ String, off ∈ 0..2^62, b ∈ Array(0..255) inout) (0..2^62 × error) {
         // a join point: the branches below give one value, and what
         // follows the call is written once, after the loop (ADR 0031)
         loop once = 0 {
@@ -392,5 +392,5 @@ provides win32 os/host {
             }
         }
     }
-    pub fn put(o ∈ Array(0..255) linear, i, v ∈ 0..255) { if i >= 0 && i < len(o) { o[i] := v } else { () } }
+    pub fn put(o ∈ Array(0..255) inout, i, v ∈ 0..255) { if i >= 0 && i < len(o) { o[i] := v } else { () } }
 }

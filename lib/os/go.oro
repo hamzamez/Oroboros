@@ -62,7 +62,7 @@ provides go os/host {
     // (ADR 0042), so the failing Open's tag is the literal false and nothing of a
     // success follows it. n <= len(b) is File.ReadAt's own `ensure`, a fact where
     // the term is inlined.
-    pub fn ReadAt(path ∈ String, off ∈ 0..2^63-1, b ∈ Array(0..255) linear) (0..2^63-1 × result.Result((), error)) {
+    pub fn ReadAt(path ∈ String, off ∈ 0..2^63-1, b ∈ Array(0..255) inout) (0..2^63-1 × result.Result((), error)) {
         (n, done, e) = loop once = 0 {
             else -> {
                 case gos.Open(path) {

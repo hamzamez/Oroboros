@@ -107,7 +107,7 @@ func (e *ev) smaller(name string, as, in []Val) {
 	i := e.prog.descends(name)
 	if i == -2 {
 		e.refuse("%s is %s defined by itself, and no parameter of it falls at every mention: an induction is on an integer parameter with a least value, "+
-			"`n ∈ Nat`, given a smaller one at each (ADR 0230)", core.ShowName(name), "a "+e.prog.logicKind(name))
+			"`n ∈ Nat`, given a smaller one at each (ADR 0230)", core.ShowName(name), map[string]string{"spec": "a function of the logic", "lemma": "a theorem"}[e.prog.logicKind(name)])
 	}
 	if i < 0 || PlantInductionUngrounded {
 		return
@@ -126,6 +126,9 @@ var PlantInductionUngrounded bool
 
 // concludes owes the lemma in hand what it concludes, at the end of its proof or of one of its cases.
 func (e *ev) concludes() {
+	if e.proving == "" { // the steps of a definition that runs (core's ProofsThatRun)
+		return
+	}
 	sig := e.p.Sigs[e.proving]
 	e.ofResult(e.proving, sig, sig.Stated(), e.provingAt, e.provingAt, tup{}, false)
 }
@@ -143,11 +146,11 @@ func (e *ev) cases(t If, en *env, a, b func() Val) (Val, bool) {
 		return nil, false
 	}
 	if e.rounds > 0 && !PlantCaseInALoop {
-		e.refuse("a choice by a claim inside a lemma's loop: the claim is another at each round, and a proof by cases is of one. Prove it by a lemma of its own (claims.md §7)")
+		e.refuse("a choice by a claim inside a proof's loop: the claim is another at each round, and a proof by cases is of one. Prove it by a function of its own (claims.md §7)")
 	}
 	p, args, why := e.formula(func() Val { return e.eval(t.C, en) })
 	if p == nil {
-		e.refuse("a lemma's choice is by a claim that is not decided: %s", why)
+		e.refuse("a proof's choice is by a claim that is not decided: %s", why)
 	}
 	c := e.unknown("Bool", e.unknowns)
 	not := ir.Neg(p)
@@ -187,12 +190,12 @@ func (e *ev) terms(xs []Exp, en *env) []Val {
 			continue
 		}
 		if e.rounds > 0 {
-			e.refuse("a lemma used at a spec's value inside a lemma's loop: the value is another at each round, and its name is of one. Prove it by a lemma of its own (claims.md §7)")
+			e.refuse("a theorem used at a value of the logic inside a proof's loop: the value is another at each round, and its name is of one. Prove it by a function of its own (claims.md §7)")
 		}
 		u := e.unknown("int", e.unknowns)
 		p, args, why := e.formula(func() Val { return prop{ir.Cmp("eq", e.termOf(u), e.termOf(e.eval(x, en)))} })
 		if p == nil {
-			e.refuse("a lemma is used at what is no term of the logic: %s", why)
+			e.refuse("a theorem is used at what is no term of the logic: %s", why)
 		}
 		e.assumeThat(p, args, e.proving)
 		out[i] = u
@@ -207,7 +210,7 @@ var PlantCaseWithoutItsNegation, PlantCaseInALoop bool
 func (e *ev) useLemma(name string, as []Val) {
 	sig := e.p.Sigs[name]
 	if sig == nil || len(sig.Params) != len(as) {
-		e.refuse("%s is a lemma of %d parameter(s), and is used at %d", core.ShowName(name), len(sig.Params), len(as))
+		e.refuse("%s is a theorem of %d parameter(s), and is used at %d", core.ShowName(name), len(sig.Params), len(as))
 	}
 	if e.proving == name {
 		e.smaller(name, as, e.provingAt)
@@ -225,7 +228,7 @@ func (p *Program) proveLemma(name string) {
 		return
 	}
 	if p.inProof[name] { // met through another: the two would each rest on the other
-		panic(refusal{msg: fmt.Sprintf("%s rests on itself through another lemma, which is no induction (ADR 0230)", core.ShowName(name))})
+		panic(refusal{msg: fmt.Sprintf("%s rests on itself through another theorem, which is no induction (ADR 0230)", core.ShowName(name))})
 	}
 	if p.inProof == nil {
 		p.inProof = map[string]bool{}
@@ -234,7 +237,7 @@ func (p *Program) proveLemma(name string) {
 	defer delete(p.inProof, name)
 	for _, q := range p.Sigs[name].Params {
 		if q.Type == "" || q.Type == "any" || q.Type == core.UnstatedResult {
-			panic(refusal{msg: fmt.Sprintf("lemma %s says nothing of %s: a theorem is of every element of a set, so its parameters state theirs, `%s ∈ S` (ADR 0230)",
+			panic(refusal{msg: fmt.Sprintf("%s says nothing of %s: a theorem is of every element of a set, so its parameters state theirs, `%s ∈ S` (ADR 0230)",
 				core.ShowName(name), core.ShowName(q.Name), core.ShowName(q.Name))})
 		}
 	}
@@ -246,7 +249,7 @@ func (p *Program) proveLemma(name string) {
 		if u, ok := err.(unknowns); ok {
 			panic(u.refusal)
 		}
-		panic(refusal{msg: fmt.Sprintf("lemma %s is not proven: %v", core.ShowName(name), err)})
+		panic(refusal{msg: fmt.Sprintf("%s is not proven: %v", core.ShowName(name), err)})
 	}
 }
 
@@ -293,7 +296,7 @@ func (p *Program) spec(name string) *ir.Spec {
 	s := &ir.Spec{Name: name, Falls: p.descends(name)}
 	p.specs[name] = s
 	if r := p.denotes(sig.Result); r != "int" {
-		panic(refusal{msg: fmt.Sprintf("spec %s is in %s: a spec's values are integers, `(Int)`, and what set they lie in is a lemma's to prove; one of another sort is "+
+		panic(refusal{msg: fmt.Sprintf("%s calls itself and is in %s: such a function's values are integers, `(Int)`, and what set they lie in is a theorem's to prove; one of another sort is "+
 			"not built (ADR 0230)", core.ShowName(name), core.ShowSet(sig.Result))})
 	}
 	e := p.ev(&core.Sig{Params: sig.Params, Result: "any", Unstated: true})
@@ -309,7 +312,7 @@ func (p *Program) spec(name string) *ir.Spec {
 		return prop{ir.Cmp("eq", e.termOf(e.eval(c.lam.Body, &env{as, c.env})), ir.Const(0))}
 	})
 	if q == nil || len(args) > 0 {
-		panic(refusal{msg: fmt.Sprintf("spec %s is no term of the logic: %s", core.ShowName(name), why)})
+		panic(refusal{msg: fmt.Sprintf("%s calls itself, so it is a function of the logic, and it is no term of it: %s", core.ShowName(name), why)})
 	}
 	in, args, why := e.formula(func() Val {
 		var ps []*ir.Prop
@@ -321,7 +324,7 @@ func (p *Program) spec(name string) *ir.Spec {
 		return prop{ir.All(ps...)}
 	})
 	if in == nil || len(args) > 0 {
-		panic(refusal{msg: fmt.Sprintf("spec %s's sets are no formula of the logic: %s", core.ShowName(name), why)})
+		panic(refusal{msg: fmt.Sprintf("%s's sets are no formula of the logic: %s", core.ShowName(name), why)})
 	}
 	s.Body = q.L
 	if in.K != ir.PTrue {
@@ -373,10 +376,10 @@ func (p *Program) specFunction(name string) {
 			return prop{ir.Implies(ir.All(when...), ir.All(ps...))}
 		})
 		if q == nil {
-			panic(refusal{msg: fmt.Sprintf("spec %s's use of itself is not decided: %s", core.ShowName(name), why)})
+			panic(refusal{msg: fmt.Sprintf("%s's use of itself is not decided: %s", core.ShowName(name), why)})
 		}
 		at := ir.Cmp("lt", u.Args[i], &ir.Expr{K: ir.EVar, X: core.ShowName(s.Params[i])})
-		say := fmt.Sprintf("spec %s uses itself where %s does not fall to a smaller one of its set: %s", core.ShowName(name), core.ShowName(s.Params[i]),
+		say := fmt.Sprintf("%s uses itself where %s does not fall to a smaller one of its set: %s", core.ShowName(name), core.ShowName(s.Params[i]),
 			at.Show(func(int) string { return "…" }))
 		e.requireSaying(q, args, name, e.what(q, args), say+" does not follow, so its equation may define nothing (ADR 0230)", say+" is false, so its equation defines nothing (ADR 0230)")
 	}

@@ -327,14 +327,14 @@ fn outlen(sp, dt, ord2, nd) {
 // relation between two loops the refinement layer does not derive. Counted
 // right, the guards are never taken; one taken would drop a byte, since an
 // `abandon` there does not compile yet (store-2026-11-16).
-fn putc(out linear, o, c) {
+fn putc(out inout, o, c) {
     case {
         o < 0 || o >= len(out) -> ()
         else -> { out[o] := c }
     }
 }
 
-fn putnum(out linear, o, v) {
+fn putnum(out inout, o, v) {
     loop o = o, p = pow10(ndigits(v)), x = v {
         p < 1 -> ()
         o < 0 || o >= len(out) -> ()
@@ -342,7 +342,7 @@ fn putnum(out linear, o, v) {
     }
 }
 
-fn putword(out linear, o, src, sp, w) {
+fn putword(out inout, o, src, sp, w) {
     loop o = o, k = 0 {
         k >= slen(sp, w) -> ()
         // THE REPORT SHOWS THE WORD AS WRITTEN, and folding here would be a bug the
@@ -362,7 +362,7 @@ fn putword(out linear, o, src, sp, w) {
     }
 }
 
-fn putline(out linear, o, src, sp, dt, d) {
+fn putline(out inout, o, src, sp, dt, d) {
     c = dcount(dt, d)
     w = dword(sp, dt, d)
     putnum(out, o, c)

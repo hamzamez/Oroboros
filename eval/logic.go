@@ -552,7 +552,7 @@ func (e *ev) ruled(v Val) Val {
 			default:
 				panic(x)
 			}
-			panic(undecided{"a spec is applied to a rule that is no table of the program's by itself, where one over a name the claim quantifies is another at each of its values: " + why})
+			panic(undecided{"a function of the logic is applied to a rule that is no table of the program's by itself, where one over a name the claim quantifies is another at each of its values: " + why})
 		}
 	}()
 	// its ends as the formula says them, `0..len(t) - 1` in an `ensure`, computed

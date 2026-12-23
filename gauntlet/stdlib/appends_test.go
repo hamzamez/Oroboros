@@ -39,7 +39,7 @@ func TestAnAppendTakesItsBuffer(t *testing.T) {
 			seen++
 		}
 		if n := appendsToAFrozen(p); n != "" {
-			t.Errorf("%s appends to %s, which it takes as a value: %s. Take it `linear`", name, n, p.Form)
+			t.Errorf("%s appends to %s, which it takes as a value: %s. Take it `inout`", name, n, p.Form)
 		}
 	}
 	if seen < 20 {

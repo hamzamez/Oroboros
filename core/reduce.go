@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"math"
 	"math/big"
+	"slices"
 	"sort"
 	"strings"
 )
@@ -328,7 +329,7 @@ func IsRequireWhere(t *Term) bool {
 }
 
 func NewProgram() *Program {
-	return &Program{Defs: map[string]*Term{}, Sigs: map[string]*Sig{}, Sums: map[string]*Sum{}}
+	return &Program{Logic: map[string]string{}, Defs: map[string]*Term{}, Sigs: map[string]*Sig{}, Sums: map[string]*Sum{}}
 }
 
 // A module is a scope: a path, what it imports, what it exports, and what it
@@ -977,9 +978,6 @@ func loadResolved(forms []Form, resolve Resolver, th TargetTheory) (*Program, []
 			p.Defs[q] = body
 			p.Order = append(p.Order, q)
 			if k := m.Logic[n]; k != "" {
-				if p.Logic == nil {
-					p.Logic = map[string]string{}
-				}
 				p.Logic[q] = k
 			}
 		}
@@ -1021,6 +1019,91 @@ func loadResolved(forms []Form, resolve Resolver, th TargetTheory) (*Program, []
 		}
 	}
 	return p, terms, &Resolved{Variadic: variadic, Cells: cells, Borrows: borrows, Callbacks: cbs, Segments: segs, trusted: trusted, spread: spread}, nil
+}
+
+// LogicsOwn marks what is the logic's of a program's definitions, once the target says which names are its own (ADR 0268 item 1).
+//
+// A DEFINITION THAT CALLS ITSELF is: its value is its equation's, a symbol of claims, and it is never run. A run of one is refused where it is called
+// (eval/call.go), and an entry point is run, so it is refused as recursive (ADR 0014).
+//
+// ONE WRITTEN AS A THEOREM IS, unless its steps have an effect: it answers nothing and concludes something, and where it does something too it runs where it is
+// called.
+func (e *Env) LogicsOwn(p *Program) error {
+	entry := map[string]bool{}
+	for _, q := range p.Exports {
+		entry[q] = true
+	}
+	for _, q := range p.Order {
+		sig := p.Sigs[q]
+		if p.Logic[q] != "" || sig == nil || entry[q] || e.Prim[q] || PlantSelfCallRefused || !statesItsSets(sig) || !namesIt(p.Defs[q], q) {
+			continue
+		}
+		if sig.Written != nil || sig.Ensures != nil {
+			return fmt.Errorf("%s calls itself, so it is a function of the logic, which has a value at every element of its sets: it takes no `where` or `ensure`, "+
+				"and what is true of it is a theorem's to say, `fn L(…) () ensure φ { steps }` (ADR 0268)", ShowName(q))
+		}
+		p.Logic[q] = "spec"
+	}
+	var acts func(t *Term, seen map[string]bool) bool
+	acts = func(t *Term, seen map[string]bool) bool {
+		if t == nil {
+			return false
+		}
+		if t.Kind == KName {
+			switch {
+			case e.Prim[t.Name]:
+				return !e.Pure[t.Name]
+			case seen[t.Name] || e.Defs[t.Name] == nil:
+				return false
+			}
+			seen[t.Name] = true
+			return acts(e.Defs[t.Name], seen)
+		}
+		for i, k := range t.Kids {
+			if i == 2 && IsRequireWhere(t) { // a claim is never run
+				continue
+			}
+			if acts(k, seen) {
+				return true
+			}
+		}
+		return false
+	}
+	for n, k := range e.Logic {
+		if k == "lemma" && !PlantEffectInAProof && acts(e.Defs[n], map[string]bool{n: true}) {
+			delete(e.Logic, n)
+		}
+	}
+	return nil
+}
+
+// PlantSelfCallRefused refuses a definition that calls itself wherever it is, as before ADR 0268 (TestAProofIsAFunction).
+var PlantSelfCallRefused bool
+
+// PlantEffectInAProof takes a theorem whose steps have an effect for a proof, which is never run (TestALemmaEndsAndDoesNothing).
+var PlantEffectInAProof bool
+
+func statesItsSets(sig *Sig) bool {
+	if sig.Unstated || sig.Result == "" || sig.Result == "any" || sig.Result == UnitType {
+		return false
+	}
+	for _, q := range sig.Params {
+		if q.Type == "" || q.Type == "any" {
+			return false
+		}
+	}
+	return true
+}
+
+// namesIt is whether t names q.
+func namesIt(t *Term, q string) bool {
+	if t == nil {
+		return false
+	}
+	if t.Kind == KName && t.Name == q {
+		return true
+	}
+	return slices.ContainsFunc(t.Kids, func(k *Term) bool { return namesIt(k, q) })
 }
 
 // CheckSpread refuses a module that defines the language's spread.
@@ -2164,7 +2247,7 @@ func (e *Env) scope(t *Term, bound map[string]bool, where string) error {
 		// `#segment`, J's b[lo:hi], which δ rewrites to a rule (segment); and a
 		// range, a static value Law S keeps out of the residual (staged).
 		if bound[t.Name] || e.Prim[t.Name] || e.Sets[t.Name] || t.Name == AnyName || t.Name == ElimName || t.Name == FnCallName || t.Name == PhiName || t.Name == SegmentName ||
-			t.Name == ".." || t.Name == AdoptName || t.Name == OwnedName ||
+			t.Name == ".." || t.Name == AdoptName ||
 			openEnd(t.Name) || // of a claim's set, carried to its caller
 			t.Name == RecName || t.Name == RecSetName || t.Name == GetName || t.Name == WithName ||
 			t.Name == SGetName || t.Name == SSetName || t.Name == SAddrName || t.Name == SRefName || t.Name == DerefPName || t.Name == SetRefName ||

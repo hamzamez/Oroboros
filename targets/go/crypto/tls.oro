@@ -56,7 +56,7 @@ module go/crypto/tls {
     pub set ECHRejectionError = host "*tls.ECHRejectionError"
     pub set RecordHeaderError = host "tls.RecordHeaderError"
     // whether a state is of a handshake that is done
-    pub spec complete(cs ∈ ConnectionState) (Bool)
+    pub fn complete(cs ∈ ConnectionState) (Bool)
 
     // the versions; VersionSSL30 is one no side speaks
     pub VersionSSL30 ∈ set { 768 } = host "tls.VersionSSL30" import "crypto/tls"
@@ -271,7 +271,7 @@ module go/crypto/tls {
         pub fn NetConn(self ∈ Conn) (`go/net`.Conn) { host expr "${self}.NetConn()" }
         // Handshake, given up when the context ends
         pub fn HandshakeContext(self ∈ Conn, ctx ∈ `go/context`.Context) (result.Result((), error)) { host expr "${self}.HandshakeContext(${ctx})" }
-        pub fn Read(self ∈ Conn, b ∈ Array(0..255) linear) (n ∈ 0..2^63-1, r ∈ result.Result((), error)) ensure n <= len(b') && len(b') == len(b) { host expr "${self}.Read(${b})" }
+        pub fn Read(self ∈ Conn, b ∈ Array(0..255) inout) (n ∈ 0..2^63-1, r ∈ result.Result((), error)) ensure n <= len(b') && len(b') == len(b) { host expr "${self}.Read(${b})" }
         pub fn Write(self ∈ Conn, b ∈ Array(0..255)) (0..2^63-1 × result.Result((), error)) ensure b' == b && b' ↦ _ { host expr "${self}.Write(${b})" }
         // the end told, and the connection closed
         pub fn Close(self ∈ Conn) (result.Result((), error)) { host expr "${self}.Close()" }

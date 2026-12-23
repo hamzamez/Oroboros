@@ -51,17 +51,17 @@ module js/Array {
     pub fn `map`(a ∈ Any, b ∈ Any) (Any) pure { host expr "${a}.map(${b})" }
     pub fn filter(a ∈ Any, b ∈ Any) (Any) pure { host expr "${a}.filter(${b})" }
     pub fn reduce(a ∈ Any, b ∈ Any, c ∈ Any) (Any) pure { host expr "${a}.reduce(${b}, ${c})" }
-    pub fn forEach(a ∈ Array(Int), f ∈ fn(x ∈ elems(a)) () ordered calls 0..len(a)) (Any) ensure a' == a {
+    pub fn forEach(a ∈ Array(Int), f ∈ fn(x ∈ elems(a)) () ordered calls 0..len(a)) (Any) ensure f' ↦ _ && a' == a {
         host stmt "${a}.forEach(${f})"
     }
-    pub fn some(a ∈ Array(Int), p ∈ fn(x ∈ elems(a)) (b ∈ Bool) ordered calls 0..len(a)) (Bool) pure {
+    pub fn some(a ∈ Array(Int), p ∈ fn(x ∈ elems(a)) (b ∈ Bool) ordered calls 0..len(a)) (Bool) pure ensure p' ↦ _ {
         host expr "${a}.some(${p})"
     }
-    pub fn every(a ∈ Array(Int), p ∈ fn(x ∈ elems(a)) (b ∈ Bool) ordered calls 0..len(a)) (Bool) pure {
+    pub fn every(a ∈ Array(Int), p ∈ fn(x ∈ elems(a)) (b ∈ Bool) ordered calls 0..len(a)) (Bool) pure ensure p' ↦ _ {
         host expr "${a}.every(${p})"
     }
     pub fn find(a ∈ Any, b ∈ Any) (Any) pure { host expr "${a}.find(${b})" }
-    pub fn findIndex(a ∈ Array(Int), p ∈ fn(x ∈ elems(a)) (b ∈ Bool) ordered calls 0..len(a)) (-1..2^53-1) pure {
+    pub fn findIndex(a ∈ Array(Int), p ∈ fn(x ∈ elems(a)) (b ∈ Bool) ordered calls 0..len(a)) (-1..2^53-1) pure ensure p' ↦ _ {
         host expr "${a}.findIndex(${p})"
     }
     pub fn sort(a ∈ Any, b ∈ Any) (Any) { host stmt "${a}.sort(${b})" }

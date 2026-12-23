@@ -193,41 +193,41 @@ module go/strings {
     // functions (golibseq-2026-11-29).
     pub set Yield = fn(v ∈ bytestring) (more ∈ Bool) ordered
 
-    pub fn Lines(s ∈ bytestring, yield ∈ Yield) (Any) { host stmt "strings.Lines(${s})(${yield})" import "strings" }
-    pub fn SplitSeq(s ∈ bytestring, sep ∈ bytestring, yield ∈ Yield) (Any) {
+    pub fn Lines(s ∈ bytestring, yield ∈ Yield) (Any) ensure yield' ↦ _ { host stmt "strings.Lines(${s})(${yield})" import "strings" }
+    pub fn SplitSeq(s ∈ bytestring, sep ∈ bytestring, yield ∈ Yield) (Any) ensure yield' ↦ _ {
         host stmt "strings.SplitSeq(${s}, ${sep})(${yield})" import "strings"
     }
-    pub fn SplitAfterSeq(s ∈ bytestring, sep ∈ bytestring, yield ∈ Yield) (Any) {
+    pub fn SplitAfterSeq(s ∈ bytestring, sep ∈ bytestring, yield ∈ Yield) (Any) ensure yield' ↦ _ {
         host stmt "strings.SplitAfterSeq(${s}, ${sep})(${yield})" import "strings"
     }
-    pub fn FieldsSeq(s ∈ bytestring, yield ∈ Yield) (Any) { host stmt "strings.FieldsSeq(${s})(${yield})" import "strings" }
-    pub fn FieldsFuncSeq(s ∈ bytestring, f ∈ RunePred, yield ∈ Yield) (Any) {
+    pub fn FieldsSeq(s ∈ bytestring, yield ∈ Yield) (Any) ensure yield' ↦ _ { host stmt "strings.FieldsSeq(${s})(${yield})" import "strings" }
+    pub fn FieldsFuncSeq(s ∈ bytestring, f ∈ RunePred, yield ∈ Yield) (Any) ensure f' ↦ _ && yield' ↦ _ {
         host stmt "strings.FieldsFuncSeq(${s}, ${f})(${yield})" import "strings"
     }
-    pub fn IndexFunc(s ∈ bytestring, f ∈ RunePred) (-1..2^63-1) pure {
+    pub fn IndexFunc(s ∈ bytestring, f ∈ RunePred) (-1..2^63-1) pure ensure f' ↦ _ {
         host expr "strings.IndexFunc(${s}, ${f})" import "strings"
     }
-    pub fn LastIndexFunc(s ∈ bytestring, f ∈ RunePred) (-1..2^63-1) pure {
+    pub fn LastIndexFunc(s ∈ bytestring, f ∈ RunePred) (-1..2^63-1) pure ensure f' ↦ _ {
         host expr "strings.LastIndexFunc(${s}, ${f})" import "strings"
     }
-    pub fn ContainsFunc(s ∈ bytestring, f ∈ RunePred) (Bool) pure {
+    pub fn ContainsFunc(s ∈ bytestring, f ∈ RunePred) (Bool) pure ensure f' ↦ _ {
         host expr "strings.ContainsFunc(${s}, ${f})" import "strings"
     }
-    pub fn Map(mapping ∈ RuneMap, s ∈ bytestring) (String) pure {
+    pub fn Map(mapping ∈ RuneMap, s ∈ bytestring) (String) pure ensure mapping' ↦ _ {
         host expr "strings.Map(${mapping}, ${s})" import "strings"
     }
-    pub fn TrimFunc(s ∈ bytestring, f ∈ RunePred) (bytestring) pure {
+    pub fn TrimFunc(s ∈ bytestring, f ∈ RunePred) (bytestring) pure ensure f' ↦ _ {
         host expr "strings.TrimFunc(${s}, ${f})" import "strings"
     }
     // The longest prefix, or suffix, of scalars satisfying f, removed.
-    pub fn TrimLeftFunc(s ∈ bytestring, f ∈ RunePred) (bytestring) pure {
+    pub fn TrimLeftFunc(s ∈ bytestring, f ∈ RunePred) (bytestring) pure ensure f' ↦ _ {
         host expr "strings.TrimLeftFunc(${s}, ${f})" import "strings"
     }
-    pub fn TrimRightFunc(s ∈ bytestring, f ∈ RunePred) (bytestring) pure {
+    pub fn TrimRightFunc(s ∈ bytestring, f ∈ RunePred) (bytestring) pure ensure f' ↦ _ {
         host expr "strings.TrimRightFunc(${s}, ${f})" import "strings"
     }
     // The maximal runs of scalars not satisfying f, in order.
-    pub fn FieldsFunc(s ∈ bytestring, f ∈ RunePred) (Array(bytestring)) pure {
+    pub fn FieldsFunc(s ∈ bytestring, f ∈ RunePred) (Array(bytestring)) pure ensure f' ↦ _ {
         host expr "strings.FieldsFunc(${s}, ${f})" import "strings"
     }
     pub fn ToUpperSpecial(c ∈ `go/unicode`.SpecialCase, s ∈ bytestring) (String) pure {
@@ -336,11 +336,11 @@ module go/strings {
         pub fn Len(self ∈ Reader) (0..2^63-1) { host expr "${self}.Len()" import "strings" }
         pub fn Size(self ∈ Reader) (0..2^63-1) { host expr "${self}.Size()" import "strings" }
         // Write-borrows, B ⊸ B ⊗ int ⊗ error, as os's File.Read.
-        pub fn Read(self ∈ Reader, b ∈ Array(0..255) linear) (n ∈ 0..2^63-1, r ∈ result.Result((), error))
+        pub fn Read(self ∈ Reader, b ∈ Array(0..255) inout) (n ∈ 0..2^63-1, r ∈ result.Result((), error))
                 ensure n <= len(b') && len(b') == len(b) {
             host expr "${self}.Read(${b})" import "strings"
         }
-        pub fn ReadAt(self ∈ Reader, b ∈ Array(0..255) linear, off ∈ -2^63..2^63-1)
+        pub fn ReadAt(self ∈ Reader, b ∈ Array(0..255) inout, off ∈ -2^63..2^63-1)
                 (n ∈ 0..2^63-1, r ∈ result.Result((), error)) ensure n <= len(b') && len(b') == len(b) {
             host expr "${self}.ReadAt(${b}, int64(${off}))" import "strings"
         }

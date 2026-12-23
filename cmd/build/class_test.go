@@ -28,9 +28,9 @@ const classSrc = "use win/print\n" +
 	"    s\n" +
 	"}\n" +
 	"\n" +
-	"fn put(m linear, c, b) { if c >= 0 && c <= 65536 { m[c] := b } else { () } }\n" +
+	"fn put(m inout, c, b) { if c >= 0 && c <= 65536 { m[c] := b } else { () } }\n" +
 	"\n" +
-	"fn maxes(m linear) {\n" +
+	"fn maxes(m inout) {\n" +
 	"    loop b = 0 {\n" +
 	"        b > 65535 -> ()\n" +
 	"        else -> { put(m, os.class(b), b); again(b + 1) }\n" +

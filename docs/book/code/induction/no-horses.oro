@@ -1,5 +1,5 @@
 // any n horses, the colours t[lo] … t[lo + n - 1], are of one colour
-lemma same(t ∈ Array(Int), lo ∈ Nat, n ∈ 1..)
+fn same(t ∈ Array(Int), lo ∈ Nat, n ∈ 1..) ()
     where lo + n <= len(t)
     ensure ∀ i ∈ lo..lo + n - 1 : t[i] == t[lo]
 {

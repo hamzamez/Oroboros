@@ -23,7 +23,7 @@ func TestALoopOfLargeNumbersEnds(t *testing.T) {
 			t.Fatalf("%s: %v", body, err)
 		}
 		leg := us[0].Leg // the last decision's, its numbers held as the target holds them
-		return leg.Loops > 0 && leg.Halts == leg.Loops
+		return leg.Halts == leg.Loops // a loop nothing reads goes where it is proven to end (ir/prune.go), and one not proven stays
 	}
 	const (
 		big     = "0..2^200"

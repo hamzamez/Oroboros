@@ -26,7 +26,7 @@ module go/crypto/rsa {
     pub set PublicKey = host "*rsa.PublicKey"
     pub set PrivateKey = host "*rsa.PrivateKey"
     // how many primes a private key has; no call of the package changes them
-    pub spec factors(k ∈ `go/crypto/rsa`.PrivateKey) (0..2^63-1)
+    pub fn factors(k ∈ `go/crypto/rsa`.PrivateKey) (0..2^63-1)
     pub fn GenerateKey(random ∈ `go/io`.Reader, bits ∈ Word) (result.Result(`go/crypto/rsa`.PrivateKey, error)) { host expr "rsa.GenerateKey(${random}, ${bits})" import "crypto/rsa" }
     // the digest's one signature under the key
     pub fn SignPKCS1v15(random ∈ `go/io`.Reader, priv ∈ `go/crypto/rsa`.PrivateKey, hash ∈ `go/crypto`.Hash, hashed ∈ Array(0..255)) (result.Result(Array(0..255), error)) ensure hashed' == hashed && hashed' ↦ _ {
@@ -79,7 +79,7 @@ module go/crypto/rsa {
     }
     pub set PKCS1v15DecryptOptions = host "*rsa.PKCS1v15DecryptOptions"
     // the message into key where the padding is right and the length key's, and key as it was where not, with no error for either
-    pub fn DecryptPKCS1v15SessionKey(random ∈ `go/io`.Reader, priv ∈ `go/crypto/rsa`.PrivateKey, ciphertext ∈ Array(0..255), key ∈ Array(0..255) linear) (result.Result((), error))
+    pub fn DecryptPKCS1v15SessionKey(random ∈ `go/io`.Reader, priv ∈ `go/crypto/rsa`.PrivateKey, ciphertext ∈ Array(0..255), key ∈ Array(0..255) inout) (result.Result((), error))
             ensure ciphertext' == ciphertext && ciphertext' ↦ _ {
         host expr "rsa.DecryptPKCS1v15SessionKey(${random}, ${priv}, ${ciphertext}, ${key})" import "crypto/rsa"
     }

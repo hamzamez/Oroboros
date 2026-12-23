@@ -79,7 +79,7 @@ func TestALoopsInvariantIsHoaresRule(t *testing.T) {
 
 	// A buffer threaded through the loop: the invariant reads len(b), the body's
 	// facts its version at the loop head, joined by len t = len z.
-	const lent = "use io\n\nfn fill(b ∈ Array(0..255) linear, g ∈ 0..4294967295) (Int) {\n" +
+	const lent = "use io\n\nfn fill(b ∈ Array(0..255) inout, g ∈ 0..4294967295) (Int) {\n" +
 		"    loop lo = 0, got = 1 invariant 0 <= lo && lo <= len(b) {\n" +
 		"        got == 0 || lo >= len(b) -> lo\n        else -> {\n" +
 		"            rest = len(b) - lo\n            n = if rest > 64 { 64 } else if rest < 1 { 0 } else { rest }\n" +

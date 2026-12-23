@@ -49,7 +49,7 @@ use result as r                      // or one given
 module companion { … }               // a child module
 
 cap = 4096                           // a value
-fn f(x ∈ 0..255, b ∈ Array(Int) linear) (r ∈ Int) where x < len(b) ensure r >= 0 { … }
+fn f(x ∈ 0..255, b ∈ Array(Int) inout) (r ∈ Int) where x < len(b) ensure r >= 0 { … }
 set Kind = 'not_found ∪ 'other(error) success 'not_found relevant
 pub fn area(w, h) { … }              // in the interface: another module may name it
 fn helper(x) { … }                   // private to this module, the default
@@ -61,7 +61,7 @@ export fn main() { … }               // an entry point
   pragmas and no block comments ([comments.md](comments.md), [ADR 0024](../decisions/0024-comments-are-erased.md)).
   The IR's text and a printed core term keep `;`.
 - **`fn f(…) … { e }` is a definition**, a named λ, and its header carries its claims: each binder's
-  set, a mode (`linear`, `inout`, `out`), the result, `where φ` and `ensure ψ` ([def.md](def.md),
+  set, a mode (`inout`, `out`), the result, `where φ` and `ensure ψ` ([def.md](def.md),
   ADR 0051, 0062). D makes two core forms of it, **`def`**, the named λ, and **`sig`**, its claim:
   `(def f (fn (x b) …))` and `(sig f ((x (int 0 255)) (b (buffer int))) int (where …) (ensures …))`.
   `def` and `sig` are the core's words, written by no source file (inventory.md §1).
@@ -127,7 +127,7 @@ claim carries usage as modes (`core/jreadtarget.go`, `emit/hostdef.go`).
 **A `loop` with no `again` is not a loop.** The name is dropped, and what remains is a β-redex
 ([match.md §5b](match.md), a record).
 
-What J does not build yet (`spec`, `lemma`, `try`'s handlers) is j.md's status
+What J does not build yet (`try`'s handlers) is j.md's status
 table.
 
 ### Names the language owns
@@ -170,10 +170,10 @@ generated from the form.
   over literals, unary `-`, `+ - *` and `^`, and in a target file its constants. **An end may be omitted**:
   `lo..` is ↑lo and `..hi` is ↓hi, the core's `(int lo +inf)` and `(int -inf hi)` (ADR 0077).
 - **Tables:** `Array(V)` and `Map(K, V)`.
-- **A buffer parameter** is `b ∈ Array(V) linear`, the core's `(buffer V)`
+- **A buffer parameter** is `b ∈ Array(V) inout`, the core's `(buffer V)`
   ([ADR 0020](../decisions/0020-uniqueness-on-parameters.md), [ADR 0052](../decisions/0052-a-buffer-is-a-state-binder-holding-a-table.md));
   a buffer may not be an element type. **Handed back** at a result it is primed, `(b' ∈ Array(V)
-  linear)`, the caller's buffer written; `buffer(V)` there is refused ([ADR 0140](../decisions/0140-a-lent-buffer-handed-back-is-a-primed-result.md)).
+  inout)`, the caller's buffer written; `buffer(V)` there is refused ([ADR 0140](../decisions/0140-a-lent-buffer-handed-back-is-a-primed-result.md)).
   **A cell a definition writes** is the mode `x ∈ T inout`, the core's `(cell T)`, on a host's
   declaration and a program's own ([ADR 0135](../decisions/0135-a-cell-parameter-is-the-mode-inout-not-the-set-cell.md));
   `cell(T)` at a J binder is refused naming `inout`.
@@ -270,15 +270,14 @@ These are not language, but they decide what is legal.
   Portability across targets is computed and reported (`oro check -target=all`), not assumed
   ([ADR 0019](../decisions/0019-precision-by-declaration.md)).
 - **A buffer is used in program order and at one place** (ADR 0052's R0–R4), and an immutable table
-  may not reach a parameter declared `linear`.
+  may not reach a parameter lent as a place, `inout`.
 - **A closure may not survive staging**, and all four backends refuse one
   ([callbacks.md](callbacks.md)), with one exception: a λ at a host struct's field whose set is a
   named callback claim, a window procedure at `WNDCLASSA.lpfnWndProc`, lifted to a function of its
   own at that convention, its state a `var` cell of the enclosing scope (ADR 0133). A callback a host
   calls only during a call is built on every target (ADR 0143).
-- **`lemma` and `forall` are reserved** in a target file's facts: facts beyond F-B are specified and
-  not built ([theories.md §7](theories.md)). A program's `assert` is built (ADR 0145 stage 2); its `spec` and `lemma`
-  (ADR 0062) are not (plan item 4).
+- **`forall` is reserved** in a target file's facts: facts beyond F-B are specified and
+  not built ([theories.md §7](theories.md)).
 
 ## 3. What is absent, and deliberately
 
@@ -289,7 +288,7 @@ These are not language, but they decide what is legal.
 | Unbounded iteration | **built**, `loop`/`again`; termination is a computed program property |
 | Tail-call optimisation | not guaranteed, and moot |
 | Escaping closures | refused, but for the window procedure (ADR 0133); the tiers are in [callbacks.md](callbacks.md) |
-| Mutation | only of a state binder, `var`, in a block: a buffer, a map buffer or a cell, or of a `linear` parameter (ADR 0018, 0020, 0047, 0052). A cell is a loop variable after translation; a closure over one is refused |
+| Mutation | only of a state binder, `var`, in a block: a buffer, a map buffer or a cell, or of an `inout` parameter (ADR 0018, 0020, 0047, 0052). A cell is a loop variable after translation; a closure over one is refused |
 | Effect types, monads | none. Purity is one declared bit per primitive ([effects.md](effects.md)) |
 | General equality | **built** (ADR 0186): `==` is the diagonal of every first-order sort; tables and maps of integers, Booleans and strings; a table of tables row by row, at every depth (the book's finding 319); a function refused |
 | Bitwise operators | **built** (ADR 0082): ℤ's own, the same on every target; JavaScript's 32-bit operators used only where a result is proven to fit ([integers.md §0b](integers.md)) |

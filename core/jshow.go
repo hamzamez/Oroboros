@@ -486,7 +486,7 @@ func showApp(t *Term, min int) string {
 		case n == WithName && len(args) == 3 && args[0].Kind == KStr:
 			return paren(showAt(args[1], pPost)+" with { "+Spell(args[0].Str)+" : "+ShowTerm(args[2])+" }", pLowest+1, min)
 		case n == "set" && len(args) == 3:
-			return "store(" + ShowTerms(args) + ")"
+			return paren(showAt(args[0], pPost)+"["+ShowTerm(args[1])+"] := "+ShowTerm(args[2]), pLowest+1, min)
 		case n == "set" && len(args) == 2:
 			return paren(showAt(args[0], pPost)+" := "+ShowTerm(args[1]), pLowest+1, min)
 		case n == "loop" && len(args) >= 1 && args[0].Kind == KFn && len(args[0].Params) == len(args)-1:

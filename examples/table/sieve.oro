@@ -11,7 +11,7 @@
 // way out.
 use go
 
-fn cross(c linear, i, n) {
+fn cross(c inout, i, n) {
     loop j = go.`*`(i, i) { go.`<`(j, n) -> { c[j] := true; again(go.`+`(j, i)) }; else -> () }
 }
 

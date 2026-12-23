@@ -9,7 +9,7 @@
 // (llvm-2026-11-02: 0.64 of its time).
 use win/print
 
-fn cross(c linear, i, n) {
+fn cross(c inout, i, n) {
     loop j = i * i { j < n -> { c[j] := true; again(j + i) }; else -> () }
 }
 

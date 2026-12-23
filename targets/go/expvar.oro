@@ -31,7 +31,7 @@ module go/expvar {
     pub fn Get(name ∈ bytestring) (Option(Var)) { host expr "expvar.Get(${name})" import "expvar" }
     pub fn Handler() (`go/net/http`.Handler) { host expr "expvar.Handler()" import "expvar" }
     // f of each variable, the map locked. In no order that go doc states, so f writes no place of the program's (ADR 0143)
-    pub fn Do(f ∈ fn(kv ∈ KeyValue) ()) () { host stmt "expvar.Do(${f})" import "expvar" }
+    pub fn Do(f ∈ fn(kv ∈ KeyValue) ()) () ensure f' ↦ _ { host stmt "expvar.Do(${f})" import "expvar" }
     module Var {
         pub fn String(self ∈ Var) (bytestring) { host expr "${self}.String()" }
     }
@@ -59,7 +59,7 @@ module go/expvar {
         pub fn Add(self ∈ MapVar, key ∈ bytestring, delta ∈ -2^63..2^63-1) (MapVar) { host stmt "${self}.Add(${key}, int64(${delta}))" }
         pub fn AddFloat(self ∈ MapVar, key ∈ bytestring, delta ∈ F64) (MapVar) { host stmt "${self}.AddFloat(${key}, ${delta})" }
         pub fn Delete(self ∈ MapVar, key ∈ bytestring) (MapVar) { host stmt "${self}.Delete(${key})" }
-        pub fn Do(self ∈ MapVar, each ∈ fn(kv ∈ `go/expvar`.KeyValue) ()) (MapVar) { host stmt "${self}.Do(${each})" }
+        pub fn Do(self ∈ MapVar, each ∈ fn(kv ∈ `go/expvar`.KeyValue) ()) (MapVar) ensure each' ↦ _ { host stmt "${self}.Do(${each})" }
         // every key taken away; the Map itself, answered
         pub fn Init(self ∈ MapVar) (MapVar) { host expr "${self}.Init()" }
         pub fn String(self ∈ MapVar) (bytestring) { host expr "${self}.String()" }

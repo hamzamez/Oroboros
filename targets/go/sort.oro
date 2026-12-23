@@ -41,19 +41,19 @@ module go/sort {
     pub set IntSlice = host "sort.IntSlice"
     pub set StringSlice = host "sort.StringSlice"
     pub set Float64Slice = host "sort.Float64Slice"
-    pub spec places(d ∈ Interface) (0..2^63-1)
+    pub fn places(d ∈ Interface) (0..2^63-1)
 
     // The host sorts x in place and returns nothing: a statement over a buffer,
     // B ⊸ B ⊗ 1, so x after the call is x's own storage (ADR 0070).
     // "Ints sorts a slice of ints in increasing order": x' is in order, each of its elements was one of x's, and each value is in it as often as it was in x (lib/sort's count): it is x in another order
-    pub fn Ints(x ∈ Array(Word) linear) () ensure len(x') == len(x) && (∀ p ∈ 0..len(x) - 1 : x'[p] ∈ elems(x)) && (∀ p ∈ 0..len(x) - 1 : ∀ q ∈ 0..len(x) - 1 : p <= q ⇒ x'[p] <= x'[q]) &&
+    pub fn Ints(x ∈ Array(Word) inout) () ensure len(x') == len(x) && (∀ p ∈ 0..len(x) - 1 : x'[p] ∈ elems(x)) && (∀ p ∈ 0..len(x) - 1 : ∀ q ∈ 0..len(x) - 1 : p <= q ⇒ x'[p] <= x'[q]) &&
             (∀ v ∈ Int : bag.count(x', len(x'), v) == bag.count(x, len(x), v)) {
         host stmt "sort.Ints(${x})" import "sort"
     }
-    pub fn Strings(x ∈ Array(bytestring) linear) () {
+    pub fn Strings(x ∈ Array(bytestring) inout) () {
         host stmt "sort.Strings(${x})" import "sort"
     }
-    pub fn Float64s(x ∈ Array(F64) linear) () {
+    pub fn Float64s(x ∈ Array(F64) inout) () {
         host stmt "sort.Float64s(${x})" import "sort"
     }
     pub fn IntsAreSorted(x ∈ Array(Int)) (Bool) pure { host expr "sort.IntsAreSorted(${x})" import "sort" }
@@ -68,10 +68,10 @@ module go/sort {
     pub fn SearchFloat64s(a ∈ Array(F64), x ∈ F64) (r ∈ 0..2^63-1) pure ensure r <= len(a) {
         host expr "sort.SearchFloat64s(${a}, ${x})" import "sort"
     }
-    pub fn Search(n ∈ Word, f ∈ IntPred) (r ∈ 0..2^63-1) pure where n >= 0 ensure r <= n {
+    pub fn Search(n ∈ Word, f ∈ IntPred) (r ∈ 0..2^63-1) pure where n >= 0 ensure f' ↦ _ && r <= n {
         host expr "sort.Search(${n}, ${f})" import "sort"
     }
-    pub fn Find(n ∈ Word, cmp ∈ IntCmp) (0..2^63-1 × Bool) pure where n >= 0 {
+    pub fn Find(n ∈ Word, cmp ∈ IntCmp) (0..2^63-1 × Bool) pure where n >= 0 ensure cmp' ↦ _ {
         host expr "sort.Find(${n}, ${cmp})" import "sort"
     }
 

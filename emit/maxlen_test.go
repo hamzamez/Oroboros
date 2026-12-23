@@ -65,7 +65,7 @@ func TestMaxLenBeyondTheWindowIsRefused(t *testing.T) {
 	// length the target cannot count is not a length (ADR 0026).
 	path := filepath.Join(t.TempDir(), "bad.oro")
 	src := "repr -9007199254740991..9007199254740991 word\n" +
-		"fact max_len (a ∈ Array(A)) len(a) <= 9007199254740992\n"
+		"axiom ∀ a ∈ Array(A) : len(a) <= 9007199254740992\n"
 	if err := os.WriteFile(path, []byte(src), 0o644); err != nil {
 		t.Fatal(err)
 	}

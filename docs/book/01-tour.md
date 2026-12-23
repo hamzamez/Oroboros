@@ -1055,7 +1055,7 @@ export fn first_one(t ∈ Array(Int)) (Int) where len(t) > 0 {
 
 <!-- gen go docs/book/code/tour/no-store.oro -->
 ```
-oro: first_one, line 2: `:=` writes a `var`, and the place written here, t, is none: a name bound with `=` is a value, which never changes (ADR 0047). Declare it with `var x := …` where it is bound, or bind the new value to a new name
+oro: first_one, line 2: `:=` writes a `var`, and what is written here is a table, a value, which never changes (ADR 0018, 0047): make it a buffer where it is bound, `var t := …`
 ```
 
 A parameter of set `Array(Int)` is somebody's table, and nobody who holds a table ever sees it

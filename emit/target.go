@@ -44,7 +44,7 @@ type Prim struct {
 	// See parsePrim for why this field is worth 19.8% of an ecosystem.
 	Results []string
 	Result  string
-	Kind    string // expr | stmt | loop | loop2 | cond | let
+	Kind    string // expr | stmt | cond | let | build | iterate
 	Form    string // template with %s holes; empty for structural kinds
 	Import  string
 	// Externs are the further names a template's clause gives, `import "flag" "time"`: an LLVM template's further module
@@ -294,12 +294,8 @@ type Target struct {
 	// reads nothing from it.
 	Underlying map[string]string
 
-	// Includes is theory inclusion between COMPANIONS (theories.md §6.2), by
-	// companion module path: `go/io/WriteCloser` includes `go/io/Writer` and
-	// `go/io/Closer`, which is how an interface defined as `interface { Writer;
-	// Closer }` says so. Resolved once on the merged target, because an included
-	// companion may live in another file or layer (emit/companion.go).
-	Includes map[string][]string
+	// part is whether files of the target that the program mentions nothing of were left out (loadpart.go)
+	part bool
 
 	// Interface is each target module's interface, the names it marks `pub` (ADR 0078, as every module's): a member
 	// not in it is the target's own, which its definitions use and no program may name (Hides). A module that marks
@@ -628,10 +624,8 @@ type Target struct {
 
 // Kinds that the emitter implements in code rather than from a template.
 var structuralKinds = map[string]bool{
-	"loop": true, "loop2": true, "cond": true, "let": true, "build": true,
-	// `iterate` is (loop (fn (x…) body) z…) — docs/spec/iteration.md. The kind
-	// name differs from the primitive name because `loop` was already taken as
-	// the kind of `fold-range`.
+	"cond": true, "let": true, "build": true,
+	// `iterate` is (loop (fn (x…) body) z…) — docs/spec/iteration.md
 	"iterate": true,
 }
 
@@ -747,9 +741,13 @@ func (tg *Target) finish(wrap func(error) error) error {
 	if err := tg.checkExterns(); err != nil {
 		return wrap(err)
 	}
+	if err := tg.resolveEdges(); err != nil {
+		return wrap(err)
+	}
 	if err := tg.expandCompanions(); err != nil {
 		return wrap(err)
 	}
+	tg.settleKept()
 	// A SEGMENT AT A HOST THAT WRITES IT (ADR 0190 item 1), after inclusion, so a companion's
 	// copy has its own, and before the retraction, whose definition each variant gets.
 	tg.hostSegmentVariants()
@@ -783,9 +781,6 @@ func (tg *Target) finish(wrap func(error) error) error {
 		if _, raw := tg.Prims.Get(RawName(n)); !ok && !raw { // one that gives a place back is held by its raw call (retract.go)
 			return fmt.Errorf("`window` and `console` name host calls the target declares, and it declares no %s", core.ShowName(n))
 		}
-	}
-	if err := tg.resolveEdges(); err != nil {
-		return wrap(err)
 	}
 	tg.closeImplements()
 	if err := tg.checkViews(); err != nil {
@@ -1585,6 +1580,7 @@ func loadLayersWithout(out0 []string, name string, dirs []string, libDirs ...[]s
 		}
 	}
 	out.ownLibs(dirs)
+	out.part = len(out0) > 0
 	if err := out.finish(func(err error) error { return err }); err != nil {
 		return nil, err
 	}
@@ -2842,16 +2838,6 @@ func (tg *Target) combine(o *Target, from string, how combiner) error {
 			tg.Interface[mod][n] = true
 		}
 	}
-	for mod, incs := range o.Includes {
-		if tg.Includes == nil {
-			tg.Includes = map[string][]string{}
-		}
-		for _, i := range incs {
-			if !contains(tg.Includes[mod], i) {
-				tg.Includes[mod] = append(tg.Includes[mod], i)
-			}
-		}
-	}
 	for sub, ifs := range o.Implements {
 		if tg.Implements == nil {
 			tg.Implements = map[string][]string{}
@@ -3271,8 +3257,12 @@ func (tg *Target) glueIn(im *core.Imports, dirs []string, from string, seen map[
 }
 
 // requirementsMet refuses a header no fragment defines (ADR 0093): a theory
-// with a parameter is not a model until the parameter is given.
+// with a parameter is not a model until the parameter is given. One that a claim of the target speaks of is the logic's (ADR 0200, 0268): a symbol, known by
+// what the claims say of it, and run by nothing.
 func (tg *Target) requirementsMet() error {
+	if err := tg.logicsSymbols(); err != nil {
+		return err
+	}
 	var unmet []string
 	for path, fs := range tg.Defs {
 		defined := map[string]bool{}
@@ -3292,7 +3282,7 @@ func (tg *Target) requirementsMet() error {
 	}
 	sort.Strings(unmet)
 	return fmt.Errorf("target %s requires %s, and no fragment defines it: a header with no body is "+
-		"an operation a glued layer must give (ADR 0093)", tg.Name, strings.Join(unmet, ", "))
+		"an operation a glued layer must give (ADR 0093), or a symbol of the logic, which some declaration's claim speaks of (ADR 0268)", tg.Name, strings.Join(unmet, ", "))
 }
 
 func parseTarget(name string, forms []core.TargetForm, path string) (*Target, error) {
@@ -3392,8 +3382,8 @@ func parseTarget(name string, forms []core.TargetForm, path string) (*Target, er
 			if err := parseRepr(f, frag, path); err != nil {
 				return nil, err
 			}
-		case "fact":
-			if err := parseFact(f, frag, path); err != nil {
+		case "axiom":
+			if err := parseAxiom(f, frag, path); err != nil {
 				return nil, err
 			}
 		case "sig", "const", "def", "use":
@@ -3513,18 +3503,6 @@ func parseTarget(name string, forms []core.TargetForm, path string) (*Target, er
 				}
 				frag.Link = append(frag.Link, k.Str)
 			}
-		case "structural":
-			// (structural NAME KIND [pure]) — the four the backend implements.
-			// They carry NO TYPES, because fold-range is
-			// A x int x ((A,int) -> A) -> A and that cannot be written in a
-			// monomorphic table. Writing (f64 int any) f64 was a false
-			// statement in every target file (target-files.md §4).
-			p, err := parseStructural(f, path)
-			if err != nil {
-				return nil, err
-			}
-			frag.SetPrim(p.Name, p)
-			frag.Names = append(frag.Names, p.Name)
 		default:
 			return nil, fmt.Errorf("%s: unknown target form %q", path, f.Kids[0].Name)
 		}
@@ -3823,11 +3801,12 @@ func qualify(modPath, name string) string {
 	return modPath + "." + name
 }
 
-func parseFact(f *core.Term, frag *Target, path string) error {
+// parseAxiom reads an axiom that is a formula: today one says how long a table may be.
+func parseAxiom(f *core.Term, frag *Target, path string) error {
 	var n int64
-	ok := len(f.Kids) == 4 && f.Kids[1].Kind == core.KName
+	ok := len(f.Kids) == 3
 	if ok {
-		ps, body := f.Kids[2], f.Kids[3]
+		ps, body := f.Kids[1], f.Kids[2]
 		ok = ps.Kind == core.KApp && len(ps.Kids) == 1 && ps.Kids[0].Kind == core.KApp &&
 			len(ps.Kids[0].Kids) == 2 && ps.Kids[0].Kids[0].Kind == core.KName &&
 			strings.HasPrefix(core.TypeName(ps.Kids[0].Kids[1]), "array ")
@@ -3841,8 +3820,8 @@ func parseFact(f *core.Term, frag *Target, path string) error {
 	}
 	switch {
 	case !ok:
-		return fmt.Errorf("%s: facts are specified (theories.md §7) and not built; the one fact a "+
-			"target may state today is `fact max_len (a ∈ Array(A)) len(a) <= N`, got %s", path, f)
+		return fmt.Errorf("%s: an axiom that is a formula is specified (theories.md §7) and one is built: what a "+
+			"target may state today is `axiom ∀ a ∈ Array(A) : len(a) <= N`, got %s", path, f)
 	case n < 1:
 		return fmt.Errorf("%s: an array bound must be at least 1, got %d", path, n)
 	}
@@ -4231,9 +4210,6 @@ func primOf(nameT, argsT, resultT, kindT *core.Term, rest []*core.Term, path str
 	p.Kind = k[3].Name
 	switch p.Kind {
 	case "expr", "stmt":
-	case "loop", "loop2", "cond", "let":
-		return Prim{}, fmt.Errorf("%s: %s is %s, which is structural and carries no types; "+
-			"write (structural %s %s [pure])", path, p.Name, p.Kind, p.Name, p.Kind)
 	default:
 		return Prim{}, fmt.Errorf("%s: %s has unknown kind %q (expr, stmt)", path, p.Name, p.Kind)
 	}
@@ -4417,10 +4393,6 @@ func checkVariadic(p Prim, path string) error {
 	return nil
 }
 
-// parseStructural reads (structural NAME KIND [pure]). No argument types, no
-// result type, no template — a structural primitive's types and its emission
-// both live in the backend, which is the only place either can be expressed.
-
 // declareModule reads `(module PATH decl…)` into `frag`, where `prefix` is the
 // enclosing module's path, or "" at the top of a file.
 //
@@ -4490,28 +4462,6 @@ func declareModuleForm(frag *Target, m core.ModuleForm, prefix, path string) err
 		switch formWord(inner) {
 		case "pub":
 			if err := frag.notePub(inner, mod, path); err != nil {
-				return err
-			}
-		case "include":
-			// A TYPE IS A MEMBER OF ITS MODULE, named by the whole path
-			// (theories.md §3.2, §3.4). A module in a target is a signature
-			// Σ = (S, Ω), and its sorts belong to it: `go/io.Writer` has one
-			// owner, and a base name shared by two packages is two types.
-			if len(inner.Kids) < 2 {
-				return fmt.Errorf("%s: `include COMPANION …`, got %s", path, inner)
-			}
-			for _, k := range inner.Kids[1:] {
-				if k.Kind != core.KName {
-					return fmt.Errorf("%s: `include …` takes module names, got %s", path, k)
-				}
-				if frag.Includes == nil {
-					frag.Includes = map[string][]string{}
-				}
-				frag.Includes[mod] = append(frag.Includes[mod], k.Name)
-			}
-		case "spec":
-			// `spec f(x ∈ S, …) (R)`, a symbol of the logic (ADR 0200, core/spec.go)
-			if err := frag.declareSpec(inner, mod, path); err != nil {
 				return err
 			}
 		case "repr":
@@ -4608,31 +4558,6 @@ func declareModuleForm(frag *Target, m core.ModuleForm, prefix, path string) err
 		}
 	}
 	return nil
-}
-
-func parseStructural(f *core.Term, path string) (Prim, error) {
-	k := f.Kids[1:]
-	if len(k) < 2 || k[0].Kind != core.KName || k[1].Kind != core.KName {
-		return Prim{}, fmt.Errorf("%s: `structural NAME KIND [pure]`, got %s", path, f)
-	}
-	p := Prim{Name: k[0].Name, Kind: k[1].Name}
-	if coreNames[p.Name] {
-		return Prim{}, fmt.Errorf("%s: %s belongs to the language and cannot be declared by a "+
-			"target. Delete the line; `if`, `let` and `loop` are injected into every target, "+
-			"and the backend implements them (docs/spec/core-0.md)", path, p.Name)
-	}
-	if !structuralKinds[p.Kind] {
-		return Prim{}, fmt.Errorf("%s: %s has kind %q, which is not structural "+
-			"(let, cond, loop, loop2, build, iterate)", path, p.Name, p.Kind)
-	}
-	for _, rest := range k[2:] {
-		if rest.Kind == core.KName && rest.Name == "pure" {
-			p.Pure = true
-			continue
-		}
-		return Prim{}, fmt.Errorf("%s: %s has an unexpected trailing form %s", path, p.Name, rest)
-	}
-	return p, nil
 }
 
 // fill applies a template to operands, cycling them to cover however many holes
@@ -5108,6 +5033,37 @@ func sortedSet(m map[string]bool) []string {
 	return out
 }
 
+// PlantUnsaidGivenBack takes a function whose giving back is not said for one the call gives back, as before ADR 0268 item 3 (TestAFunctionUnsaidIsKept).
+var PlantUnsaidGivenBack bool
+
+// settleKept: OF A FUNCTION GIVEN TO A HOST, WHAT IS UNSAID IS THE TOP (ADR 0268 item 3): it may be kept, unless the declaration gives it back, `ensure f' ↦ _`.
+func (tg *Target) settleKept() {
+	var names []string
+	for n, p := range tg.Prims.All() {
+		for i, a := range p.Args {
+			if strings.HasPrefix(a, CallbackPrefix) && !p.Kept[i] && !(i < len(p.Names) && p.Back[p.Names[i]]) && !PlantUnsaidGivenBack {
+				names = append(names, n)
+				break
+			}
+		}
+	}
+	sort.Strings(names)
+	for _, n := range names {
+		p := tg.Prims.At(n)
+		kept := map[int]bool{}
+		for i := range p.Kept {
+			kept[i] = true
+		}
+		for i, a := range p.Args {
+			if strings.HasPrefix(a, CallbackPrefix) && !(i < len(p.Names) && p.Back[p.Names[i]]) {
+				kept[i] = true
+			}
+		}
+		p.Kept = kept
+		tg.SetPrim(n, p)
+	}
+}
+
 // checkKept holds `kept` to a callback parameter, whose function it is of, and to a host
 // whose own closure lives as long as something holds it. On LLVM a function a C call
 // keeps needs its code lifted and its storage static (llvm.md §6c), at a parameter not
@@ -5131,12 +5087,16 @@ func (tg *Target) checkKept() error {
 				}
 			}
 			if i >= len(p.Args) || !strings.HasPrefix(p.Args[i], CallbackPrefix) {
-				return fmt.Errorf("%s keeps its parameter %d, which is no function and no C struct's cell: `kept` is a "+
-					"callback parameter's, or a struct's the host keeps the address of (ADR 0191)", core.ShowName(n), i+1)
+				return fmt.Errorf("%s keeps its parameter %d, which is no function and no C struct's cell: a "+
+					"host keeps a function, or the address of a struct it is lent (ADR 0191, 0268)", core.ShowName(n), i+1)
 			}
 			if b != "js" && b != "go" && b != "" {
-				return fmt.Errorf("%s keeps the function it is given, and target %s's `kept` is not built (ADR 0193): "+
-					"it is JavaScript's and Go's, whose closure lives as long as the host holds it", core.ShowName(n), tg.Name)
+				f := "f"
+				if i < len(p.Names) && p.Names[i] != "" {
+					f = core.Spell(p.Names[i])
+				}
+				return fmt.Errorf("%s may keep the function it is given past the call, which is not built on target %s (ADR 0193): it is JavaScript's and Go's, whose "+
+					"closure lives as long as the host holds it. If the call gives it back, its header says so, `ensure %s' ↦ _` (ADR 0268)", core.ShowName(n), tg.Name, f)
 			}
 		}
 	}
@@ -6474,6 +6434,9 @@ func (tg *Target) EnvResolved(r *core.Resolved) (*core.Env, error) {
 		e.Prim[n], e.Pure[n] = true, true
 	}
 	tg.envStructs(e)
+	if err := e.LogicsOwn(p); err != nil {
+		return nil, err
+	}
 	e.MarkRecursive()
 	return e, e.CheckDefs()
 }

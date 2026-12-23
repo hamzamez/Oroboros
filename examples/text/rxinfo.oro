@@ -27,7 +27,7 @@ fn stops(x) { op = Inst.Op(x); op == syntax.InstMatch || op == syntax.InstFail |
 fn reads(op) { op == syntax.InstRune || op == syntax.InstRune1 || op == syntax.InstRuneAny || op == syntax.InstRuneAnyNotNL }
 
 // the distance of the instruction at lowered to d where it is more, and whether it was
-fn lower(dist ∈ Array(0..far) linear, at ∈ 0..2^32-1, d ∈ 0..far) (Bool) { if at < len(dist) && d < dist[at] { dist[at] := d; true } else { false } }
+fn lower(dist ∈ Array(0..far) inout, at ∈ 0..2^32-1, d ∈ 0..far) (Bool) { if at < len(dist) && d < dist[at] { dist[at] := d; true } else { false } }
 
 // the least distance from p's start to an InstMatch, or far where there is none
 fn least(p, n ∈ 1..most) (0..far) {

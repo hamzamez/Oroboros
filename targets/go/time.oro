@@ -235,7 +235,7 @@ module go/time {
         pub fn IsDST(self ∈ Time) (Bool) pure { host expr "${self}.IsDST()" }
         pub fn IsZero(self ∈ Time) (Bool) pure { host expr "${self}.IsZero()" }
         pub fn Format(self ∈ Time, layout ∈ bytestring) (bytestring) pure { host expr "${self}.Format(${layout})" }
-        pub fn AppendFormat(self ∈ Time, b ∈ Array(0..255) linear, layout ∈ bytestring) (b' ∈ Array(0..255) linear)
+        pub fn AppendFormat(self ∈ Time, b ∈ Array(0..255) inout, layout ∈ bytestring) (b' ∈ Array(0..255) inout)
                 ensure len(b') >= len(b) {
             host expr "${self}.AppendFormat(${b}, ${layout})"
         }
@@ -283,10 +283,10 @@ module go/time {
         pub fn UnmarshalBinary(self ∈ Time inout, data ∈ Array(0..255)) (result.Result((), error)) ensure data' == data && data' ↦ _ { host expr "${self}.UnmarshalBinary(${data})" }
         pub fn GobDecode(self ∈ Time inout, data ∈ Array(0..255)) (result.Result((), error)) ensure data' == data && data' ↦ _ { host expr "${self}.GobDecode(${data})" }
         pub fn GobEncode(self ∈ Time) (r ∈ result.Result(Array(0..255), error)) pure ensure r ↦ _ { host expr "${self}.GobEncode()" }
-        pub fn AppendText(self ∈ Time, b ∈ Array(0..255) linear) (b' ∈ Array(0..255) linear, r ∈ result.Result((), error)) {
+        pub fn AppendText(self ∈ Time, b ∈ Array(0..255) inout) (b' ∈ Array(0..255) inout, r ∈ result.Result((), error)) {
             host expr "${self}.AppendText(${b})"
         }
-        pub fn AppendBinary(self ∈ Time, b ∈ Array(0..255) linear) (b' ∈ Array(0..255) linear, r ∈ result.Result((), error)) {
+        pub fn AppendBinary(self ∈ Time, b ∈ Array(0..255) inout) (b' ∈ Array(0..255) inout, r ∈ result.Result((), error)) {
             host expr "${self}.AppendBinary(${b})"
         }
     }

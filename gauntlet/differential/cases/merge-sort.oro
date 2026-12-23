@@ -44,11 +44,11 @@ fn mmin(x, y) { if x < y { x } else { y } }
 
 fn pat(t, i) { t[i] }
 
-fn iota(a linear) { loop k = 0 { k >= cap -> (); else -> { a[k] := k; again(k + 1) } } }
+fn iota(a inout) { loop k = 0 { k >= cap -> (); else -> { a[k] := k; again(k + 1) } } }
 
 // One merge of a[lo,mid) and a[mid,hi) into b. The left run wins ties, which is
 // what makes it stable -- not observable here, deliberately, see above.
-fn merge1(s, a, b linear, lo, mid, hi) {
+fn merge1(s, a, b inout, lo, mid, hi) {
     loop i = lo, j = mid, k = lo {
         k >= hi -> ()
         i >= mid -> { b[k] := pat(a, j); again(i, j + 1, k + 1) }
@@ -59,7 +59,7 @@ fn merge1(s, a, b linear, lo, mid, hi) {
 }
 
 // One pass at width w over the whole table.
-fn mpass(s, a, b linear, w) {
+fn mpass(s, a, b inout, w) {
     loop lo = 0 {
         lo >= cap -> ()
         else -> {

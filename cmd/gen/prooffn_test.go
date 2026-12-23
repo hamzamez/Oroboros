@@ -1,0 +1,35 @@
+package gen
+
+import (
+	"testing"
+
+	"github.com/hamzamez/oroboros/core"
+	"github.com/hamzamez/oroboros/planted"
+)
+
+// A PROOF IS A FUNCTION (ADR 0268 item 1), and `fn` its one word. What calls itself is a function of the logic, never run. What answers nothing and concludes something of what it is given, by steps
+// that do nothing, is a theorem with its proof: proven whether or not it is used, and used by its call. Planted: core.PlantSelfCallRefused and core.PlantTheoremUnread.
+func TestAProofIsAFunction(t *testing.T) {
+	const odds = "fn odds(n ∈ Nat) (Int) { if n == 0 { 0 } else { odds(n - 1) + 2 * n - 1 } }\n"
+	const square = "fn square(n ∈ Nat) () ensure odds(n) == n * n { if n > 0 { square(n - 1) } }\n"
+	const climb = "export fn climb(n ∈ 0..100) (r ∈ Int) ensure r == odds(n) { square(n); n * n }\n"
+	const unused = "fn up(n ∈ Nat) () ensure n < 5 { }\nexport fn g(n ∈ 0..9) (Int) { n }\n"
+	logicAsk(t, []logicCase{
+		{"used by its call", odds + square + climb, ""},
+		{"and by an assertion", odds + square + "export fn climb(n ∈ 0..100) (r ∈ Int) ensure r == odds(n) { assert square(n); n * n }\n", ""},
+		{"a false conclusion", odds + square + "export fn climb(n ∈ 0..100) (r ∈ Int) ensure r == odds(n) { square(n); n * n + 1 }\n", "does not establish its `ensure`"},
+		{"not used, nothing known", odds + square + "export fn climb(n ∈ 0..100) (r ∈ Int) ensure r == odds(n) { n * n }\n", "does not establish its `ensure`"},
+		{"a false theorem nothing uses", unused, "up: the body does not establish its `ensure`, n < 5"},
+		{"a false theorem by itself", "fn up(n ∈ Nat) () ensure n < 5 { if n > 0 { up(n - 1) } }\nexport fn g(n ∈ 0..9) (Int) { n }\n", "up: the body does not establish its `ensure`, n < 5"},
+		{"a value where it answers ()", "fn two() (Int) { 2 }\nfn up(n ∈ Nat) () ensure n >= 0 { two() }\nexport fn g(n ∈ 0..9) (Int) { up(n); n }\n", "its header says it answers ()"},
+		{"a function of the logic run", odds + "export fn f(n ∈ 0..9) (Int) { odds(n) }\n", "odds calls itself, so it is a function of the logic: it is never run"},
+		{"a value for a theorem", "fn fine(n ∈ Nat) () ensure n + 1 > n { }\nexport fn f(n ∈ 0..9) (Int) { if fine(n) { 1 } else { 2 } }\n", "() is a tuple, but Bool is required here"},
+		{"a premise unmet", "fn half(n ∈ Nat) () where n % 2 == 0 ensure n / 2 * 2 == n { }\nexport fn f(n ∈ 0..9) (Int) { half(n); n }\n", "half"},
+		{"a function that does nothing, its parameter of no set", "fn all(n) () ensure n >= 0 { }\nexport fn f(n ∈ 0..9) (Int) { all(n); n }\n", ""},
+	})
+	if !planted.Due(t) {
+		return
+	}
+	logicPlanted(t, &core.PlantSelfCallRefused, "with a function that calls itself refused, as before", odds+square+climb, "recursive")
+	logicPlanted(t, &core.PlantTheoremUnread, "with a theorem read as a function that runs, which may not use itself", odds+square+climb, "recursive")
+}

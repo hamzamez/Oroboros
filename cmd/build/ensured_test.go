@@ -79,7 +79,7 @@ fn p(n ∈ 0..100) (r ∈ P) ensure r.l <= r.h {
 		t.Errorf("a false claim: want it refused, got %v", err)
 	}
 	lent := `use io
-fn take(b ∈ Array(0..9) linear) (r ∈ 0..9) where len(b) > 0 ensure r == b[0] {
+fn take(b ∈ Array(0..9) inout) (r ∈ 0..9) where len(b) > 0 ensure r == b[0] {
     k = b[0]
     b[0] := 0
     k
@@ -102,7 +102,7 @@ export fn main() {
 func TestOneResultBesideALentBuffer(t *testing.T) {
 	src := func(head, body string) string {
 		return `use io
-fn take(b ∈ Array(0..9) linear` + head + ` {
+fn take(b ∈ Array(0..9) inout` + head + ` {
     ` + body + `
 }
 export fn main() {
@@ -145,20 +145,20 @@ export fn main() {
 // for another's, which a false claim passes; a primed name with no value at the caller.
 func TestALentBuffersEnsure(t *testing.T) {
 	const fill = `use io
-fn fill(b ∈ Array(0..9) linear, v ∈ 0..9) () ensure ∀ i ∈ 0..len(b) - 1 : b'[i] == v {
+fn fill(b ∈ Array(0..9) inout, v ∈ 0..9) () ensure ∀ i ∈ 0..len(b) - 1 : b'[i] == v {
     loop k = 0 invariant 0 <= k && k <= len(b) && (∀ i ∈ 0..k - 1 : b[i] == v) {
         k >= len(b) -> ()
         else -> { b[k] := v; again(k + 1) }
     }
 }
-fn upto(b ∈ Array(0..9) linear, n ∈ 0..9) (r ∈ 0..) where n <= len(b) ensure r == n && len(b') == len(b) &&
+fn upto(b ∈ Array(0..9) inout, n ∈ 0..9) (r ∈ 0..) where n <= len(b) ensure r == n && len(b') == len(b) &&
     (∀ i ∈ 0..n - 1 : b'[i] == 1) {
     loop k = 0 invariant 0 <= k && k <= n && n <= len(b) && (∀ i ∈ 0..k - 1 : b[i] == 1) {
         k >= n -> k
         else -> { b[k] := 1; again(k + 1) }
     }
 }
-fn both(a ∈ Array(0..9) linear, b ∈ Array(0..9) linear) () where len(a) > 0 && len(b) > 0 ensure a'[0] == 1 && b'[0] == 2 {
+fn both(a ∈ Array(0..9) inout, b ∈ Array(0..9) inout) () where len(a) > 0 && len(b) > 0 ensure a'[0] == 1 && b'[0] == 2 {
     a[0] := 1
     b[0] := 2
 }

@@ -289,8 +289,6 @@ func (u *uses) before(x Exp, n *binders, k bool) bool {
 		return u.seq(n, k, t.B, t.Lo, t.Hi)
 	case Spread:
 		return u.before(t.X, n, k)
-	case Owned:
-		return u.before(t.X, n, k)
 	}
 	return k
 }

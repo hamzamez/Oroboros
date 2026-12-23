@@ -59,13 +59,13 @@ module go/runtime {
     pub fn SetCPUProfileRate(hz ∈ Int) (Int) { host stmt "runtime.SetCPUProfileRate(${hz})" import "runtime" }
 
     // The calls that led here as a crash prints them, in as much of buf as there is; all goroutines' where `all`
-    pub fn Stack(buf ∈ Array(0..255) linear, all ∈ Bool) (n ∈ 0..2^63-1) ensure n <= len(buf') && len(buf') == len(buf) {
+    pub fn Stack(buf ∈ Array(0..255) inout, all ∈ Bool) (n ∈ 0..2^63-1) ensure n <= len(buf') && len(buf') == len(buf) {
         host expr "runtime.Stack(${buf}, ${all})" import "runtime"
     }
     // The one PC that is in no function, to make a table of
     pub fn NoPC() (PC) pure { host expr "uintptr(0)" }
     // skip is 0 for Callers itself, 1 for its caller; of Caller 0 is its caller
-    pub fn Callers(skip ∈ Int, pc ∈ Array(PC) linear) (n ∈ 0..2^63-1) ensure n <= len(pc') && len(pc') == len(pc) {
+    pub fn Callers(skip ∈ Int, pc ∈ Array(PC) inout) (n ∈ 0..2^63-1) ensure n <= len(pc') && len(pc') == len(pc) {
         host expr "runtime.Callers(${skip}, ${pc})" import "runtime"
     }
     pub fn Caller(skip ∈ Int) (pc ∈ PC, file ∈ bytestring, line ∈ Int, ok ∈ Bool) { host expr "runtime.Caller(${skip})" import "runtime" }

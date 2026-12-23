@@ -41,7 +41,8 @@ func TestTheLoadersChecksOfMeaningAreMet(t *testing.T) {
 		{"a static parameter's bound no set", mod("fn g(T ⊆ 3) { fn(x ∈ T) (T) pure { host expr \"${x}\" } }"), "a static parameter is a name, ranging over every set"},
 		{"a claim's binder's set no set", mod("fn f(g ∈ fn(x ∈ \"a\") (Int)) (Int) { host expr \"f(${g})\" }"), "is no set a claim can state"},
 		{"a former's parameter no name", mod("set F(3) = host \"x\""), "a former's parameter is a name"},
-		{"structural of a kind that is not", "structural foo expr pure", "which is not structural"},
+		{"an axiom that is no bound of a table's length", "axiom ∀ a ∈ Array(A) : len(a) >= 3", "what a target may state today is"},
+		{"a word that is gone", "structural foo expr pure", "begins no form of a target file"},
 		{"index on one parameter", mod("fn at(v ∈ Array(Int)) (Int) pure index { host expr \"${v}[0]\" }"), "is marked index but does not take a container and an index"},
 		{"a segment call over a parameter lent no buffer", mod("fn f(x ∈ Int) () { host stmt \"f(${x})\" segment \"g(${x}, ${x.lo}, ${x.hi})\" }"), "a segment is of a `linear` table"},
 		{"a target with no word", "// no-word\nfn g() (Int) { host expr \"1\" }", "does not say what interval its native integers hold exactly"},
@@ -95,7 +96,7 @@ func TestTheLoadersChecksOfMeaningAreMet(t *testing.T) {
 		{"a member of a base declared by its arguments", family("call F(a, b)") + "    fn G(a ∈ 0..2^32-1) (0..2^32-1) { host expr call F(a, 7) }", "makes it a member of F's family"},
 		{"a member's constant outside the base's set", family("call F") + "    fn G(a ∈ 0..2^32-1) (0..2^32-1) { host expr call F(a, 1099511627776) }", "is not in F's parameter set"},
 		{"a member's arity", family("call F") + "    fn G(a ∈ 0..2^32-1) (0..2^32-1) { host expr call F(a, 1, 2) }", "passes 3 C arguments, and F's declaration takes 2"},
-		{"kept, of no function and no struct", "    fn F(x ∈ ptr kept) (0..2^32-1) { host expr call F(x) }", "which is no function and no C struct's cell"},
+		{"kept, of no function and no struct", "    fn F(x ∈ 0..2^32-1 inout) (0..2^32-1) where x ↦ _ { host expr call F(x) }", "which is no function and no C struct's cell"},
 	} {
 		if _, err := loadCDecl(t, c.decl); err == nil || !strings.Contains(err.Error(), c.says) {
 			t.Errorf("%s: want it refused saying %q, got %v", c.name, c.says, err)

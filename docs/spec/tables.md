@@ -66,7 +66,7 @@ The number of elements, of a table of tables the number of its rows.
 
 #### 2.3.1 How long a table can be
 
-`len(t)` is a word of the target, and no more than the target says (`fact max_len`): 2³¹ − 1 on the JVM, the address space on windows. It is a fact of every table, so a
+`len(t)` is a word of the target, and no more than the target says (`axiom ∀ a ∈ Array(A) : len(a) <= N`): 2³¹ − 1 on the JVM, the address space on windows. It is a fact of every table, so a
 counter up to a length is proven in the word.
 
 ### 2.4 A buffer's scope

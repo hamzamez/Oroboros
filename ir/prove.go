@@ -3382,10 +3382,10 @@ var PlantEveryQuestionSought bool
 func endsUnrun(tg *emit.Target, f *Func) error {
 	if f.Unrun {
 		if name := EffectsOf(tg, f.Body).Region(f.Body).Calls; name != "" && !PlantStopInLemma {
-			return fmt.Errorf("%s: a lemma calls %s, which has an effect, and a lemma is never run: a proof does nothing and stops nothing (ADR 0230)", f.Name, core.ShowName(name))
+			return fmt.Errorf("%s: a proof calls %s, which has an effect, and a proof is never run: it does nothing and stops nothing (ADR 0230)", f.Name, core.ShowName(name))
 		}
 		if endless(tg, f.Body) && !PlantEndlessInLemma {
-			return fmt.Errorf("%s: a loop in a lemma is not proven to end, and a lemma is never run: what is known after a loop is so only where it has an end (ADR 0230)", f.Name)
+			return fmt.Errorf("%s: a loop in a proof is not proven to end, and a proof is never run: what is known after a loop is so only where it has an end (ADR 0230)", f.Name)
 		}
 		return nil
 	}

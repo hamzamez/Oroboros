@@ -9,24 +9,24 @@ import (
 	"github.com/hamzamez/oroboros/ir"
 )
 
-const leftSpec = "spec left(n ∈ Nat, k ∈ 1..) (Int) { if n < k { n } else { left(n - k, k) } }\n"
-const manySpec = "spec many(n ∈ Nat, k ∈ 1..) (Int) { if n < k { 0 } else { many(n - k, k) + 1 } }\n"
+const leftSpec = "fn left(n ∈ Nat, k ∈ 1..) (Int) { if n < k { n } else { left(n - k, k) } }\n"
+const manySpec = "fn many(n ∈ Nat, k ∈ 1..) (Int) { if n < k { 0 } else { many(n - k, k) + 1 } }\n"
 const unasked = "export fn g(n ∈ 0..9) (Int) { n }"
 
 // A SPEC'S EQUATION IS OF ITS SETS (ir/spec.go, Spec.In; sieve-2026-12-13): the descent that makes it define a function is proven in them alone, and past them it may be a
 // contradiction. `many(n, 0) == many(n, 0) + 1` proved anything, a division by zero among it.
 func TestASpecsEquationIsOfItsSets(t *testing.T) {
-	const zero = manySpec + "lemma four(n ∈ Nat, k ∈ Nat) ensure k > 0 || many(n, k) == 4 { }\n" +
-		"lemma three(n ∈ Nat, k ∈ Nat) ensure k > 0 || many(n, k) == 3 { }\n" +
+	const zero = manySpec + "fn four(n ∈ Nat, k ∈ Nat) () ensure k > 0 || many(n, k) == 4 { }\n" +
+		"fn three(n ∈ Nat, k ∈ Nat) () ensure k > 0 || many(n, k) == 3 { }\n" +
 		"export fn f(n ∈ 0..9, k ∈ 0..9) (Int) { assert four(n, k); assert three(n, k); assert k > 0; 10 / k }"
-	const tabled = "spec walk(t ∈ Array(1..), n ∈ Nat) (Int) { if n == 0 { 0 } else { walk(t, n - t[0]) + 1 } }\n"
+	const tabled = "fn walk(t ∈ Array(1..), n ∈ Nat) (Int) { if n == 0 { 0 } else { walk(t, n - t[0]) + 1 } }\n"
 	logicAsk(t, []logicCase{
 		{"past a set, anything", zero, "the body does not establish its `ensure`"},
 		{"at a constant past it", manySpec + "export fn f(n ∈ 0..9) (Int) { assert many(n, 0) == 7; n }", "does not follow"},
 		{"where it may be past it", manySpec + "export fn f(n ∈ 0..9, k ∈ 0..9) (Int) { assert many(n, k) >= 0 || k > 0; n }", "does not follow"},
-		{"below ℕ", "spec down(n ∈ Nat) (Int) { if n == 0 { 0 } else { down(n - 1) + 1 } }\nexport fn f(n ∈ 0..9) (Int) { assert down(0 - 1) == down(0 - 2) + 1; n }", "does not follow"},
+		{"below ℕ", "fn down(n ∈ Nat) (Int) { if n == 0 { 0 } else { down(n - 1) + 1 } }\nexport fn f(n ∈ 0..9) (Int) { assert down(0 - 1) == down(0 - 2) + 1; n }", "does not follow"},
 		{"in its set by a test", manySpec + "export fn f(n ∈ 0..9, k ∈ 0..9) (Int) { if k > n { assert many(n, k) == 0; n } else { 0 } }", ""},
-		{"in its set by a premise", manySpec + "lemma a(n ∈ Nat, k ∈ Int) where k > n ensure many(n, k) == 0 { }\n" + unasked, ""},
+		{"in its set by a premise", manySpec + "fn a(n ∈ Nat, k ∈ Int) () where k > n ensure many(n, k) == 0 { }\n" + unasked, ""},
 		{"a table out of its set", tabled + "export fn f(n ∈ 1..9) (Int) { t = alloc(array { 0, 0 }); assert walk(t, n) == 5; n }", "does not follow"},
 	})
 	logicPlanted(t, &ir.PlantSpecPastItsSets, "with the equation everywhere, a division by zero is proven away", zero, "")
@@ -34,17 +34,17 @@ func TestASpecsEquationIsOfItsSets(t *testing.T) {
 
 // A PROOF MAY BE BY CASES OF WHAT NO MACHINE DECIDES, and a lemma used at a spec's value (eval/lemma.go, cases and terms): a lemma is never run.
 func TestALemmaIsProvenByCases(t *testing.T) {
-	const at = "lemma whole(n ∈ Nat, k ∈ 1..) ensure n == many(n, k) * k + left(n, k) && many(n, k) >= 0 { if n >= k { assert whole(n - k, k) } }\n" +
-		"lemma times(q ∈ Nat, k ∈ 1..) ensure left(q * k, k) == 0 { if q > 0 { assert times(q - 1, k); assert less(q * k, k) } }\n" +
-		"lemma less(n ∈ Nat, k ∈ 1..) where n >= k ensure left(n, k) == left(n - k, k) { }\n"
+	const at = "fn whole(n ∈ Nat, k ∈ 1..) () ensure n == many(n, k) * k + left(n, k) && many(n, k) >= 0 { if n >= k { assert whole(n - k, k) } }\n" +
+		"fn times(q ∈ Nat, k ∈ 1..) () ensure left(q * k, k) == 0 { if q > 0 { assert times(q - 1, k); assert less(q * k, k) } }\n" +
+		"fn less(n ∈ Nat, k ∈ 1..) () where n >= k ensure left(n, k) == left(n - k, k) { }\n"
 	other := func(arg string) string {
-		return leftSpec + manySpec + at + "lemma other(n ∈ 1.., k ∈ 1..) where left(n, k) == 0 ensure left(n, many(n, k)) == 0 { assert whole(n, k); assert many(n, k) >= 1; assert times(k, " + arg + ") }\n" + unasked
+		return leftSpec + manySpec + at + "fn other(n ∈ 1.., k ∈ 1..) () where left(n, k) == 0 ensure left(n, many(n, k)) == 0 { assert whole(n, k); assert many(n, k) >= 1; assert times(k, " + arg + ") }\n" + unasked
 	}
 	either := func(c string) string {
-		return leftSpec + "lemma a(t ∈ Array(Int), n ∈ Nat, k ∈ 1..) where n <= len(t) ensure " + c + "\n" + unasked
+		return leftSpec + "fn a(t ∈ Array(Int), n ∈ Nat, k ∈ 1..) () where n <= len(t) ensure " + c + "\n" + unasked
 	}
 	round := leftSpec + "fn steps(n ∈ 1..9) (Int) { loop i = 0 { i >= n -> i; else -> { y = if left(i, 2) == 0 { 1 } else { 2 }; again(i + y) } } }\n" +
-		"lemma a(n ∈ 1..9) ensure n > 0 { x = steps(n); assert x >= 0 }\n" + unasked
+		"fn a(n ∈ 1..9) () ensure n > 0 { x = steps(n); assert x >= 0 }\n" + unasked
 	logicAsk(t, []logicCase{
 		{"a case of a spec", either("left(n, k) == 0 || left(n, k) != 0 { if left(n, k) == 0 { } else { } }"), ""},
 		{"a case of every element", either("(∀ i ∈ 0..n - 1 : t[i] > 0) || (∃ i ∈ 0..n - 1 : t[i] <= 0) { if ∀ i ∈ 0..n - 1 : t[i] > 0 { } else { } }"), ""},
@@ -61,7 +61,7 @@ func TestALemmaIsProvenByCases(t *testing.T) {
 
 // WHAT IS SAID OF A SPEC BEARS ON EVERY APPLICATION OF IT (ir/prove.go, touches): a premise of left(b, q) and a goal of left(b - q, q).
 func TestAPremiseOfASpecIsOpened(t *testing.T) {
-	const src = leftSpec + "lemma sum(a ∈ Nat, b ∈ Nat, q ∈ 1..) where left(a, q) == 0 && left(b, q) == 0 ensure left(a + b, q) == 0\n" +
+	const src = leftSpec + "fn sum(a ∈ Nat, b ∈ Nat, q ∈ 1..) () where left(a, q) == 0 && left(b, q) == 0 ensure left(a + b, q) == 0\n" +
 		"{ if b >= q { assert sum(a, b - q, q) } }\n" + unasked
 	logicAsk(t, []logicCase{{"a premise of one application", src, ""}})
 	logicPlanted(t, &ir.PlantSpecPremiseByValue, "with a premise taken by its value alone", src, "sum requires left(b, q) == 0")

@@ -63,8 +63,8 @@ func TestWhatIsProvenOfASpecIsTrue(t *testing.T) {
 	}
 	t.Logf("claims held: %v", whole)
 
-	const bound = "spec sum(t ∈ Array(Int), n ∈ Nat) (Int) { if n == 0 { 0 } else { sum(t, n - 1) + t[n - 1] } }\n" +
-		"lemma b(t ∈ Array(0..100), n ∈ Nat) where n <= len(t) ensure sum(t, n) <= 50 * n { if n > 0 { assert b(t, n + 0) } }\n" +
+	const bound = "fn sum(t ∈ Array(Int), n ∈ Nat) (Int) { if n == 0 { 0 } else { sum(t, n - 1) + t[n - 1] } }\n" +
+		"fn b(t ∈ Array(0..100), n ∈ Nat) () where n <= len(t) ensure sum(t, n) <= 50 * n { if n > 0 { assert b(t, n + 0) } }\n" +
 		"export fn f(t ∈ Array(0..100)) (Int) { assert b(t, len(t)); 1 }\n"
 	if _, _, refused := run(bound); !strings.Contains(refused, "n + 0 < n is false, so this is no induction") {
 		t.Errorf("a false bound by itself: %q", refused)

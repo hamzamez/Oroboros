@@ -12,7 +12,7 @@ import (
 // A CLAIM OF A LITERAL TABLE (the book's finding 325; litspec-2026-12-19): a table written out is one table wherever a claim names it, its elements are its integers, and a `spec` at a constant count is followed
 // to its end. Each false claim beside a true one is refused.
 func TestAClaimOfALiteralTable(t *testing.T) {
-	const count = "spec count(t ∈ Array(Int), n ∈ Nat, x ∈ Int) (Int) { if n == 0 { 0 } else { count(t, n - 1, x) + (if t[n - 1] == x { 1 } else { 0 }) } }\n"
+	const count = "fn count(t ∈ Array(Int), n ∈ Nat, x ∈ Int) (Int) { if n == 0 { 0 } else { count(t, n - 1, x) + (if t[n - 1] == x { 1 } else { 0 }) } }\n"
 	const same = "fn same(t ∈ Array(Int)) (r ∈ Array(Int)) where len(t) > 0 ensure len(r) == len(t) && (∀ p ∈ 0..len(r) - 1 : r[p] ∈ elems(t)) {\n    var a := array { t[k] : k ∈ 0..len(t) - 1 }\n    a\n}\n"
 	main := func(table, claim string) string {
 		if !strings.Contains(claim, "sort.") { // the library's sort is seconds, and not asked of

@@ -13,7 +13,7 @@ triple "x86_64-pc-windows-msvc"
 // THE ADDRESS SPACE BOUNDS EVERY TABLE (ADR 0096): x64's user space is 2⁴⁷ bytes,
 // and a table of n elements of w ≥ 1 bytes occupies n·w + 8 of them, so n ≤ 2⁴⁷ − 9.
 // A fact of the host, as the JVM's `arraylength` is (java.oro).
-fact max_len (a ∈ Array(A)) len(a) <= (2^47-9)
+axiom ∀ a ∈ Array(A) : len(a) <= (2^47-9)
 
 // WHAT THE TRIPLE'S CODE GENERATOR LEAVES FREE (ADR 0123, 0194): Σ_RT(x86_64) is
 // __chkstk, called by a function whose frame passes a page, and _fltused, named by

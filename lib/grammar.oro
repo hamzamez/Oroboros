@@ -251,7 +251,7 @@ pg_codecap = 16384
 pg_fragcap = 1024
 
 // code[at..top) moved one place up, at free
-fn pg_open(code linear, at, top) {
+fn pg_open(code inout, at, top) {
     loop j = top {
         j <= at -> ()
         else -> { code[j] := code[j - 1]; again(j - 1) }
@@ -259,7 +259,7 @@ fn pg_open(code linear, at, top) {
 }
 
 // code[lo..hi)'s class numbers moved past n classes
-fn pg_shift(code linear, lo, hi, n) {
+fn pg_shift(code inout, lo, hi, n) {
     loop j = lo {
         j >= hi -> ()
         else -> {
@@ -279,7 +279,7 @@ fn pg_same(src, a, b, n) {
 }
 
 // a fragment's code written at pos, its class numbers past kpos / 256 classes, and its return; its classes at kpos
-fn pg_put(gc linear, gk linear, code, cl, lo, hi, klo, khi, pos, kpos) {
+fn pg_put(gc inout, gk inout, code, cl, lo, hi, klo, khi, pos, kpos) {
     ignore(loop q = 0 {
         q >= hi - lo -> 0
         else -> {

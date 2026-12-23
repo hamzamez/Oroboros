@@ -38,7 +38,7 @@ func TestATableMadeByARuleIsTheRule(t *testing.T) {
 // compares passed. What the intervals are told is a new name's (the next test).
 func TestAnAssertionStandsBeforeAJump(t *testing.T) {
 	src := func(say string) string {
-		return "spec half(n ∈ Nat) (Int) { if n == 0 { 0 } else { half(n - 1) + (if n % 2 == 0 { 1 } else { 0 }) } }\n" +
+		return "fn half(n ∈ Nat) (Int) { if n == 0 { 0 } else { half(n - 1) + (if n % 2 == 0 { 1 } else { 0 }) } }\n" +
 			"export fn f(a ∈ Array(Int)) (Int) {\n    loop i = 0, m = 0 invariant 0 <= i && i <= len(a) && m == half(i) {\n        i >= len(a) -> m\n" +
 			"        (i + 1) % 2 == 0 -> { assert " + say + "; again(i + 1, m + 1) }\n        else -> again(i + 1, m)\n    }\n}\n"
 	}

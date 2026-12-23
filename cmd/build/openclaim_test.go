@@ -72,9 +72,9 @@ func TestAnOpenClaimIsRun(t *testing.T) {
 		"of every integer":         {"assert ∀ k ∈ Int : k * k * n != 5 * n + 3 * t[0]", "it is of every integer, or of a set without end"},
 		"of a function of nothing": {"assert sq(t[0]) == 1", "it speaks of sq, a function of the logic"},
 	} {
-		src := prog(c[0]) + "spec sq(k ∈ Nat) (Int) { if k == 0 { 0 } else { sq(k - 1) + 2 * k - 1 } }\n"
+		src := prog(c[0]) + "fn sq(k ∈ Nat) (Int) { if k == 0 { 0 } else { sq(k - 1) + 2 * k - 1 } }\n"
 		if what == "of a function of nothing" { // and a theorem is proven, whatever the flag: it is of no call, where it could be run
-			bad := src + "lemma least(k ∈ Nat) ensure sq(k) > k { if k > 0 { assert least(k - 1) } }\n"
+			bad := src + "fn least(k ∈ Nat) () ensure sq(k) > k { if k > 0 { assert least(k - 1) } }\n"
 			if _, _, err := runChecked(t, bad, "go"); err == nil || !strings.Contains(err.Error(), "least: the body does not establish its `ensure`") {
 				t.Errorf("a false lemma under -checked: %v", err)
 			}

@@ -13,7 +13,7 @@ import (
 // fillSrc is a kept definition that lends its buffer: |fill| ≥ T, called once.
 const fillSrc = `use win/print
 
-fn fill(b ∈ Array(0..255) linear, k ∈ 0..100) (Int) {
+fn fill(b ∈ Array(0..255) inout, k ∈ 0..100) (Int) {
     loop i = 0, s = 0 {
         i < len(b) -> {
             if i == 0 { b[i] := k + 100 } else if i == 1 { b[i] := (k * i + 7) % 200 } else if i == 2 { b[i] := (k + i * 3) % 250 } else { b[i] := (s + k) % 256 }

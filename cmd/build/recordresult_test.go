@@ -38,7 +38,7 @@ export fn main() {
     io.print_int(p.l * 100 + p.o.x * 10 + q.x)
 }
 `, "170"},
-		"a record and a lent buffer": {p + `fn f(b ∈ Array(0..255) linear, n ∈ 0..10) (P) where n < len(b) {
+		"a record and a lent buffer": {p + `fn f(b ∈ Array(0..255) inout, n ∈ 0..10) (P) where n < len(b) {
     b[n] := 1
     record { l : 0, h : n }
 }
@@ -47,7 +47,7 @@ export fn main() {
     io.print_int(p.h * 10 + b[7])
 }
 `, "71"},
-		"several results, one a record, and a lent buffer": {p + `fn f(b ∈ Array(0..255) linear, n ∈ 0..10) (a ∈ 0..10, p ∈ P) where n < len(b) ensure a <= p.h && p.l <= p.h {
+		"several results, one a record, and a lent buffer": {p + `fn f(b ∈ Array(0..255) inout, n ∈ 0..10) (a ∈ 0..10, p ∈ P) where n < len(b) ensure a <= p.h && p.l <= p.h {
     b[n] := 1
     (n, record { l : 0, h : n })
 }
@@ -56,7 +56,7 @@ export fn main() {
     io.print_int(x * 1000 + p.h * 100 + p.l * 10 + b[7])
 }
 `, "7701"},
-		"a record parameter, a lent buffer and a number": {p + `fn f(p ∈ P, b ∈ Array(0..255) linear) (Int) where 1 <= len(b) {
+		"a record parameter, a lent buffer and a number": {p + `fn f(p ∈ P, b ∈ Array(0..255) inout) (Int) where 1 <= len(b) {
     b[0] := p.h
     p.l
 }
@@ -103,7 +103,7 @@ export fn main() {
 }
 `, "8"},
 		"a cell and a buffer": {`use io
-fn f(s ∈ 0..1000 inout, b ∈ Array(0..255) linear, n ∈ 0..10) where 1 <= len(b) {
+fn f(s ∈ 0..1000 inout, b ∈ Array(0..255) inout, n ∈ 0..10) where 1 <= len(b) {
     s := n
     b[0] := n
 }
@@ -112,7 +112,7 @@ export fn main() {
     io.print_int(s * 10 + b[0])
 }
 `, "77"},
-		"all of them": {p + `fn f(p ∈ P, s ∈ 0..1000 inout, b ∈ Array(0..255) linear) (q ∈ P, n ∈ 0..20) where 1 <= len(b) ensure n <= 20 {
+		"all of them": {p + `fn f(p ∈ P, s ∈ 0..1000 inout, b ∈ Array(0..255) inout) (q ∈ P, n ∈ 0..20) where 1 <= len(b) ensure n <= 20 {
     s := p.h
     b[0] := p.l
     (record { l : p.h, h : p.l }, p.l + p.h)

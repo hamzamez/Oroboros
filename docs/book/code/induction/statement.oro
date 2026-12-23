@@ -1,6 +1,6 @@
 use io
 
-spec sum(t ∈ Array(Int), n ∈ Nat) (Int) { if n == 0 { 0 } else { sum(t, n - 1) + t[n - 1] } }
+fn sum(t ∈ Array(Int), n ∈ Nat) (Int) { if n == 0 { 0 } else { sum(t, n - 1) + t[n - 1] } }
 
 // b[j] is the balance after the first j + 1 entries
 fn balances(t ∈ Array(-100..100)) (b ∈ Array(Int))

@@ -1,9 +1,9 @@
 use io
 
-spec pow(x ∈ Int, n ∈ Nat) (Int) { if n == 0 { 1 } else { pow(x, n - 1) * x } }
+fn pow(x ∈ Int, n ∈ Nat) (Int) { if n == 0 { 1 } else { pow(x, n - 1) * x } }
 
 // x to the 2k is x times x, to the k
-lemma halves(x ∈ Int, k ∈ Nat) ensure pow(x, 2 * k) == pow(x * x, k) {
+fn halves(x ∈ Int, k ∈ Nat) () ensure pow(x, 2 * k) == pow(x * x, k) {
     if k > 0 { assert halves(x, k - 1) }
 }
 

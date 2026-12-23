@@ -1119,7 +1119,7 @@ The declaration says so with one word:
 
 <!-- part targets/browser/dom.oro -->
 ```oro
-        pub fn addEventListener(self ∈ EventTarget, type ∈ String, callback ∈ EventListener kept) () {
+        pub fn addEventListener(self ∈ EventTarget, type ∈ String, callback ∈ EventListener) () {
             host stmt "${self}.addEventListener(${type}, ${callback})"
         }
 ```

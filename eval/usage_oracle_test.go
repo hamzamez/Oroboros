@@ -42,20 +42,15 @@ func usageAgreement(t *testing.T) (disagree []string, params, programs int) {
 			if err != nil {
 				return nil
 			}
+			if _, err := tg.EnvResolved(r); err != nil { // which marks what is the logic's
+				return nil
+			}
 			ev := New(tg, r)
 			// a file may hold several modules: each definition its module's
 			type mod struct {
 				path  string
 				defs  map[string]*core.Lam
 				names []string
-			}
-			logic := map[string]bool{} // a spec and a lemma are never run, so a parameter of one is no value to use (ADR 0230)
-			for _, d := range decls {
-				if l, ok := d.(*core.LogicDecl); ok {
-					for _, n := range l.Names {
-						logic[n] = true
-					}
-				}
 			}
 			cur := &mod{defs: map[string]*core.Lam{}}
 			mods := []*mod{cur}
@@ -65,7 +60,7 @@ func usageAgreement(t *testing.T) (disagree []string, params, programs int) {
 					cur = &mod{path: d.Path, defs: map[string]*core.Lam{}}
 					mods = append(mods, cur)
 				case *core.DefDecl:
-					if l, ok := d.Value.(*core.Lam); ok && !logic[d.Name] {
+					if l, ok := d.Value.(*core.Lam); ok && r.Logic[strings.TrimPrefix(cur.path+"."+d.Name, ".")] == "" { // the logic's is never run, so a parameter of one is no value to use (ADR 0230)
 						cur.defs[d.Name] = l
 						cur.names = append(cur.names, d.Name)
 					}

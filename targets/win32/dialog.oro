@@ -90,16 +90,16 @@ module windows/dialog {
     }
 
     // a 16-bit word at byte `at`, low byte first, where it fits; the byte after it
-    fn put16(b ∈ Array(0..255) linear, at, v ∈ 0..65535) {
+    fn put16(b ∈ Array(0..255) inout, at, v ∈ 0..65535) {
         if at + 1 < len(b) { b[at] := v % 256; b[at + 1] := v / 256 }
         at + 2
     }
-    fn put32(b ∈ Array(0..255) linear, at, v ∈ 0..2^32-1) {
+    fn put32(b ∈ Array(0..255) inout, at, v ∈ 0..2^32-1) {
         a = put16(b, at, v % 65536)
         put16(b, a, v / 65536)
     }
     // a text in UTF-16 at byte `at`, its scalars read from its UTF-8, then its 0; the byte after it
-    fn put_text(b ∈ Array(0..255) linear, at, s ∈ String) {
+    fn put_text(b ∈ Array(0..255) inout, at, s ∈ String) {
         u = utf8_encode(s)
         loop i = 0, p = at {
             i >= len(u) || p > 2^40 -> put16(b, p, 0)

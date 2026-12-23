@@ -49,7 +49,7 @@ fn materialize(v) {
 }
 
 // The same loop, over a destination the caller supplies. Nothing is allocated.
-fn fill_into(dst linear, v) {
+fn fill_into(dst inout, v) {
     loop i = 0 {
         i >= vlen(v) -> ()
         else -> { dst[i] := vindex(v, i); again(i + 1) }
@@ -60,5 +60,5 @@ fn window(a, j) { round(F64) { a[j] + a[j + 1] + a[j + 2] } }
 
 fn kernel(a) { vec(len(a) - 2, fn(j) { round(F64, window(a, j) ÷ 3) }) }
 export fn smooth(a ∈ Array(Entry)) (Array(F64)) where len(a) >= 2 { materialize(kernel(a)) }
-export fn smooth_into(dst ∈ Array(F64) linear, a ∈ Array(Entry)) (dst' ∈ Array(F64) linear)
+export fn smooth_into(dst ∈ Array(F64) inout, a ∈ Array(Entry)) (dst' ∈ Array(F64) inout)
     where len(a) >= 2 && len(dst) == len(a) { fill_into(dst, kernel(a)) }

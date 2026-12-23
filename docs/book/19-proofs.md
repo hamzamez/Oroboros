@@ -619,7 +619,7 @@ In an `ensure`, `b'` is that: the buffer b handed back.
 ```oro
 use io
 
-fn fill(b ∈ Array(0..9) linear, v ∈ 0..9) () ensure ∀ i ∈ 0..len(b) - 1 : b'[i] == v {
+fn fill(b ∈ Array(0..9) inout, v ∈ 0..9) () ensure ∀ i ∈ 0..len(b) - 1 : b'[i] == v {
     loop k = 1 invariant 0 <= k && k <= len(b) + 1 && (∀ i ∈ 1..k - 1 : b[i] == v) {
         k >= len(b) -> ()
         else -> { b[k] := v; again(k + 1) }
@@ -644,7 +644,7 @@ The loop begins at 1, so `b[0]` is whatever it was. Begun at 0, the invariant at
 ```oro
 use io
 
-fn fill(b ∈ Array(0..9) linear, v ∈ 0..9) () ensure ∀ i ∈ 0..len(b) - 1 : b'[i] == v {
+fn fill(b ∈ Array(0..9) inout, v ∈ 0..9) () ensure ∀ i ∈ 0..len(b) - 1 : b'[i] == v {
     loop k = 0 invariant 0 <= k && k <= len(b) && (∀ i ∈ 0..k - 1 : b[i] == v) {
         k >= len(b) -> ()
         else -> { b[k] := v; again(k + 1) }
@@ -682,7 +682,7 @@ bytes. The length is written first and the body after it:
 use io
 
 // fill a buffer's bytes: v, v + 1, v + 2, …
-fn body(b ∈ Array(0..255) linear, v ∈ 0..255) {
+fn body(b ∈ Array(0..255) inout, v ∈ 0..255) {
     loop i = 0 {
         i >= len(b) -> ()
         else -> { b[i] := (v + i) mod 256; again(i + 1) }
@@ -690,7 +690,7 @@ fn body(b ∈ Array(0..255) linear, v ∈ 0..255) {
 }
 
 // a packet: its length in the first byte, then that many bytes
-fn packet(b ∈ Array(0..255) linear, n ∈ 1..60, v ∈ 0..255) where n < len(b) ensure b'[0] == n {
+fn packet(b ∈ Array(0..255) inout, n ∈ 1..60, v ∈ 0..255) where n < len(b) ensure b'[0] == n {
     b[0] := n
     body(b, v)
 }
@@ -722,7 +722,7 @@ The body belongs after the length, in `b[1]` to `b[n]`. Lend `body` that part an
 use io
 
 // fill a buffer's bytes: v, v + 1, v + 2, …
-fn body(b ∈ Array(0..255) linear, v ∈ 0..255) {
+fn body(b ∈ Array(0..255) inout, v ∈ 0..255) {
     loop i = 0 {
         i >= len(b) -> ()
         else -> { b[i] := (v + i) mod 256; again(i + 1) }
@@ -730,7 +730,7 @@ fn body(b ∈ Array(0..255) linear, v ∈ 0..255) {
 }
 
 // a packet: its length in the first byte, then that many bytes
-fn packet(b ∈ Array(0..255) linear, n ∈ 1..60, v ∈ 0..255) where n < len(b) ensure b'[0] == n {
+fn packet(b ∈ Array(0..255) inout, n ∈ 1..60, v ∈ 0..255) where n < len(b) ensure b'[0] == n {
     b[0] := n
     body(b[1:n + 1], v)
 }
@@ -769,7 +769,7 @@ as it was. But the range is all the compiler looks at:
 <!-- file docs/book/code/claims/no-skip.oro -->
 ```oro
 // write every byte but the first, by a test inside the loop
-fn rest(b ∈ Array(0..255) linear, v ∈ 0..255) where len(b) > 0 ensure b'[0] == b[0] {
+fn rest(b ∈ Array(0..255) inout, v ∈ 0..255) where len(b) > 0 ensure b'[0] == b[0] {
     loop i = 0 {
         i >= len(b) -> ()
         i == 0 -> again(i + 1)
@@ -834,7 +834,7 @@ A buffer that is lent is given back, so its set is owed twice. The caller owes i
 
 <!-- file docs/book/code/claims/no-lend.oro -->
 ```oro
-fn total(b ∈ Array(0..9) linear) (Int) where len(b) > 1 { b[0] + b[1] }
+fn total(b ∈ Array(0..9) inout) (Int) where len(b) > 1 { b[0] + b[1] }
 
 export fn pair(n ∈ 0..1000) (Int) {
     var t := array { n : _ ∈ 0..1 }
@@ -855,7 +855,7 @@ nine is not:
 
 <!-- file docs/book/code/claims/no-bump.oro -->
 ```oro
-fn bump(b ∈ Array(0..9) linear, i ∈ 0..len(b)-1) { b[i] := b[i] + 1 }
+fn bump(b ∈ Array(0..9) inout, i ∈ 0..len(b)-1) { b[i] := b[i] + 1 }
 
 export fn third() (Int) {
     var t := array { 9 : _ ∈ 0..3 }

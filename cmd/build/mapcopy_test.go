@@ -8,6 +8,7 @@ import (
 
 	"github.com/hamzamez/oroboros/eval"
 	"github.com/hamzamez/oroboros/ir"
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // The four programs of ADR 0216: a map of integers copied and written, its source unchanged; a map carried through a loop,
@@ -64,7 +65,7 @@ export fn main() {
 const heldTableSrc = `use io
 
 fn make() { var t := array { 0 : _ ∈ 0..3 }; t[1] := 5; t }
-fn put(b ∈ Array(0..100) linear, i ∈ 0..3) { b[i] := 7 }
+fn put(b ∈ Array(0..100) inout, i ∈ 0..3) { b[i] := 7 }
 
 export fn main() {
     before = make()
@@ -101,14 +102,17 @@ func TestATableANameHoldsIsCopied(t *testing.T) {
 			t.Errorf("%s, the var written itself: %q, %v; want 75", target, got, err)
 		}
 	}
+	if !planted.Due(t) {
+		return
+	}
 	for _, c := range []struct {
 		name  string
 		plant *bool
 		src   string
 	}{{"moved", &eval.PlantAdoptHeldMoved, heldDirectSrc}, {"lent unowned", &eval.PlantBorrowUnowned, heldTableSrc}} {
-		*c.plant = true
+		*c.plant, eval.PlantValueStored = true, true // a store into a table that is a value goes into its copy too (ADR 0216), which would hide either
 		got, err := runOnMayFail(t, c.src, "go")
-		*c.plant = false
+		*c.plant, eval.PlantValueStored = false, false
 		if err == nil && got == "75" {
 			t.Errorf("the held table %s: Go still printed %q", c.name, got)
 		}

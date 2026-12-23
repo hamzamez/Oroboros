@@ -16,7 +16,7 @@ import (
 func TestTwoObjectsMadeAlikeAreTwo(t *testing.T) {
 	const reg = `provides go reg {
     pub set L = host "*list.List"
-    pub spec born(l ∈ L) (0..2^31)
+    pub fn born(l ∈ L) (0..2^31)
     pub fn mk(n ∈ 0..9) (L) pure { host expr "func(n int) *list.List { l := list.New(); for range n { l.PushBack(n) }; return l }(${n})" import "container/list" }
     pub fn count(l ∈ L) (L) pure { host expr "func(l *list.List) *list.List { r := list.New(); r.PushBack(l.Len()); return r }(${l})" import "container/list" }
     pub fn made(l ∈ L) (r ∈ 0..2^31) pure ensure r == born(l) { host expr "${l}.Front().Value.(int)" }

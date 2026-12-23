@@ -44,7 +44,7 @@ Here is the wall again, and the way over it:
 ```oro
 use io
 
-lemma climb(a ∈ Array(Int), n ∈ Nat)
+fn climb(a ∈ Array(Int), n ∈ Nat) ()
     where n < len(a) && (∀ i ∈ 0..len(a)-2 : a[i] <= a[i+1])
     ensure a[0] <= a[n]
 {
@@ -99,7 +99,7 @@ Take away the step, and the first domino falls alone:
 
 <!-- file docs/book/code/induction/no-step.oro -->
 ```oro
-lemma climb(a ∈ Array(Int), n ∈ Nat)
+fn climb(a ∈ Array(Int), n ∈ Nat) ()
     where n < len(a) && (∀ i ∈ 0..len(a)-2 : a[i] <= a[i+1])
     ensure a[0] <= a[n]
 { }
@@ -119,9 +119,9 @@ Use the theorem at the same n, and the proof says "it is true because it is true
 
 <!-- file docs/book/code/induction/no-self.oro -->
 ```oro
-spec odds(n ∈ Nat) (Int) { if n == 0 { 0 } else { odds(n - 1) + 2 * n - 1 } }
+fn odds(n ∈ Nat) (Int) { if n == 0 { 0 } else { odds(n - 1) + 2 * n - 1 } }
 
-lemma square(n ∈ Nat) ensure odds(n) == n * n + 1 {
+fn square(n ∈ Nat) () ensure odds(n) == n * n + 1 {
     assert square(n)
 }
 
@@ -130,7 +130,7 @@ export fn main() (Int) { 0 }
 
 <!-- gen go docs/book/code/induction/no-self.oro -->
 ```
-oro: square is a lemma defined by itself, and no parameter of it falls at every mention: an induction is on an integer parameter with a least value, `n ∈ Nat`, given a smaller one at each (ADR 0230)
+oro: square is a theorem defined by itself, and no parameter of it falls at every mention: an induction is on an integer parameter with a least value, `n ∈ Nat`, given a smaller one at each (ADR 0230)
 ```
 
 (The `spec` on the first line is §20.2's. The theorem claims one too many, and is false.) The message
@@ -140,7 +140,7 @@ reason:
 
 <!-- part docs/book/code/induction/no-up.oro -->
 ```oro
-lemma square(n ∈ Nat) ensure odds(n) == n * n + 1 {
+fn square(n ∈ Nat) () ensure odds(n) == n * n + 1 {
     assert square(n + 1)
 }
 ```
@@ -159,7 +159,7 @@ for the horses:
 <!-- file docs/book/code/induction/no-horses.oro -->
 ```oro
 // any n horses, the colours t[lo] … t[lo + n - 1], are of one colour
-lemma same(t ∈ Array(Int), lo ∈ Nat, n ∈ 1..)
+fn same(t ∈ Array(Int), lo ∈ Nat, n ∈ 1..) ()
     where lo + n <= len(t)
     ensure ∀ i ∈ lo..lo + n - 1 : t[i] == t[lo]
 {
@@ -189,7 +189,7 @@ the missing link, that every two neighbours are alike, and the same two lines ar
 <!-- part docs/book/code/induction/horses.oro -->
 ```oro
 // if every two neighbours are of one colour, any n horses are
-lemma same(t ∈ Array(Int), lo ∈ Nat, n ∈ 1..)
+fn same(t ∈ Array(Int), lo ∈ Nat, n ∈ 1..) ()
     where lo + n <= len(t) && (∀ i ∈ 0..len(t) - 2 : t[i] == t[i + 1])
     ensure ∀ i ∈ lo..lo + n - 1 : t[i] == t[lo]
 {
@@ -212,9 +212,9 @@ terms, and n is not known. A `spec` gives the word:
 ```oro
 use io
 
-spec odds(n ∈ Nat) (Int) { if n == 0 { 0 } else { odds(n - 1) + 2 * n - 1 } }
+fn odds(n ∈ Nat) (Int) { if n == 0 { 0 } else { odds(n - 1) + 2 * n - 1 } }
 
-lemma square(n ∈ Nat) ensure odds(n) == n * n {
+fn square(n ∈ Nat) () ensure odds(n) == n * n {
     if n > 0 { assert square(n - 1) }
 }
 
@@ -249,7 +249,7 @@ export fn main() { io.print_int(odds(3)) }
 
 <!-- gen go docs/book/code/induction/no-run.oro -->
 ```
-oro: main, line 5: odds is a spec, a function of the logic: it is never run, and stands in a `where`, an `ensure`, an `invariant` or an `assert` (ADR 0145)
+oro: main, line 5: odds calls itself, so it is a function of the logic: it is never run (a repetition that runs is a loop, ADR 0014), and stands in a `where`, an `ensure`, an `invariant` or an `assert` (ADR 0268)
 ```
 
 There is no loop hidden in `odds`, no stack, and no cost. It is an equation, and the compiler uses it
@@ -291,14 +291,14 @@ Not every equation defines something. "`bad(n)` is one more than `bad(n - 1)`" h
 
 <!-- file docs/book/code/induction/no-spec-base.oro -->
 ```oro
-spec bad(n ∈ Nat) (Int) { bad(n - 1) + 1 }
+fn bad(n ∈ Nat) (Int) { bad(n - 1) + 1 }
 
 export fn main() (Int) { 0 }
 ```
 
 <!-- gen go docs/book/code/induction/no-spec-base.oro -->
 ```
-oro: spec bad uses itself where n does not fall to a smaller one of its set: (n - 1) < n does not follow, so its equation may define nothing (ADR 0230)
+oro: bad uses itself where n does not fall to a smaller one of its set: (n - 1) < n does not follow, so its equation may define nothing (ADR 0230)
 ```
 
 At n = 0 it asks for `bad(-1)`, which is outside `Nat`. This matters more than it looks. An equation
@@ -311,7 +311,7 @@ subtractions, with a divisor of at least 1:
 
 <!-- file docs/book/code/induction/no-outside.oro -->
 ```oro
-spec times(n ∈ Nat, k ∈ 1..) (Int) { if n < k { 0 } else { times(n - k, k) + 1 } }
+fn times(n ∈ Nat, k ∈ 1..) (Int) { if n < k { 0 } else { times(n - k, k) + 1 } }
 
 export fn f(n ∈ 0..9) (Int) {
     assert times(0, 2) == 0
@@ -340,7 +340,7 @@ it is said:
 ```oro
 use io
 
-spec sum(t ∈ Array(Int), n ∈ Nat) (Int) { if n == 0 { 0 } else { sum(t, n - 1) + t[n - 1] } }
+fn sum(t ∈ Array(Int), n ∈ Nat) (Int) { if n == 0 { 0 } else { sum(t, n - 1) + t[n - 1] } }
 
 fn total(t ∈ Array(0..100)) (r ∈ Int) where len(t) <= 1000 ensure r == sum(t, len(t)) {
     loop i = 0, s = 0 invariant i <= len(t) && s == sum(t, i) {
@@ -383,7 +383,7 @@ Four marks out of 100, and their average. Can the average pass 100?
 
 <!-- file docs/book/code/induction/no-average.oro -->
 ```oro
-spec sum(t ∈ Array(Int), n ∈ Nat) (Int) { if n == 0 { 0 } else { sum(t, n - 1) + t[n - 1] } }
+fn sum(t ∈ Array(Int), n ∈ Nat) (Int) { if n == 0 { 0 } else { sum(t, n - 1) + t[n - 1] } }
 
 export fn average(t ∈ Array(0..100)) (r ∈ Int) where 1 <= len(t) && len(t) <= 1000 ensure r <= 100 {
     s = loop i = 0, s = 0 invariant i <= len(t) && s == sum(t, i) {
@@ -404,9 +404,9 @@ them and one more adds at most 100. So that is the lemma:
 
 <!-- file docs/book/code/induction/average.oro -->
 ```oro
-spec sum(t ∈ Array(Int), n ∈ Nat) (Int) { if n == 0 { 0 } else { sum(t, n - 1) + t[n - 1] } }
+fn sum(t ∈ Array(Int), n ∈ Nat) (Int) { if n == 0 { 0 } else { sum(t, n - 1) + t[n - 1] } }
 
-lemma bounded(t ∈ Array(0..100), n ∈ Nat) where n <= len(t) ensure 0 <= sum(t, n) && sum(t, n) <= 100 * n {
+fn bounded(t ∈ Array(0..100), n ∈ Nat) () where n <= len(t) ensure 0 <= sum(t, n) && sum(t, n) <= 100 * n {
     if n > 0 { assert bounded(t, n - 1) }
 }
 
@@ -451,7 +451,7 @@ statement stands the balance, the sum so far:
 ```oro
 use io
 
-spec sum(t ∈ Array(Int), n ∈ Nat) (Int) { if n == 0 { 0 } else { sum(t, n - 1) + t[n - 1] } }
+fn sum(t ∈ Array(Int), n ∈ Nat) (Int) { if n == 0 { 0 } else { sum(t, n - 1) + t[n - 1] } }
 
 // b[j] is the balance after the first j + 1 entries
 fn balances(t ∈ Array(-100..100)) (b ∈ Array(Int))
@@ -569,9 +569,9 @@ To raise x to the 100th, multiply a hundred times:
 ```oro
 use io
 
-spec pow(x ∈ Int, n ∈ Nat) (Int) { if n == 0 { 1 } else { pow(x, n - 1) * x } }
+fn pow(x ∈ Int, n ∈ Nat) (Int) { if n == 0 { 1 } else { pow(x, n - 1) * x } }
 
-lemma powers(x ∈ Int, a ∈ Nat, b ∈ Nat) ensure pow(x, a + b) == pow(x, a) * pow(x, b) {
+fn powers(x ∈ Int, a ∈ Nat, b ∈ Nat) () ensure pow(x, a + b) == pow(x, a) * pow(x, b) {
     if b > 0 { assert powers(x, a, b - 1) }
 }
 
@@ -607,7 +607,7 @@ true is one equation: **what is done, times what is left, is the answer.**
 ```oro
 use io
 
-spec pow(x ∈ Int, n ∈ Nat) (Int) { if n == 0 { 1 } else { pow(x, n - 1) * x } }
+fn pow(x ∈ Int, n ∈ Nat) (Int) { if n == 0 { 1 } else { pow(x, n - 1) * x } }
 
 fn power(x ∈ Int, n ∈ 0..1000) (r ∈ Int) ensure r == pow(x, n) {
     loop b = x, k = n, r = 1 invariant 0 <= k && r * pow(b, k) == pow(x, n) {
@@ -634,10 +634,10 @@ somebody must say that they meet, and it takes an induction to say it:
 ```oro
 use io
 
-spec pow(x ∈ Int, n ∈ Nat) (Int) { if n == 0 { 1 } else { pow(x, n - 1) * x } }
+fn pow(x ∈ Int, n ∈ Nat) (Int) { if n == 0 { 1 } else { pow(x, n - 1) * x } }
 
 // x to the 2k is x times x, to the k
-lemma halves(x ∈ Int, k ∈ Nat) ensure pow(x, 2 * k) == pow(x * x, k) {
+fn halves(x ∈ Int, k ∈ Nat) () ensure pow(x, 2 * k) == pow(x * x, k) {
     if k > 0 { assert halves(x, k - 1) }
 }
 
@@ -693,7 +693,7 @@ of and not run:
 
 <!-- part lib/sort.oro -->
 ```oro
-pub spec count(t ∈ Array(Int), n ∈ Nat, x ∈ Int) (Int) { if n == 0 { 0 } else { count(t, n - 1, x) + (if t[n - 1] == x { 1 } else { 0 }) } }
+pub fn count(t ∈ Array(Int), n ∈ Nat, x ∈ Int) (Int) { if n == 0 { 0 } else { count(t, n - 1, x) + (if t[n - 1] == x { 1 } else { 0 }) } }
 ```
 
 and the impostor does not keep the count:
@@ -896,11 +896,11 @@ something that only knows recursion? Take k away as often as you can, and see wh
 
 <!-- part examples/logic/eratosthenes.oro -->
 ```oro
-spec left(n ∈ Nat, k ∈ 1..) (Int) { if n < k { n } else { left(n - k, k) } }
-spec many(n ∈ Nat, k ∈ 1..) (Int) { if n < k { 0 } else { many(n - k, k) + 1 } }
+fn left(n ∈ Nat, k ∈ 1..) (Int) { if n < k { n } else { left(n - k, k) } }
+fn many(n ∈ Nat, k ∈ 1..) (Int) { if n < k { 0 } else { many(n - k, k) + 1 } }
 
 // 1 where nothing in 2..k divides n, and 0 where something does: n is prime where clean(n, n - 1) is 1
-spec clean(n ∈ Nat, k ∈ Nat) (Int) { if k < 2 { 1 } else if left(n, k) == 0 { 0 } else { clean(n, k - 1) } }
+fn clean(n ∈ Nat, k ∈ Nat) (Int) { if k < 2 { 1 } else if left(n, k) == 0 { 0 } else { clean(n, k - 1) } }
 ```
 
 `k` divides `n` where `left(n, k)` is 0. A number is prime where nothing from 2 up to one below it
@@ -920,7 +920,7 @@ must be told, such as *what divides a divisor of n divides n*:
 
 <!-- part examples/logic/eratosthenes.oro -->
 ```oro
-lemma through(n ∈ Nat, k ∈ 1.., q ∈ 1..) where left(n, k) == 0 && left(k, q) == 0 ensure left(n, q) == 0
+fn through(n ∈ Nat, k ∈ 1.., q ∈ 1..) () where left(n, k) == 0 && left(k, q) == 0 ensure left(n, q) == 0
 {
     if n >= k { assert less(n, k); assert through(n - k, k, q); assert sum(n - k, k, q) }
 }
@@ -931,7 +931,7 @@ is below p, so the number was crossed out on an earlier turn:
 
 <!-- part examples/logic/eratosthenes.oro -->
 ```oro
-lemma small(i ∈ 2.., p ∈ 2.., k ∈ 1..) where i < p * p && k < i && p <= k && left(i, k) == 0 ensure clean(i, p - 1) == 0
+fn small(i ∈ 2.., p ∈ 2.., k ∈ 1..) () where i < p * p && k < i && p <= k && left(i, k) == 0 ensure clean(i, p - 1) == 0
 {
     if clean(i, p - 1) == 1 {
         assert other(i, k)
@@ -979,7 +979,7 @@ fn spin(n ∈ Int) (r ∈ Int) ensure n < r - 1000 && r <= 100 {
     }
 }
 
-lemma negative(n ∈ Int) ensure n < 0 {
+fn negative(n ∈ Int) () ensure n < 0 {
     x = spin(n)
     assert x <= 100 && n < x - 1000
 }
@@ -992,7 +992,7 @@ export fn at(t ∈ Array(0..9), n ∈ 0..9) (Int) where len(t) == 10 {
 
 <!-- gen go docs/book/code/induction/no-loop.oro -->
 ```
-oro: negative: a loop in a lemma is not proven to end, and a lemma is never run: what is known after a loop is so only where it has an end (ADR 0230)
+oro: negative: a loop in a proof is not proven to end, and a proof is never run: what is known after a loop is so only where it has an end (ADR 0230)
 ```
 
 `spin` waits for an even number to be odd. It never answers, so its `ensure` can say what it likes of the
@@ -1007,14 +1007,14 @@ program avoids a case; a proof that stopped would have avoided it without saying
 
 <!-- file docs/book/code/induction/no-value.oro -->
 ```oro
-lemma fine(n ∈ Nat) ensure n + 1 > n { }
+fn fine(n ∈ Nat) () ensure n + 1 > n { }
 
 export fn f(n ∈ 0..9) (Int) { fine(n) }
 ```
 
 <!-- gen go docs/book/code/induction/no-value.oro -->
 ```
-oro: f, line 3: fine is a lemma, a theorem and no value: it is used by `assert fine(…)` (ADR 0145)
+oro: f: its header says it answers Int, and its body answers nothing, ()
 ```
 
 **And there are no axioms.** A lemma with no proof is refused, so there is no way to write "trust me" in

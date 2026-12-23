@@ -29,8 +29,8 @@ module go/net/netip {
     pub set AddrPort = host "netip.AddrPort"
 
     // what only the host knows of an address (ADR 0200): its length in bits, 0 for none, and whether it is an IPv4 one embedded
-    pub spec bits(a ∈ `go/net/netip`.Addr) (0..128)
-    pub spec mapped(a ∈ `go/net/netip`.Addr) (Bool)
+    pub fn bits(a ∈ `go/net/netip`.Addr) (0..128)
+    pub fn mapped(a ∈ `go/net/netip`.Addr) (Bool)
 
     pub fn AddrFrom4(b ∈ Array(0..255)) (r ∈ `go/net/netip`.Addr) pure where len(b) == 4 ensure bits(r) == 32 { host expr "netip.AddrFrom4([4]uint8(${b}))" import "net/netip" }
     pub fn AddrFrom16(b ∈ Array(0..255)) (r ∈ `go/net/netip`.Addr) pure where len(b) == 16 ensure bits(r) == 128 {
@@ -100,11 +100,11 @@ module go/net/netip {
         pub fn MarshalText(self ∈ `go/net/netip`.Addr) (b ∈ result.Result(Array(0..255), error)) pure ensure b ↦ _ { host expr "${self}.MarshalText()" }
         pub fn MarshalBinary(self ∈ `go/net/netip`.Addr) (b ∈ result.Result(Array(0..255), error)) pure ensure b ↦ _ { host expr "${self}.MarshalBinary()" }
         // appended to b: the text String writes, "" for a value that is not valid, and MarshalBinary's bytes
-        pub fn AppendTo(self ∈ `go/net/netip`.Addr, b ∈ Array(0..255) linear) (b' ∈ Array(0..255) linear) ensure len(b') >= len(b) { host expr "${self}.AppendTo(${b})" }
-        pub fn AppendText(self ∈ `go/net/netip`.Addr, b ∈ Array(0..255) linear) (b' ∈ Array(0..255) linear, r ∈ result.Result((), error)) ensure len(b') >= len(b) {
+        pub fn AppendTo(self ∈ `go/net/netip`.Addr, b ∈ Array(0..255) inout) (b' ∈ Array(0..255) inout) ensure len(b') >= len(b) { host expr "${self}.AppendTo(${b})" }
+        pub fn AppendText(self ∈ `go/net/netip`.Addr, b ∈ Array(0..255) inout) (b' ∈ Array(0..255) inout, r ∈ result.Result((), error)) ensure len(b') >= len(b) {
             host expr "${self}.AppendText(${b})"
         }
-        pub fn AppendBinary(self ∈ `go/net/netip`.Addr, b ∈ Array(0..255) linear) (b' ∈ Array(0..255) linear, r ∈ result.Result((), error)) ensure len(b') >= len(b) {
+        pub fn AppendBinary(self ∈ `go/net/netip`.Addr, b ∈ Array(0..255) inout) (b' ∈ Array(0..255) inout, r ∈ result.Result((), error)) ensure len(b') >= len(b) {
             host expr "${self}.AppendBinary(${b})"
         }
         pub fn UnmarshalText(self ∈ `go/net/netip`.Addr inout, text ∈ Array(0..255)) (result.Result((), error)) ensure text' == text && text' ↦ _ {
@@ -130,11 +130,11 @@ module go/net/netip {
         pub fn MarshalText(self ∈ Prefix) (b ∈ result.Result(Array(0..255), error)) pure ensure b ↦ _ { host expr "${self}.MarshalText()" }
         pub fn MarshalBinary(self ∈ Prefix) (b ∈ result.Result(Array(0..255), error)) pure ensure b ↦ _ { host expr "${self}.MarshalBinary()" }
         // appended to b: the text String writes, "" for a value that is not valid, and MarshalBinary's bytes
-        pub fn AppendTo(self ∈ Prefix, b ∈ Array(0..255) linear) (b' ∈ Array(0..255) linear) ensure len(b') >= len(b) { host expr "${self}.AppendTo(${b})" }
-        pub fn AppendText(self ∈ Prefix, b ∈ Array(0..255) linear) (b' ∈ Array(0..255) linear, r ∈ result.Result((), error)) ensure len(b') >= len(b) {
+        pub fn AppendTo(self ∈ Prefix, b ∈ Array(0..255) inout) (b' ∈ Array(0..255) inout) ensure len(b') >= len(b) { host expr "${self}.AppendTo(${b})" }
+        pub fn AppendText(self ∈ Prefix, b ∈ Array(0..255) inout) (b' ∈ Array(0..255) inout, r ∈ result.Result((), error)) ensure len(b') >= len(b) {
             host expr "${self}.AppendText(${b})"
         }
-        pub fn AppendBinary(self ∈ Prefix, b ∈ Array(0..255) linear) (b' ∈ Array(0..255) linear, r ∈ result.Result((), error)) ensure len(b') >= len(b) {
+        pub fn AppendBinary(self ∈ Prefix, b ∈ Array(0..255) inout) (b' ∈ Array(0..255) inout, r ∈ result.Result((), error)) ensure len(b') >= len(b) {
             host expr "${self}.AppendBinary(${b})"
         }
         pub fn UnmarshalText(self ∈ Prefix inout, text ∈ Array(0..255)) (result.Result((), error)) ensure text' == text && text' ↦ _ {
@@ -155,11 +155,11 @@ module go/net/netip {
         pub fn MarshalText(self ∈ AddrPort) (b ∈ result.Result(Array(0..255), error)) pure ensure b ↦ _ { host expr "${self}.MarshalText()" }
         pub fn MarshalBinary(self ∈ AddrPort) (b ∈ result.Result(Array(0..255), error)) pure ensure b ↦ _ { host expr "${self}.MarshalBinary()" }
         // appended to b: the text String writes, "" for a value that is not valid, and MarshalBinary's bytes
-        pub fn AppendTo(self ∈ AddrPort, b ∈ Array(0..255) linear) (b' ∈ Array(0..255) linear) ensure len(b') >= len(b) { host expr "${self}.AppendTo(${b})" }
-        pub fn AppendText(self ∈ AddrPort, b ∈ Array(0..255) linear) (b' ∈ Array(0..255) linear, r ∈ result.Result((), error)) ensure len(b') >= len(b) {
+        pub fn AppendTo(self ∈ AddrPort, b ∈ Array(0..255) inout) (b' ∈ Array(0..255) inout) ensure len(b') >= len(b) { host expr "${self}.AppendTo(${b})" }
+        pub fn AppendText(self ∈ AddrPort, b ∈ Array(0..255) inout) (b' ∈ Array(0..255) inout, r ∈ result.Result((), error)) ensure len(b') >= len(b) {
             host expr "${self}.AppendText(${b})"
         }
-        pub fn AppendBinary(self ∈ AddrPort, b ∈ Array(0..255) linear) (b' ∈ Array(0..255) linear, r ∈ result.Result((), error)) ensure len(b') >= len(b) {
+        pub fn AppendBinary(self ∈ AddrPort, b ∈ Array(0..255) inout) (b' ∈ Array(0..255) inout, r ∈ result.Result((), error)) ensure len(b') >= len(b) {
             host expr "${self}.AppendBinary(${b})"
         }
         pub fn UnmarshalText(self ∈ AddrPort inout, text ∈ Array(0..255)) (result.Result((), error)) ensure text' == text && text' ↦ _ {

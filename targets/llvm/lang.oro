@@ -428,10 +428,10 @@ module lang {
     }
 
     // a store guarded by its table's domain, the identity off it
-    pub fn map_w(o ∈ Array(Int) linear, i ∈ Int, v ∈ Int) { if i >= 0 && i < len(o) { o[i] := v } else { () } }
+    pub fn map_w(o ∈ Array(Int) inout, i ∈ Int, v ∈ Int) { if i >= 0 && i < len(o) { o[i] := v } else { () } }
 
     // a key more: |dom m| + 1 in the last cell, at most the slots' 2⁴⁶, so it stays a word
-    pub fn map_more(t ∈ Array(Int) linear) {
+    pub fn map_more(t ∈ Array(Int) inout) {
         c = map_at(t, len(t) - 1)
         case {
             c < 0 || c >= 2^46 -> ()
@@ -443,7 +443,7 @@ module lang {
     // one on k's probe claimed. A full table keeps m, which the capacity's
     // obligation (maps.md §6) makes unreachable. The table is lent and written
     // in place; every index is computed before the first store.
-    pub fn map_put(t ∈ Array(Int) linear, k ∈ Int, v ∈ Int) {
+    pub fn map_put(t ∈ Array(Int) inout, k ∈ Int, v ∈ Int) {
         n = map_n(t)
         loop i = 0 {
             i >= n || n < 1 || n > 2^46 -> ()
@@ -486,7 +486,7 @@ module lang {
         l = 2 * i + 1
         if l + 1 < n && map_at(o, l) < map_at(o, l + 1) { l + 1 } else { l }
     }
-    pub fn map_sink(o ∈ Array(Int) linear, s ∈ 0..2^46, n ∈ 0..2^46) {
+    pub fn map_sink(o ∈ Array(Int) inout, s ∈ 0..2^46, n ∈ 0..2^46) {
         loop i = s {
             i < 0 || i > 2^46 || 2 * i + 1 >= n -> ()
             map_at(o, i) >= map_at(o, map_child(o, i, n)) -> ()
@@ -500,7 +500,7 @@ module lang {
             }
         }
     }
-    pub fn map_sort(o ∈ Array(Int) linear) {
+    pub fn map_sort(o ∈ Array(Int) inout) {
         n = if len(o) > 2^46 { 0 } else { len(o) }
         loop s = n - 1 { s < 0 -> (); else -> { map_sink(o, s, n); again(s - 1) } }
         loop e = n - 1 {
@@ -571,7 +571,7 @@ module lang {
     // component's cell; −1 for a full table, which the capacity's obligation
     // (maps.md §6) makes unreachable. Its result is the table's version and
     // the cell, so it declares none (as map_put): x's set is its body's facts.
-    pub fn mapw_claim(t ∈ Array(Int) linear, k ∈ Int, w ∈ 1..2^8) {
+    pub fn mapw_claim(t ∈ Array(Int) inout, k ∈ Int, w ∈ 1..2^8) {
         n = mapw_n(t, w)
         loop i = 0 {
             i >= n || n < 1 || n > 2^46 -> -1
@@ -594,7 +594,7 @@ module lang {
     // its cell x answered as x where k was there, as σ(x) = −x − 2 where the probe claimed it, and −1 for a full table.
     // σ is an involution of ℤ taking the cells, all at least 2, below −1, so the answer is injective: its sign is FIND's
     // tag (MAPW_TAG reads it), its payload FIND's (MAPW_AT is 0 below 0), and MAPW_SLOT takes σ back for the insert.
-    pub fn mapw_upsert(t ∈ Array(Int) linear, k ∈ Int, w ∈ 1..2^8) {
+    pub fn mapw_upsert(t ∈ Array(Int) inout, k ∈ Int, w ∈ 1..2^8) {
         n = mapw_n(t, w)
         loop i = 0 {
             i >= n || n < 1 || n > 2^46 -> -1
@@ -616,7 +616,7 @@ module lang {
 
     // a component's store and load at cell x + j; the store is the identity
     // where no slot was claimed, the load 0 where none was found
-    pub fn mapw_set(t ∈ Array(Int) linear, x ∈ -1..(2 + 2^8) * 2^46, j ∈ 0..2^8, v ∈ Int) {
+    pub fn mapw_set(t ∈ Array(Int) inout, x ∈ -1..(2 + 2^8) * 2^46, j ∈ 0..2^8, v ∈ Int) {
         if x >= 0 && x + j < len(t) { t[x + j] := v } else { () }
     }
     pub fn mapw_at(t ∈ Array(Int), x ∈ -(2 + 2^8) * 2^46 - 2..(2 + 2^8) * 2^46, j ∈ 0..2^8) (Int) {
@@ -669,7 +669,7 @@ module lang {
         }
     }
 
-    pub fn maps_claim(t ∈ Array(Int) linear, k ∈ String, w ∈ 1..2^8) {
+    pub fn maps_claim(t ∈ Array(Int) inout, k ∈ String, w ∈ 1..2^8) {
         n = mapw_n(t, w)
         h = maps_hash(k)
         loop i = 0 {
@@ -689,7 +689,7 @@ module lang {
         }
     }
 
-    pub fn maps_upsert(t ∈ Array(Int) linear, k ∈ String, w ∈ 1..2^8) {
+    pub fn maps_upsert(t ∈ Array(Int) inout, k ∈ String, w ∈ 1..2^8) {
         n = mapw_n(t, w)
         h = maps_hash(k)
         loop i = 0 {
@@ -861,13 +861,13 @@ module lang {
 
     // KEYS, ascending, as map_keys, the order on strings the heap's
     pub fn maps_get(o ∈ Array(String), i ∈ Int) (String) { if i < 0 || i >= len(o) { "" } else { o[i] } }
-    pub fn maps_w(o ∈ Array(String) linear, i ∈ Int, v ∈ String) { if i >= 0 && i < len(o) { o[i] := v } else { () } }
+    pub fn maps_w(o ∈ Array(String) inout, i ∈ Int, v ∈ String) { if i >= 0 && i < len(o) { o[i] := v } else { () } }
     // the greater child of i in the heap of the first n, for 2i + 1 < n
     pub fn maps_child(o ∈ Array(String), i ∈ 0..2^46, n ∈ 0..2^46) (1..2^48) {
         l = 2 * i + 1
         if l + 1 < n && maps_less(maps_get(o, l), maps_get(o, l + 1)) { l + 1 } else { l }
     }
-    pub fn maps_sink(o ∈ Array(String) linear, s ∈ 0..2^46, n ∈ 0..2^46) {
+    pub fn maps_sink(o ∈ Array(String) inout, s ∈ 0..2^46, n ∈ 0..2^46) {
         loop i = s {
             i < 0 || i > 2^46 || 2 * i + 1 >= n -> ()
             !maps_less(maps_get(o, i), maps_get(o, maps_child(o, i, n))) -> ()
@@ -881,7 +881,7 @@ module lang {
             }
         }
     }
-    pub fn maps_sort(o ∈ Array(String) linear) {
+    pub fn maps_sort(o ∈ Array(String) inout) {
         n = if len(o) > 2^46 { 0 } else { len(o) }
         loop s = n - 1 { s < 0 -> (); else -> { maps_sink(o, s, n); again(s - 1) } }
         loop e = n - 1 {

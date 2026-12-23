@@ -506,10 +506,8 @@ func (p *parser) interfaceDecls(library bool, marked map[string][]string) []Decl
 	if len(marked["export"]) > 0 {
 		out = append(out, &ExportDecl{Names: marked["export"], At: p.nextAt()})
 	}
-	for _, kind := range []string{"spec", "lemma"} {
-		if len(marked[kind]) > 0 {
-			out = append(out, &LogicDecl{Kind: kind, Names: marked[kind], At: p.nextAt()})
-		}
+	if len(marked["lemma"]) > 0 {
+		out = append(out, &LogicDecl{Kind: "lemma", Names: marked["lemma"], At: p.nextAt()})
 	}
 	return out
 }
@@ -625,45 +623,13 @@ func (p *parser) itemUnlined() ([]Decl, map[string][]string, error) {
 		if lam.Claim != nil {
 			lam.Claim.At = claimAt
 		}
-		public(name)
-		return []Decl{&DefDecl{Name: name, Value: lam, At: p.nextAt()}}, marked, nil
-	case (p.is("spec") || p.is("lemma")) && p.peekN(1).kind == tIdent && p.peekN(2).text == "(":
-		// THE LOGIC'S DEFINITIONS (ADR 0062 item 5, 0145 L3 and L4): `spec f(x̄ ∈ S̄) (R) { e }` a function of claims, `lemma L(x̄ ∈ S̄) where φ
-		// ensure ψ { steps }` a theorem, its block its proof. Each is a named λ with its claims as a definition is, marked for what it is:
-		// never run, and allowed to mention itself where each mention is at a smaller argument (eval/lemma.go).
-		kind := p.next().text
-		if export {
-			return nil, nil, p.errorf("a %s is the logic's: it is never run, so it is no entry point", kind)
-		}
-		name := p.name()
-		claimAt := p.nextAt()
-		was := p.proof
-		p.proof = kind == "lemma"
-		lam, err := p.lamHeader(false)
-		p.proof = was
-		if err != nil {
-			return nil, nil, err
-		}
-		if lam.Claim == nil {
-			return nil, nil, p.errorf("%s %s states no sets: `%s`", kind, Spell(name), logicForm[kind])
-		}
-		lam.Claim.At = claimAt
-		switch {
-		case kind == "lemma" && lam.Claim.Post == nil:
-			return nil, nil, p.errorf("lemma %s concludes nothing: `%s`", Spell(name), logicForm[kind])
-		case kind == "lemma" && lam.Claim.Result != nil:
-			return nil, nil, p.errorf("lemma %s answers a value, and a lemma's is its conclusion: `%s`", Spell(name), logicForm[kind])
-		case kind == "spec" && lam.Claim.Result == nil:
-			return nil, nil, p.errorf("spec %s says no set its values are in: `%s`", Spell(name), logicForm[kind])
-		case kind == "spec" && (lam.Claim.Pre != nil || lam.Claim.Post != nil):
-			return nil, nil, p.errorf("spec %s has a `where` or an `ensure`: a spec is a total function of the logic, and what is true of it is a lemma's to say (ADR 0062)", Spell(name))
-		}
-		if kind == "lemma" {
-			lam.Claim.Result = &Apply{Fn: &Var{Name: "tuple"}}
+		if lam.Proof && !export {
+			marked["lemma"] = append(marked["lemma"], name)
 		}
 		public(name)
-		marked[kind] = append(marked[kind], name)
 		return []Decl{&DefDecl{Name: name, Value: lam, At: p.nextAt()}}, marked, nil
+	case goneWord[p.peek().text] != "" && p.peekN(1).kind == tIdent:
+		return nil, nil, p.gone()
 	case p.is("set") && p.peekN(1).kind == tIdent && p.peekN(2).text == "=" && p.peekN(3).kind != tTag:
 		// A SET DEFINITION, `set Head = S`: ⟦Head⟧ = ⟦S⟧, unfolded where it is
 		// used. Defined before its uses, as TLA+'s are, so the unfolding is the
@@ -803,6 +769,17 @@ func (p *parser) name() string {
 	return Unspell(t.text)
 }
 
+// ONE MODE, `inout` (ADR 0268 item 2). A parameter that is a table or a map, or whose set is not said, is the place itself, lent for the call: an element's
+// store and another table put in its place are both the body's to write. A number's is a cell.
+func isLent(set Expr) bool {
+	a, ok := set.(*Apply)
+	if !ok {
+		return false
+	}
+	v, ok := a.Fn.(*Var)
+	return ok && (v.Name == "buffer" || v.Name == "map")
+}
+
 // lamHeader reads a definition's parameters, result, clauses and body: a λ
 // carrying its claims (ADR 0051), the claim present when the header states a
 // set, a result, a precondition or a postcondition. An anonymous λ, `anon`,
@@ -818,7 +795,7 @@ func (p *parser) lamHeader(anon bool) (*Lam, error) {
 	p.open(true)
 	lam := &Lam{Line: line}
 	claim := &Claim{}
-	claimed := false
+	claimed, moded := false, false
 	for !p.is(")") {
 		if k := p.peek().kind; anon && k != tIdent && k != tQuoted {
 			return nil, p.errorf("%s in a λ's parameters, which are names, each with an optional set `∈ S`, separated by \",\"", p.peek())
@@ -846,7 +823,10 @@ func (p *parser) lamHeader(anon bool) (*Lam, error) {
 			claimed = true
 		}
 		mode := ""
-		if p.is("linear") || p.is("inout") {
+		if p.is("linear") {
+			return nil, p.gone()
+		}
+		if p.is("inout") {
 			if anon && p.localFn != "" {
 				return nil, p.errorf("`%s` on the parameter %s of the local function %s: a parameter passed as a place is a top-level definition's, `fn f(%s ∈ S %s)`", p.peek().text, Spell(n), Spell(p.localFn), Spell(n), p.peek().text)
 			}
@@ -857,6 +837,10 @@ func (p *parser) lamHeader(anon bool) (*Lam, error) {
 				return nil, p.errorf("`%s` on an anonymous λ's parameter %s: a parameter passed as a place is a named definition's, `fn f(%s ∈ S %s)`", p.peek().text, Spell(n), Spell(n), p.peek().text)
 			}
 			mode = p.next().text
+		}
+		moded = moded || mode != ""
+		if mode == "inout" && (cp.Set == nil || isLent(p.toSet(cp.Set, "linear"))) {
+			mode = "linear"
 		}
 		if mode == "linear" {
 			// A BORROWED PARAMETER is a place in the body (ADR 0052 item 3).
@@ -910,28 +894,29 @@ func (p *parser) lamHeader(anon bool) (*Lam, error) {
 				if err := p.coreFormer(s); err != nil {
 					return nil, err
 				}
-				// A LINEAR RESULT, `(r ∈ Array(V) linear)`: a writable region the
-				// definition owns and moves to its caller (ADR 0084). PRIMED,
-				// `(b' ∈ Array(V) linear)` with b a `linear` parameter, it is the
-				// buffer the caller lent, handed back written (ADR 0070, 0140),
-				// the core's (buffer V), as a host declaration writes it.
 				if p.is("linear") {
-					p.next()
-					if base, primed := strings.CutSuffix(rname, "'"); primed {
-						if !containsString(lam.Borrows, Unspell(base)) {
-							return nil, p.errorf("the result %s is primed, so it is the parameter %s handed back, and %s is no `linear` parameter of this definition (ADR 0140)", rname, base, base)
-						}
-						parts = append(parts, p.toSet(s, "linear"))
-						backs++
-						if err := p.nestedSep(parts[len(parts)-1], true); err != nil {
-							return nil, err
-						}
-						if !p.accept(",") {
-							break
-						}
-						continue
+					return nil, p.gone()
+				}
+				// A PLACE HANDED BACK, `(b' ∈ Array(V) inout)` with b a parameter lent as one (ADR 0070, 0140): the core's
+				// (buffer V), as a host declaration writes it. Any other result is a value, its caller's own where its `ensure` says so.
+				if p.is("inout") {
+					base, primed := strings.CutSuffix(rname, "'")
+					if !primed {
+						return nil, p.errorf("`inout` on the result %s, which is a value and no place lent: a table that is its caller's own is `(%s ∈ S) ensure %s ↦ _` (ADR 0268)", Spell(rname), Spell(rname), Spell(rname))
 					}
-					claim.ResultModes = append(claim.ResultModes, Linear)
+					p.next()
+					if !containsString(lam.Borrows, Unspell(base)) {
+						return nil, p.errorf("the result %s is primed, so it is the parameter %s handed back, and %s is no `inout` parameter of this definition (ADR 0140)", rname, base, base)
+					}
+					parts = append(parts, p.toSet(s, "linear"))
+					backs++
+					if err := p.nestedSep(parts[len(parts)-1], true); err != nil {
+						return nil, err
+					}
+					if !p.accept(",") {
+						break
+					}
+					continue
 				}
 				parts = append(parts, p.toSet(s, ""))
 				if err := p.nestedSep(parts[len(parts)-1], true); err != nil {
@@ -989,9 +974,28 @@ func (p *parser) lamHeader(anon bool) (*Lam, error) {
 		}
 		break
 	}
-	body, err := p.block()
-	if err != nil {
-		return nil, err
+	var body Tail
+	var err error
+	if !anon && !p.proof && !moded && isTheorem(claim) {
+		// A THEOREM AND ITS PROOF (ADR 0268 item 1): every parameter's set said, nothing answered and something concluded, over a block of steps. Where the block is
+		// more than steps it is a definition's as any other.
+		at, open := p.i, len(p.parens)
+		p.proof = true
+		b, no := p.block()
+		p.proof = false
+		if no == nil {
+			body, lam.Proof = b, true
+		} else {
+			p.i, p.parens = at, p.parens[:min(open, len(p.parens))]
+			if body, err = p.block(); err != nil {
+				return nil, no // neither a proof's nor a definition's: what a proof's steps are is the reason
+			}
+		}
+	}
+	if body == nil {
+		if body, err = p.block(); err != nil {
+			return nil, err
+		}
 	}
 	e, ok := body.(Expr)
 	if !ok && anon {
@@ -1004,11 +1008,27 @@ func (p *parser) lamHeader(anon bool) (*Lam, error) {
 	if claimed {
 		lam.Claim = claim
 	}
-	if len(claim.ResultModes) == 1 && claim.ResultModes[0] == Linear {
-		lam.Body = &Apply{Fn: &Var{Name: OwnedName}, Args: []Expr{e}}
-	}
 	return lam, nil
 }
+
+// isTheorem is whether a header states every parameter's set, answers `()` and has an `ensure`.
+func isTheorem(c *Claim) bool {
+	if c.Post == nil || PlantTheoremUnread {
+		return false
+	}
+	if !isUnit(c.Result) {
+		return false
+	}
+	for _, q := range c.Params {
+		if q.Set == nil {
+			return false
+		}
+	}
+	return true
+}
+
+// PlantTheoremUnread reads a theorem as a definition that does nothing, proven only where something calls it (TestAProofIsAFunction).
+var PlantTheoremUnread bool
 
 // ArrowSetName heads an arrow written as a definition's parameter set (ADR
 // 0178), (#arrow (#params S₁ … Sₙ) R pure (#names "u₁" … "uₙ")), the set of
@@ -1203,7 +1223,7 @@ var PlantPayloadSetRefused bool
 
 // coreFormer refuses the core's place formers written as a binder's set
 // (ADR 0135): a set ranges over values, and a cell or a buffer is a place, so
-// J writes the set and the mode, `x ∈ T inout` and `b ∈ Array(V) linear`, and
+// J writes the set and the mode, `x ∈ T inout` and `b ∈ Array(V) inout`, and
 // `cell(T)` and `buffer(V)` are D's image of them, the core's.
 func (p *parser) coreFormer(e Expr) error {
 	if PlantCoreFormerAccepted {
@@ -1221,7 +1241,7 @@ func (p *parser) coreFormer(e Expr) error {
 	case "cell":
 		return p.errorf("a cell is a place, not a set: write the value's set and the mode, `x ∈ T inout`, not `cell(T)` (ADR 0135)")
 	case "buffer":
-		return p.errorf("a buffer is a place, not a set: write the table's set and the mode, `b ∈ Array(V) linear`, not `buffer(V)` (ADR 0135); at a result, the buffer parameter b handed back is `(b' ∈ Array(V) linear)` (ADR 0140)")
+		return p.errorf("a buffer is a place, not a set: write the table's set and the mode, `b ∈ Array(V) inout`, not `buffer(V)` (ADR 0135); at a result, the buffer parameter b handed back is `(b' ∈ Array(V) inout)` (ADR 0140)")
 	}
 	return nil
 }
@@ -1416,10 +1436,19 @@ var PlantSetFnsUnimported bool
 // ∈ Order(Int)` is then a name no set denotes (TestASetValuedFunctionIsUnfolded).
 var PlantSetFnUnfolded bool
 
-// logicForm is how each of the logic's definitions is written.
-var logicForm = map[string]string{
-	"spec":  "spec f(x ∈ S) (R) { e }",
-	"lemma": "lemma L(x ∈ S) where φ ensure ψ { steps }",
+// goneWord is a word that was, and what says it now (ADR 0268): each is an identifier like another, refused only where the old form is written.
+var goneWord = map[string]string{
+	"spec":    "`spec f(x ∈ S) (R) { e }` is `fn f(x ∈ S) (R) { e }`: a definition that calls itself is the logic's, and a host's symbol is a header with no body",
+	"lemma":   "`lemma L(x ∈ S) where φ ensure ψ { steps }` is `fn L(x ∈ S) () where φ ensure ψ { steps }`: a definition that answers `()` and has an `ensure` is a proof",
+	"linear":  "a parameter lent as a place is `x ∈ S inout`, of a table as of a number, and a result that is its caller's own is `(r ∈ S) ensure r ↦ _`",
+	"kept":    "what is not said to be given back may be kept: a function given back when the call ends is `ensure f' ↦ _`, a place the host takes `where p ↦ _`",
+	"include": "`axiom T ⊆ I` gives T what may be asked of an I",
+	"fact":    "a table's greatest length is `axiom ∀ a ∈ Array(A) : len(a) <= N`",
+}
+
+// gone refuses the word the reader is at, saying what is written for it.
+func (p *parser) gone() error {
+	return p.errorf("`%s` is no word of the language: %s (ADR 0268)", p.peek().text, goneWord[p.peek().text])
 }
 
 // setName is a set's name in the abstract syntax: the language's and the
@@ -1491,6 +1520,16 @@ func qed() Expr {
 	return &Apply{Fn: &Var{Name: QedName}, Args: []Expr{&Apply{Fn: &Var{Name: "tuple"}}}}
 }
 
+// isUnit is whether e is `()`.
+func isUnit(e Expr) bool {
+	a, ok := e.(*Apply)
+	if !ok || len(a.Args) > 0 {
+		return false
+	}
+	v, ok := a.Fn.(*Var)
+	return ok && v.Name == "tuple"
+}
+
 func isQed(t Tail) bool {
 	a, ok := t.(*Apply)
 	if !ok {
@@ -1507,13 +1546,17 @@ func (p *parser) foldStmts(stmts []stmt) (Tail, error) {
 		// it concludes is owed (#qed), since what an arm's steps show is known in the arm. A choice before the end would show nothing after it.
 		for _, s := range stmts[:len(stmts)-1] {
 			if _, choice := s.value.(*If); choice && s.kind == "expr" {
-				return nil, fmt.Errorf("line %d: a choice in a lemma is its last step, and shows the conclusion in each of its arms: what an arm "+
+				return nil, fmt.Errorf("line %d: a choice in a proof is its last step, and shows the conclusion in each of its arms: what an arm "+
 					"shows is known in the arm alone (ADR 0230)", s.line)
 			}
 		}
 		if _, choice := last.value.(*If); !choice || last.kind != "expr" {
+			if v, ok := last.value.(*Apply); ok && last.kind == "expr" && !isQed(v) && !isUnit(v) && !p.indexed[v] { // a theorem used, `L(…)`, which answers ()
+				last.value = &Apply{Fn: &Var{Name: QedName}, Args: []Expr{v}}
+				stmts[len(stmts)-1] = last
+			}
 			if last.kind == "expr" && !isQed(last.value) {
-				return nil, fmt.Errorf("line %d: a lemma's step is `assert φ`, a lemma used by `assert L(…)`, or a choice of steps; its block has no value (ADR 0230)", last.line)
+				return nil, fmt.Errorf("line %d: a proof's step is `assert φ`, a theorem used by its call `L(…)`, or a choice of steps; its block has no value (ADR 0230)", last.line)
 			}
 			if last.kind != "expr" {
 				last = stmt{line: last.line, kind: "expr", value: qed()}
@@ -1575,15 +1618,14 @@ func (p *parser) foldStmts(stmts []stmt) (Tail, error) {
 			} else {
 				acc = &TSeq{Xs: []Expr{e}, Last: acc}
 			}
-		case "var", "buffer":
+		case "var":
 			init := s.value.(Expr)
 			if !isExpr {
 				// A `var` AROUND A JUMP (ADR 0205 item 4): its scope is this pass of the block, as an expression's is
 				if PlantLocalAroundJump {
 					return nil, fmt.Errorf("local state around a jump")
 				}
-				acc = &TLocal{Binds: []LocalBind{{Name: s.name, Init: init, Buffer: s.kind == "buffer",
-					Place: s.kind == "var" && (freshTable(init) || writesElement(acc, s.name))}}, Body: acc}
+				acc = &TLocal{Binds: []LocalBind{{Name: s.name, Init: init, Place: freshTable(init) || writesElement(acc, s.name)}}, Body: acc}
 				markLine(acc, s.line)
 				continue
 			}
@@ -1591,15 +1633,14 @@ func (p *parser) foldStmts(stmts []stmt) (Tail, error) {
 			// (ADR 0052, spec/local.md §2.1); and so is one its scope writes
 			// element by element, `b[i] := v`, whatever its initializer: a fresh
 			// region holding the initializer's value, moved in when that value is
-			// itself a fresh region (ADR 0084: a linear result), copied in
+			// itself a fresh region (ADR 0084), copied in
 			// otherwise (scope.go, adopt). Any other state binder is a cell.
-			acc = &Local{Binds: []LocalBind{{Name: s.name, Init: init, Buffer: s.kind == "buffer",
-				Place: s.kind == "var" && (freshTable(init) || writesElement(body, s.name))}}, Body: body}
-		case "map", "mapvar":
+			acc = &Local{Binds: []LocalBind{{Name: s.name, Init: init, Place: freshTable(init) || writesElement(body, s.name)}}, Body: body}
+		case "mapvar":
 			if !isExpr {
 				return nil, fmt.Errorf("a map buffer around a jump")
 			}
-			acc = &BuildMap{Names: []string{s.name}, Caps: []Expr{s.value.(Expr)}, Body: body, Place: s.kind == "mapvar"}
+			acc = &BuildMap{Names: []string{s.name}, Caps: []Expr{s.value.(Expr)}, Body: body, Place: true}
 		case "assert":
 			// the rest of the block under the assertion's mark, its value the
 			// rest's: (#reqw "an assertion" φ rest)
@@ -1689,22 +1730,8 @@ func (p *parser) statementUnlined() (stmt, error) {
 		lam.Self = name
 		return stmt{kind: "bind", pat: &PVar{Name: name}, value: lam}, nil
 	case (t.kind == tIdent || t.kind == tQuoted) && p.peekN(1).text == "linear" && p.peekN(2).text == "=":
-		name := p.name()
 		p.next()
-		p.next()
-		if p.is("map") && p.peekN(1).text == "(" {
-			p.next()
-			p.next()
-			p.open(true)
-			c, err := p.expr()
-			p.close()
-			if err != nil {
-				return stmt{}, err
-			}
-			return stmt{kind: "map", name: name, value: c}, p.expect(")")
-		}
-		e, err := p.expr()
-		return stmt{kind: "buffer", name: name, value: e}, err
+		return stmt{}, p.errorf("`linear` is no word of the language: a place is `var %s := …` (ADR 0047, 0268)", t.text)
 	case (t.kind == tIdent || t.kind == tQuoted) && p.peekN(1).text == "∈":
 		// A BINDER WITH ITS SET, `b ∈ S = e` (spec/j.md §5): b bound to the(S; e),
 		// a claim on the value, an obligation discharged as a declared range is
@@ -2032,7 +2059,7 @@ func (p *parser) binaryFrom(left Expr, min int) (Expr, error) {
 // range in a binder and would otherwise be read as its bound: `n ∈ 0.. inout`.
 var rangeEnds = map[string]bool{
 	"where": true, "ensure": true, "pure": true, "index": true, "variadic": true,
-	"linear": true, "inout": true, "out": true,
+	"linear": true, "kept": true, "inout": true, "out": true,
 }
 
 // beginsOperand reports whether the next token can begin a range's bound. When
@@ -2251,9 +2278,6 @@ func (p *parser) postfix(e Expr) (Expr, error) {
 			args, err := p.args()
 			if err != nil {
 				return nil, err
-			}
-			if v, ok := e.(*Var); ok && v.Name == "store" && len(args) == 3 {
-				e = &Var{Name: "set"}
 			}
 			// zero(T)'S ARGUMENT IS A SET (data.md §4.6), read in a set's position
 			// so that a set definition unfolds there as in a header.
@@ -3247,10 +3271,6 @@ func writesElement(t any, x string) bool {
 	walk(reflect.ValueOf(t))
 	return found
 }
-
-// OwnedName marks the body of a definition whose result is linear, (#owned e):
-// e must be a region the definition owns, which δ decides (reduce.go, owned).
-const OwnedName = "#owned"
 
 // outTables is `out S` at an argument whose set is a set of tables, `out
 // set { t ∈ Array(V) : len(t) <= n }` (ADR 0084 item 8, U3): a fresh region of

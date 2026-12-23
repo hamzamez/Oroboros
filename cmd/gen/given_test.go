@@ -29,7 +29,7 @@ func TestAFunctionSaysWhatItGives(t *testing.T) {
 		{"what it is given, on one path", to + "{ if n > 3 { " + buf + " } else { t } }", "a part of what the function is given"},
 		{"what it is given, after a round", to + "{ loop i = 0, a = " + buf + " { i >= 3 -> a; else -> again(i + 1, t) } }", "a part of what the function is given"},
 		{"what another function hands on", "fn g(t ∈ Array(0..9)) (Array(0..9)) { t }\n" + to + "{ g(t) }", "a part of what the function is given"},
-		{"a buffer it is lent", "fn g(b ∈ Array(0..9) linear) (r ∈ Array(0..9)) ensure r ↦ _ { b }\nexport fn f() (Int) { var b := array { 0 : k ∈ 0..3 }; len(g(b)) }", "a part of what the function is given"},
+		{"a buffer it is lent", "fn g(b ∈ Array(0..9) inout) (r ∈ Array(0..9)) ensure r ↦ _ { b }\nexport fn f() (Int) { var b := array { 0 : k ∈ 0..3 }; len(g(b)) }", "a part of what the function is given"},
 		{"a function given a function", "fn g(h ∈ fn(u ∈ 0..9) (0..9) pure, t ∈ Array(0..9)) (r ∈ Array(0..9)) ensure r ↦ _ { if h(1) > 3 { t } else { array { h(2) } } }\n" +
 			"export fn f(t ∈ Array(0..9), c ∈ 0..3) (Int) { len(g(fn(u) { if u > c { u } else { c } }, t)) }", "a part of what the function is given"},
 		{"a window", scan + "{ Scanner.Bytes(s) }", "a window into the host's memory"},

@@ -1,8 +1,8 @@
 use io
 
-spec pow(x ∈ Int, n ∈ Nat) (Int) { if n == 0 { 1 } else { pow(x, n - 1) * x } }
+fn pow(x ∈ Int, n ∈ Nat) (Int) { if n == 0 { 1 } else { pow(x, n - 1) * x } }
 
-lemma powers(x ∈ Int, a ∈ Nat, b ∈ Nat) ensure pow(x, a + b) == pow(x, a) * pow(x, b) {
+fn powers(x ∈ Int, a ∈ Nat, b ∈ Nat) () ensure pow(x, a + b) == pow(x, a) * pow(x, b) {
     if b > 0 { assert powers(x, a, b - 1) }
 }
 

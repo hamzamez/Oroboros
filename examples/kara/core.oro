@@ -38,7 +38,7 @@ fn limbs(u) {
 
 // The inner accumulation: out[i+j] += arena[ao+i] * arena[bo+j].
 // `out` crosses a binder here, which reduction inlines away.
-fn macrow(out linear, desc, arena, i) {
+fn macrow(out inout, desc, arena, i) {
     loop j = 0 {
         go.`>=`(j, desc[2]) -> ()
         else -> {
@@ -52,7 +52,7 @@ fn macrow(out linear, desc, arena, i) {
 // ONE PASS of the multiply, taking the workspace it is given rather than
 // allocating one. `out` is threaded in and handed back, which is exactly what
 // ADR 0018's linearity is for.
-fn mulpass(out linear, arena, desc) {
+fn mulpass(out inout, arena, desc) {
     loop i = 0 {
         go.`>=`(i, desc[2]) -> ()
         else -> { macrow(out, desc, arena, i); again(go.`+`(i, 1)) }

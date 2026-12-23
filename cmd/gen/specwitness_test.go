@@ -13,7 +13,7 @@ import (
 func TestASpecInAComputationIsRefusedAsTheLogics(t *testing.T) {
 	const src = "use windows/winuser\nuse win/print\n\nexport fn main() { print.print_int(winuser.code(1, 2, 3)) }\n"
 	_, err := surfaceGen(t, "windows", map[string]string{"p.oro": src})
-	if err == nil || !strings.Contains(err.Error(), "is the logic's: a spec with no body is computed by nothing") {
+	if err == nil || !strings.Contains(err.Error(), "is the logic's: a function with no body is computed by nothing") {
 		t.Fatalf("a spec used as a value: want it refused as the logic's, got %v", err)
 	}
 	eval.PlantSpecComputed = true

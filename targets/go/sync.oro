@@ -57,11 +57,11 @@ module go/sync {
             host expr "${self}.CompareAndSwap(${key}, ${old}, ${new})"
         }
         pub fn CompareAndDelete(self ∈ Map, key ∈ go.Value, old ∈ go.Value) (Bool) { host expr "${self}.CompareAndDelete(${key}, ${old})" }
-        pub fn Range(self ∈ Map, f ∈ fn(key ∈ go.Value, value ∈ go.Value) (more ∈ Bool) ordered) (Map) { host stmt "${self}.Range(${f})" }
+        pub fn Range(self ∈ Map, f ∈ fn(key ∈ go.Value, value ∈ go.Value) (more ∈ Bool) ordered) (Map) ensure f' ↦ _ { host stmt "${self}.Range(${f})" }
         pub fn Clear(self ∈ Map) (Map) { host stmt "${self}.Clear()" }
     }
     module Once {
-        pub fn Do(self ∈ Once, f ∈ fn() () calls 0..1) (Once) { host stmt "${self}.Do(${f})" }
+        pub fn Do(self ∈ Once, f ∈ fn() () calls 0..1) (Once) ensure f' ↦ _ { host stmt "${self}.Do(${f})" }
     }
     module Pool {
         pub fn Get(self ∈ Pool) (go.Value) { host expr "${self}.Get()" }

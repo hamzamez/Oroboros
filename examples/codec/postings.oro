@@ -18,7 +18,7 @@ most = 2^16
 room = 10 * 2^16
 
 // ids sorted, then written into out from its beginning: how many bytes.
-fn encode(ids ∈ Array(go.Word) linear, n ∈ 0..most, out ∈ Array(0..255) linear) (k ∈ 0..room)
+fn encode(ids ∈ Array(go.Word) inout, n ∈ 0..most, out ∈ Array(0..255) inout) (k ∈ 0..room)
         where n <= len(ids) && len(out) == room && (∀ i ∈ 0..n - 1 : ids[i] >= 0) {
     sort.Ints(ids[0:n])
     loop i = 0, prev = 0, k = 0 invariant k <= 10 * i && i <= n && (i == 0 ⇒ prev == 0) && (i > 0 ⇒ prev == ids[i - 1]) {

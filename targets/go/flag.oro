@@ -62,8 +62,8 @@ module go/flag {
     // (`funcValue.Set`, called by parseOne), so any number of times and in the arguments' order, which is the program's input (ADR 0193). An error f
     // answers is Parse's failure, `invalid value "…" for flag -…: …`. BoolFunc's flag takes no text of its own, `-v`, and f is given "true".
     pub set FlagFunc = fn(s ∈ bytestring) (e ∈ Option(error))
-    pub fn Func(name ∈ bytestring, usage ∈ bytestring, f ∈ FlagFunc kept) () { host stmt "flag.Func(${name}, ${usage}, ${f})" import "flag" }
-    pub fn BoolFunc(name ∈ bytestring, usage ∈ bytestring, f ∈ FlagFunc kept) () { host stmt "flag.BoolFunc(${name}, ${usage}, ${f})" import "flag" }
+    pub fn Func(name ∈ bytestring, usage ∈ bytestring, f ∈ FlagFunc) () { host stmt "flag.Func(${name}, ${usage}, ${f})" import "flag" }
+    pub fn BoolFunc(name ∈ bytestring, usage ∈ bytestring, f ∈ FlagFunc) () { host stmt "flag.BoolFunc(${name}, ${usage}, ${f})" import "flag" }
 
     // the answer to -h and -help where neither is defined
     pub fn ErrHelp() (error) pure { host expr "flag.ErrHelp" import "flag" }
@@ -119,8 +119,8 @@ module go/flag {
     // "Visit visits the command-line flags in lexicographical order, calling fn for each. It visits only those flags that
     // have been set"; VisitAll every one
     pub set Visitor = fn(x ∈ Flag) () ordered
-    pub fn Visit(f ∈ Visitor) (Any) { host stmt "flag.Visit(${f})" import "flag" }
-    pub fn VisitAll(f ∈ Visitor) (Any) { host stmt "flag.VisitAll(${f})" import "flag" }
+    pub fn Visit(f ∈ Visitor) (Any) ensure f' ↦ _ { host stmt "flag.Visit(${f})" import "flag" }
+    pub fn VisitAll(f ∈ Visitor) (Any) ensure f' ↦ _ { host stmt "flag.VisitAll(${f})" import "flag" }
 
     // the package's own set, a constant, whose state is what changes; and a new one, empty: the name is what its usage says first
     pub fn CommandLine() (FlagSet) pure { host expr "flag.CommandLine" import "flag" }
@@ -144,10 +144,10 @@ module go/flag {
     // A SET OF ITS OWN: the package's functions are these, of CommandLine
     module FlagSet {
         use result
-        pub fn Func(self ∈ FlagSet, name ∈ bytestring, usage ∈ bytestring, f ∈ FlagFunc kept) () {
+        pub fn Func(self ∈ FlagSet, name ∈ bytestring, usage ∈ bytestring, f ∈ FlagFunc) () {
             host stmt "${self}.Func(${name}, ${usage}, ${f})" import "flag"
         }
-        pub fn BoolFunc(self ∈ FlagSet, name ∈ bytestring, usage ∈ bytestring, f ∈ FlagFunc kept) () {
+        pub fn BoolFunc(self ∈ FlagSet, name ∈ bytestring, usage ∈ bytestring, f ∈ FlagFunc) () {
             host stmt "${self}.BoolFunc(${name}, ${usage}, ${f})" import "flag"
         }
         pub fn Bool(self ∈ FlagSet, name ∈ bytestring, value ∈ Bool, usage ∈ bytestring) (BoolPtr) {
@@ -190,8 +190,8 @@ module go/flag {
             host expr "${self}.Set(${name}, ${value})" import "flag"
         }
         pub fn Lookup(self ∈ FlagSet, name ∈ bytestring) (Option(Flag)) pure { host expr "${self}.Lookup(${name})" import "flag" }
-        pub fn Visit(self ∈ FlagSet, f ∈ Visitor) (Any) { host stmt "${self}.Visit(${f})" import "flag" }
-        pub fn VisitAll(self ∈ FlagSet, f ∈ Visitor) (Any) { host stmt "${self}.VisitAll(${f})" import "flag" }
+        pub fn Visit(self ∈ FlagSet, f ∈ Visitor) (Any) ensure f' ↦ _ { host stmt "${self}.Visit(${f})" import "flag" }
+        pub fn VisitAll(self ∈ FlagSet, f ∈ Visitor) (Any) ensure f' ↦ _ { host stmt "${self}.VisitAll(${f})" import "flag" }
 
         // the set's name and what a failure does, which Init writes, and where messages go, which SetOutput writes
         pub fn Init(self ∈ FlagSet, name ∈ bytestring, errorHandling ∈ 0..2) (FlagSet) {

@@ -6,7 +6,7 @@ fn spin(n ∈ Int) (r ∈ Int) ensure n < r - 1000 && r <= 100 {
     }
 }
 
-lemma negative(n ∈ Int) ensure n < 0 {
+fn negative(n ∈ Int) () ensure n < 0 {
     x = spin(n)
     assert x <= 100 && n < x - 1000
 }

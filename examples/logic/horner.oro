@@ -6,12 +6,12 @@
 // each term and no power. What it keeps as i falls is that what is done and what is left make the whole: r·xⁱ + poly(t, x, i) = poly(t, x, m).
 use io
 
-spec pow(x ∈ Int, n ∈ Nat) (Int) { if n == 0 { 1 } else { pow(x, n - 1) * x } }
+fn pow(x ∈ Int, n ∈ Nat) (Int) { if n == 0 { 1 } else { pow(x, n - 1) * x } }
 
-spec poly(t ∈ Array(Int), x ∈ Int, n ∈ Nat) (Int) { if n == 0 { 0 } else { poly(t, x, n - 1) + t[n - 1] * pow(x, n - 1) } }
+fn poly(t ∈ Array(Int), x ∈ Int, n ∈ Nat) (Int) { if n == 0 { 0 } else { poly(t, x, n - 1) + t[n - 1] * pow(x, n - 1) } }
 
 // a power of a sum is the powers' product
-lemma powers(x ∈ Int, a ∈ Nat, b ∈ Nat) ensure pow(x, a + b) == pow(x, a) * pow(x, b) {
+fn powers(x ∈ Int, a ∈ Nat, b ∈ Nat) () ensure pow(x, a + b) == pow(x, a) * pow(x, b) {
     if b > 0 { assert powers(x, a, b - 1) }
 }
 

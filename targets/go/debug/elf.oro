@@ -777,7 +777,6 @@ module go/debug/elf {
         pub fn Filesz(self ∈ `go/debug/elf`.Prog) (0..2^64-1) pure { host expr "${self}.Filesz" }
         pub fn Memsz(self ∈ `go/debug/elf`.Prog) (0..2^64-1) pure { host expr "${self}.Memsz" }
         pub fn Align(self ∈ `go/debug/elf`.Prog) (0..2^64-1) pure { host expr "${self}.Align" }
-        include `go/io/ReaderAt`
         pub fn ReaderAt(self ∈ `go/debug/elf`.Prog) (`go/io`.ReaderAt) pure { host expr "${self}.ReaderAt" }
         pub fn Open(self ∈ `go/debug/elf`.Prog) (r ∈ `go/io`.ReadSeeker) ensure r ↦ _ { host expr "${self}.Open()" import "debug/elf" }
     }

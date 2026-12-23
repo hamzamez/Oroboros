@@ -99,7 +99,7 @@ func (e *ev) bodyDeeds(c clo, seen map[string]bool) (did deeds) {
 							}
 						}
 					}
-					if !seen[g.Name] {
+					if !seen[g.Name] && !PlantDeedsOfItsOwn {
 						seen[g.Name] = true
 						of := e.bodyDeeds(f, seen)
 						with(deeds{runs: of.runs, reads: of.reads})
@@ -111,6 +111,9 @@ func (e *ev) bodyDeeds(c clo, seen map[string]bool) (did deeds) {
 	})
 	return did
 }
+
+// PlantDeedsOfItsOwn reads what a definition does off its own text, a definition it calls doing nothing (TestATreesEffectIsNoLessThanItsCodes).
+var PlantDeedsOfItsOwn bool
 
 // PlantLentUnwritten reads a place lent to a definition as left alone by it (TestARulesEffectHappensOnce).
 var PlantLentUnwritten bool
@@ -194,8 +197,6 @@ func walkExp(x Exp, d int, f func(Exp, int) bool) {
 	case Segment:
 		all(d, t.B, t.Lo, t.Hi)
 	case Spread:
-		all(d, t.X)
-	case Owned:
 		all(d, t.X)
 	}
 }

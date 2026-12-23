@@ -27,7 +27,7 @@ n = 2^16
 // is refused until it says what a source element is. A byte times a byte is under
 // 65536, which is what makes the store provable and what earns `w` a narrow
 // element type on the hosts that have one.
-fn mac(w linear, a, b) {
+fn mac(w inout, a, b) {
     loop i = 0 { i >= n -> (); else -> { w[i] := a[i] * b[i]; again(i + 1) } }
 }
 
@@ -49,8 +49,8 @@ fn mac(w linear, a, b) {
 // because the element inference could not see through a product at all; then
 // freq-2026-09-08 taught it arithmetic and the fresh side narrowed on its own
 // again. The declaration follows the inference rather than fighting it.
-export fn mac_into(w ∈ Array(0..65535) linear, a ∈ Array(0..255),
-    b ∈ Array(0..255)) (w' ∈ Array(0..65535) linear)
+export fn mac_into(w ∈ Array(0..65535) inout, a ∈ Array(0..255),
+    b ∈ Array(0..255)) (w' ∈ Array(0..65535) inout)
     where (2^16) <= len(w) && (2^16) <= len(a) && (2^16) <= len(b) { mac(w, a, b) }
 
 // The same body, allocating its own workspace every call — what an exported

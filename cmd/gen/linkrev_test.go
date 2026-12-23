@@ -11,8 +11,8 @@ import (
 // A LIST IS REVERSED IN PLACE (reversal-2026-12-22): one step of examples/logic/linkrev.oro, which the emission step proves whole. A ∀ over next[at(j)] and at(j − 1) is asked at the j that solves an application's argument, and what an instance makes is a generation later than what asked for it.
 func TestAListIsReversedInPlace(t *testing.T) {
 	// one step of it, small enough to fail soon
-	const step = `spec at(next ∈ Array(0..8), h ∈ 0..8, k ∈ Nat) (Int) { if k == 0 { h } else { if at(next, h, k - 1) == 8 { 8 } else { next[at(next, h, k - 1)] } } }
-fn step(a ∈ Array(0..8), next ∈ Array(0..8) linear, h ∈ 0..8, m ∈ 0..8, n ∈ 0..7, p ∈ 0..7, r ∈ 0..8) ()
+	const step = `fn at(next ∈ Array(0..8), h ∈ 0..8, k ∈ Nat) (Int) { if k == 0 { h } else { if at(next, h, k - 1) == 8 { 8 } else { next[at(next, h, k - 1)] } } }
+fn step(a ∈ Array(0..8), next ∈ Array(0..8) inout, h ∈ 0..8, m ∈ 0..8, n ∈ 0..7, p ∈ 0..7, r ∈ 0..8) ()
         where len(a) == 8 && len(next) == 8 && n < m && p == at(a, h, n) && (∀ k ∈ 0..m-1 : at(a, h, k) != 8) &&
               (∀ i ∈ 0..m-1 : ∀ j ∈ 0..m-1 : i < j ⇒ at(a, h, i) != at(a, h, j)) &&
               (n > 0 ⇒ r == at(a, h, n - 1)) && (∀ j ∈ n..m-1 : next[at(a, h, j)] == a[at(a, h, j)]) && (∀ j ∈ 1..n-1 : next[at(a, h, j)] == at(a, h, j - 1))

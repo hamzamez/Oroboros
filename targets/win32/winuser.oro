@@ -37,7 +37,7 @@ module windows/winuser {
     // Windows called the procedure with, so what m's page says l is the address of is
     // lent until the procedure returns. A symbol of the logic: only Windows gives it,
     // and a reader of what is lent asks for it, and for its own message's number.
-    pub spec message(m ∈ minwindef.UINT, w ∈ minwindef.WPARAM, l ∈ minwindef.LPARAM) (Bool)
+    pub fn message(m ∈ minwindef.UINT, w ∈ minwindef.WPARAM, l ∈ minwindef.LPARAM) (Bool)
     pub set WNDPROC = fn(h ∈ windef.HWND, m ∈ minwindef.UINT, w ∈ minwindef.WPARAM, l ∈ minwindef.LPARAM) (r ∈ minwindef.LRESULT) where message(m, w, l)
     repr WNDPROC c(h, m, w, l) stdcall
 
@@ -54,7 +54,7 @@ module windows/winuser {
     // back as the callback's second parameter.
     pub set WNDENUMPROC = fn(h ∈ windef.HWND) (r ∈ minwindef.BOOL) ordered
     repr WNDENUMPROC c(h, ctx) stdcall
-    pub fn EnumWindows(f ∈ WNDENUMPROC) (r ∈ minwindef.BOOL) { host expr call EnumWindows(f, ctx(f)) stdcall lib "user32" }
+    pub fn EnumWindows(f ∈ WNDENUMPROC) (r ∈ minwindef.BOOL) ensure f' ↦ _ { host expr call EnumWindows(f, ctx(f)) stdcall lib "user32" }
     // BOOL IsWindowVisible(HWND hWnd): nonzero where the window has WS_VISIBLE
     // and each of its parents has; another program may change it, so not pure.
     pub fn IsWindowVisible(w ∈ windef.HWND) (r ∈ minwindef.BOOL) { host expr call IsWindowVisible stdcall lib "user32" }
@@ -118,7 +118,7 @@ module windows/winuser {
     // b[r] is it. On failure r is 0 and the page says nothing of b, so the NUL
     // is promised only for r > 0. The buffer is lent and written in place, so
     // b' in the `ensure` is its state after the call, b what it was (ADR 0070).
-    pub fn GetWindowTextA(w ∈ windef.HWND, b ∈ Array(0..255) linear) (r ∈ minwindef.INT)
+    pub fn GetWindowTextA(w ∈ windef.HWND, b ∈ Array(0..255) inout) (r ∈ minwindef.INT)
         where len(b) >= 1 && len(b) <= 2^31-1
         ensure 0 <= r && r <= len(b) - 1 && (∀ i ∈ 0..r-1 : b'[i] != 0) && (r > 0 ⇒ b'[r] == 0)
     {
@@ -138,7 +138,7 @@ module windows/winuser {
     // as the bytes promise, so no template a program writes reaches it; windows/dialog's `box` encodes one from a DIALOG.
     pub set DLGPROC = fn(h ∈ windef.HWND, m ∈ minwindef.UINT, w ∈ minwindef.WPARAM, l ∈ minwindef.LPARAM) (r ∈ basetsd.INT_PTR) where message(m, w, l) ordered
     repr DLGPROC c(h, m, w, l) stdcall
-    fn DialogBoxIndirectParamA(i ∈ Option(minwindef.HINSTANCE), t ∈ Array(0..255), w ∈ Option(windef.HWND), f ∈ DLGPROC, lp ∈ minwindef.LPARAM) (r ∈ basetsd.INT_PTR) ensure t' == t && t' ↦ _ {
+    fn DialogBoxIndirectParamA(i ∈ Option(minwindef.HINSTANCE), t ∈ Array(0..255), w ∈ Option(windef.HWND), f ∈ DLGPROC, lp ∈ minwindef.LPARAM) (r ∈ basetsd.INT_PTR) ensure f' ↦ _ && t' == t && t' ↦ _ {
         host expr call DialogBoxIndirectParamA stdcall lib "user32"
     }
 
@@ -150,7 +150,7 @@ module windows/winuser {
     pub fn DefWindowProcA(w ∈ windef.HWND, m ∈ minwindef.UINT, wp ∈ minwindef.WPARAM, lp ∈ minwindef.LPARAM) (r ∈ minwindef.LRESULT) where message(m, wp, lp) { host expr call DefWindowProcA stdcall lib "user32" }
     // THE READS OF WHAT A MESSAGE LENDS (ADR 0200), each a copy, the page its claim.
     // code(m, w, l) is the code in the notification the message carries.
-    pub spec code(m ∈ minwindef.UINT, w ∈ minwindef.WPARAM, l ∈ minwindef.LPARAM) (minwindef.UINT)
+    pub fn code(m ∈ minwindef.UINT, w ∈ minwindef.WPARAM, l ∈ minwindef.LPARAM) (minwindef.UINT)
     // typedef struct tagNMHDR { HWND hwndFrom; UINT_PTR idFrom; UINT code; } NMHDR
     pub set NMHDR = record { hwndFrom ∈ Option(windef.HWND), idFrom ∈ basetsd.UINT_PTR, code ∈ minwindef.UINT }
     repr NMHDR c(hwndFrom, idFrom, code)
@@ -235,7 +235,7 @@ module windows/winuser {
     // What it answers is a message Windows queued, which the two below ask for: a program's
     // own would hand a procedure an lParam that is no memory (ADR 0200). Queued and no
     // more, since what a message lends it lends to the procedure it is sent to.
-    pub spec queued(m ∈ minwindef.UINT, w ∈ minwindef.WPARAM, l ∈ minwindef.LPARAM) (Bool)
+    pub fn queued(m ∈ minwindef.UINT, w ∈ minwindef.WPARAM, l ∈ minwindef.LPARAM) (Bool)
     pub fn GetMessageA(w ∈ Option(windef.HWND), lo ∈ minwindef.UINT, hi ∈ minwindef.UINT) (msg ∈ MSG, r ∈ minwindef.BOOL)
             ensure queued(msg.message, msg.wParam, msg.lParam) { host expr call GetMessageA(&msg, w, lo, hi) stdcall lib "user32" }
     // BOOL TranslateMessage(_In_ CONST MSG *lpMsg) and LRESULT

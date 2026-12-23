@@ -8,7 +8,7 @@ import (
 	"github.com/hamzamez/oroboros/core"
 )
 
-// COMPANIONS, `include`, AND WHY AN EDGE IS DERIVED RATHER THAN DECLARED
+// COMPANIONS, AND WHAT AN AXIOM GIVES ONE
 // (spec/theories.md §3.3, §6.1, §6.2).
 //
 // A TYPE'S COMPANION is the child module sharing its name: the operations on
@@ -18,17 +18,12 @@ import (
 // unreachable, so the acceptance program's dump was missing exactly what `Close`
 // would write (hex-2026-09-14 §6).
 //
-// `include` IS THEORY INCLUSION between companions. `io.WriteCloser` is DEFINED
-// as `interface { Writer; Closer }`, so its companion includes theirs, and every
-// declaration of the included companion becomes one of the includer's with its
-// receiver retyped.
-//
-// AND THEN THE SUBTYPING IS A THEOREM, not a claim. `T ≤ I` iff
-// `methods(I) ⊆ methods(T)` — the powerset lattice under reverse inclusion,
-// Cardelli's record subtyping with method sets (interfaces.md §2) — and an
-// inclusion is exactly that containment. So the edge is DERIVED from the
-// declarations, where `(implements io-WriteCloser io-Writer)` had been written by
-// hand beside them.
+// `axiom T ⊆ I` GIVES T's COMPANION I's NAMES (ADR 0268 item 4). Each element of
+// `io.WriteCloser` is a `Writer` and a `Closer`, so what may be asked of either
+// may be asked of it: every declaration of I's companion is one of T's with its
+// receiver retyped, the inclusion's Reynolds coercion. That the axiom is true is
+// the host's to say, and is checked against it: `T ≤ I` iff `methods(I) ⊆
+// methods(T)` (interfaces.md §2; gauntlet/stdlib).
 
 // companionOf is the module that holds a type's operations: `go/io.Writer` has
 // companion `go/io/Writer`. The last `.` separates a module path from a member,
@@ -50,62 +45,51 @@ func typeOfCompanion(mod string) (string, bool) {
 	return mod[:i] + "." + mod[i+1:], true
 }
 
-// expandCompanions resolves every `include` and derives the subtyping edges it
-// entails. It runs once on the merged target, because an included companion may
+// expandCompanions gives each companion the names its axioms entail. It runs once
+// on the merged target, because the other set's companion may
 // be declared in another file or another layer — the same reason `addCore` runs
 // at the end (layers-2026-09-07).
 func (tg *Target) expandCompanions() error {
-	if len(tg.Includes) == 0 {
+	if len(tg.Implements) == 0 || PlantAxiomGivesNoNames {
 		return nil
 	}
-	mods := make([]string, 0, len(tg.Includes))
-	for m := range tg.Includes {
-		mods = append(mods, m)
+	subs := make([]string, 0, len(tg.Implements))
+	for s := range tg.Implements {
+		subs = append(subs, s)
 	}
-	sort.Strings(mods) // a total order: the emitter is a function of its input
-	// each module's names, walked once and kept as names are added: a companion is whole before one that includes it reads it
+	sort.Strings(subs) // a total order: the emitter is a function of its input
+	// each module's names, walked once and kept as names are added: a companion is whole before one below it reads it
 	under := namesByModule(tg)
-	done := map[string]bool{}
-	var expand func(mod string, path []string) error
-	expand = func(mod string, path []string) error {
-		if done[mod] {
-			return nil
+	const open, done = 1, 2
+	state := map[string]int{}
+	var expand func(ty string)
+	expand = func(ty string) {
+		mod, ok := companionOf(ty)
+		if !ok || state[ty] != 0 { // two sets each in the other are one set, and each gives the other what it has when it is read
+			return
 		}
-		for _, p := range path {
-			if p == mod {
-				return fmt.Errorf("companion %s includes itself, through %s; the declarations of a "+
-					"program admit a well-founded order (theories.md §1.3)", mod, strings.Join(path, " → "))
-			}
+		state[ty] = open
+		ups := append([]string(nil), tg.Implements[ty]...)
+		sort.Strings(ups)
+		for _, up := range ups {
+			expand(up)
 		}
-		ty, ok := typeOfCompanion(mod)
-		if !ok || tg.Types[ty] == "" {
-			return fmt.Errorf("`include …` in module %s, which is not a companion: it names no type %s "+
-				"declared by its parent (theories.md §3.3)", mod, ty)
-		}
-		for _, inc := range tg.Includes[mod] {
-			incTy, ok := typeOfCompanion(inc)
-			if !ok || tg.Types[incTy] == "" {
-				return fmt.Errorf("%s includes %s, which is not a companion: no type %s is declared",
-					mod, inc, incTy)
+		for _, up := range ups {
+			inc, ok := companionOf(up)
+			if !ok || up == ty {
+				continue
 			}
-			if err := expand(inc, append(path, mod)); err != nil {
-				return err
-			}
-			// THE DECLARATIONS, with the receiver retyped. A method of `Writer`
-			// applies to a `WriteCloser` because a WriteCloser IS one, and the
-			// host's own call syntax is the template either way.
 			sort.Strings(under[inc])
 			for _, name := range under[inc] {
-				local := name[len(inc)+1:]
-				into := mod + "." + local
+				into := mod + "." + name[len(inc)+1:]
 				if _, have := tg.Prims.Get(into); have {
-					continue // the includer's own declaration wins: override, not glue
+					continue // its own declaration wins, and of two above it either is true of it
 				}
 				p := tg.Prims.At(name)
 				p.Name = into
 				p.Args = append([]string(nil), p.Args...)
 				for i, a := range p.Args {
-					if a == incTy {
+					if a == up {
 						p.Args[i] = ty
 					}
 				}
@@ -113,24 +97,17 @@ func (tg *Target) expandCompanions() error {
 				tg.Names = append(tg.Names, into)
 				under[mod] = append(under[mod], into)
 			}
-			// AND THE EDGE, derived: methods(I) ⊆ methods(T) is what `T ≤ I` says.
-			if tg.Implements == nil {
-				tg.Implements = map[string][]string{}
-			}
-			if !contains(tg.Implements[ty], incTy) {
-				tg.Implements[ty] = append(tg.Implements[ty], incTy)
-			}
 		}
-		done[mod] = true
-		return nil
+		state[ty] = done
 	}
-	for _, m := range mods {
-		if err := expand(m, nil); err != nil {
-			return err
-		}
+	for _, s := range subs {
+		expand(s)
 	}
 	return nil
 }
+
+// PlantAxiomGivesNoNames leaves a companion with its own names alone (TestAnAxiomGivesACompanionsNames).
+var PlantAxiomGivesNoNames bool
 
 // namesByModule is namesUnder of every module, in one pass over the target's names: a check that asks an interface's for each edge scanned
 // every name for each, a fifth of a small Go compile's load (timing-2026-12-12). Read while no name is added.
@@ -190,9 +167,7 @@ func (tg *Target) checkViews() error {
 					got, have = tg.Prims.Get(RawName(subComp + "." + local))
 				}
 				if !have {
-					return fmt.Errorf("`axiom %s ⊆ %s` is false: %s declares %s and %s does not "+
-						"(theories.md §6.1). An edge is a view, and a view is checked",
-						core.ShowSet(sub), core.ShowSet(iface), core.ShowSet(iface), core.ShowName(local), core.ShowSet(sub))
+					continue // PlantAxiomGivesNoNames alone leaves one out
 				}
 				want, ok := tg.Prims.Get(m)
 				if !ok {

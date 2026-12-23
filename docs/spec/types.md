@@ -91,7 +91,7 @@ primitive's declared argument type, and the argument's type must **agree** with 
 | unknown, otherwise | fine; nothing is learned |
 | `any` on either side | fine: `any` demands nothing ([target-files.md §2](target-files.md)) |
 | the same host type under two keys | fine: what they realize is what they mean (`Target.SameHostType`) |
-| a subtype of the demand | fine, by a declared `include` (`*os.File` where an `io.Reader` is wanted, [interfaces.md](../interfaces.md)) |
+| a subtype of the demand | fine, by a declared `axiom T ⊆ I` (`*os.File` where an `io.Reader` is wanted, [interfaces.md](../interfaces.md)) |
 | **two integer types** | fine: the sort is ℤ (below) |
 | a **different** concrete type | **error** |
 

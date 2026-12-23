@@ -27,7 +27,7 @@ fn far(x ∈ Print, y ∈ Print) (r ∈ 0..64) ensure r == hamming.apart(64, x, 
 }
 
 // what is further from p than x is by more than k is not within k of x
-lemma beyond(n ∈ Nat, j ∈ Nat, t ∈ Array(Print), p ∈ Print, x ∈ Print, k ∈ Nat)
+fn beyond(n ∈ Nat, j ∈ Nat, t ∈ Array(Print), p ∈ Print, x ∈ Print, k ∈ Nat) ()
     where n <= len(t) && (∀ q ∈ j..n - 1 : hamming.apart(64, p, t[q]) - hamming.apart(64, p, x) > k)
     ensure ∀ q ∈ j..n - 1 : hamming.apart(64, x, t[q]) > k
 {

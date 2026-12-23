@@ -149,7 +149,7 @@ fn with_one(t ∈ Tally, r ∈ Request) (Tally) { record { count : plus(t.count,
 fn of(m ∈ Map(String, Tally), k) { case m[k] { 'some(t) -> t; 'none -> nothing } }
 
 // one request more at k, or at `(others)` where the map has no room for another
-fn tally(m ∈ Map(String, Tally) linear, k ∈ String, r ∈ Request) {
+fn tally(m ∈ Map(String, Tally) inout, k ∈ String, r ∈ Request) {
     at = case m[k] { 'some(t) -> k; 'none -> if len(m) < most - 1 { k } else { "(others)" } }
     if len(m) < most { m[at] := with_one(of(m, at), r) }
 }

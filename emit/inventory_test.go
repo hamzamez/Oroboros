@@ -181,7 +181,7 @@ func codeWords(t *testing.T) map[string]bool {
 		w[k] = true
 	}
 	// An injected name is a word; its KIND (`table-set`, `map-keys`, `ascribe`) is
-	// not, since parseStructural refuses every kind but structuralKinds.
+	// not, but structuralKinds' are.
 	for _, p := range coreStructural {
 		w[p.Name] = true
 	}

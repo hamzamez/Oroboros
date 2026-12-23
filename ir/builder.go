@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 
 	"github.com/hamzamez/oroboros/core"
 	"github.com/hamzamez/oroboros/emit"
@@ -123,6 +124,13 @@ func (b *Builder) Finish(name string, params []V, body *Region) (f *Func, err er
 		}
 		if n > 0 && len(f.Results) == 0 && yieldArity(f.Body) < 0 {
 			f.Results = append([]string(nil), declared...)
+		}
+		if n > 0 && len(f.Results) == 0 {
+			var sets []string
+			for _, d := range declared {
+				sets = append(sets, core.ShowSet(d))
+			}
+			return nil, fmt.Errorf("%s: its header says it answers %s, and its body answers nothing, ()", name, strings.Join(sets, " × "))
 		}
 		if n > 0 && n != len(f.Results) {
 			return nil, fmt.Errorf("%s: declares %d result(s) and does not produce them: the body yields %d", name, n, len(f.Results))

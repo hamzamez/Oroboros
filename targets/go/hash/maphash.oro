@@ -34,7 +34,7 @@ module go/hash/maphash {
         }
         pub fn WriteByte(self ∈ `go/hash/maphash`.Hash, b ∈ 0..255) (result.Result((), error)) { host expr "${self}.WriteByte(uint8(${b}))" import "hash/maphash" }
         pub fn Sum64(self ∈ `go/hash/maphash`.Hash) (0..2^64-1) { host expr "${self}.Sum64()" import "hash/maphash" }
-        pub fn Sum(self ∈ `go/hash/maphash`.Hash, b ∈ Array(0..255) linear) (b' ∈ Array(0..255) linear) ensure len(b') >= len(b) {
+        pub fn Sum(self ∈ `go/hash/maphash`.Hash, b ∈ Array(0..255) inout) (b' ∈ Array(0..255) inout) ensure len(b') >= len(b) {
             host expr "${self}.Sum(${b})" import "hash/maphash"
         }
         pub fn Seed(self ∈ `go/hash/maphash`.Hash) (Seed) { host expr "${self}.Seed()" import "hash/maphash" }

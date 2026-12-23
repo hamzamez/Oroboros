@@ -43,10 +43,10 @@ module go/crypto/cipher {
     pub set BlockMode = host "cipher.BlockMode"
 
     // the facts only the host gives (ADR 0200): a block's size, an AEAD's nonce length and its overhead
-    pub spec blocks(b ∈ Block) (1..2^63-1)
-    pub spec nonces(a ∈ AEAD) (0..2^63-1)
-    pub spec overhead(a ∈ AEAD) (0..2^63-1)
-    pub spec modes(m ∈ BlockMode) (1..2^63-1)
+    pub fn blocks(b ∈ Block) (1..2^63-1)
+    pub fn nonces(a ∈ AEAD) (0..2^63-1)
+    pub fn overhead(a ∈ AEAD) (0..2^63-1)
+    pub fn modes(m ∈ BlockMode) (1..2^63-1)
 
     pub fn NewGCM(b ∈ Block) (result.Result(AEAD, error)) pure {
         host expr "cipher.NewGCM(${b})" import "crypto/cipher"
@@ -89,18 +89,18 @@ module go/crypto/cipher {
     }
     module BlockMode {
         pub fn BlockSize(self ∈ BlockMode) (r ∈ 1..2^63-1) pure ensure r == `go/crypto/cipher`.modes(self) { host expr "${self}.BlockSize()" }
-        pub fn CryptBlocks(self ∈ BlockMode, dst ∈ Array(0..255) linear, src ∈ Array(0..255)) ()
+        pub fn CryptBlocks(self ∈ BlockMode, dst ∈ Array(0..255) inout, src ∈ Array(0..255)) ()
                 where len(src) % `go/crypto/cipher`.modes(self) == 0 && len(dst) >= len(src) ensure src' == src && src' ↦ _ {
             host stmt "${self}.CryptBlocks(${dst}, ${src})"
         }
     }
     module Block {
         pub fn BlockSize(self ∈ Block) (r ∈ 1..2^63-1) pure ensure r == `go/crypto/cipher`.blocks(self) { host expr "${self}.BlockSize()" }
-        pub fn Encrypt(self ∈ Block, dst ∈ Array(0..255) linear, src ∈ Array(0..255)) ()
+        pub fn Encrypt(self ∈ Block, dst ∈ Array(0..255) inout, src ∈ Array(0..255)) ()
                 where len(dst) >= `go/crypto/cipher`.blocks(self) && len(src) >= `go/crypto/cipher`.blocks(self) ensure src' == src && src' ↦ _ {
             host stmt "${self}.Encrypt(${dst}, ${src})"
         }
-        pub fn Decrypt(self ∈ Block, dst ∈ Array(0..255) linear, src ∈ Array(0..255)) ()
+        pub fn Decrypt(self ∈ Block, dst ∈ Array(0..255) inout, src ∈ Array(0..255)) ()
                 where len(dst) >= `go/crypto/cipher`.blocks(self) && len(src) >= `go/crypto/cipher`.blocks(self) ensure src' == src && src' ↦ _ {
             host stmt "${self}.Decrypt(${dst}, ${src})"
         }
@@ -111,29 +111,29 @@ module go/crypto/cipher {
         pub fn Overhead(self ∈ AEAD) (r ∈ 0..2^63-1) pure ensure r == `go/crypto/cipher`.overhead(self) { host expr "${self}.Overhead()" }
         // APPEND AND RETURN, as hash's Sum: dst' = dst ++ Seal_k(v, p, a); Open appends p on success and answers nil, an
         // empty table, on failure, so its dst' has no length claim
-        pub fn Seal(self ∈ AEAD, dst ∈ Array(0..255) linear, nonce ∈ Array(0..255), plaintext ∈ Array(0..255),
-                ad ∈ Array(0..255)) (dst' ∈ Array(0..255) linear)
+        pub fn Seal(self ∈ AEAD, dst ∈ Array(0..255) inout, nonce ∈ Array(0..255), plaintext ∈ Array(0..255),
+                ad ∈ Array(0..255)) (dst' ∈ Array(0..255) inout)
                 where len(nonce) == `go/crypto/cipher`.nonces(self)
                 ensure len(dst') == len(dst) + len(plaintext) + `go/crypto/cipher`.overhead(self) && nonce' == nonce &&
                     nonce' ↦ _ && plaintext' == plaintext && plaintext' ↦ _ && ad' == ad && ad' ↦ _ {
             host expr "${self}.Seal(${dst}, ${nonce}, ${plaintext}, ${ad})"
         }
-        pub fn Open(self ∈ AEAD, dst ∈ Array(0..255) linear, nonce ∈ Array(0..255), ciphertext ∈ Array(0..255),
-                ad ∈ Array(0..255)) (dst' ∈ Array(0..255) linear, r ∈ result.Result((), error))
+        pub fn Open(self ∈ AEAD, dst ∈ Array(0..255) inout, nonce ∈ Array(0..255), ciphertext ∈ Array(0..255),
+                ad ∈ Array(0..255)) (dst' ∈ Array(0..255) inout, r ∈ result.Result((), error))
                 where len(nonce) == `go/crypto/cipher`.nonces(self)
                 ensure nonce' == nonce && nonce' ↦ _ && ciphertext' == ciphertext && ciphertext' ↦ _ && ad' == ad && ad' ↦ _ {
             host expr "${self}.Open(${dst}, ${nonce}, ${ciphertext}, ${ad})"
         }
     }
     module Stream {
-        pub fn XORKeyStream(self ∈ Stream, dst ∈ Array(0..255) linear, src ∈ Array(0..255)) () where len(dst) >= len(src) ensure src' == src && src' ↦ _ {
+        pub fn XORKeyStream(self ∈ Stream, dst ∈ Array(0..255) inout, src ∈ Array(0..255)) () where len(dst) >= len(src) ensure src' == src && src' ↦ _ {
             host stmt "${self}.XORKeyStream(${dst}, ${src})"
         }
     }
     module StreamReader {
         use result
         pub fn new(r ∈ `go/io`.Reader, s ∈ Stream) (StreamReader) { host expr "(cipher.StreamReader{R: ${r}, S: ${s}})" import "crypto/cipher" }
-        pub fn Read(self ∈ StreamReader, p ∈ Array(0..255) linear) (n ∈ 0..2^63-1, r ∈ result.Result((), error)) ensure n <= len(p') && len(p') == len(p) {
+        pub fn Read(self ∈ StreamReader, p ∈ Array(0..255) inout) (n ∈ 0..2^63-1, r ∈ result.Result((), error)) ensure n <= len(p') && len(p') == len(p) {
             host expr "${self}.Read(${p})"
         }
     }

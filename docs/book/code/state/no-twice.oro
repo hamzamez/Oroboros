@@ -1,4 +1,4 @@
-fn mix(a ∈ Array(Int) linear, c ∈ Array(Int) linear) { 0 }
+fn mix(a ∈ Array(Int) inout, c ∈ Array(Int) inout) { 0 }
 
 export fn both(n ∈ 0..100) (Int) {
     var b := array { 0 : _ ∈ 0..n }

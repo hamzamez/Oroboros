@@ -55,7 +55,7 @@ module go/mime/multipart {
     }
     module Part {
         use result
-        pub fn Read(self ∈ Part, d ∈ Array(0..255) linear) (n ∈ 0..2^63-1, r ∈ result.Result((), error))
+        pub fn Read(self ∈ Part, d ∈ Array(0..255) inout) (n ∈ 0..2^63-1, r ∈ result.Result((), error))
                 ensure n <= len(d') && len(d') == len(d) {
             host expr "${self}.Read(${d})" import "mime/multipart"
         }
@@ -80,12 +80,6 @@ module go/mime/multipart {
         pub fn Size(self ∈ `go/mime/multipart`.FileHeader) (0..2^63-1) pure { host expr "${self}.Size" }
         // the file's bytes, from memory or from the temporary file
         pub fn Open(self ∈ `go/mime/multipart`.FileHeader) (result.Result(`go/mime/multipart`.File, error)) { host expr "${self}.Open()" }
-    }
-    module File {
-        include `go/io/Reader`
-        include `go/io/ReaderAt`
-        include `go/io/Seeker`
-        include `go/io/Closer`
     }
 }
 

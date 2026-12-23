@@ -62,26 +62,29 @@ func TestABackEdgeBuildReusesTheLoopsStorage(t *testing.T) {
 	}
 }
 
-// AND A LOOP WHOSE BUFFER IS READ SOMEWHERE ELSE KEEPS ITS ALLOCATION, which is
-// condition (3): the old buffer has to be dead after the back edge, and another
-// reader is the proof that it is not.
-func TestABufferReadElsewhereIsNotReused(t *testing.T) {
+// AND A LOOP WHOSE OLD BUFFER ANOTHER VARIABLE CARRIES KEEPS ITS ALLOCATION, which is condition (3): the old buffer has to be dead after the back edge. One read
+// before the back edge alone, `s + at(b, 1)`, is dead there, and alternates with the spare.
+func TestABufferCarriedElsewhereIsNotReused(t *testing.T) {
 	tg, err := emit.LoadTarget("../targets/go")
 	if err != nil {
 		t.Fatal(err)
 	}
-	src := `fn at(t, i) { if i < 0 { 0 } else if i >= len(t) { 0 } else { t[i] } }
+	src := func(vars, next string) string {
+		return `fn at(t, i) { if i < 0 { 0 } else if i >= len(t) { 0 } else { t[i] } }
+fn fresh() { var x := array { 0 : _ ∈ 0..7 }; x }
 export fn f(n ∈ 0..20) (Int) {
-    loop b = build(8, fn(x) { x }), s = 0, i = 0 {
+    loop b = fresh(), ` + vars + `s = 0, i = 0 {
         i >= n -> s
-        else -> again(build(8, fn(o) { store(o, 0, at(b, 0)) }), s + at(b, 1), i + 1)
+        else -> again({ var o := array { 0 : _ ∈ 0..7 }; o[0] := at(b, 0); o[1] := i; o }, ` + next + `, i + 1)
     }
 }
 `
-	code := emitGo(t, tg, src, "f")
-	if strings.Count(code, "make(") != 2 || strings.Contains(code, "clear(") {
-		t.Errorf("a buffer read outside its own back-edge argument was reused; "+
-			"its old contents are still needed:\n%s", code)
+	}
+	if code := emitGo(t, tg, src("p = fresh(), ", "b, s + at(p, 1)"), "f"); strings.Contains(code, "clear(") {
+		t.Errorf("a buffer another variable carries past the back edge was reused; its old contents are still needed:\n%s", code)
+	}
+	if code := emitGo(t, tg, src("", "s + at(b, 1)"), "f"); !strings.Contains(code, "clear(") {
+		t.Errorf("a buffer read before the back edge alone is dead after it, and its storage is the next round's:\n%s", code)
 	}
 }
 

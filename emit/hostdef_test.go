@@ -130,8 +130,8 @@ func TestHostDeclarationsAreDefinitions(t *testing.T) {
 func TestHostDeclarationShapes(t *testing.T) {
 	for _, src := range []string{
 		`fn Get(c ∈ Int inout) (()) { host stmt "get(${c})" }`,
-		`fn Fill(b ∈ Array(0..255) linear) (b' ∈ Array(0..255) linear) { host expr "fill(${b})" }`,
-		`fn Put(a ∈ Array(0..255) linear, b ∈ Int) (n ∈ Int) pure ensure len(a') == len(a) { host expr "put(${a}, ${b})" }`,
+		`fn Fill(b ∈ Array(0..255) inout) (b' ∈ Array(0..255) inout) { host expr "fill(${b})" }`,
+		`fn Put(a ∈ Array(0..255) inout, b ∈ Int) (n ∈ Int) pure ensure len(a') == len(a) { host expr "put(${a}, ${b})" }`,
 		`fn Now() (Int) { host expr "now()" }`,
 		`fn Two(x ∈ Int, y ∈ Int) (r ∈ Int) pure
     where x < y
@@ -191,20 +191,20 @@ func TestHostHeaderIsTheCallersView(t *testing.T) {
 		}
 		return p
 	}
-	put := read(`fn Put(a ∈ Array(0..255) linear, b ∈ Int) (n ∈ Int) ensure len(a') == len(a) { host expr "put(${a}, ${b})" }`)
+	put := read(`fn Put(a ∈ Array(0..255) inout, b ∈ Int) (n ∈ Int) ensure len(a') == len(a) { host expr "put(${a}, ${b})" }`)
 	if !reflect.DeepEqual(put.InPlace, []InPlace{{Result: 0, Arg: 0}}) || len(put.Results) != 2 {
 		t.Errorf("a write-borrow threads the buffer first and records it in place, got %v %v", put.Results, put.InPlace)
 	}
 	if hr := HostResults(put); len(hr) != 1 {
 		t.Errorf("the host's own results leave the in-place buffer out, got %v", hr)
 	}
-	fill := read(`fn Fill(b ∈ Array(0..255) linear, x ∈ Int) (b' ∈ Array(0..255) linear) { host expr "fill(${b}, ${x})" }`)
+	fill := read(`fn Fill(b ∈ Array(0..255) inout, x ∈ Int) (b' ∈ Array(0..255) inout) { host expr "fill(${b}, ${x})" }`)
 	if len(fill.InPlace) != 0 || len(HostResults(fill)) != 1 {
 		t.Errorf("a primed result is storage the host hands back, got %v %v", fill.Results, fill.InPlace)
 	}
 	for _, c := range []struct{ src, why string }{
-		{`fn Old(a ∈ Array(0..255) linear) (buffer(0..255) × Int) { host expr "old(${a})" }`, "caller's view"},
-		{`fn Odd(a ∈ Array(0..255) linear, q ∈ Int) (q' ∈ Array(0..255) linear) { host expr "odd(${a}, ${q})" }`, "linear"},
+		{`fn Old(a ∈ Array(0..255) inout) (buffer(0..255) × Int) { host expr "old(${a})" }`, "caller's view"},
+		{`fn Odd(a ∈ Array(0..255) inout, q ∈ Int) (q' ∈ Array(0..255) inout) { host expr "odd(${a}, ${q})" }`, "linear"},
 	} {
 		ts, err := core.ReadAll(c.src)
 		if err == nil {

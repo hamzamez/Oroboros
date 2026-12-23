@@ -13,7 +13,7 @@ import (
 // refused (Collisions).
 
 // reserved are the words J reserves (spec/j.md §1.4): never an identifier.
-var reserved = map[string]bool{"fn": true, "spec": true, "lemma": true, "set": true, "array": true,
+var reserved = map[string]bool{"fn": true, "set": true, "array": true,
 	"map": true, "var": true, "loop": true, "again": true, "case": true, "if": true, "else": true,
 	"try": true, "expect": true, "assert": true, "use": true, "module": true, "provides": true,
 	"pub": true, "private": true, "export": true, "axiom": true, "true": true, "false": true}

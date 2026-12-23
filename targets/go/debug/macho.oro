@@ -388,7 +388,6 @@ module go/debug/macho {
         pub fn Nreloc(self ∈ `go/debug/macho`.Section) (0..2^32-1) pure { host expr "${self}.Nreloc" }
         pub fn Flags(self ∈ `go/debug/macho`.Section) (0..2^32-1) pure { host expr "${self}.Flags" }
         pub fn Relocs(self ∈ `go/debug/macho`.Section) (Array(`go/debug/macho`.Reloc)) pure { host expr "${self}.Relocs" }
-        include `go/io/ReaderAt`
         pub fn ReaderAt(self ∈ `go/debug/macho`.Section) (`go/io`.ReaderAt) pure { host expr "${self}.ReaderAt" }
         pub fn Data(self ∈ `go/debug/macho`.Section) (r ∈ result.Result(Array(0..255), error)) ensure r ↦ _ { host expr "${self}.Data()" import "debug/macho" }
         pub fn Open(self ∈ `go/debug/macho`.Section) (r ∈ `go/io`.ReadSeeker) ensure r ↦ _ { host expr "${self}.Open()" import "debug/macho" }
@@ -448,7 +447,6 @@ module go/debug/macho {
         pub fn Prot(self ∈ `go/debug/macho`.Segment) (0..2^32-1) pure { host expr "${self}.Prot" }
         pub fn Nsect(self ∈ `go/debug/macho`.Segment) (0..2^32-1) pure { host expr "${self}.Nsect" }
         pub fn Flag(self ∈ `go/debug/macho`.Segment) (0..2^32-1) pure { host expr "${self}.Flag" }
-        include `go/io/ReaderAt`
         pub fn ReaderAt(self ∈ `go/debug/macho`.Segment) (`go/io`.ReaderAt) pure { host expr "${self}.ReaderAt" }
         pub fn Data(self ∈ `go/debug/macho`.Segment) (r ∈ result.Result(Array(0..255), error)) ensure r ↦ _ { host expr "${self}.Data()" import "debug/macho" }
         pub fn Open(self ∈ `go/debug/macho`.Segment) (r ∈ `go/io`.ReadSeeker) ensure r ↦ _ { host expr "${self}.Open()" import "debug/macho" }

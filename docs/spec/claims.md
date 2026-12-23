@@ -118,7 +118,7 @@ follows from it is proven. It can be computed where each quantifier is over `lo.
 | `t[n]`, n not proven inside t | n compared with t's length |
 | `assert 1 == 2` | refused, as without |
 | `∀ k ∈ Int : …`, not proven | refused: *"it is of every integer, or of a set without end"* |
-| a claim of a `spec`, not proven | refused: *"it speaks of sum, a function of the logic"* |
+| a claim of a function of the logic, not proven | refused: *"it speaks of sum, a function of the logic"* |
 
 ## 5. Two lemmas the rules rest on
 
@@ -149,15 +149,15 @@ Each answer is the compiler's, asked 2026-12-12.
 | an exported definition's parameter with no set | *"a compiled entry point is called from outside the program, which cannot see what is asked of it"* |
 | `∃ k ∈ 0..len(t)-1 : t[k] == t[k]` of any table | refused: an empty table has no element |
 
-## 7. Induction: `spec` and `lemma`
+## 7. Induction: a function that calls itself, and a proof that does
 
-A fact about every length is shown by induction, and the logic has two definitions for it
-([ADR 0230](../decisions/0230-a-spec-is-a-symbol-with-its-equation-and-a-lemma-a-definition-never-run.md)).
+A fact about every length is shown by induction, and it takes two definitions, each `fn`
+([ADR 0268](../decisions/0268-a-proof-is-a-function-and-what-is-unsaid-of-a-function-is-the-top.md), [ADR 0230](../decisions/0230-a-spec-is-a-symbol-with-its-equation-and-a-lemma-a-definition-never-run.md)).
 
 ```oro
-spec sum(t ∈ Array(Int), n ∈ Nat) (Int) { if n == 0 { 0 } else { sum(t, n - 1) + t[n - 1] } }
+fn sum(t ∈ Array(Int), n ∈ Nat) (Int) { if n == 0 { 0 } else { sum(t, n - 1) + t[n - 1] } }
 
-lemma bounded(t ∈ Array(0..100), n ∈ Nat) where n <= len(t) ensure sum(t, n) <= 100 * n {
+fn bounded(t ∈ Array(0..100), n ∈ Nat) () where n <= len(t) ensure sum(t, n) <= 100 * n {
     if n > 0 { assert bounded(t, n - 1) }
 }
 
@@ -169,31 +169,31 @@ export fn total(t ∈ Array(0..100)) (r ∈ Int) where len(t) <= 1000 ensure r =
 }
 ```
 
-- **A `spec` is a function of claims**, defined by its equation and never run. It may apply itself. (D marks such
+- **A definition that calls itself is a function of claims**, defined by its equation and never run, since what runs repeats by a loop (ADR 0014). It has no `where` and no `ensure`: what is true of it is a proof's to say. (D marks such
   definitions for the loader, `(logic spec sum)`.)
-- **A `lemma` is a theorem**: its premise, its conclusion, and its steps. `assert L(ā)` owes the premise at ā and gives the conclusion.
+- **One that answers `()` and has an `ensure`, over steps alone, is a theorem with its proof**, each parameter's set stated: its premise, its conclusion, and its steps. Its call `L(ā)`, or `assert L(ā)`, owes the premise at ā and gives the conclusion. Where a step does something it is no proof, and is run where it is called.
 - **Each mention of itself is at a smaller argument**, one integer parameter with a least value falling, or it is refused.
-- **The conclusion is owed at the end of each case**: a lemma's last step may be a choice, and what an arm shows is known there. The choice may be by a claim, `if left(n, k) == 0 { … } else { … }`, since a lemma
+- **The conclusion is owed at the end of each case**: a proof's last step may be a choice, and what an arm shows is known there. The choice may be by a claim, `if left(n, k) == 0 { … } else { … }`, since a proof
   is never run ([ADR 0237](../decisions/0237-a-specs-equation-is-of-its-sets-and-a-proof-may-be-by-cases.md)).
-- **A lemma may be used at a spec's value**, `assert times(k, many(n, k))`.
-- **A spec may be applied to a rule**: with `h = array { a[i] % 10 : i ∈ 0..n - 1 }`, `sum(h, i)` is of the table h is, and no table is made. One over a name the claim quantifies is refused.
-- **A spec's equation is of its parameters' sets**. Past them its value is some integer nothing is known of: with `many(n ∈ Nat, k ∈ 1..)`, `many(n, 0) == many(n, 0)` follows and no more does.
+- **A theorem may be used at such a function's value**, `assert times(k, many(n, k))`.
+- **It may be applied to a rule**: with `h = array { a[i] % 10 : i ∈ 0..n - 1 }`, `sum(h, i)` is of the table h is, and no table is made. One over a name the claim quantifies is refused.
+- **Its equation is of its parameters' sets**. Past them its value is some integer nothing is known of: with `many(n ∈ Nat, k ∈ 1..)`, `many(n, 0) == many(n, 0)` follows and no more does.
 
-- **A spec that reads its table below its count has a frame** ([ADR 0233](../decisions/0233-a-spec-has-a-frame-and-a-sort-promises-its-elements.md)): where each read in its equation is `t[n - c]`, c > 0, and t goes on
-  to the spec itself at n or below, a store `b[k] := v` with `n <= k` leaves `sum(b, n)` as it was. It is read off the equation, so a loop that fills a table can say what
+- **One that reads its table below its count has a frame** ([ADR 0233](../decisions/0233-a-spec-has-a-frame-and-a-sort-promises-its-elements.md)): where each read in its equation is `t[n - c]`, c > 0, and t goes on
+  to the function itself at n or below, a store `b[k] := v` with `n <= k` leaves `sum(b, n)` as it was. It is read off the equation, so a loop that fills a table can say what
   the part it has filled adds up to, or how often it holds each x.
 
 | written | the compiler's answer |
 |---|---|
-| `lemma b(…) … { if n > 0 { assert b(t, n) } }` | *"no parameter of it falls at every mention"* |
-| `assert b(t, n + 1)` in b | *"b uses itself where n does not fall: n + 1 < n is false, so this is no induction"* |
-| `spec bad(n ∈ Nat) (Int) { bad(n - 1) + 1 }` | *"its equation may define nothing"*: it has no base |
-| a spec in a computation | *"a function of the logic: it is never run"* |
-| a choice by a claim, or a lemma at a spec's value, in a loop a lemma runs | *"the claim is another at each round, and a proof by cases is of one"* |
-| `x = L(n)`, L a lemma | *"a theorem and no value"* |
-| a lemma with a loop that may not end | *"a loop in a lemma is not proven to end, and a lemma is never run"* |
-| a lemma that calls what has an effect, `abandon` included | *"a proof does nothing and stops nothing"* |
-| a lemma that is false, used or not | *"the body does not establish its `ensure`"* |
+| `fn b(…) () … { if n > 0 { b(t, n) } }` | *"no parameter of it falls at every mention"* |
+| `b(t, n + 1)` in b | *"b uses itself where n does not fall: n + 1 < n is false, so this is no induction"* |
+| `fn bad(n ∈ Nat) (Int) { bad(n - 1) + 1 }` | *"its equation may define nothing"*: it has no base |
+| `sum(t, 3)` in a computation | *"sum calls itself, so it is a function of the logic: it is never run"* |
+| a choice by a claim, or a theorem at such a value, in a proof's loop | *"the claim is another at each round, and a proof by cases is of one"* |
+| `x = L(n) + 1`, L a proof | refused: it answers nothing |
+| a proof with a loop that may not end | *"a loop in a proof is not proven to end, and a proof is never run"* |
+| a step that has an effect, `abandon` included | no proof: it runs where it is called |
+| a theorem that is false, used or not | *"the body does not establish its `ensure`"* |
 
 ## 8. A function in a claim, and a table's elements
 

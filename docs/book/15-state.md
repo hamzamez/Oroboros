@@ -945,7 +945,7 @@ export fn seven(n ∈ 1..100) (Int) {
 
 <!-- gen go docs/book/code/state/no-frozen.oro -->
 ```
-oro: seven, line 7: `:=` writes a `var`, and the place written here, t, is none: a name bound with `=` is a value, which never changes (ADR 0047). Declare it with `var x := …` where it is bound, or bind the new value to a new name
+oro: seven, line 7: `:=` writes a `var`, and what is written here is a table, a value, which never changes (ADR 0018, 0047): make it a buffer where it is bound, `var t := …`
 ```
 
 Every other name that shares the table would see the write. A table can be passed to ten
@@ -963,7 +963,7 @@ export fn zero_first(t ∈ Array(Int)) (Array(Int)) where len(t) > 0 {
 
 <!-- gen go docs/book/code/state/no-param.oro -->
 ```
-oro: zero_first, line 2: `:=` writes a `var`, and the place written here, t, is none: a name bound with `=` is a value, which never changes (ADR 0047). Declare it with `var x := …` where it is bound, or bind the new value to a new name
+oro: zero_first, line 2: `:=` writes a `var`, and what is written here is a table, a value, which never changes (ADR 0018, 0047): make it a buffer where it is bound, `var t := …`
 ```
 
 The caller still has `t`, and did not ask for it to be altered. The message says what to do
@@ -1131,7 +1131,7 @@ has to say so in its header:
 ```oro
 use io
 
-fn sink(b ∈ Array(Int) linear, start) {
+fn sink(b ∈ Array(Int) inout, start) {
     loop j = start {
         j <= 0 || j >= len(b) -> ()
         b[j - 1] <= b[j] -> ()
@@ -1144,7 +1144,7 @@ fn sink(b ∈ Array(Int) linear, start) {
     }
 }
 
-fn sort(b ∈ Array(Int) linear) {
+fn sort(b ∈ Array(Int) inout) {
     loop i = 1 {
         i >= len(b) -> ()
         else -> { sink(b, i); again(i + 1) }
@@ -1255,7 +1255,7 @@ Lending obeys the one-name rule. The same buffer cannot be lent twice in one cal
 
 <!-- file docs/book/code/state/no-twice.oro -->
 ```oro
-fn mix(a ∈ Array(Int) linear, c ∈ Array(Int) linear) { 0 }
+fn mix(a ∈ Array(Int) inout, c ∈ Array(Int) inout) { 0 }
 
 export fn both(n ∈ 0..100) (Int) {
     var b := array { 0 : _ ∈ 0..n }
@@ -1306,7 +1306,7 @@ then what the function stores, it stores in that part:
 ```oro
 use io
 
-fn reverse(b ∈ Array(0..99) linear) {
+fn reverse(b ∈ Array(0..99) inout) {
     loop i = 0 {
         i < len(b) / 2 -> {
             j = len(b) - 1 - i
@@ -1319,7 +1319,7 @@ fn reverse(b ∈ Array(0..99) linear) {
     }
 }
 
-fn rotate(b ∈ Array(0..99) linear, k ∈ 0..len(b)) {
+fn rotate(b ∈ Array(0..99) inout, k ∈ 0..len(b)) {
     reverse(b[0:k])
     reverse(b[k:])
     reverse(b)
@@ -1358,7 +1358,7 @@ What the function says of its buffer it is owed of the part:
 
 <!-- file docs/book/code/state/no-part.oro -->
 ```oro
-fn first_two(b ∈ Array(0..99) linear) where len(b) >= 2 {
+fn first_two(b ∈ Array(0..99) inout) where len(b) >= 2 {
     b[0] := 1
     b[1] := 2
 }
@@ -1560,7 +1560,7 @@ primed:
 
 <!-- file docs/book/code/state/handback.oro -->
 ```oro
-export fn squares(dst ∈ Array(0..10000) linear) (dst' ∈ Array(0..10000) linear) where len(dst) <= 100 {
+export fn squares(dst ∈ Array(0..10000) inout) (dst' ∈ Array(0..10000) inout) where len(dst) <= 100 {
     loop i = 0 {
         i < len(dst) -> { dst[i] := i * i; again(i + 1) }
         else -> ()
@@ -1605,7 +1605,7 @@ multiples. Go on. Whatever is never crossed out is prime.
 ```oro
 use io
 
-fn cross(c ∈ Array(Bool) linear, i ∈ 2..10000, n ∈ 2..10000) {
+fn cross(c ∈ Array(Bool) inout, i ∈ 2..10000, n ∈ 2..10000) {
     loop j = i * i {
         j > n || j >= len(c) -> ()
         else -> { c[j] := true; again(j + i) }

@@ -1,6 +1,6 @@
 use io
 
-fn cross(c ∈ Array(Bool) linear, i ∈ 2..10000, n ∈ 2..10000) {
+fn cross(c ∈ Array(Bool) inout, i ∈ 2..10000, n ∈ 2..10000) {
     loop j = i * i {
         j > n || j >= len(c) -> ()
         else -> { c[j] := true; again(j + i) }

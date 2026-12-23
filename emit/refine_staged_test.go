@@ -344,19 +344,16 @@ func TestAProductIsAnElementTypeStaged(t *testing.T) {
 
 // table_test.go: AN UNPROVEN INDEX IS REFUSED, the obligation the form's (tables.md §6); and THE WRITE SIDE (ADR 0018): a buffer
 // read after a store hands it on is refused, in the compiler that ships as P3 (ADR 0205, a place's contents read as they were
-// before a store); a read does not consume; a loop variable that shadows the outer buffer is its own. (Its tests of the target,
+// before a store); a read does not consume. (Its tests of the target,
 // tg.ty, the injected `len` and findAlloc, are the old layer's own functions.)
 func TestATablesObligationsStaged(t *testing.T) {
 	verdicts(t, []verdictCase{
 		{"an unproven index", "export fn f(a ∈ Array(0..255), i ∈ -2^62..2^62) (Int) { a[i] }", "is an indexing"},
-		{"a buffer read after a store", "export fn f(n ∈ 3..99) (Int) {\n    b = build(n, fn(c) { c2 = store(c, 0, 1); store(c, 1, c[0]); c2 })\n    b[0]\n}",
+		{"a buffer read after a store", "export fn f(n ∈ 3..99) (Int) {\n    b = { var c := array { 0 : _ ∈ 0..n-1 }; d = c; c[0] := 1; d[1] + c[0] }\n    b\n}",
 			"as they were before a store"},
-		{"a read does not consume", "export fn f(n ∈ 3..99) (Int) {\n    b = build(n, fn(c) {\n        loop c = c, i = 0 {\n" +
-			"            i >= n -> c\n            c[i] -> again(c, i + 1)\n            else -> again(store(c, i, true), i + 1)\n" +
-			"        }\n    })\n    if b[0] { 1 } else { 0 }\n}", ""},
-		{"a shadowing loop variable", "fn inner(c, n) { loop c = c, j = 0 { j >= n -> c; else -> again(store(c, j, true), j + 1) } }\n" +
-			"export fn f(n ∈ 3..99) (Int) {\n    b = build(n, fn(c) {\n        loop c = c, i = 0 {\n            i >= n -> c\n" +
-			"            else -> again(inner(c, n), i + 1)\n        }\n    })\n    if b[0] { 1 } else { 0 }\n}", ""},
+		{"a read does not consume", "export fn f(n ∈ 3..99) (Int) {\n    b = {\n        var c := array { false : _ ∈ 0..n-1 }\n        loop i = 0 {\n" +
+			"            i >= n -> c\n            c[i] -> again(i + 1)\n            else -> { c[i] := true; again(i + 1) }\n" +
+			"        }\n    }\n    if b[0] { 1 } else { 0 }\n}", ""},
 	})
 }
 
@@ -367,8 +364,8 @@ func TestATablesObligationsStaged(t *testing.T) {
 // TestAPureCallsGuaranteeHoldsWhereItIsReadStaged's on the compiler that ships; its tests are of the old layer on hand targets.
 func TestABufferParameterIsLinearStaged(t *testing.T) {
 	verdicts(t, []verdictCase{
-		{"written", "export fn f(w ∈ Array(0..255) linear) () where 4 < len(w) { w[0] := 1 }", ""},
-		{"a second name read after a store", "export fn f(w ∈ Array(0..255) linear) (Int) where 4 < len(w) { x = w; w[0] := 1; x[1] }",
+		{"written", "export fn f(w ∈ Array(0..255) inout) () where 4 < len(w) { w[0] := 1 }", ""},
+		{"a second name read after a store", "export fn f(w ∈ Array(0..255) inout) (Int) where 4 < len(w) { x = w; w[0] := 1; x[1] }",
 			"as they were before a store"},
 		{"a table of buffers", "export fn f(x ∈ Array(buffer(Int))) (Int) { 0 }", "is not a type"},
 		{"a buffer of buffers", "export fn f(x ∈ buffer(buffer(Int))) (Int) { 0 }", "a buffer is a place, not a set"},
@@ -455,7 +452,7 @@ func TestTheOldCheckersProgramsStaged(t *testing.T) {
 // ir.PlantArrayEntryUnchecked beside it, and it compiles; ir.PlantDoubleKindless, and the store compiles.
 func TestATablesEntriesAreOfItsElementsKind(t *testing.T) {
 	const entry = "export fn bad(a ∈ Array(F64)) (Array(F64)) { array { 1.0, \"a\" } }"
-	const store = "export fn put(b ∈ Array(F64) linear) (b' ∈ Array(F64) linear) where 0 < len(b) { b[0] := \"x\" }"
+	const store = "export fn put(b ∈ Array(F64) inout) (b' ∈ Array(F64) inout) where 0 < len(b) { b[0] := \"x\" }"
 	verdicts(t, []verdictCase{
 		{"a string among doubles", entry, "a table's elements are of one sort, and its entry 1 is a number and its entry 2 a String"},
 		{"a string stored among doubles", store, "W5"},

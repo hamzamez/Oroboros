@@ -1,4 +1,4 @@
-spec sum(t ∈ Array(Int), n ∈ Nat) (Int) { if n == 0 { 0 } else { sum(t, n - 1) + t[n - 1] } }
+fn sum(t ∈ Array(Int), n ∈ Nat) (Int) { if n == 0 { 0 } else { sum(t, n - 1) + t[n - 1] } }
 
 export fn average(t ∈ Array(0..100)) (r ∈ Int) where 1 <= len(t) && len(t) <= 1000 ensure r <= 100 {
     s = loop i = 0, s = 0 invariant i <= len(t) && s == sum(t, i) {

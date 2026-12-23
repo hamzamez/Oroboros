@@ -20,22 +20,18 @@ import (
 func TestALoopCarriedBufferHasOneElementType(t *testing.T) {
 	src := `fn at(t, i) { if i < 0 { 0 } else if i >= len(t) { 0 } else { t[i] } }
 fn small(v) {
-    build(8,
-        fn(b) {
-            loop b = b, i = 0, r = v {
-                i >= 8 -> b
-                else -> again(store(b, i, r % (2^24)), i + 1, r / (2^24))
-            }
-        })
+    var b := array { 0 : _ ∈ 0..7 }
+    loop i = 0, r = v {
+        i >= 8 -> b
+        else -> { b[i] := r % (2^24); again(i + 1, r / (2^24)) }
+    }
 }
 fn step(a, k) {
-    build(8,
-        fn(o) {
-            loop o = o, i = 0, c = 0 {
-                i >= 8 -> o
-                else -> { t = at(a, i) * k + c; again(store(o, i, t % (2^24)), i + 1, t / (2^24)) }
-            }
-        })
+    var o := array { 0 : _ ∈ 0..7 }
+    loop i = 0, c = 0 {
+        i >= 8 -> o
+        else -> { t = at(a, i) * k + c; o[i] := t % (2^24); again(i + 1, t / (2^24)) }
+    }
 }
 export fn f(n ∈ 2..200) (Int) {
     at(loop acc = small(1), i = 2 { i > n -> acc; else -> again(step(acc, i), i + 1) }, 0)

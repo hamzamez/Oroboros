@@ -1,8 +1,8 @@
 use io
 
-spec odds(n ∈ Nat) (Int) { if n == 0 { 0 } else { odds(n - 1) + 2 * n - 1 } }
+fn odds(n ∈ Nat) (Int) { if n == 0 { 0 } else { odds(n - 1) + 2 * n - 1 } }
 
-lemma square(n ∈ Nat) ensure odds(n) == n * n {
+fn square(n ∈ Nat) () ensure odds(n) == n * n {
     if n > 0 { assert square(n - 1) }
 }
 

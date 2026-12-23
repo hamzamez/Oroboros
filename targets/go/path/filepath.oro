@@ -47,11 +47,11 @@
 module go/path/filepath {
     use result
     use go/io/fs
-    pub fn WalkDir(root ∈ bytestring, f ∈ fs.WalkDirFunc) (result.Result((), error)) {
+    pub fn WalkDir(root ∈ bytestring, f ∈ fs.WalkDirFunc) (result.Result((), error)) ensure f' ↦ _ {
         host expr "filepath.WalkDir(${root}, ${f})" import "path/filepath"
     }
     pub set WalkFunc = fn(path ∈ bytestring, info ∈ Option(fs.FileInfo), err ∈ Option(error)) (r ∈ Option(error)) ordered
-    pub fn Walk(root ∈ bytestring, f ∈ WalkFunc) (result.Result((), error)) {
+    pub fn Walk(root ∈ bytestring, f ∈ WalkFunc) (result.Result((), error)) ensure f' ↦ _ {
         host expr "filepath.Walk(${root}, ${f})" import "path/filepath"
     }
 

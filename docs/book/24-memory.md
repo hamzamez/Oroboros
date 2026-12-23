@@ -278,7 +278,7 @@ So can one call be lent two parts?
 use io
 
 // copy s over d, from the front
-fn copy(d ∈ Array(0..255) linear, s ∈ Array(0..255) linear) where len(s) == len(d) {
+fn copy(d ∈ Array(0..255) inout, s ∈ Array(0..255) inout) where len(s) == len(d) {
     loop i = 0 { i >= len(d) -> (); else -> { d[i] := s[i]; again(i + 1) } }
 }
 
@@ -303,7 +303,7 @@ along, so that the parts overlap:
 use io
 
 // copy s over d, from the front
-fn copy(d ∈ Array(0..255) linear, s ∈ Array(0..255) linear) where len(s) == len(d) {
+fn copy(d ∈ Array(0..255) inout, s ∈ Array(0..255) inout) where len(s) == len(d) {
     loop i = 0 { i >= len(d) -> (); else -> { d[i] := s[i]; again(i + 1) } }
 }
 

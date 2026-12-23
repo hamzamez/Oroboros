@@ -5,58 +5,58 @@
 use io
 
 // DIVIDING, BY SUBTRACTION: what is left of n when k is taken from it as often as it can be, and how often that is. k divides n where nothing is left
-spec left(n ∈ Nat, k ∈ 1..) (Int) { if n < k { n } else { left(n - k, k) } }
-spec many(n ∈ Nat, k ∈ 1..) (Int) { if n < k { 0 } else { many(n - k, k) + 1 } }
+fn left(n ∈ Nat, k ∈ 1..) (Int) { if n < k { n } else { left(n - k, k) } }
+fn many(n ∈ Nat, k ∈ 1..) (Int) { if n < k { 0 } else { many(n - k, k) + 1 } }
 
 // 1 where nothing in 2..k divides n, and 0 where something does: n is prime where clean(n, n - 1) is 1
-spec clean(n ∈ Nat, k ∈ Nat) (Int) { if k < 2 { 1 } else if left(n, k) == 0 { 0 } else { clean(n, k - 1) } }
+fn clean(n ∈ Nat, k ∈ Nat) (Int) { if k < 2 { 1 } else if left(n, k) == 0 { 0 } else { clean(n, k - 1) } }
 
-lemma less(n ∈ Nat, k ∈ 1..) where n >= k ensure left(n, k) == left(n - k, k) { }
-lemma whole(n ∈ Nat, k ∈ 1..) ensure n == many(n, k) * k + left(n, k) && many(n, k) >= 0 { if n >= k { assert whole(n - k, k) } }
-lemma times(q ∈ Nat, k ∈ 1..) ensure left(q * k, k) == 0 { if q > 0 { assert times(q - 1, k); assert less(q * k, k) } }
+fn less(n ∈ Nat, k ∈ 1..) () where n >= k ensure left(n, k) == left(n - k, k) { }
+fn whole(n ∈ Nat, k ∈ 1..) () ensure n == many(n, k) * k + left(n, k) && many(n, k) >= 0 { if n >= k { assert whole(n - k, k) } }
+fn times(q ∈ Nat, k ∈ 1..) () ensure left(q * k, k) == 0 { if q > 0 { assert times(q - 1, k); assert less(q * k, k) } }
 
 // a sum of two multiples of q is one, so what divides a divisor of n divides n
-lemma sum(a ∈ Nat, b ∈ Nat, q ∈ 1..) where left(a, q) == 0 && left(b, q) == 0 ensure left(a + b, q) == 0
+fn sum(a ∈ Nat, b ∈ Nat, q ∈ 1..) () where left(a, q) == 0 && left(b, q) == 0 ensure left(a + b, q) == 0
 {
     if b >= q { assert less(b, q); assert sum(a, b - q, q); assert less(a + b, q) }
 }
-lemma through(n ∈ Nat, k ∈ 1.., q ∈ 1..) where left(n, k) == 0 && left(k, q) == 0 ensure left(n, q) == 0
+fn through(n ∈ Nat, k ∈ 1.., q ∈ 1..) () where left(n, k) == 0 && left(k, q) == 0 ensure left(n, q) == 0
 {
     if n >= k { assert less(n, k); assert through(n - k, k, q); assert sum(n - k, k, q) }
 }
 // and from one multiple of p to the next there is none
-lemma between(m ∈ Nat, p ∈ 1..) where left(m, p) == 0 ensure ∀ i ∈ m..m + p - 1 : left(i, p) == i - m
+fn between(m ∈ Nat, p ∈ 1..) () where left(m, p) == 0 ensure ∀ i ∈ m..m + p - 1 : left(i, p) == i - m
 {
     if m >= p { assert less(m, p); assert between(m - p, p) }
 }
 
 // clean is 1 or 0; once 0 it stays 0; and where it is 1, nothing in 2..k divides n
-lemma bit(n ∈ Nat, k ∈ Nat) ensure clean(n, k) == 0 || clean(n, k) == 1 { if k >= 2 { assert bit(n, k - 1) } }
-lemma falls(n ∈ Nat, j ∈ Nat, k ∈ Nat) where j <= k && clean(n, j) == 0 ensure clean(n, k) == 0 { if k > j { assert falls(n, j, k - 1) } }
-lemma below(n ∈ Nat, k ∈ Nat, q ∈ 2..) where clean(n, k) == 1 && q <= k ensure left(n, q) != 0 { if q < k { assert below(n, k - 1, q) } }
+fn bit(n ∈ Nat, k ∈ Nat) () ensure clean(n, k) == 0 || clean(n, k) == 1 { if k >= 2 { assert bit(n, k - 1) } }
+fn falls(n ∈ Nat, j ∈ Nat, k ∈ Nat) () where j <= k && clean(n, j) == 0 ensure clean(n, k) == 0 { if k > j { assert falls(n, j, k - 1) } }
+fn below(n ∈ Nat, k ∈ Nat, q ∈ 2..) () where clean(n, k) == 1 && q <= k ensure left(n, q) != 0 { if q < k { assert below(n, k - 1, q) } }
 
 // A NUMBER ALREADY STRUCK HAS NOTHING LEFT TO STRIKE: what divides p divides every multiple of p
-lemma passes(i ∈ Nat, p ∈ 1.., k ∈ Nat) where left(i, p) == 0 && clean(p, k) == 0 ensure clean(i, k) == 0
+fn passes(i ∈ Nat, p ∈ 1.., k ∈ Nat) () where left(i, p) == 0 && clean(p, k) == 0 ensure clean(i, k) == 0
 {
     if k >= 2 { if left(p, k) == 0 { assert through(i, p, k) } else { assert passes(i, p, k - 1) } }
 }
-lemma already(n ∈ Nat, p ∈ 2..) where clean(p, p - 1) == 0 ensure ∀ i ∈ p..n : left(i, p) == 0 ⇒ clean(i, p - 1) == 0
+fn already(n ∈ Nat, p ∈ 2..) () where clean(p, p - 1) == 0 ensure ∀ i ∈ p..n : left(i, p) == 0 ⇒ clean(i, p - 1) == 0
 {
     if n >= p { assert already(n - 1, p); if left(n, p) == 0 { assert passes(n, p, p - 1) } }
 }
 
 // THE OTHER FACTOR: where k divides n, n is q times k, q = many(n, k), and q divides n too
-lemma other(n ∈ 1.., k ∈ 1..) where left(n, k) == 0 ensure many(n, k) >= 1 && left(n, many(n, k)) == 0
+fn other(n ∈ 1.., k ∈ 1..) () where left(n, k) == 0 ensure many(n, k) >= 1 && left(n, many(n, k)) == 0
 {
     assert whole(n, k)
     assert many(n, k) >= 1
     assert times(k, many(n, k))
 }
 // it is above 1 where n is above k, and below p where n is below p times p and k is not
-lemma pos(a ∈ Nat, b ∈ Nat) ensure a * b >= 0 { if a > 0 { assert pos(a - 1, b) } }
-lemma least(q ∈ 1.., k ∈ Nat) where q * k > k ensure q >= 2 { if q < 2 { assert pos(1 - q, k) } }
-lemma most(q ∈ 1.., k ∈ Nat, p ∈ Nat) where q * k < p * p && k >= p ensure q < p { if q >= p { assert pos(q - p, k); assert pos(p, k - p) } }
-lemma small(i ∈ 2.., p ∈ 2.., k ∈ 1..) where i < p * p && k < i && p <= k && left(i, k) == 0 ensure clean(i, p - 1) == 0
+fn pos(a ∈ Nat, b ∈ Nat) () ensure a * b >= 0 { if a > 0 { assert pos(a - 1, b) } }
+fn least(q ∈ 1.., k ∈ Nat) () where q * k > k ensure q >= 2 { if q < 2 { assert pos(1 - q, k) } }
+fn most(q ∈ 1.., k ∈ Nat, p ∈ Nat) () where q * k < p * p && k >= p ensure q < p { if q >= p { assert pos(q - p, k); assert pos(p, k - p) } }
+fn small(i ∈ 2.., p ∈ 2.., k ∈ 1..) () where i < p * p && k < i && p <= k && left(i, k) == 0 ensure clean(i, p - 1) == 0
 {
     if clean(i, p - 1) == 1 {
         assert other(i, k)
@@ -68,19 +68,19 @@ lemma small(i ∈ 2.., p ∈ 2.., k ∈ 1..) where i < p * p && k < i && p <= k 
 }
 
 // WHERE STRIKING STARTS: a multiple of p below p times p is gone already
-lemma before(p ∈ 2.., n ∈ Nat) where n <= p * p ensure ∀ i ∈ p + 1..n - 1 : left(i, p) == 0 ⇒ clean(i, p - 1) == 0
+fn before(p ∈ 2.., n ∈ Nat) () where n <= p * p ensure ∀ i ∈ p + 1..n - 1 : left(i, p) == 0 ⇒ clean(i, p - 1) == 0
 {
     if n > p + 1 { assert before(p, n - 1); if left(n - 1, p) == 0 { assert small(n - 1, p, p) } }
 }
 // WHERE IT STOPS: what is left at p, and is below p times p, is prime
-lemma stays(i ∈ 2.., p ∈ 2.., k ∈ 1..) where i < p * p && p - 1 <= k && k < i ensure clean(i, k) == clean(i, p - 1)
+fn stays(i ∈ 2.., p ∈ 2.., k ∈ 1..) () where i < p * p && p - 1 <= k && k < i ensure clean(i, k) == clean(i, p - 1)
 {
     if k >= p {
         assert stays(i, p, k - 1)
         if left(i, k) == 0 { assert small(i, p, k) }
     }
 }
-lemma after(p ∈ 2.., n ∈ Nat) where n <= p * p ensure ∀ i ∈ p..n - 1 : clean(i, i - 1) == clean(i, p - 1)
+fn after(p ∈ 2.., n ∈ Nat) () where n <= p * p ensure ∀ i ∈ p..n - 1 : clean(i, i - 1) == clean(i, p - 1)
 {
     if n > p { assert after(p, n - 1); assert stays(n - 1, p, n - 2) }
 }

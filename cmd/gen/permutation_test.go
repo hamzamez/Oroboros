@@ -8,7 +8,7 @@ import (
 	"github.com/hamzamez/oroboros/ir"
 )
 
-const countSpec = "spec count(t ∈ Array(Int), n ∈ Nat, x ∈ Int) (Int) { if n == 0 { 0 } else { count(t, n - 1, x) + (if t[n - 1] == x { 1 } else { 0 }) } }\n"
+const countSpec = "fn count(t ∈ Array(Int), n ∈ Nat, x ∈ Int) (Int) { if n == 0 { 0 } else { count(t, n - 1, x) + (if t[n - 1] == x { 1 } else { 0 }) } }\n"
 
 // merged is one merge of a's two halves, whose result holds each x as often as a does: at each step one element goes over, and a count of b's first k is two of a's less a third.
 const merged = countSpec + `fn merge(a ∈ Array(Int), mid ∈ Nat) (r ∈ Array(Int)) where mid <= len(a)
@@ -47,7 +47,7 @@ func TestASpecReadsBelowItsCount(t *testing.T) {
 	})
 	logicPlanted(t, &ir.PlantSpecFrameless, "with no frame", merged, "does not")
 	logicPlanted(t, &ir.PlantSpecUnmatched, "with no ∀ asked at a count's element", merged, "does not")
-	seen := countSpec + `lemma wrong(a ∈ Array(Int), b ∈ Array(Int), n ∈ Nat) where n < len(a) && n < len(b) && (∀ k ∈ 0..n - 1 : a[k] == b[k]) ensure ∀ x ∈ Int : count(a, n + 1, x) == count(b, n + 1, x) {
+	seen := countSpec + `fn wrong(a ∈ Array(Int), b ∈ Array(Int), n ∈ Nat) () where n < len(a) && n < len(b) && (∀ k ∈ 0..n - 1 : a[k] == b[k]) ensure ∀ x ∈ Int : count(a, n + 1, x) == count(b, n + 1, x) {
     if n > 0 { assert wrong(a, b, n - 1) }
 }
 export fn f() (Int) { 1 }`
@@ -80,7 +80,7 @@ func TestAStoreBelowTheCountIsSeen(t *testing.T) {
 // WHAT AN ARM SHOWED IS KNOWN WHERE ITS ANSWER IS (ir/prove.go's truth): the strongest postcondition of a choice, of one that answers a truth value too.
 func TestWhatAnArmShowedIsKnown(t *testing.T) {
 	src := func(last string) string {
-		return countSpec + `lemma alike(a ∈ Array(Int), b ∈ Array(Int), n ∈ Nat) where n <= len(a) && n <= len(b) && (∀ k ∈ 0..n - 1 : a[k] == b[k]) ensure ∀ x ∈ Int : count(a, n, x) == count(b, n, x) {
+		return countSpec + `fn alike(a ∈ Array(Int), b ∈ Array(Int), n ∈ Nat) () where n <= len(a) && n <= len(b) && (∀ k ∈ 0..n - 1 : a[k] == b[k]) ensure ∀ x ∈ Int : count(a, n, x) == count(b, n, x) {
     if n > 0 { assert alike(a, b, n - 1) }
 }
 fn same(a ∈ Array(Int), b ∈ Array(Int)) (r ∈ Bool) ensure r ⇒ (∀ x ∈ Int : count(a, len(a), x) == count(b, len(b), x)) {

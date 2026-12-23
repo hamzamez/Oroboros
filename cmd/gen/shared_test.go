@@ -19,7 +19,7 @@ func TestADefinitionProvenIsTakenAtItsCalls(t *testing.T) {
 	}
 	src := func(claim string, calls int) string {
 		s := "fn half(n ∈ 0..1000) (r ∈ 0..500) {\n    r = n / 2\n    assert " + claim + "\n    r\n}\n" +
-			"export fn f(t ∈ Array(0..500) linear, a ∈ 0..900) where len(t) == 40 {\n"
+			"export fn f(t ∈ Array(0..500) inout, a ∈ 0..900) where len(t) == 40 {\n"
 		for k := range calls {
 			s += fmt.Sprintf("    t[%d] := half(a + %d)\n", k, k)
 		}

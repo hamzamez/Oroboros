@@ -131,7 +131,7 @@ documentation, which a generator does not read ([ADR 0023](../decisions/0023-a-g
 module go/io {
     use result
 
-    pub fn Read(r ∈ Reader, p ∈ Array(0..255) linear) (n ∈ 0..2^63-1, e ∈ result.Result((), error)) {
+    pub fn Read(r ∈ Reader, p ∈ Array(0..255) inout) (n ∈ 0..2^63-1, e ∈ result.Result((), error)) {
         host expr "${r}.Read(${p})"
     }
 }

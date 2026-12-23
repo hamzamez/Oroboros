@@ -401,8 +401,8 @@ module go/crypto/x509 {
         // its text and its DER, and each after what is in b
         pub fn MarshalText(self ∈ OID) (r ∈ result.Result(Array(0..255), error)) pure ensure r ↦ _ { host expr "${self}.MarshalText()" }
         pub fn MarshalBinary(self ∈ OID) (r ∈ result.Result(Array(0..255), error)) pure ensure r ↦ _ { host expr "${self}.MarshalBinary()" }
-        pub fn AppendText(self ∈ OID, b ∈ Array(0..255) linear) (b' ∈ Array(0..255) linear, r ∈ result.Result((), error)) { host expr "${self}.AppendText(${b})" }
-        pub fn AppendBinary(self ∈ OID, b ∈ Array(0..255) linear) (b' ∈ Array(0..255) linear, r ∈ result.Result((), error)) { host expr "${self}.AppendBinary(${b})" }
+        pub fn AppendText(self ∈ OID, b ∈ Array(0..255) inout) (b' ∈ Array(0..255) inout, r ∈ result.Result((), error)) { host expr "${self}.AppendText(${b})" }
+        pub fn AppendBinary(self ∈ OID, b ∈ Array(0..255) inout) (b' ∈ Array(0..255) inout, r ∈ result.Result((), error)) { host expr "${self}.AppendBinary(${b})" }
     }
     module PolicyMapping {
         pub fn new(issuerDomainPolicy ∈ OID, subjectDomainPolicy ∈ OID) (PolicyMapping) pure { host expr "(x509.PolicyMapping{IssuerDomainPolicy: ${issuerDomainPolicy}, SubjectDomainPolicy: ${subjectDomainPolicy}})" import "crypto/x509" }

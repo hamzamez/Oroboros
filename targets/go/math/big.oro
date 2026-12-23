@@ -106,7 +106,7 @@ module go/math/big {
 
     pub set Rat = host "*big.Rat"
     // x's sign, which only the host can say (ADR 0200): ℚ has no zero divisors, so what is not 0 is known through the field's operations
-    pub spec sign(x ∈ Rat) (-1..1)
+    pub fn sign(x ∈ Rat) (-1..1)
     // a/b in lowest terms; Go panics on a denominator of 0
     pub fn NewRat(a ∈ Word, b ∈ Word) (r ∈ Rat) pure where b != 0 ensure sign(r) == 0 ⇔ a == 0 { host expr "big.NewRat(int64(${a}), int64(${b}))" import "math/big" }
 

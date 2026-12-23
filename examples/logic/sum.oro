@@ -5,9 +5,9 @@
 use io
 
 // t[0] + … + t[n-1]
-spec sum(t ∈ Array(Int), n ∈ Nat) (Int) { if n == 0 { 0 } else { sum(t, n - 1) + t[n - 1] } }
+fn sum(t ∈ Array(Int), n ∈ Nat) (Int) { if n == 0 { 0 } else { sum(t, n - 1) + t[n - 1] } }
 
-lemma bounded(t ∈ Array(0..100), n ∈ Nat) where n <= len(t) ensure 0 <= sum(t, n) && sum(t, n) <= 100 * n {
+fn bounded(t ∈ Array(0..100), n ∈ Nat) () where n <= len(t) ensure 0 <= sum(t, n) && sum(t, n) <= 100 * n {
     if n > 0 { assert bounded(t, n - 1) }
 }
 

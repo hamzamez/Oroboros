@@ -32,29 +32,29 @@ module go/go/build/constraint {
 
     module Expr {
         pub fn String(self ∈ Expr) (bytestring) pure { host expr "${self}.String()" }
-        pub fn Eval(self ∈ Expr, ok ∈ Tags) (Bool) pure { host expr "${self}.Eval(${ok})" }
+        pub fn Eval(self ∈ Expr, ok ∈ Tags) (Bool) pure ensure ok' ↦ _ { host expr "${self}.Eval(${ok})" }
     }
     module AndExpr {
         pub fn X(self ∈ AndExpr) (Expr) pure { host expr "${self}.X" }
         pub fn Y(self ∈ AndExpr) (Expr) pure { host expr "${self}.Y" }
         pub fn String(self ∈ AndExpr) (bytestring) pure { host expr "${self}.String()" }
-        pub fn Eval(self ∈ AndExpr, ok ∈ Tags) (Bool) pure { host expr "${self}.Eval(${ok})" }
+        pub fn Eval(self ∈ AndExpr, ok ∈ Tags) (Bool) pure ensure ok' ↦ _ { host expr "${self}.Eval(${ok})" }
     }
     module OrExpr {
         pub fn X(self ∈ OrExpr) (Expr) pure { host expr "${self}.X" }
         pub fn Y(self ∈ OrExpr) (Expr) pure { host expr "${self}.Y" }
         pub fn String(self ∈ OrExpr) (bytestring) pure { host expr "${self}.String()" }
-        pub fn Eval(self ∈ OrExpr, ok ∈ Tags) (Bool) pure { host expr "${self}.Eval(${ok})" }
+        pub fn Eval(self ∈ OrExpr, ok ∈ Tags) (Bool) pure ensure ok' ↦ _ { host expr "${self}.Eval(${ok})" }
     }
     module NotExpr {
         pub fn X(self ∈ NotExpr) (Expr) pure { host expr "${self}.X" }
         pub fn String(self ∈ NotExpr) (bytestring) pure { host expr "${self}.String()" }
-        pub fn Eval(self ∈ NotExpr, ok ∈ Tags) (Bool) pure { host expr "${self}.Eval(${ok})" }
+        pub fn Eval(self ∈ NotExpr, ok ∈ Tags) (Bool) pure ensure ok' ↦ _ { host expr "${self}.Eval(${ok})" }
     }
     module TagExpr {
         pub fn Tag(self ∈ TagExpr) (bytestring) pure { host expr "${self}.Tag" }
         pub fn String(self ∈ TagExpr) (bytestring) pure { host expr "${self}.String()" }
-        pub fn Eval(self ∈ TagExpr, ok ∈ Tags) (Bool) pure { host expr "${self}.Eval(${ok})" }
+        pub fn Eval(self ∈ TagExpr, ok ∈ Tags) (Bool) pure ensure ok' ↦ _ { host expr "${self}.Eval(${ok})" }
     }
     module SyntaxError {
         pub fn Offset(self ∈ SyntaxError) (0..2^63-1) pure { host expr "${self}.Offset" }

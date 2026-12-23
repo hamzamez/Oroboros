@@ -437,7 +437,7 @@ func (r *runner) host(s *ir.Stmt, e renv) {
 	// A HOST'S PROMISE IS NOT KEPT BY A MADE-UP ANSWER, and a definition proven once is copied without the promises its body met (modular-research §6), so
 	// its theorem, false of this answer, says nothing of the proof: order.compare_strings over Go's strings.Compare (sharedproof-2026-12-23).
 	raw := strings.TrimPrefix(s.Name, "#host:") // the host's own call inside a declaration's body, a promise the declaration's (emit.HostName)
-	if r.tg.Prims.At(s.Name).Ensures != nil || raw != s.Name && r.tg.Prims.At(strings.Replace(raw, ":", ".", 1)).Ensures != nil {
+	if r.tg.Prims.At(s.Name).Ensures != nil || raw != s.Name && (r.tg.Prims.At(raw).Ensures != nil || r.tg.Prims.At(strings.Replace(raw, ":", ".", 1)).Ensures != nil) {
 		r.kept = true
 	}
 	var lent []any

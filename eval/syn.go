@@ -195,10 +195,6 @@ type (
 		jump
 		Set string
 	}
-	Owned struct {
-		jump
-		X Exp
-	}
 )
 
 // reader reads a core term as a tree.
@@ -469,9 +465,6 @@ func (r *reader) read(t *core.Term) Exp {
 			x := r.exp(args[0])
 			return Adopt{r.any(x, b), x, b, r.heldElsewhere(args[0])}
 		}
-	case core.OwnedName:
-		x := r.exp(args[0])
-		return Owned{r.any(x), x}
 	case "set":
 		if len(args) == 2 {
 			p, x := r.exp(args[0]), r.exp(args[1])

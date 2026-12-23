@@ -1,4 +1,4 @@
-fn first_two(b ∈ Array(0..99) linear) where len(b) >= 2 {
+fn first_two(b ∈ Array(0..99) inout) where len(b) >= 2 {
     b[0] := 1
     b[1] := 2
 }

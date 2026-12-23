@@ -65,7 +65,7 @@ func TestBuildAndSetOnEveryTarget(t *testing.T) {
 	// The host's own comparison and addition, h.`>=` and h.`+`.
 	src := func(h string) string {
 		return "use " + h + "\nexport fn f(n ∈ Int) (Int) where 2 < n && n < 100 {\n" +
-			"    b = build(n, fn(c) { loop c = c, i = 0 { " + h + ".`>=`(i, n) -> c; else -> again(store(c, i, true), " + h + ".`+`(i, 1)) } })\n" +
+			"    b = { var c := array { false : _ ∈ 0..n-1 }; loop i = 0 { " + h + ".`>=`(i, n) -> c; else -> { c[i] := true; again(" + h + ".`+`(i, 1)) } } }\n" +
 			"    if b[0] { 1 } else { 0 }\n}"
 	}
 	cases := []struct{ target, src, want string }{
@@ -139,13 +139,13 @@ func TestWindowsHasTables(t *testing.T) {
 // type systems, and a native target is where the choice is ours.
 func TestWindowsSizesABooleanTableByTheByte(t *testing.T) {
 	code, err := genOn(t, "windows", `export fn f(n ∈ Int) (Int) where 0 < n && n < 1000 {
-    b = build(n,
-        fn(c) {
-            loop c = c, i = 0 {
-                i >= n -> c
-                else -> again(store(c, i, true), i + 1)
-            }
-        })
+    b = {
+        var c := array { false : _ ∈ 0..n-1 }
+        loop i = 0 {
+            i >= n -> c
+            else -> { c[i] := true; again(i + 1) }
+        }
+    }
     if b(0) { 1 } else { 0 }
 }`, "f")
 	if err != nil {
@@ -183,13 +183,13 @@ func TestWindowsKeepsEightBytesForInts(t *testing.T) {
 // elements per access, which is a wrong answer rather than a slow one.
 func TestTheElementWidthSurvivesABinder(t *testing.T) {
 	code, err := genOn(t, "windows", `export fn f(n ∈ Int) (Int) where 2 < n && n < 1000 {
-    b = build(n,
-        fn(c) {
-            loop c = c, i = 0 {
-                i >= n -> c
-                else -> again(store(c, i, true), i + 1)
-            }
-        })
+    b = {
+        var c := array { false : _ ∈ 0..n-1 }
+        loop i = 0 {
+            i >= n -> c
+            else -> { c[i] := true; again(i + 1) }
+        }
+    }
     loop acc = 0, k = 0 {
         k >= len(b) -> acc
         b[k] -> again(acc + 1, k + 1)

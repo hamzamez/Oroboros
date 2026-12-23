@@ -76,7 +76,7 @@ module go/io/fs {
     repr DirEntry niche host expr "%s == nil"
     repr FileInfo niche host expr "%s == nil"
     pub set WalkDirFunc = fn(path ∈ bytestring, d ∈ Option(DirEntry), err ∈ Option(error)) (r ∈ Option(error)) ordered
-    pub fn WalkDir(fsys ∈ FS, root ∈ bytestring, f ∈ WalkDirFunc) (result.Result((), error)) {
+    pub fn WalkDir(fsys ∈ FS, root ∈ bytestring, f ∈ WalkDirFunc) (result.Result((), error)) ensure f' ↦ _ {
         host expr "fs.WalkDir(${fsys}, ${root}, ${f})" import "io/fs"
     }
     // The mode's bits, each 2^k, held as integers of [0, 2^32) (os.oro's).
@@ -132,7 +132,7 @@ module go/io/fs {
     }
     module File {
         use result
-        pub fn Read(self ∈ File, p ∈ Array(0..255) linear) (n ∈ 0..2^63-1, r ∈ result.Result((), error))
+        pub fn Read(self ∈ File, p ∈ Array(0..255) inout) (n ∈ 0..2^63-1, r ∈ result.Result((), error))
                 ensure n <= len(p') && len(p') == len(p) {
             host expr "${self}.Read(${p})"
         }
@@ -177,7 +177,7 @@ module go/io/fs {
     }
     module ReadDirFile {
         use result
-        pub fn Read(self ∈ ReadDirFile, p ∈ Array(0..255) linear) (n ∈ 0..2^63-1, r ∈ result.Result((), error))
+        pub fn Read(self ∈ ReadDirFile, p ∈ Array(0..255) inout) (n ∈ 0..2^63-1, r ∈ result.Result((), error))
                 ensure n <= len(p') && len(p') == len(p) {
             host expr "${self}.Read(${p})"
         }

@@ -35,16 +35,16 @@ set C = 'red ∪ 'blue
 export fn f(n ∈ 0..1) (Bool) { c = if n == 0 { C.'red } else { C.'blue }; c ∈ C }
 
 ## spec-of-truth-values go
-A `spec` of another sort than ℤ (ADR 0062, 0230).
+A function of the logic of another sort than ℤ (ADR 0062, 0230).
 refused: "one of another sort is not built"
-spec up(n ∈ Nat) (Bool) { if n == 0 { true } else { up(n - 1) } }
+fn up(n ∈ Nat) (Bool) { if n == 0 { true } else { up(n - 1) } }
 export fn f() (Int) { assert up(3); 1 }
 
 ## mutual-specs go
 Two specs defined by each other (ADR 0062, 0230).
 refused: "mutually recursive"
-spec ev(n ∈ Nat) (Int) { if n == 0 { 1 } else { od(n - 1) } }
-spec od(n ∈ Nat) (Int) { if n == 0 { 0 } else { ev(n - 1) } }
+fn ev(n ∈ Nat) (Int) { if n == 0 { 1 } else { od(n - 1) } }
+fn od(n ∈ Nat) (Int) { if n == 0 { 0 } else { ev(n - 1) } }
 export fn f() (Int) { assert ev(2) == 1; 1 }
 
 ## static-argument-inference go
@@ -198,9 +198,9 @@ refused: "\"decreases\" where"
 export fn f(n ∈ 1..1000) (Int) { loop x = n decreases x { x <= 1 -> x; else -> again(x / 2) } }
 
 ## lexicographic-lemma go
-A spec that descends by two arguments (ADR 0230).
+A function of the logic that descends by two arguments (ADR 0230).
 refused: "so its equation may define nothing"
-spec ack(m ∈ Nat, n ∈ Nat) (Int) { if m == 0 { n + 1 } else if n == 0 { ack(m - 1, 1) } else { ack(m, n - 1) } }
+fn ack(m ∈ Nat, n ∈ Nat) (Int) { if m == 0 { n + 1 } else if n == 0 { ack(m - 1, 1) } else { ack(m, n - 1) } }
 export fn f(n ∈ 0..9) (Int) { n }
 
 ## trailing-block go

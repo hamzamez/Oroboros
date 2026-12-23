@@ -31,7 +31,7 @@ func TestSplittingAFileChangesNothing(t *testing.T) {
 		{`set t = host "a"`, `set t = host "b"`},
 		{`repr ref(Int) host "Long"`, `repr ref(Int) host "Integer"`},
 		{`repr narrow host "x"`, `repr narrow host "y"`},
-		{`fact max_len (a ∈ Array(A)) len(a) <= 10`, `fact max_len (a ∈ Array(A)) len(a) <= 20`},
+		{`axiom ∀ a ∈ Array(A) : len(a) <= 10`, `axiom ∀ a ∈ Array(A) : len(a) <= 20`},
 		{"repr shift 31 by a, b", "repr shift 63 by a, b"},
 		{"repr shift 31 by a, b", "repr shift 31 by a, c"},
 		{`repr big host`, `repr big limbs`},

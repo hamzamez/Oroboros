@@ -124,9 +124,9 @@ proven programs of the corpus (`examples/logic/`).
 
 By dependence, a wrong answer first (none known). What a call may do with memory is [ADR 0261](docs/decisions/0261-a-call-is-one-triple-and-the-frame-is-its-consequence.md)'s, built whole:
 
-1. **A large program's compile** ([modular-research](docs/modular-research.md)): a definition proven once is taken at its copies ([sharedproof](gauntlet/results/sharedproof-2026-12-23.md)); left, a helper that states no set, proven once over all its calls; functions printed on every target where the compiler chooses; a verdict kept on disk; what a header says of a map's contents.
-2. **The words that go** ([ADR 0268](docs/decisions/0268-a-proof-is-a-function-and-what-is-unsaid-of-a-function-is-the-top.md)), in one step with the book's session: `spec` and `lemma` to `fn`, `linear` to `inout`, `kept`, `include` and `fact`.
-3. **What a call may do** ([ADR 0269](docs/decisions/0269-an-effect-is-a-footprint-and-the-ways-a-call-may-not-come-back.md)), found once: left, the footprint's places, and a test that the trees' effect and the IR's agree.
+1. **A large program's compile** ([modular-research](docs/modular-research.md)): a definition proven once is taken at its copies ([sharedproof](gauntlet/results/sharedproof-2026-12-23.md)); a helper that states no set, once over all its calls ([callhull](gauntlet/results/callhull-2026-12-23.md)); left, functions printed on every target where the compiler chooses; a verdict kept on disk; what a header says of a map's contents.
+2. **The words that go** ([ADR 0268](docs/decisions/0268-a-proof-is-a-function-and-what-is-unsaid-of-a-function-is-the-top.md)): built ([words](gauntlet/results/words-2026-12-23.md)); left, the book's prose, its session's.
+3. **What a call may do** ([ADR 0269](docs/decisions/0269-an-effect-is-a-footprint-and-the-ways-a-call-may-not-come-back.md)), found once: left, the footprint's places.
 4. **A function the host keeps beyond the call**: decided ([ADR 0267](docs/decisions/0267-a-function-whose-calls-may-overlap-holds-only-what-is-shared.md)): `Shared` and a handler with no state, then the server with its shared counter; `kept` on Go is built ([gokept](gauntlet/results/gokept-2026-12-22.md)); the wall most of Go's packages share ([stdmerge](gauntlet/results/stdmerge-2026-12-22.md)).
 5. **The five slow tests that share a process's state** ([slowtests](gauntlet/results/slowtests-2026-12-22.md)), and the bugs stdmerge lists.
 6. **The book's findings** as they come, and the refusals that say a `Result` or a pair is "a tuple of 3" ([waits](gauntlet/results/waits-2026-12-22.md), [weblog](gauntlet/results/weblog-2026-12-22.md)).
@@ -238,7 +238,7 @@ option (b), jswitch5b-2026-10-16).
   D's image of the trees and what the evaluator reads today (the trees themselves, plan item 2). A term's binders are named
   apart along the scope chain (ADR 0036), so a context keyed by name is sound.
 - **A declaration is a header and one body** (ADR 0051, 0062, 0064): `fn f(x ∈ S) (R) where φ ensure ψ
-  { e }`, D's `def` and `sig`. A constant is a value, `cap = 65536`. **A notation** `m.k { text }` or `m.k #{ text }#` is `m.k(text)` computed while compiling, k a `pub notation` of m, and bare where the file asks, `use m (k)` (ADR 0251, 0258). **A comment is `//`, a gap, never a
+  { e }`, D's `def` and `sig`; one that calls itself is the logic's, never run, and one that answers `()` with an `ensure`, over steps alone, a proof (ADR 0268). A constant is a value, `cap = 65536`. **A notation** `m.k { text }` or `m.k #{ text }#` is `m.k(text)` computed while compiling, k a `pub notation` of m, and bare where the file asks, `use m (k)` (ADR 0251, 0258). **A comment is `//`, a gap, never a
   token** (ADR 0024, 0067); a tool that rewrites source keeps every gap or refuses the edit.
 - **A block binds sequentially**, `{ x = e; (a, b) = p; body }`, and a statement is a binding whose name
   is discarded (ADR 0054). `if c { a } else { b }`, `&&`, `||`, `!`, `!=` and `case { φ -> a; else -> b }`
@@ -279,12 +279,12 @@ option (b), jswitch5b-2026-10-16).
 - **Every data form is a function whose domain differs** ([data.md](docs/spec/data.md)). `Array(V)` on
   `[0, len)`, indexing `t[i]` application ([tables.md](docs/spec/tables.md)); a graph `array { 2, 3 }`
   and a rule `array { e : k ∈ 0..n-1 }`; `Map(Int, V)` with a declared capacity, a read an `Option`, its values a table's element class, of any size (on windows a map of indices into a table of numerals)
-  ([maps.md](docs/spec/maps.md)); a map value into a `var` its copy, made at the first store (ADR 0216).
+  ([maps.md](docs/spec/maps.md)); a map value or a table into a `var` its copy, made at the first store (ADR 0216).
 - **State is a binder of a block** (ADR 0047, 0052, 0058): `var b := array {…}` a buffer, `var m :=
   map(cap)` a map buffer, anything else a cell, written in program order (`b[i] := v`, `x := v`) with
   R0–R4 decided on each scope; S gives the core's threaded `build`; a cell becomes loop variables. A host
   writes a cell through a reference to a fresh copy (ADR 0048). A buffer parameter is `b ∈ Array(V)
-  linear`, borrowed by reference; a host header is the caller's view of a borrow (ADR 0070); a pure host
+  inout`, borrowed by reference; a host header is the caller's view of a borrow (ADR 0070); a pure host
   call observes a live buffer (ADR 0069), a segment `b[lo:hi]` its function restricted (ADR 0074).
 - **A scope's value may be a product** of frozen buffers and values (ADR 0031), taken apart at a join
   point; an `again` after it is a back edge of the enclosing loop (ADR 0139). Tuples `(a, b)` and the unit `()`; a table of tuples is

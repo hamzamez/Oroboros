@@ -31,7 +31,7 @@ x : A  [= t]  [↦ ρ]
 |---|---|
 | a set, or a function from sets to sets | `set S = …`, `set F(T) = …`, `set W = host "…"` |
 | an operation or a value | `fn f(…) (R) { … }`, `c = e`, a variant's tags |
-| a fact | `axiom S ⊆ T`, `fact n (…) φ`, and the `where` and `ensure` of a header |
+| a fact | `axiom S ⊆ T`, `axiom ∀ x ∈ S : φ`, and the `where` and `ensure` of a header |
 
 ### 1.3 One order
 
@@ -137,7 +137,7 @@ What every module has and no module defines: its constructs, its operators, its 
 | `repr 0..255 host "byte"` | a host's narrower integer, in a table |
 | `repr big host` | integers of any size are the host's |
 | `repr error niche host expr "%s == nil"` | a value that stands for none |
-| `fact max_len (a ∈ Array(A)) len(a) <= 2^31-1` | a length's bound |
+| `axiom ∀ a ∈ Array(A) : len(a) <= 2^31-1` | a length's bound |
 
 A set with a name for its definition, `set int32 = -2^31..2^31-1`, is that set wherever it is read.
 
@@ -159,7 +159,7 @@ How Go is told a table's length before a loop, so that it drops its own checks.
 
 ### 5.10 A segment at a host that writes it
 
-A host that writes what it is lent, `fn F(…, b ∈ Array(S) linear, …)` with no `b'` among its results, writes b's own
+A host that writes what it is lent, `fn F(…, b ∈ Array(S) inout, …)` with no `b'` among its results, writes b's own
 storage (ADR 0070), so F(b[lo:hi]) has a meaning on every host: **F|ᵢ, F over (b, lo, hi) in b's place**, with
 0 ≤ lo ≤ hi ≤ len b its `where`, every claim of F's read over the segment (b(e) as b(lo + e), len b as hi − lo, the
 primed b' likewise), and what is outside the segment as it was (ADR 0074, 0132). What a host needs beside is how its
@@ -211,9 +211,9 @@ axiom `go/strings`.Builder ⊆ `go/io`.Writer
 
 Checked against the host by the tooling, for Go by a conversion the compiler of Go must accept.
 
-### 6.2 `include`
+### 6.2 What an axiom gives
 
-In a companion, the operations of another's, their first parameter this set's: `module ReadWriter { include Reader Writer }`. It says ⊆ of each.
+`axiom ReadWriter ⊆ Reader ∩ Writer` gives the companion of `ReadWriter` the operations of each above it, their first parameter this set's: what may be asked of every element of a set may be asked of every element of a part of it. An operation the companion declares itself is its own (ADR 0268).
 
 ### 6.3 Not here
 
@@ -221,7 +221,7 @@ A view with a name, chosen where a module is used.
 
 ## 7. Facts
 
-What is assumed and not proven is written where the thing is declared: a host operation's `ensure`, with its evidence in the tooling, an `axiom`, a target's `fact max_len`. What is true of the language's own operations is the
+What is assumed and not proven is written where the thing is declared: a host operation's `ensure`, with its evidence in the tooling, an `axiom`. What is true of the language's own operations is the
 compiler's to know, by its procedures ([claims.md](claims.md)), and no file states it.
 
 ### 7.5 Where one holds

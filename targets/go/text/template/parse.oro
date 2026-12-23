@@ -118,7 +118,6 @@ module go/text/template/parse {
         pub fn Position(self ∈ Node) (0..2^63-1) pure { host expr "int(${self}.Position())" }
     }
     module BranchNode {
-        include `go/text/template/parse/Node`
         // deprecated by Go, "kept for compatibility"
         pub fn Line(self ∈ BranchNode) (0..2^63-1) pure { host expr "${self}.Line" }
         pub fn Pipe(self ∈ BranchNode) (PipeNode) pure { host expr "${self}.Pipe" }
@@ -126,45 +125,34 @@ module go/text/template/parse {
         pub fn ElseList(self ∈ BranchNode) (Option(ListNode)) pure { host expr "${self}.ElseList" }
     }
     module TextNode {
-        include `go/text/template/parse/Node`
         pub fn Text(self ∈ TextNode) (Array(0..255)) pure { host expr "${self}.Text" }
     }
     module ActionNode {
-        include `go/text/template/parse/Node`
         // deprecated by Go, "kept for compatibility"
         pub fn Line(self ∈ ActionNode) (0..2^63-1) pure { host expr "${self}.Line" }
         pub fn Pipe(self ∈ ActionNode) (PipeNode) pure { host expr "${self}.Pipe" }
     }
     module BoolNode {
-        include `go/text/template/parse/Node`
         pub fn True(self ∈ BoolNode) (Bool) pure { host expr "${self}.True" }
     }
     module ChainNode {
-        include `go/text/template/parse/Node`
         pub fn Node(self ∈ ChainNode) (`go/text/template/parse`.Node) pure { host expr "${self}.Node" }
         pub fn Field(self ∈ ChainNode) (Array(bytestring)) pure { host expr "${self}.Field" }
         // the field, which begins with a period, at the chain's end; Go panics on another
         pub fn Add(self ∈ ChainNode, field ∈ bytestring) (ChainNode) { host stmt "${self}.Add(${field})" }
     }
     module CommandNode {
-        include `go/text/template/parse/Node`
         pub fn Args(self ∈ CommandNode) (Array(Node)) pure { host expr "${self}.Args" }
     }
-    module DotNode {
-        include `go/text/template/parse/Node`
-    }
     module FieldNode {
-        include `go/text/template/parse/Node`
         pub fn Ident(self ∈ FieldNode) (Array(bytestring)) pure { host expr "${self}.Ident" }
     }
     module IdentifierNode {
-        include `go/text/template/parse/Node`
         pub fn Ident(self ∈ IdentifierNode) (bytestring) pure { host expr "${self}.Ident" }
         pub fn SetPos(self ∈ IdentifierNode, pos ∈ Word) (IdentifierNode) { host expr "${self}.SetPos(parse.Pos(${pos}))" import "text/template/parse" }
         pub fn SetTree(self ∈ IdentifierNode, t ∈ `go/text/template/parse`.Tree) (IdentifierNode) { host expr "${self}.SetTree(${t})" }
     }
     module IfNode {
-        include `go/text/template/parse/Node`
         // deprecated by Go, "kept for compatibility"
         pub fn Line(self ∈ IfNode) (0..2^63-1) pure { host expr "${self}.Line" }
         pub fn Pipe(self ∈ IfNode) (PipeNode) pure { host expr "${self}.Pipe" }
@@ -172,15 +160,10 @@ module go/text/template/parse {
         pub fn ElseList(self ∈ IfNode) (Option(ListNode)) pure { host expr "${self}.ElseList" }
     }
     module ListNode {
-        include `go/text/template/parse/Node`
         pub fn Nodes(self ∈ ListNode) (Array(Node)) pure { host expr "${self}.Nodes" }
         pub fn CopyList(self ∈ ListNode) (ListNode) { host expr "${self}.CopyList()" }
     }
-    module NilNode {
-        include `go/text/template/parse/Node`
-    }
     module NumberNode {
-        include `go/text/template/parse/Node`
         pub fn IsInt(self ∈ NumberNode) (Bool) pure { host expr "${self}.IsInt" }
         pub fn IsUint(self ∈ NumberNode) (Bool) pure { host expr "${self}.IsUint" }
         pub fn IsFloat(self ∈ NumberNode) (Bool) pure { host expr "${self}.IsFloat" }
@@ -192,7 +175,6 @@ module go/text/template/parse {
         pub fn Text(self ∈ NumberNode) (bytestring) pure { host expr "${self}.Text" }
     }
     module PipeNode {
-        include `go/text/template/parse/Node`
         // deprecated by Go, "kept for compatibility"
         pub fn Line(self ∈ PipeNode) (0..2^63-1) pure { host expr "${self}.Line" }
         pub fn IsAssign(self ∈ PipeNode) (Bool) pure { host expr "${self}.IsAssign" }
@@ -201,7 +183,6 @@ module go/text/template/parse {
         pub fn CopyPipe(self ∈ PipeNode) (PipeNode) { host expr "${self}.CopyPipe()" }
     }
     module RangeNode {
-        include `go/text/template/parse/Node`
         // deprecated by Go, "kept for compatibility"
         pub fn Line(self ∈ RangeNode) (0..2^63-1) pure { host expr "${self}.Line" }
         pub fn Pipe(self ∈ RangeNode) (PipeNode) pure { host expr "${self}.Pipe" }
@@ -209,23 +190,19 @@ module go/text/template/parse {
         pub fn ElseList(self ∈ RangeNode) (Option(ListNode)) pure { host expr "${self}.ElseList" }
     }
     module StringNode {
-        include `go/text/template/parse/Node`
         pub fn Quoted(self ∈ StringNode) (bytestring) pure { host expr "${self}.Quoted" }
         pub fn Text(self ∈ StringNode) (bytestring) pure { host expr "${self}.Text" }
     }
     module TemplateNode {
-        include `go/text/template/parse/Node`
         // deprecated by Go, "kept for compatibility"
         pub fn Line(self ∈ TemplateNode) (0..2^63-1) pure { host expr "${self}.Line" }
         pub fn Name(self ∈ TemplateNode) (bytestring) pure { host expr "${self}.Name" }
         pub fn Pipe(self ∈ TemplateNode) (Option(PipeNode)) pure { host expr "${self}.Pipe" }
     }
     module VariableNode {
-        include `go/text/template/parse/Node`
         pub fn Ident(self ∈ VariableNode) (Array(bytestring)) pure { host expr "${self}.Ident" }
     }
     module WithNode {
-        include `go/text/template/parse/Node`
         // deprecated by Go, "kept for compatibility"
         pub fn Line(self ∈ WithNode) (0..2^63-1) pure { host expr "${self}.Line" }
         pub fn Pipe(self ∈ WithNode) (PipeNode) pure { host expr "${self}.Pipe" }
@@ -233,16 +210,13 @@ module go/text/template/parse {
         pub fn ElseList(self ∈ WithNode) (Option(ListNode)) pure { host expr "${self}.ElseList" }
     }
     module CommentNode {
-        include `go/text/template/parse/Node`
         pub fn Text(self ∈ CommentNode) (bytestring) pure { host expr "${self}.Text" }
     }
     module BreakNode {
-        include `go/text/template/parse/Node`
         // deprecated by Go, "kept for compatibility"
         pub fn Line(self ∈ BreakNode) (0..2^63-1) pure { host expr "${self}.Line" }
     }
     module ContinueNode {
-        include `go/text/template/parse/Node`
         // deprecated by Go, "kept for compatibility"
         pub fn Line(self ∈ ContinueNode) (0..2^63-1) pure { host expr "${self}.Line" }
     }

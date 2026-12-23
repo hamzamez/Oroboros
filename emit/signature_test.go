@@ -61,7 +61,7 @@ func TestAWrittenDeclarationsRow(t *testing.T) {
 		{"fn f(x ∈ Array(0..255)) () ensure x' == x", Lent{false, true}},
 		{"fn f(x ∈ Array(0..255)) () ensure x' ↦ _", Lent{true, false}},
 		{"fn f(x ∈ Array(0..255)) () ensure x' == x && x' ↦ _", Lent{false, false}},
-		{"fn f(x ∈ Array(0..255) linear) ()", Lent{true, false}},
+		{"fn f(x ∈ Array(0..255) inout) ()", Lent{true, false}},
 		{"fn f(x ∈ Array(0..255)) (r ∈ Int) pure", Lent{false, true}},
 		{"fn f(x ∈ Array(0..255)) (r ∈ Int) pure ensure x' ↦ _", Lent{false, false}},
 		{"fn f(x ∈ String) ()", Lent{true, true}},

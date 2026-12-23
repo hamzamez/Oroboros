@@ -2,7 +2,7 @@
 // target and each backend prints the same input (backend-2026-10-26).
 // 100 rounds of a 200000 sieve, summed: 1798400.
 
-fn cross(c linear, i, n) {
+fn cross(c inout, i, n) {
     loop j = i * i { j < n -> { c[j] := true; again(j + i) }; else -> () }
 }
 

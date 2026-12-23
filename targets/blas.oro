@@ -33,6 +33,3 @@ module num/vec {
 // The four the BACKEND implements. No types: fold-range is
 // A x int x ((A,int) -> A) -> A, which a monomorphic table cannot express,
 // and writing one was a false statement (target-files.md §4).
-structural fold_range `loop` pure
-structural fold_range2 loop2 pure
-structural make_vec build pure

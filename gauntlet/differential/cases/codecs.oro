@@ -6,7 +6,7 @@
 //   lost the bits past 2^32; the decoders sum their digits);
 // - a partial codec, 0..9, through `check`;
 // - a segment, d[4:12], summed by a definition;
-// - two copies of one table by bytes.copy, a linear result: the first is
+// - two copies of one table by bytes.copy, a result of its own: the first is
 //   written by `put`, and the second must not see it (generativity: two calls,
 //   two regions).
 //

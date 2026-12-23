@@ -1,7 +1,7 @@
 use io
 
 // if every two neighbours are of one colour, any n horses are
-lemma same(t ∈ Array(Int), lo ∈ Nat, n ∈ 1..)
+fn same(t ∈ Array(Int), lo ∈ Nat, n ∈ 1..) ()
     where lo + n <= len(t) && (∀ i ∈ 0..len(t) - 2 : t[i] == t[i + 1])
     ensure ∀ i ∈ lo..lo + n - 1 : t[i] == t[lo]
 {

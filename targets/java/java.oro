@@ -68,7 +68,7 @@ repr ref(Bool) host "Boolean"
 // is true everywhere and true here, but too wide to hold an index. This is
 // the platform fact indextype-2026-08-25 hardcoded in Go, stated where a
 // target author can act on it.
-fact max_len (a ∈ Array(A)) len(a) <= (2^31-1)
+axiom ∀ a ∈ Array(A) : len(a) <= (2^31-1)
 
 set Int = host "long"
 set F64 = host "double"

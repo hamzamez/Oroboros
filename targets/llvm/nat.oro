@@ -62,7 +62,7 @@ module big/nat {
         v
     }
     // a digit of a buffer being built, read back
-    fn rd(o linear, i) {
+    fn rd(o inout, i) {
         v = if i < 0 { 0 } else if i >= len(o) { 0 } else { o[i] }
         v
     }
@@ -90,7 +90,7 @@ module big/nat {
         v = if i < 0 { 0 } else if i >= n { 0 } else { t[i] }
         v
     }
-    fn rg(o linear, n, i) {
+    fn rg(o inout, n, i) {
         v = if i < 0 { 0 } else if i >= n { 0 } else { o[i] }
         v
     }
@@ -193,7 +193,7 @@ module big/nat {
     // state the first fold ends in its arguments: the carry or borrow, in {0, 1}
     // by its set (a claim each call discharges), and S's size so far. Each loop
     // bounds what it reads once, as its caller does.
-    fn addhi(o linear, x, j0, mx0, c0, s) {
+    fn addhi(o inout, x, j0, mx0, c0, s) {
         lx = len(x) - 1
         n2 = len(o) - 2
         m1 = if mx0 > lx { lx } else { mx0 }
@@ -208,7 +208,7 @@ module big/nat {
             }
         }
     }
-    fn subhi(o linear, x, j0, mx0, b0, top0, s) {
+    fn subhi(o inout, x, j0, mx0, b0, top0, s) {
         lx = len(x) - 1
         n2 = len(o) - 2
         m1 = if mx0 > lx { lx } else { mx0 }
@@ -226,7 +226,7 @@ module big/nat {
     }
     // a digit of a buffer being built, written where it is in the table: the dual
     // of rd, the identity off its domain
-    fn wr(o linear, i, v) { if i >= 0 && i < len(o) { o[i] := v } else { () } }
+    fn wr(o inout, i, v) { if i >= 0 && i < len(o) { o[i] := v } else { () } }
 
     // A: x + y with mx ≥ my. The index domain splits at my, [0, my) ⊔ [my, mx),
     // and A is a fold over it, so it is two loops in sequence, the carry passed
@@ -237,7 +237,7 @@ module big/nat {
     // read is in bounds by its loop's own guard. Its size is mx + c by the final
     // carry: x is normal, so with no carry out digit mx − 1 is at least x's top
     // digit, which is not 0. The carry goes at mx and the header at mx + 1.
-    fn addlp(o linear, x, mx0, y, my0, s) {
+    fn addlp(o inout, x, mx0, y, my0, s) {
         // the sizes against what the loop reads and writes, once: the identity on
         // every numeral (its size is below its length), and each read's bound a
         // path fact
@@ -261,7 +261,7 @@ module big/nat {
     // S: x − y with |x| ≥ |y|, the same split into two loops, the borrow in
     // {0, 1} and never out of the top. A difference's size is not its operands':
     // the size is the index past its last nonzero digit, tracked as it goes.
-    fn sublp(o linear, x, mx0, y, my0, s) {
+    fn sublp(o inout, x, mx0, y, my0, s) {
         // the sizes against what the loop reads and writes, once: the identity on
         // every numeral (its size is below its length), and each read's bound a
         // path fact
@@ -336,7 +336,7 @@ module big/nat {
     // A's DIGITS ARE READ PLAINLY, by i < ma <= la: size(a) is min(header / 2, len(a) - 1), so ma <= la, a fact the decision
     // loses where ma and la cross into the row apart; stated once a row, never taken. Read through dg, a guard a digit, the row
     // was no loop the printer could give two carry chains (rowasm-research).
-    fn macrow(ml, o linear, a, la, ma, y, j) {
+    fn macrow(ml, o inout, a, la, ma, y, j) {
         case {
             ma > la || la >= len(a) -> abandon("not a numeral: its size is past its digits")
             j < 0 || j + ma >= len(o) -> ()
@@ -452,7 +452,7 @@ module big/nat {
     // The row bounds what it reads and writes once (the library's idiom): the
     // identity on every node, since a slot lies inside its level's table (§5), so
     // every access is proven by the loop's guard and none is tested per digit.
-    fn kmac(o linear, x, ox0, m0, y, oo0) {
+    fn kmac(o inout, x, ox0, m0, y, oo0) {
         ox = if ox0 < 0 { 0 } else { ox0 }
         oo = if oo0 < 0 { 0 } else { oo0 }
         lx = len(x) - ox
@@ -688,7 +688,7 @@ module big/nat {
     // THE DOMAIN SPLITS WHERE THE SHORTER OPERAND ENDS, [0, n) ⊔ [n, m), as A's does: on the first each digit is a's times k and s's, a
     // row with no test of i at a digit (rowasm-2026-12-19), on the second whichever is left, the other 0. cm says s's digits are taken
     // through the complement, c0 its carry; it is one value the whole way, so it chooses a loop and not a digit
-    fn malp(o linear, s, ms0, a, ma0, k, cm, c0, sp, ss) {
+    fn malp(o inout, s, ms0, a, ma0, k, cm, c0, sp, ss) {
         ls = len(s) - 1
         la = len(a) - 1
         n2 = len(o) - 2
@@ -717,7 +717,7 @@ module big/nat {
         }
     }
     // s + a·k and (B^n − 1 − s) + a·k + 1 on the first n digits, the last carry answered
-    fn marow(o linear, s, a, n, k) {
+    fn marow(o inout, s, a, n, k) {
         loop i = 0, c = 0 {
             i >= n -> c
             else -> {
@@ -727,7 +727,7 @@ module big/nat {
             }
         }
     }
-    fn marow1(o linear, s, a, n, k) {
+    fn marow1(o inout, s, a, n, k) {
         loop i = 0, c = 1 {
             i >= n -> c
             else -> {
@@ -738,7 +738,7 @@ module big/nat {
         }
     }
     // the size of the first m digits: past the last that is not 0, read from the top, where it is
-    fn mtop(o linear, m) {
+    fn mtop(o inout, m) {
         loop i = m {
             i < 1 || i > len(o) -> 0
             o[i - 1] != 0 -> i
@@ -746,7 +746,7 @@ module big/nat {
         }
     }
     // the true top c at m and the header at m + 1; c = −1 says the digits are B^m − |v|, negated first
-    fn mafin(o linear, m, c, top, sp, ss) {
+    fn mafin(o inout, m, c, top, sp, ss) {
         case {
             m < 0 || m + 1 >= len(o) -> ()
             c < 0 -> {
@@ -761,7 +761,7 @@ module big/nat {
         }
     }
     // B^m − x in place, x the first m digits, 0 < x < B^m: (B − 1 − xᵢ)ᵢ + 1, and its size
-    fn negm(o linear, m) {
+    fn negm(o inout, m) {
         loop i = 0, c = 1, top = 0 {
             i >= m || i >= len(o) -> top
             else -> {
@@ -1012,7 +1012,7 @@ module big/nat {
             else -> { kput(o, p, j * w, w); again(j + 1, sqr(ml, p)) }
         }
     }
-    fn kput(o linear, p, b0, w) {
+    fn kput(o inout, p, b0, w) {
         m = size(p)
         b = if b0 < 0 { 0 } else { b0 }
         loop i = 0 {
@@ -1083,7 +1083,7 @@ module big/nat {
     // two places and the borrow's chain holds no write: read, subtracted and written at one place, LLVM folds them into
     // one `sbb` on memory and the step was 22% slower (divinplace-2026-12-16). GMP's form, the borrow folded into the
     // carry word, c′ = ⌊p / B⌋ + borrow, was measured too: a chain as long, and 6% slower.
-    fn kmsubrow(o linear, b0, v, k0, q) {
+    fn kmsubrow(o inout, b0, v, k0, q) {
         b = if b0 < 0 { 0 } else { b0 }
         lo = len(o) - b - 1
         lv = len(v) - 1
@@ -1101,7 +1101,7 @@ module big/nat {
 
     // D6: U[b .. b + k] += v, the carry into the top word, mod B there: it cancels
     // the complement
-    fn kaddrow(o linear, b0, v, k0) {
+    fn kaddrow(o inout, b0, v, k0) {
         b = if b0 < 0 { 0 } else { b0 }
         lo = len(o) - b - 1
         lv = len(v) - 1

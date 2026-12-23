@@ -46,7 +46,7 @@ module windows/lent {
         c
     }
     // the window's name, copied into b, and its length
-    fn name(m ∈ minwindef.UINT, w ∈ minwindef.WPARAM, l ∈ minwindef.LPARAM, b ∈ Array(0..255) linear) (minwindef.INT) where a.message(m, w, l) == 1 && m == 1 && len(b) >= 1 && len(b) <= 2^31-1 {
+    fn name(m ∈ minwindef.UINT, w ∈ minwindef.WPARAM, l ∈ minwindef.LPARAM, b ∈ Array(0..255) inout) (minwindef.INT) where a.message(m, w, l) == 1 && m == 1 && len(b) >= 1 && len(b) <= 2^31-1 {
         (c, r) = raw.CopyCreate(llvm.pointer(l))
         ignore(raw.CopyString(b, llvm.pointer(addr(c.lpszName)), len(b)))
         raw.Length(llvm.pointer(addr(c.lpszName)))
@@ -60,7 +60,7 @@ module windows/lent {
         ignore(raw.PutMinMax(llvm.pointer(l), q))
     }
     // the bytes sent, copied into b where they fit, and how many they are
-    fn data(m ∈ minwindef.UINT, w ∈ minwindef.WPARAM, l ∈ minwindef.LPARAM, b ∈ Array(0..255) linear) (0..2^32-1) where a.message(m, w, l) == 1 && m == 74 {
+    fn data(m ∈ minwindef.UINT, w ∈ minwindef.WPARAM, l ∈ minwindef.LPARAM, b ∈ Array(0..255) inout) (0..2^32-1) where a.message(m, w, l) == 1 && m == 74 {
         (c, r) = raw.CopyData(llvm.pointer(l))
         if c.cbData <= len(b) { ignore(raw.CopyBytes(b, llvm.pointer(addr(c.lpData)), c.cbData)) }
         c.cbData

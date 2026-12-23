@@ -39,7 +39,7 @@ module go/go/parser {
     // the positions are of a file set nobody holds
     pub fn ParseExpr(x ∈ bytestring) (t ∈ Option(`go/go/ast`.Expr), e ∈ Option(error)) ensure t ↦ _ { host expr "parser.ParseExpr(${x})" import "go/parser" }
     // the packages of a directory's files whose FileInfo filter holds of, and the first error; deprecated, since it reads no build tag
-    pub fn ParseDir(fset ∈ `go/go/token`.FileSet, path ∈ bytestring, filter ∈ fn(info ∈ `go/io/fs`.FileInfo) (Bool), mode ∈ 0..127) (p ∈ Packages, e ∈ Option(error)) ensure p ↦ _ {
+    pub fn ParseDir(fset ∈ `go/go/token`.FileSet, path ∈ bytestring, filter ∈ fn(info ∈ `go/io/fs`.FileInfo) (Bool), mode ∈ 0..127) (p ∈ Packages, e ∈ Option(error)) ensure filter' ↦ _ && p ↦ _ {
         host expr "parser.ParseDir(${fset}, ${path}, ${filter}, parser.Mode(${mode}))" import "go/parser"
     }
 

@@ -37,12 +37,12 @@ module windows/fileapi {
     }
 
     // READS INTO the region s: ReadFile(h, s, len(s), &read, NULL), the count
-    // read a result (ADR 0131). The table is lent, `linear`, so the write is the
+    // read a result (ADR 0131). The table is lent, `inout`, so the write is the
     // caller's to see (ADR 0084), and a program passes b or b[lo:hi] (ADR 0132).
     // A synchronous read of a file returns fewer than len(s) only at its end,
     // and never more: the count is at most nNumberOfBytesToRead, io.Reader's
     // law, as Go's File.Read states it.
-    pub fn ReadFile(h ∈ winnt.HANDLE, s ∈ Array(0..255) linear) (got ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where len(s) <= 2^32-1 ensure got <= len(s) {
+    pub fn ReadFile(h ∈ winnt.HANDLE, s ∈ Array(0..255) inout) (got ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where len(s) <= 2^32-1 ensure got <= len(s) {
         host expr call ReadFile(h, s, len(s), &got, NULL) stdcall lib "kernel32"
     }
 

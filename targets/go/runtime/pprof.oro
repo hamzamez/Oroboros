@@ -31,11 +31,11 @@ module go/runtime/pprof {
     pub fn Label(ctx ∈ `go/context`.Context, key ∈ bytestring) (Option(bytestring)) pure { host expr "pprof.Label(${ctx}, ${key})" import "runtime/pprof" comma_ok }
     pub fn SetGoroutineLabels(ctx ∈ `go/context`.Context) (`go/context`.Context) { host stmt "pprof.SetGoroutineLabels(${ctx})" import "runtime/pprof" }
     // f is given the context with the labels
-    pub fn Do(ctx ∈ `go/context`.Context, labels ∈ LabelSet, f ∈ fn(ctx ∈ `go/context`.Context) () calls 1) (`go/context`.Context) {
+    pub fn Do(ctx ∈ `go/context`.Context, labels ∈ LabelSet, f ∈ fn(ctx ∈ `go/context`.Context) () calls 1) (`go/context`.Context) ensure f' ↦ _ {
         host stmt "pprof.Do(${ctx}, ${labels}, ${f})" import "runtime/pprof"
     }
     // f's answer is whether to go on
-    pub fn ForLabels(ctx ∈ `go/context`.Context, f ∈ fn(key ∈ bytestring, value ∈ bytestring) (more ∈ Bool) ordered) (`go/context`.Context) {
+    pub fn ForLabels(ctx ∈ `go/context`.Context, f ∈ fn(key ∈ bytestring, value ∈ bytestring) (more ∈ Bool) ordered) (`go/context`.Context) ensure f' ↦ _ {
         host stmt "pprof.ForLabels(${ctx}, ${f})" import "runtime/pprof"
     }
 

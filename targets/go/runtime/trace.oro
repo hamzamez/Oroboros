@@ -20,7 +20,7 @@ module go/runtime/trace {
     pub fn IsEnabled() (Bool) { host expr "trace.IsEnabled()" import "runtime/trace" }
 
     pub fn StartRegion(ctx ∈ `go/context`.Context, regionType ∈ bytestring) (Region) { host expr "trace.StartRegion(${ctx}, ${regionType})" import "runtime/trace" }
-    pub fn WithRegion(ctx ∈ `go/context`.Context, regionType ∈ bytestring, f ∈ fn() () calls 1) (`go/context`.Context) {
+    pub fn WithRegion(ctx ∈ `go/context`.Context, regionType ∈ bytestring, f ∈ fn() () calls 1) (`go/context`.Context) ensure f' ↦ _ {
         host stmt "trace.WithRegion(${ctx}, ${regionType}, ${f})" import "runtime/trace"
     }
     pub fn NewTask(pctx ∈ `go/context`.Context, taskType ∈ bytestring) (ctx ∈ `go/context`.Context, task ∈ Task) {

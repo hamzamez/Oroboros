@@ -120,7 +120,7 @@ module go/archive/tar {
     module Reader {
         use result
         pub fn Next(self ∈ Reader) (result.Result(Header, error)) { host expr "${self}.Next()" import "archive/tar" }
-        pub fn Read(self ∈ Reader, b ∈ Array(0..255) linear) (n ∈ 0..2^63-1, r ∈ result.Result((), error))
+        pub fn Read(self ∈ Reader, b ∈ Array(0..255) inout) (n ∈ 0..2^63-1, r ∈ result.Result((), error))
                 ensure n <= len(b') && len(b') == len(b) {
             host expr "${self}.Read(${b})" import "archive/tar"
         }

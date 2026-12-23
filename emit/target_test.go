@@ -148,9 +148,9 @@ func TestEveryTargetHasTheLanguagesConstructs(t *testing.T) {
 // the line has misunderstood where the boundary is, and the message says so.
 func TestDeclaringALanguageConstructIsAnError(t *testing.T) {
 	for _, line := range []string{
-		`structural let let pure`,
-		"structural `loop` iterate pure",
-		"structural `if` cond pure",
+		"fn let(x ∈ Int) (Int) pure { host expr \"${x}\" }",
+		"fn `loop`(x ∈ Int) (Int) pure { host expr \"${x}\" }",
+		"fn `if`(x ∈ Int) (Int) pure { host expr \"${x}\" }",
 	} {
 		dir := t.TempDir()
 		path := filepath.Join(dir, "t.oro")

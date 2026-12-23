@@ -26,7 +26,7 @@ func TestACrashBesideAStoreLeavesTheBufferAsItIs(t *testing.T) {
 
 fn slot(n ∈ Nat, i ∈ Int) { if i ∈ 0..n-1 { 'some(i) } else { 'none } }
 
-fn put(b ∈ Array(Int) linear, i ∈ Int, v ∈ 0..255) {
+fn put(b ∈ Array(Int) inout, i ∈ Int, v ∈ 0..255) {
     expect 'some(k) = slot(len(b), i) else "put: index out of range"
     b[k] := v
 }

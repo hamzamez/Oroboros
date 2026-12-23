@@ -23,9 +23,9 @@ module go/regexp/syntax {
     pub set Error = host "*syntax.Error"
     pub set ErrorCode = host "syntax.ErrorCode"
     // the number of a program's instructions, the logic's symbol: Len answers it, At owes it
-    pub spec insts(p ∈ Prog) (0..2^32-1)
+    pub fn insts(p ∈ Prog) (0..2^32-1)
     // that a tree holds no counted repetition: Simplify answers it, Compile owes it
-    pub spec simple(re ∈ `go/regexp/syntax`.Regexp) (Bool)
+    pub fn simple(re ∈ `go/regexp/syntax`.Regexp) (Bool)
 
     // Flags: how a text is read, and in a tree how a node was
     pub FoldCase ∈ set { 1 } = host "int(syntax.FoldCase)" import "regexp/syntax"

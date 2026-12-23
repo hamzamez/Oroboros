@@ -285,7 +285,6 @@ module go/debug/pe {
         pub fn NumberOfLineNumbers(self ∈ `go/debug/pe`.Section) (0..65535) pure { host expr "${self}.NumberOfLineNumbers" }
         pub fn Characteristics(self ∈ `go/debug/pe`.Section) (0..2^32-1) pure { host expr "${self}.Characteristics" }
         pub fn Relocs(self ∈ `go/debug/pe`.Section) (Array(`go/debug/pe`.Reloc)) pure { host expr "${self}.Relocs" }
-        include `go/io/ReaderAt`
         pub fn ReaderAt(self ∈ `go/debug/pe`.Section) (`go/io`.ReaderAt) pure { host expr "${self}.ReaderAt" }
         pub fn Data(self ∈ `go/debug/pe`.Section) (r ∈ result.Result(Array(0..255), error)) ensure r ↦ _ { host expr "${self}.Data()" import "debug/pe" }
         pub fn Open(self ∈ `go/debug/pe`.Section) (r ∈ `go/io`.ReadSeeker) ensure r ↦ _ { host expr "${self}.Open()" import "debug/pe" }

@@ -12,7 +12,7 @@ import (
 // bound and taken apart.
 func TestATupleIsTakenApartWhereItIsWritten(t *testing.T) {
 	const src = `use io
-fn swap(b ∈ Array(0..99) linear, i ∈ 0..len(b)-1, j ∈ 0..len(b)-1) {
+fn swap(b ∈ Array(0..99) inout, i ∈ 0..len(b)-1, j ∈ 0..len(b)-1) {
     (x, y) = (b[i], b[j])
     b[i] := y
     b[j] := x

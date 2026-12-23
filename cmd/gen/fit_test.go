@@ -320,7 +320,7 @@ func TestALongerProgramIsAskedAsAShorterOne(t *testing.T) {
 		return
 	}
 	src := func(n int, more string) string {
-		s := "export fn f(t ∈ Array(-2^63..2^63-1) linear, a ∈ 0..2^63-1, b ∈ 0..2^63-1, c ∈ 0..2^63-1) where len(t) == 40 && a + b - c <= 1000 && a + b - c >= 0 {\n"
+		s := "export fn f(t ∈ Array(-2^63..2^63-1) inout, a ∈ 0..2^63-1, b ∈ 0..2^63-1, c ∈ 0..2^63-1) where len(t) == 40 && a + b - c <= 1000 && a + b - c >= 0 {\n"
 		for k := range n {
 			s += fmt.Sprintf("    t[%d] := a - c + %d + b%s\n", k, k, more)
 		}

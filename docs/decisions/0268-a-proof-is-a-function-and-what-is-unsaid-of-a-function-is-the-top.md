@@ -1,7 +1,7 @@
 # 0268 — A proof is a function, a table's mode is `inout`, and what is unsaid of a function is the top
 
 Date: 2026-12-22
-Status: Accepted (hamza, 2026-12-22: "yes I agree to all five"), on [words-audit](../words-audit.md) §7. **Not built.** Reverses the two words of [0230](0230-a-spec-is-a-symbol-with-its-equation-and-a-lemma-a-definition-never-run.md), its meaning kept; [0191](0191-what-a-call-is-lent-is-a-formula.md)'s correction that kept `inout` and `linear` two words; and `kept` ([0193](0193-the-browser-is-a-layer-over-js-declared-by-its-own-names.md) item 4).
+Status: Accepted (hamza, 2026-12-22: "yes I agree to all five"), on [words-audit](../words-audit.md) §7. **Built** ([words](../../gauntlet/results/words-2026-12-23.md)), with three things found in the building, below. Reverses the two words of [0230](0230-a-spec-is-a-symbol-with-its-equation-and-a-lemma-a-definition-never-run.md), its meaning kept; [0191](0191-what-a-call-is-lent-is-a-formula.md)'s correction that kept `inout` and `linear` two words; and `kept` ([0193](0193-the-browser-is-a-layer-over-js-declared-by-its-own-names.md) item 4).
 
 ## Context
 
@@ -13,6 +13,13 @@ Each word was written both ways and compiled. A claim over a `fn` is decided as 
 2. **`linear` goes, and `inout` is the mode of a cell and of a table.** What a definition does with it, a store into the table or another table in its place, its body says. A host that wants the table's address says so in its host text, where representation goes.
 3. **`kept` goes.** Of a function given to a host, as of everything else, what is unsaid is the top: it may be kept, and its calls may overlap (0267). `ensure f' ↦ _` says it is given back when the call ends, and `ordered` that its calls come one after another.
 4. **`include` goes**: `axiom T ⊆ I` gives T's companion I's names. **`fact` goes**: an `axiom` is any formula, `axiom ∀ a ∈ Array(A) : len(a) <= N`. **`structural`, `loop2` and `store` go** with the retired layer.
+
+## Found in the building
+
+- **What decides item 1 is the definition and not its callers.** One that calls itself is the logic's; one that answers `()`, says its parameters' sets and has an `ensure`, over steps alone, is a proof. Every definition of the programs falls one way or the other, and a reader sees it without looking for a call.
+- **Item 2 needs no analysis of the body**: a store into a table that is a value goes into its copy (0216, of tables too), so the two uses of a lent table never differ in an answer. Nor is the address said in host text: no host needed it.
+- **A result had the mode too**, and it did nothing. A table that is its caller's own is `ensure r ↦ _`, which was in the language and is proven.
+- **An axiom's truth is no longer the compiler's to find.** With `include` it asked that the names be there; now the axiom gives them, and the check against the host asks.
 
 ## Why not
 

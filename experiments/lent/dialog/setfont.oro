@@ -8,7 +8,7 @@ set DIALOG = record { style ∈ 0..2^32-1, x ∈ S16, y ∈ S16, cx ∈ S16, cy 
 
 fn even(n) { n + n % 2 }
 // words at word `at`, where they fit; the word after them
-fn put(b ∈ Array(0..255) linear, at ∈ 0..60000, ws ∈ Array(0..65535)) (0..130000) {
+fn put(b ∈ Array(0..255) inout, at ∈ 0..60000, ws ∈ Array(0..65535)) (0..130000) {
     loop i = 0 {
         i >= len(ws) || i > 60000 -> at + i
         else -> { if at + i >= 0 && 2 * (at + i) + 1 < len(b) { b[2 * (at + i)] := ws[i] & 255; b[2 * (at + i) + 1] := ws[i] >> 8 }

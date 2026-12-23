@@ -289,7 +289,7 @@ module go/os {
     pub fn ExpandEnv(s ∈ bytestring) (bytestring) { host expr "os.ExpandEnv(${s})" import "os" }
     // "Expand replaces ${var} or $var in the string based on the mapping function": during the call, in an order go doc does not
     // state, so its λ writes nothing of the caller's (callbacks-go-markers.txt, U)
-    pub fn Expand(s ∈ bytestring, mapping ∈ fn(k ∈ bytestring) (v ∈ bytestring)) (bytestring) pure {
+    pub fn Expand(s ∈ bytestring, mapping ∈ fn(k ∈ bytestring) (v ∈ bytestring)) (bytestring) pure ensure mapping' ↦ _ {
         host expr "os.Expand(${s}, ${mapping})" import "os"
     }
 
@@ -340,7 +340,7 @@ module go/os {
         // first, so the error is a relevant 1 + E beside them, not a sum (errors.md §4.3).
         // The law, as its header's `ensure`: q is p handed back, so of p's length,
         // and n ≤ len q (ownbuf-2026-10-21, defect 2).
-        pub fn Read(self ∈ File, p ∈ Array(0..255) linear) (n ∈ 0..2^63-1, r ∈ result.Result((), error))
+        pub fn Read(self ∈ File, p ∈ Array(0..255) inout) (n ∈ 0..2^63-1, r ∈ result.Result((), error))
                 ensure n <= len(p') && len(p') == len(p) {
             host expr "${self}.Read(${p})" import "os"
         }
@@ -358,7 +358,7 @@ module go/os {
         // the platform's descriptor or handle, an integer (uintptr): Tier 2, what it means is the platform's
         pub fn Fd(self ∈ File) (0..2^64-1) { host expr "uint64(${self}.Fd())" import "os" }
         // io's positioned half (io.oro), partial successes.
-        pub fn ReadAt(self ∈ File, b ∈ Array(0..255) linear, off ∈ -2^63..2^63-1)
+        pub fn ReadAt(self ∈ File, b ∈ Array(0..255) inout, off ∈ -2^63..2^63-1)
                 (n ∈ 0..2^63-1, r ∈ result.Result((), error)) ensure n <= len(b') && len(b') == len(b) {
             host expr "${self}.ReadAt(${b}, int64(${off}))" import "os"
         }

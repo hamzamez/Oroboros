@@ -30,7 +30,7 @@ export fn main() { var b := true; p(b); io.print_line(if b { "yes" } else { "no"
 		}
 	}
 	for _, c := range []struct{ src, want string }{
-		{strings.Replace(tab, "{ 7, n }", "{ 12, n }", 1), "an element of|what it leaves in the cell it is lent is in"},
+		{strings.Replace(tab, "{ 7, n }", "{ 12, n }", 1), "an element of|what it leaves in the buffer it is lent is in"},
 		{strings.Replace(str, `s ++ "x"`, "3", 1), "3 is Int, but String is required|an integer literal is Int, but String is required"},
 	} {
 		if _, err := buildAndRunNoExec(t, c.src, "go"); !says(err, c.want) {

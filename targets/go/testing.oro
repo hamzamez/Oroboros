@@ -35,9 +35,9 @@ module go/testing {
     pub fn CoverMode() (bytestring) pure { host expr "testing.CoverMode()" import "testing" }
     pub fn Coverage() (F64) { host expr "testing.Coverage()" import "testing" }
     // "b.N is adjusted until the benchmark function lasts long enough to be timed reliably": one application after another
-    pub fn Benchmark(f ∈ fn(b ∈ B) () ordered) (BenchmarkResult) { host expr "testing.Benchmark(${f})" import "testing" }
+    pub fn Benchmark(f ∈ fn(b ∈ B) () ordered) (BenchmarkResult) ensure f' ↦ _ { host expr "testing.Benchmark(${f})" import "testing" }
     // "the function will first be run once as a warm-up"
-    pub fn AllocsPerRun(runs ∈ 1..2^31-1, f ∈ fn() () ordered) (F64) { host expr "testing.AllocsPerRun(${runs}, ${f})" import "testing" }
+    pub fn AllocsPerRun(runs ∈ 1..2^31-1, f ∈ fn() () ordered) (F64) ensure f' ↦ _ { host expr "testing.AllocsPerRun(${runs}, ${f})" import "testing" }
     // the coverage tool's own, "not covered (yet) by the Go 1 compatibility guidelines"
     pub fn RegisterCover(c ∈ Cover) () { host stmt "testing.RegisterCover(${c})" import "testing" }
 
@@ -140,9 +140,9 @@ module go/testing {
         // below 1 it does nothing
         pub fn SetParallelism(self ∈ B, p ∈ Word) (B) { host stmt "${self}.SetParallelism(${p})" }
         // "Run benchmarks f as a subbenchmark with the given name"
-        pub fn Run(self ∈ B, name ∈ bytestring, f ∈ fn(b ∈ B) () ordered) (Bool) { host expr "${self}.Run(${name}, ${f})" }
+        pub fn Run(self ∈ B, name ∈ bytestring, f ∈ fn(b ∈ B) () ordered) (Bool) ensure f' ↦ _ { host expr "${self}.Run(${name}, ${f})" }
         // several goroutines at once, each with the whole of f, sharing the iterations by Next
-        pub fn RunParallel(self ∈ B, body ∈ fn(pb ∈ PB) ()) (B) { host stmt "${self}.RunParallel(${body})" }
+        pub fn RunParallel(self ∈ B, body ∈ fn(pb ∈ PB) ()) (B) ensure body' ↦ _ { host stmt "${self}.RunParallel(${body})" }
     }
     module PB {
         pub fn Next(self ∈ PB) (Bool) { host expr "${self}.Next()" }

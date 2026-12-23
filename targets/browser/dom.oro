@@ -1,11 +1,13 @@
 // THE DOCUMENT (DOM and HTML standards, @webref/idl 3.88.0). A handle into the tree
 // the host holds; a read and a write are the document's, in program order (ADR 0010).
-// `include` is an interface's `: Parent`, its methods and the edge (theories.md §3.3).
+// An axiom is an interface's `: Parent`, its methods and the edge (theories.md §3.3).
 module browser {
     pub set EventTarget = host "EventTarget"
     pub set Node = host "Node"
     pub set Element = host "Element"
     pub set Event = host "Event"
+    axiom Node ⊆ EventTarget
+    axiom Element ⊆ Node
     repr Element niche host expr "%s === null"
 
     // EventListener, what a target calls at each event of its type
@@ -16,15 +18,11 @@ module browser {
     }
     module EventTarget {
         // the target's list of listeners holds the callback after the call
-        pub fn addEventListener(self ∈ EventTarget, type ∈ String, callback ∈ EventListener kept) () {
+        pub fn addEventListener(self ∈ EventTarget, type ∈ String, callback ∈ EventListener) () {
             host stmt "${self}.addEventListener(${type}, ${callback})"
         }
     }
     module Node {
-        include `browser/EventTarget`
         pub fn set_textContent(self ∈ Node, value ∈ String) () { host stmt "${self}.textContent = ${value}" }
-    }
-    module Element {
-        include `browser/Node`
     }
 }

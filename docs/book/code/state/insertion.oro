@@ -1,6 +1,6 @@
 use io
 
-fn sink(b ∈ Array(Int) linear, start) {
+fn sink(b ∈ Array(Int) inout, start) {
     loop j = start {
         j <= 0 || j >= len(b) -> ()
         b[j - 1] <= b[j] -> ()
@@ -13,7 +13,7 @@ fn sink(b ∈ Array(Int) linear, start) {
     }
 }
 
-fn sort(b ∈ Array(Int) linear) {
+fn sort(b ∈ Array(Int) inout) {
     loop i = 1 {
         i >= len(b) -> ()
         else -> { sink(b, i); again(i + 1) }

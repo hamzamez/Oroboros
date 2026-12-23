@@ -8,7 +8,7 @@
 // run is unfinished, i < mid, the index i + j − mid is below j ≤ hi. It is
 // i + (j − mid), not (i + j) − mid: i + j reaches 2n, past JavaScript's word
 // for a table past 2⁵², where j − mid stays in [−n, n].
-fn merge(a, b ∈ Array(Int) linear, lo, mid, hi, c) {
+fn merge(a, b ∈ Array(Int) inout, lo, mid, hi, c) {
     loop i = lo, j = mid {
         i < mid && j < hi && c(a[j], a[i]) < 0 -> { b[i + (j - mid)] := a[j]; again(i, j + 1) }
         i < mid -> { b[i + (j - mid)] := a[i]; again(i + 1, j) }
@@ -24,7 +24,7 @@ fn merge(a, b ∈ Array(Int) linear, lo, mid, hi, c) {
 fn upto(lo, d, n) { if d < n - lo { lo + d } else { n } }
 
 // One pass at width w over the first n elements.
-fn pass(a, b ∈ Array(Int) linear, n, w, c) {
+fn pass(a, b ∈ Array(Int) inout, n, w, c) {
     loop lo = 0 {
         lo >= n -> ()
         else -> {

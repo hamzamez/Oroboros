@@ -2,7 +2,7 @@
 
 package core
 
-// 96 planted faults, registered so that a memo can key on the active ones.
+// 99 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	RegisterPlants("core", map[string]any{
 		"PlantAddressSetFree":        &PlantAddressSetFree,
@@ -30,6 +30,7 @@ func init() {
 		"PlantConstOfANumeralOnly":   &PlantConstOfANumeralOnly,
 		"PlantCoreFormerAccepted":    &PlantCoreFormerAccepted,
 		"PlantDifferenceKept":        &PlantDifferenceKept,
+		"PlantEffectInAProof":        &PlantEffectInAProof,
 		"PlantEnsureUnsaid":          &PlantEnsureUnsaid,
 		"PlantEntryBlocksAbsolute":   &PlantEntryBlocksAbsolute,
 		"PlantFoldImpure":            &PlantFoldImpure,
@@ -70,6 +71,7 @@ func init() {
 		"PlantRefusalUnlined":        &PlantRefusalUnlined,
 		"PlantResultEndsDropped":     &PlantResultEndsDropped,
 		"PlantRewriteCopies":         &PlantRewriteCopies,
+		"PlantSelfCallRefused":       &PlantSelfCallRefused,
 		"PlantSelfSetAccepted":       &PlantSelfSetAccepted,
 		"PlantSeparationErased":      &PlantSeparationErased,
 		"PlantSeparationUntested":    &PlantSeparationUntested,
@@ -89,6 +91,7 @@ func init() {
 		"PlantTagIsAName":            &PlantTagIsAName,
 		"PlantTagReadAsDefinition":   &PlantTagReadAsDefinition,
 		"PlantTelescopeRefused":      &PlantTelescopeRefused,
+		"PlantTheoremUnread":         &PlantTheoremUnread,
 		"PlantTopClaimRefused":       &PlantTopClaimRefused,
 		"PlantTreeParamsUnbound":     &PlantTreeParamsUnbound,
 		"PlantTryCommaReversed":      &PlantTryCommaReversed,

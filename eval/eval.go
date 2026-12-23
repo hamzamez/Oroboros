@@ -989,8 +989,6 @@ func (e *ev) evalAt(t Exp, en *env) Val {
 		return e.zero(t.Set)
 	case Out:
 		return out{t.Set}
-	case Owned:
-		return e.eval(t.X, en)
 	case App:
 		// A CHOICE UNDER AN APPLICATION DISTRIBUTES (the book's 5.10): (if c { f } else { g })(x̄) is
 		// if c { f(x̄) } else { g(x̄) }, each path evaluating c, its arm, the arguments and the call once, in that order. A function
@@ -1001,6 +999,11 @@ func (e *ev) evalAt(t Exp, en *env) Val {
 				return func() Val { return e.eval(App{jump: t.jump, F: f, Args: t.Args, node: t.node}, en) }
 			}
 			return e.branch(e.eval(i.C, en), arm(i.A), arm(i.B))
+		}
+		// A PROOF CALLED IS USED (ADR 0268 item 1): what it needs owed and what it concludes known, and nothing run.
+		if g, ok := t.F.(Glob); ok && e.logic == nil && e.prog.logicKind(g.Name) == "lemma" {
+			e.useLemma(g.Name, e.terms(t.Args, en))
+			return tup{}
 		}
 		was := e.cur.closed
 		f, as := e.call(t, en)
@@ -1420,7 +1423,7 @@ func (e *ev) building(t Build, f func() Val) (v Val) {
 }
 
 // PlantAdoptShares takes a frozen table a name holds as the buffer's storage, no copy (cmd/build's
-// TestALinearResultHandedItsParameterIsACopy).
+// TestAResultThatIsItsParameterIsACopy).
 var PlantAdoptShares bool
 
 // PlantMapCopyShares takes a frozen map a name holds as the buffer itself, no copy: the copy's inserts are then the source's
@@ -1604,7 +1607,7 @@ func (e *ev) global(n string) Val {
 	case "spec": // a symbol of the logic, with its equation (lemma.go)
 		return glob{n}
 	case "lemma":
-		e.refuse("%s is a lemma, a theorem and no value: it is used by `assert %s(…)` (ADR 0145)", core.ShowName(n), core.ShowName(n))
+		e.refuse("%s is a theorem with its proof, and no value: it is used by its call, `%s(…)` (ADR 0268)", core.ShowName(n), core.ShowName(n))
 	}
 	if d := e.p.Defs[n]; d != nil {
 		e.depth++

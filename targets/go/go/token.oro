@@ -172,9 +172,9 @@ module go/go/token {
             host expr "${self}.PositionFor(token.Pos(${p}), ${adjusted})" import "go/token"
         }
         // "Iterate calls yield for the files in the file set in ascending Base order until yield returns false."
-        pub fn Iterate(self ∈ FileSet, yield ∈ fn(f ∈ `go/go/token`.File) (Bool) ordered) (FileSet) { host stmt "${self}.Iterate(${yield})" }
+        pub fn Iterate(self ∈ FileSet, yield ∈ fn(f ∈ `go/go/token`.File) (Bool) ordered) (FileSet) ensure yield' ↦ _ { host stmt "${self}.Iterate(${yield})" }
         // what encode is given is a struct of the package's own, with exported fields: json's Encode and gob's take it
-        pub fn Write(self ∈ FileSet, encode ∈ fn(v ∈ go.Value) (r ∈ Option(error)) calls 1) (result.Result((), error)) { host expr "${self}.Write(${encode})" }
+        pub fn Write(self ∈ FileSet, encode ∈ fn(v ∈ go.Value) (r ∈ Option(error)) calls 1) (result.Result((), error)) ensure encode' ↦ _ { host expr "${self}.Write(${encode})" }
     }
 
     module File {

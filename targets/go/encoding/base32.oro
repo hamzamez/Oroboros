@@ -60,25 +60,25 @@ module go/encoding/base32 {
                 where 0 <= n ensure 5 * (n / 8) <= r && r <= 5 * (n / 8) + 4 {
             host expr "${self}.DecodedLen(${n})" import "encoding/base32"
         }
-        pub fn Encode(self ∈ Encoding, dst ∈ Array(0..255) linear, src ∈ Array(0..255)) (Encoding)
+        pub fn Encode(self ∈ Encoding, dst ∈ Array(0..255) inout, src ∈ Array(0..255)) (Encoding)
                 where 8 * ((len(src) + 4) / 5) <= len(dst) ensure len(dst') == len(dst) && src' == src {
             host stmt "${self}.Encode(${dst}, ${src})" import "encoding/base32"
         }
-        pub fn AppendEncode(self ∈ Encoding, dst ∈ Array(0..255) linear, src ∈ Array(0..255))
-                (dst' ∈ Array(0..255) linear) ensure len(dst') >= len(dst) && src' == src {
+        pub fn AppendEncode(self ∈ Encoding, dst ∈ Array(0..255) inout, src ∈ Array(0..255))
+                (dst' ∈ Array(0..255) inout) ensure len(dst') >= len(dst) && src' == src {
             host expr "${self}.AppendEncode(${dst}, ${src})" import "encoding/base32"
         }
         // its own buffer, converted: it keeps no part of src (src/encoding/base32: make, Encode, string)
         pub fn EncodeToString(self ∈ Encoding, src ∈ Array(0..255)) (String) pure ensure src' ↦ _ {
             host expr "${self}.EncodeToString(${src})" import "encoding/base32"
         }
-        pub fn Decode(self ∈ Encoding, dst ∈ Array(0..255) linear, src ∈ Array(0..255))
+        pub fn Decode(self ∈ Encoding, dst ∈ Array(0..255) inout, src ∈ Array(0..255))
                 (n ∈ 0..2^63-1, r ∈ result.Result((), error))
                 where 5 * (len(src) / 8) + 4 <= len(dst) ensure n <= len(dst') && len(dst') == len(dst) && src' == src {
             host expr "${self}.Decode(${dst}, ${src})" import "encoding/base32"
         }
-        pub fn AppendDecode(self ∈ Encoding, dst ∈ Array(0..255) linear, src ∈ Array(0..255))
-                (dst' ∈ Array(0..255) linear, r ∈ result.Result((), error)) ensure len(dst') >= len(dst) && src' == src {
+        pub fn AppendDecode(self ∈ Encoding, dst ∈ Array(0..255) inout, src ∈ Array(0..255))
+                (dst' ∈ Array(0..255) inout, r ∈ result.Result((), error)) ensure len(dst') >= len(dst) && src' == src {
             host expr "${self}.AppendDecode(${dst}, ${src})" import "encoding/base32"
         }
         pub fn DecodeString(self ∈ Encoding, s ∈ bytestring) (r ∈ Array(0..255) × result.Result((), error)) pure ensure r ↦ _ {

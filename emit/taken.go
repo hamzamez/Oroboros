@@ -36,8 +36,14 @@ func takeTaken(p *Prim, path string) error {
 		switch {
 		case at < 0:
 			return fmt.Errorf("%s: %s takes %s ↦ _, and %s is no parameter of its (ADR 0261)", path, name, core.Spell(x), core.Spell(x))
+		case core.IsCell(p.Args[at]): // a struct the call keeps the address of (core/keptstruct.go)
+			if p.Kept == nil {
+				p.Kept = map[int]bool{}
+			}
+			p.Kept[at] = true
+			continue
 		case !hostKind(p.Args[at]):
-			return fmt.Errorf("%s: %s takes %s ↦ _, and %s is no host object: a table a call keeps is said by leaving `ensure %s' ↦ _` out, and a cell's struct by `kept` "+
+			return fmt.Errorf("%s: %s takes %s ↦ _, and %s is no host object: a table a call keeps is said by leaving `ensure %s' ↦ _` out "+
 				"(ADR 0261)", path, name, core.Spell(x), core.Spell(x), core.Spell(x))
 		case p.Pure:
 			return fmt.Errorf("%s: %s is pure and takes %s ↦ _: taking is an effect (ADR 0261)", path, name, core.Spell(x))
@@ -49,7 +55,7 @@ func takeTaken(p *Prim, path string) error {
 		}
 		p.Takes[at] = true
 	}
-	if p.Takes == nil {
+	if len(rest) == len(conjuncts(p.Where)) {
 		return nil
 	}
 	p.Where = nil

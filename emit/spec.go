@@ -2,6 +2,7 @@ package emit
 
 import (
 	"fmt"
+	"sort"
 	"strings"
 
 	"github.com/hamzamez/oroboros/core"
@@ -9,32 +10,81 @@ import (
 
 // THE TARGET'S SPECS (ADR 0200, core/spec.go): symbols of the logic that its declarations' claims are over.
 
-// declareSpec records `spec f(x ∈ S, …) (R)`: a pure operation with no form, whose value nothing computes.
-func (tg *Target) declareSpec(f *core.Term, mod, file string) error {
-	if mod == "" || len(f.Kids) != 4 || f.Kids[1].Kind != core.KName {
-		return fmt.Errorf("%s: a target's spec is a module's, `spec f(x ∈ S, …) (R)`, got %s", file, f)
-	}
-	p := Prim{Name: mod + "." + f.Kids[1].Name, Kind: "expr", Pure: true, Spec: true}
-	for _, b := range f.Kids[2].Kids {
-		ty := core.TypeTerm(b.Kids[1])
-		if ty == "" {
-			return fmt.Errorf("%s: in %s, %s is no set a spec can state", file, core.ShowName(p.Name), core.ShowTerm(b.Kids[1]))
+// logicsSymbols takes each header with no body that no fragment defines, and that a claim of the target names, for a symbol of the logic.
+func (tg *Target) logicsSymbols() error {
+	var spoken map[string]bool // the names the target's claims are over, each by its last part
+	speak := func(t *core.Term) {
+		var walk func(t *core.Term)
+		walk = func(t *core.Term) {
+			if t == nil {
+				return
+			}
+			if t.Kind == core.KName {
+				spoken[t.Name[strings.LastIndex(t.Name, ".")+1:]] = true
+			}
+			for _, k := range t.Kids {
+				walk(k)
+			}
 		}
-		p.Names = append(p.Names, b.Kids[0].Name)
-		p.Args = append(p.Args, ty)
+		walk(t)
 	}
-	p.Result = core.TypeTerm(f.Kids[3])
-	switch p.Result {
-	case "":
-		return fmt.Errorf("%s: %s is no set a spec can state", file, core.ShowTerm(f.Kids[3]))
-	case "bool":
-		p.SpecBool, p.Result = true, "int 0 1"
+	mods := make([]string, 0, len(tg.Defs))
+	for path := range tg.Defs {
+		mods = append(mods, path)
 	}
-	if _, dup := tg.Prims.Get(p.Name); dup {
-		return fmt.Errorf("%s: %s is declared twice", file, p.Name)
+	sort.Strings(mods)
+	for _, path := range mods {
+		defined := map[string]bool{}
+		for _, f := range tg.Defs[path] {
+			defined[f.Name] = defined[f.Name] || f.Kind == "def"
+		}
+		var left []core.Form
+		took := map[string]bool{}
+		for _, f := range tg.Defs[path] {
+			if f.Kind != "sig" || defined[f.Name] || f.Sig == nil || f.Sig.Unstated || f.Sig.Ensures != nil || f.Sig.Written != nil {
+				left = append(left, f)
+				continue
+			}
+			if spoken == nil {
+				spoken = map[string]bool{}
+				for _, p := range tg.Prims.All() {
+					speak(p.Where)
+					speak(p.Ensures)
+				}
+				for _, c := range tg.Callbacks {
+					speak(c.Where)
+				}
+				for _, fs := range tg.Defs {
+					for _, g := range fs {
+						if g.Kind == "sig" && g.Sig != nil {
+							speak(g.Sig.Written)
+							speak(g.Sig.Ensures)
+						}
+					}
+				}
+			}
+			if !spoken[f.Name] && !tg.part { // what speaks of it may be left out of a part, and a refusal on one is asked of the whole
+				left = append(left, f)
+				continue
+			}
+			if took[f.Name] {
+				continue
+			}
+			took[f.Name] = true
+			p := Prim{Name: path + "." + f.Name, Kind: "expr", Pure: true, Spec: true, Result: f.Sig.Result}
+			for _, q := range f.Sig.Params {
+				p.Names, p.Args = append(p.Names, q.Name), append(p.Args, q.Type)
+			}
+			if p.Result == "bool" {
+				p.SpecBool, p.Result = true, "int 0 1"
+			}
+			tg.SetPrim(p.Name, p)
+			tg.Names = append(tg.Names, p.Name)
+		}
+		if len(took) > 0 {
+			tg.Defs[path] = left
+		}
 	}
-	tg.SetPrim(p.Name, p)
-	tg.Names = append(tg.Names, p.Name)
 	return nil
 }
 

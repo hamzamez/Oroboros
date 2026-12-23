@@ -162,7 +162,7 @@ export fn main() {
 			"    }\n  }\n}\n", "of a scope that runs more than once"},
 		"a buffer": {keptHead + "export fn main() {\n  var t := array { 1, 2 }\n" + on("show(t[0])") + "  t[0] := 5\n}\n",
 			"is a buffer|a callback's state is given a set where it is lent, `s ∈ S inout`, and this one is lent nowhere"},
-		"a lent buffer": {keptHead + "fn make(t ∈ Array(0..9) linear) () where len(t) > 0 {\n" + on("show(t[0])") +
+		"a lent buffer": {keptHead + "fn make(t ∈ Array(0..9) inout) () where len(t) > 0 {\n" + on("show(t[0])") +
 			"  t[0] := 5\n}\nexport fn main() {\n  var t := array { 1, 2 }\n  make(t)\n}\n",
 			"is a buffer|a callback's state is given a set where it is lent, `s ∈ S inout`, and this one is lent nowhere"},
 		"another kept function's": {keptHead + "export fn main() {\n" + on("\nvar n := 0\n"+on("up(n); show(n)")) + "}\n", "of a scope that runs more than once"},
@@ -286,8 +286,7 @@ func TestAnAxiomsNamesAreItsModules(t *testing.T) {
 	const q = "module q {\n    set A = host \"A\"\n    set F = fn(x ∈ 0..9) ()\n"
 	for what, c := range map[string][3]string{
 		"a set declared nowhere": {"js", "module q {\n    set B = host \"B\"\n    axiom B ⊆ C\n}\n", "no set C is declared"},
-		"kept of no function":    {"js", q + "    fn f(a ∈ A kept) () { host stmt \"f(${a})\" }\n}\n", "`kept` is a callback parameter's"},
-		"kept on the plain JVM":  {"java", q + "    fn f(g ∈ F kept) () { host stmt \"f(${g})\" }\n}\n", "target java's `kept` is not built"},
+		"kept on the plain JVM":  {"java", q + "    fn f(g ∈ F) () { host stmt \"f(${g})\" }\n}\n", "which is not built on target java"},
 	} {
 		if err := load(c[0], c[1]); err == nil || !strings.Contains(err.Error(), c[2]) {
 			t.Errorf("%s: want it refused (%s), got %v", what, c[2], err)

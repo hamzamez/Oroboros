@@ -145,7 +145,7 @@ module big/limb {
     // When the bound IS a whole number of limbs, `lim` is 2^24 and a limb is under
     // 2^24 by construction, so the check is present, free, and never fires. That is
     // the right shape for a check whose job is to make two representations agree.
-    fn guard(n, lim, c, o linear) {
+    fn guard(n, lim, c, o inout) {
         if trap_if(c + if at(o, n - 1) < lim { 0 } else { 1 }) == 0 { () }
     }
 
@@ -214,7 +214,7 @@ module big/limb {
     //
     // The middle clause is also what discharges the store's bounds obligation in the
     // last one: its negation gives `i + j < n`, and `n` is the buffer's length.
-    fn macrow(n, lim, o linear, a, b, i) {
+    fn macrow(n, lim, o inout, a, b, i) {
         loop j = 0, c = 0 {
             j >= n -> { guard(n, lim, c, o); () }
             i + j >= n -> {

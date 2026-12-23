@@ -11,8 +11,9 @@ import (
 var (
 	moduleAtTop = regexp.MustCompile("(?m)^module `?([^` {]+)`?")
 	moduleInIt  = regexp.MustCompile("(?m)^    module `?([^` {]+)`? \\{")
-	hasAFunc    = regexp.MustCompile(`(?m)^        pub fn `)
-	hasAFuncTop = regexp.MustCompile(`(?m)^    pub fn `)
+	// a function of the host's, its body the host's: a header with none is a symbol of the logic (ADR 0268), and the host has nothing to check it against
+	hasAFunc    = regexp.MustCompile(`(?m)^        pub fn [^\n]*(?:\n {9,}[^\n]*)*?\bhost `)
+	hasAFuncTop = regexp.MustCompile(`(?m)^    pub fn [^\n]*(?:\n {5,}[^\n]*)*?\bhost `)
 )
 
 // unlisted is the modules of a hand file that declare functions and that none of listed names.

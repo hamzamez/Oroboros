@@ -135,7 +135,7 @@ func TestADeclarationsLibraryNamesAreTheLibrarys(t *testing.T) {
 						return
 					}
 					met++
-					if !regexp.MustCompile(`pub (spec|fn|lemma) ` + regexp.QuoteMeta(name[i+1:]) + `\(`).Match(src) {
+					if !regexp.MustCompile(`pub fn ` + regexp.QuoteMeta(name[i+1:]) + `\(`).Match(src) {
 						t.Errorf("%s: %s promises something of %s, which lib/%s.oro does not have", target, n, name, name[:i])
 					}
 				})
@@ -161,7 +161,7 @@ func eachName(t *core.Term, f func(string)) {
 
 // A FUNCTION WHOSE PROOF USES A LEMMA IS STILL A FUNCTION, and may be what a comparator compares by.
 func TestAComparatorsFunctionMayUseALemma(t *testing.T) {
-	src := "use sort\nspec half(n ∈ Nat) (Int) { if n <= 1 { 0 } else { half(n - 2) + 1 } }\nlemma halves(n ∈ Nat) ensure 2 * half(n) <= n && n <= 2 * half(n) + 1 { if n > 1 { assert halves(n - 2) } }\n" +
+	src := "use sort\nfn half(n ∈ Nat) (Int) { if n <= 1 { 0 } else { half(n - 2) + 1 } }\nfn halves(n ∈ Nat) () ensure 2 * half(n) <= n && n <= 2 * half(n) + 1 { if n > 1 { assert halves(n - 2) } }\n" +
 		"fn of(n ∈ 0..99) (r ∈ 0..49) ensure 2 * r <= n && n <= 2 * r + 1 {\n    assert halves(n)\n    n / 2\n}\n" +
 		"export fn f(t ∈ Array(0..99)) (r ∈ 0..99) where len(t) > 0 {\n    s = sort.by(t, fn(x, y) { of(x) - of(y) })\n    s[0]\n}\n"
 	verdicts(t, []struct{ what, src, why string }{{"by half", src, ""}})

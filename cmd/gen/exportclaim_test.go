@@ -61,19 +61,19 @@ func TestAnExportsClaimIsOwed(t *testing.T) {
 // WHAT A DEFINITION HANDS BACK IS OF THE SET ITS HEADER SAYS (ADR 0140, 0072; exportclaim-2026-12-22): a body that ends in `()`, or in the other results alone, gives what it was lent beside them, and a header's results were
 // claimed of the body's value alone: with one of each, of none, and of a buffer alone, of `()`, which refused a correct program.
 func TestWhatIsHandedBackIsOfItsSet(t *testing.T) {
-	const w = "w ∈ Array(0..255) linear"
+	const w = "w ∈ Array(0..255) inout"
 	for what, c := range map[string]struct {
 		src, says string
 		lost      bool // accepted where the results are claimed of the body's value alone
 	}{
-		"a number beside it, false": {"export fn f(" + w + ", n ∈ 0..99) (w' ∈ Array(0..255) linear, k ∈ 0..3) where 1 <= len(w) { w[0] := n; n }", "component 2 of its result is in 0..3", true},
-		"and of a definition":       {"fn g(" + w + ", n ∈ 0..99) (w' ∈ Array(0..255) linear, k ∈ 0..3) where 1 <= len(w) { w[0] := n; n }\nexport fn f(n ∈ 0..99) (Int) { var b := array { 0 : _ ∈ 0..3 }\n g(b, n) }", "component 2 of its result is in 0..3", true},
-		"its own, false":            {"export fn f(" + w + ", n ∈ 0..99) (w' ∈ Array(0..9) linear) where 1 <= len(w) { w[0] := n }", "in Array(0..9)", false},
-		"the second's, false":       {"export fn f(v ∈ Array(0..255) linear, " + w + ", n ∈ 0..99) (v' ∈ Array(0..255) linear, w' ∈ Array(0..9) linear) where 1 <= len(w) { w[0] := n }", "component 2 of its result is in", true},
-		"its ensure, false":         {"export fn f(" + w + ", n ∈ 0..99) (w' ∈ Array(0..255) linear) where 1 <= len(w) ensure w'[0] == 7 { w[0] := n }", "`w'`(0) == 7", false},
-		"its ensure, true":          {"export fn f(" + w + ", n ∈ 0..99) (w' ∈ Array(0..255) linear) where 1 <= len(w) ensure w'[0] == n { w[0] := n }", "", false},
-		"a number beside it, true":  {"export fn f(" + w + ", n ∈ 0..99) (w' ∈ Array(0..255) linear, k ∈ 0..3) where 1 <= len(w) { w[0] := n; n % 4 }", "", false},
-		"of a definition, true":     {"fn g(" + w + ", n ∈ 0..9) (w' ∈ Array(0..255) linear) where 1 <= len(w) { w[0] := n }\nexport fn f(n ∈ 0..9) (Int) { var b := array { 0 : _ ∈ 0..3 }\n g(b, n)\n b[0] }", "", false},
+		"a number beside it, false": {"export fn f(" + w + ", n ∈ 0..99) (w' ∈ Array(0..255) inout, k ∈ 0..3) where 1 <= len(w) { w[0] := n; n }", "component 2 of its result is in 0..3", true},
+		"and of a definition":       {"fn g(" + w + ", n ∈ 0..99) (w' ∈ Array(0..255) inout, k ∈ 0..3) where 1 <= len(w) { w[0] := n; n }\nexport fn f(n ∈ 0..99) (Int) { var b := array { 0 : _ ∈ 0..3 }\n g(b, n) }", "component 2 of its result is in 0..3", true},
+		"its own, false":            {"export fn f(" + w + ", n ∈ 0..99) (w' ∈ Array(0..9) inout) where 1 <= len(w) { w[0] := n }", "in Array(0..9)", false},
+		"the second's, false":       {"export fn f(v ∈ Array(0..255) inout, " + w + ", n ∈ 0..99) (v' ∈ Array(0..255) inout, w' ∈ Array(0..9) inout) where 1 <= len(w) { w[0] := n }", "component 2 of its result is in", true},
+		"its ensure, false":         {"export fn f(" + w + ", n ∈ 0..99) (w' ∈ Array(0..255) inout) where 1 <= len(w) ensure w'[0] == 7 { w[0] := n }", "`w'`(0) == 7", false},
+		"its ensure, true":          {"export fn f(" + w + ", n ∈ 0..99) (w' ∈ Array(0..255) inout) where 1 <= len(w) ensure w'[0] == n { w[0] := n }", "", false},
+		"a number beside it, true":  {"export fn f(" + w + ", n ∈ 0..99) (w' ∈ Array(0..255) inout, k ∈ 0..3) where 1 <= len(w) { w[0] := n; n % 4 }", "", false},
+		"of a definition, true":     {"fn g(" + w + ", n ∈ 0..9) (w' ∈ Array(0..255) inout) where 1 <= len(w) { w[0] := n }\nexport fn f(n ∈ 0..9) (Int) { var b := array { 0 : _ ∈ 0..3 }\n g(b, n)\n b[0] }", "", false},
 	} {
 		_, err := genGo(t, c.src)
 		if c.says == "" && err != nil || c.says != "" && (err == nil || !strings.Contains(err.Error(), c.says)) {

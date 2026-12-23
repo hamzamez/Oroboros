@@ -179,7 +179,7 @@ func checkKeptLater(tg *emit.Target, rows map[string]markerRow, doc func(string)
 			}
 			kept++
 			if !ok || r.escape != "P" || r.sentence == "" {
-				bad("%s's function is declared `kept`, and the markers file gives no sentence saying it is called within a later call", host)
+				bad("%s's function is not said to be given back, `ensure f' ↦ _`, so it is kept, and the markers file gives no sentence saying it is called within a later call", host)
 				continue
 			}
 			if text, err := doc(host); err != nil {

@@ -104,7 +104,7 @@ module go/fmt {
         pub fn UnreadRune(self ∈ ScanState) (result.Result((), error)) { host expr "${self}.UnreadRune()" }
         pub fn SkipSpace(self ∈ ScanState) (ScanState) { host stmt "${self}.SkipSpace()" }
         pub fn Width(self ∈ ScanState) (Word × Bool) pure { host expr "${self}.Width()" }
-        pub fn Read(self ∈ ScanState, buf ∈ Array(0..255) linear) (n ∈ 0..2^63-1, r ∈ result.Result((), error))
+        pub fn Read(self ∈ ScanState, buf ∈ Array(0..255) inout) (n ∈ 0..2^63-1, r ∈ result.Result((), error))
                 ensure n <= len(buf') && len(buf') == len(buf) {
             host expr "${self}.Read(${buf})"
         }
@@ -129,16 +129,16 @@ module go/fmt {
     }
 
     // ------------------------------------------------------------- to a buffer
-    pub fn Append(b ∈ Array(0..255) linear, a ∈ Array(go.Value)) (b' ∈ Array(0..255) linear) variadic
+    pub fn Append(b ∈ Array(0..255) inout, a ∈ Array(go.Value)) (b' ∈ Array(0..255) inout) variadic
             ensure len(b') >= len(b) && a' == a {
         host expr "fmt.Append(${b}, ${a}...)" import "fmt"
     }
-    pub fn Appendln(b ∈ Array(0..255) linear, a ∈ Array(go.Value)) (b' ∈ Array(0..255) linear) variadic
+    pub fn Appendln(b ∈ Array(0..255) inout, a ∈ Array(go.Value)) (b' ∈ Array(0..255) inout) variadic
             ensure len(b') > len(b) && a' == a {
         host expr "fmt.Appendln(${b}, ${a}...)" import "fmt"
     }
-    pub fn Appendf(b ∈ Array(0..255) linear, format ∈ bytestring,
-        a ∈ Array(go.Value)) (b' ∈ Array(0..255) linear) variadic ensure len(b') >= len(b) && a' == a {
+    pub fn Appendf(b ∈ Array(0..255) inout, format ∈ bytestring,
+        a ∈ Array(go.Value)) (b' ∈ Array(0..255) inout) variadic ensure len(b') >= len(b) && a' == a {
         host expr "fmt.Appendf(${b}, ${format}, ${a}...)" import "fmt"
     }
 

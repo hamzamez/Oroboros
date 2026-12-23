@@ -6,6 +6,8 @@ import (
 	"sort"
 	"strings"
 	"testing"
+
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // THE DECLARATION FORMS OF theories.md §8, as a target file writes them. Each
@@ -107,18 +109,18 @@ func TestAConstIsTheSigItMeans(t *testing.T) {
 	}
 }
 
-func TestReprAndFactAreRefusedOffTheirShapes(t *testing.T) {
+func TestReprAndAxiomAreRefusedOffTheirShapes(t *testing.T) {
 	refused := map[string]string{
-		`repr big medium`:                   "(repr big host) or (repr big limbs)",
-		`repr 5..1 host "x"`:                "is empty",
-		`repr shift 64`:                     "1 <= N <= 63",
-		`repr shift 31`:                     "`repr shift N by SHR, AND`",
-		"repr `map` hash":                   "`repr map` is retired",
-		`repr float host "double"`:          "(repr (int LO HI)",
-		`fact f (a ∈ Array(A)) len(a) < 3`:  "facts are specified",
-		`fact f (a ∈ Array(A)) len(b) <= 3`: "facts are specified",
-		`fact f (a ∈ Array(A)) len(a) <= 0`: "at least 1",
-		`set t = "spelling"`:                "a host spelling goes after `host`",
+		`repr big medium`:                    "(repr big host) or (repr big limbs)",
+		`repr 5..1 host "x"`:                 "is empty",
+		`repr shift 64`:                      "1 <= N <= 63",
+		`repr shift 31`:                      "`repr shift N by SHR, AND`",
+		"repr `map` hash":                    "`repr map` is retired",
+		`repr float host "double"`:           "(repr (int LO HI)",
+		`axiom ∀ a ∈ Array(A) : len(a) < 3`:  "what a target may state today is",
+		`axiom ∀ a ∈ Array(A) : len(b) <= 3`: "what a target may state today is",
+		`axiom ∀ a ∈ Array(A) : len(a) <= 0`: "at least 1",
+		`set t = "spelling"`:                 "a host spelling goes after `host`",
 	}
 	for decl, why := range refused {
 		if _, err := loadOne(t, decl); err == nil || !strings.Contains(err.Error(), why) {
@@ -130,7 +132,7 @@ repr shift 31 by shr, msk
 fn shr(a ∈ Int, b ∈ Int) (Int) pure { host expr "${a} >> ${b}" }
 fn msk(a ∈ Int, b ∈ Int) (Int) pure { host expr "${a} & ${b}" }
 repr ref(Int) host "Long"
-fact max_len (xs ∈ Array(A)) len(xs) <= (2^31-1)
+axiom ∀ xs ∈ Array(A) : len(xs) <= (2^31-1)
 set Map(K, V) = host "M<${K},${V}>"`)
 	if err != nil {
 		t.Fatal(err)
@@ -261,48 +263,44 @@ module go/io {
 	}
 }
 
-// A COMPANION IS A TYPE'S METHOD SET, `include` IS THEORY INCLUSION, AND THE
-// SUBTYPING EDGE IS DERIVED (theories.md §3.3, §6.1, §6.2).
+// A COMPANION IS A TYPE'S METHOD SET, AND AN AXIOM T ⊆ I IS THE INCLUSION OF I'S IN T'S (theories.md §3.3, §6.1; ADR 0268 item 4): what may be
+// asked of every element of I may be asked of every element of T, so I's operations are T's, through any number of axioms.
+// Planted: PlantAxiomGivesNoNames.
 //
 // An interface had no way to carry a method, which is the wall encoding/hex
 // recorded: a value of `io.WriteCloser` could be written to and never closed.
-func TestACompanionIncludesAnotherAndTheEdgeFollows(t *testing.T) {
-	tg, err := loadOne(t, "set error = host \"error\"\nset Int = host \"int\"\nmodule go/io {\n    set Writer = host \"io.Writer\"\n    set Closer = host \"io.Closer\"\n    set WriteCloser = host \"io.WriteCloser\"\n}\nmodule go/io/Writer {\n    fn Write(self ∈ `go/io`.Writer, p ∈ Int) (Int) { host expr \"${self}.Write(${p})\" }\n}\nmodule go/io/Closer {\n    fn Close(self ∈ `go/io`.Closer) (error) { host expr \"${self}.Close()\" }\n}\nmodule go/io/WriteCloser {\n    include `go/io/Writer` `go/io/Closer`\n}")
+func TestAnAxiomGivesACompanionsNames(t *testing.T) {
+	src := "set error = host \"error\"\nset Int = host \"int\"\nmodule go/io {\n    set Writer = host \"io.Writer\"\n    set Closer = host \"io.Closer\"\n    set WriteCloser = host \"io.WriteCloser\"\n    set File = host \"*os.File\"\n    axiom WriteCloser ⊆ Writer ∩ Closer\n    axiom File ⊆ WriteCloser\n}\nmodule go/io/Writer {\n    fn Write(self ∈ `go/io`.Writer, p ∈ Int) (Int) { host expr \"${self}.Write(${p})\" }\n}\nmodule go/io/Closer {\n    fn Close(self ∈ `go/io`.Closer) (error) { host expr \"${self}.Close()\" }\n}"
+	tg, err := loadOne(t, src)
 	if err != nil {
 		t.Fatal(err)
 	}
-	// THE DECLARATIONS ARE THE INCLUDED ONES, with the receiver retyped: a method
+	// THE DECLARATIONS ARE THE ONES ABOVE, with the receiver retyped: a method
 	// of Writer applies to a WriteCloser because a WriteCloser is one.
 	w, okW := tg.Prims.Get("go/io/WriteCloser.Write")
 	_, okC := tg.Prims.Get("go/io/WriteCloser.Close")
-	if !okW || !okC {
-		t.Fatalf("include must bring both method sets: Write=%v Close=%v", okW, okC)
+	_, okF := tg.Prims.Get("go/io/File.Close")
+	if !okW || !okC || !okF {
+		t.Fatalf("the axioms give both method sets, and through another: Write=%v Close=%v File's Close=%v", okW, okC, okF)
 	}
 	if w.Args[0] != "go/io.WriteCloser" || w.Args[1] != "int" || w.Form != "%s.Write(%s)" {
 		t.Errorf("the receiver is retyped and nothing else moves: %+v", w)
 	}
-	// AND THE EDGE IS A THEOREM: methods(I) ⊆ methods(T) is what T ≤ I says.
 	if !tg.Subsumes("go/io.WriteCloser", "go/io.Writer") || !tg.Subsumes("go/io.WriteCloser", "go/io.Closer") {
-		t.Error("an inclusion must derive the subsumption edge")
+		t.Error("an axiom is the subsumption edge")
 	}
 	if tg.Subsumes("go/io.Writer", "go/io.WriteCloser") {
 		t.Error("subsumption has a direction: a Writer is not a WriteCloser")
 	}
-}
-
-// AN EDGE IS A VIEW, AND A VIEW IS CHECKED (§6.1). It was declared and believed.
-func TestAFalseImplementsEdgeIsRefused(t *testing.T) {
-	decls := "set error = host \"error\"\n" +
-		"module go/io {\n    set Writer = host \"io.Writer\"\n    set Closer = host \"io.Closer\"\n    axiom Writer ⊆ `go/io`.Closer\n}\n" +
-		"module go/io/Closer {\n    fn Close(self ∈ `go/io`.Closer) (error) { host expr \"${self}.Close()\" }\n}\n"
-	_, err := loadOne(t, decls)
-	if err == nil || !strings.Contains(err.Error(), "is false") || !strings.Contains(err.Error(), "Close") {
-		t.Errorf("an edge whose interface declares a method the subject does not must be refused, got %v", err)
+	if !planted.Due(t) {
+		return
 	}
-	// The control: state the method and the same edge is accepted.
-	_, err = loadOne(t, decls+"module go/io/Writer {\n    fn Close(self ∈ `go/io`.Writer) (error) { host expr \"${self}.Close()\" }\n}\n")
-	if err != nil {
-		t.Errorf("the edge holds once the method is declared: %v", err)
+	PlantAxiomGivesNoNames = true
+	defer func() { PlantAxiomGivesNoNames = false }()
+	if tg, err := loadOne(t, src); err != nil {
+		t.Fatal(err)
+	} else if _, ok := tg.Prims.Get("go/io/WriteCloser.Close"); ok {
+		t.Error("PlantAxiomGivesNoNames: the name is there still, so this test cannot see the rule")
 	}
 }
 
@@ -314,7 +312,7 @@ func TestAViewMeetsABufferWithATableOfItsElement(t *testing.T) {
 	decls := func(implArg string) string {
 		return "set error = host \"error\"\n" +
 			"module go/io {\n    set Reader = host \"io.Reader\"\n    set R = host \"*R\"\n    axiom R ⊆ `go/io`.Reader\n}\n" +
-			"module go/io/Reader {\n    fn Read(self ∈ `go/io`.Reader, p ∈ Array(0..255) linear) (Int × error) {\n" +
+			"module go/io/Reader {\n    fn Read(self ∈ `go/io`.Reader, p ∈ Array(0..255) inout) (Int × error) {\n" +
 			"        host expr \"${self}.Read(${p})\"\n    }\n}\n" +
 			"module go/io/R {\n    fn Read(self ∈ `go/io`.R, p ∈ " + implArg + ") (Int × error) { host expr \"${self}.Read(${p})\" }\n}\n"
 	}
@@ -323,18 +321,6 @@ func TestAViewMeetsABufferWithATableOfItsElement(t *testing.T) {
 	}
 	if _, err := loadOne(t, decls("Array(Int)")); err == nil || !strings.Contains(err.Error(), "argument 2") {
 		t.Errorf("an array of another element must not meet the buffer, got %v", err)
-	}
-}
-
-func TestIncludeIsRefusedOffACompanion(t *testing.T) {
-	for body, want := range map[string]string{
-		"module go/io {\n    include `go/io/Writer`\n}":                                                             "not a companion",
-		"set t = host \"T\"\nmodule go/io {\n    set A = host \"A\"\n}\nmodule go/io/A {\n    include `go/io/B`\n}": "no type go/io.B is declared",
-		"module go/io {\n    set A = host \"A\"\n}\nmodule go/io/A {\n    include `go/io/A`\n}":                     "includes itself",
-	} {
-		if _, err := loadOne(t, body); err == nil || !strings.Contains(err.Error(), want) {
-			t.Errorf("%s: want a refusal naming %q, got %v", body, want, err)
-		}
 	}
 }
 

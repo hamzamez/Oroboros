@@ -73,7 +73,7 @@ module go/database/sql/driver {
         use result
         pub fn Columns(self ∈ `go/database/sql/driver`.Rows) (Array(bytestring)) { host expr "${self}.Columns()" }
         // The next row, written into dest, one place a column; io.EOF after the last
-        pub fn Next(self ∈ `go/database/sql/driver`.Rows, dest ∈ Array(`go/database/sql/driver`.Value) linear) (result.Result((), error)) ensure len(dest') == len(dest) {
+        pub fn Next(self ∈ `go/database/sql/driver`.Rows, dest ∈ Array(`go/database/sql/driver`.Value) inout) (result.Result((), error)) ensure len(dest') == len(dest) {
             host expr "${self}.Next(${dest})"
         }
         pub fn Close(self ∈ `go/database/sql/driver`.Rows) (result.Result((), error)) { host expr "${self}.Close()" }

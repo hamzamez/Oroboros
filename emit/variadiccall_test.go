@@ -119,7 +119,7 @@ func TestAVariadicStatementsValueIsTheUnit(t *testing.T) {
 	if _, err := entryGoLoad(t, src("()")); err != nil {
 		t.Errorf("a function ending in a print: %v", err)
 	}
-	if _, err := entryGoLoad(t, src("(Int)")); err == nil || !strings.Contains(err.Error(), "does not produce") {
+	if _, err := entryGoLoad(t, src("(Int)")); err == nil || !strings.Contains(err.Error(), "its body answers nothing, ()") {
 		t.Errorf("a function declared (Int) ending in a print, whose value is the unit: want it refused, got %v", err)
 	}
 }

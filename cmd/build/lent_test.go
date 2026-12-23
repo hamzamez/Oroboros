@@ -46,7 +46,7 @@ func TestAWindowProcedureReadsWhatItIsLent(t *testing.T) {
 		{"another integer of the message", with("winuser.GetMinMaxInfo(m, w, l)", "winuser.GetMinMaxInfo(m, w, w & 65535)"), "which does not follow"},
 		{"an lParam kept, and read in a later call", kept, "requires `windows/winuser`.message(78, 0, "},
 		{"a forged message forwarded", with("winuser.DefWindowProcA(h, m, w, l)", "winuser.DefWindowProcA(h, 12, 0, 1234567)"), "requires `windows/winuser`.message(12, 0, 1234567)"},
-		{"a spec computed", with("m == wm_create ->", "m == wm_create && winuser.message(m, w, l) ->"), "winuser`.message is the logic's: a spec with no body is computed by nothing"},
+		{"a spec computed", with("m == wm_create ->", "m == wm_create && winuser.message(m, w, l) ->"), "winuser`.message is the logic's: a function with no body is computed by nothing"},
 		{"a spec in an invariant", with("            say(c.cx)\n", "            say(loop i = 0 invariant winuser.message(m, w, l) { i > 3 -> i; else -> again(i + 1) })\n"),
 			"winuser`.message is the logic's, and a loop's `invariant` holds it past the call it is a fact of"},
 	} {

@@ -48,7 +48,7 @@ cap = 16
 text = "one\nthree\neleven-long\n1\nnine-long\n10-is-here\nend\nseven-7\nrest"
 
 // b[k:n] to b[0:n − k]
-fn shift(b ∈ Array(0..255) linear, k ∈ 0..cap, n ∈ 0..cap) where k <= n && n <= len(b) {
+fn shift(b ∈ Array(0..255) inout, k ∈ 0..cap, n ∈ 0..cap) where k <= n && n <= len(b) {
     m = n - k
     if m <= k { winnt.RtlMoveMemory(b[0:m], b[k:n]) } else {
         loop i = 0 {

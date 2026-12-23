@@ -18,8 +18,8 @@ module go/crypto/ecdsa {
     pub set PublicKey = host "*ecdsa.PublicKey"
     pub set PrivateKey = host "*ecdsa.PrivateKey"
     // the curve a public key, and a private one, is on
-    pub spec curve(k ∈ `go/crypto/ecdsa`.PublicKey) (`go/crypto/elliptic`.Curve)
-    pub spec scalars(k ∈ `go/crypto/ecdsa`.PrivateKey) (`go/crypto/elliptic`.Curve)
+    pub fn curve(k ∈ `go/crypto/ecdsa`.PublicKey) (`go/crypto/elliptic`.Curve)
+    pub fn scalars(k ∈ `go/crypto/ecdsa`.PrivateKey) (`go/crypto/elliptic`.Curve)
     pub fn GenerateKey(c ∈ `go/crypto/elliptic`.Curve, r ∈ `go/io`.Reader) (result.Result(`go/crypto/ecdsa`.PrivateKey, error)) { host expr "ecdsa.GenerateKey(${c}, ${r})" import "crypto/ecdsa" }
     // the scalar's key, its bytes as many as N's, big-endian; refused out of [1, N)
     pub fn ParseRawPrivateKey(curve ∈ `go/crypto/elliptic`.Curve, data ∈ Array(0..255)) (result.Result(`go/crypto/ecdsa`.PrivateKey, error)) pure ensure data' ↦ _ {

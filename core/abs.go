@@ -151,6 +151,9 @@ type Lam struct {
 	// the binding f = fn(x) { e } with the premise that f is not free in it, a
 	// definition's law (ADR 0014, lamclaim.go's noLocalRecursion).
 	Self string
+	// Proof is a header that answers nothing and concludes something of what it is given, `fn L(x ∈ S) () where φ ensure ψ`, over a block of steps: a theorem
+	// and its proof (ADR 0268), its block read as one (#qed).
+	Proof bool
 }
 
 // Claim is what a λ claims (ADR 0051, D2): each parameter's set, the result's

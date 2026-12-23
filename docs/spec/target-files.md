@@ -34,7 +34,7 @@ module go/encoding/hex {
 | `glue win32` | another target's declarations, with these |
 | `set Int = host "int"`, `set Array(A) = host "[]${A}"` | how a set of the language is written (§2) |
 | `repr …` | how values are held (§2b to §2e) |
-| `fact max_len (a ∈ Array(A)) len(a) <= 2^31-1` | a length's bound |
+| `axiom ∀ a ∈ Array(A) : len(a) <= 2^31-1` | a length's bound |
 | ``realize `+` = go.`+` checked lang.add_exact`` | what computes an operation of the language (§9) |
 | `axiom S ⊆ T` | a host's set given where another is wanted (§2a) |
 | `build "go build -o %s %s"`, `artifact "main.exe"` | how what is emitted becomes a program |
@@ -48,8 +48,8 @@ module go/encoding/hex {
 | `fn f(…) (R) clauses { host … }` | a host's operation (§3) |
 | `fn f(…) (R) { e }` | an operation the target makes, in the language |
 | `MaxRune ∈ set { 1114111 } = host "utf8.MaxRune"` | a host's constant |
-| `spec size(a ∈ S) (0..2^63-1)` | a fact's name, known only where a host gives it |
-| `module Builder { … }`, `include Reader` | a set's operations, another's with them |
+| `fn size(a ∈ S) (0..2^63-1)` | a fact's name, known only where a host gives it |
+| `module Builder { … }`, `axiom Builder ⊆ Writer` | a set's operations, another's with them |
 | `use result` | what its headers name of other modules |
 
 A file may hold any of these in any order, and a target's files are one file cut anywhere.
@@ -82,7 +82,7 @@ the operations two sets share: it is said, and for Go the tooling has Go's own c
 
 ### 2c. A length's bound
 
-`fact max_len`, where the host has one of its own, the JVM's 2³¹ − 1.
+`axiom ∀ a ∈ Array(A) : len(a) <= N`, where the host has one of its own, the JVM's 2³¹ − 1.
 
 ### 2d. Integers past the word
 
@@ -113,14 +113,14 @@ A method that throws is marked `throws`, its template the call alone and its res
 
 ```oro
 module go/encoding/hex {
-    pub fn Encode(dst ∈ Array(0..255) linear, src ∈ Array(0..255)) (n ∈ 0..2^63-1)
+    pub fn Encode(dst ∈ Array(0..255) inout, src ∈ Array(0..255)) (n ∈ 0..2^63-1)
             where 2 * len(src) <= len(dst) ensure len(dst') == len(dst) && n == 2 * len(src) {
         host expr "hex.Encode(${dst}, ${src})" import "encoding/hex"
     }
 }
 
 module go/strconv {
-    pub fn AppendInt(dst ∈ Array(0..255) linear, i ∈ -2^63..2^63-1, base ∈ 2..36) (dst' ∈ Array(0..255) linear)
+    pub fn AppendInt(dst ∈ Array(0..255) inout, i ∈ -2^63..2^63-1, base ∈ 2..36) (dst' ∈ Array(0..255) inout)
             ensure len(dst') > len(dst) {
         host expr "strconv.AppendInt(${dst}, int64(${i}), ${base})" import "strconv"
     }
@@ -129,8 +129,8 @@ module go/strconv {
 
 | written | the call |
 |---|---|
-| `b ∈ Array(V) linear` | writes b, in place |
-| a result `b' ∈ Array(V) linear` | gives back other memory in b's place, as an append does |
+| `b ∈ Array(V) inout` | writes b, in place |
+| a result `b' ∈ Array(V) inout` | gives back other memory in b's place, as an append does |
 | `b'` in `ensure` | is b after the call |
 | `x ∈ S inout` | writes a cell ([local.md](local.md) §5) |
 | nothing, the operation not `pure` | may write the table it is given, so that is the program's to spare |
@@ -215,7 +215,7 @@ realize eq_string = js.eq_string
 ## 9b. The loader's words
 
 What a line becomes when it is read, in messages of the compiler's own and in its tests, and in no file: `const` a host's constant, `implements` an `axiom S ⊆ T`,
-`underlying` the integers a host's named type is over, `structural` and `loop2` the two that a target of the normal form alone still writes, `link` the libraries every
+`underlying` the integers a host's named type is over, `link` the libraries every
 program is given, `big`, `limbs` and `shift` the subjects of a `repr`, `big+` and its like the host's operations on integers of any size, and the backends `go`, `js`, `java` and `llvm`.
 
 ## 10. Edge cases, and what each says

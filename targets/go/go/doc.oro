@@ -63,7 +63,7 @@ module go/go/doc {
         pub fn Funcs(self ∈ `go/go/doc`.Package) (Array(`go/go/doc`.Func)) pure { host expr "${self}.Funcs" }
         pub fn Examples(self ∈ `go/go/doc`.Package) (Array(`go/go/doc`.Example)) pure { host expr "${self}.Examples" }
         // each name that f holds of is kept, and the package is changed
-        pub fn Filter(self ∈ `go/go/doc`.Package, f ∈ `go/go/doc`.Filter) (`go/go/doc`.Package) { host stmt "${self}.Filter(${f})" }
+        pub fn Filter(self ∈ `go/go/doc`.Package, f ∈ `go/go/doc`.Filter) (`go/go/doc`.Package) ensure f' ↦ _ { host stmt "${self}.Filter(${f})" }
         pub fn HTML(self ∈ `go/go/doc`.Package, text ∈ bytestring) (r ∈ Array(0..255)) pure ensure r ↦ _ { host expr "${self}.HTML(${text})" }
         pub fn Markdown(self ∈ `go/go/doc`.Package, text ∈ bytestring) (r ∈ Array(0..255)) pure ensure r ↦ _ { host expr "${self}.Markdown(${text})" }
         pub fn Text(self ∈ `go/go/doc`.Package, text ∈ bytestring) (r ∈ Array(0..255)) pure ensure r ↦ _ { host expr "${self}.Text(${text})" }

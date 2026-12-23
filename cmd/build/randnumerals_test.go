@@ -95,7 +95,7 @@ func randomNumerals(seed int64) string {
 	return "use io\n" +
 		"fn at(t ∈ Array(Int), i ∈ 0..3) (Int) where len(t) == 4 { t[i] }\n" +
 		"fn rev(t ∈ Array(Int)) (r ∈ Array(Int)) where len(t) == 4 ensure len(r) == 4 { alloc(array { t[3 - k] : k ∈ 0..3 }) }\n" +
-		"fn bump(b ∈ Array(Int) linear, i ∈ 0..3, x ∈ Int) () where len(b) == 4 { old = b[i]; b[i] := x; b[3 - i] := b[3 - i] + old }\n" +
+		"fn bump(b ∈ Array(Int) inout, i ∈ 0..3, x ∈ Int) () where len(b) == 4 { old = b[i]; b[i] := x; b[3 - i] := b[3 - i] + old }\n" +
 		"fn run(q ∈ 0..5) () {\n" + strings.Join(ls, "\n") +
 		"\n    loop j = 0 { j > 11 -> (); else -> { ignore(io.print_int(if j < 4 { a[j] } else { if j < 8 { b[j - 4] } else { c[j - 8] } })); again(j + 1) } }\n}\n" +
 		"export fn main() () { loop q = 0 { q > 5 -> (); else -> { run(q); again(q + 1) } } }\n"

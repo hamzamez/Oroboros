@@ -65,7 +65,7 @@
 //
 // WHAT IS NOT DECLARED, and what stops it:
 //   - a SplitFunc of the program's own: a function the host keeps and calls at
-//     every later Scan, which waits on P4's `kept`. The four the package gives are
+//     every later Scan, which waits on P4, a function kept. The four the package gives are
 //     declared, constants of SplitFunc (golibseq-2026-11-29).
 //   - Scanner.Buffer on a buffer of the program's: the Scanner keeps it and writes it at every later Scan, memory lent past the call. BufferOf is Buffer on one the
 //     host makes, which is what moves the bound.
@@ -175,7 +175,7 @@ module go/bufio {
         pub fn ReadLine(self ∈ Reader) (Array(0..255) × Bool × result.Result((), error)) {
             host expr "${self}.ReadLine()" import "bufio"
         }
-        pub fn Read(self ∈ Reader, p ∈ Array(0..255) linear) (n ∈ 0..2^63-1, r ∈ result.Result((), error))
+        pub fn Read(self ∈ Reader, p ∈ Array(0..255) inout) (n ∈ 0..2^63-1, r ∈ result.Result((), error))
                 ensure n <= len(p') && len(p') == len(p) {
             host expr "${self}.Read(${p})" import "bufio"
         }
@@ -250,7 +250,7 @@ module go/bufio {
             host expr "${self}.ReadLine()" import "bufio"
         }
         pub fn AvailableBuffer(self ∈ ReadWriter) (t ∈ Array(0..255)) ensure len(t) == 0 { host expr "${self}.AvailableBuffer()" import "bufio" }
-        pub fn Read(self ∈ ReadWriter, p ∈ Array(0..255) linear) (n ∈ 0..2^63-1, r ∈ result.Result((), error))
+        pub fn Read(self ∈ ReadWriter, p ∈ Array(0..255) inout) (n ∈ 0..2^63-1, r ∈ result.Result((), error))
                 ensure n <= len(p') && len(p') == len(p) {
             host expr "${self}.Read(${p})" import "bufio"
         }

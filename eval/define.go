@@ -192,6 +192,9 @@ func (p *Program) decideClaim(name string) status {
 	return p.claimed[name]
 }
 
+// onUnknowns, where a test sets it, is given each definition staged by itself.
+var onUnknowns func(e *ev, name string, f *ir.Func)
+
 // atUnknowns is a definition's body at unknowns of its sets, owing its claim and nothing else: what its body owes is each call's.
 func (p *Program) atUnknowns(name string) (f *ir.Func, err error) {
 	def, sig := p.Defs[name], p.Sigs[name]
@@ -299,6 +302,9 @@ func (p *Program) atUnknowns(name string) (f *ir.Func, err error) {
 	e.tellCopies()
 	if f, err = e.b.Finish("claim-"+name, params, body.Region); err == nil {
 		f.Unrun = p.logicKind(name) == "lemma" // here, whichever way its claims are then decided
+		if onUnknowns != nil {
+			onUnknowns(e, name, f)
+		}
 	}
 	return f, err
 }

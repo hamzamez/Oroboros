@@ -32,8 +32,8 @@ module go/crypto {
     pub set Encapsulator = host "crypto.Encapsulator"
     pub set Decapsulator = host "crypto.Decapsulator"
     // a name's number, and whether its function is linked into the program: a package's initialization registers it, and nothing after
-    pub spec number(h ∈ Hash) (0..2^64-1)
-    pub spec available(h ∈ Hash) (Bool)
+    pub fn number(h ∈ Hash) (0..2^64-1)
+    pub fn available(h ∈ Hash) (Bool)
     // the names' numbers, and a number as the host's type
     pub MD4 ∈ set { 1 } = host "crypto.MD4" import "crypto"
     pub MD5 ∈ set { 2 } = host "crypto.MD5" import "crypto"

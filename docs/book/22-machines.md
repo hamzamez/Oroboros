@@ -624,12 +624,12 @@ after n − 1.
 use io
 
 // account a after the first n payments of a behaviour: it starts with 1000, and a payment it cannot make is skipped
-spec left(pays ∈ Array(0..1000), n ∈ Nat) (Int) {
+fn left(pays ∈ Array(0..1000), n ∈ Nat) (Int) {
     if n == 0 { 1000 } else { if pays[n - 1] <= left(pays, n - 1) { left(pays, n - 1) - pays[n - 1] } else { left(pays, n - 1) } }
 }
 
 // in every behaviour, at every step, the account is between 0 and 1000
-lemma always(pays ∈ Array(0..1000), n ∈ Nat) where n <= len(pays) ensure 0 <= left(pays, n) && left(pays, n) <= 1000 {
+fn always(pays ∈ Array(0..1000), n ∈ Nat) () where n <= len(pays) ensure 0 <= left(pays, n) && left(pays, n) <= 1000 {
     if n > 0 { assert always(pays, n - 1) }
 }
 
@@ -663,7 +663,7 @@ And a claim that is slightly too strong fails where it should, at the very first
 
 <!-- part docs/book/code/machines/no-always.oro -->
 ```oro
-lemma always(pays ∈ Array(0..1000), n ∈ Nat) where n <= len(pays) ensure 0 <= left(pays, n) && left(pays, n) < 1000 {
+fn always(pays ∈ Array(0..1000), n ∈ Nat) () where n <= len(pays) ensure 0 <= left(pays, n) && left(pays, n) < 1000 {
 ```
 
 <!-- gen go docs/book/code/machines/no-always.oro -->

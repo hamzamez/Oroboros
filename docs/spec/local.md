@@ -136,11 +136,11 @@ An `if` that writes is a join: each place it writes has one value after it, the 
 
 ## 5. A place lent to a call
 
-**To a definition of the program.** A parameter's mode says it is a place, `c ∈ Int inout` a cell and `b ∈ Array(V) linear` a buffer, and
+**To a definition of the program.** A parameter's mode says it is a place, `c ∈ Int inout` a cell and `b ∈ Array(V) inout` a buffer, and
 the definition writes the caller's:
 
 ```oro
-fn fill(b ∈ Array(0..9) linear, v ∈ 0..9) () {
+fn fill(b ∈ Array(0..9) inout, v ∈ 0..9) () {
     loop i = 0 {
         i >= len(b) -> ()
         else        -> { b[i] := v; again(i + 1) }
@@ -217,7 +217,7 @@ Each answer is the compiler's, asked 2026-12-12.
 | `x = 3; x := 4` | *"`:=` writes a `var` … a name bound with `=` is a value, which never changes"* |
 | `b[n] := 7`, where `len(b) == n` | *"b[n] := … is a store, defined only on its table's domain, and n < len(b) is false here"* |
 | `{ var c := n; fn() { c } }()` | *"a place is read out of its scope (ADR 0205, P1)"* |
-| `two(b, b)`, two `linear` parameters | *"one place is lent to one call of two twice (ADR 0205, P2)"* |
+| `two(b, b)`, two `inout` parameters | *"one place is lent to one call of two twice (ADR 0205, P2)"* |
 | `c = b; b[0] := 8; c[0]` | *"a buffer's contents are read here as they were before a store: keep what is needed of them first, or copy it with alloc (ADR 0205, P3)"* |
 | `c = b; b[0] := 8; (b, c)` | *"a buffer is kept here as it was before a later store into it, and that store wrote over it: copy it before the store, `c = alloc(b)`"* |
 | `bump(n)`, n a value | *"bump's parameter c takes a cell in scope, and is given a value"* |

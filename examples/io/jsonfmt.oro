@@ -151,14 +151,14 @@ fn outlen(src) {
 // buffer's code freezes the buffer, or makes a join point a loop cannot leave
 // (store-2026-11-16). The guards go when the output is written as a fold of
 // pieces, whose length is the homomorphism's image.
-fn put(out linear, op, c) {
+fn put(out inout, op, c) {
     case {
         op < 0 || op >= len(out) -> ()
         else -> { out[op] := c }
     }
 }
 
-fn spaces(out linear, op, n) {
+fn spaces(out inout, op, n) {
     loop k = 0, o = op {
         k >= n -> ()
         o < 0 || o >= len(out) -> ()
@@ -166,7 +166,7 @@ fn spaces(out linear, op, n) {
     }
 }
 
-fn nl(out linear, op, d) {
+fn nl(out inout, op, d) {
     put(out, op, 10)
     spaces(out, op + 1, 2 * d)
 }
@@ -175,7 +175,7 @@ fn nl(out linear, op, d) {
 // it is what lets the compiler PROVE `(src k)` rather than trust it: `k < b` and
 // `b <= len src` is a relation between a loop and the scanner that produced `b`,
 // which the refinement layer does not derive.
-fn copyr(out linear, op, src, a, b) {
+fn copyr(out inout, op, src, a, b) {
     loop k = a, o = op {
         k >= b -> ()
         k >= len(src) -> ()
@@ -188,7 +188,7 @@ fn copyr(out linear, op, src, a, b) {
 //
 // The same state machine, emitting instead of counting. Every clause pairs with
 // the one above it and adds exactly the bytes that one counted.
-fn render(src, out linear) {
+fn render(src, out inout) {
     loop op = 0, i = 0, d = 0, fresh = 0 {
         i >= len(src) -> { put(out, op, 10); () }
         d >= dmax -> { put(out, op, 10); () }

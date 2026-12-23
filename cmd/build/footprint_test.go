@@ -11,12 +11,12 @@ import (
 // WHAT A LOOP DOES NOT WRITE OF A BUFFER IS AS IT WAS (ir/footprint.go, ADR 0261 item 3): the places its stores are proven at, by terms made before it, and every other place's element is what the loop was given. Each false claim is of a place at a range's
 // end, or of a loop whose places nothing says.
 func TestALoopLeavesWhatItDoesNotWrite(t *testing.T) {
-	const fill = "fn fill(b ∈ Array(0..1000) linear, v ∈ 0..1000) { loop i = 0 { i >= len(b) -> (); else -> { b[i] := v; again(i + 1) } } }\n"
-	const said = "fn fill(b ∈ Array(0..1000) linear, v ∈ 0..1000) ensure ∀ k ∈ 0..len(b) - 1 : b'[k] == v { loop i = 0 { i >= len(b) -> (); else -> { b[i] := v; again(i + 1) } } }\n"
-	const part = "fn fill(b ∈ Array(0..1000) linear, lo ∈ Nat, hi ∈ Nat, v ∈ 0..1000) where lo <= hi && hi <= len(b)\n" +
+	const fill = "fn fill(b ∈ Array(0..1000) inout, v ∈ 0..1000) { loop i = 0 { i >= len(b) -> (); else -> { b[i] := v; again(i + 1) } } }\n"
+	const said = "fn fill(b ∈ Array(0..1000) inout, v ∈ 0..1000) ensure ∀ k ∈ 0..len(b) - 1 : b'[k] == v { loop i = 0 { i >= len(b) -> (); else -> { b[i] := v; again(i + 1) } } }\n"
+	const part = "fn fill(b ∈ Array(0..1000) inout, lo ∈ Nat, hi ∈ Nat, v ∈ 0..1000) where lo <= hi && hi <= len(b)\n" +
 		"        ensure (∀ k ∈ lo..hi - 1 : b'[k] == v) && (∀ k ∈ 0..lo - 1 : b'[k] == b[k]) { loop i = lo { i >= hi -> (); else -> { b[i] := v; again(i + 1) } } }\n"
-	const packet = "fn body(b ∈ Array(0..255) linear, v ∈ 0..255) { loop i = 0 { i >= len(b) -> (); else -> { b[i] := v; again(i + 1) } } }\n" +
-		"fn packet(b ∈ Array(0..255) linear, n ∈ 0..255, v ∈ 0..255) where len(b) == n + 1 ensure b'[0] == n { b[0] := n; body(b[LO:n + 1], v) }\n"
+	const packet = "fn body(b ∈ Array(0..255) inout, v ∈ 0..255) { loop i = 0 { i >= len(b) -> (); else -> { b[i] := v; again(i + 1) } } }\n" +
+		"fn packet(b ∈ Array(0..255) inout, n ∈ 0..255, v ∈ 0..255) where len(b) == n + 1 ensure b'[0] == n { b[0] := n; body(b[LO:n + 1], v) }\n"
 	main := func(body string) string {
 		return "export fn main() { var b := array { 0 : k ∈ 0..7 }; " + body + " }\n"
 	}

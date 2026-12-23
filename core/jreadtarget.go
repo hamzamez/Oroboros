@@ -195,7 +195,7 @@ func itemNames(t *Term) []string {
 		return out
 	}
 	switch t.Kids[0].Name {
-	case "sig", "def", "const", "type", "spec", "callback-set":
+	case "sig", "def", "const", "type", "callback-set":
 		if len(t.Kids) > 1 {
 			if n := declName(t.Kids[1]); n != "" {
 				return []string{n}
@@ -299,9 +299,12 @@ func (p *parser) targetDatumAt() (*Term, error) {
 		return app(u...), nil
 	case p.is("fn"):
 		return p.hostFn()
-	case p.is("spec") && p.peekN(1).kind == tIdent && p.peekN(2).text == "(":
-		return p.specForm()
+	case goneWord[p.peek().text] != "" && (p.peekN(1).kind == tIdent || p.peekN(1).kind == tQuoted):
+		return nil, p.gone()
 	case p.accept("axiom"):
+		if p.is("∀") {
+			return p.axiomForm()
+		}
 		t := p.rawName(p.next())
 		if err := p.expect("⊆"); err != nil {
 			return nil, err
@@ -327,8 +330,8 @@ func (p *parser) targetDatumAt() (*Term, error) {
 	}
 	if t.kind == tIdent {
 		switch t.text {
-		case "repr", "include", "structural", "backend", "link", "build", "artifact", "data", "glue", "triple", "cpu", "runtime", "window", "console",
-			"underlying", "max_len", "big_repr", "int_repr", "fact", "lemma":
+		case "repr", "backend", "link", "build", "artifact", "data", "glue", "triple", "cpu", "runtime", "window", "console",
+			"underlying", "max_len", "big_repr", "int_repr":
 			return p.modelForm()
 		case "realize":
 			return p.realizeForm()
@@ -445,6 +448,9 @@ func (p *parser) hostFn() (*Term, error) {
 	return p.hostSigRest(head, nil)
 }
 
+// startsItem are the words an item of a target file begins with.
+var startsItem = map[string]bool{"pub": true, "fn": true, "set": true, "repr": true, "module": true, "provides": true, "use": true, "axiom": true, "notation": true, "realize": true}
+
 // isProgramDef reports whether the `fn` ahead is a program's definition: its
 // body, the first brace at depth zero, does not begin with `host`, and no λ
 // inside it returns one (ADR 0066's static λ, whose body is `fn(…) … { host … }`).
@@ -452,6 +458,10 @@ func (p *parser) isProgramDef() bool {
 	depth := 0
 	for k := p.i + 1; k < len(p.toks); k++ {
 		t := p.toks[k]
+		// A HEADER WITH NO BODY ENDS WHERE THE NEXT ITEM BEGINS, a symbol of the logic or an operation another layer gives: the brace after it is the next item's
+		if depth == 0 && k > p.i+1 && t.nl && startsItem[t.text] || depth == 0 && t.text == "}" {
+			return false
+		}
 		switch t.text {
 		case "(", "[":
 			depth++
@@ -520,7 +530,6 @@ func (p *parser) hostSigRest(head *Term, statics []string) (*Term, error) {
 		tables []string
 	}
 	var over, callsLen []overs
-	var kept []*Term // the callback parameters the host keeps (ADR 0191, 0193)
 	for !p.is(")") {
 		n := p.name()
 		names = append(names, n)
@@ -553,12 +562,17 @@ func (p *parser) hostSigRest(head *Term, statics []string) (*Term, error) {
 			return nil, err
 		}
 		mode := ""
-		if p.is("linear") || p.is("inout") {
+		if p.is("linear") || p.is("kept") && !p.peek().nl {
+			return nil, p.gone()
+		}
+		if p.is("inout") {
 			mode = p.next().text
 		}
+		if mode == "inout" && isLent(p.toSet(s, "linear")) {
+			mode = "linear" // a host's `inout` table is the table (ADR 0268 item 2): that it wants the table's address is its host text's to say
+		}
 		if p.is("kept") && !p.peek().nl {
-			p.next()
-			kept = append(kept, Int(int64(len(names)-1)))
+			return nil, p.gone()
 		}
 		if mode == "linear" {
 			linear = append(linear, borrowed{n, p.toSet(s, "linear"), len(names) - 1})
@@ -616,9 +630,12 @@ func (p *parser) hostSigRest(head *Term, statics []string) (*Term, error) {
 			if err := p.coreFormer(s); err != nil {
 				return nil, err
 			}
-			// A RESULT'S MODE (ADR 0135): `b' ∈ Array(V) linear`, a buffer
+			// A RESULT'S MODE (ADR 0135): `b' ∈ Array(V) inout`, a buffer
 			// the host hands back, the core's (buffer V)
 			if p.is("linear") && !p.peek().nl {
+				return nil, p.gone()
+			}
+			if p.is("inout") && strings.HasSuffix(name, "'") && !p.peek().nl {
 				p.next()
 				s = p.toSet(s, "linear")
 			}
@@ -726,9 +743,6 @@ func (p *parser) hostSigRest(head *Term, statics []string) (*Term, error) {
 		sig = append(sig, p.resultDatum(&Apply{Fn: &Var{Name: "×"}, Args: threaded}))
 	}
 	sig = append(sig, inplace...)
-	if len(kept) > 0 {
-		sig = append(sig, app(append([]*Term{Name("kept")}, kept...)...))
-	}
 	if outsClause != nil {
 		sig = append(sig, outsClause)
 	}
@@ -1412,6 +1426,9 @@ func (p *parser) inlineClaim(cname string, earlier []string, params []*Term) (Ta
 			p.next()
 			kids = append(kids, app(Name("ordered")))
 		default:
+			if p.is("kept") {
+				return nil, nil, nil, p.gone()
+			}
 			return nil, nil, nil, p.errorf("a claim's marker is `ordered` or `calls K`, not %s", p.peek())
 		}
 	}
@@ -1486,52 +1503,6 @@ func (p *parser) claimSet(name *Term) (TargetForm, error) {
 	}
 	kids = append(kids, app(Name(r), p.setDatum(s, "")))
 	return p.claimMarkers(name.Name, kids[2:])
-}
-
-// specForm reads a spec with no body, `spec f(x ∈ S, …) (R)` (ADR 0200): a symbol
-// of the logic, whose facts are what the host's claims give.
-func (p *parser) specForm() (*Term, error) {
-	p.next()
-	name := Name(Unspell(p.next().text))
-	if err := p.expect("("); err != nil {
-		return nil, err
-	}
-	p.open(true)
-	var params []*Term
-	for !p.is(")") {
-		n := p.name()
-		if err := p.expect("∈"); err != nil {
-			p.close()
-			return nil, err
-		}
-		s, err := p.expr()
-		if err != nil {
-			p.close()
-			return nil, err
-		}
-		params = append(params, app(Name(n), p.setDatum(s, "")))
-		if !p.accept(",") {
-			break
-		}
-	}
-	p.close()
-	if err := p.expect(")"); err != nil {
-		return nil, err
-	}
-	if err := p.expect("("); err != nil {
-		return nil, p.errorf("a spec states its set, `spec f(x ∈ S) (Bool)`")
-	}
-	r, err := p.expr()
-	if err != nil {
-		return nil, err
-	}
-	if err := p.expect(")"); err != nil {
-		return nil, err
-	}
-	if p.is("{") || !p.lineEnds() && !p.is("}") {
-		return nil, p.errorf("a target's spec has no body and no claim: what is known of it is what the host's claims give (ADR 0200)")
-	}
-	return app(Name("spec"), name, app(params...), p.setDatum(r, "")), nil
 }
 
 // claimMarkers reads THE HOST'S PROMISES ABOUT ITS CALLS (ADR 0143), after the
@@ -1633,28 +1604,6 @@ func (p *parser) modelForm() (*Term, error) {
 				}
 			}
 			out = append(out, app(Name("niche"), app(h...)))
-		case (word == "fact" || word == "lemma") && len(out) == 1 && p.peek().kind == tIdent:
-			out = append(out, Name(Unspell(p.next().text)))
-		case (word == "fact" || word == "lemma") && p.is("("):
-			p.next()
-			var ps []*Term
-			for !p.is(")") {
-				n := p.name()
-				p.expect("∈")
-				s, err := p.expr()
-				if err != nil {
-					return nil, err
-				}
-				ps = append(ps, app(Name(n), p.setDatum(s, "")))
-				p.accept(",")
-			}
-			p.next()
-			out = append(out, app(ps...))
-			e, err := p.rawExprTerm()
-			if err != nil {
-				return nil, err
-			}
-			out = append(out, e)
 		case word == "repr" && len(out) == 3 && p.accept("by"):
 			// `repr shift N by SHR, AND`: the two host operations a quotient and a remainder by 2^k are computed by (ADR 0226)
 			by := []*Term{Name("by"), p.declName()}
@@ -1664,12 +1613,12 @@ func (p *parser) modelForm() (*Term, error) {
 			out = append(out, app(by...))
 		case p.peek().kind == tString:
 			out = append(out, Str(p.next().text))
-		case word != "fact" && word != "lemma" && p.peek().kind == tQuoted &&
+		case p.peek().kind == tQuoted &&
 			p.peekN(1).text != ".." && p.peekN(1).text != "(" && p.peekN(1).text != ".":
 			// A quoted name is the name itself, and an operand alone: the
 			// operand after it is not subtracted from it.
 			out = append(out, Name(p.next().text))
-		case word != "fact" && word != "lemma" && p.peek().kind == tIdent && !strings.Contains("0123456789", p.peek().text[:1]) &&
+		case p.peek().kind == tIdent && !strings.Contains("0123456789", p.peek().text[:1]) &&
 			p.peekN(1).text != ".." && p.peekN(1).text != "(":
 			if word == "repr" && len(out) == 1 {
 				// A REPR'S SUBJECT IS A SET, named as a set is: `String` the language's string (setName), as at a binder;
@@ -1679,13 +1628,6 @@ func (p *parser) modelForm() (*Term, error) {
 				break
 			}
 			out = append(out, Name(Unspell(p.next().text)))
-		case word == "fact" || word == "lemma":
-			// A FACT'S OPERANDS are formulas: its guard and its conclusion.
-			e, err := p.expr()
-			if err != nil {
-				return nil, err
-			}
-			out = append(out, datum(e))
 		default:
 			e, err := p.exprAt(pCmp + 1)
 			if err != nil {
@@ -1695,6 +1637,27 @@ func (p *parser) modelForm() (*Term, error) {
 		}
 	}
 	return app(out...), nil
+}
+
+// axiomForm reads an axiom that is a formula, `∀ a ∈ S : φ` (ADR 0268 item 4), what the target's theory says of every element of a set.
+func (p *parser) axiomForm() (*Term, error) {
+	p.next()
+	n := p.name()
+	if err := p.expect("∈"); err != nil {
+		return nil, err
+	}
+	s, err := p.expr()
+	if err != nil {
+		return nil, err
+	}
+	if err := p.expect(":"); err != nil {
+		return nil, err
+	}
+	e, err := p.rawExprTerm()
+	if err != nil {
+		return nil, err
+	}
+	return app(Name("axiom"), app(app(Name(n), p.setDatum(s, ""))), e), nil
 }
 
 // realizeForm reads `realize OP = A, B … [wrap W] [checked C]` (ADR 0088, 0226):
@@ -1932,7 +1895,7 @@ func (p *parser) cOutsAhead(params []string) map[string]bool {
 
 // declWords begin a declaration at a line's start in a target file.
 var declWords = map[string]bool{"fn": true, "pub": true, "set": true, "repr": true, "module": true, "use": true,
-	"provides": true, "realize": true, "fact": true, "}": true}
+	"provides": true, "realize": true, "}": true}
 
 // ReadTarget reads a target file in J into today's raw forms. target is the
 // target its directory names (ADR 0064 item 2), "" for a library's fragment

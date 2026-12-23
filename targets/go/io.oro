@@ -6,8 +6,8 @@
 // A module is a signature Σ = (S, Ω), its sorts and the operations over them. A
 // type has ONE owner (theories.md §3.2): `io`'s interfaces are declared here and
 // nowhere else, and an interface's method set is its COMPANION, the child module
-// of its name (theories.md §3.3). `include` is inclusion of those theories: a
-// WriteCloser has a Writer's operations and a Closer's.
+// of its name (theories.md §3.3). `axiom WriteCloser ⊆ Writer ∩ Closer` is
+// inclusion of those theories: a WriteCloser has a Writer's operations and a Closer's.
 //
 // THE ALGEBRA, BEFORE THE NAMES. Every claim was read off src/io/io.go.
 //
@@ -106,7 +106,7 @@ module go/io {
     // A write-borrow, B ⊸ B ⊗ int ⊗ error, as os's File.Read.
     module Reader {
         use result
-        pub fn Read(self ∈ Reader, p ∈ Array(0..255) linear) (n ∈ 0..2^63-1, r ∈ result.Result((), error))
+        pub fn Read(self ∈ Reader, p ∈ Array(0..255) inout) (n ∈ 0..2^63-1, r ∈ result.Result((), error))
                 ensure n <= len(p') && len(p') == len(p) {
             host expr "${self}.Read(${p})"
         }
@@ -120,15 +120,6 @@ module go/io {
     module Closer {
         use result
         pub fn Close(self ∈ Closer) (result.Result((), error)) { host expr "${self}.Close()" }
-    }
-    module ReadCloser {
-        include `go/io/Reader` `go/io/Closer`
-    }
-    module WriteCloser {
-        include `go/io/Writer` `go/io/Closer`
-    }
-    module ReadWriter {
-        include `go/io/Reader` `go/io/Writer`
     }
     module ByteReader {
         use result
@@ -150,7 +141,7 @@ module go/io {
     }
     module ReaderAt {
         use result
-        pub fn ReadAt(self ∈ ReaderAt, p ∈ Array(0..255) linear, off ∈ -2^63..2^63-1)
+        pub fn ReadAt(self ∈ ReaderAt, p ∈ Array(0..255) inout, off ∈ -2^63..2^63-1)
                 (n ∈ 0..2^63-1, r ∈ result.Result((), error)) ensure n <= len(p') && len(p') == len(p) {
             host expr "${self}.ReadAt(${p}, int64(${off}))"
         }
@@ -179,28 +170,11 @@ module go/io {
     }
     module RuneScanner {
         use result
-        include `go/io/RuneReader`
         pub fn UnreadRune(self ∈ RuneScanner) (result.Result((), error)) { host expr "${self}.UnreadRune()" }
     }
     module ByteScanner {
         use result
-        include `go/io/ByteReader`
         pub fn UnreadByte(self ∈ ByteScanner) (result.Result((), error)) { host expr "${self}.UnreadByte()" }
-    }
-    module ReadSeeker {
-        include `go/io/Reader` `go/io/Seeker`
-    }
-    module ReadSeekCloser {
-        include `go/io/Reader` `go/io/Seeker` `go/io/Closer`
-    }
-    module ReadWriteCloser {
-        include `go/io/Reader` `go/io/Writer` `go/io/Closer`
-    }
-    module ReadWriteSeeker {
-        include `go/io/Reader` `go/io/Writer` `go/io/Seeker`
-    }
-    module WriteSeeker {
-        include `go/io/Writer` `go/io/Seeker`
     }
 
     module StringWriter {
@@ -231,7 +205,7 @@ module go/io {
         host expr "io.Copy(${dst}, ${src})" import "io"
     }
     // Copy through the program's own scratch, which the host overwrites in place and keeps nothing of; Go panics on an empty one
-    pub fn CopyBuffer(dst ∈ Writer, src ∈ Reader, buf ∈ Array(0..255) linear) (n ∈ 0..2^63-1, r ∈ result.Result((), error))
+    pub fn CopyBuffer(dst ∈ Writer, src ∈ Reader, buf ∈ Array(0..255) inout) (n ∈ 0..2^63-1, r ∈ result.Result((), error))
             where len(buf) > 0 ensure len(buf') == len(buf) {
         host expr "io.CopyBuffer(${dst}, ${src}, ${buf})" import "io"
     }
@@ -242,11 +216,11 @@ module go/io {
         host expr "io.ReadAll(${r})" import "io"
     }
     // Write-borrows: the host fills buf and returns the count.
-    pub fn ReadFull(r ∈ Reader, buf ∈ Array(0..255) linear) (n ∈ 0..2^63-1, e ∈ result.Result((), error))
+    pub fn ReadFull(r ∈ Reader, buf ∈ Array(0..255) inout) (n ∈ 0..2^63-1, e ∈ result.Result((), error))
             ensure n <= len(buf') && len(buf') == len(buf) {
         host expr "io.ReadFull(${r}, ${buf})" import "io"
     }
-    pub fn ReadAtLeast(r ∈ Reader, buf ∈ Array(0..255) linear, min ∈ Int)
+    pub fn ReadAtLeast(r ∈ Reader, buf ∈ Array(0..255) inout, min ∈ Int)
             (n ∈ 0..2^63-1, e ∈ result.Result((), error)) ensure n <= len(buf') && len(buf') == len(buf) {
         host expr "io.ReadAtLeast(${r}, ${buf}, ${min})" import "io"
     }
@@ -284,18 +258,13 @@ module go/io {
     }
     module SectionReader {
         use result
-        include `go/io/Reader` `go/io/ReaderAt` `go/io/Seeker`
         // n, the section's length, fixed at construction
         pub fn Size(self ∈ SectionReader) (-2^63..2^63-1) pure { host expr "${self}.Size()" import "io" }
         pub fn Outer(self ∈ SectionReader) (ReaderAt × -2^63..2^63-1 × -2^63..2^63-1) pure {
             host expr "${self}.Outer()" import "io"
         }
     }
-    module OffsetWriter {
-        include `go/io/Writer` `go/io/WriterAt` `go/io/Seeker`
-    }
     module LimitedReader {
-        include `go/io/Reader`
         // The struct literal &LimitedReader{R: r, N: n}, a fresh cursor.
         pub fn new(n ∈ -2^63..2^63-1, r ∈ Reader) (LimitedReader) {
             host expr "(&io.LimitedReader{N: int64(${n}), R: ${r}})" import "io"
@@ -303,7 +272,7 @@ module go/io {
     }
     module PipeReader {
         use result
-        pub fn Read(self ∈ PipeReader, p ∈ Array(0..255) linear) (n ∈ 0..2^63-1, r ∈ result.Result((), error))
+        pub fn Read(self ∈ PipeReader, p ∈ Array(0..255) inout) (n ∈ 0..2^63-1, r ∈ result.Result((), error))
                 ensure n <= len(p') && len(p') == len(p) {
             host expr "${self}.Read(${p})" import "io"
         }

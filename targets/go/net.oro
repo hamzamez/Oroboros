@@ -230,7 +230,6 @@ module go/net {
     // Read and Write are io.Reader's and io.Writer's; the zero Time is no deadline
     module Conn {
         use result
-        include `go/io/Reader` `go/io/Writer` `go/io/Closer`
         // "if known"
         pub fn LocalAddr(self ∈ Conn) (Option(`go/net`.Addr)) { host expr "${self}.LocalAddr()" }
         pub fn RemoteAddr(self ∈ Conn) (Option(`go/net`.Addr)) { host expr "${self}.RemoteAddr()" }
@@ -240,9 +239,8 @@ module go/net {
     }
     module PacketConn {
         use result
-        include `go/io/Closer`
         // one message, and who sent it
-        pub fn ReadFrom(self ∈ PacketConn, p ∈ Array(0..255) linear) (n ∈ 0..2^63-1, addr ∈ Option(`go/net`.Addr), r ∈ result.Result((), error))
+        pub fn ReadFrom(self ∈ PacketConn, p ∈ Array(0..255) inout) (n ∈ 0..2^63-1, addr ∈ Option(`go/net`.Addr), r ∈ result.Result((), error))
                 ensure n <= len(p') && len(p') == len(p) {
             host expr "${self}.ReadFrom(${p})"
         }
@@ -256,7 +254,6 @@ module go/net {
     }
     module Listener {
         use result
-        include `go/io/Closer`
         // blocks until there is one
         pub fn Accept(self ∈ Listener) (result.Result(Conn, error)) { host expr "${self}.Accept()" }
         pub fn Addr(self ∈ Listener) (`go/net`.Addr) { host expr "${self}.Addr()" }
@@ -333,7 +330,6 @@ module go/net {
     // ═══════════════════════════════════════════════════════════════ THE SOCKETS
     module TCPConn {
         use result
-        include `go/net/Conn`
         // each half closed alone: the peer reads EOF after CloseWrite, and what it still sends is read
         pub fn CloseRead(self ∈ TCPConn) (result.Result((), error)) { host expr "${self}.CloseRead()" }
         pub fn CloseWrite(self ∈ TCPConn) (result.Result((), error)) { host expr "${self}.CloseWrite()" }
@@ -355,16 +351,15 @@ module go/net {
     }
     module UDPConn {
         use result
-        include `go/net/Conn` `go/net/PacketConn`
         // one message, its sender by the network's own address
-        pub fn ReadFromUDP(self ∈ UDPConn, b ∈ Array(0..255) linear) (n ∈ 0..2^63-1, addr ∈ Option(UDPAddr), r ∈ result.Result((), error))
+        pub fn ReadFromUDP(self ∈ UDPConn, b ∈ Array(0..255) inout) (n ∈ 0..2^63-1, addr ∈ Option(UDPAddr), r ∈ result.Result((), error))
                 ensure n <= len(b') && len(b') == len(b) {
             host expr "${self}.ReadFromUDP(${b})"
         }
         pub fn WriteToUDP(self ∈ UDPConn, b ∈ Array(0..255), addr ∈ UDPAddr) (0..2^63-1 × result.Result((), error)) ensure b' == b && b' ↦ _ {
             host expr "${self}.WriteToUDP(${b}, ${addr})"
         }
-        pub fn ReadFromUDPAddrPort(self ∈ UDPConn, b ∈ Array(0..255) linear) (n ∈ 0..2^63-1, addr ∈ `go/net/netip`.AddrPort, r ∈ result.Result((), error))
+        pub fn ReadFromUDPAddrPort(self ∈ UDPConn, b ∈ Array(0..255) inout) (n ∈ 0..2^63-1, addr ∈ `go/net/netip`.AddrPort, r ∈ result.Result((), error))
                 ensure n <= len(b') && len(b') == len(b) {
             host expr "${self}.ReadFromUDPAddrPort(${b})"
         }
@@ -372,7 +367,7 @@ module go/net {
             host expr "${self}.WriteToUDPAddrPort(${b}, ${addr})"
         }
         // the payload into b and the out-of-band data into oob: how many of each, and the message's flags
-        pub fn ReadMsgUDP(self ∈ UDPConn, b ∈ Array(0..255) linear, oob ∈ Array(0..255) linear)
+        pub fn ReadMsgUDP(self ∈ UDPConn, b ∈ Array(0..255) inout, oob ∈ Array(0..255) inout)
                 (n ∈ 0..2^63-1, oobn ∈ 0..2^63-1, flags ∈ Word, addr ∈ Option(UDPAddr), r ∈ result.Result((), error))
                 ensure n <= len(b') && len(b') == len(b) && oobn <= len(oob') && len(oob') == len(oob) {
             host expr "${self}.ReadMsgUDP(${b}, ${oob})"
@@ -382,7 +377,7 @@ module go/net {
             host expr "${self}.WriteMsgUDP(${b}, ${oob}, ${addr})"
         }
         // the payload into b and the out-of-band data into oob: how many of each, and the message's flags
-        pub fn ReadMsgUDPAddrPort(self ∈ UDPConn, b ∈ Array(0..255) linear, oob ∈ Array(0..255) linear)
+        pub fn ReadMsgUDPAddrPort(self ∈ UDPConn, b ∈ Array(0..255) inout, oob ∈ Array(0..255) inout)
                 (n ∈ 0..2^63-1, oobn ∈ 0..2^63-1, flags ∈ Word, addr ∈ `go/net/netip`.AddrPort, r ∈ result.Result((), error))
                 ensure n <= len(b') && len(b') == len(b) && oobn <= len(oob') && len(oob') == len(oob) {
             host expr "${self}.ReadMsgUDPAddrPort(${b}, ${oob})"
@@ -398,9 +393,8 @@ module go/net {
     }
     module IPConn {
         use result
-        include `go/net/Conn` `go/net/PacketConn`
         // one message, its sender by the network's own address
-        pub fn ReadFromIP(self ∈ IPConn, b ∈ Array(0..255) linear) (n ∈ 0..2^63-1, addr ∈ Option(IPAddr), r ∈ result.Result((), error))
+        pub fn ReadFromIP(self ∈ IPConn, b ∈ Array(0..255) inout) (n ∈ 0..2^63-1, addr ∈ Option(IPAddr), r ∈ result.Result((), error))
                 ensure n <= len(b') && len(b') == len(b) {
             host expr "${self}.ReadFromIP(${b})"
         }
@@ -408,7 +402,7 @@ module go/net {
             host expr "${self}.WriteToIP(${b}, ${addr})"
         }
         // the payload into b and the out-of-band data into oob: how many of each, and the message's flags
-        pub fn ReadMsgIP(self ∈ IPConn, b ∈ Array(0..255) linear, oob ∈ Array(0..255) linear)
+        pub fn ReadMsgIP(self ∈ IPConn, b ∈ Array(0..255) inout, oob ∈ Array(0..255) inout)
                 (n ∈ 0..2^63-1, oobn ∈ 0..2^63-1, flags ∈ Word, addr ∈ Option(IPAddr), r ∈ result.Result((), error))
                 ensure n <= len(b') && len(b') == len(b) && oobn <= len(oob') && len(oob') == len(oob) {
             host expr "${self}.ReadMsgIP(${b}, ${oob})"
@@ -424,11 +418,10 @@ module go/net {
     }
     module UnixConn {
         use result
-        include `go/net/Conn` `go/net/PacketConn`
         pub fn CloseRead(self ∈ UnixConn) (result.Result((), error)) { host expr "${self}.CloseRead()" }
         pub fn CloseWrite(self ∈ UnixConn) (result.Result((), error)) { host expr "${self}.CloseWrite()" }
         // one message, its sender by the network's own address
-        pub fn ReadFromUnix(self ∈ UnixConn, b ∈ Array(0..255) linear) (n ∈ 0..2^63-1, addr ∈ Option(UnixAddr), r ∈ result.Result((), error))
+        pub fn ReadFromUnix(self ∈ UnixConn, b ∈ Array(0..255) inout) (n ∈ 0..2^63-1, addr ∈ Option(UnixAddr), r ∈ result.Result((), error))
                 ensure n <= len(b') && len(b') == len(b) {
             host expr "${self}.ReadFromUnix(${b})"
         }
@@ -436,7 +429,7 @@ module go/net {
             host expr "${self}.WriteToUnix(${b}, ${addr})"
         }
         // the payload into b and the out-of-band data into oob: how many of each, and the message's flags
-        pub fn ReadMsgUnix(self ∈ UnixConn, b ∈ Array(0..255) linear, oob ∈ Array(0..255) linear)
+        pub fn ReadMsgUnix(self ∈ UnixConn, b ∈ Array(0..255) inout, oob ∈ Array(0..255) inout)
                 (n ∈ 0..2^63-1, oobn ∈ 0..2^63-1, flags ∈ Word, addr ∈ Option(UnixAddr), r ∈ result.Result((), error))
                 ensure n <= len(b') && len(b') == len(b) && oobn <= len(oob') && len(oob') == len(oob) {
             host expr "${self}.ReadMsgUnix(${b}, ${oob})"
@@ -452,7 +445,6 @@ module go/net {
     }
     module TCPListener {
         use result
-        include `go/net/Listener`
         pub fn AcceptTCP(self ∈ TCPListener) (result.Result(TCPConn, error)) { host expr "${self}.AcceptTCP()" }
         // an instant after which Accept fails and no longer blocks
         pub fn SetDeadline(self ∈ TCPListener, t ∈ `go/time`.Time) (result.Result((), error)) { host expr "${self}.SetDeadline(${t})" }
@@ -460,7 +452,6 @@ module go/net {
     }
     module UnixListener {
         use result
-        include `go/net/Listener`
         pub fn AcceptUnix(self ∈ UnixListener) (result.Result(UnixConn, error)) { host expr "${self}.AcceptUnix()" }
         // an instant after which Accept fails and no longer blocks
         pub fn SetDeadline(self ∈ UnixListener, t ∈ `go/time`.Time) (result.Result((), error)) { host expr "${self}.SetDeadline(${t})" }
@@ -536,7 +527,7 @@ module go/net {
         pub fn UnmarshalText(self ∈ `go/net`.IP inout, text ∈ Array(0..255)) (result.Result((), error)) ensure text' == text && text' ↦ _ {
             host expr "${self}.UnmarshalText(${text})"
         }
-        pub fn AppendText(self ∈ `go/net`.IP, b ∈ Array(0..255) linear) (b' ∈ Array(0..255) linear, r ∈ result.Result((), error))
+        pub fn AppendText(self ∈ `go/net`.IP, b ∈ Array(0..255) inout) (b' ∈ Array(0..255) inout, r ∈ result.Result((), error))
                 ensure len(b') >= len(b) {
             host expr "${self}.AppendText(${b})"
         }
@@ -594,7 +585,7 @@ module go/net {
         use result
         // net.Buffers(v) in a cell of its own; the tables are read and not written, and the table of them is consumed
         pub fn of(v ∈ Array(Array(0..255))) (Buffers) { host expr "new(net.Buffers(${v}))" import "net" }
-        pub fn Read(self ∈ Buffers, p ∈ Array(0..255) linear) (n ∈ 0..2^63-1, r ∈ result.Result((), error)) ensure n <= len(p') && len(p') == len(p) {
+        pub fn Read(self ∈ Buffers, p ∈ Array(0..255) inout) (n ∈ 0..2^63-1, r ∈ result.Result((), error)) ensure n <= len(p') && len(p') == len(p) {
             host expr "${self}.Read(${p})"
         }
         pub fn WriteTo(self ∈ Buffers, w ∈ `go/io`.Writer) (0..2^63-1 × result.Result((), error)) { host expr "${self}.WriteTo(${w})" }

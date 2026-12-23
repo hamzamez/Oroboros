@@ -76,7 +76,7 @@ export fn main() {
 }
 `
 	}
-	halves := moves + `fn down(b ∈ Array(0..255) linear, k ∈ 0..1000) where 2 * k <= len(b) { winnt.RtlMoveMemory(b[0:k], b[k:2 * k]) }
+	halves := moves + `fn down(b ∈ Array(0..255) inout, k ∈ 0..1000) where 2 * k <= len(b) { winnt.RtlMoveMemory(b[0:k], b[k:2 * k]) }
 export fn main() {
     var b := array { k : k ∈ 0..15 }
     down(b, 8)
@@ -140,7 +140,7 @@ export fn main() {
 	// A CLAIM ON WHAT IS HANDED BACK is of the segment: ∀ i : d'[i] == s[i] over
 	// b[4:7] is b'[4 + i] == s[i], so b[4] is the source's first byte and b[0] is not
 	const claimed = `module windows/mv {
-    pub fn Move(d ∈ Array(0..255) linear, s ∈ Array(0..255)) () where len(d) <= 2^31-1 && len(s) == len(d)
+    pub fn Move(d ∈ Array(0..255) inout, s ∈ Array(0..255)) () where len(d) <= 2^31-1 && len(s) == len(d)
             ensure (∀ i ∈ 0..len(s) - 1 : d'[i] == s[i]) && s' == s && s' ↦ _ {
         host stmt call RtlMoveMemory(d, s, len(d)) stdcall lib "kernel32"
     }
@@ -218,7 +218,7 @@ func TestALineIsCarriedToTheFront(t *testing.T) {
 // first's length is the second's premise.
 func TestAStatementOverABuffer(t *testing.T) {
 	const decl = `module windows/mv {
-    pub fn Put(s ∈ Array(0..255), d ∈ Array(0..255) linear) () where len(d) <= 2^31-1 && len(s) == len(d) ensure s' == s && s' ↦ _ {
+    pub fn Put(s ∈ Array(0..255), d ∈ Array(0..255) inout) () where len(d) <= 2^31-1 && len(s) == len(d) ensure s' == s && s' ↦ _ {
         host stmt call RtlMoveMemory(d, s, len(d)) stdcall lib "kernel32"
     }
 }
@@ -254,7 +254,7 @@ export fn main() {
 	if err == nil && got == "100003" {
 		t.Errorf("the value read as the first argument: want another answer or a refusal, the fault seen, got %s", got)
 	}
-	back := strings.Replace(decl, "linear) () where", "linear) (d' ∈ Array(0..255) linear) where", 1)
+	back := strings.Replace(decl, "inout) () where", "inout) (d' ∈ Array(0..255) inout) where", 1)
 	if _, err := bothTriples(t, back, second, "windows"); err == nil || !strings.Contains(err.Error(), "is a host statement, which returns nothing, and its header hands back d'") {
 		t.Errorf("a statement handing back a buffer: want it refused, got %v", err)
 	}

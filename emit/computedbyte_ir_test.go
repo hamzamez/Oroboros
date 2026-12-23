@@ -40,13 +40,13 @@ func TestAComputedByteNarrowsItsBuffer(t *testing.T) {
 	// count rendered into digits.
 	got, err := genOn(t, "go", `use go
 export fn f(src ∈ Array(0..255)) (Int) where 8 <= len(src) {
-    t = build(8,
-        fn(out) {
-            loop out = out, k = 0 {
-                k >= 8 -> out
-                else -> again(store(out, k, if k < 4 { src[k] } else { 48 + src[k] % 10 }), k + 1)
-            }
-        })
+    t = {
+        var out := array { 0 : _ ∈ 0..7 }
+        loop k = 0 {
+            k >= 8 -> out
+            else -> { out[k] := if k < 4 { src[k] } else { 48 + src[k] % 10 }; again(k + 1) }
+        }
+    }
     t(0) + t(7)
 }`,
 		"f")
@@ -72,30 +72,30 @@ export fn f(src ∈ Array(0..255)) (Int) where 8 <= len(src) {
 // buffer is a []byte. That is the proof the guard was standing in for. What
 // must hold is that the proof is the only way in: the same increments over
 // 4000 trips reach 500, and that buffer must not be a []byte. The control
-// stores a literal, which narrows with no induction at all.
+// stores a value of 48..49, which narrows with no induction at all.
 func TestABufferNarrowsOnItsOwnContentsOnlyByAProof(t *testing.T) {
 	prog := func(trips, v string) string {
 		return `use go
-export fn f(n ∈ Int) (Int) where 0 <= n && n <= 4 {
-    t = build(8, fn(b) { loop b = b, k = 0 { k >= ` + trips + ` -> b; else -> again(store(b, k % 8, ` + v + `), k + 1) } })
+export fn f(n ∈ Int) (Int) where 0 <= n && n <= 1 {
+    t = { var b := array { 0 : _ ∈ 0..7 }; loop k = 0 { k >= ` + trips + ` -> b; else -> { b[k % 8] := ` + v + `; again(k + 1) } } }
     t[0] + t[7]
 }`
 	}
-	proven, err := genOn(t, "go", prog("8", "b[k % 8] + 1"), "f")
+	proven, err := genOn(t, "go", prog("8", "b[k % 8] + n"), "f")
 	if err != nil {
 		t.Fatal(err)
 	}
 	if !strings.Contains(proven, "make([]byte, 8)") {
 		t.Errorf("eight increments of one bound every cell by 8, so the buffer is a []byte:\n%s", proven)
 	}
-	wide, err := genOn(t, "go", prog("4000", "b[k % 8] + 1"), "f")
+	wide, err := genOn(t, "go", prog("4000", "b[k % 8] + n"), "f")
 	if err != nil {
 		t.Fatal(err)
 	}
 	if strings.Contains(wide, "[]byte") {
 		t.Errorf("4000 increments over 8 cells reach 500, which a byte does not hold:\n%s", wide)
 	}
-	control, err := genOn(t, "go", prog("8", "48 + 1"), "f")
+	control, err := genOn(t, "go", prog("8", "48 + n"), "f")
 	if err != nil {
 		t.Fatal(err)
 	}

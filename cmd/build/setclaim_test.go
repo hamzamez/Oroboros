@@ -82,7 +82,7 @@ func TestATablesSetIsClaimedOfAResult(t *testing.T) {
 		{"a buffer", "fn f(n ∈ 0..N) (Array(0..9)) { var t := array { 0 : _ ∈ 0..3 }; t[0] := n; t }", at, "its result is in Array(0..9)"},
 		{"a rule", "fn f(n ∈ 0..N) (Array(0..9)) { array { n : _ ∈ 0..3 } }", "t = f(5)\n io.print_int(t[0])", "its result is in Array(0..9)"},
 		{"a component", "fn f(n ∈ 0..N) ((Array(0..9) × Int)) { (array { n }, 7) }", "(t, k) = f(5)\n io.print_int(t[0])", "component 1 of its result is in Array(0..9)"},
-		{"a lent buffer", "fn f(b ∈ Array(0..9) linear, n ∈ 0..N) { b[0] := n }",
+		{"a lent buffer", "fn f(b ∈ Array(0..9) inout, n ∈ 0..N) { b[0] := n }",
 			"var t := array { 0 : _ ∈ 0..3 }\n f(t, 5)\n io.print_int(t[0])", "what it leaves in the buffer it is lent is in Array(0..9)"},
 		{"a map", "fn f(n ∈ 0..N) (Map(Int, 0..9)) { var m := map(4); m[1] := n; m }",
 			"io.print_int(case f(5)[1] { 'some(x) -> x; 'none -> 0 })", "its result is in Map(Int, 0..9)"},
@@ -117,7 +117,7 @@ func TestATablesSetIsClaimedOfAResult(t *testing.T) {
 func TestAParametersSetIsOwedAtTheCall(t *testing.T) {
 	const tail = "\n    h = alloc(array { k : k ∈ 0..9 })\n    n = f(t)\n    io.print_int(h[n])\n}\n"
 	lent := func(v string) string {
-		return "use io\nfn f(b ∈ Array(0..9) linear) (r ∈ Int) ensure r <= 9 && r >= 0 { b[0] }\n" +
+		return "use io\nfn f(b ∈ Array(0..9) inout) (r ∈ Int) ensure r <= 9 && r >= 0 { b[0] }\n" +
 			"export fn main() {\n    var t := array { " + v + " : _ ∈ 0..3 }" + tail
 	}
 	valued := func(v string) string {

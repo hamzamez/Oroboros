@@ -141,7 +141,7 @@ fn scan_run(src, i, pred) {
 // parent at its new child, or the previous sibling at its next one; `mark`
 // records the new child so the following one knows where to attach; `push` opens
 // a level. A recursive parser expresses all three by returning a value.
-fn link(nodes linear, stk, sp, k) {
+fn link(nodes inout, stk, sp, k) {
     if sp < 1 { () } else {
         lc = stk[ssl(sp - 1, 1)]
         if lc == 0 { nodes[nsl(stk[ssl(sp - 1, 0)], 2)] := k } else {
@@ -150,9 +150,9 @@ fn link(nodes linear, stk, sp, k) {
     }
 }
 
-fn mark(stk linear, sp, k) { if sp < 1 { () } else { stk[ssl(sp - 1, 1)] := k } }
+fn mark(stk inout, sp, k) { if sp < 1 { () } else { stk[ssl(sp - 1, 1)] := k } }
 
-fn push(stk linear, sp, k) {
+fn push(stk inout, sp, k) {
     stk[ssl(sp, 0)] := k
     stk[ssl(sp, 1)] := 0
 }

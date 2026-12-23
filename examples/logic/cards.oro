@@ -11,27 +11,27 @@ use io
 use sort
 
 // of the first n cards, whose pockets h holds, how many fall before pocket v, and how many in it
-spec before(h ∈ Array(Int), n ∈ Nat, v ∈ Int) (Int) { if n == 0 { 0 } else { before(h, n - 1, v) + (if h[n - 1] < v { 1 } else { 0 }) } }
-spec within(h ∈ Array(Int), n ∈ Nat, v ∈ Int) (Int) { if n == 0 { 0 } else { within(h, n - 1, v) + (if h[n - 1] == v { 1 } else { 0 }) } }
+fn before(h ∈ Array(Int), n ∈ Nat, v ∈ Int) (Int) { if n == 0 { 0 } else { before(h, n - 1, v) + (if h[n - 1] < v { 1 } else { 0 }) } }
+fn within(h ∈ Array(Int), n ∈ Nat, v ∈ Int) (Int) { if n == 0 { 0 } else { within(h, n - 1, v) + (if h[n - 1] == v { 1 } else { 0 }) } }
 
-lemma next(h ∈ Array(Int), n ∈ Nat, v ∈ Int) where n <= len(h) ensure before(h, n, v + 1) == before(h, n, v) + within(h, n, v)
+fn next(h ∈ Array(Int), n ∈ Nat, v ∈ Int) () where n <= len(h) ensure before(h, n, v + 1) == before(h, n, v) + within(h, n, v)
 {
     if n > 0 { assert next(h, n - 1, v) }
 }
 
-lemma some(h ∈ Array(Int), n ∈ Nat, v ∈ Int) where n <= len(h)
+fn some(h ∈ Array(Int), n ∈ Nat, v ∈ Int) () where n <= len(h)
     ensure 0 <= before(h, n, v) && 0 <= within(h, n, v) && before(h, n, v) + within(h, n, v) <= n
 {
     if n > 0 { assert some(h, n - 1, v) }
 }
 
 // a card of pocket v still to come has a place after those before it
-lemma room(h ∈ Array(Int), n ∈ Nat, i ∈ Nat, v ∈ Int) where n <= len(h) && i < n && h[i] == v ensure before(h, n, v) + within(h, i, v) < n
+fn room(h ∈ Array(Int), n ∈ Nat, i ∈ Nat, v ∈ Int) () where n <= len(h) && i < n && h[i] == v ensure before(h, n, v) + within(h, i, v) < n
 {
     if i < n - 1 { assert room(h, n - 1, i, v) } else { assert some(h, n - 1, v) }
 }
 
-lemma all(h ∈ Array(0..9), n ∈ Nat) where n <= len(h) ensure before(h, n, 10) == n && before(h, n, 0) == 0
+fn all(h ∈ Array(0..9), n ∈ Nat) () where n <= len(h) ensure before(h, n, 10) == n && before(h, n, 0) == 0
 {
     if n > 0 { assert all(h, n - 1) }
 }

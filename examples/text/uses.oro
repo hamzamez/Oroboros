@@ -41,7 +41,7 @@ over = 2^16 + 1 // a height past the most: the stack did not hold them
 fn say(what, e) { ignore(fmt.Fprintln(gos.Stderr(), "uses:", what, e)) }
 
 // the xs on the stack, the first of them on top; the stack's height after, or past `most` where they do not fit
-fn put(stack ∈ Array(parse.Node) linear, n ∈ 0..over, xs) (h ∈ 0..over) where len(stack) == most {
+fn put(stack ∈ Array(parse.Node) inout, n ∈ 0..over, xs) (h ∈ 0..over) where len(stack) == most {
     k = len(xs)
     if n > most || k > most - n { over } else {
         loop i = 0 invariant i <= k {
@@ -101,7 +101,7 @@ fn asks(out, t, root) {
     }
 }
 
-fn branch(stack ∈ Array(parse.Node) linear, n ∈ 0..over, pipe, list, other) (h ∈ 0..over) where len(stack) == most {
+fn branch(stack ∈ Array(parse.Node) inout, n ∈ 0..over, pipe, list, other) (h ∈ 0..over) where len(stack) == most {
     a = case other { 'some(l) -> put(stack, n, array { l }); 'none -> n }
     b = put(stack, a, array { list })
     put(stack, b, array { pipe })

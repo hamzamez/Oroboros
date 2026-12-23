@@ -41,7 +41,7 @@ code the host is given.
 | | the host | the λ |
 |---|---|---|
 | **a parameter** (§8) | applies it during the call, and keeps nothing | a region of the call |
-| **a field of a struct** (§7), or a parameter `kept` (§9) | holds it, and applies it later | a procedure of the module, its state static |
+| **a field of a struct** (§7), or a parameter not said to be given back (§9) | holds it, and applies it later | a procedure of the module, its state static |
 | **a value of the program's** | | refused where it would be one at run time |
 
 The first is most of what hosts ask: of the 150 of Go's functions that take one, 105 (callbacks-tier1-research). Closure conversion into the context word a
@@ -209,7 +209,7 @@ offset, an Option's retraction, a table's copy; `fr.l := e` writes l alone, a ta
 
 A claim has a `where` after its result, over its parameters: `set WNDPROC = fn(h ∈ HWND, m ∈ UINT, w ∈ WPARAM, l ∈ LPARAM) (r ∈ LRESULT) where
 message(m, w, l)`. It is the host's promise, assumed where the λ is decided, as a definition's `where` is in its body; nobody owes it, and it is
-only a host's claim that has one. `message` is a `spec` with no body: a fact that only this promise gives, and that each declaration reading what `l`
+only a host's claim that has one. `message` is a header with no body, a symbol of the logic: a fact that only this promise gives, and that each declaration reading what `l`
 is the address of asks for, with its message's number. A definition the λ calls may state it in its header, and is then a function; one that does not is
 expanded where its claims need it.
 
@@ -227,6 +227,5 @@ Each answer is the compiler's, asked 2026-12-12.
 | `strings.IndexFunc(s, fn(r, q) { … })` | refused: a function of two arguments is given one |
 | `fn digit(c ∈ 0..9)` given by name | *"digit's parameter c is in 0..9, which is not proven here"* |
 
-**Not built**: a function a host returns, which is a host's value whose one use is application ([arrow-research.md](../arrow-research.md)); `kept` at a
-parameter on Go, the JVM and windows; taking a kept function back (`removeEventListener`), where the host compares functions by identity; a callback
+**Not built**: a function a host returns, which is a host's value whose one use is application ([arrow-research.md](../arrow-research.md)); a kept function on the JVM and windows; taking a kept function back (`removeEventListener`), where the host compares functions by identity; a callback
 on another thread; a lower end to the number of calls.

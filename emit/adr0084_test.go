@@ -90,16 +90,14 @@ func TestARangeHasNoRunTimeValue(t *testing.T) {
 		"export fn g(n ∈ 1..9) (Int) { r = if n > 4 { 0..3 } else { 0..7 }; sup(r) }", "which set a choice gives")
 }
 
-// A LINEAR RESULT IS OWNED: a definition moves out a region it made, and one it was given is copied where the `var` that
-// takes it is bound, the caller's table left as it was (Rule R takes the storage only where its source is dead); so a
-// parameter handed back is accepted, and cmd/build's TestALinearResultHandedItsParameterIsACopy runs the aliasing program.
-func TestALinearResultIsOwned(t *testing.T) {
-	accepts(t, "a parameter moved out",
-		"fn bad(s ∈ Array(0..255)) (r ∈ Array(0..255) linear) { s }\n"+
-			"export fn g() (Int) { var b := bad(array { 1, 2 }); b[0] := 3; b[0] }")
-	accepts(t, "a region it made",
-		"fn fresh(n ∈ 1..9) (r ∈ Array(0..255) linear) { var r := array { 0 : _ ∈ 0..n-1 }; r }\n"+
-			"export fn g() (Int) { var b := fresh(3); b[0] := 3; b[0] }")
+// A RESULT THAT IS ITS CALLER'S OWN IS A CLAIM (ADR 0268), `ensure r ↦ _`: a table the definition made is; one it was given is not, and with nothing said it is a
+// value, copied where the `var` that takes it is written (cmd/build's TestAResultThatIsItsParameterIsACopy runs the aliasing program).
+func TestAResultOfItsOwnIsAClaim(t *testing.T) {
+	const own = "(r ∈ Array(0..255)) ensure r ↦ _ "
+	use := "export fn g() (Int) { var b := h(array { 1, 2 }); b[0] := 3; b[0] }"
+	accepts(t, "a table it was given, nothing said", "fn h(s ∈ Array(0..255)) (r ∈ Array(0..255)) { s }\n"+use)
+	refuses(t, "a table it was given, said to be its own", "fn h(s ∈ Array(0..255)) "+own+"{ s }\n"+use, "r ↦ _")
+	accepts(t, "a table it made", "fn h(s ∈ Array(0..255)) "+own+"{ var r := array { 0 : _ ∈ 0..1 }; r }\n"+use)
 }
 
 // AN OUT TABLE IS S'S LONGEST ELEMENT, so S must bound its length.

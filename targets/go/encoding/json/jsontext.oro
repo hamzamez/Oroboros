@@ -43,7 +43,7 @@ module go/encoding/json/jsontext {
     pub set Options = host "jsontext.Options"
 
     // a token's kind never changes, nor a value's
-    pub spec kind(t ∈ `go/encoding/json/jsontext`.Token) (0..255)
+    pub fn kind(t ∈ `go/encoding/json/jsontext`.Token) (0..255)
 
     pub KindInvalid ∈ set { 0 } = host "byte(jsontext.KindInvalid)" import "encoding/json/jsontext"
     pub KindNull ∈ set { 110 } = host "byte(jsontext.KindNull)" import "encoding/json/jsontext"
@@ -78,16 +78,16 @@ module go/encoding/json/jsontext {
     pub fn ErrNonStringName() (error) pure { host expr "jsontext.ErrNonStringName" import "encoding/json/jsontext" }
 
     // dst ++ the text, dst's storage where it has room, so the table given is not used again
-    pub fn AppendFloat(dst ∈ Array(0..255) linear, src ∈ F64, bits ∈ Word) (dst' ∈ Array(0..255) linear) where bits == 32 || bits == 64 ensure len(dst') >= len(dst) {
+    pub fn AppendFloat(dst ∈ Array(0..255) inout, src ∈ F64, bits ∈ Word) (dst' ∈ Array(0..255) inout) where bits == 32 || bits == 64 ensure len(dst') >= len(dst) {
         host expr "jsontext.AppendFloat(${dst}, ${src}, ${bits})" import "encoding/json/jsontext"
     }
-    pub fn AppendQuote(dst ∈ Array(0..255) linear, src ∈ bytestring) (dst' ∈ Array(0..255) linear, e ∈ result.Result((), error)) ensure len(dst') >= len(dst) {
+    pub fn AppendQuote(dst ∈ Array(0..255) inout, src ∈ bytestring) (dst' ∈ Array(0..255) inout, e ∈ result.Result((), error)) ensure len(dst') >= len(dst) {
         host expr "jsontext.AppendQuote(${dst}, ${src})" import "encoding/json/jsontext"
     }
-    pub fn AppendUnquote(dst ∈ Array(0..255) linear, src ∈ bytestring) (dst' ∈ Array(0..255) linear, e ∈ result.Result((), error)) ensure len(dst') >= len(dst) {
+    pub fn AppendUnquote(dst ∈ Array(0..255) inout, src ∈ bytestring) (dst' ∈ Array(0..255) inout, e ∈ result.Result((), error)) ensure len(dst') >= len(dst) {
         host expr "jsontext.AppendUnquote(${dst}, ${src})" import "encoding/json/jsontext"
     }
-    pub fn AppendFormat(dst ∈ Array(0..255) linear, src ∈ bytestring, opts ∈ Options) (dst' ∈ Array(0..255) linear, e ∈ result.Result((), error)) ensure len(dst') >= len(dst) {
+    pub fn AppendFormat(dst ∈ Array(0..255) inout, src ∈ bytestring, opts ∈ Options) (dst' ∈ Array(0..255) inout, e ∈ result.Result((), error)) ensure len(dst') >= len(dst) {
         host expr "jsontext.AppendFormat(${dst}, ${src}, ${opts})" import "encoding/json/jsontext"
     }
 
@@ -141,7 +141,7 @@ module go/encoding/json/jsontext {
         pub fn Parent(self ∈ Pointer) (Pointer) pure { host expr "${self}.Parent()" }
         pub fn LastToken(self ∈ Pointer) (bytestring) pure { host expr "${self}.LastToken()" }
         pub fn AppendToken(self ∈ Pointer, tok ∈ bytestring) (Pointer) pure { host expr "${self}.AppendToken(${tok})" }
-        pub fn Tokens(self ∈ Pointer, yield ∈ fn(tok ∈ bytestring) (more ∈ Bool) ordered) () { host stmt "${self}.Tokens()(${yield})" }
+        pub fn Tokens(self ∈ Pointer, yield ∈ fn(tok ∈ bytestring) (more ∈ Bool) ordered) () ensure yield' ↦ _ { host stmt "${self}.Tokens()(${yield})" }
     }
     module SyntacticError {
         pub fn Error(self ∈ SyntacticError) (bytestring) pure { host expr "${self}.Error()" }

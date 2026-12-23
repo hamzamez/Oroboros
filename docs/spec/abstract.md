@@ -77,7 +77,7 @@ spellings of one name.
 
 Everything else is a **name applied to arguments**: integer arithmetic and comparison, `=`, `tuple`,
 a variant's constructors (generated definitions, sums.md §3), `array`, `table`, `len`, `alloc`, a
-buffer's threaded store `store`, `map`, `insert`, `keys`, `concat`, `string-of`, `abandon`, `ignore`. On the logic's
+buffer's threaded store `set`, `map`, `insert`, `keys`, `concat`, `string-of`, `abandon`, `ignore`. On the logic's
 side, the set operations are names too: `int`, `f64`, `bool`, `string`, ranges, ∪ ∩ ∖, the set former
 `set(…)`, ×, `Array` (ADR 0059; `Seq` until then), `Map`, `option`, `subsets`. These are constants of a first-order signature Σ₀ that
 the language owns and injects into every target (state.md §1), plus the names a program or a target
@@ -125,8 +125,8 @@ Bind ::= p = e            definitional:  p denotes e's value           (let; a l
 ```
 
 A buffer is a **state** binder whose value is a table ([ADR 0052](../decisions/0052-a-buffer-is-a-state-binder-holding-a-table.md)), `b := table(n; f)`, written in
-program order: `assign(b[i]; e)` an element, `assign(b; e)` the whole. A definitional binder holding a table is a table that never changes. `linear` is written on a ranging binder
-alone, a parameter, where it is a borrow. A buffer's value is used once because it is fresh, is named only by its binder, is lent and never handed over, and is frozen at its scope's end.
+program order: `assign(b[i]; e)` an element, `assign(b; e)` the whole. A definitional binder holding a table is a table that never changes. A table lent as a place is written `inout`, on a ranging binder
+alone, a parameter, where it is a borrow (J has the one mode, ADR 0268; the algebra keeps the two). A buffer's value is used once because it is fresh, is named only by its binder, is lent and never handed over, and is frozen at its scope's end.
 
 **Modes** μ (fit-research §3.2, decision 2, ADR 0050):
 
@@ -255,6 +255,7 @@ Module ::= module(path; decl*) | use(path; alias?) | export(f̄) | provides(targ
   `E ∈ subsets(error)`, and instantiation is app (ADR 0049 §5).
 - **variant.** Its binders are its type parameters, ranging over sets of values. Its constructors are
   generated definitions (sums.md §3). `success` and `relevant` are the role markers (errors.md §2).
+- **spec** and **lemma** are both `fn` in J, told apart from a def by what they are (ADR 0268).
 - **spec.** The logic may define by recursion over finite data what the computation may not
   (settypes §6.3). A spec's name may be called only in a Formula (W6).
 - **lemma.** Its proof is a sequence of formulas, each decided from the ones before (settypes §6.3:
@@ -264,11 +265,11 @@ Module ::= module(path; decl*) | use(path; alias?) | export(f̄) | provides(targ
   ψ[ā/b̄] a fact. A lemma whose steps use itself is an induction and owes well-foundedness, as a spec's
   recursion does (W8).
 
-**Target declarations** (`type`, `repr`, `implements`, `fact`, `underlying`, `const`, `structural`,
+**Target declarations** (`type`, `repr`, `implements`, `axiom`, `underlying`, `const`,
 `backend`, `link`, `max-len`) are a second signature Σ_T, the model's data (ADR 0021,
 target-files.md §1). In the algebra:
 - `implements T I` is the inclusion axiom T ⊆ I;
-- `fact` is a universally quantified axiom;
+- `axiom ∀` is a universally quantified axiom;
 - `repr` is a clause of ρ.
 
 Σ_T is specified by target-files.md and is unchanged here.
@@ -430,7 +431,7 @@ Host definitions go to the core's target form, with modes read back into its typ
 
 ```
 D(def(f; b̄; …; host(kind; τ; cl)))  = (sig f (D(b₁) …) ⌜U⌝ markers (host kind τ cl…))
-D(x ∈ S inout) = (x (cell ⌜S⌝))      D(x ∈ Array(S) linear) = (x (buffer ⌜S⌝))      D(x ∈ S) = (x ⌜S⌝)
+D(x ∈ S inout) = (x (cell ⌜S⌝))      D(x ∈ Array(S) inout) = (x (buffer ⌜S⌝))      D(x ∈ S) = (x ⌜S⌝)
 ```
 
 ### 6.1 Properties
@@ -669,7 +670,7 @@ naming the pair.
 | assert(φ; e) | `{ assert φ; e }` |
 | def(f; x ∈ S; φ; r ∈ U; ψ; e) | `fn f(x ∈ S) (r ∈ U) where φ ensure ψ { e }` |
 | try, expect | `try 'c(x) = e { b }`, `expect 'c(x) = e else "why"` |
-| the modes | `b ∈ Array(S) linear`, `x ∈ S inout`, `out S` |
+| the modes | `x ∈ S inout`, `out S` |
 | ∀ x ∈ S. φ | `∀ x ∈ S : φ` |
 | a tag | `'c`, a symbol no binder binds (data.md §2.1) |
 

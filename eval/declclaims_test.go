@@ -74,6 +74,9 @@ func declarationClaims(t *testing.T, target string, layers []string) map[string]
 	if err != nil {
 		t.Fatal(target, err)
 	}
+	if _, err := tg.EnvResolved(r); err != nil { // which marks what is the logic's
+		t.Fatal(target, err)
+	}
 	p := New(tg, r)
 	var ns []string
 	for n := range tg.Prims.All() {

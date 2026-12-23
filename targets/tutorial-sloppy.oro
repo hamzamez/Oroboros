@@ -49,4 +49,3 @@ fn shout(a ∈ num) (num) { host stmt "shout(${a})" }
 fn whisper(a ∈ num) (num) { host stmt "whisper(${a})" }
 fn tick() (num) { host stmt "tick()" }
 
-structural fold_range `loop` pure

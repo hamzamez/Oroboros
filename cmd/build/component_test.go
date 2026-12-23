@@ -23,7 +23,7 @@ func TestAnEnsureNamesAComponent(t *testing.T) {
 			"export fn main() {\n    (x, y) = f(7)\n    io.print_int(x * 10 + y)\n}\n"
 	}
 	lent := func(claim string) string {
-		return "use io\nfn f(b ∈ Array(0..255) linear, n ∈ 0..10) (a ∈ 0..10, c ∈ 0..10) where n < len(b) ensure " + claim +
+		return "use io\nfn f(b ∈ Array(0..255) inout, n ∈ 0..10) (a ∈ 0..10, c ∈ 0..10) where n < len(b) ensure " + claim +
 			" {\n    b[n] := 1\n    (0, n)\n}\nexport fn main() {\n    var b := array { 0 : _ ∈ 0..15 }\n    (x, y) = f(b, 7)\n" +
 			"    io.print_int(x * 100 + y * 10 + b[7])\n}\n"
 	}

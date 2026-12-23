@@ -794,14 +794,17 @@ func (e *ev) prim(name string, as []Val) Val {
 	// A SPEC IS THE LOGIC'S (ADR 0200 item 1): a symbol with no body, computed by nothing, standing in a `where`, an `ensure` or
 	// an `assert` and nowhere else. In a computation it reached the lowering, which found no template. PlantSpecComputed.
 	if known && p.Spec && !PlantSpecComputed {
-		e.refuse("%s is the logic's: a spec with no body is computed by nothing (ADR 0200)", core.ShowName(name))
+		e.refuse("%s is the logic's: a function with no body is computed by nothing (ADR 0200)", core.ShowName(name))
 	}
 	if name == core.QedName { // a proof's end, or a case's (lemma.go)
+		if u, ok := as[0].(tup); !ok || len(u.vs) > 0 {
+			e.refuse("the block ends in %s, and its header says it answers (): discard it with a statement after it, `()`", kind(as[0]))
+		}
 		e.concludes()
 		return tup{}
 	}
 	if !known && e.prog.logicKind(name) == "spec" && !PlantSpecComputed {
-		e.refuse("%s is a spec, a function of the logic: it is never run, and stands in a `where`, an `ensure`, an `invariant` or an `assert` (ADR 0145)", core.ShowName(name))
+		e.refuse("%s calls itself, so it is a function of the logic: it is never run (a repetition that runs is a loop, ADR 0014), and stands in a `where`, an `ensure`, an `invariant` or an `assert` (ADR 0268)", core.ShowName(name))
 	}
 	if !known {
 		switch name {

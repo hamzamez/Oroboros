@@ -391,7 +391,6 @@ module go/net/http {
         pub fn TLSClientConfig(self ∈ Transport) (Option(`go/crypto/tls`.Config)) pure { host expr "${self}.TLSClientConfig" }
         // before the first request: Go reads it then, on a goroutine of its own
         pub fn SetTLSClientConfig(self ∈ Transport, v ∈ `go/crypto/tls`.Config) (Transport) { host stmt "${self}.TLSClientConfig = ${v}" }
-        include `go/net/http/RoundTripper`
         pub fn Clone(self ∈ Transport) (Transport) { host expr "${self}.Clone()" }
         pub fn CloseIdleConnections(self ∈ Transport) (Transport) { host stmt "${self}.CloseIdleConnections()" }
         pub fn NewClientConn(self ∈ Transport, ctx ∈ `go/context`.Context, scheme ∈ bytestring, address ∈ bytestring) (result.Result(`go/net/http`.ClientConn, error)) {
@@ -542,7 +541,6 @@ module go/net/http {
     }
     module ResponseWriter {
         use result
-        include `go/io/Writer`
         // the header to be sent: what is set after the first Write or WriteHeader is not
         pub fn Header(self ∈ ResponseWriter) (`go/net/http`.Header) { host expr "${self}.Header()" }
         // a code of three digits; another is a panic
@@ -625,7 +623,6 @@ module go/net/http {
     }
     module File {
         use result
-        include `go/io/Reader` `go/io/Seeker` `go/io/Closer`
         pub fn Stat(self ∈ File) (result.Result(`go/io/fs`.FileInfo, error)) { host expr "${self}.Stat()" }
         // count entries at most, all that are left where count <= 0
         pub fn Readdir(self ∈ File, count ∈ Word) (result.Result(Array(`go/io/fs`.FileInfo), error)) { host expr "${self}.Readdir(${count})" }

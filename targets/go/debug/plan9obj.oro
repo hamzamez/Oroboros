@@ -55,7 +55,6 @@ module go/debug/plan9obj {
         pub fn Name(self ∈ `go/debug/plan9obj`.Section) (bytestring) pure { host expr "${self}.Name" }
         pub fn Size(self ∈ `go/debug/plan9obj`.Section) (0..2^32-1) pure { host expr "${self}.Size" }
         pub fn Offset(self ∈ `go/debug/plan9obj`.Section) (0..2^32-1) pure { host expr "${self}.Offset" }
-        include `go/io/ReaderAt`
         pub fn ReaderAt(self ∈ `go/debug/plan9obj`.Section) (`go/io`.ReaderAt) pure { host expr "${self}.ReaderAt" }
         pub fn Data(self ∈ `go/debug/plan9obj`.Section) (r ∈ result.Result(Array(0..255), error)) ensure r ↦ _ { host expr "${self}.Data()" import "debug/plan9obj" }
         pub fn Open(self ∈ `go/debug/plan9obj`.Section) (r ∈ `go/io`.ReadSeeker) ensure r ↦ _ { host expr "${self}.Open()" import "debug/plan9obj" }

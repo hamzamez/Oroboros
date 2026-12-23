@@ -279,7 +279,7 @@ module go/log/slog {
         pub fn Add(self ∈ RecordRef, args ∈ Array(go.Value)) (Any) variadic ensure args' == args { host stmt "${self}.Add(${args}...)" import "log/slog" }
         pub fn AddAttrs(self ∈ RecordRef, attrs ∈ Array(`go/log/slog`.Attr)) (Any) variadic ensure attrs' == attrs { host stmt "${self}.AddAttrs(${attrs}...)" import "log/slog" }
         // each attribute in turn, until f says there is no more wanted
-        pub fn Attrs(self ∈ `go/log/slog`.Record, f ∈ AttrPred) (Any) { host stmt "${self}.Attrs(${f})" import "log/slog" }
+        pub fn Attrs(self ∈ `go/log/slog`.Record, f ∈ AttrPred) (Any) ensure f' ↦ _ { host stmt "${self}.Attrs(${f})" import "log/slog" }
         pub fn NumAttrs(self ∈ `go/log/slog`.Record) (0..2^63-1) pure { host expr "${self}.NumAttrs()" import "log/slog" }
         pub fn Clone(self ∈ `go/log/slog`.Record) (`go/log/slog`.Record) pure { host expr "${self}.Clone()" import "log/slog" }
         // where in the program it was made, none where its pc is 0

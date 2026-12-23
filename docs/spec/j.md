@@ -11,10 +11,10 @@ What is built and what is not, read off the reader by a probe of each form throu
 
 | | built | not built |
 |---|---|---|
-| §1 lexical | NFC, bidi refused, gaps, every token class, §1.6's symbols with their ASCII, §1.7's line rule | **§1.4's reservation**: a word is a keyword only where the grammar takes it, so `spec`, `set`, `map`, `export` and others are accepted as names |
+| §1 lexical | NFC, bidi refused, gaps, every token class, §1.6's symbols with their ASCII, §1.7's line rule | **§1.4's reservation**: a word is a keyword only where the grammar takes it, so `set`, `map`, `export` and others are accepted as names |
 | §2.1–2.3 files | `use … as`, `module`, `provides`, companions, `pub`, `export`, `axiom` | |
-| §2.2 declarations | `fn`, `set` (variants with `success` and `relevant`), `set N = S` (a set definition, unfolded where its module uses it; ADR 0084), `spec f(x̄ ∈ S̄) (Int) { e }` and `lemma L(x̄ ∈ S̄) where φ ensure ψ { steps }` (ADR 0230), a target's `spec` with no body (ADR 0200), a value, a host constant | a `spec` of another sort than ℤ (ADR 0230) |
-| §2.4 headers | binders with sets and modes, a telescope, the three result forms, `where`, `ensure`, `pure`, `index`, `variadic`, `throws` (a host that signals failure by throwing, ADR 0222); `x'` in a host result (ADR 0070) and a program's, the `linear` parameter x handed back, `(x' ∈ Array(V) linear)` (ADR 0140); an unprimed `linear` result, a region moved to the caller (ADR 0084); the arrow as a binder's set, at a host's callback parameter (ADR 0175) and a program's definition (ADR 0178) | **a ⊆-binder in a program** (built in a target file's host declaration, `errors.AsType(E ⊆ error)`); **`x'` of an `inout` cell in a program's `ensure`**, refused as what the body does not establish; a `linear` buffer's `b'` is built (ensured-2026-11-30) |
+| §2.2 declarations | `fn`, `set` (variants with `success` and `relevant`), `set N = S` (a set definition, unfolded where its module uses it; ADR 0084), a function of the logic, which is one that calls itself, and a proof, `fn L(x̄ ∈ S̄) () where φ ensure ψ { steps }` (ADR 0230, 0268), a target's symbol of the logic, a header with no body (ADR 0200), a value, a host constant | a function of the logic of another sort than ℤ (ADR 0230) |
+| §2.4 headers | binders with sets and modes, a telescope, the three result forms, `where`, `ensure`, `pure`, `index`, `variadic`, `throws` (a host that signals failure by throwing, ADR 0222); `x'` in a host result (ADR 0070) and a program's, the `inout` parameter x handed back, `(x' ∈ Array(V) inout)` (ADR 0140); the arrow as a binder's set, at a host's callback parameter (ADR 0175) and a program's definition (ADR 0178) | **a ⊆-binder in a program** (built in a target file's host declaration, `errors.AsType(E ⊆ error)`); **`x'` of an `inout` cell in a program's `ensure`**, refused as what the body does not establish; an `inout` table's `b'` is built (ensured-2026-11-30) |
 | §2.6 blocks | `=`, `var … :=`, writes, concurrent (G5) and into a record (G6), a binder's claim, `expect`, a one-armed `if`, `assert φ` (ADR 0145 stage 2), a local named `fn` (ADR 0064) | |
 | §2.7 expressions | application, indexing, a segment `b[lo:hi]` and `b[lo:]`, tags, tuples, a record `record { l : e }`, `r.l`, `r with { p : e }` and `zero(T)` (ADR 0128), `++`, `!=`, `out S` (G1; on a set of tables, a fresh region, ADR 0084), `xs...` (G2), `fn(a, b) { e }` and its header, a claimed parameter or result on an anonymous `fn` (ADR 0158: lifted to a definition), `inf(S)` and `sup(S)` of a range; `round(S, e)`, `round(S, e, 'mode)`, `a ÷ b` (`\div`) at a rounding's root, and the scope `round(S) { … }` (ADR 0086, numbers.md §3), membership `e ∈ S` and `e ∉ S` as a test on a set of integers, χ_S(e) (ADR 0061) | **membership in a set of tags or of products**, refused with what it is |
 | §2.8 choice and iteration | `case` with and without a scrutinee, a pattern a tag, `_`, a name, an integer or Boolean literal, `x ∈ S`, a tag with a pattern on its payload, a tuple of patterns, a tag or a tuple at any depth, any of them under a guard `p if φ` (ADR 0162), or `else`; `loop`, `again`; a case in a tail (ADR 0076); `try` without a handler, with several binds; `invariant`, Hoare's rule (a cell in scope only as its `len`), a formula invariant over a frozen table's elements (ADR 0145 stage 3) and over a buffer the loop writes, its version at the head (ADR 0177) | **an obligation before a jump** (ADR 0162); **`try`'s handlers** (`else`, ADR 0057); **an invariant over a cell's value** |
@@ -141,15 +141,15 @@ a tag and must be.
 
 ### 1.4 Words
 
-**Reserved**, never an identifier: `fn spec lemma set array map var loop again case if else try expect
+**Reserved**, never an identifier: `fn set array map var loop again case if else try expect
 assert use module provides pub export axiom true false`.
 
 **Contextual**, keywords only in the clause positions the grammar gives them, identifiers everywhere
-else: `where ensure invariant pure index variadic throws inout out linear as host expr stmt call stdcall import lib checked
-comma_ok success relevant calls ordered kept ctx`; `notation` before a name and an open parenthesis where a declaration begins, a notation's
+else: `where ensure invariant pure index variadic throws inout out as host expr stmt call stdcall import lib checked
+comma_ok success relevant calls ordered ctx`; `notation` before a name and an open parenthesis where a declaration begins, a notation's
 definition (ADR 0251); `mod`, an operator only between two operands (ADR 0082); `record`
 before a brace, a record's former, and `with` between a value and a brace, override (ADR 0128); and the
-model's data words (`repr word niche narrow segment structural backend link build artifact data include fact
+model's data words (`repr word niche narrow segment backend link build artifact data
 underlying read write realize glue triple cpu runtime window console c pack size len by`, §2.12; `NULL` among a C call's arguments, C's null pointer (ADR 0131); `realize` states which declarations
 interpret a language name, ADR 0088; `glue` glues another target's fragments into this one, and
 `triple` is an LLVM target's triple, ADR 0093; `cpu` the CPU its ISA is taken at, ADR 0142; `runtime` names the module its code generator calls
@@ -161,12 +161,12 @@ model's old words `max_len big_repr int_repr`; and among a C call's arguments `e
 `null`, which C's notation replaced, &b[lo], &x and `NULL` (ADR 0131); `cdecl`, C's default
 convention, which a declaration states by naming none, and `jump`, MASM's predicate retired with it
 (ADR 0174, the words audit's second pass); and `over`, ADR 0172's spelling of the arrow §2.4 already
-decided, refused naming it (ADR 0175). And `_` is the wildcard (§1.5).
+decided, refused naming it (ADR 0175). And `_` is the wildcard (§1.5). `linear` and `kept`, a parameter's modes until ADR 0268, are refused
+naming `inout` and the claim that says what is given back.
 
 These three paragraphs are the reader's words: `TestJsKeywordsAreTheReadersKeywords`
 (emit/inventory_test.go) reads every word a token is compared against in core/jparse.go and
-core/jreadtarget.go, and requires the paragraphs to list that set, less the words not built (spec,
-invariant) and the two operands of repr the target loader reads (word, narrow). `assert` is built
+core/jreadtarget.go, and requires the paragraphs to list that set, less the two operands of repr the target loader reads (word, narrow). `assert` is built
 (ADR 0145, stage 2): `assert φ` a statement of a block, a sequent at its point, φ assumed after it.
 The logic's symbols are `∀ x ∈ S : φ`, `∃ x ∈ S : φ`, `⇒` (right-associative) and `⇔`, below `||`,
 in `where`, `ensure`, `assert` and `invariant`, and in a host declaration's `ensure` (ADR 0145 L1,
@@ -260,11 +260,9 @@ provides    ::= "provides" ident path "{" item* "}"
 ### 2.2 Declarations
 
 ```
-declaration ::= markers ( fn_decl | spec_decl | lemma_decl | set_decl | value_decl )
+declaration ::= markers ( fn_decl | set_decl | value_decl )
 markers     ::= ( "pub" | "export" )*                 each at most once, in either order
 fn_decl     ::= "fn" name params result? clause* body
-spec_decl   ::= "spec" name params result? clause* body
-lemma_decl  ::= "lemma" name params clause* block
 set_decl    ::= "set" name params? "=" expr marker*
 value_decl  ::= binder "=" ( expr | host_body )
 marker      ::= "success" tag | "relevant"
@@ -304,7 +302,7 @@ params      ::= "(" binder,* ")"
 result      ::= "(" ")" | "(" set_expr ")" | "(" binder,+ ")"
 clause      ::= "where" formula | "ensure" formula | "pure" | "index" | "variadic" | "throws"
 binder      ::= pattern ( "∈" set_expr | "⊆" set_expr )? mode?
-mode        ::= "linear" | "inout" | "out"
+mode        ::= "inout" | "out"
 arrow       ::= "fn" params result? clause*
 ```
 
@@ -317,8 +315,8 @@ arrow       ::= "fn" params result? clause*
   `fn get(a ∈ Array(Int), i ∈ 0..len(a)-1)` (ADR 0062 item 2). A relation between binders is a `where`.
 - **`x ∈ S` ranges over values, `E ⊆ S` over sets** (E ∈ 𝒫(S)), and a binder with neither claims
   nothing (ADR 0062 item 8; ADR 0066 item 1). Go's `[E any]` is `E ⊆ any`.
-- **A mode follows the set**: `c ∈ Array(Bool) linear`, `x ∈ Array(E) inout`. `linear` only on a
-  parameter (ADR 0052). A mode is what a program observes of a binder; how a C function receives a
+- **A mode follows the set**: `c ∈ Array(Bool) inout`, `x ∈ Int inout`. `inout`, a place lent for the
+  call, only on a parameter (ADR 0052, 0268); a result that is its caller's own says `ensure r ↦ _`. A mode is what a program observes of a binder; how a C function receives a
   struct, its value or `const T*`, is not, and is the call's argument term `ref(x)` (ADR 0130).
 - **The arrow is a λ's header without its body**, used as a binder's set:
   `cmp ∈ fn(a ∈ elems(x), b ∈ elems(x)) (Int) pure` (ADR 0066 item 4). **Built in a definition's
@@ -330,8 +328,8 @@ arrow       ::= "fn" params result? clause*
   each call with c the argument; `pure` makes c a function symbol of the logic (congruence, a ∀
   over its arguments instantiated at them, a let of its application a ground equation), owed at a
   call by a λ that writes no captured cell and runs no effect. A codomain `()` claims nothing.
-- **`kept` follows a host's callback parameter**, `callback ∈ EventListener kept` (ADR 0191, 0193): the host
-  holds the function after the call (callbacks.md §9).
+- **A function given to a host may be kept** unless its header says it is given back when the call ends, `ensure f' ↦ _`
+  (ADR 0191, 0193, 0268; callbacks.md §9).
 
 ### 2.5 Bodies
 
@@ -377,7 +375,7 @@ place       ::= ident ( "[" expr "]" | "." ident )*    a whole value, an element
 - **`a, b := b, a` is a concurrent assignment**: every right side is evaluated in the state before,
   then every place written (Dijkstra 1975). It is how a buffer moves between places: the moves form a
   permutation, so no table has two places (R0).
-- **A call borrows a buffer passed at a `linear` parameter** and the buffer holds the callee's last
+- **A call borrows a buffer passed at an `inout` parameter** and the buffer holds the callee's last
   value of it after the call; the call's value is the rest of the result. `strconv.AppendInt(b, k, 10)`
   is a statement, and `n = f.Read(buf)` binds the count (G7).
 - **A binder may carry a claim**: `b ∈ 0..255 = src[i]` (ADR 0062 item 7).
@@ -509,8 +507,8 @@ quantified  ::= ( "∀" | "∃" ) binder,+ ":" formula
 ```
 
 A formula's own forms (quantifiers, `⇒`, `⇔`, membership in a set the computation cannot decide, a
-`spec`'s call, `==` at a sort the computation cannot compare, and a primed name) stand only in a claim
-position: `where`, `ensure`, `invariant`, `assert`, a `spec`'s or `lemma`'s body, and a `set { … : φ }`
+call of a function of the logic, `==` at a sort the computation cannot compare, and a primed name) stand only in a claim
+position: `where`, `ensure`, `invariant`, `assert`, the body of a function of the logic or of a proof, and a `set { … : φ }`
 the program does not compute (abstract.md W6). `==` is the logic's ≐ in a claim and the computation's
 equality elsewhere (ADR 0062 item 3). `&&`, `||` and `!` serve both. `a != b` is derived,
 `!(a == b)`, and erased by the reader as `!` is (shape-2026-10-21: until then it read as an
@@ -533,7 +531,7 @@ united, rendered into the file once.
 
 In a target file or a fragment only, the model's declarations keep their words, with the notation's sets
 (ADR 0064 item 10): `repr 0..2^8-1 host "byte"`, `repr -2^63..2^63-1 word`, `repr error niche host expr
-"%s == nil"`, `backend go`, `link "kernel32"`, `structural NAME KIND`, `fact …`, `underlying T 0..255`,
+"%s == nil"`, `backend go`, `link "kernel32"`, `axiom ∀ a ∈ Array(A) : len(a) <= N`, `underlying T 0..255`,
 `max_len N`, `big_repr host`, `int_repr …`. Their grammar is target-files.md §1's, each form's operands
 written as J expressions; this document does not restate it. **A template in the model's data keeps
 target-files.md's positional holes**, `%s`: the model's forms bind no names to splice, so §2.11's named
@@ -620,12 +618,12 @@ concrete tree:
 | | condition |
 |---|---|
 | **J1** | `again` appears only in a loop arm's tail (W3's sort, read off the grammar of §2.8). |
-| **J2** | A primed name `x'` appears only in an `ensure`, and x is an `inout` or `linear` binder of that header; and, in a host declaration's result, as `p' ∈ S`, the storage a `linear` p hands back (ADR 0070). |
+| **J2** | A primed name `x'` appears only in an `ensure`, and x is an `inout` binder of that header; and, in a host declaration's result, as `p' ∈ S`, the storage an `inout` table p hands back (ADR 0070). |
 | **J3** | `^`'s exponent is a natural number: `x ^ n` owes `n >= 0` at the call, as a divisor owes being nonzero (ADR 0185). Both operands static, it folds. |
 | **J4** | A ⊆-binder of a computation's λ takes only a static set (Law S); a host body lies only under ⊆-λs. |
-| **J5** | A host body, an `axiom`, the model's data, a `spec` with no body and a `where` after an arrow appear only in a target file or a fragment. |
+| **J5** | A host body, an `axiom`, the model's data, a header with no body and a `where` after an arrow appear only in a target file or a fragment. |
 | **J6** | `pub` and `export` appear only on a declaration at a module's level, each at most once. |
-| **J7** | A quantifier, `⇒`, `⇔`, a primed name and a `spec`'s call appear only in a claim position (W6); a spec with no body, a target's symbol of the logic (ADR 0200), not in an `invariant`, which would keep a fact past the call it is of. |
+| **J7** | A quantifier, `⇒`, `⇔`, a primed name and a call of a function of the logic appear only in a claim position (W6); a header with no body, a target's symbol of the logic (ADR 0200), not in an `invariant`, which would keep a fact past the call it is of. |
 | **J8** | A name is spelled by σ_J injectively: a program in which two names spell alike is refused. |
 | **J9** | A `var` binder's initializer satisfies R0 when the binder is written element-wise (ADR 0052). |
 
@@ -660,7 +658,7 @@ A diagnostic is a function of the program, so what it quotes is J (jmsg-2026-10-
 - **a term** of the core by J's expressions, the inverse of D on D's image: a redex is a block
   `{ x = e; b }`, a Church tuple its pair, the connectives and comparisons infix (`=` as `==`), a
   right-nested chain of `if` a `case { φ -> a; … }`, a loop `loop x = z { … }` whose negated guards
-  D normalized come back as `!c -> …`, a store `store(b, i, v)`, an integer in decimal (a power folds
+  D normalized come back as `!c -> …`, a store `b[i] := v`, an integer in decimal (a power folds
   with its neighbours when read); an indexing a message knows is one is `t[i]`.
 
 The law, tested on every corpus definition: **parse_J(show_J(t)) = t** for each core term t that D
@@ -702,15 +700,7 @@ rewrites, mechanically:
 | `((f a) (fn (q r) e))` | `(q, r) = f(a)` |
 | a set's name | UpperCamelCase |
 
-Each row that changes semantics, not spelling, waits for its ADR to be built: until then the translator
-prints today's construct in J's spelling (a threaded store as the call `store(b, i, v)`), and the ADR's
-step rewrites the J corpus behind the byte-identical gate.
-
-**The reader reads those transitional spellings back** (jread-2026-10-15): `b linear = array { … }` is
-today's buffer binder, `store(b, i, v)` today's three-argument `set`, `var x := e` and `x := e` a
-cell and its write, `m linear = map(cap)` a map buffer. Each is a call or binder J's grammar already
-has, so no production exists only for the transition, and each goes when its ADR's step rewrites the
-corpus. A program's definition in a target fragment (`provides … { fn f(x) { … } }`) is read by the
+A program's definition in a target fragment (`provides … { fn f(x) { … } }`) is read by the
 program reader, a host declaration by the target reader: the body's first token decides, `host` or a
 λ returning one for the second.
 

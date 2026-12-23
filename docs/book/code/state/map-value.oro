@@ -11,7 +11,7 @@ fn tally(ws ∈ Array(String)) {
 
 fn count(m ∈ Map(String, Int), w ∈ String) (Int) { case m[w] { 'some(n) -> n; 'none -> 0 } }
 
-fn bump(m ∈ Map(String, Int) linear, w ∈ String) { m[w] := count(m, w) + 1 }
+fn bump(m ∈ Map(String, Int) inout, w ∈ String) { m[w] := count(m, w) + 1 }
 
 export fn main() {
     before = tally(array { "a", "rose", "is", "a", "rose" })

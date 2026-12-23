@@ -1,7 +1,7 @@
 use win/print
 use windows/winnt
 
-fn forward(b ∈ Array(0..255) linear, k ∈ 0..1000) where k <= len(b) {
+fn forward(b ∈ Array(0..255) inout, k ∈ 0..1000) where k <= len(b) {
     n = len(b)
     if n - k <= k { winnt.RtlMoveMemory(b[0:n - k], b[k:n]) }
 }

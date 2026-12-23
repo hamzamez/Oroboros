@@ -26,7 +26,7 @@ import (
 // it only reads does not. noalias over read-only parameters would be sound, but
 // it is not claimed.
 func TestALentBufferIsNoalias(t *testing.T) {
-	const src = "use win/print\nuse os\n\nfn shift(b ∈ Array(0..255) linear, t ∈ Array(0..255)) (Int) {\n" +
+	const src = "use win/print\nuse os\n\nfn shift(b ∈ Array(0..255) inout, t ∈ Array(0..255)) (Int) {\n" +
 		"    loop i = 1, s = 0 {\n        i >= len(b) || i >= len(t) -> s\n" +
 		"        else -> { b[i] := t[i - 1]; again(i + 1, s + t[i] % 7 + (t[i] * 3) % 5 + (t[i] + i) % 11) }\n" +
 		"    }\n}\n\nexport fn main() {\n    n = len(os.Args())\n" +

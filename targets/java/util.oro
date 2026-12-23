@@ -89,8 +89,8 @@ module java/Arrays {
     // and promises no order, so no marker: the λ is pure (Theorem D). The λ
     // is printed inline, where the stream's LongPredicate types it.
     pub set LongPred = fn(x ∈ Int) (b ∈ Bool)
-    pub fn allMatch(a ∈ long_array, p ∈ LongPred) (Bool) pure { host expr "java.util.Arrays.stream(${a}).allMatch(${p})" }
-    pub fn anyMatch(a ∈ long_array, p ∈ LongPred) (Bool) pure { host expr "java.util.Arrays.stream(${a}).anyMatch(${p})" }
+    pub fn allMatch(a ∈ long_array, p ∈ LongPred) (Bool) pure ensure p' ↦ _ { host expr "java.util.Arrays.stream(${a}).allMatch(${p})" }
+    pub fn anyMatch(a ∈ long_array, p ∈ LongPred) (Bool) pure ensure p' ↦ _ { host expr "java.util.Arrays.stream(${a}).anyMatch(${p})" }
     // EACH ELEMENT IN TURN, an action whose order the JDK fixes. Arrays.stream
     // of a long[] is a sequential LongStream whose spliterator "reports …
     // ORDERED", and forEachOrdered processes "each element … in encounter
@@ -99,7 +99,7 @@ module java/Arrays {
     // checked against src.zip). So the claim is `ordered`, and a λ given to it
     // may write a cell, threaded in that order (ADR 0143, Theorem T₁).
     // And every element once: the arrow over a (j.md §2.4, ADR 0175)
-    pub fn forEachOrdered(a ∈ long_array, f ∈ fn(x ∈ elems(a)) () ordered calls 0..len(a)) (Any) {
+    pub fn forEachOrdered(a ∈ long_array, f ∈ fn(x ∈ elems(a)) () ordered calls 0..len(a)) (Any) ensure f' ↦ _ {
         host stmt "java.util.Arrays.stream(${a}).forEachOrdered(${f})"
     }
 }

@@ -86,7 +86,7 @@ fn sections(h ∈ Array(0..255), s ∈ 0..2^34, n ∈ 0..2^16-1) where s + 40 * 
 }
 
 // The checksum: computed over the whole file, and written into a copy when OUT
-// is given. The copy is a linear result, a writable view moved to this scope.
+// is given. The copy is its own, a writable view moved to this scope.
 fn check(av ∈ Array(String), at ∈ 0..2^34, stored ∈ 0..2^32-1) {
     case os.ReadFile(av[1]) {
         result.'err(k) -> { io.print_line("pe: cannot read that file"); 0 }

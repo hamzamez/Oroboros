@@ -61,7 +61,7 @@ fn mmin(a, b) { if a < b { a } else { b } }
 //
 // Bottom-up merge sort, stable, no recursion. `less` is a static-level function
 // and is substituted away; two comparators give two copies of the loop.
-fn merge1(less, a, b linear, n, lo, mid, hi) {
+fn merge1(less, a, b inout, n, lo, mid, hi) {
     loop i = lo, j = mid, k = lo {
         k >= hi -> ()
         i >= mid -> { b[cli(n, k)] := a[cli(n, j)]; again(i, j + 1, k + 1) }
@@ -71,7 +71,7 @@ fn merge1(less, a, b linear, n, lo, mid, hi) {
     }
 }
 
-fn mpass(less, a, b linear, n, w) {
+fn mpass(less, a, b inout, n, w) {
     loop lo = 0 {
         lo >= n -> ()
         else -> {
@@ -83,7 +83,7 @@ fn mpass(less, a, b linear, n, w) {
     }
 }
 
-fn iota(a linear, n) {
+fn iota(a inout, n) {
     loop k = 0 { k >= n -> (); else -> { a[cli(n, k)] := k; again(k + 1) } }
 }
 

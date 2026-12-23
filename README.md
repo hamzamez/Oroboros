@@ -67,7 +67,7 @@ that stops saying what the compiler gives fails it.
 | | **IV. Claims and proofs** | |
 | 18 | [Claims](docs/book/18-claims.md) | how a header's sets are proven |
 | 19 | [Proofs](docs/book/19-proofs.md) | `ensure`, `assert`, `∀` and `∃`; sound and not complete |
-| 20 | [Induction](docs/book/20-induction.md) | `lemma` and `spec`: a loop and what it means, a sort's promise, the sieve |
+| 20 | [Induction](docs/book/20-induction.md) | a function that calls itself and a proof by induction: a loop and what it means, a sort's promise, the sieve |
 | | **V. Languages and machines** | |
 | 21 | [Notations](docs/book/21-notations.md) | a keyword and a block of text, computed while compiling; `text`, a fault at its line and column, a grammar |
 | 22 | [State machines](docs/book/22-machines.md) | a state and a step; a claim every step keeps; not stuck; one machine for another; every state searched, while compiling |
@@ -259,13 +259,13 @@ duplicates, passing over half the pairs, and proves that it misses none ([nearbi
 
 Next:
 
-1. A large program's compile: what is left of proving a function once and not at each call ([modular-research](docs/modular-research.md)): one that states no set, and a proof kept from one compile to the next.
-2. Fewer words: a proof is written as a function, and `inout` is the one mode of a cell and of a table ([ADR 0268](docs/decisions/0268-a-proof-is-a-function-and-what-is-unsaid-of-a-function-is-the-top.md)).
-3. A function the host keeps after the call, decided ([ADR 0267](docs/decisions/0267-a-function-whose-calls-may-overlap-holds-only-what-is-shared.md)); then concurrency, whose first program is a web server.
-4. The slow tests that are left.
+1. A large program's compile: what is left of proving a function once and not at each call ([modular-research](docs/modular-research.md)): a proof kept from one compile to the next.
+2. A function the host keeps after the call, decided ([ADR 0267](docs/decisions/0267-a-function-whose-calls-may-overlap-holds-only-what-is-shared.md)); then concurrency, whose first program is a web server.
+3. The slow tests that are left.
 
 Done in this plan: a definition proven once is believed at its calls, and what a statement does is found once, so `weblog`, a reader of web servers' logs and the largest program yet, 307 lines on 25 modules, compiles where its compile did not end
-([sharedproof](gauntlet/results/sharedproof-2026-12-23.md)); strings are in an order proven on every platform; a compile reads the part of Go's library its program names, so a small program takes 0.26 s where it took 0.42 ([loadpart](gauntlet/results/loadpart-2026-12-22.md)), and a long function's compile no longer grows with the square of its length
+([sharedproof](gauntlet/results/sharedproof-2026-12-23.md)), and one that says nothing of its parameters is proven once too, over all that its calls give it, so `weblog` takes 7 s from cold where it took 12 ([callhull](gauntlet/results/callhull-2026-12-23.md));
+the language has six words fewer: a proof is a function that answers `()`, and `inout` is the one mode of a place lent, a number or a table ([words](gauntlet/results/words-2026-12-23.md)); a table put in a `var` and written there is copied at the first write ([valuestore](gauntlet/results/valuestore-2026-12-23.md)); strings are in an order proven on every platform; a compile reads the part of Go's library its program names, so a small program takes 0.26 s where it took 0.42 ([loadpart](gauntlet/results/loadpart-2026-12-22.md)), and a long function's compile no longer grows with the square of its length
 ([bigcompile](gauntlet/results/bigcompile-2026-12-22.md)); three wrong answers, a table's rule or a call that read an object after it had changed ([ruleobject](gauntlet/results/ruleobject-2026-12-22.md)); a program with a window opens no console beside it, and `Timer`, `Ticker` and a context can be waited
 for: `every` runs a command again and again without asking the time, `pace` copies lines at a rate ([waits](gauntlet/results/waits-2026-12-22.md)); and two types of a host in one choice, loop or table are held as what both are, so `enc` picks its encoder by name ([hostjoin](gauntlet/results/hostjoin-2026-12-22.md)); a function Go keeps and calls later, so `older` has a flag of its own kind, `-than 2w3d` ([gokept](gauntlet/results/gokept-2026-12-22.md)).
 

@@ -15,17 +15,17 @@ import (
 // composes, (b[lo:hi])[l:h] = b[lo + l:lo + h]. The rest of b is untouched. One answer on
 // every target.
 const lentSegments = `use io
-fn fill(b ∈ Array(0..255) linear, v ∈ 0..255) (0..255) {
+fn fill(b ∈ Array(0..255) inout, v ∈ 0..255) (0..255) {
     loop i = 0 { i >= len(b) -> (); else -> { b[i] := v + b[i] mod 1; again(i + 1) } }
     len(b) mod 256
 }
-fn both(b ∈ Array(0..255) linear) {
+fn both(b ∈ Array(0..255) inout) {
     k = len(b) / 2
     x = fill(b[0:k], 65)
     y = fill(b[k:len(b)], 66)
     ignore(x + y)
 }
-fn all(b ∈ Array(0..255) linear) { both(b) }
+fn all(b ∈ Array(0..255) inout) { both(b) }
 export fn main() {
     var b := array { 46 : _ ∈ 0..15 }
     n = fill(b[4:9], 88)
@@ -44,7 +44,7 @@ func TestASegmentIsLentToADefinition(t *testing.T) {
 	}
 	// what its header states is owed of the segment: its length by the `where`, its elements
 	// by the set, and its ends by their being a segment's
-	const decl = "use io\nfn f(b ∈ Array(0..9) linear) (r ∈ Int) where len(b) > 1 ensure r <= 9 && r >= 0 { b[1] }\n" +
+	const decl = "use io\nfn f(b ∈ Array(0..9) inout) (r ∈ Int) where len(b) > 1 ensure r <= 9 && r >= 0 { b[1] }\n" +
 		"export fn main() {\n    var t := array { VALUE : _ ∈ 0..3 }\n    h = alloc(array { k : k ∈ 0..9 })\n" +
 		"    n = f(t[LO:HI])\n    io.print_int(h[n])\n}\n"
 	prog := func(v, lo, hi string) string {
@@ -70,7 +70,7 @@ func TestASegmentIsLentToADefinition(t *testing.T) {
 		t.Errorf("eval.PlantSegmentUnowed: still said of the segment, so this test cannot see it: %v", err)
 	}
 	// what it ensures of b' is its caller's of the segment after, and of nothing beside it
-	const fill = "use io\nfn fill(b ∈ Array(0..9) linear, v ∈ 0..9) () ensure ∀ i ∈ 0..len(b) - 1 : b'[i] == v {\n" +
+	const fill = "use io\nfn fill(b ∈ Array(0..9) inout, v ∈ 0..9) () ensure ∀ i ∈ 0..len(b) - 1 : b'[i] == v {\n" +
 		"    loop k = 0 invariant 0 <= k && k <= len(b) && (∀ i ∈ 0..k - 1 : b[i] == v) {\n" +
 		"        k >= len(b) -> ()\n        else -> { b[k] := v; again(k + 1) }\n    }\n}\n" +
 		"export fn main() {\n    var b := array { 0 : _ ∈ 0..4 }\n    fill(b[1:3], 7)\n    assert b[AT] == 7\n    io.print_int(b[AT])\n}\n"

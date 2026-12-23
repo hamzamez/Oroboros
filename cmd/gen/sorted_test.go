@@ -39,9 +39,9 @@ func refusedWith(t *testing.T, fault *bool, src string) bool {
 func TestASortedTableHoldsWhatItWasGiven(t *testing.T) {
 	const (
 		made  = "use go/sort\nexport fn f(a ∈ 0..9, b ∈ 0..9, c ∈ 0..9) (r ∈ Int) {\n    var t := array { a, b, c }\n    sort.Ints(t)\n    assert CLAIM\n    t[0]\n}\n"
-		told  = "use go\nuse go/sort\nexport fn f(t ∈ Array(go.Word) linear) (r ∈ Int) where len(t) >= 2 && (∀ i ∈ 0..len(t) - 1 : t[i] >= 5) {\n    sort.Ints(t)\n    assert CLAIM\n    7\n}\n"
-		part  = "use go\nuse go/sort\nexport fn f(t ∈ Array(go.Word) linear, n ∈ 1..100) (r ∈ Int) where n < len(t) && (∀ i ∈ 0..n - 1 : t[i] >= 5) {\n    sort.Ints(t[0:n])\n    assert CLAIM\n    7\n}\n"
-		place = "use go\nuse go/sort\nexport fn f(t ∈ Array(go.Word) linear) (r ∈ Int) where len(t) >= 2 && len(t) <= 100 && (∀ i ∈ 0..len(t) - 1 : t[i] >= i) {\n    sort.Ints(t)\n    assert CLAIM\n    7\n}\n"
+		told  = "use go\nuse go/sort\nexport fn f(t ∈ Array(go.Word) inout) (r ∈ Int) where len(t) >= 2 && (∀ i ∈ 0..len(t) - 1 : t[i] >= 5) {\n    sort.Ints(t)\n    assert CLAIM\n    7\n}\n"
+		part  = "use go\nuse go/sort\nexport fn f(t ∈ Array(go.Word) inout, n ∈ 1..100) (r ∈ Int) where n < len(t) && (∀ i ∈ 0..n - 1 : t[i] >= 5) {\n    sort.Ints(t[0:n])\n    assert CLAIM\n    7\n}\n"
+		place = "use go\nuse go/sort\nexport fn f(t ∈ Array(go.Word) inout) (r ∈ Int) where len(t) >= 2 && len(t) <= 100 && (∀ i ∈ 0..len(t) - 1 : t[i] >= i) {\n    sort.Ints(t)\n    assert CLAIM\n    7\n}\n"
 	)
 	of := func(src, claim string) string { return strings.Replace(src, "CLAIM", claim, 1) }
 	const open = "an `assert` "
@@ -105,7 +105,7 @@ func TestASortedTableHoldsWhatItWasGiven(t *testing.T) {
 
 // A NAMED RANGE IS ITS RANGE in an export's header (ADR 0073): go.Word is -2^63..2^63-1, of a number, a result, and a table's elements.
 func TestANamedRangeIsItsRange(t *testing.T) {
-	const table = "use go\nexport fn g(t ∈ Array(go.Word) linear) () where len(t) == 3 { t[0] := 1 }\n"
+	const table = "use go\nexport fn g(t ∈ Array(go.Word) inout) () where len(t) == 3 { t[0] := 1 }\n"
 	const result = "use go\nexport fn g(n ∈ 0..9) (r ∈ go.Word) { n + 1 }\n"
 	verdicts(t, []struct{ what, src, why string }{
 		{"a table", table, ""},
@@ -127,7 +127,7 @@ func TestANamedRangeIsItsRange(t *testing.T) {
 
 // A LENT NAME IS WHAT IT WAS, and primed what the call left (ADR 0070): sort.Ints says that its answer holds what it was given, elems(x) of x before, so a bound of the elements before is one after, and the table before is not in order for having been sorted.
 func TestALentNameIsWhatItWas(t *testing.T) {
-	const src = "use go\nuse go/sort\nexport fn f(t ∈ Array(go.Word) linear) (r ∈ Int) where len(t) >= 2 && t[0] == 7 && (∀ i ∈ 0..len(t) - 1 : t[i] >= 5) {\n    sort.Ints(t)\n    assert t[1] >= 5\n    7\n}\n"
+	const src = "use go\nuse go/sort\nexport fn f(t ∈ Array(go.Word) inout) (r ∈ Int) where len(t) >= 2 && t[0] == 7 && (∀ i ∈ 0..len(t) - 1 : t[i] >= 5) {\n    sort.Ints(t)\n    assert t[1] >= 5\n    7\n}\n"
 	if _, err := genGo(t, src); err != nil {
 		t.Error(err)
 	}

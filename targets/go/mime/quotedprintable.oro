@@ -24,7 +24,7 @@ module go/mime/quotedprintable {
     module Reader {
         use result
         // Decode's bytes, as many as fit: n of them written at p's front
-        pub fn Read(self ∈ `go/mime/quotedprintable`.Reader, p ∈ Array(0..255) linear) (n ∈ 0..2^63-1, r ∈ result.Result((), error))
+        pub fn Read(self ∈ `go/mime/quotedprintable`.Reader, p ∈ Array(0..255) inout) (n ∈ 0..2^63-1, r ∈ result.Result((), error))
                 ensure n <= len(p') && len(p') == len(p) {
             host expr "${self}.Read(${p})" import "mime/quotedprintable"
         }

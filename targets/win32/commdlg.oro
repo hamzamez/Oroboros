@@ -132,6 +132,6 @@ module windows/commdlg {
     // failure. KEPT: the dialog "uses this structure to send information about the user's input to your
     // application", with the registered FINDMSGSTRING message and the structure's address in lParam, so the
     // memory must outlive every one, until Flags holds FR_DIALOGTERM.
-    pub fn FindTextA(fr ∈ FINDREPLACEA inout kept) (r ∈ Option(windef.HWND)) { host expr call FindTextA stdcall lib "comdlg32" niche NULL }
-    pub fn ReplaceTextA(fr ∈ FINDREPLACEA inout kept) (r ∈ Option(windef.HWND)) { host expr call ReplaceTextA stdcall lib "comdlg32" niche NULL }
+    pub fn FindTextA(fr ∈ FINDREPLACEA inout) (r ∈ Option(windef.HWND)) where fr ↦ _ { host expr call FindTextA stdcall lib "comdlg32" niche NULL }
+    pub fn ReplaceTextA(fr ∈ FINDREPLACEA inout) (r ∈ Option(windef.HWND)) where fr ↦ _ { host expr call ReplaceTextA stdcall lib "comdlg32" niche NULL }
 }

@@ -170,7 +170,7 @@ pub fn check(b ∈ Array(0..255), a, c) where a + width(c) <= len(b) {
 }
 
 // e: v's k bytes written at a, v's residue mod 2^{8k} cut into digits base 256.
-pub fn put(b ∈ Array(0..255) linear, a, c, v ∈ Int)
+pub fn put(b ∈ Array(0..255) inout, a, c, v ∈ Int)
     where a + width(c) <= len(b) && inf_of(c) <= v && v <= sup_of(c) {
     // The codec's parts are read before the first write: the writes are
     // program-ordered stores to b (ADR 0052), and none is under the codec's
@@ -193,9 +193,9 @@ fn order_of(c) { (k, lo, hi, o) = c; o }
 fn sup_of(c) { (k, lo, hi, o) = c; hi }
 
 // A writable copy of s: a fresh region holding s's bytes, moved to the caller
-// (a linear result, ADR 0084 item 7). `var b := bytes.copy(s)` is then one
+// (its own, ADR 0084 item 7). `var b := bytes.copy(s)` is then one
 // allocation and one copy, and b is the caller's to write.
-pub fn copy(s ∈ Array(0..255)) (r ∈ Array(0..255) linear) {
+pub fn copy(s ∈ Array(0..255)) (r ∈ Array(0..255)) {
     var r := array { s[k] : k ∈ 0..len(s)-1 }
     r
 }

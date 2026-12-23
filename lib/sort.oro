@@ -51,10 +51,10 @@
 use order
 
 // how many of the first n elements of t are x
-pub spec count(t ∈ Array(Int), n ∈ Nat, x ∈ Int) (Int) { if n == 0 { 0 } else { count(t, n - 1, x) + (if t[n - 1] == x { 1 } else { 0 }) } }
+pub fn count(t ∈ Array(Int), n ∈ Nat, x ∈ Int) (Int) { if n == 0 { 0 } else { count(t, n - 1, x) + (if t[n - 1] == x { 1 } else { 0 }) } }
 
 // two tables alike below n hold each x as often there
-pub lemma alike(a ∈ Array(Int), b ∈ Array(Int), n ∈ Nat) where n <= len(a) && n <= len(b) && (∀ k ∈ 0..n - 1 : a[k] == b[k])
+pub fn alike(a ∈ Array(Int), b ∈ Array(Int), n ∈ Nat) () where n <= len(a) && n <= len(b) && (∀ k ∈ 0..n - 1 : a[k] == b[k])
     ensure ∀ x ∈ Int : count(a, n, x) == count(b, n, x)
 {
     if n > 0 { assert alike(a, b, n - 1) }

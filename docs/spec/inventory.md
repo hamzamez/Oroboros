@@ -6,7 +6,7 @@ in different languages:
 
 1. **J's words**, what a source file contains. A `.oro` file is J ([j.md](j.md),
    [ADR 0068](../decisions/0068-j-is-the-surface.md)), and its keywords are j.md §1.4's: `fn`, `set`,
-   `var`, `loop`, `case`, `try`, `where`, `ensure`, `linear`, `axiom` and the rest. **§0 below.**
+   `var`, `loop`, `case`, `try`, `where`, `ensure`, `inout`, `axiom` and the rest. **§0 below.**
 2. **The core's forms**, what J's reader makes. The reader desugars J by D into the core term
    ([abstract.md](abstract.md) §8, `core/desugar.go`), and a target file into the loader's forms
    (`core/jreadtarget.go`); the module loader, the reducer and the target loaders dispatch on their
@@ -39,7 +39,7 @@ tested by `core/comment_test.go` and the J reader's tests.
 
 | status | count |
 |---|---:|
-| `specified` — a spec states it | 186 |
+| `specified` — a spec states it | 181 |
 | `recorded` — only research, a result document or code comments | 24 |
 | `reserved` — refused, and specified as owed | 1 |
 | `refused` — an old spelling, refused naming the new one | 11 |
@@ -61,20 +61,18 @@ Statuses, as the test reads them:
 
 ## 0. J's words
 
-j.md §1.4 is the list, and it is not repeated here: **reserved** words (`fn spec lemma set array map var
+j.md §1.4 is the list, and it is not repeated here: **reserved** words (`fn set array map var
 loop again case if else try expect assert use module provides pub export axiom true false`),
 **contextual** ones, keywords only where the grammar takes them (`where ensure invariant pure index
-variadic inout out linear as host expr stmt import lib checked jump comma_ok success relevant`), and
-**the model's data words** of a target file (`repr`, `fact`, `backend`, …, j.md §2.12).
+variadic inout out as host expr stmt import lib checked jump comma_ok success relevant`), and
+**the model's data words** of a target file (`repr`, `backend`, …, j.md §2.12).
 
-Two of them are not built, and are named in j.md's status: `spec` (but a target's with no body, ADR 0200) and `lemma`; `assert` and
-`invariant` are built (ADR 0145 stages 2–3). And the
-reservation itself is not: J's reader takes a word as a keyword only where its grammar meets it, so
+The reservation itself is not built: J's reader takes a word as a keyword only where its grammar meets it, so
 `set` or `map` is accepted as a parameter's name.
 
 A J keyword is a core word when D passes it through (`case`, `try`, `expect`, `loop`, `again`, `use`,
 `module`, `where`, `pure`), and its row is below. One that D erases has no row: `var` becomes `local`'s
-binder, `axiom` an `implements`, `ensure` an `ensures`, `linear` a `buffer`.
+binder, `axiom` an `implements`, `ensure` an `ensures`, `inout` of a table a `buffer` and of anything else a `cell`.
 
 ---
 
@@ -92,12 +90,12 @@ text), D's output, and the module loader's dispatch.
 | `where` | specified — a precondition, on a program's header and a target's; J's `where φ` | [refinements.md](refinements.md) |
 | `ensures` | specified — a postcondition; J's `ensure ψ` | [postconditions.md](postconditions.md) |
 | `result` | specified — the value, named inside `ensures`; J names the result in the header, `(r ∈ U)` | [postconditions.md](postconditions.md) |
-| `inplace` | specified — a host declaration's threaded-result component that is a borrowed buffer handed back as its own storage, `(inplace j i)`, derived by J's target reader from a header naming no `p'` for a `linear` p; never written by hand | [ADR 0070](../decisions/0070-a-header-is-the-callers-view-of-a-borrow.md) |
+| `inplace` | specified — a host declaration's threaded-result component that is a borrowed buffer handed back as its own storage, `(inplace j i)`, derived by J's target reader from a header naming no `p'` for an `inout` table p; never written by hand | [ADR 0070](../decisions/0070-a-header-is-the-callers-view-of-a-borrow.md) |
 | `variant` | specified — closed, finite, non-recursive, with type arguments; J writes `set S(T) = 'a ∪ 'c(T)` | [sums.md](sums.md), [data.md](data.md) |
 | `success` | specified — a variant's role marker, `(success c)`, J's `success 'c` after the union: the constructor `try` continues on; reserved as a constructor name | [errors.md](errors.md) §2 |
 | `relevant` | specified — a variant's role marker, `(relevant)`, J's `relevant`: a value of the type must be used; reserved as a constructor name | [errors.md](errors.md) §2, §7 |
 | `module`, `use`, `export` | specified — the same words in J; `export` the entry points (ADR 0078); `module` in a target too | [modules.md](modules.md) |
-| `logic` | specified — D's mark of the definitions that are the logic's, `(logic spec f …)` and `(logic lemma L …)`; J writes `spec f(x ∈ S) (R) { e }` and `lemma L(x ∈ S) where φ ensure ψ { steps }` (ADR 0230) | [claims.md](claims.md) |
+| `logic` | specified — D's mark of the definitions that are the logic's, `(logic spec f …)` and `(logic lemma L …)`; J writes both `fn`, a function that calls itself and a proof `fn L(x ∈ S) () where φ ensure ψ { steps }` (ADR 0230, 0268) | [claims.md](claims.md) |
 | `pub` | specified — a module's interface, `(pub n…)`, J's `pub` marker: the names an importer may use; apart from the entry points | [ADR 0078](../decisions/0078-a-modules-interface-is-what-it-marks-pub.md) |
 | `as` | specified — `use PATH as ALIAS` | [state.md](state.md) |
 | `provides` | specified — a target fragment written where a library lives, which may hold definitions; the same word in J | [target-system.md](target-system.md), [theories.md](theories.md) |
@@ -115,14 +113,13 @@ text), D's output, and the module loader's dispatch.
 | `and`, `cond` | specified — `and` is the IR's bitwise operation on integers, J's `&` (ADR 0082); `cond` a structural kind, `if`'s. J's connectives `&&`, `\|\|`, `!` and `case { φ -> a; else -> b }` are D's `if` directly, so `or` and `not` are no names of the language's since ADR 0160, nor `and` as a connective, a program's or a target's to define | [booleans.md](booleans.md) |
 | `tuple` | specified — `(fn (k) (k a b …))`, the tuple type, and a binding's left-hand side; J's `(a, b)`, `()` the unit, typed `prod()` | [data.md](data.md) §3.6, [binding.md §5](binding.md) |
 | `else` | specified — a clause word of `loop`, which `match` was sugar for; J's arm `else -> e` (`when`, its other, went with the old notation's last reader, the facts layer, 2026-12-10) | [match.md](match.md) |
-| `store` | specified — `store(b, i, v)`, the three-argument `set` on a threaded buffer, a transitional J spelling no corpus file uses and three tests of the core write | [j.md §7](j.md) |
 | `×` | specified — the product of sets, TLA+'s, n-ary in a chain and a component when parenthesized (ADR 0065) | [j.md](j.md) |
 | `case` | specified — the same word in J; expanded in `Load` | [sums.md](sums.md) |
 | `try` | specified — the exception monad's bind, J's `try p = e { body }`, `(try (ok x) e body)`; expands to `case` in `Load`, on a variant marked `success` | [errors.md](errors.md) |
 | `expect` | specified — total, J's `expect p = e else why`, `(expect (ok x) e why body)`: continues on the marked success and crashes with `why` on every other constructor, through `abandon`; expands to `case` in `Load` | [errors.md](errors.md) §8 |
 | `spread` | specified — `(spread xs)`, J's `f(xs...)`, passes a table as a variadic call's list; the sole argument after the fixed ones; rewritten by the loader, so nothing below it sees one | [variadic.md](variadic.md) |
 | `ignore` | specified — !_A : A → 1, `ignore(e)`: runs e's effects and has the unit as its value, the one way to discard a value of a `(relevant)` type; erased by the reducer (the eliminator with a constant body, by the terminal object's universal property), so no target sees it | [errors.md](errors.md) §7.3 |
-| `loop`, `again` | specified — the same words in J; also the retired layer's structural kind `loop` | [ADR 0015](../decisions/0015-loop-and-again.md), [iteration.md](iteration.md) |
+| `loop`, `again` | specified — the same words in J | [ADR 0015](../decisions/0015-loop-and-again.md), [iteration.md](iteration.md) |
 | `true`, `false` | specified — the boolean literals | [choice.md](choice.md) §1 |
 
 ### The type language
@@ -138,7 +135,7 @@ J names the base sets `Int`, `F64`, `Bool`, `String` and the formers `Array(V)` 
 | `string` | specified | [strings.md](strings.md) |
 | `array` | specified — a table type, J's `Array(V)`, and the injected graph constructor, J's `array { … }` | [tables.md](tables.md) |
 | `map` | specified — a type, J's `Map(K, V)`, the injected constructor, and `repr map …` | [maps.md](maps.md) |
-| `buffer` | specified — a linear parameter type, the core's, J's `b ∈ Array(V) linear`; written `buffer(V)` at a J binder it is refused naming `linear` (ADR 0135) | [ADR 0020](../decisions/0020-uniqueness-on-parameters.md) |
+| `buffer` | specified — a table lent as a place, the core's, J's `b ∈ Array(V) inout`; written `buffer(V)` at a J binder it is refused naming `inout` (ADR 0135, 0268) | [ADR 0020](../decisions/0020-uniqueness-on-parameters.md) |
 | `cell` | specified — `(cell T)`, the core's, J's `x ∈ T inout`; written `cell(T)` at a J binder it is refused naming `inout` (ADR 0135): the address of a T the host may read and write during the call and does not keep; `(cell go.Value)` a cell of any type in Go's box. Also a target's `(type (cell A) (host …))` | [local.md](local.md) §5, [ADR 0048](../decisions/0048-a-host-writes-a-cell-through-a-reference.md) |
 | `record` | specified — a record set's former, `record { l ∈ S }`, and a value's, `record { l : e }`; built (ADR 0128) | [data.md](data.md) §4 |
 | `prod` | recorded — the internal spelling of a tuple type (`prod(A, B)`), J's `A × B`, reserved as a type former so no variant can take the name | `core/read.go` `TypeName` |
@@ -172,7 +169,7 @@ A target may not declare one, and declaring one is an **error**.
 | `#out` | specified — what the reader makes of J's `out T`, a name no program can write, so a program's own `out` is its own ([base64](../../gauntlet/results/base64-2026-12-19.md)) | [local.md](local.md) §6 |
 | `#ref`, `#fresh`, `#deref` | specified — the cell translation's own: a reference to a fresh copy of a value, one to a type's zero, and the value a reference holds; impure, injected into every target, and out of a program's reach | [local.md](local.md) §5, [ADR 0048](../decisions/0048-a-host-writes-a-cell-through-a-reference.md) |
 | `#store-ref` | specified — a write through a reference, `(#store-ref r v)`, its value the unit: a cell a λ the host applies during a call writes, threaded in the host's order (ADR 0143, Theorem T₁); impure, and out of a program's reach | [ADR 0143](../decisions/0143-a-callback-during-the-call-is-a-region-and-its-markers-are-the-hosts-promises.md) |
-| `build` | specified — the scoped buffer's core form `(build n (fn (b) …))`, made from J's `var`; also a target file's `build "cmd"` and a retired structural kind | [tables.md](tables.md), [build.md](build.md) |
+| `build` | specified — the scoped buffer's core form `(build n (fn (b) …))`, made from J's `var`; also a target file's `build "cmd"` | [tables.md](tables.md), [build.md](build.md) |
 | `build-map`, `insert`, `keys` | specified — `build-map` made from J's `var m := map(cap)`, `insert` from `m[k] := v` | [maps.md](maps.md) |
 | `concat`, `string-of` | recorded — the free monoid's operation and its generator, J's `++` and `string_of`; derived in research and built, and no spec in `docs/spec/` states them | [string-operations.md](../string-operations.md), [render-2026-09-04](../../gauntlet/results/render-2026-09-04.md) |
 | `ascii` | specified — ι : (B₇)* ↪ Σ*, ASCII's inclusion: the word b[lo, lo+n) of a table whose elements are proven in 0..127, as text, total, a monoid homomorphism, one copy on every target; an observer of a live buffer by its meaning | [strings.md](strings.md) §10, [ADR 0095](../decisions/0095-text-from-ascii-is-the-inclusion-and-rendering-is-integers-at-every-sort.md) |
@@ -211,11 +208,9 @@ From `core/jreadtarget.go`, which reads a target file's J into these forms, and 
 | `const` | specified — a pure zero-argument sig with a singleton range; J's `N ∈ set { v } = host "s"` | [target-files.md](target-files.md) |
 | `host` | specified — the only clause carrying host text, J's `{ host expr "t" }`; also `repr big host`, `repr map host` | [target-files.md](target-files.md) |
 | `repr` | specified | [target-files.md](target-files.md), [theories.md](theories.md) |
-| `fact` | specified — `fact max_len …` in a target, and `lang`'s facts | [target-files.md](target-files.md), [theories.md](theories.md) |
 | `implements` | specified — checked as a view; J's `axiom T ⊆ I` | [target-files.md](target-files.md), [theories.md](theories.md) |
+| `axiom` | specified — a formula true of every element of a set, `axiom ∀ a ∈ Array(A) : len(a) <= N`; of two sets, `implements` | [theories.md](theories.md) |
 | `underlying` | specified — a host fact the hand-declaration checker reads; the compiler ignores it | [target-files.md §2a](target-files.md) |
-| `include` | specified — theory inclusion between companions | [theories.md](theories.md) |
-| `structural` | specified | [target-files.md](target-files.md) |
 | `backend` | specified | [target-files.md](target-files.md) |
 | `artifact` | specified | [build.md](build.md) |
 | `data` | specified | [windows-target.md](windows-target.md) |
@@ -246,8 +241,7 @@ From `core/jreadtarget.go`, which reads a target file's J into these forms, and 
 | `calls-len` | specified — the loader's form `(calls-len i k…)`: the callback parameter i's count at most the length of each table k, read from the arrow's `calls 0..len(a)` (ADR 0175) | [ADR 0175](../decisions/0175-a-callbacks-tables-are-its-arrows-sets.md) |
 | `ctx` | specified — among a C call's arguments, `ctx(f)`, the address of the callback parameter f's environment, and in a callback's C signature, `repr Q c(x, ctx) stdcall`, where the host hands it back: the context word (ADR 0143) | [ADR 0143](../decisions/0143-a-callback-during-the-call-is-a-region-and-its-markers-are-the-hosts-promises.md) |
 | `size` | specified — among a C call's arguments, `size(r)`, the size of the struct r takes the address of on the triple, C's `sizeof` (llvm.md §6a); `repr`'s determined field `= size` is the same word | [ADR 0200](../decisions/0200-what-a-callback-is-lent-is-a-fact-only-its-host-gives.md) |
-| `spec` | specified — in a target file, a symbol of the logic with no body, `spec f(x ∈ S, …) (R)`, what the host's claims say of it all that is known (j.md J5, J7; callbacks.md) | [ADR 0200](../decisions/0200-what-a-callback-is-lent-is-a-fact-only-its-host-gives.md) |
-| `kept` | specified — on a host's callback parameter, `f ∈ Q kept`, read `(kept i…)`: the host holds the function after the call (ADR 0191, 0193), its state a cell of `main`'s block | [callbacks.md](callbacks.md) §9 |
+| `kept` | specified — the loader's form for a host's parameters it may hold after the call, `(kept i …)`, what a declaration does not say to be given back (ADR 0191, 0193, 0268) | [callbacks.md](callbacks.md) §9 |
 | `callbacks` | specified — the loader's form for a host operation's callback parameters, `(callbacks i o …)`, each index and 1 where its host promises its order, handed from the target as `cells` is: the state translation threads a cell a λ there writes only under the promise | [ADR 0143](../decisions/0143-a-callback-during-the-call-is-a-region-and-its-markers-are-the-hosts-promises.md) |
 | `cells` | specified — the loader's form for a declaration's cell parameters, `(cells ARITY LIST i…)`, handed from the target as `variadic` is | [local.md](local.md) §5, [ADR 0048](../decisions/0048-a-host-writes-a-cell-through-a-reference.md) |
 | `borrows` | specified — the loader's form for a declaration that borrows a buffer, `(borrows RESULTS i…)`: its `(buffer V)` parameters, handed back first, and its result's other components, handed from the target as `cells` is | [local.md](local.md) §5 |
@@ -268,13 +262,12 @@ From `core/jreadtarget.go`, which reads a target file's J into these forms, and 
 
 ### Kinds
 
-What a declaration's `host KIND …` or a `structural NAME KIND` may say.
+What a declaration's `host KIND …` may say, and the kinds of the forms the language injects.
 
 | word | status | where |
 |---|---|---|
 | `expr`, `stmt` | specified — a statement's value is its first argument | [target-files.md](target-files.md) |
-| `loop2` | specified — the retired portable layer's two-accumulator fold, kept for old benchmarks | [target-files.md](target-files.md) |
-| `iterate` | recorded — the structural kind of `loop`; named only in `emit/target.go`, because the kind `loop` was already taken by `fold-range` | `emit/target.go` `structuralKinds` |
+| `iterate` | recorded — the structural kind of `loop`; named only in `emit/target.go` | `emit/target.go` `structuralKinds` |
 
 `let`, `cond`, `loop` and `build` are kinds as well; their rows are in §1.
 
@@ -352,12 +345,15 @@ forms, so a target file can write them and meet the message: `int_repr`, `big_re
 | `int-repr` | refused — `repr LO..HI host "spelling"` | [loader-2026-09-15](../../gauntlet/results/loader-2026-09-15.md) |
 | `big-repr` | refused — `repr big host` or `repr big limbs` | [loader-2026-09-15](../../gauntlet/results/loader-2026-09-15.md) |
 | `shift-width` | refused — `repr shift N` | [loader-2026-09-15](../../gauntlet/results/loader-2026-09-15.md) |
-| `max-len` | refused as a form — `fact max_len (a ∈ Array(A)) len(a) <= N` | [loader-2026-09-15](../../gauntlet/results/loader-2026-09-15.md) |
+| `max-len` | refused as a form — `axiom ∀ a ∈ Array(A) : len(a) <= N` | [loader-2026-09-15](../../gauntlet/results/loader-2026-09-15.md) |
 | `array-type` | refused — `set Array(A) = host "spelling"` | [loader-2026-09-15](../../gauntlet/results/loader-2026-09-15.md) |
 | `map-type` | refused — `set Map(K, V) = host "spelling"` | [loader-2026-09-15](../../gauntlet/results/loader-2026-09-15.md) |
 | `boxed` | refused — `repr ref(T) host "spelling"` | [loader-2026-09-15](../../gauntlet/results/loader-2026-09-15.md) |
 | `builtin-map` | refused — `repr map library` | [loader-2026-09-15](../../gauntlet/results/loader-2026-09-15.md) |
 | `length`, `length-of` | refused — `ensure len(r) == n` and `ensure len(r) == len(c)` | [lengthensures-2026-09-15](../../gauntlet/results/lengthensures-2026-09-15.md) |
+
+J's own words that are gone, `spec`, `lemma`, `linear`, `kept`, `include` and `fact`, are refused where their old form is written, each naming what says it now, and are
+names like any other elsewhere ([ADR 0268](../decisions/0268-a-proof-is-a-function-and-what-is-unsaid-of-a-function-is-the-top.md); `goneWord`, core/jparse.go).
 
 ---
 

@@ -52,8 +52,9 @@ func init() {
 		"CrossOriginProtection Dir ConnState MaxBytesError ProtocolError",
 		"CookieJar RoundTripper Handler ResponseWriter Flusher Hijacker Pusher FileSystem File", map[string]string{
 			"/HTTP2Config.ref /PushOptions.ref CookieOf NewClient NewProtocols NewTransport ServerOf": partLiteral,
-			"NewHeader /KeySet":   hostMap,
-			"/Header.WriteSubset": overMap,
+			"NewHeader /KeySet":               hostMap,
+			"HandleFunc /ServeMux.HandleFunc": "a callback the host keeps (ADR 0193): the survey generates no function-typed parameter",
+			"/Header.WriteSubset":             overMap,
 			"/Cookie.Name /Cookie.Value /Cookie.Quoted /Cookie.Path /Cookie.Domain /Cookie.Expires /Cookie.RawExpires /Cookie.MaxAge /Cookie.Secure " +
 				"/Cookie.HttpOnly /Cookie.SameSite /Cookie.Partitioned /Cookie.Raw /Cookie.Unparsed /Request.Method /Request.URL /Request.Proto " +
 				"/Request.ProtoMajor /Request.ProtoMinor /Request.Header /Request.Body /Request.ContentLength /Request.TransferEncoding /Request.Close " +

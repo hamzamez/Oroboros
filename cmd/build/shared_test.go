@@ -77,10 +77,7 @@ func runShared(t *testing.T, code, patience string) string {
 	os.WriteFile(filepath.Join(dir, "main.go"), []byte(`package main
 
 import (
-	"bufio"
 	"fmt"
-	"io"
-	"net/http"
 	"m/gauntlet"
 	"net/http"
 	"os"

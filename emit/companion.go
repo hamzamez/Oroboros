@@ -86,10 +86,13 @@ func (tg *Target) expandCompanions() error {
 					continue // its own declaration wins, and of two above it either is true of it
 				}
 				p := tg.Prims.At(name)
+				if !ofReceiver(p, up) {
+					continue
+				}
 				p.Name = into
 				p.Args = append([]string(nil), p.Args...)
 				for i, a := range p.Args {
-					if a == up {
+					if a == up && (i == 0 || PlantEveryArgumentRetyped) { // the receiver alone: what else is given is any member of up
 						p.Args[i] = ty
 					}
 				}
@@ -105,6 +108,19 @@ func (tg *Target) expandCompanions() error {
 	}
 	return nil
 }
+
+// ofReceiver says p is asked of a member of ty, its first argument one: a name of ty's companion that is given none, the constructor
+// `Event.new`, is about ty and not about what is below it. PlantConstructorInherited.
+func ofReceiver(p Prim, ty string) bool {
+	return PlantConstructorInherited || len(p.Args) > 0 && (p.Args[0] == ty || core.CellElem(p.Args[0]) == ty)
+}
+
+// PlantEveryArgumentRetyped asks a method's other arguments of the subset too, as before: `AudioNode.connect(g, m)` of a gain and a merger refused
+// (TestAConstructorIsNotInherited).
+var PlantEveryArgumentRetyped bool
+
+// PlantConstructorInherited gives a companion every name of the ones above it, as before (TestAConstructorIsNotInherited).
+var PlantConstructorInherited bool
 
 // PlantAxiomGivesNoNames leaves a companion with its own names alone (TestAnAxiomGivesACompanionsNames).
 var PlantAxiomGivesNoNames bool
@@ -172,6 +188,9 @@ func (tg *Target) checkViews() error {
 				want, ok := tg.Prims.Get(m)
 				if !ok {
 					want = tg.Prims.At(RawName(m))
+				}
+				if !ofReceiver(want, iface) {
+					continue
 				}
 				if err := tg.viewAgrees(sub, iface, local, want, got); err != nil {
 					return err

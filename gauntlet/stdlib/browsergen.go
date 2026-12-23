@@ -123,6 +123,56 @@ func declaration(c webidl.Call, iface, self string) string {
 	return fmt.Sprintf("pub fn %s(%s) %s%s%s { host %s %q }", q(c.Name), strings.Join(ps, ", "), r, pure, ensure, kind, form)
 }
 
+// below says every member of a is one of b.
+func below(a, b webidl.Set) bool {
+	if a.J == b.J || b.J == "browser.Value" || b.J == "String" && d.Defs[strings.TrimPrefix(a.J, "browser.")] != nil && d.Defs[strings.TrimPrefix(a.J, "browser.")].Kind == "enum" {
+		return a.Null == b.Null || b.Null
+	}
+	for x := d.Defs[strings.TrimPrefix(a.J, "browser.")]; x != nil && x.Parent != ""; x = d.Defs[x.Parent] {
+		if "browser."+x.Parent == b.J {
+			return a.Null == b.Null || b.Null
+		}
+	}
+	return false
+}
+
+var calls = map[string]map[string]webidl.Call{}
+
+// own is c's name on interface n: with its result's set where an interface above has one of the name that answers or takes another, BeforeUnloadEvent's returnValue, a text where every
+// Event's is a truth value.
+func own(n string, c webidl.Call) string {
+	for p := d.Defs[n].Parent; p != "" && known(p); p = d.Defs[p].Parent {
+		if calls[p] == nil {
+			calls[p] = map[string]webidl.Call{}
+			for _, g := range groups(d.Members(p)) {
+				if m := g[0]; !m.Static && (m.Kind == "attribute" || m.Kind == "operation") && len(ts.Of(p, m.Name, false)) > 0 {
+					for _, x := range d.Calls(p, "${self}", g, known) {
+						if x.Why == "" {
+							calls[p][x.Name] = x
+						}
+					}
+				}
+			}
+		}
+		up, ok := calls[p][c.Name]
+		if !ok {
+			continue
+		}
+		fits := len(up.Sets) == len(c.Sets) && below(c.Res, up.Res)
+		for i := 0; fits && i < len(c.Sets); i++ {
+			fits = up.Sets[i].J == c.Sets[i].J && up.Sets[i].Null == c.Sets[i].Null
+		}
+		if !fits {
+			tag := c.Res.Tag
+			for _, s := range c.Sets {
+				tag = s.Tag
+			}
+			return c.Name + "_" + tag
+		}
+	}
+	return c.Name
+}
+
 // groups are an interface's members by name, overloads together, in the standard's order.
 func groups(ms []webidl.Member) (out [][]webidl.Member) {
 	at := map[string]int{}
@@ -362,6 +412,9 @@ func main() {
 						continue
 					}
 					fine = true
+					if self != "" {
+						c.Name = own(n, c)
+					}
 					line(declaration(c, n, self))
 					if n == "Window" || n == "Document" {
 						c.Form = strings.ReplaceAll(c.Form, "${self}", strings.ToLower(n))

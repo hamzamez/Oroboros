@@ -314,6 +314,37 @@ func TestAnAxiomGivesACompanionsNames(t *testing.T) {
 	}
 }
 
+// WHAT A SUBSET TAKES IS WHAT IS ASKED OF A MEMBER: the receiver alone is retyped, so a gain connects to a merger, each an AudioNode; and a
+// constructor, asked of none, is its own set's, the two of one name and two results no contradiction.
+func TestAConstructorIsNotInherited(t *testing.T) {
+	planted.Beside(t)
+	src := "set Int = host \"int\"\nmodule web {\n    set Node = host \"Node\"\n    set Gain = host \"Gain\"\n    axiom Gain ⊆ Node\n}\n" +
+		"module web/Node {\n    fn new() (web.Node) { host expr \"new Node()\" }\n    fn connect(self ∈ web.Node, to ∈ web.Node) (web.Node) { host expr \"${self}.connect(${to})\" }\n}\n" +
+		"module web/Gain {\n    fn new() (web.Gain) { host expr \"new Gain()\" }\n}\n"
+	tg, err := loadOne(t, src)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if p, _ := tg.Prims.Get("web/Gain.connect"); len(p.Args) != 2 || p.Args[0] != "web.Gain" || p.Args[1] != "web.Node" {
+		t.Errorf("a gain's connect is asked of a gain and any node, and takes %v", p.Args)
+	}
+	if !planted.Due(t) {
+		return
+	}
+	PlantConstructorInherited = true
+	_, err = loadOne(t, strings.Replace(src, "web.Gain) { host expr \"new Gain()", "Int) { host expr \"new Gain()", 1))
+	PlantConstructorInherited = false
+	if err == nil {
+		t.Error("PlantConstructorInherited: the two constructors should be compared, so the witness can fail")
+	}
+	PlantEveryArgumentRetyped = true
+	_, err = loadOne(t, src)
+	PlantEveryArgumentRetyped = false
+	if err == nil {
+		t.Error("PlantEveryArgumentRetyped: a gain that connects to gains alone is no node, so the target should be refused and the witness can fail")
+	}
+}
+
 // A BUFFER AND A TABLE OF ONE ELEMENT ARE ONE HOST SLICE in a view (§6.1,
 // gotarget-2026-09-30 §11): a hand interface declares Read as a write-borrow,
 // and a generated implementation, which cannot know the host writes, takes an

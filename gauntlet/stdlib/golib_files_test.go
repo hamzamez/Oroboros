@@ -6,6 +6,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"sort"
 	"strings"
 	"testing"
@@ -154,8 +155,21 @@ func init() {
 	filesExempts(ex, "go/syscall", "a conversion between an Errno or a Signal and its integer, which has no name", "ErrnoOf", "ErrnoInt", "SignalOf", "SignalInt")
 	filesExempts(ex, "go/syscall", "a platform's constant, which the survey does not generate",
 		strings.Fields("E2BIG EACCES EADDRINUSE EADDRNOTAVAIL EAGAIN EBADF EBUSY ECANCELED ECONNABORTED ECONNREFUSED ECONNRESET EEXIST EFBIG EHOSTUNREACH EINTR EINVAL EIO EISDIR EMFILE ENAMETOOLONG ENETUNREACH ENOMEM ENOSPC ENOSYS ENOTDIR ENOTEMPTY ENOTSUP EPERM EPIPE ERANGE EROFS ETIMEDOUT EWOULDBLOCK EXDEV SIGBUS")...)
+	filesExempts(ex, "go/syscall", "over the handle or the descriptor Go names with a type of each system's", "SetsockoptLinger", "SetsockoptIPMreq", "SetsockoptIPv6Mreq", "Getsockname",
+		"Getpeername", "Bind", "CloseHandle")
+	filesExempts(ex, "go/syscall", "a package VARIABLE, by its address", "ForkLockVar")
+	filesExempts(ex, "go/syscall", "a pointer to a byte, as go.Ref", "BytePtrFromStringOf")
+	filesExempts(ex, "go/syscall", "a function whose answer has a handle, which the survey does not generate: TestSyscallsRecordsAreGos calls it", "StartProcess")
+	ex["go/syscall/Rusage"] = "one system's times, which the survey, of what is Go's on every system, has none of: TestSyscallsRecordsAreGos calls them"
+	records := []string{"go/syscall/Rusage"}
+	for r, names := range map[string]string{"ProcAttr": "zero SetDir SetEnv SetFiles SetSys", "SockaddrInet4": "Of Port Addr",
+		"SockaddrInet6": "Of Port ZoneId Addr", "SockaddrUnix": "Of Name", "Linger": "Of Onoff Linger", "IPMreq": "Of", "IPv6Mreq": "Of"} {
+		records = append(records, "go/syscall/"+r)
+		filesExempts(ex, "go/syscall/"+r, "a record's literal or its field, which the survey does not generate: TestSyscallsRecordsAreGos calls them", strings.Fields(names)...)
+	}
+	slices.Sort(records)
 	handDeclared = append(handDeclared, handEntry{"go", "targets/go", "syscall.oro",
-		[]string{"go/syscall", "go/syscall/Errno", "go/syscall/Signal", "go/syscall/WaitStatus", "go/syscall/SysProcAttr"}, nil, true, ex, []string{"go/syscall/Conn"}, nil})
+		append([]string{"go/syscall", "go/syscall/Errno", "go/syscall/Signal", "go/syscall/WaitStatus", "go/syscall/SysProcAttr"}, records...), nil, true, ex, []string{"go/syscall/Conn"}, nil})
 }
 
 // EVERY TEMPLATE IS GO'S. The check against the host compares a declaration's sets with Go's signature, and a program compiles the templates

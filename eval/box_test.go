@@ -83,9 +83,10 @@ func TestTheUnsignedWordIsAnIntegerToTheLogic(t *testing.T) {
 	if _, err := compileWith("windows32", "../lib/rt/i686.oro", "", "rt", false, nil); err != nil {
 		t.Errorf("lib/rt/i686.oro: %v; want it compiled, each divisor bounded by its guard", err)
 	}
-	ir.PlantU64NoInteger = true
+	// proven at each copy: the runtime's own definitions stand by themselves at integers, and their copies take that (sharedproof-2026-12-23)
+	ir.PlantU64NoInteger, eval.PlantProvenEachCopy = true, true
 	_, err := compileWith("windows32", "../lib/rt/i686.oro", "", "rt", false, nil)
-	ir.PlantU64NoInteger = false
+	ir.PlantU64NoInteger, eval.PlantProvenEachCopy = false, false
 	if err == nil || !strings.Contains(err.Error(), reason) {
 		t.Errorf("PlantU64NoInteger: the runtime %v, so this test cannot see U read as an integer", err)
 	}

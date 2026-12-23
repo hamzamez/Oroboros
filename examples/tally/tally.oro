@@ -112,7 +112,7 @@ fn nhits(hit?, re, ls) {
 // THE CAPTURED VALUES, AS A TABLE OF THE HOST'S STRINGS. Nothing is copied into
 // bytes: the host produced these strings and the host will compare them.
 fn captures(hit?, capture, re, ls, n) {
-    var cs := array { 0 : _ ∈ 0..n-1 }
+    var cs := array { "" : _ ∈ 0..n-1 }
     loop i = 0, k = 0 {
         i >= len(ls) -> cs
         k >= n -> cs
@@ -147,7 +147,7 @@ fn ndist(cmp, cs, ord, n) {
 fn dcount(dt, d) { dt[d][1] }
 
 fn dists(cmp, cs, ord, n, nd) {
-    var dt := array { 0 : _ ∈ 0..nd-1 }
+    var dt := array { (0, 0) : _ ∈ 0..nd-1 }
     loop k = 0, d = 0 {
         k >= n -> dt
         // NO GROUPS, NO TABLE: `nd >= 1` whenever a value exists is a relation

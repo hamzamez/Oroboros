@@ -260,9 +260,8 @@ entry:
 
 define internal i64 @"gen_main~1~cb"(ptr %v0, i64 range(i64 0, 4294967296) %v1, i64 %v2, i64 %v3) #0 {
 entry:
-  %v4 = load i64, ptr @"gen-main~slot1~0"
-  %v5 = call i64 @"step~50f21c29cc"(i64 %v1, i64 %v2, i64 %v3, ptr %v0)
-  ret i64 %v5
+  %v4 = call i64 @"step~a590eea7ec"(i64 %v1, i64 %v2, i64 %v3, ptr %v0)
+  ret i64 %v4
 }
 
 define internal i64 @"gen_main~1~cb~c"(ptr %a0, i32 %a1, i64 %a2, i64 %a3) #0 {
@@ -3074,7 +3073,7 @@ entry:
   ret ptr %v17
 }
 
-define internal i64 @"step~50f21c29cc"(i64 range(i64 0, 4294967296) %v0, i64 %v1, i64 %v2, ptr %v3) #0 {
+define internal i64 @"step~a590eea7ec"(i64 range(i64 0, 4294967296) %v0, i64 %v1, i64 %v2, ptr %v3) #0 {
 entry:
   %.st5 = alloca [80 x i8], align 8
   %.s43 = alloca i64
@@ -3086,9 +3085,9 @@ entry:
   %.st113 = alloca [64 x i8], align 8
   %.s143 = alloca i1
   %.s144 = alloca i1
-  %.s150 = alloca i64
-  %.s169 = alloca i64
-  %.s174 = alloca i64
+  %.s149 = alloca i64
+  %.s168 = alloca i64
+  %.s173 = alloca i64
   %v5 = icmp eq i64 %v0, 1
   br i1 %v5, label %.then2, label %.else3
 .then2:
@@ -3316,7 +3315,6 @@ entry:
   %v110 = load i1, ptr %.s144
   br i1 %v110, label %.then145, label %.else146
 .then145:
-  %v127 = load i64, ptr @"gen-main~slot1~0"
   store i64 %v100, ptr @"gen-main~slot1~0"
   br label %.join147
 .else146:
@@ -3326,55 +3324,55 @@ entry:
 .else111:
   br label %.join112
 .join112:
-  store i64 0, ptr %.s150
+  store i64 0, ptr %.s149
   br label %.join102
 .else101:
-  %v133 = icmp eq i64 %v0, 74
-  br i1 %v133, label %.then152, label %.else153
-.then152:
-  %v138 = call ptr @"lang.allocate~eed8369f2b"()
-  store i64 64, ptr %v138
-  %.agg156 = call { i64, ptr } @"windows/lent.CopyData~44bae2f92f"(i64 %v0, i64 %v1, i64 %v2, ptr %v138)
-  %v140 = extractvalue { i64, ptr } %.agg156, 0
-  %v141 = extractvalue { i64, ptr } %.agg156, 1
-  %v142 = call ptr @"lang.render~2017eb6753"(i64 %v140)
-  %v144 = call ptr @"lang.cat~890ed12ce7"(ptr %v142)
-  %v145 = getelementptr i8, ptr %v144, i64 0
-  %v146 = load i64, ptr %v145
-  %v147 = call i64 @"win/print.write~b5cbc869e5"(ptr %v145, ptr %v144)
-  %v148 = load i64, ptr %v141
-  %v150 = icmp samesign sgt i64 %v148, 4
-  br i1 %v150, label %.then163, label %.else164
-.then163:
-  %.d166 = getelementptr inbounds i8, ptr %v141, i64 8
-  %.e167 = getelementptr inbounds i8, ptr %.d166, i64 4
-  %.b168 = load i8, ptr %.e167
-  %v154 = zext i8 %.b168 to i64
-  store i64 %v154, ptr %.s169
-  br label %.join165
-.else164:
-  store i64 0, ptr %.s169
-  br label %.join165
-.join165:
-  %v151 = load i64, ptr %.s169
-  %v157 = call ptr @"lang.render~2017eb6753"(i64 %v151)
-  %v159 = call ptr @"lang.cat~890ed12ce7"(ptr %v157)
-  %v160 = getelementptr i8, ptr %v159, i64 0
-  %v161 = load i64, ptr %v160
-  %v162 = call i64 @"win/print.write~b5cbc869e5"(ptr %v160, ptr %v159)
-  store i64 1, ptr %.s174
-  br label %.join154
-.else153:
-  %.c175 = trunc i64 %v0 to i32
-  %v165 = call i64 @DefWindowProcA(ptr %v3, i32 %.c175, i64 %v1, i64 %v2)
-  store i64 %v165, ptr %.s174
-  br label %.join154
-.join154:
-  %v134 = load i64, ptr %.s174
-  store i64 %v134, ptr %.s150
+  %v132 = icmp eq i64 %v0, 74
+  br i1 %v132, label %.then151, label %.else152
+.then151:
+  %v137 = call ptr @"lang.allocate~eed8369f2b"()
+  store i64 64, ptr %v137
+  %.agg155 = call { i64, ptr } @"windows/lent.CopyData~44bae2f92f"(i64 %v0, i64 %v1, i64 %v2, ptr %v137)
+  %v139 = extractvalue { i64, ptr } %.agg155, 0
+  %v140 = extractvalue { i64, ptr } %.agg155, 1
+  %v141 = call ptr @"lang.render~2017eb6753"(i64 %v139)
+  %v143 = call ptr @"lang.cat~890ed12ce7"(ptr %v141)
+  %v144 = getelementptr i8, ptr %v143, i64 0
+  %v145 = load i64, ptr %v144
+  %v146 = call i64 @"win/print.write~b5cbc869e5"(ptr %v144, ptr %v143)
+  %v147 = load i64, ptr %v140
+  %v149 = icmp samesign sgt i64 %v147, 4
+  br i1 %v149, label %.then162, label %.else163
+.then162:
+  %.d165 = getelementptr inbounds i8, ptr %v140, i64 8
+  %.e166 = getelementptr inbounds i8, ptr %.d165, i64 4
+  %.b167 = load i8, ptr %.e166
+  %v153 = zext i8 %.b167 to i64
+  store i64 %v153, ptr %.s168
+  br label %.join164
+.else163:
+  store i64 0, ptr %.s168
+  br label %.join164
+.join164:
+  %v150 = load i64, ptr %.s168
+  %v156 = call ptr @"lang.render~2017eb6753"(i64 %v150)
+  %v158 = call ptr @"lang.cat~890ed12ce7"(ptr %v156)
+  %v159 = getelementptr i8, ptr %v158, i64 0
+  %v160 = load i64, ptr %v159
+  %v161 = call i64 @"win/print.write~b5cbc869e5"(ptr %v159, ptr %v158)
+  store i64 1, ptr %.s173
+  br label %.join153
+.else152:
+  %.c174 = trunc i64 %v0 to i32
+  %v164 = call i64 @DefWindowProcA(ptr %v3, i32 %.c174, i64 %v1, i64 %v2)
+  store i64 %v164, ptr %.s173
+  br label %.join153
+.join153:
+  %v133 = load i64, ptr %.s173
+  store i64 %v133, ptr %.s149
   br label %.join102
 .join102:
-  %v85 = load i64, ptr %.s150
+  %v85 = load i64, ptr %.s149
   store i64 %v85, ptr %.s98
   br label %.join53
 .join53:

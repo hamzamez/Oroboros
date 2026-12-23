@@ -233,9 +233,8 @@ entry:
 
 define internal i64 @"gen_main~1~cb"(ptr %v0, i64 range(i64 0, 4294967296) %v1, i64 %v2, i64 %v3) #0 {
 entry:
-  %v4 = load i64, ptr @"gen-main~slot1~0"
-  %v5 = call i64 @"step~e63b55696f"(i64 %v1, ptr %v0, i64 %v2, i64 %v3)
-  ret i64 %v5
+  %v4 = call i64 @"step~9aa94f2d21"(i64 %v1, ptr %v0, i64 %v2, i64 %v3)
+  ret i64 %v4
 }
 
 define internal i64 @"gen_main~1~cb~c"(ptr %a0, i32 %a1, i64 %a2, i64 %a3) #0 {
@@ -1785,11 +1784,11 @@ entry:
   ret ptr %v7
 }
 
-define internal i64 @"step~e63b55696f"(i64 range(i64 0, 4294967296) %v0, ptr %v1, i64 %v2, i64 %v3) #0 {
+define internal i64 @"step~9aa94f2d21"(i64 range(i64 0, 4294967296) %v0, ptr %v1, i64 %v2, i64 %v3) #0 {
 entry:
   %.s7 = alloca i1
-  %.s14 = alloca i64
-  %.s20 = alloca i64
+  %.s13 = alloca i64
+  %.s19 = alloca i64
   %v4 = load i64, ptr @"gen-main~slot1~0"
   %v6 = icmp eq i64 %v0, 32769
   br i1 %v6, label %.then3, label %.else4
@@ -1805,29 +1804,28 @@ entry:
   br i1 %v7, label %.then8, label %.else9
 .then8:
   %v18 = add nuw nsw i64 %v4, 1
-  %v19 = load i64, ptr @"gen-main~slot1~0"
   store i64 %v18, ptr @"gen-main~slot1~0"
-  store i64 0, ptr %.s14
+  store i64 0, ptr %.s13
   br label %.join10
 .else9:
-  %v23 = icmp eq i64 %v0, 32770
-  br i1 %v23, label %.then16, label %.else17
-.then16:
-  %.c19 = trunc i64 %v4 to i32
-  call void @PostQuitMessage(i32 %.c19)
-  store i64 0, ptr %.s20
-  br label %.join18
-.else17:
-  %.c21 = trunc i64 %v0 to i32
-  %v29 = call i64 @DefWindowProcA(ptr %v1, i32 %.c21, i64 %v2, i64 %v3)
-  store i64 %v29, ptr %.s20
-  br label %.join18
-.join18:
-  %v24 = load i64, ptr %.s20
-  store i64 %v24, ptr %.s14
+  %v22 = icmp eq i64 %v0, 32770
+  br i1 %v22, label %.then15, label %.else16
+.then15:
+  %.c18 = trunc i64 %v4 to i32
+  call void @PostQuitMessage(i32 %.c18)
+  store i64 0, ptr %.s19
+  br label %.join17
+.else16:
+  %.c20 = trunc i64 %v0 to i32
+  %v28 = call i64 @DefWindowProcA(ptr %v1, i32 %.c20, i64 %v2, i64 %v3)
+  store i64 %v28, ptr %.s19
+  br label %.join17
+.join17:
+  %v23 = load i64, ptr %.s19
+  store i64 %v23, ptr %.s13
   br label %.join10
 .join10:
-  %v14 = load i64, ptr %.s14
+  %v14 = load i64, ptr %.s13
   ret i64 %v14
 }
 

@@ -685,6 +685,10 @@ examples/net/fetch.oro go 1140
 examples/net/fetch.oro browser 156
 examples/net/fetch.oro java 156
 examples/net/fetch.oro windows 218
+examples/net/hits.oro go 406
+examples/net/hits.oro browser 93
+examples/net/hits.oro java 93
+examples/net/hits.oro windows 187
 examples/net/lookup.oro go 1093
 examples/net/lookup.oro browser 78
 examples/net/lookup.oro java 93

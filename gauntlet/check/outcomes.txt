@@ -1230,7 +1230,7 @@
 == examples/lines/uuids.oro windows refused
    oro: examples/lines/uuids.oro: in line, line 21: `go/uuid/UUID`.AppendText is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go/uuid/UUID` matched no file on the search path and this target provides no module go/uuid/UUID either, so every name from it is unbound. Check the path.
-== examples/lines/weblog.oro go emitted 441db3ea7469feccec8a62107a7282bc963674ae3f0d884aacb7c6e0b59813a9
+== examples/lines/weblog.oro go emitted 52141bd6bce319f660ea08646ba22ee3f3125b8c0725a679bbca3a7098df0764
    note: main: 1 operation(s) or conversion(s) in the unsigned word
    note: main: 29 of 29 integer operations bounded; 8 of 9 loop(s) proven terminating
 == examples/lines/weblog.oro browser refused
@@ -1606,7 +1606,7 @@
 == examples/native/find-win.oro java refused
    oro: examples/native/find-win.oro: in main, line 49: `windows/winuser`.CreateWindowExA is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/winuser` matched no file on the search path and this target provides no module windows/winuser either, so every name from it is unbound. Check the path.
-== examples/native/find-win.oro windows emitted 06dda5d2b5dcd47ff8e6b2a80d1cfe6825f6b1affb4338cb127a90b5b3caecc8
+== examples/native/find-win.oro windows emitted 37c9b6d248acaf52eb412cec42f9e47e59ddba71c3b33452b1688a461c937884
    note: main: 5 operation(s) or conversion(s) in the unsigned word
    note: main: 3 of 3 integer operations bounded; 3 of 3 loop(s) proven terminating
 == examples/native/generic-go.oro go emitted 7e1dcd8a1cd307319107d1808d55929216e9801aa31730c7c774dbf1d805f5d1
@@ -1688,7 +1688,7 @@
 == examples/native/listview-win.oro java refused
    oro: examples/native/listview-win.oro: in fill, line 69: `windows/commctrl`.SetItemState is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/commctrl` matched no file on the search path and this target provides no module windows/commctrl either, so every name from it is unbound. Check the path.
-== examples/native/listview-win.oro windows emitted 86b9127a6aea407de2da778f8d0675dba85eab4d924a2dee04a5b89de469ed28
+== examples/native/listview-win.oro windows emitted b404e5c4f7f9d8eadd12e52690f6840a6eb36db60b2c183a40e49f81b8d3f441
    note: main: 2 operation(s) or conversion(s) in the unsigned word
    note: main: 1 of 1 integer operations bounded; 2 of 2 loop(s) proven terminating
 == examples/native/note-win.oro go refused
@@ -1845,7 +1845,7 @@
 == examples/native/wndproc-win.oro java refused
    oro: examples/native/wndproc-win.oro: in main, line 35: `windows/winuser`.CreateWindowExA is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/winuser` matched no file on the search path and this target provides no module windows/winuser either, so every name from it is unbound. Check the path.
-== examples/native/wndproc-win.oro windows emitted 4e47da34da2b63057fcb9da3dd0aaac23de178f86b3b761930962ff81d279b35
+== examples/native/wndproc-win.oro windows emitted 1d2d10f5422ce963d7c702c4bca5503b8e8a392678cd2a055fb4d916b5735c5a
    note: main: 7 operation(s) or conversion(s) in the unsigned word
    note: main: 2 of 2 integer operations bounded; 3 of 3 loop(s) proven terminating
 == examples/native/wordcount-go.oro go emitted 96b9db277e5f48491e2639cc14d06bb4342df96c10056986b7d409119e9f76d7
@@ -1913,6 +1913,17 @@
 == examples/net/fetch.oro windows refused
    oro: examples/net/fetch.oro: in answer, line 51: `go/net/http/Client`.Do is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go/net/http/Client` matched no file on the search path and this target provides no module go/net/http/Client either, so every name from it is unbound. Check the path.
+== examples/net/hits.oro go emitted b154132cd5bc09781bf23bdaff99b2c5b7dd604c624a838ed825a60b121b3c34
+   note: main: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
+== examples/net/hits.oro browser refused
+   oro: examples/net/hits.oro: in main, line 39: `go/os`.Exit is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/os` matched no file on the search path and this target provides no module go/os either, so every name from it is unbound. Check the path.
+== examples/net/hits.oro java refused
+   oro: examples/net/hits.oro: in main, line 39: `go/os`.Exit is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/os` matched no file on the search path and this target provides no module go/os either, so every name from it is unbound. Check the path.
+== examples/net/hits.oro windows refused
+   oro: examples/net/hits.oro: in main, line 39: `go/os`.Exit is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/os` matched no file on the search path and this target provides no module go/os either, so every name from it is unbound. Check the path.
 == examples/net/lookup.oro go emitted 2d8f7ff68b7a0b62ec6a2bac277dd64b13217c92326489360199d27a64c92277
    note: main: 2 of 2 integer operations bounded; 1 of 1 loop(s) proven terminating
 == examples/net/lookup.oro browser refused
@@ -2981,13 +2992,13 @@
 == gauntlet/differential/cases/len-bounded.oro browser emitted 7183ddc06254eae11ef20c29b26be775d32c7c816a7e5fa4b0bfad29be6744b0
 == gauntlet/differential/cases/len-bounded.oro java emitted 0bbaf25db544b99a42378c4b68796585de5a4f42e59064c58ed5b9a5774766ad
 == gauntlet/differential/cases/len-bounded.oro windows emitted 24c0360b5a52c27bad5f1bb20cb7315d6a128e5e2a551756961e02cc84e77e7f
-== gauntlet/differential/cases/lent-cell.oro go emitted add85813dddc53aa5f0adaa210ee201cb07b5c442137adf93fddbfc8a962bf34
+== gauntlet/differential/cases/lent-cell.oro go emitted 3bec4e604a6a9117efab379428f66882a5f562b80d90e73a42136db34b46e4cb
    note: run: 2 of 2 integer operations bounded; 0 of 0 loop(s) proven terminating
 == gauntlet/differential/cases/lent-cell.oro browser emitted 9def264a7450b895b8d5483b3b7aab8238de0b76855b18b2bf7a0b1986dc0727
    note: run: 2 of 2 integer operations bounded; 0 of 0 loop(s) proven terminating
-== gauntlet/differential/cases/lent-cell.oro java emitted c1f9d14b0ef6ef27dccada5e1c10f01ce9564666010ed9534b9c3daeb390ab54
+== gauntlet/differential/cases/lent-cell.oro java emitted aafd11ed1a90ac88dd08842592a5424036b50d2c755156cd63dbcc6b289cd948
    note: run: 2 of 2 integer operations bounded; 0 of 0 loop(s) proven terminating
-== gauntlet/differential/cases/lent-cell.oro windows emitted 278abd3fc8ccf318e1a9e82c0e1416f608b96893702677b615fac7ac0929b797
+== gauntlet/differential/cases/lent-cell.oro windows emitted d53ceff4f04f9663df3b74e8689b1aaebd6f107f8ddc870a5ad8498f59b02b38
    note: run: 2 of 2 integer operations bounded; 0 of 0 loop(s) proven terminating
 == gauntlet/differential/cases/lexorder.oro go emitted fbddf081135b56650c76e60ee981b039d2bf1f498a77b756aeecd2a699caabcb
    note: run: 17 of 17 integer operations bounded; 1 of 1 loop(s) proven terminating

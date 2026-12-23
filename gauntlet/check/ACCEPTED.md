@@ -12827,3 +12827,23 @@ ir\plants_gen.go:183:41: undefined: PlantJoinsForBuffersAlone, 4ae74a0 for 2, 62
 - emitted text changed — `gauntlet/differential/cases/sort-places.oro windows`
 - emitted text changed — `gauntlet/differential/cases/strpat.oro windows`
 - emitted text changed — `gauntlet/differential/cases/table-eq.oro windows`
+
+## 2026-12-23 — on 4529ddd1, with uncommitted changes
+
+**Reason:** the words that go (ADR 0268), a stored proof, a map's set owed as a table's, a constant with all its digits, a function whose calls may overlap (ADR 0267), an unread load gone, a refusal naming its module: renamings, a store after a table is copied, hits new
+
+1564 runs: 967 emitted, 597 refused; 8479 of 8481 integer operations bounded, 1777 of 1826 loops proven. compiler pass, differential pass, tooling pass.
+
+11 change(s), 3 of them a renaming alone, α-equivalent to the baseline (alpha.go):
+
+- emitted text changed — `examples/lines/weblog.oro go`
+- emitted text changed — `examples/native/find-win.oro windows`
+- emitted text changed — `examples/native/listview-win.oro windows`
+- emitted text changed — `examples/native/wndproc-win.oro windows`
+- new source — `examples/net/hits.oro browser`
+- new source — `examples/net/hits.oro go`
+- new source — `examples/net/hits.oro java`
+- new source — `examples/net/hits.oro windows`
+- emitted text renamed (α) — `gauntlet/differential/cases/lent-cell.oro go`
+- emitted text renamed (α) — `gauntlet/differential/cases/lent-cell.oro java`
+- emitted text renamed (α) — `gauntlet/differential/cases/lent-cell.oro windows`

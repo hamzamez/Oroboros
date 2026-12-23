@@ -29,9 +29,9 @@ entry:
   br label %.join8
 .join8:
   %v11 = load i1, ptr %.s9
-  %v17 = srem i64 %v0, 10
-  %v19 = icmp eq i64 %v0, 2
-  br i1 %v19, label %.then12, label %.else13
+  %v19 = srem i64 %v0, 10
+  %v21 = icmp eq i64 %v0, 2
+  br i1 %v21, label %.then12, label %.else13
 .then12:
   store i1 false, ptr %.s15
   br label %.join14
@@ -39,8 +39,8 @@ entry:
   store i1 true, ptr %.s15
   br label %.join14
 .join14:
-  %v20 = load i1, ptr %.s15
-  br i1 %v20, label %.then16, label %.else17
+  %v22 = load i1, ptr %.s15
+  br i1 %v22, label %.then16, label %.else17
 .then16:
   store i64 10, ptr %.s19
   br label %.join18
@@ -48,7 +48,7 @@ entry:
   store i64 0, ptr %.s19
   br label %.join18
 .join18:
-  %v25 = load i64, ptr %.s19
+  %v27 = load i64, ptr %.s19
   br i1 %v11, label %.then20, label %.else21
 .then20:
   store i64 100, ptr %.s23
@@ -57,10 +57,10 @@ entry:
   store i64 0, ptr %.s23
   br label %.join22
 .join22:
-  %v30 = load i64, ptr %.s23
-  %v35 = add nuw nsw i64 %v25, %v30
-  %v36 = add nuw nsw i64 %v35, %v17
-  ret i64 %v36
+  %v32 = load i64, ptr %.s23
+  %v37 = add nuw nsw i64 %v27, %v32
+  %v38 = add nuw nsw i64 %v37, %v19
+  ret i64 %v38
 }
 
 attributes #0 = { nounwind "no-builtins" }

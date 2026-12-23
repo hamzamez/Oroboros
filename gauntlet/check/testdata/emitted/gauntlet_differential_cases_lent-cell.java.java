@@ -5,24 +5,24 @@ public final class gauntlet_differential_cases_lent-cell.java {
 		final boolean v2 = (v0 == 2);
 		final boolean v6 = (!v2);
 		final boolean v11 = (!v6);
-		final int v17 = (v0 % 10);
-		final boolean v19 = (v0 == 2);
-		final boolean v20 = (!v19);
-		int v25 = 0;
-		if (v20) {
-			v25 = 10;
+		final int v19 = (v0 % 10);
+		final boolean v21 = (v0 == 2);
+		final boolean v22 = (!v21);
+		int v27 = 0;
+		if (v22) {
+			v27 = 10;
 		} else {
-			v25 = 0;
+			v27 = 0;
 		}
-		int v30 = 0;
+		int v32 = 0;
 		if (v11) {
-			v30 = 100;
+			v32 = 100;
 		} else {
-			v30 = 0;
+			v32 = 0;
 		}
-		final int v35 = (v25 + v30);
-		final int v36 = (v35 + v17);
-		return v36;
+		final int v37 = (v27 + v32);
+		final int v38 = (v37 + v19);
+		return v38;
 	}
 
 }

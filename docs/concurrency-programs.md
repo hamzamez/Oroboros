@@ -2,7 +2,7 @@
 
 *2026-12-23, the plan's third item, asked for by [ADR 0270](decisions/0270-the-world-is-processes-and-a-death-loses-what-it-held.md): "on paper before the pass: a chat, a supervised pipeline, an overloaded server". Nothing here compiles today. What is agreed is ADR 0270's; what a program was found to need and is not agreed is in §4.*
 
-The surface used is the agreed one: `start`, `send`, `receive`; the set a process takes said in its header, `receive M`, and `self` its address ([ADR 0272](decisions/0272-what-a-process-takes-is-said-on-its-arrow.md)); an address in a message; `call` from the library. No size, no time, no thread is written.
+The surface used is the agreed one: `start`, `send`, `receive`; the set a process takes said in its header, `receive M`, and `self` its address ([ADR 0272](decisions/0272-what-a-process-takes-is-said-on-its-arrow.md)); an address in a message. No size, no time, no thread is written.
 
 ## 1. A chat
 
@@ -72,10 +72,10 @@ fn worker(me ∈ 0..7, boss ∈ Address(ToBoss)) () receive ToWorker {
     }
 }
 
-fn total(lines ∈ Array(String)) (sum ∈ Int, bad ∈ Nat) receive ToBoss {
+fn total(lines ∈ Array(String), to ∈ Address((Int, Nat))) () receive ToBoss {
     …                                          // starts 8 workers, start(worker(k, self), via(self, 'died(k)))
     loop given = 0, done = 0, sum = 0, bad = 0 {
-        done >= len(lines) -> (sum, bad)
+        done >= len(lines) -> send(to, (sum, bad))
         else -> receive {
             'ready(k)  -> …                    // the next line is given to k
             'sum(k, x) -> …                    // one more done, and the next line to k
@@ -88,7 +88,6 @@ fn total(lines ∈ Array(String)) (sum ∈ Int, bad ∈ Nat) receive ToBoss {
 **What it shows.**
 - **What must not be lost is held by one who does not die of it.** The first form gave each worker many lines at once. A bad line then lost the good ones that waited behind it, which the rule allows, and the sum was wrong with nothing said. Here the boss gives one line at a time, so it knows
   what a death took with it: one line, which it counts. The rule of ADR 0270 item 3 decides the shape of the program, as it should.
-- **It receives and it answers**, so it is a helper and no process of its own: its header says both, `(sum, bad)` and `receive ToBoss`. Who may call it is §4's first question.
 - **There is one answer**, `(sum, bad)`, whichever worker takes which line, since + commutes. This is what `oro check` is to say.
 - *It ends*, and the proof is a count: each message either raises `done` or hands out a line, and there are finitely many of both.
 
@@ -118,15 +117,18 @@ fn front(workers ∈ Array(Address(ToWorker))) () receive ToFront {
 
 ## 4. What the programs ask for that is not agreed
 
-1. **A process run to its end, its answer given: `run`.** `total` receives, and answers `(sum, bad)`. Whoever wants the sum has another set of messages, or none, and may not call it (ADR 0272 item 3). `(sum, bad) = run(total(lines))` starts it as a process of its own, waits, and has its answer: run : T_M(R) → R, for any M. A death of it is its caller's too, as everywhere.
-   **Then `call` is a definition again**, and no operation:
+1. **How an answer comes back: a message, as in Erlang.** `total` is given an address to send its answer to, and is started. Nothing new is needed.
 
    ```oro
-   fn ask(c ∈ Address(Msg), q) (R) receive R { send(c, q(self)); receive { r -> r } }
-   fn call(c, q) { run(ask(c, q)) }
+   fn total(lines ∈ Array(String), to ∈ Address((Int, Nat))) () receive ToBoss { …; send(to, (sum, bad)) }
+
+   start(total(lines, via(self, 'counted(_))))      // in the room, which goes on serving
+   'counted(sum, bad) -> …                          // and has the answer when it comes
    ```
 
-   A process that asks one question and ends. It costs what a wait costs, the process being known to live no longer than the call. Without `run`, `call` is an operation of the language, and `total` can be used by a program that receives `ToBoss` and by no other. Fowler, Lindley and Wadler add the synchronous call to their calculus as an extension, for this reason.
+   `via` says how the answer is named where it is heard, so `total` knows nothing of the room. A program's `main` receives as any process does. To wait on the spot, a `receive` of that one message: the others stay in their order. *Rejected here* (hamza, 2026-12-23: "this is just programming patterns, shouldn't need a new keyword"): `run(f(x))`, a process
+   run to its end and its answer given. It would keep an answer out of the set of who asks, which is what typed actors add an operation for (Akka's `ask`; an extension of Fowler, Lindley and Wadler's calculus). It returns when a program's set is crowded with answers it does not mean, or a library has to ask on its caller's behalf.
+   **What follows, to be agreed**: `call` goes too, being the same thing, and with it the rule that who waits for a dead process dies. An answer that may not come is waited for as in the world, with the clock's message beside it.
 2. **What `start` is given.** `start(member(next, who))`: a call that is not made here, and is what the process does. It is a form of the language, as Go's `go f(x)` is, and its arguments are computed by who starts it.
 3. **What is said of a death.** `start(p, via(self, 'left(next)))`: the message to be sent when p dies. Where the reason is wanted, `_` is where it goes, `via(self, 'died(next, _))`. It is data, a constructor and the values it was given (Reynolds, 1972), so nothing is stored but them.
 4. **A message to a dead process** is dropped, and whoever has to know has asked to be told. This follows from ADR 0270 and is said nowhere.

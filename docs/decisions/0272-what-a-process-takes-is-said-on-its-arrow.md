@@ -30,5 +30,5 @@ It is the rule of Fowler, Lindley and Wadler's calculus of actors (2017, figure 
 ## Consequences
 
 - `start(member(3))` needs nothing missing from the call: what `start` is given is a call that is not made here.
-- **A function that waits for one answer has a set of its own, and its caller has another**, so 0270's `call` cannot be written with these words: it made a second inbox. What is missing is one operation, a process run to its end and its answer given: [concurrency-programs](../concurrency-programs.md) §4, for hamza.
+- **An answer comes back as a message**, to an address its asker gave, as in Erlang. 0270's `call` made a second inbox, so it cannot be written with these words, and no operation is added for it: [concurrency-programs](../concurrency-programs.md) §4.
 - A program that must hear two libraries, each with a set, starts a process for each, or says a set that has both, through `via`.

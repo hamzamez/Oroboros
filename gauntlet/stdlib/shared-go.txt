@@ -2,6 +2,9 @@
 # Checked both ways by TestEverySharedTypeIsItsHostsSentence: every type declared so has a row, every row names one, and its sentence is in `go doc` of the third column.
 # Columns, tab-separated: the set, the sentence, where. A method the sentence sets aside says `where self ↦ _ ensure self' ↦ _`: it needs the object alone.
 go.bytestring	Values of string type are immutable.	builtin.string
+go/context.CancelCauseFunc	A CancelCauseFunc behaves like a CancelFunc but additionally sets the cancellation cause.	context.CancelCauseFunc
+go/context.CancelFunc	A CancelFunc may be called by multiple goroutines simultaneously.	context.CancelFunc
+go/context.Context	Contexts are safe for simultaneous use by multiple goroutines.	context
 go/database/sql.DB	It's safe for concurrent use by multiple goroutines.	database/sql.DB
 go/log.Logger	A Logger can be used simultaneously from multiple goroutines	log.Logger
 go/net.Conn	Multiple goroutines may invoke methods on a Conn simultaneously.	net.Conn
@@ -9,7 +12,24 @@ go/net.Listener	Multiple goroutines may invoke methods on a Listener simultaneou
 go/os.File	The methods of File are safe for concurrent use.	os.File
 go/regexp.Regexp	A Regexp is safe for concurrent use by multiple goroutines, except for configuration methods	regexp.Regexp
 go/strings.Replacer	It is safe for concurrent use by multiple goroutines.	strings.Replacer
+go/sync.Cond	a rendezvous point for goroutines waiting for or announcing the occurrence of an event	sync.Cond
+go/sync.Mutex	A Mutex is a mutual exclusion lock.	sync.Mutex
+go/sync.Once	the return from f “synchronizes before” the return from any call of once.Do(f)	sync.Once
+go/sync.OnceFn	The returned function may be called concurrently.	sync.OnceFunc
+go/sync.RWMutex	The lock can be held by an arbitrary number of readers or a single writer.	sync.RWMutex
+go/sync.WaitGroup	This means a goroutine started by Go may itself call Go.	sync.WaitGroup.Go
 go/sync.map	but is safe for concurrent use by multiple goroutines without additional locking or coordination.	sync.Map
+go/sync/atomic.Flag	A Bool is an atomic boolean value.	sync/atomic.Bool
+go/sync/atomic.Int32	An Int32 is an atomic int32.	sync/atomic.Int32
+go/sync/atomic.Int32Addr	all the atomic operations executed in a program behave as though executed in some sequentially consistent order	sync/atomic
+go/sync/atomic.Int64	An Int64 is an atomic int64.	sync/atomic.Int64
+go/sync/atomic.Int64Addr	all the atomic operations executed in a program behave as though executed in some sequentially consistent order	sync/atomic
+go/sync/atomic.Uint32	A Uint32 is an atomic uint32.	sync/atomic.Uint32
+go/sync/atomic.Uint32Addr	all the atomic operations executed in a program behave as though executed in some sequentially consistent order	sync/atomic
+go/sync/atomic.Uint64	A Uint64 is an atomic uint64.	sync/atomic.Uint64
+go/sync/atomic.Uint64Addr	all the atomic operations executed in a program behave as though executed in some sequentially consistent order	sync/atomic
+go/sync/atomic.Uintptr	A Uintptr is an atomic uintptr.	sync/atomic.Uintptr
+go/sync/atomic.UintptrAddr	all the atomic operations executed in a program behave as though executed in some sequentially consistent order	sync/atomic
 go/time.Time	A Time value can be used by multiple goroutines simultaneously	time.Time
 go/net/http.Client	Clients are safe for concurrent use by multiple goroutines.	net/http.Client
 go/net/http.Transport	Transports are safe for concurrent use by multiple goroutines.	net/http.Transport

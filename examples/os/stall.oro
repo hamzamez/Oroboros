@@ -1,0 +1,48 @@
+// stall [-t 30s]: copies its input to its output, and ends with status 124 where nothing has come for that long. Put between two programs, it is what
+// stops a pipe whose first end hangs: `backup | stall -t 5m | gzip > b.gz`.
+//
+// THE ALGEBRA. A deadline that moves: the watch is a timer whose end is the last arrival plus t, and each arrival sets it again (Timer.Reset). Its function runs on a goroutine of its own, since the
+// copying one is stopped in a read; it holds the duration alone, a number, and what it does is end the process. What was read before is written before the watch is set
+// again, so a stream that stalls loses nothing that had come.
+use go
+use go/flag
+use go/fmt
+use go/io
+use go/io/Writer
+use go/os as gos
+use go/os/File
+use go/time
+use go/time/Duration
+use go/time/Timer
+use result
+
+export fn main() {
+    limit = flag.Duration("t", 30 * time.Second, "how long nothing may come")
+    flag.Parse()
+    d = flag.DurationValue(limit)
+    if d <= 0 {
+        ignore(fmt.Fprintln(gos.Stderr(), "stall: the time is not above 0"))
+        gos.Exit(2)
+    } else {
+        watch = time.AfterFunc(d, fn() {
+            ignore(fmt.Fprintln(gos.Stderr(), "stall: nothing for", Duration.String(d)))
+            gos.Exit(124)
+        })
+        var b := array { 0 : _ ∈ 0..65535 }
+        gos.Exit(loop i = 0 {
+            else -> {
+                (n, r) = File.Read(gos.Stdin(), b)
+                ignore(Timer.Reset(watch, d))
+                (w, s) = File.Write(gos.Stdout(), b[0:n])
+                ignore(w)
+                case s {
+                    result.'err(e) -> { ignore(r); ignore(fmt.Fprintln(gos.Stderr(), "stall:", e)); 1 }
+                    result.'ok(_) -> case r {
+                        result.'ok(_) -> again(0)
+                        result.'err(e) -> if go.`==`(e, io.EOF()) { 0 } else { ignore(fmt.Fprintln(gos.Stderr(), "stall:", e)); 1 }
+                    }
+                }
+            }
+        })
+    }
+}

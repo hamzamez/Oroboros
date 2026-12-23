@@ -50,10 +50,13 @@
 // given its one or was stopped, and a wait for it does not end, as Accept's need not.
 //
 // WHAT IS NOT DECLARED:
-//   - AfterFunc, whose callback runs on another goroutine; Tick, a Ticker nobody
-//     can stop, which NewTicker is;
+//   - Tick, whose channel is all it answers: a Ticker nobody can stop, which NewTicker is;
+//   - the types Duration, Month and Weekday, which are the integers they are;
 //   - the encoding interfaces' axioms (encoding.TextMarshaler and its kin), with
 //     encoding.
+//
+// AFTERFUNC(d, f) IS A TIMER WHOSE EVENT IS A CALL: f runs on a goroutine of its own, so it holds only what is `Shared` (ADR 0267). Stop answers whether f will not
+// run, Reset sets its instant again, before it or after, so two runs of one f may overlap. It gives no instant: of its C the wait does not end.
 //
 // THE DECODERS (UnmarshalText, UnmarshalJSON, UnmarshalBinary, GobDecode) are the
 // encodings' retractions onto a cell of the program's, `self ∈ Time inout`:
@@ -133,6 +136,8 @@ module go/time {
     pub fn NewTimer(d ∈ -2^63..2^63-1) (r ∈ Timer) ensure r ↦ _ { host expr "time.NewTimer(time.Duration(${d}))" import "time" }
     // panics where d is not above 0
     pub fn NewTicker(d ∈ 1..2^63-1) (r ∈ Ticker) ensure r ↦ _ { host expr "time.NewTicker(time.Duration(${d}))" import "time" }
+    // f, on a goroutine of its own, d from now
+    pub fn AfterFunc(d ∈ -2^63..2^63-1, f ∈ fn() ()) (r ∈ Timer) ensure r ↦ _ { host expr "time.AfterFunc(time.Duration(${d}), ${f})" import "time" }
     // the instant d from now, when it has come
     pub fn After(d ∈ -2^63..2^63-1) (Time) { host expr "<-time.After(time.Duration(${d}))" import "time" }
     module Timer {

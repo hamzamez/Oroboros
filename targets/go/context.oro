@@ -21,8 +21,12 @@
 // DONE IS A CHANNEL THAT IS CLOSED when the node is cancelled, and all a program of one thread of control does with it is wait for that: it is declared as the wait (ADR 0265, hamza), a call that blocks. A choice between two events is a node below both: a deadline within an
 // interrupt's context is over at whichever comes first, and Cause says which. Of a node nothing cancels, Background's, the wait does not end.
 //
-// WHAT IS NOT DECLARED, and what stops it:
-//   - AfterFunc, whose function the host keeps and calls on a goroutine of its own.
+// AFTERFUNC(c, f) IS THE WAIT AS A CALL: f runs on a goroutine of its own once c is cancelled, and at once where it is already. What it answers is a function too, whose `call` says whether f will
+// not run. It is how a call that takes no context is ended by one: f closes what the call waits on.
+//
+// A CONTEXT AND ITS CANCEL ARE `Shared` (ADR 0267), on Go's sentence for each: a context is given to whatever works for it, and whoever cancels may be any of them. A value put in one by WithValue is
+// handed to them all, so it is one that never changes, a text, a number, a table: a buffer would be written by two at once, and nothing here would see it.
+//
 // A key that Go cannot compare, a table or a map, is the host's panic in WithValue; no set says "comparable", so none states it: a key
 // is a text or a number.
 module go/context {
@@ -30,6 +34,11 @@ module go/context {
     pub set Context = host "context.Context"
     pub set CancelFunc = host "context.CancelFunc"
     pub set CancelCauseFunc = host "context.CancelCauseFunc"
+    // what AfterFunc answers
+    pub set StopFunc = host "func() bool"
+    axiom Context ⊆ Shared
+    axiom CancelFunc ⊆ Shared
+    axiom CancelCauseFunc ⊆ Shared
 
     // the root, and the same root under the name that says it is not decided yet
     pub fn Background() (Context) pure { host expr "context.Background()" import "context" }
@@ -54,6 +63,7 @@ module go/context {
         host expr "context.WithValue(${parent}, ${key}, ${val})" import "context"
     }
     pub fn WithoutCancel(parent ∈ Context) (Context) { host expr "context.WithoutCancel(${parent})" import "context" }
+    pub fn AfterFunc(ctx ∈ Context, f ∈ fn() () calls 0..1) (StopFunc) { host expr "context.AfterFunc(${ctx}, ${f})" import "context" }
     // none while c is not cancelled
     pub fn Cause(c ∈ Context) (Option(error)) { host expr "context.Cause(${c})" import "context" }
 
@@ -73,6 +83,10 @@ module go/context {
     // the host's function, applied
     module CancelFunc {
         pub fn call(self ∈ CancelFunc) () { host stmt "${self}()" }
+    }
+    module StopFunc {
+        // whether f will not run for it: false where it has begun, or was stopped before
+        pub fn call(self ∈ StopFunc) (Bool) { host expr "${self}()" }
     }
     module CancelCauseFunc {
         // "Calling cancel with nil sets the cause to Canceled", which is to call it with Canceled

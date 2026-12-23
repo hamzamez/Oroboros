@@ -45,6 +45,11 @@ module go/debug/gosym {
         pub fn FrameSize(self ∈ `go/debug/gosym`.Func) (Word) pure { host expr "${self}.FrameSize" }
         pub fn LineTable(self ∈ `go/debug/gosym`.Func) (Option(`go/debug/gosym`.LineTable)) pure { host expr "${self}.LineTable" }
         pub fn Obj(self ∈ `go/debug/gosym`.Func) (Option(`go/debug/gosym`.Obj)) pure { host expr "${self}.Obj" }
+        // its symbol's own, as Go promotes them: the name without its package, the package, the type a method is of, and whether no other file sees it
+        pub fn BaseName(self ∈ `go/debug/gosym`.Func) (bytestring) pure { host expr "${self}.BaseName()" import "debug/gosym" }
+        pub fn PackageName(self ∈ `go/debug/gosym`.Func) (bytestring) pure { host expr "${self}.PackageName()" import "debug/gosym" }
+        pub fn ReceiverName(self ∈ `go/debug/gosym`.Func) (bytestring) pure { host expr "${self}.ReceiverName()" import "debug/gosym" }
+        pub fn Static(self ∈ `go/debug/gosym`.Func) (Bool) pure { host expr "${self}.Static()" import "debug/gosym" }
     }
     module LineTable {
         pub fn Data(self ∈ `go/debug/gosym`.LineTable) (Array(0..255)) pure { host expr "${self}.Data" }

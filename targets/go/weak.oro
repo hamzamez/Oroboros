@@ -1,0 +1,20 @@
+// weak, DECLARED BY HAND, PROGRAM FIRST (examples/os/include.oro). Read off src/weak/pointer.go in the Go 1.27 toolchain.
+//
+// THE ALGEBRA. A WEAK POINTER is a partial name of an object: Value ∘ Make is the reference it was made of for as long as something else holds the object, and Go's nil from some moment after
+// the last does. So it only falls, once, from a reference to nil, and never the other way: a program that has seen nil has seen it for good. Two made of one reference are equal by
+// Go's `==`, dead or alive, and two of different ones are not.
+//
+// WHAT IT IS FOR is a cache that costs nothing it cannot give back: what is asked for twice is there if the memory was not needed, and made again if it was. The program holds the reference
+// (go.Ref) for as long as it uses the object, and the collector does the rest.
+//
+// VALUE IS NOT PURE: the collector changes it between two calls. Its answer is a reference, which holds the object from then on: a nil is go.at's 'none.
+//
+// A SET CONSTRUCTOR, as unique.Handle is: weak.Make(go.bytestring)(r), of an r that is a go.Ref(go.bytestring).
+// NOT IN THE HAND CHECK, as unique is not: the survey declares no generic function. examples/os/include.oro is compiled by Go and run.
+//
+// WHAT IS NOT DECLARED: a Pointer to an object of the host's, a *bytes.Buffer: Pointer's parameter is what is pointed at, bytes.Buffer, and a set here names the pointer.
+module go/weak {
+    pub set Pointer(T) = host "weak.Pointer[${T}]"
+    pub fn Make(T ⊆ Any) { fn(ptr ∈ go.Ref(T)) (`go/weak`.Pointer(T)) pure { host expr "weak.Make(${ptr})" import "weak" } }
+    pub fn Value(T ⊆ Any) { fn(p ∈ `go/weak`.Pointer(T)) (go.Ref(T)) { host expr "${p}.Value()" } }
+}

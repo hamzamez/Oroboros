@@ -137,14 +137,22 @@ func init() {
 
 func init() {
 	ex := map[string]string{
+		"go/syscall/RawConn":     "three functions of a function over a descriptor, a uintptr, which the survey does not read: TestSyscallIsGos calls Control",
+		"go/syscall/Timespec":    ofACopy,
+		"go/syscall/Timeval":     ofACopy,
 		"go/syscall/SysProcAttr": "one system's struct, whose fields are written: the survey, of what is Go's on every system, has none of it",
 		"go/syscall.EscapeArg":   "a function of Windows alone, which the survey, of what is Go's on every system, has none of",
 	}
+	filesExempts(ex, "go/syscall", "a platform's constant, which the survey does not generate",
+		strings.Fields("EAFNOSUPPORT EALREADY ECHILD EDEADLK EDESTADDRREQ EDOM EDQUOT EFAULT EHOSTDOWN EIDRM EILSEQ EINPROGRESS EISCONN ELOOP EMLINK EMSGSIZE ENETDOWN ENETRESET ENFILE ENOBUFS ENODEV ENOEXEC ENOLCK ENOMSG ENOPROTOOPT ENOTBLK ENOTCONN ENOTSOCK ENOTTY ENXIO EOPNOTSUPP EOVERFLOW EPFNOSUPPORT EPROTONOSUPPORT EPROTOTYPE EREMOTE ESHUTDOWN ESOCKTNOSUPPORT ESPIPE ESRCH ESTALE ETOOMANYREFS ETXTBSY EUSERS EBADMSG EPROTO AF_INET6 IFF_LOOPBACK IFF_MULTICAST IPV6_JOIN_GROUP IPV6_LEAVE_GROUP IPV6_MULTICAST_HOPS IPV6_MULTICAST_IF IPV6_MULTICAST_LOOP IPV6_UNICAST_HOPS IPV6_V6ONLY IP_ADD_MEMBERSHIP IP_DROP_MEMBERSHIP IP_MULTICAST_IF IP_MULTICAST_LOOP IP_MULTICAST_TTL IP_TOS IP_TTL O_APPEND O_ASYNC O_CLOEXEC O_CREAT O_EXCL O_NOCTTY O_NONBLOCK O_SYNC O_TRUNC SOL_SOCKET SOMAXCONN SO_BROADCAST SO_DONTROUTE SO_KEEPALIVE SO_LINGER SO_RCVBUF SO_REUSEADDR SO_SNDBUF S_IFMT")...)
+	filesExempts(ex, "go/syscall", "a package VARIABLE; the survey generates functions, methods and constants", "SocketDisableIPv6", "SetSocketDisableIPv6")
+	filesExempts(ex, "go/syscall", "over the descriptor Go names with a type of each system's", "SetsockoptInt", "GetsockoptInt")
+	filesExempts(ex, "go/syscall", "a statement of no argument and no result, which the survey does not generate", "Clearenv")
 	filesExempts(ex, "go/syscall", "a conversion between an Errno or a Signal and its integer, which has no name", "ErrnoOf", "ErrnoInt", "SignalOf", "SignalInt")
 	filesExempts(ex, "go/syscall", "a platform's constant, which the survey does not generate",
 		strings.Fields("E2BIG EACCES EADDRINUSE EADDRNOTAVAIL EAGAIN EBADF EBUSY ECANCELED ECONNABORTED ECONNREFUSED ECONNRESET EEXIST EFBIG EHOSTUNREACH EINTR EINVAL EIO EISDIR EMFILE ENAMETOOLONG ENETUNREACH ENOMEM ENOSPC ENOSYS ENOTDIR ENOTEMPTY ENOTSUP EPERM EPIPE ERANGE EROFS ETIMEDOUT EWOULDBLOCK EXDEV SIGBUS")...)
 	handDeclared = append(handDeclared, handEntry{"go", "targets/go", "syscall.oro",
-		[]string{"go/syscall", "go/syscall/Errno", "go/syscall/Signal", "go/syscall/WaitStatus", "go/syscall/SysProcAttr"}, nil, true, ex, nil, nil})
+		[]string{"go/syscall", "go/syscall/Errno", "go/syscall/Signal", "go/syscall/WaitStatus", "go/syscall/SysProcAttr"}, nil, true, ex, []string{"go/syscall/Conn"}, nil})
 }
 
 // EVERY TEMPLATE IS GO'S. The check against the host compares a declaration's sets with Go's signature, and a program compiles the templates

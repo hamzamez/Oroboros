@@ -1,28 +1,35 @@
 // sync, DECLARED BY HAND. Read off src/sync/*.go in the Go 1.27 toolchain.
 //
-// THE LANGUAGE HAS NO CONCURRENCY (docs/concurrency-research.md is a design), so a program is one goroutine beside those the host runs for its
-// own work, and what each name is worth to it is said first.
+// WHO THE OTHER GOROUTINES ARE. A program begins as one, and WaitGroup.Go begins another, as net/http begins one a request: the function it is given is kept, and its calls may
+// overlap with everything (ADR 0267), so it captures only what is `Shared`, and a `var` it touches is a step's.
 //
-// OF USE TO ONE GOROUTINE
+// THE ALGEBRA.
+// - A WAITGROUP is a counter in ℕ and a barrier at 0. Go(f) adds one and takes it off when f returns, Wait stops until it is 0: so everything f did is before what follows Wait, "the return
+//   from f synchronizes before the return of any Wait call that it unblocks". Between a Go and the Wait the order of two functions is nobody's.
+// - A MUTEX is a bit, Lock 0 → 1 and Unlock 1 → 0; an RWMUTEX a pair (w, r) with w ≤ 1 and w·r = 0; a COND a queue of waiters over a Locker. A program's own `var` needs none, its lock being the
+//   compiler's; they are for a sequence of steps on the host's objects, a Map's Load and then its Store.
+// - ONCE.Do(f) runs f the first time and no other: a latch, f a callback during the call. ONCEFUNC, ONCEVALUE are the latch with its f held, a function f̂ with f̂ = f once and its value ever
+//   after: the one way here to compute a thing at its first use, whoever asks first.
 // - MAP is a finite partial function m : Value ⇀ Value that grows, its keys any comparable values, a text among them, where the language's Map
 //   declares a capacity and has integers for keys. Load is m(k), Store m[k ↦ v], Delete m − k. LoadOrStore(k, v) is the write that keeps:
 //   it answers (m(k), true) where k is there and stores v, (v, false), where it is not, so its Bool is "seen before". CompareAndSwap(k, a, b)
 //   is the write under a guard, done iff m(k) = a. Range is a fold in no order, whose arm answers whether to go on.
-// - ONCE.Do(f) runs f the first time and no other: a latch, f a callback during the call.
-// - A POOL with no New is a bag of values the collector may empty between two calls: Get answers one that was Put, or nil, which go.as reads
-//   as 'none, so a program must have the other way to make one.
+// - A POOL is a bag of values the collector may empty between two calls: Get answers one that was Put, or New's, or nil where there is no New, which go.as reads as 'none.
 //
-// OF NO USE TO ONE, declared so that a program can hand them to a host that shares. A MUTEX is a bit, Lock 0 → 1 and Unlock 1 → 0; an RWMUTEX
-// a pair (w, r) with w ≤ 1 and w·r = 0; a WAITGROUP a counter in ℕ; a COND a queue of waiters over a Locker. The other end of every
-// one is another goroutine's: Lock of a locked mutex, Wait of a counter above 0 and Cond.Wait stop the program for good (Go: "all goroutines
-// are asleep"), and Unlock of an unlocked one ends it with a fatal error, not a panic.
+// WHAT STOPS A PROGRAM FOR GOOD: Lock of a locked mutex nobody unlocks, Wait of a counter nobody takes down, Cond.Wait nobody signals (Go: "all goroutines are asleep"). Unlock of an
+// unlocked mutex ends it with a fatal error, not a panic.
+//
+// SHARED are Map, Mutex, RWMutex, WaitGroup, Once, Cond and OnceFunc's answer, each on its document's sentence. A POOL AND ONCEVALUE'S ANSWER ARE NOT, though Go says that each is safe for
+// many goroutines: they hand one object to whoever asks, and nothing here would see two goroutines write one buffer. The same is true of an object stored in a Map, which is
+// shared: a program stores there what never changes, a number, a text, a table.
 //
 // A KEY THAT IS NOT COMPARABLE, a table or a map, panics in every method of Map that takes one, and an `old` that is not in the two Compares:
 // no set of the language says "comparable", so a program gives a number, a text or a Bool.
 //
 // NONE IS PURE: each reads or writes what another goroutine may write.
 //
-// WHAT IS NOT DECLARED: WaitGroup.Go, a goroutine; Pool.New, OnceFunc, OnceValue and OnceValues, which keep a function beyond the call.
+// WHAT IS NOT DECLARED: OnceValues, whose function answers two values, where a callback's claim has one result; and OnceValue's type parameter, which is Go's `any` here, since
+// a callback whose result is a type parameter's is given to Go with none.
 module go/sync {
     use result
     pub set Map = host "*sync.Map"
@@ -34,6 +41,15 @@ module go/sync {
     pub set WaitGroup = host "*sync.WaitGroup"
     pub set Cond = host "*sync.Cond"
     pub set Locker = host "sync.Locker"
+    // the functions OnceFunc and OnceValue answer
+    pub set OnceFn = host "func()"
+    pub set OnceValueFn = host "func() any"
+    axiom Mutex ⊆ Shared
+    axiom RWMutex ⊆ Shared
+    axiom WaitGroup ⊆ Shared
+    axiom Once ⊆ Shared
+    axiom Cond ⊆ Shared
+    axiom OnceFn ⊆ Shared
 
     // The zero value of each, which is ready to use.
     pub fn NewMap() (r ∈ Map) ensure r ↦ _ { host expr "new(sync.Map)" import "sync" }
@@ -43,6 +59,13 @@ module go/sync {
     pub fn NewRWMutex() (r ∈ RWMutex) ensure r ↦ _ { host expr "new(sync.RWMutex)" import "sync" }
     pub fn NewWaitGroup() (r ∈ WaitGroup) ensure r ↦ _ { host expr "new(sync.WaitGroup)" import "sync" }
     pub fn NewCond(l ∈ Locker) (Cond) { host expr "sync.NewCond(${l})" import "sync" }
+
+    // f runs at the first call of what is answered, on the goroutine that makes it, and at no other
+    pub fn OnceFunc(f ∈ fn() () calls 0..1) (OnceFn) { host expr "sync.OnceFunc(${f})" import "sync" }
+    pub fn OnceValue(f ∈ fn() (v ∈ go.Value) calls 0..1) (OnceValueFn) { host expr "sync.OnceValue[any](${f})" import "sync" }
+
+    module OnceFn { pub fn call(self ∈ OnceFn) (OnceFn) { host stmt "${self}()" } }
+    module OnceValueFn { pub fn call(self ∈ OnceValueFn) (go.Value) { host expr "${self}()" } }
 
     module Map {
         pub fn Load(self ∈ Map, key ∈ go.Value) (Option(go.Value)) { host expr "${self}.Load(${key})" comma_ok }
@@ -65,6 +88,8 @@ module go/sync {
         pub fn Do(self ∈ Once, f ∈ fn() () calls 0..1) (Once) ensure f' ↦ _ { host stmt "${self}.Do(${f})" }
     }
     module Pool {
+        // what Get makes where the bag is empty; not to be set while another goroutine Gets
+        pub fn SetNew(self ∈ Pool, f ∈ fn() (x ∈ go.Value)) (Pool) { host stmt "${self}.New = ${f}" }
         pub fn Get(self ∈ Pool) (go.Value) { host expr "${self}.Get()" }
         pub fn Put(self ∈ Pool, x ∈ go.Value) (Pool) { host stmt "${self}.Put(${x})" }
     }
@@ -84,6 +109,8 @@ module go/sync {
         pub fn RLocker(self ∈ RWMutex) (Locker) { host expr "${self}.RLocker()" }
     }
     module WaitGroup {
+        // f runs once, on a goroutine of its own, beside the caller and every other: it is kept, and captures only what is `Shared` (ADR 0267)
+        pub fn Go(self ∈ WaitGroup, f ∈ fn() () calls 1..1) (WaitGroup) { host stmt "${self}.Go(${f})" }
         // Panics where the counter goes below 0
         pub fn Add(self ∈ WaitGroup, delta ∈ Int) (WaitGroup) { host stmt "${self}.Add(${delta})" }
         pub fn Done(self ∈ WaitGroup) (WaitGroup) { host stmt "${self}.Done()" }

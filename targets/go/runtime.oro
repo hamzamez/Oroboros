@@ -11,16 +11,23 @@
 //   a list into them, more than one a PC where a call was inlined. A program of this language is one function to Go, its definitions put in
 //   their places, so its stacks are short.
 //
-// OF THE GOROUTINES, Gosched, LockOSThread, UnlockOSThread and Goexit act on the program's one: Goexit ends it, and Go then ends the program with a
+// - A PROFILE is a finite table of records, one a place of the program: MemProfile's what was allocated there and freed, BlockProfile's and MutexProfile's how often and how long it waited, GoroutineProfile's and
+//   ThreadCreateProfile's a stack alone. Each call copies the whole table or none of it: n is how many there are, and ok whether they fitted, so a program asks with a small table, makes one of n and
+//   some more, and asks again. "Most clients should use the runtime/pprof package", whose file `go tool pprof` reads.
+// - A CLEANUP is a call that runs once some time after the last use of an object, a FINALIZER one before the object is taken, of an object that has one and no more. Neither is promised to run at all.
+// - A TRACE is a stream of chunks, read by one goroutine while the others run: StopTrace waits for its reader to have read them all. runtime/trace writes it to a Writer.
+//
+// OF THE GOROUTINES, Gosched, LockOSThread, UnlockOSThread and Goexit act on the one that calls them: Goexit ends it, and where it is the program's first, Go ends the program with a
 // fatal error, "no goroutines (main called runtime.Goexit) - deadlock!", when the others have ended.
 //
-// WHAT IS NOT DECLARED.
-// - SetFinalizer and AddCleanup, whose function is kept and run by the collector on a goroutine of its own; Cleanup with them.
-// - Pinner, of Go's pointers given to C, and SetCgoTraceback, of C's.
-// - The records of the profiles, MemProfile, BlockProfile, MutexProfile, GoroutineProfile, ThreadCreateProfile and CPUProfile, which panics: "most clients should
-//   use the runtime/pprof package"; and StartTrace, ReadTrace, StopTrace, which are runtime/trace's own.
-// - Error, PanicNilError and TypeAssertionError, the values of a panic: a program of this language recovers none.
-// - GOROOT, which Go says to ask of `go env` instead.
+// WHAT IS KEPT AND RUN LATER, a cleanup or a finalizer, runs on a goroutine of the collector's beside every other, so it holds only what is `Shared` (ADR 0267). What Go gives it as an argument
+// is held to the same: a cleanup's is a number, what else it needs being held by the function, where it is checked; and a finalizer is not given its object, since the object may lead to what the
+// program still writes, a Writer to its Buffer. A cleanup's P is the pointer's set, the host's object or a go.Ref, which the program names: AddCleanup(bytes.Buffer)(b, f, n).
+//
+// THE VALUES OF A PANIC, Error, PanicNilError and TypeAssertionError, are here for a program that is given one as an error by a host that recovered it (net/rpc, text/template): none
+// of this language's recovers its own.
+//
+// WHAT IS NOT DECLARED: SetCgoTraceback, of three C functions' addresses; and CPUProfile, which panics whenever it is called.
 module go/runtime {
     use result
     // A program counter, Go's uintptr
@@ -29,6 +36,17 @@ module go/runtime {
     pub set Frame = host "runtime.Frame"
     pub set Frames = host "*runtime.Frames"
     pub set MemStats = host "*runtime.MemStats"
+    pub set MemProfileRecord = host "runtime.MemProfileRecord"
+    pub set BlockProfileRecord = host "runtime.BlockProfileRecord"
+    pub set StackRecord = host "runtime.StackRecord"
+    pub set Cleanup = host "runtime.Cleanup"
+    pub set Pinner = host "*runtime.Pinner"
+    pub set Error = host "runtime.Error"
+    pub set PanicNilError = host "*runtime.PanicNilError"
+    pub set TypeAssertionError = host "*runtime.TypeAssertionError"
+    axiom Error ⊆ error
+    axiom PanicNilError ⊆ error ∩ Error
+    axiom TypeAssertionError ⊆ error ∩ Error
 
     // A PC in no function
     repr Func niche host expr "%s == nil"
@@ -37,6 +55,8 @@ module go/runtime {
     pub fn GOARCH() (bytestring) pure { host expr "runtime.GOARCH" import "runtime" }
     pub fn Compiler() (bytestring) pure { host expr "runtime.Compiler" import "runtime" }
     pub fn Version() (bytestring) pure { host expr "runtime.Version()" import "runtime" }
+    // Go says to ask `go env GOROOT` instead: this one is the machine's that built the program
+    pub fn GOROOT() (bytestring) pure { host expr "runtime.GOROOT()" import "runtime" }
     pub fn NumCPU() (1..2^31-1) pure { host expr "runtime.NumCPU()" import "runtime" }
 
     pub fn GC() () { host stmt "runtime.GC()" import "runtime" }
@@ -58,6 +78,47 @@ module go/runtime {
     pub fn SetMutexProfileFraction(rate ∈ Int) (Int) { host expr "runtime.SetMutexProfileFraction(${rate})" import "runtime" }
     pub fn SetCPUProfileRate(hz ∈ Int) (Int) { host stmt "runtime.SetCPUProfileRate(${hz})" import "runtime" }
 
+    // Bytes allocated from one record to the next, on average; to be set once, as a program begins
+    pub fn MemProfileRate() (Int) { host expr "runtime.MemProfileRate" import "runtime" }
+    pub fn SetMemProfileRate(rate ∈ Int) (Int) { host stmt "runtime.MemProfileRate = ${rate}" import "runtime" }
+
+    // THE PROFILES' TABLES: p is written whole where ok, and left as it was where it has not n places
+    pub fn MemProfile(p ∈ Array(MemProfileRecord) inout, inuseZero ∈ Bool) (n ∈ 0..2^63-1, ok ∈ Bool) ensure len(p') == len(p) && (!ok || n <= len(p')) {
+        host expr "runtime.MemProfile(${p}, ${inuseZero})" import "runtime"
+    }
+    pub fn BlockProfile(p ∈ Array(BlockProfileRecord) inout) (n ∈ 0..2^63-1, ok ∈ Bool) ensure len(p') == len(p) && (!ok || n <= len(p')) {
+        host expr "runtime.BlockProfile(${p})" import "runtime"
+    }
+    pub fn MutexProfile(p ∈ Array(BlockProfileRecord) inout) (n ∈ 0..2^63-1, ok ∈ Bool) ensure len(p') == len(p) && (!ok || n <= len(p')) {
+        host expr "runtime.MutexProfile(${p})" import "runtime"
+    }
+    pub fn GoroutineProfile(p ∈ Array(StackRecord) inout) (n ∈ 0..2^63-1, ok ∈ Bool) ensure len(p') == len(p) && (!ok || n <= len(p')) {
+        host expr "runtime.GoroutineProfile(${p})" import "runtime"
+    }
+    pub fn ThreadCreateProfile(p ∈ Array(StackRecord) inout) (n ∈ 0..2^63-1, ok ∈ Bool) ensure len(p') == len(p) && (!ok || n <= len(p')) {
+        host expr "runtime.ThreadCreateProfile(${p})" import "runtime"
+    }
+    // a record of nothing, to make a table of
+    pub fn NoMemProfileRecord() (MemProfileRecord) pure { host expr "runtime.MemProfileRecord{}" import "runtime" }
+    pub fn NoBlockProfileRecord() (BlockProfileRecord) pure { host expr "runtime.BlockProfileRecord{}" import "runtime" }
+    pub fn NoStackRecord() (StackRecord) pure { host expr "runtime.StackRecord{}" import "runtime" }
+
+    pub fn AddCleanup(P ⊆ Any) {
+        fn(ptr ∈ P, cleanup ∈ fn(arg ∈ Int) () calls 0..1, arg ∈ Int) (Cleanup) { host expr "runtime.AddCleanup(${ptr}, ${cleanup}, int(${arg}))" import "runtime" }
+    }
+    // obj is a pointer's to the beginning of what it points at, an object as its package made it: of anything else Go ends the program
+    pub fn SetFinalizer(obj ∈ go.Value, finalizer ∈ fn() () calls 0..1) () { host stmt "runtime.SetFinalizer(${obj}, func(f func()) func(any) { return func(any) { f() } }(${finalizer}))" import "runtime" }
+    pub fn NoFinalizer(obj ∈ go.Value) (go.Value) { host stmt "runtime.SetFinalizer(${obj}, nil)" import "runtime" }
+
+    pub fn StartTrace() (result.Result((), error)) { host expr "runtime.StartTrace()" import "runtime" }
+    // waits for the reader to have read all there is
+    pub fn StopTrace() () { host stmt "runtime.StopTrace()" import "runtime" }
+    // the next chunk, the host's to write again at the next call; empty when the trace is stopped and read
+    pub fn ReadTrace() (Array(0..255)) { host expr "runtime.ReadTrace()" import "runtime" }
+
+    // Holds Go's objects where they are for a C program's sake, which none of this language calls. Pin panics of what is no pointer
+    pub fn NewPinner() (r ∈ Pinner) ensure r ↦ _ { host expr "new(runtime.Pinner)" import "runtime" }
+
     // The calls that led here as a crash prints them, in as much of buf as there is; all goroutines' where `all`
     pub fn Stack(buf ∈ Array(0..255) inout, all ∈ Bool) (n ∈ 0..2^63-1) ensure n <= len(buf') && len(buf') == len(buf) {
         host expr "runtime.Stack(${buf}, ${all})" import "runtime"
@@ -76,6 +137,49 @@ module go/runtime {
     // Stops the program while it reads
     pub fn ReadMemStats(m ∈ MemStats) (MemStats) { host stmt "runtime.ReadMemStats(${m})" import "runtime" }
 
+    module Cleanup {
+        // the call will not run, where it has not begun
+        pub fn Stop(self ∈ Cleanup) (Cleanup) { host stmt "${self}.Stop()" }
+    }
+    module Pinner {
+        pub fn Pin(self ∈ Pinner, pointer ∈ go.Value) (Pinner) { host stmt "${self}.Pin(${pointer})" }
+        pub fn Unpin(self ∈ Pinner) (Pinner) { host stmt "${self}.Unpin()" }
+    }
+    module MemProfileRecord {
+        pub fn AllocBytes(self ∈ MemProfileRecord) (-2^63..2^63-1) pure { host expr "${self}.AllocBytes" }
+        pub fn FreeBytes(self ∈ MemProfileRecord) (-2^63..2^63-1) pure { host expr "${self}.FreeBytes" }
+        pub fn AllocObjects(self ∈ MemProfileRecord) (-2^63..2^63-1) pure { host expr "${self}.AllocObjects" }
+        pub fn FreeObjects(self ∈ MemProfileRecord) (-2^63..2^63-1) pure { host expr "${self}.FreeObjects" }
+        // allocated less freed
+        pub fn InUseBytes(self ∈ MemProfileRecord) (-2^63..2^63-1) pure { host expr "func(r runtime.MemProfileRecord) int64 { return r.InUseBytes() }(${self})" import "runtime" }
+        pub fn InUseObjects(self ∈ MemProfileRecord) (-2^63..2^63-1) pure { host expr "func(r runtime.MemProfileRecord) int64 { return r.InUseObjects() }(${self})" import "runtime" }
+        // from the inside out, a copy of the record's
+        pub fn Stack(self ∈ MemProfileRecord) (r ∈ Array(PC)) pure ensure r ↦ _ { host expr "func(r runtime.MemProfileRecord) []uintptr { return r.Stack() }(${self})" import "runtime" }
+    }
+    // how many times, and how many cycles of the processor's clock in all
+    module BlockProfileRecord {
+        pub fn Count(self ∈ BlockProfileRecord) (-2^63..2^63-1) pure { host expr "${self}.Count" }
+        pub fn Cycles(self ∈ BlockProfileRecord) (-2^63..2^63-1) pure { host expr "${self}.Cycles" }
+        // from the inside out, a copy of the record's
+        pub fn Stack(self ∈ BlockProfileRecord) (r ∈ Array(PC)) pure ensure r ↦ _ { host expr "func(r runtime.BlockProfileRecord) []uintptr { return r.Stack() }(${self})" import "runtime" }
+    }
+    module StackRecord {
+        // from the inside out, a copy of the record's
+        pub fn Stack(self ∈ StackRecord) (r ∈ Array(PC)) pure ensure r ↦ _ { host expr "func(r runtime.StackRecord) []uintptr { return r.Stack() }(${self})" import "runtime" }
+    }
+    // RuntimeError does nothing: it is what makes an error one of these
+    module Error {
+        pub fn Error(self ∈ `go/runtime`.Error) (bytestring) pure { host expr "${self}.Error()" }
+        pub fn RuntimeError(self ∈ `go/runtime`.Error) () { host stmt "${self}.RuntimeError()" }
+    }
+    module PanicNilError {
+        pub fn Error(self ∈ PanicNilError) (bytestring) pure { host expr "${self}.Error()" }
+        pub fn RuntimeError(self ∈ PanicNilError) () { host stmt "${self}.RuntimeError()" }
+    }
+    module TypeAssertionError {
+        pub fn Error(self ∈ TypeAssertionError) (bytestring) pure { host expr "${self}.Error()" }
+        pub fn RuntimeError(self ∈ TypeAssertionError) () { host stmt "${self}.RuntimeError()" }
+    }
     module Frames {
         // The next frame, and whether there is another after it
         pub fn Next(self ∈ Frames) (frame ∈ Frame, more ∈ Bool) { host expr "${self}.Next()" }

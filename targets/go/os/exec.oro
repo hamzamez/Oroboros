@@ -21,8 +21,8 @@
 // is Command with a context: when it is cancelled the process is killed, and WaitDelay bounds what Wait waits for after that.
 // Setting a field after Start changes nothing of the process.
 //
-// WHAT IS NOT DECLARED: Cmd.Cancel, a function the host keeps and calls on its own goroutine: what it is by default, Kill, is what a
-// CommandContext does.
+// CANCEL is what a CommandContext does when its context is over: Kill, until a program sets a function of its own. That runs on a goroutine of exec's while the program waits, at most once, so it
+// holds only what is `Shared` (ADR 0267): it says that the time is over, a flag or a line written, and WaitDelay then ends the process. What it answers is Wait's error, none for none.
 module go/os/exec {
     use result
     pub set Cmd = host "*exec.Cmd"
@@ -73,6 +73,8 @@ module go/os/exec {
         pub fn SetSysProcAttr(self ∈ Cmd, v ∈ `go/syscall`.SysProcAttr) (Cmd) { host stmt "${self}.SysProcAttr = ${v}" import "os/exec" }
         // a duration, the integer of nanoseconds it is (time.oro)
         pub fn SetWaitDelay(self ∈ Cmd, v ∈ -2^63..2^63-1) (Cmd) { host stmt "${self}.WaitDelay = time.Duration(${v})" import "os/exec" "time" }
+        // of a Cmd CommandContext made, before it starts
+        pub fn SetCancel(self ∈ Cmd, f ∈ fn() (e ∈ Option(error)) calls 0..1) (Cmd) { host stmt "${self}.Cancel = ${f}" import "os/exec" }
         // why the command's program was not found, none where it was
         pub fn Err(self ∈ Cmd) (Option(error)) pure { host expr "${self}.Err" import "os/exec" }
         // the process, none before Start, and what it came to, none before Wait
@@ -89,6 +91,9 @@ module go/os/exec {
         pub fn SystemTime(self ∈ ExitError) (-2^63..2^63-1) pure { host expr "int64(${self}.SystemTime())" import "os/exec" }
         pub fn UserTime(self ∈ ExitError) (-2^63..2^63-1) pure { host expr "int64(${self}.UserTime())" import "os/exec" }
         pub fn String(self ∈ ExitError) (bytestring) pure { host expr "${self}.String()" import "os/exec" }
+        // the platform's own record of how it ended and of what it used (os.oro's ProcessState)
+        pub fn Sys(self ∈ ExitError) (go.Value) pure { host expr "${self}.Sys()" import "os/exec" }
+        pub fn SysUsage(self ∈ ExitError) (go.Value) pure { host expr "${self}.SysUsage()" import "os/exec" }
         // what Output kept of its standard error, where nothing else was given it
         pub fn Stderr(self ∈ ExitError) (Array(0..255)) pure { host expr "${self}.Stderr" import "os/exec" }
         pub fn new(stderr ∈ Array(0..255)) (ExitError) pure { host expr "(&exec.ExitError{Stderr: ${stderr}})" import "os/exec" }

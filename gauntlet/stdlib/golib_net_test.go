@@ -39,10 +39,12 @@ func exempting(m map[string]string, why, module, names string) {
 
 func init() {
 	handDeclared = append(handDeclared, handEntry{host: "go", dir: "targets/go", generated: "context.oro",
-		modules: []string{"go/context", "go/context/CancelFunc", "go/context/CancelCauseFunc"}, partial: true,
+		modules: []string{"go/context", "go/context/CancelFunc", "go/context/CancelCauseFunc", "go/context/StopFunc"}, partial: true,
 		exempt: map[string]string{
 			"go/context.WithValue":       "a function over Go's `any`, which the survey does not generate",
 			"go/context/CancelFunc":      "a host's function value and its application, f(), which is no name of the package's",
+			"go/context.AfterFunc":       keptFunc,
+			"go/context/StopFunc":        "a host's function value and its application, stop(), which is no name of the package's",
 			"go/context/CancelCauseFunc": "a host's function value and its application, f(cause), which is no name of the package's",
 		},
 		ifaces: []string{"go/context/Context"}})
@@ -87,16 +89,20 @@ func init() {
 		"go/sync/Locker":    "an interface of two methods with no result, where the interfaces' check plants a result dropped: Go compiles both templates below",
 		"go/sync/Map.Range": duringCall,
 	}
+	exempting(n, keptFunc, "go/sync", "OnceFunc OnceValue")
+	exempting(n, keptFunc, "go/sync/WaitGroup", "Go")
 	exempting(n, zeroOf, "go/sync", "NewMap NewOnce NewPool NewMutex NewRWMutex NewWaitGroup")
 	exempting(n, overAny, "go/sync/Map", "Load Store LoadOrStore LoadAndDelete Delete Swap CompareAndSwap CompareAndDelete")
 	handDeclared = append(handDeclared, handEntry{host: "go", dir: "targets/go", generated: "sync.oro",
 		modules: strings.Fields("go/sync go/sync/Map go/sync/Mutex go/sync/RWMutex go/sync/WaitGroup go/sync/Cond go/sync/Once go/sync/Pool go/sync/Locker"),
 		partial: true, exempt: n})
 
-	n = map[string]string{"go/sync/atomic/Value": overAny}
-	exempting(n, zeroOf, "go/sync/atomic", "NewBool NewInt32 NewInt64 NewUint32 NewUint64 NewValue")
+	n = map[string]string{"go/sync/atomic/Value": overAny, "go/sync/atomic/Uintptr": ofAnAddress, "go/sync/atomic/Pointer": ofAParameter}
+	exempting(n, zeroOf, "go/sync/atomic", "NewBool NewInt32 NewInt64 NewUint32 NewUint64 NewValue NewUintptr NewPointer")
+	exempting(n, "a cell with no type of its own, new(int32(v)), which the functions over a pointer are given", "go/sync/atomic", "NewInt32Addr NewInt64Addr NewUint32Addr NewUint64Addr NewUintptrAddr")
+	exempting(n, ofAnAddress, "go/sync/atomic", "AddUintptr AndUintptr CompareAndSwapUintptr LoadUintptr OrUintptr StoreUintptr SwapUintptr")
 	handDeclared = append(handDeclared, handEntry{host: "go", dir: "targets/go", generated: "sync/atomic.oro",
-		modules: strings.Fields("go/sync/atomic go/sync/atomic/Bool go/sync/atomic/Int32 go/sync/atomic/Int64 go/sync/atomic/Uint32 go/sync/atomic/Uint64 go/sync/atomic/Value"),
+		modules: strings.Fields("go/sync/atomic go/sync/atomic/Bool go/sync/atomic/Int32 go/sync/atomic/Int64 go/sync/atomic/Uint32 go/sync/atomic/Uint64 go/sync/atomic/Uintptr go/sync/atomic/Pointer go/sync/atomic/Value"),
 		partial: true, exempt: n})
 
 	n = map[string]string{
@@ -145,6 +151,7 @@ func init() {
 	n = map[string]string{
 		"go/runtime/debug.NoCrashOutput":   "SetCrashOutput of a nil file, which turns it off",
 		"go/runtime/debug.NewCrashOptions": "the struct of no field, its one value",
+		"go/runtime/debug.WriteHeapDump":   "a uintptr, which the survey does not generate: declared the integer it is, as os.File.Fd is",
 		"go/runtime/debug.NewGCStats":      "a GCStats with room for n quantiles, which the survey's literal of six fields does not say",
 	}
 	exempting(n, noValue, "go/runtime/debug", "PrintStack FreeOSMemory")
@@ -160,16 +167,28 @@ func init() {
 		"go/runtime.NewMemStats": zeroOf,
 		"go/runtime.NoPC":        conversion,
 		"go/runtime.KeepAlive":   overAny,
+		"go/runtime.AddCleanup":  keptFunc, "go/runtime.SetFinalizer": keptFunc,
+		"go/runtime/MemProfileRecord": ofACopy, "go/runtime/BlockProfileRecord": ofACopy, "go/runtime/StackRecord": ofACopy,
+		"go/runtime.NoFinalizer":          "SetFinalizer of a nil function, which takes the last one away",
+		"go/runtime/Pinner.Pin":           overAny,
+		"go/runtime.NoMemProfileRecord":   zeroOf,
+		"go/runtime.NoBlockProfileRecord": zeroOf,
+		"go/runtime.NoStackRecord":        zeroOf,
+		"go/runtime.NewPinner":            zeroOf,
+		"go/runtime.MemProfileRate":       "a package VARIABLE; the survey generates functions, methods and constants",
+		"go/runtime.SetMemProfileRate":    "a package VARIABLE written; the survey generates functions, methods and constants",
 	}
 	const ofAddresses = "a function of an address, Go's uintptr, which the survey does not generate"
-	exempting(n, noValue, "go/runtime", "GC SetDefaultGOMAXPROCS Gosched LockOSThread UnlockOSThread Goexit Breakpoint")
+	exempting(n, noValue, "go/runtime", "StopTrace GC SetDefaultGOMAXPROCS Gosched LockOSThread UnlockOSThread Goexit Breakpoint")
 	exempting(n, ofAddresses, "go/runtime", "Callers Caller CallersFrames FuncForPC")
 	exempting(n, ofAddresses, "go/runtime/Func", "Entry FileLine")
 	exempting(n, fieldRead, "go/runtime/Frame", "Function File Line PC Entry Func")
 	exempting(n, fieldRead, "go/runtime/MemStats", "Alloc TotalAlloc Sys Lookups Mallocs Frees HeapAlloc HeapSys HeapIdle HeapInuse HeapReleased HeapObjects StackInuse StackSys MSpanInuse MSpanSys MCacheInuse MCacheSys BuckHashSys GCSys OtherSys NextGC LastGC PauseTotalNs "+
 		"PauseNs PauseEnd NumGC NumForcedGC GCCPUFraction Size SizeMallocs SizeFrees")
 	handDeclared = append(handDeclared, handEntry{host: "go", dir: "targets/go", generated: "runtime.oro",
-		modules: strings.Fields("go/runtime go/runtime/Frames go/runtime/Frame go/runtime/Func go/runtime/MemStats"), partial: true, exempt: n})
+		modules: strings.Fields("go/runtime go/runtime/Frames go/runtime/Frame go/runtime/Func go/runtime/MemStats go/runtime/Cleanup go/runtime/Pinner " +
+			"go/runtime/PanicNilError go/runtime/TypeAssertionError"), partial: true, exempt: n,
+		ifaces: []string{"go/runtime/Error"}})
 
 	n = map[string]string{"go/runtime/metrics.NewSample": "a sample of a name alone, its value Go's zero: the survey's literal asks for the value"}
 	exempting(n, fieldRead, "go/runtime/metrics/Description", "Name Description Kind Cumulative")

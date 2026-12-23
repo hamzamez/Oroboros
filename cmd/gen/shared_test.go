@@ -171,3 +171,38 @@ export fn f(c ∈ Bool, d ∈ Bool) (Int) { middle(c) * 10 + middle(d) }
 		t.Errorf("with its ends left the program is to count them:\n%s", left)
 	}
 }
+
+// A COPY KEEPS WHAT A HOST PROMISED (the book's finding 349). Windows' save dialog says of a path, where it answers yes, that a zero is in it. The function that asks it is called twice and proven once, and its copies
+// were left without what is said of every element, a step of a proof that is done; but it promises nothing itself, so its caller had no zero, and TinyRetroPad was refused from 7a2792b3 on. Beside it the
+// same where the dialog answered no, which promises nothing.
+func TestACopyKeepsWhatAHostPromised(t *testing.T) {
+	src := func(answer string) map[string]string {
+		return map[string]string{"p.oro": `use windows/commdlg
+fn save_with(flags ∈ 0..2^32-1, file ∈ Array(0..255)) (Option(Array(0..255))) where len(file) == 260 {
+    var o := record { hwndOwner : 'none, lpstrFilter : array { ("All Files", "*.*") }, nFilterIndex : 0,
+        lpstrFile : file, lpstrInitialDir : 'none, lpstrTitle : 'none, Flags : flags,
+        nFileOffset : 0, nFileExtension : 0, lpstrDefExt : 'none, FlagsEx : 0 }
+    r = commdlg.GetSaveFileNameA(o)
+    if r ` + answer + ` 0 { 'some(o.lpstrFile) } else { 'none }
+}
+fn need(p ∈ Array(0..255)) (Int) where ∃ i ∈ 0..len(p) - 1 : p[i] == 0 { if len(p) > 0 { p[0] } else { 0 } }
+fn answered(path ∈ Array(0..255)) (Int) where len(path) == 260 { case save_with(1, path) { 'some(p) -> need(p); 'none -> 0 } }
+export fn main(a ∈ Array(0..255), c ∈ Array(0..255)) (Int) where len(a) == 260 && len(c) == 260 { answered(a) + answered(c) }
+`}
+	}
+	if _, err := surfaceGen(t, "windows", src("!=")); err != nil {
+		t.Errorf("the path the dialog chose has a zero, which it promises: %v", err)
+	}
+	const want = "need requires ∃ i ∈ 0..len(p) - 1 : p(i) == 0, which does not follow here"
+	if _, err := surfaceGen(t, "windows", src("==")); err == nil || !strings.Contains(err.Error(), want) {
+		t.Errorf("a dialog that chose none promises nothing: want %q, got %v", want, err)
+	}
+	if !planted.Due(t) {
+		return
+	}
+	eval.PlantCopyWithoutItsSteps = true
+	defer func() { eval.PlantCopyWithoutItsSteps = false }()
+	if _, err := surfaceGen(t, "windows", src("!=")); err == nil {
+		t.Error("eval.PlantCopyWithoutItsSteps: accepted still, so this test cannot see it")
+	}
+}

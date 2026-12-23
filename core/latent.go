@@ -32,12 +32,21 @@ func (e *Env) unknownFn(x *Term) bool {
 
 // runName opens a λ whose purity is asked: what it is given is asked of where it is given, so a call of its own parameter is as pure as
 // that (an effect-polymorphic arrow: the latent effect is the argument's).
-const runName = "#run"
+//
+// IT IS NO DEFINITION'S NAME. A windows build makes its entry one, `#run`, which this was too: refused, a program is compiled again on the same tables, and there a pair, `(fn (k) (k 1 "x"))`, was a call of the
+// entry, so a refusal was given for a table of pairs being "a computation" and not for its reason (the book's finding 349). PlantOpenedIsTheEntry.
+const runName = "#opened"
+
+// PlantOpenedIsTheEntry opens a λ at the entry's name, as before (TestABuildIsRefusedForItsReason).
+var PlantOpenedIsTheEntry bool
 
 func openRun(f *Term) *Term {
-	names := make([]*Term, len(f.Params))
+	names, n := make([]*Term, len(f.Params)), runName
+	if PlantOpenedIsTheEntry {
+		n = "#run"
+	}
 	for i := range names {
-		names[i] = Name(runName)
+		names[i] = Name(n)
 	}
 	return f.OpenWith(names)
 }

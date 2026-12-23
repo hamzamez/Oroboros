@@ -107,6 +107,7 @@ type ev struct {
 	arrowDom  map[string][]Val    // of each function that is a symbol here, what elemsDomain says
 	owesBody  bool                // and its body's claims are owed there, all of them (whole),
 	believed  bool                // and taken at a call of it
+	promises  bool                // where its `ensure` is all the call has of the proof (unneeded)
 	owning    bool                // a table's own elements are being stated (ownElements),
 	saidElems map[ir.V]bool       // and these tables' are, at the head
 	assuming  bool                // a formula being made is assumed, not owed (elems: logic.go)
@@ -1949,12 +1950,12 @@ func (e *ev) apply(f Val, as []Val) Val {
 		if e.depth > 5000 { // said by what is applied again and again, as written
 			e.refuse("staging does not end: the depth limit, applying %s", e.nameOf(f))
 		}
-		believed := e.believed
+		believed, promises := e.believed, e.promises
 		if f.given && !PlantArgumentBelieved { // a call's own function, whose claims are the call's
-			e.believed = false
-			defer func() { e.believed = believed }()
+			e.believed, e.promises = false, false
+			defer func() { e.believed, e.promises = believed, promises }()
 		}
-		now := e.believed
+		now, nowPromises := e.believed, e.promises
 		if f.domT != nil && e.logic == nil && !believed {
 			e.owesElements(f.domOf, f.domParam, f.domT, as)
 		}
@@ -1978,7 +1979,8 @@ func (e *ev) apply(f Val, as []Val) Val {
 		}
 		var v Val
 		if f.def != "" && f.def != e.entryOf {
-			whole := e.logic == nil && (e.prog.takesFunction(f.def) && e.prog.whole(f.def) || e.prog.shared(f.def))
+			promised := e.logic == nil && e.prog.takesFunction(f.def) && e.prog.whole(f.def)
+			whole := promised || e.logic == nil && e.prog.shared(f.def)
 			as := as
 			if whole && !PlantClaimsTableRun {
 				as = e.ownRules(given, as)
@@ -1988,12 +1990,12 @@ func (e *ev) apply(f Val, as []Val) Val {
 				v = k
 			} else {
 				if whole && !e.takes() {
-					e.believed = true
+					e.believed, e.promises = true, promised
 				}
 				ends := e.copyOf(f.def, as)
 				v = e.blockOf(f.def, as, func() Val { return e.eval(f.lam.Body, &env{as, f.env}) })
 				ends()
-				e.believed = now
+				e.believed, e.promises = now, nowPromises
 			}
 			e.defs--
 		} else {

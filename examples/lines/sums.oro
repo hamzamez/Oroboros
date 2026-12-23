@@ -1,0 +1,72 @@
+// sums [-most] < FILE: A LEDGER ADDED UP BY ITS FIRST WORD, each line of standard input KEY AMOUNT, the keys written in the alphabet's order, or the largest sum first.
+//
+//   rent 700                 coffee  9
+//   coffee 4                 rent    700
+//   coffee 5
+//
+// WHAT IT IS. A map from keys to sums, a fold of the lines, and its keys put in an order, since a map has none: `slices.Sorted(maps.Keys(m))` as a Go programmer writes it, a sequence of
+// the keys given to what sorts one (targets/go/iter.oro). By the largest sum the order is a comparison that reads the map, two equal sums in the alphabet's.
+//
+// THE LIMITS ARE STATED: 2^16 keys, an amount of at most 10^12 either way, and 2^20 lines, so a sum is below 2^60 and no addition leaves the word. A line that is not
+// KEY AMOUNT is said with its number, on standard error, and nothing is written: a ledger with a hole is no ledger.
+//
+// A PROGRAM THAT NEEDED A TYPE (golib3-misc-2026-12-23): iter's Seq.
+use go
+use go/bufio
+use go/bufio/Scanner
+use go/flag
+use go/fmt
+use go/maps
+use go/os as gos
+use go/slices
+use go/strconv
+use go/strings
+use result
+
+most_keys = 2^16
+most_lines = 2^20
+most_amount = 10^12
+
+fn fail(what) { ignore(fmt.Fprintln(gos.Stderr(), "sums:", what)); 1 }
+
+fn at(m, k) { case m[k] { 'some(x) -> x; 'none -> 0 } }
+
+fn write(m, largest) {
+    ks = if largest {
+        slices.SortedFunc(String)(maps.KeysSeq(String, Int)(m), fn(a, b) {
+            (x, y) = (at(m, a), at(m, b))
+            if x > y { -1 } else if x < y { 1 } else { strings.Compare(a, b) }
+        })
+    } else { slices.Sorted(String)(maps.KeysSeq(String, Int)(m)) }
+    loop i = 0 { i < len(ks) -> { ignore(fmt.Printf("%s\t%d\n", ks[i], at(m, ks[i]))); again(i + 1) }; else -> 0 }
+}
+
+// the map, which nobody writes after, and the number of the first line that is wrong, 0 where none is
+fn added(in) {
+    var m := map(most_keys)
+    wrong = loop n = 0 {
+        n == most_lines -> n
+        !Scanner.Scan(in) -> 0
+        else -> {
+            words = strings.Fields(Scanner.Text(in))
+            (x, e) = strconv.Atoi(if len(words) == 2 { words[1] } else { "" })
+            good = case e { result.'ok(u) -> -most_amount <= x && x <= most_amount; result.'err(f) -> { ignore(f); false } }
+            if good && len(words) == 2 && len(m) < most_keys {
+                k = go.text(words[0])
+                m[k] := at(m, k) + x
+                again(n + 1)
+            } else { n + 1 }
+        }
+    }
+    (m, wrong)
+}
+
+export fn main() {
+    p = flag.Bool("most", false, "the largest sum first")
+    flag.Parse()
+    in = bufio.NewScanner(gos.Stdin())
+    (m, wrong) = added(in)
+    gos.Exit(if wrong != 0 { fail(fmt.Sprintf("line %d is not KEY AMOUNT", wrong)) } else {
+        case Scanner.Err(in) { result.'err(e) -> fail(e); result.'ok(u) -> write(m, flag.BoolValue(p)) }
+    })
+}

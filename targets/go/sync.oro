@@ -28,8 +28,8 @@
 //
 // NONE IS PURE: each reads or writes what another goroutine may write.
 //
-// WHAT IS NOT DECLARED: OnceValues, whose function answers two values, where a callback's claim has one result; and OnceValue's type parameter, which is Go's `any` here, since
-// a callback whose result is a type parameter's is given to Go with none.
+// ONCEVALUES is ONCEVALUE at two values, a result and its error most often, and at two sets the program names, `sync.OnceValues(Int, go.bytestring)(f)`, its answer
+// read by `OnceValuesFn.call` at the same two. ONCEVALUE is at Go's `any`, a value go.as takes back to its set.
 module go/sync {
     use result
     pub set Map = host "*sync.Map"
@@ -44,6 +44,7 @@ module go/sync {
     // the functions OnceFunc and OnceValue answer
     pub set OnceFn = host "func()"
     pub set OnceValueFn = host "func() any"
+    pub set OnceValuesFn(A, B) = host "func() (${A}, ${B})"
     axiom Mutex ⊆ Shared
     axiom RWMutex ⊆ Shared
     axiom WaitGroup ⊆ Shared
@@ -64,7 +65,10 @@ module go/sync {
     pub fn OnceFunc(f ∈ fn() () calls 0..1) (OnceFn) { host expr "sync.OnceFunc(${f})" import "sync" }
     pub fn OnceValue(f ∈ fn() (v ∈ go.Value) calls 0..1) (OnceValueFn) { host expr "sync.OnceValue[any](${f})" import "sync" }
 
+    pub fn OnceValues(A ⊆ Any, B ⊆ Any) { fn(f ∈ fn() (a ∈ A, b ∈ B) calls 0..1) (OnceValuesFn(A, B)) { host expr "sync.OnceValues(${f})" import "sync" } }
+
     module OnceFn { pub fn call(self ∈ OnceFn) (OnceFn) { host stmt "${self}()" } }
+    module OnceValuesFn { pub fn call(A ⊆ Any, B ⊆ Any) { fn(self ∈ OnceValuesFn(A, B)) (A × B) { host expr "${self}()" } } }
     module OnceValueFn { pub fn call(self ∈ OnceValueFn) (go.Value) { host expr "${self}()" } }
 
     module Map {

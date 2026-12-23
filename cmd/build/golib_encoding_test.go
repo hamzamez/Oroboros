@@ -131,6 +131,13 @@ func TestSlicesMapsAndCmpAreGos(t *testing.T) {
 		n += 10 * v
 	}
 	p(n)
+	p(slices.Clip(slices.AppendSeq(slices.Grow([]int{3, 1}, 100), slices.Values(x))))
+	p(slices.Collect(slices.Values(x)))
+	p(strings.Join(slices.Sorted(slices.Values(w)), " "), strings.Join(slices.Sorted(maps.Keys(c)), " "))
+	p(slices.SortedFunc(slices.Values(x), dec))
+	p(slices.SortedStableFunc(slices.Values(x), func(a, b int) int { return dec(a%3, b%3) }))
+	p(slices.Sorted(maps.Values(c)))
+	p(maps.Equal(c, maps.Collect(maps.All(c))), len(maps.Collect(slices.All(x))))
 	sameLines(t, got, o.String())
 }
 

@@ -1,0 +1,120 @@
+// sitemap SINCE FILE: the pages of a site's map (sitemaps.org's XML) changed on the day SINCE or after it, as a map of their own on standard output, each with its
+// address, its day and its priority. Status 0 where the map was read to its end, 1 where it could not be opened or is no such XML, after what came before.
+//
+// A PROGRAM THAT NEEDS A PACKAGE: Go's encoding/xml, both of its halves (targets/go/encoding/xml.oro). The map is read element by element, however large it is, and each
+// element of a page that is wanted is read whole at the type the program says, `out go.bytestring` and `out F64`, which is where the decoder's own checks are; the
+// new map is written by the encoder, which matches the tags and escapes the text.
+//
+// A DAY is its first ten letters, 2026-12-23, and the order of the days is the order of the texts, the digits being most significant first (ISO 8601, W3C's profile). A
+// page that states no day is none that changed. A page with no priority has the one the standard gives it, 0.5.
+use go
+use go/os as gos
+use go/os/File
+use go/encoding/xml
+use go/encoding/xml/Decoder
+use go/encoding/xml/Encoder
+use go/encoding/xml/StartElement as Start
+use go/encoding/xml/Name
+use go/encoding/xml/Attr
+use go/strconv
+use go/strings
+use go/errors
+use go/io
+use go/fmt
+use result
+
+space = "http://www.sitemaps.org/schemas/sitemap/0.9"
+
+fn say(what) { ignore(fmt.Fprintln(gos.Stderr(), "sitemap:", what)) }
+
+fn no_attributes() (Array(xml.Attr)) { array { } }
+
+fn tag(n) { Start.new(no_attributes(), Name.new(n, "")) }
+
+// what stands under one <url>, read up to its end: the address, the day, the priority, and the failure if there was one
+fn page(d) (go.bytestring × go.bytestring × F64 × Option(error)) {
+    loop i = 0, loc = "", day = "", most = 0.5 {
+        i >= 2^30 -> (loc, day, most, 'some(errors.New("a page of too many parts")))
+        else -> case Decoder.Token(d) {
+            result.'err(e) -> (loc, day, most, 'some(e))
+            result.'ok(t) -> case go.as(xml.Token, xml.StartElement)(t) {
+                'some(s) -> {
+                    n = Name.Local(Start.Name(s))
+                    if go.`==`(n, "loc") {
+                        (x, r) = Decoder.DecodeElement(d, out go.bytestring, s)
+                        case r { result.'ok(_) -> again(i + 1, x, day, most); result.'err(e) -> (loc, day, most, 'some(e)) }
+                    } else if go.`==`(n, "lastmod") {
+                        (x, r) = Decoder.DecodeElement(d, out go.bytestring, s)
+                        case r { result.'ok(_) -> again(i + 1, loc, x, most); result.'err(e) -> (loc, day, most, 'some(e)) }
+                    } else if go.`==`(n, "priority") {
+                        (x, r) = Decoder.DecodeElement(d, out F64, s)
+                        case r { result.'ok(_) -> again(i + 1, loc, day, x); result.'err(e) -> (loc, day, most, 'some(e)) }
+                    } else {
+                        case Decoder.Skip(d) { result.'ok(_) -> again(i + 1, loc, day, most); result.'err(e) -> (loc, day, most, 'some(e)) }
+                    }
+                }
+                'none -> case go.as(xml.Token, xml.EndElement)(t) {
+                    'some(x) -> { ignore(x); (loc, day, most, 'none) }
+                    'none -> again(i + 1, loc, day, most)
+                }
+            }
+        }
+    }
+}
+
+fn element(e, n, v) { ignore(Encoder.EncodeElement(e, v, tag(n))) }
+
+// the pages of d changed since then, written to e; what broke it off
+fn pages(d, e, since) (Option(error)) {
+    loop n = 0 {
+        n > 50000 -> 'some(errors.New("a map has 50,000 pages at most"))
+        else -> case Decoder.Token(d) {
+            result.'err(x) -> if errors.Is(x, io.EOF()) { 'none } else { 'some(x) }
+            result.'ok(t) -> case go.as(xml.Token, xml.StartElement)(t) {
+                'some(s) -> if go.`==`(Name.Local(Start.Name(s)), "url") {
+                    (loc, day, most, wrong) = page(d)
+                    case wrong {
+                        'some(x) -> 'some(x)
+                        'none -> {
+                            if !go.`==`(day, "") && !go.`s<`(day, since) {
+                                u = tag("url")
+                                ignore(Encoder.EncodeToken(e, u))
+                                element(e, "loc", strings.TrimSpace(loc))
+                                element(e, "lastmod", day)
+                                element(e, "priority", most)
+                                ignore(Encoder.EncodeToken(e, Start.End(u)))
+                            } else { () }
+                            again(n + 1)
+                        }
+                    }
+                } else { again(n) }
+                'none -> again(n)
+            }
+        }
+    }
+}
+
+export fn main() {
+    av = gos.Args()
+    gos.Exit(if len(av) != 3 { ignore(fmt.Fprintln(gos.Stderr(), "usage: sitemap SINCE FILE")); 2 } else {
+        case gos.Open(av[2]) {
+            result.'err(x) -> { say(x); 1 }
+            result.'ok(f) -> {
+                ignore(fmt.Fprint(gos.Stdout(), xml.Header()))
+                e = xml.NewEncoder(gos.Stdout())
+                ignore(Encoder.Indent(e, "", "  "))
+                top = Start.new(array { Attr.new(Name.new("xmlns", ""), space) }, Name.new("urlset", ""))
+                ignore(Encoder.EncodeToken(e, top))
+                wrong = pages(xml.NewDecoder(f), e, av[1])
+                ignore(File.Close(f))
+                ignore(Encoder.EncodeToken(e, Start.End(top)))
+                ended = Encoder.Close(e)
+                ignore(fmt.Fprintln(gos.Stdout()))
+                case wrong {
+                    'some(x) -> { ignore(ended); say(x); 1 }
+                    'none -> case ended { result.'err(x) -> { say(x); 1 }; result.'ok(_) -> 0 }
+                }
+            }
+        }
+    })
+}

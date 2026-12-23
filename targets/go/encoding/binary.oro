@@ -22,7 +22,7 @@
 //   - Uvarint's count is a THREE-WAY SUM ENCODED IN A SIGN: n > 0 bytes read,
 //     n = 0 the buffer ended first, n < 0 an overflow after −n bytes. Its honest
 //     type is a variant; declared here as the integer range it is, [−11, 10].
-//   - Append, Encode and Decode of the reflective half. Read, Write and Size take a
+//   - Read, Write, Size, Append, Encode and Decode take a
 //     Go value and read its TYPE, so one enters at a stated one (ADR 0190 item 4):
 //     an integer by `go.as_int32` and its kin, a table by `go.bytes`. An `int` has no
 //     size, and Write answers the error Go does.
@@ -106,6 +106,13 @@ module go/encoding/binary {
     }
     pub fn Read(r ∈ `go/io`.Reader, order ∈ ByteOrder, data ∈ go.Value inout) (result.Result((), error)) {
         host expr "binary.Read(${r}, ${order}, ${data})" import "encoding/binary"
+    }
+    // Write to a table and Read from one, a value of a fixed size: Encode and Decode answer how many bytes it is, an error where buf has fewer. Where the value has no fixed size
+    // Append's buffer is left empty
+    pub fn Append(buf ∈ Array(0..255) inout, order ∈ ByteOrder, data ∈ go.Value) (buf' ∈ Array(0..255), r ∈ result.Result((), error)) { host expr "binary.Append(${buf}, ${order}, ${data})" import "encoding/binary" }
+    pub fn Encode(buf ∈ Array(0..255) inout, order ∈ ByteOrder, data ∈ go.Value) (n ∈ 0..2^63-1, r ∈ result.Result((), error)) { host expr "binary.Encode(${buf}, ${order}, ${data})" import "encoding/binary" }
+    pub fn Decode(buf ∈ Array(0..255), order ∈ ByteOrder, data ∈ go.Value inout) (result.Result(0..2^63-1, error)) ensure buf' == buf && buf' ↦ _ {
+        host expr "binary.Decode(${buf}, ${order}, ${data})" import "encoding/binary"
     }
     pub fn Size(v ∈ go.Value) (-1..2^63-1) pure { host expr "binary.Size(${v})" import "encoding/binary" }
 

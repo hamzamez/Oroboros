@@ -63,11 +63,17 @@ func internalNames() map[string]string {
 		manifestSlices()
 		imp := importer.ForCompiler(token.NewFileSet(), "source", nil)
 		for k, def := range manifestType {
+			i := strings.LastIndex(k, ".")
+			pkg, name := strings.TrimPrefix(k[:i], "go/"), k[i+1:]
+			// AN INSTANCE OF A TYPE THE PACKAGE KEEPS, `type Marshalers = typedArshalers[jsontext.Encoder]` in json/v2, is named by its alias as well, and the manifest's line says what it is
+			// (golib-data-2026-12-23)
+			if is, ok := strings.CutPrefix(def, "= "); ok && keptInstance.MatchString(is) {
+				internalAliases[goName(pkg)+"."+name] = is
+				continue
+			}
 			if !regexp.MustCompile(`^= \w+\.\w+$`).MatchString(def) {
 				continue
 			}
-			i := strings.LastIndex(k, ".")
-			pkg, name := strings.TrimPrefix(k[:i], "go/"), k[i+1:]
 			if is, ok := internalAlias(imp, pkg, name); ok {
 				internalAliases[goName(pkg)+"."+name] = is
 			}
@@ -75,6 +81,9 @@ func internalNames() map[string]string {
 	})
 	return internalAliases
 }
+
+// keptInstance is an instance of an unexported type, as the manifest writes it inside its package.
+var keptInstance = regexp.MustCompile(`^[a-z]\w*\[[\w.]+\]$`)
 
 var goTypeName = regexp.MustCompile(`\b[a-z]\w*\.[A-Z]\w*`)
 

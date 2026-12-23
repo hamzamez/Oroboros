@@ -1530,12 +1530,16 @@ var handDeclared = []handEntry{
 	// A DECLARATION OVER SETS (spec/typevalues.md, ADR 0063): AsType is generic,
 	// and the survey declares no static parameters.
 	{"go", "targets/go", "errors.oro", []string{"go/errors"}, nil, true, map[string]string{
+		"go/errors.As":     "over Go's `any`, which the survey does not generate",
 		"go/errors.AsType": "generic, AsType[E error]: the survey declares no static parameters (spec/typevalues.md §4)",
 	}, nil, nil},
 	{"go", "targets/go", "encoding/binary.oro", []string{"go/encoding/binary"}, binaryMistakes, false, map[string]string{
 		"go/encoding/binary.Read":         "a function over Go's `any`, which the survey does not generate",
 		"go/encoding/binary.Write":        "a function over Go's `any`, which the survey does not generate",
 		"go/encoding/binary.Size":         "a function over Go's `any`, which the survey does not generate",
+		"go/encoding/binary.Append":       "a function over Go's `any`, which the survey does not generate",
+		"go/encoding/binary.Encode":       "a function over Go's `any`, which the survey does not generate",
+		"go/encoding/binary.Decode":       "a function over Go's `any`, which the survey does not generate",
 		"go/encoding/binary.BigEndian":    "a package VARIABLE; the survey generates functions, methods and constants",
 		"go/encoding/binary.LittleEndian": "a package VARIABLE; the survey generates functions, methods and constants",
 		"go/encoding/binary.NativeEndian": "a package VARIABLE; the survey generates functions, methods and constants",
@@ -1767,7 +1771,8 @@ var handDeclared = []handEntry{
 			"the key as a value of an interface, its methods the named type's, which the survey generates over the table", "go/crypto/ed25519/Public", "go/crypto/ed25519/Private"), nil, nil},
 	{"go", "targets/go", "archive/zip.oro", []string{"go/archive/zip", "go/archive/zip/Writer", "go/archive/zip/Reader", "go/archive/zip/ReadCloser", "go/archive/zip/File", "go/archive/zip/FileHeader"}, nil, true,
 		writesOf(fieldsOf(map[string]string{
-			"go/archive/zip.FileHeaderOf": "a header of two of its fields, &zip.FileHeader{Name, Method}: the struct's literal; the survey generates it at all of them",
+			"go/archive/zip.DecompressorOf": "Go's conversion of a function to a named type, which the survey does not generate",
+			"go/archive/zip.FileHeaderOf":   "a header of two of its fields, &zip.FileHeader{Name, Method}: the struct's literal; the survey generates it at all of them",
 		}, "go/archive/zip/Reader.Comment File", "go/archive/zip/ReadCloser.Comment File", "go/archive/zip/File.Name Comment Method Modified CRC32 CompressedSize64 UncompressedSize64 FileHeader",
 			"go/archive/zip/FileHeader.Name Comment NonUTF8 Method Flags CreatorVersion ReaderVersion Modified CRC32 CompressedSize64 UncompressedSize64 ExternalAttrs Extra"),
 			"go/archive/zip/FileHeader.Name Comment NonUTF8 Method Flags CreatorVersion ReaderVersion Modified CRC32 CompressedSize64 UncompressedSize64 ExternalAttrs"), nil, nil},
@@ -3186,6 +3191,9 @@ func goToHandIn(base, t string) string {
 	}
 	if name != "" && name[0] >= 'A' && name[0] <= 'Z' && !strings.ContainsAny(name, ".[]*(") {
 		return star + base + "." + name
+	}
+	if keptInstance.MatchString(name) {
+		return t // read of the hand file's name of it by internalAs
 	}
 	return goToHand(t)
 }

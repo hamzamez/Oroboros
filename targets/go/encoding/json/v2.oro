@@ -12,10 +12,15 @@
 // A VALUE ENTERS as Go's `any`, at a type the program says: go.ints, go.strings, go.bytes, go.make_fields (go.oro). UnmarshalRead and
 // its kin write a place, `out go.Value`, or one of a type.
 //
+// MARSHALERS are a list of partial functions, tried in order before a type's own, each answering ErrUnsupported (errors) where it is not defined, so JOIN is the concatenation, its
+// unit the empty join, and the first that is defined wins. Go's are given at a type; here at `any`, where the value comes as a pointer to it, a url.URL as itself and a time.Time as a
+// pointer no set names, so a function asks by an interface: go.as(go.Value, fmt.Stringer)(v). An UNMARSHALER writes the place it is given, by a method of it: go.as(go.Value,
+// encoding.BinaryUnmarshaler)(v). They are kept, and called at each Marshal or Unmarshal they are an option of, from any goroutine, so they capture only what is `Shared` (ADR 0267).
+//
 // WHAT IS NOT DECLARED:
-//   - MarshalFunc, MarshalToFunc, UnmarshalFunc, UnmarshalFromFunc: a function of the program's that the host keeps in the
-//     Marshalers it answers; so JoinMarshalers, JoinUnmarshalers, WithMarshalers, WithUnmarshalers, Marshalers and Unmarshalers
-//     have nothing to be given;
+//   - MarshalFunc, a function that answers (bytes, error), a value or a failure, where a function given to a host answers one value: MarshalToFunc is the same with an Encoder;
+//   - the two others at a type T of the program's choice, since a set given to a declaration does not reach inside its function's own set: they are at T = any;
+//   - UnmarshalFunc, which may not answer ErrUnsupported, so at `any` it would have to write every place there is: UnmarshalFromFunc may;
 //   - MarshalerTo and UnmarshalerFrom of the program's own, methods the host calls on its value;
 //   - GetOption, whose `setter` is one of these functions itself, read by its address: a program's λ is another function;
 //   - SemanticError.GoType, reflect's.
@@ -24,6 +29,20 @@ module go/encoding/json/v2 {
     pub set SemanticError = host "*json.SemanticError"
     pub set MarshalerTo = host "json.MarshalerTo"
     pub set UnmarshalerFrom = host "json.UnmarshalerFrom"
+
+    pub set Marshalers = host "*json.Marshalers"
+    pub set Unmarshalers = host "*json.Unmarshalers"
+
+    // lists that are made once and never written
+    axiom Marshalers ⊆ Shared
+    axiom Unmarshalers ⊆ Shared
+
+    pub fn MarshalToFunc(f ∈ fn(enc ∈ `go/encoding/json/jsontext`.Encoder, v ∈ go.Value) (r ∈ Option(error))) (Marshalers) { host expr "json.MarshalToFunc[any](${f})" import "encoding/json/v2" }
+    pub fn UnmarshalFromFunc(f ∈ fn(dec ∈ `go/encoding/json/jsontext`.Decoder, v ∈ go.Value) (r ∈ Option(error))) (Unmarshalers) { host expr "json.UnmarshalFromFunc[any](${f})" import "encoding/json/v2" }
+    pub fn JoinMarshalers(ms ∈ Array(Marshalers)) (Marshalers) variadic ensure ms' == ms && ms' ↦ _ { host expr "json.JoinMarshalers(${ms}...)" import "encoding/json/v2" }
+    pub fn JoinUnmarshalers(us ∈ Array(Unmarshalers)) (Unmarshalers) variadic ensure us' == us && us' ↦ _ { host expr "json.JoinUnmarshalers(${us}...)" import "encoding/json/v2" }
+    pub fn WithMarshalers(v ∈ Marshalers) (`go/encoding/json/jsontext`.Options) pure { host expr "json.WithMarshalers(${v})" import "encoding/json/v2" }
+    pub fn WithUnmarshalers(v ∈ Unmarshalers) (`go/encoding/json/jsontext`.Options) pure { host expr "json.WithUnmarshalers(${v})" import "encoding/json/v2" }
 
     pub fn ErrUnknownName() (error) pure { host expr "json.ErrUnknownName" import "encoding/json/v2" }
     pub fn Marshal(in ∈ go.Value, opts ∈ Array(`go/encoding/json/jsontext`.Options)) (b ∈ result.Result(Array(0..255), error)) variadic ensure opts' == opts && opts' ↦ _ && b ↦ _ {

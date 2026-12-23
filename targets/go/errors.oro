@@ -25,13 +25,7 @@
 // option, so the zero never reaches the program. The flag, not E's nil, is the
 // truth: err.(E) holds of a typed nil inside a non-nil interface, and AsType then
 // returns (nil, true).
-//
-// WHAT IS NOT DECLARED, named rather than hidden:
-//   - As(err, target any) bool: AsType is the same search with no cell; As's target
-//     is a pointer the host writes, a cell, and waits for a program that holds one.
-//   - Join(errs ...error) error: a variadic over error whose result is nil when every
-//     argument is; no program calls it yet.
-//   - ErrUnsupported: a package variable no program compares against yet.
+// Every exported name of the package is declared.
 module go/errors {
     pub fn New(text ∈ bytestring) (error) { host expr "errors.New(${text})" import "errors" }
     pub fn Is(err ∈ error, target ∈ error) (Bool) {
@@ -44,6 +38,9 @@ module go/errors {
     pub fn Join(errs ∈ Array(error)) (Option(error)) pure variadic { host expr "errors.Join(${errs}...)" import "errors" }
     // A package VARIABLE, the error of an operation a host does not support.
     pub fn ErrUnsupported() (error) pure { host expr "errors.ErrUnsupported" import "errors" }
+    // AsType into a cell. "As panics if target is not a non-nil pointer to either a type that implements error, or to any interface type": the cell's set is one of those, which no
+    // `where` says, and AsType's does
+    pub fn As(err ∈ error, target ∈ go.Value inout) (Bool) { host expr "errors.As(${err}, ${target})" import "errors" }
     pub fn AsType(E ⊆ error) {
         fn(err ∈ error) (Option(E)) {
             host expr "errors.AsType[${E}](${err})" import "errors" comma_ok

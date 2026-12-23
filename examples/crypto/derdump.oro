@@ -1,0 +1,154 @@
+// derdump FILE: the values of a DER file, a certificate or a key, one to a line: where it begins, its header's bytes and its contents', and what it is, two spaces further in for
+// each value it is in. FILE is DER, or PEM, whose blocks are shown one after another. Status 1 where the bytes are no DER, after what came before.
+//
+// A PROGRAM THAT NEEDS A PACKAGE: Go's encoding/asn1 (targets/go/encoding/asn1.oro). A value is a tree, written tag, length, contents, and Unmarshal into a RawValue takes the
+// first of a run apart once: what it is, and the bytes under it, a run again where it is made of others. The tree is walked with no recursion: each value's end is kept by its
+// depth, and where a run ends the walk is one depth up. An integer is of any size, a serial number being 20 bytes.
+use go
+use go/os as gos
+use go/bufio
+use go/bufio/Writer
+use go/encoding/asn1
+use go/encoding/asn1/RawValue as Raw
+use go/encoding/asn1/BitString
+use go/encoding/asn1/ObjectIdentifier as OID
+use go/encoding/asn1/Enumerated
+use go/encoding/hex
+use go/encoding/pem
+use go/encoding/pem/Block
+use go/time
+use go/time/Time
+use go/strings
+use go/strconv
+use go/errors
+use go/fmt
+use result
+
+deepest = 63
+most = 2^31 - 1
+
+// a tag's name, a class before the ones ASN.1 does not name
+fn named(class, tag) {
+    if class == asn1.ClassUniversal {
+        case {
+            tag == asn1.TagBoolean -> "BOOLEAN"
+            tag == asn1.TagInteger -> "INTEGER"
+            tag == asn1.TagBitString -> "BIT STRING"
+            tag == asn1.TagOctetString -> "OCTET STRING"
+            tag == asn1.TagNull -> "NULL"
+            tag == asn1.TagOID -> "OBJECT"
+            tag == asn1.TagEnum -> "ENUMERATED"
+            tag == asn1.TagUTF8String -> "UTF8STRING"
+            tag == asn1.TagSequence -> "SEQUENCE"
+            tag == asn1.TagSet -> "SET"
+            tag == asn1.TagNumericString -> "NUMERICSTRING"
+            tag == asn1.TagPrintableString -> "PRINTABLESTRING"
+            tag == asn1.TagT61String -> "T61STRING"
+            tag == asn1.TagIA5String -> "IA5STRING"
+            tag == asn1.TagUTCTime -> "UTCTIME"
+            tag == asn1.TagGeneralizedTime -> "GENERALIZEDTIME"
+            tag == asn1.TagGeneralString -> "GENERALSTRING"
+            tag == asn1.TagBMPString -> "BMPSTRING"
+            else -> fmt.Sprintf("[UNIVERSAL %d]", tag)
+        }
+    } else if class == asn1.ClassContextSpecific { fmt.Sprintf("[%d]", tag) } else if class == asn1.ClassApplication { fmt.Sprintf("[APPLICATION %d]", tag) } else {
+        fmt.Sprintf("[PRIVATE %d]", tag)
+    }
+}
+
+// what a value that is made of no others holds, b its bytes whole
+fn held(class, tag, b, contents) (result.Result(go.bytestring, error)) {
+    case {
+        class != asn1.ClassUniversal -> result.'ok(hex.EncodeToString(contents))
+        tag == asn1.TagNull -> result.'ok("")
+        tag == asn1.TagBoolean -> { (v, r) = asn1.Unmarshal(b, out Bool); try result.'ok(_) = r { result.'ok(fmt.Sprint(v)) } }
+        tag == asn1.TagInteger -> { (v, r) = asn1.Unmarshal(b, out big); try result.'ok(_) = r { result.'ok(fmt.Sprint(v)) } }
+        tag == asn1.TagEnum -> { (v, r) = asn1.Unmarshal(b, out asn1.Enumerated); try result.'ok(_) = r { result.'ok(strconv.Itoa(Enumerated.Int(v))) } }
+        tag == asn1.TagOID -> { (v, r) = asn1.Unmarshal(b, out asn1.ObjectIdentifier); try result.'ok(_) = r { result.'ok(OID.String(v)) } }
+        tag == asn1.TagBitString -> {
+            (v, r) = asn1.Unmarshal(b, out asn1.BitString)
+            try result.'ok(_) = r { result.'ok(fmt.Sprintf("%d bits %s", BitString.BitLength(v), hex.EncodeToString(BitString.Bytes(v)))) }
+        }
+        tag == asn1.TagUTCTime || tag == asn1.TagGeneralizedTime -> {
+            (v, r) = asn1.Unmarshal(b, out time.Time)
+            try result.'ok(_) = r { result.'ok(Time.Format(v, time.RFC3339())) }
+        }
+        tag == asn1.TagOctetString || tag == asn1.TagGeneralString -> result.'ok(hex.EncodeToString(contents))
+        else -> { (v, r) = asn1.Unmarshal(b, out go.Value); try result.'ok(_) = r { result.'ok(fmt.Sprintf("%q", v)) } }
+    }
+}
+
+// the values of b, written to out; what broke it off, and where
+fn dump(b ∈ Array(0..255), out) (Option(error) × 0..most) where len(b) <= most {
+    var ends := array { 0 : _ ∈ 0..deepest }
+    loop at = 0, depth = 0 {
+        at >= len(b) -> ('none, at)
+        depth > 0 && at >= ends[depth] -> again(at, depth - 1)
+        else -> {
+            over = ends[depth]
+            end = if depth > 0 && over <= len(b) { over } else { len(b) }
+            if at >= end { ('some(errors.New("a value past the end of the one it is in")), at) } else {
+                (v, r) = asn1.Unmarshal(b[at:end], out asn1.RawValue)
+                case r {
+                    result.'err(e) -> ('some(e), at)
+                    result.'ok(_) -> {
+                        whole = Raw.FullBytes(v)
+                        inner = Raw.Bytes(v)
+                        size = len(whole)
+                        head = size - len(inner)
+                        ignore(fmt.Fprintf(out, "%5d %d+%d %s%s", at, head, len(inner), strings.Repeat("  ", depth), named(Raw.Class(v), Raw.Tag(v))))
+                        if size == 0 || head <= 0 || size > end - at { ('some(errors.New("no value")), at) } else {
+                            on = at + size
+                            in = at + head
+                            if Raw.IsCompound(v) {
+                                ignore(fmt.Fprintln(out))
+                                if depth >= deepest { ('some(errors.New("values too deep")), at) } else { ends[depth + 1] := on; again(in, depth + 1) }
+                            } else {
+                                case held(Raw.Class(v), Raw.Tag(v), whole, inner) {
+                                    result.'err(e) -> { ignore(fmt.Fprintln(out)); ('some(e), at) }
+                                    result.'ok(s) -> { ignore(fmt.Fprintln(out, "", s)); again(on, depth) }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+// b's values, or those of each PEM block of it, and the status
+fn shown(b, out) {
+    fn one(d) {
+        (wrong, at) = if len(d) <= most { dump(d, out) } else { ('some(errors.New("more than 2 GB")), 0) }
+        case wrong { 'none -> 0; 'some(e) -> { ignore(Writer.Flush(out)); ignore(fmt.Fprintln(gos.Stderr(), "derdump: at", at, ":", e)); 1 } }
+    }
+    (p, rest) = pem.Decode(b)
+    case p {
+        'none -> one(b)
+        'some(first) -> loop p = first, rest = rest, status = 0 {
+            else -> {
+                ignore(fmt.Fprintln(out, Block.Type(p)))
+                s = one(Block.Bytes(p))
+                (q, left) = pem.Decode(rest)
+                now = if s > status { s } else { status }
+                case q { 'some(next) -> again(next, left, now); 'none -> now }
+            }
+        }
+    }
+}
+
+export fn main() {
+    av = gos.Args()
+    gos.Exit(if len(av) != 2 { ignore(fmt.Fprintln(gos.Stderr(), "usage: derdump FILE")); 2 } else {
+        case gos.ReadFile(av[1]) {
+            result.'err(e) -> { ignore(fmt.Fprintln(gos.Stderr(), "derdump:", e)); 1 }
+            result.'ok(b) -> {
+                out = bufio.NewWriter(gos.Stdout())
+                s = shown(b, out)
+                ignore(Writer.Flush(out))
+                s
+            }
+        }
+    })
+}

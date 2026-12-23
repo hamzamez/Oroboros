@@ -39,7 +39,6 @@
 //
 // WHAT IS NOT DECLARED:
 //   - a Marshaler or an Unmarshaler of the program's own: a method the host calls on a program's value, which it has no way to give;
-//   - Number.UnmarshalJSONFrom, which writes the number it is a method of: json/v2's UnmarshalDecode answers one, `out json.Number`;
 //   - UnsupportedTypeError.Type and the like, and UnmarshalFieldError.Field: reflect.Type's and reflect.StructField's.
 module go/encoding/json {
     use result
@@ -119,6 +118,8 @@ module go/encoding/json {
     }
     module Number {
         use result
+        // the next value of the stream into a cell; a Number is a text, so a write to the cell changes no other name of it
+        pub fn UnmarshalJSONFrom(self ∈ Number inout, dec ∈ `go/encoding/json/jsontext`.Decoder) (result.Result((), error)) { host expr "${self}.UnmarshalJSONFrom(${dec})" }
         pub fn String(self ∈ Number) (bytestring) pure { host expr "${self}.String()" import "encoding/json" }
         // "an error" where the literal is past the type's range, and the infinity then answered is not given
         pub fn Float64(self ∈ Number) (result.Result(F64, error)) pure { host expr "${self}.Float64()" import "encoding/json" }

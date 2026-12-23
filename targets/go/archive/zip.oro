@@ -31,8 +31,8 @@
 // SETOFFSET(n) says the archive begins n bytes into what is written, a program with an archive after it; Go panics where something was written already, a
 // condition on the Writer's state that no `where` says.
 //
-// WHAT IS NOT DECLARED: Compressor and Decompressor, functions the host keeps and calls at entries read or written later, and the five that
-// register one (callbacks-tier1-research.md); the header's deprecated fields (the DOS date and time, the 32-bit sizes).
+// WHAT IS NOT DECLARED: Compressor and the two that register one, a function that answers (io.WriteCloser, error), a value or a failure, where a function given to a host answers
+// one value; the header's deprecated fields (the DOS date and time, the 32-bit sizes).
 module go/archive/zip {
     use result
     pub set Writer = host "*zip.Writer"
@@ -40,6 +40,12 @@ module go/archive/zip {
     pub set ReadCloser = host "*zip.ReadCloser"
     pub set File = host "*zip.File"
     pub set FileHeader = host "*zip.FileHeader"
+    // A METHOD'S READER, the program's: a function the host keeps and calls at each entry opened later, on the opener's goroutine, so two calls may overlap: "must be safe to invoke
+    // from multiple goroutines simultaneously". It captures only what is `Shared` (ADR 0267).
+    pub set Decompressor = host "zip.Decompressor"
+    pub fn DecompressorOf(f ∈ fn(r ∈ `go/io`.Reader) (`go/io`.ReadCloser)) (Decompressor) { host expr "zip.Decompressor(${f})" import "archive/zip" }
+    // for every archive of the process, for one the method of a Reader; it panics where the method has one, as Store and Deflate have
+    pub fn RegisterDecompressor(method ∈ 0..2^16-1, dcomp ∈ Decompressor) () { host stmt "zip.RegisterDecompressor(uint16(${method}), ${dcomp})" import "archive/zip" }
     // the two methods Go has: the content as it is, and DEFLATE (compress/flate)
     pub Store ∈ set { 0 } = host "int(zip.Store)" import "archive/zip"
     pub Deflate ∈ set { 8 } = host "int(zip.Deflate)" import "archive/zip"
@@ -71,6 +77,8 @@ module go/archive/zip {
     }
     module Reader {
         use result
+        // for this archive, over the process's
+        pub fn RegisterDecompressor(self ∈ Reader, method ∈ 0..2^16-1, dcomp ∈ Decompressor) (Reader) { host stmt "${self}.RegisterDecompressor(uint16(${method}), ${dcomp})" }
         pub fn Open(self ∈ Reader, name ∈ bytestring) (result.Result(`go/io/fs`.File, error)) { host expr "${self}.Open(${name})" import "archive/zip" }
         // the field: the archive's comment
         pub fn Comment(self ∈ Reader) (bytestring) { host expr "${self}.Comment" import "archive/zip" }
@@ -79,6 +87,8 @@ module go/archive/zip {
     }
     module ReadCloser {
         use result
+        // for this archive, over the process's
+        pub fn RegisterDecompressor(self ∈ ReadCloser, method ∈ 0..2^16-1, dcomp ∈ Decompressor) (ReadCloser) { host stmt "${self}.RegisterDecompressor(uint16(${method}), ${dcomp})" }
         pub fn Comment(self ∈ ReadCloser) (bytestring) { host expr "${self}.Comment" import "archive/zip" }
         pub fn File(self ∈ ReadCloser) (Array(`go/archive/zip`.File)) { host expr "${self}.File" import "archive/zip" }
         pub fn Open(self ∈ ReadCloser, name ∈ bytestring) (result.Result(`go/io/fs`.File, error)) { host expr "${self}.Open(${name})" import "archive/zip" }

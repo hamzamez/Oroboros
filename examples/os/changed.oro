@@ -1,0 +1,127 @@
+// changed DIR STATE: what is new, gone or changed under DIR since the last time, a path to a line, `+`, `-` or `~` before it, and the state of now kept in STATE for the next. A
+// file is changed where its size or the time of its last write is another. Status 0 where nothing is, 1 where something is, 2 where DIR or STATE cannot be read or written, STATE then
+// as it was.
+//
+// A PROGRAM THAT NEEDS A PACKAGE: Go's encoding/gob (targets/go/encoding/gob.oro). STATE is a stream of four values: the format's name, the paths, their sizes, their times, a
+// column each, since a table of the program's records is no Go type and three tables of basic values are.
+//
+// THE ALGEBRA. A state is a finite function from paths to stamps, written as its graph in the paths' order, and the difference of two is one merge of them: a path of the first
+// alone is gone, of the second alone is new, and of both compared by its stamp. The order is the walk's: WalkDir gives a directory's names in the order of their bytes, so paths in
+// the order of their WORDS of names, which is the bytes' order once `/` is below every byte a name may have, 0.
+use go
+use go/os as gos
+use go/os/File
+use go/io
+use go/io/fs/DirEntry as Node
+use go/io/fs/FileInfo as Info
+use go/io/fs/FileMode as Mode
+use go/path/filepath
+use go/encoding/gob
+use go/encoding/gob/Encoder
+use go/encoding/gob/Decoder
+use go/time/Time
+use go/strings
+use go/errors
+use go/fmt
+use result
+
+cap = 100000
+format = "changed 1"
+set word = -2^63..2^63-1
+
+fn say(what, e) { ignore(fmt.Fprintln(gos.Stderr(), "changed:", what, e)); 2 }
+
+// the first of two answers that went wrong
+fn both(a, b) (result.Result((), error)) { case a { result.'err(x) -> { ignore(b); result.'err(x) }; result.'ok(_) -> b } }
+
+fn key(p) { strings.ReplaceAll(p, "/", "\u{0}") }
+
+fn write(at, paths ∈ Array(go.bytestring), sizes ∈ Array(word), times ∈ Array(word)) (result.Result((), error)) {
+    name = go.text(at)
+    try result.'ok(f) = gos.Create(name ++ ".new") {
+        g = gob.NewEncoder(f)
+        r = try result.'ok(_) = Encoder.Encode(g, format) {
+            try result.'ok(_) = Encoder.Encode(g, go.strings(paths)) {
+                try result.'ok(_) = Encoder.Encode(g, go.ints(sizes)) { Encoder.Encode(g, go.ints(times)) }
+            }
+        }
+        c = File.Close(f)
+        try result.'ok(_) = both(r, c) { gos.Rename(name ++ ".new", name) }
+    }
+}
+
+// the state of now written, and the status
+fn done(name, d, paths, sizes, times) { case write(name, paths, sizes, times) { result.'err(e) -> say("the state:", e); result.'ok(_) -> if d { 1 } else { 0 } } }
+
+// what the merge of the two functions says, was in the first m places of the old columns and is in the first n of the new: whether they differ
+fn differ(op, os, ot, m ∈ 0..cap, np, ns, nt, n ∈ 0..cap) {
+    fn line(mark, p) { ignore(fmt.Println(mark, p)) }
+    loop i = 0, j = 0, d = false {
+        i >= m && j >= n -> d
+        else -> {
+            c = if i >= m { 1 } else if j >= n { -1 } else { strings.Compare(key(op[i]), key(np[j])) }
+            if c < 0 && i < m { line("-", op[i]); again(i + 1, j, true) } else if c > 0 && j < n { line("+", np[j]); again(i, j + 1, true) } else if i < m && j < n {
+                same = os[i] == ns[j] && ot[i] == nt[j]
+                if same { () } else { line("~", np[j]) }
+                again(i + 1, j + 1, d || !same)
+            } else { d }
+        }
+    }
+}
+
+export fn main() {
+    av = gos.Args()
+    if len(av) != 3 { ignore(fmt.Fprintln(gos.Stderr(), "usage: changed DIR STATE")); gos.Exit(2) } else {
+        var paths := array { "" : _ ∈ 0..cap-1 }
+        var sizes := array { 0 : _ ∈ 0..cap-1 }
+        var times := array { 0 : _ ∈ 0..cap-1 }
+        var n := 0
+        r = filepath.WalkDir(av[1], fn(p, d, err) {
+            case err { 'some(e) -> 'some(e); 'none -> case d {
+                'none -> 'none
+                'some(ent) -> if !Mode.IsRegular(Node.Type(ent)) { 'none } else if n >= cap { 'some(errors.New("too many files")) } else {
+                    case Node.Info(ent) {
+                        result.'err(e) -> 'some(e)
+                        result.'ok(i) -> case filepath.Rel(av[1], p) {
+                            result.'err(e) -> 'some(e)
+                            result.'ok(q) -> {
+                                paths[n] := filepath.ToSlash(q)
+                                sizes[n] := Info.Size(i)
+                                times[n] := Time.UnixNano(Info.ModTime(i))
+                                n := n + 1
+                                'none
+                            }
+                        }
+                    }
+                }
+            } }
+        })
+        gos.Exit(case r {
+            result.'err(e) -> say("the directory:", e)
+            result.'ok(_) -> case gos.Open(av[2]) {
+                result.'err(e) -> if !errors.Is(e, gos.ErrNotExist()) { say("the state:", e) } else {
+                    d = loop j = 0 { j >= n -> n > 0; else -> { ignore(fmt.Println("+", paths[j])); again(j + 1) } }
+                    done(av[2], d, paths[0:n], sizes[0:n], times[0:n])
+                }
+                result.'ok(f) -> {
+                    g = gob.NewDecoder(f)
+                    (what, a) = Decoder.Decode(g, out go.bytestring)
+                    (op, b) = Decoder.Decode(g, out Array(go.bytestring))
+                    (os, c) = Decoder.Decode(g, out Array(word))
+                    (ot, e) = Decoder.Decode(g, out Array(word))
+                    ignore(File.Close(f))
+                    whole = both(both(a, b), both(c, e))
+                    case whole {
+                        result.'err(x) -> say("the state:", x)
+                        result.'ok(_) -> {
+                            m = len(op)
+                            if go.`!=`(what, format) || len(os) != m || len(ot) != m || m > cap { say("the state:", "of no directory") } else {
+                                done(av[2], differ(op, os, ot, m, paths, sizes, times, n), paths[0:n], sizes[0:n], times[0:n])
+                            }
+                        }
+                    }
+                }
+            }
+        })
+    }
+}

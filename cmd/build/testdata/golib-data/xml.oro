@@ -1,0 +1,141 @@
+// the declarations of go/encoding/xml that examples/xml's programs do not call: golib_xml_test.go compares what it prints with Go's
+use go
+use go/bytes
+use go/bytes/Buffer
+use go/encoding/xml
+use go/encoding/xml/CharData
+use go/encoding/xml/Comment
+use go/encoding/xml/Decoder
+use go/encoding/xml/Directive
+use go/encoding/xml/Encoder
+use go/encoding/xml/EndElement
+use go/encoding/xml/Entities
+use go/encoding/xml/Name
+use go/encoding/xml/Attr
+use go/encoding/xml/ProcInst
+use go/encoding/xml/StartElement
+use go/encoding/xml/SyntaxError
+use go/encoding/xml/TokenReader
+use go/encoding/xml/UnmarshalError
+use go/encoding/xml/UnsupportedTypeError
+use go/errors
+use go/fmt
+use go/strings
+use result
+
+fn ok?(r) { case r { result.'ok(u) -> true; result.'err(e) -> false } }
+fn show(r) { case r { result.'ok(b) -> { fmt.Println(go.string_of_bytes(b)); () }; result.'err(e) -> { fmt.Println("error:", e); () } } }
+fn bytesof(s) { go.bytes_of_string(s) }
+
+fn whatis(r) {
+    case r {
+        result.'ok(u) -> { fmt.Println("no error"); () }
+        result.'err(e) -> {
+            fmt.Println(e)
+            case errors.AsType(xml.SyntaxError)(e) { 'some(s) -> { fmt.Println("syntax", SyntaxError.Line(s), SyntaxError.Msg(s), SyntaxError.Error(s)); () }; 'none -> () }
+            case errors.AsType(xml.UnmarshalError)(e) { 'some(s) -> { fmt.Println("unmarshal", UnmarshalError.Error(s)); () }; 'none -> () }
+            case errors.AsType(xml.UnsupportedTypeError)(e) { 'some(s) -> { fmt.Println("type", UnsupportedTypeError.Error(s)); () }; 'none -> () }
+        }
+    }
+}
+
+fn named(n) { fmt.Println(" name", Name.Space(n), Name.Local(n)); () }
+
+// one token, printed whole
+fn token(t) {
+    case go.as(xml.Token, xml.StartElement)(t) {
+        'some(s) -> {
+            fmt.Println("start")
+            named(StartElement.Name(s))
+            a = StartElement.Attr(StartElement.Copy(s))
+            loop i = 0 { i >= len(a) -> (); else -> { named(Attr.Name(a[i])); fmt.Println(" value", Attr.Value(a[i])); again(i + 1) } }
+        }
+        'none -> ()
+    }
+    case go.as(xml.Token, xml.EndElement)(t) { 'some(s) -> { fmt.Println("end"); named(EndElement.Name(s)) }; 'none -> () }
+    case go.as(xml.Token, xml.CharData)(t) { 'some(c) -> { fmt.Println("text", CharData.Text(c), len(CharData.Bytes(c)), CharData.Text(CharData.Copy(c))); () }; 'none -> () }
+    case go.as(xml.Token, xml.Comment)(t) { 'some(c) -> { fmt.Println("comment", Comment.Text(c), len(Comment.Bytes(c)), Comment.Text(Comment.Copy(c))); () }; 'none -> () }
+    case go.as(xml.Token, xml.Directive)(t) { 'some(c) -> { fmt.Println("directive", Directive.Text(c), len(Directive.Bytes(c)), Directive.Text(Directive.Copy(c))); () }; 'none -> () }
+    case go.as(xml.Token, xml.ProcInst)(t) {
+        'some(c) -> { fmt.Println("order", ProcInst.Target(c), go.string_of_bytes(ProcInst.Inst(c)), go.string_of_bytes(ProcInst.Inst(ProcInst.Copy(c)))); () }
+        'none -> ()
+    }
+}
+
+fn walk(d) {
+    loop i = 0 {
+        i >= 100 -> ()
+        else -> case Decoder.Token(d) {
+            result.'err(e) -> whatis(result.'err(e))
+            result.'ok(t) -> {
+                token(xml.CopyToken(t))
+                (line, col) = Decoder.InputPos(d)
+                fmt.Println("at", line, col, Decoder.InputOffset(d))
+                again(i + 1)
+            }
+        }
+    }
+}
+
+export fn main() {
+    walk(xml.NewDecoder(strings.NewReader("<?xml version=\"1.0\"?>\n<!DOCTYPE a>\n<a xmlns=\"u:a\" xmlns:p=\"u:p\" p:k=\"1 &lt; 2\"><!-- c --><p:b/>t&amp;<![CDATA[<x>]]></a>")))
+    walk(xml.NewDecoder(strings.NewReader("<a>\n<b></a>")))
+
+    // Go's HTML
+    h = xml.NewDecoder(strings.NewReader("<p>one<br>two &eacute; &mine;"))
+    Decoder.SetStrict(h, false)
+    Decoder.SetAutoClose(h, xml.HTMLAutoClose())
+    Decoder.SetDefaultSpace(h, "u:html")
+    Decoder.SetEntity(h, xml.HTMLEntity())
+    walk(h)
+    fmt.Println(len(xml.HTMLAutoClose()))
+    case Entities.At(xml.HTMLEntity(), "eacute") { 'some(s) -> { fmt.Println(s); () }; 'none -> () }
+    m = Entities.new()
+    Entities.Set(m, "mine", "yours")
+    i = xml.NewTokenDecoder(xml.NewDecoder(strings.NewReader("<p>&mine;</p>")))
+    Decoder.SetEntity(i, m)
+    walk(i)
+
+    // whole values
+    (n, a) = xml.Unmarshal(bytesof("<n> 42 </n>"), out Int)
+    (s, b) = xml.Unmarshal(bytesof("<n>a<b>no</b>&#99;</n>"), out go.bytestring)
+    (f, c) = xml.Unmarshal(bytesof("<n>-2.5</n>"), out F64)
+    fmt.Println(n, ok?(a), s, ok?(b), f, ok?(c))
+    (o, e) = xml.Unmarshal(bytesof("<n>x</n>"), out Int)
+    whatis(e)
+    (q, g) = xml.Unmarshal(bytesof("<n>1"), out Int)
+    whatis(g)
+    d = xml.NewDecoder(strings.NewReader("<l><x>1</x><x>2</x></l>"))
+    whatis(case Decoder.Token(d) { result.'ok(t) -> result.'ok(()); result.'err(x) -> result.'err(x) })
+    (u, v) = Decoder.Decode(d, out Int)
+    (w, x) = Decoder.Decode(d, out Int)
+    fmt.Println(u, ok?(v), w, ok?(x))
+    show(xml.Marshal("a<b"))
+    show(xml.Marshal(go.ints(array { 1, 2 })))
+    show(xml.Marshal(go.bytes(array { 65, 38 })))
+    show(xml.MarshalIndent(go.strings(array { "x", "y" }), "> ", "  "))
+    fields = go.make_fields()
+    whatis(case xml.Marshal(fields) { result.'ok(y) -> result.'ok(()); result.'err(y) -> result.'err(y) })
+
+    // an encoder's words
+    out1 = bytes.NewBufferString("")
+    en = xml.NewEncoder(out1)
+    tag = StartElement.new(array { Attr.new(Name.new("k", "u:k"), "v\"") }, Name.new("t", "u:t"))
+    fmt.Println(ok?(Encoder.EncodeToken(en, ProcInst.new(bytesof("version=\"1.0\""), "xml"))))
+    fmt.Println(ok?(Encoder.EncodeToken(en, xml.DirectiveOf(bytesof("DOCTYPE t")))))
+    fmt.Println(ok?(Encoder.EncodeToken(en, tag)))
+    fmt.Println(ok?(Encoder.EncodeToken(en, xml.CommentOf(bytesof(" c ")))))
+    fmt.Println(ok?(Encoder.EncodeToken(en, xml.CharDataOf(bytesof("a\t&\nb")))))
+    whatis(Encoder.EncodeToken(en, xml.CommentOf(bytesof("-->"))))
+    whatis(Encoder.EncodeToken(en, 5))
+    whatis(Encoder.EncodeToken(en, EndElement.new(Name.new("z", ""))))
+    whatis(Encoder.Encode(en, 7))
+    fmt.Println(Buffer.String(out1))
+    fmt.Println(ok?(Encoder.Flush(en)))
+    whatis(Encoder.Close(en))
+    fmt.Println(Buffer.String(out1))
+    esc = bytes.NewBufferString("")
+    fmt.Println(ok?(xml.EscapeText(esc, bytesof("a\t<\"'&>\n\u{1}"))))
+    xml.Escape(esc, bytesof("<"))
+    fmt.Println(Buffer.String(esc))
+}

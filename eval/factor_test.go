@@ -70,6 +70,8 @@ func TestAKeptDefinitionIsCalledWhereItsHullHoldsTheCall(t *testing.T) {
 // relation of its caller's, and is inlined; jsonfmt's operations are bounded only by such relations, and horner's calls' arguments
 // leave their hulls by the second staging's facts, so each falls back to inlining.
 func TestTheSecondStagingDecidesNothing(t *testing.T) {
+	ir.ClosedLoopsRun = false // its calls of constants are the witness's subject, so code
+	defer func() { ir.ClosedLoopsRun = true }()
 	read := func(p string) string {
 		b, err := os.ReadFile(p)
 		if err != nil {
@@ -114,6 +116,8 @@ func TestTheSecondStagingDecidesNothing(t *testing.T) {
 // ONE CLASS (factor-research §2): a definition whose hull puts an operation in ℤ, which no call did (its table's length known at
 // each, 2·2¹²⁴ folded), is inlined; the planted fault keeps it, computed in arbitrary precision.
 func TestAKeptDefinitionHoldsNothingInZItsCallsDidNot(t *testing.T) {
+	ir.ClosedLoopsRun = false // its calls of constants are the witness's subject, so code
+	defer func() { ir.ClosedLoopsRun = true }()
 	const src = `use win/print
 
 fn g(t ∈ Array(Int)) (Int) { (len(t) * 4611686018427387904 * 4611686018427387904) % 1000 + t[0] % 7 }

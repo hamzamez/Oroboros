@@ -197,7 +197,8 @@ func variadicWords(tg *emit.Target, f *ir.Func, pl *plan.Plan, inline map[ir.V]b
 	lits := map[ir.V]lit{}
 	f.Walk(func(r *ir.Region) {
 		for i := range r.Stmts {
-			if s := &r.Stmts[i]; s.Op == ir.OArray {
+			s := &r.Stmts[i]
+			if _, static := ir.GlobalInts(s); s.Op == ir.OArray || static && !PlantStaticWord {
 				lits[s.Res[0]] = lit{s, r, i}
 			}
 		}
@@ -916,11 +917,11 @@ func (p *printer) stmt(s *ir.Stmt) {
 		// A TABLE OF CONSTANTS IS STATIC DATA (consttables-research): a package-level slice, the program's one copy, which
 		// nothing writes (a table is a value; a buffer made of one is a copy)
 		if xs, ok := ir.GlobalInts(s); ok {
-			ty := p.typeOf(s.Res[0])
-			el := make([]string, len(xs))
-			for i, x := range xs {
-				el[i] = x.String()
+			if p.words[s.Res[0]] != nil {
+				return // printed as the variadic call's arguments, as OArray's
 			}
+			ty := p.typeOf(s.Res[0])
+			el := p.staticInts(s, xs)
 			n := "oro" + p.tg.Printed().GoUnit + s.Name + "_" + ir.Ident(ty) // the program's, in a package of several (p.tg.Printed().GoUnit)
 			p.tg.Printed().GoTableDecls[fmt.Sprintf("var %s = %s{%s}", n, ty, strings.Join(el, ", "))] = true
 			p.define(s.Res[0], n)
@@ -1084,6 +1085,9 @@ func (p *printer) stmt(s *ir.Stmt) {
 
 // elements are a table literal's elements, each in the table's storage type.
 func (p *printer) elements(s *ir.Stmt) []string {
+	if xs, ok := ir.GlobalInts(s); ok {
+		return p.staticInts(s, xs)
+	}
 	elems := p.refs(s.Args)
 	for j, a := range s.Args {
 		if p.pl.Const[p.pl.Res(a)] == nil {
@@ -1092,6 +1096,21 @@ func (p *printer) elements(s *ir.Stmt) []string {
 	}
 	return elems
 }
+
+// staticInts are static data's integers as Go writes them: untyped constants, but where Go's `any` is their type, whose int holds none past the signed word.
+func (p *printer) staticInts(s *ir.Stmt, xs []*big.Int) []string {
+	el := make([]string, len(xs))
+	boxed := p.typeOf(s.Res[0]) == "[]any"
+	for i, x := range xs {
+		if el[i] = x.String(); boxed && !x.IsInt64() && !PlantStaticWord {
+			el[i] = "uint64(" + el[i] + ")"
+		}
+	}
+	return el
+}
+
+// PlantStaticWord writes a variadic call's constants as a static table of Go's any, each untyped, as before (TestAWordOfConstantsIsTheCallsArguments).
+var PlantStaticWord bool
 
 func (p *printer) call(s *ir.Stmt) {
 	// a lending variant is its host's own call (plan.HostCall)

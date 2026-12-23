@@ -35,6 +35,8 @@ func counts(t *testing.T, target, src string) [4]int {
 // its loop each counted once, proven iff proven at both calls. THE PLANTED FAULT counts per instance, as before: the same
 // program counts its definition at each call.
 func TestAProofIsCountedOnceADefinition(t *testing.T) {
+	ir.ClosedLoopsRun = false // its calls of constants are the witness's subject, so code
+	defer func() { ir.ClosedLoopsRun = true }()
 	per := counts(t, "windows", "testdata/blocks.oro")
 	if per != [4]int{8, 8, 3, 3} {
 		t.Errorf("blocks.oro counts %v, want 8 of 8 operations and 3 of 3 loops", per)

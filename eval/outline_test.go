@@ -55,8 +55,12 @@ func TestOneShapeIsOneFunction(t *testing.T) {
 }
 
 // A program the generalized code is refused and the specialized one is not compiles (the size dial never changes a verdict): the
-// ledger's num.decimal(x, 2), whose places fix a number's grid. The planted fault keeps the refusal.
+// ledger's num.decimal(x, 2), whose places fix a number's grid. Its power of ten is a table's entry, known since f64text-2026-12-23, so
+// the table is made as before for the general code to be refused. The planted fault keeps the refusal.
 func TestTheSizeDialKeepsTheVerdict(t *testing.T) {
+	ir.ClosedLoopsRun = false // its calls of constants are the witness's subject, so code
+	eval.PlantStaticWordNarrowest, eval.PlantEntryIsCode = true, true
+	defer func() { ir.ClosedLoopsRun, eval.PlantStaticWordNarrowest, eval.PlantEntryIsCode = true, false, false }()
 	if _, err := compileWith("windows", "../examples/num/ledger.oro", "", "a", false, nil); err != nil {
 		t.Fatal(err)
 	}
@@ -95,6 +99,8 @@ func TestTheEvaluatorsBuffersAreReleased(t *testing.T) {
 // that reads it (7e59053e had made every one at its function's top, so TinyRetroPad's window procedure built every command's
 // tables at every message). The fault puts them back at the top.
 func TestAConstantTableIsMadeWhereItIsRead(t *testing.T) {
+	ir.ClosedLoopsRun = false // its calls of constants are the witness's subject, so code
+	defer func() { ir.ClosedLoopsRun = true }()
 	where := func() (topPick, inLoop, beforeLoop int) {
 		us, err := compileWith("go", "testdata/consttable.oro", "", "a", false, nil)
 		if err != nil {

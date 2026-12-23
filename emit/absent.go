@@ -43,7 +43,11 @@ var PlantClaimSetUnread bool
 // absent is s(none) for a host type k: NULL typed at the kind on the LLVM layer,
 // the zero of the type elsewhere, where its niche is that zero.
 func (tg *Target) absent(k string) (*core.Term, error) {
-	if null, ok := tg.Prims.Get("llvm.null"); ok {
+	null, ok := tg.Prims.Get("llvm.null")
+	if !ok && len(tg.Niches["any"]) > 0 {
+		null, ok = tg.Prims.Get("js.null") // the point outside every set, written
+	}
+	if ok {
 		nn := "#null:" + strings.ReplaceAll(k, ".", ":")
 		if _, have := tg.Prims.Get(nn); !have {
 			tg.SetPrim(nn, Prim{Name: nn, Result: k, Kind: "expr", Form: null.Form, Pure: true})
@@ -86,7 +90,11 @@ func (tg *Target) nicheForm(e string) (string, bool) {
 	if t, ok := tg.Niches[e]; ok {
 		return t, true
 	}
-	t, ok := tg.Niches[baseOf(e)]
+	if t, ok := tg.Niches[baseOf(e)]; ok {
+		return t, true
+	}
+	// `repr Any niche`: a point outside every set, JavaScript's null
+	t, ok := tg.Niches["any"]
 	return t, ok
 }
 
@@ -103,7 +111,11 @@ func (tg *Target) nicheTest(e, what string) error {
 	}
 	n := nicheName(e)
 	if _, have := tg.Prims.Get(n); !have {
-		tg.SetPrim(n, Prim{Name: n, Args: []string{e}, Result: "bool", Kind: "expr", Form: tmpl, Pure: true})
+		of := e
+		if len(tg.Niches[e])+len(tg.Niches[baseOf(e)]) == 0 {
+			of = "any" // Any's own test, whatever the set: a type parameter's too, at each of its instances
+		}
+		tg.SetPrim(n, Prim{Name: n, Args: []string{of}, Result: "bool", Kind: "expr", Form: tmpl, Pure: true})
 		tg.Names = append(tg.Names, n)
 	}
 	return nil

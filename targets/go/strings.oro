@@ -279,7 +279,7 @@ module go/strings {
     pub fn Clone(s ∈ bytestring) (bytestring) pure { host expr "strings.Clone(${s})" import "strings" }
 
     // ------------------------------------------------------------- constructors
-    pub fn NewReader(s ∈ bytestring) (Reader) { host expr "strings.NewReader(${s})" import "strings" }
+    pub fn NewReader(s ∈ bytestring) (r ∈ Reader) ensure r ↦ _ { host expr "strings.NewReader(${s})" import "strings" }
     // A spread: the pairs, flattened, in a table (the header).
     pub fn NewReplacer(oldnew ∈ Array(bytestring)) (Replacer) pure variadic
         where len(oldnew) % 2 == 0 {

@@ -8,6 +8,11 @@ import (
 	"github.com/hamzamez/oroboros/planted"
 )
 
+// pastWord says Go's text holds a value past the word: ℤ's rung, or the double word's.
+func pastWord(code string) bool {
+	return strings.Contains(code, "big.Int") || strings.Contains(code, "bits.Add64")
+}
+
 // AN ASCRIPTION IS READ THROUGH (ir/relate.go): the claim a definition's parameter owes at its call is an ascription on the
 // IR, the identity on its value (ADR 0208), so the term relate hands the Omega test reads the operand behind it, the ascription's
 // fact one more hypothesis. a = c − 2⁶²·i and b = −c + (2⁶³ − 1)·i, each claimed in S at g's call: a + b is (2⁶² − 1)·i, in the
@@ -16,9 +21,9 @@ import (
 func TestAnAscriptionIsReadThrough(t *testing.T) {
 	const src = "use io\n\n" +
 		"fn g(a ∈ -2^63..2^63-1, b ∈ -2^63..2^63-1) (-2^63..2^63-1) { (a + b) / 2 }\n\n" +
-		"export fn main() {\n" +
+		"export fn main(n ∈ 0..3) () {\n" +
 		"    loop i = 0 {\n" +
-		"        i < 3 -> {\n" +
+		"        i < n -> {\n" +
 		"            a = 9223372036854775807 - i * 4611686018427387904\n" +
 		"            b = -9223372036854775807 + i * 9223372036854775807\n" +
 		"            ignore(io.print_int(g(a, b)))\n" +
@@ -29,7 +34,7 @@ func TestAnAscriptionIsReadThrough(t *testing.T) {
 		"}\n"
 	gen := func(tg string) (string, error) { return surfaceGen(t, tg, map[string]string{"p.oro": src}) }
 	code, err := gen("go")
-	if err != nil || strings.Contains(code, "big.Int") {
+	if err != nil || pastWord(code) {
 		t.Errorf("on Go, want a + b in the word: %v\n%s", err, code)
 	}
 	if _, err := gen("windows"); err != nil {
@@ -38,8 +43,8 @@ func TestAnAscriptionIsReadThrough(t *testing.T) {
 	ir.PlantAscriptionOpaque, ir.PlantFitUnasked = true, true
 	code, err = gen("go")
 	ir.PlantAscriptionOpaque, ir.PlantFitUnasked = false, false
-	if err != nil || !strings.Contains(code, "big.Int") {
-		t.Errorf("with PlantAscriptionOpaque, a + b should be held in ℤ on Go, so the witness can fail: %v\n%s", err, code)
+	if err != nil || !pastWord(code) {
+		t.Errorf("with PlantAscriptionOpaque, a + b should be past the word on Go, so the witness can fail: %v\n%s", err, code)
 	}
 }
 

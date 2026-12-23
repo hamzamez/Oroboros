@@ -1,0 +1,327 @@
+package webidl
+
+import (
+	"fmt"
+	"strings"
+)
+
+// Set is what a WebIDL type is in the language, at one place: a parameter's, or a result's.
+type Set struct {
+	J    string // as a declaration writes it, `Array(F64)`
+	Ours string // as the loader holds it, `array f64`
+	Tag  string // the end of a name that tells one arm of a union, or one overload, from another
+	Wrap string // around the argument in the host's call, "" where it is the argument
+	// Copied says WebIDL converts the value by making its own, a sequence: the call writes none of it and keeps none, `x' == x && x' ↦ _`
+	Copied bool
+	// New says the result is an object no one else has: a sequence's array, `r ↦ _`
+	New  bool
+	Null bool // T?
+	Fn   bool // a callback's
+}
+
+func ints(lo, hi, jlo, jhi string) Set {
+	return Set{J: jlo + ".." + jhi, Ours: "int " + lo + " " + hi, Tag: "Int"}
+}
+
+var prims = map[string]Set{
+	"undefined":          {J: "()", Ours: "prod()"},
+	"boolean":            {J: "Bool", Ours: "bool", Tag: "Bool"},
+	"byte":               ints("-128", "127", "-128", "127"),
+	"octet":              ints("0", "255", "0", "255"),
+	"short":              ints("-32768", "32767", "-32768", "32767"),
+	"unsigned short":     ints("0", "65535", "0", "65535"),
+	"long":               ints("-2147483648", "2147483647", "-2^31", "2^31-1"),
+	"unsigned long":      ints("0", "4294967295", "0", "2^32-1"),
+	"long long":          ints("-9007199254740991", "9007199254740991", "-2^53+1", "2^53-1"), // a Number holds these and no more: past them the browser's answer is rounded
+	"unsigned long long": ints("0", "9007199254740991", "0", "2^53-1"),
+	"DOMString":          {J: "String", Ours: "string", Tag: "String"},
+	"USVString":          {J: "String", Ours: "string", Tag: "String"},
+	"CSSOMString":        {J: "String", Ours: "string", Tag: "String"},
+	"ByteString":         {J: "String", Ours: "string", Tag: "String"},
+	"any":                {J: "browser.Value", Ours: "browser.Value", Tag: "Value"},
+	"object":             {J: "browser.Value", Ours: "browser.Value", Tag: "Value"},
+	"float":              {J: "F64", Ours: "f64", Tag: "F64"},
+}
+
+// the typed arrays, each the table whose representation it is on this host (targets/js/js.oro); a Float32Array is made of a table of doubles, and read as one
+var arrays = map[string]string{"Uint8Array": "octet", "Uint8ClampedArray": "octet", "Int8Array": "byte", "Uint16Array": "unsigned short", "Int16Array": "short",
+	"Uint32Array": "unsigned long", "Int32Array": "long", "Float32Array": "float", "Float64Array": "float"}
+
+func table(e Set) Set { return Set{J: "Array(" + e.J + ")", Ours: "array " + e.Ours, Tag: e.Tag + "s"} }
+
+// Known says a name is declared: the generator's, of an interface that both standards have.
+type Known func(name string) bool
+
+// Of is what t is, an arm of a union each, and why where it is none. in says it is a parameter's, where a union is a choice; a result that is one is a Value, asked what it is by its interface's `as`.
+func (d *IDL) Of(t Type, in bool, known Known) ([]Set, string) {
+	one := func(s Set) ([]Set, string) { s.Null = s.Null || t.Nullable; return []Set{s}, "" }
+	if len(t.Arms) > 0 {
+		if !in {
+			return one(prims["any"])
+		}
+		var out []Set
+		why, seen := "", map[string]bool{}
+		for _, a := range t.Arms {
+			ss, w := d.Of(a, in, known)
+			if w != "" {
+				why = w
+			}
+			for _, s := range ss {
+				if !seen[s.Ours+s.Wrap] {
+					seen[s.Ours+s.Wrap] = true
+					s.Null = s.Null || t.Nullable
+					out = append(out, s)
+				}
+			}
+		}
+		if len(out) > 0 {
+			why = ""
+		}
+		return out, why
+	}
+	if s, ok := prims[t.Name]; ok {
+		return one(s)
+	}
+	switch t.Name {
+	case "double", "unrestricted double", "unrestricted float":
+		return one(prims["float"])
+	case "BufferSource", "AllowSharedBufferSource", "ArrayBufferView":
+		if in {
+			return one(table(prims["octet"]))
+		}
+		return one(prims["any"])
+	case "ArrayBuffer", "DataView", "SharedArrayBuffer":
+		return one(Set{J: "browser." + t.Name, Ours: "browser." + t.Name, Tag: t.Name})
+	case "record":
+		return one(Set{J: "browser.Record", Ours: "browser.Record", Tag: "Record"})
+	case "WindowProxy":
+		return one(Set{J: "browser.Window", Ours: "browser.Window", Tag: "Window"})
+	case "Promise":
+		e := prims["any"]
+		if t.Args[0].Name != "undefined" {
+			es, why := d.Of(t.Args[0], false, known)
+			if why == "" && !es[0].Null {
+				e = es[0]
+			}
+		}
+		return one(Set{J: "browser.Promise(" + e.J + ")", Ours: "browser.Promise(" + e.Ours + ")", Tag: "Promise"})
+	case "sequence", "FrozenArray", "ObservableArray":
+		es, why := d.Of(t.Args[0], in, known)
+		if why != "" {
+			return nil, why
+		}
+		var out []Set
+		for _, e := range es {
+			if e.Null || e.Fn {
+				why = "a list of what may be null"
+				continue
+			}
+			s := table(e)
+			s.Copied, s.New, s.Null = in, !in && t.Name == "sequence", t.Nullable
+			out = append(out, s)
+		}
+		if len(out) == 0 {
+			return nil, why
+		}
+		return out, ""
+	}
+	if e, ok := arrays[t.Name]; ok {
+		s := table(prims[e])
+		if in && t.Name == "Float32Array" {
+			s.Wrap = "new Float32Array(%s)"
+		}
+		return one(s)
+	}
+	def := d.Defs[t.Name]
+	if def == nil {
+		return nil, t.Name + " is of no standard read"
+	}
+	if def.Kind == "typedef" {
+		u := def.Type
+		u.Nullable = u.Nullable || t.Nullable
+		return d.Of(u, in, known)
+	}
+	if !known(t.Name) && !strings.HasPrefix(def.Kind, "callback") { // TypeScript names few of the callbacks
+		return nil, t.Name + " is in no two engines"
+	}
+	s := Set{J: "browser." + t.Name, Ours: "browser." + t.Name, Tag: t.Name}
+	if strings.HasPrefix(def.Kind, "callback") {
+		if !in {
+			return nil, "a function as an answer"
+		}
+		s.Ours, s.Fn = "callback "+s.Ours, true
+	}
+	return one(s)
+}
+
+// Call is one way a member is called: a declaration's name, parameters and result.
+type Call struct {
+	Name   string // the declaration's, in its interface's module
+	Params []Param
+	Sets   []Set
+	Res    Set
+	Form   string // the host's, `${self}.m(${a})`
+	Stmt   bool
+	Pure   bool
+	Why    string // why there is none
+}
+
+// Calls are the ways member m of an interface is called, name being the interface's; self is what it is called on, "${self}", or a global's name, "" for a constructor and a static.
+// A parameter that may be left out is left out in the call named for the member, and given in the one named with its count; an arm of a union, and an overload of the same count, by its set.
+func (d *IDL) Calls(name, self string, ms []Member, known Known) []Call {
+	m := ms[0]
+	at := self + "."
+	if m.Static || m.Kind == "const" {
+		at = name + "."
+	}
+	if self == "" { // the page's own functions stand alone
+		at = ""
+	}
+	result := func(c *Call, t Type) bool {
+		ss, why := d.Of(t, false, known)
+		if why == "" && ss[0].Null && strings.HasPrefix(ss[0].Ours, "array ") {
+			why = "a list that may be null"
+		}
+		if why != "" {
+			c.Why = why
+			return false
+		}
+		c.Res = ss[0]
+		c.Stmt = c.Res.J == "()"
+		return true
+	}
+	switch m.Kind {
+	case "const":
+		return []Call{{Name: m.Name, Res: Set{J: m.Value + ".." + m.Value, Ours: "const"}, Form: at + m.Name, Pure: true}}
+	case "attribute":
+		var out []Call
+		get := Call{Name: m.Name, Form: at + m.Name}
+		if at == "" {
+			get.Form = "window." + m.Name
+		}
+		if result(&get, m.Type) || m.Readonly {
+			out = append(out, get)
+		}
+		if m.Readonly {
+			return out
+		}
+		ss, why := d.Of(m.Type, true, known)
+		if why != "" {
+			return append(out, Call{Name: "set_" + m.Name, Why: why})
+		}
+		for i, s := range ss {
+			c := Call{Name: "set_" + m.Name, Params: []Param{{Name: "value", Type: m.Type}}, Sets: []Set{s}, Res: prims["undefined"], Stmt: true, Form: get.Form + " = " + wrap(s, "value")}
+			if i > 0 {
+				c.Name += "_" + s.Tag
+			}
+			out = append(out, c)
+		}
+		return out
+	}
+	var out []Call
+	used := map[string]bool{}
+	least := -1
+	for _, m := range ms {
+		var need int
+		for _, p := range m.Params {
+			if !p.Optional && !p.Variadic {
+				need++
+			}
+		}
+		if least < 0 || need < least {
+			least = need
+		}
+	}
+	for _, m := range ms {
+		need := 0
+		for _, p := range m.Params {
+			if !p.Optional {
+				need++
+			}
+		}
+		sizes := []int{need}
+		if need < len(m.Params) {
+			sizes = append(sizes, len(m.Params))
+		}
+		for _, size := range sizes {
+			alts := [][]Set{nil}
+			why := ""
+			for _, p := range m.Params[:size] {
+				ss, w := d.Of(p.Type, true, known)
+				if w != "" {
+					why = w
+					break
+				}
+				var next [][]Set
+				for i, s := range ss {
+					for j, a := range alts {
+						if i > 0 && j > 0 { // each arm once, beside the first of the others
+							continue
+						}
+						if p.Variadic {
+							s = table(s)
+							s.Copied = true
+						}
+						next = append(next, append(append([]Set(nil), a...), s))
+					}
+				}
+				alts = next
+			}
+			base := m.Name
+			if m.Kind == "constructor" {
+				base = "new"
+			}
+			if why != "" {
+				out = append(out, Call{Name: base, Why: why})
+				continue
+			}
+			for _, sets := range alts {
+				c := Call{Params: m.Params[:size], Sets: sets}
+				var args []string
+				for i, p := range c.Params {
+					a := wrap(sets[i], p.Name)
+					if p.Variadic {
+						a = "..." + a
+					}
+					args = append(args, a)
+				}
+				c.Form = at + m.Name + "(" + strings.Join(args, ", ") + ")"
+				if m.Kind == "constructor" {
+					c.Form = "new " + name + "(" + strings.Join(args, ", ") + ")"
+					c.Res = Set{J: "browser." + name, Ours: "browser." + name}
+				} else if !result(&c, m.Type) {
+					c.Name = base
+					out = append(out, c)
+					continue
+				}
+				c.Name = base
+				if size > least && size > 0 {
+					c.Name = fmt.Sprintf("%s%d", base, size)
+				}
+				for i := 0; used[c.Name] && i < len(sets); i++ {
+					if i == len(sets)-1 || !same(out, i, sets[i]) {
+						c.Name += "_" + sets[i].Tag
+					}
+				}
+				if used[c.Name] {
+					continue
+				}
+				used[c.Name] = true
+				out = append(out, c)
+			}
+		}
+	}
+	return out
+}
+
+func same(out []Call, i int, s Set) bool {
+	return len(out) > 0 && len(out[0].Sets) > i && out[0].Sets[i].Ours == s.Ours
+}
+
+func wrap(s Set, name string) string {
+	h := "${" + name + "}"
+	if s.Wrap != "" {
+		return strings.Replace(s.Wrap, "%s", h, 1)
+	}
+	return h
+}

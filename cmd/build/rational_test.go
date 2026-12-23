@@ -27,7 +27,10 @@ fn rounded(n ∈ 0..1000) {
 fn halves(x ∈ 0..1000, n ∈ 0..200) { loop i = 0, y = x * 1.0 { i < n -> again(i + 1, y * 0.5); else -> y } }
 
 export fn main() {
-    t = alloc(array { 100, 1, 7 })
+    var t := array { 0, 0, 0 }
+    t[0] := 100
+    t[1] := 1
+    t[2] := 7
     a = t[0]
     k = t[2]
     if a >= 0 && a <= 1000 && k >= 1 && k <= 200 {
@@ -121,7 +124,10 @@ func TestTheRungsRemainderIsKnown(t *testing.T) {
 	loopsAsCode(t) // its loops over constants are the witness's subject, so code (ADR 0250)
 	const src = `use io
 export fn main() {
-    t = alloc(array { 100, 1, 5 })
+    var t := array { 0, 0, 0 }
+    t[0] := 100
+    t[1] := 1
+    t[2] := 5
     a = t[0]
     k = t[2]
     if a >= 0 && a <= 1000 && k >= 1 && k <= 200 {

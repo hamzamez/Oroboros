@@ -39,7 +39,7 @@ module go/encoding/gob {
 
     module Encoder {
         use result
-        pub fn Encode(self ∈ Encoder, e ∈ go.Value) (result.Result((), error)) { host expr "${self}.Encode(${e})" }
+        pub fn Encode(self ∈ Encoder, e ∈ go.Value) (result.Result((), error)) ensure e' ↦ _ { host expr "${self}.Encode(${e})" }
     }
 
     module Decoder {

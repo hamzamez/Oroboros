@@ -20,7 +20,7 @@ import (
 // PlantClosedLoopKept leaves every closed loop as code, as before ADR 0250.
 var PlantClosedLoopKept bool
 
-// ClosedLoopsRun says closed loops are run; false leaves them as code, for a test of what the passes do with a loop over
+// ClosedLoopsRun says closed loops are run, and a call of constants computed (eval's ofConstants); false leaves them as code, for a test of what the passes do with a loop over
 // constants, as eval.StaticLoopFuel = 0 is for staging's (ORO_CLOSED_LOOPS=0 says it to a process).
 var ClosedLoopsRun = os.Getenv("ORO_CLOSED_LOOPS") != "0"
 

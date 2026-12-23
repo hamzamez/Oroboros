@@ -66,13 +66,13 @@ module go/encoding/json/v2 {
     pub fn WithUnmarshalers(v ∈ Unmarshalers) (`go/encoding/json/jsontext`.Options) pure { host expr "json.WithUnmarshalers(${v})" import "encoding/json/v2" }
 
     pub fn ErrUnknownName() (error) pure { host expr "json.ErrUnknownName" import "encoding/json/v2" }
-    pub fn Marshal(in ∈ go.Value, opts ∈ Array(`go/encoding/json/jsontext`.Options)) (b ∈ result.Result(Array(0..255), error)) variadic ensure opts' == opts && opts' ↦ _ && b ↦ _ {
+    pub fn Marshal(in ∈ go.Value, opts ∈ Array(`go/encoding/json/jsontext`.Options)) (b ∈ result.Result(Array(0..255), error)) variadic ensure in' ↦ _ && opts' == opts && opts' ↦ _ && b ↦ _ {
         host expr "json.Marshal(${in}, ${opts}...)" import "encoding/json/v2"
     }
-    pub fn MarshalWrite(out ∈ `go/io`.Writer, in ∈ go.Value, opts ∈ Array(`go/encoding/json/jsontext`.Options)) (result.Result((), error)) variadic ensure opts' == opts && opts' ↦ _ {
+    pub fn MarshalWrite(out ∈ `go/io`.Writer, in ∈ go.Value, opts ∈ Array(`go/encoding/json/jsontext`.Options)) (result.Result((), error)) variadic ensure in' ↦ _ && opts' == opts && opts' ↦ _ {
         host expr "json.MarshalWrite(${out}, ${in}, ${opts}...)" import "encoding/json/v2"
     }
-    pub fn MarshalEncode(out ∈ `go/encoding/json/jsontext`.Encoder, in ∈ go.Value, opts ∈ Array(`go/encoding/json/jsontext`.Options)) (result.Result((), error)) variadic ensure opts' == opts && opts' ↦ _ {
+    pub fn MarshalEncode(out ∈ `go/encoding/json/jsontext`.Encoder, in ∈ go.Value, opts ∈ Array(`go/encoding/json/jsontext`.Options)) (result.Result((), error)) variadic ensure in' ↦ _ && opts' == opts && opts' ↦ _ {
         host expr "json.MarshalEncode(${out}, ${in}, ${opts}...)" import "encoding/json/v2"
     }
     pub fn Unmarshal(in ∈ Array(0..255), out ∈ go.Value inout, opts ∈ Array(`go/encoding/json/jsontext`.Options)) (result.Result((), error)) variadic ensure opts' == opts && opts' ↦ _ && in' == in {

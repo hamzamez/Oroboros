@@ -53,7 +53,7 @@ func TestALoadReadsEachImportOnce(t *testing.T) {
 	if lib != 1 {
 		t.Errorf("readVariant read a library module %d times in one load, want once", lib)
 	}
-	if imp == 0 || imp > 10 {
+	if imp == 0 || imp > 20 { // twelve modules another names, 2026-12-24
 		t.Errorf("the reader read %d import files in one load; each is read once, a handful in all", imp)
 	}
 	want := primsShown(tg)

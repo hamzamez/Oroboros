@@ -4389,14 +4389,14 @@ func primOf(nameT, argsT, resultT, kindT *core.Term, rest []*core.Term, path str
 // A spread is how a host spells a variadic call, so a template that spreads is
 // declared variadic, and one without the other is refused.
 func checkVariadic(p Prim, path string) error {
-	spreads := strings.Contains(p.Form, "%s...")
+	spreads := strings.Contains(p.Form, "%s...") || strings.Contains(p.Form, "...%s") // Go's `f(xs...)`, and JavaScript's `f(...xs)`
 	switch {
 	case p.Variadic && (len(p.Args) == 0 || !strings.HasPrefix(p.Args[len(p.Args)-1], "array ")):
 		return fmt.Errorf("%s: %s is variadic, so its last parameter is the list, a table Array(T); "+
 			"got %v (spec/variadic.md)", path, core.ShowName(p.Name), showSets(p.Args))
 	case p.Variadic && !spreads:
 		return fmt.Errorf("%s: %s is variadic, so its template spreads the list into the host's call, "+
-			"%%s... (spec/variadic.md)", path, p.Name)
+			"%%s... or ...%%s (spec/variadic.md)", path, p.Name)
 	case !p.Variadic && spreads:
 		return fmt.Errorf("%s: %s's template spreads its last argument, %%s..., which is the host's "+
 			"variadic call: declare it variadic (spec/variadic.md)", path, p.Name)

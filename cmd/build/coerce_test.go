@@ -1,10 +1,12 @@
 package build
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/hamzamez/oroboros/ir"
 	"github.com/hamzamez/oroboros/ir/golang"
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // uintProgram calls math/bits' `uint` forms and Div32, whose results Go types
@@ -56,6 +58,26 @@ const uTableProgram = "use go\nuse go/fmt\n\nexport fn main() {\n" +
 	"    t[i] := 18446744073709551613\n    fmt.Println(t[i])\n    fmt.Println(k)\n}\n"
 
 const uTableWant = "18446744073709551615 2 18446744073709551613 21"
+
+// A WORD OF CONSTANTS IS THE CALL'S ARGUMENTS, as any word written at a variadic call is (spec/variadic.md §4), one past the signed word a uint64: Go's `any` holds
+// an untyped constant as an int, and refused `[]any{18446744073709551615}`. PlantStaticWord.
+func TestAWordOfConstantsIsTheCallsArguments(t *testing.T) {
+	const src = "use go\nuse go/fmt\n\nexport fn main() {\n    fmt.Println(18446744073709551615, 2)\n    xs = array { 1, 2 }\n    fmt.Println(xs...)\n}\n"
+	if code := emittedFor(t, src, "go", ""); !strings.Contains(code, "fmt.Println(uint64(18446744073709551615), 2)") || !strings.Contains(code, "fmt.Println(1, 2)") {
+		t.Errorf("the constants are not the call's own arguments:\n%s", code)
+	}
+	if out, err := runOn(t, src, "go"); err != nil || out != "18446744073709551615 2 1 2" {
+		t.Errorf("printed %q, %v", out, err)
+	}
+	if !planted.Due(t) {
+		return
+	}
+	golang.PlantStaticWord = true
+	defer func() { golang.PlantStaticWord = false }()
+	if _, err := runOn(t, src, "go"); err == nil {
+		t.Error("with PlantStaticWord Go should refuse the constant, so the witness can fail")
+	}
+}
 
 // A TABLE CLASS WHOSE HULL LIES IN U PAST S IS HELD IN U (Theorem D′'s third
 // item, ADR 0083 item 5): ρ_T of the hull is U as a scalar's ρ is, Go's

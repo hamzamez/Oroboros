@@ -515,6 +515,8 @@ func TestEveryCommentReadIsADirective(t *testing.T) {
 		{`gauntlet/stdlib/survey.go: "// Every (implements T I) edge`, "Go the survey writes"},
 		{`gauntlet/stdlib/survey.go: "// Go assignment.`, "Go the survey writes"},
 		{`gauntlet/stdlib/survey.go: "// %d edges;`, "Go the survey writes"},
+		{`cmd/build/draft_test.go: "//go:build go1.1`, "a Go file the survey is given"},
+		{`gauntlet/stdlib/tooling_test.go: "//deprecated"`, "the mark of Go's own API manifest"},
 		{`gauntlet/stdlib/win32.go: "//[^\\n]*"`, "C's comments, taken out of the SDK's headers"},
 		{`gauntlet/stdlib/win32.go: "//"`, "win32.oro's comment lines, dropped before its link line is read"},
 		{`ir/changed_test.go: "//[^\\n]*"`, "a program's comments, blanked before its claims are mutated"},

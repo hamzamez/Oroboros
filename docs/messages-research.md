@@ -90,11 +90,53 @@ Each written by hand in Go and Erlang beside. **What would prove this wrong**: a
 
 ## 8. For hamza
 
-1. `Inbox(Msg)` as a parameter, and no `receives` (§2).
-2. `reply` gone, `send` to a `Reply(R)`; `call` kept as the library's (§2).
-3. The state of a shared `var` after a crash, kept, beside a process's, lost (§3).
+Taken as agreed ("looks good so far", 2026-12-23): `Inbox(Msg)` as a parameter and no `receives`; `reply` gone, `send` to a `Reply(R)`, `call` the library's (§2); the state of a shared `var` kept after a crash, a process's lost (§3).
+
+To decide: §10's five additions, and what a table in a message does on windows.
 
 ## References
 
 Armstrong, *Making reliable distributed systems in the presence of software errors* (2003). Hewitt, Bishop and Steiger, *A universal modular ACTOR formalism* (1973). Hoare, *Towards a theory of parallel programming* (1972). Honda, *Types for dyadic interaction* (1993). Kay, *The early history of Smalltalk* (1993). Milner, Parrow and Walker, *A calculus of mobile processes* (1992).
 O'Hearn, *Resources, concurrency, and local reasoning* (2007). Cited from memory where concurrency-research and kept-research do not cite them; none reread for this.
+
+## 9. What the others learnt, judged
+
+*2026-12-23, at hamza's asking: the lessons of Erlang and the rest, what the algebra says of each, and whether this restricts. Read for it: Discord's account of Elixir at five million users (2017), the Erlang team's on many senders (2021) and its Efficiency Guide, Hebert's "Handling Overload", the abstract, introduction and conclusions of Fowler, Attard, Marshall, Gay and Trinder's "Special Delivery" (mailbox types), the opening of
+Fowler, Lindley and Wadler's "Mixing Metaphors" (2017), and the figures of Tu, Liu, Song and Zhang's study of Go's bugs (2019), these last by its abstract. Their numbers are theirs, on their machines.*
+
+| lesson | the numbers | the algebra | here |
+|---|---|---|---|
+| **A message is copied**, since each process has a heap of its own | Discord read one table a process kept: 12 µs a question, 7 through a copying store, 0.3 where it was shared | what cannot change needs no copy: a frozen value's right to be read may be duplicated | shared by reference on Go and the browser. **Windows has no collector, and this is open** (§10) |
+| **A process is one at a time** | one guild of 30,000 listeners took 0.9 to 2.1 s to publish an event | a process is a total order of its messages. Only steps that commute may be taken apart | the same limit, and no word lifts it. `oro check` can say which steps commute, which is where a process may be split |
+| **An inbox without an end** takes the machine with it | Discord's outages: a request timed out, was asked again, and the old one stayed in the queue | a queue is a resource with a size | it has one. **Waiting is not enough** (Hebert): who sends must be able to be told no |
+| **A scan of the inbox** | the whole queue at each receive; Erlang's compiler finds the pattern of a call and its answer, and starts there | an answer in a queue of its own needs no search | `call` waits on its own inbox of one place, so there is nothing to find. A `receive` that may scan is reported |
+| **Many senders to one process** meet at its lock | rebuilt in OTP 25 | only the order of one sender's messages was ever promised, so different senders need not meet | promise that and no more, from the first day |
+| **Messages do not end deadlock** | of 171 bugs in Go programs, 85 blocked, and 58% of those were of messages | a cycle of waits. Calls that only go down an order have none (Dijkstra, 1968). Mailbox types find a process that waits for itself, and not two that wait for each other | the graph of who calls whom is computed, and a cycle reported |
+| **One set for all that a process hears** ("type pollution") | | an address is contravariant: with f : A → B, an address of B is an address of A | §10's `via` |
+
+**And one that is ours.** That a step ends ([kept-research](kept-research.md) §8 item 4) says that no process is starved for ever; it does not say *soon*. Erlang takes the processor from a process after some thousands of steps. Go does as well. Where the scheduler is ours, on windows, a step of a second holds back every process of its thread: more than one thread,
+or a yield at a long loop's back edge, its cost to be measured (concurrency-research's M6).
+
+## 10. Is it as expressive as it can be?
+
+Nearly, and not as §2 has it. In principle nothing is lost beside Erlang or Go: actors and channels translate into each other with types and meaning kept (Fowler, Lindley and Wadler). What a program meets is another matter. **Five things are missing from §2**, each needed by an ordinary server:
+
+1. **A message that holds an address of its own kind.** `set Msg = 'join(Address(Msg)) ∪ …` is refused today, as is a pair of sets that name each other: a set that mentions itself contains itself. True of `Array(Msg)`, whose values are made of Msg's. An address is a name and is made of no message, so under `Address` and `Reply` the equation is well founded, whatever Msg is. The rule is to be
+   *no set contains itself but through an address*. Without it no ring, no chat and no process that introduces itself can be written.
+2. **`offer(c, m)`**, `send` that answers whether there was room, and never waits.
+3. **`via(c, 'got)`**, the address that puts what it is sent under a constructor: `via : Address(B) × (A → B) → Address(A)`, for f a constructor, so data and no closure. A library's process answers a client whose messages it cannot know, and a process asks without waiting.
+4. **A question withdrawn.** A `call` that gives up takes its message out of the queue if nobody has taken it, and a server can ask whether a reply is still wanted. It is what broke Discord twice, and Erlang cannot: the queue is the receiver's.
+5. **Processes made as the program runs**, one for a connection, and tables and maps of addresses.
+
+**What stays out, and what it costs:**
+- *A function in a message.* No closure outlives staging. A program is closed, so its jobs are finitely many and a variant says them (Reynolds, 1972). A spelling is lost and no program.
+- *A message no set lists.* Kay's late binding, given up for the proof (§1 item 3).
+- *Waiting to send or to receive, whichever is first*, Go's `select` with both. No model of asynchronous sends has it (Palamidessi, 2003). `offer` and a `receive` are what is written.
+- *Killing a process at any moment*, and *a process on another machine* (§6, concurrency-research §8).
+
+**Open: a table in a message on windows.** On Go the collector frees what two processes read. On windows a table is released at its owner's death (ADR 0096), and a message has two. By liveness: where the sender reads it no more it is moved, for nothing; else it is copied, or counted, as Pony's collector does. Moved and copied first, the copies reported; a count when a program is slow by one. Not measured.
+
+## 11. Sources of §9 and §10
+
+[Discord](https://discord.com/blog/how-discord-scaled-elixir-to-5-000-000-concurrent-users), [many senders](https://www.erlang.org/blog/parallel-signal-sending-optimization/), [Efficiency Guide](https://www.erlang.org/doc/system/eff_guide_processes), [Hebert](https://ferd.ca/handling-overload.html), [Special Delivery](https://arxiv.org/abs/2306.12935), [Mixing Metaphors](https://arxiv.org/abs/1611.06276),
+[Go's bugs](https://songlh.github.io/paper/go-study.pdf), [Pony on backpressure](https://tutorial.ponylang.io/runtime-basics/backpressure). Palamidessi, *Comparing the expressive power of the synchronous and asynchronous π-calculi* (2003), and Reynolds's *Definitional interpreters* (1972) from memory.

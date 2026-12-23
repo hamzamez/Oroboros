@@ -745,6 +745,9 @@ func (e *ev) inDomain(t, i Val, what string) {
 	if l, ok := i.(lit); ok && l.t.Kind != core.KInt {
 		return
 	}
+	if _, ok := e.read(i).(tup); ok { // several values are no index: "an index is not decided"
+		e.fits(i, "int", "in an index")
+	}
 	// AN INDEX AND A LENGTH BOTH KNOWN ARE DECIDED BY EVALUATION, as staging folds any constant (ADR 0009): 0 <= k < n at two integers
 	// is true or false now, and true it is no obligation. Owed, a grammar's class tables, each entry an inner table read at a known
 	// k, gave the prover thousands of such claims and half its compile (grammarlib-2026-12-18). False, it is owed as before, so the
@@ -1276,13 +1279,13 @@ func (e *ev) showVal(v Val) string {
 	case tup: // a tuple as written, `("", "*.*")`, where each component is said
 		parts := make([]string, len(w.vs))
 		for i, x := range w.vs {
-			if parts[i] = e.showVal(x); parts[i] == kind(x) || parts[i] == "…" {
-				return kind(v)
+			if parts[i] = e.showVal(x); parts[i] == e.kindSaid(x) || parts[i] == "…" {
+				return e.kindSaid(v)
 			}
 		}
 		return "(" + strings.Join(parts, ", ") + ")"
 	}
-	return kind(v)
+	return e.kindSaid(v)
 }
 
 // setOfVal is the set a message gives a value, by its kind.
@@ -1370,8 +1373,46 @@ func (e *ev) nameOf(v Val) string {
 			return n
 		}
 	}
+	if t, ok := e.read(v).(tup); ok {
+		return e.tupleSaid(t)
+	}
 	return kind(v)
 }
+
+// tupleSaid is a tuple by what it is: a variant's value is held as its tag and its slots, and is a value of its set, `an Option`; another is
+// several values, said by their sets, `(Int, Int)`. A `Result` was "a tuple of 3" (waits, weblog 2026-12-22).
+func (e *ev) tupleSaid(t tup) string {
+	if len(t.vs) == 0 || PlantTupleCounted {
+		return kind(t)
+	}
+	if s := e.tagOf(t.vs[0]); s == "option" {
+		return "an Option"
+	} else if s != "" {
+		return "a value of " + core.ShowSet(s)
+	}
+	parts := make([]string, len(t.vs))
+	for i, x := range t.vs {
+		if u, ok := e.read(x).(tup); ok {
+			parts[i] = strings.TrimPrefix(strings.TrimPrefix(e.tupleSaid(u), "a value of "), "an ")
+		} else if s := e.tagOf(x); s != "" {
+			parts[i] = core.ShowSet(s)
+		} else {
+			parts[i] = e.hostSetOfVal(x)
+		}
+	}
+	return "(" + strings.Join(parts, ", ") + ")"
+}
+
+// kindSaid is a value's kind as a refusal says it, a tuple by what it is.
+func (e *ev) kindSaid(v Val) string {
+	if t, ok := v.(tup); ok {
+		return e.tupleSaid(t)
+	}
+	return kind(v)
+}
+
+// PlantTupleCounted says a tuple by how many it is, as before (TestATupleIsSaidByWhatItIs).
+var PlantTupleCounted bool
 
 // tableOrKind says a table by its name or as its literal, and any other value by its kind: a function's λ as written may be a
 // library's, with names the program never wrote.

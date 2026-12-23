@@ -1,6 +1,7 @@
 package core
 
 import (
+	"errors"
 	"fmt"
 	"github.com/hamzamez/oroboros/tally"
 	"math/big"
@@ -70,6 +71,8 @@ type parser struct {
 	// eliminability: a definitional extension is conservative), so a header
 	// names its own set and the checker sees the set it denotes (ADR 0084).
 	setDefs map[string]Expr
+	setAt   map[string]int // the line each set of the file that is no variant is defined on
+	early   string         // what is wrong with the first one named before it
 	// setFns are the module's set-valued functions, `set F(x̄) = e` with e no
 	// union of tags (ADR 0064 item 7): an abbreviation over parameters,
 	// F(ā) unfolded to e[ā/x̄] where it is used (substExpr)
@@ -184,6 +187,9 @@ func readProgram(im *Imports, src, module, dir, root string) (read []Decl, err e
 	if err != nil {
 		return nil, err
 	}
+	if p.early != "" {
+		return nil, errors.New(p.early)
+	}
 	// THE FILE'S INTERFACE IS WRITTEN ACROSS ITS ITEMS (ADR 0078): its line the first marked definition's, the file's where none is
 	first := map[string]int{}
 	for _, d := range items {
@@ -226,6 +232,11 @@ func (p *parser) registerSets(src, dir, root string) {
 	for i := 0; i+1 < len(toks); i++ {
 		if toks[i].kind == tIdent && toks[i].text == "set" && toks[i+1].kind == tIdent && declStart(toks, i) && isVariantAt(toks, i+2) {
 			p.sets[toks[i+1].text] = unsetName(toks[i+1].text)
+		} else if toks[i].kind == tIdent && toks[i].text == "set" && i+2 < len(toks) && toks[i+1].kind == tIdent && toks[i+2].text == "=" && declStart(toks, i) {
+			if p.setAt == nil {
+				p.setAt = map[string]int{}
+			}
+			p.setAt[toks[i+1].text] = toks[i].line
 		}
 		if toks[i].kind == tIdent && toks[i].text == "use" && toks[i].nl {
 			path, alias := "", ""
@@ -1275,6 +1286,9 @@ func (p *parser) toSet(e Expr, mode string) Expr {
 	return out
 }
 
+// PlantSetNamedEarly takes a set named before its definition for a name of nothing (TestSetsInACircleAreRefused).
+var PlantSetNamedEarly bool
+
 func (p *parser) set(e Expr) Expr {
 	switch e := e.(type) {
 	case *Var:
@@ -1288,6 +1302,10 @@ func (p *parser) set(e Expr) Expr {
 		}
 		if d, ok := p.setDefs[e.Name]; ok {
 			return d
+		}
+		if at := p.setAt[e.Name]; at > 0 && p.early == "" && !PlantSetNamedEarly {
+			p.early = fmt.Sprintf("line %d: set %s is named before it is defined, on line %d: a set is defined before what names it, and two that name each other are "+
+				"defined by themselves, which the language has not (type-algebra.md §3.1)", p.toks[max(p.i-1, 0)].line, e.Name, at)
 		}
 		return &Var{Name: p.setName(e.Name)}
 	case *Apply:

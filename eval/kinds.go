@@ -85,6 +85,29 @@ func (e *ev) kindOf(ty string) string {
 // PlantAddressNoKind gives an address no kind, as before: an integer passes for one to the IR (TestAProgramHasNoAddresses).
 var PlantAddressNoKind bool
 
+// apartBy is how a value of several is taken apart: a variant's by its cases, a tuple by its names.
+func (e *ev) apartBy(t tup) string {
+	if len(t.vs) == 0 {
+		return ""
+	}
+	if sum, ok := e.prog.Sums[e.tagOf(t.vs[0])]; ok {
+		var arms []string
+		for _, c := range sum.Variants {
+			arm := "'" + c.Name
+			if len(c.Payload) > 0 {
+				arm += "(x)"
+			}
+			arms = append(arms, arm+" -> …")
+		}
+		return fmt.Sprintf(": take it apart with `case … { %s }`", strings.Join(arms, "; "))
+	}
+	ns := make([]string, len(t.vs))
+	for i := range ns {
+		ns[i] = fmt.Sprintf("x%d", i+1)
+	}
+	return fmt.Sprintf(": take it apart with `(%s) = …`", strings.Join(ns, ", "))
+}
+
 // fits refuses a value of another kind than a set's.
 func (e *ev) fits(v Val, ty, where string) {
 	have, want := e.sortOf(v), e.kindOf(ty)
@@ -110,22 +133,13 @@ func (e *ev) fits(v Val, ty, where string) {
 	// was called "a tuple of 2"; it is a value of its set, which a `case` takes apart (the book's finding 342). PlantVariantSaidAsTuple.
 	if t, ok := e.read(v).(tup); ok && len(t.vs) > 0 && have == "tuple" && !PlantVariantSaidAsTuple {
 		if name := e.tagOf(t.vs[0]); name != "" {
-			if sum, ok := e.prog.Sums[name]; ok {
-				var arms []string
-				for _, c := range sum.Variants {
-					arm := "'" + c.Name
-					if len(c.Payload) > 0 {
-						arm += "(x)"
-					}
-					arms = append(arms, arm+" -> …")
-				}
-				it, said := e.nameOf(v), e.nameOf(v)
-				if strings.HasPrefix(it, "a tuple") { // a value with no name of its own: the argument
-					it, said = "the argument", "…"
-				}
-				panic(refusal{fmt.Sprintf("%s: %s is a value of %s, a variant, but %s is required here: take it apart with `case %s { %s }`",
-					where, it, core.ShowSet(name), set, said, strings.Join(arms, "; ")), true, false, 0})
+			if _, ok := e.prog.Sums[name]; ok {
+				panic(refusal{fmt.Sprintf("%s: the argument is a value of %s, a variant, but %s is required here%s",
+					where, core.ShowSet(name), set, e.apartBy(t)), true, false, 0})
 			}
+		}
+		if !PlantTupleCounted {
+			more = e.apartBy(t)
 		}
 	}
 	panic(refusal{fmt.Sprintf("%s: %s is %s, but %s is required here%s", where, e.nameOf(v), show[have], set, more), true, false, 0})

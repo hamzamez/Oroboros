@@ -148,13 +148,7 @@ func (e *ev) payloads(w tup, vr variant, def, param string) Val {
 // armSaid is a value in a message of what a choice or a body gives: a variant's by its set, a product's by its size, any other's set.
 func (e *ev) armSaid(x Val) string {
 	if t, ok := e.read(x).(tup); ok {
-		if len(t.vs) > 0 && e.tagOf(t.vs[0]) != "" {
-			if v := e.tagOf(t.vs[0]); v != "option" {
-				return "a value of " + core.ShowName(v)
-			}
-			return "an Option"
-		}
-		return kind(t)
+		return e.tupleSaid(t)
 	}
 	return e.hostSetOfVal(x)
 }

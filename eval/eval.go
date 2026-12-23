@@ -254,7 +254,7 @@ func (e *ev) lift(v Val, r *region) ir.V {
 		if len(v.vs) == 0 { // 1 is represented by {0} (data.md §3.6)
 			return e.one(ir.Stmt{Op: ir.OConst, Lit: core.Int(0)}).v
 		}
-		e.refuse("a tuple of %d is several values where one is wanted", len(v.vs))
+		e.refuse("%s is several values where one is wanted%s", e.tupleSaid(v), e.apartBy(v))
 	case tab:
 		if len(v.cols) == 1 {
 			return e.lift(v.cols[0], r)
@@ -287,7 +287,7 @@ func (e *ev) lift(v Val, r *region) ir.V {
 	case set:
 		e.refuse("%s is a set, a static value, and has no value at run time", core.ShowSet(v.ty))
 	}
-	e.refuse("%s where one value is wanted", kind(v))
+	e.refuse("%s where one value is wanted", e.kindSaid(v))
 	return 0
 }
 
@@ -362,7 +362,7 @@ func (e *ev) table(t Val) tab {
 	case seg:
 		return e.tabulate(e.segRule(t))
 	}
-	e.refuse("%s where a table is wanted", kind(t))
+	e.refuse("%s where a table is wanted", e.kindSaid(t))
 	return tab{}
 }
 
@@ -577,7 +577,7 @@ func (e *ev) put(b tab, i, x Val) tab {
 	}
 	xs := like(b.shape, x)
 	if len(xs) != len(b.cols) {
-		e.refuse("a table of elements of one shape is given %s", kind(x))
+		e.refuse("a table of elements of one shape is given %s", e.kindSaid(x))
 	}
 	for _, v := range xs {
 		if n := len(atoms(v)); n != 1 {
@@ -670,7 +670,7 @@ func (e *ev) length(t Val) Val {
 		}
 		return e.lenAtom(t.v)
 	case tup, rec, clo, glob, set, place:
-		e.refuse("len of %s", kind(t))
+		e.refuse("len of %s", e.kindSaid(t))
 	}
 	return e.lenAtom(t)
 }
@@ -765,7 +765,7 @@ func (e *ev) write(v Val, x Val) {
 	if p.of != nil { // a window's writes are its buffer's
 		s, ok := x.(seg)
 		if !ok {
-			e.refuse("a part of a buffer is written by its elements, and here by %s", kind(x))
+			e.refuse("a part of a buffer is written by its elements, and here by %s", e.kindSaid(x))
 		}
 		x = s.b
 	}
@@ -804,7 +804,7 @@ func (e *ev) get(v Val, l string) Val {
 	}
 	// PlantFieldUnsaid says only the two words, as before (TestARefusalIsInTheProgramsWords)
 	if PlantFieldUnsaid {
-		e.refuse(".%s of %s", l, kind(v))
+		e.refuse(".%s of %s", l, e.kindSaid(v))
 	}
 	e.refuse("`.%s` reads a record's field, and %s is %s: what a host's value does is a function of its module's, called with it, `%s(%s, …)`",
 		l, e.nameOf(v), e.setShownOf(v), l, e.nameOf(v))
@@ -814,7 +814,7 @@ func (e *ev) get(v Val, l string) Val {
 func (e *ev) override(v Val, l string, x Val) Val {
 	r, ok := v.(rec)
 	if !ok {
-		e.refuse("%s is no record, to be overridden at %s", kind(v), l)
+		e.refuse("%s is no record, to be overridden at %s", e.kindSaid(v), l)
 	}
 	vs := append([]Val(nil), r.vs...)
 	for i, n := range r.labels {
@@ -2033,7 +2033,7 @@ func (e *ev) apply(f Val, as []Val) Val {
 			// another shape is of another set, whatever the arms say. The evaluator said only the arities (stepfive §(d)(i)).
 			if k, ok := as[0].(clo); ok && eliminator(k) && len(k.lam.Params) != len(f.vs) && !PlantCaseShapeUnsaid {
 				e.refuse("a `case` takes apart a value of one variant, and this one is given %s, of another variant's shape: two "+
-					"variants are two sets, whatever their shapes (ADR 0196)", e.showVal(f))
+					"variants are two sets, whatever their shapes (ADR 0196)", e.kindSaid(f))
 			}
 			// A VARIANT HAS NO COMPONENTS A PROGRAM MAY ASK FOR: its tag and its slots are how it is held (ADR 0042), and `'some(n)[0]`
 			// answered the tag. PlantVariantProjected.
@@ -2051,7 +2051,7 @@ func (e *ev) apply(f Val, as []Val) Val {
 			}
 			if l, ok := as[0].(lit); ok && l.t.Kind == core.KInt { // a component by its place
 				if l.t.Int < 0 || l.t.Int >= int64(len(f.vs)) {
-					e.refuse("a tuple of %d has no component %d", len(f.vs), l.t.Int)
+					e.refuse("%s has %d components, and none numbered %d: they are from 0", e.tupleSaid(f), len(f.vs), l.t.Int)
 				}
 				return f.vs[l.t.Int]
 			}
@@ -2097,7 +2097,7 @@ func (e *ev) apply(f Val, as []Val) Val {
 	if t, ok := f.(tup); ok && e.variantTuple(t) {
 		e.refuse("%s is taken apart by `case`, and is no function: which payload it has is its tag's to say", e.armSaid(t))
 	}
-	e.refuse("%s is applied to %d argument(s)", kind(f), len(as))
+	e.refuse("%s is applied to %d argument(s)", e.kindSaid(f), len(as))
 	return nil
 }
 
@@ -2127,7 +2127,7 @@ func (e *ev) index(t, i Val) Val {
 			e.refuse("a pattern of %d names takes apart a product, and %s is %s, one value: `(%s) = …` needs a value of %d components (products.md)",
 				len(c.lam.Params), e.nameOf(t), e.setShownOf(t), strings.Join(shownParams(c.lam.Params), ", "), len(c.lam.Params))
 		}
-		e.refuse("%s is applied to a function", kind(t))
+		e.refuse("%s is applied to a function", e.kindSaid(t))
 	}
 	e.within_(t, i)
 	switch t := t.(type) {
@@ -2236,7 +2236,7 @@ func (e *ev) index(t, i Val) Val {
 		}
 		return e.index(mapv{dyn{-1}, e.lit1(t), false, nil}, i)
 	}
-	e.refuse("%s is indexed", kind(t))
+	e.refuse("%s is indexed", e.kindSaid(t))
 	return nil
 }
 

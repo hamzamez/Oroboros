@@ -79,7 +79,7 @@ func (e *ev) join(vs []Val, mark ir.V, cols *[][]Val, res *[]ir.V) Val {
 			}
 			b := e.sortOf(v)
 			if names[a] != "" && names[b] != "" && a != b && !(a == "int" && b == "num" || a == "num" && b == "int") {
-				e.refuse("one arm of a choice gives %s, %s, and another %s, %s: a value is of one sort", kind(first), names[a], kind(v), names[b])
+				e.refuse("one arm of a choice gives %s, %s, and another %s, %s: a value is of one sort", e.kindSaid(first), names[a], e.kindSaid(v), names[b])
 			}
 		}
 	}
@@ -109,7 +109,7 @@ func (e *ev) join(vs []Val, mark ir.V, cols *[][]Val, res *[]ir.V) Val {
 			}
 			if w, ok := v.(tup); !ok || len(w.vs) != len(f.vs) {
 				if len(f.vs) == 0 {
-					e.refuse("one arm of a choice gives the unit () and another %s: 1 = {()} is disjoint from every other set", kind(v))
+					e.refuse("one arm of a choice gives the unit () and another %s: 1 = {()} is disjoint from every other set", e.kindSaid(v))
 				}
 				e.refuse("one arm of a choice gives %s and another %s: no set holds both", e.armSaid(first), e.armSaid(v))
 			}
@@ -176,7 +176,7 @@ func (e *ev) join(vs []Val, mark ir.V, cols *[][]Val, res *[]ir.V) Val {
 			case dyn:
 				return w
 			}
-			e.refuse("one arm of a choice gives a table and another %s", kind(v))
+			e.refuse("one arm of a choice gives a table and another %s", e.kindSaid(v))
 			return nil
 		})}
 	case mapv:
@@ -189,7 +189,7 @@ func (e *ev) join(vs []Val, mark ir.V, cols *[][]Val, res *[]ir.V) Val {
 		return mapv{sh, parts(1, func(v Val, i int) Val {
 			w, ok := v.(mapv)
 			if !ok {
-				e.refuse("one arm of a choice gives a map and another %s", kind(v))
+				e.refuse("one arm of a choice gives a map and another %s", e.kindSaid(v))
 			}
 			return w.v
 		})[0], f.live, f.cap}
@@ -223,7 +223,7 @@ func (e *ev) join(vs []Val, mark ir.V, cols *[][]Val, res *[]ir.V) Val {
 				for _, w := range vs {
 					if t, ok := w.(tup); !ok || len(t.vs) != 0 {
 						if _, gone := w.(absent); !gone {
-							e.refuse("one arm of a choice gives the unit () and another %s: 1 = {()} is disjoint from every other set", kind(w))
+							e.refuse("one arm of a choice gives the unit () and another %s: 1 = {()} is disjoint from every other set", e.kindSaid(w))
 						}
 					}
 				}
@@ -231,7 +231,7 @@ func (e *ev) join(vs []Val, mark ir.V, cols *[][]Val, res *[]ir.V) Val {
 			// a table's entries joined for their shape are no choice's arms: a product among them is several values where an entry
 			// is one, `fmt.Println(1, utf16.EncodeRune(r))` (TestAHostsProductIsSeveralValues)
 			if u, ok := v.(tup); ok && len(u.vs) > 1 && e.shaping > 0 {
-				e.refuse("a tuple of %d is %d values where one is wanted: an entry of a table is one value", len(u.vs), len(u.vs))
+				e.refuse("%s is several values where one is wanted: an entry of a table is one value%s", e.tupleSaid(u), e.apartBy(u))
 			}
 			// two kinds, said both: `if b { 'ok(n) } else { 0 }`, whose one arm gives a variant's value (specj-2026-12-12)
 			for _, w := range vs {
@@ -243,7 +243,7 @@ func (e *ev) join(vs []Val, mark ir.V, cols *[][]Val, res *[]ir.V) Val {
 					e.refuse("one arm of a choice gives %s and another %s: no set holds both", e.armSaid(a), e.armSaid(b))
 				}
 			}
-			e.refuse("a choice gives %s", kind(v))
+			e.refuse("a choice gives %s", e.kindSaid(v))
 		}
 	}
 	// one φ for one value, however many names have it: a buffer the loop leaves with as its value and in its place is one
@@ -334,7 +334,7 @@ func (e *ev) besideTable(vs []Val) (Val, bool) {
 			e.refuse("one arm of a choice gives a table and another a string literal: Array and String are two sorts, related " +
 				"by UTF-8 only where the program says so (utf8_encode, utf8_decode; ADR 0187)")
 		}
-		e.refuse("one arm of a choice gives a table and another %s", kind(v))
+		e.refuse("one arm of a choice gives a table and another %s", e.kindSaid(v))
 	}
 	if PlantTextJoinedAsBytes {
 		for i, v := range vs {

@@ -915,6 +915,9 @@ func loadResolved(forms []Form, resolve Resolver, th TargetTheory) (*Program, []
 		}
 	}
 
+	if err := wellFounded(sums); err != nil {
+		return nil, nil, nil, err
+	}
 	p := NewProgram()
 	sort.Strings(unresolved)
 	p.Unresolved = unresolved

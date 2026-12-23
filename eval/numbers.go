@@ -56,7 +56,7 @@ func (e *ev) owesNumbers(v Val, ty, def, param string) {
 		return
 	}
 	if p.K == ir.PFalse {
-		e.refuse("%s's parameter %s is declared in %s, and is given %s", core.ShowName(def), core.ShowName(param), core.ShowSet(ty), kind(v))
+		e.refuse("%s's parameter %s is declared in %s, and is given %s", core.ShowName(def), core.ShowName(param), core.ShowSet(ty), e.kindSaid(v))
 	}
 	e.require(p, args, def, e.what(p, args)+" at "+core.ShowName(param))
 }

@@ -29,6 +29,9 @@ import (
 // printed Go's `[]/*Nonesuch?*/`, which does not build, and `fn g(x ∈ Nonesuch)`
 // was refused at its first use as though Nonesuch were a set.
 
+// PlantPayloadUnbound takes a variant for a set whatever its constructors carry (TestSetsInACircleAreRefused).
+var PlantPayloadUnbound bool
+
 // UnboundSet is unboundSet for a claim in a body.
 func (tg *Target) UnboundSet(ty string, sums map[string]*core.Sum) string {
 	return tg.unboundSet(ty, sums)
@@ -98,6 +101,13 @@ func (tg *Target) unboundSet(ty string, sums map[string]*core.Sum) string {
 	}
 	// A PROGRAM'S VARIANT is a set (ADR 0165: a definition's parameter may be one)
 	if s := sums[ty]; s != nil && len(s.Params) == 0 && !PlantVariantNoSet {
+		// and what each of its constructors carries is one: `set A = 'a(B) ∪ 'z` before B is defined carried a name of nothing (core/wellfounded.go says
+		// no path comes back)
+		for _, v := range s.Variants {
+			if u := tg.unboundSet(v.Payload, sums); u != "" && !PlantPayloadUnbound {
+				return u
+			}
+		}
 		return ""
 	}
 	if head, args, ok := core.Applied(ty); ok {

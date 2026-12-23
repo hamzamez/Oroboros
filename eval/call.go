@@ -56,7 +56,7 @@ func (e *ev) placesCall(f Val, name string, as []Val, lent []int, results int, c
 		isLent[i] = true
 		p, ok := args[i].(place)
 		if !ok {
-			e.refuse("argument %d of %s is a buffer it is lent, and takes a `var`; %s is none", i+1, core.ShowName(name), kind(args[i]))
+			e.refuse("argument %d of %s is a buffer it is lent, and takes a `var`; %s is none", i+1, core.ShowName(name), e.kindSaid(args[i]))
 		}
 		places[k] = p
 		e.own(p)
@@ -79,7 +79,7 @@ func (e *ev) placesCall(f Val, name string, as []Val, lent []int, results int, c
 		if c := keptAt(cd, i); c != "" {
 			p, ok := args[i].(place)
 			if !ok {
-				e.refuse("argument %d of %s is a struct the host keeps, and takes a cell; %s is none (ADR 0191)", i+1, core.ShowName(name), kind(args[i]))
+				e.refuse("argument %d of %s is a struct the host keeps, and takes a cell; %s is none (ADR 0191)", i+1, core.ShowName(name), e.kindSaid(args[i]))
 			}
 			args[i] = e.address(p, c)
 			continue
@@ -155,7 +155,7 @@ func (e *ev) placesCall(f Val, name string, as []Val, lent []int, results int, c
 					outs, outRecs, outAt = append(outs, r), append(outRecs, ""), append(outAt, i)
 					vs = append(vs, r.v)
 				default:
-					e.refuse("argument %d of %s is a list of cells the host writes, and one of them is %s (spec/local.md §5)", i+1, core.ShowName(name), kind(x))
+					e.refuse("argument %d of %s is a list of cells the host writes, and one of them is %s (spec/local.md §5)", i+1, core.ShowName(name), e.kindSaid(x))
 				}
 			}
 			l := e.one(ir.Stmt{Op: ir.OArray, Args: vs})
@@ -177,7 +177,7 @@ func (e *ev) placesCall(f Val, name string, as []Val, lent []int, results int, c
 	default:
 		p, ok := v.(tup)
 		if !ok || len(p.vs) != n {
-			e.refuse("%s hands back %d value(s), and gives %s", core.ShowName(name), n, kind(v))
+			e.refuse("%s hands back %d value(s), and gives %s", core.ShowName(name), n, e.kindSaid(v))
 		}
 		parts = p.vs
 	}
@@ -805,7 +805,7 @@ func (e *ev) prim(name string, as []Val) Val {
 	}
 	if name == core.QedName { // a proof's end, or a case's (lemma.go)
 		if u, ok := as[0].(tup); !ok || len(u.vs) > 0 {
-			e.refuse("the block ends in %s, and its header says it answers (): discard it with a statement after it, `()`", kind(as[0]))
+			e.refuse("the block ends in %s, and its header says it answers (): discard it with a statement after it, `()`", e.kindSaid(as[0]))
 		}
 		e.concludes()
 		return tup{}
@@ -1160,7 +1160,7 @@ func (e *ev) instance(name string, p emit.Prim, as []Val) Val {
 	for _, a := range as[:n] {
 		s, ok := a.(set)
 		if !ok {
-			e.refuse("%s's static argument is %s, which is no set", core.ShowName(name), kind(a))
+			e.refuse("%s's static argument is %s, which is no set", core.ShowName(name), e.kindSaid(a))
 		}
 		sets = append(sets, s.ty)
 	}
@@ -1190,7 +1190,7 @@ func (e *ev) alloc(v Val) Val {
 	case dyn:
 		return e.tabulate(rule{n: e.length(t), f: t})
 	}
-	e.refuse("alloc of %s", kind(v))
+	e.refuse("alloc of %s", e.kindSaid(v))
 	return nil
 }
 
@@ -1236,14 +1236,14 @@ func (e *ev) storeInto(b, i, x Val) Val {
 		e.refuse("`:=` writes a `var`, and what is written here is a table, a value, which never changes (ADR 0018, 0047): make it a buffer where " +
 			"it is bound, `var t := …`")
 	}
-	e.refuse("a store into %s, which is no buffer", kind(b))
+	e.refuse("a store into %s, which is no buffer", e.kindSaid(b))
 	return nil
 }
 
 func (e *ev) insert(m, k, x Val) Val {
 	t, ok := m.(mapv)
 	if !ok {
-		e.refuse("an insert into %s, which is no map buffer", kind(m))
+		e.refuse("an insert into %s, which is no map buffer", e.kindSaid(m))
 	}
 	// AN INSERT INTO A MAP VALUE IS INTO ITS COPY (ADR 0216): a value never changes, so a cell holding one that is written
 	// holds the copy written, and the value, wherever else it is held, stays as it was. `var after := before` lent to a

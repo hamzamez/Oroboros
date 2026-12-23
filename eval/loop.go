@@ -98,13 +98,13 @@ func (e *ev) tail(t Exp, en *env, xs, cs *[]exit) {
 				if len(as) == 1 {
 					if l, ok := as[0].(clo); ok {
 						_ = l
-						e.refuse("%s is taken apart as a product", kind(f))
+						e.refuse("%s is taken apart as a product", e.kindSaid(f))
 					}
 				}
 			}
 			break
 		}
-		e.refuse("a loop's arm goes round through %s", kind(f))
+		e.refuse("a loop's arm goes round through %s", e.kindSaid(f))
 	default:
 		e.refuse("a loop's arm goes round where no tail is")
 	}
@@ -234,7 +234,7 @@ func (e *ev) loop(t Loop, en *env) Val {
 		pick := func(assumed, actual Val, put func(Val)) {
 			as, bs := atoms(assumed), like(assumed, actual)
 			if len(as) != len(bs) {
-				e.refuse("a loop's state is %s and then %s", kind(assumed), kind(actual))
+				e.refuse("a loop's state is %s and then %s", e.kindSaid(assumed), e.kindSaid(actual))
 			}
 			for i := range as {
 				if _, ok := as[i].(changes); ok {
@@ -338,7 +338,7 @@ func (e *ev) widen(assumed, now, got Val, changed *bool) Val {
 	switch assumed.(type) {
 	case changes:
 		if len(atoms(got)) != 1 && !gotAbsent {
-			e.refuse("a loop's variable is one value and then %s", kind(got))
+			e.refuse("a loop's variable is one value and then %s", e.kindSaid(got))
 		}
 		if !gotAbsent {
 			e.loopSort(now, got)
@@ -438,7 +438,7 @@ func (e *ev) widen(assumed, now, got Val, changed *bool) Val {
 			return all(g)
 		}
 	}
-	e.refuse("a loop's state is %s and then %s", kind(assumed), kind(got))
+	e.refuse("a loop's state is %s and then %s", e.kindSaid(assumed), e.kindSaid(got))
 	return nil
 }
 
@@ -452,7 +452,7 @@ func (e *ev) loopSort(was, got Val) {
 	names := map[string]string{"int": "Int", "num": "N", "string": "String", "bool": "Bool"}
 	a, b := e.sortOf(was), e.sortOf(got)
 	if names[a] != "" && names[b] != "" && a != b && !(a == "int" && b == "num" || a == "num" && b == "int") {
-		e.refuse("a loop's variable is %s, %s, and a back edge brings %s, %s: a value is of one sort", kind(was), names[a], kind(got), names[b])
+		e.refuse("a loop's variable is %s, %s, and a back edge brings %s, %s: a value is of one sort", e.kindSaid(was), names[a], e.kindSaid(got), names[b])
 	}
 }
 

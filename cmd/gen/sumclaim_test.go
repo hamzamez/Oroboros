@@ -79,8 +79,8 @@ func TestAVariantInAVariantCrossesAsItsParts(t *testing.T) {
 func TestAnEntrysAnswerIsItsHeaders(t *testing.T) {
 	for _, c := range []struct{ body, want string }{
 		{"if n > 3 { 'some(n) } else { 'none }", "its header says it answers Int, and its body gives an Option"},
-		{"(n, 2)", "its header says it answers Int, and its body gives a tuple of 2"},
-		{"if n > 3 { 1 } else { (1, 2) }", "one arm of a choice gives Int and another a tuple of 2: no set holds both"},
+		{"(n, 2)", "its header says it answers Int, and its body gives (Int, Int)"},
+		{"if n > 3 { 1 } else { (1, 2) }", "one arm of a choice gives Int and another (Int, Int): no set holds both"},
 		{"if n > 3 { 'some(1) } else { n }", "one arm of a choice gives an Option and another Int: no set holds both"},
 	} {
 		src := "export fn f(n ∈ 0..9) (Int) { " + c.body + " }\n"

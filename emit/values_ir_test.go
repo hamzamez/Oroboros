@@ -91,7 +91,7 @@ func TestWithoutAMultiResultSigItIsStillAClosure(t *testing.T) {
 export fn pair(a ∈ Int, b ∈ Int) (Any) { (a, b) }`, "pair")
 	// The IR lowers a product natively, so this is an arity mismatch with the
 	// one result the signature declares, which is the boundary.
-	if err == nil || !strings.Contains(err.Error(), "its header says it answers Any, and its body gives a tuple of 2") {
+	if err == nil || !strings.Contains(err.Error(), "its header says it answers Any, and its body gives (Int, Int)") {
 		t.Errorf("no multi-result sig means no product, got %v", err)
 	}
 }

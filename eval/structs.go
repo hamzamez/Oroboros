@@ -139,7 +139,7 @@ var PlantCStringListUnfolded bool
 func (e *ev) section(v Val, x, path string) Val {
 	t, ok := v.(tup)
 	if !ok || len(t.vs) != 2 {
-		e.refuse("%s is an Option, and is given %s", path, kind(v))
+		e.refuse("%s is an Option, and is given %s", path, e.kindSaid(v))
 	}
 	some := e.global(core.SomeTag())
 	return e.branch(e.prim("=", []Val{t.vs[0], some}), func() Val {
@@ -259,7 +259,7 @@ func (e *ev) inStructs(name string, as []Val) []Val {
 		v := e.read(out[in.Index])
 		r, ok := v.(rec)
 		if !ok {
-			e.refuse("argument %d of %s is %s, and is given %s", in.Index+1, core.ShowName(name), core.ShowSet(in.CType), kind(v))
+			e.refuse("argument %d of %s is %s, and is given %s", in.Index+1, core.ShowName(name), core.ShowSet(in.CType), e.kindSaid(v))
 		}
 		e.labels(r, in.Rec, "")
 		out[in.Index] = e.structRef(in.CType, in.Rec, r, func(j int) string {

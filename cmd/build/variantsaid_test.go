@@ -24,8 +24,8 @@ func TestAVariantGivenForItsPayloadIsSaid(t *testing.T) {
 	if !planted.Due(t) {
 		return
 	}
-	eval.PlantVariantSaidAsTuple = true
-	defer func() { eval.PlantVariantSaidAsTuple = false }()
+	eval.PlantVariantSaidAsTuple, eval.PlantTupleCounted = true, true
+	defer func() { eval.PlantVariantSaidAsTuple, eval.PlantTupleCounted = false, false }()
 	if _, err := buildOnly(t, src, "windows"); err == nil || !strings.Contains(err.Error(), "a tuple of 2 is a tuple") {
 		t.Errorf("with the variant said as a tuple, the refusal is %v: the test cannot see the fault", err)
 	}

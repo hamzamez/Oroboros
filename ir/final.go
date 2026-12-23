@@ -436,6 +436,15 @@ func finalTypes(tg *emit.Target, f *Func) error {
 	// (nested-2026-12-12). A representation fixed on the outer table fixes its rows'. Least fixed point: a union joins two outer classes, and then
 	// their rows. PlantRowsApart.
 	var held []holding
+	members := func() map[V][]V { // a class's tables, in order: each holding asked of every value of the program was an eighth of a large one's compile (ownkit-2026-12-23)
+		of := map[V][]V{}
+		for v := range V(nv) {
+			if isTable(v) {
+				of[find(v)] = append(of[find(v)], v)
+			}
+		}
+		return of
+	}
 	if !PlantRowsApart {
 		held = holdings(tg, f)
 	}
@@ -470,17 +479,14 @@ func finalTypes(tg *emit.Target, f *Func) error {
 			}
 		}
 		who = ""
+		of := members() // the classes are joined for this round
 		for _, h := range held {
-			r := find(h.t)
-			for v := 0; v < nv; v++ {
-				if !isTable(V(v)) || find(V(v)) != r {
-					continue
-				}
-				if tainted[V(v)] && !tainted[h.e] {
+			for _, v := range of[find(h.t)] {
+				if tainted[v] && !tainted[h.e] {
 					tainted[h.e], again = true, true
 				}
-				ty, fixed := fixedAt[V(v)]
-				if _, unstated := free[V(v)]; !fixed || unstated {
+				ty, fixed := fixedAt[v]
+				if _, unstated := free[v]; !fixed || unstated {
 					continue
 				}
 				if el := core.ArrayElem(unbuffer(ty)); el != "" && fixedAt[h.e] != el && declaresTable(tg, el) {
@@ -773,14 +779,18 @@ func finalTypes(tg *emit.Target, f *Func) error {
 		}
 	}
 	// a table of tables' type is of its rows' representation, the innermost first
+	var of map[V][]V
+	if len(held) > 0 {
+		of = members()
+	}
 	for n := 0; n < 8; n++ {
 		moved := false
 		for _, h := range held {
 			if c, ok := classes[find(h.t)]; ok && c.fixed != "" || taintedClass[find(h.t)] {
 				continue
 			}
-			for v := 0; v < nv; v++ {
-				if x := V(v); isTable(x) && find(x) == find(h.t) && core.ArrayElem(unbuffer(f.Types[x])) != "" {
+			for _, x := range of[find(h.t)] {
+				if core.ArrayElem(unbuffer(f.Types[x])) != "" {
 					prefix := "array "
 					if strings.HasPrefix(f.Types[x], "buffer ") {
 						prefix = "buffer "

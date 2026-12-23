@@ -230,7 +230,7 @@ thirteen o'clock:
 
 <!-- gen go docs/book/code/machines/no-pour.oro -->
 ```
-oro: step, line 8: the body does not establish that its result is in record { big ∈ 0..5, small ∈ 0..3 }
+oro: step, line 9: the body does not establish that its result is in record { big ∈ 0..5, small ∈ 0..3 }
 ```
 
 This pour empties the small jug into the big one whether or not it fits. With 3 gallons in the
@@ -434,7 +434,7 @@ export fn main() (Bool) { step(record { a : 'idle, b : 'idle, locked : false }, 
 
 <!-- gen go docs/book/code/machines/no-lock.oro -->
 ```
-oro: step, line 14: the body does not establish its `ensure`, !(result.a == 'critical && result.b == 'critical)
+oro: step, line 18: the body does not establish its `ensure`, !(result.a == 'critical && result.b == 'critical)
 ```
 
 Refused. And yet the machine is right: this lock does keep the two apart. What went wrong is in
@@ -530,7 +530,7 @@ A process that enters without looking at the lock:
 
 <!-- gen go docs/book/code/machines/no-enter.oro -->
 ```
-oro: step, line 14: the body does not establish its `ensure`, !(result.a == 'critical && result.b == 'critical) && result.locked == (result.a == 'critical || result.b == 'critical)
+oro: step, line 18: the body does not establish its `ensure`, !(result.a == 'critical && result.b == 'critical) && result.locked == (result.a == 'critical || result.b == 'critical)
 ```
 
 A machine started with someone inside and the lock free:
@@ -788,7 +788,7 @@ fn step(s ∈ Jugs, a ∈ Act) (t ∈ Jugs) where s.big != 4 ensure t.big != 4 {
 
 <!-- gen go docs/book/code/machines/no-never.oro -->
 ```
-oro: step, line 7: the body does not establish its `ensure`, result.big != 4
+oro: step, line 8: the body does not establish its `ensure`, result.big != 4
 ```
 
 Refused. But §22.5 taught what that is worth: a refusal says the claim is *not kept*, which is not

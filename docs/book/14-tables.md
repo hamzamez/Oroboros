@@ -1270,10 +1270,11 @@ export fn main() {
 
 <!-- gen go docs/book/code/tables/no-reply.oro -->
 ```
-oro: main, line 24: size's parameter `r'body` is in Array(0..255), and is given a value outside it
+oro: main, line 24: size's parameter `r'body` is in Array(0..255), and is given a value outside it: entry 2 is 305
 ```
 
-305 is not a byte. With `105` in its place:
+305 is not a byte, and the message says where it is: entries are counted from 1, as written.
+With `105` in its place:
 
 <!-- file docs/book/code/tables/reply.oro -->
 ```oro

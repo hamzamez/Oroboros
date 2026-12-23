@@ -824,7 +824,7 @@ export fn main() {
 
 <!-- gen go docs/book/code/state/no-digit-call.oro -->
 ```
-oro: main, line 12: histogram's parameter t is in Array(0..9), and is given a value outside it
+oro: main, line 12: histogram's parameter t is in Array(0..9), and is given a value outside it: entry 2 is 10
 ```
 
 The claim is checked whether or not `histogram` would ever reach the 10: a set in a header is a

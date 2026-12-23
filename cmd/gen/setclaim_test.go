@@ -36,7 +36,7 @@ func TestAClaimActsOnItsSetsComponents(t *testing.T) {
 			"the claim x ∈ Array(0..9) is not proven", &core.PlantBinderTableUnowed},
 		{"export fn main(n ∈ 0..9) (Int) { x ∈ Array(0..9) = alloc(array { n, 1 }); x[0] }", "", nil},
 		{"export fn main(n ∈ 0..900) (Int) { x ∈ Map(Int, 0..9) = map { 1 : n }; len(x) }",
-			"the claim x ∈ a map of values in 0..9 is not proven", &core.PlantBinderTableUnowed},
+			"the claim x ∈ Map(Int, 0..9) is not proven", &core.PlantBinderTableUnowed},
 	} {
 		_, err := onGo(t, c.src+"\n")
 		switch {

@@ -422,15 +422,15 @@ func (e *ev) known(v ir.V, ty string) Val {
 	e.sorts[v] = e.kindOf(ty)
 	e.hostTy[v] = ty
 	live := strings.HasPrefix(ty, "buffer ")
+	if _, x, ok := core.MapTypes(unbuffer(ty)); ok {
+		return mapv{e.ofSet(x), dyn{v}, live, nil}
+	}
 	if el := core.ArrayElem(ty); el != "" || live {
 		if live {
 			el = strings.TrimPrefix(ty, "buffer ")
 		}
 		sh := e.ofSet(el)
 		return tab{shape: sh, cols: []Val{dyn{v}}, live: live, strided: len(atoms(sh)) > 1}
-	}
-	if _, x, ok := core.MapTypes(ty); ok {
-		return mapv{e.ofSet(x), dyn{v}, false, nil}
 	}
 	return dyn{v}
 }
@@ -1252,37 +1252,7 @@ func (e *ev) insert(m, k, x Val) Val {
 	}
 	args := append([]ir.V{e.atom(t.v), e.atom(k)}, e.atoms(xs)...)
 	e.writes(t.v, "an insert")
-	out := mapv{shapeOf(x), e.one(ir.Stmt{Op: ir.OInsert, Args: args}), true, t.cap}
-	if was, ok := e.inserted(t); ok {
-		e.insertedInto(out, was, x)
-	}
-	return out
-}
-
-// inserted is what was put into a map version made here since map(cap), and whether it is known.
-func (e *ev) inserted(m mapv) ([]Val, bool) {
-	d, ok := m.v.(dyn)
-	if !ok {
-		return nil, false
-	}
-	xs, known := e.mapIns[d.v]
-	return xs, known
-}
-
-// insertedInto records a map version made here: what was in it, and x put in it now.
-func (e *ev) insertedInto(m mapv, was []Val, x Val) {
-	d, ok := m.v.(dyn)
-	if !ok {
-		return
-	}
-	if e.mapIns == nil {
-		e.mapIns = map[ir.V][]Val{}
-	}
-	xs := append([]Val(nil), was...)
-	if x != nil {
-		xs = append(xs, x)
-	}
-	e.mapIns[d.v] = xs
+	return mapv{shapeOf(x), e.one(ir.Stmt{Op: ir.OInsert, Args: args}), true, t.cap}
 }
 
 // rangeSet is lo..hi in a computation (ADR 0213): A RANGE IS A STATIC SET, {k ∈ ℤ : lo ≤ k ≤ hi}, ∅ where lo > hi, the

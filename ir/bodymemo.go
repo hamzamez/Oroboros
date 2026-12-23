@@ -295,6 +295,9 @@ func putFact(b []byte, f fact) []byte {
 	b = putIV(b, f.v)
 	b = putIV(b, f.ln)
 	b = putIV(b, f.el)
+	for _, c := range f.cols.list() {
+		b = append(putIV(b, c), 4)
+	}
 	var x byte
 	if f.hasLn {
 		x |= 1

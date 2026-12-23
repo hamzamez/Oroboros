@@ -46,7 +46,7 @@ func TestAnExportsClaimIsOwed(t *testing.T) {
 		case c[1] != "" && (err == nil || !strings.Contains(err.Error(), c[1])):
 			t.Errorf("%s: want a refusal saying %q, got %v", what, c[1], err)
 		}
-		if c[1] == "" || !planted.Due(t) {
+		if c[1] == "" || strings.Contains(what, "a map's") || !planted.Due(t) { // a map's values are owed at a call as a table's are, so its definition is proven by itself and left to nobody
 			continue
 		}
 		eval.PlantExportClaimUnasked = true

@@ -38,10 +38,7 @@ type ev struct {
 	unknownN int
 	zeroAt   string // a record's zero being made: what a component with none is said as
 	zeroC    bool   // a C struct's zero being made: its bytes', a table field's the empty table
-	// mapIns is, of a map buffer's version made here, the values inserted into it since map(cap): what a claim of its values is
-	// owed of. A version made anywhere else is absent, and such a claim is not decided (owesSet)
-	mapIns  map[ir.V][]Val
-	shaping int // inside joinShape: a literal's elements, joined for their shape, are no choice's arms
+	shaping  int    // inside joinShape: a literal's elements, joined for their shape, are no choice's arms
 	// placeName is each place's binder, for a message
 	placeName map[int]string
 	// tabler is the function that fills a table by a rule, in order (inOrder)
@@ -1096,11 +1093,7 @@ func (e *ev) leave(v Val, first int) Val {
 		return e.freeze(v)
 	case mapv:
 		if v.live {
-			m := mapv{v.shape, e.one(ir.Stmt{Op: ir.OFreeze, Args: []ir.V{e.atom(v.v)}}), false, v.cap}
-			if xs, ok := e.inserted(v); ok {
-				e.insertedInto(m, xs, nil)
-			}
-			return m
+			return mapv{v.shape, e.one(ir.Stmt{Op: ir.OFreeze, Args: []ir.V{e.atom(v.v)}}), false, v.cap}
 		}
 		return v
 	case tup:
@@ -1384,9 +1377,7 @@ func (e *ev) newBuffer(t Build, en *env) Val {
 	n := e.eval(t.N, en)
 	shape, ok := e.shape[t.id]
 	if t.Map {
-		m := mapv{shape, e.one(ir.Stmt{Op: ir.ONewMap, Args: []ir.V{e.atom(n)}}), true, n}
-		e.insertedInto(m, nil, nil)
-		return m
+		return mapv{shape, e.one(ir.Stmt{Op: ir.ONewMap, Args: []ir.V{e.atom(n)}}), true, n}
 	}
 	if !ok {
 		shape = dyn{-1}

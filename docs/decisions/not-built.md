@@ -172,7 +172,7 @@ code or a result before it was kept.
 | ir.md §10.4 | a program's own primitive (a `provides` fragment) carried in the IR file, so the printer reads the file alone | **trigger**: no swept program has one |
 | local.md §1 | a table copied in place where its source is dead when the scope begins (`thaw`; Perceus' reuse) | **measurement** |
 | local.md §5 | a host's scalar cell as a stack slot on windows, where a loop passes its address | **measurement** |
-| maps.md §2.1 | a header's declared `Map(K, A × B)`; a hull per component of a map's slot | **trigger**: a program the one hull refuses |
+| maps.md §2.1 | a header's declared `Map(K, A × B)`, a pair written there and no record; a hull for each column of a table of records, as a map's has (mapclaim-2026-12-23) | **trigger**: a program the one hull refuses |
 | maps.md §7.4–7.5 | a commutative fold over a map skipping the key sort; windows' keys by a counting sort, not rank | **measurement** |
 | postconditions.md §3, §7 | a contract over a function, decided per instance; ⊢ e ≥ v, the small syntactic rule set "the next thing" | **trigger** |
 | tables.md §2.5 | a scope whose value is a function term (a variant or a closure carrying a buffer, R1) | **trigger** |

@@ -89,8 +89,8 @@ the way hand-written code holds a record:
 | the JVM | the record shared by the components' shape (as several results) | `m.put(k, new Tup_…(v₁, …))` | `b = m.get(k); v₁ = b == null ? 0 : b.f0()` |
 | windows | n cells of a slot of 2 + n (§8.4) | a claim of k's slot and n stores | a find and n loads |
 
-**The intervals keep one hull for every slot** (the diagonal's join of the product of their
-lattices): sound, and coarser than a hull per component, which waits on a program it refuses.
+**The intervals keep a hull for each slot** beside the join of them all (`ir/columns.go`,
+mapclaim-2026-12-23), so a count of 0..9 beside a total of 0..100 is known in 0..9.
 **Not built**: a header's declared `Map(K, A × B)`, a set a definition's parameter would claim, which
 the reader still refuses as no type; a definition taking such a map unclaimed is inlined and works.
 

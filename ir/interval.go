@@ -475,6 +475,7 @@ type fact struct {
 	v            iv
 	ln, el       iv
 	hasLn, hasEl bool
+	cols         columns // of a map of products, each component's hull (columns.go)
 }
 
 var topFact = fact{v: ivTop}
@@ -486,6 +487,7 @@ func joinF(a, b fact) fact {
 	}
 	if a.hasEl && b.hasEl {
 		out.el, out.hasEl = joinIV(a.el, b.el), true
+		out.cols = colsBy(a, b, joinIV)
 	}
 	return out
 }
@@ -497,6 +499,7 @@ func widenF(old, nw fact) fact {
 	}
 	if old.hasEl && nw.hasEl {
 		out.el, out.hasEl = widenIV(old.el, nw.el), true
+		out.cols = colsBy(old, nw, widenIV)
 	}
 	return out
 }
@@ -518,6 +521,14 @@ func meetF(a, b fact) fact {
 	}
 	out.ln, out.hasLn = one(a.ln, b.ln, a.hasLn, b.hasLn)
 	out.el, out.hasEl = one(a.el, b.el, a.hasEl, b.hasEl)
+	switch {
+	case !a.hasEl:
+		out.cols = b.cols
+	case !b.hasEl:
+		out.cols = a.cols
+	default:
+		out.cols = colsBy(a, b, meetIV)
+	}
 	return out
 }
 
@@ -863,11 +874,22 @@ func (a *intervals) declared(ty string) fact {
 	// AND A MAP'S VALUE, which a map literal's read returns: its cells are
 	// words by storage as a table's are, so an `Int` value lies in the signed
 	// word (a built map's reads are its inserted values, ORead)
-	if _, v, ok := core.MapTypes(unbuffer(ty)); ok && !core.IsProd(v) && !PlantElementTop {
-		out.hasEl, out.el = true, a.rangeOf(v)
-		if v == "int" {
-			out.el = rangeIV(a.tg.Word.Lo, a.tg.Word.Hi)
+	if _, v, ok := core.MapTypes(unbuffer(ty)); ok && !PlantElementTop {
+		of := []string{v}
+		if ps := core.ProdTypes(v); ps != nil { // a product's, the hull of its components'
+			of = ps
 		}
+		out.hasEl, out.el = true, ivBot
+		var xs []iv
+		for _, c := range of {
+			r := a.rangeOf(c)
+			if c == "int" {
+				r = rangeIV(a.tg.Word.Lo, a.tg.Word.Hi)
+			}
+			out.el = joinIV(out.el, r)
+			xs = append(xs, r)
+		}
+		out.cols = toColumns(xs)
 	}
 	return out
 }
@@ -1460,14 +1482,10 @@ func (a *intervals) stmt(s *Stmt) {
 		// linear (ADR 0018), so every value a read can return was inserted. An
 		// absent key's payload is a value the program cannot observe (spec §5.3),
 		// so the hull bounds every payload that is read.
-		// A PRODUCT'S SLOTS (emit/mapprod.go) share the one hull: sound, the
-		// diagonal's join of the product of their lattices, and coarser.
+		// A PRODUCT'S SLOTS each have their own hull (columns.go).
 		a.fs[s.Res[0]] = fact{v: rangeIV(0, 1)}
-		for _, r := range s.Res[1:] {
-			a.fs[r] = topFact
-			if args[0].hasEl {
-				a.fs[r] = fact{v: args[0].el}
-			}
+		for k, x := range args[0].columns(len(s.Res) - 1) {
+			a.fs[s.Res[1+k]] = fact{v: x}
 		}
 	case OSet:
 		out := args[0]
@@ -1478,9 +1496,12 @@ func (a *intervals) stmt(s *Stmt) {
 	case OInsert:
 		out := args[0]
 		if out.hasEl {
-			for _, x := range args[2:] {
-				out.el = joinIV(out.el, x.v) // a weak update, as a store's
+			xs := out.columns(len(args) - 2)
+			for k, x := range args[2:] {
+				xs[k] = joinIV(xs[k], x.v) // a weak update, as a store's
+				out.el = joinIV(out.el, x.v)
 			}
+			out.cols = toColumns(xs)
 		}
 		one(out)
 	case OCellRef, OCellFresh:
@@ -1738,6 +1759,15 @@ func (a *intervals) fn(s *Stmt) {
 					next.el = widenIV(lent[i].el, next.el)
 				case it >= 3:
 					next.el = widenIVT(lent[i].el, next.el, lt)
+				}
+			}
+			if next.cols != lent[i].cols {
+				same = false
+				switch {
+				case it >= 3+thresholdRounds || it >= 3 && lt == nil:
+					next.cols = colsBy(lent[i], next, widenIV)
+				case it >= 3:
+					next.cols = colsBy(lent[i], next, func(x, y iv) iv { return widenIVT(x, y, lt) })
 				}
 			}
 			lent[i] = next
@@ -2537,6 +2567,7 @@ func widenFT(old, nw fact, t []ep) fact {
 	}
 	if old.hasEl && nw.hasEl {
 		out.el, out.hasEl = widenIVT(old.el, nw.el, t), true
+		out.cols = colsBy(old, nw, func(x, y iv) iv { return widenIVT(x, y, t) })
 	}
 	return out
 }

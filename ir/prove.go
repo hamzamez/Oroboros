@@ -1353,6 +1353,9 @@ func (x *prover) read(t V, i presburger.Lin) presburger.Lin {
 		}
 		if e := x.fact(t); e.hasEl && !e.el.bot {
 			out = append(out, boundsOf(e.el, l)...)
+			if c, ok := e.columnAt(i, x.width(t)); ok {
+				out = append(out, boundsOf(c, l)...)
+			}
 		}
 		return out
 	})

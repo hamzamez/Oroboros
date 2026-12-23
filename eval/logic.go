@@ -867,6 +867,29 @@ func (e *ev) inSet(v Val, ty string) *ir.Prop {
 	if ofNumbers(ty) {
 		return e.inNumbers(v, ty)
 	}
+	// A MAP'S VALUES ARE A TABLE'S ELEMENTS, vals(m) = m ∘ keys(m) (ADR 0197 item 3; ir/mapcontent.go)
+	if _, x, ok := core.MapTypes(unbuffer(ty)); ok && e.prog.saysOf(x) {
+		if PlantMapValuesUnowed {
+			return ir.All()
+		}
+		switch m := e.read(v).(type) {
+		case mapLit:
+			var ps []*ir.Prop
+			for _, r := range m.rows {
+				ps = append(ps, e.inSet(e.read(r[1]), x))
+			}
+			return ir.All(ps...)
+		case mapv:
+			if m.shape == nil { // nothing is in it
+				return ir.All()
+			}
+			e.logic.n++
+			n := fmt.Sprintf("x%d", e.logic.n)
+			i := term{&ir.Expr{K: ir.EVar, X: n}}
+			in := ir.All(ir.Cmp("le", ir.Const(0), i.x), ir.Cmp("lt", i.x, e.termOf(e.length(m))))
+			return &ir.Prop{K: ir.PForall, X: n, Subs: []*ir.Prop{in, e.inSet(e.logicAt(m, i), x)}}
+		}
+	}
 	if el := core.ArrayElem(ty); el != "" && e.prog.saysOf(el) {
 		e.logic.n++
 		x := fmt.Sprintf("x%d", e.logic.n)
@@ -877,6 +900,9 @@ func (e *ev) inSet(v Val, ty string) *ir.Prop {
 	}
 	return e.unsaid(v, ty)
 }
+
+// PlantMapValuesUnowed owes nothing of a map's values, which a definition assumes (TestAParametersSetIsOwedAtTheCall).
+var PlantMapValuesUnowed bool
 
 // unsaid is the claim v ∈ ty where this compiler has no line for such a value of such a set. Nothing is claimed where the set says nothing; where it says something the claim is not decided, and its program refused. It was True, for
 // any set there was no line for: a variant's payload was owed by nobody for a week, and nothing said so (ADR 0227). A maker of claims is total, or it is no proof that none is missing. PlantUnsaidIsTrue.
@@ -946,6 +972,9 @@ func (e *ev) logicChoice(p *ir.Prop, x, y Val) Val {
 
 // logicAt is a table's element in the logic.
 func (e *ev) logicAt(t Val, i Val) Val {
+	if m, ok := t.(mapv); ok { // its values, a row each
+		t = tab{shape: m.shape, cols: []Val{m.v}, strided: len(atoms(m.shape)) > 1}
+	}
 	switch t := t.(type) {
 	case tab:
 		if t.strided {

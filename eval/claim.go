@@ -102,7 +102,7 @@ func (e *ev) header(f clo, as []Val) []Val {
 		}
 		if e.logic == nil && !e.cur.closed && e.prog.saysOf(p.Type) {
 			switch w := e.read(as[i]).(type) {
-			case tab, rule, graph, seg:
+			case tab, rule, graph, seg, mapv, mapLit:
 				e.tableIn(w, p.Type, f.def, p.Name)
 			}
 		}
@@ -570,30 +570,6 @@ func (e *ev) where(t Where, en *env) {
 			}
 			if l, ok := a.Args[0].(Lit); ok && l.T.Kind == core.KStr {
 				x := e.read(e.eval(a.Args[1], en))
-				// a map's values: each value put in it owes the set, the logic having no formula of a map's values (ADR 0197)
-				if _, vt, isMap := core.MapTypes(l.T.Str); isMap {
-					said := t.Def + " ∈ a map of values in " + core.ShowSet(vt)
-					var xs []Val
-					known := false
-					switch m := x.(type) {
-					case mapv:
-						xs, known = e.inserted(m)
-					case mapLit:
-						for _, r := range m.rows {
-							xs = append(xs, r[1])
-						}
-						known = true
-					}
-					if !known {
-						e.refuse("%s is not decided: its values are not known where it is made", said)
-					}
-					for _, v := range xs {
-						if p, args, _ := e.formula(func() Val { return prop{e.inSet(e.read(v), vt)} }); p != nil {
-							e.requireSaying(p, args, t.Def, e.what(p, args), said+" is not proven: "+e.what(p, args)+" does not follow", said+" is false")
-						}
-					}
-					return
-				}
 				p, args, why := e.formula(func() Val { return prop{e.inSet(x, l.T.Str)} })
 				if p == nil {
 					e.refuse("%s ∈ %s is not decided: %s", t.Def, core.ShowSet(l.T.Str), why)

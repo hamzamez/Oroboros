@@ -132,7 +132,7 @@ func TestAParametersSetIsOwedAtTheCall(t *testing.T) {
 		plant *bool
 	}{
 		{"a lent buffer", lent, "f takes a table in Array(0..9), and an element of|f's parameter b is in buffer(0..9)|f's parameter b is in Array(0..9)", nil},
-		{"a map", valued, "f takes a map whose values are in 0..9, and a value of|the body does not establish its `ensure`, r <= 9", nil},
+		{"a map", valued, "f's parameter m is in Map(Int, 0..9)", nil},
 	} {
 		for _, target := range []string{"go", "browser", "java", "windows"} {
 			if out, err := runOn(t, c.prog("5"), target); err != nil || out != "5" {
@@ -144,10 +144,10 @@ func TestAParametersSetIsOwedAtTheCall(t *testing.T) {
 		}
 	}
 	// the evaluator's: a map's values assumed of every call by a definition proven at its unknowns
-	eval.PlantMapValuesAssumed = true
-	defer func() { eval.PlantMapValuesAssumed = false }()
+	eval.PlantMapValuesUnowed = true
+	defer func() { eval.PlantMapValuesUnowed = false }()
 	if out, err := runOnMayFail(t, valued("500"), "go"); err != nil && strings.Contains(err.Error(), "does not establish") {
-		t.Errorf("eval.PlantMapValuesAssumed: refused (%q, %v), so this test cannot see the values assumed", out, err)
+		t.Errorf("eval.PlantMapValuesUnowed: refused (%q, %v), so this test cannot see the values assumed", out, err)
 	}
 }
 

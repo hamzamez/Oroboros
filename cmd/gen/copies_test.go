@@ -83,8 +83,7 @@ func TestAHelperIsProvenAtItsCalls(t *testing.T) {
 	}
 }
 
-// A MAP'S VALUES ARE PROMISED BY NO CALL'S OWN PROOF, so a definition of a map is proven once of a map of any values of their kind (eval/define.go, unsaid): what needs no more of them is taken at every call, and what
-// needs their set is each call's, decided of what that call gives.
+// A MAP'S VALUES ARE OWED AT THE CALL, as a table's elements are (ADR 0197), so a definition of a map is proven once of every map of its set, and each call owes that its map is one.
 func TestAMapsValuesAreNotAssumedOfACall(t *testing.T) {
 	const head = "fn get(m ∈ Map(Int, 0..9), k ∈ 0..3) (Int) { CLAIM; case m[k] { 'some(v) -> { assert v <= TOP; v }; 'none -> 0 } }\n" +
 		"export fn f(n ∈ 0..3) (Int) {\n    var a := map(4)\n    a[1] := 5\n    var b := map(4)\n    b[1] := VALUE\n    get(a, n) + get(b, n)\n}\n"
@@ -109,8 +108,8 @@ func TestAMapsValuesAreNotAssumedOfACall(t *testing.T) {
 	if !planted.Due(t) {
 		return
 	}
-	eval.PlantMapValuesAssumed = true
-	defer func() { eval.PlantMapValuesAssumed = false }()
+	eval.PlantMapValuesUnowed = true
+	defer func() { eval.PlantMapValuesUnowed = false }()
 	if _, err := surfaceGen(t, "go", prog("()", "9", "500")); err != nil {
 		t.Errorf("with a map's values assumed of every call, 500 is to pass the body's claim, got %v", err)
 	}

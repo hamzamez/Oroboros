@@ -72,8 +72,9 @@ type Program struct {
 	counters map[string][2]int
 	// phaseA are the entries' first stagings, their legality decided, continued where nothing is factored (compile.go)
 	phaseA   map[string]*legalized
-	unstaged map[string]bool // the entries refused by their own claim, where the others are staged all the same (stageOnly)
-	marked   *ir.Func        // the entry staged last in record, its marks carrying their calls' arguments
+	unstaged map[string]bool    // the entries refused by their own claim, where the others are staged all the same (stageOnly)
+	lentMaps map[*core.Sig]bool // the headers whose definitions are lent a map (define.go)
+	marked   *ir.Func           // the entry staged last in record, its marks carrying their calls' arguments
 }
 
 // byBlocks says a target's functions are by shape (ir.Outline): LLVM's, where the code is the program's own and its size is the
@@ -517,6 +518,10 @@ func (e *ev) places(name string, v Val, as []Val) {
 				t.live = true
 				w = t
 			}
+			if m, ok := w.(mapv); ok {
+				m.live = true
+				w = m
+			}
 			e.store[e.nloc] = w
 			as[i] = place{l: e.nloc}
 		}
@@ -811,6 +816,21 @@ func flatTable(unfolded, ty string) string {
 	// 10^30 (TestAClaimHoldsOfATableOfAnyIntegers); an export's took the host's words. PlantTableOfIntWords.
 	if (unfolded == "array int" || unfolded == "buffer int") && !PlantTableOfIntWords {
 		return strings.TrimSuffix(unfolded, "int") + core.ZRange
+	}
+	if m, live := strings.CutPrefix(unfolded, "buffer "); strings.HasPrefix(m, "map ") { // a map of products, its values' numbers in a row
+		if k, x, ok := core.MapTypes(m); ok && (core.IsRecord(x) || core.ProdTypes(x) != nil) {
+			if live {
+				k = "buffer map " + k
+			} else {
+				k = "map " + k
+			}
+			if xs := leaves(x); len(xs) > 1 {
+				return k + " prod(" + strings.Join(xs, ", ") + ")"
+			} else if len(xs) == 1 {
+				return k + " " + xs[0]
+			}
+		}
+		return ty
 	}
 	for _, p := range []string{"array ", "buffer "} {
 		el := strings.TrimPrefix(unfolded, p)

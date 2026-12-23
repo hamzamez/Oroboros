@@ -72,6 +72,9 @@ func (pr *Program) claimsBy(sig *core.Sig, unfold func(string) string) bool {
 		if el := core.CellElem(p.Type); el != "" && saysOf(el) && !PlantCellLeftUnclaimed {
 			return true
 		}
+		if strings.HasPrefix(p.Type, "map ") && saysOf(p.Type) && pr.lendsMaps(sig) {
+			return true
+		}
 	}
 	says := func(ty string) bool { return saysOf(ty) }
 	for _, r := range sig.Whole {
@@ -85,6 +88,36 @@ func (pr *Program) claimsBy(sig *core.Sig, unfold func(string) string) bool {
 		}
 	}
 	return says(sig.Result)
+}
+
+// PlantLentMapUnclaimed asks nothing of what a definition leaves in a map it is lent where its header says nothing else (TestAMapsClaimIsOfItsValuesByEachRule).
+var PlantLentMapUnclaimed bool
+
+// lendsMaps is whether a header's definition is lent a map: a map's type is written alike lent or not, and what is lent is a place in the body.
+func (pr *Program) lendsMaps(sig *core.Sig) bool {
+	if PlantLentMapUnclaimed {
+		return false
+	}
+	if pr.lentMaps == nil {
+		pr.lentMaps = map[*core.Sig]bool{}
+		for n, s := range pr.Sigs {
+			if s == nil || pr.Defs[n] == nil || !slices.ContainsFunc(s.Params, func(p core.SigParam) bool { return strings.HasPrefix(p.Type, "map ") }) {
+				continue
+			}
+			l, ok := pr.rd.exp(pr.Defs[n]).(Lam)
+			if !ok {
+				continue
+			}
+			if b, ok := l.Body.(Borrow); ok {
+				for _, x := range b.Xs {
+					if v, ok := x.(Var); ok && v.D == 0 && v.I < len(s.Params) && strings.HasPrefix(s.Params[v.I].Type, "map ") {
+						pr.lentMaps[s] = true
+					}
+				}
+			}
+		}
+	}
+	return pr.lentMaps[sig]
 }
 
 // saysOf is whether being in a set says more than its kind: a range, or a product, a record or a table of one.
@@ -107,11 +140,11 @@ func (pr *Program) saysOf(ty string) bool {
 			return true
 		}
 	}
+	if _, x, ok := core.MapTypes(unbuffer(ty)); ok && !PlantMapResultUnclaimed { // a map's values, as a table's elements
+		return pr.saysOf(x)
+	}
 	if el := core.ArrayElem(ty); el != "" {
 		return pr.saysOf(el)
-	}
-	if _, x, ok := core.MapTypes(ty); ok && !PlantMapResultUnclaimed { // a map's values, as a table's elements
-		return pr.saysOf(x)
 	}
 	if v, ok := pr.variant(ty); ok && !PlantVariantSaysNothing { // a variant, its payloads'
 		for _, t := range v.slots {
@@ -209,18 +242,6 @@ func (p *Program) atUnknowns(name string) (f *ir.Func, err error) {
 		set[i] = q.Type
 		if q.Arrow != nil && p.Target.Prims.At(arrowName(q.Name)).Form == "" {
 			return nil, fmt.Errorf("a function")
-		}
-		// A MAP'S VALUES ARE A PREMISE NO CALL OWES HERE (ADR 0197): the logic has no formula of a map's values, so a definition
-		// proven at its unknowns would assume them of every call, and `f(m ∈ Map(Int, 0..9)) ensure r <= 9` given 500 was
-		// believed in 0..9, a read past a table proven by it. Decided at each call instead, its claim is owed of what the call
-		// gives (TestAParametersSetIsOwedAtTheCall). PlantMapValuesAssumed.
-		// A PROOF OF ITS BODY'S OWN CLAIMS IS ANOTHER THING: it may do without the premise, of a map of any values of their kind, and then it is of every call's (`ranked`, whose sort is one of any counts).
-		if k, x, ok := core.MapTypes(p.Target.UnfoldType("", q.Type)); ok && p.saysOf(x) && !PlantMapValuesAssumed {
-			any, ok := p.unsaid(x)
-			if !ok || !p.owing {
-				return nil, fmt.Errorf("a map's values")
-			}
-			set[i] = "map " + k + " " + any
 		}
 		// A PARAMETER WITH NO SET has no unknowns to range over: the claim is of each call's argument, decided at each instance
 		// (ADR 0101), as the old compiler decided it. At an unbounded unknown, `fn r(x) (0..255) { round(0..255, x) }` was refused
@@ -420,8 +441,12 @@ func (e *ev) owesOwn(name string, sig *core.Sig, as, before []Val, r Val) {
 		e.owesSet(name, whole, sig.Result)
 	}
 	for i, p := range sig.Params { // what is left in what it was lent
-		if _, ok := as[i].(place); ok && core.ArrayElem(p.Type) != "" && e.prog.saysOf(p.Type) {
-			e.owesSet(name, as[i], p.Type)
+		if _, ok := as[i].(place); ok && holdsMany(p.Type) && e.prog.saysOf(p.Type) {
+			ty := p.Type
+			if strings.HasPrefix(ty, "map ") && !PlantLentMapUnclaimed {
+				ty = "buffer " + ty
+			}
+			e.owesSet(name, as[i], ty)
 		}
 		// AND IN A CELL (ADR 0197; spec/local.md §5): `x ∈ S inout` lends a place whose every value is in S, the caller's
 		// after the call as before, so what the body leaves there owes S, as a buffer's elements do. `fn bump(x ∈ 0..5 inout,
@@ -507,30 +532,15 @@ func (e *ev) withLent(name string, sig *core.Sig, as []Val, r Val) Val {
 // PlantHandedNotGiven claims a header's results of the body's value alone (TestWhatIsHandedBackIsOfItsSet).
 var PlantHandedNotGiven bool
 
+// holdsMany is whether a set's values are tables or maps, whose elements a claim of the set is of.
+func holdsMany(ty string) bool {
+	_, _, m := core.MapTypes(unbuffer(ty))
+	return m || core.ArrayElem(ty) != ""
+}
+
 func (e *ev) owesSet(name string, v Val, ty string) {
 	ty = e.prog.denotes(ty)
 	if !e.prog.saysOf(ty) {
-		return
-	}
-	// A MAP'S VALUES ARE CLAIMED OF EACH VALUE PUT IN IT (ADR 0072, the book's finding 177): the logic has no formula of a map's
-	// values, so where the map was built here each inserted value owes the claim; built elsewhere, the claim is not decided, and
-	// refused rather than believed: `fn f(n ∈ 0..1000) (Map(Int, 0..9))` putting n in compiled. PlantMapResultUnclaimed.
-	if _, vt, ok := core.MapTypes(ty); ok && !PlantMapResultUnclaimed {
-		m, isMap := e.read(v).(mapv)
-		xs, known := []Val(nil), false
-		if isMap {
-			xs, known = e.inserted(m)
-		}
-		if !known {
-			e.refuse("%s: the body does not establish that its result is in %s: its values are not known where it is made",
-				core.ShowName(name), core.ShowSet(ty))
-		}
-		say := "the body does not establish that its result is in " + core.ShowSet(ty)
-		for _, x := range xs {
-			if p, args, _ := e.formula(func() Val { return prop{e.inSet(e.read(x), vt)} }); p != nil {
-				e.requireSaying(p, args, name, e.what(p, args)+" of its result's values", say, "")
-			}
-		}
 		return
 	}
 	p, args, why := e.formula(func() Val { return prop{e.inSet(e.read(v), ty)} })
@@ -701,6 +711,9 @@ func resultIn(ty string, component int) string {
 		return fmt.Sprintf("that component %d of its result is in %s", component, core.ShowSet(ty))
 	}
 	if el, ok := strings.CutPrefix(ty, "buffer "); ok { // a lent buffer's, what the call leaves there (ADR 0197)
+		if strings.HasPrefix(el, "map ") {
+			return "that what it leaves in the map it is lent is in " + core.ShowSet(el)
+		}
 		return "that what it leaves in the buffer it is lent is in " + core.ShowSet("array "+el)
 	}
 	if el, ok := strings.CutPrefix(ty, "cell "); ok { // and a lent cell's
@@ -959,10 +972,6 @@ func overInts(t *core.Term) bool {
 
 // PlantSetNamesUnchecked asks no header whether its names denote sets, as before (emit's TestASetsNameDenotesASetStaged).
 var PlantSetNamesUnchecked bool
-
-// PlantMapValuesAssumed decides a definition over a map of claimed values at its unknowns, assuming them of every call
-// (TestAParametersSetIsOwedAtTheCall).
-var PlantMapValuesAssumed bool
 
 // PlantUnstatedAtUnknowns decides a definition with an unstated parameter at an unbounded unknown (TestAClaimOnARoundingIsDecided).
 var PlantUnstatedAtUnknowns bool

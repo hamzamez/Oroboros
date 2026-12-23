@@ -774,6 +774,10 @@ func (q *query) defined(r *read) {
 		}
 		at := presburger.EqF(d)
 		say(presburger.Or(presburger.And(at, is(s.Args[2])), presburger.And(presburger.Not(at), eq(x.read(s.Args[0], r.i)))))
+	case OInsert:
+		q.inserted(s, r)
+	case OCopyMap:
+		say(eq(x.read(s.Args[0], r.i)))
 	case OTabulate:
 		b := s.Sub[0]
 		if b.T != TYield || len(b.Args) != 1 || !holds(b.Args[0]) {

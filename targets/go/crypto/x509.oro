@@ -30,6 +30,12 @@ module go/crypto/x509 {
     use result
     pub set Certificate = host "*x509.Certificate"
     repr Certificate niche host expr "%s == nil"
+    // numbers by the constants below; any an int is
+    pub set InvalidReason = -2^63..2^63-1
+    pub set KeyUsage = -2^63..2^63-1
+    pub set PublicKeyAlgorithm = -2^63..2^63-1
+    pub set SignatureAlgorithm = -2^63..2^63-1
+    pub set PEMCipher = -2^63..2^63-1
     pub set CertificateRequest = host "*x509.CertificateRequest"
     pub set RevocationList = host "*x509.RevocationList"
     pub set RevocationListEntry = host "x509.RevocationListEntry"

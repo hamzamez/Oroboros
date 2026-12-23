@@ -78,6 +78,6 @@ module go/text/scanner {
         pub fn Line(self ∈ `go/text/scanner`.Position) (0..2^63-1) pure { host expr "${self}.Line" }
         pub fn Column(self ∈ `go/text/scanner`.Position) (0..2^63-1) pure { host expr "${self}.Column" }
         pub fn String(self ∈ `go/text/scanner`.Position) (bytestring) pure { host expr "${self}.String()" }
-        // whether it is a place, its line above 0
+        // Go's IsValid, a pointer's method, is Line(p) > 0: whether it is a place
     }
 }

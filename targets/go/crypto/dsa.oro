@@ -10,6 +10,7 @@
 // whole, `ref`; GenerateParameters and GenerateKey write into the one they are given, from zeros.
 module go/crypto/dsa {
     use result
+    pub set ParameterSizes = -2^63..2^63-1
     pub set Parameters = host "*dsa.Parameters"
     pub set PublicKey = host "*dsa.PublicKey"
     pub set PrivateKey = host "*dsa.PrivateKey"

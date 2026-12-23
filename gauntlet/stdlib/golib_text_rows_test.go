@@ -91,7 +91,7 @@ func init() {
 		}
 	}
 	html := map[string]string{"go/html/template/Template.Tree": field}
-	for _, f := range strings.Fields("ErrorCode Name Line Description") {
+	for _, f := range strings.Fields("ErrorCode Name Line Description Node") {
 		html["go/html/template/Error."+f] = field
 	}
 	for _, f := range strings.Fields("CSSOf HTMLOf HTMLAttrOf JSOf JSStrOf SrcsetOf URLOf IsTrue") {

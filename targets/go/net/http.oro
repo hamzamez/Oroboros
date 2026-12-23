@@ -33,6 +33,7 @@
 // WHAT IS NOT DECLARED, and what stops it:
 //   - Transport's Dial and DialTLS, which Go says DialContext and DialTLSContext replace; TLSNextProto, a map Go says Protocols replaces;
 //   - CloseNotifier and Request.Cancel: a channel;
+//   - HandlerFunc's ServeHTTP: a HandlerFunc is the program's function, and HandlerOf(f) the Handler whose ServeHTTP is f;
 //   - a Handler, a RoundTripper, a CookieJar, a FileSystem or a ResponseWriter the program makes: the host calls the program's methods;
 //
 // A FUNCTION THE HOST KEEPS (ADR 0267) is called later than the call it is given to, on whatever goroutine the event is on, and two at once: none here is
@@ -168,7 +169,9 @@ module go/net/http {
     // the layout time.Format writes a header's date by, of a time in UTC
     pub fn TimeFormat() (String) pure { host expr "http.TimeFormat" import "net/http" }
     pub fn TrailerPrefix() (String) pure { host expr "http.TrailerPrefix" import "net/http" }
-    // SameSite and ConnState are ints, and integers here
+    // SameSite and ConnState are ints, and integers here, any an int is
+    pub set SameSite = -2^63..2^63-1
+    pub set ConnState = -2^63..2^63-1
     pub SameSiteDefaultMode ∈ set { 1 } = host "int(http.SameSiteDefaultMode)" import "net/http"
     pub SameSiteLaxMode ∈ set { 2 } = host "int(http.SameSiteLaxMode)" import "net/http"
     pub SameSiteStrictMode ∈ set { 3 } = host "int(http.SameSiteStrictMode)" import "net/http"

@@ -31,9 +31,11 @@
 // queue. Serving several at once, or reading and writing a Conn independently, needs a goroutine for each (concurrency-research).
 //
 // WHAT IS NOT DECLARED, and what stops it:
-//   - SyscallConn, of every connection and listener: a syscall.RawConn, whose three methods hand the program a raw descriptor.
-//   - Dialer.Control, Dialer.ControlContext, ListenConfig.Control, Resolver.Dial: a function the host keeps in a field and calls at a
-//     later call. Dialer.Cancel: a channel (deprecated; DialContext is for it).
+//   - Dialer.Cancel: a channel (deprecated; DialContext is for it).
+//
+// A FUNCTION THE HOST KEEPS (ADR 0267), set in a field and called at a later Dial, Listen or Lookup. A Dialer's Control sees each socket after it is made and before it connects, and an error of
+// it is the dial's; a dial of a name with addresses of both families tries them on two goroutines at once, and a Resolver asks on goroutines of its own, so neither function is `ordered`. A
+// ListenConfig's is called on the goroutine that listens, once a socket.
 module go/net {
     use result
     pub set Addr = host "net.Addr"
@@ -282,6 +284,12 @@ module go/net {
         pub fn SetKeepAlive(self ∈ Dialer, d ∈ -2^63..2^63-1) (Dialer) { host stmt "${self}.KeepAlive = time.Duration(${d})" import "time" }
         pub fn SetKeepAliveConfig(self ∈ Dialer, c ∈ KeepAliveConfig) (Dialer) { host stmt "${self}.KeepAliveConfig = ${c}" }
         pub fn SetResolver(self ∈ Dialer, r ∈ Resolver) (Dialer) { host stmt "${self}.Resolver = ${r}" }
+        // network is the socket's own, "tcp4" or "tcp6" where "tcp" was asked, and address the one it is about to connect to, a number and not a name
+        pub set ControlFunc = fn(network ∈ bytestring, address ∈ bytestring, c ∈ `go/syscall`.RawConn) (e ∈ Option(error))
+        pub fn SetControl(self ∈ Dialer, f ∈ ControlFunc) (Dialer) { host stmt "${self}.Control = ${f}" }
+        // in Control's place, given the dial's context too
+        pub set ControlContextFunc = fn(ctx ∈ `go/context`.Context, network ∈ bytestring, address ∈ bytestring, c ∈ `go/syscall`.RawConn) (e ∈ Option(error))
+        pub fn SetControlContext(self ∈ Dialer, f ∈ ControlContextFunc) (Dialer) { host stmt "${self}.ControlContext = ${f}" }
         pub fn MultipathTCP(self ∈ Dialer) (Bool) pure { host expr "${self}.MultipathTCP()" }
         pub fn SetMultipathTCP(self ∈ Dialer, use ∈ Bool) (Dialer) { host stmt "${self}.SetMultipathTCP(${use})" }
         pub fn Dial(self ∈ Dialer, network ∈ bytestring, address ∈ bytestring) (result.Result(Conn, error)) {
@@ -320,6 +328,9 @@ module go/net {
             host expr "${self}.ListenPacket(${ctx}, ${network}, ${address})"
         }
         pub fn MultipathTCP(self ∈ ListenConfig) (Bool) pure { host expr "${self}.MultipathTCP()" }
+        // before the socket is bound: what an address used again needs, say
+        pub set ControlFunc = fn(network ∈ bytestring, address ∈ bytestring, c ∈ `go/syscall`.RawConn) (e ∈ Option(error)) ordered
+        pub fn SetControl(self ∈ ListenConfig, f ∈ ControlFunc) (ListenConfig) { host stmt "${self}.Control = ${f}" }
         pub fn SetMultipathTCP(self ∈ ListenConfig, use ∈ Bool) (ListenConfig) { host stmt "${self}.SetMultipathTCP(${use})" }
     }
     module KeepAliveConfig {
@@ -332,6 +343,8 @@ module go/net {
     // ═══════════════════════════════════════════════════════════════ THE SOCKETS
     module TCPConn {
         use result
+        // the descriptor, lent to a function for as long as it runs: a socket's options that no method here sets (go/syscall)
+        pub fn SyscallConn(self ∈ TCPConn) (result.Result(`go/syscall`.RawConn, error)) { host expr "${self}.SyscallConn()" }
         // each half closed alone: the peer reads EOF after CloseWrite, and what it still sends is read
         pub fn CloseRead(self ∈ TCPConn) (result.Result((), error)) { host expr "${self}.CloseRead()" }
         pub fn CloseWrite(self ∈ TCPConn) (result.Result((), error)) { host expr "${self}.CloseWrite()" }
@@ -353,6 +366,8 @@ module go/net {
     }
     module UDPConn {
         use result
+        // the descriptor, lent to a function for as long as it runs: a socket's options that no method here sets (go/syscall)
+        pub fn SyscallConn(self ∈ UDPConn) (result.Result(`go/syscall`.RawConn, error)) { host expr "${self}.SyscallConn()" }
         // one message, its sender by the network's own address
         pub fn ReadFromUDP(self ∈ UDPConn, b ∈ Array(0..255) inout) (n ∈ 0..2^63-1, addr ∈ Option(UDPAddr), r ∈ result.Result((), error))
                 ensure n <= len(b') && len(b') == len(b) {
@@ -395,6 +410,8 @@ module go/net {
     }
     module IPConn {
         use result
+        // the descriptor, lent to a function for as long as it runs: a socket's options that no method here sets (go/syscall)
+        pub fn SyscallConn(self ∈ IPConn) (result.Result(`go/syscall`.RawConn, error)) { host expr "${self}.SyscallConn()" }
         // one message, its sender by the network's own address
         pub fn ReadFromIP(self ∈ IPConn, b ∈ Array(0..255) inout) (n ∈ 0..2^63-1, addr ∈ Option(IPAddr), r ∈ result.Result((), error))
                 ensure n <= len(b') && len(b') == len(b) {
@@ -420,6 +437,8 @@ module go/net {
     }
     module UnixConn {
         use result
+        // the descriptor, lent to a function for as long as it runs: a socket's options that no method here sets (go/syscall)
+        pub fn SyscallConn(self ∈ UnixConn) (result.Result(`go/syscall`.RawConn, error)) { host expr "${self}.SyscallConn()" }
         pub fn CloseRead(self ∈ UnixConn) (result.Result((), error)) { host expr "${self}.CloseRead()" }
         pub fn CloseWrite(self ∈ UnixConn) (result.Result((), error)) { host expr "${self}.CloseWrite()" }
         // one message, its sender by the network's own address
@@ -447,6 +466,8 @@ module go/net {
     }
     module TCPListener {
         use result
+        // the descriptor, lent to a function for as long as it runs: a socket's options that no method here sets (go/syscall)
+        pub fn SyscallConn(self ∈ TCPListener) (result.Result(`go/syscall`.RawConn, error)) { host expr "${self}.SyscallConn()" }
         pub fn AcceptTCP(self ∈ TCPListener) (result.Result(TCPConn, error)) { host expr "${self}.AcceptTCP()" }
         // an instant after which Accept fails and no longer blocks
         pub fn SetDeadline(self ∈ TCPListener, t ∈ `go/time`.Time) (result.Result((), error)) { host expr "${self}.SetDeadline(${t})" }
@@ -454,6 +475,8 @@ module go/net {
     }
     module UnixListener {
         use result
+        // the descriptor, lent to a function for as long as it runs: a socket's options that no method here sets (go/syscall)
+        pub fn SyscallConn(self ∈ UnixListener) (result.Result(`go/syscall`.RawConn, error)) { host expr "${self}.SyscallConn()" }
         pub fn AcceptUnix(self ∈ UnixListener) (result.Result(UnixConn, error)) { host expr "${self}.AcceptUnix()" }
         // an instant after which Accept fails and no longer blocks
         pub fn SetDeadline(self ∈ UnixListener, t ∈ `go/time`.Time) (result.Result((), error)) { host expr "${self}.SetDeadline(${t})" }
@@ -598,6 +621,9 @@ module go/net {
     module Resolver {
         use result
         pub fn new(preferGo ∈ Bool, strictErrors ∈ Bool) (Resolver) { host expr "(&net.Resolver{PreferGo: ${preferGo}, StrictErrors: ${strictErrors}})" import "net" }
+        // how a name server is reached, in place of the address the system gives, which is `address`: read where PreferGo is
+        pub set DialFunc = fn(ctx ∈ `go/context`.Context, network ∈ bytestring, address ∈ bytestring) (c ∈ result.Result(`go/net`.Conn, error))
+        pub fn SetDial(self ∈ Resolver, f ∈ DialFunc) (Resolver) { host stmt "${self}.Dial = ${f}" }
         pub fn LookupHost(self ∈ Resolver, ctx ∈ `go/context`.Context, host ∈ bytestring) (r ∈ result.Result(Array(bytestring), error)) ensure r ↦ _ { host expr "${self}.LookupHost(${ctx}, ${host})" }
         pub fn LookupIP(self ∈ Resolver, ctx ∈ `go/context`.Context, network ∈ bytestring, host ∈ bytestring) (r ∈ result.Result(Array(`go/net`.IP), error)) ensure r ↦ _ { host expr "${self}.LookupIP(${ctx}, ${network}, ${host})" }
         pub fn LookupIPAddr(self ∈ Resolver, ctx ∈ `go/context`.Context, host ∈ bytestring) (r ∈ result.Result(Array(IPAddrEntry), error)) ensure r ↦ _ { host expr "${self}.LookupIPAddr(${ctx}, ${host})" }

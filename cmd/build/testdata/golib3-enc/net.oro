@@ -1,0 +1,229 @@
+// What net, crypto/tls, net/rpc, database/sql and html/template declare since golib3-enc-2026-12-23, each called.
+use go
+use go/bytes
+use go/bytes/Buffer
+use go/context
+use go/context/Context
+use go/crypto/tls
+use go/crypto/tls/Certificate
+use go/crypto/tls/ClientHelloInfo
+use go/crypto/tls/CertificateRequestInfo
+use go/crypto/tls/Config
+use go/crypto/tls/Conn as Tls
+use go/crypto/tls/QUICConfig
+use go/crypto/tls/RecordHeaderError
+use go/database/sql
+use go/database/sql/Null
+use go/database/sql/Out
+use go/database/sql/driver
+use go/database/sql/driver/ScanContext
+use go/errors
+use go/fmt
+use go/html/template
+use go/html/template/Template
+use go/html/template/Error as Escape
+use go/io
+use go/net
+use go/net/Addr
+use go/net/Conn
+use go/net/Dialer
+use go/net/KeepAliveConfig
+use go/net/Listener
+use go/net/ListenConfig
+use go/net/Resolver
+use go/net/TCPConn
+use go/net/TCPListener
+use go/net/UDPConn
+use go/net/UnixConn
+use go/net/UnixListener
+use go/net/rpc
+use go/net/rpc/Call
+use go/net/rpc/Client
+use go/net/rpc/ClientCodec
+use go/net/rpc/Request
+use go/net/rpc/Response
+use go/net/rpc/ServerCodec
+use go/net/rpc/jsonrpc
+use go/os as gos
+use go/syscall
+use go/syscall/RawConn
+use go/text/template/parse/Node
+use go/time
+use result
+
+fn say(r) { case r { result.'ok(_) -> ignore(fmt.Println("ok")); result.'err(e) -> ignore(fmt.Println(e)) } }
+
+// a socket's option, 0 - 1 where there is none, of what SyscallConn answers
+fn option(raw, opt) {
+    var v := 0 - 1
+    case raw { result.'err(e) -> ignore(fmt.Println(e)); result.'ok(c) -> ignore(RawConn.Control(c, fn(fd) {
+        case syscall.GetsockoptInt(fd, syscall.`SOL_SOCKET`(), opt) { result.'ok(n) -> { v := n }; result.'err(_) -> () }
+    })) }
+    v
+}
+
+fn listening() {
+    var seen := false
+    c = ListenConfig.new(0, KeepAliveConfig.new(0, false, 0, 0))
+    ListenConfig.SetControl(c, fn(network, address, raw) {
+        seen := true
+        ignore(fmt.Println("control", network, address))
+        ignore(RawConn.Control(raw, fn(fd) { say(syscall.SetsockoptInt(fd, syscall.`SOL_SOCKET`(), syscall.`SO_RCVBUF`(), 12345)) }))
+        'none
+    })
+    case ListenConfig.Listen(c, context.Background(), "tcp", "127.0.0.1:0") {
+        result.'err(e) -> ignore(fmt.Println(e))
+        result.'ok(l) -> {
+            case go.as(net.Listener, net.TCPListener)(l) { 'none -> (); 'some(t) -> ignore(fmt.Println("listener", option(TCPListener.SyscallConn(t), syscall.`SO_RCVBUF`()))) }
+            dialing(Addr.String(Listener.Addr(l)))
+            plain(l)
+            ignore(Listener.Close(l))
+        }
+    }
+    ignore(fmt.Println("seen", seen))
+}
+
+fn dialing(address) {
+    d = Dialer.zero()
+    Dialer.SetControl(d, fn(network, to, raw) {
+        ignore(fmt.Println("dials", network, go.`==`(to, address)))
+        ignore(RawConn.Control(raw, fn(fd) { say(syscall.SetsockoptInt(fd, syscall.`SOL_SOCKET`(), syscall.`SO_SNDBUF`(), 23456)) }))
+        'none
+    })
+    case Dialer.Dial(d, "tcp", address) {
+        result.'err(e) -> ignore(fmt.Println(e))
+        result.'ok(c) -> {
+            case go.as(net.Conn, net.TCPConn)(c) { 'none -> (); 'some(t) -> ignore(fmt.Println("conn", option(TCPConn.SyscallConn(t), syscall.`SO_SNDBUF`()))) }
+            ignore(Conn.Close(c))
+        }
+    }
+    Dialer.SetControlContext(d, fn(ctx, network, to, raw) { 'some(errors.New("not today")) })
+    case Dialer.Dial(d, "tcp", address) { result.'ok(_) -> (); result.'err(e) -> case errors.Unwrap(e) { 'some(why) -> ignore(fmt.Println(why)); 'none -> () } }
+    r = Resolver.new(true, false)
+    Resolver.SetDial(r, fn(ctx, network, server) { result.'err(errors.New("no name server")) })
+    case Resolver.LookupHost(r, context.Background(), "nobody.example") { result.'ok(_) -> (); result.'err(e) -> ignore(fmt.Println(e)) }
+}
+
+// a client that speaks HTTP to a server of TLS: the connection is in the error, and is answered in the clear
+fn plain(l) {
+    case net.Dial("tcp", Addr.String(Listener.Addr(l))) { result.'err(e) -> ignore(fmt.Println(e)); result.'ok(c) -> {
+        ignore(io.WriteString(c, "GET / HTTP/1.0\r\n\r\n"))
+        case Listener.Accept(l) { result.'err(e) -> ignore(fmt.Println(e)); result.'ok(first) -> ignore(Conn.Close(first)) }
+        case Listener.Accept(l) { result.'err(e) -> ignore(fmt.Println(e)); result.'ok(s) -> case Tls.Handshake(tls.Server(s, Config.ref())) {
+            result.'ok(_) -> ()
+            result.'err(e) -> case go.as(error, tls.RecordHeaderError)(e) {
+                'none -> ignore(fmt.Println(e))
+                'some(h) -> {
+                    ignore(fmt.Println(RecordHeaderError.Msg(h)))
+                    case RecordHeaderError.Conn(h) { 'none -> ignore(fmt.Println("no connection")); 'some(raw) -> { ignore(io.WriteString(raw, "HTTP/1.0 400 Bad Request\r\n")); ignore(Conn.Close(raw)) } }
+                }
+            }
+        } }
+        (b, ended) = io.ReadAll(c)
+        ignore(fmt.Print(go.string_of_bytes(b)))
+        say(ended)
+        ignore(Conn.Close(c))
+    } }
+}
+
+fn others() {
+    case net.ListenPacket("udp", "127.0.0.1:0") { result.'err(e) -> ignore(fmt.Println(e)); result.'ok(p) -> case go.as(net.PacketConn, net.UDPConn)(p) {
+        'none -> (); 'some(u) -> { ignore(fmt.Println("udp", option(UDPConn.SyscallConn(u), syscall.`SO_BROADCAST`()))); ignore(UDPConn.Close(u)) } } }
+    case net.Listen("unix", "enc.sock") { result.'err(e) -> ignore(fmt.Println(e)); result.'ok(l) -> {
+        case go.as(net.Listener, net.UnixListener)(l) { 'none -> (); 'some(u) -> ignore(fmt.Println("unix", option(UnixListener.SyscallConn(u), syscall.`SO_SNDBUF`()))) }
+        case net.Dial("unix", "enc.sock") { result.'err(e) -> ignore(fmt.Println(e)); result.'ok(c) -> {
+            case go.as(net.Conn, net.UnixConn)(c) { 'none -> (); 'some(u) -> ignore(fmt.Println("unix", option(UnixConn.SyscallConn(u), syscall.`SO_SNDBUF`()))) }
+            ignore(Conn.Close(c))
+        } }
+        ignore(Listener.Close(l))
+    } }
+}
+
+fn told(k) {
+    d = Call.Done(k)
+    case Call.Error(d) { 'none -> ignore(fmt.Println(Call.ServiceMethod(d), "answered")); 'some(e) -> ignore(fmt.Println(Call.ServiceMethod(d), e)) }
+}
+
+// net/rpc: three questions under way at once, waited for in another order; then a codec's half by hand
+fn asking(address) {
+    case jsonrpc.Dial("tcp", address) { result.'err(e) -> ignore(fmt.Println(e)); result.'ok(c) -> {
+        a = Client.Go(Int)(c, "Words.Count", "a b c", 0)
+        b = Client.Go(go.bytestring)(c, "Words.Upper", "abc", "")
+        d = Client.Go(Int)(c, "Words.None", "abc", 0)
+        told(d)
+        told(b)
+        told(a)
+        case Call.Reply(Int)(a) { 'some(n) -> ignore(fmt.Println(n)); 'none -> () }
+        case Call.Reply(go.bytestring)(b) { 'some(t) -> ignore(fmt.Println(t)); 'none -> () }
+        ignore(Client.Close(c))
+        told(Client.Go(Int)(c, "Words.Count", "", 0))
+    } }
+    case net.Dial("tcp", address) { result.'err(e) -> ignore(fmt.Println(e)); result.'ok(conn) -> {
+        c = jsonrpc.NewClientCodec(conn)
+        var body := Context.Value(context.Background(), 0)
+        r = Response.zero()
+        say(ClientCodec.WriteRequest(c, Request.ref("Words.Upper", 2^63 + 5), "one"))
+        say(ClientCodec.ReadResponseHeader(c, r))
+        say(ClientCodec.ReadResponseBody(c, body))
+        ignore(fmt.Println(Response.Seq(r), Response.Error(r), body))
+        say(ClientCodec.WriteRequest(c, Request.ref("Words.Count", 7), "one two"))
+        say(ClientCodec.ReadResponseHeader(c, r))
+        say(ClientCodec.discardResponseBody(c))
+        ignore(fmt.Println(Response.Seq(r)))
+        say(ClientCodec.Close(c))
+    } }
+}
+
+fn assigned(src) {
+    var n := 0
+    say(sql.ConvertAssign(ScanContext.zero(), n, src))
+    var s := go.string_of_bytes(array { 45 })
+    say(sql.ConvertAssign(ScanContext.zero(), s, src))
+    ignore(fmt.Println(n, s))
+}
+
+fn nullable(v) {
+    case Null.Scan(Int)(v) { result.'err(e) -> ignore(fmt.Println(e)); result.'ok(n) -> case Null.get(Int)(n) { 'some(k) -> ignore(fmt.Println(k)); 'none -> ignore(fmt.Println("NULL")) } }
+}
+
+export fn main() {
+    listening()
+    others()
+    av = gos.Args()
+    if len(av) > 1 { asking(av[1]) } else { () }
+    assigned("12")
+    assigned("a")
+    assigned(true)
+    assigned(time.Unix(0, 0))
+    nullable("12")
+    nullable("a")
+    nullable(Context.Value(context.Background(), 0))
+    n = Null.Of(go.bytestring)("a", true)
+    case Null.Value(go.bytestring)(n) { result.'ok(v) -> ignore(fmt.Println(v)); result.'err(e) -> ignore(fmt.Println(e)) }
+    o = Out.of(Int)(5, true)
+    ignore(fmt.Println(Out.In(o), driver.IsValue(o)))
+    case Out.Dest(Int)(o) { 'some(k) -> ignore(fmt.Println(k)); 'none -> () }
+    case Out.Dest(go.bytestring)(o) { 'some(k) -> ignore(fmt.Println(k)); 'none -> ignore(fmt.Println("no text")) }
+    h = ClientHelloInfo.of(array { 4865 }, "x", array { tls.CurveIDOf(23) }, array { 0 }, array { tls.SignatureSchemeOf(1027) }, array { go.string_of_bytes(array { 104 }) }, array { 772 }, array { 0 }, false)
+    q = CertificateRequestInfo.new(array { array { 1 } }, array { tls.SignatureSchemeOf(1027) }, 772)
+    case ClientHelloInfo.Conn(h) { 'none -> ignore(fmt.Println("no connection")); 'some(_) -> () }
+    ignore(fmt.Println(ClientHelloInfo.Context(h), CertificateRequestInfo.Context(q)))
+    u = QUICConfig.ref(Config.ref(), false)
+    case QUICConfig.ClientHelloInfoConn(u) { 'none -> ignore(fmt.Println("no connection")); 'some(_) -> () }
+    (one, _) = net.Pipe()
+    QUICConfig.SetClientHelloInfoConn(u, one)
+    case QUICConfig.ClientHelloInfoConn(u) { 'none -> (); 'some(c) -> case Conn.LocalAddr(c) { 'some(a) -> ignore(fmt.Println(Addr.Network(a))); 'none -> () } }
+    escapes("<a href='{{if .}}/a?b={{end}}{{.}}'>")
+    escapes("{{.")
+}
+
+// where a template cannot be escaped, and the node it is of
+fn escapes(text) {
+    case Template.Parse(template.New("t"), text) { result.'err(e) -> ignore(fmt.Println(e)); result.'ok(t) -> case Template.Execute(t, gos.Stdout(), "x") {
+        result.'ok(_) -> ()
+        result.'err(e) -> case go.as(error, template.Error)(e) {
+            'none -> ignore(fmt.Println(e))
+            'some(x) -> case Escape.Node(x) { 'none -> ignore(fmt.Println("no node", x)); 'some(n) -> ignore(fmt.Println(Node.String(n), Escape.ErrorCode(x))) }
+        }
+    } }
+}

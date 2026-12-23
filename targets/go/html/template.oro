@@ -11,7 +11,7 @@
 //
 // A TEXT OF ONE CONTEXT's type, HTML, CSS, JS and the rest, is written there as it is.
 //
-// WHAT IS NOT DECLARED: Must, which panics where Parse answers its error: a program writes `expect`; an Error's Node, nil where it is not known.
+// WHAT IS NOT DECLARED: Must, which panics where Parse answers its error: a program writes `expect`.
 //
 // A FUNCTION OF THE PROGRAM'S is text/template's, FuncMap its type by Go's alias, and WHAT IT ANSWERS IS ESCAPED as the data is, but where it answers a text of a
 // context's type, so the theorem above is kept whatever the function does short of that.
@@ -19,6 +19,9 @@ module go/html/template {
     use result
     pub set Template = host "*template.Template"
     pub set Error = host "*template.Error"
+    // text/template's own, by Go's alias
+    pub set FuncMap = `go/text/template`.FuncMap
+    pub set ErrorCode = -2^63..2^63-1
     // a *Template that is not there is nil
     repr Template niche host expr "%s == nil"
     axiom Template ⊆ Shared
@@ -117,6 +120,8 @@ module go/html/template {
     module Error {
         pub fn Error(self ∈ `go/html/template`.Error) (bytestring) pure { host expr "${self}.Error()" }
         pub fn ErrorCode(self ∈ `go/html/template`.Error) (0..12) pure { host expr "int(${self}.ErrorCode)" }
+        // the node of the template's tree the error is of, where it is known
+        pub fn Node(self ∈ `go/html/template`.Error) (Option(`go/text/template/parse`.Node)) pure { host expr "func() (parse.Node, bool) { n := ${self}.Node; return n, n != nil }()" import "text/template/parse" comma_ok }
         pub fn Name(self ∈ `go/html/template`.Error) (bytestring) pure { host expr "${self}.Name" }
         pub fn Line(self ∈ `go/html/template`.Error) (0..2^63-1) pure { host expr "${self}.Line" }
         pub fn Description(self ∈ `go/html/template`.Error) (bytestring) pure { host expr "${self}.Description" }

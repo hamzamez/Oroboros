@@ -514,7 +514,7 @@ provides go silent {
 }
 ```
 
-Go's `copy(b, s)` writes into `b`. The declaration forgot to say so; `linear` is the word (chapter 15).
+Go's `copy(b, s)` writes into `b`. The declaration forgot to say so; `inout` is the word (chapter 15).
 It did not say the opposite either, and the opposite is what a program needs to hand over a table it
 goes on using:
 
@@ -534,7 +534,8 @@ export fn first() (0..255) {
 oro: first, line 5: argument 1 of silent.fill is a table the call may write: it is not pure, and its declaration does not say it is left as it was (ADR 0191). A table is immutable, and every other name of it would see the write: declare it `ensure x' == x` where the host says so, or `linear`; or give it a buffer, or a copy
 ```
 
-`b'` is `b` after the call, so `ensure b' == b` says the call leaves it as it was. Go's `io.Writer`
+(`linear`, in the message, is an older spelling of `inout`.) `b'` is `b` after the call, so
+`ensure b' == b` says the call leaves it as it was. Go's `io.Writer`
 promises that in words ("Write must not modify the slice data, even temporarily"), and its
 declaration says it once, for every type the targets declare to be a writer. A function declared
 `pure` says it already. What a silent declaration still takes is a buffer, or a table made right there
@@ -784,14 +785,17 @@ declaration gives it:
 
 ```oro
 pub set RuneMap = fn(r ∈ int32) (m ∈ int32)
-pub fn Map(mapping ∈ RuneMap, s ∈ bytestring) (String) pure { host expr "strings.Map(${mapping}, ${s})" import "strings" }
+pub fn Map(mapping ∈ RuneMap, s ∈ bytestring) (String) pure ensure mapping' ↦ _ {
+    host expr "strings.Map(${mapping}, ${s})" import "strings"
+}
 ```
 
 `RuneMap` is a *claim*, the set of functions of that shape (chapter 19). The host promises
 `r ∈ int32`, so the λ's body is decided under that. The λ owes its result in `int32`, because
 Go receives it as one; `fn(r) { r + 1 }` is refused, since `r + 1` can reach 2³¹. And the λ
-is applied only during the call: Go holds nothing afterwards, so it may read the values around
-it, here none, in place.
+is applied only during the call. `ensure mapping' ↦ _` is the declaration saying so: `mapping'`
+is the function after the call, and nothing of Go's holds it then (§23.5 read the same arrow of
+memory). So the λ may read the values around it, here none, in place.
 
 What Go does *not* promise is the order or the number of its calls. Its documentation says what
 `Map` returns, not how it gets there. So a λ that does something, rather than computes
@@ -929,7 +933,7 @@ A buffer is threaded the same way. JavaScript's `forEach` calls its function on 
 "in ascending order", and it is declared so:
 
 ```oro
-fn forEach(a ∈ Array(Int), f ∈ fn(x ∈ elems(a)) () ordered calls 0..len(a)) (Any)
+fn forEach(a ∈ Array(Int), f ∈ fn(x ∈ elems(a)) () ordered calls 0..len(a)) (Any) ensure f' ↦ _ && a' == a
 ```
 
 So the function may count into a table of the program's, and its `x` is an element of `t`.
@@ -1115,7 +1119,7 @@ for JavaScript and Windows the sentence and the page it came from are kept, read
 Every function so far was called during the call it was given to. A page in a browser is the other
 kind. A button is told once what to do when it is clicked, `addEventListener` returns, the program's
 `main` ends, and the function is called at every click after that, for as long as the page is open.
-The declaration says so with one word:
+The declaration says so by what it leaves out:
 
 <!-- part targets/browser/dom.oro -->
 ```oro
@@ -1124,8 +1128,10 @@ The declaration says so with one word:
         }
 ```
 
-`kept` says the host takes the function and does not give it back. A counter, two buttons over one
-number:
+There is no `ensure callback' ↦ _` here, as `strings.Map` had. A declaration that does not say the
+function comes back leaves the host free to keep it, and the compiler assumes it does. That is the safe
+way round: a declaration that forgets the sentence costs a program a refusal, and never a function
+called after its state is gone. A counter, two buttons over one number:
 
 <!-- file docs/book/code/hosts/counter.oro -->
 ```oro
@@ -1230,7 +1236,8 @@ Three more things the counter shows.
 - **What else a kept function names is a value**, the one it had when the function was given away. A
   function made in a loop with the loop's `i` in it keeps that `i`.
 
-Nothing here is concurrency. A browser runs one function to its end before it starts the next, so a page
+Nothing here is concurrency. A browser runs one function to its end before it starts the next, and the
+declaration says that too: the set of a listener is `fn(event ∈ Event) () ordered`. So a page
 is a machine with one state and a step for each event, and what it shows depends on the order of the
 clicks and on nothing else.
 
@@ -1621,7 +1628,8 @@ program, which hosts a given program is native to.
 - **A target also states** its word, its storage sizes and how it spells a table. Those are
   data files, not compiler code.
 - **Language names mean the same everywhere. A host's own names carry no such claim.**
-- **`kept`** says a host holds the function after the call. Its state is a `var` of `main`'s own block.
+- **A function given to a host may be kept by it**, unless the declaration says it comes back,
+  `ensure f' ↦ _`. A kept function's state is a `var` of `main`'s own block.
 - **A target may name its machine**: `windows-v3` is `windows` with `cpu "x86-64-v3"`, faster
   and runnable on fewer machines.
 

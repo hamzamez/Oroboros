@@ -45,7 +45,7 @@ runs every chapter, so a chapter that no longer says what the compiler gives fai
 | | **IV. Claims and proofs** | |
 | 18 | [Claims](18-claims.md) | how a header's sets are proven: intervals, facts, invariants |
 | 19 | [Proofs](19-proofs.md) | `ensure`, `assert`, `∀` and `∃`; claims about tables and functions; sound and not complete |
-| 20 | [Induction](20-induction.md) | `lemma` and `spec`; a loop and its meaning; what a sort promises; the sieve proven |
+| 20 | [Induction](20-induction.md) | a theorem is a function that answers `()`, and a function that calls itself is the logic's; a loop and its meaning; what a sort promises; the sieve proven |
 | | **V. Languages and machines** | |
 | 21 | [Notations](21-notations.md) | a keyword and a block of text, computed while compiling; `text`, a fault at its line and column, a grammar |
 | 22 | [State machines](22-machines.md) | a state and a step; a claim every step keeps; not stuck; one machine for another; every state searched, while compiling |
@@ -130,6 +130,13 @@ item and §24.7's table gained the `where` row. §19.10 shows a run that does no
 With Go's library joined (the same day, main's b6b40dd3): §24.5 gained "A window from a question", a table a pure call answers out of a host's object
 (`code/memory/shelf/go.oro`, `no-look.oro` refused, `look.oro` and `copied.oro`); §23.5's last paragraph says when only an object's own calls end what
 is known of it; and §17.5 shows a table of results made by a rule and never read (`no-table.oro`).
+
+On 2026-12-23 six words left the language (ADR 0268) and the book's prose followed the code, which the compiler's session had respelled:
+chapter 20 teaches a theorem as a function that answers `()` and has an `ensure`, where it taught `lemma`, and a function that calls itself
+as a function of the logic, where it taught `spec`, and says how each is told by its shape; §15.6 has one mode, `inout`, for a buffer and
+for a cell, where a buffer had `linear`, and says what a table's place lent may be used for; §23.6 says a function given to a host may be
+kept unless the declaration says it comes back, `ensure f' ↦ _`, where it taught `kept`; chapters 3, 16, 22, 24 and 25 name the new
+words. A reader of the earlier chapters 15, 20 and 23 reads those three sections again.
 
 **The findings below name chapters and sections by the numbers of 2026-11-23**; the result
 documents and the ADRs keep the numbers of their day. Nothing specified and not built gets a
@@ -1702,8 +1709,25 @@ Rereading every chapter against the compiler of 2026-12-15 (`5dea4490`) found th
      (2026-12-22, chapter 24): with two shelves a and b, each made new, `seen = shelf.look(a)`, `shelf.refill(b, …)`, `seen` read, and then
      `shelf.refill(a, …)` with nothing read after it, the program is refused, *shelf.look is a window into the host's memory, and it is read after
      shelf.refill, which may write that memory*. Without the last line it is accepted, and so is each half alone. A correct program refused,
-     and the refusal does not say which `refill`. §24.5 shows the two halves as two programs. Open.
+     and the refusal does not say which `refill`. §24.5 shows the two halves as two programs. **Answered** (2026-12-23, L192): it is
+     the declaration's. `refill` said nothing of what it keeps, so the shelf it is given may be kept, and `ensure b' ↦ _`, which is
+     true of it, makes the one program accepted. The chapter's module takes the clause in its next round; the two programs stand.
      (`repro/finding-345/window-before-a-later-write.oro`, with its `shelf/go.oro`.)
+346. **Four messages name a word that is gone** (2026-12-23, the words of ADR 0268): the refusal §23.5 quotes ends *declare it
+     `ensure x' == x` where the host says so, or `linear`* (`eval/kinds.go`), where the word is `inout` and writing `linear` is itself
+     refused; a target's result that *names no `linear` parameter's storage* and *a segment is of a `linear` table*
+     (`core/jreadtarget.go`, `emit/target.go`); and *a spec* in `core/jreadtarget.go`'s message for a header's formula. The chapter
+     says beside the quote that the word is the older spelling. Open.
+347. **A claim that is a function of the logic in `Bool` is refused by the arity of something else** (2026-12-23, chapter 20):
+     `fn even(n ∈ Nat) (Bool) { if n == 0 { true } else { !even(n - 1) } }` under `fn two(n ∈ Nat) () ensure even(2 * n) { … }`, used
+     as `two(3)`, is refused *two's condition is not decided: even is a function of 0, given 1*. The same `even` in `assert even(0)`
+     gets the reason: *even calls itself and is in Bool: such a function's values are integers … one of another sort is not built*.
+     The first should say the second. (`repro/finding-347/bool-in-ensure.oro` and `bool-in-assert.oro`.) Open.
+348. **A buffer handed back needs the mode on its result, and without it the refusal is of a length** (2026-12-23, §15.6):
+     `export fn squares(dst ∈ Array(0..10000) inout) (dst' ∈ Array(0..10000) inout)` is accepted, and with the result written
+     `(dst' ∈ Array(0..10000))` it is refused *squares's result in Array(0..10000) is not decided: len of ()*. ADR 0268 says a result
+     has no mode. A question: is the mode on a primed result meant to stay, and if so the refusal should ask for it.
+     (`repro/finding-348/handback-no-mode.oro`.) Open.
 
 A chapter is also allowed to teach something that is not about this language. Chapter 3's last
 section is Church encodings, because the compiler's own vector type turns out to be one; chapter

@@ -612,8 +612,9 @@ somebody can is refused.
 ## 22.7 Every run at once
 
 So far the argument "it starts true and every step keeps it, so it is always true" has been made
-in prose, by this book. Chapter 20 has the words to make it a theorem the compiler checks: a
-`spec` to say what a run *is*, and a `lemma` to prove something of every run by induction.
+in prose, by this book. Chapter 20 has the means to make it a theorem the compiler checks: a
+function of the logic to say what a run *is*, and a theorem to prove something of every run by
+induction.
 
 A run of the bank is a table of payments. Account `a` after the first n of them is defined the way
 chapter 20 defined a sum: after none, 1000; after n, what one more payment does to what was there
@@ -1038,7 +1039,8 @@ says less. What it has that they do not is the last column. The `step` that was 
   allows, reachable or not. Add the fact that made you believe the claim.
 - **Not stuck** is a function that tries every move, with `ensure` that one of them changes
   something.
-- **Every run at once**: a `spec` for the state after n steps, and a `lemma` by induction.
+- **Every run at once**: a function of the logic for the state after n steps, and a theorem by
+  induction.
 - **One machine stands for another** when a map from its states carries each of its steps to a
   step of the other, or to no step at all.
 - **A small machine can be searched whole**, and a notation runs the search while compiling, so a

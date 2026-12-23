@@ -1174,10 +1174,10 @@ export fn main() {
 sorted
 ```
 
-**`b ∈ Array(Int) linear`** says: this function is *lent* a buffer and may store into it.
-The word `linear` means "exactly one": for the length of the call the function holds the one
-name, and when it returns the caller has it back, with whatever was written. No copy is made
-in either direction. `sort(b)` in `main` is followed by reads of `b`, and they see it sorted.
+**`b ∈ Array(Int) inout`** says: this function is *lent* a buffer and may store into it.
+The word `inout` is a *mode*. It says how the parameter is passed: in, and back out. For the
+length of the call the function holds the one name, and when it returns the caller has it back,
+with whatever was written. No copy is made in either direction. `sort(b)` in `main` is followed by reads of `b`, and they see it sorted.
 
 This is **insertion sort**, the way most people sort a hand of cards. `sort` walks up the
 buffer. For each position `i` it calls `sink`, which takes the value there and swaps it
@@ -1381,10 +1381,10 @@ oro: f: first_two requires len(b) >= 2, which does not follow here
 **Some history.** Ken Thompson's text editor moved lines this way in 1971, and he said the trick was folklore then. Jon
 Bentley's *Programming Pearls* (1986) tells it, with the other ways people rotate a table and where each goes wrong.
 
-### A cell lent: `inout`
+### A cell lent
 
-A buffer is lent with `linear`. A cell is lent with `inout`: the function may read it and write
-it, and the caller sees what was written.
+A cell is lent with the same word. The function may read it and write it, and the caller sees
+what was written.
 
 <!-- file docs/book/code/state/bump.oro -->
 ```oro
@@ -1406,7 +1406,7 @@ export fn main() {
 ```
 
 `c ∈ 0..1000 inout` is a claim about the cell's value, as `∈` always is, and `inout` says how it
-is passed: in, and back out. It is a *mode*, a word about the relation between `c` and the caller's
+is passed, as it did of the buffer. A mode is a word about the relation between `c` and the caller's
 `n`, and not a set: there is no set of cells, only of values. Each call is a value in and a value
 out, and the claim is of both: what `bump` leaves in `c` is in 0..1000 too, decided where `bump` is
 written, so its `where` says that `c + by` stays there (without it, 995 and 10 would leave 1005, and
@@ -1441,10 +1441,10 @@ hey!!
 5
 ```
 
-`t ∈ Array(0..99) inout` and `b ∈ Array(0..99) linear` are two different things, and the difference is what is lent. With
-`inout` it is the *place*: `swap_in` puts another table there, and the old one, which `before` still names, is as it was.
-With `linear` it is the table's own *memory*, and the function writes its entries, one by one. A table does not
-change; a place can hold another.
+`swap_in` does not store into its table. It puts *another* table in the place, `t := array { k, k }`, and the old one, which
+`before` still names, is as it was, five long. So a function that is lent a table's place may do either thing with it:
+store into the table that is there, entry by entry, as `sort` did, or put another table there. The one word covers
+both, and the body says which. A table does not change; a place can hold another.
 
 A cell lent twice to one call would be two copies of one place, and the one written back last
 would win. So a call is lent a cell once, as it is a buffer:
@@ -1715,7 +1715,7 @@ until there is none". Neither is wrong. This one makes you write the limit down.
 - **A cell or a buffer does not leave its block.** A function may read and write the block's
   `var` (§15.2, §15.3), and so may not be returned or kept by anything that outlives the block.
   A function handed to a platform may write one only where the platform promises the order of
-  its calls (§23.6). To give state to a definition, lend it: a buffer with `linear`, a cell with
+  its calls (§23.6). To give state to a definition, lend it, a buffer or a cell, with
   `inout`. (A window procedure, a function Windows calls back with each message, keeps its state
   in a cell of the block around it. Chapter 25.)
 - **No growing.** A buffer's length is fixed where it is made (§15.8). Appending to a table
@@ -1726,7 +1726,7 @@ until there is none". Neither is wrong. This one makes you write the limit down.
 That last one is the rule that makes a function's header honest. In a language with global
 state, a call `f(x)` may change anything, and you have to read `f`, and everything `f` calls,
 to know what. Here a function changes what it is lent and nothing else, and what it is lent
-says `linear`.
+says `inout`.
 
 ---
 
@@ -1734,7 +1734,7 @@ says `linear`.
 
 | | a changeable variable | two names for one changeable table | may a function alter its caller's table? | when does a table stop changing? |
 |---|---|---|---|---|
-| Oroboros | `var`, and it is a notation for new names | the second is the old contents, unreadable after a write | only one lent `linear` | when its scope ends |
+| Oroboros | `var`, and it is a notation for new names | the second is the old contents, unreadable after a write | only one lent `inout` | when its scope ends |
 | C, Go | every variable | allowed | yes, through a pointer or slice | never |
 | Java, Python, JavaScript | every variable | allowed, and the default | yes, always | never (`final`/`const` protect the name, not the contents) |
 | Rust | `let mut` | refused while one can write | only through `&mut`, which is exclusive | when no `mut` name is left |
@@ -1743,7 +1743,7 @@ says `linear`.
 
 Rust is the nearest relative for the fourth chapter running. Its rule is "any number of
 readers, or exactly one writer, never both", checked by the *borrow checker*; `&mut` is this
-chapter's `linear`, and the thing it refuses is §15.5's alias. Rust tracks this for every
+chapter's `inout`, and the thing it refuses is §15.5's alias. Rust tracks this for every
 value through the whole program, with lifetimes. Here the rule is narrower and needs no
 annotations beyond the one word: a buffer is written through one name, in one scope, and then it
 is frozen.
@@ -1752,8 +1752,8 @@ Clojure's transients are the closest match for §15.4: build in place under one 
 freeze, and the freeze is free.
 
 The idea that a buffer may be updated in place *because* nothing else can see it is from the
-language Clean (1987), under the name *uniqueness*, and the theory behind the word `linear`
-is the logic chapter 6 met: a thing that must be used exactly once.
+language Clean (1987), under the name *uniqueness*, and the theory behind it is linear logic,
+which chapter 6 met: a thing that must be used exactly once.
 
 ---
 
@@ -1777,7 +1777,7 @@ is the logic chapter 6 met: a thing that must be used exactly once.
   the function is called. It cannot leave the block.
 - **A buffer is written through one name.** `d = b` is the contents at that moment, and reading
   `d` after a store is refused. That is why a value you hold never changes.
-- **A function that writes a buffer takes it `linear`**: lent for the call, written in place,
+- **A function that writes a buffer takes it `inout`**: lent for the call, written in place,
   and returned. One buffer is not lent twice in one call.
 - **For an unknown number of results, keep a buffer and a count**, and say what happens when
   it is full.
@@ -1812,8 +1812,9 @@ loop's variable
 [0054](../decisions/0054-let-and-local-are-one-scope.md)); a buffer and a map buffer, written in
 program order ([0052](../decisions/0052-a-buffer-is-a-state-binder-holding-a-table.md), with
 [storeorder-research.md](../storeorder-research.md)); a store owes its position
-([0119](../decisions/0119-a-store-owes-its-tables-domain.md)); lending: `linear`,
-`inout`, a part of a buffer, and what a call gives back
+([0119](../decisions/0119-a-store-owes-its-tables-domain.md)); lending: `inout`, of a
+buffer as of a cell ([0268](../decisions/0268-a-proof-is-a-function-and-what-is-unsaid-of-a-function-is-the-top.md)),
+a part of a buffer, and what a call gives back
 ([0070](../decisions/0070-a-header-is-the-callers-view-of-a-borrow.md),
 [0074](../decisions/0074-a-segment-is-its-function-restricted-wherever-its-table-is.md),
 [0135](../decisions/0135-a-cell-parameter-is-the-mode-inout-not-the-set-cell.md),

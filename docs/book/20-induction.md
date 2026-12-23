@@ -16,14 +16,15 @@ You have used it already. A loop's `invariant` (chapter 18) is proven by those t
 entry, and kept by every `again`. The question of this chapter is: **how do you prove something
 about every length when there is no loop to carry it, and how do you say what a loop computes?**
 
-The answer is three sentences.
+The answer is three sentences, and no new word: everything in this chapter is written `fn`.
 
-> **A `lemma` is a theorem.** It has a premise and a conclusion, like any function, and its body is
-> its proof. It may use itself at something smaller, and that is induction.
+> **A theorem is a function that answers nothing.** Its `where` is the premise, its `ensure` the
+> conclusion, its result `()`, and its body is its proof. It may use itself at something smaller,
+> and that is induction.
 >
-> **A `spec` is a function that claims may speak of and no program runs.** It says what a thing
-> *is*, by itself at something smaller; a loop says how to compute it, and the compiler proves that
-> the two agree.
+> **A function that calls itself is a function of the logic.** Claims may speak of it and no
+> program runs it. It says what a thing *is*, by itself at something smaller; a loop says how to
+> compute it, and the compiler proves that the two agree.
 >
 > **Neither leaves anything in the program.** A proof is read once, by the compiler.
 
@@ -32,7 +33,7 @@ number to a power that is older than zero, what a sort promises, a machine that 
 comparing, and the sieve of Eratosthenes with nothing left to trust.
 
 The examples are in [code/induction/](code/induction/). `go run docs/book/check.go
-docs/book/20-induction.md` re-runs every block. Checked 2026-12-20.
+docs/book/20-induction.md` re-runs every block. Checked 2026-12-23.
 
 ---
 
@@ -68,12 +69,16 @@ export fn main() { io.print_int(if ends(array { 1, 2, 3 }) { 1 } else { 0 }) }
 ```
 
 `ends` is chapter 19's function, refused there and accepted here. What changed is one line in it,
-`assert climb(a, len(a) - 1)`, and a `lemma` above it.
+`assert climb(a, len(a) - 1)`, and the function `climb` above it.
 
-A lemma's header is a function's. Its `where` is what must be true for the theorem to apply, its
-`ensure` is what the theorem says, and there is no result, because a theorem is not a value. Read
-`climb` aloud: *for every table a and every position n of it, if each element is at most the
-next, then the first is at most the n-th.*
+`climb` is a theorem, written as a function. Its `where` is what must be true for the theorem to
+apply, its `ensure` is what the theorem says, and its result is `()`, nothing, because a theorem is
+not a value. Read it aloud: *for every table a and every position n of it, if each element is at
+most the next, then the first is at most the n-th.*
+
+Nothing but its shape says that `climb` is a theorem, and the shape is enough for you and for the
+compiler: it says the set of every parameter, it answers `()`, it has an `ensure`, and its body
+does nothing but reason.
 
 Its body is the proof, and it is one line: *if n is not 0, use this theorem at n − 1.* Follow it as
 the compiler does, for an n about which nothing is known.
@@ -82,10 +87,11 @@ the compiler does, for an n about which nothing is known.
 - **If n is above 0**, the theorem at `n - 1` gives `a[0] <= a[n - 1]`. The premise, read at
   position `n - 1`, gives `a[n - 1] <= a[n]`. The two together are the conclusion.
 
-`assert climb(a, n - 1)` is a use of the lemma. It owes what a call owes: the argument's sets and the
+`assert climb(a, n - 1)` is a use of the theorem. It owes what a call owes: the argument's sets and the
 `where`, here `n - 1 < len(a)`. And it gives what a call gives, the `ensure`, as a fact from there on.
-So a lemma is used in a program as it is used in its own proof, and `ends` uses it once, at the last
-position.
+So a theorem is used in a program as it is used in its own proof, and `ends` uses it once, at the last
+position. It *is* a call, and `climb(a, n - 1)` alone says the same. This book writes the `assert`, so
+that a line which proves is told at a glance from a line which computes.
 
 Using a theorem inside its own proof looks like cheating. It is not, because `n - 1` is smaller than
 `n`. If you doubt the theorem at 5, it rests on the theorem at 4, which rests on 3, on 2, on 1 and on
@@ -112,7 +118,7 @@ export fn main() (Int) { 0 }
 oro: climb: the body does not establish its `ensure`, a(0) <= a(n)
 ```
 
-A lemma is proven whether or not anything uses it, so a program with a false or unproven one does not
+A theorem is proven whether or not anything uses it, so a program with a false or unproven one does not
 compile.
 
 Use the theorem at the same n, and the proof says "it is true because it is true":
@@ -133,9 +139,9 @@ export fn main() (Int) { 0 }
 oro: square is a theorem defined by itself, and no parameter of it falls at every mention: an induction is on an integer parameter with a least value, `n ∈ Nat`, given a smaller one at each (ADR 0230)
 ```
 
-(The `spec` on the first line is §20.2's. The theorem claims one too many, and is false.) The message
+(`odds`, on the first line, is §20.2's. The theorem claims one too many, and is false.) The message
 states the rule. One parameter must have a least value, as `Nat` has 0, and every mention of the
-lemma in its own proof must give that parameter something smaller. Going up is refused with the
+theorem in its own proof must give that parameter something smaller. Going up is refused with the
 reason:
 
 <!-- part docs/book/code/induction/no-up.oro -->
@@ -206,7 +212,7 @@ fn same(t ∈ Array(Int), lo ∈ Nat, n ∈ 1..) ()
 
 What did the abbot prove? That the sum of the first n odd numbers is n². To state it you need a
 word for "the sum of the first n odd numbers", and no formula of chapter 19 is one: it is a sum of n
-terms, and n is not known. A `spec` gives the word:
+terms, and n is not known. A function that calls itself gives the word:
 
 <!-- file docs/book/code/induction/odds.oro -->
 ```oro
@@ -238,9 +244,10 @@ export fn main() {
 ```
 
 `odds` is defined the way a mathematician defines it. The sum of no odd numbers is 0. The sum of
-n of them is the sum of n − 1 of them and the n-th, which is 2n − 1. It mentions itself, which
-chapter 2 said a function may not do, and the difference is that this one is never run. Asking for
-its value is refused:
+n of them is the sum of n − 1 of them and the n-th, which is 2n − 1. It calls itself, which
+chapter 2 said a function may not do. That is still so for a function that runs. One that calls
+itself is therefore not run: it is a **function of the logic**, a thing that claims speak of.
+Asking for its value is refused:
 
 <!-- part docs/book/code/induction/no-run.oro -->
 ```oro
@@ -256,6 +263,9 @@ There is no loop hidden in `odds`, no stack, and no cost. It is an equation, and
 as one: wherever a claim speaks of `odds(n)`, it knows that `odds(n)` is 0 if n is 0 and
 `odds(n - 1) + 2 * n - 1` otherwise.
 
+Only a function that calls itself is set apart so. One that does not, `fn double(n ∈ Int) (Int) { 2 * n }`,
+may stand in a claim too, where the compiler reads its body, and it runs where a program calls it.
+
 Now the proof. At n above 0 the theorem one step down gives `odds(n - 1) == (n - 1) * (n - 1)`.
 The equation turns `odds(n)` into `(n - 1) * (n - 1) + 2 * n - 1`. Multiply out: n² − 2n + 1 + 2n − 1,
 which is n². Chapter 19 said a product of two unknowns is outside the method, and it is, but
@@ -267,11 +277,11 @@ would on paper, and compares what is left.
 `add_odds` is the program, and the interesting line is its invariant: `s == odds(k)`. It says what the
 loop has computed so far, in words that are not the loop's. The two halves of chapter 18's proof are
 then small. On entry, `s` is 0 and `odds(0)` is 0. One turn adds `2 * k + 1`, which is the equation of
-`odds` at `k + 1`. And on the way out `k` is n, so `s` is `odds(n)`, and the lemma, used on that arm,
+`odds` at `k + 1`. And on the way out `k` is n, so `s` is `odds(n)`, and the theorem, used on that arm,
 makes it `n * n`.
 
-Three texts say the same thing in three ways: the `spec` says what is meant, the loop says how it is
-computed, and the lemma says what it comes to. They are checked against each other once. Both calls
+Three functions say the same thing in three ways: `odds` says what is meant, the loop in `add_odds` says how
+it is computed, and `square` says what it comes to. They are checked against each other once. Both calls
 here are known while compiling, so the loop is run there, as chapter 13's loops over known values are,
 and the Go that is left is the two answers:
 
@@ -303,8 +313,10 @@ oro: bad uses itself where n does not fall to a smaller one of its set: (n - 1) 
 
 At n = 0 it asks for `bad(-1)`, which is outside `Nat`. This matters more than it looks. An equation
 the compiler accepts is a *fact* it will use, and a contradictory one, `f(n) == f(n) + 1`, would prove
-anything at all. So a spec obeys the lemma's rule: one parameter with a least value, falling at
-every mention. Then there is exactly one function that satisfies the equation, and using it is safe.
+anything at all. So a function of the logic obeys the theorem's rule: one parameter with a least value,
+falling at every mention. Then there is exactly one function that satisfies the equation, and using it is
+safe. Its sets are all its header may say: a `where` or an `ensure` on it is refused, since what is true
+of such a function is a theorem's to say.
 
 And the equation speaks only of the arguments the header admits. Here is division by counting
 subtractions, with a divisor of at least 1:
@@ -358,8 +370,8 @@ export fn main() { io.print_int(total(array { 71, 100, 58, 93 })) }
 ```
 
 `sum(t, n)` is the sum of the first n elements, and `total`'s promise is that its answer is the sum of
-all of them. No lemma is needed: the loop walks the table in the order the spec does, so each turn is
-the spec's equation, once.
+all of them. No theorem is needed: the loop walks the table in the order `sum` does, so each turn is
+`sum`'s equation, once.
 
 Chapter 14 said the commonest mistake in a loop is being off by one. Start this one at 1 instead of 0:
 
@@ -400,7 +412,7 @@ oro: average: the body does not establish its `ensure`, r <= 100
 ```
 
 It cannot, and the reason is an induction: a sum of n marks is at most 100·n, since it was so for n − 1 of
-them and one more adds at most 100. So that is the lemma:
+them and one more adds at most 100. So that is the theorem:
 
 <!-- file docs/book/code/induction/average.oro -->
 ```oro
@@ -425,7 +437,7 @@ export fn average(t ∈ Array(0..100)) (r ∈ Int) where 1 <= len(t) && len(t) <
 note: average: 3 of 3 integer operations bounded; 1 of 1 loop(s) proven terminating
 ```
 
-The lemma's table is an `Array(0..100)`, and that is part of the theorem. Used on a table of other
+`bounded`'s table is an `Array(0..100)`, and that is part of the theorem. Used on a table of other
 numbers it owes its set, as any call does:
 
 <!-- part docs/book/code/induction/no-premise.oro -->
@@ -659,8 +671,8 @@ export fn main() { io.print_int(power(3, 100)) }
 
 An `assert` may stand in an arm before its `again`, as here: the step is proven and then the loop goes
 round. This is how most real proofs look. You write the invariant, it is refused, you ask
-*which idea of mine does the compiler not know*, and you write that idea down as a lemma. The
-program did not change by a character.
+*which idea of mine does the compiler not know*, and you write that idea down as a theorem. The
+loop computes what it computed before. What changed is what is known about it.
 
 `examples/logic/horner.oro` does the same for a polynomial: what it means, with a power in every term,
 and Horner's rule for computing it, with none.
@@ -688,8 +700,8 @@ export fn main() (Int) { 0 }
 It answers its first element, over and over. The table is sorted, has the right length, and every
 element in it came from `t`. What is wrong is that the others are *gone*. A sort must give back the same
 elements, each as many times as it was there, in another order. The library has the word for that:
-`sort.count(t, n, x)`, how many of the first n elements of t are x. It is a `spec`, so it may be spoken
-of and not run:
+`sort.count(t, n, x)`, how many of the first n elements of t are x. It calls itself, so it is spoken of
+and never run:
 
 <!-- part lib/sort.oro -->
 ```oro
@@ -782,7 +794,7 @@ fn anagrams(a ∈ Array(0..255), b ∈ Array(0..255)) (r ∈ Bool)
     ensure r ⇒ len(a) == len(b) && (∀ x ∈ Int : sort.count(a, len(a), x) == sort.count(b, len(b), x))
 ```
 
-Its proof uses one lemma of the library, `sort.alike`: two tables with the same elements in the same
+Its proof uses one theorem of the library, `sort.alike`: two tables with the same elements in the same
 places hold each x as often.
 
 ### Ties
@@ -879,7 +891,7 @@ fn sorted(a ∈ Array(0..999)) (r ∈ Array(0..999))
 
 The two assertions are arithmetic, that a number is its digits. Run the columns in the other order and
 the second call is refused: the deck is not in order by what it claims. The whole program, with the
-four lemmas `run` needs, is [cards.oro](../../examples/logic/cards.oro).
+four theorems `run` needs, is [cards.oro](../../examples/logic/cards.oro).
 
 ---
 
@@ -904,7 +916,7 @@ fn clean(n ∈ Nat, k ∈ Nat) (Int) { if k < 2 { 1 } else if left(n, k) == 0 { 
 ```
 
 `k` divides `n` where `left(n, k)` is 0. A number is prime where nothing from 2 up to one below it
-divides it, `clean(n, n - 1) == 1`. (A spec's values are integers, so yes and no are 1 and 0.) Nothing
+divides it, `clean(n, n - 1) == 1`. (A function of the logic answers integers, so yes and no are 1 and 0.) Nothing
 here is efficient, and nothing has to be. It is the definition, as short as it can be made, because
 the definition is the one part nobody can check for you.
 
@@ -915,7 +927,7 @@ The promise is then one line. `t[i]` is 1 exactly where i is prime:
 fn sieve(n ∈ 2..10000000) (t ∈ Array(0..1)) ensure len(t) == n && (∀ i ∈ 2..n - 1 : t[i] == clean(i, i - 1))
 ```
 
-Between the two are nineteen lemmas, half of them one line. Some are what a child knows and a machine
+Between the two are nineteen theorems, half of them one line. Some are what a child knows and a machine
 must be told, such as *what divides a divisor of n divides n*:
 
 <!-- part examples/logic/eratosthenes.oro -->
@@ -944,9 +956,9 @@ fn small(i ∈ 2.., p ∈ 2.., k ∈ 1..) () where i < p * p && k < i && p <= k 
 ```
 
 Two things in it are new. The `if` asks a question no program could, whether `clean(i, p - 1)` is 1,
-and a `spec` is never run. In a lemma nothing is run, so this is not a test. It is a **proof by
+and `clean` is never run. In a proof nothing is run, so this is not a test. It is a **proof by
 cases**: suppose it is 1, and the five steps end in a contradiction; suppose it is not, and it is 0.
-Each case owes the conclusion at its end. And the lemmas in the first case are used *at* `many(i, k)`,
+Each case owes the conclusion at its end. And the theorems in the first case are used *at* `many(i, k)`,
 the other factor itself, which no variable holds.
 
 The program at the bottom is chapter 15's, two loops and a store:
@@ -962,10 +974,10 @@ is now known, is that the program would be right for any bound you gave it.
 
 ---
 
-## 20.8 What a lemma may not do
+## 20.8 What a proof may not do
 
 **It must end.** A loop that never ends makes every claim after it true, since nothing comes after it. In a
-program that is harmless: the program hangs, and the false claim is never reached. A lemma is not run, so
+program that is harmless: the program hangs, and the false claim is never reached. A proof is not run, so
 there is nothing to hang, and the false claim would be believed. Each loop in a proof, and in anything a
 proof calls, must be *proven* to stop:
 
@@ -998,10 +1010,13 @@ oro: negative: a loop in a proof is not proven to end, and a proof is never run:
 `spin` waits for an even number to be odd. It never answers, so its `ensure` can say what it likes of the
 answer. Through it, `negative` proves that every integer is below 0, and `at` would read
 position 59 of a table of 10. The compiler accepted such a program once, for part of a day in
-December 2026, until somebody asked what a lemma that never ends had proven.
+December 2026, until somebody asked what a proof that never ends had proven.
 
-**It must do nothing.** A lemma prints nothing, writes nothing and cannot `abandon`. Stopping is how a
-program avoids a case; a proof that stopped would have avoided it without saying so.
+**It must do nothing.** A proof prints nothing and writes nothing, and an `abandon` in it proves nothing.
+Stopping is how a program avoids a case; a proof that stopped would have avoided it without saying so.
+A function with a theorem's header whose steps *do* something, print a line say, is no proof. It is an
+ordinary function: it runs where it is called, its `ensure` is proven of it as of any other, and it may
+not call itself.
 
 **It is not a value.** A theorem used where a number is wanted is refused:
 
@@ -1017,9 +1032,9 @@ export fn f(n ∈ 0..9) (Int) { fine(n) }
 oro: f: its header says it answers Int, and its body answers nothing, ()
 ```
 
-**And there are no axioms.** A lemma with no proof is refused, so there is no way to write "trust me" in
+**And there are no axioms.** A theorem with no proof is refused, so there is no way to write "trust me" in
 a program. What is believed without proof comes from one place only, the host's own functions, and that
-is the next chapter.
+is [chapter 23](23-targets.md).
 
 ---
 
@@ -1027,16 +1042,17 @@ is the next chapter.
 
 | | a function only proofs use | a theorem | who finds the steps |
 |---|---|---|---|
-| Oroboros | `spec` | `lemma` | you, and the compiler fills in the arithmetic |
+| Oroboros | a `fn` that calls itself | a `fn` that answers `()` and has an `ensure` | you, and the compiler fills in the arithmetic |
 | Dafny | `ghost function` | `lemma` | you, and a solver fills in what it can |
 | Coq, Lean, Agda | any function | a theorem, proven by a term or tactics | you, every step checked by a small kernel |
 | SPARK | a ghost function | a ghost procedure | you, and several solvers |
 | C, Go, Java | a comment | a comment | nobody |
 
-Dafny (Rustan Leino, 2009) is the nearest, and a reader of it will find this chapter familiar. The difference is
-what fills the gaps. Dafny hands them to a general solver, which can do more and may, on another day or
+Dafny (Rustan Leino, 2009) is the nearest, and a reader of it will find this chapter familiar. Dafny has a
+word for each column. Here both are `fn`, and what a definition is can be read off it: one that calls itself is
+never run, and one that answers `()` has nothing to run for. The other difference is what fills the gaps. Dafny hands them to a general solver, which can do more and may, on another day or
 another version, do less. Here the steps between two `assert`s are linear arithmetic, a table's reads, a
-spec's equation and multiplying out, always the same way. You may have to write more steps. Once it is
+definition's equation and multiplying out, always the same way. You may have to write more steps. Once it is
 proven it stays proven.
 
 In the last row the theorem is there too. Every loop anyone has ever trusted had an invariant, and every
@@ -1046,16 +1062,18 @@ recursive definition a meaning. They were in somebody's head.
 
 ## What to remember
 
-- **`lemma L(x ∈ S) where φ ensure ψ { steps }`** is a theorem: for every x, if φ then ψ. It is proven
-  once, used or not.
-- **`assert L(e)` uses it**: the premise is owed at `e`, and the conclusion is a fact from there.
-- **A lemma may use itself at a smaller argument.** One parameter has a least value and falls at every
+- **`fn L(x ∈ S) () where φ ensure ψ { steps }`** is a theorem: for every x, if φ then ψ. It is proven
+  once, used or not. What makes it one is its shape: every parameter's set, the result `()`, an `ensure`,
+  and steps that do nothing.
+- **`assert L(e)` uses it**, and so does `L(e)` alone: the premise is owed at `e`, and the conclusion is a
+  fact from there.
+- **A theorem may use itself at a smaller argument.** One parameter has a least value and falls at every
   mention. That is induction. The case where nothing is smaller must hold by itself.
-- **`spec f(x ∈ S) (Int) { e }`** names what a thing *is*, by an equation that may mention itself at
-  something smaller. It is never run, and stands only in claims.
-- **An invariant that says `s == spec(i)`** ties a loop to its meaning. When it is refused and you
-  believe it, the missing idea is a lemma.
-- **A lemma's last step may be a choice**, by any claim: a proof by cases.
+- **`fn f(x ∈ S) (Int) { e }`, where `e` calls `f`**, is a function of the logic. It names what a thing
+  *is*, by an equation that mentions itself at something smaller. It is never run, and stands only in claims.
+- **An invariant that says `s == f(i)`** ties a loop to its meaning. When it is refused and you
+  believe it, the missing idea is a theorem.
+- **A proof's last step may be a choice**, by any claim: a proof by cases.
 - **`sort.by` promises** the same elements, each as often, in your order, and asks that it be one.
   **`sort.places`** promises the order of ties as well.
 - **A proof must end and must do nothing**, and leaves nothing in the program.
@@ -1064,13 +1082,16 @@ recursive definition a meaning. They were in somebody's head.
 
 Not built, each waiting for a program that needs it:
 
-- **A `spec` whose values are true or false**, so "is sorted" is written out as a `∀`, and `clean`
-  above answers 1 and 0.
-- **Two specs that use each other**, and an induction in which several parameters fall together.
+- **A function of the logic whose values are true or false**, so "is sorted" is written out as a `∀`,
+  and `clean` above answers 1 and 0.
+- **Two functions of the logic that use each other**, and an induction in which several parameters fall
+  together.
 - **A choice before a proof's end.** The cases of a proof are its last step.
 
-The decisions behind the chapter, each with what was rejected: a spec is a name with its equation, and a lemma
-a definition never run ([ADR 0230](../decisions/0230-a-spec-is-a-symbol-with-its-equation-and-a-lemma-a-definition-never-run.md));
+The decisions behind the chapter, each with what was rejected: a function of the logic is a name with its
+equation, and a theorem a definition never run ([ADR 0230](../decisions/0230-a-spec-is-a-symbol-with-its-equation-and-a-lemma-a-definition-never-run.md),
+which gave each a word of its own, `spec` and `lemma`); both are written `fn`, and the old words are refused
+with the new spelling ([0268](../decisions/0268-a-proof-is-a-function-and-what-is-unsaid-of-a-function-is-the-top.md));
 what a sort asks of its comparison, and that a body is proven once
 ([0231](../decisions/0231-a-sort-owes-an-order-of-its-own-elements-and-a-body-is-proven-once.md)); that it gives
 back its table's own elements ([0233](../decisions/0233-a-spec-has-a-frame-and-a-sort-promises-its-elements.md)); ties,

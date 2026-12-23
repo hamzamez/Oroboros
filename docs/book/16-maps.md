@@ -771,7 +771,7 @@ export fn main() {
 oro: main, line 3: `:=` writes a `var`, and the place written here, a map, is none: a name bound with `=` is a value, which never changes (ADR 0047). Declare it with `var x := …` where it is bound, or bind the new value to a new name
 ```
 
-`m` in `add` is a parameter bound to a value. To be written, a map is lent, `linear`, as a
+`m` in `add` is a parameter bound to a value. To be written, a map is lent, `inout`, as a
 buffer is (§15.6); and a map *value* put into a `var` is a copy of it, which the program may
 then write while the value stays as it was:
 

@@ -86,7 +86,7 @@
       "match": "(?<![\\p{L}\\p{N}_)\\]])'[\\p{L}_][\\p{L}\\p{N}_]*\\??"
     },
     "definition": {
-      "match": "\\b(fn|lemma|spec|notation)\\s+([\\p{L}_][\\p{L}\\p{N}_]*\\??)",
+      "match": "\\b(fn|notation)\\s+([\\p{L}_][\\p{L}\\p{N}_]*\\??)",
       "captures": {
         "1": {
           "name": "keyword.declaration.function.oro"
@@ -104,11 +104,11 @@
         },
         {
           "name": "keyword.declaration.oro",
-          "match": "\\b(fn|set|var|use|as|module|provides|spec|lemma|notation|axiom|repr|realize|glue)\\b"
+          "match": "\\b(fn|set|var|use|as|module|provides|notation|axiom|repr|realize|glue)\\b"
         },
         {
           "name": "storage.modifier.oro",
-          "match": "\\b(export|pub|pure|linear|inout|kept|relevant|success|ordered|host|niche)\\b"
+          "match": "\\b(export|pub|pure|inout|relevant|success|ordered|host|niche)\\b"
         },
         {
           "name": "keyword.other.claim.oro",
@@ -219,7 +219,7 @@
     },
     "notation-hash": {
       "comment": "k #{ ... }# and k ##{ ... }##: the block ends at the same number of #.",
-      "begin": "(?<![\\p{L}\\p{N}_.'])(?!(?:if|else|case|loop|again|try|expect|assert|fn|set|var|use|as|module|provides|spec|lemma|notation|axiom|repr|realize|glue|export|pub|pure|linear|inout|kept|relevant|success|ordered|host|niche|where|ensure|invariant|calls|mod|with|record|array|map|true|false|round)\\b)((?:[\\p{L}_][\\p{L}\\p{N}_]*\\.)*[\\p{Ll}_][\\p{L}\\p{N}_]*)(\\((?:[^()\\n]|\\([^()\\n]*\\))*\\))?[ \\t]*((#+)\\{)",
+      "begin": "(?<![\\p{L}\\p{N}_.'])(?!(?:if|else|case|loop|again|try|expect|assert|fn|set|var|use|as|module|provides|notation|axiom|repr|realize|glue|export|pub|pure|inout|relevant|success|ordered|host|niche|where|ensure|invariant|calls|mod|with|record|array|map|true|false|round)\\b)((?:[\\p{L}_][\\p{L}\\p{N}_]*\\.)*[\\p{Ll}_][\\p{L}\\p{N}_]*)(\\((?:[^()\\n]|\\([^()\\n]*\\))*\\))?[ \\t]*((#+)\\{)",
       "beginCaptures": {
         "1": {
           "name": "entity.name.function.notation.oro"
@@ -245,7 +245,7 @@
     },
     "notation-block": {
       "comment": "A notation's block is text in another language (chapter 23): none of it is read as Oroboros, and its braces balance.",
-      "begin": "(?<![\\p{L}\\p{N}_.'])(?!(?:if|else|case|loop|again|try|expect|assert|fn|set|var|use|as|module|provides|spec|lemma|notation|axiom|repr|realize|glue|export|pub|pure|linear|inout|kept|relevant|success|ordered|host|niche|where|ensure|invariant|calls|mod|with|record|array|map|true|false|round)\\b)((?:[\\p{L}_][\\p{L}\\p{N}_]*\\.)*[\\p{Ll}_][\\p{L}\\p{N}_]*)(\\((?:[^()\\n]|\\([^()\\n]*\\))*\\))?[ \\t]*(\\{)",
+      "begin": "(?<![\\p{L}\\p{N}_.'])(?!(?:if|else|case|loop|again|try|expect|assert|fn|set|var|use|as|module|provides|notation|axiom|repr|realize|glue|export|pub|pure|inout|relevant|success|ordered|host|niche|where|ensure|invariant|calls|mod|with|record|array|map|true|false|round)\\b)((?:[\\p{L}_][\\p{L}\\p{N}_]*\\.)*[\\p{Ll}_][\\p{L}\\p{N}_]*)(\\((?:[^()\\n]|\\([^()\\n]*\\))*\\))?[ \\t]*(\\{)",
       "beginCaptures": {
         "1": {
           "name": "entity.name.function.notation.oro"
@@ -357,7 +357,7 @@
     },
     "child-module": {
       "comment": "A block named at a line's start is a child module, Oroboros inside.",
-      "match": "^\\s*(?!(?:if|else|case|loop|again|try|expect|assert|fn|set|var|use|as|module|provides|spec|lemma|notation|axiom|repr|realize|glue|export|pub|pure|linear|inout|kept|relevant|success|ordered|host|niche|where|ensure|invariant|calls|mod|with|record|array|map|true|false|round)\\b)([\\p{L}_][\\p{L}\\p{N}_]*)[ \\t]*(?=\\{[ \\t]*$)",
+      "match": "^\\s*(?!(?:if|else|case|loop|again|try|expect|assert|fn|set|var|use|as|module|provides|notation|axiom|repr|realize|glue|export|pub|pure|inout|relevant|success|ordered|host|niche|where|ensure|invariant|calls|mod|with|record|array|map|true|false|round)\\b)([\\p{L}_][\\p{L}\\p{N}_]*)[ \\t]*(?=\\{[ \\t]*$)",
       "captures": {
         "1": {
           "name": "entity.name.namespace.oro"

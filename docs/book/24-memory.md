@@ -267,7 +267,7 @@ there. When you want to know which, read the emitted code and look for the word 
 ## 24.4 Lending, and two parts of one buffer
 
 A buffer has one writer. Chapter 15 showed how a function can be that writer for a while: its
-parameter is marked `linear`, the buffer is *lent* to the call, and when the call returns the
+parameter is marked `inout`, the buffer is *lent* to the call, and when the call returns the
 caller has it again with whatever was stored. A part of a buffer, `b[lo:hi]`, can be lent the
 same way, and nothing is copied: a part is where it begins and how long it is.
 
@@ -342,7 +342,7 @@ change had hit and asking whether `memmove` could not simply be made as fast as 
 the trouble with a rule nobody checks: the function, its caller and the standard had different
 ideas of what was allowed, and for years they all seemed to work.
 
-Here the rule is `linear`'s meaning, and the call that breaks it does not compile. And when the
+Here the rule is what lending means, and the call that breaks it does not compile. And when the
 parts must overlap, there is no second function to remember. Write the loop on the buffer itself,
 where it has one name and the direction is yours to choose:
 
@@ -668,7 +668,7 @@ and the program must know which.
 
 1. **Read it and forget it.** The table is as it was, and the host kept no address. Nothing to
    think about.
-2. **Write it.** Then it must be a buffer, lent for the call (chapter 15's `linear`).
+2. **Write it.** Then it must be a buffer, lent for the call (chapter 15's `inout`).
 3. **Keep it.** The host holds the address after the call returns. From then on the memory is
    not the program's any more.
 
@@ -742,8 +742,8 @@ The program built its bytes, changed one (70 is `F`), gave them away and never l
 is the cheapest way to fill a Go buffer, and it is safe because the last use of `line` is the
 call that takes it.
 
-Chapter 25 has the same thing for C, with a word of its own: a struct whose address Windows keeps
-is declared `kept`, and it must be a `var` that lives as long as the program does.
+Chapter 25 has the same thing for C: a struct whose address Windows keeps is taken by the call,
+`where fr ↦ _`, and it must be a `var` that lives as long as the program does.
 
 ---
 
@@ -768,6 +768,10 @@ who gives and who gets:
 | `x' == x`, x a parameter | x after the call is x before it: the host did not write it | the host may have written it, so only a buffer may be given |
 | `x' ↦ _`, x a parameter | the call gives x's memory back: the host kept no part of it | the host may have kept it, so a buffer given is handed on |
 | `where x ↦ _`, x a parameter | the call *takes* x's memory, and it is not yours after | nothing is taken |
+
+The third row is said of a function too. `strings.Map`'s `ensure mapping' ↦ _` says that Go has let go
+of the function it was given when the call ends, and a declaration without it may keep the function
+and call it later (§23.6).
 
 The fourth row is the one claim written in a `where`, before the call and not after it. It is
 for memory that one call hands out and a later call takes back, and §25.9 has the pair of
@@ -1034,7 +1038,7 @@ know about who can still reach a value, which is why this chapter came before th
 | a table (`array { … }`, a parameter, a frozen buffer) | nobody | as long as you hold a name | as §24.8 says for the target |
 | a table by a rule, never made | there is nothing to write | always: it is computed | never taken |
 | a buffer, `var b := …` | the one scope that has it | while it is yours | at its last use |
-| a buffer lent, `b ∈ … linear` | the call it is lent to | after the call, with what was stored | by its owner |
+| a buffer lent, `b ∈ … inout` | the call it is lent to | after the call, with what was stored | by its owner |
 | a host's answer declared `r ↦ _` | nobody after the call | as long as you hold a name | as a table's |
 | a window: a host's answer with no such claim | the host | until a call that can reach its owner | by the host |
 | a buffer handed on to a host | the host | not after the call | by the host |
@@ -1091,8 +1095,6 @@ Not built, each waiting for the step that brings it:
   objects and a callback's state are each ruled by what this chapter showed, and the rules were
   built one at a time. A single account, in which each operation says once what it does with
   what it is given, is designed and not built.
-- **A function Go keeps**: `kept` is built on windows and in the browser. A function that a Go
-  host holds beyond the call is not.
 - **Telling the code generator what a host call does with a pointer it is given.**
 
 One thing above is not on this list, because it is decided and not waiting: a window may not

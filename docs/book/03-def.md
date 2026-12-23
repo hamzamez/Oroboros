@@ -658,8 +658,8 @@ oro: docs/book/code/def/no-countdown.oro: countdown is recursive: it is defined 
 replaces it by what it abbreviates. An abbreviation that contains itself never finishes being
 written out, and since the compiler runs the program to compile it, a definition it could never
 finish running is a program that never finishes compiling. It is refused at the definition,
-before anything is run. (The rule is about what runs. Chapter 20's `spec` is a definition that is only
-reasoned about, and it may mention itself.)
+before anything is run. (The rule is about what runs. Chapter 20 has functions that are only
+reasoned about and never run, and those may call themselves.)
 
 A cycle of any length is found the same way, through functions or values:
 

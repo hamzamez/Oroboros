@@ -6,7 +6,7 @@ Nothing here is built or measured except where a result is named. hamza, 2026-12
 ## 1. Agreed, 2026-12-23
 
 1. **Sending is a function**, `send(c, m)`; `!` is the language's *not*.
-2. **A restart keeps the messages that wait**, and loses the one whose handling crashed. The address stays the process's, so who sends need not know. Erlang loses them all.
+2. **A death loses its state, and may lose the messages that waited**; the address stays the process's. Inside one program nothing else loses a message ([ADR 0270](decisions/0270-the-world-is-processes-and-a-death-loses-what-it-held.md), which decides §12 and §13; where §2, §4, §9 and §10 differ, it holds).
 3. **A process says the set of messages it takes**, and a message outside it is refused while compiling.
 
 ## 2. What is said, with one new word
@@ -234,3 +234,22 @@ done twice, if the first was done and only its answer lost. An identity in the m
 by the program, by key.
 
 **To measure first**, on a quiet machine, by hand, before any pass: a message between two threads, alone and sent in batches; the crash's catch; a count at the back edge; and a server whose every step does real work, against the same in Go with goroutines and in Erlang.
+
+## 14. Beside Tokio
+
+*2026-12-23, at hamza's asking; Tokio's [tutorial](https://tokio.rs/tokio/tutorial/spawning), [task module](https://docs.rs/tokio/latest/tokio/task/index.html), and its accounts of [the scheduler](https://tokio.rs/blog/2019-10-scheduler) and [the budget](https://tokio.rs/blog/2020-04-preemption). Measured: [conc-tokio](../gauntlet/results/conc-tokio-2026-12-23.md).*
+
+**The same machine beneath**: Rust's compiler makes an `async` function a state machine, whose states are its waits, and a scheduler runs them. That is §6's second row, and Tokio is the proof that it carries real servers. **A different thing above**: Tokio is a library to run tasks, and the model is the programmer's.
+
+| | Tokio | here |
+|---|---|---|
+| where a process stops | written, `.await`, and each caller `async` | found |
+| a long step | holds back its thread: a budget of 128 operations is counted at Tokio's own operations alone, since it cannot put a count in a loop | can, the compiler being ours (M6) |
+| a panic | an `Err` to who holds the task's handle, if anyone looks; supervision is another library's | a death, told; a supervisor in the language's library |
+| what tasks share | anything `Send + 'static`, a lock among them | nothing but what cannot change |
+| a full queue | the programmer's: bounded, its size chosen, or not | the compiler's, and a share |
+| a call that blocks | the programmer must know, and write `spawn_blocking` | a declaration says it, owed (§6) |
+| a task stopped from outside | dropped at any `.await` | not offered |
+| many threads | work stealing, years of tuning | **not built, not measured** |
+
+**What to take**: the fixed queue for each thread and stealing by halves; the slot for the task just woken, which is a message's receiver; few threads searching at once. They are the scheduler's and none is the program's. **On Rust as a target**: not one; if it were, Tokio would be its host layer.

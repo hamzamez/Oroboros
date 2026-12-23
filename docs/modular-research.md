@@ -54,6 +54,7 @@ and it is what Go does with a package's export data.
 
 1. **The constant first** (M3), done: what a statement of the IR holds, and what is kept past the pass that needed it.
    **Then belief** ([sharedproof](../gauntlet/results/sharedproof-2026-12-23.md)), done: a definition that stands alone is proven once and its copies' claims are taken. The caller sees the copy, so nothing is opened again. What follows is for what does not stand alone, for want of a set, and for what is printed.
+   **Then the hull** ([callhull](../gauntlet/results/callhull-2026-12-23.md)), done: a definition that states no sets is proven once at the join of its calls' facts, which the intervals have found before a claim is asked. It is the descent below's first half, used by belief too.
 2. **K, the definitions decided apart**: first-order in every parameter and result, at the static arguments they are called with. No annotation: a program does not say which.
    **Its header is inferred** ([measured, 2026-12-23](../gauntlet/results/opened-2026-12-23.md): stated headers would remove a tenth of the copies, and callers told only the kind of a result compile for 86% of definitions, the rest wanting a range).
    Each step is sound if the one before is, so the descent may stop anywhere:

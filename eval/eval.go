@@ -1519,6 +1519,9 @@ func (e *ev) the(t The, en *env) Val {
 		// A SET'S NAME DENOTES A SET (ADR 0073), a binder's as a header's: `x ∈ Nosuch = e` compiled, its claim read by nobody
 		// (specj-2026-12-12). PlantBinderSetUnbound.
 		if u := e.tg.UnboundSet(l.T.Str, e.p.Sums); u != "" && !PlantBinderSetUnbound {
+			if r, ok := core.MapKeyRange(l.T.Str); ok {
+				e.refuse("the claim ∈ a map whose keys are in %s: a map's keys are claimed of Int or of String alone (maps.md)", core.ShowSet(r))
+			}
 			e.refuse("the claim ∈ %s names %s, which is no set: not one of the language's and not declared by target %s "+
 				"(spec/typevalues.md §1a)", core.ShowSet(l.T.Str), core.ShowName(u), e.tg.Name)
 		}

@@ -169,6 +169,10 @@ func (tg *Target) headerSets(name string, sig *core.Sig, sums map[string]*core.S
 				"definition's parameter takes the arrow it is, fn(%s) %s (ADR 0178)", core.ShowName(name), where,
 				core.ShowName(strings.TrimPrefix(ty, core.CallbackPrefix)), strings.Join(ps, ", "), r)
 		}
+		if r, ok := core.MapKeyRange(ty); ok {
+			return fmt.Errorf("%s: its header's %s has its map's keys in %s, and a map's keys are claimed of Int or of String alone: that each "+
+				"is in a range is not built (maps.md). Write Map(Int, …)", core.ShowName(name), where, core.ShowSet(r))
+		}
 		return fmt.Errorf("%s: its header's %s names %s, which is no set: not one of the language's "+
 			"and not declared by target %s (spec/typevalues.md §1a, "+
 			"ADR 0073). Declare it, import the module that does, or correct the name",

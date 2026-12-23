@@ -1866,6 +1866,22 @@ func MapTypes(ty string) (string, string, bool) {
 	return rest[:i], rest[i+1:], true
 }
 
+// MapKeyRange is the range a map's keys are declared in, anywhere in ty, which is not built: a map's keys are in Int or in String, a bare name (MapTypes),
+// and that each is in a range is a claim of a map's keys (settypes-research §5).
+func MapKeyRange(ty string) (string, bool) {
+	fs := strings.Fields(ty)
+	end := func(s string) bool {
+		_, ok := new(big.Int).SetString(s, 10)
+		return ok || s == "+inf" || s == "-inf"
+	}
+	for i := 0; i+4 < len(fs); i++ {
+		if fs[i] == "map" && fs[i+1] == "int" && end(fs[i+2]) && end(fs[i+3]) {
+			return strings.Join(fs[i+1:i+4], " "), true
+		}
+	}
+	return "", false
+}
+
 // MapKeyOK reports whether K may be a map's key type.
 //
 // A key needs its sort's equality and, on every host, a dictionary that decides by it: the

@@ -53,7 +53,7 @@ func manifestNames(t *testing.T, pkg string) map[string]bool {
 	if err != nil {
 		t.Fatal(err)
 	}
-	files, _ := filepath.Glob(filepath.Join(strings.TrimSpace(string(out)), "api", "go1*.txt"))
+	files := goManifests(strings.TrimSpace(string(out)))
 	if len(files) == 0 {
 		t.Fatal("no manifest")
 	}
@@ -168,7 +168,7 @@ func variadicAtString(pkg, name string) {
 		return
 	}
 	line := regexp.MustCompile(`(?m)^pkg ` + regexp.QuoteMeta(pkg) + `, func ` + name + `\[\$0 [^\]]*\[\]uint8 \| ~string }\]\((.*?)\) \((.*?)\)`)
-	files, _ := filepath.Glob(filepath.Join(strings.TrimSpace(string(out)), "api", "go1*.txt"))
+	files := goManifests(strings.TrimSpace(string(out)))
 	for _, f := range files {
 		b, _ := os.ReadFile(f)
 		m := line.FindStringSubmatch(string(b))

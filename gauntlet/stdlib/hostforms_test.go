@@ -2,7 +2,6 @@ package stdlib
 
 import (
 	"fmt"
-	"path/filepath"
 	"regexp"
 	"strings"
 	"testing"
@@ -39,7 +38,7 @@ func methodSeqs() map[string]methodSeq {
 		if err != nil {
 			return
 		}
-		files, _ := filepath.Glob(filepath.Join(strings.TrimSpace(string(out)), "api", "go1*.txt"))
+		files := goManifests(strings.TrimSpace(string(out)))
 		line := regexp.MustCompile(`(?m)^pkg ([^, ]+), method \((\*?)(\w+)\) (\w+)(\(.*?\) iter\.Seq\[[^\]]*\])( #\d+)?\r?$`)
 		for _, f := range files {
 			b, err := os.ReadFile(f)

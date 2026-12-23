@@ -3,11 +3,6 @@ package stdlib
 // EVERY NAME OF THESE PACKAGES IS DECLARED, OR SAID HERE NOT TO BE AND WHY (TestEveryNameIsDeclaredOrSaidNotToBe, golib3-enc-2026-12-23).
 // net, crypto/tls and text/template/parse have names this list does not read, a method had by an inclusion or a module written on one line: coverage.go counts them.
 func init() {
-	// A TYPE A LATER GO MADE AN ALIAS, `type RawMessage = jsontext.Value` (go1.27.txt), stands in go1.txt as it was, and manifestSlices reads the manifests in no order and keeps the last line.
-	if manifestSlices(); manifestType != nil {
-		manifestType["go/encoding/json.RawMessage"] = "= jsontext.Value"
-		manifestType["go/html/template.FuncMap"] = "= template.FuncMap"
-	}
 	const (
 		panics     = "panics where the other answers its error: a program writes `expect`"
 		channel    = "a channel, which Go says a context replaces"

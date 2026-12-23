@@ -50,7 +50,7 @@ func manifestSigs() {
 		if err != nil {
 			return
 		}
-		files, _ := filepath.Glob(filepath.Join(strings.TrimSpace(string(out)), "api", "go1*.txt"))
+		files := goManifests(strings.TrimSpace(string(out)))
 		fn := regexp.MustCompile(`^pkg ([^, ]+), func (\w+)\(`)
 		ty := regexp.MustCompile(`^pkg ([^, ]+), type (\w+) func\(`)
 		issue := regexp.MustCompile(` #\d+$`)

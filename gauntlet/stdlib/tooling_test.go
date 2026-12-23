@@ -2894,7 +2894,7 @@ func manifestConsts() map[string]string {
 		if err != nil {
 			return
 		}
-		files, _ := filepath.Glob(filepath.Join(strings.TrimSpace(string(out)), "api", "go1*.txt"))
+		files := goManifests(strings.TrimSpace(string(out)))
 		re := regexp.MustCompile(`^pkg ([^, ]+), const (\w+) = (-?\d+)( #\d+)?$`)
 		for _, f := range files {
 			b, err := os.ReadFile(f)
@@ -2928,7 +2928,7 @@ func manifestVars() map[string]string {
 		if err != nil {
 			return
 		}
-		files, _ := filepath.Glob(filepath.Join(strings.TrimSpace(string(out)), "api", "go1*.txt"))
+		files := goManifests(strings.TrimSpace(string(out)))
 		re := regexp.MustCompile(`^pkg ([^, ]+), var (\w+) (.*?)( #\d+)?$`)
 		for _, f := range files {
 			b, err := os.ReadFile(f)
@@ -3071,7 +3071,7 @@ func manifestFuncs() map[string]goFunc {
 		if err != nil {
 			return
 		}
-		files, _ := filepath.Glob(filepath.Join(strings.TrimSpace(string(out)), "api", "go1*.txt"))
+		files := goManifests(strings.TrimSpace(string(out)))
 		// In release order, so the last spelling kept is the newest (survey.go, apiVersion).
 		sort.Slice(files, func(i, j int) bool { return apiVersion(files[i]) < apiVersion(files[j]) })
 		re := regexp.MustCompile(`^pkg ([^, ]+), func (\w+)\((.*?)\) ?(.*?)( #\d+)?$`)
@@ -3161,7 +3161,7 @@ func manifestInterfaces() map[string]emit.Prim {
 		if err != nil {
 			return
 		}
-		files, _ := filepath.Glob(filepath.Join(strings.TrimSpace(string(out)), "api", "go1*.txt"))
+		files := goManifests(strings.TrimSpace(string(out)))
 		re := regexp.MustCompile(`^pkg ([^, ]+), type (\w+) interface, (\w+)\((.*?)\)( [^#]*?)?( #\d+)?$`)
 		for _, f := range files {
 			b, err := os.ReadFile(f)
@@ -3602,6 +3602,17 @@ var (
 	manifestType map[string]string
 )
 
+// goManifests are the files of Go's API, the oldest first: a later one changes what an earlier says of a name, `type RawMessage = jsontext.Value`. In the order of their names go1.txt came last, and its word stood.
+func goManifests(root string) []string {
+	files, _ := filepath.Glob(filepath.Join(root, "api", "go1*.txt"))
+	minor := func(f string) int {
+		n, _ := strconv.Atoi(strings.TrimPrefix(strings.TrimSuffix(strings.TrimPrefix(filepath.Base(f), "go1"), ".txt"), "."))
+		return n
+	}
+	slices.SortFunc(files, func(a, b string) int { return minor(a) - minor(b) })
+	return files
+}
+
 // manifestSlices reads `pkg P, type NAME []ELEM` from the toolchain's api manifest: a named slice type, keyed as the survey
 // names a host type, "base(P)-NAME", to its element's Go type.
 func manifestSlices() map[string]string {
@@ -3611,7 +3622,7 @@ func manifestSlices() map[string]string {
 		if err != nil {
 			return
 		}
-		files, _ := filepath.Glob(filepath.Join(strings.TrimSpace(string(out)), "api", "go1*.txt"))
+		files := goManifests(strings.TrimSpace(string(out)))
 		manifestType = map[string]string{}
 		re := regexp.MustCompile(`^pkg ([^, ]+), type (\w+) \[\](\w+)( #\d+)?$`)
 		ty := regexp.MustCompile(`^pkg ([^, ]+), type (\w+) ([^,#]+?)( #\d+)?$`)

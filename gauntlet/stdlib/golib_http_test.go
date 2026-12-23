@@ -216,7 +216,7 @@ func manifestFields(t *testing.T) map[string][]string {
 	if err != nil {
 		t.Fatal(err)
 	}
-	files, _ := filepath.Glob(filepath.Join(strings.TrimSpace(string(out)), "api", "go1*.txt"))
+	files := goManifests(strings.TrimSpace(string(out)))
 	re := regexp.MustCompile(`(?m)^pkg ([^, ]+), type (\w+) struct, (?:embedded )?(\w+)(?: ([^#/\n]+?))?(?: #\d+)?\r?$`)
 	fields := map[string][]string{}
 	for _, f := range files {

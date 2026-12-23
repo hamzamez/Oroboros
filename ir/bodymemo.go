@@ -83,6 +83,7 @@ type bodyRecord struct {
 	assumed map[[2]V]iv
 	held    map[V]iv
 	lentOut map[V][]fact
+	left    int // the depth of the outermost region it looked at past its body (carried.go)
 }
 
 // factNo is a fact's number in its analysis's table.
@@ -127,7 +128,8 @@ type bodyInfo struct {
 	defs   []V
 	inner  []*Stmt
 	memo   map[bodyKey]*bodyRecord
-	last   *bodyRecord // the last one written
+	last   *bodyRecord          // the last one written
+	texts  map[string]*bodyText // for the table carried, by the conditions applied again inside (carried.go)
 	hits   int
 	misses int
 }
@@ -482,14 +484,40 @@ func (a *intervals) evalBody(s *Stmt, body *Region, lc *exitFacts) {
 	k := a.bodyKeyOf(info, body.Params)
 	if rec, ok := info.memo[k]; ok {
 		info.hits++
+		a.left = min(a.left, rec.left)
 		a.replay(info, rec, lc)
 		return
 	}
 	info.misses++
 	assumed0, held0, lent0 := copyMap(a.assumed), copyMap(a.held), copyLent(a.lentOut)
-	a.region(body)
+	var text *bodyText
+	var ck bodyKey
+	var found *carriedBody
+	keep := false
+	if a.carried != nil {
+		text = a.textOf(info, body)
+		if ck, keep = a.carriedKey(text, body.Params); keep {
+			if found = a.carried.is[ck]; found == nil {
+				found = a.carried.was[ck]
+			}
+			if CarriedAsked != nil {
+				CarriedAsked(found != nil)
+			}
+		}
+	}
+	outer := a.left
+	a.left = nowhere
+	if found != nil {
+		a.apply(found, info, text, lc)
+	} else {
+		a.evals = append(a.evals, body)
+		a.region(body)
+		a.evals = a.evals[:len(a.evals)-1]
+	}
+	left := a.left
+	a.left = min(outer, left)
 	rec := &bodyRecord{defs: make([]factNo, len(info.defs)), lc: copyExit(*lc),
-		trips: map[*Stmt]tripRec{}, halts: map[*Stmt]haltRec{}}
+		trips: map[*Stmt]tripRec{}, halts: map[*Stmt]haltRec{}, left: left}
 	for i, v := range info.defs {
 		if info.last != nil && (a.numbered.at[info.last.defs[i]] == a.fs[v] || PlantFactOfTheLast) {
 			rec.defs[i] = info.last.defs[i]
@@ -513,6 +541,15 @@ func (a *intervals) evalBody(s *Stmt, body *Region, lc *exitFacts) {
 		rec.lentOut = copyLent(a.lentOut)
 	}
 	info.memo[k], info.last = rec, rec
+	switch {
+	case !keep:
+	case found != nil:
+		a.carried.is[ck] = found
+	case left >= a.depthOf(body) || PlantCarriedLooksOut:
+		if c := a.keepBody(info, text, rec, assumed0, held0, lent0); c != nil {
+			a.carried.is[ck] = c
+		}
+	}
 }
 
 // replay writes a record's facts and state as its evaluation wrote them.

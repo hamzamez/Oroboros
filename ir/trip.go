@@ -682,6 +682,7 @@ func (a *intervals) extreme(v V, base func(V) bool, depth int, up bool) (maxPlus
 	case OIf:
 		k := resIndex(d, v)
 		var out maxPlus
+		a.intoArms(d)
 		for _, arm := range d.Sub {
 			for _, y := range exitsOf(arm, TYield) {
 				if k >= len(y) {
@@ -746,6 +747,7 @@ func (a *intervals) storesInto(v, pp V, depth int, ws *[]V) bool {
 		return a.storesInto(d.Args[0], pp, depth-1, ws)
 	case OIf:
 		k := resIndex(d, v)
+		a.intoArms(d)
 		for _, arm := range d.Sub {
 			for _, y := range exitsOf(arm, TYield) {
 				if k >= len(y) || !a.storesInto(y[k], pp, depth-1, ws) {
@@ -887,6 +889,7 @@ func (a *intervals) deltaFrom(v V, base func(V) bool, depth int) iv {
 	case OIf:
 		k := resIndex(d, v)
 		out, has := ivTop, false
+		a.intoArms(d)
 		for _, arm := range d.Sub {
 			for _, yr := range exitRegions(arm, TYield) {
 				y := yr.Args
@@ -1033,6 +1036,7 @@ func (a *intervals) orderedAt(r *Region, v V, base func(V) bool) iv {
 	}
 	for _, g := range a.guardsOf(r, v) {
 		if base(g.of) {
+			a.looksOut(g.at)
 			out = meetIV(out, g.d)
 		}
 	}
@@ -1043,6 +1047,7 @@ func (a *intervals) orderedAt(r *Region, v V, base func(V) bool) iv {
 type guardOf struct {
 	of V
 	d  iv
+	at *Region // the region it enters
 }
 
 type guardedValue struct {
@@ -1073,10 +1078,10 @@ func (a *intervals) guardsOf(r *Region, v V) []guardOf {
 				continue
 			}
 			if same(pi.Other) {
-				gs = append(gs, guardOf{pi.V, negIV(diffOf(pi.Rel))})
+				gs = append(gs, guardOf{pi.V, negIV(diffOf(pi.Rel)), r})
 			}
 			if same(pi.V) {
-				gs = append(gs, guardOf{pi.Other, diffOf(pi.Rel)})
+				gs = append(gs, guardOf{pi.Other, diffOf(pi.Rel), r})
 			}
 		}
 	}

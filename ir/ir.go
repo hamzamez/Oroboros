@@ -440,6 +440,8 @@ type Func struct {
 	// last is its last analysis (lastfacts.go), kept while the representations are chosen, remembers. In memory only.
 	last      *analysed
 	remembers bool
+	// bodies is what its last analysis found of its loops' bodies (carried.go), kept as last is. In memory only.
+	bodies *carriedBodies
 	// tag names this compile of the function, whose loops' invariants are its own, and carries says a decision asks them (heads.go). In memory only.
 	tag     int64
 	carries bool

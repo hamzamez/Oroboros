@@ -581,7 +581,13 @@ type intervals struct {
 	// lentOut is, for each lent region's `fn` value, its buffer's fixpoint,
 	// which the call it is given to hands back as b′ (emit/lend.go)
 	lentOut  map[V][]fact
-	numbered factTable // of the records of loops' bodies (bodymemo.go)
+	numbered *factTable // of the records of loops' bodies (bodymemo.go)
+	// carried is what the last analysis found of the loops' bodies, evals the bodies being evaluated, left the depth of the outermost region one of them looked at (carried.go)
+	carried *carriedBodies
+	evals   []*Region
+	left    int
+	depths  map[*Region]int
+	subWith map[V][]V
 	// fnCall is each value's consuming call, for a callback region's `over`: the function's text and no fact, so no body's record holds it
 	fnCall map[V]*Stmt
 	// assumed is what the entry's assumptions say of differences: for a
@@ -723,12 +729,31 @@ var AnalysisVersionLog func(tg *emit.Target)
 // version was built, found to answer from a wrong key, mended, and left off, nothing of a compile's cost being there (analysismemofix-2026-11-28); it was taken out
 // on 2026-12-19 (nightly-2026-12-19).
 func runAnalysis(tg *emit.Target, f *Func, halting bool) *intervals {
+	if analysisAsked != nil {
+		asked := analysisAsked(tg, f, halting)
+		a := runAnalysisOf(tg, f, halting)
+		asked(a)
+		return a
+	}
+	return runAnalysisOf(tg, f, halting)
+}
+
+// analysisAsked, when a test sets it, is told of each analysis before it is made, and answers what is to be told after.
+var analysisAsked func(tg *emit.Target, f *Func, halting bool) func(*intervals)
+
+func runAnalysisOf(tg *emit.Target, f *Func, halting bool) *intervals {
 	a := newIntervals(tg, f)
 	a.halting = halting // the decision, which asks whether each loop ends
 	if AnalysisVersionLog != nil {
 		AnalysisVersionLog(tg)
 	}
+	if a.carried = f.carriedFor(tg); a.carried != nil {
+		a.numbered = &a.carried.facts
+	}
 	a.region(f.Body)
+	if a.carried != nil {
+		a.carried.was = nil // what neither was asked for nor made again
+	}
 	f.keepFacts(tg, a.fs)
 	return a
 }
@@ -750,7 +775,7 @@ func analyseTrips(tg *emit.Target, f *Func) ([]fact, map[*Stmt]*big.Int) {
 // newIntervals prepares the analysis of f without running it.
 func newIntervals(tg *emit.Target, f *Func) *intervals {
 	a := &intervals{tg: tg, f: f, maxLen: tg.Word.Hi, fs: make([]fact, f.NV()), def: map[V]*Stmt{}, piOf: names{},
-		halts: map[*Stmt]bool{}, trips: map[*Stmt]*big.Int{}}
+		halts: map[*Stmt]bool{}, trips: map[*Stmt]*big.Int{}, numbered: &factTable{}, left: nowhere}
 	a.made = map[V]place{}
 	for _, v := range f.Params {
 		a.made[v] = place{f.Body, -1}

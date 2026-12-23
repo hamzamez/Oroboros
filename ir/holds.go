@@ -51,6 +51,7 @@ func (a *intervals) until(vs ...V) *frame {
 			return fr
 		}
 		fr = fr.out
+		a.looksOut(fr.r)
 	}
 }
 

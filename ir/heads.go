@@ -46,7 +46,7 @@ var headsAsked func(held bool)
 // forget ends both.
 func (f *Func) remember() { f.remembers, f.tag = true, headTags.Add(1) }
 func (f *Func) forget() {
-	f.remembers, f.carries, f.last, f.tag = false, false, nil, 0
+	f.remembers, f.carries, f.last, f.tag, f.bodies = false, false, nil, 0, nil
 	f.Walk(func(r *Region) {
 		for i := range r.Stmts {
 			r.Stmts[i].heads = nil

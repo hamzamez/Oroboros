@@ -250,16 +250,16 @@ func legal(tg *emit.Target, f *Func, sig *core.Sig, all []*core.Sig, checked boo
 	f.remember() // one who asks for facts is given the last analysis's where nothing changed f since (lastfacts.go)
 	f.unstated = sig == nil || sig.Unstated
 	if err := checkMapKeys(tg, f); err != nil {
-		return emit.BigPlan{}, nil, fmt.Errorf("%s: %v", f.Name, err)
+		return emit.BigPlan{}, nil, named(f.Name, err)
 	}
 	if err := CheckWindows(tg, f); err != nil {
-		return emit.BigPlan{}, nil, fmt.Errorf("%s: %v", f.Name, err)
+		return emit.BigPlan{}, nil, named(f.Name, err)
 	}
 	if err := CheckTaken(tg, f); err != nil {
-		return emit.BigPlan{}, nil, fmt.Errorf("%s: %v", f.Name, err)
+		return emit.BigPlan{}, nil, named(f.Name, err)
 	}
 	if _, err := SelectNumbers(tg, f); err != nil {
-		return emit.BigPlan{}, nil, fmt.Errorf("%s: %v", f.Name, err)
+		return emit.BigPlan{}, nil, named(f.Name, err)
 	}
 	if err := decideClaims(tg, f, checked); err != nil {
 		return emit.BigPlan{}, nil, err
@@ -276,13 +276,13 @@ func legal(tg *emit.Target, f *Func, sig *core.Sig, all []*core.Sig, checked boo
 	Fuse(tg, f)
 	leg := decideFits(tg, f, sig, checked)
 	if err := CheckCallbackResults(tg, f); err != nil {
-		return emit.BigPlan{}, nil, fmt.Errorf("%s: %v", f.Name, err)
+		return emit.BigPlan{}, nil, named(f.Name, err)
 	}
 	if err := CheckCallbackEffects(tg, f); err != nil {
-		return emit.BigPlan{}, nil, fmt.Errorf("%s: %v", f.Name, err)
+		return emit.BigPlan{}, nil, named(f.Name, err)
 	}
 	if err := CheckShared(tg, f); err != nil {
-		return emit.BigPlan{}, nil, fmt.Errorf("%s: %v", f.Name, err)
+		return emit.BigPlan{}, nil, named(f.Name, err)
 	}
 	if RecombineYields(tg, f, sig) {
 		leg = Decide(tg, f, checked)

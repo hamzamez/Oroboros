@@ -212,7 +212,7 @@ func (e *ev) answers(f clo, as, before []Val, v Val) Val {
 	}
 	v = e.made(sig, v)
 	if e.prog.claim(f.def) == each && (!e.given_ || e.owesBody) && !e.believed {
-		e.owesOwn(f.def, sig, as, before, v)
+		e.owesResult(f.lam.Body, func() { e.owesOwn(f.def, sig, as, before, v) })
 	} else if t := sig.Stated(); t != nil {
 		defer func() {
 			if !e.cur.closed {

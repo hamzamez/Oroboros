@@ -63,7 +63,7 @@ func (n Note) Say(name string) string {
 // EntryHeader is an entry point's header as the target holds it.
 func EntryHeader(tg *emit.Target, name string, sig *core.Sig) (*core.Sig, error) {
 	if err := entryIntegersAreC(tg, sig); err != nil {
-		return nil, fmt.Errorf("%s: %v", name, err)
+		return nil, named(name, err)
 	}
 	// AN ENTRY POINT'S HEADER IS THE HOST'S INTERFACE (integers-boundary §2):
 	// an `Int` its header does not bound inside the word is the host's integer
@@ -246,7 +246,7 @@ func afterRung(tg *emit.Target, f *Func, name string, sig *core.Sig, checked boo
 	// THE UNSIGNED WORD: each integer value's realization is ρ of its fact;
 	// the decision is taken again on the selected function.
 	if changed, err := SelectWords(tg, f); err != nil {
-		return nil, fmt.Errorf("%s: %v", name, err)
+		return nil, named(name, err)
 	} else if changed {
 		note(Note{Kind: NoteWord, N: WordOps(f)})
 		leg = Decide(tg, f, checked)
@@ -264,7 +264,7 @@ func afterRung(tg *emit.Target, f *Func, name string, sig *core.Sig, checked boo
 	// into the halves' operations, which the decision then proves.
 	rhoTrace("pairs", f)
 	if changed, err := SelectPairs(tg, f, sig); err != nil {
-		return nil, fmt.Errorf("%s: %v", name, err)
+		return nil, named(name, err)
 	} else if changed {
 		leg = Decide(tg, f, checked)
 	}
@@ -272,7 +272,7 @@ func afterRung(tg *emit.Target, f *Func, name string, sig *core.Sig, checked boo
 	// THE DOUBLE WORD AS ITS THEORY (iota-research §3.1) where the printer is Go's: its values digits, its operations the
 	// theory's instances inlined; decided again, which proves the digits' operations
 	if expanded, err := ExpandDouble(tg, f, leg); err != nil {
-		return nil, fmt.Errorf("%s: %v", name, err)
+		return nil, named(name, err)
 	} else if expanded {
 		// the program's legality is the decision's before the expansion (Held, and the operations it took out); what is
 		// decided again is the theory's statements, each the term's (FromTerm), counted only if unproven
@@ -291,7 +291,7 @@ func afterRung(tg *emit.Target, f *Func, name string, sig *core.Sig, checked boo
 	// decision having seen the map; before storage, so a build-map's table is
 	// allocated and released as every table is.
 	if n, err := RealizeMaps(tg, f); err != nil {
-		return nil, fmt.Errorf("%s: %v", name, err)
+		return nil, named(name, err)
 	} else if n > 0 {
 		leg = Decide(tg, f, checked)
 	}
@@ -332,7 +332,7 @@ func afterRung(tg *emit.Target, f *Func, name string, sig *core.Sig, checked boo
 	for n := 1; n > 0 && Textual(tg) && !PlantTextsAfterRelease; {
 		var err error
 		if n, err = realizeOnly(tg, f, textMakers); err != nil {
-			return nil, fmt.Errorf("%s: %v", name, err)
+			return nil, named(name, err)
 		}
 		if n > 0 {
 			leg = Decide(tg, f, checked)
@@ -348,10 +348,10 @@ func afterRung(tg *emit.Target, f *Func, name string, sig *core.Sig, checked boo
 		// placed once the storage is and before ι substitutes the allocator
 		if round == 0 && len(f.ResultTok) == 2 {
 			if err := TakeResultToken(tg, f); err != nil {
-				return nil, fmt.Errorf("%s: %v", name, err)
+				return nil, named(name, err)
 			}
 			if err := CheckReuse(tg, f); err != nil {
-				return nil, fmt.Errorf("%s: %v", name, err)
+				return nil, named(name, err)
 			}
 		}
 		// A TABLE'S RELEASE AT ITS DEATH (ADR 0096), placed once the program's
@@ -359,22 +359,22 @@ func afterRung(tg *emit.Target, f *Func, name string, sig *core.Sig, checked boo
 		// checked there by W11, independently of the pass.
 		if round == 0 {
 			if _, err := OwnNumerals(tg, f); err != nil {
-				return nil, fmt.Errorf("%s: %v", name, err)
+				return nil, named(name, err)
 			}
 			// and the one rule of copying, so that each value has one owner (contract.go)
 			if _, err := Contract(tg, f); err != nil {
-				return nil, fmt.Errorf("%s: %v", name, err)
+				return nil, named(name, err)
 			}
 		}
 		if round == 0 && Release(tg, f) > 0 {
 			if err := CheckReleases(tg, f); err != nil && !PlantReleasesUnchecked {
-				return nil, fmt.Errorf("%s: %v", name, err)
+				return nil, named(name, err)
 			}
 			// AND A DEAD TABLE'S STORAGE TAKEN BY THE NEXT TABLE OF ITS SIZE
 			// (R1b), checked by W12.
 			if Reuse(tg, f) > 0 {
 				if err := CheckReuse(tg, f); err != nil {
-					return nil, fmt.Errorf("%s: %v", name, err)
+					return nil, named(name, err)
 				}
 			}
 		}
@@ -383,7 +383,7 @@ func afterRung(tg *emit.Target, f *Func, name string, sig *core.Sig, checked boo
 		}
 		n, err := RealizeOps(tg, f)
 		if err != nil {
-			return nil, fmt.Errorf("%s: %v", name, err)
+			return nil, named(name, err)
 		}
 		if n > 0 {
 			leg = Decide(tg, f, checked)
@@ -393,7 +393,7 @@ func afterRung(tg *emit.Target, f *Func, name string, sig *core.Sig, checked boo
 			// LLP64), so the realization of each value is chosen on it too.
 			if !PlantNoWordsOnImage {
 				if changed, err := SelectWordsOnImage(tg, f); err != nil {
-					return nil, fmt.Errorf("%s: %v", name, err)
+					return nil, named(name, err)
 				} else if changed {
 					leg = Decide(tg, f, checked)
 				}
@@ -409,7 +409,7 @@ func afterRung(tg *emit.Target, f *Func, name string, sig *core.Sig, checked boo
 	// THE OBLIGATION AT EACH CALL OF A PROGRAM FUNCTION (ADR 0101): its
 	// arguments in its parameters' sets, on the function's final facts.
 	if err := CheckCallSets(tg, f); err != nil {
-		return nil, fmt.Errorf("%s: %w", name, err)
+		return nil, named(name, err)
 	}
 	return leg, nil
 }
@@ -462,7 +462,7 @@ func theRung(tg *emit.Target, f *Func, name string, sig *core.Sig, plan emit.Big
 	n, err := SelectRung(tg, f, sig, plan)
 	f.exactDemand, f.predictedE = nil, nil
 	if err != nil {
-		return nil, fmt.Errorf("%s: %v", name, err)
+		return nil, named(name, err)
 	}
 	if n > 0 {
 		note(Note{Kind: NoteBig, N: n})
@@ -502,4 +502,12 @@ func makesWord(f *Func) bool {
 func noWorse(b, a *Legality) bool {
 	return len(b.Unproven) <= len(a.Unproven) && b.Trapped <= a.Trapped && len(b.Untrapped) <= len(a.Untrapped) &&
 		len(b.SizeUnproven) <= len(a.SizeUnproven) && b.Loops-b.Halts <= a.Loops-a.Halts && b.Unheld <= a.Unheld
+}
+
+// named is err said of the function name, once: a pass that refuses a statement has said it, with the statement's line.
+func named(name string, err error) error {
+	if s := err.Error(); strings.HasPrefix(s, name+", ") || strings.HasPrefix(s, name+": ") {
+		return err
+	}
+	return fmt.Errorf("%s: %w", name, err)
 }

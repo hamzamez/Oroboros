@@ -124,11 +124,11 @@ func (e *ev) fits(v Val, ty, where string) {
 					it, said = "the argument", "…"
 				}
 				panic(refusal{fmt.Sprintf("%s: %s is a value of %s, a variant, but %s is required here: take it apart with `case %s { %s }`",
-					where, it, core.ShowSet(name), set, said, strings.Join(arms, "; ")), true, false})
+					where, it, core.ShowSet(name), set, said, strings.Join(arms, "; ")), true, false, 0})
 			}
 		}
 	}
-	panic(refusal{fmt.Sprintf("%s: %s is %s, but %s is required here%s", where, e.nameOf(v), show[have], set, more), true, false})
+	panic(refusal{fmt.Sprintf("%s: %s is %s, but %s is required here%s", where, e.nameOf(v), show[have], set, more), true, false, 0})
 }
 
 // sortStmt gives what a statement makes its kind.
@@ -237,7 +237,7 @@ func (e *ev) oneSet(a, b Val) {
 		// a refusal of sort, which no argument changes, so a definition nothing calls owes it too (Kinds, ADR 0204):
 		// `fn get(m ∈ Map(Int, Int), i ∈ Int) (Int) { case m[i] { 'x(n) -> n; 'y -> 7 } }` was accepted uncalled. PlantTagClashUnsorted.
 		panic(refusal{fmt.Sprintf("a `case` takes apart a value of one variant, and this one tests a value of %s for a constructor of %s: two variants are two sets, whatever their shapes (ADR 0196)",
-			core.ShowName(x), core.ShowName(y)), !PlantTagClashUnsorted, false})
+			core.ShowName(x), core.ShowName(y)), !PlantTagClashUnsorted, false, 0})
 	}
 }
 

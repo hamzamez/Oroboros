@@ -353,7 +353,7 @@ func (p *Program) entry(name, irName string) (f *ir.Func, sig *core.Sig, more bo
 				// and a host has no function of the language to give. Its unknown was a table's, and `k(n)` was refused as an indexing. PlantEntryArrowATable.
 				if orig := p.Sigs[name]; orig != nil && orig.Entry && i < len(orig.Params) && core.IsArrowSet(orig.Params[i].Arrow) && !PlantEntryArrowATable {
 					panic(refusal{fmt.Sprintf("%s's parameter %s is a function, and an entry point's parameters are given by its host, which has no function of the "+
-						"language to give: a function is a definition's parameter, given at each call (ADR 0178)", name, orig.Params[i].Name), true, false})
+						"language to give: a function is a definition's parameter, given at each call (ADR 0178)", name, orig.Params[i].Name), true, false, 0})
 				}
 				from := len(params)
 				as = append(as, e.unknown(ty, &params))
@@ -383,7 +383,7 @@ func (p *Program) entry(name, irName string) (f *ir.Func, sig *core.Sig, more bo
 				v = e.made(sg, v)
 			}
 			if owes && !e.cur.closed {
-				e.owesOwn(name, p.Sigs[name], as, before, v)
+				e.owesResult(c.lam.Body, func() { e.owesOwn(name, p.Sigs[name], as, before, v) })
 			} else if sg := p.Sigs[name]; sg != nil && sg.Stated() != nil && !e.cur.closed {
 				e.ofMemory(name, sg, sg.Stated(), as, v, false) // proven of the body, and owed of the entry too: the passes after choose what its tables are made of (ir's RunClosed)
 			}

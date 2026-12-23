@@ -115,7 +115,7 @@ func TestTheCommandIsTheSameInEveryFolder(t *testing.T) {
 		{"run words.oro one two -- -three", "one\ntwo\n-three\n", "", 0},
 		{"stage area.oro", "area =\nfn(h) { 12 * h + 10 }\n", "", 0},
 		{"check area.oro", "area.oro                   2/2   ops (100.0%)  loops 0/0 terminate\n", "", 0},
-		{"check past.oro", "", "oro: g: the body does not establish", 1},
+		{"check past.oro", "", "oro: g, line 3: the body does not establish", 1},
 		{"check nosuch.oro", "", "nosuch.oro", 1},
 		{"run hello.oro -root=.", "", "", 1}, // the folder's own lib and targets, read when they are asked for
 		{"run", "", "no file is named", 2},

@@ -989,7 +989,7 @@ func (e *ev) oneSort(a, b Val) {
 	// a definition nothing calls owes it too (Kinds, ADR 0204). PlantHandleKindsEqual.
 	if x != y && e.tg.HandleKind(x) && e.tg.HandleKind(y) && !PlantHandleKindsEqual {
 		panic(refusal{fmt.Sprintf("a handle's one operation is equality with a handle of its own kind, and these are %s and %s (ADR 0146)",
-			core.ShowSet(x), core.ShowSet(y)), true, false})
+			core.ShowSet(x), core.ShowSet(y)), true, false, 0})
 	}
 	// A HOST'S TEXT AND A STRING ARE TWO SETS, as an argument's check says (hostmade-2026-12-21): the language's String and Go's
 	// string both read as texts here, and `s == os.Args()[0]` reached the verifier's W5 (found by the search of reach-2026-12-21).
@@ -1015,14 +1015,14 @@ func (e *ev) oneSort(a, b Val) {
 			ss, ms, hs := []string{x, y}, []string{ma, mb}, []bool{ha, hb}
 			if isString(ss[side[0]], ms[side[0]], hs[side[0]]) && hostText(ms[side[1]], hs[side[1]]) {
 				panic(refusal{fmt.Sprintf("Δ_S is a relation on one set S, and these are a String and the host's %s: go.text(…) is a host's text as one (ADR 0186, 0030)",
-					core.ShowSet(ms[side[1]])), true, false})
+					core.ShowSet(ms[side[1]])), true, false, 0})
 			}
 		}
 	}
 	if name[x] == "" || name[y] == "" || x == y || (x == "int" || x == "num") && (y == "int" || y == "num") {
 		return
 	}
-	panic(refusal{fmt.Sprintf("Δ_S is a relation on one sort S, and these are %s and %s, which no value is both of (ADR 0186)", name[x], name[y]), true, false})
+	panic(refusal{fmt.Sprintf("Δ_S is a relation on one sort S, and these are %s and %s, which no value is both of (ADR 0186)", name[x], name[y]), true, false, 0})
 }
 
 // A TABLE'S ENTRIES ARE OF ONE SORT (data.md: a table is a function [0, n) → S): a literal's entries are its values, so they
@@ -1044,7 +1044,7 @@ func (e *ev) entriesOneSort(as []Val) {
 			continue
 		}
 		panic(refusal{fmt.Sprintf("a table's elements are of one sort, and its entry 1 is %s and its entry %d %s (data.md: a table "+
-			"is a function [0, n) → S)", name[x], k+2, name[y]), true, false})
+			"is a function [0, n) → S)", name[x], k+2, name[y]), true, false, 0})
 	}
 }
 
@@ -1357,7 +1357,7 @@ func (e *ev) equal(a, b Val) (Val, bool) {
 	case clo, glob:
 		// a refusal of sort, which no argument changes, so a definition nothing calls owes it too (Kinds, ADR 0204)
 		panic(refusal{"two functions are compared, and equality of functions is extensional, f = g iff f(x) = g(x) for every x, " +
-			"which no procedure decides (Rice): `==` is the diagonal of every first-order sort, and a function's is not computable (ADR 0186)", true, false})
+			"which no procedure decides (Rice): `==` is the diagonal of every first-order sort, and a function's is not computable (ADR 0186)", true, false, 0})
 	case graph:
 		if y, ok := b.(graph); ok {
 			if len(x.vs) != len(y.vs) {

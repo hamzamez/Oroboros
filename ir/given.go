@@ -124,7 +124,7 @@ func decideMemory(tg *emit.Target, f *Func) error {
 			}
 		}
 		if why != "" {
-			return fmt.Errorf("%s: the body does not establish its `ensure`, %s: %s (ADR 0261)", f.Name, s.Claim.What, why)
+			return fmt.Errorf("%s: the body does not establish its `ensure`, %s: %s (ADR 0261)", f.at(s), s.Claim.What, why)
 		}
 	}
 	return nil

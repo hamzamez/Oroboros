@@ -268,8 +268,8 @@ func Decide(tg *emit.Target, f *Func, checked bool) *Legality {
 				rep.Proven++
 				return
 			}
-			rep.Unproven = append(rep.Unproven, unprovenLine(s, v))
-			rep.Untrapped = append(rep.Untrapped, unprovenLine(s, v))
+			rep.Unproven = append(rep.Unproven, unprovenLine(f, s, v))
+			rep.Untrapped = append(rep.Untrapped, unprovenLine(f, s, v))
 			return
 		}
 		// A TERM'S OWN OPERATION is the target's, counted only where it is not
@@ -311,7 +311,7 @@ func Decide(tg *emit.Target, f *Func, checked bool) *Legality {
 				return
 			}
 		}
-		rep.Unproven = append(rep.Unproven, unprovenLine(s, v))
+		rep.Unproven = append(rep.Unproven, unprovenLine(f, s, v))
 		if v.finite() {
 			rep.Outside = true
 		}
@@ -335,7 +335,7 @@ func Decide(tg *emit.Target, f *Func, checked bool) *Legality {
 				return
 			}
 		}
-		rep.Untrapped = append(rep.Untrapped, unprovenLine(s, v))
+		rep.Untrapped = append(rep.Untrapped, unprovenLine(f, s, v))
 	}
 	// each operation counted, and its instance recorded under its node (5(c))
 	inOrder(f, func(s *Stmt) {
@@ -491,7 +491,7 @@ func srcName(s *Stmt) string {
 
 // unprovenLine is a refusal's line: the primitive, its interval, and the
 // source application, as the term analysis wrote it.
-func unprovenLine(s *Stmt, v iv) string {
+func unprovenLine(f *Func, s *Stmt, v iv) string {
 	src := s.Op.String()
 	if t := provenance(s); t != nil {
 		src = core.ShowTerm(t) // the program's term, as J writes it (spec/j.md §6.1)
@@ -499,7 +499,11 @@ func unprovenLine(s *Stmt, v iv) string {
 	if len(src) > 64 {
 		src = src[:61] + "..."
 	}
-	return fmt.Sprintf("%s %s in %s", srcName(s), termShow(v), src)
+	said := fmt.Sprintf("%s %s in %s", srcName(s), termShow(v), src)
+	if s.Line > 0 && !PlantStatementLineUnsaid {
+		said += ", " + core.Where(s.Line, strings.TrimPrefix(f.Name, "claim-"))
+	}
+	return said
 }
 
 // termShow spells an interval as the term analysis does: [lo, hi], -inf and

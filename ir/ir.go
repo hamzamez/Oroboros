@@ -12,6 +12,7 @@ import (
 	"fmt"
 	"math/big"
 	"sort"
+	"strings"
 
 	"github.com/hamzamez/oroboros/core"
 )
@@ -273,7 +274,22 @@ type Stmt struct {
 	// Node is the application in the program's text a staged operation is an instance of, 0 where none is known: in memory only,
 	// as Src is (eval's factor.go reads an operation's instances by it)
 	Node int
+	// Line is the source line the statement was staged at, its module in the high bits (core.Where), 0 where none is known: what
+	// a refusal of it says. In memory only, as Src is, and nothing is decided by it.
+	Line int32
 }
+
+// at is how a refusal of s opens: the function, and the line of the program s was staged at.
+func (f *Func) at(s *Stmt) string {
+	if s == nil || s.Line <= 0 || PlantStatementLineUnsaid {
+		return f.Name
+	}
+	return f.Name + ", " + core.Where(s.Line, strings.TrimPrefix(f.Name, "claim-")) // a definition's proof is named so (eval/define.go)
+}
+
+// PlantStatementLineUnsaid refuses a claim or an operation without the line it is written on, as all were until 2026-12-23
+// (TestARefusedClaimSaysItsLine).
+var PlantStatementLineUnsaid bool
 
 // provenance is the source application a diagnostic names for s: the one it lowers,
 // else the one a rewrite derived it from (Of); nil where neither is known.

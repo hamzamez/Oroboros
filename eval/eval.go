@@ -123,8 +123,9 @@ type ev struct {
 // refusal is a program staging has no value for.
 type refusal struct {
 	msg    string
-	sort   bool // of a value's kind, which no argument changes
-	placed bool // named by the innermost call whose argument it is in (ADR 0195)
+	sort   bool  // of a value's kind, which no argument changes
+	placed bool  // named by the innermost call whose argument it is in (ADR 0195)
+	line   int32 // the line it was raised at, for a constant's claim, which is refused outside every entry point
 }
 
 // reshape restarts a buffer whose first store says its elements have another shape.
@@ -133,7 +134,7 @@ type reshape struct {
 	shape Val
 }
 
-func (e *ev) refuse(f string, a ...any) { panic(refusal{msg: fmt.Sprintf(f, a...)}) }
+func (e *ev) refuse(f string, a ...any) { panic(refusal{msg: fmt.Sprintf(f, a...), line: e.line}) }
 
 // PlantOpenEndUnbound leaves a quantifier's open end unbound, so a codomain over ℕ is dropped (TestAComparatorIsAPureArrow's
 // evaluator witness, arrow_test.go in eval).
@@ -202,6 +203,9 @@ func (e *ev) emit(s ir.Stmt) {
 	}
 	if s.Claim != nil {
 		s.Claim.Copy = e.copy
+	}
+	if s.Line == 0 {
+		s.Line = e.line
 	}
 	e.sortStmt(&s)
 	e.sizes(&s)

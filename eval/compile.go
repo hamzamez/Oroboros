@@ -181,17 +181,22 @@ func compile(tg *emit.Target, r *core.Resolved, prefix string, checked bool, not
 	for _, q := range r.Exports {
 		local := strings.TrimSuffix(q[strings.LastIndex(q, ".")+1:], core.OwnSuffix)
 		u := Unit{Name: prefix + "-" + local, Local: local}
+		// an entry point's header is refused at the line it is written on
+		at := u.Name
+		if d := r.Defs[q]; d != nil && d.Line > 0 && !PlantHeaderLineUnsaid {
+			at += ", " + core.Where(d.Line, q)
+		}
 		if d := r.Defs[q]; r.Sigs[q] == nil && d != nil && d.Kind == core.KFn && len(d.Params) > 0 && !core.IsTupleBinder(d.Params[0]) {
-			return nil, fmt.Errorf("%s: its parameter %s states no set: a compiled entry point is called from outside the program, which cannot see what is asked of it (ADR 0206)", u.Name, core.ShowName(d.Params[0]))
+			return nil, fmt.Errorf("%s: its parameter %s states no set: a compiled entry point is called from outside the program, which cannot see what is asked of it (ADR 0206)", at, core.ShowName(d.Params[0]))
 		}
 		if s := r.Sigs[q]; s != nil {
 			for _, x := range s.Params {
 				if x.Type == "" || x.Unstated || x.Type == "any" && PlantAnyIsUnstated {
-					return nil, fmt.Errorf("%s: its parameter %s states no set: a compiled entry point is called from outside the program, which cannot see what is asked of it (ADR 0206)", u.Name, core.ShowName(x.Name))
+					return nil, fmt.Errorf("%s: its parameter %s states no set: a compiled entry point is called from outside the program, which cannot see what is asked of it (ADR 0206)", at, core.ShowName(x.Name))
 				}
 			}
 		}
-		if _, err := ir.EntryHeader(tg, u.Name, r.Sigs[q]); err != nil {
+		if _, err := ir.EntryHeader(tg, at, r.Sigs[q]); err != nil {
 			return nil, err
 		}
 		if stageOnly() {

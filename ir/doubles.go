@@ -132,9 +132,11 @@ type realized struct {
 	r    *realization
 	args map[string]V // each parameter's argument, as passed
 	what string
+	line int32 // the source line it is of
 }
 
 type doubles struct {
+	line  int32 // the source line of the statement being rewritten, for a refusal
 	tg    *emit.Target
 	f     *Func
 	pats  []realization
@@ -156,6 +158,7 @@ type inSet struct {
 	v    V
 	in   rv
 	what string
+	line int32
 }
 
 func (d *doubles) fail(format string, args ...any) {
@@ -332,6 +335,7 @@ func (d *doubles) region(r *Region) {
 		for _, sub := range s.Sub {
 			d.region(sub)
 		}
+		d.line = s.Line
 		switch {
 		case s.Op == ORound && core.IsF64Set(s.Type):
 			d.round(r, s)
@@ -343,7 +347,7 @@ func (d *doubles) region(r *Region) {
 				d.f.claims-- // ended here, its obligation the double's own (claimsOwed)
 			}
 			if b, ok := f64Bounds(s.Claim.P.X); ok && !s.Claim.Assumed {
-				d.within = append(d.within, inSet{v: s.Args[s.Claim.P.L.I], in: b, what: core.ShowName(s.Claim.Of)})
+				d.within = append(d.within, inSet{v: s.Args[s.Claim.P.L.I], in: b, what: core.ShowName(s.Claim.Of), line: s.Line})
 			}
 		default:
 			r.Stmts = append(r.Stmts, s)
@@ -444,7 +448,7 @@ func (d *doubles) round(r *Region, s Stmt) {
 	res := s.Res[0]
 	d.f.Types[res] = core.F64Name
 	if b, ok := f64Bounds(s.Type); ok {
-		d.within = append(d.within, inSet{v: res, in: b, what: "round(" + core.ShowSet(s.Type) + ", " + showSrc(s) + ")"})
+		d.within = append(d.within, inSet{v: res, in: b, what: "round(" + core.ShowSet(s.Type) + ", " + showSrc(s) + ")", line: s.Line})
 	}
 	// A CONSTANT TERM IS FOLDED, exactly (numbers.md §4): its rounding is
 	// computed by rational arithmetic, and is a literal.
@@ -497,7 +501,7 @@ func (d *doubles) realize(r *Region, t *pterm, res V, what string, src *core.Ter
 			passed[name] = args[j]
 		}
 		r.Stmts = append(r.Stmts, Stmt{Op: OCall, Name: p.prim, Args: args, Res: []V{res}, Src: src})
-		d.calls[res] = &realized{res: res, r: p, args: passed, what: what}
+		d.calls[res] = &realized{res: res, r: p, args: passed, what: what, line: d.line}
 		return true
 	}
 	return false
@@ -597,7 +601,7 @@ func (d *doubles) pass(r *Region, ty string, v V, src *core.Term) V {
 	if src != nil && src.Kind == core.KApp && len(src.Kids) >= 3 {
 		what += " in round(F64, " + core.ShowTerm(src.Kids[2]) + ")"
 	}
-	d.calls[res] = &realized{res: res, r: p, args: map[string]V{p.params[0]: v}, what: what}
+	d.calls[res] = &realized{res: res, r: p, args: map[string]V{p.params[0]: v}, what: what, line: d.line}
 	return res
 }
 
@@ -1185,18 +1189,20 @@ func (d *doubles) decide() error {
 		return nil
 	}
 	a := d.facts()
-	var bad []string
+	var bad []failed
 	calls := make([]*realized, 0, len(d.calls))
 	for _, c := range d.calls {
 		calls = append(calls, c)
 	}
 	sort.Slice(calls, func(i, j int) bool { return calls[i].res < calls[j].res })
 	for _, c := range calls {
-		bad = append(bad, a.obligations(c)...)
+		for _, t := range a.obligations(c) {
+			bad = append(bad, failed{c.line, t})
+		}
 	}
 	for _, w := range d.within {
 		if x := a.get(w.v); !x.within(w.in) {
-			bad = append(bad, fmt.Sprintf("%s's value inside its set: not proven (it is in %s)", w.what, x))
+			bad = append(bad, failed{w.line, fmt.Sprintf("%s's value inside its set: not proven (it is in %s)", w.what, x)})
 		}
 	}
 	// A DECLARED RESULT F64 ∩ [lo, hi] is a claim decided at its definition
@@ -1204,13 +1210,13 @@ func (d *doubles) decide() error {
 	for _, y := range exitsOf(d.f.Body, TYield) {
 		for j, v := range y {
 			if j < len(d.hasRes) && d.hasRes[j] && !a.get(v).within(d.results[j]) {
-				bad = append(bad, fmt.Sprintf("the result is declared in [%g, %g], and its value is in %s: not proven",
-					d.results[j].lo, d.results[j].hi, a.get(v)))
+				bad = append(bad, failed{0, fmt.Sprintf("the result is declared in [%g, %g], and its value is in %s: not proven",
+					d.results[j].lo, d.results[j].hi, a.get(v))})
 			}
 		}
 	}
 	if len(bad) > 0 {
-		return fmt.Errorf("%s: %s (ADR 0086, numbers.md §3, §5)", d.f.Name, strings.Join(dedupe(bad), "; "))
+		return refusedAt(d.f, bad, " (ADR 0086, numbers.md §3, §5)")
 	}
 	return nil
 }
@@ -1245,18 +1251,6 @@ func (d *doubles) facts() *dfacts {
 	a.stack = []*dframe{top}
 	a.region(d.f.Body)
 	return a
-}
-
-func dedupe(xs []string) []string {
-	seen := map[string]bool{}
-	var out []string
-	for _, x := range xs {
-		if !seen[x] {
-			seen[x] = true
-			out = append(out, x)
-		}
-	}
-	return out
 }
 
 // term is the interval of a realization's exact term over its arguments'.

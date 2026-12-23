@@ -213,7 +213,7 @@ func (p *Program) decideClaim(name string) status {
 			return p.claimed[name]
 		} else if why != nil {
 			// the definition's name, once: the claim's function is its own (claim-f), which the message need not name again
-			r := refusal{msg: fmt.Sprintf("%s: %s", core.ShowLifted(name), strings.TrimPrefix(why.Error(), f.Name+": "))}
+			r := refusal{msg: core.ShowLifted(name) + strings.TrimPrefix(why.Error(), f.Name)}
 			if p.notProven == nil {
 				p.notProven = map[string]refusal{}
 			}
@@ -313,7 +313,7 @@ func (p *Program) atUnknowns(name string) (f *ir.Func, err error) {
 	if !e.cur.closed && e.proving == "" { // a lemma's conclusion was owed at its proof's ends
 		e.given_ = false
 		r = e.made(sig, r)
-		e.owesOwn(name, sig, as, before, r)
+		e.owesResult(c.lam.Body, func() { e.owesOwn(name, sig, as, before, r) })
 	}
 	if body.closed {
 		body.T = ir.TUnreachable
@@ -412,7 +412,7 @@ func (e *ev) owesOwn(name string, sig *core.Sig, as, before []Val, r Val) {
 		if t, ok := e.read(r).(tup); ok && len(t.vs) > 0 {
 			if got := e.tagOf(t.vs[0]); got != "" && got != want {
 				panic(refusal{fmt.Sprintf("%s answers a value of %s, and its header declares %s: two variants are two sets, whatever their shapes (ADR 0196)",
-					core.ShowName(name), core.ShowName(got), sig.Tags[0]), true, false})
+					core.ShowName(name), core.ShowName(got), sig.Tags[0]), true, false, 0})
 			}
 		}
 	}
@@ -775,7 +775,9 @@ func (p *Program) Claims() (err error) {
 		switch x := recover().(type) {
 		case nil:
 		case refusal:
-			err = fmt.Errorf("%s", x.msg)
+			if err = fmt.Errorf("%s", x.msg); x.line > 0 && !PlantHeaderLineUnsaid {
+				err = fmt.Errorf("%s: %s", core.Where(x.line, ""), x.msg)
+			}
 		default:
 			panic(x)
 		}

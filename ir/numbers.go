@@ -172,6 +172,7 @@ type bound struct {
 	// (2r > d has no interval). d < 0 for none: v is the value itself.
 	u, d V
 	mode string
+	line int32 // the source line of the statement it is of
 }
 
 // PlantQuotientSign loses the sign of a constant divisor's numerator
@@ -185,6 +186,7 @@ var PlantProductByLcm bool
 type nonzero struct {
 	v    V
 	what string
+	line int32
 }
 
 func (n *numbers) isNum(v V) bool { return n.f.Types[v] == core.NumType || decType(n.f.Types[v]) }
@@ -791,7 +793,7 @@ func (n *numbers) rational(r *Region, s Stmt) {
 		n.is(r, res, n.times2(r, a, b), s)
 		n.is(r, dr, n.times2(r, qa, qb), s)
 	case OQuo:
-		n.nonzero = append(n.nonzero, nonzero{b, "the divisor of " + provText(&s)})
+		n.nonzero = append(n.nonzero, nonzero{b, "the divisor of " + provText(&s), s.Line})
 		p, q := n.times2(r, a, qb), n.times2(r, qa, b)
 		if !PlantPairUnsigned {
 			p, q = n.positive(r, p, q)
@@ -969,7 +971,7 @@ func (n *numbers) stmt(r *Region, s Stmt) {
 			in := n.in[s.Res[0]]
 			if !PlantDivisorUnproven {
 				n.divisors = append(n.divisors, bound{v: s.Args[1], lo: in.lo.big(), hi: in.hi.big(), d: -1,
-					what: "the divisor of " + provText(&s) + " inside the set its denominator is chosen for"})
+					what: "the divisor of " + provText(&s) + " inside the set its denominator is chosen for", line: s.Line})
 			}
 			q := n.emit(r, Stmt{Op: ODiv, Args: []V{n.konst(r, l), s.Args[1]}})
 			a := n.emit(r, Stmt{Op: OMul, Args: []V{s.Args[0], q}})
@@ -997,7 +999,7 @@ func (n *numbers) stmt(r *Region, s Stmt) {
 		k := n.sc(s.Res[0])
 		a := n.up(r, s.Args[0], n.sc(s.Args[0]), k)
 		if _, lo, hi, ok := gridOf(s.Type); ok && lo != nil {
-			n.within = append(n.within, bound{v: a, lo: lo, hi: hi, what: "the ascription to " + core.ShowSet(s.Type), d: -1})
+			n.within = append(n.within, bound{v: a, lo: lo, hi: hi, what: "the ascription to " + core.ShowSet(s.Type), d: -1, line: s.Line})
 		}
 		r.Stmts = append(r.Stmts, Stmt{Op: OThe, Type: "int", Args: []V{a}, Res: s.Res, Src: s.Src})
 	case s.Op == OLoop:
@@ -1063,7 +1065,7 @@ func (n *numbers) round(r *Region, s Stmt) {
 		u, v = n.times(r, a, j), n.denOf(r, a)
 		if len(s.Args) == 2 {
 			b := s.Args[1]
-			n.nonzero = append(n.nonzero, nonzero{b, "the divisor of " + what})
+			n.nonzero = append(n.nonzero, nonzero{b, "the divisor of " + what, s.Line})
 			u, v = n.positive(r, n.times2(r, u, n.denOf(r, b)), n.times2(r, v, b))
 		}
 	} else if len(s.Args) == 1 {
@@ -1080,7 +1082,7 @@ func (n *numbers) round(r *Region, s Stmt) {
 		top, bot := new(big.Int).Mul(n.sc(b), j), n.sc(a)
 		g := new(big.Int).GCD(nil, nil, top, bot)
 		u, v = n.times(r, a, new(big.Int).Quo(top, g)), n.times(r, b, new(big.Int).Quo(bot, g))
-		n.nonzero = append(n.nonzero, nonzero{b, "the divisor of " + what})
+		n.nonzero = append(n.nonzero, nonzero{b, "the divisor of " + what, s.Line})
 		// A divisor of unknown sign is made positive: (u, v) ↦ (−u, −v) when v < 0.
 		u, v = n.positive(r, u, v)
 	}
@@ -1093,7 +1095,7 @@ func (n *numbers) round(r *Region, s Stmt) {
 		q = n.clamp(r, q, lo, hi)
 	} else if lo != nil {
 		n.within = append(n.within, bound{v: q, lo: lo, hi: hi, what: what + "'s value inside its set",
-			u: u, d: d, mode: s.Name})
+			u: u, d: d, mode: s.Name, line: s.Line})
 	}
 	k := j
 	if len(s.Res) == 1 && n.isNum(s.Res[0]) {
@@ -1216,7 +1218,7 @@ func (n *numbers) clamp(r *Region, q V, lo, hi *big.Int) V {
 // intervals' route).
 func (n *numbers) decide() error {
 	fs := analyse(n.tg, n.f)
-	var bad []string
+	var bad []failed
 	proven := map[V]string{}
 	for _, b := range n.within {
 		x := fs[b.v].v
@@ -1230,8 +1232,8 @@ func (n *numbers) decide() error {
 			}
 		}
 		if !ok {
-			bad = append(bad, fmt.Sprintf("%s: not proven (the numerator is %s, its set's ends %s..%s)",
-				b.what, show(x), b.lo, b.hi))
+			bad = append(bad, failed{b.line, fmt.Sprintf("%s: not proven (the numerator is %s, its set's ends %s..%s)",
+				b.what, show(x), b.lo, b.hi)})
 			continue
 		}
 		proven[b.v] = "int " + b.lo.String() + " " + b.hi.String()
@@ -1255,7 +1257,7 @@ func (n *numbers) decide() error {
 		positive := !x.nlo && x.lo.sign() > 0
 		negative := !x.phi && x.hi.sign() < 0
 		if !positive && !negative {
-			bad = append(bad, fmt.Sprintf("%s may be 0: not proven (it is %s)", z.what, show(x)))
+			bad = append(bad, failed{z.line, fmt.Sprintf("%s may be 0: not proven (it is %s)", z.what, show(x))})
 		}
 	}
 	if len(n.divisors) > 0 {
@@ -1267,13 +1269,36 @@ func (n *numbers) decide() error {
 		l, okl := fromBig(b.lo)
 		h, okh := fromBig(b.hi)
 		if x := fs[b.v].v; !x.bot && !(okl && okh && x.within(l, h)) {
-			bad = append(bad, fmt.Sprintf("%s: not proven (it is %s, the set %s..%s)", b.what, show(x), b.lo, b.hi))
+			bad = append(bad, failed{b.line, fmt.Sprintf("%s: not proven (it is %s, the set %s..%s)", b.what, show(x), b.lo, b.hi)})
 		}
 	}
 	if len(bad) > 0 {
-		return fmt.Errorf("%s: %s (ADR 0086, numbers.md §3)", n.f.Name, strings.Join(bad, "; "))
+		return refusedAt(n.f, bad, " (ADR 0086, numbers.md §3)")
 	}
 	return nil
+}
+
+// failed is one obligation of a function not proven, and the source line it is of.
+type failed struct {
+	line int32
+	text string
+}
+
+// refusedAt refuses f for what of it is not proven, each said once: it opens with the first's line, and one of another line says its own.
+func refusedAt(f *Func, bad []failed, note string) error {
+	var out []string
+	seen := map[failed]bool{}
+	for _, b := range bad {
+		if seen[b] {
+			continue
+		}
+		seen[b] = true
+		if b.line != bad[0].line && b.line > 0 && !PlantStatementLineUnsaid {
+			b.text = core.Where(b.line, f.Name) + ": " + b.text
+		}
+		out = append(out, b.text)
+	}
+	return fmt.Errorf("%s: %s%s", f.at(&Stmt{Line: bad[0].line}), strings.Join(out, "; "), note)
 }
 
 // roundedHull is [r(min u ÷ d), r(max u ÷ d)] over the box of u's and d's

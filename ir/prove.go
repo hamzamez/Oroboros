@@ -3627,15 +3627,15 @@ func provenOr(tg *emit.Target, f *Func, checked bool, keys *[]string) error {
 			}
 			*keys = append(*keys, o.Claim.Key)
 		}
-		c := open[0].Claim
+		c, at := open[0].Claim, f.at(open[0])
 		whole, wholeAt := c.Known, c.Instance // taken before any question below asks the prover again, which writes both
 		// what is known where it does not follow, said after it (known.go)
-		knownSaid := func(msg, k, at string) error {
+		knownSaid := func(msg, k, where string) error {
 			if k != "" && !PlantKnownUnsaid {
 				msg += "\n  known: " + k
 			}
-			if at != "" {
-				msg += "\n  false at: " + at
+			if where != "" {
+				msg += "\n  false at: " + where
 			}
 			return &ClaimRefused{msg, func() string { return endedBy(tg, f, open[0]) }, func() bool {
 				p := c.P
@@ -3660,11 +3660,11 @@ func provenOr(tg *emit.Target, f *Func, checked bool, keys *[]string) error {
 				c.P = p
 				return ok
 			}
-			said := func(what string, q *Prop, k, at string) error {
+			said := func(what string, q *Prop, k, where string) error {
 				if !PlantRefutationUntried && follows(Neg(q)) {
-					return fmt.Errorf("%s: %s requires %s, which is false here", f.Name, of, what)
+					return fmt.Errorf("%s: %s requires %s, which is false here", at, of, what)
 				}
-				return knownSaid(fmt.Sprintf("%s: %s requires %s, which does not follow", f.Name, of, what), k, at)
+				return knownSaid(fmt.Sprintf("%s: %s requires %s, which does not follow", at, of, what), k, where)
 			}
 			if c.P.K == PAnd && len(c.Parts) == len(c.P.Subs) && !PlantConjunctUnnamed {
 				for i, q := range c.P.Subs {
@@ -3689,11 +3689,11 @@ func provenOr(tg *emit.Target, f *Func, checked bool, keys *[]string) error {
 					c.P = Neg(q)
 					if proves(tg, f, open[0]) {
 						c.P = p
-						return fmt.Errorf("%s: %s", f.Name, fmt.Sprintf(c.FalsePart, c.Parts[i]))
+						return fmt.Errorf("%s: %s", at, fmt.Sprintf(c.FalsePart, c.Parts[i]))
 					}
 				}
 				c.P = p
-				return knownSaid(fmt.Sprintf("%s: %s", f.Name, fmt.Sprintf(c.SayPart, c.Parts[i])), part, partAt)
+				return knownSaid(fmt.Sprintf("%s: %s", at, fmt.Sprintf(c.SayPart, c.Parts[i])), part, partAt)
 			}
 			c.P = p
 		}
@@ -3704,10 +3704,10 @@ func provenOr(tg *emit.Target, f *Func, checked bool, keys *[]string) error {
 			refuted := proves(tg, f, open[0])
 			c.P = p
 			if refuted {
-				return fmt.Errorf("%s: %s", f.Name, c.False)
+				return fmt.Errorf("%s: %s", at, c.False)
 			}
 		}
-		return knownSaid(fmt.Sprintf("%s: %s%s", f.Name, c.Say, resultSaid(f, open[0])), whole, wholeAt)
+		return knownSaid(fmt.Sprintf("%s: %s%s", at, c.Say, resultSaid(f, open[0])), whole, wholeAt)
 	}
 	if keep {
 		storeProof(key, st)

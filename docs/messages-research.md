@@ -73,11 +73,35 @@ Nothing is started that nobody waits for: `start` is within a supervisor or a sc
 
 What may be sent is in `Shared`, a number, a text, a frozen table, an address; or is given up by who sends it, a buffer, a `Reply`. So two processes never hold one thing that changes.
 
-## 6. Per target
+## 6. How it is lowered
 
-- **Go**: a goroutine and a channel where every `receive` covers its set; else a queue under a mutex.
-- **Browser**: one thread, so a process that waits is an `async` function. Code that waits and code that does not are told apart by the effect ([ADR 0269](decisions/0269-an-effect-is-a-footprint-and-the-ways-a-call-may-not-come-back.md)), and no program says it. The hard part.
-- **Windows**: a thread each is too heavy for a process an activity, so the state machine of concurrency-research §2.2 is wanted from the start.
+*Corrected 2026-12-23. The first form of this section gave each target its own way: a goroutine a process on Go, an `async` function on the browser, a state machine on windows. It was weaker than [ADR 0081](decisions/0081-concurrency-is-typed-processes.md) item 5, whose default is one translation for all.*
+
+**What a process waits for decides what it is**, and each case is a theorem already here:
+
+| it waits for | it is | because | measured, one message |
+|---|---|---|---|
+| nothing: it only answers | a step under a lock, on its caller's thread; on one thread, no lock | [kept-research](kept-research.md) §5's theorem | Go 14 ns, against 460 with a goroutine and an inbox |
+| messages | a step function and a record of what is live | concurrency-research §2.2: with no recursion, the states are the receive points, each with its live values | Go 5.7 ns, browser's engine 13, against 275 and 53 for the host's own |
+| the host, in a call that does not come back at once | the host's own unit: a goroutine, a thread; on the browser no call waits, and its answer is a message | §4 there: a scheduler of ours that makes such a call holds back every process | not measured (M4) |
+| a window's messages | the host's loop, with our step its handler | the same | |
+
+Each row is the most general that the row before cannot do, so the choice is the least one that a process's effect allows, made by the compiler and named by no program ([ADR 0269](decisions/0269-an-effect-is-a-footprint-and-the-ways-a-call-may-not-come-back.md) finds the effect). The figures are [conc-ring](../gauntlet/results/conc-ring-2026-10-04.md)'s and kept-research's: one thread, and steps that do nothing.
+
+**The second row is a pass on the IR, once.** After it a process is an ordinary first-order function, which all four printers print today. No target needs `async`, and the browser is not the hard part.
+
+**What §2 and §10 ask of it.** `receive`, a `call` waiting for its reply, a `send` to a full inbox and an `after` are the four places a process stops, and each is a state. A `receive` that scans keeps its place in the queue. A process made as the program runs is one record more. A crash is caught where the scheduler calls the step, and what the process held is in its record, so it can be released:
+Erlang frees a dead process's heap whole, and this is the nearest to it. A process is stopped by not being called again.
+
+**What a scheduler of ours gives besides**: the same order of messages from the same seed on every target (M5), so a program that is not determinate can be tested, and a failure run again. A goroutine cannot give it.
+
+**What is not known**, each to be measured before the pass is written:
+1. **Code size.** A `receive` inside nested loops is entered again in their middle, and there is no `goto`: each receive point becomes the rest of the program from there, and the loops around it are written again. It is one of the three things ADR 0081 says would kill this.
+2. **How many processes are of the third row on Go**, whose library waits in nearly every call that reads. If all are, the second row is worth little there.
+3. **Whether a host call waits** is said by no declaration today. It is owed, as `pure` is, and what is unsaid must read as *may wait*.
+4. **More than one processor.** The figures are of one thread. Several schedulers, each with its processes, need an inbox two threads may touch.
+
+A long step holds back the others of its scheduler; a loop's back edge can be a place to stop as well, by the same translation, at a cost to measure (M6).
 
 What cannot be had of Erlang: a process killed at any moment. Ours ends at its next wait, its loops being proven to end between two; one that is inside a call of the host is waited for.
 
@@ -135,7 +159,7 @@ Nearly, and not as §2 has it. In principle nothing is lost beside Erlang or Go:
 - *Waiting to send or to receive, whichever is first*, Go's `select` with both. No model of asynchronous sends has it (Palamidessi, 2003). `offer` and a `receive` are what is written.
 - *Killing a process at any moment*, and *a process on another machine* (§6, concurrency-research §8).
 
-**Open: a table in a message on windows.** On Go the collector frees what two processes read. On windows a table is released at its owner's death (ADR 0096), and a message has two. By liveness: where the sender reads it no more it is moved, for nothing; else it is copied, or counted, as Pony's collector does. Moved and copied first, the copies reported; a count when a program is slow by one. Not measured.
+**Open: a table in a message on windows.** On Go the collector frees what two processes read. On windows a table is released at its owner's death (ADR 0096), and a message has two. By liveness: where the sender reads it no more it is moved, for nothing; else it is copied, or counted, as Pony's collector does. Moved and copied first, the copies reported; a count when a program is slow by one. Between processes of one scheduler (§6) a count needs no atomic operation, so it is cheaper there than Pony's. Not measured.
 
 ## 11. Sources of §9 and §10
 

@@ -11,7 +11,8 @@ import (
 	"sort"
 	"strings"
 	"testing"
-	"time"
+
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // objects (examples/io/objects.oro) ASKS EVERY LOOSE OBJECT ITS NAME: a store of a fresh seed written here as Git's format is, listed whole in its ids' order; then with a content that is
@@ -22,7 +23,7 @@ func TestObjectsAsksEveryObjectItsName(t *testing.T) {
 	if err := run("../../targets", "../../examples/io/objects.oro", "go", exe, "../../lib", false, false, ""); err != nil {
 		t.Fatal(err)
 	}
-	seed := time.Now().UnixNano()
+	seed := planted.Seed(t)
 	r := rand.New(rand.NewSource(seed))
 	store := filepath.Join(dir, "objects")
 	packed := func(b []byte) []byte {

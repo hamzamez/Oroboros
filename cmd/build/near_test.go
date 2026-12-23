@@ -9,7 +9,8 @@ import (
 	"slices"
 	"strings"
 	"testing"
-	"time"
+
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // NEAR FINDS EVERY PAIR (examples/hash/near.oro): what the triangle's law lets it pass over is what comparing each with each does not find, on random fingerprints of a fresh seed, and it looks at fewer.
@@ -18,7 +19,7 @@ func TestNearFindsEveryPair(t *testing.T) {
 	if err := run("../../targets", "../../examples/hash/near.oro", "go", exe, "../../lib", false, false, ""); err != nil {
 		t.Fatal(err)
 	}
-	seed := time.Now().UnixNano()
+	seed := planted.Seed(t)
 	r := rand.New(rand.NewSource(seed))
 	fewer := false
 	for _, n := range []int{0, 1, 2, 7, 60, 500} {

@@ -11,6 +11,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // mailhdr (examples/mail/mailhdr.oro) WRITES A HEADER IN ONE FORM: random messages of a fresh seed, each address written one of
@@ -31,7 +33,7 @@ func TestMailhdrWritesAHeaderInOneForm(t *testing.T) {
 		_ = c.Run()
 		return out.String(), said.String(), c.ProcessState.ExitCode()
 	}
-	seed := time.Now().UnixNano()
+	seed := planted.Seed(t)
 	r := rand.New(rand.NewSource(seed))
 	pick := func(xs ...string) string { return xs[r.Intn(len(xs))] }
 	address := func() string {

@@ -10,7 +10,8 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
-	"time"
+
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // levels (examples/image/levels.oro) COUNTS A PHOTOGRAPH'S LUMAS: pictures of a fresh seed, coloured and grey, against a count of the planes Go decodes; the sixteen parts, the mean to
@@ -32,7 +33,7 @@ func TestLevelsCountsTheLumas(t *testing.T) {
 		_ = c.Run()
 		return out.String(), said.String(), c.ProcessState.ExitCode()
 	}
-	seed := time.Now().UnixNano()
+	seed := planted.Seed(t)
 	r := rand.New(rand.NewSource(seed))
 	for k := 0; k < 8; k++ {
 		at := image.Rect(0, 0, 1+r.Intn(200), 1+r.Intn(200))

@@ -8,6 +8,7 @@ import (
 	"regexp"
 	"strings"
 	"testing"
+	"time"
 )
 
 // A test's faults are due in a plain run, in an incremental one where its file is edited,
@@ -64,7 +65,7 @@ var (
 func ungated(src string) []string {
 	var out []string
 	for _, m := range funcRe.FindAllStringSubmatch(src, -1) {
-		if switchRe.MatchString(m[2]) && !strings.Contains(m[2], "planted.Due") {
+		if switchRe.MatchString(m[2]) && !strings.Contains(m[2], "planted.Due") && !strings.Contains(m[2], "DueAt(t") {
 			out = append(out, m[1])
 		}
 	}
@@ -125,5 +126,34 @@ func TestASampleIsAQuarterInAPlainRun(t *testing.T) {
 	t.Setenv("ORO_PROPERTY", "sample")
 	if Sample(40) != 10 || Sample(3) != 1 || Sample(1) != 1 {
 		t.Errorf("sampled, a quarter and at least one: %d of 40, %d of 3", Sample(40), Sample(3))
+	}
+}
+
+// A SEARCH DRAWS FROM THE CODE IT READS (planted.Seed): under the check the same code gives a test the same cases, so its verdict is of the code and not of the hour; other code, or another test, draws others. Planted: the clock's.
+func TestASearchDrawsFromTheCodeItReads(t *testing.T) {
+	t.Setenv("ORO_DRAW", "one")
+	a := Seed(t)
+	time.Sleep(time.Millisecond)
+	if b := Seed(t); a != b {
+		t.Errorf("the same code draws %d and then %d", a, b)
+	}
+	t.Run("another", func(u *testing.T) {
+		if Seed(u) == a {
+			t.Error("another test draws the same")
+		}
+	})
+	t.Setenv("ORO_DRAW", "two")
+	if Seed(t) == a {
+		t.Error("other code draws the same")
+	}
+	if !DueAt(t, 0) {
+		return
+	}
+	PlantSeedOfTheClock = true
+	defer func() { PlantSeedOfTheClock = false }()
+	a = Seed(t)
+	time.Sleep(20 * time.Millisecond)
+	if Seed(t) == a {
+		t.Error("PlantSeedOfTheClock: the draw stands still, so this test cannot see it")
 	}
 }

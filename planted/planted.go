@@ -8,11 +8,13 @@
 package planted
 
 import (
+	"hash/fnv"
 	"os"
 	"path/filepath"
 	"runtime"
 	"strings"
 	"testing"
+	"time"
 )
 
 // Due reports whether the calling test is held to its planted faults in this run: always,
@@ -77,3 +79,18 @@ func Sample(full int) int {
 	}
 	return max(full/4, 1)
 }
+
+// Seed is what a random search draws from: of the code it reads (ORO_DRAW, the check's key of the test's package) and the test's name, so that a verdict is a function of its key as every other test's is, and each change of the compiler
+// draws again; by hand, the clock's. A draw from the clock made a merge's verdict luck, once in eighty runs for one test (resume-2026-12-23). PlantSeedOfTheClock.
+func Seed(t testing.TB) int64 {
+	key := os.Getenv("ORO_DRAW")
+	if key == "" || PlantSeedOfTheClock {
+		return time.Now().UnixNano()
+	}
+	h := fnv.New64a()
+	h.Write([]byte(key + "\x00" + t.Name()))
+	return int64(h.Sum64() >> 1)
+}
+
+// PlantSeedOfTheClock draws from the clock under the check too (TestASearchDrawsFromTheCodeItReads).
+var PlantSeedOfTheClock bool

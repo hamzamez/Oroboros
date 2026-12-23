@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"math/rand"
 	"testing"
-	"time"
 
 	"github.com/hamzamez/oroboros/planted"
 )
@@ -12,7 +11,7 @@ import (
 // A DISJUNCTION IS READ WHEN IT MOVES (simplex.go, unmoved; moved-2026-12-19), and the search is the one that read every disjunction at every round: the same answer by the same
 // choices, the same bounds moved and the same pivots, over random questions of many disjunctions, from a fresh seed. Planted: a disjunction counted once and for good.
 func TestADisjunctionIsReadWhenItMoves(t *testing.T) {
-	seed := time.Now().UnixNano() % 1e9
+	seed := planted.Seed(t) % 1e9
 	type end struct {
 		r                  Result
 		made, steps, clock int

@@ -157,7 +157,7 @@ func (c *checker) sweep(dir string) ([]outcome, error) {
 	if !c.sweepUnmemoized {
 		memo = c.newSweepMemo(gen)
 	}
-	reads := c.incremental && !c.timing // a run from scratch, the memo's oracle, and -timing read none
+	reads := c.memoized() && !c.timing // a run from scratch, the memo's oracle, and -timing read none
 	pool := func(jobs []job) []outcome {
 		outs := make([]outcome, len(jobs))
 		work := make(chan job)

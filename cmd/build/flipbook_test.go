@@ -14,7 +14,8 @@ import (
 	"reflect"
 	"strings"
 	"testing"
-	"time"
+
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // flipbook (examples/image/flipbook.oro) IS THE GIF OF ITS FRAMES: pictures of a fresh seed and of their own sizes, the first's kept, read back by Go as the frames Go's own Floyd and
@@ -33,7 +34,7 @@ func TestFlipbookIsItsFrames(t *testing.T) {
 		_ = c.Run()
 		return said.String(), c.ProcessState.ExitCode()
 	}
-	seed := time.Now().UnixNano()
+	seed := planted.Seed(t)
 	r := rand.New(rand.NewSource(seed))
 	colours := append(color.Palette(nil), palette.Plan9...)
 	colours[len(colours)-1] = color.Transparent

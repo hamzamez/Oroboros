@@ -6,7 +6,6 @@ import (
 	"math/rand"
 	"strings"
 	"testing"
-	"time"
 
 	"github.com/hamzamez/oroboros/ir"
 )
@@ -102,7 +101,7 @@ func randomNumerals(seed int64) string {
 }
 
 func TestRandomTablesOwnTheirNumerals(t *testing.T) {
-	seed := time.Now().UnixNano() % 1e9
+	seed := planted.Seed(t) % 1e9
 	for k := int64(0); k < int64(max(planted.Sample(4), 2)); k++ { // two at least: windows and windows32
 		src := randomNumerals(seed + k)
 		want, err := runOn(t, src, "go")

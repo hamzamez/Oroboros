@@ -7,7 +7,8 @@ import (
 	"os/exec"
 	"path/filepath"
 	"testing"
-	"time"
+
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // qp (examples/codec/qp.oro) IS GO'S QUOTED-PRINTABLE AS A STREAM, and its laws hold of random inputs of a fresh seed, among them every
@@ -38,7 +39,7 @@ func TestQpIsGosQuotedPrintableAsAStream(t *testing.T) {
 		return b.Bytes()
 	}
 	n := quotedprintableText
-	seed := time.Now().UnixNano()
+	seed := planted.Seed(t)
 	r := rand.New(rand.NewSource(seed))
 	alphabet := []byte("ab =\t\n\r.\xc3\xa9\x00\xff")
 	for round := 0; round < 12; round++ {

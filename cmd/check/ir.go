@@ -62,7 +62,7 @@ func (c *checker) ir() result {
 	var judged judge.Report
 	var denied []string
 	owed := 0
-	memo := c.newItemMemo("ir", c.incremental && !c.timing)
+	memo := c.newItemMemo("ir", c.memoized() && !c.timing)
 	for _, o := range c.emitted {
 		file := filepath.Join(dir, irName(o.Source, o.Target))
 		_, errIR := os.Stat(file)

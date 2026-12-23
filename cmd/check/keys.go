@@ -481,6 +481,8 @@ func fromScratch(v runRecord, haveRecord, full bool, now time.Time) string {
 		return "-full"
 	case !haveRecord:
 		return "no run is recorded"
+	case within(v.Attempt, now):
+		return "" // it ran everything, and what it did not pass is not in the record
 	case v.Scratch == "":
 		return "no run from scratch is recorded"
 	}

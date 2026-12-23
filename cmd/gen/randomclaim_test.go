@@ -6,7 +6,6 @@ import (
 	"strconv"
 	"strings"
 	"testing"
-	"time"
 
 	"github.com/hamzamez/oroboros/eval"
 	"github.com/hamzamez/oroboros/internal/randclaim"
@@ -40,7 +39,7 @@ func acceptedOf(t *testing.T, drawn func(int64) (string, string), from, n int64,
 }
 
 func TestNoFalseClaimIsProven(t *testing.T) {
-	n, from := int64(planted.Sample(150)), time.Now().UnixNano()%1_000_000_000
+	n, from := int64(planted.Sample(150)), planted.Seed(t)%1_000_000_000
 	if v := os.Getenv("ORO_CLAIMS"); v != "" { // many: ORO_CLAIMS=20000
 		n, _ = strconv.ParseInt(v, 10, 64)
 	}

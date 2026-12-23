@@ -9,7 +9,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
-	"time"
+
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // sig (examples/crypto/sig.oro) IS Ed25519 WITH ITS LAW: RFC 8032's first vector; random seeds and messages of a fresh seed, each
@@ -36,7 +37,7 @@ func TestSigIsEd25519WithItsLaw(t *testing.T) {
 	if got, _ := do(nil, "sign", sk); got != "e5564300c360ac729086e2cc806e828a84877f1eb8e5d974d873e065224901555fb8821590a33bacc61e39701cf9b46bd25bf5f0595bbe24655141438e7a100b" {
 		t.Errorf("RFC 8032's signature of the empty message: %s", got)
 	}
-	seed := time.Now().UnixNano()
+	seed := planted.Seed(t)
 	r := rand.New(rand.NewSource(seed))
 	for round := 0; round < 8; round++ {
 		s := make([]byte, 32)

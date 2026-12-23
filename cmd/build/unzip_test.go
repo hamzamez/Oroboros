@@ -11,6 +11,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // unzip (examples/os/unzip.oro) WRITES OUT THE MAP AN ARCHIVE IS: archives of a fresh seed, a name repeated and folders among their entries, read back from the directory as the map
@@ -71,7 +73,7 @@ func TestUnzipWritesTheMapAnArchiveIs(t *testing.T) {
 		})
 		return m
 	}
-	seed := time.Now().UnixNano()
+	seed := planted.Seed(t)
 	r := rand.New(rand.NewSource(seed))
 	for k := 0; k < 12; k++ {
 		var es []entry

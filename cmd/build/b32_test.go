@@ -8,7 +8,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
-	"time"
+
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // b32 (examples/codec/b32.oro) IS GO'S BASE32 AS A STREAM: random inputs of a fresh seed, of every length's class mod 5, encoded by
@@ -29,7 +30,7 @@ func TestB32IsGosBase32AsAStream(t *testing.T) {
 		_ = c.Run()
 		return out.Bytes(), said.String(), c.ProcessState.ExitCode()
 	}
-	seed := time.Now().UnixNano()
+	seed := planted.Seed(t)
 	r := rand.New(rand.NewSource(seed))
 	enc := func(hex bool, x []byte) string {
 		e, args := base32.StdEncoding, []string{}

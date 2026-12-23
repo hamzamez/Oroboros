@@ -17,9 +17,10 @@ import (
 	"runtime"
 	"strings"
 	"testing"
-	"time"
 
 	"fmt"
+
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // gosrc is a program of examples/gosrc built, and a function that runs it: its output, its errors' and its status.
@@ -185,7 +186,7 @@ func TestNodesCountsAWalk(t *testing.T) {
 // tokens counts a file's tokens by kind, against go/scanner in Go, on real files and on random bytes.
 func TestTokensCountsTokens(t *testing.T) {
 	run := gosrc(t, "tokens")
-	seed := time.Now().UnixNano()
+	seed := planted.Seed(t)
 	r := rand.New(rand.NewSource(seed))
 	dir := t.TempDir()
 	noise := []string{"a", "\n", "/*\n*/", "0x", "'", "\"", "`", " ", "func", ";", "é", "\x00", "\xff", "//", "...", "&^=", "1.5e", "}"}
@@ -300,7 +301,7 @@ func TestImportsReadsAFolderOnASystem(t *testing.T) {
 // tags reads build constraints under random valuations, against go/build/constraint in Go.
 func TestTagsReadsConstraints(t *testing.T) {
 	run := gosrc(t, "tags")
-	seed := time.Now().UnixNano()
+	seed := planted.Seed(t)
 	r := rand.New(rand.NewSource(seed))
 	names := []string{"linux", "cgo", "go1.21", "go1.18", "windows", "a"}
 	var term func(d int) string
@@ -358,7 +359,7 @@ func TestTagsReadsConstraints(t *testing.T) {
 // rpn computes with Go's untyped constants, against go/constant in Go, on random words; and what is outside an operation's domain is said.
 func TestRpnComputesExactly(t *testing.T) {
 	run := gosrc(t, "rpn")
-	seed := time.Now().UnixNano()
+	seed := planted.Seed(t)
 	r := rand.New(rand.NewSource(seed))
 	ops := map[string]token.Token{"+": token.ADD, "-": token.SUB, "x": token.MUL, "/": token.QUO, "%": token.REM, "q": token.QUO_ASSIGN}
 	lits := []string{"0", "1", "7", "0x10", "1.5", "1e40", "2i", "340282366920938463463374607431768211456", "0.1"}

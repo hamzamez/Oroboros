@@ -101,7 +101,7 @@ func (c *checker) assemble() result {
 	var wg sync.WaitGroup
 	sem := make(chan struct{}, max(c.jobs/2, 1))
 	// EACH FILE'S OBJECT BY ITS TEXT AND THE ASSEMBLER (sweepmemo.go's itemMemo): a file unchanged is its object restored
-	memo := c.newItemMemo("assemble", c.incremental && !c.timing)
+	memo := c.newItemMemo("assemble", c.memoized() && !c.timing)
 	tool := ""
 	if st, err := os.Stat(clang); err == nil {
 		tool = fmt.Sprintf("%s %d %d", clang, st.Size(), st.ModTime().UnixNano())

@@ -6,7 +6,6 @@ import (
 	"os"
 	"strings"
 	"testing"
-	"time"
 
 	"github.com/hamzamez/oroboros/eval"
 	"github.com/hamzamez/oroboros/ir"
@@ -126,7 +125,7 @@ func (l lin) say(x, y string) string {
 // RANDOM HELPERS WITHOUT SETS, AND THE TRUTH BY RUNNING EVERY INPUT: an inner one that asserts, an outer that asserts and calls it twice, an entry that calls both, each argument a linear form of its caller's. A
 // program with a false assertion on some input is refused, whatever was taken at a hull; and some are taken, or this asks nothing.
 func TestNoRandomHelpersFalseClaimIsTaken(t *testing.T) {
-	seed := time.Now().UnixNano()
+	seed := planted.Seed(t)
 	if v := os.Getenv("ORO_SEED"); v != "" {
 		fmt.Sscan(v, &seed)
 	}

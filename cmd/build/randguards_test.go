@@ -4,7 +4,6 @@ import (
 	"github.com/hamzamez/oroboros/planted"
 	"strings"
 	"testing"
-	"time"
 
 	"github.com/hamzamez/oroboros/internal/randguard"
 	"github.com/hamzamez/oroboros/ir"
@@ -16,7 +15,7 @@ import (
 var guardProgram = randguard.Program
 
 func TestRandomGuards(t *testing.T) {
-	seed := time.Now().UnixNano() % 1e9
+	seed := planted.Seed(t) % 1e9
 	targets := []string{"go", "browser", "go", "browser", "go", "browser", "go", "browser", "windows"}
 	if planted.Sample(len(targets)) < len(targets) { // a plain run's sample: one of each target
 		targets = []string{"go", "browser", "windows"}

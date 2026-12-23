@@ -12,7 +12,8 @@ import (
 	"path/filepath"
 	"strconv"
 	"testing"
-	"time"
+
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // shrink (examples/image/shrink.oro) IS THE MEAN OVER A PARTITION: random pictures of a fresh seed, clear and opaque, in each format, against the mean written here by its definition, each old pixel in the box of one new one; a picture of one
@@ -73,7 +74,7 @@ func TestShrinkIsTheMeanOverAPartition(t *testing.T) {
 		}
 		return out
 	}
-	seed := time.Now().UnixNano()
+	seed := planted.Seed(t)
 	r := rand.New(rand.NewSource(seed))
 	for k := 0; k < 18; k++ {
 		w, h, one := 1+r.Intn(90), 1+r.Intn(60), k%6 == 0

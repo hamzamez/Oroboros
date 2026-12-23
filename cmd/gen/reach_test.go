@@ -9,7 +9,6 @@ import (
 	"strconv"
 	"strings"
 	"testing"
-	"time"
 
 	"github.com/hamzamez/oroboros/emit"
 	"github.com/hamzamez/oroboros/eval"
@@ -52,7 +51,7 @@ func TestNoProgramOfHostCallsReachesTheVerifier(t *testing.T) {
 		t.Fatalf("%d functions drawn from: the search reads too few", len(fns))
 	}
 	lang := []fn{{"go.text", 1}, {"utf8_encode", 1}, {"len", 1}, {"string_of", 1}, {"#++", 2}, {"#+", 2}, {"#==", 2}}
-	seed := time.Now().UnixNano()
+	seed := planted.Seed(t)
 	r := rand.New(rand.NewSource(seed))
 	var term func(d int) string
 	term = func(d int) string {

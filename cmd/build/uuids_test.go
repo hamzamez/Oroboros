@@ -7,7 +7,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
-	"time"
+
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // uuids (examples/lines/uuids.oro) WRITES ONE SPELLING OF EACH: random sixteen bytes of a fresh seed in the four spellings and either case, their digits written here; its own output is a
@@ -24,7 +25,7 @@ func TestUuidsWritesOneSpelling(t *testing.T) {
 		_ = c.Run()
 		return out.String(), said.String(), c.ProcessState.ExitCode()
 	}
-	seed := time.Now().UnixNano()
+	seed := planted.Seed(t)
 	r := rand.New(rand.NewSource(seed))
 	var in, want strings.Builder
 	for i := 0; i < 400; i++ {

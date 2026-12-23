@@ -375,7 +375,7 @@ func (c *checker) groupsPerProc() int {
 
 // compilerStep runs the schedule, every group at once.
 func (c *checker) compilerStep() result {
-	c.lightTier = c.incremental && !c.retest // the tier, before any verdict is reused (below)
+	c.lightTier = c.memoized() && !c.retest // the tier, before any verdict is reused (below)
 	listed, err := c.listTests()
 	if err != nil {
 		return result{status: fail, detail: err.Error()}
@@ -421,12 +421,18 @@ func (c *checker) compilerStep() result {
 		global := moduleMarked(c.root)
 		reused := 0
 		for p, ts := range listed {
-			corpus := corpusTests(filepath.Join(c.root, filepath.FromSlash(strings.TrimPrefix(p, "github.com/hamzamez/oroboros/"))), global)
+			dir := filepath.Join(c.root, filepath.FromSlash(strings.TrimPrefix(p, "github.com/hamzamez/oroboros/")))
+			corpus := corpusTests(dir, global)
+			own := testImages(dir)
+			ks := map[bool]string{false: c.keys.pkgCode(p, false), true: c.keys.pkgCode(p, true)}
 			var keep []string
 			for _, t := range ts {
 				k := c.keys.pkgFree(p)
 				if corpus[t] {
 					k = c.keys.pkg(p)
+				}
+				if img := own[t]; img != "" && readsOwnTests(p) {
+					k = ks[corpus[t]] + img // its own code, and not its neighbours' (testimage.go)
 				}
 				c.testKeys[p+" "+t] = k
 				if c.incremental && c.prior.Tests[p+" "+t] == k {
@@ -469,7 +475,7 @@ func (c *checker) compilerStep() result {
 			args := []string{"test", "-count=1", "-json", "-timeout", "40m"}
 			// AN INCREMENTAL RUN LETS GO'S TEST CACHE ANSWER a group whose packages'
 			// reads it sees whole (traced, below); a run from scratch caches nothing
-			if cached(g, c.incremental) {
+			if cached(g, c.memoized()) {
 				args = append(args[:1], args[2:]...)
 			}
 			if g.pkg == "" {
@@ -493,9 +499,15 @@ func (c *checker) compilerStep() result {
 				// test's CPU, and with every processor taken that is the step's time
 				// (six at once: 555 → 316 s of CPU; checktime-2026-11-30)
 				cmd.Env = append(os.Environ(), "GOGC=400", "GOMEMLIMIT=1200MiB")
-				// EACH RANDOM SEARCH DRAWS A QUARTER, from a fresh seed, but at night, when it draws its fixed seed whole (hamza, 2026-12-19)
+				// EACH RANDOM SEARCH DRAWS A QUARTER, but at night, when it draws its fixed seed whole (hamza, 2026-12-19)
 				if !c.night {
 					cmd.Env = append(cmd.Env, "ORO_PROPERTY=sample", "ORO_CHANGED="+changed)
+					// drawn from the key of what the tests read, so that a verdict is a function of it (planted.Seed)
+					from := g.pkg
+					if from == "" {
+						from = "github.com/hamzamez/oroboros/cmd/build" // which reads the whole compiler
+					}
+					cmd.Env = append(cmd.Env, "ORO_DRAW="+c.keys.pkgCode(from, false))
 				}
 				if !everyFault { // faults.go; planted.Due asks it
 					cmd.Env = append(cmd.Env, "ORO_FAULTS=edited", "ORO_FAULT_FILES="+faultsOf)
@@ -518,6 +530,16 @@ func (c *checker) compilerStep() result {
 				text, err, report, took, stopped := once(claim)
 				if !stopped {
 					runs[i] = ran{g, text, err, report, took}
+					if err != nil { // said when it happens: the rest runs on, and the fix need not wait for it
+						var names []string
+						for k, e := range report {
+							if e.Action == "fail" {
+								names = append(names, k.test)
+							}
+						}
+						sort.Strings(names)
+						fmt.Printf("── ALREADY FAILED, the rest runs on: %s (%s)\n", strings.Join(names, ", "), g.name())
+					}
 					return
 				}
 			}

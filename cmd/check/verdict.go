@@ -55,7 +55,29 @@ type runRecord struct {
 	Scratch string
 	// Faults is when the last run that planted every fault ended, from scratch and all passing (faults.go).
 	Faults string
+	// Attempt is when the last run from scratch ended, whatever it gave: every verdict of this record is of it or later.
+	Attempt string `json:",omitempty"`
+	// Resumable is "full" or "night" where that run failed and nothing but its own continuations wrote here since: the next -full, or -night, runs what it did not pass (resumes).
+	Resumable string `json:",omitempty"`
 }
+
+// resumes says a run asked from scratch continues the last one, which failed less than a day ago: it takes what passed there under its key, and runs every other test, heavy ones too, as a run from scratch does.
+// Until 2026-12-23 one failing test, of 1,859, cost the whole run again (resume-2026-12-23). A -night continues a -night alone, since a -full plants fewer faults.
+func resumes(v runRecord, full, night bool, now time.Time) bool {
+	if !(full || night) || v.Resumable == "" || night && v.Resumable != "night" {
+		return false
+	}
+	return within(v.Attempt, now) || PlantResumeAnyAge
+}
+
+// within says at is a time less than scratchAge ago.
+func within(at string, now time.Time) bool {
+	t, err := time.Parse(time.RFC3339, at)
+	return err == nil && now.Sub(t) <= scratchAge
+}
+
+// PlantResumeAnyAge continues a run however old, and PlantResumeKeepsOld lets a run from scratch leave in the record what older runs passed and it did not run (TestAFailedRunFromScratchIsContinued).
+var PlantResumeAnyAge, PlantResumeKeepsOld bool
 
 // chapterRecord is a chapter that held, under its key, and its checker's line.
 type chapterRecord struct {
@@ -147,9 +169,20 @@ func (c *checker) recordRun(began string, tier2 bool, emissions map[string]strin
 		return
 	}
 	prior := c.prior
+	if c.everything && !c.incremental && !PlantResumeKeepsOld {
+		prior = runRecord{Scratch: prior.Scratch, Faults: prior.Faults} // a test its group did not reach has no verdict, and not an older run's
+	}
 	v := runRecord{Tree: began, When: time.Now().Format(time.RFC3339), Steps: map[string]status{},
 		Details: map[string]string{}, Emission: map[string]string{}, Keys: map[string]string{},
-		Ran: map[string]string{}, Chapters: map[string]chapterRecord{}, Scratch: prior.Scratch, Faults: prior.Faults}
+		Ran: map[string]string{}, Chapters: map[string]chapterRecord{}, Scratch: prior.Scratch, Faults: prior.Faults, Attempt: prior.Attempt}
+	switch {
+	case c.everything && c.resuming:
+		v.Resumable = prior.Resumable
+	case c.everything && !c.incremental:
+		if v.Attempt, v.Resumable = v.When, "full"; c.night {
+			v.Resumable = "night"
+		}
+	}
 	for name, st := range prior.Steps {
 		v.Steps[name], v.Details[name], v.Keys[name], v.Ran[name] = st, prior.Details[name], prior.Keys[name], prior.Ran[name]
 		if v.Ran[name] == "" {
@@ -215,7 +248,11 @@ func (c *checker) recordRun(began string, tier2 bool, emissions map[string]strin
 		}
 	}
 	if scratch {
-		v = c.ran(v, time.Now())
+		at := time.Now()
+		if t, err := time.Parse(time.RFC3339, v.Attempt); err == nil && c.resuming {
+			at = t // as old as the oldest of its verdicts
+		}
+		v = c.ran(v, at)
 	}
 	_ = c.writeVerdict(v)
 }
@@ -223,16 +260,16 @@ func (c *checker) recordRun(began string, tier2 bool, emissions map[string]strin
 // wholeRun is whether every step ran from scratch, here, and passed.
 func (c *checker) wholeRun() bool {
 	for _, r := range c.results {
-		if r.status != pass || r.reused {
+		if r.status != pass || r.reused && !c.resuming {
 			return false
 		}
 	}
-	return !c.incremental && c.chaptersReused == 0
+	return c.resuming || !c.incremental && c.chaptersReused == 0
 }
 
 // ran is v with when a run from scratch ended, and where it was the night's, when every fault was planted.
 func (c *checker) ran(v runRecord, now time.Time) runRecord {
-	v.Scratch = now.Format(time.RFC3339)
+	v.Scratch, v.Resumable = now.Format(time.RFC3339), ""
 	if c.night {
 		v.Faults = v.Scratch
 	}

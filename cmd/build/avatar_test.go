@@ -13,7 +13,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
-	"time"
+
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // avatar (examples/image/avatar.oro) IS THE PRODUCT OF A PICTURE'S MIDDLE SQUARE AND A DISC: pictures of a fresh seed, clear in places, in each of the three formats, against Go's own
@@ -33,7 +34,7 @@ func TestAvatarIsTheMiddleUnderADisc(t *testing.T) {
 		_ = c.Run()
 		return said.String(), c.ProcessState.ExitCode()
 	}
-	seed := time.Now().UnixNano()
+	seed := planted.Seed(t)
 	r := rand.New(rand.NewSource(seed))
 	for k := 0; k < 12; k++ {
 		w, h := 1+r.Intn(70), 1+r.Intn(70)

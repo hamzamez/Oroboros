@@ -91,13 +91,15 @@ step that passed under its current key, and each chapter that held; the emission
 edit in that chapter's time. **The memo's oracle is a run from scratch**, reusing nothing: `-full`, or
 any plain run when the last run from scratch ended over a day ago (a run from scratch is recorded as
 one only when every step ran and passed). An incremental run's compiler step samples the property
-tests: a quarter of their cases from a fresh seed, logged (`ORO_PROPERTY=sample`, `ORO_SEED`
+tests: a quarter of their cases, drawn from the key of the code they read (`planted.Seed`, `ORO_DRAW`), so that a verdict is of the code, logged (`ORO_PROPERTY=sample`, `ORO_SEED`
 reproduces, `ir/property_test.go`); a run from scratch draws their fixed seeds whole. And in an
 incremental run **Go's test cache answers the traced packages' groups** (`ir/...`, `cmd/gen`;
 `cmd/check/groups.go`): `go test` records every file a test opens and every variable it
 reads, a verifying trace, blind only to subprocesses, so a package qualifies when none of its files
 starts `go` or `git` (`TestATracedPackageStartsNoReader`); every other package, and every package in a
 run from scratch, runs with `-count=1`.
+
+**A run from scratch that fails is continued** ([resume](../results/resume-2026-12-23.md)): the same command within a day takes what passed in it under its key and runs the rest, the heavy tests and the planted faults with them; when the last passes, that is a run from scratch, as old as its first part. What it did not reach has no verdict, and nothing older stands in for it. A plain run in between ends that, since a plain run takes from the memos inside the steps. A test of `cmd/gen`, `cmd/build`, `cmd/oro`, `ir`, `presburger` or `library` is keyed on its own code and what that calls, not on its neighbours' (`testimage.go`). A failing test is named when it fails, while the rest runs on.
 
 **Temporary files go where the real-time scan does not look**: a test builds fresh executables in
 its temporary directory, and a fresh executable's first run took 435–502 ms where the scan looks and

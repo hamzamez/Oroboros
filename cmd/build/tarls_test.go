@@ -12,6 +12,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // tarls (examples/os/tarls.oro) LISTS THE WORD A TAR IS: an archive of every type of entry and of a fresh seed, in each format, against the headers written, plain, gzipped and on
@@ -30,7 +32,7 @@ func TestTarlsListsTheWordATarIs(t *testing.T) {
 		_ = c.Run()
 		return out.String(), said.String(), c.ProcessState.ExitCode()
 	}
-	seed := time.Now().UnixNano()
+	seed := planted.Seed(t)
 	r := rand.New(rand.NewSource(seed))
 	for _, format := range []tar.Format{tar.FormatUnknown, tar.FormatPAX, tar.FormatGNU} {
 		var b bytes.Buffer

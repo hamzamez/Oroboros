@@ -9,7 +9,8 @@ import (
 	"regexp"
 	"strings"
 	"testing"
-	"time"
+
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // places (examples/lines/places.oro) FINDS WHAT A REGULAR EXPRESSION FINDS: a text of a fresh seed over few letters, so that matches would overlap, and patterns that are a word, begin with
@@ -28,7 +29,7 @@ func TestPlacesFindsWhatRegexpFinds(t *testing.T) {
 		_ = c.Run()
 		return out.String(), said.String(), c.ProcessState.ExitCode()
 	}
-	seed := time.Now().UnixNano()
+	seed := planted.Seed(t)
 	r := rand.New(rand.NewSource(seed))
 	text := make([]byte, 3000)
 	for i := range text {

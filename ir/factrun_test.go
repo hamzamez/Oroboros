@@ -622,7 +622,7 @@ func TestWhatALibrarysFitTakesIsSo(t *testing.T) {
 		x     *prover
 		known []*presburger.Formula
 	}
-	rnd := rand.New(rand.NewSource(time.Now().UnixNano()))
+	rnd := rand.New(rand.NewSource(planted.Seed(t)))
 	for _, tg := range numeralTargets(t) {
 		base := new(big.Int).Add(digitMax(tg).big(), big.NewInt(1))
 		digit := func() *big.Int {
@@ -805,7 +805,7 @@ func TestAFactIsSoWhereTheRungReadsIt(t *testing.T) {
 fn f(n ∈ Int, m ∈ Int) () { ignore(io.print_int(if m == 2^64 { v = m / (0 - 5); if v == 2^53 { n } else { 0 + n } } else { 0 })) }
 export fn run(q ∈ 0..3) () { loop k = 0 { k > 2 -> (); else -> { n = case { k == 0 -> 2^63 + 1; k == 1 -> 7; else -> 0 - 2^63 - 1 }; m = case { k == 1 -> 2^64; else -> 0 }; f(n, m); again(k + 1) } } }
 `
-	from, runs := time.Now().UnixNano()%1e9, 0
+	from, runs := planted.Seed(t)%1e9, 0
 	if v, err := strconv.ParseInt(os.Getenv("ORO_FACTS_FROM"), 10, 64); err == nil {
 		from = v
 	}

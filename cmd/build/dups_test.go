@@ -11,7 +11,8 @@ import (
 	"sort"
 	"strings"
 	"testing"
-	"time"
+
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // dups (examples/os/dups.oro) GROUPS THE FILES THAT ARE THE SAME: random trees of a fresh seed, files of a few contents and sizes among them, a size
@@ -23,7 +24,7 @@ func TestDupsGroupsTheFilesThatAreTheSame(t *testing.T) {
 	if err := run("../../targets", "../../examples/os/dups.oro", "go", exe, "../../lib", false, false, ""); err != nil {
 		t.Fatal(err)
 	}
-	seed := time.Now().UnixNano()
+	seed := planted.Seed(t)
 	r := rand.New(rand.NewSource(seed))
 	contents := []string{"", "a", "b", "hello\n", "hellp\n", strings.Repeat("x", 5000), strings.Repeat("y", 5000)}
 	for round := 0; round < 6; round++ {

@@ -89,7 +89,7 @@ func (c *checker) sinceMain() (changed []string, ok bool) {
 
 // faultFiles are the test files whose faults this run plants, by `;`; all is true where it plants every one.
 func (c *checker) faultFiles() (files string, all bool) {
-	if c.incremental {
+	if c.memoized() {
 		return c.editedTests(), false
 	}
 	changed, ok := c.sinceMain()

@@ -12,13 +12,14 @@ import (
 	"strconv"
 	"strings"
 	"testing"
-	"time"
+
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // THE PROGRAMS OF THE MEMORY MODEL ANSWER WHAT GO WRITTEN BY HAND DOES (ADR 0261), of random inputs of a fresh seed: occur, each place of a word by its line, overlapping ones too; longest, a line kept while the rest is read; postings, sorted numbers through their gaps' varints and back.
 func TestTheMemoryModelsProgramsRun(t *testing.T) {
 	dir := t.TempDir()
-	seed := time.Now().UnixNano()
+	seed := planted.Seed(t)
 	r := rand.New(rand.NewSource(seed))
 	built := func(src string) string {
 		exe := filepath.Join(dir, strings.TrimSuffix(filepath.Base(src), ".oro")+".exe")

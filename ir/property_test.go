@@ -6,7 +6,8 @@ import (
 	"sort"
 	"strconv"
 	"testing"
-	"time"
+
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // A PROPERTY TEST'S CASES ARE A SAMPLE (docs/check-research.md §1, item 5;
@@ -28,7 +29,7 @@ func propertyCases(t *testing.T, fixed int64, full int) (*rand.Rand, int) {
 		for _, b := range []byte(t.Name()) {
 			h = (h ^ uint64(b)) * 1099511628211
 		}
-		seed, n = time.Now().UnixNano()^int64(h>>1), max(full/4, 1)
+		seed, n = planted.Seed(t)^int64(h>>1), max(full/4, 1)
 	}
 	if v := os.Getenv("ORO_SEED"); v != "" {
 		s, err := strconv.ParseInt(v, 10, 64)

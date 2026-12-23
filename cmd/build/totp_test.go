@@ -12,7 +12,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
-	"time"
+
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // totp (examples/crypto/totp.oro) IS RFC 6238's CODE: the RFC's six vectors of SHA-1 (Appendix B), 8 digits; random secrets and times
@@ -38,7 +39,7 @@ func TestTotpIsRFC6238sCode(t *testing.T) {
 			t.Errorf("at %s: %q (status %d, %q), want %s", v.t, got, status, said, v.code)
 		}
 	}
-	seed := time.Now().UnixNano()
+	seed := planted.Seed(t)
 	r := rand.New(rand.NewSource(seed))
 	for round := 0; round < 12; round++ {
 		key := make([]byte, 10+r.Intn(30))

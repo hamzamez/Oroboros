@@ -7,7 +7,6 @@ import (
 	"strconv"
 	"strings"
 	"testing"
-	"time"
 
 	"github.com/hamzamez/oroboros/ir"
 	"github.com/hamzamez/oroboros/planted"
@@ -62,7 +61,7 @@ func TestARoundThatGoesOnIsReadBefore(t *testing.T) {
 // WHAT IS PROVEN TO END ENDS: loops of two variables drawn at random, of guards and steps that may or may not bring them down, and each the compiler proves is run from every small start. One that goes on for longer than its states could last is a
 // false proof. And some are proven, and some are not, or the search sees nothing.
 func TestALoopProvenToEndEnds(t *testing.T) {
-	seed := time.Now().UnixNano()
+	seed := planted.Seed(t)
 	r := rand.New(rand.NewSource(seed))
 	type step struct {
 		text string

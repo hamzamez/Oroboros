@@ -127,6 +127,8 @@ type checker struct {
 	keys            treeKeys
 	prior           runRecord
 	incremental     bool
+	everything      bool              // every step was asked for, none by -only or -skip
+	resuming        bool              // a run from scratch that continues a failed one (verdict.go)
 	night           bool              // the night's run: every planted fault, every random search whole (faults.go)
 	witnesses       bool              // the compiler step's tests that plant a fault, each fault planted, and nothing else (witnesses.go)
 	lightTier       bool              // a plain run: the heavy tests left to the run from scratch (groups.go)
@@ -406,8 +408,13 @@ func main() {
 	c.night = *night
 	c.witnesses = *witnesses
 	scratchWhy := fromScratch(prior, havePrior, *full || *night, time.Now())
+	c.everything = len(only) == 0 && len(skipped) == 0 && !*timing && !*witnesses
+	if c.everything && hashErr == nil && havePrior && resumes(prior, *full, *night, time.Now()) {
+		c.resuming, c.incremental, scratchWhy = true, true, ""
+		fmt.Printf("── the run from scratch that ended %s failed, and is continued: what passed there under its key passed, and the rest runs\n", prior.Attempt)
+	}
 	switch {
-	case hashErr != nil || *accept != "" || *timing:
+	case hashErr != nil || *accept != "" || *timing || c.resuming:
 	case *witnesses:
 		fmt.Println("── the witnesses: the compiler's tests that plant a fault, every fault planted, from scratch")
 	case scratchWhy != "":
@@ -554,7 +561,7 @@ func main() {
 			}
 		}
 	}
-	if *accept == "" && hashErr == nil && !*witnesses { // a run of the witnesses is part of a step, and no verdict of it
+	record := func() {
 		digests := map[string]string{}
 		if c.emissionRan {
 			digests["emission"] = emissionDigest(c.emitted)
@@ -562,16 +569,22 @@ func main() {
 		if c32 != nil && c32.emissionRan {
 			digests["emission-windows32"] = emissionDigest(c32.emitted)
 		}
-		c.recordRun(began, *tier2, digests, len(only) == 0 && len(skipped) == 0 && !*timing && c.wholeRun())
+		c.recordRun(began, *tier2, digests, c.everything && c.wholeRun())
+	}
+	if *accept == "" && hashErr == nil && !*witnesses { // a run of the witnesses is part of a step, and no verdict of it
+		record()
 	}
 
 	if *accept != "" {
 		c.acceptRun(*accept)
+		if hashErr == nil && c.everything && !c.wholeRun() {
+			record() // an accept refused wrote nothing, so what passed is this tree's; one that wrote moved the base, and records nothing
+		}
 		if c32 != nil {
 			withTargets([]struct{ name, ext string }{{"windows32", "ll"}}, func() { c32.acceptRun(*accept) })
 		}
 		// its verdicts are of the tree before the baseline it wrote, and are not kept; that every step ran and passed, and every fault was planted, is (yield-2026-12-20)
-		if len(only) == 0 && len(skipped) == 0 && !*timing && c.wholeRun() {
+		if c.everything && c.wholeRun() {
 			_ = c.writeVerdict(c.ran(c.prior, time.Now()))
 		}
 	}
@@ -773,7 +786,7 @@ func (c *checker) evalGate() result {
 	var bw sync.WaitGroup
 	// EACH BOOK COMPILE BY ITS INPUTS (sweepmemo.go): a compile is the sweep's kind, keyed as the sweep's runs are, and its exit, its
 	// message and its claims kept where it compiled or was refused
-	reads := c.incremental && !c.timing
+	reads := c.memoized() && !c.timing
 	sm := c.newSweepMemo(gen)
 	bookMemo := c.newItemMemo("evalbook", reads)
 	for w := 0; w < 4; w++ {
@@ -1057,6 +1070,9 @@ type bookCompile struct {
 	Stderr string
 	Claims bool
 }
+
+// memoized is whether a step may take from the memos inside it: a run from scratch takes none, nor one that continues it.
+func (c *checker) memoized() bool { return c.incremental && !c.resuming }
 
 // acceptReuses is whether an accept reuses the last run's verdicts: a run asked from scratch (scratchWhy said) reuses none.
 func acceptReuses(accept string, hashed bool, scratchWhy string) bool {

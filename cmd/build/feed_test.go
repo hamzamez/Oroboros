@@ -8,7 +8,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
-	"time"
+
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // feed (examples/xml/feed.oro) WRITES EACH ITEM'S TITLE AND LINK: random feeds of a fresh seed, RSS and Atom, against what
@@ -22,7 +23,7 @@ func TestFeedWritesEachItemsTitleAndLink(t *testing.T) {
 	if err := run("../../targets", "../../examples/xml/feed.oro", "go", exe, "../../lib", false, false, ""); err != nil {
 		t.Fatal(err)
 	}
-	seed := time.Now().UnixNano()
+	seed := planted.Seed(t)
 	r := rand.New(rand.NewSource(seed))
 	pick := func(xs ...string) string { return xs[r.Intn(len(xs))] }
 	// a text as written, and as read

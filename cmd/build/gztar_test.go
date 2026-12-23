@@ -12,7 +12,8 @@ import (
 	"sort"
 	"strings"
 	"testing"
-	"time"
+
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // gz (examples/io/gz.oro) IS GZIP'S CODE AND ITS INVERSE: random inputs of a fresh seed, empty, runs, text and noise, compressed by
@@ -32,7 +33,7 @@ func TestGzIsGzipsCodeAndItsInverse(t *testing.T) {
 		_ = c.Run()
 		return out.Bytes(), said.String(), c.ProcessState.ExitCode()
 	}
-	seed := time.Now().UnixNano()
+	seed := planted.Seed(t)
 	r := rand.New(rand.NewSource(seed))
 	for round := 0; round < 8; round++ {
 		var in []byte
@@ -90,7 +91,7 @@ func TestTarcWritesATreeAsAnArchive(t *testing.T) {
 	if err := run("../../targets", "../../examples/os/tarc.oro", "go", exe, "../../lib", false, false, ""); err != nil {
 		t.Fatal(err)
 	}
-	seed := time.Now().UnixNano()
+	seed := planted.Seed(t)
 	r := rand.New(rand.NewSource(seed))
 	for round := 0; round < 5; round++ {
 		root := filepath.Join(dir, fmt.Sprintf("t%d", round))

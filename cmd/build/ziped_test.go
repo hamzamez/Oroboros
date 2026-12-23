@@ -11,6 +11,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // ziped (examples/os/ziped.oro) RESTRICTS AND OVERRIDES THE WORD AN ARCHIVE IS, and decompresses nothing that stays: each entry kept has the header and the stored bytes it had, byte for
@@ -57,7 +59,7 @@ func TestZipedEditsTheWordAnArchiveIs(t *testing.T) {
 		}
 		return names, stored, z.Comment
 	}
-	seed := time.Now().UnixNano()
+	seed := planted.Seed(t)
 	r := rand.New(rand.NewSource(seed))
 	var b bytes.Buffer
 	w := zip.NewWriter(&b)

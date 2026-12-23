@@ -9,7 +9,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
-	"time"
+
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // urls (examples/net/urls.oro) IS RFC 3986's RESOLUTION: random references of a fresh seed, made of the RFC's own pieces (dots, a
@@ -29,7 +30,7 @@ func TestUrlsIsRFC3986sResolution(t *testing.T) {
 		_ = c.Run()
 		return strings.ReplaceAll(out.String(), "\r\n", "\n"), said.String(), c.ProcessState.ExitCode()
 	}
-	seed := time.Now().UnixNano()
+	seed := planted.Seed(t)
 	r := rand.New(rand.NewSource(seed))
 	pick := func(xs ...string) string { return xs[r.Intn(len(xs))] }
 	seg := func() string { return pick("a", "b", ".", "..", "g;x", "%41", "") }
@@ -80,7 +81,7 @@ func TestLcCountsLines(t *testing.T) {
 	if err := run("../../targets", "../../examples/io/lc.oro", "go", exe, "../../lib", false, false, ""); err != nil {
 		t.Fatal(err)
 	}
-	seed := time.Now().UnixNano()
+	seed := planted.Seed(t)
 	r := rand.New(rand.NewSource(seed))
 	var args []string
 	var want strings.Builder

@@ -11,6 +11,8 @@ import (
 	"testing"
 	"text/tabwriter"
 	"time"
+
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // byhour (examples/lines/byhour.oro) IS A FOLD INTO A COMMUTATIVE MONOID: random logs of a fresh seed, in three zones, with lines of no time and a last one of no end, against the same made here; and the laws that make it one: the files in any order, and their lines in any order, give one answer.
@@ -28,7 +30,7 @@ func TestByhourIsAFoldOfItsLines(t *testing.T) {
 		_ = c.Run()
 		return out.String(), said.String(), c.ProcessState.ExitCode()
 	}
-	seed := time.Now().UnixNano()
+	seed := planted.Seed(t)
 	r := rand.New(rand.NewSource(seed))
 	zones := []*time.Location{time.UTC, time.FixedZone("a", 3600), time.FixedZone("b", -5*3600-1800)}
 	log := func() (lines []string) {

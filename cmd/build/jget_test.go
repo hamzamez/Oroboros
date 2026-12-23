@@ -10,7 +10,8 @@ import (
 	"strconv"
 	"strings"
 	"testing"
-	"time"
+
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // jget (examples/json/jget.oro) CHOOSES WHERE THE STEPS ARE THE PATH'S: random documents of a fresh seed, keys repeated and steps of every kind among them, against the same choice made on a tree built here; each value the file's own text, so a number of forty digits and an
@@ -35,7 +36,7 @@ func TestJgetChoosesByItsPath(t *testing.T) {
 		kids []*node
 		open byte // '{', '[' or 0
 	}
-	seed := time.Now().UnixNano()
+	seed := planted.Seed(t)
 	r := rand.New(rand.NewSource(seed))
 	names := []string{"a", "b", "0", "1", "*", "é", "a b", ""}
 	var make func(d int) *node

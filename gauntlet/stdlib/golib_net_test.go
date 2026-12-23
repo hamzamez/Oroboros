@@ -109,7 +109,7 @@ func init() {
 	for _, t := range strings.Fields("Bool Byte Float64 Int16 Int32 Int64 String Time") {
 		n["go/database/sql/Null"+t+".get"] = "its two fields as an Option, the value where Valid says it is one"
 	}
-	n["go/database/sql/Null.get"] = "its two fields as an Option, over a type parameter: the survey generates no generic function"
+	n["go/database/sql/Null"] = "its two fields as an Option, over a type parameter: the survey generates no generic function"
 	exempting(n, "a function over a list of Go's `any`, which the survey does not generate", "go/database/sql/DB", "Exec ExecContext Query QueryContext QueryRow QueryRowContext")
 	exempting(n, "a function over a list of Go's `any`, which the survey does not generate", "go/database/sql/Tx", "Exec ExecContext Query QueryContext QueryRow QueryRowContext")
 	exempting(n, "a function over a list of Go's `any`, which the survey does not generate", "go/database/sql/Stmt", "Exec ExecContext Query QueryContext QueryRow QueryRowContext")

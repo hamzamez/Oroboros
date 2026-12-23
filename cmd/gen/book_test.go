@@ -53,7 +53,7 @@ func TestTheUnitIsNoInteger(t *testing.T) {
 	if err := bookCase(t, unit); err != nil {
 		t.Fatalf("a () result yielding (): %v", err)
 	}
-	if err := bookCase(t, oneArm); err == nil || !strings.Contains(err.Error(), "the unit ()") {
+	if err := bookCase(t, oneArm); err == nil || !strings.Contains(err.Error(), "one arm of a choice gives Int and another ()") {
 		t.Errorf("if c { 1 } as an Int: %v; want the unit refused as an Int", err)
 	}
 	if err := bookCase(t, value); err == nil || !strings.Contains(err.Error(), "() is required") {

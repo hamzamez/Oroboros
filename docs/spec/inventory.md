@@ -35,11 +35,11 @@ is dispatched on: the token classes, and **comments**, which are gap rather than
 ([comments.md](comments.md), [ADR 0024](../decisions/0024-comments-are-erased.md), j.md §1.2). It is
 tested by `core/comment_test.go` and the J reader's tests.
 
-**Result: 211 words of the core**, and j.md §1.4's keywords.
+**Result: 212 words of the core**, and j.md §1.4's keywords.
 
 | status | count |
 |---|---:|
-| `specified` — a spec states it | 181 |
+| `specified` — a spec states it | 182 |
 | `recorded` — only research, a result document or code comments | 24 |
 | `reserved` — refused, and specified as owed | 1 |
 | `refused` — an old spelling, refused naming the new one | 11 |
@@ -114,6 +114,7 @@ text), D's output, and the module loader's dispatch.
 | `tuple` | specified — `(fn (k) (k a b …))`, the tuple type, and a binding's left-hand side; J's `(a, b)`, `()` the unit, typed `prod()` | [data.md](data.md) §3.6, [binding.md §5](binding.md) |
 | `else` | specified — a clause word of `loop`, which `match` was sugar for; J's arm `else -> e` (`when`, its other, went with the old notation's last reader, the facts layer, 2026-12-10) | [match.md](match.md) |
 | `×` | specified — the product of sets, TLA+'s, n-ary in a chain and a component when parenthesized (ADR 0065) | [j.md](j.md) |
+| `_` | specified — the name that binds nothing: a parameter, a pattern's or a rule's index whose value is not asked | [j.md](j.md) |
 | `case` | specified — the same word in J; expanded in `Load` | [sums.md](sums.md) |
 | `try` | specified — the exception monad's bind, J's `try p = e { body }`, `(try (ok x) e body)`; expands to `case` in `Load`, on a variant marked `success` | [errors.md](errors.md) |
 | `expect` | specified — total, J's `expect p = e else why`, `(expect (ok x) e why body)`: continues on the marked success and crashes with `why` on every other constructor, through `abandon`; expands to `case` in `Load` | [errors.md](errors.md) §8 |

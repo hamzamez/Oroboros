@@ -13,7 +13,7 @@ import (
 // are refused. A case over a host's Option met it, its 'none first. As a statement, a choice's value is discarded and either order stands.
 func TestTheUnitIsDisjointWhicheverArmIsFirst(t *testing.T) {
 	planted.Beside(t)
-	const want = "one arm of a choice gives the unit () and another a value: 1 = {()} is disjoint from every other set"
+	const want = "no set holds both"
 	choice := func(arms string) string {
 		return "use go/os as gos\n\nfn f(n ∈ Int) () {\n    " + arms + "\n}\n\nexport fn main() { f(len(gos.Args())) }\n"
 	}
@@ -31,8 +31,8 @@ func TestTheUnitIsDisjointWhicheverArmIsFirst(t *testing.T) {
 	if !planted.Due(t) {
 		return
 	}
-	eval.PlantUnitFirstJoined = true
-	defer func() { eval.PlantUnitFirstJoined = false }()
+	eval.PlantUnitFirstJoined, eval.PlantTwoKindsTogether = true, true // the relation of two sets, asked first since 2026-12-23, refuses it too
+	defer func() { eval.PlantUnitFirstJoined, eval.PlantTwoKindsTogether = false, false }()
 	if _, err := buildOnly(t, choice("if n > 0 { () } else { n + 1 }"), "go"); err != nil {
 		t.Errorf("with no arm's shape asked, the unit first is refused: %v; the test cannot see the fault", err)
 	}

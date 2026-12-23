@@ -9,6 +9,7 @@ import (
 	"io"
 	"io/fs"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -19,7 +20,22 @@ import (
 // THE DECLARATIONS OF encoding/gob that changed.oro does not call, each called and its answer Go's. The register is a process's, so Go's side says of an unregistered type what gob does
 // before this test registers it: no other test of the package registers a time.
 func TestGobIsGos(t *testing.T) {
-	got := golibEncoding(t, "testdata/golib-data/gob.oro")("")
+	side := os.Getenv("ORO_GOB_SIDE")
+	if side == "" {
+		// GO'S SIDE RUNS ALONE: gob numbers the types of a process as it meets them, and the numbers are written, so beside another test's gob they were others
+		side = filepath.Join(t.TempDir(), "go.txt")
+		c := exec.Command(os.Args[0], "-test.run=^TestGobIsGos$")
+		c.Env = append(os.Environ(), "ORO_GOB_SIDE="+side)
+		if out, err := c.CombinedOutput(); err != nil {
+			t.Fatalf("Go's side: %v\n%s", err, out)
+		}
+		want, err := os.ReadFile(side)
+		if err != nil {
+			t.Fatal(err)
+		}
+		sameLines(t, golibEncoding(t, "testdata/golib-data/gob.oro")(""), string(want))
+		return
+	}
 	var o strings.Builder
 	said := func(e error) {
 		if e == nil {
@@ -78,7 +94,9 @@ func TestGobIsGos(t *testing.T) {
 		t.Fatal(err)
 	}
 	fmt.Fprintln(&o, len(g))
-	sameLines(t, got, o.String())
+	if err := os.WriteFile(side, []byte(o.String()), 0o644); err != nil {
+		t.Fatal(err)
+	}
 }
 
 // examples/os/changed.oro SAYS THE DIFFERENCE OF TWO WALKS, and what it keeps is a gob another Go program reads.

@@ -12,7 +12,7 @@ import (
 	"github.com/hamzamez/oroboros/planted"
 )
 
-// EVERY REFUSAL OF A PROGRAM (eval/others.go, others-2026-12-23): each line with a `// NO` is refused, saying what follows it, and no other line is: what reads something refused is silent.
+// EVERY REFUSAL OF A PROGRAM (eval/others.go, others-2026-12-23): each line with a `// refused:` is refused, saying what follows it, and no other line is: what reads something refused is silent.
 func TestEveryRefusalOfAProgram(t *testing.T) {
 	planted.Beside(t)
 	refusals := func(src, target string) []string {
@@ -33,7 +33,7 @@ func TestEveryRefusalOfAProgram(t *testing.T) {
 		left := append([]string(nil), got...)
 		bad := ""
 		for i, l := range strings.Split(src, "\n") {
-			_, want, marked := strings.Cut(l, "// NO ")
+			_, want, marked := strings.Cut(l, "// refused: ")
 			if !marked {
 				continue
 			}
@@ -93,20 +93,20 @@ const manyFaults = `use io
 
 fn half(n ∈ 0..1000) (r ∈ 0..500) { n / 2 }
 
-fn wrong(n ∈ 0..9) (r ∈ 0..9) { n + 1 } // NO the body does not establish
+fn wrong(n ∈ 0..9) (r ∈ 0..9) { n + 1 } // refused: the body does not establish
 
 export fn main() {
     t = array { 3, 4, 5 };
-    a = t[7]; // NO is an indexing, and its index is outside it
+    a = t[7]; // refused: is an indexing, and its index is outside it
     io.print_int(a);
     io.print_int(a + 1);
-    b = half("x"); // NO a string literal is String
+    b = half("x"); // refused: a string literal is String
     io.print_int(half(b));
     var c := 0;
-    c := t[9]; // NO is an indexing, and its index is outside it
+    c := t[9]; // refused: is an indexing, and its index is outside it
     io.print_int(c);
     io.print_int(wrong(3));
-    io.print_int(half(2000)); // NO half's parameter n is declared in 0..1000
+    io.print_int(half(2000)); // refused: half's parameter n is declared in 0..1000
     io.print_int(half(20))
 }
 `
@@ -121,14 +121,14 @@ export fn main() {
     var s := 0;
     loop i = 0 {
         i < 20 -> {
-            b[i] := i; // NO is a store
+            b[i] := i; // refused: is a store
             again(i + 1)
         };
         else -> ()
     };
     loop i = 0 {
         i < 10 -> {
-            s := s + root(i); // NO root's parameter n is
+            s := s + root(i); // refused: root's parameter n is
             again(i + 1)
         };
         else -> ()
@@ -145,20 +145,20 @@ fn small(n ∈ 0..9) (Int) { n }
 export fn f(k ∈ 0..5, a ∈ Array(0..9)) (Int) {
     t = array { 1, 2, 3 };
     if k == 2 {
-        t[8] // NO is an indexing
+        t[8] // refused: is an indexing
     } else {
-        small("a") // NO a string literal is String
+        small("a") // refused: a string literal is String
     }
 }
 
 export fn g(a ∈ Array(0..9)) (Int) {
     t = array { 1, 2, 3 };
     s = loop i = 0, s = 0 {
-        i < len(a) && a[i] == 2 -> again(i + 1, t[5]); // NO is an indexing
-        i < len(a) -> { x = t[6]; again(i + 1, x) }; // NO is an indexing
+        i < len(a) && a[i] == 2 -> again(i + 1, t[5]); // refused: is an indexing
+        i < len(a) -> { x = t[6]; again(i + 1, x) }; // refused: is an indexing
         else -> s
     };
-    if s > t[4] { 1 } else { 2 } // NO is an indexing
+    if s > t[4] { 1 } else { 2 } // refused: is an indexing
 }
 
 export fn main() { io.print_int(1) }
@@ -168,8 +168,8 @@ export fn main() { io.print_int(1) }
 const aProofMissing = `use io
 
 export fn f(a ∈ 0..100, b ∈ 0..100) (r ∈ 0..100) where a + b <= 100 {
-    io.print_int(root(a)); // NO root's parameter n is
-    small(a, b); // NO small is not bound
+    io.print_int(root(a)); // refused: root's parameter n is
+    small(a, b); // refused: small is not bound
     root(a * b + 1);
     a + b
 }
@@ -195,10 +195,10 @@ export fn main() {
 const faultsOfNames = `use io
 
 export fn main() {
-    a = frob(3); // NO frob is not bound
+    a = frob(3); // refused: frob is not bound
     io.print_int(a);
-    io.print_int(grob); // NO grob is not bound
+    io.print_int(grob); // refused: grob is not bound
     t = array { 1, 2 };
-    io.print_int(t[2]) // NO is an indexing
+    io.print_int(t[2]) // refused: is an indexing
 }
 `

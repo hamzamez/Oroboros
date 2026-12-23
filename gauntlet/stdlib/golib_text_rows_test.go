@@ -119,13 +119,36 @@ func init() {
 	}
 }
 
+// goTypeOf is a parameter's type in Go: a function's from its claim, its parameters' and its answers'.
+func goTypeOf(tg *emit.Target, a string) string {
+	q, isFunc := strings.CutPrefix(a, emit.CallbackPrefix)
+	if !isFunc {
+		return strings.ReplaceAll(tg.HostType(strings.Replace(a, "buffer ", "array ", 1)), "\n", "")
+	}
+	c := tg.Callbacks[q]
+	all := func(sets []string) string {
+		var ts []string
+		for _, s := range sets {
+			g := goTypeOf(tg, s)
+			if strings.HasPrefix(g, "/*") && !strings.ContainsAny(s, "/. ") { // a name of the target's own module, which a claim says bare
+				if g = goTypeOf(tg, "go."+s); strings.HasPrefix(g, "/*") {
+					g = s // int32: one of Go's own sizes, said as Go does
+				}
+			}
+			ts = append(ts, g)
+		}
+		return strings.Join(ts, ", ")
+	}
+	return "func(" + all(c.Types) + ") (" + all(emit.AnswerSets(c.Result)) + ")"
+}
+
 // goFuncOf is a Go function whose body is the declaration's template at parameters of the header's types, its results assigned at the header's types. An integer's
 // result is received in the host's own type, as the printer receives it, so what is asked of it is that it is an integer.
 func goFuncOf(tg *emit.Target, name string, p emit.Prim) string {
 	var holes []any
 	var ps []string
 	for i, a := range p.Args {
-		ps = append(ps, fmt.Sprintf("a%d %s", i, strings.ReplaceAll(tg.HostType(strings.Replace(a, "buffer ", "array ", 1)), "\n", "")))
+		ps = append(ps, fmt.Sprintf("a%d %s", i, goTypeOf(tg, a)))
 		holes = append(holes, fmt.Sprintf("a%d", i))
 	}
 	form := p.Form

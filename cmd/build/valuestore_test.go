@@ -1,10 +1,13 @@
 package build
 
 import (
+	"os"
 	"os/exec"
+	"path/filepath"
 	"strings"
 	"testing"
 
+	"github.com/hamzamez/oroboros/cmd/gen"
 	"github.com/hamzamez/oroboros/eval"
 	"github.com/hamzamez/oroboros/ir"
 	"github.com/hamzamez/oroboros/planted"
@@ -67,8 +70,13 @@ func TestAStoreIntoAValueIsIntoItsCopy(t *testing.T) {
 		plant       *bool
 		target, say string
 	}{{&eval.PlantValueStored, "go", "read here as they were before a store"}, {&ir.PlantWidthBeforeCopies, "windows", "W11"}} {
+		// asked of an entry point's text, which the host may call again: its tables are given back, where a program's own are left to its end
+		p := filepath.Join(t.TempDir(), "p.oro")
+		if err := os.WriteFile(p, []byte(valueStoreSrc), 0o644); err != nil {
+			t.Fatal(err)
+		}
 		*c.plant = true
-		_, err := runOnMayFail(t, valueStoreSrc, c.target)
+		err := gen.Run(gen.Options{Targets: "../../targets", Path: "../../lib", Src: p, Target: c.target, Name: "p", Package: "gauntlet", Out: p + ".out"})
 		*c.plant = false
 		if err == nil || !strings.Contains(err.Error(), c.say) {
 			t.Errorf("planted on %s: want %q, got %v", c.target, c.say, err)

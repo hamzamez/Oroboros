@@ -82,6 +82,10 @@ func sameValue(a, b reflect.Value, path string) string {
 		if !a.IsNil() {
 			return sameValue(a.Elem(), b.Elem(), path)
 		}
+	case reflect.Func:
+		if !a.IsNil() || !b.IsNil() { // no instance holds one (Every)
+			return path + ": a function"
+		}
 	default:
 		return path + ": a kind the comparison does not read, " + a.Kind().String()
 	}
@@ -103,11 +107,12 @@ func TestAnInstanceReadBackIsTheOneBuilt(t *testing.T) {
 	// last and remembers neither: a function's last analysis, kept while a compile chooses its representations (lastfacts.go)
 	// tag and carries neither: whose loops' invariants they are, and whether a decision asks them, while the same compile goes on (heads.go)
 	// saidNew neither: what a header says is new, `r ↦ _`, read by the represent an instance is stored after; nor spared, a refusal's question (ended.go)
+	// Every neither: what is given each refusal of a refused program, a function of the compile and no part of one of the IR
 	// Unjoined neither: the words of a refusal, and a function that has them is refused before anything is stored (hostjoin.go)
 	// copies neither: the definitions' bodies staged in a program's function, which the decision reads while the compile goes on, and an instance is made of terms (copies.go)
 	// bodies neither: what its last analysis found of its loops, for the next one of the same compile (carried.go)
-	if n := reflect.TypeOf(Func{}).NumField(); n != 39 {
-		t.Errorf("Func has %d fields where the store was written for 39: store the new one (store.go) or say why not", n)
+	if n := reflect.TypeOf(Func{}).NumField(); n != 40 {
+		t.Errorf("Func has %d fields where the store was written for 40: store the new one (store.go) or say why not", n)
 	}
 	tg, err := emit.LoadTargetLayers("windows", []string{"../targets"}, []string{"../lib"})
 	if err != nil {

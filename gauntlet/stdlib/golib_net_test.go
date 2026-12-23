@@ -429,7 +429,7 @@ func TestEveryTemplateOfTheNetworksFilesCompiles(t *testing.T) {
 	dir, args, n, left := t.TempDir(), []string{"vet", "-unusedresult=false", "-copylocks=false", "-lostcancel=false"}, 0, []string{}
 	reImported := regexp.MustCompile(`\b([a-z]{2,})\.[A-Z]`)
 	paths := map[string]string{"netip": "net/netip", "url": "net/url", "driver": "database/sql/driver", "sql": "database/sql", "fs": "io/fs", "debug": "runtime/debug",
-		"metrics": "runtime/metrics", "pprof": "runtime/pprof", "trace": "runtime/trace", "coverage": "runtime/coverage", "atomic": "sync/atomic", "tls": "crypto/tls",
+		"metrics": "runtime/metrics", "pprof": "runtime/pprof", "trace": "runtime/trace", "coverage": "runtime/coverage", "http": "net/http", "atomic": "sync/atomic", "tls": "crypto/tls",
 		"smtp": "net/smtp", "textproto": "net/textproto", "mail": "net/mail", "rpc": "net/rpc", "jsonrpc": "net/rpc/jsonrpc"}
 	planted := ""
 	write := func(at int, src string) string {

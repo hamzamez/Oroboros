@@ -78,8 +78,8 @@ func TestAVariantInAVariantCrossesAsItsParts(t *testing.T) {
 // TestAnEntrysAnswerIsItsHeaders: several values where a header declares one, and a choice of two kinds, in the program's words.
 func TestAnEntrysAnswerIsItsHeaders(t *testing.T) {
 	for _, c := range []struct{ body, want string }{
-		{"if n > 3 { 'some(n) } else { 'none }", "its header says it answers Int, and its body gives an Option"},
-		{"(n, 2)", "its header says it answers Int, and its body gives (Int, Int)"},
+		{"if n > 3 { 'some(n) } else { 'none }", "f: its answer: the argument is a value of Option, a variant, but Int is required here"},
+		{"(n, 2)", "f: its answer: (Int, Int) is a tuple, but Int is required here"},
 		{"if n > 3 { 1 } else { (1, 2) }", "one arm of a choice gives Int and another (Int, Int): no set holds both"},
 		{"if n > 3 { 'some(1) } else { n }", "one arm of a choice gives an Option and another Int: no set holds both"},
 	} {

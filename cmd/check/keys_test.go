@@ -502,6 +502,7 @@ func TestEveryCommentReadIsADirective(t *testing.T) {
 		{`cmd/build/gosrc_test.go: "//"`, "Go's comments, which a program of go/scanner's is given"},
 		{`cmd/build/gosrc_test.go: "// +build a`, "Go's build lines, which a program of go/build/constraint's is given"},
 		{`cmd/build/gosrc_test.go: "//go:build "`, "Go's build lines, which a program of go/build/constraint's is given"},
+		{`cmd/build/others_test.go: "// refused: "`, "the marks of the programs the test itself holds"},
 		{`gauntlet/stdlib/golib_net_test.go: "// %s`, "Go the test writes"},
 		{`cmd/check/keys.go: "//[ \\t]*(?:`, "the directive's own pattern"},
 		{`gauntlet/stdlib/coverage.go: "//deprecated"`, "Go's API files, read for deprecations"},

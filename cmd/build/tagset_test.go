@@ -19,6 +19,10 @@ import (
 func TestAVariantsTagIsNoOthers(t *testing.T) {
 	const v = "use io\nset V = 'y ∪ 'x(Int)\n"
 	const clash = "two variants are two sets"
+	// said where the two are named, by the relation of two sets, asked first since 2026-12-23
+	twoSets := func(err error) bool {
+		return err != nil && (strings.Contains(err.Error(), clash) || strings.Contains(err.Error(), "is a value of V, but Option(Int) is required here") || strings.Contains(err.Error(), "gives a value of V and another an Option: no set holds both"))
+	}
 	loop := func(body string) string {
 		return "export fn main() {\n    loop i = 0 {\n        i < 3 -> {\n            " + body +
 			"\n            again(i + 1)\n        }\n        else -> ()\n    }\n}\n"
@@ -44,13 +48,13 @@ func TestAVariantsTagIsNoOthers(t *testing.T) {
 	}
 	for _, c := range cases {
 		for _, target := range []string{"go", "js", "java"} {
-			if _, err := buildAndRunNoExec(t, c.src, target); err == nil || !strings.Contains(err.Error(), clash) {
+			if _, err := buildAndRunNoExec(t, c.src, target); !twoSets(err) {
 				t.Errorf("%s: %s: want the two variants refused, got %v", target, c.name, err)
 			}
 		}
 		win := strings.NewReplacer("use io", "use win/print", "io.", "print.").Replace(c.src)
 		for _, target := range []string{"windows", "windows32"} {
-			if _, err := buildAndRunNoExec(t, win, target); err == nil || !strings.Contains(err.Error(), clash) {
+			if _, err := buildAndRunNoExec(t, win, target); !twoSets(err) {
 				t.Errorf("%s: %s: want the two variants refused, got %v", target, c.name, err)
 			}
 		}
@@ -58,7 +62,7 @@ func TestAVariantsTagIsNoOthers(t *testing.T) {
 	// and a declaration's optional argument on Windows, refused as a definition's
 	const hdc = "use win/print\nuse windows/wingdi\nuse windows/windef\nset V = 'y ∪ 'x(windef.HDC)\n" +
 		"export fn main() { print.print_int(if wingdi.GetDeviceCaps('y, 8) > 0 { 1 } else { 0 }) }\n"
-	if _, err := buildAndRunNoExec(t, hdc, "windows"); err == nil || !strings.Contains(err.Error(), clash) {
+	if _, err := buildAndRunNoExec(t, hdc, "windows"); !twoSets(err) {
 		t.Errorf("an optional argument: want the two variants refused, got %v", err)
 	}
 	// THE CONTROLS, each its own constructors
@@ -80,13 +84,13 @@ func TestAVariantsTagIsNoOthers(t *testing.T) {
 	}
 	// A HEADER THAT DECLARES ANOTHER VARIANT is false whoever reads the value
 	falseHeader := v + strings.Replace(pickV, "(V)", "(Option(Int))", 1) + loop("io.print_int(case pick(i) "+own+")")
-	if _, err := buildAndRunNoExec(t, falseHeader, "go"); err == nil || !strings.Contains(err.Error(), "its header declares Option") {
+	if _, err := buildAndRunNoExec(t, falseHeader, "go"); !twoSets(err) {
 		t.Errorf("a header declaring another variant: want it refused, got %v", err)
 	}
 	func() { // the evaluator's faults, each with its witness
 		called := v + "fn get(m ∈ Map(Int, Int), i ∈ Int) (Int) { case m[i] " + own + " }\n" +
 			"export fn main() { var m := map(4); m[1] := 3; io.print_int(get(m, 1)) }\n"
-		if _, err := buildAndRunNoExec(t, called, "go"); err == nil || !strings.Contains(err.Error(), clash) {
+		if _, err := buildAndRunNoExec(t, called, "go"); !twoSets(err) {
 			t.Errorf("a called map parameter's read: want the two variants refused, got %v", err)
 		}
 		for _, f := range []struct {
@@ -100,9 +104,9 @@ func TestAVariantsTagIsNoOthers(t *testing.T) {
 			{"a result's tag unclaimed", &eval.PlantResultTagUnclaimed, falseHeader, "7 1 2"},
 			{"a sort refusal left to the calls", &eval.PlantUnknownsSortLeft, falseHeader, "7 1 2"},
 		} {
-			*f.on = true
+			*f.on, eval.PlantTwoKindsTogether = true, true // which refuses each too
 			out, err := runOn(t, f.src, "go")
-			*f.on = false
+			*f.on, eval.PlantTwoKindsTogether = false, false
 			if err != nil || out != f.want {
 				t.Errorf("%s: printed %q, %v; want %s, the fault seen", f.name, out, err, f.want)
 			}

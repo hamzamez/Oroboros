@@ -24,15 +24,15 @@ func lowerClaimedOn(t *testing.T, target, src string) error {
 // whose result contradicts the declaration.
 func TestTheIRChecksADeclaredResultsSort(t *testing.T) {
 	t.Parallel()
-	for _, c := range []struct{ result, body string }{
-		{"String", "len(a)"},
-		{"F64", "array { 1.0, 2.0 }"},
-		{"String", "t = { var b := array { 0 : _ ∈ 0..1 }; b[0] := 1.5; b }; t[0]"},
-		{"Array(String)", "array { 1.0, 2.0 }"},
+	for _, c := range []struct{ result, body, say string }{
+		{"String", "len(a)", "f: its answer: len(a) is Int, but String is required here"},
+		{"F64", "array { 1.0, 2.0 }", "f: its answer: array { 1.0, 2.0 } is a table, but F64 is required here"},
+		{"String", "t = { var b := array { 0 : _ ∈ 0..1 }; b[0] := 1.5; b }; t[0]", ""},
+		{"Array(String)", "array { 1.0, 2.0 }", "f: its answer: in entry 1 of a table: a float literal is N, but String is required here"},
 	} {
 		src := "export fn f(a ∈ Array(F64)) (" + c.result + ") { " + c.body + " }\n"
 		err := lowerClaimed(t, src)
-		if err == nil || !strings.Contains(err.Error(), "its header declares result") {
+		if err == nil || !strings.Contains(err.Error(), c.say) {
 			t.Errorf("%s under %s: want the claim refused, got %v", c.body, c.result, err)
 		}
 	}

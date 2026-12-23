@@ -150,6 +150,8 @@ tag, §11.8 its pattern and §11.10 its slots at the edge; §12.8 a record in a 
 with the Go that copies none; §16.5 a map in one. §12.10 lost "a variant cannot carry a record", and §14.11's rectangles in tables
 are a choice now and no longer a debt. A constructor of several arguments, `'say(n, "a")`, and another module's `pub` set are built
 and not taught: their decision (ADR 0271) is proposed, and waits for hamza.
+After it (L202) seven quoted refusals became more exact: a table refused for an element says which entry (§14.9, §15.3), and a
+refusal decided inside a `case` says the line of the `case` or of its arm (chapter 22's four, §25.6's one).
 
 **The findings below name chapters and sections by the numbers of 2026-11-23**; the result
 documents and the ADRs keep the numbers of their day. Nothing specified and not built gets a
@@ -1773,13 +1775,17 @@ Rereading every chapter against the compiler of 2026-12-15 (`5dea4490`) found th
      Line 5 is `fn area(s) {`; the read `p[0]` is on line 8. The refusal is right (no header says `s` is a `Shape`, so the value is
      held to nothing until it is read), and names neither `p` nor `'rect`. With `s ∈ Shape` in the header the message is the good
      one, *area's `s'rect`: an integer literal is Int, but Int × Int is required here*, at line 14, and the chapter writes the
-     header. Open. (`repro/finding-352/`.)
+     header. (`repro/finding-352/`.) **Fixed** (2026-12-23, L202): such a refusal says the line of the arm or of the `case`
+     it is decided in; six quoted refusals in chapters 22 and 25 moved to their own lines with it.
 353. **A table of the wrong elements in a tag is refused without its entry** (2026-12-23, §14.9): with
      `set Reply = 'body(Array(0..255)) ∪ …` and `fn size(r ∈ Reply)`, the value `'body(array { 72, 305, 33 })` is refused *size's
      parameter `r'body` is in Array(0..255), and is given a value outside it*: neither 305 nor its place is said. A string in the
      same table is told better, *in entry 1 of a table: a string literal is String, but 0..255 is required here*, and so is a
      number out of range in a record in a tag, *`s'rect`.height is declared in 0..1000, and a call passes 4000*. The chapter quotes
-     it as it is. Open. (`repro/finding-353/`.)
+     it as it is. (`repro/finding-353/`.) **Fixed** (2026-12-23, L202): *… and is given a value outside it: entry 2 is 305*.
+     Looking at it found a wrong answer the book had not met: a table that is a part of a record or of a pair was never asked
+     for its set, so `record { b : array { 72, 305, 33 }, k : 1 }` given where `b ∈ Array(0..255)` compiled and answered 305.
+     It is refused now, with the entry. No chapter showed one accepted.
 
 A chapter is also allowed to teach something that is not about this language. Chapter 3's last
 section is Church encodings, because the compiler's own vector type turns out to be one; chapter

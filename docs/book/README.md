@@ -137,6 +137,9 @@ as a function of the logic, where it taught `spec`, and says how each is told by
 for a cell, where a buffer had `linear`, and says what a table's place lent may be used for; §23.6 says a function given to a host may be
 kept unless the declaration says it comes back, `ensure f' ↦ _`, where it taught `kept`; chapters 3, 16, 22, 24 and 25 name the new
 words. A reader of the earlier chapters 15, 20 and 23 reads those three sections again.
+The same day a refusal decided after staging began to say its line (L199), `clamp, line 1: the body does not establish …` where it
+said `clamp: …`: 146 quoted refusals in 23 chapters gained it and nothing else of them changed. Chapter 0's fourth step and §2's
+reading of a refusal say that it opens with where it is; §15.6 writes a lent table handed back `(dst' ∈ S)`, with no mode.
 
 **The findings below name chapters and sections by the numbers of 2026-11-23**; the result
 documents and the ADRs keep the numbers of their day. Nothing specified and not built gets a
@@ -1717,17 +1720,29 @@ Rereading every chapter against the compiler of 2026-12-15 (`5dea4490`) found th
      `ensure x' == x` where the host says so, or `linear`* (`eval/kinds.go`), where the word is `inout` and writing `linear` is itself
      refused; a target's result that *names no `linear` parameter's storage* and *a segment is of a `linear` table*
      (`core/jreadtarget.go`, `emit/target.go`); and *a spec* in `core/jreadtarget.go`'s message for a header's formula. The chapter
-     says beside the quote that the word is the older spelling. Open.
+     said beside the quote that the word was the older spelling. **Fixed** (2026-12-23, L199): each says `inout`, or nothing, and
+     the chapter's sentence is gone.
 347. **A claim that is a function of the logic in `Bool` is refused by the arity of something else** (2026-12-23, chapter 20):
      `fn even(n ∈ Nat) (Bool) { if n == 0 { true } else { !even(n - 1) } }` under `fn two(n ∈ Nat) () ensure even(2 * n) { … }`, used
      as `two(3)`, is refused *two's condition is not decided: even is a function of 0, given 1*. The same `even` in `assert even(0)`
      gets the reason: *even calls itself and is in Bool: such a function's values are integers … one of another sort is not built*.
-     The first should say the second. (`repro/finding-347/bool-in-ensure.oro` and `bool-in-assert.oro`.) Open.
+     The first should say the second. (`repro/finding-347/bool-in-ensure.oro` and `bool-in-assert.oro`.) **Fixed** (2026-12-23,
+     L199): a refused function's equation was left half read, and it is forgotten now; both say the reason.
 348. **A buffer handed back needs the mode on its result, and without it the refusal is of a length** (2026-12-23, §15.6):
      `export fn squares(dst ∈ Array(0..10000) inout) (dst' ∈ Array(0..10000) inout)` is accepted, and with the result written
      `(dst' ∈ Array(0..10000))` it is refused *squares's result in Array(0..10000) is not decided: len of ()*. ADR 0268 says a result
      has no mode. A question: is the mode on a primed result meant to stay, and if so the refusal should ask for it.
-     (`repro/finding-348/handback-no-mode.oro`.) Open.
+     (`repro/finding-348/handback-no-mode.oro`.) **Fixed** (2026-12-23, L199): the prime says it, `(dst' ∈ Array(0..10000))` is the
+     form, and `inout` written there is refused, *a result takes no mode*. §15.6 says so.
+349. **TinyRetroPad was refused, and for a reason that was not the reason** (2026-12-23, found checking its tutorial): `oro build
+     -target=windows trp.oro`, built by the compiler of 2026-12-21, was refused by main's (a2ab52e3): *the body of menus.context_menu
+     is a computation, not a value, so unfolding it would repeat its effects*. Renaming or deleting that table moved the refusal to
+     the next one. Two faults (L199's answer). A definition called twice is proven once, and its copies had lost what a host
+     promises of every element, so the save dialog's promise that a path holds a zero was gone and the save was refused. And a
+     refused windows build is compiled again, where every constant table of pairs was taken for a computation, so the message was of
+     that and not of the refusal. **Fixed** (2026-12-23, `next` 85dec8c6): the editor builds unchanged. The small program of the
+     repro is still refused, truly: its window procedure counts in a `var` with no bound.
+     (`repro/finding-349/`; the sure repro is TinyRetroPad itself, d109f2b.)
 
 A chapter is also allowed to teach something that is not about this language. Chapter 3's last
 section is Church encodings, because the compiler's own vector type turns out to be one; chapter

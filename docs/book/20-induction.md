@@ -115,7 +115,7 @@ export fn main() (Int) { 0 }
 
 <!-- gen go docs/book/code/induction/no-step.oro -->
 ```
-oro: climb: the body does not establish its `ensure`, a(0) <= a(n)
+oro: climb, line 4: the body does not establish its `ensure`, a(0) <= a(n)
 ```
 
 A theorem is proven whether or not anything uses it, so a program with a false or unproven one does not
@@ -153,7 +153,7 @@ fn square(n ∈ Nat) () ensure odds(n) == n * n + 1 {
 
 <!-- gen go docs/book/code/induction/no-up.oro -->
 ```
-oro: square: square uses itself where n does not fall: n + 1 < n is false, so this is no induction (ADR 0230)
+oro: square, line 4: square uses itself where n does not fall: n + 1 < n is false, so this is no induction (ADR 0230)
 ```
 
 The third mistake is the famous one. *All horses are the same colour.* One horse has the colour of
@@ -180,7 +180,7 @@ export fn main() (Int) { 0 }
 
 <!-- gen go docs/book/code/induction/no-horses.oro -->
 ```
-oro: same: the body does not establish its `ensure`, ∀ i ∈ lo..lo + n - 1 : t(i) == t(lo)
+oro: same, line 8: the body does not establish its `ensure`, ∀ i ∈ lo..lo + n - 1 : t(i) == t(lo)
 ```
 
 Both uses are allowed, since n falls. The case of one horse is right. The step from 99 horses to 100
@@ -334,7 +334,7 @@ export fn f(n ∈ 0..9) (Int) {
 
 <!-- gen go docs/book/code/induction/no-outside.oro -->
 ```
-oro: f: an `assert` does not follow at its point: times(0, 0) == 0
+oro: f, line 5: an `assert` does not follow at its point: times(0, 0) == 0
 ```
 
 The first assertion holds. The second asks how often 0 can be taken from 0, and the header said that
@@ -382,7 +382,7 @@ Chapter 14 said the commonest mistake in a loop is being off by one. Start this 
 
 <!-- gen go docs/book/code/induction/no-skip.oro -->
 ```
-oro: main: a loop's invariant does not hold on entry: 1 <= len(t) && 0 == sum(t, 1)
+oro: main, line 6: a loop's invariant does not hold on entry: 1 <= len(t) && 0 == sum(t, 1)
 ```
 
 This is a different kind of refusal from chapter 14's. Every index in that loop is inside the table.
@@ -408,7 +408,7 @@ export fn average(t ∈ Array(0..100)) (r ∈ Int) where 1 <= len(t) && len(t) <
 
 <!-- gen go docs/book/code/induction/no-average.oro -->
 ```
-oro: average: the body does not establish its `ensure`, r <= 100
+oro: average, line 8: the body does not establish its `ensure`, r <= 100
 ```
 
 It cannot, and the reason is an induction: a sum of n marks is at most 100·n, since it was so for n − 1 of
@@ -450,7 +450,7 @@ export fn f(t ∈ Array(0..1000)) (Int) {
 
 <!-- gen go docs/book/code/induction/no-premise.oro -->
 ```
-oro: f: bounded's parameter t is in Array(0..100), which is not proven here
+oro: f, line 8: bounded's parameter t is in Array(0..100), which is not proven here
   false at: len(t) = 1
 ```
 
@@ -543,7 +543,7 @@ export fn area(a ∈ 0..1000, b ∈ 0..1000) (Int) where a <= b {
 
 <!-- gen go docs/book/code/induction/no-squares.oro -->
 ```
-oro: area: an `assert` does not follow at its point: a * a <= b * b
+oro: area, line 2: an `assert` does not follow at its point: a * a <= b * b
   known: 0 <= a, a <= 1000, 0 <= b, b <= 1000, a <= b
   false at: a = 1, b = 2
   run at a = 1, b = 2: it holds there: what the compiler knows does not decide it
@@ -634,7 +634,7 @@ export fn main() { io.print_int(power(3, 100)) }
 
 <!-- gen go docs/book/code/induction/no-fast.oro -->
 ```
-oro: main: a loop's invariant does not hold at every iteration: it is not kept by every `again`, 0 <= k && r * pow(b, k) == pow(x, n)
+oro: main, line 6: a loop's invariant does not hold at every iteration: it is not kept by every `again`, 0 <= k && r * pow(b, k) == pow(x, n)
   known: 2 < b, 0 < r, 0 < k, k <= 100
 ```
 
@@ -712,7 +712,7 @@ and the impostor does not keep the count:
 
 <!-- gen go docs/book/code/induction/no-lost.oro -->
 ```
-oro: firsts: the body does not establish its `ensure`, len(r) == len(t) && (∀ x ∈ `Int` : sort.count(r, len(r), x) == sort.count(t, len(t), x))
+oro: firsts, line 6: the body does not establish its `ensure`, len(r) == len(t) && (∀ x ∈ `Int` : sort.count(r, len(r), x) == sort.count(t, len(t), x))
 ```
 
 `sort.by` does. Its header is the whole of what a sort is, and it has been proven once, for every table
@@ -743,7 +743,7 @@ export fn main() {
 
 <!-- gen go docs/book/code/induction/no-order.oro -->
 ```
-oro: main: sort.by's `where` is false at a call: sort.by requires ∀ u ∈ elems(t) : ∀ v ∈ elems(t) : c(u, v) == 0 - c(v, u), which does not hold
+oro: main, line 5: sort.by's `where` is false at a call: sort.by requires ∀ u ∈ elems(t) : ∀ v ∈ elems(t) : c(u, v) == 0 - c(v, u), which does not hold
 ```
 
 `u - v + 1` says that 503 comes after itself. Given such a comparison, sorts in other languages
@@ -774,7 +774,7 @@ export fn lowest(t ∈ Array(0..1000)) (Int) where len(t) >= 1 {
 
 <!-- gen go docs/book/code/induction/no-unsorted.oro -->
 ```
-oro: lowest: least requires ∀ i ∈ 0..len(a) - 1 : ∀ j ∈ 0..len(a) - 1 : i <= j ⇒ a(i) <= a(j), which does not follow here
+oro: lowest, line 11: least requires ∀ i ∈ 0..len(a) - 1 : ∀ j ∈ 0..len(a) - 1 : i <= j ⇒ a(i) <= a(j), which does not follow here
   known: 0 < len(t)
   false at: len(t) = 2
 ```

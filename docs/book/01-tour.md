@@ -13,7 +13,7 @@ what the compiler made of it.
 **Everything printed below is real.** Each source is a file in [code/tour/](code/tour/); each
 emitted function, each refusal and each program's output is what the compiler gave, and
 `go run docs/book/check.go docs/book/01-tour.md` re-runs all of it and compares. A line `…` stands
-for lines left out. Checked 2026-12-20.
+for lines left out. Checked 2026-12-23.
 
 Only what is **decided and built** is here. What is specified and not built is named once, at the
 chapter's end, so that nothing in between is a promise.
@@ -294,7 +294,7 @@ export fn clamp(n ∈ 0..1000) (0..255) { n }
 
 <!-- gen go docs/book/code/tour/no-clamp.oro -->
 ```
-oro: clamp: the body does not establish 0 <= result && result <= 255; its result is [0, 1000]
+oro: clamp, line 1: the body does not establish 0 <= result && result <= 255; its result is [0, 1000]
 ```
 
 In Go, `uint8(n)` would compile and truncate. Here the header said the result is a byte, the body
@@ -382,7 +382,7 @@ export fn main() {
 
 <!-- gen go docs/book/code/tour/no-mid.oro -->
 ```
-oro: main: an `assert` is false: 2 * m == lo + hi
+oro: main, line 5: an `assert` is false: 2 * m == lo + hi
 ```
 
 The claim is false when `lo + hi` is odd, and the compiler found the call where it is. What is
@@ -501,7 +501,7 @@ export fn square64(n ∈ Int) (-2^63..2^63-1) { n * n }
 
 <!-- gen go docs/book/code/tour/no-word.oro -->
 ```
-oro: square64: the body does not establish -9223372036854775808 <= result && result <= 9223372036854775807; its result is [0, +inf]
+oro: square64, line 1: the body does not establish -9223372036854775808 <= result && result <= 9223372036854775807; its result is [0, +inf]
 ```
 
 The header claimed a result inside the word, and for most `n` the square is not. That is where an
@@ -587,7 +587,7 @@ so a host there can call `square` with one. Windows' callers are C programs, and
 
 <!-- gen windows docs/book/code/tour/square.oro -->
 ```
-oro: square: its parameter n ∈ Int is any integer, and an entry point of target windows takes no integer above its word: its callers are C's, and C has none (K(ℕ*) is this program's own). Bound it, `where n <= …`, or give it a range inside the word
+oro: square, line 3: its parameter n ∈ Int is any integer, and an entry point of target windows takes no integer above its word: its callers are C's, and C has none (K(ℕ*) is this program's own). Bound it, `where n <= …`, or give it a range inside the word
 ```
 
 The program itself runs on Windows, since `main` takes nothing; it is the exported `square` that
@@ -731,7 +731,7 @@ export fn double(n) { n * 2 }
 
 <!-- gen go docs/book/code/tour/no-set.oro -->
 ```
-oro: double: its parameter n states no set: a compiled entry point is called from outside the program, which cannot see what is asked of it (ADR 0206)
+oro: double, line 1: its parameter n states no set: a compiled entry point is called from outside the program, which cannot see what is asked of it (ADR 0206)
 ```
 
 Running a definition at each call writes its body down once per call. For a small one that is
@@ -1126,7 +1126,7 @@ export fn third(t ∈ Array(Int)) (Int) { t[2] }
 
 <!-- gen go docs/book/code/tour/no-index.oro -->
 ```
-oro: third: t[2] is an indexing, and 2 < len(t) does not follow
+oro: third, line 1: t[2] is an indexing, and 2 < len(t) does not follow
   false at: len(t) = 0
 ```
 
@@ -1768,7 +1768,7 @@ export fn main() {
 <!-- gen go docs/book/code/tour/trap.oro -->
 ```
 oro: main: 1 of 2 integer operation(s) cannot be proven to stay inside the word of target go, [-9223372036854775808, 9223372036854775807] and [0, 18446744073709551615]
-  * [9, +inf] in p * p
+  * [9, +inf] in p * p, line 6
 ```
 
 ```bash

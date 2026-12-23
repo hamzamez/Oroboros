@@ -16,7 +16,7 @@ C, leans on it.
 > **Memory a host gives you is yours only where its declaration says so.**
 
 Every block below is checked: `go run docs/book/check.go docs/book/24-memory.md` re-runs it.
-Checked 2026-12-22.
+Checked 2026-12-23.
 
 ---
 
@@ -316,7 +316,7 @@ export fn main() {
 
 <!-- gen go docs/book/code/memory/no-shift.oro -->
 ```
-oro: main: copy is lent two parts of one buffer, b[2:6] and b[0:4], and a call owns what it is lent separately, so they must be apart: 6 <= 0 or 4 <= 2, which is false
+oro: main, line 10: copy is lent two parts of one buffer, b[2:6] and b[0:4], and a call owns what it is lent separately, so they must be apart: 6 <= 0 or 4 <= 2, which is false
 ```
 
 **A call owns what it is lent separately.** Inside `copy`, a store into `d` must not change what
@@ -837,7 +837,7 @@ export fn same(t ∈ Array(0..9)) (r ∈ Array(0..9)) ensure r ↦ _ { t }
 
 <!-- gen go docs/book/code/memory/no-mine.oro -->
 ```
-oro: same: the body does not establish its `ensure`, r ↦ _: it may be a part of what the function is given (ADR 0261)
+oro: same, line 1: the body does not establish its `ensure`, r ↦ _: it may be a part of what the function is given (ADR 0261)
 ```
 
 The function answers the table it was given, which is not new at all. This is `lie` of the last
@@ -903,7 +903,7 @@ export fn main() {
 
 <!-- gen go docs/book/code/memory/no-keep.oro -->
 ```
-oro: line: the body does not establish its `ensure`, r ↦ _: it may be a part of what `go/bufio/Scanner`.Bytes answers, a window into the host's memory. Answer a copy (ADR 0261)
+oro: line, line 9: the body does not establish its `ensure`, r ↦ _: it may be a part of what `go/bufio/Scanner`.Bytes answers, a window into the host's memory. Answer a copy (ADR 0261)
 ```
 
 Look at *where* that was refused: in `line`, at its header. Without the claim the same program is

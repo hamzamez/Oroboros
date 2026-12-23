@@ -18,7 +18,7 @@ The examples are in [code/choice/](code/choice/). Those about the *shape* of a c
 about. Those that compare real integers are compiled for Go, and their headers say which integers
 they take: `score ∈ 0..100` reads *score is one of 0 to 100*, and `p ∈ Bool` reads *p is true or
 false*. Chapter 7 is about that notation; here it is only a label.
-`go run docs/book/check.go docs/book/05-choice.md` re-runs every block. Checked 2026-12-20.
+`go run docs/book/check.go docs/book/05-choice.md` re-runs every block. Checked 2026-12-23.
 
 ---
 
@@ -536,7 +536,7 @@ export fn unsafe(a ∈ 0..100, b ∈ 0..100) (Bool) { a / b > 2 && b != 0 }
 
 <!-- gen go docs/book/code/choice/no-guard.oro -->
 ```
-oro: unsafe: `/` requires b != 0, which does not follow here
+oro: unsafe, line 1: `/` requires b != 0, which does not follow here
   known: 0 <= b, b <= 100
   false at: b = 0
   run at a = 0, b = 0: false there

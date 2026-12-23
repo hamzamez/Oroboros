@@ -25,7 +25,7 @@ in the history of programming languages (its inventor's words), why these are ca
 and sums, and what a compiler can check for you once it knows all the cases.
 
 The examples are in [code/data/](code/data/). `go run docs/book/check.go docs/book/11-data.md`
-re-runs every block. Checked 2026-12-20.
+re-runs every block. Checked 2026-12-23.
 
 ---
 
@@ -165,7 +165,7 @@ export fn divmod(a ∈ 0..1000, b ∈ 1..1000) (q ∈ 0..10, r ∈ 0..999) {
 
 <!-- gen go docs/book/code/data/no-named.oro -->
 ```
-oro: divmod: the body does not establish that component 1 of its result is in 0..10; it is [0, 1000]
+oro: divmod, line 2: the body does not establish that component 1 of its result is in 0..10; it is [0, 1000]
 ```
 
 `1000 / 1` is 1000, which is not at most 10.
@@ -531,7 +531,7 @@ export fn after(reading ∈ Int) (0..100) { room('level(reading)) }
 
 <!-- gen go docs/book/code/data/no-tank.oro -->
 ```
-oro: after: the body does not establish 0 <= result && result <= 100; its result is [-inf, +inf]
+oro: after, line 4: the body does not establish 0 <= result && result <= 100; its result is [-inf, +inf]
 ```
 
 The declaration said a level is any integer, so `100 - l` is any integer too, and the result's
@@ -595,7 +595,7 @@ export fn after(reading ∈ Int) (0..100) { room('level(reading)) }
 
 <!-- gen go docs/book/code/data/no-reading.oro -->
 ```
-oro: after: room's parameter `t'level` is in 0..100, which is not proven here
+oro: after, line 5: room's parameter `t'level` is in 0..100, which is not proven here
 ```
 
 The sensor may say anything, so the program has to look before it believes. Test the reading, and
@@ -820,7 +820,7 @@ export fn name(n ∈ 0..1000) (Int) {
 
 <!-- gen go docs/book/code/data/no-cover.oro -->
 ```
-oro: name: a case is not proven exhaustive: what its other arms leave is not inside its last arm: n % 7 = 5 does not follow
+oro: name, line 1: a case is not proven exhaustive: what its other arms leave is not inside its last arm: n % 7 = 5 does not follow
   known: 0 <= n, n <= 1000
   false at: n = 6
   run at n = 6: false there
@@ -897,7 +897,7 @@ export fn code(verb ∈ String) (0..3) {
 
 <!-- gen go docs/book/code/data/no-verb.oro -->
 ```
-oro: code: a case is not proven exhaustive: what its other arms leave is not inside its last arm: verb = "put" does not follow
+oro: code, line 1: a case is not proven exhaustive: what its other arms leave is not inside its last arm: verb = "put" does not follow
 ```
 
 The last arm must take everything that is left: `_`, a name, or `else`.
@@ -982,7 +982,7 @@ export fn sign(n ∈ -9..9) (Int) {
 
 <!-- gen go docs/book/code/data/no-guard-cover.oro -->
 ```
-oro: sign: a case is not proven exhaustive: what its other arms leave is not inside its last arm: n < 0 does not follow
+oro: sign, line 1: a case is not proven exhaustive: what its other arms leave is not inside its last arm: n < 0 does not follow
   known: 0 <= n + 9, n <= 0
   false at: n = 0
   run at n = 0: false there
@@ -1100,7 +1100,7 @@ export fn six(n ∈ 0..1000) (0..5) {
 
 <!-- gen go docs/book/code/data/no-crt.oro -->
 ```
-oro: six: a case is not proven exhaustive: what its other arms leave is not inside its last arm: (n % 2 = 1 && n % 3 = 2) does not follow
+oro: six, line 1: a case is not proven exhaustive: what its other arms leave is not inside its last arm: (n % 2 = 1 && n % 3 = 2) does not follow
   known: 0 <= n, n <= 1000
   false at: n = 2
   run at n = 2: false there

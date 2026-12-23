@@ -9,7 +9,7 @@ Like the tour that follows, this chapter is a map, not a brick. It uses words th
 explain (a *range*, a *claim*, *staging*), and each is named here only so you can recognize it
 when the compiler prints it. Every block below is checked: `go run docs/book/check.go
 docs/book/00-compiling.md` re-runs it. The exceptions are the shell commands and the code written
-for other languages in §0.5, which were run by hand on 2026-11-23. Checked 2026-12-20.
+for other languages in §0.5, which were run by hand on 2026-11-23. Checked 2026-12-23.
 
 ---
 
@@ -296,8 +296,11 @@ export fn grow(n ∈ 0..100) (0..150) { n * 2 }
 
 <!-- gen go docs/book/code/compile/no-claim.oro -->
 ```
-oro: grow: the body does not establish 0 <= result && result <= 150; its result is [0, 200]
+oro: grow, line 1: the body does not establish 0 <= result && result <= 150; its result is [0, 200]
 ```
+
+A refusal opens with where it is: the function, and the line of the program it is about. Here
+that is the line of what the body answers.
 
 **5. Deciding.** Each integer operation is proven to stay inside the machine word, or held as an
 integer of any size, and each loop is proven to end where it can be. `(int 0 200)` above is that

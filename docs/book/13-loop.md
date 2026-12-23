@@ -27,7 +27,7 @@ Along the way: the oldest algorithm still in use, why a loop is a function that 
 understand that no mathematician can prove ends.
 
 The examples are in [code/loop/](code/loop/). `go run docs/book/check.go docs/book/13-loop.md`
-re-runs every block. Checked 2026-12-20.
+re-runs every block. Checked 2026-12-23.
 
 ---
 
@@ -701,7 +701,7 @@ export fn sum_to(n ∈ Int) (-2^63..2^63-1) {
 
 <!-- gen go docs/book/code/loop/no-bound.oro -->
 ```
-oro: sum-to: the body does not establish -9223372036854775808 <= result && result <= 9223372036854775807; its result is [0, +inf]
+oro: sum-to, line 2: the body does not establish -9223372036854775808 <= result && result <= 9223372036854775807; its result is [0, +inf]
 ```
 
 With `n` any integer the loop may go round any number of times, so `i` and `s` may grow
@@ -777,7 +777,7 @@ export fn fact(n ∈ 0..21) (-2^63..2^63-1) {
 
 <!-- gen go docs/book/code/loop/no-fact.oro -->
 ```
-oro: fact: the body does not establish -9223372036854775808 <= result && result <= 9223372036854775807; its result is [1, 51090942171709440000]
+oro: fact, line 2: the body does not establish -9223372036854775808 <= result && result <= 9223372036854775807; its result is [1, 51090942171709440000]
 ```
 
 21 factorial is 51090942171709440000, past Go's word, and the refusal names it. The compiler

@@ -29,7 +29,7 @@ has two names for one thing, a way of finding primes that is twenty-two centurie
 what a compiler really does with your variables.
 
 The examples are in [code/state/](code/state/). `go run docs/book/check.go
-docs/book/15-state.md` re-runs every block. Checked 2026-12-20.
+docs/book/15-state.md` re-runs every block. Checked 2026-12-23.
 
 ---
 
@@ -645,7 +645,7 @@ export fn seven(n ∈ 1..100) (Int) {
 
 <!-- gen go docs/book/code/state/no-past.oro -->
 ```
-oro: seven: b[n] := … is a store, defined only on its table's domain, and n < len(b) is false here
+oro: seven, line 4: b[n] := … is a store, defined only on its table's domain, and n < len(b) is false here
 ```
 
 "A store, defined only on its table's domain": a table is a function on its positions, and
@@ -680,7 +680,7 @@ export fn main() {
 
 <!-- gen go docs/book/code/state/no-digits.oro -->
 ```
-oro: main: h[`…`] is an indexing, and `…` < len(h) does not follow
+oro: main, line 7: h[`…`] is an indexing, and `…` < len(h) does not follow
   known: 0 <= i, i <= 11
   false at: i = 11
 ```
@@ -743,7 +743,7 @@ export fn main() {
 
 <!-- gen go docs/book/code/state/no-digit-call.oro -->
 ```
-oro: main: histogram's parameter t is in Array(0..9), and is given a value outside it
+oro: main, line 12: histogram's parameter t is in Array(0..9), and is given a value outside it
 ```
 
 The claim is checked whether or not `histogram` would ever reach the 10: a set in a header is a
@@ -1372,7 +1372,7 @@ export fn f(k ∈ 0..4) (Int) {
 
 <!-- gen go docs/book/code/state/no-part.oro -->
 ```
-oro: f: first_two requires len(b) >= 2, which does not follow here
+oro: f, line 8: first_two requires len(b) >= 2, which does not follow here
   known: 0 <= k, k <= 4
   false at: k = 3
   run at k = 3: false there
@@ -1560,7 +1560,7 @@ primed:
 
 <!-- file docs/book/code/state/handback.oro -->
 ```oro
-export fn squares(dst ∈ Array(0..10000) inout) (dst' ∈ Array(0..10000) inout) where len(dst) <= 100 {
+export fn squares(dst ∈ Array(0..10000) inout) (dst' ∈ Array(0..10000)) where len(dst) <= 100 {
     loop i = 0 {
         i < len(dst) -> { dst[i] := i * i; again(i + 1) }
         else -> ()
@@ -1584,7 +1584,8 @@ func StateSquares(v0 []uint16) []uint16 {
 }
 ```
 
-`dst'` is read "dst after": the same buffer, handed back written. Go receives its own slice and
+`dst'` is read "dst after": the same buffer, handed back written. The result takes no mode: the
+prime already says it is the buffer that was lent, and `inout` written there is refused. Go receives its own slice and
 gets it back, written in place, with no copy. (`uint16`: every element is proven at most 10000,
 so Go stores two bytes each.) Inside a program the handing back goes without saying, as `sort`
 showed; at an export the caller is a host, and the header is what it reads.

@@ -25,7 +25,7 @@ wrong, an IBM memorandum from 1953, the one web request that, it was shown in 20
 and the program a map was invented for, counting words.
 
 The examples are in [code/state/](code/state/), with chapter 15's. `go run docs/book/check.go
-docs/book/16-maps.md` re-runs every block. Checked 2026-12-20.
+docs/book/16-maps.md` re-runs every block. Checked 2026-12-23.
 
 ---
 
@@ -290,7 +290,7 @@ export fn main() {
 
 <!-- gen go docs/book/code/state/no-full.oro -->
 ```
-oro: main: a map's capacity requires len(m) < 2, which does not follow
+oro: main, line 5: a map's capacity requires len(m) < 2, which does not follow
 ```
 
 Before each
@@ -355,7 +355,7 @@ export fn distinct(t ∈ Array(0..10^6)) (Int) where len(t) <= 17 {
 
 <!-- gen go docs/book/code/state/no-distinct.oro -->
 ```
-oro: distinct: a map's capacity requires len(m) < 16, which does not follow
+oro: distinct, line 5: a map's capacity requires len(m) < 16, which does not follow
   known: 0 <= i, i <= 16, i < len(t), len(t) <= 17
   false at: i = 16, len(t) = 17
 ```

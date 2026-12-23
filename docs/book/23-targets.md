@@ -28,7 +28,7 @@ implementations, what happens when a declaration lies, and where the "word" of c
 and the `[]byte` of chapter 14 were actually decided.
 
 The examples are in [code/hosts/](code/hosts/). `go run docs/book/check.go
-docs/book/23-targets.md` re-runs every block. Checked 2026-12-22.
+docs/book/23-targets.md` re-runs every block. Checked 2026-12-23.
 
 ---
 
@@ -531,10 +531,10 @@ export fn first() (0..255) {
 
 <!-- gen go docs/book/code/hosts/no-silent.oro -->
 ```
-oro: first, line 5: argument 1 of silent.fill is a table the call may write: it is not pure, and its declaration does not say it is left as it was (ADR 0191). A table is immutable, and every other name of it would see the write: declare it `ensure x' == x` where the host says so, or `linear`; or give it a buffer, or a copy
+oro: first, line 5: argument 1 of silent.fill is a table the call may write: it is not pure, and its declaration does not say it is left as it was (ADR 0191). A table is immutable, and every other name of it would see the write: declare it `ensure x' == x` where the host says so, or lend it, `inout`; or give it a buffer, or a copy
 ```
 
-(`linear`, in the message, is an older spelling of `inout`.) `b'` is `b` after the call, so
+`b'` is `b` after the call, so
 `ensure b' == b` says the call leaves it as it was. Go's `io.Writer`
 promises that in words ("Write must not modify the slice data, even temporarily"), and its
 declaration says it once, for every type the targets declare to be a writer. A function declared
@@ -730,7 +730,7 @@ export fn main() (Bool) {
 
 <!-- gen browser docs/book/code/hosts/no-seen.oro -->
 ```
-oro: main: an `assert` does not follow at its point: before == after
+oro: main, line 8: an `assert` does not follow at its point: before == after
 ```
 
 So a fact learned by asking an object is good until the object is next touched, and no longer.
@@ -952,7 +952,7 @@ export fn ones(t ∈ Array(Int)) (Int) {
 
 <!-- gen browser docs/book/code/hosts/no-histogram-any.oro -->
 ```
-oro: ones: h[x] is an indexing, and 0 <= x does not follow
+oro: ones, line 5: h[x] is an indexing, and 0 <= x does not follow
   false at: x = -1
 ```
 

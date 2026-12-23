@@ -24,7 +24,7 @@ solving inequalities that is two hundred years old, a sorting method that was wr
 thirteen years, and a way to find out what the compiler knows.
 
 The examples are in [code/claims/](code/claims/). `go run docs/book/check.go
-docs/book/18-claims.md` re-runs every block. Checked 2026-12-22.
+docs/book/18-claims.md` re-runs every block. Checked 2026-12-23.
 
 ---
 
@@ -142,7 +142,7 @@ export fn top(n ∈ 0..9) (Int) { grade(2^63 + n) }
 
 <!-- gen go docs/book/code/claims/no-word.oro -->
 ```
-oro: top: grade's parameter v is in -2^63..2^63-1, and is given a value outside it
+oro: top, line 3: grade's parameter v is in -2^63..2^63-1, and is given a value outside it
 ```
 
 ---
@@ -320,7 +320,7 @@ export fn gap(a ∈ 0..100, b ∈ 0..100) (0..100) {
 
 <!-- gen go docs/book/code/claims/no-gap-fact.oro -->
 ```
-oro: gap: the claim d ∈ 0..100 is not proven: (b - a >= 0 && b - a <= 100) does not follow
+oro: gap, line 2: the claim d ∈ 0..100 is not proven: (b - a >= 0 && b - a <= 100) does not follow
   known: 0 <= a, a <= 100, 0 <= b, b <= 100
   false at: a = 1, b = 0
   run at a = 1, b = 0: false there
@@ -373,7 +373,7 @@ export fn share(n ∈ 0..10) (Int) { 100 / (n * n - 2) }
 
 <!-- gen go docs/book/code/claims/no-root.oro -->
 ```
-oro: share: `/` requires n * n - 2 != 0, which does not follow here
+oro: share, line 1: `/` requires n * n - 2 != 0, which does not follow here
   known: 0 <= n, n <= 10
   false at: n = 1
   run at n = 1: it holds there: what the compiler knows does not decide it
@@ -447,7 +447,7 @@ export fn chain(i ∈ Int, n ∈ Int, t ∈ Array(Int)) (Int) where 0 <= i && i 
 
 <!-- gen go docs/book/code/claims/no-chain.oro -->
 ```
-oro: chain: t[i] is an indexing, and i < len(t) does not follow
+oro: chain, line 2: t[i] is an indexing, and i < len(t) does not follow
   known: 0 <= i, i <= n, n <= len(t), 0 <= n
   false at: i = 0, len(t) = 0, n = 0
 ```
@@ -493,7 +493,7 @@ export fn combine(x ∈ 0..100, y ∈ 0..100, t ∈ Array(Int)) (Int) where x + 
 
 <!-- gen go docs/book/code/claims/no-combine.oro -->
 ```
-oro: combine: t[2 * x] is an indexing, and 2 * x < len(t) does not follow
+oro: combine, line 2: t[2 * x] is an indexing, and 2 * x < len(t) does not follow
   known: 0 < len(t), 0 <= x, x <= 100, x + y < len(t), 0 <= y, y <= 100
   false at: len(t) = 2, x = 1, y = 0
 ```
@@ -505,7 +505,7 @@ export fn strict(a ∈ 0..100, b ∈ 0..100) (Int) where a <= b { 1000 / (b - a)
 
 <!-- gen go docs/book/code/claims/no-strict.oro -->
 ```
-oro: strict: `/` requires b - a != 0, which does not follow here
+oro: strict, line 1: `/` requires b - a != 0, which does not follow here
   known: 0 <= a, a <= 100, 0 <= b, b <= 100, a <= b
   false at: a = 0, b = 0
   run at a = 0, b = 0: false there
@@ -586,7 +586,7 @@ export fn third(t ∈ Array(Int)) (Int) where len(t) >= 2 { at(t, 2) }
 
 <!-- gen go docs/book/code/claims/no-third.oro -->
 ```
-oro: third: at requires 2 <= len(t) - 1, which does not follow here
+oro: third, line 3: at requires 2 <= len(t) - 1, which does not follow here
   known: 1 < len(t)
   false at: len(t) = 2
 ```
@@ -659,7 +659,7 @@ export fn walk(board ∈ Array(0..9), turns ∈ 0..100) (Int) where len(board) =
 
 <!-- gen go docs/book/code/claims/no-saved.oro -->
 ```
-oro: walk: board[s + saved] is an indexing, and s + saved < len(board) does not follow
+oro: walk, line 4: board[s + saved] is an indexing, and s + saved < len(board) does not follow
   known: 0 <= s, s <= 20100, 0 <= saved, saved <= 200, 201 == len(board)
   false at: len(board) = 201, s = 201, saved = 0
 ```
@@ -845,7 +845,7 @@ export fn total(n ∈ 0..100, m ∈ 0..100) (Int) {
 
 <!-- gen go docs/book/code/claims/no-lemma.oro -->
 ```
-oro: total: the claim s ∈ 0..150 is not proven: (n + m >= 0 && n + m <= 150) does not follow
+oro: total, line 2: the claim s ∈ 0..150 is not proven: (n + m >= 0 && n + m <= 150) does not follow
   known: 0 <= n, n <= 100, 0 <= m, m <= 100
   false at: m = 51, n = 100
   run at n = 100, m = 51: false there
@@ -874,7 +874,7 @@ export fn pick(t ∈ Array(Int), lo ∈ Int, hi ∈ Int, i ∈ Int) (Int) where 
 
 <!-- gen go docs/book/code/claims/no-between.oro -->
 ```
-oro: pick: the claim k ∈ lo..hi - 1 is not proven
+oro: pick, line 2: the claim k ∈ lo..hi - 1 is not proven
   known: 0 <= lo, lo <= hi, hi <= len(t), 0 <= hi
   false at: i = -1, lo = 0, hi = 0, len(t) = 0
 ```
@@ -894,7 +894,7 @@ export fn f(n ∈ 0..100) (Int) {
 
 <!-- gen go docs/book/code/claims/no-idle.oro -->
 ```
-oro: f: the claim k ∈ 0..5 is not proven: (n >= 0 && n <= 5) does not follow
+oro: f, line 2: the claim k ∈ 0..5 is not proven: (n >= 0 && n <= 5) does not follow
   known: 0 <= n, n <= 100
   false at: n = 6
   run at n = 6: false there

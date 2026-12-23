@@ -34,7 +34,7 @@ what it means for a function to obey a law, the theorem that says where every su
 must stop, and what all of this costs when the program runs, which is nothing.
 
 The examples are in [code/claims/](code/claims/), with chapter 18's. `go run docs/book/check.go
-docs/book/19-proofs.md` re-runs every block. Checked 2026-12-22.
+docs/book/19-proofs.md` re-runs every block. Checked 2026-12-23.
 
 ---
 
@@ -109,7 +109,7 @@ export fn main() {
 
 <!-- build go docs/book/code/claims/no-split.oro -->
 ```
-oro: split: the body does not establish its `ensure`, a <= b && a + b == n
+oro: split, line 4: the body does not establish its `ensure`, a <= b && a + b == n
 ```
 
 The two came in the wrong order, and the claim says so: with `a` the rest and `b` the half, `a <= b` would be
@@ -165,7 +165,7 @@ export fn main() { io.print_int(if leap(2024) { 1 } else { 0 }) }
 
 <!-- gen go docs/book/code/claims/no-leap.oro -->
 ```
-oro: leap: the body does not establish its `ensure`, r ⇔ (∃ k ∈ `Int` : y == 4 * k) && !(∃ k ∈ `Int` : y == 200 * k) || (∃ k ∈ `Int` : y == 400 * k)
+oro: leap, line 6: the body does not establish its `ensure`, r ⇔ (∃ k ∈ `Int` : y == 4 * k) && !(∃ k ∈ `Int` : y == 200 * k) || (∃ k ∈ `Int` : y == 400 * k)
 ```
 
 The year that shows the mistake is 1900: 100 divides it and 200 does not, so the body says "not a
@@ -231,7 +231,7 @@ export fn main() {
 
 <!-- gen go docs/book/code/claims/no-assert.oro -->
 ```
-oro: main: an `assert` does not follow at its point: 2 * m == lo + hi
+oro: main, line 5: an `assert` does not follow at its point: 2 * m == lo + hi
   known: 0 <= k, k <= 3
   false at: k = 1
 ```
@@ -457,7 +457,7 @@ first position *not* in the part still to search, and `m - 1` has not been looke
 
 <!-- gen go docs/book/code/claims/no-bsearch.oro -->
 ```
-oro: main: a loop's invariant does not hold at every iteration: it is not kept by every `again`, 0 <= lo && lo <= hi && hi <= len(a) && (∀ k ∈ 0..lo - 1 : a(k) < t) && (∀ k ∈ hi..len(a) - 1 : t < a(k))
+oro: main, line 7: a loop's invariant does not hold at every iteration: it is not kept by every `again`, 0 <= lo && lo <= hi && hi <= len(a) && (∀ k ∈ 0..lo - 1 : a(k) < t) && (∀ k ∈ hi..len(a) - 1 : t < a(k))
   known: 0 <= lo, lo <= 0, lo < hi, 0 < hi, hi <= 6
 ```
 
@@ -513,7 +513,7 @@ export fn main() {
 
 <!-- gen go docs/book/code/claims/no-pmax.oro -->
 ```
-oro: main: a loop's invariant does not hold at every iteration: it is not kept by every `again`, ∀ j ∈ 0..i - 1 : m(j) >= t(j)
+oro: main, line 9: a loop's invariant does not hold at every iteration: it is not kept by every `again`, ∀ j ∈ 0..i - 1 : m(j) >= t(j)
   known: 0 < i, i <= 4
   false at: i = 2
 ```
@@ -584,7 +584,7 @@ export fn main() { io.print_int(last_zero(array { 3, 1, 0 })) }
 
 <!-- gen go docs/book/code/claims/no-zero.oro -->
 ```
-oro: main: an `assert` is false: ∃ i ∈ 0..len(a) - 2 : a(i) == 0
+oro: main, line 4: an `assert` is false: ∃ i ∈ 0..len(a) - 2 : a(i) == 0
 ```
 
 Over the whole table, the last position is the range's end, and there the `where` gives the 0:
@@ -635,7 +635,7 @@ export fn main() {
 
 <!-- build go docs/book/code/claims/no-fill.oro -->
 ```
-oro: fill: the body does not establish its `ensure`, ∀ i ∈ 0..len(b) - 1 : `b'`(i) == v
+oro: fill, line 4: the body does not establish its `ensure`, ∀ i ∈ 0..len(b) - 1 : `b'`(i) == v
 ```
 
 The loop begins at 1, so `b[0]` is whatever it was. Begun at 0, the invariant at the loop's end is the claim:
@@ -709,7 +709,7 @@ export fn main() {
 
 <!-- build go docs/book/code/claims/no-packet.oro -->
 ```
-oro: packet: the body does not establish its `ensure`, `b'`(0) == n
+oro: packet, line 14: the body does not establish its `ensure`, `b'`(0) == n
 ```
 
 The refusal is right. `packet` stores the length in `b[0]` and then lends the *whole* buffer to `body`, which
@@ -786,7 +786,7 @@ export fn main() (Int) {
 
 <!-- gen go docs/book/code/claims/no-skip.oro -->
 ```
-oro: rest: the body does not establish its `ensure`, `b'`(0) == b(0)
+oro: rest, line 3: the body does not establish its `ensure`, `b'`(0) == b(0)
 ```
 
 This claim is true. The loop steps over position 0 by a test, and never stores there. But its positions run from 0,
@@ -808,7 +808,7 @@ export fn first(a ∈ 0..1000) (Int) { digits(a, 4)[0] }
 
 <!-- gen go docs/book/code/claims/no-digits.oro -->
 ```
-oro: digits: the body does not establish that its result is in Array(0..9)
+oro: digits, line 1: the body does not establish that its result is in Array(0..9)
 ```
 
 `a / 111` is at most 9, and `b` may be anything up to 1000. The last digit of `b` is one:
@@ -844,7 +844,7 @@ export fn pair(n ∈ 0..1000) (Int) {
 
 <!-- gen go docs/book/code/claims/no-lend.oro -->
 ```
-oro: pair: total's parameter b is in buffer(0..9), which is not proven here
+oro: pair, line 5: total's parameter b is in buffer(0..9), which is not proven here
   known: 0 <= n, n <= 1000
   false at: n = 10
   run at n = 10: false there
@@ -866,7 +866,7 @@ export fn third() (Int) {
 
 <!-- gen go docs/book/code/claims/no-bump.oro -->
 ```
-oro: bump: the body does not establish that what it leaves in the buffer it is lent is in Array(0..9): its elements are [0, 10]
+oro: bump, line 1: the body does not establish that what it leaves in the buffer it is lent is in Array(0..9): its elements are [0, 10]
 ```
 
 A map's set reads the same way, of its values: `Map(Int, 0..9)` is every map whose values are digits.
@@ -901,7 +901,7 @@ export fn main() {
 
 <!-- gen go docs/book/code/claims/no-larger.oro -->
 ```
-oro: larger: the body does not establish its `ensure`, c(r, x) >= 0 && c(r, y) >= 0
+oro: larger, line 6: the body does not establish its `ensure`, c(r, x) >= 0 && c(r, y) >= 0
 ```
 
 The `ensure` is decided once, at the definition, for every function the set holds, so the compiler
@@ -959,7 +959,7 @@ export fn main() {
 
 <!-- gen go docs/book/code/claims/no-larger-call.oro -->
 ```
-oro: main: larger's `where` is false at a call: larger requires ∀ u ∈ `Int` : ∀ v ∈ `Int` : c(u, v) == 0 - c(v, u), which does not hold
+oro: main, line 12: larger's `where` is false at a call: larger requires ∀ u ∈ `Int` : ∀ v ∈ `Int` : c(u, v) == 0 - c(v, u), which does not hold
 ```
 
 The call also owes `pure`: a λ that writes a cell, or prints, is refused there, since its two answers
@@ -996,7 +996,7 @@ export fn main() {
 
 <!-- gen go docs/book/code/claims/no-before3.oro -->
 ```
-oro: before3: the body does not establish its `ensure`, c(a, d) <= 0
+oro: before3, line 9: the body does not establish its `ensure`, c(a, d) <= 0
 ```
 
 The message shows the name unfolded: the set is its law. And the law is not enough, since "a is
@@ -1060,7 +1060,7 @@ export fn main() {
 
 <!-- gen go docs/book/code/claims/no-outside.oro -->
 ```
-oro: before3: the body does not establish its `ensure`, c(a, d) <= 0
+oro: before3, line 8: the body does not establish its `ensure`, c(a, d) <= 0
 ```
 
 With `b ∈ 0..9` it is proven, as `before3` was over `Int`.
@@ -1190,7 +1190,7 @@ export fn product(x ∈ -1000..1000, y ∈ -1000..1000) (0..1000000) { x * y }
 
 <!-- gen go docs/book/code/claims/no-product.oro -->
 ```
-oro: product: the body does not establish 0 <= result && result <= 1000000; its result is [-1000000, 1000000]
+oro: product, line 1: the body does not establish 0 <= result && result <= 1000000; its result is [-1000000, 1000000]
 ```
 
 which is right: `x * y` is −1000000 at x = 1000, y = −1000.
@@ -1238,7 +1238,7 @@ export fn parity(n ∈ -100..100, t ∈ Array(Int)) (Int) where len(t) == 2 { t[
 
 <!-- gen go docs/book/code/claims/no-rem.oro -->
 ```
-oro: parity: t[n % 2] is an indexing, and 0 <= n % 2 does not follow
+oro: parity, line 1: t[n % 2] is an indexing, and 0 <= n % 2 does not follow
   known: 0 <= n + 100, n <= 100
   false at: n = -1
 ```
@@ -1275,7 +1275,7 @@ export fn main() { io.print_int(if ends(array { 1, 2, 3 }) { 1 } else { 0 }) }
 
 <!-- gen go docs/book/code/claims/no-steps.oro -->
 ```
-oro: ends: the body does not establish its `ensure`, r
+oro: ends, line 7: the body does not establish its `ensure`, r
 ```
 
 "Each element at most the next" is a true way to say *sorted*, and from it the first is at most
@@ -1339,7 +1339,7 @@ export fn ones(n ∈ 0..20) (Int) {
 
 <!-- gen go docs/book/code/claims/no-ones.oro -->
 ```
-oro: ones: an `assert` does not follow at its point: k <= n
+oro: ones, line 6: an `assert` does not follow at its point: k <= n
   known: 0 <= n, n <= 20
   false at: n = 0
   run at n = 0: not decided there either
@@ -1385,7 +1385,7 @@ export fn main() {
 
 <!-- gen go docs/book/code/claims/no-small.oro -->
 ```
-oro: main: an `assert` does not follow at its point: ∀ i ∈ 0..len(t) - 1 : t(i) <= 9
+oro: main, line 4: an `assert` does not follow at its point: ∀ i ∈ 0..len(t) - 1 : t(i) <= 9
   known: 2 < 3 * n, 3 * n <= 60
   false at: n = 4
 ```
@@ -1442,7 +1442,7 @@ export fn sum_text(a ∈ go.Word, b ∈ go.Word) (String) { strconv.Itoa(a + b) 
 <!-- gen go docs/book/code/claims/no-add.oro -->
 ```
 oro: sum-text: 1 of 1 integer operation(s) cannot be proven to stay inside the word of target go, [-9223372036854775808, 9223372036854775807] and [0, 18446744073709551615]
-  + [-18446744073709551616, 18446744073709551614] in a + b
+  + [-18446744073709551616, 18446744073709551614] in a + b, line 4
 ```
 
 <!-- gen go docs/book/code/claims/no-add.oro -checked -->
@@ -1491,7 +1491,7 @@ The compiler cannot prove it, and says so:
 
 <!-- gen go examples/table/certified.oro -->
 ```
-oro: solve: the body does not establish its `ensure`, result ∈ Option(set { b ∈ set { b ∈ Array(0..9) : len(b) == 81 } : ∀ n ∈ 0..26 : ∀ d ∈ 1..9 : ∃ k ∈ 0..8 : b(at(n, k)) == d })
+oro: solve, line 56: the body does not establish its `ensure`, result ∈ Option(set { b ∈ set { b ∈ Array(0..9) : len(b) == 81 } : ∀ n ∈ 0..26 : ∀ d ∈ 1..9 : ∃ k ∈ 0..8 : b(at(n, k)) == d })
 ```
 
 Built with `-checked` it runs, and the board is tested once, at the one place where `solve` gives it
@@ -1631,7 +1631,7 @@ export fn next(n ∈ 0..20) (Int) { half(n + 1) }
 
 <!-- gen go docs/book/code/claims/no-multiples.oro -->
 ```
-oro: next: half requires n % 2 == 0, which does not follow here
+oro: next, line 5: half requires n % 2 == 0, which does not follow here
   known: 0 <= n, n <= 20
   false at: n = 0
   run at n = 0: false there
@@ -1653,7 +1653,7 @@ export fn count(d ∈ 0..9) (Int) { case blank(d) { 'some(b) -> b[80]; 'none -> 
 
 <!-- gen go docs/book/code/claims/no-board.oro -->
 ```
-oro: blank: the body does not establish its `ensure`, result ∈ Option(set { b ∈ Array(0..9) : len(b) == 81 })
+oro: blank, line 3: the body does not establish its `ensure`, result ∈ Option(set { b ∈ Array(0..9) : len(b) == 81 })
 ```
 
 With `0..80` it compiles, and then `b[80]` in `count` needs no test: whoever holds a `Board` knows its

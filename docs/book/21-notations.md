@@ -23,7 +23,7 @@ Along the way: why `"C:\new\table.txt"` is not a path, a picture drawn in dots t
 bytes, and JSON's whole grammar in nine lines.
 
 The examples are in [code/notation/](code/notation/). `go run docs/book/check.go
-docs/book/21-notations.md` re-runs every block. Checked 2026-12-20.
+docs/book/21-notations.md` re-runs every block. Checked 2026-12-23.
 
 ---
 
@@ -752,7 +752,7 @@ export fn main() (Int) { 0 }
 
 <!-- gen go docs/book/code/notation/no-grammar.oro -->
 ```
-oro: the notation's text is refused at line 5, column 28, `)`: the text is no grammar: a definition is `rule NAME <- e`, `token NAME <- e` or `skip <- e`
+oro: line 3: the notation's text is refused at line 5, column 28, `)`: the text is no grammar: a definition is `rule NAME <- e`, `token NAME <- e` or `skip <- e`
 ```
 
 And a name spelled two ways:
@@ -771,7 +771,7 @@ export fn main() (Int) { 0 }
 
 <!-- gen go docs/book/code/notation/no-rule.oro -->
 ```
-oro: the notation's text is refused at line 4, column 35, `numbr)*)? "]"`: a name no `rule` or `token` defines
+oro: line 3: the notation's text is refused at line 4, column 35, `numbr)*)? "]"`: a name no `rule` or `token` defines
 ```
 
 Notice that `main` in both programs never mentions `numbers`. A notation's block is read where it

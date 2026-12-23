@@ -14,7 +14,7 @@ one shape of program.
 > **A claim that every step keeps is true for as long as the machine runs.**
 
 Every block below is checked: `go run docs/book/check.go docs/book/22-machines.md` re-runs it.
-Checked 2026-12-20.
+Checked 2026-12-23.
 
 ---
 
@@ -120,7 +120,7 @@ export fn after(h ∈ 1..12) (Int) { next(h) }
 
 <!-- gen go docs/book/code/machines/no-hour.oro -->
 ```
-oro: next: the body does not establish 1 <= result && result <= 12; its result is [2, 13]
+oro: next, line 3: the body does not establish 1 <= result && result <= 12; its result is [2, 13]
 ```
 
 There is no thirteen o'clock. `next` says it takes an `Hour` to an `Hour`, and chapter 18's rule is
@@ -230,7 +230,7 @@ thirteen o'clock:
 
 <!-- gen go docs/book/code/machines/no-pour.oro -->
 ```
-oro: step: the body does not establish that its result is in record { big ∈ 0..5, small ∈ 0..3 }
+oro: step, line 8: the body does not establish that its result is in record { big ∈ 0..5, small ∈ 0..3 }
 ```
 
 This pour empties the small jug into the big one whether or not it fits. With 3 gallons in the
@@ -260,7 +260,7 @@ export fn main() (Int) { pay(record { a : 1000, b : 0 }, 300).b }
 
 <!-- gen go docs/book/code/machines/no-total.oro -->
 ```
-oro: pay: the body does not establish its `ensure`, result.a + result.b == 1000
+oro: pay, line 5: the body does not establish its `ensure`, result.a + result.b == 1000
 ```
 
 The header is chapter 19's, read in a new way. `where s.a + s.b == 1000` is what is true before
@@ -434,7 +434,7 @@ export fn main() (Bool) { step(record { a : 'idle, b : 'idle, locked : false }, 
 
 <!-- gen go docs/book/code/machines/no-lock.oro -->
 ```
-oro: step: the body does not establish its `ensure`, !(result.a == 'critical && result.b == 'critical)
+oro: step, line 14: the body does not establish its `ensure`, !(result.a == 'critical && result.b == 'critical)
 ```
 
 Refused. And yet the machine is right: this lock does keep the two apart. What went wrong is in
@@ -530,7 +530,7 @@ A process that enters without looking at the lock:
 
 <!-- gen go docs/book/code/machines/no-enter.oro -->
 ```
-oro: step: the body does not establish its `ensure`, !(result.a == 'critical && result.b == 'critical) && result.locked == (result.a == 'critical || result.b == 'critical)
+oro: step, line 14: the body does not establish its `ensure`, !(result.a == 'critical && result.b == 'critical) && result.locked == (result.a == 'critical || result.b == 'critical)
 ```
 
 A machine started with someone inside and the lock free:
@@ -542,7 +542,7 @@ export fn main() (Bool) { step(record { a : 'critical, b : 'waiting, locked : fa
 
 <!-- gen go docs/book/code/machines/no-first.oro -->
 ```
-oro: main: step's `where` is false at a call: step requires false == (s.a == 'critical || s.b == 'critical), which does not hold
+oro: main, line 24: step's `where` is false at a call: step requires false == (s.a == 'critical || s.b == 'critical), which does not hold
 ```
 
 The third bug is a process that leaves without freeing the lock. It does not break this
@@ -601,7 +601,7 @@ can be taken with nobody inside, so the `where` is changed to the one that is tr
 
 <!-- gen go docs/book/code/machines/no-release.oro -->
 ```
-oro: somebody: the body does not establish its `ensure`, r
+oro: somebody, line 19: the body does not establish its `ensure`, r
 ```
 
 Both waiting, the lock taken, nobody inside to free it: neither can move, and the claim that
@@ -669,7 +669,7 @@ fn always(pays ∈ Array(0..1000), n ∈ Nat) () where n <= len(pays) ensure 0 <
 
 <!-- gen go docs/book/code/machines/no-always.oro -->
 ```
-oro: always: the body does not establish its `ensure`, 0 <= left(pays, n) && left(pays, n) < 1000
+oro: always, line 10: the body does not establish its `ensure`, 0 <= left(pays, n) && left(pays, n) < 1000
 ```
 
 Before anything is paid, the account holds exactly 1000.
@@ -718,7 +718,7 @@ fn tick(count ∈ 0..10^9 - 2) (t ∈ 0..10^9) ensure shown(t) == next(shown(cou
 
 <!-- gen go docs/book/code/machines/no-ticks.oro -->
 ```
-oro: tick: the body does not establish its `ensure`, shown(t) == next(shown(count))
+oro: tick, line 11: the body does not establish its `ensure`, shown(t) == next(shown(count))
 ```
 
 ### A step that shows nothing
@@ -735,7 +735,7 @@ fn tick(minutes ∈ 0..10^9 - 1) (t ∈ 0..10^9)
 
 <!-- gen go docs/book/code/machines/no-minutes.oro -->
 ```
-oro: tick: the body does not establish its `ensure`, shown(t) == next(shown(minutes))
+oro: tick, line 11: the body does not establish its `ensure`, shown(t) == next(shown(minutes))
 ```
 
 The right statement allows a step of the finer machine to be *no step* of the coarser one:
@@ -788,7 +788,7 @@ fn step(s ∈ Jugs, a ∈ Act) (t ∈ Jugs) where s.big != 4 ensure t.big != 4 {
 
 <!-- gen go docs/book/code/machines/no-never.oro -->
 ```
-oro: step: the body does not establish its `ensure`, result.big != 4
+oro: step, line 7: the body does not establish its `ensure`, result.big != 4
 ```
 
 Refused. But §22.5 taught what that is worth: a refusal says the claim is *not kept*, which is not

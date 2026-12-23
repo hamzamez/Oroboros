@@ -28,7 +28,7 @@ and why, how a machine holds 12.50 without any "floating point", what a `double`
 and why 0.1 is not one.
 
 The examples are in [code/numbers/](code/numbers/). `go run docs/book/check.go
-docs/book/09-numbers.md` re-runs every block. Checked 2026-12-21.
+docs/book/09-numbers.md` re-runs every block. Checked 2026-12-23.
 
 ---
 
@@ -773,7 +773,7 @@ export fn main() {
 
 <!-- build go docs/book/code/numbers/no-fit.oro -->
 ```
-oro: main: round(D(2, 0..1), …)'s value inside its set: not proven (the numerator is [550, 550], its set's ends 0..100) (ADR 0086, numbers.md §3)
+oro: main, line 5: round(D(2, 0..1), …)'s value inside its set: not proven (the numerator is [550, 550], its set's ends 0..100) (ADR 0086, numbers.md §3)
 ```
 
 5.5 is on the grid of hundredths and is not between 0 and 1. This is chapter 7's rule again: a
@@ -1112,7 +1112,7 @@ export fn over(mills ∈ 0..1000) (Bool) {
 
 <!-- gen go docs/book/code/numbers/no-places.oro -->
 ```
-oro: over: twice requires mills * 0.001 ∈ D(2, 0..1000000000) at a, which does not follow
+oro: over, line 6: twice requires mills * 0.001 ∈ D(2, 0..1000000000) at a, which does not follow
   known: 0 <= mills, mills <= 1000
   false at: mills = 1
   run at mills = 1: false there
@@ -1296,7 +1296,7 @@ export fn add(x ∈ F64, y ∈ F64) (F64) {
 
 <!-- gen go docs/book/code/numbers/no-overflow.oro -->
 ```
-oro: add: round(F64, x + y) may overflow F64: its term within ±(2^1024 - 2^970) is not proven (it is in [-Inf, +Inf]); narrow the operands' sets, F64 ∩ [lo, hi] as set { x ∈ F64 : lo <= x && x <= hi }, or bound a loop's trip count (ADR 0086, numbers.md §3, §5)
+oro: add, line 2: round(F64, x + y) may overflow F64: its term within ±(2^1024 - 2^970) is not proven (it is in [-Inf, +Inf]); narrow the operands' sets, F64 ∩ [lo, hi] as set { x ∈ F64 : lo <= x && x <= hi }, or bound a loop's trip count (ADR 0086, numbers.md §3, §5)
 ```
 
 Refused, and for §9.7's reason: a rounding must land in its set. `F64` has a largest element,
@@ -1403,7 +1403,7 @@ export fn half(n ∈ 0..2^60) (F64) {
 
 <!-- gen go docs/book/code/numbers/no-exact.oro -->
 ```
-oro: half: an integer made a double in round(F64, n ÷ 2) must be within ±2^53, where it is one: not proven (it is in [0, 1.152921504606847e+18]) (ADR 0086, numbers.md §3, §5)
+oro: half, line 2: an integer made a double in round(F64, n ÷ 2) must be within ±2^53, where it is one: not proven (it is in [0, 1.152921504606847e+18]) (ADR 0086, numbers.md §3, §5)
 ```
 
 ### What doubles may not do

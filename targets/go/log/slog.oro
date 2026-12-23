@@ -20,16 +20,18 @@
 // itself, a text takes the next argument as its value, and what is neither is under the key "!BADKEY", as a last text alone is. So a program
 // gives a key and a value, or an Attr; a duration, an integer here, is given by Duration(key, d), which says it is one.
 //
-// PURITY. An Attr, a Value and a level are values, and what is asked of one is pure. A LevelVar's Level and a handler's Enabled read an
-// object. A logger's and a Handler's Enabled are not pure: one that is the default's asks the level SetLogLoggerLevel sets, which is given
-// no logger. A logger's calls write.
+// REPLACEATTR(f) is a map on the leaves: every attribute of a record that is no group, the time, the level and the message among them, is f of the names of the
+// groups it is in and itself, and one f answers with an empty Attr is not written. The handler keeps f (ADR 0267) and calls it on the goroutine that logs, or
+// that gives a logger its attributes by With, so two calls may overlap and f captures what is `Shared`. A Handler is Shared by Go's own sentence,
+// and a Logger, which is one and nothing else, is not said to be: a function takes the handler, or makes its logger of it.
+//
+// PURITY. An Attr, a Value and a level are values, and what is asked of one is pure. A LevelVar's Level and a handler's Enabled are not: another goroutine
+// may set the level, and a handler of the default's asks the one SetLogLoggerLevel sets, which is given no handler. A logger's calls write.
 //
 // WHAT IS NOT DECLARED, and what stops it:
-//   - HandlerOptions.ReplaceAttr, a function the handler keeps and calls at each record (callbacks kept, not built).
 //   - a Handler or a LogValuer of the program's own: a method the host calls on the program's value.
 //   - LogValuer is declared for what a host's answers; Value.Any answers Go's any.
 //   - the type Kind: Go's is an int, held as the integer it is.
-//   - Level.UnmarshalText and UnmarshalJSON, which write the level they are called on: LevelVar's UnmarshalText reads the same texts.
 module go/log/slog {
     use result
     pub set Logger = host "*slog.Logger"
@@ -49,6 +51,8 @@ module go/log/slog {
     pub set Source = host "*slog.Source"
     repr HandlerOptions niche host expr "%s == nil"
     repr Source niche host expr "%s == nil"
+    axiom Handler ⊆ Shared
+    axiom LevelVar ⊆ Shared
 
     pub LevelDebug ∈ set { -4 } = host "int(slog.LevelDebug)" import "log/slog"
     pub LevelInfo ∈ set { 0 } = host "int(slog.LevelInfo)" import "log/slog"
@@ -182,14 +186,14 @@ module go/log/slog {
     }
     module TextHandler {
         use result
-        pub fn Enabled(self ∈ TextHandler, ctx ∈ `go/context`.Context, level ∈ `go/log/slog`.Level) (Bool) pure { host expr "${self}.Enabled(${ctx}, ${level})" import "log/slog" }
+        pub fn Enabled(self ∈ TextHandler, ctx ∈ `go/context`.Context, level ∈ `go/log/slog`.Level) (Bool) { host expr "${self}.Enabled(${ctx}, ${level})" import "log/slog" }
         pub fn Handle(self ∈ TextHandler, ctx ∈ `go/context`.Context, r ∈ `go/log/slog`.Record) (result.Result((), error)) { host expr "${self}.Handle(${ctx}, ${r})" import "log/slog" }
         pub fn WithAttrs(self ∈ TextHandler, attrs ∈ Array(`go/log/slog`.Attr)) (`go/log/slog`.Handler) { host expr "${self}.WithAttrs(${attrs})" import "log/slog" }
         pub fn WithGroup(self ∈ TextHandler, name ∈ bytestring) (`go/log/slog`.Handler) { host expr "${self}.WithGroup(${name})" import "log/slog" }
     }
     module JSONHandler {
         use result
-        pub fn Enabled(self ∈ JSONHandler, ctx ∈ `go/context`.Context, level ∈ `go/log/slog`.Level) (Bool) pure { host expr "${self}.Enabled(${ctx}, ${level})" import "log/slog" }
+        pub fn Enabled(self ∈ JSONHandler, ctx ∈ `go/context`.Context, level ∈ `go/log/slog`.Level) (Bool) { host expr "${self}.Enabled(${ctx}, ${level})" import "log/slog" }
         pub fn Handle(self ∈ JSONHandler, ctx ∈ `go/context`.Context, r ∈ `go/log/slog`.Record) (result.Result((), error)) { host expr "${self}.Handle(${ctx}, ${r})" import "log/slog" }
         pub fn WithAttrs(self ∈ JSONHandler, attrs ∈ Array(`go/log/slog`.Attr)) (`go/log/slog`.Handler) { host expr "${self}.WithAttrs(${attrs})" import "log/slog" }
         pub fn WithGroup(self ∈ JSONHandler, name ∈ bytestring) (`go/log/slog`.Handler) { host expr "${self}.WithGroup(${name})" import "log/slog" }
@@ -213,9 +217,12 @@ module go/log/slog {
         // whether a record says where in the program it was made, and the least level written
         pub fn SetAddSource(self ∈ HandlerOptions, on ∈ Bool) (HandlerOptions) { host stmt "${self}.AddSource = ${on}" }
         pub fn SetLevel(self ∈ HandlerOptions, l ∈ `go/log/slog`.Leveler) (HandlerOptions) { host stmt "${self}.Level = ${l}" }
+        // given the names of the open groups, a table lent for the call, and an attribute, its value resolved; before a handler has the options
+        pub set ReplaceFunc = fn(groups ∈ Array(bytestring), a ∈ `go/log/slog`.Attr) (`go/log/slog`.Attr)
+        pub fn SetReplaceAttr(self ∈ HandlerOptions, f ∈ ReplaceFunc) (HandlerOptions) { host stmt "${self}.ReplaceAttr = ${f}" }
     }
     module Leveler {
-        pub fn Level(self ∈ `go/log/slog`.Leveler) (`go/log/slog`.Level) pure { host expr "${self}.Level()" }
+        pub fn Level(self ∈ `go/log/slog`.Leveler) (`go/log/slog`.Level) { host expr "${self}.Level()" }
     }
     module LogValuer {
         pub fn LogValue(self ∈ `go/log/slog`.LogValuer) (`go/log/slog`.Value) { host expr "${self}.LogValue()" }
@@ -227,6 +234,10 @@ module go/log/slog {
         pub fn Level(self ∈ `go/log/slog`.Level) (`go/log/slog`.Level) pure { host expr "${self}.Level()" import "log/slog" }
         pub fn MarshalJSON(self ∈ `go/log/slog`.Level) (r ∈ result.Result(Array(0..255), error)) pure ensure r ↦ _ { host expr "${self}.MarshalJSON()" import "log/slog" }
         pub fn MarshalText(self ∈ `go/log/slog`.Level) (r ∈ result.Result(Array(0..255), error)) pure ensure r ↦ _ { host expr "${self}.MarshalText()" import "log/slog" }
+        pub fn AppendText(self ∈ `go/log/slog`.Level, b ∈ Array(0..255) inout) (b' ∈ Array(0..255), r ∈ result.Result((), error)) ensure len(b') >= len(b) { host expr "${self}.AppendText(${b})" }
+        // the level of a text, "WARN+1", and of one between quotes, written in self
+        pub fn UnmarshalText(self ∈ `go/log/slog`.Level inout, data ∈ Array(0..255)) (result.Result((), error)) ensure data' == data && data' ↦ _ { host expr "${self}.UnmarshalText(${data})" }
+        pub fn UnmarshalJSON(self ∈ `go/log/slog`.Level inout, data ∈ Array(0..255)) (result.Result((), error)) ensure data' == data && data' ↦ _ { host expr "${self}.UnmarshalJSON(${data})" }
     }
     module Kind {
         pub fn String(self ∈ Word) (bytestring) pure { host expr "slog.Kind(${self}).String()" import "log/slog" }
@@ -235,10 +246,11 @@ module go/log/slog {
         use result
         // at Info
         pub fn new() (LevelVar) { host expr "new(slog.LevelVar)" import "log/slog" }
-        pub fn Level(self ∈ LevelVar) (`go/log/slog`.Level) pure { host expr "${self}.Level()" import "log/slog" }
+        pub fn Level(self ∈ LevelVar) (`go/log/slog`.Level) { host expr "${self}.Level()" import "log/slog" }
         pub fn Set(self ∈ LevelVar, l ∈ `go/log/slog`.Level) (LevelVar) { host stmt "${self}.Set(${l})" import "log/slog" }
-        pub fn String(self ∈ LevelVar) (bytestring) pure { host expr "${self}.String()" import "log/slog" }
-        pub fn MarshalText(self ∈ LevelVar) (r ∈ result.Result(Array(0..255), error)) pure ensure r ↦ _ { host expr "${self}.MarshalText()" import "log/slog" }
+        pub fn String(self ∈ LevelVar) (bytestring) { host expr "${self}.String()" import "log/slog" }
+        pub fn MarshalText(self ∈ LevelVar) (r ∈ result.Result(Array(0..255), error)) ensure r ↦ _ { host expr "${self}.MarshalText()" import "log/slog" }
+        pub fn AppendText(self ∈ LevelVar, b ∈ Array(0..255) inout) (b' ∈ Array(0..255), r ∈ result.Result((), error)) ensure len(b') >= len(b) { host expr "${self}.AppendText(${b})" }
         // "debug", "INFO+2" and the like, in either case
         pub fn UnmarshalText(self ∈ LevelVar, data ∈ Array(0..255)) (result.Result((), error)) ensure data' == data && data' ↦ _ {
             host expr "${self}.UnmarshalText(${data})" import "log/slog"
@@ -250,6 +262,8 @@ module go/log/slog {
         pub fn Key(self ∈ `go/log/slog`.Attr) (bytestring) pure { host expr "${self}.Key" import "log/slog" }
         pub fn Value(self ∈ `go/log/slog`.Attr) (`go/log/slog`.Value) pure { host expr "${self}.Value" import "log/slog" }
         pub fn Equal(self ∈ `go/log/slog`.Attr, b ∈ `go/log/slog`.Attr) (Bool) pure { host expr "${self}.Equal(${b})" import "log/slog" }
+        // the empty one, which ReplaceAttr answers for "write none"
+        pub fn none() (`go/log/slog`.Attr) pure { host expr "(slog.Attr{})" import "log/slog" }
         pub fn String(self ∈ `go/log/slog`.Attr) (bytestring) pure { host expr "${self}.String()" import "log/slog" }
     }
     // A VALUE'S ACCESSOR IS DEFINED AT ITS KIND: Go panics at another

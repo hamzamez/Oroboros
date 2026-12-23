@@ -33,10 +33,10 @@
 // WHAT IS NOT DECLARED, and what stops it:
 //   - IntVar, BoolVar, StringVar and their kind: the program's cell retained by the host until Parse (pointers-research §2.4,
 //     not built).
-//   - Var and TextVar: a Value the program makes, whose methods the host calls. A program's Usage, assigned: a variable written.
-//   - Usage called: a variable that holds a function, which the check against the host reads as a variable alone. PrintDefaults is
-//     what the package's own writes after its first line.
-//   - Getter.Get: Go's any, which nothing here takes apart.
+//   - Var and TextVar: a Value the program makes, whose methods the host calls; Func and BoolFunc are the ones whose Set is a function's.
+//
+// USAGE is a function the package keeps and calls inside Parse, on its thread, after the message of an error or for -h, before what the set's
+// ErrorHandling does; UsageFunc is `ordered` on the document's sentence. A FlagSet's is a field, nil until it is written, which means the package's own.
 module go/flag {
     use result
     pub set BoolPtr = host "*bool"
@@ -51,6 +51,8 @@ module go/flag {
     pub set FlagSet = host "*flag.FlagSet"
     pub set Value = host "flag.Value"
     repr Flag niche host expr "%s == nil"
+    // a Value that also answers what it holds, as Go's any: every one the package makes is, asked by go.as(flag.Value, flag.Getter)(v)
+    pub set Getter = host "flag.Getter"
 
     // what a failure of Parse does: Go's ErrorHandling is an int, held as the integer it is, and these three are all it names. A set
     // made with another would read a wrong argument and go on, so the parameters ask for one of them
@@ -109,6 +111,10 @@ module go/flag {
 
     // the usage message on the command line's output, standard error where SetOutput gave no other
     pub fn PrintDefaults() () { host stmt "flag.PrintDefaults()" import "flag" }
+    // Go's `flag.Usage()`, a call of what the variable holds: "Usage of PROGRAM:" and the defaults, or what SetUsage put in its place
+    pub fn ShowUsage() () { host stmt "flag.Usage()" import "flag" }
+    pub set UsageFunc = fn() () ordered
+    pub fn SetUsage(f ∈ UsageFunc) () { host stmt "flag.Usage = ${f}" import "flag" }
 
     // one flag by its name: its parse of a text, and the flag itself, none where none is defined
     pub fn Set(name ∈ bytestring, value ∈ bytestring) (result.Result((), error)) { host expr "flag.Set(${name}, ${value})" import "flag" }
@@ -140,6 +146,12 @@ module go/flag {
         pub fn String(self ∈ `go/flag`.Value) (bytestring) pure { host expr "${self}.String()" }
         pub fn Set(self ∈ `go/flag`.Value, s ∈ bytestring) (result.Result((), error)) { host expr "${self}.Set(${s})" }
     }
+
+    module Getter {
+        // a bool, an int, an int64, a uint, a uint64, a float64, a string or a time.Duration, by the flag's kind
+        pub fn Get(self ∈ Getter) (go.Value) { host expr "${self}.Get()" }
+    }
+    axiom Getter ⊆ `go/flag`.Value
 
     // A SET OF ITS OWN: the package's functions are these, of CommandLine
     module FlagSet {
@@ -202,5 +214,6 @@ module go/flag {
         pub fn Output(self ∈ FlagSet) (`go/io`.Writer) pure { host expr "${self}.Output()" import "flag" }
         pub fn SetOutput(self ∈ FlagSet, output ∈ `go/io`.Writer) (FlagSet) { host stmt "${self}.SetOutput(${output})" import "flag" }
         pub fn PrintDefaults(self ∈ FlagSet) (FlagSet) { host stmt "${self}.PrintDefaults()" import "flag" }
+        pub fn SetUsage(self ∈ FlagSet, f ∈ UsageFunc) (FlagSet) { host stmt "${self}.Usage = ${f}" }
     }
 }

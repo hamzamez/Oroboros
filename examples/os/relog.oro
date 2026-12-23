@@ -1,0 +1,80 @@
+// relog [-level LEVEL] [-hide KEY,KEY…] < LOG: a program's log of plain lines, written again as JSON, its secrets left out.
+//
+//     WARN login failed user=ann password=hunter2 tries=3
+//     {"level":"WARN","msg":"login failed","line":{"user":"ann","password":"hidden","tries":"3"}}
+//
+// A line is a level, words, and pairs KEY=VALUE from the first word that has a `=` on. A line below LEVEL (INFO) is not written, and one whose first word is no level is
+// at INFO. Said at the end, on standard error: how many values were hidden.
+//
+// WHAT IT IS. A record is (level, message, a word of attributes) and slog's JSON handler its text (targets/go/log/slog.oro). What is hidden is a MAP ON THE LEAVES, given to the
+// handler once: it is asked of every attribute, whoever logged it and in whatever group, so no line of the program can write a secret by another way. It names the
+// attributes the lines gave by their group, `line`, and of the record's own, outside every group, it drops the time, which was the first program's and is not known.
+//
+// THE COUNT is a cell of main's, and the function the handler keeps writes it by a definition it is lent to (ADR 0267).
+//
+// Status 0, 1 where the input cannot be read, 2 for a usage it does not know.
+use go
+use go/os as gos
+use go/bufio
+use go/bufio/Scanner
+use go/context
+use go/flag
+use go/fmt
+use go/log/slog
+use go/log/slog/Attr
+use go/log/slog/HandlerOptions
+use go/log/slog/Level
+use go/log/slog/Logger
+use go/slices
+use go/strings
+use result
+
+fn one(n ∈ 0..2^53 inout) { n := if n < 2^53 { n + 1 } else { n } }
+fn seen(n ∈ 0..2^53 inout) { n }
+
+// the level a line begins with, and the rest of it
+fn parted(line) {
+    (word, rest, found) = strings.Cut(line, " ")
+    var level := slog.LevelOf(0)
+    case Level.UnmarshalText(level, go.bytes_of_string(word)) {
+        result.'ok(u) -> (level, if found { rest } else { "" })
+        result.'err(e) -> { ignore(e); (slog.LevelOf(0), line) }
+    }
+}
+
+fn pair(s) { (k, v, found) = strings.Cut(s, "="); ignore(found); slog.String(k, v) }
+
+// a logger is asked first whether it writes the level: the attributes a line gives are hidden, and counted, as the logger takes them
+fn write(log, line) {
+    (level, rest) = parted(line)
+    if Logger.Enabled(log, context.Background(), level) {
+        words = strings.Fields(rest)
+        k = loop i = 0 { i == len(words) -> i; strings.Contains(words[i], "=") -> i; else -> again(i + 1) }
+        whole = loop i = k, l = log { i == len(words) -> l; else -> again(i + 1, Logger.With(l, pair(words[i]))) }
+        ignore(Logger.Log(whole, context.Background(), level, strings.Join(words[0:k], " ")))
+    }
+}
+
+export fn main() {
+    var hidden := 0
+    flag.SetUsage(fn() { ignore(fmt.Fprintln(gos.Stderr(), "usage: relog [-level LEVEL] [-hide KEY,KEY...] < LOG")) })
+    level = flag.String("level", "INFO", "the least level written")
+    hide = flag.String("hide", "password,token,secret", "the keys whose values are left out")
+    flag.Parse()                            // status 2 where it cannot
+    var least := slog.LevelOf(0)
+    gos.Exit(case Level.UnmarshalText(least, go.bytes_of_string(flag.StringValue(level))) {
+        result.'err(e) -> { ignore(fmt.Fprintln(gos.Stderr(), "relog:", e)); 2 }
+        result.'ok(u) -> {
+            secret = strings.Split(flag.StringValue(hide), ",")
+            options = HandlerOptions.SetReplaceAttr(HandlerOptions.SetLevel(HandlerOptions.zero(), least), fn(groups, a) {
+                if len(groups) == 0 { if go.`==`(Attr.Key(a), "time") { Attr.none() } else { a } }
+                else { if slices.Contains(go.bytestring)(secret, Attr.Key(a)) { one(hidden); slog.String(Attr.Key(a), "hidden") } else { a } }
+            })
+            log = Logger.WithGroup(slog.New(slog.NewJSONHandler(gos.Stdout(), 'some(options))), "line")
+            lines = bufio.NewScanner(gos.Stdin())
+            loop going = true { !going -> (); else -> { more = Scanner.Scan(lines); if more { write(log, Scanner.Text(lines)) }; again(more) } }
+            ignore(fmt.Fprintf(gos.Stderr(), "relog: %d hidden\n", seen(hidden)))
+            case Scanner.Err(lines) { result.'err(e) -> { ignore(fmt.Fprintln(gos.Stderr(), "relog:", e)); 1 }; result.'ok(u) -> 0 }
+        }
+    })
+}

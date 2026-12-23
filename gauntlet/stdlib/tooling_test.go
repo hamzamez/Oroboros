@@ -1684,7 +1684,10 @@ var handDeclared = []handEntry{
 		"go/flag/Flag.Value":       "a field read, the struct's projection; the survey generates its literal, not its projections",
 		"go/flag/FlagSet.Visit":    "a callback during the call (ADR 0143): the survey generates no function-typed parameter",
 		"go/flag/FlagSet.VisitAll": "a callback during the call (ADR 0143): the survey generates no function-typed parameter",
-	}, []string{"go/flag/Value"}, nil},
+		"go/flag.ShowUsage":        "a call of a variable that holds a function, which the survey does not generate",
+		"go/flag.SetUsage":         "a callback the host keeps (ADR 0193): the survey generates no function-typed parameter",
+		"go/flag/FlagSet.SetUsage": "a callback the host keeps (ADR 0193): the survey generates no function-typed parameter",
+	}, []string{"go/flag/Value", "go/flag/Getter"}, nil},
 	{"go", "targets/go", "crypto/subtle.oro", []string{"go/crypto/subtle"}, nil, false, map[string]string{
 		"go/crypto/subtle.WithDataIndependentTiming": "a callback during the call (ADR 0143): the survey generates no function-typed parameter",
 	}, nil, nil},
@@ -1739,7 +1742,8 @@ var handDeclared = []handEntry{
 		"go/image/gif/GIF.Frame":    "a field read, g.Image[i], the struct's projection",
 	}, "go/image/gif/GIF.LoopCount Delay Disposal Config"), nil, nil},
 	{"go", "targets/go", "go/version.oro", []string{"go/go/version"}, nil, true, nil, nil, nil},
-	{"go", "targets/go", "text/template.oro", []string{"go/text/template", "go/text/template/Template", "go/text/template/ExecError"}, nil, true, map[string]string{
+	{"go", "targets/go", "text/template.oro", []string{"go/text/template", "go/text/template/Template", "go/text/template/ExecError", "go/text/template/FuncMap"}, nil, true, map[string]string{
+		"go/text/template/FuncMap":                  "a Go map of functions by name, its making and its assignment, which are no names of the package's",
 		"go/text/template.IsTrue":                   "the manifest's (truth, ok bool) of an `any`, which the survey does not declare",
 		"go/text/template.FuncMapOf":                "a conversion, FuncMap(m)",
 		"go/text/template/Template.Tree":            "a field read, the struct's projection",

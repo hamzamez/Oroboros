@@ -38,6 +38,8 @@ func init() {
 	filesExempts(slogEx, "go/log/slog", "a record's address or its copy, &r and *r, which the survey does not generate", "RefOf", "RecordOf")
 	filesExempts(slogEx, "go/log/slog/HandlerOptions", filesANew, "zero")
 	filesExempts(slogEx, "go/log/slog/HandlerOptions", filesAFieldSet, "SetAddSource", "SetLevel")
+	filesExempts(slogEx, "go/log/slog/HandlerOptions", filesACallback, "SetReplaceAttr")
+	filesExempts(slogEx, "go/log/slog/Attr", filesANew, "none")
 	filesExempts(slogEx, "go/log/slog", filesOverAny, "Any", "AnyValue")
 	filesExempts(slogEx, "go/log/slog/Value", filesOverAny, "Any")
 	filesExempts(slogEx, "go/log/slog/Attr", filesAField, "Key", "Value")

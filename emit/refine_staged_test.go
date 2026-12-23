@@ -429,12 +429,12 @@ func TestTheOldCheckersProgramsStaged(t *testing.T) {
 	}
 	verdicts(t, []verdictCase{
 		{"two arms of two sorts", `export fn t(n ∈ 0..9) (Int) { if n > 4 { 2 } else { "no" } }`, "Int and String"},
-		{"a host's bytes where F64", "use go\nexport fn bad(a ∈ Array(F64)) (F64) { go.bytes_of_string(\"x\") }", "yields Array(0..255)"},
-		{"a table where F64", "export fn bad(a ∈ Array(F64)) (F64) { array { 1.0, 2.0 } }", "yields Array(F64)"},
-		{"a buffer where F64", "export fn bad(a ∈ Array(F64)) (F64) { { var b := array { 0 : _ ∈ 0..2 }; b } }", "yields Array(Int)"},
-		{"a map where F64", "export fn bad(a ∈ Array(F64)) (F64) { { var m := map(4); m } }", "yields Map"},
-		{"a table where a map", "export fn bad(a ∈ Array(F64)) (Map(Int, F64)) { array { 1.0 } }", "yields Array(F64)"},
-		{"a length where a string", "export fn f(a ∈ Array(F64)) (String) { len(a) }", "yields Int"},
+		{"a host's bytes where F64", "use go\nexport fn bad(a ∈ Array(F64)) (F64) { go.bytes_of_string(\"x\") }", "is a table, but"},
+		{"a table where F64", "export fn bad(a ∈ Array(F64)) (F64) { array { 1.0, 2.0 } }", "is a table, but"},
+		{"a buffer where F64", "export fn bad(a ∈ Array(F64)) (F64) { { var b := array { 0 : _ ∈ 0..2 }; b } }", "is a table, but"},
+		{"a map where F64", "export fn bad(a ∈ Array(F64)) (F64) { { var m := map(4); m } }", "is a map, but"},
+		{"a table where a map", "export fn bad(a ∈ Array(F64)) (Map(Int, F64)) { array { 1.0 } }", "is a table, but"},
+		{"a length where a string", "export fn f(a ∈ Array(F64)) (String) { len(a) }", "len(a) is Int, but String is required here"},
 		{"a table of doubles", "export fn bad(a ∈ Array(F64)) (Array(F64)) { array { 1.0, 2.0 } }", ""},
 		{"a whole number among doubles", "export fn f() (Array(F64)) { array { 1, 2.5 } }", ""},
 		{"a double stored into a zero-filled buffer", "export fn f() (Array(F64)) { { var b := array { 0 : _ ∈ 0..2 }; b[0] := 1.5; b } }", ""},
@@ -461,8 +461,8 @@ func TestATablesEntriesAreOfItsElementsKind(t *testing.T) {
 	if !planted.Due(t) {
 		return
 	}
-	eval.PlantEntriesTwoSorts = true
-	defer func() { eval.PlantEntriesTwoSorts = false }()
+	eval.PlantEntriesTwoSorts, eval.PlantAnswersKindUnasked = true, true // what a definition answers is asked first
+	defer func() { eval.PlantEntriesTwoSorts, eval.PlantAnswersKindUnasked = false, false }()
 	if _, err := compileOn(t, "go", entry); err == nil || !strings.Contains(err.Error(), "W5") {
 		t.Errorf("with the entries let through, the verifier should refuse the literal (W5), so the test sees the language's rule: %v", err)
 	}

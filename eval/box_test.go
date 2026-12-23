@@ -7,6 +7,7 @@ import (
 	"github.com/hamzamez/oroboros/emit"
 	"github.com/hamzamez/oroboros/eval"
 	"github.com/hamzamez/oroboros/ir"
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // A HOST'S TABLE ENTERS THE HOST'S EMPTY INTERFACE (ADR 0045, 0190): Σ_T T takes every type whose value is one host value
@@ -40,18 +41,21 @@ func TestAStringBesideATableIsTwoSorts(t *testing.T) {
 		src, reason string
 		plant       *bool
 	}{
-		{"testdata/sorts/choice-table-first.oro", "two sorts", &eval.PlantTextJoinedAsBytes},
-		{"testdata/sorts/choice-string-first.oro", "two sorts", &eval.PlantTextJoinedAsBytes},
-		{"testdata/sorts/entries-table-first.oro", "W5", &ir.PlantTableKindless},
-		{"testdata/sorts/entries-string-first.oro", "W5", &ir.PlantTableKindless},
+		{"testdata/sorts/choice-table-first.oro", "no set holds both", &eval.PlantTextJoinedAsBytes},
+		{"testdata/sorts/choice-string-first.oro", "no set holds both", &eval.PlantTextJoinedAsBytes},
+		{"testdata/sorts/entries-table-first.oro", "elements are of one sort", &ir.PlantTableKindless},
+		{"testdata/sorts/entries-string-first.oro", "elements are of one sort", &ir.PlantTableKindless},
 	}
 	for _, c := range cases {
 		if _, err := compileWith("go", c.src, "", "gen", false, nil); err == nil || !strings.Contains(err.Error(), c.reason) {
 			t.Errorf("%s: %v; want it refused, %s", c.src, err, c.reason)
 		}
-		*c.plant = true
+		if !planted.Due(t) {
+			continue
+		}
+		*c.plant, eval.PlantTwoKindsTogether = true, true // the relation of two sets, asked first since 2026-12-23, refuses each too
 		_, err := compileWith("go", c.src, "", "gen", false, nil)
-		*c.plant = false
+		*c.plant, eval.PlantTwoKindsTogether = false, false
 		if err != nil {
 			t.Errorf("%s under its fault: %v, so this test cannot see the rule", c.src, err)
 		}

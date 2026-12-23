@@ -209,7 +209,7 @@ copies t once, or not at all where nothing else holds it.
 (`gauntlet/differential/cases/build-zero.oro`).
 
 `0` says the table is of numbers, and which of their sets is what is stored in it. A table of another set is made of a value of that set: `false`, `""`,
-`(0, 0)`. A text stored in a table made of `0` is refused, since what was never written would read as `""` where the program says 0.
+`(0, 0)`. A product of zeros is the product's zero, so it has no loop either; `""` is filled by one. A text stored in a table made of `0` is refused, since what was never written would read as `""` where the program says 0.
 
 A table has the length it was made with. Where the size is not known, count first and then write, or make the buffer as long as it could be and give its segment:
 

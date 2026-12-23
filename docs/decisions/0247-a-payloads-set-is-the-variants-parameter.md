@@ -3,7 +3,8 @@
 Date: 2026-12-18
 Status: Accepted (hamza, 2026-12-18: "yes, accept the shorthand, go ahead with the plan"). **Amends [ADR 0228](0228-a-separation-inside-a-former-is-its-predicate-lifted.md)
 item 4**: a separation in a variant's own constructor, refused there, is this form. Built with
-[payloadsets](../../gauntlet/results/payloadsets-2026-12-18.md).
+[payloadsets](../../gauntlet/results/payloadsets-2026-12-18.md). Since 2026-12-23 of a product, a record, a table, a map, `()` and a variant's instance
+too, by the same rule ([payloadparts](../../gauntlet/results/payloadparts-2026-12-23.md)).
 
 ## Context
 

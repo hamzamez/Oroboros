@@ -58,7 +58,7 @@ func TestAZeroTableKeepsItsSort(t *testing.T) {
 	// only its length reads is never staged, and its kind is owed to ADR 0204 (emitstaged-2026-12-06)
 	_, err := entryGo(t, `use go
 export fn f(n ∈ 0..2) (Int) { t = { var b := array { false : _ ∈ 0..2 }; b[0] := 5; b }; if t[n] { 1 } else { 0 } }`)
-	if err == nil || !strings.Contains(err.Error(), "Bool is required here") && !strings.Contains(err.Error(), "W5") {
+	if err == nil || !strings.Contains(err.Error(), "made of false, a truth value, and what is stored in it here is Int") {
 		t.Errorf("an int stored into a table of false was accepted: %v", err)
 	}
 	if _, err := entryGo(t, `use go

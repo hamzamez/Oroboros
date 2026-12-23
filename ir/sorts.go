@@ -20,19 +20,19 @@ type sortClaim struct {
 	ty   string
 	said string
 	line int32
-	zero bool // v is a buffer made of `0`, and what is stored in it is to be a number
+	made string // v is a buffer made of this value, and what is stored in it is to be of its set
 }
 
 // OwesSort claims that v is of ty's kind, decided once v is typed.
 func (b *Builder) OwesSort(v V, ty, said string, line int32) {
-	b.sorts = append(b.sorts, sortClaim{v, ty, said, line, false})
+	b.sorts = append(b.sorts, sortClaim{v, ty, said, line, ""})
 }
 
-// OwesNumbers claims that v, a buffer made of `0`, holds numbers: a fresh buffer is the host's zeroed memory, and where a text or a truth value was stored in it, what was
-// never written read as that kind's zero, "" where the program says 0 (zeros-2026-12-23). PlantZerosOfAnyKind.
-func (b *Builder) OwesNumbers(v V, line int32) {
+// OwesElement claims that v, a buffer made of a zero, holds values of the zero's set: a fresh buffer is the host's zeroed memory, and where a text or a truth value was
+// stored in one made of 0, what was never written read as that kind's zero, "" where the program says 0 (zeros-2026-12-23). PlantZerosOfAnyKind.
+func (b *Builder) OwesElement(v V, el, made string, line int32) {
 	if !PlantZerosOfAnyKind {
-		b.sorts = append(b.sorts, sortClaim{v, "array " + core.NumType, "", line, true})
+		b.sorts = append(b.sorts, sortClaim{v, "array " + el, "", line, made})
 	}
 }
 
@@ -111,8 +111,8 @@ func checkSorts(tg *emit.Target, f *Func, claims []sortClaim) error {
 	}
 	for _, c := range claims {
 		if int(c.v) < len(f.Types) && otherKind(f.Types[c.v], tg.UnfoldType("", c.ty)) {
-			if c.zero {
-				return fmt.Errorf("%s: this table is made of 0, a number, and its elements are in %s: make it of a value of that set", f.at(&Stmt{Line: c.line}), kindShown(core.ArrayElem(held(f.Types[c.v]))))
+			if c.made != "" {
+				return fmt.Errorf("%s: this table is made of %s, and its elements are in %s: make it of a value of that set", f.at(&Stmt{Line: c.line}), c.made, kindShown(core.ArrayElem(held(f.Types[c.v]))))
 			}
 			return fmt.Errorf("%s: %s is %s, but %s is required here", f.at(&Stmt{Line: c.line}), c.said, kindShown(f.Types[c.v]), kindShown(tg.UnfoldType("", c.ty)))
 		}

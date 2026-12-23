@@ -100,7 +100,7 @@ is a table.
 | a table's element | its components, one after another ([tables.md](tables.md)) |
 | a map's value | a struct on Go, a record on the JVM, an array on JavaScript, cells of the slot on windows |
 | a component of another | flattened, A × (B × C) ≅ A × B × C |
-| a variant's payload | a record by its set's name; §5.4 |
+| a variant's payload | its components, a slot of the variant's parameter; §5.4 |
 
 ### 3.5 Laws
 
@@ -270,8 +270,8 @@ Two sets with the same tags are two sets: `'ok(3)` alone does not say its set, i
 
 ### 5.4 Payloads
 
-None, or one value of a named set: `'circle(Int)`, `'box(Size)`, `'some(T)`. A payload of several parts is a record, which names them; `'box((Int, Int))` is
-refused. A range is claimed where the value is made, or of the whole, `Option(1..9)`.
+None, or one value of a set: `'circle(Int)`, `'box(Size)`, `'some(T)`, `'at((Int, Int))`, `'get(record { key ∈ String, from ∈ Int })`, `'data(Array(0..255))`. A set that
+is not a name is the variant's parameter, applied (ADR 0247, [payloadparts](../../gauntlet/results/payloadparts-2026-12-23.md)). A range is claimed where the value is made, or of the whole, `Option(1..9)`.
 
 A variant has no components a program may ask for: `o[0]` is refused, its tag and slots being how it is held.
 
@@ -359,5 +359,6 @@ In the core a variant's declaration is `variant`, and a tuple `tuple`; no progra
 ## 11. Not built
 
 - A variant as an entry point's parameter.
-- A payload that is a tuple.
+- A constructor of several arguments, `'at(Int, Int)`: its payload is the pair, `'at((Int, Int))`.
+- A payload of several parts in a `pub` variant.
 - `Array(())`, `Map(K, ())`: refused by name, the length and the keys saying as much.

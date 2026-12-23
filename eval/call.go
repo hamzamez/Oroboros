@@ -1050,17 +1050,18 @@ func (e *ev) ofOneSort(as []Val, said string) {
 		return
 	}
 	name := map[string]string{"int": "an integer", "num": "a number", "string": "a String", "bool": "a Bool"}
-	x := e.sortOf(as[0])
-	if name[x] == "" || e.tagOf(as[0]) != "" {
-		return
+	is := func(v Val) string {
+		if s := name[e.sortOf(v)]; s != "" && e.tagOf(v) == "" {
+			return s
+		}
+		return e.armSaid(v)
 	}
 	for k, b := range as[1:] {
-		y := e.sortOf(b)
-		if name[y] == "" || e.tagOf(b) != "" || x == y || (x == "int" || x == "num") && (y == "int" || y == "num") {
+		if !e.twoSets(as[0], b) {
 			continue
 		}
 		i := strings.LastIndex(said, " and ")
-		panic(refusal{fmt.Sprintf("%s 1 is %s%s %d %s (data.md: a table is a function [0, n) → S)", said, name[x], said[i:], k+2, name[y]), true, false, 0})
+		panic(refusal{fmt.Sprintf("%s 1 is %s%s %d %s (data.md: a table is a function [0, n) → S)", said, is(as[0]), said[i:], k+2, is(b)), true, false, 0})
 	}
 }
 
@@ -1262,8 +1263,10 @@ func (e *ev) insert(m, k, x Val) Val {
 		t = e.adopt(t).(mapv)
 	}
 	xs := atoms(x)
+	e.keyKind(k)
+	e.stores(t.shape, x, "a map")
 	if t.shape != nil && len(xs) != len(atoms(t.shape)) {
-		panic(reshape{shape: shapeOf(x)})
+		panic(reshape{shape: e.shapeOf(x)})
 	}
 	e.stands(t.v)
 	if t.cap != nil {
@@ -1275,7 +1278,7 @@ func (e *ev) insert(m, k, x Val) Val {
 	}
 	args := append([]ir.V{e.atom(t.v), e.atom(k)}, e.atoms(xs)...)
 	e.writes(t.v, "an insert")
-	return mapv{shapeOf(x), e.one(ir.Stmt{Op: ir.OInsert, Args: args}), true, t.cap}
+	return mapv{e.shapeOf(x), e.one(ir.Stmt{Op: ir.OInsert, Args: args}), true, t.cap}
 }
 
 // rangeSet is lo..hi in a computation (ADR 0213): A RANGE IS A STATIC SET, {k ∈ ℤ : lo ≤ k ≤ hi}, ∅ where lo > hi, the

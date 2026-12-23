@@ -4,7 +4,7 @@ package eval
 
 import "github.com/hamzamez/oroboros/core"
 
-// 272 planted faults, registered so that a memo can key on the active ones.
+// 275 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("eval", map[string]any{
 		"PlantAbsentNotStatic":          &PlantAbsentNotStatic,
@@ -17,6 +17,7 @@ func init() {
 		"PlantAnswerLineIsTheCalls":     &PlantAnswerLineIsTheCalls,
 		"PlantAnswerMiscounted":         &PlantAnswerMiscounted,
 		"PlantAnswerNoArgument":         &PlantAnswerNoArgument,
+		"PlantAnswersKindUnasked":       &PlantAnswersKindUnasked,
 		"PlantAnyIsUnstated":            &PlantAnyIsUnstated,
 		"PlantAppendResultUnbound":      &PlantAppendResultUnbound,
 		"PlantArgPurityUnowed":          &PlantArgPurityUnowed,
@@ -126,6 +127,7 @@ func init() {
 		"PlantInvariantEachCall":        &PlantInvariantEachCall,
 		"PlantInvariantUses":            &PlantInvariantUses,
 		"PlantJoinGuardsAtCondition":    &PlantJoinGuardsAtCondition,
+		"PlantJoinedPayloadsKind":       &PlantJoinedPayloadsKind,
 		"PlantKeptOfAnyExport":          &PlantKeptOfAnyExport,
 		"PlantKeptPlaceAnywhere":        &PlantKeptPlaceAnywhere,
 		"PlantKnownIndexOwed":           &PlantKnownIndexOwed,
@@ -260,6 +262,7 @@ func init() {
 		"PlantTheoryBufferFrozen":       &PlantTheoryBufferFrozen,
 		"PlantTheoryHeaderIsHosts":      &PlantTheoryHeaderIsHosts,
 		"PlantTupleCounted":             &PlantTupleCounted,
+		"PlantTwoKindsTogether":         &PlantTwoKindsTogether,
 		"PlantTwoSortsEqual":            &PlantTwoSortsEqual,
 		"PlantUncanonical":              &PlantUncanonical,
 		"PlantUnitCallAValue":           &PlantUnitCallAValue,

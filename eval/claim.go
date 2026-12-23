@@ -198,13 +198,53 @@ var PlantNewTablePooled bool
 // PlantRuleSaidNew leaves a table by a rule that a function says is new to be computed where it is read (TestAFunctionSaysWhatItGives).
 var PlantRuleSaidNew bool
 
+// PlantAnswersKindUnasked asks a result's kind only where something reads it (TestAValueOfTheWrongSetIsRefused).
+var PlantAnswersKindUnasked bool
+
+// answersKind asks that what a definition gives is of the kind its header says, a definition's at each call and an entry point's of its body.
+func (e *ev) answersKind(def string, sig *core.Sig, as []Val, v Val) {
+	if sig == nil || sig.Unstated || e.prog.normal || PlantAnswersKindUnasked || e.cur.closed {
+		return
+	}
+	v = e.withLent(def, sig, as, v)
+	said := sig.Results
+	if len(sig.Whole) > 0 { // a variant's results are its tag and its slots, and what it is said to be is here
+		said = sig.Whole
+	}
+	if t, ok := e.read(v).(tup); ok && len(t.vs) == 0 && sig.Result != core.UnitType && (len(said) == 0 && sig.Result != "" || len(said) > 0 && said[0] != core.UnitType) {
+		sets := append([]string(nil), said...)
+		if len(sets) == 0 {
+			sets = []string{sig.Result}
+		}
+		for i, s := range sets {
+			sets[i] = core.ShowSet(s)
+		}
+		e.refuse("%s's header says it answers %s, and its body answers nothing, ()", core.ShowName(def), strings.Join(sets, " × "))
+	}
+	if len(said) == 1 {
+		e.ofKind(v, said[0], core.ShowName(def)+"'s answer")
+	} else if vs, ok := e.read(v).(tup); ok && len(said) > 1 && len(vs.vs) == len(said) {
+		for i, x := range vs.vs {
+			e.ofKind(x, said[i], fmt.Sprintf("%s's answer %d", core.ShowName(def), i+1))
+		}
+	} else if len(sig.Results) <= 1 && sig.Result != core.UnitType {
+		e.ofKind(v, sig.Result, core.ShowName(def)+"'s answer")
+	}
+}
+
 // answers is what a definition gives, in the set its header says.
 func (e *ev) answers(f clo, as, before []Val, v Val) Val {
 	sig := e.p.Sigs[f.def]
 	if f.def != "" && sig != nil && sig.Result == core.UnitType && !e.cur.closed && e.logic == nil {
 		e.in(v, core.UnitType, "", "") // 1 = {()}, a claim with no formula: its value's kind
 	}
-	if f.def == "" || sig == nil || e.cur.closed || e.logic != nil || !e.prog.claimsOf(sig) {
+	if f.def == "" || sig == nil || e.cur.closed || e.logic != nil {
+		return v
+	}
+	// WHAT IT GIVES IS OF ITS HEADER'S KIND, read or not: `fn h(n) (Int) { "a" }` compiled where nothing read h(n), and `len(h(n))` answered for a table of
+	// texts said to be of integers (payloadparts-2026-12-23). A header that says no set says nothing. PlantAnswersKindUnasked.
+	e.answersKind(f.def, sig, as, v)
+	if !e.prog.claimsOf(sig) {
 		return v
 	}
 	if e.prog.normal { // a normal form decides no claim (ADR 0212): the value is what the call gives
@@ -249,6 +289,7 @@ func (e *ev) in(v Val, ty, def, param string) Val {
 			if def == core.ClaimDef { // an ascription, `x ∈ S = e`: the claim itself, no definition's parameter
 				where = "the claim ∈ " + core.ShowSet(ty)
 			}
+			e.ofItsVariant(v, e.prog.denotes(ty), where)
 			e.fits(v, e.tg.UnfoldType("", ty), where)
 			e.fitsWithin(v, ty, where)
 		}

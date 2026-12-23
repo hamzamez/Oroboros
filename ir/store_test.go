@@ -105,8 +105,9 @@ func TestAnInstanceReadBackIsTheOneBuilt(t *testing.T) {
 	// saidNew neither: what a header says is new, `r ↦ _`, read by the represent an instance is stored after; nor spared, a refusal's question (ended.go)
 	// Unjoined neither: the words of a refusal, and a function that has them is refused before anything is stored (hostjoin.go)
 	// copies neither: the definitions' bodies staged in a program's function, which the decision reads while the compile goes on, and an instance is made of terms (copies.go)
-	if n := reflect.TypeOf(Func{}).NumField(); n != 38 {
-		t.Errorf("Func has %d fields where the store was written for 38: store the new one (store.go) or say why not", n)
+	// bodies neither: what its last analysis found of its loops, for the next one of the same compile (carried.go)
+	if n := reflect.TypeOf(Func{}).NumField(); n != 39 {
+		t.Errorf("Func has %d fields where the store was written for 39: store the new one (store.go) or say why not", n)
 	}
 	tg, err := emit.LoadTargetLayers("windows", []string{"../targets"}, []string{"../lib"})
 	if err != nil {

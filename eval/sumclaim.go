@@ -22,6 +22,8 @@ import (
 type variant struct {
 	slots []string
 	of    [][]ctor
+	// unit says of each slot that its payload is the unit's, whose slot is an integer's, 0 (data.md §3.6)
+	unit []bool
 }
 
 type ctor struct {
@@ -43,8 +45,12 @@ func (pr *Program) variant(ty string) (variant, bool) {
 		return variant{}, false
 	}
 	v := variant{slots: s.SlotTypes(args)}
-	v.of = make([][]ctor, len(v.slots))
+	v.of, v.unit = make([][]ctor, len(v.slots)), make([]bool, len(v.slots))
+	sets := s.Payloads(args)
 	for i, c := range s.Variants {
+		if j := s.SlotOf(c.Name); j >= 0 && (sets[c.Name] == core.UnitType || c.Payload == core.UnitType) {
+			v.unit[j] = true
+		}
 		if j := s.SlotOf(c.Name); j >= 0 {
 			v.of[j] = append(v.of[j], ctor{int64(i), c.Name})
 		}
@@ -124,7 +130,22 @@ func (e *ev) payloads(w tup, vr variant, def, param string) Val {
 		if PlantVariantSaysNothing && core.ArrayElem(ty) != "" {
 			continue
 		}
-		if len(vr.of[j]) == 0 || !e.prog.saysOf(ty) {
+		if len(vr.of[j]) == 0 {
+			continue
+		}
+		// WHAT KIND A SLOT HOLDS DOES NOT WAIT FOR THE TAG: a slot is written by its own constructors alone, so a text in Option(Int)'s is no Option(Int)
+		// whichever arm made it. It was asked where the tag is known and nowhere else (payloadparts-2026-12-23). PlantJoinedPayloadsKind.
+		if _, none := e.read(w.vs[j+1]).(absent); !none && !PlantJoinedPayloadsKind {
+			at := core.ShowName(def) + "'s `" + param + "'" + vr.of[j][0].name + "`"
+			if def == core.ClaimDef {
+				at = "the claim " + param + "'" + vr.of[j][0].name
+			}
+			if len(vr.unit) > j && vr.unit[j] {
+				ty = core.UnitType
+			}
+			e.ofKind(w.vs[j+1], ty, at)
+		}
+		if !e.prog.saysOf(ty) {
 			continue
 		}
 		one := variant{slots: make([]string, len(vr.slots)), of: make([][]ctor, len(vr.slots))}
@@ -144,6 +165,9 @@ func (e *ev) payloads(w tup, vr variant, def, param string) Val {
 	}
 	return w.with(out)
 }
+
+// PlantJoinedPayloadsKind asks a payload's kind only where the tag is known while compiling (TestAPayloadOfSeveralPartsIsTheVariantsParameter).
+var PlantJoinedPayloadsKind bool
 
 // armSaid is a value in a message of what a choice or a body gives: a variant's by its set, a product's by its size, any other's set.
 func (e *ev) armSaid(x Val) string {

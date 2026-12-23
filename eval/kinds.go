@@ -338,7 +338,8 @@ func (e *ev) ofVariant(def string, v Val) Val {
 	if e.tagOf(t.vs[0]) == "" {
 		t.vs[0] = e.tagged(def+"#tag", t.vs[0])
 	}
-	return v
+	t.of = e.prog.tagSets()[def+"#tag"]
+	return t
 }
 
 // unrun is whether argument j of a call is a function its host may never call: a callback whose count's lower end is 0 (ADR 0143).

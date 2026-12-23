@@ -119,13 +119,13 @@ func (e *ev) join(vs []Val, mark ir.V, cols *[][]Val, res *[]ir.V) Val {
 				if len(f.vs) == 0 {
 					e.refuse("one arm of a choice gives the unit () and another %s: 1 = {()} is disjoint from every other set", e.kindSaid(v))
 				}
-				e.refuse("one arm of a choice gives %s and another %s: no set holds both", e.armSaid(first), e.armSaid(v))
+				e.refuseArms(first, v)
 			}
 		}
 		return tup{rel: owedBy(vs), vs: parts(len(f.vs), func(v Val, i int) Val {
 			w, ok := v.(tup)
 			if !ok || len(w.vs) != len(f.vs) {
-				e.refuse("one arm of a choice gives %s and another %s: no set holds both", e.armSaid(first), e.armSaid(v))
+				e.refuseArms(first, v)
 			}
 			return w.vs[i]
 		})}
@@ -134,7 +134,7 @@ func (e *ev) join(vs []Val, mark ir.V, cols *[][]Val, res *[]ir.V) Val {
 		return rec{f.labels, parts(len(f.vs), func(v Val, i int) Val {
 			w, ok := v.(rec)
 			if !ok || len(w.vs) != len(f.vs) {
-				e.refuse("one arm of a choice gives %s and another %s: no set holds both", e.armSaid(first), e.armSaid(v))
+				e.refuseArms(first, v)
 			}
 			for k, l := range f.labels {
 				if w.labels[k] != l {
@@ -248,7 +248,7 @@ func (e *ev) join(vs []Val, mark ir.V, cols *[][]Val, res *[]ir.V) Val {
 					if t, ok := a.(tup); !ok || e.tagOf(t.vs[0]) == "" { // the variant first, where one is
 						a, b = w, v
 					}
-					e.refuse("one arm of a choice gives %s and another %s: no set holds both", e.armSaid(a), e.armSaid(b))
+					e.refuseArms(a, b)
 				}
 			}
 			e.refuse("a choice gives %s", e.kindSaid(v))
@@ -441,6 +441,9 @@ func (e *ev) merge(xs []exit, mark ir.V, outer map[int]Val) (Val, map[int]Val, [
 		if k > 0 && a != b && scalar(a) && scalar(b) && e.tagOf(v) == "" {
 			named := map[string]string{"int": "Int", "string": "String", "bool": "Bool"}
 			e.refuse("the branches of a conditional are %s and %s", named[a], named[b])
+		}
+		if k > 0 && e.shaping == 0 && e.twoSets(vals[0], v) {
+			e.refuseArms(vals[0], v)
 		}
 	}
 	v := e.join(vals, mark, &cols, &res)

@@ -151,7 +151,7 @@ Nearly, and not as §2 has it. In principle nothing is lost beside Erlang or Go:
 3. **`via(c, 'got)`**, the address that puts what it is sent under a constructor: `via : Address(B) × (A → B) → Address(A)`, for f a constructor, so data and no closure. A library's process answers a client whose messages it cannot know, and a process asks without waiting.
 4. **A question withdrawn.** A `call` that gives up takes its message out of the queue if nobody has taken it, and a server can ask whether a reply is still wanted. It is what broke Discord twice, and Erlang cannot: the queue is the receiver's.
 5. **Processes made as the program runs**, one for a connection, and tables and maps of addresses.
-6. **More than one plain value in a message, and a table.** A constructor carries one number, a range of them or a text. A pair or a record is refused as not built (ADR 0042), so `'get(key, from)`, any question that has an argument, cannot be said; and `'data(Array(Int))` is refused: *a constructor has no contract to decide it*. A contract is what §2's sets are; without it a file's bytes cannot be sent.
+6. **More than one plain value in a message, and a table.** Built for a pair, a record, a table and a map ([payloadparts](../gauntlet/results/payloadparts-2026-12-23.md)): each is the variant's parameter, applied. Left, `'get(key, from)` without the pair's own parentheses.
 
 **What stays out, and what it costs:**
 - *A function in a message.* No closure outlives staging. A program is closed, so its jobs are finitely many and a variant says them (Reynolds, 1972). A spelling is lost and no program.

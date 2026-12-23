@@ -1,0 +1,27 @@
+// A CONSTRUCTOR CARRIES A PAIR, A RECORD, A TABLE AND ANOTHER VARIANT (payloadparts-2026-12-23): each payload set is the variant's parameter, applied. A shape is
+// made in one arm of a choice and taken apart in another place, so its parts come through a join. Each input picks its shape by n % 5.
+//
+// inputs: 0 1 2 3 4 5 6 7 8 9
+// expect: 1 14 206 337 4 56 69 706 847 9
+set Shape = 'dot ∪ 'at((0..9, Int)) ∪ 'box(record { w ∈ Int, h ∈ 0..99 }) ∪ 'data(Array(0..99)) ∪ 'maybe(Option(Int))
+
+fn made(n ∈ 0..9) (Shape) {
+    case {
+        n == 0     -> 'dot
+        n % 5 == 0 -> 'maybe('some(n + 1))
+        n % 5 == 1 -> 'at((n, n + 3))
+        n % 5 == 2 -> 'box(record { w : n * 100, h : 6 })
+        n % 5 == 3 -> 'data(array { n, n + 1, 30 + n - 3 })
+        else       -> 'maybe('none)
+    }
+}
+
+export fn run(n ∈ 0..9) (Int) {
+    case made(n) {
+        'dot      -> 1
+        'at(p)    -> p[0] * 10 + p[1]
+        'box(b)   -> b.w + b.h
+        'data(t)  -> t[0] * 100 + t[1] + t[2] + len(t)
+        'maybe(o) -> case o { 'some(x) -> x * 9 + 2; 'none -> n }
+    }
+}

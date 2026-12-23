@@ -165,7 +165,9 @@ code or a result before it was kept.
 | where | what | blocker |
 |---|---|---|
 | build.md (its head; §7) | the doctor: a command that says what a machine lacks for each target's build | **trigger** |
-| data.md §5.4, state.md | a constructor's payload of several parts, `'point(Int, Int)` destructured as two | **trigger** |
+| data.md §5.4, state.md | a constructor of several arguments, `'point(Int, Int)` destructured as two; `'point((Int, Int))` is built | **trigger** |
+| tables.md §14.3 | a table made of `""` with no loop where the host's fresh memory is `""` already, as Go's is (the book's finding 350) | **program** |
+| onekind-2026-12-23 | what a table inside a joined option holds, asked where nothing reads it | **program** |
 | data.md §5.5.2 | the two-spelling type error, which needs typed variant values at a boundary | **trigger** |
 | data.md §5.5.5 | the sharing corollary: two slots of one type in a sum's encoding merged | **measurement** |
 | data.md §0, state.md | symbols: a label `'x` as data, a function on a static set of labels (records built, ADR 0128) | **trigger** |

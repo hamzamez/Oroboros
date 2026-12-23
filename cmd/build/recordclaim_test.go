@@ -29,8 +29,7 @@ func TestAClaimOnARecordKeepsItsLabels(t *testing.T) {
 			"same"},
 		{"sorts", "use io\nexport fn main() {\n    a = record { x : 1, y : 2 }\n    io.print_line(if a == 3 { \"same\" } else { \"different\" })\n}\n",
 			"is a tuple or a record, several values, and the other side is one value|`==` between a record and an integer literal: Δ_S is a relation on one sort S"}, // the old's words, or the evaluator's
-		{"payload", "use io\nset Rect = record { width ∈ Int, height ∈ Int }\nset Shape = 'rect(Rect) ∪ 'point\nexport fn main() { io.print_int(1) }\n",
-			"carries a record, and a variant's value is its tag and one slot per payload type"},
+		{"payload", "use io\nset Rect = record { width ∈ Int, height ∈ Int }\nset Shape = 'rect(Rect) ∪ 'point\nexport fn main() { io.print_int(case 'rect(record { width : 2, height : 3 }) { 'rect(r) -> r.width * r.height; 'point -> 0 }) }\n", "6"}, // refused until 2026-12-23 (payloadparts)
 	}
 	result := func(src string) string {
 		t.Helper()

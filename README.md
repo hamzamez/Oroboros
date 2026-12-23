@@ -166,17 +166,19 @@ The plan is **concurrency**. Its meaning is decided and nothing of it is built: 
 one may die and the others go on; and a program says nothing of threads, sizes or copies
 ([ADR 0270](docs/decisions/0270-the-world-is-processes-and-a-death-loses-what-it-held.md)).
 
-1. **A search for a value of the wrong set**: a program that compiles, one expression of it replaced by one of another set, has to be
-   refused or answer as it says. The last three wrong answers were of this kind, what a table or a map holds
-   ([zeros](gauntlet/results/zeros-2026-12-23.md)).
-2. **What a message holds**, each of use without processes: several values under one name, a table, and a set that names itself
-   through an address.
-3. **Three programs on paper**: a chat, a supervised pipeline, a server given more than it can do.
-4. **What is not known, measured by hand** against Go, Erlang and [Tokio](gauntlet/results/conc-tokio-2026-12-23.md).
-5. **The pass in the compiler**, once for every platform.
-6. **The supervisor**, a clock and a question that waits for its answer, in the library.
-7. **Go's own concurrency**, in Go's layer: `go f()`, channels, `select`.
-8. **The book's findings** as they come; every refusal of a program printed at once.
+1. **What a message holds**, each of use without processes. A constructor carries a pair, a record or a table
+   ([payloadparts](gauntlet/results/payloadparts-2026-12-23.md)); left, one of several arguments, and a set that names itself through
+   an address.
+2. **Three programs on paper** ([concurrency-programs](docs/concurrency-programs.md)): a chat, a supervised pipeline, a server given
+   more than it can do. Written; what they ask for is to be decided.
+3. **What is not known, measured by hand** against Go, Erlang and [Tokio](gauntlet/results/conc-tokio-2026-12-23.md).
+4. **The pass in the compiler**, once for every platform.
+5. **The supervisor**, a clock and a question that waits for its answer, in the library.
+6. **Go's own concurrency**, in Go's layer: `go f()`, channels, `select`.
+7. **The book's findings** as they come; every refusal of a program printed at once.
+
+Its first item is done: a value of the wrong set is refused wherever a program puts it, asked of 1,501 programs, every place by every
+kind of value. The search found a wrong answer and a compile without end ([onekind](gauntlet/results/onekind-2026-12-23.md)).
 
 The round that ended made large programs compile: a tool of 2,709 lines in 18 to 20 s where it took 31
 ([ownkit](gauntlet/results/ownkit-2026-12-23.md)), and `weblog`, a reader of web servers' logs and the largest program here, in 7

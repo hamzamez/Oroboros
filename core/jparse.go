@@ -73,6 +73,7 @@ type parser struct {
 	setDefs map[string]Expr
 	setAt   map[string]int // the line each set of the file that is no variant is defined on
 	early   string         // what is wrong with the first one named before it
+	namedAt map[string]int // the line each name was first used as a set on, where nothing had defined it
 	// setFns are the module's set-valued functions, `set F(x̄) = e` with e no
 	// union of tags (ADR 0064 item 7): an abbreviation over parameters,
 	// F(ā) unfolded to e[ā/x̄] where it is used (substExpr)
@@ -707,12 +708,31 @@ func (p *parser) itemUnlined() ([]Decl, map[string][]string, error) {
 		return nil, marked, nil
 	case p.is("set") && p.peekN(1).kind == tIdent:
 		p.next()
+		at := p.peek().line
+		p.defining, p.selfRef = "", false
+		if p.peek().kind == tIdent {
+			p.defining = p.peek().text
+		}
+		jn := p.defining
 		v, err := p.variant()
+		p.defining = ""
 		if err != nil {
 			return nil, nil, err
 		}
 		if err := p.liftPayloads(v, pub || export); err != nil {
 			return nil, nil, err
+		}
+		// A VARIANT READ AS AN INSTANCE IS A SET DEFINITION, so it is defined after what it names and before what names it, as every other is; the variants
+		// that carry each other by name alone are the core's to refuse (wellfounded.go). PlantSetNamedEarly.
+		if _, lifted := p.setDefs[jn]; lifted && !PlantSetNamedEarly {
+			if p.selfRef {
+				return nil, nil, fmt.Errorf("line %d: set %s mentions %s itself, so the set contains itself. That is a recursive type, which is refused; "+
+					"recursive data is a flat table plus indices (type-algebra.md §3.1)", at, jn, jn)
+			}
+			if l := p.namedAt[jn]; l > 0 && p.early == "" {
+				p.early = fmt.Sprintf("line %d: set %s is named before it is defined, on line %d: a set is defined before what names it, and two that name each other are "+
+					"defined by themselves, which the language has not (type-algebra.md §3.1)", l, jn, at)
+			}
 		}
 		for _, it := range v.Items {
 			if it.Ctor != "" {
@@ -1187,9 +1207,11 @@ func (p *parser) liftPayloads(v *VariantDecl, named bool) error {
 		if it.Payload == nil {
 			continue
 		}
-		// a range or a separation, the sets ADR 0247 lifts; a product's or a record's payload is several slots, refused by the core's
-		// reader as not built (ADR 0042)
-		if !holdsSep(it.Payload) && !strings.HasPrefix(TypeName(newDesugarer().term(it.Payload)), "int ") {
+		// A SET'S NAME STAYS THE PAYLOAD IT IS, and every other set is lifted: a range and a separation (ADR 0247), and a product, a
+		// record, a table's or a variant's instance alike, F applied to an object being F applied to that object whatever it is made of
+		// (payloadparts-2026-12-23). A function is no set of values a variant holds. PlantPayloadPartsRefused.
+		if t := newDesugarer().term(it.Payload); !holdsSep(it.Payload) && !strings.HasPrefix(TypeName(t), "int ") &&
+			(t.Kind == KName || TypeName(t) == "" && !(t.Kind == KApp && t.Kids[0].Kind == KName && !headIs(t, "∪")) || strings.HasPrefix(TypeName(t), "fn") || PlantPayloadPartsRefused) {
 			continue
 		}
 		if PlantPayloadSetRefused {
@@ -1231,6 +1253,9 @@ func (p *parser) liftPayloads(v *VariantDecl, named bool) error {
 	p.setDefs[jn] = &Apply{Fn: &Var{Name: generic}, Args: args}
 	return nil
 }
+
+// PlantPayloadPartsRefused refuses a payload of several parts, as before payloadparts-2026-12-23 (TestAPayloadOfSeveralPartsIsTheVariantsParameter).
+var PlantPayloadPartsRefused bool
 
 // PlantPayloadSetRefused refuses a payload of a set of its own, as before ADR 0247 (TestAPayloadsSetIsTheVariantsParameter).
 var PlantPayloadSetRefused bool
@@ -1306,6 +1331,12 @@ func (p *parser) set(e Expr) Expr {
 		if at := p.setAt[e.Name]; at > 0 && p.early == "" && !PlantSetNamedEarly {
 			p.early = fmt.Sprintf("line %d: set %s is named before it is defined, on line %d: a set is defined before what names it, and two that name each other are "+
 				"defined by themselves, which the language has not (type-algebra.md §3.1)", p.toks[max(p.i-1, 0)].line, e.Name, at)
+		}
+		if p.namedAt == nil {
+			p.namedAt = map[string]int{}
+		}
+		if p.namedAt[e.Name] == 0 {
+			p.namedAt[e.Name] = p.toks[max(p.i-1, 0)].line
 		}
 		return &Var{Name: p.setName(e.Name)}
 	case *Apply:

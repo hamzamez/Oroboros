@@ -327,7 +327,7 @@ func (e *ev) joinShape(vs []Val) Val {
 			w = append(w, w[0])
 		}
 		e.shaping++ // a literal's elements are no choice's arms: `fmt.Println(len(v), b)`'s table of any
-		out = shapeOf(e.join(w, 0, &cols, &res))
+		out = e.shapeOf(e.join(w, 0, &cols, &res))
 		e.shaping--
 	})
 	return out
@@ -565,16 +565,17 @@ func (e *ev) fillStrided(b tab, n Val, t tab) tab {
 // put is b with x at i.
 func (e *ev) put(b tab, i, x Val) tab {
 	e.inDomain(b, i, "a store")
+	e.stores(b.shape, x, "a table")
 	// A RECORD STORED IN A BUFFER OF BARE VALUES IS ITS SHAPE (data.md §4): a buffer learns its elements' shape from its first
 	// store, and a record of one field has one atom, as a bare value has, so it was stored as its field and read back bare:
 	// `t[n].x` was `.x` of a value (TestARecordOfOneFieldIsItsField). PlantRecordOfOneWhole.
 	if _, leaf := b.shape.(dyn); leaf && !PlantRecordOfOneWhole {
 		switch w := e.read(x).(type) {
 		case rec:
-			panic(reshape{shape: shapeOf(w)})
+			panic(reshape{shape: e.shapeOf(w)})
 		case tup:
 			if len(w.vs) > 0 {
-				panic(reshape{shape: shapeOf(w)})
+				panic(reshape{shape: e.shapeOf(w)})
 			}
 		}
 	}
@@ -594,7 +595,7 @@ func (e *ev) put(b tab, i, x Val) tab {
 	}
 	for _, v := range xs {
 		if n := len(atoms(v)); n != 1 {
-			panic(reshape{shape: shapeOf(x)})
+			panic(reshape{shape: e.shapeOf(x)})
 		}
 	}
 	iv := e.atom(i)
@@ -670,6 +671,9 @@ func (e *ev) length(t Val) Val {
 	case dyn, lit:
 		if e.sortOf(t) == "string" {
 			e.refuse("len(…) is a table's, and a String is text, the free monoid over Unicode scalars, not a table: its length and its indexing are not in the language: utf8_encode gives its bytes (docs/spec/strings.md)")
+		}
+		if k := e.sortOf(t); (k == "int" || k == "num" || k == "bool") && e.logic == nil && !PlantTwoKindsTogether {
+			e.refuse("len(…) is a table's or a map's, and %s is %s", e.nameOf(t), e.setOfVal(t))
 		}
 	case tab:
 		n := e.madeLen(t)
@@ -794,6 +798,7 @@ func (e *ev) write(v Val, x Val) {
 	}
 	e.outside(p.l, "written")
 	e.touch(p.l)
+	e.holdsKind(p, x)
 	if s, ok := e.store[p.l].(slot); ok {
 		for _, l := range p.path {
 			s = s.in(l)
@@ -906,6 +911,9 @@ func (e *ev) evalAt(t Exp, en *env) Val {
 		return clo{lam: t, env: en}
 	case Tuple:
 		v := tup{vs: e.evals(t.Xs, &env{[]Val{nil}, en})}
+		if v.of = v.variantOf(e); v.of == "" { // written, so its first part is a value of the program, whatever is known of it
+			v.of = plainProduct
+		}
 		if t.rel {
 			return e.owing(v)
 		}
@@ -1039,6 +1047,10 @@ func (e *ev) evalAt(t Exp, en *env) Val {
 			return nil
 		}
 		e.functionStatement(t, as)
+		// A LITERAL IS NO TABLE AND NO FUNCTION: the evaluator applies a rule whose value is a literal, k ↦ c, by apply, and `3[0]` went the same way and was 3
+		if l, ok := f.(lit); ok && len(as) == 1 && l.t.Kind != core.KStr && e.logic == nil && !PlantTwoKindsTogether {
+			e.refuse("%s is read as a table or called, and it is %s", e.nameOf(f), e.setOfVal(f))
+		}
 		at := e.node
 		e.node = t.node
 		v := e.apply(f, as)
@@ -1424,8 +1436,16 @@ func (e *ev) building(t Build, f func() Val) (v Val) {
 			defer func() {
 				if x := recover(); x != nil {
 					r, ok := x.(reshape)
-					if old, known := e.shape[t.id]; !ok || known && len(atoms(old)) == len(atoms(r.shape)) {
+					old, known := e.shape[t.id]
+					if !ok || known && len(atoms(old)) == len(atoms(r.shape)) {
 						panic(x)
+					}
+					if known && !refines(r.shape, old) {
+						what := "a table"
+						if t.Map {
+							what = "a map"
+						}
+						e.refuse("%s holds %s, and what is stored in it here is %s: it holds values of one set (data.md)", what, e.shapeSaid(old), e.shapeSaid(r.shape))
 					}
 					e.cur, e.store, e.ren, e.outer, e.depth, e.defs = cur, st, ren, e.outer[:outer], depth, defs
 					e.undo(s)
@@ -1532,16 +1552,28 @@ var PlantBinderSetUnbound bool
 
 func (e *ev) the(t The, en *env) Val {
 	v := e.eval(t.X, en)
-	if l, ok := t.Set.(Lit); ok && l.T.Kind == core.KStr && l.T.Str == core.ZerosSet {
-		if w, ok := e.read(v).(tab); ok && e.logic == nil {
-			if _, ok := w.shape.(dyn); !ok && !ir.PlantZerosOfAnyKind {
-				e.refuse("this table is made of 0, a number, and its elements are %s: make it of a value of that set", severalSaid(w.shape))
+	// A TABLE MADE OF A ZERO HOLDS VALUES OF THE ZERO'S SET (madeOf, onekind.go): of `0`, any set of numbers, the stores saying which
+	if l, ok := t.Set.(Lit); ok && l.T.Kind == core.KStr && e.logic == nil {
+		if m, ok := madeOf[l.T.Str]; ok {
+			w, ok := e.read(v).(tab)
+			if ok && !ir.PlantZerosOfAnyKind {
+				if _, leaf := w.shape.(dyn); !leaf {
+					e.refuse("this table is made of %s, and its elements are %s: make it of a value of that set", m.said, e.kindSaid(w.shape))
+				}
+				if d, ok := w.cols[0].(dyn); ok {
+					e.b.OwesElement(d.v, m.elem, m.said, e.line)
+				}
+				e.sorts[m.leaf] = m.sort
+				w.shape = dyn{m.leaf}
+				v = w
 			}
-			if d, ok := w.cols[0].(dyn); ok {
-				e.b.OwesNumbers(d.v, e.line)
+			if l.T.Str == core.ZerosSet {
+				return v
 			}
 		}
-		return v
+		if parts, ok := strings.CutPrefix(l.T.Str, core.ZeroPartsSet); ok {
+			return e.zeroParts(v, parts)
+		}
 	}
 	if l, ok := t.Set.(Lit); ok && l.T.Kind == core.KStr {
 		// A SET'S NAME DENOTES A SET (ADR 0073), a binder's as a header's: `x ∈ Nosuch = e` compiled, its claim read by nobody
@@ -2164,6 +2196,9 @@ func (e *ev) index(t, i Val) Val {
 		}
 		e.refuse("%s is applied to a function", e.kindSaid(t))
 	}
+	if k := e.sortOf(t); (k == "int" || k == "num" || k == "bool") && e.logic == nil && !PlantTwoKindsTogether {
+		e.refuse("%s is read as a table, and it is %s", e.nameOf(t), e.setOfVal(t))
+	}
 	e.within_(t, i)
 	switch t := t.(type) {
 	case rule:
@@ -2217,6 +2252,7 @@ func (e *ev) index(t, i Val) Val {
 		if t.shape == nil {
 			return e.global(core.NoneName())
 		}
+		e.keyKind(i)
 		n := len(atoms(t.shape))
 		res := e.b.FreshN(1 + n)
 		e.emit(ir.Stmt{Op: ir.ORead, Args: []ir.V{e.atom(t.v), e.atom(i)}, Res: res})

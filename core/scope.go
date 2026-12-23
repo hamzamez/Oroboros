@@ -80,6 +80,43 @@ func zeroSort(f *Term) (string, bool) {
 // ZerosSet is what a buffer made of `0` is claimed to be, a table of numbers.
 const ZerosSet = "buffer #numbers"
 
+// ZeroPartsSet begins what a buffer made of a product of zeros is claimed to be, `(0, false)`: 0_{A×B} = (0_A, 0_B), so its components' tables are each the host's
+// zeroed memory, and no loop fills them. What follows says each part's: n a number, b a truth value, f a double.
+const ZeroPartsSet = "buffer #zeros "
+
+// zeroParts is that claim of a rule whose every element is one product of zeros, "" of any other.
+func zeroParts(f *Term) string {
+	if PlantZeroPartsFilled || f.Kind != KFn || len(f.Params) != 1 || IsTupleBinder(f.Params[0]) {
+		return ""
+	}
+	t := f.Body()
+	if t.Kind != KFn || !isTupleLam(t) {
+		return ""
+	}
+	a := t.Body()
+	if a.Kind != KApp || len(a.Kids) < 3 || a.Kids[0].Kind != KName || a.Kids[0].Name != t.Params[0] {
+		return ""
+	}
+	parts := ""
+	for _, k := range a.Kids[1:] {
+		sort, zero := zeroSort(k)
+		switch {
+		case k.Kind == KInt && k.Int == 0:
+			parts += "n"
+		case zero && sort == "bool":
+			parts += "b"
+		case zero:
+			parts += "f"
+		default:
+			return ""
+		}
+	}
+	return ZeroPartsSet + parts
+}
+
+// PlantZeroPartsFilled fills a table made of a product of zeros by a loop, as before (TestATableOfZerosIsOfNumbers).
+var PlantZeroPartsFilled bool
+
 // localBinder is D of one binder of a `local` around its body.
 func localBinder(x string, e, body *Term) *Term {
 	head := func(t *Term, name string) bool {
@@ -101,6 +138,9 @@ func localBinder(x string, e, body *Term) *Term {
 		}
 		if elem, ok := zeroSort(f); ok {
 			return App(Name("build"), n, Fn([]string{x}, rebind(App(Name(AscribeName), Str("buffer "+elem), Name(x)))))
+		}
+		if parts := zeroParts(f); parts != "" {
+			return App(Name("build"), n, Fn([]string{x}, rebind(App(Name(AscribeName), Str(parts), Name(x)))))
 		}
 		// A FILL LOOP: element i is (f i), or v for a literal v (the constant
 		// table K v). The size is bound once, since the loop reads it again.

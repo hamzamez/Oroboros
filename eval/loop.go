@@ -463,10 +463,8 @@ func (e *ev) loopSort(was, got Val) {
 	if PlantLoopSortsUnchecked || e.logic != nil || e.shaping != 0 || e.tagOf(was) != "" || e.tagOf(got) != "" {
 		return
 	}
-	names := map[string]string{"int": "Int", "num": "N", "string": "String", "bool": "Bool"}
-	a, b := e.sortOf(was), e.sortOf(got)
-	if names[a] != "" && names[b] != "" && a != b && !(a == "int" && b == "num" || a == "num" && b == "int") {
-		e.refuse("a loop's variable is %s, %s, and a back edge brings %s, %s: a value is of one sort", e.kindSaid(was), names[a], e.kindSaid(got), names[b])
+	if e.twoSets(was, got) {
+		e.refuse("a loop's variable is %s, %s, and a back edge brings %s, %s: a value is of one sort", e.kindSaid(was), e.armSaid(was), e.kindSaid(got), e.armSaid(got))
 	}
 }
 
@@ -622,7 +620,7 @@ func (e *ev) staticLoop(t Loop, en *env, inits []Val, inv *clo) (Val, bool) {
 			return o.val, true
 		}
 		t2, ok := o.val.(tup)
-		if !ok || !static(t2) {
+		if !ok || !static(t2) || e.anyTwoSets(state, t2.vs) { // a variable of two sets is refused of the loop as code (loopSort)
 			return fail()
 		}
 		state, store = t2.vs, next

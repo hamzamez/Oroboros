@@ -27,6 +27,8 @@ type (
 		rel *relevance
 		// part says it is a segment of a loop's state, its table and its two ends (opened, part.go)
 		part bool
+		// of is, in a table's or a map's shape, the variant its elements are values of (onekind.go), "" where that is not known
+		of string
 	}
 	rec struct {
 		labels []string
@@ -123,9 +125,9 @@ type relevance struct{ from string }
 // with is t of other components, the same value still: one said to be in its set, read after a join, or left by a scope.
 func (t tup) with(vs []Val) tup {
 	if PlantRelevanceLeftBehind {
-		return tup{vs: vs, part: t.part}
+		return tup{vs: vs, part: t.part, of: t.of}
 	}
-	return tup{vs, t.rel, t.part}
+	return tup{vs, t.rel, t.part, t.of}
 }
 
 // PlantRelevanceLeftBehind makes a value again without what it owes, as before (TestAFailureInItsSetIsStillOwed).

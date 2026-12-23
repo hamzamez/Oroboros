@@ -32,7 +32,7 @@ func TestAValueOfAnotherKindIsRefusedAtItsCall(t *testing.T) {
 		{"go", "testdata/kinds/stmt.oro", "a statement's value is a function, io.print_line", &eval.PlantFunctionStatementDropped, "PlantFunctionStatementDropped"},
 		{"go", "testdata/kinds/conjunct.oro", ", and x + 200 < 3 is false here", &ir.PlantConjunctUnnamed, "ir.PlantConjunctUnnamed"},
 		{"go", "testdata/kinds/strindex.oro", "an index is a table's, and a String is text", &eval.PlantStringIndexed, "PlantStringIndexed"},
-		{"go", "testdata/kinds/tails.oro", "and another an integer literal, Int: a value is of one sort", &eval.PlantTailSortsUnchecked, "PlantTailSortsUnchecked"},
+		{"go", "testdata/kinds/tails.oro", "one arm of a choice gives String and another Int: no set holds both", &eval.PlantTailSortsUnchecked, "PlantTailSortsUnchecked"},
 		{"go", "testdata/kinds/sorts.oro", "these are an integer and a String", &eval.PlantTwoSortsEqual, "PlantTwoSortsEqual"},
 		{"go", "testdata/kinds/where.oro", "g's `where` is false at a call: g requires n <= 2, which is false, with n = 3", &eval.PlantFalseUnsaid, "PlantFalseUnsaid"},
 	}
@@ -41,8 +41,9 @@ func TestAValueOfAnotherKindIsRefusedAtItsCall(t *testing.T) {
 			t.Errorf("%s: %v; want it refused, %q", c.src, err, c.why)
 		}
 		*c.plant = true
+		eval.PlantTwoKindsTogether = c.plant == &eval.PlantTailSortsUnchecked // the relation of two sets refuses the tails too
 		_, err := compileWith(c.target, c.src, "", "gen", false, nil)
-		*c.plant = false
+		*c.plant, eval.PlantTwoKindsTogether = false, false
 		if err != nil && strings.Contains(err.Error(), c.why) {
 			t.Errorf("%s: %s, and %v, so this test cannot see it", c.src, c.name, err)
 		}

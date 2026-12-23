@@ -379,6 +379,7 @@ func (p *Program) entry(name, irName string) (f *ir.Func, sig *core.Sig, more bo
 				before = e.before(own, as)
 			}
 			v = e.apply(v, as)
+			e.answersKind(name, p.Sigs[name], as, v)
 			if sg := p.Sigs[name]; sg != nil && !e.cur.closed {
 				v = e.made(sg, v)
 			}

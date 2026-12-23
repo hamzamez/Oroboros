@@ -64,6 +64,57 @@ func (e *ev) fitsWithin(v Val, ty, where string) {
 	}
 }
 
+// ofKind asks that v is of ty's kind, by recursion on the set: a variant's slots each of its payload's, whatever the tag, a product's and a record's
+// parts each of its own, and a table's or a map's contents (fitsWithin). It is the part of v ∈ ty that needs no proof, so it is asked where nothing is read.
+func (e *ev) ofKind(v Val, ty, where string) {
+	if e.logic != nil || ty == "" {
+		return
+	}
+	ty = e.prog.denotes(unbuffer(ty))
+	if ty == core.UnitType { // held as itself or, through a host or a join, as 0
+		if k := e.sortOf(v); k != "" && k != "int" && k != "tuple" {
+			e.refuse("%s: %s is %s, but () is required here", where, e.nameOf(v), e.setOfVal(v))
+		}
+		return
+	}
+	e.ofItsVariant(v, ty, where)
+	switch w := e.read(v).(type) {
+	case absent:
+		return
+	case tup:
+		if vr, ok := e.prog.variant(ty); ok {
+			for j, s := range vr.slots {
+				if vr.unit[j] {
+					s = core.UnitType
+				}
+				if len(w.vs) == len(vr.slots)+1 && len(vr.of[j]) > 0 {
+					e.ofKind(w.vs[j+1], s, where+"'"+vr.of[j][0].name)
+				}
+			}
+			return
+		}
+		if cs := core.ProdTypes(ty); cs != nil && len(cs) == len(w.vs) {
+			for i, c := range cs {
+				e.ofKind(w.vs[i], c, fmt.Sprintf("%s.%d", where, i+1))
+			}
+			return
+		}
+	case rec:
+		if ls, ts := core.RecordFields(ty); core.IsRecord(ty) {
+			for i, l := range ls {
+				for j, n := range w.labels {
+					if n == l {
+						e.ofKind(w.vs[j], ts[i], where+"."+l)
+					}
+				}
+			}
+			return
+		}
+	}
+	e.fits(v, e.tg.UnfoldType("", ty), where)
+	e.fitsWithin(v, ty, where)
+}
+
 // rowsOneSort asks a literal map's rows that its keys are of one sort, and its values, as a literal table's entries are.
 func (e *ev) rowsOneSort(rows [][2]Val) {
 	if ir.PlantInnerKindsUnasked {
@@ -72,6 +123,7 @@ func (e *ev) rowsOneSort(rows [][2]Val) {
 	ks, xs := make([]Val, len(rows)), make([]Val, len(rows))
 	for i, r := range rows {
 		ks[i], xs[i] = r[0], r[1]
+		e.keyKind(r[0])
 	}
 	e.ofOneSort(ks, "a map's keys are of one sort, and the key of its row")
 	e.ofOneSort(xs, "a map's values are of one sort, and the value of its row")

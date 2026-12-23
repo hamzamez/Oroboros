@@ -1,0 +1,105 @@
+// Go's types, made, taken apart and asked: every function of targets/go/reflect.oro over a Type, a field, a method and a tag (golib_reflect_test.go)
+use go
+use go/fmt
+use go/crypto/x509/pkix
+use go/net/url
+use go/reflect
+use go/reflect/ChanDir
+use go/reflect/Kind
+use go/reflect/Method
+use go/reflect/StructField
+use go/reflect/StructTag
+use go/reflect/Type
+use go/reflect/Value
+use go/reflect/ValueError
+use go/strings
+use go/time
+
+fn p(a) { ignore(fmt.Println(a)) }
+fn of(x) { case reflect.TypeOf(x) { 'some(t) -> t; 'none -> abandon("no type") } }
+
+fn one(t) {
+    ignore(fmt.Println(Type.String(t), Type.Name(t), Type.PkgPath(t), Kind.String(Type.Kind(t)), Type.Size(t), Type.Align(t), Type.FieldAlign(t), Type.Comparable(t), Type.NumMethod(t), Type.CanSeq(t), Type.CanSeq2(t)))
+}
+
+fn made() {
+    (i, s) = (of(1), of("a"))
+    one(reflect.PointerTo(i))
+    one(reflect.SliceOf(s))
+    a = reflect.ArrayOf(3, i)
+    one(a)
+    if Type.Kind(a) == reflect.ArrayKind { ignore(fmt.Println(Type.Len(a), Type.String(Type.Elem(a)))) } else { () }
+    if Type.Comparable(s) {
+        m = reflect.MapOf(s, a)
+        one(m)
+        if Type.Kind(m) == reflect.MapKind { ignore(fmt.Println(Type.String(Type.Key(m)), Type.String(Type.Elem(m)))) } else { () }
+    } else { () }
+    if Type.Size(i) < 65536 {
+        c = reflect.ChanOf(reflect.RecvDir, i)
+        one(c)
+        if Type.Kind(c) == reflect.Chan { ignore(fmt.Println(Type.ChanDir(c), ChanDir.String(Type.ChanDir(c)), ChanDir.String(reflect.SendDir), ChanDir.String(reflect.BothDir), ChanDir.String(9))) } else { () }
+    } else { () }
+    f = reflect.FuncOf(array { i, reflect.SliceOf(s) }, array { s, i }, true)
+    one(f)
+    if Type.Kind(f) == reflect.Func {
+        ignore(fmt.Println(Type.IsVariadic(f), Type.NumIn(f), Type.NumOut(f)))
+        loop k = 0 { k < Type.NumIn(f) -> { ignore(fmt.Println("in", Type.String(Type.In(f, k)))); again(k + 1) }; else -> () }
+        loop k = 0 { k < Type.NumOut(f) -> { ignore(fmt.Println("out", Type.String(Type.Out(f, k)))); again(k + 1) }; else -> () }
+        Type.Ins(f, fn(t) { ignore(fmt.Println("ins", Type.String(t))); false })
+        Type.Outs(f, fn(t) { ignore(fmt.Println("outs", Type.String(t))); true })
+    } else { () }
+    st = reflect.StructOf(array { StructField.of("Name", s, StructTag.of("json:\"name,omitempty\" db:\"\""), false), StructField.of("Age", of(go.as_uint8(1)), StructTag.of(""), false) })
+    one(st)
+}
+
+fn told(f) {
+    tag = StructField.Tag(f)
+    path = StructField.Index(f)
+    kept = StructTag.Lookup(tag, "asn1")
+    ignore(fmt.Println(StructField.Name(f), StructField.PkgPath(f), Type.String(StructField.Type(f)), StructField.Offset(f), len(path), StructField.Anonymous(f), StructField.IsExported(f), StructTag.Get(tag, "asn1"), StructTag.String(tag)))
+    case kept { 'some(v) -> ignore(fmt.Println("asn1", v)); 'none -> () }
+}
+
+fn fields(t) {
+    if Type.Kind(t) != reflect.Struct { () } else {
+        loop i = 0 { i < Type.NumField(t) -> { told(Type.Field(t, i)); again(i + 1) }; else -> () }
+        Type.Fields(t, fn(f) { ignore(fmt.Println("field", StructField.Name(f))); true })
+        all = reflect.VisibleFields(t)
+        loop i = 0 { i < len(all) -> { told(Type.FieldByIndex(t, StructField.Index(all[i]))); again(i + 1) }; else -> () }
+        case Type.FieldByName(t, "Critical") { 'some(f) -> told(f); 'none -> p("no Critical") }
+        case Type.FieldByName(t, "Nope") { 'some(f) -> told(f); 'none -> p("no Nope") }
+        case Type.FieldByNameFunc(t, fn(n) { strings.HasPrefix(n, "V") }) { 'some(f) -> told(f); 'none -> p("no V") }
+    }
+}
+
+fn methods(t) {
+    loop i = 0 { i < Type.NumMethod(t) -> { m = Type.Method(t, i); ignore(fmt.Println(Method.Name(m), Method.PkgPath(m), Type.String(Method.Type(m)), Method.Index(m), Method.IsExported(m), case Method.Func(m) { 'some(_) -> true; 'none -> false })); again(i + 1) }; else -> () }
+    Type.Methods(t, fn(m) { ignore(fmt.Println("method", Method.Name(m))); true })
+    case Type.MethodByName(t, "String") { 'some(m) -> ignore(fmt.Println(Method.Index(m))); 'none -> p("no String") }
+}
+
+fn numbers() {
+    (i8, u8, f, c) = (of(go.as_int32(1)), of(go.as_uint8(1)), of(1.5), of(go.complex(1.0, 2.0)))
+    if Type.Kind(i8) == reflect.Int32 { ignore(fmt.Println(Type.Bits(i8), Type.OverflowInt(i8, 2147483647), Type.OverflowInt(i8, 2147483648))) } else { () }
+    if Type.Kind(u8) == reflect.Uint8 { ignore(fmt.Println(Type.Bits(u8), Type.OverflowUint(u8, 255), Type.OverflowUint(u8, 256))) } else { () }
+    if Type.Kind(f) == reflect.Float64 { ignore(fmt.Println(Type.Bits(f), Type.OverflowFloat(f, 1.0e20))) } else { () }
+    if Type.Kind(c) == reflect.Complex128 { ignore(fmt.Println(Type.Bits(c), Type.OverflowComplex(c, go.complex(1.0, 2.0)))) } else { () }
+}
+
+export fn main() {
+    made()
+    t = reflect.TypeFor(pkix.Extension)()
+    one(t)
+    fields(t)
+    stringer = reflect.TypeFor(fmt.Stringer)()
+    tt = reflect.TypeFor(time.Time)()
+    one(stringer)
+    methods(stringer)
+    methods(reflect.TypeFor(url.Values)())
+    if Type.Kind(stringer) == reflect.Interface { ignore(fmt.Println(Type.Implements(tt, stringer), Type.Implements(t, stringer))) } else { () }
+    ignore(fmt.Println(Type.AssignableTo(tt, stringer), Type.AssignableTo(stringer, tt), Type.ConvertibleTo(of(1), of(1.5)), Type.ConvertibleTo(tt, of(1))))
+    numbers()
+    e = ValueError.of("reflect.Value.Int", reflect.StringKind)
+    ignore(fmt.Println(ValueError.Error(e), ValueError.Method(e), ValueError.Kind(e)))
+    ignore(fmt.Println(reflect.DeepEqual(go.strings(array { "a" }), go.strings(array { "a" })), reflect.DeepEqual(1, "1")))
+}

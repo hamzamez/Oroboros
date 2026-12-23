@@ -1,0 +1,270 @@
+// Go's values, read, written, walked and called: every function of targets/go/reflect.oro over a Value, a MapIter and a SelectCase (golib_reflect_test.go)
+use go
+use go/crypto/x509/pkix/Extension
+use go/encoding/asn1
+use go/encoding/json
+use go/fmt
+use go/net/http
+use go/net/url
+use go/net/url/URL
+use go/reflect
+use go/reflect/MapIter
+use go/reflect/Method
+use go/reflect/SelectCase
+use go/reflect/StructField
+use go/reflect/Type
+use go/reflect/Value
+use go/sort
+use go/strings
+use go/time
+use go/time/Time
+use result
+
+fn p(a) { ignore(fmt.Println(a)) }
+fn of(x) { case reflect.TypeOf(x) { 'some(t) -> t; 'none -> abandon("no type") } }
+fn val(x) { case reflect.ValueOf(x) { 'some(v) -> v; 'none -> abandon("no value") } }
+fn elem(v) { if Value.Kind(v) == reflect.Pointer || Value.Kind(v) == reflect.Interface { case Value.Elem(v) { 'some(e) -> e; 'none -> abandon("nil") } } else { abandon("no pointer") } }
+// a new place of a type
+fn place(t) { elem(reflect.New(t)) }
+fn show(v) { if Value.CanInterface(v) { ignore(fmt.Println(Value.Interface(v))) } else { p("kept to itself") } }
+fn there(o) { case o { 'some(v) -> show(v); 'none -> p("none") } }
+
+fn asked(v) {
+    ignore(fmt.Println(Value.Kind(v), Type.String(Value.Type(v)), Value.CanSet(v), Value.CanAddr(v), Value.CanInterface(v), Value.CanInt(v), Value.CanUint(v), Value.CanFloat(v), Value.CanComplex(v), Value.IsZero(v), Value.Comparable(v), Value.NumMethod(v), Value.String(v)))
+}
+
+fn read(v) {
+    k = Value.Kind(v)
+    asked(v)
+    case {
+        k == reflect.BoolKind -> p(Value.Bool(v))
+        k >= reflect.IntKind && k <= reflect.Int64 -> ignore(fmt.Println(Value.Int(v), Value.OverflowInt(v, 300)))
+        k >= reflect.Uint && k <= reflect.Uintptr -> ignore(fmt.Println(Value.Uint(v), Value.OverflowUint(v, 300)))
+        k == reflect.Float32 || k == reflect.Float64 -> ignore(fmt.Println(Value.Float(v), Value.OverflowFloat(v, 1.0)))
+        k == reflect.Complex64 || k == reflect.Complex128 -> ignore(fmt.Println(go.imag(Value.Complex(v)), Value.OverflowComplex(v, go.complex(1.0, 1.0))))
+        k == reflect.StringKind -> if 2 <= Value.Len(v) { ignore(fmt.Println(Value.Len(v), Value.String(Value.Slice(v, 1, Value.Len(v))))) } else { () }
+        k == reflect.Slice -> {
+            ignore(fmt.Println(Value.Len(v), Value.Cap(v), Value.IsNil(v), Value.Pointer(v) == 0))
+            if Type.Kind(Type.Elem(Value.Type(v))) == reflect.Uint8 { p(go.string_of_bytes(Value.Bytes(v))) } else { () }
+            loop i = 0 { i < Value.Len(v) -> { show(Value.Index(v, i)); again(i + 1) }; else -> () }
+            if 1 <= Value.Cap(v) { a = Value.Slice3(v, 0, 1, 1); show(a) } else { () }
+        }
+        else -> ()
+    }
+}
+
+fn written() {
+    b = place(of(true))
+    if Value.CanSet(b) && Value.Kind(b) == reflect.BoolKind { Value.SetBool(b, true); show(b); Value.SetZero(b); show(b) } else { () }
+    n = place(of(go.as_int16(1)))
+    if Value.CanSet(n) && Value.Kind(n) == reflect.Int16 { Value.SetInt(n, 70000); show(n) } else { () }
+    u = place(of(go.as_uint8(1)))
+    if Value.CanSet(u) && Value.Kind(u) == reflect.Uint8 { Value.SetUint(u, 258); show(u) } else { () }
+    f = place(of(1.5))
+    if Value.CanSet(f) && Value.Kind(f) == reflect.Float64 { Value.SetFloat(f, 2.25); show(f) } else { () }
+    c = place(of(go.complex(0.0, 0.0)))
+    if Value.CanSet(c) && Value.Kind(c) == reflect.Complex128 { Value.SetComplex(c, go.complex(1.0, 2.0)); show(c) } else { () }
+    s = place(of("a"))
+    if Value.CanSet(s) && Value.Kind(s) == reflect.StringKind { Value.SetString(s, "written"); show(s) } else { () }
+    t = val("given")
+    if Value.CanSet(s) { if Value.CanInterface(t) { if Type.AssignableTo(Value.Type(t), Value.Type(s)) { Value.Set(s, t); show(s) } else { () } } else { () } } else { () }
+    var w := array { 97, 98, 99, 100 }
+    y = place(of(go.bytes(array { 1 })))
+    if Value.CanSet(y) && Value.Kind(y) == reflect.Slice {
+        if Type.Kind(Type.Elem(Value.Type(y))) == reflect.Uint8 { Value.SetBytes(y, w) } else { () }
+        if 2 <= Value.Cap(y) { Value.SetLen(y, 2) } else { () }
+        if Value.Len(y) <= 3 && 3 <= Value.Cap(y) { Value.SetCap(y, 3) } else { () }
+        ignore(fmt.Println(Value.Len(y), Value.Cap(y)))
+        Value.Grow(y, 10)
+        ignore(fmt.Println(Value.Len(y), Value.Cap(y) >= 12))
+        show(y)
+        Value.Clear(y)
+        show(y)
+    } else { () }
+    if Value.CanAddr(y) { asked(Value.Addr(y)) } else { () }
+    if Value.CanAddr(y) { p(Value.UnsafeAddr(y) != 0) } else { () }
+}
+
+fn slices() {
+    t = of(go.strings(array { "a" }))
+    if Type.Kind(t) == reflect.Slice {
+        a = reflect.MakeSlice(t, 1, 4)
+        (x, y) = (val("x"), val("y"))
+        b = reflect.Append(a, x, y)
+        c = reflect.AppendSlice(b, b)
+        show(c)
+        ignore(fmt.Println(reflect.Copy(c, a), Value.Len(c)))
+        if 2 <= Value.Len(c) { reflect.Swapper(c, 0, 1) } else { () }
+        show(c)
+        there(reflect.Indirect(c))
+        there(reflect.Indirect(reflect.New(t)))
+        show(reflect.Zero(t))
+        // the values yielded are Go's ints
+        if Type.CanSeq(Value.Type(c)) { Value.Seq(c, fn(i) { show(i); true }); () } else { () }
+        if Type.CanSeq2(Value.Type(c)) { Value.Seq2(c, fn(i, e) { show(i); show(e); false }); () } else { () }
+    } else { () }
+}
+
+fn maps() {
+    (kt, et) = (of("k"), of(1))
+    if Type.Comparable(kt) {
+        t = reflect.MapOf(kt, et)
+        if Type.Kind(t) == reflect.MapKind {
+            m = reflect.MakeMap(t)
+            put(m, "one", 1)
+            put(m, "two", 2)
+            ignore(fmt.Println(Value.Len(m)))
+            show(m)
+            there(Value.MapIndex(m, val("one")))
+            there(Value.MapIndex(m, val("three")))
+            ks = Value.MapKeys(m)
+            var names := array { if k < len(ks) { Value.String(ks[k]) } else { strings.ToLower("") } : k ∈ 0..1 }
+            sort.Strings(names)
+            ignore(fmt.Println(len(ks), names[0], names[1]))
+            it = Value.MapRange(m)
+            var sum := 0
+            loop k = 0 {
+                k < 2 && MapIter.Next(it) -> {
+                    v = MapIter.Value(it)
+                    if Value.Kind(v) == reflect.IntKind { sum := (sum + Value.Int(v) % 1000 + len(Value.String(MapIter.Key(it)))) % 1000 } else { () }
+                    again(k + 1)
+                }
+                else -> ()
+            }
+            p(sum)
+            other = reflect.MakeMapWithSize(t, 10)
+            put(other, "z", 26)
+            ignore(MapIter.Reset(it, other))
+            (pk, pv) = (place(kt), place(et))
+            if MapIter.Next(it) { if Value.CanSet(pk) { if Value.CanSet(pv) { Value.SetIterKey(pk, it); Value.SetIterValue(pv, it); show(pk); show(pv) } else { () } } else { () } } else { () }
+            one = val("one")
+            if Value.CanInterface(one) { Value.DeleteMapIndex(m, one) } else { () }
+            show(m)
+            Value.Clear(m)
+            ignore(fmt.Println(Value.Len(m)))
+        } else { () }
+    } else { () }
+}
+fn put(m, k, n) {
+    (a, b) = (val(k), val(n))
+    if Value.CanInterface(m) && Value.Kind(m) == reflect.MapKind { if Value.CanInterface(a) { if Value.CanInterface(b) { Value.SetMapIndex(m, a, b) } else { () } } else { () } } else { () }
+}
+
+fn structs() {
+    v = val(Extension.of(asn1.ObjectIdentifierOf(array { 2, 5 }), true, array { 1, 2 }))
+    asked(v)
+    if Value.Kind(v) == reflect.Struct {
+        loop i = 0 { i < Value.NumField(v) -> { show(Value.Field(v, i)); again(i + 1) }; else -> () }
+        Value.Fields(v, fn(f, x) { ignore(fmt.Println(StructField.Name(f), Value.CanSet(x))); true })
+        show(Value.FieldByIndex(v, array { 1 }))
+        case Value.FieldByIndexErr(v, array { 0 }) { result.'ok(x) -> show(x); result.'err(e) -> p(e) }
+        there(Value.FieldByName(v, "Critical"))
+        there(Value.FieldByName(v, "critical"))
+        there(Value.FieldByNameFunc(v, fn(n) { strings.HasSuffix(n, "ue") }))
+    } else { () }
+    // a host's object, written through its fields, and read by its own accessors before and after
+    t = page()
+    e = elem(val(t))
+    if Value.Kind(e) == reflect.Struct {
+        case Value.FieldByName(e, "Scheme") {
+            'none -> ()
+            'some(f) -> if Value.CanSet(f) && Value.Kind(f) == reflect.StringKind {
+                before = URL.Scheme(t)
+                (g, h) = (Value.String(f), Value.IsZero(f))
+                Value.SetString(f, "")
+                ignore(fmt.Println(before, URL.Scheme(t), g, h, Value.String(f), Value.IsZero(f), URL.String(t)))
+            } else { () }
+        }
+    } else { () }
+    m = elem(val(http.NewTransport()))
+    if Value.Kind(m) == reflect.Struct { case Value.FieldByName(m, "idleMu") { 'none -> (); 'some(f) -> { asked(f); show(f) } } } else { () }
+}
+fn page() { case url.Parse("https://example.org/a%20b") { result.'ok(x) -> x; result.'err(_) -> abandon("no URL") } }
+
+fn calls() {
+    u = val(page())
+    loop i = 0 { i < Value.NumMethod(u) && i < 2 -> { ignore(fmt.Println(Type.String(Value.Type(Value.Method(u, i))))); again(i + 1) }; else -> () }
+    Value.Methods(u, fn(m, f) { ignore(fmt.Println(Method.Name(m), Type.NumMethod(Value.Type(f)))); false })
+    case Value.MethodByName(u, "Nope") { 'some(_) -> p("Nope"); 'none -> p("none") }
+    case Value.MethodByName(u, "EscapedPath") {
+        'none -> ()
+        'some(f) -> if Value.CanInterface(f) && Value.Kind(f) == reflect.Func { r = Value.Call(f, array {}); if len(r) == 1 { show(r[0]) } else { () } } else { () }
+    }
+    (i, s) = (of(1), of("a"))
+    t = reflect.FuncOf(array { i, reflect.SliceOf(s) }, array { s }, true)
+    if Type.Kind(t) == reflect.Func {
+        joined = reflect.MakeFunc(t, fn(args) {
+            if len(args) != 2 { args } else { if Value.Kind(args[1]) == reflect.Slice { array { val(fmt.Sprint(Value.Len(args[1]), Value.String(args[0]))) } } else { args } }
+        })
+        if Value.CanInterface(joined) && Value.Kind(joined) == reflect.Func {
+            r = Value.Call(joined, array { val(3), val("x"), val("y") })
+            if len(r) == 1 { show(r[0]) } else { () }
+            two = array { val(3), val(go.strings(array { "x", "y", "z" })) }
+            if Type.IsVariadic(Value.Type(joined)) {
+                q = Value.CallSlice(joined, two)
+                if len(q) == 1 { show(q[0]) } else { () }
+            } else { () }
+        } else { () }
+    } else { () }
+}
+
+fn turned() {
+    v = val(65)
+    f = of(1.5)
+    if Value.CanConvert(v, f) { show(Value.Convert(v, f)) } else { () }
+    ignore(fmt.Println(Value.CanConvert(v, reflect.TypeFor(time.Time)())))
+    (a, b) = (val(65), val("65"))
+    if Value.Comparable(v) { ignore(fmt.Println(Value.Equal(v, a), Value.Equal(v, b))) } else { () }
+    n = val(time.Unix(0, 0))
+    if Value.CanInterface(n) {
+        case reflect.TypeAssert(time.Time)(n) { 'some(x) -> p(Time.Unix(x)); 'none -> p("no time") }
+        case reflect.TypeAssert(url.URL)(n) { 'some(_) -> p("a URL"); 'none -> p("no URL") }
+    } else { () }
+    (nil, why) = json.Unmarshal(go.bytes_of_string("null"), out go.Value)
+    ignore(why)
+    case reflect.ValueOf(nil) { 'some(_) -> p("?"); 'none -> p("nothing") }
+}
+
+fn channels() {
+    s = of("a")
+    if Type.Size(s) < 65536 {
+        t = reflect.ChanOf(reflect.BothDir, s)
+        if Type.ChanDir(t) == 3 {
+            c = reflect.MakeChan(t, 2)
+            hi = val("hi")
+            if Value.CanInterface(hi) && Type.ChanDir(Value.Type(c)) == 3 {
+                cases = array { SelectCase.receiving(c), SelectCase.sending(c, hi) }
+                (k, _, _) = reflect.Select(cases)
+                ignore(fmt.Println(k, Value.Buffered(c), SelectCase.Dir(cases[1]), case SelectCase.Send(cases[1]) { 'some(_) -> true; 'none -> false }, case SelectCase.Send(cases[0]) { 'some(_) -> true; 'none -> false }, case SelectCase.Chan(cases[0]) { 'some(_) -> true; 'none -> false }))
+            } else { () }
+            if Value.CanInterface(hi) && Type.ChanDir(Value.Type(c)) == 3 { Value.Send(c, hi) } else { () }
+            if Value.CanInterface(hi) && Type.ChanDir(Value.Type(c)) == 3 { p(Value.TrySend(c, hi)) } else { () }
+            if Type.ChanDir(Value.Type(c)) == 3 { there(Value.Recv(c)) } else { () }
+            (_, x, ok) = reflect.Select(array { SelectCase.receiving(c), SelectCase.otherwise() })
+            there(x)
+            p(ok)
+            if Type.ChanDir(Value.Type(c)) == 3 { (y, o) = Value.TryRecv(c); there(y); p(o) } else { () }
+            if Type.ChanDir(Value.Type(c)) == 3 { Value.Close(c) } else { () }
+            if Type.ChanDir(Value.Type(c)) == 3 { (y, o) = Value.TryRecv(c); there(y); p(o) } else { () }
+            if Type.ChanDir(Value.Type(c)) == 3 { there(Value.Recv(c)) } else { () }
+        } else { () }
+    } else { () }
+}
+
+export fn main() {
+    read(val(true))
+    read(val(-7))
+    read(val(go.as_uint8(200)))
+    read(val(1.5))
+    read(val(go.complex(1.0, 2.0)))
+    read(val("text"))
+    read(val(go.strings(array { "a", "b", "c" })))
+    read(val(go.bytes(array { 104, 105 })))
+    written()
+    slices()
+    maps()
+    structs()
+    calls()
+    turned()
+    channels()
+}

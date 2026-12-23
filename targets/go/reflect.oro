@@ -1,29 +1,84 @@
-// reflect, DECLARED BY HAND, PROGRAM FIRST (examples/json/jsoneq.oro). Read off src/reflect/{type,value,deepequal}.go in the Go 1.27 toolchain.
+// reflect, DECLARED BY HAND, PROGRAM FIRST (examples/json/jsoneq.oro, examples/crypto/certfields.oro, examples/net/fetchwith.oro, examples/codec/asn1of.oro). Read off
+// src/reflect/{type,value,map,iter,makefunc,visiblefields,swapper,deepequal}.go in the Go 1.27 toolchain.
 //
-// WHAT OF IT MEANS ANYTHING HERE. A set of this language is a claim, proven and gone before the program runs, so no value of its own has a type to ask for. ONE THING DOES, Go's `any`, go.Value: a
-// box a host fills, a decoded JSON tree, a context's value, what a sync.Map holds, whose content was made at a type Go wrote beside it. Of a box there are two questions that go.as, which
-// asks for one set the program names, does not answer: WHICH TYPE IS IT, TypeOf, to say what came where something else was wanted, and ARE TWO THE SAME all the way down, DeepEqual, which no program
-// can write, the depth being the box's. Those two are declared, and what a Type says of itself.
+// WHAT OF IT MEANS ANYTHING HERE. A set of this language is a claim, proven and gone before the program runs, so no value of its own has a type to ask for. What has one is Go's `any`,
+// go.Value: a box a host fills, a decoded tree, a struct a Go library answers. go.as takes one apart at a set the program names. This package takes it apart where the program can name none:
+// every field of a struct, every element of a tree, a field whose name was read from a file.
 //
-// THE ALGEBRA. TYPEOF is a function from the boxes to Go's types, none of the box of nothing; its fibers are Go's identical types, so go.as(go.Value, T)(x) is 'some exactly where
-// TypeOf(x) is T's. A TYPE is a term over Go's constructors, KIND its head and ELEM, KEY and LEN its arguments, each defined at the heads that have it; two are identical where Go's
-// `==` says so. ASSIGNABLETO is the preorder of what may be given where, IMPLEMENTS its part above an interface, and COMPARABLE the domain of Go's `==`: a key of a sync.Map that is not
-// in it ends the program. DEEPEQUAL is `==` carried through pointers, slices and maps, the greatest such relation where a value holds itself; it is an equivalence but for a NaN and a
-// function, which are not equal to themselves, and an empty slice is not a nil one.
+// THE ALGEBRA OF TYPES. TYPEOF is a function from the boxes to Go's types, none of the box of nothing; its fibers are Go's identical types, so go.as(go.Value, T)(x) is 'some exactly where
+// TypeOf(x) is T's. A TYPE is a term over Go's constructors, KIND its head and ELEM, KEY, LEN, FIELD(i), IN(i), OUT(i) its arguments, each defined at the heads that have it; POINTERTO, SLICEOF,
+// ARRAYOF, MAPOF, CHANOF, FUNCOF and STRUCTOF are the constructors and those their inverses: Elem(SliceOf(t)) = t, Key(MapOf(k, e)) = k. Two types are identical where Go's `==` says so.
+// ASSIGNABLETO is the preorder of what may be given where, IMPLEMENTS its part above an interface, and COMPARABLE the domain of Go's `==`: a key of a sync.Map that is not in it ends the
+// program. DEEPEQUAL is `==` carried through pointers, slices and maps, the greatest such relation where a value holds itself; it is an equivalence but for a NaN and a function, which are not
+// equal to themselves, and an empty slice is not a nil one.
+//
+// THE ALGEBRA OF VALUES. A VALUE is (t, p, φ): a type, a place that holds a value of it, and what may be done there, φ ⊆ {set it, take it out}. ValueOf puts what a box holds in a place of its
+// own, and INTERFACE is its inverse, Interface(ValueOf(x)) = x. FIELD, INDEX and ELEM go from a place to one inside it or one it points at, so a Value is a cursor over Go's memory and
+// StructField.Index a path of it. The three parts never change, so KIND, TYPE, CANSET, CANINTERFACE and NUMFIELD are functions of the Value alone; what is AT the place is the program's to write,
+// and INT, LEN and INDEX read it as it is when they are asked. Elem(New(t)) is a new place that holds t's zero and may be set, SET the store at one: after Set(v, x), Interface(v) is
+// Interface(x). ZERO(t) is t's zero in a place nobody writes.
+//
+// GO'S ZERO reflect.Value, the value of nothing, IS NO VALUE HERE: it is 'none, at each function whose document says it may answer one: ValueOf of the box of nothing, Elem of a nil pointer,
+// MapIndex of a key that is not there. So nothing asks of a Value whether it is valid. SetMapIndex given the zero Value takes the key away: that is DeleteMapIndex here.
+//
+// WHERE GO PANICS. A method is defined at some kinds, and its `where` says which, by `kind`: a program asks Kind, and what it was told stays known, a kind being for good. A setter says
+// `settable` beside it, what CanSet answers, and what takes a value out `exported`, what CanInterface does. An index is below the length as it is there, so Len is asked where the index is used and
+// not before a call that may write. What no `where` says is told beside the function: a key not assignable to its map's, arguments not of their function's types, a nil map written.
+//
+// WHAT IS WRITTEN. The elements of a slice may be set, and a table of the program's in a box is a slice of the program's own memory, which nobody writes: so ValueOf gives a COPY of the
+// elements of a slice, and of the rows of a [][]int, and what is set there is no table's. A table that a struct of Go's was made with, a pkix.Extension's Value,
+// is not copied: what sets an element of that field writes the table, and the compiler does not see it (golib3-refl-2026-12-23). Everything else is Go's own place, a field of the struct a pointer leads to: every setter writes what
+// Go's memory holds there, whoever else holds it. APPEND writes the room past a slice's end where it has it, as Go's does, so of two appends to one slice the second may write over the first's.
+//
+// SWAPPER is here the exchange itself, Swapper(slice, i, j), Go's function applied where it is made: the slice is a Value's, for the function Go answers writes the table it was given.
+//
+// NARROWED: Len and Cap are of an array, a map, a slice and a text, not of a pointer to an array, whose Elem has them, and Buffered is Len of a channel, which another goroutine changes.
+//
+// CHANNELS are here as Go's, plain calls: Recv, Send and Select wait, and a program that waits for what nobody will send ends with Go's "all goroutines are asleep".
 //
 // THE KINDS whose names are the language's own have `Kind` after them, ArrayKind, as in go/constant.
 //
-// WHAT IS NOT DECLARED, and why: VALUE and all of its operations, which take a box apart with no set named and make one, call a function or write a field by its name: a program that wants a
-// component knows the set it is in, and asks go.as. The making of types while running (SliceOf, StructOf, FuncOf); a struct's fields, tags and methods (StructField, StructTag, Method,
-// VisibleFields), which are of a declaration in Go; TypeFor, whose type a program names already; Select and Swapper, over Values; SliceHeader and StringHeader, which are deprecated.
+// WHAT IS NOT DECLARED, and why: Value.IsValid, above; UnsafePointer, SetPointer, NewAt and SliceAt, whose unsafe.Pointer is a place with no type: NewAt(t, p) is defined where p holds a t,
+// which nothing says, and through it any memory is written, a frozen table of the program's among it; SliceHeader, StringHeader and InterfaceData, of which Go says "it cannot be used safely"
+// and "precludes any defined use"; PtrTo, Go's old name of PointerTo.
 module go/reflect {
+    use result
     pub set Type = host "reflect.Type"
     // the type of the box of nothing
     repr Type niche host expr "%s == nil"
+    pub set Value = host "reflect.Value"
+    // Go's zero Value, the value of nothing
+    repr Value niche host expr "!%s.IsValid()"
+    pub set StructField = host "reflect.StructField"
+    pub set Method = host "reflect.Method"
+    pub set MapIter = host "*reflect.MapIter"
+    pub set SelectCase = host "reflect.SelectCase"
+    pub set ValueError = host "*reflect.ValueError"
+    axiom ValueError ⊆ error
+    // a field's tag, key:"value" pairs between spaces
+    pub set StructTag = host "reflect.StructTag"
+    pub set Kind = 0..2^64-1
+    pub set ChanDir = -2^63..2^63-1
+    pub set SelectDir = -2^63..2^63-1
 
-    pub fn TypeOf(i ∈ go.Value) (Option(Type)) pure { host expr "reflect.TypeOf(${i})" import "reflect" }
+    // WHAT NEVER CHANGES, and is known by these: the kind a value is of, whether it may be set, whether it may be taken out, and the kind a type is of
+    pub fn kind(v ∈ `go/reflect`.Value) (0..26)
+    pub fn settable(v ∈ `go/reflect`.Value) (Bool)
+    pub fn exported(v ∈ `go/reflect`.Value) (Bool)
+    pub fn head(t ∈ `go/reflect`.Type) (0..26)
+
+    // ------------------------------------------------------------ from Go's any
+    pub fn TypeOf(i ∈ go.Value) (Option(`go/reflect`.Type)) pure { host expr "reflect.TypeOf(${i})" import "reflect" }
+    // A slice's elements are copied, and a [][]int's rows: Go's ValueOf shares them, and to set one would write a table of the program's that the box was made of
+    pub fn ValueOf(i ∈ go.Value) (Option(`go/reflect`.Value)) {
+        host expr "func(i any) reflect.Value { if t, ok := i.([][]int); ok { t = slices.Clone(t); for k := range t { t[k] = slices.Clone(t[k]) }; return reflect.ValueOf(t) }; v := reflect.ValueOf(i); if v.Kind() != reflect.Slice || v.IsNil() { return v }; c := reflect.MakeSlice(v.Type(), v.Len(), v.Len()); reflect.Copy(c, v); return c }(${i})" import "reflect" "slices"
+    }
     // Not pure: what the two hold may be written between two calls
     pub fn DeepEqual(x ∈ go.Value, y ∈ go.Value) (Bool) { host expr "reflect.DeepEqual(${x}, ${y})" import "reflect" }
+    // Go's type of a set the program names, TypeFor(time.Time)()
+    pub fn TypeFor(T ⊆ Any) { fn() (`go/reflect`.Type) pure { host expr "reflect.TypeFor[${T}]()" import "reflect" } }
+    // Interface, then go.as
+    pub fn TypeAssert(T ⊆ Any) { fn(v ∈ `go/reflect`.Value) (Option(T)) pure where `go/reflect`.exported(v) { host expr "reflect.TypeAssert[${T}](${v})" import "reflect" comma_ok } }
 
     pub Invalid ∈ set { 0 } = host "int(reflect.Invalid)" import "reflect"
     pub BoolKind ∈ set { 1 } = host "int(reflect.Bool)" import "reflect"
@@ -54,27 +109,303 @@ module go/reflect {
     pub Struct ∈ set { 25 } = host "int(reflect.Struct)" import "reflect"
     pub UnsafePointer ∈ set { 26 } = host "int(reflect.UnsafePointer)" import "reflect"
 
+    // ------------------------------------------------------------ types made
+    pub fn PointerTo(t ∈ `go/reflect`.Type) (r ∈ `go/reflect`.Type) pure ensure head(r) == 22 { host expr "reflect.PointerTo(${t})" import "reflect" }
+    pub fn SliceOf(t ∈ `go/reflect`.Type) (r ∈ `go/reflect`.Type) pure ensure head(r) == 23 { host expr "reflect.SliceOf(${t})" import "reflect" }
+    // Panics where one would be larger than the address space
+    pub fn ArrayOf(length ∈ Word, elem ∈ `go/reflect`.Type) (r ∈ `go/reflect`.Type) pure where 0 <= length ensure head(r) == 17 { host expr "reflect.ArrayOf(${length}, ${elem})" import "reflect" }
+    pub fn MapOf(key ∈ `go/reflect`.Type, elem ∈ `go/reflect`.Type) (r ∈ `go/reflect`.Type) pure where `go/reflect/Type`.Comparable(key) ensure head(r) == 21 { host expr "reflect.MapOf(${key}, ${elem})" import "reflect" }
+    pub fn ChanOf(dir ∈ 1..3, t ∈ `go/reflect`.Type) (r ∈ `go/reflect`.Type) pure where `go/reflect/Type`.Size(t) < 65536 ensure head(r) == 18 { host expr "reflect.ChanOf(reflect.ChanDir(${dir}), ${t})" import "reflect" }
+    // Panics where it is variadic and the last of in is not a slice: a predicate of a table the program has written out is not known again at the call, so no `where` says it
+    pub fn FuncOf(in ∈ Array(`go/reflect`.Type), out ∈ Array(`go/reflect`.Type), variadic_ ∈ Bool) (r ∈ `go/reflect`.Type) pure where len(in) + len(out) <= 128 ensure head(r) == 19 {
+        host expr "reflect.FuncOf(${in}, ${out}, ${variadic_})" import "reflect"
+    }
+    // of StructField.of's; Offset and Index are not read. Panics where a name is not one, is not exported or is there twice, where a field has no type, and at most embedded fields with methods
+    pub fn StructOf(fields ∈ Array(`go/reflect`.StructField)) (r ∈ `go/reflect`.Type) pure ensure head(r) == 25 { host expr "reflect.StructOf(${fields})" import "reflect" }
+    // a struct's fields and those its embedded structs give it, each at its path
+    pub fn VisibleFields(t ∈ `go/reflect`.Type) (r ∈ Array(`go/reflect`.StructField)) pure where head(t) == 25 ensure r ↦ _ { host expr "reflect.VisibleFields(${t})" import "reflect" }
+
+    // ------------------------------------------------------------ values made
+    // a pointer to a new zero of the type
+    pub fn New(typ ∈ `go/reflect`.Type) (r ∈ `go/reflect`.Value) ensure kind(r) == 22 && exported(r) && r ↦ _ { host expr "reflect.New(${typ})" import "reflect" }
+    pub fn Zero(typ ∈ `go/reflect`.Type) (r ∈ `go/reflect`.Value) pure ensure kind(r) == head(typ) && exported(r) { host expr "reflect.Zero(${typ})" import "reflect" }
+    pub fn MakeSlice(typ ∈ `go/reflect`.Type, n ∈ Word, room ∈ Word) (r ∈ `go/reflect`.Value) where head(typ) == 23 && 0 <= n && n <= room ensure kind(r) == 23 && exported(r) && r ↦ _ { host expr "reflect.MakeSlice(${typ}, ${n}, ${room})" import "reflect" }
+    pub fn MakeMap(typ ∈ `go/reflect`.Type) (r ∈ `go/reflect`.Value) where head(typ) == 21 ensure kind(r) == 21 && exported(r) && r ↦ _ { host expr "reflect.MakeMap(${typ})" import "reflect" }
+    pub fn MakeMapWithSize(typ ∈ `go/reflect`.Type, n ∈ Word) (r ∈ `go/reflect`.Value) where head(typ) == 21 ensure kind(r) == 21 && exported(r) && r ↦ _ { host expr "reflect.MakeMapWithSize(${typ}, ${n})" import "reflect" }
+    pub fn MakeChan(typ ∈ `go/reflect`.Type, capacity ∈ Word) (r ∈ `go/reflect`.Value) where 0 <= capacity && head(typ) == 18 && `go/reflect/Type`.ChanDir(typ) == 3 ensure kind(r) == 18 && exported(r) && r ↦ _ { host expr "reflect.MakeChan(${typ}, ${capacity})" import "reflect" }
+    // f is the function's body, its arguments and its results as many and of the types that typ says, or Go panics when it is called. Go keeps f, and calls it on whatever goroutine calls the
+    // function: it captures only what is `Shared` (ADR 0267)
+    pub fn MakeFunc(typ ∈ `go/reflect`.Type, f ∈ fn(args ∈ Array(`go/reflect`.Value)) (results ∈ Array(`go/reflect`.Value))) (r ∈ `go/reflect`.Value) where head(typ) == 19 ensure kind(r) == 19 && exported(r) { host expr "reflect.MakeFunc(${typ}, ${f})" import "reflect" }
+
+    // Each x is assignable to an element and exported, or Go panics. It writes the room past s's end where there is some, as Go's append
+    pub fn Append(s ∈ `go/reflect`.Value, x ∈ Array(`go/reflect`.Value)) (r ∈ `go/reflect`.Value) variadic where kind(s) == 23 && exported(s) ensure kind(r) == 23 && exported(r) && x' == x && x' ↦ _ { host expr "reflect.Append(${s}, ${x}...)" import "reflect" }
+    // of two slices of one type of element, or Go panics
+    pub fn AppendSlice(s ∈ `go/reflect`.Value, t ∈ `go/reflect`.Value) (r ∈ `go/reflect`.Value) where kind(s) == 23 && kind(t) == 23 && exported(s) && exported(t) ensure kind(r) == 23 && exported(r) { host expr "reflect.AppendSlice(${s}, ${t})" import "reflect" }
+    // as many as the shorter has, of one type of element, or a text into bytes, or Go panics
+    pub fn Copy(dst ∈ `go/reflect`.Value, src ∈ `go/reflect`.Value) (0..2^63-1) where (kind(dst) == 23 || kind(dst) == 17 && settable(dst)) && (kind(src) == 23 || kind(src) == 17 || kind(src) == 24) && exported(dst) && exported(src) {
+        host expr "reflect.Copy(${dst}, ${src})" import "reflect"
+    }
+    // what a pointer points at, and of anything else itself
+    pub fn Indirect(v ∈ `go/reflect`.Value) (Option(`go/reflect`.Value)) pure { host expr "reflect.Indirect(${v})" import "reflect" }
+    // two elements of a slice exchanged. Go's takes Interface(slice) and answers a function of i and j: this is that function applied
+    pub fn Swapper(slice ∈ `go/reflect`.Value, i ∈ 0..2^63-1, j ∈ 0..2^63-1) () where kind(slice) == 23 && exported(slice) && i < `go/reflect/Value`.Len(slice) && j < `go/reflect/Value`.Len(slice) { host stmt "reflect.Swapper(${slice}.Interface())(${i}, ${j})" import "reflect" }
+
+    // ------------------------------------------------------------ channels
+    pub RecvDir ∈ set { 1 } = host "int(reflect.RecvDir)" import "reflect"
+    pub SendDir ∈ set { 2 } = host "int(reflect.SendDir)" import "reflect"
+    pub BothDir ∈ set { 3 } = host "int(reflect.BothDir)" import "reflect"
+    pub SelectSend ∈ set { 1 } = host "int(reflect.SelectSend)" import "reflect"
+    pub SelectRecv ∈ set { 2 } = host "int(reflect.SelectRecv)" import "reflect"
+    pub SelectDefault ∈ set { 3 } = host "int(reflect.SelectDefault)" import "reflect"
+    // Waits until one of the cases can go on, takes one at random of those that can, and answers its place, what it received, and whether that was sent, a closed channel's zero else. Two
+    // defaults, a channel that does not go that way, or a value not assignable to its elements, end the program
+    pub fn Select(cases ∈ Array(SelectCase)) (chosen ∈ 0..2^63-1, recv ∈ Option(`go/reflect`.Value), recvOK ∈ Bool) where len(cases) <= 65536 ensure chosen < len(cases) && cases' == cases && cases' ↦ _ {
+        host expr "reflect.Select(${cases})" import "reflect"
+    }
+    module SelectCase {
+        pub fn sending(ch ∈ `go/reflect`.Value, x ∈ `go/reflect`.Value) (SelectCase) pure where `go/reflect`.kind(ch) == 18 && `go/reflect`.exported(ch) && `go/reflect`.exported(x) { host expr "reflect.SelectCase{Dir: reflect.SelectSend, Chan: ${ch}, Send: ${x}}" import "reflect" }
+        pub fn receiving(ch ∈ `go/reflect`.Value) (SelectCase) pure where `go/reflect`.kind(ch) == 18 && `go/reflect`.exported(ch) { host expr "reflect.SelectCase{Dir: reflect.SelectRecv, Chan: ${ch}}" import "reflect" }
+        pub fn otherwise() (SelectCase) pure { host expr "reflect.SelectCase{Dir: reflect.SelectDefault}" import "reflect" }
+        pub fn Dir(self ∈ SelectCase) (1..3) pure { host expr "int(${self}.Dir)" }
+        pub fn Chan(self ∈ SelectCase) (Option(`go/reflect`.Value)) pure { host expr "${self}.Chan" }
+        pub fn Send(self ∈ SelectCase) (Option(`go/reflect`.Value)) pure { host expr "${self}.Send" }
+    }
+    module ChanDir {
+        pub fn String(self ∈ -2^63..2^63-1) (bytestring) pure { host expr "reflect.ChanDir(${self}).String()" import "reflect" }
+    }
     module Kind {
         pub fn String(self ∈ 0..26) (bytestring) pure { host expr "reflect.Kind(${self}).String()" import "reflect" }
     }
+
+    // ------------------------------------------------------------ what a struct's field and a type's method are
+    module StructTag {
+        pub fn of(s ∈ bytestring) (`go/reflect`.StructTag) pure { host expr "reflect.StructTag(${s})" import "reflect" }
+        pub fn String(self ∈ `go/reflect`.StructTag) (bytestring) pure { host expr "string(${self})" }
+        // "" where there is no such key; of a tag not of that form, unspecified
+        pub fn Get(self ∈ `go/reflect`.StructTag, key ∈ bytestring) (bytestring) pure { host expr "${self}.Get(${key})" }
+        pub fn Lookup(self ∈ `go/reflect`.StructTag, key ∈ bytestring) (Option(bytestring)) pure { host expr "${self}.Lookup(${key})" comma_ok }
+    }
+    module StructField {
+        // for StructOf
+        pub fn of(name ∈ bytestring, typ ∈ `go/reflect`.Type, tag ∈ `go/reflect`.StructTag, anonymous ∈ Bool) (`go/reflect`.StructField) pure {
+            host expr "reflect.StructField{Name: ${name}, Type: ${typ}, Tag: ${tag}, Anonymous: ${anonymous}}" import "reflect"
+        }
+        pub fn Name(self ∈ `go/reflect`.StructField) (bytestring) pure { host expr "${self}.Name" }
+        // "" of an exported one
+        pub fn PkgPath(self ∈ `go/reflect`.StructField) (bytestring) pure { host expr "${self}.PkgPath" }
+        pub fn Type(self ∈ `go/reflect`.StructField) (`go/reflect`.Type) pure { host expr "${self}.Type" }
+        pub fn Tag(self ∈ `go/reflect`.StructField) (`go/reflect`.StructTag) pure { host expr "${self}.Tag" }
+        // its bytes from the struct's start
+        pub fn Offset(self ∈ `go/reflect`.StructField) (0..2^64-1) pure { host expr "uint64(${self}.Offset)" }
+        // its path, for FieldByIndex
+        pub fn Index(self ∈ `go/reflect`.StructField) (Array(-2^63..2^63-1)) pure { host expr "${self}.Index" }
+        pub fn Anonymous(self ∈ `go/reflect`.StructField) (Bool) pure { host expr "${self}.Anonymous" }
+        pub fn IsExported(self ∈ `go/reflect`.StructField) (Bool) pure { host expr "${self}.IsExported()" }
+    }
+    module Method {
+        pub fn Name(self ∈ `go/reflect`.Method) (bytestring) pure { host expr "${self}.Name" }
+        pub fn PkgPath(self ∈ `go/reflect`.Method) (bytestring) pure { host expr "${self}.PkgPath" }
+        pub fn Type(self ∈ `go/reflect`.Method) (`go/reflect`.Type) pure { host expr "${self}.Type" }
+        // the function, its first argument the receiver; none of an interface's
+        pub fn Func(self ∈ `go/reflect`.Method) (Option(`go/reflect`.Value)) pure { host expr "${self}.Func" }
+        pub fn Index(self ∈ `go/reflect`.Method) (0..2^63-1) pure { host expr "${self}.Index" }
+        pub fn IsExported(self ∈ `go/reflect`.Method) (Bool) pure { host expr "${self}.IsExported()" }
+    }
+    // what Go panics with where a method is not of the kind: a program's `where`s are proven, so it meets one only as a value
+    module ValueError {
+        pub fn of(method ∈ bytestring, k ∈ 0..26) (ValueError) { host expr "&reflect.ValueError{Method: ${method}, Kind: reflect.Kind(${k})}" import "reflect" }
+        pub fn Error(self ∈ ValueError) (bytestring) pure { host expr "${self}.Error()" }
+        pub fn Method(self ∈ ValueError) (bytestring) pure { host expr "${self}.Method" }
+        pub fn Kind(self ∈ ValueError) (0..26) pure { host expr "int(${self}.Kind)" }
+    }
+
     module Type {
         // as Go writes it, a package by its name: map[string]interface {}, *bytes.Buffer
         pub fn String(self ∈ `go/reflect`.Type) (bytestring) pure { host expr "${self}.String()" }
         // of a type with a name, its name and its package's path; "" of one with none, []int, and the path "" of Go's own, string
         pub fn Name(self ∈ `go/reflect`.Type) (bytestring) pure { host expr "${self}.Name()" }
         pub fn PkgPath(self ∈ `go/reflect`.Type) (bytestring) pure { host expr "${self}.PkgPath()" }
-        pub fn Kind(self ∈ `go/reflect`.Type) (0..26) pure { host expr "int(${self}.Kind())" }
+        pub fn Kind(self ∈ `go/reflect`.Type) (r ∈ 0..26) pure ensure r == `go/reflect`.head(self) { host expr "int(${self}.Kind())" }
         // what is in it: of these kinds alone, where of any other Go panics
-        pub fn Elem(self ∈ `go/reflect`.Type) (`go/reflect`.Type) pure where `go/reflect/Type`.Kind(self) == 17 || `go/reflect/Type`.Kind(self) == 18 || `go/reflect/Type`.Kind(self) == 21 || `go/reflect/Type`.Kind(self) == 22 || `go/reflect/Type`.Kind(self) == 23 { host expr "${self}.Elem()" }
-        pub fn Key(self ∈ `go/reflect`.Type) (`go/reflect`.Type) pure where `go/reflect/Type`.Kind(self) == 21 { host expr "${self}.Key()" }
-        pub fn Len(self ∈ `go/reflect`.Type) (0..2^63-1) pure where `go/reflect/Type`.Kind(self) == 17 { host expr "${self}.Len()" }
-        // the bytes of one in memory
+        pub fn Elem(self ∈ `go/reflect`.Type) (`go/reflect`.Type) pure where `go/reflect`.head(self) == 17 || `go/reflect`.head(self) == 18 || `go/reflect`.head(self) == 21 || `go/reflect`.head(self) == 22 || `go/reflect`.head(self) == 23 { host expr "${self}.Elem()" }
+        pub fn Key(self ∈ `go/reflect`.Type) (`go/reflect`.Type) pure where `go/reflect`.head(self) == 21 { host expr "${self}.Key()" }
+        pub fn Len(self ∈ `go/reflect`.Type) (0..2^63-1) pure where `go/reflect`.head(self) == 17 { host expr "${self}.Len()" }
+        // the bytes of one in memory, and what the address of one is a multiple of, alone and in a struct
         pub fn Size(self ∈ `go/reflect`.Type) (0..2^64-1) pure { host expr "uint64(${self}.Size())" }
+        pub fn Align(self ∈ `go/reflect`.Type) (0..2^63-1) pure { host expr "${self}.Align()" }
+        pub fn FieldAlign(self ∈ `go/reflect`.Type) (0..2^63-1) pure { host expr "${self}.FieldAlign()" }
+        // of a number
+        pub fn Bits(self ∈ `go/reflect`.Type) (0..128) pure where `go/reflect`.head(self) >= 2 && `go/reflect`.head(self) <= 16 { host expr "${self}.Bits()" }
         // whether Go's == is defined of it; one of an interface's still panics where what it holds is not
         pub fn Comparable(self ∈ `go/reflect`.Type) (Bool) pure { host expr "${self}.Comparable()" }
         // u is an interface's, or Go panics
-        pub fn Implements(self ∈ `go/reflect`.Type, u ∈ `go/reflect`.Type) (Bool) pure where `go/reflect/Type`.Kind(u) == 20 { host expr "${self}.Implements(${u})" }
+        pub fn Implements(self ∈ `go/reflect`.Type, u ∈ `go/reflect`.Type) (Bool) pure where `go/reflect`.head(u) == 20 { host expr "${self}.Implements(${u})" }
         pub fn AssignableTo(self ∈ `go/reflect`.Type, u ∈ `go/reflect`.Type) (Bool) pure { host expr "${self}.AssignableTo(${u})" }
         pub fn ConvertibleTo(self ∈ `go/reflect`.Type, u ∈ `go/reflect`.Type) (Bool) pure { host expr "${self}.ConvertibleTo(${u})" }
+        // whether a number is none of the type's
+        pub fn OverflowInt(self ∈ `go/reflect`.Type, x ∈ -2^63..2^63-1) (Bool) pure where `go/reflect`.head(self) >= 2 && `go/reflect`.head(self) <= 6 { host expr "${self}.OverflowInt(int64(${x}))" }
+        pub fn OverflowUint(self ∈ `go/reflect`.Type, x ∈ 0..2^64-1) (Bool) pure where `go/reflect`.head(self) >= 7 && `go/reflect`.head(self) <= 12 { host expr "${self}.OverflowUint(uint64(${x}))" }
+        pub fn OverflowFloat(self ∈ `go/reflect`.Type, x ∈ F64) (Bool) pure where `go/reflect`.head(self) == 13 || `go/reflect`.head(self) == 14 { host expr "${self}.OverflowFloat(${x})" }
+        pub fn OverflowComplex(self ∈ `go/reflect`.Type, x ∈ go.complex128) (Bool) pure where `go/reflect`.head(self) == 15 || `go/reflect`.head(self) == 16 { host expr "${self}.OverflowComplex(${x})" }
+        // a struct's fields in the order they are written; a path's is of a struct at each step, or Go panics
+        pub fn NumField(self ∈ `go/reflect`.Type) (0..2^63-1) pure where `go/reflect`.head(self) == 25 { host expr "${self}.NumField()" }
+        pub fn Field(self ∈ `go/reflect`.Type, i ∈ 0..2^63-1) (`go/reflect`.StructField) pure where `go/reflect`.head(self) == 25 && i < `go/reflect/Type`.NumField(self) { host expr "${self}.Field(${i})" }
+        pub fn Fields(self ∈ `go/reflect`.Type, yield ∈ fn(f ∈ `go/reflect`.StructField) (more ∈ Bool) ordered) (Any) where `go/reflect`.head(self) == 25 ensure yield' ↦ _ { host stmt "${self}.Fields()(${yield})" }
+        pub fn FieldByIndex(self ∈ `go/reflect`.Type, index ∈ Array(-2^63..2^63-1)) (`go/reflect`.StructField) pure where `go/reflect`.head(self) == 25 { host expr "${self}.FieldByIndex(${index})" }
+        pub fn FieldByName(self ∈ `go/reflect`.Type, name ∈ bytestring) (Option(`go/reflect`.StructField)) pure where `go/reflect`.head(self) == 25 { host expr "${self}.FieldByName(${name})" comma_ok }
+        // the one field, at the least depth that has any, whose name match takes; none where there are two
+        pub fn FieldByNameFunc(self ∈ `go/reflect`.Type, match ∈ fn(name ∈ bytestring) (b ∈ Bool)) (Option(`go/reflect`.StructField)) pure where `go/reflect`.head(self) == 25 ensure match' ↦ _ { host expr "${self}.FieldByNameFunc(${match})" comma_ok }
+        // the exported methods, and all of an interface's, in the order of their names
+        pub fn NumMethod(self ∈ `go/reflect`.Type) (0..2^63-1) pure { host expr "${self}.NumMethod()" }
+        pub fn Method(self ∈ `go/reflect`.Type, i ∈ 0..2^63-1) (`go/reflect`.Method) pure where i < `go/reflect/Type`.NumMethod(self) { host expr "${self}.Method(${i})" }
+        pub fn Methods(self ∈ `go/reflect`.Type, yield ∈ fn(m ∈ `go/reflect`.Method) (more ∈ Bool) ordered) (Any) ensure yield' ↦ _ { host stmt "${self}.Methods()(${yield})" }
+        pub fn MethodByName(self ∈ `go/reflect`.Type, name ∈ bytestring) (Option(`go/reflect`.Method)) pure { host expr "${self}.MethodByName(${name})" comma_ok }
+        // a function's parameters and results
+        pub fn NumIn(self ∈ `go/reflect`.Type) (0..2^63-1) pure where `go/reflect`.head(self) == 19 { host expr "${self}.NumIn()" }
+        pub fn In(self ∈ `go/reflect`.Type, i ∈ 0..2^63-1) (`go/reflect`.Type) pure where `go/reflect`.head(self) == 19 && i < `go/reflect/Type`.NumIn(self) { host expr "${self}.In(${i})" }
+        pub fn Ins(self ∈ `go/reflect`.Type, yield ∈ fn(t ∈ `go/reflect`.Type) (more ∈ Bool) ordered) (Any) where `go/reflect`.head(self) == 19 ensure yield' ↦ _ { host stmt "${self}.Ins()(${yield})" }
+        pub fn NumOut(self ∈ `go/reflect`.Type) (0..2^63-1) pure where `go/reflect`.head(self) == 19 { host expr "${self}.NumOut()" }
+        pub fn Out(self ∈ `go/reflect`.Type, i ∈ 0..2^63-1) (`go/reflect`.Type) pure where `go/reflect`.head(self) == 19 && i < `go/reflect/Type`.NumOut(self) { host expr "${self}.Out(${i})" }
+        pub fn Outs(self ∈ `go/reflect`.Type, yield ∈ fn(t ∈ `go/reflect`.Type) (more ∈ Bool) ordered) (Any) where `go/reflect`.head(self) == 19 ensure yield' ↦ _ { host stmt "${self}.Outs()(${yield})" }
+        pub fn IsVariadic(self ∈ `go/reflect`.Type) (Bool) pure where `go/reflect`.head(self) == 19 { host expr "${self}.IsVariadic()" }
+        pub fn ChanDir(self ∈ `go/reflect`.Type) (1..3) pure where `go/reflect`.head(self) == 18 { host expr "int(${self}.ChanDir())" }
+        // where Value.Seq and Value.Seq2 are defined
+        pub fn CanSeq(self ∈ `go/reflect`.Type) (Bool) pure { host expr "${self}.CanSeq()" }
+        pub fn CanSeq2(self ∈ `go/reflect`.Type) (Bool) pure { host expr "${self}.CanSeq2()" }
+    }
+
+    module Value {
+        use result
+        // ------------------------------------------------------------ what it is, for good
+        pub fn Kind(self ∈ `go/reflect`.Value) (r ∈ 0..26) pure ensure r == `go/reflect`.kind(self) { host expr "int(${self}.Kind())" }
+        pub fn Type(self ∈ `go/reflect`.Value) (r ∈ `go/reflect`.Type) pure ensure `go/reflect`.head(r) == `go/reflect`.kind(self) { host expr "${self}.Type()" }
+        pub fn CanSet(self ∈ `go/reflect`.Value) (r ∈ Bool) pure ensure r == `go/reflect`.settable(self) && (!r || `go/reflect`.exported(self)) { host expr "${self}.CanSet()" }
+        pub fn CanInterface(self ∈ `go/reflect`.Value) (r ∈ Bool) pure ensure r == `go/reflect`.exported(self) { host expr "${self}.CanInterface()" }
+        pub fn CanAddr(self ∈ `go/reflect`.Value) (Bool) pure { host expr "${self}.CanAddr()" }
+        pub fn CanInt(self ∈ `go/reflect`.Value) (r ∈ Bool) pure ensure r == (`go/reflect`.kind(self) >= 2 && `go/reflect`.kind(self) <= 6) { host expr "${self}.CanInt()" }
+        pub fn CanUint(self ∈ `go/reflect`.Value) (r ∈ Bool) pure ensure r == (`go/reflect`.kind(self) >= 7 && `go/reflect`.kind(self) <= 12) { host expr "${self}.CanUint()" }
+        pub fn CanFloat(self ∈ `go/reflect`.Value) (r ∈ Bool) pure ensure r == (`go/reflect`.kind(self) == 13 || `go/reflect`.kind(self) == 14) { host expr "${self}.CanFloat()" }
+        pub fn CanComplex(self ∈ `go/reflect`.Value) (r ∈ Bool) pure ensure r == (`go/reflect`.kind(self) == 15 || `go/reflect`.kind(self) == 16) { host expr "${self}.CanComplex()" }
+        pub fn OverflowInt(self ∈ `go/reflect`.Value, x ∈ -2^63..2^63-1) (Bool) pure where `go/reflect`.kind(self) >= 2 && `go/reflect`.kind(self) <= 6 { host expr "${self}.OverflowInt(int64(${x}))" }
+        pub fn OverflowUint(self ∈ `go/reflect`.Value, x ∈ 0..2^64-1) (Bool) pure where `go/reflect`.kind(self) >= 7 && `go/reflect`.kind(self) <= 12 { host expr "${self}.OverflowUint(uint64(${x}))" }
+        pub fn OverflowFloat(self ∈ `go/reflect`.Value, x ∈ F64) (Bool) pure where `go/reflect`.kind(self) == 13 || `go/reflect`.kind(self) == 14 { host expr "${self}.OverflowFloat(${x})" }
+        pub fn OverflowComplex(self ∈ `go/reflect`.Value, x ∈ go.complex128) (Bool) pure where `go/reflect`.kind(self) == 15 || `go/reflect`.kind(self) == 16 { host expr "${self}.OverflowComplex(${x})" }
+
+        // ------------------------------------------------------------ what is there, as it is
+        // out of its place, a copy: go.as asks what it is
+        pub fn Interface(self ∈ `go/reflect`.Value) (go.Value) pure where `go/reflect`.exported(self) { host expr "${self}.Interface()" }
+        pub fn Bool(self ∈ `go/reflect`.Value) (Bool) pure where `go/reflect`.kind(self) == 1 { host expr "${self}.Bool()" }
+        pub fn Int(self ∈ `go/reflect`.Value) (-2^63..2^63-1) pure where `go/reflect`.kind(self) >= 2 && `go/reflect`.kind(self) <= 6 { host expr "int(${self}.Int())" }
+        pub fn Uint(self ∈ `go/reflect`.Value) (0..2^64-1) pure where `go/reflect`.kind(self) >= 7 && `go/reflect`.kind(self) <= 12 { host expr "${self}.Uint()" }
+        pub fn Float(self ∈ `go/reflect`.Value) (F64) pure where `go/reflect`.kind(self) == 13 || `go/reflect`.kind(self) == 14 { host expr "${self}.Float()" }
+        pub fn Complex(self ∈ `go/reflect`.Value) (go.complex128) pure where `go/reflect`.kind(self) == 15 || `go/reflect`.kind(self) == 16 { host expr "${self}.Complex()" }
+        // of a text the text, and of anything else its type, "<int Value>"
+        pub fn String(self ∈ `go/reflect`.Value) (bytestring) pure { host expr "${self}.String()" }
+        // the bytes of a slice of them, or of an array of them that is in a place: a window of Go's memory
+        pub fn Bytes(self ∈ `go/reflect`.Value) (Array(0..255)) where (`go/reflect`.kind(self) == 23 || `go/reflect`.kind(self) == 17 && `go/reflect/Value`.CanAddr(self)) && `go/reflect/Type`.Kind(`go/reflect/Type`.Elem(`go/reflect/Value`.Type(self))) == 8 { host expr "${self}.Bytes()" }
+        pub fn IsNil(self ∈ `go/reflect`.Value) (Bool) pure where `go/reflect`.kind(self) >= 18 && `go/reflect`.kind(self) <= 23 || `go/reflect`.kind(self) == 26 { host expr "${self}.IsNil()" }
+        pub fn IsZero(self ∈ `go/reflect`.Value) (Bool) pure { host expr "${self}.IsZero()" }
+        // whether Go's == is defined of what is there; Equal is it, false of two types, and of an interface's the value within
+        pub fn Comparable(self ∈ `go/reflect`.Value) (Bool) pure { host expr "${self}.Comparable()" }
+        pub fn Equal(self ∈ `go/reflect`.Value, u ∈ `go/reflect`.Value) (Bool) pure where `go/reflect/Value`.Comparable(self) { host expr "${self}.Equal(${u})" }
+        pub fn Len(self ∈ `go/reflect`.Value) (0..2^63-1) pure where `go/reflect`.kind(self) == 17 || `go/reflect`.kind(self) == 21 || `go/reflect`.kind(self) == 23 || `go/reflect`.kind(self) == 24 { host expr "${self}.Len()" }
+        pub fn Cap(self ∈ `go/reflect`.Value) (0..2^63-1) pure where `go/reflect`.kind(self) == 17 || `go/reflect`.kind(self) == 18 || `go/reflect`.kind(self) == 23 { host expr "${self}.Cap()" }
+        // where it is, a number that says no more than whether two are one; 0 of a nil
+        pub fn Pointer(self ∈ `go/reflect`.Value) (0..2^64-1) where `go/reflect`.kind(self) == 18 || `go/reflect`.kind(self) == 19 || `go/reflect`.kind(self) >= 21 && `go/reflect`.kind(self) <= 24 || `go/reflect`.kind(self) == 26 { host expr "uint64(${self}.Pointer())" }
+        pub fn UnsafeAddr(self ∈ `go/reflect`.Value) (0..2^64-1) where `go/reflect/Value`.CanAddr(self) { host expr "uint64(${self}.UnsafeAddr())" }
+
+        // ------------------------------------------------------------ from a place to another
+        // what an interface holds or a pointer points at; none of a nil
+        pub fn Elem(self ∈ `go/reflect`.Value) (Option(`go/reflect`.Value)) pure where `go/reflect`.kind(self) == 20 || `go/reflect`.kind(self) == 22 { host expr "${self}.Elem()" }
+        pub fn Addr(self ∈ `go/reflect`.Value) (r ∈ `go/reflect`.Value) pure where `go/reflect/Value`.CanAddr(self) ensure `go/reflect`.kind(r) == 22 && `go/reflect`.exported(r) == `go/reflect`.exported(self) { host expr "${self}.Addr()" }
+        pub fn Index(self ∈ `go/reflect`.Value, i ∈ Word) (r ∈ `go/reflect`.Value) pure where 0 <= i && (`go/reflect`.kind(self) == 17 || `go/reflect`.kind(self) == 23 || `go/reflect`.kind(self) == 24) && i < `go/reflect/Value`.Len(self) ensure `go/reflect`.exported(r) == `go/reflect`.exported(self) { host expr "${self}.Index(${i})" }
+        // self[i:j]: a text up to its length, a slice up to its room, and of an array one in a place
+        pub fn Slice(self ∈ `go/reflect`.Value, i ∈ Word, j ∈ Word) (r ∈ `go/reflect`.Value) pure
+                where 0 <= i && i <= j && (`go/reflect`.kind(self) == 24 && j <= `go/reflect/Value`.Len(self) || `go/reflect`.kind(self) == 23 && j <= `go/reflect/Value`.Cap(self) || `go/reflect`.kind(self) == 17 && `go/reflect/Value`.CanAddr(self) && j <= `go/reflect/Value`.Cap(self))
+                ensure (`go/reflect`.kind(r) == 23 || `go/reflect`.kind(r) == 24) && `go/reflect`.exported(r) == `go/reflect`.exported(self) {
+            host expr "${self}.Slice(${i}, ${j})"
+        }
+        // self[i:j:k], with room up to k
+        pub fn Slice3(self ∈ `go/reflect`.Value, i ∈ Word, j ∈ Word, k ∈ Word) (r ∈ `go/reflect`.Value) pure
+                where 0 <= i && i <= j && j <= k && k <= `go/reflect/Value`.Cap(self) && (`go/reflect`.kind(self) == 23 || `go/reflect`.kind(self) == 17 && `go/reflect/Value`.CanAddr(self)) ensure `go/reflect`.kind(r) == 23 && `go/reflect`.exported(r) == `go/reflect`.exported(self) {
+            host expr "${self}.Slice3(${i}, ${j}, ${k})"
+        }
+        pub fn NumField(self ∈ `go/reflect`.Value) (r ∈ 0..2^63-1) pure where `go/reflect`.kind(self) == 25 ensure r == `go/reflect/Type`.NumField(`go/reflect/Value`.Type(self)) { host expr "${self}.NumField()" }
+        pub fn Field(self ∈ `go/reflect`.Value, i ∈ Word) (`go/reflect`.Value) pure where 0 <= i && `go/reflect`.kind(self) == 25 && i < `go/reflect/Value`.NumField(self) { host expr "${self}.Field(${i})" }
+        // each step of the path is of a struct, or of a pointer to one that is not nil, or Go panics
+        pub fn FieldByIndex(self ∈ `go/reflect`.Value, index ∈ Array(-2^63..2^63-1)) (`go/reflect`.Value) pure where `go/reflect`.kind(self) == 25 { host expr "${self}.FieldByIndex(${index})" }
+        // the same, a nil pointer on the way an error
+        pub fn FieldByIndexErr(self ∈ `go/reflect`.Value, index ∈ Array(-2^63..2^63-1)) (result.Result(`go/reflect`.Value, error)) pure where `go/reflect`.kind(self) == 25 { host expr "${self}.FieldByIndexErr(${index})" }
+        // a field promoted through a nil pointer to an embedded struct ends the program
+        pub fn FieldByName(self ∈ `go/reflect`.Value, name ∈ bytestring) (Option(`go/reflect`.Value)) pure where `go/reflect`.kind(self) == 25 { host expr "${self}.FieldByName(${name})" }
+        pub fn FieldByNameFunc(self ∈ `go/reflect`.Value, match ∈ fn(name ∈ bytestring) (b ∈ Bool)) (Option(`go/reflect`.Value)) pure where `go/reflect`.kind(self) == 25 ensure match' ↦ _ { host expr "${self}.FieldByNameFunc(${match})" }
+        pub fn Fields(self ∈ `go/reflect`.Value, yield ∈ fn(f ∈ `go/reflect`.StructField, v ∈ `go/reflect`.Value) (more ∈ Bool) ordered) (Any) where `go/reflect`.kind(self) == 25 ensure yield' ↦ _ { host stmt "func(v reflect.Value, yield func(reflect.StructField, reflect.Value) bool) { v.Fields()(yield) }(${self}, ${yield})" import "reflect" }
+        // the key is assignable to the map's keys, or Go panics; each of MapKeys is
+        pub fn MapIndex(self ∈ `go/reflect`.Value, key ∈ `go/reflect`.Value) (Option(`go/reflect`.Value)) pure where `go/reflect`.kind(self) == 21 { host expr "${self}.MapIndex(${key})" }
+        // in no order, another each time
+        pub fn MapKeys(self ∈ `go/reflect`.Value) (r ∈ Array(`go/reflect`.Value)) where `go/reflect`.kind(self) == 21 ensure r ↦ _ { host expr "${self}.MapKeys()" }
+        pub fn MapRange(self ∈ `go/reflect`.Value) (MapIter) where `go/reflect`.kind(self) == 21 { host expr "${self}.MapRange()" }
+        // what Go's `for x := range v` gives: the numbers below an integer, a table's indices, a map's keys, what a channel receives, what a function yields
+        pub fn Seq(self ∈ `go/reflect`.Value, yield ∈ fn(x ∈ `go/reflect`.Value) (more ∈ Bool) ordered) (Any) where `go/reflect/Type`.CanSeq(`go/reflect/Value`.Type(self)) ensure yield' ↦ _ { host stmt "${self}.Seq()(${yield})" }
+        // `for k, x := range v`; a nil pointer to an array ends the program
+        pub fn Seq2(self ∈ `go/reflect`.Value, yield ∈ fn(k ∈ `go/reflect`.Value, x ∈ `go/reflect`.Value) (more ∈ Bool) ordered) (Any) where `go/reflect/Type`.CanSeq2(`go/reflect/Value`.Type(self)) ensure yield' ↦ _ { host stmt "func(v reflect.Value, yield func(reflect.Value, reflect.Value) bool) { v.Seq2()(yield) }(${self}, ${yield})" import "reflect" }
+
+        // ------------------------------------------------------------ converted, and called
+        pub fn CanConvert(self ∈ `go/reflect`.Value, t ∈ `go/reflect`.Type) (Bool) pure { host expr "${self}.CanConvert(${t})" }
+        pub fn Convert(self ∈ `go/reflect`.Value, t ∈ `go/reflect`.Type) (r ∈ `go/reflect`.Value) where `go/reflect/Value`.CanConvert(self, t) ensure `go/reflect`.kind(r) == `go/reflect`.head(t) && `go/reflect`.exported(r) == `go/reflect`.exported(self) { host expr "${self}.Convert(${t})" }
+        // the methods of its type, self already given to each; of an interface that is nil Go panics
+        pub fn NumMethod(self ∈ `go/reflect`.Value) (0..2^63-1) pure { host expr "${self}.NumMethod()" }
+        pub fn Method(self ∈ `go/reflect`.Value, i ∈ Word) (r ∈ `go/reflect`.Value) pure where 0 <= i && i < `go/reflect/Value`.NumMethod(self) ensure `go/reflect`.kind(r) == 19 && `go/reflect`.exported(r) == `go/reflect`.exported(self) { host expr "${self}.Method(${i})" }
+        pub fn MethodByName(self ∈ `go/reflect`.Value, name ∈ bytestring) (Option(`go/reflect`.Value)) pure { host expr "${self}.MethodByName(${name})" }
+        pub fn Methods(self ∈ `go/reflect`.Value, yield ∈ fn(m ∈ `go/reflect`.Method, v ∈ `go/reflect`.Value) (more ∈ Bool) ordered) (Any) ensure yield' ↦ _ { host stmt "func(v reflect.Value, yield func(reflect.Method, reflect.Value) bool) { v.Methods()(yield) }(${self}, ${yield})" import "reflect" }
+        // the arguments are as many as the function's and each assignable and exported, and the function is not nil, or Go panics. CallSlice gives a variadic one its last as the slice
+        pub fn Call(self ∈ `go/reflect`.Value, in ∈ Array(`go/reflect`.Value)) (r ∈ Array(`go/reflect`.Value)) where `go/reflect`.kind(self) == 19 && `go/reflect`.exported(self) ensure in' == in && in' ↦ _ && r ↦ _ { host expr "${self}.Call(${in})" }
+        pub fn CallSlice(self ∈ `go/reflect`.Value, in ∈ Array(`go/reflect`.Value)) (r ∈ Array(`go/reflect`.Value)) where `go/reflect`.kind(self) == 19 && `go/reflect`.exported(self) && `go/reflect/Type`.IsVariadic(`go/reflect/Value`.Type(self)) ensure in' == in && in' ↦ _ && r ↦ _ { host expr "${self}.CallSlice(${in})" }
+
+        // ------------------------------------------------------------ written
+        pub fn Set(self ∈ `go/reflect`.Value, x ∈ `go/reflect`.Value) () where `go/reflect`.settable(self) && `go/reflect`.exported(x) && `go/reflect/Type`.AssignableTo(`go/reflect/Value`.Type(x), `go/reflect/Value`.Type(self)) { host stmt "${self}.Set(${x})" }
+        pub fn SetZero(self ∈ `go/reflect`.Value) () where `go/reflect`.settable(self) { host stmt "${self}.SetZero()" }
+        pub fn SetBool(self ∈ `go/reflect`.Value, x ∈ Bool) () where `go/reflect`.settable(self) && `go/reflect`.kind(self) == 1 { host stmt "${self}.SetBool(${x})" }
+        // the low bits of x, as Go's conversion: OverflowInt says whether it is x
+        pub fn SetInt(self ∈ `go/reflect`.Value, x ∈ -2^63..2^63-1) () where `go/reflect`.settable(self) && `go/reflect`.kind(self) >= 2 && `go/reflect`.kind(self) <= 6 { host stmt "${self}.SetInt(int64(${x}))" }
+        pub fn SetUint(self ∈ `go/reflect`.Value, x ∈ 0..2^64-1) () where `go/reflect`.settable(self) && `go/reflect`.kind(self) >= 7 && `go/reflect`.kind(self) <= 12 { host stmt "${self}.SetUint(uint64(${x}))" }
+        pub fn SetFloat(self ∈ `go/reflect`.Value, x ∈ F64) () where `go/reflect`.settable(self) && (`go/reflect`.kind(self) == 13 || `go/reflect`.kind(self) == 14) { host stmt "${self}.SetFloat(${x})" }
+        pub fn SetComplex(self ∈ `go/reflect`.Value, x ∈ go.complex128) () where `go/reflect`.settable(self) && (`go/reflect`.kind(self) == 15 || `go/reflect`.kind(self) == 16) { host stmt "${self}.SetComplex(${x})" }
+        pub fn SetString(self ∈ `go/reflect`.Value, x ∈ bytestring) () where `go/reflect`.settable(self) && `go/reflect`.kind(self) == 24 { host stmt "${self}.SetString(${x})" }
+        // x is what is there from then on, and no copy
+        pub fn SetBytes(self ∈ `go/reflect`.Value, x ∈ Array(0..255)) () where `go/reflect`.settable(self) && `go/reflect`.kind(self) == 23 && `go/reflect/Type`.Kind(`go/reflect/Type`.Elem(`go/reflect/Value`.Type(self))) == 8 { host stmt "${self}.SetBytes(${x})" }
+        pub fn SetLen(self ∈ `go/reflect`.Value, n ∈ Word) () where 0 <= n && `go/reflect`.settable(self) && `go/reflect`.kind(self) == 23 && n <= `go/reflect/Value`.Cap(self) { host stmt "${self}.SetLen(${n})" }
+        pub fn SetCap(self ∈ `go/reflect`.Value, n ∈ Word) () where 0 <= n && `go/reflect`.settable(self) && `go/reflect`.kind(self) == 23 && `go/reflect/Value`.Len(self) <= n && n <= `go/reflect/Value`.Cap(self) { host stmt "${self}.SetCap(${n})" }
+        // room for n more, or Go panics where there is no such memory
+        pub fn Grow(self ∈ `go/reflect`.Value, n ∈ Word) () where 0 <= n && `go/reflect`.settable(self) && `go/reflect`.kind(self) == 23 { host stmt "${self}.Grow(${n})" }
+        // a map's keys all taken away, a slice's elements each its zero
+        pub fn Clear(self ∈ `go/reflect`.Value) () where `go/reflect`.kind(self) == 21 || `go/reflect`.kind(self) == 23 { host stmt "${self}.Clear()" }
+        // key and elem are assignable to the map's and the map is not nil, or Go panics
+        pub fn SetMapIndex(self ∈ `go/reflect`.Value, key ∈ `go/reflect`.Value, elem ∈ `go/reflect`.Value) () where `go/reflect`.kind(self) == 21 && `go/reflect`.exported(self) && `go/reflect`.exported(key) && `go/reflect`.exported(elem) { host stmt "${self}.SetMapIndex(${key}, ${elem})" }
+        pub fn DeleteMapIndex(self ∈ `go/reflect`.Value, key ∈ `go/reflect`.Value) () where `go/reflect`.kind(self) == 21 && `go/reflect`.exported(self) && `go/reflect`.exported(key) { host stmt "${self}.SetMapIndex(${key}, reflect.Value{})" import "reflect" }
+        // Set of the iterator's key, and of its value, with no Value made between: after a Next that said there is one, and assignable, or Go panics
+        pub fn SetIterKey(self ∈ `go/reflect`.Value, iter ∈ MapIter) () where `go/reflect`.settable(self) { host stmt "${self}.SetIterKey(${iter})" }
+        pub fn SetIterValue(self ∈ `go/reflect`.Value, iter ∈ MapIter) () where `go/reflect`.settable(self) { host stmt "${self}.SetIterValue(${iter})" }
+
+        // ------------------------------------------------------------ a channel's
+        // how many are waiting in it: Go's Len
+        pub fn Buffered(self ∈ `go/reflect`.Value) (0..2^63-1) where `go/reflect`.kind(self) == 18 { host expr "${self}.Len()" }
+        // waits for one; none where the channel is closed and empty
+        pub fn Recv(self ∈ `go/reflect`.Value) (Option(`go/reflect`.Value)) where `go/reflect`.kind(self) == 18 && `go/reflect`.exported(self) && `go/reflect/Type`.ChanDir(`go/reflect/Value`.Type(self)) != 2 { host expr "${self}.Recv()" comma_ok }
+        // (none, false) where it would wait, (some zero, false) where the channel is closed
+        pub fn TryRecv(self ∈ `go/reflect`.Value) (x ∈ Option(`go/reflect`.Value), ok ∈ Bool) where `go/reflect`.kind(self) == 18 && `go/reflect`.exported(self) && `go/reflect/Type`.ChanDir(`go/reflect/Value`.Type(self)) != 2 { host expr "${self}.TryRecv()" }
+        // x is assignable to the channel's elements, or Go panics, as it does where the channel is closed. Send waits for room, TrySend says whether there was some
+        pub fn Send(self ∈ `go/reflect`.Value, x ∈ `go/reflect`.Value) () where `go/reflect`.kind(self) == 18 && `go/reflect`.exported(self) && `go/reflect`.exported(x) && `go/reflect/Type`.ChanDir(`go/reflect/Value`.Type(self)) != 1 { host stmt "${self}.Send(${x})" }
+        pub fn TrySend(self ∈ `go/reflect`.Value, x ∈ `go/reflect`.Value) (Bool) where `go/reflect`.kind(self) == 18 && `go/reflect`.exported(self) && `go/reflect`.exported(x) && `go/reflect/Type`.ChanDir(`go/reflect/Value`.Type(self)) != 1 { host expr "${self}.TrySend(${x})" }
+        // Panics where it is closed already, or nil
+        pub fn Close(self ∈ `go/reflect`.Value) () where `go/reflect`.kind(self) == 18 && `go/reflect`.exported(self) && `go/reflect/Type`.ChanDir(`go/reflect/Value`.Type(self)) != 1 { host stmt "${self}.Close()" }
+    }
+    // a walk over a map in no order: Next goes to the next entry and says whether there is one, and until it has, or after it said no, Key, Value and Next panic
+    module MapIter {
+        pub fn Next(self ∈ MapIter) (Bool) { host expr "${self}.Next()" }
+        pub fn Key(self ∈ MapIter) (`go/reflect`.Value) pure { host expr "${self}.Key()" }
+        pub fn Value(self ∈ MapIter) (`go/reflect`.Value) pure { host expr "${self}.Value()" }
+        // from the start, over v
+        pub fn Reset(self ∈ MapIter, v ∈ `go/reflect`.Value) (MapIter) where `go/reflect`.kind(v) == 21 { host stmt "${self}.Reset(${v})" }
     }
 }

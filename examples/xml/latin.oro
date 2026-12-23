@@ -1,0 +1,50 @@
+// latin: the text of an XML document written in ISO-8859-1, on standard output in UTF-8.
+//
+//	oro run examples/xml/latin.oro < page.xml
+//
+// A document says its charset in its first line, and encoding/xml asks the program for the reader of its text. In ISO-8859-1 a byte IS its character's number,
+// 0 to 255, so the reader is a homomorphism of the free monoid: each byte below 128 is itself, and one above is two, 110xxxxx 10xxxxxx. Another charset is an error, which
+// the decoder answers in place of the token.
+use go
+use go/bytes
+use go/encoding/xml
+use go/encoding/xml/CharData
+use go/encoding/xml/Decoder
+use go/errors
+use go/fmt
+use go/io as gio
+use go/os as gos
+use go/strings
+use result
+
+// the bytes of b in UTF-8
+fn utf8(b ∈ Array(0..255)) (Array(0..255))
+    where len(b) < 2^62
+{
+    var out := array { 0 : k ∈ 0..2 * len(b) - 1 }
+    n = loop i = 0, n = 0 {
+        i < len(b) && b[i] < 128 -> { out[n] := b[i]; again(i + 1, n + 1) }
+        i < len(b) -> { out[n] := 192 + b[i] / 64; out[n + 1] := 128 + b[i] mod 64; again(i + 1, n + 2) }
+        else -> n
+    }
+    out[0:n]
+}
+
+export fn main() {
+    d = xml.NewDecoder(gos.Stdin())
+    ignore(Decoder.SetCharsetReader(d, fn(charset, input) {
+        if strings.EqualFold(charset, "iso-8859-1") {
+            (b, end) = gio.ReadAll(input)
+            case end { result.'ok(_) -> if len(b) < 2^62 { result.'ok(bytes.NewReader(utf8(b))) } else { result.'err(errors.New("too long")) }; result.'err(e) -> result.'err(e) }
+        } else { result.'err(fmt.Errorf("no reader for %q", charset)) }
+    }))
+    loop k = 0 {
+        else -> case Decoder.Token(d) {
+            result.'ok(t) -> {
+                case go.as(xml.Token, xml.CharData)(t) { 'some(c) -> ignore(fmt.Print(CharData.Text(c))); 'none -> () }
+                again(k)
+            }
+            result.'err(e) -> if errors.Is(e, gio.EOF()) { () } else { ignore(fmt.Fprintln(gos.Stderr(), "latin:", e)); ignore(gos.Exit(1)) }
+        }
+    }
+}

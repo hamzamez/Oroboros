@@ -21,7 +21,7 @@
 // keeps it, and EXECUTE CALLS IT where the template says, on the goroutine that executes. A template may be executed on several at once, Go says, so the
 // function is not `ordered` and captures only what is `Shared`, a cell through a definition it is lent to. It is one kind of function, a word of any
 // values to a value, `func(...any) any` to Go: so what a template gives it is not refused by Go's reflection, and how many it was given is the function's to say.
-// NOT HERE: a function that answers an error, which stops the execution: a function answers one value (golib-hosted-2026-12-23, its first wall).
+// One that may fail is put by putFallible: "if it returns a non-nil error, execution stops and Execute returns that error".
 //
 // A TEMPLATE IS SHARED BY WHOEVER EXECUTES IT, Go's sentence. What writes one, a parse, a function or an option, is asked of a template that is the program's
 // alone: one that a kept function holds is parsed before.
@@ -57,9 +57,12 @@ module go/text/template {
     // a map from a function's name in a template to the function; `Funcs` panics where a value is no function, so a program gives its own by FuncMap.put
     pub fn FuncMapOf(m ∈ go.Fields) (FuncMap) pure { host expr "template.FuncMap(${m})" import "text/template" }
     pub set Func = fn(args ∈ Array(go.Value)) (go.Value)
+    pub set FallibleFunc = fn(args ∈ Array(go.Value)) (result.Result(go.Value, error))
     module FuncMap {
+        use result
         pub fn new() (FuncMap) { host expr "make(template.FuncMap)" import "text/template" }
         // the function a template calls by name. `Funcs` panics where the name is not a letter or _ and then letters, digits and _
+        pub fn putFallible(self ∈ FuncMap, name ∈ bytestring, f ∈ FallibleFunc) (FuncMap) { host stmt "${self}[${name}] = func(f func([]any) (any, error)) any { return func(args ...any) (any, error) { return f(args) } }(${f})" }
         pub fn put(self ∈ FuncMap, name ∈ bytestring, f ∈ Func) (FuncMap) { host stmt "${self}[${name}] = func(f func([]any) any) any { return func(args ...any) any { return f(args) } }(${f})" }
     }
 

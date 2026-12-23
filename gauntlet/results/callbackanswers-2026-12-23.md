@@ -34,6 +34,14 @@ And a table answered out of its set was Go's to refuse, `cannot use v2 (variable
 - A `String` holds nothing, so [the rule of what a shared object hands out](golib2-2026-12-23.md) is not asked of a call that takes one: the batch's check found three of the corpus's programs refused by it (rows,
   callrpc, jget). `TestATextHoldsNothing`.
 
+## What it opened in the library
+
+xml's `Decoder.SetCharsetReader`, a template's function that fails (`FuncMap.putFallible`), zip's `RegisterCompressor`, and a Transport's `SetDialContext`, `SetDialTLSContext`, `SetProxyFunc` and
+`SetGetProxyConnectHeader`. Each but the last three is run by a test against what Go does with it, and `examples/xml/latin.oro` is a program: an XML document in ISO-8859-1, its text in UTF-8. Not
+declared yet: json/v2's MarshalFunc, tls.Config's callbacks, `image.RegisterFormat`, Request.GetBody.
+
+A set in a claim named from another module needs that module's `use result` where the call is declared, and the compiler says so: `result is not imported`.
+
 ## Paid and bought
 
 | | |

@@ -25,8 +25,10 @@
 // - THE DECODER'S SETTINGS are its fields, written before the first Token: with Strict false, AutoClose HTMLAutoClose and Entity HTMLEntity, "a parser that can handle typical
 //   HTML".
 //
-// WHAT IS NOT DECLARED: Decoder.CharsetReader, a function that answers a reader and an error, where a function given to a host answers one value (golib-data-2026-12-23), so a
-// document is read in UTF-8; a Marshaler, a MarshalerAttr, an Unmarshaler, an UnmarshalerAttr or a TokenReader of the program's own, methods the host calls on the program's value (the
+// A DOCUMENT IN ANOTHER CHARSET is read through SetCharsetReader's function, asked for the reader of its text in UTF-8 when the `<?xml encoding?>` is met: on the
+// goroutine that reads the token, one call a declaration. With none set, a charset that is not UTF-8 is Token's error.
+//
+// WHAT IS NOT DECLARED: a Marshaler, a MarshalerAttr, an Unmarshaler, an UnmarshalerAttr or a TokenReader of the program's own, methods the host calls on the program's value (the
 // interfaces are declared, and a TokenReader that is a Decoder may be given); TagPathError.Struct and UnsupportedTypeError.Type, reflect's.
 module go/encoding/xml {
     use result
@@ -80,6 +82,8 @@ module go/encoding/xml {
 
     module Decoder {
         use result
+        pub set CharsetFunc = fn(charset ∈ go.bytestring, input ∈ `go/io`.Reader) (result.Result(`go/io`.Reader, error))
+        pub fn SetCharsetReader(self ∈ `go/encoding/xml`.Decoder, f ∈ CharsetFunc) (`go/encoding/xml`.Decoder) { host stmt "${self}.CharsetReader = ${f}" }
         // "At the end of the input stream, Token returns nil, io.EOF."
         pub fn Token(self ∈ Decoder) (result.Result(`go/encoding/xml`.Token, error)) { host expr "${self}.Token()" import "encoding/xml" }
         pub fn RawToken(self ∈ Decoder) (result.Result(`go/encoding/xml`.Token, error)) { host expr "${self}.RawToken()" import "encoding/xml" }

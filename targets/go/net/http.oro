@@ -31,9 +31,7 @@
 // panic at Handle, as is a scheme registered twice.
 //
 // WHAT IS NOT DECLARED, and what stops it:
-//   - the fields whose function answers a value AND an error, Transport's four Dials, Proxy as a function of the program's and GetProxyConnectHeader, and
-//     Request.GetBody: a λ answers one value (golib-hosted-2026-12-23, wall 1). NewRequest sets GetBody for the readers it knows. TLSNextProto is a
-//     map Go says Protocols replaces;
+//   - Transport's Dial and DialTLS, which Go says DialContext and DialTLSContext replace; TLSNextProto, a map Go says Protocols replaces;
 //   - CloseNotifier and Request.Cancel: a channel;
 //   - a Handler, a RoundTripper, a CookieJar, a FileSystem or a ResponseWriter the program makes: the host calls the program's methods;
 //
@@ -446,6 +444,15 @@ module go/net/http {
         pub fn SetReadBufferSize(self ∈ Transport, n ∈ Word) (Transport) where self ↦ _ ensure self' ↦ _ { host stmt "${self}.ReadBufferSize = ${n}" }
         pub fn SetProtocols(self ∈ Transport, p ∈ `go/net/http`.Protocols) (Transport) where self ↦ _ ensure self' ↦ _ { host stmt "${self}.Protocols = ${p}" }
         pub fn SetHTTP2(self ∈ Transport, c ∈ `go/net/http`.HTTP2Config) (Transport) where self ↦ _ ensure self' ↦ _ { host stmt "${self}.HTTP2 = ${c}" }
+        // HOW A CONNECTION IS MADE: asked on a goroutine of the transport's own, beside the request that wants it, so the function captures only what is `Shared`
+        pub set DialFunc = fn(ctx ∈ `go/context`.Context, network ∈ go.bytestring, addr ∈ go.bytestring) (result.Result(`go/net`.Conn, error))
+        pub fn SetDialContext(self ∈ Transport, f ∈ DialFunc) (Transport) where self ↦ _ ensure self' ↦ _ { host stmt "${self}.DialContext = ${f}" }
+        pub fn SetDialTLSContext(self ∈ Transport, f ∈ DialFunc) (Transport) where self ↦ _ ensure self' ↦ _ { host stmt "${self}.DialTLSContext = ${f}" }
+        // which proxy a request goes through, 'none for none
+        pub set ProxyChoice = fn(req ∈ `go/net/http`.Request) (result.Result(Option(`go/net/url`.URL), error))
+        pub fn SetProxyFunc(self ∈ Transport, f ∈ ProxyChoice) (Transport) where self ↦ _ ensure self' ↦ _ { host stmt "${self}.Proxy = ${f}" }
+        pub set ProxyHeaderFunc = fn(ctx ∈ `go/context`.Context, proxyURL ∈ `go/net/url`.URL, target ∈ go.bytestring) (result.Result(`go/net/http`.Header, error))
+        pub fn SetGetProxyConnectHeader(self ∈ Transport, f ∈ ProxyHeaderFunc) (Transport) where self ↦ _ ensure self' ↦ _ { host stmt "${self}.GetProxyConnectHeader = ${f}" }
         // of the proxy's answer to a CONNECT, before its status is looked at; an error is the request's
         pub set ProxyConnectFunc = fn(ctx ∈ `go/context`.Context, proxyURL ∈ `go/net/url`.URL, connectReq ∈ `go/net/http`.Request, connectRes ∈ `go/net/http`.Response) (e ∈ Option(error))
         pub fn SetOnProxyConnectResponse(self ∈ Transport, f ∈ ProxyConnectFunc) (Transport) where self ↦ _ ensure self' ↦ _ { host stmt "${self}.OnProxyConnectResponse = ${f}" }

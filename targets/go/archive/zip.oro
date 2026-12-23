@@ -31,11 +31,14 @@
 // SETOFFSET(n) says the archive begins n bytes into what is written, a program with an archive after it; Go panics where something was written already, a
 // condition on the Writer's state that no `where` says.
 //
-// WHAT IS NOT DECLARED: Compressor and the two that register one, a function that answers (io.WriteCloser, error), a value or a failure, where a function given to a host answers
-// one value; the header's deprecated fields (the DOS date and time, the 32-bit sizes).
+// A COMPRESSOR OF THE PROGRAM'S "must be safe to invoke from multiple goroutines simultaneously": it captures only what is `Shared`.
+//
+// WHAT IS NOT DECLARED: the header's deprecated fields (the DOS date and time, the 32-bit sizes).
 module go/archive/zip {
     use result
     pub set Writer = host "*zip.Writer"
+    pub set Compressor = fn(w ∈ `go/io`.Writer) (result.Result(`go/io`.WriteCloser, error))
+    pub fn RegisterCompressor(method ∈ 0..2^16-1, comp ∈ Compressor) () { host stmt "zip.RegisterCompressor(uint16(${method}), ${comp})" import "archive/zip" }
     pub set Reader = host "*zip.Reader"
     pub set ReadCloser = host "*zip.ReadCloser"
     pub set File = host "*zip.File"
@@ -62,6 +65,7 @@ module go/archive/zip {
     pub fn NewWriter(w ∈ `go/io`.Writer) (Writer) { host expr "zip.NewWriter(${w})" import "archive/zip" }
     pub fn NewReader(r ∈ `go/io`.ReaderAt, size ∈ Word) (a ∈ result.Result(Reader, error)) where size >= 0 ensure a ↦ _ { host expr "zip.NewReader(${r}, int64(${size}))" import "archive/zip" }
     module Writer {
+        pub fn RegisterCompressor(self ∈ `go/archive/zip`.Writer, method ∈ 0..2^16-1, comp ∈ `go/archive/zip`.Compressor) (`go/archive/zip`.Writer) { host stmt "${self}.RegisterCompressor(uint16(${method}), ${comp})" }
         use result
         pub fn Create(self ∈ Writer, name ∈ bytestring) (result.Result(`go/io`.Writer, error)) { host expr "${self}.Create(${name})" import "archive/zip" }
         pub fn SetComment(self ∈ Writer, c ∈ bytestring) (result.Result((), error)) { host expr "${self}.SetComment(${c})" import "archive/zip" }

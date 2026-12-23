@@ -15,8 +15,8 @@
 //
 // A reader's calls move it, so none but its reads is pure. Data.Type keeps what it has decoded, which no answer shows.
 //
-// WHAT IS NOT DECLARED: LineReader.Files, a table whose entry 0 is Go's nil before version 5: a table of `Option` is no result a host may give.
-// Each row's own File is one of them.
+// THE FILES OF A UNIT, Go's LineReader.Files and FilesOf here, are a partial function of the indices an entry's AttrDeclFile holds, 0 being Go's nil before version 5.
+// It is LINEFILES, a set of its own with its Len and At, because a table of `Option` is no result a host may give.
 module go/debug/dwarf {
     use result
     pub set AddrType = host "*dwarf.AddrType"
@@ -41,6 +41,7 @@ module go/debug/dwarf {
     pub set LineEntry = host "*dwarf.LineEntry"
     pub set LineFile = host "*dwarf.LineFile"
     repr LineFile niche host expr "%s == nil"
+    pub set LineFiles = host "[]*dwarf.LineFile"
     pub set LineReader = host "*dwarf.LineReader"
     repr LineReader niche host expr "%s == nil"
     pub set LineReaderPos = host "dwarf.LineReaderPos"
@@ -400,6 +401,10 @@ module go/debug/dwarf {
         }
         // the attribute's value in a box: an integer, a text, a truth or bytes by its class, or Go's nil where there is none
         pub fn Val(self ∈ `go/debug/dwarf`.Entry, a ∈ 0..2^32-1) (go.Value) pure { host expr "${self}.Val(dwarf.Attr(${a}))" import "debug/dwarf" }
+        // Val where it is an integer, a constant's class or an address's not: a line, an index of a file, a size
+        pub fn IntVal(self ∈ `go/debug/dwarf`.Entry, a ∈ 0..2^32-1) (Option(Word)) pure {
+            host expr "func(v any) (int, bool) { n, ok := v.(int64); return int(n), ok }(${self}.Val(dwarf.Attr(${a})))" import "debug/dwarf" comma_ok
+        }
     }
     module EnumType {
         pub fn ByteSize(self ∈ `go/debug/dwarf`.EnumType) (-2^63..2^63-1) pure { host expr "${self}.ByteSize" }
@@ -472,8 +477,14 @@ module go/debug/dwarf {
         pub fn Mtime(self ∈ `go/debug/dwarf`.LineFile) (0..2^64-1) pure { host expr "${self}.Mtime" }
         pub fn Length(self ∈ `go/debug/dwarf`.LineFile) (Word) pure { host expr "${self}.Length" }
     }
+    module LineFiles {
+        pub fn Len(self ∈ `go/debug/dwarf`.LineFiles) (0..2^63-1) pure { host expr "len(${self})" }
+        pub fn At(self ∈ `go/debug/dwarf`.LineFiles, i ∈ Word) (Option(`go/debug/dwarf`.LineFile)) pure where 0 <= i && i < `go/debug/dwarf/LineFiles`.Len(self) { host expr "${self}[${i}]" }
+    }
     module LineReader {
         use result
+        // the unit's files as of the position: a later row may have added some, and none changes
+        pub fn FilesOf(self ∈ `go/debug/dwarf`.LineReader) (`go/debug/dwarf`.LineFiles) pure { host expr "${self}.Files()" import "debug/dwarf" }
         // the next row of the table, written over entry; the error io.EOF after the last
         pub fn Next(self ∈ `go/debug/dwarf`.LineReader, entry ∈ `go/debug/dwarf`.LineEntry) (result.Result((), error)) ensure entry' ↦ _ { host expr "${self}.Next(${entry})" import "debug/dwarf" }
         pub fn Reset(self ∈ `go/debug/dwarf`.LineReader) (`go/debug/dwarf`.LineReader) { host stmt "${self}.Reset()" import "debug/dwarf" }

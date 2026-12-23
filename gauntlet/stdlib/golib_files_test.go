@@ -78,6 +78,9 @@ func filesDebugExempt(pkg string) map[string]string {
 			out[mod+".zero"] = filesANew
 		} else if strings.HasPrefix(l, "        pub fn Val(self ∈ `go/debug/dwarf`.Entry,") {
 			out[mod+".Val"] = filesOverAny
+			out[mod+".IntVal"] = "Val at the one type of its box that is an integer"
+		} else if strings.HasPrefix(l, "        pub fn FilesOf(self ∈ `go/debug/dwarf`.LineReader)") {
+			out["go/debug/dwarf/LineFiles"], out[mod+".FilesOf"] = "the package's own table, as a set", "Files, the table as a set of its own, since an entry of it may be nil"
 		}
 	}
 	return out
@@ -128,7 +131,7 @@ func init() {
 			"go/debug/dwarf/BoolType", "go/debug/dwarf/CharType", "go/debug/dwarf/Class", "go/debug/dwarf/CommonType", "go/debug/dwarf/ComplexType",
 			"go/debug/dwarf/Data", "go/debug/dwarf/DecodeError", "go/debug/dwarf/DotDotDotType", "go/debug/dwarf/Entry", "go/debug/dwarf/EnumType",
 			"go/debug/dwarf/EnumValue", "go/debug/dwarf/Field", "go/debug/dwarf/FloatType", "go/debug/dwarf/FuncType", "go/debug/dwarf/IntType",
-			"go/debug/dwarf/LineEntry", "go/debug/dwarf/LineFile", "go/debug/dwarf/LineReader", "go/debug/dwarf/PtrType", "go/debug/dwarf/QualType",
+			"go/debug/dwarf/LineEntry", "go/debug/dwarf/LineFile", "go/debug/dwarf/LineFiles", "go/debug/dwarf/LineReader", "go/debug/dwarf/PtrType", "go/debug/dwarf/QualType",
 			"go/debug/dwarf/Reader", "go/debug/dwarf/StructField", "go/debug/dwarf/StructType", "go/debug/dwarf/Tag", "go/debug/dwarf/TypedefType",
 			"go/debug/dwarf/UcharType", "go/debug/dwarf/UintType", "go/debug/dwarf/UnspecifiedType", "go/debug/dwarf/UnsupportedType",
 			"go/debug/dwarf/VoidType",

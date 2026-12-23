@@ -1,0 +1,92 @@
+// decls FILE: the functions a program in C was made of, each with the line that declares it, by the DWARF its compiler left in FILE.
+//
+//   main /home/me/hello.c 8
+//
+// THE ALGEBRA. DWARF is a forest of entries, a compilation unit at each root. A function is an entry of the tag SUBPROGRAM, its name an attribute; its place is a pair, a
+// line and an index into the files of its unit, which the unit's table of lines holds and not the tree: LineReader.FilesOf. So the program walks the forest once, and at
+// each root takes that unit's files. An index that is no file, 0 among them, is written `?`. A function with no name or no line is the compiler's own and is left out.
+use go
+use go/debug/dwarf
+use go/debug/dwarf/Data
+use go/debug/dwarf/Entry
+use go/debug/dwarf/LineFile
+use go/debug/dwarf/LineFiles
+use go/debug/dwarf/LineReader
+use go/debug/dwarf/Reader
+use go/debug/elf
+use go/debug/elf/File
+use go/fmt
+use go/os as gos
+use result
+
+fn failed(what, e) { ignore(fmt.Fprintln(gos.Stderr(), "decls:", what, e)); 1 }
+
+// the files of the unit, where it has a table of lines
+fn files(d, unit) {
+    case Data.LineReader(d, unit) {
+        result.'err(_) -> 'none
+        result.'ok(found) -> case found { 'none -> 'none; 'some(r) -> 'some(LineReader.FilesOf(r)) }
+    }
+}
+
+fn said(name, fs, file, line) {
+    n = case fs {
+        'none -> "?"
+        'some(t) -> if 0 <= file && file < LineFiles.Len(t) { case LineFiles.At(t, file) { 'some(f) -> LineFile.Name(f); 'none -> "?" } } else { "?" }
+    }
+    ignore(fmt.Println(name, n, line))
+}
+
+// the functions of one unit are said, and the answer is the next unit, or none after the last
+fn functions(r, fs) {
+    loop _ = 0 {
+        else -> case Reader.Next(r) {
+            result.'err(e) -> result.'err(e)
+            result.'ok(next) -> case next {
+                'none -> result.'ok('none)
+                'some(e) -> if Entry.Tag(e) == dwarf.TagCompileUnit { result.'ok('some(e)) } else {
+                    if Entry.Tag(e) == dwarf.TagSubprogram {
+                        case go.as(go.Value, go.bytestring)(Entry.Val(e, dwarf.AttrName)) {
+                            'none -> ()
+                            'some(name) -> case Entry.IntVal(e, dwarf.AttrDeclLine) {
+                                'none -> ()
+                                'some(line) -> said(name, fs, case Entry.IntVal(e, dwarf.AttrDeclFile) { 'some(i) -> i; 'none -> 0 }, line)
+                            }
+                        }
+                    }
+                    again(0)
+                }
+            }
+        }
+    }
+}
+
+fn walk(d) {
+    r = Data.Reader(d)
+    case Reader.Next(r) {
+        result.'err(e) -> failed("the DWARF:", e)
+        result.'ok(first) -> case first {
+            'none -> 0
+            'some(root) -> loop unit = root {
+                else -> case functions(r, files(d, unit)) {
+                    result.'err(e) -> failed("the DWARF:", e)
+                    result.'ok(next) -> case next { 'some(u) -> again(u); 'none -> 0 }
+                }
+            }
+        }
+    }
+}
+
+export fn main() {
+    av = gos.Args()
+    if len(av) != 2 { ignore(fmt.Fprintln(gos.Stderr(), "usage: decls FILE")); gos.Exit(2) } else {
+        gos.Exit(case elf.Open(av[1]) {
+            result.'err(e) -> failed("the file:", e)
+            result.'ok(f) -> {
+                s = case File.DWARF(f) { result.'ok(d) -> walk(d); result.'err(e) -> failed("the DWARF:", e) }
+                ignore(File.Close(f))
+                s
+            }
+        })
+    }
+}

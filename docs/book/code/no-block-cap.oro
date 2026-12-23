@@ -1,0 +1,9 @@
+module inner {
+    cap = 5
+
+    pub fn k(u) { h(u, cap) }
+}
+
+use inner
+
+export fn run(u) { h(inner.k(u), cap) }

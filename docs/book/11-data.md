@@ -637,21 +637,22 @@ the Go: §11.9 shows where it went.)
 A tag alone owes nothing. `'level(250)` is a perfectly good value, of the variant whose levels go
 that high. It is refused only where it is said to be a `Tank`.
 
-### A pair in a tag
+### Two values in a tag
 
-A rectangle has a width *and* a height: an "and" inside an "or". §11.1's pair is the "and",
-and a tag may carry one. Here is the declaration, and a first attempt at a rectangle:
+A rectangle has a width *and* a height: an "and" inside an "or". Write the two sets between
+the tag's parentheses, with a comma. Here is the declaration, and a first attempt at a
+rectangle:
 
 <!-- file docs/book/code/data/no-half-rect.oro -->
 ```oro
 use io
 
-set Shape = 'circle(Int) ∪ 'rect((Int, Int)) ∪ 'point
+set Shape = 'circle(Int) ∪ 'rect(Int, Int) ∪ 'point
 
 fn area(s ∈ Shape) (Int) {
     case s {
         'circle(r) -> 3 * r * r
-        'rect(p) -> p[0] * p[1]
+        'rect(w, h) -> w * h
         'point -> 0
     }
 }
@@ -674,18 +675,18 @@ handed to `area`. With both:
 ```oro
 use io
 
-set Shape = 'circle(Int) ∪ 'rect((Int, Int)) ∪ 'point
+set Shape = 'circle(Int) ∪ 'rect(Int, Int) ∪ 'point
 
 fn area(s ∈ Shape) (Int) {
     case s {
         'circle(r) -> 3 * r * r
-        'rect(p) -> p[0] * p[1]
+        'rect(w, h) -> w * h
         'point -> 0
     }
 }
 
 export fn main() {
-    io.print_int(area('rect((3, 4))))
+    io.print_int(area('rect(3, 4)))
     io.print_int(area('circle(2)))
     io.print_int(area('point))
 }
@@ -698,18 +699,19 @@ export fn main() {
 0
 ```
 
-Count the parentheses in `'rect((3, 4))`. The outer ones are the tag's, as in `'circle(2)`.
-The inner ones are the pair's. `'rect` carries one value, and that value is `(3, 4)`. In its
-arm `p` is the pair, and `p[0]` and `p[1]` are its parts by their numbers, as §11.3 read one.
+`'rect(3, 4)` makes a rectangle, and the arm `'rect(w, h) ->` names its two measurements, as
+`'circle(r) ->` named the circle's one.
 
-A tuple of three is never a tuple of two, and that stays true inside a tag. With
-`area('rect((3, 4, 5)))` as the call:
+The message above said *pairs*, and that is the whole of the rule: **a tag still carries one
+value, and two values written in its parentheses are one pair.** `'rect(3, 4)` is
+`'rect((3, 4))`, the tag given §11.1's pair, and the comma is only a shorter way to write it.
+So a pair that already exists goes in whole, and an arm may take it whole:
 
-<!-- file docs/book/code/data/no-three-rect.oro -->
+<!-- file docs/book/code/data/rect-whole.oro -->
 ```oro
 use io
 
-set Shape = 'circle(Int) ∪ 'rect((Int, Int)) ∪ 'point
+set Shape = 'circle(Int) ∪ 'rect(Int, Int) ∪ 'point
 
 fn area(s ∈ Shape) (Int) {
     case s {
@@ -720,7 +722,71 @@ fn area(s ∈ Shape) (Int) {
 }
 
 export fn main() {
-    io.print_int(area('rect((3, 4, 5))))
+    side = (5, 6)
+    io.print_int(area('rect(side)))
+    io.print_int(area('rect((7, 8))))
+    io.print_int(area('rect(3, 4)))
+}
+```
+
+<!-- run go docs/book/code/data/rect-whole.oro -->
+```
+30
+56
+12
+```
+
+Three spellings of one thing. `'rect(side)` gives the tag a pair by its name. `'rect((7, 8))`
+writes the pair out in its own parentheses: the outer ones are the tag's, the inner ones the
+pair's. `'rect(3, 4)` leaves the inner ones out. In the arm, `p` is the pair, and `p[0]` and
+`p[1]` are its parts by their numbers, as §11.3 read one. The declaration may be written
+either way too: `'rect((Int, Int))` is the same set.
+
+The rule reads in both directions, so a circle given two numbers has been given a pair:
+
+<!-- file docs/book/code/data/no-two-circle.oro -->
+```oro
+use io
+
+set Shape = 'circle(Int) ∪ 'rect(Int, Int) ∪ 'point
+
+fn area(s ∈ Shape) (Int) {
+    case s {
+        'circle(r) -> 3 * r * r
+        'rect(w, h) -> w * h
+        'point -> 0
+    }
+}
+
+export fn main() {
+    io.print_int(area('circle(3, 4)))
+}
+```
+
+<!-- gen go docs/book/code/data/no-two-circle.oro -->
+```
+oro: main, line 14: in argument 1 of io.print_int: area's `s'circle`: (Int, Int) is a tuple, but Int is required here: take it apart with `(x1, x2) = …`
+```
+
+A tuple of three is never a tuple of two, and that stays true inside a tag. With
+`area('rect(3, 4, 5))` as the call:
+
+<!-- file docs/book/code/data/no-three-rect.oro -->
+```oro
+use io
+
+set Shape = 'circle(Int) ∪ 'rect(Int, Int) ∪ 'point
+
+fn area(s ∈ Shape) (Int) {
+    case s {
+        'circle(r) -> 3 * r * r
+        'rect(w, h) -> w * h
+        'point -> 0
+    }
+}
+
+export fn main() {
+    io.print_int(area('rect(3, 4, 5)))
 }
 ```
 
@@ -729,9 +795,8 @@ export fn main() {
 oro: main, line 14: area's `s'rect`: (Int, Int, Int) is of 3 values, but Int × Int is required here, of 2
 ```
 
-Nothing in `area` reads a third part, and the program is refused all the same: the header
-says `s` is a `Shape`, and this value is not one. As with the tank's level, the debt falls due
-where the value is said to be in the variant.
+A rectangle with a depth is not a `Shape`, and the header says `s` is one. As with the tank's
+level, the debt falls due where the value is said to be in the variant.
 
 Without the variant, a shape would be a kind number and two measurements, and every function
 would have to remember that a circle's second measurement means nothing. Here a circle has
@@ -897,7 +962,7 @@ Every form on the left of an arrow **names a subset of the value's set**:
 | `x` | all of them | calls the value `x` |
 | `2` | {2} | an integer, `true`/`false`, or a string in quotes |
 | `x ∈ 1..12` | those in the range | and `x` is known to be in it |
-| `'c(p)` | the tag `c`, with a payload `p` matches | `p` is any pattern of this table |
+| `'c(p)` | the tag `c`, with a payload `p` matches | `p` is any pattern of this table; `'c(p, q)` is `'c((p, q))` |
 | `(p, q)` | the pairs whose parts `p` and `q` match | the product of the two sets |
 | `p if φ` | those `p` matches where `φ` is true | a *guard* |
 
@@ -1312,27 +1377,28 @@ export fn main() {
 7
 ```
 
-A tuple inside a tag is taken apart in the pattern too, and a guard may ask about its parts.
+A tuple inside a tag is taken apart in the pattern too, as `'rect(w, h)` took §11.6's, and a
+guard may ask about its parts.
 A rectangle whose two sides are equal has a name of its own:
 
 <!-- file docs/book/code/data/rect-name.oro -->
 ```oro
 use io
 
-set Shape = 'circle(Int) ∪ 'rect((Int, Int)) ∪ 'point
+set Shape = 'circle(Int) ∪ 'rect(Int, Int) ∪ 'point
 
 fn name(s ∈ Shape) (String) {
     case s {
-        'rect((w, h)) if w == h -> "square"
-        'rect((w, h))           -> "rectangle"
-        'circle(_)              -> "circle"
-        'point                  -> "point"
+        'rect(w, h) if w == h -> "square"
+        'rect(w, h)           -> "rectangle"
+        'circle(_)            -> "circle"
+        'point                -> "point"
     }
 }
 
 export fn main() {
-    io.print_line(name('rect((3, 4))))
-    io.print_line(name('rect((5, 5))))
+    io.print_line(name('rect(3, 4)))
+    io.print_line(name('rect(5, 5)))
     io.print_line(name('circle(1)))
 }
 ```
@@ -1513,14 +1579,14 @@ carry.** The tags are numbered in the order they were declared: `'circle` is 0, 
   fills the string and leaves 0 in the integer; `'count(n)` does the opposite; `'quiet`
   leaves both empty.
 
-A pair in a tag is two slots more. §11.6's rectangle, made at the edge:
+Two values in a tag are two slots more. §11.6's rectangle, made at the edge:
 
 <!-- file docs/book/code/data/rect-edge.oro -->
 ```oro
-set Shape = 'circle(Int) ∪ 'rect((Int, Int)) ∪ 'point
+set Shape = 'circle(Int) ∪ 'rect(Int, Int) ∪ 'point
 
 export fn make(w ∈ 0..100, h ∈ 0..100) (Shape) {
-    case { w == 0 && h == 0 -> 'point; w == h -> 'circle(w); else -> 'rect((w, h)) }
+    case { w == 0 && h == 0 -> 'point; w == h -> 'circle(w); else -> 'rect(w, h) }
 }
 ```
 
@@ -1763,6 +1829,62 @@ export fn main() {
 `shapes.'square` is the `'square` that belongs to `shapes`. Two modules may each have an `'ok`
 or a `'none` of their own, and the qualified tag says which is meant.
 
+`corners` has no set in its header. Give it one, by the name the variant has in its own file:
+
+<!-- file docs/book/code/data/no-uses-shape.oro -->
+```oro
+use io
+use shapes
+
+fn corners(s ∈ Shape) (0..4) {
+    case s { shapes.'circle(r) -> 0; shapes.'square(w) -> 4; shapes.'point -> 1 }
+}
+
+export fn main() {
+    io.print_int(corners(shapes.'square(5)))
+}
+```
+
+<!-- gen go docs/book/code/data/no-uses-shape.oro -->
+```
+oro: corners: its header's parameter s names Shape, which is no set: not one of the language's and not declared by target go (spec/typevalues.md §1a, ADR 0073). Declare it, import the module that does, or correct the name
+```
+
+`Shape` is a name of `shapes`, and this file has no `Shape` of its own. The set crosses as
+its tags and its functions do, with the module in front:
+
+<!-- file docs/book/code/data/uses-shape-set.oro -->
+```oro
+use io
+use shapes
+
+fn corners(s ∈ shapes.Shape) (0..4) {
+    case s { shapes.'circle(r) -> 0; shapes.'square(w) -> 4; shapes.'point -> 1 }
+}
+
+export fn main() {
+    io.print_int(corners(shapes.'square(5)))
+    io.print_int(corners(shapes.'point))
+}
+```
+
+<!-- run go docs/book/code/data/uses-shape-set.oro -->
+```
+4
+1
+```
+
+**`shapes.Shape` is the set `Shape` is in its own file**, not a copy of it and not a set that
+merely looks alike: a `set` line gives a name to a set, and the name means that set wherever
+it is written. So a shape made here and a shape made in `shapes` are values of one set, and
+each module's functions take the other's.
+
+The `pub` is what lets the name out. A set declared without it is its module's alone, and
+`shapes.Side`, were `Side` a private set of `shapes`, is refused in the words above: *names
+shapes.Side, which is no set*. And since a block is a module (chapter 4), a `pub` set declared
+in a block `tank` of this very file is `Level` inside the block and `tank.Level` after its
+brace.
+
 ---
 
 ## 11.13 What other languages do
@@ -1800,14 +1922,17 @@ payloads, and a comment asking you to check the tag before reading the union.
 - **A tag may carry one value**: `'circle(Int)`. `'circle(10)` makes one. What it carries is a
   set, and may be a range, `'level(0..100)`: a fact in the `case` arm that reads it, and a debt
   wherever a value is said to be in the variant.
-- **The one value may be a pair**, `'rect((Int, Int))`, made as `'rect((3, 4))` and taken apart
-  as `'rect((w, h))`. The inner parentheses are the pair's.
+- **Two values in a tag are one pair**: `'rect(Int, Int)`, made as `'rect(3, 4)` and taken
+  apart as `'rect(w, h)`. It is `'rect((3, 4))` with the pair's own parentheses left out, so a
+  pair that has a name goes in whole, `'rect(side)`.
 - **`case v { 'circle(r) -> …; … }` asks which case it is** and names what it carries, in that
   arm only.
 - **A `case` must cover every tag**, or say `else`. An unreachable `else` is refused too.
 - **A pattern is a set**: `_`, a name, a literal, `x ∈ S`, a tag or a tuple with those inside, any
   of them with a guard `if φ`. The arms partition the value's set: they must cover it, proven if
   need be, and an arm whose values are all taken above it is refused.
+- **Another module's variant** is written with the module in front: its tags `shapes.'square`,
+  its set `shapes.Shape`, which is the same set there and here.
 - **`Maybe(T)`-shaped variants replace `null`.** The ready-made one is `'some(v)` and `'none`.
 - **A variant whose tag is known while compiling leaves nothing.** One whose tag depends on the
   run is a tag number and one slot per kind of payload, in local variables, and the same at an
@@ -1839,7 +1964,9 @@ a subset and the arms a partition
 definition's parameter ([0165](../decisions/0165-a-sum-at-a-definitions-parameter-is-reduced-away.md));
 a scope's value may be several values at once
 ([0031](../decisions/0031-a-builds-result-is-a-product.md)); what a tag carries may be a range or
-any set written in place ([0247](../decisions/0247-a-payloads-set-is-the-variants-parameter.md)). The specifications are
+any set written in place ([0247](../decisions/0247-a-payloads-set-is-the-variants-parameter.md));
+a tag's several arguments are one pair, and a module's set is its definition wherever it is named
+([0271](../decisions/0271-a-constructors-arguments-are-one-product-and-a-modules-set-is-its-definition.md)). The specifications are
 [spec/products.md](../spec/products.md) and [spec/data.md](../spec/data.md).
 
 ---

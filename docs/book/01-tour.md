@@ -1328,7 +1328,8 @@ payload. (`sq` is a helper of the module's own, used twice; it has no `pub`, whi
 - **A tag is written with a leading quote**, `'circle`, so a tag can never be mistaken for a
   variable. In a pattern a bare name always binds and a tag never does. This is the one use of `'`.
 - **The declaration is a set equation**: `Shape` is the union of the circles, the squares and the
-  point. `set` declares it, as `fn` declares a function. A tag carries at most one payload.
+  point. `set` declares it, as `fn` declares a function. A tag carries nothing or one value,
+  and two written in its parentheses are one pair (chapter 11).
 - **`case` must be exhaustive**, and says which alternative you forgot:
 
 <!-- file docs/book/code/tour/no-case.oro -->

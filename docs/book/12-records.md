@@ -653,7 +653,7 @@ export fn main() {
 
 ### A record in a tag
 
-Chapter 11 gave a rectangle its two sides as a pair, `'rect((Int, Int))`, and left it to the
+Chapter 11 gave a rectangle its two sides as a pair, `'rect(Int, Int)`, and left it to the
 reader to remember which side comes first. A tag carries a record as readily as a pair, and
 then the sides have names. A first attempt forgets one:
 

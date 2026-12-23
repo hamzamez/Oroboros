@@ -31,7 +31,6 @@ func emittedFor(t *testing.T, src, target, plants string) string {
 
 // A TABLE OF THE UNSIGNED WORD IS STATIC DATA, its rule run while compiling, by a definition that chooses: the program's one copy on each target that has the word (ADR 0209, eval.staticInts).
 func TestATableOfWordsIsStaticData(t *testing.T) {
-	t.Parallel()
 	const src = "fn at(i ∈ 0..9) (0..2^64-1) { if i > 3 { 2^64 - 1 - i } else { 2^63 + i } }\nts = array { at(i) : i ∈ 0..9 }\nexport fn f(k ∈ 0..9) (0..2^64-1) { ts[k] }\n"
 	for _, c := range []struct{ target, data string }{
 		{"go", "= []uint64{9223372036854775808, 9223372036854775809,"},
@@ -58,7 +57,6 @@ func TestATableOfWordsIsStaticData(t *testing.T) {
 
 // A PRODUCT BY WHAT A CLAIM ALONE BOUNDS IS IN TWO WORDS: the shift is from 1 to 4 by up's claim, which the rung keeps and the double word's prediction reads (ir/big.go, doublesAfterTheRung).
 func TestADoublesProductsAreTwoWords(t *testing.T) {
-	t.Parallel()
 	const src = "fn up(q ∈ -1074..971) (1..4) { q + (((0 - ((q * 1262611) >> 22)) * 1741647) >> 19) + 1 }\n" +
 		"export fn f(q ∈ -1074..971, g ∈ 0..2^64-1, c ∈ 1..2^53) (0..2^64-1) { (g * (c << up(q))) >> 64 }\n"
 	if g := emittedFor(t, src, "go", ""); strings.Contains(g, "math/big") || !strings.Contains(g, "bits.Mul64") {

@@ -3564,6 +3564,12 @@ func provenOr(tg *emit.Target, f *Func, checked bool, keys *[]string) error {
 	}
 	// NOTHING TO PROVE where every claim is assumed (a host's `ensure`, a program staged again whose claims were proven inlined,
 	// factor-research §2): the decision is taken for the prover alone, so it is not taken, and the claims go as they would
+	key, keep := "", false
+	if owed > 0 {
+		if key, keep = proofKey(tg, f, checked); keep && provenBefore(key) { // proven of this text before (verdict.go)
+			owed = 0
+		}
+	}
 	if owed == 0 {
 		if ProveHook != nil {
 			ProveHook(tg, f)
@@ -3596,11 +3602,7 @@ func provenOr(tg *emit.Target, f *Func, checked bool, keys *[]string) error {
 	}
 	takeCopies(tg, f)
 	st, open := Prove(tg, f)
-	ProveTotal.Claims += st.Claims
-	ProveTotal.Near += st.Near
-	ProveTotal.Far += st.Far
-	ProveTotal.Arrays += st.Arrays
-	ProveTotal.Open += st.Open
+	ProveTotal.add(st)
 	for _, s := range open {
 		ProveOpen = append(ProveOpen, fmt.Sprintf("%s: %s: %s: %s", ProveWhere, f.Name, s.Claim.Of, s.Claim.What))
 	}
@@ -3703,6 +3705,9 @@ func provenOr(tg *emit.Target, f *Func, checked bool, keys *[]string) error {
 			}
 		}
 		return knownSaid(fmt.Sprintf("%s: %s%s", f.Name, c.Say, resultSaid(f, open[0])), whole, wholeAt)
+	}
+	if keep {
+		storeProof(key, st)
 	}
 	f.claimsToCalls(tg)
 	if ProveHook != nil {

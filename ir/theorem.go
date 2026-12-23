@@ -24,8 +24,7 @@ func Theorem(tg *emit.Target, name, text string, prove func() bool) bool {
 	}
 	key, ok := instanceCacheKey(tg, "theorem", name, text)
 	if ok {
-		trimOne.Do(trimCache)
-		if b, err := os.ReadFile(cachePath(key)); err == nil && string(b) == "proven" {
+		if b, ok := readCached(key); ok && string(b) == "proven" {
 			CacheStats.Hits++
 			return true
 		}
@@ -38,4 +37,11 @@ func Theorem(tg *emit.Target, name, text string, prove func() bool) bool {
 		writeCached(key, []byte("proven"))
 	}
 	return true
+}
+
+// readCached is what is stored under key.
+func readCached(key string) ([]byte, bool) {
+	trimOne.Do(trimCache)
+	b, err := os.ReadFile(cachePath(key))
+	return b, err == nil
 }

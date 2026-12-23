@@ -75,6 +75,8 @@ type ev struct {
 	konst     map[ir.V]*core.Term // a value that is a constant, as one read through an arm is (choiceEq)
 	tagsOf    map[ir.V]string
 	watch     *seen
+	bornIn    map[any]*region   // where a static table was written, by what it is known by (bornOf)
+	bound_    map[boundKey]tab  // a table made in front of a loop (ahead)
 	consts_   map[constKey]tab  // a table of constants, made once where it is (constTable)
 	hoisted   []ir.Stmt         // what constTable made, for the body's top
 	loaded    map[string]loaded // each slot leaf's last read and its stamp (slots.go, set ∘ get)
@@ -335,8 +337,16 @@ func (e *ev) scratch(f func()) {
 	e.nloc = sn
 }
 
-// table is a static table as one the program has.
+// table is a static table as one the program has, made where it is wanted, or in front of a loop it was written before (ahead).
 func (e *ev) table(t Val) tab {
+	if made, ok := e.ahead(t); ok {
+		return made
+	}
+	return e.tableOnce(t)
+}
+
+// tableOnce is a static table made here: what alloc asks for, one of its own at each turn.
+func (e *ev) tableOnce(t Val) tab {
 	switch t := t.(type) {
 	case tab:
 		return t

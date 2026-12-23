@@ -80,6 +80,7 @@ func (e *ev) byRule(n, f Val) Val {
 	if e.logic != nil || PlantRuleEffectAtReads {
 		return r
 	}
+	e.born(r)
 	if d := e.deedsOf(f, map[string]bool{}); d.writes == "" && d.runs == "" && (d.reads == "" || PlantRuleReadsObjectLate) {
 		return r
 	}

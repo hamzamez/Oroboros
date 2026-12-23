@@ -828,7 +828,7 @@ func (e *ev) prim(name string, as []Val) Val {
 			return e.one(ir.Stmt{Op: ir.OQuo, Args: e.atoms(as), Src: e.said_(name, as)})
 		case "array":
 			e.entriesOneSort(as)
-			return graph{as}
+			return e.born(graph{as})
 		case "table":
 			return e.byRule(as[0], as[1])
 		case "len":
@@ -884,7 +884,7 @@ func (e *ev) prim(name string, as []Val) Val {
 		return e.length(e.read(as[0]))
 	case "array":
 		e.entriesOneSort(as)
-		return graph{as}
+		return e.born(graph{as})
 	case "table":
 		return e.byRule(as[0], as[1])
 	case "map":
@@ -1178,7 +1178,7 @@ func (e *ev) instance(name string, p emit.Prim, as []Val) Val {
 func (e *ev) alloc(v Val) Val {
 	switch t := v.(type) {
 	case rule, graph, seg:
-		return e.table(t)
+		return e.tableOnce(t)
 	case tab:
 		// a frozen table is a value, and its copy is itself; a table a host gave is a window into memory the host may write
 		// (ADR 0191), a place, and alloc is how a program asks for its value: copied, as the old compiler did (tally's lines)

@@ -1,6 +1,7 @@
 package eval
 
 import (
+	"maps"
 	"strings"
 
 	"github.com/hamzamez/oroboros/core"
@@ -19,6 +20,10 @@ type region struct {
 	// pending is what constTable made for a read in this region, when it is the outermost one around the read that may run more
 	// than once: placed in front of its loop, once
 	pending []ir.Stmt
+	// what was known of names, and what the places held, where it was entered (ahead)
+	ren0   map[ir.V]ir.V
+	store0 map[int]Val
+	truth0 map[ir.V]bool
 }
 
 // exit is where an edge leaves: the region it leaves, its value, and what the places hold there.
@@ -439,6 +444,10 @@ func (e *ev) within(r *region, f func()) {
 	sr, ss, sren := e.cur, e.store, e.ren
 	no := len(e.outer)
 	e.outer = append(e.outer, sr)
+	r.ren0, r.store0 = sren, ss
+	if r.many {
+		r.truth0 = maps.Clone(e.truthOf)
+	}
 	e.cur, e.store = r, copyStore(ss)
 	e.ren = make(map[ir.V]ir.V, len(sren))
 	for k, v := range sren {

@@ -21,7 +21,11 @@ import (
 // here, in a package Go's test cache does not answer: ir and cmd/gen are traced, and start no process (TestATracedPackageStartsNoReader).
 func TestMain(m *testing.M) {
 	core.PlantsFromEnv()
-	os.Exit(m.Run())
+	code := m.Run()
+	if oroBuilt != "" {
+		os.RemoveAll(filepath.Dir(oroBuilt)) // the compiler oroExe built for every test of the run
+	}
+	os.Exit(code)
 }
 
 // witnesses are faults whose witness is a whole test: each with the test that fails under it, and its package's directory.

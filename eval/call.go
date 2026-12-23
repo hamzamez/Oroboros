@@ -1178,7 +1178,26 @@ func (e *ev) alloc(v Val) Val {
 	return nil
 }
 
+// PlantValueStored stores into a table that is a value, as before (TestAStoreIntoAValueIsIntoItsCopy).
+var PlantValueStored bool
+
 func (e *ev) storeInto(b, i, x Val) Val {
+	// A STORE INTO A TABLE THAT IS A VALUE IS INTO ITS COPY, as an insert into a map's is (ADR 0216): a `var` given another table whole, `a := t`, holds a value, which never changes, and which its other holders
+	// read. PlantValueStored.
+	if !PlantValueStored && e.logic == nil {
+		switch t := b.(type) {
+		case tab:
+			if !t.live {
+				b = e.adopt(t)
+			}
+		case rule, graph:
+			b = e.adopt(b)
+		case dyn:
+			if e.sortOf(t) == "table" {
+				b = e.adopt(t)
+			}
+		}
+	}
 	switch t := b.(type) {
 	case tab:
 		return e.put(tab{shape: t.shape, cols: t.cols, live: true, strided: t.strided}, i, x)

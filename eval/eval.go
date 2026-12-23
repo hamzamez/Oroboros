@@ -731,6 +731,11 @@ func (e *ev) read(v Val) Val {
 func (e *ev) write(v Val, x Val) {
 	e.nwrites++
 	p, ok := v.(place)
+	switch v.(type) {
+	case tab, rule, graph:
+		e.refuse("`:=` writes a `var`, and what is written here is a table, a value, which never changes (ADR 0018, 0047): make it a buffer " +
+			"where it is bound, `var t := …`")
+	}
 	if !ok {
 		e.refuse("`:=` writes a `var`, and the place written here, %s, is none: a name bound with `=` is a value, which never changes "+
 			"(ADR 0047). Declare it with `var x := …` where it is bound, or bind the new value to a new name", e.nameOf(v))

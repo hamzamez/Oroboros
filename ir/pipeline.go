@@ -320,7 +320,9 @@ func afterRung(tg *emit.Target, f *Func, name string, sig *core.Sig, checked boo
 	// THE LOGIC'S OWN TABLES GO FIRST, with the assumptions that alone read them (ADR 0177 item 4), every verdict taken: once a table has storage, its
 	// release reads it, and sort.by's run tables stayed in windows' program, filled and merged beside the two buffers, so long as
 	// they were looked for after (preorderlaw-2026-12-12). PlantGhostsAfterStorage.
-	if !PlantGhostsAfterStorage && EraseGhosts(tg, f) {
+	// And so does a loop that ends and whose results nothing reads, whether or not the logic had a table here: a table filled and then
+	// replaced whole left its filling's loop, empty (valuestore-2026-12-23).
+	if !PlantGhostsAfterStorage && EraseGhosts(tg, f) || !PlantIdleLoopLeft && idleLoop(tg, f.Body) {
 		PruneDecided(tg, f.Body)
 		leg = Decide(tg, f, checked)
 	}

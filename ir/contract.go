@@ -83,8 +83,49 @@ func Contract(tg *emit.Target, f *Func) (int, error) {
 			}
 		}
 		Storage(tg, f) // and a table's copy its own
+		if !PlantWidthBeforeCopies {
+			askAtTheirWidths(tg, f)
+		}
 	}
 	return total, fmt.Errorf("%s: its copies do not settle (ir/contract.go)", f.Name)
+}
+
+// PlantWidthBeforeCopies leaves each table asked at the width it had before the copies (TestAStoreIntoAValueIsIntoItsCopy: W11 refuses it).
+var PlantWidthBeforeCopies bool
+
+// askAtTheirWidths asks each table's storage at the width of its type now. A copy parts one class of tables in two, so Storage, run again for it, types
+// every table anew, and a table of 3..6 that shared a class with one of 0..50 was asked at 8 bytes an element, before, and is given back at 1, after.
+// It is run before any release is placed, while every request is still the allocator's call and its width a constant of its own.
+func askAtTheirWidths(tg *emit.Target, f *Func) {
+	def := map[V]*Stmt{}
+	f.Walk(func(r *Region) {
+		for i := range r.Stmts {
+			for _, v := range r.Stmts[i].Res {
+				def[v] = &r.Stmts[i]
+			}
+		}
+	})
+	f.Walk(func(r *Region) {
+		for i := range r.Stmts {
+			s := &r.Stmts[i]
+			if len(s.Store) != 1 || len(s.Res) == 0 {
+				continue
+			}
+			a := def[s.Store[0]]
+			if a == nil || a.Op != OCall || a.Name != "alloc" && a.Name != "alloc-raw" || len(a.Args) != 2 {
+				continue
+			}
+			k := def[a.Args[1]]
+			if k == nil || k.Op != OConst || !k.FromTerm {
+				continue
+			}
+			w := int64(ElemBytes(tg, f.Types[s.Res[0]]))
+			k.Lit = core.Int(w)
+			if s.RawW != 0 {
+				s.RawW = w
+			}
+		}
+	})
 }
 
 // owedCopies are the copies the rule owes, before the fixed point decides a join's.

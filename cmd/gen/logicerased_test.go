@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/hamzamez/oroboros/ir"
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // THE LOGIC IS ERASED (ADR 0049, ADR 0177 item 4): the library's bottom-up merge sort proven sorted once, its runs stated by run
@@ -41,5 +42,35 @@ func TestTheLogicIsErased(t *testing.T) {
 		if m, l := shape(out); err != nil || m != c.makes || l != c.loops {
 			t.Errorf("under a planted fault: %d tables and %d loops, want %d and %d (%v)", m, l, c.makes, c.loops, err)
 		}
+	}
+}
+
+// A LOOP NOTHING READS GOES, where the logic had no table too: the table lent is filled, then replaced whole, and its filling's loop went on, empty,
+// to the end of its count. One that ends only for some n stays, since a run that does not end is no value. THE PLANTED FAULT leaves it.
+func TestALoopNothingReadsGoes(t *testing.T) {
+	const src = "use io\nfn sw(b linear, n) { b := array { n % 10, 1 } }\n" +
+		"export fn run(n ∈ 0..100) { var k := alloc(array { 5 : _ ∈ 0..2 }); sw(k, n); k[0] }\n"
+	const stays = "use io\nexport fn run(n ∈ 0..100) { loop i = n { i == 3 -> (); else -> again((i + 2) % 100) }; n }\n"
+	loops := func(src string) int {
+		out, err := genGo(t, src)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return strings.Count(out, "for ")
+	}
+	if n := loops(src); n != 0 {
+		t.Errorf("%d loops, want none", n)
+	}
+	if n := loops(stays); n != 1 {
+		t.Errorf("a loop that may not end: %d loops, want it kept", n)
+	}
+	if !planted.Due(t) {
+		return
+	}
+	ir.PlantIdleLoopLeft = true
+	n := loops(src)
+	ir.PlantIdleLoopLeft = false
+	if n != 1 {
+		t.Errorf("planted: %d loops, want the filling's", n)
 	}
 }

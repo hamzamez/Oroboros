@@ -49,6 +49,7 @@ domains. So reading is application, the index's bound is the domain's, and two t
 | `t[lo:hi]`, `t[lo:]` | a segment, `array { t[lo + k] : k ∈ 0..hi-lo-1 }` |
 | `alloc(t)` | the same table, held in memory |
 | `var b := t` | a buffer that starts as t ([local.md](local.md)) |
+| `b := t`, for a `var` b | b holds the value t; the first store into b goes into a copy of it, and t stays as it was |
 | `b[i] := v` | a store |
 
 Everything else, a sum, a reversal, a zip, is a program's or a library's.

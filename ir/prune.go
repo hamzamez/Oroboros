@@ -26,6 +26,22 @@ func prune(tg *emit.Target, body *Region, decided bool) {
 			}
 		}()
 	}
+	needed(tg, body, decided).sweep(body)
+}
+
+// idleLoop is whether a loop of body ends, does nothing and has no result read: one PruneDecided drops.
+func idleLoop(tg *emit.Target, body *Region) bool {
+	p := needed(tg, body, true)
+	for _, l := range p.quiet {
+		if !p.guarded[l] {
+			return true
+		}
+	}
+	return false
+}
+
+// needed is what body needs.
+func needed(tg *emit.Target, body *Region, decided bool) *pruner {
 	p := &pruner{tg: tg, def: map[V]*Stmt{}, of: map[V]Pi{}, pis: map[V][]Pi{}, owner: map[V]*Stmt{}, need: map[V]bool{},
 		guarded: map[*Stmt]bool{}, decided: decided}
 	p.fx = EffectsOf(tg, body)
@@ -45,7 +61,7 @@ func prune(tg *emit.Target, body *Region, decided bool) {
 			}
 		}
 	}
-	p.sweep(body)
+	return p
 }
 
 func (p *pruner) drain() {
@@ -96,6 +112,9 @@ func (p *pruner) quietLoop(s *Stmt) bool {
 	defer func() { p.noAssume = was }()
 	return !p.acts(s.Sub[0])
 }
+
+// PlantIdleLoopLeft leaves a loop that ends and whose results nothing reads where the logic had no table of its own (TestALoopNothingReadsGoes).
+var PlantIdleLoopLeft bool
 
 // PlantEndingLoopKept keeps a loop whose results nothing reads, as before (TestTheLogicIsErased).
 var PlantEndingLoopKept bool

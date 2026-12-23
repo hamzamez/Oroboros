@@ -132,6 +132,8 @@ type Prim struct {
 	// New are the results, by component, whose memory the call gives, `ensure r ↦
 	// _`: no other name has it (window.go, ADR 0191). −1 is the whole result.
 	New []int
+	// WritesHeld is said of a function of the program that gives a call a reference to a cell of an object it was given (ir/keptin.go)
+	WritesHeld bool
 	// Back are the parameters, by name, whose view the call gives back, `ensure
 	// x' ↦ _`: it keeps no part of x after it returns (window.go).
 	Back map[string]bool

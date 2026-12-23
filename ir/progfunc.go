@@ -387,7 +387,7 @@ func registerProgramFunc(tg *emit.Target, f *Func) {
 	// keeps its place among its caller's effects
 	pure := (strings.HasPrefix(f.Name, natPrefix) || funcPure(tg, f)) && len(f.ResultTok) == 0
 	tg.SetPrim(f.Name, emit.Prim{Name: f.Name, Args: args, Result: res, Results: results, Kind: "expr",
-		Pure: pure, Program: true, Made: answersMade(tg, f),
+		Pure: pure, Program: true, Made: answersMade(tg, f), WritesHeld: writesHeld(tg, f),
 		Form: fmt.Sprintf("call %s %s(%s)", ret, llvmName(f.Name), strings.Join(holes, ", "))})
 }
 

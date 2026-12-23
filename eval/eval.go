@@ -2150,8 +2150,11 @@ func (e *ev) apply(f Val, as []Val) Val {
 			if whole && !PlantClaimsTableRun {
 				as = e.ownRules(given, as)
 			}
+			value, isValue := e.ofConstants(f, as)
 			as = e.general(f.def, as)
-			if k, ok := e.keptCall(f.def, as); ok {
+			if isValue {
+				v = value
+			} else if k, ok := e.keptCall(f.def, as); ok {
 				v = k
 			} else {
 				if whole && !e.takes() {

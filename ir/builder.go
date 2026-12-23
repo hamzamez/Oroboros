@@ -259,6 +259,9 @@ func legal(tg *emit.Target, f *Func, sig *core.Sig, all []*core.Sig, checked boo
 	if err := CheckWindows(tg, f); err != nil {
 		return emit.BigPlan{}, nil, named(f.Name, err)
 	}
+	if err := CheckKeptTables(tg, f); err != nil {
+		return emit.BigPlan{}, nil, named(f.Name, err)
+	}
 	if err := CheckTaken(tg, f); err != nil {
 		return emit.BigPlan{}, nil, named(f.Name, err)
 	}

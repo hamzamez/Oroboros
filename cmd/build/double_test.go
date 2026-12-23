@@ -208,3 +208,17 @@ func TestTheReportIsPrintedOnWindows(t *testing.T) {
 		t.Errorf("%v: %q", err, got)
 	}
 }
+
+// A CALL OF CONSTANTS IS ITS VALUE, and no code (eval.ofConstants): the size dial shares a definition's code between calls at different constants, and here there is no code to share.
+func TestACallOfConstantsIsItsValue(t *testing.T) {
+	const src = "use io\nuse num\nexport fn main() (Int) { io.print_line(num.sexagesimal(num.base(60, array { 1, 24, 51, 10 }, 3), 3)); 0 }\n"
+	if g := emittedFor(t, src, "windows", ""); !strings.Contains(g, "1;24,51,10") {
+		t.Errorf("the numeral is worked out as the program runs, in %d lines", strings.Count(g, "\n"))
+	}
+	if !planted.Due(t) {
+		return
+	}
+	if g := emittedFor(t, src, "windows", "eval.PlantConstantCallsAreCode"); strings.Contains(g, "1;24,51,10") {
+		t.Error("shared as any other call, it is a constant all the same")
+	}
+}

@@ -258,7 +258,7 @@ module go {
     // B* ≅ Array(0..255), the two conversions inverse, and on Σ* ⊂ B* the
     // language's own isomorphism (ADR 0190 item 3, emit/hostlaw.go)
     pub fn string_of_bytes(b ∈ Array(0..255)) (s ∈ bytestring) pure ensure bytes_of_string(s) == b { host expr "string(${b})" }
-    pub fn bytes_of_string(s ∈ bytestring) (b ∈ Array(0..255)) pure ensure b == utf8_encode(s) { host expr "[]byte(${s})" }
+    pub fn bytes_of_string(s ∈ bytestring) (b ∈ Array(0..255)) pure ensure b == utf8_encode(s) && b ↦ _ { host expr "[]byte(${s})" }
     // (T, error)'s discriminant: the error side is empty exactly when err is nil.
     pub fn err_nil(e ∈ error) (Bool) pure { host expr "${e} == nil" }
 
@@ -290,7 +290,7 @@ module go {
     pub fn utf8_valid(b ∈ Array(0..255)) (Bool) pure { host expr "utf8.Valid(${b})" import "unicode/utf8" }
     // e : Σ* → V, Σ*'s UTF-8 (ADR 0187): an injective, monotone monoid
     // homomorphism onto V. Go's string is its UTF-8, so the bytes are a copy.
-    pub fn utf8_encode(s ∈ String) (r ∈ Array(0..255)) pure ensure utf8_valid(r) { host expr "[]byte(${s})" }
+    pub fn utf8_encode(s ∈ String) (r ∈ Array(0..255)) pure ensure utf8_valid(r) && r ↦ _ { host expr "[]byte(${s})" }
     // d = e⁻¹ : V → Σ*, Σ*'s UTF-8 inverted on V. Go's string is UTF-8, so the
     // conversion of the bytes is exact: one copy.
     pub fn utf8_decode(b ∈ Array(0..255)) (String) pure where utf8_valid(b) { host expr "string(${b})" }

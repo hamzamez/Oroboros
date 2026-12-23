@@ -72,8 +72,8 @@ module go/encoding/xml {
     pub fn MarshalIndent(v ∈ go.Value, prefix ∈ bytestring, indent ∈ bytestring) (b ∈ result.Result(Array(0..255), error)) ensure b ↦ _ {
         host expr "xml.MarshalIndent(${v}, ${prefix}, ${indent})" import "encoding/xml"
     }
-    // "Unmarshal parses the XML-encoded data and stores the result in the value pointed to by v"
-    pub fn Unmarshal(data ∈ Array(0..255), v ∈ go.Value inout) (result.Result((), error)) ensure data' == data { host expr "xml.Unmarshal(${data}, ${v})" import "encoding/xml" }
+    // "Unmarshal parses the XML-encoded data and stores the result in the value pointed to by v"; it reads data through a bytes.Reader and copies its texts
+    pub fn Unmarshal(data ∈ Array(0..255), v ∈ go.Value inout) (result.Result((), error)) ensure data' == data && data' ↦ _ { host expr "xml.Unmarshal(${data}, ${v})" import "encoding/xml" }
 
     // a token of these bytes, a copy
     pub fn CharDataOf(b ∈ Array(0..255)) (CharData) pure ensure b' ↦ _ { host expr "xml.CharData(${b}).Copy()" import "encoding/xml" }

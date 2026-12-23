@@ -635,6 +635,63 @@ type phiArm struct {
 // PlantPhiUnderConditionKept reads a φ as itself where its condition is known.
 var PlantPhiUnderConditionKept bool
 
+// ofConstants is a call of constants whose value is one and whose staging writes nothing down: a value, and no code to be shared. The size dial would take its constants for run-time
+// values and leave the program to work out what is known (examples/num/ybc7289.oro: 3,462 lines on windows for the 103 of its five answers, f64text-2026-12-23). Tried once for each
+// definition it is not so of. PlantConstantCallsAreCode.
+func (e *ev) ofConstants(f clo, as []Val) (v Val, ok bool) {
+	if !e.prog.general || e.logic != nil || e.cur.closed || e.given_ || e.valued || len(as) == 0 || e.prog.coded[f.def] || PlantConstantCallsAreCode {
+		return nil, false
+	}
+	for _, a := range as {
+		if !firstOrder(a) || !static(a) {
+			return nil, false
+		}
+	}
+	was, store, stmts, cur, ran := *e, copyStore(e.store), len(e.cur.Stmts), e.cur, maps.Clone(e.prog.ran[e.fname])
+	defer func() {
+		x := recover()
+		if x == nil && ok {
+			return
+		}
+		switch x.(type) {
+		case nil, refusal, already, ir.Refused, undecided: // said where it is code
+		default:
+			panic(x)
+		}
+		if e.prog.coded == nil {
+			e.prog.coded = map[string]bool{}
+		}
+		e.prog.coded[f.def] = true
+		if e.prog.ran != nil { // a loop it ran is proven by its run only where the run is the program
+			e.prog.ran[e.fname] = ran
+		}
+		nloc := e.nloc
+		e.forget(len(was.log))
+		*e = was
+		e.nloc, e.store = nloc, store
+		cur.Stmts, cur.closed = cur.Stmts[:stmts], false
+		v, ok = nil, false
+	}()
+	defer e.quiet()()
+	e.valued = true
+	v = e.eval(f.lam.Body, &env{as, f.env})
+	e.valued = was.valued
+	return v, e.cur == cur && !cur.closed && len(cur.Stmts) == stmts && firstOrder(v) && static(v)
+}
+
+// firstOrder is of a value with no function in it.
+func firstOrder(v Val) bool {
+	for _, a := range atoms(v) {
+		if isFunction(a) {
+			return false
+		}
+	}
+	return true
+}
+
+// PlantConstantCallsAreCode shares a call of constants as any other (TestACallOfConstantsIsItsValue).
+var PlantConstantCallsAreCode bool
+
 // general is a block's arguments as its code takes them: an integer constant a value, which the decision knows exactly and the code
 // does not, so that the calls of one definition at other integers are one code (the size dial's first setting, rewrite-research §3.4).
 // A tag stays what it is: the variant a `case` takes apart is static.

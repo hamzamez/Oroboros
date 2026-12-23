@@ -978,10 +978,14 @@ func (a *intervals) cells(t, v V, f fact) iv {
 func (a *intervals) entries(t V, i iv) iv {
 	t = a.pl(t)
 	d := a.def[t]
-	if d == nil || d.Op != OArray || len(d.Res) != 1 || d.Res[0] != t || !strings.HasPrefix(a.f.Types[t], "array ") || PlantEntryIsTheTables {
+	if d == nil || len(d.Res) != 1 || d.Res[0] != t || !strings.HasPrefix(a.f.Types[t], "array ") || PlantEntryIsTheTables {
 		return ivTop
 	}
-	i = meetIV(i, rangeIV(0, int64(len(d.Args))-1))
+	xs, static := GlobalInts(d) // static data is a literal's too (ledger's 10^4, read of a table made static, was any of its powers: f64text-2026-12-23)
+	if !static && d.Op != OArray {
+		return ivTop
+	}
+	i = meetIV(i, rangeIV(0, int64(max(len(d.Args), len(xs)))-1))
 	if i.bot || !i.finite() {
 		return ivTop
 	}
@@ -990,6 +994,12 @@ func (a *intervals) entries(t V, i iv) iv {
 		return ivTop
 	}
 	out := ivBot
+	if static {
+		for _, x := range xs[lo : hi+1] {
+			out = joinIV(out, a.signedOr(pointIV(x), a.f.Types[t]))
+		}
+		return out
+	}
 	for _, v := range d.Args[lo : hi+1] {
 		out = joinIV(out, a.cells(t, v, a.fs[v]))
 	}

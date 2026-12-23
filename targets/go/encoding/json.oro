@@ -76,8 +76,9 @@ module go/encoding/json {
     pub fn MarshalIndent(v ∈ go.Value, prefix ∈ bytestring, indent ∈ bytestring) (b ∈ result.Result(Array(0..255), error)) ensure b ↦ _ {
         host expr "json.MarshalIndent(${v}, ${prefix}, ${indent})" import "encoding/json"
     }
-    // "Unmarshal parses the JSON-encoded data and stores the result in the value pointed to by v."
-    pub fn Unmarshal(data ∈ Array(0..255), v ∈ go.Value inout) (result.Result((), error)) ensure data' == data {
+    // "Unmarshal parses the JSON-encoded data and stores the result in the value pointed to by v." Nothing of data is kept: a text is made of it, a RawMessage is appended, and
+    // "UnmarshalJSON must copy the JSON data if it wishes to retain the data after returning"
+    pub fn Unmarshal(data ∈ Array(0..255), v ∈ go.Value inout) (result.Result((), error)) ensure data' == data && data' ↦ _ {
         host expr "json.Unmarshal(${data}, ${v})" import "encoding/json"
     }
     pub fn NewDecoder(r ∈ `go/io`.Reader) (Decoder) { host expr "json.NewDecoder(${r})" import "encoding/json" }

@@ -1687,8 +1687,12 @@ func (p *parser) moduleText(path, dir, root string) ([]token, string) {
 			return f.toks, filepath.Dir(file)
 		}
 	}
-	if i := strings.LastIndex(path, "/"); i > 0 {
-		for _, file := range p.imports.importFiles(path[:i], dir, root) {
+	if i := strings.LastIndex(path, "/"); i > 0 && !p.target { // a target's modules are files
+		files := p.imports.importFiles(path[:i], dir, root)
+		if p.imports == nil || p.imports.path == nil { // by its whole path, not a file beside this one that has its last name
+			files = files[:1]
+		}
+		for _, file := range files {
 			if f := p.imports.file(file); f.present {
 				return moduleBlock(f.toks, path[i+1:]), filepath.Dir(file)
 			}

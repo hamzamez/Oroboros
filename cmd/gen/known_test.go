@@ -247,11 +247,11 @@ func TestAPayloadsSetIsTheVariantsParameter(t *testing.T) {
 	if _, err := genGo(t, strings.Replace(sep, "n ∈ 0..9", "n ∈ V", 1)); err != nil {
 		t.Errorf("a separation payload given its set: want it compiled, got %v", err)
 	}
-	if _, err := genGo(t, "pub set P = 'a(0..9) ∪ 'b\nexport fn f() (Int) { 1 }\n"); err == nil || !strings.Contains(err.Error(), "pub set R(T)") {
-		t.Errorf("a pub variant with a payload's set: want the parameter form said, got %v", err)
+	if _, err := genGo(t, "pub set P = 'a(0..9) ∪ 'b\nexport fn f() (Int) { 1 }\n"); err != nil { // ADR 0271
+		t.Errorf("a pub variant with a payload's set: want it compiled, got %v", err)
 	}
-	if _, err := genGo(t, "set Q(T) = 'a(T) ∪ 'b(0..9)\nexport fn f() (Int) { 1 }\n"); err == nil || !strings.Contains(err.Error(), "parameters of its own") {
-		t.Errorf("a variant with parameters and a payload's set: want the refusal saying so, got %v", err)
+	if _, err := genGo(t, "set Q(T) = 'a(T) ∪ 'b(0..9)\nexport fn f() (Int) { 1 }\n"); err != nil {
+		t.Errorf("a variant with parameters and a payload's set: want it compiled, got %v", err)
 	}
 	if !planted.Due(t) {
 		return

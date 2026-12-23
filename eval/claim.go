@@ -203,7 +203,7 @@ var PlantAnswersKindUnasked bool
 
 // answersKind asks that what a definition gives is of the kind its header says, a definition's at each call and an entry point's of its body.
 func (e *ev) answersKind(def string, sig *core.Sig, as []Val, v Val) {
-	if sig == nil || sig.Unstated || e.prog.normal || PlantAnswersKindUnasked || e.cur.closed {
+	if sig == nil || sig.Unstated || e.prog.normal || PlantAnswersKindUnasked || e.cur.closed || PlantHandedNotGiven {
 		return
 	}
 	v = e.withLent(def, sig, as, v)

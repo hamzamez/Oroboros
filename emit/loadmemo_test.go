@@ -49,11 +49,11 @@ func TestALoadReadsEachImportOnce(t *testing.T) {
 	}
 	tg, lib, imp := load()
 	// lib/result.oro is the one variant module the Go target's retractions
-	// name, so it is read once; each imported file is read once
+	// name, so it is read once; each imported file is read once, and a path of two names asks its parent's file for a block (ADR 0166, 0271)
 	if lib != 1 {
 		t.Errorf("readVariant read a library module %d times in one load, want once", lib)
 	}
-	if imp == 0 || imp > 8 {
+	if imp == 0 || imp > 10 {
 		t.Errorf("the reader read %d import files in one load; each is read once, a handful in all", imp)
 	}
 	want := primsShown(tg)

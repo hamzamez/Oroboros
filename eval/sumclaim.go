@@ -174,6 +174,13 @@ func (e *ev) armSaid(x Val) string {
 	if t, ok := e.read(x).(tup); ok {
 		return e.tupleSaid(t)
 	}
+	if r, ok := e.read(x).(rec); ok { // `a record and another a record` said nothing of what differs
+		said := make([]string, len(r.vs))
+		for i, v := range r.vs {
+			said[i] = r.labels[i] + " ∈ " + e.armSaid(v)
+		}
+		return "record { " + strings.Join(said, ", ") + " }"
+	}
 	return e.hostSetOfVal(x)
 }
 

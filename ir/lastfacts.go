@@ -84,8 +84,19 @@ func sameBody(a, b *Region) bool {
 		slices.EqualFunc(a.Stmts, b.Stmts, sameStmt) && sameBody(a.Then, b.Then) && sameBody(a.Else, b.Else)
 }
 
+// wraps is what the analysis reads of a mode: whether the operation's value is its residue, in a word or two. A decision writes `exact` on what it proved, and the next pass to ask a fact had every loop of the program solved again for it (ownkit-2026-12-23). PlantModeCompared.
+func (m Mode) wraps() Mode {
+	if m == MWrap || m == MWrapPair || PlantModeCompared {
+		return m
+	}
+	return MNone
+}
+
+// PlantModeCompared takes a decision's modes for a change of the function (TestADecisionsModesAreNoChange).
+var PlantModeCompared bool
+
 func sameStmt(a, b Stmt) bool {
-	return a.Op == b.Op && a.Mode == b.Mode && a.Name == b.Name && sameTerm(a.Lit, b.Lit) && a.Type == b.Type && a.Scoped == b.Scoped && a.Via == b.Via &&
+	return a.Op == b.Op && a.Mode.wraps() == b.Mode.wraps() && a.Name == b.Name && sameTerm(a.Lit, b.Lit) && a.Type == b.Type && a.Scoped == b.Scoped && a.Via == b.Via &&
 		a.Realized == b.Realized && a.FromTerm == b.FromTerm && a.Lemma == b.Lemma && a.Digit == b.Digit && a.RawW == b.RawW &&
 		sameClaim(a.Claim, b.Claim) && slices.Equal(a.Args, b.Args) && slices.Equal(a.Res, b.Res) && slices.Equal(a.Store, b.Store) &&
 		slices.EqualFunc(a.Sub, b.Sub, sameBody)

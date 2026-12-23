@@ -95,8 +95,6 @@ func earlier(f *Func) map[V]V {
 			case oneValue(f, s):
 				key.Reset()
 				key.WriteString(strconv.Itoa(int(s.Op)))
-				key.WriteByte('.')
-				key.WriteString(strconv.Itoa(int(s.Mode)))
 				for _, x := range s.Args {
 					key.WriteByte(' ')
 					key.WriteString(strconv.Itoa(of(x)))

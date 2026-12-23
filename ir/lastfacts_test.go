@@ -114,3 +114,50 @@ func TestLastFactsCompareEveryField(t *testing.T) {
 		}
 	}
 }
+
+// A DECISION'S MODES ARE NO CHANGE OF THE FUNCTION: it writes `exact` on each operation it proved, the analysis reads of a mode only whether the operation wraps, and so the pass that asks after it is answered; and an operation made to wrap is a change.
+func TestADecisionsModesAreNoChange(t *testing.T) {
+	asked := func(wrap bool) (given bool) {
+		tg, p, err := compilePath(t, filepath.Join("..", "examples", "table", "dot.oro"), "go", Options{})
+		if err != nil {
+			t.Fatal(err)
+		}
+		f := p.Funcs[0]
+		var ops []*Stmt
+		f.Walk(func(r *Region) {
+			for i := range r.Stmts {
+				if s := &r.Stmts[i]; s.Mode == MExact {
+					ops = append(ops, s)
+					s.Mode = MNone
+				}
+			}
+		})
+		if len(ops) == 0 {
+			t.Fatal("no operation is proven in the program")
+		}
+		f.remembers = true
+		analyse(tg, f)
+		for _, s := range ops {
+			s.Mode = MExact
+		}
+		if wrap {
+			ops[0].Mode = MWrap
+		}
+		_, given = f.lastFacts(tg)
+		return given
+	}
+	if !asked(false) {
+		t.Error("a function whose operations a decision marked is analysed again")
+	}
+	if asked(true) {
+		t.Error("an operation made to wrap is given the facts it had")
+	}
+	if !planted.Due(t) {
+		return
+	}
+	PlantModeCompared = true
+	defer func() { PlantModeCompared = false }()
+	if asked(false) {
+		t.Error("with the modes compared, the function should be analysed again, so the witness can fail")
+	}
+}

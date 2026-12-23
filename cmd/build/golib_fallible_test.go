@@ -1,6 +1,13 @@
 package build
 
 import (
+	"bytes"
+	"image"
+	"image/color"
+	"image/png"
+	"os"
+	"os/exec"
+	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -12,6 +19,7 @@ func TestFunctionsThatMayFailAreGivenToGo(t *testing.T) {
 		{"a template's function", templateFails, "x; template: t:1:14: executing \"t\" at <first 1 2>: error calling first: first of 2"},
 		{"zip's compressor", zipCompresses, "true"},
 		{"a dial", dialRefuses, "Get \"http://a.example/\": no way to a.example:80 by tcp"},
+		{"a request's body again", bodyAgain, "200 got hello not sent again"},
 	} {
 		if out, err := runOn(t, c.src, "go"); err != nil || out != c.want {
 			t.Errorf("%s: want %q, got %q, %v", c.name, c.want, out, err)
@@ -99,3 +107,95 @@ export fn main() {
     case Client.Get(c, "http://a.example/") { result.'ok(_) -> ignore(fmt.Println("answered")); result.'err(e) -> ignore(fmt.Println(e)) }
 }
 `
+
+const bodyAgain = `use go
+use go/errors
+use go/fmt
+use go/io
+use go/strings
+use go/net/http
+use go/net/http/httptest
+use go/net/http/httptest/Server
+use go/net/http/Request
+use go/net/http/Client
+use go/net/http/Response
+use result
+// a POST that is redirected with 307 is sent again, its body asked of the program; asked and refused, the request is not
+fn post(url, again ∈ Bool) {
+    case http.NewRequest("POST", url, io.LimitReader(strings.NewReader("hello"), 5)) {
+        result.'err(e) -> ignore(fmt.Println(e))
+        result.'ok(q) -> {
+            ignore(Request.SetGetBody(q, fn() { if again { result.'ok(io.NopCloser(strings.NewReader("hello"))) } else { result.'err(errors.New("only once")) } }))
+            case Client.Do(http.DefaultClient(), q) {
+                result.'err(_) -> ignore(fmt.Println("not sent again"))
+                result.'ok(a) -> { (b, e) = io.ReadAll(Response.Body(a)); ignore(e); ignore(fmt.Printf("%d %s\n", Response.StatusCode(a), go.string_of_bytes(b))) }
+            }
+        }
+    }
+}
+export fn main() {
+    http.HandleFunc("/old", fn(w, r) { http.Redirect(w, r, "/new", 307) })
+    http.HandleFunc("/new", fn(w, r) { case Request.Body(r) { 'some(b) -> { (t, e) = io.ReadAll(b); ignore(e); ignore(fmt.Fprintf(w, "got %s", go.string_of_bytes(t))) }; 'none -> () } })
+    s = httptest.NewServer(http.DefaultServeMux())
+    url = fmt.Sprintf("%s/old", Server.URL(s))
+    post(url, true)
+    post(url, false)
+    ignore(Server.Close(s))
+}
+`
+
+// examples/image/topng.oro: a format of the program's own, which Go's image.Decode asks as it asks its own, and a file cut short, refused by the program's error.
+func TestTopngReadsAPPM(t *testing.T) {
+	t.Parallel()
+	dir := t.TempDir()
+	exe := filepath.Join(dir, "p.exe")
+	if err := run("../../targets", "../../examples/image/topng.oro", "go", exe, "../../lib", false, false, ""); err != nil {
+		t.Fatal(err)
+	}
+	ask := func(file []byte) (image.Image, string) {
+		in := filepath.Join(dir, "in")
+		os.WriteFile(in, file, 0o600)
+		var out, said bytes.Buffer
+		c := exec.Command(exe, in)
+		c.Stdout, c.Stderr = &out, &said
+		c.Run()
+		m, _ := png.Decode(&out)
+		return m, said.String()
+	}
+	want := image.NewRGBA(image.Rect(0, 0, 3, 2))
+	ppm := []byte("P6 # width\n3\n2 255\n")
+	for i := 0; i < 6; i++ {
+		c := color.RGBA{uint8(40 * i), uint8(255 - i), uint8(i * i), 255}
+		want.SetRGBA(i%3, i/3, c)
+		ppm = append(ppm, c.R, c.G, c.B)
+	}
+	same := func(m image.Image) bool {
+		if m == nil || m.Bounds() != want.Bounds() {
+			return false
+		}
+		for i := 0; i < 6; i++ {
+			if color.RGBAModel.Convert(m.At(i%3, i/3)) != want.At(i%3, i/3) {
+				return false
+			}
+		}
+		return true
+	}
+	if m, said := ask(ppm); !same(m) {
+		t.Errorf("a PPM: %v, %s", m, said)
+	}
+	var known bytes.Buffer
+	png.Encode(&known, want)
+	if m, said := ask(known.Bytes()); !same(m) {
+		t.Errorf("a PNG: %v, %s", m, said)
+	}
+	for in, want := range map[string]string{
+		string(ppm[:len(ppm)-1]): "ppm unexpected EOF",
+		"P6 3 2 65535\n......":   "ppm: not a P6 of",
+		"P6":                     "ppm: not a P6 of",
+		"P5 1 1 255\n.":          "image: unknown format",
+	} {
+		if m, said := ask([]byte(in)); m != nil || !strings.Contains(said, want) {
+			t.Errorf("%q: want %q, got %v, %q", in, want, m, said)
+		}
+	}
+}

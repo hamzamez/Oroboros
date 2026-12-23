@@ -18,7 +18,7 @@
 // encoding.BinaryUnmarshaler)(v). They are kept, and called at each Marshal or Unmarshal they are an option of, from any goroutine, so they capture only what is `Shared` (ADR 0267).
 //
 // WHAT IS NOT DECLARED:
-//   - MarshalFunc, a function that answers (bytes, error), a value or a failure, where a function given to a host answers one value: MarshalToFunc is the same with an Encoder;
+//   - MarshalFunc, which may not answer ErrUnsupported, "not mine", so at `any` it would have to write every value there is: MarshalToFunc may;
 //   - the two others at a type T of the program's choice, since a set given to a declaration does not reach inside its function's own set: they are at T = any;
 //   - UnmarshalFunc, which may not answer ErrUnsupported, so at `any` it would have to write every place there is: UnmarshalFromFunc may;
 //   - MarshalerTo and UnmarshalerFrom of the program's own, methods the host calls on its value;

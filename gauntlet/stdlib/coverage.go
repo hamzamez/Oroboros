@@ -60,7 +60,6 @@ var causeText = map[string]string{
 	"B": "implementing a host interface: the host calls the program's methods (tier 3 by design)",
 	"C": "a borrow that a later call ends (the slice aliases the host's buffer)",
 	"D": "reflection over Go values: interface{} encoded by struct layout (records not built)",
-	"E": "complex numbers (no complex type)",
 	"F": "raw handles, uintptr (platform-specific)",
 	"G": "variadic over one type: CLOSABLE as Go's spread, f(xs...) over a table",
 	"H": "a variadic, declarable today (ADR 0046; a method's line read since surveywalls-2026-12-21): work",
@@ -113,7 +112,6 @@ func init() {
 		bufio:Writer.AvailableBuffer bufio:ReadWriter.AvailableBuffer`)
 	put("D", `encoding/binary:Read encoding/binary:Write encoding/binary:Size encoding/binary:Append
 		encoding/binary:Encode encoding/binary:Decode os:ProcessState.Sys os:ProcessState.SysUsage`)
-	put("E", `strconv:FormatComplex strconv:ParseComplex`)
 	put("F", `os:File.Fd os:NewFile`)
 	put("G", `strings:NewReplacer strings:Replacer strings:Replacer.Replace strings:Replacer.WriteString
 		io:MultiReader io:MultiWriter`)

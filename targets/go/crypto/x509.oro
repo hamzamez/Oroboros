@@ -26,9 +26,6 @@
 //
 // A POOL'S CONSTRAINT (ADR 0267) is a function of the program's that the pool keeps, and Verify calls, on the goroutine that verifies, of each chain it builds to that
 // certificate: "constraint may be called concurrently from multiple goroutines", so it is not `ordered`, and can only refuse a chain.
-//
-// WHAT IS NOT DECLARED is what waits for a type another package declares, encoding/asn1's: OIDFromASN1OID, OID.EqualASN1OID, and a certificate's
-// UnhandledCriticalExtensions, UnknownExtKeyUsage and PolicyIdentifiers.
 module go/crypto/x509 {
     use result
     pub set Certificate = host "*x509.Certificate"
@@ -205,6 +202,8 @@ module go/crypto/x509 {
     // the roots of a machine that has none; a second call panics, so once in a program
     pub fn SetFallbackRoots(roots ∈ CertPool) (CertPool) { host stmt "x509.SetFallbackRoots(${roots})" import "crypto/x509" }
     pub fn ParseOID(oid ∈ bytestring) (result.Result(OID, error)) pure { host expr "x509.ParseOID(${oid})" import "crypto/x509" }
+    // the older form of an identifier, of arcs each below 2^31; an error where its first two are none
+    pub fn OIDFromASN1OID(asn1OID ∈ `go/encoding/asn1`.ObjectIdentifier) (result.Result(OID, error)) pure { host expr "x509.OIDFromASN1OID(${asn1OID})" import "crypto/x509" }
     pub fn OIDFromInts(oid ∈ Array(0..2^64-1)) (result.Result(OID, error)) pure { host expr "x509.OIDFromInts(${oid})" import "crypto/x509" }
 
     module CertPool {
@@ -268,6 +267,14 @@ module go/crypto/x509 {
         pub fn SetNotBefore(self ∈ `go/crypto/x509`.Certificate, v ∈ `go/time`.Time) (`go/crypto/x509`.Certificate) { host stmt "${self}.NotBefore = ${v}" }
         pub fn NotAfter(self ∈ `go/crypto/x509`.Certificate) (`go/time`.Time) pure { host expr "${self}.NotAfter" }
         pub fn SetNotAfter(self ∈ `go/crypto/x509`.Certificate, v ∈ `go/time`.Time) (`go/crypto/x509`.Certificate) { host stmt "${self}.NotAfter = ${v}" }
+        // the critical ones Go did not read, for which Verify refuses it; a program that has read one takes it from here
+        pub fn UnhandledCriticalExtensions(self ∈ `go/crypto/x509`.Certificate) (Array(`go/encoding/asn1`.ObjectIdentifier)) pure { host expr "${self}.UnhandledCriticalExtensions" }
+        pub fn SetUnhandledCriticalExtensions(self ∈ `go/crypto/x509`.Certificate, v ∈ Array(`go/encoding/asn1`.ObjectIdentifier)) (`go/crypto/x509`.Certificate) ensure v' == v { host stmt "${self}.UnhandledCriticalExtensions = ${v}" }
+        pub fn UnknownExtKeyUsage(self ∈ `go/crypto/x509`.Certificate) (Array(`go/encoding/asn1`.ObjectIdentifier)) pure { host expr "${self}.UnknownExtKeyUsage" }
+        pub fn SetUnknownExtKeyUsage(self ∈ `go/crypto/x509`.Certificate, v ∈ Array(`go/encoding/asn1`.ObjectIdentifier)) (`go/crypto/x509`.Certificate) ensure v' == v { host stmt "${self}.UnknownExtKeyUsage = ${v}" }
+        // Policies is the same with arcs of any size, and what Go writes where both are given
+        pub fn PolicyIdentifiers(self ∈ `go/crypto/x509`.Certificate) (Array(`go/encoding/asn1`.ObjectIdentifier)) pure { host expr "${self}.PolicyIdentifiers" }
+        pub fn SetPolicyIdentifiers(self ∈ `go/crypto/x509`.Certificate, v ∈ Array(`go/encoding/asn1`.ObjectIdentifier)) (`go/crypto/x509`.Certificate) ensure v' == v { host stmt "${self}.PolicyIdentifiers = ${v}" }
         pub fn ExtraExtensions(self ∈ `go/crypto/x509`.Certificate) (Array(`go/crypto/x509/pkix`.Extension)) pure { host expr "${self}.ExtraExtensions" }
         pub fn SetExtraExtensions(self ∈ `go/crypto/x509`.Certificate, v ∈ Array(`go/crypto/x509/pkix`.Extension)) (`go/crypto/x509`.Certificate) ensure v' == v { host stmt "${self}.ExtraExtensions = ${v}" }
         pub fn ExtKeyUsage(self ∈ `go/crypto/x509`.Certificate) (Array(ExtKeyUsage)) pure { host expr "${self}.ExtKeyUsage" }
@@ -410,6 +417,7 @@ module go/crypto/x509 {
     module OID {
         use result
         pub fn String(self ∈ OID) (bytestring) pure { host expr "${self}.String()" }
+        pub fn EqualASN1OID(self ∈ OID, other ∈ `go/encoding/asn1`.ObjectIdentifier) (Bool) pure { host expr "${self}.EqualASN1OID(${other})" }
         pub fn Equal(self ∈ OID, other ∈ OID) (Bool) pure { host expr "${self}.Equal(${other})" }
         // its text and its DER, and each after what is in b
         pub fn MarshalText(self ∈ OID) (r ∈ result.Result(Array(0..255), error)) pure ensure r ↦ _ { host expr "${self}.MarshalText()" }

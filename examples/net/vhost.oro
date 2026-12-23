@@ -1,0 +1,88 @@
+// vhost: SEVERAL SITES ON ONE ADDRESS, each name with its own certificate and its own files.
+//
+//   vhost [-a 127.0.0.1:8443] DIR
+//
+//   DIR/NAME/site.crt   the certificate of NAME and its chain, PEM
+//   DIR/NAME/site.key   its key
+//   DIR/NAME/www/…      its files
+//
+// A client says the name it wants before anything is encrypted (SNI), and is given that name's certificate, read then: one renewed is served to the next client, with nothing restarted. A name the directory
+// has not, or no name, ends the handshake. The request's Host is to be the name of the handshake: a client that asks for another is told so, 421.
+//
+// THE ALGEBRA. The server is a function of a name, a partial one: site : Name ⇀ (Certificate, Files), and DIR is its graph. The handshake is given the first projection and the request the second, both at one
+// name, which is what the 421 keeps true. A name is one label of a path and no more, or `../x` would be a site.
+use go
+use go/os as gos
+use go/flag
+use go/fmt
+use go/errors
+use go/log
+use go/net
+use go/net/Addr
+use go/net/Listener
+use go/net/http
+use go/net/http/Server
+use go/net/http/Handler
+use go/net/http/Request
+use go/crypto/tls
+use go/crypto/tls/Certificate
+use go/crypto/tls/ClientHelloInfo
+use go/crypto/tls/Config
+use go/crypto/tls/ConnectionState
+use go/strings
+use go/path/filepath
+use result
+
+// a name a certificate can be of: letters, digits, `-` and `.`, and none that climbs
+fn is_name(n ∈ go.bytestring) (Bool) {
+    go.`!=`(n, "") && !strings.ContainsAny(n, "/\\:%") && !strings.HasPrefix(n, ".") && !strings.Contains(n, "..")
+}
+
+export fn main() {
+    a = flag.String("a", "127.0.0.1:8443", "the address")
+    flag.Parse()
+    if flag.NArg() != 1 {
+        ignore(fmt.Fprintln(gos.Stderr(), "usage: vhost [-a ADDRESS] DIR"))
+        gos.Exit(2)
+    } else {
+        dir = flag.Arg(0)
+        c = Config.ref()
+        Config.SetMinVersion(c, tls.VersionTLS12)
+        Config.SetGetCertificate(c, fn(h) {
+            n = strings.ToLower(ClientHelloInfo.ServerName(h))
+            if !is_name(n) {
+                result.'err(errors.New("no site is named"))
+            } else {
+                case tls.LoadX509KeyPair(filepath.Join(dir, n, "site.crt"), filepath.Join(dir, n, "site.key")) {
+                    result.'ok(k) -> result.'ok(Certificate.ref(k))
+                    result.'err(e) -> result.'err(e)
+                }
+            }
+        })
+        // the name of the handshake is one with a certificate here, so one with a directory
+        sites = http.HandlerOf(fn(w, r) {
+            case Request.TLS(r) {
+                'some(cs) -> {
+                    n = strings.ToLower(ConnectionState.ServerName(cs))
+                    (host, _, _) = strings.Cut(Request.Host(r), ":")
+                    if go.`==`(strings.ToLower(host), n) {
+                        ignore(Handler.ServeHTTP(http.FileServer(http.DirOf(filepath.Join(dir, n, "www"))), w, r))
+                    } else {
+                        http.Error(w, "this connection is another site's", http.StatusMisdirectedRequest)
+                    }
+                }
+                'none -> http.Error(w, "this address is for https", http.StatusBadRequest)
+            }
+        })
+        s = http.ServerOf(flag.StringValue(a), sites)
+        ignore(Server.SetTLSConfig(s, c))
+        case net.Listen("tcp", flag.StringValue(a)) {
+            result.'err(e) -> ignore(fmt.Fprintln(gos.Stderr(), e))
+            result.'ok(l) -> {
+                ignore(fmt.Fprintln(gos.Stderr(), Addr.String(Listener.Addr(l))))
+                ignore(fmt.Fprintln(gos.Stderr(), Server.ServeTLS(s, l, "", "")))
+            }
+        }
+        gos.Exit(1)
+    }
+}

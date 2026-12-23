@@ -25,9 +25,7 @@
 // QUICConn is the handshake alone, for a program that carries its messages itself, each step an event it is asked for.
 //
 // WHAT IS NOT DECLARED:
-//   - of the functions a Config keeps, those that answer a value and an error, which a function of the program's does not (golib-hosted-2026-12-23, its
-//     first wall): GetCertificate, GetClientCertificate, GetConfigForClient, UnwrapSession, WrapSession and GetEncryptedClientHelloKeys. So a
-//     ClientHelloInfo and a CertificateRequestInfo, which they are given, are only ever a program's own literals;
+//   - UnwrapSession, which answers a state, an error, or neither, (nil, nil), "a full handshake": what a function of the program's gives is a value or a failure;
 //   - NameToCertificate, a map from strings, which a Map is not; deprecated;
 //   - ClientHelloInfo's, QUICConfig's and RecordHeaderError's Conn, and the Contexts of ClientHelloInfo and CertificateRequestInfo: fields of what only a
 //     function the Config keeps is given.
@@ -233,6 +231,21 @@ module go/crypto/tls {
         // asked of a server that refused the encrypted hello, in place of Go's own verification of its outer name
         pub fn SetEncryptedClientHelloRejectionVerify(self ∈ Config, f ∈ ConnectionFunc) (Config) { host stmt "${self}.EncryptedClientHelloRejectionVerify = ${f}" }
         // the clock, the machine's where none is set
+        // WHAT A HANDSHAKE ASKS THE PROGRAM FOR, a value or why there is none, which ends the handshake with an alert. Each runs on the goroutine of its connection.
+        // GetCertificate's is the certificate of the name asked (SNI), and Go's (nil, nil), "the ones of Certificates", is not a program's to say.
+        pub set CertificateFunc = fn(h ∈ `go/crypto/tls`.ClientHelloInfo) (c ∈ result.Result(`go/crypto/tls`.CertificateRef, error))
+        pub fn SetGetCertificate(self ∈ Config, f ∈ CertificateFunc) (Config) { host stmt "${self}.GetCertificate = ${f}" }
+        // a client's, for what the server asks; Certificate.ref of a certificate of no chain sends none
+        pub set ClientCertificateFunc = fn(q ∈ `go/crypto/tls`.CertificateRequestInfo) (c ∈ result.Result(`go/crypto/tls`.CertificateRef, error))
+        pub fn SetGetClientCertificate(self ∈ Config, f ∈ ClientCertificateFunc) (Config) { host stmt "${self}.GetClientCertificate = ${f}" }
+        // the whole configuration by what the client said, which nothing changes after
+        pub set ConfigFunc = fn(h ∈ `go/crypto/tls`.ClientHelloInfo) (c ∈ result.Result(`go/crypto/tls`.Config, error))
+        pub fn SetGetConfigForClient(self ∈ Config, f ∈ ConfigFunc) (Config) { host stmt "${self}.GetConfigForClient = ${f}" }
+        pub set KeysFunc = fn(h ∈ `go/crypto/tls`.ClientHelloInfo) (ks ∈ result.Result(Array(`go/crypto/tls`.EncryptedClientHelloKey), error))
+        pub fn SetGetEncryptedClientHelloKeys(self ∈ Config, f ∈ KeysFunc) (Config) { host stmt "${self}.GetEncryptedClientHelloKeys = ${f}" }
+        // a session's ticket, as the program would have it, the state kept elsewhere say; read back it is Go's UnwrapSession, which is not declared
+        pub set WrapFunc = fn(cs ∈ `go/crypto/tls`.ConnectionState, ss ∈ `go/crypto/tls`.SessionState) (t ∈ result.Result(Array(0..255), error))
+        pub fn SetWrapSession(self ∈ Config, f ∈ WrapFunc) (Config) { host stmt "${self}.WrapSession = ${f}" }
         pub set Clock = fn() (`go/time`.Time)
         pub fn SetTime(self ∈ Config, f ∈ Clock) (Config) { host stmt "${self}.Time = ${f}" }
         // the versions agreed to, 0 for Go's own ends

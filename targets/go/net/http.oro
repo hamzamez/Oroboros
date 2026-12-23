@@ -511,6 +511,9 @@ module go/net/http {
         pub fn SetMethod(self ∈ Request, v ∈ bytestring) (Request) { host stmt "${self}.Method = ${v}" }
         pub fn SetURL(self ∈ Request, v ∈ `go/net/url`.URL) (Request) { host stmt "${self}.URL = ${v}" }
         pub fn SetHeader(self ∈ Request, v ∈ `go/net/http`.Header) (Request) { host stmt "${self}.Header = ${v}" }
+        // the body again, asked where a redirection or a lost connection has the request sent once more; without it such a request is not
+        pub set BodyFunc = fn() (b ∈ result.Result(`go/io`.ReadCloser, error))
+        pub fn SetGetBody(self ∈ Request, f ∈ BodyFunc) (Request) { host stmt "${self}.GetBody = ${f}" }
         pub fn SetBody(self ∈ Request, v ∈ `go/io`.ReadCloser) (Request) { host stmt "${self}.Body = ${v}" }
         pub fn SetContentLength(self ∈ Request, v ∈ -2^63..2^63-1) (Request) { host stmt "${self}.ContentLength = int64(${v})" }
         pub fn SetClose(self ∈ Request, v ∈ Bool) (Request) { host stmt "${self}.Close = ${v}" }

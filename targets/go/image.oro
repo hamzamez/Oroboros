@@ -30,7 +30,7 @@
 //
 // A bare name both here and in image/color, Alpha or RGBA, is written by its path (ADR 0218): image.RGBA the picture, color.RGBA the colour.
 //
-// WHAT IS NOT DECLARED: RegisterFormat, whose two functions the host keeps answer an image or an error, and a function given to a host answers one value (a wall); ZP and ZR, deprecated, Pt(0, 0) and Rect(0, 0, 0, 0). A
+// WHAT IS NOT DECLARED: ZP and ZR, deprecated, Pt(0, 0) and Rect(0, 0, 0, 0). A
 // program's own type as an Image is a wall too, the host calling the program's methods.
 module go/image {
     use result
@@ -102,6 +102,10 @@ module go/image {
 
     // the picture and its format's name, "png"; the header alone
     pub fn Decode(r ∈ `go/io`.Reader) (m ∈ Image, format ∈ bytestring, e ∈ result.Result((), error)) { host expr "image.Decode(${r})" import "image" }
+    // A FORMAT OF THE PROGRAM'S, asked by Decode and DecodeConfig of a stream that begins with magic, where a `?` is any one byte. The package keeps both functions, and never lets one go.
+    pub fn RegisterFormat(name ∈ bytestring, magic ∈ bytestring, decode ∈ fn(r ∈ `go/io`.Reader) (m ∈ result.Result(Image, error)), decodeConfig ∈ fn(r ∈ `go/io`.Reader) (c ∈ result.Result(Config, error))) () {
+        host stmt "image.RegisterFormat(${name}, ${magic}, ${decode}, ${decodeConfig})" import "image"
+    }
     pub fn DecodeConfig(r ∈ `go/io`.Reader) (c ∈ Config, format ∈ bytestring, e ∈ result.Result((), error)) { host expr "image.DecodeConfig(${r})" import "image" }
     pub fn ErrFormat() (error) pure { host expr "image.ErrFormat" import "image" }
 
@@ -154,6 +158,7 @@ module go/image {
     }
     module Config {
         use go/image/color
+        pub fn of(model ∈ color.Model, width ∈ Word, height ∈ Word) (Config) pure { host expr "image.Config{ColorModel: ${model}, Width: ${width}, Height: ${height}}" import "image" }
         // the fields
         pub fn ColorModel(self ∈ Config) (color.Model) pure { host expr "${self}.ColorModel" import "image" }
         pub fn Width(self ∈ Config) (Word) pure { host expr "${self}.Width" import "image" }

@@ -70,7 +70,7 @@ func init() {
 				"/Transport.SetDisableKeepAlives /Transport.SetDisableCompression /Transport.SetForceAttemptHTTP2 /Transport.SetMaxIdleConns " +
 				"/Transport.SetMaxIdleConnsPerHost /Transport.SetMaxConnsPerHost /Transport.SetMaxResponseHeaderBytes /Transport.SetProxyConnectHeader " +
 				"/Transport.SetWriteBufferSize /Transport.SetReadBufferSize /Transport.SetProtocols /Transport.SetHTTP2 /Request.SetMethod /Request.SetURL " +
-				"/Request.SetHeader /Request.SetBody /Request.SetContentLength /Request.SetClose /Request.SetHost /Request.SetRequestURI /Request.SetTrailer " +
+				"/Request.SetHeader /Request.SetBody /Request.SetGetBody /Request.SetContentLength /Request.SetClose /Request.SetHost /Request.SetRequestURI /Request.SetTrailer " +
 				"/Server.SetReadTimeout /Server.SetReadHeaderTimeout /Server.SetWriteTimeout /Server.SetIdleTimeout /Server.SetMaxHeaderBytes " +
 				"/Server.SetMaxHeaderValueCount /Server.SetErrorLog /Server.SetProtocols /Server.SetHTTP2 /Server.SetDisableGeneralOptionsHandler " +
 				"/Server.SetDisableClientPriority": fieldWrite,

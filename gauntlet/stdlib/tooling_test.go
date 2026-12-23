@@ -1709,6 +1709,8 @@ var handDeclared = []handEntry{
 	{"go", "targets/go", "image.oro", []string{"go/image", "go/image/Point", "go/image/Rectangle", "go/image/YCbCrSubsampleRatio", "go/image/Config", "go/image/RGBA",
 		"go/image/RGBA64", "go/image/NRGBA", "go/image/NRGBA64", "go/image/Alpha", "go/image/Alpha16", "go/image/Gray",
 		"go/image/Gray16", "go/image/CMYK", "go/image/Paletted", "go/image/YCbCr", "go/image/NYCbCrA", "go/image/Uniform"}, nil, true, fieldsOf(map[string]string{
+		"go/image.RegisterFormat":         "two functions the host keeps (ADR 0193); the survey generates no function-typed parameter",
+		"go/image/Config.of":              "the struct literal image.Config{…}; the survey generates no constructor of a struct",
 		"go/image.YCbCrSubsampleRatio440": "a constant of a named type whose value the manifest does not give, held as its integer",
 		"go/image.YCbCrSubsampleRatio411": "a constant of a named type whose value the manifest does not give, held as its integer",
 		"go/image.YCbCrSubsampleRatio410": "a constant of a named type whose value the manifest does not give, held as its integer",

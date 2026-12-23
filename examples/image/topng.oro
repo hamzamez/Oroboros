@@ -1,0 +1,104 @@
+// topng: ANY PICTURE, AS A PNG.
+//
+//   topng FILE > OUT.png      a PNG, a JPEG or a GIF, or a PPM (Netpbm's P6, eight bits a colour), whichever the bytes say
+//
+// A PROGRAM THAT ADDS TO A PACKAGE: Go's image.Decode asks each format it was told of, by the bytes a file begins with, and Go has no PPM. This program tells it of one, RegisterFormat of two functions of its own,
+// and from there on a PPM is a picture as any other is.
+//
+// THE FORMAT. P6, then the width, the height and the greatest value in decimal, each after white space, where a `#` begins a comment to the end of its line; one white space; and then the
+// pixels, three bytes each. So a file is a header, w·h·3 bytes and nothing the program reads, and one cut short is refused and not filled in.
+use go
+use go/os as gos
+use go/bytes
+use go/errors
+use go/fmt
+use go/io
+use go/image
+use go/image/Config as Shape
+use go/image/RGBA as Canvas
+use go/image/color
+use go/image/color/RGBA as Four
+use go/image/gif
+use go/image/jpeg
+use go/image/png
+use result
+
+side = 2^16
+
+fn blank(c ∈ 0..255) (Bool) { c == 32 || 9 <= c && c <= 13 }
+
+// what is after the blanks and the comments at i
+fn past(b ∈ Array(0..255), i ∈ Nat) (j ∈ Nat) where i <= len(b) ensure i <= j && j <= len(b) {
+    loop j = i, note = false {
+        j >= len(b) -> j
+        note -> again(j + 1, b[j] != 10)
+        b[j] == 35 -> again(j + 1, true)
+        blank(b[j]) -> again(j + 1, false)
+        else -> j
+    }
+}
+
+// the number at i, its blanks before it, and what is after it; -1 where there is none, or it is above side
+fn number(b ∈ Array(0..255), i ∈ Nat) (n ∈ -1..side, j ∈ Nat) where i <= len(b) ensure j <= len(b) {
+    at = past(b, i)
+    loop j = at, n = 0 {
+        j >= len(b) || b[j] < 48 || b[j] > 57 -> (if j == at { -1 } else { n }, j)
+        n * 10 + b[j] - 48 > side -> (-1, j)
+        else -> again(j + 1, n * 10 + b[j] - 48)
+    }
+}
+
+// width, height, and where the pixels begin; a width of 0 where it is no header this program reads
+fn header(b ∈ Array(0..255)) (w ∈ 0..side, h ∈ 0..side, at ∈ Nat) ensure at <= len(b) {
+    if len(b) < 2 { (0, 0, 0) } else {
+        (w, i) = number(b, 2)
+        (h, j) = number(b, i)
+        (most, k) = number(b, j)
+        if w < 1 || h < 1 || most != 255 || k >= len(b) { (0, 0, 0) } else { (w, h, k + 1) }
+    }
+}
+
+fn wrong() { errors.New("ppm: not a P6 of 1 to 65536 pixels by 1 to 65536, and 255 its greatest value") }
+
+export fn main() {
+    image.RegisterFormat("ppm", "P6", fn(r) {
+        case io.ReadAll(r) {
+            (_, result.'err(e)) -> result.'err(e)
+            (b, result.'ok(_)) -> {
+                (w, h, at) = header(b)
+                if w == 0 { result.'err(wrong()) } else {
+                    out = image.NewRGBA(image.Rect(0, 0, w, h))
+                    read = loop p = 0, q = at {
+                        p >= w * h || len(b) - q < 3 -> p
+                        else -> { ignore(Canvas.SetRGBA(out, p mod w, p / w, Four.new(b[q], b[q + 1], b[q + 2], 255))); again(p + 1, q + 3) }
+                    }
+                    if read < w * h { result.'err(io.ErrUnexpectedEOF()) } else { result.'ok(out) }
+                }
+            }
+        }
+    }, fn(r) {
+        case io.ReadAll(r) {
+            (_, result.'err(e)) -> result.'err(e)
+            (b, result.'ok(_)) -> {
+                (w, h, _) = header(b)
+                if w == 0 { result.'err(wrong()) } else { result.'ok(Shape.of(color.RGBAModel(), w, h)) }
+            }
+        }
+    })
+    av = gos.Args()
+    gos.Exit(if len(av) != 2 { ignore(fmt.Fprintln(gos.Stderr(), "usage: topng FILE > OUT.png")); 2 } else {
+        case gos.ReadFile(av[1]) {
+            result.'err(e) -> { ignore(fmt.Fprintln(gos.Stderr(), "topng:", e)); 2 }
+            result.'ok(b) -> {
+                (m, format, wrong) = image.Decode(bytes.NewReader(b))
+                case wrong {
+                    result.'err(e) -> { ignore(fmt.Fprintln(gos.Stderr(), "topng:", av[1], format, e)); 2 }
+                    result.'ok(_) -> case png.Encode(gos.Stdout(), m) {
+                        result.'err(e) -> { ignore(fmt.Fprintln(gos.Stderr(), "topng:", e)); 1 }
+                        result.'ok(_) -> 0
+                    }
+                }
+            }
+        }
+    })
+}

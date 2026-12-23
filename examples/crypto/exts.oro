@@ -1,0 +1,77 @@
+// exts: WHAT A CERTIFICATE SAYS BEYOND ITS NAMES AND DATES, its extensions.
+//
+//   exts CERT.pem       each by its identifier, `critical` where it says so, its length, and what it is where this program knows
+//
+// Status 1 where one is critical and Go did not read it: a program that does not know a critical extension is to refuse the certificate (RFC 5280 §4.2).
+//
+// THE ALGEBRA. An extension is an identifier, a truth value and bytes, and an identifier is a word over ℕ, a path in one tree everybody shares: so its name is a function of the word, a partial one, and the
+// words under 2.5.29 are the ones the standard gives.
+use go
+use go/os as gos
+use go/fmt
+use go/bytes
+use go/encoding/pem
+use go/encoding/pem/Block
+use go/encoding/asn1
+use go/encoding/asn1/ObjectIdentifier as Id
+use go/crypto/x509
+use go/crypto/x509/Certificate as Cert
+use go/crypto/x509/pkix
+use go/crypto/x509/pkix/Extension
+use result
+
+fn failed(e) { ignore(fmt.Fprintln(gos.Stderr(), "exts:", e)); 2 }
+
+fn name(id) (go.bytestring) {
+    a = Id.Arcs(id)
+    if len(a) != 4 || a[0] != 2 || a[1] != 5 || a[2] != 29 { "" } else {
+        k = a[3]
+        case {
+            k == 14 -> "the key's identifier"
+            k == 15 -> "what the key is for"
+            k == 17 -> "other names"
+            k == 19 -> "whether it signs others"
+            k == 30 -> "the names it may sign"
+            k == 31 -> "where the withdrawn are listed"
+            k == 32 -> "the policies"
+            k == 35 -> "its issuer's key"
+            k == 37 -> "what else the key is for"
+            else -> ""
+        }
+    }
+}
+
+export fn main() {
+    av = gos.Args()
+    gos.Exit(if len(av) != 2 { ignore(fmt.Fprintln(gos.Stderr(), "usage: exts CERT.pem")); 2 } else {
+        case gos.ReadFile(av[1]) {
+            result.'err(e) -> failed(e)
+            result.'ok(b) -> {
+                (block, _) = pem.Decode(b)
+                case block {
+                    'none -> failed("no PEM")
+                    'some(p) -> case x509.ParseCertificate(bytes.Clone(Block.Bytes(p))) {
+                        result.'err(e) -> failed(e)
+                        result.'ok(c) -> {
+                            es = Cert.Extensions(c)
+                            loop i = 0 {
+                                i >= len(es) -> ()
+                                else -> {
+                                    x = es[i]
+                                    must = if Extension.Critical(x) { " critical" } else { "" }
+                                    ignore(fmt.Printf("%v%s %d %s\n", Extension.Id(x), must, len(Extension.Value(x)), name(Extension.Id(x))))
+                                    again(i + 1)
+                                }
+                            }
+                            u = Cert.UnhandledCriticalExtensions(c)
+                            loop i = 0 {
+                                i >= len(u) -> if i == 0 { 0 } else { 1 }
+                                else -> { ignore(fmt.Fprintln(gos.Stderr(), "exts: not read, and critical:", u[i])); again(i + 1) }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    })
+}

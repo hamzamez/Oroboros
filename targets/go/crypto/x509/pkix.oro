@@ -7,10 +7,6 @@
 //
 // The rest are ASN.1's structures by their fields, what x509 gives and takes: an extension, a revoked certificate, and the older revocation
 // list, whose every use Go gives to x509.RevocationList.
-//
-// WHAT IS NOT DECLARED is what waits for encoding/asn1, which another package declares: every field and literal over its ObjectIdentifier,
-// RawValue, BitString or RawContent, so an attribute and an extension are read by their values and made by no program, and
-// AlgorithmIdentifier is a set with no operation.
 module go/crypto/x509/pkix {
     pub set Name = host "pkix.Name"
     pub set AttributeTypeAndValue = host "pkix.AttributeTypeAndValue"
@@ -49,15 +45,27 @@ module go/crypto/x509/pkix {
         pub fn sets(self ∈ RDNSequence) (Array(Array(AttributeTypeAndValue))) pure { host expr "func() (r [][]pkix.AttributeTypeAndValue) { for _, s := range ${self} { r = append(r, s) }; return }()" import "crypto/x509/pkix" }
     }
     module AttributeTypeAndValue {
+        pub fn of(type ∈ `go/encoding/asn1`.ObjectIdentifier, value ∈ go.Value) (AttributeTypeAndValue) pure { host expr "pkix.AttributeTypeAndValue{Type: ${type}, Value: ${value}}" import "crypto/x509/pkix" }
+        pub fn Type(self ∈ AttributeTypeAndValue) (`go/encoding/asn1`.ObjectIdentifier) pure { host expr "${self}.Type" }
         // a text for a string type, and otherwise what encoding/asn1 makes of the value; Go's nil for NULL
         pub fn Value(self ∈ AttributeTypeAndValue) (go.Value) pure { host expr "${self}.Value" }
     }
     module AttributeTypeAndValueSET {
+        pub fn Type(self ∈ AttributeTypeAndValueSET) (`go/encoding/asn1`.ObjectIdentifier) pure { host expr "${self}.Type" }
         pub fn Value(self ∈ AttributeTypeAndValueSET) (Array(Array(AttributeTypeAndValue))) pure { host expr "${self}.Value" }
     }
     module Extension {
+        // the value is the extension's DER, which nothing here checks
+        pub fn of(id ∈ `go/encoding/asn1`.ObjectIdentifier, critical ∈ Bool, value ∈ Array(0..255)) (Extension) ensure value' == value { host expr "(pkix.Extension{Id: ${id}, Critical: ${critical}, Value: ${value}})" import "crypto/x509/pkix" }
+        pub fn Id(self ∈ Extension) (`go/encoding/asn1`.ObjectIdentifier) pure { host expr "${self}.Id" }
         pub fn Critical(self ∈ Extension) (Bool) pure { host expr "${self}.Critical" }
         pub fn Value(self ∈ Extension) (Array(0..255)) pure { host expr "${self}.Value" }
+    }
+    module AlgorithmIdentifier {
+        // `go/encoding/asn1`.NullRawValue() for parameters that are NULL
+        pub fn of(algorithm ∈ `go/encoding/asn1`.ObjectIdentifier, parameters ∈ `go/encoding/asn1`.RawValue) (AlgorithmIdentifier) pure { host expr "pkix.AlgorithmIdentifier{Algorithm: ${algorithm}, Parameters: ${parameters}}" import "crypto/x509/pkix" }
+        pub fn Algorithm(self ∈ AlgorithmIdentifier) (`go/encoding/asn1`.ObjectIdentifier) pure { host expr "${self}.Algorithm" }
+        pub fn Parameters(self ∈ AlgorithmIdentifier) (`go/encoding/asn1`.RawValue) pure { host expr "${self}.Parameters" }
     }
     module RevokedCertificate {
         pub fn new(extensions ∈ Array(Extension), revocationTime ∈ `go/time`.Time, serialNumber ∈ big) (RevokedCertificate) ensure extensions' == extensions { host expr "(pkix.RevokedCertificate{Extensions: ${extensions}, RevocationTime: ${revocationTime}, SerialNumber: ${serialNumber}})" import "crypto/x509/pkix" }
@@ -70,8 +78,11 @@ module go/crypto/x509/pkix {
         pub fn HasExpired(self ∈ CertificateList, now ∈ `go/time`.Time) (Bool) pure { host expr "${self}.HasExpired(${now})" }
         pub fn TBSCertList(self ∈ CertificateList) (TBSCertificateList) pure { host expr "${self}.TBSCertList" }
         pub fn SignatureAlgorithm(self ∈ CertificateList) (AlgorithmIdentifier) pure { host expr "${self}.SignatureAlgorithm" }
+        pub fn SignatureValue(self ∈ CertificateList) (`go/encoding/asn1`.BitString) pure { host expr "${self}.SignatureValue" }
     }
     module TBSCertificateList {
+        // its DER as it was read, what the signature is of
+        pub fn Raw(self ∈ TBSCertificateList) (Array(0..255)) pure { host expr "[]byte(${self}.Raw)" }
         pub fn Version(self ∈ TBSCertificateList) (Word) pure { host expr "${self}.Version" }
         pub fn Signature(self ∈ TBSCertificateList) (AlgorithmIdentifier) pure { host expr "${self}.Signature" }
         pub fn Issuer(self ∈ TBSCertificateList) (RDNSequence) pure { host expr "${self}.Issuer" }

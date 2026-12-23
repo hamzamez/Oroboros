@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"github.com/hamzamez/oroboros/core"
+	"github.com/hamzamez/oroboros/eval"
 	"github.com/hamzamez/oroboros/planted"
 )
 
@@ -156,5 +157,37 @@ func TestABlocksDefinitionsEndWithIt(t *testing.T) {
 	defer func() { core.PlantBlockLeavesItsSets = false }()
 	if logicGen(t, leaked) != nil {
 		t.Error("with a block's constants left to its file the program is refused all the same, so this test cannot see the rule")
+	}
+}
+
+// A PRODUCT IS OF ITS SET'S SIZE, a record of its set's labels, wherever it is held and whether or not anything reads it: every g here reads nothing. THE PLANTED FAULT:
+// PlantInnerSizesUnasked, asked where it is read alone, as before.
+func TestAProductIsOfItsSetsSize(t *testing.T) {
+	planted.Beside(t)
+	at := func(set, v string) string {
+		return "set S = 'a(Int, Int) ∪ 'b\nset P = record { x ∈ Int, y ∈ Int }\nfn g(s ∈ " + set + ") (Int) { 1 }\nexport fn f(n ∈ 1..9) (Int) { " + v + " }"
+	}
+	const want = "of 3 values, but Int × Int is required here, of 2"
+	wrong := at("S", "g('a(n, 2, 3))")
+	logicAsk(t, []logicCase{
+		{"a payload", at("S", "g('a(n, 2))"), ""},
+		{"a payload of three", wrong, want},
+		{"an option's", at("Option((Int, Int))", "g('some((n, 2)))"), ""},
+		{"an option's of three", at("Option((Int, Int))", "g('some((n, 2, 3)))"), want},
+		{"a table's entry", at("Array((Int, Int))", "g(array { (n, 2) })"), ""},
+		{"a table's entry of three", at("Array((Int, Int))", "g(array { (n, 2, 3) })"), want},
+		{"a table's rule", at("Array((Int, Int))", "t = alloc(array { (i, i) : i ∈ 0..n }); g(t)"), ""},
+		{"a table's rule of three", at("Array((Int, Int))", "t = alloc(array { (i, i, 1) : i ∈ 0..n }); g(t)"), "a table of rows of 3 values"},
+		{"a table of records", at("Array(P)", "g(array { record { x : n, y : 1 } })"), ""},
+		{"a table of records, one label short", at("Array(P)", "g(array { record { x : n } })"), "gives no y"},
+		{"a claim", at("Int", "t ∈ Array((Int, Int)) = array { (n, 2, 3) }; 1"), want},
+	})
+	if !planted.Due(t) {
+		return
+	}
+	eval.PlantInnerSizesUnasked = true
+	defer func() { eval.PlantInnerSizesUnasked = false }()
+	if logicGen(t, wrong) != nil {
+		t.Error("with a payload's size asked where it is read alone the program is refused all the same, so this test cannot see the rule")
 	}
 }

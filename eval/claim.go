@@ -317,6 +317,13 @@ func (e *ev) in(v Val, ty, def, param string) Val {
 			}
 			return w.with(vs)
 		}
+		if def != "" {
+			where := core.ShowName(def) + "'s " + core.ShowName(param)
+			if def == core.ClaimDef {
+				where = "the claim ∈ " + core.ShowSet(ty)
+			}
+			e.ofSize(w, ty, where)
+		}
 	case rec:
 		if core.IsRecord(ty) {
 			if e.logic == nil {

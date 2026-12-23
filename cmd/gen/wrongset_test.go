@@ -176,7 +176,7 @@ func TestAValueOfTheWrongSetIsRefused(t *testing.T) {
 		return
 	}
 	const wrong = "export fn f(n ∈ 0..9) (Int) { t = array { (n, n), (n, 1) }; len(t) }\nexport fn g(n ∈ 0..9) (Array(Int)) { array { (n, n), (n, 1) } }"
-	logicAsk(t, []logicCase{{"a table of pairs, answered as one of integers", wrong, "g's answer"}})
+	logicAsk(t, []logicCase{{"a table of pairs, answered as one of integers", wrong, "g: its answer"}})
 	logicPlanted(t, &eval.PlantAnswersKindUnasked, "a result's kind unasked", wrong, "")
 	const kept = "export fn f(n ∈ 0..9) (Int) { var c := 0; c := 0.5; n }"
 	const mixed = "export fn f(n ∈ 0..9) (Int) { len(3) }"

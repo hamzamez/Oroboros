@@ -22,7 +22,102 @@ type cand struct {
 	tab      V         // the table it is of, where it is of what one holds
 	mod, res int64     // at the indices ≡ res (mod mod) alone, where mod > 1
 	row      *rowShape // of the rows a loop has written, (R) (rows.go), where it is of a row
+	whole    *Stmt     // a claim not proven in the loop, asked whole of its variables (claimed)
+	vars     []int     // which of the loop's variables each of its arguments is, -1 where it is none
 }
+
+// claimed are the claims not proven in a loop that are of its variables alone, each a candidate WHOLE. What a body calls requires of the state what its header
+// says, `where !(s.a == 'critical && s.b == 'critical) && s.locked == …`, and a header that ensures it of the next state gives the loop its invariant, written
+// already. Only its terms were tried, each a number's bound, so one that is an equation was found and one that is two sentences about three fields was not
+// (the book's finding 338). It is asked of the first state and of each next one as any candidate is, so a claim that is no invariant is dropped.
+func (x *prover) claimed(s *Stmt, open []*Stmt) []*cand {
+	if PlantClaimNotWhole {
+		return nil
+	}
+	var plain func(p *Prop) bool
+	plain = func(p *Prop) bool {
+		switch p.K {
+		case PCmp, PBool:
+			return true
+		case PNot, PAnd, POr:
+			for _, q := range p.Subs {
+				if !plain(q) {
+					return false
+				}
+			}
+			return true
+		}
+		return false
+	}
+	var out []*cand
+	seen := map[string]bool{}
+	for _, o := range open {
+		if o.Claim == nil || !plain(o.Claim.P) || len(out) == 8 {
+			continue
+		}
+		at, its, all := make([]int, len(o.Args)), false, true
+		for i, a := range o.Args {
+			at[i] = x.varOf(s, a)
+			its = its || at[i] >= 0
+			all = all && (at[i] >= 0 || x.apartFrom(s, a))
+		}
+		if !its || !all {
+			continue
+		}
+		c := &cand{loop: s, whole: o, vars: at}
+		c.head = x.candAt(c, s.Sub[0].Params)
+		if k := fmt.Sprint(c.head); !seen[k] {
+			seen[k] = true
+			out = append(out, c)
+		}
+	}
+	return out
+}
+
+// varOf is which of s's variables v is, under whatever name: a claim's argument is a name its binder gave the variable, `x ∈ S = v`, or one an arm did.
+func (x *prover) varOf(s *Stmt, v V) int {
+	for k, p := range s.Sub[0].Params {
+		if v == p || isZ(x.f.Types[v]) && isZ(x.f.Types[p]) && !PlantVariableByName && fmt.Sprint(x.lin(v)) == fmt.Sprint(x.lin(p)) {
+			return k
+		}
+	}
+	return -1
+}
+
+// apartFrom says a value is made before s and is nothing of its variables, so it is the same at every state. One that is of them and is none of them, i + 1,
+// is of the state it was made in: left as it is in what is asked of the next state, the next would be asked partly of the last.
+func (x *prover) apartFrom(s *Stmt, v V) bool {
+	if !isZ(x.f.Types[v]) || !x.headed(s, x.lin(v)) {
+		return false
+	}
+	own := x.state(s, s.Args)
+	for _, xc := range x.lin(v).Terms() {
+		if _, mine := own[xc.X]; mine && !PlantVariableByName {
+			return false
+		}
+	}
+	return true
+}
+
+// PlantVariableByName knows a loop's variable by its name alone, and takes another name of it for a value of no state (TestACalleesWhereIsALoopsInvariant).
+var PlantVariableByName bool
+
+// candAt is a candidate at a state: its loop's variables at vs.
+func (x *prover) candAt(c *cand, vs []V) *presburger.Formula {
+	if c.whole == nil {
+		return c.at(x.state(c.loop, vs))
+	}
+	as := append([]V(nil), c.whole.Args...)
+	for i, k := range c.vars {
+		if k >= 0 {
+			as[i] = vs[k]
+		}
+	}
+	return x.formula(c.whole.Claim.P, false, as, nil)
+}
+
+// PlantClaimNotWhole tries a claim by its terms alone (TestACalleesWhereIsALoopsInvariant).
+var PlantClaimNotWhole bool
 
 func (c *cand) at(sub map[string]presburger.Lin) *presburger.Formula {
 	l := presburger.ConstBig(presburger.KOf(c.l))
@@ -562,7 +657,7 @@ func (x *prover) houdini(open []*Stmt) {
 	var tabs []*cand
 	root := bufRoots(x.f)
 	for _, s := range loops {
-		x.inv[s] = x.candidates(s, goals)
+		x.inv[s] = append(x.candidates(s, goals), x.claimed(s, open)...)
 	}
 	for round := 0; round < 3; round++ {
 		had := map[string]bool{}
@@ -614,10 +709,10 @@ func (x *prover) houdini(open []*Stmt) {
 		body, in := s.Sub[0], x.up[s.Sub[0]]
 		for _, c := range x.inv[s] {
 			c, s := c, s
-			owe(c, func() bool { return x.follows(in.in, in.at, c.at(x.state(s, s.Args))) })
+			owe(c, func() bool { return x.follows(in.in, in.at, x.candAt(c, s.Args)) })
 			for _, r := range leaves(body, TContinue) {
 				r := r
-				oweNext(c, func() bool { return x.follows(r, len(r.Stmts), c.at(x.state(s, r.Args))) })
+				oweNext(c, func() bool { return x.follows(r, len(r.Stmts), x.candAt(c, r.Args)) })
 			}
 		}
 	}
@@ -640,7 +735,7 @@ func (x *prover) houdini(open []*Stmt) {
 			continue
 		}
 		x.by = map[*cand]bool{}
-		x.quick = true
+		x.quick = o.c.whole == nil // a claim whole is one of a few, and may rest on a choice's arms
 		ok := o.ask()
 		x.quick = false
 		o.by, x.by = x.by, nil

@@ -1,0 +1,66 @@
+package gen
+
+import (
+	"testing"
+
+	"github.com/hamzamez/oroboros/ir"
+	"github.com/hamzamez/oroboros/planted"
+)
+
+// WHAT A LOOP CALLS SAYS THE LOOP'S INVARIANT (ir/invariant.go, claimed; wholeclaim-2026-12-23, the book's finding 338). A machine's step takes a state its
+// `where` holds of and ensures the next is one: the claim, whole, is the invariant. Each lock that is wrong is refused.
+func TestACalleesWhereIsALoopsInvariant(t *testing.T) {
+	planted.Beside(t)
+	const one = "!(s.a == 2 && s.b == 2) && s.locked == (s.a == 2 || s.b == 2)"
+	lock := func(ensure, leaves, first string) string {
+		return `use io
+
+set State = record { a ∈ 0..2, b ∈ 0..2, locked ∈ Bool }
+
+// 0 is idle, 1 waiting, 2 critical
+fn move(pc ∈ 0..2, locked ∈ Bool) (0..2, Bool) {
+    case { pc == 0 -> (1, locked); pc == 1 -> if locked { (1, locked) } else { (2, true) }; else -> ` + leaves + ` }
+}
+
+fn step(s ∈ State, who ∈ Bool) (t ∈ State) where ` + one + ` ` + ensure + ` {
+    if who { (pc, l) = move(s.a, s.locked); s with { a : pc, locked : l } } else { (pc, l) = move(s.b, s.locked); s with { b : pc, locked : l } }
+}
+
+export fn main() {
+    loop i = 0, s = record { a : 0, b : 0, locked : ` + first + ` } {
+        i >= 9 -> ()
+        else -> { t = step(s, i mod 2 == 0); io.print_int(t.a); again(i + 1, t) }
+    }
+}
+`
+	}
+	const kept, free = "ensure !(t.a == 2 && t.b == 2) && t.locked == (t.a == 2 || t.b == 2)", "(0, false)"
+	down := func(by string) string {
+		return "fn half(n ∈ 0..99, m ∈ 0..99) (r ∈ 0..99) where n + m == 9 || n == m ensure r == n { n }\n" +
+			"export fn f(k ∈ 0..9) (Int) {\n    loop i = 0, n = 9, m = 0 {\n        i >= k || n == 0 -> n\n        else -> { h = half(n, m); again(i + 1, h - 1, " + by + ") }\n    }\n}\n"
+	}
+	// a range's claim names the state's a again, and its l is itself: a true at the first state and l at the next is no state at all
+	flag := func(last string) string {
+		return `set State = record { a ∈ 0..2, l ∈ Bool }
+fn step(s ∈ State) (t ∈ State) where !s.l || s.a == 2 {
+    case { s.a == 0 -> s with { a : 1 }; s.a == 1 -> s with { a : 2 }; else -> s with { a : 0, l : ` + last + ` } }
+}
+export fn f(k ∈ 0..9) (Int) {
+    loop i = 0, s = record { a : 0, l : false } { i >= k -> s.a; else -> { t = step(s); again(i + 1, t) } }
+}
+`
+	}
+	logicAsk(t, []logicCase{
+		{"a flag that is never raised", flag("false"), ""},
+		{"a flag raised as what it says ends", flag("true"), "step requires"},
+		{"a lock", lock(kept, free, "false"), ""},
+		{"a lock that is never freed", lock(kept, "(0, true)", "false"), "the body does not establish its `ensure`"},
+		{"a lock that starts taken by no one", lock(kept, free, "true"), "step's `where` is false at a call"},
+		{"a step that says half of what it keeps, its body open", lock("ensure !(t.a == 2 && t.b == 2)", free, "false"), ""},
+		{"a step that says half, and breaks the other", lock("ensure !(t.a == 2 && t.b == 2)", "(0, true)", "false"), "step requires"},
+		{"one of two sentences, kept", down("m + 1"), ""},
+		{"one of two sentences, kept once", down("m + 2"), "half requires"},
+	})
+	logicPlanted(t, &ir.PlantClaimNotWhole, "by its terms alone it is not found", lock(kept, free, "false"), "step requires")
+	logicPlanted(t, &ir.PlantVariableByName, "with the state's part known by one name, the next state is half the last", flag("true"), "")
+}

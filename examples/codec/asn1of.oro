@@ -1,0 +1,106 @@
+// asn1of: the ASN.1 of a revocation list, RFC 5280's CertificateList, written from the Go structs that encoding/asn1 reads one into: their fields, their order and their `asn1:"…"` tags are the
+// schema, and nothing else states it, so what is printed is what the package accepts.
+//
+//	TBSCertificateList ::= SEQUENCE {
+//	    Version INTEGER DEFAULT 0,
+//	    …
+//	    Extensions [0] EXPLICIT SEQUENCE OF Extension OPTIONAL
+//	}
+//
+// THE ALGEBRA. A Go type is a term, and its ASN.1 a homomorphism on it: a struct is a SEQUENCE of its fields, a slice a SEQUENCE OF what its elements are, a named type a name, whose definition is
+// written once. A tag is a decoration of an edge, read by its key (targets/go/reflect.oro's StructTag). The definitions are the closure of the first type under "is a part of", found by a queue in
+// which each type stands once, so the walk ends where the types do.
+use go
+use go/fmt
+use go/crypto/x509/pkix
+use go/reflect
+use go/reflect/StructField
+use go/reflect/StructTag
+use go/reflect/Type
+use go/strings
+
+room = 64
+
+// ASN.1's own name of a type it has one for
+fn known(t) {
+    s = Type.String(t)
+    case {
+        go.`==`(s, "asn1.ObjectIdentifier") -> 'some("OBJECT IDENTIFIER")
+        go.`==`(s, "asn1.BitString") -> 'some("BIT STRING")
+        go.`==`(s, "asn1.RawValue") || Type.Kind(t) == reflect.Interface -> 'some("ANY")
+        go.`==`(s, "time.Time") -> 'some("Time")
+        go.`==`(s, "*big.Int") || Type.Kind(t) == reflect.IntKind || Type.Kind(t) == reflect.Int64 -> 'some("INTEGER")
+        go.`==`(s, "[]uint8") -> 'some("OCTET STRING")
+        Type.Kind(t) == reflect.BoolKind -> 'some("BOOLEAN")
+        Type.Kind(t) == reflect.StringKind -> 'some("DirectoryString")
+        else -> 'none
+    }
+}
+
+// what is under the slices of t, and the words before it: a type whose name ends in SET is a SET OF, as encoding/asn1 has it
+fn under(t0) {
+    loop t = t0, words = "" {
+        Type.Kind(t) == reflect.Slice && absent(known(t)) ->
+            again(Type.Elem(t), words ++ (if strings.HasSuffix(Type.Name(t), "SET") { "SET OF " } else { "SEQUENCE OF " }))
+        else -> (t, words)
+    }
+}
+fn absent(o) { case o { 'none -> true; 'some(_) -> false } }
+
+// whether the tag has a word, and what is after `key:` in it
+fn has(tag, word) {
+    var found := false
+    strings.SplitSeq(tag, ",", fn(p) { if go.`==`(p, word) { found := true } else { () }; true })
+    found
+}
+fn after(tag, key) {
+    var got := ""
+    strings.SplitSeq(tag, ",", fn(p) { if strings.HasPrefix(p, key) { got := go.text(strings.TrimPrefix(p, key)) } else { () }; true })
+    got
+}
+
+fn field(f) {
+    tag = StructTag.Get(StructField.Tag(f), "asn1")
+    (t, words) = under(StructField.Type(f))
+    n = after(tag, "tag:")
+    d = after(tag, "default:")
+    go.text(StructField.Name(f)) ++ " " ++ (if n == "" { "" } else { "[" ++ n ++ "] " ++ (if has(tag, "explicit") { "EXPLICIT " } else { "" }) }) ++ words ++
+        (case known(t) { 'some(s) -> s; 'none -> go.text(Type.Name(t)) }) ++ (if d != "" { " DEFAULT " ++ d } else { if has(tag, "optional") { " OPTIONAL" } else { "" } })
+}
+
+// a field that is the bytes read, and no part of the type
+fn raw(f) { go.`==`(Type.String(StructField.Type(f)), "asn1.RawContent") }
+
+fn schema(first) {
+    var types := array { first : _ ∈ 0..room - 1 }
+    var n := 1
+    loop k = 0 {
+        k < n && k < room -> {
+            t = types[k]
+            if Type.Kind(t) == reflect.Struct {
+                var some := false
+                ignore(fmt.Printf("%s ::= SEQUENCE {", Type.Name(t)))
+                Type.Fields(t, fn(f) {
+                    if raw(f) { () } else {
+                        ignore(fmt.Printf("%s\n    %s", if some { "," } else { "" }, field(f)))
+                        some := true
+                        (u, _) = under(StructField.Type(f))
+                        if absent(known(u)) && Type.Kind(u) == reflect.Struct {
+                            seen = loop i = 0 { i < n && i < room -> if go.`==`(types[i], u) { true } else { again(i + 1) }; else -> false }
+                            if !seen && n < room { types[n] := u; n := n + 1 } else { () }
+                        } else { () }
+                    }
+                    true
+                })
+                ignore(fmt.Println("\n}"))
+            } else { () }
+            again(k + 1)
+        }
+        else -> ()
+    }
+}
+
+export fn main() {
+    t = reflect.TypeFor(pkix.CertificateList)()
+    schema(if Type.Kind(t) == reflect.Pointer { Type.Elem(t) } else { t })
+}

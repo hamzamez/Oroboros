@@ -1,0 +1,119 @@
+// certfields FILE.pem: every field of the first certificate of a file, one line each, `path = value`, so that grep and diff read a certificate as they read a text:
+//
+//	Certificate.NotAfter = 2036-01-02 15:04:05 +0000 UTC
+//	Certificate.Extensions[2].Id = 2.5.29.17
+//	Certificate.DNSNames[0] = "example.org"
+//
+// Nothing here names a field of crypto/x509's: what a certificate has is asked of its value (targets/go/reflect.oro), so a field of the next Go's is printed too. Status 1 where there is no
+// certificate, or where it has more than a thousand things waiting to be printed at once.
+//
+// THE ALGEBRA. A value is a tree whose inner nodes are structs, arrays and slices, a pointer and an interface being the node they lead to, and a path is a word of its edges, `.Name` and `[i]`.
+// The program prints the leaves in the order of the paths: a walk of the tree by a stack of the places not yet visited, a node's children pushed last first. A type that says how it is written, a
+// time, a big integer, an address, is a leaf, and so are bytes, in hexadecimal. A field its package keeps to itself, one with a small letter, is passed over with all below it.
+use go
+use go/bytes
+use go/crypto/x509
+use go/encoding/hex
+use go/encoding/pem
+use go/encoding/pem/Block
+use go/fmt
+use go/fmt/Stringer
+use go/os as gos
+use go/reflect
+use go/reflect/StructField
+use go/reflect/Type
+use go/reflect/Value
+use go/strconv
+use result
+
+room = 1024
+
+// the text of a leaf, and none where v has parts
+fn leaf(v) {
+    k = Value.Kind(v)
+    t = Value.Type(v)
+    nil = if k >= reflect.Chan && k <= reflect.Slice { Value.IsNil(v) } else { false }
+    if nil { 'some("nil") } else {
+        said = if Value.CanInterface(v) { reflect.TypeAssert(fmt.Stringer)(v) } else { 'none }
+        case said {
+            'some(w) -> 'some(Stringer.String(w))
+            'none -> case {
+                k == reflect.StringKind -> 'some(strconv.Quote(Value.String(v)))
+                k == reflect.BoolKind -> 'some(strconv.FormatBool(Value.Bool(v)))
+                k >= reflect.IntKind && k <= reflect.Int64 -> 'some(strconv.FormatInt(Value.Int(v), 10))
+                k >= reflect.Uint && k <= reflect.Uintptr -> 'some(strconv.FormatUint(Value.Uint(v), 10))
+                k == reflect.Slice -> {
+                    if Type.Kind(Type.Elem(t)) == reflect.Uint8 { 'some(hex.EncodeToString(Value.Bytes(v))) } else { if Value.Len(v) == 0 { 'some("[]") } else { 'none } }
+                }
+                k == reflect.Struct || k == reflect.ArrayKind || k == reflect.Interface || k == reflect.Pointer -> 'none
+                else -> 'some(Value.String(v))
+            }
+        }
+    }
+}
+
+// how many parts a value has that is no leaf, and the i-th with the edge to it; v itself where there is none
+fn parts(v) {
+    case { Value.Kind(v) == reflect.Struct -> Value.NumField(v); Value.Kind(v) == reflect.ArrayKind || Value.Kind(v) == reflect.Slice -> Value.Len(v); else -> 1 }
+}
+fn part(v, i) {
+    case {
+        Value.Kind(v) == reflect.Struct && i < Value.NumField(v) -> ("." ++ go.text(StructField.Name(Type.Field(Value.Type(v), i))), Value.Field(v, i))
+        (Value.Kind(v) == reflect.ArrayKind || Value.Kind(v) == reflect.Slice) && i < Value.Len(v) -> ("[" ++ go.text(strconv.Itoa(i)) ++ "]", Value.Index(v, i))
+        Value.Kind(v) == reflect.Interface || Value.Kind(v) == reflect.Pointer -> ("", case Value.Elem(v) { 'some(e) -> e; 'none -> v })
+        else -> ("", v)
+    }
+}
+
+// whether all of it was printed
+fn walk(name, root) {
+    var place := array { root : _ ∈ 0..room - 1 }
+    var path := array { name : _ ∈ 0..room - 1 }
+    loop n = 1 {
+        n >= 1 && n <= room -> {
+            v = place[n - 1]
+            at = path[n - 1]
+            if !Value.CanInterface(v) { again(n - 1) } else { case leaf(v) {
+                'some(text) -> { ignore(fmt.Println(at, "=", text)); again(n - 1) }
+                'none -> {
+                    count = parts(v)
+                    if count > room - (n - 1) { again(room + 1) } else {
+                        loop i = 0 {
+                            i < count -> {
+                                (edge, to) = part(v, i)
+                                place[n - 1 + count - 1 - i] := to
+                                path[n - 1 + count - 1 - i] := at ++ edge
+                                again(i + 1)
+                            }
+                            else -> ()
+                        }
+                        again(n - 1 + count)
+                    }
+                }
+            } }
+        }
+        else -> n == 0
+    }
+}
+
+export fn main() {
+    av = gos.Args()
+    gos.Exit(if len(av) != 2 { ignore(fmt.Fprintln(gos.Stderr(), "usage: certfields FILE.pem")); 2 } else {
+        case gos.ReadFile(av[1]) {
+            result.'err(e) -> { ignore(fmt.Fprintln(gos.Stderr(), "certfields:", e)); 1 }
+            result.'ok(b) -> {
+                (block, _) = pem.Decode(b)
+                case block {
+                    'none -> { ignore(fmt.Fprintln(gos.Stderr(), "certfields: no PEM in", av[1])); 1 }
+                    'some(p) -> case x509.ParseCertificate(bytes.Clone(Block.Bytes(p))) {
+                        result.'err(e) -> { ignore(fmt.Fprintln(gos.Stderr(), "certfields:", e)); 1 }
+                        result.'ok(c) -> case reflect.ValueOf(c) {
+                            'none -> 1
+                            'some(v) -> if walk("Certificate", v) { 0 } else { ignore(fmt.Fprintln(gos.Stderr(), "certfields: more than", room, "to print at once")); 1 }
+                        }
+                    }
+                }
+            }
+        }
+    })
+}

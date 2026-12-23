@@ -1,0 +1,109 @@
+// fetchwith SETTINGS URL: one request, by a client whose every setting is read from a file, a line each, `Name = value`, a # beginning a line that says nothing:
+//
+//	ResponseHeaderTimeout = 5s
+//	DisableCompression = true
+//	MaxIdleConnsPerHost = 4
+//
+// The names are the fields of Go's http.Transport, and none is written here: a line's name is looked for among them while the program runs (targets/go/reflect.oro), so a setting the next Go adds
+// needs no new version of this program. What is set is said on standard error, the answer's body goes to standard output. Status 1 where a line sets nothing, saying which and why, or where no
+// answer came, and 2 for a usage it does not know.
+//
+// THE ALGEBRA. A struct is a finite map from its fields' names to places, and a line is a store at one of them. What the text means is the place's type's to say: a duration, a truth value, an
+// integer that the type holds, a number, a text. The type of any other has no text here, a function or a map, and is refused, as is a field its package keeps to itself. The lines are done in
+// order, so of two lines of one name the last is what holds.
+use go
+use go/fmt
+use go/io
+use go/io/ReadCloser
+use go/net/http
+use go/net/http/Client
+use go/net/http/Response
+use go/os as gos
+use go/reflect
+use go/reflect/Type
+use go/reflect/Value
+use go/strconv
+use go/strings
+use go/time
+use result
+
+fn say(what) { ignore(fmt.Fprintln(gos.Stderr(), "fetchwith:", what)) }
+
+// the text read as what the place holds and written there; why not, where it cannot be
+fn store(place, text) {
+    t = Value.Type(place)
+    k = Value.Kind(place)
+    if !Value.CanSet(place) { 'some("is no field to be set") } else {
+        case {
+            go.`==`(Type.String(t), "time.Duration") && Value.Kind(place) == reflect.Int64 -> case time.ParseDuration(text) {
+                result.'ok(d) -> { Value.SetInt(place, d); 'none }
+                result.'err(_) -> 'some("is a duration, 1m30s")
+            }
+            k == reflect.BoolKind -> case strconv.ParseBool(text) {
+                result.'ok(b) -> { Value.SetBool(place, b); 'none }
+                result.'err(_) -> 'some("is true or false")
+            }
+            k >= reflect.IntKind && k <= reflect.Int64 -> {
+                (n, r) = strconv.ParseInt(text, 10, 64)
+                case r {
+                    result.'ok(_) -> if Value.OverflowInt(place, n) { 'some("holds no such number") } else { Value.SetInt(place, n); 'none }
+                    result.'err(_) -> 'some("is a whole number")
+                }
+            }
+            k == reflect.StringKind -> { Value.SetString(place, text); 'none }
+            else -> 'some("cannot be written as text")
+        }
+    }
+}
+
+// the lines of s, each stored in v's field of its name; how many set nothing
+fn settings(v, s) {
+    var bad := 0
+    strings.Lines(s, fn(whole) {
+        line = strings.TrimSpace(whole)
+        (name, value, found) = strings.Cut(line, "=")
+        field = strings.TrimSpace(name)
+        if go.`==`(line, "") || strings.HasPrefix(line, "#") { () } else {
+            why = if !found { 'some("is not `Name = value`") } else {
+                if Value.Kind(v) != reflect.Struct { 'some("is of no struct") } else {
+                    case Value.FieldByName(v, field) { 'none -> 'some("is no field"); 'some(place) -> store(place, strings.TrimSpace(value)) }
+                }
+            }
+            ignore(fmt.Fprintln(gos.Stderr(), "fetchwith:", field, case why { 'some(w) -> w; 'none -> "set" }))
+            case why {
+                'some(_) -> { if bad < 1000000 { bad := bad + 1 } else { () } }
+                'none -> ()
+            }
+        }
+        true
+    })
+    bad
+}
+
+fn fetch(t, url) {
+    case Client.Get(Client.SetTransport(http.NewClient(), t), url) {
+        result.'err(e) -> { say(e); 1 }
+        result.'ok(a) -> {
+            (_, r) = io.Copy(gos.Stdout(), Response.Body(a))
+            ignore(ReadCloser.Close(Response.Body(a)))
+            case r { result.'err(e) -> { say(e); 1 }; result.'ok(_) -> 0 }
+        }
+    }
+}
+
+export fn main() {
+    av = gos.Args()
+    gos.Exit(if len(av) != 3 { say("usage: fetchwith SETTINGS URL"); 2 } else {
+        case gos.ReadFile(av[1]) {
+            result.'err(e) -> { say(e); 1 }
+            result.'ok(b) -> {
+                t = http.NewTransport()
+                bad = case reflect.ValueOf(t) {
+                    'some(p) -> if Value.Kind(p) == reflect.Pointer { case Value.Elem(p) { 'some(v) -> settings(v, go.string_of_bytes(b)); 'none -> 1 } } else { 1 }
+                    'none -> 1
+                }
+                if bad > 0 { 1 } else { fetch(t, av[2]) }
+            }
+        }
+    })
+}

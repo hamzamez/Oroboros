@@ -1,0 +1,88 @@
+// psum [-j N] FILE...: the SHA-256 of each file, one to a line as sha256sum writes it, the files read by N workers at once.
+//
+//   ba7816bf…  a.txt
+//
+// The lines are in the order the files were given. A file that cannot be read is said on standard error, and the status is then 1.
+//
+// THE ALGEBRA. The digests are a map over the files, h ∘ read, whose values have nothing to do with each other, so they may be computed in any order and by anyone. What
+// the workers share is what is left of the index set 0..n-1: a counter that gives each index once. Add on an atomic is a point in one order of all its operations, so
+// the numbers it answers, 1, 2, 3, …, are each answered to one worker, and the k-th file is read by whoever is given k + 1. A digest is written under its own index
+// and no other, so the table of them is a function whatever the order was, and it is read when every worker has ended (WaitGroup.Wait).
+use go
+use go/crypto/sha256
+use go/encoding/hex
+use go/flag
+use go/fmt
+use go/hash/Hash
+use go/io
+use go/os as gos
+use go/os/File
+use go/runtime
+use go/sync
+use go/sync/Map
+use go/sync/WaitGroup
+use go/sync/atomic
+use go/sync/atomic/Int64
+use result
+
+fn digest(p) (result.Result(go.bytestring, error)) {
+    case gos.Open(p) {
+        result.'err(e) -> result.'err(e)
+        result.'ok(f) -> {
+            h = sha256.New()
+            (_, r) = io.Copy(h, f)
+            ignore(File.Close(f))
+            case r {
+                result.'err(e) -> result.'err(e)
+                result.'ok(_) -> {
+                    var sum := array { }
+                    Hash.Sum(h, sum)
+                    result.'ok(hex.EncodeToString(sum))
+                }
+            }
+        }
+    }
+}
+
+// one worker: the next file until there is none
+fn work(files, next, sums, bad) {
+    loop k = Int64.Add(next, 1) {
+        k < 1 || len(files) < k -> ()
+        else -> {
+            case digest(files[k - 1]) {
+                result.'ok(s) -> ignore(Map.Store(sums, k - 1, s))
+                result.'err(e) -> { ignore(fmt.Fprintln(gos.Stderr(), "psum:", e)); ignore(Int64.Add(bad, 1)) }
+            }
+            again(Int64.Add(next, 1))
+        }
+    }
+}
+
+export fn main() {
+    jobs = flag.Int("j", runtime.NumCPU(), "how many files are read at once")
+    flag.Parse()
+    files = flag.Args()
+    n = flag.IntValue(jobs)
+    if n < 1 || len(files) == 0 {
+        ignore(fmt.Fprintln(gos.Stderr(), "usage: psum [-j N] FILE..."))
+        gos.Exit(2)
+    } else {
+        next = atomic.NewInt64()
+        bad = atomic.NewInt64()
+        sums = sync.NewMap()
+        all = sync.NewWaitGroup()
+        loop k = 0 { k >= n || k >= len(files) -> (); else -> { ignore(WaitGroup.Go(all, fn() { work(files, next, sums, bad) })); again(k + 1) } }
+        ignore(WaitGroup.Wait(all))
+        loop i = 0 {
+            i >= len(files) -> ()
+            else -> {
+                case Map.Load(sums, i) {
+                    'none -> () // said when it was met
+                    'some(v) -> case go.as(go.Value, go.bytestring)(v) { 'some(s) -> ignore(fmt.Printf("%s  %s\n", s, files[i])); 'none -> () }
+                }
+                again(i + 1)
+            }
+        }
+        gos.Exit(if Int64.Load(bad) > 0 { 1 } else { 0 })
+    }
+}

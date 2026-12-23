@@ -316,6 +316,11 @@ module go {
     pub fn valid(s ∈ bytestring) (Bool) pure {
         host expr "utf8.ValidString(${s})" import "unicode/utf8"
     }
+    // A REFERENCE TO A VALUE NOBODY WRITES, Go's *T, or its nil: what atomic.Pointer and weak.Pointer hold. ref makes one, new each time it is called, and at reads through it, 'none of a
+    // nil: at ∘ ref = 'some. No call here writes through a Ref, so at is pure; two are the same by Go's `==` where they are one memory, not where their values are equal.
+    pub set Ref(T) = host "*${T}"
+    pub fn ref(T ⊆ Any) { fn(v ∈ T) (Ref(T)) { host expr "new(${v})" } }
+    pub fn at(T ⊆ Any) { fn(p ∈ Ref(T)) (Option(T)) pure { host expr "func(p *${T}) (v ${T}, ok bool) { if p != nil { v, ok = *p, true }; return }(${p})" comma_ok } }
     // A TYPE ASSERTION x.(T) IS THE RETRACTION OF AN INCLUSION. Where T ⊆ I (an `axiom`, Go's implements), the inclusion
     // ι : T → I has the partial inverse r : I ⇀ T, r(x) = 'some(t) iff x = ι(t), so r ∘ ι = 'some. Go's comma-ok is r, its
     // false the 'none (ADR 0063: a function from sets, its instance named at the call, as errors.AsType). The argument is

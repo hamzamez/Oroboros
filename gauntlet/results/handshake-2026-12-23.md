@@ -23,8 +23,7 @@ out[p] := b[at + 3 * p]        // refused: "an index is [0, 9223372049739677692]
 ```
 
 with `at <= len(b)` and `at + 3 * p < len(b)` both proven. What decides the index's representation is its interval, and its interval is the sum of two; that the prover showed the sum below `len(b)`, and so inside the word, is not
-read. By the algebra it is one fact: b's domain is `[0, len(b))`, a part of the word, and an index proven in it is in it. It holds *where the index is asked*, and the sum may be made before the guard that proves it, so the fact is the sum's only where every
-path from the sum reaches the index. Topng walks `q` by 3 and is accepted as it is; the finding joins [not-built](../../docs/decisions/not-built.md).
+read. Mended the same day ([indexword](indexword-2026-12-23.md)).
 
 ## Paid and bought
 

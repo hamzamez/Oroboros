@@ -226,6 +226,9 @@ func (w *words) choose() {
 	w.any = len(w.at) > 0 || w.retyped > 0 || w.keep
 }
 
+// PlantIndexByInterval asks an index's interval to be inside the signed word, though its obligation says it is (TestAnIndexIsAWordByItsObligation).
+var PlantIndexByInterval bool
+
 // fresh is a new value of the given type.
 func (w *words) fresh(ty string) V {
 	w.rewrote++
@@ -651,7 +654,9 @@ func (w *words) stmt(s *Stmt) {
 		}
 		w.stmts = append(w.stmts, *s)
 	case s.Op == OIndex || s.Op == OSet:
-		s.Args[1] = w.conv(s.Args[1], rowS, true, "an index")
+		// AN INDEX IS IN THE WORD BY ITS OBLIGATION: it is proven in [0, len(t)) where it is asked, or the program was refused, and a length is a word. So the conversion is the identity there,
+		// whatever the interval of the sum it is: b[at + 3·p] with at <= len(b) was refused as "held in the UNSIGNED word" (indexword-2026-12-23). PlantIndexByInterval.
+		s.Args[1] = w.conv(s.Args[1], rowS, PlantIndexByInterval, "an index")
 		if s.Op == OSet {
 			// A TABLE'S ELEMENTS ARE ρ OF ITS ELEMENT SET (ADR 0083 item 5,
 			// Theorem D′): a set inside U and outside S is held in U, the same

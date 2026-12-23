@@ -138,8 +138,8 @@ list of functions:
 | Win32 | 91.2% | 35.4%, and 30.4% callable *and* linkable; up to 46.2% as structs are declared ([hostpin](gauntlet/results/hostpin-2026-12-01.md)) |
 
 "Declarable" is not "supported". A Go package is supported when every function a program needs is
-declared by hand, with its preconditions, and checked against the package's source: 7,381 of the
-9,134 names in 161 packages so far ([stdmerge](gauntlet/results/stdmerge-2026-12-22.md)). On Windows,
+declared by hand, with its preconditions, and checked against the package's source: 8,976 of the
+9,429 names in 169 packages so far ([golib2](gauntlet/results/golib2-2026-12-23.md)). On Windows,
 126 declarations in 19 header modules are written as Microsoft's headers write them and checked
 against the SDK's prototypes.
 

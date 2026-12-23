@@ -9,7 +9,7 @@
 // so what may hold a space, a newline or a `%` is written %XX: e is injective and u ∘ e = id (net/url), and the answer to `get e(k)` is
 // `200 e(T(k))`. A connection is a stream of requests, answered in order.
 //
-// ONE CONNECTION AT A TIME, the others waiting in the listener's queue: the language has no concurrency yet. So a client that says nothing
+// ONE CONNECTION AT A TIME, the others waiting in the listener's queue: the table is this program's alone, never two requests' at once. So a client that says nothing
 // would hold the rest: each request has `patience` to arrive, and the connection is closed when it does not.
 use go
 use go/os as gos

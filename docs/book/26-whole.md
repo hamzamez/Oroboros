@@ -411,7 +411,7 @@ Chapter 14. The loop runs while `i <= len(src)`, and at `i == len(src)` there is
 ```
 oro: main: price's parameter places is in 0..2, which is not proven here
   known: 0 <= i, i <= 65535, 0 <= sum, sum <= 999999999999
-  false at: i = 1, sum = 0
+  false at: i = 3, sum = 0
 ```
 
 Chapter 7: a parameter's set is an obligation at the call. Without the guard, `places` can

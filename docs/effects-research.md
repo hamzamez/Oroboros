@@ -62,7 +62,7 @@ Write R, W and o of an effect. The first three are the structural rules of effec
 | question | condition |
 |---|---|
 | may it be dropped, unread? | W = ∅ and o = ∅ |
-| may two become one? | W = ∅, and nothing between them writes what it reads |
+| may two become one? | W = ∅, nothing between them writes what it reads, and nothing new is made |
 | may two be exchanged? | W₁ ∩ (R₂ ∪ W₂) = ∅ and W₂ ∩ R₁ = ∅ (Bernstein 1966); and where one may not come back, the other writes nothing seen outside and always comes back |
 | is a fact after it reached? | o = ∅ |
 | is it a function of the logic? | W = ∅, o = ∅, R within its arguments |

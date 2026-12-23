@@ -55,11 +55,24 @@ func (p *Program) whole(name string) bool {
 	return p.wholes[name]
 }
 
+// PlantProofInTheProgram has a definition's proof mark the program's places static (TestAProofLeavesNothingInTheProgram).
+var PlantProofInTheProgram bool
+
 // proveWhole proves a definition's body's claims with its own.
 func (p *Program) proveWhole(name string) bool {
+	// THE PROOF LEAVES NOTHING IN THE PROGRAM. It stages the body, and staging says which places are static state and makes the functions a host keeps. Both are the program's, a place known by its number, and `main`'s
+	// first `var` has the number of the definition's: the page of the book's §23.6 printed a cell nothing reads. So the proof has registers of its own, and what gives the host a function to keep is proven where
+	// it is called
+	static, host, slots, cbs, keep := p.staticAt, p.hostAt, p.slots, p.cbs, p.keep
+	if !PlantProofInTheProgram {
+		p.staticAt, p.hostAt, p.keep = map[int]slot{}, map[int]string{}, nil
+	}
 	p.owing = true
 	f, err := p.atUnknowns(name)
 	p.owing = false
+	if !PlantProofInTheProgram {
+		p.staticAt, p.hostAt, p.slots, p.cbs, p.keep = static, host, slots, cbs, keep
+	}
 	if err == nil {
 		err = ir.ProveDefinition(p.Target, f)
 	}

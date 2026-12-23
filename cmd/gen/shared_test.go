@@ -79,6 +79,44 @@ func TestWhatDoesNotStandAloneIsItsCalls(t *testing.T) {
 	}
 }
 
+// A PROOF LEAVES NOTHING IN THE PROGRAM: a definition whose `var` a host's function keeps, called twice, has the two cells of its two calls and no third.
+func TestAProofLeavesNothingInTheProgram(t *testing.T) {
+	if !planted.Due(t) {
+		return
+	}
+	src := map[string]string{"p.oro": `use browser
+use browser/document
+use browser/EventTarget
+fn up(n ∈ 0..1000 inout) () { k = n; if k < 1000 { n := k + 1 } else { () } }
+fn button(id ∈ String) () {
+    var n := 0
+    case document.getElementById(id) { 'none -> (); 'some(e) -> EventTarget.addEventListener(e, "click", fn(v) { up(n) }) }
+}
+export fn main() { button("left"); button("right") }
+`}
+	cells := func() int {
+		out, err := surfaceGen(t, "browser", src)
+		if err != nil {
+			t.Fatal(err)
+		}
+		lines := 0
+		for _, l := range strings.Split(out, "\n") {
+			if strings.HasPrefix(l, "let ") && strings.Contains(l, "ain_slot") {
+				lines++
+			}
+		}
+		return lines
+	}
+	if n := cells(); n != 2 {
+		t.Errorf("two calls have %d cells of the program's name", n)
+	}
+	eval.PlantProofInTheProgram = true
+	defer func() { eval.PlantProofInTheProgram = false }()
+	if n := cells(); n == 2 {
+		t.Error("with the proof's places the program's, a cell is to be named by the proof, so the fault is seen")
+	}
+}
+
 // A CLAIMED BINDER'S ENDS ARE NO CODE'S where nothing is left to prove: `v ∈ 0..n - 1 = e` computes n - 1 for its fact alone.
 func TestABindersEndsAreNoCodesWhereAllIsTaken(t *testing.T) {
 	if !planted.Due(t) {

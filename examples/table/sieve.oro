@@ -16,7 +16,7 @@ fn cross(c inout, i, n) {
 }
 
 fn sieve(n) {
-    var c := array { 0 : _ ∈ 0..n-1 }
+    var c := array { false : _ ∈ 0..n-1 }
     loop i = 2 {
         go.`>=`(go.`*`(i, i), n) -> c
         c[i] -> again(go.`+`(i, 1))

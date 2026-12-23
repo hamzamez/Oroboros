@@ -12,7 +12,7 @@ import (
 func TestARangeMarkTheIntervalsLeftIsDecidedByTheFacts(t *testing.T) {
 	head := "fn w(n ∈ 0..100) (Int) { n }\n" +
 		"fn mk(x) {\n" +
-		"    var t := array { 0 : _ ∈ 0..3 }\n" +
+		"    var t := array { (0, 0) : _ ∈ 0..3 }\n" +
 		"    loop i = 0 { i >= 4 -> t; else -> { t[i] := (i + x, i); again(i + 1) } }\n" +
 		"}\n"
 	body := func(hi string) string {

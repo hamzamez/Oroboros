@@ -208,6 +208,9 @@ copies t once, or not at all where nothing else holds it.
 `array { 0 : _ ∈ 0..n-1 }` as a buffer is the host's zeroed memory, with no loop to fill it, and every element never written is 0. It is the language's guarantee
 (`gauntlet/differential/cases/build-zero.oro`).
 
+`0` says the table is of numbers, and which of their sets is what is stored in it. A table of another set is made of a value of that set: `false`, `""`,
+`(0, 0)`. A text stored in a table made of `0` is refused, since what was never written would read as `""` where the program says 0.
+
 A table has the length it was made with. Where the size is not known, count first and then write, or make the buffer as long as it could be and give its segment:
 
 ```oro

@@ -120,7 +120,7 @@ fn slen(sp, w) {
 }
 
 fn spans(src, nw) {
-    var sp := array { 0 : _ ∈ 0..nw-1 }
+    var sp := array { (0, 0) : _ ∈ 0..nw-1 }
     loop i = 0, w = 0 {
         i >= len(src) -> sp
         w >= nw -> sp
@@ -219,7 +219,7 @@ fn dword(sp, dt, d) { dt[d][0] }
 fn dcount(dt, d) { dt[d][1] }
 
 fn dists(src, sp, ord, nw, nd) {
-    var dt := array { 0 : _ ∈ 0..nd-1 }
+    var dt := array { (0, 0) : _ ∈ 0..nd-1 }
     loop k = 0, d = 0 {
         k >= nw -> dt
         // NO GROUPS, NO TABLE. `nd` is at least one whenever a word exists, and that

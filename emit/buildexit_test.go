@@ -15,7 +15,7 @@ func TestABuildCarriesTheElementItsStoresSolved(t *testing.T) {
 use go/strings
 export fn f(n ∈ 1..10) (String) {
     cs = {
-        var b := array { 0 : _ ∈ 0..n-1 }
+        var b := array { "" : _ ∈ 0..n-1 }
         loop i = 0 { i >= n -> b; else -> { b[i] := "x"; again(i + 1) } }
     }
     if strings.Compare(cs[0], cs[0]) == 0 { cs[0] ++ "!" } else { "" }

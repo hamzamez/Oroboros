@@ -276,7 +276,7 @@ constraint was a read the function returns kept the element `any`:
 `(let src (local s (table (+ n 1) 0) s) (src n))` failed W9 on Go and Java at every declared result.
 
 **A zero-filled element that nothing fixes is the integer.** `(table n 0)` is `build`'s zero-filled
-buffer with no fill loop (local.md §1), and it names the zero of every sort. When no store writes the
+buffer with no fill loop (local.md §1), and it names the zero of every set of numbers (tables.md §14.3). When no store writes the
 buffer and no demand reaches a read of it, no element is observed at any sort, so every choice gives
 the same observations, and the one chosen is the sort the literal names. This is defaulting an
 unconstrained type variable (the Haskell Report, §4.3.4), and the rule `settleZeros` already applies to

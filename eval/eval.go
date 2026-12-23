@@ -1532,6 +1532,17 @@ var PlantBinderSetUnbound bool
 
 func (e *ev) the(t The, en *env) Val {
 	v := e.eval(t.X, en)
+	if l, ok := t.Set.(Lit); ok && l.T.Kind == core.KStr && l.T.Str == core.ZerosSet {
+		if w, ok := e.read(v).(tab); ok && e.logic == nil {
+			if _, ok := w.shape.(dyn); !ok && !ir.PlantZerosOfAnyKind {
+				e.refuse("this table is made of 0, a number, and its elements are %s: make it of a value of that set", severalSaid(w.shape))
+			}
+			if d, ok := w.cols[0].(dyn); ok {
+				e.b.OwesNumbers(d.v, e.line)
+			}
+		}
+		return v
+	}
 	if l, ok := t.Set.(Lit); ok && l.T.Kind == core.KStr {
 		// A SET'S NAME DENOTES A SET (ADR 0073), a binder's as a header's: `x ∈ Nosuch = e` compiled, its claim read by nobody
 		// (specj-2026-12-12). PlantBinderSetUnbound.
@@ -1552,6 +1563,14 @@ func (e *ev) the(t The, en *env) Val {
 		return e.in(v, ty, core.ClaimDef, "the value")
 	}
 	return v
+}
+
+// severalSaid is a table's element of several values, as a message says it.
+func severalSaid(shape Val) string {
+	if t, ok := shape.(tup); ok {
+		return fmt.Sprintf("of %d values, a tuple or a variant", len(t.vs))
+	}
+	return kind(shape)
 }
 
 // givenSet is a static set's spelling, or what the value is where it is none.

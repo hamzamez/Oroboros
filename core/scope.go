@@ -77,6 +77,9 @@ func zeroSort(f *Term) (string, bool) {
 	return "", false
 }
 
+// ZerosSet is what a buffer made of `0` is claimed to be, a table of numbers.
+const ZerosSet = "buffer #numbers"
+
 // localBinder is D of one binder of a `local` around its body.
 func localBinder(x string, e, body *Term) *Term {
 	head := func(t *Term, name string) bool {
@@ -90,12 +93,11 @@ func localBinder(x string, e, body *Term) *Term {
 		n, f := e.Kids[1], e.Kids[2]
 		// THE ZERO OF A TYPE is what a fresh buffer holds (tables.md §14.3), so
 		// a table of it is build's own zero-filled form, with no fill loop.
-		// `0` names the zero of every numeric and boolean element, as build's
-		// buffers always took it, and leaves the element to the stores; `false`
-		// and `0.0` name the zero of one sort, and that claim stays checked by
+		// `0` is the zero of every set of numbers, and leaves which to the stores;
+		// `false` and `0.0` name the zero of one sort. Each is a claim, checked by
 		// ascribing the buffer. -0.0 is not a fresh buffer's zero.
 		if f.Kind == KInt && f.Int == 0 {
-			return App(Name("build"), n, Fn([]string{x}, body)) // zero-filled: build's own form
+			return App(Name("build"), n, Fn([]string{x}, rebind(App(Name(AscribeName), Str(ZerosSet), Name(x)))))
 		}
 		if elem, ok := zeroSort(f); ok {
 			return App(Name("build"), n, Fn([]string{x}, rebind(App(Name(AscribeName), Str("buffer "+elem), Name(x)))))

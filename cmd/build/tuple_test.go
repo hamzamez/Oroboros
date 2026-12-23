@@ -27,7 +27,7 @@ func TestATuplePatternOnAnElementIsItsProjections(t *testing.T) {
 		"}\n" +
 		"\n" +
 		"export fn main() {\n" +
-		"    var p := array { 0 : _ ∈ 0..3 }\n" +
+		"    var p := array { (0, 0) : _ ∈ 0..3 }\n" +
 		"    loop k = 0 {\n" +
 		"        k >= 4 -> io.print_int(width(p))\n" +
 		"        else -> { p[k] := (k, k + 1); again(k + 1) }\n" +

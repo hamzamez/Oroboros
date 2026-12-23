@@ -42,7 +42,7 @@ func TestATableNothingStoresIsTyped(t *testing.T) {
 		// At int the default agrees, so only both faults together lose it.
 		{"Int", "src[n]", "int", []*bool{&plantResultDemandFault, &plantZeroFillFault}},
 		{"F64", "src[n]", "f64", []*bool{&plantResultDemandFault}},
-		{"Bool", "src[n]", "bool", []*bool{&plantResultDemandFault}},
+		// at Bool it is refused, 0 being no truth value (TestATableOfZerosIsOfNumbers)
 		// nothing reads an element: the zero fill's sort, the integer
 		{"Int", "len(src)", "int", []*bool{&plantZeroFillFault}},
 	}

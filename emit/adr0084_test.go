@@ -70,7 +70,7 @@ func TestASegmentIsItsTableRestricted(t *testing.T) {
 	refuses(t, "a read past the segment's end, inside its table",
 		"fn rd(s ∈ Array(0..255)) (Int) { s[4] }\n"+
 			"export fn g() (Int) { b = array { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12 }; rd(b[2:6]) }",
-		"a segment[4] is an indexing, and its index is outside it")
+		"s[4] is an indexing, and its index is outside it")
 	refuses(t, "a segment whose ends cross",
 		"fn rd(s ∈ Array(0..255)) (Int) { len(s) }\n"+
 			"export fn g() (Int) { b = array { 1, 2, 3, 4, 5, 6 }; rd(b[4:2]) }",

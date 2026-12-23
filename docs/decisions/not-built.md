@@ -493,3 +493,10 @@ refused there, an integer past its word for which no form is found. Step 4 of [d
 
 **From joining Go's library** ([stdmerge](../../gauntlet/results/stdmerge-2026-12-22.md), 2026-12-22): the walls by cause, a function the host keeps first (the plan's item 2, [kept-research](../kept-research.md)), and the bugs left; a result named as a parameter is, `(r ∈ A) (r ∈ B)`, should be refused where it is declared; an argument kept by the answer alone (`doc.NewFromFiles`), a type
 whose objects never change (`image.Rectangle`, a compiled `Regexp`) and an accessor giving one object each time (`flag.CommandLine`) have no sentence: **hamza**; an object is its function's own or not for the whole of it, so one given away on the last line is anyone's from the first: **trigger**.
+
+**From the second round of Go's library** (2026-12-23: golib-math, golib-data, golib-hosted, golib-system): the walls by cause, the widest first. **A function given to a host answers one
+value**, where Go's usual form is `(T, error)`: xml's CharsetReader, zip's compressors, MarshalFunc, a program's SplitFunc, Transport's dials, tls.Config's callbacks, RegisterFormat, template
+functions that fail. **Methods the host calls on the program's own value** (flag.Var, slog.Handler, a driver, fmt.State, ast.Walk). **An object nobody writes again has no sentence that it may be shared**
+(`url.URL`). `reflect.Type` and `reflect.Value`; a cell or a channel the host keeps; a program's record as a Go struct; a static set inside a function's own set (MarshalToFunc(T)). **Owed of the compiler**: a
+part of a table given to a host's variadic, `f(b[1:]...)`, is copied where the element's set is the host's own already, and its length, `len(b) - 1` under `len(a) > 1`, is refused as below 0 though b was made of len(a);
+a definition lent a shared `var` cannot give the host a function that touches it (refused in words since 2026-12-23: the registration stands in main).

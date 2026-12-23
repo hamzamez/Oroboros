@@ -2,6 +2,7 @@ package core
 
 import (
 	"fmt"
+	"strings"
 	"sync"
 )
 
@@ -62,7 +63,7 @@ func markModule(t *Term, path string) {
 	walk(t)
 }
 
-// Where says a term's line, and its module where the module is not in's: in is the qualified name the refusal opens with.
+// Where says a term's line, and its module where the module is not in's: in is what the refusal opens with, a qualified name as it is or as the reader is shown it (`in `os/host`.Args`).
 func Where(line int32, in string) string {
 	n, at := line>>lineBits, line&(1<<lineBits-1)
 	if n == 0 {
@@ -77,7 +78,7 @@ func Where(line int32, in string) string {
 	if path == "" {
 		return fmt.Sprintf("line %d", at) // another process's number
 	}
-	if len(in) > len(path) && in[:len(path)] == path && in[len(path)] == '.' {
+	if in = strings.TrimPrefix(in, "in "); strings.HasPrefix(in, path+".") || strings.HasPrefix(in, "`"+path+"`.") {
 		return fmt.Sprintf("line %d", at)
 	}
 	return fmt.Sprintf("line %d of module %s", at, path)

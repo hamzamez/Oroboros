@@ -259,7 +259,7 @@ duplicates, passing over half the pairs, and proves that it misses none ([nearbi
 
 Next:
 
-1. A large program's compile ([modular-research](docs/modular-research.md)): a function is proven once, and a proof is kept from one compile to the next ([verdict](gauntlet/results/verdict-2026-12-23.md)); left, a large program from outside, measured.
+1. A large program's compile ([modular-research](docs/modular-research.md)): a function is proven once, and a proof is kept from one compile to the next ([verdict](gauntlet/results/verdict-2026-12-23.md)); a program of 2,709 lines from outside compiles in 700 MB where it took 2 GB ([ownkit](gauntlet/results/ownkit-2026-12-23.md)); left, its time, 24 s.
 2. A function the host keeps after the call: a web server that counts its visits is built ([sharedcell](gauntlet/results/sharedcell-2026-12-23.md)), and `oro check` says where the order of the calls can change what a program answers ([orderreport](gauntlet/results/orderreport-2026-12-23.md)); then concurrency.
 3. The slow tests that are left.
 

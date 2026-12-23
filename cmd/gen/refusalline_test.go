@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"github.com/hamzamez/oroboros/core"
+	"github.com/hamzamez/oroboros/planted"
 	"github.com/hamzamez/oroboros/eval"
 )
 
@@ -59,6 +60,9 @@ func TestAnInlinedRefusalNamesItsModule(t *testing.T) {
 	}
 	if msg := refused(); !strings.Contains(msg, "main, line 8 of module m: ") {
 		t.Fatalf("a refusal inlined from m: want line 8 of module m, got %s", msg)
+	}
+	if !planted.Due(t) {
+		return
 	}
 	core.PlantLineModuleUnmarked = true
 	defer func() { core.PlantLineModuleUnmarked = false }()

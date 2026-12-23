@@ -201,3 +201,36 @@ What is left: **`start`, `send`, `receive`**, an address, `via`, a reply used on
 (`hits`) is of this layer too. A process of the language's never needs them, and its lowering on Go may use them.
 
 **What would prove this wrong**: an inbox whose growth cannot be told from a program's need, so that `may grow` is said of every server; a `'busy` answered too late because the one who answers is the one overrun, when the refusal has to be the queue's; a program slower for a scheduler of ours than for goroutines.
+
+## 13. Messages that may not arrive, and what is bought and paid
+
+*2026-12-23, after hamza: parts crash and the others go on, a message is not guaranteed to arrive, as in the world; and what does it cost, and what is the best that can be had. A proposal.*
+
+**The rule.** *A process may die at any step, for a reason the program did not write, and what it held is lost with it: its state and the messages that waited.* A message is lost in no other way. Armstrong's thesis promises less, that any may be lost; but then a pipeline that sums a file has no answer to be proven, and inside one program nothing loses a message but a death. Across machines his is the rule.
+
+**It answers §12's overload.** A process that has outgrown its share of the memory dies by that rule, as by any other fault. Its supervisor starts it again, empty, and who waited is told. So no size is in the meaning and `'busy` is not needed for safety: it is a courtesy. §12's second line of doubt goes. Two things follow:
+1. **The share is what contains the fault.** With no limit for each process the memory of all is what runs out, and every process dies: it is what happened to Discord, on Erlang. The limit is the machine's, set where the program is run, and no word of the program. On Go it can count the messages that wait and not all that a process allocates, and running out of memory there ends the program whatever is caught.
+2. **"A restart keeps the messages that wait" (§1 item 2) cannot be a promise.** Kept after an overload, they overload it again; §7 named this as what would prove it wrong. The rule allows keeping them and does not require it: kept where one message caused the crash, dropped where their number did.
+
+**What is proven still holds.** A safety claim is of every run, and a run in which a process died is one, so the claim holds at every start and after every message. What a death takes away is that an answer comes. `call` therefore dies with the process it asked, unless the program asks to be told; inside one program a death is known, so there is no guessing by a clock. **One thing is the program's**: a request sent again may be
+done twice, if the first was done and only its answer lost. An identity in the message, or a request that may be repeated, as in the world.
+
+**Bought**: a failure stays where it is; each process is proven alone; no races on memory; a run that can be replayed.
+
+**Paid**, against a loop or a lock written by hand:
+
+| | cost | known? |
+|---|---|---|
+| a message between processes of one thread | 2 to 13 ns, a write and a push | measured, steps that do nothing (conc-ring) |
+| a question to a process that only answers | a lock, 14 ns on Go; on one thread a call | measured; the call is derived |
+| an idle process | 76 to 152 bytes | measured |
+| a message to another processor | the cache line's journey | **not measured** |
+| catching a crash | once for each turn of the scheduler, not each message | not measured |
+| the state at a crash | nothing: it is dropped, so there is nothing to undo | derived |
+| counting a process's memory | an addition at each allocation or message | not measured |
+| a long step on a scheduler of ours | the others wait, or a count at each back edge | not measured (M6) |
+
+**The best there is.** Between two processes, each the other's only partner, whose rates are known, the order of steps cannot be seen (Kahn 1974; Lee and Messerschmitt 1987), so the two may be one loop and the message a variable: nothing at all. So the bound is the loop, the lock or the event loop that a good programmer writes, and each has a theorem that takes a process there. What no compiler takes away is that one process is one at a time: a hot one is split
+by the program, by key.
+
+**To measure first**, on a quiet machine, by hand, before any pass: a message between two threads, alone and sent in batches; the crash's catch; a count at the back edge; and a server whose every step does real work, against the same in Go with goroutines and in Erlang.

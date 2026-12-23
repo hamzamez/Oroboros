@@ -1,8 +1,12 @@
 package gen
 
 import (
+	"fmt"
+	"math/rand"
+	"os"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/hamzamez/oroboros/eval"
 	"github.com/hamzamez/oroboros/ir"
@@ -109,5 +113,67 @@ func TestAMapsValuesAreNotAssumedOfACall(t *testing.T) {
 	defer func() { eval.PlantMapValuesAssumed = false }()
 	if _, err := surfaceGen(t, "go", prog("()", "9", "500")); err != nil {
 		t.Errorf("with a map's values assumed of every call, 500 is to pass the body's claim, got %v", err)
+	}
+}
+
+// lin is a·x + b·y + c.
+type lin struct{ a, b, c int }
+
+func (l lin) at(x, y int) int { return l.a*x + l.b*y + l.c }
+func (l lin) say(x, y string) string {
+	return fmt.Sprintf("%d * %s + %d * %s + %d", l.a, x, l.b, y, l.c)
+}
+
+// RANDOM HELPERS WITHOUT SETS, AND THE TRUTH BY RUNNING EVERY INPUT: an inner one that asserts, an outer that asserts and calls it twice, an entry that calls both, each argument a linear form of its caller's. A
+// program with a false assertion on some input is refused, whatever was taken at a hull; and some are taken, or this asks nothing.
+func TestNoRandomHelpersFalseClaimIsTaken(t *testing.T) {
+	seed := time.Now().UnixNano()
+	if v := os.Getenv("ORO_SEED"); v != "" {
+		fmt.Sscan(v, &seed)
+	}
+	r := rand.New(rand.NewSource(seed))
+	draw := func(w int) lin { return lin{r.Intn(2*w+1) - w, r.Intn(2*w+1) - w, r.Intn(9) - 4} }
+	taken, falseOnes, accepted := 0, 0, 0
+	for k := range planted.Sample(100) {
+		var inner, outer lin  // what each asserts is at most its bound
+		var in, out [2][2]lin // the arguments of the two calls of each
+		inner, outer = draw(2), draw(2)
+		for i := range in {
+			in[i], out[i] = [2]lin{draw(1), draw(1)}, [2]lin{draw(1), draw(1)}
+		}
+		hi, ho := -1<<30, -1<<30
+		for n := range 5 {
+			for m := range 5 {
+				for _, o := range out {
+					x, y := o[0].at(n, m), o[1].at(n, m)
+					ho = max(ho, outer.at(x, y))
+					for _, i := range in {
+						hi = max(hi, inner.at(i[0].at(x, y), i[1].at(x, y)))
+					}
+				}
+			}
+		}
+		bi, bo := hi+r.Intn(12)-1, ho+r.Intn(12)-1 // one time in twelve one short of the truth
+		src := fmt.Sprintf("fn inner(x, y) { assert %s <= %d; x - y }\nfn outer(x, y) { assert %s <= %d; inner(%s, %s) + inner(%s, %s) }\n"+
+			"export fn f(n ∈ 0..4, m ∈ 0..4) (Int) { outer(%s, %s) + outer(%s, %s) }\n", inner.say("x", "y"), bi, outer.say("x", "y"), bo,
+			in[0][0].say("x", "y"), in[0][1].say("x", "y"), in[1][0].say("x", "y"), in[1][1].say("x", "y"),
+			out[0][0].say("n", "m"), out[0][1].say("n", "m"), out[1][0].say("n", "m"), out[1][1].say("n", "m"))
+		was := ir.CopiesTaken
+		_, err := surfaceGen(t, "go", map[string]string{"p.oro": src})
+		if err == nil {
+			accepted++
+			if ir.CopiesTaken > was {
+				taken++
+			}
+		}
+		if bi < hi || bo < ho {
+			if falseOnes++; err == nil {
+				t.Fatalf("seed %d, case %d: accepted, and an assertion of it is false (inner reaches %d, outer %d):\n%s", seed, k, hi, ho, src)
+			}
+		}
+	}
+	t.Logf("seed %d: %d accepted, %d of them with a claim taken at a hull, %d false", seed, accepted, taken, falseOnes)
+	if taken == 0 || falseOnes == 0 {
+		t.Errorf("seed %d: %d taken and %d false, so nothing is asked here", seed, taken, falseOnes)
 	}
 }

@@ -1,6 +1,7 @@
 package ir
 
 import (
+	"github.com/hamzamez/oroboros/tally"
 	"math"
 	"math/big"
 	"sort"
@@ -717,7 +718,7 @@ func (a *intervals) guardThresholds(s *Stmt) []ep {
 }
 
 // EndsAsked counts the proofs that a loop ends, for a test.
-var EndsAsked int
+var EndsAsked tally.N
 
 // PlantHaltsAskedAgain proves a loop's end at every analysis, as before (TestAnAnalysisForTheFactsProvesNoEnd).
 var PlantHaltsAskedAgain bool
@@ -2259,7 +2260,7 @@ func (a *intervals) loop(s *Stmt) {
 	// passes made of it, and one that is not was asked of as much. One compile of a grammar analysed its parser eight times, and more than half of each was this proof, which
 	// fails (pegplace-2026-12-19). PlantHaltsAskedAgain.
 	if a.halting || !s.HaltsAsked || PlantHaltsAskedAgain {
-		EndsAsked++
+		EndsAsked.Inc()
 		a.halts[s] = a.terminates(s, cur, lc)
 	} else {
 		a.halts[s] = s.Halts

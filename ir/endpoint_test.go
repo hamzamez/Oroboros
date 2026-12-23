@@ -36,6 +36,7 @@ func endpointValues() []*big.Int {
 func inE(v *big.Int) bool { return v.CmpAbs(bigSat) < 0 }
 
 func TestTheEndIsTheIntegers(t *testing.T) {
+	t.Parallel()
 	var ins []*big.Int
 	for _, v := range endpointValues() {
 		if inE(v) {

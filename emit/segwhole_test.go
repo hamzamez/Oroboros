@@ -9,6 +9,7 @@ import (
 
 // NO CLAIM OF A CALL ON A SEGMENT SPEAKS OF THE WHOLE BUFFER, but by its length: of every variant derived on three targets. THE PLANTED FAULT leaves the claims as they were.
 func TestAClaimOfAWholeTableIsNotItsSegments(t *testing.T) {
+	planted.Beside(t)
 	whole := func() (out []string, seen int) {
 		for _, name := range []string{"go", "browser", "windows"} {
 			tg, err := LoadTargetLayers(name, []string{"../targets"}, []string{"../lib"})

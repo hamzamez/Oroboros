@@ -73,6 +73,7 @@ func TestTheUnitIsNoInteger(t *testing.T) {
 // units (state.md §3). THE PLANTED FAULT lets both take a String: len(s)
 // compiles, to three answers.
 func TestAStringIsNoTable(t *testing.T) {
+	t.Parallel()
 	const length = "export fn n(s ∈ String) (Int) { len(s) }\n"
 	const index = "export fn n(s ∈ String) (Int) { s[0] }\n"
 	const bytes = "export fn n(b ∈ Array(0..255)) (Int) { len(b) }\n"
@@ -92,6 +93,7 @@ func TestAStringIsNoTable(t *testing.T) {
 // are refused as a host's are. THE PLANTED FAULT reads a call of a definition as
 // relevant only when the definition is a constructor.
 func TestADefinitionsRelevantResultIsNotDropped(t *testing.T) {
+	t.Parallel()
 	const head = "use result\n\nfn half(n ∈ 0..1000000) (result.Result(Int, Int)) {\n" +
 		"    if n % 2 == 0 { result.'ok(n / 2) } else { result.'err(n) }\n}\n\n"
 	dropped := head + "export fn quarter(n ∈ 0..1000000) (Int) {\n    half(n)\n    0\n}\n"

@@ -21,6 +21,7 @@ import (
 // (jsonfmt-2026-09-07), one day after the construct shipped. Staged by the
 // compiler that ships (decideSrc), the file read by the library's `os.ReadFile`.
 func TestBoundedByDefaultReachesIntoAContinuation(t *testing.T) {
+	t.Parallel()
 	tg, err := emit.LoadTargetLayers("go", []string{"../targets"}, []string{"../lib"})
 	if err != nil {
 		t.Fatal(err)

@@ -19,6 +19,7 @@ import (
 // operator of the outer application is itself an application — so the redex is
 // stuck and the shape arrives at the backend, which emits the host's own form.
 func TestAPrimMayGiveBackSeveralResults(t *testing.T) {
+	t.Parallel()
 	tg, err := LoadTarget("../targets/go")
 	if err != nil {
 		t.Fatal(err)

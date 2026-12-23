@@ -132,6 +132,7 @@ func printerForms() map[string]string {
 // printer does not write, a signed division at i128, leaves __divti3 on x86-64,
 // which no target declares.
 func TestEveryGeneratorIsClosedByItsTriplesRuntime(t *testing.T) {
+	t.Parallel()
 	for _, target := range []string{"windows", "windows32", "windows-v3"} {
 		tg, err := emit.LoadTargetLayers(target, []string{"../../targets"}, []string{"../../lib"})
 		if err != nil {

@@ -101,6 +101,8 @@ run from scratch, runs with `-count=1`.
 
 **A run from scratch that fails is continued** ([resume](../results/resume-2026-12-23.md)): the same command within a day takes what passed in it under its key and runs the rest, the heavy tests and the planted faults with them; when the last passes, that is a run from scratch, as old as its first part. What it did not reach has no verdict, and nothing older stands in for it. A plain run in between ends that, since a plain run takes from the memos inside the steps. A test of `cmd/gen`, `cmd/build`, `cmd/oro`, `ir`, `presburger` or `library` is keyed on its own code and what that calls, not on its neighbours' (`testimage.go`). A failing test is named when it fails, while the rest runs on.
 
+**Tests that set nothing of their process run six at once in one** ([sideby](../results/sideby-2026-12-23.md); `besideWide`, `cmd/check/groups.go`), since the memory, and not the processors, is what holds the run. A test says `t.Parallel()`, or `planted.Beside(t)` where its faults stand behind `planted.Due(t)`; `TestATestBesideOthersSetsNothing` refuses a mark on one that sets a variable, the environment or a fault, or reads one of the process's counts, and says which. Such a test runs alone.
+
 **Temporary files go where the real-time scan does not look**: a test builds fresh executables in
 its temporary directory, and a fresh executable's first run took 435–502 ms where the scan looks and
 71–114 in an excluded folder. A test's temporary directory must stay outside the repository, since

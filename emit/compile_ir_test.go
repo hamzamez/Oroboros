@@ -5,8 +5,6 @@ import (
 	"os/exec"
 	"path/filepath"
 	"testing"
-
-	"github.com/hamzamez/oroboros/emit"
 )
 
 // goBuilds compiles printed Go functions as a package with Go's own compiler,
@@ -19,7 +17,7 @@ func goBuilds(t *testing.T, funcs map[string]string) {
 		t.Skip("go is not on the path")
 	}
 	dir := t.TempDir()
-	src := emit.File("gen", funcs)
+	src := lastOn.Printed().File("gen", funcs)
 	if err := os.WriteFile(filepath.Join(dir, "gen.go"), []byte(src), 0o644); err != nil {
 		t.Fatal(err)
 	}

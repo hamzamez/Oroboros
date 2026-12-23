@@ -11,6 +11,7 @@ import (
 // A FAILURE SAID TO BE IN ITS SET IS STILL OWED (relevance-2026-12-22). That a value of a relevant variant is used on every path was kept by where the value stood in memory, and a header that says the set of its payload,
 // `Result(0..9, 0..9)`, made it again: the failure of a function so declared could be dropped, and nothing was said, where `Result(Int, Int)` was refused.
 func TestAFailureInItsSetIsStillOwed(t *testing.T) {
+	planted.Beside(t)
 	const owed = "is a value of a relevant type"
 	of := func(set, body string) string {
 		return "use result\nfn half(n ∈ 0..9) (result.Result(" + set + ")) { if n % 2 == 0 { result.'ok(n / 2) } else { result.'err(n) } }\n" +

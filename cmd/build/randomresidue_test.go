@@ -219,6 +219,7 @@ func TestRandomResiduesAnswer(t *testing.T) {
 
 // The residues of an integer of any size, on both targets: one of 2^64 lost its top bit on windows since fusion met the numerals (ir/big.go; the fault is planted in cmd/gen's TestTheResidueOfAnIntegerHeldExactly).
 func TestTheResiduesOfAnIntegerOfAnySize(t *testing.T) {
+	t.Parallel()
 	const src = `use io
 export fn main() () {
     loop q = 0 {

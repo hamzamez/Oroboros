@@ -20,6 +20,7 @@ import (
 // loaded silently and been dropped at every call, a claim no program got and no one saw (`holds`' drop is silent). The pinned
 // are read by the IR, not the logic, each with its reason; a pin no longer refused is stale.
 func TestEveryDeclarationsClaimIsAFormula(t *testing.T) {
+	t.Parallel()
 	pinned := map[string]string{
 		"llvm.sdiv-natk": "a realization's condition, point(b) && !pow2(b), decided by ir/realize from the facts (ADR 0088, 0138)",
 		"llvm.srem-natk": "a realization's condition, point(b) && !pow2(b), decided by ir/realize from the facts (ADR 0088, 0138)",
@@ -61,7 +62,6 @@ func declarationClaims(t *testing.T, target string, layers []string) map[string]
 	t.Helper()
 	// the libraries a promise speaks of (sort.Ints' count, OnesCount64's weight), which a program that uses neither does not load, and then has no claim to read
 	const uses = "use sort\nuse hamming\n"
-	emit.ResetImports()
 	tg, err := emit.LoadTargetLayers(target, layers, []string{filepath.Join("..", "lib")})
 	if err != nil {
 		t.Fatal(target, err)

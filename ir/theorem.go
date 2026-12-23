@@ -25,10 +25,10 @@ func Theorem(tg *emit.Target, name, text string, prove func() bool) bool {
 	key, ok := instanceCacheKey(tg, "theorem", name, text)
 	if ok {
 		if b, ok := readCached(key); ok && string(b) == "proven" {
-			CacheStats.Hits++
+			CacheStats.Hits.Inc()
 			return true
 		}
-		CacheStats.Misses++
+		CacheStats.Misses.Inc()
 	}
 	if !prove() {
 		return false

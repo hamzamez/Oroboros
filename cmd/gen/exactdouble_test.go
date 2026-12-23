@@ -14,6 +14,7 @@ import (
 // the old lowering, to the compiler: the evaluator's path had lost the rule and printed `v0 + 0.1` since 5(d)
 // (assessment-2026-12-06 §5 item 2). PlantDecimalAtDoubleRounded lets 0.1 stand at the double.
 func TestANumeralOutsideF64IsRefused(t *testing.T) {
+	planted.Beside(t)
 	src := func(lit string) map[string]string {
 		return map[string]string{"p.oro": "use go\nexport fn f(x ∈ F64) (F64) { go.`f+`(x, " + lit + ") }\n"}
 	}

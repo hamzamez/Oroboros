@@ -31,6 +31,7 @@ fn fill(b ∈ Array(0..255) inout, k ∈ 0..100) (Int) {
 // windows. THE PLANTED FAULT forgets it in the refinement layer: the index is
 // then refused, as roundtrip's buf[0] was before (p8-2026-11-15).
 func TestAWriteBorrowKeepsItsLength(t *testing.T) {
+	t.Parallel()
 	path := filepath.ToSlash(filepath.Join(t.TempDir(), "f.txt"))
 	if err := os.WriteFile(path, []byte("abcdefgh"), 0o644); err != nil {
 		t.Fatal(err)
@@ -123,6 +124,7 @@ func buildAndRunNoExec(t *testing.T, src, target string) (string, error) {
 // definitions reduced again at each occurrence, delta-2026-11-28; tabulated, it
 // ends, and is refused by W5, a word at an unsigned argument: owed there.)
 func TestASequenceOfKeptCallsTakesTheMaximumDepth(t *testing.T) {
+	t.Parallel()
 	path := filepath.ToSlash(filepath.Join(t.TempDir(), "rt.txt"))
 	src := `use os
 use io
@@ -216,6 +218,7 @@ export fn main() {
 // is refused. THE PLANTED FAULT leaves the kept call unmarked: span(7, 3) is
 // then accepted.
 func TestAKeptCallCarriesItsWhere(t *testing.T) {
+	t.Parallel()
 	out, err := buildAndRun(t, spanSrc("3", "7"), "windows", "")
 	if err != nil || strings.TrimSpace(out) == "" {
 		t.Fatalf("span(3, 7): %q, %v", out, err)
@@ -255,6 +258,7 @@ export fn main() {
 // table of five runs; get(t, 7) is refused. THE PLANTED FAULT lifts into the
 // body's assumptions and not into the call's mark: get(t, 7) is then accepted.
 func TestALiftedPreconditionIsDecidedAtTheCall(t *testing.T) {
+	t.Parallel()
 	out, err := buildAndRun(t, getSrc("2"), "windows", "")
 	if err != nil || strings.TrimSpace(out) == "" {
 		t.Fatalf("get(t, 2): %q, %v", out, err)
@@ -292,6 +296,7 @@ export fn main() {
 // holds, and c[9] is refused. THE PLANTED FAULT accepts every candidate
 // unchecked: the false len(r) = n then proves c[9], past the table's end.
 func TestAKeptResultCarriesItsPostcondition(t *testing.T) {
+	t.Parallel()
 	if out, err := buildAndRun(t, mkSrc("n - 1", "9"), "windows", ""); err != nil || strings.TrimSpace(out) == "" {
 		t.Fatalf("c[9] after mk(10) over 0..n - 1: %q, %v", out, err)
 	}
@@ -311,6 +316,7 @@ func TestAKeptResultCarriesItsPostcondition(t *testing.T) {
 // fault, ℤ unnarrowed at the old compiler's kept instance, retired with ir.Keep:
 // the evaluator stages each call, reducerdel-2026-12-06 §4b.)
 func TestAnUnboundedParameterIsTheWordsAtItsInstance(t *testing.T) {
+	t.Parallel()
 	const word = "use win/print\n\nexport fn main() {\n    ignore(print.print_int(len(array { 1, 2, 3 }) * 7))\n}\n"
 	if out, err := buildAndRun(t, word, "windows", ""); err != nil || strings.TrimSpace(out) != "21" {
 		t.Fatalf("print_int(21): %q, %v", out, err)
@@ -341,6 +347,7 @@ export fn main() {
 // retired with it: the evaluator stages the call on literals to its value,
 // reducerdel-2026-12-06 §4b.)
 func TestAKeptCallOnLiteralsIsItsValue(t *testing.T) {
+	t.Parallel()
 	const src = `use win/print
 
 fn width(lo, hi) (1..8) {
@@ -374,6 +381,7 @@ export fn main() {
 // it prints 37 on Go, through math/big's Int64, and on windows, through
 // K(ℕ*)'s one digit.
 func TestTheRetractionComputesTheInteger(t *testing.T) {
+	t.Parallel()
 	src := func(print string) string {
 		return print + "\n\nfn g(n ∈ 0..100) (0..100) {\n    t ∈ Nat = 2^70 + n\n    t - 2^70\n}\n\n" +
 			"export fn main() {\n    ignore(" + strings.TrimPrefix(print, "use ") + ".print_int(g(37)))\n}\n"

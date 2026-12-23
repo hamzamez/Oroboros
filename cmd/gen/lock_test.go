@@ -14,6 +14,7 @@ import (
 // WHAT ONE CALL GIVES AND ANOTHER TAKES IS GIVEN UP ONCE, ON EVERY PATH, AND NOT READ AFTER (ADR 0261 item 6, W19, ir/taken.go): GlobalLock's `ensure p ↦ _` and GlobalUnlock's `where p ↦ _`. Until it was
 // built no rule there was saw an address read after its unlock, since a value of a host's kind does not end.
 func TestALockIsGivenUpOnce(t *testing.T) {
+	planted.Beside(t)
 	const (
 		use  = "use windows/minwindef\nuse windows/winbase\n"
 		head = "export fn f(h ∈ minwindef.HGLOBAL, k ∈ minwindef.HGLOBAL, n ∈ 0..9) (Int) {\n"
@@ -93,6 +94,7 @@ func TestALockIsGivenUpOnce(t *testing.T) {
 
 // WHAT A CALL TAKES is any host's to say, and what a target may say of it is checked where the target is loaded (emit/taken.go).
 func TestWhatACallTakes(t *testing.T) {
+	planted.Beside(t)
 	probe := func(decl string) func(body string) error {
 		targets := filepath.Join(t.TempDir(), "targets")
 		if err := os.CopyFS(targets, os.DirFS("../../targets")); err != nil {
@@ -164,6 +166,7 @@ func TestWhatACallTakes(t *testing.T) {
 // A DEVICE CONTEXT IS GIVEN BACK (ADR 0261, winpairs-2026-12-22): GetDC's `ensure r ↦ _`, ReleaseDC's `where d ↦ _`. A declaration with an `Option` parameter is a definition over its raw call, and who takes a kind
 // was sought among the others, so a context never released was accepted; and the two 'none of GetDC('none) and ReleaseDC('none, d), the screen both, were two objects.
 func TestADeviceContextIsGivenBack(t *testing.T) {
+	planted.Beside(t)
 	const dots = "wingdi.GetDeviceCaps('some(d), 88)"
 	in := func(w, body string) string {
 		return "use windows/winuser\nuse windows/wingdi\nuse windows/windef\nexport fn f(w ∈ windef.HWND) (Int) {\n    case winuser.GetDC(" + w + ") { 'some(d) -> { " + body + " }; 'none -> 0 }\n}\n"

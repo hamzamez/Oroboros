@@ -19,6 +19,7 @@ import (
 // api checks a folder's package and says what it exports, against the same written in Go: a package of interfaces and structs, one of generic
 // functions, and one with two type errors, where the errors are said, the status is 1 and what was found is written still.
 func TestApiSaysWhatAPackageExports(t *testing.T) {
+	t.Parallel()
 	run := gosrc(t, "api")
 	bad := t.TempDir()
 	text := "package bad\n\nimport \"errors\"\n\ntype T[P any] struct{ V P }\n\nfunc (t *T[P]) Get() P { return t.V }\n\ntype A = T[int]\n\n" +
@@ -85,6 +86,7 @@ func apiByHand(t *testing.T, dir string) (string, string) {
 // TYPES MADE BY A PROGRAM: a struct with a tag, a named type, a signature, the sizes, 'none of an untyped constant's; a scope's Insert,
 // which answers what is there already. The answers are Go's, the same calls beside it.
 func TestTypesMadeAreGos(t *testing.T) {
+	t.Parallel()
 	src := `use go/fmt
 use go/hash/maphash
 use go/hash/maphash/Hash
@@ -156,6 +158,7 @@ export fn main() {
 // A GENERIC TYPE at its arguments: one that satisfies the constraint, one that does not, whose error is an ArgumentError with its place; a
 // hash that agrees with Identical; an expression's constant, and one that is refused.
 func TestAGenericTypeIsGos(t *testing.T) {
+	t.Parallel()
 	src := `use go/fmt
 use go/hash/maphash
 use go/hash/maphash/Hash
@@ -255,6 +258,7 @@ export fn main() {
 // has an address, in a walk's order; then a promoted field and method, the method a value lacks and its pointer has, a sequence of methods, and two
 // types written into a buffer.
 func TestInfoIsGos(t *testing.T) {
+	t.Parallel()
 	src := `use go
 use result
 use go/fmt
@@ -396,6 +400,7 @@ export fn main() {
 
 // WHERE GO PANICS the program is refused, and with the question asked first it is not.
 func TestWhereGoTypesPanicsIsRefused(t *testing.T) {
+	t.Parallel()
 	const head = "use go/fmt\nuse go/go/types\nuse go/go/types/Type\nuse go/go/types/TupleType\nuse go/go/types/Struct\nuse go/go/types/Signature\nuse go/go/types/Var\n" +
 		"export fn main() {\n    ts = types.Typ()\n    if len(ts) == 26 {\n        t = ts[2]\n        v = types.NewParam(0, 'none, \"x\", t)\n        %s\n    }\n}\n"
 	asks, want := "", ""

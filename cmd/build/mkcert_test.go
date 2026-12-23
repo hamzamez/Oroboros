@@ -20,6 +20,7 @@ import (
 // is its certificate's, and the revocation list is the root's, one number and one entry longer each time. What it says of a certificate
 // is what Go's fields say, and it refuses another name, another root's certificate, and a revoked one.
 func TestMkcertIsAnAuthorityOfOnesOwn(t *testing.T) {
+	t.Parallel()
 	if _, err := exec.LookPath("go"); err != nil {
 		t.Skip("go is not on the path")
 	}

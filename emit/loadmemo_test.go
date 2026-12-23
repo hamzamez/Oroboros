@@ -39,13 +39,13 @@ func primsShown(tg *Target) string {
 // compile from 132 to 275 ms that way, every other target unchanged.
 func TestALoadReadsEachImportOnce(t *testing.T) {
 	load := func() (*Target, int, int) {
-		lib0, imp0 := libReads, core.ImportReads
+		lib0, imp0 := libReads.Get(), core.ImportReads.Get()
 		// the load itself, not the process's memo of it (loadmemo.go), whose answer reads nothing
 		tg, err := loadTargetLayers("go", []string{"../targets"}, []string{"../lib"})
 		if err != nil {
 			t.Fatal(err)
 		}
-		return tg, libReads - lib0, core.ImportReads - imp0
+		return tg, libReads.Get() - lib0, core.ImportReads.Get() - imp0
 	}
 	tg, lib, imp := load()
 	// lib/result.oro is the one variant module the Go target's retractions

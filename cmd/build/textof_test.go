@@ -5,6 +5,7 @@ import "testing"
 // A TEXT OF A PART OF A BUFFER IS THAT PART'S BYTES AS THEY WERE (byhour-2026-12-20): Go's string is a value, so `string(b[lo:hi])` is a copy of them and the buffer is the program's still. A text printed after its buffer was written again says what it was made of. What is written
 // and claimed of one is cmd/gen's TestATextOfAPartIsOfThePart.
 func TestATextIsOfWhatItsBufferHeld(t *testing.T) {
+	t.Parallel()
 	const src = `use go
 use go/fmt
 use go/encoding/hex

@@ -13,12 +13,12 @@ func TestARefusalAsksOneClaim(t *testing.T) {
 	src := "fn need(a ∈ Int, b ∈ Int) (Int) where a >= 0 && b <= a && b >= 5 { a - b }\nexport fn f(t ∈ Array(0..9), k ∈ 0..100) (Int) where len(t) == 10 {\n" +
 		strings.Repeat("    assert k * 2 <= 200\n", 12) + "    need(k, k % 4)\n}\n"
 	ask := func() (int, string) {
-		ir.ClaimsAsked = 0
+		ir.ClaimsAsked.Zero()
 		_, err := genGo(t, src)
 		if err == nil {
 			t.Fatal("need's b >= 5 should be refused")
 		}
-		return ir.ClaimsAsked, err.Error()
+		return ir.ClaimsAsked.Get(), err.Error()
 	}
 	one, said := ask()
 	ir.PlantEveryClaimAsked = true

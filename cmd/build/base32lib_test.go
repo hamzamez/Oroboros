@@ -10,6 +10,7 @@ import (
 // lib/base32 IS GO'S ENCODING ON EVERY TARGET (storechain-2026-12-21): the language's maps of groups, their claims proven, encode
 // thirteen tables of lengths 0 to 12, every class mod 5 twice, as Go's encoding/base32 does by both alphabets, and decode each back.
 func TestBase32IsGosOnEveryTarget(t *testing.T) {
+	t.Parallel()
 	const src = `use io
 use base32
 

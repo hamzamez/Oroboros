@@ -10,6 +10,7 @@ import (
 // SIZE_T is the one such parameter; the program that shows it inlines the os
 // cell's terms, every definition inlined. Planted: ι_U unstated, and W5 refuses.
 func TestAVoidCallsUnsignedArgumentIsConverted(t *testing.T) {
+	t.Parallel()
 	src := `use os
 use io
 use result

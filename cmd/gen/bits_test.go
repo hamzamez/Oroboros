@@ -23,6 +23,7 @@ func bitsAt(set, claim string) string {
 // A BIT OPERATION IS ITS DIGITS', one at a time: the quotient and the remainder by a power of two of x ⊕ y are those of x and of y, by the same operation, and at one digit it is its table of truth; and it is a function of its operands. By the floor on ℤ, by the truncation where
 // both are natural, and of a negative number not.
 func TestABitOperationIsOfItsDigits(t *testing.T) {
+	planted.Beside(t)
 	const n = "0..2^32"
 	same := "export fn f(t ∈ Array(0..99), p ∈ 0..99, i ∈ 0..9, j ∈ 0..9) (r ∈ Int) where len(t) >= 10 && i == j {\n    assert t[i] ⊕ p == p ⊕ t[j]\n    7\n}\n"
 	verdicts(t, []struct{ what, src, why string }{
@@ -59,6 +60,7 @@ func TestABitOperationIsOfItsDigits(t *testing.T) {
 
 // A HOST'S PROMISE MAY BE OF A LIBRARY'S FUNCTION, OnesCount64's of hamming's weight: a program that speaks of the weight knows it of the count, bound or in the claim itself, and one that does not compiles as it did. The promise is of the function's own sets, and past them nothing is known.
 func TestAHostsPromiseIsOfALibrarysFunction(t *testing.T) {
+	planted.Beside(t)
 	const head = "use hamming\nuse go/math/bits\n"
 	bound := head + "export fn f(x ∈ 0..2^32) (r ∈ Int) {\n    n = bits.OnesCount64(x)\n    assert n == hamming.weight(64, x)\n    n\n}\n"
 	inClaim := head + "export fn f(x ∈ 0..2^32) (r ∈ Int) {\n    assert bits.OnesCount64(x) == hamming.weight(64, x)\n    7\n}\n"
@@ -117,6 +119,7 @@ func TestAHostsPromiseIsOfALibrarysFunction(t *testing.T) {
 
 // Each library's function a declaration promises something of is one the library has: a name it has not would be a promise lost without a word.
 func TestADeclarationsLibraryNamesAreTheLibrarys(t *testing.T) {
+	t.Parallel()
 	met := 0
 	for _, target := range []string{"go", "browser", "java", "windows"} {
 		tg, err := emit.LoadTargetLayers(target, []string{"../../targets"}, []string{"../../lib"})
@@ -172,6 +175,7 @@ func TestAComparatorsFunctionMayUseALemma(t *testing.T) {
 
 // A DEFINITION IN A CLAIM KEEPS ITS PROMISE, a theorem of it: where its body applies a host's function there is nothing else to know of its value. One whose promise is not proven once, for every argument of its sets, brings none; and past its sets nothing is known.
 func TestADefinitionInAClaimKeepsItsPromise(t *testing.T) {
+	planted.Beside(t)
 	const head = "use hamming\nuse go/math/bits as word\nset Print = 0..2^63-1\n" +
 		"fn far(x ∈ Print, y ∈ Print) (r ∈ 0..64) ensure r == hamming.apart(64, x, y) {\n    assert hamming.differ(64, x, y)\n    word.OnesCount64(x ⊕ y)\n}\n"
 	of := func(claim string) string {

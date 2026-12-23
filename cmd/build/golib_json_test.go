@@ -18,6 +18,7 @@ import (
 
 // EVERY DECLARATION OF encoding/json/jsontext, CALLED, AND ITS ANSWER GO'S.
 func TestJsontextIsGos(t *testing.T) {
+	t.Parallel()
 	got := golibEncoding(t, "testdata/golib-encoding/jsontext.oro")("")
 	var o strings.Builder
 	p := func(a ...any) { fmt.Fprintln(&o, a...) }
@@ -127,6 +128,7 @@ func TestJsontextIsGos(t *testing.T) {
 
 // What encoding/json declares since golib-encoding-2026-12-22, and every declaration of encoding/json/v2, both in one program.
 func TestJsonAndItsVersion2AreGos(t *testing.T) {
+	t.Parallel()
 	got := golibEncoding(t, "testdata/golib-encoding/json.oro")("")
 	var o strings.Builder
 	p := func(a ...any) { fmt.Fprintln(&o, a...) }
@@ -207,6 +209,7 @@ func TestJsonAndItsVersion2AreGos(t *testing.T) {
 
 // examples/json/redact.oro, against the same transducer written with Go's jsontext.
 func TestRedact(t *testing.T) {
+	t.Parallel()
 	redact := golibEncoding(t, "../../examples/json/redact.oro")
 	in := `{"user":"a","password":{"password":1,"x":[1,2]},"xs":[{"token":[1,2]},"password",{"password":"a"}],"n":1.50} [1] "password" {"tok\u0065n":null}`
 	sameLines(t, redact(in, "password", "token"), `{"user":"a","password":"***","xs":[{"token":"***"},"password",{"password":"***"}],"n":1.50}
@@ -224,6 +227,7 @@ exit status 1
 
 // examples/json/jlint.oro: the line and the column of what is wrong.
 func TestJlint(t *testing.T) {
+	t.Parallel()
 	jlint := golibEncoding(t, "../../examples/json/jlint.oro")
 	dir := t.TempDir()
 	file := func(name, text string) string {

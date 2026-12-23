@@ -81,6 +81,7 @@ func TestADeterminedFieldIsTheDeclarations(t *testing.T) {
 // the two passes' fresh names, each counted from 1, captured an argument. Each
 // fault must fail the case.
 func TestACellAfterAnOutCallIsACell(t *testing.T) {
+	t.Parallel()
 	path := filepath.ToSlash(filepath.Join(t.TempDir(), "empty.txt"))
 	src := "use win/print\nuse windows/fileapi\nuse windows/sysinfoapi\nuse llvm\n\n" +
 		"export fn main() {\n" +

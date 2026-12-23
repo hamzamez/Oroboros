@@ -389,7 +389,6 @@ func registerProgramFunc(tg *emit.Target, f *Func) {
 	tg.SetPrim(f.Name, emit.Prim{Name: f.Name, Args: args, Result: res, Results: results, Kind: "expr",
 		Pure: pure, Program: true, Made: answersMade(tg, f),
 		Form: fmt.Sprintf("call %s %s(%s)", ret, llvmName(f.Name), strings.Join(holes, ", "))})
-	programFuncs[f.Name] = true
 }
 
 // funcPure says a call of f does nothing but give its results: it may then go where they are read, or nowhere. Otherwise it keeps its place among its caller's
@@ -398,10 +397,6 @@ func funcPure(tg *emit.Target, f *Func) bool {
 	e := EffectsOf(tg, f.Body).Region(f.Body)
 	return e.Calls == "" && e.Out == 0
 }
-
-// programFuncs are the program functions registered on any target: K(ℕ*)'s
-// instances and the definitions a program keeps (ADR 0113).
-var programFuncs = map[string]bool{}
 
 // llvmType is an IR type's LLVM type, as ir/llvm spells it for a program
 // function's signature: a table, a string and a pointer are `ptr`.
@@ -478,8 +473,14 @@ func LLVMName(n string) string {
 var PlantPathSpelled bool
 
 // IsProgramFunc says name is a program function's: K(ℕ*)'s, or a kept
-// definition's (ADR 0113).
-func IsProgramFunc(name string) bool { return strings.HasPrefix(name, natPrefix) || programFuncs[name] }
+// definition's (ADR 0113), registered on tg. A name one program kept was any later program's in the process (sideby-2026-12-23).
+func IsProgramFunc(tg *emit.Target, name string) bool {
+	if strings.HasPrefix(name, natPrefix) {
+		return true
+	}
+	p, ok := tg.Prims.Get(name)
+	return ok && p.Program
+}
 
 // Callees are the program functions f calls, built for tg, in name order.
 func Callees(tg *emit.Target, f *Func) []*Func {
@@ -497,7 +498,7 @@ func Callees(tg *emit.Target, f *Func) []*Func {
 	visit = func(g *Func) {
 		g.Walk(func(r *Region) {
 			for _, s := range r.Stmts {
-				if s.Op == OCall && IsProgramFunc(s.Name) && !seen[s.Name] {
+				if s.Op == OCall && !seen[s.Name] {
 					if c, ok := byName[s.Name]; ok {
 						seen[s.Name] = true
 						out = append(out, c)
@@ -506,7 +507,7 @@ func Callees(tg *emit.Target, f *Func) []*Func {
 				}
 				// A CALLBACK'S ADDRESS defines the function (ADR 0133): the
 				// host calls it, so no call of ours names it
-				if t, ok := addrOf[s.Name]; s.Op == OCall && ok && !seen[t] {
+				if t, ok := strings.CutSuffix(s.Name, core.AddrSuffix); s.Op == OCall && ok && !seen[t] {
 					if c, ok := byName[t]; ok {
 						seen[t] = true
 						out = append(out, c)
@@ -547,7 +548,7 @@ func RegisterProgram(tg *emit.Target, p *Program) {
 		})
 	}
 	for _, f := range p.Funcs {
-		if IsProgramFunc(f.Name) || called[f.Name] || f.Callback != "" {
+		if IsProgramFunc(tg, f.Name) || called[f.Name] || f.Callback != "" {
 			registerProgramFunc(tg, f)
 		}
 		if f.Callback != "" {

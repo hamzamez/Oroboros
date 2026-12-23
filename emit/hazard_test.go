@@ -30,6 +30,7 @@ export fn f(n ∈ Int, k ∈ 0..5) (Int) { ` + body + ` }`
 // definition's parameter is decided where it is staged, inside its set leaving nothing and outside it refused there; a literal
 // at a host's parameter leaves its `require`, which the decision proves.
 func TestIRACarriesItsObligations(t *testing.T) {
+	t.Parallel()
 	tg, err := emit.LoadTargetLayers("go", []string{"../targets"}, []string{"../lib"})
 	if err != nil {
 		t.Fatal(err)
@@ -81,6 +82,7 @@ func TestIRACarriesItsObligations(t *testing.T) {
 // NOTHING READS AN UNDECIDED IR AS IF IT WERE DECIDED: a function printed with its `require`s still in it is refused by the
 // verifier's W9 (IR_P has none) before any printer writes a line.
 func TestAnUndecidedObligationIsNotCompiled(t *testing.T) {
+	t.Parallel()
 	tg, err := emit.LoadTargetLayers("go", []string{"../targets"}, []string{"../lib"})
 	if err != nil {
 		t.Fatal(err)

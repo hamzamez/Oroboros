@@ -12,6 +12,7 @@ import (
 // bytes, its loop's invariant one ∀ over the eight letters' equalities. Asked whole, its negation split its cases over every instance,
 // and the invariant, kept when written as eight ∀s, was not, a chain of stores read at once or not. PlantQuantifierWhole asks it whole.
 func TestAQuantifierOverAConjunctionIsItsParts(t *testing.T) {
+	planted.Beside(t)
 	const src = `set Byte = 0..255
 set Digit = 0..31
 
@@ -77,6 +78,7 @@ export fn main(x ∈ Array(Byte)) (Int) where len(x) <= 1000 { t = alloc(array {
 // deep, past what an attempt spreads, and the invariant was not kept; stores to places a nonzero constant apart are at most one of them
 // any index, so the read is one disjunction. PlantStoresOneAtATime reads one a round.
 func TestAChainOfStoresIsReadAtOnce(t *testing.T) {
+	planted.Beside(t)
 	const src = `set Byte = 0..255
 set Digit = 0..31
 
@@ -159,6 +161,7 @@ export fn main(x ∈ Array(Byte)) (Int) where len(x) <= 1000 { t = alloc(array {
 // of a read u[t], and its own index t is an instance only of a table the body reads at i. Taken for every table, the instance at k read
 // u[2k], 2k was an instance, then 4k, and the search gave up on the one-line form base32's law met. PlantEveryIndexAnInstance.
 func TestAnInstanceIsWhatAReadAsksFor(t *testing.T) {
+	planted.Beside(t)
 	const src = `export fn h(t ∈ Array(0..255), u ∈ Array(0..255), w ∈ Array(0..255)) (z ∈ 0..0)
     where len(t) * 2 <= len(u) && len(t) <= len(w) && (∀ i ∈ 0..len(t) - 1 : t[i] == u[2 * i] * 4 + w[i] % 4)
     ensure ∀ i ∈ 0..len(t) - 1 : t[i] % 4 == w[i] % 4 { 0 }
@@ -180,6 +183,7 @@ func TestAnInstanceIsWhatAReadAsksFor(t *testing.T) {
 // ∀ are each needed at once, whatever instances are chosen, so a last attempt cut at 24 places refuses what it proves. The rule's earlier
 // witnesses, a claim after another and a sort's proof, need fewer since an instance is what a read asks for. PlantPlacesFew.
 func TestAClaimOfThirtyReadsHasItsPlaces(t *testing.T) {
+	planted.Beside(t)
 	const src = `export fn h(t ∈ Array(0..255), u ∈ Array(0..255)) (z ∈ 0..0) where len(t) == 40 && len(u) == 40 && (∀ i ∈ 0..39 : t[i] == u[i] + 1) ensure t[0] + t[1] + t[2] + t[3] + t[4] + t[5] + t[6] + t[7] + t[8] + t[9] + t[10] + t[11] + t[12] + t[13] + t[14] + t[15] + t[16] + t[17] + t[18] + t[19] + t[20] + t[21] + t[22] + t[23] + t[24] + t[25] + t[26] + t[27] + t[28] + t[29] == u[0] + u[1] + u[2] + u[3] + u[4] + u[5] + u[6] + u[7] + u[8] + u[9] + u[10] + u[11] + u[12] + u[13] + u[14] + u[15] + u[16] + u[17] + u[18] + u[19] + u[20] + u[21] + u[22] + u[23] + u[24] + u[25] + u[26] + u[27] + u[28] + u[29] + 30 { 0 }
 `
 	if err := lowerClaimed(t, src); err != nil {

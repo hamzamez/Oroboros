@@ -17,6 +17,7 @@ import (
 // scheme, an authority, a query, a fragment, an empty path), resolved against random bases, against Go's ResolveReference; a line that
 // is no reference is said with its number and the status is 1, and a base that is no absolute URL gives 2.
 func TestUrlsIsRFC3986sResolution(t *testing.T) {
+	t.Parallel()
 	dir := t.TempDir()
 	exe := filepath.Join(dir, "urls.exe")
 	if err := run("../../targets", "../../examples/net/urls.oro", "go", exe, "../../lib", false, false, ""); err != nil {
@@ -76,6 +77,7 @@ func TestUrlsIsRFC3986sResolution(t *testing.T) {
 // counted as POSIX's lines and one more where the last is incomplete, and the total their sum; a file that is not there is said by the
 // Logger, `lc: NAME: …`, and the status is 1.
 func TestLcCountsLines(t *testing.T) {
+	t.Parallel()
 	dir := t.TempDir()
 	exe := filepath.Join(dir, "lc.exe")
 	if err := run("../../targets", "../../examples/io/lc.oro", "go", exe, "../../lib", false, false, ""); err != nil {

@@ -123,6 +123,7 @@ func randomTables(seed int64) string {
 }
 
 func TestRandomTablesOwnTheirWords(t *testing.T) {
+	planted.Beside(t)
 	seed := planted.Seed(t) % 1e9
 	for k := int64(0); k < int64(max(planted.Sample(6), 2)); k++ { // two at least: windows and windows32
 		src := randomTables(seed + k)

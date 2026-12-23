@@ -59,6 +59,7 @@ func refRound(x *big.Rat, mode string) *big.Int {
 // that holds ties (a ÷ b with a, b ∈ D(1, …)) and for a rounding of a finer
 // grid onto a coarser one.
 func TestRoundingIsTheSpecifications(t *testing.T) {
+	t.Parallel()
 	dir := t.TempDir()
 	for _, mode := range []string{"nearest", "half_away", "down", "up", "zero", "away"} {
 		m := strings.ReplaceAll(mode, "_", "-")
@@ -115,6 +116,7 @@ func TestRoundingIsTheSpecifications(t *testing.T) {
 // A ROUNDING'S OBLIGATIONS ARE DECIDED, and each refusal says which. Their
 // premises are computed: the same program with the obligation true passes.
 func TestARoundingsObligationsAreDecided(t *testing.T) {
+	t.Parallel()
 	dir := t.TempDir()
 	cases := []struct {
 		name, ok, bad, reason string
@@ -211,6 +213,7 @@ func TestAnAlignmentPastTheWordIsRefused(t *testing.T) {
 // refusal lists what it knew, and x is not in it; with the filter off it knew
 // x ≥ 10 and x ≤ 9, false of 9.5 and, together, no state at all.
 func TestNoFactAboutANumberIsAssumedInZ(t *testing.T) {
+	t.Parallel()
 	dir := t.TempDir()
 	src := "export fn f(x ∈ D(1, 0..20), t ∈ Array(Int)) (Int) where len(t) == 10 {\n" +
 		"    if x > 9 && x < 10 { t[10] } else { 0 }\n}\n"

@@ -8,6 +8,7 @@ import (
 // A BUFFER OF PRODUCTS, OR A MAP OF THEM, WRITTEN IN AN ARM (ADR 0198; finding 210): what a conditional or a loop hands on is a
 // version of it, its arity and its records' labels read off the tails, one value or a component of several.
 func TestABufferOfProductsWrittenInAnArm(t *testing.T) {
+	t.Parallel()
 	if _, err := exec.LookPath("node"); err != nil {
 		t.Skip("no node")
 	}

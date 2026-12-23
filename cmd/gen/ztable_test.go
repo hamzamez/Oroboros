@@ -66,6 +66,7 @@ export fn top(a ∈ go.Word, b ∈ go.Word, c ∈ go.Word) (Array(go.Word)) {
 // callers are C's, refuses it by name, and takes one whose elements are words. The fault
 // reads it as the host's words.
 func TestAParameterTableIsTheHostsIntegers(t *testing.T) {
+	t.Parallel()
 	const src = `fn at(t ∈ Array(Int), i ∈ 0..len(t)-1) (Int) { t[i] }
 export fn third(t ∈ Array(Int)) (Int) where len(t) >= 3 { at(t, 2) }
 export fn find(t ∈ Array(Int), x ∈ Int) (Int) {

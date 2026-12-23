@@ -23,6 +23,7 @@ import (
 // For each of the four schemes: the pair the program makes is one Go reads, the public half the private one's; what the program signs Go
 // verifies, by the scheme's own function; what Go signs the program accepts, and another message it refuses.
 func TestDgstSignsWithAKeyOfAnyScheme(t *testing.T) {
+	t.Parallel()
 	if _, err := exec.LookPath("go"); err != nil {
 		t.Skip("go is not on the path")
 	}

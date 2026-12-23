@@ -38,7 +38,6 @@ func compileWith(target, src, out, prefix string, checked bool, note func(string
 	if os.Getenv("ORO_TRACE") != "" {
 		ir.ProveWhy = func(s string) { fmt.Println(s) }
 	}
-	emit.ResetImports()
 	layers, err := emit.SearchPath(src, "../targets")
 	if err != nil {
 		return nil, err
@@ -72,11 +71,11 @@ func compileWith(target, src, out, prefix string, checked bool, note func(string
 	var t string
 	switch b, _ := tg.ResolveBackend(); b {
 	case "go":
-		t = emit.File("main", funcs)
+		t = tg.Printed().File("main", funcs)
 	case "js":
-		t = emit.JSFile(funcs)
+		t = tg.Printed().JSFile(funcs)
 	case "java":
-		t = emit.JavaFile(strings.TrimSuffix(filepath.Base(out), ".java"), funcs)
+		t = tg.Printed().JavaFile(strings.TrimSuffix(filepath.Base(out), ".java"), funcs)
 	}
 	return units, os.WriteFile(out, []byte(t), 0o644)
 }
@@ -290,7 +289,7 @@ func TestCases(t *testing.T) {
 
 func claims(t *testing.T) {
 	t.Logf("claims %+v", ir.ProveTotal)
-	t.Log("quick", presburger.QuickN, "overflow", presburger.QuickOver, "budget", presburger.QuickOut)
+	t.Log("quick", presburger.QuickN.Get(), "overflow", presburger.QuickOver.Get(), "budget", presburger.QuickOut.Get())
 	if os.Getenv("ORO_OPEN") != "" {
 		for _, o := range ir.ProveOpen {
 			t.Log("open ", o)

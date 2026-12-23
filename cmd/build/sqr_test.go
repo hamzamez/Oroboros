@@ -16,6 +16,7 @@ import (
 // Karatsuba's leaves alike, and only size 1, whose triangle is empty, stays
 // right. Its failing also shows that x·x is planned as the square.
 func TestASquareIsPolarizations(t *testing.T) {
+	planted.Beside(t)
 	raw, err := os.ReadFile("../../gauntlet/differential/cases/big-sqr.oro")
 	if err != nil {
 		t.Fatal(err)

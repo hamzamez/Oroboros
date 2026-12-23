@@ -12,6 +12,7 @@ import (
 // double word. The guard inside that arm names it again, and that name kept the row its source had left: IR_P did not verify (W6). TestRandomGuards drew it at seed 975925802 in the merge's run from scratch of 2026-12-21;
 // `twice` is it with a third guard below the second. PlantNameBelowKeepsRow leaves the names their row.
 func TestANameBelowOneTakenDownIsTheWords(t *testing.T) {
+	planted.Beside(t)
 	const rest = `
 fn mk(q ∈ 0..3, a ∈ Int) (Int) { loop i = 0, x = a { i >= q -> x; else -> again(i + 1, x * 3 - x * 2) } }
 export fn run(q ∈ 0..3) () { loop k = 0 { k > 5 -> (); else -> {

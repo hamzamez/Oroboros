@@ -22,6 +22,7 @@ import (
 // fill. The source used here is a DECLARATION, which is a premise rather than
 // an inference — the analysis never feeds itself.
 func TestReadCarriesTheElementRange(t *testing.T) {
+	t.Parallel()
 	tg, err := emit.LoadTarget("../targets/go")
 	if err != nil {
 		t.Fatal(err)
@@ -46,6 +47,7 @@ func TestReadCarriesTheElementRange(t *testing.T) {
 // The whole point, end to end: a running maximum over a guarded variable is
 // bounded, where before it widened to infinity.
 func TestRunningMaximumIsBounded(t *testing.T) {
+	t.Parallel()
 	tg, err := emit.LoadTarget("../targets/go")
 	if err != nil {
 		t.Fatal(err)
@@ -63,6 +65,7 @@ func TestRunningMaximumIsBounded(t *testing.T) {
 // `(go.* n n)` is 0 of 1 operations bounded with nothing declared and 1 of 1
 // with the range, so the passing case and the failing case genuinely differ.
 func TestScalarRangeIsAPremise(t *testing.T) {
+	t.Parallel()
 	tg, err := emit.LoadTarget("../targets/go")
 	if err != nil {
 		t.Fatal(err)
@@ -97,6 +100,7 @@ func TestScalarRangeIsAPremise(t *testing.T) {
 // terminates only if its bound is finite, and the buffer's element range comes
 // out of the stores.
 func TestScalarRangeAndWhereAgree(t *testing.T) {
+	t.Parallel()
 	tg, err := emit.LoadTarget("../targets/go")
 	if err != nil {
 		t.Fatal(err)
@@ -141,6 +145,7 @@ func TestScalarRangeAndWhereAgree(t *testing.T) {
 // the same reason `ensures` belongs on a `prim` and is redundant on an internal
 // definition.
 func TestADeclaredResultRangeIsRead(t *testing.T) {
+	t.Parallel()
 	tg, err := emit.LoadTarget("../targets/go")
 	if err != nil {
 		t.Fatal(err)
@@ -173,6 +178,7 @@ func TestADeclaredResultRangeIsRead(t *testing.T) {
 // was "proven" and a loop that diverges for a negative n was reported to
 // terminate — both emitted, before collectAgain walked the continuation.
 func TestABackEdgeInAHostContinuationIsSeen(t *testing.T) {
+	t.Parallel()
 	const hidden = `use go/math/bits as b
 export fn f(n ∈ Int) (Int) {
     r = loop x = 0 { x == n -> x; else -> { (s, c) = b.Add64(5, 6, 0); again(x + 1) } }
@@ -228,6 +234,7 @@ func TestAShadowingLoopGivesTheParameterBack(t *testing.T) {
 // like after reduction, and the join over the exits must see that it yields no
 // value (prodfacts.go, noValue) or it loses the exit it does have.
 func TestEachComponentHasItsOwnFacts(t *testing.T) {
+	t.Parallel()
 	src := `export fn f(n ∈ 0..10) (Int) {
     (a, b) = loop i = 0, s = 0 {
         i >= n -> (i, i * 1000000000000)

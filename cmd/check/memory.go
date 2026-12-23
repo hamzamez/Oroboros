@@ -68,6 +68,17 @@ const irLimit = 2 * gigabyte
 // ownMemory is what the check itself holds beside its steps, claimed by none of them.
 const ownMemory = gigabyte / 2
 
+// claim is what a group of the compiler step claims.
+func (g group) claim() uint64 {
+	if g.wide > 0 {
+		return besideClaim
+	}
+	return groupClaim(g.pkg)
+}
+
+// besideClaim is a group's whose tests run side by side, with the programs they start: 2.0 GB measured of eight at once (sideby-2026-12-23).
+const besideClaim = 5 * gigabyte / 2
+
 // groupClaim is a test group's claim: its process, and for cmd/build what its tests start beside it, go, the linker and the program, 1.2 to 1.9 GB together
 // where the claim was the process's alone (stdmerge-2026-12-22).
 func groupClaim(pkg string) uint64 {

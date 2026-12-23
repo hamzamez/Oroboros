@@ -9,6 +9,7 @@ import (
 // where an end is past int64, and a table's where its element's is; so the `ensure` a definition's claims prove of any n in its set was a
 // false fact of one outside it, and the last program here read past its table's end on every target.
 func TestAnUnreadClaimIsOwedAtEverySize(t *testing.T) {
+	t.Parallel()
 	for _, c := range []struct {
 		what, src, good, bad, msg string
 	}{
@@ -38,6 +39,7 @@ func TestAnUnreadClaimIsOwedAtEverySize(t *testing.T) {
 // AN INVARIANT READS THROUGH A CALL'S MARK (the book's finding 302), which is the identity on its value, and the mark is still owed: a
 // parameter that only an invariant reads, or a ∀ does, is its call's claim as any other is.
 func TestAnInvariantReadsThroughAMark(t *testing.T) {
+	t.Parallel()
 	const loop = "fn q(n ∈ 0..2^31, b ∈ 2..2^31) {\n    loop a = n invariant 0 <= a && a <= n {\n        a >= b -> again(a - b)\n        else -> a\n    }\n}\n" +
 		"export fn r(x ∈ 0..2^31, y ∈ 2..2^31) { q(x, y) }\n"
 	if _, err := onGo(t, loop); err != nil {
@@ -60,6 +62,7 @@ func TestAnInvariantReadsThroughAMark(t *testing.T) {
 
 // AN ASSUMED ≠ DISCHARGES THE SAME ≠ AT A CALL (the book's finding 301), as it does at a primitive's.
 func TestAnAssumedDisequalityIsACalls(t *testing.T) {
+	t.Parallel()
 	const src = "set I32 = -2^31..2^31-1\nfn divide(x ∈ I32, y ∈ I32) where y != 0 { x / y }\nexport fn run(x ∈ I32, y ∈ I32) where y != 0 { divide(x, y) }\n"
 	if _, err := onGo(t, src); err != nil {
 		t.Error(err)
@@ -72,6 +75,7 @@ func TestAnAssumedDisequalityIsACalls(t *testing.T) {
 
 // A RECORD IS HANDED ON (the book's finding 308): a definition that takes a record calls another that does with its own.
 func TestARecordIsHandedOn(t *testing.T) {
+	t.Parallel()
 	const src = "set Place = record { lat ∈ -90..90, lon ∈ -180..180 }\n" +
 		"fn north?(p ∈ Place) (Bool) { p.lat > 0 }\nfn east?(p ∈ Place) (Bool) { p.lon > 0 }\n" +
 		"fn away(p ∈ Place) (Place) { p with { lat : if p.lat < 0 { 0 - p.lat } else { p.lat } } }\n" +
@@ -88,6 +92,7 @@ func TestARecordIsHandedOn(t *testing.T) {
 
 // A CHOICE IN A TAIL IS A TAIL (ADR 0202): tailOK reads each of its arms, and the differential case `tail-choice` runs it.
 func TestAChoiceInATailIsATail(t *testing.T) {
+	t.Parallel()
 	const src = "export fn f(n ∈ 0..1000) (0..1001) {\n    loop i = 0, s = 0 {\n        i >= n -> i\n        else -> {\n            j = i + 1\n" +
 		"            case {\n                j > 500 -> again(j, 1)\n                else -> if j > 400 { again(j, 2) } else { again(j, 3) }\n            }\n        }\n    }\n}\n"
 	if _, err := onGo(t, src); err != nil {

@@ -12,6 +12,7 @@ import (
 // rows say it and where it reads a table the compiler stated it, and an f of neither, a choice between constants or a remainder, was known of a frozen table and not of a `var`.
 // A false claim beside the true ones is refused. Planted: PlantFillUnstated, PlantConditionUnmentioned.
 func TestABufferIsItsRule(t *testing.T) {
+	planted.Beside(t)
 	const same = "fn same(a ∈ Array(Int), b ∈ Array(Int) inout) (Array(Int)) where len(a) == 8 && len(b) == 8 && (∀ j ∈ 0..7 : b[j] == a[j]) { b[0] := 0; b }\n"
 	src := func(rule, other string) string {
 		return same + "export fn f(p ∈ Array(0..8)) (Int) where len(p) == 8 {\n    var b := array { " + rule + " : k ∈ 0..7 }\n    n = same(array { " + other + " : k ∈ 0..7 }, b)\n    n[1]\n}\n"

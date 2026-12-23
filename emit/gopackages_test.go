@@ -7,6 +7,7 @@ import (
 
 // A PACKAGE'S NAME IN A GO FILE (gopackages.go): plain where one import has it, by the path's words where two do, and never one the file has already; a reference is read by Go's tokens, so a field, a longer name and a string are left.
 func TestAGoFileNamesItsPackagesByPath(t *testing.T) {
+	t.Parallel()
 	for path, want := range map[string]string{"fmt": "fmt", "math/rand/v2": "rand", "math/rand": "rand", "crypto/rand": "rand", "encoding/json/v2": "json", "x/v": "v", "x/v2x": "v2x"} {
 		if got := GoPackageName(path); got != want {
 			t.Errorf("%s is the package %s, want %s", path, got, want)

@@ -24,6 +24,7 @@ import (
 // `(array-type …)` in one file silently REPLACED the first, while the same two
 // lines in two files of one directory were refused as a disagreement.
 func TestSplittingAFileChangesNothing(t *testing.T) {
+	t.Parallel()
 	pairs := []struct{ a, b string }{
 		// disagreements: glue must refuse them, in one file as in two
 		{`set Array(A) = host "[]${A}"`, `set Array(A) = host "${A}[]"`},

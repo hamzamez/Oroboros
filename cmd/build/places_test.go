@@ -16,6 +16,7 @@ import (
 // places (examples/lines/places.oro) FINDS WHAT A REGULAR EXPRESSION FINDS: a text of a fresh seed over few letters, so that matches would overlap, and patterns that are a word, begin with
 // one, and begin with none, against regexp's own search of the whole text and lines counted here. A pattern that is nowhere, and one that is no pattern, are in the status.
 func TestPlacesFindsWhatRegexpFinds(t *testing.T) {
+	t.Parallel()
 	dir := t.TempDir()
 	exe := filepath.Join(dir, "places.exe")
 	if err := run("../../targets", "../../examples/lines/places.oro", "go", exe, "../../lib", false, false, ""); err != nil {

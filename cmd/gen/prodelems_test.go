@@ -61,6 +61,7 @@ func TestATableOfProductsOwesItsElements(t *testing.T) {
 // A CLAIM OVER A SUM IS ITS CASES' (the book's finding 180): ∀ m ∈ 1 + X : R(f(m)) is R(f('none)) ∧ ∀ p ∈ X : R(f('some(p))), the sum
 // inside a sum, beside another, and a variant of the program's.
 func TestAClaimOverASumIsItsCases(t *testing.T) {
+	t.Parallel()
 	for _, c := range []struct{ what, yes, no, msg string }{
 		{"an option", "fn f(m ∈ Option(0..9)) (0..9) { case m { 'some(x) -> 9 - x; 'none -> 0 } }\nexport fn g(n ∈ 0..9) (Int) { f('some(n)) }\n",
 			"fn f(m ∈ Option(0..9)) (0..9) { case m { 'some(x) -> 10 - x; 'none -> 0 } }\nexport fn g(n ∈ 0..9) (Int) { f('some(n)) }\n", "where m is 'some"},

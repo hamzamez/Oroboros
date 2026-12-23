@@ -12,6 +12,7 @@ import (
 // the innermost call it is an argument of. One message on every target, where a host's own
 // statement had named the call and a definition had not.
 func TestAnArgumentsErrorIsItsCalls(t *testing.T) {
+	planted.Beside(t)
 	const concat = "in argument 2 of concat: an integer literal is Int, but String is required here"
 	for _, c := range []struct{ src, why string }{
 		// f reads its argument once, or not at all

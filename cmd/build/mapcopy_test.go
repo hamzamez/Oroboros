@@ -92,6 +92,7 @@ export fn main() {
 // it, or a cell lent to a definition that writes it, holds a copy (the reader's count of the binder's uses, eval/syn.go).
 // THE PLANTED FAULTS: the held table moved, and the borrow lending the frozen table as it is; each refused.
 func TestATableANameHoldsIsCopied(t *testing.T) {
+	planted.Beside(t)
 	for _, target := range []string{"go", "windows"} {
 		if got, err := runOn(t, heldTableSrc, target); err != nil || got != "75" {
 			t.Errorf("%s: %q, %v; want 75", target, got, err)

@@ -32,7 +32,7 @@ func callsUnder(t *testing.T, plants, src string) ([]string, error) {
 	for _, n := range c.Names {
 		c.decided(n).Walk(func(r *Region) {
 			for _, s := range r.Stmts {
-				if s.Op == OCall && IsProgramFunc(s.Name) {
+				if s.Op == OCall && strings.HasPrefix(s.Name, natPrefix) {
 					calls = append(calls, s.Name)
 				}
 			}
@@ -50,6 +50,7 @@ const fibSrc = "export fn f(n ∈ 0..100) (String) {\n" +
 // and the instance is inlined. THE PLANTED FAULT refuses, as ADR 0101 did, and
 // the refusal is the obligation's, so the premise is computed, not assumed.
 func TestACallOutsideItsContractIsInlined(t *testing.T) {
+	planted.Beside(t)
 	calls, err := callsOn(t, fibSrc)
 	if err != nil || len(calls) == 0 {
 		t.Fatalf("the program as written: want calls of program functions, got %v, %v", calls, err)

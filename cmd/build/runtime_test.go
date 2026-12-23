@@ -169,6 +169,7 @@ export fn main() {
 // unsigned quotient is the language's own `/`: compiled, it is found calling
 // __aulldiv.
 func TestTheRuntimeCallsNoHelper(t *testing.T) {
+	t.Parallel()
 	clang := filepath.Join(os.Getenv("LOCALAPPDATA"), "Programs", "LLVM", "bin", "clang.exe")
 	if _, err := os.Stat(clang); err != nil {
 		t.Skip("the LLVM release's clang is not installed")
@@ -217,6 +218,7 @@ func TestTheRuntimeCallsNoHelper(t *testing.T) {
 // intervals already did. THE PLANTED FAULT seeds no result set, and the shift
 // is refused under its requirement.
 func TestAHostResultBoundsAWhere(t *testing.T) {
+	t.Parallel()
 	const src = "use win/print\nuse llvm/isa as isa\n\n" +
 		"fn norm(v ∈ 1..4294967295) (1..2^31) { 1 << (isa.clz_low(v) - 32) }\n\n" +
 		"export fn main() {\n    print.print_int(norm(1))\n    print.print_int(norm(2))\n    print.print_int(norm(3))\n}\n"
@@ -234,6 +236,7 @@ func TestAHostResultBoundsAWhere(t *testing.T) {
 // double word's division by a word is then i128's, which i686 has no 2-by-1
 // division for, and the program is refused as it was before.
 func TestKNStarIsInTheTriplesDigit(t *testing.T) {
+	planted.Beside(t)
 	const src = `use win/print
 
 fn fact(n ∈ 0..300) (Nat) { loop acc = 1, i = 2 { i > n -> acc; else -> again(acc * i, i + 1) } }

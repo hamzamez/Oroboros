@@ -156,6 +156,7 @@ export fn main() {
 // leads back to the archive. So the table is not read after it, and its copy is, which the rule before refused too: a handle was read as the table's memory. The fault forgets the way
 // back, that an element is a part of its table's owner, and a read after the call is taken.
 func TestAHandleOfAWindowIsAValue(t *testing.T) {
+	planted.Beside(t)
 	prog := func(table, body string) string {
 		return `use go/archive/zip
 use go/archive/zip/Reader as Archive
@@ -299,6 +300,7 @@ fn f(s ∈ String) (Int) {
 // in time, and the program is accepted; read after it, refused; and where the decoder is one no call claims new, read from what
 // any name may hold, refused at any call. With every answer taken for anyone's, as before the graph, the first is refused too.
 func TestAWindowsOwnersAreAComponent(t *testing.T) {
+	planted.Beside(t)
 	const head = `use go
 use go/os as gos
 use go/encoding/xml

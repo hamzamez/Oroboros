@@ -24,6 +24,7 @@ func graph(n int, arcs ...[3]int) scGraph {
 }
 
 func TestTheClosureDecidesTheTheorem(t *testing.T) {
+	t.Parallel()
 	all := func(int) bool { return true }
 	none := func(int) bool { return false }
 	cases := []struct {
@@ -116,6 +117,7 @@ func TestADivergentLoopIsNotProven(t *testing.T) {
 // halt, and are proven, so the divergent cases above are refused for the
 // premise and not for want of a rule.
 func TestTheLawsProveWhatTheyShould(t *testing.T) {
+	t.Parallel()
 	proven := []string{
 		`{ loop i = n { i < 0 -> i; else -> again(i - 1) } }`,
 		`{ loop x = n + 1, k = 0 { x < 1 -> k; else -> again(x / 2, k + 1) } }`,
@@ -149,6 +151,7 @@ loop v = n, k = 0 {
 // A CLOSURE IS ASKED AS IT IS MADE (sctfail-2026-12-20): one idempotent graph with no strict floored arc decides it, so asking each as it is found gives what asking them all at the end gives, of every set of edges, and
 // where the answer is no, makes far fewer.
 func TestAClosureIsAskedAsItIsMade(t *testing.T) {
+	planted.Beside(t)
 	if !planted.Due(t) {
 		return
 	}
@@ -172,14 +175,14 @@ func TestAClosureIsAskedAsItIsMade(t *testing.T) {
 		floors := r.Intn(1 << n)
 		floored := func(j int) bool { return floors>>j&1 == 1 }
 		ask := func(whole bool) bool {
-			ClosureMade = 0
+			ClosureMade.Zero()
 			if whole {
 				PlantClosureWhole = true
 				defer func() { PlantClosureWhole = false }()
 			}
 			got := sizeChangeTerminates(edges, floored)
 			if !got {
-				made[whole] += ClosureMade
+				made[whole] += ClosureMade.Get()
 			}
 			return got
 		}

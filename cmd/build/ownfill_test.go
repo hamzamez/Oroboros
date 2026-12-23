@@ -74,6 +74,7 @@ export fn main() () { s = alloc(array { 65 + k % 20 : k ∈ 0..63 }); g(s, 3); g
 // literal's table both are Strings. Grown along the flow alone the class left the literal out, and the join held two representations: a correct program refused by the verifier. The fault's witness is cmd/gen's
 // TestAJoinedTableOfWordsIsOneClass.
 func TestATableOfWordsIsOneClass(t *testing.T) {
+	t.Parallel()
 	const src = `use io
 fn f(src ∈ Array(0..127), q ∈ 0..9) (Int) where len(src) == 200 {
     var b := array { "" : _ ∈ 0..3 }

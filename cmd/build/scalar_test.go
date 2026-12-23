@@ -28,6 +28,7 @@ const wideSrc = "use win/print\nuse os\n\n" +
 // in an i32, and the program answers otherwise, or traps where LLVM reads the
 // poison of an `nsw` that no longer holds.
 func TestAScalarIsHeldWhereItsRangeIsRun(t *testing.T) {
+	planted.Beside(t)
 	want, err := buildAndRun(t, wideSrc, "windows", "")
 	if err != nil {
 		t.Fatal(err)

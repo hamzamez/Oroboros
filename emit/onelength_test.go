@@ -9,6 +9,7 @@ import (
 
 // A TABLE HAS ONE LENGTH (ir/trip.go, oneValue; samelen-2026-12-20), wherever it is asked: under `lo < len(b)` an arm that answers `len(b)` answers more than lo, though the two are written apart. Of another table's length it says nothing.
 func TestATableHasOneLength(t *testing.T) {
+	planted.Beside(t)
 	ends := func(end string) bool {
 		t.Helper()
 		rep := reportGo(t, "export fn f(b ∈ Array(0..255), c ∈ Array(0..255), at ∈ -1..9) (Nat) where len(b) < 2^30 && len(c) < 2^30 {\n"+

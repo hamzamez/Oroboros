@@ -15,6 +15,7 @@ import (
 // A FUNCTION GO KEEPS (kept-research §3, ADR 0193's theorem 1 on Go): flag.Func's is called at each of its flags by Parse, after the call that gave it. Its place is main's and static, what it captures besides is the value at the call, and a read of the place after Parse finds what it wrote.
 // Planted: golang.PlantKeptCapturesVariable.
 func TestAFunctionGoKeeps(t *testing.T) {
+	planted.Beside(t)
 	const head = `use go
 use go/flag
 use go/flag/FlagSet
@@ -83,6 +84,7 @@ fn parse(f, a) { ignore(FlagSet.Parse(f, a)) }
 
 // examples/os/older.oro PRINTS WHAT HAS NOT CHANGED FOR A SPAN: a folder of files whose times are set, each span a sum of its units, and a wrong one refused in the flag package's words.
 func TestOlderReadsASpan(t *testing.T) {
+	t.Parallel()
 	exe := filepath.Join(t.TempDir(), "older.exe")
 	if err := run("../../targets", "../../examples/os/older.oro", "go", exe, "../../lib", false, false, ""); err != nil {
 		t.Fatal(err)

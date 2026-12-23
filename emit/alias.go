@@ -2,6 +2,7 @@ package emit
 
 import (
 	"fmt"
+	"slices"
 	"sort"
 	"strings"
 
@@ -122,6 +123,9 @@ func mapTypeNames(ty string, f func(string) string) string {
 	return f(ty)
 }
 
+// PlantAliasWritesShared writes a type name unfolded into the loaded target's own list, which every compile's copy reads (TestCompilesBesideEachOther).
+var PlantAliasWritesShared bool
+
 // unfoldAliases replaces every manifest type by what it means, everywhere a
 // declaration states a type. It runs on the glued target, before the core is
 // injected and before companions are expanded, so every later pass sees a target
@@ -204,15 +208,25 @@ func (tg *Target) unfoldAliases() error {
 				return e
 			})
 		}
+		// WRITTEN IN LISTS OF ITS OWN: a copy of a loaded target has the loaded one's, which another compile may be reading (sideby-2026-12-23)
+		put := func(l *[]string, i int, v string) {
+			if (*l)[i] == v && !PlantAliasWritesShared {
+				return
+			}
+			if !PlantAliasWritesShared {
+				*l = slices.Clone(*l)
+			}
+			(*l)[i] = v
+		}
 		for i, a := range p.Args {
 			inStruct = false
-			p.Args[i] = sub(a)
+			put(&p.Args, i, sub(a))
 			if inStruct && !containsInt(p.InStructs, i) {
-				p.InStructs = append(p.InStructs, i)
+				p.InStructs = append(slices.Clip(p.InStructs), i)
 			}
 		}
 		for i, r := range p.Results {
-			p.Results[i] = sub(r)
+			put(&p.Results, i, sub(r))
 		}
 		if p.Result != "" {
 			p.Result = sub(p.Result)

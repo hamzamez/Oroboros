@@ -37,6 +37,7 @@ func TestAVariantHasNoComponents(t *testing.T) {
 
 // TestAVariantsDeclarationIsRefusedAsItIsWritten: each rule of a variant's declaration and of its instance, in J's words.
 func TestAVariantsDeclarationIsRefusedAsItIsWritten(t *testing.T) {
+	t.Parallel()
 	const f = "export fn f(n ∈ 0..9) (Int) { 1 }\n"
 	for _, c := range []struct{ src, want string }{
 		{"set L = 'nil ∪ 'cons(L)\n" + f, "set L: 'cons carries a L, so the set is defined by itself"},

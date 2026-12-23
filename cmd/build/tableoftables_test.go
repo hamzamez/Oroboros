@@ -11,6 +11,7 @@ import (
 // A TABLE OF TABLES IS READ AT ITS ROWS' WIDTH (ir/final.go, ADR 0189 item 1; nested-2026-12-12): the rows stored and the rows read are one class.
 // Each chosen by itself, windows read rows of bytes eight bytes a cell, and Go and the JVM did not build the program.
 func TestATableOfTablesIsReadAtItsRowsWidth(t *testing.T) {
+	planted.Beside(t)
 	const head = "use io\nexport fn main() {\n"
 	const each = "    loop i = 0 {\n        i >= len(t) -> ()\n        else -> { u = t[i]; loop j = 0 { j >= len(u) -> (); else -> { io.print_int(u[j]); again(j + 1) } }; again(i + 1) }\n    }\n}\n"
 	const rule = head + "    b = utf8_encode(\"abcdefghi\")\n    t = alloc(array { array { b[3 * r + c] : c ∈ 0..2 } : r ∈ 0..2 })\n" + each

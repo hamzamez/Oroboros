@@ -102,6 +102,7 @@ func TestASegmentIsLentToADefinition(t *testing.T) {
 // hosts, and what is outside the part is as it was. A host that hands back storage of its
 // own, or a JVM declaration that states no such call, refuses one, where it is written.
 func TestASegmentAtAHostThatWritesIt(t *testing.T) {
+	planted.Beside(t)
 	path := filepath.ToSlash(filepath.Join(t.TempDir(), "seg.txt"))
 	src := `use os
 use io

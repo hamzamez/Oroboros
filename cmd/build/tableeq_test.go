@@ -11,6 +11,7 @@ import (
 // A TABLE OF TABLES IS EQUAL ROW BY ROW (eval/call.go, rowsEqual; ADR 0186, the book's finding 319): `==` of two tables of tables an export is given reached the IR's `eq`, a target's
 // equality being of a table of words, and IR_P did not verify (W5). Its rows' type is known from the parameter's, at every depth. The Go is called on Go's slices.
 func TestATableOfTablesIsEqualRowByRow(t *testing.T) {
+	t.Parallel()
 	const src = "export fn same(a ∈ Array(Array(0..9)), b ∈ Array(Array(0..9))) (Bool) { a == b }\n" +
 		"export fn same3(a ∈ Array(Array(Array(0..9))), b ∈ Array(Array(Array(0..9)))) (Bool) { a == b }\n"
 	dir := t.TempDir()

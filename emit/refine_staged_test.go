@@ -743,7 +743,6 @@ func TestAProgramLoadedWithoutItsTargetIsRefusedStaged(t *testing.T) {
 			"Sscan is not bound"},
 		{"use go\nuse go/fmt\nexport fn f(x ∈ 0..9) { fmt.Println(x) }", "x is Int, but Array(go.Value) is required here"},
 	} {
-		emit.ResetImports()
 		tg, err := emit.LoadTargetLayers("go", []string{filepath.Join("..", "targets")}, []string{filepath.Join("..", "lib")})
 		if err != nil {
 			t.Fatal(err)
@@ -778,7 +777,6 @@ func TestAConcreteTypeGoesWhereAnInterfaceIsWantedStaged(t *testing.T) {
 		if err := os.WriteFile(filepath.Join(dir, "x", "x.oro"), []byte("repr -2^63..2^63-1 word\nset Int = host \"int\"\n"+src), 0o644); err != nil {
 			t.Fatal(err)
 		}
-		emit.ResetImports()
 		tg, err := emit.LoadTargetLayers("x", []string{dir})
 		if err != nil {
 			t.Fatal(err)

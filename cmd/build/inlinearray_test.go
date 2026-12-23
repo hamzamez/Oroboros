@@ -116,6 +116,7 @@ export fn main() {
 // bytes, so a table of 31 is refused naming the field. Planted: unclaimed, it
 // builds.
 func TestAnInlineArraysLengthIsClaimed(t *testing.T) {
+	t.Parallel()
 	short := strings.Replace(fontRoundTrip, "LAST", "30", 1)
 	if _, err := buildOnly(t, short, "windows"); err == nil || !strings.Contains(err.Error(), "lfFaceName") {
 		t.Errorf("a face name of 31 bytes: %v", err)

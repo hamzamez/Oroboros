@@ -4,8 +4,6 @@ import (
 	"regexp"
 	"strings"
 	"testing"
-
-	"github.com/hamzamez/oroboros/emit"
 )
 
 // genOn prints src's exports on target by the compiler that ships (compiledCode); name is the old route's, kept for the callers.
@@ -63,17 +61,16 @@ func TestEveryTargetHasMultipleResults(t *testing.T) {
 // Java shares one record per result SHAPE rather than generating one per
 // function, so two functions returning (int int) do not make two types.
 func TestJavaSharesRecordsByShape(t *testing.T) {
-	for k := range emit.JavaRecords {
-		delete(emit.JavaRecords, k)
-	}
+	var both string // one program: compiled apart, as they were, each has the one record whatever is shared
 	for _, n := range []string{"d", "e"} {
-		if _, err := genOn(t, "java", "export fn "+n+"(a ∈ -2^62..2^62, b ∈ 1..1000) (Int × Int) { (a + b, a - b) }", n); err != nil {
-			t.Fatal(err)
-		}
+		both += "export fn " + n + "(a ∈ -2^62..2^62, b ∈ 1..1000) (Int × Int) { (a + b, a - b) }\n"
 	}
-	if len(emit.JavaRecords) != 1 {
+	if _, err := genOn(t, "java", both, "d"); err != nil {
+		t.Fatal(err)
+	}
+	if len(lastOn.Printed().JavaRecords) != 1 {
 		t.Errorf("two functions of one shape must share one record, got %d: %v",
-			len(emit.JavaRecords), emit.JavaRecords)
+			len(lastOn.Printed().JavaRecords), lastOn.Printed().JavaRecords)
 	}
 }
 

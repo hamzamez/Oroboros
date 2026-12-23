@@ -25,6 +25,7 @@ package presburger
 
 import (
 	"fmt"
+	"github.com/hamzamez/oroboros/tally"
 	"math"
 	"math/big"
 	"math/bits"
@@ -335,7 +336,7 @@ func Valid(hyps []*Formula, goal *Formula) Result {
 }
 
 // ExactN counts the questions given to the exact decision, as QuickN the quick one's.
-var ExactN int
+var ExactN tally.N
 
 // SatisfiesAll decides whether the conjunction of fs has a model, FACTOR BY
 // FACTOR: fs split into the classes of the relation "shares a free symbol"
@@ -349,7 +350,7 @@ var ExactN int
 // past the budget, once a true hypothesis joined it, and a false one took the
 // budget's whole time to refuse.
 func SatisfiesAll(fs []*Formula) Result {
-	ExactN++
+	ExactN.Inc()
 	if len(fs) == 0 {
 		return Sat
 	}

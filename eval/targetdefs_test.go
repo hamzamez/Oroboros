@@ -18,6 +18,7 @@ import (
 // nothing checks. Here a program uses every module a target's library defines, so each definition is resolved, on each target
 // whose files hold definitions. THE PLANTED LAYER: a module whose one definition names an unimported module, refused.
 func TestEveryTargetDefinitionResolves(t *testing.T) {
+	t.Parallel()
 	layers := []string{filepath.Join("..", "targets")}
 	for _, target := range []string{"go", "java", "browser", "windows", "windows32"} {
 		mods, defs, err := targetDefinitionsResolve(target, layers)
@@ -42,7 +43,6 @@ func TestEveryTargetDefinitionResolves(t *testing.T) {
 // targetDefinitionsResolve loads target over layers and resolves a program that uses every module its library defines: the
 // modules and the definitions it reached.
 func targetDefinitionsResolve(target string, layers []string) (int, int, error) {
-	emit.ResetImports()
 	tg, err := emit.LoadTargetLayers(target, layers, []string{filepath.Join("..", "lib")})
 	if err != nil {
 		return 0, 0, err

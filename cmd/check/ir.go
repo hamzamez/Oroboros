@@ -241,10 +241,9 @@ func printText(targets map[string]*emit.Target, source, target string, p *ir.Pro
 	}
 	// THE TEXT'S RANGES, READ BY ONE WHO BELIEVES NONE (ir/judge, carried-research step 6): each asked of its own statement
 	seen := judge.Read(p, judge.HostOf(tg))
-	emit.ResetImports()
+	tg.PrintAnew()
 	// the unit gen printed the sweep's files under, which names none (emit.GoUnit)
-	emit.GoUnit = emit.GoUnitOf("")
-	defer func() { emit.GoUnit = "" }()
+	tg.Printed().GoUnit = emit.GoUnitOf("")
 	funcs := map[string]string{}
 	for _, f := range p.Funcs {
 		var code string
@@ -267,9 +266,9 @@ func printText(targets map[string]*emit.Target, source, target string, p *ir.Pro
 	}
 	switch backend {
 	case "js":
-		return emit.JSFile(funcs), seen, nil
+		return tg.Printed().JSFile(funcs), seen, nil
 	case "java":
-		return emit.JavaFile(strings.TrimSuffix(emittedName(source, target), ".java"), funcs), seen, nil
+		return tg.Printed().JavaFile(strings.TrimSuffix(emittedName(source, target), ".java"), funcs), seen, nil
 	case "llvm":
 		// the functions the text marks internal stay so, as the file has them (the evaluator's callees)
 		inner := map[string]bool{}
@@ -280,7 +279,7 @@ func printText(targets map[string]*emit.Target, source, target string, p *ir.Pro
 		}
 		return llvm.FileOf(tg, funcs, "", inner), seen, nil
 	}
-	return emit.File("gauntlet", funcs), seen, nil
+	return tg.Printed().File("gauntlet", funcs), seen, nil
 }
 
 // irItem is what the ir step found of one program, kept by its item memo: its ranges by their reasons, its functions and operations.

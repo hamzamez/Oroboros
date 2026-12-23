@@ -34,6 +34,7 @@ func ranFor(t *testing.T, exe, stdin string, args ...string) (stdout, stderr str
 // status line, its header and its body, with the one Go's client reads. A redirection is one answer without -L and followed with it, a cut body and a
 // server that does not answer are status 1. Everything is on 127.0.0.1.
 func TestFetchAgreesWithGosClient(t *testing.T) {
+	t.Parallel()
 	exe := filepath.Join(t.TempDir(), "fetch.exe")
 	if err := run("../../targets", "../../examples/net/fetch.oro", "go", exe, "../../lib", false, false, ""); err != nil {
 		t.Fatalf("build: %v", err)

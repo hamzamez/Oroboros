@@ -37,12 +37,12 @@ func TestACopysArgumentsAreItsOwn(t *testing.T) {
 		tg, f, asked := twoCopies(t)
 		Canonicalize(f)
 		f.facts = analyse(tg, f)
-		was := CopiesTaken
+		was := CopiesTaken.Get()
 		takeCopies(tg, f)
 		if len(*asked) == 0 {
-			return "", CopiesTaken - was
+			return "", CopiesTaken.Get() - was
 		}
-		return (*asked)[0], CopiesTaken - was
+		return (*asked)[0], CopiesTaken.Get() - was
 	}
 	if s, n := hull(); s != "int 0 9" || n != 2 {
 		t.Errorf("0..4 and 5..9 are to be asked as one hull, 0..9, of two copies: %q, %d", s, n)
@@ -67,9 +67,9 @@ func TestACopyMadeTwiceIsNotTaken(t *testing.T) {
 		f.Body.Stmts = append(f.Body.Stmts, Stmt{Op: OConst, Res: []V{4}, Lit: core.Int(1 << 20)}, last)
 		Canonicalize(f)
 		f.facts = analyse(tg, f)
-		was := CopiesTaken
+		was := CopiesTaken.Get()
 		takeCopies(tg, f)
-		return CopiesTaken - was
+		return CopiesTaken.Get() - was
 	}
 	if n := taken(); n != 0 {
 		t.Errorf("%d copies are taken where one's code is there twice, want none", n)

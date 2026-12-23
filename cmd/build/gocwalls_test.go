@@ -9,6 +9,7 @@ import (
 // ReadWriter's Peek and ReadSlice, each read before the next call, as Peek's; AvailableBuffer's empty window; io.CopyBuffer through a
 // scratch of 3 bytes, which the host overwrites and keeps nothing of; and a file's descriptor, an integer.
 func TestTheSurveysCFAndJDeclared(t *testing.T) {
+	t.Parallel()
 	const src = `use go
 use go/os as gos
 use go/os/File

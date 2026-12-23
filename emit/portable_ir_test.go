@@ -4,8 +4,6 @@ import (
 	"regexp"
 	"strings"
 	"testing"
-
-	"github.com/hamzamez/oroboros/emit"
 )
 
 // Each program here is printed by the compiler that ships (compiledCode), its target with its library layers.
@@ -24,8 +22,8 @@ func TestASingleResultPrimKeepsItsImport(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(out, "utf8.Valid(") || !emit.Imports["unicode/utf8"] {
-		t.Errorf("a single-result call dropped its import \"unicode/utf8\" (%v):\n%s", emit.Imports, out)
+	if !strings.Contains(out, "utf8.Valid(") || !lastOn.Printed().Imports["unicode/utf8"] {
+		t.Errorf("a single-result call dropped its import \"unicode/utf8\" (%v):\n%s", lastOn.Printed().Imports, out)
 	}
 	goBuilds(t, map[string]string{"main": out})
 }

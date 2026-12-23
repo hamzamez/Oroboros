@@ -14,6 +14,7 @@ import (
 // gzkeep (examples/io/gzkeep.oro) KEEPS A FILE'S NAME AND TIME IN ITS HEADER: what it writes read back by Go, and expanded elsewhere under another file name it is the same file at the
 // same time. A header's name that climbs is its last element, in the stream's directory, and nothing is written over.
 func TestGzkeepKeepsANameAndATime(t *testing.T) {
+	t.Parallel()
 	dir := t.TempDir()
 	exe := filepath.Join(dir, "gzkeep.exe")
 	if err := run("../../targets", "../../examples/io/gzkeep.oro", "go", exe, "../../lib", false, false, ""); err != nil {

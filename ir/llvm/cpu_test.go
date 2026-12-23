@@ -14,7 +14,6 @@ import (
 func TestATargetsCPUIsInItsModule(t *testing.T) {
 	load := func(name string) *emit.Target {
 		t.Helper()
-		emit.ResetImports()
 		tg, err := emit.LoadTargetLayers(name, []string{"../../targets"}, []string{"../../lib"})
 		if err != nil {
 			t.Fatal(err)

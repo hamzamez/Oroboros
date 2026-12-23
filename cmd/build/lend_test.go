@@ -112,6 +112,7 @@ func TestABufferWrittenInAnOrderedHost(t *testing.T) {
 // the JVM's forEachOrdered and Go's slices.EqualFunc, and on windows through InitOnceExecuteOnce, three tables written at once. THE PLANTED
 // FAULT lends one buffer at most, as before: each is refused.
 func TestAFunctionGivenToAHostWritesSeveralBuffers(t *testing.T) {
+	planted.Beside(t)
 	two := func(uses, call, lam, after string) string {
 		return uses + "\nfn histogram(t ∈ " + map[bool]string{true: "long_array", false: "Array(Int)"}[strings.Contains(uses, "java")] + ") {\n" +
 			"    var h := array { 0 : _ ∈ 0..15 }\n    var g := array { 0 : _ ∈ 0..15 }\n" +

@@ -7,6 +7,7 @@ import (
 // A STORED RECORD KEEPS ITS PROGRAM'S VARIABLES (the book's finding 191). The pass that places records opens the
 // residual by its binders' hints, and reduction leaves two binders of one hint, the outer read under the inner.
 func TestAStoredRecordKeepsItsVariables(t *testing.T) {
+	t.Parallel()
 	const src = `use io
 fn k(a) { x = io.print_int(a + 1); a * 100 + x }
 export fn main() {

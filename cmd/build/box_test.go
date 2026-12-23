@@ -15,6 +15,7 @@ import (
 // a string, a Boolean, a double and a host's value enter as they are, and an integer at
 // another of Go's types by its conversion.
 func TestATableEntersABoxByItsHostType(t *testing.T) {
+	planted.Beside(t)
 	const src = `use go
 use go/bytes
 use go/bytes/Buffer as buf

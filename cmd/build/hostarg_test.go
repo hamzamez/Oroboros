@@ -24,6 +24,7 @@ import (
 // reducer's here, core.PlantElementsUnfolded, was read by nothing since its
 // deletion (witnesses-2026-12-10).
 func TestARuleAtAHostsArgumentIsItsExtension(t *testing.T) {
+	t.Parallel()
 	const hist = "use io\nuse js/Array\n\n" +
 		"fn histogram(t ∈ Array(Int)) where ∀ k ∈ 0..len(t) - 1 : 0 <= t[k] && t[k] <= 15 {\n" +
 		"    var h := array { 0 : _ ∈ 0..15 }\n    Array.forEach(t, fn(x) { h[x] := h[x] + 1 })\n    h\n}\n\n" +

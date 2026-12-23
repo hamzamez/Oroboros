@@ -94,3 +94,11 @@ func Seed(t testing.TB) int64 {
 
 // PlantSeedOfTheClock draws from the clock under the check too (TestASearchDrawsFromTheCodeItReads).
 var PlantSeedOfTheClock bool
+
+// Beside lets a test run beside others of its process where its faults are not due: one that plants a fault changes the compiler for every test running, so it runs alone (sideby-2026-12-23). A test with no fault says t.Parallel itself.
+func Beside(t *testing.T) {
+	t.Helper()
+	if !DueAt(t, 1) {
+		t.Parallel()
+	}
+}

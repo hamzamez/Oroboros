@@ -12,6 +12,7 @@ import (
 // names, as the book's Church booleans do, and the connectives keep their
 // meaning beside a definition of `and`: the reader never passes through it.
 func TestTheConnectivesAreNoLanguageNames(t *testing.T) {
+	t.Parallel()
 	const church = "fn yes(t, e) { t }\n\nfn no(t, e) { e }\n\n" +
 		"fn not(b) { b(no, yes) }\n\nfn and(p, q) { p(q, no) }\n\nfn or(p, q) { p(yes, q) }\n\n" +
 		"fn cond(c, a, b) { c(a, b) }\n\n" +

@@ -13,6 +13,7 @@ import (
 // A RULE'S EFFECT HAPPENS ONCE AT EACH INDEX, WHERE THE RULE IS WRITTEN (ruleeffect-2026-12-22, effects.md §2). A table by a rule is staged where it is read, as often as it is read or never, so a rule that prints printed twice or
 // not at all, and one that writes a `var` was refused, or lost the write. It is filled where it is written, by the loop a `var`'s table is. One program for a target, each table a line of its own.
 func TestARulesEffectHappensOnce(t *testing.T) {
+	planted.Beside(t)
 	const say = "{ io.print_int(k); k }"
 	cases := []struct{ body, want string }{
 		{"t = array { " + say + " : k ∈ 0..3 }\n    0", "0 1 2 3 0"},

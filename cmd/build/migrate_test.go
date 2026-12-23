@@ -129,6 +129,7 @@ func (r *rows) Next(dest []driver.Value) error {
 // golib-net-2026-12-22). The program is a function of a Go program with a driver of the test's: a first run, a second with nothing to do, a file
 // that fails and leaves the state as it was, and the run after it is mended, which goes on from there.
 func TestMigrateRunsEachFileOnce(t *testing.T) {
+	t.Parallel()
 	dir := t.TempDir()
 	write := func(name, text string) {
 		if err := os.MkdirAll(filepath.Dir(filepath.Join(dir, name)), 0o755); err != nil {

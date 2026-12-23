@@ -26,6 +26,7 @@ import (
 // says, the binding included, which only the two of them can derive; a server of another authority or for another name is refused with status 3 and is
 // sent nothing.
 func TestTlscatIsAClientOverTLS(t *testing.T) {
+	t.Parallel()
 	if _, err := exec.LookPath("go"); err != nil {
 		t.Skip("go is not on the path")
 	}

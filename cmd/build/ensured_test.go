@@ -17,6 +17,7 @@ import (
 // The faults: the claim forgotten; a proven claim erased with the marks, so that an index
 // does not know it; a lent buffer's value after the call read as the one before it.
 func TestAnEnsureIsItsCallersFact(t *testing.T) {
+	t.Parallel()
 	const fs = `use io
 fn f(n ∈ 0..100) (a ∈ 0..700, b ∈ 0..700) ensure a <= b {
     loop i = 0, j = 0 {
@@ -100,6 +101,7 @@ export fn main() {
 // decided of the tuple's last component, proven where true and refused where not. The
 // fault: the definition lowered with its one result, which its body does not give.
 func TestOneResultBesideALentBuffer(t *testing.T) {
+	t.Parallel()
 	src := func(head, body string) string {
 		return `use io
 fn take(b ∈ Array(0..9) inout` + head + ` {
@@ -144,6 +146,7 @@ export fn main() {
 // its own; with a result beside them, or none. The faults: one lent buffer's value taken
 // for another's, which a false claim passes; a primed name with no value at the caller.
 func TestALentBuffersEnsure(t *testing.T) {
+	t.Parallel()
 	const fill = `use io
 fn fill(b ∈ Array(0..9) inout, v ∈ 0..9) () ensure ∀ i ∈ 0..len(b) - 1 : b'[i] == v {
     loop k = 0 invariant 0 <= k && k <= len(b) && (∀ i ∈ 0..k - 1 : b[i] == v) {

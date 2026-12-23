@@ -50,6 +50,7 @@ func linesReference(x []byte, col int) (out string, status int) {
 }
 
 func TestLinesFoldsTheLineSplit(t *testing.T) {
+	t.Parallel()
 	if _, err := exec.LookPath("go"); err != nil {
 		t.Skip("go is not on the path")
 	}

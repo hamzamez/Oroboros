@@ -179,6 +179,7 @@ func TestNoReaderCanTell(t *testing.T) {
 // A VALUE HELD WHOLE FOR ANOTHER READER IS CUT FOR THE ONE THAT ASKS FOR A WORD: a, b words, p = a·b is read whole by the quotient, m = (p / k)·k is asked a word of, and r = p − m is proven in one. Where p was no residue
 // its reader took none, and m was held in two words.
 func TestAWholeValueIsCutForItsReader(t *testing.T) {
+	t.Parallel()
 	tg, err := emit.LoadTargetLayers("go", []string{"../targets"}, []string{"../lib"})
 	if err != nil {
 		t.Fatal(err)

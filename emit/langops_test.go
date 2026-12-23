@@ -20,6 +20,7 @@ import (
 // promotable: division truncates toward zero, the remainder takes the
 // dividend's sign, and `(a/b)*b + a%b == a`.
 func TestEveryTargetProvidesTheLanguageOperators(t *testing.T) {
+	t.Parallel()
 	for _, dir := range []string{"../targets/go", "../targets/js", "../targets/java", "../targets/windows"} {
 		tg, err := LoadTarget(dir)
 		if err != nil {
@@ -55,6 +56,7 @@ func TestEveryTargetProvidesTheLanguageOperators(t *testing.T) {
 // enforce it — otherwise a host that spells something `<` for another purpose
 // could be picked, or `+` could resolve to a predicate.
 func TestTheOperatorSearchRespectsTheResultKind(t *testing.T) {
+	t.Parallel()
 	for _, dir := range []string{"../targets/go", "../targets/java", "../targets/windows"} {
 		tg, err := LoadTarget(dir)
 		if err != nil {
@@ -77,6 +79,7 @@ func TestTheOperatorSearchRespectsTheResultKind(t *testing.T) {
 // integers and `f+` for floats; the search compares the whole unqualified name,
 // so `f+` cannot match `+`.
 func TestFloatArithmeticIsNotPromoted(t *testing.T) {
+	t.Parallel()
 	tg, err := LoadTarget("../targets/go")
 	if err != nil {
 		t.Fatal(err)
@@ -103,6 +106,7 @@ func TestFloatArithmeticIsNotPromoted(t *testing.T) {
 // This is the one place the promotion is not just a rename, and without it the
 // same source printed 7003 on three targets and 7003.5 on the fourth.
 func TestJavaScriptDivisionIsIntegerDivision(t *testing.T) {
+	t.Parallel()
 	tg, err := LoadTarget("../targets/js")
 	if err != nil {
 		t.Fatal(err)
@@ -143,6 +147,7 @@ func TestJavaScriptDivisionIsIntegerDivision(t *testing.T) {
 // realized per result window, each realization's declared result set the
 // window where it computes the and, and the IR picks by the proven result.
 func TestTheBitOperationsAreTheLanguagesOnEveryTarget(t *testing.T) {
+	t.Parallel()
 	ops := []string{"&", "|", "⊕", "~", "<<", ">>", "mod"}
 	for _, dir := range []string{"go", "java", "js", "windows"} {
 		tg, err := LoadTarget("../targets/" + dir)
@@ -227,6 +232,7 @@ func TestTheBitOperationsAreTheLanguagesOnEveryTarget(t *testing.T) {
 // hosts agreeing on their meaning inside the window. Only the result had been
 // left to whatever the host happened to say.
 func TestTheLanguagesArithmeticIsTypedByTheLanguage(t *testing.T) {
+	t.Parallel()
 	for _, dir := range []string{"../targets/go", "../targets/js", "../targets/java", "../targets/windows"} {
 		tg, err := LoadTarget(dir)
 		if err != nil {

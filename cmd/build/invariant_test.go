@@ -26,6 +26,7 @@ import (
 //     version at the loop head has none (PlantInPlaceNoLength);
 //   - an out cell's value without its cell's set (PlantCellValueUnbounded).
 func TestALoopsInvariantIsHoaresRule(t *testing.T) {
+	t.Parallel()
 	// s rises by 1 or 2 a step, so s ≤ 2·i, and t[s] is inside a table of 201.
 	loop := func(inv string) string {
 		return "use io\n\nfn walk(n ∈ 0..100) (Int) {\n    t = alloc(array { k % 10 : k ∈ 0..200 })\n" +

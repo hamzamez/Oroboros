@@ -13,6 +13,7 @@ import (
 // the model was the product's envelope's, no run's. A table parameter is no run. THE PLANTED FAULTS ask no run, and decide the run
 // by its intervals alone, which do not ask a division's requirement, so n = 7 is said to hold.
 func TestARefusalsValuesAreRun(t *testing.T) {
+	planted.Beside(t)
 	cases := []struct{ src, want string }{
 		{"fn g(n ∈ 0..20) (Int) where n < 10 { n }\nexport fn f(n ∈ 0..20) (Int) { g(n) }\n", "run at n = 10: false there"},
 		{"export fn f(n ∈ 0..10) (Int) { x = loop i = 0, x = 0 { i >= n -> x; else -> again(i + 1, x + 1) }; 100 / (x - 7) }\n", "run at n = 7: false there"},

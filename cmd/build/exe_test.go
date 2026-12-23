@@ -21,6 +21,7 @@ import (
 // and of the program itself, a PE file Go's linker made: every section and library, and the line of an address by DWARF and by Go's table. What it
 // should say is computed here by the same packages of Go's.
 func TestExeReadsAnObjectFile(t *testing.T) {
+	t.Parallel()
 	root, err := exec.Command("go", "env", "GOROOT").Output()
 	if err != nil {
 		t.Skip("go is not on the path")

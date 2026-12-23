@@ -30,6 +30,7 @@ const preorderMax3 = "use io\nuse order\n\n" +
 // THE PLANTED FAULTS: the application left as it is, and the imported one not
 // read; each leaves a name that is no set.
 func TestASetValuedFunctionIsUnfolded(t *testing.T) {
+	t.Parallel()
 	if out, err := runOn(t, antisymLarger, "go"); err != nil || out != "7" {
 		t.Errorf("a local set-valued function: %q, %v; want 7", out, err)
 	}
@@ -97,6 +98,7 @@ func TestAPreorderIsReadThroughItsRank(t *testing.T) {
 // `where`; a comparator by the last digit keeps ties in the left table's order,
 // on every target.
 func TestTheMergeIsProvenOnce(t *testing.T) {
+	t.Parallel()
 	src, err := os.ReadFile("../../examples/logic/merge.oro")
 	if err != nil {
 		t.Fatal(err)

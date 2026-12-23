@@ -30,6 +30,7 @@ func spined(c *big.Int) *big.Int {
 
 // A constant the passes write is the integer it was, at every size and either sign: its higher digits past 10^15 are digits in their turn.
 func TestAConstantHasAllItsDigits(t *testing.T) {
+	planted.Beside(t)
 	fails := func() (n int) {
 		r := rand.New(rand.NewSource(1))
 		for bits := uint(1); bits <= 420; bits++ {

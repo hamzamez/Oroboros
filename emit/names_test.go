@@ -23,6 +23,7 @@ func loadNames(t *testing.T, files map[string]string) (*Target, error) {
 }
 
 func TestABareTypeResolvesInItsOwnModule(t *testing.T) {
+	t.Parallel()
 	tg, err := loadNames(t, map[string]string{"m": `set error = host "error"
 module m {
     set T = host "t"
@@ -56,6 +57,7 @@ module m {
 // A COMPANION NAMES ITS TYPE WITHOUT QUALIFICATION — theories.md §3.4's own
 // example — and it is the path that encloses, so the flat spelling agrees.
 func TestACompanionNamesItsTypeBare(t *testing.T) {
+	t.Parallel()
 	for _, body := range []string{
 		`module m {
     set T = host "t"
@@ -83,6 +85,7 @@ module m/T {
 // RESOLUTION RUNS ON THE GLUED TARGET: the type in one file, its use bare in
 // another file of the same module and layer.
 func TestResolutionSeesTheWholeTarget(t *testing.T) {
+	t.Parallel()
 	tg, err := loadNames(t, map[string]string{
 		"types": `module m {
     set T = host "t"
@@ -102,6 +105,7 @@ func TestResolutionSeesTheWholeTarget(t *testing.T) {
 // A CONSTANT IS A NAME LIKE ANY OTHER: one declared in an enclosing module is
 // a range endpoint in its child.
 func TestAConstantResolvesThroughAnEnclosingModule(t *testing.T) {
+	t.Parallel()
 	tg, err := loadNames(t, map[string]string{"m": `module m {
     Max ∈ set { 99 } = host "Max"
     module k {

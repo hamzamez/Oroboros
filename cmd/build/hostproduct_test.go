@@ -12,6 +12,7 @@ import (
 // and prints one unit of the pair, the wrong answer found writing the Go
 // library's codecs.
 func TestAHostsProductIsSeveralValues(t *testing.T) {
+	t.Parallel()
 	const apart = "use go\nuse go/fmt\nuse go/unicode/utf16\n" +
 		"export fn main() {\n    (a, b) = utf16.EncodeRune(128578)\n    fmt.Println(a, b)\n}\n"
 	if out, err := runOn(t, apart, "go"); err != nil || strings.TrimSpace(out) != "55357 56898" {

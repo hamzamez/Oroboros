@@ -12,6 +12,7 @@ import (
 // what gave it, a pure call or a table's element, had the call's name whatever changed it since: `count(c) == 0` was read before `fill(c)` and proven after it, and the program printed 2 where its function claims 0.
 // Planted: PlantMadeObjectTimeless, each of the four accepted again.
 func TestAnObjectNamedByWhatMadeItHasItsState(t *testing.T) {
+	planted.Beside(t)
 	const reg = `provides go reg {
     pub set Set = host "*flag.FlagSet"
     pub fn all() (Set) pure { host expr "flag.CommandLine" import "flag" }

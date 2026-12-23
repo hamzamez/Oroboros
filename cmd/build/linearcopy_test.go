@@ -14,6 +14,7 @@ import (
 // owns"); the compiler that ships accepts it, and this is the answer that makes accepting it sound. PLANTED:
 // PlantAdoptShares takes the held table as the buffer, so the write reaches a.
 func TestAResultThatIsItsParameterIsACopy(t *testing.T) {
+	planted.Beside(t)
 	const src = "use io\n" +
 		"fn bad(s ∈ Array(0..255)) (r ∈ Array(0..255)) { s }\n" +
 		"export fn main() {\n" +

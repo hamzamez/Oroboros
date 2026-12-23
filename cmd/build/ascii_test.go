@@ -32,6 +32,7 @@ func buildAndRun(t *testing.T, src, target, bigRepr string) (string, error) {
 // elements are proven in 0..127 is text; one that may hold 200 is refused,
 // saying which argument, before any target is asked.
 func TestASCIIsDomainIsDecided(t *testing.T) {
+	t.Parallel()
 	const ok = "use win/print\n" +
 		"export fn main() {\n" +
 		"    var b := array { 48 : _ ∈ 0..3 }\n" +
@@ -52,6 +53,7 @@ func TestASCIIsDomainIsDecided(t *testing.T) {
 // them on one buffer, joined by ++. THE PLANTED FAULT takes the observer away,
 // and the second is a use after the buffer was handed on.
 func TestASCIIObservesALiveBuffer(t *testing.T) {
+	t.Parallel()
 	const src = "use win/print\n" +
 		"export fn main() {\n" +
 		"    var b := array { 48 : _ ∈ 0..3 }\n" +

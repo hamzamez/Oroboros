@@ -18,6 +18,7 @@ import (
 
 // THE PROGRAMS OF THE MEMORY MODEL ANSWER WHAT GO WRITTEN BY HAND DOES (ADR 0261), of random inputs of a fresh seed: occur, each place of a word by its line, overlapping ones too; longest, a line kept while the rest is read; postings, sorted numbers through their gaps' varints and back.
 func TestTheMemoryModelsProgramsRun(t *testing.T) {
+	t.Parallel()
 	dir := t.TempDir()
 	seed := planted.Seed(t)
 	r := rand.New(rand.NewSource(seed))

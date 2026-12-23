@@ -31,6 +31,7 @@ import (
 //
 // The faults named are the old compiler's, and went with it at step 5(e1): the evaluator meets none of them here.
 func TestTheBooksFindings100And101(t *testing.T) {
+	t.Parallel()
 	const caseThenInsert = `use io
 export fn main() {
     var m := map(4)

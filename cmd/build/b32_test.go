@@ -17,6 +17,7 @@ import (
 // one length ordered as the inputs are, E_hex monotone (RFC 4648 §7), which the standard alphabet is not; and letters that are none
 // said, what came before written, the status 1.
 func TestB32IsGosBase32AsAStream(t *testing.T) {
+	t.Parallel()
 	dir := t.TempDir()
 	exe := filepath.Join(dir, "b32.exe")
 	if err := run("../../targets", "../../examples/codec/b32.oro", "go", exe, "../../lib", false, false, ""); err != nil {

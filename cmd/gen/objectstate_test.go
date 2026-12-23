@@ -11,6 +11,7 @@ import (
 // AN OBJECT IS NAMED WITH ITS STATE (ir/epoch.go; ADR 0256): a host's pure call of an object is a function of what the object holds then, so two with a call between them that may change it are two values. Whether a set has n, before n is added
 // and after, was one proposition: that they are equal was proven, and so was a `where` that a `delete` had made false. The fault names an object by its identity alone.
 func TestAnObjectIsNamedWithItsState(t *testing.T) {
+	planted.Beside(t)
 	const use = "use js/Set as S\nfn needs(s, n) where S.has(s, n) { 1 }\nexport fn g(n ∈ Int) (Int) { s = S.new(); "
 	cases := []struct {
 		name, body string

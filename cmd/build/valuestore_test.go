@@ -38,6 +38,7 @@ export fn main() {
 // target. A name that is no var is still written by nothing. THE PLANTED FAULTS: the store into the value itself, refused as a buffer read after its store (P3), and
 // a table asked at the width it had before a copy parted its class from a wider one's, which W11 refuses.
 func TestAStoreIntoAValueIsIntoItsCopy(t *testing.T) {
+	planted.Beside(t)
 	const want = "12003 13003 3 50003 50003 74 720 3"
 	targets := []string{"go", "windows"}
 	if _, err := exec.LookPath("node"); err == nil {

@@ -28,6 +28,7 @@ import (
 // runs it, and requires one output. The guard below keeps it from going
 // vacuous: a name added to `os` or `io` and not called here fails.
 func TestEveryPortableNameRunsOnEveryHost(t *testing.T) {
+	t.Parallel()
 	const src = "../../examples/io/roundtrip.oro"
 	text, err := os.ReadFile(src)
 	if err != nil {

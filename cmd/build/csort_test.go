@@ -17,6 +17,7 @@ import (
 // expansion after the check, which refuses the histogram by R3, and the
 // decided claim erased, which refuses its store.
 func TestADefinitionIsABuffersHost(t *testing.T) {
+	t.Parallel()
 	b, err := os.ReadFile("../../examples/callbacks/csort.oro")
 	if err != nil {
 		t.Fatal(err)

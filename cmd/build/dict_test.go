@@ -63,6 +63,7 @@ func dictServer(t *testing.T, defs map[string][]string, banner, end string) (str
 // examples/text/dict.oro IS A CLIENT OF RFC 2229 over Go's net/textproto (golib-text-2026-12-22), against a server made here: a text whose lines begin with dots comes back as it
 // was, a word is quoted as one string, and no answer the exchange is not at is read as a text.
 func TestDictAsksADictionaryServer(t *testing.T) {
+	t.Parallel()
 	exe := builtExample(t, "text/dict.oro")
 	long := strings.Repeat("word ", 20000)
 	defs := map[string][]string{
@@ -109,6 +110,7 @@ func TestDictAsksADictionaryServer(t *testing.T) {
 
 // what the program relies on of the package, asked of Go: a dot-encoding is read back whole.
 func TestADotEncodingIsReadBack(t *testing.T) {
+	t.Parallel()
 	for _, s := range []string{"", ".", "..\n", "a\n.\nb", "\n\n", "a\rb\n"} {
 		var b strings.Builder
 		w := textproto.NewWriter(bufio.NewWriter(&b)).DotWriter()

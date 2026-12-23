@@ -38,6 +38,7 @@ var goWord = core.Word{Lo: -1 << 63, Hi: 1<<63 - 1}
 // operation is LINEAR and the host winning where it is QUADRATIC — so a target
 // declares what somebody measured.
 func TestTheTargetChoosesTheRepresentation(t *testing.T) {
+	t.Parallel()
 	sig := resultSig(t, "0..2^1300")
 	for _, c := range []struct {
 		dir   string
@@ -78,6 +79,7 @@ func TestTheTargetChoosesTheRepresentation(t *testing.T) {
 // change of which programs are legal, which is ADR 0009's rule broken at the
 // representation boundary.
 func TestBothRepresentationsAdmitTheSameValues(t *testing.T) {
+	t.Parallel()
 	for bits := 2*limbBits + 1; bits <= 2400; bits++ {
 		w := (bits + limbBits - 1) / limbBits
 		// The largest value the limb rung accepts, plus one: the top limb reaches
@@ -102,6 +104,7 @@ func TestBothRepresentationsAdmitTheSameValues(t *testing.T) {
 // `panic`, `throw`, `throw`, `ud2`. windows needs it most, because it ships no
 // bignum to fall back to.
 func TestEveryTargetDeclaresTheCarryTrap(t *testing.T) {
+	t.Parallel()
 	for _, dir := range []string{"../targets/go", "../targets/js", "../targets/java",
 		"../targets/windows"} {
 		tg, err := LoadTarget(dir)
@@ -179,6 +182,7 @@ func resultSig(t *testing.T, result string) *core.Sig {
 
 // AND A TARGET MAY NOT DECLARE IT, for the same reason it may not declare `if`.
 func TestNoTargetDeclaresTheAscription(t *testing.T) {
+	t.Parallel()
 	for _, dir := range []string{"../targets/go", "../targets/js", "../targets/java",
 		"../targets/windows"} {
 		tg, err := LoadTarget(dir)

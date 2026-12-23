@@ -16,6 +16,7 @@ import (
 // type checker decides it there. PlantSortClaimDropped marks nothing again:
 // the unread claims build, and the read one is refused inside the body.
 func TestACallsSortClaimIsDecidedAtTheCall(t *testing.T) {
+	t.Parallel()
 	if testing.Short() {
 		t.Skip("builds Go and windows programs")
 	}
@@ -50,6 +51,7 @@ func TestACallsSortClaimIsDecidedAtTheCall(t *testing.T) {
 // 81): `ignore(g(30))` owes g's range as `x = g(30); ()` does, where the pure
 // value was the unit with nothing kept. PlantDeadClaimDropped drops them again.
 func TestADiscardedCallOwesItsContract(t *testing.T) {
+	t.Parallel()
 	if testing.Short() {
 		t.Skip("builds Go and windows programs")
 	}
@@ -69,6 +71,7 @@ func TestADiscardedCallOwesItsContract(t *testing.T) {
 // `primes[5]` stayed a binding, and roundtrip's main on windows grew by a fifth.
 // PlantClaimCounted counts the copy again: the refusal names the binding.
 func TestAClaimsCopyIsNoUse(t *testing.T) {
+	t.Parallel()
 	if testing.Short() {
 		t.Skip("builds a Go program")
 	}
@@ -87,6 +90,7 @@ func TestAClaimsCopyIsNoUse(t *testing.T) {
 // hoisted them past the rule and the host call's binders: n read as the pair
 // (n, r) and the buffer as n. PlantWhereLeavesItsBinder hoists them again.
 func TestAWhereMarkStaysUnderItsBinder(t *testing.T) {
+	t.Parallel()
 	if testing.Short() {
 		t.Skip("builds a Go program")
 	}

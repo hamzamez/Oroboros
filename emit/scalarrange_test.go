@@ -49,6 +49,7 @@ import (
 // as "n is int 100 0, but int is required here" — a type mismatch reported
 // against the wrong thing, at the wrong place, for the wrong reason.
 func TestAnEmptyRangeIsRefusedWhereItIsWritten(t *testing.T) {
+	t.Parallel()
 	if _, err := core.Read("fn f(n ∈ 100..0) (Int) { n }"); err == nil {
 		t.Error("an empty range was accepted as a type")
 	} else if !strings.Contains(err.Error(), "the set 100..0 is empty") {

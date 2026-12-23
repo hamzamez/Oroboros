@@ -45,6 +45,7 @@ fn parse(text) {
 // a struct's fields filtered through the file, its declarations, its imports sorted. Each read stands before and after its change in one program,
 // and the answers are those of the same calls in Go: a second read merged with the first would give the first's.
 func TestAReadOfATreeStandsWhereItIsWritten(t *testing.T) {
+	t.Parallel()
 	src := treeHead + `
 fn twice(text, change) {
     case parse(text) {

@@ -33,6 +33,7 @@ func TestABindersClaimIsProvenOrRefused(t *testing.T) {
 // THE CORE'S ASCRIPTION IS NOT SURFACE (ADR 0062): written as a call it was a
 // trusted claim.
 func TestTheIsNotSurface(t *testing.T) {
+	t.Parallel()
 	_, err := core.ReadEntry("use go\nuse go/fmt\nexport fn main() {\n    x = the(\"int 0 5\", 10)\n    fmt.Println(x)\n}\n", "t.oro")
 	if err == nil || !strings.Contains(err.Error(), "`the` is the core's ascription, not J's") {
 		t.Errorf("the(…) in J: %v", err)

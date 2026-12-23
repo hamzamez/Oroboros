@@ -15,6 +15,7 @@ import (
 // Java, which allocates `new T[(int) n]`. Refused there, accepted on Go whose
 // max-len is its word, and a size that may be negative is refused on both.
 func TestAnAllocationsSizeIsAnObligation(t *testing.T) {
+	t.Parallel()
 	dir := t.TempDir()
 	cases := []struct {
 		name, body string
@@ -48,6 +49,7 @@ func TestAnAllocationsSizeIsAnObligation(t *testing.T) {
 // a result the postcondition allows lies in ensuresBound's interval. Each row
 // is a postcondition and a function giving the results it allows at x.
 func TestAnEnsuresBoundsItsResult(t *testing.T) {
+	t.Parallel()
 	read := func(src string) *core.Term {
 		term, err := core.ReadTerm(src)
 		if err != nil {

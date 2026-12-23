@@ -19,6 +19,7 @@ import (
 // False claims are refused saying so, true ones build, on Go and windows.
 // Two planted faults restore each hole.
 func TestEveryClaimIsDecidedWhereWritten(t *testing.T) {
+	t.Parallel()
 	const io = "use io\n\n"
 	false_ := map[string]struct{ src, says string }{
 		"a variable end, at a call": {io + "fn f(n ∈ 0..10, i ∈ 0..100) (Int) {\n    k ∈ 0..n = i\n    k\n}\n\n" +
@@ -89,6 +90,7 @@ func TestAClaimedConstantIsDecidedWhereWritten(t *testing.T) {
 // whose contract holds builds. The fault drops an unread call's contract
 // with its value: both false programs build.
 func TestAnUnreadCallOwesItsContract(t *testing.T) {
+	t.Parallel()
 	const head = "use io\n\nfn f(x ∈ 0..10) { x + 1 }\nfn g(x) where x != 0 { 100 / x }\n\n"
 	range_ := head + "export fn main() {\n    a = f(-1)\n    io.print_int(0)\n}\n"
 	where := head + "export fn main() {\n    b = g(0)\n    io.print_int(0)\n}\n"

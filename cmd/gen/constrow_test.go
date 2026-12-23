@@ -13,6 +13,7 @@ import (
 // taken to ℤ by 2^125 alone, its x, its quotient and its result integers of any size on Go. What they answer is cmd/build's
 // TestAConstantOfTwoWordsAnswers.
 func TestAConstantIsItsRowsLiteral(t *testing.T) {
+	planted.Beside(t)
 	const word = "export fn word(a ∈ 0..2^64-1, b ∈ 0..2^64-1) (Int) { x = a * b; if x > 5 && x < 2^63 { x / 2^32 } else { 0 - 1 } }\n"
 	const far = "export fn far(a ∈ 0..2^63-1, c ∈ -2^62..2^62) (Int) { x = ((2^31 + c) + (c * a)) - (7 + c); if x > 2^62 && x < 2^125 { x / 2^62 } else { 1 } }\n"
 	onWindows := func(src string) (string, error) { return surfaceGen(t, "windows", map[string]string{"p.oro": src}) }

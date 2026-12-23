@@ -2,6 +2,7 @@ package core
 
 import (
 	"fmt"
+	"github.com/hamzamez/oroboros/tally"
 	"reflect"
 	"sort"
 	"strings"
@@ -21,7 +22,7 @@ var CompareTreeResolution bool
 var PlantTreeParamsUnbound bool
 
 // TreeResolutionCompared counts the definitions compared, so a comparison of nothing shows itself.
-var TreeResolutionCompared int
+var TreeResolutionCompared tally.N
 
 // TreeResolutionDiffs are the definitions whose tree and term resolve to different global names, each with both.
 var TreeResolutionDiffs []string
@@ -279,7 +280,7 @@ func (m *Module) compareTree(n string, mods []*Module) {
 		}
 	}
 	m.record = nil
-	TreeResolutionCompared++
+	TreeResolutionCompared.Inc()
 	fromTree, err := m.treeGlobals(tree, mods)
 	// a pattern's constructor is the case's expansion's (step 4), a tag test D writes as c#tag, not resolution's: neither side
 	// counts it, the tree's walk passing patterns by and the term's derived names (#) left out

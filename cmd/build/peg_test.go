@@ -17,6 +17,7 @@ import (
 // words. eval.PlantRuleGraphForgotten computes a static rule's graph at each read, and the grammar of grammars passes staging's
 // step limit.
 func TestPegIsTheCombinatorsGrammar(t *testing.T) {
+	planted.Beside(t)
 	dir := t.TempDir()
 	exe := filepath.Join(dir, "pegjson.exe")
 	build := func() error {
@@ -53,6 +54,7 @@ func TestPegIsTheCombinatorsGrammar(t *testing.T) {
 // compared as the Booleans they are not, and a notation that chose by a word took its first arm; and a refusal says a place it computed, whether the application was
 // staged to its `abandon` or run to it, where the first said "it crashes or does not return".
 func TestANotationReadsItsText(t *testing.T) {
+	planted.Beside(t)
 	dir := t.TempDir()
 	const kind = `pub notation kind(w ∈ String) {
     b = utf8_encode(w)
@@ -108,11 +110,11 @@ pub notation staged(w ∈ String) {
 func TestAnAnalysisForTheFactsProvesNoEnd(t *testing.T) {
 	asked := func() int {
 		t.Helper()
-		ir.EndsAsked = 0
+		ir.EndsAsked.Zero()
 		if err := run("../../targets", "../../examples/hash/random.oro", "windows", filepath.Join(t.TempDir(), "p.exe"), "../../lib", false, false, ""); err != nil {
 			t.Fatal(err)
 		}
-		return ir.EndsAsked
+		return ir.EndsAsked.Get()
 	}
 	once := asked()
 	if !planted.Due(t) {
@@ -130,6 +132,7 @@ func TestAnAnalysisForTheFactsProvesNoEnd(t *testing.T) {
 // AN UNREAD BLOCK IS READ (eval/define.go, holdsNotation; pegplace-2026-12-19): a notation's text is refused where it is written, whether or not anything reads the constant it makes, as a
 // false claim of a constant is (ADR 0204).
 func TestAnUnreadBlockIsRead(t *testing.T) {
+	planted.Beside(t)
 	ask := func(file string) error {
 		return run("../../targets", "testdata/notation/"+file, "go", filepath.Join(t.TempDir(), "p.exe"), "../../lib", false, false, "")
 	}
@@ -153,6 +156,7 @@ func TestAnUnreadBlockIsRead(t *testing.T) {
 // the file's line and column of the byte it names, counted in characters, in a block on one line, on many, past an indentation and past a letter of two bytes. A failure may name no place.
 // The fault leaves the sum to the program.
 func TestANotationsFaultIsAtItsPlace(t *testing.T) {
+	planted.Beside(t)
 	dir := t.TempDir()
 	const lib = `use result
 

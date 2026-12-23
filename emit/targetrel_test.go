@@ -12,6 +12,7 @@ import (
 // A LANGUAGE TYPE IS NEVER A HOST TYPE BY REALIZATION, in either direction (ADR 0030); string ≤ go.bytestring is the declared
 // edge, and its converse would admit host bytes as ours. (hoststring_test.go)
 func TestALanguageTypeIsNotAHostTypeByRealization(t *testing.T) {
+	t.Parallel()
 	tg, err := LoadTarget("../targets/go")
 	if err != nil {
 		t.Fatal(err)
@@ -30,6 +31,7 @@ func TestALanguageTypeIsNotAHostTypeByRealization(t *testing.T) {
 // A BIGNUM'S DIVISION KEEPS THE LANGUAGE'S CONVENTION: the quotient truncates toward zero and the remainder takes the dividend's
 // sign, so the host's Euclidean forms are not ours. (bigrep_test.go)
 func TestBignumDivisionKeepsTheLanguagesConvention(t *testing.T) {
+	t.Parallel()
 	for _, c := range []struct{ dir, badQuo, badRem string }{
 		{"../targets/go", "Div(", "Mod("},
 		{"../targets/java", ".mod(", ".mod("},
@@ -50,6 +52,7 @@ func TestBignumDivisionKeepsTheLanguagesConvention(t *testing.T) {
 // JAVASCRIPT'S BigInt PRINTS WITH AN `n` but by `String`, so `decimal` is `String`; and `===`, not `==`, compares two of them,
 // `1n == 1` being true. (bigrep_test.go)
 func TestJavaScriptBigStringHasNoSuffix(t *testing.T) {
+	t.Parallel()
 	tg, err := LoadTarget("../targets/js")
 	if err != nil {
 		t.Fatal(err)

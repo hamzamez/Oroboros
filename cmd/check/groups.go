@@ -74,6 +74,32 @@ type group struct {
 	pkg   string   // or one package's tests,
 	tests []string // these
 	load  float64  // its planned seconds
+	wide  int      // how many of its tests run at once: 0, as they come, of tests that may set what is the process's
+}
+
+// TESTS SIDE BY SIDE (sideby-2026-12-23). A process was one test at a time, since a test that plants a fault changes the compiler for all, and each held its own copy of the targets and the library: the memory let two or three run, on
+// sixteen processors. A compile holds nothing of its process now, so the tests that set nothing (planted.Setters, which TestATestBesideOthersSetsNothing holds them to) are groups of their own, besideWide of them at once in one process and
+// its memory: eight took 2.0 GB with the programs they start, where eight processes take 7.
+const besideWide = 6
+
+// PlantEveryTestBeside puts a test that sets what is the process's in a group of those that run at once (TestATestThatSetsRunsInNoWideGroup).
+var PlantEveryTestBeside bool
+
+// widened is each package's tests that run beside others.
+func widened(root string, listed map[string][]string) map[testKey]bool {
+	out := map[testKey]bool{}
+	for p := range listed {
+		all, err := planted.Setters(filepath.Join(root, filepath.FromSlash(strings.TrimPrefix(p, "github.com/hamzamez/oroboros/"))))
+		if err != nil {
+			continue // the package does not parse, which its run says
+		}
+		for n, s := range all {
+			if s.Says != "" && !s.Sets || PlantEveryTestBeside {
+				out[testKey{p, n}] = true
+			}
+		}
+	}
+	return out
 }
 
 // GO'S TEST CACHE IS A VERIFYING TRACE (docs/check-research.md, item 4): `go
@@ -122,7 +148,11 @@ func (g group) name() string {
 	if g.pkg == "" {
 		return fmt.Sprintf("%d packages", len(g.pkgs))
 	}
-	return fmt.Sprintf("%s (%d tests)", strings.TrimPrefix(g.pkg, "github.com/hamzamez/oroboros/"), len(g.tests))
+	at := ""
+	if g.wide > 0 {
+		at = fmt.Sprintf(", %d at once", g.wide)
+	}
+	return fmt.Sprintf("%s (%d tests%s)", strings.TrimPrefix(g.pkg, "github.com/hamzamez/oroboros/"), len(g.tests), at)
 }
 
 // PlantGroupDropsATest leaves one planned test out of its group: the step must
@@ -159,7 +189,7 @@ func lpt(jobs []string, w map[string]float64, k int) ([][]string, []float64) {
 }
 
 // plan is the schedule of every listed test onto m machines.
-func plan(listed map[string][]string, times map[testKey]float64, m int, byList map[string]bool) []group {
+func plan(listed map[string][]string, times map[testKey]float64, m int, byList map[string]bool, beside map[testKey]bool) []group {
 	median := medianTime(times)
 	weight := func(k testKey) float64 {
 		if t, ok := times[k]; ok {
@@ -196,10 +226,21 @@ func plan(listed map[string][]string, times map[testKey]float64, m int, byList m
 		for _, t := range listed[p] {
 			w[t] = weight(testKey{p, t})
 		}
-		parts, loads := lpt(listed[p], w, k)
-		for i, ts := range parts {
-			if len(ts) > 0 {
-				out = append(out, group{pkg: p, tests: ts, load: loads[i]})
+		// its tests that run beside others, and the rest, each split so that no group is much past τ
+		for _, wide := range []int{besideWide, 0} {
+			var ts []string
+			sum := 0.0
+			for _, t := range listed[p] {
+				if beside[testKey{p, t}] == (wide > 0) {
+					ts, sum = append(ts, t), sum+w[t]
+				}
+			}
+			at := float64(max(wide, 1))
+			parts, loads := lpt(ts, w, max(1, int(math.Ceil(sum/at/tau))))
+			for i, ts := range parts {
+				if len(ts) > 0 {
+					out = append(out, group{pkg: p, tests: ts, load: loads[i] / at, wide: wide})
+				}
 			}
 		}
 	}
@@ -455,7 +496,7 @@ func (c *checker) compilerStep() result {
 	if len(listed) == 0 {
 		return result{status: pass, detail: "every test passed under its key before; " + c.testsReused}
 	}
-	groups := plan(listed, times, c.testProcs*c.groupsPerProc(), byList)
+	groups := plan(listed, times, c.testProcs*c.groupsPerProc(), byList, widened(c.root, listed))
 	type ran struct {
 		g      group
 		text   string
@@ -487,6 +528,9 @@ func (c *checker) compilerStep() result {
 				for j, t := range g.tests {
 					quoted[j] = regexp.QuoteMeta(t)
 				}
+				if g.wide > 0 {
+					args = append(args, "-parallel", strconv.Itoa(g.wide))
+				}
 				args = append(args, "-run", "^("+strings.Join(quoted, "|")+")$", g.pkg)
 			}
 			// A GROUP STOPPED FOR THE MEMORY RUNS AGAIN, its claim twice what it was, so that it ends by running alone (memory.go, yielder)
@@ -498,7 +542,11 @@ func (c *checker) compilerStep() result {
 				// THE COLLECTOR RUNS A QUARTER AS OFTEN, bounded: it was half of a compiling
 				// test's CPU, and with every processor taken that is the step's time
 				// (six at once: 555 → 316 s of CPU; checktime-2026-11-30)
-				cmd.Env = append(os.Environ(), "GOGC=400", "GOMEMLIMIT=1200MiB")
+				limit := "GOMEMLIMIT=1200MiB"
+				if g.wide > 0 {
+					limit = "GOMEMLIMIT=2000MiB"
+				}
+				cmd.Env = append(os.Environ(), "GOGC=400", limit)
 				// EACH RANDOM SEARCH DRAWS A QUARTER, but at night, when it draws its fixed seed whole (hamza, 2026-12-19)
 				if !c.night {
 					cmd.Env = append(cmd.Env, "ORO_PROPERTY=sample", "ORO_CHANGED="+changed)
@@ -526,7 +574,7 @@ func (c *checker) compilerStep() result {
 				text, report = readTestJSON(out.Bytes())
 				return
 			}
-			for claim := groupClaim(g.pkg); ; claim *= 2 {
+			for claim := g.claim(); ; claim *= 2 {
 				text, err, report, took, stopped := once(claim)
 				if !stopped {
 					runs[i] = ran{g, text, err, report, took}

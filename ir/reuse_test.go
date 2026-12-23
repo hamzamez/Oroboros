@@ -45,6 +45,7 @@ func reuseEntry(t *testing.T, src string) (zeros, allocs int, err error) {
 // R1b): the carried table's region crosses the back edge as a token and is
 // zeroed for its successor; W12 accepts it.
 func TestADeadTablesStorageIsReused(t *testing.T) {
+	t.Parallel()
 	zeros, _, err := reuseEntry(t, reuseSrc)
 	if err != nil {
 		t.Fatal(err)
@@ -127,6 +128,7 @@ const fitSrc = "export fn f(n ∈ 0..100, m ∈ 1..1000) (Int) {\n" +
 // run-time length crosses the back edge with its count, and its successor
 // takes it by fit, zeroed; W12 accepts it.
 func TestADeadRegionServesARequestItFits(t *testing.T) {
+	t.Parallel()
 	zeros, _, err := reuseEntry(t, fitSrc)
 	if err != nil {
 		t.Fatal(err)

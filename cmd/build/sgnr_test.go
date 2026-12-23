@@ -13,6 +13,7 @@ import (
 // `(a * 3) / 3` over the whole of S was left to Go's printer. sgnr puts the sign back as a residue, −Q mod B, read signed by σ:
 // the program proved q in S, and σ ∘ r is the identity there (ADR 0210). Its answers ℤ's at both ends of S, on three targets.
 func TestASignedQuotientReachingTheWordsEndIsTheTheorys(t *testing.T) {
+	planted.Beside(t)
 	const src = "use io\n\n" +
 		"fn f(a ∈ -2^63..2^63-1) (Int) { (a * 3) / 3 }\n\n" +
 		"fn g(a ∈ -2^63..2^63-1) (Int) { (a * 5) / 7 }\n\n" +

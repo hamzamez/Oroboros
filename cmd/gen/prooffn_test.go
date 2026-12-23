@@ -10,6 +10,7 @@ import (
 // A PROOF IS A FUNCTION (ADR 0268 item 1), and `fn` its one word. What calls itself is a function of the logic, never run. What answers nothing and concludes something of what it is given, by steps
 // that do nothing, is a theorem with its proof: proven whether or not it is used, and used by its call. Planted: core.PlantSelfCallRefused and core.PlantTheoremUnread.
 func TestAProofIsAFunction(t *testing.T) {
+	planted.Beside(t)
 	const odds = "fn odds(n ∈ Nat) (Int) { if n == 0 { 0 } else { odds(n - 1) + 2 * n - 1 } }\n"
 	const square = "fn square(n ∈ Nat) () ensure odds(n) == n * n { if n > 0 { square(n - 1) } }\n"
 	const climb = "export fn climb(n ∈ 0..100) (r ∈ Int) ensure r == odds(n) { square(n); n * n }\n"

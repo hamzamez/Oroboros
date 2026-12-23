@@ -8,6 +8,7 @@ import (
 
 // A TYPE'S NAME IS NOT OPEN BY ITS LETTERS: a host's set whose name has `any` in it was refused as a value of no known type.
 func TestATypesNameIsNotOpenByItsLetters(t *testing.T) {
+	planted.Beside(t)
 	for ty, open := range map[string]bool{"any": true, "array any": true, "prod(int,any)": true, "map int any": true,
 		"go/x.Company": false, "array go/x.many": false, "go/text/template.anyone": false, "int": false} {
 		if openType(ty) != open {

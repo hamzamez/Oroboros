@@ -21,6 +21,7 @@ import (
 // ORO_REACH=n for more; 4,000 found three, all one kind (a value the host made given for a set of the language's), and 2,000 after
 // none; its first run from scratch found a fourth, a String and a host's text at ==. The shapes found are drawn first every run; with their rule planted off the harness is to report them, so it can fail.
 func TestNoProgramOfHostCallsReachesTheVerifier(t *testing.T) {
+	planted.Beside(t)
 	n := 150
 	if s := os.Getenv("ORO_REACH"); s != "" {
 		n, _ = strconv.Atoi(s)

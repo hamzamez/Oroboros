@@ -42,6 +42,7 @@ func (c notBuilt) stale(t *testing.T) string {
 }
 
 func TestWhatIsNotBuiltIsNot(t *testing.T) {
+	t.Parallel()
 	text, err := os.ReadFile("../../gauntlet/notbuilt.txt")
 	if err != nil {
 		t.Fatal(err)

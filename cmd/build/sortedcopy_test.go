@@ -32,6 +32,7 @@ const sortedCopySrc = "use io\n\nfn copy(x ∈ Array(Int), c ∈ fn(u ∈ Int, v
 // definition decided only where it states an `ensure`, which accepts a false
 // invariant in one that states none.
 func TestASortedCopyIsProvenOnce(t *testing.T) {
+	t.Parallel()
 	for _, target := range []string{"go"} {
 		if out, err := runOn(t, sortedCopySrc, target); err != nil || out != "1 4 9" {
 			t.Errorf("%s: the sorted copy: %q, %v; want 1 4 9", target, out, err)
@@ -56,6 +57,7 @@ func TestASortedCopyIsProvenOnce(t *testing.T) {
 // them. A false invariant there is refused; decided per instance only, the
 // fault, it is accepted.
 func TestAPureArrowsDefinitionWithNoEnsureIsDecided(t *testing.T) {
+	t.Parallel()
 	// WITH NO `ensure`, the body is still decided at the definition: its
 	// instances carry its claims proven, so nothing else would decide them. A
 	// false invariant there is refused; decided per instance only, the fault,

@@ -87,6 +87,7 @@ func weblogReport(rows []weblogRow) [][]string {
 // examples/lines/weblog.oro IS ITS FOLD: of a log made here, one half of it expanded as it is read, each row of its report is the one folded here from what was put in the log. The order of its rows rests on a sort
 // by strings, proven an order (TestStringsAreInOrder), and ｡ is before 😀 in it.
 func TestWeblogIsItsFold(t *testing.T) {
+	t.Parallel()
 	if _, err := exec.LookPath("go"); err != nil {
 		t.Skip("go is not on the path")
 	}

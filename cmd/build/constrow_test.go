@@ -90,6 +90,7 @@ func constRowProgram() (string, string) {
 }
 
 func TestAConstantOfTwoWordsAnswers(t *testing.T) {
+	planted.Beside(t)
 	if testing.Short() {
 		t.Skip("builds programs on four targets")
 	}
@@ -114,6 +115,7 @@ func TestAConstantOfTwoWordsAnswers(t *testing.T) {
 // has put n in [2³¹ + 1, 2³¹ + 2]: the choice read that, and the division's bounds n's own, so the function was chosen for two words and refused. A random
 // guard's, seed 866618106, since ADR 0252. The second arm divides what is negative there.
 func TestAGuardsFactBoundsADivision(t *testing.T) {
+	planted.Beside(t)
 	const src = "use io\n\nfn mk(q ∈ 0..3, a ∈ Int) (Int) { loop i = 0, x = a { i >= q -> x; else -> again(i + 1, x * 3 - x * 2) } }\n" +
 		"fn f(n ∈ Int) (Int) { if n > 2147483640 { n / 3 } else { if n > -2147483640 { n / 7 } else { if n % 5 < 0 { -1 } else { 1 } } } }\n" +
 		"export fn main() {\n    t = array { 0, 1, 2, 3, 2 }\n    loop k = 0 {\n        k > 3 -> ()\n" +

@@ -32,6 +32,7 @@ func verifyOne(tg *emit.Target, f *Func) error {
 // (ADR 0103): the Mersenne hash's h·x < 2¹²², and its remainder by p. Every
 // operation is proven, two of them in E, and the program verifies.
 func TestADoubleWordIntermediateIsComputedThere(t *testing.T) {
+	t.Parallel()
 	tg, f, refused := doubleEntry(t, "export fn f(n ∈ 0..100000) (Int) {\n"+
 		"    loop i = 0, h = 0 { i >= n -> h; else -> again(i + 1, (h * 1234567890123456789 + i % 251) % (2^61 - 1)) }\n}\n")
 	if err := refused; err != nil {

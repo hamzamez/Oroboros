@@ -20,7 +20,6 @@ import (
 
 func llvmTarget(t *testing.T) *emit.Target {
 	t.Helper()
-	emit.ResetImports()
 	tg, err := emit.LoadTargetLayers("windows", []string{"../targets"}, []string{"../lib"})
 	if err != nil {
 		t.Fatal(err)
@@ -270,6 +269,7 @@ func agrees(c *Func, sp spec) error {
 }
 
 func TestTheInterpretationAgreesWithTheLanguage(t *testing.T) {
+	t.Parallel()
 	tg := llvmTarget(t)
 	for _, sp := range termSpecs {
 		names, _, ok := tg.RealizedNames(sp.op)
@@ -292,6 +292,7 @@ func TestTheInterpretationAgreesWithTheLanguage(t *testing.T) {
 // TRAPS EVERYWHERE ELSE (ADR 0019, 0090): the overflow intrinsic's flag, and the
 // trap a call into ∅. trap-if is 0 at 0 and a trap elsewhere.
 func TestACheckedFormTrapsExactlyOutsideTheWord(t *testing.T) {
+	t.Parallel()
 	tg := llvmTarget(t)
 	checked := []struct {
 		op    string
@@ -363,6 +364,7 @@ func trapsOutside(inst *Func, op string, value func(a, b *big.Int) *big.Int, pre
 // THE PLANTED FAULT: the checked `+` with its arms swapped, a trap where the
 // sum is in the word and the residue where it is not.
 func TestACheckedFormTrappingTheWrongWayIsCaught(t *testing.T) {
+	t.Parallel()
 	tg := llvmTarget(t)
 	_, def, _ := tg.RealizedNames("+")
 	inst, err := Instance(tg, def)
@@ -395,6 +397,7 @@ func TestACheckedFormTrappingTheWrongWayIsCaught(t *testing.T) {
 // THE PLANTED FAULT: `<<`'s guard at 64, so LLVM's shl is used one count past
 // its domain. The check must refuse it.
 func TestATermPastItsHostDomainIsCaught(t *testing.T) {
+	t.Parallel()
 	tg := llvmTarget(t)
 	names, _, _ := tg.RealizedNames("<<")
 	c, err := Instance(tg, names[0])
@@ -427,7 +430,6 @@ func TestATermPastItsHostDomainIsCaught(t *testing.T) {
 // emit.PlantCatValid's submonoid and the reducer branch's PlantTermWhereUnchecked; reducerdel-2026-12-06.)
 func TestATermsHostWhereIsDecided(t *testing.T) {
 	load := func() *emit.Target {
-		emit.ResetImports()
 		tg, err := emit.LoadTargetLayers("windows", []string{"../targets"}, []string{"../lib"})
 		if err != nil {
 			t.Fatal(err)
@@ -451,7 +453,6 @@ func TestATermsHostWhereIsDecided(t *testing.T) {
 // to its two strict sides, which no fact gives: the instance is refused.
 func TestAGoalDisequalityIsItsAtom(t *testing.T) {
 	load := func() *emit.Target {
-		emit.ResetImports()
 		tg, err := emit.LoadTargetLayers("windows", []string{"../targets"}, []string{"../lib"})
 		if err != nil {
 			t.Fatal(err)

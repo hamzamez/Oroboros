@@ -22,6 +22,7 @@ import (
 // that is not pure, was proven to find a(1) == a(1) by the purity of `outer`'s a, and the program, promising 4, printed 1004. The same name bound by both
 // was unbound for the outer by the inner's end.
 func TestAFunctionsNameIsItsDefinitions(t *testing.T) {
+	planted.Beside(t)
 	const captured = "use io\n\nfn zinner(a ∈ fn(d ∈ Int) (Bool)) (r ∈ Bool) ensure r { a(1) == a(1) }\n" +
 		"fn outer(a ∈ fn(d ∈ Int) (Int) pure, n ∈ 0..9) (r ∈ Int) ensure r == a(n) {\n    var c := 0\n" +
 		"    x = zinner(fn(d) { c := c + 1; c % 2 == 0 })\n    if x { a(n) } else { a(n) + 1000 }\n}\n" +
@@ -74,6 +75,7 @@ func roundsAndEndings(k, e int) string {
 // table and says nothing of the rest, and what it says of every element was lost where the arms meet: an encoder that writes its whole groups in a loop
 // and the last one in an arm of its length could not promise its groups.
 func TestAClaimIsOwedAtEachExit(t *testing.T) {
+	planted.Beside(t)
 	of := func(last string) string {
 		return "use io\n\nfn doubled(x ∈ Array(0..99)) (r ∈ Array(Int)) where 2 <= len(x) && len(x) <= 1000\n" +
 			"    ensure len(r) == len(x) && (∀ i ∈ 0..len(x) - 3 : r[i] == 2 * x[i])\n{\n    n = len(x)\n    var b := array { 0 : _ ∈ 0..n - 1 }\n" +
@@ -181,6 +183,7 @@ export fn main() {
 // b64 (examples/codec/b64.oro) IS THE TOOL'S, both ways: Go's encoding/base64 streamed, on lengths about a group and on 300,000 bytes; and what is no
 // encoding has status 1 and is said.
 func TestB64AgreesWithGo(t *testing.T) {
+	t.Parallel()
 	exe := filepath.Join(t.TempDir(), "b64.exe")
 	if err := run("../../targets", "../../examples/codec/b64.oro", "go", exe, "../../lib", false, false, ""); err != nil {
 		t.Fatal(err)
@@ -212,6 +215,7 @@ func TestB64AgreesWithGo(t *testing.T) {
 // lib/base64's two maps are the RFC's, by Go's package: of random bytes of every length about a group, on both alphabets, there and back. That the
 // second undoes the first is proven (examples/codec/base64law.oro); that the first is the RFC's is asked here.
 func TestTheLibrarysBase64IsTheRFCs(t *testing.T) {
+	t.Parallel()
 	const src = "use go\nuse go/os as gos\nuse go/os/File\nuse go/io\nuse base64\nuse result\n\n" +
 		"fn out(b) { (n, r) = File.Write(gos.Stdout(), b); ignore(r); () }\n\n" +
 		"export fn main() {\n    (t, e) = io.ReadAll(gos.Stdin())\n    ignore(e)\n    if len(t) <= 2^30 {\n" +
@@ -240,6 +244,7 @@ func TestTheLibrarysBase64IsTheRFCs(t *testing.T) {
 // what the program named so, a definition or a function in a block. Both were read as the first, and the program's was passed by: its effects were not
 // done, and nothing was said. A cell for one call stands beside them.
 func TestAProgramsOutIsItsOwn(t *testing.T) {
+	planted.Beside(t)
 	const src = "use io\n\nfn out(b) { ignore(io.print_int(b)); 0 }\n\n" +
 		"export fn main() {\n    ignore(out(7))\n    { out = fn(x) { x * 2 }; ignore(io.print_int(out(21))) }\n}\n"
 	for _, tg := range []string{"go", "js", "windows"} {
@@ -268,16 +273,17 @@ func TestAProofAsksWhereItIsKnown(t *testing.T) {
 	n := 0
 	tries := func() (hard, same int) {
 		t.Helper()
-		ir.HardTries, ir.SameAsked = 0, 0
+		ir.HardTries.Zero()
+		ir.SameAsked.Zero()
 		n++ // another name each time: a theorem proven is not proven again, in this process or on this machine
 		src := strings.ReplaceAll(roundsAndEndings(16, 8), "spaced(", fmt.Sprintf("spaced%d%d(", time.Now().UnixNano()%1_000_000, n))
 		if _, err := runOnMayFail(t, src, "go"); err != nil {
 			t.Fatal(err)
 		}
-		if ir.HardTries == 0 {
+		if ir.HardTries.Get() == 0 {
 			t.Fatal("nothing was asked, so nothing is seen: the proof was had from before")
 		}
-		return ir.HardTries, ir.SameAsked
+		return ir.HardTries.Get(), ir.SameAsked.Get()
 	}
 	hard, _ := tries()
 	ir.PlantExitsAskedLast = planted.Due(t)

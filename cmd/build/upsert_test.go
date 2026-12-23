@@ -86,6 +86,7 @@ const upsertSrc = "use io\n" +
 // consumed, which the verifier's W7 refuses (the pairing's condition and linearity say one thing); and no pairing at all, two
 // probes again, the answer the same (the fusion is a factoring: it changes no answer).
 func TestAReadAndItsInsertAreOneProbe(t *testing.T) {
+	planted.Beside(t)
 	want, err := runOn(t, upsertSrc, "go")
 	if err != nil {
 		t.Fatal(err)

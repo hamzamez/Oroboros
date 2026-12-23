@@ -18,6 +18,7 @@ import (
 // combine) and 63 × 64 (below T: Algorithm M's), which also shows the others
 // take the Karatsuba path.
 func TestKaratsubasProductIsTheIntegers(t *testing.T) {
+	planted.Beside(t)
 	raw, err := os.ReadFile("../../gauntlet/differential/cases/big-kara.oro")
 	if err != nil {
 		t.Fatal(err)

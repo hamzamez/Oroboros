@@ -116,6 +116,7 @@ func TestATableOfConstantsHoldsThemWhereNoRunComes(t *testing.T) {
 
 // TWO BLOCKS MADE ONE FUNCTION are of tables as long as either's (ir/outline.go), and where one's is not known, nothing is said.
 func TestOneFunctionOfTwoBlocksIsOfEithersLengths(t *testing.T) {
+	t.Parallel()
 	f := &Func{Long: map[V][2]int64{0: {3, 5}, 1: {2, 2}}}
 	f.joinLengths(&Func{Long: map[V][2]int64{0: {4, 9}, 2: {1, 1}}})
 	if len(f.Long) != 1 || f.Long[0] != [2]int64{3, 9} {

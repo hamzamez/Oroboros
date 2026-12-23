@@ -78,6 +78,7 @@ func bigLoopsWrong(t *testing.T, target string, seeds []int64) map[int64]string 
 }
 
 func TestALoopsIntegersGoRound(t *testing.T) {
+	planted.Beside(t)
 	fresh, count := rand.Int63n(1<<40), int64(planted.Sample(40)) // a quarter of the fresh draws in a plain run, the fixed 20 whole
 	if s := os.Getenv("ORO_SEED"); s != "" {
 		fresh, _ = strconv.ParseInt(s, 10, 64)
@@ -115,6 +116,7 @@ func TestALoopsIntegersGoRound(t *testing.T) {
 // On windows, whose integers of any size are the library's numerals, each program alone: accepted, every one, and answered right. 106 of 300 were refused for two steps of the library's, proven nowhere under their own
 // parameters' sets and decided where they were copied, until 2026-12-14 (law-2026-12-14, fits-2026-12-14).
 func TestALoopsIntegersOnWindows(t *testing.T) {
+	t.Parallel()
 	fresh, count := rand.Int63n(1<<40), int64(planted.Sample(16))
 	if s := os.Getenv("ORO_SEED"); s != "" {
 		fresh, _ = strconv.ParseInt(s, 10, 64)
@@ -175,6 +177,7 @@ func TestWhatNothingReadsIsSaidSo(t *testing.T) {
 
 // A NUMERAL SAID ONCE MORE TO BE AN INT KEEPS ITS DIGITS (meetF, whose fault TestAMeetKeepsWhatEitherSays plants): what the random loops found, cut down. Its remainder compares the digits of two numerals, and one's were of any size.
 func TestAnIntSaidAgainKeepsItsDigits(t *testing.T) {
+	t.Parallel()
 	const src = `use io
 export fn main() () {
     loop q = 0 {

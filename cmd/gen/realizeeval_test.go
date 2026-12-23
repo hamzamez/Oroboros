@@ -22,6 +22,7 @@ import (
 //     the site. PlantParamSetsUnassumed states none, and the copy's size is unbounded (the fixed limbs' five differential
 //     cases, assessment-2026-12-06 §4).
 func TestTheRealizationsByTheEvaluator(t *testing.T) {
+	planted.Beside(t)
 	read := func(p string) map[string]string {
 		b, err := os.ReadFile(p)
 		if err != nil {

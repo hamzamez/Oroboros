@@ -17,6 +17,7 @@ import (
 // 0 <= k past the edge it did not see: the program builds, as it did with
 // ADR 0134's refusal merely switched off (joinlet-2026-11-19).
 func TestAnAgainAfterAJoinPointIsABackEdge(t *testing.T) {
+	t.Parallel()
 	if testing.Short() {
 		t.Skip("builds Go and windows programs")
 	}

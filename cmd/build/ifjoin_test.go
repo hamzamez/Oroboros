@@ -10,6 +10,7 @@ import (
 // read back by x / 2, was refused on every target; it answers ℤ's quotient on Go (by the theory and by the printer), the JVM
 // and windows. The inputs from a loop's counter, so nothing folds.
 func TestAnIfInTheDoubleWordIsAJoin(t *testing.T) {
+	t.Parallel()
 	const src = "use io\n\n" +
 		"fn g(a ∈ -2^63..2^63-1, b ∈ -2^63..2^63-1, k ∈ 0..2) (-2^63..2^63-1) {\n" +
 		"    x = if k == 0 { a + b } else { if k == 1 { a - b } else { a } }\n" +

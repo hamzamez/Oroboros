@@ -66,7 +66,7 @@ func Func(tg *emit.Target, f *ir.Func) (string, error) {
 	}
 	p.typePackages(out)
 	for imp := range p.imps {
-		emit.Imports[imp] = true
+		tg.Printed().Imports[imp] = true
 	}
 	return out, nil
 }
@@ -75,9 +75,9 @@ func Func(tg *emit.Target, f *ir.Func) (string, error) {
 // instance's type arguments' packages (spec/typevalues.md §5).
 func (p *printer) importsOf(q emit.Prim) {
 	if strings.HasPrefix(q.Import, "var ") { // a kept function's state, the package's own variable (emit's registerGoSlotLeaf)
-		emit.GoTableDecls[ofUnit(q.Import)] = true
+		p.tg.Printed().GoTableDecls[p.ofUnit(q.Import)] = true
 		if strings.HasSuffix(q.Import, emit.GoMutex) { // named by the declaration alone, which the program's text is not
-			emit.Imports["sync"] = true
+			p.tg.Printed().Imports["sync"] = true
 		}
 	} else if q.Import != "" {
 		p.imps[q.Import] = true
@@ -283,7 +283,7 @@ func (p *printer) hostType(t string) string {
 // form is a host operation's template, each package in it a reference to its path.
 func (p *printer) form(q emit.Prim) string {
 	if strings.HasPrefix(q.Import, "var ") {
-		return ofUnit(q.Form)
+		return p.ofUnit(q.Form)
 	}
 	paths := append([]string{}, q.Externs...)
 	paths = append(paths, q.TypeImports...)
@@ -294,8 +294,8 @@ func (p *printer) form(q emit.Prim) string {
 }
 
 // ofUnit names a declaration of the package's by its program.
-func ofUnit(text string) string {
-	return strings.ReplaceAll(text, emit.GoUnitHole, "oro"+emit.GoUnit)
+func (p *printer) ofUnit(text string) string {
+	return strings.ReplaceAll(text, emit.GoUnitHole, "oro"+p.tg.Printed().GoUnit)
 }
 
 func (p *printer) references(text string, paths []string) string {
@@ -394,9 +394,9 @@ func (p *printer) ref(v ir.V) string {
 			// so a terminator, which moves its value (the frame rule, ADR 0101),
 			// moves a copy, and an operation borrows the constant itself
 			if p.moving && !ir.PlantSharedConstantMoved {
-				return "new(big.Int).Set(" + emit.GoBigConst(c.String()) + ")"
+				return "new(big.Int).Set(" + p.tg.Printed().GoBigConst(c.String()) + ")"
 			}
-			return emit.GoBigConst(c.String())
+			return p.tg.Printed().GoBigConst(c.String())
 		}
 		if c := p.pl.IntConst(v); c != nil && d.Kind != core.KInt {
 			return "uint64(" + c.String() + ")" // U's literal past int64 (ADR 0252)
@@ -910,8 +910,8 @@ func (p *printer) stmt(s *ir.Stmt) {
 			for i, x := range xs {
 				el[i] = strconv.FormatInt(x, 10)
 			}
-			n := "oro" + emit.GoUnit + s.Name + "_" + ir.Ident(ty) // the program's, in a package of several (emit.GoUnit)
-			emit.GoTableDecls[fmt.Sprintf("var %s = %s{%s}", n, ty, strings.Join(el, ", "))] = true
+			n := "oro" + p.tg.Printed().GoUnit + s.Name + "_" + ir.Ident(ty) // the program's, in a package of several (p.tg.Printed().GoUnit)
+			p.tg.Printed().GoTableDecls[fmt.Sprintf("var %s = %s{%s}", n, ty, strings.Join(el, ", "))] = true
 			p.define(s.Res[0], n)
 			return
 		}

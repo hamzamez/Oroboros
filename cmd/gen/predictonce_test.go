@@ -16,7 +16,7 @@ func TestTheDoubleWordIsPredictedOnce(t *testing.T) {
 	src := filepath.Join("..", "..", "docs", "book", "code", "integers", "down.oro")
 	gen := func() (string, int) {
 		out := filepath.Join(t.TempDir(), "o")
-		ir.RhoPredictions = 0
+		ir.RhoPredictions.Zero()
 		if err := run("../../targets", src, "go", out, "", "../../lib", false, ""); err != nil {
 			t.Fatal(err)
 		}
@@ -24,7 +24,7 @@ func TestTheDoubleWordIsPredictedOnce(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		return string(b), ir.RhoPredictions
+		return string(b), ir.RhoPredictions.Get()
 	}
 	// one function compiles through ir.Complete, the evaluator deciding `scaled`'s claim apart (eval/define.go): one prediction
 	// (the old pipeline compiled two, the definition under its own sets and its entry, until 5(e1))

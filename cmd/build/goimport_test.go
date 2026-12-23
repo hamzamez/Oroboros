@@ -10,6 +10,7 @@ import (
 // AN IMPORT IS WHAT THE TEXT NAMES (goimport-2026-12-22). An image.Config is image/png's answer, and its field is read by a text that names no package: the program was accepted and written with an import of image, "imported and not used" to Go, which refused it.
 // The bufio.Reader that net/textproto answers was another. Planted: PlantImportUnnamed.
 func TestAnImportIsWhatTheTextNames(t *testing.T) {
+	planted.Beside(t)
 	const src = `use go/image/Config
 use go/image/png
 use go/os as gos

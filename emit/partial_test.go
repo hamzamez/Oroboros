@@ -21,6 +21,7 @@ func reduceGo(t *testing.T, src string) error {
 // strings.Builder's writes, whose error is always nil, and bufio.Writer's,
 // whose errors are sticky and reported by Flush.
 func TestAPartialSuccesssErrorIsRelevant(t *testing.T) {
+	t.Parallel()
 	const head = `use go
 use result
 use go/os/File as File

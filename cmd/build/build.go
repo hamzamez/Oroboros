@@ -38,24 +38,20 @@ type Options struct {
 
 // Run builds o.Src, and says what was wrong with it.
 func Run(o Options) error {
-	irOut = o.IR
-	notes = os.Stderr
-	if o.Notes != nil {
-		notes = o.Notes
-	}
-	return run(o.Targets, o.Src, o.Target, o.Out, o.Path, o.Keep, o.Checked, o.BigRepr)
+	return compile(o, func(string) {})
 }
 
-// notes is where a remark is written, never standard output, which is the program's where it is run at once (`oro run`).
-var notes io.Writer = os.Stderr
-
-// run builds src on the part of the target it mentions, and where that is refused on the whole, whose refusal is the program's (emit/loadpart.go).
-func run(targetDir, src, target, out, path string, keep, checked bool, bigRepr string) error {
-	part, err := buildOn(false, &heldNotes{to: notes}, targetDir, src, target, out, path, keep, checked, bigRepr)
+// compile builds o.Src on the part of the target it mentions, and where that is refused on the whole, whose refusal is the program's (emit/loadpart.go). A remark is never written
+// to standard output, which is the program's where it is run at once (`oro run`); emitted is told the code made.
+func compile(o Options, emitted func(code string)) error {
+	if o.Notes == nil {
+		o.Notes = os.Stderr
+	}
+	part, err := buildOn(false, &heldNotes{to: o.Notes}, o, emitted)
 	if err != nil && part && !emit.PlantPartRefusalStands {
 		of := err
-		_, err = buildOn(true, &heldNotes{to: notes}, targetDir, src, target, out, path, keep, checked, bigRepr)
-		emit.PartRefused(src, of, err)
+		_, err = buildOn(true, &heldNotes{to: o.Notes}, o, emitted)
+		emit.PartRefused(o.Src, of, err)
 	}
 	return err
 }
@@ -83,9 +79,9 @@ func (h *heldNotes) release() {
 }
 
 // buildOn is one build, on the whole target or what src mentions of it; part is whether something was left out and the program's code is not yet made, so that an error is a refusal the whole may take back.
-func buildOn(whole bool, notes *heldNotes, targetDir, src, target, out, path string, keep, checked bool, bigRepr string) (part bool, err error) {
-	emit.ResetImports()
-	layers, err := emit.SearchPath(src, targetDir)
+func buildOn(whole bool, notes *heldNotes, o Options, emitted func(code string)) (part bool, err error) {
+	src, target, out, path, keep, checked := o.Src, o.Target, o.Out, o.Path, o.Keep, o.Checked
+	layers, err := emit.SearchPath(src, o.Targets)
 	if err != nil {
 		return part, err
 	}
@@ -108,11 +104,11 @@ func buildOn(whole bool, notes *heldNotes, targetDir, src, target, out, path str
 	// exists so the alternative can be measured on the same program, and so the
 	// two can be checked against each other — a change of storage that changed
 	// an answer would be ADR 0009's rule broken at the representation boundary.
-	if bigRepr != "" {
-		if bigRepr != "limbs" && bigRepr != "host" {
-			return part, fmt.Errorf("-big-repr is `limbs` or `host`, got %q", bigRepr)
+	if o.BigRepr != "" {
+		if o.BigRepr != "limbs" && o.BigRepr != "host" {
+			return part, fmt.Errorf("-big-repr is `limbs` or `host`, got %q", o.BigRepr)
 		}
-		tg.BigRepr = bigRepr
+		tg.BigRepr = o.BigRepr
 	}
 	if tg.Build == "" && tg.Artifact == "" {
 		return part, fmt.Errorf("target %q declares neither `build \"cmd\"` nor `artifact \"file\"`, so it can "+
@@ -226,9 +222,9 @@ func buildOn(whole bool, notes *heldNotes, targetDir, src, target, out, path str
 	// THE IR (ADR 0032, ADR 0038), the IR_P the printer read, as `gen -ir`
 	// writes it. The differential runner reads it: its cases' entry points are
 	// compiled here and never by the emission sweep.
-	if irOut != "" {
+	if o.IR != "" {
 		p := &ir.Program{Target: target, Stage: ir.StageP, Funcs: append([]*ir.Func{fA.Clone()}, calleeIR...)}
-		_ = ir.WriteFile(irOut, tg, p, nil)
+		_ = ir.WriteFile(o.IR, tg, p, nil)
 	}
 
 	part = false // the program is accepted, and what is refused from here on is the host's to say
@@ -246,7 +242,7 @@ func buildOn(whole bool, notes *heldNotes, targetDir, src, target, out, path str
 	if !keep {
 		defer os.RemoveAll(work)
 	}
-	lastCode = code
+	emitted(code)
 	if err := tg.WriteProgram(work, code, "oro-main"); err != nil {
 		return part, err
 	}
@@ -334,11 +330,3 @@ func libDirs(entry, extra string) []string {
 	}
 	return dirs
 }
-
-// irOut is -ir's file.
-var irOut string
-
-// lastCode is the code the last run emitted: what a test reads to see a
-// plant's effect where running cannot (a callback's convention, which user32
-// tolerates either way on i686).
-var lastCode string

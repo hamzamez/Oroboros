@@ -270,6 +270,7 @@ export fn main() {
 // host's walk threading the accumulator, and the program's own loop over a stack
 // of directories, print the same totals, on a tree made here.
 func TestATraversalAndAStackFoldOneTree(t *testing.T) {
+	t.Parallel()
 	dir, root := t.TempDir(), t.TempDir()
 	for i, n := range []string{"a", "b/c", "b/d/e", "b/d/f", "g/h", "skip/i"} {
 		p := filepath.Join(root, n)

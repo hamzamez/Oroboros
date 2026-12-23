@@ -21,7 +21,6 @@ import (
 
 // finalText is the program at path, compiled for a target and read again from its text, with the target.
 func finalText(path, target string) (*ir.Program, *emit.Target, error) {
-	emit.ResetImports()
 	layers, err := emit.SearchPath(path, "../targets")
 	if err != nil {
 		return nil, nil, err
@@ -60,6 +59,7 @@ func finalText(path, target string) (*ir.Program, *emit.Target, error) {
 // A RANGE THAT A RUN LEAVES IS NOT BELIEVED (ir/judge). A function the judge owes no reason for is true of every run: each range follows from others, and what is first is the target's. So where one is made to leave out a number that a run had, the judge must owe a reason or deny it, if not there then where it is used. Here functions are run on random
 // arguments, one value's range or one table's length is made false by a number it had, and the judge is asked again. ORO_JUDGED is how many times of each function.
 func TestAFalseRangeIsNotBelieved(t *testing.T) {
+	t.Parallel()
 	n := 12
 	if v, _ := strconv.Atoi(os.Getenv("ORO_JUDGED")); v > 0 {
 		n = v

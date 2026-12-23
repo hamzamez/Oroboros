@@ -11,6 +11,7 @@ import (
 // the parameter in no class of its own, and its elements are a table's nothing
 // declares.
 func TestACallbacksTableIsABoundary(t *testing.T) {
+	t.Parallel()
 	const src = `use go
 use go/bytes
 use go/fmt

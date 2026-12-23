@@ -70,6 +70,7 @@ func TestModIsExpandedByItsDefinition(t *testing.T) {
 // the rule. The decision's own rule for a term's closed operation, the old route's, was reached by nothing (viagen-2026-12-06)
 // and changed no compile of the corpus under -checked; deleted with its fault (owedsweep-2026-12-10).
 func TestATermsClosedOperationIsNotTheProgramsTerm(t *testing.T) {
+	t.Parallel()
 	src := "use go/strconv\n\nexport fn f(a ∈ -2^63..2^63-1, b ∈ -2^63..2^63-1) (String) {\n    strconv.Itoa(a + b)\n}\n"
 	c, err := compiledWith(t, "go", src, "-checked")
 	if err != nil {

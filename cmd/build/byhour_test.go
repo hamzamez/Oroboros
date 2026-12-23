@@ -17,6 +17,7 @@ import (
 
 // byhour (examples/lines/byhour.oro) IS A FOLD INTO A COMMUTATIVE MONOID: random logs of a fresh seed, in three zones, with lines of no time and a last one of no end, against the same made here; and the laws that make it one: the files in any order, and their lines in any order, give one answer.
 func TestByhourIsAFoldOfItsLines(t *testing.T) {
+	t.Parallel()
 	dir := t.TempDir()
 	exe := filepath.Join(dir, "byhour.exe")
 	if err := run("../../targets", "../../examples/lines/byhour.oro", "go", exe, "../../lib", false, false, ""); err != nil {

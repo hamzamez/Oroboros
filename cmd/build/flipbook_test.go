@@ -21,6 +21,7 @@ import (
 // flipbook (examples/image/flipbook.oro) IS THE GIF OF ITS FRAMES: pictures of a fresh seed and of their own sizes, the first's kept, read back by Go as the frames Go's own Floyd and
 // Steinberg draws, index by index, with the delay, the disposal and the count asked. A frame that is none, or is no picture, is said by name and no file is left half written.
 func TestFlipbookIsItsFrames(t *testing.T) {
+	t.Parallel()
 	dir := t.TempDir()
 	exe := filepath.Join(dir, "flipbook.exe")
 	if err := run("../../targets", "../../examples/image/flipbook.oro", "go", exe, "../../lib", false, false, ""); err != nil {

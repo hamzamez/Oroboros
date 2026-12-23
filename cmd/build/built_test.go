@@ -13,6 +13,7 @@ import (
 // examples/os/built.oro SAYS HOW A PROGRAM WAS BUILT (targets/go/debug/buildinfo.oro, golib-files-2026-12-22), asked of itself, of a program this test
 // builds in a module of its own with a module in the place of another, and of a file that is no program: what Go's own debug/buildinfo reads.
 func TestBuiltSaysHowAProgramWasBuilt(t *testing.T) {
+	t.Parallel()
 	if _, err := exec.LookPath("go"); err != nil {
 		t.Skip("go is not on the path")
 	}

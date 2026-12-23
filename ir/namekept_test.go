@@ -10,6 +10,7 @@ import (
 // WHAT A PROVER KEEPS OF THE FORMULAS IT HAS SEEN HAS A BOUND (NamesKept; proofmem-2026-12-19): its tables are keyed by the formula, so each entry holds its formula live, and a
 // proof makes millions. What is kept is computed again where it is gone, so the answer is the same. Planted: no bound.
 func TestWhatAProofKeepsHasABound(t *testing.T) {
+	planted.Beside(t)
 	kept := func() (syms, names int) {
 		x := &prover{}
 		for i := int64(0); i < int64(3*(1<<14)); i++ {

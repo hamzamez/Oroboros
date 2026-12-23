@@ -10,6 +10,7 @@ import (
 // value, or of a scope's, moves to its exits, (σ ∘ loop), and took the component it read and no other, so what the others do was lost.
 // `n == i -> { o := 2; ignore(io.print_int(n)); () }` printed nothing on every target.
 func TestAnExitsComponentIsEvaluated(t *testing.T) {
+	t.Parallel()
 	f := func(b string) string { return "use io\nexport fn f(n ∈ 0..9) (Int) {\n" + b + "\n}\n" }
 	const pr = "ignore(io.print_int(n))"
 	for what, src := range map[string]string{
@@ -44,6 +45,7 @@ func TestAnExitsComponentIsEvaluated(t *testing.T) {
 // read as a call, whose arguments are evaluated, so both arms of `(a, b) = if c { o := 2; (7, 2) } else { (1, 2) }` wrote o, and a loop or a case that
 // wrote a cell there was refused with no reason.
 func TestAPatternsValueIsEvaluatedOnce(t *testing.T) {
+	t.Parallel()
 	// the evaluator evaluates an arm once by construction: run at n = 3, the arm not taken writes nothing (4), and with the
 	// threshold below 3 the arm taken writes o (11)
 	f := func(b string) string {
@@ -70,6 +72,7 @@ func TestAPatternsValueIsEvaluatedOnce(t *testing.T) {
 // A GUARD OF SEVERAL CONDITIONS IS THE JOIN'S (the book's finding 226): a term that reads state and writes none is S⟦t⟧ = (t, σ), so a
 // conditional under `a && b` is one φ and not one for each way its guard is decided. Sixteen in a row passed the reduction's step limit.
 func TestAGuardOfSeveralConditionsIsTheJoins(t *testing.T) {
+	t.Parallel()
 	const n = 16
 	var stores, cells, values strings.Builder
 	for k := 0; k < n; k++ {
@@ -87,6 +90,7 @@ func TestAGuardOfSeveralConditionsIsTheJoins(t *testing.T) {
 
 // A φ'S COMPONENTS HAVE THEIR SHAPES (the book's finding 228): a buffer of records written beside another cell, under two conditionals.
 func TestAPhisComponentsHaveTheirShapes(t *testing.T) {
+	t.Parallel()
 	const src = "export fn f(n ∈ 0..9, m ∈ 0..9) (Int) {\n    var r := record { x : 3, y : 4 }\n    var qs := array { record { x : k, y : 2 * k } : k ∈ 0..9 }\n" +
 		"    if 3 < 4 { if n < 8 { qs[6].x := 1; r.x := 2 } }\n    qs[n].x + r.x\n}\n"
 	if _, err := onGo(t, src); err != nil {

@@ -15,7 +15,6 @@ import (
 
 func loadTarget(t *testing.T) *emit.Target {
 	t.Helper()
-	emit.ResetImports()
 	tg, err := emit.LoadTargetLayers("windows", []string{"../../targets"}, []string{"../../lib"})
 	if err != nil {
 		t.Fatal(err)
@@ -208,7 +207,6 @@ func unstated(tg *emit.Target) string {
 
 func loadTarget32(t *testing.T) *emit.Target {
 	t.Helper()
-	emit.ResetImports()
 	tg, err := emit.LoadTargetLayers("windows32", []string{"../../targets"}, []string{"../../lib"})
 	if err != nil {
 		t.Fatal(err)

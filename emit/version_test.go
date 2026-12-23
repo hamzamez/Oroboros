@@ -77,6 +77,7 @@ func directPrimWrites(t *testing.T, name, src string) []string {
 // compiler's source, its tests included. Planted: the forms a write may take,
 // keep.go's before analysismemofix-2026-11-28 among them, each found.
 func TestEveryWriteOfADeclarationTakesAVersion(t *testing.T) {
+	t.Parallel()
 	read := 0
 	for _, dir := range []string{"core", "emit", "ir", "presburger", "cmd", "gauntlet"} {
 		err := filepath.WalkDir(filepath.Join("..", dir), func(p string, d fs.DirEntry, err error) error {

@@ -28,6 +28,7 @@ func onFour(t *testing.T, src, want string) {
 // and the month lengths, against Python's calendar: 53 Fridays the 13th and 11,323
 // days in 2000..2030, 2026-11-23 a Monday, 1582-10-15 a Friday.
 func TestTheCalendarIsAPartition(t *testing.T) {
+	t.Parallel()
 	if testing.Short() {
 		t.Skip("builds programs on four targets")
 	}
@@ -41,6 +42,7 @@ func TestTheCalendarIsAPartition(t *testing.T) {
 // Each form on four targets: a guard, a literal payload, a set, `_`, a name for
 // the whole of a variant, and a scrutinee with an effect run once.
 func TestEveryPatternOnEveryTarget(t *testing.T) {
+	t.Parallel()
 	if testing.Short() {
 		t.Skip("builds programs on four targets")
 	}
@@ -223,6 +225,7 @@ export fn main() { io.print_int(f(1)) }
 // NESTED PATTERNS ON EVERY TARGET (ADR 0162 item 8): a tag inside a tag, decided
 // complete with no `else`, and tags inside a tuple, each combination of two Options.
 func TestNestedPatternsOnEveryTarget(t *testing.T) {
+	t.Parallel()
 	if testing.Short() {
 		t.Skip("builds programs on four targets")
 	}
@@ -269,6 +272,7 @@ export fn main() {
 // THE SAME OF WHAT IS NOT KNOWN (blindtests-2026-12-20): the two tests above print constants on every target since the compiler computes their programs whole, so no target is asked of a pattern there. Here the number, and so the constructor
 // and its payload, is read of a table at the run's index: a guard, a literal, a set, a name for the whole, an arm that takes the rest, each against the same written in Go.
 func TestAPatternOfWhatIsNotKnown(t *testing.T) {
+	t.Parallel()
 	if testing.Short() {
 		t.Skip("builds programs on four targets")
 	}

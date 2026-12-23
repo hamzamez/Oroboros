@@ -15,6 +15,7 @@ import (
 
 // examples/io/enc.oro WRITES WHAT EACH OF GO'S ENCODERS DOES: random inputs of a fresh seed, each length about a line's and a group's, and none, against the same encoder in Go; gzip's, whose bytes are its level's, expanded.
 func TestEncIsEachForm(t *testing.T) {
+	t.Parallel()
 	exe := filepath.Join(t.TempDir(), "enc.exe")
 	if err := run("../../targets", "../../examples/io/enc.oro", "go", exe, "../../lib", false, false, ""); err != nil {
 		t.Fatal(err)

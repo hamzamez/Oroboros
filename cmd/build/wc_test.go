@@ -50,6 +50,7 @@ func wcLine(l, w, m, c int, name string) string {
 // the read loop whose step follows the inner loop's join point (ADR 0139,
 // examples/os/wc-nested.oro). Each is its definition on every input.
 func TestWcIsItsDefinitionWhateverTheReads(t *testing.T) {
+	t.Parallel()
 	if _, err := exec.LookPath("go"); err != nil {
 		t.Skip("go is not on the path")
 	}

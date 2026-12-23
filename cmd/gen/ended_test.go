@@ -10,6 +10,7 @@ import (
 
 // A REFUSAL NAMES WHAT ENDED THE FACT IT RESTS ON (ADR 0261 item 5; ir/ended.go): the nearest write or call the claim would follow without, and nothing where it would not follow without any.
 func TestARefusalNamesWhatEndedItsFact(t *testing.T) {
+	planted.Beside(t)
 	const (
 		head = "export fn f(n ∈ 0..9, m ∈ 0..9) (Int) {\n    var b := array { 0 : _ ∈ 0..9 }\n"
 		tail = "\n    b[3]\n}\n"

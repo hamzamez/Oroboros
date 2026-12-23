@@ -44,6 +44,7 @@ func TestAGuardBoundsItsOwnDifference(t *testing.T) {
 // loop's p − q and q − p are each a natural under its arm's comparison, so the
 // claim 0..1000 holds of the result. Before guardDiff both were ⊤.
 func TestEuclidsSubtractionIsProven(t *testing.T) {
+	t.Parallel()
 	const src = "export fn f(a ∈ 0..1000, b ∈ 0..1000) (0..1000) { loop p = a, q = b { p == q -> p; p > q -> again(p - q, q); else -> again(p, q - p) } }\n"
 	_, _, refused := doubleEntry(t, src)
 	if err := refused; err != nil {

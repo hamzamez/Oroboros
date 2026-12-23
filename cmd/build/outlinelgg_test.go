@@ -12,6 +12,7 @@ import (
 // alphabets, its two instances one outlined function, the constants they disagree on its parameters. 57 is in the `&&`'s test and
 // again in its arm's π; made two parameters, the π was no longer implied by its arm's guard, and windows' IR_P did not verify (W6).
 func TestTwoEqualConstantsAreOneParameter(t *testing.T) {
+	planted.Beside(t)
 	const src = `use io
 
 fn digit(l ∈ 0..255, hex ∈ Bool) (0..32) {

@@ -11,6 +11,7 @@ import (
 // A COMPILE WRITES ONLY ITS OWN TARGET (loadmemo.go): two loads of one target in a process are two copies of one memoized load, and
 // a declaration one compile makes, a map entry it adds, is not the next compile's. PlantLoadShared hands out the load itself.
 func TestACompileWritesOnlyItsOwnTarget(t *testing.T) {
+	planted.Beside(t)
 	load := func() *Target {
 		t.Helper()
 		tg, err := LoadTargetLayers("go", []string{"../targets"}, []string{"../lib"})
@@ -48,6 +49,7 @@ func TestACompileWritesOnlyItsOwnTarget(t *testing.T) {
 // a test that writes a program's neighbour between two compiles is not answered by the first. PlantLoadKeyWithoutFiles keys on the
 // arguments alone.
 func TestALoadIsKeyedOnItsFiles(t *testing.T) {
+	planted.Beside(t)
 	dir := t.TempDir()
 	write := func(name, text string) {
 		t.Helper()

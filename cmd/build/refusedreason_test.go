@@ -11,6 +11,7 @@ import (
 // A BUILD IS REFUSED FOR ITS REASON (the book's finding 349). A refused windows program is compiled again on the tables of the first time, where the entry is a definition, `#run`; and the question whether a table's
 // element is a value opened its λ at that name. So every program with a constant table of pairs was refused for that table, whatever was wrong with it. Beside it the same program with nothing wrong.
 func TestABuildIsRefusedForItsReason(t *testing.T) {
+	planted.Beside(t)
 	src := func(step string) string {
 		return "use io\nmenu = array { (1, \"One\"), (2, \"Two\") }\nexport fn main() {\n    n = loop i = 0 { i >= len(menu) -> i; else -> { (id, s) = menu[i]; io.print(s); io.print_int(id); again(i + 1) } }\n    io.print_int(" + step + ")\n}\n"
 	}

@@ -74,10 +74,10 @@ func runFit(f *Func, args []cval) (cval, error) {
 // identity, which returns a value outside the set (realize.go's
 // PlantCallCheckUnread, seen by cmd/build's TestAFitsCheckIsItsMeaning).
 func TestAFitIsThePartialIdentity(t *testing.T) {
+	t.Parallel()
 	one := big.NewInt(1)
 	pow := func(k int64) *big.Int { return new(big.Int).Lsh(one, uint(k)) }
 	for _, host := range []string{"go", "js", "java"} {
-		emit.ResetImports()
 		tg, err := emit.LoadTargetLayers(host, []string{"../targets"}, []string{"../lib"})
 		if err != nil {
 			t.Fatal(err)
@@ -148,9 +148,9 @@ func TestAQuestionOfTwoWordsIsNotSearchedFor(t *testing.T) {
 		}
 		f := p.Funcs[0]
 		Decide(tg, f, false)
-		was := Searches
+		was := Searches.Get()
 		AskFits(tg, f, nil)
-		return Searches - was
+		return Searches.Get() - was
 	}
 	if n := searched("int"); n != 0 {
 		t.Errorf("a product of two words in two words: %d searches", n)

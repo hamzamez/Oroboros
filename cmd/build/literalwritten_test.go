@@ -16,6 +16,7 @@ import (
 // so a host that wrote it wrote the next literal's too: `utf8_encode("....")[i]` printed 97 for 46 on Go. Each form: the text's bytes,
 // a graph, a rule, and the literal in a loop, where tables of constants are made in front of it.
 func TestALiteralACallWritesIsItsOwn(t *testing.T) {
+	planted.Beside(t)
 	dir := t.TempDir()
 	if err := os.MkdirAll(filepath.Join(dir, "silent"), 0o755); err != nil {
 		t.Fatal(err)

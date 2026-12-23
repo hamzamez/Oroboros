@@ -96,6 +96,7 @@ func leastCongruence(f *Func) map[V]V {
 // numbering does (complete), on programs of limbs, whose functions read a table's length again and again, and of buffers stored between
 // reads. With a store taken for no version the numbering is unsound; with a length unnumbered it misses `len(t) - 1` read twice.
 func TestTheNumberingIsTheLeastCongruence(t *testing.T) {
+	planted.Beside(t)
 	sources := []struct{ src, target string }{
 		{"examples/big/fact.oro", "windows"},
 		{"examples/big/partitions.oro", "windows"},

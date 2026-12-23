@@ -21,6 +21,7 @@ import (
 // refused on every target, where before Go grew the map and windows dropped
 // the key.
 func TestAMapsCapacityIsAClaimOnLen(t *testing.T) {
+	t.Parallel()
 	const tally = "use io\n\nfn look(m, k) { case m[k] { 'some(v) -> v; 'none -> 0 } }\n\n" +
 		"export fn main() {\n    t = array { 3, 1, 4, 1, 5, 9, 2, 6, 5, 3, 5 }\n" +
 		"    m = {\n        var m := map(16)\n        loop i = 0 {\n            i >= len(t) -> m\n" +

@@ -14,6 +14,7 @@ import (
 // nat.mul-small's parameter, a table whose elements have no fact; the message had printed the unset fact as [0, 0]). Refused
 // on both routes since 2026-12-03, set aside as `ifjoin`'s; its value is Python's.
 func TestACubeIsPrintedOnWindows(t *testing.T) {
+	planted.Beside(t)
 	const src = `use io
 export fn main() {
     loop i = 0 {

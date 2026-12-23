@@ -10,6 +10,7 @@ import (
 // or a table's was decided by nothing and every call of such a definition was refused. It is what a call
 // owes of an argument (ADR 0154, 0170): its sort, and a table's elements.
 func TestALentCellOfAnySet(t *testing.T) {
+	t.Parallel()
 	const str = `use io
 fn p(s ∈ String inout) () { s := s ++ "x" }
 export fn main() { var s := "a"; p(s); p(s); io.print_line(s) }

@@ -64,6 +64,7 @@ func letterOpen(k hpke.PrivateKey, c []byte) ([]byte, error) {
 // examples/crypto/letter.oro IS A FILE FOR ONE PERSON (targets/go/crypto/hpke.oro): what it seals Go's hpke opens and the other way, at lengths about a
 // piece's; a file cut at a piece's end, two pieces changed about, a changed byte and another's key are each refused.
 func TestLetterIsForOnePerson(t *testing.T) {
+	t.Parallel()
 	if _, err := exec.LookPath("go"); err != nil {
 		t.Skip("go is not on the path")
 	}
@@ -141,6 +142,7 @@ func TestLetterIsForOnePerson(t *testing.T) {
 // digest is Go's of the whole, and only the new bytes were read, as a change to the old ones, which it does not see, shows. A log cut
 // short and a state that is none are refused.
 func TestSha3logTakesADigestUpAgain(t *testing.T) {
+	t.Parallel()
 	if _, err := exec.LookPath("go"); err != nil {
 		t.Skip("go is not on the path")
 	}

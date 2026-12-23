@@ -19,6 +19,7 @@ import (
 // shrink (examples/image/shrink.oro) IS THE MEAN OVER A PARTITION: random pictures of a fresh seed, clear and opaque, in each format, against the mean written here by its definition, each old pixel in the box of one new one; a picture of one
 // colour stays so; and one no wider than is asked comes back as it was. What is no picture, no width or no file is said, and the status is 2.
 func TestShrinkIsTheMeanOverAPartition(t *testing.T) {
+	t.Parallel()
 	dir := t.TempDir()
 	exe := filepath.Join(dir, "shrink.exe")
 	if err := run("../../targets", "../../examples/image/shrink.oro", "go", exe, "../../lib", false, false, ""); err != nil {

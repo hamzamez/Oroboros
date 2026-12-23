@@ -8,6 +8,7 @@ import (
 
 // THE ORDER OF THE ENDS IS ℤ's (cmpPast): ends in E, past it on either side, one digit longer, one unit apart, and equal.
 func TestTheOrderOfEndsIsTheIntegers(t *testing.T) {
+	t.Parallel()
 	r := rand.New(rand.NewSource(rand.Int63()))
 	var vs []*big.Int
 	for _, b := range []uint{0, 63, 64, 189, 190, 191, 200, 201, 664, 665, 4423} {

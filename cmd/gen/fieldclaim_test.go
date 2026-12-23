@@ -8,6 +8,7 @@ import (
 // item 3), at a call, at an export's boundary, in the body it is assumed in, and in an `ensure`. Each true one is accepted, the false one
 // beside it refused.
 func TestAClaimReadsARecordsField(t *testing.T) {
+	t.Parallel()
 	const set = "record { x ∈ 0..9, y ∈ 0..9 }"
 	const nest = "record { x ∈ 0..9, q ∈ record { y ∈ 1..9 } }"
 	const tab = "record { x ∈ 0..9, t ∈ Array(0..9) }"

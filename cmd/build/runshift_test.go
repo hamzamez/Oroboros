@@ -14,6 +14,7 @@ import (
 // Found by an IPv6 address shifted by 120 − 8k once its constants were E's (ADR 0252). Every count, at values whose digits are all
 // ones, all zeros but one, and of both signs, against math/big; `kept` a result of two words, `read` one proven in a word.
 func TestAShiftOfTwoWordsByACountOfTheRun(t *testing.T) {
+	planted.Beside(t)
 	if testing.Short() {
 		t.Skip("builds programs on four targets")
 	}

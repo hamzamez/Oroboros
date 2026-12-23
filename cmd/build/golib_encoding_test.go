@@ -53,6 +53,7 @@ func sameLines(t *testing.T, got, want string) {
 // EVERY DECLARATION OF slices, cmp AND maps, CALLED, AND ITS ANSWER GO'S. The survey generates no generic function, so what checks them is this and the manifest's names
 // (gauntlet/stdlib's TestEveryNameIsDeclaredOrSaidNotToBe).
 func TestSlicesMapsAndCmpAreGos(t *testing.T) {
+	t.Parallel()
 	got := golibEncoding(t, "testdata/golib-encoding/slices.oro")("")
 	var o strings.Builder
 	p := func(a ...any) { fmt.Fprintln(&o, a...) }
@@ -135,6 +136,7 @@ func TestSlicesMapsAndCmpAreGos(t *testing.T) {
 
 // Go's Interface of its own three slices.
 func TestSortsInterfaceIsGos(t *testing.T) {
+	t.Parallel()
 	got := golibEncoding(t, "testdata/golib-encoding/sort.oro")("")
 	var o strings.Builder
 	p := func(a ...any) { fmt.Fprintln(&o, a...) }
@@ -163,6 +165,7 @@ func TestSortsInterfaceIsGos(t *testing.T) {
 
 // examples/num/quantile.oro: the percentiles by nearest rank, how many at most a limit, and how many values are different.
 func TestQuantile(t *testing.T) {
+	t.Parallel()
 	q := golibEncoding(t, "../../examples/num/quantile.oro")
 	xs, in := []int{}, ""
 	for i := range 1000 {
@@ -183,6 +186,7 @@ func TestQuantile(t *testing.T) {
 
 // examples/lines/samelines.oro: two files as bags of lines, and as sets with -u.
 func TestSameLines(t *testing.T) {
+	t.Parallel()
 	s := golibEncoding(t, "../../examples/lines/samelines.oro")
 	dir := t.TempDir()
 	file := func(name, text string) string {

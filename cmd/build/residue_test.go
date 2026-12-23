@@ -15,6 +15,7 @@ import (
 // ascribed what was proven of it. The inputs from a loop's counter, so nothing folds, each answer compared in the program (a
 // value printed by io.print_int is demanded in ℤ, and the rung reads the constant 2^63, a point of U, as ℤ's supply: owed).
 func TestTheSignedReadingOfAnUnsignedWordCompiles(t *testing.T) {
+	planted.Beside(t)
 	const src = "use io\n\n" +
 		"fn sigma(u ∈ 0..2^64-1) (-2^63..2^63-1) { (u + 2^63) mod 2^64 - 2^63 }\n\n" +
 		"export fn main() {\n" +

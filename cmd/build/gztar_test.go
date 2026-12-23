@@ -20,6 +20,7 @@ import (
 // it and read back by Go's own gzip, and Go's stream expanded by it, each the bytes it began as (D ∘ C = id, RFC 1952). A stream
 // that is no gzip, or whose payload is corrupted, is said, and the status is 1.
 func TestGzIsGzipsCodeAndItsInverse(t *testing.T) {
+	t.Parallel()
 	dir := t.TempDir()
 	exe := filepath.Join(dir, "gz.exe")
 	if err := run("../../targets", "../../examples/io/gz.oro", "go", exe, "../../lib", false, false, ""); err != nil {
@@ -86,6 +87,7 @@ func TestGzIsGzipsCodeAndItsInverse(t *testing.T) {
 // tarc (examples/os/tarc.oro) WRITES A TREE AS AN ARCHIVE: random trees of a fresh seed, read back by Go's archive/tar, every regular
 // file a member named by its path from the root with `/`, in the walk's lexical order, its bytes the file's, and no other member.
 func TestTarcWritesATreeAsAnArchive(t *testing.T) {
+	t.Parallel()
 	dir := t.TempDir()
 	exe := filepath.Join(dir, "tarc.exe")
 	if err := run("../../targets", "../../examples/os/tarc.oro", "go", exe, "../../lib", false, false, ""); err != nil {

@@ -13,6 +13,7 @@ import (
 // value is its own results. Every combination was refused, each in the compiler's
 // words. Each runs on every target, and each fault refuses the ones it is of.
 func TestARecordIsAResultBesideOthers(t *testing.T) {
+	t.Parallel()
 	const p = "use io\nset P = record { l ∈ 0..10, h ∈ 0..10 }\n"
 	const buf = "    var b := array { 0 : _ ∈ 0..15 }\n"
 	const cell = "    var s := 5\n"

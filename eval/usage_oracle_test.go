@@ -33,7 +33,7 @@ func usageAgreement(t *testing.T) (disagree []string, params, programs int) {
 			if err != nil {
 				return nil
 			}
-			emit.ResetImports()
+			tg.PrintAnew()
 			r, err := core.LoadResolved(forms, core.SearchPath([]string{filepath.Dir(p), filepath.Join("..", "lib")}), tg)
 			if err != nil {
 				return nil // not a Go program, or one meant to be refused

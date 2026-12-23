@@ -72,6 +72,7 @@ func TestAFileReadIsReleasedByItsOwnLayout(t *testing.T) {
 // own string(rune(c)). The output's length is the domain's UTF-8 length,
 // Σ |enc(c)| = 4 382 592, so two empty outputs cannot agree.
 func TestEveryScalarEncodes(t *testing.T) {
+	t.Parallel()
 	if testing.Short() {
 		t.Skip("prints every scalar on two targets")
 	}

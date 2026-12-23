@@ -1,6 +1,7 @@
 package ir
 
 import (
+	"github.com/hamzamez/oroboros/tally"
 	"math/big"
 	"os"
 	"strings"
@@ -68,7 +69,7 @@ var PlantHullOfOneCall, PlantHullUnproven, PlantHullUnasked bool
 var PlantCopyTwice bool
 
 // CopiesTaken counts the copies whose claims were taken so, for a test.
-var CopiesTaken int
+var CopiesTaken tally.N
 
 // takeCopies takes the claims of each definition proven at the hull of its copies, of f as Decide left it: the outer first, whose proof has the inner's in it.
 func takeCopies(tg *emit.Target, f *Func) {
@@ -157,7 +158,7 @@ func takeCopies(tg *emit.Target, f *Func) {
 				continue
 			}
 			if ok := c.ProveAt(g.def, sets); ok || PlantHullUnproven {
-				CopiesTaken += len(live)
+				CopiesTaken.Add(len(live))
 				for _, k := range live {
 					taken[k] = true
 				}

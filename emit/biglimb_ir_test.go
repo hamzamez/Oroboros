@@ -121,6 +121,7 @@ func decidedIR(t *testing.T, tg *emit.Target, src, name string) *ir.Func {
 // rewrite there while one that does not keeps its division. Declaring the width
 // rather than excluding the host is what buys the first half.
 func TestTheShiftWidthIsTheTargets(t *testing.T) {
+	t.Parallel()
 	for _, c := range []struct {
 		dir   string
 		param string

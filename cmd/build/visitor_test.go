@@ -11,6 +11,7 @@ import (
 // What it prints is laws, so it does not depend on which windows there are. A
 // law that is false prints 0, or the last test would prove nothing.
 func TestAVisitorCountsKeepsAndStops(t *testing.T) {
+	t.Parallel()
 	b, err := os.ReadFile("../../examples/callbacks/visitor.oro")
 	if err != nil {
 		t.Fatal(err)
@@ -36,6 +37,7 @@ func TestAVisitorCountsKeepsAndStops(t *testing.T) {
 // says it of every cell, and each of them is then accepted. (The guard -1000 < k
 // bounds k - 1 in the word, and proves no store.)
 func TestACountedIndexNeedsNoClamp(t *testing.T) {
+	t.Parallel()
 	prog := func(init, step, more string) string {
 		return "use win/print\nuse windows/winuser\n\nexport fn main() {\n" +
 			"    var b := array { 0 : _ ∈ 0..2 }\n    var k := " + init + "\n" + more +

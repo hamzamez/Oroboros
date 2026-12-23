@@ -17,13 +17,14 @@ func TestResolutionOnTheTreesIsResolutionOnTheTerms(t *testing.T) {
 	const src = "use io\nuse m\n\nmodule m {\n    pub fn twice(k ∈ 0..9) (Int) { k * 2 }\n    pub fn g(twice ∈ 0..9) (Int) { twice + 1 }\n}\n\n" +
 		"export fn main(n ∈ 0..9) { io.print_int(m.g(n) + m.twice(n)) }\n"
 	compare := func(file string) ([]string, int) {
-		core.CompareTreeResolution, core.TreeResolutionDiffs, core.TreeResolutionCompared = true, nil, 0
+		core.CompareTreeResolution, core.TreeResolutionDiffs = true, nil
+		core.TreeResolutionCompared.Zero()
 		defer func() { core.CompareTreeResolution = false }()
 		out := filepath.Join(t.TempDir(), "p.go")
 		if err := run("../../targets", file, "go", out, "", "../../lib", false, ""); err != nil {
 			t.Fatalf("%s: %v", file, err)
 		}
-		return core.TreeResolutionDiffs, core.TreeResolutionCompared
+		return core.TreeResolutionDiffs, core.TreeResolutionCompared.Get()
 	}
 	path := filepath.Join(t.TempDir(), "p.oro")
 	if err := os.WriteFile(path, []byte(src), 0o644); err != nil {

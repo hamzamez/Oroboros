@@ -13,6 +13,7 @@ import (
 // numeral the hosts' bignums print. THE PLANTED FAULT takes the magnitude's sum,
 // ignoring the signs, and must print another.
 func TestASignedSumIsTheGroupCompletions(t *testing.T) {
+	t.Parallel()
 	const src = "use win/print\n" +
 		"export fn calc(n ∈ 0..1) (0 - pow(2, 200)..2^200) {\n" +
 		"    a = 3^100\n" +
@@ -34,6 +35,7 @@ func TestASignedSumIsTheGroupCompletions(t *testing.T) {
 // The operands are opaque, z a loop's 0: closed, the difference is a point the
 // decision computes exactly since ADR 0179, and the library would not run.
 func TestAnUnboundedDifferenceIsTheNumeralsOfAnyLength(t *testing.T) {
+	planted.Beside(t)
 	const src = "use win/print\n" +
 		"fn calc(n ∈ 0..1, z ∈ 0..1) (Int) {\n" +
 		"    a = 3^200 + z\n" +
@@ -65,6 +67,7 @@ func TestAnUnboundedDifferenceIsTheNumeralsOfAnyLength(t *testing.T) {
 // a loop's 0 the reducer does not see: on literals the reducer divides them
 // itself, exactly (ADR 0156), and Algorithm D would not run.
 func TestAQuotientByANumeralIsAlgorithmDs(t *testing.T) {
+	planted.Beside(t)
 	const src = "use win/print\n" +
 		"fn calc(n ∈ 0..1, z ∈ 0..1) (Int) {\n" +
 		"    x = 9415652603080021145753684134811499624153533166696051769344 + z\n" +
@@ -104,6 +107,7 @@ func TestAQuotientByANumeralIsAlgorithmDs(t *testing.T) {
 // TestAClaimAboveTheWordIsDecided covers the rule). THE PLANTED FAULT keeps the
 // program on the fixed limbs, where it must not run.
 func TestABoundedQuotientMovesToTheNumeralsOfAnyLength(t *testing.T) {
+	t.Parallel()
 	const src = "use win/print\n" +
 		"fn calc(n ∈ 0..2) (0..2^460) {\n" +
 		"    a = 3^180\n" +

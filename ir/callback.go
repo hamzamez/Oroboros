@@ -40,10 +40,6 @@ type CallbackInfo struct {
 // WrapperSuffix names the wrapper the host calls, `F~cb~c`.
 const WrapperSuffix = "~c"
 
-// addrOf is a lifted function by its address primitive's name, so Callees
-// defines the function whose address a program takes.
-var addrOf = map[string]string{}
-
 // CallbackSignature is the claim q's C signature on tg, read off the target
 // as a prototype's is: what a printer prints a lifted function's wrapper from,
 // the function's text naming q (ADR 0038).
@@ -60,9 +56,6 @@ func CallbackSignature(tg *emit.Target, q string) (CallbackInfo, error) {
 func registerCallbackAddr(tg *emit.Target, f *Func) {
 	n := f.Name
 	addr := n + core.AddrSuffix
-	calleeMu.Lock()
-	addrOf[addr] = f.Name
-	calleeMu.Unlock()
 	tg.SetPrim(addr, emit.Prim{Name: addr, Result: "ptr", Kind: "expr", Pure: true, Program: true,
 		Form: fmt.Sprintf("getelementptr i8, ptr %s, i64 0", llvmName(n+WrapperSuffix))})
 }

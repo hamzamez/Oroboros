@@ -15,6 +15,7 @@ import (
 // examples/lines/hours.oro HAS A SET OF FLAGS FOR EACH COMMAND (targets/go/flag.oro; golib-files-2026-12-22): a FlagSet whose Parse answers its
 // failure. The messages wanted are written here by Go's flag, given the same flags and the same arguments, and the sums by Go's time.
 func TestHoursReadsACommandsFlags(t *testing.T) {
+	t.Parallel()
 	if _, err := exec.LookPath("go"); err != nil {
 		t.Skip("go is not on the path")
 	}

@@ -15,6 +15,7 @@ import (
 // min(B, 2⁶²), and kdd = ⌊dbits·log₁₀ 2⌋ + 1, the decimal digits a digit may hold. Read off each loaded member.
 // THE PLANTED CASE is a 32-bit member with β = 10¹⁸, past its digit, which the test must report.
 func TestTheBaseIsItsParameter(t *testing.T) {
+	t.Parallel()
 	check := func(name string, val map[string]int64, word int64) []string {
 		var bad []string
 		for _, k := range []string{"dbits", "kd", "kdd"} {

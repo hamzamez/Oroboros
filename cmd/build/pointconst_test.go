@@ -18,6 +18,7 @@ import (
 // The planted fault is cmd/gen's TestAPointIsItsConstantAtAnExport: cmd/build
 // compiles main, where the constant is inlined and meets no export's yield.
 func TestAPointIsItsConstant(t *testing.T) {
+	t.Parallel()
 	if testing.Short() {
 		t.Skip("builds programs on four targets")
 	}

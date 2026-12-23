@@ -10,6 +10,7 @@ import (
 // h < w); its remainder beside it from the quotient, l − q·w in the ring. Answers ℤ's on Go (by the theory), the JVM and
 // windows; the inputs from a loop's counter, so nothing folds. cmd/gen's TestADivisionByAWordIsTheTheorysOnGo reads the code.
 func TestADivisionByAWordIsTheDoubleWords(t *testing.T) {
+	t.Parallel()
 	const src = "use io\n\n" +
 		"fn q(a ∈ 0..2^63-1, w ∈ 4..2^63-1) (0..2^63-1) { (a * 3) / w }\n\n" +
 		"fn qr(a ∈ 0..2^63-1, w ∈ 4..2^63-1) (Int) {\n" +

@@ -37,6 +37,7 @@ func TestATableMadeByARuleIsTheRule(t *testing.T) {
 // block. AND IT PROVES NOTHING OF ITSELF: told to the intervals as a fact of the value, which has no beginning, `assert i == 5` was known before its own proof and was it, so any claim that
 // compares passed. What the intervals are told is a new name's (the next test).
 func TestAnAssertionStandsBeforeAJump(t *testing.T) {
+	t.Parallel()
 	src := func(say string) string {
 		return "fn half(n ∈ Nat) (Int) { if n == 0 { 0 } else { half(n - 1) + (if n % 2 == 0 { 1 } else { 0 }) } }\n" +
 			"export fn f(a ∈ Array(Int)) (Int) {\n    loop i = 0, m = 0 invariant 0 <= i && i <= len(a) && m == half(i) {\n        i >= len(a) -> m\n" +
@@ -83,6 +84,7 @@ func TestABindersComputedEndIsKnown(t *testing.T) {
 // RADIX SORT IS PROVEN, AND ITS MISTAKES ARE NOT (examples/logic/cards.oro): a run keeps the order of the cards of one pocket, so the last column goes first. Each mistake is one a
 // programmer makes: the first column first, a column forgotten, a pocket picked up from the back, a pocket never read.
 func TestARadixSortIsProven(t *testing.T) {
+	t.Parallel()
 	if testing.Short() {
 		t.Skip("proves five programs")
 	}
@@ -116,6 +118,7 @@ func TestARadixSortIsProven(t *testing.T) {
 // THE POSITIONS OF A SORTED TABLE KEEP TIES AS THEY STOOD (ADR 0236): compared by c and then by themselves, positions have no ties, so stability is `by`'s promise of another table. Ties turned
 // round, and no rule for them, are refused.
 func TestASortsPositionsKeepTies(t *testing.T) {
+	t.Parallel()
 	src := func(tie string) string {
 		return "use sort\nuse order\nfn places(t ∈ Array(Int), c ∈ order.Preorder(elems(t))) (p ∈ Array(Int))\n" +
 			"    ensure len(p) == len(t) && (∀ i ∈ 0..len(p) - 1 : 0 <= p[i] && p[i] < len(t)) &&\n" +

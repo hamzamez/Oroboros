@@ -13,6 +13,7 @@ import (
 
 // ONE OPERATION OF THE SAME VALUES IS ONE VALUE (onevalue.go; the book's finding 332): what a test says of t[j] is so of the t[j] its arm reads, in a loop too, and of any operation; and not past a store.
 func TestOneOperationOfTheSameValuesIsOneValue(t *testing.T) {
+	planted.Beside(t)
 	compile := func(src string) error {
 		p := filepath.Join(t.TempDir(), "p.oro")
 		if err := os.WriteFile(p, []byte(src), 0o644); err != nil {

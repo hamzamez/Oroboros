@@ -9,6 +9,7 @@ import (
 // with r abstract, where `ignore(r)` is already the unit, so the λ that meets r's value uses it nowhere; usage
 // is read off the program's text before reduction, which no reduction changes.
 func TestADiscardIsAUse(t *testing.T) {
+	t.Parallel()
 	src := func(use string) string {
 		return `use os
 use io

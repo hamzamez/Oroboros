@@ -6,7 +6,6 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hamzamez/oroboros/emit"
 	"github.com/hamzamez/oroboros/ir/llvm"
 )
 
@@ -60,7 +59,7 @@ func TestTheFullAdderNeedsItsCarryInZeroOne(t *testing.T) {
 	if err != nil || strings.TrimSpace(out) != want {
 		t.Fatalf("a carry in [0, 2] on windows: %q, %v; want %s", out, err, want)
 	}
-	if emit.LLVMImports[adcDecl] {
+	if strings.Contains(lastCode, adcDecl) {
 		t.Errorf("a carry in [0, 2] was printed by the adder")
 	}
 	if planted.Due(t) {
@@ -70,7 +69,7 @@ func TestTheFullAdderNeedsItsCarryInZeroOne(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if !emit.LLVMImports[adcDecl] {
+		if !strings.Contains(lastCode, adcDecl) {
 			t.Fatalf("with the fault planted the adder was not chosen: the witness cannot fail")
 		}
 		if strings.TrimSpace(out) == want {
@@ -84,7 +83,7 @@ func TestTheFullAdderNeedsItsCarryInZeroOne(t *testing.T) {
 	if err != nil || strings.TrimSpace(out) != "222232244629420445529739893461909967206666939096499764990979600" {
 		t.Fatalf("fib(300) on windows: %q, %v", out, err)
 	}
-	if !emit.LLVMImports[adcDecl] {
+	if !strings.Contains(lastCode, adcDecl) {
 		t.Errorf("K(ℕ*)'s sum is not printed by the adder")
 	}
 }
@@ -113,7 +112,7 @@ func TestTheFullAdderReadsOnlyItsHalves(t *testing.T) {
 	if err != nil || strings.TrimSpace(out) != want {
 		t.Fatalf("a sum read by >> 63 on windows: %q, %v; want %s", out, err, want)
 	}
-	if emit.LLVMImports[adcDecl] {
+	if strings.Contains(lastCode, adcDecl) {
 		t.Errorf("a sum read by >> 63 was printed by the adder")
 	}
 	llvm.PlantAdderReadFault = true
@@ -122,7 +121,7 @@ func TestTheFullAdderReadsOnlyItsHalves(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !emit.LLVMImports[adcDecl] {
+	if !strings.Contains(lastCode, adcDecl) {
 		t.Fatalf("with the fault planted the adder was not chosen: the witness cannot fail")
 	}
 	if strings.TrimSpace(out) == want {

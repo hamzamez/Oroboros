@@ -41,6 +41,7 @@ func output(t *testing.T, exe, in string, args ...string) string {
 // examples/lines/distinct.oro KEEPS THE INPUT'S ORDER (targets/go/sync.oro; golib-net-2026-12-22): each line at its first time, and with -d
 // at its second, against a Go map of counts.
 func TestDistinctIsTheFirstOfEachLine(t *testing.T) {
+	t.Parallel()
 	exe := filepath.Join(t.TempDir(), "distinct.exe")
 	if err := run("../../targets", "../../examples/lines/distinct.oro", "go", exe, "../../lib", false, false, ""); err != nil {
 		t.Fatalf("build: %v", err)
@@ -68,6 +69,7 @@ func TestDistinctIsTheFirstOfEachLine(t *testing.T) {
 // examples/lines/burst.oro SAYS A KEY WHEN IT COMES UP TO N OF THE LAST W (targets/go/unique.oro; golib-net-2026-12-22): against the counts of
 // each window and of the one before it, written out in Go.
 func TestBurstIsAKeysCountComingUpToN(t *testing.T) {
+	t.Parallel()
 	exe := filepath.Join(t.TempDir(), "burst.exe")
 	if err := run("../../targets", "../../examples/lines/burst.oro", "go", exe, "../../lib", false, false, ""); err != nil {
 		t.Fatalf("build: %v", err)

@@ -88,6 +88,7 @@ export fn main() {
 // follows a search's, GlobalFree a block's, where every other HANDLE is the kernel's number; and InitOnceExecuteOnce
 // follows its block's one field, so a block is one Windows made, block(Ptr) a symbol it alone gives (ADR 0200).
 func TestAHandleThatIsAnAddressIsAKind(t *testing.T) {
+	t.Parallel()
 	const head = "use win/print\nuse windows/fileapi\nuse windows/winbase\nuse windows/processenv\nuse windows/synchapi\nexport fn main() {\n"
 	const std = "processenv.GetStdHandle(4294967285)"
 	for _, c := range []struct{ name, body, why string }{

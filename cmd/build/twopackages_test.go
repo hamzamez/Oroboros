@@ -11,6 +11,7 @@ import (
 // TWO PACKAGES OF ONE NAME IN ONE PROGRAM (goimports-2026-12-22, found declaring the rest of Go's library): math/rand/v2 and crypto/rand are both `rand`, and a program of both was written with the name declared twice, which Go refuses.
 // Each is named by its path where the file has both, and a text that spells the name is left as it is. Built and run: 32 bytes filled by the one, and a draw below 1 by the other.
 func TestTwoPackagesOfOneName(t *testing.T) {
+	planted.Beside(t)
 	const src = `use go/fmt
 use go/math/rand/v2 as mrand
 use go/crypto/rand as crand

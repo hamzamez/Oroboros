@@ -9,6 +9,7 @@ import (
 
 // A CALL'S SIGNATURE IS ITS DECLARATION'S (ADR 0261 item 1): each way of writing a parameter, and the row the ADR's table gives it. PlantUnsaidIsNothing reads a claim nobody made.
 func TestACallsSignatureIsItsDeclarations(t *testing.T) {
+	planted.Beside(t)
 	x := map[string]bool{"x": true}
 	arg := func(ty string) Prim {
 		return Prim{Kind: "expr", Form: "f(%s)", Names: []string{"x"}, Args: []string{ty}}
@@ -53,6 +54,7 @@ func TestACallsSignatureIsItsDeclarations(t *testing.T) {
 // AND EACH ROW IS READ FROM A DECLARATION AS IT IS WRITTEN: what the loader makes of `linear`, `inout`, `x' == x` and `x' ↦ _` is the row, where the test above makes the loader's work by hand.
 // The last two parameters are a text and a host's object, whose rows are no different.
 func TestAWrittenDeclarationsRow(t *testing.T) {
+	t.Parallel()
 	for _, c := range []struct {
 		decl string
 		want Lent

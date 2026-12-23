@@ -23,6 +23,7 @@ import (
 // unbounded. growth.md called the map's value range FREE; it is free only once
 // the analysis is told.
 func TestAMapReadCarriesTheInsertedRange(t *testing.T) {
+	t.Parallel()
 	rep := mapIntervals(t, "m[i] := 7")
 	if rep.Ops == 0 {
 		t.Fatal("nothing was counted, so this test proves nothing")
@@ -40,6 +41,7 @@ func TestAMapReadCarriesTheInsertedRange(t *testing.T) {
 // insert, `(* i 10)` included; the IR's cells carry the inserted values' facts,
 // and i ∈ [0, 8] bounds that one.)
 func TestAnUnboundedInsertIsNotClaimed(t *testing.T) {
+	t.Parallel()
 	rep := mapIntervals(t, "m[i] := k")
 	if rep.Ops == 0 {
 		t.Fatal("nothing was counted, so this test proves nothing")

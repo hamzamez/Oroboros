@@ -153,6 +153,7 @@ export fn f(n ∈ 0..9) (Int) {
 
 // A VARIABLE EVERY `again` PASSES ON UNCHANGED IS ITS INITIAL VALUE (core/loopconst.go): a cell whose write is folded away.
 func TestALoopsConstantVariableIsItsValue(t *testing.T) {
+	t.Parallel()
 	src := func(step string) string {
 		return `export fn f(n ∈ 0..9, c ∈ 0..50) (Int) {
     loop i = 0, k = c, s = 0 {
@@ -179,6 +180,7 @@ func TestALoopsConstantVariableIsItsValue(t *testing.T) {
 // A LOOP'S TAILS AGREE (emit/check.go, componentTypes): the types of a product's components are found in one walk, and where two
 // tails differ the program is refused as each projection's walk refuses it.
 func TestALoopsTailsAgree(t *testing.T) {
+	t.Parallel()
 	const src = `use io
 export fn f(n ∈ 0..9) (Int) {
     (a, s) = loop i = 0 { i >= 10 -> (i, "x"); i > n -> (i, 3); else -> again(i + 1) }

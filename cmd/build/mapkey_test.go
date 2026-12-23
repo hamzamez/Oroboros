@@ -76,6 +76,7 @@ const mapKeysWant = "10=1 9=1 __proto__=1 cat=2 the=3 toString=1 ｡=1 😀=1 8 
 //   - `keys(m)` a move of the map, which is then read no more;
 //   - a Boolean key unchecked, refused on windows by the table's own types.
 func TestAMapOfEveryKeyWithAnEquality(t *testing.T) {
+	planted.Beside(t)
 	for _, target := range []string{"go", "browser", "java", "windows"} {
 		if out, err := runOn(t, mapKeys, target); err != nil || out != mapKeysWant {
 			t.Errorf("%s: printed %q, %v; want %s", target, out, err, mapKeysWant)
@@ -124,6 +125,7 @@ export fn main() { count(array { 3, 1, 3 }) }
 // the map. The faults: a map's read no read of its cells; a value fresh or an increment and
 // never both; and on windows, whose map is a table after the decision, the read's fact lost.
 func TestACountKeptInAMapIsBounded(t *testing.T) {
+	planted.Beside(t)
 	for _, target := range []string{"go", "browser", "java", "windows"} {
 		if out, err := runOn(t, countInMap, target); err != nil || out != "2" {
 			t.Errorf("%s: printed %q, %v; want 2", target, out, err)

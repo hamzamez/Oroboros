@@ -16,6 +16,7 @@ import (
 // nothing moves at each jump but the last; a guard orders a name inside a step; a heap's child is below its parent through a choice; and a natural of no known size that is not 0 is at least 1, so its half is below it. Each loop beside them
 // that has no end is not proven to have one.
 func TestARoundThatGoesOnIsReadBefore(t *testing.T) {
+	planted.Beside(t)
 	ends := func(body string) bool {
 		t.Helper()
 		rep := reportGo(t, "export fn f(t ∈ Array(0..3), n ∈ 0..1000, v ∈ Nat) (Nat) where len(t) < 2^30 {\n    "+body+"\n}")
@@ -61,6 +62,7 @@ func TestARoundThatGoesOnIsReadBefore(t *testing.T) {
 // WHAT IS PROVEN TO END ENDS: loops of two variables drawn at random, of guards and steps that may or may not bring them down, and each the compiler proves is run from every small start. One that goes on for longer than its states could last is a
 // false proof. And some are proven, and some are not, or the search sees nothing.
 func TestALoopProvenToEndEnds(t *testing.T) {
+	t.Parallel()
 	seed := planted.Seed(t)
 	r := rand.New(rand.NewSource(seed))
 	type step struct {

@@ -13,6 +13,7 @@ import (
 // extension, so what it answered is read after the store. And where the call stands it
 // reads: bound to a name before a store, it is not moved past it.
 func TestASegmentAHostReadsIsItsView(t *testing.T) {
+	planted.Beside(t)
 	const src = `use go/bytes
 use io
 fn n(t ∈ Array(0..255)) (Int) { bytes.Count(t, array { 97 }) }

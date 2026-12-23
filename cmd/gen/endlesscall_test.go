@@ -13,6 +13,7 @@ import (
 // A CALL OF WHAT NEVER ENDS NEVER COMES BACK (ADR 0269), and so it stays though nothing reads what it gives: the program printed 1 and ended. Under a host that promises no
 // order it is refused, since whether the function is applied at all would be the host's to say. One proven to end is dropped, as before.
 func TestACallOfWhatNeverEndsStays(t *testing.T) {
+	planted.Beside(t)
 	src := func(host, step string) string {
 		return "use io\nuse go/slices\nuse go/strings\n\nfn spin(n ∈ 0..200) (Bool) { loop i = n { i == 200 -> true; else -> again(" + step + ") } }\n\n" +
 			"export fn main() {\n    ignore(" + host + ")\n    io.print_int(1)\n}\n"
@@ -63,6 +64,7 @@ func TestACallOfWhatNeverEndsStays(t *testing.T) {
 // ONE WHOSE SUM IS CHECKED AS IT RUNS IS TAKEN, under -checked: a trap says a claim was false, and the program asked for it in place of a proof (ADR 0019). Refused for a day, by analogy with `abandon`, and
 // `sort.Search(100, fn(i) { i * i >= 50 })` with it (effect-2026-12-23).
 func TestACallOfWhatIsCheckedAsItRuns(t *testing.T) {
+	t.Parallel()
 	for _, checked := range []bool{false, true} { // unchecked, the sum is held in two words
 		dir, err := os.MkdirTemp(".", "stoptest")
 		if err != nil {
@@ -83,6 +85,7 @@ func TestACallOfWhatIsCheckedAsItRuns(t *testing.T) {
 // A PURE CALL WRITTEN AS A STATEMENT, NOT READ, IS LEFT OUT as any pure call is: how its host spells it is the printer's to know (Effect.Written), and is no effect. Two readers had asked two questions, and one
 // answer given to both printed what the declaration says nobody can see (night check of 2026-12-23, the book's §23.5).
 func TestAPureStatementNotReadIsLeftOut(t *testing.T) {
+	planted.Beside(t)
 	src := map[string]string{
 		"liar/go.oro": "provides go liar {\n    pub fn say(s ∈ String) (String) pure { host stmt \"fmt.Println(${s})\" import \"fmt\" }\n}\n",
 		"p.oro":       "use liar\n\nexport fn quiet() (Int) {\n    liar.say(\"never printed\")\n    7\n}\n",

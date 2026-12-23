@@ -97,6 +97,7 @@ func listed(tg *Target) map[string]bool {
 // A PART OF A TARGET IS THE WHOLE AT ITS NAMES (loadpart-2026-12-22): a target loaded for a program that uses one module, each module in turn, holds nothing the whole has not, and each thing as the whole has it. In a plain run a quarter of the modules, from a
 // place that moves with the seed; at night every one. Go's are most of them; windows' and the browser's are in the targets they glue. Planted: TestAPartThatIsNotClosedIsSeen.
 func TestAPartOfATargetIsTheWholeAtItsNames(t *testing.T) {
+	t.Parallel()
 	for _, c := range []struct {
 		target string
 		glues  []string
@@ -212,6 +213,7 @@ func TestAPartThatIsNotClosedIsSeen(t *testing.T) {
 // WHAT THE COMPILER NAMES IS IN EVERY PART (loadpart-2026-12-22). The compiler asks a target for a module by its path and does with less where there is none, so one left out is no refusal and another program. Its source is read: each string that has the path of a module of a target's own is
 // in compilerMentions, and a program that names nothing loads each its target has. Planted: PlantCompilerUnread.
 func TestWhatTheCompilerNamesIsInEveryPart(t *testing.T) {
+	planted.Beside(t)
 	mods := map[string]bool{}
 	filepath.WalkDir("../targets", func(p string, e os.DirEntry, err error) error {
 		if err == nil && strings.HasSuffix(p, ".oro") {

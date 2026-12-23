@@ -15,6 +15,7 @@ import (
 // examples/text/mixed.oro SAYS THE WORDS OF TWO SCRIPTS (golib-text-2026-12-22): on random words of six scripts, marks, digits, spaces and bytes that are no text, the lines are those
 // of a set of the scripts' names here, and a word of one script or of Japanese's is none.
 func TestMixedSaysTheWordsOfTwoScripts(t *testing.T) {
+	t.Parallel()
 	exe := builtExample(t, "text/mixed.oro")
 	of := func(r rune) string {
 		for n, tab := range unicode.Scripts {
@@ -69,6 +70,7 @@ func TestMixedSaysTheWordsOfTwoScripts(t *testing.T) {
 
 // examples/lines/wide.oro READS A LINE PAST THE SCANNER'S OWN BOUND, 64 KiB: BufferOf moved it.
 func TestWideReadsALinePastTheScannersBound(t *testing.T) {
+	t.Parallel()
 	exe := builtExample(t, "lines/wide.oro")
 	lines := []string{"", strings.Repeat("é", 100), strings.Repeat("x", 101), strings.Repeat("a", 1<<16), strings.Repeat("b", 5_000_000), "end"}
 	want := ""
@@ -90,6 +92,7 @@ func TestWideReadsALinePastTheScannersBound(t *testing.T) {
 
 // examples/num/iq.oro SUMS COMPLEX NUMBERS, parsed and written by Go's strconv, their parts the doubles Go's complex128 holds.
 func TestIqSumsComplexNumbers(t *testing.T) {
+	t.Parallel()
 	exe := builtExample(t, "num/iq.oro")
 	r := rand.New(rand.NewPCG(5, 6))
 	for _, zs := range [][]complex128{{0.5 - 0.25i, 1 + 1i, 3}, nil, {cmplx.Inf(), 1}, {complex(1e300, -1e-300), 2i}} {
@@ -125,6 +128,7 @@ func TestIqSumsComplexNumbers(t *testing.T) {
 // LONGEST CHANGES THE REGEXP AND NO MATCH ALREADY MADE: a match is pure, read where it stands, and one before the change is not moved past it. UnmarshalText the same, and a
 // text that is no pattern leaves the Regexp as it was. Peek of a Buffer consumes nothing.
 func TestARegexpChangedInPlaceIsReadWhereTheMatchStands(t *testing.T) {
+	t.Parallel()
 	src := fileOf(t, "p.oro", `use go
 use go/bytes
 use go/bytes/Buffer

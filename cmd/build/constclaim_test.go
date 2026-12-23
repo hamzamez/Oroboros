@@ -13,6 +13,7 @@ import (
 // are false, a constant of another sort and a `where` the constant breaks, each
 // refused for that; THE FAULT is the program as it shipped.
 func TestAConstantInAClaimsCopyIsItsValue(t *testing.T) {
+	t.Parallel()
 	prog := func(defs, call string) string {
 		return "use io\nfew = 3\nword = \"ab\"\n" + defs + "\nexport fn main() {\n    loop k = 0 {\n        k < 5 -> { " +
 			call + "; again(k + 1) }\n        else -> ()\n    }\n}\n"

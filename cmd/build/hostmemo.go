@@ -12,6 +12,7 @@ import (
 	"path/filepath"
 	"sort"
 	"strings"
+	"sync/atomic"
 	"time"
 )
 
@@ -25,7 +26,7 @@ import (
 // as the instance store; removing the directory is always safe.
 
 // hostStats counts the store's answers in this process.
-var hostStats struct{ Hits, Misses int }
+var hostStats struct{ Hits, Misses atomic.Int64 }
 
 // PlantHostKeyMainOnly keys a host build on the emitted program alone, not the runtime and definitions beside it: a build whose
 // runtime changed answers with the artifact linked against the old one (TestAHostBuildIsKeyedOnWhatItReads).
@@ -126,16 +127,16 @@ func hostRecall(key, out string) bool {
 	p := hostPath(key)
 	b, err := os.ReadFile(p)
 	if err != nil {
-		hostStats.Misses++
+		hostStats.Misses.Add(1)
 		return false
 	}
 	if err := os.WriteFile(out, b, 0o755); err != nil {
-		hostStats.Misses++
+		hostStats.Misses.Add(1)
 		return false
 	}
 	now := time.Now()
 	_ = os.Chtimes(p, now, now) // the trim keeps what is read
-	hostStats.Hits++
+	hostStats.Hits.Add(1)
 	return true
 }
 

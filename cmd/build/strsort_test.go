@@ -14,6 +14,7 @@ import (
 //
 // ｡ (U+FF61) is before 😀 (U+1F600), which UTF-16's order has the other way.
 func TestStringsAreInOrder(t *testing.T) {
+	planted.Beside(t)
 	const src = `use io
 use order
 use sort

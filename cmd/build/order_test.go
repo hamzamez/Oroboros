@@ -102,6 +102,7 @@ export fn main() {
 // is read; café's bytes after cafe's (195 > 101), and "elppa", a rule over
 // "apple"'s bytes, after "apple" ('e' > 'a').
 func TestTheOrderIsLexicographic(t *testing.T) {
+	t.Parallel()
 	const want = "-1 1 -1 1 0 -1 -1 0 1 1"
 	for _, target := range []string{"go", "js", "java", "windows"} {
 		if out, err := runOn(t, orderProgram, target); err != nil || out != want {

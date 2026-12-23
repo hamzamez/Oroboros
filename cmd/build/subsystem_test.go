@@ -31,6 +31,7 @@ func subsystemOf(t *testing.T, target, src string) uint16 {
 // A WINDOW'S PROGRAM OPENS NO CONSOLE (ADR 0264; hamza, 2026-12-22): one that waits for a window's messages and itself uses no console. The program stores, so its runtime may write to standard error that memory is out, which is not the program's use of it. The same with a line printed is a console's,
 // and so is one that waits for nothing. None is run. Planted: PlantConsoleAlways.
 func TestAWindowsProgramOpensNoConsole(t *testing.T) {
+	planted.Beside(t)
 	const loop = `    var b := array { 0 : k ∈ 0..999 }
     s = loop n = 0, s = 0 {
         n < 1000 -> { (msg, r) = winuser.GetMessageA('none, 0, 0); b[n] := 1; again(n + 1, s + r mod 2) }

@@ -10,6 +10,7 @@ import (
 
 // THE VIEW IS THE HOST'S TEXT, and no copy is made: the planted copy is the text as it was.
 func TestASegmentAHostReadsIsNoCopy(t *testing.T) {
+	planted.Beside(t)
 	const src = `use go/bytes
 export fn n(t ∈ Array(0..255)) (Int) where len(t) >= 10 { bytes.Count(t[2:10], array { 97 }) }
 `

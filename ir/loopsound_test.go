@@ -21,6 +21,7 @@ import (
 // TestTreeRunIsContained: tree.oro's run, the function whose walk needed
 // Theorem 3 on two buffers and the repeated refinement, run on its own input.
 func TestTreeRunIsContained(t *testing.T) {
+	t.Parallel()
 	tg, p := compile(t, "examples/json/tree.oro", "go")
 	ran := 0
 	for _, f := range p.Funcs {
@@ -344,6 +345,7 @@ func TestTheLoopRulesAreSound(t *testing.T) {
 // unproven. Every value of a run must lie in its fact, the answers must be
 // the case's, and every operation must be proven.
 func TestTheUnsignedLoopIsContained(t *testing.T) {
+	t.Parallel()
 	src, err := os.ReadFile("testdata/u64-digits.ir")
 	if err != nil {
 		t.Fatal(err)
@@ -382,6 +384,7 @@ func TestTheUnsignedLoopIsContained(t *testing.T) {
 // proven only because v >> 1 ranks the loop. Every value of a run must lie in
 // its fact, and every operation must be proven.
 func TestTheShiftedLoopIsContained(t *testing.T) {
+	t.Parallel()
 	src, err := os.ReadFile("testdata/runs-shift.ir")
 	if err != nil {
 		t.Fatal(err)
@@ -416,6 +419,7 @@ func TestTheShiftedLoopIsContained(t *testing.T) {
 // rarely exhibit the difference (their other receivers are bounded by the same
 // trip theorems), so the rule is tested on its own.
 func TestTheExitNarrowingKeepsItsPremise(t *testing.T) {
+	t.Parallel()
 	p, err := Read(`(ir 1
   (target go)
   (stage A)

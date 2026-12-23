@@ -19,6 +19,7 @@ import (
 // shared by files that differ, empty ones, and names with spaces, against the groups made by hand: the walk in lexical order, the files sorted by
 // size stably, each run of one size split by the digests in the order of the run. A root that is no folder is said, and the status is 1.
 func TestDupsGroupsTheFilesThatAreTheSame(t *testing.T) {
+	t.Parallel()
 	dir := t.TempDir()
 	exe := filepath.Join(dir, "dups.exe")
 	if err := run("../../targets", "../../examples/os/dups.oro", "go", exe, "../../lib", false, false, ""); err != nil {

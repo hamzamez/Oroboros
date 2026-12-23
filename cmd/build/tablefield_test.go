@@ -89,6 +89,7 @@ export fn main() {
 // longer, 2·GetLastError() + 1 bytes, is refused at its claim; unclaimed, it
 // builds and would hand the host a truncated capacity.
 func TestADeterminedLengthIsClaimed(t *testing.T) {
+	t.Parallel()
 	const src = `use win/print
 use windows/winuser
 use windows/errhandlingapi

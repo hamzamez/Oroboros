@@ -7,7 +7,6 @@ import (
 	"strings"
 
 	"github.com/hamzamez/oroboros/core"
-	"github.com/hamzamez/oroboros/emit"
 	"github.com/hamzamez/oroboros/ir"
 )
 
@@ -374,7 +373,7 @@ func (p *printer) rowAsm(s *ir.Stmt, r row, head string) {
 	p.line("%s = icmp sgt i64 %s, 0", pos, cnt)
 	go1 := p.fresh("rowgo")
 	if MachineFacts == "" {
-		emit.LLVMImports[machineFact] = true
+		p.tg.Printed().LLVMImports[machineFact] = true
 		has, both := "%"+p.fresh("rowhas"), "%"+p.fresh("rowboth")
 		p.line("%s = call i1 @oro.machine.adx()", has)
 		p.line("%s = and i1 %s, %s", both, pos, has)

@@ -12,6 +12,7 @@ import (
 // asked of no other arm, so `if n > 0 { () } else { n + 1 }` answered (), its other arm's value dropped, where the arms the other way round
 // are refused. A case over a host's Option met it, its 'none first. As a statement, a choice's value is discarded and either order stands.
 func TestTheUnitIsDisjointWhicheverArmIsFirst(t *testing.T) {
+	planted.Beside(t)
 	const want = "one arm of a choice gives the unit () and another a value: 1 = {()} is disjoint from every other set"
 	choice := func(arms string) string {
 		return "use go/os as gos\n\nfn f(n ∈ Int) () {\n    " + arms + "\n}\n\nexport fn main() { f(len(gos.Args())) }\n"
@@ -41,6 +42,7 @@ func TestTheUnitIsDisjointWhicheverArmIsFirst(t *testing.T) {
 // "`go/flag`.Parse() is , but () is required here", and a choice of it and () was refused as two sorts once the join asked every arm
 // (examples/page/counter.oro's set_textContent).
 func TestAHostCallDeclaredUnitIsTheUnit(t *testing.T) {
+	planted.Beside(t)
 	const src = "use go/flag\nuse go/os as gos\n\nfn s(n ∈ Int) () {\n    flag.Parse()\n}\n\nfn c(n ∈ Int) () {\n" +
 		"    if n > 1 { () } else { flag.Parse() }\n}\n\nexport fn main() { s(1); c(len(gos.Args())) }\n"
 	if _, err := buildOnly(t, src, "go"); err != nil {

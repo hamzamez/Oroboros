@@ -423,6 +423,7 @@ func countProblems(rows []docRow, text string) []string {
 }
 
 func TestTheInventoryIsTheWordsTheCompilerKnows(t *testing.T) {
+	t.Parallel()
 	code := codeWords(t)
 	b, err := os.ReadFile("../docs/spec/inventory.md")
 	if err != nil {
@@ -454,6 +455,7 @@ func TestTheInventoryIsTheWordsTheCompilerKnows(t *testing.T) {
 
 // THE CHECK MUST BE ABLE TO FAIL, in each direction and on each rule.
 func TestTheInventoryCheckFails(t *testing.T) {
+	t.Parallel()
 	dir := t.TempDir()
 	if err := os.WriteFile(filepath.Join(dir, "spec.md"), []byte("the `alpha` form, and `(beta x)`\n"), 0o644); err != nil {
 		t.Fatal(err)
@@ -657,6 +659,7 @@ func keywordProblems(read, doc map[string]bool, notRead map[string]string) []str
 }
 
 func TestJsKeywordsAreTheReadersKeywords(t *testing.T) {
+	t.Parallel()
 	read := map[string]bool{}
 	for _, f := range jReaders {
 		src, err := os.ReadFile(f)
@@ -686,6 +689,7 @@ func TestJsKeywordsAreTheReadersKeywords(t *testing.T) {
 
 // THE KEYWORD CHECK MUST BE ABLE TO FAIL, in each direction.
 func TestTheKeywordCheckFails(t *testing.T) {
+	t.Parallel()
 	read := map[string]bool{"fn": true, "loop": true}
 	doc := map[string]bool{"fn": true, "loop": true, "spec": true}
 	notRead := map[string]string{"spec": "not built"}
@@ -750,6 +754,7 @@ func f(p *parser, t token) {
 // (core.LanguageSignature). A word added to one list and not the other would
 // let a program capture a construct a target may not declare, or the reverse.
 func TestATargetsForbiddenNamesAreTheLanguages(t *testing.T) {
+	t.Parallel()
 	for n := range coreNames {
 		if !core.LanguageSignature[n] {
 			t.Errorf("a target may not declare %q, and core.LanguageSignature lets a program define it", n)

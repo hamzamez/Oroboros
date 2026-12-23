@@ -9,6 +9,7 @@ import (
 // element of a table, h[t[i]] := h[t[i]] + 1, proven by the table's set as a
 // formula (TestATablesSetIsAFormula, emit) and run on Go and windows.
 func TestTheHistogramRuns(t *testing.T) {
+	t.Parallel()
 	const src = "use io\n\n" +
 		"fn histogram(t ∈ Array(0..15)) {\n" +
 		"    var h := array { 0 : _ ∈ 0..15 }\n" +
@@ -37,6 +38,7 @@ func TestTheHistogramRuns(t *testing.T) {
 // RULE: `array { 7 : _ ∈ 0..15 }` read at an index the program computes was
 // (7 i), which no target lowered. THE PLANTED FAULTS restore each.
 func TestADroppedArgumentKeepsItsMarks(t *testing.T) {
+	t.Parallel()
 	const main = "\nexport fn main() {\n    loop k = 0 {\n        k <= 20 -> { io.print_int(f(k)); again(k + 1) }\n        else -> ()\n    }\n}\n"
 	const claim = "use io\n\nfn g(x ∈ 0..15) { 0 }\n\nfn f(i ∈ 0..20) (Int) {\n    g(i)\n}\n" + main
 	const rule = "use io\n\nfn f(i ∈ 0..20) (Int) {\n    h = array { 0 : k ∈ 0..15 }\n    h[i]\n}\n" + main

@@ -11,6 +11,7 @@ import (
 // per element type. That enumeration — 54 declarations across four targets —
 // is the surface this construct deletes.
 func TestArrayTypeIsOneDeclaration(t *testing.T) {
+	t.Parallel()
 	for _, c := range []struct{ target, want string }{
 		{"go", "[]float64"},
 		{"java", "double[]"},
@@ -29,6 +30,7 @@ func TestArrayTypeIsOneDeclaration(t *testing.T) {
 // tg.Prims is keyed by the qualified name. `go.len` works on maps and channels
 // and stays reachable; the language's works on tables.
 func TestLanguageLenDoesNotShadowTheHosts(t *testing.T) {
+	t.Parallel()
 	tg, err := LoadTarget("../targets/go")
 	if err != nil {
 		t.Fatal(err)
@@ -47,6 +49,7 @@ func TestLanguageLenDoesNotShadowTheHosts(t *testing.T) {
 // which is ADR 0002's division made concrete: `alloc` and `build` are the
 // language's, and where the bytes come from is the host's.
 func TestATargetWithNoAllocatorIsTold(t *testing.T) {
+	t.Parallel()
 	tg, err := LoadTarget("../targets/windows")
 	if err != nil {
 		t.Fatal(err)

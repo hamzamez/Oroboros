@@ -11,6 +11,7 @@ import (
 // call's one result, a sum or a pair, taken apart where the call is made is that result
 // bound and taken apart.
 func TestATupleIsTakenApartWhereItIsWritten(t *testing.T) {
+	t.Parallel()
 	const src = `use io
 fn swap(b ∈ Array(0..99) inout, i ∈ 0..len(b)-1, j ∈ 0..len(b)-1) {
     (x, y) = (b[i], b[j])
@@ -30,6 +31,7 @@ export fn main() {
 }
 
 func TestABlockWithABufferEndsInALoop(t *testing.T) {
+	t.Parallel()
 	const src = `use io
 export fn main() {
     var t := array { 5, 4 }
@@ -41,6 +43,7 @@ export fn main() {
 }
 
 func TestACallsResultIsTakenApartWhereItIsMade(t *testing.T) {
+	t.Parallel()
 	const cell = `use go/encoding/json
 use io
 use result

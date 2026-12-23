@@ -22,6 +22,7 @@ import (
 // examples/crypto/dsaverify.oro CHECKS AN OLD RELEASE'S SIGNATURE (targets/go/crypto/dsa.oro): what Go signs under a key made here holds, by SHA-1 and by
 // SHA-256 cut to q's 20 bytes, and of another file, another key, a changed pair and what is no pair's DER it does not.
 func TestDsaverifyChecksAnOldSignature(t *testing.T) {
+	t.Parallel()
 	if _, err := exec.LookPath("go"); err != nil {
 		t.Skip("go is not on the path")
 	}
@@ -106,6 +107,7 @@ func TestDsaverifyChecksAnOldSignature(t *testing.T) {
 // examples/crypto/ecpub.oro MAKES A CURVE'S POINT A KEY and the other way (targets/go/crypto/elliptic.oro): on each curve, in both encodings, the PEM is Go's of
 // the key, and the key's encodings are Go's; an x with no point over it, a point off the curve and the one at infinity are refused.
 func TestEcpubMakesAPointAKey(t *testing.T) {
+	t.Parallel()
 	if _, err := exec.LookPath("go"); err != nil {
 		t.Skip("go is not on the path")
 	}

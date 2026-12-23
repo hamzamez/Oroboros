@@ -14,6 +14,7 @@ import (
 // store was substituted after it, so a program meaning the old value got the
 // new one: the at-map reordering (gotarget-2026-09-30 §13) at a library name.
 func TestAnEnvironmentReadStaysBeforeASetenv(t *testing.T) {
+	t.Parallel()
 	tg, err := emit.LoadTargetLayers("go", []string{"../targets"}, []string{"../lib"})
 	if err != nil {
 		t.Fatal(err)

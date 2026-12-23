@@ -16,6 +16,7 @@ import (
 // decides every hypothesis with the goal, and the second law is refused
 // again. A false law is refused with or without the component.
 func TestAProvenAssertionCostsNothing(t *testing.T) {
+	t.Parallel()
 	law := func(cmp string) string {
 		return "use io\n\nfn cmp(x ∈ 0..999, y ∈ 0..999) (Int) { " + cmp + " }\n\n" +
 			"export fn main() {\n" +

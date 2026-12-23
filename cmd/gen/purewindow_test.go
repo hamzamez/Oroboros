@@ -12,6 +12,7 @@ import (
 // FileExports and used after it gave another declaration. W18 asked it only of calls that are not pure. Refused: the table's entry read after what changes the object, directly, by a name of the object, and round a loop. Accepted: read before; read again after;
 // one the declaration says is new; one it says is no part of the object; one of an object of no memory.
 func TestATableReadOfAnObjectIsAWindow(t *testing.T) {
+	planted.Beside(t)
 	const reg = `provides go reg {
     pub set Buf = host "*bytes.Buffer"
     pub fn new() (b ∈ Buf) ensure b ↦ _ { host expr "bytes.NewBufferString(\"first\")" import "bytes" }
@@ -62,6 +63,7 @@ func TestATableReadOfAnObjectIsAWindow(t *testing.T) {
 // THE PROGRAM IT WAS FOUND BY: a file's declarations asked, the file's exported ones kept, and the first of the list read. Go's FileExports writes the
 // very table Decls answers, so ds[0] was another declaration.
 func TestAFilesDeclarationsAreReadBeforeItIsFiltered(t *testing.T) {
+	t.Parallel()
 	text := func(between, after string) string {
 		return `use go
 use go/fmt

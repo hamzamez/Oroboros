@@ -14,6 +14,7 @@ import (
 // A claim that asks of what a call would give names it as the same call's value is named: a guard on `size(count(l))` is the fact the next call's `where` asks for, and none once l is written.
 // Planted: PlantMadeAlikeIsOne accepts the first three again, PlantMakerTimeless the last; PlantAskedWithoutState refuses the claim of a call given nothing.
 func TestTwoObjectsMadeAlikeAreTwo(t *testing.T) {
+	planted.Beside(t)
 	const reg = `provides go reg {
     pub set L = host "*list.List"
     pub fn born(l ∈ L) (0..2^31)

@@ -56,6 +56,7 @@ func fileOf(t *testing.T, name, text string) string {
 // examples/text/render.oro IS text/template OVER A JSON TEXT (golib-text-2026-12-22): what it writes, and whether it fails, are what Go's own Execute gives over the
 // same data decoded with UseNumber.
 func TestRenderIsGosTemplateOverJson(t *testing.T) {
+	t.Parallel()
 	exe := builtExample(t, "text/render.oro")
 	for _, c := range []struct {
 		tmpl, data string
@@ -104,6 +105,7 @@ func TestRenderIsGosTemplateOverJson(t *testing.T) {
 // examples/text/rows.oro IS html/template OVER EACH VALUE OF A STREAM: the page is the head, a row for each and the foot, each hole escaped for its context, and
 // a wrong item is said by its number after the rows before it.
 func TestRowsIsGosHtmlTemplateOverAStream(t *testing.T) {
+	t.Parallel()
 	exe := builtExample(t, "text/rows.oro")
 	page := `{{define "head"}}<title>Orders</title><table>
 {{end}}{{define "row"}}<tr title={{.name}}><td><a href="{{.url}}" onclick="f({{.}})">{{.name}}</a></td></tr>
@@ -229,6 +231,7 @@ func asked(name, text string) (out string, err error) {
 // examples/text/uses.oro WALKS A TEMPLATE'S TREE WITH NO RECURSION: a stack of the nodes that wait gives the leaves in the order Go's recursion does. A parenthesis nested
 // 3,000 deep is read; a list wider than the stack is refused and not cut.
 func TestUsesWalksATemplatesTree(t *testing.T) {
+	t.Parallel()
 	exe := builtExample(t, "text/uses.oro")
 	texts := []string{
 		`{{define "row"}}<td>{{.Name | upper}}</td>{{end}}

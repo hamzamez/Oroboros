@@ -85,7 +85,7 @@ func (p *printer) fnOutline(s *ir.Stmt) {
 	p.envOf[s.Res[0]] = env
 	if !info.Ctx {
 		g := fmt.Sprintf("@%q", name+"~env")
-		emit.LLVMImports[g+" = internal global ptr null"] = true
+		p.tg.Printed().LLVMImports[g+" = internal global ptr null"] = true
 		p.slotOf[s.Res[0]] = g
 	}
 	// the lifted function, printed by a printer of its own over the same
@@ -140,7 +140,7 @@ func (p *printer) fnOutline(s *ir.Stmt) {
 		p.fail("%v", err)
 		return
 	}
-	emit.LLVMImports[def.String()+"\n"+w] = true
+	p.tg.Printed().LLVMImports[def.String()+"\n"+w] = true
 }
 
 // captures are the values region r reads and does not define: what E holds.

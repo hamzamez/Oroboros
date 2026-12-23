@@ -15,6 +15,7 @@ import (
 // byte, line ends and lines past 76: binary mode encodes as Go's Writer with Binary set and D ∘ E = id; text mode encodes as Go's Writer,
 // and D ∘ E is n, LF written CRLF, a retraction, n ∘ n = n and E ∘ D ∘ E = E; and D is total, an escape that is none standing for itself.
 func TestQpIsGosQuotedPrintableAsAStream(t *testing.T) {
+	t.Parallel()
 	dir := t.TempDir()
 	exe := filepath.Join(dir, "qp.exe")
 	if err := run("../../targets", "../../examples/codec/qp.oro", "go", exe, "../../lib", false, false, ""); err != nil {

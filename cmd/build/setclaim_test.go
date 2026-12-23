@@ -22,6 +22,7 @@ func refusedFor(t *testing.T, src, target, why string) bool {
 // ensures of a word is assumed of an integer that is none, and a read past a table's end is
 // proven by it.
 func TestAWholeWordIsAClaimAtTheCall(t *testing.T) {
+	planted.Beside(t)
 	prog := func(set, arg string) string {
 		return `use io
 use go
@@ -155,6 +156,7 @@ func TestAParametersSetIsOwedAtTheCall(t *testing.T) {
 // `ignore(os.WriteFile(…))` keeps what its reading owed, three predicates over windows'
 // error, 0..2^32-1, which is a loop's result.
 func TestADroppedValuesRangeIsDecidedOnTheIR(t *testing.T) {
+	planted.Beside(t)
 	src := `use io
 use os
 export fn main() {
@@ -174,6 +176,7 @@ export fn main() {
 // type of it, one value's range where that is narrower: readfile's error is 0 of a file that
 // was read and 1..2^32-1 of one that was not, and typed the second, the first was no value.
 func TestAKeptResultsSetIsTheHeaders(t *testing.T) {
+	planted.Beside(t)
 	src := strings.ReplaceAll(`use io
 use os
 use result

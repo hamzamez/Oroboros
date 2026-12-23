@@ -27,6 +27,7 @@ export fn main() {
 // one: JavaScript read t[0] after t[0] := t[1], and printed 112. A value's site is where
 // its consumer is printed, taken backward over a region (ir/plan). 75 is computed here.
 func TestAReadIsPrintedBeforeTheStoreThatFollowsIt(t *testing.T) {
+	planted.Beside(t)
 	a, b := 0, 1
 	for i := 0; i < 250; i++ {
 		a, b = b, a%100+b%100
@@ -70,6 +71,7 @@ export fn main() {
 // exempted it from order, so three targets printed 3 for 1. The faults: β alone, which W7
 // refuses; W7's exemption with it, the wrong answer that shipped.
 func TestAMapsLengthIsReadWhereItIsWritten(t *testing.T) {
+	planted.Beside(t)
 	for _, target := range []string{"go", "browser", "java", "windows"} {
 		if out, err := runOn(t, mapLengthProgram, target); err != nil || out != "1 1 3" {
 			t.Errorf("%s: printed %q, %v; want 1 1 3", target, out, err)
@@ -107,6 +109,7 @@ export fn main() { row(20) }
 // projection. Without it the store in the next iteration's inner loop owes a length
 // nothing states. C(20, 10) = 184756.
 func TestANestedLoopKeepsItsBuffersLength(t *testing.T) {
+	planted.Beside(t)
 	for _, target := range []string{"go", "browser", "java", "windows"} {
 		if out, err := runOn(t, pascal, target); err != nil || out != "756" {
 			t.Errorf("%s: printed %q, %v; want 756", target, out, err)
@@ -142,6 +145,7 @@ export fn main() {
 // stand, so β moves none past the store that follows. The faults: β as it was, refused by
 // linearity; a buffer allocated as a rule read as a move of it.
 func TestAValueComputedFromABufferIsBoundWhereItIsWritten(t *testing.T) {
+	planted.Beside(t)
 	for _, target := range []string{"go", "browser", "java", "windows"} {
 		if out, err := runOn(t, computedThenStored, target); err != nil || out != "4 2 1 200" {
 			t.Errorf("%s: printed %q, %v; want 4 2 1 200", target, out, err)
@@ -172,6 +176,7 @@ export fn main() {
 // index into what a scope, a loop or a call makes owes its domain as any does. The fault
 // leaves it, refused at lowering; and an index past the table's end is refused by name.
 func TestATableIsNamedBeforeItIsRead(t *testing.T) {
+	planted.Beside(t)
 	for _, target := range []string{"go", "browser", "java", "windows"} {
 		if out, err := runOn(t, readWhereMade, target); err != nil || out != "49 7" {
 			t.Errorf("%s: printed %q, %v; want 49 7", target, out, err)

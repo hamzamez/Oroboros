@@ -24,6 +24,7 @@ const mergeNoClaims = "use io\n\n" +
 // and the widening must stop there. THE PLANTED FAULT: the table's value
 // interval alone, as before, and the index i + j is past the word.
 func TestALoopsThresholdsReadATablesLength(t *testing.T) {
+	t.Parallel()
 	for _, target := range []string{"go", "js", "java", "windows"} {
 		if out, err := runOn(t, mergeNoClaims, target); err != nil || out != "1 2 3 4 9 10 11" {
 			t.Errorf("%s: the merge: %q, %v; want 1 2 3 4 9 10 11", target, out, err)

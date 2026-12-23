@@ -18,6 +18,7 @@ import (
 // objects (examples/io/objects.oro) ASKS EVERY LOOSE OBJECT ITS NAME: a store of a fresh seed written here as Git's format is, listed whole in its ids' order; then with a content that is
 // another's, a header that lies, a stream cut short and a file that is no stream, each said by its id and every object after it still read, so a reader put to the next one has nothing left of it.
 func TestObjectsAsksEveryObjectItsName(t *testing.T) {
+	t.Parallel()
 	dir := t.TempDir()
 	exe := filepath.Join(dir, "objects.exe")
 	if err := run("../../targets", "../../examples/io/objects.oro", "go", exe, "../../lib", false, false, ""); err != nil {

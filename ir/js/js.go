@@ -395,7 +395,7 @@ func (p *printer) stmt(s *ir.Stmt) {
 				text, tag = ta+".of("+strings.Join(el, ", ")+")", ir.Ident(ta)
 			}
 			n := "oro" + s.Name + "_" + tag
-			emit.JSGlobals[fmt.Sprintf("const %s = %s;", n, text)] = true
+			p.tg.Printed().JSGlobals[fmt.Sprintf("const %s = %s;", n, text)] = true
 			p.define(s.Res[0], n)
 			return
 		}
@@ -604,9 +604,9 @@ func (p *printer) call(s *ir.Stmt) {
 		return
 	}
 	if strings.HasPrefix(q.Import, "let ") {
-		emit.JSGlobals[q.Import] = true
+		p.tg.Printed().JSGlobals[q.Import] = true
 	} else if q.Import != "" {
-		emit.JSImports[q.Import] = true
+		p.tg.Printed().JSImports[q.Import] = true
 	}
 	args := p.refs(s.Args)
 	switch {
@@ -844,7 +844,7 @@ func (p *printer) Len(v ir.V, t string) string {
 func (p *printer) Call(s *ir.Stmt, args []string) string {
 	q := p.tg.Prims.At(s.Name)
 	if q.Import != "" {
-		emit.JSImports[q.Import] = true
+		p.tg.Printed().JSImports[q.Import] = true
 	}
 	return "(" + emit.Fill(q.Form, args...) + ")"
 }

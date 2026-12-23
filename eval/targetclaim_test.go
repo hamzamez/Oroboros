@@ -17,11 +17,11 @@ func TestATargetsClaimIsDecidedOnce(t *testing.T) {
 	ir.NoCache = true
 	defer func() { ir.NoCache = was }()
 	answered := func() int {
-		before := eval.TargetClaimsAnswered
+		before := eval.TargetClaimsAnswered.Get()
 		if _, err := compile("windows", "../examples/map/twosum.oro", "", "gen", false); err != nil {
 			t.Fatal(err)
 		}
-		return eval.TargetClaimsAnswered - before
+		return eval.TargetClaimsAnswered.Get() - before
 	}
 	if n := answered(); n == 0 {
 		t.Fatalf("twosum on windows: no target claim answered by its target, so each is decided at every program")

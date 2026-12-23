@@ -33,6 +33,7 @@ package emit
 
 import (
 	"fmt"
+	"github.com/hamzamez/oroboros/tally"
 	"os"
 	"path/filepath"
 	"slices"
@@ -680,7 +681,7 @@ func (tg *Target) readVariant(path, name string) (*core.Sum, error) {
 }
 
 // libReads counts readLibModule's reads of a file, for the memo's test.
-var libReads int
+var libReads tally.N
 
 // readLibModule reads the library module at path from the first library
 // directory that holds it, by its exact name.
@@ -694,7 +695,7 @@ func (tg *Target) readLibModule(path string) libModule {
 		if err != nil {
 			continue
 		}
-		libReads++
+		libReads.Inc()
 		forms, err := core.ReadModule(string(b), file, path)
 		return libModule{forms: forms, err: err, found: true}
 	}

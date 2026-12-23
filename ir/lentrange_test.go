@@ -12,6 +12,7 @@ import (
 // analysis; its class's type says so, and every buffer a λ is lent there says a range (dups-2026-12-20). With the lent
 // parameters fixed at their written types, as before, the sizes' class is the word's, and the judge owed eight ranges.
 func TestEachLentBufferKeepsItsRange(t *testing.T) {
+	planted.Beside(t)
 	ranged := func() (n, of int) {
 		_, p := compileFinal(t, "examples/os/dups.oro", "go")
 		for _, f := range p.Funcs {
@@ -51,6 +52,7 @@ func TestEachLentBufferKeepsItsRange(t *testing.T) {
 // A CELL SAYS WHAT IT HOLDS: dups' count of files and its status are cells its walk writes, 0..100000 and 0..1 by what is put
 // there; the text says so, where the judge reads them. Said as the bare word, as before, each read was owed a reason.
 func TestACellSaysWhatItHolds(t *testing.T) {
+	planted.Beside(t)
 	cells := func() (said []string) {
 		_, p := compileFinal(t, "examples/os/dups.oro", "go")
 		for _, f := range p.Funcs {

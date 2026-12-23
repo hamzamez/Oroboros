@@ -76,6 +76,7 @@ func primText(p Prim) (Prim, []string) {
 // today's reader made of the declaration, field for field. Usage reads as a
 // mode, never as a set (ADR 0050, decision 2).
 func TestHostDeclarationsAreDefinitions(t *testing.T) {
+	t.Parallel()
 	n, deep, modes := 0, 0, map[core.Mode]int{}
 	for path, fs := range targetDecls(t) {
 		for _, f := range fs {
@@ -128,6 +129,7 @@ func TestHostDeclarationsAreDefinitions(t *testing.T) {
 // alone, a positional buffer, a nullary declaration, a constant, a unit result,
 // and a variadic list of cells beside a fixed cell.
 func TestHostDeclarationShapes(t *testing.T) {
+	t.Parallel()
 	for _, src := range []string{
 		`fn Get(c ∈ Int inout) (()) { host stmt "get(${c})" }`,
 		`fn Fill(b ∈ Array(0..255) inout) (b' ∈ Array(0..255)) { host expr "fill(${b})" }`,
@@ -179,6 +181,7 @@ func TestHostDeclarationShapes(t *testing.T) {
 // result is derived, the buffer first; a result p' is storage handed back. The
 // old threaded spelling, and a p' naming no linear parameter, are refused.
 func TestHostHeaderIsTheCallersView(t *testing.T) {
+	t.Parallel()
 	read := func(src string) Prim {
 		t.Helper()
 		ts, err := core.ReadAll(src)

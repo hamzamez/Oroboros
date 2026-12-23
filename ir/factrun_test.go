@@ -836,6 +836,7 @@ export fn run(q ∈ 0..3) () { loop k = 0 { k > 2 -> (); else -> { n = case { k 
 
 // A WRAPPING OPERATION IS AT THE TARGET'S WIDTH, 32 bits on JavaScript, where the interpreter that is the analyses' oracle, and runs a compile's closed loops, reduced at 2⁶⁴ on every target. The search above said a true fact false by it, seed 194595926 (quotfact-2026-12-22).
 func TestAWrapIsTheTargetsWidth(t *testing.T) {
+	planted.Beside(t)
 	sum := func(target string) string {
 		tg, err := emit.LoadTargetLayers(target, []string{"../targets"}, []string{"../lib"})
 		if err != nil {

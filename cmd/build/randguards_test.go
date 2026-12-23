@@ -15,6 +15,7 @@ import (
 var guardProgram = randguard.Program
 
 func TestRandomGuards(t *testing.T) {
+	planted.Beside(t)
 	seed := planted.Seed(t) % 1e9
 	targets := []string{"go", "browser", "go", "browser", "go", "browser", "go", "browser", "windows"}
 	if planted.Sample(len(targets)) < len(targets) { // a plain run's sample: one of each target
@@ -47,6 +48,7 @@ func TestRandomGuards(t *testing.T) {
 // A CHAIN OF CONVERSIONS STARTS AT THE VARIABLE IT PASSES (ir/golang): (n - m) + m, its difference a word and the sum the unsigned word's, copied the difference's expression past the
 // variable that held it, and Go refuses a variable nothing reads. One of 1,400 random programs.
 func TestAConversionChainStartsAtItsVariable(t *testing.T) {
+	t.Parallel()
 	const src = `use io
 fn f(n ∈ Int, q ∈ 0..2, k ∈ 0..1) () {
     m = loop i = 0, x = if k == 0 { 2^63 } else { -1 } { i >= q -> x; else -> again(i + 1, x * 3 - x * 2) }

@@ -13,6 +13,7 @@ import (
 // (ir.ExpandDouble). A difference past every word, compared with 0, answers ℤ's order; with a word entering E with its digits
 // swapped (the fault), it does not.
 func TestTheDoubleWordIsItsTheoryOnGo(t *testing.T) {
+	planted.Beside(t)
 	src, err := os.ReadFile(filepath.Join("testdata", "double-theory.oro"))
 	if err != nil {
 		t.Fatal(err)

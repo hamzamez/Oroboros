@@ -17,6 +17,7 @@ import (
 //   - every fixed-limb operation at every width the corpus uses and at the extremes, on every target that takes the rung. THE FAULT states no
 //     divisor's `where`, and short division is refused.
 func TestTheTheoriesAreCheckedOnceOnTheirTargets(t *testing.T) {
+	planted.Beside(t)
 	load := func(name string) *emit.Target {
 		t.Helper()
 		tg, err := emit.LoadTargetLayers(name, []string{filepath.Join("..", "targets")}, []string{filepath.Join("..", "lib")})
@@ -66,6 +67,7 @@ func TestTheTheoriesAreCheckedOnceOnTheirTargets(t *testing.T) {
 // checked against its parameter's set when the instance is staged. divq~7 at a high digit 3 builds; remq~7 at 9 is refused,
 // its 2-by-1 division's precondition h < d broken (on Go bits.Div64(9, l, 7) panics). PLANTED: emit.PlantDoubleConstUnowed.
 func TestADoubleWordInstanceAtAConstantOwesItsSetStaged(t *testing.T) {
+	planted.Beside(t)
 	tg, err := emit.LoadTargetLayers("go", []string{filepath.Join("..", "targets")}, []string{filepath.Join("..", "lib")})
 	if err != nil {
 		t.Fatal(err)

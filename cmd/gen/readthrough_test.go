@@ -50,6 +50,7 @@ func TestAnAscriptionIsReadThrough(t *testing.T) {
 // computation held in ℤ: the law of a value read where a test has named it, broken at seed 1061664131893 of the run from scratch
 // (checktrim-2026-12-18). PlantPiReadAsAtom.
 func TestAGuardsNameIsReadThrough(t *testing.T) {
+	planted.Beside(t)
 	const head = "export fn f(a ∈ 0..2^63-1, b ∈ -2^62..2^62, c ∈ -2^62..2^62) (Int) { x = (((2^31 + c) + (c * a)) + ((2^31 - 2^31) - (7 + c))); "
 	for _, body := range []string{"x / 2^62 }", "if x > 2^62 { x / 2^62 } else { 1 } }"} {
 		if code, err := onGo(t, head+body+"\n"); err != nil || strings.Contains(code, "big.Int") {
@@ -73,6 +74,7 @@ func TestAGuardsNameIsReadThrough(t *testing.T) {
 // unguarded it was asked and found in the signed one. Handed out as an `Int`, a value past the signed word is an integer of any size: one
 // test made all of it so. The seed 175042622890 of the law.
 func TestAGuardedValueHandedOutIsAskedOfTheSignedWord(t *testing.T) {
+	planted.Beside(t)
 	const head = "export fn f(b ∈ -2^62..2^62, c ∈ -2^62..2^62) (Int) { x = ((7 + b) - (b + c)) * (1000 + b); "
 	for _, body := range []string{"x / 2^62 }", "if x > 1000 { x / 2^62 } else { 1 } }", "y = x; if y > 1000 { y / 2^62 } else { 1 } }"} {
 		if code, err := onGo(t, head+body+"\n"); err != nil || strings.Contains(code, "big.Int") {

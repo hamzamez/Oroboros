@@ -17,6 +17,7 @@ import (
 // Go's order with no flag and with every one, each file whole as its format begins, and the bytes said no less than the input's twice, which the
 // program reads and copies to a text.
 func TestSortlinesIsTheSameMeasured(t *testing.T) {
+	t.Parallel()
 	dir := t.TempDir()
 	exe := filepath.Join(dir, "sortlines.exe")
 	if err := run("../../targets", "../../examples/runtime/sortlines.oro", "go", exe, "../../lib", false, false, ""); err != nil {

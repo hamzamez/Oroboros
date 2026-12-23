@@ -23,6 +23,7 @@ func lowerOn(t *testing.T, src string) (*emit.Target, *Func) {
 // it passes, so the check refuses something false before it passes something
 // true.
 func TestAProgramFunctionReturnsATableBornInIt(t *testing.T) {
+	t.Parallel()
 	_, f := lowerOn(t, "export fn f(a ∈ Array(-2^63..2^63-1)) (Array(-2^63..2^63-1)) { a }\n")
 	if err := CheckBornIn(nil, f); err == nil || !strings.Contains(err.Error(), "W13") {
 		t.Errorf("a function returning its parameter: want W13's refusal, got %v", err)
@@ -60,6 +61,7 @@ func TestACallsArgumentsAreInItsParametersSets(t *testing.T) {
 // reads the call as a host's, its result owned by nobody, and fewer tables are
 // released.
 func TestACallsResultIsReleasedByItsCaller(t *testing.T) {
+	planted.Beside(t)
 	const src = "export fn f(n ∈ 0..100) (String) {\n" +
 		"    decimal(loop a = 0, b = 1, i = 0 { i >= n -> a; else -> again(b, a + b, i + 1) })\n}\n"
 	count := func() int {

@@ -13,6 +13,7 @@ import (
 // name and a list, and the check's round trip failed. Written as the string it is, as a host struct's type, it reads back.
 // THE PLANTED FAULT writes it bare again.
 func TestAnAppliedSetReadsBack(t *testing.T) {
+	planted.Beside(t)
 	roundTrip := func() error {
 		p, _, err := finalText("../examples/crypto/totp.oro", "go")
 		if err != nil {

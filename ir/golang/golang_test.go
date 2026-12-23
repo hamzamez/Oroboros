@@ -22,7 +22,6 @@ func print(t *testing.T, src string, checked bool) string {
 		t.Fatal(err)
 	}
 	dirs := []string{filepath.Dir(src), filepath.Join("..", "..", "lib")}
-	emit.ResetImports()
 	tg, err := emit.LoadTargetLayers("go", layers, dirs)
 	if err != nil {
 		t.Fatal(err)

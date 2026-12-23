@@ -221,6 +221,7 @@ func printF(f *Func) string {
 // A VALUE HELD EXACTLY IS NOT A WORD: it may not reach a position declared in
 // the word, and the refusal says why (unbounded-rung.md §3).
 func TestABigValueIsRefusedWhereAWordIsDeclared(t *testing.T) {
+	t.Parallel()
 	dir := t.TempDir()
 	// A host's word parameter with no bound of its own: string_of's domain is
 	// [0, 0x10FFFF], a range obligation, which refuses a big value before the
@@ -249,6 +250,7 @@ export fn run(x ∈ 0..2^100) (String) { strconv.Itoa(x + 1) }
 // make it, so the premise is witnessed on IR built by hand: x is handed to acc
 // by a continue taken at i = 1 and i = 4, and written into at i = 2.
 func TestAnObjectFromBeforeTheLoopIsNotOwned(t *testing.T) {
+	t.Parallel()
 	src := `(ir 1
   (target go)
   (stage A)

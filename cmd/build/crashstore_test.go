@@ -19,6 +19,7 @@ import (
 // refused before. Four targets: the store before the crash is kept, the program
 // stops with its reason, and the loop that never crashes runs.
 func TestACrashBesideAStoreLeavesTheBufferAsItIs(t *testing.T) {
+	t.Parallel()
 	if testing.Short() {
 		t.Skip("builds programs on four targets")
 	}
@@ -106,6 +107,7 @@ func crashOn(t *testing.T, src, target string) (string, error) {
 // as ⊤, windows refused the program and Go computed n + n in ℤ. Both loops below
 // only leave by their crash; each program stops with its reason on four targets.
 func TestWhatFollowsALoopThatNeverExitsIsUnreachable(t *testing.T) {
+	planted.Beside(t)
 	if testing.Short() {
 		t.Skip("builds programs on four targets")
 	}
@@ -176,6 +178,7 @@ func genGo(t *testing.T, src string) (string, error) {
 // only a call into ∅ as never completing, and refused the program, which is correct, saying control may fall out. On every
 // target with an `os` it stops with its reason. Under PlantLoopIntoEmptyFalls, W3 refuses it again.
 func TestALoopNoExitLeavesIsIntoTheEmptySet(t *testing.T) {
+	planted.Beside(t)
 	if testing.Short() {
 		t.Skip("builds programs on three targets")
 	}

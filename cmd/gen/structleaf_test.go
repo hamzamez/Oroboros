@@ -9,6 +9,7 @@ import (
 // written, a cell's value or one written out. A C field of fewer bits holds another number, and nothing claimed it: 2^40 at a LONG
 // compiled.
 func TestAStructsFieldsAreClaimed(t *testing.T) {
+	t.Parallel()
 	src := func(use string) string {
 		return `use win/print
 use windows/winuser

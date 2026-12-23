@@ -54,6 +54,7 @@ func TestAnIntegerOfAnySizeIsAnInteger(t *testing.T) {
 // A READ OF A LITERAL TABLE IS ONE OF THE ENTRIES ITS INDEX CAN REACH, not of the whole table: t(i) ∈ hull t([a, b]) for i ∈ [a, b]. The powers of ten read at 0 were known as 1..10^18 on
 // windows, where a definition is a block, and n times that left the words: num.decimal(n, 0) was 29,457 lines of LLVM, and is 2,124. THE PLANTED FAULT reads the whole table.
 func TestAReadOfALiteralTableIsItsEntries(t *testing.T) {
+	planted.Beside(t)
 	const table = "fn pow10(k ∈ 0..18) (1..10^18) { array { 1, 10, 100, 1000, 10000, 100000, 1000000, 10000000, 100000000, 1000000000, 10000000000, 100000000000, 1000000000000,\n" +
 		"    10000000000000, 100000000000000, 1000000000000000, 10000000000000000, 100000000000000000, 1000000000000000000 }[k] }\n"
 	const src = table + "export fn f(n ∈ -2^53+1..2^53-1) (String) { p = pow10(0); decimal(n * p) }\n"

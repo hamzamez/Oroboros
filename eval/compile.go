@@ -503,7 +503,7 @@ func (p *Program) completed(q, name string, sigs []*core.Sig, checked bool, note
 						note(s)
 					}
 				}
-				Factored.Entries++
+				Factored.Entries.Inc()
 				trace("factor %s: kept %d; legality inlined %d/%d %d/%d, counted %d/%d %d/%d", name, len(p.kept),
 					legA.Proven, legA.Ops, legA.Halts, legA.Loops, out.Proven, out.Ops, out.Halts, out.Loops)
 				return g, &out, false, nil
@@ -513,7 +513,7 @@ func (p *Program) completed(q, name string, sigs []*core.Sig, checked bool, note
 			return nil, nil, false, err
 		}
 		trace("factor %s: falls back: %v", name, err)
-		Factored.FellBack++
+		Factored.FellBack.Inc()
 		p.kept = nil
 		c = p.counters[q]
 		p.slots, p.cbs = c[0], c[1]

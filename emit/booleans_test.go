@@ -7,6 +7,7 @@ import (
 // The conditional belongs to the language now, so a target declaring one is an
 // error rather than a redundancy.
 func TestTargetCannotDeclareTheConditional(t *testing.T) {
+	t.Parallel()
 	tg, err := LoadTarget("../targets/go")
 	if err != nil {
 		t.Fatal(err)

@@ -16,6 +16,7 @@ import (
 // this exact shape was 32 of the corpus's unproven operations. (Which host type
 // the counter then takes is ρ of its range, the printer's: an `int` on Java.)
 func TestLengthIsBounded(t *testing.T) {
+	t.Parallel()
 	for _, c := range []struct {
 		dir, op string
 	}{
@@ -45,6 +46,7 @@ func TestLengthIsBounded(t *testing.T) {
 // claiming it can hold more elements than an `int` can count is claiming a
 // length the language cannot represent, which is not a length.
 func TestMaxLenBeyondTheWindowIsRefused(t *testing.T) {
+	t.Parallel()
 	tg, err := emit.LoadTarget("../targets/go")
 	if err != nil {
 		t.Fatal(err)

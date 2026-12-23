@@ -82,6 +82,7 @@ func (s *mailServer) serve(c net.Conn) {
 // examples/net/sendmail.oro GIVES A MESSAGE TO WHO THE SERVER TAKES (targets/go/net/smtp.oro; golib-net-2026-12-22): one recipient refused of
 // three, none left, a message longer than announced and never sent, and a password to 127.0.0.1. The server is the test.
 func TestSendmailReachesTheRecipientsTaken(t *testing.T) {
+	t.Parallel()
 	exe := filepath.Join(t.TempDir(), "sendmail.exe")
 	if err := run("../../targets", "../../examples/net/sendmail.oro", "go", exe, "../../lib", false, false, ""); err != nil {
 		t.Fatalf("build: %v", err)

@@ -13,6 +13,7 @@ import (
 //     x bound to fib's Nat, owes 0 <= x and no longer has it;
 //   - a name bound to a closed integer opaque: big-bits' `mod a`, a = 3^100.
 func TestTheBitOperationsAboveTheWordRun(t *testing.T) {
+	t.Parallel()
 	if testing.Short() {
 		t.Skip("builds and runs programs on two targets")
 	}

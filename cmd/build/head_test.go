@@ -13,6 +13,7 @@ import (
 // what the program prints and its status: the default, `-n N`, `-n=N`, `--n N`, the fold stopping at `--`, an unknown flag and a
 // value that does not parse (the package's status 2), -h (0), and the program's own bound.
 func TestHeadReadsItsFlagAfterParse(t *testing.T) {
+	t.Parallel()
 	if _, err := exec.LookPath("go"); err != nil {
 		t.Skip("go is not on the path")
 	}

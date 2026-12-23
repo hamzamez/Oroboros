@@ -33,6 +33,7 @@ func has(calls []string, name string) bool {
 //     and then written, and W12 refuses it;
 //   - PlantFitCount hands the call a count not its token's, and W12 refuses it.
 func TestADeadRegionCrossesACall(t *testing.T) {
+	t.Parallel()
 	// EACH COMPILE IS A PROCESS WITH ITS OWN FAULT, and derives the numerals' theory under it, twenty seconds alone and 0.8 GB: two at a time, since the check
 	// counts a test's memory as one compile's (four at once put a group of it off, twoways-2026-12-22)
 	slots := make(chan struct{}, 2)
@@ -70,6 +71,7 @@ func TestADeadRegionCrossesACall(t *testing.T) {
 // A PRODUCT TAKES A DEAD REGION (ADR 0255; tokenpath-2026-12-20). A round of s + a·b has two regions die, the sum it replaces and the product, and asks for two: both go round, and no operation of the round asks the heap. It is
 // Catalan's loop, and a dot product's. THE PLANTED FAULT is the rule as it was, and the product asks at every step.
 func TestAProductTakesADeadRegion(t *testing.T) {
+	planted.Beside(t)
 	const src = "export fn f(n ∈ 0..300, k ∈ 1..9) (String) {\n    decimal(loop s = 0, a = k * 10^30, i = 0 { i >= n -> s; else -> again(s + a * a, a + 1, i + 1) })\n}\n"
 	asks := func() (product, sum bool) {
 		t.Helper()
@@ -96,6 +98,7 @@ func TestAProductTakesADeadRegion(t *testing.T) {
 // A TOKEN VARIANT EXISTS WHERE EVERY PATH MAKES ITS RESULT (ADR 0125 item 2, by path since ADR 0255): `mul` chooses among three algorithms, an allocation each, and `div` answers 0 by another; a remainder by a word is made in a
 // loop, and has none.
 func TestATokenVariantIsItsResultsStorage(t *testing.T) {
+	t.Parallel()
 	for _, tg := range numeralTargets(t) {
 		for _, fn := range []string{"mul-small", "add", "mul", "div"} {
 			if _, err := buildNatCallee(tg, fn+TokSuffix, natPrefix+fn+TokSuffix); err != nil {
@@ -110,6 +113,7 @@ func TestATokenVariantIsItsResultsStorage(t *testing.T) {
 
 // AND ONE PATH THAT MAKES NONE IS ENOUGH TO HAVE NONE, of functions written out. THE PLANTED FAULT makes the variant all the same, and W12 refuses it: its token would be lost on the way that takes it nowhere.
 func TestAVariantNeedsEveryPath(t *testing.T) {
+	planted.Beside(t)
 	const tok, k, n, w, c, given = V(0), V(1), V(2), V(3), V(4), V(5)
 	makes := func(a, b V) *Region {
 		return &Region{T: TYield, Args: []V{b}, Stmts: []Stmt{{Op: OCall, Name: "alloc", Args: []V{n, w}, Res: []V{a}}, {Op: OTabulate, Args: []V{n}, Store: []V{a}, Res: []V{b}}}}
@@ -156,6 +160,7 @@ func TestAVariantNeedsEveryPath(t *testing.T) {
 
 // W12 INSIDE A VARIANT COUNTS EVERY PATH (checkResultToken), of functions written out: once on each, by its own count, and never in a loop.
 func TestAVariantsTokenIsConsumedOnceOnEveryPath(t *testing.T) {
+	t.Parallel()
 	const tok, k, n, w, c = V(0), V(1), V(2), V(3), V(4)
 	take := Stmt{Op: OCall, Name: "reuse-fit", Args: []V{tok, k, n, w}, Res: []V{5}}
 	back := Stmt{Op: OCall, Name: "discard", Args: []V{tok, k, w}, Res: []V{6}}
@@ -195,6 +200,7 @@ func TestAVariantsTokenIsConsumedOnceOnEveryPath(t *testing.T) {
 // round's requests take as many as its arms have regions to hand on. Every operation the round asks takes one since ADR 0255, the quotient and the product with the sums, in the order they are written, so it is the requests that go
 // without that are counted, and not the sums: two, for two regions die in the same stretch before the round's last branch, where nothing hands them on (tokenpath-2026-12-20). THE PLANTED FAULT hands it to terminal arms alone again, and more go without.
 func TestATokenReachesTheRoundsPrefix(t *testing.T) {
+	planted.Beside(t)
 	src, err := os.ReadFile("../examples/big/pidigits.oro")
 	if err != nil {
 		t.Fatal(err)

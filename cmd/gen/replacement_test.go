@@ -88,6 +88,7 @@ func TestAReplacementIsItsImage(t *testing.T) {
 
 // THE DECIMALS ARE THEIR DEFINITION (numbers.md §2): D(k, lo..hi) = {m ÷ 10^k : m ∈ 10^k·lo..10^k·hi}, one type by either spelling.
 func TestTheDecimalsAreTheirDefinition(t *testing.T) {
+	t.Parallel()
 	src := "set Dec(k, lo, hi) = set { m ÷ 10^k : m ∈ lo..hi }\nfn g(p ∈ Dec(2, 0, 1000)) (D(2, 0..10)) { p }\nfn h(p ∈ D(2, 0..10)) (Dec(2, 0, 1000)) { p }\n" +
 		"export fn f(p ∈ D(2, 0..10)) (D(2, 0..10)) { g(h(p)) }\n"
 	if _, err := surfaceGen(t, "go", map[string]string{"p.oro": src}); err != nil {

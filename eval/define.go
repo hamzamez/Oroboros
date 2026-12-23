@@ -2,6 +2,7 @@ package eval
 
 import (
 	"fmt"
+	"github.com/hamzamez/oroboros/tally"
 	"os"
 	"slices"
 	"sort"
@@ -170,7 +171,7 @@ func (p *Program) claim(name string) status {
 		key := targetClaim{name, core.ActivePlants()}
 		if v, ok := p.Target.Cache().Load(key); ok {
 			p.claimed[name] = v.(status)
-			TargetClaimsAnswered++
+			TargetClaimsAnswered.Inc()
 			return p.claimed[name]
 		}
 		s := p.decideClaim(name) // a refusal panics past the store
@@ -995,7 +996,7 @@ var PlantUnknownsSortLeft bool
 type targetClaim struct{ name, plants string }
 
 // TargetClaimsAnswered counts, for a test, the target definitions' claims a target's cache answered.
-var TargetClaimsAnswered int
+var TargetClaimsAnswered tally.N
 
 // PlantTargetClaimEach decides a target definition's claim at every program staged, as before: the same verdicts, decided
 // again by each program a compile stages (TestATargetsClaimIsDecidedOnce).

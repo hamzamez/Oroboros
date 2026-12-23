@@ -12,6 +12,7 @@ import (
 
 // A WAIT FOR A CHANNEL IS A CALL THAT BLOCKS (ADR 0265; hamza, 2026-12-22): each of go/time's and go/context's is over when its instant has come and not before, a deadline below another ends alone, and a timer says whether it had yet to come.
 func TestAWaitIsOverWhenItsInstantHasCome(t *testing.T) {
+	t.Parallel()
 	const src = `use go/context as context
 use go/context/Context as Context
 use go/context/CancelFunc as CancelFunc

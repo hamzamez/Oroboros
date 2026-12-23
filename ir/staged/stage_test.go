@@ -22,7 +22,6 @@ func staged(t *testing.T, target, src string, prepare ...func(*emit.Target) func
 	if err := os.WriteFile(path, []byte(src), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	emit.ResetImports()
 	layers, err := emit.SearchPath(path, filepath.Join("..", "..", "targets"))
 	if err != nil {
 		return nil, err

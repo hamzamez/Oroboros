@@ -18,6 +18,7 @@ func reportGo(t *testing.T, src string) decision {
 // the second conjunct says so. v's declared floor is the word's, so without the
 // narrowing v − 10 passes below it.
 func TestAConjunctionNarrowsByBothOperands(t *testing.T) {
+	t.Parallel()
 	rep := reportGo(t, `export fn f(tag ∈ Int, v ∈ -2^63..1000) (Int) { if tag == 0 && v >= 10 { v - 10 } else { 0 } }`)
 	if rep.Proven != rep.Ops {
 		t.Errorf("%d of %d proven: under v ≥ 10, v − 10 is in the word", rep.Proven, rep.Ops)
@@ -26,6 +27,7 @@ func TestAConjunctionNarrowsByBothOperands(t *testing.T) {
 
 // `a ∨ b` FAILING narrows by both negations: 0 ≤ v ≤ 10.
 func TestAFailedDisjunctionNarrowsByBothNegations(t *testing.T) {
+	t.Parallel()
 	rep := reportGo(t, `export fn f(v ∈ Int) (Int) { if v < 0 || v > 10 { 0 } else { v + 9223372036854775797 } }`)
 	if rep.Proven != rep.Ops {
 		t.Errorf("%d of %d proven: v ∈ [0, 10] when neither disjunct holds", rep.Proven, rep.Ops)
@@ -35,6 +37,7 @@ func TestAFailedDisjunctionNarrowsByBothNegations(t *testing.T) {
 // `a ∧ b` FAILING is ¬a ∨ (a ∧ ¬b), a JOIN: v ∈ [0, 4] ∪ [11, 20], whose hull
 // is [0, 20]. Reading it as ¬a ∧ ¬b would make it empty, and prove anything.
 func TestAFailedConjunctionIsTheJoinOfTwoPaths(t *testing.T) {
+	t.Parallel()
 	const src = `export fn f(v ∈ 0..20) (Int) { if v >= 5 && v <= 10 { 0 } else { v + K } }`
 	if rep := reportGo(t, strings.Replace(src, "K", "9223372036854775787", 1)); rep.Proven != rep.Ops {
 		t.Errorf("%d of %d proven: v ≤ 20 on both paths, and 20 + (2^63 − 21) fits", rep.Proven, rep.Ops)
@@ -48,6 +51,7 @@ func TestAFailedConjunctionIsTheJoinOfTwoPaths(t *testing.T) {
 // above 50 and by 1 below: 46 trips from 100. Numbered by the last edge's 10,
 // it was 11, and `c + (2^63 − 20)` was proven while it overflowed at run time.
 func TestATripCountHoldsOnEveryEdge(t *testing.T) {
+	t.Parallel()
 	rep := reportGo(t, `export fn f(n ∈ 0..100) (Int) {
     loop k = n, c = 0 {
         k <= 0 -> c
@@ -68,6 +72,7 @@ func TestATripCountHoldsOnEveryEdge(t *testing.T) {
 // [1, 9], and 0 < 1: v descends there as on the edge that subtracts 10, so the
 // loop terminates and its counter is bounded by the trips.
 func TestAResetBelowTheGuardDescends(t *testing.T) {
+	t.Parallel()
 	rep := reportGo(t, `export fn f(n ∈ 0..100) (Int) {
     loop v = n, c = 0 {
         v == 0 -> c
@@ -88,6 +93,7 @@ func TestAResetBelowTheGuardDescends(t *testing.T) {
 // which doubles v and so shows no descent, is never taken. It neither widens
 // the counter nor blocks termination.
 func TestAnUnreachableBackEdgeIsNoEdge(t *testing.T) {
+	t.Parallel()
 	rep := reportGo(t, `export fn f(n ∈ 0..10) (Int) {
     loop v = 0, c = 0 { v == 0 -> c; else -> again(v * 2, c + 1) } + (2^63-1)
 }`)
@@ -103,6 +109,7 @@ func TestAnUnreachableBackEdgeIsNoEdge(t *testing.T) {
 // path alone (x ≥ 5 and len t < 10); on the first (x < 5) nothing is known of
 // it, so after the join it is anything — and len t + (2^63 − 10) may overflow.
 func TestAJoinForgetsWhatOnePathAloneKnows(t *testing.T) {
+	t.Parallel()
 	rep := reportGo(t, `export fn f(x ∈ 0..20, t ∈ Array(Int)) (Int) {
     if x >= 5 && len(t) >= 10 { 0 } else { len(t) + 9223372036854775798 }
 }`)
@@ -116,6 +123,7 @@ func TestAJoinForgetsWhatOnePathAloneKnows(t *testing.T) {
 // counter is bounded by 101 trips and no fewer can be claimed: c + (2^63 − 2)
 // may overflow, since c reaches 4.
 func TestASeparatedEdgeDescendsByItsGap(t *testing.T) {
+	t.Parallel()
 	rep := reportGo(t, `export fn f(n ∈ 0..100) (Int) {
     loop v = n, c = 0 {
         v <= 0 -> c
@@ -137,6 +145,7 @@ func TestASeparatedEdgeDescendsByItsGap(t *testing.T) {
 // AND A DEAD EDGE THAT NOTHING ELSE RESCUES: it doubles v and leaves c alone,
 // so no variable descends on it. Recorded, it is a cycle with no descent.
 func TestAnUnreachableBackEdgeWithNoDescentIsNoEdge(t *testing.T) {
+	t.Parallel()
 	rep := reportGo(t, `export fn f(n ∈ 0..10) (Int) { loop v = 0, c = 0 { v == 0 -> c; else -> again(v * 2, c) } }`)
 	if rep.Terminates != rep.Loops {
 		t.Errorf("%d of %d loops proven terminating: the only back edge is dead", rep.Terminates, rep.Loops)
@@ -149,6 +158,7 @@ func TestAnUnreachableBackEdgeWithNoDescentIsNoEdge(t *testing.T) {
 // is what the other clauses' step used to lend it, when the measure was said to
 // be withheld and was not.)
 func TestADerivedStepDescendsByItsLeastStep(t *testing.T) {
+	t.Parallel()
 	const src = `export fn f(n ∈ 0..100) (Int) {
     loop i = 0, c = 0 {
         i >= n -> c
@@ -186,6 +196,7 @@ func TestADerivedStepDescendsByItsLeastStep(t *testing.T) {
 // condition and again by the narrowing of i against it; only the first is the
 // program's. A connective narrowed its first operand on two paths, three counts.
 func TestAGuardsOperationIsCountedOnce(t *testing.T) {
+	t.Parallel()
 	for _, g := range []string{"i >= n - 1", "i >= n - 1 && i < 5"} {
 		rep := reportGo(t, `export fn f(i ∈ 0..10, n ∈ 0..10) (Int) { if `+g+` { 0 } else { 1 } }`)
 		if rep.Ops != 1 {

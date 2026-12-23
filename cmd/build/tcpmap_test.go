@@ -17,6 +17,7 @@ import (
 // from the same lines. A connection is one after another; one that says nothing is closed when its time is out; and a peer outside the
 // network is refused before a request of its is read. Everything is on 127.0.0.1, at a port the system chose.
 func TestTcpmapAnswersItsTable(t *testing.T) {
+	t.Parallel()
 	dir := t.TempDir()
 	exe, table := filepath.Join(dir, "tcpmap.exe"), filepath.Join(dir, "table")
 	if err := run("../../targets", "../../examples/net/tcpmap.oro", "go", exe, "../../lib", false, false, ""); err != nil {

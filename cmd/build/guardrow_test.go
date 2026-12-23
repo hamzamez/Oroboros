@@ -12,6 +12,7 @@ import (
 // guard `n <= 2^32` beneath kept the double word's interval over a source of the word's, and IR_P did not verify (W6). The random guards found it at seed 350342900 in the run from scratch of 2026-12-18; its program, as drawn
 // then. It was first answered in the expansion, each π's interval met with its source's (metInRow), which TestANameBelowOneTakenDownIsTheWords's program, on windows, never reached: one cause, answered where it is.
 func TestAGuardOverADoubleWordValueIsInItsRow(t *testing.T) {
+	planted.Beside(t)
 	const src = `use io
 fn f(n ∈ Int, m ∈ Int) () { ignore(io.print_int(if n >= 9 && n < 9223372036854775807 { v2 = ((m + m) % 10); if m >= 2147483648 && m < 4294967296 { v3 = ((v2 * v2) * (n / 7)); if n <= 4294967296 { v4 = v2; (0 - 1) } else { (v3 / 10) } } else { if m <= 9 { v3 = ((9 / 4294967296) - n); ((m / 4294967296) + (n * m)) } else { (((0 - 1) - v2) - (m - v2)) } } } else { if m == 9223372036854775808 { v2 = m; if n == 18446744073709551616 { v3 = ((m + 4294967296) - (n - n)); ((0 + v2) % 1099511627776) } else { ((9 % 3) - (v2 - v2)) } } else { if n >= 4611686018427387904 && n < 18446744073709551615 { v2 = (2 + (0 - m)); ((m - m) + v2) } else { (m * (n / 10)) } } })) }
 fn mk(q ∈ 0..3, a ∈ Int) (Int) { loop i = 0, x = a { i >= q -> x; else -> again(i + 1, x * 3 - x * 2) } }

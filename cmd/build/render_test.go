@@ -16,6 +16,7 @@ import (
 // ends of what it reads from outside it is proven, and the program prints the
 // numerals.
 func TestALimbValueRendersOnWindows(t *testing.T) {
+	t.Parallel()
 	const src = "use win/print\n" +
 		"export fn calc(n ∈ 0..6) (0..2^200) {\n" +
 		"    a = 5000000000000000000000000000000\n" +

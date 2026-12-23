@@ -22,9 +22,9 @@ func TestAHelperIsProvenAtItsCalls(t *testing.T) {
 	const long = "fn first(t) { t[0] }\nexport fn f(a ∈ Array(0..9), b ∈ Array(0..9)) (Int) where len(a) > 0 && len(b) >= LO { first(a) + first(b) }\n"
 	const nested = "fn inner(i) { assert i < 10; i + 1 }\nfn outer(i) { inner(i) + inner(i + 1) }\nexport fn f(n ∈ 0..4, m ∈ 0..4) (Int) { CALLS }\n"
 	gen := func(src string) (int, error) {
-		was := ir.CopiesTaken
+		was := ir.CopiesTaken.Get()
 		_, err := surfaceGen(t, "go", map[string]string{"p.oro": src})
-		return ir.CopiesTaken - was, err
+		return ir.CopiesTaken.Get() - was, err
 	}
 	cases := []struct {
 		what, src string
@@ -84,6 +84,7 @@ func TestAHelperIsProvenAtItsCalls(t *testing.T) {
 
 // A MAP'S VALUES ARE OWED AT THE CALL, as a table's elements are (ADR 0197), so a definition of a map is proven once of every map of its set, and each call owes that its map is one.
 func TestAMapsValuesAreNotAssumedOfACall(t *testing.T) {
+	planted.Beside(t)
 	const head = "fn get(m ∈ Map(Int, 0..9), k ∈ 0..3) (Int) { CLAIM; case m[k] { 'some(v) -> { assert v <= TOP; v }; 'none -> 0 } }\n" +
 		"export fn f(n ∈ 0..3) (Int) {\n    var a := map(4)\n    a[1] := 5\n    var b := map(4)\n    b[1] := VALUE\n    get(a, n) + get(b, n)\n}\n"
 	prog := func(claim, top, value string) map[string]string {
@@ -163,11 +164,11 @@ func TestNoRandomHelpersFalseClaimIsTaken(t *testing.T) {
 			"export fn f(n ∈ 0..4, m ∈ 0..4) (Int) { outer(%s, %s) + outer(%s, %s) }\n", inner.say("x", "y"), bi, outer.say("x", "y"), bo,
 			in[0][0].say("x", "y"), in[0][1].say("x", "y"), in[1][0].say("x", "y"), in[1][1].say("x", "y"),
 			out[0][0].say("n", "m"), out[0][1].say("n", "m"), out[1][0].say("n", "m"), out[1][1].say("n", "m"))
-		was := ir.CopiesTaken
+		was := ir.CopiesTaken.Get()
 		_, err := surfaceGen(t, "go", map[string]string{"p.oro": src})
 		if err == nil {
 			accepted++
-			if ir.CopiesTaken > was {
+			if ir.CopiesTaken.Get() > was {
 				taken++
 			}
 		}

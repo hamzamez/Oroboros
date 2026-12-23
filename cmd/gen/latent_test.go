@@ -68,6 +68,7 @@ func TestACallOfAnUnknownFunctionIsMade(t *testing.T) {
 // AN EXPANDED DEFINITION CAPTURES NOTHING (the book's finding 234): a definition applied to a λ that reads or writes a cell is put where its
 // call stands (ADR 0144), its own names apart from all the λ's. `n = m + 5; f(n) + n` read its n for the caller's cell n.
 func TestAnExpandedDefinitionCapturesNothing(t *testing.T) {
+	t.Parallel()
 	// the evaluator's environments are positional: at m = 3 the cell's n is 4 and search's own is 8, so f(n) + n is 12 + 8 and
 	// main answers 2004 (a capture would read search's n in the λ, 2404)
 	const src = "fn search(m, f) { n = m + 5\n  f(n) + n }\nexport fn main(m ∈ 0..9) (Int) { var n := 1\n  n := n + m\n  x = search(m, fn(d) { n + d })\n  x * 100 + n }\n"

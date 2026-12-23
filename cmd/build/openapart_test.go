@@ -8,6 +8,7 @@ import (
 // and after it, and the block's value a conditional of records. The rule that takes such a value apart opened each binder by its hint and
 // closed it, and the second closing took the first one's reads.
 func TestARecordsFieldsAreNamedApart(t *testing.T) {
+	t.Parallel()
 	const src = `use io
 fn f(n) {
     s = {

@@ -11,6 +11,7 @@ import (
 // THE OBSERVER IS DERIVED FROM THE DECLARATION: pure, a table parameter, scalar
 // results. Each refusal is the hypothesis it lacks.
 func TestAnObserverIsDerivedFromItsDeclaration(t *testing.T) {
+	t.Parallel()
 	tg := goNative(t)
 	for name, want := range map[string]bool{
 		"go/unicode/utf8.Valid":          true,  // pure, Bool

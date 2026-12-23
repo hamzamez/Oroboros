@@ -168,6 +168,7 @@ func TestAModuleFileMayHoldAnUnderscore(t *testing.T) {
 // is the host's array, allocated there. THE PLANTED FAULT leaves the rule as it
 // is: refused as never allocated.
 func TestARuleAtTheBoundaryIsItsExtension(t *testing.T) {
+	t.Parallel()
 	const src = "export fn sq(n ∈ 0..100) (Array(Int)) { array { i * i : i ∈ 0..n - 1 } }\n"
 	for _, tg := range []string{"go", "js", "java", "windows"} {
 		if _, err := surfaceGen(t, tg, map[string]string{"p.oro": src}); err != nil {
@@ -202,6 +203,7 @@ func TestABigValueAtAWordParameterIsRefusedInTheProgramsTerms(t *testing.T) {
 // THE DIAGNOSTICS IN J (findings 4, 7, 11, 21): each refusal quotes the program
 // as J writes it, not the core's terms or a deleted target's name.
 func TestTheDiagnosticsAreInJ(t *testing.T) {
+	t.Parallel()
 	for what, c := range map[string]struct{ src, want, not string }{
 		"a write to a value (4)": {"export fn f(n ∈ 0..9) (Int) {\n    x = n\n    x := 5\n    x\n}\n",
 			"`:=` writes a `var`", "frozen table"},
@@ -235,6 +237,7 @@ func everyLoopCode(t *testing.T) {
 // A MODULE'S HEADER NAMES ITS OWN VARIANT (the book's finding 335): `pub fn code(l ∈ Light)` beside `pub set Light` is the module's Light whoever uses it, a parameter's, a result's, one of a table's or an option's
 // and an arrow's. It was no set once another file used the module, though a record's was and a binder's in the body.
 func TestAModulesHeaderNamesItsOwnVariant(t *testing.T) {
+	planted.Beside(t)
 	files := map[string]string{
 		"lights.oro": "pub set Light = 'red ∪ 'green\n\n" +
 			"pub fn next(l ∈ Light) (Light) { case l { 'red -> 'green; 'green -> 'red } }\n" +

@@ -68,6 +68,7 @@ func same(t *testing.T, what, got, want string) {
 
 // undoc says each exported function, method of an exported type, and type with no comment, against the same filter in Go.
 func TestUndocSaysWhatHasNoComment(t *testing.T) {
+	t.Parallel()
 	run := gosrc(t, "undoc")
 	files := append(goFiles(t, "sort"), goFiles(t, "go/types")...)
 	var want strings.Builder
@@ -143,6 +144,7 @@ func TestUndocSaysWhatHasNoComment(t *testing.T) {
 
 // nodes counts a walk's nodes by kind, against ast.Inspect in Go.
 func TestNodesCountsAWalk(t *testing.T) {
+	t.Parallel()
 	run := gosrc(t, "nodes")
 	files := goFiles(t, "go/printer")
 	var n [7]int
@@ -185,6 +187,7 @@ func TestNodesCountsAWalk(t *testing.T) {
 
 // tokens counts a file's tokens by kind, against go/scanner in Go, on real files and on random bytes.
 func TestTokensCountsTokens(t *testing.T) {
+	t.Parallel()
 	run := gosrc(t, "tokens")
 	seed := planted.Seed(t)
 	r := rand.New(rand.NewSource(seed))
@@ -235,6 +238,7 @@ func TestTokensCountsTokens(t *testing.T) {
 
 // fmtcheck names the files gofmt would change, and formats its input, against format.Source in Go.
 func TestFmtcheckNamesWhatIsNotFormatted(t *testing.T) {
+	t.Parallel()
 	run := gosrc(t, "fmtcheck")
 	dir := t.TempDir()
 	texts := []string{"package p\n", "package p\nvar  x=1\n", "package p\n\nimport (\n\t\"os\"\n\t\"fmt\"\n)\n", "package p\n\nfunc f() {\n\tx := 1\n\t_ = x\n}\n", ""}
@@ -272,6 +276,7 @@ func TestFmtcheckNamesWhatIsNotFormatted(t *testing.T) {
 
 // imports says a folder's package on a system, against go/build in Go.
 func TestImportsReadsAFolderOnASystem(t *testing.T) {
+	t.Parallel()
 	run := gosrc(t, "imports")
 	for _, c := range [][3]string{{"os/user", "linux", "amd64"}, {"os/user", "windows", "arm64"}, {"net", "darwin", "arm64"}, {"go/testdata", "linux", "386"}} {
 		dir := filepath.Join(runtime.GOROOT(), "src", filepath.FromSlash(c[0]))
@@ -300,6 +305,7 @@ func TestImportsReadsAFolderOnASystem(t *testing.T) {
 
 // tags reads build constraints under random valuations, against go/build/constraint in Go.
 func TestTagsReadsConstraints(t *testing.T) {
+	t.Parallel()
 	run := gosrc(t, "tags")
 	seed := planted.Seed(t)
 	r := rand.New(rand.NewSource(seed))
@@ -358,6 +364,7 @@ func TestTagsReadsConstraints(t *testing.T) {
 
 // rpn computes with Go's untyped constants, against go/constant in Go, on random words; and what is outside an operation's domain is said.
 func TestRpnComputesExactly(t *testing.T) {
+	t.Parallel()
 	run := gosrc(t, "rpn")
 	seed := planted.Seed(t)
 	r := rand.New(rand.NewSource(seed))
@@ -419,6 +426,7 @@ func TestRpnComputesExactly(t *testing.T) {
 
 // godoc reads a folder's documentation, against go/build, go/parser and go/doc in Go.
 func TestGodocReadsAPackage(t *testing.T) {
+	t.Parallel()
 	run := gosrc(t, "godoc")
 	for _, d := range []string{"go/ast", "container/list", "errors"} {
 		dir := filepath.Join(runtime.GOROOT(), "src", filepath.FromSlash(d))

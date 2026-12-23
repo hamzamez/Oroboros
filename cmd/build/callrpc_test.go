@@ -31,6 +31,7 @@ func (Books) Lost(s string, n *int) error { return errors.New("no book of the na
 // examples/net/callrpc.oro ASKS A GO SERVER ON THIS MACHINE, and prints what Go's own client of the same call answers, as JSON
 // (targets/go/net/rpc.oro, jsonrpc.oro; golib-net-2026-12-22). The server is Go's, since a service is a value with methods, which no program here has.
 func TestCallrpc(t *testing.T) {
+	t.Parallel()
 	exe := filepath.Join(t.TempDir(), "callrpc.exe")
 	if err := run("../../targets", "../../examples/net/callrpc.oro", "go", exe, "../../lib", false, false, ""); err != nil {
 		t.Fatalf("build: %v", err)

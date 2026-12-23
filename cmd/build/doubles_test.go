@@ -45,6 +45,7 @@ func TestOneDoubleComparedThriceVerifies(t *testing.T) {
 // a constant is compared exactly (the Galois connection, §6.2): round(F64, 1 ÷ 3) is
 // 0.33333333333333331483…, below 1 ÷ 3 at 18 places, so that program prints "less".
 func TestADoubleBesideARoundedDecimalIsRefused(t *testing.T) {
+	t.Parallel()
 	const src = "use io\n\nexport fn main() {\n    t = alloc(array { 3 })\n    n = t[0]\n" +
 		"    if n >= 1 && n <= 3 && round(F64, 1 ÷ 3) < round(D(18, 0..1), 1 ÷ n) { io.print_line(\"less\") } else { io.print_line(\"not\") }\n}\n"
 	const constants = "use io\n\nexport fn main() {\n" +

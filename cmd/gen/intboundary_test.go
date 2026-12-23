@@ -147,6 +147,7 @@ func TestATablesElementIsAWord(t *testing.T) {
 // leaves the claim (the search itself is proven since ADR 0148 without the
 // bound: its midpoint is decided in the word).
 func TestAWheresWordConjunctsAreAssumed(t *testing.T) {
+	t.Parallel()
 	const search = "fn half(lo, hi) { lo + (hi - lo) / 2 }\n\n" +
 		"export fn search(t ∈ Array(-2^63..2^63-1), x ∈ Int) (Int) where len(t) <= 10^9 {\n" +
 		"    loop lo = 0, hi = len(t), m = len(t) / 2 {\n" +

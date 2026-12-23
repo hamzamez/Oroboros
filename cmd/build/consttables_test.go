@@ -11,6 +11,7 @@ import (
 // executable's read-only data and stop the program. Release is decided on the program inlined, before the evaluator's blocks are
 // functions, so no function's result is a global its caller would release.
 func TestTablesOfConstantsAreNeverReleased(t *testing.T) {
+	t.Parallel()
 	src, err := os.ReadFile(filepath.Join("testdata", "tables-returned.oro"))
 	if err != nil {
 		t.Fatal(err)

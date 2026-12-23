@@ -150,7 +150,6 @@ func compiledIn(t testing.TB, env []string, target, path string, flags ...string
 		}
 		refused = errors.New(strings.TrimPrefix(msg, "oro: "))
 	}
-	emit.ResetImports()
 	layers, err := emit.SearchPath(path, filepath.Join("..", "targets"))
 	if err != nil {
 		return nil, err
@@ -252,6 +251,7 @@ func (c *compiledProg) final(t testing.TB) *Func {
 // TestTheCompilerIsReadThroughItsText: the helper itself, on a program of two entries, reads each stage back, and gives a
 // refused program's reason.
 func TestTheCompilerIsReadThroughItsText(t *testing.T) {
+	t.Parallel()
 	c, err := compiled(t, "go", "export fn f(x ∈ 0..9) (Int) { x + 1 }\nexport fn g(y ∈ 0..9) (Int) { y * 2 }\n")
 	if err != nil {
 		t.Fatal(err)
@@ -302,6 +302,7 @@ func TestARoundingIsReadBackWhole(t *testing.T) {
 // A DOUBLE'S RANGE IS READ BACK (types.go): `f64 LO HI`, its ends decimals, is a type's text the reader reads as written,
 // as IR_A has it at a table of F64 parameter.
 func TestADoublesRangeIsReadBack(t *testing.T) {
+	t.Parallel()
 	lo, _ := core.ParseNum("-1e100")
 	hi, _ := core.ParseNum("2.5")
 	ty := core.F64Type(lo, hi)

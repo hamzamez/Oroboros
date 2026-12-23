@@ -13,6 +13,7 @@ import (
 // signed one, so Go reads `v25 < 0`. And the theory's l < 0 at a constant digit 0 is decided by U, 0 being its least element.
 // The fault leaves both: the comparison with 2⁶³ and the one with 0.
 func TestTheTheorysOrdersAreS(t *testing.T) {
+	t.Parallel()
 	gen := func() string {
 		out := filepath.Join(t.TempDir(), "o.go")
 		if err := run("../../targets", filepath.Join("..", "..", "gauntlet", "differential", "cases", "double-word.oro"), "go", out, "gen", "../../lib", false, ""); err != nil {

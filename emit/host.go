@@ -7,61 +7,43 @@ import (
 	"unicode"
 )
 
-// Imports accumulates what emitted functions need. A package-level sink is
-// crude — the real answer is that each binding declares its import and the file
-// writer collects them, which is g5's Tier 2 binding format arriving in the
-// emitter by need rather than by design.
-var Imports = map[string]bool{}
-
-// ResetImports empties the three import sets a program's printing fills. They
-// are process-wide, and nothing cleared them: a command builds one program, so
-// it never showed, but a process that builds two gave the second the first's
-// imports, and Go refuses an import nothing uses (bufio-2026-10-01). A driver
-// calls this before each program, so that what it emits is a function of that
-// program alone. It empties every sink, not only the imports: Java's records
-// and the assembly's data, externs and libraries are the same kind of state,
-// and the first program's record and literals reached the second's file when
-// only the imports were cleared (irtext-2026-10-04).
-func ResetImports() {
-	clear(Imports)
-	clear(JSImports)
-	clear(JSGlobals)
-	clear(JavaImports)
-	clear(JavaRecords)
-	clear(LLVMImports)
-	clear(LLVMStrings)
-	clear(LLVMCalls)
-	clear(GoBigConsts)
-	clear(JavaBigConsts)
-	clear(GoTableDecls)
-	clear(JavaTableDecls)
-	clear(LLVMNumerals)
+// Printed is what a program's printing fills beside its functions' text: what the file around them declares. It is the compile's, on its target (Target.Printed), so what one compile emits is a function of its program, whatever was
+// compiled before it in the process or is compiled beside it. They were the process's, emptied by each driver before each program: a second program was given the first one's imports, which Go refuses (bufio-2026-10-01), a third its records
+// (irtext-2026-10-04), and no two compiles could run at once (sideby-2026-12-23).
+type Printed struct {
+	Imports, JSImports, JavaImports map[string]bool
+	JSGlobals                       map[string]bool   // the module's own variables an emitted function needs, each its declaration: a kept function's state
+	JavaRecords                     map[string]string // the records generated for functions with several results, by name, so two of one shape share one
+	// The module lines an LLVM program's templates named (a `declare`, a global, a helper's `define`), each written once; its string literals' globals, by content (ir/llvm, docs/spec/llvm.md §6); and the calls the program makes of
+	// the target's `window` and `console` ones. The import libraries are the module's own declarations' DLLs, derived from its text (ImportDefs, ADR 0169).
+	LLVMImports map[string]bool
+	LLVMStrings map[string]string
+	LLVMCalls   map[string]bool
+	// The hosts' constants of ℤ (ADR 0157), each made once in its file, keyed by its decimal, and a read of it is its name: Go's package-level *big.Int, the Java class's static BigInteger, windows' numerals in read-only data (each key
+	// its decimal and its base's bits, each value its global's name and its line).
+	GoBigConsts, JavaBigConsts map[string]string
+	LLVMNumerals               map[string][2]string
+	// The tables of constants (consttables-research), each the program's one copy: a declaration line per table, keyed by its text. JavaScript's are JSGlobals' lines, LLVM's LLVMImports'.
+	GoTableDecls, JavaTableDecls map[string]bool
+	// GoUnit is the program's name in a Go package that may hold several programs' files (cmd/gen's -name, exported): a package-level declaration of the program is named by it as well as by its contents, so two programs of one package
+	// declare two names (stepfive-2026-12-03). Empty where the program is its package (cmd/build's main).
+	GoUnit string
 }
 
-// THE HOSTS' CONSTANTS OF ℤ (ADR 0157), each made once in its file: a constant
-// held exactly is a declaration of the program, keyed by its decimal, and a
-// read of it is its name. GoBigConsts are Go's package-level *big.Int,
-// JavaBigConsts the class's static BigInteger, LLVMNumerals windows' numerals
-// in read-only data (each key its decimal and its base's bits, each value its
-// global's name and its line).
-var (
-	GoBigConsts   = map[string]string{}
-	JavaBigConsts = map[string]string{}
-	LLVMNumerals  = map[string][2]string{}
-)
+// Printed is what the compile on tg has printed.
+func (tg *Target) Printed() *Printed {
+	if tg.printed == nil {
+		tg.PrintAnew()
+	}
+	return tg.printed
+}
 
-// THE TABLES OF CONSTANTS (consttables-research), each the program's one copy: a declaration line per table, keyed by its text,
-// written once beside the constants of ℤ. JavaScript's are JSGlobals' lines, LLVM's LLVMImports'.
-var (
-	GoTableDecls   = map[string]bool{}
-	JavaTableDecls = map[string]bool{}
-)
-
-// GoUnit is the program's name in a Go package that may hold several programs' files (cmd/gen's -name, exported): a
-// package-level declaration of the program is named by it as well as by its contents, so two programs of one package declare
-// two names (the gauntlet's jsontok and jsontree each declared the one table of constants they share, stepfive-2026-12-03).
-// Empty where the program is its package (cmd/build's main).
-var GoUnit string
+// PrintAnew begins a program on a target that has printed another, as a test does that loads once.
+func (tg *Target) PrintAnew() {
+	tg.printed = &Printed{Imports: map[string]bool{}, JSImports: map[string]bool{}, JavaImports: map[string]bool{}, JSGlobals: map[string]bool{}, JavaRecords: map[string]string{},
+		LLVMImports: map[string]bool{}, LLVMStrings: map[string]string{}, LLVMCalls: map[string]bool{}, GoBigConsts: map[string]string{}, JavaBigConsts: map[string]string{}, LLVMNumerals: map[string][2]string{},
+		GoTableDecls: map[string]bool{}, JavaTableDecls: map[string]bool{}}
+}
 
 // GoUnitOf is the unit of a program named name, gen's default `gen` where it is named nothing.
 func GoUnitOf(name string) string {
@@ -72,23 +54,23 @@ func GoUnitOf(name string) string {
 }
 
 // GoBigConst is the name of the package-level *big.Int holding dec.
-func GoBigConst(dec string) string {
-	if n, ok := GoBigConsts[dec]; ok {
+func (u *Printed) GoBigConst(dec string) string {
+	if n, ok := u.GoBigConsts[dec]; ok {
 		return n
 	}
-	n := fmt.Sprintf("oro%sBig%d", GoUnit, len(GoBigConsts))
-	GoBigConsts[dec] = n
-	Imports["math/big"] = true
+	n := fmt.Sprintf("oro%sBig%d", u.GoUnit, len(u.GoBigConsts))
+	u.GoBigConsts[dec] = n
+	u.Imports["math/big"] = true
 	return n
 }
 
 // JavaBigConst is the name of the class's static BigInteger holding dec.
-func JavaBigConst(dec string) string {
-	if n, ok := JavaBigConsts[dec]; ok {
+func (u *Printed) JavaBigConst(dec string) string {
+	if n, ok := u.JavaBigConsts[dec]; ok {
 		return n
 	}
-	n := fmt.Sprintf("oroBig%d", len(JavaBigConsts))
-	JavaBigConsts[dec] = n
+	n := fmt.Sprintf("oroBig%d", len(u.JavaBigConsts))
+	u.JavaBigConsts[dec] = n
 	return n
 }
 
@@ -104,16 +86,16 @@ func sortedConsts(m map[string]string, line func(name, dec string) string) []str
 
 // GoConstDecls are the Go file's constants of ℤ, one package-level *big.Int
 // each, made once when the program starts: what both file writers emit.
-func GoConstDecls() string {
-	if len(GoBigConsts) == 0 && len(GoTableDecls) == 0 {
+func (u *Printed) GoConstDecls() string {
+	if len(u.GoBigConsts) == 0 && len(u.GoTableDecls) == 0 {
 		return ""
 	}
 	var b strings.Builder
-	for _, l := range sortedSet(GoTableDecls) {
+	for _, l := range sortedSet(u.GoTableDecls) {
 		b.WriteString(l)
 		b.WriteByte('\n')
 	}
-	for _, l := range sortedConsts(GoBigConsts, func(name, dec string) string {
+	for _, l := range sortedConsts(u.GoBigConsts, func(name, dec string) string {
 		return fmt.Sprintf("var %s, _ = new(big.Int).SetString(%q, 10)\n", name, dec)
 	}) {
 		b.WriteString(l)
@@ -123,16 +105,16 @@ func GoConstDecls() string {
 }
 
 // JavaConstDecls are the class's constants of ℤ, one static BigInteger each.
-func JavaConstDecls() string {
-	if len(JavaBigConsts) == 0 && len(JavaTableDecls) == 0 {
+func (u *Printed) JavaConstDecls() string {
+	if len(u.JavaBigConsts) == 0 && len(u.JavaTableDecls) == 0 {
 		return ""
 	}
 	var b strings.Builder
-	for _, l := range sortedSet(JavaTableDecls) {
+	for _, l := range sortedSet(u.JavaTableDecls) {
 		b.WriteString(l)
 		b.WriteByte('\n')
 	}
-	for _, l := range sortedConsts(JavaBigConsts, func(name, dec string) string {
+	for _, l := range sortedConsts(u.JavaBigConsts, func(name, dec string) string {
 		return fmt.Sprintf("    private static final java.math.BigInteger %s = new java.math.BigInteger(%q);\n", name, dec)
 	}) {
 		b.WriteString(l)
@@ -140,17 +122,6 @@ func JavaConstDecls() string {
 	b.WriteString("\n")
 	return b.String()
 }
-
-// LLVMImports are the module lines an LLVM program's templates named (a
-// `declare`, a global, a helper's `define`), each written once, and
-// LLVMStrings its string literals' globals, keyed by content (ir/llvm,
-// docs/spec/llvm.md §6). The import libraries are the module's own declarations'
-// DLLs, derived from its text (ImportDefs, ADR 0169).
-var (
-	LLVMImports = map[string]bool{}
-	LLVMStrings = map[string]string{}
-	LLVMCalls   = map[string]bool{} // those the program makes of the target's `window` and `console` calls
-)
 
 func contains(xs []string, s string) bool {
 	for _, x := range xs {
@@ -218,7 +189,7 @@ var goKeywords = keywordSet(`break case chan const continue default defer else
 	struct switch type var`)
 
 // File wraps emitted functions in a compilable Go file.
-func File(pkg string, funcs map[string]string) string {
+func (u *Printed) File(pkg string, funcs map[string]string) string {
 	names := make([]string, 0, len(funcs))
 	for n := range funcs {
 		names = append(names, n)
@@ -228,14 +199,14 @@ func File(pkg string, funcs map[string]string) string {
 	var out strings.Builder
 	out.WriteString("// Code generated by oroboros. DO NOT EDIT.\n\n")
 	fmt.Fprintf(&out, "package %s\n\n", pkg)
-	named := goFileNames(Imports, funcs)
-	if len(Imports) > 0 {
-		for _, i := range sortedSet(Imports) {
+	named := goFileNames(u.Imports, funcs)
+	if len(u.Imports) > 0 {
+		for _, i := range sortedSet(u.Imports) {
 			fmt.Fprintf(&out, "import %s\n", named.spec(i))
 		}
 		out.WriteString("\n")
 	}
-	out.WriteString(GoConstDecls())
+	out.WriteString(u.GoConstDecls())
 	for _, n := range names {
 		out.WriteString(named.write(funcs[n]))
 		out.WriteString("\n")
@@ -243,28 +214,13 @@ func File(pkg string, funcs map[string]string) string {
 	return out.String()
 }
 
-// JSImports accumulates what emitted functions need, like the Go and Java
-// sinks.
-//
-// IT DID NOT EXIST, AND THE FORMAT COULD ALREADY SAY IT. `(import …)` is one
-// field of the shared target format; Go collects it, Java collects it, x86
-// turns it into an extern — and JavaScript DROPPED it silently, because no
-// target file had ever declared one. A path nothing runs is a path nothing
-// checks, and this is that for a whole host: the first primitive on this target
-// that needs a module could not have one.
-var JSImports = map[string]bool{}
-
-// JSGlobals are the module's own variables an emitted function needs, each its
-// declaration: a kept function's state (RegisterSlotLeaf).
-var JSGlobals = map[string]bool{}
-
 // jsGlobals is their declarations' text, before the functions.
-func jsGlobals() string {
+func (u *Printed) jsGlobals() string {
 	var b strings.Builder
-	for _, g := range sortedSet(JSGlobals) {
+	for _, g := range sortedSet(u.JSGlobals) {
 		b.WriteString(g + "\n")
 	}
-	if len(JSGlobals) > 0 {
+	if len(u.JSGlobals) > 0 {
 		b.WriteString("\n")
 	}
 	return b.String()
@@ -334,7 +290,7 @@ var jsKeywords = keywordSet(`await break case catch class const continue debugge
 	static super switch this throw true try typeof var void while with yield`)
 
 // JSFile wraps emitted functions in an ES module.
-func JSFile(funcs map[string]string) string {
+func (u *Printed) JSFile(funcs map[string]string) string {
 	names := make([]string, 0, len(funcs))
 	for n := range funcs {
 		names = append(names, n)
@@ -343,20 +299,13 @@ func JSFile(funcs map[string]string) string {
 
 	var out strings.Builder
 	out.WriteString("// Code generated by oroboros. DO NOT EDIT.\n\n")
-	out.WriteString(jsGlobals())
+	out.WriteString(u.jsGlobals())
 	for _, n := range names {
 		out.WriteString(funcs[n])
 		out.WriteString("\n")
 	}
 	return out.String()
 }
-
-// JavaImports accumulates what emitted methods need, like the Go sink.
-var JavaImports = map[string]bool{}
-
-// JavaRecords collects the record types generated for functions with several
-// results, keyed by name so two functions with the same result shape share one.
-var JavaRecords = map[string]string{}
 
 func javaRecordName(tys []string) string {
 	var b strings.Builder
@@ -440,7 +389,7 @@ func keywordSet(words string) map[string]bool {
 
 // JavaFile wraps emitted methods in a class. Java has no free functions, so the
 // wrapper is mandatory — the first structural requirement neither Go nor JS had.
-func JavaFile(class string, funcs map[string]string) string {
+func (u *Printed) JavaFile(class string, funcs map[string]string) string {
 	names := make([]string, 0, len(funcs))
 	for n := range funcs {
 		names = append(names, n)
@@ -449,9 +398,9 @@ func JavaFile(class string, funcs map[string]string) string {
 
 	var out strings.Builder
 	out.WriteString("// Code generated by oroboros. DO NOT EDIT.\n\n")
-	if len(JavaImports) > 0 {
-		imps := make([]string, 0, len(JavaImports))
-		for i := range JavaImports {
+	if len(u.JavaImports) > 0 {
+		imps := make([]string, 0, len(u.JavaImports))
+		for i := range u.JavaImports {
 			imps = append(imps, i)
 		}
 		sort.Strings(imps)
@@ -461,15 +410,15 @@ func JavaFile(class string, funcs map[string]string) string {
 		out.WriteString("\n")
 	}
 	fmt.Fprintf(&out, "public final class %s {\n", class)
-	out.WriteString(JavaConstDecls())
-	if len(JavaRecords) > 0 {
-		recs := make([]string, 0, len(JavaRecords))
-		for r := range JavaRecords {
+	out.WriteString(u.JavaConstDecls())
+	if len(u.JavaRecords) > 0 {
+		recs := make([]string, 0, len(u.JavaRecords))
+		for r := range u.JavaRecords {
 			recs = append(recs, r)
 		}
 		sort.Strings(recs)
 		for _, r := range recs {
-			out.WriteString(JavaRecords[r])
+			out.WriteString(u.JavaRecords[r])
 		}
 		out.WriteString("\n")
 	}

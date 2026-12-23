@@ -158,6 +158,7 @@ export fn main() {
 // accepted: the Skolem constants named alike, and a witness taken without its
 // membership.
 func TestAnExistentialIsDecidedByAWitness(t *testing.T) {
+	t.Parallel()
 	const common = `use win/print
 use dialogs
 
@@ -269,6 +270,7 @@ pub fn pick_save(owner ∈ Option(windef.HWND), name ∈ Array(0..255)) (Option(
 // and the literal's index 1, where its 0 is, was never an instance. A literal with no 0 is refused. THE PLANTED FAULT takes
 // the constants before the arms, and the correct program is refused.
 func TestAJoinsConstantArmIsReadAtItsIndices(t *testing.T) {
+	planted.Beside(t)
 	src := func(lit string) string {
 		return "use win/print\nuse windows/fileapi\nuse windows/handleapi\nuse llvm as x\nuse dialogs\n\nexport fn main() {\n" +
 			"    p = case dialogs.pick_open('none) { 'some(q) -> q; 'none -> " + lit + " }\n" +

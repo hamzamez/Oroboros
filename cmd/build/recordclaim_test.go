@@ -66,6 +66,7 @@ func TestAClaimOnARecordKeepsItsLabels(t *testing.T) {
 // record became a tuple under a claim no rule read, and the lowering refused
 // it. The fault leaves the alias unresolved.
 func TestAClaimThroughAnImportNamesItsSet(t *testing.T) {
+	t.Parallel()
 	if testing.Short() {
 		t.Skip("builds and runs a windows program")
 	}

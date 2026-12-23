@@ -18,6 +18,7 @@ import (
 // examples/testing/fscheck.oro SAYS WHAT GO'S TestFS SAYS (targets/go/testing/fstest.oro; golib-http-2026-12-22), of a directory and of a set of names,
 // where the answer is also computed by the definition: a right path each, and none above another.
 func TestFscheckAgreesWithTestFS(t *testing.T) {
+	t.Parallel()
 	dir := t.TempDir()
 	exe, tree := filepath.Join(dir, "fscheck.exe"), filepath.Join(dir, "tree")
 	if err := run("../../targets", "../../examples/testing/fscheck.oro", "go", exe, "../../lib", false, false, ""); err != nil {
@@ -74,6 +75,7 @@ func TestFscheckAgreesWithTestFS(t *testing.T) {
 // examples/testing/cuts.oro FINDS GO'S gzip INDEPENDENT OF THE CUT (targets/go/testing/iotest.oro): each line is the digest of the text compressed here, and a
 // file that is cut short or changed is refused.
 func TestCutsReadsTheSameWordHoweverItIsCut(t *testing.T) {
+	t.Parallel()
 	dir := t.TempDir()
 	exe := filepath.Join(dir, "cuts.exe")
 	if err := run("../../targets", "../../examples/testing/cuts.oro", "go", exe, "../../lib", false, false, ""); err != nil {

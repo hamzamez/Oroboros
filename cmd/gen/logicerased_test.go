@@ -48,6 +48,7 @@ func TestTheLogicIsErased(t *testing.T) {
 // A LOOP NOTHING READS GOES, where the logic had no table too: the table lent is filled, then replaced whole, and its filling's loop went on, empty,
 // to the end of its count. One that ends only for some n stays, since a run that does not end is no value. THE PLANTED FAULT leaves it.
 func TestALoopNothingReadsGoes(t *testing.T) {
+	planted.Beside(t)
 	const src = "use io\nfn sw(b inout, n) { b := array { n % 10, 1 } }\n" +
 		"export fn run(n ∈ 0..100) { var k := alloc(array { 5 : _ ∈ 0..2 }); sw(k, n); k[0] }\n"
 	const stays = "use io\nexport fn run(n ∈ 0..100) { loop i = n { i == 3 -> (); else -> again((i + 2) % 100) }; n }\n"

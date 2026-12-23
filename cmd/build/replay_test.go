@@ -16,6 +16,7 @@ import (
 // written here by Go's client side; the server counts a session kept in a cookie and says back what it was sent; what the program prints is
 // the answers' dumps, compared with the dumps of the answers Go's own client gets to the same requests in the same order.
 func TestReplaySendsTheRecordingWithItsCookies(t *testing.T) {
+	t.Parallel()
 	exe := filepath.Join(t.TempDir(), "replay.exe")
 	if err := run("../../targets", "../../examples/net/replay.oro", "go", exe, "../../lib", false, false, ""); err != nil {
 		t.Fatalf("build: %v", err)

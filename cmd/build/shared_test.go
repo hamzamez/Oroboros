@@ -219,6 +219,7 @@ export fn main() { var n := 0; var m := 0; ` + handle + `on(n, fn() { ignore(hit
 
 // examples/net/hits.oro COUNTS ITS VISITS over the network: 2,000 of 20 clients at once are given 1 to 2,000, each once, and /health counts nothing.
 func TestHitsCountsItsVisits(t *testing.T) {
+	t.Parallel()
 	exe := filepath.Join(t.TempDir(), "hits.exe")
 	if err := run("../../targets", "../../examples/net/hits.oro", "go", exe, "../../lib", false, false, ""); err != nil {
 		t.Fatal(err)

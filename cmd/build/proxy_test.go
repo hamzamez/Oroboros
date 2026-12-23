@@ -20,6 +20,7 @@ import (
 // program and through the same term over Go's handlers, both before one server, which says back what it was sent. A target that is not
 // there, one that is slow and a body too long are Go's answers too. Everything is on 127.0.0.1.
 func TestProxyAnswersAsGosDoes(t *testing.T) {
+	t.Parallel()
 	exe := filepath.Join(t.TempDir(), "proxy.exe")
 	if err := run("../../targets", "../../examples/net/proxy.oro", "go", exe, "../../lib", false, false, ""); err != nil {
 		t.Fatalf("build: %v", err)

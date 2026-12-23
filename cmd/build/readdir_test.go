@@ -12,6 +12,7 @@ import (
 // for a directory here, read min(len b, 0) bytes and answered a success. Planted:
 // that template, under another name, and it answers one.
 func TestReadingADirectoryFails(t *testing.T) {
+	t.Parallel()
 	dir := t.TempDir()
 	isDir := filepath.ToSlash(filepath.Join(dir, "d"))
 	if err := os.Mkdir(isDir, 0o755); err != nil {

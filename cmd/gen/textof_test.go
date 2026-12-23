@@ -13,6 +13,7 @@ import (
 // A TEXT OF A PART OF A TABLE IS MADE OF THE PART, with no copy of it first (byhour-2026-12-20): Go's string is a value, so a call answering one keeps no part of what it read. A claim of the text is of what was there when it was made.
 // emit.PlantATextIsAView makes the part a table of its own first, and eval.PlantMadeOfAPartUnread forgets which part a text was made of.
 func TestATextOfAPartIsOfThePart(t *testing.T) {
+	planted.Beside(t)
 	// the part is Go's slice, and what a claim says of the text
 	const part = `use go
 export fn f(b ∈ Array(0..255), n ∈ 1..100) (go.bytestring) where n <= len(b) { s = go.string_of_bytes(b[0:n]); assert len(go.bytes_of_string(s)) == n; s }
@@ -47,6 +48,7 @@ export fn f(n ∈ 1..100) (go.bytestring) { var b := array { 97 : _ ∈ 0..9 }; 
 
 // A MAP IS MADE FOR A FEW, whatever it may hold (ADR 0215): a capacity is a claim on its len, and a constant's room is paid for by nothing. A capacity the run computes costs what it was computed of.
 func TestAMapIsMadeForAFew(t *testing.T) {
+	planted.Beside(t)
 	const src = `export fn f(k ∈ 0..1000000, n ∈ 1..1000) (Int) {
     var m := map(2^20)
     var s := map(16)

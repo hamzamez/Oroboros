@@ -8,6 +8,7 @@ import (
 // A FACT IS OF ITS OWN VARIABLE (the book's findings 194 and 195): two binders of one spelling, in scopes neither of which
 // holds the other, are two variables, and what one is says nothing of the other.
 func TestAFactIsOfItsOwnVariable(t *testing.T) {
+	t.Parallel()
 	for _, c := range []struct {
 		name, src, want string
 		plant           *bool
@@ -93,6 +94,7 @@ export fn f(x ∈ 0..100, p ∈ Array(0..9)) (Int) where len(p) == 102 {
 // A BLOCK THAT ENDS IN A STORE IS ITS STORE, over the block's own names: what a C string's claim asks of a table whose NUL the
 // block stores.
 func TestABlocksStoreIsItsName(t *testing.T) {
+	t.Parallel()
 	src := func(v string) string {
 		return `fn holds(t ∈ Array(0..255)) (Int) where ∃ i ∈ 0..len(t) - 1 : t[i] == 0 { len(t) }
 export fn f(n ∈ 1..100, p ∈ Array(0..255)) (Int) where len(p) > 100 {

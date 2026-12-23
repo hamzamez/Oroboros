@@ -11,6 +11,7 @@ import (
 // A FORMULA'S SYMBOLS ARE KEPT WITH IT (prove.go, symbols and named; image-2026-12-12): what is kept is what walking it gives, a bound variable left
 // out and a proposition among them, asked twice or once.
 func TestAFormulasSymbolsAreItsOwn(t *testing.T) {
+	t.Parallel()
 	v := presburger.Var
 	fs := []*presburger.Formula{
 		presburger.And(presburger.Ge(v("a").Add(v("b"), -1)), presburger.Or(presburger.Prop("p"), presburger.Ge(v("c")))),

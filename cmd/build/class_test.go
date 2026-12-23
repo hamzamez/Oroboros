@@ -137,6 +137,7 @@ func TestAnOutlinedNameIsNoIntrinsics(t *testing.T) {
 // such length free in a block, so PlantLenCopiedFree is witnessed on the rule's own text, ir's
 // TestALengthIsMadeAgainOnlyWhereItsTableLives; here the answer.
 func TestALengthIsNotReadAfterItsTable(t *testing.T) {
+	t.Parallel()
 	dir := t.TempDir()
 	exe := filepath.Join(dir, "t.exe")
 	last := func() string {

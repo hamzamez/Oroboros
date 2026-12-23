@@ -172,12 +172,12 @@ func (p *printer) record(prod string) string {
 		tys[i] = p.jty(c)
 	}
 	name := emit.JavaRecordName(tys)
-	if _, have := emit.JavaRecords[name]; !have {
+	if _, have := p.tg.Printed().JavaRecords[name]; !have {
 		fields := make([]string, len(tys))
 		for i, ty := range tys {
 			fields[i] = fmt.Sprintf("%s f%d", ty, i)
 		}
-		emit.JavaRecords[name] = fmt.Sprintf("\tpublic record %s(%s) {}\n", name, strings.Join(fields, ", "))
+		p.tg.Printed().JavaRecords[name] = fmt.Sprintf("\tpublic record %s(%s) {}\n", name, strings.Join(fields, ", "))
 	}
 	return name
 }
@@ -255,7 +255,7 @@ func (p *printer) ref(v ir.V) string {
 	}
 	if d := p.pl.Const[v]; d != nil {
 		if c, ok := ir.ConstValue(d); ok && ir.IsBigConst(p.tg, p.f, v, d) {
-			return emit.JavaBigConst(c.String()) // ADR 0157: the class's constant
+			return p.tg.Printed().JavaBigConst(c.String()) // ADR 0157: the class's constant
 		}
 		if c := p.pl.IntConst(v); c != nil && d.Kind != core.KInt {
 			return longLit(c, p.tyOf(v)) // U's literal past int64, its 64 bits (ADR 0252)
@@ -332,12 +332,12 @@ func (p *printer) function() (string, error) {
 			p.recTys[i] = p.resultTy(r)
 		}
 		p.rec = emit.JavaRecordName(p.recTys)
-		if _, have := emit.JavaRecords[p.rec]; !have {
+		if _, have := p.tg.Printed().JavaRecords[p.rec]; !have {
 			fields := make([]string, n)
 			for i, ty := range p.recTys {
 				fields[i] = fmt.Sprintf("%s f%d", ty, i)
 			}
-			emit.JavaRecords[p.rec] = fmt.Sprintf("\tpublic record %s(%s) {}\n", p.rec, strings.Join(fields, ", "))
+			p.tg.Printed().JavaRecords[p.rec] = fmt.Sprintf("\tpublic record %s(%s) {}\n", p.rec, strings.Join(fields, ", "))
 		}
 		ret = p.rec
 	}
@@ -560,7 +560,7 @@ func (p *printer) stmt(s *ir.Stmt) {
 			}
 			ty := p.tyOf(s.Res[0])
 			n := "oro" + s.Name + "_" + ir.Ident(ty)
-			emit.JavaTableDecls[fmt.Sprintf("    private static final %s %s = new %s{%s};", ty, n, ty, strings.Join(el, ", "))] = true
+			p.tg.Printed().JavaTableDecls[fmt.Sprintf("    private static final %s %s = new %s{%s};", ty, n, ty, strings.Join(el, ", "))] = true
 			p.define(s.Res[0], n)
 			return
 		}
@@ -821,7 +821,7 @@ func (p *printer) call(s *ir.Stmt) {
 		return
 	}
 	if q.Import != "" {
-		emit.JavaImports[q.Import] = true
+		p.tg.Printed().JavaImports[q.Import] = true
 	}
 	args := make([]string, len(s.Args))
 	for i, a := range s.Args {

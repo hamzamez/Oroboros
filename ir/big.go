@@ -2,6 +2,7 @@ package ir
 
 import (
 	"fmt"
+	"github.com/hamzamez/oroboros/tally"
 	"math/big"
 	"slices"
 	"strings"
@@ -460,10 +461,10 @@ func predictedDoubles(tg *emit.Target, f *Func) map[V]bool {
 var PlantPredictedTwice bool
 
 // RhoPredictions counts doublesAfterTheRung's runs, for TestTheDoubleWordIsPredictedOnce.
-var RhoPredictions int
+var RhoPredictions tally.N
 
 func doublesAfterTheRung(tg *emit.Target, f *Func) map[V]bool {
-	RhoPredictions++
+	RhoPredictions.Inc()
 	c := f.Clone()
 	c.facts = f.facts
 	if !PlantAscriptionDemands {

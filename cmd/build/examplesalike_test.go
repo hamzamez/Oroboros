@@ -43,6 +43,7 @@ func printsOnly(src string) bool {
 }
 
 func TestTheExamplesAnswerAlike(t *testing.T) {
+	planted.Beside(t)
 	if testing.Short() {
 		t.Skip("builds every printing example on three targets")
 	}

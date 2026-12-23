@@ -10,6 +10,7 @@ import (
 
 // A TABLE A CLAIM NAMES IS THE CALL'S (ir/claimtable.go): f(x) is f(x), whether a program made it or a claim says it, its length and each element. And it is made for the proof alone: no code of it is printed.
 func TestATableAClaimNamesIsTheCalls(t *testing.T) {
+	planted.Beside(t)
 	f := func(body string) string {
 		return "export fn f(s ∈ String, t ∈ String, k ∈ 0..100) (Int) { a = utf8_encode(s); " + body + " }\n"
 	}
@@ -51,6 +52,7 @@ func TestATableAClaimNamesIsTheCalls(t *testing.T) {
 // A PROOF IS NOT PRUNED. A claim that calls a function with a loop is proven in a region of its own, a λ no call is given, and pruning took every such λ for one whose call was gone: the claims in it went
 // undecided, and a false one was accepted. Heard twice now: the region is kept, and pruning says where it loses a claim.
 func TestAProofIsNotPruned(t *testing.T) {
+	planted.Beside(t)
 	ask := func(body string) error {
 		_, err := surfaceGen(t, "go", map[string]string{"p.oro": "use order\nexport fn f(a ∈ Array(Int), b ∈ Array(Int), c ∈ Bool) (Int) { " + body + " }\n"})
 		return err

@@ -13,6 +13,7 @@ import (
 // word, of each reading, and an or of a value of E, each read back. The theory's eshl, eshru, eshrs and eor on Go; the
 // printers' on the JVM and windows; each answers ℤ's. The inputs from a loop's counter, so nothing folds.
 func TestTheSelectionsOperationsAreTheDoubleWords(t *testing.T) {
+	planted.Beside(t)
 	const src = "use io\n\n" +
 		"fn shr(a ∈ -2^63..2^63-1, b ∈ -2^63..2^63-1) (-2^62..2^62) { ((a * b) >> 5) / 2^60 }\n\n" +
 		"fn shru(a ∈ 0..2^63-1, b ∈ 0..2^63-1) (0..2^62) { ((a * b) >> 70) / 2^50 }\n\n" +

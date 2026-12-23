@@ -19,6 +19,7 @@ import (
 // where a later entry wins; its listing is each header in order and the sum of the sizes, past 2^64 too; -t finds content that is not its checksum's, and says which. NO NAME WRITES
 // OUTSIDE THE DIRECTORY: each that climbs or begins at a root is refused by name, the entries after it written still, and nothing is beside the directory.
 func TestUnzipWritesTheMapAnArchiveIs(t *testing.T) {
+	t.Parallel()
 	dir := t.TempDir()
 	exe := filepath.Join(dir, "unzip.exe")
 	if err := run("../../targets", "../../examples/os/unzip.oro", "go", exe, "../../lib", false, false, ""); err != nil {

@@ -1,6 +1,7 @@
 package presburger
 
 import (
+	"github.com/hamzamez/oroboros/tally"
 	"math"
 	"math/big"
 	"math/bits"
@@ -1156,13 +1157,13 @@ func (c *Context) quickly(fs []*Formula, limit int64) (r Result, cut bool) {
 			}
 			r, cut = Unknown, q.cut
 			if e == errOverflow {
-				QuickOver++
+				QuickOver.Inc()
 			} else {
-				QuickOut++
+				QuickOut.Inc()
 			}
 		}
 	}()
-	QuickN++
+	QuickN.Inc()
 	var all []due
 	for _, f := range fs {
 		g := c.conv(f, false)
@@ -1215,4 +1216,4 @@ func anyUnread(fs []*Formula) bool {
 	return false
 }
 
-var QuickN, QuickOver, QuickOut int
+var QuickN, QuickOver, QuickOut tally.N

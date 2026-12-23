@@ -19,6 +19,7 @@ import (
 // tarls (examples/os/tarls.oro) LISTS THE WORD A TAR IS: an archive of every type of entry and of a fresh seed, in each format, against the headers written, plain, gzipped and on
 // standard input; a name past USTAR's hundred bytes, one line and not PAX's two entries. One that breaks off is listed as far as it goes, and says so.
 func TestTarlsListsTheWordATarIs(t *testing.T) {
+	t.Parallel()
 	dir := t.TempDir()
 	exe := filepath.Join(dir, "tarls.exe")
 	if err := run("../../targets", "../../examples/os/tarls.oro", "go", exe, "../../lib", false, false, ""); err != nil {

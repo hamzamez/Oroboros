@@ -20,7 +20,6 @@ import (
 
 func loadTarget(t *testing.T) *emit.Target {
 	t.Helper()
-	emit.ResetImports()
 	tg, err := emit.LoadTargetLayers("windows", []string{filepath.Join("..", "..", "targets")}, []string{filepath.Join("..", "..", "lib")})
 	if err != nil {
 		t.Fatal(err)
@@ -149,7 +148,7 @@ func TestACCallIsDerivedFromItsPrototype(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		return code + "\n" + strings.Join(emitImports(), "\n")
+		return code + "\n" + strings.Join(emitImports(tg), "\n")
 	}
 	x64 := at("x86_64-pc-windows-msvc")
 	for _, want := range []string{
@@ -172,9 +171,9 @@ func TestACCallIsDerivedFromItsPrototype(t *testing.T) {
 	}
 }
 
-func emitImports() []string {
+func emitImports(tg *emit.Target) []string {
 	var out []string
-	for l := range emit.LLVMImports {
+	for l := range tg.Printed().LLVMImports {
 		out = append(out, l)
 	}
 	return out

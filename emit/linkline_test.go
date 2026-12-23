@@ -31,6 +31,7 @@ declare dllimport x86_stdcallcc void @ExitProcess(i32)
 // LLVM: no SDK directory and no compiler environment; a symbol no declaration
 // gives a DLL, and a triple whose ISA llvm-dlltool is not told, are refused.
 func TestAnImportLibraryIsAFunctionOfTheProgram(t *testing.T) {
+	t.Parallel()
 	for _, c := range []struct {
 		dir, module string
 		want        []ImportDef
@@ -93,6 +94,7 @@ func TestAnImportLibraryIsAFunctionOfTheProgram(t *testing.T) {
 // `(lib "…")` parses onto the primitive and `(link …)` onto the target, and a
 // `lib` with no string is refused rather than silently dropped.
 func TestLibAndLinkParse(t *testing.T) {
+	t.Parallel()
 	parse := func(src string) (*Target, error) {
 		forms, err := core.ReadTargetFormsIn(nil, src, "./t.oro", "t")
 		if err != nil {

@@ -152,13 +152,13 @@ var PlantEvalReadsEveryTest bool
 // TestEveryTestThatBuildsIsAcceptances holds the list to the tests' source.
 const acceptanceTests = "^(TestAcceptanceProgramsRun|TestTheHandLayerIsNearerThanTheGenerated)$"
 
-// toolingReads is what the declarations' tests read: their package's Go dependencies (core, emit, planted), their own folder, the
+// toolingReads is what the declarations' tests read: their package's Go dependencies (core, emit, planted, tally), their own folder, the
 // targets and the library they declare, and the module's files. TestToolingReadsItsDependenciesAlone holds it to `go list`.
 func toolingReads(p string) bool {
 	if PlantToolingReadsAll {
 		return true
 	}
-	for _, d := range []string{"core/", "emit/", "planted/", "gauntlet/stdlib/", "targets/", "lib/"} {
+	for _, d := range []string{"core/", "emit/", "planted/", "tally/", "gauntlet/stdlib/", "targets/", "lib/"} {
 		if strings.HasPrefix(p, d) {
 			return true
 		}

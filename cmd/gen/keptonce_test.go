@@ -51,6 +51,7 @@ func TestAKeptPlaceIsOnePerRun(t *testing.T) {
 // AND A RUN IS MAIN'S: a function exported to other code runs at each of its calls, so the function the host keeps from one run would find the next run's state in
 // the one place (kept-research §3). A `var` it does not give the host is its own as ever. Planted: PlantKeptOfAnyExport.
 func TestAKeptPlaceIsMains(t *testing.T) {
+	planted.Beside(t)
 	const head = "use go/flag\nfn more(n ∈ 0..1000 inout) (Option(error)) { x = n; if x < 900 { n := x + 1; 'none } else { 'none } }\n"
 	const body = "() (Int) {\n    var n := 0\n    flag.Func(\"a\", \"\", fn(s) { more(n) })\n    flag.Parse()\n    n\n}\n"
 	const says = "which other code may call more than once"

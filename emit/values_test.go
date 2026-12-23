@@ -18,6 +18,7 @@ import (
 // And a single result declared as a one-element list is the same signature as a
 // bare type — one spelling reaching the backends.
 func TestOneResultListIsABareType(t *testing.T) {
+	t.Parallel()
 	forms, err := core.Read(`fn f(a ∈ Int) (Int) { a }`)
 	if err != nil {
 		t.Fatal(err)

@@ -42,6 +42,7 @@ module m {
 }
 
 func TestARetractionSplitsADeclarationIntoItsRawCallAndADefinition(t *testing.T) {
+	t.Parallel()
 	for _, c := range []struct {
 		decl, raw string
 		results   []string
@@ -87,6 +88,7 @@ func TestARetractionSplitsADeclarationIntoItsRawCallAndADefinition(t *testing.T)
 }
 
 func TestARetractionIsRefusedWhereTheAlgebraFails(t *testing.T) {
+	t.Parallel()
 	for _, c := range []struct{ decl, want string }{
 		{`fn f(n ∈ Int) (result.Two(Int, error)) { host expr "f(${n})" }`, "exactly one"},
 		{`fn f(n ∈ Int) (result.Result(Int, Int)) { host expr "f(${n})" }`, "no niche"},

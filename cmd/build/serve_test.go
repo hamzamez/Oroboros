@@ -18,6 +18,7 @@ import (
 // each status, type, length and body compared. The CGI program answers by its own process, so its answers are compared with the
 // lines of the file. Everything is on 127.0.0.1.
 func TestServeServesAsGosHandlersDo(t *testing.T) {
+	t.Parallel()
 	dir := t.TempDir()
 	built := func(name string) string {
 		exe := filepath.Join(dir, name+".exe")

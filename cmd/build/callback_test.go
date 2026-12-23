@@ -326,6 +326,7 @@ func TestACellWrittenInACallbackOnEveryTarget(t *testing.T) {
 // every target: 89 10 7 2. The fault leaves the definition unexpanded, and the
 // λ is refused as a closure, as before.
 func TestADefinitionAppliedToALambdaThatWritesACellIsExpanded(t *testing.T) {
+	t.Parallel()
 	src, err := os.ReadFile("../../examples/callbacks/horner.oro")
 	if err != nil {
 		t.Fatal(err)

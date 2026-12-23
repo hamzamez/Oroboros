@@ -11,6 +11,7 @@ import (
 // spelling, `prod()`, the text did not read back ("empty list is not a term"), so a program calling a host statement failed the
 // check's round trip. THE PLANTED FAULT writes the spelling again.
 func TestTheUnitIsWrittenAsTheEmptyProduct(t *testing.T) {
+	planted.Beside(t)
 	roundTrip := func() error {
 		p, _, err := finalText("../examples/lines/head.oro", "go") // which prints the text and reads it back itself
 		if err != nil {

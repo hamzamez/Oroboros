@@ -101,6 +101,7 @@ func randomNumerals(seed int64) string {
 }
 
 func TestRandomTablesOwnTheirNumerals(t *testing.T) {
+	planted.Beside(t)
 	seed := planted.Seed(t) % 1e9
 	for k := int64(0); k < int64(max(planted.Sample(4), 2)); k++ { // two at least: windows and windows32
 		src := randomNumerals(seed + k)

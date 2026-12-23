@@ -15,6 +15,7 @@ import (
 // read as a natural computes another product, which PlantSignedReadNatural does, so the program is one of each, its inputs a
 // loop's counter the compiler does not see through; on the JVM the fault writes the corrections back, the same answer.
 func TestANaturalsHighDigitIsZero(t *testing.T) {
+	planted.Beside(t)
 	src := `use io
 
 fn signed(a ∈ -2^40..2^40, b ∈ 0..2^40) (Int) { (a * b) / 2^40 }

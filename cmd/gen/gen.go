@@ -38,18 +38,20 @@ type Options struct {
 
 // Run compiles o.Src, and says what was wrong with it.
 func Run(o Options) error {
-	irOut, runtimeCC, goPackage, packageSet = o.IR, o.Runtime, o.Package, o.PackageSaid
 	// WHAT IS PROVEN, AS TEXT (readers-2026-12-10): each function whose claims the prover proved, as it hands it over (IR_A,
 	// claims in it), so an oracle runs what was proven without compiling it again; written whether the compile is refused
 	// or not, a refusal coming after what was proven before it
 	var proven []*ir.Func
+	again := func() {}
 	if o.Claims != "" {
 		ir.ProveHook = func(_ *emit.Target, f *ir.Func) { proven = append(proven, f.Clone()) }
 		again = func() { proven = nil }
 	}
 	// RESOLUTION ON THE TREES, COMPARED (frontend-research step 3): each definition's global names by its tree and by its term
-	core.CompareTreeResolution = os.Getenv("ORO_TREECOMPARE") != ""
-	err := run(o.Targets, o.Src, o.Target, o.Out, o.Name, o.Path, o.Checked, o.BigRepr)
+	if os.Getenv("ORO_TREECOMPARE") != "" { // these two, for a developer, are the process's: such a compile runs alone
+		core.CompareTreeResolution = true
+	}
+	err := compile(o, again)
 	for _, d := range core.TreeResolutionDiffs {
 		fmt.Fprintln(os.Stderr, "treecompare:", d)
 	}
@@ -62,19 +64,17 @@ func Run(o Options) error {
 	return err
 }
 
-// run compiles src on the part of the target it mentions, and where that is refused on the whole, whose refusal is the program's (emit/loadpart.go). What a part's compile noted is dropped with it.
-func run(targetDir, src, target, out, name, path string, checked bool, bigRepr string) error {
+// compile compiles o.Src on the part of the target it mentions, and where that is refused on the whole, whose refusal is the program's (emit/loadpart.go). What a part's compile noted is dropped with it, and `again` forgets what else it recorded.
+func compile(o Options, again func()) error {
 	var notes []string
 	note := func(n string) { notes = append(notes, n) }
-	part, err := runOn(false, note, targetDir, src, target, out, name, path, checked, bigRepr)
+	part, err := runOn(false, note, o)
 	if err != nil && part && !emit.PlantPartRefusalStands {
 		notes = nil
-		if again != nil {
-			again()
-		}
+		again()
 		of := err
-		_, err = runOn(true, note, targetDir, src, target, out, name, path, checked, bigRepr)
-		emit.PartRefused(src, of, err)
+		_, err = runOn(true, note, o)
+		emit.PartRefused(o.Src, of, err)
 	}
 	for _, n := range notes {
 		fmt.Fprintln(os.Stderr, "note:", n)
@@ -82,19 +82,10 @@ func run(targetDir, src, target, out, name, path string, checked bool, bigRepr s
 	return err
 }
 
-// again forgets what a refused compile on a part recorded.
-var again func()
-
 // runOn is one compile, on the whole target or what src mentions of it, and whether something was left out.
-func runOn(whole bool, note func(string), targetDir, src, target, out, name, path string, checked bool, bigRepr string) (part bool, err error) {
-	// each file its own imports, as cmd/build has them: a compile refused
-	// after printing a function left its packages for the next in the same
-	// process (a test's), an unused `fmt` and `math/big` in a later program
-	emit.ResetImports()
-	// A PACKAGE-LEVEL NAME IS THE PROGRAM'S: gen writes a file into a package that may hold others (the gauntlet's)
-	emit.GoUnit = emit.GoUnitOf(name)
-	defer func() { emit.GoUnit = "" }()
-	layers, err := emit.SearchPath(src, targetDir)
+func runOn(whole bool, note func(string), o Options) (part bool, err error) {
+	src, target, out, name, path := o.Src, o.Target, o.Out, o.Name, o.Path
+	layers, err := emit.SearchPath(src, o.Targets)
 	if err != nil {
 		return part, err
 	}
@@ -102,6 +93,8 @@ func runOn(whole bool, note func(string), targetDir, src, target, out, name, pat
 	if err != nil {
 		return part, err
 	}
+	// A PACKAGE-LEVEL NAME IS THE PROGRAM'S: gen writes a file into a package that may hold others (the gauntlet's)
+	tg.Printed().GoUnit = emit.GoUnitOf(name)
 	// WHICH CODE GENERATOR COMPILES THIS TARGET, asked of the TARGET and not of
 	// the flag, and asked HERE so a target that cannot answer is refused before
 	// anything is reduced (target-system.md §1.1).
@@ -109,7 +102,7 @@ func runOn(whole bool, note func(string), targetDir, src, target, out, name, pat
 	if err != nil {
 		return part, err
 	}
-	if err := checkPackage(backend); err != nil {
+	if err := o.checkPackage(backend); err != nil {
 		return part, err
 	}
 	// AN OVERRIDE, NOT A DECISION. The target declares which representation it
@@ -117,11 +110,11 @@ func runOn(whole bool, note func(string), targetDir, src, target, out, name, pat
 	// exists so the alternative can be measured on the same program, and so the
 	// two can be checked against each other — a change of storage that changed
 	// an answer would be ADR 0009's rule broken at the representation boundary.
-	if bigRepr != "" {
-		if bigRepr != "limbs" && bigRepr != "host" {
-			return part, fmt.Errorf("-big-repr is `limbs` or `host`, got %q", bigRepr)
+	if o.BigRepr != "" {
+		if o.BigRepr != "limbs" && o.BigRepr != "host" {
+			return part, fmt.Errorf("-big-repr is `limbs` or `host`, got %q", o.BigRepr)
 		}
-		tg.BigRepr = bigRepr
+		tg.BigRepr = o.BigRepr
 	}
 	text, err := os.ReadFile(src)
 	if err != nil {
@@ -149,7 +142,7 @@ func runOn(whole bool, note func(string), targetDir, src, target, out, name, pat
 	if prefix == "" {
 		prefix = "gen"
 	}
-	us, err := eval.Compile(tg, r, prefix, checked, note)
+	us, err := eval.Compile(tg, r, prefix, o.Checked, note)
 	if fe := (*eval.FileError)(nil); errors.As(err, &fe) { // a loading refusal says the file, as the old path's does
 		return part, fmt.Errorf("%s: %w", src, err)
 	} else if err != nil { // a refusal staging finds says the definition it is in
@@ -162,15 +155,15 @@ func runOn(whole bool, note func(string), targetDir, src, target, out, name, pat
 	var code string
 	switch backend {
 	case "js":
-		code = emit.JSFile(funcs)
+		code = tg.Printed().JSFile(funcs)
 	case "java":
 		class := strings.TrimSuffix(filepath.Base(out), ".java") // a class is in the file of its name
 		if out == "" {
 			class = strings.TrimSuffix(filepath.Base(src), ".oro")
 		}
-		code = emit.JavaFile(class, funcs)
+		code = tg.Printed().JavaFile(class, funcs)
 	case "go":
-		code = emit.File(goPackage, funcs)
+		code = tg.Printed().File(o.Package, funcs)
 	case "llvm": // and the program functions each entry calls, the outlined ones among them, the module's own
 		inner := map[string]bool{}
 		var irFuncs []*ir.Func
@@ -189,17 +182,17 @@ func runOn(whole bool, note func(string), targetDir, src, target, out, name, pat
 				irFuncs = append(irFuncs, g)
 			}
 		}
-		if irOut != "" {
-			if err := os.WriteFile(irOut, []byte(ir.Print(&ir.Program{Target: target, Stage: ir.StageP, Funcs: irFuncs})), 0o644); err != nil {
+		if o.IR != "" {
+			if err := os.WriteFile(o.IR, []byte(ir.Print(&ir.Program{Target: target, Stage: ir.StageP, Funcs: irFuncs})), 0o644); err != nil {
 				return part, err
 			}
 		}
 		code = llvm.FileOf(tg, funcs, "", inner)
 		// A TRIPLE'S RUNTIME (ADR 0123): each export also at the symbol the code generator calls, by its convention. The
 		// evaluator's path wrote none, and windows32's print_int linked no __alldiv (stepfive, (d)(iii))
-		if runtimeCC != "" {
+		if o.Runtime != "" {
 			for _, u := range us {
-				e, err := llvm.RuntimeEntry(funcs[u.Name], strings.ReplaceAll(u.Local, "-", "_"), runtimeCC)
+				e, err := llvm.RuntimeEntry(funcs[u.Name], strings.ReplaceAll(u.Local, "-", "_"), o.Runtime)
 				if err != nil {
 					return part, err
 				}
@@ -211,12 +204,12 @@ func runOn(whole bool, note func(string), targetDir, src, target, out, name, pat
 	}
 	// THE IR'S TEXT on every backend, the printers' whole input (ADR 0038): the entry points as printed, which the check's
 	// ir step reprints each program from; LLVM's above, with the functions each calls
-	if irOut != "" && backend != "llvm" {
+	if o.IR != "" && backend != "llvm" {
 		var irFuncs []*ir.Func
 		for _, u := range us {
 			irFuncs = append(irFuncs, u.Func)
 		}
-		if err := os.WriteFile(irOut, []byte(ir.Print(&ir.Program{Target: target, Stage: ir.StageP, Funcs: irFuncs})), 0o644); err != nil {
+		if err := os.WriteFile(o.IR, []byte(ir.Print(&ir.Program{Target: target, Stage: ir.StageP, Funcs: irFuncs})), 0o644); err != nil {
 			return part, err
 		}
 	}
@@ -227,29 +220,15 @@ func runOn(whole bool, note func(string), targetDir, src, target, out, name, pat
 	return part, os.WriteFile(out, []byte(code), 0o644)
 }
 
-// irOut is -ir's file.
-var irOut string
-
-// runtimeCC is -runtime's calling convention (ADR 0123).
-var runtimeCC string
-
-// goPackage is -package's name, the Go package the emitted file declares;
-// packageSet says the flag was given. Its default is the gauntlet's package,
-// gauntlet/go, which every recorded emission declares.
-var (
-	goPackage  = "gauntlet"
-	packageSet bool
-)
-
 // checkPackage refuses a package name Go cannot declare, and the flag on a
 // target whose backend is not Go, where it would name nothing: a flag that
 // changes nothing and says so is no flag the program can be wrong about.
-func checkPackage(backend string) error {
-	if packageSet && backend != "go" {
+func (o Options) checkPackage(backend string) error {
+	if o.PackageSaid && backend != "go" {
 		return fmt.Errorf("-package names the Go package the emitted file declares, and this target's backend is %s, whose file has none", backend)
 	}
-	if !token.IsIdentifier(goPackage) || goPackage == "_" {
-		return fmt.Errorf("-package %q is not a Go package name: a package clause takes an identifier, not `_` and not a keyword", goPackage)
+	if !token.IsIdentifier(o.Package) || o.Package == "_" {
+		return fmt.Errorf("-package %q is not a Go package name: a package clause takes an identifier, not `_` and not a keyword", o.Package)
 	}
 	return nil
 }

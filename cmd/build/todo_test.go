@@ -37,6 +37,7 @@ func notesOf(name string, src []byte) (out string) {
 // examples/text/todo.oro FINDS THE NOTES IN A SOURCE'S COMMENTS (golib-text-2026-12-22), and none in its strings: the same notes as Go's own scanner of Go gives, on a source made
 // for it and on this repository's.
 func TestTodoFindsTheNotesInComments(t *testing.T) {
+	t.Parallel()
 	exe := builtExample(t, "text/todo.oro")
 	made := "package a // TODO: one\r\nvar s = \"// TODO no\" // TODOS no\n/* FIXME two\n * BUG(x): three */ func f() { x := '/' ; XXX() } // XXX\n//TODO\nvar r = `\n// TODO in raw` /**/\n// TODO_X BUGé\n//TODOé\n"
 	paths := []string{fileOf(t, "made.go", made)}

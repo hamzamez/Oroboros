@@ -113,6 +113,7 @@ export fn main(t ∈ Array(0..9)) (Int) {
 
 // x mod n IS IN [0, n) whatever x is (lang's fact mod_divisor_pos): a table of ten is read at it, and one of nine is not.
 func TestAModIsInItsDivisor(t *testing.T) {
+	t.Parallel()
 	src := func(n, where string) string {
 		return "export fn f(x ∈ Int, n ∈ Int, p ∈ Array(Int)) (Int) where len(p) == " + n + where + " { p[x mod 10] }\n"
 	}
@@ -173,6 +174,7 @@ export fn f(n ∈ 0..9) (Int) { g(n).x }
 
 // A CALL WRITTEN AS AN ARGUMENT HAS ITS DEFINITION'S `ensure` (core/ensured.go): f(g(a)) is let x = g(a) in f(x).
 func TestACallsEnsureIsItsArguments(t *testing.T) {
+	t.Parallel()
 	src := func(v string) string {
 		return `fn holds(t ∈ Array(0..255)) (Int) where ∃ i ∈ 0..len(t) - 1 : t[i] == 0 { len(t) }
 fn made(n ∈ 1..100, v ∈ 0..9) (r ∈ Array(0..255)) ensure ∃ i ∈ 0..len(r) - 1 : r[i] == ` + v + ` {

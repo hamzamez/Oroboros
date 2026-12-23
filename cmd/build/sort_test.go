@@ -15,6 +15,7 @@ import (
 // on these keys, so a sort that was not stable would fail here; the table is
 // the measurement of sort-research §4, 34 of 40 positions apart.
 func TestTheLanguagesSortIsOneAnswer(t *testing.T) {
+	t.Parallel()
 	var keys []int
 	x := 1
 	for k := 0; k < 40; k++ {

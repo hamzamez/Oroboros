@@ -31,7 +31,6 @@ func TestATreesEffectIsNoLessThanItsCodes(t *testing.T) {
 		if err != nil {
 			return nil
 		}
-		emit.ResetImports()
 		libs := []string{filepath.Dir(p), "../lib"}
 		tg, err := emit.LoadTargetLayers("go", layers, libs)
 		if err != nil {

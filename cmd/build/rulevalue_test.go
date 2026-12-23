@@ -48,6 +48,7 @@ export fn main() {
 `
 
 func TestATableByARuleIsAValue(t *testing.T) {
+	planted.Beside(t)
 	if testing.Short() {
 		t.Skip("builds programs on four targets")
 	}

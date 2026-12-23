@@ -23,6 +23,7 @@ var mapClaims = []struct{ what, src, was, is, why string }{
 }
 
 func TestAMapsClaimIsOfItsValues(t *testing.T) {
+	t.Parallel()
 	for _, c := range mapClaims {
 		if n := strings.Count(c.src, c.was); n != 1 {
 			t.Fatalf("%s: %q is there %d times", c.what, c.was, n)
@@ -37,6 +38,7 @@ func TestAMapsClaimIsOfItsValues(t *testing.T) {
 }
 
 func TestAMapsClaimIsOfItsValuesByEachRule(t *testing.T) {
+	planted.Beside(t)
 	if !planted.Due(t) {
 		return
 	}

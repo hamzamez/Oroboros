@@ -18,6 +18,7 @@ import (
 // elements of the same names outside the items (a channel's title and link, which are no item's). A document that is no
 // XML is said after the items before its fault, and the status is 1.
 func TestFeedWritesEachItemsTitleAndLink(t *testing.T) {
+	t.Parallel()
 	dir := t.TempDir()
 	exe := filepath.Join(dir, "feed.exe")
 	if err := run("../../targets", "../../examples/xml/feed.oro", "go", exe, "../../lib", false, false, ""); err != nil {

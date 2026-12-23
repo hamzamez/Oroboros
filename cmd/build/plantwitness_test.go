@@ -71,6 +71,7 @@ func witnessEnv(plant string) []string {
 }
 
 func TestEachFaultFailsItsWitness(t *testing.T) {
+	planted.Beside(t)
 	if os.Getenv("ORO_PLANTS") != "" {
 		t.Skip("a witness's own run")
 	}
@@ -132,6 +133,7 @@ var corpusWitnesses = []struct {
 }
 
 func TestEachFaultChangesItsCorpusWitness(t *testing.T) {
+	planted.Beside(t)
 	if os.Getenv("ORO_PLANTS") != "" {
 		t.Skip("a witness's own run")
 	}

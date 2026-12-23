@@ -13,6 +13,7 @@ import (
 // seeds 655399202 and 705492804). Taken down at the arm's head, the program prints −7·2⁷⁰. THE PLANTED FAULT types every name
 // as its source again, and the program is refused.
 func TestAnArmsNameOfTheDoubleWordIsAWord(t *testing.T) {
+	planted.Beside(t)
 	const src = "use io\nexport fn main() () { loop k = 0 { k > 7 -> (); else -> { n = case { k == 1 -> 0 - 7; k == 4 -> 18446744073709551614; else -> 0 }; " +
 		"ignore(io.print_int(if n > 9 { 0 } else { n * 2^70 })); again(k + 1) } } }\n"
 	for _, tg := range []string{"windows", "go"} {
@@ -42,6 +43,7 @@ func TestAnArmsNameOfTheDoubleWordIsAWord(t *testing.T) {
 // second's a constant, no statement defined it (W2, TestRandomResiduesAnswer's seed 545806102319). A value is taken only where
 // every use is rewritten. THE PLANTED FAULT takes it where a use merely reads digits, and IR_P does not verify.
 func TestAKnownProductKeepsItsOperands(t *testing.T) {
+	planted.Beside(t)
 	const src = "use io\nfn f4(n ∈ 0..4, a ∈ 0..2^64-1) () {\n" +
 		"    s = loop i = 0, s = 4 { i >= n -> s; else -> again(i + 1, ((((a - a) * (s * i)) + ((s * 11021) mod 2^128)) mod 2^130)) }\n" +
 		"    io.print_int((s >> 31) mod 2^28)\n    ()\n}\n" +

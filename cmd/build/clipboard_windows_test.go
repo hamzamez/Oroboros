@@ -40,6 +40,7 @@ __declspec(dllexport) int CloseClipboard(void) {
 `
 
 func TestTheClipboardIsReadBetweenItsLockAndUnlock(t *testing.T) {
+	t.Parallel()
 	dir := t.TempDir()
 	exe := filepath.Join(dir, "paste.exe")
 	if err := run("../../targets", "../../examples/clip/paste.oro", "windows", exe, "../../lib", false, false, ""); err != nil {

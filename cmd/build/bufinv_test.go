@@ -34,6 +34,7 @@ const pmaxInv = "use io\n\nfn pmax(t ∈ Array(Int)) (r ∈ Array(Int))\n    whe
 // old refusal), a store's read an unknown, products not congruent, and the
 // buffer's scope opaque to the claim; each refuses what it proved.
 func TestABuffersInvariantIsItsVersionAtTheHead(t *testing.T) {
+	t.Parallel()
 	if _, err := buildAndRunNoExec(t, squaresInv, "go"); err != nil {
 		t.Errorf("the squares' invariant should be proven: %v", err)
 	}

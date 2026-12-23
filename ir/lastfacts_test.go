@@ -93,6 +93,7 @@ func TestLastFactsAreTheFacts(t *testing.T) {
 
 // EVERY FIELD IS COMPARED, or is one the analysis does not read: a field added to one of these is read in sameBody or sameStmt, or said here.
 func TestLastFactsCompareEveryField(t *testing.T) {
+	t.Parallel()
 	for _, c := range []struct {
 		of       any
 		compared int
@@ -117,6 +118,7 @@ func TestLastFactsCompareEveryField(t *testing.T) {
 
 // A DECISION'S MODES ARE NO CHANGE OF THE FUNCTION: it writes `exact` on each operation it proved, the analysis reads of a mode only whether the operation wraps, and so the pass that asks after it is answered; and an operation made to wrap is a change.
 func TestADecisionsModesAreNoChange(t *testing.T) {
+	planted.Beside(t)
 	asked := func(wrap bool) (given bool) {
 		tg, p, err := compilePath(t, filepath.Join("..", "examples", "table", "dot.oro"), "go", Options{})
 		if err != nil {

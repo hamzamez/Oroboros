@@ -65,6 +65,7 @@ func TestADigitOfALongDivisionIsADigit(t *testing.T) {
 
 // A LIBRARY'S FACTS GO WITH ITS COPY (ir/fit.go, carry): windows divides an integer of any size by a word by a step of its library, and where the word is a loop's variable the program's own facts do not prove it.
 func TestALibrarysFactsGoWithItsCopy(t *testing.T) {
+	planted.Beside(t)
 	const src = "use io\nfn f(n ∈ 0..12, k ∈ 1..9) (Int) { loop i = 0, b = 10^40 { i >= n -> b; else -> again(i + 1, b / k) } }\n" +
 		"export fn main() () { loop q = 0 { q >= 3 -> (); else -> { ignore(io.print_int(f(q, q + 1))); again(q + 1) } } }"
 	if _, err := genWin(t, src); err != nil {
@@ -173,7 +174,7 @@ func TestAFitIsOwedWhereAValueIsRead(t *testing.T) {
 func TestAQuestionIsLeft(t *testing.T) {
 	const cube = "export fn h(x ∈ 0..2^40, y ∈ 0..2^40) (0..2^41) { (x + y) * (x + y) * (x + y) - x * x * x - y * y * y - 3 * x * y * (x + y) + x + y }"
 	// every question, to either decision; and the rule alone, with no round ended by a model: since quicksat-2026-12-15 a model ends this cube's every round, pursued or left
-	asked := func() int { return presburger.ExactN + presburger.QuickN }
+	asked := func() int { return presburger.ExactN.Get() + presburger.QuickN.Get() }
 	ir.PlantModelUnbelieved = true
 	defer func() { ir.PlantModelUnbelieved = false }()
 	t0, n := time.Now(), asked()
@@ -316,6 +317,7 @@ func TestAnIntResultBetweenTheWords(t *testing.T) {
 // A LONGER PROGRAM IS ASKED AS A SHORTER ONE: the fits are asked twenty-four at a time, and a round that proved all it asked is followed by another. Thirty sums, each of its own value and none placed by its
 // interval, are ninety operations; one round left thirty-five of them unasked, and the program refused.
 func TestALongerProgramIsAskedAsAShorterOne(t *testing.T) {
+	planted.Beside(t)
 	if !planted.Due(t) {
 		return
 	}

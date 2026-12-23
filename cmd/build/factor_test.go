@@ -33,12 +33,12 @@ export fn main() {
 `
 	want := "5 6 8 1333333333337 1333333333338 1333333333340"
 	for _, tg := range []string{"windows", "windows32"} {
-		kept := eval.Factored.Kept
+		kept := eval.Factored.Kept.Get()
 		out, err := buildAndRun(t, src, tg, "")
 		if got := strings.Join(strings.Fields(out), " "); err != nil || got != want {
 			t.Fatalf("%s: %q, %v; want %s", tg, got, err, want)
 		}
-		if eval.Factored.Kept == kept {
+		if eval.Factored.Kept.Get() == kept {
 			t.Fatalf("%s: nothing kept, so the hull decided nothing", tg)
 		}
 		eval.PlantShapeOneInstance = true
@@ -54,6 +54,7 @@ export fn main() {
 // specialization lost. The planted fault keeps the caret's definitions called once (examples/native/caret-win.oro), and windows' module
 // grows, 62 to 64 kB (TinyRetroPad's four helpers were the program until it left the repository, 2026-12-21).
 func TestADefinitionCalledOnceIsInlined(t *testing.T) {
+	planted.Beside(t)
 	module := func(plant string) string {
 		out := filepath.Join(t.TempDir(), "p.ll")
 		cmd := exec.Command("go", "run", "-tags", "tree", "./cmd/oro", "gen", "-root=.", "-target=windows", "-o", out, "examples/native/caret-win.oro")

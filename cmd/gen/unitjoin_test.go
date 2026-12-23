@@ -9,6 +9,7 @@ import (
 // A STATEMENT'S CONDITIONAL IS A JOIN (core/unitjoin.go): what follows it is one continuation, so n in a row are n and not
 // 2ⁿ. With the unit's eliminator pushed into each arm, eight were 1,541 lines of Go.
 func TestAStatementsConditionalIsAJoin(t *testing.T) {
+	t.Parallel()
 	src := func(n int) string {
 		var b strings.Builder
 		b.WriteString("use io\nexport fn f(n ∈ 0..1000) (Int) {\n")

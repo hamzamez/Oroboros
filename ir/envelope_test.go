@@ -12,6 +12,7 @@ import (
 // (TestALoopsIntegersGoRound). Left out, the square's own fact settles it. THE PLANTED FAULT writes the envelope whatever its
 // size, and the program is refused.
 func TestAnEnvelopePastTheProceduresIsNoFact(t *testing.T) {
+	planted.Beside(t)
 	const src = "use io\nfn f7(n ∈ 0..12, k ∈ 1..9) (Int) {\n" +
 		"    last = loop i = 0, b1 = k * 10^30, b2 = k * 10^30, b3 = k {\n" +
 		"        i >= n -> b2\n" +

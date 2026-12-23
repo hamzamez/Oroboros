@@ -12,6 +12,7 @@ import (
 // GO WRITES A NETIP VALUE INTO A CELL (targets/go/net/netip.oro; golib-net-2026-12-22): each unmarshaler on what its marshaler wrote, and on what is
 // none, where a text leaves the zero value and bytes leave what was there. The reference is the same calls in Go.
 func TestNetipIsUnmarshaledIntoACell(t *testing.T) {
+	t.Parallel()
 	src := `use go
 use go/fmt
 use go/net/netip

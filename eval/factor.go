@@ -2,6 +2,7 @@ package eval
 
 import (
 	"fmt"
+	"github.com/hamzamez/oroboros/tally"
 	"math/big"
 	"os"
 	"sort"
@@ -40,7 +41,7 @@ type keptDef struct {
 var Factor = os.Getenv("ORO_NOFACTOR") == ""
 
 // Factored counts, for a test, the entries staged again calling kept definitions, those that fell back, and the definitions kept.
-var Factored struct{ Entries, FellBack, Kept int }
+var Factored struct{ Entries, FellBack, Kept tally.N }
 
 // PlantShapeOneInstance stages a kept definition at its first call's facts, not the hull of its calls': a call whose facts are
 // wider then reads a function decided under narrower ones (factor-research §5).
@@ -364,7 +365,7 @@ func (p *Program) keepDefs(ks map[string]keptDef, order []string, sigs []*core.S
 			p.keptMade = map[string]keptDef{}
 		}
 		p.keptMade[key] = k
-		Factored.Kept++
+		Factored.Kept.Inc()
 	}
 	return nil
 }

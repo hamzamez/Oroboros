@@ -12,6 +12,7 @@ import (
 // THE PLANTED FAULT walks the λ against the callback type, the path before: the
 // correct program is refused as "`-` is Int".
 func TestACallbacksClaimIsCheckedAtACallOfSeveralResults(t *testing.T) {
+	t.Parallel()
 	const ok = "use go\nuse go/sort\nuse go/fmt\nexport fn main() {\n" +
 		"    (k, found) = sort.Find(10, fn(i) { if i > 7 { -1 } else { if i < 0 { 1 } else { 7 - i } } })\n" +
 		"    fmt.Println(k, found)\n}\n"

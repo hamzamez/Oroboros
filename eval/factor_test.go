@@ -19,7 +19,7 @@ func factored(t *testing.T, src string) (entries, fellBack int, code string, err
 	if err := os.WriteFile(p, []byte(src), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	before := eval.Factored
+	entries0, fell0 := eval.Factored.Entries.Get(), eval.Factored.FellBack.Get()
 	units, err := compile("windows", p, "", "gen", false)
 	for _, u := range units {
 		code += u.Code
@@ -27,7 +27,7 @@ func factored(t *testing.T, src string) (entries, fellBack int, code string, err
 			code += "\n; callee " + c.Name
 		}
 	}
-	return eval.Factored.Entries - before.Entries, eval.Factored.FellBack - before.FellBack, code, err
+	return eval.Factored.Entries.Get() - entries0, eval.Factored.FellBack.Get() - fell0, code, err
 }
 
 const halves = `use win/print

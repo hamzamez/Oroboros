@@ -12,6 +12,7 @@ import (
 // printer's `gen-main2`, and never `main` and a 2, a longer name being said first; where the refusal names it twice, both.
 // With the printer's names said, as before, it named gen-main2.
 func TestARefusalNamesTheProgramsFunction(t *testing.T) {
+	planted.Beside(t)
 	const src = "export fn main(x ∈ 0..9) (0..99) { x * x }\nexport fn main2(t ∈ Array(0..9), i ∈ 0..9) (0..9) { t[i] }\n"
 	for _, target := range []string{"go", "windows"} {
 		got := genErr(t, src, target)

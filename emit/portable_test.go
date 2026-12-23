@@ -28,6 +28,7 @@ import (
 // same argument types, same result types — and behaviourally by the three tools
 // in `examples/io/`, which produce byte-identical output on three hosts.
 func TestTheUnprefixedModulesShareOneInterface(t *testing.T) {
+	t.Parallel()
 	// a page has no files and no standard output (ADR 0193), so the browser's part of a
 	// module is what it can be, and that part is the same interface
 	targets := []string{"go", "java", "browser"}
@@ -130,6 +131,7 @@ func TestTheUnprefixedModulesShareOneInterface(t *testing.T) {
 // template comes back as `%!r(MISSING)` — silently, as a string that compiles to
 // nothing on any host. The control below is that exact wrong order.
 func TestDestinationHolesAreFilledFirst(t *testing.T) {
+	t.Parallel()
 	form := `try { %r0 = fs.readFileSync(%s); %r1 = null; } ` +
 		`catch (e) { %r0 = null; %r1 = e; }`
 	dests := []string{"src", "err"}
@@ -177,6 +179,7 @@ func TestDestinationHolesAreFilledFirst(t *testing.T) {
 // no inference, and none of Pierce's F<: because after staging nothing is
 // quantified.
 func TestAConcreteTypeGoesWhereAnInterfaceIsWanted(t *testing.T) {
+	t.Parallel()
 	load := func(src string) *Target {
 		t.Helper()
 		dir := t.TempDir()

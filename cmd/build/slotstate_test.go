@@ -84,6 +84,7 @@ export fn main() {
 // A WINDOW'S STATE HOLDS AN OPTION AND A TABLE (ADR 0199), on both triples; a component read is that component's, a table a copy; a
 // definition lent the state is specialized to it and kept.
 func TestAWindowKeepsATable(t *testing.T) {
+	planted.Beside(t)
 	const want = "0 0 6 -1 106 1 302 1 107 1 3 -1"
 	for _, target := range []string{"windows", "windows32"} {
 		exe, err := buildIn(t, slotState, target, nil)

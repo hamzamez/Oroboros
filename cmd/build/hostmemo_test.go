@@ -73,20 +73,20 @@ func TestAProgramBuiltAgainIsReadBack(t *testing.T) {
 	t.Setenv("ORO_CACHE_DIR", t.TempDir())
 	const src = "use io\n\nexport fn main() {\n    io.print_int(41 + 1)\n}\n"
 	for _, target := range []string{"go", "windows"} {
-		h0 := hostStats.Hits
+		h0 := hostStats.Hits.Load()
 		a, errA := buildAndRun(t, src, target, "")
 		b, errB := buildAndRun(t, src, target, "")
 		if errA != nil || errB != nil || a != b || a != "42" && a != "42\n" {
 			t.Errorf("%s: %q, %v and %q, %v; want 42 twice", target, a, errA, b, errB)
 		}
-		if hostStats.Hits != h0+1 {
-			t.Errorf("%s: %d builds read back of the second; want it read back", target, hostStats.Hits-h0)
+		if hostStats.Hits.Load() != h0+1 {
+			t.Errorf("%s: %d builds read back of the second; want it read back", target, hostStats.Hits.Load()-h0)
 		}
-		h1 := hostStats.Hits
+		h1 := hostStats.Hits.Load()
 		if c, err := buildAndRun(t, "use io\n\nexport fn main() {\n    io.print_int(41 + 2)\n}\n", target, ""); err != nil || c != "43" && c != "43\n" {
 			t.Errorf("%s: another program answers %q, %v; want 43", target, c, err)
 		}
-		if hostStats.Hits != h1 {
+		if hostStats.Hits.Load() != h1 {
 			t.Errorf("%s: another program was read back", target)
 		}
 	}

@@ -10,6 +10,7 @@ import (
 // A WIDTH THAT DOUBLES ENDS, AND A BOUND CLAMPED AT THE END IS A STEP (ir/trip.go's deltaFrom and orderedAt; sortends-2026-12-19): the two loops of a merge sort, by widths and by runs, were proven to end in no
 // program. c·x − x = (c − 1)·x, and a value leaving an arm is ordered against the variable by the guards the arm stands under. The refused are loops of the same shapes that go on for ever, each for some argument.
 func TestAWidthThatDoublesEnds(t *testing.T) {
+	planted.Beside(t)
 	ends := func(body string) bool {
 		t.Helper()
 		rep := reportGo(t, "export fn f(n ∈ 0..2^30, d ∈ 0..2^20, m ∈ 0..50) (Int) {\n    "+body+"\n}")

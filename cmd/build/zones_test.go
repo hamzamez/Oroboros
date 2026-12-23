@@ -16,6 +16,7 @@ import (
 // zones (examples/os/zones.oro) WALKS A PLACE'S OFFSETS: files of Go's own time zone database, against Go's Zone asked at every half hour, the instants where its answer changes found
 // without ZoneBounds. A summer over a new year is one piece, where Go ends one. A place of one offset has one line; a file that is no zone and a year that is none each say so.
 func TestZonesWalksAPlacesOffsets(t *testing.T) {
+	t.Parallel()
 	dir := t.TempDir()
 	exe := filepath.Join(dir, "zones.exe")
 	if err := run("../../targets", "../../examples/os/zones.oro", "go", exe, "../../lib", false, false, ""); err != nil {

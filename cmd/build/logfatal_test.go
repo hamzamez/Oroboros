@@ -12,6 +12,7 @@ import (
 // process, which Go's runtime ends with status 2, and the line each logs is on standard error. The argument is dynamic, the
 // program's own name tested, so the paths are the run's.
 func TestLogsFatalAndPanicNeverReturn(t *testing.T) {
+	t.Parallel()
 	prog := func(k, guard string) string {
 		return `use go/log
 use go/log/Logger

@@ -34,6 +34,7 @@ func cryptoRun(t *testing.T, exe string, in []byte, args ...string) (int, []byte
 // seals it opens; two sealings of one file differ, their nonces drawn; a byte changed, another key and another format's data are each
 // refused with nothing written.
 func TestSealKeepsAFileSecretAndWhole(t *testing.T) {
+	t.Parallel()
 	if _, err := exec.LookPath("go"); err != nil {
 		t.Skip("go is not on the path")
 	}
@@ -102,6 +103,7 @@ func TestSealKeepsAFileSecretAndWhole(t *testing.T) {
 // examples/crypto/oldenc.oro UNDOES EACH OLD CIPHER (targets/go/crypto/cipher.oro, des.oro, rc4.oro): what Go's packages encipher under each it answers, at
 // lengths about a block's; a wrong padding, half a block, and a key or iv of a length no cipher takes are refused in Go's words.
 func TestOldencUndoesEachOldCipher(t *testing.T) {
+	t.Parallel()
 	if _, err := exec.LookPath("go"); err != nil {
 		t.Skip("go is not on the path")
 	}

@@ -13,6 +13,7 @@ import (
 // go.text, and a read of os.Args' table given to utf8_encode (the book's finding 337), had each reached the IR's verifier, W5. With a
 // host's value exempt whatever its type, and with a read of a host's table taken for no value the host made, each reaches it again.
 func TestAVerifiersFailureIsTheCompilers(t *testing.T) {
+	planted.Beside(t)
 	cases := []struct{ what, src, says string }{
 		{"a host's []byte given for a bytestring", "use go\nuse go/bytes\nuse go/fmt\n\nexport fn main() { ignore(fmt.Println(go.text(bytes.ToUpper(array { 104, 105 })))) }\n",
 			"in argument 1 of go.text: `go/bytes`.ToUpper(`…`) is the host's Array(0..255), but go.bytestring is required here"},

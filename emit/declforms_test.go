@@ -25,6 +25,7 @@ func loadOne(t *testing.T, body string) (*Target, error) {
 }
 
 func TestASigSeparatesItsTwoKindsOfClaim(t *testing.T) {
+	t.Parallel()
 	// Every clause in its place, and arity zero as (). (Today's notation's
 	// misplaced clauses have no spelling in J's grammar: the header holds the
 	// claims and the host body the host's.)
@@ -55,6 +56,7 @@ fn null() (ptr) pure { host expr "0" }`)
 // callback claim's `repr Q c(…)` with no convention is its C signature at C's
 // default, Q's kind saying signature where the convention's presence did.
 func TestTwoWordsAreWithdrawn(t *testing.T) {
+	t.Parallel()
 	for _, c := range []struct{ src, says string }{
 		{`fn V(a ∈ 0..2^32-1) (0..2^32-1) { host stmt call V cdecl }`, "write `call F(…)`"},
 		{mod("set Q = fn(x ∈ 0..2^32-1) (r ∈ 0..2^32-1)\nrepr Q c(x) cdecl"), "write `repr Q c(…)`"},
@@ -76,6 +78,7 @@ func TestTwoWordsAreWithdrawn(t *testing.T) {
 // A CONSTANT IS THE SIG IT MEANS: E(const) = sig, checked as structural equality
 // of the loaded declarations, at the top level and inside a module.
 func TestAConstIsTheSigItMeans(t *testing.T) {
+	t.Parallel()
 	for _, wrap := range []func(string) string{
 		func(d string) string { return d },
 		mod,
@@ -110,6 +113,7 @@ func TestAConstIsTheSigItMeans(t *testing.T) {
 }
 
 func TestReprAndAxiomAreRefusedOffTheirShapes(t *testing.T) {
+	t.Parallel()
 	refused := map[string]string{
 		`repr big medium`:                    "(repr big host) or (repr big limbs)",
 		`repr 5..1 host "x"`:                 "is empty",
@@ -147,6 +151,7 @@ set Map(K, V) = host "M<${K},${V}>"`)
 // every form but `prim` and ended a file's walk on the first error, in silence,
 // so a native fast path could vanish from a build with no diagnostic.
 func TestABrokenProvidesIsRefusedNotDropped(t *testing.T) {
+	t.Parallel()
 	root := t.TempDir()
 	targets, lib := filepath.Join(root, "targets"), filepath.Join(root, "lib")
 	writeTarget(t, filepath.Join(targets, "x"), "a", `backend go`)
@@ -172,6 +177,7 @@ func TestABrokenProvidesIsRefusedNotDropped(t *testing.T) {
 // program say `os` did not exist (hoststring-2026-09-24). A library file that
 // says nothing about `provides` is still the module loader's to read.
 func TestAProvidesThatDoesNotParseIsRefusedNamingTheFile(t *testing.T) {
+	t.Parallel()
 	root := t.TempDir()
 	targets, lib := filepath.Join(root, "targets"), filepath.Join(root, "lib")
 	writeTarget(t, filepath.Join(targets, "x"), "a", `backend go`)
@@ -196,6 +202,7 @@ func TestAProvidesThatDoesNotParseIsRefusedNamingTheFile(t *testing.T) {
 // two packages share is two types, measured as 3 of Go's 1,270 exported type
 // names (declaration-surface.md §4.2).
 func TestATypeIsAMemberOfItsModule(t *testing.T) {
+	t.Parallel()
 	tg, err := loadOne(t, "set Int = host \"int\"\nmodule go/io {\n    set Writer = host \"io.Writer\"\n}\nmodule go/text-template {\n    set Template = host \"template.Template\"\n}\nmodule go/html-template {\n    set Template = host \"template.Template\"\n}\nmodule go/encoding/hex {\n    fn NewEncoder(w ∈ `go/io`.Writer) (`go/io`.Writer) { host expr \"hex.NewEncoder(${w})\" }\n}")
 	if err != nil {
 		t.Fatal(err)
@@ -222,6 +229,7 @@ func TestATypeIsAMemberOfItsModule(t *testing.T) {
 // A TYPE CONSTRUCTOR IS THE TARGET'S, not a module's: `array` and `map` are
 // `lang`'s own and every typed target realizes each exactly once (§5.6).
 func TestATypeConstructorIsNotAModuleMember(t *testing.T) {
+	t.Parallel()
 	_, err := loadOne(t, `module go/io {
     set Array(A) = host "[]${A}"
 }`)
@@ -236,6 +244,7 @@ func TestATypeConstructorIsNotAModuleMember(t *testing.T) {
 // value from one to the other. The pool maps a name to the host's spelling, and
 // for an opaque host type that spelling IS the type.
 func TestOneHostTypeMayHaveTwoKeys(t *testing.T) {
+	t.Parallel()
 	tg, err := loadOne(t, `set ptr_os_File = host "*os.File"
 set io_Writer = host "io.Writer"
 axiom ptr_os_File ⊆ io_Writer
@@ -270,6 +279,7 @@ module go/io {
 // An interface had no way to carry a method, which is the wall encoding/hex
 // recorded: a value of `io.WriteCloser` could be written to and never closed.
 func TestAnAxiomGivesACompanionsNames(t *testing.T) {
+	planted.Beside(t)
 	src := "set error = host \"error\"\nset Int = host \"int\"\nmodule go/io {\n    set Writer = host \"io.Writer\"\n    set Closer = host \"io.Closer\"\n    set WriteCloser = host \"io.WriteCloser\"\n    set File = host \"*os.File\"\n    axiom WriteCloser ⊆ Writer ∩ Closer\n    axiom File ⊆ WriteCloser\n}\nmodule go/io/Writer {\n    fn Write(self ∈ `go/io`.Writer, p ∈ Int) (Int) { host expr \"${self}.Write(${p})\" }\n}\nmodule go/io/Closer {\n    fn Close(self ∈ `go/io`.Closer) (error) { host expr \"${self}.Close()\" }\n}"
 	tg, err := loadOne(t, src)
 	if err != nil {
@@ -309,6 +319,7 @@ func TestAnAxiomGivesACompanionsNames(t *testing.T) {
 // and a generated implementation, which cannot know the host writes, takes an
 // array. The element must still agree.
 func TestAViewMeetsABufferWithATableOfItsElement(t *testing.T) {
+	t.Parallel()
 	decls := func(implArg string) string {
 		return "set error = host \"error\"\n" +
 			"module go/io {\n    set Reader = host \"io.Reader\"\n    set R = host \"*R\"\n    axiom R ⊆ `go/io`.Reader\n}\n" +
@@ -332,6 +343,7 @@ func TestAViewMeetsABufferWithATableOfItsElement(t *testing.T) {
 // way. That is what makes it a spelling rather than a feature: nothing
 // downstream can tell which was written.
 func TestAConstantsNameIsARangeEndpoint(t *testing.T) {
+	t.Parallel()
 	const c = `Max ∈ set { 1114111 } = host "u.Max" import "u"`
 	named, err := loadOne(t, mod(c+"\n"+`fn f(r ∈ Int) (0..Max) pure { host expr "u.F(${r})" import "u" }`))
 	if err != nil {
@@ -358,6 +370,7 @@ func TestAConstantsNameIsARangeEndpoint(t *testing.T) {
 // splitting a file between a constant and its use must change nothing
 // (loader-2026-09-15, TestSplittingAFileChangesNothing).
 func TestAConstantEndpointResolvesAcrossFilesAndLayers(t *testing.T) {
+	t.Parallel()
 	sig := `fn f(r ∈ Int) (0..Max) pure { host expr "u.F(${r})" import "u" }`
 	cst := `Max ∈ set { 7 } = host "u.Max" import "u"`
 	one, err := loadOne(t, mod(cst+"\n"+sig))
@@ -396,6 +409,7 @@ func TestAConstantEndpointResolvesAcrossFilesAndLayers(t *testing.T) {
 // `+inf`/`-inf` stay endpoints of the grammar rather than becoming names to look
 // up, which the control at the end checks.
 func TestAnEndpointThatIsNotAConstantIsRefused(t *testing.T) {
+	t.Parallel()
 	refused := map[string]string{
 		`fn f(r ∈ Int) (0..Max) pure { host expr "F(${r})" }`: "is not declared in this target",
 		`Max ∈ set { 7 } = host "u.Max"
@@ -431,6 +445,7 @@ fn f(r ∈ Int) (0..Max) pure { host expr "F(${r})" }`: "not pure",
 // written with what it stands for, and no backend, analysis or generator learns
 // that aliases exist.
 func TestAManifestTypeIsWhatItMeans(t *testing.T) {
+	t.Parallel()
 	sig := func(ty string) string {
 		return "fn f(x ∈ " + ty + ", p ∈ Array(" + ty + ")) (" + ty + ") pure { host expr \"F(${x},${p})\" }"
 	}
@@ -466,6 +481,7 @@ func TestAManifestTypeIsWhatItMeans(t *testing.T) {
 // read from the declaration itself, and a host spelling belongs in `(host …)` —
 // which is what makes "no host clause" mean "no claim about any host".
 func TestAManifestTypeIsRefusedOffItsRules(t *testing.T) {
+	t.Parallel()
 	refused := map[string]string{
 		`set a = Array(b)
 set b = Array(a)`: "defined in terms of itself",
@@ -492,6 +508,7 @@ set t = 0..1`: "a type has one definition",
 // else, and nothing in the reducer changes: a name in `D_T` is more entries in
 // the definition environment and δ unfolds it exactly as it unfolds a library's.
 func TestATargetMayDefineAndNotOnlyRealize(t *testing.T) {
+	t.Parallel()
 	tg, err := loadOne(t, `module m {
     use n as q
     fn f(a) { q.g(a) }
@@ -522,6 +539,7 @@ func TestATargetMayDefineAndNotOnlyRealize(t *testing.T) {
 // AND IT COMPOSES PER NAME LIKE EVERYTHING ELSE: a repeat within a layer is a
 // mistake, and between layers the nearer one wins.
 func TestATargetsDefinitionsGlueAndOverride(t *testing.T) {
+	t.Parallel()
 	a, b := t.TempDir(), t.TempDir()
 	writeTarget(t, filepath.Join(a, "x"), "a", mod("f = 1"))
 	writeTarget(t, filepath.Join(b, "x"), "a", mod("f = 2\ng = 3"))
@@ -554,6 +572,7 @@ func TestATargetsDefinitionsGlueAndOverride(t *testing.T) {
 // the nested spelling and the flat one must load to the SAME target, not to
 // targets that behave alike.
 func TestANestedModuleIsItsParentsPathAndItsOwn(t *testing.T) {
+	t.Parallel()
 	nested := "set Int = host \"int\"\nmodule go/io {\n    set Writer = host \"io.Writer\"\n}\nmodule go/encoding/hex {\n    set InvalidByteError = host \"hex.InvalidByteError\"\n    fn EncodeToString(src ∈ Array(Int)) (String) pure { host expr \"hex.EncodeToString(${src})\" }\n    module InvalidByteError {\n        fn Error(self ∈ `go/encoding/hex`.InvalidByteError) (String) pure {\n            host expr \"${self}.Error()\"\n        }\n    }\n    module Dumper {\n        fn Close(self ∈ `go/io`.Writer) (Int) { host expr \"${self}.Close()\" }\n    }\n}"
 	flat := "set Int = host \"int\"\nmodule go/io {\n    set Writer = host \"io.Writer\"\n}\nmodule go/encoding/hex {\n    set InvalidByteError = host \"hex.InvalidByteError\"\n    fn EncodeToString(src ∈ Array(Int)) (String) pure { host expr \"hex.EncodeToString(${src})\" }\n}\nmodule go/encoding/hex/InvalidByteError {\n    fn Error(self ∈ `go/encoding/hex`.InvalidByteError) (String) pure {\n        host expr \"${self}.Error()\"\n    }\n}\nmodule go/encoding/hex/Dumper {\n    fn Close(self ∈ `go/io`.Writer) (Int) { host expr \"${self}.Close()\" }\n}"
 	a, err := loadOne(t, nested)
@@ -576,6 +595,7 @@ func TestANestedModuleIsItsParentsPathAndItsOwn(t *testing.T) {
 // DEPTH IS UNBOUNDED, because concatenation is associative: nesting three deep
 // is the same word as writing the three segments out.
 func TestNestingIsAssociative(t *testing.T) {
+	t.Parallel()
 	deep, err := loadOne(t, `set Int = host "int"
 module go {
     module encoding {
@@ -610,6 +630,7 @@ module go {
 // module's path is segments joined by `/`, so the grammar refuses it, and the
 // loader's own refusal ("empty segment") remains for a raw form.
 func TestANestedModuleRefusesAnEmptySegment(t *testing.T) {
+	t.Parallel()
 	for _, child := range []string{"/InvalidByteError", "InvalidByteError/"} {
 		_, err := loadOne(t, "set Int = host \"int\"\nmodule go/encoding/hex {\n    module "+child+" {\n"+
 			"        fn Error(n ∈ Int) (Int) pure { host expr \"${n}\" }\n    }\n}")
@@ -637,6 +658,7 @@ func names(prims Overlay[Prim]) []string {
 // whole, every fragment read twice, and every name it provides "declared twice"
 // (lib/result.oro compiled alone, jmsg-2026-10-20 §5).
 func TestALibraryFileReachedByTwoRootsIsReadOnce(t *testing.T) {
+	t.Parallel()
 	root := t.TempDir()
 	targets, lib := filepath.Join(root, "targets"), filepath.Join(root, "lib")
 	writeTarget(t, filepath.Join(targets, "x"), "a", `backend go`)

@@ -48,6 +48,7 @@ func TestARefusalSaysItsLine(t *testing.T) {
 // A LINE NAMES ITS MODULE where that is not the refusal's own: staging inlines `m.second` into main, so the line refused is m's,
 // and the number alone read as main's. Planted: the lines left unmarked, and the message is the ambiguous one.
 func TestAnInlinedRefusalNamesItsModule(t *testing.T) {
+	planted.Beside(t)
 	src := map[string]string{
 		"p.oro": "use io\nuse m\n\nexport fn main() {\n    io.print_int(m.second(array { 7 }))\n}\n",
 		"m.oro": "\n\n\n\n\n\n\npub fn second(t) { t[1] }\n",
@@ -77,6 +78,7 @@ func TestAnInlinedRefusalNamesItsModule(t *testing.T) {
 // asked once the body is over, at the line of what the body answers. Each program is wrong on one line, and a true one beside it is
 // taken. Planted: the statement's line unsaid, and the result's asked at the call's line or at none.
 func TestARefusedClaimSaysItsLine(t *testing.T) {
+	planted.Beside(t)
 	cases := []struct{ name, src, want string }{
 		{"an index", "export fn f(t ∈ Array(0..9), k ∈ 0..100) (Int) {\n    x = k + 1\n    t[x]\n}\n", "f, line 3: t[k + 1] is an indexing"},
 		{"a call's where", "fn sq(n ∈ Int) (Int) where n > 3 { n + n }\n\nexport fn f(k ∈ 0..100) (Int) {\n    b = k + 1\n    sq(b)\n}\n", "f, line 5: sq requires k + 1 > 3"},
@@ -126,6 +128,7 @@ func TestARefusedClaimSaysItsLine(t *testing.T) {
 // its right side is read, and one refused half way was left behind, with no parameters, so the second claim to name `even` was told
 // *even is a function of 0, given 1*. Planted: the half read equation kept.
 func TestARefusedFunctionOfTheLogicSaysWhyAgain(t *testing.T) {
+	planted.Beside(t)
 	const src = "fn even(n ∈ Nat) (Bool) { if n == 0 { true } else { !even(n - 1) } }\nfn two(n ∈ Nat) () ensure even(2 * n) == true { if n > 0 { two(n - 1) } }\nexport fn main() { two(3) }\n"
 	says := func() string {
 		_, err := surfaceGen(t, "go", map[string]string{"p.oro": src})

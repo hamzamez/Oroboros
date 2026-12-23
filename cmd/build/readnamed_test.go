@@ -7,6 +7,7 @@ import (
 // A READ NAMED BEFORE A STORE IS ITS COMPONENTS (the book's finding 175). What is read is a product, a map's
 // option or a tuple of a buffer, so the name is λk. k ē, η's, and the read stays where it is written.
 func TestAReadNamedBeforeAStore(t *testing.T) {
+	t.Parallel()
 	const option = `use io
 export fn main() {
     var m := map(4)

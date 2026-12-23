@@ -18,6 +18,7 @@ import (
 // every program a second time to compare it with the baseline while the compiler was rewritten; the emission step compares
 // them, and the gate's list of differences was empty.
 func TestGate(t *testing.T) {
+	t.Parallel()
 	index, target := os.Getenv("ORO_CLAIMS"), os.Getenv("ORO_GATE")
 	if index == "" || target == "" {
 		t.Skip("ORO_CLAIMS and ORO_GATE")
@@ -37,7 +38,6 @@ func TestGate(t *testing.T) {
 		if tg, ok := targets[key]; ok {
 			return tg
 		}
-		emit.ResetImports()
 		tg, err := emit.LoadTargetLayers(target, layers, []string{"../" + filepath.Dir(src), "../lib"})
 		if err != nil {
 			t.Fatalf("%s: %v", src, err)

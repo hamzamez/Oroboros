@@ -10,6 +10,7 @@ import (
 )
 
 func TestLoadTargets(t *testing.T) {
+	t.Parallel()
 	for _, name := range []string{"go", "js", "java", "blas"} {
 		tg, err := LoadTarget("../targets/" + name + ".oro")
 		if err != nil {
@@ -30,6 +31,7 @@ func TestLoadTargets(t *testing.T) {
 // and in no Go source — if this fails, primitives have leaked back into the
 // compiler. Go's declaration carries its import; the others need none.
 func TestHostFunctionIsDeclaredNotCompiledIn(t *testing.T) {
+	t.Parallel()
 	for _, c := range []struct{ dir, name, imp string }{
 		{"go", "go/strings.Fields", "strings"},
 		{"js", "js/Math.sqrt", ""},
@@ -56,6 +58,7 @@ func TestHostFunctionIsDeclaredNotCompiledIn(t *testing.T) {
 // A target may be a DIRECTORY of files, merged — docs/spec/target-native.md.
 // targets/go/ is three files: the header, Go's builtins, and the whole of fmt.
 func TestTargetDirectoryMerges(t *testing.T) {
+	t.Parallel()
 	tg, err := LoadTarget("../targets/go")
 	if err != nil {
 		t.Fatal(err)
@@ -83,6 +86,7 @@ func TestTargetDirectoryMerges(t *testing.T) {
 // All three native targets are directories with the SAME structural set of
 // three — let, if, loop — and each declares its host's own names.
 func TestNativeTargetsAreThreeStructural(t *testing.T) {
+	t.Parallel()
 	for _, c := range []struct {
 		dir   string
 		names []string
@@ -125,6 +129,7 @@ func TestNativeTargetsAreThreeStructural(t *testing.T) {
 // unavailable — a construct in the core that a target can decline, which is a
 // library with a portability claim rather than part of the language.
 func TestEveryTargetHasTheLanguagesConstructs(t *testing.T) {
+	t.Parallel()
 	for _, name := range []string{"go", "js", "java", "windows", "blas.oro",
 		"tutorial.oro", "tutorial-native.oro", "tutorial-sloppy.oro"} {
 		tg, err := LoadTarget("../targets/" + name)
@@ -147,6 +152,7 @@ func TestEveryTargetHasTheLanguagesConstructs(t *testing.T) {
 // And declaring one is an error, not a redundancy. A target author who writes
 // the line has misunderstood where the boundary is, and the message says so.
 func TestDeclaringALanguageConstructIsAnError(t *testing.T) {
+	t.Parallel()
 	for _, line := range []string{
 		"fn let(x ∈ Int) (Int) pure { host expr \"${x}\" }",
 		"fn `loop`(x ∈ Int) (Int) pure { host expr \"${x}\" }",
@@ -173,6 +179,7 @@ func TestDeclaringALanguageConstructIsAnError(t *testing.T) {
 // -128..127, and `short` is selected because it is next, not because anything
 // knows what a JVM is.
 func TestRangeSelectsRepresentation(t *testing.T) {
+	t.Parallel()
 	for _, c := range []struct{ target, ty, want string }{
 		{"go", "array int 0 255", "[]byte"},
 		{"go", "array int -128 127", "[]int8"},
@@ -198,6 +205,7 @@ func TestRangeSelectsRepresentation(t *testing.T) {
 // reading a byte array is an integer, or a counter over one would overflow at
 // 255 while the language says integers do not overflow.
 func TestRangeDoesNotNarrowAValue(t *testing.T) {
+	t.Parallel()
 	w := core.Word{Lo: -1 << 63, Hi: 1<<63 - 1}
 	if got := w.ValueType("int 0 255"); got != "int" {
 		t.Errorf("ValueType(range) = %q, want int", got)

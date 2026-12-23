@@ -11,6 +11,7 @@ import (
 // as the double word's theory's does, says main both times (programnames-2026-12-21). With its head alone renamed, as before,
 // the second stayed oro-main.
 func TestARenamedRefusalSaysTheProgramsNameThroughout(t *testing.T) {
+	planted.Beside(t)
 	in := errors.New("oro-main: the double word's theory is not proven where it is inlined: oro-main: 4 of 21 integer operation(s)")
 	const want = "main: the double word's theory is not proven where it is inlined: main: 4 of 21 integer operation(s)"
 	if got := renamed(in, "oro-main", "main").Error(); got != want {

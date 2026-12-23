@@ -1,6 +1,7 @@
 package ir
 
 import (
+	"github.com/hamzamez/oroboros/tally"
 	"strings"
 )
 
@@ -136,7 +137,7 @@ func sizeChangeTerminates(edges []scGraph, floored func(int) bool) bool {
 		g := work[len(work)-1]
 		work = work[:len(work)-1]
 		for _, e := range edges {
-			ClosureMade++
+			ClosureMade.Inc()
 			if !add(composeSC(g, e)) {
 				return false
 			}
@@ -154,7 +155,7 @@ func sizeChangeTerminates(edges []scGraph, floored func(int) bool) bool {
 
 // ClosureMade counts the compositions made, for a test; PlantClosureWhole makes the closure before it is asked, as before (TestAClosureIsAskedAsItIsMade).
 var (
-	ClosureMade       int
+	ClosureMade       tally.N
 	PlantClosureWhole bool
 )
 

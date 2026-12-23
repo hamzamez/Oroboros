@@ -89,6 +89,7 @@ func TestAWindowProcedureReadsWhatItIsLent(t *testing.T) {
 // so a program's own, whose lParam a procedure would believe, is refused. The claim is on three fields of a struct passed
 // by address, and the promise on three read back.
 func TestAMessageIsDispatchedWhereItCameFrom(t *testing.T) {
+	t.Parallel()
 	b, err := os.ReadFile("../../examples/native/wndproc-win.oro")
 	if err != nil {
 		t.Fatal(err)
@@ -115,6 +116,7 @@ func TestAMessageIsDispatchedWhereItCameFrom(t *testing.T) {
 // A MESSAGE SENT IS THE PROGRAM'S OWN, OR A MEMBER (ADR 0200, 0141): SendMessageA and PostMessageA take WM_APP's range, whose
 // integers are integers to every window, and any other number is refused where it is written.
 func TestAMessageSentIsTheProgramsOwnOrAMember(t *testing.T) {
+	t.Parallel()
 	const head = "use win/print\nuse windows/winuser\nuse windows/windef\nexport fn main() {\n" +
 		"    case winuser.CreateWindowExA(0, \"STATIC\", \"x\", 2^31, 0, 0, 30, 20, 'none, 'none, 'none, 'none) {\n" +
 		"        'some(h) -> { ignore("

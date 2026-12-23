@@ -329,9 +329,9 @@ func TestAStoredTheoremIsItsTexts(t *testing.T) {
 	}
 	ask := func() (first, again, edited error) {
 		first = logicGen(t, src("r == n"))
-		h := ir.CacheStats.Hits
+		h := ir.CacheStats.Hits.Get()
 		again = logicGen(t, src("r == n"))
-		if ir.CacheStats.Hits == h && again == nil {
+		if ir.CacheStats.Hits.Get() == h && again == nil {
 			t.Error("the second compile proved it again")
 		}
 		return first, again, logicGen(t, src("r == n + 1"))

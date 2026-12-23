@@ -11,6 +11,7 @@ import (
 // two claims are decided at the call (a style the program sets DS_SETFONT in, and DLGTEMPLATEEX's mark), and the raw
 // DialogBoxIndirectParamA is the target's own: a program naming it is refused. On both triples.
 func TestADialogIsAValue(t *testing.T) {
+	t.Parallel()
 	const head = "use win/print\nuse windows/dialog\n"
 	gotoForm := `dialog.modal("Go To", 160, 50, array { dialog.number(1000, 8, 8, 144, 12), dialog.default(1, "OK", 55, 30, 50, 14) })`
 	printAll := `

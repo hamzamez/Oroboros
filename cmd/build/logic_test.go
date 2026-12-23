@@ -122,6 +122,7 @@ func TestAClaimWithQuantifiersIsDecided(t *testing.T) {
 // And what must be refused: an unsorted table at least's call; a maximum whose
 // step keeps the smaller; each of the procedure's faults on a program.
 func TestATablesPropertyIsDecided(t *testing.T) {
+	t.Parallel()
 	read := func(f string) string {
 		src, err := os.ReadFile("../../examples/logic/" + f + ".oro")
 		if err != nil {

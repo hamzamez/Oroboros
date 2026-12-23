@@ -46,6 +46,7 @@ func namesUnder(tg *Target, mod string) []string {
 
 // TestNamesByModuleIsNamesUnder: the one pass gives what the scan of each module gave, on every module of every target.
 func TestNamesByModuleIsNamesUnder(t *testing.T) {
+	t.Parallel()
 	asked := 0
 	for _, name := range []string{"go", "browser", "java", "windows"} {
 		tg, err := LoadTargetLayers(name, []string{"../targets"}, []string{"../lib"})

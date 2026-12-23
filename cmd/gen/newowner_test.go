@@ -13,6 +13,7 @@ import (
 // given to leaves its facts; an argument given back, `ensure x' ↦ _`, is no other's for that. One a call may keep is anyone's, and one a call may write has no fact after it.
 // Planted: PlantPureNewAnyones and PlantGivenBackIsKept each refuse the program that is right.
 func TestAPureCallsNewObjectIsItsCallers(t *testing.T) {
+	planted.Beside(t)
 	const reg = `provides go reg {
     pub set L = host "*list.List"
     pub fn mk(n ∈ 0..9) (r ∈ L) pure ensure r ↦ _ && size(r) == n { host expr "func(n int) *list.List { l := list.New(); for range n { l.PushBack(n) }; return l }(${n})" import "container/list" }
@@ -58,6 +59,7 @@ func TestAPureCallsNewObjectIsItsCallers(t *testing.T) {
 // A CRASH ENDS NO WINDOW: 0 is initial (ADR 0090), so nothing follows a call into ∅, and a table of the host's read after an `abandon` in the text is read where the crash was not taken. A call that returns ends it.
 // Planted: PlantCrashEndsAWindow refuses the program that is right.
 func TestACrashEndsNoWindow(t *testing.T) {
+	planted.Beside(t)
 	const reg = `provides go reg {
     pub set L = host "*bytes.Buffer"
     pub fn made() (r ∈ L) { host expr "bytes.NewBufferString(\"ab\")" import "bytes" }
@@ -89,6 +91,7 @@ func TestACrashEndsNoWindow(t *testing.T) {
 // of it leaves the element's window; round a loop too, where the table is one of several. One given the object ends it, and so does any where the table came from elsewhere.
 // Planted: PlantElementUnowned refuses the program that is right.
 func TestAnElementIsItsTablesOwners(t *testing.T) {
+	planted.Beside(t)
 	const reg = `provides go reg {
     pub set T = host "*reg.T"
     pub fn made(n ∈ Int) (r ∈ T) ensure r ↦ _ { host expr "reg.Made(${n})" import "reg" }
@@ -159,6 +162,7 @@ export fn f(b ∈ Bool) (Int) {
 // as one: true at any time. Of a list made with 2 elements and written to, `size(a) == 2` was proven, and the program printed 3. It is a promise of the list as it was made, met until a call may write it. A string's law stands.
 // Planted: PlantLawOfWhatChanges proves the false claim again.
 func TestALawIsOfWhatNeverChanges(t *testing.T) {
+	planted.Beside(t)
 	const reg = `provides go reg {
     pub set L = host "*list.List"
     pub fn mk(n ∈ 0..9) (r ∈ L) pure ensure reg.size(r) == n { host expr "func(n int) *list.List { l := list.New(); for range n { l.PushBack(n) }; return l }(${n})" import "container/list" }

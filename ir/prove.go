@@ -2,6 +2,7 @@ package ir
 
 import (
 	"fmt"
+	"github.com/hamzamez/oroboros/tally"
 	"math/big"
 	"slices"
 	"sort"
@@ -2927,7 +2928,7 @@ func (x *prover) refute(way []step, neg *presburger.Formula, upto int) int {
 		n    int
 	}{{false, 1}, {false, 4}, {true, 2}, {true, 12}}[:upto] {
 		if try.hard {
-			HardTries++
+			HardTries.Inc()
 		}
 		q := x.query(way, try.hard)
 		q.last, q.ofAll = k == 3, len(x.named(neg)) > 0
@@ -2957,7 +2958,7 @@ func (x *prover) refute(way []step, neg *presburger.Formula, upto int) int {
 		again := k == 3 && !PlantAskedTwice && presburger.SameSet(asked, hyps)
 		asked = hyps
 		if again {
-			SameAsked++
+			SameAsked.Inc()
 		}
 		if many && !again && (x.ctx.Within(hyps, QuickChoices) == presburger.Unsat || x.ctx.Lazily(hyps, x.final) == presburger.Unsat) {
 			return k/2 + 1
@@ -2969,7 +2970,7 @@ func (x *prover) refute(way []step, neg *presburger.Formula, upto int) int {
 		// A MODEL OF EVERY HYPOTHESIS IS ONE OF EACH SUBSET (quicksat-2026-12-15): what follows asks the Omega test of these or of fewer, and each
 		// would find one. A false claim's every round asked it, where the products' envelopes made it the cost of the refusal. PlantModelUnbelieved.
 		if quick == presburger.Sat && !PlantModelUnbelieved {
-			ModelsBelieved++
+			ModelsBelieved.Inc()
 			continue
 		}
 		if quick == presburger.Unsat {
@@ -3013,7 +3014,7 @@ func (x *prover) refute(way []step, neg *presburger.Formula, upto int) int {
 }
 
 // SameAsked counts the attempts that were of the facts of the one before, and HardTries those that gather all that a claim reaches, for a test.
-var SameAsked, HardTries int
+var SameAsked, HardTries tally.N
 
 // PlantAskedTwice asks the last attempt whatever the one before was of, as before (TestAProofAsksWhereItIsKnown).
 var PlantAskedTwice bool
@@ -3025,7 +3026,7 @@ func quickOrExact(c *presburger.Context, hyps []*presburger.Formula) bool {
 		return true
 	case presburger.Sat:
 		if !PlantModelUnbelieved {
-			ModelsBelieved++
+			ModelsBelieved.Inc()
 			return false
 		}
 	}
@@ -3039,7 +3040,7 @@ var PlantRowLengthsApart bool
 var PlantModelUnbelieved bool
 
 // ModelsBelieved counts the rounds a model ended, for TestAModelEndsTheRound.
-var ModelsBelieved int
+var ModelsBelieved tally.N
 
 // QuickChoices is how many choices the search over every fact makes before facts are chosen.
 var QuickChoices = 60
@@ -3144,7 +3145,7 @@ func proves(tg *emit.Target, f *Func, s *Stmt) bool {
 var PlantEveryClaimAsked bool
 
 // ClaimsAsked counts the claims proven or left open, for TestARefusalAsksOneClaim.
-var ClaimsAsked int
+var ClaimsAsked tally.N
 
 // proveOf is Prove of the claim of only, or of every one.
 func proveOf(tg *emit.Target, f *Func, only *Stmt) (*ProveStats, []*Stmt) {
@@ -3173,7 +3174,7 @@ func proveWith(tg *emit.Target, f *Func, only *Stmt, asked bool) (*ProveStats, [
 			if s.Op != ORequire || s.Claim == nil || s.Claim.Assumed || only != nil && s != only {
 				continue
 			}
-			ClaimsAsked++
+			ClaimsAsked.Inc()
 			x.Stats.Claims++
 			x.claimAt[s] = step{r, i}
 			switch x.prove(r, i, s.Claim.P, s.Args) {
@@ -3196,7 +3197,7 @@ func proveWith(tg *emit.Target, f *Func, only *Stmt, asked bool) (*ProveStats, [
 		}
 	}
 	if len(sought) > 0 {
-		Searches++
+		Searches.Inc()
 		if !fits(func() { x.frames(sought) }) { // what the loops leave as it was, which the invariants are sought with
 			x.quick = false
 		}
@@ -3377,7 +3378,7 @@ var PlantExitsUnasked bool
 // `ensure n < 0` of every n, a read past a table's end compiled. So what is not run ends and does nothing, or is refused. PlantEndlessInClaim, PlantEndlessInLemma,
 // PlantStopInLemma.
 // Searches counts the searches for invariants, for a test.
-var Searches int
+var Searches tally.N
 
 // PlantEveryQuestionSought searches invariants for every question, as before: a library's step asked of two words is then searched for one, and the integers' library on windows took five times as long to build (fitcost-2026-12-15).
 var PlantEveryQuestionSought bool
@@ -3605,7 +3606,7 @@ func provenOr(tg *emit.Target, f *Func, checked bool, keys *[]string) error {
 	}
 	takeCopies(tg, f)
 	st, open := Prove(tg, f)
-	ProveTotal.add(st)
+	proved(st)
 	for _, s := range open {
 		ProveOpen = append(ProveOpen, fmt.Sprintf("%s: %s: %s: %s", ProveWhere, f.Name, s.Claim.Of, s.Claim.What))
 	}

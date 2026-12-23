@@ -109,6 +109,7 @@ x %% (2^64-1) / %d
 // others. Where they do not overlap (y ∈ [−6, 6]), x > y is true whatever n is,
 // the constant (llvm64-2026-11-06), and the program is accepted.
 func TestWhatNoRealizationHoldsIsRefused(t *testing.T) {
+	planted.Beside(t)
 	dir := t.TempDir()
 	run := func(y, body string) error {
 		t.Helper()

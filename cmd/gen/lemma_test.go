@@ -218,11 +218,11 @@ func TestAPolynomialIdentityIsDecided(t *testing.T) {
 			*p = true
 			defer func() { *p = false }()
 		}
-		from, models := presburger.ExactN, ir.ModelsBelieved
+		from, models := presburger.ExactN.Get(), ir.ModelsBelieved.Get()
 		if err := logicGen(t, wrong); err == nil || !strings.Contains(err.Error(), "`assert`") {
 			t.Fatalf("the wrong cube: %v", err)
 		}
-		return presburger.ExactN - from, ir.ModelsBelieved - models
+		return presburger.ExactN.Get() - from, ir.ModelsBelieved.Get() - models
 	}
 	exact, models := asked(nil)
 	unbelieved, _ := asked(&ir.PlantModelUnbelieved)

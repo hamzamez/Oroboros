@@ -23,6 +23,7 @@ func lowerClaimedOn(t *testing.T, target, src string) error {
 // compared a non-table result with its own type, and these printed a function
 // whose result contradicts the declaration.
 func TestTheIRChecksADeclaredResultsSort(t *testing.T) {
+	t.Parallel()
 	for _, c := range []struct{ result, body string }{
 		{"String", "len(a)"},
 		{"F64", "array { 1.0, 2.0 }"},
@@ -41,6 +42,7 @@ func TestTheIRChecksADeclaredResultsSort(t *testing.T) {
 // realization (ADR 0033), a host alias of a table, a table of integers against
 // a declared element range.
 func TestTheIRsClaimEdgeAdmitsWhatTheSortAdmits(t *testing.T) {
+	t.Parallel()
 	for _, c := range []struct{ result, body string }{
 		{"0..255", "len(a) % 256"},
 		{"0..2^64-1", "len(a)"},

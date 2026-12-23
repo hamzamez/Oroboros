@@ -13,6 +13,7 @@ import (
 // and a check moved untested is a path nothing runs. Each case is a target fragment that meets one check, which must refuse
 // it saying why; beside them, a fragment of each loader's kind loads, so the table cannot pass by refusing everything.
 func TestTheLoadersChecksOfMeaningAreMet(t *testing.T) {
+	planted.Beside(t)
 	if _, err := loadOne(t, mod("fn f(a ∈ Array(Int)) (Int) variadic { host expr \"f(${a}...)\" }")); err != nil {
 		t.Fatalf("a legal Go-shaped fragment: want it loaded, got %v", err)
 	}
@@ -113,6 +114,7 @@ func family(body string) string {
 // AND TWO OF THE MODEL'S OWN, met on a constructed target: a runtime under none of its library directories (ADR 0123), and a
 // target with no program layout, which no backend lays out.
 func TestTheModelsLayoutChecksAreMet(t *testing.T) {
+	t.Parallel()
 	tg := &Target{Name: "x", Runtime: "rt/none.ll", LibDirs: []string{t.TempDir()}}
 	if _, err := tg.RuntimeText(); err == nil || !strings.Contains(err.Error(), "is under none of its library directories") {
 		t.Errorf("a runtime under no library directory: want it refused, got %v", err)

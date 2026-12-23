@@ -105,6 +105,7 @@ var corpus = []struct{ src, target string }{
 // declared over `any`, so the float accumulation in dot stays a call and the
 // index increment is promoted to the language's add.
 func TestOverloadedOperatorsAreDecidedByTheirOperands(t *testing.T) {
+	t.Parallel()
 	_, p := compile(t, "ir/testdata/js-any-dot.oro", "js")
 	var calls, adds int
 	for _, f := range p.Funcs {
@@ -184,6 +185,7 @@ func TestRoundTrip(t *testing.T) {
 // TestLoweringIsAFunction: lowering and printing twice give one text (the
 // emitter's rule, CLAUDE.md: "test it by running twice").
 func TestLoweringIsAFunction(t *testing.T) {
+	t.Parallel()
 	_, p := compile(t, "examples/json/tree.oro", "go")
 	_, q := compile(t, "examples/json/tree.oro", "go")
 	if Print(p) != Print(q) {
@@ -192,6 +194,7 @@ func TestLoweringIsAFunction(t *testing.T) {
 }
 
 func TestTypeSpellingsAreInverse(t *testing.T) {
+	t.Parallel()
 	for _, ty := range []string{
 		"int", "f64", "bool", "string", "go.bytestring", "slice-float64", "u64",
 		"int 0 255", "int -9223372036854775808 9223372036854775807",
@@ -214,6 +217,7 @@ func TestTypeSpellingsAreInverse(t *testing.T) {
 // decides it (viagen_test.go): the loop's shape, its π-parameters, the classification of >= and + on the index as the
 // language's operations, and each rounding realized as the call of the declaration that states it (numbers.md §6.2).
 func TestDotIsTheSpecExample(t *testing.T) {
+	t.Parallel()
 	c, err := compiledAt(t, "go", filepath.Join("..", "examples", "native", "dot.oro"))
 	if err != nil {
 		t.Fatal(err)
@@ -361,6 +365,7 @@ func TestPlantedFaults(t *testing.T) {
 // is the evaluator's, `new` its birth and `freeze` its table (the IR's `build`
 // scope, written by no compile, deleted).
 func TestPlantedLinearityFaults(t *testing.T) {
+	t.Parallel()
 	tg, _ := compile(t, "examples/native/dot.oro", "go")
 	const good = `(ir 1 (target go) (stage A)
   (ops const set new freeze loop yield break continue branch ge add)
@@ -417,6 +422,7 @@ func TestPlantedLinearityFaults(t *testing.T) {
 // on a path that BREAKS (once), and not on one that CONTINUES (every
 // iteration). The two programs differ only in which arm stores.
 func TestLinearityAcrossIterations(t *testing.T) {
+	t.Parallel()
 	tg, _ := compile(t, "examples/native/dot.oro", "go")
 	prog := func(breakArm, contArm string) string {
 		return `(ir 1 (target go) (stage A)
@@ -460,6 +466,7 @@ func TestLinearityAcrossIterations(t *testing.T) {
 // discharges len X ≤ len Y (dot's `where`), and not on the spec §9.4 witness,
 // where every read is proven and nothing relates the two lengths.
 func TestRestrictNeedsItsPremise(t *testing.T) {
+	t.Parallel()
 	count := func(src string) int {
 		// the entries decided, as the compiler that ships hands them to the step to IR_P (viagen_test.go)
 		c, err := compiledAt(t, "go", filepath.Join("..", src))
@@ -505,6 +512,7 @@ func TestRestrictNeedsItsPremise(t *testing.T) {
 // program back); here each claim is pinned on the example, and the verifier's
 // rule has a planted fault in each direction.
 func TestTheCrashEndsItsRegion(t *testing.T) {
+	t.Parallel()
 	const src = "examples/errors/expect.oro"
 	tg, p := compile(t, src, "go")
 	if err := Verify(tg, p); err != nil {
@@ -558,6 +566,7 @@ func pisOf(f *Func) (out []struct {
 // The first is the one that shipped (work-2026-10-22 §5): a measured length
 // credited to the other table.
 func TestAPiIsJustifiedByItsBranch(t *testing.T) {
+	t.Parallel()
 	const dot = "examples/native/dot.oro"
 	lengthPi := func(p *Program) *Pi {
 		for _, x := range pisOf(p.Funcs[0]) {
@@ -624,6 +633,7 @@ func TestAPiIsJustifiedByItsBranch(t *testing.T) {
 // else arm of `a < n && b < n` is planted, and refused; its premise is computed:
 // the program verifies before it, and the then arm's a < n is implied.
 func TestTheFalseSideOfAConjunctionImpliesNoConjunct(t *testing.T) {
+	t.Parallel()
 	path := filepath.Join(t.TempDir(), "and.oro")
 	src := "export fn f(a ∈ 0..9, b ∈ 0..9, n ∈ 0..9) (Int) { if a < n && b < n { a } else { b } }\n"
 	if err := os.WriteFile(path, []byte(src), 0o644); err != nil {

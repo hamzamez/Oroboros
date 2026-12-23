@@ -7,6 +7,7 @@ import (
 
 // THE PATTERNS' REFUSALS (ADR 0162), each for its reason.
 func TestAPatternsRefusals(t *testing.T) {
+	t.Parallel()
 	for _, c := range []struct{ name, src, why string }{
 		{"an arm the arms above take", "export fn f(n ∈ 0..100) (Int) {\n    case n {\n        x ∈ 0..9 -> 1\n        5 -> 2\n        else -> 3\n    }\n}\n", "the arm 5 can never be chosen"},
 		{"an arm after `_`", "export fn f(n ∈ 0..100) (Int) {\n    case n {\n        _ -> 1\n        5 -> 2\n    }\n}\n", "the arm 5 can never be chosen"},
@@ -37,6 +38,7 @@ func TestAPatternsRefusals(t *testing.T) {
 // WHAT THE ARMS PROVE, the claim on the result decided from the pattern's set, and
 // the exhaustive arms with no `else` on a Boolean, ℤ/7 and split guards.
 func TestWhatAPatternProves(t *testing.T) {
+	t.Parallel()
 	for _, src := range []string{
 		"export fn sq(n ∈ 0..1000000) (0..81) {\n    case n {\n        x ∈ 0..9 -> x * x\n        else -> 0\n    }\n}\n",
 		"export fn f(b ∈ Bool) (1..2) {\n    case b {\n        true -> 1\n        false -> 2\n    }\n}\n",
@@ -62,6 +64,7 @@ func TestWhatAPatternProves(t *testing.T) {
 
 // The seventh comparison is not emitted: the last arm of ℤ/7 has no test.
 func TestTheLastArmHasNoTest(t *testing.T) {
+	t.Parallel()
 	const src = "export fn f(n ∈ 0..1000) (Int) {\n    case n % 7 {\n        0 -> 11\n        1 -> 12\n        2 -> 13\n        3 -> 14\n        4 -> 15\n        5 -> 16\n        6 -> 17\n    }\n}\n"
 	code, err := onGo(t, src)
 	if err != nil {

@@ -15,6 +15,7 @@ import (
 // WHAT IS HELD AS ITS RESIDUE ANSWERS AS THE INTEGER (ADR 0257), compiled and run: random functions, their integers of any size in between, on Go, windows and the JVM, whose words are rings, and on the browser's engine, where this is not done and an integer past the word is exact. Each at the same points;
 // the answers are one, and no function is refused, each being correct.
 func TestWhatIsAskedIsAnswered(t *testing.T) {
+	planted.Beside(t)
 	seed, rounds := rand.Int63n(1<<40), 1
 	if v, err := strconv.ParseInt(os.Getenv("ORO_SEED"), 10, 64); err == nil {
 		seed = v
@@ -101,6 +102,7 @@ func TestWhatIsAskedIsAnswered(t *testing.T) {
 // the double word, typed 0..2⁶⁷, and its back edge is (a·s) & (a·i), computed as residues and ascribed its proven range, inside the
 // word. Erasing the ascription renamed the value to the residue, typed as the whole word, and windows' IR_P did not verify (W5).
 func TestAnErasedAscriptionKeepsItsRange(t *testing.T) {
+	planted.Beside(t)
 	src := "use io\nfn f6(a ∈ 0..2^50, b ∈ 0..2^50, m ∈ 0..6) (0..2^41) { x2 = loop s = 0, i = 0 { i >= m -> s; else -> again((b ⊕ i) mod 2^70, i + 1) }; " +
 		"x4 = loop s = (x2 << 17), i = 0 { i >= m -> s; else -> again((a * s) & (a * i), i + 1) }; (x4 >> 8) mod 2^16 }\n" +
 		"export fn main() () { loop q = 0 { q >= 5 -> (); else -> { a = (q * 281474976710655 + 12345 * q) mod 2^50; b = (2^50 - 1 - q * 225179981368524) mod 2^50; ignore(io.print_int(f6(a, b, q))); again(q + 1) } } }\n"

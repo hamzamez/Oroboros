@@ -88,6 +88,14 @@ func TestACarriedBodyIsTheOneEvaluated(t *testing.T) {
 		t.Error("no body was carried: the test sees nothing")
 	}
 	t.Logf("%d programs, %d of %d bodies carried, in %v", len(srcs), hits, asked, time.Since(t0).Round(time.Millisecond))
+	if !planted.Due(t) {
+		return
+	}
+	PlantBodiesForgotten = true
+	defer func() { PlantBodiesForgotten = false }()
+	if hits, _, _ := carriedDiffers([]string{filepath.Join("..", "examples", "table", "sieve.oro")}, []string{"go"}); hits != 0 {
+		t.Errorf("PlantBodiesForgotten: %d bodies carried still, so the count above says nothing", hits)
+	}
 }
 
 // WHAT WOULD CARRY A WRONG ONE. A body of the last analysis is taken for another's where the key does not say the text.
@@ -114,6 +122,7 @@ func TestACarriedBodyIsOfItsText(t *testing.T) {
 // WHAT A BODY SAYS OF WHAT IS OUTSIDE IT IS NOT CARRIED. `n < 10` assumed at a loop's head holds from the loop on (holds.go), so `n + n` past it is at most 18, in the first analysis of a function and
 // in the next. (Its variable stays what it was: a second round, evaluated, would say it again.) The record says nothing of n, so an evaluation that narrowed it is of its own analysis alone. Planted: it is kept, and a later analysis has n + n anything.
 func TestACarriedBodyLooksAtNothingElse(t *testing.T) {
+	planted.Beside(t)
 	tg, err := emit.LoadTarget("../targets/go")
 	if err != nil {
 		t.Fatal(err)

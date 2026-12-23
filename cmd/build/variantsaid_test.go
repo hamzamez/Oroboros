@@ -13,6 +13,7 @@ import (
 // HWND is wanted it was "a tuple of 2 is a tuple", its representation's words. It is a value of Option, a variant, and the refusal says
 // so and how it is taken apart. PlantVariantSaidAsTuple says it as a tuple again.
 func TestAVariantGivenForItsPayloadIsSaid(t *testing.T) {
+	planted.Beside(t)
 	const src = "use windows/winuser\n\nexport fn main() {\n" +
 		"    w = winuser.CreateWindowExA(0, \"STATIC\", \"\", 2^31, 0, 0, 10, 10, 'none, 'none, 'none, 'none)\n" +
 		"    ignore(winuser.SetWindowTextA(w, \"hello\"))\n}\n"
@@ -34,6 +35,7 @@ func TestAVariantGivenForItsPayloadIsSaid(t *testing.T) {
 // the `where` of the variant the compiler makes for it (ADR 0168), which the refusal named `CreateFileA#nul1`, a name no program wrote.
 // It is named CreateFileA. PlantVariantNamed names the variant again. (`p(i)` is J, a table being a function: the same term as `p[i]`.)
 func TestACStringsVariantIsItsDeclaration(t *testing.T) {
+	planted.Beside(t)
 	const src = "use windows/fileapi\nuse windows/handleapi\n\nexport fn main() {\n" +
 		"    case fileapi.CreateFileA(array { 97, 98 }, 2^31, 1, 'none, 3, 128, 'none) {\n" +
 		"        'some(h) -> ignore(handleapi.CloseHandle(h))\n        'none -> ()\n    }\n}\n"
@@ -53,6 +55,7 @@ func TestACStringsVariantIsItsDeclaration(t *testing.T) {
 
 // A SEGMENT'S VARIANT IS ITS DECLARATION TOO: b[lo:hi] handed to WriteFile calls WriteFile, whatever variant takes the two ends. PlantVariantNamed names it `WriteFile#seg0`.
 func TestASegmentsVariantIsItsDeclaration(t *testing.T) {
+	planted.Beside(t)
 	for _, n := range []string{"go/sort.Ints#seg0", "go/sort.Ints#seg", "m.f#seg0-1"} {
 		if got := core.ShowName(n); strings.Contains(got, "#") {
 			t.Errorf("%s is shown as %s", n, got)

@@ -13,6 +13,7 @@ import (
 // was read as a map's (present, value), x the flag: Go did not compile and
 // windows had no read to print. THE PLANTED FAULT drops the eliminator's case.
 func TestATuplePatternOnAnElementIsItsProjections(t *testing.T) {
+	t.Parallel()
 	const src = "use io\n" +
 		"\n" +
 		"fn width(p ∈ Array(0..100 × 0..100)) (Int) where len(p) <= 1000 {\n" +

@@ -236,7 +236,6 @@ func ForgetDefinition(tg *emit.Target, name string) {
 	calleeMu.Lock()
 	delete(regOf(tg).callees, calleeKey{name, false})
 	calleeMu.Unlock()
-	delete(programFuncs, name)
 	tg.DeletePrim(name)
 	reg := regOf(tg)
 	var keep []*Func

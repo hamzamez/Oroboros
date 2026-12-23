@@ -9,6 +9,7 @@ import (
 // `targets/java/util.oro` calls that "the same limitation squared", having had
 // to declare Map<String,Long> and nothing else.
 func TestMapTypeResolvesThroughOneDeclaration(t *testing.T) {
+	t.Parallel()
 	tg, err := LoadTarget("../targets/go")
 	if err != nil {
 		t.Fatal(err)

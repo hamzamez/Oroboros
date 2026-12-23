@@ -76,9 +76,11 @@ func compiledCode(t *testing.T, target, src string) (string, error) {
 	return b.String(), nil
 }
 
+// lastOn is the target the last program was compiled on: what it printed beside its functions is there (Target.Printed).
+var lastOn *emit.Target
+
 func compileUnits(t *testing.T, target, src string) ([]eval.Unit, error) {
 	t.Helper()
-	emit.ResetImports()
 	tg, err := emit.LoadTargetLayers(target, []string{filepath.Join("..", "targets")}, []string{filepath.Join("..", "lib")})
 	if err != nil {
 		t.Fatal(err)
@@ -87,6 +89,7 @@ func compileUnits(t *testing.T, target, src string) ([]eval.Unit, error) {
 	if err != nil {
 		return nil, err // the reader's refusal is the program's
 	}
+	lastOn = tg
 	r, err := core.LoadResolved(forms, core.SearchPath([]string{filepath.Join("..", "lib")}), tg)
 	if err != nil {
 		return nil, err
@@ -98,7 +101,8 @@ func compileUnits(t *testing.T, target, src string) ([]eval.Unit, error) {
 // relations), its units or the compiler's refusal; a reader's refusal is the program's.
 func compileUnitsOn(t *testing.T, tg *emit.Target, src string) ([]eval.Unit, error) {
 	t.Helper()
-	emit.ResetImports()
+	tg.PrintAnew()
+	lastOn = tg
 	forms, err := core.Read(src)
 	if err != nil {
 		return nil, err

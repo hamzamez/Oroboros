@@ -2,8 +2,6 @@ package emit_test
 
 import (
 	"testing"
-
-	"github.com/hamzamez/oroboros/emit"
 )
 
 // A LOOP WHOSE VALUE IS DISCARDED STILL DECLARES ITS RESULT. `seq` is a β-redex
@@ -19,7 +17,6 @@ export fn f(n ∈ 0..1000) (Int) {
     loop j = 0 { j >= n -> fmt.Println(j); else -> again(j + 1) }
     7
 }`
-	emit.Imports = map[string]bool{}
 	units, err := compileUnits(t, "go", src)
 	if err != nil {
 		t.Fatal(err)

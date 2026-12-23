@@ -81,6 +81,7 @@ export fn main() {
 // summary: k <= n of an exit `i >= n -> i` with i <= n. Read as no loop, the true
 // invariant refused what the program without it proves; the fault.
 func TestAStatedInvariantTakesNothingAway(t *testing.T) {
+	t.Parallel()
 	src := func(inv string) string {
 		return "use io\nfn f(n ∈ 0..16) (Int) {\n    k = loop i = 0, from = 0 " + inv + "{ i >= n -> i; else -> again(i + 1, i) }\n" +
 			"    assert k <= n\n    n - k\n}\nexport fn main() { io.print_int(f(5)) }\n"
@@ -100,6 +101,7 @@ func TestAStatedInvariantTakesNothingAway(t *testing.T) {
 // later component looked under those and the earlier ones' added, found nothing, and
 // `k <= n` of the second was refused. The fault is that lookup.
 func TestEachComponentOfALoopsTupleHasItsFacts(t *testing.T) {
+	t.Parallel()
 	const src = `use io
 fn f(n ∈ 0..16) (Int) {
     (c, k) = loop i = 0, from = 0, c = 0 {
@@ -155,6 +157,7 @@ func TestAClaimIsAFactBesideZ(t *testing.T) {
 // to the parameters, as a result that is one value is: n - n / 2 is in 0..500 for n in
 // 0..1000, and the intervals say [-500, 1000]. The fault decides it by the intervals.
 func TestAComponentsSetIsDecidedByTheLogic(t *testing.T) {
+	t.Parallel()
 	src := func(top string) string {
 		return `use io
 fn split(n ∈ 0..1000) (a ∈ 0..500, b ∈ 0..` + top + `) ensure a <= b && a + b == n { (n / 2, n - n / 2) }
@@ -179,6 +182,7 @@ export fn main() {
 // clause, so a minimum and a maximum are related under the ⇒ a definition's claim is
 // decided with, as they are without it. The fault leaves the name unconstrained.
 func TestAClaimReadsAConditionalsName(t *testing.T) {
+	t.Parallel()
 	src := func(claim string) string {
 		return `use io
 fn mm(a ∈ 0..10, b ∈ 0..10) (lo ∈ 0..10, hi ∈ 0..10) ensure ` + claim + ` {

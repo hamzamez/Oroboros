@@ -15,6 +15,7 @@ import (
 // empty file, three bytes, and a megabyte of random bytes, sixteen thousand blocks streamed through the hash. A file that cannot be
 // read is said on standard error, the others still printed, and the status is 1.
 func TestSha256sumAgreesWithGo(t *testing.T) {
+	t.Parallel()
 	dir := t.TempDir()
 	exe := filepath.Join(dir, "sha256sum.exe")
 	if err := run("../../targets", "../../examples/hash/sha256sum.oro", "go", exe, "../../lib", false, false, ""); err != nil {

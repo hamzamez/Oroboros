@@ -17,6 +17,9 @@ import (
 
 // units compiles a source by the compiler that ships, as `gen` does, and answers every export's printed text by its name.
 // (Until step 4b the test lowered the reducer's residual itself, reducerdel-2026-12-06.)
+// lastOn is the target units last compiled on.
+var lastOn *emit.Target
+
 func units(t *testing.T, target, src string) map[string]string {
 	t.Helper()
 	src = filepath.Join("..", "..", src)
@@ -25,11 +28,11 @@ func units(t *testing.T, target, src string) map[string]string {
 		t.Fatal(err)
 	}
 	dirs := []string{filepath.Dir(src), filepath.Join("..", "..", "lib")}
-	emit.ResetImports()
 	tg, err := emit.LoadTargetLayers(target, layers, dirs)
 	if err != nil {
 		t.Fatal(err)
 	}
+	lastOn = tg
 	text, err := os.ReadFile(src)
 	if err != nil {
 		t.Fatal(err)
@@ -56,7 +59,8 @@ func units(t *testing.T, target, src string) map[string]string {
 // print is every export printed into one module, as `gen` writes a `.mjs` file.
 func print(t *testing.T, src string) string {
 	t.Helper()
-	return emit.JSFile(units(t, "js", src))
+	fs := units(t, "js", src)
+	return lastOn.Printed().JSFile(fs)
 }
 
 func has(t *testing.T, code, want, why string) {

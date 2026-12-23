@@ -13,6 +13,7 @@ import (
 // WHAT IS KNOWN OF AN OBJECT OUTLIVES A CALL THAT CANNOT REACH IT (ir/epoch.go, ADR 0261 item 2): the frame rule, by the connection graph a window's end is asked of. Each way a call may reach one is a case, false and refused: given it; given another it was given with, which
 // may have kept it; given a table built of it; and any call, where any name may have it. The table it was made of and keeps is written by none, refused before the claim is asked (ADR 0191), which is why the graph is of objects alone. The declarations are the test's own, each of a host's operation as Go has it, saying what the case needs said.
 func TestAnObjectsFactOutlivesACallThatCannotReachIt(t *testing.T) {
+	planted.Beside(t)
 	targets := filepath.Join(t.TempDir(), "targets")
 	if err := os.CopyFS(targets, os.DirFS("../../targets")); err != nil {
 		t.Fatal(err)

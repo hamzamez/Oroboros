@@ -12,6 +12,7 @@ import (
 // i64. Such a definition is inlined. THE PLANTED FAULT keeps it, and the
 // printer's refusal comes back.
 func TestAKeptParameterOfNoSetIsInlined(t *testing.T) {
+	t.Parallel()
 	if testing.Short() {
 		t.Skip("builds a windows program twice")
 	}

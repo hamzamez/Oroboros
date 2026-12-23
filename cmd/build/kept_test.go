@@ -190,6 +190,7 @@ export fn main() {
 // the document Chrome then has. Where Chrome is not installed, Node's page is the test
 // (TestAKeptFunctionsStateIsTheEntryPoints).
 func TestTheCounterInABrowser(t *testing.T) {
+	t.Parallel()
 	chrome := filepath.Join(os.Getenv("ProgramFiles"), "Google", "Chrome", "Application", "chrome.exe")
 	if _, err := os.Stat(chrome); err != nil {
 		t.Skip("Chrome is not installed")
@@ -232,6 +233,7 @@ func TestTheCounterInABrowser(t *testing.T) {
 // that returns it. In an arm's tail it is the arm's value. The fault: the value the
 // argument, and an Element flows where nothing does.
 func TestAHostStatementsUnit(t *testing.T) {
+	t.Parallel()
 	src := keptHead + `
 export fn main() {
     case document.getElementById("count") {

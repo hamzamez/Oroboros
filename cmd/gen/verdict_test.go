@@ -15,9 +15,9 @@ func TestAStoredProofIsItsTexts(t *testing.T) {
 		return map[string]string{"p.oro": "export fn f(a ∈ 0..1000, b ∈ 0..1000) (Int) {\n    r = " + body + "\n    assert " + claim + "\n    r\n}\n"}
 	}
 	gen := func(s map[string]string) (string, int, error) { // and how many proofs were found stored
-		h := ir.CacheStats.Hits
+		h := ir.CacheStats.Hits.Get()
 		out, err := surfaceGen(t, "go", s)
-		return out, ir.CacheStats.Hits - h, err
+		return out, ir.CacheStats.Hits.Get() - h, err
 	}
 	good := src("r <= 2000", "a + b")
 	one, n, err := gen(good)

@@ -13,6 +13,7 @@ import (
 // state that makes the call before its caller writes (TinyRetroPad's `if left(s, h, e) { s.path := … }`). Since the evaluator writes
 // back only the leaves that changed (getput-2026-12-02), nothing else held this.
 func TestAReentrantWriteIsNotLost(t *testing.T) {
+	t.Parallel()
 	for _, c := range []struct{ file, want string }{{"reenter-call.oro", "101"}, {"reenter-write.oro", "107"}, {"reenter-ask.oro", "101"}} {
 		src, err := os.ReadFile(filepath.Join("testdata", c.file))
 		if err != nil {

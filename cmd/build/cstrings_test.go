@@ -103,6 +103,7 @@ func TestAListOfCStringsIsAPrefixCode(t *testing.T) {
 // the filter read back from the host's copy (a C string into ours, refused);
 // and an empty description refused, naming s != "".
 func TestAFilterIsAListOfPairs(t *testing.T) {
+	t.Parallel()
 	src := func(filter string) string {
 		return "use win/print\nuse windows/commdlg\nuse llvm\n\nexport fn main() {\n" +
 			"    var o := record { hwndOwner : 'none, lpstrInitialDir : 'none, lpstrTitle : 'none, lpstrDefExt : 'none, lpstrFilter : array { " + filter + " },\n" +

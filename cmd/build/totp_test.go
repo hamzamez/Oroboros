@@ -20,6 +20,7 @@ import (
 // of a fresh seed against the same computation by Go's crypto/hmac and crypto/sha1, of 6, 7 and 8 digits, the secret in lower case
 // and unpadded as authenticators write it; a secret that is no base32 said, status 1; a wrong usage, status 2.
 func TestTotpIsRFC6238sCode(t *testing.T) {
+	t.Parallel()
 	dir := t.TempDir()
 	exe := filepath.Join(dir, "totp.exe")
 	if err := run("../../targets", "../../examples/crypto/totp.oro", "go", exe, "../../lib", false, false, ""); err != nil {

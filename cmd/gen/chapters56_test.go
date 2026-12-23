@@ -58,6 +58,7 @@ func TestAnEntryPointsResultIsItsDeclaredSets(t *testing.T) {
 // states no result claims nothing, so a computed pair is two results. THE
 // PLANTED FAULT counts the unstated result as one: refused for its arity.
 func TestAnUnstatedResultIsTheBodys(t *testing.T) {
+	t.Parallel()
 	const src = "export fn ops(a ∈ 0..100, b ∈ 1..100) { (a + b, a - b) }\n"
 	if code, err := onGo(t, src); err != nil || !strings.Contains(code, "(int, int)") {
 		t.Fatalf("a computed pair: %v\n%s", err, code)
@@ -70,6 +71,7 @@ func TestAnUnstatedResultIsTheBodys(t *testing.T) {
 // square(square(10^20)) builds. THE PLANTED FAULT reads such a claim as
 // nothing: 0 <= the(Nat, n1 · n1) does not follow.
 func TestAClaimIsInItsSet(t *testing.T) {
+	t.Parallel()
 	const src = "fn square(n ∈ Nat) (Nat) { n * n }\n\nexport fn big() (Nat) { square(square(10^20)) }\n"
 	if _, err := onGo(t, src); err != nil {
 		t.Fatalf("square(square(10^20)): %v", err)
@@ -81,6 +83,7 @@ func TestAClaimIsInItsSet(t *testing.T) {
 // ignore(io.print_line) is the discard that means it. THE PLANTED FAULT accepts
 // the statement, which is dropped without a word.
 func TestAFunctionStatementIsRefused(t *testing.T) {
+	t.Parallel()
 	const bare = "use io\n\nexport fn main() {\n    io.print_line(\"a\")\n    io.print_line\n    io.print_line(\"b\")\n}\n"
 	const ignored = "use io\n\nexport fn main() {\n    io.print_line(\"a\")\n    ignore(io.print_line)\n    io.print_line(\"b\")\n}\n"
 	if _, err := onGo(t, ignored); err != nil {
@@ -96,6 +99,7 @@ func TestAFunctionStatementIsRefused(t *testing.T) {
 // as "may be negative" or with an interval the program did not have, then for
 // the declared Int, are computed exactly since ADR 0147: a result `Int` is ℤ.
 func TestTheRefusalsSayWhy(t *testing.T) {
+	t.Parallel()
 	if _, err := onGo(t, "export fn emp(n ∈ 9..0) (Int) { n }\n"); err == nil ||
 		!strings.Contains(err.Error(), "the set 9..0 is empty") {
 		t.Errorf("9..0: %v; want it said to be empty", err)

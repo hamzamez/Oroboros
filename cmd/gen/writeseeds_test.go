@@ -12,6 +12,7 @@ import (
 // The random programs of seeds FROM … FROM+N−1 written into a directory, each with what it prints and answers at 0 … 9, for a
 // compiler beside this one to be run on (eval's TestSeeds): ORO_WRITE_SEEDS=DIR,FROM,N.
 func TestWriteRandomPrograms(t *testing.T) {
+	t.Parallel()
 	spec := os.Getenv("ORO_WRITE_SEEDS")
 	if spec == "" {
 		t.Skip("ORO_WRITE_SEEDS")

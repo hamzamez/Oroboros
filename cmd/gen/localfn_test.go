@@ -10,6 +10,7 @@ import (
 // A LOCAL NAMED λ IS ITS BINDING (ADR 0064): `fn f(x̄) { e }` in a block is
 // `f = fn(x̄) { e }`, so the two emit one text on every target.
 func TestALocalNamedFunctionIsItsBinding(t *testing.T) {
+	t.Parallel()
 	const named = "export fn run(a ∈ 0..9) (Int) {\n    k = a + 1\n    fn add(n) { n + k }\n    add(2) * add(3)\n}\n"
 	const bound = "export fn run(a ∈ 0..9) (Int) {\n    k = a + 1\n    add = fn(n) { n + k }\n    add(2) * add(3)\n}\n"
 	for _, target := range []string{"go", "js", "java", "windows"} {
@@ -29,6 +30,7 @@ func TestALocalNamedFunctionIsItsBinding(t *testing.T) {
 
 // ITS HEADER IS A DEFINITION'S (ADR 0158), named in the refusal.
 func TestALocalFunctionsClaimIsDecided(t *testing.T) {
+	t.Parallel()
 	const ok = "export fn run() (Int) {\n    fn inc(n ∈ 0..100) (1..101) { n + 1 }\n    inc(3)\n}\n"
 	if _, err := onGo(t, ok); err != nil {
 		t.Errorf("a true claim should be proven: %v", err)

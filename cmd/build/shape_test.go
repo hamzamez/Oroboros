@@ -53,6 +53,7 @@ func shapeReference(x []byte, sep byte) string {
 // and records at and around the 4,096 and 65,536 bytes a read may stop at: the
 // counts are homomorphisms, so where the reads cut the input is invisible.
 func TestShapeIsTheFoldOverTheFactorization(t *testing.T) {
+	t.Parallel()
 	if _, err := exec.LookPath("go"); err != nil {
 		t.Skip("go is not on the path")
 	}

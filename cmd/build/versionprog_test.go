@@ -13,6 +13,7 @@ import (
 // examples/runtime/version.oro SAYS WHAT IT WAS BUILT FROM (targets/go/runtime/debug.oro; golib-net-2026-12-22): against Go's own reading of the
 // built file from outside.
 func TestVersionIsWhatTheLinkerWrote(t *testing.T) {
+	t.Parallel()
 	exe := filepath.Join(t.TempDir(), "version.exe")
 	if err := run("../../targets", "../../examples/runtime/version.oro", "go", exe, "../../lib", false, false, ""); err != nil {
 		t.Fatalf("build: %v", err)

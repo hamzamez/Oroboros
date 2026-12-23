@@ -15,6 +15,7 @@ import (
 // taken where the line is: the first form said a model of the goal itself, `i = 0, len(t) = 1` for `i < len(t)`. THE PLANTED
 // FAULTS model the facts without the negated goal, whose values need not falsify anything, and say no values.
 func TestARefusalSaysWhereItIsFalse(t *testing.T) {
+	planted.Beside(t)
 	cases := []struct {
 		src   string
 		false func(v map[string]*big.Int) bool // the claim false at the values

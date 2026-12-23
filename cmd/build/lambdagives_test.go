@@ -12,6 +12,7 @@ import (
 // answers "1" as a call would give it, by the target's axiom String ⊆ bytestring; and subtle.WithDataIndependentTiming's `calls 1` bounds
 // what its λ writes, c := c + 7 once, so c + 1 is proven. With every language answer refused, and with the count unread, each is refused.
 func TestWhatALambdaGivesItsHost(t *testing.T) {
+	planted.Beside(t)
 	const lit = `use go
 use go/os as gos
 use go/fmt

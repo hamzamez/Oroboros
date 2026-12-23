@@ -11,6 +11,7 @@ import (
 // A JOIN OF TWO HOST TYPES IS OF A TYPE ABOVE BOTH that its uses take (types.md §3.2, ADR 0266), whichever comes first: the arms of a choice, a loop's variable and what its rounds bring, a table's
 // entries, a map's values, a definition's result. Each was the first's type: the verifier's words for a choice or a loop, and for a table `[]*strings.Reader{v1, v2}`, which Go refused. Planted: PlantHostJoinFirst, and PlantHostEntryUnchecked beside it for the table.
 func TestAJoinOfTwoHostTypesIsAboveBoth(t *testing.T) {
+	planted.Beside(t)
 	const uses = `use go/bytes
 use go/strings
 use go/strings/Reader as Text

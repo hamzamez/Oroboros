@@ -14,6 +14,7 @@ import (
 // uuids (examples/lines/uuids.oro) WRITES ONE SPELLING OF EACH: random sixteen bytes of a fresh seed in the four spellings and either case, their digits written here; its own output is a
 // fixed point; and a line that is none is said by its number and the lines after it are still read.
 func TestUuidsWritesOneSpelling(t *testing.T) {
+	t.Parallel()
 	exe := filepath.Join(t.TempDir(), "uuids.exe")
 	if err := run("../../targets", "../../examples/lines/uuids.oro", "go", exe, "../../lib", false, false, ""); err != nil {
 		t.Fatal(err)

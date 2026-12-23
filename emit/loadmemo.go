@@ -253,6 +253,7 @@ func (tg *Target) copied() *Target {
 		}
 	}
 	c.forkPrims(tg)
+	c.printed = nil
 	if !PlantCopySharesSigs {
 		for m, fs := range c.Defs {
 			own := make([]core.Form, len(fs))

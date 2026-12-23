@@ -87,6 +87,7 @@ func readsAsJ(text string) error {
 }
 
 func TestTheSpecificationsBlocksAreJ(t *testing.T) {
+	t.Parallel()
 	files, err := filepath.Glob(filepath.Join("..", "..", "docs", "spec", "*.md"))
 	if err != nil || len(files) < 40 {
 		t.Fatalf("docs/spec: %d files, %v", len(files), err)

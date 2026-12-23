@@ -11,6 +11,7 @@ import (
 
 // A FUNCTION SAYS WHAT MEMORY IT GIVES, AND ITS BODY DECIDES IT (ADR 0261 item 4; ir/given.go). `ensure r ↦ _` was a host declaration's alone, so a library's `line` could not say that its answer outlives the next read.
 func TestAFunctionSaysWhatItGives(t *testing.T) {
+	planted.Beside(t)
 	const (
 		to   = "export fn f(t ∈ Array(0..9), n ∈ 0..9) (r ∈ Array(0..9)) ensure r ↦ _ "
 		two  = "use go/bytes\nexport fn f(n ∈ 0..9) (a ∈ Array(0..255), b ∈ Array(0..255)) ensure a ↦ _ "

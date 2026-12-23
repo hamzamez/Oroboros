@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"sort"
 	"strings"
+	"sync"
 
 	"github.com/hamzamez/oroboros/emit"
 )
@@ -59,20 +60,29 @@ func provenBefore(key string) bool {
 	b, ok := readCached(key)
 	var st ProveStats
 	if !ok {
-		CacheStats.Misses++
+		CacheStats.Misses.Inc()
 		return false
 	}
 	if n, _ := fmt.Sscanf(string(b), "proven %d %d %d %d", &st.Claims, &st.Near, &st.Far, &st.Arrays); n != 4 {
 		return false
 	}
-	CacheStats.Hits++
-	ProveTotal.add(&st)
+	CacheStats.Hits.Inc()
+	proved(&st)
 	return true
 }
 
 func storeProof(key string, st *ProveStats) {
 	writeCached(key, fmt.Appendf(nil, "proven %d %d %d %d", st.Claims, st.Near, st.Far, st.Arrays))
 }
+
+// proved adds to the process's total, which only a test alone reads.
+func proved(st *ProveStats) {
+	totalMu.Lock()
+	ProveTotal.add(st)
+	totalMu.Unlock()
+}
+
+var totalMu sync.Mutex
 
 func (t *ProveStats) add(st *ProveStats) {
 	t.Claims += st.Claims

@@ -60,6 +60,7 @@ func partsOf(place string, h textproto.MIMEHeader, r io.Reader, out *strings.Bui
 // examples/mail/parts.oro READS A MESSAGE'S TREE OF PARTS with a stack of its readers and no recursion (golib-text-2026-12-22): the lines are those of Go's
 // recursion, and a message cut inside a part, a bad base64 and a nest too deep are said.
 func TestPartsReadsAMessagesTree(t *testing.T) {
+	t.Parallel()
 	exe := builtExample(t, "mail/parts.oro")
 	tree := "MIME-Version: 1.0\r\nContent-Type: multipart/mixed; boundary=\"a b\"\r\n\r\npreamble\r\n--a b\r\nContent-Type: Multipart/Alternative; BOUNDARY=c\r\n\r\n" +
 		"--c\r\n\r\nplain\r\n--c\r\nContent-Type: text/html\r\nContent-Transfer-Encoding: quoted-printable\r\n\r\n<b>=C3=A9</b>=\r\nx\r\n--c--\r\nafter\r\n" +
@@ -103,6 +104,7 @@ func TestPartsReadsAMessagesTree(t *testing.T) {
 
 // examples/mail/attach.oro WRITES A MESSAGE GO READS BACK: the text and every file's bytes, the names, the addresses and the subject; every line ASCII and short.
 func TestAttachWritesAMessageGoReads(t *testing.T) {
+	t.Parallel()
 	exe := builtExample(t, "mail/attach.oro")
 	r := rand.New(rand.NewPCG(1, 2))
 	files := map[string][]byte{"empty": nil, "57.bin": nil, "tablé \"x\".csv": []byte("a,b\r\n--boundary\r\n"), "big.bin": nil}

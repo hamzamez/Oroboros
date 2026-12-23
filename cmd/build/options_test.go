@@ -58,6 +58,7 @@ export fn main() {
 // and the member in J's spelling, one map for definitions and calls. Windows
 // answers Go's on both triples; the fault, the path spelled again, does not.
 func TestTwoPathsAreTwoSymbols(t *testing.T) {
+	t.Parallel()
 	dir := t.TempDir()
 	body := func(m string) string {
 		return "pub fn k(n ∈ 0..1000) (Int) {\n" +
@@ -112,6 +113,7 @@ export fn main() {
 
 // A constant of the program in a definition's `ensure` is its value: r[cap - 1] is r[127].
 func TestAClaimReadsItsConstants(t *testing.T) {
+	t.Parallel()
 	const src = `use io
 cap = 128
 fn ended(t ∈ Array(0..255)) (r ∈ Array(0..255)) where len(t) == cap ensure len(r) == cap && r[cap - 1] == 0 {

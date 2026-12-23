@@ -14,6 +14,7 @@ import (
 // them, so this is a check of the declarations and no example: which side of the step And, Or, Swap and Add answer, an Add that wraps, a
 // Mutex's one bit, a Once's one time, and a Value and a Pool that hold nothing. The reference is the same calls in Go.
 func TestAtomicsAnswerTheirSideOfTheStep(t *testing.T) {
+	t.Parallel()
 	src := `use go
 use go/fmt
 use go/sync

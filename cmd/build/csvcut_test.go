@@ -12,6 +12,7 @@ import (
 // csvcut (examples/lines/csvcut.oro) IS Go's encoding/csv, cut: random records of fields that need quoting and do not, the columns asked by name and by number,
 // against the same written here. And what it refuses: a column that is none, a record not as wide as the first, what is no CSV; and an empty input is no record.
 func TestCsvcutAgreesWithGo(t *testing.T) {
+	t.Parallel()
 	exe := filepath.Join(t.TempDir(), "csvcut.exe")
 	if err := run("../../targets", "../../examples/lines/csvcut.oro", "go", exe, "../../lib", false, false, ""); err != nil {
 		t.Fatal(err)

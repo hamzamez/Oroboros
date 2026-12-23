@@ -143,6 +143,7 @@ func loadCDecl(t *testing.T, decl string) (*Target, error) {
 // refused naming the new ones, and a scalar written `&x` that is neither a
 // struct nor a cell is refused: a scalar the host writes is a result.
 func TestAnOutParameterIsAResult(t *testing.T) {
+	t.Parallel()
 	tg, err := loadCDecl(t, `    fn G(h ∈ ptr) (n ∈ 0..2^32-1, r ∈ -2^31..2^31-1) { host expr call G(h, &n) stdcall }`)
 	if err != nil {
 		t.Fatalf("an out-result: want it loaded, got %v", err)

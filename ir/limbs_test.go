@@ -129,6 +129,7 @@ func provenInside(src, set string) string {
 // LIMBS HOLD A MAGNITUDE: a widened value that may be negative is refused by
 // name, not split into limbs it has none of.
 func TestANegativeWideningIsRefusedOnLimbs(t *testing.T) {
+	t.Parallel()
 	dir := t.TempDir()
 	src := `export fn run(n ∈ 0..12) (0..2^300) { 5000000000000000000000000 + (n - 6) }
 `
@@ -150,6 +151,7 @@ func TestANegativeWideningIsRefusedOnLimbs(t *testing.T) {
 // branch's (inlineInto). No limb instance ends in one today, so the path is
 // witnessed on a hand-built callee, max(a, b), whose arms carry a π.
 func TestAnInlinedBranchIsAnIf(t *testing.T) {
+	t.Parallel()
 	p, err := Read(`(ir 1
   (target go)
   (stage A)

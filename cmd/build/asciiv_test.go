@@ -14,6 +14,7 @@ import (
 // only in 0..255 is still refused. THE PLANTED FAULT leaves a table of ASCII to
 // the atom, and the segment is refused again.
 func TestATableOfASCIIIsValidUTF8(t *testing.T) {
+	t.Parallel()
 	const src = "use io\n\nexport fn main() {\n    b = array { 72, 105, 33, 10 }\n" +
 		"    io.print_line(utf8_decode(b[0:3]))\n    io.print_line(utf8_decode(array { 65 + k : k ∈ 0..2 }))\n}\n"
 	for _, target := range []string{"go", "js", "java", "windows"} {

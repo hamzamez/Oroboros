@@ -9,6 +9,7 @@ import (
 // makes, an HMAC its hash's. Size is of the object's name, not of its state, so a Write or a Sum between leaves it known: totp's
 // check that an HMAC-SHA1 answers 20 bytes is a proof. The last byte of each digest is proven a read, and the one after refused.
 func TestADigestsSizeIsItsConstructors(t *testing.T) {
+	t.Parallel()
 	const src = "use go\nuse go/hash/Hash as h\nuse go/crypto/hmac\nuse go/crypto/sha1\nuse go/crypto/sha512\nuse go/crypto/md5\nuse io\n\n" +
 		"export fn main() {\n    a = hmac.New(sha1.NewFunc(), utf8_encode(\"key\"))\n    b = sha512.New384()\n    c = md5.New()\n" +
 		"    ignore(h.Write(a, utf8_encode(\"abc\")))\n" +

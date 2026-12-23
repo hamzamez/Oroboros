@@ -15,6 +15,7 @@ import (
 // where it is stated, on every target: true, the program goes on; false, it stops there and says so. A false one is refused, and so is one of every integer, or of a
 // function of the logic. Every claim is proven, run or refused.
 func TestAnOpenClaimIsRun(t *testing.T) {
+	planted.Beside(t)
 	// n is the host's argument count, 0 to the compiler's knowledge of nothing, so no claim below is proven or false while compiling
 	prog := func(claim string) string {
 		return "use io\nuse os\n\nfn low(t ∈ Array(0..99)) (Int) where (∀ i ∈ 0..len(t) - 1 : t[i] <= 8) { t[0] }\n" +

@@ -5,6 +5,7 @@ import (
 )
 
 func TestMangle(t *testing.T) {
+	t.Parallel()
 	for _, c := range []struct{ in, want string }{
 		{"dot", "dot"},
 		{"push-filter", "pushFilter"},

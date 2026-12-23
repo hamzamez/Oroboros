@@ -13,6 +13,7 @@ import (
 // in its one call, each a λ the host applies during the call, as the survey's A said was not built. VisitAll's and Do's answer (), which
 // Go's printer wrote as a value, `/*prod()?*/` and `return 0`, and the program did not build.
 func TestGosCallbacksThatAnswerNothing(t *testing.T) {
+	planted.Beside(t)
 	const src = `use go
 use go/os as gos
 use go/regexp

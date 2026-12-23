@@ -22,6 +22,7 @@ import (
 // model of the tree with kq4's estimate counted them), and no other input has
 // one: exactly those three must go wrong.
 func TestPrintingIsATreeOfDivisions(t *testing.T) {
+	planted.Beside(t)
 	raw, err := os.ReadFile("../../gauntlet/differential/cases/big-render.oro")
 	if err != nil {
 		t.Fatal(err)

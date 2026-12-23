@@ -97,6 +97,7 @@ export fn main() {
 // names, is not said beside `len(t)`; a claim owed inside a helper still says the program's `m`, which its message names.
 // PlantFalseAtUnprojected says every named variable of the model, the library's `w = 2` among them.
 func TestAFalseAtSaysOnlyWhatTheRefusalNames(t *testing.T) {
+	planted.Beside(t)
 	const unsorted = "use sort\n\n" +
 		"fn least(a ∈ Array(0..1000)) (r ∈ Int)\n" +
 		"    where len(a) >= 1 && (∀ i ∈ 0..len(a)-1 : ∀ j ∈ 0..len(a)-1 : i <= j ⇒ a[i] <= a[j])\n" +
@@ -140,6 +141,7 @@ func TestAFalseAtSaysOnlyWhatTheRefusalNames(t *testing.T) {
 // over the concatenation's structure. A rule whose value needs the run's values is still its rule. PlantRuleReadAsRule reads
 // every rule as its rule.
 func TestATableByARuleIsItsGraph(t *testing.T) {
+	planted.Beside(t)
 	const src = "fn cat(a, b) { array { if k < len(a) { a[k] } else { b[k - len(a)] } : k ∈ 0..len(a) + len(b) - 1 } }\n" +
 		"t = cat(cat(array { 5, 6 }, array { 7 }), array { 8, 9 })\n" +
 		"export fn f(i ∈ 0..4) (Int) { t[i] }\n" +
@@ -190,6 +192,7 @@ func TestATableByARuleIsItsGraph(t *testing.T) {
 // payload set, and a slot its tag does not select is ⊥, never read, so 0 in static data. Read at a run-time index, the table is the
 // program's one copy; not static, it was made where it was read, at every round of a loop. PlantAbsentNotStatic keeps ⊥ out.
 func TestATableOfAVariantsConstantsIsStatic(t *testing.T) {
+	planted.Beside(t)
 	const src = "set Op(B, R) = 'byte(B) ∪ 'call(R) ∪ 'ret\n" +
 		"prog = array { 'call(1), 'byte(97), 'ret, 'byte(98) }\n" +
 		"export fn f(n ∈ 0..100) (Int) {\n" +
@@ -222,6 +225,7 @@ func TestATableOfAVariantsConstantsIsStatic(t *testing.T) {
 // owes it; a separation in a constructor is the same; and a message names the set as the program did. Refused, saying the form that
 // works: a pub one, and one with parameters of its own. The faults: the shorthand refused as before; the reader's instance shown.
 func TestAPayloadsSetIsTheVariantsParameter(t *testing.T) {
+	planted.Beside(t)
 	const ok = "set I = 'byte(0..255) ∪ 'choice(-9..9) ∪ 'commit(-9..9) ∪ 'call(0..5) ∪ 'ret\n" +
 		"starts = array { 2, 58, 82, 110, 134, 150 }\n" +
 		"fn step(x ∈ I) (Int) { case x { 'byte(c) -> c; 'choice(d) -> d; 'commit(d) -> 0 - d; 'call(r) -> starts[r]; 'ret -> 0 } }\n" +

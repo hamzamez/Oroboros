@@ -13,6 +13,7 @@ import (
 // is at most its bound. The old compiler's emission is held byte for byte; the evaluator's was held by nothing, and TinyRetroPad
 // grew from 36,864 to 45,056 bytes unseen for a day.
 func TestTheEvaluatorsSizeIsHeld(t *testing.T) {
+	t.Parallel()
 	f, err := os.Open(filepath.Join("..", "..", "gauntlet", "check", "evalsize.txt"))
 	if err != nil {
 		t.Fatal(err)

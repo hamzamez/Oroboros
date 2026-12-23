@@ -14,6 +14,7 @@ import (
 // cost the reducer a constant a result more than the k read directly, not 2ᵏ.
 // Planted: such a sum bound as any value, and the steps double at each.
 func TestASumOfAtomsIsItsUses(t *testing.T) {
+	t.Parallel()
 	src := func(k int) string {
 		var b strings.Builder
 		b.WriteString("use go/os as gos\nuse result\nuse io\nexport fn main() {\n")
@@ -45,6 +46,7 @@ func TestASumOfAtomsIsItsUses(t *testing.T) {
 // the classified value stood under. Planted: a residual let's tuple whole, and
 // the second does not lower.
 func TestTwoEtaEqualCellsAreOne(t *testing.T) {
+	t.Parallel()
 	build := func(cells string) (string, error) {
 		root := t.TempDir()
 		write := func(name, text string) {
@@ -92,6 +94,7 @@ export fn main() {
 // record is taken apart. Planted: the rule left waiting, and a correct program is
 // refused.
 func TestAClaimsEqualityIsComponentwise(t *testing.T) {
+	t.Parallel()
 	src := `use io
 fn say(s ∈ String) (String) { io.print_line(s); s }
 export fn main() {

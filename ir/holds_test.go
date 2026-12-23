@@ -56,6 +56,7 @@ func TestAnAssumptionAfterALoopThatMayNotEnd(t *testing.T) {
 
 // AND AFTER A CALL OF WHAT MAY NOT END (ADR 0269): the same loop in a function given to a host whose function is pure.
 func TestAnAssumptionAfterACallOfWhatMayNotEnd(t *testing.T) {
+	planted.Beside(t)
 	tg, err := emit.LoadTarget("../targets/go")
 	if err != nil {
 		t.Fatal(err)

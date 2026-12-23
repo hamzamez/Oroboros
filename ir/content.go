@@ -2,6 +2,7 @@ package ir
 
 import (
 	"fmt"
+	"github.com/hamzamez/oroboros/tally"
 	"math/big"
 	"slices"
 	"sort"
@@ -118,7 +119,7 @@ func (q *query) contents() bool {
 			if !PlantFuelRefilled {
 				x.specDepth = i.gen + 1
 			}
-			InstancesMade++
+			InstancesMade.Inc()
 			dom := x.formula(s.dom, true, s.args, e)
 			was := x.ofGoal
 			x.ofGoal = s.goal
@@ -180,7 +181,7 @@ func (q *query) members() {
 					continue
 				}
 				q.read[at] = true
-				MembersSaid++
+				MembersSaid.Inc()
 				e := extend(extend(s.env, s.x, k), elementVar, v)
 				done := x.reading(s.state)
 				f := presburger.Or(append(slices.Clone(not), presburger.Not(is), presburger.Not(presburger.Prop(s.proxy)), x.formula(s.dom, true, s.args, e), x.formula(body, false, s.args, e))...)
@@ -226,10 +227,10 @@ func (q *query) members() {
 var PlantMembersOfPairs bool
 
 // MembersSaid counts what is said of members, for that test.
-var MembersSaid int
+var MembersSaid tally.N
 
 // InstancesMade counts what a ∀ was asked at, for a test of what a matcher's fault costs: some refuse nothing and take a hundred times the work.
-var InstancesMade int
+var InstancesMade tally.N
 
 // PlantMembersUnmade says of a member nothing its table's making says (TestASortedTableHoldsWhatItWasGiven).
 var PlantMembersUnmade bool

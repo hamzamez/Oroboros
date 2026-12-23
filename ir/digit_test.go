@@ -62,6 +62,7 @@ func undecidedInstances(t *testing.T, tg *emit.Target) []string {
 // lemma on ℤ's operations alone: windows32's `div` is then undecided, and the
 // check reports it.
 func TestTheLibraryIsDecidedOnEveryTargetItServes(t *testing.T) {
+	planted.Beside(t)
 	tgs := numeralTargets(t)
 	var names []string
 	for _, tg := range tgs {
@@ -95,6 +96,7 @@ func TestTheLibraryIsDecidedOnEveryTargetItServes(t *testing.T) {
 
 // THE COPY'S ARGUMENTS ARE IN ITS SETS, or it takes no fact with it (ir/fit.go): the division by a word was proven for a divisor in 1..2²⁸−1.
 func TestALibrarysFactsAreOfItsSets(t *testing.T) {
+	t.Parallel()
 	tg := numeralTargets(t)[0]
 	c, err := stagedLibrary(tg, true, "div-small", "div-small", "nat-", 0, 0)
 	if err != nil {

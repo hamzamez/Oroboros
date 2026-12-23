@@ -15,6 +15,7 @@ import (
 // environment: 0 1 0 1, then 4. A λ that writes the buffer under the same host
 // stays refused by R3. THE PLANTED FAULT refuses the read by R3 again.
 func TestABufferOnlyReadIsAValueAtTheCall(t *testing.T) {
+	t.Parallel()
 	const delim = "use io\nuse go\nuse go/strings\n\n" +
 		"fn first_delim(s ∈ go.bytestring) (Int) {\n" +
 		"    var class := array { 0 : _ ∈ 0..255 }\n" +

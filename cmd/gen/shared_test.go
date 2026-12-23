@@ -14,6 +14,7 @@ import (
 // A DEFINITION PROVEN IS TAKEN AT ITS CALLS (eval/shared.go): its claims are proven once at the unknowns of its sets, and every copy of it takes them, so what a program asks of the prover follows its source and
 // not its copies. Counted in claims and not in seconds.
 func TestADefinitionProvenIsTakenAtItsCalls(t *testing.T) {
+	planted.Beside(t)
 	if !planted.Due(t) {
 		return
 	}
@@ -65,6 +66,7 @@ func TestADefinitionProvenIsTakenAtItsCalls(t *testing.T) {
 // WHAT DOES NOT STAND ALONE IS STILL ITS CALLS'. No double is 0.01, so `money` by itself has no representation, and a program compares what it gives exactly: refused at its own unknowns, it is staged at each call as
 // before, and nothing is said of it.
 func TestWhatDoesNotStandAloneIsItsCalls(t *testing.T) {
+	planted.Beside(t)
 	if !planted.Due(t) {
 		return
 	}
@@ -81,6 +83,7 @@ func TestWhatDoesNotStandAloneIsItsCalls(t *testing.T) {
 
 // A PROOF LEAVES NOTHING IN THE PROGRAM: a definition whose `var` a host's function keeps, called twice, has the two cells of its two calls and no third.
 func TestAProofLeavesNothingInTheProgram(t *testing.T) {
+	planted.Beside(t)
 	if !planted.Due(t) {
 		return
 	}
@@ -119,6 +122,7 @@ export fn main() { button("left"); button("right") }
 
 // A CLAIMED BINDER'S ENDS ARE NO CODE'S where nothing is left to prove: `v ∈ 0..n - 1 = e` computes n - 1 for its fact alone.
 func TestABindersEndsAreNoCodesWhereAllIsTaken(t *testing.T) {
+	planted.Beside(t)
 	if !planted.Due(t) {
 		return
 	}
@@ -176,6 +180,7 @@ export fn f(c ∈ Bool, d ∈ Bool) (Int) { middle(c) * 10 + middle(d) }
 // were left without what is said of every element, a step of a proof that is done; but it promises nothing itself, so its caller had no zero, and TinyRetroPad was refused from 7a2792b3 on. Beside it the
 // same where the dialog answered no, which promises nothing.
 func TestACopyKeepsWhatAHostPromised(t *testing.T) {
+	planted.Beside(t)
 	src := func(answer string) map[string]string {
 		return map[string]string{"p.oro": `use windows/commdlg
 fn save_with(flags ∈ 0..2^32-1, file ∈ Array(0..255)) (Option(Array(0..255))) where len(file) == 260 {

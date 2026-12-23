@@ -18,6 +18,7 @@ import (
 // which puts its input in capitals, or ends with a status, or never ends. Each line of the log is compared with the one Go's slog writes of the
 // same record, its time and how long it took read back from the line.
 func TestGoldenComparesACommandsAnswers(t *testing.T) {
+	t.Parallel()
 	if _, err := exec.LookPath("go"); err != nil {
 		t.Skip("go is not on the path")
 	}

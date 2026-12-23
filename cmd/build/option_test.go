@@ -47,6 +47,7 @@ export fn main() {
 // holding a NUL refused, and accepted with its claim dropped; the projection
 // of the `inout` struct's reference unresolved (its `where` undecided).
 func TestAnOptionAtAPointerFieldIsANicheAtNull(t *testing.T) {
+	t.Parallel()
 	if testing.Short() {
 		t.Skip("starts processes on two triples")
 	}
@@ -75,6 +76,7 @@ func TestAnOptionAtAPointerFieldIsANicheAtNull(t *testing.T) {
 // other way, 1 0 1, which the fault that writes NULL for some must give; and
 // the copy's Option passed raw, its tag and slot, does not lower.
 func TestAnInStructsOptionIsItsSection(t *testing.T) {
+	t.Parallel()
 	const src = `use win/print
 use windows/winuser
 use windows/libloaderapi

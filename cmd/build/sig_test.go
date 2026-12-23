@@ -17,6 +17,7 @@ import (
 // key and signature Go's crypto/ed25519's, and the law, verify(pub(k), m, sign(k, m)), "ok"; a bit of the message or of the signature
 // flipped, "bad", status 1; a seed that is not 32 bytes in hex, status 2.
 func TestSigIsEd25519WithItsLaw(t *testing.T) {
+	t.Parallel()
 	dir := t.TempDir()
 	exe := filepath.Join(dir, "sig.exe")
 	if err := run("../../targets", "../../examples/crypto/sig.oro", "go", exe, "../../lib", false, false, ""); err != nil {

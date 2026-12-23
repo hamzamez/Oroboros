@@ -19,6 +19,7 @@ import (
 // FAULT: the and with its high digits or'ed must disagree, so the comparison
 // can fail.
 func TestTheBitOperationsOnTheWholeWordAreTheSplits(t *testing.T) {
+	t.Parallel()
 	node, err := exec.LookPath("node")
 	if err != nil {
 		t.Skip("no node")

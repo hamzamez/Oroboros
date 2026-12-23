@@ -162,6 +162,7 @@ func firstCell(x Exp, stores map[int]int) (cell *Cell) {
 // THE WALK IS THE PATHS' (held-failures-2026-12-22): on random programs of stores, reads, choices, loops and crashes, the stores the evaluator's walk finds lost are those a run forward over every path finds, each and no other.
 // The walk goes backward and settles a loop by its greatest answer, so the two share nothing.
 func TestStoresAgreeWithTheirPaths(t *testing.T) {
+	planted.Beside(t)
 	seed := rand.Int63n(1 << 40)
 	if v, err := strconv.ParseInt(os.Getenv("ORO_SEED"), 10, 64); err == nil {
 		seed = v
@@ -208,7 +209,7 @@ func TestStoresAgreeWithTheirPaths(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	emit.ResetImports()
+	tg.PrintAnew()
 	r, err := core.LoadResolved(forms, core.SearchPath([]string{filepath.Join("..", "lib")}), tg)
 	if err != nil {
 		t.Fatal(err)

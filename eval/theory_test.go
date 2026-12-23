@@ -257,6 +257,7 @@ func TestATailChoiceIsABranch(t *testing.T) {
 // last: kdlevel's o[sb + jq + k] owes jq <= k − 1, the bound of an arm of jq's start that every back edge keeps (ir/invariant.go,
 // PlantArmBoundUnproposed refuses it again).
 func TestKNStarsInstancesByTheEvaluator(t *testing.T) {
+	planted.Beside(t)
 	tg, err := emit.LoadTarget(filepath.Join("..", "targets", "windows"))
 	if err != nil {
 		t.Fatal(err)

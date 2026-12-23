@@ -16,6 +16,7 @@ import (
 // examples/net/site.oro ANSWERS WHAT A SERVER ANSWERS (targets/go/net/http/httptest.oro; golib-http-2026-12-22): the same paths are asked of Go's file server
 // over a connection of 127.0.0.1, whose answers are the program's lines.
 func TestSiteAnswersAsAServerWould(t *testing.T) {
+	t.Parallel()
 	dir := t.TempDir()
 	exe, www := filepath.Join(dir, "site.exe"), filepath.Join(dir, "www")
 	if err := run("../../targets", "../../examples/net/site.oro", "go", exe, "../../lib", false, false, ""); err != nil {

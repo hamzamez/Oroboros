@@ -11,6 +11,7 @@ import (
 // sample, 0⁰ = 1 and the negative bases of both parities included, capped (n
 // in the word) or not.
 func TestAPowerIsAMonoidHomomorphism(t *testing.T) {
+	t.Parallel()
 	boxes := [][4]int64{{-3, 3, 0, 5}, {-10, -2, 1, 7}, {0, 1, 0, 40}, {-1, 1, 3, 9}, {2, 9, 4, 4}, {-5, 0, 0, 1}, {-7, 7, 60, 63}}
 	for _, b := range boxes {
 		got := powIV(rangeIV(b[0], b[1]), rangeIV(b[2], b[3]))
@@ -91,6 +92,7 @@ func TestThePowersLemmaBoundsItsProducts(t *testing.T) {
 // power as one operation, by its interval rule, before the expansion (DecideExpanded after decideClaims), so the lemma's
 // bound as a loop threshold, PlantLemmaNoThreshold's site, decides no verdict on this path (viagen-2026-12-06; the census).
 func TestAPowersClaimAboveTheWordIsDecided(t *testing.T) {
+	t.Parallel()
 	for _, src := range []string{
 		"export fn calc(n ∈ -10..10) (-2^340..2^340) { n ^ 41 }\n",
 		"export fn calc(n ∈ -10..10, k ∈ 0..41) (-2^340..2^340) { n ^ k }\n",
@@ -111,6 +113,7 @@ func TestAPowersClaimAboveTheWordIsDecided(t *testing.T) {
 // 2⁶³ / bits, 63·2⁶² under the cap, and `x ^ y` with both in 0..2^62 computed 2⁶² raised to 2⁶² for ever. The bound's end is ∞,
 // and the product that wrapped is the exact one here.
 func TestAPowersEndPastTheCapIsInfinite(t *testing.T) {
+	t.Parallel()
 	k := new(big.Int).Lsh(big.NewInt(1), 62)
 	if got := powBits(63, k); got.Cmp(big.NewInt(endCap)) <= 0 || got.Sign() <= 0 {
 		t.Errorf("63·2⁶² = %v, which is past the cap", got)

@@ -17,6 +17,7 @@ const (
 // A FAILURE THAT IS HELD IS USED (held-failures-2026-12-22, ADR 0262): one put in a `var`, a pair, a record or a table is asked for as one bound to a name is. A `var` is the names of its versions, so what a store wrote is
 // read on every path before the next store or the end of the block.
 func TestAFailureHeldIsUsed(t *testing.T) {
+	planted.Beside(t)
 	of := func(pre, body string) string {
 		return heldHead + pre + "export fn f(n ∈ 0..9) (Int) {\n    " + body + "\n}\n"
 	}

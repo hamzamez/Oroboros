@@ -2,6 +2,7 @@ package core
 
 import (
 	"fmt"
+	"github.com/hamzamez/oroboros/tally"
 	"math/big"
 	"os"
 	"path/filepath"
@@ -331,7 +332,7 @@ var PlantReaderFindsItsOwn bool
 var PlantImportsUnshared bool
 
 // ImportReads counts the import files read and lexed, for the memo's test.
-var ImportReads int
+var ImportReads tally.N
 
 func (im *Imports) memo() bool { return im != nil && !PlantImportsUnshared }
 
@@ -364,7 +365,7 @@ func (im *Imports) file(path string) *importedFile {
 	f := &importedFile{}
 	if ExactFile(filepath.Dir(path), filepath.Base(path)) {
 		if b, err := os.ReadFile(path); err == nil {
-			ImportReads++
+			ImportReads.Inc()
 			f.present = true
 			f.notations = declaredNotations(string(b))
 			// its own notations, from the `use` lines that begin it, so that a library using one is read

@@ -13,6 +13,7 @@ import (
 // of what never changes; a pure call of an object answers of it as it is (ADR 0256), so `t = array { size(l) + k : … }; push(l); t[0]` gave the size after the push. Through a definition, in a loop, and out of the definition that made it, the same.
 // `far` is given its list back, `l' ↦ _`, and asks it all the same. Planted: PlantRuleReadsObjectLate.
 func TestARuleReadsAnObjectWhereItIsWritten(t *testing.T) {
+	planted.Beside(t)
 	const hx = `provides go hx {
     pub set L = host "*list.List"
     pub fn mk(n ∈ 0..9) (L) pure { host expr "func(n int) *list.List { l := list.New(); for range n { l.PushBack(n) }; return l }(${n})" import "container/list" }

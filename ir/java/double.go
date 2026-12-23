@@ -4,7 +4,6 @@ import (
 	"fmt"
 
 	"github.com/hamzamez/oroboros/core"
-	"github.com/hamzamez/oroboros/emit"
 	"github.com/hamzamez/oroboros/ir"
 )
 
@@ -315,7 +314,7 @@ func (p *printer) shr(s *ir.Stmt, n, xh, xl string, needH bool) {
 // divw and remw): one oroDivlu, the remainder x − q·w on the low digit. A quotient by a constant comes here only under
 // ir.PlantDivisionByKernel: the theory divides by a constant's reciprocal where the division is emulated, as on the JVM.
 func (p *printer) divide(s *ir.Stmt, n, xh, xl string) {
-	emit.JavaRecords["oroDivlu"] = divlu
+	p.tg.Printed().JavaRecords["oroDivlu"] = divlu
 	dv := p.ref(s.Args[1])
 	if p.tyOf(s.Args[1]) != "long" {
 		dv = "((long) " + dv + ")"

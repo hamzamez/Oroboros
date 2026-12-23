@@ -9,6 +9,7 @@ import (
 // representation operator with no definition is not bound, in the same words on a
 // target that holds the name and on one that does not.
 func TestARealizationIsNotBoundInAProgram(t *testing.T) {
+	t.Parallel()
 	const src = "use io\n\nexport fn main() { io.print_line(decimal(big_of(5))) }\n"
 	for _, target := range []string{"go", "js", "java", "windows"} {
 		_, err := surfaceGen(t, target, map[string]string{"p.oro": src})
@@ -22,6 +23,7 @@ func TestARealizationIsNotBoundInAProgram(t *testing.T) {
 // host name the program wrote. Kept under its own spelling it would be an OCall
 // of `big-mod`, which the representation passes read as the target's.
 func TestADefinitionOfARealizationsNameIsFresh(t *testing.T) {
+	t.Parallel()
 	kept := "fn big_mod(x ∈ 0..1000) (0..2000) {\n" +
 		"    loop s = x, i = 0 {\n        i < 3 -> again(s + 1, i + 1)\n        else -> s\n    }\n}\n\n" +
 		"export fn run(n ∈ 0..100) (0..20000) {\n"

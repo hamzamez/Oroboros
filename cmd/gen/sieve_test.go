@@ -96,6 +96,7 @@ func TestAnArmOwesItsOwnClaim(t *testing.T) {
 
 // ERATOSTHENES' SIEVE, struck from p·p and stopped at √n, is proven: what it leaves is prime, and no prime is gone; and its classic mistakes are refused.
 func TestTheSieveIsProven(t *testing.T) {
+	t.Parallel()
 	b, err := os.ReadFile("../../examples/logic/eratosthenes.oro")
 	if err != nil {
 		t.Fatal(err)

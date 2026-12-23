@@ -17,6 +17,7 @@ import (
 // levels (examples/image/levels.oro) COUNTS A PHOTOGRAPH'S LUMAS: pictures of a fresh seed, coloured and grey, against a count of the planes Go decodes; the sixteen parts, the mean to
 // two places by integers, and the ends. A photograph of four inks has no witness here: Go writes none.
 func TestLevelsCountsTheLumas(t *testing.T) {
+	t.Parallel()
 	dir := t.TempDir()
 	exe := filepath.Join(dir, "levels.exe")
 	if err := run("../../targets", "../../examples/image/levels.oro", "go", exe, "../../lib", false, false, ""); err != nil {

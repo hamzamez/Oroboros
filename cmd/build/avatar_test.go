@@ -21,6 +21,7 @@ import (
 // drawing of the square under a mask counted here by its definition, the points of a pixel nearer the centre than the radius. A picture past the program's size, no picture and no file
 // each say so.
 func TestAvatarIsTheMiddleUnderADisc(t *testing.T) {
+	t.Parallel()
 	dir := t.TempDir()
 	exe := filepath.Join(dir, "avatar.exe")
 	if err := run("../../targets", "../../examples/image/avatar.oro", "go", exe, "../../lib", false, false, ""); err != nil {

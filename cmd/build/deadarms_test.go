@@ -11,6 +11,7 @@ import (
 // A TEST OF A NAME OF A VALUE PAST THE WORDS IS ANSWERED WHERE THE TESTS ABOVE IT ANSWER IT (ir/decidedguards.go; deadarms-2026-12-22): the arm it rules out is no part of the program. Left a test, the arm was compiled as if it ran, of facts the rung and the
 // double word had lost: a result in the unsigned word that nothing claims, an operation of nothing asked for a proof. By an interval (PlantDeadArmYields), and by the one thing said of a number that no interval says, x ≠ c (PlantUnequalUnread).
 func TestASettledTestOfAPastValue(t *testing.T) {
+	planted.Beside(t)
 	src := func(f, ns, ms string) string {
 		return "use io\nfn f(n ∈ Int, m ∈ Int) () { ignore(io.print_int(" + f + ")) }\nfn mk(q ∈ 0..3, a ∈ Int) (Int) { loop i = 0, x = a { i >= q -> x; else -> again(i + 1, x * 3 - x * 2) } }\n" +
 			"export fn run(q ∈ 0..3) () { loop k = 0 { k > 3 -> (); else -> { n = case { " + ns + " }; m = case { " + ms + " }; f(mk(q, n), mk(q, m)); again(k + 1) } } }\nexport fn main() () { run(2) }\n"
@@ -49,6 +50,7 @@ func TestASettledTestOfAPastValue(t *testing.T) {
 
 // A WORD NAMED BY A GUARD AGAINST A DOUBLE WORD'S VALUE IS THAT WORD (ir/expanddouble.go). The guard is the theory's order once the value is its digits, so the name goes; what read it then read a name no one made (W2). PlantNameAgainstEUnnamed.
 func TestAWordNamedAgainstADoubleWord(t *testing.T) {
+	planted.Beside(t)
 	const src = `use io
 fn f(n ∈ Int, m ∈ Int) () { ignore(io.print_int(if n == 2^100 { v = m / 7; if v >= m && v < 0 { m } else { n } } else { 1 })) }
 fn mk(q ∈ 0..3, a ∈ Int) (Int) { loop i = 0, x = a { i >= q -> x; else -> again(i + 1, x * 3 - x * 2) } }
@@ -73,6 +75,7 @@ export fn main() () { run(2) }
 
 // A CHOICE BETWEEN TWO WORDS IS OF ℤ: m − 1 is proven in the signed word and n − 1 in the unsigned, and the choice's set, −2^63 to 2^64 − 2, is in neither. Each word's inclusion into ℤ is there, and it was refused as an unsigned word at an `Int`.
 func TestAChoiceBetweenTwoWords(t *testing.T) {
+	planted.Beside(t)
 	const src = `use io
 fn f(n ∈ Int, m ∈ Int) () { ignore(io.print_int(if m > -2^63 { m - 1 } else { n - 1 })) }
 export fn run(q ∈ 0..3) () { loop k = 0 { k > 1 -> (); else -> { n = case { k == 0 -> 2^64 - 1; k == 1 -> -8; else -> 0 }; m = case { k == 0 -> -2^63 - 1; k == 1 -> 2^63; else -> 0 }; f(n, m); again(k + 1) } } }
@@ -97,6 +100,7 @@ export fn main() () { run(2) }
 
 // WHAT IS KNOWN OF A VALUE STAYS WITH THE VALUE (quotfact-2026-12-22): m / −5 is computed as −(m / 5), and what was known of the first was left on the second. Its set was negative numbers, m / 5 is natural, so the arm was one no execution enters and its values zeros: windows printed 0 0 0.
 func TestAQuotientsFactIsItsOwn(t *testing.T) {
+	planted.Beside(t)
 	const src = `use io
 fn f(n ∈ Int, m ∈ Int) () { ignore(io.print_int(if m == 2^64 { v = m / (0 - 5); if v == 2^53 { n } else { 0 + n } } else { 0 })) }
 export fn run(q ∈ 0..3) () { loop k = 0 { k > 2 -> (); else -> { n = case { k == 0 -> 2^63 + 1; k == 1 -> 7; else -> 0 - 2^63 - 1 }; m = case { k == 1 -> 2^64; else -> 0 }; f(n, m); again(k + 1) } } }

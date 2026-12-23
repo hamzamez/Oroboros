@@ -101,6 +101,7 @@ export fn main() {
 //   - the zero fill the host's null: the hole's read fails;
 //   - a stored object still written in place: the powers are all the last one.
 func TestATableIsRepresentedPositionByPosition(t *testing.T) {
+	planted.Beside(t)
 	var want []string
 	say := func(v *big.Int) { want = append(want, v.String()) }
 	pow := func(a, n int64) *big.Int { return new(big.Int).Exp(big.NewInt(a), big.NewInt(n), nil) }
@@ -176,6 +177,7 @@ export fn main() {
 // holds and no table does, is ℤ's. Its faults, with the export compiled whole, are
 // cmd/gen's TestAResultTablesFaults.
 func TestAResultTableIsRhoOfItsElements(t *testing.T) {
+	t.Parallel()
 	prefix := func(where string) string {
 		return `use io
 export fn prefix_sums(t ∈ Array(0..255)) (Array(Int))` + where + ` {
@@ -204,6 +206,7 @@ export fn main() {
 // `if`'s arms are. Read as a word, a product past the word computed beside a buffer was
 // refused at an export declared `Int`, whose result is ℤ. The fault is that reading.
 func TestAScopesValueIsAJoinOfTheRung(t *testing.T) {
+	planted.Beside(t)
 	const src = `use io
 export fn f(n ∈ 0..10^12) (Int) {
     var b := array { 0 : _ ∈ 0..3 }
@@ -249,6 +252,7 @@ export fn main() { sums(array { 2^61 + 5, -2^60, 7 }, array { 2^62 - 1, 2^61 + 3
 // as numerals on windows; the digits stored swapped; W14 reading no such table, which must
 // refuse the store.
 func TestADoubleWordTable(t *testing.T) {
+	planted.Beside(t)
 	a := []*big.Int{new(big.Int).Add(new(big.Int).Lsh(big.NewInt(1), 61), big.NewInt(5)),
 		new(big.Int).Neg(new(big.Int).Lsh(big.NewInt(1), 60)), big.NewInt(7)}
 	b := []*big.Int{new(big.Int).Sub(new(big.Int).Lsh(big.NewInt(1), 62), big.NewInt(1)),
@@ -310,6 +314,7 @@ export fn main() { show(3) }
 // narrow element read unsigned, a negative one answering its residue; every element but a
 // byte held in a word, where no i16 is stored.
 func TestAnElementIsHeldInItsCarrier(t *testing.T) {
+	planted.Beside(t)
 	const want = "-31197 -2397 -1949999997"
 	for _, target := range []string{"go", "windows"} {
 		if out, err := runOn(t, elemWidths, target); err != nil || out != want {

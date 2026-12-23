@@ -73,11 +73,11 @@ func TestASortedTableHoldsWhatItWasGiven(t *testing.T) {
 	ir.NoCache = true // a stored proof says nothing
 	defer func() { ir.NoCache = stored }()
 	said := func() int { // of members in a program that sorts by a comparator, whose order is its fact of several variables
-		was := ir.MembersSaid
+		was := ir.MembersSaid.Get()
 		if _, err := genGo(t, string(lookup)); err != nil {
 			t.Error(err)
 		}
-		return ir.MembersSaid - was
+		return ir.MembersSaid.Get() - was
 	}
 	few := said()
 	if few > 100 {
@@ -105,6 +105,7 @@ func TestASortedTableHoldsWhatItWasGiven(t *testing.T) {
 
 // A NAMED RANGE IS ITS RANGE in an export's header (ADR 0073): go.Word is -2^63..2^63-1, of a number, a result, and a table's elements.
 func TestANamedRangeIsItsRange(t *testing.T) {
+	planted.Beside(t)
 	const table = "use go\nexport fn g(t ∈ Array(go.Word) inout) () where len(t) == 3 { t[0] := 1 }\n"
 	const result = "use go\nexport fn g(n ∈ 0..9) (r ∈ go.Word) { n + 1 }\n"
 	verdicts(t, []struct{ what, src, why string }{
@@ -127,6 +128,7 @@ func TestANamedRangeIsItsRange(t *testing.T) {
 
 // A LENT NAME IS WHAT IT WAS, and primed what the call left (ADR 0070): sort.Ints says that its answer holds what it was given, elems(x) of x before, so a bound of the elements before is one after, and the table before is not in order for having been sorted.
 func TestALentNameIsWhatItWas(t *testing.T) {
+	planted.Beside(t)
 	const src = "use go\nuse go/sort\nexport fn f(t ∈ Array(go.Word) inout) (r ∈ Int) where len(t) >= 2 && t[0] == 7 && (∀ i ∈ 0..len(t) - 1 : t[i] >= 5) {\n    sort.Ints(t)\n    assert t[1] >= 5\n    7\n}\n"
 	if _, err := genGo(t, src); err != nil {
 		t.Error(err)

@@ -56,8 +56,8 @@ func TestAnInstanceIsMadeByApplication(t *testing.T) {
 	if strings.Contains(code, "== nil") {
 		t.Errorf("the option was read off E's nil, not off the comma-ok flag (spec/typevalues.md §7):\n%s", code)
 	}
-	if !emit.Imports["strconv"] || !emit.Imports["errors"] {
-		t.Errorf("the instance's packages are not imported: %v", emit.Imports)
+	if !lastOn.Printed().Imports["strconv"] || !lastOn.Printed().Imports["errors"] {
+		t.Errorf("the instance's packages are not imported: %v", lastOn.Printed().Imports)
 	}
 }
 
@@ -240,6 +240,7 @@ func TestAnInstanceIsAFunctionOfItsName(t *testing.T) {
 // ONE NAMESPACE (§2): a module that declares a name as a type and as a value is
 // refused, which is how the hand NumError constructor was found.
 func TestOneNamespace(t *testing.T) {
+	t.Parallel()
 	dir := t.TempDir()
 	if err := os.WriteFile(dir+"/t.oro", []byte(`backend go
 repr -2^63..2^63-1 word

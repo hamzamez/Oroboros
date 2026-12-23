@@ -42,6 +42,7 @@ func TestATablesStorageIsInTheText(t *testing.T) {
 // input (llvm.FileOf's inner), the evaluator's callees and outlined blocks, so the text carries it, `(internal)`, read back as
 // it was written.
 func TestAnInternalFunctionIsInTheText(t *testing.T) {
+	t.Parallel()
 	const text = `(ir 1
   (target windows)
   (stage P)

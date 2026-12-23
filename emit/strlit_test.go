@@ -13,6 +13,7 @@ import (
 // which scalars exist.
 
 func TestStringLiteralRendering(t *testing.T) {
+	t.Parallel()
 	for _, c := range []struct{ in, goWant, u16Want string }{
 		{"AB", `"AB"`, `"AB"`},
 		{"a\tb", `"a\tb"`, `"a\tb"`},
@@ -48,6 +49,7 @@ func TestStringLiteralRendering(t *testing.T) {
 // Totality is the requirement string-literals.md §2 puts first, and it is the
 // one a table of examples cannot establish.
 func TestEveryScalarRendersAndRoundTrips(t *testing.T) {
+	t.Parallel()
 	checked := 0
 	for r := rune(0); r <= 0x10FFFF; r++ {
 		if r >= 0xD800 && r <= 0xDFFF {
@@ -111,6 +113,7 @@ func hexVal(c byte) int {
 // besides `u` — `\a` and `\v` do not exist in Java, and `\U` exists only in Go,
 // which is what string-literals.md §6.2 measured breaking.
 func TestUTF16RenderingUsesOnlyEscapesBothHostsHave(t *testing.T) {
+	t.Parallel()
 	ok := map[byte]bool{92: true, 0x22: true, 'n': true, 'r': true, 't': true, 'u': true}
 	for r := rune(0); r <= 0x10FFFF; r += 7 { // a stride, since this is a shape check
 		if r >= 0xD800 && r <= 0xDFFF {

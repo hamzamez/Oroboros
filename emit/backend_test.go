@@ -26,6 +26,7 @@ import (
 // `cmd/gen` against that target, so a latent miscompilation sat in the tree
 // looking exactly like a working one.
 func TestTheTargetSaysWhichBackendCompilesIt(t *testing.T) {
+	t.Parallel()
 	for _, c := range []struct{ dir, want string }{
 		{"../targets/go", "go"},
 		{"../targets/js", "js"},
@@ -55,6 +56,7 @@ func TestTheTargetSaysWhichBackendCompilesIt(t *testing.T) {
 // exists to show reduction stopping at a different point under `cmd/oro`.
 // Emitting from it is what is refused.
 func TestATargetWithNoBackendIsRefusedForEmission(t *testing.T) {
+	t.Parallel()
 	for _, dir := range []string{"../targets/blas.oro", "../targets/tutorial.oro"} {
 		tg, err := LoadTarget(dir)
 		if err != nil {
@@ -93,6 +95,7 @@ func TestATargetWithNoBackendIsRefusedForEmission(t *testing.T) {
 // the same name in a sub-module is a host API binding that shares it
 // (overloading.md §3).
 func TestSpellingLookupIsDeterministic(t *testing.T) {
+	t.Parallel()
 	tg, err := LoadTarget("../targets/js")
 	if err != nil {
 		t.Fatal(err)

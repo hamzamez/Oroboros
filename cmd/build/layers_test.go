@@ -12,6 +12,7 @@ import (
 // output without a line break were `node`'s, archived (ADR 0223), and a program that uses one
 // is refused for the browser, where it would stop at its first line.
 func TestAPageHasNoFiles(t *testing.T) {
+	t.Parallel()
 	build := func(src, target string) (string, error) {
 		dir := t.TempDir()
 		p, out := filepath.Join(dir, "p.oro"), filepath.Join(dir, "p.mjs")

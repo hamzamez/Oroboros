@@ -16,6 +16,7 @@ import (
 // two types, refused by W5 (PlantTheoryHeaderIsHosts). With the header as written, as the reducer's instances had it, the
 // fixed limbs' factorial (0..2^300, base 2^24) prints on windows.
 func TestATheorysInstanceHasNoHost(t *testing.T) {
+	planted.Beside(t)
 	const src = `use win/print
 fn fact(n ∈ 0..50) (0..2^300) {
     loop acc = 1, i = 2 { i > n -> acc; else -> again(acc * i, i + 1) }

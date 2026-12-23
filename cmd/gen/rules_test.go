@@ -40,6 +40,7 @@ func TestTwoElementsOfARuleAreTwo(t *testing.T) {
 
 // A RULE IN A CLAIM IS THE TABLE IT IS (eval/logic.go, ruled): a spec is applied to it, and nothing of it is emitted.
 func TestASpecIsOfARule(t *testing.T) {
+	t.Parallel()
 	const most = sumSpec + "fn most(t ∈ Array(Int), n ∈ Nat, c ∈ Int) () where n <= len(t) && (∀ i ∈ 0..n - 1 : t[i] <= c) ensure sum(t, n) <= c * n { if n > 0 { assert most(t, n - 1, c) } }\n"
 	digits := func(step, most_ string) string {
 		return most + "export fn f(a ∈ Array(0..999)) (r ∈ Int) where len(a) <= 100 ensure r <= 900 {\n    n = len(a)\n    h = array { a[i] % 10 : i ∈ 0..n - 1 }\n" +

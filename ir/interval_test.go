@@ -232,6 +232,7 @@ func TestNarrowIsSound(t *testing.T) {
 // TestLatticeLaws: join contains both, meet contains what both contain, and
 // widening contains both (it is an upper bound).
 func TestLatticeLaws(t *testing.T) {
+	t.Parallel()
 	ds := domains()
 	for _, a := range ds {
 		for _, b := range ds {
@@ -258,6 +259,7 @@ func TestLatticeLaws(t *testing.T) {
 // (2) An ascending chain of it stabilises: repeatedly widening against a
 // growing sequence changes each end at most |T| + 1 times.
 func TestThresholdWideningIsAWidening(t *testing.T) {
+	t.Parallel()
 	th := []ep{ei(-5), ei(-1), ei(0), ei(2), ei(3), ei(6), ei(math.MaxInt64), u64Max}
 	ds := domains()
 	for _, a := range ds {
@@ -291,6 +293,7 @@ func TestThresholdWideningIsAWidening(t *testing.T) {
 // (and (<= 0 n) (< n 1048576)), must leave n in [0, 1048575]; without the rule
 // it stayed [0, +∞] and none of the function's eight operations was proven.
 func TestAnAssumptionReachesThroughAPi(t *testing.T) {
+	t.Parallel()
 	src, err := os.ReadFile("testdata/assume-pi.ir")
 	if err != nil {
 		t.Fatal(err)
@@ -321,6 +324,7 @@ func TestAnAssumptionReachesThroughAPi(t *testing.T) {
 // operation lands in, x lies in what the inverse returns (Benhamou et al.'s
 // HC4-revise is sound exactly when each of these is).
 func TestTheBackwardRulesAreSound(t *testing.T) {
+	t.Parallel()
 	ds := domains()
 	for _, z := range ds {
 		for x := int64(-40); x <= 40; x++ {

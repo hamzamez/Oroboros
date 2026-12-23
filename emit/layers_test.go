@@ -25,6 +25,7 @@ func writeTarget(t *testing.T, dir, name, body string) {
 // error whichever file is read first, and between layers the nearer one wins,
 // silently and deterministically.
 func TestGlueIsOrderFreeAndOverrideIsOrdered(t *testing.T) {
+	t.Parallel()
 	root := t.TempDir()
 
 	// Two layers, both declaring `f`, disagreeing on purpose.
@@ -75,6 +76,7 @@ func TestGlueIsOrderFreeAndOverrideIsOrdered(t *testing.T) {
 // case — which is the practical half of the question this was built for: a
 // user's target can live beside the program AND the built-ins stay on the path.
 func TestAnAbsentLayerIsTheIdentity(t *testing.T) {
+	t.Parallel()
 	root := t.TempDir()
 	writeTarget(t, filepath.Join(root, "x"), "a",
 		"backend go\nfn f(a ∈ Int) (Int) pure { host expr \"${a}\" }\n")
@@ -102,6 +104,7 @@ func TestAnAbsentLayerIsTheIdentity(t *testing.T) {
 // It is the LOWEST layer: a library's opinion about a host loses to the target's
 // own files, which are the authority on that host.
 func TestALibraryMayProvideANative(t *testing.T) {
+	t.Parallel()
 	root := t.TempDir()
 	lib := filepath.Join(root, "lib")
 	// in its package, std (ADR 0184)
@@ -137,6 +140,7 @@ func TestALibraryMayProvideANative(t *testing.T) {
 // keeps an absent layer as the identity: the refusal is the driver's, for what a
 // person typed, and the algebra is untouched.
 func TestANamedLayerThatDoesNotExistIsRefused(t *testing.T) {
+	t.Parallel()
 	root := t.TempDir()
 	src := filepath.Join(root, "p.oro")
 	missing := filepath.Join(root, "nothing-here")

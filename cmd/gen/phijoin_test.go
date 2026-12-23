@@ -11,6 +11,7 @@ import (
 // A CONDITIONAL THAT WRITES IS A JOIN (core/phi.go): what follows it is one continuation, whatever it writes, so n in a row are n
 // and not 2ⁿ.
 func TestAStatementThatWritesIsAJoin(t *testing.T) {
+	t.Parallel()
 	shapes := []struct{ name, stmt string }{
 		{"a cell, then an effect", "if n > %d { k := k + 1; ignore(io.print_int(k)) } else { () }"},
 		{"a buffer, then an effect", "if n > %d { b[1] := n; ignore(io.print_int(n)) } else { () }"},
@@ -50,6 +51,7 @@ func TestAStatementThatWritesIsAJoin(t *testing.T) {
 // WHAT A JOIN KNOWS is what both arms know: an index past the table in one arm is refused after it, one inside in both is not,
 // and a back edge after it is an edge.
 func TestAJoinKnowsWhatBothArmsKnow(t *testing.T) {
+	t.Parallel()
 	body := func(hi int) string {
 		return fmt.Sprintf(`export fn f(n ∈ 0..1000) (Int) {
     var k := 0
@@ -84,6 +86,7 @@ func TestAJoinKnowsWhatBothArmsKnow(t *testing.T) {
 
 // A MAP WRITTEN IN BOTH ARMS HAS A SIZE (emit/mapsize.go): between the least and the greatest of the arms'.
 func TestAMapWrittenInBothArmsHasASize(t *testing.T) {
+	t.Parallel()
 	src := func(capacity int, more string) string {
 		return fmt.Sprintf(`export fn f(n ∈ 0..1000) (Int) {
     var m := map(%d)
@@ -106,6 +109,7 @@ func TestAMapWrittenInBothArmsHasASize(t *testing.T) {
 
 // A RECORD'S CELL IS HANDED BACK BY A LOOP BESIDE IT (the book's finding 196), and an option's.
 func TestARecordsCellIsHandedBackByALoop(t *testing.T) {
+	t.Parallel()
 	const src = `export fn f(k ∈ 0..9) (Int) {
     var t := array { i : i ∈ 0..9 }
     var r := record { x : k, y : 2 }
@@ -121,6 +125,7 @@ func TestARecordsCellIsHandedBackByALoop(t *testing.T) {
 
 // A STORE AFTER A LOOP THAT FILLS THE BUFFER: the loop stands where its buffer is read, and has its length.
 func TestAStoreAfterALoopThatFills(t *testing.T) {
+	t.Parallel()
 	src := func(at string) string {
 		return `export fn f(n ∈ 1..100, v ∈ 0..9) (Int) {
     var b := array { 5 : k ∈ 0..n }

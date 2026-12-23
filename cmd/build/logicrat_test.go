@@ -16,6 +16,7 @@ import (
 // A false invariant is refused for its true reason, and the program answers a = 1000 − 0.006·i. f's argument is dynamic: called at a
 // constant, the loop is run by staging (ADR 0217), and no assumption reaches the IR.
 func TestAClaimFoldsItsNumerals(t *testing.T) {
+	planted.Beside(t)
 	loop := func(inv string) string {
 		return "use io\nfn f(n ∈ 0..1000) (Int) {\n    loop i = 0, a = 1000.000\n        invariant " + inv + "\n    {\n        i >= n -> round(Int, a)\n" +
 			"        else -> again(i + 1, round(D(3, 0..10^4), a - 0.0056, 'down))\n    }\n}\n" +

@@ -28,6 +28,7 @@ func verifiedOn(t *testing.T, src string) error {
 // selection on the image keeps every value the first one typed: the factorial
 // loop, whose numerals' digits are the unsigned word, still compiles.
 func TestTheWordsAreChosenOnTheRealizationsImage(t *testing.T) {
+	planted.Beside(t)
 	if err := verifiedOn(t, tableSrc); err != nil {
 		t.Fatalf("a table of a computed length, its storage realized: %v", err)
 	}

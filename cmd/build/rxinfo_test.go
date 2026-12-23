@@ -11,6 +11,7 @@ import (
 // examples/text/rxinfo.oro FINDS A PATTERN'S LEAST MATCH as a shortest path in its compiled graph (golib-text-2026-12-22). It is asked of the matcher instead: over the
 // letters a and b, the least length of a text Go's regexp matches whole, every text up to a length tried.
 func TestRxinfoFindsTheLeastMatch(t *testing.T) {
+	t.Parallel()
 	exe := builtExample(t, "text/rxinfo.oro")
 	const longest = 9
 	var texts []string

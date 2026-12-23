@@ -15,6 +15,7 @@ import (
 // core.CompilerOps, would let a program's kept definition of that spelling be read
 // as the operator. The scan fails if the pattern stops matching.
 func TestTheCompilersCallsAreListed(t *testing.T) {
+	t.Parallel()
 	written := regexp.MustCompile(`Op: OCall, Name: "([^"]+)"`)
 	line := regexp.MustCompile(`Op [!=]= OCall.*`)
 	read := regexp.MustCompile(`Name [!=]= "([^"]+)"`)

@@ -19,6 +19,7 @@ import (
 // byte, one whose content is not its checksum's too, and the archive's comment; a file added is read back with its content, its time to the second and DEFLATE, in place of every entry of its name. A
 // name the archive has not, a directory given as a file, an output that is there already and no archive each say so.
 func TestZipedEditsTheWordAnArchiveIs(t *testing.T) {
+	t.Parallel()
 	dir := t.TempDir()
 	exe := filepath.Join(dir, "ziped.exe")
 	if err := run("../../targets", "../../examples/os/ziped.oro", "go", exe, "../../lib", false, false, ""); err != nil {

@@ -10,6 +10,7 @@ import (
 
 // A LIST IS REVERSED IN PLACE (reversal-2026-12-22): one step of examples/logic/linkrev.oro, which the emission step proves whole. A ∀ over next[at(j)] and at(j − 1) is asked at the j that solves an application's argument, and what an instance makes is a generation later than what asked for it.
 func TestAListIsReversedInPlace(t *testing.T) {
+	planted.Beside(t)
 	// one step of it, small enough to fail soon
 	const step = `fn at(next ∈ Array(0..8), h ∈ 0..8, k ∈ Nat) (Int) { if k == 0 { h } else { if at(next, h, k - 1) == 8 { 8 } else { next[at(next, h, k - 1)] } } }
 fn step(a ∈ Array(0..8), next ∈ Array(0..8) inout, h ∈ 0..8, m ∈ 0..8, n ∈ 0..7, p ∈ 0..7, r ∈ 0..8) ()
@@ -33,9 +34,9 @@ export fn f(k ∈ 0..3) (Int) { k }
 		return
 	}
 	asked := func() (int, error) {
-		n := ir.InstancesMade
+		n := ir.InstancesMade.Get()
 		err := logicGen(t, step)
-		return ir.InstancesMade - n, err
+		return ir.InstancesMade.Get() - n, err
 	}
 	was, _ := asked()
 	for _, c := range []struct {

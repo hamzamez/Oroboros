@@ -12,6 +12,7 @@ import (
 // members of H: [0, 2^b) while every type above the word is non-negative, and
 // (−2^b, 2^b) once one admits a negative.
 func TestTheEnforcedSetHasASign(t *testing.T) {
+	t.Parallel()
 	nat := resultSig(t, "0..2^200")
 	zed := resultSig(t, "0 - 2^100..2^100")
 	if bits, signed, ok := BigHull(goWord, nat); !ok || bits != 201 || signed {
@@ -29,6 +30,7 @@ func TestTheEnforcedSetHasASign(t *testing.T) {
 // A SIGNED PROGRAM IS NOT PUT ON LIMBS where the target has a bignum, and a
 // non-negative one asked for limbs gets them (ADR 0029, decision 4).
 func TestASignedProgramIsNotPutOnLimbs(t *testing.T) {
+	t.Parallel()
 	tg, err := LoadTarget("../targets/go")
 	if err != nil {
 		t.Fatal(err)

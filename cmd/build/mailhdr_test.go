@@ -20,6 +20,7 @@ import (
 // date in some zone, against what Go's net/mail and mime make of them; and its addresses read again are written as they are,
 // String ∘ Parse idempotent. An address that is none is said, the status 1.
 func TestMailhdrWritesAHeaderInOneForm(t *testing.T) {
+	t.Parallel()
 	dir := t.TempDir()
 	exe := filepath.Join(dir, "mailhdr.exe")
 	if err := run("../../targets", "../../examples/mail/mailhdr.oro", "go", exe, "../../lib", false, false, ""); err != nil {

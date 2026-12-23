@@ -10,6 +10,7 @@ import (
 // and a failed command's CPU times, each at least 0; os.DirEntry is Go's alias of fs.DirEntry, one set by two names, bound here
 // to an entry os.ReadDir gives; and zip's and tar's Writer.AddFS write a directory's files, here into a buffer that is not empty.
 func TestTheSurveysKDeclared(t *testing.T) {
+	t.Parallel()
 	const src = `use go/flag
 use go/os as gos
 use go/os/exec

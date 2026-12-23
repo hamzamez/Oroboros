@@ -123,6 +123,7 @@ func ringWrong(t *testing.T, target string, seed int64, n int) (wrong []string) 
 }
 
 func TestATermOfTheRingIsItsValue(t *testing.T) {
+	planted.Beside(t)
 	seed, rounds := rand.Int63n(1<<40), 1
 	if v, err := strconv.ParseInt(os.Getenv("ORO_SEED"), 10, 64); err == nil {
 		seed = v
@@ -151,6 +152,7 @@ func TestATermOfTheRingIsItsValue(t *testing.T) {
 
 // A REMAINDER AND A QUOTIENT BY A WORD OF THE RUN, of any sign and any size, of a product past the word and of an integer of any size (ir/fit.go, ir/big.go): refused on windows until 2026-12-14 where the divisor was no constant.
 func TestARemainderByAWordOfTheRun(t *testing.T) {
+	t.Parallel()
 	const src = "use io\nfn p(a ∈ 0..2^63-1, w ∈ 1..2^63-1) (Int) { (a * 3) % w }\nfn s(a ∈ -2^62..2^62, b ∈ -2^62..2^62, w ∈ 1..2^62) (Int) { (a * b) % w }\n" +
 		"fn g(n ∈ 0..9, k ∈ 1..9) (Int) { b = k * 10^40 + 7; b % ((n - k) * (n - k) + 3) }\nfn h(n ∈ 0..4) (Int) { b = 0 - n * 10^40 - 7; b % (n - 5) + b / (n - 5) }\n" +
 		"export fn main() () { loop q = 0 { q >= 4 -> (); else -> { ignore(io.print_int(p(2^63 - 1 - q, 2^62 + q))); ignore(io.print_int(s(0 - 2^62 + q, 2^61 + 7, 2^40 + q))); " +
@@ -179,6 +181,7 @@ func TestARemainderByAWordOfTheRun(t *testing.T) {
 // it, y was taken into the big integer by the signed word's conversion, and x − y was 2⁶⁴. u64-of is the identity only on 0..2⁶³−1.
 // With the conversion read through whatever its argument, as before, the wrong answer comes back.
 func TestAResidueIsNoValueToRelate(t *testing.T) {
+	planted.Beside(t)
 	const seed = 263022816689
 	for _, target := range []string{"go", "windows"} {
 		for _, w := range ringWrong(t, target, seed, 25) {

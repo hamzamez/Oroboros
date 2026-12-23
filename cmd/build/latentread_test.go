@@ -10,6 +10,7 @@ import (
 // A CALL READS WHAT THE FUNCTION IT IS GIVEN READS (ruleobject-2026-12-22), as it does what that function does (ADR 0143's latent effect). A printer writes a pure call where its answer is used, past no store to what it reads, and asked that of
 // what the call is given alone: `i = strings.IndexFunc(s, fn(c) { … b[0] … }); b[0] := 5` was written after the store. So with a map's count, and with a host's object the function asks. Planted: PlantLatentReadMoves.
 func TestACallReadsWhatItsFunctionReads(t *testing.T) {
+	planted.Beside(t)
 	const hx = `provides go hx {
     pub set L = host "*list.List"
     pub fn mk(n ∈ 0..9) (L) pure { host expr "func(n int) *list.List { l := list.New(); for range n { l.PushBack(n) }; return l }(${n})" import "container/list" }

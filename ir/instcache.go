@@ -7,6 +7,7 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
+	"github.com/hamzamez/oroboros/tally"
 	"io"
 	"io/fs"
 	"os"
@@ -36,7 +37,7 @@ var NoCache = os.Getenv("ORO_NOCACHE") != ""
 var CacheExtra func() string
 
 // CacheStats counts the store's answers in this process.
-var CacheStats struct{ Hits, Misses, Stores, Rejected int }
+var CacheStats struct{ Hits, Misses, Stores, Rejected tally.N }
 
 // PlantCacheKeyNoPlants keys an instance without the planted faults on: a build under a fault reads the one built without it
 // (TestAStoredInstanceIsKeyedByItsFaults).
@@ -242,25 +243,25 @@ func loadCached(key string, dirs []string) (*Func, *Legality, error, bool) {
 	p := cachePath(key)
 	b, err := os.ReadFile(p)
 	if err != nil {
-		CacheStats.Misses++
+		CacheStats.Misses.Inc()
 		return nil, nil, nil, false
 	}
 	var e cacheEntry
 	if gob.NewDecoder(bytes.NewReader(b)).Decode(&e) != nil || !depsHold(e.Deps, dirs) {
-		CacheStats.Misses++
+		CacheStats.Misses.Inc()
 		return nil, nil, nil, false
 	}
 	var f *Func
 	if e.Fail == "" {
 		if f, err = DecodeFunc(e.Func); err != nil {
-			CacheStats.Misses++
+			CacheStats.Misses.Inc()
 			return nil, nil, nil, false
 		}
 	}
 	now := time.Now()
 	_ = os.Chtimes(p, now, now)
 	_ = os.Chtimes(filepath.Join(cacheDir(), exeDir()), now, now)
-	CacheStats.Hits++
+	CacheStats.Hits.Inc()
 	if e.Fail != "" {
 		return nil, nil, errors.New(e.Fail), true
 	}
@@ -313,7 +314,7 @@ func writeCached(key string, b []byte) {
 		os.Remove(tmp.Name())
 		return
 	}
-	CacheStats.Stores++
+	CacheStats.Stores.Inc()
 }
 
 // keptExes is how many executables' entries the trim keeps, the most recently used: one check runs 29 (gen, oro-build, the

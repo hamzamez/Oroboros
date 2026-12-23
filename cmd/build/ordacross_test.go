@@ -14,6 +14,7 @@ import (
 // holds both, and it was refused on every host with a 64-bit word. Each of the six relations, either way round, at the corners of both words, the
 // answers math/big's. A negative k's residue is 2⁶⁴ + k, above every u there is but the largest, so a sign unread answers wrongly (PlantOrderSignUnread).
 func TestAnOrderAcrossTheWords(t *testing.T) {
+	planted.Beside(t)
 	us := []string{"0", "1", "9223372036854775807", "9223372036854775808", "18446744073709551615"}
 	ks := []string{"-9223372036854775808", "-1", "0", "1", "9223372036854775807"}
 	src := "use io\n\nfn bits(u ∈ 0..2^64-1, k ∈ -2^63..2^63-1) (0..4095) {\n" +

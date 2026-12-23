@@ -25,12 +25,17 @@
 // `settable` beside it, what CanSet answers, and what takes a value out `exported`, what CanInterface does. An index is below the length as it is there, so Len is asked where the index is used and
 // not before a call that may write. What no `where` says is told beside the function: a key not assignable to its map's, arguments not of their function's types, a nil map written.
 //
-// WHAT IS WRITTEN. The elements of a slice may be set, and a table of the program's in a box is a slice of the program's own memory, which nobody writes: so ValueOf gives a COPY of the
-// elements of a slice, and of the rows of a [][]int, and what is set there is no table's. A table that a struct of Go's was made with, a pkix.Extension's Value,
-// is not copied: what sets an element of that field writes the table, and the compiler does not see it (golib3-refl-2026-12-23). Everything else is Go's own place, a field of the struct a pointer leads to: every setter writes what
-// Go's memory holds there, whoever else holds it. APPEND writes the room past a slice's end where it has it, as Go's does, so of two appends to one slice the second may write over the first's.
+// WHAT IS WRITTEN. A SLICE IS A VALUE HERE: a program changes which slice a place holds, and no function of this package writes an element of one where it lies. The reason is a table of the
+// program's, which nobody writes: Go shares it with the box, the struct or the pointer it was given to, and through Go's reflect each of its elements may be set, at any depth. So INDEX answers
+// what an element is, out of its place, SETINDEX and COPY give the place a new slice, APPEND clips the old one first, so two appends to one slice are two slices, CONVERT to a slice copies, since
+// the type may have methods that write the elements, and there is no conversion to a pointer at an array nor a CLEAR of a slice. In the algebra INDEX(i) is a projection and SETINDEX(i) its
+// override, (s[i := x])[i] = x and the others as they were, where Go's are a load and a store. An ARRAY is part of its place, and PLACE is where an element of it is, which is what Go's Index
+// answers; a struct's fields are places as Go's are. A setter writes a place of Go's, whoever else holds it.
 //
-// SWAPPER is here the exchange itself, Swapper(slice, i, j), Go's function applied where it is made: the slice is a Value's, for the function Go answers writes the table it was given.
+// A MAP is Go's own always: a map of the program's is in no box, no struct and no argument of a Go function that keeps it, so SetMapIndex, DeleteMapIndex and CLEAR write the map where it lies.
+//
+// WHAT CALL DOES IS GO'S. A Go function may write what it is given and what its receiver holds. A slice given to CALL is given as a copy, and what ValueOf is given is copied, so a table is
+// reached neither way; one that a struct was made with, moved by Set into an object whose own method writes its slice in place, is.
 //
 // NARROWED: Len and Cap are of an array, a map, a slice and a text, not of a pointer to an array, whose Elem has them, and Buffered is Len of a channel, which another goroutine changes.
 //
@@ -40,7 +45,8 @@
 //
 // WHAT IS NOT DECLARED, and why: Value.IsValid, above; UnsafePointer, SetPointer, NewAt and SliceAt, whose unsafe.Pointer is a place with no type: NewAt(t, p) is defined where p holds a t,
 // which nothing says, and through it any memory is written, a frozen table of the program's among it; SliceHeader, StringHeader and InterfaceData, of which Go says "it cannot be used safely"
-// and "precludes any defined use"; PtrTo, Go's old name of PointerTo.
+// and "precludes any defined use"; PtrTo, Go's old name of PointerTo; Swapper, whose
+// answer is a function that writes a slice's elements where they lie, and is for nothing else: SetIndex twice is an exchange, and package slices sorts.
 module go/reflect {
     use result
     pub set Type = host "reflect.Type"
@@ -69,7 +75,7 @@ module go/reflect {
 
     // ------------------------------------------------------------ from Go's any
     pub fn TypeOf(i ∈ go.Value) (Option(`go/reflect`.Type)) pure { host expr "reflect.TypeOf(${i})" import "reflect" }
-    // A slice's elements are copied, and a [][]int's rows: Go's ValueOf shares them, and to set one would write a table of the program's that the box was made of
+    // A slice's elements are copied, and a [][]int's rows: Go's ValueOf shares them, and what is Set into an object from here, or given to a Go function, may be written there by Go
     pub fn ValueOf(i ∈ go.Value) (Option(`go/reflect`.Value)) {
         host expr "func(i any) reflect.Value { if t, ok := i.([][]int); ok { t = slices.Clone(t); for k := range t { t[k] = slices.Clone(t[k]) }; return reflect.ValueOf(t) }; v := reflect.ValueOf(i); if v.Kind() != reflect.Slice || v.IsNil() { return v }; c := reflect.MakeSlice(v.Type(), v.Len(), v.Len()); reflect.Copy(c, v); return c }(${i})" import "reflect" "slices"
     }
@@ -137,18 +143,17 @@ module go/reflect {
     // function: it captures only what is `Shared` (ADR 0267)
     pub fn MakeFunc(typ ∈ `go/reflect`.Type, f ∈ fn(args ∈ Array(`go/reflect`.Value)) (results ∈ Array(`go/reflect`.Value))) (r ∈ `go/reflect`.Value) where head(typ) == 19 ensure kind(r) == 19 && exported(r) { host expr "reflect.MakeFunc(${typ}, ${f})" import "reflect" }
 
-    // Each x is assignable to an element and exported, or Go panics. It writes the room past s's end where there is some, as Go's append
-    pub fn Append(s ∈ `go/reflect`.Value, x ∈ Array(`go/reflect`.Value)) (r ∈ `go/reflect`.Value) variadic where kind(s) == 23 && exported(s) ensure kind(r) == 23 && exported(r) && x' == x && x' ↦ _ { host expr "reflect.Append(${s}, ${x}...)" import "reflect" }
+    // Each x is assignable to an element and exported, or Go panics. In new memory always, and never in the room past s's end, so it costs s's length: many at once cost it once
+    pub fn Append(s ∈ `go/reflect`.Value, x ∈ Array(`go/reflect`.Value)) (r ∈ `go/reflect`.Value) variadic where kind(s) == 23 && exported(s) ensure kind(r) == 23 && exported(r) && x' == x && x' ↦ _ { host expr "reflect.Append(func(s reflect.Value) reflect.Value { return s.Slice3(0, s.Len(), s.Len()) }(${s}), ${x}...)" import "reflect" }
     // of two slices of one type of element, or Go panics
-    pub fn AppendSlice(s ∈ `go/reflect`.Value, t ∈ `go/reflect`.Value) (r ∈ `go/reflect`.Value) where kind(s) == 23 && kind(t) == 23 && exported(s) && exported(t) ensure kind(r) == 23 && exported(r) { host expr "reflect.AppendSlice(${s}, ${t})" import "reflect" }
-    // as many as the shorter has, of one type of element, or a text into bytes, or Go panics
-    pub fn Copy(dst ∈ `go/reflect`.Value, src ∈ `go/reflect`.Value) (0..2^63-1) where (kind(dst) == 23 || kind(dst) == 17 && settable(dst)) && (kind(src) == 23 || kind(src) == 17 || kind(src) == 24) && exported(dst) && exported(src) {
-        host expr "reflect.Copy(${dst}, ${src})" import "reflect"
+    pub fn AppendSlice(s ∈ `go/reflect`.Value, t ∈ `go/reflect`.Value) (r ∈ `go/reflect`.Value) where kind(s) == 23 && kind(t) == 23 && exported(s) && exported(t) ensure kind(r) == 23 && exported(r) { host expr "reflect.AppendSlice(func(s reflect.Value) reflect.Value { return s.Slice3(0, s.Len(), s.Len()) }(${s}), ${t})" import "reflect" }
+    // Into a place, as many as the shorter has, of one type of element, or a text into bytes, or Go panics. An array's elements are written there; a place of a slice is given a new one, dst's elements
+    // and src's over them, which costs dst's length
+    pub fn Copy(dst ∈ `go/reflect`.Value, src ∈ `go/reflect`.Value) (0..2^63-1) where settable(dst) && (kind(dst) == 23 || kind(dst) == 17) && (kind(src) == 23 || kind(src) == 17 || kind(src) == 24) && exported(src) {
+        host expr "func(dst, src reflect.Value) int { if dst.Kind() == reflect.Array { return reflect.Copy(dst, src) }; c := reflect.MakeSlice(dst.Type(), dst.Len(), dst.Len()); reflect.Copy(c, dst); n := reflect.Copy(c, src); if n > 0 { dst.Set(c) }; return n }(${dst}, ${src})" import "reflect"
     }
     // what a pointer points at, and of anything else itself
     pub fn Indirect(v ∈ `go/reflect`.Value) (Option(`go/reflect`.Value)) pure { host expr "reflect.Indirect(${v})" import "reflect" }
-    // two elements of a slice exchanged. Go's takes Interface(slice) and answers a function of i and j: this is that function applied
-    pub fn Swapper(slice ∈ `go/reflect`.Value, i ∈ 0..2^63-1, j ∈ 0..2^63-1) () where kind(slice) == 23 && exported(slice) && i < `go/reflect/Value`.Len(slice) && j < `go/reflect/Value`.Len(slice) { host stmt "reflect.Swapper(${slice}.Interface())(${i}, ${j})" import "reflect" }
 
     // ------------------------------------------------------------ channels
     pub RecvDir ∈ set { 1 } = host "int(reflect.RecvDir)" import "reflect"
@@ -318,7 +323,12 @@ module go/reflect {
         // what an interface holds or a pointer points at; none of a nil
         pub fn Elem(self ∈ `go/reflect`.Value) (Option(`go/reflect`.Value)) pure where `go/reflect`.kind(self) == 20 || `go/reflect`.kind(self) == 22 { host expr "${self}.Elem()" }
         pub fn Addr(self ∈ `go/reflect`.Value) (r ∈ `go/reflect`.Value) pure where `go/reflect/Value`.CanAddr(self) ensure `go/reflect`.kind(r) == 22 && `go/reflect`.exported(r) == `go/reflect`.exported(self) { host expr "${self}.Addr()" }
-        pub fn Index(self ∈ `go/reflect`.Value, i ∈ Word) (r ∈ `go/reflect`.Value) pure where 0 <= i && (`go/reflect`.kind(self) == 17 || `go/reflect`.kind(self) == 23 || `go/reflect`.kind(self) == 24) && i < `go/reflect/Value`.Len(self) ensure `go/reflect`.exported(r) == `go/reflect`.exported(self) { host expr "${self}.Index(${i})" }
+        // what an element is, out of its place: SetIndex writes one, and Place is an array's
+        pub fn Index(self ∈ `go/reflect`.Value, i ∈ Word) (r ∈ `go/reflect`.Value) pure where 0 <= i && (`go/reflect`.kind(self) == 17 || `go/reflect`.kind(self) == 23 || `go/reflect`.kind(self) == 24) && i < `go/reflect/Value`.Len(self) ensure `go/reflect`.exported(r) == `go/reflect`.exported(self) {
+            host expr "func(x reflect.Value) reflect.Value { return x.Convert(x.Type()) }(${self}.Index(${i}))" import "reflect"
+        }
+        // where an array's element is, Go's Index of one: a part of the array's place, to be set where the array may be
+        pub fn Place(self ∈ `go/reflect`.Value, i ∈ Word) (r ∈ `go/reflect`.Value) pure where 0 <= i && `go/reflect`.kind(self) == 17 && i < `go/reflect/Value`.Len(self) ensure `go/reflect`.exported(r) == `go/reflect`.exported(self) && `go/reflect`.settable(r) == `go/reflect`.settable(self) { host expr "${self}.Index(${i})" }
         // self[i:j]: a text up to its length, a slice up to its room, and of an array one in a place
         pub fn Slice(self ∈ `go/reflect`.Value, i ∈ Word, j ∈ Word) (r ∈ `go/reflect`.Value) pure
                 where 0 <= i && i <= j && (`go/reflect`.kind(self) == 24 && j <= `go/reflect/Value`.Len(self) || `go/reflect`.kind(self) == 23 && j <= `go/reflect/Value`.Cap(self) || `go/reflect`.kind(self) == 17 && `go/reflect/Value`.CanAddr(self) && j <= `go/reflect/Value`.Cap(self))
@@ -347,20 +357,28 @@ module go/reflect {
         pub fn MapRange(self ∈ `go/reflect`.Value) (MapIter) where `go/reflect`.kind(self) == 21 { host expr "${self}.MapRange()" }
         // what Go's `for x := range v` gives: the numbers below an integer, a table's indices, a map's keys, what a channel receives, what a function yields
         pub fn Seq(self ∈ `go/reflect`.Value, yield ∈ fn(x ∈ `go/reflect`.Value) (more ∈ Bool) ordered) (Any) where `go/reflect/Type`.CanSeq(`go/reflect/Value`.Type(self)) ensure yield' ↦ _ { host stmt "${self}.Seq()(${yield})" }
-        // `for k, x := range v`; a nil pointer to an array ends the program
-        pub fn Seq2(self ∈ `go/reflect`.Value, yield ∈ fn(k ∈ `go/reflect`.Value, x ∈ `go/reflect`.Value) (more ∈ Bool) ordered) (Any) where `go/reflect/Type`.CanSeq2(`go/reflect/Value`.Type(self)) ensure yield' ↦ _ { host stmt "func(v reflect.Value, yield func(reflect.Value, reflect.Value) bool) { v.Seq2()(yield) }(${self}, ${yield})" import "reflect" }
+        // `for k, x := range v`, the elements as Index gives them; a nil pointer to an array ends the program
+        pub fn Seq2(self ∈ `go/reflect`.Value, yield ∈ fn(k ∈ `go/reflect`.Value, x ∈ `go/reflect`.Value) (more ∈ Bool) ordered) (Any) where `go/reflect/Type`.CanSeq2(`go/reflect/Value`.Type(self)) ensure yield' ↦ _ { host stmt "func(v reflect.Value, yield func(reflect.Value, reflect.Value) bool) { v.Seq2()(func(i, x reflect.Value) bool { return yield(i, x.Convert(x.Type())) }) }(${self}, ${yield})" import "reflect" }
 
         // ------------------------------------------------------------ converted, and called
         pub fn CanConvert(self ∈ `go/reflect`.Value, t ∈ `go/reflect`.Type) (Bool) pure { host expr "${self}.CanConvert(${t})" }
-        pub fn Convert(self ∈ `go/reflect`.Value, t ∈ `go/reflect`.Type) (r ∈ `go/reflect`.Value) where `go/reflect/Value`.CanConvert(self, t) ensure `go/reflect`.kind(r) == `go/reflect`.head(t) && `go/reflect`.exported(r) == `go/reflect`.exported(self) { host expr "${self}.Convert(${t})" }
+        // A slice made is a copy, since a type may have methods that write its elements; and a slice is not converted to a pointer at an array, which reaches them
+        pub fn Convert(self ∈ `go/reflect`.Value, t ∈ `go/reflect`.Type) (r ∈ `go/reflect`.Value) where `go/reflect/Value`.CanConvert(self, t) && (`go/reflect`.kind(self) != 23 || `go/reflect`.head(t) != 22) ensure `go/reflect`.kind(r) == `go/reflect`.head(t) && `go/reflect`.exported(r) == `go/reflect`.exported(self) {
+            host expr "func(r reflect.Value) reflect.Value { if r.Kind() != reflect.Slice || !r.CanInterface() || r.IsNil() { return r }; c := reflect.MakeSlice(r.Type(), r.Len(), r.Len()); reflect.Copy(c, r); return c }(${self}.Convert(${t}))" import "reflect"
+        }
         // the methods of its type, self already given to each; of an interface that is nil Go panics
         pub fn NumMethod(self ∈ `go/reflect`.Value) (0..2^63-1) pure { host expr "${self}.NumMethod()" }
         pub fn Method(self ∈ `go/reflect`.Value, i ∈ Word) (r ∈ `go/reflect`.Value) pure where 0 <= i && i < `go/reflect/Value`.NumMethod(self) ensure `go/reflect`.kind(r) == 19 && `go/reflect`.exported(r) == `go/reflect`.exported(self) { host expr "${self}.Method(${i})" }
         pub fn MethodByName(self ∈ `go/reflect`.Value, name ∈ bytestring) (Option(`go/reflect`.Value)) pure { host expr "${self}.MethodByName(${name})" }
         pub fn Methods(self ∈ `go/reflect`.Value, yield ∈ fn(m ∈ `go/reflect`.Method, v ∈ `go/reflect`.Value) (more ∈ Bool) ordered) (Any) ensure yield' ↦ _ { host stmt "func(v reflect.Value, yield func(reflect.Method, reflect.Value) bool) { v.Methods()(yield) }(${self}, ${yield})" import "reflect" }
-        // the arguments are as many as the function's and each assignable and exported, and the function is not nil, or Go panics. CallSlice gives a variadic one its last as the slice
-        pub fn Call(self ∈ `go/reflect`.Value, in ∈ Array(`go/reflect`.Value)) (r ∈ Array(`go/reflect`.Value)) where `go/reflect`.kind(self) == 19 && `go/reflect`.exported(self) ensure in' == in && in' ↦ _ && r ↦ _ { host expr "${self}.Call(${in})" }
-        pub fn CallSlice(self ∈ `go/reflect`.Value, in ∈ Array(`go/reflect`.Value)) (r ∈ Array(`go/reflect`.Value)) where `go/reflect`.kind(self) == 19 && `go/reflect`.exported(self) && `go/reflect/Type`.IsVariadic(`go/reflect/Value`.Type(self)) ensure in' == in && in' ↦ _ && r ↦ _ { host expr "${self}.CallSlice(${in})" }
+        // the arguments are as many as the function's and each assignable and exported, and the function is not nil, or Go panics. CallSlice gives a variadic one its last as the slice.
+        // Each argument that is a slice is given as a copy of it: what the function writes there, Read's bytes, is lost with it
+        pub fn Call(self ∈ `go/reflect`.Value, in ∈ Array(`go/reflect`.Value)) (r ∈ Array(`go/reflect`.Value)) where `go/reflect`.kind(self) == 19 && `go/reflect`.exported(self) ensure in' == in && in' ↦ _ && r ↦ _ { 
+            host expr "${self}.Call(func(in []reflect.Value) []reflect.Value { out := slices.Clone(in); for i, v := range in { if v.Kind() == reflect.Slice && v.CanInterface() && !v.IsNil() { out[i] = reflect.MakeSlice(v.Type(), v.Len(), v.Len()); reflect.Copy(out[i], v) } }; return out }(${in}))" import "reflect" "slices"
+        }
+        pub fn CallSlice(self ∈ `go/reflect`.Value, in ∈ Array(`go/reflect`.Value)) (r ∈ Array(`go/reflect`.Value)) where `go/reflect`.kind(self) == 19 && `go/reflect`.exported(self) && `go/reflect/Type`.IsVariadic(`go/reflect/Value`.Type(self)) ensure in' == in && in' ↦ _ && r ↦ _ { 
+            host expr "${self}.CallSlice(func(in []reflect.Value) []reflect.Value { out := slices.Clone(in); for i, v := range in { if v.Kind() == reflect.Slice && v.CanInterface() && !v.IsNil() { out[i] = reflect.MakeSlice(v.Type(), v.Len(), v.Len()); reflect.Copy(out[i], v) } }; return out }(${in}))" import "reflect" "slices"
+        }
 
         // ------------------------------------------------------------ written
         pub fn Set(self ∈ `go/reflect`.Value, x ∈ `go/reflect`.Value) () where `go/reflect`.settable(self) && `go/reflect`.exported(x) && `go/reflect/Type`.AssignableTo(`go/reflect/Value`.Type(x), `go/reflect/Value`.Type(self)) { host stmt "${self}.Set(${x})" }
@@ -372,14 +390,23 @@ module go/reflect {
         pub fn SetFloat(self ∈ `go/reflect`.Value, x ∈ F64) () where `go/reflect`.settable(self) && (`go/reflect`.kind(self) == 13 || `go/reflect`.kind(self) == 14) { host stmt "${self}.SetFloat(${x})" }
         pub fn SetComplex(self ∈ `go/reflect`.Value, x ∈ go.complex128) () where `go/reflect`.settable(self) && (`go/reflect`.kind(self) == 15 || `go/reflect`.kind(self) == 16) { host stmt "${self}.SetComplex(${x})" }
         pub fn SetString(self ∈ `go/reflect`.Value, x ∈ bytestring) () where `go/reflect`.settable(self) && `go/reflect`.kind(self) == 24 { host stmt "${self}.SetString(${x})" }
-        // x is what is there from then on, and no copy
-        pub fn SetBytes(self ∈ `go/reflect`.Value, x ∈ Array(0..255)) () where `go/reflect`.settable(self) && `go/reflect`.kind(self) == 23 && `go/reflect/Type`.Kind(`go/reflect/Type`.Elem(`go/reflect/Value`.Type(self))) == 8 { host stmt "${self}.SetBytes(${x})" }
+        // a copy of x
+        pub fn SetBytes(self ∈ `go/reflect`.Value, x ∈ Array(0..255)) () where `go/reflect`.settable(self) && `go/reflect`.kind(self) == 23 && `go/reflect/Type`.Kind(`go/reflect/Type`.Elem(`go/reflect/Value`.Type(self))) == 8 ensure x' == x && x' ↦ _ {
+            host stmt "${self}.SetBytes(append([]byte{}, (${x})...))"
+        }
+        // Of an array, x in its i-th place. The place of a slice is given one whose i-th element is x and whose others are its own, in new memory: it costs the length, and whoever else holds the old
+        // one sees no change. Many are
+        // cheaper as an array of Values given to Append once
+        pub fn SetIndex(self ∈ `go/reflect`.Value, i ∈ Word, x ∈ `go/reflect`.Value) ()
+                where 0 <= i && `go/reflect`.settable(self) && (`go/reflect`.kind(self) == 23 || `go/reflect`.kind(self) == 17) && i < `go/reflect/Value`.Len(self) && `go/reflect`.exported(x) && `go/reflect/Type`.AssignableTo(`go/reflect/Value`.Type(x), `go/reflect/Type`.Elem(`go/reflect/Value`.Type(self))) {
+            host stmt "func(v reflect.Value, i int, x reflect.Value) { if v.Kind() == reflect.Array { v.Index(i).Set(x); return }; c := reflect.MakeSlice(v.Type(), v.Len(), v.Len()); reflect.Copy(c, v); c.Index(i).Set(x); v.Set(c) }(${self}, ${i}, ${x})" import "reflect"
+        }
         pub fn SetLen(self ∈ `go/reflect`.Value, n ∈ Word) () where 0 <= n && `go/reflect`.settable(self) && `go/reflect`.kind(self) == 23 && n <= `go/reflect/Value`.Cap(self) { host stmt "${self}.SetLen(${n})" }
         pub fn SetCap(self ∈ `go/reflect`.Value, n ∈ Word) () where 0 <= n && `go/reflect`.settable(self) && `go/reflect`.kind(self) == 23 && `go/reflect/Value`.Len(self) <= n && n <= `go/reflect/Value`.Cap(self) { host stmt "${self}.SetCap(${n})" }
         // room for n more, or Go panics where there is no such memory
         pub fn Grow(self ∈ `go/reflect`.Value, n ∈ Word) () where 0 <= n && `go/reflect`.settable(self) && `go/reflect`.kind(self) == 23 { host stmt "${self}.Grow(${n})" }
-        // a map's keys all taken away, a slice's elements each its zero
-        pub fn Clear(self ∈ `go/reflect`.Value) () where `go/reflect`.kind(self) == 21 || `go/reflect`.kind(self) == 23 { host stmt "${self}.Clear()" }
+        // a map's keys all taken away. Go's writes a slice's elements too: a place of one is Set to a MakeSlice of its length
+        pub fn Clear(self ∈ `go/reflect`.Value) () where `go/reflect`.kind(self) == 21 { host stmt "${self}.Clear()" }
         // key and elem are assignable to the map's and the map is not nil, or Go panics
         pub fn SetMapIndex(self ∈ `go/reflect`.Value, key ∈ `go/reflect`.Value, elem ∈ `go/reflect`.Value) () where `go/reflect`.kind(self) == 21 && `go/reflect`.exported(self) && `go/reflect`.exported(key) && `go/reflect`.exported(elem) { host stmt "${self}.SetMapIndex(${key}, ${elem})" }
         pub fn DeleteMapIndex(self ∈ `go/reflect`.Value, key ∈ `go/reflect`.Value) () where `go/reflect`.kind(self) == 21 && `go/reflect`.exported(self) && `go/reflect`.exported(key) { host stmt "${self}.SetMapIndex(${key}, reflect.Value{})" import "reflect" }

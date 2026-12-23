@@ -227,3 +227,9 @@ call is its host's: it was owed at the entry under `-checked` alone, since findi
   *A claim assumed and not owed*: membership in a set was two functions, one for a value and one for its parts.
 - **`48` given to a host for 304 said to be in 0..255** ([callbackanswers](../gauntlet/results/callbackanswers-2026-12-23.md)): the answer of a λ that also writes its caller's buffer was not decided. *A shape a rule
   does not know is passed over*: the check read exits of one value. No shipped declaration reached it.
+- **a table changed through reflect** ([golib3-refl](../gauntlet/results/golib3-refl-2026-12-23.md)), never in main, found by the worker declaring `reflect`: `t = go.bytes_of_string("ab")`, a pkix.Extension made
+  of it, and `Value.SetUint` at the first element of that field of `reflect.ValueOf` of the struct: t was `$b`. The struct was made by a call that says it keeps the table, and the writer was given a Value got
+  from the struct: a table inside a host's object is reached by a writer nothing related to it. *Who owns a storage*. Closed in the declarations: no function of `reflect` writes an element of a slice where it
+  lies, a setter gives the place a new slice.
+- **a table changed by a host that writes the object holding it: NOT DONE** (the same result), its declarations in main too: `b = Block.ref(t, "K"); var box := b; json.Unmarshal(…, box)` of `{"Bytes":[7,8]}`
+  printed t, `abc`, as `\a\bc`. The same cause and no `reflect` in it, so no declaration of `reflect` closes it.

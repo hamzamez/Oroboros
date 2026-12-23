@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/hamzamez/oroboros/eval"
+	"github.com/hamzamez/oroboros/ir"
 )
 
 // A CLAIMED CALL READS ONLY WHAT ITS ENSURE NAMES (eval/claim.go's before): the value a lent place held before the call is a
@@ -22,9 +23,10 @@ func TestAClaimedCallReadsOnlyWhatItsEnsureNames(t *testing.T) {
 	if err != nil || strings.Contains(code, unread) {
 		t.Errorf("the counter: want no unread load of its slot, got %v\n%s", err, code)
 	}
-	eval.PlantBeforeAlways = true
+	// a load nothing reads is taken out as well since a statement's places are known (ir/effect.go), so the fault is seen with that off too
+	eval.PlantBeforeAlways, ir.PlantLoadIsSeen = true, true
 	code, err = surfaceGen(t, "browser", map[string]string{"p.oro": string(b)})
-	eval.PlantBeforeAlways = false
+	eval.PlantBeforeAlways, ir.PlantLoadIsSeen = false, false
 	if err != nil || !strings.Contains(code, unread) {
 		t.Errorf("PlantBeforeAlways: no unread load, so this test cannot see the rule: %v", err)
 	}

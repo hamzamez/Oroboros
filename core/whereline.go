@@ -63,9 +63,12 @@ func markModule(t *Term, path string) {
 	walk(t)
 }
 
+// LineIn is a term's line in its own module's text.
+func LineIn(line int32) int { return int(line & (1<<lineBits - 1)) }
+
 // Where says a term's line, and its module where the module is not in's: in is what the refusal opens with, a qualified name as it is or as the reader is shown it (`in `os/host`.Args`).
 func Where(line int32, in string) string {
-	n, at := line>>lineBits, line&(1<<lineBits-1)
+	n, at := line>>lineBits, LineIn(line)
 	if n == 0 {
 		return fmt.Sprintf("line %d", at)
 	}

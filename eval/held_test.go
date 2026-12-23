@@ -143,7 +143,7 @@ func firstCell(x Exp, stores map[int]int) (cell *Cell) {
 						cell = &t
 					}
 				case Assign:
-					stores[t.node] = int(t.X.at())
+					stores[t.node] = core.LineIn(t.X.at())
 				case core.Term:
 					return
 				}
@@ -232,7 +232,7 @@ func TestStoresAgreeWithTheirPaths(t *testing.T) {
 			first, after := placeUses(cell.Body, nil, nil, nil)
 			got := map[int]bool{}
 			if !first {
-				got[int(cell.Init.at())] = true
+				got[core.LineIn(cell.Init.at())] = true
 			}
 			for node, read := range after {
 				if !read {
@@ -240,7 +240,7 @@ func TestStoresAgreeWithTheirPaths(t *testing.T) {
 				}
 			}
 			if a, b := sorted(got), sorted(want[k]); !slices.Equal(a, b) {
-				wrong = append(wrong, fmt.Sprintf("seed %d: the walk loses %v, and the paths %v, `var` at line %d\n%s", seed+int64(k), a, b, cell.Init.at(), texts[k]))
+				wrong = append(wrong, fmt.Sprintf("seed %d: the walk loses %v, and the paths %v, `var` at line %d\n%s", seed+int64(k), a, b, core.LineIn(cell.Init.at()), texts[k]))
 			}
 		}
 		return wrong

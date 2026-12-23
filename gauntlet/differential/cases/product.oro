@@ -39,7 +39,7 @@ cap = 12
 // Field 0 is a counter, field 1 is a residue, so the two differ and a projection
 // that reads the wrong one is visible in the answer.
 fn mk(s) {
-    var t := array { 0 : _ ∈ 0..cap-1 }
+    var t := array { (0, 0) : _ ∈ 0..cap-1 }
     loop i = 0 { i >= cap -> t; else -> { t[i] := (i + s, 7 * (i + s) % 13); again(i + 1) } }
 }
 

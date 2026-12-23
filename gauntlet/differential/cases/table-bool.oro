@@ -14,7 +14,7 @@
 // the bug: the counting loop's `c` is bound to a `build` TERM, not to a name.
 fn run(n) {
     b = {
-        var c := array { 0 : _ ∈ 0..n + 1-1 }
+        var c := array { false : _ ∈ 0..n + 1-1 }
         loop i = 0 { i >= n -> c; else -> { c[i] := true; again(i + 2) } }
     }
     loop acc = 0, k = 0 {

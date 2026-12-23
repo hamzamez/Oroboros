@@ -1,0 +1,4 @@
+export fn sixth(t ∈ Array(0..255)) (Int) where len(t) == 8 {
+    front = t[0:4]
+    front[5]
+}

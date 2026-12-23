@@ -1017,6 +1017,68 @@ Half-open ranges, "from `lo` up to but not including `hi`", are the convention f
 reason counting starts at zero. `t[lo:hi]` has `hi - lo` values, `t[0:k]` and `t[k:]` split
 a table with nothing lost and nothing doubled, and an empty segment is `t[k:k]`.
 
+A part's positions are proven against the part, not against the table it came from. Here the
+table has eight values and position 5 of it exists, but the part has four:
+
+<!-- file docs/book/code/tables/no-past-part.oro -->
+```oro
+export fn sixth(t ∈ Array(0..255)) (Int) where len(t) == 8 {
+    front = t[0:4]
+    front[5]
+}
+```
+
+<!-- gen go docs/book/code/tables/no-past-part.oro -->
+```
+oro: sixth, line 3: front[5] is an indexing, and its index is outside it
+```
+
+The refusal names the part as the program named it, `front`.
+
+### A part that is chosen
+
+A part is a value like any other, so it can be what a choice gives. A preview shows the first
+`q` values of a table, or all of them when the table is shorter than that:
+
+<!-- file docs/book/code/tables/at-most.oro -->
+```oro
+export fn preview(t ∈ Array(0..255), q ∈ 0..64) (Int) where len(t) <= 64 {
+    head = if q < len(t) { t[0:q] } else { t }
+    loop i = 0, s = 0 {
+        i < len(head) -> again(i + 1, s + head[i])
+        else -> s
+    }
+}
+```
+
+<!-- gen go docs/book/code/tables/at-most.oro -->
+```go
+func TablesPreview(v0 []byte, v1 int) int {
+    var v7 int
+    if (v1 < len(v0)) {
+        v7 = v1
+    } else {
+        v7 = len(v0)
+    }
+    var v16 int = 0
+    var v17 int = 0
+    for ; ; v16 = (v16 + 1) {
+        if (v16 < v7) {
+            v17 = (v17 + int(v0[v16]))
+            continue
+        }
+        break
+    }
+    return v17
+}
+```
+
+One side of the `if` is a part and the other the whole table, and that is no clash: a whole
+table is the part of itself from 0 to its length. So the choice is between two ends, `q` and
+`len(t)`, and the Go chooses exactly that, one number, `v7`. No table was chosen, and none was
+copied. The law, for the record: a choice between two parts of one table is the part between
+the chosen ends.
+
 ---
 
 ## 14.9 Bytes are a table
@@ -1352,6 +1414,177 @@ Binary search is famous for being easy to describe and hard to get right. A stud
 ones are an access one past the end and a loop that never ends. The first of those cannot
 happen here. The second shows in the count: write `again(m, hi)` for `again(m + 1, hi)` in the plain
 form, the classic mistake, and the count no longer says that every loop is proven.
+
+### Going on with the half
+
+The phone book was not searched with two numbers. You threw half of it away and went on with
+the half that was left. Since a part of a table is a value, a loop's variable can be one, and
+the search can be written the way it was told:
+
+<!-- file docs/book/code/tables/has.oro -->
+```oro
+use io
+
+fn has(t, x) {
+    loop s = t {
+        len(s) == 0 -> false
+        else -> {
+            m = len(s) / 2
+            case {
+                s[m] < x -> again(s[m + 1:])
+                s[m] > x -> again(s[0:m])
+                else -> true
+            }
+        }
+    }
+}
+
+fn say(found) { io.print_line(if found { "there" } else { "not there" }) }
+
+export fn main() {
+    primes = array { 2, 3, 5, 7, 11, 13, 17, 19, 23, 29 }
+    say(has(primes, 17))
+    say(has(primes, 18))
+    say(has(array { }, 5))
+}
+```
+
+<!-- run go docs/book/code/tables/has.oro -->
+```
+there
+not there
+not there
+```
+
+`s` is what is still worth searching. It starts as the whole table. Each trip looks at its
+middle and goes round with the part after the middle, `s[m + 1:]`, or the part before it,
+`s[0:m]`. When `s` is empty the number is not there. There is no `lo`, no `hi` and no
+`lo + (hi - lo) / 2`: the middle of `s` is `len(s) / 2`, because every part starts at 0.
+
+It reads as if each trip made a new, smaller table. Look at what it is in Go:
+
+<!-- file docs/book/code/tables/has-gen.oro -->
+```oro
+export fn has(t ∈ Array(0..10^6), x ∈ 0..10^6) (Bool) where len(t) <= 10^9 {
+    loop s = t {
+        len(s) == 0 -> false
+        else -> {
+            m = len(s) / 2
+            case {
+                s[m] < x -> again(s[m + 1:])
+                s[m] > x -> again(s[0:m])
+                else -> true
+            }
+        }
+    }
+}
+```
+
+<!-- gen go docs/book/code/tables/has-gen.oro -->
+```go
+func TablesHas(v0 []uint32, v1 int) bool {
+    var v8 int = 0
+    var v9 int = len(v0)
+    var v7 bool
+    for {
+        if (v9 <= v8) {
+            v7 = false
+            break
+        }
+        v15 := ((v9 - v8) >> 1)
+        if (int(v0[(v8 + v15)]) < v1) {
+            v8 = (v8 + (v15 + 1))
+            continue
+        }
+        if (int(v0[(v8 + v15)]) > v1) {
+            v9 = (v8 + v15)
+            continue
+        }
+        v7 = true
+        break
+    }
+    return v7
+}
+```
+
+<!-- gen go docs/book/code/tables/has-gen.oro -->
+```
+note: has: 8 of 8 integer operations bounded; 1 of 1 loop(s) proven terminating
+```
+
+`v8` and `v9` are `lo` and `hi`. The compiler made them: a part is its table and two ends, the
+table never changes, so the loop carries the two ends and nothing else. The middle is
+`(v9 - v8) >> 1` added to `v8`, the form that cannot overflow, which you did not have to
+remember. Every read is proven inside the table and the loop is proven to end, as before.
+This is the search of the three forms above, written by the compiler from the sentence "go on
+with the half".
+
+One thing the half does not know is where it was. Its positions start at 0 again, so `m` is a
+position in `s`, not in `t`. A search that must answer *where* carries the start of `s` beside
+it:
+
+<!-- file docs/book/code/tables/search-half.oro -->
+```oro
+use io
+
+fn search(t, x) {
+    loop s = t, from = 0 {
+        len(s) == 0 -> -1
+        else -> {
+            m = len(s) / 2
+            case {
+                s[m] < x -> again(s[m + 1:], from + m + 1)
+                s[m] > x -> again(s[0:m], from)
+                else -> from + m
+            }
+        }
+    }
+}
+
+export fn main() {
+    primes = array { 2, 3, 5, 7, 11, 13, 17, 19, 23, 29 }
+    io.print_int(search(primes, 17))
+    io.print_int(search(primes, 2))
+    io.print_int(search(primes, 29))
+    io.print_int(search(primes, 18))
+    io.print_int(search(array { }, 5))
+}
+```
+
+<!-- run go docs/book/code/tables/search-half.oro -->
+```
+6
+0
+9
+-1
+-1
+```
+
+<!-- run browser docs/book/code/tables/search-half.oro -->
+```
+6
+0
+9
+-1
+-1
+```
+
+<!-- run windows docs/book/code/tables/search-half.oro -->
+```
+6
+0
+9
+-1
+-1
+```
+
+The same five answers as the search with `lo` and `hi`.
+
+The classic mistake has a spelling here too: `again(s[m:])` for `again(s[m + 1:])` keeps the
+middle in the half, a half of one value is itself, and the count says **0 of 1 loops proven
+terminating**. And the difficulty is old. The method was described in print in 1946; by
+Donald Knuth's account, a version that was right for a table of every length was not
+published until 1962.
 
 ---
 
@@ -1830,9 +2063,11 @@ the rule that takes no memory until needed is from APL (1962) and its descendant
   loop.
 - **Two tables walked together need `where len(a) == len(b)`.**
 - **`t[lo:hi]` is a segment**: positions `lo` up to, not including, `hi`. Nothing is copied.
+  A part is a value: a choice may give one, and a loop may go round with one, as two numbers.
 - **Bytes are `Array(0..255)`**, and text a program examines is handled as bytes.
-- **Binary search**: keep a segment and its midpoint, halve each time. Carry the facts the
-  compiler cannot find as a guard, and check termination yourself where it says "0 of 1".
+- **Binary search**: keep a segment and halve it each time, as `lo` and `hi` or as the half
+  itself, `again(s[m + 1:])`. Carry the facts the compiler cannot find as a guard, and check
+  termination yourself where it says "0 of 1".
 - **For records, lists, trees and grids, hold positions where others hold pointers.** A table of
   tables may be written out, made by a rule or received; its rows may differ in length.
 
@@ -1847,6 +2082,9 @@ Not built, each waiting for a program that needs it:
   when that is correct is decided
   ([ADR 0085](../decisions/0085-a-vector-is-a-representation-of-a-table-and-a-fold-vectorizes-iff-it-is-a-homomorphism.md))
   and not built.
+- **A part of a buffer as a loop's variable** (§14.10): a part of a table is a value and may
+  be one; a buffer, chapter 15's table that is written, is a place, and its part may not yet
+  ([spec/tables.md](../spec/tables.md) §14.5).
 - **A loop over a table's elements without an index**, and the comprehensions other languages
   have (filter, group), are researched and wait for programs that ask
   ([formers-research.md](../formers-research.md)).

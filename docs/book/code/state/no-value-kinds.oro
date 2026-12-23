@@ -1,0 +1,6 @@
+use io
+
+export fn main() {
+    m = map { 1 : "one", 2 : 2 }
+    io.print_int(len(m))
+}

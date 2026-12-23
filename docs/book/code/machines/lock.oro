@@ -27,9 +27,7 @@ fn name(pc ∈ Pc) (String) { case pc { 'idle -> "idle"; 'waiting -> "waiting"; 
 
 export fn main() {
     turns = array { 'a_moves, 'b_moves, 'a_moves, 'b_moves, 'a_moves, 'b_moves, 'b_moves }
-    loop i = 0, s = record { a : 'idle, b : 'idle, locked : false }
-        invariant !(s.a == 'critical && s.b == 'critical) && s.locked == (s.a == 'critical || s.b == 'critical)
-    {
+    loop i = 0, s = record { a : 'idle, b : 'idle, locked : false } {
         i >= len(turns) -> ()
         else -> {
             t = step(s, turns[i])

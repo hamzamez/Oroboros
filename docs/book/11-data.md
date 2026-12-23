@@ -79,6 +79,24 @@ The last tuple has three parts of three different kinds: an integer, a string an
 The parts of a tuple need not be alike, and there may be any number of them. What is fixed is
 *how many* and *in which order*: a tuple of three is never a tuple of two.
 
+So a choice cannot give a pair on one side and a number on the other. Suppose a place on a
+grid is sometimes not known, and somebody writes 0 for "not known":
+
+<!-- file docs/book/code/data/no-two-shapes.oro -->
+```oro
+export fn place(known ∈ Bool) { if known { (3, 4) } else { 0 } }
+```
+
+<!-- gen go docs/book/code/data/no-two-shapes.oro -->
+```
+oro: place, line 1: one arm of a choice gives (Int, Int) and another Int: no set holds both
+```
+
+The compiler says each side by what it is, a pair of integers and an integer, and then the
+reason: whoever receives the answer must know what it holds, and no set has both a pair and
+a number in it. "A place, or nothing" is a real thing to want, and §11.7 is where it is
+written.
+
 You have been using tuples since chapter 2 without the word. A function's parameter list
 `(a, b)` is a tuple pattern, and its argument list `(17, 5)` is a tuple. And chapter 5's `()`,
 "nothing", is the tuple with no parts.
@@ -1485,6 +1503,25 @@ A list, a tree, a document: anything of unbounded size is a *table* here, and a 
 another node is a position in that table. Chapter 14 builds one. It is the layout a careful C
 programmer chooses for speed anyway (everything in one block of memory, no chasing pointers),
 and it keeps the promise that a variant is a tag and a few slots.
+
+Two sets that carry each other are the same thing at one remove, and are refused the same
+way. A folder holds a file, and a file may be inside a folder:
+
+<!-- file docs/book/code/data/no-circle.oro.txt -->
+```oro
+set Folder = 'empty ∪ 'holding(File)
+set File = 'plain ∪ 'inside(Folder)
+
+export fn zero(n ∈ 0..9) (Int) { 0 }
+```
+
+<!-- gen go docs/book/code/data/no-circle.oro.txt -->
+```
+oro: docs/book/code/data/no-circle.oro.txt: set File is defined by itself, which the language has not: File's 'inside carries a Folder, and Folder's 'holding carries a File. Recursive data is a flat table and indices into it (type-algebra.md §3.1)
+```
+
+The message walks the circle, link by link, however many sets it passes through. The answer
+is the same table: folders in one, files in another, and each names the other by a position.
 
 **A last arm that jumps and needs a proof.** Where the last arm of a `case` jumps with `again`, and
 only a proof could show the arms cover the value, write that arm as `else`, or say in it what is true

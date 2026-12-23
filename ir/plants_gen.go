@@ -4,7 +4,7 @@ package ir
 
 import "github.com/hamzamez/oroboros/core"
 
-// 729 planted faults, registered so that a memo can key on the active ones.
+// 732 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("ir", map[string]any{
 		"PlantAStoreIsNoVersion":            &PlantAStoreIsNoVersion,
@@ -25,6 +25,7 @@ func init() {
 		"PlantArmConstantsUnread":           &PlantArmConstantsUnread,
 		"PlantArmLengthUnchecked":           &PlantArmLengthUnchecked,
 		"PlantArmValueBound":                &PlantArmValueBound,
+		"PlantArmsClaimsForgotten":          &PlantArmsClaimsForgotten,
 		"PlantArmsOperandAnywhere":          &PlantArmsOperandAnywhere,
 		"PlantArmsOperandUnranged":          &PlantArmsOperandUnranged,
 		"PlantArrayEntryUnchecked":          &PlantArrayEntryUnchecked,
@@ -84,6 +85,7 @@ func init() {
 		"PlantChainUnmemoized":              &PlantChainUnmemoized,
 		"PlantChoiceBoundsEverywhere":       &PlantChoiceBoundsEverywhere,
 		"PlantChoiceOfBorrowsOwned":         &PlantChoiceOfBorrowsOwned,
+		"PlantChoiceOfTablesUnread":         &PlantChoiceOfTablesUnread,
 		"PlantClaimArithmeticUnmoded":       &PlantClaimArithmeticUnmoded,
 		"PlantClaimAtRunTime":               &PlantClaimAtRunTime,
 		"PlantClaimEnds":                    &PlantClaimEnds,
@@ -192,6 +194,7 @@ func init() {
 		"PlantEntryIsTheTables":             &PlantEntryIsTheTables,
 		"PlantEntryParamUnseeded":           &PlantEntryParamUnseeded,
 		"PlantEntryTableOfNumerals":         &PlantEntryTableOfNumerals,
+		"PlantEntrysLengthANumber":          &PlantEntrysLengthANumber,
 		"PlantEnvelopeAnySize":              &PlantEnvelopeAnySize,
 		"PlantEnvelopeOnItsEnds":            &PlantEnvelopeOnItsEnds,
 		"PlantEquationUnmultiplied":         &PlantEquationUnmultiplied,

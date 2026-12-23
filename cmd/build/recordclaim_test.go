@@ -46,7 +46,7 @@ func TestAClaimOnARecordKeepsItsLabels(t *testing.T) {
 		}
 	}
 	// A SET MAY NOT MENTION ITSELF (type-algebra.md §3.1), refused where it is
-	// defined; the fault reads it, and it compiles unused
+	// defined; the fault reads it, and it is refused as one named before it is defined, which it is too (circle-2026-12-23)
 	self := "use io\nset Node = record { value ∈ Int, next ∈ Node }\nexport fn main() { io.print_int(1) }\n"
 	if got := result(self); !strings.Contains(got, "line 2: set Node mentions Node itself") {
 		t.Errorf("a record set mentioning itself: want it refused at its definition, got %q", got)
@@ -54,8 +54,8 @@ func TestAClaimOnARecordKeepsItsLabels(t *testing.T) {
 	core.PlantSelfSetAccepted = true
 	got := result(self)
 	core.PlantSelfSetAccepted = false
-	if got != "1" {
-		t.Errorf("with a set mentioning itself read, the unused definition should compile: got %q", got)
+	if !strings.Contains(got, "set Node is named before it is defined") {
+		t.Errorf("with a set mentioning itself read, the rule behind should refuse it: got %q", got)
 	}
 	// (the old checker's fault, emit.PlantProductEqualityUnsaid, a product let through `==`, retired with it, reducerdel §4b)
 }

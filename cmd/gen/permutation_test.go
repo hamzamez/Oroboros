@@ -39,7 +39,7 @@ func TestASpecReadsBelowItsCount(t *testing.T) {
 		}
 		return strings.Replace(merged, a, b, 1)
 	}
-	const no, kept = "merge: ", "a loop's invariant does not hold at every iteration"
+	const no, kept = "merge, line 7: ", "a loop's invariant does not hold at every iteration"
 	logicAsk(t, []logicCase{
 		{"the merge", merged, ""},
 		{"one element twice", sub("b[i + (j - mid)] := a[j]; again", "b[i + (j - mid)] := a[i]; again"), kept},
@@ -53,14 +53,14 @@ func TestASpecReadsBelowItsCount(t *testing.T) {
     if n > 0 { assert wrong(a, b, n - 1) }
 }
 export fn f() (Int) { 1 }`
-	logicAsk(t, []logicCase{{"alike below n, counted past it", seen, "wrong: "}})
+	logicAsk(t, []logicCase{{"alike below n, counted past it", seen, "wrong, line 3: "}})
 	past := strings.Replace(countSpec, "if t[n - 1] == x", "if t[n] == x", 1) + `fn g(b ∈ Array(Int), k ∈ Nat) (r ∈ Array(Int)) where k < len(b) ensure len(r) == len(b) && (∀ x ∈ Int : count(r, k, x) == count(b, k, x)) {
     var c := b
     c[k] := 7
     c
 }
 export fn f(t ∈ Array(0..9)) (Int) where len(t) > 0 { len(g(t, 0)) }`
-	logicAsk(t, []logicCase{{"a count that reads at n", past, "g: "}})
+	logicAsk(t, []logicCase{{"a count that reads at n", past, "g, line 5: "}})
 }
 
 // EVERY STORE FOR ONE PAST THE COUNT IS A FALSE FRAME: b[0] := 1 in a table of zeros leaves one 0 of two, and the fault believes two.
@@ -95,9 +95,9 @@ fn same(a ∈ Array(Int), b ∈ Array(Int)) (r ∈ Bool) ensure r ⇒ (∀ x ∈
 }
 export fn f(a ∈ Array(0..9), b ∈ Array(0..9)) (Bool) { same(a, b) }`
 	}
-	logicAsk(t, []logicCase{{"alike to the end", src("k == len(a)"), ""}, {"alike but for the last", src("k + 1 >= len(a)"), "same: "}})
+	logicAsk(t, []logicCase{{"alike to the end", src("k == len(a)"), ""}, {"alike but for the last", src("k + 1 >= len(a)"), "same, line 6: "}})
 	ir.PlantExitsUnasked = true // asked at each exit, the claim is of the arm itself
-	logicPlanted(t, &ir.PlantTruthArmsForgotten, "with a truth value's arms forgotten", src("k == len(a)"), "same: ")
+	logicPlanted(t, &ir.PlantTruthArmsForgotten, "with a truth value's arms forgotten", src("k == len(a)"), "same, line 6: ")
 	ir.PlantExitsUnasked = false
 }
 

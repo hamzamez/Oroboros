@@ -406,6 +406,9 @@ Each is named in its result document. Brought from CLAUDE.md as it stood on 2026
 Researched, and built when a program needs it. Brought from CLAUDE.md as it stood on 2026-12-13; what §7 repeats is struck here.
 
 - **what a definition of tables promises, where a claim applies it** ([defpromise](../../gauntlet/results/defpromise-2026-12-22.md)): of integers it is known; of a table, `f(t)[0]` in a claim is unfolded and f's `ensure` is not taken along. Trigger: a program that needs it.
+- **a cell of a narrower integer, lent to a host** ([golib-net](../../gauntlet/results/golib-net-2026-12-22.md)): `a ∈ -2^31..2^31-1 inout` for Go's `*int32` is a
+  cell of Go's `int`, and Go refuses the call, so nothing wrong is answered. A cell's representation is its use's, as a table's elements' is already. Trigger: a program
+  that needs sync/atomic's functions over pointers, whose types (`atomic.Int32`) are declared and do the same;
 - **a segment behind its own guard** ([segwhole](../../gauntlet/results/segwhole-2026-12-22.md)): `if utf8_valid(b[0:2]) { utf8_decode(b[0:2]) }` is refused, and so is Go's own pair on a whole table changed since, `if go.utf8_valid(b) { go.utf8_decode(b) }`: the guard is a symbol of `go.utf8_valid`, the `where` one of the language's `utf8_valid`, which a target states to be the same (`realize`).
   Trigger: a program that decodes a part of what it read;
 - **a pure call's table and its term** (qp): `b = ix.Bytes(x)` and a claim's `len(Bytes(x))` are not identified, where a pure call's

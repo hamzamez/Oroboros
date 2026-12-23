@@ -1326,18 +1326,37 @@ func (x *prover) lengthAt(t V, i presburger.Lin) (presburger.Lin, bool) {
 			return x.instance(x.length(b.Args[0]), b, i)
 		}
 	case OArray:
-		var one presburger.Lin
+		// A LITERAL TABLE'S ENTRY IS THE ONE WRITTEN THERE, and its length that one's: t(i) = aᵢ, so len(t(i)) = len(aᵢ), whatever is known of it. Only lengths
+		// that are one number were read, and `array { k, k }` said nothing of its rows where `array { k : i ∈ 0..1 }` did (golib-crypto-2026-12-22).
+		var ls []presburger.Lin
+		same := true
 		for j, a := range d.Args {
-			l := x.length(a)
-			if _, known := number(l); !known || j > 0 && l.String() != one.String() {
-				return presburger.Lin{}, false
-			}
-			one = l
+			ls = append(ls, x.length(a))
+			_, known := number(ls[j])
+			same = same && ls[j].String() == ls[0].String() && (known || !PlantEntrysLengthANumber)
 		}
-		return one, len(d.Args) > 0
+		if same && len(ls) > 0 {
+			return ls[0], true
+		}
+		if len(ls) == 0 || len(ls) > 8 || PlantEntrysLengthANumber {
+			return presburger.Lin{}, false
+		}
+		if k, isK := number(i); isK && k.IsInt64() && k.Sign() >= 0 && k.Int64() < int64(len(ls)) {
+			return ls[k.Int64()], true
+		}
+		return x.compound(fmt.Sprintf("n%d[%s]", x.rep(t), i), append([]presburger.Lin{i}, ls...), func(l presburger.Lin) []*presburger.Formula {
+			in := []*presburger.Formula{presburger.Ge(presburger.Const(-1).Add(i, -1)), presburger.Ge(i.Add(presburger.Const(int64(len(ls))), -1))} // of an index it has none, nothing
+			for j, a := range ls {
+				in = append(in, presburger.And(presburger.EqF(i.Add(presburger.Const(int64(j)), -1)), presburger.EqF(l.Add(a, -1))))
+			}
+			return []*presburger.Formula{presburger.Ge(l), presburger.Or(in...)}
+		}), true
 	}
 	return presburger.Lin{}, false
 }
+
+// PlantEntrysLengthANumber reads a literal's entries' length where it is one number alone, as before (TestALiteralsRowsAreTheOnesWritten).
+var PlantEntrysLengthANumber bool
 
 // PlantInnerLengthUnread leaves the length of a table a table holds unknown (TestATableOfTablesKeepsItsCellsRange).
 var PlantInnerLengthUnread bool
@@ -1681,6 +1700,7 @@ type query struct {
 	ofAll bool // of a claim that says something of every element
 	n     int
 	cands map[*cand]bool
+	arms  map[*Region]bool // the arms of truth values' choices whose statements are taken (stated)
 	early []sym
 	round int
 	read  map[string]bool // the axioms added
@@ -1822,6 +1842,31 @@ func (q *query) operand(home *Region, fs []*presburger.Formula) {
 	}
 }
 
+// stated is what is said in such an arm, known as what is known of its values is: the second call of `Rat.Sign(a) != 0 && Rat.Sign(t) != 0` says its answer is t's
+// sign, in the arm the `&&` puts it in, and after the `&&` nothing said it (golib-encoding-2026-12-22). PlantArmsClaimsForgotten.
+func (q *query) stated(home *Region) {
+	if _, in := q.way[home]; in || home == nil || q.arms[home] {
+		return
+	}
+	if q.arms == nil {
+		q.arms = map[*Region]bool{}
+	}
+	q.arms[home] = true
+	for i, f := range q.x.facts[home] {
+		if f.cond || f.f == nil && f.p == nil {
+			continue
+		}
+		if f.f == nil {
+			q.x.facts[home][i].f = q.x.taken(f.p)
+			f.f = q.x.facts[home][i].f
+		}
+		q.operand(home, []*presburger.Formula{f.f})
+	}
+}
+
+// PlantArmsClaimsForgotten keeps of an arm's calls their answers' sets alone, as before (TestWhatASecondOperandSaidIsKnown).
+var PlantArmsClaimsForgotten bool
+
 // spread takes what is known of the variables there are, and of what that is of, as far as n rounds.
 func (q *query) spread(n int) {
 	for k := 0; k < n; k++ {
@@ -1841,6 +1886,12 @@ func (q *query) spread(n int) {
 				if p.home != nil {
 					q.operand(p.home, p.sides)
 				}
+			}
+			if q.hard && !PlantArmsClaimsForgotten && !PlantArmsOperandUnranged {
+				for _, c := range p.calls {
+					q.stated(q.x.home[c])
+				}
+				q.stated(p.home)
 			}
 			if _, in := q.way[p.home]; !in && p.home != nil {
 				continue
@@ -2728,6 +2779,9 @@ func (x *prover) exprName(e *Expr, args []V, env map[string]presburger.Lin) stri
 }
 
 func (x *prover) boolOf(e *Expr, args []V, env map[string]presburger.Lin) *presburger.Formula {
+	if c, ok := ofChoice(e); ok {
+		e = c
+	}
 	switch e.K {
 	case EArg:
 		return x.truthOf(args[e.I])
@@ -2756,7 +2810,33 @@ func (x *prover) boolOf(e *Expr, args []V, env map[string]presburger.Lin) *presb
 	return presburger.Prop(x.newVar(nil))
 }
 
+// ofChoice carries a read, or a length, into a choice of tables: (c ? a : b)(j) = c ? a(j) : b(j), and len(c ? a : b) = c ? len(a) : len(b). A row of a literal is
+// such a choice in a claim, the first written at 0 and the next at 1, and neither was read of it: two byte tables in one table were not a table of byte tables, and
+// their lengths were nothing's. PlantChoiceOfTablesUnread.
+func ofChoice(e *Expr) (*Expr, bool) {
+	if e.K != EAt && e.K != ELen || e.L == nil || PlantChoiceOfTablesUnread {
+		return nil, false
+	}
+	c := e.L
+	if in, ok := ofChoice(c); ok {
+		c = in
+	}
+	if c.K != EIte {
+		return nil, false
+	}
+	a, b, out := *e, *e, *c
+	a.L, b.L = c.L, c.R
+	out.L, out.R = &a, &b
+	return &out, true
+}
+
+// PlantChoiceOfTablesUnread reads nothing of a choice of tables in a claim, as before (TestALiteralsRowsAreTheOnesWritten).
+var PlantChoiceOfTablesUnread bool
+
 func (x *prover) term(e *Expr, args []V, env map[string]presburger.Lin) []termCase {
+	if c, ok := ofChoice(e); ok {
+		e = c
+	}
 	one := func(l presburger.Lin) []termCase { return []termCase{{l: l}} }
 	switch e.K {
 	case EConst:

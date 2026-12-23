@@ -229,3 +229,5 @@ call is its host's: it was owed at the entry under `-checked` alone, since findi
   does not know is passed over*: the check read exits of one value. No shipped declaration reached it.
 - **`bytes.Index` promised what Go does not** (`targets/go/bytes.oro`, found by a worker 2026-12-23): `r ≤ len(s) − len(sep)`, false where nothing is found and sep is longer than s by two or more, r being −1.
   `r = bytes.Index(s, array { 1, 2, 3 }); s[r + 1]` was proven inside s and panics on an empty one. It is said of an r that is found. *A host's promise believed*: it was one of the promises no test runs.
+- **`\a\bc` from a table that held `abc`** ([keptin](../gauntlet/results/keptin-2026-12-23.md), found by a worker 2026-12-23): given to `Block.ref`, which keeps it, it was written by `json.Unmarshal` through the block. *Who owns a storage*: "a call writes no table" was said of
+  the call it is given to, and believed of every later one.

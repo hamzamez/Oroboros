@@ -9,7 +9,7 @@ import (
 	"github.com/hamzamez/oroboros/emit"
 )
 
-// A TABLE A HOST'S OBJECT KEEPS, AND A CALL THAT WRITES WHAT THE OBJECT HOLDS (keptin-2026-12-23): W18's other half, a table lent for good where a window is one borrowed.
+// A TABLE A HOST'S OBJECT KEEPS, AND A CALL THAT WRITES WHAT THE OBJECT HOLDS (keptin-2026-12-23): W20, W18's other half, a table lent for good where a window is one borrowed.
 //
 //	b = Block.ref(t, "K")            t ↦ v is b's to read from here on, `ensure t' == t` and nothing given back
 //	var box := b

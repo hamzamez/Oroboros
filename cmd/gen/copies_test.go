@@ -4,6 +4,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/hamzamez/oroboros/eval"
 	"github.com/hamzamez/oroboros/ir"
 	"github.com/hamzamez/oroboros/planted"
 )
@@ -75,5 +76,38 @@ func TestAHelperIsProvenAtItsCalls(t *testing.T) {
 	ir.PlantHullUnasked = false
 	if n != 0 || err != nil {
 		t.Errorf("unasked, none is taken and each call proves its own: %d, %v", n, err)
+	}
+}
+
+// A MAP'S VALUES ARE PROMISED BY NO CALL'S OWN PROOF, so a definition of a map is proven once of a map of any values of their kind (eval/define.go, unsaid): what needs no more of them is taken at every call, and what
+// needs their set is each call's, decided of what that call gives.
+func TestAMapsValuesAreNotAssumedOfACall(t *testing.T) {
+	const head = "fn get(m ∈ Map(Int, 0..9), k ∈ 0..3) (Int) { CLAIM; case m[k] { 'some(v) -> { assert v <= TOP; v }; 'none -> 0 } }\n" +
+		"export fn f(n ∈ 0..3) (Int) {\n    var a := map(4)\n    a[1] := 5\n    var b := map(4)\n    b[1] := VALUE\n    get(a, n) + get(b, n)\n}\n"
+	prog := func(claim, top, value string) map[string]string {
+		return map[string]string{"p.oro": strings.NewReplacer("CLAIM", claim, "TOP", top, "VALUE", value).Replace(head)}
+	}
+	for _, c := range []struct {
+		what string
+		src  map[string]string
+		why  bool
+	}{
+		{"both in the set", prog("()", "9", "6"), false},
+		{"one past what the claim says", prog("()", "5", "6"), true},
+		{"one past the set", prog("()", "9", "500"), true},
+		{"a claim that needs none of them", prog("assert k * k <= 9", "9", "6"), false},
+		{"and false", prog("assert k * k <= 8", "9", "6"), true},
+	} {
+		if _, err := surfaceGen(t, "go", c.src); (err != nil) != c.why {
+			t.Errorf("%s: want it refused %v, got %v", c.what, c.why, err)
+		}
+	}
+	if !planted.Due(t) {
+		return
+	}
+	eval.PlantMapValuesAssumed = true
+	defer func() { eval.PlantMapValuesAssumed = false }()
+	if _, err := surfaceGen(t, "go", prog("()", "9", "500")); err != nil {
+		t.Errorf("with a map's values assumed of every call, 500 is to pass the body's claim, got %v", err)
 	}
 }

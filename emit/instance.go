@@ -21,6 +21,7 @@ package emit
 
 import (
 	"fmt"
+	"slices"
 	"sort"
 	"strings"
 
@@ -77,6 +78,9 @@ func (tg *Target) oneNamespace() error {
 // (TestABoundNamingAnEarlierParameterIsItsArgument).
 var PlantBoundUnsubstituted bool
 
+// PlantClaimUninstanced leaves a function's own sets as the declaration writes them, as before (TestAFunctionsSetsAreInstanced).
+var PlantClaimUninstanced bool
+
 // Instantiate makes f's instance at args, registers it, and returns its name.
 func (tg *Target) Instantiate(f string, args []string) (string, error) {
 	p, ok := tg.Prims.Get(f)
@@ -130,6 +134,18 @@ func (tg *Target) Instantiate(f string, args []string) (string, error) {
 	q.Name, q.Static = name, nil
 	q.TypeArgs = append([]string(nil), args...)
 	q.Args = mapEach(p.Args, sub)
+	for i, a := range p.Args { // a function's own sets are instanced with it: `fn() (T)` was written in Go as a function of no result
+		if c, ok := tg.Callbacks[strings.TrimPrefix(a, CallbackPrefix)]; ok && strings.HasPrefix(a, CallbackPrefix) && !PlantClaimUninstanced {
+			ts, res := mapEach(c.Types, sub), sub(c.Result)
+			if res == c.Result && slices.Equal(ts, c.Types) {
+				continue
+			}
+			c.Types, c.Result = ts, res
+			at := InstanceName(strings.TrimPrefix(a, CallbackPrefix), args)
+			tg.Callbacks[at] = c
+			q.Args[i] = CallbackPrefix + at
+		}
+	}
 	q.Results = mapEach(p.Results, sub)
 	if p.Result != "" {
 		q.Result = sub(p.Result)

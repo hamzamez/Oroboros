@@ -34,8 +34,6 @@ module go/encoding/json/v2 {
     pub set Unmarshalers = host "*json.Unmarshalers"
 
     // lists that are made once and never written
-    axiom Marshalers ⊆ Shared
-    axiom Unmarshalers ⊆ Shared
 
     pub fn MarshalToFunc(f ∈ fn(enc ∈ `go/encoding/json/jsontext`.Encoder, v ∈ go.Value) (r ∈ Option(error))) (Marshalers) { host expr "json.MarshalToFunc[any](${f})" import "encoding/json/v2" }
     pub fn UnmarshalFromFunc(f ∈ fn(dec ∈ `go/encoding/json/jsontext`.Decoder, v ∈ go.Value) (r ∈ Option(error))) (Unmarshalers) { host expr "json.UnmarshalFromFunc[any](${f})" import "encoding/json/v2" }

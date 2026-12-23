@@ -274,10 +274,16 @@ func shift(t *Term, cutoff, by int) *Term {
 	return t.over(func(k *Term) *Term { return shift(k, cutoff, by) })
 }
 
+// PlantUnderscoreBinds lets a binder `_` take the `_` of a pattern under it, as before (TestAPatternsUnderscoreIsItsOwn).
+var PlantUnderscoreBinds bool
+
 // closeTerm replaces free occurrences of `params` with bound indices.
 func closeTerm(t *Term, params []string, depth int) *Term {
 	switch t.Kind {
 	case KName:
+		if t.Name == "_" && !PlantUnderscoreBinds {
+			return t // `_` binds nothing, so nothing is of it: a pattern's, under a `loop _`, was taken for the loop's variable (golib-system-2026-12-23)
+		}
 		for i, p := range params {
 			if t.Name == p {
 				b := Bound(depth, i)

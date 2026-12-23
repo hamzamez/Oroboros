@@ -40,6 +40,9 @@ func CheckShared(tg *emit.Target, f *Func) error {
 		}
 	})
 	if err == nil {
+		err = putIn(tg, f)
+	}
+	if err == nil {
 		err = heldAlone(tg, f, kept)
 	}
 	if err != nil {
@@ -48,6 +51,73 @@ func CheckShared(tg *emit.Target, f *Func) error {
 	w := &waits{tg: tg}
 	w.region(f.Body, "")
 	return w.err
+}
+
+// putIn refuses to put into a shared object what is not shared, where some call gets it out again (emit.HandsOut): every process that holds the object then holds what is in it,
+// as two goroutines each loaded one bytes.Buffer of a sync.Map and wrote it (sharedcontents-2026-12-23). Rust asks the same of a container's elements, `Mutex<T>` apart.
+func putIn(tg *emit.Target, f *Func) error {
+	if PlantPutInUnasked {
+		return nil
+	}
+	def := map[V]*Stmt{}
+	f.Walk(func(r *Region) {
+		for _, p := range r.Pis {
+			def[p.V] = &Stmt{Op: OThe, Args: []V{p.Of}}
+		}
+		for i := range r.Stmts {
+			for _, v := range r.Stmts[i].Res {
+				def[v] = &r.Stmts[i]
+			}
+		}
+	})
+	holds := func(p emit.Prim) string {
+		for _, t := range append(append([]string{}, p.Args...), append([]string{p.Result}, p.Results...)...) {
+			if t != "" && tg.HandsOut(t) {
+				return t
+			}
+		}
+		return ""
+	}
+	// a box got out of a shared object holds what is shared, by this rule; of any other nothing is known
+	var ok func(v V, n int) bool
+	ok = func(v V, n int) bool {
+		if tg.IsShared(f.Types[v]) {
+			return true
+		}
+		d := def[v]
+		if n == 0 || d == nil || !tg.IsEmptyInterface(f.Types[v]) {
+			return false
+		}
+		switch d.Op {
+		case OThe:
+			return ok(d.Args[0], n-1)
+		case OCall:
+			return holds(tg.Prims.At(d.Name)) != ""
+		}
+		return false
+	}
+	var err error
+	f.Walk(func(r *Region) {
+		for i := range r.Stmts {
+			s := &r.Stmts[i]
+			if s.Op != OCall || err != nil {
+				continue
+			}
+			p := tg.Prims.At(s.Name)
+			in := holds(p)
+			if in == "" {
+				continue
+			}
+			for j, a := range s.Args {
+				if j < len(p.Args) && tg.IsEmptyInterface(p.Args[j]) && err == nil && !ok(a, 8) {
+					err = fmt.Errorf("%s puts %s, %s, into a %s, which every function that holds it can get it out of, and two that run at once would both have it: only what is "+
+						"`Shared` goes in, a number, a text, a table, or a host's object whose type is said to be (ADR 0267)", core.ShowName(s.Name), nameOf(f, a),
+						core.ShowSet(f.Types[a]), core.ShowSet(in))
+				}
+			}
+		}
+	})
+	return err
 }
 
 // heldAlone refuses a call that needs an object to itself (`where x ↦ _`, `ensure x' ↦ _`) once a function whose calls may overlap has it: in that function, and after it was
@@ -183,6 +253,7 @@ func (w *waits) stmt(s *Stmt) {
 }
 
 // PlantCaptureUnasked lets a function whose calls may overlap hold what it finds, as `kept` alone did (TestACallThatMayOverlapHoldsWhatIsShared).
+// PlantPutInUnasked puts anything into a shared object, as before: two goroutines write one Buffer of a sync.Map (TestWhatASharedObjectHoldsIsShared).
 // PlantStepMayWait lets a step do what may wait or not end (TestACallThatMayOverlapHoldsWhatIsShared).
 // PlantAloneUnasked lets an object another call may be using be changed as if it were held alone (TestACallThatMayOverlapHoldsWhatIsShared).
-var PlantCaptureUnasked, PlantStepMayWait, PlantAloneUnasked bool
+var PlantCaptureUnasked, PlantPutInUnasked, PlantStepMayWait, PlantAloneUnasked bool

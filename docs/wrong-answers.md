@@ -221,3 +221,5 @@ call is its host's: it was owed at the entry under `-checked` alone, since findi
   statements before and after it, never of what runs inside it, nor of a value's second name.
 - **`out 0..5` believed of what a host wrote there** ([outwhole](../gauntlet/results/outwhole-2026-12-23.md)): json.Unmarshal of 85 into it, and 85 was a digit. *A claim,
   owed and asked of no one*: the set was the program's, the write the host's, and the host is given the cell alone.
+- **a race accepted: a Buffer in a `sync.Map`, written by two goroutines** ([golib2](../gauntlet/results/golib2-2026-12-23.md)): the map is `Shared` on Go's word, and what it holds was
+  not asked. *Who owns a storage*: what a shared object hands out is held by all who hold it.

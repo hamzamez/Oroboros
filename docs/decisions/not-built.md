@@ -499,4 +499,5 @@ value**, where Go's usual form is `(T, error)`: xml's CharsetReader, zip's compr
 functions that fail. **Methods the host calls on the program's own value** (flag.Var, slog.Handler, a driver, fmt.State, ast.Walk). **An object nobody writes again has no sentence that it may be shared**
 (`url.URL`). `reflect.Type` and `reflect.Value`; a cell or a channel the host keeps; a program's record as a Go struct; a static set inside a function's own set (MarshalToFunc(T)). **Owed of the compiler**: a
 part of a table given to a host's variadic, `f(b[1:]...)`, is copied where the element's set is the host's own already, and its length, `len(b) - 1` under `len(a) > 1`, is refused as below 0 though b was made of len(a);
-a definition lent a shared `var` cannot give the host a function that touches it (refused in words since 2026-12-23: the registration stands in main).
+a definition lent a shared `var` cannot give the host a function that touches it (refused in words since 2026-12-23: the registration stands in main). A copy written `c = array { b[i] : … }` of a `var b`, or of a host's window, is held or read later as if it were
+the original; a guard's fact `Kind(t) == 23` ends at the next call, an object that never changes having no sentence; `axiom Pointer(T) ⊆ Shared` cannot be written; the type a host's pointer points at has no name.

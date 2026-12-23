@@ -551,7 +551,18 @@ func (tg *Target) shapeOf(t *core.Term, mod string) (*shape, error) {
 			if len(t.Kids) != 2 {
 				return nil, fmt.Errorf("Option(E) takes one set")
 			}
-			return &shape{option: core.TypeName(t.Kids[1])}, nil
+			if ty := core.TypeName(t.Kids[1]); ty != "" {
+				return &shape{option: ty}, nil
+			}
+			// a set a constructor makes, `Option(Handle(T))`: it had no name, and an option of nothing was dereferenced (golib-system-2026-12-23)
+			e, err := tg.shapeOf(t.Kids[1], mod)
+			if err != nil {
+				return nil, err
+			}
+			if e.ty == "" {
+				return nil, fmt.Errorf("Option(%s) is no result a host gives: an Option's set is one value of the host's", core.ShowTerm(t.Kids[1]))
+			}
+			return &shape{option: e.ty}, nil
 		}
 		// A TARGET'S OWN FORMER applied is a host set, not a variant (ADR 0220 item 4)
 		// its name found as every name is, the module's own first (ADR 0073): bare, it was read for a variant of the module `` (golib-net-2026-12-22)

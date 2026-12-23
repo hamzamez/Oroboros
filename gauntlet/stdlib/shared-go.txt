@@ -6,6 +6,8 @@ go/context.CancelCauseFunc	A CancelCauseFunc behaves like a CancelFunc but addit
 go/context.CancelFunc	A CancelFunc may be called by multiple goroutines simultaneously.	context.CancelFunc
 go/context.Context	Contexts are safe for simultaneous use by multiple goroutines.	context
 go/database/sql.DB	It's safe for concurrent use by multiple goroutines.	database/sql.DB
+go/encoding/gob.Decoder	It is safe for concurrent use by multiple goroutines.	encoding/gob.Decoder
+go/encoding/gob.Encoder	It is safe for concurrent use by multiple goroutines.	encoding/gob.Encoder
 go/log.Logger	A Logger can be used simultaneously from multiple goroutines	log.Logger
 go/net.Conn	Multiple goroutines may invoke methods on a Conn simultaneously.	net.Conn
 go/net.Listener	Multiple goroutines may invoke methods on a Listener simultaneously.	net.Listener

@@ -277,3 +277,35 @@ func TestHitsCountsItsVisits(t *testing.T) {
 		}
 	}
 }
+
+// WHAT A SHARED OBJECT HOLDS IS SHARED, where a call gets it out again (sharedcontents-2026-12-23): two goroutines each loaded one Buffer of a sync.Map and wrote it, and its length
+// was another at each run. A number and what is itself shared go in; a Logger, which gives nothing back, is made of a writer. THE PLANTED FAULT: ir.PlantPutInUnasked.
+func TestWhatASharedObjectHoldsIsShared(t *testing.T) {
+	const head = "use go\nuse go/sync\nuse go/sync/Map\nuse go/sync/atomic\nuse go/bytes\nuse go/context\nuse go/log\nuse go/log/Logger\nexport fn main() {\n    "
+	for _, c := range []struct{ name, src, want string }{
+		{"a buffer in a map", `m = sync.NewMap(); ignore(Map.Store(m, 1, bytes.NewBufferString("")))`, "puts a value, `go/bytes`.Buffer, into"},
+		{"a buffer in a context", `c = context.WithValue(context.Background(), "k", bytes.NewBufferString("")); ignore(c)`, "into a `go/context`.Context"},
+		{"a number, a text", `m = sync.NewMap(); m1 = Map.Store(m, 1, "x"); ignore(Map.Store(m1, "y", 2))`, ""},
+		{"a map in a map", `m = sync.NewMap(); ignore(Map.Store(m, 1, sync.NewMap()))`, ""},
+		{"what was got out", `m = sync.NewMap(); case Map.Load(m, 1) { 'none -> (); 'some(v) -> ignore(Map.Store(m, 2, v)) }`, ""},
+		{"a logger's writer", `l = log.New(bytes.NewBufferString(""), "", 0); Logger.Println(l, "x")`, ""},
+	} {
+		src := strings.Replace(head, "use go/sync/atomic\n", "", 1) + c.src + "\n}\n"
+		_, err := genOut(t, src, "")
+		if c.want == "" {
+			if err != nil {
+				t.Errorf("%s: %v", c.name, err)
+			}
+			continue
+		}
+		if err == nil || !strings.Contains(err.Error(), c.want) {
+			t.Errorf("%s: %v, want a refusal with %q", c.name, err, c.want)
+		}
+		if !planted.Due(t) {
+			continue
+		}
+		if _, err := genOut(t, src, "ir.PlantPutInUnasked"); err != nil {
+			t.Errorf("%s: refused with the fault planted, so the test cannot fail: %v", c.name, err)
+		}
+	}
+}

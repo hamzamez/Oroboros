@@ -5178,6 +5178,34 @@ func (tg *Target) IsShared(ty string) bool {
 	return false
 }
 
+// handsKey is the target's cache of the shared types a value can be got out of.
+type handsKey struct{}
+
+// HandsOut says that ty is a host's object every process may hold and some call answers the host's empty interface from one: sync.Map's Load, a Context's Value. What is
+// put in it is then held by whoever holds it (ADR 0267; sharedcontents-2026-12-23). A Logger answers none, and what it holds is its own.
+func (tg *Target) HandsOut(ty string) bool {
+	if v, ok := tg.Cache().Load(handsKey{}); ok {
+		return v.(map[string]bool)[ty]
+	}
+	out := map[string]bool{}
+	for _, p := range tg.Prims.All() {
+		box := false
+		for _, r := range append([]string{p.Result}, p.Results...) {
+			if x := core.OptionElem(r); x != "" {
+				r = x
+			}
+			box = box || r != "" && tg.IsEmptyInterface(r)
+		}
+		for _, a := range p.Args {
+			if box && a != "" && strings.Contains(a, ".") && !strings.Contains(a, " ") && tg.IsShared(a) {
+				out[a] = true
+			}
+		}
+	}
+	tg.Cache().Store(handsKey{}, out)
+	return out[ty]
+}
+
 // SharedSet is the values the right to use which may be duplicated and is the same in every process (ADR 0267 item 2): the language's values, and a host's type
 // where `axiom T ⊆ Shared` says it, on the host's own sentence (TestEverySharedTypeIsItsHostsSentence).
 const SharedSet = "Shared"
@@ -5435,9 +5463,16 @@ func (tg *Target) oneHostValue(t string) bool {
 		}
 		return tg.oneHostValue(e)
 	}
+	if i := strings.IndexByte(t, '('); i > 0 && !PlantConstructedUnboxed { // a set a constructor makes, `unique.Handle(go.bytestring)`, is one type of the host's
+		_, made := tg.Formers[t[:i]]
+		return made
+	}
 	_, host := tg.Types[t]
 	return host
 }
+
+// PlantConstructedUnboxed keeps a value of a set a constructor makes out of the host's empty interface, as before (TestAConstructedSetEntersABox).
+var PlantConstructedUnboxed bool
 
 // PlantTableEntersBox lets a table of integers into the host's box, as before, at whichever
 // representation was chosen for it (TestATableEntersABoxByItsHostType).

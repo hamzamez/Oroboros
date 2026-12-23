@@ -82,6 +82,15 @@ func (tg *Target) checkAlone() error {
 		}
 	}
 	sort.Strings(names)
+	for n, p := range tg.Prims.All() {
+		for i := range p.Takes {
+			if tg.IsEmptyInterface(p.Args[i]) && !PlantBoxTaken {
+				x := core.Spell(p.Names[i])
+				return fmt.Errorf("%s takes %s ↦ _, and a %s is any object at all: which of the program's it is given is not seen, and it would be used after. Take the object's "+
+					"own type (ADR 0261)", core.ShowName(n), x, core.ShowSet(p.Args[i]))
+			}
+		}
+	}
 	for _, n := range names {
 		p := tg.Prims.At(n)
 		for i := range p.Alone {
@@ -94,6 +103,9 @@ func (tg *Target) checkAlone() error {
 	}
 	return nil
 }
+
+// PlantBoxTaken lets a call take the host's empty interface, as before: `keep(c)`, and c is written after (TestABoxIsNotTaken).
+var PlantBoxTaken bool
 
 // hostKind reports a parameter's set that is a host's own, by its name: no table, cell, buffer, number or string.
 func hostKind(ty string) bool {

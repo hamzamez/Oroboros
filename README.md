@@ -122,8 +122,8 @@ rejected and why.
 | | how | the numbers |
 |---|---|---|
 | **as fast as hand-written code** | seven benchmark programs against hand-written Go, JavaScript, Java, and C compiled by the same compiler, each the same algorithm | generated over hand-written: **1.001** on Go, **0.965** on JavaScript, **1.012** on Java, **0.978** on Windows ([gauntlet-2026-11-16](gauntlet/results/gauntlet-2026-11-16.md)); word frequency on Windows in the language's own map **1.08×**, the generic tally **0.98×** ([zerofill](gauntlet/results/zerofill-2026-12-07.md)) |
-| **no integer silently overflows** | an interval analysis against each platform's word; unproven means held as the integer itself, reported, or refused | **8,443 of 8,445** integer operations in the corpus proven, each counted once where the program writes it; the two left are a host map's count |
-| **loops stop** | size-change termination | **1,768 of 1,816** loops proven, each once; the rest read input, count through numbers past the word, or shrink a range from both ends, in ways the check does not see |
+| **no integer silently overflows** | an interval analysis against each platform's word; unproven means held as the integer itself, reported, or refused | **8,478 of 8,480** integer operations in the corpus proven, each counted once where the program writes it; the two left are a host map's count |
+| **loops stop** | size-change termination | **1,777 of 1,826** loops proven, each once; the rest read input, count through numbers past the word, or shrink a range from both ends, in ways the check does not see |
 | **every platform agrees** | 112 test programs built and run on every platform that accepts them, each required to print the same, correct answer | [gauntlet/differential/](gauntlet/differential/) |
 | **each rule is tested broken** | a fault is planted in every rule that decides what is legal, and its test must fail | over 600 faults, each named in the result that planted it in in [gauntlet/results/](gauntlet/results/) |
 | **nothing drifts by accident** | every emitted file, proof count and error message, on five platform targets, compared with a committed baseline | `go run ./cmd/check` |
@@ -159,7 +159,7 @@ against the SDK's prototypes.
 
 ## Current work
 
-*Updated 2026-12-22.* [docs/assessment-2026-12-22b.md](docs/assessment-2026-12-22b.md) scored the last round and set this plan. Each
+*Updated 2026-12-23.* [docs/assessment-2026-12-22b.md](docs/assessment-2026-12-22b.md) scored the last round and set this plan. Each
 earlier plan, and how it ended, is in the assessments in [docs/](docs/). The order is the algebra's dependence: a wrong answer first,
 and a program first among the rest.
 
@@ -259,12 +259,13 @@ duplicates, passing over half the pairs, and proves that it misses none ([nearbi
 
 Next:
 
-1. A large program's compile: a function decided once and not at each call, designed ([modular-research](docs/modular-research.md)).
+1. A large program's compile: what is left of proving a function once and not at each call ([modular-research](docs/modular-research.md)): one that states no set, and a proof kept from one compile to the next.
 2. Fewer words: a proof is written as a function, and `inout` is the one mode of a cell and of a table ([ADR 0268](docs/decisions/0268-a-proof-is-a-function-and-what-is-unsaid-of-a-function-is-the-top.md)).
-3. What a call may do, computed once ([ADR 0269](docs/decisions/0269-an-effect-is-a-footprint-and-the-ways-a-call-may-not-come-back.md)); then a function the host keeps after the call, decided ([ADR 0267](docs/decisions/0267-a-function-whose-calls-may-overlap-holds-only-what-is-shared.md)); then concurrency, whose first program is a web server.
-4. A larger program on Go's packages, and the slow tests that are left.
+3. A function the host keeps after the call, decided ([ADR 0267](docs/decisions/0267-a-function-whose-calls-may-overlap-holds-only-what-is-shared.md)); then concurrency, whose first program is a web server.
+4. The slow tests that are left.
 
-Done in this plan: a compile reads the part of Go's library its program names, so a small program takes 0.26 s where it took 0.42 ([loadpart](gauntlet/results/loadpart-2026-12-22.md)), and a long function's compile no longer grows with the square of its length
+Done in this plan: a definition proven once is believed at its calls, and what a statement does is found once, so `weblog`, a reader of web servers' logs and the largest program yet, 307 lines on 25 modules, compiles where its compile did not end
+([sharedproof](gauntlet/results/sharedproof-2026-12-23.md)); strings are in an order proven on every platform; a compile reads the part of Go's library its program names, so a small program takes 0.26 s where it took 0.42 ([loadpart](gauntlet/results/loadpart-2026-12-22.md)), and a long function's compile no longer grows with the square of its length
 ([bigcompile](gauntlet/results/bigcompile-2026-12-22.md)); three wrong answers, a table's rule or a call that read an object after it had changed ([ruleobject](gauntlet/results/ruleobject-2026-12-22.md)); a program with a window opens no console beside it, and `Timer`, `Ticker` and a context can be waited
 for: `every` runs a command again and again without asking the time, `pace` copies lines at a rate ([waits](gauntlet/results/waits-2026-12-22.md)); and two types of a host in one choice, loop or table are held as what both are, so `enc` picks its encoder by name ([hostjoin](gauntlet/results/hostjoin-2026-12-22.md)); a function Go keeps and calls later, so `older` has a flag of its own kind, `-than 2w3d` ([gokept](gauntlet/results/gokept-2026-12-22.md)).
 

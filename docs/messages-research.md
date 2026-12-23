@@ -165,3 +165,39 @@ Nearly, and not as §2 has it. In principle nothing is lost beside Erlang or Go:
 
 [Discord](https://discord.com/blog/how-discord-scaled-elixir-to-5-000-000-concurrent-users), [many senders](https://www.erlang.org/blog/parallel-signal-sending-optimization/), [Efficiency Guide](https://www.erlang.org/doc/system/eff_guide_processes), [Hebert](https://ferd.ca/handling-overload.html), [Special Delivery](https://arxiv.org/abs/2306.12935), [Mixing Metaphors](https://arxiv.org/abs/1611.06276),
 [Go's bugs](https://songlh.github.io/paper/go-study.pdf), [Pony on backpressure](https://tutorial.ponylang.io/runtime-basics/backpressure). Palamidessi, *Comparing the expressive power of the synchronous and asynchronous π-calculi* (2003), and Reynolds's *Definitional interpreters* (1972) from memory.
+
+## 12. Held to the rule that settled the integers
+
+*2026-12-23, after hamza: "a clear model, that can reasoned about and lowers to the fastest implementation possible on any target", the target's layer giving the target whole and the language's own saying nothing of the machine. A proposal; where it differs from §2, §9 and §10 it is meant to replace them.*
+
+An integer is an element of ℤ; how it is held is chosen by what is proven, and changes no answer (ADR 0026, 0079). Put so:
+
+**The meaning.** A *world* is a set of processes, each a state and a step δ : S × I → S × O\*, and the messages under way, each to one process, in order between any two. One thing happens at a time: some process takes the first message it can take, changes its own state, and sends. A program's meaning is the set of its runs, fair ones: a message is taken in the end if its process goes on
+taking. (Agha's configurations, 1986; the chemical machine of Berry and Boudol, 1992.) **The law**: a target's run is one of them. Where there is one run up to the order of steps that commute, the answer is one, and `oro check` says so.
+
+**What a proof is.** A process alone is a loop: a set that holds of its state at the start and after each message, proven as a loop's invariant is today, with what a message's set says assumed where it is taken and owed where it is sent. No proof mentions an order of threads.
+
+**What leaves the surface**, being the machine's and no part of that:
+
+| was proposed | is instead |
+|---|---|
+| a size, `start(100, c)` | **a representation.** A sender held back by a full inbox does what a slower sender does, so every run with bounded inboxes is a run without. What a bound can add is a stop the meaning has not: the one held back waits for one process, so the chain is walked, and where it ends at itself, or at a process none of whose messages can be taken, the inbox grows (Parks, 1995, for Kahn's networks). A bound that is proven, one question for each asker, is an array; else `oro check` says it may grow |
+| `offer`, told no | **a message.** Who is busy answers `'busy`: the count of work accepted is a process's state, and the refusal its decision |
+| `after d` | **a message**, of a clock, which is a process outside the program: `clock.wake(5s, via(me, 'late))` |
+| a table moved, copied or counted | **a representation.** A message is a value. A table changed after it is sent is changed in a copy, as one put in a `var` is ([valuestore](../gauntlet/results/valuestore-2026-12-23.md)); where nobody reads the old one there is none |
+| a question withdrawn | a message, `'forget(id)`, where a program wants it |
+| `attempt` | **a message**: a process's death is told to the one who started it, `start(f, via(me, 'died))`; started with no such address it takes its starter with it |
+
+What is left: **`start`, `send`, `receive`**, an address, `via`, a reply used once. A supervisor is a process as any other, written in the language, and the clock, the disk and the network are processes outside it.
+
+**What this does not hide**, since it is no detail:
+1. *There is more than one run.* `a + b` has one answer and two clients of one server have two. The language's promise is the set, and a program with one answer is told so.
+2. *Deadlock* is the model's: two processes each waiting for the other's reply. Reported, by the graph of who asks whom.
+3. *A process that dies inside a call of the system*, and *time*, are the world's.
+
+**Parallelism is no part of it.** Summing a table on eight processors has one answer and no process: `array { f(k) : k ∈ 0..n-1 }` of a pure f may be computed in any order, so how many processors is a representation. Written as processes it is slower and says less.
+
+**The host's layer.** Go's own is not whole today: `sync` is declared, and `go f()`, a channel and `select` are not. They are Go's, with Go's meaning and no claim of another target, and the logic reasons of them as it does of `http.HandleFunc`: `go f()` applies once, elsewhere, a function that captures only what is shared; a send on a channel gives up what it sends. A `var` lent to a handler
+(`hits`) is of this layer too. A process of the language's never needs them, and its lowering on Go may use them.
+
+**What would prove this wrong**: an inbox whose growth cannot be told from a program's need, so that `may grow` is said of every server; a `'busy` answered too late because the one who answers is the one overrun, when the refusal has to be the queue's; a program slower for a scheduler of ours than for goroutines.

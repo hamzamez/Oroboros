@@ -12,12 +12,14 @@ use go/image/color
 use go/image/color/Color
 use go/image/color/Gray
 use go/image/color/Model
-use go/regexp
+use go/math/rand
+use go/reflect
 use go/testing
 use go/testing/F
 use go/testing/InternalFuzzTarget
 use go/testing/InternalTest
 use go/testing/T
+use go/testing/quick
 use result
 
 fn at(r, key) { case Records.At(r, key) { 'some(x) -> x; 'none -> "none" } }
@@ -46,6 +48,10 @@ export fn main() {
     // black or white, whichever is nearer the red
     m = color.ModelFunc(fn(c) { (r, g, b, a) = Color.RGBA(c); if r > 32767 { color.White() } else { color.Black() } })
     ignore(fmt.Println(Model.Convert(m, Gray.new(200)), Model.Convert(m, Gray.new(20))))
+    case reflect.TypeOf(1) {
+        'some(int) -> case quick.Value(int, rand.New(rand.NewSource(3))) { 'some(v) -> ignore(fmt.Println(v)); 'none -> ignore(fmt.Println("no int is drawn")) }
+        'none -> ()
+    }
     ignore(InternalFuzzTarget.Of("FuzzNone", fn(f) { F.Fuzz(go.bytestring)(f, fn(t, x) { ignore(T.Log(t, x)) }) }))
     testing.Main(testing.MatcherOf(fn(pat, str) { (pat == str, 'none) }),
         array { InternalTest.Of("TestNot", fn(t) { ignore(fmt.Println("not asked")) }), InternalTest.Of("TestIt", fn(t) { ignore(fmt.Println("asked", T.Name(t))) }) }, array {}, array {})

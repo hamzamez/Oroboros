@@ -8,6 +8,7 @@ import (
 	"maps"
 	oldrand "math/rand"
 	"math/rand/v2"
+	"reflect"
 	"regexp"
 	"slices"
 	"sort"
@@ -138,11 +139,15 @@ func TestSumsAreAMapsKeysInOrder(t *testing.T) {
 	}
 }
 
-// A map of texts beside a tar's header read back, a model of a function of the program's, and a test run by testing.Main with a matcher of the program's.
+// The calls no program makes: a map of texts beside a tar's header read back, a model of a function of the program's, and a test run by testing.Main with a matcher of the program's.
 func TestAProgramsModelRecordsAndMatcher(t *testing.T) {
 	t.Parallel()
 	got := golibEncoding(t, "testdata/golib-misc/more.oro")("", "-test.run", "TestIt")
-	sameLines(t, got, "2 OROBOROS.a D of E is the identity none\n{65535} {0}\nasked TestIt\nPASS\n")
+	v, ok := quick.Value(reflect.TypeFor[int](), oldrand.New(oldrand.NewSource(3)))
+	if !ok {
+		t.Fatal("Go draws no int")
+	}
+	sameLines(t, got, fmt.Sprintf("2 OROBOROS.a D of E is the identity none\n{65535} {0}\n%v\nasked TestIt\nPASS\n", v))
 }
 
 // examples/lines/paras.oro IS THE TEXT CUT AT ITS EMPTY LINES: over texts whose paragraphs are longer than the reads that bring them, and with newlines before, between and after.

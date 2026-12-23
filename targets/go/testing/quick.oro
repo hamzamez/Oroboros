@@ -10,7 +10,7 @@
 //
 // f IS PURE, as a law is, called one argument after another during the call alone (src/testing/quick/quick.go), and Go's document says neither.
 //
-// WHAT IS NOT DECLARED: Value, over reflect's Value, and Config's Values, a function of a table of them; a Generator of the program's own, whose method Go would call (a wall).
+// WHAT IS NOT DECLARED: Config's Values, a function that writes the table of arguments it is lent; a Generator of the program's own, whose method Go would call (a wall).
 module go/testing/quick {
     use result
     pub set Config = host "*quick.Config"
@@ -21,6 +21,8 @@ module go/testing/quick {
     pub set Generator = host "quick.Generator"
     // the zero Config: a hundred draws, times -quickchecks, from a source of its own
     pub fn NewConfig() (Config) { host expr "new(quick.Config)" import "testing/quick" }
+    // one value of a Go type, 'none where Go cannot draw it
+    pub fn Value(t ∈ `go/reflect`.Type, r ∈ `go/math/rand`.Rand) (Option(`go/reflect`.Value)) { host expr "quick.Value(${t}, ${r})" import "testing/quick" comma_ok }
     // 'err a CheckError, the first argument f is false at, or a SetupError where Go cannot draw an A
     pub fn Check(A ⊆ Any) {
         fn(f ∈ fn(a ∈ A) (r ∈ Bool), config ∈ Option(Config)) (result.Result((), error)) ensure f' ↦ _ { host expr "quick.Check(${f}, ${config})" import "testing/quick" }

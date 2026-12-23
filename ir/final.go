@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"math"
 	"math/big"
-	"slices"
 	"sort"
 	"strings"
 
@@ -406,7 +405,7 @@ func finalTypes(tg *emit.Target, f *Func) error {
 				if xs, ok := GlobalInts(s); ok && !PlantGlobalClassWord {
 					c := tclass{sawAny: true}
 					for _, x := range xs {
-						c = joinConst(c, big.NewInt(x))
+						c = joinConst(c, x)
 					}
 					if len(xs) == 0 {
 						c = joinConst(c, big.NewInt(0))
@@ -628,7 +627,11 @@ func finalTypes(tg *emit.Target, f *Func) error {
 				// holds 0 and no more (found by ir/judge, related-2026-12-14). PlantDeadTableHoldsNothing.
 				if xs, ok := GlobalInts(s); ok && len(xs) > 0 && !PlantDeadTableHoldsNothing {
 					from[find(s.Res[0])] = true
-					place(s.Res[0], rangeIV(slices.Min(xs), slices.Max(xs)))
+					all := ivBot
+					for _, x := range xs {
+						all = joinIV(all, pointIV(x))
+					}
+					place(s.Res[0], all)
 					continue
 				}
 				for j, v := range s.Res {

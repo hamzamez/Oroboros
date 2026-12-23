@@ -1,0 +1,6 @@
+// double/host on JavaScript, whose own numeral it is: ECMA-262 gives Number::toString the shortest digits and this notation, and "0" for −0.
+provides js double/host {
+    use js
+
+    pub fn numeral(x ∈ F64) (String) { js.numeral(x) }
+}

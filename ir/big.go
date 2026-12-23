@@ -388,9 +388,15 @@ func (g *bigs) eLiteral(v V, c *big.Int) bool {
 var PlantEConstantSupply bool
 
 // erasable is an ascription the rung erases: one that only kept a fact, unless the fact is a claim inside the word (finding 152).
-func (g *bigs) erasable(s *Stmt) bool {
-	return keeping(s) && (!claimInWordIR(g.tg, s.Type) || PlantClaimErasedAtTheRung)
+func (g *bigs) erasable(s *Stmt) bool { return erasableOn(g.tg, s) }
+
+func erasableOn(tg *emit.Target, s *Stmt) bool {
+	return keeping(s) && (!claimInWordIR(tg, s.Type) || PlantClaimErasedAtTheRung)
 }
+
+// PlantPredictedWithoutClaims predicts the double word's selection with every claim inside the word erased, which the rung keeps: a product by a value a claim alone bounds was held in ℤ, where two
+// words hold it (TestADoublesProductsAreTwoWords).
+var PlantPredictedWithoutClaims bool
 
 // claimInWordIR says an ascription's set is a range inside the word, a fact every pass may read.
 func claimInWordIR(tg *emit.Target, ty string) bool {
@@ -446,7 +452,7 @@ func (g *bigs) heldInE(v V) bool {
 }
 
 // doublesAfterTheRung is the double word's selection as the pipeline takes it after the rung, read at the rung's input: on a
-// copy of f with its keeping ascriptions erased (eraseTheKeeping's, here without renumbering, so a value is the copy's too).
+// copy of f with what the rung erases erased (erasable, here without renumbering, so a value is the copy's too).
 // The rung's demand (heldInE) and D_A (exact.go) both read it, so a value the double word holds is demanded by neither.
 // predictedDoubles is doublesAfterTheRung taken once per function at the rung's input, so D_A and the rung read one solution.
 func predictedDoubles(tg *emit.Target, f *Func) map[V]bool {
@@ -468,7 +474,7 @@ func doublesAfterTheRung(tg *emit.Target, f *Func) map[V]bool {
 	c := f.Clone()
 	c.facts = f.facts
 	if !PlantAscriptionDemands {
-		eraseTheIf(c, keeping, false)
+		eraseTheIf(c, func(s *Stmt) bool { return erasableOn(tg, s) || PlantPredictedWithoutClaims && keeping(s) }, false)
 		c.facts = nil
 	}
 	SelectDouble(tg, c)
@@ -1832,8 +1838,8 @@ func (g *bigs) globalInZ(s *Stmt) {
 	args := make([]V, len(xs))
 	for k, x := range xs {
 		c := g.fresh("int")
-		g.fs[c] = fact{v: rangeIV(x, x)}
-		g.stmts = append(g.stmts, Stmt{Op: OConst, Lit: core.Int(x), Res: []V{c}})
+		g.fs[c] = fact{v: pointIV(x)}
+		g.stmts = append(g.stmts, Stmt{Op: OConst, Lit: intLit(x), Res: []V{c}})
 		args[k] = g.widen(c, "a table's element") // a word's constant into ℤ, as a literal's element is: big-of, or a numeral in read-only data
 	}
 	g.stmts = append(g.stmts, Stmt{Op: OArray, Args: args, Res: s.Res})

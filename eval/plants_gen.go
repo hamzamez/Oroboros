@@ -4,7 +4,7 @@ package eval
 
 import "github.com/hamzamez/oroboros/core"
 
-// 290 planted faults, registered so that a memo can key on the active ones.
+// 293 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("eval", map[string]any{
 		"PlantAbsentModuleEach":         &PlantAbsentModuleEach,
@@ -46,6 +46,7 @@ func init() {
 		"PlantCallPastACrash":           &PlantCallPastACrash,
 		"PlantCallbackAnswerUnread":     &PlantCallbackAnswerUnread,
 		"PlantCallbackUseCountedEval":   &PlantCallbackUseCountedEval,
+		"PlantCalledChoiceUnseen":       &PlantCalledChoiceUnseen,
 		"PlantCaseInALoop":              &PlantCaseInALoop,
 		"PlantCasePartsOwed":            &PlantCasePartsOwed,
 		"PlantCaseShapeUnsaid":          &PlantCaseShapeUnsaid,
@@ -92,6 +93,7 @@ func init() {
 		"PlantEntryAnyValue":            &PlantEntryAnyValue,
 		"PlantEntryArrowATable":         &PlantEntryArrowATable,
 		"PlantEntryBackUndeclared":      &PlantEntryBackUndeclared,
+		"PlantEntryIsCode":              &PlantEntryIsCode,
 		"PlantEveryPathOneArm":          &PlantEveryPathOneArm,
 		"PlantExportClaimLost":          &PlantExportClaimLost,
 		"PlantExportClaimUnasked":       &PlantExportClaimUnasked,
@@ -258,6 +260,7 @@ func init() {
 		"PlantSpecInInvariant":          &PlantSpecInInvariant,
 		"PlantSpreadAnywhere":           &PlantSpreadAnywhere,
 		"PlantStampBlindToHosts":        &PlantStampBlindToHosts,
+		"PlantStaticWordNarrowest":      &PlantStaticWordNarrowest,
 		"PlantStepInAStep":              &PlantStepInAStep,
 		"PlantStepTakesNoLock":          &PlantStepTakesNoLock,
 		"PlantStmtResultUnbound":        &PlantStmtResultUnbound,

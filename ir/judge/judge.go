@@ -881,7 +881,7 @@ func (j *reader) stmt(s, loop *ir.Stmt) {
 			j.long[s.Res[0]] = point(big.NewInt(int64(len(xs))))
 			has := rng{none: true}
 			for _, x := range xs {
-				has = hull(has, point(big.NewInt(x)))
+				has = hull(has, point(x))
 			}
 			j.fills(what, s.Res[0], has)
 		}

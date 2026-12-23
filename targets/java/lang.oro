@@ -310,6 +310,7 @@ module java/Double {
     pub fn parseDouble(a ∈ String) (F64) pure { host expr "Double.parseDouble(${a})" }
     pub fn toString(a ∈ F64) (String) pure { host expr "Double.toString(${a})" }
     pub fn isNaN(a ∈ F64) (Bool) pure { host expr "Double.isNaN(${a})" }
+    pub fn doubleToRawLongBits(a ∈ F64) (0..2^64-1) pure { host expr "Double.doubleToRawLongBits(${a})" }
     pub fn NaN() (F64) pure { host expr "Double.NaN" }
     pub fn `POSITIVE_INFINITY`() (F64) pure { host expr "Double.POSITIVE_INFINITY" }
 }

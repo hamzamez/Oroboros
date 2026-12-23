@@ -441,7 +441,7 @@ func (in *interp) stmt(s *Stmt) {
 		}
 		out := cval{tab: true}
 		for _, x := range xs {
-			out.arr = append(out.arr, bigOf(x))
+			out.arr = append(out.arr, x)
 		}
 		one(out)
 	case OTabulate:

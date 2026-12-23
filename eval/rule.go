@@ -23,7 +23,7 @@ type ruleElem struct {
 // static and its staging wrote nothing down.
 func (e *ev) ruleElement(t rule, i lit) Val {
 	c, isClo := t.f.(clo)
-	if !isClo || e.logic != nil || PlantRuleGraphForgotten || !controls(t.f) {
+	if !isClo || e.logic != nil || PlantRuleGraphForgotten || !e.controls(t.f) {
 		return e.ruleAt(t, i)
 	}
 	key := ruleElem{ruleKey{c.lam.id, c.env, t.at, 0}, i.t.Int}

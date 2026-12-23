@@ -1,0 +1,10 @@
+// A DOUBLE'S TEXT, ONE FOR EVERY TARGET (ADR 0274, printing-research §2.3).
+//
+// decimal writes a double as its shortest decimal: of the numbers that round to it, those with the fewest digits, and of those the closest. So reading it back gives the same double, and 0.1 is "0.1".
+// It is spelled as ECMA-262 spells it (Number::toString): in full from 10⁻⁶ up to 10²¹, "0.000001", "120000000000000000000", and with an exponent past them, "1e+21", "1.5e-7". A double is a
+// number (ADR 0086), so −0 is 0, and is "0", as it is there.
+//
+// decimal of num is another: a number of N rounded to the places one asks for.
+use double/host
+
+pub fn decimal(x ∈ F64) (String) { host.numeral(x) }

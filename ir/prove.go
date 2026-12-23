@@ -3047,6 +3047,13 @@ func (x *prover) proveAs(r *Region, at int, p *Prop, args []V, upto int) (how in
 	if x.byFact(p, args) {
 		return 1
 	}
+	if upto == 4 && !x.asked {
+		if holds, fails := x.byImage(p, args); holds {
+			return 1
+		} else if fails && x.onlySets(way) {
+			return 0
+		}
+	}
 	defer x.reading(x.epoch(r, at))()
 	x.ofGoal = true
 	neg := x.formula(p, true, args, nil)

@@ -285,12 +285,12 @@ func (c *closure) run(tg *emit.Target, f *Func, s *Stmt) (out []Stmt, ok bool) {
 					return nil, false
 				}
 			}
-			xs := make([]int64, len(x.arr))
+			xs := make([]*big.Int, len(x.arr))
 			for i, e := range x.arr {
 				if !inWord(e) {
 					return nil, false
 				}
-				xs[i] = e.Int64()
+				xs[i] = e
 			}
 			// the program's one copy, named by its integers as the evaluator names one (ADR 0209)
 			h := fnv.New64a()

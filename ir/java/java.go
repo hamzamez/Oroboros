@@ -549,11 +549,13 @@ func (p *printer) stmt(s *ir.Stmt) {
 			r, written := p.reading(s.Res[0])
 			el := make([]string, len(xs))
 			for i, x := range xs {
-				t := strconv.FormatInt(x, 10)
-				if e == "long" && (x > 2147483647 || x < -2147483648) {
+				t := x.String()
+				if e == "long" && (!x.IsInt64() || x.Int64() > 2147483647 || x.Int64() < -2147483648) {
 					t += "L"
 				}
-				if written && r.Write != "" {
+				if !x.IsInt64() { // the unsigned word, held in a `long` read unsigned: its bits (targets/java/u64.oro)
+					t = strconv.FormatInt(int64(x.Uint64()), 10) + "L"
+				} else if written && r.Write != "" {
 					t = emit.Fill(r.Write, t)
 				}
 				el[i] = t

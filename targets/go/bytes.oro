@@ -107,10 +107,10 @@ module go/bytes {
     }
 
     // ---------------------------------------------------------------- searches
-    pub fn Index(s ∈ Array(0..255), sep ∈ Array(0..255)) (r ∈ -1..2^63-1) pure ensure r <= len(s) - len(sep) {
+    pub fn Index(s ∈ Array(0..255), sep ∈ Array(0..255)) (r ∈ -1..2^63-1) pure ensure r >= 0 ⇒ r <= len(s) - len(sep) {
         host expr "bytes.Index(${s}, ${sep})" import "bytes"
     }
-    pub fn LastIndex(s ∈ Array(0..255), sep ∈ Array(0..255)) (r ∈ -1..2^63-1) pure ensure r <= len(s) - len(sep) {
+    pub fn LastIndex(s ∈ Array(0..255), sep ∈ Array(0..255)) (r ∈ -1..2^63-1) pure ensure r >= 0 ⇒ r <= len(s) - len(sep) {
         host expr "bytes.LastIndex(${s}, ${sep})" import "bytes"
     }
     pub fn IndexByte(b ∈ Array(0..255), c ∈ 0..255) (r ∈ -1..2^63-1) pure ensure r < len(b) {

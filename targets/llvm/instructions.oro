@@ -155,6 +155,8 @@ module llvm {
     pub fn f_le(a ∈ F64, b ∈ F64) (Bool) pure { host expr "fcmp ole ${a}, ${b:v}" }
     pub fn f_gt(a ∈ F64, b ∈ F64) (Bool) pure { host expr "fcmp ogt ${a}, ${b:v}" }
     pub fn f_ge(a ∈ F64, b ∈ F64) (Bool) pure { host expr "fcmp oge ${a}, ${b:v}" }
+    // A double's 64 bits, IEEE 754's interchange format (LangRef, `bitcast`: no bit changes), read unsigned.
+    pub fn f_bits(x ∈ F64) (u64) pure { host expr "bitcast ${x} to i64" }
 
     // ---- the null pointer, LLVM's constant `null` of type ptr: 1 → ptr. It is
     // what Win32 takes where SAL says a pointer is `_opt_` or `_Reserved_`,

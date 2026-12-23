@@ -1,0 +1,27 @@
+// Gauntlet program 5 — formatted output — on windows. What it asks is report-go.oro's: a host binding that costs nothing, an order that survives reduction, and a pure loop that feeds an effect and
+// stays one loop. The host has no way to write a double, so its text is the library's (lib/double.oro): 332833500, where Go's Println writes 3.328335e+08.
+use io
+use double
+
+// each i as a double: round(F64, i), exact below 2⁵³; the dot product is IEEE's, round(F64) { … } (ADR 0086)
+fn fill(n) {
+    var d := array { 0 : _ ∈ 0..n-1 }
+    loop i = 0 { i >= n -> d; else -> { d[i] := round(F64, i); again(i + 1) } }
+}
+
+fn dot(a, b) {
+    round(F64) {
+        loop acc = 0, i = 0 {
+            i >= len(a) -> acc
+            else -> again(acc + a[i] * b[i], i + 1)
+        }
+    }
+}
+
+export fn main() (Int) {
+    xs = fill(1000)
+    io.print_line("report")
+    io.print_int(len(xs))
+    io.print_line(double.decimal(dot(xs, xs)))
+    0
+}

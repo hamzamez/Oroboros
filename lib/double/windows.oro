@@ -1,0 +1,7 @@
+// double/host on windows: the language's digits, read off the double's bits, an instruction.
+provides win32 double/host {
+    use llvm
+    use double/shortest
+
+    pub fn numeral(x ∈ F64) (String) { shortest.numeral(llvm.f_bits(x)) }
+}

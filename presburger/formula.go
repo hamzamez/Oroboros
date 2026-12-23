@@ -59,6 +59,9 @@ type Term struct {
 // Const is the constant term k.
 func Const(k int64) Lin { return Lin{k: kWord(k)} }
 
+// ConstZ is Const of an integer of any size.
+func ConstZ(k Z) Lin { return Const(1).Times(k) }
+
 // ConstBig is the constant term k, an integer of any size.
 func ConstBig(k *big.Int) Lin { return Lin{k: kBig(new(big.Int).Set(k))} }
 

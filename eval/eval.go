@@ -108,6 +108,7 @@ type ev struct {
 	literalOf map[ir.V]graph      // the literal a table of the program was made of (materialize)
 	unknowns  *[]ir.V             // its unknowns, which a case of its proof adds to (cases),
 	rounds    int                 // and how many loops the proof is inside
+	valued    bool                // a table's entries are being computed, and their code is no program's: no call of theirs is a block, its constants run-time values so that calls share it
 	given_    bool                // a definition's body at unknowns: what it owes is its calls'
 	saidClaim map[string]int      // under -checked, how many claims have said each thing (keyOf)
 	arrowDom  map[string][]Val    // of each function that is a symbol here, what elemsDomain says
@@ -1255,7 +1256,7 @@ var PlantConstTableAtTop bool
 // the program's one copy, read where it is read, made never and released never, named by its integers; otherwise the table made of
 // its elements.
 func (e *ev) column(g graph, shape Val, c int) Val {
-	if xs, ok := staticInts(g, shape, c); ok && !e.anew { // one a header says is new is no part of the pool (made)
+	if xs, ok := e.staticInts(g, shape, c); ok && !e.anew { // one a header says is new is no part of the pool (made)
 		h := fnv.New64a()
 		for _, x := range xs {
 			fmt.Fprintf(h, "%d,", x)
@@ -1271,30 +1272,52 @@ func (e *ev) column(g graph, shape Val, c int) Val {
 	return e.one(ir.Stmt{Op: ir.OArray, Args: as})
 }
 
-// staticInts are a table's c-th column as static data's integers, where every element is an integer every target's word holds
-// (JavaScript's ±(2⁵³ − 1) the narrowest), so no printer meets an element of ℤ.
-func staticInts(g graph, shape Val, c int) ([]int64, bool) {
+// staticInts are a table's c-th column as static data's integers, where every element is an integer the target's word holds, or its unsigned
+// word, so no printer meets an element of ℤ. Every target's word was asked, JavaScript's ±(2⁵³ − 1) the narrowest, and a table of 64 bits, the powers of ten a double's digits are read off by, was
+// made at each call that read it (f64text-2026-12-23). PlantStaticWordNarrowest.
+func (e *ev) staticInts(g graph, shape Val, c int) ([]*big.Int, bool) {
 	if PlantNoStaticTables || len(g.vs) == 0 {
 		return nil, false
 	}
-	xs := make([]int64, 0, len(g.vs))
+	xs := make([]*big.Int, 0, len(g.vs))
+	lo, hi := new(big.Int), new(big.Int)
 	for _, x := range g.vs {
 		a := like(shape, x)[c]
 		// A SLOT NO CONSTRUCTOR SELECTS IS ⊥, and any value refines ⊥: a variant's payload slot under another tag is never read,
 		// its tag deciding, so it is 0 in static data. Not, a table of a variant's constants (a parsing machine's program) was
 		// no static data and was made where it was read, at every round of the machine (jsongrammar). PlantAbsentNotStatic.
 		if _, bot := a.(absent); bot && !PlantAbsentNotStatic {
-			xs = append(xs, 0)
+			xs = append(xs, new(big.Int))
 			continue
 		}
-		l, ok := a.(lit)
-		if !ok || l.t.Kind != core.KInt || l.t.Int > 1<<53-1 || l.t.Int < -(1<<53-1) {
+		var n *big.Int
+		switch a := a.(type) {
+		case lit:
+			if a.t.Kind != core.KInt {
+				return nil, false
+			}
+			n = big.NewInt(a.t.Int)
+		case num:
+			n = a.n
+		default:
 			return nil, false
 		}
-		xs = append(xs, l.t.Int)
+		if PlantStaticWordNarrowest && n.BitLen() > 53 {
+			return nil, false
+		}
+		if lo.Cmp(n) > 0 {
+			lo = n
+		}
+		if hi.Cmp(n) < 0 {
+			hi = n
+		}
+		xs = append(xs, n)
 	}
-	return xs, true
+	return xs, hi.BitLen() <= 53 && lo.BitLen() <= 53 || e.tg.Word.Contains(lo, hi) || e.tg.Word.Unsigned && e.tg.Word.ContainsU(lo, hi)
 }
+
+// PlantStaticWordNarrowest makes a table of constants past ±(2⁵³ − 1) where it is read, on every target, as before (TestATableOfWordsIsStaticData).
+var PlantStaticWordNarrowest bool
 
 // PlantAbsentNotStatic keeps a column holding a slot no constructor selects out of static data, as before
 // (TestATableOfAVariantsConstantsIsStatic).
@@ -1335,7 +1358,7 @@ func (e *ev) ruleGraph(t rule) (g graph, one Val, ok bool) {
 	vs := make([]Val, nl.t.Int)
 	same := true
 	for k := range vs {
-		v := e.ruleAt(t, integer(int64(k)))
+		v := e.entryAt(t, integer(int64(k)))
 		// what is written may be obligations alone, an inner table's index at a known k, owed as a read at k owes them
 		obligations := true
 		for _, st := range e.cur.Stmts[start.stmts:] {
@@ -1357,10 +1380,22 @@ func (e *ev) ruleGraph(t rule) (g graph, one Val, ok bool) {
 	return graph{vs}, nil, true
 }
 
+// entryAt is a rule's value at a known index, as a value and not as code: the calls it makes are given their constants. Given run-time values in their place, as a block's are on LLVM (general), a table
+// whose rule calls a definition was no graph there, its rule staged at the read, and the prover asked of powers of ten it did not know (f64text-2026-12-23). PlantEntryIsCode.
+func (e *ev) entryAt(t rule, i Val) Val {
+	was := e.valued
+	e.valued = !PlantEntryIsCode
+	defer func() { e.valued = was }()
+	return e.ruleAt(t, i)
+}
+
+// PlantEntryIsCode computes a table's entries as the program's code is written, as before (TestATableOfWordsIsStaticData).
+var PlantEntryIsCode bool
+
 // controls says a rule's body chooses or loops: applied at an unknown k it would be staged as control, a search over its arms,
 // where its graph is one load. A body of arithmetic alone is computed at i, as chapter 14 has a fused table: `array { k * k : k }`
 // read at i is i * i, which a load of squares would not beat. A rule given by a definition's name keeps its rule.
-func controls(f Val) bool {
+func (e *ev) controls(f Val) bool {
 	c, ok := f.(clo)
 	if !ok {
 		return false
@@ -1370,14 +1405,48 @@ func controls(f Val) bool {
 	}
 	found := false
 	walkExp(c.lam.Body, 0, func(x Exp, _ int) bool {
-		switch x.(type) {
+		switch x := x.(type) {
 		case If, Loop:
 			found = true
+		case Glob: // what it calls chooses for it: PlantCalledChoiceUnseen
+			if !PlantCalledChoiceUnseen && !found {
+				found = e.chooses(x.Name)
+			}
 		}
 		return !found
 	})
 	return found
 }
+
+// chooses is whether the program's definition n chooses or loops, or calls one that does.
+func (e *ev) chooses(n string) bool {
+	if yes, was := e.prog.choosing[n]; was {
+		return yes
+	}
+	if e.prog.choosing == nil {
+		e.prog.choosing = map[string]bool{}
+	}
+	e.prog.choosing[n] = false // one that calls itself is the logic's
+	d := e.p.Defs[n]
+	if d == nil || d.Kind != core.KFn || e.p.Logic[n] != "" {
+		return false
+	}
+	found := false
+	walkExp(e.rd.exp(d), 0, func(x Exp, _ int) bool {
+		switch x := x.(type) {
+		case If, Loop:
+			found = true
+		case Glob:
+			found = found || e.chooses(x.Name)
+		}
+		return !found
+	})
+	e.prog.choosing[n] = found
+	return found
+}
+
+// PlantCalledChoiceUnseen takes a rule that chooses in a definition it calls for arithmetic, as before (TestATableOfWordsIsStaticData).
+var PlantCalledChoiceUnseen bool
 
 // ruleGraphMost is the longest table by a rule held as its graph where it is read at a run-time index.
 const ruleGraphMost = 1 << 12
@@ -1393,7 +1462,7 @@ var PlantRuleGraphAlways bool
 func (e *ev) static(g graph) bool {
 	shape := e.element(g)
 	for c := range atoms(shape) {
-		if _, ok := staticInts(g, shape, c); !ok {
+		if _, ok := e.staticInts(g, shape, c); !ok {
 			return false
 		}
 	}
@@ -2223,7 +2292,7 @@ func (e *ev) index(t, i Val) Val {
 	e.within_(t, i)
 	switch t := t.(type) {
 	case rule:
-		if _, known := i.(lit); !known && e.logic == nil && controls(t.f) && !PlantRuleReadAsRule {
+		if _, known := i.(lit); !known && e.logic == nil && e.controls(t.f) && !PlantRuleReadAsRule {
 			if g, one, ok := e.ruleGraph(t); ok {
 				if one != nil {
 					return one

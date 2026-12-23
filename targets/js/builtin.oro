@@ -304,6 +304,8 @@ module js {
     pub fn isNaN(a ∈ Any) (Bool) pure { host expr "Number.isNaN(${a})" }
     pub fn isFinite(a ∈ Any) (Bool) pure { host expr "Number.isFinite(${a})" }
     pub fn String(a ∈ Any) (String) pure { host expr "String(${a})" }
+    // String at a number: its shortest digits in ECMA-262's notation (Number::toString), `"0"` for −0, a value F64 does not tell from 0
+    pub fn numeral(a ∈ F64) (String) pure { host expr "String(${a})" }
     pub fn Number(a ∈ Any) (Any) pure { host expr "Number(${a})" }
     pub fn Boolean(a ∈ Any) (Bool) pure { host expr "Boolean(${a})" }
     pub fn structuredClone(a ∈ Any) (Any) { host expr "structuredClone(${a})" }

@@ -1,0 +1,135 @@
+// THE SHORTEST DECIMAL OF A DOUBLE, WRITTEN IN THE LANGUAGE (f64text-2026-12-23, ADR 0274).
+//
+// A double x = c · 2^q is the rounding of an interval of numbers, from halfway to the double below it to halfway to the one above, its ends with it where c is even. The decimals d · 10^k of that interval
+// with the fewest digits round back to x, and among them there is a closest to x: Steele and White's definition (1990), which leaves nothing to choose. This is Raffaello Giulietti's algorithm for it, Schubfach
+// ("The Schubfach way to render doubles", 2020): one k, two candidates on the grid of 10^(k+1) and two on the grid of 10^k, and each compared with the interval's ends by three products of 64 and 128 bits.
+//
+// x is given by its bits, IEEE 754's: a sign, eleven bits of exponent and 52 of significand.
+
+// ⌊n · log₂ 10⌋, for the powers a double has
+fn log2(n ∈ -324..324) (Int) { (n * 1741647) >> 19 }
+
+// 10^n · 2^(127 − ⌊n · log₂ 10⌋) rounded up: a number of 128 bits, computed exactly while compiling
+fn scaled(n ∈ -292..324) {
+    s = 127 - log2(n)
+    a = if n >= 0 { 10 ^ n } else { 1 }
+    b = if n >= 0 { 1 } else { 10 ^ (0 - n) }
+    t = if s >= 0 { a * 2 ^ s } else { a }
+    d = if s >= 0 { b } else { b * 2 ^ (0 - s) }
+    (t + d - 1) / d
+}
+
+// the 617 powers, as two tables of the program's constants
+high = array { scaled(i - 292) / 2 ^ 64 : i ∈ 0..616 }
+
+low = array { scaled(i - 292) % 2 ^ 64 : i ∈ 0..616 }
+
+// the grid: ⌊log₁₀ 2^q⌋, or of three quarters of it where the double below is twice as near
+fn place(q ∈ -1074..971, closer ∈ 0..1) (-324..292) { (q * 1262611 - closer * 524031) >> 22 }
+
+// how far the significand goes up before the product, so that its whole part is four times the decimal's
+fn up(q ∈ -1074..971, closer ∈ 0..1) (1..4) { q + log2(0 - place(q, closer)) + 1 }
+
+// g · c / 2¹²⁸ rounded to odd: its whole part, the last bit set where anything was dropped, which is all a comparison with an even number asks
+fn odd(gh ∈ 0..2^64-1, gl ∈ 0..2^64-1, c ∈ 0..2^60) (0..2^60) {
+    t = (gl * c >> 64) + gh * c
+    (t >> 64) | (if (t & (2^64 - 1)) > 1 { 1 } else { 0 })
+}
+
+fn shortest(c ∈ 1..2^53-1, q ∈ -1074..971, closer ∈ 0..1) (0..10^18-1 × -324..293) {
+    k = place(q, closer)
+    h = up(q, closer)
+    gh = high[292 - k]
+    gl = low[292 - k]
+    v = odd(gh, gl, (4 * c) << h)
+    lo = odd(gh, gl, (4 * c - 2 + closer) << h) + c % 2
+    hi = odd(gh, gl, (4 * c + 2) << h)
+    s = v / 4
+    t = s / 10
+    a = lo <= 40 * t
+    b = 40 * t + 40 + c % 2 <= hi
+    if s >= 10 && a != b { (if a { t } else { t + 1 }, k + 1) }
+    else {
+        u = lo <= 4 * s
+        w = 4 * s + 4 + c % 2 <= hi
+        if u != w { (if u { s } else { s + 1 }, k) }
+        else { (if v > 4 * s + 2 || v == 4 * s + 2 && s % 2 == 1 { s + 1 } else { s }, k) }
+    }
+}
+
+// digits is (d, k), d · 10^k the shortest decimal of the magnitude of the double whose bits are given, and (0, 0) of a zero.
+// Its last digits may be zeros. A double is a number (ADR 0086), so the bits of no number are asked by nothing.
+pub fn digits(bits ∈ 0..2^64-1) (0..10^18-1 × -324..293) {
+    b = bits & (2^63 - 1)
+    f = b & (2^52 - 1)
+    e = b >> 52
+    if e == 0 { if f == 0 { (0, 0) } else { shortest(f, -1074, 0) } }
+    else { if e >= 2047 { (0, 0) } else { shortest(2^52 + f, e - 1075, if f == 0 && e > 1 { 1 } else { 0 }) } }
+}
+
+// how many digits d has
+fn count(d ∈ 1..10^18-1) (1..18) {
+    loop c = 1, p = 10 { c < 18 && d >= p -> again(c + 1, p * 10); else -> c }
+}
+
+// numeral writes the double of these bits as ECMA-262 does (Number::toString): its shortest digits, in full where its point falls from 10⁻⁷ to 10²¹, and with an exponent past them. A zero is "0"
+// whatever its sign, −0 and 0 being one number.
+pub fn numeral(bits ∈ 0..2^64-1) (String) {
+    (d0, k0) = digits(bits)
+    if d0 == 0 { "0" }
+    else {
+        (d, k) = loop d = d0, k = k0 { d % 10 == 0 && d >= 10 && k < 320 -> again(d / 10, k + 1); else -> (d, k) }
+        written(bits >= 2^63, d, k)
+    }
+}
+
+// put writes m's n digits from `at` on, two at a time
+fn put(b ∈ Array(0..255) inout, at ∈ 0..32, n ∈ 0..18, m ∈ 0..10^18-1) () where at + n <= len(b) {
+    loop i = n, r = m {
+        i >= 2 -> {
+            two = r % 100
+            b[at + i - 1] := 48 + two % 10
+            b[at + i - 2] := 48 + two / 10
+            again(i - 2, r / 100)
+        }
+        i == 1 -> { b[at] := 48 + r % 10 }
+        else -> ()
+    }
+}
+
+// written is the text of ±d · 10^k: d's c digits, and a point after n = c + k of them, in full where 0 < n ≤ 21, or −6 < n ≤ 0 with the zeros between, and after the first of them with an exponent otherwise
+fn written(negative, d ∈ 1..10^18-1, k ∈ -324..320) (String) {
+    c = count(d)
+    n = c + k
+    var b := array { 0 : _ ∈ 0..31 }
+    at = if negative { 1 } else { 0 }
+    if negative { b[0] := 45 }
+    if 0 - 6 < n && n <= 0 {
+        loop i = 0 { i < 2 - n -> { b[at + i] := 48; again(i + 1) } else -> () }
+        b[at + 1] := 46
+        put(b, at + 2 - n, c, d)
+        ascii(b, 0, at + 2 - n + c)
+    } else {
+        whole = 0 < n && n <= 21
+        if whole && n >= c {
+            put(b, at, c, d)
+            loop i = c { i < n -> { b[at + i] := 48; again(i + 1) } else -> () }
+            ascii(b, 0, at + n)
+        } else {
+            // the digits one place on, and those before the point back
+            point = if whole { n } else { 1 }
+            put(b, at + 1, c, d)
+            loop i = 0 { i < point && i < c -> { b[at + i] := b[at + i + 1]; again(i + 1) } else -> () }
+            end = if c > point { b[at + point] := 46; at + c + 1 } else { at + 1 }
+            if whole { ascii(b, 0, end) }
+            else {
+                e = if n > 0 { n - 1 } else { 1 - n }
+                b[end] := 101
+                b[end + 1] := if n > 0 { 43 } else { 45 }
+                w = if e >= 100 { 3 } else { if e >= 10 { 2 } else { 1 } }
+                put(b, end + 2, w, e)
+                ascii(b, 0, end + 2 + w)
+            }
+        }
+    }
+}

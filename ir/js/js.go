@@ -388,7 +388,7 @@ func (p *printer) stmt(s *ir.Stmt) {
 		if xs, ok := ir.GlobalInts(s); ok {
 			el := make([]string, len(xs))
 			for i, x := range xs {
-				el[i] = strconv.FormatInt(x, 10)
+				el[i] = x.String()
 			}
 			text, tag := "["+strings.Join(el, ", ")+"]", "a"
 			if ta := p.typed(s.Res[0]); ta != "" {

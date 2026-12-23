@@ -227,3 +227,5 @@ call is its host's: it was owed at the entry under `-checked` alone, since findi
   *A claim assumed and not owed*: membership in a set was two functions, one for a value and one for its parts.
 - **`48` given to a host for 304 said to be in 0..255** ([callbackanswers](../gauntlet/results/callbackanswers-2026-12-23.md)): the answer of a λ that also writes its caller's buffer was not decided. *A shape a rule
   does not know is passed over*: the check read exits of one value. No shipped declaration reached it.
+- **`bytes.Index` promised what Go does not** (`targets/go/bytes.oro`, found by a worker 2026-12-23): `r ≤ len(s) − len(sep)`, false where nothing is found and sep is longer than s by two or more, r being −1.
+  `r = bytes.Index(s, array { 1, 2, 3 }); s[r + 1]` was proven inside s and panics on an empty one. It is said of an r that is found. *A host's promise believed*: it was one of the promises no test runs.

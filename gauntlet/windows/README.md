@@ -34,7 +34,7 @@ hoisted out of the loop.
 
 **What windows does not run**, and why (gauntlet-2026-11-16): generic's second instantiation needs a
 dictionary keyed by strings, which the language's map is since mapstrings-2026-11-30 but generic-win.oro
-does not use yet; the report prints an F64, and F64's rendering is not built on windows (a wall). Word
+does not use yet. The report runs since f64text-2026-12-23 (`examples/native/report-win.oro`), its double written by the library. Word
 count runs since g4win-2026-12-07, as the language's own map against `wordcount_hand` (`g4-wc-gen`,
 `g4-wc-hand`): 12.9× its C at first, 1.32× since mapgrow-2026-12-07 (a map's table grown with its contents, ADR 0215), 1.08× since upsert-2026-12-07
 (a read and the insert after it of one key one probe). Generic's tally (`g3-tally-gen`) is timed against

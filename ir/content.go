@@ -832,7 +832,7 @@ func (q *query) defined(r *read) {
 		}
 		var ds []*presburger.Formula
 		for k, c := range xs {
-			ds = append(ds, presburger.And(presburger.EqF(r.i.Add(presburger.Const(int64(k)), -1)), eq(presburger.Const(c))))
+			ds = append(ds, presburger.And(presburger.EqF(r.i.Add(presburger.Const(int64(k)), -1)), eq(presburger.ConstZ(presburger.ZBig(c)))))
 		}
 		out := presburger.Or(presburger.Ge(r.i.Scale(-1).Add(presburger.Const(1), -1)), presburger.Ge(r.i.Add(presburger.Const(int64(len(xs))), -1)))
 		say(presburger.Or(append(ds, out)...))

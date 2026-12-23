@@ -960,10 +960,8 @@ func (p *printer) stmt(s *ir.Stmt, x exits) {
 		}
 		el := make([]string, len(xs))
 		for i, x := range xs {
-			v := x
-			if bits < 64 { // the element's bits, read signed, which is how LLVM writes a constant of its width
-				v = x << (64 - bits) >> (64 - bits)
-			}
+			// the element's bits, read signed, which is how LLVM writes a constant of its width
+			v := int64(new(big.Int).And(x, new(big.Int).SetUint64(1<<64-1)).Uint64()) << (64 - bits) >> (64 - bits)
 			el[i] = fmt.Sprintf("%s %d", et, v)
 		}
 		n := fmt.Sprintf("@oro%s_%s", s.Name, et)

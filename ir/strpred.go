@@ -46,11 +46,11 @@ func (x *prover) strPred(name string, v V, depth int) *presburger.Formula {
 		if xs, ok := globalIntsOf(s); ok && !PlantGlobalFactsDeclared {
 			b := make([]byte, 0, len(xs))
 			for _, c := range xs {
-				if c < 0 || c > 255 {
+				if c.Sign() < 0 || c.BitLen() > 8 {
 					b = nil
 					break
 				}
-				b = append(b, byte(c))
+				b = append(b, byte(c.Int64()))
 			}
 			if len(b) == len(xs) {
 				return of(utf8.Valid(b) || PlantLiteralUTF8Valid)

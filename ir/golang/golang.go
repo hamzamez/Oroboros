@@ -919,7 +919,7 @@ func (p *printer) stmt(s *ir.Stmt) {
 			ty := p.typeOf(s.Res[0])
 			el := make([]string, len(xs))
 			for i, x := range xs {
-				el[i] = strconv.FormatInt(x, 10)
+				el[i] = x.String()
 			}
 			n := "oro" + p.tg.Printed().GoUnit + s.Name + "_" + ir.Ident(ty) // the program's, in a package of several (p.tg.Printed().GoUnit)
 			p.tg.Printed().GoTableDecls[fmt.Sprintf("var %s = %s{%s}", n, ty, strings.Join(el, ", "))] = true

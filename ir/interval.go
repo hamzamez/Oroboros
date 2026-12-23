@@ -40,7 +40,16 @@ type iv struct {
 var ivTop = iv{nlo: true, phi: true}
 var ivBot = iv{bot: true}
 
-func exactIV(n int64) iv      { return iv{lo: ei(n), hi: ei(n)} }
+func exactIV(n int64) iv { return iv{lo: ei(n), hi: ei(n)} }
+
+// pointIV is {x}, or every integer where its ends are past what an end holds.
+func pointIV(x *big.Int) iv {
+	if e, ok := fromBig(x); ok {
+		return iv{lo: e, hi: e}
+	}
+	return ivTop
+}
+
 func rangeIV(lo, hi int64) iv { return iv{lo: ei(lo), hi: ei(hi)} }
 func rangeE(lo, hi ep) iv     { return iv{lo: lo, hi: hi} }
 
@@ -1242,7 +1251,7 @@ func (a *intervals) stmt(s *Stmt) {
 		if xs, ok := GlobalInts(s); ok && !PlantGlobalFactsDeclared {
 			out := fact{v: ivTop, hasLn: true, ln: exactIV(int64(len(xs))), hasEl: true, el: ivBot}
 			for _, x := range xs {
-				out.el = joinIV(out.el, exactIV(x))
+				out.el = joinIV(out.el, pointIV(x))
 			}
 			one(out)
 			break

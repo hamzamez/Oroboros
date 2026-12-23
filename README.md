@@ -168,15 +168,16 @@ one may die and the others go on; and a program says nothing of threads, sizes o
 
 1. **What a message holds**, each of use without processes. A constructor carries a pair, a record or a table
    ([payloadparts](gauntlet/results/payloadparts-2026-12-23.md)), written `'say(from, text)`, of sets named from any module
-   ([consargs](gauntlet/results/consargs-2026-12-23.md)); left, a set that names itself through an address.
+   ([consargs](gauntlet/results/consargs-2026-12-23.md)).
 2. **Three programs on paper** ([concurrency-programs](docs/concurrency-programs.md)): a chat, a supervised pipeline, a server given
    more than it can do. Written, and what they asked for is decided: `start`, `send`,
    `receive`, an address and `watch`.
 3. **What is not known, measured by hand** against Go, Erlang and [Tokio](gauntlet/results/conc-tokio-2026-12-23.md).
-4. **The pass in the compiler**, once for every platform.
+4. **A specification, then the pass in the compiler**, once for every platform.
 5. **The supervisor**, a clock and a question that waits for its answer, in the library.
 6. **Go's own concurrency**, in Go's layer: `go f()`, channels, `select`.
-7. **A decimal number printed on Windows**, and a platform's own files read as the language's trees.
+7. **A platform's own files read as the language's trees**, before items 3 to 6. A double is written as its shortest decimal on every
+   platform, Windows too ([f64text](gauntlet/results/f64text-2026-12-23.md)).
 8. **The platforms' libraries whole**, beside the rest: what is left of Go's, then the browser's, then Windows'.
 9. **The book's findings** as they come. A program's mistakes are told all at once ([others](gauntlet/results/others-2026-12-23.md)).
 

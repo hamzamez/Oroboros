@@ -18,6 +18,7 @@ var mapClaims = []struct{ what, src, was, is, why string }{
 	{"a record's, assumed of a parameter", "set T = record { n ∈ 0..9, k ∈ 0..100 }\nfn sum(m ∈ Map(Int, T)) (0..9) { case m[1] { 'some(x) -> x.n; 'none -> 0 } }\nexport fn f(n ∈ 0..9) (Int) { var t := map(4); t[1] := record { n : n, k : 100 }; sum(t) }", "(0..9) { case", "(0..8) { case", "sum: the body does not establish 0 <= result && result <= 8"},
 	{"what a definition leaves in one it is lent", "fn put(m ∈ Map(Int, 0..9) inout, v ∈ 0..9) where len(m) < 4 { m[1] := v }\nexport fn f(n ∈ 0..9) (Int) { var t := map(4); put(t, n); len(t) }", "v ∈ 0..9", "v ∈ 0..90", "put: the body does not establish that what it leaves in the map it is lent is in Map(Int, 0..9)"},
 	{"what an entry was and is", "fn up(m ∈ Map(Int, 0..9) inout, k ∈ 0..3) where len(m) < 4 { v = case m[k] { 'some(x) -> x; 'none -> 0 }; m[k] := if v < 9 { v + 1 } else { v } }\nexport fn f(n ∈ 0..3) (Int) { var t := map(4); up(t, n); len(t) }", "v < 9", "v <= 9", "up: the body does not establish that what it leaves"},
+	{"a record's count, which the loop's steps keep in the word", "set T = record { n ∈ Int, k ∈ 0..999 }\nexport fn f(n ∈ 0..5000) (Int) { var t := map(60); loop i = 0 { i < n && len(t) < 60 -> { a = case t[i % 7] { 'some(x) -> x.n; 'none -> 0 }; t[i % 7] := record { n : a + 1, k : i % 1000 }; again(i + 1) }; else -> () }; len(t) }", "a + 1", "a * 2 + 1", "cannot be proven to stay inside the word"},
 	{"what no interval says, of what is put in", "fn put(m ∈ Map(Int, 0..9) inout, v ∈ 0..99, w ∈ 0..90) where len(m) < 4 && w <= v && v <= w + 9 { m[1] := v - w }\nexport fn f(n ∈ 0..9) (Int) { var t := map(4); put(t, n, 0); len(t) }", "v <= w + 9", "v <= w + 10", "put: the body does not establish that what it leaves"},
 }
 
@@ -47,8 +48,9 @@ func TestAMapsClaimIsOfItsValuesByEachRule(t *testing.T) {
 	}{
 		{"the claim owed of nothing", &eval.PlantMapValuesUnowed, 0, true},
 		{"a lent map's asked of nobody", &eval.PlantLentMapUnclaimed, 4, true},
-		{"what is put in unsaid", &ir.PlantInsertOwnUnsaid, 6, true},
+		{"what is put in unsaid", &ir.PlantInsertOwnUnsaid, 7, true},
 		{"one hull for every component", &ir.PlantColumnsJoined, 3, false},
+		{"a column read without what is known of them all", &ir.PlantColumnUnreduced, 6, false},
 	} {
 		m := mapClaims[c.of]
 		src := m.src

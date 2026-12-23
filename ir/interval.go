@@ -1484,7 +1484,7 @@ func (a *intervals) stmt(s *Stmt) {
 		// so the hull bounds every payload that is read.
 		// A PRODUCT'S SLOTS each have their own hull (columns.go).
 		a.fs[s.Res[0]] = fact{v: rangeIV(0, 1)}
-		for k, x := range args[0].columns(len(s.Res) - 1) {
+		for k, x := range args[0].read(len(s.Res) - 1) {
 			a.fs[s.Res[1+k]] = fact{v: x}
 		}
 	case OSet:

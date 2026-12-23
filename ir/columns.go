@@ -21,6 +21,9 @@ type columns struct{ of unique.Handle[column] }
 // PlantColumnsJoined knows of each column what is known of them all (TestAMapsClaimIsOfItsValuesByEachRule).
 var PlantColumnsJoined bool
 
+// PlantColumnUnreduced reads a column without what is known of them all (TestAMapsClaimIsOfItsValuesByEachRule).
+var PlantColumnUnreduced bool
+
 func toColumns(xs []iv) columns {
 	var out columns
 	if len(xs) < 2 || PlantColumnsJoined {
@@ -57,6 +60,18 @@ func (f fact) columns(w int) []iv {
 	return xs
 }
 
+// read is what a read of each of w columns gives: a column is inside the hull of them all, which the rule of a loop's count tightens alone (trip.go), so it is the meet, the product's reduction. It is made where a column
+// is read and not where one is widened, since a reduced operand can keep a widening from ending.
+func (f fact) read(w int) []iv {
+	xs := f.columns(w)
+	if f.hasEl && !PlantColumnUnreduced {
+		for k := range xs {
+			xs[k] = meetIV(xs[k], f.el)
+		}
+	}
+	return xs
+}
+
 // colsBy is an operation of two hulls, column by column.
 func colsBy(a, b fact, op func(x, y iv) iv) columns {
 	w := max(len(a.cols.list()), len(b.cols.list()))
@@ -75,7 +90,7 @@ func (f fact) columnAt(i presburger.Lin, w int) (iv, bool) {
 	if f.cols.none() {
 		return iv{}, false
 	}
-	for c, x := range f.columns(w) {
+	for c, x := range f.read(w) {
 		if _, ok := divided(i.Add(presburger.Const(int64(c)), -1), int64(w)); ok {
 			return x, true
 		}

@@ -9,7 +9,7 @@ import (
 // fails, whose error stops the execution. Each error the host is given is the host's own in what it prints.
 func TestFunctionsThatMayFailAreGivenToGo(t *testing.T) {
 	for _, c := range []struct{ name, src, want string }{
-		{"a template's function", templateFails, "x;  template: t:1:14: executing \"t\" at <first 1 2>: error calling first: first of 2"},
+		{"a template's function", templateFails, "x; template: t:1:14: executing \"t\" at <first 1 2>: error calling first: first of 2"},
 		{"zip's compressor", zipCompresses, "true"},
 		{"a dial", dialRefuses, "Get \"http://a.example/\": no way to a.example:80 by tcp"},
 	} {

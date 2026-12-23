@@ -16,7 +16,7 @@
 // something of its own is a wall; the server's half is declared for a value of a package's.
 //
 // WHAT IS NOT DECLARED: Client.Go, which answers by a channel, and Call, what it answers with; Request, Response and the codecs' methods, which are a codec's
-// to write; Server.ServeHTTP, of go/net/http's types, which HandleHTTP registers.
+// to write.
 module go/net/rpc {
     use result
     pub set Client = host "*rpc.Client"
@@ -41,6 +41,7 @@ module go/net/rpc {
     pub fn NewClientWithCodec(codec ∈ ClientCodec) (Client) { host expr "rpc.NewClientWithCodec(${codec})" import "net/rpc" }
 
     pub fn NewServer() (Server) { host expr "rpc.NewServer()" import "net/rpc" }
+    pub fn DefaultServer() (Server) pure { host expr "rpc.DefaultServer" import "net/rpc" }
     // The process's own server, as each method of a Server
     pub fn Register(rcvr ∈ go.Value) (result.Result((), error)) { host expr "rpc.Register(${rcvr})" import "net/rpc" }
     pub fn RegisterName(name ∈ bytestring, rcvr ∈ go.Value) (result.Result((), error)) { host expr "rpc.RegisterName(${name}, ${rcvr})" import "net/rpc" }
@@ -69,10 +70,13 @@ module go/net/rpc {
         pub fn ServeRequest(self ∈ Server, codec ∈ ServerCodec) (result.Result((), error)) { host expr "${self}.ServeRequest(${codec})" }
         // A path registered twice panics
         pub fn HandleHTTP(self ∈ Server, rpcPath ∈ bytestring, debugPath ∈ bytestring) (Server) { host stmt "${self}.HandleHTTP(${rpcPath}, ${debugPath})" }
+        // what HandleHTTP puts at rpcPath: a CONNECT takes the connection over, and any other request is a 405
+        pub fn ServeHTTP(self ∈ Server, w ∈ `go/net/http`.ResponseWriter, req ∈ `go/net/http`.Request) (Server) { host stmt "${self}.ServeHTTP(${w}, ${req})" }
     }
     module ServerError {
         pub fn Error(self ∈ ServerError) (bytestring) pure { host expr "${self}.Error()" }
     }
     axiom Client ⊆ `go/io`.Closer
+    axiom Server ⊆ `go/net/http`.Handler
     axiom ServerError ⊆ error
 }

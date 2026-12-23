@@ -141,7 +141,15 @@ func (p *Program) reads(name string) string {
 
 // unneeded is whether a fact of a body proven whole is left out where it is called: one of every element, a step of the proof that is done. What the
 // call has is its `ensure`, stated after it. The bounds of an index and the like stay, which the intervals read.
-func (e *ev) unneeded(p *ir.Prop) bool { return e.believed && !PlantBelievedWhole && ir.Quantified(p) }
+//
+// OF A DEFINITION WHOSE PROMISE STANDS FOR ITS BODY ALONE (takesFunction). One proven once for its copies' sake (shared.go) may promise nothing, and its caller has the copy, whole, to prove from: what a
+// host's dialog promises of a path, `r != 0 ⇒ ∃ i : o'.lpstrFile[i] == 0`, was left out of the copy of the function that asks it, and TinyRetroPad, which saves to that path, was refused (the book's finding 349). PlantCopyWithoutItsSteps.
+func (e *ev) unneeded(p *ir.Prop) bool {
+	return e.believed && (e.promises || PlantCopyWithoutItsSteps) && !PlantBelievedWhole && ir.Quantified(p)
+}
+
+// PlantCopyWithoutItsSteps leaves what is said of every element out of the copies of a definition proven once, as from 7a2792b3 to 2026-12-23 (TestACopyKeepsWhatAHostPromised).
+var PlantCopyWithoutItsSteps bool
 
 // PlantBelievedWhole states every step of a whole proof at each call again (TestACallHasASortsPromise counts them).
 var PlantBelievedWhole bool

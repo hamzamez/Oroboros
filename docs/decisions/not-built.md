@@ -18,6 +18,21 @@ state is cross-checked against [spec/j.md](../spec/j.md)'s status table and CLAU
 [gauntlet/notbuilt.txt](../../gauntlet/notbuilt.txt), with the refusal it meets, and the check says so the day one compiles. The entry is struck here then. A
 new entry a program can show is written with its program.
 
+**Read against the compiler 2026-12-23** (hamza: "update every element that is built by crossing it off or writing built next to it"). What is built is struck, with what shows it: a program compiled that day, a declaration, or its result. An entry a program can show and that is not struck is asked by
+`gauntlet/notbuilt.txt`; the others that are not struck were read, and nothing found that builds them. Of the 194 entries:
+
+| section | built | built in part | not built |
+|---|---|---|---|
+| 1, not built at all | 0 | 0 | 2 |
+| 2, partly built decisions | 2 | 5 | 54 |
+| 5, found in the specifications | 1 | 1 | 24 |
+| 7, found in the notes | 4 | 3 | 26 |
+| 8, owed from finished steps | 5 | 12 | 22 |
+| 9, waiting for a program | 1 | 10 | 22 |
+| **all** | **13** | **31** | **150** |
+
+A dozen of §9's are §2's said again, so fewer things are left than entries.
+
 **What a blocker is**, one of six kinds:
 
 | kind | meaning |
@@ -36,7 +51,7 @@ new entry a program can show is written with its program.
 | ADR | what | blocker |
 |---|---|---|
 | [0024](0024-comments-are-erased.md) | documentation as a term, a form the reader keeps beside `sig` | **trigger**: "Nothing is built, because nothing consumes it" (§Decision) |
-| [0081](0081-concurrency-is-typed-processes.md) | concurrency: processes as Mealy machines, crash as an effect, supervisors as handlers | **plan**, the first item after the plan of 2026-12-22 (hamza), behind a function the host keeps ([0267](0267-a-function-whose-calls-may-overlap-holds-only-what-is-shared.md)); the first program a web server with a shared counter; of §7's questions a full mailbox, typed ports and a supervisor's intensity open; measurements M2–M6 are where the build starts |
+| [0081](0081-concurrency-is-typed-processes.md) | concurrency: processes as Mealy machines, crash as an effect, supervisors as handlers | **plan**, items 2 to 5 of the plan in force. The surface is **decided** ([0270](0270-the-world-is-processes-and-a-death-loses-what-it-held.md), [0272](0272-what-a-process-takes-is-said-on-its-arrow.md), [0273](0273-a-death-is-told-to-who-watches-and-touches-no-one-else.md)) and what it stands on is **built**: functions whose calls overlap, on Go ([0267](0267-a-function-whose-calls-may-overlap-holds-only-what-is-shared.md)), and what a message holds ([0271](0271-a-constructors-arguments-are-one-product-and-a-modules-set-is-its-definition.md)). Processes themselves are not |
 
 ## 2. Partly built
 
@@ -72,15 +87,15 @@ and built; what remains is j.md's not-built column.
 | [0021](0021-declarations-are-theories.md) | named views: instantiation along a view (C1) and views as objects (C2); the loader's program half (`const` and manifest types in a program module). Its status says "specified, not built"; theories.md says "mostly BUILT" | named views are **deliberately not next** (CLAUDE.md) |
 | [0029](0029-above-the-word-one-set-on-every-representation.md) | a declared big result narrower than the program's widest is not enforced at its own bound; ℕ's sign on the unbounded rung, O(1) | **trigger**: "No program in the corpus declares two big bounds" |
 | [0031](0031-a-builds-result-is-a-product.md) | Div64's quotient bound as a component fact, which would prove `decimal`'s loop terminates; the law is "built for each producer when a program needs it" | **trigger** |
-| [0084](0084-an-address-is-an-integer-and-ownership-is-a-view.md), [0070](0070-a-header-is-the-callers-view-of-a-borrow.md) | a host function that writes two tables, of one buffer or of two (a program's own definition may, 2026-12-12); a segment moved out; a product of codecs; P6's epoch (a view lent until a named call); shared and atomic views; page tables; uninit as a typestate (U1) | Two written: **trigger**. P6: **trigger**, a clipboard reader (hamza, 2026-11-29: a formula on the declarations, ADR 0191 item 3). Shared/atomic: **dependency** on 0081. Page tables: an OS target. U1: **measurement** |
+| [0084](0084-an-address-is-an-integer-and-ownership-is-a-view.md), [0070](0070-a-header-is-the-callers-view-of-a-borrow.md) | ~~a host function that writes two tables, of one buffer or of two (a program's own definition may, 2026-12-12)~~ **built** ([0260](0260-several-buffers-are-lent-as-one-borrow.md); `net`'s ReadMsgUDP); a segment moved out; a product of codecs; P6's epoch (a view lent until a named call); shared views (~~of what a function holds~~ **built** on Go, [0267](0267-a-function-whose-calls-may-overlap-holds-only-what-is-shared.md); atomic ones not); page tables; uninit as a typestate (U1) | P6: **trigger**, a clipboard reader (hamza, 2026-11-29: a formula on the declarations, ADR 0191 item 3). Shared/atomic: **dependency** on 0081. Page tables: an OS target. U1: **measurement** |
 | [0096](0096-a-values-storage-is-chosen-by-size-class-and-released-at-its-death.md), [0097](0097-a-table-born-full-takes-a-region-with-no-zero-fill.md), [0100](0100-a-dead-region-serves-a-request-it-fits.md) | the rest of R1: frame slots for a nested loop's first iteration, a token across a branch | **trigger** (input-driven programs on windows) or a **measurement** naming one |
-| [0242](0242-a-loops-numerals-go-round-with-it-on-the-llvm-layer.md), [0243](0243-a-dead-values-storage-serves-the-next-on-every-target-whose-storage-is-mutable.md) | 0242's objects going round with a loop (items 1, 2, 4); reuse on Go and the browser; Goose's construction in place through calls | **measurement**: a program that shows allocation as its gap (heapone-2026-12-16 found none at 6,000 digits of π) |
+| [0242](0242-a-loops-numerals-go-round-with-it-on-the-llvm-layer.md), [0243](0243-a-dead-values-storage-serves-the-next-on-every-target-whose-storage-is-mutable.md) | 0242's objects going round with a loop (items 1, 2, 4; ~~a dead region taken by a callee that chooses how it allocates~~ **built**, [0255](0255-a-token-is-consumed-once-on-every-path-of-its-callee.md)); reuse on Go and the browser; Goose's construction in place through calls | **measurement**: a program that shows allocation as its gap (heapone-2026-12-16 found none at 6,000 digits of π) |
 | [0128](0128-a-record-is-built-whole-and-a-host-struct-is-its-layout.md) | unions and bit-fields | **trigger** |
 | [0129](0129-a-struct-parameter-is-its-prototype.md) | a struct returned by value (the hidden-pointer return); struct by value on Go, the JVM and JavaScript | **trigger**: one Win32 entry point needs it; no host declaration has one |
 | [0146](0146-a-handle-is-a-host-type-and-a-failed-calls-handle-is-its-niche.md) | GetStdHandle's two sentinels (a two-point niche); pseudo-handles (`HWND_TOPMOST`); the other results' failures (a struct's handle field built by ADR 0164 and swept, optsweep-2026-11-24) | **trigger** |
 | [0165](0165-a-sum-at-a-definitions-parameter-is-reduced-away.md) | a sum at an entry point's parameter, its tag and slots curried into several parameters | **trigger**: a caller of another language that passes one |
 | [0164](0164-an-option-at-a-pointer-field-is-a-niche-at-null.md) | an Option of a struct at a `const T*` argument (CreateFileA's security attributes); a brush or a system colour, `(HBRUSH)(COLOR_WINDOW + 1)`; an Option of a table field | **trigger**: a program passing one |
-| [0189](0189-a-table-is-represented-position-by-position.md) | on windows, a map of integers past the word as a function's parameter or result where it is not inlined (refused by name, `ir/mapnum.go`; no program known to reach it); a map's values held past the word is built ([mapvalues](../../gauntlet/results/mapvalues-2026-12-17.md)) | **trigger** |
+| [0189](0189-a-table-is-represented-position-by-position.md) | on windows, a map of integers past the word as a function's parameter or result where it is not inlined (refused; asked 2026-12-23, a map's claimed result is refused in words that are not its cause, "yields Array(Int)"); a map's values held past the word is built ([mapvalues](../../gauntlet/results/mapvalues-2026-12-17.md)) | **trigger** |
 
 ### Integers and representations
 
@@ -95,9 +110,9 @@ and built; what remains is j.md's not-built column.
 | printing-research §2.3, gauntlet.md | **an F64 printed on windows**: the gauntlet's program 5 does not run there; the digits are the shortest decimal that rounds back, the closest among the shortest (Steele and White 1990; Ryū, Schubfach), written once in the language; and the hosts disagree on the digits today (2e23 is `1.9999999999999998E23` on JDK 17 and ART, `2.0E23` on JDK 21; −0 is `0` in JavaScript), so one rendering on every target is owed too | **wall** on windows (CLAUDE.md, the gauntlet); printing's P3, its portable rendering library, a **hamza** decision (printing-research §5) |
 | [0103](0103-an-intermediate-above-the-word-is-computed-in-the-double-word.md), [0153](0153-the-double-word-holds-a-loops-variable.md) | the same construction one width up | **trigger** |
 | [0109](0109-a-product-is-evaluation-and-interpolation-and-its-levels-are-a-tensor-power.md) | subtractive in-place Karatsuba with the threshold re-measured, the leaf as LLVM's wide product, Toom-3, a subquadratic division at a node, printing's remaining 5–6× | **measurement**: postponed, in order (CLAUDE.md, the standing measure) |
-| [0113](0113-a-programs-definitions-are-kept-as-functions-where-the-target-prints-them.md), [0155](0155-a-kept-definitions-parameter-is-no-sink.md) | a finer search when keeping refuses (one definition dropped at a time); a kept definition's parameter above the word; keeping on Go, the JVM and JavaScript | **trigger**; the other hosts **dependency**: a printer of theirs that learns functions |
+| [0113](0113-a-programs-definitions-are-kept-as-functions-where-the-target-prints-them.md), [0155](0155-a-kept-definitions-parameter-is-no-sink.md) | a finer search when keeping refuses (one definition dropped at a time); a kept definition's parameter above the word; keeping on JavaScript and the JVM. On Go **measured and declined** ([gofunctions](../../gauntlet/results/gofunctions-2026-12-23.md)) | **trigger**; JavaScript **measurement** |
 | [0102](0102-factoring-never-changes-an-answer-or-a-verdict.md) | lifted preconditions (P3) | **measurement**: "built when M-S1 and M-S2 say they pay" |
-| [0115](0115-a-rule-at-an-exports-boundary-is-its-extension.md) | a segment passed to a kept function (`pe`) | **trigger** |
+| [0115](0115-a-rule-at-an-exports-boundary-is-its-extension.md) | ~~a segment passed to a kept function (`pe`)~~ | **built** ([0176](0176-a-rule-at-a-hosts-argument-is-its-extension.md)) |
 | [0127](0127-a-scalar-in-s32-is-held-in-an-i32-where-the-triple-prefers-it.md) | K(ℕ\*)'s digits in i32 on i686 (U₃₂); a 32-bit scalar on x86-64 | U₃₂: **measurement** (windows32's big-integer gap). x86-64: **trigger** (a program the gauntlet's JSON does not slow). |
 | [0147](0147-int-is-the-integers-at-an-entry-point-and-decimal-renders-them.md) | an integer of any size at a windows export (a parameter, a result past the word) | **hamza**, 2026-11-21: "leave it this for now until there is demand" |
 | [0151](0151-a-representation-holds-a-value-only-where-it-computes-its-uses.md) | JavaScript's pair: short division by a constant below 2²¹, a variable shift of a value held exactly (a residue's is the theory's, [bookfaults](../../gauntlet/results/bookfaults-2026-12-15.md)), a build's region; E as four 32-bit digits; a residue divided by a non-power of two | **hamza**, 2026-11-21: "optimizations for another time"; the residue **trigger** |
@@ -119,15 +134,15 @@ and built; what remains is j.md's not-built column.
 |---|---|---|
 | [0038](0038-the-irs-text-is-read-not-written.md) | the IR's file self-contained, carrying a program's own `provides` fragments; a writer outside the repository | **trigger**: "waits for the first reader outside the repository" |
 | [0039](0039-the-targets-are-go-windows-android-and-the-browser.md) | Android's toolkit: android-research's six decisions; the double word's carries on ART | **trigger**; ART an Android build owed (ADR 0149) |
-| [0088](0088-a-target-states-its-realizations-and-a-host-operation-is-declared-as-it-is.md), [0089](0089-a-realization-is-a-term-over-the-hosts-operations.md) | realizations stated for the JVM, which is to be archived (Go's and JavaScript's are); item 8's templates: a call with two results (the overflow intrinsics), a call into ∅, pointers as values, UTF-8 validity as a claim | **trigger**: each with "a stated reason" (0089 item 8) |
+| [0088](0088-a-target-states-its-realizations-and-a-host-operation-is-declared-as-it-is.md), [0089](0089-a-realization-is-a-term-over-the-hosts-operations.md) | realizations stated for the JVM, which is to be archived (Go's and JavaScript's are); item 8's templates: ~~a call with two results (the overflow intrinsics), a call into ∅~~ **built** (`llvm.sadd.with.overflow`, `llvm.trap`), pointers as values, ~~UTF-8 validity as a claim~~ **built** (`utf8_valid` in a `where`) | **trigger**: each with "a stated reason" (0089 item 8) |
 | [0118](0118-a-c-calls-arguments-are-a-linear-term-over-its-parameters.md) | `store8` of a computed byte through a pointer | **trigger**: "until a program stores a computed byte through a pointer" |
 | [0119](0119-a-store-owes-its-tables-domain.md) | each guard's proof: count-then-build as a builder; K(ℕ\*)'s carrier as a set | **trigger** |
 | [0125](0125-a-dead-region-crosses-a-call-as-the-callees-token.md) | the token across a call for other shapes | **trigger**: "not built until a program pays for it" |
 | [0126](0126-win32-is-by-header-and-a-c-type-name-is-its-whole-value-set.md) | the hand file's names resolved in the target against the generated | owed (§Why not) |
 | [0132](0132-a-c-functions-pointer-and-count-are-one-segment.md) | a segment with no derived variant refused by a message naming the segment | **trigger**: "waits on a program whose refusal…" |
-| [0133](0133-the-window-procedure-is-a-lambda-at-the-hosts-field-over-a-cell-in-scope.md), [0143](0143-a-callback-during-the-call-is-a-region-and-its-markers-are-the-hosts-promises.md) | a law a **host's** callback obeys (our sort's is owed, ADR 0231); a callback on another thread while the call blocks; the variadic of places | the middle strength's word dissolved (ADR 0192: an enumerator's calls are its answer). Laws: **hamza** (callbacks, to discuss). Another thread: **dependency** on 0081. The variadic: **hamza** (sendmessage-research §6) |
+| [0133](0133-the-window-procedure-is-a-lambda-at-the-hosts-field-over-a-cell-in-scope.md), [0143](0143-a-callback-during-the-call-is-a-region-and-its-markers-are-the-hosts-promises.md) | a law a **host's** callback obeys (our sort's is owed, ADR 0231); ~~a callback on another thread while the call blocks~~ **built** on Go ([0267](0267-a-function-whose-calls-may-overlap-holds-only-what-is-shared.md)), not on the others; the variadic of places | the middle strength's word dissolved (ADR 0192: an enumerator's calls are its answer). Laws: **hamza** (callbacks, to discuss). The variadic: **hamza** (sendmessage-research §6) |
 | [0158](0158-a-claimed-lambda-is-a-definition-with-a-name-of-its-own.md) | a binder's own claim as part of Γ for a lifted λ; a claimed λ capturing state; a mode on an anonymous λ's parameter | **trigger**; the second **dependency**: a result claim decided on an `inout` definition's body |
-| [0172](0172-a-callback-over-a-table-is-a-fold-over-a-prefix-of-it.md) | a host table parameter polymorphic in its element set: `t ∈ Array(0..15)` at forEach's `Array(Int)` is refused, a host table fixing its element representation (W5), so a program states the elements by a `where ∀`; the exact count n = len(a) of a host that traverses the whole table (the middle strength's, §3.7) | **trigger**: a program whose table set a `where` cannot state, or that needs the exact count |
+| [0172](0172-a-callback-over-a-table-is-a-fold-over-a-prefix-of-it.md) | ~~a host table parameter polymorphic in its element set: `t ∈ Array(0..15)` at forEach's `Array(Int)` is refused, a host table fixing its element representation (W5), so a program states the elements by a `where ∀`~~ **built** (`slices.All` of an `Array(0..15)`, its λ given 0..15, asked of the compiler 2026-12-23); the exact count n = len(a) of a host that traverses the whole table (the middle strength's, §3.7) | **trigger**: a program whose table set a `where` cannot state, or that needs the exact count |
 
 ### Smaller items named in a decision
 
@@ -135,7 +150,7 @@ and built; what remains is j.md's not-built column.
 |---|---|---|
 | [0037](0037-a-programs-obligations-are-in-its-residual.md) | a host function's interval `where` by the IR's intervals | **trigger**: "no program refuses for want of it" |
 | [0069](0069-an-observer-at-a-host-parameter.md) | a lent **object** a later call ends (a lent table or map is a window since ADR 0191) | **trigger**: `json.Decoder.Buffered` (a lent table is a window, `xml.CharData`'s bytes among them since [conngraph](../../gauntlet/results/conngraph-2026-12-21.md)) |
-| [0191](0191-what-a-call-is-lent-is-a-formula.md) | `self' == self` of a host object: a call that leaves the object it is given as it was, so that it ends no window ([unzip](../../gauntlet/results/unzip-2026-12-20.md) copies an archive's table for want of it; measured 2026-12-20, 100,000 entries copied in less than the clock shows, where their directory is read in 8.3 ms) | **trigger**: a program whose copy costs; **met 2026-12-21 by a proof**: `occur` needs an Index's text across an `Fprintf`, the frame rule, which needs what a call reaches: the memory model, hamza's ([qp](../../gauntlet/results/qp-2026-12-21.md)) |
+| [0191](0191-what-a-call-is-lent-is-a-formula.md) | ~~`self' == self` of a host object: a call that leaves the object it is given as it was, so that it ends no window~~ **built** (the frame rule, [0261](0261-a-call-is-one-triple-and-the-frame-is-its-consequence.md), [frame](../../gauntlet/results/frame-2026-12-22.md), with `occur`) ([unzip](../../gauntlet/results/unzip-2026-12-20.md) copies an archive's table for want of it; measured 2026-12-20, 100,000 entries copied in less than the clock shows, where their directory is read in 8.3 ms) | **built** |
 | [0085](0085-a-vector-is-a-representation-of-a-table-and-a-fold-vectorizes-iff-it-is-a-homomorphism.md) | items 4–6: a GPU kernel's representation, a barrier, Go's `archsimd` | **trigger** (a program that needs one, Futhark and Dex as models); the barrier **dependency** on 0081; `archsimd` **measurement** |
 | [0108](0108-the-full-adder-is-the-triples-and-a-fold-over-a-split-domain-is-two-loops.md) | the split fold written by a program | **trigger** |
 
@@ -175,7 +190,7 @@ code or a result before it was kept.
 | local.md §5 | a host's scalar cell as a stack slot on windows, where a loop passes its address | **measurement** |
 | maps.md §2.1 | a header's declared `Map(K, A × B)`, a pair written there and no record; a hull for each column of a table of records, as a map's has (mapclaim-2026-12-23) | **trigger**: a program the one hull refuses |
 | maps.md §7.4–7.5 | a commutative fold over a map skipping the key sort; windows' keys by a counting sort, not rank | **measurement** |
-| postconditions.md §3, §7 | a contract over a function, decided per instance; ⊢ e ≥ v, the small syntactic rule set "the next thing" | **trigger** |
+| postconditions.md §3, §7 | ~~a contract over a function, decided per instance; ⊢ e ≥ v, the small syntactic rule set "the next thing"~~ **built** (a comparator's law at its parameter, [0181](0181-a-sort-owes-its-comparators-law-over-its-elements.md); the claims' prover in the rule set's place, `ir/prove.go`) | **trigger** |
 | tables.md §2.5 | a scope whose value is a function term (a variant or a closure carrying a buffer, R1) | **trigger** |
 | target-system.md §11 (its §5.4) | the interface/implementation split of a target family | **hamza**: its trigger, "a second Windows ISA", is met by windows32; whether to build it |
 | theories.md §8.3, §5.4 | `const` and manifest types in a program module; "a target-provided module may not declare a new name" | **trigger** |
@@ -184,7 +199,7 @@ code or a result before it was kept.
 | values.md §5 | a multi-result signature's types checked, not only its arity | **trigger** |
 | data-structures.md D-D | a named record whose layout the target chooses, array of structs or struct of arrays (aossoa-2026-09-11) | **trigger** |
 | typevars-research.md | type inference, and a program's parametric `sig` | **trigger** |
-| callbacks-sketches.md | per-window state at `GWLP_USERDATA` (two windows that share none; ADR 0084 item 5); a host object holding our code (`bufio.Scanner.Split`); Win32's documentation pages kept as evidence for a callback's marker, fetched with permission | **trigger** each |
+| callbacks-sketches.md | per-window state at `GWLP_USERDATA` (two windows that share none; ADR 0084 item 5); a host object holding our code (~~a function the host keeps~~ **built** on Go, [gokept](../../gauntlet/results/gokept-2026-12-22.md); `bufio.Scanner.Split`'s own function not, its token may be absent); Win32's documentation pages kept as evidence for a callback's marker, fetched with permission | **trigger** each |
 | pointers-research.md §20–22 | uninitialized memory, U1 (a region not zeroed), on a measured trigger; a typestate in the surface; a segment as a moved result, (base, offset, length) on LLVM; sums in codecs (file formats, Win32's unions) | **measurement** for U1; **trigger** the rest |
 | outparams-research.md | the JVM's out-cell as a holder the escape analysis replaces | **trigger**: a JDK or Android API that needs it |
 | integers-boundary-research.md §8 | an export's parameter above the word accepting the host's word | **hamza** |
@@ -235,16 +250,16 @@ of the compiler (a name in `code` is its case in `gauntlet/notbuilt.txt`). Four 
 
 | where | what | blocker |
 |---|---|---|
-| win32-audit A1, general-purpose §9.3 | an owned thing that is no table: `FindClose(h ∈ FIND linear)`, acquire and release | **trigger**: a search or a block held across functions |
+| win32-audit A1, general-purpose §9.3 | ~~an owned thing that is no table: `FindClose(h ∈ FIND linear)`, acquire and release~~ **built** (`ensure p ↦ _`, `where p ↦ _`, [lock](../../gauntlet/results/lock-2026-12-22.md), [winpairs](../../gauntlet/results/winpairs-2026-12-22.md); `FindClose` itself is the target's own, inside its walk) | **trigger**: a search or a block held across functions |
 | views-finish §4 | FINDREPLACE's view given back at FR_DIALOGTERM: a second dialog while it is lent is not refused | **trigger**; nothing checks it |
 | window-research | a lent host object (`json.Decoder.Buffered`) | **trigger** |
-| callbacks-buffer §8 | two buffers, or a map buffer, written in one λ | **trigger** |
-| browser-research, callbacks-research §4 | a λ the host keeps on the JVM, and on Windows at a parameter; `removeEventListener`; one a list item | **trigger** |
+| callbacks-buffer §8 | ~~two buffers, or a map buffer, written in one λ~~ **built** ([0260](0260-several-buffers-are-lent-as-one-borrow.md); a map buffer asked of the compiler 2026-12-23) | **trigger** |
+| browser-research, callbacks-research §4 | a λ the host keeps on the JVM, and on Windows at a parameter (~~on Go~~ **built**, [gokept](../../gauntlet/results/gokept-2026-12-22.md)); `removeEventListener`; one a list item | **trigger** |
 | browser-research Theorem 3 | asynchronous browser functions, `fetch` and files | **dependency** on 0081 |
 | containment-research §4, §7 | on windows a word overwritten in a table, or moved out of a dying one, released; an arena a map | **trigger**: a leak, no wrong answer |
-| factor-research (ADR 0214) | a kept definition that answers a table, a string, a record or a variant, or takes one | **trigger**: ybc7289; the largest compile time left on windows |
+| factor-research (ADR 0214) | ~~a kept definition that answers a table, a string, a record or a variant, or takes one~~ **built** (on windows, a table and a string answered and a table taken, asked of the compiler 2026-12-23) | **trigger**: ybc7289; the largest compile time left on windows |
 | android-research §5–7 | class files in place of Java's source; ART in the differential suite; the first Activity | **trigger** |
-| outparams §5.7, §6.4 | an address a host keeps (`flag.IntVar`); a cell a host writes, on JavaScript | **trigger** |
+| outparams §5.7, §6.4 | an address a host keeps (`flag.IntVar`: needs no language, Go's own cell and its address are declared as they are, asked of the compiler 2026-12-23; the declaration is not written); a cell a host writes, on JavaScript | **trigger** |
 
 **The language and the logic**:
 
@@ -255,19 +270,19 @@ of the compiler (a name in `code` is its case in `gauntlet/notbuilt.txt`). Four 
 | `rational-in-a-table` | a number that is no integer in a table, a map or a cell | **trigger** |
 | `cell-set` | a set on a cell, `var c ∈ S := e` | **trigger** |
 | `order-on-strings` | `<` on strings and tables (`order.compare` is the library's) | **trigger** |
-| `fixed-table-in-record` | a set of tables of a fixed length, in a record | **trigger** (hamza, 2026-12-08) |
+| `fixed-table-in-record` | ~~a set of tables of a fixed length, in a record~~ **built** ([0228](0228-a-separation-inside-a-former-is-its-predicate-lifted.md), asked of the compiler 2026-12-23) | **trigger** (hamza, 2026-12-08) |
 | `string-set` | a set of strings, `{ "GET", "POST" }`, a date's, decided by automata (settypes §5) | **trigger** |
 | `keys-ascending`, `spec-of-a-map` | what is known of a map's keys and values: ascending, `∀ k ∈ keys(m)` (array-facts §6, settypes §5) | **trigger** |
 | `declared-measure` | a loop whose end the program gives by a measure (facts §8) | **trigger**: since ADR 0231 a claim may not call a loop not proven to end |
 | `lexicographic-lemma` | a `spec` or a `lemma` that descends by two arguments | **trigger** |
 | rows-research §4 | a relation between two tables' rows, of two loops in turn, of a loop that falls | **trigger** |
-| typevars §2 | a set of types (`cmp.Ordered`), a host's generic type | **trigger** |
+| typevars §2 | ~~a set of types (`cmp.Ordered`), a host's generic type~~ **built** in declarations (`T ⊆ go/cmp.Ordered`, `unique.Handle(T)`); in a program, `S ⊆ T` is not (`subset-binder`) | **trigger** |
 | [0261](0261-a-call-is-one-triple-and-the-frame-is-its-consequence.md) item 6 | a permission that is a part of a record (`CloseHandle` of a process's handle out of a struct, `EndPaint` of its PAINTSTRUCT), and one with no value (`OpenClipboard` to `CloseClipboard`) ([winpairs](../../gauntlet/results/winpairs-2026-12-22.md)) | **wall**, hamza's first |
 | `trailing-block` | `f(a) { x -> b }`, and the formers (formers-research) | **hamza**: "let see the demand for it" |
 | design-direction §3 | a library declared portable, a name that is not refused in it | **trigger** |
 
 **Smaller, each waiting for a measurement or a program**: small float formats, stochastic rounding and an accuracy claim (floats §18.6); vector instructions as host primitives (vectors §9); a table of numerals as one flat row (bigtables Theorem 1); one expansion for
-every carrier of several components (iota §5); a table of strings as static data (consttables §3); `math/big`'s Float (mathbig §3); a layout library and format strings read by staging (printing §3); receiver auto-dereference, 52 Go types (struct-literals §6);
+every carrier of several components (iota §5); ~~a table of strings as static data (consttables §3); `math/big`'s Float (mathbig §3)~~ **built** (`[]string{…}` on Go; `go/math/big/Float`); a layout library and format strings read by staging (printing §3); receiver auto-dereference, 52 Go types (struct-literals §6);
 parameters' conversions out of about 80 Go templates (set-aside-2026-12-09 §2); `ascii` as `utf8_decode`'s case (words-audit §6.5); two parameter theories sharing one name (theories-b-or-c §6.1); `Sscanf`'s format checked against its cells (outparams §7).
 
 ## 8. Owed from finished steps
@@ -280,51 +295,48 @@ Each is named in its result document. Brought from CLAUDE.md as it stood on 2026
 
 - noaddress (ADR 0084 item 3): an `&x` struct argument inside a target's own definition (`cell(S) is required here`); a host `ensure` naming
   another module's operation through its import;
-- segments (ADR 0084 item 6, 0070, 0191): a host function that writes two tables; a kept definition's table
-  parameter as a read (a definition lent two written segments, a statement lending two buffers and a buffer read in the bounds it is lent by
+- segments (ADR 0084 item 6, 0070, 0191): ~~a host function that writes two tables; a kept definition's table
+  parameter as a read~~ **built** ([0260](0260-several-buffers-are-lent-as-one-borrow.md); `sum` of a table kept on windows, asked of the compiler 2026-12-23) (a definition lent two written segments, a statement lending two buffers and a buffer read in the bounds it is lent by
   were asked 2026-12-12 and are built);
-- claimfacts ([claimfacts](../../gauntlet/results/claimfacts-2026-11-29.md)): a claim on a result that is a variant; a cell's read in a definition decided alone
-  is its set (`s := n; s + n` in 0..20 refused as 0..1010);
+- claimfacts ([claimfacts](../../gauntlet/results/claimfacts-2026-11-29.md)): a claim on a result that is a variant; ~~a cell's read in a definition decided alone
+  is its set (`s := n; s + n` in 0..20 refused as 0..1010)~~ **built** (asked of the compiler 2026-12-23);
 - sigmart (ADR 0194): a large inline array copied by text, a load and a store a word (a loop past a size); an import
   library written by the compiler instead of by `llvm-dlltool`, 49 ms a library; the differential's printing, each host's
   own call, so no case holds ℤ beside a double (pastword);
 - window, unwritten, modes (ADR 0191): a result and a parameter of one name refused (`FindReaderIndex(self, r ∈ …) (r ∈ …)`
   printed broken Go); the prototypes' check of `const`, which the survey strips; a call that lends a place expanded where
-  its λ writes a cell (ADR 0144), refused until then; a lent object (`json.Decoder.Buffered`); the 32 pure declarations
-  given an object and answering a table read from their sources; `TestANarrowedLoopInitialiserIsCast` skips itself, its
-  program having no wide local left;
-- chapters (item 6): a guard chain's dead arm, ADR 0162 item 4 for guards (Dᵢ = Gᵢ ∧ ¬G₁ ∧ … empty,
-  the Omega test's validity);
+  its λ writes a cell (ADR 0144), refused until then; a lent object (`json.Decoder.Buffered`); ~~the 32 pure declarations
+  given an object and answering a table read from their sources~~ **built** ([purewindow](../../gauntlet/results/purewindow-2026-12-22.md)); ~~`TestANarrowedLoopInitialiserIsCast` skips itself, its
+  program having no wide local left~~ **built** (the test is gone);
+- chapters (item 6): ~~a guard chain's dead arm, ADR 0162 item 4 for guards (Dᵢ = Gᵢ ∧ ¬G₁ ∧ … empty,
+  the Omega test's validity)~~ **built** ([deadarms](../../gauntlet/results/deadarms-2026-12-22.md); asked of the compiler 2026-12-23);
   ADR 0067's hexadecimal premise gone since ADR 0082;
-- order (ADR 0187): its laws hold of strings ([strorder](../../gauntlet/results/strorder-2026-12-23.md)); freq's sort may owe its law now, and does not yet; the
+- order (ADR 0187): ~~its laws hold of strings ([strorder](../../gauntlet/results/strorder-2026-12-23.md))~~ **built** (2026-12-23); freq's sort may owe its law now, and does not yet; the
   JVM's string cell on ASCII (140 ns where the language's form is 39);
-- eq (ADR 0186): an option read
-  inside its map buffer's own scope is no product an eliminator takes apart (`case` too, HEAD's); the
-  conformance suite run by nothing in `cmd/check`; tables and maps of tables, Δ of Δ;
-- powers (ADR 0185): a one-sided constant `where` (n ≥ 0, a shift's count) read by the IR as a
+- eq (ADR 0186): ~~an option read
+  inside its map buffer's own scope is no product an eliminator takes apart (`case` too, HEAD's)~~ **built** (asked of the compiler 2026-12-23); the
+  conformance suite run by nothing in `cmd/check`; ~~tables and maps of tables, Δ of Δ~~ **built** (`==` of two tables of tables and of two maps, asked of the compiler 2026-12-23);
+- powers (ADR 0185): ~~a one-sided constant `where` (n ≥ 0, a shift's count) read by the IR as a
   half-line, so a count from a literal table is decided; a definition's parameter set, proven at
   the call, assumed for the operations inside its inlined body (`p(n ∈ 0..15)` and its `^` still
-  owing `ns[i] >= 0`); windows' fixed-limb result at a kept export through `decimal` (plain
+  owing `ns[i] >= 0`)~~ **built** (asked of the compiler 2026-12-23); windows' fixed-limb result at a kept export through `decimal` (plain
   products alike, `pow-big` skipped);
-- fragments (ADR 0184): the library layer read from the program's packages alone, so the walk touches
+- fragments (ADR 0184): ~~the library layer read from the program's packages alone, so the walk touches
   only their folders (41 s for a program in a folder holding seven worktrees); the target is read once
-  through `Library()` before the program, so it needs the layer built lazily or the `use` closure first;
+  through `Library()` before the program, so it needs the layer built lazily or the `use` closure first~~ **built** ([0263](0263-a-compile-loads-what-its-program-mentions.md), [loadpart](../../gauntlet/results/loadpart-2026-12-22.md), [loadfolder](../../gauntlet/results/loadfolder-2026-12-22.md));
 - disjuncts (ADR 0183): a region the decision proves dead printed as `unreachable`, not as its code with
   ⊥ facts (a `long` and a cast on the JVM, no flags on LLVM); a `-timing` judgement of its compile time
   (1.08–1.39× serial on the programs measured);
-- split53: every differential case opaque (`// opaque`, inputs unknown at compile time): the
-  windows and JVM failures fixed (keptnum-2026-11-22, the four big cases opaque and `map-built`
-  new); quotient-corner, sum-slots, record-map and tuple-map prove only at their literal inputs
-  (the last two a built map's value facts); the default stays literal until they are settled;
+- split53: ~~every differential case opaque, inputs unknown at compile time; quotient-corner, sum-slots, record-map and tuple-map proven only at their literal inputs~~ **built** ([hidden](../../gauntlet/results/hidden-2026-12-19.md));
   the split at 26.7 ns against its eight operations; ir/final.go's bit refusal reached by no
   program on JavaScript;
 - sortclaim (ADR 0154): a term a message quotes shown reduced (finding 110's other half); a claim's
   copy that does not reduce or shape alone left to the body (a record read through a table rule); a
   claim reduced to a literal after it was made kept to the checker; `normalizeStep`'s frame within 8
   bytes of Ω's stack at `MaxDepth` (HEAD's too); a range by an alias (`c ∈ error`) no argument mark;
-- keptnum (hamza, 2026-11-22: "put them on the list, we will get to them in time"): record-map
+- keptnum (hamza, 2026-11-22: "put them on the list, we will get to them in time"): ~~record-map
   and tuple-map opaque, a map built in a loop carrying its values' facts to a read (`r.x * 3 +
-  r.y` proven only at the literal inputs); a kept numeral's facts at its call, its post's
+  r.y` proven only at the literal inputs)~~ **built** ([mapclaim](../../gauntlet/results/mapclaim-2026-12-23.md); asked of the compiler 2026-12-23); a kept numeral's facts at its call, its post's
   interval (stein's `gcd` and popcount's `ones` still inlined by P4, the numeral ⊤ at the
   caller); a kept definition's parameter above the word; `TestAnIdentityCoercionMovesItsTable`
   failing once under load (`lang.cat`'s `utf8_valid`, the obligation `emit.PlantCatValid`
@@ -350,9 +362,7 @@ Each is named in its result document. Brought from CLAUDE.md as it stood on 2026
 - invariant: ~~an invariant over a buffer's elements~~ (ADR 0177), a cell's value;
 - checks: the plant audit done (probes §3: four baselines, `PlantResultUnproven` witnessed by a hand-built
   instance, `PlantRecordLetWhole` witnessed by a record loop variable);
-- capacity: presence facts, a borrowed map's capacity, an O(1) windows `len`; maprealize: the
-  windows map 1.22× Go's (mapvalue's three refusals prove on HEAD as reconstructed, probes-2026-11-19,
-  so they wait on a refusing program);
+- capacity: presence facts, a borrowed map's capacity, an O(1) windows `len`; maprealize: the windows map 1.22× Go's;
 - store: the builder, K(ℕ\*)'s carrier as a set, the `abandon` arm in a borrowed buffer's code;
 - strings (ADR 0117): ι_V as the identity, large string terms called as functions;
 - P8 (ADR 0113): ~~a segment at a kept boundary (`pe`)~~ (pe on windows compiles since ADR 0176, its
@@ -361,9 +371,7 @@ Each is named in its result document. Brought from CLAUDE.md as it stood on 2026
 - u128: a constant above the word, unclaimed, under `-checked` reached Go's printer as an `int`
   (Lemma C's gap, no wrong answer); print: ~~an exit into ∅ under a tuple pattern refused by
   `CheckJoins`' arity rule~~ built (crashstore-2026-11-24: the crash its own component, the joined
-  facts kept, `sum`'s `(0..200)` proven; tried 2026-11-19: with the exit's
-  projection itself, `CheckJoins` accepts it and the joined values' facts are lost, `a + b` ⊤
-  where a tuple exit in its place proves it; not built);
+  facts kept, `sum`'s `(0..200)` proven; tried first with the exit's projection itself, which loses the joined values' facts);
 - bigbits (ADR 0082 above the word, [bigbits](../../gauntlet/results/bigbits-2026-11-19.md)): a kept definition returning a numeral typed as its table
   at the caller, so `decimal` of it inlines the program whole; a loop's counter bounded by its trip
   count in the body (`ones(1)`); the seven on the fixed limbs; a word mask on a host bignum
@@ -375,8 +383,7 @@ Each is named in its result document. Brought from CLAUDE.md as it stood on 2026
 - closedloop ([closedloop](../../gauntlet/results/closedloop-2026-12-18.md), ADR 0250): the run again after the realizations,
   so a constant's decimal rendering folds; a table result read but not frozen, or lent to a pure host call; numerals past the
   word as results; strings and maps in a closed loop.
-- rows ([rows](../../gauntlet/results/rows-2026-12-19.md), ADR 0249): the sum's and the difference's chain unrolled; Catalan's C(1500), 1.18
-  times Go, short rows.
+- rows ([rows](../../gauntlet/results/rows-2026-12-19.md), ADR 0249): the sum's and the difference's chain unrolled; ~~Catalan's C(1500), 1.18 times Go, short rows~~ **built** (0.84 to 0.91 times, [tokenpath](../../gauntlet/results/tokenpath-2026-12-20.md)).
 - constrow ([constrow](../../gauntlet/results/constrow-2026-12-19.md), ADR 0252): the double word's quotient by a constant kept in two
   words where it passes both (`x / 2⁶² < 2⁶³`, x a product of two words); the ring's `x + c − c` on Go's digits.
 - golibsha ([golibsha](../../gauntlet/results/golibsha-2026-12-18.md)): the decode of a host string, `go.text`, printed once a file as a
@@ -386,8 +393,7 @@ Each is named in its result document. Brought from CLAUDE.md as it stood on 2026
   proof is measured to need it; the kernel's pools (9.6 GB before a restart), the stores moved out of `%LocalAppData%` if they grow
   again.
 - literals ([literals-research](../literals-research.md), researched, not decided; hamza 2026-12-18: "we may discuss the syntax
-  later"): compile-time buffers (in the plan); then, for hamza, the literal form, `f(args) { w }` the application `f(args, w)` with a
-  fixed extent rule and counted fences `#{ … }#`, amending ADR 0246 item 2; `peg { … }`, `lib/grammar`'s notation written in itself;
+  later"): ~~compile-time buffers~~ **built** ([0250](0250-a-closed-loop-is-run-on-the-ir-after-the-decision.md)); ~~the literal form, with counted fences `#{ … }#`; `peg { … }`, `lib/grammar`'s notation written in itself~~ **built** ([0251](0251-a-notation-is-a-keyword-applied-to-a-block-of-text-while-compiling.md));
   a literal whose result is code, J's trees as a static-only sort with metavariables and a splice; MLIR's declarative assembly format
   (one description, parser and printer) as the model for the IR's text, ADR 0246 item 3.
 - grammarlib ([grammarlib](../../gauntlet/results/grammarlib-2026-12-18.md)): the span through an alternative, many(alt(a, C)) =
@@ -398,7 +404,7 @@ Each is named in its result document. Brought from CLAUDE.md as it stood on 2026
   bound, lists the theory's shifts and not the program's operation, a comparison of a value held as its residue mod 2¹²⁸ (its name
   the program's since [programnames](../../gauntlet/results/programnames-2026-12-21.md)); encoding/xml's Unmarshal by a Go type.
 
-- surveywalls ([surveywalls](../../gauntlet/results/surveywalls-2026-12-21.md)): `flag.oro` in the hand declarations' check (a table given
+- surveywalls ([surveywalls](../../gauntlet/results/surveywalls-2026-12-21.md)): ~~`flag.oro` in the hand declarations' check~~ **built** (`tooling_test.go`) (a table given
   to `go.text` refused since [hostmade](../../gauntlet/results/hostmade-2026-12-21.md); a λ's literal answer and `calls 1` since
   [lambdagives](../../gauntlet/results/lambdagives-2026-12-21.md)).
 
@@ -406,7 +412,7 @@ Each is named in its result document. Brought from CLAUDE.md as it stood on 2026
 
 Researched, and built when a program needs it. Brought from CLAUDE.md as it stood on 2026-12-13; what §7 repeats is struck here.
 
-- **what a definition of tables promises, where a claim applies it** ([defpromise](../../gauntlet/results/defpromise-2026-12-22.md)): of integers it is known; of a table, `f(t)[0]` in a claim is unfolded and f's `ensure` is not taken along. Trigger: a program that needs it.
+- **what a definition of tables promises, where a claim applies it** (~~of a table bound first, `t = g(n); assert t[0] == 3`~~ **built**, asked of the compiler 2026-12-23) ([defpromise](../../gauntlet/results/defpromise-2026-12-22.md)): of integers it is known; of a table, `f(t)[0]` in a claim is unfolded and f's `ensure` is not taken along. Trigger: a program that needs it.
 - **a cell of a narrower integer, lent to a host** ([golib-net](../../gauntlet/results/golib-net-2026-12-22.md)): `a ∈ -2^31..2^31-1 inout` for Go's `*int32` is a
   cell of Go's `int`, and Go refuses the call, so nothing wrong is answered. A cell's representation is its use's, as a table's elements' is already. Trigger: a program
   that needs sync/atomic's functions over pointers, whose types (`atomic.Int32`) are declared and do the same;
@@ -435,7 +441,7 @@ Researched, and built when a program needs it. Brought from CLAUDE.md as it stoo
   programs on windows, or a measurement naming one;
 - **storage by the shape of a lifetime** (ADR 0242, 0243): waits for a program whose gap is allocation (heapone-2026-12-16); the frame and the record reversed (ADR 0245);
 - **roundtrip's compile at one core** (chainmemo-2026-12-17): 1.36 times b2aba38's pinned (2.94 against 2.17 s), equal unpinned (2.13 s); the 3.2 times was ownership's `chain` rebuilt at each call, memoized. What is left is the collector's work done on one core, below the check's line for review; owed only if a measurement names it;
-- **a verdict changed by a change that keeps the meaning** (heapone-2026-12-16): `TestAChangeThatKeepsTheMeaningKeepsTheVerdict`, "a value read where a test has named it". Its sum's shape is fixed (e1d0b215, seed 1061664131893: a guard's name read through to its source); its product's shape, seed 175042622890 on Go and windows, `x = (7 − c)·(1000 + b)` under `x > 1000`, a product of two unknowns an atom of the relational term, is in the plan;
+- **a verdict changed by a change that keeps the meaning** (heapone-2026-12-16): `TestAChangeThatKeepsTheMeaningKeepsTheVerdict`, "a value read where a test has named it". Its sum's shape is fixed (e1d0b215, seed 1061664131893: a guard's name read through to its source); ~~its product's shape, seed 175042622890, `x = (7 − c)·(1000 + b)` under `x > 1000`~~ **built** ([lawint](../../gauntlet/results/lawint-2026-12-19.md));
 - **the judge believes a false range under a test an arm restates** (record-2026-12-16): a π-name made false in the second `if` of `if a && b` was not denied, the arm found dead by the claim itself (`ir/judge`'s dead-arm reading); reproduced by `TestAFalseRangeIsNotBelieved` pinned to big-subdiv on windows; `ir/judge`'s reading of a dead arm, the evaluator's guards already naming both conjuncts ([andguard](../../gauntlet/results/andguard-2026-12-18.md));
 - **a 32-bit scalar on x86-64** (ADR 0127 item 5): built for i686 only; `wc`'s 64-bit lanes
   (files-2026-11-16, 1.43× C's work) are a vector's width (ADR 0085), and a scalar by use, never an
@@ -462,10 +468,8 @@ Researched, and built when a program needs it. Brought from CLAUDE.md as it stoo
   past the word refused, a result `Nat` returned as the program's own numeral; the boundary format,
   a C struct of digits and count or decimal text, decided both ways at once; trigger a library that
   hands such integers to C callers;
-- **a callback on another thread while the call blocks** (Go's `T.Run`, the JVM's parallel streams:
-  `t.Parallel` lets f outlive the call, `FailNow`'s exit into ∅ skips the cell's store), kept until
-  concurrency is in the language (hamza, 2026-11-20);
-- **concurrency's** three questions left (ADR 0081, 0267), **Android's toolkit**'s six decisions
+- ~~a callback on another thread while the call blocks (Go's `T.Run`, `RunParallel`, `WaitGroup.Go`)~~ **built** on Go ([0267](0267-a-function-whose-calls-may-overlap-holds-only-what-is-shared.md)); the JVM's parallel streams not;
+- **concurrency's** ~~three questions left~~ **decided** (ADR 0270, 0272, 0273), its building in §1, **Android's toolkit**'s six decisions
   ([android-research.md](../android-research.md)), **printing**'s three algebras
   ([printing-research.md](../printing-research.md)), a borrow a later call ends
   ([borrow-research.md](../borrow-research.md)), §1.4's reservation of J's words.
@@ -474,29 +478,28 @@ Researched, and built when a program needs it. Brought from CLAUDE.md as it stoo
 
 **From compile time judged** ([fitcost](../../gauntlet/results/fitcost-2026-12-15.md)): on Go a program's own claims ask the solver some 60% more of the same 76 claims since 98d6cc0, and its compile is 1.3 times as long; which part of that commit asks more is owed.
 
-**From the fits** ([fits](../../gauntlet/results/fits-2026-12-14.md)): an `Int` result between the words is computed as one where its last operation makes it, three big integers for one; on the browser
-`loop … again(i + 1, (s + a) mod 2^64)` at an `Int` is refused; and 50,000 false claims asked at once, some hours of a night (`ORO_CLAIMS`, `ORO_CHANGED`; [claims](../../gauntlet/results/claims-2026-12-14.md)).
+**From the fits** ([fits](../../gauntlet/results/fits-2026-12-14.md)): an `Int` result between the words is computed as one where its last operation makes it, three big integers for one; ~~on the browser `loop … again(i + 1, (s + a) mod 2^64)` at an `Int` is refused~~ **built** (asked of the compiler 2026-12-23); and 50,000 false claims asked at once, some hours of a night (`ORO_CLAIMS`, `ORO_CHANGED`; [claims](../../gauntlet/results/claims-2026-12-14.md)).
 
-**From the night's searches** ([polybox](../../gauntlet/results/polybox-2026-12-15.md), [ringrow](../../gauntlet/results/ringrow-2026-12-15.md), [relkey](../../gauntlet/results/relkey-2026-12-15.md)): a false identity refused with its products' envelopes makes ten thousand times the rows it makes without them (the quick decision's model, in hand, ends the round); a test's time judged by nothing (agreed 2026-12-15: a test past its budget a review); `∀ i ∈ 0..4 : i * y <= 8 * i` refused, a claim's ∀ Skolemized and its constant given no interval for the envelope; `relate`'s memo keyed by how many definitions a question has and not by what they say; why a guard's other side spends the relation's node budget.
+**From the night's searches** ([polybox](../../gauntlet/results/polybox-2026-12-15.md), [ringrow](../../gauntlet/results/ringrow-2026-12-15.md), [relkey](../../gauntlet/results/relkey-2026-12-15.md)): a false identity refused with its products' envelopes makes ten thousand times the rows it makes without them (the quick decision's model, in hand, ends the round); ~~a test's time judged by nothing~~ **built** ([quicksat](../../gauntlet/results/quicksat-2026-12-15.md)); ~~`∀ i ∈ 0..4 : i * y <= 8 * i` refused~~ **built** ([goalends](../../gauntlet/results/goalends-2026-12-22.md); asked of the compiler 2026-12-23); `relate`'s memo keyed by how many definitions a question has and not by what they say; why a guard's other side spends the relation's node budget.
 
 **The unsigned word's range in its type** ([demand-research](../demand-research.md) §7, closed 2026-12-20): a value of U is typed `u64` and its range is lost to the text, 21,469 of windows' values in the corpus; a `(u64 lo hi)` needs readers of its own, the 98 of a range taking one inside S for a signed word: **trigger**, a printer or a proof that a lost range costs.
 
 **The command `oro`** ([ADR 0259](0259-one-command-that-carries-its-library.md), 2026-12-20): `oro eval` of an expression, and a REPL; archives for each system, at the first release; Linux and macOS, where it compiles and has not been run: **trigger**, a person with one.
 
-**State machines** (the book's chapter 27, 2026-12-20): the state that breaks a refused `ensure`, as a refused `where` gives one; a loop required to end, where it is now counted; a search the compiler writes from a step function over a finite set of states. And the book's findings: **337**, `len(utf8_encode(args[i]))` of `args = os.Args()` refused in the verifier's words (*W5: … go.bytestring … string*), where it is to be in the program's; **338**, a question, whether a callee's `where` that is also its `ensure` is an invariant to try whole, the lock's loop needing it written. Each waits for the next round.
+**State machines** (the book's chapter 27, 2026-12-20): the state that breaks a refused `ensure`, as a refused `where` gives one; a loop required to end, where it is now counted; a search the compiler writes from a step function over a finite set of states. And the book's findings: ~~**337**, `len(utf8_encode(args[i]))` of `args = os.Args()` refused in the verifier's words~~ **built** (asked of the compiler 2026-12-23); ~~**338**, whether a callee's `where` that is also its `ensure` is an invariant to try whole~~ **built** ([wholeclaim](../../gauntlet/results/wholeclaim-2026-12-23.md)).
 
-**What a parse promises of its events** (the book's finding 333): its count and positions are promised since [parsepromise](../../gauntlet/results/parsepromise-2026-12-21.md); that a token's bytes are its rule's is not, needing the grammar's meaning in the claim; and the machine's invariant is proven again in every program that parses, up to 0.3 s, where a memo of a library definition's proof would prove it once (trigger: a library proof past a second). **An end of a range that is computed** (finding 334): a set is read before anything is computed, so `0..top`, `top` a call's or a notation's answer, is refused, and
+**What a parse promises of its events** (the book's finding 333): its count and positions are promised since [parsepromise](../../gauntlet/results/parsepromise-2026-12-21.md); that a token's bytes are its rule's is not, needing the grammar's meaning in the claim; and ~~the machine's invariant is proven again in every program that parses~~, once a program ([heads](../../gauntlet/results/heads-2026-12-20.md)) and kept on disk ([verdict](../../gauntlet/results/verdict-2026-12-23.md)), **built** but for a memo that two programs share. **An end of a range that is computed** (finding 334): a set is read before anything is computed, so `0..top`, `top` a call's or a notation's answer, is refused, and
 says to write `where x <= top`.
 
 **What is asked of a number** ([ADR 0257](0257-a-number-is-held-by-what-its-readers-ask.md), 2026-12-20): on JavaScript a value of which 33 to 64 bits are asked is a `BigInt`, its pair of digits having no shift by a count of the run, no residue of a number that is no sum and no join with a number that may be negative; and one random function in three hundred or so is
-refused there, an integer past its word for which no form is found. Step 4 of [demand-research](../demand-research.md), the unsigned word as a reading: after the push of 2026-12-20, the next plan's first (hamza). On every target a quotient by 2^c that itself fits a word is taken whole, so `(x >> 9) mod 2^32` of a loop's x past the word asks 73 bits of it and not 41, and x is held in two words, a right answer at twice the sum's cost (`TestAChangeThatKeepsTheMeaningKeepsTheVerdict`, owed there): when a program shows it. And a program whose declared set is past JavaScript's word stops there where a loop's value passes that set ([ADR 0152](0152-the-one-set-is-checked-where-it-claims.md) item 2), which the others answer.
+refused there, an integer past its word for which no form is found. ~~Step 4 of [demand-research](../demand-research.md), the unsigned word as a reading~~: measured and **closed** (its §7). On every target a quotient by 2^c that itself fits a word is taken whole, so `(x >> 9) mod 2^32` of a loop's x past the word asks 73 bits of it and not 41, and x is held in two words, a right answer at twice the sum's cost (`TestAChangeThatKeepsTheMeaningKeepsTheVerdict`, owed there): when a program shows it. And a program whose declared set is past JavaScript's word stops there where a loop's value passes that set ([ADR 0152](0152-the-one-set-is-checked-where-it-claims.md) item 2), which the others answer.
 
-**From joining Go's library** ([stdmerge](../../gauntlet/results/stdmerge-2026-12-22.md), 2026-12-22): the walls by cause, a function the host keeps first (the plan's item 2, [kept-research](../kept-research.md)), and the bugs left; a result named as a parameter is, `(r ∈ A) (r ∈ B)`, should be refused where it is declared; an argument kept by the answer alone (`doc.NewFromFiles`), a type
+**From joining Go's library** ([stdmerge](../../gauntlet/results/stdmerge-2026-12-22.md), 2026-12-22): the walls by cause, ~~a function the host keeps first ([kept-research](../kept-research.md))~~ **built** ([gokept](../../gauntlet/results/gokept-2026-12-22.md), [golib2](../../gauntlet/results/golib2-2026-12-23.md)), and the bugs left; a result named as a parameter is, `(r ∈ A) (r ∈ B)`, should be refused where it is declared; an argument kept by the answer alone (`doc.NewFromFiles`), a type
 whose objects never change (`image.Rectangle`, a compiled `Regexp`) and an accessor giving one object each time (`flag.CommandLine`) have no sentence: **hamza**; an object is its function's own or not for the whole of it, so one given away on the last line is anyone's from the first: **trigger**.
 
 **From the second round of Go's library** (2026-12-23: golib-math, golib-data, golib-hosted, golib-system): the walls by cause, the widest first. (A function that answers `(T, error)` is
 built, [callbackanswers](../../gauntlet/results/callbackanswers-2026-12-23.md); left, the absent point of a table, a SplitFunc's token.) **Methods the host calls on the program's own value** (flag.Var, slog.Handler, a driver, fmt.State, ast.Walk). **An object nobody writes again has no sentence that it may be shared**
-(`url.URL`). `reflect.Type` and `reflect.Value`; a cell or a channel the host keeps; a program's record as a Go struct; a static set inside a function's own set (MarshalToFunc(T)). **Owed of the compiler**: a
+(`url.URL`). `reflect.Type` and `reflect.Value`; ~~a cell the host keeps~~ (needs no language: Go's own cell and its address, asked of the compiler 2026-12-23); a channel the host keeps; a program's record as a Go struct; ~~a static set inside a function's own set (MarshalToFunc(T))~~ **built** (asked of the compiler 2026-12-23, `json.MarshalFunc` at `time.Time`; not declared yet). **Owed of the compiler**: a
 part of a table given to a host's variadic, `f(b[1:]...)`, is copied where the element's set is the host's own already, and its length, `len(b) - 1` under `len(a) > 1`, is refused as below 0 though b was made of len(a);
 a definition lent a shared `var` cannot give the host a function that touches it (refused in words since 2026-12-23: the registration stands in main). A copy written `c = array { b[i] : … }` of a `var b`, or of a host's window, is held or read later as if it were
 the original; a guard's fact `Kind(t) == 23` ends at the next call, an object that never changes having no sentence; `axiom Pointer(T) ⊆ Shared` cannot be written; the type a host's pointer points at has no name.

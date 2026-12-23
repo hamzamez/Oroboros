@@ -2,6 +2,7 @@ package stdlib
 
 import (
 	"fmt"
+	"go/build"
 	"maps"
 	"os"
 	"os/exec"
@@ -452,6 +453,9 @@ func TestEveryTemplateOfTheNetworksFilesCompiles(t *testing.T) {
 			p := m[1]
 			if path, ok := paths[p]; ok {
 				p = path
+			}
+			if _, err := os.Stat(filepath.Join(build.Default.GOROOT, "src", p)); err != nil {
+				continue // a name the template binds, `dst.Valid`
 			}
 			imports[p] = true
 		}

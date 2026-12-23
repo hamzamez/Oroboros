@@ -246,6 +246,11 @@ module go {
     pub fn complex(re ∈ F64, im ∈ F64) (complex128) pure { host expr "complex(${re}, ${im})" }
     pub fn real(z ∈ complex128) (F64) pure { host expr "real(${z})" }
     pub fn imag(z ∈ complex128) (F64) pure { host expr "imag(${z})" }
+    // Go's own arithmetic of them, each a rounding of its parts, so none is a field's: no law of ℂ is claimed. No operand is refused: a quotient by 0 is an infinity or NaN
+    pub fn `c+`(a ∈ complex128, b ∈ complex128) (complex128) pure { host expr "${a} + ${b}" }
+    pub fn `c_`(a ∈ complex128, b ∈ complex128) (complex128) pure { host expr "${a} - ${b}" }
+    pub fn `c*`(a ∈ complex128, b ∈ complex128) (complex128) pure { host expr "${a} * ${b}" }
+    pub fn `c/`(a ∈ complex128, b ∈ complex128) (complex128) pure { host expr "${a} / ${b}" }
     // B* ≅ Array(0..255), the two conversions inverse, and on Σ* ⊂ B* the
     // language's own isomorphism (ADR 0190 item 3, emit/hostlaw.go)
     pub fn string_of_bytes(b ∈ Array(0..255)) (s ∈ bytestring) pure ensure bytes_of_string(s) == b { host expr "string(${b})" }

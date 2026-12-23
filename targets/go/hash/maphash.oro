@@ -9,8 +9,15 @@
 // computing h_s incrementally (targets/go/hash.oro): writing x then y sums as
 // x ++ y, so Sum64 after writing x is Bytes(Seed(), x).
 //
-// WHAT IS NOT DECLARED: Comparable and WriteComparable (generic over comparable
-// types: type parameters, typevalues.md); Clone (a hash.Cloner).
+// OF ANY SET GO COMPARES, the family at that set: Comparable(E)(s, v) and WriteComparable(E)(h, v), E a static parameter
+// (spec/typevalues.md), with v = w ⇒ h_s(v) = h_s(w). Neither is pure: a NaN, which is not itself, is hashed at random. That
+// Comparable(bytestring)(s, t) is String(s, t), Go does not say. A HASHER of E is a pair
+// (~, h) of an equivalence and a hash it respects, x ~ y ⇒ h(x) = h(y), what a hash table asks of its keys, and
+// COMPARABLEHASHER is the pair of `==` and WriteComparable. A table is no set Go compares, and Go's compiler says so.
+//
+// CLONE is another Hash of the same state and seed, answered as a hash.Cloner: the two then go their own ways.
+//
+// NOT DECLARED: a Hasher of the program's own, whose methods the host would call (a wall). Hasher is declared, and what a program holds one of is a ComparableHasher.
 module go/hash/maphash {
     use result
     pub set Seed = host "maphash.Seed"
@@ -22,6 +29,27 @@ module go/hash/maphash {
     pub fn Bytes(seed ∈ Seed, b ∈ Array(0..255)) (0..2^64-1) pure { host expr "maphash.Bytes(${seed}, ${b})" import "hash/maphash" }
     pub fn String(seed ∈ Seed, s ∈ bytestring) (0..2^64-1) pure { host expr "maphash.String(${seed}, ${s})" import "hash/maphash" }
 
+    pub fn Comparable(E ⊆ Any) {
+        fn(seed ∈ Seed, v ∈ E) (0..2^64-1) { host expr "maphash.Comparable[${E}](${seed}, ${v})" import "hash/maphash" }
+    }
+    pub fn WriteComparable(E ⊆ Any) {
+        fn(h ∈ `go/hash/maphash`.Hash, x ∈ E) (`go/hash/maphash`.Hash) { host stmt "maphash.WriteComparable[${E}](${h}, ${x})" import "hash/maphash" }
+    }
+    pub set Hasher(E) = host "maphash.Hasher[${E}]"
+    pub set ComparableHasher(E) = host "maphash.ComparableHasher[${E}]"
+    module ComparableHasher {
+        // its literal: it holds nothing, so it is a constant of E
+        pub fn new(E ⊆ Any) {
+            fn() (`go/hash/maphash`.ComparableHasher(E)) pure { host expr "(maphash.ComparableHasher[${E}]{})" import "hash/maphash" }
+        }
+        // v written to h, WriteComparable
+        pub fn Hash(E ⊆ Any) {
+            fn(self ∈ `go/hash/maphash`.ComparableHasher(E), h ∈ `go/hash/maphash`.Hash, v ∈ E) () { host stmt "${self}.Hash(${h}, ${v})" }
+        }
+        pub fn Equal(E ⊆ Any) {
+            fn(self ∈ `go/hash/maphash`.ComparableHasher(E), x ∈ E, y ∈ E) (Bool) pure { host expr "${self}.Equal(${x}, ${y})" }
+        }
+    }
     module Hash {
         use result
         // The zero Hash, its seed drawn at its first use: the struct literal.
@@ -39,6 +67,7 @@ module go/hash/maphash {
         }
         pub fn Seed(self ∈ `go/hash/maphash`.Hash) (Seed) { host expr "${self}.Seed()" import "hash/maphash" }
         pub fn SetSeed(self ∈ `go/hash/maphash`.Hash, seed ∈ Seed) (`go/hash/maphash`.Hash) { host stmt "${self}.SetSeed(${seed})" import "hash/maphash" }
+        pub fn Clone(self ∈ `go/hash/maphash`.Hash) (r ∈ result.Result(`go/hash`.Cloner, error)) ensure r ↦ _ { host expr "${self}.Clone()" import "hash/maphash" }
         pub fn Reset(self ∈ `go/hash/maphash`.Hash) (`go/hash/maphash`.Hash) { host stmt "${self}.Reset()" import "hash/maphash" }
         pub fn Size(self ∈ `go/hash/maphash`.Hash) (0..2^63-1) pure { host expr "${self}.Size()" import "hash/maphash" }
         pub fn BlockSize(self ∈ `go/hash/maphash`.Hash) (0..2^63-1) pure { host expr "${self}.BlockSize()" import "hash/maphash" }

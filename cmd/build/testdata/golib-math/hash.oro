@@ -1,0 +1,55 @@
+// hash/maphash at the sets Go compares, and hash.XOF: TestHashesAreGos asks of the first the laws, its seed being random, and compares the second with Go's own
+use go
+use go/fmt
+use go/hash
+use go/hash/Hash as h
+use go/hash/Hash64 as h64
+use go/hash/XOF as xof
+use go/hash/maphash
+use go/hash/maphash/ComparableHasher as pair
+use go/hash/maphash/Hash as mh
+use go/crypto/sha3
+use result
+
+// 16 bytes of the output, 8 and 8, and the first 8 again after a Reset
+fn drawn(x ∈ hash.XOF) {
+    ignore(xof.Write(x, go.bytes_of_string("a stream of any length")))
+    var b := array { 0 : _ ∈ 0..7 }
+    ignore(xof.Read(x, b))
+    fmt.Println(b[0], b[7])
+    ignore(xof.Read(x, b))
+    fmt.Println(b[0], b[7], xof.BlockSize(x))
+    xof.Reset(x)
+    ignore(xof.Write(x, go.bytes_of_string("a stream of any length")))
+    ignore(xof.Read(x, b))
+    fmt.Println(b[0], b[7])
+}
+
+fn seeded(s) { a = mh.new(); mh.SetSeed(a, s); a }
+
+export fn main() {
+    s = maphash.MakeSeed()
+    // equal values, equal hashes; and others, as 64 bits, others
+    fmt.Println(maphash.Comparable(Int)(s, 3) == maphash.Comparable(Int)(s, 3), maphash.Comparable(Int)(s, 3) == maphash.Comparable(Int)(s, 4))
+    fmt.Println(maphash.Comparable(String)(s, "ab") == maphash.Comparable(String)(s, "ab"), maphash.Comparable(String)(s, "ab") == maphash.Comparable(String)(s, "ba"))
+    a = seeded(s)
+    maphash.WriteComparable(Int)(a, 7)
+    b = seeded(s)
+    p = pair.new(Int)()
+    pair.Hash(Int)(p, b, 7)
+    fmt.Println(mh.Sum64(a) == mh.Sum64(b), pair.Equal(Int)(p, 4, 4), pair.Equal(Int)(p, 4, 5))
+    // a copy goes on alone
+    before = mh.Sum64(a)
+    case mh.Clone(a) {
+        result.'err(e) -> fmt.Println("no copy")
+        result.'ok(c) -> {
+            maphash.WriteComparable(Int)(a, 8)
+            case go.as(hash.Hash, hash.Hash64)(c) {
+                'some(k) -> fmt.Println(h64.Sum64(k) == before, mh.Sum64(a) == before)
+                'none -> fmt.Println("no Hash64")
+            }
+        }
+    }
+    drawn(sha3.NewSHAKE128())
+    drawn(sha3.NewSHAKE256())
+}

@@ -20,14 +20,19 @@
 // No method is pure but Size and BlockSize: Write changes the state that Sum,
 // Sum32 and Sum64 read.
 //
-// WHAT IS NOT DECLARED: XOF, an extendable output's Read, until a program
-// needs it.
+// AN XOF is a hash of no fixed length, h : B* → B^ω, and its state one of two
+// kinds: Write absorbs until the first Read, and each Read takes the next len p
+// bytes of the output, so reads of m then n are one of m + n. Go PANICS at a Write
+// after a Read, which no `where` here says, whether it was read being its state;
+// Reset begins again.
 module go/hash {
     pub set Hash = host "hash.Hash"
     // a hash whose state can be copied, as every one of Go's library is
     pub set Cloner = host "hash.Cloner"
     pub set Hash32 = host "hash.Hash32"
     pub set Hash64 = host "hash.Hash64"
+    // an extendable output
+    pub set XOF = host "hash.XOF"
     // A CONSTRUCTOR OF H, Go's func() H: a static function from sets to a host set (ADR 0220 item 4), 1 → H. Go's function types
     // are invariant, so Constructor(T) is no subset of Constructor(Hash) where T ⊆ Hash, and none is derived.
     pub set Constructor(H) = host "func() ${H}"
@@ -61,6 +66,18 @@ module go/hash {
         // another of the same state, each from then on its own
         pub fn Clone(self ∈ Cloner) (r ∈ result.Result(`go/hash`.Cloner, error)) ensure r ↦ _ { host expr "${self}.Clone()" }
     }
+    module XOF {
+        use result
+        pub fn Write(self ∈ XOF, p ∈ Array(0..255)) (n ∈ 0..2^63-1, r ∈ result.Result((), error)) {
+            host expr "${self}.Write(${p})"
+        }
+        pub fn Read(self ∈ XOF, p ∈ Array(0..255) inout) (n ∈ 0..2^63-1, r ∈ result.Result((), error))
+                ensure n <= len(p') && len(p') == len(p) {
+            host expr "${self}.Read(${p})"
+        }
+        pub fn Reset(self ∈ XOF) (XOF) { host stmt "${self}.Reset()" }
+        pub fn BlockSize(self ∈ XOF) (0..2^63-1) pure { host expr "${self}.BlockSize()" }
+    }
     module Hash32 {
         pub fn Sum32(self ∈ Hash32) (0..2^32-1) { host expr "${self}.Sum32()" }
     }
@@ -71,6 +88,11 @@ module go/hash {
     axiom Hash ⊆ `go/io`.Writer
     // qualified: an axiom's interface is read by its full name
     axiom Cloner ⊆ `go/hash`.Hash
+    axiom XOF ⊆ `go/io`.Writer
+    axiom XOF ⊆ `go/io`.Reader
     axiom Hash32 ⊆ `go/hash`.Hash
     axiom Hash64 ⊆ `go/hash`.Hash
 }
+
+// the one of the library that is one
+axiom `go/crypto/sha3`.SHAKE ⊆ `go/hash`.XOF

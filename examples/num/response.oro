@@ -1,0 +1,70 @@
+// response [-n N] B0 B1 … : A0 A1 …: WHAT A DIGITAL FILTER DOES TO EACH FREQUENCY, how much of it is left and how late.
+//
+//   response 0.2 : 1 -0.8         a smoothing filter, y = 0.2·x + 0.8·(y one sample before)
+//   0.0000       0.00 dB      0.0°
+//   0.0625      -6.07 dB    -49.6°
+//   …
+//   response -n 4 -- -1 1 : 1     a first coefficient below 0 is after --, being no flag
+//
+// WHAT IT IS. The filter a₀yₙ + a₁yₙ₋₁ + … = b₀xₙ + b₁xₙ₋₁ + … commutes with the shift by a sample, so the shift's eigenvectors, the waves e^(iωn), are its own, and what it multiplies each by
+// is H(e^(iω)) = B(z)/A(z) at z = e^(−iω), a quotient of two polynomials in the shift. Each is evaluated by Horner's rule; |H| in decibels, 20·log₁₀, is what is left of the wave, and H's
+// phase what it is moved by. The frequencies are N + 1 of them from 0 to a half, in cycles a sample.
+//
+// A PROGRAM THAT NEEDS A PACKAGE: Go's math/cmplx, over the pairs of doubles Go's complex128 is.
+use go
+use go/flag
+use go/fmt
+use go/math as fmath
+use go/math/cmplx
+use go/os as gos
+use go/strconv
+use result
+
+fn fail(what) {
+    ignore(fmt.Fprintln(gos.Stderr(), "response:", what))
+    1
+}
+
+// where the ":" is, or how many arguments there are
+fn colon(av ∈ Array(go.bytestring)) {
+    loop k = 0 { k < len(av) -> if go.`==`(av[k], ":") { k } else { again(k + 1) }; else -> len(av) }
+}
+
+// the coefficients av[lo], …, av[hi - 1] at z, the last first: ((c·z + b)·z + a); 'none where one is no number
+fn at(av ∈ Array(go.bytestring), lo ∈ Nat, hi ∈ Nat, z) where hi <= len(av) {
+    loop k = hi, h = go.complex(0, 0) {
+        k > lo -> {
+            (x, r) = strconv.ParseFloat(av[k - 1], 64)
+            case r {
+                result.'ok(u) -> again(k - 1, go.`c+`(go.`c*`(h, z), go.complex(x, 0)))
+                result.'err(e) -> 'none
+            }
+        }
+        else -> 'some(h)
+    }
+}
+
+fn degrees(x) { go.`f/`(go.`f*`(x, 180), fmath.Pi()) }
+
+export fn main() {
+    p = flag.Int("n", 8, "how many steps from 0 to a half")
+    flag.Parse()
+    n = flag.IntValue(p)
+    av = flag.Args()
+    mid = colon(av)
+    gos.Exit(if n < 1 || n > 2^20 || mid == 0 || mid + 1 >= len(av) { fail("usage: response [-n N] B0 B1 … : A0 A1 …") } else {
+        loop k = 0 {
+            k <= n -> {
+                f = go.`f/`(go.fint(k), go.fint(2 * n))
+                z = cmplx.Rect(1, go.`f*`(-2, go.`f*`(fmath.Pi(), f)))
+                case at(av, 0, mid, z) { 'none -> fail("a coefficient is no number") 'some(b) ->
+                case at(av, mid + 1, len(av), z) { 'none -> fail("a coefficient is no number") 'some(a) -> {
+                    (r, θ) = cmplx.Polar(go.`c/`(b, a))
+                    fmt.Printf("%.4f %10.2f dB %8.1f°\n", f, go.`f*`(20, fmath.Log10(r)), degrees(θ))
+                    again(k + 1)
+                } } }
+            }
+            else -> 0
+        }
+    })
+}

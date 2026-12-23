@@ -1,0 +1,94 @@
+// exp X [DIGITS]: e^X, EVERY DIGIT PRINTED CERTAIN.
+//
+//   exp 1 50       2.71828182845904523536028747135266249775724709369996
+//   exp -0.5       0.60653065971263342360      (20 digits where none are asked)
+//
+// X is a decimal of at most 1000 either way, DIGITS how many are written after the point.
+//
+// WHAT IT IS. Interval arithmetic (Moore 1966): no number here is e^X, and two of them hold it between them. Every operation on the lower one is rounded down and on
+// the upper one up, so at each step low ≤ what the reals would have ≤ high. For X ≥ 0 the sum is Σ Xᵏ/k!, all of whose terms are positive, so a lower X, lower
+// terms and a lower sum go together. Cut after the term t at k ≥ 2X, what is left out is at most t·(1/2 + 1/4 + …) = t, and the upper sum has t once more.
+// For X < 0 it is 1 ÷ e^−X, the ends exchanged.
+//
+// THE DIGITS. Rounding to a decimal is monotone, so where both ends round to one text, e^X does. Where they do not, X's text was too near the middle of two decimals
+// for the bits used, and the whole is done again with twice as many (Ziv 1991). It ends: e^X is no decimal for a rational X other than 0 (Lindemann), and for 0 both ends are 1.
+//
+// A PROGRAM THAT NEEDS A PACKAGE: Go's math/big, its Float, a number with its own precision and its own rounding.
+use go
+use go/fmt
+use go/math/big
+use go/math/big/Float as fl
+use go/os as gos
+use go/strconv
+use result
+
+// a new 0 of p bits, rounded by mode
+fn zero(p ∈ 64..2^24, mode ∈ 0..5) { fl.SetMode(fl.SetPrec(fl.new(), p), mode) }
+
+// one end of Σ xᵏ/k! at x ≥ 0: below it where up is false, above it where it is true
+fn series(x, p ∈ 64..2^24, up) {
+    mode = if up { big.ToPositiveInf } else { big.ToNegativeInf }
+    sum = fl.SetInt64(zero(p, mode), 1)
+    term = fl.SetInt64(zero(p, mode), 1)
+    count = zero(64, mode)
+    twice = zero(p, big.ToPositiveInf)
+    fl.Add(twice, x, x)
+    small = fl.SetMantExp(fl.new(), sum, -p)
+    loop k = 1 {
+        k >= 2^40 -> ()
+        else -> {
+            fl.SetInt64(count, k)
+            fl.Mul(term, term, x)
+            fl.Quo(term, term, count)
+            fl.Add(sum, sum, term)
+            if fl.Cmp(count, twice) >= 0 && fl.Cmp(term, small) < 0 { () } else { again(k + 1) }
+        }
+    }
+    if up { fl.Add(sum, sum, term) } else { sum }
+}
+
+// one end of e^x: a negative x's lower is 1 over the upper of −x's
+fn end(text, p ∈ 64..2^24, up) {
+    x = zero(p, if up { big.ToPositiveInf } else { big.ToNegativeInf })
+    fl.SetString(x, text)
+    if fl.Sign(x) >= 0 { series(x, p, up) } else {
+        y = series(fl.Neg(x, x), p, !up)
+        one = fl.SetInt64(zero(p, if up { big.ToPositiveInf } else { big.ToNegativeInf }), 1)
+        fl.Quo(one, one, y)
+    }
+}
+
+fn fail(what) {
+    ignore(fmt.Fprintln(gos.Stderr(), "exp:", what))
+    2
+}
+
+fn write(text, digits ∈ 0..100000) {
+    loop p = 4 * digits + 128 {
+        p >= 2^23 -> fail("too near the middle of two decimals")
+        else -> {
+            low = fl.Text(end(text, p, false), 102, digits)
+            high = fl.Text(end(text, p, true), 102, digits)
+            if low == high {
+                fmt.Println(low)
+                0
+            } else { again(2 * p) }
+        }
+    }
+}
+
+export fn main() {
+    av = gos.Args()
+    gos.Exit(if len(av) < 2 || len(av) > 3 { fail("usage: exp X [DIGITS]") } else {
+        case fl.SetString(fl.new(), av[1]) {
+            'none -> fail("X is no number")
+            'some(x) -> if fl.Cmp(fl.Abs(x, x), big.NewFloat(1000)) > 0 { fail("X is past 1000") } else if len(av) < 3 { write(av[1], 20) } else {
+                (d, r) = strconv.Atoi(av[2])
+                case r {
+                    result.'err(e) -> fail(e)
+                    result.'ok(u) -> if 0 <= d && d <= 100000 { write(av[1], d) } else { fail("DIGITS is 0 to 100000") }
+                }
+            }
+        }
+    })
+}

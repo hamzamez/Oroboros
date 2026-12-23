@@ -30,7 +30,7 @@
 //
 // A bare name both here and in image/color, Alpha or RGBA, is written by its path (ADR 0218): image.RGBA the picture, color.RGBA the colour.
 //
-// WHAT IS NOT DECLARED: RegisterFormat, whose two functions the host keeps (a wall); ZP and ZR, deprecated, Pt(0, 0) and Rect(0, 0, 0, 0). A
+// WHAT IS NOT DECLARED: RegisterFormat, whose two functions the host keeps answer an image or an error, and a function given to a host answers one value (a wall); ZP and ZR, deprecated, Pt(0, 0) and Rect(0, 0, 0, 0). A
 // program's own type as an Image is a wall too, the host calling the program's methods.
 module go/image {
     use result

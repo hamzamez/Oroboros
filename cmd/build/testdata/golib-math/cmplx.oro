@@ -1,0 +1,57 @@
+// every name of math/cmplx, and Go's arithmetic of complex128, at each pair of points of its input: TestCmplxIsGos compares them with Go's own
+use go
+use go/bufio
+use go/bufio/Scanner
+use go/fmt
+use go/math/cmplx
+use go/os as gos
+use go/strconv
+use result
+
+fn show(what, z) { fmt.Println(what, z) }
+
+fn one(z, w) {
+    show("Conj", cmplx.Conj(z))
+    show("Exp", cmplx.Exp(z))
+    show("Log", cmplx.Log(z))
+    show("Log10", cmplx.Log10(z))
+    show("Sqrt", cmplx.Sqrt(z))
+    show("Sin", cmplx.Sin(z))
+    show("Cos", cmplx.Cos(z))
+    show("Tan", cmplx.Tan(z))
+    show("Cot", cmplx.Cot(z))
+    show("Asin", cmplx.Asin(z))
+    show("Acos", cmplx.Acos(z))
+    show("Atan", cmplx.Atan(z))
+    show("Sinh", cmplx.Sinh(z))
+    show("Cosh", cmplx.Cosh(z))
+    show("Tanh", cmplx.Tanh(z))
+    show("Asinh", cmplx.Asinh(z))
+    show("Acosh", cmplx.Acosh(z))
+    show("Atanh", cmplx.Atanh(z))
+    show("Pow", cmplx.Pow(z, w))
+    (r, θ) = cmplx.Polar(z)
+    fmt.Println(r, θ, cmplx.Abs(z), cmplx.Phase(z), cmplx.IsInf(z), cmplx.IsNaN(z))
+    show("Rect", cmplx.Rect(r, θ))
+    show("+", go.`c+`(z, w))
+    show("-", go.`c_`(z, w))
+    show("*", go.`c*`(z, w))
+    show("/", go.`c/`(z, w))
+}
+
+fn read(s) {
+    (z, r) = strconv.ParseComplex(s, 128)
+    case r { result.'ok(u) -> 'some(z); result.'err(e) -> 'none }
+}
+
+export fn main() {
+    fmt.Println(cmplx.Inf(), cmplx.NaN(), cmplx.IsInf(cmplx.Inf()), cmplx.IsNaN(cmplx.NaN()))
+    in = bufio.NewScanner(gos.Stdin())
+    loop n = 0, w = go.complex(1, 2) {
+        n < 1000 && Scanner.Scan(in) -> case read(Scanner.Text(in)) {
+            'some(z) -> { one(z, w); again(n + 1, z) }
+            'none -> { fmt.Println("no number"); again(n + 1, w) }
+        }
+        else -> ()
+    }
+}

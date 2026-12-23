@@ -1,0 +1,50 @@
+// math/cmplx, DECLARED BY HAND, the whole package. Read off src/math/cmplx in the Go 1.27 toolchain.
+//
+// THE ALGEBRA. ℂ = ℝ[i]/(i² + 1), and as a set ℝ × ℝ. Go's complex128 is F64 × F64 (targets/go/builtin.oro), so each function here is one of ℂ's read at a pair of doubles and
+// answered at a near one: go doc promises no bound on the error, and none is claimed. Every function is total, NaN and infinities answered and nothing refused, and depends on
+// its arguments alone, so all are pure.
+//   - POLAR is the other chart, x = r·e^(iθ), r ≥ 0 and θ ∈ (−π, π], and RECT its inverse; ABS and PHASE are its two parts. A product multiplies the r and adds the θ;
+//   - CONJ is the one automorphism of ℂ over ℝ, an involution: exact here, the sign of one part;
+//   - EXP is the homomorphism (ℂ, +) → (ℂ∖0, ·) of kernel 2πiℤ, so LOG is a choice of one of its inverses, the principal branch, Im in [−π, π], cut along the negative reals. SQRT is
+//     e^(½·Log), its real part ≥ 0; POW(x, y) is e^(y·Log x), and POW(0, 0) is 1;
+//   - SIN and COS are e^(ix)'s two halves and SINH and COSH e^x's, sinh(ix) = i·sin x; each inverse is a principal branch;
+//   - INF is (+Inf, +Inf). IsInf asks whether EITHER part is infinite, IsNaN whether either is NaN and neither is infinite: the infinities win.
+//
+// WHAT COMPLEX128 ALLOWS, AN OPAQUE TYPE OF THE HOST'S. A program makes one, passes one, keeps one in a loop's state, takes it apart, and does Go's arithmetic on it by name (go.`c*`). It
+// writes no complex literal and no operator between two, the compiler folds none, no claim speaks of one but as an object with no parts, and no other target has the type.
+module go/math/cmplx {
+    use go
+    // the parts by length and angle
+    pub fn Abs(x ∈ go.complex128) (F64) pure { host expr "cmplx.Abs(${x})" import "math/cmplx" }
+    pub fn Phase(x ∈ go.complex128) (F64) pure { host expr "cmplx.Phase(${x})" import "math/cmplx" }
+    pub fn Polar(x ∈ go.complex128) (r ∈ F64, θ ∈ F64) pure { host expr "cmplx.Polar(${x})" import "math/cmplx" }
+    pub fn Rect(r ∈ F64, θ ∈ F64) (go.complex128) pure { host expr "cmplx.Rect(${r}, ${θ})" import "math/cmplx" }
+    // the automorphism
+    pub fn Conj(x ∈ go.complex128) (go.complex128) pure { host expr "cmplx.Conj(${x})" import "math/cmplx" }
+    // the exponential, its inverses on their principal branches, and the powers they give
+    pub fn Exp(x ∈ go.complex128) (go.complex128) pure { host expr "cmplx.Exp(${x})" import "math/cmplx" }
+    pub fn Log(x ∈ go.complex128) (go.complex128) pure { host expr "cmplx.Log(${x})" import "math/cmplx" }
+    pub fn Log10(x ∈ go.complex128) (go.complex128) pure { host expr "cmplx.Log10(${x})" import "math/cmplx" }
+    pub fn Sqrt(x ∈ go.complex128) (go.complex128) pure { host expr "cmplx.Sqrt(${x})" import "math/cmplx" }
+    pub fn Pow(x ∈ go.complex128, y ∈ go.complex128) (go.complex128) pure { host expr "cmplx.Pow(${x}, ${y})" import "math/cmplx" }
+    // the circular functions and their inverses
+    pub fn Sin(x ∈ go.complex128) (go.complex128) pure { host expr "cmplx.Sin(${x})" import "math/cmplx" }
+    pub fn Cos(x ∈ go.complex128) (go.complex128) pure { host expr "cmplx.Cos(${x})" import "math/cmplx" }
+    pub fn Tan(x ∈ go.complex128) (go.complex128) pure { host expr "cmplx.Tan(${x})" import "math/cmplx" }
+    pub fn Cot(x ∈ go.complex128) (go.complex128) pure { host expr "cmplx.Cot(${x})" import "math/cmplx" }
+    pub fn Asin(x ∈ go.complex128) (go.complex128) pure { host expr "cmplx.Asin(${x})" import "math/cmplx" }
+    pub fn Acos(x ∈ go.complex128) (go.complex128) pure { host expr "cmplx.Acos(${x})" import "math/cmplx" }
+    pub fn Atan(x ∈ go.complex128) (go.complex128) pure { host expr "cmplx.Atan(${x})" import "math/cmplx" }
+    // the hyperbolic ones and theirs
+    pub fn Sinh(x ∈ go.complex128) (go.complex128) pure { host expr "cmplx.Sinh(${x})" import "math/cmplx" }
+    pub fn Cosh(x ∈ go.complex128) (go.complex128) pure { host expr "cmplx.Cosh(${x})" import "math/cmplx" }
+    pub fn Tanh(x ∈ go.complex128) (go.complex128) pure { host expr "cmplx.Tanh(${x})" import "math/cmplx" }
+    pub fn Asinh(x ∈ go.complex128) (go.complex128) pure { host expr "cmplx.Asinh(${x})" import "math/cmplx" }
+    pub fn Acosh(x ∈ go.complex128) (go.complex128) pure { host expr "cmplx.Acosh(${x})" import "math/cmplx" }
+    pub fn Atanh(x ∈ go.complex128) (go.complex128) pure { host expr "cmplx.Atanh(${x})" import "math/cmplx" }
+    // the point at infinity and the number that is none, and what asks for each
+    pub fn Inf() (go.complex128) pure { host expr "cmplx.Inf()" import "math/cmplx" }
+    pub fn NaN() (go.complex128) pure { host expr "cmplx.NaN()" import "math/cmplx" }
+    pub fn IsInf(x ∈ go.complex128) (Bool) pure { host expr "cmplx.IsInf(${x})" import "math/cmplx" }
+    pub fn IsNaN(x ∈ go.complex128) (Bool) pure { host expr "cmplx.IsNaN(${x})" import "math/cmplx" }
+}

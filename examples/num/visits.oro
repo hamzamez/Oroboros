@@ -1,0 +1,94 @@
+// visits SEED N PAGES [STATE]: WHICH PAGE EACH OF N VISITS ASKS FOR, one a line, as a load for the test of a cache or a server.
+//
+//   visits 7 1000 500             a thousand visits to pages 0 to 499
+//   visits 7 1000 500 load.state  the same, and the next run with load.state goes on from there
+//
+// WHAT IT IS. Few pages are asked for much and most hardly ever: P(page k) is proportional to (1 + k)^−1.2, a Zipf's law. The generator is a machine whose state is
+// 128 bits, SEED the first of them, so a seed gives one list, on every machine, and the state after N visits says all that the next ones depend on. Kept in a file and
+// read back, it makes two runs of N the one run of 2N: load is a monoid's action, N then M is N + M. With a STATE file that is there SEED is not used.
+//
+// A PROGRAM THAT NEEDS A PACKAGE: Go's math/rand/v2, its PCG, whose state is bytes, and its Zipf.
+use go
+use go/bufio
+use go/bufio/Writer
+use go/fmt
+use go/io/fs
+use go/errors
+use go/math/rand/v2 as rand
+use go/math/rand/v2/PCG as pcg
+use go/math/rand/v2/Zipf as zipf
+use go/os as gos
+use go/strconv
+use result
+
+fn fail(what) {
+    ignore(fmt.Fprintln(gos.Stderr(), "visits:", what))
+    1
+}
+
+// the state of the run before, where there is one
+fn resume(source, path) {
+    case gos.ReadFile(path) {
+        result.'err(e) -> if errors.Is(e, fs.ErrNotExist()) { 'none } else { 'some(e) }
+        result.'ok(b) -> case pcg.UnmarshalBinary(source, b) {
+            result.'ok(v) -> 'none
+            result.'err(e) -> 'some(e)
+        }
+    }
+}
+
+fn keep(source, path) {
+    case pcg.MarshalBinary(source) {
+        result.'err(e) -> fail(e)
+        result.'ok(b) -> case gos.WriteFile(path, b, 420) {
+            result.'err(e) -> fail(e)
+            result.'ok(u) -> 0
+        }
+    }
+}
+
+fn write(source, n ∈ 0..2^40, pages ∈ 1..2^40) {
+    out = bufio.NewWriter(gos.Stdout())
+    case rand.NewZipf(rand.New(source), round(F64, 1.2), 1, pages - 1) {
+        'none -> ()
+        'some(z) -> loop i = 0 {
+            i < n -> { ignore(fmt.Fprintln(out, zipf.Uint64(z))); again(i + 1) }
+            else -> ()
+        }
+    }
+    case Writer.Flush(out) {
+        result.'ok(u) -> 0
+        result.'err(e) -> fail(e)
+    }
+}
+
+fn number(s) {
+    (n, r) = strconv.Atoi(s)
+    case r {
+        result.'ok(u) -> if 0 <= n && n <= 2^40 { 'some(n) } else { 'none }
+        result.'err(e) -> 'none
+    }
+}
+
+export fn main() {
+    av = gos.Args()
+    usage = "usage: visits SEED N PAGES [STATE], none below 0 or past 2^40, PAGES 1 or more"
+    gos.Exit(if len(av) < 4 || len(av) > 5 { fail(usage) } else {
+        case number(av[1]) { 'none -> fail(usage) 'some(seed) ->
+        case number(av[2]) { 'none -> fail(usage) 'some(n) ->
+        case number(av[3]) { 'none -> fail(usage) 'some(pages) ->
+            if pages == 0 { fail(usage) } else {
+                source = rand.NewPCG(seed, 0)
+                if len(av) == 4 { write(source, n, pages) } else {
+                    case resume(source, av[4]) {
+                        'some(e) -> fail(e)
+                        'none -> {
+                            status = write(source, n, pages)
+                            if status == 0 { keep(source, av[4]) } else { status }
+                        }
+                    }
+                }
+            }
+        } } }
+    })
+}

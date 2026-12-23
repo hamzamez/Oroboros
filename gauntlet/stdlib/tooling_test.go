@@ -1648,7 +1648,10 @@ var handDeclared = []handEntry{
 		"go/sort.Search":              "a callback during the call (ADR 0143): the survey generates no function-typed parameter",
 		"go/sort.Find":                "a callback during the call (ADR 0143): the survey generates no function-typed parameter",
 	}, nil, nil},
-	{"go", "targets/go", "math/rand/v2.oro", []string{"go/math/rand/v2", "go/math/rand/v2/Rand", "go/math/rand/v2/PCG", "go/math/rand/v2/ChaCha8"}, nil, true, nil, nil, nil},
+	{"go", "targets/go", "math/rand/v2.oro", []string{"go/math/rand/v2", "go/math/rand/v2/Rand", "go/math/rand/v2/PCG", "go/math/rand/v2/ChaCha8", "go/math/rand/v2/Zipf"}, nil, true, map[string]string{
+		"go/math/rand/v2.N":      mathGeneric,
+		"go/math/rand/v2/Rand.N": mathGeneric,
+	}, nil, nil},
 	{"go", "targets/go", "crypto/md5.oro", []string{"go/crypto/md5"}, nil, false, nil, nil, nil},
 	{"go", "targets/go", "crypto/sha1.oro", []string{"go/crypto/sha1"}, nil, false, map[string]string{
 		"go/crypto/sha1.NewFunc": "New itself as a value, a constant of go/hash.Factory (2A): Go's sha1.New unapplied, which the survey does not generate",
@@ -1757,7 +1760,7 @@ var handDeclared = []handEntry{
 		"go/mime/quotedprintable/Writer.SetBinary": "a field's write, w.Binary = b; the survey generates no assignment",
 	}, nil, nil},
 	{"go", "targets/go", "crypto/des.oro", []string{"go/crypto/des", "go/crypto/des/KeySizeError"}, nil, true, nil, nil, nil},
-	{"go", "targets/go", "math/big.oro", []string{"go/math/big", "go/math/big/Int", "go/math/big/Rat"}, nil, true, nil, nil, nil},
+	{"go", "targets/go", "math/big.oro", []string{"go/math/big", "go/math/big/Int", "go/math/big/Rat", "go/math/big/Float", "go/math/big/RoundingMode", "go/math/big/Accuracy", "go/math/big/ErrNaN"}, nil, true, bigExempt(), nil, nil},
 	{"go", "targets/go", "crypto/ecdh.oro", []string{"go/crypto/ecdh", "go/crypto/ecdh/PrivateKey", "go/crypto/ecdh/PublicKey"}, nil, true, nil, []string{"go/crypto/ecdh/Curve", "go/crypto/ecdh/KeyExchanger"}, nil},
 	{"go", "targets/go", "crypto/ed25519.oro", []string{"go/crypto/ed25519", "go/crypto/ed25519/PrivateKey", "go/crypto/ed25519/PublicKey", "go/crypto/ed25519/Options"}, nil, true,
 		whole(lacks(aConverted, "go/crypto/ed25519", "PublicOf PrivateOf", aFieldRead, "go/crypto/ed25519/Options", "Hash Context"),
@@ -1853,8 +1856,11 @@ var handDeclared = []handEntry{
 		"go/index/suffixarray/Index.new":  "the struct literal new(Index), the zero Index Read fills; the survey generates no constructor for a struct with no exported field",
 	}, nil, nil},
 	{"go", "targets/go", "crypto/cipher.oro", []string{"go/crypto/cipher", "go/crypto/cipher/StreamReader", "go/crypto/cipher/StreamWriter"}, nil, true, lacks(aLiteral, "go/crypto/cipher/StreamWriter", "of"), []string{"go/crypto/cipher/Block", "go/crypto/cipher/AEAD", "go/crypto/cipher/Stream", "go/crypto/cipher/BlockMode"}, nil},
-	{"go", "targets/go", "hash/maphash.oro", []string{"go/hash/maphash", "go/hash/maphash/Hash"}, nil, true, map[string]string{
-		"go/hash/maphash/Hash.new": "the zero Hash, new(maphash.Hash): the survey writes a literal only for a struct with exported fields",
+	{"go", "targets/go", "hash/maphash.oro", []string{"go/hash/maphash", "go/hash/maphash/Hash", "go/hash/maphash/ComparableHasher"}, nil, true, map[string]string{
+		"go/hash/maphash.Comparable":       mathOfASet,
+		"go/hash/maphash.WriteComparable":  mathOfASet,
+		"go/hash/maphash/ComparableHasher": mathOfASet,
+		"go/hash/maphash/Hash.new":         "the zero Hash, new(maphash.Hash): the survey writes a literal only for a struct with exported fields",
 	}, nil, nil},
 	{"go", "targets/go", "regexp.oro", []string{"go/regexp/Regexp", "go/regexp"}, regexpMistakes, true, map[string]string{
 		"go/regexp/Regexp.ReplaceAllFunc":       "a callback during the call (ADR 0143): the survey generates no function-typed parameter",
@@ -1873,7 +1879,7 @@ var handDeclared = []handEntry{
 		"go/encoding/base64.RawStdEncoding": "a package VARIABLE; the survey generates functions, methods and constants",
 		"go/encoding/base64.RawURLEncoding": "a package VARIABLE; the survey generates functions, methods and constants",
 	}, nil, nil},
-	{"go", "targets/go", "hash.oro", nil, nil, true, nil, []string{"go/hash/Hash", "go/hash/Cloner", "go/hash/Hash32", "go/hash/Hash64"}, nil},
+	{"go", "targets/go", "hash.oro", nil, nil, true, nil, []string{"go/hash/Hash", "go/hash/Cloner", "go/hash/XOF", "go/hash/Hash32", "go/hash/Hash64"}, nil},
 	{"go", "targets/go", "hash/crc32.oro", []string{"go/hash/crc32"}, crc32Mistakes, false, map[string]string{
 		"go/hash/crc32.IEEETable": "a package VARIABLE; the survey generates functions, methods and constants",
 	}, nil, nil},

@@ -16,14 +16,61 @@
 // section, gcd(Num, Denom) = 1 and Denom > 0. The language's ℚ is the pairs themselves (ADR 0188), so a Rat is a host's value, reached
 // by SetFrac and left by Num and Denom; equality is Cmp's, `==` on a pointer being identity and refused.
 //
-// WHAT IS NOT DECLARED: Float (`float`, not built), by ADR 0219 when a program asks; Rand (a random source), Format, Scan and the Gob, JSON and text marshalers (Go's interfaces), Bits and SetBits (the
-// host's limbs), FillBytes and Append (a buffer written), Set, SetInt64 and SetUint64 (the identity and `big-of`).
+// FLOAT IS AN OBJECT THAT CHANGES, and no value: it holds a number, a PRECISION p, a ROUNDING MODE m, and the ACCURACY of what was last put in it. With 𝔻ₚ the
+// dyadic rationals of at most p bits, ±0 and ±∞, and ρ(p, m) : ℝ → 𝔻ₚ the nearest by m, z.Add(x, y) is z := ρ(p, m)(x + y), p and m being z's own, and the accuracy
+// is the sign of the error, −1 below, 0 exact, 1 above. So:
+//   - ρ is monotone, and ToNegativeInf's is ≤ the identity ≤ ToPositiveInf's: two Floats, one rounded each way, hold any sum, product or quotient between them
+//     (examples/num/exp.oro);
+//   - ρ is the identity on 𝔻ₚ, so SetPrec to a greater p, and an operation whose answer has at most p bits, are exact;
+//   - p = 0 says "not chosen": the first number put in it chooses, and SetPrec(0) leaves ±0. The exponent has 32 bits, past which a number is ±0 or ±∞.
+// WHAT EACH CALL WRITES: the Float it is called on, z, and nothing else, but MantExp, which writes its argument. The operands are read, and may be z itself. So a
+// call that sets z is the statement Go's is, its value z; none is pure, and neither is one that reads a Float. The rule of Int and Rat, a fresh receiver, would lose
+// p and m, which only z says.
+// WHERE GO PANICS: an operation with no answer in 𝔻ₚ, ∞ − ∞, 0·∞, 0/0, ∞/∞, and a root below 0. What a Float holds changes, so no `where` can say it, and a program
+// asks Sign and IsInf. A finite x over 0 is ±∞ and no panic.
+//
+// WHAT IS NOT DECLARED:
+//   - Format and Scan: given a fmt.State or ScanState, which Go hands only to a type's own method, the program's (a wall);
+//   - Int's Bits and SetBits, and Word: the host's limbs, whose table IS the number's and is written through, against ℤ's values;
+//   - Int's and Rat's UnmarshalText, UnmarshalJSON and GobDecode: each writes its receiver and answers an error, so the function computed answers the receiver, a form the
+//     check against the host does not read. SetString reads the texts;
+//   - Float's Int and Rat with a number to write: IntOf and RatOf are those calls with none, `x.Int(nil)`. DivideOf is Int's Divide, by a name of its own since the check
+//     against the host reads an out parameter first or last, and Divide's is third of four.
 module go/math/big {
+    use result
     // the largest base Text and SetString take: 10 digits and 52 letters
     pub MaxBase ∈ set { 62 } = host "big.MaxBase" import "math/big"
     pub fn NewInt(x ∈ Word) (big) pure { host expr "big.NewInt(int64(${x}))" import "math/big" }
     // the Jacobi symbol (x/y), y odd; Go panics on an even y
     pub fn Jacobi(x ∈ big, y ∈ big) (-1..1) pure where y % 2 != 0 { host expr "big.Jacobi(${x}, ${y})" import "math/big" }
+
+    // the RoundingModes, held as the integers they are: to the nearest, a tie to the even or away from 0; toward 0 or away; down or up
+    pub ToNearestEven ∈ set { 0 } = host "int(big.ToNearestEven)" import "math/big"
+    pub ToNearestAway ∈ set { 1 } = host "int(big.ToNearestAway)" import "math/big"
+    pub ToZero ∈ set { 2 } = host "int(big.ToZero)" import "math/big"
+    pub AwayFromZero ∈ set { 3 } = host "int(big.AwayFromZero)" import "math/big"
+    pub ToNegativeInf ∈ set { 4 } = host "int(big.ToNegativeInf)" import "math/big"
+    pub ToPositiveInf ∈ set { 5 } = host "int(big.ToPositiveInf)" import "math/big"
+    // the four of them Int.Divide takes, by Leijen's names (2001)
+    pub Trunc ∈ set { 2 } = host "int(big.Trunc)" import "math/big"
+    pub Floor ∈ set { 4 } = host "int(big.Floor)" import "math/big"
+    pub Round ∈ set { 0 } = host "int(big.Round)" import "math/big"
+    pub Ceil ∈ set { 5 } = host "int(big.Ceil)" import "math/big"
+    // the Accuracies, the sign of what is held less what was meant
+    pub Below ∈ set { -1 } = host "int(big.Below)" import "math/big"
+    pub Exact ∈ set { 0 } = host "int(big.Exact)" import "math/big"
+    pub Above ∈ set { 1 } = host "int(big.Above)" import "math/big"
+    // a Float's greatest precision, and its exponents
+    pub MaxPrec ∈ set { 2^32 - 1 } = host "big.MaxPrec" import "math/big"
+    pub MaxExp ∈ set { 2^31 - 1 } = host "big.MaxExp" import "math/big"
+    pub MinExp ∈ set { -2^31 } = host "big.MinExp" import "math/big"
+
+    module RoundingMode {
+        pub fn String(self ∈ 0..5) (bytestring) pure { host expr "big.RoundingMode(${self}).String()" import "math/big" }
+    }
+    module Accuracy {
+        pub fn String(self ∈ -1..1) (bytestring) pure { host expr "big.Accuracy(${self}).String()" import "math/big" }
+    }
 
     module Int {
         use result
@@ -45,6 +92,10 @@ module go/math/big {
         }
         pub fn DivMod(x ∈ big, y ∈ big) (big × big) pure where y != 0 {
             host expr "new(big.Int).DivMod(${x}, ${y}, new(big.Int))" import "math/big"
+        }
+        // Go's Divide, the two numbers it writes made here: x / y by one of four modes, and what is left, x = y·q + r. Trunc is QuoRem's, and Floor's r has y's sign
+        pub fn DivideOf(x ∈ big, y ∈ big, mode ∈ 0..5) (big × big) pure where y != 0 && (mode == 0 || mode == 2 || mode >= 4) {
+            host expr "new(big.Int).Divide(${x}, ${y}, new(big.Int), big.RoundingMode(${mode}))" import "math/big"
         }
         // two's complement of any width, ℤ's own
         pub fn And(x ∈ big, y ∈ big) (big) pure { host expr "new(big.Int).And(${x}, ${y})" import "math/big" }
@@ -81,8 +132,15 @@ module go/math/big {
         pub fn SetString(s ∈ bytestring, base ∈ Word) (Option(big)) pure where base == 0 || base >= 2 && base <= 62 {
             host expr "new(big.Int).SetString(${s}, int(${base}))" import "math/big" comma_ok
         }
+        // the inclusions, and the identity
+        pub fn Set(x ∈ big) (big) pure { host expr "new(big.Int).Set(${x})" import "math/big" }
+        pub fn SetInt64(x ∈ Word) (big) pure { host expr "new(big.Int).SetInt64(int64(${x}))" import "math/big" }
+        pub fn SetUint64(x ∈ 0..2^64-1) (big) pure { host expr "new(big.Int).SetUint64(uint64(${x}))" import "math/big" }
         // the magnitude's big-endian bytes read back
         pub fn SetBytes(buf ∈ Array(0..255)) (big) pure ensure buf' ↦ _ { host expr "new(big.Int).SetBytes(${buf})" import "math/big" }
+
+        // uniform on [0, n), its bits rnd's
+        pub fn Rand(rnd ∈ `go/math/rand`.Rand, n ∈ big) (r ∈ big) where n > 0 ensure 0 <= r && r < n { host expr "new(big.Int).Rand(${rnd}, ${n})" import "math/big" }
 
         // ═══ READING: the receiver a value
         pub fn Cmp(self ∈ big, y ∈ big) (-1..1) pure { host expr "${self}.Cmp(${y})" import "math/big" }
@@ -102,6 +160,21 @@ module go/math/big {
         pub fn String(self ∈ big) (bytestring) pure { host expr "${self}.String()" import "math/big" }
         // |x| big-endian
         pub fn Bytes(self ∈ big) (r ∈ Array(0..255)) pure ensure r ↦ _ { host expr "${self}.Bytes()" import "math/big" }
+        // |x| big-endian over the whole of buf, zeros before it; Go panics where it does not fit
+        pub fn FillBytes(self ∈ big, buf ∈ Array(0..255) inout) (buf' ∈ Array(0..255)) where `go/math/big/Int`.BitLen(self) <= 8 * len(buf) ensure len(buf') == len(buf) {
+            host expr "${self}.FillBytes(${buf})" import "math/big"
+        }
+        // the numeral appended, in base b, and in ten
+        pub fn Append(self ∈ big, buf ∈ Array(0..255) inout, base ∈ Word) (buf' ∈ Array(0..255)) where base >= 2 && base <= 62 ensure len(buf') > len(buf) {
+            host expr "${self}.Append(${buf}, int(${base}))" import "math/big"
+        }
+        pub fn AppendText(self ∈ big, b ∈ Array(0..255) inout) (b' ∈ Array(0..255), r ∈ result.Result((), error)) { host expr "${self}.AppendText(${b})" import "math/big" }
+        // the numeral in ten as bytes, twice, and a sign and |x|'s bytes
+        pub fn MarshalText(self ∈ big) (r ∈ result.Result(Array(0..255), error)) pure ensure r ↦ _ { host expr "${self}.MarshalText()" import "math/big" }
+        pub fn MarshalJSON(self ∈ big) (r ∈ result.Result(Array(0..255), error)) pure ensure r ↦ _ { host expr "${self}.MarshalJSON()" import "math/big" }
+        pub fn GobEncode(self ∈ big) (r ∈ result.Result(Array(0..255), error)) pure ensure r ↦ _ { host expr "${self}.GobEncode()" import "math/big" }
+        // the nearest double, ±∞ past the largest, and its Accuracy
+        pub fn Float64(self ∈ big) (F64 × -1..1) pure { host expr "${self}.Float64()" import "math/big" }
     }
 
     pub set Rat = host "*big.Rat"
@@ -111,6 +184,7 @@ module go/math/big {
     pub fn NewRat(a ∈ Word, b ∈ Word) (r ∈ Rat) pure where b != 0 ensure sign(r) == 0 ⇔ a == 0 { host expr "big.NewRat(int64(${a}), int64(${b}))" import "math/big" }
 
     module Rat {
+        use result
         // ═══ INTO ℚ: the quotient map, its restrictions to ℤ, and the doubles, each of which is a rational
         pub fn SetFrac(a ∈ big, b ∈ big) (r ∈ Rat) pure where b != 0 ensure `go/math/big`.sign(r) == 0 ⇔ a == 0 { host expr "new(big.Rat).SetFrac(${a}, ${b})" import "math/big" }
         pub fn SetFrac64(a ∈ Word, b ∈ Word) (r ∈ Rat) pure where b != 0 ensure `go/math/big`.sign(r) == 0 ⇔ a == 0 { host expr "new(big.Rat).SetFrac64(int64(${a}), int64(${b}))" import "math/big" }
@@ -148,5 +222,100 @@ module go/math/big {
         pub fn FloatString(self ∈ Rat, prec ∈ Word) (bytestring) pure where prec >= 0 { host expr "${self}.FloatString(int(${prec}))" import "math/big" }
         // (n, exact): the places before the decimal repeats, and whether it ends there
         pub fn FloatPrec(self ∈ Rat) (0..2^63-1 × Bool) pure { host expr "${self}.FloatPrec()" import "math/big" }
+        // the nearest float32, as the double it is, and whether it is the rational itself
+        pub fn Float32(self ∈ Rat) (F64 × Bool) pure { host expr "func() (float64, bool) { f, exact := ${self}.Float32(); return float64(f), exact }()" import "math/big" }
+        // the identity, and RatString as bytes: appended, and its own; and a sign and the two numbers' bytes
+        pub fn Set(x ∈ Rat) (r ∈ Rat) pure ensure `go/math/big`.sign(r) == `go/math/big`.sign(x) { host expr "new(big.Rat).Set(${x})" import "math/big" }
+        pub fn AppendText(self ∈ Rat, b ∈ Array(0..255) inout) (b' ∈ Array(0..255), r ∈ result.Result((), error)) { host expr "${self}.AppendText(${b})" import "math/big" }
+        pub fn MarshalText(self ∈ Rat) (r ∈ result.Result(Array(0..255), error)) pure ensure r ↦ _ { host expr "${self}.MarshalText()" import "math/big" }
+        pub fn GobEncode(self ∈ Rat) (r ∈ result.Result(Array(0..255), error)) pure ensure r ↦ _ { host expr "${self}.GobEncode()" import "math/big" }
     }
+
+    pub set Float = host "*big.Float"
+    pub set ErrNaN = host "big.ErrNaN"
+    // x exactly, of 53 bits, to the nearest even. Go panics on a NaN, which no F64 of the language is
+    pub fn NewFloat(x ∈ F64) (Float) { host expr "big.NewFloat(${x})" import "math/big" }
+    // a new Float of prec bits and a mode, set as Float.Parse sets it
+    pub fn ParseFloat(s ∈ bytestring, base ∈ Word, prec ∈ 0..2^64-1, mode ∈ 0..5) (result.Result(Float × 0..16, error)) where base == 0 || base == 2 || base == 8 || base == 10 || base == 16 {
+        host expr "big.ParseFloat(${s}, int(${base}), uint(${prec}), big.RoundingMode(${mode}))" import "math/big"
+    }
+
+    // what Go panics with where an operation of Float has no answer
+    module ErrNaN {
+        pub fn Error(self ∈ ErrNaN) (bytestring) pure { host expr "${self}.Error()" import "math/big" }
+    }
+    module Float {
+        use result
+        // Go's zero Float: +0, its precision not chosen, to the nearest even
+        pub fn new() (Float) { host expr "new(big.Float)" import "math/big" }
+
+        // ═══ WHAT IT ROUNDS BY
+        pub fn SetPrec(self ∈ Float, prec ∈ 0..2^64-1) (Float) { host stmt "${self}.SetPrec(uint(${prec}))" import "math/big" }
+        pub fn SetMode(self ∈ Float, mode ∈ 0..5) (Float) { host stmt "${self}.SetMode(big.RoundingMode(${mode}))" import "math/big" }
+        pub fn Prec(self ∈ Float) (0..2^32-1) { host expr "${self}.Prec()" import "math/big" }
+        pub fn Mode(self ∈ Float) (0..5) { host expr "${self}.Mode()" import "math/big" }
+        // the last operation's error by its sign, Sqrt's aside, which leaves none
+        pub fn Acc(self ∈ Float) (-1..1) { host expr "${self}.Acc()" import "math/big" }
+        // the fewest bits that say x, 0 for ±0 and ±∞
+        pub fn MinPrec(self ∈ Float) (0..2^64-1) { host expr "${self}.MinPrec()" import "math/big" }
+
+        // ═══ INTO IT, rounded by its own precision and mode; Copy takes x's
+        pub fn Set(self ∈ Float, x ∈ Float) (Float) { host stmt "${self}.Set(${x})" import "math/big" }
+        pub fn Copy(self ∈ Float, x ∈ Float) (Float) { host stmt "${self}.Copy(${x})" import "math/big" }
+        pub fn SetInt(self ∈ Float, x ∈ big) (Float) { host stmt "${self}.SetInt(${x})" import "math/big" }
+        pub fn SetInt64(self ∈ Float, x ∈ Word) (Float) { host stmt "${self}.SetInt64(int64(${x}))" import "math/big" }
+        pub fn SetUint64(self ∈ Float, x ∈ 0..2^64-1) (Float) { host stmt "${self}.SetUint64(uint64(${x}))" import "math/big" }
+        pub fn SetFloat64(self ∈ Float, x ∈ F64) (Float) { host stmt "${self}.SetFloat64(${x})" import "math/big" }
+        pub fn SetRat(self ∈ Float, x ∈ Rat) (Float) { host stmt "${self}.SetRat(${x})" import "math/big" }
+        // −∞ where signbit, else +∞
+        pub fn SetInf(self ∈ Float, signbit ∈ Bool) (Float) { host stmt "${self}.SetInf(${signbit})" import "math/big" }
+        // mant · 2ᵉ, with mant's precision and mode
+        pub fn SetMantExp(self ∈ Float, mant ∈ Float, exp ∈ Word) (Float) { host stmt "${self}.SetMantExp(${mant}, ${exp})" import "math/big" }
+        // a numeral with a point or an exponent, or Inf, whole; none where s is not one, and self is then any number
+        pub fn SetString(self ∈ Float, s ∈ bytestring) (Option(Float)) { host expr "${self}.SetString(${s})" import "math/big" comma_ok }
+        // the same in a base, 0 reading Go's prefixes, with the base it was in, 0 for an Inf
+        pub fn Parse(self ∈ Float, s ∈ bytestring, base ∈ Word) (result.Result(Float × 0..16, error)) where base == 0 || base == 2 || base == 8 || base == 10 || base == 16 {
+            host expr "${self}.Parse(${s}, int(${base}))" import "math/big"
+        }
+        pub fn UnmarshalText(self ∈ Float, text ∈ Array(0..255)) (result.Result((), error)) ensure text' == text && text' ↦ _ { host expr "${self}.UnmarshalText(${text})" import "math/big" }
+        pub fn GobDecode(self ∈ Float, buf ∈ Array(0..255)) (result.Result((), error)) ensure buf' == buf && buf' ↦ _ { host expr "${self}.GobDecode(${buf})" import "math/big" }
+
+        // ═══ THE OPERATIONS: self := ρ(p, m) of what the reals have
+        pub fn Abs(self ∈ Float, x ∈ Float) (Float) { host stmt "${self}.Abs(${x})" import "math/big" }
+        pub fn Neg(self ∈ Float, x ∈ Float) (Float) { host stmt "${self}.Neg(${x})" import "math/big" }
+        pub fn Add(self ∈ Float, x ∈ Float, y ∈ Float) (Float) { host stmt "${self}.Add(${x}, ${y})" import "math/big" }
+        pub fn Sub(self ∈ Float, x ∈ Float, y ∈ Float) (Float) { host stmt "${self}.Sub(${x}, ${y})" import "math/big" }
+        pub fn Mul(self ∈ Float, x ∈ Float, y ∈ Float) (Float) { host stmt "${self}.Mul(${x}, ${y})" import "math/big" }
+        pub fn Quo(self ∈ Float, x ∈ Float, y ∈ Float) (Float) { host stmt "${self}.Quo(${x}, ${y})" import "math/big" }
+        pub fn Sqrt(self ∈ Float, x ∈ Float) (Float) { host stmt "${self}.Sqrt(${x})" import "math/big" }
+
+        // ═══ OUT OF IT. −0 is 0 to Cmp and to Sign, and Signbit tells it
+        pub fn Cmp(self ∈ Float, y ∈ Float) (-1..1) { host expr "${self}.Cmp(${y})" import "math/big" }
+        pub fn Sign(self ∈ Float) (-1..1) { host expr "${self}.Sign()" import "math/big" }
+        pub fn Signbit(self ∈ Float) (Bool) { host expr "${self}.Signbit()" import "math/big" }
+        pub fn IsInf(self ∈ Float) (Bool) { host expr "${self}.IsInf()" import "math/big" }
+        pub fn IsInt(self ∈ Float) (Bool) { host expr "${self}.IsInt()" import "math/big" }
+        // x = mant · 2ᵉ, 1/2 <= |mant| < 1, answering e and writing mant
+        pub fn MantExp(self ∈ Float, mant ∈ Float) (-2^31..2^31-1) { host expr "${self}.MantExp(${mant})" import "math/big" }
+        // truncated, and held to the ends of the set, with the Accuracy
+        pub fn Int64(self ∈ Float) (Word × -1..1) { host expr "${self}.Int64()" import "math/big" }
+        pub fn Uint64(self ∈ Float) (0..2^64-1 × -1..1) { host expr "${self}.Uint64()" import "math/big" }
+        // the nearest double and the nearest float32, as the double it is
+        pub fn Float64(self ∈ Float) (F64 × -1..1) { host expr "${self}.Float64()" import "math/big" }
+        pub fn Float32(self ∈ Float) (F64 × -1..1) { host expr "func() (float64, big.Accuracy) { f, a := ${self}.Float32(); return float64(f), a }()" import "math/big" }
+        // truncated toward 0, and the rational it is; none of ±∞. Go's accuracy is IsInt and Sign: below x where x > 0 is no integer, above it where x < 0
+        pub fn IntOf(self ∈ Float) (Option(big)) { host expr "func() (*big.Int, bool) { i, _ := ${self}.Int(nil); return i, i != nil }()" import "math/big" comma_ok }
+        pub fn RatOf(self ∈ Float) (Option(Rat)) { host expr "func() (*big.Rat, bool) { r, _ := ${self}.Rat(nil); return r, r != nil }()" import "math/big" comma_ok }
+        // by a format, e E f g G x p b as strconv's and two of its own, and prec digits, below 0 the fewest that say x; String is 'g' at 10
+        pub fn Text(self ∈ Float, format ∈ 0..255, prec ∈ Word) (bytestring) { host expr "${self}.Text(uint8(${format}), ${prec})" import "math/big" }
+        pub fn String(self ∈ Float) (bytestring) { host expr "${self}.String()" import "math/big" }
+        pub fn Append(self ∈ Float, buf ∈ Array(0..255) inout, fmt ∈ 0..255, prec ∈ Word) (buf' ∈ Array(0..255)) ensure len(buf') > len(buf) {
+            host expr "${self}.Append(${buf}, uint8(${fmt}), ${prec})" import "math/big"
+        }
+        // the number alone, the fewest digits that say it; and the whole object
+        pub fn AppendText(self ∈ Float, b ∈ Array(0..255) inout) (b' ∈ Array(0..255), r ∈ result.Result((), error)) { host expr "${self}.AppendText(${b})" import "math/big" }
+        pub fn MarshalText(self ∈ Float) (r ∈ result.Result(Array(0..255), error)) ensure r ↦ _ { host expr "${self}.MarshalText()" import "math/big" }
+        pub fn GobEncode(self ∈ Float) (r ∈ result.Result(Array(0..255), error)) ensure r ↦ _ { host expr "${self}.GobEncode()" import "math/big" }
+    }
+    axiom ErrNaN ⊆ error
 }

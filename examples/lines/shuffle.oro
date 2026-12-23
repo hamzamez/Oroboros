@@ -1,0 +1,59 @@
+// shuffle [-seed S] [-n N] < FILE: THE LINES OF ITS INPUT IN A RANDOM ORDER, or N of them, none twice.
+//
+//   shuffle -seed 7 < names          the same order every time, for the same seed
+//   shuffle -n 3 < names             three names drawn, others at the next run
+//
+// WHAT IT IS. A permutation p of the places 0..n−1, drawn uniformly, and the lines read through it, t ∘ p. The first N of them are a sample without replacement, each set
+// of N lines as likely as another. No place is out of the table: that p's values are places is the declaration's promise, and the program reads t[p[k]] with no test.
+// A sequence depends on the seed taken mod 2³¹ − 1, so 2³¹ − 1 orders can come out and no more, fewer than the 13! of thirteen lines: right for a sample, no lottery.
+//
+// A PROGRAM THAT NEEDS A PACKAGE: Go's math/rand, whose sequence of a seed is what an older program's was.
+use go
+use go/bufio
+use go/bufio/Writer
+use go/flag
+use go/fmt
+use go/io
+use go/math/rand
+use go/math/rand/Rand as draw
+use go/os as gos
+use go/strings
+use go/time
+use go/time/Time as instant
+use result
+
+fn fail(what) {
+    ignore(fmt.Fprintln(gos.Stderr(), "shuffle:", what))
+    1
+}
+
+fn write(t ∈ Array(go.bytestring), seed, most) {
+    out = bufio.NewWriter(gos.Stdout())
+    p = draw.Perm(rand.New(rand.NewSource(seed)), len(t))
+    loop k = 0 {
+        k < len(p) && k < most -> { ignore(fmt.Fprintln(out, t[p[k]])); again(k + 1) }
+        else -> ()
+    }
+    case Writer.Flush(out) {
+        result.'ok(u) -> 0
+        result.'err(e) -> fail(e)
+    }
+}
+
+export fn main() {
+    s = flag.Int("seed", 0, "what the order is made from, 0 for the time")
+    m = flag.Int("n", 2^62, "how many lines")
+    flag.Parse()
+    seed = flag.IntValue(s)
+    most = flag.IntValue(m)
+    (b, r) = io.ReadAll(gos.Stdin())
+    gos.Exit(case r {
+        result.'err(e) -> fail(e)
+        result.'ok(u) -> {
+            text = go.string_of_bytes(b)
+            if go.`==`(text, "") { 0 } else {
+                write(strings.Split(strings.TrimSuffix(text, "\n"), "\n"), if seed == 0 { instant.UnixNano(time.Now()) } else { seed }, most)
+            }
+        }
+    })
+}

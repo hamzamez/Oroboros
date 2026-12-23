@@ -1,0 +1,61 @@
+// about < INPUT: ABOUT HOW MANY DIFFERENT LINES THERE ARE, in 4,096 numbers whatever the input's length.
+//
+//   about < access.log
+//   about 18342 different lines, give or take 1.6 in a hundred
+//
+// WHAT IT IS. A sketch (Flajolet, Fusy, Gandouet and Meunier's HyperLogLog, 2007). Each line is hashed to 64 bits; 12 of them choose one of 4,096 registers and the others are read as coin
+// tosses, a register keeping the longest run of tails it has met, plus one. A line met again changes nothing, max being idempotent, and commutative, so neither order nor repetition is seen: the
+// registers are a function of the SET of lines, and those of two inputs, joined by max, are the union's. A run of r says about 2ʳ lines, and the harmonic mean of the registers' 2ʳ says how many
+// to a relative error of 1.04/√4096. Where some register is still empty and the count small, how many are empty says it better: m·ln(m/V).
+//
+// The hash is one of a family, drawn at the start: no input can be written that fools it, and two runs may differ within the error.
+//
+// A PROGRAM THAT NEEDS A PACKAGE: Go's hash/maphash.
+use go
+use go/bufio
+use go/bufio/Scanner
+use go/fmt
+use go/hash/maphash
+use go/math as fmath
+use go/math/bits
+use go/os as gos
+use result
+
+m = 4096
+
+fn fail(what) {
+    ignore(fmt.Fprintln(gos.Stderr(), "about:", what))
+    1
+}
+
+// how many the registers say
+fn estimate(t ∈ Array(0..65)) where len(t) == m {
+    loop k = 0, sum = go.fint(0), empty = 0 {
+        k < m -> again(k + 1, go.`f+`(sum, fmath.Ldexp(1, 0 - t[k])), if t[k] == 0 { empty + 1 } else { empty })
+        else -> {
+            d = go.fint(m)
+            e = go.`f/`(go.`f*`(go.`f/`(round(F64, 0.7213), go.`f+`(1, go.`f/`(round(F64, 1.079), d))), go.`f*`(d, d)), sum)
+            if empty > 0 && go.`f<=`(e, go.`f*`(round(F64, 2.5), d)) { go.`f*`(d, fmath.Log(go.`f/`(d, go.fint(empty)))) } else { e }
+        }
+    }
+}
+
+export fn main() {
+    in = bufio.NewScanner(gos.Stdin())
+    seed = maphash.MakeSeed()
+    var t := array { 0 : _ ∈ 0..m-1 }
+    loop n = 0 {
+        n < 2^40 && Scanner.Scan(in) -> {
+            h = maphash.String(seed, Scanner.Text(in))
+            j = h mod m
+            r = bits.TrailingZeros64(h / m + 2^52) + 1
+            if t[j] < r { t[j] := r }
+            again(n + 1)
+        }
+        else -> ()
+    }
+    gos.Exit(case Scanner.Err(in) {
+        result.'err(e) -> fail(e)
+        result.'ok(u) -> { fmt.Printf("about %.0f different lines, give or take 1.6 in a hundred\n", estimate(t)); 0 }
+    })
+}

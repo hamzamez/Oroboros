@@ -333,6 +333,9 @@ var netTemplates = []string{"go/context", "go/net", "go/net/url", "go/net/netip"
 // each result assigned at the set the declaration gives it, or converted to int where that is a range. "" where a set has no spelling
 // here (a set parameter, a claim's λ), with its reason.
 func templateCheck(res func(string) string, name string, p emit.Prim) (src, why string) {
+	if len(p.Static) > 0 {
+		return "", "a type parameter" // compiled by the programs that call it
+	}
 	spell := func(ty string) (string, bool) {
 		ty = strings.TrimSpace(ty)
 		slices := 0

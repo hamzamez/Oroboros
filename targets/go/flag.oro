@@ -20,9 +20,14 @@
 //
 // THE CELL IS THE HOST'S. Int answers the host's pointer, an opaque name in the program (pointers-research §2.5): the program
 // never holds the memory, and reads it by IntValue, which is impure, as a read of state is, so program order places a read after
-// Parse where it is written after it (ADR 0010). Read before Parse it is the default. This is not §2.4's retained shape, a
-// program's own cell kept by the host until a later call (IntVar, BoolVar), which is not built. A Value is the cell with its type
+// Parse where it is written after it (ADR 0010). Read before Parse it is the default. A Value is the cell with its type
 // forgotten: String its rendering now, Set its parse of a text.
+//
+// INTVAR AND ITS KIND TAKE A CELL THAT IS THERE, made by NewInt and its like, which are Go's `new(int)`: the default is written in it at once, and
+// Parse writes it later. So F need not be injective: two names of one cell are a flag and its shorthand, `-n` and `-lines`, and the last of the two on the
+// command line is what is read (examples/lines/tail.oro). The cell is Go's and stays so: a program's own `var` is no such cell. VAR's cell is any Value of
+// Go's, another flag's among them, and says nothing of a default: what it holds is its default. TEXTVAR's is an object of Go's that reads itself from a text,
+// and its default an object of the same type, or go panics ("default type does not match variable type"): two of one type is more than an `encoding.TextMarshaler` says.
 //
 // PURITY. A FlagSet's reads do nothing and are of the set as it is where they stand (ADR 0256): NArg, Args, Lookup and their kin are
 // pure, and Parse, Set, Init and SetOutput, which change it, are not. The package's own reads take no set, so nothing in such a
@@ -30,10 +35,8 @@
 //
 // WHAT A SET KEEPS: Parse keeps the table of arguments it is given, and Args is a window onto it, for a FlagSet as Go has it.
 //
-// WHAT IS NOT DECLARED, and what stops it:
-//   - IntVar, BoolVar, StringVar and their kind: the program's cell retained by the host until Parse (pointers-research §2.4,
-//     not built).
-//   - Var and TextVar: a Value the program makes, whose methods the host calls; Func and BoolFunc are the ones whose Set is a function's.
+// WHAT IS NOT DECLARED: a Value, a TextUnmarshaler or a TextMarshaler of the program's own, whose methods the host would call (a wall). Func and BoolFunc are the
+// flags whose Set is a function of the program's. ERRORHANDLING is held as the integer it is.
 //
 // USAGE is a function the package keeps and calls inside Parse, on its thread, after the message of an error or for -h, before what the set's
 // ErrorHandling does; UsageFunc is `ordered` on the document's sentence. A FlagSet's is a field, nil until it is written, which means the package's own.
@@ -56,6 +59,7 @@ module go/flag {
 
     // what a failure of Parse does: Go's ErrorHandling is an int, held as the integer it is, and these three are all it names. A set
     // made with another would read a wrong argument and go on, so the parameters ask for one of them
+    pub set ErrorHandling = -2^63..2^63-1
     pub ContinueOnError ∈ set { 0 } = host "int(flag.ContinueOnError)" import "flag"
     pub ExitOnError ∈ set { 1 } = host "int(flag.ExitOnError)" import "flag"
     pub PanicOnError ∈ set { 2 } = host "int(flag.PanicOnError)" import "flag"
@@ -88,6 +92,31 @@ module go/flag {
     // a duration is the integer of nanoseconds it is (`type Duration int64`, time.oro), as the command line writes it: "1m30s"
     pub fn Duration(name ∈ bytestring, value ∈ -2^63..2^63-1, usage ∈ bytestring) (DurationPtr) {
         host expr "flag.Duration(${name}, time.Duration(${value}), ${usage})" import "flag" "time"
+    }
+
+    // a cell of each type, Go's `new(int)`: 0, false or ""
+    pub fn NewBool() (BoolPtr) { host expr "new(bool)" }
+    pub fn NewInt() (IntPtr) { host expr "new(int)" }
+    pub fn NewInt64() (Int64Ptr) { host expr "new(int64)" }
+    pub fn NewUint() (UintPtr) { host expr "new(uint)" }
+    pub fn NewUint64() (Uint64Ptr) { host expr "new(uint64)" }
+    pub fn NewFloat64() (Float64Ptr) { host expr "new(float64)" }
+    pub fn NewString() (StringPtr) { host expr "new(string)" }
+    pub fn NewDuration() (DurationPtr) { host expr "new(time.Duration)" import "time" }
+    // a flag of a cell that is there: value is written in it, and Parse writes it again. Two of one cell are one flag by two names
+    pub fn BoolVar(p ∈ BoolPtr, name ∈ bytestring, value ∈ Bool, usage ∈ bytestring) () { host stmt "flag.BoolVar(${p}, ${name}, ${value}, ${usage})" import "flag" }
+    pub fn IntVar(p ∈ IntPtr, name ∈ bytestring, value ∈ Word, usage ∈ bytestring) () { host stmt "flag.IntVar(${p}, ${name}, ${value}, ${usage})" import "flag" }
+    pub fn Int64Var(p ∈ Int64Ptr, name ∈ bytestring, value ∈ -2^63..2^63-1, usage ∈ bytestring) () { host stmt "flag.Int64Var(${p}, ${name}, int64(${value}), ${usage})" import "flag" }
+    pub fn UintVar(p ∈ UintPtr, name ∈ bytestring, value ∈ 0..2^64-1, usage ∈ bytestring) () { host stmt "flag.UintVar(${p}, ${name}, uint(${value}), ${usage})" import "flag" }
+    pub fn Uint64Var(p ∈ Uint64Ptr, name ∈ bytestring, value ∈ 0..2^64-1, usage ∈ bytestring) () { host stmt "flag.Uint64Var(${p}, ${name}, uint64(${value}), ${usage})" import "flag" }
+    pub fn Float64Var(p ∈ Float64Ptr, name ∈ bytestring, value ∈ F64, usage ∈ bytestring) () { host stmt "flag.Float64Var(${p}, ${name}, ${value}, ${usage})" import "flag" }
+    pub fn StringVar(p ∈ StringPtr, name ∈ bytestring, value ∈ bytestring, usage ∈ bytestring) () { host stmt "flag.StringVar(${p}, ${name}, ${value}, ${usage})" import "flag" }
+    pub fn DurationVar(p ∈ DurationPtr, name ∈ bytestring, value ∈ -2^63..2^63-1, usage ∈ bytestring) () { host stmt "flag.DurationVar(${p}, ${name}, time.Duration(${value}), ${usage})" import "flag" "time" }
+    // a flag of a Value of Go's, which is kept: Parse calls its Set
+    pub fn Var(value ∈ `go/flag`.Value, name ∈ bytestring, usage ∈ bytestring) () { host stmt "flag.Var(${value}, ${name}, ${usage})" import "flag" }
+    // a flag read by p's own UnmarshalText, value written in p at once. Go panics where p is no pointer, or value's type is not what p points at
+    pub fn TextVar(p ∈ `go/encoding`.TextUnmarshaler, name ∈ bytestring, value ∈ `go/encoding`.TextMarshaler, usage ∈ bytestring) () {
+        host stmt "flag.TextVar(${p}, ${name}, ${value}, ${usage})" import "flag"
     }
 
     pub fn Parse() () { host stmt "flag.Parse()" import "flag" }
@@ -185,6 +214,19 @@ module go/flag {
         }
         pub fn Duration(self ∈ FlagSet, name ∈ bytestring, value ∈ -2^63..2^63-1, usage ∈ bytestring) (DurationPtr) {
             host expr "${self}.Duration(${name}, time.Duration(${value}), ${usage})" import "flag" "time"
+        }
+
+        pub fn BoolVar(self ∈ FlagSet, p ∈ BoolPtr, name ∈ bytestring, value ∈ Bool, usage ∈ bytestring) (FlagSet) { host stmt "${self}.BoolVar(${p}, ${name}, ${value}, ${usage})" import "flag" }
+        pub fn IntVar(self ∈ FlagSet, p ∈ IntPtr, name ∈ bytestring, value ∈ Word, usage ∈ bytestring) (FlagSet) { host stmt "${self}.IntVar(${p}, ${name}, ${value}, ${usage})" import "flag" }
+        pub fn Int64Var(self ∈ FlagSet, p ∈ Int64Ptr, name ∈ bytestring, value ∈ -2^63..2^63-1, usage ∈ bytestring) (FlagSet) { host stmt "${self}.Int64Var(${p}, ${name}, int64(${value}), ${usage})" import "flag" }
+        pub fn UintVar(self ∈ FlagSet, p ∈ UintPtr, name ∈ bytestring, value ∈ 0..2^64-1, usage ∈ bytestring) (FlagSet) { host stmt "${self}.UintVar(${p}, ${name}, uint(${value}), ${usage})" import "flag" }
+        pub fn Uint64Var(self ∈ FlagSet, p ∈ Uint64Ptr, name ∈ bytestring, value ∈ 0..2^64-1, usage ∈ bytestring) (FlagSet) { host stmt "${self}.Uint64Var(${p}, ${name}, uint64(${value}), ${usage})" import "flag" }
+        pub fn Float64Var(self ∈ FlagSet, p ∈ Float64Ptr, name ∈ bytestring, value ∈ F64, usage ∈ bytestring) (FlagSet) { host stmt "${self}.Float64Var(${p}, ${name}, ${value}, ${usage})" import "flag" }
+        pub fn StringVar(self ∈ FlagSet, p ∈ StringPtr, name ∈ bytestring, value ∈ bytestring, usage ∈ bytestring) (FlagSet) { host stmt "${self}.StringVar(${p}, ${name}, ${value}, ${usage})" import "flag" }
+        pub fn DurationVar(self ∈ FlagSet, p ∈ DurationPtr, name ∈ bytestring, value ∈ -2^63..2^63-1, usage ∈ bytestring) (FlagSet) { host stmt "${self}.DurationVar(${p}, ${name}, time.Duration(${value}), ${usage})" import "flag" "time" }
+        pub fn Var(self ∈ FlagSet, value ∈ `go/flag`.Value, name ∈ bytestring, usage ∈ bytestring) (FlagSet) { host stmt "${self}.Var(${value}, ${name}, ${usage})" import "flag" }
+        pub fn TextVar(self ∈ FlagSet, p ∈ `go/encoding`.TextUnmarshaler, name ∈ bytestring, value ∈ `go/encoding`.TextMarshaler, usage ∈ bytestring) (FlagSet) {
+            host stmt "${self}.TextVar(${p}, ${name}, ${value}, ${usage})" import "flag"
         }
 
         // the fold, over a table the set keeps and does not write

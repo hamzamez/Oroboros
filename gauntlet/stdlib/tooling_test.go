@@ -1654,10 +1654,15 @@ var handDeclared = []handEntry{
 		"go/sort/Float64Slice.Values": "the conversion back, []float64(s), of a copy, which the survey does not generate",
 		"go/sort.Search":              "a callback during the call (ADR 0143): the survey generates no function-typed parameter",
 		"go/sort.Find":                "a callback during the call (ADR 0143): the survey generates no function-typed parameter",
+		"go/sort.Slice":               "a callback during the call (ADR 0143): the survey generates no function-typed parameter",
+		"go/sort.SliceStable":         "a callback during the call (ADR 0143): the survey generates no function-typed parameter",
+		"go/sort.SliceIsSorted":       "a callback during the call (ADR 0143): the survey generates no function-typed parameter",
 	}, nil, nil},
 	{"go", "targets/go", "math/rand/v2.oro", []string{"go/math/rand/v2", "go/math/rand/v2/Rand", "go/math/rand/v2/PCG", "go/math/rand/v2/ChaCha8", "go/math/rand/v2/Zipf"}, nil, true, map[string]string{
-		"go/math/rand/v2.N":      mathGeneric,
-		"go/math/rand/v2/Rand.N": mathGeneric,
+		"go/math/rand/v2.N":            mathGeneric,
+		"go/math/rand/v2/Rand.N":       mathGeneric,
+		"go/math/rand/v2.Shuffle":      "a callback during the call (ADR 0143): the survey generates no function-typed parameter",
+		"go/math/rand/v2/Rand.Shuffle": "a callback during the call (ADR 0143): the survey generates no function-typed parameter",
 	}, nil, nil},
 	{"go", "targets/go", "crypto/md5.oro", []string{"go/crypto/md5"}, nil, false, nil, nil, nil},
 	{"go", "targets/go", "crypto/sha1.oro", []string{"go/crypto/sha1"}, nil, false, map[string]string{
@@ -1672,6 +1677,14 @@ var handDeclared = []handEntry{
 	}, nil, nil},
 	// checked since surveywalls-2026-12-21, which found NArg and NFlag claiming Nat, past the int Go answers
 	{"go", "targets/go", "flag.oro", []string{"go/flag", "go/flag/Flag", "go/flag/FlagSet"}, nil, true, map[string]string{
+		"go/flag.NewBool":          "new(T), a cell of Go's: its zero value is a construct, not a name",
+		"go/flag.NewInt":           "new(T), a cell of Go's: its zero value is a construct, not a name",
+		"go/flag.NewInt64":         "new(T), a cell of Go's: its zero value is a construct, not a name",
+		"go/flag.NewUint":          "new(T), a cell of Go's: its zero value is a construct, not a name",
+		"go/flag.NewUint64":        "new(T), a cell of Go's: its zero value is a construct, not a name",
+		"go/flag.NewFloat64":       "new(T), a cell of Go's: its zero value is a construct, not a name",
+		"go/flag.NewString":        "new(T), a cell of Go's: its zero value is a construct, not a name",
+		"go/flag.NewDuration":      "new(T), a cell of Go's: its zero value is a construct, not a name",
 		"go/flag.BoolValue":        "a pointer's dereference, *p, which the survey does not generate",
 		"go/flag.IntValue":         "a pointer's dereference, *p, which the survey does not generate",
 		"go/flag.StringValue":      "a pointer's dereference, *p, which the survey does not generate",

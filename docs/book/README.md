@@ -152,6 +152,8 @@ are a choice now and no longer a debt. A constructor of several arguments, `'say
 and not taught: their decision (ADR 0271) is proposed, and waits for hamza.
 After it (L202) seven quoted refusals became more exact: a table refused for an element says which entry (§14.9, §15.3), and a
 refusal decided inside a `case` says the line of the `case` or of its arm (chapter 22's four, §25.6's one).
+Last of that day (L203), a refused program is told all its mistakes in one run. §0.3 shows three at once, and the one that is
+not told because it only follows from another; no quoted refusal changed.
 
 **The findings below name chapters and sections by the numbers of 2026-11-23**; the result
 documents and the ADRs keep the numbers of their day. Nothing specified and not built gets a

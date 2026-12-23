@@ -302,6 +302,54 @@ oro: grow, line 1: the body does not establish 0 <= result && result <= 150; its
 A refusal opens with where it is: the function, and the line of the program it is about. Here
 that is the line of what the body answers.
 
+A program with several mistakes is told all of them in one run, each on its own line, in the
+order of the program's lines. Three functions, each wrong in its own way:
+
+<!-- file docs/book/code/compile/no-several.oro -->
+```oro
+fn twice(n ∈ 0..100) { n * 2 }
+
+export fn grow(n ∈ 0..100) (0..150) { twice(n) }
+
+export fn far(k ∈ 0..9) { twice(500) + k }
+
+export fn chain(k ∈ 0..9) {
+    a = twice(300)
+    b = twice(a)
+    b + k
+}
+```
+
+<!-- gen go docs/book/code/compile/no-several.oro -->
+```
+oro: grow, line 3: the body does not establish 0 <= result && result <= 150; its result is [0, 200]
+oro: far, line 5: twice's parameter n is declared in 0..100, and a call passes 500
+oro: chain, line 8: twice's parameter n is declared in 0..100, and a call passes 300
+```
+
+Three lines for three mistakes, so one compile is enough to see them all. Now look at what is
+*not* there. Line 9 calls `twice(a)`, and `a` would be 600, well past 100. Nothing is said of
+it, on purpose: line 8 was refused, so `a` has no value, and nothing is known of whatever reads
+it. A mistake that only follows from another is never reported. Mend line 8 with a number that
+`twice` accepts, and line 9 gets its turn:
+
+<!-- part docs/book/code/compile/no-several-mended.oro -->
+```oro
+    a = twice(80)
+    b = twice(a)
+```
+
+<!-- gen go docs/book/code/compile/no-several-mended.oro -->
+```
+oro: grow, line 3: the body does not establish 0 <= result && result <= 150; its result is [0, 200]
+oro: far, line 5: twice's parameter n is declared in 0..100, and a call passes 500
+oro: chain, line 9: twice's parameter n is declared in 0..100, and a call passes 160
+```
+
+Now `a` is 160, a value the compiler knows, and it is too large for the second call. The list
+stops at ten refusals and then says how many more there are. A file that cannot be read at all
+(stage 1) gets one message only, since nothing after a misread line can be trusted.
+
 **5. Deciding.** Each integer operation is proven to stay inside the machine word, or held as an
 integer of any size, and each loop is proven to end where it can be. `(int 0 200)` above is that
 proof for `n * 2`, and `mul exact` its consequence: the multiplication cannot overflow, so it is one
@@ -560,6 +608,8 @@ my-project/
 - **`oro run` runs a program, `oro build` makes one from `export fn main()`, and `oro gen` makes a
   library**, one host function per `export`. `oro stage` shows what staging left, and `oro check` what
   was proven, and with `-target=all` which targets accept a file.
+- **A refused program is told all its mistakes at once**, each with its function and line, and
+  never one that only follows from another.
 - **A program goes through seven stages**: reading, loading, staging, the claims, deciding,
   printing, and the host's own compiler. A refusal is from one of them, and says what it is about.
 - **Staging is the language.** The compiler runs your program as far as it can without its

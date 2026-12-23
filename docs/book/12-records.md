@@ -913,7 +913,7 @@ export fn first(c ∈ Bool) (Int) { pick(c).x }
 
 <!-- gen go docs/book/code/records/no-arms.oro -->
 ```
-oro: first, line 1: one arm of a choice gives record { x ∈ Int } and another record { y ∈ Int }: no set holds both
+oro: pick, line 1: one arm of a choice gives record { x ∈ Int } and another record { y ∈ Int }: no set holds both
 ```
 
 Which labels does `pick(c)` have? It depends on `c`, which is known only when the program runs, and

@@ -75,7 +75,7 @@ pub fn mk(n ∈ 0..9) (Msg) { if n > 3 { 'say(n, "a") } else { 'left(n) } }
 			"export fn f(n ∈ 0..9) (Int) { case h(n) { 'x(p) -> p.x; 'y(q) -> m.size(q) } }", ""},
 		{"its variant of a parameter", reply("m.'two(n, 1)"), ""},
 		{"its variant of a parameter, a part of another set", reply(`m.'two(n, "a")`), "Int is required here"},
-		{"a set it does not mark", "export fn f(n ∈ m.Hidden) (Int) { n }", "m.Hidden, which is no set"},
+		{"a set it does not mark", "export fn f(n ∈ m.Hidden) (Int) { n }", "module m defines the set Hidden and does not make it `pub`"},
 	} {
 		if err := ask(c.src); c.want == "" && err != nil || c.want != "" && (err == nil || !strings.Contains(err.Error(), c.want)) {
 			t.Errorf("%s: want %q, got %v", c.what, c.want, err)

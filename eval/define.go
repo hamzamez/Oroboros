@@ -764,8 +764,12 @@ func (p *Program) Claims() (err error) {
 		}
 		sort.Strings(hs)
 		for _, n := range hs {
-			if err := p.Target.HeaderSets(n, p.Sigs[n], p.Resolved.Sums); err != nil && !p.all.takes(err) {
-				return err
+			if err := p.Target.HeaderSets(n, p.Sigs[n], p.Resolved.Sums); err != nil {
+				if !p.all.takes(err) {
+					return err
+				}
+				// WHAT RESTS ON A HEADER THAT IS REFUSED IS NOT ASKED: its claims are over a set nothing is (the book's finding 356). PlantHeaderRefusedAsked.
+				p.all.defs[n] = p.all.defs[n] || !PlantHeaderRefusedAsked
 			}
 		}
 	}
@@ -788,6 +792,9 @@ func (p *Program) Claims() (err error) {
 		}
 	}()
 	for _, n := range ns {
+		if p.all != nil && p.all.defs[n] {
+			continue
+		}
 		if stageOnly() && slices.Contains(p.Resolved.Exports, n) {
 			if p.claimRefused(n) {
 				p.unstaged[n] = true
@@ -817,6 +824,9 @@ func (p *Program) Claims() (err error) {
 	}
 	return nil
 }
+
+// PlantHeaderRefusedAsked asks a definition's claims where its header was refused, as before (TestEveryRefusalOfAProgram).
+var PlantHeaderRefusedAsked bool
 
 // stageOnly is whether the compiler is asked for each entry's IR_A and no more, an entry that is refused leaving its neighbours as they are: ir's properties of hundreds of
 // programs ask them as functions of one module (ir/together_test.go), where a compiler was started for each.

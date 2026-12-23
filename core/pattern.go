@@ -91,6 +91,7 @@ func (p *parser) casePattern() (Expr, error) {
 	if err != nil {
 		return nil, err
 	}
+	markLine(pat, line) // what is made of it is written where it is, not where the `case` is
 	if p.accept("if") {
 		g, err := p.expr()
 		if err != nil {
@@ -450,6 +451,7 @@ type pnode struct {
 	ref  ctorRef  // pTag's constructor
 	idx  int      // pTag's variant: its index in the declaration
 	kids []*pnode // pTag: its payload's pattern, or none; pTuple: the parts
+	line int32    // pTuple: where it is written, 0 where none is known
 }
 
 func (n *pnode) show() string {
@@ -523,7 +525,7 @@ func readPat(t *Term, look ctorLookup, root bool) (*pnode, error) {
 		s, _ := readScalar(t)
 		return &pnode{kind: pScalar, sc: s}, nil
 	case headIs(t, PatTupleMark):
-		n := &pnode{kind: pTuple}
+		n := &pnode{kind: pTuple, line: t.Line}
 		for _, k := range t.Kids[1:] {
 			c, err := readPat(k, look, false)
 			if err != nil {
@@ -886,14 +888,21 @@ func (m *matcher) node(n *pnode, v *Term) (*Term, func(*Term) *Term, error) {
 		}
 		var test *Term
 		if t != nil {
-			test = App(v, Fn(params, t))
+			test = n.apart(v, params, t)
 		}
 		if !n.binds() {
 			return test, idWrap, nil
 		}
-		return test, func(b *Term) *Term { return App(v, Fn(params, w(b))) }, nil
+		return test, func(b *Term) *Term { return n.apart(v, params, w(b)) }, nil
 	}
 	return nil, idWrap, nil
+}
+
+// apart is the product v taken apart by the tuple n, at the line n is written on: a tuple of another arity is refused there.
+func (n *pnode) apart(v *Term, params []string, b *Term) *Term {
+	t := App(v, Fn(params, b))
+	t.Line = n.line
+	return t
 }
 
 // binds: the pattern names a part of the value, so a body needs it taken apart.

@@ -1807,7 +1807,7 @@ export fn of_strings(s ∈ String) (String) { double(s) }
 
 <!-- gen go docs/book/code/integers/no-mixed.oro -->
 ```
-oro: of_strings, line 1: in argument 1 of `+`: s is String, but Int is required here
+oro: double, line 1: in argument 1 of `+`: s is String, but Int is required here
 ```
 
 **A λ carries a header too**, and it means what the same header means on a definition: a λ and a

@@ -64,9 +64,19 @@ func TestEveryRefusalOfAProgram(t *testing.T) {
 	if n := of(); n != 3 {
 		t.Errorf("a program of three modules the target has nothing of has 3 faults, and %d are said", n)
 	}
+	// A HEADER THAT IS REFUSED IS REFUSED ONCE (the book's finding 356): what its definition claims is over a set nothing is, so it is not asked; low's own fault is said
+	once := func() int { return len(refusals(aHeadersSet, "go")) }
+	if n := once(); n != 2 {
+		t.Errorf("a header over no set and another definition's claim are 2 faults, and %d are said", n)
+	}
 	if !planted.Due(t) {
 		return
 	}
+	eval.PlantHeaderRefusedAsked = true
+	if n := once(); n == 2 {
+		t.Error("a claim over a header refused was asked, and went unnoticed")
+	}
+	eval.PlantHeaderRefusedAsked = false
 	eval.PlantAbsentModuleEach = true
 	if n := of(); n == 3 {
 		t.Error("each name of an absent module was a fault, and went unnoticed")
@@ -177,6 +187,15 @@ export fn f(a ∈ 0..100, b ∈ 0..100) (r ∈ 0..100) where a + b <= 100 {
 fn root(n ∈ 1..1000) (r ∈ 1..1000) { n }
 
 export fn main() { io.print_int(1) }
+`
+
+const aHeadersSet = `use io
+
+fn double(n ∈ Side) (0..2000) { n * 2 }
+
+fn low(n ∈ 0..9) (0..3) { n }
+
+export fn main() { io.print_int(double(7) + low(2)) }
 `
 
 const anothersProgram = `use go

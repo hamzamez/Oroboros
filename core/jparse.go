@@ -80,9 +80,10 @@ type parser struct {
 	// eliminability: a definitional extension is conservative), so a header
 	// names its own set and the checker sees the set it denotes (ADR 0084).
 	setDefs map[string]Expr
-	setAt   map[string]int // the line each set of the file that is no variant is defined on
-	early   string         // what is wrong with the first one named before it
-	namedAt map[string]int // the line each name was first used as a set on, where nothing had defined it
+	unpub   map[string]string // the sets the modules it uses define and keep, by the name they would have here, each with its module
+	setAt   map[string]int    // the line each set of the file that is no variant is defined on
+	early   string            // what is wrong with the first one named before it
+	namedAt map[string]int    // the line each name was first used as a set on, where nothing had defined it
 	// setFns are the module's set-valued functions, `set F(x̄) = e` with e no
 	// union of tags (ADR 0064 item 7): an abbreviation over parameters,
 	// F(ā) unfolded to e[ā/x̄] where it is used (substExpr)
@@ -1435,6 +1436,7 @@ func (p *parser) set(e Expr) Expr {
 		if d, ok := p.setDefs[e.Name]; ok {
 			return d
 		}
+		p.hiddenSet(e.Name)
 		if at := p.setAt[e.Name]; at > 0 && p.early == "" && !PlantSetNamedEarly {
 			p.early = fmt.Sprintf("line %d: set %s is named before it is defined, on line %d: a set is defined before what names it, and two that name each other are "+
 				"defined by themselves, which the language has not (type-algebra.md §3.1)", p.toks[max(p.i-1, 0)].line, e.Name, at)
@@ -1462,6 +1464,7 @@ func (p *parser) set(e Expr) Expr {
 				return p.set(out)
 			}
 		}
+		p.hiddenSet(v.Name)
 		if v.Name == SepName && len(e.Args) == 3 {
 			// { x ∈ S : φ }: the binder and the formula are no sets.
 			return &Apply{Fn: v, Args: []Expr{e.Args[0], p.set(e.Args[1]), e.Args[2]}}
@@ -1619,6 +1622,11 @@ func (p *parser) importSets(path, alias, by, dir, root string) {
 		}
 		if i > 0 && toks[i-1].text == "pub" {
 			pubs = append(pubs, jn)
+		} else if !p.target {
+			if p.unpub == nil {
+				p.unpub = map[string]string{}
+			}
+			p.unpub[alias+"."+Unspell(jn)] = path
 		}
 	}
 	of := func(e Expr, params []string) (Expr, bool) {
@@ -1661,6 +1669,20 @@ func (p *parser) importSets(path, alias, by, dir, root string) {
 		}
 	}
 }
+
+// hiddenSet refuses a set another module defines and does not make `pub`, as a function's name is (ADR 0078): it is a set, and not this module's to name. A module's variant was taken, and
+// any other was "no set" (the book's finding 355). PlantPrivateSetUnsaid.
+func (p *parser) hiddenSet(name string) {
+	path, ok := p.unpub[name]
+	if !ok || p.early != "" || PlantPrivateSetUnsaid {
+		return
+	}
+	p.early = fmt.Sprintf("line %d: module %s defines the set %s and does not make it `pub`: a declaration is private to its module unless marked `pub` (ADR 0078)",
+		p.toks[max(p.i-1, 0)].line, path, ShowName(name[strings.LastIndexByte(name, '.')+1:]))
+}
+
+// PlantPrivateSetUnsaid reads another module's private set as before: a variant is one, and any other is no set (TestAPrivateSetIsSaidPrivate).
+var PlantPrivateSetUnsaid bool
 
 // moduleText is the tokens of the module path names and the directory its imports are found from: a block of this file, `module path { … }`, a file outside its
 // blocks, or a block of its parent's file (ADR 0166). None where it is not found or does not lex.
@@ -1710,7 +1732,7 @@ func holdsBlock(toks []token) bool {
 
 func importableSets(toks []token, fns bool) bool {
 	for i := 1; i+2 < len(toks); i++ {
-		if toks[i].kind == tIdent && toks[i].text == "set" && toks[i-1].text == "pub" && toks[i+1].kind == tIdent && (!fns || toks[i+2].text == "(") {
+		if toks[i].kind == tIdent && toks[i].text == "set" && toks[i+1].kind == tIdent && (!fns && declStart(toks, i) || toks[i-1].text == "pub" && (!fns || toks[i+2].text == "(")) {
 			return true
 		}
 	}

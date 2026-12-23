@@ -259,7 +259,7 @@ duplicates, passing over half the pairs, and proves that it misses none ([nearbi
 
 Next:
 
-1. A large program's compile: what is left of proving a function once and not at each call ([modular-research](docs/modular-research.md)): a proof kept from one compile to the next.
+1. A large program's compile ([modular-research](docs/modular-research.md)): a function is proven once, and a proof is kept from one compile to the next ([verdict](gauntlet/results/verdict-2026-12-23.md)); left, a large program from outside, measured.
 2. A function the host keeps after the call, decided ([ADR 0267](docs/decisions/0267-a-function-whose-calls-may-overlap-holds-only-what-is-shared.md)); then concurrency, whose first program is a web server.
 3. The slow tests that are left.
 

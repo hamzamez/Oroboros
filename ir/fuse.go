@@ -195,22 +195,10 @@ func Fuse(tg *emit.Target, f *Func) int {
 		for _, a := range d.Args {
 			deadChain(a) // the subterm's own operands, now unread
 		}
-		if r.IsInt64() {
-			d.Op, d.Mode, d.Name, d.Args, d.Lit = OConst, MNone, "", nil, core.Int(r.Int64())
-			return
-		}
-		e15 := big.NewInt(1_000_000_000_000_000)
-		hi, lo := new(big.Int).QuoRem(r, e15, new(big.Int))
-		k := func(c int64) V {
-			v := V(len(f.Types))
-			f.Types = append(f.Types, "int")
-			before[d] = append(before[d], Stmt{Op: OConst, Lit: core.Int(c), Res: []V{v}})
-			return v
-		}
-		prod := V(len(f.Types))
-		f.Types = append(f.Types, "int")
-		before[d] = append(before[d], Stmt{Op: OMul, Mode: MExact, Args: []V{k(hi.Int64()), k(e15.Int64())}, Res: []V{prod}})
-		d.Op, d.Mode, d.Name, d.Args, d.Lit = OAdd, MExact, "", []V{prod, k(lo.Int64())}, nil
+		pre := before[d]
+		k := spine(f, r, MExact, &pre)
+		before[d] = pre
+		d.Op, d.Mode, d.Name, d.Args, d.Lit = k.Op, k.Mode, "", k.Args, k.Lit
 	}
 	fused := 0
 	// width and mode are the current `mod`'s: the target's W and mode wrap, or,
@@ -365,24 +353,10 @@ func Fuse(tg *emit.Target, f *Func) int {
 		divisor, operand := s.Args[1], s.Args[0]
 		switch {
 		case rw.kon != nil:
-			// the residue as a literal, or past int64 as the core holds one, a
-			// spine hi·10¹⁵ + lo of words
-			konst := func(c int64) V {
-				v := V(len(f.Types))
-				f.Types = append(f.Types, "int")
-				before[s] = append(before[s], Stmt{Op: OConst, Lit: core.Int(c), Res: []V{v}})
-				return v
-			}
-			if rw.kon.IsInt64() {
-				s.Op, s.Mode, s.Name, s.Args, s.Lit = OConst, MNone, "", nil, core.Int(rw.kon.Int64())
-			} else {
-				e15 := big.NewInt(1_000_000_000_000_000)
-				hi, lo := new(big.Int).QuoRem(rw.kon, e15, new(big.Int))
-				prod := V(len(f.Types))
-				f.Types = append(f.Types, "int")
-				before[s] = append(before[s], Stmt{Op: OMul, Mode: s.Mode, Args: []V{konst(hi.Int64()), konst(e15.Int64())}, Res: []V{prod}})
-				s.Op, s.Name, s.Args = OAdd, "", []V{prod, konst(lo.Int64())}
-			}
+			pre := before[s]
+			k := spine(f, rw.kon, s.Mode, &pre)
+			before[s] = pre
+			s.Op, s.Mode, s.Name, s.Args, s.Lit = k.Op, k.Mode, "", k.Args, k.Lit
 			deadChain(operand) // the constant's own spine, now unread
 		case rw.n <= 63:
 			mask := V(len(f.Types))
@@ -396,20 +370,11 @@ func Fuse(tg *emit.Target, f *Func) int {
 			// THE SAME FUNCTION ONE BIT ON: 2⁶⁴ − 1 is a constant of U, U's own literal (ADR 0211), held as the core holds one past
 			// int64, a spine. Left a `mod`, `(a * b / 3) mod 2^64` was refused with the advice to reduce it with `mod 2^64` (the
 			// book's finding 34, specj-2026-12-12)
-			e15 := big.NewInt(1_000_000_000_000_000)
-			hi, lo := new(big.Int).QuoRem(new(big.Int).SetUint64(1<<64-1), e15, new(big.Int))
-			konst := func(c int64) V {
-				v := V(len(f.Types))
-				f.Types = append(f.Types, "int")
-				before[s] = append(before[s], Stmt{Op: OConst, Lit: core.Int(c), Res: []V{v}})
-				return v
-			}
-			prod, mask := V(len(f.Types)), V(len(f.Types)+1)
-			f.Types = append(f.Types, "int", "int")
-			args := []V{konst(hi.Int64()), konst(e15.Int64())}
-			before[s] = append(before[s], Stmt{Op: OMul, Mode: MExact, Args: args, Res: []V{prod}})
-			l := konst(lo.Int64())
-			before[s] = append(before[s], Stmt{Op: OAdd, Mode: MExact, Args: []V{prod, l}, Res: []V{mask}})
+			mask := f.fresh("int")
+			pre := before[s]
+			k := spine(f, new(big.Int).SetUint64(1<<64-1), MExact, &pre)
+			k.Res = []V{mask}
+			before[s] = append(pre, k)
 			s.Op, s.Name, s.Args = OAnd, "", []V{s.Args[0], mask}
 		default:
 			continue

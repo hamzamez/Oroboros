@@ -548,23 +548,12 @@ func (w *residues) read(a V) V {
 	return t
 }
 
-// power2 is 2ⁿ, as the core holds a number past int64: by its digits in base 10¹⁵.
+// power2 is 2ⁿ, as the core holds a number past int64.
 func (w *residues) power2(n uint) V {
-	e15 := big.NewInt(1_000_000_000_000_000)
-	var spine func(c *big.Int) V
-	spine = func(c *big.Int) V {
-		if c.IsInt64() {
-			return w.constant(c.Int64())
-		}
-		hi, lo := new(big.Int).QuoRem(c, e15, new(big.Int))
-		a, b := spine(hi), w.constant(e15.Int64())
-		p, s := w.fresh("int"), w.fresh("int")
-		w.out = append(w.out, Stmt{Op: OMul, Mode: MExact, Args: []V{a, b}, Res: []V{p}})
-		l := w.constant(lo.Int64())
-		w.out = append(w.out, Stmt{Op: OAdd, Mode: MExact, Args: []V{p, l}, Res: []V{s}})
-		return s
-	}
-	return spine(new(big.Int).Lsh(big.NewInt(1), n))
+	k := spine(w.d.f, new(big.Int).Lsh(big.NewInt(1), n), MExact, &w.out)
+	k.Res = []V{w.fresh("int")}
+	w.out = append(w.out, k)
+	return k.Res[0]
 }
 
 func signedResidue(c *big.Int) int64 {

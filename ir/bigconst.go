@@ -45,6 +45,34 @@ func intLit(c *big.Int) *core.Term {
 	return core.IntLiteral(c.String())
 }
 
+// spine writes c, of any size, as the core holds a constant until the rows are chosen (ADR 0157, 0252): Horner over 10¹⁵, each digit
+// a literal of the word, the statements before the last into pre and the last returned, for the caller to name. One function for
+// every pass that writes a constant: written four times, three of them took c past 2¹¹³ for two digits, and cut the higher to a word
+// (rescut-2026-12-23). PlantConstantInTwoDigits.
+func spine(f *Func, c *big.Int, mode Mode, pre *[]Stmt) Stmt {
+	if c.IsInt64() {
+		return Stmt{Op: OConst, Lit: core.Int(c.Int64())}
+	}
+	value := func(s Stmt, v V) V {
+		s.Res = []V{v}
+		*pre = append(*pre, s)
+		return v
+	}
+	e15 := big.NewInt(1_000_000_000_000_000)
+	hi, lo := new(big.Int).QuoRem(c, e15, new(big.Int))
+	if PlantConstantInTwoDigits {
+		hi = big.NewInt(hi.Int64())
+	}
+	prod := f.fresh("int")
+	h := value(spine(f, hi, mode, pre), f.fresh("int"))
+	e := value(spine(f, e15, mode, pre), f.fresh("int"))
+	value(Stmt{Op: OMul, Mode: mode, Args: []V{h, e}}, prod)
+	return Stmt{Op: OAdd, Mode: mode, Args: []V{prod, value(spine(f, lo, mode, pre), f.fresh("int"))}}
+}
+
+// PlantConstantInTwoDigits writes a constant as two digits in base 10¹⁵, the higher cut to a word, as before (TestAConstantHasAllItsDigits).
+var PlantConstantInTwoDigits bool
+
 // pointOf is the integer an interval is the one point of.
 func pointOf(x iv) (*big.Int, bool) {
 	if x.bot || x.nlo || x.phi || x.lo != x.hi {

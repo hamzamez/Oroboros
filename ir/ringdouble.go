@@ -3,7 +3,6 @@ package ir
 import (
 	"math/big"
 
-	"github.com/hamzamez/oroboros/core"
 	"github.com/hamzamez/oroboros/emit"
 )
 
@@ -176,19 +175,10 @@ func RingDouble(tg *emit.Target, f *Func) int {
 				return v
 			}
 			konst := func(c *big.Int) V {
-				lit := func(c *big.Int) V {
-					v := V(len(f.Types))
-					f.Types = append(f.Types, "int")
-					out = append(out, Stmt{Op: OConst, Lit: core.Int(c.Int64()), Res: []V{v}})
-					return v
-				}
-				if c.IsInt64() {
-					return lit(c)
-				}
-				// past the signed word, as the core holds one: a spine of words
-				e15 := big.NewInt(1_000_000_000_000_000)
-				q, r := new(big.Int).QuoRem(c, e15, new(big.Int))
-				return put(OAdd, "int", put(OMul, "int", lit(q), lit(e15)), lit(r))
+				k := spine(f, c, MNone, &out)
+				k.Res = []V{f.fresh("int")}
+				out = append(out, k)
+				return k.Res[0]
 			}
 			b64 := new(big.Int).Lsh(big.NewInt(1), 64)
 			low := func(v V) V { return put(OMod, "int", v, konst(b64)) }

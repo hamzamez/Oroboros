@@ -187,7 +187,8 @@ func TestRandomResiduesAnswer(t *testing.T) {
 	if s := os.Getenv("ORO_SEEDS"); s != "" {
 		count, _ = strconv.ParseInt(s, 10, 64)
 	}
-	fixed := []int64{0, 1, 2, 3}
+	const wide = 961224981980 // a constant past 2^113 under a `mod 2^130`, read through its residue (rescut-2026-12-23)
+	fixed := []int64{0, 1, 2, 3, wide}
 	seeds := append([]int64(nil), fixed...)
 	for k := int64(0); k < count; k++ {
 		seeds = append(seeds, fresh+k)
@@ -202,11 +203,13 @@ func TestRandomResiduesAnswer(t *testing.T) {
 		return
 	}
 	for _, c := range []struct {
-		what string
-		p    *bool
-	}{{"what the low digits carry forgotten", &ir.PlantRingDoubleCarryLost}} {
+		what  string
+		p     *bool
+		seeds []int64
+	}{{"what the low digits carry forgotten", &ir.PlantRingDoubleCarryLost, fixed[:4]},
+		{"a constant's higher digit cut to a word", &ir.PlantConstantInTwoDigits, []int64{wide}}} {
 		*c.p = true
-		wrong := residuesWrong(t, "go", fixed)
+		wrong := residuesWrong(t, "go", c.seeds)
 		*c.p = false
 		if len(wrong) == 0 {
 			t.Errorf("with %s no program answers wrongly, so the test cannot fail", c.what)

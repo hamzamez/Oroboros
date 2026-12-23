@@ -75,7 +75,10 @@ func TestAHostsPromiseIsOfALibrarysFunction(t *testing.T) {
 	if !planted.Due(t) {
 		return
 	}
-	if !refusedWith(t, &eval.PlantHostLawUnsaid, inClaim) {
+	eval.PlantClaimCallsUnrun = true // a claim's call is run in a proof apart too, where the promise is the host's `ensure` (eval/element.go), so that is off beside it
+	unsaid := refusedWith(t, &eval.PlantHostLawUnsaid, inClaim)
+	eval.PlantClaimCallsUnrun = false
+	if !unsaid {
 		t.Error("with a promise not said in a claim, the function there should be any of its set")
 	}
 	emit.PlantLibraryNameAsWritten = true
@@ -205,7 +208,8 @@ func TestADefinitionInAClaimKeepsItsPromise(t *testing.T) {
 		}
 		return run("../../targets", src, "go", filepath.Join(dir, "p.go"), "", "../../lib", true, "")
 	}
-	if err := checked(); err == nil || !strings.Contains(err.Error(), openAssert) {
+	// refused where the call is run for the claim, by its own promise
+	if err := checked(); err == nil || !strings.Contains(err.Error(), "does not establish its `ensure`, r <= k") {
 		t.Errorf("a promise not proven, of a call that is not made: want it refused, got %v", err)
 	}
 	if !planted.Due(t) {
@@ -214,7 +218,8 @@ func TestADefinitionInAClaimKeepsItsPromise(t *testing.T) {
 	if !refusedWith(t, &eval.PlantDefinitionLawUnsaid, one) {
 		t.Error("with a definition unfolded and its promise left, the claim should not follow")
 	}
-	eval.PlantPromiseOnItsBodysWord = true
+	// the claim's call run in a proof apart owes what its body claims, a second guard, off beside each
+	eval.PlantPromiseOnItsBodysWord, eval.PlantClaimCallsUnrun = true, true
 	err := logicGen(t, onItsWord)
 	eval.PlantPromiseOnItsBodysWord = false
 	if err != nil {
@@ -222,7 +227,7 @@ func TestADefinitionInAClaimKeepsItsPromise(t *testing.T) {
 	}
 	eval.PlantOpenDefinitionLaw = true
 	err = checked()
-	eval.PlantOpenDefinitionLaw = false
+	eval.PlantOpenDefinitionLaw, eval.PlantClaimCallsUnrun = false, false
 	if err != nil {
 		t.Errorf("with a promise believed that is not proven, the claim should follow from it: %v", err)
 	}

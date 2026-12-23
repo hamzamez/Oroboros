@@ -12,7 +12,7 @@ declare dllimport ptr @HeapAlloc(ptr, i32, i64)
 declare void @llvm.trap()
 @.str.0 = private unnamed_addr constant { i64, [2 x i8] } { i64 1, [2 x i8] c"\0A\00" }, align 8
 
-define internal range(i64 -9223372036854775808, 140737488355319) i64 @"each~95ddf816f8"(ptr nonnull dereferenceable(8) align 8 %v0, i64 range(i64 0, 10) %v1) #0 {
+define internal range(i64 -9223372036854775808, 140737488355319) i64 @"each~41c75cb613"(ptr nonnull dereferenceable(8) align 8 %v0, i64 range(i64 0, 10) %v1) #0 {
 entry:
   %.s3 = alloca i64
   %.s4 = alloca i64
@@ -86,7 +86,7 @@ entry:
 .then8:
   %v12 = add nuw nsw i64 %v6, 1
   %v14 = call i64 @"horner#kept"(ptr @orotblcef1671a06574f07_i8, i64 %v6)
-  %v16 = call i64 @"powers~794adb4899"(i64 %v6, ptr @orotblcef1671a06574f07_i8)
+  %v16 = call i64 @"powers~d09f361da4"(i64 %v6, ptr @orotblcef1671a06574f07_i8)
   %v17 = icmp eq i64 %v14, %v16
   br i1 %v17, label %.then14, label %.else15
 .then14:
@@ -122,7 +122,7 @@ entry:
 
 define internal i64 @"horner#kept"(ptr nonnull dereferenceable(8) align 8 %v0, i64 range(i64 0, 10) %v1) #0 {
 entry:
-  %v2 = call i64 @"each~95ddf816f8"(ptr %v0, i64 %v1)
+  %v2 = call i64 @"each~41c75cb613"(ptr %v0, i64 %v1)
   ret i64 %v2
 }
 
@@ -1234,7 +1234,7 @@ entry:
   ret i64 0
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"lang.render~d2eab7caf6"(i64 range(i64 -2000000000, 6000000037) %v0) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"lang.render~9c301c5388"(i64 range(i64 -2000000000, 6000000037) %v0) #0 {
 entry:
   %.s8 = alloca ptr
   %.s12 = alloca i64
@@ -1369,7 +1369,7 @@ entry:
   ret ptr %v7
 }
 
-define internal range(i64 -708588, 2480059) i64 @"powers~794adb4899"(i64 range(i64 0, 10) %v0, ptr nonnull dereferenceable(8) align 8 %v1) #0 {
+define internal range(i64 -708588, 2480059) i64 @"powers~d09f361da4"(i64 range(i64 0, 10) %v0, ptr nonnull dereferenceable(8) align 8 %v1) #0 {
 entry:
   %.s3 = alloca i64
   %.s4 = alloca i64
@@ -1448,7 +1448,7 @@ entry:
 
 define internal i1 @"win/print.print_int#kept"(i64 range(i64 -2000000000, 6000000037) %v0) #0 {
 entry:
-  %v1 = call ptr @"lang.render~d2eab7caf6"(i64 %v0)
+  %v1 = call ptr @"lang.render~9c301c5388"(i64 %v0)
   %v3 = call ptr @"lang.cat~890ed12ce7"(ptr %v1)
   %v4 = getelementptr i8, ptr %v3, i64 0
   %v5 = load i64, ptr %v4

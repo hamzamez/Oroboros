@@ -108,96 +108,58 @@ func GenMain() int {
 							v132 = (v138.Cmp(v139) < 0)
 						}
 						if v132 {
-							var v141 int = v29
-							for {
-								var v144 bool
-								if (v141 <= 0) {
-									v144 = true
-								} else {
-									v148 := (v52.Err())
-									v144 = (!(v148 == nil))
-								}
-								if v144 {
-									break
-								}
-								var v160 int
-								if (v141 < 20000000) {
-									v160 = v141
-								} else {
-									v160 = 20000000
-								}
-								time.Sleep(time.Duration(v160))
-								v141 = (v141 - 20000000)
-								continue
-							}
+							v141, v142 := context.WithTimeout(v52, time.Duration(v29))
+							<-v141.Done()
+							v142()
 						}
-						v169 := (big.NewInt(int64(1)))
-						v170 := (v66.Add(v66, v169))
-						v66 = v170
+						v147 := (big.NewInt(int64(1)))
+						v148 := (v66.Add(v66, v147))
+						v66 = v148
 						continue
 					}
-					v173 := (v6 == 0)
-					var v174 bool
-					if v173 {
-						v174 = true
+					v151 := (v6 == 0)
+					var v152 bool
+					if v151 {
+						v152 = true
 					} else {
-						v179 := (big.NewInt(int64(1)))
-						v180 := (v68.Add(v66, v179))
-						v181 := (big.NewInt(int64(v6)))
-						v174 = (v180.Cmp(v181) < 0)
+						v157 := (big.NewInt(int64(1)))
+						v158 := (v68.Add(v66, v157))
+						v159 := (big.NewInt(int64(v6)))
+						v152 = (v158.Cmp(v159) < 0)
 					}
-					if v174 {
-						var v183 int = v29
-						for {
-							var v186 bool
-							if (v183 <= 0) {
-								v186 = true
-							} else {
-								v190 := (v52.Err())
-								v186 = (!(v190 == nil))
-							}
-							if v186 {
-								break
-							}
-							var v202 int
-							if (v183 < 20000000) {
-								v202 = v183
-							} else {
-								v202 = 20000000
-							}
-							time.Sleep(time.Duration(v202))
-							v183 = (v183 - 20000000)
-							continue
-						}
+					if v152 {
+						v161, v162 := context.WithTimeout(v52, time.Duration(v29))
+						<-v161.Done()
+						v162()
 					}
-					v211 := (big.NewInt(int64(1)))
-					v212 := (v66.Add(v66, v211))
-					v214 := (big.NewInt(int64(1)))
-					v215 := (v67.Add(v67, v214))
-					v66, v67 = v212, v215
+					v167 := (big.NewInt(int64(1)))
+					v168 := (v66.Add(v66, v167))
+					v170 := (big.NewInt(int64(1)))
+					v171 := (v67.Add(v67, v170))
+					v66, v67 = v168, v171
 					continue
 				}
 				v53()
 				fmt.Println((v66.String()), "runs,", (v67.String()), "failed")
-				var v223 int
+				var v179 int
 				if v65 {
-					v225 := (big.NewInt(int64(0)))
-					var v227 int
-					if (v67.Cmp(v225) > 0) {
-						v227 = 1
+					v181 := (big.NewInt(int64(0)))
+					var v183 int
+					if (v67.Cmp(v181) > 0) {
+						v183 = 1
 					} else {
-						v227 = 0
+						v183 = 0
 					}
-					v223 = v227
+					v179 = v183
 				} else {
-					v223 = 2
+					v179 = 2
 				}
-				v37 = v223
+				v37 = v179
 			}
 			v32 = v37
 		} else {
-			v233 := (os.Stderr)
-			fmt.Fprintln(v233, "every:", v30)
+			v189 := (os.Stderr)
+			fmt.Fprintln(v189, "every:", v30)
 			v32 = 2
 		}
 		v17 = v32

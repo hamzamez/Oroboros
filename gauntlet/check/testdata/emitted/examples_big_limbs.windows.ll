@@ -8,7 +8,7 @@ declare dllimport ptr @GetProcessHeap()
 declare dllimport ptr @HeapAlloc(ptr, i32, i64)
 declare void @llvm.trap()
 
-define internal nonnull dereferenceable(8) align 8 ptr @"bn_fact~369c3bff8c"() #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"bn_fact~4395483532"() #0 {
 entry:
   %.s6 = alloca i64
   %.s18 = alloca ptr
@@ -55,7 +55,7 @@ entry:
   store ptr %v13, ptr %.s25
   br label %.exit17
 .else23:
-  %.agg26 = call { ptr, ptr } @"bn_mul_small~6796b52bb9"(ptr %v15, ptr %v13, i64 %v14)
+  %.agg26 = call { ptr, ptr } @"bn_mul_small~86f3264823"(ptr %v15, ptr %v13, i64 %v14)
   %v23 = extractvalue { ptr, ptr } %.agg26, 0
   %v24 = extractvalue { ptr, ptr } %.agg26, 1
   %v26 = add nuw nsw i64 %v14, 1
@@ -68,7 +68,7 @@ entry:
   ret ptr %v12
 }
 
-define internal { ptr, ptr } @"bn_mul_small~6796b52bb9"(ptr %v0, ptr nonnull dereferenceable(8) align 8 %v1, i64 range(i64 2, 201) %v2) #0 {
+define internal { ptr, ptr } @"bn_mul_small~86f3264823"(ptr %v0, ptr nonnull dereferenceable(8) align 8 %v1, i64 range(i64 2, 201) %v2) #0 {
 entry:
   %.s4 = alloca i64
   %.s5 = alloca i64
@@ -118,7 +118,7 @@ entry:
 
 define i64 @gen_limb(i64 range(i64 0, 64) %v0) #0 {
 entry:
-  %v1 = call ptr @"bn_fact~369c3bff8c"()
+  %v1 = call ptr @"bn_fact~4395483532"()
   %.d2 = getelementptr inbounds i8, ptr %v1, i64 8
   %.e3 = getelementptr inbounds i32, ptr %.d2, i64 %v0
   %.b4 = load i32, ptr %.e3

@@ -80,7 +80,7 @@ entry:
   %.s10 = alloca i64
   %.s17 = alloca i64
   %.s37 = alloca ptr
-  %.agg1 = call { i1, ptr } @"solve~c49378b4ae"()
+  %.agg1 = call { i1, ptr } @"solve~79d34d0cc9"()
   %v0 = extractvalue { i1, ptr } %.agg1, 0
   %v1 = extractvalue { i1, ptr } %.agg1, 1
   br i1 %v0, label %.then3, label %.else4
@@ -131,8 +131,8 @@ entry:
   %v16 = getelementptr i8, ptr %v1, i64 0
   %v17 = load i64, ptr %v1
   %v19 = call i64 @"lang.release~c36bf0e7a7"(i64 %v17, ptr %v16, i64 1)
-  %v20 = call i64 @"show~2898382e64"(ptr %v4)
-  %v21 = call i1 @"solved~1a17766d0f"(ptr %v4)
+  %v20 = call i64 @"show~02aee1ae63"(ptr %v4)
+  %v21 = call i1 @"solved~5a23e0cbce"(ptr %v4)
   br i1 %v21, label %.then34, label %.else35
 .then34:
   store ptr @.str.0, ptr %.s37
@@ -1830,7 +1830,7 @@ entry:
   ret ptr %v12
 }
 
-define internal range(i64 0, 10) i64 @"next~5f7998efd9"(i64 range(i64 0, 10) %v0, i64 range(i64 0, 81) %v1, ptr noalias nonnull dereferenceable(8) align 8 %v2) #0 {
+define internal range(i64 0, 10) i64 @"next~a281c926c3"(i64 range(i64 0, 10) %v0, i64 range(i64 0, 81) %v1, ptr noalias nonnull dereferenceable(8) align 8 %v2) #0 {
 entry:
   %.s4 = alloca i64
   %.s8 = alloca i64
@@ -1994,7 +1994,7 @@ entry:
   ret i64 %v5
 }
 
-define internal i64 @"show~2898382e64"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
+define internal i64 @"show~02aee1ae63"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
 entry:
   %.s5 = alloca i64
   %.s6 = alloca ptr
@@ -2061,7 +2061,7 @@ entry:
   ret i64 0
 }
 
-define internal i1 @"solved~1a17766d0f"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
+define internal i1 @"solved~5a23e0cbce"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
 entry:
   %.s3 = alloca i64
   %.s4 = alloca i64
@@ -2114,7 +2114,7 @@ entry:
   ret i1 %v4
 }
 
-define internal { i1, ptr } @"solve~c49378b4ae"() #0 {
+define internal { i1, ptr } @"solve~79d34d0cc9"() #0 {
 entry:
   %.s6 = alloca i64
   %.s19 = alloca i1
@@ -2261,7 +2261,7 @@ entry:
   %.e75 = getelementptr inbounds i8, ptr %.d74, i64 %v49
   %.b76 = load i8, ptr %.e75
   %v75 = zext i8 %.b76 to i64
-  %v76 = call i64 @"next~5f7998efd9"(i64 %v75, i64 %v49, ptr %v52)
+  %v76 = call i64 @"next~a281c926c3"(i64 %v75, i64 %v49, ptr %v52)
   %.d78 = getelementptr inbounds i8, ptr %v52, i64 8
   %.e79 = getelementptr inbounds i8, ptr %.d78, i64 %v49
   %.z80 = trunc i64 %v76 to i8

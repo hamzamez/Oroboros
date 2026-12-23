@@ -13,7 +13,7 @@ declare void @llvm.trap()
 
 define i64 @gen_main() #0 {
 entry:
-  %v3 = call ptr @"lang.render~daaa48af32"()
+  %v3 = call ptr @"lang.render~6d32b61c49"()
   %v5 = call ptr @"lang.cat~890ed12ce7"(ptr %v3)
   %v6 = getelementptr i8, ptr %v5, i64 0
   %v7 = load i64, ptr %v6
@@ -1426,7 +1426,7 @@ entry:
   ret i64 0
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"lang.render~daaa48af32"() #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"lang.render~6d32b61c49"() #0 {
 entry:
   %.s8 = alloca ptr
   %.s12 = alloca i64

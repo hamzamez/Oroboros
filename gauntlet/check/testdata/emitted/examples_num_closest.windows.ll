@@ -86,7 +86,7 @@ entry:
   store i64 %v10, ptr %.s4
   br label %.head1
 .else7:
-  %v41 = call ptr @"lang.render~1c4d6bf8d0"(i64 %v4)
+  %v41 = call ptr @"lang.render~cefcbc0135"(i64 %v4)
   %v43 = call ptr @"lang.cat~890ed12ce7"(ptr %v41)
   %v44 = getelementptr i8, ptr %v43, i64 0
   %v45 = load i64, ptr %v44
@@ -1503,7 +1503,7 @@ entry:
   ret i64 0
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"lang.render~1c4d6bf8d0"(i64 range(i64 0, 9007199254740992) %v0) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"lang.render~cefcbc0135"(i64 range(i64 0, 9007199254740992) %v0) #0 {
 entry:
   %.s8 = alloca ptr
   %.s12 = alloca i64

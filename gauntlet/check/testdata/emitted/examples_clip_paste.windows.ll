@@ -44,7 +44,7 @@ entry:
   store i64 1, ptr %.s16
   br label %.join15
 .else14:
-  %v17 = call i64 @"write~f5a7973408"(ptr %v9)
+  %v17 = call i64 @"write~86ddb173e7"(ptr %v9)
   store i64 %v17, ptr %.s16
   br label %.join15
 .join15:
@@ -322,7 +322,7 @@ entry:
   ret i64 0
 }
 
-define internal range(i64 0, 2) i64 @"write~f5a7973408"(ptr %v0) #0 {
+define internal range(i64 0, 2) i64 @"write~86ddb173e7"(ptr %v0) #0 {
 entry:
   %.s8 = alloca i64
   %.s14 = alloca i1

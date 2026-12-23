@@ -56,7 +56,7 @@ declare { i8, i64 } @llvm.x86.subborrow.64(i8, i64, i64)
 
 define i64 @gen_main() #0 {
 entry:
-  %v4 = call ptr @"lang.render~c16dc14910"()
+  %v4 = call ptr @"lang.render~11e230126f"()
   %v6 = call ptr @"lang.cat~890ed12ce7"(ptr %v4)
   %v7 = getelementptr i8, ptr %v6, i64 0
   %v8 = load i64, ptr %v7
@@ -68,11 +68,11 @@ define nonnull dereferenceable(8) align 8 ptr @gen_value(ptr nonnull dereference
 entry:
   %v2 = load i64, ptr %v0
   %v4 = icmp samesign sle i64 %v2, 8
-  %v5 = call ptr @"horner~3368fd1946"(ptr %v0, i64 %v1)
+  %v5 = call ptr @"horner~c71b743e90"(ptr %v0, i64 %v1)
   ret ptr %v5
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"horner~3368fd1946"(ptr nonnull dereferenceable(8) align 8 %v0, i64 range(i64 -9, 10) %v1) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"horner~c71b743e90"(ptr nonnull dereferenceable(8) align 8 %v0, i64 range(i64 -9, 10) %v1) #0 {
 entry:
   %.s4 = alloca i64
   %.s5 = alloca ptr
@@ -2037,7 +2037,7 @@ entry:
   ret i64 0
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"lang.render~c16dc14910"() #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"lang.render~11e230126f"() #0 {
 entry:
   %.s8 = alloca ptr
   %.s12 = alloca i64

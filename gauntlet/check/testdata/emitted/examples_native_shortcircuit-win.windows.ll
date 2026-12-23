@@ -56,7 +56,7 @@ entry:
   br label %.join20
 .join20:
   %v21 = load i64, ptr %.s21
-  %v25 = call ptr @"lang.render~453c924084"(i64 %v21)
+  %v25 = call ptr @"lang.render~88cdfb9ee1"(i64 %v21)
   %v27 = call ptr @"lang.cat~890ed12ce7"(ptr %v25)
   %v28 = getelementptr i8, ptr %v27, i64 0
   %v29 = load i64, ptr %v28
@@ -1473,7 +1473,7 @@ entry:
   ret i64 0
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"lang.render~453c924084"(i64 range(i64 111, 223) %v0) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"lang.render~88cdfb9ee1"(i64 range(i64 111, 223) %v0) #0 {
 entry:
   %.s8 = alloca ptr
   %.s12 = alloca i64

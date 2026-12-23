@@ -9,11 +9,11 @@ entry:
   %v3 = load i64, ptr %v1
   %v4 = icmp eq i64 %v2, %v3
   %v5 = load i64, ptr %v0
-  %v6 = call double @"sum~fd770a44eb"(ptr %v0, ptr %v1)
+  %v6 = call double @"sum~ccf24ba5f8"(ptr %v0, ptr %v1)
   ret double %v6
 }
 
-define internal double @"sum~fd770a44eb"(ptr nonnull dereferenceable(8) align 8 %v0, ptr nonnull dereferenceable(8) align 8 %v1) #0 {
+define internal double @"sum~ccf24ba5f8"(ptr nonnull dereferenceable(8) align 8 %v0, ptr nonnull dereferenceable(8) align 8 %v1) #0 {
 entry:
   %.s3 = alloca double
   %.s4 = alloca i64

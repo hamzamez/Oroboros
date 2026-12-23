@@ -16,7 +16,7 @@ declare void @llvm.trap()
 @.str.2 = private unnamed_addr constant { i64, [47 x i8] } { i64 46, [47 x i8] c"string_of: a scalar's UTF-8 is not valid UTF-8\00" }, align 8
 @.str.3 = private unnamed_addr constant { i64, [49 x i8] } { i64 48, [49 x i8] c"bignum overflow: the declared range is too small\00" }, align 8
 
-define internal nonnull dereferenceable(8) align 8 ptr @"digits~f2fac36220"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"digits~1025c224b3"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
 entry:
   %.s6 = alloca ptr
   %.s7 = alloca ptr
@@ -637,7 +637,7 @@ entry:
   %v391 = getelementptr i8, ptr %v261, i64 0
   %v392 = load i64, ptr %v261
   %v395 = icmp samesign sgt i64 %v278, 0
-  %v396 = call ptr @"group~4daa8777ef"(i64 %v278, i64 %v216)
+  %v396 = call ptr @"group~c9b863d645"(i64 %v278, i64 %v216)
   %v397 = call ptr @"lang.cat~74eb1a3c4d"(ptr %v396, ptr %v9)
   %v399 = add nuw nsw i64 %v11, 1
   store ptr %v397, ptr %.s6
@@ -655,7 +655,7 @@ entry:
   ret ptr %v7
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"fact~78af7a466f"(i64 range(i64 25, 41) %v0) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"fact~f56b58818d"(i64 range(i64 25, 41) %v0) #0 {
 entry:
   %.s4 = alloca i64
   %.s5 = alloca i64
@@ -770,7 +770,7 @@ entry:
 .join54:
   %v69 = load i64, ptr %.s55
   %v74 = add nuw nsw i64 %v45, %v69
-  %v75 = call i64 @"lang.trap_if~23c9ace485"(i64 %v74)
+  %v75 = call i64 @"lang.trap_if~5c20801dea"(i64 %v74)
   store ptr %v46, ptr %.s58
   br label %.exit30
 .else36:
@@ -840,12 +840,12 @@ entry:
 define nonnull dereferenceable(8) align 8 ptr @gen_run(i64 range(i64 0, 16) %v0) #0 {
 entry:
   %v2 = add nuw nsw i64 25, %v0
-  %v3 = call ptr @"fact~78af7a466f"(i64 %v2)
-  %v4 = call ptr @"render~ea0f89f9fe"(ptr %v3)
+  %v3 = call ptr @"fact~f56b58818d"(i64 %v2)
+  %v4 = call ptr @"render~af5fd82217"(ptr %v3)
   ret ptr %v4
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"group~4daa8777ef"(i64 range(i64 0, 2) %v0, i64 range(i64 0, 100000000) %v1) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"group~c9b863d645"(i64 range(i64 0, 2) %v0, i64 range(i64 0, 100000000) %v1) #0 {
 entry:
   %.s5 = alloca ptr
   %.s6 = alloca i64
@@ -906,7 +906,7 @@ entry:
 .else27:
   %v34 = srem i64 %v11, 10
   %v36 = add nuw nsw i64 48, %v34
-  %v37 = call ptr @"lang.encode~ae895c3208"(i64 %v36)
+  %v37 = call ptr @"lang.encode~3817239815"(i64 %v36)
   %v38 = call ptr @"lang.cat~74eb1a3c4d"(ptr %v37, ptr %v9)
   %v40 = add nuw nsw i64 %v10, 1
   %v42 = sdiv i64 %v11, 10
@@ -1888,7 +1888,7 @@ entry:
   ret i64 0
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"lang.encode~ae895c3208"(i64 range(i64 48, 58) %v0) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"lang.encode~3817239815"(i64 range(i64 48, 58) %v0) #0 {
 entry:
   %.s7 = alloca i1
   %.s17 = alloca ptr
@@ -2760,7 +2760,7 @@ entry:
   ret ptr %v12
 }
 
-define internal i64 @"lang.trap_if~23c9ace485"(i64 range(i64 0, 41) %v0) #0 {
+define internal i64 @"lang.trap_if~5c20801dea"(i64 range(i64 0, 41) %v0) #0 {
 entry:
   %.cell11 = alloca i32
   %.cell18 = alloca i32
@@ -2807,7 +2807,7 @@ entry:
   ret i64 0
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"render~ea0f89f9fe"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"render~af5fd82217"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
 entry:
   %.s4 = alloca i64
   %.s5 = alloca i64
@@ -3041,7 +3041,7 @@ entry:
   store ptr %v150, ptr %.s114
   br label %.join111
 .else110:
-  %v151 = call ptr @"digits~f2fac36220"(ptr %v0)
+  %v151 = call ptr @"digits~1025c224b3"(ptr %v0)
   store ptr %v151, ptr %.s114
   br label %.join111
 .join111:

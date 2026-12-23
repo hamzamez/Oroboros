@@ -340,7 +340,7 @@ entry:
   %v193 = icmp eq i64 %v191, 34
   br i1 %v193, label %.then146, label %.else147
 .then146:
-  %v195 = call i64 @"scan_string~83af669ef3"(i64 %v14, ptr %v0)
+  %v195 = call i64 @"scan_string~4e0f310a50"(i64 %v14, ptr %v0)
   %v197 = add nuw nsw i64 %v15, 1
   store i64 %v195, ptr %.s5
   store i64 %v197, ptr %.s6
@@ -418,7 +418,7 @@ entry:
   br i1 %v209, label %.then184, label %.else185
 .then184:
   %v245 = add nuw nsw i64 %v14, 1
-  %v246 = call i64 @"scan_run~37aae32880"(i64 %v245, ptr %v0)
+  %v246 = call i64 @"scan_run~dae97d459e"(i64 %v245, ptr %v0)
   %v248 = add nuw nsw i64 %v15, 1
   store i64 %v246, ptr %.s5
   store i64 %v248, ptr %.s6
@@ -446,7 +446,7 @@ entry:
   br i1 %v257, label %.then198, label %.else199
 .then198:
   %v267 = add nuw nsw i64 %v14, 1
-  %v268 = call i64 @"scan_run~eee8ca53b2"(i64 %v267, ptr %v0)
+  %v268 = call i64 @"scan_run~855b2670f3"(i64 %v267, ptr %v0)
   %v270 = add nuw nsw i64 %v15, 1
   store i64 %v268, ptr %.s5
   store i64 %v270, ptr %.s6
@@ -750,7 +750,57 @@ entry:
   ret i64 0
 }
 
-define internal range(i64 1, 1048576) i64 @"scan_run~37aae32880"(i64 range(i64 1, 1048576) %v0, ptr nonnull dereferenceable(8) align 8 %v1) #0 {
+define internal range(i64 1, 1048576) i64 @"scan_run~855b2670f3"(i64 range(i64 1, 1048576) %v0, ptr nonnull dereferenceable(8) align 8 %v1) #0 {
+entry:
+  %.s3 = alloca i64
+  %.s7 = alloca i64
+  %.s19 = alloca i1
+  store i64 %v0, ptr %.s3
+  br label %.head1
+.head1:
+  %v3 = load i64, ptr %.s3
+  %v5 = icmp samesign slt i64 %v3, 0
+  br i1 %v5, label %.then5, label %.else6
+.then5:
+  store i64 %v3, ptr %.s7
+  br label %.exit2
+.else6:
+  %v8 = load i64, ptr %v1
+  %v9 = icmp samesign sge i64 %v3, %v8
+  br i1 %v9, label %.then9, label %.else10
+.then9:
+  store i64 %v3, ptr %.s7
+  br label %.exit2
+.else10:
+  %.d11 = getelementptr inbounds i8, ptr %v1, i64 8
+  %.e12 = getelementptr inbounds i8, ptr %.d11, i64 %v3
+  %.b13 = load i8, ptr %.e12
+  %v14 = zext i8 %.b13 to i64
+  %v16 = icmp samesign sge i64 %v14, 97
+  br i1 %v16, label %.then15, label %.else16
+.then15:
+  %v20 = icmp samesign sle i64 %v14, 122
+  store i1 %v20, ptr %.s19
+  br label %.join17
+.else16:
+  store i1 false, ptr %.s19
+  br label %.join17
+.join17:
+  %v17 = load i1, ptr %.s19
+  br i1 %v17, label %.then20, label %.else21
+.then20:
+  %v27 = add nuw nsw i64 %v3, 1
+  store i64 %v27, ptr %.s3
+  br label %.head1
+.else21:
+  store i64 %v3, ptr %.s7
+  br label %.exit2
+.exit2:
+  %v2 = load i64, ptr %.s7
+  ret i64 %v2
+}
+
+define internal range(i64 1, 1048576) i64 @"scan_run~dae97d459e"(i64 range(i64 1, 1048576) %v0, ptr nonnull dereferenceable(8) align 8 %v1) #0 {
 entry:
   %.s3 = alloca i64
   %.s7 = alloca i64
@@ -855,56 +905,6 @@ entry:
   ret i64 %v2
 }
 
-define internal range(i64 1, 1048576) i64 @"scan_run~eee8ca53b2"(i64 range(i64 1, 1048576) %v0, ptr nonnull dereferenceable(8) align 8 %v1) #0 {
-entry:
-  %.s3 = alloca i64
-  %.s7 = alloca i64
-  %.s19 = alloca i1
-  store i64 %v0, ptr %.s3
-  br label %.head1
-.head1:
-  %v3 = load i64, ptr %.s3
-  %v5 = icmp samesign slt i64 %v3, 0
-  br i1 %v5, label %.then5, label %.else6
-.then5:
-  store i64 %v3, ptr %.s7
-  br label %.exit2
-.else6:
-  %v8 = load i64, ptr %v1
-  %v9 = icmp samesign sge i64 %v3, %v8
-  br i1 %v9, label %.then9, label %.else10
-.then9:
-  store i64 %v3, ptr %.s7
-  br label %.exit2
-.else10:
-  %.d11 = getelementptr inbounds i8, ptr %v1, i64 8
-  %.e12 = getelementptr inbounds i8, ptr %.d11, i64 %v3
-  %.b13 = load i8, ptr %.e12
-  %v14 = zext i8 %.b13 to i64
-  %v16 = icmp samesign sge i64 %v14, 97
-  br i1 %v16, label %.then15, label %.else16
-.then15:
-  %v20 = icmp samesign sle i64 %v14, 122
-  store i1 %v20, ptr %.s19
-  br label %.join17
-.else16:
-  store i1 false, ptr %.s19
-  br label %.join17
-.join17:
-  %v17 = load i1, ptr %.s19
-  br i1 %v17, label %.then20, label %.else21
-.then20:
-  %v27 = add nuw nsw i64 %v3, 1
-  store i64 %v27, ptr %.s3
-  br label %.head1
-.else21:
-  store i64 %v3, ptr %.s7
-  br label %.exit2
-.exit2:
-  %v2 = load i64, ptr %.s7
-  ret i64 %v2
-}
-
 define internal i64 @"scan_string#kept"(ptr nonnull dereferenceable(8) align 8 %v0, i64 range(i64 0, 20) %v1) #0 {
 entry:
   %.s4 = alloca i64
@@ -957,7 +957,7 @@ entry:
   ret i64 %v4
 }
 
-define internal range(i64 1, 1048577) i64 @"scan_string~83af669ef3"(i64 range(i64 0, 1048575) %v0, ptr nonnull dereferenceable(8) align 8 %v1) #0 {
+define internal range(i64 1, 1048577) i64 @"scan_string~4e0f310a50"(i64 range(i64 0, 1048575) %v0, ptr nonnull dereferenceable(8) align 8 %v1) #0 {
 entry:
   %.s4 = alloca i64
   %.s8 = alloca i64
@@ -1392,7 +1392,7 @@ entry:
   br i1 %v209, label %.then184, label %.else185
 .then184:
   %v245 = add nuw nsw i64 %v14, 1
-  %v246 = call i64 @"scan_run~37aae32880"(i64 %v245, ptr %v0)
+  %v246 = call i64 @"scan_run~dae97d459e"(i64 %v245, ptr %v0)
   %v248 = add nsw i64 %v15, 1
   store i64 %v246, ptr %.s5
   store i64 %v248, ptr %.s6
@@ -1420,7 +1420,7 @@ entry:
   br i1 %v257, label %.then198, label %.else199
 .then198:
   %v267 = add nuw nsw i64 %v14, 1
-  %v268 = call i64 @"scan_run~eee8ca53b2"(i64 %v267, ptr %v0)
+  %v268 = call i64 @"scan_run~855b2670f3"(i64 %v267, ptr %v0)
   %v270 = add nsw i64 %v15, 1
   store i64 %v268, ptr %.s5
   store i64 %v270, ptr %.s6

@@ -261,7 +261,7 @@ entry:
 define internal i64 @"gen_main~1~cb"(ptr %v0, i64 range(i64 0, 4294967296) %v1, i64 %v2, i64 %v3) #0 {
 entry:
   %v4 = load i64, ptr @"gen-main~slot1~0"
-  %v5 = call i64 @"step~1c0d8aa296"(i64 %v1, i64 %v2, i64 %v3, ptr %v0)
+  %v5 = call i64 @"step~50f21c29cc"(i64 %v1, i64 %v2, i64 %v3, ptr %v0)
   ret i64 %v5
 }
 
@@ -1966,7 +1966,7 @@ entry:
   ret i64 0
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"lang.render~4c01e9ed48"(i64 range(i64 0, 4294967296) %v0) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"lang.render~2017eb6753"(i64 range(i64 0, 4294967296) %v0) #0 {
 entry:
   %.s8 = alloca ptr
   %.s12 = alloca i64
@@ -2101,7 +2101,7 @@ entry:
   ret ptr %v7
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"lang.render~619df4424f"(i64 range(i64 -2147483648, 2147483648) %v0) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"lang.render~e5c1cfa817"(i64 range(i64 -2147483648, 2147483648) %v0) #0 {
 entry:
   %.s8 = alloca ptr
   %.s12 = alloca i64
@@ -3074,7 +3074,7 @@ entry:
   ret ptr %v17
 }
 
-define internal i64 @"step~1c0d8aa296"(i64 range(i64 0, 4294967296) %v0, i64 %v1, i64 %v2, ptr %v3) #0 {
+define internal i64 @"step~50f21c29cc"(i64 range(i64 0, 4294967296) %v0, i64 %v1, i64 %v2, ptr %v3) #0 {
 entry:
   %.st5 = alloca [80 x i8], align 8
   %.s43 = alloca i64
@@ -3126,7 +3126,7 @@ entry:
   %.f23 = getelementptr i8, ptr %v8, i64 40
   %.c24 = load i32, ptr %.f23, align 8
   %v21 = sext i32 %.c24 to i64
-  %v22 = call ptr @"lang.render~619df4424f"(i64 %v10)
+  %v22 = call ptr @"lang.render~e5c1cfa817"(i64 %v10)
   %.agg26 = call { ptr, ptr, i64 } @"lang.cat~bb0eeff722"(ptr %v22)
   %v24 = extractvalue { ptr, ptr, i64 } %.agg26, 0
   %v25 = extractvalue { ptr, ptr, i64 } %.agg26, 1
@@ -3137,7 +3137,7 @@ entry:
   %v32 = call ptr @"lang.reuse_fit~d7835a3525"(i64 %v26, ptr %v25)
   store i64 64, ptr %v32
   %v34 = call i64 @"windows/lent.CreateName~3017ac30fa"(i64 %v0, i64 %v1, i64 %v2, ptr %v32)
-  %v35 = call ptr @"lang.render~619df4424f"(i64 %v34)
+  %v35 = call ptr @"lang.render~e5c1cfa817"(i64 %v34)
   %v37 = call ptr @"lang.cat~890ed12ce7"(ptr %v35)
   %v38 = getelementptr i8, ptr %v37, i64 0
   %v39 = load i64, ptr %v38
@@ -3160,7 +3160,7 @@ entry:
   %v50 = getelementptr i8, ptr %v32, i64 0
   %v51 = load i64, ptr %v32
   %v53 = call i64 @"lang.release~4354df7f1d"(i64 %v51, ptr %v50)
-  %v54 = call ptr @"lang.render~4c01e9ed48"(i64 %v44)
+  %v54 = call ptr @"lang.render~2017eb6753"(i64 %v44)
   %v56 = call ptr @"lang.cat~890ed12ce7"(ptr %v54)
   %v57 = getelementptr i8, ptr %v56, i64 0
   %v58 = load i64, ptr %v57
@@ -3337,7 +3337,7 @@ entry:
   %.agg156 = call { i64, ptr } @"windows/lent.CopyData~44bae2f92f"(i64 %v0, i64 %v1, i64 %v2, ptr %v138)
   %v140 = extractvalue { i64, ptr } %.agg156, 0
   %v141 = extractvalue { i64, ptr } %.agg156, 1
-  %v142 = call ptr @"lang.render~4c01e9ed48"(i64 %v140)
+  %v142 = call ptr @"lang.render~2017eb6753"(i64 %v140)
   %v144 = call ptr @"lang.cat~890ed12ce7"(ptr %v142)
   %v145 = getelementptr i8, ptr %v144, i64 0
   %v146 = load i64, ptr %v145
@@ -3357,7 +3357,7 @@ entry:
   br label %.join165
 .join165:
   %v151 = load i64, ptr %.s169
-  %v157 = call ptr @"lang.render~4c01e9ed48"(i64 %v151)
+  %v157 = call ptr @"lang.render~2017eb6753"(i64 %v151)
   %v159 = call ptr @"lang.cat~890ed12ce7"(ptr %v157)
   %v160 = getelementptr i8, ptr %v159, i64 0
   %v161 = load i64, ptr %v160
@@ -3388,7 +3388,7 @@ entry:
 
 define internal i1 @"win/print.print_int#kept"(i64 range(i64 -1, 1001) %v0) #0 {
 entry:
-  %v1 = call ptr @"lang.render~619df4424f"(i64 %v0)
+  %v1 = call ptr @"lang.render~e5c1cfa817"(i64 %v0)
   %v3 = call ptr @"lang.cat~890ed12ce7"(ptr %v1)
   %v4 = getelementptr i8, ptr %v3, i64 0
   %v5 = load i64, ptr %v4

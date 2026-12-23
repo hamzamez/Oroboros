@@ -74,15 +74,15 @@ entry:
   %v39 = icmp eq i64 %v0, 5
   br i1 %v39, label %.then30, label %.else31
 .then30:
-  %v41 = call i64 @"verb~8e9b330a85"(ptr %v3, i64 %v0)
+  %v41 = call i64 @"verb~cadb64b105"(ptr %v3, i64 %v0)
   %v43 = add nuw nsw i64 %v41, 1
   ret i64 %v43
 .else31:
-  %v45 = call i64 @"verb~8e9b330a85"(ptr %v3, i64 %v0)
+  %v45 = call i64 @"verb~cadb64b105"(ptr %v3, i64 %v0)
   ret i64 %v45
 }
 
-define internal range(i64 0, 6) i64 @"verb~8e9b330a85"(ptr nonnull dereferenceable(8) align 8 %v0, i64 range(i64 0, 6) %v1) #0 {
+define internal range(i64 0, 6) i64 @"verb~cadb64b105"(ptr nonnull dereferenceable(8) align 8 %v0, i64 range(i64 0, 6) %v1) #0 {
 entry:
   %.s9 = alloca i64
   %.s13 = alloca i1

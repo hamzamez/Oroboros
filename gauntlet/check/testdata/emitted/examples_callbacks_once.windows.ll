@@ -90,7 +90,7 @@ entry:
   %v10 = extractvalue { i64, i64, i64 } %.agg6, 2
   %v11 = call i1 @"win/print.print_int#kept"(i64 %v8)
   %v12 = call i1 @"win/print.print_int#kept"(i64 %v9)
-  %v13 = call ptr @"lang.render~1878f11a42"(i64 %v10)
+  %v13 = call ptr @"lang.render~3278a96b5f"(i64 %v10)
   %v15 = call ptr @"lang.cat~890ed12ce7"(ptr %v13)
   %v16 = getelementptr i8, ptr %v15, i64 0
   %v17 = load i64, ptr %v16
@@ -1503,7 +1503,7 @@ entry:
   ret i64 0
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"lang.render~1878f11a42"(i64 range(i64 0, 101) %v0) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"lang.render~3278a96b5f"(i64 range(i64 0, 101) %v0) #0 {
 entry:
   %.s8 = alloca ptr
   %.s12 = alloca i64
@@ -1712,7 +1712,7 @@ entry:
 
 define internal i1 @"win/print.print_int#kept"(i64 range(i64 0, 101) %v0) #0 {
 entry:
-  %v1 = call ptr @"lang.render~1878f11a42"(i64 %v0)
+  %v1 = call ptr @"lang.render~3278a96b5f"(i64 %v0)
   %v3 = call ptr @"lang.cat~890ed12ce7"(ptr %v1)
   %v4 = getelementptr i8, ptr %v3, i64 0
   %v5 = load i64, ptr %v4

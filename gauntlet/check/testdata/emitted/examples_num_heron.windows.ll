@@ -38,7 +38,7 @@ entry:
   br i1 %v16, label %.then8, label %.else9
 .then8:
   %v19 = add nuw nsw i64 %v11, 1
-  %v20 = call double @"root~c7f27ab591"(i64 %v19)
+  %v20 = call double @"root~3ea5f2e49a"(i64 %v19)
   %v22 = add nuw nsw i64 %v11, 1
   %v24 = add nuw nsw i64 %v11, 1
   %v25 = fmul double %v20, %v20
@@ -1548,7 +1548,7 @@ entry:
   ret i64 0
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"lang.render~1878f11a42"(i64 range(i64 0, 101) %v0) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"lang.render~3278a96b5f"(i64 range(i64 0, 101) %v0) #0 {
 entry:
   %.s8 = alloca ptr
   %.s12 = alloca i64
@@ -1706,7 +1706,7 @@ entry:
   ret i1 %v9
 }
 
-define internal double @"root~c7f27ab591"(i64 range(i64 1, 101) %v0) #0 {
+define internal double @"root~3ea5f2e49a"(i64 range(i64 1, 101) %v0) #0 {
 entry:
   %.s4 = alloca i64
   %.s5 = alloca double
@@ -1761,7 +1761,7 @@ entry:
 
 define internal i1 @"win/print.print_int#kept"(i64 range(i64 0, 101) %v0) #0 {
 entry:
-  %v1 = call ptr @"lang.render~1878f11a42"(i64 %v0)
+  %v1 = call ptr @"lang.render~3278a96b5f"(i64 %v0)
   %v3 = call ptr @"lang.cat~890ed12ce7"(ptr %v1)
   %v4 = getelementptr i8, ptr %v3, i64 0
   %v5 = load i64, ptr %v4

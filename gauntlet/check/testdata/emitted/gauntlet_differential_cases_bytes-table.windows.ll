@@ -7,7 +7,7 @@ declare dllimport ptr @GetProcessHeap()
 declare dllimport ptr @HeapAlloc(ptr, i32, i64)
 declare void @llvm.trap()
 
-define internal nonnull dereferenceable(8) align 8 ptr @"fill~2816952a28"(i64 range(i64 0, 256) %v0) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"fill~b9e933fc07"(i64 range(i64 0, 256) %v0) #0 {
 entry:
   %.s4 = alloca i64
   %.s5 = alloca ptr
@@ -51,7 +51,7 @@ entry:
   %.s4 = alloca i64
   %.s5 = alloca i64
   %.s16 = alloca i64
-  %v1 = call ptr @"fill~2816952a28"(i64 %v0)
+  %v1 = call ptr @"fill~b9e933fc07"(i64 %v0)
   store i64 0, ptr %.s4
   store i64 2166136261, ptr %.s5
   br label %.head2

@@ -12,12 +12,12 @@ declare dllimport void @RtlZeroMemory(ptr, i64)
 declare void @llvm.trap()
 @.str.0 = private unnamed_addr constant { i64, [2 x i8] } { i64 1, [2 x i8] c"\0A\00" }, align 8
 
-define internal { i64, ptr } @"count_primes~2d7de1db2c"(ptr %v0) #0 {
+define internal { i64, ptr } @"count_primes~1aeefe4f6a"(ptr %v0) #0 {
 entry:
   %.s4 = alloca i64
   %.s5 = alloca i64
   %.s9 = alloca i64
-  %v2 = call ptr @"sieve~d20f5b22d4"(ptr %v0)
+  %v2 = call ptr @"sieve~f379577f29"(ptr %v0)
   store i64 0, ptr %.s4
   store i64 2, ptr %.s5
   br label %.head2
@@ -73,7 +73,7 @@ entry:
   store i64 %v4, ptr %.s11
   br label %.exit3
 .else9:
-  %.agg12 = call { i64, ptr } @"count_primes~2d7de1db2c"(ptr %v6)
+  %.agg12 = call { i64, ptr } @"count_primes~1aeefe4f6a"(ptr %v6)
   %v15 = extractvalue { i64, ptr } %.agg12, 0
   %v16 = extractvalue { i64, ptr } %.agg12, 1
   %v17 = add nuw nsw i64 %v4, %v15
@@ -84,7 +84,7 @@ entry:
   br label %.head2
 .exit3:
   %v3 = load i64, ptr %.s11
-  %v20 = call ptr @"lang.render~5eb52568bd"(i64 %v3)
+  %v20 = call ptr @"lang.render~d09535184b"(i64 %v3)
   %v22 = call ptr @"lang.cat~890ed12ce7"(ptr %v20)
   %v23 = getelementptr i8, ptr %v22, i64 0
   %v24 = load i64, ptr %v23
@@ -1535,7 +1535,7 @@ entry:
   ret i64 0
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"lang.render~5eb52568bd"(i64 range(i64 0, 19999801) %v0) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"lang.render~d09535184b"(i64 range(i64 0, 19999801) %v0) #0 {
 entry:
   %.s8 = alloca ptr
   %.s12 = alloca i64
@@ -1908,7 +1908,7 @@ entry:
   ret ptr %v12
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"sieve~d20f5b22d4"(ptr %v0) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"sieve~f379577f29"(ptr %v0) #0 {
 entry:
   %.s4 = alloca i64
   %.s5 = alloca ptr

@@ -297,6 +297,10 @@ examples/io/count.oro go 218
 examples/io/count.oro browser 62
 examples/io/count.oro java 46
 examples/io/count.oro windows 2078
+examples/io/enc.oro go 421
+examples/io/enc.oro browser 156
+examples/io/enc.oro java 156
+examples/io/enc.oro windows 218
 examples/io/freq.oro go 26546
 examples/io/freq.oro browser 125
 examples/io/freq.oro java 10765
@@ -409,6 +413,10 @@ examples/lines/places.oro go 1343
 examples/lines/places.oro browser 93
 examples/lines/places.oro java 93
 examples/lines/places.oro windows 234
+examples/lines/request.oro go 7609
+examples/lines/request.oro browser 265
+examples/lines/request.oro java 203
+examples/lines/request.oro windows 375
 examples/lines/samelines.oro go 1000
 examples/lines/samelines.oro browser 125
 examples/lines/samelines.oro java 93
@@ -421,6 +429,10 @@ examples/lines/uuids.oro go 1109
 examples/lines/uuids.oro browser 93
 examples/lines/uuids.oro java 93
 examples/lines/uuids.oro windows 171
+examples/lines/weblog.oro go 37203
+examples/lines/weblog.oro browser 171
+examples/lines/weblog.oro java 203
+examples/lines/weblog.oro windows 218
 examples/lines/wide.oro go 890
 examples/lines/wide.oro browser 93
 examples/lines/wide.oro java 125
@@ -773,6 +785,14 @@ examples/os/ls.oro go 250
 examples/os/ls.oro browser 46
 examples/os/ls.oro java 93
 examples/os/ls.oro windows 109
+examples/os/older.oro go 578
+examples/os/older.oro browser 140
+examples/os/older.oro java 140
+examples/os/older.oro windows 234
+examples/os/pace.oro go 515
+examples/os/pace.oro browser 125
+examples/os/pace.oro java 203
+examples/os/pace.oro windows 265
 examples/os/tarc.oro go 359
 examples/os/tarc.oro browser 93
 examples/os/tarc.oro java 125

@@ -26,7 +26,7 @@ declare void @llvm.trap()
 @.str.8 = private unnamed_addr constant { i64, [47 x i8] } { i64 46, [47 x i8] c"string_of: a scalar's UTF-8 is not valid UTF-8\00" }, align 8
 @.str.9 = private unnamed_addr constant { i64, [12 x i8] } { i64 11, [12 x i8] c"RICHEDIT50W\00" }, align 8
 
-define internal nonnull dereferenceable(8) align 8 ptr @"decimal~own~74f68b07e9"(i64 range(i64 0, 2147483648) %v0) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"decimal~own~f00c6ebe07"(i64 range(i64 0, 2147483648) %v0) #0 {
 entry:
   %.s4 = alloca i64
   %.s5 = alloca i64
@@ -70,7 +70,7 @@ entry:
   %v27 = sdiv i64 %v7, 10
   %v29 = srem i64 %v7, 10
   %v31 = add nuw nsw i64 48, %v29
-  %v32 = call ptr @"lang.encode~911211c0ae"(i64 %v31)
+  %v32 = call ptr @"lang.encode~d6dada0a28"(i64 %v31)
   %v33 = call ptr @"lang.cat~7d5d49d1a4"(ptr %v32, ptr %v8)
   store i64 %v25, ptr %.s4
   store i64 %v27, ptr %.s5
@@ -121,9 +121,9 @@ entry:
   %v20 = getelementptr i8, ptr %.st16, i64 0
   %.c21 = ptrtoint ptr %v20 to i64
   %v21 = call i64 @SendMessageA(ptr %v5, i32 1079, i64 0, i64 %.c21)
-  %v22 = call i64 @"say~3b5dfdeb90"(ptr %v5)
+  %v22 = call i64 @"say~1256d10035"(ptr %v5)
   %v23 = call i64 @SendMessageA(ptr %v5, i32 186, i64 0, i64 0)
-  %v24 = call ptr @"lang.render~796b2bb801"(i64 %v23)
+  %v24 = call ptr @"lang.render~81e8c089eb"(i64 %v23)
   %v26 = call ptr @"lang.cat~890ed12ce7"(ptr %v24)
   %v27 = getelementptr i8, ptr %v26, i64 0
   %v28 = load i64, ptr %v27
@@ -132,7 +132,7 @@ entry:
   %.c28 = getelementptr inbounds i8, ptr @.str.3, i64 8
   %.c29 = ptrtoint ptr %.c28 to i64
   %v33 = call i64 @SendMessageA(ptr %v5, i32 194, i64 %v32, i64 %.c29)
-  %v34 = call i1 @"say~86067c1093"(ptr %v5)
+  %v34 = call i1 @"say~3b7fb99725"(ptr %v5)
   ret i1 %v34
 }
 
@@ -1320,7 +1320,7 @@ entry:
   ret ptr %v9
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"lang.encode~911211c0ae"(i64 range(i64 48, 58) %v0) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"lang.encode~d6dada0a28"(i64 range(i64 48, 58) %v0) #0 {
 entry:
   %.s7 = alloca i1
   %.s17 = alloca ptr
@@ -1713,7 +1713,7 @@ entry:
   ret i64 0
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"lang.render~796b2bb801"(i64 %v0) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"lang.render~81e8c089eb"(i64 %v0) #0 {
 entry:
   %.s8 = alloca ptr
   %.s12 = alloca i64
@@ -1929,15 +1929,15 @@ entry:
   ret { i64, i64 } %.r38
 }
 
-define internal i64 @"say~3b5dfdeb90"(ptr %v0) #0 {
+define internal i64 @"say~1256d10035"(ptr %v0) #0 {
 entry:
   %.agg1 = call { i64, i64 } @"place~e52d0c9101"(ptr %v0)
   %v1 = extractvalue { i64, i64 } %.agg1, 0
   %v2 = extractvalue { i64, i64 } %.agg1, 1
-  %v3 = call ptr @"decimal~own~74f68b07e9"(i64 %v1)
+  %v3 = call ptr @"decimal~own~f00c6ebe07"(i64 %v1)
   %v5 = call ptr @"lang.cat~c1e4b6281d"(ptr %v3)
   %v7 = call ptr @"lang.cat~ea4454f0f8"(ptr %v5)
-  %v8 = call ptr @"decimal~own~74f68b07e9"(i64 %v2)
+  %v8 = call ptr @"decimal~own~f00c6ebe07"(i64 %v2)
   %v9 = call ptr @"lang.cat~389e34812d"(ptr %v7, ptr %v8)
   %v10 = getelementptr i8, ptr %v9, i64 0
   %v11 = load i64, ptr %v10
@@ -1946,15 +1946,15 @@ entry:
   ret i64 0
 }
 
-define internal i1 @"say~86067c1093"(ptr %v0) #0 {
+define internal i1 @"say~3b7fb99725"(ptr %v0) #0 {
 entry:
   %.agg1 = call { i64, i64 } @"place~e52d0c9101"(ptr %v0)
   %v1 = extractvalue { i64, i64 } %.agg1, 0
   %v2 = extractvalue { i64, i64 } %.agg1, 1
-  %v3 = call ptr @"decimal~own~74f68b07e9"(i64 %v1)
+  %v3 = call ptr @"decimal~own~f00c6ebe07"(i64 %v1)
   %v5 = call ptr @"lang.cat~c1e4b6281d"(ptr %v3)
   %v7 = call ptr @"lang.cat~ea4454f0f8"(ptr %v5)
-  %v8 = call ptr @"decimal~own~74f68b07e9"(i64 %v2)
+  %v8 = call ptr @"decimal~own~f00c6ebe07"(i64 %v2)
   %v9 = call ptr @"lang.cat~389e34812d"(ptr %v7, ptr %v8)
   %v10 = getelementptr i8, ptr %v9, i64 0
   %v11 = load i64, ptr %v10

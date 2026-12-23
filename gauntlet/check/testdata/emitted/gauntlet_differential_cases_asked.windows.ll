@@ -112,10 +112,10 @@ entry:
   %v27 = load i64, ptr %v23
   %v29 = call i64 @"lang.release~fdba2fb76d"(i64 %v27, ptr %v26)
   %v31 = add nuw nsw i64 %v0, 20
-  %v32 = call i64 @"lcg~cba3f684d1"(i64 %v10, i64 %v31)
+  %v32 = call i64 @"lcg~552569d595"(i64 %v10, i64 %v31)
   %v34 = srem i64 %v32, 1000003
   %v36 = add nuw nsw i64 %v0, 3
-  %v37 = call i64 @"high~946d3051c5"(i64 %v25, i64 %v36)
+  %v37 = call i64 @"high~0aef197a03"(i64 %v25, i64 %v36)
   %v39 = srem i64 %v37, 1000033
   %v40 = add nuw nsw i64 %v34, %v39
   %v41 = call i64 @"arm~1a8f7e70e6"(i64 %v10, i64 %v25)
@@ -134,7 +134,7 @@ entry:
   ret i64 %v56
 }
 
-define internal range(i64 0, 4294967296) i64 @"high~946d3051c5"(i64 range(i64 0, -9223372036854775808) %v0, i64 range(i64 3, 8) %v1) #0 {
+define internal range(i64 0, 4294967296) i64 @"high~0aef197a03"(i64 range(i64 0, -9223372036854775808) %v0, i64 range(i64 3, 8) %v1) #0 {
 entry:
   %.s3 = alloca i64
   %.s4 = alloca i64
@@ -668,7 +668,7 @@ entry:
   ret ptr %v12
 }
 
-define internal range(i64 0, 4294967296) i64 @"lcg~cba3f684d1"(i64 range(i64 0, -9223372036854775808) %v0, i64 range(i64 20, 25) %v1) #0 {
+define internal range(i64 0, 4294967296) i64 @"lcg~552569d595"(i64 range(i64 0, -9223372036854775808) %v0, i64 range(i64 20, 25) %v1) #0 {
 entry:
   %.s3 = alloca i64
   %.s4 = alloca i64

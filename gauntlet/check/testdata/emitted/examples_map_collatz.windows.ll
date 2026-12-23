@@ -525,7 +525,7 @@ entry:
   store i64 %v341, ptr %.s263
   br label %.join256
 .else255:
-  %v347 = call i64 @"steps~0eb7304107"(i64 %v216)
+  %v347 = call i64 @"steps~1335fa73ca"(i64 %v216)
   store i64 %v347, ptr %.s263
   br label %.join256
 .join256:
@@ -533,7 +533,7 @@ entry:
   store i64 %v337, ptr %.s265
   br label %.join174
 .else173:
-  %v349 = call i64 @"steps~0eb7304107"(i64 %v216)
+  %v349 = call i64 @"steps~1335fa73ca"(i64 %v216)
   store i64 %v349, ptr %.s265
   br label %.join174
 .join174:
@@ -755,7 +755,7 @@ entry:
   %v511 = icmp eq i64 %v509, 0
   br i1 %v511, label %.then394, label %.else395
 .then394:
-  %v514 = call i64 @"steps~0eb7304107"(i64 %v216)
+  %v514 = call i64 @"steps~1335fa73ca"(i64 %v216)
   %v515 = icmp eq i64 %v226, %v514
   br i1 %v515, label %.then399, label %.else400
 .then399:
@@ -2273,7 +2273,7 @@ entry:
   ret i64 0
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"lang.render~d7a5f9f7bf"(i64 range(i64 -1, 1001) %v0) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"lang.render~39d058f60f"(i64 range(i64 -1, 1001) %v0) #0 {
 entry:
   %.s8 = alloca ptr
   %.s12 = alloca i64
@@ -2408,7 +2408,7 @@ entry:
   ret ptr %v7
 }
 
-define internal range(i64 0, 1001) i64 @"steps~0eb7304107"(i64 range(i64 2, 41) %v0) #0 {
+define internal range(i64 0, 1001) i64 @"steps~1335fa73ca"(i64 range(i64 2, 41) %v0) #0 {
 entry:
   %.s3 = alloca i64
   %.s4 = alloca i64
@@ -3084,7 +3084,7 @@ entry:
 
 define internal i1 @"win/print.print_int#kept"(i64 range(i64 -1, 1001) %v0) #0 {
 entry:
-  %v1 = call ptr @"lang.render~d7a5f9f7bf"(i64 %v0)
+  %v1 = call ptr @"lang.render~39d058f60f"(i64 %v0)
   %v3 = call ptr @"lang.cat~0e36b24bfa"(ptr %v1)
   %v4 = getelementptr i8, ptr %v3, i64 0
   %v5 = load i64, ptr %v4

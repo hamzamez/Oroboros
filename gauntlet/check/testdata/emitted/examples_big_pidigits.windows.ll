@@ -55,7 +55,7 @@ declare { i8, i64 } @llvm.x86.subborrow.64(i8, i64, i64)
 @.str.4 = private unnamed_addr constant { i64, [38 x i8] } { i64 37, [38 x i8] c"not a numeral: a carry past its bound\00" }, align 8
 @.str.5 = private unnamed_addr constant { i64, [43 x i8] } { i64 42, [43 x i8] c"not a numeral: its size is past its digits\00" }, align 8
 
-define internal i64 @"digits~ed6e483862"() #0 {
+define internal i64 @"digits~5d2c3cebb9"() #0 {
 entry:
   %.s4 = alloca i64
   %.s5 = alloca ptr
@@ -1259,7 +1259,7 @@ entry:
 
 define void @gen_main() #0 {
 entry:
-  %v1 = call i64 @"digits~ed6e483862"()
+  %v1 = call i64 @"digits~5d2c3cebb9"()
   ret void
 }
 

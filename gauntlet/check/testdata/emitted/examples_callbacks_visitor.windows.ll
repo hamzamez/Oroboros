@@ -241,7 +241,7 @@ entry:
   %v117 = zext i8 %.b35 to i64
   %v118 = add nuw nsw i64 %v115, %v117
   %v119 = icmp eq i64 %v118, %v104
-  %v120 = call i1 @"yes~14b88d4467"(i64 %v118, i64 %v104)
+  %v120 = call i1 @"yes~9e71c5f117"(i64 %v118, i64 %v104)
   ret i1 %v120
 }
 
@@ -1869,7 +1869,7 @@ entry:
   ret i64 0
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"lang.render~6880a5ab4c"(i64 range(i64 0, 2) %v0) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"lang.render~917444a4a4"(i64 range(i64 0, 2) %v0) #0 {
 entry:
   %.s8 = alloca ptr
   %.s12 = alloca i64
@@ -2085,7 +2085,7 @@ entry:
   br label %.join3
 .join3:
   %v1 = load i64, ptr %.s4
-  %v4 = call ptr @"lang.render~6880a5ab4c"(i64 %v1)
+  %v4 = call ptr @"lang.render~917444a4a4"(i64 %v1)
   %v6 = call ptr @"lang.cat~890ed12ce7"(ptr %v4)
   %v7 = getelementptr i8, ptr %v6, i64 0
   %v8 = load i64, ptr %v7
@@ -2093,7 +2093,7 @@ entry:
   ret i1 %v9
 }
 
-define internal i1 @"yes~14b88d4467"(i64 range(i64 0, 4) %v0, i64 range(i64 0, 4) %v1) #0 {
+define internal i1 @"yes~9e71c5f117"(i64 range(i64 0, 4) %v0, i64 range(i64 0, 4) %v1) #0 {
 entry:
   %.s5 = alloca i64
   %v2 = icmp eq i64 %v0, %v1
@@ -2106,7 +2106,7 @@ entry:
   br label %.join4
 .join4:
   %v3 = load i64, ptr %.s5
-  %v10 = call ptr @"lang.render~6880a5ab4c"(i64 %v3)
+  %v10 = call ptr @"lang.render~917444a4a4"(i64 %v3)
   %v12 = call ptr @"lang.cat~890ed12ce7"(ptr %v10)
   %v13 = getelementptr i8, ptr %v12, i64 0
   %v14 = load i64, ptr %v13

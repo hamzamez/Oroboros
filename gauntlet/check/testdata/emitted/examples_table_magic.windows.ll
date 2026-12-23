@@ -1429,7 +1429,7 @@ entry:
   ret i64 0
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"lang.render~82a4a9272a"(i64 range(i64 8, 10) %v0) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"lang.render~cd08ba18d4"(i64 range(i64 8, 10) %v0) #0 {
 entry:
   %.s8 = alloca ptr
   %.s12 = alloca i64
@@ -1566,7 +1566,7 @@ entry:
 
 define internal i1 @"win/print.print_int#kept"(i64 range(i64 8, 10) %v0) #0 {
 entry:
-  %v1 = call ptr @"lang.render~82a4a9272a"(i64 %v0)
+  %v1 = call ptr @"lang.render~cd08ba18d4"(i64 %v0)
   %v3 = call ptr @"lang.cat~890ed12ce7"(ptr %v1)
   %v4 = getelementptr i8, ptr %v3, i64 0
   %v5 = load i64, ptr %v4

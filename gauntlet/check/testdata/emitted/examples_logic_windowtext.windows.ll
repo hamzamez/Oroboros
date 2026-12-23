@@ -16,7 +16,7 @@ declare void @llvm.trap()
 @.str.1 = private unnamed_addr constant { i64, [7 x i8] } { i64 6, [7 x i8] c"STATIC\00" }, align 8
 @.str.2 = private unnamed_addr constant { i64, [13 x i8] } { i64 12, [13 x i8] c"TinyRetroPad\00" }, align 8
 
-define internal range(i64 0, 65) i64 @"cstrlen~06baf63f6a"(i64 range(i64 1, 2147483648) %v0, ptr nonnull dereferenceable(8) align 8 %v1) #0 {
+define internal range(i64 0, 65) i64 @"cstrlen~1c32ae6e2a"(i64 range(i64 1, 2147483648) %v0, ptr nonnull dereferenceable(8) align 8 %v1) #0 {
 entry:
   %.s3 = alloca i64
   %.s17 = alloca i1
@@ -77,7 +77,7 @@ entry:
   br label %.join5
 .else4:
   %v7 = call i1 @"win/print.print_int#kept"(i64 1)
-  %v8 = call i64 @"show~ffeb0f99bf"(ptr %v0)
+  %v8 = call i64 @"show~0e9ce4f8ed"(ptr %v0)
   br label %.join5
 .join5:
   ret void
@@ -1707,7 +1707,7 @@ entry:
   ret i64 0
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"lang.render~0c241b4400"(i64 range(i64 0, 2147483648) %v0) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"lang.render~8f83b06657"(i64 range(i64 0, 2147483648) %v0) #0 {
 entry:
   %.s8 = alloca ptr
   %.s12 = alloca i64
@@ -1842,7 +1842,7 @@ entry:
   ret ptr %v7
 }
 
-define internal i64 @"show~ffeb0f99bf"(ptr %v0) #0 {
+define internal i64 @"show~0e9ce4f8ed"(ptr %v0) #0 {
 entry:
   %.cell14 = alloca i32
   %v3 = call ptr @"lang.allocate~eed8369f2b"()
@@ -1856,7 +1856,7 @@ entry:
   br i1 %v8, label %.then7, label %.else8
 .then7:
   %v10 = call i1 @"win/print.print_int#kept"(i64 %v5)
-  %v11 = call i64 @"cstrlen~06baf63f6a"(i64 %v5, ptr %v3)
+  %v11 = call i64 @"cstrlen~1c32ae6e2a"(i64 %v5, ptr %v3)
   %v12 = call i1 @"win/print.print_int#kept"(i64 %v11)
   %.c13 = trunc i64 4294967285 to i32
   %v14 = call ptr @GetStdHandle(i32 %.c13)
@@ -1885,7 +1885,7 @@ entry:
 
 define internal i1 @"win/print.print_int#kept"(i64 range(i64 0, 2147483648) %v0) #0 {
 entry:
-  %v1 = call ptr @"lang.render~0c241b4400"(i64 %v0)
+  %v1 = call ptr @"lang.render~8f83b06657"(i64 %v0)
   %v3 = call ptr @"lang.cat~890ed12ce7"(ptr %v1)
   %v4 = getelementptr i8, ptr %v3, i64 0
   %v5 = load i64, ptr %v4

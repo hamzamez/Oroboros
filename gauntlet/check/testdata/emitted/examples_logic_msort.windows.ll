@@ -12,7 +12,7 @@ declare dllimport ptr @HeapAlloc(ptr, i32, i64)
 declare void @llvm.trap()
 @.str.0 = private unnamed_addr constant { i64, [2 x i8] } { i64 1, [2 x i8] c"\0A\00" }, align 8
 
-define internal nonnull dereferenceable(8) align 8 ptr @"by~a738dcb830"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"by~9e915ecfb0"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
 entry:
   %.s4 = alloca i64
   %.s5 = alloca ptr
@@ -251,7 +251,7 @@ entry:
 define void @gen_main() #0 {
 entry:
   %.s4 = alloca i64
-  %v1 = call ptr @"by~a738dcb830"(ptr @orotbld198a4c5d67b3be2_i8)
+  %v1 = call ptr @"by~9e915ecfb0"(ptr @orotbld198a4c5d67b3be2_i8)
   store i64 0, ptr %.s4
   br label %.head2
 .head2:
@@ -264,7 +264,7 @@ entry:
   %.e9 = getelementptr inbounds i8, ptr %.d8, i64 %v3
   %.b10 = load i8, ptr %.e9
   %v8 = zext i8 %.b10 to i64
-  %v9 = call ptr @"lang.render~014d31456d"(i64 %v8)
+  %v9 = call ptr @"lang.render~9b9e8e8001"(i64 %v8)
   %v11 = call ptr @"lang.cat~890ed12ce7"(ptr %v9)
   %v12 = getelementptr i8, ptr %v11, i64 0
   %v13 = load i64, ptr %v12
@@ -1905,7 +1905,7 @@ entry:
   ret i64 0
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"lang.render~014d31456d"(i64 range(i64 0, 10) %v0) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"lang.render~9b9e8e8001"(i64 range(i64 0, 10) %v0) #0 {
 entry:
   %.s8 = alloca ptr
   %.s12 = alloca i64

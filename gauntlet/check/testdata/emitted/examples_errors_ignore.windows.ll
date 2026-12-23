@@ -9,11 +9,11 @@ declare dllimport ptr @CreateFileA(ptr, i32, i32, ptr, i32, i32, ptr)
 
 define i64 @gen_save(ptr nonnull dereferenceable(8) align 8 %v0, ptr nonnull dereferenceable(8) align 8 %v1) #0 {
 entry:
-  %v2 = call i64 @"os.WriteFile~f7c8b2dee4"(ptr %v0, ptr %v1)
+  %v2 = call i64 @"os.WriteFile~cf6c1419ad"(ptr %v0, ptr %v1)
   ret i64 0
 }
 
-define internal i1 @"lang.no_nul~97913723f2"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
+define internal i1 @"lang.no_nul~2f9307d3ac"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
 entry:
   %.s4 = alloca i64
   %.s8 = alloca i1
@@ -47,10 +47,10 @@ entry:
   ret i1 %v3
 }
 
-define internal i64 @"os.WriteFile~f7c8b2dee4"(ptr nonnull dereferenceable(8) align 8 %v0, ptr nonnull dereferenceable(8) align 8 %v1) #0 {
+define internal i64 @"os.WriteFile~cf6c1419ad"(ptr nonnull dereferenceable(8) align 8 %v0, ptr nonnull dereferenceable(8) align 8 %v1) #0 {
 entry:
   %.s6 = alloca i64
-  %v2 = call i64 @"os/host.writefile~35cd949762"(ptr %v0, ptr %v1)
+  %v2 = call i64 @"os/host.writefile~432b5c222e"(ptr %v0, ptr %v1)
   %v4 = icmp eq i64 %v2, 0
   br i1 %v4, label %.then3, label %.else4
 .then3:
@@ -135,7 +135,7 @@ entry:
   ret i64 %v0
 }
 
-define internal range(i64 0, 4294967296) i64 @"os/host.writeall~02e7f5e7f9"(ptr nonnull dereferenceable(8) align 8 %v0, ptr %v1) #0 {
+define internal range(i64 0, 4294967296) i64 @"os/host.writeall~18a067af2f"(ptr nonnull dereferenceable(8) align 8 %v0, ptr %v1) #0 {
 entry:
   %.s3 = alloca i64
   %.s4 = alloca i64
@@ -239,13 +239,13 @@ entry:
   ret i64 %v5
 }
 
-define internal range(i64 0, 4294967296) i64 @"os/host.writefile~35cd949762"(ptr nonnull dereferenceable(8) align 8 %v0, ptr nonnull dereferenceable(8) align 8 %v1) #0 {
+define internal range(i64 0, 4294967296) i64 @"os/host.writefile~432b5c222e"(ptr nonnull dereferenceable(8) align 8 %v0, ptr nonnull dereferenceable(8) align 8 %v1) #0 {
 entry:
   %.s12 = alloca i64
   %.s25 = alloca i64
   %.s26 = alloca i64
   %.s27 = alloca i64
-  %v2 = call i1 @"lang.no_nul~97913723f2"(ptr %v0)
+  %v2 = call i1 @"lang.no_nul~2f9307d3ac"(ptr %v0)
   br i1 %v2, label %.then2, label %.else3
 .then2:
   %.agg5 = call { ptr, i1 } @"windows/fileapi.CreateFileA~e4cce30f69"(ptr %v0)
@@ -259,7 +259,7 @@ entry:
   store i64 %v8, ptr %.s12
   br label %.join9
 .else8:
-  %v9 = call i64 @"os/host.writeall~02e7f5e7f9"(ptr %v1, ptr %v4)
+  %v9 = call i64 @"os/host.writeall~18a067af2f"(ptr %v1, ptr %v4)
   %.c14 = call i32 @CloseHandle(ptr %v4)
   %v10 = sext i32 %.c14 to i64
   %v12 = icmp eq i64 %v9, 0

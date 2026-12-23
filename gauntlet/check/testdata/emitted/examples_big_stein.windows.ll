@@ -58,7 +58,7 @@ declare { i8, i64 } @llvm.x86.subborrow.64(i8, i64, i64)
 @.str.3 = private unnamed_addr constant { i64, [55 x i8] } { i64 54, [55 x i8] c"not a numeral: a numeral's table holds its signed size\00" }, align 8
 @.str.4 = private unnamed_addr constant { i64, [43 x i8] } { i64 42, [43 x i8] c"not a numeral: its size is past its digits\00" }, align 8
 
-define internal nonnull dereferenceable(8) align 8 ptr @"fib~e58d09e48e"(i64 range(i64 1, 1001) %v0) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"fib~b208b91736"(i64 range(i64 1, 1001) %v0) #0 {
 entry:
   %.s4 = alloca i64
   %.s5 = alloca ptr
@@ -386,7 +386,7 @@ entry:
   ret ptr %v186
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"gcd~13b972170c"(ptr nonnull dereferenceable(8) align 8 %v0, ptr nonnull dereferenceable(8) align 8 %v1) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"gcd~1de8e59641"(ptr nonnull dereferenceable(8) align 8 %v0, ptr nonnull dereferenceable(8) align 8 %v1) #0 {
 entry:
   %.s6 = alloca i64
   %.s14 = alloca i64
@@ -1971,9 +1971,9 @@ entry:
 
 define nonnull dereferenceable(8) align 8 ptr @gen_run(i64 range(i64 1, 1001) %v0, i64 range(i64 1, 1001) %v1) #0 {
 entry:
-  %v2 = call ptr @"fib~e58d09e48e"(i64 %v0)
-  %v3 = call ptr @"fib~e58d09e48e"(i64 %v1)
-  %v4 = call ptr @"gcd~13b972170c"(ptr %v2, ptr %v3)
+  %v2 = call ptr @"fib~b208b91736"(i64 %v0)
+  %v3 = call ptr @"fib~b208b91736"(i64 %v1)
+  %v4 = call ptr @"gcd~1de8e59641"(ptr %v2, ptr %v3)
   ret ptr %v4
 }
 

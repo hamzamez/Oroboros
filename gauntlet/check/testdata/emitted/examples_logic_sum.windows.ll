@@ -13,7 +13,7 @@ declare void @llvm.trap()
 
 define i64 @gen_main() #0 {
 entry:
-  %v3 = call ptr @"lang.render~e8580e33e4"()
+  %v3 = call ptr @"lang.render~b5f4c6a5eb"()
   %v5 = call ptr @"lang.cat~890ed12ce7"(ptr %v3)
   %v6 = getelementptr i8, ptr %v5, i64 0
   %v7 = load i64, ptr %v6
@@ -25,7 +25,7 @@ define range(i64 0, 100001) i64 @gen_mark(ptr nonnull dereferenceable(8) align 8
 entry:
   %v1 = load i64, ptr %v0
   %v3 = icmp samesign sle i64 %v1, 1000
-  %v4 = call i64 @"total~b14d9347f8"(ptr %v0)
+  %v4 = call i64 @"total~9891d2b459"(ptr %v0)
   ret i64 %v4
 }
 
@@ -1434,7 +1434,7 @@ entry:
   ret i64 0
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"lang.render~e8580e33e4"() #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"lang.render~b5f4c6a5eb"() #0 {
 entry:
   %.s8 = alloca ptr
   %.s12 = alloca i64
@@ -1569,7 +1569,7 @@ entry:
   ret ptr %v7
 }
 
-define internal range(i64 0, 100001) i64 @"total~b14d9347f8"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
+define internal range(i64 0, 100001) i64 @"total~9891d2b459"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
 entry:
   %.s3 = alloca i64
   %.s4 = alloca i64

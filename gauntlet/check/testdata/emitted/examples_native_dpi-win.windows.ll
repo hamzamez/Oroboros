@@ -48,12 +48,12 @@ entry:
   %v19 = getelementptr i8, ptr null, i64 0
   %.c18 = call i32 @ReleaseDC(ptr %v19, ptr %v1)
   %v20 = sext i32 %.c18 to i64
-  %v21 = call ptr @"lang.render~619df4424f"(i64 %v18)
+  %v21 = call ptr @"lang.render~e5c1cfa817"(i64 %v18)
   %v23 = call ptr @"lang.cat~a795e4de41"(ptr %v21)
-  %v24 = call ptr @"lang.render~619df4424f"(i64 %v14)
+  %v24 = call ptr @"lang.render~e5c1cfa817"(i64 %v14)
   %v25 = call ptr @"lang.cat~389e34812d"(ptr %v23, ptr %v24)
   %v27 = call ptr @"lang.cat~e071558eb9"(ptr %v25)
-  %v28 = call ptr @"lang.render~619df4424f"(i64 %v16)
+  %v28 = call ptr @"lang.render~e5c1cfa817"(i64 %v16)
   %v29 = call ptr @"lang.cat~389e34812d"(ptr %v27, ptr %v28)
   %v30 = getelementptr i8, ptr %v29, i64 0
   %v31 = load i64, ptr %v30
@@ -1304,7 +1304,7 @@ entry:
   ret i64 0
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"lang.render~619df4424f"(i64 range(i64 -2147483648, 2147483648) %v0) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"lang.render~e5c1cfa817"(i64 range(i64 -2147483648, 2147483648) %v0) #0 {
 entry:
   %.s8 = alloca ptr
   %.s12 = alloca i64

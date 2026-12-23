@@ -782,7 +782,7 @@ entry:
   ret { i64, i64 } %.r395
 }
 
-define internal { i64, i64 } @"by_search~5f7f170f83"(ptr nonnull dereferenceable(8) align 8 %v0, i64 range(i64 3, 18) %v1) #0 {
+define internal { i64, i64 } @"by_search~d807e21d09"(ptr nonnull dereferenceable(8) align 8 %v0, i64 range(i64 3, 18) %v1) #0 {
 entry:
   %.s3 = alloca i64
   %.s14 = alloca i1
@@ -940,7 +940,7 @@ entry:
   %.agg12 = call { i64, i64 } @"by_map#kept"(ptr @orotbl6438c6476a663ead_i8, i64 %v9)
   %v15 = extractvalue { i64, i64 } %.agg12, 0
   %v16 = extractvalue { i64, i64 } %.agg12, 1
-  %.agg14 = call { i64, i64 } @"by_search~5f7f170f83"(ptr @orotbl6438c6476a663ead_i8, i64 %v9)
+  %.agg14 = call { i64, i64 } @"by_search~d807e21d09"(ptr @orotbl6438c6476a663ead_i8, i64 %v9)
   %v18 = extractvalue { i64, i64 } %.agg14, 0
   %v19 = extractvalue { i64, i64 } %.agg14, 1
   %v21 = add nuw nsw i64 %v9, 1
@@ -2095,7 +2095,7 @@ entry:
   ret i64 0
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"lang.render~aed0efa484"(i64 range(i64 -1, 16) %v0) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"lang.render~589488db3a"(i64 range(i64 -1, 16) %v0) #0 {
 entry:
   %.s8 = alloca ptr
   %.s12 = alloca i64
@@ -2843,7 +2843,7 @@ entry:
 
 define internal i1 @"win/print.print_int#kept"(i64 range(i64 -1, 16) %v0) #0 {
 entry:
-  %v1 = call ptr @"lang.render~aed0efa484"(i64 %v0)
+  %v1 = call ptr @"lang.render~589488db3a"(i64 %v0)
   %v3 = call ptr @"lang.cat~890ed12ce7"(ptr %v1)
   %v4 = getelementptr i8, ptr %v3, i64 0
   %v5 = load i64, ptr %v4

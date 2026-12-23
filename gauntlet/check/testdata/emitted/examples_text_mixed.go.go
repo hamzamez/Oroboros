@@ -16,160 +16,174 @@ func GenMain() int {
 	v0 := (unicode.Scripts)
 	v1 := (slices.Sorted(maps.Keys(v0)))
 	v2 := len(v1)
-	v3 := len(v1)
-	v4 := (os.Stdin)
-	v5 := (bufio.NewReader(v4))
-	v6 := (os.Stdout)
-	v7 := (bufio.NewWriter(v6))
-	var v14 int = 1
-	var v15 bool = false
-	var v13 int
-	for ; ; v14 = (v14 + 1) {
-		if (v14 >= 1099511627776) {
-			v19 := (os.Stderr)
-			fmt.Fprintln(v19, "mixed:", "a text of 2^40 lines")
-			v13 = 2
-			break
-		}
-		v25, v26 := v5.ReadString(uint8(10))
-		v27 := (v26 == nil)
-		var v28 error
-		if v27 {
-			v28 = nil
+	var n3 int = v2
+	v3 := make([]*unicode.RangeTable, n3)
+	for v4 := 0; v4 < n3; v4++ {
+		var e3 *unicode.RangeTable
+		v6, v7 := v0[v1[v4]]
+		var v8 *unicode.RangeTable
+		if v7 {
+			v8 = v6
 		} else {
-			v28 = v26
+			v11 := (unicode.Common)
+			v8 = v11
 		}
-		v32 := func(v33h int32) bool {
-			v33 := int(v33h)
-			return (!((unicode.IsLetter(int32(v33))) || ((unicode.IsMark(int32(v33))) || (unicode.IsDigit(int32(v33))))))
-		}
-		v44 := (strings.FieldsFunc(v25, v32))
-		var v48 int = 0
-		var v49 bool = false
-		for ; ; v48 = (v48 + 1) {
-			if (v48 >= len(v44)) {
-				break
+		e3 = v8
+		v3[v4] = e3
+	}
+	v12 := len(v1)
+	var n13 int = v12
+	v13 := make([]int, n13)
+	for v14 := 0; v14 < n13; v14++ {
+		var e13 int
+		v15 := v1[v14]
+		var v22 int
+		if ((v15 == "Common") || (v15 == "Inherited")) {
+			v22 = -1
+		} else {
+			var v38 string
+			if ((v15 == "Hiragana") || ((v15 == "Katakana") || ((v15 == "Hangul") || (v15 == "Bopomofo")))) {
+				v38 = "Han"
+			} else {
+				v38 = v15
 			}
-			v56 := v44[v48]
-			if (int(utf8.RuneCountInString(v56)) == len(([]byte(v56)))) {
-				continue
-			}
-			v67 := ([]byte(v56))
-			v68 := len(v1)
-			v69 := make([]bool, v68)
-			v76 := uint64(0)
-			var v77 string = ""
-			var v78 int = 0
-			v79 := v69
-			for {
-				if (((v76 >= uint64(len(v67)))) || (v78 >= 1099511627776)) {
+			var v42 int = 0
+			var v41 int
+			for ; ; v42 = (v42 + 1) {
+				v43 := len(v1)
+				if ((v42 >= v43) || (v42 >= 1099511627776)) {
+					v41 = -1
 					break
 				}
-				v97h, v98h := utf8.DecodeRune(v67[int(v76):len(v67)])
-				v97 := int(v97h)
-				v98 := int(v98h)
-				var v101 int = 0
-				var v100 int
-				for ; ; v101 = (v101 + 1) {
-					if ((v101 >= v2) || (v101 >= v3)) {
-						v100 = -1
-						break
-					}
-					v116, v117 := v0[v1[v101]]
-					var v118 *unicode.RangeTable
-					if v117 {
-						v118 = v116
-					} else {
-						v121 := (unicode.Common)
-						v118 = v121
-					}
-					if (unicode.Is(v118, int32(v97))) {
-						v123 := v1[v101]
-						var v130 int
-						if ((v123 == "Common") || (v123 == "Inherited")) {
-							v130 = -1
-						} else {
-							var v146 string
-							if ((v123 == "Hiragana") || ((v123 == "Katakana") || ((v123 == "Hangul") || (v123 == "Bopomofo")))) {
-								v146 = "Han"
-							} else {
-								v146 = v123
-							}
-							var v150 int = 0
-							var v149 int
-							for ; ; v150 = (v150 + 1) {
-								v151 := len(v1)
-								if ((v150 >= v151) || (v150 >= 1099511627776)) {
-									v149 = -1
-									break
-								}
-								if (v1[v150] == v146) {
-									v149 = v150
-									break
-								}
-								continue
-							}
-							v130 = v149
-						}
-						v100 = v130
-						break
-					}
-					continue
+				if (v1[v42] == v38) {
+					v41 = v42
+					break
 				}
-				if ((v100 < 0) || ((v100 >= len(v1)) || ((v100 >= len(v79)) || v79[v100]))) {
-					v76 = ((v76 + uint64(v98)))
-					continue
-				}
-				v79[v100] = true
-				var v208 string
-				if (v78 == 0) {
-					v208 = v1[v100]
-				} else {
-					v208 = (fmt.Sprintf("%s, %s", v77, v1[v100]))
-				}
-				v76, v77, v78 = ((v76 + uint64(v98))), v208, (v78 + 1)
 				continue
 			}
-			if (v78 > 1) {
-				fmt.Fprintf(v7, "%d\t%s\t%s\n", v14, v56, v77)
-				v49 = true
-				continue
-			}
-			continue
+			v22 = v41
 		}
-		if v27 {
-			v15 = (v15 || v49)
-			continue
+		e13 = v22
+		v13[v14] = e13
+	}
+	v66 := (os.Stdin)
+	v67 := (bufio.NewReader(v66))
+	v68 := (os.Stdout)
+	v69 := (bufio.NewWriter(v68))
+	var v76 int = 1
+	var v77 bool = false
+	var v75 int
+	for ; ; v76 = (v76 + 1) {
+		if (v76 >= 1099511627776) {
+			v81 := (os.Stderr)
+			fmt.Fprintln(v81, "mixed:", "a text of 2^40 lines")
+			v75 = 2
+			break
 		}
-		v235 := (io.EOF)
-		var v237 int
-		if (v28 == v235) {
-			var v242 int
-			if (v15 || v49) {
-				v242 = 1
-			} else {
-				v242 = 0
-			}
-			v237 = v242
+		v87, v88 := v67.ReadString(uint8(10))
+		v89 := (v88 == nil)
+		var v90 error
+		if v89 {
+			v90 = nil
 		} else {
-			v247 := (os.Stderr)
-			fmt.Fprintln(v247, "mixed:", v28)
-			v237 = 2
+			v90 = v88
 		}
-		v13 = v237
+		v94 := func(v95h int32) bool {
+			v95 := int(v95h)
+			return (!((unicode.IsLetter(int32(v95))) || ((unicode.IsMark(int32(v95))) || (unicode.IsDigit(int32(v95))))))
+		}
+		v106 := (strings.FieldsFunc(v87, v94))
+		var v110 int = 0
+		var v111 bool = false
+		for ; ; v110 = (v110 + 1) {
+			if (v110 >= len(v106)) {
+				break
+			}
+			v118 := v106[v110]
+			if (int(utf8.RuneCountInString(v118)) == len(([]byte(v118)))) {
+				continue
+			}
+			v129 := ([]byte(v118))
+			v130 := len(v1)
+			v131 := make([]bool, v130)
+			v138 := uint64(0)
+			var v139 string = ""
+			var v140 int = 0
+			v141 := v131
+			for {
+				if (((v138 >= uint64(len(v129)))) || (v140 >= 1099511627776)) {
+					break
+				}
+				v159h, v160h := utf8.DecodeRune(v129[int(v138):len(v129)])
+				v159 := int(v159h)
+				v160 := int(v160h)
+				var v163 int = 0
+				var v162 int
+				for ; ; v163 = (v163 + 1) {
+					if ((v163 >= len(v3)) || (v163 >= len(v13))) {
+						v162 = -1
+						break
+					}
+					if (unicode.Is(v3[v163], int32(v159))) {
+						v162 = v13[v163]
+						break
+					}
+					continue
+				}
+				if ((v162 < 0) || ((v162 >= len(v1)) || ((v162 >= len(v141)) || v141[v162]))) {
+					v138 = ((v138 + uint64(v160)))
+					continue
+				}
+				v141[v162] = true
+				var v214 string
+				if (v140 == 0) {
+					v214 = v1[v162]
+				} else {
+					v214 = (fmt.Sprintf("%s, %s", v139, v1[v162]))
+				}
+				v138, v139, v140 = ((v138 + uint64(v160))), v214, (v140 + 1)
+				continue
+			}
+			if (v140 > 1) {
+				fmt.Fprintf(v69, "%d\t%s\t%s\n", v76, v118, v139)
+				v111 = true
+				continue
+			}
+			continue
+		}
+		if v89 {
+			v77 = (v77 || v111)
+			continue
+		}
+		v241 := (io.EOF)
+		var v243 int
+		if (v90 == v241) {
+			var v248 int
+			if (v77 || v111) {
+				v248 = 1
+			} else {
+				v248 = 0
+			}
+			v243 = v248
+		} else {
+			v253 := (os.Stderr)
+			fmt.Fprintln(v253, "mixed:", v90)
+			v243 = 2
+		}
+		v75 = v243
 		break
 	}
-	v253 := (v7.Flush())
-	v254 := (v253 == nil)
-	var v255 int
-	if v254 {
-		v255 = v13
+	v259 := (v69.Flush())
+	v260 := (v259 == nil)
+	var v261 int
+	if v260 {
+		v261 = v75
 	} else {
-		v260 := (os.Stderr)
-		fmt.Fprintln(v260, "mixed:", v253)
-		v255 = 2
+		v266 := (os.Stderr)
+		fmt.Fprintln(v266, "mixed:", v259)
+		v261 = 2
 	}
-	os.Exit(v255)
-	return v255
+	os.Exit(v261)
+	return v261
 }
 

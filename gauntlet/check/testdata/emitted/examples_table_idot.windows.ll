@@ -11,7 +11,7 @@ declare dllimport ptr @GetStdHandle(i32)
 declare dllimport ptr @HeapAlloc(ptr, i32, i64)
 declare void @llvm.trap()
 
-define internal range(i64 0, 281466386841601) i64 @"dot~8c81c2d35d"(ptr nonnull dereferenceable(8) align 8 %v0, ptr nonnull dereferenceable(8) align 8 %v1) #0 {
+define internal range(i64 0, 281466386841601) i64 @"dot~f4c4d9b420"(ptr nonnull dereferenceable(8) align 8 %v0, ptr nonnull dereferenceable(8) align 8 %v1) #0 {
 entry:
   %.s3 = alloca i64
   %.s4 = alloca i64
@@ -109,7 +109,7 @@ entry:
   br label %.exit28
 .else33:
   %v28 = add nuw nsw i64 %v21, 1
-  %v29 = call i64 @"dot~8c81c2d35d"(ptr %v2, ptr %v11)
+  %v29 = call i64 @"dot~f4c4d9b420"(ptr %v2, ptr %v11)
   %v30 = add nuw nsw i64 %v22, %v29
   %v31 = add nuw nsw i64 %v30, %v21
   %v33 = srem i64 %v31, 1000000007
@@ -124,7 +124,7 @@ entry:
   %v38 = getelementptr i8, ptr %v11, i64 0
   %v39 = load i64, ptr %v11
   %v41 = call i64 @"lang.release~8847577df6"(i64 %v39, ptr %v38, i64 2)
-  %v42 = call ptr @"lang.render~77ba101ad3"(i64 %v20)
+  %v42 = call ptr @"lang.render~219909cca0"(i64 %v20)
   %v43 = getelementptr i8, ptr %v42, i64 0
   %v44 = load i64, ptr %v43
   %v45 = call i64 @"win/print.write~3039689f36"(ptr %v43)
@@ -1469,7 +1469,7 @@ entry:
   ret i64 0
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"lang.render~77ba101ad3"(i64 range(i64 0, 1000000007) %v0) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"lang.render~219909cca0"(i64 range(i64 0, 1000000007) %v0) #0 {
 entry:
   %.s8 = alloca ptr
   %.s12 = alloca i64

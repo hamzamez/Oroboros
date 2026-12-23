@@ -183,8 +183,8 @@ func (c *checker) ir() result {
 // mostOwed is how many ranges the corpus's texts say that no statement of them gives (ir/judge). It only falls, as the text comes to say the reason (carried-research step 6),
 // and a program joining the corpus brings its own: examples/json/peg.oro (grammar.oro then) 7 of 9 a loop-carried count's lower bound on each target (jsongrammar-2026-12-17);
 // examples/codec/base32law.oro 263 on the browser, as base64law.oro brings 52 there, and lib/base32 9 (storechain-2026-12-21); totp and sig 7
-// (totp-2026-12-21).
-const mostOwed = 1726
+// (totp-2026-12-21); weblog and request 126 on Go, a day's instants a host gives and a status under two guards, where the rest lost 37 (strorder-2026-12-23).
+const mostOwed = 1815
 
 func countEmittedN(outs []outcome) int {
 	n := 0

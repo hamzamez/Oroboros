@@ -6,7 +6,7 @@ Nothing here is built or measured except where a result is named. hamza, 2026-12
 ## 1. Agreed, 2026-12-23
 
 1. **Sending is a function**, `send(c, m)`; `!` is the language's *not*.
-2. **A restart keeps the messages that wait**, and loses the one whose handling crashed. The address stays the process's, so who sends need not know. Erlang loses them all.
+2. **A death loses its state, and may lose the messages that waited**; the address stays the process's. Inside one program nothing else loses a message ([ADR 0270](decisions/0270-the-world-is-processes-and-a-death-loses-what-it-held.md), which decides §12 and §13; where §2, §4, §9 and §10 differ, it holds).
 3. **A process says the set of messages it takes**, and a message outside it is refused while compiling.
 
 ## 2. What is said, with one new word
@@ -165,3 +165,91 @@ Nearly, and not as §2 has it. In principle nothing is lost beside Erlang or Go:
 
 [Discord](https://discord.com/blog/how-discord-scaled-elixir-to-5-000-000-concurrent-users), [many senders](https://www.erlang.org/blog/parallel-signal-sending-optimization/), [Efficiency Guide](https://www.erlang.org/doc/system/eff_guide_processes), [Hebert](https://ferd.ca/handling-overload.html), [Special Delivery](https://arxiv.org/abs/2306.12935), [Mixing Metaphors](https://arxiv.org/abs/1611.06276),
 [Go's bugs](https://songlh.github.io/paper/go-study.pdf), [Pony on backpressure](https://tutorial.ponylang.io/runtime-basics/backpressure). Palamidessi, *Comparing the expressive power of the synchronous and asynchronous π-calculi* (2003), and Reynolds's *Definitional interpreters* (1972) from memory.
+
+## 12. Held to the rule that settled the integers
+
+*2026-12-23, after hamza: "a clear model, that can reasoned about and lowers to the fastest implementation possible on any target", the target's layer giving the target whole and the language's own saying nothing of the machine. A proposal; where it differs from §2, §9 and §10 it is meant to replace them.*
+
+An integer is an element of ℤ; how it is held is chosen by what is proven, and changes no answer (ADR 0026, 0079). Put so:
+
+**The meaning.** A *world* is a set of processes, each a state and a step δ : S × I → S × O\*, and the messages under way, each to one process, in order between any two. One thing happens at a time: some process takes the first message it can take, changes its own state, and sends. A program's meaning is the set of its runs, fair ones: a message is taken in the end if its process goes on
+taking. (Agha's configurations, 1986; the chemical machine of Berry and Boudol, 1992.) **The law**: a target's run is one of them. Where there is one run up to the order of steps that commute, the answer is one, and `oro check` says so.
+
+**What a proof is.** A process alone is a loop: a set that holds of its state at the start and after each message, proven as a loop's invariant is today, with what a message's set says assumed where it is taken and owed where it is sent. No proof mentions an order of threads.
+
+**What leaves the surface**, being the machine's and no part of that:
+
+| was proposed | is instead |
+|---|---|
+| a size, `start(100, c)` | **a representation.** A sender held back by a full inbox does what a slower sender does, so every run with bounded inboxes is a run without. What a bound can add is a stop the meaning has not: the one held back waits for one process, so the chain is walked, and where it ends at itself, or at a process none of whose messages can be taken, the inbox grows (Parks, 1995, for Kahn's networks). A bound that is proven, one question for each asker, is an array; else `oro check` says it may grow |
+| `offer`, told no | **a message.** Who is busy answers `'busy`: the count of work accepted is a process's state, and the refusal its decision |
+| `after d` | **a message**, of a clock, which is a process outside the program: `clock.wake(5s, via(me, 'late))` |
+| a table moved, copied or counted | **a representation.** A message is a value. A table changed after it is sent is changed in a copy, as one put in a `var` is ([valuestore](../gauntlet/results/valuestore-2026-12-23.md)); where nobody reads the old one there is none |
+| a question withdrawn | a message, `'forget(id)`, where a program wants it |
+| `attempt` | **a message**: a process's death is told to the one who started it, `start(f, via(me, 'died))`; started with no such address it takes its starter with it |
+
+What is left: **`start`, `send`, `receive`**, an address, `via`, a reply used once. A supervisor is a process as any other, written in the language, and the clock, the disk and the network are processes outside it.
+
+**What this does not hide**, since it is no detail:
+1. *There is more than one run.* `a + b` has one answer and two clients of one server have two. The language's promise is the set, and a program with one answer is told so.
+2. *Deadlock* is the model's: two processes each waiting for the other's reply. Reported, by the graph of who asks whom.
+3. *A process that dies inside a call of the system*, and *time*, are the world's.
+
+**Parallelism is no part of it.** Summing a table on eight processors has one answer and no process: `array { f(k) : k ∈ 0..n-1 }` of a pure f may be computed in any order, so how many processors is a representation. Written as processes it is slower and says less.
+
+**The host's layer.** Go's own is not whole today: `sync` is declared, and `go f()`, a channel and `select` are not. They are Go's, with Go's meaning and no claim of another target, and the logic reasons of them as it does of `http.HandleFunc`: `go f()` applies once, elsewhere, a function that captures only what is shared; a send on a channel gives up what it sends. A `var` lent to a handler
+(`hits`) is of this layer too. A process of the language's never needs them, and its lowering on Go may use them.
+
+**What would prove this wrong**: an inbox whose growth cannot be told from a program's need, so that `may grow` is said of every server; a `'busy` answered too late because the one who answers is the one overrun, when the refusal has to be the queue's; a program slower for a scheduler of ours than for goroutines.
+
+## 13. Messages that may not arrive, and what is bought and paid
+
+*2026-12-23, after hamza: parts crash and the others go on, a message is not guaranteed to arrive, as in the world; and what does it cost, and what is the best that can be had. A proposal.*
+
+**The rule.** *A process may die at any step, for a reason the program did not write, and what it held is lost with it: its state and the messages that waited.* A message is lost in no other way. Armstrong's thesis promises less, that any may be lost; but then a pipeline that sums a file has no answer to be proven, and inside one program nothing loses a message but a death. Across machines his is the rule.
+
+**It answers §12's overload.** A process that has outgrown its share of the memory dies by that rule, as by any other fault. Its supervisor starts it again, empty, and who waited is told. So no size is in the meaning and `'busy` is not needed for safety: it is a courtesy. §12's second line of doubt goes. Two things follow:
+1. **The share is what contains the fault.** With no limit for each process the memory of all is what runs out, and every process dies: it is what happened to Discord, on Erlang. The limit is the machine's, set where the program is run, and no word of the program. On Go it can count the messages that wait and not all that a process allocates, and running out of memory there ends the program whatever is caught.
+2. **"A restart keeps the messages that wait" (§1 item 2) cannot be a promise.** Kept after an overload, they overload it again; §7 named this as what would prove it wrong. The rule allows keeping them and does not require it: kept where one message caused the crash, dropped where their number did.
+
+**What is proven still holds.** A safety claim is of every run, and a run in which a process died is one, so the claim holds at every start and after every message. What a death takes away is that an answer comes. `call` therefore dies with the process it asked, unless the program asks to be told; inside one program a death is known, so there is no guessing by a clock. **One thing is the program's**: a request sent again may be
+done twice, if the first was done and only its answer lost. An identity in the message, or a request that may be repeated, as in the world.
+
+**Bought**: a failure stays where it is; each process is proven alone; no races on memory; a run that can be replayed.
+
+**Paid**, against a loop or a lock written by hand:
+
+| | cost | known? |
+|---|---|---|
+| a message between processes of one thread | 2 to 13 ns, a write and a push | measured, steps that do nothing (conc-ring) |
+| a question to a process that only answers | a lock, 14 ns on Go; on one thread a call | measured; the call is derived |
+| an idle process | 76 to 152 bytes | measured |
+| a message to another processor | the cache line's journey | **not measured** |
+| catching a crash | once for each turn of the scheduler, not each message | not measured |
+| the state at a crash | nothing: it is dropped, so there is nothing to undo | derived |
+| counting a process's memory | an addition at each allocation or message | not measured |
+| a long step on a scheduler of ours | the others wait, or a count at each back edge | not measured (M6) |
+
+**The best there is.** Between two processes, each the other's only partner, whose rates are known, the order of steps cannot be seen (Kahn 1974; Lee and Messerschmitt 1987), so the two may be one loop and the message a variable: nothing at all. So the bound is the loop, the lock or the event loop that a good programmer writes, and each has a theorem that takes a process there. What no compiler takes away is that one process is one at a time: a hot one is split
+by the program, by key.
+
+**To measure first**, on a quiet machine, by hand, before any pass: a message between two threads, alone and sent in batches; the crash's catch; a count at the back edge; and a server whose every step does real work, against the same in Go with goroutines and in Erlang.
+
+## 14. Beside Tokio
+
+*2026-12-23, at hamza's asking; Tokio's [tutorial](https://tokio.rs/tokio/tutorial/spawning), [task module](https://docs.rs/tokio/latest/tokio/task/index.html), and its accounts of [the scheduler](https://tokio.rs/blog/2019-10-scheduler) and [the budget](https://tokio.rs/blog/2020-04-preemption). Measured: [conc-tokio](../gauntlet/results/conc-tokio-2026-12-23.md).*
+
+**The same machine beneath**: Rust's compiler makes an `async` function a state machine, whose states are its waits, and a scheduler runs them. That is §6's second row, and Tokio is the proof that it carries real servers. **A different thing above**: Tokio is a library to run tasks, and the model is the programmer's.
+
+| | Tokio | here |
+|---|---|---|
+| where a process stops | written, `.await`, and each caller `async` | found |
+| a long step | holds back its thread: a budget of 128 operations is counted at Tokio's own operations alone, since it cannot put a count in a loop | can, the compiler being ours (M6) |
+| a panic | an `Err` to who holds the task's handle, if anyone looks; supervision is another library's | a death, told; a supervisor in the language's library |
+| what tasks share | anything `Send + 'static`, a lock among them | nothing but what cannot change |
+| a full queue | the programmer's: bounded, its size chosen, or not | the compiler's, and a share |
+| a call that blocks | the programmer must know, and write `spawn_blocking` | a declaration says it, owed (§6) |
+| a task stopped from outside | dropped at any `.await` | not offered |
+| many threads | work stealing, years of tuning | **not built, not measured** |
+
+**What to take**: the fixed queue for each thread and stealing by halves; the slot for the task just woken, which is a message's receiver; few threads searching at once. They are the scheduler's and none is the program's. **On Rust as a target**: not one; if it were, Tokio would be its host layer.

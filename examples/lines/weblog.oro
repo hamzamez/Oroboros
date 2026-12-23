@@ -11,7 +11,7 @@
 //
 // WHAT IT IS. A line is a request or it is not one, line → 1 + Request, and what is not one is counted and not hidden. The options are predicates, and what is kept is their conjunction's part of
 // the log, so their order is none. A report is then a fold into finite maps K ⇀ (ℕ³, +), one for each of what a request is seen by: a homomorphism from words of requests into a commutative
-// monoid, so the order of lines and of files changes nothing, and a log cut in two gives the sum. A sum of the bytes stops at 2^62 - 1, a monoid still.
+// monoid, so the order of lines and of files changes nothing, and a log cut in two gives the sum. A sum of the bytes stops at 2^50 - 1, a petabyte, a monoid still.
 //
 // A PATH IS WHAT IS BEFORE ITS QUESTION MARK, its %XX read, so /a%20b and /a b are one. An address is a value and not its text: ::ffff:10.0.0.1 is 10.0.0.1.
 //
@@ -47,7 +47,7 @@ use order
 use result
 use sort
 
-top = 2^62 - 1
+top = 2^50 - 1
 most = 2^20      // different paths, or addresses, or hours
 line_most = 2^20 // bytes of one line
 

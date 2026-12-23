@@ -295,7 +295,7 @@ Each is named in its result document. Brought from CLAUDE.md as it stood on 2026
 - chapters (item 6): a guard chain's dead arm, ADR 0162 item 4 for guards (Dᵢ = Gᵢ ∧ ¬G₁ ∧ … empty,
   the Omega test's validity);
   ADR 0067's hexadecimal premise gone since ADR 0082;
-- order (ADR 0187): `order/lex`'s laws, a lemma owed until stage 5, and freq's sort law after it; the
+- order (ADR 0187): its laws hold of strings ([strorder](../../gauntlet/results/strorder-2026-12-23.md)); freq's sort may owe its law now, and does not yet; the
   JVM's string cell on ASCII (140 ns where the language's form is 39);
 - eq (ADR 0186): an option read
   inside its map buffer's own scope is no product an eliminator takes apart (`case` too, HEAD's); the

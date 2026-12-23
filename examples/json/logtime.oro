@@ -1,0 +1,73 @@
+// logtime LAYOUT: a log of JSON values, one after another on standard input, written a value a line with each time in it in LAYOUT, Go's way of writing a layout:
+//
+//     logtime "15:04:05" < app.jsonl          {"level":"INFO","took":1500000,"time":"2026-12-23T10:00:00.5Z"}  ↦  {"level":"INFO","time":"10:00:00","took":1500000}
+//
+// WHAT IT IS. JSON has no times and no integers, only texts and numbers, so what a leaf of the tree is, is for a program to say, and json/v2 lets it at two places. A DECODER for
+// Go's `any`, which every place inside a value is, reads a leaf: a string that is a time by RFC 3339 is that time, and a number the text it is written with, since a float64 would
+// round one past 2^53, a log's identifiers among them; it says ErrUnsupported of anything else, and the package reads that itself, asking of each leaf within. An ENCODER for
+// time.Time writes one in the layout. The rest is the package's, so between the two is a map on the leaves, and the program never walks the tree.
+//
+// WHAT IT CHANGES BESIDES: an object's members are put in the order of their names, so a log's lines line up, and the spaces are dropped. A string that happens to be a time
+// is one: a message that quotes a time and nothing else is written in LAYOUT too.
+//
+// WHAT CAN FAIL ends it with the status 1, after the values before it: a text that is no JSON, said with its place. A wrong use is 2.
+use go
+use go/bufio
+use go/bufio/Writer
+use go/encoding/json/jsontext
+use go/encoding/json/jsontext/Decoder
+use go/encoding/json/jsontext/Token
+use go/encoding/json/jsontext/Value
+use go/encoding/json/v2 as json
+use go/errors
+use go/fmt
+use go/io
+use go/os as gos
+use go/time
+use go/time/Time
+use result
+
+fn fail(e) { ignore(fmt.Fprintln(gos.Stderr(), "logtime:", e)); 1 }
+
+// what a place holds after the value that is next, and why not
+fn leaf(d ∈ jsontext.Decoder, old ∈ go.Value) (go.Value × Option(error)) {
+    k = Decoder.PeekKind(d)
+    case {
+        k == jsontext.KindNumber -> case Decoder.ReadValue(d) { result.'ok(v) -> (Value.Clone(v), 'none); result.'err(e) -> (old, 'some(e)) }
+        k == jsontext.KindString -> case Decoder.ReadToken(d) {
+            result.'ok(t) -> {
+                s = Token.String(t)
+                case time.Parse(time.RFC3339(), s) { result.'ok(w) -> (w, 'none); result.'err(_) -> (s, 'none) }
+            }
+            result.'err(e) -> (old, 'some(e))
+        }
+        else -> (old, 'some(errors.ErrUnsupported()))
+    }
+}
+
+export fn main() {
+    av = gos.Args()
+    gos.Exit(if len(av) != 2 {
+        ignore(fmt.Fprintln(gos.Stderr(), "use: logtime LAYOUT < LOG"))
+        2
+    } else {
+        layout = av[1]
+        reading = json.WithUnmarshalers(json.UnmarshalFromFuncAt(go.Value)(fn(d, old) { leaf(d, old) }))
+        writing = json.WithMarshalers(json.MarshalFunc(time.Time)(fn(t) { json.Marshal(Time.Format(t, layout)) }))
+        d = jsontext.NewDecoder(bufio.NewReader(gos.Stdin()))
+        w = bufio.NewWriter(gos.Stdout())
+        code = loop n = 0 {
+            else -> {
+                (v, r) = json.UnmarshalDecode(d, out go.Value, reading)
+                case r {
+                    result.'err(e) -> if errors.Is(e, io.EOF()) { 0 } else { fail(e) }
+                    result.'ok(_) -> case json.MarshalWrite(w, v, json.Deterministic(true), writing) {
+                        result.'err(e) -> fail(e)
+                        result.'ok(_) -> { ignore(Writer.WriteString(w, "\n")); again(n + 1) }
+                    }
+                }
+            }
+        }
+        case Writer.Flush(w) { result.'ok(_) -> code; result.'err(e) -> fail(e) }
+    })
+}

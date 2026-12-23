@@ -1,0 +1,121 @@
+// what json, jsontext and json/v2 declare since golib3-enc-2026-12-23: golib3_enc_test.go compares what it prints with Go's
+use go
+use go/bytes
+use go/bytes/Buffer
+use go/encoding/json
+use go/encoding/json/UnmarshalTypeError
+use go/encoding/json/jsontext
+use go/encoding/json/jsontext/Decoder
+use go/encoding/json/jsontext/Encoder
+use go/encoding/json/jsontext/Token
+use go/encoding/json/jsontext/Value
+use go/encoding/json/v2
+use go/encoding/json/v2/SemanticError
+use go/errors
+use go/fmt
+use go/reflect/Type
+use go/strings
+use go/time
+use go/time/Time
+use result
+
+fn said(r) { case r { result.'ok(b) -> ignore(fmt.Println(go.string_of_bytes(b))); result.'err(e) -> ignore(fmt.Println(e)) } }
+fn ended(r) { case r { result.'ok(_) -> ignore(fmt.Println("ok")); result.'err(e) -> ignore(fmt.Println(e)) } }
+
+fn formed(v, r) { case r { result.'ok(_) -> ignore(fmt.Println(Value.String(v))); result.'err(e) -> ignore(fmt.Println(e, len(Value.String(v)))) } }
+
+fn forms(s) {
+    v = jsontext.ValueOf(go.bytes_of_string(s))
+    var a := v
+    r1 = Value.Format(a, jsontext.SpaceAfterColon(true), jsontext.ReorderRawObjects(true))
+    formed(a, r1)
+    var b := v
+    r2 = Value.Format(b)
+    formed(b, r2)
+    var c := v
+    r3 = Value.Compact(c)
+    formed(c, r3)
+    var d := v
+    r4 = Value.Indent(d, jsontext.WithIndent(" "))
+    formed(d, r4)
+    var e := v
+    r5 = Value.Canonicalize(e, jsontext.CanonicalizeRawInts(false))
+    formed(e, r5)
+    // the value itself as it was
+    ignore(fmt.Println(Value.String(v)))
+}
+
+fn texts(o) {
+    case v2.GetOption(Bool)(o, fn(v) { v2.Deterministic(v) }) { 'some(b) -> ignore(fmt.Println("deterministic", b)); 'none -> ignore(fmt.Println("deterministic, not said")) }
+    case v2.GetOption(go.bytestring)(o, fn(v) { jsontext.WithIndent(v) }) { 'some(s) -> ignore(fmt.Println("indent", len(s))); 'none -> ignore(fmt.Println("indent, not said")) }
+}
+
+export fn main() {
+    forms("{\"b\" : 1.50, \"a\":[1e3, \"\\u0041<\", 12345678901234567890 ] }")
+    forms("{\"b\":1, \"b\":2}")
+    forms("[1")
+
+    texts(v2.JoinOptions(v2.Deterministic(true), jsontext.WithIndent("  ")))
+    texts(v2.DefaultOptionsV2())
+    texts(v2.Deterministic(false))
+
+    // an encoder and a decoder of a time, one of each kind, one that fails, one that says no
+    t = Time.UTC(time.Unix(86400, 0))
+    f = go.make_fields()
+    go.set_field(f, "at", t)
+    go.set_field(f, "n", 5)
+    said(v2.Marshal(f, v2.Deterministic(true), v2.WithMarshalers(v2.MarshalFunc(time.Time)(fn(x) { result.'ok(go.bytes_of_string(fmt.Sprint(Time.Unix(x)))) }))))
+    said(v2.Marshal(f, v2.Deterministic(true), v2.WithMarshalers(v2.MarshalFunc(time.Time)(fn(x) { result.'ok(go.bytes_of_string("no JSON")) }))))
+    said(v2.Marshal(f, v2.WithMarshalers(v2.MarshalFunc(time.Time)(fn(x) { result.'err(errors.New("no time today")) }))))
+    second = v2.MarshalToFuncAt(time.Time)(fn(enc, x) {
+        case v2.GetOption(Bool)(Encoder.Options(enc), fn(v) { v2.Deterministic(v) }) {
+            'none -> 'some(errors.ErrUnsupported())
+            'some(b) -> case Encoder.WriteToken(enc, jsontext.Int(Time.Unix(x))) { result.'ok(_) -> 'none; result.'err(e) -> 'some(e) }
+        }
+    })
+    said(v2.Marshal(t, v2.WithMarshalers(second)))
+    said(v2.Marshal(t, v2.WithMarshalers(second), v2.Deterministic(true)))
+
+    clock = v2.WithUnmarshalers(v2.UnmarshalFunc(time.Time)(fn(b, old) {
+        case time.Parse("\"15:04\"", go.string_of_bytes(b)) { result.'ok(x) -> (x, 'none); result.'err(e) -> (old, 'some(e)) }
+    }))
+    (a, r) = v2.Unmarshal(go.bytes_of_string("\"10:20\""), out time.Time, clock)
+    ended(r)
+    fmt.Println(a)
+    (c, s) = v2.Unmarshal(go.bytes_of_string("[\"10:20\"]"), out time.Time, clock)
+    ended(s)
+    fmt.Println(c)
+    kinds = v2.WithUnmarshalers(v2.UnmarshalFromFuncAt(go.Value)(fn(d, old) {
+        if Decoder.PeekKind(d) == jsontext.KindNumber {
+            case Decoder.ReadToken(d) { result.'ok(x) -> (Token.String(x), 'none); result.'err(e) -> (old, 'some(e)) }
+        } else { (old, 'some(errors.ErrUnsupported())) }
+    }))
+    (g, q) = v2.Unmarshal(go.bytes_of_string("[1, 2.50, true, {\"a\": 12345678901234567890}]"), out go.Value, kinds)
+    ended(q)
+    fmt.Println(g)
+
+    // which Go type a value was not for
+    (h, w) = v2.Unmarshal(go.bytes_of_string("\"x\""), out Int)
+    ignore(h)
+    case w { result.'ok(_) -> (); result.'err(e) -> case errors.AsType(v2.SemanticError)(e) {
+        'none -> ()
+        'some(k) -> case SemanticError.GoType(k) { 'some(y) -> ignore(fmt.Println(Type.String(y))); 'none -> () }
+    } }
+    (l, m) = json.Unmarshal(go.bytes_of_string("\"x\""), out Int)
+    ignore(l)
+    case m { result.'ok(_) -> (); result.'err(e) -> case errors.AsType(json.UnmarshalTypeError)(e) {
+        'none -> ()
+        'some(k) -> case UnmarshalTypeError.Type(k) { 'some(y) -> ignore(fmt.Println(Type.String(y))); 'none -> () }
+    } }
+
+    // a value's text written in the encoder's own room
+    buf = bytes.NewBufferString("")
+    enc = jsontext.NewEncoder(buf)
+    var room := Encoder.AvailableBuffer(enc)
+    ended(jsontext.AppendQuote(room, "a\"b"))
+    ended(Encoder.WriteValue(enc, jsontext.ValueOf(room)))
+    fmt.Print(Buffer.String(buf))
+    Encoder.Reset(enc, buf, jsontext.SpaceAfterComma(true), jsontext.Multiline(false))
+    ended(Encoder.WriteValue(enc, jsontext.ValueOf(go.bytes_of_string("[1,2]"))))
+    ignore(fmt.Print(Buffer.String(buf)))
+}

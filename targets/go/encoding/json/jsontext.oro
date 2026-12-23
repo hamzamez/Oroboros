@@ -23,14 +23,11 @@
 // RESTRICTED: Float and Float32 are asked of a number's token; Go reads the strings "NaN", "Infinity" and "-Infinity" as numbers too,
 // which no `where` here says.
 //
-// ONE OPTIONS WHERE GO TAKES ANY NUMBER: AppendFormat and the two Resets, which lose nothing by it, since json/v2's JoinOptions(a, b, …) is
-// one Options that says what they all say.
+// A VALUE IS A VALUE here, whose bytes nothing writes, and Go's Format, Compact, Indent and Canonicalize write over them: here each writes a CELL of the program's, `var v := …`,
+// on a copy, so that no other name of the value changes. FORMAT is the retraction of a value's texts onto the one its options say; COMPACT and INDENT are it with the strings and the
+// numbers left as they are written, and CANONICALIZE is onto RFC 8785's representative; the options given come after each one's own.
 //
-// WHAT IS NOT DECLARED:
-//   - Value.Format, Compact, Indent, Canonicalize and UnmarshalJSON: each writes over the bytes its Value holds, and a Value is a
-//     value here, so another name of the same bytes would change with it. AppendFormat answers what each does, in a table of its own;
-//   - Encoder.AvailableBuffer, room past a slice's end, which a table has not;
-//   - Internal, "for internal use only".
+// WHAT IS NOT DECLARED: Value.UnmarshalJSON, which copies bytes over a value's own and never fails, so ValueOf is what it leaves; Internal, "for internal use only".
 module go/encoding/json/jsontext {
     use result
     pub set Decoder = host "*jsontext.Decoder"
@@ -41,6 +38,9 @@ module go/encoding/json/jsontext {
     pub set SyntacticError = host "*jsontext.SyntacticError"
     // the Options of json, jsontext and json/v2 are one type, and are declared here
     pub set Options = host "jsontext.Options"
+
+    // the first letter of a token's spelling, what Token.Kind answers
+    pub set Kind = 0..255
 
     // a token's kind never changes, nor a value's
     pub fn kind(t ∈ `go/encoding/json/jsontext`.Token) (0..255)
@@ -87,27 +87,27 @@ module go/encoding/json/jsontext {
     pub fn AppendUnquote(dst ∈ Array(0..255) inout, src ∈ bytestring) (dst' ∈ Array(0..255), e ∈ result.Result((), error)) ensure len(dst') >= len(dst) {
         host expr "jsontext.AppendUnquote(${dst}, ${src})" import "encoding/json/jsontext"
     }
-    pub fn AppendFormat(dst ∈ Array(0..255) inout, src ∈ bytestring, opts ∈ Options) (dst' ∈ Array(0..255), e ∈ result.Result((), error)) ensure len(dst') >= len(dst) {
-        host expr "jsontext.AppendFormat(${dst}, ${src}, ${opts})" import "encoding/json/jsontext"
+    pub fn AppendFormat(dst ∈ Array(0..255) inout, src ∈ bytestring, opts ∈ Array(`go/encoding/json/jsontext`.Options)) (dst' ∈ Array(0..255), e ∈ result.Result((), error)) variadic ensure len(dst') >= len(dst) && opts' == opts && opts' ↦ _ {
+        host expr "jsontext.AppendFormat(${dst}, ${src}, ${opts}...)" import "encoding/json/jsontext"
     }
 
-    pub fn AllowDuplicateNames(v ∈ Bool) (Options) pure { host expr "jsontext.AllowDuplicateNames(${v})" import "encoding/json/jsontext" }
-    pub fn AllowInvalidUTF8(v ∈ Bool) (Options) pure { host expr "jsontext.AllowInvalidUTF8(${v})" import "encoding/json/jsontext" }
-    pub fn CanonicalizeRawFloats(v ∈ Bool) (Options) pure { host expr "jsontext.CanonicalizeRawFloats(${v})" import "encoding/json/jsontext" }
-    pub fn CanonicalizeRawInts(v ∈ Bool) (Options) pure { host expr "jsontext.CanonicalizeRawInts(${v})" import "encoding/json/jsontext" }
-    pub fn EscapeForHTML(v ∈ Bool) (Options) pure { host expr "jsontext.EscapeForHTML(${v})" import "encoding/json/jsontext" }
-    pub fn EscapeForJS(v ∈ Bool) (Options) pure { host expr "jsontext.EscapeForJS(${v})" import "encoding/json/jsontext" }
-    pub fn Multiline(v ∈ Bool) (Options) pure { host expr "jsontext.Multiline(${v})" import "encoding/json/jsontext" }
-    pub fn PreserveRawStrings(v ∈ Bool) (Options) pure { host expr "jsontext.PreserveRawStrings(${v})" import "encoding/json/jsontext" }
-    pub fn ReorderRawObjects(v ∈ Bool) (Options) pure { host expr "jsontext.ReorderRawObjects(${v})" import "encoding/json/jsontext" }
-    pub fn SpaceAfterColon(v ∈ Bool) (Options) pure { host expr "jsontext.SpaceAfterColon(${v})" import "encoding/json/jsontext" }
-    pub fn SpaceAfterComma(v ∈ Bool) (Options) pure { host expr "jsontext.SpaceAfterComma(${v})" import "encoding/json/jsontext" }
+    pub fn AllowDuplicateNames(v ∈ Bool) (`go/encoding/json/jsontext`.Options) pure { host expr "jsontext.AllowDuplicateNames(${v})" import "encoding/json/jsontext" }
+    pub fn AllowInvalidUTF8(v ∈ Bool) (`go/encoding/json/jsontext`.Options) pure { host expr "jsontext.AllowInvalidUTF8(${v})" import "encoding/json/jsontext" }
+    pub fn CanonicalizeRawFloats(v ∈ Bool) (`go/encoding/json/jsontext`.Options) pure { host expr "jsontext.CanonicalizeRawFloats(${v})" import "encoding/json/jsontext" }
+    pub fn CanonicalizeRawInts(v ∈ Bool) (`go/encoding/json/jsontext`.Options) pure { host expr "jsontext.CanonicalizeRawInts(${v})" import "encoding/json/jsontext" }
+    pub fn EscapeForHTML(v ∈ Bool) (`go/encoding/json/jsontext`.Options) pure { host expr "jsontext.EscapeForHTML(${v})" import "encoding/json/jsontext" }
+    pub fn EscapeForJS(v ∈ Bool) (`go/encoding/json/jsontext`.Options) pure { host expr "jsontext.EscapeForJS(${v})" import "encoding/json/jsontext" }
+    pub fn Multiline(v ∈ Bool) (`go/encoding/json/jsontext`.Options) pure { host expr "jsontext.Multiline(${v})" import "encoding/json/jsontext" }
+    pub fn PreserveRawStrings(v ∈ Bool) (`go/encoding/json/jsontext`.Options) pure { host expr "jsontext.PreserveRawStrings(${v})" import "encoding/json/jsontext" }
+    pub fn ReorderRawObjects(v ∈ Bool) (`go/encoding/json/jsontext`.Options) pure { host expr "jsontext.ReorderRawObjects(${v})" import "encoding/json/jsontext" }
+    pub fn SpaceAfterColon(v ∈ Bool) (`go/encoding/json/jsontext`.Options) pure { host expr "jsontext.SpaceAfterColon(${v})" import "encoding/json/jsontext" }
+    pub fn SpaceAfterComma(v ∈ Bool) (`go/encoding/json/jsontext`.Options) pure { host expr "jsontext.SpaceAfterComma(${v})" import "encoding/json/jsontext" }
     // "The indent must be composed of only space and tab characters", or Go panics: no `where` reads a string's letters, so a literal is asked for
-    pub fn WithIndent(indent ∈ bytestring) (Options) { host expr "jsontext.WithIndent(${indent})" import "encoding/json/jsontext" }
-    pub fn WithIndentPrefix(prefix ∈ bytestring) (Options) { host expr "jsontext.WithIndentPrefix(${prefix})" import "encoding/json/jsontext" }
+    pub fn WithIndent(indent ∈ bytestring) (`go/encoding/json/jsontext`.Options) { host expr "jsontext.WithIndent(${indent})" import "encoding/json/jsontext" }
+    pub fn WithIndentPrefix(prefix ∈ bytestring) (`go/encoding/json/jsontext`.Options) { host expr "jsontext.WithIndentPrefix(${prefix})" import "encoding/json/jsontext" }
 
-    pub fn NewDecoder(r ∈ `go/io`.Reader, opts ∈ Array(Options)) (`go/encoding/json/jsontext`.Decoder) variadic ensure opts' == opts && opts' ↦ _ { host expr "jsontext.NewDecoder(${r}, ${opts}...)" import "encoding/json/jsontext" }
-    pub fn NewEncoder(w ∈ `go/io`.Writer, opts ∈ Array(Options)) (`go/encoding/json/jsontext`.Encoder) variadic ensure opts' == opts && opts' ↦ _ { host expr "jsontext.NewEncoder(${w}, ${opts}...)" import "encoding/json/jsontext" }
+    pub fn NewDecoder(r ∈ `go/io`.Reader, opts ∈ Array(`go/encoding/json/jsontext`.Options)) (`go/encoding/json/jsontext`.Decoder) variadic ensure opts' == opts && opts' ↦ _ { host expr "jsontext.NewDecoder(${r}, ${opts}...)" import "encoding/json/jsontext" }
+    pub fn NewEncoder(w ∈ `go/io`.Writer, opts ∈ Array(`go/encoding/json/jsontext`.Options)) (`go/encoding/json/jsontext`.Encoder) variadic ensure opts' == opts && opts' ↦ _ { host expr "jsontext.NewEncoder(${w}, ${opts}...)" import "encoding/json/jsontext" }
 
     module Kind {
         pub fn String(self ∈ 0..255) (bytestring) pure { host expr "jsontext.Kind(${self}).String()" import "encoding/json/jsontext" }
@@ -131,7 +131,20 @@ module go/encoding/json/jsontext {
         pub fn Kind(self ∈ `go/encoding/json/jsontext`.Value) (0..255) pure { host expr "${self}.Kind()" }
         pub fn String(self ∈ `go/encoding/json/jsontext`.Value) (bytestring) pure { host expr "${self}.String()" }
         pub fn Clone(self ∈ `go/encoding/json/jsontext`.Value) (`go/encoding/json/jsontext`.Value) pure { host expr "${self}.Clone()" }
-        pub fn IsValid(self ∈ `go/encoding/json/jsontext`.Value, opts ∈ Array(Options)) (Bool) pure variadic { host expr "${self}.IsValid(${opts}...)" }
+        pub fn IsValid(self ∈ `go/encoding/json/jsontext`.Value, opts ∈ Array(`go/encoding/json/jsontext`.Options)) (Bool) pure variadic { host expr "${self}.IsValid(${opts}...)" }
+        // each writes a cell of the program's, on a copy of its bytes; an error where they are no value by the options, and the cell is as it was
+        pub fn Format(self ∈ `go/encoding/json/jsontext`.Value inout, opts ∈ Array(`go/encoding/json/jsontext`.Options)) (result.Result((), error)) variadic ensure opts' == opts && opts' ↦ _ {
+            host expr "func(p *jsontext.Value, o ...jsontext.Options) error { *p = p.Clone(); return p.Format(o...) }(${self}, ${opts}...)" import "encoding/json/jsontext"
+        }
+        pub fn Compact(self ∈ `go/encoding/json/jsontext`.Value inout, opts ∈ Array(`go/encoding/json/jsontext`.Options)) (result.Result((), error)) variadic ensure opts' == opts && opts' ↦ _ {
+            host expr "func(p *jsontext.Value, o ...jsontext.Options) error { *p = p.Clone(); return p.Compact(o...) }(${self}, ${opts}...)" import "encoding/json/jsontext"
+        }
+        pub fn Indent(self ∈ `go/encoding/json/jsontext`.Value inout, opts ∈ Array(`go/encoding/json/jsontext`.Options)) (result.Result((), error)) variadic ensure opts' == opts && opts' ↦ _ {
+            host expr "func(p *jsontext.Value, o ...jsontext.Options) error { *p = p.Clone(); return p.Indent(o...) }(${self}, ${opts}...)" import "encoding/json/jsontext"
+        }
+        pub fn Canonicalize(self ∈ `go/encoding/json/jsontext`.Value inout, opts ∈ Array(`go/encoding/json/jsontext`.Options)) (result.Result((), error)) variadic ensure opts' == opts && opts' ↦ _ {
+            host expr "func(p *jsontext.Value, o ...jsontext.Options) error { *p = p.Clone(); return p.Canonicalize(o...) }(${self}, ${opts}...)" import "encoding/json/jsontext"
+        }
         pub fn MarshalJSON(self ∈ `go/encoding/json/jsontext`.Value) (result.Result(Array(0..255), error)) { host expr "${self}.MarshalJSON()" }
     }
     module Pointer {
@@ -163,19 +176,21 @@ module go/encoding/json/jsontext {
         // "It must be a number between 0 and Decoder.StackDepth, inclusive"
         pub fn StackIndex(self ∈ `go/encoding/json/jsontext`.Decoder, i ∈ Word) (0..255 × 0..2^63-1) pure where 0 <= i && i <= `go/encoding/json/jsontext/Decoder`.StackDepth(self) { host expr "${self}.StackIndex(${i})" }
         pub fn StackPointer(self ∈ `go/encoding/json/jsontext`.Decoder) (Pointer) pure { host expr "${self}.StackPointer()" }
-        pub fn Options(self ∈ `go/encoding/json/jsontext`.Decoder) (Options) pure { host expr "${self}.Options()" }
-        pub fn Reset(self ∈ `go/encoding/json/jsontext`.Decoder, r ∈ `go/io`.Reader, opts ∈ Options) (`go/encoding/json/jsontext`.Decoder) { host stmt "${self}.Reset(${r}, ${opts})" }
+        pub fn Options(self ∈ `go/encoding/json/jsontext`.Decoder) (`go/encoding/json/jsontext`.Options) pure { host expr "${self}.Options()" }
+        pub fn Reset(self ∈ `go/encoding/json/jsontext`.Decoder, r ∈ `go/io`.Reader, opts ∈ Array(`go/encoding/json/jsontext`.Options)) () variadic ensure opts' == opts && opts' ↦ _ { host stmt "${self}.Reset(${r}, ${opts}...)" }
     }
     module Encoder {
         use result
         pub fn WriteToken(self ∈ `go/encoding/json/jsontext`.Encoder, t ∈ `go/encoding/json/jsontext`.Token) (result.Result((), error)) { host expr "${self}.WriteToken(${t})" }
         pub fn WriteValue(self ∈ `go/encoding/json/jsontext`.Encoder, v ∈ `go/encoding/json/jsontext`.Value) (result.Result((), error)) { host expr "${self}.WriteValue(${v})" }
+        // the room past what is written, an empty table to append a value's text to for WriteValue: of the encoder until its next write
+        pub fn AvailableBuffer(self ∈ `go/encoding/json/jsontext`.Encoder) (t ∈ Array(0..255)) ensure len(t) == 0 { host expr "${self}.AvailableBuffer()" }
         pub fn OutputOffset(self ∈ `go/encoding/json/jsontext`.Encoder) (0..2^63-1) pure { host expr "${self}.OutputOffset()" }
         pub fn StackDepth(self ∈ `go/encoding/json/jsontext`.Encoder) (0..2^63-1) pure { host expr "${self}.StackDepth()" }
         pub fn StackIndex(self ∈ `go/encoding/json/jsontext`.Encoder, i ∈ Word) (0..255 × 0..2^63-1) pure where 0 <= i && i <= `go/encoding/json/jsontext/Encoder`.StackDepth(self) { host expr "${self}.StackIndex(${i})" }
         pub fn StackPointer(self ∈ `go/encoding/json/jsontext`.Encoder) (Pointer) pure { host expr "${self}.StackPointer()" }
-        pub fn Options(self ∈ `go/encoding/json/jsontext`.Encoder) (Options) pure { host expr "${self}.Options()" }
-        pub fn Reset(self ∈ `go/encoding/json/jsontext`.Encoder, w ∈ `go/io`.Writer, opts ∈ Options) (`go/encoding/json/jsontext`.Encoder) { host stmt "${self}.Reset(${w}, ${opts})" }
+        pub fn Options(self ∈ `go/encoding/json/jsontext`.Encoder) (`go/encoding/json/jsontext`.Options) pure { host expr "${self}.Options()" }
+        pub fn Reset(self ∈ `go/encoding/json/jsontext`.Encoder, w ∈ `go/io`.Writer, opts ∈ Array(`go/encoding/json/jsontext`.Options)) () variadic ensure opts' == opts && opts' ↦ _ { host stmt "${self}.Reset(${w}, ${opts}...)" }
     }
 }
 

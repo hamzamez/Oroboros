@@ -24,7 +24,6 @@ const (
 	readsLent      = "its less(i, j) reads the slice the host is permuting"
 	writesAMap     = "writes the map it is given, and a map is lent to no host call"
 	isJsontexts    = "jsontext.Value by another name (its alias), declared there"
-	writesItself   = "writes over the bytes its Value holds, which another name of the value shares"
 	keepsAFunction = "a function of the program's that the host keeps past the call, or what holds one"
 )
 
@@ -41,16 +40,14 @@ var wholePackages = []wholePackage{
 		"Slice": readsLent, "SliceStable": readsLent, "SliceIsSorted": readsLent,
 	}},
 	{"encoding/json", "encoding/json.oro", "", map[string]string{
-		"Options":    "jsontext's, declared there",
-		"RawMessage": isJsontexts, "RawMessage.MarshalJSON": isJsontexts, "RawMessage.UnmarshalJSON": isJsontexts,
+		"Options":                "jsontext's, declared there",
+		"RawMessage.MarshalJSON": isJsontexts, "RawMessage.UnmarshalJSON": isJsontexts,
 	}},
 	{"encoding/json/jsontext", "encoding/json/jsontext.oro", "", map[string]string{
-		"Encoder.AvailableBuffer": "the room past a slice's end, which a table has not", "Internal": "for the library's use only",
-		"Value.Format": writesItself, "Value.Compact": writesItself, "Value.Indent": writesItself, "Value.Canonicalize": writesItself, "Value.UnmarshalJSON": writesItself,
+		"Internal": "for the library's use only", "Value.UnmarshalJSON": "copies bytes over the Value's own and never fails: ValueOf is the value it leaves",
 	}},
 	{"encoding/json/v2", "encoding/json/v2.oro", "", map[string]string{
-		"MarshalFunc": "a function given to a host that answers (bytes, error), where one answers one value", "UnmarshalFunc": "at any it may decline no place, and at a type it cannot be declared",
-		"GetOption": "its setter is read by its address, one of the package's own functions", "Options": "jsontext's, declared there",
+		"Options":   "jsontext's, declared there",
 		"Marshaler": "the same type as encoding/json's, declared there", "Unmarshaler": "the same type as encoding/json's, declared there",
 	}},
 	{"iter", "", "", map[string]string{
@@ -172,6 +169,36 @@ func TestEveryNameIsDeclaredOrSaidNotToBe(t *testing.T) {
 	}
 }
 
+// variadicAtString gives the spreads' check the line of a variadic function of one type parameter, ~[]byte or ~string, at Go's string, where the hand file declares it: manifestFuncs
+// reads no line of a function with a type parameter.
+func variadicAtString(pkg, name string) {
+	out, err := exec.Command("go", "env", "GOROOT").Output()
+	if err != nil {
+		return
+	}
+	line := regexp.MustCompile(`(?m)^pkg ` + regexp.QuoteMeta(pkg) + `, func ` + name + `\[\$0 [^\]]*\[\]uint8 \| ~string }\]\((.*?)\) \((.*?)\)`)
+	files, _ := filepath.Glob(filepath.Join(strings.TrimSpace(string(out)), "api", "go1*.txt"))
+	for _, f := range files {
+		b, _ := os.ReadFile(f)
+		m := line.FindStringSubmatch(string(b))
+		if m == nil {
+			continue
+		}
+		g, base := goFunc{pkg: pathBase(pkg)}, pathBase(pkg)
+		for _, a := range splitGoList(strings.ReplaceAll(m[1], "$0", "string")) {
+			if v, ok := strings.CutPrefix(a, "..."); ok {
+				g.variadic = goToHandIn(base, v)
+			} else {
+				g.fixed = append(g.fixed, goToHandIn(base, a))
+			}
+		}
+		for _, r := range splitGoList(m[2]) {
+			g.results = append(g.results, goToHandIn(base, r))
+		}
+		manifestFuncs()["go/"+pkg+"."+name] = g
+	}
+}
+
 // The rows of handDeclared this file adds: its packages that had none.
 func init() {
 	const (
@@ -179,8 +206,17 @@ func init() {
 		variable = "a package VARIABLE; the survey generates functions, methods and constants"
 		overAny  = "a function over Go's `any`, which the survey does not generate"
 		variadic = "a variadic function, which the survey does not generate"
+		atAType  = "a function of a type the program names, which the survey does not generate: Go compiles the template at int, and cmd/build calls it at time.Time"
 		generic  = "a function of a type parameter, declared at Go's string, which the survey does not generate"
 	)
+	variadicAtString("encoding/json/jsontext", "AppendFormat")
+	// each writes the bytes its receiver holds, so the template copies them first, and calls the method on its own name of the pointer, p: everything else of the line is compared
+	for _, n := range []string{"Format", "Compact", "Indent", "Canonicalize"} {
+		if g, ok := manifestFuncs()["go/encoding/json/jsontext/Value."+n]; ok {
+			g.pkg, g.method = "p", false
+			manifestFuncs()["go/encoding/json/jsontext/Value."+n] = g
+		}
+	}
 	handDeclared = append(handDeclared,
 		handEntry{"go", "targets/go", "encoding/json/jsontext.oro", []string{"go/encoding/json/jsontext", "go/encoding/json/jsontext/Decoder", "go/encoding/json/jsontext/Encoder", "go/encoding/json/jsontext/Kind", "go/encoding/json/jsontext/Pointer", "go/encoding/json/jsontext/SyntacticError", "go/encoding/json/jsontext/Token", "go/encoding/json/jsontext/Value"}, nil, true, map[string]string{
 			"go/encoding/json/jsontext.KindInvalid":                "a constant of the named type Kind, held as its integer, which the survey does not generate",
@@ -227,10 +263,16 @@ func init() {
 			"go/encoding/json/v2.UnmarshalDecode":           overAny,
 			"go/encoding/json/v2.JoinOptions":               variadic,
 			"go/encoding/json/v2.MarshalToFunc":             generic,
+			"go/encoding/json/v2.MarshalFunc":               atAType,
+			"go/encoding/json/v2.MarshalToFuncAt":           atAType,
+			"go/encoding/json/v2.UnmarshalFunc":             atAType,
+			"go/encoding/json/v2.UnmarshalFromFuncAt":       atAType,
+			"go/encoding/json/v2.GetOption":                 atAType,
 			"go/encoding/json/v2.UnmarshalFromFunc":         generic,
 			"go/encoding/json/v2.JoinMarshalers":            variadic,
 			"go/encoding/json/v2.JoinUnmarshalers":          variadic,
 			"go/encoding/json/v2/SemanticError.ByteOffset":  field,
+			"go/encoding/json/v2/SemanticError.GoType":      field,
 			"go/encoding/json/v2/SemanticError.JSONPointer": field,
 			"go/encoding/json/v2/SemanticError.JSONKind":    field,
 			"go/encoding/json/v2/SemanticError.JSONValue":   field,

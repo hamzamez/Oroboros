@@ -195,6 +195,9 @@ func (p *Program) decideClaim(name string) status {
 // atUnknowns is a definition's body at unknowns of its sets, owing its claim and nothing else: what its body owes is each call's.
 func (p *Program) atUnknowns(name string) (f *ir.Func, err error) {
 	def, sig := p.Defs[name], p.Sigs[name]
+	if sig == nil && p.owing { // of a definition of no parameters, no header is no claim
+		sig = &core.Sig{Result: "any", Unstated: true}
+	}
 	if def == nil || def.Kind != core.KFn || sig == nil || len(def.Params) != len(sig.Params) {
 		return nil, fmt.Errorf("no body")
 	}

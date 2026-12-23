@@ -1,6 +1,7 @@
 package ir
 
 import (
+	"fmt"
 	"strings"
 
 	"github.com/hamzamez/oroboros/emit"
@@ -16,6 +17,15 @@ func Prune(tg *emit.Target, body *Region, params []V) { prune(tg, body, false) }
 func PruneDecided(tg *emit.Target, body *Region) { prune(tg, body, true) }
 
 func prune(tg *emit.Target, body *Region, decided bool) {
+	// NO CLAIM IS LOST HERE: each is proven, run or refused (claimsOwed), and one that goes with what holds it is none of these. The count a function is made with is taken after its first pruning, which it could
+	// say nothing of
+	if owed := claimsOwed(&Func{Body: body}); owed > 0 && !PlantPrunedClaimUnheard {
+		defer func() {
+			if n := claimsOwed(&Func{Body: body}); n != owed {
+				panic(Refused{fmt.Sprintf("internal: %d claim(s) were owed and %d are left once what nothing reads is gone, so what they asked is not known (ir/prune.go)", owed, n)})
+			}
+		}()
+	}
 	p := &pruner{tg: tg, def: map[V]*Stmt{}, of: map[V]Pi{}, pis: map[V][]Pi{}, owner: map[V]*Stmt{}, need: map[V]bool{},
 		guarded: map[*Stmt]bool{}, decided: decided}
 	p.fx = EffectsOf(tg, body)
@@ -53,6 +63,13 @@ func (p *pruner) applied(s *Stmt) {
 		p.mark(a)
 	}
 }
+
+// proof is whether s is a proof's own region, which no call is given and whose claims are owed all the same (eval/element.go).
+func (p *pruner) proof(s *Stmt) bool { return s.Type == ProofRegion && !PlantProofPruned }
+
+// PlantProofPruned drops a proof's region as a λ nobody applies, its claims with it, and PlantPrunedClaimUnheard says nothing of it: together `assert order.compare(a, b) == 0` was proven of any two tables, on a
+// branch for a day (TestAProofIsNotPruned).
+var PlantProofPruned, PlantPrunedClaimUnheard bool
 
 // PlantUnappliedLambdaKept keeps a λ whose call is dropped (TestACallOfWhatNeverEndsStays).
 var PlantUnappliedLambdaKept bool
@@ -176,7 +193,7 @@ func (p *pruner) roots(r *Region, outer bool) {
 				p.answers(s.Sub[0])
 			}
 		case OFn: // MADE, NOT RUN: it is needed where the call it is given to is, and what it reads then (operands)
-			if !PlantUnappliedLambdaKept {
+			if !p.proof(s) && !PlantUnappliedLambdaKept {
 				continue
 			}
 			p.applied(s)
@@ -328,7 +345,7 @@ func (p *pruner) sweep(r *Region) {
 		case OTabulate:
 			live = live || p.actsAtEach(&s)
 		case OFn:
-			live = live || PlantUnappliedLambdaKept
+			live = live || p.proof(&s) || PlantUnappliedLambdaKept
 		case OConst:
 			// a π reads it, whose other side it is
 			live = true

@@ -4,7 +4,7 @@ package ir
 
 import "github.com/hamzamez/oroboros/core"
 
-// 692 planted faults, registered so that a memo can key on the active ones.
+// 699 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("ir", map[string]any{
 		"PlantAStoreIsNoVersion":            &PlantAStoreIsNoVersion,
@@ -87,6 +87,7 @@ func init() {
 		"PlantClaimUnnamed":                 &PlantClaimUnnamed,
 		"PlantClaimUnprinted":               &PlantClaimUnprinted,
 		"PlantClaimsFactLeft":               &PlantClaimsFactLeft,
+		"PlantClaimsTableNamed":             &PlantClaimsTableNamed,
 		"PlantClaimsUncounted":              &PlantClaimsUncounted,
 		"PlantClassRootByOrder":             &PlantClassRootByOrder,
 		"PlantClosedHypsDecided":            &PlantClosedHypsDecided,
@@ -169,6 +170,7 @@ func init() {
 		"PlantEndlessInLemma":               &PlantEndlessInLemma,
 		"PlantEndlessUnread":                &PlantEndlessUnread,
 		"PlantEndsByTheSign":                &PlantEndsByTheSign,
+		"PlantEndsLeft":                     &PlantEndsLeft,
 		"PlantEndsSaturate":                 &PlantEndsSaturate,
 		"PlantEnsureAffineUnread":           &PlantEnsureAffineUnread,
 		"PlantEnsureDifferenceUnread":       &PlantEnsureDifferenceUnread,
@@ -299,6 +301,7 @@ func init() {
 		"PlantLimbsAskedOfDemand":           &PlantLimbsAskedOfDemand,
 		"PlantLimbsBeyondWidth":             &PlantLimbsBeyondWidth,
 		"PlantLiteralByLength":              &PlantLiteralByLength,
+		"PlantLiteralIntsAlone":             &PlantLiteralIntsAlone,
 		"PlantLiteralScalarsUnread":         &PlantLiteralScalarsUnread,
 		"PlantLiteralTwice":                 &PlantLiteralTwice,
 		"PlantLiteralUTF8Valid":             &PlantLiteralUTF8Valid,
@@ -396,6 +399,7 @@ func init() {
 		"PlantOneExitAsked":                 &PlantOneExitAsked,
 		"PlantOneOrientation":               &PlantOneOrientation,
 		"PlantOnePassByAnyWord":             &PlantOnePassByAnyWord,
+		"PlantOneRound":                     &PlantOneRound,
 		"PlantOneVersion":                   &PlantOneVersion,
 		"PlantOpenByItsLetters":             &PlantOpenByItsLetters,
 		"PlantOpenSetUnassumed":             &PlantOpenSetUnassumed,
@@ -455,6 +459,8 @@ func init() {
 		"PlantProductsApart":                &PlantProductsApart,
 		"PlantPromiseOfAnElementUnread":     &PlantPromiseOfAnElementUnread,
 		"PlantPromisePastTheTable":          &PlantPromisePastTheTable,
+		"PlantProofPruned":                  &PlantProofPruned,
+		"PlantPrunedClaimUnheard":           &PlantPrunedClaimUnheard,
 		"PlantPureAnswerShared":             &PlantPureAnswerShared,
 		"PlantPureNewAnyones":               &PlantPureNewAnyones,
 		"PlantPutBornAlone":                 &PlantPutBornAlone,
@@ -579,6 +585,7 @@ func init() {
 		"PlantSquareBox":                    &PlantSquareBox,
 		"PlantSrcNotInherited":              &PlantSrcNotInherited,
 		"PlantSrcUnguarded":                 &PlantSrcUnguarded,
+		"PlantStatementIsAnEffect":          &PlantStatementIsAnEffect,
 		"PlantStaticNumeralEscapes":         &PlantStaticNumeralEscapes,
 		"PlantStmtArgsUnasked":              &PlantStmtArgsUnasked,
 		"PlantStmtValueApart":               &PlantStmtValueApart,

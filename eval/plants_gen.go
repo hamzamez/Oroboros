@@ -4,7 +4,7 @@ package eval
 
 import "github.com/hamzamez/oroboros/core"
 
-// 245 planted faults, registered so that a memo can key on the active ones.
+// 250 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("eval", map[string]any{
 		"PlantAbsentNotStatic":          &PlantAbsentNotStatic,
@@ -78,6 +78,7 @@ func init() {
 		"PlantElemsDomainUnowed":        &PlantElemsDomainUnowed,
 		"PlantElemsUnassumed":           &PlantElemsUnassumed,
 		"PlantEmptyRangeEnd":            &PlantEmptyRangeEnd,
+		"PlantEncodingApart":            &PlantEncodingApart,
 		"PlantEntriesTwoSorts":          &PlantEntriesTwoSorts,
 		"PlantEntryAnyValue":            &PlantEntryAnyValue,
 		"PlantEntryArrowATable":         &PlantEntryArrowATable,
@@ -107,6 +108,7 @@ func init() {
 		"PlantHostGivenExempt":          &PlantHostGivenExempt,
 		"PlantHostLawUnsaid":            &PlantHostLawUnsaid,
 		"PlantHostMadeAtHostsAlone":     &PlantHostMadeAtHostsAlone,
+		"PlantHostPromiseUnread":        &PlantHostPromiseUnread,
 		"PlantHostReadUnmade":           &PlantHostReadUnmade,
 		"PlantHostTextBesideHostString": &PlantHostTextBesideHostString,
 		"PlantHostTextEqualsString":     &PlantHostTextEqualsString,
@@ -178,6 +180,7 @@ func init() {
 		"PlantProgramTableUnboxed":      &PlantProgramTableUnboxed,
 		"PlantPromiseOnItsBodysWord":    &PlantPromiseOnItsBodysWord,
 		"PlantPromiseWhole":             &PlantPromiseWhole,
+		"PlantProvenEachCopy":           &PlantProvenEachCopy,
 		"PlantRangeAsPair":              &PlantRangeAsPair,
 		"PlantRangeByName":              &PlantRangeByName,
 		"PlantRangeUnowed":              &PlantRangeUnowed,
@@ -215,6 +218,8 @@ func init() {
 		"PlantShapeNetOff":              &PlantShapeNetOff,
 		"PlantShapeOfOneCall":           &PlantShapeOfOneCall,
 		"PlantShapeOneInstance":         &PlantShapeOneInstance,
+		"PlantSharedClaimAsked":         &PlantSharedClaimAsked,
+		"PlantSharedUnproven":           &PlantSharedUnproven,
 		"PlantSpecComputed":             &PlantSpecComputed,
 		"PlantSpecInInvariant":          &PlantSpecInInvariant,
 		"PlantSpreadAnywhere":           &PlantSpreadAnywhere,

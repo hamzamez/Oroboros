@@ -31,7 +31,7 @@ Each asked, once a loop, a window or a pair, a question whose answer is the func
 
 What is known at a point is a set (`ir/known`), and a set holds a thing once: a fact told again where it was told adds nothing. **`request` compiles in 3.4 s.** `TestAFactToldAgainIsKnownOnce`.
 
-`weblog`, 307 lines, now ends in 30 s, and is refused, for a reason that is real: `sort.by(…, order.compare_strings)`. Nothing says that the comparison of strings is an order, which [ADR 0187](../../docs/decisions/0187-utf-8-is-an-isomorphism-and-the-order-is-its-pullback.md) left owed until the logic proved it of tables, as it has since (ADR 0231). No program can sort its strings.
+`weblog`, 307 lines, now ends in 30 s, and is refused, for a reason that is real: `sort.by(…, order.compare_strings)`. Nothing says that the comparison of strings is an order, which [ADR 0187](../../docs/decisions/0187-utf-8-is-an-isomorphism-and-the-order-is-its-pullback.md) left owed until the logic proved it of tables, as it has since (ADR 0231). No program could sort its strings, until [strorder](strorder-2026-12-23.md), the same day.
 
 ## What is still beyond line: the case for a function decided once
 

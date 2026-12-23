@@ -46,4 +46,13 @@ pub fn compare(a ∈ Array(Int), b ∈ Array(Int)) (r ∈ -1..1)
 // a surrogate-free fast path on JavaScript (whose own `<` and compareTo are
 // UTF-16's order, which is not Σ*'s), and on windows the equation itself, a
 // string there being its UTF-8 table.
-pub fn compare_strings(s ∈ String, t ∈ String) (-1..1) { host.compare_strings(s, t) }
+//
+// ITS PROMISE IS compare's OF THE TWO ENCODINGS, so it is an order as that is,
+// and strings sort by it: sort.by(places, fn(i, j) { order.compare_strings(ks[i], ks[j]) }).
+pub fn compare_strings(s ∈ String, t ∈ String) (r ∈ -1..1)
+    ensure (r == 0 ⇒ len(utf8_encode(s)) == len(utf8_encode(t)) && (∀ i ∈ 0..len(utf8_encode(s)) - 1 : utf8_encode(s)[i] == utf8_encode(t)[i])) &&
+        (r < 0 ⇒ (∃ k ∈ 0..len(utf8_encode(s)) : k <= len(utf8_encode(t)) && (∀ i ∈ 0..k - 1 : utf8_encode(s)[i] == utf8_encode(t)[i]) &&
+            (k == len(utf8_encode(s)) && k < len(utf8_encode(t)) || k < len(utf8_encode(s)) && k < len(utf8_encode(t)) && utf8_encode(s)[k] < utf8_encode(t)[k]))) &&
+        (r > 0 ⇒ (∃ k ∈ 0..len(utf8_encode(t)) : k <= len(utf8_encode(s)) && (∀ i ∈ 0..k - 1 : utf8_encode(s)[i] == utf8_encode(t)[i]) &&
+            (k == len(utf8_encode(t)) && k < len(utf8_encode(s)) || k < len(utf8_encode(s)) && k < len(utf8_encode(t)) && utf8_encode(t)[k] < utf8_encode(s)[k])))
+{ host.compare_strings(s, t) }

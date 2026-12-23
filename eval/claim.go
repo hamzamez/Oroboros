@@ -414,23 +414,38 @@ func (e *ev) holds(c clo, as []Val, of string, assumed bool) {
 	// proven where the definition is, of every argument, or decided when the program was staged first
 	assumed = assumed || e.believed || e.decided()
 	e.assuming = assumed || e.given_ && !e.owesBody
-	p, args, why := e.formula(func() Val { return e.apply(clo{lam: c.lam, env: c.env}, as) })
 	// A TABLE OF THE COMPILER'S IS A TABLE IN A CONDITION, as at a set (tableIn): a literal argument is no term of the logic until
 	// it is made, the table of constants whose facts are its literal's (ADR 0209). `g(array { 104, 105 })` at `where
 	// utf8_valid(b)` was refused as "not decided", a correct program (emitstaged-2026-12-06). PlantWhereTablesUnmade.
-	if p == nil && !assumed && !PlantWhereTablesUnmade {
-		made, any := make([]Val, len(as)), false
-		for i, a := range as {
-			made[i] = a
-			switch t := e.read(a).(type) {
-			case graph, rule, seg:
-				made[i], any = e.table(t), true
+	var made []Val
+	ask := func(formula func(func() Val) (*ir.Prop, []ir.V, string)) (p *ir.Prop, args []ir.V, why string) {
+		if p, args, why = formula(func() Val { return e.apply(clo{lam: c.lam, env: c.env}, as) }); p != nil || assumed || PlantWhereTablesUnmade {
+			return
+		}
+		if made == nil {
+			any := false
+			made = make([]Val, len(as))
+			for i, a := range as {
+				made[i] = a
+				switch t := e.read(a).(type) {
+				case graph, rule, seg:
+					made[i], any = e.table(t), true
+				}
+			}
+			if !any {
+				made = made[:0]
 			}
 		}
-		if any {
-			p, args, why = e.formula(func() Val { return e.apply(clo{lam: c.lam, env: c.env}, made) })
+		if len(made) > 0 {
+			p, args, why = formula(func() Val { return e.apply(clo{lam: c.lam, env: c.env}, made) })
 		}
+		return
 	}
+	formula := e.formula
+	if !assumed {
+		formula = e.owedFormula
+	}
+	p, args, why := ask(formula)
 	if p == nil && !assumed && why == loopInFormula {
 		// what the logic has no formula of is proven at its elements, its calls run (element.go)
 		if w := e.byElements(c.lam.Body, &env{as, c.env}, func(p *ir.Prop, args []ir.V) { e.owesSaid(c, as, of, p, args) }); w == "" {
@@ -438,6 +453,7 @@ func (e *ev) holds(c clo, as []Val, of string, assumed bool) {
 		} else if os.Getenv("ORO_DEF") != "" {
 			fmt.Println("AT ELEMENTS", of, w)
 		}
+		p, args, why = ask(e.formula)
 	}
 	switch {
 	case p == nil && assumed:
@@ -588,7 +604,7 @@ func (e *ev) where(t Where, en *env) {
 			}
 		}
 	}
-	p, args, why := e.formula(func() Val { return e.eval(t.Cond, en) })
+	p, args, why := e.owedFormula(func() Val { return e.eval(t.Cond, en) })
 	if p == nil && (e.believed || e.decided()) { // a claim of a body proven whole, which has no formula at this call's arguments
 		return
 	}
@@ -598,7 +614,12 @@ func (e *ev) where(t Where, en *env) {
 		}) == "" {
 			return
 		}
-		e.refuse("%s is not decided: %s", t.Def, why)
+		if why == loopInFormula {
+			p, args, why = e.formula(func() Val { return e.eval(t.Cond, en) })
+		}
+		if p == nil {
+			e.refuse("%s is not decided: %s", t.Def, why)
+		}
 	}
 	// as the language says each claim a program writes (emit/requires.go): a case's coverage, an assertion
 	say := ""

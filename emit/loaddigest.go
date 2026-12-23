@@ -1,6 +1,7 @@
 package emit
 
 import (
+	"bufio"
 	"crypto/sha256"
 	"encoding/hex"
 	"fmt"
@@ -8,6 +9,8 @@ import (
 	"io"
 	"reflect"
 	"sort"
+	"strconv"
+	"sync"
 	"sync/atomic"
 
 	"github.com/hamzamez/oroboros/core"
@@ -128,10 +131,12 @@ func (tg *Target) dropDigest(n string) {
 
 func (tg *Target) loadedDigest() string {
 	h := sha256.New()
+	w := bufio.NewWriterSize(h, 1<<16)
 	tg.digestFields(func(name string) io.Writer {
-		fmt.Fprintf(h, "\x00%s:", name)
-		return h
+		fmt.Fprintf(w, "\x00%s:", name)
+		return w
 	}, PlantDigestWholeTarget)
+	w.Flush()
 	return hex.EncodeToString(h.Sum(nil))
 }
 
@@ -206,65 +211,95 @@ func (tg *Target) digestFields(field func(name string) io.Writer, whole bool) {
 
 var termType = reflect.TypeOf((*core.Term)(nil))
 
+// field is an exported field of a struct, its name as canon writes it.
+type field struct {
+	at   int
+	name string
+}
+
+var fieldsOf sync.Map // reflect.Type → []field
+
+func exportedFields(t reflect.Type) []field {
+	if fs, ok := fieldsOf.Load(t); ok {
+		return fs.([]field)
+	}
+	var fs []field
+	for i := range t.NumField() {
+		if f := t.Field(i); f.IsExported() {
+			fs = append(fs, field{i, f.Name + ":"})
+		}
+	}
+	fieldsOf.Store(t, fs)
+	return fs
+}
+
 // canon writes v's canonical form: a term printed, a map in key order, a
 // struct's exported fields in order, the rest as fmt prints it.
-func canon(w interface{ Write([]byte) (int, error) }, v reflect.Value, depth int) {
+func canon(w io.Writer, v reflect.Value, depth int) {
 	if depth > 48 {
-		fmt.Fprint(w, "…")
+		io.WriteString(w, "…")
 		return
 	}
 	switch v.Kind() {
 	case reflect.Invalid:
-		fmt.Fprint(w, "invalid")
+		io.WriteString(w, "invalid")
 	case reflect.Ptr:
 		if v.IsNil() {
-			fmt.Fprint(w, "nil")
+			io.WriteString(w, "nil")
 			return
 		}
 		if v.Type() == termType {
-			fmt.Fprint(w, v.Interface().(*core.Term).String())
+			io.WriteString(w, v.Interface().(*core.Term).String())
 			return
 		}
 		canon(w, v.Elem(), depth+1)
 	case reflect.Interface:
 		if v.IsNil() {
-			fmt.Fprint(w, "nil")
+			io.WriteString(w, "nil")
 			return
 		}
 		fmt.Fprintf(w, "%T(", v.Elem().Interface())
 		canon(w, v.Elem(), depth+1)
-		fmt.Fprint(w, ")")
+		io.WriteString(w, ")")
 	case reflect.Struct:
-		t := v.Type()
-		fmt.Fprint(w, "{")
-		for i := 0; i < t.NumField(); i++ {
-			if !t.Field(i).IsExported() {
+		io.WriteString(w, "{")
+		for _, x := range exportedFields(v.Type()) {
+			// a field at its zero is left out, which says it: a declaration has sixty fields and states a few, and printing the rest was most of a digest (a struct's is printed always: what it does not export is not
+			// read here, and makes it no zero)
+			f := v.Field(x.at)
+			if f.Kind() != reflect.Struct && f.IsZero() {
 				continue
 			}
-			fmt.Fprintf(w, "%s:", t.Field(i).Name)
-			canon(w, v.Field(i), depth+1)
-			fmt.Fprint(w, ";")
+			io.WriteString(w, x.name)
+			canon(w, f, depth+1)
+			io.WriteString(w, ";")
 		}
-		fmt.Fprint(w, "}")
+		io.WriteString(w, "}")
 	case reflect.Map:
 		keys := v.MapKeys()
 		sort.Slice(keys, func(a, b int) bool { return fmt.Sprint(keys[a].Interface()) < fmt.Sprint(keys[b].Interface()) })
-		fmt.Fprint(w, "map[")
+		io.WriteString(w, "map[")
 		for _, k := range keys {
 			fmt.Fprintf(w, "%v:", k.Interface())
 			canon(w, v.MapIndex(k), depth+1)
-			fmt.Fprint(w, ",")
+			io.WriteString(w, ",")
 		}
-		fmt.Fprint(w, "]")
+		io.WriteString(w, "]")
 	case reflect.Slice, reflect.Array:
 		fmt.Fprintf(w, "[%d:", v.Len())
 		for i := 0; i < v.Len(); i++ {
 			canon(w, v.Index(i), depth+1)
-			fmt.Fprint(w, ",")
+			io.WriteString(w, ",")
 		}
-		fmt.Fprint(w, "]")
+		io.WriteString(w, "]")
 	case reflect.Func, reflect.Chan, reflect.UnsafePointer:
 		fmt.Fprintf(w, "%s:%v", v.Kind(), !v.IsNil())
+	case reflect.String:
+		io.WriteString(w, strconv.Quote(v.String()))
+	case reflect.Bool:
+		io.WriteString(w, strconv.FormatBool(v.Bool()))
+	case reflect.Int, reflect.Int64:
+		io.WriteString(w, strconv.FormatInt(v.Int(), 10))
 	default:
 		fmt.Fprintf(w, "%#v", v.Interface())
 	}

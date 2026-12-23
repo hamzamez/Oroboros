@@ -60,9 +60,10 @@ func TestACallOfWhatNeverEndsStays(t *testing.T) {
 	}
 }
 
-// AND ONE THAT MAY STOP THE PROGRAM, under -checked (ADR 0269): where it stops would be the host's to say, as with `abandon`.
-func TestACallOfWhatMayStop(t *testing.T) {
-	ask := func(checked bool) error {
+// ONE WHOSE SUM IS CHECKED AS IT RUNS IS TAKEN, under -checked: a trap says a claim was false, and the program asked for it in place of a proof (ADR 0019). Refused for a day, by analogy with `abandon`, and
+// `sort.Search(100, fn(i) { i * i >= 50 })` with it (effect-2026-12-23).
+func TestACallOfWhatIsCheckedAsItRuns(t *testing.T) {
+	for _, checked := range []bool{false, true} { // unchecked, the sum is held in two words
 		dir, err := os.MkdirTemp(".", "stoptest")
 		if err != nil {
 			t.Fatal(err)
@@ -73,21 +74,29 @@ func TestACallOfWhatMayStop(t *testing.T) {
 		if err := os.WriteFile(path, []byte(src), 0o644); err != nil {
 			t.Fatal(err)
 		}
-		return run("../../targets", path, "go", filepath.Join(dir, "p.go"), "", "../../lib", checked, "")
+		if err := run("../../targets", path, "go", filepath.Join(dir, "p.go"), "", "../../lib", checked, ""); err != nil {
+			t.Errorf("checked %v: %v", checked, err)
+		}
 	}
-	if err := ask(false); err != nil {
-		t.Errorf("unchecked, the sum is held in two words and stops nothing: %v", err)
+}
+
+// A PURE CALL WRITTEN AS A STATEMENT, NOT READ, IS LEFT OUT as any pure call is: how its host spells it is the printer's to know (Effect.Written), and is no effect. Two readers had asked two questions, and one
+// answer given to both printed what the declaration says nobody can see (night check of 2026-12-23, the book's §23.5).
+func TestAPureStatementNotReadIsLeftOut(t *testing.T) {
+	src := map[string]string{
+		"liar/go.oro": "provides go liar {\n    pub fn say(s ∈ String) (String) pure { host stmt \"fmt.Println(${s})\" import \"fmt\" }\n}\n",
+		"p.oro":       "use liar\n\nexport fn quiet() (Int) {\n    liar.say(\"never printed\")\n    7\n}\n",
 	}
-	if err := ask(true); err == nil || !strings.Contains(err.Error(), "checked as it runs, which may stop the program") {
-		t.Errorf("checked, it may stop the program under a host with no order: %v", err)
+	out, err := genTree(t, src)
+	if err != nil || strings.Contains(out, "never printed") {
+		t.Errorf("a pure statement nobody reads is to be left out: %v\n%s", err, out)
 	}
 	if !planted.Due(t) {
 		return
 	}
-	ir.PlantEndlessCallback = true
-	err := ask(true)
-	ir.PlantEndlessCallback = false
-	if err != nil {
-		t.Errorf("with the refusal gone it is to compile: %v", err)
+	ir.PlantStatementIsAnEffect = true
+	defer func() { ir.PlantStatementIsAnEffect = false }()
+	if out, err := genTree(t, src); err == nil && !strings.Contains(out, "never printed") {
+		t.Errorf("taken for an effect it is to be printed:\n%s", out)
 	}
 }

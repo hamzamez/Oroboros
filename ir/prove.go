@@ -187,7 +187,7 @@ func newProver(tg *emit.Target, f *Func) *prover {
 				if s.isTerm() {
 					x.def[v] = s
 				}
-				if s.Op == OTabulate || !PlantLiteralTwice && (s.Op == OArray || s.Op == OGlobal) {
+				if s.Op == OTabulate || !PlantLiteralTwice && (s.Op == OArray || s.Op == OGlobal) || x.pureTable(s) {
 					x.rules = append(x.rules, v)
 				}
 			}
@@ -245,7 +245,7 @@ func (x *prover) rep(v V) V {
 			v = s.Args[0]
 			continue
 		}
-		if s := x.def[v]; s != nil && (s.Op == OTabulate || !PlantLiteralTwice && (s.Op == OArray || s.Op == OGlobal)) { // one rule's table, made twice, is one table; and one of constants (litspec-2026-12-19)
+		if s := x.def[v]; s != nil && (s.Op == OTabulate || !PlantLiteralTwice && (s.Op == OArray || s.Op == OGlobal) || x.pureTable(s)) { // one rule's table, made twice, is one table; and one of constants (litspec-2026-12-19)
 			if w, ok := x.tables[v]; ok {
 				return w
 			}
@@ -267,27 +267,54 @@ func (x *prover) rep(v V) V {
 	}
 }
 
-// constants is a table of integer constants written out, "" where it is another: a constant of the program's or the same made where it is read (ADR 0209).
+// pureTable says s is a pure function's table, which is one with that of any call of it alike: f(x) = f(x), its length and each element (claimtable.go).
+func (x *prover) pureTable(s *Stmt) bool {
+	if s.Op != OCall || len(s.Res) != 1 || x.tg == nil || PlantClaimsTableNamed {
+		return false
+	}
+	p := x.tg.Prims.At(s.Name)
+	return p.Pure && p.Kind != "stmt" && isTable(p.Result)
+}
+
+// constants is a table of constants written out, "" where it is another: a constant of the program's or the same made where it is read (ADR 0209). OF ANY KIND: a list of names read twice is one list, and until
+// 2026-12-23 it was one of integers alone, so of `ks[i]` read twice no one knew that it is one string.
 func (x *prover) constants(s *Stmt) string {
-	xs, ok := GlobalInts(s)
-	if s.Op == OArray {
-		ok = true
+	var lits []*core.Term
+	switch {
+	case s.Op == OArray:
 		for _, a := range s.Args {
 			d := x.def[a]
-			if d == nil || d.Op != OConst || d.Lit == nil || d.Lit.Kind != core.KInt {
+			if d == nil || d.Op != OConst || d.Lit == nil {
 				return ""
 			}
-			xs = append(xs, d.Lit.Int)
+			lits = append(lits, d.Lit)
 		}
-	}
-	switch {
-	case !ok:
+	case s.Op == OGlobal && s.Lit != nil && s.Lit.Kind == core.KApp && len(s.Lit.Kids) > 0 && s.Lit.Kids[0].Kind == core.KName && s.Lit.Kids[0].Name == "array":
+		lits = s.Lit.Kids[1:]
+	default:
 		return ""
-	case PlantLiteralByLength:
-		return fmt.Sprintf("constants %d", len(xs))
 	}
-	return fmt.Sprint("constants ", xs)
+	if PlantLiteralByLength {
+		return fmt.Sprintf("constants %d", len(lits))
+	}
+	var b strings.Builder
+	b.WriteString("constants")
+	for _, l := range lits {
+		switch l.Kind {
+		case core.KInt, core.KStr, core.KBool:
+		default:
+			return "" // a numeral is an element of the sort it stands at, which its text does not say
+		}
+		if l.Kind != core.KInt && PlantLiteralIntsAlone {
+			return ""
+		}
+		fmt.Fprintf(&b, " %d:%q", l.Kind, core.ShowTerm(l))
+	}
+	return b.String()
 }
+
+// PlantLiteralIntsAlone knows a table of integers written twice for one, and no other (TestStringsAreInOrder).
+var PlantLiteralIntsAlone bool
 
 // PlantLiteralTwice has each table of constants be another's equal nowhere, as before, and PlantLiteralByLength takes two of one length for one (TestAClaimOfALiteralTable).
 var PlantLiteralTwice, PlantLiteralByLength bool
@@ -1183,6 +1210,10 @@ var PlantBitsOneNumber bool
 func (x *prover) length(t V) presburger.Lin {
 	r := x.lroot(t)
 	s := x.def[r]
+	if s != nil && x.pureTable(s) {
+		r = x.rep(r)
+		s = x.def[r]
+	}
 	if s != nil {
 		switch s.Op {
 		case OArray:
@@ -3537,6 +3568,11 @@ func provenOr(tg *emit.Target, f *Func, checked bool, keys *[]string) error {
 		if ProveHook != nil {
 			ProveHook(tg, f)
 		}
+		// but for A BINDER'S ENDS, which the decision reads once and are then no code's (settleEnds): left to the one after, `n - 1` was computed for nothing and counted
+		if endsLeft(f) {
+			f.facts = runAnalysis(tg, f, true).fs
+			settleEnds(tg, f)
+		}
 		f.claimsToCalls(tg)
 		EraseClaims(f)
 		Prune(tg, f.Body, f.Params)
@@ -3547,6 +3583,7 @@ func provenOr(tg *emit.Target, f *Func, checked bool, keys *[]string) error {
 		mode Mode
 		held bool
 	}
+	claimTables(tg, f)
 	was := map[*Stmt]verdict{} // the decision's verdicts are the program's to take, after the claims (a trap held with them)
 	f.Walk(func(r *Region) {
 		for i := range r.Stmts {

@@ -27,7 +27,13 @@ type Effect struct {
 	Claims  bool   // a claim owed
 	Assumes bool   // a claim taken
 	Out     Ways
+
+	// Written is no effect: it is done by a statement of the host's, so a printer writes it at its place and never inside an expression. Declared pure and not read, it goes as any other.
+	Written bool
 }
+
+// PlantStatementIsAnEffect takes a pure call written as a statement for one that does something (TestAPureStatementNotReadIsLeftOut).
+var PlantStatementIsAnEffect bool
 
 // Or is the union.
 func (e Effect) Or(f Effect) Effect {
@@ -36,7 +42,7 @@ func (e Effect) Or(f Effect) Effect {
 	}
 	e.Cells, e.Asks, e.Stores, e.Makes = e.Cells || f.Cells, e.Asks || f.Asks, e.Stores || f.Stores, e.Makes || f.Makes
 	e.Loops, e.Claims, e.Assumes, e.Out = e.Loops || f.Loops, e.Claims || f.Claims, e.Assumes || f.Assumes, e.Out|f.Out
-	e.Partial = e.Partial || f.Partial
+	e.Partial, e.Written = e.Partial || f.Partial, e.Written || f.Written
 	return e
 }
 
@@ -91,11 +97,16 @@ func (x *Effects) Stmt(s *Stmt) Effect {
 	}
 	switch s.Op {
 	case OFn:
+		if s.Type == ProofRegion && len(s.Sub) == 1 && !PlantProofPruned { // no call is given it: what it claims is owed where it stands
+			e.Claims = x.Region(s.Sub[0]).Claims
+		}
 		return e
 	case OCall:
-		if q, ok := x.tg.Prims.Get(s.Name); !ok || !q.Pure || q.Kind == "stmt" {
+		q, ok := x.tg.Prims.Get(s.Name)
+		if !ok || !q.Pure || PlantStatementIsAnEffect && q.Kind == "stmt" {
 			e.Calls, e.Out = s.Name, e.Out|Abandons|Endless
 		}
+		e.Written = ok && q.Kind == "stmt"
 		for _, a := range s.Args {
 			if b := x.fns[a]; b != nil && !PlantLatentEffectUnread {
 				e = e.Or(x.Region(b))

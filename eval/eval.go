@@ -113,6 +113,7 @@ type ev struct {
 	saidElems map[ir.V]bool       // and these tables' are, at the head
 	assuming  bool                // a formula being made is assumed, not owed (elems: logic.go)
 	byCode    *coded              // a claim being proven at its elements, its calls run (element.go)
+	byPromise bool                // a claim owed is being made, and a host's call whose promise is no law has no term there (element.go)
 	theorem   bool                // what is assumed now is proven elsewhere in the program (ir.Claim.Theorem)
 	unkMod    string              // the module a target definition at its unknowns names its sets in
 	names     map[ir.V]*core.Term // how a message shows a value
@@ -1963,7 +1964,7 @@ func (e *ev) apply(f Val, as []Val) Val {
 		}
 		var v Val
 		if f.def != "" && f.def != e.entryOf {
-			whole := e.logic == nil && e.prog.takesFunction(f.def) && e.prog.whole(f.def)
+			whole := e.logic == nil && (e.prog.takesFunction(f.def) && e.prog.whole(f.def) || e.prog.shared(f.def))
 			as := as
 			if whole && !PlantClaimsTableRun {
 				as = e.ownRules(given, as)

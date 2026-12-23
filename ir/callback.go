@@ -219,6 +219,9 @@ var PlantCallbackResultUnchecked bool
 // it, a host call that prints or a crash, is refused. Under `ordered`, or a
 // count of at most one, the activations are a sequence, and an effect's
 // history is that sequence's.
+//
+// AN OPERATION CHECKED AS IT RUNS IS NONE OF THESE: under -checked it stops the program where a claim was false, which the
+// program asked for in place of a proof (ADR 0019), as any claim that is run; it is not how the program chose to end.
 func CheckCallbackEffects(tg *emit.Target, f *Func) error {
 	var err error
 	kept, fx := KeptFns(tg, f), EffectsOf(tg, f.Body)
@@ -248,10 +251,6 @@ func CheckCallbackEffects(tg *emit.Target, f *Func) error {
 					"of its calls (%s is not `ordered`): the effect's history would be the host's, which may "+
 					"differ between releases (Theorem D, ADR 0143). Make the λ pure, or pass it to a host whose "+
 					"declaration is `ordered`", who, core.ShowName(name), core.ShowSet(q))
-			} else if e.Out&Abandons != 0 && !PlantEndlessCallback {
-				err = fmt.Errorf("%s has an operation checked as it runs, which may stop the program, and its host does not promise the order or the "+
-					"number of its calls (%s is not `ordered`): where the program stops would be the host's, which may differ between releases (ADR 0269). "+
-					"Narrow what it computes of, or pass the λ to a host whose declaration is `ordered`", who, core.ShowSet(q))
 			} else if e.Out&Endless != 0 && !PlantEndlessCallback {
 				// whether it is called at all is the host's too, and so whether the program goes on (ADR 0269 item 3)
 				err = fmt.Errorf("%s has a loop that is not proven to end, and its host does not promise the order or the number "+

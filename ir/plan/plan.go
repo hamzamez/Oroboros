@@ -97,7 +97,7 @@ func New(tg *emit.Target, f *ir.Func) *Plan {
 
 // CallEffect says a call has an effect: its operation's, or THE LATENT EFFECT of a λ it is given (ir/effect.go): slices.EqualFunc is pure, and given a λ that writes a
 // cell its call is not: unread, it was dropped, and the cell kept its value from before the call.
-func (p *Plan) CallEffect(s *ir.Stmt) bool { return p.fx.Stmt(s).Seen() }
+func (p *Plan) CallEffect(s *ir.Stmt) bool { e := p.fx.Stmt(s); return e.Seen() || e.Written }
 
 // LentFn says s is a lending variant's λ (emit/lend.go): its operand the
 // buffer the call lends, its last parameter that buffer, each exit handing its
@@ -411,7 +411,7 @@ func (p *Plan) liveIn(s *ir.Stmt, uses []int) bool {
 // PureRegion: every operation in r is pure and total, and makes nothing to be filled.
 func (p *Plan) PureRegion(r *ir.Region) bool {
 	e := p.fx.Region(r)
-	return !e.Seen() && !e.Stores && !e.Makes && !e.Loops && !e.Partial
+	return !e.Seen() && !e.Written && !e.Stores && !e.Makes && !e.Loops && !e.Partial
 }
 
 // ---------------------------------------------------------------- regions
@@ -1165,7 +1165,7 @@ func (p *Plan) effect(s *ir.Stmt) bool {
 		return false
 	}
 	e := p.fx.Stmt(s)
-	return e.Seen() || e.Stores || e.Makes || e.Loops || e.Partial
+	return e.Seen() || e.Written || e.Stores || e.Makes || e.Loops || e.Partial
 }
 
 // windows are the values that may be a part of the host's memory (ADR 0191 item 2): what a call that is not pure answers where its

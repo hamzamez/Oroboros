@@ -81,8 +81,15 @@ module go/strings {
     pub fn EqualFold(s ∈ bytestring, t ∈ bytestring) (Bool) pure {
         host expr "strings.EqualFold(${s}, ${t})" import "strings"
     }
-    // Lexicographic order on bytes, as a sign: {−1, 0, 1}.
-    pub fn Compare(a ∈ bytestring, b ∈ bytestring) (-1..1) pure {
+    // Lexicographic order on bytes, as a sign: {−1, 0, 1}, and what that sign says (strings/compare.go is bytealg.CompareString: the first byte that
+    // differs decides, and a prefix comes first).
+    pub fn Compare(a ∈ bytestring, b ∈ bytestring) (r ∈ -1..1) pure
+        ensure (r == 0 ⇒ len(bytes_of_string(a)) == len(bytes_of_string(b)) && (∀ i ∈ 0..len(bytes_of_string(a)) - 1 : bytes_of_string(a)[i] == bytes_of_string(b)[i])) &&
+            (r < 0 ⇒ (∃ k ∈ 0..len(bytes_of_string(a)) : k <= len(bytes_of_string(b)) && (∀ i ∈ 0..k - 1 : bytes_of_string(a)[i] == bytes_of_string(b)[i]) &&
+                (k == len(bytes_of_string(a)) && k < len(bytes_of_string(b)) || k < len(bytes_of_string(a)) && k < len(bytes_of_string(b)) && bytes_of_string(a)[k] < bytes_of_string(b)[k]))) &&
+            (r > 0 ⇒ (∃ k ∈ 0..len(bytes_of_string(b)) : k <= len(bytes_of_string(a)) && (∀ i ∈ 0..k - 1 : bytes_of_string(a)[i] == bytes_of_string(b)[i]) &&
+                (k == len(bytes_of_string(b)) && k < len(bytes_of_string(a)) || k < len(bytes_of_string(a)) && k < len(bytes_of_string(b)) && bytes_of_string(b)[k] < bytes_of_string(a)[k])))
+    {
         host expr "strings.Compare(${a}, ${b})" import "strings"
     }
 

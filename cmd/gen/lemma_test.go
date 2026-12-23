@@ -53,6 +53,19 @@ func logicPlanted(t *testing.T, p *bool, what, src, want string) {
 	}
 }
 
+// logicPlantedTwo is logicPlanted of two faults at once, for what two rules each refuse.
+func logicPlantedTwo(t *testing.T, p, q *bool, what, src, want string) {
+	t.Helper()
+	if !planted.DueAt(t, 1) {
+		return
+	}
+	*p, *q = true, true
+	defer func() { *p, *q = false, false }()
+	if err := logicGen(t, src); want == "" && err != nil || want != "" && (err == nil || !strings.Contains(err.Error(), want)) {
+		t.Errorf("%s: want %q, got %v", what, want, err)
+	}
+}
+
 // A LEMMA IS AN INDUCTION (ADR 0230; eval/lemma.go): proven once at unknowns, its conclusion owed at the end of each case, and used at a smaller argument
 // inside its own proof. Each way to prove a false one is asked.
 func TestALemmaIsAnInduction(t *testing.T) {
@@ -236,5 +249,7 @@ func TestALemmaEndsAndDoesNothing(t *testing.T) {
 	})
 	logicPlanted(t, &ir.PlantEndlessInLemma, "with a lemma's loop believed to end", own, "")
 	logicPlanted(t, &ir.PlantEndlessInLemma, "with a called function's believed to", called, "")
-	logicPlanted(t, &ir.PlantStopInLemma, "with a lemma's stop believed passed", stops, "")
+	// heard twice: what stops may not come back (ADR 0269)
+	logicPlanted(t, &ir.PlantStopInLemma, "with a lemma's stop believed passed", stops, "not proven to end")
+	logicPlantedTwo(t, &ir.PlantStopInLemma, &ir.PlantEndlessInLemma, "with a lemma's stop believed passed, and its call's end", stops, "")
 }

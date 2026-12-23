@@ -630,5 +630,18 @@ func settleEnds(tg *emit.Target, f *Func) {
 	})
 }
 
+// endsLeft is whether f has a binder whose ends are still to be settled.
+func endsLeft(f *Func) (left bool) {
+	f.Walk(func(r *Region) {
+		for i := range r.Stmts {
+			left = left || r.Stmts[i].Op == OThe && len(r.Stmts[i].Args) == 3
+		}
+	})
+	return left && !PlantEndsLeft
+}
+
+// PlantEndsLeft computes a claimed binder's ends where every claim is taken, and counts them (TestADefinitionProvenIsTakenAtItsCalls).
+var PlantEndsLeft bool
+
 // PlantClaimArithmeticUnmoded leaves an operation only an assumption reads with no mode, as before (TestAClaimFoldsItsNumerals).
 var PlantClaimArithmeticUnmoded bool

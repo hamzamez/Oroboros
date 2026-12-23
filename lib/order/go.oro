@@ -10,5 +10,11 @@
 provides go order/host {
     use go/strings
 
-    pub fn compare_strings(s ∈ String, t ∈ String) (-1..1) { strings.Compare(s, t) }
+    pub fn compare_strings(s ∈ String, t ∈ String) (r ∈ -1..1)
+        ensure (r == 0 ⇒ len(utf8_encode(s)) == len(utf8_encode(t)) && (∀ i ∈ 0..len(utf8_encode(s)) - 1 : utf8_encode(s)[i] == utf8_encode(t)[i])) &&
+            (r < 0 ⇒ (∃ k ∈ 0..len(utf8_encode(s)) : k <= len(utf8_encode(t)) && (∀ i ∈ 0..k - 1 : utf8_encode(s)[i] == utf8_encode(t)[i]) &&
+                (k == len(utf8_encode(s)) && k < len(utf8_encode(t)) || k < len(utf8_encode(s)) && k < len(utf8_encode(t)) && utf8_encode(s)[k] < utf8_encode(t)[k]))) &&
+            (r > 0 ⇒ (∃ k ∈ 0..len(utf8_encode(t)) : k <= len(utf8_encode(s)) && (∀ i ∈ 0..k - 1 : utf8_encode(s)[i] == utf8_encode(t)[i]) &&
+                (k == len(utf8_encode(t)) && k < len(utf8_encode(s)) || k < len(utf8_encode(s)) && k < len(utf8_encode(t)) && utf8_encode(t)[k] < utf8_encode(s)[k])))
+    { strings.Compare(s, t) }
 }

@@ -222,7 +222,7 @@ func TestDotIsTheSpecExample(t *testing.T) {
 	for _, want := range []string{
 		"(do (assume %4))",        // the export's `where`, assumed at entry (ADR 0028)
 		"(val (%5 int) (len %0))", // measured once, before the loop (ADR 0071)
-		"(loop (init %6 %7)",
+		"(loop ends (init %6 %7)", // proven to end, and the IR says so (ADR 0269)
 		"(val (%11 bool) (ge %10 %5))",
 		"(pi %14 int (%10 lt %5))",
 		"(pi %15 (array f64) ((len %0) gt %14))", // a guard on a measured length guards the table

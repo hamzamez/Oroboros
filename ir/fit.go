@@ -22,13 +22,29 @@ var PlantFitOfOneWord bool
 // PlantQuestionBelieved has a question taken as known by what is asked after it, as a program's claims are, one of which unproven refuses the program: 10^30 was then in a word (TestAFitIsAClaim).
 var PlantQuestionBelieved bool
 
-// fitsAsked is how many operations of one function are asked.
+// fitsAsked is how many operations of one function are asked at a time. A ROUND THAT PROVED ALL IT ASKED IS FOLLOWED BY ANOTHER, so an operation is left in no word where it, or
+// one before it, is not proven, and never for the program's length: twelve operations of a body called twice were proven, and called three times twelve of the thirty-six were asked
+// nothing and the program refused (sharedproof-2026-12-23). One that proves less is the last: what is left is refused, or an integer of any size, whatever the others are. PlantOneRound.
 const fitsAsked = 24
 
+// PlantOneRound asks one round and no other (TestALongerProgramIsAskedAsAShorterOne).
+var PlantOneRound bool
+
 // AskFits asks of each counted operation of f that its interval leaves in no word whether it is in one, and says how many are. f's claims are decided before.
-func AskFits(tg *emit.Target, f *Func, sig *core.Sig) int {
+func AskFits(tg *emit.Target, f *Func, sig *core.Sig) (proven int) {
+	var held map[V]bool // what two words hold, on the facts of the first round: it says how a value is asked, and no answer rests on it
+	for {
+		n, asked := askFits(tg, f, sig, &held)
+		if proven += n; n < asked || asked < fitsAsked || PlantOneRound {
+			return proven
+		}
+	}
+}
+
+// askFits is one round: how many it proved, of how many.
+func askFits(tg *emit.Target, f *Func, sig *core.Sig, held *map[V]bool) (n, asked int) {
 	if PlantFitUnasked || len(f.facts) != f.NV() {
-		return 0
+		return 0, 0
 	}
 	s64 := iv{lo: ei(tg.Word.Lo), hi: ei(tg.Word.Hi)}
 	in := func(v iv, w iv) bool { return v.within(w.lo, w.hi) }
@@ -42,7 +58,6 @@ func AskFits(tg *emit.Target, f *Func, sig *core.Sig) int {
 		digit bool
 	}
 	var asks []ask
-	var held map[V]bool // what two words hold
 	handed := handedAsInt(tg, f, sig)
 	f.Walk(func(r *Region) {
 		for i := range r.Stmts {
@@ -81,10 +96,10 @@ func AskFits(tg *emit.Target, f *Func, sig *core.Sig) int {
 			// WHAT TWO WORDS HOLD IS ASKED OF WHAT IS KNOWN, and no invariant is searched for it: the answer would save a word, and a loop's search is the most a question costs. Which
 			// two words hold is the double word's selection, the greatest set of values whose every use reads them there; what it leaves is searched for, since without a proof it is an
 			// integer of any size, or refused (fitcost-2026-12-15).
-			if held == nil && tg.DoubleWidth == 128 {
-				held = heldInTwoWords(tg, f)
+			if *held == nil && tg.DoubleWidth == 128 {
+				*held = heldInTwoWords(tg, f)
 			}
-			unsought := held[s.Res[0]]
+			unsought := (*held)[s.Res[0]]
 			for _, w := range a.ws {
 				a.cs = append(a.cs, &Claim{Of: "a fit", What: "a fit", Asked: true, Unsought: unsought, P: All(
 					Cmp("ge", &Expr{K: EArg}, ConstBig(w.lo.big())), Cmp("le", &Expr{K: EArg}, ConstBig(w.hi.big())))})
@@ -93,7 +108,7 @@ func AskFits(tg *emit.Target, f *Func, sig *core.Sig) int {
 		}
 	})
 	if len(asks) == 0 {
-		return 0
+		return 0, 0
 	}
 	// each a statement after its operation, and out again: the facts are the decision's, by the values, which a claim defines none of
 	at := map[*Region]map[int][]*Claim{}
@@ -133,7 +148,6 @@ func AskFits(tg *emit.Target, f *Func, sig *core.Sig) int {
 	if FitsAsked != nil {
 		defer func() { FitsAsked(tg, f) }()
 	}
-	n := 0
 	for _, a := range asks {
 		for k, c := range a.cs {
 			if !left[c] {
@@ -148,7 +162,7 @@ func AskFits(tg *emit.Target, f *Func, sig *core.Sig) int {
 			}
 		}
 	}
-	return n
+	return n, len(asks)
 }
 
 // handedAsInt are the values f answers at a result declared `Int`, where one of the unsigned word past the signed is an integer of any size

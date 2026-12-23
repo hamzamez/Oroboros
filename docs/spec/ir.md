@@ -1161,7 +1161,7 @@ call of Go's declaration that realizes it, `go.fmul` and `go.fadd` (numbers.md Â
       (val (%7 (int 0 0)) (const 0))
       (val (%8 (array f64)) (restrict %1 %5))
       (val (%9 f64)
-        (loop (init %6 %7)
+        (loop ends (init %6 %7)
           (region
             (params (%10 f64) (%11 (int 0 9223372036854775807)))
             (val (%12 bool) (ge %11 %5))

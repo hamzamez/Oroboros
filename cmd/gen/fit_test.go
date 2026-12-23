@@ -1,6 +1,7 @@
 package gen
 
 import (
+	"fmt"
 	"github.com/hamzamez/oroboros/planted"
 	"strings"
 	"testing"
@@ -309,5 +310,36 @@ func TestAnIntResultBetweenTheWords(t *testing.T) {
 	ir.PlantResultDemandDropped = false
 	if err == nil || !strings.Contains(err.Error(), "outside target go's signed word") {
 		t.Errorf("with the result's demand dropped the loop is to be refused, got %v", err)
+	}
+}
+
+// A LONGER PROGRAM IS ASKED AS A SHORTER ONE: the fits are asked twenty-four at a time, and a round that proved all it asked is followed by another. Thirty sums, each of its own value and none placed by its
+// interval, are ninety operations; one round left thirty-five of them unasked, and the program refused.
+func TestALongerProgramIsAskedAsAShorterOne(t *testing.T) {
+	if !planted.Due(t) {
+		return
+	}
+	src := func(n int, more string) string {
+		s := "export fn f(t ∈ Array(-2^63..2^63-1) linear, a ∈ 0..2^63-1, b ∈ 0..2^63-1, c ∈ 0..2^63-1) where len(t) == 40 && a + b - c <= 1000 && a + b - c >= 0 {\n"
+		for k := range n {
+			s += fmt.Sprintf("    t[%d] := a - c + %d + b%s\n", k, k, more)
+		}
+		return s + "}\n"
+	}
+	for _, n := range []int{10, 30} {
+		if _, err := surfaceGen(t, "go", map[string]string{"p.oro": src(n, "")}); err != nil {
+			t.Errorf("%d sums: %v", n, err)
+		}
+	}
+	// what is in no word is refused at either length
+	for _, n := range []int{10, 30} {
+		if _, err := surfaceGen(t, "go", map[string]string{"p.oro": src(n, " + 2^64")}); err == nil {
+			t.Errorf("%d sums past both words are accepted", n)
+		}
+	}
+	ir.PlantOneRound = true
+	defer func() { ir.PlantOneRound = false }()
+	if _, err := surfaceGen(t, "go", map[string]string{"p.oro": src(30, "")}); err == nil || !strings.Contains(err.Error(), "cannot be proven to stay inside the word") {
+		t.Errorf("asked one round, thirty sums are to be refused, got %v", err)
 	}
 }

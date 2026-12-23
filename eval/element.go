@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"github.com/hamzamez/oroboros/core"
+	"github.com/hamzamez/oroboros/emit"
 	"github.com/hamzamez/oroboros/ir"
 )
 
@@ -23,9 +24,9 @@ func (e *ev) byElements(x Exp, en *env, claim func(p *ir.Prop, args []ir.V)) (wh
 	if PlantClaimCallsUnrun || e.logic != nil || e.takes() || e.prog.normal || e.cur.closed {
 		return loopInFormula
 	}
-	was := e.byCode
-	e.byCode = &coded{}
-	defer func() { e.byCode = was }()
+	was, by := e.byCode, e.byPromise
+	e.byCode, e.byPromise = &coded{}, false
+	defer func() { e.byCode, e.byPromise = was, by }()
 	defer func() {
 		if r := recover(); r != nil {
 			u, ok := r.(undecided)
@@ -367,6 +368,41 @@ func (e *ev) ran(f Val, as []Val) (Val, bool) {
 	e.logic, e.byCode.asked = nil, false
 	defer func() { e.logic, e.byCode.asked = logic, true }()
 	return e.apply(f, vs), true
+}
+
+// A HOST'S FUNCTION WHOSE PROMISE IS NO LAW IS RUN SO TOO. What a pure function promises of integers alone goes with its symbol wherever that stands (ir.Law). What `strings.Compare(a, b)` promises is of the bytes
+// of two strings, where they first differ, and a symbol had none of it: `sort.by(…, strings.Compare)` was refused its order, which the declaration says. Called at an element it has it, as anywhere in a program.
+
+// promises is whether p is such a function, of a value that is no table (ir/claimtable.go makes those).
+func promises(tg *emit.Target, p emit.Prim) bool {
+	return p.Pure && !p.Spec && p.Ensures != nil && len(p.Results) <= 1 && len(p.Args) > 0 && ir.ElemOf(tg, p.Result) == "" && !PlantHostPromiseUnread
+}
+
+// PlantHostPromiseUnread has a host's function in a claim be a symbol of which nothing is said, as before (TestStringsAreInOrder).
+var PlantHostPromiseUnread bool
+
+// ranHost is ran of a host's function.
+func (e *ev) ranHost(name string, as []Val) (Val, bool) {
+	if e.byCode == nil || !e.byCode.asked || e.logic == nil {
+		return nil, false
+	}
+	for _, a := range as {
+		switch a.(type) {
+		case term, prop, place, clo:
+			return nil, false
+		}
+	}
+	logic := e.logic
+	e.logic, e.byCode.asked = nil, false
+	defer func() { e.logic, e.byCode.asked = logic, true }()
+	return e.prim(name, as), true
+}
+
+// owedFormula is formula of a claim that is owed: where a host's promise is asked for, its call has no term, and the claim is proven at its elements.
+func (e *ev) owedFormula(f func() Val) (p *ir.Prop, args []ir.V, why string) {
+	defer func(was bool) { e.byPromise = was }(e.byPromise)
+	e.byPromise = !PlantClaimCallsUnrun && e.byCode == nil && e.logic == nil && !e.takes() && !e.prog.normal && !e.cur.closed
+	return e.formula(f)
 }
 
 // asTables gives a claimed definition its tables, in a proof at elements.

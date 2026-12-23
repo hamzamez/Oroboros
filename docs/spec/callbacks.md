@@ -223,7 +223,6 @@ Each answer is the compiler's, asked 2026-12-12.
 | `t = array { fn(x) { x + 1 }, fn(x) { x + 2 } }; t[a](1)`, a known only at run time | *"which function a choice gives is not known before the program runs …: apply it in each arm"* |
 | a λ that writes a cell, given to `strings.IndexFunc` | *"… writes a place, and the host does not promise the order of its calls (ADR 0143)"* |
 | a λ with a loop not proven to end, given to `strings.IndexFunc` | *"the λ has a loop that is not proven to end, and its host does not promise the order or the number of its calls …"* (ADR 0269); to `slices.EqualFunc`, which is `ordered`, it is built, and the call stays though nothing reads it |
-| under `-checked`, a λ whose sum may stop the program, given to `strings.IndexFunc` | *"the λ has an operation checked as it runs, which may stop the program …"* |
 | `strings.IndexFunc(s, fn(r) { r })` | *"the function given to `go/strings`.IndexFunc answers: r is Int, but Bool is required here"* |
 | `strings.IndexFunc(s, fn(r, q) { … })` | refused: a function of two arguments is given one |
 | `fn digit(c ∈ 0..9)` given by name | *"digit's parameter c is in 0..9, which is not proven here"* |

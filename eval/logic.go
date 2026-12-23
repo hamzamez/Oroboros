@@ -309,6 +309,10 @@ func (e *ev) logicPrim(name string, as []Val) Val {
 			return bytesOf(l.t.Str)
 		}
 	}
+	// AND g IS THE ENCODING ON Σ*, `ensure b == utf8_encode(s)`: of a String, a host's string of the program's own text, it is the language's name, so what a host says of its strings' bytes is said of the text's
+	if len(as) == 1 && e.tg.LawEncodes(name) && e.sortOf(e.read(as[0])) == "string" && !PlantEncodingApart {
+		name = "utf8-encode"
+	}
 	p, known := e.tg.Prims.Get(name)
 	if !known && e.tg.Prims.At("go."+name).Name != "" { // a bare name in an axiom of Go's is of Go's own module
 		return e.logicPrim("go."+name, as)
@@ -355,12 +359,24 @@ func (e *ev) logicPrim(name string, as []Val) Val {
 	if known && p.Spec && e.inInvariant && !PlantSpecInInvariant {
 		e.refuse("%s is the logic's, and a loop's `invariant` holds it past the call it is a fact of (ADR 0200)", core.ShowName(name))
 	}
+	law := e.prog.hostLaw(name, p, known)
+	if known && law == nil && promises(e.tg, p) {
+		if v, ok := e.ranHost(name, as); ok {
+			return v
+		}
+		if e.byPromise {
+			panic(undecided{loopInFormula})
+		}
+	}
 	var xs []*ir.Expr
 	for _, a := range as {
 		xs = append(xs, e.termOf(e.read(a)))
 	}
-	return term{&ir.Expr{K: ir.ESym, X: name, Args: xs, Law: e.prog.hostLaw(name, p, known)}}
+	return term{&ir.Expr{K: ir.ESym, X: name, Args: xs, Law: law}}
 }
+
+// PlantEncodingApart has a host's bytes of a text be other bytes than the text's own (TestStringsAreInOrder).
+var PlantEncodingApart bool
 
 // hostLaw is what a host's pure function of integers promises of its value, as a law of its symbol (ir.Law), nil where it promises nothing the logic has a formula of.
 func (p *Program) hostLaw(name string, h emit.Prim, known bool) *ir.Law {

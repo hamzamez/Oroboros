@@ -30,6 +30,7 @@ type Program struct {
 	notProven  map[string]refusal  // why a definition's claims were not
 	speaks     map[string]bool     // whether a definition speaks of one
 	standing   map[string]bool     // whether a definition's claim stands with its body's, where asked (logic.go)
+	pathsOf    map[string]int      // how many call paths come to a definition (shared.go)
 	wholes     map[string]bool     // the definitions proven whole, their bodies' claims with them (element.go)
 	owing      bool                // one is being
 	tags       map[string]string

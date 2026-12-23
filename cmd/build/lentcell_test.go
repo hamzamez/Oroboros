@@ -32,7 +32,7 @@ export fn main() { var b := true; p(b); io.print_line(if b { "yes" } else { "no"
 	}
 	for _, c := range []struct{ src, want string }{
 		{strings.Replace(tab, "{ 7, n }", "{ 12, n }", 1), "an element of|what it leaves in the buffer it is lent is in"},
-		{strings.Replace(str, `s ++ "x"`, "3", 1), "3 is Int, but String is required|an integer literal is Int, but String is required"},
+		{strings.Replace(str, `s ++ "x"`, "3", 1), "s holds String, and what is written in it here is Int"},
 	} {
 		if _, err := buildAndRunNoExec(t, c.src, "go"); !says(err, c.want) {
 			t.Errorf("a value outside the cell's set: want it refused with %q, got %v", c.want, err)

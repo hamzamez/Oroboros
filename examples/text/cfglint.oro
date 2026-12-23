@@ -1,0 +1,79 @@
+// cfglint FILE...: the mistakes of configuration files, each on a line as a compiler writes it, `FILE:LINE:COLUMN: what`.
+//
+//   listen-port = 8080;
+//   log.level   = "debug";     // a name may have dots and dashes in it
+//   retries     = 3;
+//
+// A file is a word of entries, NAME = VALUE ;, a value a number, a text or a name, with Go's comments anywhere. Said of it: what is no token, a text that does not end or a
+// number no base has; and what is no entry. Status 0 where nothing was, 1 where something was, 2 for a file that cannot be read.
+//
+// WHAT IT IS. The scanner is the longest-match factorization of the text into tokens, Go's own but for the names: which characters make one is a PREDICATE of the program's, and
+// what is said of a text that has no factorization is a function of the program's too, both kept by the scanner and called while it reads (targets/go/text/scanner.oro). Over the
+// tokens the entry is a word of four, so the reader is an automaton of four states, and after a mistake it goes on at the next `;`.
+use go
+use go/os as gos
+use go/bufio
+use go/fmt
+use go/text/scanner
+use go/text/scanner/Position
+use go/text/scanner/Scanner
+use go/os/File
+use go/unicode
+use result
+
+fn say(at, what) { ignore(fmt.Printf("%s: %s\n", Position.String(at), what)) }
+
+fn one(n ∈ 0..2^53 inout) { n := if n < 2^53 { n + 1 } else { n } }
+fn seen(n ∈ 0..2^53 inout) { n }
+
+// what a state of the entry wants, and whether a token is one
+fn wants(state) { case { state == 0 -> "a name"; state == 1 -> "="; state == 2 -> "a value"; else -> ";" } }
+fn fits(state, tok) {
+    case {
+        state == 0 -> tok == scanner.Ident
+        state == 1 -> tok == 61
+        state == 2 -> tok == scanner.Ident || tok == scanner.Int || tok == scanner.Float || tok == scanner.String || tok == scanner.RawString
+        else -> tok == 59
+    }
+}
+
+// the entries of one file; state 4 is after a mistake, until the next `;`
+fn entries(s, n ∈ 0..2^53 inout) {
+    loop state = 0 {
+        else -> {
+            tok = Scanner.Scan(s)
+            case {
+                tok == scanner.EOF -> if state != 0 && state != 4 { say(Scanner.Pos(s), fmt.Sprintf("the file ends where %s was to be", wants(state))); one(n) }
+                state == 4 -> again(if tok == 59 { 0 } else { 4 })
+                fits(state, tok) -> again(if state == 3 { 0 } else { state + 1 })
+                else -> {
+                    say(Scanner.Position(s), fmt.Sprintf("%s where %s was to be", Scanner.TokenText(s), wants(state)))
+                    one(n)
+                    again(if tok == 59 { 0 } else { 4 })
+                }
+            }
+        }
+    }
+}
+
+fn letter(ch, i) { unicode.IsLetter(ch) || ch == 95 || (i > 0 && (unicode.IsDigit(ch) || ch == 45 || ch == 46)) }
+
+export fn main() {
+    var mistakes := 0
+    av = gos.Args()
+    read = loop i = 1, fine = true {
+        i >= len(av) -> fine
+        else -> case gos.Open(av[i]) {
+            result.'err(e) -> { ignore(fmt.Fprintln(gos.Stderr(), "cfglint:", e)); again(i + 1, false) }
+            result.'ok(f) -> {
+                s = Scanner.SetFilename(Scanner.Init(Scanner.new(), bufio.NewReader(f)), av[i])
+                ignore(Scanner.SetIsIdentRune(s, fn(ch, i) { letter(ch, i) }))
+                ignore(Scanner.SetError(s, fn(at, what) { say(Scanner.Pos(at), what); one(mistakes) }))
+                entries(s, mistakes)
+                ignore(File.Close(f))
+                again(i + 1, fine)
+            }
+        }
+    }
+    gos.Exit(if len(av) < 2 { ignore(fmt.Fprintln(gos.Stderr(), "usage: cfglint FILE...")); 2 } else { if !read { 2 } else { if seen(mistakes) > 0 { 1 } else { 0 } } })
+}

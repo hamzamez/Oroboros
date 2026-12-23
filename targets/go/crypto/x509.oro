@@ -24,10 +24,11 @@
 // SystemCertPool reads the machine's store. An empty pool as o's roots is a pool with no root, refused of every certificate, and never the
 // system's: a program that wants the system's says so.
 //
-// WHAT IS NOT DECLARED: CertPool.AddCertWithConstraint, which keeps a function of the program's for Verify to call later, from other
-// goroutines (a callback the host keeps); and what waits for a type another package declares: of net, a certificate's and a request's
-// IPAddresses and a certificate's PermittedIPRanges and ExcludedIPRanges; of encoding/asn1, OIDFromASN1OID, OID.EqualASN1OID, and a
-// certificate's UnhandledCriticalExtensions, UnknownExtKeyUsage and PolicyIdentifiers.
+// A POOL'S CONSTRAINT (ADR 0267) is a function of the program's that the pool keeps, and Verify calls, on the goroutine that verifies, of each chain it builds to that
+// certificate: "constraint may be called concurrently from multiple goroutines", so it is not `ordered`, and can only refuse a chain.
+//
+// WHAT IS NOT DECLARED is what waits for a type another package declares, encoding/asn1's: OIDFromASN1OID, OID.EqualASN1OID, and a certificate's
+// UnhandledCriticalExtensions, UnknownExtKeyUsage and PolicyIdentifiers.
 module go/crypto/x509 {
     use result
     pub set Certificate = host "*x509.Certificate"
@@ -209,6 +210,10 @@ module go/crypto/x509 {
     module CertPool {
         // cert is a root, or an intermediate, by the option the pool is given at
         pub fn AddCert(self ∈ CertPool, cert ∈ `go/crypto/x509`.Certificate) (CertPool) { host stmt "${self}.AddCert(${cert})" }
+        // and one trusted for some chains: each that Verify builds to cert is given to constraint, the leaf first, and one it answers an error of is
+        // no chain. The pool keeps it, and "constraint may be called concurrently from multiple goroutines"
+        pub set Constraint = fn(chain ∈ Array(`go/crypto/x509`.Certificate)) (e ∈ Option(error))
+        pub fn AddCertWithConstraint(self ∈ CertPool, cert ∈ `go/crypto/x509`.Certificate, constraint ∈ Constraint) (CertPool) { host stmt "${self}.AddCertWithConstraint(${cert}, ${constraint})" }
         // every certificate of a PEM text; false where it held none that parses
         pub fn AppendCertsFromPEM(self ∈ CertPool, pemCerts ∈ Array(0..255)) (Bool) ensure pemCerts' == pemCerts { host expr "${self}.AppendCertsFromPEM(${pemCerts})" }
         pub fn Clone(self ∈ CertPool) (CertPool) { host expr "${self}.Clone()" }
@@ -285,6 +290,12 @@ module go/crypto/x509 {
         pub fn SetIssuingCertificateURL(self ∈ `go/crypto/x509`.Certificate, v ∈ Array(bytestring)) (`go/crypto/x509`.Certificate) ensure v' == v { host stmt "${self}.IssuingCertificateURL = ${v}" }
         pub fn DNSNames(self ∈ `go/crypto/x509`.Certificate) (Array(bytestring)) pure { host expr "${self}.DNSNames" }
         pub fn SetDNSNames(self ∈ `go/crypto/x509`.Certificate, v ∈ Array(bytestring)) (`go/crypto/x509`.Certificate) ensure v' == v { host stmt "${self}.DNSNames = ${v}" }
+        pub fn IPAddresses(self ∈ `go/crypto/x509`.Certificate) (Array(`go/net`.IP)) pure { host expr "${self}.IPAddresses" }
+        pub fn SetIPAddresses(self ∈ `go/crypto/x509`.Certificate, v ∈ Array(`go/net`.IP)) (`go/crypto/x509`.Certificate) ensure v' == v { host stmt "${self}.IPAddresses = ${v}" }
+        pub fn PermittedIPRanges(self ∈ `go/crypto/x509`.Certificate) (Array(`go/net`.IPNet)) pure { host expr "${self}.PermittedIPRanges" }
+        pub fn SetPermittedIPRanges(self ∈ `go/crypto/x509`.Certificate, v ∈ Array(`go/net`.IPNet)) (`go/crypto/x509`.Certificate) ensure v' == v { host stmt "${self}.PermittedIPRanges = ${v}" }
+        pub fn ExcludedIPRanges(self ∈ `go/crypto/x509`.Certificate) (Array(`go/net`.IPNet)) pure { host expr "${self}.ExcludedIPRanges" }
+        pub fn SetExcludedIPRanges(self ∈ `go/crypto/x509`.Certificate, v ∈ Array(`go/net`.IPNet)) (`go/crypto/x509`.Certificate) ensure v' == v { host stmt "${self}.ExcludedIPRanges = ${v}" }
         pub fn EmailAddresses(self ∈ `go/crypto/x509`.Certificate) (Array(bytestring)) pure { host expr "${self}.EmailAddresses" }
         pub fn SetEmailAddresses(self ∈ `go/crypto/x509`.Certificate, v ∈ Array(bytestring)) (`go/crypto/x509`.Certificate) ensure v' == v { host stmt "${self}.EmailAddresses = ${v}" }
         pub fn URIs(self ∈ `go/crypto/x509`.Certificate) (Array(`go/net/url`.URL)) pure { host expr "${self}.URIs" }
@@ -347,6 +358,8 @@ module go/crypto/x509 {
         pub fn SetExtraExtensions(self ∈ `go/crypto/x509`.CertificateRequest, v ∈ Array(`go/crypto/x509/pkix`.Extension)) (`go/crypto/x509`.CertificateRequest) ensure v' == v { host stmt "${self}.ExtraExtensions = ${v}" }
         pub fn DNSNames(self ∈ `go/crypto/x509`.CertificateRequest) (Array(bytestring)) pure { host expr "${self}.DNSNames" }
         pub fn SetDNSNames(self ∈ `go/crypto/x509`.CertificateRequest, v ∈ Array(bytestring)) (`go/crypto/x509`.CertificateRequest) ensure v' == v { host stmt "${self}.DNSNames = ${v}" }
+        pub fn IPAddresses(self ∈ `go/crypto/x509`.CertificateRequest) (Array(`go/net`.IP)) pure { host expr "${self}.IPAddresses" }
+        pub fn SetIPAddresses(self ∈ `go/crypto/x509`.CertificateRequest, v ∈ Array(`go/net`.IP)) (`go/crypto/x509`.CertificateRequest) ensure v' == v { host stmt "${self}.IPAddresses = ${v}" }
         pub fn EmailAddresses(self ∈ `go/crypto/x509`.CertificateRequest) (Array(bytestring)) pure { host expr "${self}.EmailAddresses" }
         pub fn SetEmailAddresses(self ∈ `go/crypto/x509`.CertificateRequest, v ∈ Array(bytestring)) (`go/crypto/x509`.CertificateRequest) ensure v' == v { host stmt "${self}.EmailAddresses = ${v}" }
         pub fn URIs(self ∈ `go/crypto/x509`.CertificateRequest) (Array(`go/net/url`.URL)) pure { host expr "${self}.URIs" }
@@ -403,6 +416,9 @@ module go/crypto/x509 {
         pub fn MarshalBinary(self ∈ OID) (r ∈ result.Result(Array(0..255), error)) pure ensure r ↦ _ { host expr "${self}.MarshalBinary()" }
         pub fn AppendText(self ∈ OID, b ∈ Array(0..255) inout) (b' ∈ Array(0..255), r ∈ result.Result((), error)) { host expr "${self}.AppendText(${b})" }
         pub fn AppendBinary(self ∈ OID, b ∈ Array(0..255) inout) (b' ∈ Array(0..255), r ∈ result.Result((), error)) { host expr "${self}.AppendBinary(${b})" }
+        // the way back of the two above, written in self
+        pub fn UnmarshalText(self ∈ OID inout, text ∈ Array(0..255)) (result.Result((), error)) ensure text' == text && text' ↦ _ { host expr "${self}.UnmarshalText(${text})" }
+        pub fn UnmarshalBinary(self ∈ OID inout, b ∈ Array(0..255)) (result.Result((), error)) ensure b' == b && b' ↦ _ { host expr "${self}.UnmarshalBinary(${b})" }
     }
     module PolicyMapping {
         pub fn new(issuerDomainPolicy ∈ OID, subjectDomainPolicy ∈ OID) (PolicyMapping) pure { host expr "(x509.PolicyMapping{IssuerDomainPolicy: ${issuerDomainPolicy}, SubjectDomainPolicy: ${subjectDomainPolicy}})" import "crypto/x509" }

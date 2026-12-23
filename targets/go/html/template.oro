@@ -12,13 +12,16 @@
 // A TEXT OF ONE CONTEXT's type, HTML, CSS, JS and the rest, is written there as it is.
 //
 // WHAT IS NOT DECLARED: Must, which panics where Parse answers its error: a program writes `expect`; an Error's Node, nil where it is not known.
-// A WALL: a function of the program's in a FuncMap (text/template's file). FuncMap is text/template's type, by Go's alias.
+//
+// A FUNCTION OF THE PROGRAM'S is text/template's, FuncMap its type by Go's alias, and WHAT IT ANSWERS IS ESCAPED as the data is, but where it answers a text of a
+// context's type, so the theorem above is kept whatever the function does short of that.
 module go/html/template {
     use result
     pub set Template = host "*template.Template"
     pub set Error = host "*template.Error"
     // a *Template that is not there is nil
     repr Template niche host expr "%s == nil"
+    axiom Template ⊆ Shared
 
     // TEXT KNOWN TO BE SAFE IN ONE CONTEXT, which the escaper writes there as it is: a promise the program makes of the text, and what the escaping is for is lost where
     // the text came from somebody else. Each is a string by another name, and goes into the data as itself.
@@ -86,21 +89,21 @@ module go/html/template {
         pub fn Clone(self ∈ `go/html/template`.Template) (result.Result(`go/html/template`.Template, error)) { host expr "${self}.Clone()" }
 
         // these answer the template they are given
-        pub fn Delims(self ∈ `go/html/template`.Template, left ∈ bytestring, right ∈ bytestring) (`go/html/template`.Template) { host expr "${self}.Delims(${left}, ${right})" }
-        pub fn Funcs(self ∈ `go/html/template`.Template, funcMap ∈ `go/text/template`.FuncMap) (`go/html/template`.Template) { host expr "${self}.Funcs(${funcMap})" }
+        pub fn Delims(self ∈ `go/html/template`.Template, left ∈ bytestring, right ∈ bytestring) (`go/html/template`.Template) where self ↦ _ ensure self' ↦ _ { host expr "${self}.Delims(${left}, ${right})" }
+        pub fn Funcs(self ∈ `go/html/template`.Template, funcMap ∈ `go/text/template`.FuncMap) (`go/html/template`.Template) where self ↦ _ ensure self' ↦ _ { host expr "${self}.Funcs(${funcMap})" }
         // "missingkey=default", "missingkey=invalid", "missingkey=zero" or "missingkey=error"; Go panics on any other
-        pub fn Option(self ∈ `go/html/template`.Template, opt ∈ Array(bytestring)) (`go/html/template`.Template) variadic ensure opt' == opt && opt' ↦ _ { host expr "${self}.Option(${opt}...)" }
+        pub fn Option(self ∈ `go/html/template`.Template, opt ∈ Array(bytestring)) (`go/html/template`.Template) variadic where self ↦ _ ensure self' ↦ _ && opt' == opt && opt' ↦ _ { host expr "${self}.Option(${opt}...)" }
 
         // the text's templates put in the set, this one's own its text's
-        pub fn Parse(self ∈ `go/html/template`.Template, text ∈ bytestring) (result.Result(`go/html/template`.Template, error)) { host expr "${self}.Parse(${text})" }
-        pub fn ParseFiles(self ∈ `go/html/template`.Template, filenames ∈ Array(bytestring)) (result.Result(`go/html/template`.Template, error)) variadic ensure filenames' == filenames && filenames' ↦ _ {
+        pub fn Parse(self ∈ `go/html/template`.Template, text ∈ bytestring) (result.Result(`go/html/template`.Template, error)) where self ↦ _ ensure self' ↦ _ { host expr "${self}.Parse(${text})" }
+        pub fn ParseFiles(self ∈ `go/html/template`.Template, filenames ∈ Array(bytestring)) (result.Result(`go/html/template`.Template, error)) variadic where self ↦ _ ensure self' ↦ _ && filenames' == filenames && filenames' ↦ _ {
             host expr "${self}.ParseFiles(${filenames}...)"
         }
-        pub fn ParseGlob(self ∈ `go/html/template`.Template, pattern ∈ bytestring) (result.Result(`go/html/template`.Template, error)) { host expr "${self}.ParseGlob(${pattern})" }
-        pub fn ParseFS(self ∈ `go/html/template`.Template, fsys ∈ `go/io/fs`.FS, patterns ∈ Array(bytestring)) (result.Result(`go/html/template`.Template, error)) variadic ensure patterns' == patterns && patterns' ↦ _ {
+        pub fn ParseGlob(self ∈ `go/html/template`.Template, pattern ∈ bytestring) (result.Result(`go/html/template`.Template, error)) where self ↦ _ ensure self' ↦ _ { host expr "${self}.ParseGlob(${pattern})" }
+        pub fn ParseFS(self ∈ `go/html/template`.Template, fsys ∈ `go/io/fs`.FS, patterns ∈ Array(bytestring)) (result.Result(`go/html/template`.Template, error)) variadic where self ↦ _ ensure self' ↦ _ && patterns' == patterns && patterns' ↦ _ {
             host expr "${self}.ParseFS(${fsys}, ${patterns}...)"
         }
-        pub fn AddParseTree(self ∈ `go/html/template`.Template, name ∈ bytestring, tree ∈ `go/text/template/parse`.Tree) (result.Result(`go/html/template`.Template, error)) {
+        pub fn AddParseTree(self ∈ `go/html/template`.Template, name ∈ bytestring, tree ∈ `go/text/template/parse`.Tree) (result.Result(`go/html/template`.Template, error)) where self ↦ _ ensure self' ↦ _ {
             host expr "${self}.AddParseTree(${name}, ${tree})"
         }
 

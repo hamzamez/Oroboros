@@ -1,0 +1,58 @@
+// notes NOTE GLOSSARY > PAGE: a text written as Go's comments are, as a page of HTML whose terms are links.
+//
+//   # The queue            a heading, whose anchor is its words, the-queue
+//   A [Job] waits in it …  Job is a line of the glossary, and links to its address
+//
+// The glossary's lines are a term, a space and its address. Go's own notation for a link, [Name] and [Type.Method], is a name of the package a comment is in; here it is a term of the
+// glossary, whatever the text is about, and one the glossary has not stays as it was written, but a package of Go's own library, [math], which links to its page. Status 0; 1 where a file cannot be read; 2 for a usage.
+//
+// WHAT IT IS. The parser and the printer are two maps, text to tree and tree to HTML, each open in one place, and the program closes both with one table g, a finite function of the
+// terms to addresses: the parser asks of a name whether it is in g's domain, and the printer asks for g's value at it, so a link is made exactly where its address is known. Both are
+// functions that go/doc/comment keeps and calls in Parse and HTML (targets/go/go/doc/comment.oro).
+use go
+use go/os as gos
+use go/fmt
+use go/strings
+use go/go/doc/comment
+use go/go/doc/comment/Parser
+use go/go/doc/comment/Printer
+use go/go/doc/comment/DocLink
+use go/go/doc/comment/Heading
+use result
+
+// the address of the term on the first line that gives one, "" where none does
+fn address(lines, recv, name) {
+    term = if go.text(recv) == "" { name } else { fmt.Sprintf("%s.%s", recv, name) }
+    loop i = 0 {
+        i >= len(lines) -> ""
+        else -> {
+            (word, rest, spaced) = strings.Cut(lines[i], " ")
+            if spaced && go.`==`(word, term) { strings.TrimSpace(rest) } else { again(i + 1) }
+        }
+    }
+}
+
+fn page(note, lines) {
+    p = Parser.SetLookupSym(comment.NewParser(), fn(recv, name) { go.text(address(lines, recv, name)) != "" })
+    q = Printer.SetDocLinkURL(comment.NewPrinter(), fn(l) {
+        if go.text(DocLink.ImportPath(l)) != "" { DocLink.DefaultURL(l, "https://pkg.go.dev") } else { address(lines, DocLink.Recv(l), DocLink.Name(l)) }
+    })
+    r = Printer.SetHeadingID(q, fn(h) { strings.ToLower(strings.Trim(strings.ReplaceAll(strings.TrimPrefix(Heading.DefaultID(h), "hdr-"), "_", "-"), "-")) })
+    ignore(fmt.Print(go.string_of_bytes(Printer.HTML(r, Parser.Parse(p, note)))))
+    0
+}
+
+fn failed(e) { ignore(fmt.Fprintln(gos.Stderr(), "notes:", e)); 1 }
+
+export fn main() {
+    av = gos.Args()
+    gos.Exit(if len(av) != 3 { ignore(fmt.Fprintln(gos.Stderr(), "usage: notes NOTE GLOSSARY")); 2 } else {
+        case gos.ReadFile(av[1]) {
+            result.'err(e) -> failed(e)
+            result.'ok(note) -> case gos.ReadFile(av[2]) {
+                result.'err(e) -> failed(e)
+                result.'ok(g) -> page(go.string_of_bytes(note), strings.Split(strings.ReplaceAll(go.string_of_bytes(g), "\r", ""), "\n"))
+            }
+        }
+    })
+}

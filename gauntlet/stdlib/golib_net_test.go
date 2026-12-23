@@ -108,6 +108,8 @@ func init() {
 		"MaxOpenConnections OpenConnections InUse Idle WaitCount MaxIdleClosed MaxIdleTimeClosed MaxLifetimeClosed WaitDuration")
 	for _, t := range strings.Fields("Bool Byte Float64 Int16 Int32 Int64 String Time") {
 		n["go/database/sql/Null"+t+".get"] = "its two fields as an Option, the value where Valid says it is one"
+		n["go/database/sql/Null"+t+".Of"] = "the struct's literal, its value field first and named v"
+		n["go/database/sql/Null"+t+".Scan"] = "a method that writes the value it is called on, as the function it computes: the survey's is on a pointer"
 	}
 	n["go/database/sql/Null"] = "its two fields as an Option, over a type parameter: the survey generates no generic function"
 	exempting(n, "a function over a list of Go's `any`, which the survey does not generate", "go/database/sql/DB", "Exec ExecContext Query QueryContext QueryRow QueryRowContext")
@@ -116,21 +118,29 @@ func init() {
 	exempting(n, "a function over a list of Go's `any`, which the survey does not generate", "go/database/sql/Conn", "ExecContext QueryContext QueryRowContext")
 	exempting(n, "a function over a list of Go's `any`, which the survey does not generate", "go/database/sql/Row", "Scan")
 	exempting(n, "a function over a list of Go's `any`, which the survey does not generate", "go/database/sql/Rows", "Scan")
+	exempting(n, "a callback during the call (ADR 0143): the survey generates no function-typed parameter", "go/database/sql/Conn", "Raw")
+	n["go/database/sql/RawBytes"] = "a slice of bytes and whether it is nil, a conversion and a comparison, which are no names of the package's"
 	handDeclared = append(handDeclared, handEntry{host: "go", dir: "targets/go", generated: "database/sql.oro",
 		modules: strings.Fields("go/database/sql go/database/sql/DB go/database/sql/Conn go/database/sql/Tx go/database/sql/Stmt go/database/sql/Row go/database/sql/Rows " +
 			"go/database/sql/ColumnType go/database/sql/IsolationLevel go/database/sql/DBStats go/database/sql/NullBool go/database/sql/NullByte go/database/sql/NullFloat64 " +
-			"go/database/sql/NullInt16 go/database/sql/NullInt32 go/database/sql/NullInt64 go/database/sql/NullString go/database/sql/NullTime go/database/sql/Null"),
-		partial: true, exempt: n, ifaces: []string{"go/database/sql/Result"}})
+			"go/database/sql/NullInt16 go/database/sql/NullInt32 go/database/sql/NullInt64 go/database/sql/NullString go/database/sql/NullTime go/database/sql/Null go/database/sql/RawBytes"),
+		partial: true, exempt: n, ifaces: []string{"go/database/sql/Result", "go/database/sql/Scanner"}})
 
 	n = map[string]string{
 		"go/database/sql/driver":                      "constants and variables of its own types, conversions and functions over Go's `any`: the survey generates none, and Go compiles each template below",
 		"go/database/sql/driver/Null.ConvertValue":    overAny,
 		"go/database/sql/driver/NotNull.ConvertValue": overAny,
 	}
+	exempting(n, fieldRead, "go/database/sql/driver/TxOptions", "Isolation ReadOnly")
+	exempting(n, fieldRead, "go/database/sql/driver/NamedValue", "Name Ordinal Value")
+	exempting(n, "a struct's literal with a field of Go's `any`, which the survey does not generate", "go/database/sql/driver/NamedValue", "Of")
+	n["go/database/sql/driver/NamedValuePtr"] = "a pointer to a value, its making and its dereference, which the survey does not generate"
 	handDeclared = append(handDeclared, handEntry{host: "go", dir: "targets/go", generated: "database/sql/driver.oro",
-		modules: strings.Fields("go/database/sql/driver/Null go/database/sql/driver go/database/sql/driver/NotNull go/database/sql/driver/RowsAffected"),
+		modules: strings.Fields("go/database/sql/driver/Null go/database/sql/driver go/database/sql/driver/NotNull go/database/sql/driver/RowsAffected " +
+			"go/database/sql/driver/TxOptions go/database/sql/driver/NamedValue go/database/sql/driver/NamedValuePtr"),
 		partial: true, exempt: n, ifaces: strings.Fields("go/database/sql/driver/Driver go/database/sql/driver/Connector go/database/sql/driver/Conn go/database/sql/driver/Stmt " +
-			"go/database/sql/driver/Tx go/database/sql/driver/Rows go/database/sql/driver/Result go/database/sql/driver/ValueConverter")})
+			"go/database/sql/driver/Tx go/database/sql/driver/Rows go/database/sql/driver/Result go/database/sql/driver/ValueConverter " +
+			"go/database/sql/driver/Pinger go/database/sql/driver/SessionResetter go/database/sql/driver/Validator go/database/sql/driver/ConnBeginTx go/database/sql/driver/ConnPrepareContext go/database/sql/driver/ExecerContext go/database/sql/driver/QueryerContext go/database/sql/driver/StmtExecContext go/database/sql/driver/StmtQueryContext go/database/sql/driver/NamedValueChecker go/database/sql/driver/DriverContext go/database/sql/driver/Valuer go/database/sql/driver/RowsColumnTypeDatabaseTypeName go/database/sql/driver/RowsColumnTypeLength go/database/sql/driver/RowsColumnTypeNullable go/database/sql/driver/RowsColumnTypePrecisionScale go/database/sql/driver/RowsNextResultSet go/database/sql/driver/RowsColumnScanner")})
 
 	n = map[string]string{
 		"go/runtime/debug.NoCrashOutput":   "SetCrashOutput of a nil file, which turns it off",
@@ -193,7 +203,7 @@ func init() {
 		modules: strings.Fields("go/net/rpc go/net/rpc/Client go/net/rpc/Server go/net/rpc/ServerError"), partial: true,
 		exempt: map[string]string{"go/net/rpc.Register": overAny, "go/net/rpc.RegisterName": overAny,
 			"go/net/rpc/Server.Register": overAny, "go/net/rpc/Server.RegisterName": overAny,
-			"go/net/rpc.HandleHTTP": noValue, "go/net/rpc.ErrShutdown": "a package variable",
+			"go/net/rpc.HandleHTTP": noValue, "go/net/rpc.ErrShutdown": "a package variable", "go/net/rpc.DefaultServer": "a package variable",
 			"go/net/rpc/Client.Call": "its reply is a pointer in an `any`, a cell of the program's here"}})
 	handDeclared = append(handDeclared, handEntry{host: "go", dir: "targets/go", generated: "net/rpc/jsonrpc.oro", modules: []string{"go/net/rpc/jsonrpc"}})
 }

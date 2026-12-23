@@ -8,8 +8,12 @@
 // NOTHING OF A VARIABLE IS PURE: a server's handlers read and write them on goroutines of their own (ADR 0256's bound). A name published
 // twice ends the program, by the package's log.Panic: a precondition on V that no declaration states.
 //
-// WHAT IS NOT DECLARED: Func, a function the host keeps,
-// applied at each read by whoever reads; a Var the program makes, whose String the host would call.
+// A FUNC is a variable that is a function the host keeps (ADR 0267): FuncOf(f) is Go's conversion Func(f), and f is called at each String and each Value,
+// on the goroutine of whoever reads, a request's to Handler among them, so two at once and beside main; what it answers is written as its JSON.
+//
+// SHARED: an Int, a Float, a String and a Map are what a handler counts in, "Operations to set or modify these public variables are atomic".
+//
+// WHAT IS NOT DECLARED: a Var the program makes, whose String the host would call.
 //
 // THE NAMES. Go's Int, Float, String and Map are IntVar, FloatVar, StringVar and MapVar here: Int is the language's own set, and no module's set takes a name
 // of the language's (ADR 0159).
@@ -19,13 +23,20 @@ module go/expvar {
     pub set FloatVar = host "*expvar.Float"
     pub set StringVar = host "*expvar.String"
     pub set MapVar = host "*expvar.Map"
+    pub set Func = host "expvar.Func"
     pub set KeyValue = host "expvar.KeyValue"
     repr Var niche host expr "%s == nil"
+    axiom IntVar ⊆ Shared
+    axiom FloatVar ⊆ Shared
+    axiom StringVar ⊆ Shared
+    axiom MapVar ⊆ Shared
     // each published by its name, as Publish does
     pub fn NewInt(name ∈ bytestring) (IntVar) { host expr "expvar.NewInt(${name})" import "expvar" }
     pub fn NewFloat(name ∈ bytestring) (FloatVar) { host expr "expvar.NewFloat(${name})" import "expvar" }
     pub fn NewString(name ∈ bytestring) (StringVar) { host expr "expvar.NewString(${name})" import "expvar" }
     pub fn NewMap(name ∈ bytestring) (MapVar) { host expr "expvar.NewMap(${name})" import "expvar" }
+    // not published
+    pub fn FuncOf(f ∈ fn() (go.Value)) (Func) { host expr "expvar.Func(${f})" import "expvar" }
     pub fn Publish(name ∈ bytestring, v ∈ Var) () { host stmt "expvar.Publish(${name}, ${v})" import "expvar" }
     // the variable of that name
     pub fn Get(name ∈ bytestring) (Option(Var)) { host expr "expvar.Get(${name})" import "expvar" }
@@ -64,6 +75,11 @@ module go/expvar {
         pub fn Init(self ∈ MapVar) (MapVar) { host expr "${self}.Init()" }
         pub fn String(self ∈ MapVar) (bytestring) { host expr "${self}.String()" }
     }
+    module Func {
+        // each calls the function
+        pub fn Value(self ∈ Func) (go.Value) { host expr "${self}.Value()" }
+        pub fn String(self ∈ Func) (bytestring) { host expr "${self}.String()" }
+    }
     // a pair Do gives its function; made here as a literal
     module KeyValue {
         pub fn new(key ∈ bytestring, value ∈ Var) (KeyValue) { host expr "(expvar.KeyValue{Key: ${key}, Value: ${value}})" import "expvar" }
@@ -74,4 +90,5 @@ module go/expvar {
     axiom FloatVar ⊆ `go/expvar`.Var
     axiom StringVar ⊆ `go/expvar`.Var
     axiom MapVar ⊆ `go/expvar`.Var
+    axiom Func ⊆ `go/expvar`.Var
 }

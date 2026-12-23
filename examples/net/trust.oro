@@ -1,0 +1,126 @@
+// trust [-in DURATION] [-only DOMAIN] [-key SHA256] HOST:PORT ROOTS: whether a server is believed, by more than TLS asks, and until when.
+//
+//   trust -in 720h www.example.com:443 roots.pem        will it be believed in thirty days, by the certificate it has now?
+//   trust -only corp.test git.corp.test:443 ours.pem    by an authority that is believed for its own domain and no other
+//   trust -key 9a27… host:8443 roots.pem                and has the very key it had
+//
+// ROOTS is a PEM file of the authorities believed, no other: the machine's own are not asked. What is said on standard output is the server's leaf: its name, the day it ends
+// and its key's SHA-256, to be given to -key the next time. Status 0; 3 where the server is not believed, why on standard error; 1 for any other failure; 2 for a usage.
+//
+// WHAT IT IS. A handshake is a decision, and crypto/tls lets a program take part in it by functions it keeps (targets/go/crypto/tls.oro, ADR 0267): the CLOCK by which a
+// certificate has begun and not ended, a CONSTRAINT on a root, asked of each chain that leads to it (crypto/x509.oro), and a word on the connection as a whole. The last two
+// only refuse: what is believed here is a subset of what Go believes. Each is given what it closes over once, a text or an instant, which any goroutine may read.
+//
+// A KEY is named by the digest of its SubjectPublicKeyInfo, so a server may renew its certificate and keep it.
+use go
+use go/os as gos
+use go/bytes
+use go/crypto/sha256
+use go/crypto/tls
+use go/crypto/tls/Config
+use go/crypto/tls/Conn
+use go/crypto/tls/ConnectionState
+use go/crypto/x509
+use go/crypto/x509/CertPool
+use go/crypto/x509/Certificate
+use go/crypto/x509/pkix/Name
+use go/encoding/hex
+use go/encoding/pem
+use go/encoding/pem/Block
+use go/errors
+use go/flag
+use go/fmt
+use go/strings
+use go/time
+use go/time/Time
+use result
+
+fn key(c) { hex.EncodeToString(sha256.Sum256(Certificate.RawSubjectPublicKeyInfo(c))) }
+
+// a DNS name in a domain, the domain's own included, whatever the case
+fn within(name, domain) {
+    n = strings.ToLower(name)
+    d = strings.ToLower(domain)
+    go.`==`(n, d) || strings.HasSuffix(n, fmt.Sprintf(".%s", d))
+}
+
+// what an authority of one domain may say: a leaf with a name, and every name in the domain
+fn constraint(chain, domain) (Option(error)) {
+    if len(chain) == 0 { 'some(errors.New("an empty chain")) } else {
+        names = Certificate.DNSNames(chain[0])
+        if len(names) == 0 { 'some(fmt.Errorf("a certificate with no name, from an authority of %s alone", domain)) } else {
+            loop i = 0 {
+                i == len(names) -> 'none
+                !within(names[i], domain) -> 'some(fmt.Errorf("a certificate for %s, from an authority of %s alone", names[i], domain))
+                else -> again(i + 1)
+            }
+        }
+    }
+}
+
+// the certificates of a PEM text, each a root, constrained where only is a domain
+fn believe(pool, text, only) {
+    loop rest = text, n = 0 {
+        else -> {
+            (found, left) = pem.Decode(rest)
+            case found {
+                'none -> if n == 0 { result.'err(errors.New("no certificate")) } else { result.'ok(()) }
+                'some(block) -> case x509.ParseCertificate(bytes.Clone(Block.Bytes(block))) {
+                    result.'err(e) -> result.'err(e)
+                    result.'ok(c) -> {
+                        ignore(if go.text(only) == "" { CertPool.AddCert(pool, c) } else { CertPool.AddCertWithConstraint(pool, c, fn(chain) { constraint(chain, only) }) })
+                        again(left, 1)
+                    }
+                }
+            }
+        }
+    }
+}
+
+fn checked(state, wanted) (Option(error)) {
+    leaf = ConnectionState.PeerCertificates(state)
+    if len(leaf) == 0 { 'some(errors.New("no certificate")) } else {
+        if go.text(wanted) == "" || go.`==`(key(leaf[0]), strings.ToLower(wanted)) { 'none } else { 'some(fmt.Errorf("the key is %s, and not the one wanted", key(leaf[0]))) }
+    }
+}
+
+fn say(addr, c) {
+    leaf = ConnectionState.PeerCertificates(Conn.ConnectionState(c))
+    if len(leaf) > 0 { ignore(fmt.Printf("%s %s until %s key %s\n", addr, Name.String(Certificate.Subject(leaf[0])), Time.Format(Time.UTC(Certificate.NotAfter(leaf[0])), time.DateOnly()), key(leaf[0]))) }
+}
+
+fn failed(e) {
+    ignore(fmt.Fprintln(gos.Stderr(), "trust:", e))
+    1
+}
+
+fn asked(addr, roots, at, only, wanted) {
+    case gos.ReadFile(roots) {
+        result.'err(e) -> failed(e)
+        result.'ok(text) -> {
+            pool = x509.NewCertPool()
+            case believe(pool, text, only) {
+                result.'err(e) -> failed(fmt.Errorf("%s: %w", roots, e))
+                result.'ok(u) -> {
+                    c = Config.SetRootCAs(Config.ref(), pool)
+                    ignore(Config.SetTime(c, fn() { at }))
+                    ignore(Config.SetVerifyConnection(c, fn(s) { checked(s, wanted) }))
+                    case tls.Dial("tcp", addr, c) {
+                        result.'err(e) -> { ignore(failed(e)); 3 }
+                        result.'ok(conn) -> { say(addr, conn); ignore(Conn.Close(conn)); 0 }
+                    }
+                }
+            }
+        }
+    }
+}
+
+export fn main() {
+    later = flag.Duration("in", 0, "how long from now the server is to be believed")
+    only = flag.String("only", "", "the one domain the authorities are believed for")
+    wanted = flag.String("key", "", "the SHA-256 of the key the server is to have")
+    flag.SetUsage(fn() { ignore(fmt.Fprintln(gos.Stderr(), "usage: trust [-in DURATION] [-only DOMAIN] [-key SHA256] HOST:PORT ROOTS")); flag.PrintDefaults() })
+    flag.Parse()
+    args = flag.Args()
+    gos.Exit(if len(args) != 2 { flag.ShowUsage(); 2 } else { asked(args[0], args[1], Time.Add(time.Now(), flag.DurationValue(later)), flag.StringValue(only), flag.StringValue(wanted)) })
+}

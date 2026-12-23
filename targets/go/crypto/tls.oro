@@ -14,16 +14,20 @@
 //
 // A SESSION is what a handshake may be shortened by, kept by a ClientSessionCache on a client and in a ticket, under the server's keys, on a server.
 //
+// A CONFIG'S FUNCTIONS (ADR 0267) are kept, and called by each HANDSHAKE on the goroutine that runs it, which is a client's at Dial, Handshake or its first Read or
+// Write, and each connection's own on a server. Two may overlap, so none is `ordered`: it captures what is `Shared`. VerifyPeerCertificate and
+// VerifyConnection are asked after Go's own verification and can only refuse: where Go's refuses they are not asked, and InsecureSkipVerify leaves
+// them alone to answer, the first not at all of a session taken up again. Time is the clock by which certificates and tickets are judged.
+//
 // A CONNECTION'S STATE is a value read off it, what the handshake settled. Of one still under way it says less, and has no exporter:
 // ExportKeyingMaterial is asked only where HandshakeComplete.
 //
 // QUICConn is the handshake alone, for a program that carries its messages itself, each step an event it is asked for.
 //
 // WHAT IS NOT DECLARED:
-//   - the functions a Config keeps, to be called by a handshake, on another goroutine for a server: Time, GetCertificate, GetClientCertificate,
-//     GetConfigForClient, VerifyPeerCertificate, VerifyConnection, UnwrapSession, WrapSession, EncryptedClientHelloRejectionVerify and
-//     GetEncryptedClientHelloKeys. No program's function outlives its call. So a ClientHelloInfo and a CertificateRequestInfo, which
-//     they are given, are only ever a program's own literals;
+//   - of the functions a Config keeps, those that answer a value and an error, which a function of the program's does not (golib-hosted-2026-12-23, its
+//     first wall): GetCertificate, GetClientCertificate, GetConfigForClient, UnwrapSession, WrapSession and GetEncryptedClientHelloKeys. So a
+//     ClientHelloInfo and a CertificateRequestInfo, which they are given, are only ever a program's own literals;
 //   - NameToCertificate, a map from strings, which a Map is not; deprecated;
 //   - ClientHelloInfo's, QUICConfig's and RecordHeaderError's Conn, and the Contexts of ClientHelloInfo and CertificateRequestInfo: fields of what only a
 //     function the Config keeps is given.
@@ -221,6 +225,16 @@ module go/crypto/tls {
         // true and the other side is anyone
         pub fn InsecureSkipVerify(self ∈ Config) (Bool) pure { host expr "${self}.InsecureSkipVerify" }
         pub fn SetInsecureSkipVerify(self ∈ Config, v ∈ Bool) (Config) { host stmt "${self}.InsecureSkipVerify = ${v}" }
+        // the program's own word on the other side, an error ending the handshake with it; the chains are none where Go verified nothing
+        pub set PeerFunc = fn(rawCerts ∈ Array(Array(0..255)), verifiedChains ∈ Array(Array(`go/crypto/x509`.Certificate))) (e ∈ Option(error))
+        pub set ConnectionFunc = fn(cs ∈ `go/crypto/tls`.ConnectionState) (e ∈ Option(error))
+        pub fn SetVerifyPeerCertificate(self ∈ Config, f ∈ PeerFunc) (Config) { host stmt "${self}.VerifyPeerCertificate = ${f}" }
+        pub fn SetVerifyConnection(self ∈ Config, f ∈ ConnectionFunc) (Config) { host stmt "${self}.VerifyConnection = ${f}" }
+        // asked of a server that refused the encrypted hello, in place of Go's own verification of its outer name
+        pub fn SetEncryptedClientHelloRejectionVerify(self ∈ Config, f ∈ ConnectionFunc) (Config) { host stmt "${self}.EncryptedClientHelloRejectionVerify = ${f}" }
+        // the clock, the machine's where none is set
+        pub set Clock = fn() (`go/time`.Time)
+        pub fn SetTime(self ∈ Config, f ∈ Clock) (Config) { host stmt "${self}.Time = ${f}" }
         // the versions agreed to, 0 for Go's own ends
         pub fn MinVersion(self ∈ Config) (0..65535) pure { host expr "int(${self}.MinVersion)" }
         pub fn SetMinVersion(self ∈ Config, v ∈ 0..65535) (Config) { host stmt "${self}.MinVersion = uint16(${v})" }

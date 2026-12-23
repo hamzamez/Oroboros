@@ -19,7 +19,7 @@ type textFile struct {
 }
 
 var textFiles = []textFile{
-	{"text/template.oro", []string{"go/text/template", "go/text/template/Template", "go/text/template/ExecError"}, nil},
+	{"text/template.oro", []string{"go/text/template", "go/text/template/Template", "go/text/template/ExecError"}, []string{"go/text/template/FuncMap"}},
 	{"text/template/parse.oro", append([]string{"go/text/template/parse", "go/text/template/parse/Tree"}, prefixed("go/text/template/parse/", "Node", "Branch", "Text", "Action", "Bool", "Chain",
 		"Command", "Dot", "Field", "Identifier", "If", "List", "Nil", "Number", "Pipe", "Range", "String", "Template", "Variable", "With", "Comment", "Break", "Continue")...),
 		[]string{"go/text/template/parse/Trees", "go/text/template/parse/Node"}},
@@ -105,6 +105,7 @@ func init() {
 			"ErrMissingBracket ErrMissingParen ErrMissingRepeatArgument ErrTrailingBackslash ErrUnexpectedParen ErrNestingDepth ErrLarge", syntax)
 	scanner := exemptOf("go/text/scanner/", field, "Scanner.Position Scanner.ErrorCount Scanner.Mode Scanner.Whitespace Scanner.SetMode Scanner.SetWhitespace Scanner.SetFilename "+
 		"Position.Filename Position.Offset Position.Line Position.Column", nil)
+	exemptOf("go/text/scanner/Scanner.", "a callback the host keeps (ADR 0193): the survey generates no function-typed parameter", "SetError SetIsIdentRune", scanner)
 	scanner["go/text/scanner/Position.Of"] = "the struct literal as a value, where the survey's is a pointer to one"
 	scanner["go/text/scanner/Scanner.new"] = "the zero Scanner, new(scanner.Scanner): the survey writes a literal with its function fields"
 	rows := map[string]map[string]string{"regexp/syntax.oro": syntax, "text/scanner.oro": scanner,

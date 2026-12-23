@@ -5,13 +5,14 @@
 // texts and the spaces between them are the stream. NEXT is the coarser cursor, a character at a time, and leaves no token. A byte that is no UTF-8 is read as U+FFFD, a first U+FEFF
 // skipped, and EOF is every answer after the last.
 //
-// AN ERROR IS COUNTED, NOT ANSWERED: a literal that does not end, a digit no base has, a read that fails. ErrorCount goes up, a line is written to standard error, and the scan
+// AN ERROR IS COUNTED, NOT ANSWERED: a literal that does not end, a digit no base has, a read that fails. ErrorCount goes up, a line is written to standard error, or Error called, and the scan
 // goes on.
 //
 // A SCANNER IS READ BY NOTHING BEFORE Init, which gives it a stream, GoTokens and GoWhitespace, and leaves its Filename alone.
 //
-// WALLS: Error and IsIdentRune, functions the Scanner keeps and calls at every later Scan: a λ here is lent for one call. WHAT IS NOT DECLARED: Position's IsValid, a method of the
-// pointer, for Line(p) > 0; the Scanner's is its own.
+// TWO FUNCTIONS OF THE PROGRAM'S are kept by a Scanner (ADR 0267) and called while it reads, on the goroutine that reads it, one call after another: Next, Peek and Scan are what
+// read. The package starts no goroutine, so both are `ordered`. ERROR takes the place of the line on standard error, and is given the scanner, whose Pos
+// is where the error is. ISIDENTRUNE says which characters an Ident is made of, by the character and its place in it.
 module go/text/scanner {
     pub set Scanner = host "*scanner.Scanner"
     pub set Position = host "scanner.Position"
@@ -61,6 +62,11 @@ module go/text/scanner {
         pub fn SetMode(self ∈ `go/text/scanner`.Scanner, m ∈ 0..1023) (`go/text/scanner`.Scanner) { host stmt "${self}.Mode = uint(${m})" }
         pub fn SetWhitespace(self ∈ `go/text/scanner`.Scanner, w ∈ 0..2^33-1) (`go/text/scanner`.Scanner) { host stmt "${self}.Whitespace = uint64(${w})" }
         pub fn SetFilename(self ∈ `go/text/scanner`.Scanner, name ∈ bytestring) (`go/text/scanner`.Scanner) { host stmt "${self}.Filename = ${name}" }
+        pub set ErrorFunc = fn(s ∈ `go/text/scanner`.Scanner, msg ∈ bytestring) () ordered
+        pub fn SetError(self ∈ `go/text/scanner`.Scanner, f ∈ ErrorFunc) (`go/text/scanner`.Scanner) { host stmt "${self}.Error = ${f}" }
+        // no character that Whitespace skips
+        pub set RuneFunc = fn(ch ∈ int32, i ∈ 0..2^63-1) (Bool) ordered
+        pub fn SetIsIdentRune(self ∈ `go/text/scanner`.Scanner, f ∈ RuneFunc) (`go/text/scanner`.Scanner) { host stmt "${self}.IsIdentRune = ${f}" }
     }
     // `file:line:column`, the column a count of characters from 1, the offset one of bytes from 0
     module Position {
@@ -72,5 +78,6 @@ module go/text/scanner {
         pub fn Line(self ∈ `go/text/scanner`.Position) (0..2^63-1) pure { host expr "${self}.Line" }
         pub fn Column(self ∈ `go/text/scanner`.Position) (0..2^63-1) pure { host expr "${self}.Column" }
         pub fn String(self ∈ `go/text/scanner`.Position) (bytestring) pure { host expr "${self}.String()" }
+        // whether it is a place, its line above 0
     }
 }

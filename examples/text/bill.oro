@@ -1,0 +1,101 @@
+// bill [-html] TEMPLATE < BILL.json: a bill written by a template, as text, or as a page.
+//
+//   {{$sum := 0}}{{range .lines}}{{$cost := times .price .count}}{{$sum = add $sum $cost}}{{pad 20 .what}} {{left 12 (money $cost)}}
+//   {{end}}{{pad 20 "To pay"}} {{left 12 (money $sum)}}
+//
+// A TEMPLATE HAS NO ARITHMETIC AND NO COLUMNS, and Go's text/template takes both from the program, as functions it calls by name while it runs (targets/go/text/template.oro):
+//
+//     add A B, times A B    of integers
+//     money CENTS           "1,234.50", an exact decimal: a price is an integer of cents, and no double is made of one
+//     pad W TEXT            TEXT and spaces after it, W characters or more; left W TEXT, the spaces before it
+//
+// WHAT IT IS. Each function is a partial one on Go's any, so it reads what it is given and answers "?" where that has no meaning: a template's mistake is seen on the
+// bill, and is no crash. Integers are read of the JSON's own digits, decoded by UseNumber, up to 10^15 on each side: a larger
+// one, given or computed, has no meaning. The template's set keeps the five and calls them on the goroutine that executes it.
+//
+// WITH -html THE SAME TEMPLATE IS html/template's, whose escaper stands after each function as after the data (targets/go/html/template.oro): what `pad` answers of a name
+// with a tag in it is a text on the page.
+//
+// Status 0; 1 where the template does not parse, the data is no JSON or asks for what it has not, said on standard error; 2 for a usage it does not know.
+use go
+use go/os as gos
+use go/bufio
+use go/bufio/Writer
+use go/encoding/json
+use go/encoding/json/Decoder
+use go/fmt
+use go/html/template as page
+use go/html/template/Template as Page
+use go/io
+use go/path/filepath
+use go/strconv
+use go/strings
+use go/text/template
+use go/text/template/FuncMap
+use go/text/template/Template
+use go/unicode/utf8
+use result
+
+fn bounded(n) (Option(-10^15..10^15)) { if -10^15 <= n && n <= 10^15 { 'some(n) } else { 'none } }
+
+// an integer of what a template gave, a JSON number, a literal or what a function answered
+fn whole(v) (Option(-10^15..10^15)) { (n, r) = strconv.ParseInt(fmt.Sprint(v), 10, 64); case r { result.'err(e) -> { ignore(e); 'none }; result.'ok(u) -> bounded(n) } }
+
+fn both(a) (Option(-10^15..10^15 × -10^15..10^15)) {
+    if len(a) != 2 { 'none } else { case whole(a[0]) { 'none -> 'none; 'some(x) -> case whole(a[1]) { 'none -> 'none; 'some(y) -> 'some((x, y)) } } }
+}
+
+fn digits(n) { case bounded(n) { 'some(k) -> strconv.FormatInt(k, 10); 'none -> "?" } }
+
+// the units in groups of three digits, the last first, and two digits of cents
+fn money(n ∈ -10^15..10^15) {
+    a = if n < 0 { -n } else { n }
+    units = loop q = a / 100, s = "" {
+        q < 1000 -> fmt.Sprintf("%d%s", q, s)
+        else -> again(q / 1000, fmt.Sprintf(",%03d%s", q % 1000, s))
+    }
+    fmt.Sprintf("%s%s.%02d", if n < 0 { "-" } else { "" }, units, a % 100)
+}
+
+fn spaces(w, s) { n = utf8.RuneCountInString(s); strings.Repeat(" ", if w > n && w <= 1000 { w - n } else { 0 }) }
+
+fn functions() {
+    m = FuncMap.new()
+    ignore(FuncMap.put(m, "money", fn(a) { if len(a) != 1 { "?" } else { case whole(a[0]) { 'some(n) -> money(n); 'none -> "?" } } }))
+    ignore(FuncMap.put(m, "add", fn(a) { case both(a) { 'some((x, y)) -> digits(x + y); 'none -> "?" } }))
+    ignore(FuncMap.put(m, "times", fn(a) { case both(a) { 'some((x, y)) -> digits(x * y); 'none -> "?" } }))
+    ignore(FuncMap.put(m, "pad", fn(a) {
+        if len(a) != 2 { "?" } else { case whole(a[0]) { 'none -> "?"; 'some(w) -> { s = fmt.Sprint(a[1]); fmt.Sprintf("%s%s", s, spaces(w, s)) } } }
+    }))
+    ignore(FuncMap.put(m, "left", fn(a) {
+        if len(a) != 2 { "?" } else { case whole(a[0]) { 'none -> "?"; 'some(w) -> { s = fmt.Sprint(a[1]); fmt.Sprintf("%s%s", spaces(w, s), s) } } }
+    }))
+    m
+}
+
+fn fail(e) { ignore(fmt.Fprintln(gos.Stderr(), "bill:", e)); 1 }
+
+fn text(file, functions, out, data) {
+    try result.'ok(t) = Template.ParseFiles(Template.Funcs(Template.Option(template.New(filepath.Base(file)), "missingkey=error"), functions), file) { Template.Execute(t, out, data) }
+}
+
+fn html(file, functions, out, data) {
+    try result.'ok(t) = Page.ParseFiles(Page.Funcs(Page.Option(page.New(filepath.Base(file)), "missingkey=error"), functions), file) { Page.Execute(t, out, data) }
+}
+
+export fn main() {
+    av = gos.Args()
+    as_page = len(av) == 3 && go.text(av[1]) == "-html"
+    gos.Exit(if !as_page && len(av) != 2 { ignore(fmt.Fprintln(gos.Stderr(), "usage: bill [-html] TEMPLATE < BILL.json")); 2 } else {
+        (data, r) = Decoder.Decode(Decoder.UseNumber(json.NewDecoder(bufio.NewReader(gos.Stdin()))), out go.Value)
+        case r {
+            result.'err(e) -> fail(e)
+            result.'ok(u) -> {
+                out = bufio.NewWriter(gos.Stdout())
+                done = if as_page { html(av[2], functions(), out, data) } else { text(av[len(av) - 1], functions(), out, data) }
+                written = Writer.Flush(out)
+                case done { result.'err(e) -> { ignore(written); fail(e) }; result.'ok(u) -> case written { result.'err(e) -> fail(e); result.'ok(u) -> 0 } }
+            }
+        }
+    })
+}

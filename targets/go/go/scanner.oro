@@ -10,8 +10,8 @@
 // AN ERRORLIST is a word of (position, message), and an error where it is not empty. A parse's is reached by the type assertion,
 // `errors.AsType(scanner.ErrorList)(e)`. SORT is by position, and REMOVEMULTIPLES keeps the first of each line.
 //
-// WHAT IS NOT DECLARED: ErrorHandler, a function that Init keeps and Scan calls (a callback the host keeps, spec/callbacks.md §9, built on
-// JavaScript alone). Init is declared at no handler, and what was wrong is counted.
+// ERRORHANDLER is a function the scanner keeps, called by each Scan that meets a mistake, on the goroutine of that Scan and one at a time (ADR 0193), and by the beginning too
+// where the file's first character is one. Init is the scanner begun at none, what was wrong counted alone, and INITWITH the one begun at a handler.
 module go/go/scanner {
     use result
     pub set Scanner = host "*scanner.Scanner"
@@ -30,11 +30,16 @@ module go/go/scanner {
     // the conversion scanner.ErrorList([]*scanner.Error)
     pub fn ErrorListOf(errs ∈ Array(Error)) (ErrorList) { host expr "scanner.ErrorList(${errs})" import "go/scanner" }
 
+    pub set ErrorHandler = fn(pos ∈ `go/go/token`.Position, msg ∈ bytestring) () ordered
+
     module Scanner {
         // A SCANNER BEGUN: Go's `var s scanner.Scanner; s.Init(file, src, nil, mode)`, one act here, since one not begun panics when it
         // scans. "Init causes a panic if the file size does not match the src size". src is kept, and only read.
         pub fn Init(file ∈ `go/go/token`.File, src ∈ Array(0..255), mode ∈ 0..1) (Scanner) where `go/go/token/File`.Size(file) == len(src) ensure src' == src {
             host expr "func(f *token.File, src []byte, mode int) *scanner.Scanner { s := new(scanner.Scanner); s.Init(f, src, nil, scanner.Mode(mode)); return s }(${file}, ${src}, ${mode})" import "go/scanner" "go/token"
+        }
+        pub fn InitWith(file ∈ `go/go/token`.File, src ∈ Array(0..255), err ∈ ErrorHandler, mode ∈ 0..1) (Scanner) where `go/go/token/File`.Size(file) == len(src) ensure src' == src {
+            host expr "func(f *token.File, src []byte, err scanner.ErrorHandler, mode int) *scanner.Scanner { s := new(scanner.Scanner); s.Init(f, src, err, scanner.Mode(mode)); return s }(${file}, ${src}, ${err}, ${mode})" import "go/scanner" "go/token"
         }
         // the literal of a name, a number, a string, a comment or a keyword, "\n" or ";" of a SEMICOLON, and empty of the rest
         pub fn Scan(self ∈ Scanner) (pos ∈ 0..2^63-1, tok ∈ 0..88, lit ∈ bytestring) { host expr "${self}.Scan()" }

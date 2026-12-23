@@ -4,9 +4,10 @@
 // under which a request tells them of its events: each of t's functions, and then those of the trace the context had, a composition. The
 // zero trace tells nobody, and is its unit.
 //
-// WHAT IS NOT DECLARED: ClientTrace's sixteen fields, each a function the host keeps and applies as the event happens, some on
-// goroutines of the transport's (golib-http-2026-12-22's first wall). The infos are what those functions are given, so their fields are
-// here and no value of them is reached yet.
+// EACH FIELD IS A FUNCTION THE HOST KEEPS (ADR 0267), written before the trace is given to WithClientTrace and called as the event happens: GetConn
+// and GotConn on the goroutine of the request; the lookup's, the dial's and the handshake's on the one that dials, two addresses tried at once
+// calling ConnectStart twice; what was written on the connection's writer, and what was read on its reader. So no order is promised, two may
+// overlap, and what one leaves for the program is written by a step or into what the host shares.
 module go/net/http/httptrace {
     pub set ClientTrace = host "*httptrace.ClientTrace"
     pub set GotConnInfo = host "httptrace.GotConnInfo"
@@ -18,6 +19,30 @@ module go/net/http/httptrace {
     // the older trace's functions are composed into the one given, which is written
     pub fn WithClientTrace(ctx ∈ `go/context`.Context, trace ∈ ClientTrace) (`go/context`.Context) { host expr "httptrace.WithClientTrace(${ctx}, ${trace})" import "net/http/httptrace" }
     pub fn ContextClientTrace(ctx ∈ `go/context`.Context) (Option(ClientTrace)) pure { host expr "httptrace.ContextClientTrace(${ctx})" import "net/http/httptrace" }
+    module ClientTrace {
+        // "host:port" of the target or the proxy, an idle connection there or not
+        pub fn SetGetConn(self ∈ ClientTrace, f ∈ fn(hostPort ∈ bytestring) ()) (ClientTrace) { host stmt "${self}.GetConn = ${f}" }
+        // of a connection had; the failure to have one is the request's error
+        pub fn SetGotConn(self ∈ ClientTrace, f ∈ fn(info ∈ `go/net/http/httptrace`.GotConnInfo) ()) (ClientTrace) { host stmt "${self}.GotConn = ${f}" }
+        // 'none where the connection was put among the idle ones, or why not
+        pub fn SetPutIdleConn(self ∈ ClientTrace, f ∈ fn(err ∈ Option(error)) ()) (ClientTrace) { host stmt "${self}.PutIdleConn = ${f}" }
+        pub fn SetGotFirstResponseByte(self ∈ ClientTrace, f ∈ fn() ()) (ClientTrace) { host stmt "${self}.GotFirstResponseByte = ${f}" }
+        pub fn SetGot100Continue(self ∈ ClientTrace, f ∈ fn() ()) (ClientTrace) { host stmt "${self}.Got100Continue = ${f}" }
+        // of each informational answer, a 100 among them; an error ends the request with it
+        pub fn SetGot1xxResponse(self ∈ ClientTrace, f ∈ fn(code ∈ Word, header ∈ `go/net/textproto`.MIMEHeader) (e ∈ Option(error))) (ClientTrace) { host stmt "${self}.Got1xxResponse = ${f}" }
+        pub fn SetDNSStart(self ∈ ClientTrace, f ∈ fn(info ∈ `go/net/http/httptrace`.DNSStartInfo) ()) (ClientTrace) { host stmt "${self}.DNSStart = ${f}" }
+        pub fn SetDNSDone(self ∈ ClientTrace, f ∈ fn(info ∈ `go/net/http/httptrace`.DNSDoneInfo) ()) (ClientTrace) { host stmt "${self}.DNSDone = ${f}" }
+        pub fn SetConnectStart(self ∈ ClientTrace, f ∈ fn(network ∈ bytestring, addr ∈ bytestring) ()) (ClientTrace) { host stmt "${self}.ConnectStart = ${f}" }
+        pub fn SetConnectDone(self ∈ ClientTrace, f ∈ fn(network ∈ bytestring, addr ∈ bytestring, err ∈ Option(error)) ()) (ClientTrace) { host stmt "${self}.ConnectDone = ${f}" }
+        pub fn SetTLSHandshakeStart(self ∈ ClientTrace, f ∈ fn() ()) (ClientTrace) { host stmt "${self}.TLSHandshakeStart = ${f}" }
+        // the zero state where there is an error
+        pub fn SetTLSHandshakeDone(self ∈ ClientTrace, f ∈ fn(state ∈ `go/crypto/tls`.ConnectionState, err ∈ Option(error)) ()) (ClientTrace) { host stmt "${self}.TLSHandshakeDone = ${f}" }
+        pub fn SetWroteHeaderField(self ∈ ClientTrace, f ∈ fn(key ∈ bytestring, value ∈ Array(bytestring)) ()) (ClientTrace) { host stmt "${self}.WroteHeaderField = ${f}" }
+        pub fn SetWroteHeaders(self ∈ ClientTrace, f ∈ fn() ()) (ClientTrace) { host stmt "${self}.WroteHeaders = ${f}" }
+        pub fn SetWait100Continue(self ∈ ClientTrace, f ∈ fn() ()) (ClientTrace) { host stmt "${self}.Wait100Continue = ${f}" }
+        // more than once where the request was tried again
+        pub fn SetWroteRequest(self ∈ ClientTrace, f ∈ fn(info ∈ `go/net/http/httptrace`.WroteRequestInfo) ()) (ClientTrace) { host stmt "${self}.WroteRequest = ${f}" }
+    }
     module GotConnInfo {
         pub fn Conn(self ∈ GotConnInfo) (`go/net`.Conn) pure { host expr "${self}.Conn" }
         pub fn Reused(self ∈ GotConnInfo) (Bool) pure { host expr "${self}.Reused" }

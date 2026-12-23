@@ -1,0 +1,68 @@
+// caps DRIVER DSN [QUERY]: what a database's driver can do, and what it says of a query's columns.
+//
+// A line for each thing database/sql asks a driver for and does without where it has none: `ping yes`, `reset no`, … Then, of QUERY, a line for
+// each column: its name, its type as the database writes it, its length or its precision and scale, and whether it may be NULL, `?` where the
+// driver does not say. Status 1 where the database cannot be asked, 2 for a usage it does not know.
+//
+// WHAT IT IS. A driver is a model of a small signature, and each operation beyond it an interface its session may be in as well
+// (targets/go/database/sql/driver.oro). So the program is one question, x ∈ T?, asked at several T of the one value Raw lends it, and none of them is
+// asked after Raw has answered. A driver is the user's, as examples/db/migrate.oro says, and so this is a function of a Go program that imports it.
+use go
+use go/context
+use go/database/sql
+use go/database/sql/ColumnType
+use go/database/sql/Conn
+use go/database/sql/DB
+use go/database/sql/Rows
+use go/database/sql/driver
+use go/fmt
+use go/os as gos
+use result
+
+fn say(what, yes) { ignore(fmt.Printf("%s %s\n", what, if yes { "yes" } else { "no" })) }
+
+fn session(c) {
+    say("ping", case go.as(go.Value, driver.Pinger)(c) { 'some(x) -> { ignore(x); true }; 'none -> false })
+    say("reset", case go.as(go.Value, driver.SessionResetter)(c) { 'some(x) -> { ignore(x); true }; 'none -> false })
+    say("valid", case go.as(go.Value, driver.Validator)(c) { 'some(x) -> { ignore(x); true }; 'none -> false })
+    say("levels", case go.as(go.Value, driver.ConnBeginTx)(c) { 'some(x) -> { ignore(x); true }; 'none -> false })
+    say("prepare-context", case go.as(go.Value, driver.ConnPrepareContext)(c) { 'some(x) -> { ignore(x); true }; 'none -> false })
+    say("exec", case go.as(go.Value, driver.ExecerContext)(c) { 'some(x) -> { ignore(x); true }; 'none -> false })
+    say("query", case go.as(go.Value, driver.QueryerContext)(c) { 'some(x) -> { ignore(x); true }; 'none -> false })
+}
+
+fn column(t) {
+    (p, s, sized) = ColumnType.DecimalSize(t)
+    (may, said) = ColumnType.Nullable(t)
+    size = if sized { fmt.Sprintf("(%d,%d)", p, s) } else { case ColumnType.Length(t) { 'some(n) -> fmt.Sprintf("(%d)", n); 'none -> fmt.Sprint() } }
+    ignore(fmt.Printf("%s %s%s %s\n", ColumnType.Name(t), ColumnType.DatabaseTypeName(t), size, if !said { "null?" } else { if may { "null" } else { "not null" } }))
+}
+
+// the first failure of two
+fn both(r, closed) { case r { result.'err(e) -> { ignore(closed); result.'err(e) }; result.'ok(u) -> closed } }
+
+fn columns(c, query) {
+    try result.'ok(rows) = Conn.QueryContext(c, context.Background(), query) {
+        r = try result.'ok(ts) = Rows.ColumnTypes(rows) {
+            loop i = 0 { i == len(ts) -> (); else -> { column(ts[i]); again(i + 1) } }
+            result.'ok(())
+        }
+        both(r, Rows.Close(rows))
+    }
+}
+
+fn all(db, args) {
+    try result.'ok(c) = DB.Conn(db, context.Background()) {
+        r = try result.'ok(u) = Conn.Raw(c, fn(x) { session(x); 'none }) { if len(args) == 4 { columns(c, args[3]) } else { result.'ok(()) } }
+        both(r, Conn.Close(c))
+    }
+}
+
+export fn main() {
+    av = gos.Args()
+    status = if len(av) != 3 && len(av) != 4 { ignore(fmt.Fprintln(gos.Stderr(), "usage: caps DRIVER DSN [QUERY]")); 2 } else {
+        r = try result.'ok(db) = sql.Open(av[1], av[2]) { q = all(db, av); both(q, DB.Close(db)) }
+        case r { result.'ok(u) -> 0; result.'err(e) -> { ignore(fmt.Fprintln(gos.Stderr(), "caps:", e)); 1 } }
+    }
+    gos.Exit(status)
+}

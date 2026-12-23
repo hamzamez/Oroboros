@@ -6,9 +6,12 @@
 // map any ⇀ Value; NULL and NOTNULL lift one over the absent value, taking it and refusing it.
 //
 // WHO CALLS WHOM. A program that has a Driver, from a package or from DB.Driver, may call it here without the pool, which is what this declares.
-// TO BE a driver is to hand Go a value with methods of the program's own, which the language has no way to write: a wall, and the reason
-// the package's other interfaces are not here, each asked of a driver's value by database/sql and by no program (Pinger, SessionResetter, Validator,
-// ConnBeginTx, the Rows' column types, NamedValueChecker, and the deprecated Execer, Queryer and ColumnConverter).
+// TO BE a driver is to hand Go a value with methods of the program's own, which the language has no way to write: a wall.
+//
+// WHAT A DRIVER MAY DO BESIDES is an interface each, which Go asks of a Conn, a Stmt, a Driver or a Rows as a program does here, by the inclusion's
+// retraction: go.as(driver.Conn, driver.Pinger)(c), or of the any that sql.Conn.Raw gives. The deprecated Execer, Queryer and ColumnConverter are not here.
+//
+// NOT DECLARED: RowsColumnTypeScanType, whose answer is a reflect.Type; RowsColumnScanner.ScanColumn, which writes a pointer it is given as an any.
 module go/database/sql/driver {
     use result
     pub set Driver = host "driver.Driver"
@@ -23,6 +26,28 @@ module go/database/sql/driver {
     pub set RowsAffected = host "driver.RowsAffected"
     pub set Null = host "driver.Null"
     pub set NotNull = host "driver.NotNull"
+    pub set TxOptions = host "driver.TxOptions"
+    pub set NamedValue = host "driver.NamedValue"
+    pub set NamedValuePtr = host "*driver.NamedValue"
+    pub set ConnBeginTx = host "driver.ConnBeginTx"
+    pub set ConnPrepareContext = host "driver.ConnPrepareContext"
+    pub set DriverContext = host "driver.DriverContext"
+    pub set ExecerContext = host "driver.ExecerContext"
+    pub set NamedValueChecker = host "driver.NamedValueChecker"
+    pub set Pinger = host "driver.Pinger"
+    pub set QueryerContext = host "driver.QueryerContext"
+    pub set RowsColumnScanner = host "driver.RowsColumnScanner"
+    pub set RowsColumnTypeDatabaseTypeName = host "driver.RowsColumnTypeDatabaseTypeName"
+    pub set RowsColumnTypeLength = host "driver.RowsColumnTypeLength"
+    pub set RowsColumnTypeNullable = host "driver.RowsColumnTypeNullable"
+    pub set RowsColumnTypePrecisionScale = host "driver.RowsColumnTypePrecisionScale"
+    pub set RowsNextResultSet = host "driver.RowsNextResultSet"
+    pub set ScanContext = host "driver.ScanContext"
+    pub set SessionResetter = host "driver.SessionResetter"
+    pub set StmtExecContext = host "driver.StmtExecContext"
+    pub set StmtQueryContext = host "driver.StmtQueryContext"
+    pub set Validator = host "driver.Validator"
+    pub set Valuer = host "driver.Valuer"
 
     pub fn ErrBadConn() (error) pure { host expr "driver.ErrBadConn" import "database/sql/driver" }
     pub fn ErrSkip() (error) pure { host expr "driver.ErrSkip" import "database/sql/driver" }
@@ -102,7 +127,104 @@ module go/database/sql/driver {
         pub fn new(converter ∈ ValueConverter) (NotNull) { host expr "(driver.NotNull{Converter: ${converter}})" import "database/sql/driver" }
         pub fn ConvertValue(self ∈ NotNull, v ∈ go.Value) (result.Result(`go/database/sql/driver`.Value, error)) { host expr "${self}.ConvertValue(${v})" }
     }
+    module Pinger {
+        use result
+        pub fn Ping(self ∈ Pinger, ctx ∈ `go/context`.Context) (result.Result((), error)) { host expr "${self}.Ping(${ctx})" }
+    }
+    // before a session is used again, and whether it may be
+    module SessionResetter {
+        use result
+        pub fn ResetSession(self ∈ SessionResetter, ctx ∈ `go/context`.Context) (result.Result((), error)) { host expr "${self}.ResetSession(${ctx})" }
+    }
+    module Validator {
+        pub fn IsValid(self ∈ Validator) (Bool) { host expr "${self}.IsValid()" }
+    }
+    module ConnBeginTx {
+        use result
+        pub fn BeginTx(self ∈ ConnBeginTx, ctx ∈ `go/context`.Context, opts ∈ `go/database/sql/driver`.TxOptions) (result.Result(`go/database/sql/driver`.Tx, error)) { host expr "${self}.BeginTx(${ctx}, ${opts})" }
+    }
+    module ConnPrepareContext {
+        use result
+        pub fn PrepareContext(self ∈ ConnPrepareContext, ctx ∈ `go/context`.Context, query ∈ bytestring) (result.Result(`go/database/sql/driver`.Stmt, error)) { host expr "${self}.PrepareContext(${ctx}, ${query})" }
+    }
+    module ExecerContext {
+        use result
+        pub fn ExecContext(self ∈ ExecerContext, ctx ∈ `go/context`.Context, query ∈ bytestring, args ∈ Array(NamedValue)) (result.Result(`go/database/sql/driver`.Result, error)) { host expr "${self}.ExecContext(${ctx}, ${query}, ${args})" }
+    }
+    module QueryerContext {
+        use result
+        pub fn QueryContext(self ∈ QueryerContext, ctx ∈ `go/context`.Context, query ∈ bytestring, args ∈ Array(NamedValue)) (result.Result(`go/database/sql/driver`.Rows, error)) { host expr "${self}.QueryContext(${ctx}, ${query}, ${args})" }
+    }
+    module StmtExecContext {
+        use result
+        pub fn ExecContext(self ∈ StmtExecContext, ctx ∈ `go/context`.Context, args ∈ Array(NamedValue)) (result.Result(`go/database/sql/driver`.Result, error)) { host expr "${self}.ExecContext(${ctx}, ${args})" }
+    }
+    module StmtQueryContext {
+        use result
+        pub fn QueryContext(self ∈ StmtQueryContext, ctx ∈ `go/context`.Context, args ∈ Array(NamedValue)) (result.Result(`go/database/sql/driver`.Rows, error)) { host expr "${self}.QueryContext(${ctx}, ${args})" }
+    }
+    // the argument is written with what the driver would send
+    module NamedValueChecker {
+        use result
+        pub fn CheckNamedValue(self ∈ NamedValueChecker, v ∈ NamedValuePtr) (result.Result((), error)) { host expr "${self}.CheckNamedValue(${v})" }
+    }
+    module DriverContext {
+        use result
+        pub fn OpenConnector(self ∈ DriverContext, name ∈ bytestring) (result.Result(Connector, error)) { host expr "${self}.OpenConnector(${name})" }
+    }
+    module Valuer {
+        use result
+        pub fn Value(self ∈ Valuer) (result.Result(`go/database/sql/driver`.Value, error)) { host expr "${self}.Value()" }
+    }
+    // of a Rows' column, 0 <= index < its columns; which index a driver refuses, and how, is the driver's
+    module RowsColumnTypeDatabaseTypeName {
+        pub fn ColumnTypeDatabaseTypeName(self ∈ RowsColumnTypeDatabaseTypeName, index ∈ Word) (bytestring) where 0 <= index { host expr "${self}.ColumnTypeDatabaseTypeName(${index})" }
+    }
+    module RowsColumnTypeLength {
+        pub fn ColumnTypeLength(self ∈ RowsColumnTypeLength, index ∈ Word) (Option(-2^63..2^63-1)) where 0 <= index { host expr "${self}.ColumnTypeLength(${index})" comma_ok }
+    }
+    module RowsColumnTypeNullable {
+        pub fn ColumnTypeNullable(self ∈ RowsColumnTypeNullable, index ∈ Word) (Option(Bool)) where 0 <= index { host expr "${self}.ColumnTypeNullable(${index})" comma_ok }
+    }
+    module RowsColumnTypePrecisionScale {
+        pub fn ColumnTypePrecisionScale(self ∈ RowsColumnTypePrecisionScale, index ∈ Word) (precision ∈ -2^63..2^63-1, scale ∈ -2^63..2^63-1, ok ∈ Bool) where 0 <= index { host expr "${self}.ColumnTypePrecisionScale(${index})" }
+    }
+    module RowsNextResultSet {
+        use result
+        pub fn HasNextResultSet(self ∈ RowsNextResultSet) (Bool) { host expr "${self}.HasNextResultSet()" }
+        // io.EOF where there is none
+        pub fn NextResultSet(self ∈ RowsNextResultSet) (result.Result((), error)) { host expr "${self}.NextResultSet()" }
+    }
+    module RowsColumnScanner {
+        use result
+        // io.EOF after the last
+        pub fn NextRow(self ∈ RowsColumnScanner) (result.Result((), error)) { host expr "${self}.NextRow()" }
+    }
+    module TxOptions {
+        // an isolation is a level of database/sql's, its place in Go's list
+        pub fn new(isolation ∈ Word, readOnly ∈ Bool) (`go/database/sql/driver`.TxOptions) pure { host expr "driver.TxOptions{Isolation: driver.IsolationLevel(${isolation}), ReadOnly: ${readOnly}}" import "database/sql/driver" }
+        pub fn Isolation(self ∈ `go/database/sql/driver`.TxOptions) (Word) pure { host expr "int(${self}.Isolation)" }
+        pub fn ReadOnly(self ∈ `go/database/sql/driver`.TxOptions) (Bool) pure { host expr "${self}.ReadOnly" }
+    }
+    // an argument: its name, "" where it has none, its place, from 1, and its value
+    module NamedValue {
+        pub fn Of(name ∈ bytestring, ordinal ∈ Word, value ∈ `go/database/sql/driver`.Value) (NamedValue) pure { host expr "driver.NamedValue{Name: ${name}, Ordinal: ${ordinal}, Value: ${value}}" import "database/sql/driver" }
+        pub fn Name(self ∈ NamedValue) (bytestring) pure { host expr "${self}.Name" }
+        pub fn Ordinal(self ∈ NamedValue) (Word) pure { host expr "${self}.Ordinal" }
+        pub fn Value(self ∈ NamedValue) (`go/database/sql/driver`.Value) pure { host expr "${self}.Value" }
+    }
+    // one that a driver writes
+    module NamedValuePtr {
+        pub fn new(v ∈ NamedValue) (NamedValuePtr) { host expr "func(v driver.NamedValue) *driver.NamedValue { return &v }(${v})" import "database/sql/driver" }
+        pub fn get(self ∈ NamedValuePtr) (NamedValue) pure { host expr "*${self}" }
+    }
     axiom RowsAffected ⊆ `go/database/sql/driver`.Result ∩ `go/database/sql`.Result
     axiom Null ⊆ ValueConverter
     axiom NotNull ⊆ ValueConverter
+    axiom RowsColumnScanner ⊆ `go/database/sql/driver`.Rows
+    axiom RowsColumnTypeDatabaseTypeName ⊆ `go/database/sql/driver`.Rows
+    axiom RowsColumnTypeLength ⊆ `go/database/sql/driver`.Rows
+    axiom RowsColumnTypeNullable ⊆ `go/database/sql/driver`.Rows
+    axiom RowsColumnTypePrecisionScale ⊆ `go/database/sql/driver`.Rows
+    axiom RowsNextResultSet ⊆ `go/database/sql/driver`.Rows
 }

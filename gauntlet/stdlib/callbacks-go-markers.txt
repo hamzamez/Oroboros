@@ -46,10 +46,12 @@ expvar.Do	L	w	U
 expvar.Map.Do	L	w	U
 flag.BoolFunc	P	w	-	Each time the flag is seen, fn is called with the value of the flag
 flag.Func	P	w	-	Each time the flag is seen, fn is called with the value of the flag
+flag.SetUsage	P	w	-	It is called when an error occurs while parsing flags.	flag.Usage
 flag.Visit	L	w	S	Visit visits the command-line flags in lexicographical order, calling fn for each
 flag.VisitAll	L	w	S	VisitAll visits the command-line flags in lexicographical order, calling fn for each
 flag.FlagSet.BoolFunc	P	w	-	Each time the flag is seen, fn is called with the value of the flag
 flag.FlagSet.Func	P	w	-	Each time the flag is seen, fn is called with the value of the flag
+flag.FlagSet.SetUsage	P	w	-	Usage is the function called when an error occurs while parsing flags.	flag.FlagSet
 flag.FlagSet.Visit	L	w	S	Visit visits the flags in lexicographical order, calling fn for each
 flag.FlagSet.VisitAll	L	w	S	VisitAll visits the flags in lexicographical order, calling fn for each
 go/ast.FilterDecl	L	w	U
@@ -68,6 +70,7 @@ go/importer.For	E	w	-
 go/importer.ForCompiler	E	w	-
 go/parser.ParseDir	L	w	U
 go/scanner.Scanner.Init	E	w	-
+go/scanner.Scanner.InitWith	P	w	-	Calls to Scanner.Scan will invoke the error handler err	go/scanner.Scanner.Init
 go/token.FileSet.Iterate	L	w	S	Iterate calls yield for the files in the file set in ascending Base order
 go/token.FileSet.Read	L	1	-
 go/token.FileSet.Write	L	1	-
@@ -143,6 +146,8 @@ sync.OnceValues	E	01	-
 sync.Map.Range	L	w	S	Range calls f sequentially for each key and value present in the map.
 sync.Once.Do	L	01	-
 sync.WaitGroup.Go	E	1	-
+text/scanner.Scanner.SetError	P	w	-	Error is called for each error encountered.	text/scanner.Scanner
+text/scanner.Scanner.SetIsIdentRune	P	w	-	IsIdentRune is a predicate controlling the characters accepted	text/scanner.Scanner
 testing.AllocsPerRun	L	w	S	the function will first be run once as a warm-up. The average number of allocations over the specified number of runs will then be measured
 testing.Benchmark	L	w	S	The benchmark function is called multiple times with b.N adjusted until	testing
 testing.Main	L	w	U

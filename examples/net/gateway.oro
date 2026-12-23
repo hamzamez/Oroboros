@@ -1,0 +1,111 @@
+// gateway: ONE ADDRESS BEFORE SEVERAL SERVERS.
+//
+//   gateway [-a 127.0.0.1:8080] PATTERN=http://HOST...
+//
+// A request that matches PATTERN, a ServeMux's (`/api/`, `GET /img/`), the most particular taken, goes to HOST as it is, and the answer comes back without the
+// header that names the server's software. A server that does not answer is a 502, and the log says why. Each answer is a line of the log on
+// standard error: the address that asked, the method, the path, the status. GET /debug/vars says how many requests there were, how many of each class of
+// status, and how many connections are open now. Status 1 where it cannot listen, and 2 for a usage it does not know.
+//
+// THE ALGEBRA. A proxy is out ∘ RoundTrip ∘ ρ (examples/net/proxy.oro), and here ρ and out are the program's: ρ the request onto HOST with who asked said
+// beside it, out the answer with one header less, and its failure an answer too. The gateway is the copairing of the proxies on their patterns. The host
+// applies all of it on a goroutine for each request, so what they count is either a process of the program's, `move`, the walk of the number of open
+// connections, one up at a new one and one down at its end; or the host's own counters, whose additions commute.
+use go
+use go/expvar
+use go/expvar/IntVar
+use go/expvar/MapVar
+use go/flag
+use go/fmt
+use go/log
+use go/net
+use go/net/Addr
+use go/net/Listener
+use go/net/http
+use go/net/http/Handler
+use go/net/http/Header
+use go/net/http/Request
+use go/net/http/Response
+use go/net/http/ServeMux
+use go/net/http/Server
+use go/net/http/httputil
+use go/net/http/httputil/ProxyRequest
+use go/net/http/httputil/ReverseProxy
+use go/net/url
+use go/net/url/URL
+use go/os as gos
+use go/strings
+use result
+
+// the open connections after an event: one more where `more`, one fewer where not
+fn move(open ∈ 0..2^62 inout, more ∈ Bool) () {
+    if more { if open < 2^62 { open := open + 1 } } else { if open > 0 { open := open - 1 } }
+}
+
+fn read(open ∈ 0..2^62 inout) (0..2^62) { open }
+
+fn line(r, status) { ignore(log.Printf("%s %s %s %d", Request.RemoteAddr(r), Request.Method(r), URL.Path(Request.URL(r)), status)) }
+
+// the proxy to one server, counting its answers in `classes`; with no Host of its own, the request says the server's
+fn to(scheme, host, classes) {
+    p = httputil.NewReverseProxy(fn(r) {
+        out = ProxyRequest.Out(r)
+        ignore(URL.SetScheme(Request.URL(out), scheme))
+        ignore(URL.SetHost(Request.URL(out), host))
+        ignore(Request.SetHost(out, ""))
+        ignore(ProxyRequest.SetXForwarded(r))
+    })
+    ignore(ReverseProxy.SetModifyResponse(p, fn(a) {
+        ignore(Header.Del(Response.Header(a), "Server"))
+        ignore(MapVar.Add(classes, fmt.Sprintf("%dxx", Response.StatusCode(a) / 100), 1))
+        case Response.Request(a) { 'some(r) -> line(r, Response.StatusCode(a)); 'none -> () }
+        'none
+    }))
+    ignore(ReverseProxy.SetErrorHandler(p, fn(w, r, e) {
+        ignore(log.Printf("%s %s: %v", Request.Method(r), URL.String(Request.URL(r)), e))
+        http.Error(w, "the server behind this address does not answer", http.StatusBadGateway)
+        ignore(MapVar.Add(classes, "5xx", 1))
+        line(r, http.StatusBadGateway)
+    }))
+    p
+}
+
+fn usage() {
+    ignore(fmt.Fprintln(gos.Stderr(), "usage: gateway [-a ADDRESS] PATTERN=http://HOST..."))
+    ignore(gos.Exit(2))
+}
+
+export fn main() {
+    a = flag.String("a", "127.0.0.1:8080", "the address")
+    flag.Parse()
+    routes = flag.Args()
+    if len(routes) == 0 { usage() }
+    var open := 0
+    asked = expvar.NewInt("requests")
+    classes = expvar.NewMap("answers")
+    expvar.Publish("connections", expvar.FuncOf(fn() { read(open) }))
+    mux = http.NewServeMux()
+    ignore(ServeMux.Handle(mux, "GET /debug/vars", expvar.Handler()))
+    loop i = 0 { i == len(routes) -> (); else -> {
+        (pattern, address, ok) = strings.Cut(routes[i], "=")
+        if !ok { usage() }
+        case url.Parse(address) {
+            result.'ok(u) -> if URL.IsAbs(u) && go.text(URL.Path(u)) == "" { ignore(ServeMux.Handle(mux, pattern, to(URL.Scheme(u), URL.Host(u), classes))) } else { usage() }
+            result.'err(e) -> { ignore(e); usage() }
+        }
+        again(i + 1)
+    } }
+    s = http.ServerOf(flag.StringValue(a), http.HandlerOf(fn(w, r) { ignore(IntVar.Add(asked, 1)); ignore(Handler.ServeHTTP(mux, w, r)) }))
+    ignore(Server.SetConnState(s, fn(c, state) {
+        if state == http.StateNew { move(open, true) }
+        if state == http.StateHijacked || state == http.StateClosed { move(open, false) }
+    }))
+    case net.Listen("tcp", flag.StringValue(a)) {
+        result.'err(e) -> ignore(log.Println(e))
+        result.'ok(l) -> {
+            ignore(log.Printf("http://%s/", Addr.String(Listener.Addr(l))))
+            ignore(log.Println(Server.Serve(s, l)))
+        }
+    }
+    gos.Exit(1)
+}

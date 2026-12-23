@@ -787,27 +787,26 @@ integer into digits and hands them to the system, and this program uses it three
 
 <!-- gen windows docs/book/code/tour/kept.oro -->
 ```llvm
-note: main: 3 of 3 integer operations bounded; 3 of 3 loop(s) proven terminating
+note: main: 1 of 1 integer operations bounded; 3 of 3 loop(s) proven terminating
 …
-define range(i64 0, 9901) i64 @tour_main() #0 {
+define internal range(i64 10, 4951) i64 @"io.print_int#kept"(i64 range(i64 10, 4951) %v0) #0 {
 …
-  %v1 = call i64 @"triangle#kept"(i64 10)
-  %v2 = call i64 @"io.print_int#kept"(i64 %v1)
-  %v4 = call i64 @"triangle#kept"(i64 100)
-  %v5 = call i64 @"io.print_int#kept"(i64 %v4)
+define range(i64 10, 4951) i64 @tour_main() #0 {
+…
+  %v2 = call i64 @"io.print_int#kept"(i64 45)
+  %v5 = call i64 @"io.print_int#kept"(i64 4950)
   %v7 = call i64 @"io.print_int#kept"(i64 10)
 …
-define internal i64 @"triangle#kept"(i64 range(i64 10, 101) %v0) #0 {
 ```
 
-One function for `io.print_int`, three calls, and one for `triangle`, two. `twice` is still 10:
-it takes a function. The rules, in short:
+One function for `io.print_int`, three calls. `triangle` and `twice` are their answers, as on Go.
+The rules, in short:
 
 - **A function that takes or returns a function is never kept.** It is always run while
   compiling, which is why higher-order code is free.
 - **A first-order definition called more than once is kept**, where what its calls pass are
   integers or tables of them inside the word, and its value is not a truth value its caller then
-  tests: one function, made under the hull of what its calls pass, `triangle`'s 10..100.
+  tests: one function, made under the hull of what its calls pass, `io.print_int`'s 10..4950.
 - **Only where the target prints functions.** That is the Windows target today. On Go,
   JavaScript and Java every definition is still written out at each call, and the exports are
   the only functions in the output.

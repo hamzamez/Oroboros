@@ -26,6 +26,7 @@ const (
 // A CLAIM MAY CALL WHAT LOOPS (ADR 0231; eval/element.go): the call is run at an element of each ∀'s set, in a region of the proof's own, and what the claim has of it
 // is what the definition says. The order on tables' laws, of any tables, and of words, which are formulas over one text.
 func TestAClaimMayCallWhatLoops(t *testing.T) {
+	planted.Beside(t)
 	two := func(claim string) string {
 		return cmpSrc + "export fn f(a ∈ Array(0..255), b ∈ Array(0..255), c ∈ Array(0..255)) (Int) { assert " + claim + "; 1 }"
 	}
@@ -72,6 +73,7 @@ func TestAClaimMayCallWhatLoops(t *testing.T) {
 // A SORT OWES AN ORDER OF ITS TABLE'S ELEMENTS, AND PROMISES THEM IN IT (ADR 0181, ADR 0231). Its body is proven once, of every order; a call proves the comparator it
 // gives to be one, on the elements there are and no others.
 func TestASortOwesAnOrderOfItsElements(t *testing.T) {
+	planted.Beside(t)
 	by := func(c, body string) string {
 		return sortSrc + "export fn f(t ∈ Array(0..99)) (Int) where len(t) > 3 { r = sort.by(t, fn(u, v) { " + c + " }); " + body + " }"
 	}
@@ -145,6 +147,7 @@ func TestASortsProofSearchesDeep(t *testing.T) {
 
 // A LAW IS NOT ITS OWN PROOF (ir/rank.go, laws): a body proven once, of every function it may be given, promised that the function is an order. Nothing says so but the promise, which licensed the rank it was proven by, and a call with one that is always 7 was accepted (laws-2026-12-14).
 func TestALawIsNotItsOwnProof(t *testing.T) {
+	planted.Beside(t)
 	const le, ge = "(∀ x ∈ 0..9 : ∀ y ∈ 0..9 : c(x, y) <= 0 ⇒ c(y, x) >= 0)", "(∀ x ∈ 0..9 : ∀ y ∈ 0..9 : c(x, y) >= 0 ⇒ c(y, x) <= 0)"
 	const trans = "(∀ x ∈ 0..9 : ∀ y ∈ 0..9 : ∀ z ∈ 0..9 : c(x, y) <= 0 && c(y, z) <= 0 ⇒ c(x, z) <= 0)"
 	src := func(where, ensure, c string) string {
@@ -249,6 +252,7 @@ export fn main() (Int) { r = pick(array { 503, 87, 512, 61 }, fn(u, v) { u - v }
 
 // AN ARROW'S SETS ARE SETS (ADR 0073): `fn(u ∈ Digitz) (Int)` took anything, its domain owed nowhere.
 func TestAnArrowsSetsAreSets(t *testing.T) {
+	planted.Beside(t)
 	src := func(s string) string {
 		return "fn g(t ∈ Array(0..9), c ∈ fn(u ∈ " + s + ") (Int) pure) (Int) { c(200) }\nexport fn f(t ∈ Array(0..9)) (Int) { g(t, fn(x) { x }) }"
 	}
@@ -263,6 +267,7 @@ func TestAnArrowsSetsAreSets(t *testing.T) {
 
 // A FACT OF EVERY ROW IS OF A ROW (ir/content.go, matching): a table of pairs is read at 2·x and 2·x + 1, and a fact about every x is one about the x a read solves for.
 func TestAFactOfEveryRowIsOfARow(t *testing.T) {
+	planted.Beside(t)
 	src := func(c string) string {
 		return "export fn f(sp ∈ Array((Int, Int)), u ∈ 0..99) (Int) where len(sp) == 100 && (∀ i ∈ 0..99 : sp[i][0] <= sp[i][1]) { assert " + c + "; 1 }"
 	}
@@ -272,6 +277,7 @@ func TestAFactOfEveryRowIsOfARow(t *testing.T) {
 
 // A VAR BEGINS AS ITS RULE: `var a := array { t[k] : … }` gives a[i] == t[i], the loop that fills it being the compiler's own.
 func TestAVarBeginsAsItsRule(t *testing.T) {
+	planted.Beside(t)
 	src := func(e, c string) string {
 		return "export fn f(t ∈ Array(0..9)) (Int) { var a := array { " + e + " : k ∈ 0..len(t) - 1 }; assert ∀ i ∈ 0..len(t) - 1 : " + c + "; 1 }"
 	}
@@ -367,6 +373,7 @@ func TestASortIsTwoBuffers(t *testing.T) {
 // EVERY CONSTANT IS TRIED (ir/content.go, matching; consttables-research): a table of constants is read at each of its indices, so one that holds a 0 in its midst is
 // seen to. TinyRetroPad's path, which the rule was made for, has its 0 last, and an ∃ is tried at its ends since (TestAnExistentialIsTriedAtItsEnds).
 func TestEveryConstantIsTried(t *testing.T) {
+	planted.Beside(t)
 	const g = "fn g(p ∈ Array(0..255)) (Int) where (∃ i ∈ 0..len(p) - 1 : p[i] == 0) { 1 }\n"
 	for _, c := range []logicCase{
 		{"in its midst", g + "export fn main() (Int) { x = alloc(array { 65, 66, 0, 67 }); g(x) }", ""},
@@ -382,6 +389,7 @@ func TestEveryConstantIsTried(t *testing.T) {
 
 // A CLAIM KNOWN IS KNOWN: what a value's set says of it in so many words it says again at the next call, without being taken apart and put together.
 func TestAClaimKnownIsKnown(t *testing.T) {
+	planted.Beside(t)
 	const of = "fn at(n ∈ 0..8, k ∈ 0..8) (0..80) { if n < 5 { 9 * n + k } else { 9 * k + n } }\n" +
 		"set Full = set { b ∈ Array(0..9) : len(b) == 81 && (∀ n ∈ 0..8 : ∀ d ∈ 1..9 : ∃ k ∈ 0..8 : b[at(n, k)] == d) }\n"
 	same := of + "fn g(b ∈ Full) (Int) { 1 }\nexport fn f(b ∈ Array(0..9)) (Int) where b ∈ Full { g(b) }"
@@ -396,6 +404,7 @@ func TestAClaimKnownIsKnown(t *testing.T) {
 // A CLAIM CALLS WHAT ENDS (ADR 0231; ir/prove.go): what a function says of its result is proven of every end it has, so of one with none it is anything. Where a program runs the call
 // it is harmless, nothing after it being reached; a claim's is not run, and would believe it.
 func TestAClaimCallsWhatEnds(t *testing.T) {
+	planted.Beside(t)
 	// i is even in every round, so the loop has no end and nothing the compiler sees says so; its promise is proven of none
 	const bad = "fn bad(n ∈ Int) (r ∈ Int) ensure r <= 100 && n < r - 1000 {\n" +
 		"    loop i = 0, h = 0 invariant i == 2 * h && 0 <= h && h <= 50 { i % 2 == 1 -> i; h >= 50 -> again(0, 0); else -> again(i + 2, h + 1) }\n}\n"

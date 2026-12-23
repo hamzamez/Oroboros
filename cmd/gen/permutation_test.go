@@ -1,6 +1,7 @@
 package gen
 
 import (
+	"github.com/hamzamez/oroboros/planted"
 	"strings"
 	"testing"
 
@@ -31,6 +32,7 @@ export fn f(t ∈ Array(0..9)) (Int) { len(merge(t, len(t) / 2)) }` // a middle 
 // A SPEC READS BELOW ITS COUNT (ADR 0233; ir/spec.go): count(t, n, x) is of t's first n, read off its equation, so a store at n or past it changes no such count; and a ∀ over x is
 // asked at each x a count is taken of. With both a merge is proven to lose nothing and make nothing. Each false merge is refused; and a count that reads at n has no such frame.
 func TestASpecReadsBelowItsCount(t *testing.T) {
+	planted.Beside(t)
 	sub := func(a, b string) string {
 		if strings.Count(merged, a) != 1 {
 			t.Fatalf("%q is there %d times", a, strings.Count(merged, a))
@@ -63,6 +65,7 @@ export fn f(t ∈ Array(0..9)) (Int) where len(t) > 0 { len(g(t, 0)) }`
 
 // EVERY STORE FOR ONE PAST THE COUNT IS A FALSE FRAME: b[0] := 1 in a table of zeros leaves one 0 of two, and the fault believes two.
 func TestAStoreBelowTheCountIsSeen(t *testing.T) {
+	planted.Beside(t)
 	const src = countSpec + `export fn f(k ∈ 0..0) (Int) {
     var b := array { 0 : _ ∈ 0..1 }
     loop i = 0 invariant 0 <= i && i <= 1 && len(b) == 2 && count(b, 1, 0) == 1 - i { i >= 1 -> (); else -> { b[0] := 1; again(i + 1) } }

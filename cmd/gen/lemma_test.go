@@ -70,6 +70,7 @@ func logicPlantedTwo(t *testing.T, p, q *bool, what, src, want string) {
 // A LEMMA IS AN INDUCTION (ADR 0230; eval/lemma.go): proven once at unknowns, its conclusion owed at the end of each case, and used at a smaller argument
 // inside its own proof. Each way to prove a false one is asked.
 func TestALemmaIsAnInduction(t *testing.T) {
+	planted.Beside(t)
 	const g = "export fn g(n ∈ 0..9) (Int) { n }"
 	b := func(ensure, steps string) string {
 		return sumSpec + "fn b(t ∈ Array(0..100), n ∈ Nat) () where n <= len(t) ensure " + ensure + " { " + steps + " }\n"
@@ -112,6 +113,7 @@ func TestALemmaIsAnInduction(t *testing.T) {
 
 // A SPEC IS A SYMBOL WITH ITS EQUATION (ir/spec.go), a function because every application inside it is at a smaller argument.
 func TestASpecIsItsEquation(t *testing.T) {
+	planted.Beside(t)
 	const g = "export fn g(n ∈ 0..9) (Int) { n }"
 	const tri = "fn tri(n ∈ Nat) (Int) { if n == 0 { 0 } else { tri(n - 1) + n } }\n"
 	logicAsk(t, []logicCase{
@@ -140,6 +142,7 @@ func TestASpecIsItsEquation(t *testing.T) {
 
 // A LOOP COMPUTES ITS SPEC: its invariant says how much of the function is done, and its step is the function's equation.
 func TestALoopComputesItsSpec(t *testing.T) {
+	planted.Beside(t)
 	total := func(step string) string {
 		return sumSpec + "fn total(t ∈ Array(0..100)) (r ∈ Int) where len(t) <= 1000 ensure r == sum(t, len(t)) {\n" +
 			"    loop i = 0, s = 0 invariant i <= len(t) && s == sum(t, i) { i >= len(t) -> s; else -> again(i + 1, " + step + ") }\n}\n" +
@@ -234,6 +237,7 @@ func TestAPolynomialIdentityIsDecided(t *testing.T) {
 // WHAT IS BELIEVED AND NEVER RUN ENDS, AND DOES NOTHING (ADR 0230; ir/prove.go's endsUnrun): after a loop with no end everything is proven, and after a call that stopped the
 // program what stopped it is not so. A program that runs either is not past it; a lemma is never run, and gave its conclusion: t[n + 50] of a table of 10 compiled.
 func TestALemmaEndsAndDoesNothing(t *testing.T) {
+	planted.Beside(t)
 	const loop = "loop i = 0, h = 0 invariant i == 2 * h && 0 <= h && h <= 50 { i % 2 == 1 -> i; h >= 50 -> again(0, 0); else -> again(i + 2, h + 1) }"
 	const bad = "fn bad(n ∈ Int) (r ∈ Int) ensure r <= 100 && n < r - 1000 { " + loop + " }\n"
 	const need = "fn need(n ∈ Int) (r ∈ Int) ensure r >= 5 { if n < 5 { abandon(\"never\") } else { n } }\n"

@@ -135,6 +135,7 @@ type stated struct {
 
 // pvar is a variable of the arithmetic: where it is of, and what is known of it.
 type pvar struct {
+	calls []V // the calls that give it, where it is a symbol of the logic: what each gives is known where it was made
 	home  *Region
 	of    []string // what it is computed of
 	sides []*presburger.Formula
@@ -631,6 +632,9 @@ func (x *prover) lin(v V) presburger.Lin {
 				done()
 				l := x.variable(n, nil, nil)
 				x.vars[n].v = v
+				if x.home[v] != nil && isZ(x.f.Types[v]) && !slices.Contains(x.vars[n].calls, v) {
+					x.vars[n].calls = append(x.vars[n].calls, v)
+				}
 				x.symbol(n, s.Name, s.Args)
 				return l
 			}
@@ -1362,6 +1366,9 @@ func (x *prover) read(t V, i presburger.Lin) presburger.Lin {
 	})
 }
 
+// PlantArmsOperandAnywhere takes that set whether the arm was come to or not. PlantArmsOperandUnranged leaves out the set of a value made in an arm the question is not in (TestAHostsConstantsInAnOr).
+var PlantArmsOperandUnranged, PlantArmsOperandAnywhere bool
+
 // PlantTruthArmsForgotten keeps of a truth value's choice its value alone (TestWhatAnArmShowedIsKnown).
 var PlantTruthArmsForgotten bool
 
@@ -1787,6 +1794,34 @@ func (q *query) see(v string) {
 	}
 }
 
+// A VALUE MADE IN AN ARM THE QUESTION IS NOT IN is named by it where a truth value's choice was read: `m == O_RDONLY || m == O_WRONLY` is `if m == O_RDONLY { true } else { m == O_WRONLY }`, and the second constant is made in the else. Its set was left out,
+// so the `||` of two of a host's constants proved nothing, where that of two literals did (stdmerge-2026-12-22). operand takes what is known of a value made in home, under the conditions of the arms from the question's way to it, since an arm is come to exactly
+// where its condition held; of truth values' choices alone, another's arms being taken whole (joined).
+func (q *query) operand(home *Region, fs []*presburger.Formula) {
+	if _, in := q.way[home]; in || home == nil || len(fs) == 0 {
+		return
+	}
+	f := presburger.And(fs...)
+	for {
+		u := q.x.up[home]
+		if u.s == nil || u.s.Op != OIf || len(u.s.Res) != 1 || q.x.f.Types[u.s.Res[0]] != "bool" {
+			return
+		}
+		c := q.x.truthOf(u.cond)
+		if u.sense < 0 {
+			c = presburger.Not(c)
+		}
+		if !PlantArmsOperandAnywhere {
+			f = presburger.Or(presburger.Not(c), f)
+		}
+		if _, in := q.way[u.in]; in {
+			q.add(known.Said(q.x.place[u.in].Past(u.at), f))
+			return
+		}
+		home = u.in
+	}
+}
+
 // spread takes what is known of the variables there are, and of what that is of, as far as n rounds.
 func (q *query) spread(n int) {
 	for k := 0; k < n; k++ {
@@ -1798,6 +1833,14 @@ func (q *query) spread(n int) {
 			p := q.x.vars[v]
 			if p == nil {
 				continue
+			}
+			if !PlantArmsOperandUnranged {
+				for _, c := range p.calls {
+					q.operand(q.x.home[c], boundsOf(q.x.fact(c).v, presburger.Var(v)))
+				}
+				if p.home != nil {
+					q.operand(p.home, p.sides)
+				}
 			}
 			if _, in := q.way[p.home]; !in && p.home != nil {
 				continue

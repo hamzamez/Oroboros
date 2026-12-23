@@ -1,6 +1,7 @@
 package gen
 
 import (
+	"github.com/hamzamez/oroboros/planted"
 	"strings"
 	"testing"
 
@@ -10,6 +11,7 @@ import (
 // TWO ELEMENTS OF A RULE ARE TWO, AND A CHOICE IN IT IS KNOWN (ir/content.go, dependsOn and chosenAt; rules-2026-12-13): a table made by a rule is the rule at each index, its choices too. What is
 // named by its text, a choice or a loop, has no place of its own and was read as the same at every index.
 func TestTwoElementsOfARuleAreTwo(t *testing.T) {
+	planted.Beside(t)
 	of := func(rule, claim string) string {
 		return "export fn f(a ∈ Array(0..999), k ∈ 0..999) (Int) where len(a) >= 2 {\n    n = len(a)\n    h = alloc(array { " + rule + " : i ∈ 0..n - 1 })\n    assert " + claim + "\n    len(h)\n}"
 	}

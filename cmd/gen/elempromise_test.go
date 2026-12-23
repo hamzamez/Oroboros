@@ -1,6 +1,7 @@
 package gen
 
 import (
+	"github.com/hamzamez/oroboros/planted"
 	"testing"
 
 	"github.com/hamzamez/oroboros/ir"
@@ -10,6 +11,7 @@ import (
 // nothing was known but its elements' hull, where the function promises of each result what its caller needs: an index of a row, where the row's length is
 // no constant. The rule's body is run at each index of the table, so what is promised in it is so at each, of that index's values; and at no other.
 func TestAnElementHasItsCallsPromise(t *testing.T) {
+	planted.Beside(t)
 	const pick = "fn pick(x ∈ Array(0..99), s ∈ Int) (r ∈ Int) ensure -1 <= r && r < len(x) { loop i = 0 { i >= len(x) -> -1; x[i] == s -> i; else -> again(i + 1) } }\n"
 	of := func(made, body string) string {
 		return pick + "export fn f(x ∈ Array(0..99), y ∈ Array(0..99), k ∈ 1..50) (Int) where len(y) >= k && len(x) >= 1 {\n    at = alloc(array { " + made +

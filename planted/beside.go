@@ -61,6 +61,21 @@ func Setters(dir string) (map[string]*Setting, error) {
 		asks  bool // its faults stand in `if planted.Due(t) { … }`
 		says  string
 	}
+	// a helper that asks first, `if !planted.DueAt(t, 1) { return }`: of its caller's file, as the caller's planted.Beside asks, so where the fault it is given is not due the call does nothing
+	asks := map[string]bool{}
+	for n, d := range funcs {
+		for _, s := range d.Body.List {
+			if e, ok := s.(*ast.ExprStmt); ok && called(e.X) == "t.Helper" {
+				continue
+			}
+			if i, ok := s.(*ast.IfStmt); ok && i.Else == nil && len(i.Body.List) > 0 {
+				u, not := i.Cond.(*ast.UnaryExpr)
+				_, ret := i.Body.List[len(i.Body.List)-1].(*ast.ReturnStmt)
+				asks[n] = not && ret && u.Op == token.NOT && called(u.X) == "planted.DueAt"
+			}
+			break
+		}
+	}
 	look := func(d *ast.FuncDecl) found {
 		f := found{calls: map[string]bool{}, gate: token.Pos(1 << 60)}
 		locals := map[string]bool{}
@@ -168,6 +183,12 @@ func Setters(dir string) (map[string]*Setting, error) {
 					return false // sync.Once's: set once, before any reader goes on
 				}
 				c := called(x)
+				if asks[c] && strings.HasPrefix(d.Name.Name, "Test") { // of a test itself: called by a helper in another file it would ask about that file
+					f.asks = true
+					return false
+				} else if asks[c] {
+					say(x.Pos(), c)
+				}
 				if c == "t.Parallel" || c == "planted.Beside" {
 					f.says = c[strings.Index(c, ".")+1:]
 				}

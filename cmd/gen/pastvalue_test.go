@@ -1,6 +1,7 @@
 package gen
 
 import (
+	"github.com/hamzamez/oroboros/planted"
 	"testing"
 
 	"github.com/hamzamez/oroboros/ir"
@@ -9,6 +10,7 @@ import (
 // A VALUE PAST THE WORDS RULES AN ARM OUT (ir/decidedguards.go; pidigits-2026-12-13): b is 10^50 or more, so `b < 0` is false, and what stands in its arm is never computed. Found by
 // the random programs: a correct program refused, for an operation no execution reaches.
 func TestAValuePastTheWordsDecides(t *testing.T) {
+	planted.Beside(t)
 	src := func(c string) string {
 		return "export fn f(n ∈ 0..12, k ∈ 1..9) (Int) { loop i = 0, a = 2, b = k * 10^50 { i >= n -> a; else -> { x = if " + c + " { a * k } else { 9 }; again(i + 1, x, b + 1) } } }"
 	}

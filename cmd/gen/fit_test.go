@@ -50,6 +50,7 @@ func TestAFitIsAClaim(t *testing.T) {
 
 // A DIGIT OF A LONG DIVISION IS A DIGIT: (r·B + d) / k < B where r < k and d < B, by the quotient's law, and r < k since every turn gives r a remainder by k. The prover finds both.
 func TestADigitOfALongDivisionIsADigit(t *testing.T) {
+	planted.Beside(t)
 	src := func(b, k string) string {
 		return "export fn f(t ∈ Array(0..2^64-1), k ∈ " + k + ") (Int) {\n    loop i = len(t) - 1, r = 0 {\n        i < 0 -> r\n        else -> { cur = r * 2^64 + t[i]; assert cur / k <= " + b + "; again(i - 1, cur % k) }\n    }\n}"
 	}
@@ -196,6 +197,7 @@ func TestAQuestionIsLeft(t *testing.T) {
 // WHAT A LOOP ENDED WITH IS KNOWN WHERE IT WAS COME TO (ir/content.go, joined): a table from either arm of a choice, and a claim of it and of something else. What the other arm's loop kept true is no fact of this one. Accepted from 2026-12-01, with the division
 // after it by what may be 0; found by running what the library's fits were proven from (reached-2026-12-14).
 func TestALoopNotComeToSaysNothing(t *testing.T) {
+	planted.Beside(t)
 	src := func(claim string) string {
 		return "export fn f(n ∈ 1..9, q ∈ 0..9) (Int) {\n    t = if q > 5 { var w := array { 0 : _ ∈ 0..n-1 }; loop i = 0 invariant i < q { i >= n || i >= 5 -> (); else -> { w[i] := i; again(i + 1) } }; w } else { alloc(array { 0 : _ ∈ 0..n-1 }) }\n" +
 			"    assert " + claim + "\n    10 / (q + 1)\n}"
@@ -210,6 +212,7 @@ func TestALoopNotComeToSaysNothing(t *testing.T) {
 
 // WHAT A TABLE HOLDS IS KNOWN WHERE IT WAS MADE (ir/content.go, where): the loop of the arm not taken kept its table's elements above 5 and below a length, which no table's are anywhere else, and from the two anything followed (holds-2026-12-14).
 func TestATableNotMadeSaysNothing(t *testing.T) {
+	planted.Beside(t)
 	src := func(claim string) string {
 		return "export fn f(a ∈ Array(0..9), k ∈ 0..9) (Int) where len(a) >= 2 && len(a) <= 50 {\n    n = len(a)\n    t = if k < k { var w := array { 0 : _ ∈ 0..n - 1 }; loop i = 0 invariant k < k { i >= n -> (); else -> { w[i] := 1; again(i + 1) } }; w } else { alloc(array { n : i ∈ 0..n - 1 }) }\n" +
 			"    assert " + claim + "\n    n\n}"
@@ -247,6 +250,7 @@ func TestAnAssumptionHoldsWhereItIs(t *testing.T) {
 
 // AN INVARIANT IS NOT ITS OWN ENTRY (ir/holds.go, ends): assumed at the head, `i == n` made an n of 0..1000 the 0 that i begins at, and so was proven on entry, and t[n] read past a table of five. Found by changing one relation of a proven program (claims-2026-12-14).
 func TestAnInvariantIsNotItsOwnEntry(t *testing.T) {
+	planted.Beside(t)
 	src := func(inv, after string) string {
 		return "export fn f(n ∈ 0..1000, t ∈ Array(0..9)) (Int) where len(t) == 5 { x = loop i = 0 invariant " + inv + " { i >= n -> i; else -> again(i + 1) }; " + after + " }"
 	}

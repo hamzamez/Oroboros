@@ -1,6 +1,7 @@
 package gen
 
 import (
+	"github.com/hamzamez/oroboros/planted"
 	"os"
 	"strings"
 	"testing"
@@ -16,6 +17,7 @@ const unasked = "export fn g(n ∈ 0..9) (Int) { n }"
 // A SPEC'S EQUATION IS OF ITS SETS (ir/spec.go, Spec.In; sieve-2026-12-13): the descent that makes it define a function is proven in them alone, and past them it may be a
 // contradiction. `many(n, 0) == many(n, 0) + 1` proved anything, a division by zero among it.
 func TestASpecsEquationIsOfItsSets(t *testing.T) {
+	planted.Beside(t)
 	const zero = manySpec + "fn four(n ∈ Nat, k ∈ Nat) () ensure k > 0 || many(n, k) == 4 { }\n" +
 		"fn three(n ∈ Nat, k ∈ Nat) () ensure k > 0 || many(n, k) == 3 { }\n" +
 		"export fn f(n ∈ 0..9, k ∈ 0..9) (Int) { assert four(n, k); assert three(n, k); assert k > 0; 10 / k }"
@@ -34,6 +36,7 @@ func TestASpecsEquationIsOfItsSets(t *testing.T) {
 
 // A PROOF MAY BE BY CASES OF WHAT NO MACHINE DECIDES, and a lemma used at a spec's value (eval/lemma.go, cases and terms): a lemma is never run.
 func TestALemmaIsProvenByCases(t *testing.T) {
+	planted.Beside(t)
 	const at = "fn whole(n ∈ Nat, k ∈ 1..) () ensure n == many(n, k) * k + left(n, k) && many(n, k) >= 0 { if n >= k { assert whole(n - k, k) } }\n" +
 		"fn times(q ∈ Nat, k ∈ 1..) () ensure left(q * k, k) == 0 { if q > 0 { assert times(q - 1, k); assert less(q * k, k) } }\n" +
 		"fn less(n ∈ Nat, k ∈ 1..) () where n >= k ensure left(n, k) == left(n - k, k) { }\n"
@@ -61,6 +64,7 @@ func TestALemmaIsProvenByCases(t *testing.T) {
 
 // WHAT IS SAID OF A SPEC BEARS ON EVERY APPLICATION OF IT (ir/prove.go, touches): a premise of left(b, q) and a goal of left(b - q, q).
 func TestAPremiseOfASpecIsOpened(t *testing.T) {
+	planted.Beside(t)
 	const src = leftSpec + "fn sum(a ∈ Nat, b ∈ Nat, q ∈ 1..) () where left(a, q) == 0 && left(b, q) == 0 ensure left(a + b, q) == 0\n" +
 		"{ if b >= q { assert sum(a, b - q, q) } }\n" + unasked
 	logicAsk(t, []logicCase{{"a premise of one application", src, ""}})

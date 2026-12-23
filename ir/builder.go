@@ -18,7 +18,8 @@ type Builder struct {
 	l      *lowerer
 	sig    *core.Sig
 	decl   map[V]string
-	copies *Copies // the definitions' bodies in what it makes (copies.go)
+	sorts  []sortClaim // that a value is of a kind (sorts.go)
+	copies *Copies     // the definitions' bodies in what it makes (copies.go)
 }
 
 // Refused is a construction the IR has no meaning for, raised as a panic.
@@ -104,6 +105,9 @@ func (b *Builder) Finish(name string, params []V, body *Region) (f *Func, err er
 	typeFunc(tg, f, b.decl, declared)
 	for promote(tg, f, opt) {
 		typeFunc(tg, f, b.decl, declared)
+	}
+	if err := checkSorts(tg, f, b.sorts); err != nil {
+		return nil, err
 	}
 	if handleEqs(tg, f) {
 		typeFunc(tg, f, b.decl, declared)

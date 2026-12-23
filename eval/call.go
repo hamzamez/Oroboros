@@ -892,6 +892,7 @@ func (e *ev) prim(name string, as []Val) Val {
 		for i := 0; i+1 < len(as); i += 2 {
 			rows = append(rows, [2]Val{as[i], as[i+1]})
 		}
+		e.rowsOneSort(rows)
 		return mapLit{rows}
 	case "table-alloc":
 		return e.alloc(as[0])
@@ -1030,6 +1031,11 @@ func (e *ev) oneSort(a, b Val) {
 // through to the IR's verifier, which refused it in its own words (W5, emitstaged-2026-12-06); it is the language's refusal,
 // said where the literal is written (rows-2026-12-06). PlantEntriesTwoSorts lets the entries through again.
 func (e *ev) entriesOneSort(as []Val) {
+	e.ofOneSort(as, "a table's elements are of one sort, and its entry")
+}
+
+// ofOneSort refuses values of two sorts, said by what they are of.
+func (e *ev) ofOneSort(as []Val, said string) {
 	if PlantEntriesTwoSorts || e.logic != nil || len(as) < 2 {
 		return
 	}
@@ -1043,8 +1049,8 @@ func (e *ev) entriesOneSort(as []Val) {
 		if name[y] == "" || e.tagOf(b) != "" || x == y || (x == "int" || x == "num") && (y == "int" || y == "num") {
 			continue
 		}
-		panic(refusal{fmt.Sprintf("a table's elements are of one sort, and its entry 1 is %s and its entry %d %s (data.md: a table "+
-			"is a function [0, n) → S)", name[x], k+2, name[y]), true, false, 0})
+		i := strings.LastIndex(said, " and ")
+		panic(refusal{fmt.Sprintf("%s 1 is %s%s %d %s (data.md: a table is a function [0, n) → S)", said, name[x], said[i:], k+2, name[y]), true, false, 0})
 	}
 }
 

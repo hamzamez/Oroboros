@@ -154,7 +154,16 @@ func without(m map[string]string, names ...string) map[string]string {
 	return out
 }
 
+// rename is t with its free names renamed, each node at the line it was written on.
 func rename(t Tail, m map[string]string) Tail {
+	out := renamed(t, m)
+	if !PlantStoreLineLost {
+		markLine(out, LineOf(t))
+	}
+	return out
+}
+
+func renamed(t Tail, m map[string]string) Tail {
 	re := func(e Expr) Expr { return renameExpr(e, m) }
 	res := func(es []Expr) []Expr {
 		out := make([]Expr, len(es))

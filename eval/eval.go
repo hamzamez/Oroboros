@@ -988,6 +988,7 @@ func (e *ev) evalAt(t Exp, en *env) Val {
 			k := e.eval(r[0], en)
 			rows = append(rows, [2]Val{k, e.eval(r[1], en)})
 		}
+		e.rowsOneSort(rows)
 		return mapLit{rows}
 	case Spread:
 		return word{e.eval(t.X, en)}
@@ -2210,6 +2211,11 @@ func (e *ev) index(t, i Val) Val {
 				}
 			}
 			if known {
+				if !ir.PlantInnerKindsUnasked && len(t.rows) > 0 {
+					if x, y := e.sortOf(t.rows[0][0]), e.sortOf(k); x != y && x != "" && y != "" {
+						e.refuse("a key is %s, and every key of this map is in %s", e.setOfVal(k), e.setOfVal(t.rows[0][0]))
+					}
+				}
 				return e.global(core.NoneName())
 			}
 		}

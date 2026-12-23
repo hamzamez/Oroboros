@@ -273,6 +273,7 @@ func init() {
 		"PlantIfResultFirst":                &PlantIfResultFirst,
 		"PlantInlineAll":                    &PlantInlineAll,
 		"PlantInlinedHeld":                  &PlantInlinedHeld,
+		"PlantInnerKindsUnasked":            &PlantInnerKindsUnasked,
 		"PlantInnerLengthUnread":            &PlantInnerLengthUnread,
 		"PlantInnerRangeUnread":             &PlantInnerRangeUnread,
 		"PlantInsertOwnUnsaid":              &PlantInsertOwnUnsaid,

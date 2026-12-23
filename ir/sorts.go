@@ -1,0 +1,171 @@
+package ir
+
+import (
+	"fmt"
+	"strings"
+
+	"github.com/hamzamez/oroboros/core"
+	"github.com/hamzamez/oroboros/emit"
+)
+
+// THE KIND OF WHAT IS IN A TABLE OR A MAP (types.md §3; ADR 0186, 0204). A value's kind the evaluator knows as it stages; what a table holds only the
+// typing does, whose stores and inserts give it. So what is claimed of it is asked here, once every value has its type: a parameter's set at a call
+// (`m ∈ Map(String, Int)` given a map of integers), and each operation's own: an index is an integer, a map's keys are one kind and its values one, and
+// so are a table's elements. Nothing had asked it: a false claim was assumed, `m[1] := 2; m["a"] := 3` was Go's to refuse and ran in a browser, and a
+// text for an index was refused in the verifier's words.
+
+// sortClaim is that v is of ty's kind: what a message says of it, and its line.
+type sortClaim struct {
+	v    V
+	ty   string
+	said string
+	line int32
+}
+
+// OwesSort claims that v is of ty's kind, decided once v is typed.
+func (b *Builder) OwesSort(v V, ty, said string, line int32) {
+	b.sorts = append(b.sorts, sortClaim{v, ty, said, line})
+}
+
+// held is a type without the buffer it is written through.
+func held(ty string) string {
+	if t, ok := strings.CutPrefix(ty, "buffer "); ok {
+		if strings.HasPrefix(t, "map ") {
+			return t
+		}
+		return "array " + t
+	}
+	return ty
+}
+
+// inKind is ty with each of its numbers' sets forgotten, "" where what it is is not known here (a host's set, a set's variable).
+func inKind(ty string) string {
+	ty = held(ty)
+	if k, x, ok := core.MapTypes(ty); ok {
+		return "map " + orAny(inKind(k)) + " " + orAny(inKind(x))
+	}
+	if el := core.ArrayElem(ty); el != "" {
+		return "array " + orAny(inKind(el))
+	}
+	switch {
+	case ty == "string" || ty == "bool":
+		return ty
+	case isZ(ty) || ty == "u64":
+		return "int"
+	case ty == core.NumType || ty == core.F64Name || strings.HasPrefix(ty, "fixed ") || core.IsF64Set(ty):
+		return core.NumType
+	}
+	return ""
+}
+
+func orAny(k string) string {
+	if k == "" {
+		return "_"
+	}
+	return k
+}
+
+// otherKind says a value of have is none of want: both known, and somewhere of two kinds.
+func otherKind(have, want string) bool {
+	h, w := inKind(have), inKind(want)
+	if h == "" || w == "" {
+		return false
+	}
+	return apart(h, w)
+}
+
+func apart(h, w string) bool {
+	if h == "_" || w == "_" || h == w || h == "int" && w == core.NumType {
+		return false
+	}
+	hk, hx, hm := core.MapTypes(h)
+	wk, wx, wm := core.MapTypes(w)
+	if hm && wm {
+		return apart(hk, wk) || apart(hx, wx)
+	}
+	if he, we := core.ArrayElem(h), core.ArrayElem(w); he != "" && we != "" {
+		return apart(he, we)
+	}
+	return true
+}
+
+// kindShown is a type's kind as a program writes it.
+func kindShown(ty string) string { return core.ShowSet(inKind(ty)) }
+
+// checkSorts decides the claims of sorts, and asks each operation on a table or a map its own.
+func checkSorts(tg *emit.Target, f *Func, claims []sortClaim) error {
+	if PlantInnerKindsUnasked {
+		return nil
+	}
+	for _, c := range claims {
+		if int(c.v) < len(f.Types) && otherKind(f.Types[c.v], tg.UnfoldType("", c.ty)) {
+			return fmt.Errorf("%s: %s is %s, but %s is required here", f.at(&Stmt{Line: c.line}), c.said, kindShown(f.Types[c.v]), kindShown(tg.UnfoldType("", c.ty)))
+		}
+	}
+	var err error
+	var region func(r *Region)
+	region = func(r *Region) {
+		for i := range r.Stmts {
+			s := &r.Stmts[i]
+			if err == nil {
+				err = f.asksKinds(s)
+			}
+			for _, sub := range s.Sub {
+				region(sub)
+			}
+		}
+	}
+	region(f.Body)
+	return err
+}
+
+// asksKinds asks one operation on a table or a map that what it takes is of the kinds the table or the map holds.
+func (f *Func) asksKinds(s *Stmt) error {
+	ask := func(v V, want, what, of string) error {
+		if !otherKind(f.Types[v], want) {
+			return nil
+		}
+		return fmt.Errorf("%s: %s is %s, and %s %s", f.at(s), what, kindShown(f.Types[v]), of, kindShown(want))
+	}
+	const keys, values = "every key of this map is in", "every value of this map is in"
+	switch s.Op {
+	case OIndex, OSet:
+		if len(s.Args) < 2 {
+			return nil
+		}
+		if err := ask(s.Args[1], "int", "an index", "a table's index is in"); err != nil {
+			return err
+		}
+		if el := core.ArrayElem(held(f.Types[s.Args[0]])); s.Op == OSet && len(s.Args) == 3 && el != "" {
+			return ask(s.Args[2], el, "the value stored", "every element of this table is in")
+		}
+	case ORead, OInsert:
+		k, x, ok := core.MapTypes(held(f.Types[s.Args[0]]))
+		if !ok || len(s.Args) < 2 {
+			return nil
+		}
+		if err := ask(s.Args[1], k, "a key", keys); err != nil {
+			return err
+		}
+		if s.Op == OInsert && len(s.Args) == 3 {
+			return ask(s.Args[2], x, "a value", values)
+		}
+	case OMap:
+		k, x, ok := core.MapTypes(held(f.Types[s.Res[0]]))
+		if !ok {
+			return nil
+		}
+		for j := 0; j+1 < len(s.Args); j += 2 {
+			if err := ask(s.Args[j], k, "a key", keys); err != nil {
+				return err
+			}
+			if err := ask(s.Args[j+1], x, "a value", values); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
+}
+
+// PlantInnerKindsUnasked asks nothing of the kind of what a table or a map holds, as before (TestWhatATableHoldsIsOfOneKind).
+var PlantInnerKindsUnasked bool

@@ -250,6 +250,7 @@ func (e *ev) in(v Val, ty, def, param string) Val {
 				where = "the claim ∈ " + core.ShowSet(ty)
 			}
 			e.fits(v, e.tg.UnfoldType("", ty), where)
+			e.fitsWithin(v, ty, where)
 		}
 	}
 	// A SET'S NAME DENOTES ITS SET (ADR 0073; the book's finding 176): `go.Word` is -2^63..2^63-1, owed at a call as the range
@@ -887,6 +888,7 @@ func (e *ev) owes(name string, p emit.Prim, as []Val) {
 		}
 		if _, cmp := cmpOf(name); !cmp && name != "+" && name != "-" && name != "*" && name != "=" {
 			e.fits(a, ty, fmt.Sprintf("in argument %d of %s", i+1, core.ShowName(name)))
+			e.fitsWithin(a, ty, fmt.Sprintf("in argument %d of %s", i+1, core.ShowName(name)))
 			e.hostsOwn(a, ty, i, name)
 			// A HOST'S STRING IS THE HOST'S (ADR 0030): go.bytestring given where the language's String is wanted is refused by
 			// hostsOwn, as any value the host made at a type that does not agree with what is wanted (hostmade-2026-12-21); a rule of

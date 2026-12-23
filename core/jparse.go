@@ -1774,6 +1774,9 @@ func (p *parser) statementUnlined() (stmt, error) {
 		return stmt{kind: "bind", pat: pat, value: e}, err
 	case (t.kind == tIdent || t.kind == tQuoted) && p.isWrite():
 		w, err := p.write()
+		if !PlantStoreLineLost {
+			markLine(w, t.line)
+		}
 		return stmt{kind: "expr", value: w}, err
 	case p.is("(") && p.tupleBinding():
 		p.next()
@@ -1850,6 +1853,9 @@ func (p *parser) isWrite() bool {
 		}
 	}
 }
+
+// PlantStoreLineLost leaves a store the line of its block's first statement, as before (TestAStoreSaysItsLine).
+var PlantStoreLineLost bool
 
 // write reads places, `:=`, and as many values: one write, or a concurrent
 // assignment, every value in the state before (spec/local.md §2.1).

@@ -130,6 +130,9 @@ func TestNoRandomHelpersFalseClaimIsTaken(t *testing.T) {
 	if v := os.Getenv("ORO_SEED"); v != "" {
 		fmt.Sscan(v, &seed)
 	}
+	// a program proven is not proven again (verdict-2026-12-23), and then takes nothing at a hull: a seed repeated is to count as it did
+	defer func(was bool) { ir.NoCache = was }(ir.NoCache)
+	ir.NoCache = true
 	r := rand.New(rand.NewSource(seed))
 	draw := func(w int) lin { return lin{r.Intn(2*w+1) - w, r.Intn(2*w+1) - w, r.Intn(9) - 4} }
 	taken, falseOnes, accepted := 0, 0, 0
@@ -153,6 +156,10 @@ func TestNoRandomHelpersFalseClaimIsTaken(t *testing.T) {
 			}
 		}
 		bi, bo := hi+r.Intn(12)-1, ho+r.Intn(12)-1 // one time in twelve one short of the truth
+		// and one program in eight so whatever is drawn: of a quarter's 25, none was false one run in eighty
+		if k%8 == 7 {
+			bi = hi - 1
+		}
 		src := fmt.Sprintf("fn inner(x, y) { assert %s <= %d; x - y }\nfn outer(x, y) { assert %s <= %d; inner(%s, %s) + inner(%s, %s) }\n"+
 			"export fn f(n ∈ 0..4, m ∈ 0..4) (Int) { outer(%s, %s) + outer(%s, %s) }\n", inner.say("x", "y"), bi, outer.say("x", "y"), bo,
 			in[0][0].say("x", "y"), in[0][1].say("x", "y"), in[1][0].say("x", "y"), in[1][1].say("x", "y"),

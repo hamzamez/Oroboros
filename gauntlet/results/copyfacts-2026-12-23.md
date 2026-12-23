@@ -23,3 +23,7 @@ TinyRetroPad was in the corpus until it moved. It is compiled, never run, before
 ## Paid and bought
 
 Compiler: about 25 lines, half of them comment; two tests. Language: none. Emitted text: none changed over the corpus. Refusals: none new; one program of 1,124 lines accepted again. Compile time: `lines/weblog.oro` 1.59 s against 1.44, one pair on a busy machine; the program of 2,709 lines, 25.2 s against 27.9, which is noise. A rule made less general: none; one made narrower, to what it was derived for.
+
+## The check's one failure
+
+The check from scratch passed every step but one test, `TestNoRandomHelpersFalseClaimIsTaken`: 25 random programs, none accepted wrongly, and none of them false, so it said it had asked nothing. How many are false is the draw's alone, made before the compiler sees a program, and the same seed fails on main's commit without this change: a false one in six, none in 25 one run in eighty. One program in eight is false now whatever is drawn. And a seed repeated on one machine counted nothing taken, since a program proven is not proven again ([verdict](verdict-2026-12-23.md)): the test turns that store off.

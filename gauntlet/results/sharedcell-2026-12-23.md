@@ -66,4 +66,5 @@ Go's race detector, which the plan named, needs a C compiler Go accepts, and thi
 | the compiler | about 330 lines: the step 125, the check 200 |
 | the language | no new word; `Shared` a set an axiom may name |
 | made less general | a function given to a host that keeps it may no longer read or write its place itself unless the arrow is `ordered`: nothing in the corpus did |
-| emitted text, compile time | not compared yet: the emission check is owed before this lands |
+| emitted text | none of the 388 programs changed, on Go and the browser, but the one renamed by the steps before |
+| compile time | not measured |

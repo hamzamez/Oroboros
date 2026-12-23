@@ -1,0 +1,5 @@
+set Shape = 'circle(Int) ∪ 'rect((Int, Int)) ∪ 'point
+
+export fn make(w ∈ 0..100, h ∈ 0..100) (Shape) {
+    case { w == 0 && h == 0 -> 'point; w == h -> 'circle(w); else -> 'rect((w, h)) }
+}

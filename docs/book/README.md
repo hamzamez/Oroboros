@@ -145,6 +145,11 @@ carry. §11.1 refuses a choice between a pair and a number, and §11.12 two sets
 and a part that is chosen, and §14.10 the binary search that goes on with the half, with what it is in Go; §15.3 says what a buffer
 is made of, a table made of `0` being of numbers; §16.1 says a map has one kind of key and one of value, and §16.6 that a header
 claims no range of its keys; §22.5's lock loop lost its `invariant` line, which the compiler now finds in the step's header.
+Then (L201) a constructor came to carry a pair, a record, a table or a map, and nine refusals were reworded. §11.6 has a pair in a
+tag, §11.8 its pattern and §11.10 its slots at the edge; §12.8 a record in a tag and §12.9 what is left of one; §14.9 bytes in a tag,
+with the Go that copies none; §16.5 a map in one. §12.10 lost "a variant cannot carry a record", and §14.11's rectangles in tables
+are a choice now and no longer a debt. A constructor of several arguments, `'say(n, "a")`, and another module's `pub` set are built
+and not taught: their decision (ADR 0271) is proposed, and waits for hamza.
 
 **The findings below name chapters and sections by the numbers of 2026-11-23**; the result
 documents and the ADRs keep the numbers of their day. Nothing specified and not built gets a
@@ -946,7 +951,9 @@ seven more. 95–99 are fixed with the chapter
     and an extra label X3, and a record set is printed as J writes it.
 97. **A record or a tuple as a variant's payload was refused as "a range"**: `'rect(Rect)` said
     *gives a range, which a payload does not take*. A payload of several parts is not built (a
-    variant is its tag and one slot per payload set), and the refusal now says so.
+    variant is its tag and one slot per payload set), and the refusal now says so. **Built**
+    (2026-12-23, L201, payloadparts): a payload is the variant's parameter, and may be a pair, a
+    record, a table, a map, `()` or another variant. §11.6, §12.8, §14.9 and §16.5 teach it.
 98. **`==` on two records was refused in the lowering's words**, *(1, 2) is 2 values where one is
     wanted*. Then: a tuple or a record is several values, and `==` is integer equality only.
     Since ADR 0186, equality is the diagonal: two records are compared part by part, and a record
@@ -1753,11 +1760,26 @@ Rereading every chapter against the compiler of 2026-12-15 (`5dea4490`) found th
      `var b := array { "" : _ ∈ 0..3 }` is `make([]string, 4)` and then a loop storing `""` at each position, and one made of `(0, 0)`
      two `make`s and a loop storing `byte(0)` into each; made of `0` or of `false` it is the `make` alone. Since a table made of `0`
      is of numbers (L200), `""` and `(0, 0)` are what a program must write, so the form the compiler asks for is the one that pays.
-     A cost, no wrong answer; the other targets not looked at. §15.3 does not say that the buffer costs nothing. Open.
-     (`repro/finding-350/`.)
+     A cost, no wrong answer; the other targets not looked at. §15.3 does not say that the buffer costs nothing.
+     (`repro/finding-350/`.) **Fixed for `(0, 0)`** (2026-12-23, L201): two `make`s and no loop. One made of `""` still has its
+     loop, which the compiler's session keeps in not-built.md. Open for that.
 351. **A map's refusal cites a table's definition** (2026-12-23, §16.1): `m = map { 1 : "one", 2 : 2 }` is refused, rightly, *a map's
      values are of one sort, and the value of its row 1 is a String and the value of its row 2 an integer (data.md: a table is a
-     function [0, n) → S)*. The parenthesis is a table's, and a map is no function on [0, n). The chapter quotes it as it is. Open.
+     function [0, n) → S)*. The parenthesis is a table's, and a map is no function on [0, n). The chapter quotes it as it is.
+     **Fixed** (2026-12-23, L201): *(maps.md: a map is a finite function, its keys of one set and its values of one)*.
+352. **A refusal inside a definition with no header says a line that is neither the call's nor the read's** (2026-12-23, §11.6):
+     with `set Shape = 'circle(Int) ∪ 'rect((Int, Int)) ∪ 'point` and `fn area(s) { case s { …; 'rect(p) -> p[0] * p[1]; … } }`, the
+     call `area('rect(3))` on line 14 is refused *main, line 5: an integer literal is read as a table or called, and it is Int*.
+     Line 5 is `fn area(s) {`; the read `p[0]` is on line 8. The refusal is right (no header says `s` is a `Shape`, so the value is
+     held to nothing until it is read), and names neither `p` nor `'rect`. With `s ∈ Shape` in the header the message is the good
+     one, *area's `s'rect`: an integer literal is Int, but Int × Int is required here*, at line 14, and the chapter writes the
+     header. Open. (`repro/finding-352/`.)
+353. **A table of the wrong elements in a tag is refused without its entry** (2026-12-23, §14.9): with
+     `set Reply = 'body(Array(0..255)) ∪ …` and `fn size(r ∈ Reply)`, the value `'body(array { 72, 305, 33 })` is refused *size's
+     parameter `r'body` is in Array(0..255), and is given a value outside it*: neither 305 nor its place is said. A string in the
+     same table is told better, *in entry 1 of a table: a string literal is String, but 0..255 is required here*, and so is a
+     number out of range in a record in a tag, *`s'rect`.height is declared in 0..1000, and a call passes 4000*. The chapter quotes
+     it as it is. Open. (`repro/finding-353/`.)
 
 A chapter is also allowed to teach something that is not about this language. Chapter 3's last
 section is Church encodings, because the compiler's own vector type turns out to be one; chapter

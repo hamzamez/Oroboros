@@ -513,24 +513,8 @@ square's radius gives you garbage. Here a radius can be *reached* only where the
 known to be a circle. The check and the access are one construct, so they cannot be separated
 or forgotten.
 
-A tag carries one value or none:
-
-<!-- file docs/book/code/data/no-payload.oro.txt -->
-```oro
-set Shape = 'circle(Int) ∪ 'rect(Int, Int) ∪ 'point
-
-export fn zero(n ∈ 0..9) (Int) { 0 }
-```
-
-<!-- gen go docs/book/code/data/no-payload.oro.txt -->
-```
-oro: docs/book/code/data/no-payload.oro.txt: line 1: "," where ")" was expected
-```
-
-and what it carries is a set: `Int`, `String`, `Bool`, another variant, or a range. A
-rectangle, with a width *and* a height, wants an "and" inside an "or". That combination is
-built in chapter 14, where a variant's value can be a position in a table that holds the
-parts.
+A tag carries one value or none, and what it carries is a set: `Int`, `String`, `Bool`,
+another variant, a range or a tuple. The last two each have something to teach.
 
 ### A range in a tag
 
@@ -652,6 +636,107 @@ the Go: §11.9 shows where it went.)
 
 A tag alone owes nothing. `'level(250)` is a perfectly good value, of the variant whose levels go
 that high. It is refused only where it is said to be a `Tank`.
+
+### A pair in a tag
+
+A rectangle has a width *and* a height: an "and" inside an "or". §11.1's pair is the "and",
+and a tag may carry one. Here is the declaration, and a first attempt at a rectangle:
+
+<!-- file docs/book/code/data/no-half-rect.oro -->
+```oro
+use io
+
+set Shape = 'circle(Int) ∪ 'rect((Int, Int)) ∪ 'point
+
+fn area(s ∈ Shape) (Int) {
+    case s {
+        'circle(r) -> 3 * r * r
+        'rect(p) -> p[0] * p[1]
+        'point -> 0
+    }
+}
+
+export fn main() {
+    io.print_int(area('rect(3)))
+}
+```
+
+<!-- gen go docs/book/code/data/no-half-rect.oro -->
+```
+oro: main, line 14: in argument 1 of io.print_int: area's `s'rect`: an integer literal is Int, but Int × Int is required here
+```
+
+`Int × Int` is how the compiler writes the set of pairs of integers (§11.11 says why it is a
+multiplication sign), and 3 is not a pair. A rectangle with a width and no height cannot be
+handed to `area`. With both:
+
+<!-- file docs/book/code/data/rect.oro -->
+```oro
+use io
+
+set Shape = 'circle(Int) ∪ 'rect((Int, Int)) ∪ 'point
+
+fn area(s ∈ Shape) (Int) {
+    case s {
+        'circle(r) -> 3 * r * r
+        'rect(p) -> p[0] * p[1]
+        'point -> 0
+    }
+}
+
+export fn main() {
+    io.print_int(area('rect((3, 4))))
+    io.print_int(area('circle(2)))
+    io.print_int(area('point))
+}
+```
+
+<!-- run go docs/book/code/data/rect.oro -->
+```
+12
+12
+0
+```
+
+Count the parentheses in `'rect((3, 4))`. The outer ones are the tag's, as in `'circle(2)`.
+The inner ones are the pair's. `'rect` carries one value, and that value is `(3, 4)`. In its
+arm `p` is the pair, and `p[0]` and `p[1]` are its parts by their numbers, as §11.3 read one.
+
+A tuple of three is never a tuple of two, and that stays true inside a tag. With
+`area('rect((3, 4, 5)))` as the call:
+
+<!-- file docs/book/code/data/no-three-rect.oro -->
+```oro
+use io
+
+set Shape = 'circle(Int) ∪ 'rect((Int, Int)) ∪ 'point
+
+fn area(s ∈ Shape) (Int) {
+    case s {
+        'circle(r) -> 3 * r * r
+        'rect(p) -> p[0] * p[1]
+        'point -> 0
+    }
+}
+
+export fn main() {
+    io.print_int(area('rect((3, 4, 5))))
+}
+```
+
+<!-- gen go docs/book/code/data/no-three-rect.oro -->
+```
+oro: main, line 14: area's `s'rect`: (Int, Int, Int) is of 3 values, but Int × Int is required here, of 2
+```
+
+Nothing in `area` reads a third part, and the program is refused all the same: the header
+says `s` is a `Shape`, and this value is not one. As with the tank's level, the debt falls due
+where the value is said to be in the variant.
+
+Without the variant, a shape would be a kind number and two measurements, and every function
+would have to remember that a circle's second measurement means nothing. Here a circle has
+one number, a rectangle two and a point none, and no arm can reach what its case does not
+have.
 
 ---
 
@@ -812,7 +897,7 @@ Every form on the left of an arrow **names a subset of the value's set**:
 | `x` | all of them | calls the value `x` |
 | `2` | {2} | an integer, `true`/`false`, or a string in quotes |
 | `x ∈ 1..12` | those in the range | and `x` is known to be in it |
-| `'c(p)` | the tag `c`, with a payload `p` matches | `p` is one of the four above |
+| `'c(p)` | the tag `c`, with a payload `p` matches | `p` is any pattern of this table |
 | `(p, q)` | the pairs whose parts `p` and `q` match | the product of the two sets |
 | `p if φ` | those `p` matches where `φ` is true | a *guard* |
 
@@ -1227,6 +1312,38 @@ export fn main() {
 7
 ```
 
+A tuple inside a tag is taken apart in the pattern too, and a guard may ask about its parts.
+A rectangle whose two sides are equal has a name of its own:
+
+<!-- file docs/book/code/data/rect-name.oro -->
+```oro
+use io
+
+set Shape = 'circle(Int) ∪ 'rect((Int, Int)) ∪ 'point
+
+fn name(s ∈ Shape) (String) {
+    case s {
+        'rect((w, h)) if w == h -> "square"
+        'rect((w, h))           -> "rectangle"
+        'circle(_)              -> "circle"
+        'point                  -> "point"
+    }
+}
+
+export fn main() {
+    io.print_line(name('rect((3, 4))))
+    io.print_line(name('rect((5, 5))))
+    io.print_line(name('circle(1)))
+}
+```
+
+<!-- run go docs/book/code/data/rect-name.oro -->
+```
+rectangle
+square
+circle
+```
+
 The compiler decides this the way it decides integers, one column at a time. A column of tags is
 split by its tags; a tuple's column becomes one column per part; and the arms that do not look at
 a column (`_`, or a name) go along with every case. That recursion is Luc Maranget's, and the same
@@ -1395,6 +1512,33 @@ carry.** The tags are numbered in the order they were declared: `'circle` is 0, 
 - `label` returns three things: the tag, a string slot and an integer slot. `'text("big")`
   fills the string and leaves 0 in the integer; `'count(n)` does the opposite; `'quiet`
   leaves both empty.
+
+A pair in a tag is two slots more. §11.6's rectangle, made at the edge:
+
+<!-- file docs/book/code/data/rect-edge.oro -->
+```oro
+set Shape = 'circle(Int) ∪ 'rect((Int, Int)) ∪ 'point
+
+export fn make(w ∈ 0..100, h ∈ 0..100) (Shape) {
+    case { w == 0 && h == 0 -> 'point; w == h -> 'circle(w); else -> 'rect((w, h)) }
+}
+```
+
+<!-- gen go docs/book/code/data/rect-edge.oro -->
+```go
+func DataMake(v0 int, v1 int) (int, int, int, int) {
+    if ((v0 == 0) && (v1 == 0)) {
+        return 2, 0, 0, 0
+    }
+    if (v0 == v1) {
+        return 0, v0, 0, 0
+    }
+    return 1, 0, v0, v1
+}
+```
+
+Four integers: the tag, the circle's radius, and the rectangle's width and height. The pair
+itself is nowhere, as §11.3 promised of every tuple; its parts are two of the results.
 
 So the question "which one is it?" has to be carried: one small integer. The question "what
 is inside?" needs room for the largest possibility. That is all a variant ever costs, here or
@@ -1637,7 +1781,7 @@ Rust is the nearest again: its `enum` and `match` are this chapter, and `Option<
 `'some`/`'none`. The difference is in what remains afterwards. Rust lays an `enum` out in
 memory, a tag and a union of the payloads. Here it has no layout inside the program at all:
 it is nothing where its tag is known and a few local integers where it is not, at the price of
-the restrictions in 11.12: no recursion, one payload, and nothing stored except in tables.
+the restrictions in 11.12: no recursion, and nothing stored except in tables.
 
 C has every ingredient and none of the guarantees: an `enum` for the tag, a `union` for the
 payloads, and a comment asking you to check the tag before reading the union.
@@ -1656,6 +1800,8 @@ payloads, and a comment asking you to check the tag before reading the union.
 - **A tag may carry one value**: `'circle(Int)`. `'circle(10)` makes one. What it carries is a
   set, and may be a range, `'level(0..100)`: a fact in the `case` arm that reads it, and a debt
   wherever a value is said to be in the variant.
+- **The one value may be a pair**, `'rect((Int, Int))`, made as `'rect((3, 4))` and taken apart
+  as `'rect((w, h))`. The inner parentheses are the pair's.
 - **`case v { 'circle(r) -> …; … }` asks which case it is** and names what it carries, in that
   arm only.
 - **A `case` must cover every tag**, or say `else`. An unreachable `else` is refused too.

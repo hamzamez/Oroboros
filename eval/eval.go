@@ -688,6 +688,7 @@ func (e *ev) length(t Val) Val {
 		if t.shape == nil {
 			return integer(0)
 		}
+		e.stands(t.v) // how many keys a map has is of its contents, where a table's length is fixed
 		return e.lenAtom(t.v)
 	case tup, rec, clo, glob, set, place:
 		e.refuse("len of %s", e.kindSaid(t))
@@ -2252,6 +2253,9 @@ func (e *ev) index(t, i Val) Val {
 		if t.shape == nil {
 			return e.global(core.NoneName())
 		}
+		if !PlantMapReadStale {
+			e.stands(t.v) // P3, of a map as of a table
+		}
 		e.keyKind(i)
 		n := len(atoms(t.shape))
 		res := e.b.FreshN(1 + n)
@@ -2543,9 +2547,18 @@ func (e *ev) handOn() {
 	}
 	for _, h := range e.handing {
 		e.handed[h.v] = h
+		if !PlantHandedStillStands { // written over, for all the program knows, so no other name of the version reads it (P3): the mark above is the place's alone
+			e.writes(dyn{h.v}, "the call of "+core.ShowName(strings.SplitN(h.call, "#", 2)[0]))
+		}
 	}
 	e.handing = nil
 }
+
+// PlantMapReadStale reads a map by a second name after a store or a call that wrote it, as before (TestASecondNameOfWhatACallTook).
+var PlantMapReadStale bool
+
+// PlantHandedStillStands lets a second name of a buffer read it after a call that may write it, as before (TestASecondNameOfWhatACallTook).
+var PlantHandedStillStands bool
 
 // PlantHandedOnUsed lets a buffer handed on be read and written after, as before (TestAKeptTableIsHandedOn).
 var PlantHandedOnUsed bool

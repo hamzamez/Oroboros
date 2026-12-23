@@ -5,6 +5,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"strings"
 	"sync"
 
@@ -94,13 +95,18 @@ func proven(targetDir, src, target, path string, verbose bool) error {
 		return err
 	}
 	total, held, loops, halts := 0, 0, 0, 0
-	var order []string
+	var order, endless []string
 	for _, u := range us {
 		leg := u.Leg
 		total += leg.Ops
 		held += leg.Proven
 		loops += leg.Loops
 		halts += leg.Halts
+		for _, at := range leg.Endless {
+			if l := "  " + u.Local + ", " + at + ": this loop is not proven to end"; !slices.Contains(endless, l) {
+				endless = append(endless, l)
+			}
+		}
 		if o := ir.OrderOf(tg, u.Func); o != nil {
 			order = append(order, o.Text()...)
 		}
@@ -117,7 +123,7 @@ func proven(targetDir, src, target, path string, verbose bool) error {
 	}
 	fmt.Printf("%-24s %3d/%-3d ops (%5.1f%%)  loops %d/%d terminate\n",
 		filepath.Base(src), held, total, pct, halts, loops)
-	for _, l := range order {
+	for _, l := range append(endless, order...) {
 		fmt.Println(l)
 	}
 	return nil

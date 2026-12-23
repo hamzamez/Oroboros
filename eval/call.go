@@ -3,6 +3,7 @@ package eval
 import (
 	"fmt"
 	"math/big"
+	"slices"
 	"strings"
 
 	"github.com/hamzamez/oroboros/core"
@@ -593,8 +594,63 @@ func (e *ev) hostArgs(c *applied, as []Val) []ir.V {
 		}
 		vs[i] = e.callback(c, i, p.Args[i], a)
 	}
+	e.readsWhatIsWritten(c, as, vs)
 	return vs
 }
+
+// A CALL HOLDS WHAT IT WRITES (separation: {x ↦ _} C {x ↦ _} owns x for the whole of C; Reynolds 1978, a procedure and its argument do not interfere), so a function it is
+// given reads nothing of x while it runs. What x holds between two of its calls is said by nobody, and the function was judged by what x held before: `u[t[0] - 3]` in the
+// comparator of a sort of t was proven inside u and stopped the program (underwrite-2026-12-23, wrong-answers.md). x's length is fixed, and may be read.
+// PlantReadsWhatIsWritten.
+func (e *ev) readsWhatIsWritten(c *applied, as []Val, vs []ir.V) {
+	if e.cur.closed || e.logic != nil || PlantReadsWhatIsWritten {
+		return
+	}
+	held := map[ir.V]Val{}
+	for i, a := range as {
+		if ir.CallbackParams(c.p)[i] || i >= len(c.p.Args) || !e.tg.MayWrite(c.p, i) && !strings.HasPrefix(c.p.Args[i], "buffer ") { // a table it may write, or one it is lent, `inout`
+			continue
+		}
+		if pl, ok := a.(place); ok {
+			a = e.read(pl)
+		}
+		if g, ok := a.(seg); ok { // a part's buffer: which of its places the function reads is not asked
+			a = e.read(g.b)
+		}
+		for _, v := range storage(a) {
+			held[v] = a
+		}
+	}
+	if len(held) == 0 {
+		return
+	}
+	for i := range e.cur.Stmts {
+		s := &e.cur.Stmts[i]
+		if s.Op != ir.OFn || len(s.Res) == 0 || !slices.Contains(vs, s.Res[0]) {
+			continue
+		}
+		(&ir.Func{Body: &ir.Region{Stmts: []ir.Stmt{*s}}}).Walk(func(r *ir.Region) {
+			for j := range r.Stmts {
+				t := &r.Stmts[j]
+				if t.Op == ir.OLen || t.Op == ir.OAssume || t.Op == ir.ORequire && t.Claim != nil && t.Claim.Assumed { // what the host says of its own calls
+					continue
+				}
+				for _, v := range t.Args {
+					if x, ok := held[v]; ok {
+						if t.Line > 0 {
+							e.line = t.Line
+						}
+						e.refuse("the function given to %s reads %s, which the call is writing: what it holds between two calls of the function is said by nobody. Read what is "+
+							"needed before the call, `k = …`, or give the call a table of its own", core.ShowName(strings.TrimSuffix(c.name, emit.LendSuffix)), e.nameOf(x))
+					}
+				}
+			}
+		})
+	}
+}
+
+// PlantReadsWhatIsWritten lets a function a call is given read what the call writes, as before (TestAFunctionReadsNothingItsCallWrites).
+var PlantReadsWhatIsWritten bool
 
 // callback is a function a host applies during its call, a region whose parameters are the claim's unknowns. What it writes of the
 // program's is threaded by the host's order, which the claim must promise: a cell through a reference, a buffer lent to the call.

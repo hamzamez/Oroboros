@@ -10,8 +10,8 @@ the notation J replaced is in git, at 5982cfeb. A block marked `oro` is read, an
 elimination [sums.md](sums.md)'s and [choice.md](choice.md)'s.
 
 ```oro
-set Shape = 'circle(Int) ∪ 'box(Size)
 set Size = record { w ∈ Int, h ∈ Int }
+set Shape = 'circle(Int) ∪ 'box(Size)
 
 fn area(s ∈ Shape) (Int) {
     case s {

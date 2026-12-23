@@ -2,6 +2,7 @@ package ir
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 
 	"github.com/hamzamez/oroboros/core"
@@ -56,6 +57,8 @@ type Legality struct {
 	// (sct.go). A count, not a refusal: termination is reported, as the term
 	// analysis reported it.
 	Loops, Halts int
+	// Endless are where the loops not proven to end are, `line 3`: what `oro check` says of them.
+	Endless []string
 	// Sizes and SizeUnproven: the tables a function allocates (`build`,
 	// `tabulate`), and those whose size is not proven in [0, max-len_T], the
 	// domain of allocation (tables.md §2.3.1): below 0 on either end's side.
@@ -132,6 +135,9 @@ func (l *Legality) Counted() (proven, ops, halts, loops int) {
 // counts four of five (eval's TestAProofIsCountedOnceADefinition).
 var PlantCountedPerInstance bool
 
+// PlantLoopUnplaced says nothing of where a loop not proven to end is, as before (TestALoopNotProvenToEndIsPlaced).
+var PlantLoopUnplaced bool
+
 // PlantEndForgotten has each decision prove a loop ends afresh, as before (TestALoopOfLargeNumbersEnds).
 var PlantEndForgotten bool
 
@@ -154,6 +160,8 @@ func Decide(tg *emit.Target, f *Func, checked bool) *Legality {
 				h = h || s.HaltsAsked && s.Halts && !PlantEndForgotten
 				if !seen || h {
 					rep.Halts++ // an unevaluated loop is never entered
+				} else if at := core.Where(s.Line, f.Name); !PlantLoopUnplaced && !slices.Contains(rep.Endless, at) {
+					rep.Endless = append(rep.Endless, at)
 				}
 				s.Halts, s.HaltsAsked = seen && h, true
 				if s.Node != 0 && !s.FromTerm {

@@ -4,7 +4,7 @@ package eval
 
 import "github.com/hamzamez/oroboros/core"
 
-// 276 planted faults, registered so that a memo can key on the active ones.
+// 280 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("eval", map[string]any{
 		"PlantAbsentNotStatic":          &PlantAbsentNotStatic,
@@ -99,6 +99,7 @@ func init() {
 		"PlantFillUnstated":             &PlantFillUnstated,
 		"PlantFoldImpure":               &PlantFoldImpure,
 		"PlantFoldedUnnamed":            &PlantFoldedUnnamed,
+		"PlantFrozenMapWritten":         &PlantFrozenMapWritten,
 		"PlantFunctionStatementDropped": &PlantFunctionStatementDropped,
 		"PlantFunctionWhereWritten":     &PlantFunctionWhereWritten,
 		"PlantFusedArmStale":            &PlantFusedArmStale,
@@ -108,6 +109,7 @@ func init() {
 		"PlantGuardUnchecked":           &PlantGuardUnchecked,
 		"PlantHandedNotGiven":           &PlantHandedNotGiven,
 		"PlantHandedOnUsed":             &PlantHandedOnUsed,
+		"PlantHandedStillStands":        &PlantHandedStillStands,
 		"PlantHandleKindsEqual":         &PlantHandleKindsEqual,
 		"PlantHeaderLineUnsaid":         &PlantHeaderLineUnsaid,
 		"PlantHeldFunctionPure":         &PlantHeldFunctionPure,
@@ -154,6 +156,7 @@ func init() {
 		"PlantMadeOfAPartUnread":        &PlantMadeOfAPartUnread,
 		"PlantMapCopyShares":            &PlantMapCopyShares,
 		"PlantMapLitFlat":               &PlantMapLitFlat,
+		"PlantMapReadStale":             &PlantMapReadStale,
 		"PlantMapReadTagless":           &PlantMapReadTagless,
 		"PlantMapResultUnclaimed":       &PlantMapResultUnclaimed,
 		"PlantMapValuesUnowed":          &PlantMapValuesUnowed,
@@ -201,6 +204,7 @@ func init() {
 		"PlantRangeByName":              &PlantRangeByName,
 		"PlantRangeUnowed":              &PlantRangeUnowed,
 		"PlantRationalUnfolded":         &PlantRationalUnfolded,
+		"PlantReadsWhatIsWritten":       &PlantReadsWhatIsWritten,
 		"PlantRecordOfOneWhole":         &PlantRecordOfOneWhole,
 		"PlantRefusalLineDropped":       &PlantRefusalLineDropped,
 		"PlantRefusedSpecKept":          &PlantRefusedSpecKept,

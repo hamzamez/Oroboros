@@ -320,6 +320,16 @@ func (e *ev) shared(name string, p emit.Prim, as []Val, ts []Exp) {
 				}
 				continue
 			}
+		case mapv, mapLit: // a map as a table (underwrite-2026-12-23): it was handed over, and `len(m)` after answered what the call had left
+			if m, ok := w.(mapv); ok && m.live || PlantFrozenMapWritten {
+				continue
+			}
+			if _, named := ts[i].(Var); !named {
+				continue // made where it stands, the call's own
+			}
+			e.refuse("argument %d of %s is a map the call may write: it is not pure, and its declaration does not say it is left as it was (ADR 0191). "+
+				"A map is immutable, and every other name of it would see the write: declare it `ensure m' == m` where the host says so, or give it a map of its own, `var m := …`",
+				i+1, core.ShowName(name))
 		default:
 			continue
 		}
@@ -328,6 +338,9 @@ func (e *ev) shared(name string, p emit.Prim, as []Val, ts []Exp) {
 			fmt.Sprintf("declare it `ensure x' == x` where the host says so, or lend it, `inout`; or give it a buffer, or a copy"))
 	}
 }
+
+// PlantFrozenMapWritten gives a finished map to a call that may write it, as before (TestAMapACallMayWriteIsNotGivenFinished).
+var PlantFrozenMapWritten bool
 
 // ofVariant gives what a constructor makes its tag's set.
 func (e *ev) ofVariant(def string, v Val) Val {

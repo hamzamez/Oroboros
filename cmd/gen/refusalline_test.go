@@ -42,3 +42,27 @@ func TestARefusalSaysItsLine(t *testing.T) {
 		}
 	}
 }
+
+// A LINE NAMES ITS MODULE where that is not the refusal's own: staging inlines `m.second` into main, so the line refused is m's,
+// and the number alone read as main's. Planted: the lines left unmarked, and the message is the ambiguous one.
+func TestAnInlinedRefusalNamesItsModule(t *testing.T) {
+	src := map[string]string{
+		"p.oro": "use io\nuse m\n\nexport fn main() {\n    io.print_int(m.second(array { 7 }))\n}\n",
+		"m.oro": "\n\n\n\n\n\n\npub fn second(t) { t[1] }\n",
+	}
+	refused := func() string {
+		_, err := surfaceGen(t, "go", src)
+		if err == nil {
+			t.Fatal("an index past the end: want it refused")
+		}
+		return err.Error()
+	}
+	if msg := refused(); !strings.Contains(msg, "main, line 8 of module m: ") {
+		t.Fatalf("a refusal inlined from m: want line 8 of module m, got %s", msg)
+	}
+	core.PlantLineModuleUnmarked = true
+	defer func() { core.PlantLineModuleUnmarked = false }()
+	if msg := refused(); strings.Contains(msg, "module m") {
+		t.Errorf("core.PlantLineModuleUnmarked: the refusal still names m, so this test cannot see the mark: %s", msg)
+	}
+}

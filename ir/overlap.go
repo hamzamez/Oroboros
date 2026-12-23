@@ -312,7 +312,7 @@ func (r *Order) Text() []string {
 			}
 			where := ""
 			if t.Line > 0 {
-				where = fmt.Sprintf("line %d: ", t.Line)
+				where = core.Where(int32(t.Line), "") + ": "
 			}
 			if t.Main {
 				where += "main's "

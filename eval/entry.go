@@ -315,7 +315,7 @@ func (p *Program) entry(name, irName string) (f *ir.Func, sig *core.Sig, more bo
 			// A REFUSAL SAYS ITS LINE, the line of the node it was raised in (D's attribute, read into syn's nodes), as resolution's
 			// does (c594a765); a refusal of no node's says none
 			if e.line > 0 && !PlantRefusalLineDropped {
-				f, err = nil, fmt.Errorf("%s, line %d: %s", core.ShowName(name), e.line, x.msg)
+				f, err = nil, fmt.Errorf("%s, %s: %s", core.ShowName(name), core.Where(e.line, name), x.msg)
 			} else {
 				f, err = nil, fmt.Errorf("%s: %s", core.ShowName(name), x.msg)
 			}

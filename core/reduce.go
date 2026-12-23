@@ -965,6 +965,7 @@ func loadResolved(forms []Form, resolve Resolver, th TargetTheory) (*Program, []
 			if CompareTreeResolution {
 				m.compareTree(n, mods)
 			}
+			markModule(body, m.Path)
 			q := m.qualified(n)
 			if _, own := langDefs[q]; own {
 				return nil, nil, nil, fmt.Errorf("%s defines %s, which is the language's own. The main "+
@@ -2272,7 +2273,7 @@ func (e *Env) scope(t *Term, bound map[string]bool, where string) error {
 		}
 		// at the name's line, D's attribute (set-aside-2026-12-10 §2)
 		if t.Line > 0 {
-			where = fmt.Sprintf("%s, line %d", where, t.Line)
+			where = fmt.Sprintf("%s, %s", where, Where(t.Line, where))
 		}
 		if TagWord(t.Name) != t.Name {
 			return fmt.Errorf("%s: %s is no constructor of a set in scope: declare it, set S = %s ∪ …, or name the module it is of, "+

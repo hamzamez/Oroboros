@@ -1,13 +1,17 @@
 package build
 
 import (
+	"crypto/sha3"
 	"fmt"
 	"io"
+	"math"
 	"math/big"
+	"math/cmplx"
 	"math/rand"
 	randv2 "math/rand/v2"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"testing"
 )
@@ -123,5 +127,94 @@ func TestShuffleIsPerm(t *testing.T) {
 	}
 	if len(seen) != 200 {
 		t.Errorf("%d lines came out of 200", len(seen))
+	}
+}
+
+// EVERY FUNCTION OF math/cmplx AND GO'S ARITHMETIC OF complex128, at points in each quadrant, on both sides of the branch cuts, at zeros of both signs and where a part is no number.
+func TestCmplxIsGos(t *testing.T) {
+	t.Parallel()
+	points := []complex128{0, complex(math.Copysign(0, -1), 0), 1, -1, 1i, -1i, 0.5 + 0.25i, -2 + 1e-3i, complex(-2, math.Copysign(0, -1)), -2, 3 - 4i, 1e200 + 1e200i, 20 + 700i,
+		complex(math.Inf(1), 1), complex(1, math.Inf(-1)), complex(math.NaN(), 1), complex(math.NaN(), math.Inf(1)), 1e-320 + 1i}
+	in, w := "", complex128(1+2i)
+	var o strings.Builder
+	p := func(a ...any) { fmt.Fprintln(&o, a...) }
+	p(cmplx.Inf(), cmplx.NaN(), true, true)
+	for _, z := range points {
+		in += strconv.FormatComplex(z, 'g', -1, 128) + "\n"
+		for _, f := range []struct {
+			name string
+			of   func(complex128) complex128
+		}{{"Conj", cmplx.Conj}, {"Exp", cmplx.Exp}, {"Log", cmplx.Log}, {"Log10", cmplx.Log10}, {"Sqrt", cmplx.Sqrt}, {"Sin", cmplx.Sin}, {"Cos", cmplx.Cos}, {"Tan", cmplx.Tan},
+			{"Cot", cmplx.Cot}, {"Asin", cmplx.Asin}, {"Acos", cmplx.Acos}, {"Atan", cmplx.Atan}, {"Sinh", cmplx.Sinh}, {"Cosh", cmplx.Cosh}, {"Tanh", cmplx.Tanh},
+			{"Asinh", cmplx.Asinh}, {"Acosh", cmplx.Acosh}, {"Atanh", cmplx.Atanh}} {
+			p(f.name, f.of(z))
+		}
+		p("Pow", cmplx.Pow(z, w))
+		r, θ := cmplx.Polar(z)
+		p(r, θ, cmplx.Abs(z), cmplx.Phase(z), cmplx.IsInf(z), cmplx.IsNaN(z))
+		p("Rect", cmplx.Rect(r, θ))
+		p("+", z+w)
+		p("-", z-w)
+		p("*", z*w)
+		p("/", z/w)
+		w = z
+	}
+	sameLines(t, golibEncoding(t, "testdata/golib-math/cmplx.oro")(in), o.String())
+}
+
+// examples/num/response.oro against the filter's definition: a wave goes in, and what comes out is measured, with no complex number.
+func TestResponseIsWhatTheFilterDoes(t *testing.T) {
+	t.Parallel()
+	got := golibEncoding(t, "../../examples/num/response.oro")
+	want := ""
+	for k := range 5 {
+		// yₙ = 0.2xₙ + 0.8yₙ₋₁ of xₙ = cos ωn and of sin ωn, once what was at the start is gone, is |H|cos(ωn + φ) and |H|sin(ωn + φ); n = 400 whole turns
+		ω, c, s := 2*math.Pi*float64(k)/8, 0.0, 0.0
+		for n := range 401 {
+			c, s = 0.2*math.Cos(ω*float64(n))+0.8*c, 0.2*math.Sin(ω*float64(n))+0.8*s
+		}
+		gain, φ := 20*math.Log10(math.Hypot(c, s)), math.Atan2(s, c)*180/math.Pi
+		want += fmt.Sprintf("%.4f %10.2f dB %8.1f°\n", float64(k)/8, gain, φ)
+	}
+	// a zero's sign is its rounding's
+	unsigned := strings.NewReplacer(" -0.00 dB", "  0.00 dB", " -0.0°", "  0.0°")
+	sameLines(t, unsigned.Replace(got("", "-n", "4", "0.2", ":", "1", "-0.8")), unsigned.Replace(want))
+	usage := "response: usage: response [-n N] B0 B1 … : A0 A1 …\nexit status 1\n"
+	for _, a := range [][]string{{}, {"1", ":"}, {":", "1"}, {"1", "2"}, {"-n", "0", "1", ":", "1"}} {
+		sameLines(t, got("", a...), usage)
+	}
+	sameLines(t, got("", "1", "x", ":", "1"), "response: a coefficient is no number\nexit status 1\n")
+}
+
+// hash/maphash's laws, and hash.XOF's bytes against Go's.
+func TestHashesAreGos(t *testing.T) {
+	t.Parallel()
+	want := "true false\ntrue false\ntrue true false\ntrue false\n"
+	for _, x := range []*sha3.SHAKE{sha3.NewSHAKE128(), sha3.NewSHAKE256()} {
+		b := make([]byte, 16)
+		x.Write([]byte("a stream of any length"))
+		x.Read(b)
+		want += fmt.Sprintln(b[0], b[7]) + fmt.Sprintln(b[8], b[15], x.BlockSize()) + fmt.Sprintln(b[0], b[7])
+	}
+	sameLines(t, golibEncoding(t, "testdata/golib-math/hash.oro")(""), want)
+}
+
+// examples/lines/about.oro: the count is within six of its standard errors, 1.04/√4096, whatever the order and however often a line comes; the seed is drawn, so no exact
+// answer is asked for but the one of no line.
+func TestAboutIsNear(t *testing.T) {
+	t.Parallel()
+	about := golibEncoding(t, "../../examples/lines/about.oro")
+	for _, n := range []int{0, 1, 3000, 12000, 60000} {
+		var in strings.Builder
+		for i := range n + n/2 {
+			fmt.Fprintf(&in, "line %d\n", i*7%max(n, 1))
+		}
+		var got float64
+		if _, err := fmt.Sscanf(about(in.String()), "about %f different lines, give or take 1.6 in a hundred\n", &got); err != nil {
+			t.Fatal(err)
+		}
+		if math.Abs(got-float64(n)) > float64(n)*6*1.04/64 {
+			t.Errorf("%d different lines are said to be about %.0f", n, got)
+		}
 	}
 }

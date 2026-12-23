@@ -29,7 +29,8 @@
 //
 // A PALETTE is a finite set of colours, its model the nearest of them, below.
 //
-// WHAT IS NOT DECLARED: ModelFunc, whose function the host keeps (a wall).
+// WHAT IS NOT DECLARED: ModelFunc, whose function the host keeps. A Model's Convert is pure here, as every model of Go's own is, and that the function given must be pure too
+// has no spelling on a host's arrow (a wall): given one that prints, a Convert whose answer nothing reads would print nothing.
 module go/image/color {
     pub set Color = host "color.Color"
     pub set Model = host "color.Model"

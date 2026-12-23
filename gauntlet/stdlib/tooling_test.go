@@ -1856,8 +1856,11 @@ var handDeclared = []handEntry{
 		"go/index/suffixarray/Index.new":  "the struct literal new(Index), the zero Index Read fills; the survey generates no constructor for a struct with no exported field",
 	}, nil, nil},
 	{"go", "targets/go", "crypto/cipher.oro", []string{"go/crypto/cipher", "go/crypto/cipher/StreamReader", "go/crypto/cipher/StreamWriter"}, nil, true, lacks(aLiteral, "go/crypto/cipher/StreamWriter", "of"), []string{"go/crypto/cipher/Block", "go/crypto/cipher/AEAD", "go/crypto/cipher/Stream", "go/crypto/cipher/BlockMode"}, nil},
-	{"go", "targets/go", "hash/maphash.oro", []string{"go/hash/maphash", "go/hash/maphash/Hash"}, nil, true, map[string]string{
-		"go/hash/maphash/Hash.new": "the zero Hash, new(maphash.Hash): the survey writes a literal only for a struct with exported fields",
+	{"go", "targets/go", "hash/maphash.oro", []string{"go/hash/maphash", "go/hash/maphash/Hash", "go/hash/maphash/ComparableHasher"}, nil, true, map[string]string{
+		"go/hash/maphash.Comparable":       mathOfASet,
+		"go/hash/maphash.WriteComparable":  mathOfASet,
+		"go/hash/maphash/ComparableHasher": mathOfASet,
+		"go/hash/maphash/Hash.new":         "the zero Hash, new(maphash.Hash): the survey writes a literal only for a struct with exported fields",
 	}, nil, nil},
 	{"go", "targets/go", "regexp.oro", []string{"go/regexp/Regexp", "go/regexp"}, regexpMistakes, true, map[string]string{
 		"go/regexp/Regexp.ReplaceAllFunc":       "a callback during the call (ADR 0143): the survey generates no function-typed parameter",
@@ -1876,7 +1879,7 @@ var handDeclared = []handEntry{
 		"go/encoding/base64.RawStdEncoding": "a package VARIABLE; the survey generates functions, methods and constants",
 		"go/encoding/base64.RawURLEncoding": "a package VARIABLE; the survey generates functions, methods and constants",
 	}, nil, nil},
-	{"go", "targets/go", "hash.oro", nil, nil, true, nil, []string{"go/hash/Hash", "go/hash/Cloner", "go/hash/Hash32", "go/hash/Hash64"}, nil},
+	{"go", "targets/go", "hash.oro", nil, nil, true, nil, []string{"go/hash/Hash", "go/hash/Cloner", "go/hash/XOF", "go/hash/Hash32", "go/hash/Hash64"}, nil},
 	{"go", "targets/go", "hash/crc32.oro", []string{"go/hash/crc32"}, crc32Mistakes, false, map[string]string{
 		"go/hash/crc32.IEEETable": "a package VARIABLE; the survey generates functions, methods and constants",
 	}, nil, nil},

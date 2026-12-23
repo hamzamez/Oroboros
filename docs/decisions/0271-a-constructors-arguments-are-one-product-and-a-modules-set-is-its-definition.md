@@ -1,7 +1,7 @@
 # 0271 — A constructor's arguments are one product, and a module's set is its definition wherever it is named
 
 Date: 2026-12-23
-Status: Proposed, and built on `next`, for hamza to confirm before the merge: item 1 adds a way to write what was already sayable. It is the plan's item 1, and [concurrency-programs](../concurrency-programs.md) §4's third question.
+Status: Accepted (hamza, 2026-12-23, all three: a constructor's arguments, a module's set, a block a scope), and built. It is the plan's item 1, and [concurrency-programs](../concurrency-programs.md) §4's third question.
 
 ## Context
 

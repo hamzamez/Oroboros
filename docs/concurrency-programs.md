@@ -109,7 +109,7 @@ fn front(in ∈ Inbox(ToFront), workers ∈ Array(Address(ToWorker))) () {
 1. **`via` with part of a message given.** `via(c, 'left)` puts what arrives under a constructor. Every program here needs to say *which* one died: `via(c, 'left(next))`. It is still data, a constructor and the values it was given (Reynolds, 1972), so nothing is stored but them. In the
    programs, what the death itself says, its reason, is dropped.
 2. **Its own address**, `address(in)`, of the inbox a process was given.
-3. **A constructor of several values**, `'say(0..999, String)`: the pair is built ([payloadparts](../gauntlet/results/payloadparts-2026-12-23.md)), and these are its second parentheses left out: built, `'say(a, b)` = `'say((a, b))` ([ADR 0271](decisions/0271-a-constructors-arguments-are-one-product-and-a-modules-set-is-its-definition.md)), to be confirmed.
+3. **A constructor of several values**, `'say(0..999, String)`: the pair is built ([payloadparts](../gauntlet/results/payloadparts-2026-12-23.md)), and these are its second parentheses left out: built, `'say(a, b)` = `'say((a, b))` ([ADR 0271](decisions/0271-a-constructors-arguments-are-one-product-and-a-modules-set-is-its-definition.md)), accepted.
 4. **How a process's other parameters are given**: `start(member(next, who, …), …)`. A function applied to all but its inbox is no value of the language, so `start` has to be read as a form, its call written without the inbox, or the parameters go in a first message. The first is
    shorter; it is what `go f(x)` is in Go.
 5. **An address of a dead process.** A message sent to one is dropped, and whoever has to know has asked to be told. This follows from ADR 0270 and is said nowhere.

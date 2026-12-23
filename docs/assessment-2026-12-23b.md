@@ -1,13 +1,13 @@
 # Assessment: Go's library to 95%, what a constructor carries, and a program told all its mistakes (2026-12-23, evening)
 
-49 commits since [assessment-2026-12-23](assessment-2026-12-23.md), 15 results, 30 programs, one decision proposed (ADR 0271). All of it is on branch `next`. Main has none of it.
+49 commits since [assessment-2026-12-23](assessment-2026-12-23.md), 15 results, 30 programs, one decision (ADR 0271). All of it is on branch `next`. Main has none of it.
 
 ## 1. The plan, scored
 
 | item | where it is |
 |---|---|
 | a search for a value of the wrong set (the last assessment's first) | **Done**, and it found one: a definition answering a table of pairs as a table of integers ([onekind](../gauntlet/results/onekind-2026-12-23.md)) |
-| 1, what a message holds | **Built but its last part**: a constructor carries a pair, a record, a table and several arguments ([payloadparts](../gauntlet/results/payloadparts-2026-12-23.md), [consargs](../gauntlet/results/consargs-2026-12-23.md)); ADR 0271 waits for hamza; left, a set that names itself through an address |
+| 1, what a message holds | **Built but its last part**: a constructor carries a pair, a record, a table and several arguments ([payloadparts](../gauntlet/results/payloadparts-2026-12-23.md), [consargs](../gauntlet/results/consargs-2026-12-23.md)); ADR 0271, accepted the same evening; left, a set that names itself through an address |
 | 2, three programs on paper | **Written** ([concurrency-programs](concurrency-programs.md)); its §4 is for hamza |
 | 3, what is not known, measured by hand | not begun: it wants a quiet machine |
 | 4, 5, 6: the pass, the supervisor, Go's own | not begun, and rest on 1 to 3 |
@@ -45,7 +45,7 @@ The one in force, unchanged: concurrency, in CLAUDE.md's order. What can be done
 ## 6. For hamza
 
 1. **The merge of `next`** and its check, about 40 minutes going by earlier runs.
-2. **ADR 0271**, what a constructor may carry and how it is written: built, and used by the library; to be confirmed.
+2. **ADR 0271**, what a constructor may carry and how it is written: built, and used by the library; accepted 2026-12-23.
 3. **[concurrency-programs](concurrency-programs.md) §4**: how a process gets its starting values, how it says its own address, what a send to a dead process is, and a message wrapped for another's inbox.
 4. **A quiet machine** for the measurements of item 3, after the merge.
 5. **The push of main**, ready at 18edf26f; TinyRetroPad's tutorial after `next` is in it.

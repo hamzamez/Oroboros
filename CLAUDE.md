@@ -125,7 +125,7 @@ proven programs of the corpus (`examples/logic/`).
 
 By dependence, a wrong answer first (none known). It rests on [ADR 0267](docs/decisions/0267-a-function-whose-calls-may-overlap-holds-only-what-is-shared.md), built on Go; its meaning and surface are [ADR 0270](docs/decisions/0270-the-world-is-processes-and-a-death-loses-what-it-held.md)'s, its lowering ADR 0081's item 5:
 
-1. **What a message holds**, each of use without processes: a pair, a record or a table ([payloadparts](gauntlet/results/payloadparts-2026-12-23.md)), several arguments and another module's sets ([consargs](gauntlet/results/consargs-2026-12-23.md), ADR 0271 for hamza to confirm) are built; left, a set that names itself through an address ([messages-research](docs/messages-research.md) §10).
+1. **What a message holds**, each of use without processes: a pair, a record or a table ([payloadparts](gauntlet/results/payloadparts-2026-12-23.md)), several arguments and another module's sets ([consargs](gauntlet/results/consargs-2026-12-23.md), ADR 0271) are built; left, a set that names itself through an address ([messages-research](docs/messages-research.md) §10).
 2. **Three programs on paper** ([concurrency-programs](docs/concurrency-programs.md)): written; what they ask for that is not agreed is its §4, for hamza. A type whose objects never change, which processes may share, is said where one needs it ([persistent](gauntlet/results/persistent-2026-12-22.md)).
 3. **What is not known, measured by hand**: between threads, a crash's catch, a count at back edges, code size, a server that works, against Go, Erlang and [Tokio](gauntlet/results/conc-tokio-2026-12-23.md).
 4. **The pass on the IR**, once for every target.

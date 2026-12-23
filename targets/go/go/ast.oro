@@ -27,12 +27,15 @@
 //
 // WHAT IS NOT DECLARED, and what stops it:
 //   - Visitor and Walk: a method the host calls on a value of the program's. Inspect is Walk at the visitor that is a function.
-//   - FieldFilter and NotNilFilter: a function of a reflect.Value, a set of go/reflect's own, which had none when this was written. Print is Fprint at NotNilFilter, and Fprint is declared at the two
-//     filters there are, none and NotNilFilter.
+//   - FieldFilter and NotNilFilter: a function of a reflect.Value, a set of go/reflect's own, which had none when this was written. Print
+//     is Fprint at NotNilFilter, and Fprint is declared at the two filters there are, none and NotNilFilter.
 //   - Importer and NewPackage, both deprecated: NewPackage panics of a file whose Scope is nil, which is every file parsed with
 //     SkipObjectResolution, and no `where` states a thing of each value of a host's map.
 //   - A node's literal, `&ast.Ident{…}`, and a field's write but Ident's name: a program that builds a tree asks for them first.
 module go/go/ast {
+    // GO'S NAMED INTEGERS, each its kind's whole range, since a program of Go's may make any number one: the constants here are among them
+    pub set ChanDir = -2^63..2^63-1
+    pub set ObjKind = -2^63..2^63-1
     // the sorts, Go's interfaces
     pub set Node = host "ast.Node"
     pub set Expr = host "ast.Expr"

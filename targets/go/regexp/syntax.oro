@@ -16,6 +16,11 @@
 // WHAT IS NOT DECLARED: the struct literals Regexp, Inst, Prog, and Regexp's Sub0 and Rune0, storage for a short Sub and Rune: a program that makes a pattern writes its text.
 module go/regexp/syntax {
     use result
+    // GO'S NAMED INTEGERS, each its kind's whole range, since a program of Go's may make any number one: the constants here are among them
+    pub set EmptyOp = 0..255
+    pub set Flags = 0..65535
+    pub set InstOp = 0..255
+    pub set Op = 0..255
     pub set Regexp = host "*syntax.Regexp"
     pub set Prog = host "*syntax.Prog"
     pub set Inst = host "*syntax.Inst"

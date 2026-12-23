@@ -19,6 +19,11 @@
 // It is LINEFILES, a set of its own with its Len and At, because a table of `Option` is no result a host may give.
 module go/debug/dwarf {
     use result
+    // GO'S NAMED INTEGERS, each its kind's whole range, since a program of Go's may make any number one: the constants here are among them
+    pub set Attr = 0..2^32-1
+    pub set Class = -2^63..2^63-1
+    pub set Offset = 0..2^32-1
+    pub set Tag = 0..2^32-1
     pub set AddrType = host "*dwarf.AddrType"
     pub set ArrayType = host "*dwarf.ArrayType"
     pub set BasicType = host "*dwarf.BasicType"

@@ -11,6 +11,15 @@
 // The types named 32, 64, Cmd and Header are the records as they lie in the file, for encoding/binary to read into: zero makes one.
 module go/debug/macho {
     use result
+    // GO'S NAMED INTEGERS, each its kind's whole range, since a program of Go's may make any number one: the constants here are among them
+    pub set Cpu = 0..2^32-1
+    pub set LoadCmd = 0..2^32-1
+    pub set RelocTypeARM = -2^63..2^63-1
+    pub set RelocTypeARM64 = -2^63..2^63-1
+    pub set RelocTypeGeneric = -2^63..2^63-1
+    pub set `RelocTypeX86_64` = -2^63..2^63-1
+    pub set Type = 0..2^32-1
+    pub set LoadBytes = Array(0..255)
     pub set Dylib = host "*macho.Dylib"
     pub set DylibCmd = host "*macho.DylibCmd"
     pub set Dysymtab = host "*macho.Dysymtab"

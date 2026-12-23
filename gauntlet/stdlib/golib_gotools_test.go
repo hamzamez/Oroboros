@@ -136,7 +136,7 @@ var goTools = []goTool{
 			"Error Msg Pos",
 			"ErrorList At",
 			"ErrorListVar Add Get New RemoveMultiples Reset",
-			"Scanner ErrorCount",
+			"Scanner ErrorCount InitWith",
 		},
 		walls: []string{"ErrorList.Add", "ErrorList.RemoveMultiples", "ErrorList.Reset"},
 		differs: map[string]string{
@@ -183,7 +183,7 @@ var goTools = []goTool{
 		own:     "Places",
 		lacks: []string{
 			". DefaultContext",
-			"Context BuildTags CgoEnabled Compiler Dir GOARCH GOOS GOPATH GOROOT InstallSuffix ReleaseTags SetBuildTags SetCgoEnabled SetCompiler SetDir SetGOARCH SetGOOS SetGOPATH SetGOROOT SetInstallSuffix SetUseAllFiles ToolTags UseAllFiles",
+			"Context BuildTags CgoEnabled Compiler Dir GOARCH GOOS GOPATH GOROOT InstallSuffix ReleaseTags SetBuildTags SetIsAbsPath SetIsDir SetJoinPath SetSplitPathList SetCgoEnabled SetCompiler SetDir SetGOARCH SetGOOS SetGOPATH SetGOROOT SetInstallSuffix SetUseAllFiles ToolTags UseAllFiles",
 			"Directive Pos Text",
 			"MultiplePackageError Dir Files Packages",
 			"NoGoError Dir",
@@ -206,9 +206,9 @@ var goTools = []goTool{
 			"List ForceBlankBefore ForceBlankBetween Items",
 			"ListItem Content Number",
 			"Paragraph Text",
-			"Parser SetWord",
+			"Parser SetLookupSym SetWord",
 			"Plain Value",
-			"Printer DocLinkBaseURL HeadingLevel SetDocLinkBaseURL SetHeadingLevel SetTextCodePrefix SetTextPrefix SetTextWidth TextCodePrefix TextPrefix TextWidth",
+			"Printer SetDocLinkURL SetHeadingID DocLinkBaseURL HeadingLevel SetDocLinkBaseURL SetHeadingLevel SetTextCodePrefix SetTextPrefix SetTextWidth TextCodePrefix TextPrefix TextWidth",
 		},
 	},
 	{file: "go/doc.oro", pkg: "go/go/doc",
@@ -236,7 +236,7 @@ var goTools = []goTool{
 			". BoolKind DeclareAlias DeclareNamed DeclareTypeParam DefPredeclaredTestFuncs DistinctFields DistinctMethods EndsInSlice IntKind IsGeneric IsNamed NewConfig NewHasher NewHasherIgnoreTags NewInfo StdSizesOf StringKind Unbound",
 			"ArgumentError Err Index",
 			"ArrayType Elem Len String Underlying",
-			"Config CheckAll DisableUnusedImportCheck FakeImportC GoVersion IgnoreFuncBodies Importer SetContext SetDisableUnusedImportCheck SetFakeImportC SetGoVersion SetIgnoreFuncBodies SetImporter SetSizes Sizes",
+			"Config SetError CheckAll DisableUnusedImportCheck FakeImportC GoVersion IgnoreFuncBodies Importer SetContext SetDisableUnusedImportCheck SetFakeImportC SetGoVersion SetIgnoreFuncBodies SetImporter SetSizes Sizes",
 			"Error Fset Msg Pos Soft",
 			"Importer Import",
 			"ImporterFrom Import ImportFrom",
@@ -519,7 +519,7 @@ func (w *templateFiles) goSpelling(ty string) (string, bool, error) {
 			ps = append(ps, s)
 		}
 		r, _, err := w.goSpelling(d.Result)
-		if d.Result == "" || d.Result == "unit" {
+		if d.Result == "" || d.Result == "unit" || d.Result == "prod()" {
 			r, err = "", nil
 		}
 		return "func(" + strings.Join(ps, ", ") + ") " + r, false, err

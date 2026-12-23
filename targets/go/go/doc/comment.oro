@@ -8,8 +8,12 @@
 // A tree a parse gave is changed by nobody, so its reads are pure. PARSE MARKS each LinkDef that a link used, in the tree it makes. A
 // PARSER AND A PRINTER are the program's structs, a zero one the default and each Set a field written.
 //
-// WHAT IS NOT DECLARED: Parser.LookupPackage and LookupSym, Printer.HeadingID and DocLinkURL, functions the struct keeps and a later call
-// asks (a callback the host keeps, spec/callbacks.md §9). `doc.Package.Parser` answers a parser with the first two set to the package's.
+// THREE FUNCTIONS THE STRUCTS KEEP, each asked by a later call on that call's goroutine: LOOKUPSYM, which names are the package's, of Parse; HEADINGID, a heading's anchor, and
+// DOCLINKURL, a link's address, of HTML and Markdown. Nothing says that two calls are not at once, so none is `ordered` (ADR 0267), and HTML and Markdown are not pure, for what the
+// program's functions do.
+//
+// WHAT IS NOT DECLARED: Parser.LookupPackage, a function that answers a path and whether there is one, two values, where a λ answers one. `doc.Package.Parser` answers a parser with
+// it set to the package's.
 module go/go/doc/comment {
     pub set Doc = host "*comment.Doc"
     pub set Block = host "comment.Block"
@@ -48,8 +52,16 @@ module go/go/doc/comment {
         pub fn SetWord(self ∈ `go/go/doc/comment`.Parser, word ∈ bytestring, link ∈ bytestring) (`go/go/doc/comment`.Parser) {
             host stmt "func(p *comment.Parser, w, l string) { if p.Words == nil { p.Words = map[string]string{} }; p.Words[w] = l }(${self}, ${word}, ${link})" import "go/doc/comment"
         }
+        // whether recv, "" for none, has the name: what [Name] and [Recv.Name] are links to
+        pub set LookupFunc = fn(recv ∈ bytestring, name ∈ bytestring) (Bool)
+        pub fn SetLookupSym(self ∈ `go/go/doc/comment`.Parser, f ∈ LookupFunc) (`go/go/doc/comment`.Parser) { host stmt "${self}.LookupSym = ${f}" }
     }
     module Printer {
+        // the anchor of a heading, "" for none
+        pub set HeadingFunc = fn(h ∈ `go/go/doc/comment`.Heading) (id ∈ bytestring)
+        pub set LinkFunc = fn(link ∈ `go/go/doc/comment`.DocLink) (url ∈ bytestring)
+        pub fn SetHeadingID(self ∈ `go/go/doc/comment`.Printer, f ∈ HeadingFunc) (`go/go/doc/comment`.Printer) { host stmt "${self}.HeadingID = ${f}" }
+        pub fn SetDocLinkURL(self ∈ `go/go/doc/comment`.Printer, f ∈ LinkFunc) (`go/go/doc/comment`.Printer) { host stmt "${self}.DocLinkURL = ${f}" }
         // 0 is 3, <h3> and ###
         pub fn HeadingLevel(self ∈ `go/go/doc/comment`.Printer) (Word) pure { host expr "${self}.HeadingLevel" }
         pub fn SetHeadingLevel(self ∈ `go/go/doc/comment`.Printer, x ∈ Word) (`go/go/doc/comment`.Printer) { host stmt "${self}.HeadingLevel = ${x}" }
@@ -66,8 +78,8 @@ module go/go/doc/comment {
         pub fn TextWidth(self ∈ `go/go/doc/comment`.Printer) (Word) pure { host expr "${self}.TextWidth" }
         pub fn SetTextWidth(self ∈ `go/go/doc/comment`.Printer, x ∈ Word) (`go/go/doc/comment`.Printer) { host stmt "${self}.TextWidth = ${x}" }
         pub fn Comment(self ∈ `go/go/doc/comment`.Printer, d ∈ Doc) (r ∈ Array(0..255)) pure ensure r ↦ _ { host expr "${self}.Comment(${d})" }
-        pub fn HTML(self ∈ `go/go/doc/comment`.Printer, d ∈ Doc) (r ∈ Array(0..255)) pure ensure r ↦ _ { host expr "${self}.HTML(${d})" }
-        pub fn Markdown(self ∈ `go/go/doc/comment`.Printer, d ∈ Doc) (r ∈ Array(0..255)) pure ensure r ↦ _ { host expr "${self}.Markdown(${d})" }
+        pub fn HTML(self ∈ `go/go/doc/comment`.Printer, d ∈ Doc) (r ∈ Array(0..255)) ensure r ↦ _ { host expr "${self}.HTML(${d})" }
+        pub fn Markdown(self ∈ `go/go/doc/comment`.Printer, d ∈ Doc) (r ∈ Array(0..255)) ensure r ↦ _ { host expr "${self}.Markdown(${d})" }
         pub fn Text(self ∈ `go/go/doc/comment`.Printer, d ∈ Doc) (r ∈ Array(0..255)) pure ensure r ↦ _ { host expr "${self}.Text(${d})" }
     }
     module Doc {

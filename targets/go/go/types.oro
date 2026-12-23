@@ -22,8 +22,10 @@
 // functions, 'none where Go panics. `NewTypeName` at no type, which NewNamed, NewAlias and NewTypeParam complete, is the two at once, Declare….
 //
 // WHAT IS NOT DECLARED. RelativeTo, which answers a function: a program writes the one it means at the call, `fn(p) { Package.Path(p) }`.
-// Config.Error, a function the struct keeps (a callback the host keeps, spec/callbacks.md §9): CheckAll gives each error instead. An
-// Importer of the program's own, whose method the host would call. NewSignatureType at a receiver's type parameters.
+// An Importer of the program's own, whose method the host would call. NewSignatureType at a receiver's type parameters.
+//
+// CONFIG.ERROR is a function the struct keeps: each error is given to it as it is found, and the check goes on, where it stops at the first without one (ADR 0267).
+// The document says nothing of the goroutine, so it is not `ordered`. CheckAll is it at the function that makes a list.
 module go/go/types {
     use result
     pub set Type = host "types.Type"
@@ -561,6 +563,9 @@ module go/go/types {
         pub fn Check(self ∈ `go/go/types`.Config, path ∈ bytestring, fset ∈ `go/go/token`.FileSet, files ∈ Array(`go/go/ast`.File), info ∈ `go/go/types`.Info) (`go/go/types`.Package × Option(error)) ensure files' == files { host expr "${self}.Check(${path}, ${fset}, ${files}, ${info})" }
         // Check with Config.Error a function that puts each error in a list, so each and not the first: self is as it was
         pub fn CheckAll(self ∈ `go/go/types`.Config, path ∈ bytestring, fset ∈ `go/go/token`.FileSet, files ∈ Array(`go/go/ast`.File), info ∈ `go/go/types`.Info) (p ∈ `go/go/types`.Package, es ∈ Array(error)) ensure files' == files && es ↦ _ { host expr "func(c types.Config, path string, fset *token.FileSet, files []*ast.File, info *types.Info) (*types.Package, []error) { var es []error; c.Error = func(e error) { es = append(es, e) }; p, _ := c.Check(path, fset, files, info); return p, es }(*${self}, ${path}, ${fset}, ${files}, ${info})" import "go/types" "go/token" "go/ast" }
+        // err is a types.Error, asked by go.as; one whose text begins with a tab is of the one before it
+        pub set ErrorFunc = fn(err ∈ error) ()
+        pub fn SetError(self ∈ `go/go/types`.Config, f ∈ ErrorFunc) (`go/go/types`.Config) { host stmt "${self}.Error = ${f}" }
         pub fn GoVersion(self ∈ `go/go/types`.Config) (bytestring) pure { host expr "${self}.GoVersion" }
         pub fn SetGoVersion(self ∈ `go/go/types`.Config, x ∈ bytestring) (`go/go/types`.Config) { host stmt "${self}.GoVersion = ${x}" }
         pub fn IgnoreFuncBodies(self ∈ `go/go/types`.Config) (Bool) pure { host expr "${self}.IgnoreFuncBodies" }

@@ -13,8 +13,10 @@
 // A CONTEXT IS A STRUCT OF THE PROGRAM'S. Go's idiom is a copy of build.Default with fields written, which DEFAULTCONTEXT is, a new copy
 // each call; a Set writes one field. The variable itself is read by Import and ImportDir of the package.
 //
-// WHAT IS NOT DECLARED: Context's JoinPath, SplitPathList, IsAbsPath, IsDir, HasSubdir, ReadDir and OpenFile, functions the struct keeps
-// and the package calls later (a callback the host keeps, spec/callbacks.md §9). They are nil, which means the operating system's.
+// THE FILES ARE A FUNCTION TOO: a Context keeps the operations on paths it is to use, nil for the operating system's, and Import, ImportDir, MatchFile and SrcDirs ask them, on the
+// caller's goroutine; that two are never at once is said nowhere, so none is `ordered` (ADR 0267).
+//
+// WHAT IS NOT DECLARED: Context's HasSubdir, ReadDir and OpenFile, whose functions answer two values, where a λ answers one. They are nil, which means the operating system's.
 module go/go/build {
     // a folder's package, its context, and what is wrong with a folder
     pub set Context = host "*build.Context"
@@ -69,6 +71,14 @@ module go/go/build {
         pub fn SetUseAllFiles(self ∈ Context, x ∈ Bool) (Context) { host stmt "${self}.UseAllFiles = ${x}" }
         // the table is kept, and only read
         pub fn SetBuildTags(self ∈ Context, x ∈ Array(bytestring)) (Context) ensure x' == x { host stmt "${self}.BuildTags = ${x}" }
+        // each a field: the parts joined, a list's paths, whether a path is absolute, whether it is a folder
+        pub set JoinFunc = fn(elem ∈ Array(bytestring)) (path ∈ bytestring)
+        pub set SplitFunc = fn(list ∈ bytestring) (paths ∈ Array(bytestring))
+        pub set PathFunc = fn(path ∈ bytestring) (Bool)
+        pub fn SetJoinPath(self ∈ Context, f ∈ JoinFunc) (Context) { host stmt "${self}.JoinPath = func(f func([]string) string) func(...string) string { return func(e ...string) string { return f(e) } }(${f})" }
+        pub fn SetSplitPathList(self ∈ Context, f ∈ SplitFunc) (Context) { host stmt "${self}.SplitPathList = ${f}" }
+        pub fn SetIsAbsPath(self ∈ Context, f ∈ PathFunc) (Context) { host stmt "${self}.IsAbsPath = ${f}" }
+        pub fn SetIsDir(self ∈ Context, f ∈ PathFunc) (Context) { host stmt "${self}.IsDir = ${f}" }
         pub fn Import(self ∈ Context, path ∈ bytestring, srcDir ∈ bytestring, mode ∈ 0..15) (p ∈ Package, e ∈ Option(error)) ensure p ↦ _ {
             host expr "${self}.Import(${path}, ${srcDir}, build.ImportMode(${mode}))" import "go/build"
         }

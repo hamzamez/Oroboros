@@ -1,0 +1,96 @@
+// typeck FILE…: what is wrong with a Go package, every mistake and not the first, each a line as the compiler writes it, FILE:LINE:COLUMN: WHAT.
+//
+// The files are one package's. First their tokens: a text that does not end or a character Go has not is said of each file, and nothing after it, since what a parser says of a file
+// without its tokens is noise. Then the types, the packages it imports read from their source: every error, those after the first of one mistake indented as Go indents them, and
+// at the end how many there were, and how many of them soft, a name or an import that is not used, which a program being written has many of. Status 0, 1 where there was one, 2 for a usage.
+//
+// WHAT IT IS. Go's scanner and its checker are each a map that goes on after a mistake where somebody listens, and stops, or only counts, where nobody does: the listener is a function
+// they keep (go/scanner's ErrorHandler, go/types' Config.Error), called by the scan and by the check as each is met. So the answer is the word of the calls, in their order, and its
+// length is a count in a `var` lent to the step both functions are.
+use go
+use go/os as gos
+use go/fmt
+use go/strings
+use go/go/token
+use go/go/token/FileSet
+use go/go/token/Position
+use go/go/scanner
+use go/go/scanner/Scanner
+use go/go/parser
+use go/go/ast
+use go/go/importer
+use go/go/types
+use go/go/types/Config
+use go/go/types/Error as Wrong
+use result
+
+fn one(n ∈ 0..2^53 inout) { n := if n < 2^53 { n + 1 } else { n } }
+fn seen(n ∈ 0..2^53 inout) { n }
+
+// the tokens of a file, for what the scanner says of them
+fn tokens(name, src, wrong ∈ 0..2^53 inout) {
+    if len(src) <= 2^30 {
+        s = Scanner.InitWith(FileSet.AddFile(token.NewFileSet(), name, -1, len(src)), src, fn(at, what) { ignore(fmt.Printf("%s: %s\n", Position.String(at), what)); one(wrong) }, 0)
+        loop k = 0 {
+            k > 2 * len(src) + 2 -> ()
+            else -> { (p, t, l) = Scanner.Scan(s); if t == token.EOF { () } else { again(k + 1) } }
+        }
+    }
+}
+
+fn tree(fset, name) {
+    (t, e) = parser.ParsePath(fset, name, parser.SkipObjectResolution)
+    case e { 'some(err) -> { ignore(fmt.Println(err)); 'none }; 'none -> t }
+}
+
+fn check(fset, files) {
+    var wrong := 0
+    var soft := 0
+    case importer.ForCompiler(fset, "source") {
+        'none -> 2
+        'some(imp) -> {
+            conf = Config.SetError(Config.SetImporter(types.NewConfig(), imp), fn(e) {
+                case go.as(error, types.Error)(e) {
+                    'none -> { ignore(fmt.Println(e)); one(wrong) }
+                    'some(x) -> {
+                        ignore(fmt.Printf("%s: %s\n", Position.String(FileSet.Position(Wrong.Fset(x), Wrong.Pos(x))), Wrong.Msg(x)))
+                        if !strings.HasPrefix(Wrong.Msg(x), "\t") { one(wrong); if Wrong.Soft(x) { one(soft) } }
+                    }
+                }
+            })
+            ignore(Config.Check(conf, "main", fset, files, types.NewInfo()))
+            if seen(wrong) == 0 { 0 } else { ignore(fmt.Printf("%d wrong, %d of them soft\n", seen(wrong), seen(soft))); 1 }
+        }
+    }
+}
+
+export fn main() {
+    av = gos.Args()
+    var wrong := 0
+    if len(av) < 2 {
+        ignore(fmt.Fprintln(gos.Stderr(), "usage: typeck FILE..."))
+        gos.Exit(2)
+    } else {
+        read = loop i = 1 {
+            i >= len(av) -> true
+            else -> case gos.ReadFile(av[i]) {
+                result.'err(e) -> { ignore(fmt.Println(e)); false }
+                result.'ok(src) -> { tokens(av[i], src, wrong); again(i + 1) }
+            }
+        }
+        fset = token.NewFileSet()
+        gos.Exit(if !read || seen(wrong) > 0 { 1 } else {
+            case tree(fset, av[1]) {
+                'none -> 1
+                'some(first) -> {
+                    var ts := array { first : k ∈ 0..len(av) - 2 }
+                    ok = loop i = 2 {
+                        i >= len(av) -> true
+                        else -> case tree(fset, av[i]) { 'none -> false; 'some(t) -> { ts[i - 1] := t; again(i + 1) } }
+                    }
+                    if ok { check(fset, ts) } else { 1 }
+                }
+            }
+        })
+    }
+}

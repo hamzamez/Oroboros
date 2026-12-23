@@ -159,126 +159,32 @@ against the SDK's prototypes.
 
 ## Current work
 
-*Updated 2026-12-23.* [docs/assessment-2026-12-22b.md](docs/assessment-2026-12-22b.md) scored the last round and set this plan. Each
-earlier plan, and how it ended, is in the assessments in [docs/](docs/). The order is the algebra's dependence: a wrong answer first,
-and a program first among the rest.
+*Updated 2026-12-23.* [docs/assessment-2026-12-23.md](docs/assessment-2026-12-23.md) scored the last round and set this plan. Each
+earlier plan, and how it ended, is in the assessments in [docs/](docs/). The order is dependence's: a wrong answer first.
 
-`lib/grammar`, a parsing expression grammar as a module a program calls, is built; how a notation could become a block of a program
-is researched ([literals-research](docs/literals-research.md)); compile-time evaluation over tables, which it waited on, is
-built ([closedloop](gauntlet/results/closedloop-2026-12-18.md)), and the form is decided and built: `m.k { text }`, a notation
-([notation](gauntlet/results/notation-2026-12-19.md)), k of the module m, and `k { text }` where the file asks, `use m (k)`
-([notationname](gauntlet/results/notationname-2026-12-20.md)). `grammar.peg { … }` says where a grammar's text is wrong ([pegplace](gauntlet/results/pegplace-2026-12-19.md)).
+The plan is **concurrency**. Its meaning is decided and nothing of it is built: a program is processes that send each other messages;
+one may die and the others go on; and a program says nothing of threads, sizes or copies
+([ADR 0270](docs/decisions/0270-the-world-is-processes-and-a-death-loses-what-it-held.md)).
 
-The compiler proves that a binary search ends, and a merge sort by widths, a heap's sift, a loop over a large number that halves it, and a
-writer that stops when nothing more is written: 1,576 of the corpus's 1,608 loops ([goeson](gauntlet/results/goeson-2026-12-20.md)). The
-rest read a file to its end, or wait for messages.
+1. **A search for a value of the wrong set**: a program that compiles, one expression of it replaced by one of another set, has to be
+   refused or answer as it says. The last three wrong answers were of this kind, what a table or a map holds
+   ([zeros](gauntlet/results/zeros-2026-12-23.md)).
+2. **What a message holds**, each of use without processes: several values under one name, a table, and a set that names itself
+   through an address.
+3. **Three programs on paper**: a chat, a supervised pipeline, a server given more than it can do.
+4. **What is not known, measured by hand** against Go, Erlang and [Tokio](gauntlet/results/conc-tokio-2026-12-23.md).
+5. **The pass in the compiler**, once for every platform.
+6. **The supervisor**, a clock and a question that waits for its answer, in the library.
+7. **Go's own concurrency**, in Go's layer: `go f()`, channels, `select`.
+8. **The book's findings** as they come; every refusal of a program printed at once.
 
-A constant past the machine word is held in the smallest form that holds it and its uses, so one comparison makes no value an integer
-of any size ([constrow](gauntlet/results/constrow-2026-12-19.md)).
-
-On Windows the inner loops over integers of any size use the machine's two carry chains where it has them: π's digits take 0.88 times what Go's
-`math/big` takes ([rows](gauntlet/results/rows-2026-12-19.md)), and Catalan's numbers 0.91 ([tokenpath](gauntlet/results/tokenpath-2026-12-20.md)).
-
-Go's packages had their program: `sha256sum`, by Go's `crypto/sha256`, equal to Go by hand
-([golibsha](gauntlet/results/golibsha-2026-12-18.md)); and `grep`, by `regexp`, level with Go by hand and copying no line ([grep](gauntlet/results/grep-2026-12-20.md));
-`shrink`, by `image`, a picture made smaller with every box of pixels proven inside it, which taught the prover that a product grows with its
-factor ([shrink](gauntlet/results/shrink-2026-12-20.md)); and `unzip`, by `archive/zip`, which writes nothing outside its folder whatever an archive's names say, and which found two wrong answers of
-the compiler, fixed ([unzip](gauntlet/results/unzip-2026-12-20.md)); `jget`, by `encoding/json`, the values a path leads to in a file of any depth, no tree made
-([jget](gauntlet/results/jget-2026-12-20.md)); and `byhour`, by `time` and `text/tabwriter`, a log by the hour. Both are level with Go by hand, the second after
-the compiler stopped copying a part of a table to make a text of it, and making a map's room for all it may hold ([byhour](gauntlet/results/byhour-2026-12-20.md)).
-
-A number is held by how many of its low bits its readers need, so a generator read `mod 2^32` at its end runs in a machine word, as if cut
-every round ([demand](gauntlet/results/demand-2026-12-20.md)); and a function is no longer decided from nothing after each pass, so ten large
-programs compile for Windows from cold in 62 s where they took 143 ([heads](gauntlet/results/heads-2026-12-20.md)).
-
-Two more programs on Go's packages: `dups`, the files of a tree that are the same, by `filepath.WalkDir` and `crypto/sha256`, whose walk
-writes two tables, which the language now lends together ([dups](gauntlet/results/dups-2026-12-20.md)); and `feed`, each item of an RSS or
-Atom feed by `encoding/xml`'s tokens, no tree made ([feed](gauntlet/results/feed-2026-12-21.md)). Both are level with Go by hand.
-
-The analyses' equality is one relation, defined once: the least congruence that the guards over a point imply. Each analysis takes
-its part of it, and the intervals' part is now exactly that, checked against the relation computed the plain way
-([equality](gauntlet/results/equality-2026-12-21.md)).
-
-A parse now promises what its events are: at most half its table, each at a place in the text, proven of the library once its
-loop says so, so a program that reads them tests neither ([parsepromise](gauntlet/results/parsepromise-2026-12-21.md)).
-
-A refusal and a note name a function as the program does: `main`, where they said `gen-main`
-([programnames](gauntlet/results/programnames-2026-12-21.md)).
-
-The survey of Go's packages said 27 names stood behind a wall of callbacks not built; read one at a time, 19 did not, and
-seven of them are declared, which found four faults of the compiler and its checks ([surveywalls](gauntlet/results/surveywalls-2026-12-21.md)).
-
-Two more programs on Go's packages, each level with Go by hand: `gz`, a stream compressed and expanded by `compress/gzip`, and `tarc`, a
-tree written as an archive by `archive/tar` ([gztar](gauntlet/results/gztar-2026-12-21.md)).
-
-A value a host made, given where another type is wanted, is refused where the program gives it, in its words, where the compiler's own
-check had failed ([hostmade](gauntlet/results/hostmade-2026-12-21.md)); a function given to a host answers what a call may give, and a
-count of one bounds what it writes ([lambdagives](gauntlet/results/lambdagives-2026-12-21.md)).
-
-Go's `log` is declared, its variadic methods checked against Go's own lines, which no variadic method had been, and `flag`'s file
-checked at last, which found two claims past Go's word; `urls` resolves references as RFC 3986 says and `lc` counts lines, each level
-with Go by hand ([logurls](gauntlet/results/logurls-2026-12-21.md)).
-
-Random programs of Go's calls, put together regardless of type, found three that reached the compiler's own last check unrefused, all
-one kind, now refused where the program gives the value; the search is kept as a test ([reach](gauntlet/results/reach-2026-12-21.md)).
-
-Bytes a Go object lends until its next call, `xml.CharData`'s, are read where they lie and refused after that call, the memory model's
-windows; the compiler now knows which calls can reach the object they belong to ([conngraph](gauntlet/results/conngraph-2026-12-21.md)).
-
-A wrong answer is fixed: a sum of two equal numbers past the machine word, one of them held only by its low bits, answered 2⁶⁴ more than it is
-([residuerelate](gauntlet/results/residuerelate-2026-12-21.md)). A claim compares a decimal with constants exactly, so a loop's invariant over
-a price is proven ([logicrat](gauntlet/results/logicrat-2026-12-21.md)).
-
-Go's names: a duration flag, a process's CPU time, an archive written from a folder, `log.Fatal` and `log.Panic`, which never return
-([surveyk](gauntlet/results/surveyk-2026-12-21.md), [logfatal](gauntlet/results/logfatal-2026-12-21.md)); and two programs, `mailhdr`, a
-message's header in one form by `net/mail` ([mailhdr](gauntlet/results/mailhdr-2026-12-21.md)), and `b32`, base32 as a stream by
-`encoding/base32` ([b32](gauntlet/results/b32-2026-12-21.md)).
-
-Base32 is written in the language, and its law, that decoding undoes encoding, is proven of every alphabet; the prover learned three
-laws for it, among them that a fact about every element is asked only where a read asks for it ([storechain](gauntlet/results/storechain-2026-12-21.md),
-[base32law](gauntlet/results/base32law-2026-12-21.md)). Go's buffered readers lend their lines until the next read, as the language's windows say
-([surveyc](gauntlet/results/surveyc-2026-12-21.md)); `totp` makes the code an authenticator shows, and `sig` signs and checks a message by Ed25519
-([totp](gauntlet/results/totp-2026-12-21.md)).
-
-The book's findings 342 to 344 are fixed, among them a choice whose unit came first
-([unitjoin](gauntlet/results/unitjoin-2026-12-21.md)), and a hash's size is its declaration's claim, so `totp`'s check is a proof
-([hashsize](gauntlet/results/hashsize-2026-12-21.md)). `qp` writes and reads quoted-printable by Go's package, and its laws found a
-defect of Go's ([qp](gauntlet/results/qp-2026-12-21.md)).
-
-What a call may do with the memory it is given is one signature, read off its declaration, where two parts of the compiler had answered
-differently ([signature](gauntlet/results/signature-2026-12-21.md)). What a call or a loop cannot reach is after it
-as it was: a packet's length is still known once its body is written after it, and an index outlives what is written beside it
-([frame](gauntlet/results/frame-2026-12-22.md)). A function may claim that its answer is new memory, `ensure r ↦ _`, and is refused where its body
-says otherwise ([given](gauntlet/results/given-2026-12-22.md)). A refusal names the write or the call that ended what it rested on
-([ended](gauntlet/results/ended-2026-12-22.md)). An exported function's claims are always proven, where some false ones had compiled
-([exportclaim](gauntlet/results/exportclaim-2026-12-22.md)).
-
-`sort.Ints` now says what sorting is, the same numbers in order, so `postings` writes a sorted list as varints of its gaps with no gap checked
-([postings](gauntlet/results/postings-2026-12-22.md)); and the distance between two numbers' digits is a metric of the library, so `near` finds near
-duplicates, passing over half the pairs, and proves that it misses none ([nearbits](gauntlet/results/nearbits-2026-12-22.md)).
-
-Next:
-
-1. A large program's compile ([modular-research](docs/modular-research.md)): a function is proven once, and a proof is kept from one compile to the next ([verdict](gauntlet/results/verdict-2026-12-23.md)); a program of 2,709 lines from outside compiles in 700 MB where it took 2 GB ([ownkit](gauntlet/results/ownkit-2026-12-23.md)); left, its time, 24 s.
-2. A function the host keeps after the call: a web server that counts its visits is built ([sharedcell](gauntlet/results/sharedcell-2026-12-23.md)), and `oro check` says where the order of the calls can change what a program answers ([orderreport](gauntlet/results/orderreport-2026-12-23.md)); then concurrency.
-3. The slow tests that are left.
-
-Then concurrency, whose meaning is decided and nothing of it built: a program is processes that send each other messages, one may die and the others go on, and a program says nothing of threads, sizes or copies ([ADR 0270](docs/decisions/0270-the-world-is-processes-and-a-death-loses-what-it-held.md)).
-
-Done in this plan: a definition proven once is believed at its calls, and what a statement does is found once, so `weblog`, a reader of web servers' logs and the largest program yet, 307 lines on 25 modules, compiles where its compile did not end
-([sharedproof](gauntlet/results/sharedproof-2026-12-23.md)), and one that says nothing of its parameters is proven once too, over all that its calls give it, so `weblog` takes 7 s from cold where it took 12 ([callhull](gauntlet/results/callhull-2026-12-23.md));
-the language has six words fewer: a proof is a function that answers `()`, and `inout` is the one mode of a place lent, a number or a table ([words](gauntlet/results/words-2026-12-23.md)); a table put in a `var` and written there is copied at the first write ([valuestore](gauntlet/results/valuestore-2026-12-23.md)); strings are in an order proven on every platform; a compile reads the part of Go's library its program names, so a small program takes 0.26 s where it took 0.42 ([loadpart](gauntlet/results/loadpart-2026-12-22.md)), and a long function's compile no longer grows with the square of its length
-([bigcompile](gauntlet/results/bigcompile-2026-12-22.md)); three wrong answers, a table's rule or a call that read an object after it had changed ([ruleobject](gauntlet/results/ruleobject-2026-12-22.md)); a program with a window opens no console beside it, and `Timer`, `Ticker` and a context can be waited
-for: `every` runs a command again and again without asking the time, `pace` copies lines at a rate ([waits](gauntlet/results/waits-2026-12-22.md)); and two types of a host in one choice, loop or table are held as what both are, so `enc` picks its encoder by name ([hostjoin](gauntlet/results/hostjoin-2026-12-22.md)); a function Go keeps and calls later, so `older` has a flag of its own kind, `-than 2w3d` ([gokept](gauntlet/results/gokept-2026-12-22.md)).
-
-Done in the plan that ended: the slowest of the compiler's tests made shorter, each checking what it checked ([slowtests](gauntlet/results/slowtests-2026-12-22.md)); a table asked for in two forms, refused by saying who asks
-for each ([twoways](gauntlet/results/twoways-2026-12-22.md)); what a definition promises, known where a claim applies it ([defpromise](gauntlet/results/defpromise-2026-12-22.md)); a failure kept in a variable, a pair or a table, which has to be looked at
-([heldfailure](gauntlet/results/heldfailure-2026-12-22.md)); a table's rule that prints, once and in order ([ruleeffect](gauntlet/results/ruleeffect-2026-12-22.md)); and the clipboard on Windows: memory lent until a named call, built: `paste` prints the clipboard's text, and a lock read after it is given up, or never given up, is refused ([lock](gauntlet/results/lock-2026-12-22.md)). Sets
-defined by induction, such as a list held in a table, were researched ([induction-research](docs/induction-research.md)) and are not taken up.
-
-Most of Go's standard library is declared, 161 packages, by eight workers at once, each package with a program compared with the same program in Go: a TLS client and server, a certificate maker, Go's own
-documentation and type checker, a web server, a reader of executables. It found six wrong answers of the compiler, all fixed, four of them one mistake: a fact about an object kept after the object changed
-([stdmerge](gauntlet/results/stdmerge-2026-12-22.md)). What is not declared is mostly a function the host keeps after the call, which the language has no way to give yet.
+The round that ended made large programs compile: a tool of 2,709 lines in 18 to 20 s where it took 31
+([ownkit](gauntlet/results/ownkit-2026-12-23.md)), and `weblog`, a reader of web servers' logs and the largest program here, in 7
+where it did not end ([callhull](gauntlet/results/callhull-2026-12-23.md)). A function Go keeps and calls later is built, so a web
+server counts its visits in a variable its handlers share ([sharedcell](gauntlet/results/sharedcell-2026-12-23.md)); the language has
+six words fewer ([words](gauntlet/results/words-2026-12-23.md)); every refusal says its line
+([refusalline](gauntlet/results/refusalline-2026-12-23.md)); and a loop may go on with a part of its table, nothing copied
+([arms](gauntlet/results/arms-2026-12-23.md)).
 
 ## Try it
 

@@ -554,8 +554,9 @@ func (tg *Target) shapeOf(t *core.Term, mod string) (*shape, error) {
 			return &shape{option: core.TypeName(t.Kids[1])}, nil
 		}
 		// A TARGET'S OWN FORMER applied is a host set, not a variant (ADR 0220 item 4)
-		if _, ok := tg.Formers[head]; ok {
-			return &shape{ty: core.TypeTerm(t)}, nil
+		// its name found as every name is, the module's own first (ADR 0073): bare, it was read for a variant of the module `` (golib-net-2026-12-22)
+		if q, ok := tg.resolveIn(mod, head, func(k string) bool { _, ok := tg.Formers[k]; return ok && (k == head || !PlantFormerByPath) }); ok {
+			return &shape{ty: core.TypeTerm(core.App(core.Name(q), t.Kids[1:]...))}, nil
 		}
 		return tg.variantShape(head, t.Kids[1:], mod)
 	}
@@ -565,6 +566,9 @@ func (tg *Target) shapeOf(t *core.Term, mod string) (*shape, error) {
 	}
 	return &shape{ty: ty}, nil
 }
+
+// PlantFormerByPath finds a set constructor in a result by its whole path alone, as before (TestAModulesOwnConstructorIsBare).
+var PlantFormerByPath bool
 
 // variantShape reads `(A.V T E)`: the variant V of the library module the
 // module's `(use … as A)` names, marked (success s), with one other
@@ -583,6 +587,9 @@ func (tg *Target) variantShape(head string, args []*core.Term, mod string) (*sha
 		if f.Kind == "use" && (f.Alias == alias || (f.Alias == "" && last == alias)) {
 			path = f.Name
 		}
+	}
+	if path == "" && alias == "" {
+		return nil, fmt.Errorf("its result is in %s, which module %s neither declares nor is inside one that does", core.ShowSet(head), mod)
 	}
 	if path == "" {
 		return nil, fmt.Errorf("its result names %s, and module %s has no `use` for %s", core.ShowSet(head), mod, core.ShowName(alias))

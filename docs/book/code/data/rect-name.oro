@@ -1,0 +1,18 @@
+use io
+
+set Shape = 'circle(Int) ∪ 'rect((Int, Int)) ∪ 'point
+
+fn name(s ∈ Shape) (String) {
+    case s {
+        'rect((w, h)) if w == h -> "square"
+        'rect((w, h))           -> "rectangle"
+        'circle(_)              -> "circle"
+        'point                  -> "point"
+    }
+}
+
+export fn main() {
+    io.print_line(name('rect((3, 4))))
+    io.print_line(name('rect((5, 5))))
+    io.print_line(name('circle(1)))
+}

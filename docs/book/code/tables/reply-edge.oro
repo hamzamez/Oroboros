@@ -1,0 +1,13 @@
+set Reply = 'body(Array(0..255)) ∪ 'status(100..599) ∪ 'silence
+
+fn first(r ∈ Reply) (0..599) {
+    case r {
+        'body(b) -> if len(b) > 0 { b[0] } else { 0 }
+        'status(c) -> c
+        'silence -> 0
+    }
+}
+
+export fn answer(page ∈ Array(0..255), found ∈ Bool) (0..599) {
+    first(if found { 'body(page) } else { 'status(404) })
+}

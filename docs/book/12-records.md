@@ -651,6 +651,108 @@ export fn main() {
 7
 ```
 
+### A record in a tag
+
+Chapter 11 gave a rectangle its two sides as a pair, `'rect((Int, Int))`, and left it to the
+reader to remember which side comes first. A tag carries a record as readily as a pair, and
+then the sides have names. A first attempt forgets one:
+
+<!-- file docs/book/code/records/no-half-rect.oro -->
+```oro
+use io
+
+set Rect = record { width ∈ 0..1000, height ∈ 0..1000 }
+set Shape = 'circle(0..1000) ∪ 'rect(Rect) ∪ 'point
+
+fn area(s ∈ Shape) (0..3000000) {
+    case s {
+        'circle(r) -> 3 * r * r
+        'rect(b) -> b.width * b.height
+        'point -> 0
+    }
+}
+
+export fn main() {
+    io.print_int(area('rect(record { width : 3 })))
+    io.print_int(area('circle(2)))
+    io.print_int(area('point))
+}
+```
+
+<!-- gen go docs/book/code/records/no-half-rect.oro -->
+```
+oro: main, line 15: a value of record { height ∈ 0..1000, width ∈ 0..1000 } gives no height (data.md §4.2, X2): a record is total on its labels; a default is `zero(T) with { … }`
+```
+
+It is §12.3's refusal, and being inside a tag changes nothing about it: a `Rect` has both
+labels wherever it is. With both:
+
+<!-- file docs/book/code/records/shapes.oro -->
+```oro
+use io
+
+set Rect = record { width ∈ 0..1000, height ∈ 0..1000 }
+set Shape = 'circle(0..1000) ∪ 'rect(Rect) ∪ 'point
+
+fn area(s ∈ Shape) (0..3000000) {
+    case s {
+        'circle(r) -> 3 * r * r
+        'rect(b) -> b.width * b.height
+        'point -> 0
+    }
+}
+
+export fn main() {
+    io.print_int(area('rect(record { width : 3, height : 4 })))
+    io.print_int(area('circle(2)))
+    io.print_int(area('point))
+}
+```
+
+<!-- run go docs/book/code/records/shapes.oro -->
+```
+12
+12
+0
+```
+
+In the `'rect(b)` arm, `b` is the record, and `b.width` and `b.height` read it. A circle has no
+width to read, by chapter 11's rule: `b` exists in that arm only.
+
+The ranges in `Rect` are claims on each part, and they are owed through the tag as they would
+be without it. A rectangle 4,000 high:
+
+<!-- file docs/book/code/records/no-tall-rect.oro -->
+```oro
+use io
+
+set Rect = record { width ∈ 0..1000, height ∈ 0..1000 }
+set Shape = 'circle(0..1000) ∪ 'rect(Rect) ∪ 'point
+
+fn area(s ∈ Shape) (0..3000000) {
+    case s {
+        'circle(r) -> 3 * r * r
+        'rect(b) -> b.width * b.height
+        'point -> 0
+    }
+}
+
+export fn main() {
+    io.print_int(area('rect(record { width : 3, height : 4000 })))
+    io.print_int(area('circle(2)))
+    io.print_int(area('point))
+}
+```
+
+<!-- gen go docs/book/code/records/no-tall-rect.oro -->
+```
+oro: main, line 15: area's parameter `s'rect`.height is declared in 0..1000, and a call passes 4000
+```
+
+`` `s'rect`.height `` reads from the outside in: `s`, where it is a `'rect`, at its label
+`height`. And because every `Rect` that reaches `area` has sides of at most 1,000, the result's
+claim, `0..3000000`, is proven with no test in the program.
+
 ---
 
 ## 12.9 Where did the record go?
@@ -701,6 +803,61 @@ mirroring a point is.
 
 (Where a record *is* stored, in a table of records or in a map, it is laid out as its parts side
 by side. Chapters 14 and 16 show it.)
+
+A record inside a tag goes the same way. Two functions over §12.8's shapes, one that knows which
+shape it has and one that does not:
+
+<!-- file docs/book/code/records/shapes-edge.oro -->
+```oro
+set Rect = record { width ∈ 0..1000, height ∈ 0..1000 }
+set Shape = 'circle(0..1000) ∪ 'rect(Rect) ∪ 'point
+
+fn area(s ∈ Shape) (0..3000000) {
+    case s {
+        'circle(r) -> 3 * r * r
+        'rect(b) -> b.width * b.height
+        'point -> 0
+    }
+}
+
+export fn taller(w ∈ 0..1000, h ∈ 0..999) (0..3000000) {
+    area('rect(record { width : w, height : h } with { height : h + 1 }))
+}
+
+export fn make(w ∈ 0..1000, h ∈ 0..1000) (Shape) {
+    case { w == 0 && h == 0 -> 'point; w == h -> 'circle(w); else -> 'rect(record { width : w, height : h }) }
+}
+```
+
+<!-- gen go docs/book/code/records/shapes-edge.oro -->
+```go
+func RecordsTaller(v0 int, v1 int) int {
+    return (v0 * (v1 + 1))
+}
+```
+
+`taller` builds a record, replaces a part of it, wraps it in a tag and hands it to `area`,
+which asks which case it has been given and reads two labels. The host receives one
+multiplication. The record, the `with`, the tag and the `case` were all settled while
+compiling, because every one of them was known.
+
+<!-- gen go docs/book/code/records/shapes-edge.oro -->
+```go
+func RecordsMake(v0 int, v1 int) (int, int, int, int) {
+    if ((v0 == 0) && (v1 == 0)) {
+        return 2, 0, 0, 0
+    }
+    if (v0 == v1) {
+        return 0, v0, 0, 0
+    }
+    return 1, 0, v1, v0
+}
+```
+
+`make` cannot know the case until it runs, so it answers as §11.10 said a variant does at the
+edge: the tag, then a slot for the circle's radius, then the record's parts. Look at the last
+line: `v1, v0`, the height before the width, though the program wrote the width first. It is
+the alphabetical order again.
 
 ---
 
@@ -756,7 +913,7 @@ export fn first(c ∈ Bool) (Int) { pick(c).x }
 
 <!-- gen go docs/book/code/records/no-arms.oro -->
 ```
-oro: first, line 1: one arm of a choice gives a record of x and another of y (data.md §4.7)
+oro: first, line 1: one arm of a choice gives record { x ∈ Int } and another record { y ∈ Int }: no set holds both
 ```
 
 Which labels does `pick(c)` have? It depends on `c`, which is known only when the program runs, and
@@ -779,40 +936,6 @@ oro: docs/book/code/records/no-self.oro.txt: line 2: set Node mentions Node itse
 
 Chapter 11 refused a variant that contains itself, for the same reason: a `Node` would be infinitely
 large. A linked list, a tree, a graph: chapter 14 builds each from a table and positions in it.
-
-**A variant cannot carry a record, yet:**
-
-<!-- file docs/book/code/records/no-payload.oro.txt -->
-```oro
-use io
-
-set Rect = record { width ∈ Int, height ∈ Int }
-set Shape = 'circle(Int) ∪ 'rect(Rect) ∪ 'point
-
-fn area(s) {
-    case s {
-        'circle(r) -> 3 * r * r
-        'rect(b) -> b.width * b.height
-        'point -> 0
-    }
-}
-
-export fn main() {
-    io.print_int(area('rect(record { width : 3, height : 4 })))
-    io.print_int(area('circle(2)))
-    io.print_int(area('point))
-}
-```
-
-<!-- gen go docs/book/code/records/no-payload.oro.txt -->
-```
-oro: docs/book/code/records/no-payload.oro.txt: set Shape: 'rect(record { height ∈ Int, width ∈ Int }) carries a record, and a variant's value is its tag and one slot per payload type (ADR 0042): a payload of several parts is not built. Carry one value, as 'rect(Int), and keep the parts where the value can name them
-```
-
-Chapter 11 showed why: at the program's edge a variant is its tag and one slot for each payload
-set, and a record of two parts would need its slots worked out, which nothing does yet. A tuple
-payload, `'rect(Int × Int)`, is refused the same way. Chapter 14 carries a rectangle's number and
-keeps its width and height in tables.
 
 **Labels are names, never values.** There is no `p[l]` with `l` computed: a label decided while
 the program runs would be a dictionary, and chapter 16's maps are that.
@@ -867,15 +990,14 @@ nobody else is looking.
 - **A record goes where a tuple goes**, and at run time it is its parts, in the same positions on
   every host.
 - **`==` on two records is their parts'**, and a record is equal only to a record.
-- **No records whose labels depend on a run-time choice**, no record that contains itself, and
-  no record carried by a variant yet.
+- **A tag carries a record**, `'rect(Rect)`: the arm that names it reads its labels, and its
+  parts' claims are owed through the tag.
+- **No records whose labels depend on a run-time choice**, and no record that contains itself.
 
 ## Not built yet, and the decisions
 
 Not built, each waiting for a program that needs it:
 
-- **A record carried by a variant**, `'rect(record { … })`: a variant's payload is one value
-  today (§12.10).
 - **A zero for a record with a table in it**: only an integer set holding 0, an `Option` and a
   record have a zero, so `zero` of a record with a table part is refused, even where the part's set
   says its length, `set { b ∈ Array(0..9) : len(b) == 81 }`.
@@ -893,7 +1015,8 @@ The decisions behind the chapter, each with what was rejected: a record is built
 ([0049](../decisions/0049-types-are-sets-and-the-logic-never-prints.md),
 [0137](../decisions/0137-an-unread-binders-typing-claim-is-checked.md)); equality part by part
 ([0186](../decisions/0186-equality-is-the-diagonal.md)); a variant's payload
-([0042](../decisions/0042-a-variants-value-is-its-tag-and-its-slots.md)). The specification is
+([0042](../decisions/0042-a-variants-value-is-its-tag-and-its-slots.md)), which may be any set
+([0247](../decisions/0247-a-payloads-set-is-the-variants-parameter.md)). The specification is
 [spec/data.md](../spec/data.md) §4.
 
 ---

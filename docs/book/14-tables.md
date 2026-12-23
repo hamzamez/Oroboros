@@ -1230,6 +1230,143 @@ alphabet, and the commas and spaces fall to the last arm and pass through. A shi
 chapter 1's ROT13, and a shift of 0 is the proof that nothing else was changed. `ascii` asks that
 every byte be below 128 (chapter 10), and `shift`'s result set, `(0..127)`, is what tells it so.
 
+### Bytes in a tag
+
+A web server answers a request with a page, or with a number that says why there is no page,
+404 being the one everybody has met. A page is bytes, so the answer is a variant with a table
+in one of its cases. Chapter 11's tags carried a number or a pair, and a tag carries a table
+the same way. What the table holds is part of the set, and is owed like any claim:
+
+<!-- file docs/book/code/tables/no-reply.oro -->
+```oro
+use io
+
+set Reply = 'body(Array(0..255)) ∪ 'status(100..599) ∪ 'silence
+
+// how many bytes the reply puts on the wire
+fn size(r ∈ Reply) (Nat) {
+    case r {
+        'body(b) -> len(b)
+        'status(_) -> 3
+        'silence -> 0
+    }
+}
+
+fn first(r ∈ Reply) (0..599) {
+    case r {
+        'body(b) -> if len(b) > 0 { b[0] } else { 0 }
+        'status(c) -> c
+        'silence -> 0
+    }
+}
+
+export fn main() {
+    r = 'body(array { 72, 305, 33 })
+    io.print_int(size(r))
+    io.print_int(first(r))
+    io.print_int(first('status(404)))
+}
+```
+
+<!-- gen go docs/book/code/tables/no-reply.oro -->
+```
+oro: main, line 24: size's parameter `r'body` is in Array(0..255), and is given a value outside it
+```
+
+305 is not a byte. With `105` in its place:
+
+<!-- file docs/book/code/tables/reply.oro -->
+```oro
+use io
+
+set Reply = 'body(Array(0..255)) ∪ 'status(100..599) ∪ 'silence
+
+// how many bytes the reply puts on the wire
+fn size(r ∈ Reply) (Nat) {
+    case r {
+        'body(b) -> len(b)
+        'status(_) -> 3
+        'silence -> 0
+    }
+}
+
+fn first(r ∈ Reply) (0..599) {
+    case r {
+        'body(b) -> if len(b) > 0 { b[0] } else { 0 }
+        'status(c) -> c
+        'silence -> 0
+    }
+}
+
+export fn main() {
+    r = 'body(array { 72, 105, 33 })
+    io.print_int(size(r))
+    io.print_int(first(r))
+    io.print_int(first('status(404)))
+}
+```
+
+<!-- run go docs/book/code/tables/reply.oro -->
+```
+3
+72
+404
+```
+
+In the `'body(b)` arm `b` is the table, with everything a table has: `len(b)`, `b[0]` where the
+position is proven, and its elements known to be bytes, which is what proves `first`'s
+`0..599`.
+
+What does carrying a table cost? Give the choice to the run and read the Go:
+
+<!-- file docs/book/code/tables/reply-edge.oro -->
+```oro
+set Reply = 'body(Array(0..255)) ∪ 'status(100..599) ∪ 'silence
+
+fn first(r ∈ Reply) (0..599) {
+    case r {
+        'body(b) -> if len(b) > 0 { b[0] } else { 0 }
+        'status(c) -> c
+        'silence -> 0
+    }
+}
+
+export fn answer(page ∈ Array(0..255), found ∈ Bool) (0..599) {
+    first(if found { 'body(page) } else { 'status(404) })
+}
+```
+
+<!-- gen go docs/book/code/tables/reply-edge.oro -->
+```go
+func TablesAnswer(v0 []byte, v1 bool) int {
+    var v2 []byte
+    var v3 int
+    if v1 {
+        v2, v3 = v0, 0
+    } else {
+        v2, v3 = nil, 404
+    }
+    var v9 int
+    if v1 {
+        var v13 int
+        if (len(v2) > 0) {
+            v13 = int(v2[0])
+        } else {
+            v13 = 0
+        }
+        v9 = v13
+    } else {
+        v9 = v3
+    }
+    return v9
+}
+```
+
+The reply is two local variables, a slice for the body and an integer for the status, and the
+tag is `found` itself. `v2 = v0` names the page; no byte of it is copied, and where there is
+no page the slot holds `nil`. This is §14.8's lesson once more: a table handed on is a name
+for the same bytes.
+
 ## 14.10 Thirty steps to search a billion
 
 To find a name in a phone book you do not start at page one. You open in the middle, see
@@ -1590,9 +1727,9 @@ published until 1962.
 
 ## 14.11 Lists, records and grids, from tables
 
-Chapter 11 left two debts, and chapter 12 a third: a rectangle needs *two* numbers inside one
-variant case, a variant may not contain itself, and neither may a record. All three are paid the
-same way.
+Chapter 11 left a debt and chapter 12 another: a variant may not contain itself, and neither
+may a record. Both are paid the same way, and so is a third thing, a great many records of one
+kind.
 
 First, records and tables together. A table's elements may be records, given by a rule like any
 table's:
@@ -1641,13 +1778,14 @@ where it is read. A table of records written as a list of values,
 `array { record { … }, record { … } }`, works the same way, and where it must be stored it is
 stored as its parts, one table for each.
 
-Then the three debts.
+Then the debts.
 
 > **Where another language would hold a pointer to a thing, hold the thing's position in a
 > table.**
 
-A rectangle with a width and a height: keep all the widths in one table and all the heights
-in another, and let the variant carry which one.
+Chapter 11's rectangle carried its own width and height. A program with many rectangles has
+another choice: keep all the widths in one table and all the heights in another, and let the
+variant carry which one.
 
 <!-- file docs/book/code/tables/shapes.oro -->
 ```oro
@@ -2065,6 +2203,8 @@ the rule that takes no memory until needed is from APL (1962) and its descendant
 - **`t[lo:hi]` is a segment**: positions `lo` up to, not including, `hi`. Nothing is copied.
   A part is a value: a choice may give one, and a loop may go round with one, as two numbers.
 - **Bytes are `Array(0..255)`**, and text a program examines is handled as bytes.
+- **A tag carries a table**, `'body(Array(0..255))`: what the table holds is owed where the
+  value is said to be in the variant, and nothing is copied.
 - **Binary search**: keep a segment and halve it each time, as `lo` and `hi` or as the half
   itself, `again(s[m + 1:])`. Carry the facts the compiler cannot find as a guard, and check
   termination yourself where it says "0 of 1".

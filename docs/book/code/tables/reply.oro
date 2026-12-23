@@ -1,0 +1,27 @@
+use io
+
+set Reply = 'body(Array(0..255)) ∪ 'status(100..599) ∪ 'silence
+
+// how many bytes the reply puts on the wire
+fn size(r ∈ Reply) (Nat) {
+    case r {
+        'body(b) -> len(b)
+        'status(_) -> 3
+        'silence -> 0
+    }
+}
+
+fn first(r ∈ Reply) (0..599) {
+    case r {
+        'body(b) -> if len(b) > 0 { b[0] } else { 0 }
+        'status(c) -> c
+        'silence -> 0
+    }
+}
+
+export fn main() {
+    r = 'body(array { 72, 105, 33 })
+    io.print_int(size(r))
+    io.print_int(first(r))
+    io.print_int(first('status(404)))
+}

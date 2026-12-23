@@ -838,13 +838,14 @@ export fn alone(c) { if c { shout(1) } }
 <!-- oro tutorial docs/book/code/choice/no-alone.oro -->
 ```oro
 alone =
-oro: docs/book/code/choice/no-alone.oro: alone, line 1: one arm of a choice gives the unit () and another a value: 1 = {()} is disjoint from every other set
+oro: docs/book/code/choice/no-alone.oro: alone, line 1: one arm of a choice gives N and another (): no set holds both
 ```
 
-Read the end of the message as arithmetic on sets. The set that holds `()` and nothing else is
-called 1, for its size, and it shares no member with the integers or with any other set, so no
-set can be the answer to "what does `alone` give?". `quiet` says what was meant: `ignore(e)`
-runs `e` and throws its value away on purpose, and now both sides give `()`.
+Read the end of the message as a statement about sets. `N` is what this chapter's target calls
+a number, the set `shout` answers in. `()` belongs to a set of its own, which holds `()` and
+nothing else, and shares no member with the numbers or with any other set. So no set can be
+the answer to "what does `alone` give?". `quiet` says what was meant: `ignore(e)` runs `e` and
+throws its value away on purpose, and now both sides give `()`.
 
 So a one-armed `if` is not a way to produce a number sometimes. Its value is either the branch's
 or `()`, and `()` is not an integer:
@@ -856,7 +857,7 @@ export fn sometimes(c ∈ Bool) (Int) { if c { 1 } }
 
 <!-- gen go docs/book/code/choice/no-one-arm.oro -->
 ```
-oro: sometimes, line 1: one arm of a choice gives the unit () and another an integer literal: 1 = {()} is disjoint from every other set
+oro: sometimes, line 1: one arm of a choice gives Int and another (): no set holds both
 ```
 
 C would return whatever was lying in a register, and Go refuses with *missing return*. The reason

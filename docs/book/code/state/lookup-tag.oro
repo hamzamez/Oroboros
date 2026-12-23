@@ -1,0 +1,15 @@
+use io
+
+set Lookup = 'index(Map(String, Int)) ∪ 'missing
+
+fn entries(l ∈ Lookup) (Int) {
+    case l {
+        'index(m) -> len(m)
+        'missing -> 0
+    }
+}
+
+export fn main() {
+    io.print_int(entries('index(map { "rose" : 2, "word" : 3 })))
+    io.print_int(entries('missing))
+}

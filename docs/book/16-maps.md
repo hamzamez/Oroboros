@@ -150,7 +150,7 @@ export fn main() {
 
 <!-- gen go docs/book/code/state/no-value-kinds.oro -->
 ```
-oro: main, line 4: a map's values are of one sort, and the value of its row 1 is a String and the value of its row 2 an integer (data.md: a table is a function [0, n) → S)
+oro: main, line 4: a map's values are of one sort, and the value of its row 1 is a String and the value of its row 2 an integer (maps.md: a map is a finite function, its keys of one set and its values of one)
 ```
 
 Whoever looks a key up gets `'some(v)` and must know what `v` is without knowing which key
@@ -733,7 +733,7 @@ export fn flags(b ∈ Bool) (Int) {
 
 <!-- gen go docs/book/code/state/no-bool-key.oro -->
 ```
-oro: flags: a map's key is an integer or a string, and this one's is Bool: a lookup needs a dictionary whose equality is the key's on every target, built for the two alone (maps.md §2, ADR 0189)
+oro: flags, line 3: a map's key is an integer or a string, and b is Bool: a lookup needs a dictionary whose equality is the key's on every target, built for the two alone (maps.md §2, ADR 0189)
 ```
 
 ## 16.4 Two numbers that add up
@@ -890,6 +890,37 @@ leave `before` with its two roses and three words. The copy is made where it is 
 written, and it is each host's own: Go's `maps.Clone`, the JVM's `HashMap` copied, a
 JavaScript `Map` made from the old one. On Windows it is the map's table copied, and for a map
 keyed by text each key with it, since a map owns its keys.
+
+Being a value, a map goes where values go, a variant's tag included. An index that was built,
+or the news that there is none:
+
+<!-- file docs/book/code/state/lookup-tag.oro -->
+```oro
+use io
+
+set Lookup = 'index(Map(String, Int)) ∪ 'missing
+
+fn entries(l ∈ Lookup) (Int) {
+    case l {
+        'index(m) -> len(m)
+        'missing -> 0
+    }
+}
+
+export fn main() {
+    io.print_int(entries('index(map { "rose" : 2, "word" : 3 })))
+    io.print_int(entries('missing))
+}
+```
+
+<!-- run go docs/book/code/state/lookup-tag.oro -->
+```
+2
+0
+```
+
+The set says both kinds, `Map(String, Int)`, as a header does, and in the `'index(m)` arm `m`
+is that map.
 
 ## 16.6 What is not here
 

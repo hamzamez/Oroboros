@@ -558,7 +558,7 @@ length, a name that means one thing), the reason is written down there, and so i
 the argument against it.
 
 **What is not built.** Concurrency, text you can take apart, a table that grows, a variant that
-carries a record. Each is specified or researched and waiting for a program that needs it, and
+contains itself. Each is specified or researched and waiting for a program that needs it, and
 each chapter ends with its own list. This book's own [README](README.md) lists, by number, every place where writing a
 chapter found the compiler doing something other than what the specification says. It is a
 long list. A language whose book is checked against its compiler has one.

@@ -1544,7 +1544,7 @@ export fn name(n ∈ 0..9) (String) { n }
 
 <!-- gen go docs/book/code/claims/no-number.oro -->
 ```
-oro: claims_name: its header declares result String, and the body yields 0..9
+oro: name: its answer: n is Int, but String is required here
 ```
 
 <!-- file docs/book/code/claims/no-table.oro -->
@@ -1557,7 +1557,7 @@ export fn bump(t ∈ Array(Int)) (Int) { t + 1 }
 oro: bump, line 1: in argument 1 of `+`: t is a table, but Int is required here
 ```
 
-"`n` is 0..9, but String is required": a number is not a member of the set of strings. That
+"`n` is Int, but String is required here": a number is not a member of the set of strings. That
 is the same *kind* of statement as "5 is not a member of 0..3", only coarser, and settled by
 a cheaper check that needs no arithmetic. A classical type system is the part of this
 chapter that stops at the coarse sets. This language keeps going.

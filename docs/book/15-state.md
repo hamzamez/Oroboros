@@ -593,10 +593,10 @@ export fn label(n ∈ 0..3) (String) {
 
 <!-- gen go docs/book/code/state/no-zeros.oro -->
 ```
-oro: label, line 2: this table is made of 0, a number, and its elements are in String: make it of a value of that set
+oro: label, line 3: this table is made of 0, a number, and what is stored in it here is String: make it of a value of that set
 ```
 
-Ask what `label(0)` would answer. The store went to position 0, so position 1 still holds
+Line 3 is the store. Ask what `label(0)` would answer if it were allowed. The store went to position 0, so position 1 still holds
 what the buffer was made of, the number 0, and the header promises a text. There is no text
 to give. Languages that fill fresh memory with "the zero of the type" answer the empty text
 here, and the program runs on with a value nobody wrote. This compiler answered that too,
@@ -651,8 +651,12 @@ export fn total(n ∈ 0..3) (Int) {
 
 <!-- gen go docs/book/code/state/no-store-kind.oro -->
 ```
-oro: total, line 4: the value stored is String, and every element of this table is in Int
+oro: total, line 4: this table is made of 0, a number, and what is stored in it here is String: make it of a value of that set
 ```
+
+The words are the same as before, and the line is the second store's. The compiler cannot know
+which of the two you meant, a table of numbers with one wrong store or a table of texts made
+of the wrong thing, so it names both ends and leaves the choice to you.
 
 ### A buffer filled from what is known
 

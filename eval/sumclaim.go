@@ -116,13 +116,7 @@ func (e *ev) payloads(w tup, vr variant, def, param string) Val {
 			for _, c := range vr.of[j] {
 				if tag.IsInt64() && tag.Int64() == c.tag {
 					at := param + "'" + c.name // said as the old compiler said it: `o'some`
-					out[j+1] = e.in(w.vs[j+1], ty, def, at)
-					if core.ArrayElem(ty) != "" && e.prog.saysOf(ty) {
-						switch tv := e.read(out[j+1]).(type) {
-						case tab, rule, graph, seg:
-							e.tableIn(tv, ty, def, at)
-						}
-					}
+					out[j+1] = e.intoSet(w.vs[j+1], ty, def, at)
 				}
 			}
 			continue

@@ -178,7 +178,6 @@ export fn main() {
 // A FUNCTION GIVEN TO A GOROUTINE HOLDS WHAT IS SHARED (ADR 0267): a buffer, a pool, an atomic.Value and a count read outside a step are refused, and what a program does
 // instead is accepted.
 func TestAGoroutineHoldsWhatIsShared(t *testing.T) {
-	t.Parallel()
 	const head = `use go
 use go/fmt
 use go/bytes

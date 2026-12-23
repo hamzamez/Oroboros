@@ -223,3 +223,5 @@ call is its host's: it was owed at the entry under `-checked` alone, since findi
   owed and asked of no one*: the set was the program's, the write the host's, and the host is given the cell alone.
 - **a race accepted: a Buffer in a `sync.Map`, written by two goroutines** ([golib2](../gauntlet/results/golib2-2026-12-23.md)): the map is `Shared` on Go's word, and what it holds was
   not asked. *Who owns a storage*: what a shared object hands out is held by all who hold it.
+- **`305` from a definition answering `0..255`** ([recordpart](../gauntlet/results/recordpart-2026-12-23.md)): a record's part said to be `Array(0..255)` was never asked for its set, nor a pair's.
+  *A claim assumed and not owed*: membership in a set was two functions, one for a value and one for its parts.

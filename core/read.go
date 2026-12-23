@@ -742,13 +742,23 @@ func loopOrLet(names []string, body *Term, inits []*Term) *Term {
 // (TestAProductIsAMapsValue).
 var PlantCaseBinderUnbound bool
 
+// PlantArmLinesLost renames an arm's binder in a body that then says no line, as before: what is refused in an arm was at the function's (TestARefusalInAnArmSaysItsLine).
+var PlantArmLinesLost bool
+
 func renameFree(t *Term, binds map[string]string) *Term {
 	if t == nil || len(binds) == 0 {
 		return t
 	}
 	if t.Kind == KName {
+		renamed := func(n string) *Term {
+			r := Name(n)
+			if !PlantArmLinesLost {
+				r.Line = t.Line
+			}
+			return r
+		}
 		if v, ok := binds[t.Name]; ok {
-			return Name(v)
+			return renamed(v)
 		}
 		// A PROJECTION OF A RENAMED BINDER is renamed with it: `r.x` is
 		// (#get "x" r), the binder deciding (ADR 0128 item 3), and a case
@@ -756,7 +766,7 @@ func renameFree(t *Term, binds map[string]string) *Term {
 		// name, so r.x was read as a module's and refused as an import.
 		if i := strings.Index(t.Name, "."); i > 0 && !PlantCaseBinderUnbound {
 			if v, ok := binds[t.Name[:i]]; ok {
-				return Name(v + t.Name[i:])
+				return renamed(v + t.Name[i:])
 			}
 		}
 		return t
@@ -767,6 +777,9 @@ func renameFree(t *Term, binds map[string]string) *Term {
 	out := &Term{Kind: t.Kind, Name: t.Name, Int: t.Int, Dec: t.Dec, Str: t.Str,
 		Params: t.Params, Index: t.Index, Depth: t.Depth,
 		Kids: make([]*Term, len(t.Kids))}
+	if !PlantArmLinesLost {
+		out.Line = t.Line
+	}
 	for i, k := range t.Kids {
 		out.Kids[i] = renameFree(k, binds)
 	}

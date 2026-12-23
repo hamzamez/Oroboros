@@ -69,7 +69,7 @@ func (e *ev) header(f clo, as []Val) []Val {
 			}
 		}
 		e.owesPurity(f.def, i, p, as[i])
-		out[i] = e.in(as[i], p.Type, f.def, p.Name)
+		out[i] = e.intoSet(as[i], p.Type, f.def, p.Name)
 		// AN ARROW'S DOMAIN IS OWED WHERE IT IS APPLIED (id_T ∘ f ∘ id_S): a λ given at `g ∈ fn(x ∈ 0..9) (Int)` carries the
 		// domain, and `g(500)` in the body owes 500 ∈ 0..9. Applied bare, the λ took 500 (TestAnArrowsDomainIsOwedWhereItIsApplied).
 		// PlantArrowDomainUnread.
@@ -100,18 +100,38 @@ func (e *ev) header(f clo, as []Val) []Val {
 				}
 			}
 		}
-		if e.logic == nil && !e.cur.closed && e.prog.saysOf(p.Type) {
-			switch w := e.read(as[i]).(type) {
-			case tab, rule, graph, seg, mapv, mapLit:
-				e.tableIn(w, p.Type, f.def, p.Name)
-			}
-		}
 	}
 	if sig.Written != nil && e.logic == nil {
 		e.holds(e.over(f.def+"#where", sig.Written, names(sig)), out, f.def, false)
 	}
 	return out
 }
+
+// intoSet is v as a value of a set at def's parameter, a table's set of its elements owed with it. IT IS THE SAME AT EVERY PART: v ∈ S₁ × S₂ is each part
+// in its own, a record's and a pair's as a tag's. A table was asked where it was the parameter itself, and a record's part ∈ Array(0..255) given 305 was
+// not, so a definition answering 0..255 answered 305 (recordpart-2026-12-23). PlantPartUnowed.
+func (e *ev) intoSet(v Val, ty, def, param string) Val {
+	out := e.in(v, ty, def, param)
+	if def == "" || e.logic != nil || e.cur.closed || !e.prog.saysOf(ty) {
+		return out
+	}
+	switch w := e.read(v).(type) {
+	case tab, rule, graph, seg, mapv, mapLit:
+		e.tableIn(w, ty, def, param)
+	}
+	return out
+}
+
+// partInto is intoSet at a part of a value.
+func (e *ev) partInto(v Val, ty, def, param string) Val {
+	if PlantPartUnowed {
+		return e.in(v, ty, def, param)
+	}
+	return e.intoSet(v, ty, def, param)
+}
+
+// PlantPartUnowed asks nothing of a table that is a part of a record or a pair, as before (TestARecordsTableIsInItsSet).
+var PlantPartUnowed bool
 
 // tableIn owes a table's set of its elements (ADR 0170): the logic's, and where a rule's element is none of the logic's, of the table
 // the rule makes.
@@ -132,7 +152,34 @@ func (e *ev) tableIn(w Val, ty, def, param string) {
 	if strings.HasPrefix(param, "argument ") {
 		said = fmt.Sprintf("%s of %s is in %s", param, core.ShowName(def), core.ShowSet(ty))
 	}
-	e.requireSaying(p, args, def, e.what(p, args)+" at "+core.ShowName(param), said+", which is not proven here", said+", and is given a value outside it")
+	say, false_ := said+", which is not proven here", said+", and is given a value outside it"
+	if def == core.ClaimDef {
+		said = "the claim " + claimName(param) + " ∈ " + core.ShowSet(ty)
+		say, false_ = said+" is not proven: "+e.what(p, args)+" does not follow", said+" is false"
+	}
+	if at := e.entryOutside(w, ty); at != "" { // which one, where it is written (the book's finding 353)
+		false_ += ": " + at
+	}
+	e.requireSaying(p, args, def, e.what(p, args)+" at "+core.ShowName(param), say, false_)
+}
+
+// entryOutside names the first entry of a written table that is a number outside its set, "" where none is seen to be.
+func (e *ev) entryOutside(w Val, ty string) string {
+	g, ok := w.(graph)
+	el := core.ArrayElem(ty)
+	if !ok || el == "" {
+		return ""
+	}
+	lo, hi, isRange := core.RangeEnds(e.prog.denotes(el))
+	for i, y := range g.vs {
+		if n, isInt := intOf(e.read(y)); isRange && isInt && (lo != nil && n.Cmp(lo) < 0 || hi != nil && n.Cmp(hi) > 0) {
+			return fmt.Sprintf("entry %d is %s", i+1, n)
+		}
+		if at := e.entryOutside(e.read(y), el); at != "" {
+			return fmt.Sprintf("in entry %d, %s", i+1, at)
+		}
+	}
+	return ""
 }
 
 // PlantElementClaimUnowed owes nothing of a table's elements at a call, as the old compiler had it before the book's finding 135
@@ -313,7 +360,7 @@ func (e *ev) in(v Val, ty, def, param string) Val {
 		if cs := core.ProdTypes(ty); len(cs) == len(w.vs) && cs != nil {
 			vs := make([]Val, len(cs))
 			for i := range cs {
-				vs[i] = e.in(w.vs[i], cs[i], def, fmt.Sprintf("%s.%d", param, i+1)) // a component, `x.1`
+				vs[i] = e.partInto(w.vs[i], cs[i], def, fmt.Sprintf("%s.%d", param, i+1)) // a component, `x.1`
 			}
 			return w.with(vs)
 		}
@@ -334,7 +381,7 @@ func (e *ev) in(v Val, ty, def, param string) Val {
 			for i, l := range ls {
 				for j, n := range w.labels {
 					if n == l {
-						vs[j] = e.in(vs[j], ts[i], def, param+"."+l)
+						vs[j] = e.partInto(vs[j], ts[i], def, param+"."+l)
 					}
 				}
 			}

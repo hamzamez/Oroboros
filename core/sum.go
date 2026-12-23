@@ -228,7 +228,7 @@ func caseForm(t *Term, look ctorLookup) (*Term, error) {
 	for j := range on.sum.Slots() {
 		params = append(params, slotName(j, k))
 	}
-	return &Term{Kind: KApp, Kids: []*Term{scrut, Fn(params, body)}}, nil
+	return &Term{Kind: KApp, Line: t.Line, Kids: []*Term{scrut, Fn(params, body)}}, nil
 }
 
 // PlantCaseBinderCaptures gives every case the generation-0 spellings, the

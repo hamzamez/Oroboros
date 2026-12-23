@@ -230,6 +230,14 @@ func splitTop(s string) []string {
 // (t i): a message that knows it is one says so.
 func ShowIndex(table, at *Term) string { return showAt(table, pPost) + "[" + ShowTerm(at) + "]" }
 
+// showArm is a term as an arm's body. A store is a statement and no expression, so it is in a block: `else -> x := 1` does not read back.
+func showArm(t *Term) string {
+	if t.Kind == KApp && len(t.Kids) == 3 && t.Kids[0].Kind == KName && t.Kids[0].Name == "set" {
+		return "{ " + ShowTerm(t) + " }"
+	}
+	return ShowTerm(t)
+}
+
 // ShowTerm is a core term as J writes it.
 func ShowTerm(t *Term) string { return showAt(stripFnCalls(t), pLowest) }
 
@@ -494,7 +502,7 @@ func showApp(t *Term, min int) string {
 		case n == "case" && len(args) >= 3 && len(args)%2 == 1:
 			var arms []string
 			for i := 1; i+1 < len(args); i += 2 {
-				arms = append(arms, showPat(args[i])+" -> "+ShowTerm(args[i+1]))
+				arms = append(arms, showPat(args[i])+" -> "+showArm(args[i+1]))
 			}
 			return "case " + showAt(args[0], pCmp+1) + " { " + strings.Join(arms, "; ") + " }"
 		case n == "try" && len(args) == 3:
@@ -528,9 +536,9 @@ func showIf(c, a, b *Term, min int) string {
 	if guards, bodies, last := ifChain(c, a, b); len(guards) > 1 {
 		arms := make([]string, len(guards))
 		for i := range guards {
-			arms[i] = ShowTerm(guards[i]) + " -> " + ShowTerm(bodies[i])
+			arms[i] = ShowTerm(guards[i]) + " -> " + showArm(bodies[i])
 		}
-		return paren("case { "+strings.Join(arms, "; ")+"; else -> "+ShowTerm(last)+" }", pLowest+1, min)
+		return paren("case { "+strings.Join(arms, "; ")+"; else -> "+showArm(last)+" }", pLowest+1, min)
 	}
 	return paren("if "+ShowTerm(c)+" { "+showBody(a)+" } else { "+showBody(b)+" }", pLowest+1, min)
 }
@@ -564,14 +572,14 @@ func showLoop(body *Term, inits []*Term) string {
 			// D BUILT (if (not c) b a) AS (if c a b) (mkIf), so an arm whose
 			// guard was negated is the else branch, and the chain goes on in
 			// the then branch: `!c -> b`.
-			arms = append(arms, "!"+showAt(c, pPrefix)+" -> "+ShowTerm(b))
+			arms = append(arms, "!"+showAt(c, pPrefix)+" -> "+showArm(b))
 			t = a
 			continue
 		}
-		arms = append(arms, ShowTerm(c)+" -> "+ShowTerm(a))
+		arms = append(arms, ShowTerm(c)+" -> "+showArm(a))
 		t = b
 	}
-	arms = append(arms, "else -> "+ShowTerm(t))
+	arms = append(arms, "else -> "+showArm(t))
 	return "loop " + strings.Join(binds, ", ") + " { " + strings.Join(arms, "; ") + " }"
 }
 

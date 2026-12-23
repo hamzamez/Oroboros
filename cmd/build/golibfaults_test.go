@@ -35,14 +35,12 @@ const hxHead = "provides go hx {\n    use go\n    "
 
 // A PATTERN'S `_` IS ITS OWN: under a `loop _` it was taken for the loop's variable, `'some(#0.0)`, and refused as no pattern. PlantUnderscoreBinds.
 func TestAPatternsUnderscoreIsItsOwn(t *testing.T) {
-	planted.Beside(t)
 	askedHost(t, hxHead+"pub fn one() (Int) { host expr \"1\" }\n}\n",
 		"use io\nexport fn main() { x = 'some(3); n = loop _ = 0 { else -> case x { 'some(_) -> 7; 'none -> 2 } }; io.print_int(n) }\n", "7", &core.PlantUnderscoreBinds)
 }
 
 // A FUNCTION'S OWN SETS ARE INSTANCED WITH ITS HOST'S: `on(T)(f ∈ fn() (T))` at Int was given a Go function of no result, which Go refused. PlantClaimUninstanced.
 func TestAFunctionsSetsAreInstanced(t *testing.T) {
-	planted.Beside(t)
 	askedHost(t, hxHead+"pub fn on(T ⊆ Any) { fn(f ∈ fn() (T) calls 0..1) (T) { host expr \"func(f func() ${T}) ${T} { return f() }(${f})\" } }\n}\n",
 		"use hx\nuse io\nexport fn main() { io.print_int(hx.on(Int)(fn() { 3 })) }\n", "3", &emit.PlantClaimUninstanced)
 }
@@ -50,7 +48,6 @@ func TestAFunctionsSetsAreInstanced(t *testing.T) {
 // A VALUE OF A SET A CONSTRUCTOR MAKES enters the host's empty interface, as one of any type does: fmt.Println of a unique.Handle stopped at the verifier (W5).
 // PlantConstructedUnboxed. And an Option of such a set is a result, where the loader dereferenced nothing.
 func TestAConstructedSetEntersABox(t *testing.T) {
-	planted.Beside(t)
 	const frag = hxHead + "pub set X(T) = host \"[]${T}\"\n    pub fn mk(T ⊆ Any) { fn(v ∈ T) (Option(X(T))) { host expr \"[]${T}{${v}}, true\" comma_ok } }\n}\n"
 	askedHost(t, frag, "use go\nuse go/fmt\nuse hx\nexport fn main() { case hx.mk(Int)(3) { 'some(x) -> fmt.Println(x); 'none -> () } }\n", "[3]", &emit.PlantConstructedUnboxed)
 }

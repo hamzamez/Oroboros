@@ -1,7 +1,7 @@
 # 0267 — A function whose calls may overlap holds only what is shared
 
 Date: 2026-12-22
-Status: Accepted (hamza, 2026-12-22: "yes I agree to all"), on [kept-research](../kept-research.md) §8, whose items B and C were first two new words. Built on Go ([sharedcell](../../gauntlet/results/sharedcell-2026-12-23.md)), but for item 6. Answers the questions of [0081](0081-concurrency-is-typed-processes.md) its first program needs; widens
+Status: Accepted (hamza, 2026-12-22: "yes I agree to all"), on [kept-research](../kept-research.md) §8, whose items B and C were first two new words. Built on Go ([sharedcell](../../gauntlet/results/sharedcell-2026-12-23.md), item 6 [orderreport](../../gauntlet/results/orderreport-2026-12-23.md)). Answers the questions of [0081](0081-concurrency-is-typed-processes.md) its first program needs; widens
 [0192](0192-a-visitors-calls-are-its-answer.md) item 2.
 
 ## Context

@@ -11,6 +11,7 @@ import (
 	"github.com/hamzamez/oroboros/core"
 	"github.com/hamzamez/oroboros/emit"
 	"github.com/hamzamez/oroboros/eval"
+	"github.com/hamzamez/oroboros/ir"
 )
 
 // everyTarget is what `-target=all` asks of: the platforms the language is for.
@@ -93,12 +94,16 @@ func proven(targetDir, src, target, path string, verbose bool) error {
 		return err
 	}
 	total, held, loops, halts := 0, 0, 0, 0
+	var order []string
 	for _, u := range us {
 		leg := u.Leg
 		total += leg.Ops
 		held += leg.Proven
 		loops += leg.Loops
 		halts += leg.Halts
+		if o := ir.OrderOf(tg, u.Func); o != nil {
+			order = append(order, o.Text()...)
+		}
 		if verbose {
 			fmt.Printf("  %-24s %3d/%-3d ops  %d/%d loops\n", u.Local, leg.Proven, leg.Ops, leg.Halts, leg.Loops)
 			for _, m := range leg.Unproven {
@@ -112,6 +117,9 @@ func proven(targetDir, src, target, path string, verbose bool) error {
 	}
 	fmt.Printf("%-24s %3d/%-3d ops (%5.1f%%)  loops %d/%d terminate\n",
 		filepath.Base(src), held, total, pct, halts, loops)
+	for _, l := range order {
+		fmt.Println(l)
+	}
 	return nil
 }
 

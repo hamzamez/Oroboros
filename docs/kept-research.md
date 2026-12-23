@@ -129,7 +129,7 @@ Each a step with its program and planted faults.
 1. **`kept` on Go** (§3), with `flag.Func`: a program's own flag, a span with weeks and days. **Built.**
 2. **Calls that may overlap, and `Shared`**, with a handler that has no state: it reads its request and answers. **Built** ([sharedcell](../gauntlet/results/sharedcell-2026-12-23.md)).
 3. **The shared cell**: the server with its counter, tested by many clients at once, the count at the end their number. **Built** (the same).
-4. **`oro check` reports determinacy.**
+4. **`oro check` reports determinacy.** **Built** ([orderreport](../gauntlet/results/orderreport-2026-12-23.md)).
 5. Then ADR 0081's processes with a mailbox, whose program is the supervised pipeline (concurrency-research §6, M2).
 
 **What would prove this wrong**: a server whose step must wait, on a file or another cell, to be right; then a lock is held while it waits, and the process needs its own thread. A cache filled on a miss is such a program, and should be written before step 5.

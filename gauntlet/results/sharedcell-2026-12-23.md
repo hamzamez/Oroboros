@@ -1,6 +1,6 @@
 # A function whose calls may overlap, and the cell they share
 
-2026-12-23. [ADR 0267](../../docs/decisions/0267-a-function-whose-calls-may-overlap-holds-only-what-is-shared.md) built on Go, items 1 to 5; item 6, `oro check`'s report, is left. Program:
+2026-12-23. [ADR 0267](../../docs/decisions/0267-a-function-whose-calls-may-overlap-holds-only-what-is-shared.md) built on Go, items 1 to 5; item 6 is [orderreport](orderreport-2026-12-23.md)'s. Program:
 [examples/net/hits.oro](../../examples/net/hits.oro), a server that counts its visits.
 
 ```oro
@@ -52,7 +52,6 @@ Go's race detector, which the plan named, needs a C compiler Go accepts, and thi
 
 ## Not built
 
-- `oro check` saying where the order of the calls can change what a program prints (item 6), and with it the footprint's places (ADR 0269).
 - A table, a map or a host's object in a shared place; a step that asks an object. A cache filled on a miss needs them.
 - `http.Client`, `Transport` and `Server` in `Shared`: Go says the first two are safe, and a program writes their fields, which is not.
 - An object reached through another it was put in is not followed: `Longest` of a Regexp taken back out of a `sync.Map` is not refused.

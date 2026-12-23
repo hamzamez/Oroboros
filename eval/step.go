@@ -4,6 +4,7 @@ import (
 	"strings"
 
 	"github.com/hamzamez/oroboros/core"
+	"github.com/hamzamez/oroboros/ir"
 )
 
 // A PLACE THAT CALLS WHICH MAY OVERLAP TOUCH IS A PROCESS THAT ANSWERS (ADR 0267). A host that keeps a function and does not promise its calls one after another may
@@ -36,10 +37,21 @@ func (e *ev) step(f clo, as []Val) (Val, bool) {
 			core.ShowName(f.def), e.placeName[took[0]], e.placeName[e.locks[0].l])
 	}
 	before := e.locks
+	said := e.said_(f.def, as)
+	for i, a := range as {
+		if p, ok := a.(place); ok && len(p.path) == 0 && e.placeName[p.l] != "" {
+			said.Kids[1+i] = core.Name(e.placeName[p.l])
+		}
+	}
 	for _, l := range took { // by their places, the order they are bound in: two steps that take two places take them alike (Dijkstra 1968)
 		s := e.store[l].(slot)
 		e.locks = append(e.locks, taken{l, s})
 		e.lock(s, "lock")
+		if n := len(e.cur.Stmts); n > 0 && !e.cur.closed { // whose step it is, for the report of the calls' order (ir/overlap.go)
+			src := core.App(core.Name(ir.StepName), core.Name(e.placeName[l]), said)
+			src.Line = int32(e.line)
+			e.cur.Stmts[n-1].Src = src
+		}
 		e.touch(l)
 		e.store[l] = e.load(s)
 	}

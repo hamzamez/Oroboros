@@ -101,7 +101,7 @@ func (r *reifier) refs(vs []V) []*core.Term {
 // effect says whether a statement does something whether or not it is read, or what is written of it says when it is.
 func (r *reifier) effect(s *Stmt) bool {
 	e := r.fx.Stmt(s)
-	return e.Seen() || e.Asks || e.Stores || e.Claims || e.Assumes
+	return e.Fixed() || e.Asks() || e.Stores || e.Claims || e.Assumes
 }
 
 // region is a region's value as a term: its bindings, then what its exit gives.

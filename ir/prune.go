@@ -177,7 +177,7 @@ func (p *pruner) effect(s *Stmt) bool {
 // stays is the condition put to an effect (effect.go): it is seen, or it is of the logic, whose claims are asked and whose assumptions are taken. While a loop's
 // verdict is still to be counted, a loop stays.
 func (p *pruner) stays(e Effect) bool {
-	return e.Seen() || e.Asks || e.Claims || e.Assumes && !p.noAssume || e.Loops && !p.decided
+	return e.Seen() || e.Asks() || e.Claims || e.Assumes && !p.noAssume || e.Loops && !p.decided
 }
 
 // actsAtEach is whether making a table does something at each index: it is then made though nothing reads it, as a loop that does something is

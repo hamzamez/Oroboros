@@ -18,8 +18,8 @@ const (
 // Effect is one.
 type Effect struct {
 	Calls   string // the first host's call that is not pure: it reads and writes the world and what it is given, and may not come back
-	Cells   bool   // a cell written, or lent to be
-	Asks    bool   // a cell read
+	Reads   Places // φ (places.go): what of the memory and the world is read
+	Writes  Places // and written, or lent to be
 	Stores  bool   // a table or a map written, which the IR threads as a new version
 	Makes   bool   // a table or a map made to be filled
 	Partial bool   // a division, which has a value only where its obligation holds: done early it may stop the machine
@@ -40,7 +40,8 @@ func (e Effect) Or(f Effect) Effect {
 	if e.Calls == "" {
 		e.Calls = f.Calls
 	}
-	e.Cells, e.Asks, e.Stores, e.Makes = e.Cells || f.Cells, e.Asks || f.Asks, e.Stores || f.Stores, e.Makes || f.Makes
+	e.Reads, e.Writes = e.Reads.Or(f.Reads), e.Writes.Or(f.Writes)
+	e.Stores, e.Makes = e.Stores || f.Stores, e.Makes || f.Makes
 	e.Loops, e.Claims, e.Assumes, e.Out = e.Loops || f.Loops, e.Claims || f.Claims, e.Assumes || f.Assumes, e.Out|f.Out
 	e.Partial, e.Written = e.Partial || f.Partial, e.Written || f.Written
 	return e
@@ -48,13 +49,20 @@ func (e Effect) Or(f Effect) Effect {
 
 // Seen is whether anyone but the reader of its results can tell that it was done: it wrote the world or a cell, or did not come back. A table written is a new version of
 // it, a result. What is not seen and not read may be left out (effects-research §3; with Endless, Benton, Kennedy, Beringer and Hofmann 2007 §8).
-func (e Effect) Seen() bool { return e.Calls != "" || e.Cells || e.Out != 0 }
+func (e Effect) Seen() bool { return len(e.Writes) > 0 || e.Out != 0 }
+
+// Fixed is whether it is done where it stands, seen or not: a slot's load writes nothing, so unread it goes, and read it is of what the slot holds there.
+func (e Effect) Fixed() bool { return e.Calls != "" || e.Seen() }
+
+// Asks is whether a cell is read.
+func (e Effect) Asks() bool { return e.Reads.has(inCell) }
 
 // Effects are those of a function's statements and regions, each found once.
 type Effects struct {
 	tg  *emit.Target
 	fns map[V]*Region // the λs, whose effect is their call's
 	of  map[*Region]Effect
+	tys []string // the values' sets, nil where only a part of a function was given and its objects are not asked of
 }
 
 // EffectsOf reads body, a function's or a part of one that holds the λs it gives to calls.
@@ -68,6 +76,40 @@ func EffectsOf(tg *emit.Target, body *Region) *Effects {
 		}
 	})
 	return x
+}
+
+func (x *Effects) cell(v V) Place { return Place{kind: inCell, v: v} }
+
+// touches is what a host's call reads and writes: declared pure, what it is given is read and nothing is written; else it reads and writes what it is given and the world, but for what it says it leaves, `ensure x' == x`. A slot's load and store are
+// of their leaf alone. PlantStoreIsALoad.
+func (x *Effects) touches(s *Stmt, q emit.Prim, known bool) (reads, writes Places) {
+	if n, k, op, ok := slotLeafOf(s.Name); ok {
+		at := Places{{kind: inSlot, slot: n, leaf: k}}
+		switch {
+		case op == "get" || op == "set" && PlantStoreIsALoad:
+			return at, nil
+		case op == "set":
+			return nil, at
+		}
+		lock := Places{{kind: inSlot, slot: n, leaf: -1}} // what orders the steps, a place of its own
+		return lock, lock
+	}
+	var rs, ws []Place
+	pure := known && q.Pure
+	for i, a := range s.Args {
+		if x.tys == nil || int(a) >= len(x.tys) || a < 0 || !x.tg.Object(x.tys[a]) {
+			continue
+		}
+		p := Place{kind: inObject, v: a}
+		rs = append(rs, p)
+		if !pure && !(i < len(q.Names) && q.Unwritten[q.Names[i]]) {
+			ws = append(ws, p)
+		}
+	}
+	if !pure {
+		rs, ws = append(rs, World), append(ws, World)
+	}
+	return placesOf(rs...), placesOf(ws...)
 }
 
 // Region is the effect of running r.
@@ -104,18 +146,24 @@ func (x *Effects) Stmt(s *Stmt) Effect {
 	case OCall:
 		q, ok := x.tg.Prims.Get(s.Name)
 		if !ok || !q.Pure || PlantStatementIsAnEffect && q.Kind == "stmt" {
-			e.Calls, e.Out = s.Name, e.Out|Abandons|Endless
+			e.Calls = s.Name
+			if _, _, _, slot := slotLeafOf(s.Name); !slot || PlantLoadIsSeen { // a load and a store always come back
+				e.Out |= Abandons | Endless
+			}
 		}
+		e.Reads, e.Writes = x.touches(s, q, ok)
 		e.Written = ok && q.Kind == "stmt"
 		for _, a := range s.Args {
 			if b := x.fns[a]; b != nil && !PlantLatentEffectUnread {
 				e = e.Or(x.Region(b))
 			}
 		}
-	case OCellSet, OCellRef, OCellFresh:
-		e.Cells = true
+	case OCellSet:
+		e.Writes = Places{x.cell(s.Args[0])}
+	case OCellRef, OCellFresh:
+		e.Writes = Places{x.cell(s.Res[0])}
 	case OCellGet:
-		e.Asks = true
+		e.Reads = Places{x.cell(s.Args[0])}
 	case OSet, OInsert:
 		e.Stores = true
 	case ONew, ONewMap, OTabulate:
@@ -141,3 +189,8 @@ func (x *Effects) Stmt(s *Stmt) Effect {
 // PlantLatentEffectUnread takes a call given a λ for doing no more than the host does (TestALatentEffectKeepsTheCall, TestACallOfWhatNeverEndsStays).
 // PlantEndlessUnread takes every loop to end (TestACallOfWhatNeverEndsStays).
 var PlantLatentEffectUnread, PlantEndlessUnread bool
+
+// PlantStoreIsALoad takes a slot's store for a load: calls that write one place are apart (TestTheOrderOfOverlappingCallsIsSaid).
+//
+// PlantLoadIsSeen takes a slot's load for a call that may not come back, which stays unread (the same).
+var PlantStoreIsALoad, PlantLoadIsSeen bool

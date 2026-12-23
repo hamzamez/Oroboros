@@ -1,7 +1,7 @@
 # 0269 — An effect is a footprint and the ways a call may not come back, computed once
 
 Date: 2026-12-22
-Status: Accepted (hamza, 2026-12-22: "yes I agree to all three"), on [effects-research](../effects-research.md). **Built in its first half** ([effect](../../gauntlet/results/effect-2026-12-23.md)): the ways a call may not come back, found once of the IR, and the trees' effect held to be no less by a test of every program; left, the footprint's places. Extends [0010](0010-effects-as-structural-rules.md)'s one bit and [0261](0261-a-call-is-one-triple-and-the-frame-is-its-consequence.md)'s triple, the world an argument every call has.
+Status: Accepted (hamza, 2026-12-22: "yes I agree to all three"), on [effects-research](../effects-research.md). **Built** ([effect](../../gauntlet/results/effect-2026-12-23.md)): the ways a call may not come back, found once of the IR, and the trees' effect held to be no less by a test of every program; the footprint's places, and item 5's report ([orderreport](../../gauntlet/results/orderreport-2026-12-23.md)). Extends [0010](0010-effects-as-structural-rules.md)'s one bit and [0261](0261-a-call-is-one-triple-and-the-frame-is-its-consequence.md)'s triple, the world an argument every call has.
 
 ## Context
 

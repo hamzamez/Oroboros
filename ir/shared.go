@@ -100,8 +100,9 @@ func heldAlone(tg *emit.Target, f *Func, kept map[V]bool) error {
 				}
 			}
 			for _, sub := range s.Sub {
+				n := len(shared)
 				walk(sub)
-				if s.Op == OLoop {
+				if s.Op == OLoop && len(shared) > n { // and a round after one that gave it
 					walk(sub)
 				}
 			}

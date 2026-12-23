@@ -200,6 +200,7 @@ lives as long as anything holds it; refused at the load elsewhere.
 - **Two calls may run at once**, or one beside `main`. The function holds from outside it only what is in `Shared`: a number, a text, a table, a product of them, and a host's type where `axiom T ⊆ Shared`. An operation that needs such an object alone says `where self ↦ _ ensure self' ↦ _`, and is refused once the function has it.
 - **A place it touches is touched by steps**, calls of a definition it is lent to, `hit(n)`, each under the place's lock, in `main` too. A read or a write outside one is refused. A step ends, waits for nothing (its host calls are pure, and it holds no step), stores the place in its set, and one that ends in `abandon` stores nothing and gives the lock back.
   Several places lent to one definition are taken in the order they are bound. Built on Go.
+- **`oro check` says where the order of such calls can matter**: each place two of them, or one and `main`, touch and one writes, with the steps and their lines; or that they share nothing that one of them writes. The host's calls whose doings outside the program are not declared are listed as not followed ([ADR 0269](../decisions/0269-an-effect-is-a-footprint-and-the-ways-a-call-may-not-come-back.md) item 5).
 - **A definition that gives its λ to a kept parameter keeps it too**, the least fixpoint over the program's definitions.
 
 **`fr ∈ T inout kept`, a struct the host keeps the address of** (LLVM; [keptstruct](../../gauntlet/results/keptstruct-2026-11-30.md)):

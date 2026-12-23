@@ -2,6 +2,7 @@ package eval
 
 import (
 	"fmt"
+	"math"
 	"math/big"
 	"slices"
 	"strings"
@@ -134,10 +135,9 @@ func (e *ev) placesCall(f Val, name string, as []Val, lent []int, results int, c
 			refs = append(refs, ref{i, a, r})
 			args[i] = r
 		case out:
-			if ty == "" {
-				ty = a.ty
-			}
+			declared := ty
 			ty = strings.TrimPrefix(e.tg.UnfoldType("", "cell "+a.ty), "cell ")
+			e.wholeCell(name, ty, declared)
 			r := e.one(ir.Stmt{Op: ir.OCellFresh, Type: ty})
 			e.b.Declare(r.v, "cell "+ty)
 			outSets[r.v] = ty
@@ -153,6 +153,7 @@ func (e *ev) placesCall(f Val, name string, as []Val, lent []int, results int, c
 					vs = append(vs, r.v)
 				case out:
 					ty := strings.TrimPrefix(e.tg.UnfoldType("", "cell "+c.ty), "cell ")
+					e.wholeCell(name, ty, "")
 					r := e.one(ir.Stmt{Op: ir.OCellFresh, Type: ty})
 					e.b.Declare(r.v, "cell "+ty)
 					outSets[r.v] = ty
@@ -214,6 +215,9 @@ func (e *ev) placesCall(f Val, name string, as []Val, lent []int, results int, c
 		// the IR's verifier alone refused it, in its own words
 		got := e.one(ir.Stmt{Op: ir.OCellGet, Args: []ir.V{o.v}})
 		if ty := outSets[o.v]; ty != "" && !PlantOutsSetUnknown {
+			if !strings.HasPrefix(ty, "int") && !PlantOutsTableUntyped {
+				e.b.Declare(got.v, ty) // the host's own type, as an answer's is: a byte of a []byte is read as a byte, and go.Ints goes where a box is asked
+			}
 			val = append(val, e.known(got.v, ty))
 			continue
 		}
@@ -1738,6 +1742,57 @@ var PlantAbsentUnequal bool
 
 // PlantPlaceLentTwice lends one place to one call twice (apart).
 var PlantPlaceLentTwice bool
+
+// wholeCell refuses `out S` where S is less than the cell can hold: the host is given the cell and never S, so it writes any value of
+// the cell's type, 85 where S is 0..5, and what is read there was believed of S (outwhole-2026-12-23). A type is read by its
+// integers: one stands for the target's word, or the unsigned one, and a table's element for the narrow type its table is of. A
+// parameter whose set the declaration states is the host's word, and S holds that set.
+func (e *ev) wholeCell(name, ty, declared string) {
+	if PlantOutsSetBelieved {
+		return
+	}
+	fs := strings.Fields(ty)
+	if declared != "" && ty == declared {
+		return
+	}
+	for i := 0; i+2 < len(fs); i++ {
+		if strings.TrimLeft(fs[i], "(") != "int" {
+			continue
+		}
+		end := strings.TrimRight(fs[i+2], ")")
+		lo, hi, ok := core.IntRangeBig("int " + fs[i+1] + " " + end)
+		if !ok {
+			continue
+		}
+		wlo, whi := big.NewInt(e.tg.Word.Lo), big.NewInt(e.tg.Word.Hi)
+		if u := new(big.Int).SetUint64(math.MaxUint64); e.tg.Word.Unsigned && lo.Sign() == 0 && hi.Cmp(u) == 0 {
+			continue
+		}
+		if i > 0 && fs[i-1] == "array" {
+			if r, ok := e.tg.ElemRepr("int " + fs[i+1] + " " + end); ok {
+				wlo, whi = big.NewInt(r.Lo), big.NewInt(r.Hi)
+			}
+		}
+		if dlo, dhi, ok := core.IntRangeBig(declared); ok {
+			wlo, whi = dlo, dhi
+		}
+		if lo.Cmp(wlo) > 0 || hi.Cmp(whi) < 0 {
+			all := "Int"
+			if wlo.Int64() != e.tg.Word.Lo || whi.Int64() != e.tg.Word.Hi {
+				all = wlo.String() + ".." + whi.String()
+			}
+			e.refuse("`out` names integers of %s..%s, and %s is given a cell and not the set: it writes there any of %s. Say %s, and ask of the value "+
+				"what is needed of it, `if`", lo, hi, core.ShowName(name), all, all)
+		}
+	}
+}
+
+// PlantOutsSetBelieved believes what a host wrote is of the set the program named, as before (TestAnOutCellIsOfAWholeType).
+var PlantOutsSetBelieved bool
+
+// PlantOutsTableUntyped reads what is out of a cell at the type its uses give it, as before: Go refused an element of a []byte as an int
+// (TestAnOutCellIsOfAWholeType).
+var PlantOutsTableUntyped bool
 
 // PlantOutsSetUnknown knows of a value a host wrote in an out cell nothing of its set, as before (TestAnOutCellOfAFormersSet).
 var PlantOutsSetUnknown bool

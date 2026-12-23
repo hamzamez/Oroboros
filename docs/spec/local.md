@@ -208,6 +208,10 @@ export fn main() {
 }
 ```
 
+**T is the whole of what the cell holds.** A host is given the cell and not the set, so what it wrote is known to be of the cell's type and no less: `out Int` is Go's
+`int`, `out Array(0..255)` its `[]byte`, and `out 0..5` is refused, since 85 may be written there
+([outwhole](../../gauntlet/results/outwhole-2026-12-23.md)). What the program needs of the value it asks, with an `if`.
+
 ## 7. Edge cases, and what each says
 
 Each answer is the compiler's, asked 2026-12-12.

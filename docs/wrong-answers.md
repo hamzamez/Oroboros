@@ -219,3 +219,5 @@ call is its host's: it was owed at the entry under `-checked` alone, since findi
   ([underwrite](../gauntlet/results/underwrite-2026-12-23.md)): the first, reached by `slices.SortFunc` as shipped, proved an index by what the table held before the sort
   and stopped the program; the others printed what the call had left. *Who owns a storage*: a call owns what it writes for as long as it runs, and that was asked of the
   statements before and after it, never of what runs inside it, nor of a value's second name.
+- **`out 0..5` believed of what a host wrote there** ([outwhole](../gauntlet/results/outwhole-2026-12-23.md)): json.Unmarshal of 85 into it, and 85 was a digit. *A claim,
+  owed and asked of no one*: the set was the program's, the write the host's, and the host is given the cell alone.

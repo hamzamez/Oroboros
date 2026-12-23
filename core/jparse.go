@@ -3670,7 +3670,10 @@ func (p *parser) outTables(f Expr, args []Expr) (Expr, bool, error) {
 			continue
 		}
 		base, ok := sep.Args[1].(*Apply)
-		if v, isVar := base.Fn.(*Var); !ok || !isVar || v.Name != "array" {
+		if !ok {
+			continue // a refined set of no table, `out set { x ∈ Int : … }`: eval's to refuse (whole)
+		}
+		if v, isVar := base.Fn.(*Var); !isVar || v.Name != "array" {
 			continue
 		}
 		x := sep.Args[0].(*Var).Name

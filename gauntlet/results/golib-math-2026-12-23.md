@@ -98,7 +98,7 @@ Two claims in others' files that Go does not support, seen while reading, with n
 ## Paid and bought
 
 - **Bought**: 164 names, five programs, one compiler bug that a shipped declaration reaches and one that none does.
-- **Emitted text**: the programs under `examples/` and `gauntlet/stdlib/acceptance/` that name math/big, math/rand, hash or image/color were emitted for Go with the declarations of e00573a9 and with these. The 25 that emit, this work's
-  own not among them, are byte for byte the same. The rest of the corpus was not compared.
+- **Emitted text**: the programs under `examples/` and `gauntlet/stdlib/acceptance/` that name math/big, math/rand, hash or image/color were emitted for Go with the declarations of e00573a9 and with these. The 25 that emit with both, `about`
+  among them as it calls only older names, are byte for byte the same. The rest of the corpus was not compared.
 - **Compile time and run time**: not measured.
 - **Not done**: a complex table; `Float` against the speed of a program by hand; a program for `hash.XOF`.

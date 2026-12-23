@@ -41,7 +41,7 @@ var wholePackages = []wholePackage{
 		"Slice": readsLent, "SliceStable": readsLent, "SliceIsSorted": readsLent,
 	}},
 	{"encoding/json", "encoding/json.oro", "", map[string]string{
-		"Number.UnmarshalJSONFrom": "writes the number it is a method of; UnmarshalDecode answers one", "Options": "jsontext's, declared there",
+		"Options":    "jsontext's, declared there",
 		"RawMessage": isJsontexts, "RawMessage.MarshalJSON": isJsontexts, "RawMessage.UnmarshalJSON": isJsontexts,
 	}},
 	{"encoding/json/jsontext", "encoding/json/jsontext.oro", "", map[string]string{
@@ -49,8 +49,7 @@ var wholePackages = []wholePackage{
 		"Value.Format": writesItself, "Value.Compact": writesItself, "Value.Indent": writesItself, "Value.Canonicalize": writesItself, "Value.UnmarshalJSON": writesItself,
 	}},
 	{"encoding/json/v2", "encoding/json/v2.oro", "", map[string]string{
-		"MarshalFunc": keepsAFunction, "MarshalToFunc": keepsAFunction, "UnmarshalFunc": keepsAFunction, "UnmarshalFromFunc": keepsAFunction, "Marshalers": keepsAFunction, "Unmarshalers": keepsAFunction,
-		"JoinMarshalers": keepsAFunction, "JoinUnmarshalers": keepsAFunction, "WithMarshalers": keepsAFunction, "WithUnmarshalers": keepsAFunction,
+		"MarshalFunc": "a function given to a host that answers (bytes, error), where one answers one value", "UnmarshalFunc": "at any it may decline no place, and at a type it cannot be declared",
 		"GetOption": "its setter is read by its address, one of the package's own functions", "Options": "jsontext's, declared there",
 		"Marshaler": "the same type as encoding/json's, declared there", "Unmarshaler": "the same type as encoding/json's, declared there",
 	}},
@@ -227,6 +226,10 @@ func init() {
 			"go/encoding/json/v2.UnmarshalRead":             overAny,
 			"go/encoding/json/v2.UnmarshalDecode":           overAny,
 			"go/encoding/json/v2.JoinOptions":               variadic,
+			"go/encoding/json/v2.MarshalToFunc":             generic,
+			"go/encoding/json/v2.UnmarshalFromFunc":         generic,
+			"go/encoding/json/v2.JoinMarshalers":            variadic,
+			"go/encoding/json/v2.JoinUnmarshalers":          variadic,
 			"go/encoding/json/v2/SemanticError.ByteOffset":  field,
 			"go/encoding/json/v2/SemanticError.JSONPointer": field,
 			"go/encoding/json/v2/SemanticError.JSONKind":    field,

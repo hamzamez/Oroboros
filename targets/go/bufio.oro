@@ -64,8 +64,8 @@
 // a constructor's result has identity.
 //
 // WHAT IS NOT DECLARED, and what stops it:
-//   - a SplitFunc of the program's own: a function the host keeps and calls at
-//     every later Scan, which waits on P4, a function kept. The four the package gives are
+//   - a SplitFunc of the program's own: a function that answers three values, (advance, token, err),
+//     where a function given to a host answers one ("a claim has one result"). The four the package gives are
 //     declared, constants of SplitFunc (golibseq-2026-11-29).
 //   - Scanner.Buffer on a buffer of the program's: the Scanner keeps it and writes it at every later Scan, memory lent past the call. BufferOf is Buffer on one the
 //     host makes, which is what moves the bound.

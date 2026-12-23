@@ -40,6 +40,7 @@ func TestGobIsGos(t *testing.T) {
 	said(gob.NewEncoder(io.Discard).Encode(timed))
 	fmt.Fprintln(&o, b.Len(), hex.EncodeToString(b.Bytes()))
 	r := gob.NewDecoder(&b)
+	var discard any
 	var n, y, k int
 	var x float64
 	var z []byte
@@ -49,7 +50,7 @@ func TestGobIsGos(t *testing.T) {
 	e := r.Decode(&n)
 	fmt.Fprintln(&o, n)
 	said(e)
-	said(r.Decode(nil))
+	said(r.Decode(discard))
 	e = r.Decode(&x)
 	fmt.Fprintln(&o, x)
 	said(e)
@@ -71,7 +72,7 @@ func TestGobIsGos(t *testing.T) {
 	e = r.Decode(&k)
 	fmt.Fprintln(&o, k)
 	said(e)
-	said(r.Decode(nil))
+	said(r.Decode(discard))
 	g, err := time.UnixMilli(5).GobEncode()
 	if err != nil {
 		t.Fatal(err)

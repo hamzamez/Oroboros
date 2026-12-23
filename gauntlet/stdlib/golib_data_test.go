@@ -1,5 +1,12 @@
 package stdlib
 
+import (
+	"path/filepath"
+	"testing"
+
+	"github.com/hamzamez/oroboros/emit"
+)
+
 // The rows of what golib-data-2026-12-23 declares: the encodings, and what was left of the archives and of the packages every program meets.
 
 const (
@@ -63,4 +70,24 @@ func init() {
 		wholePackage{"encoding/asn1", "encoding/asn1.oro", "", map[string]string{"RawContent": "the first field of a Go struct, and no program has one"}},
 		wholePackage{"encoding/gob", "encoding/gob.oro", "", map[string]string{
 			"Encoder.EncodeValue": "over reflect.Value, no set of the language's", "Decoder.DecodeValue": "over reflect.Value, no set of the language's", "CommonType": "not intended for direct use by clients, and its Id of a type the package does not give"}})
+}
+
+// AN ALIAS OF AN INSTANCE A PACKAGE KEEPS IS THAT INSTANCE AND NO OTHER: json/v2's Marshalers and Unmarshalers are two instances of one type.
+func TestAKeptInstanceIsItsAlias(t *testing.T) {
+	names := internalNames()
+	if names["json.Marshalers"] != "typedArshalers[jsontext.Encoder]" || names["json.Unmarshalers"] != "typedArshalers[jsontext.Decoder]" {
+		t.Fatalf("the manifest's aliases are read as %v", names)
+	}
+	handTg, err := emit.LoadTarget(filepath.Join(root, "targets", "go"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	same := func(s string) string { return s }
+	host := emit.Prim{Form: "json.WithMarshalers(%s)", Args: []string{goToHandIn("json", "*typedArshalers[jsontext.Encoder]")}, Result: "jsonopts.Options"}
+	for ty, right := range map[string]bool{"*json.Marshalers": true, "*json.Unmarshalers": false, "json.Marshalers": false, "*json.Options": false} {
+		hand := emit.Prim{Form: "json.WithMarshalers(%s)", Args: []string{ty}, Result: "json.Options"}
+		if err := agreeOne(handTg.Word, "WithMarshalers", hand, host, same, same, nil); (err == nil) != right {
+			t.Errorf("%s: %v", ty, err)
+		}
+	}
 }

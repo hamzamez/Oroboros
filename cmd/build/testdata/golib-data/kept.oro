@@ -1,0 +1,141 @@
+// the functions a program gives json/v2 and archive/zip, a number's cell, errors.As, and encoding/binary's values of a fixed size: golib_kept_data_test.go compares what it prints with
+// Go's. ARCHIVE is one of two entries, method 12's and one of a method of nobody's, 99
+use go
+use go/encoding
+use go/encoding/BinaryUnmarshaler
+use go/encoding/binary
+use go/encoding/hex
+use go/encoding/json
+use go/encoding/json/Number
+use go/encoding/json/v2 as json2
+use go/encoding/json/jsontext
+use go/encoding/json/jsontext/Encoder
+use go/encoding/json/jsontext/Decoder
+use go/encoding/json/jsontext/Token
+use go/errors
+use go/fmt
+use go/fmt/Stringer
+use go/net/url
+use go/net/url/URL
+use go/strconv
+use go/strconv/NumError
+use go/strings
+use go/time
+use go/archive/zip
+use go/archive/zip/Reader as Zip
+use go/archive/zip/File as Entry
+use go/compress/bzip2
+use go/io
+use go/io/ReadCloser as Content
+use go/bytes
+use go/os as gos
+use result
+
+fn said(r) { case r { result.'ok(b) -> { fmt.Println(go.string_of_bytes(b)); () }; result.'err(e) -> { fmt.Println(e); () } } }
+fn ended(r) { case r { result.'ok(_) -> { fmt.Println("ok"); () }; result.'err(e) -> { fmt.Println(e); () } } }
+fn decoded(r) { case r { result.'ok(k) -> { fmt.Println(k); () }; result.'err(e) -> { fmt.Println(e); () } } }
+fn sent(n, r) { case r { result.'ok(_) -> { fmt.Println(n); () }; result.'err(e) -> { fmt.Println(n, e); () } } }
+
+export fn main() {
+    // every value that writes itself, by what it writes; and a place that says no
+    texts = json2.MarshalToFunc(fn(enc, v) {
+        case go.as(go.Value, fmt.Stringer)(v) {
+            'none -> 'some(errors.ErrUnsupported())
+            'some(s) -> case Encoder.WriteToken(enc, jsontext.String(Stringer.String(s))) { result.'ok(_) -> 'none; result.'err(e) -> 'some(e) }
+        }
+    })
+    never = json2.MarshalToFunc(fn(enc, v) { 'some(errors.New("not here")) })
+    case url.Parse("http://a.example/b?c=d") {
+        result.'err(e) -> { fmt.Println(e); () }
+        result.'ok(home) -> {
+            f = go.make_fields()
+            go.set_field(f, "home", home)
+            go.set_field(f, "wait", time.Second())
+            go.set_field(f, "n", 5)
+            said(json2.Marshal(f, json2.Deterministic(true), json.FormatDurationAsNano(true)))
+            said(json2.Marshal(f, json2.Deterministic(true), json2.WithMarshalers(texts)))
+            said(json2.Marshal(f, json2.WithMarshalers(json2.JoinMarshalers(texts, never))))
+        }
+    }
+    said(json2.Marshal(5, json2.WithMarshalers(json2.JoinMarshalers())))
+    // a place that is written by a method of it: from a token, and from the value's bytes
+    byToken = json2.UnmarshalFromFunc(fn(dec, v) {
+        case go.as(go.Value, encoding.BinaryUnmarshaler)(v) {
+            'none -> 'some(errors.ErrUnsupported())
+            'some(u) -> case Decoder.ReadToken(dec) {
+                result.'err(e) -> 'some(e)
+                result.'ok(t) -> case BinaryUnmarshaler.UnmarshalBinary(u, go.bytes_of_string(Token.String(t))) { result.'ok(_) -> 'none; result.'err(e) -> 'some(e) }
+            }
+        }
+    })
+    (u1, r1) = json2.Unmarshal(go.bytes_of_string("\"http://b.example/x\""), out url.URL, json2.WithUnmarshalers(byToken))
+    ended(r1)
+    fmt.Println(URL.Host(u1), URL.Path(u1))
+    (u2, r2) = json2.Unmarshal(go.bytes_of_string("\"http://b.example/x\""), out url.URL, json2.WithUnmarshalers(json2.JoinUnmarshalers(byToken, byToken)))
+    ended(r2)
+    fmt.Println(u2)
+    (n3, r3) = json2.Unmarshal(go.bytes_of_string("7"), out Int, json2.WithUnmarshalers(byToken))
+    ended(r3)
+    fmt.Println(n3)
+
+    // a cell that a method writes
+    d = jsontext.NewDecoder(strings.NewReader("12.50 true"))
+    var x := json.NumberOf("1")
+    ended(Number.UnmarshalJSONFrom(x, d))
+    fmt.Println(x)
+    ended(Number.UnmarshalJSONFrom(x, d))
+
+    // an error of a type, in a cell
+    (n, bad) = strconv.Atoi("x1")
+    case bad { result.'ok(_) -> (); result.'err(e) -> {
+        (it, found) = errors.As(e, out strconv.NumError)
+        fmt.Println(found, NumError.Num(it), n)
+        (no, other) = errors.As(e, out url.Error)
+        ignore(no)
+        fmt.Println(other)
+    } }
+
+    // a value of a fixed size, in a table
+    var b := array { 7 }
+    ended(binary.Append(b, binary.BigEndian(), go.as_uint16(258)))
+    ended(binary.Append(b, binary.LittleEndian(), go.as_int32(-2)))
+    fmt.Println(hex.EncodeToString(b))
+    (k, w) = binary.Encode(b, binary.LittleEndian(), go.as_uint16(258))
+    sent(k, w)
+    fmt.Println(hex.EncodeToString(b))
+    (l, q) = binary.Encode(b, binary.LittleEndian(), 5)
+    sent(l, q)
+    (h, z) = binary.Decode(array { 1, 2, 3 }, binary.BigEndian(), out go.Uint16)
+    fmt.Println(h)
+    decoded(z)
+    (i, y) = binary.Decode(array { 1, 2, 3 }, binary.BigEndian(), out go.Uint64)
+    fmt.Println(i)
+    decoded(y)
+    ended(binary.Append(b, binary.BigEndian(), 5))
+    fmt.Println(len(b))
+
+    // the process's reader of a method, and an archive's own over it
+    zip.RegisterDecompressor(12, zip.DecompressorOf(fn(r) { io.NopCloser(bzip2.NewReader(r)) }))
+    av = gos.Args()
+    if len(av) > 1 { case gos.ReadFile(av[1]) { result.'err(e) -> { fmt.Println(e); () }; result.'ok(file) -> {
+        case zip.NewReader(bytes.NewReader(file), len(file)) { result.'err(e) -> { fmt.Println(e); () }; result.'ok(z) -> {
+            each(z)
+            Zip.RegisterDecompressor(z, 12, zip.DecompressorOf(fn(r) { io.NopCloser(io.LimitReader(r, 3)) }))
+            Zip.RegisterDecompressor(z, 99, zip.DecompressorOf(fn(r) { io.NopCloser(strings.NewReader("mine")) }))
+            each(z)
+        } }
+    } } } else { () }
+}
+
+fn each(z) {
+    es = alloc(Zip.File(z))
+    loop i = 0 { i >= len(es) -> (); else -> {
+        case Entry.Open(es[i]) { result.'err(e) -> { fmt.Println(e); () }; result.'ok(c) -> {
+            (b, r) = io.ReadAll(c)
+            fmt.Println(hex.EncodeToString(b))
+            ended(r)
+            ended(Content.Close(c))
+        } }
+        again(i + 1)
+    } }
+}

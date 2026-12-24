@@ -350,8 +350,8 @@ module browser {
     pub fn as(T ⊆ browser.Value) {
         fn(x ∈ browser.Value) (Option(T)) pure { host expr "((x) => x instanceof ${T} ? x : null)(${x})" }
     }
-    // BYTES asks whether a value is a table of bytes, as ImageData.data is where its pixels are bytes.
-    pub fn bytes(x ∈ browser.Value) (Option(Array(0..255))) { host expr "((x) => x instanceof Uint8Array || x instanceof Uint8ClampedArray ? x : null)(${x})" }
+    // BYTES asks whether a value is bytes, and is them as a table: a Uint8Array, ImageData's pixels, or an ArrayBuffer, which a hash, a response's body and a socket's message are.
+    pub fn bytes(x ∈ browser.Value) (Option(Array(0..255))) { host expr "((x) => x instanceof Uint8Array || x instanceof Uint8ClampedArray ? x : x instanceof ArrayBuffer ? new Uint8Array(x) : null)(${x})" }
     pub set Promise(T) = host "Promise<${T}>"
     pub set Record = host "object"
     pub set ArrayBuffer = host "ArrayBuffer"
@@ -359,10 +359,10 @@ module browser {
     pub set DataView = host "DataView"
     module Promise {
         pub fn then(T ⊆ browser.Value) {
-            fn(self ∈ browser.Promise(T), onFulfilled ∈ fn(value ∈ T) ()) () { host stmt "${self}.then(${onFulfilled})" }
+            fn(self ∈ browser.Promise(T), onFulfilled ∈ fn(value ∈ T) () ordered) () { host stmt "${self}.then(${onFulfilled})" }
         }
         pub fn then2(T ⊆ browser.Value) {
-            fn(self ∈ browser.Promise(T), onFulfilled ∈ fn(value ∈ T) (), onRejected ∈ fn(reason ∈ browser.Value) ()) () { host stmt "${self}.then(${onFulfilled}, ${onRejected})" }
+            fn(self ∈ browser.Promise(T), onFulfilled ∈ fn(value ∈ T) () ordered, onRejected ∈ fn(reason ∈ browser.Value) () ordered) () { host stmt "${self}.then(${onFulfilled}, ${onRejected})" }
         }
     }
 `

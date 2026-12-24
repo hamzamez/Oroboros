@@ -83,7 +83,7 @@ func (tg *Target) zeroOf(ty string) (*core.Term, error) {
 	if _, _, ok := core.RangeEnds(ty); ok {
 		return nil, fmt.Errorf("beside an error the host is given 0, which is not in %s", core.ShowSet(ty))
 	}
-	if !tg.IsSet(ty) && !PlantZeroOfNoSet { // a family's own T, no set yet: the zero is a family too, given T where the family is
+	if !strings.ContainsAny(ty, " .(") && !tg.IsSet(ty) && !PlantZeroOfNoSet { // a family's own T, a bare name and no set yet (`array go/io/fs.DirEntry` is none): the zero is a family too, given T where the family is
 		if _, have := tg.Prims.Get(zeroOfT); !have {
 			tg.SetPrim(zeroOfT, Prim{Name: zeroOfT, Static: []StaticParam{{Name: "T", SubsetOf: "any"}}, Result: "T", Kind: "expr", Form: "*new(%t1)", Pure: true})
 			tg.Names = append(tg.Names, zeroOfT)

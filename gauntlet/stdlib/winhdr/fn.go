@@ -337,7 +337,7 @@ func (d *decl) draft() string {
 		outs = append(outs, res+" ∈ "+set)
 	case cPtr:
 		if d.text("") { // a text the host made or keeps
-			outs, niche = append(outs, res+" ∈ Option("+d.m.ref(d.mod, "winnt", "HostText")+")"), " niche NULL"
+			outs, niche = append(outs, res+" ∈ Option("+d.m.ref(d.mod, "winnt", d.hostText(res, rc))+")"), " niche NULL"
 			break
 		}
 		if narrow, _ := d.m.charOf(rc.To); narrow && d.buffer {
@@ -471,6 +471,14 @@ func (d *decl) draft() string {
 		for _, i := range d.tabOpt {
 			text += d.without("_null_"+strings.TrimSuffix(d.names[i], "_"), i)
 		}
+		if len(d.tabOpt) == 3 { // and each two: FindMimeFromData is asked of bytes alone, without a URL and without a type proposed
+			for k := 2; k > 0; k-- {
+				for l := k - 1; l >= 0; l-- {
+					i, j := d.tabOpt[l], d.tabOpt[k]
+					text += d.without("_null_"+strings.TrimSuffix(d.names[i], "_")+"_"+strings.TrimSuffix(d.names[j], "_"), i, j)
+				}
+			}
+		}
 		if len(d.tabOpt) > 1 {
 			text += d.without("_null_tables", d.tabOpt...)
 		}
@@ -497,6 +505,17 @@ func (d *decl) check86() {
 // text says a person read that the function answers a C string of the host's: its result, or parameter p's cell.
 func (d *decl) text(p string) bool {
 	return slices.Contains(d.m.claimsOf(d.mod+"."+d.row.Name, "text"), p)
+}
+
+// hostText is the set of a text the host made or keeps, p's: HostText where it is of bytes, HostWide where of UTF-16's units.
+func (d *decl) hostText(n string, p class) string {
+	if _, wide := d.m.charOf(p.To); wide {
+		return "HostWide"
+	}
+	if q := d.m.classOf(p.To); q.K != cInt || q.Size.S != 1 {
+		out("a claim says %s is a text, and it is none", n)
+	}
+	return "HostText"
 }
 
 // pointee is the set of what a pointer points at, one of it.
@@ -696,10 +715,7 @@ func (d *decl) parameter(i int) {
 			return
 		}
 		if p.K == cPtr && d.text(d.fn.Params[i].Name) { // a text the host made or keeps
-			if q := m.classOf(p.To); q.K != cInt || q.Size.S != 1 {
-				out("a claim says %s is a text, and it is none", n)
-			}
-			p = class{K: cHandle, Mod: "winnt", Name: "HostText"}
+			p = class{K: cHandle, Mod: "winnt", Name: d.hostText(n, p)}
 		}
 		if p.K == cHandle {
 			a := d.answer(n)

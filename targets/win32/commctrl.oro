@@ -129,7 +129,6 @@ module windows/commctrl {
     pub fn InitializeFlatSB(a1 ∈ windef.HWND) (r ∈ minwindef.BOOL) { host expr call InitializeFlatSB stdcall lib "comctl32" }
     pub fn UninitializeFlatSB(a1 ∈ windef.HWND) (r ∈ winnt.HRESULT) { host expr call UninitializeFlatSB stdcall lib "comctl32" }
     pub fn DefSubclassProc(hWnd ∈ windef.HWND, uMsg ∈ minwindef.UINT, wParam ∈ minwindef.WPARAM, lParam ∈ minwindef.LPARAM) (r ∈ minwindef.LRESULT) { host expr call DefSubclassProc stdcall lib "comctl32" }
-    pub fn DrawShadowText(hdc ∈ windef.HDC, pszText ∈ Array(0..255), cch ∈ minwindef.UINT, prc ∈ windef.RECT, dwFlags ∈ minwindef.DWORD, crText ∈ windef.COLORREF, crShadow ∈ windef.COLORREF, ixOffset ∈ minwindef.INT, iyOffset ∈ minwindef.INT) (r ∈ minwindef.INT) where 2 * cch <= len(pszText) ensure pszText' == pszText { host expr call DrawShadowText(hdc, pszText, cch, &prc, dwFlags, crText, crShadow, ixOffset, iyOffset) stdcall lib "comctl32" }
     pub ICC_LISTVIEW_CLASSES = 1
     pub ICC_TREEVIEW_CLASSES = 2
     pub ICC_BAR_CLASSES = 4
@@ -2236,4 +2235,5 @@ module windows/commctrl {
 // left out, an address answered through a pointer: HIMAGELIST_QueryInterface
 // left out, it is given a function, and SAL does not say until when the host calls it: RemoveWindowSubclass, SetWindowSubclass
 // left out, its DLL exports it by a number alone: GetWindowSubclass, LoadIconMetric, LoadIconWithScaleDown, TaskDialog
+// left out, no DLL of this Windows exports it where the SDK says: DrawShadowText
 // left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): CreateStatusWindowW, DrawStatusTextW, ImageList_LoadImageW

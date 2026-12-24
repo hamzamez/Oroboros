@@ -9,6 +9,7 @@ module windows/winnt {
     // A C STRING THE HOST MADE OR KEEPS, which a program reads by winbase.HostTextLength and HostTextCopy alone: the functions that answer one are those whose page a person read (the claim `text`).
     // Its memory is given back by a function its page names, and none is declared: what is answered through an address cannot be owned (ADR 0191), and a block freed twice corrupts the heap.
     pub set HostText = host "HOSTTEXT__*"
+    pub set HostWide = host "HOSTWIDE__*"   // and one of UTF-16, read by winbase.HostWideLength and HostWideCopy
     pub set LPSTR = host "CHAR*"            // typedef CHAR *LPSTR, at a result: an address no call here takes
     pub set SHORT = -2^15..2^15-1           // typedef short SHORT
     pub set LONG = -2^31..2^31-1            // typedef long LONG

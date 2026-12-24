@@ -21,6 +21,17 @@ shlobj_core.SHValidateUNC	within	pszFile	its page: the UNC path is changed to th
 clfsw32.GetLogContainerName	is	pwstrContainerName _Out_writes_(cLenContainerName)	its page: a buffer to receive the path, of cLenContainerName characters
 processthreadsapi.CreateProcessA	within	lpCommandLine	its page: what it may write into the string is a terminating null, "to separate the file name from the arguments"
 processthreadsapi.CreateProcessAsUserA	within	lpCommandLine	its page: what it may write into the string is a terminating null, "to separate the file name from the arguments"
-processthreadsapi.CreateProcessAsUserW	within	lpCommandLine	its page: what it may write into the string is a terminating null, "to separate the file name from the arguments"
 winbase.CreateProcessWithLogonW	within	lpCommandLine	its page: what it may write into the string is a terminating null, "to separate the file name from the arguments"
 winbase.CreateProcessWithTokenW	within	lpCommandLine	its page: what it may write into the string is a terminating null, "to separate the file name from the arguments"
+combaseapi.StringFromCLSID	text	lplpsz	its page: a string of printable characters, freed by CoTaskMemFree
+combaseapi.StringFromIID	text	lplpsz	its page: a string of printable characters, freed by CoTaskMemFree
+combaseapi.ProgIDFromCLSID	text	lplpszProgID	its page: the ProgID string, freed by CoTaskMemFree
+shlobj_core.SHGetKnownFolderPath	text	ppszPath	its page: "a pointer to a null-terminated Unicode string that specifies the path of the known folder"
+pathcch.PathAllocCanonicalize	text	ppszPathOut	its page: the canonicalized path string, on the heap, freed by LocalFree
+pathcch.PathAllocCombine	text	ppszPathOut	its page: the combined path string, on the heap, freed by LocalFree
+processthreadsapi.GetThreadDescription	text	ppszThreadDescription	its page: a Unicode string, freed by LocalFree
+lmjoin.NetGetJoinInformation	text	lpNameBuffer	its page: the NetBIOS name of the domain or workgroup, freed by NetApiBufferFree
+propsys.PSGetNameFromPropertyKey	text	ppszCanonicalName	its page: the property name as a null-terminated Unicode string, freed by CoTaskMemFree
+shlwapi.PathCreateFromUrlAlloc	text	ppszOut	its page: a buffer that receives the file path, which the function allocates
+urlmon.FindMimeFromData	text	ppwzMimeOut	its page: the suggested MIME type, a string the caller frees
+commctrl.DrawShadowText	left	no DLL of this Windows exports it where the SDK says	exports.py: System32's comctl32.dll is version 5.82, and only version 6 has it, which a program is given by its manifest; a program that names it does not start without

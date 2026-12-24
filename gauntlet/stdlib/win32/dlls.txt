@@ -18,3 +18,4 @@ kernel32 over vertdll ntdll
 ws2_32 over wsock32
 jscript9 over chakra
 mspatcha over mspatchc
+normaliz over kernel32

@@ -116,6 +116,7 @@ module windows/processthreadsapi {
     pub fn SetThreadSelectedCpuSetMasks(Thread ∈ winnt.HANDLE, CpuSetMasks ∈ Option(ptr), CpuSetMaskCount ∈ minwindef.USHORT) (r ∈ minwindef.BOOL) where CpuSetMaskCount == 0 { host expr call SetThreadSelectedCpuSetMasks stdcall lib "kernel32" }
     pub fn GetMachineTypeAttributes(Machine ∈ minwindef.USHORT) (MachineTypeAttributes ∈ MACHINE_ATTRIBUTES, r ∈ winnt.HRESULT) { host expr call GetMachineTypeAttributes(Machine, &MachineTypeAttributes) stdcall lib "kernel32" }
     pub fn SetThreadDescription(hThread ∈ winnt.HANDLE, lpThreadDescription ∈ Array(0..255)) (r ∈ winnt.HRESULT) where len(lpThreadDescription) >= 2 && len(lpThreadDescription) % 2 == 0 && lpThreadDescription[len(lpThreadDescription)-1] == 0 && lpThreadDescription[len(lpThreadDescription)-2] == 0 ensure lpThreadDescription' == lpThreadDescription { host expr call SetThreadDescription stdcall lib "kernel32" }
+    pub fn GetThreadDescription(hThread ∈ winnt.HANDLE) (ppszThreadDescription ∈ Option(winnt.HostWide), r ∈ winnt.HRESULT) { host expr call GetThreadDescription(hThread, &ppszThreadDescription) stdcall lib "kernel32" }
     pub fn GetStartupInfoW() (lpStartupInfo ∈ STARTUPINFOW) { host stmt call GetStartupInfoW(&lpStartupInfo) stdcall lib "kernel32" }
     pub TLS_OUT_OF_INDEXES = 4294967295
     pub PROC_THREAD_ATTRIBUTE_REPLACE_VALUE = 1
@@ -163,7 +164,6 @@ module windows/processthreadsapi {
 // left out, a table of LPPROC_THREAD_ATTRIBUTE_LIST, and a C table here is of bytes: InitializeProcThreadAttributeList
 // left out, a table of PROCESS_DYNAMIC_EH_CONTINUATION_TARGET, and a C table here is of bytes: SetProcessDynamicEHContinuationTargets
 // left out, a table of PROCESS_DYNAMIC_ENFORCED_ADDRESS_RANGE, and a C table here is of bytes: SetProcessDynamicEnforcedCetCompatibleRanges
-// left out, an address answered through a pointer: GetThreadDescription
 // left out, it answers an address: TlsGetValue, TlsGetValue2
 // left out, it is given a function, and SAL does not say until when the host calls it: CreateRemoteThread, CreateRemoteThreadEx, CreateThread, QueueUserAPC, QueueUserAPC2
 // left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): CreateProcessAsUserW, CreateProcessW

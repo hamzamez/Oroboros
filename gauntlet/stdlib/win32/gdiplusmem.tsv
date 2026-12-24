@@ -1,0 +1,2 @@
+fn	GdipAlloc	dll=gdiplus x86=4	void *__stdcall GdipAlloc(size_t size)
+fn	GdipFree	dll=gdiplus x86=4	void __stdcall GdipFree(void *ptr)

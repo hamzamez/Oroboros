@@ -1,0 +1,31 @@
+// fltuser.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/fltuser.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/fltuser {
+    use windows/fltuserstructures
+    use windows/minwindef
+    use windows/winnt
+    pub fn FilterClose(hFilter ∈ fltuserstructures.HFILTER) (r ∈ winnt.HRESULT) { host expr call FilterClose stdcall lib "fltlib" }
+    pub fn FilterInstanceClose(hInstance ∈ fltuserstructures.HFILTER_INSTANCE) (r ∈ winnt.HRESULT) { host expr call FilterInstanceClose stdcall lib "fltlib" }
+    pub fn FilterFindNext(hFilterFind ∈ winnt.HANDLE, dwInformationClass ∈ fltuserstructures.FILTER_INFORMATION_CLASS, lpBuffer ∈ Array(0..255) inout) (lpBytesReturned ∈ minwindef.DWORD, r ∈ winnt.HRESULT) where len(lpBuffer) <= 2^32-1 { host expr call FilterFindNext(hFilterFind, dwInformationClass, lpBuffer, len(lpBuffer), &lpBytesReturned) stdcall lib "fltlib" }
+    pub fn FilterFindClose(hFilterFind ∈ winnt.HANDLE) (r ∈ winnt.HRESULT) { host expr call FilterFindClose stdcall lib "fltlib" }
+    pub fn FilterVolumeFindNext(hVolumeFind ∈ winnt.HANDLE, dwInformationClass ∈ fltuserstructures.FILTER_VOLUME_INFORMATION_CLASS, lpBuffer ∈ Array(0..255) inout) (lpBytesReturned ∈ minwindef.DWORD, r ∈ winnt.HRESULT) where len(lpBuffer) <= 2^32-1 { host expr call FilterVolumeFindNext(hVolumeFind, dwInformationClass, lpBuffer, len(lpBuffer), &lpBytesReturned) stdcall lib "fltlib" }
+    pub fn FilterVolumeFindClose(hVolumeFind ∈ winnt.HANDLE) (r ∈ winnt.HRESULT) { host expr call FilterVolumeFindClose stdcall lib "fltlib" }
+    pub fn FilterInstanceFindNext(hFilterInstanceFind ∈ winnt.HANDLE, dwInformationClass ∈ fltuserstructures.INSTANCE_INFORMATION_CLASS, lpBuffer ∈ Array(0..255) inout) (lpBytesReturned ∈ minwindef.DWORD, r ∈ winnt.HRESULT) where len(lpBuffer) <= 2^32-1 { host expr call FilterInstanceFindNext(hFilterInstanceFind, dwInformationClass, lpBuffer, len(lpBuffer), &lpBytesReturned) stdcall lib "fltlib" }
+    pub fn FilterInstanceFindClose(hFilterInstanceFind ∈ winnt.HANDLE) (r ∈ winnt.HRESULT) { host expr call FilterInstanceFindClose stdcall lib "fltlib" }
+    pub fn FilterVolumeInstanceFindNext(hVolumeInstanceFind ∈ winnt.HANDLE, dwInformationClass ∈ fltuserstructures.INSTANCE_INFORMATION_CLASS, lpBuffer ∈ Array(0..255) inout) (lpBytesReturned ∈ minwindef.DWORD, r ∈ winnt.HRESULT) where len(lpBuffer) <= 2^32-1 { host expr call FilterVolumeInstanceFindNext(hVolumeInstanceFind, dwInformationClass, lpBuffer, len(lpBuffer), &lpBytesReturned) stdcall lib "fltlib" }
+    pub fn FilterVolumeInstanceFindClose(hVolumeInstanceFind ∈ winnt.HANDLE) (r ∈ winnt.HRESULT) { host expr call FilterVolumeInstanceFindClose stdcall lib "fltlib" }
+    pub fn FilterGetInformation(hFilter ∈ fltuserstructures.HFILTER, dwInformationClass ∈ fltuserstructures.FILTER_INFORMATION_CLASS, lpBuffer ∈ Array(0..255) inout) (lpBytesReturned ∈ minwindef.DWORD, r ∈ winnt.HRESULT) where len(lpBuffer) <= 2^32-1 { host expr call FilterGetInformation(hFilter, dwInformationClass, lpBuffer, len(lpBuffer), &lpBytesReturned) stdcall lib "fltlib" }
+    pub fn FilterInstanceGetInformation(hInstance ∈ fltuserstructures.HFILTER_INSTANCE, dwInformationClass ∈ fltuserstructures.INSTANCE_INFORMATION_CLASS, lpBuffer ∈ Array(0..255) inout) (lpBytesReturned ∈ minwindef.DWORD, r ∈ winnt.HRESULT) where len(lpBuffer) <= 2^32-1 { host expr call FilterInstanceGetInformation(hInstance, dwInformationClass, lpBuffer, len(lpBuffer), &lpBytesReturned) stdcall lib "fltlib" }
+    pub fn FilterSendMessage(hPort ∈ winnt.HANDLE, lpInBuffer ∈ Array(0..255), lpOutBuffer ∈ Array(0..255) inout) (lpBytesReturned ∈ minwindef.DWORD, r ∈ winnt.HRESULT) where len(lpInBuffer) <= 2^32-1 && len(lpOutBuffer) <= 2^32-1 ensure lpInBuffer' == lpInBuffer { host expr call FilterSendMessage(hPort, lpInBuffer, len(lpInBuffer), lpOutBuffer, len(lpOutBuffer), &lpBytesReturned) stdcall lib "fltlib" }
+    pub fn FilterGetMessage(hPort ∈ winnt.HANDLE, lpMessageBuffer ∈ Array(0..255) inout, lpOverlapped ∈ Option(ptr)) (r ∈ winnt.HRESULT) where len(lpMessageBuffer) <= 2^32-1 { host expr call FilterGetMessage(hPort, lpMessageBuffer, len(lpMessageBuffer), lpOverlapped) stdcall lib "fltlib" }
+    pub fn FilterReplyMessage(hPort ∈ winnt.HANDLE, lpReplyBuffer ∈ Array(0..255)) (r ∈ winnt.HRESULT) where len(lpReplyBuffer) <= 2^32-1 ensure lpReplyBuffer' == lpReplyBuffer { host expr call FilterReplyMessage(hPort, lpReplyBuffer, len(lpReplyBuffer)) stdcall lib "fltlib" }
+    pub FLT_MGR_BASELINE = 1
+    pub FLT_MGR_AFTER_XPSP2 = 1
+    pub FLT_MGR_LONGHORN = 1
+    pub FLT_MGR_WIN7 = 1
+    pub FLT_MGR_WIN8 = 1
+    pub FLT_MGR_WINBLUE = 1
+    pub FLT_PORT_FLAG_SYNC_HANDLE = 1
+}
+// left out, UTF-16 text: FilterAttach, FilterAttachAtAltitude, FilterConnectCommunicationPort, FilterCreate, FilterDetach, FilterGetDosName, FilterInstanceCreate, FilterInstanceFindFirst, FilterLoad, FilterUnload, FilterVolumeInstanceFindFirst
+// left out, a handle answered through a pointer: FilterFindFirst, FilterVolumeFindFirst

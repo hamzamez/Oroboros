@@ -1,0 +1,1 @@
+fn	DMProcessConfigXMLFiltered	dll=dmprocessxmlfiltered x86=16	extern HRESULT __stdcall DMProcessConfigXMLFiltered(_In_ PCWSTR pszXmlIn, _In_reads_(dwNumAllowedCspNodes) PCWSTR *rgszAllowedCspNodes, _In_ DWORD dwNumAllowedCspNodes, BSTR *pbstrXmlOut)

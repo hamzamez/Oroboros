@@ -1,0 +1,121 @@
+fn	GetNumberOfInterfaces	dll=iphlpapi x86=4	__declspec(dllimport) DWORD __stdcall GetNumberOfInterfaces(_Out_ PDWORD pdwNumIf)
+fn	GetIfEntry	dll=iphlpapi x86=4	__declspec(dllimport) DWORD __stdcall GetIfEntry(_Inout_ PMIB_IFROW pIfRow)
+fn	GetIfTable	dll=iphlpapi x86=12	__declspec(dllimport) DWORD __stdcall GetIfTable(_Out_writes_bytes_opt_(*pdwSize) PMIB_IFTABLE pIfTable, _Inout_ PULONG pdwSize, _In_ BOOL bOrder)
+fn	GetIpAddrTable	dll=iphlpapi x86=12	__declspec(dllimport) DWORD __stdcall GetIpAddrTable(_Out_writes_bytes_opt_(*pdwSize) PMIB_IPADDRTABLE pIpAddrTable, _Inout_ PULONG pdwSize, _In_ BOOL bOrder)
+fn	GetIpNetTable	dll=iphlpapi x86=12	__declspec(dllimport) ULONG __stdcall GetIpNetTable(_Out_writes_bytes_opt_(*SizePointer) PMIB_IPNETTABLE IpNetTable, _Inout_ PULONG SizePointer, _In_ BOOL Order)
+fn	GetIpForwardTable	dll=iphlpapi x86=12	__declspec(dllimport) DWORD __stdcall GetIpForwardTable(_Out_writes_bytes_opt_(*pdwSize) PMIB_IPFORWARDTABLE pIpForwardTable, _Inout_ PULONG pdwSize, _In_ BOOL bOrder)
+fn	GetTcpTable	dll=iphlpapi x86=12	__declspec(dllimport) ULONG __stdcall GetTcpTable(_Out_writes_bytes_opt_(*SizePointer) PMIB_TCPTABLE TcpTable, _Inout_ PULONG SizePointer, _In_ BOOL Order)
+fn	GetExtendedTcpTable	dll=iphlpapi x86=24	__declspec(dllimport) DWORD __stdcall GetExtendedTcpTable(_Out_writes_bytes_opt_(*pdwSize) PVOID pTcpTable, _Inout_ PDWORD pdwSize, _In_ BOOL bOrder, _In_ ULONG ulAf, _In_ TCP_TABLE_CLASS TableClass, _In_ ULONG Reserved)
+fn	GetOwnerModuleFromTcpEntry	dll=iphlpapi x86=16	__declspec(dllimport) DWORD __stdcall GetOwnerModuleFromTcpEntry(_In_ PMIB_TCPROW_OWNER_MODULE pTcpEntry, _In_ TCPIP_OWNER_MODULE_INFO_CLASS Class, _Out_writes_bytes_(*pdwSize) PVOID pBuffer, _Inout_ PDWORD pdwSize)
+fn	GetUdpTable	dll=iphlpapi x86=12	__declspec(dllimport) ULONG __stdcall GetUdpTable(_Out_writes_bytes_opt_(*SizePointer) PMIB_UDPTABLE UdpTable, _Inout_ PULONG SizePointer, _In_ BOOL Order)
+fn	GetExtendedUdpTable	dll=iphlpapi x86=24	__declspec(dllimport) DWORD __stdcall GetExtendedUdpTable(_Out_writes_bytes_opt_(*pdwSize) PVOID pUdpTable, _Inout_ PDWORD pdwSize, _In_ BOOL bOrder, _In_ ULONG ulAf, _In_ UDP_TABLE_CLASS TableClass, _In_ ULONG Reserved)
+fn	GetOwnerModuleFromUdpEntry	dll=iphlpapi x86=16	__declspec(dllimport) DWORD __stdcall GetOwnerModuleFromUdpEntry(_In_ PMIB_UDPROW_OWNER_MODULE pUdpEntry, _In_ TCPIP_OWNER_MODULE_INFO_CLASS Class, _Out_writes_bytes_(*pdwSize) PVOID pBuffer, _Inout_ PDWORD pdwSize)
+fn	GetTcpTable2	dll=iphlpapi x86=12	__declspec(dllimport) ULONG __stdcall GetTcpTable2(_Out_writes_bytes_opt_(*SizePointer) PMIB_TCPTABLE2 TcpTable, _Inout_ PULONG SizePointer, _In_ BOOL Order)
+fn	GetTcp6Table	dll=iphlpapi x86=12	__declspec(dllimport) ULONG __stdcall GetTcp6Table(_Out_writes_bytes_(*SizePointer) PMIB_TCP6TABLE TcpTable, _Inout_ PULONG SizePointer, _In_ BOOL Order)
+fn	GetTcp6Table2	dll=iphlpapi x86=12	__declspec(dllimport) ULONG __stdcall GetTcp6Table2(_Out_writes_bytes_(*SizePointer) PMIB_TCP6TABLE2 TcpTable, _Inout_ PULONG SizePointer, _In_ BOOL Order)
+fn	GetPerTcpConnectionEStats	dll=iphlpapi x86=44	__declspec(dllimport) ULONG __stdcall GetPerTcpConnectionEStats(_In_ PMIB_TCPROW Row, _In_ TCP_ESTATS_TYPE EstatsType, _Out_writes_bytes_opt_(RwSize) PUCHAR Rw, _In_ ULONG RwVersion, _In_ ULONG RwSize, _Out_writes_bytes_opt_(RosSize) PUCHAR Ros, _In_ ULONG RosVersion, _In_ ULONG RosSize, _Out_writes_bytes_opt_(RodSize) PUCHAR Rod, _In_ ULONG RodVersion, _In_ ULONG RodSize)
+fn	SetPerTcpConnectionEStats	dll=iphlpapi x86=24	__declspec(dllimport) ULONG __stdcall SetPerTcpConnectionEStats(_In_ PMIB_TCPROW Row, _In_ TCP_ESTATS_TYPE EstatsType, _In_reads_bytes_(RwSize) PUCHAR Rw, _In_ ULONG RwVersion, _In_ ULONG RwSize, _In_ ULONG Offset)
+fn	GetPerTcp6ConnectionEStats	dll=iphlpapi x86=44	__declspec(dllimport) ULONG __stdcall GetPerTcp6ConnectionEStats(_In_ PMIB_TCP6ROW Row, _In_ TCP_ESTATS_TYPE EstatsType, _Out_writes_bytes_opt_(RwSize) PUCHAR Rw, _In_ ULONG RwVersion, _In_ ULONG RwSize, _Out_writes_bytes_opt_(RosSize) PUCHAR Ros, _In_ ULONG RosVersion, _In_ ULONG RosSize, _Out_writes_bytes_opt_(RodSize) PUCHAR Rod, _In_ ULONG RodVersion, _In_ ULONG RodSize)
+fn	SetPerTcp6ConnectionEStats	dll=iphlpapi x86=24	__declspec(dllimport) ULONG __stdcall SetPerTcp6ConnectionEStats(_In_ PMIB_TCP6ROW Row, _In_ TCP_ESTATS_TYPE EstatsType, _In_reads_bytes_(RwSize) PUCHAR Rw, _In_ ULONG RwVersion, _In_ ULONG RwSize, _In_ ULONG Offset)
+fn	GetOwnerModuleFromTcp6Entry	dll=iphlpapi x86=16	__declspec(dllimport) DWORD __stdcall GetOwnerModuleFromTcp6Entry(_In_ PMIB_TCP6ROW_OWNER_MODULE pTcpEntry, _In_ TCPIP_OWNER_MODULE_INFO_CLASS Class, _Out_writes_bytes_(*pdwSize) PVOID pBuffer, _Inout_ PDWORD pdwSize)
+fn	GetUdp6Table	dll=iphlpapi x86=12	__declspec(dllimport) ULONG __stdcall GetUdp6Table(_Out_writes_bytes_opt_(*SizePointer) PMIB_UDP6TABLE Udp6Table, _Inout_ PULONG SizePointer, _In_ BOOL Order)
+fn	GetOwnerModuleFromUdp6Entry	dll=iphlpapi x86=16	__declspec(dllimport) DWORD __stdcall GetOwnerModuleFromUdp6Entry(_In_ PMIB_UDP6ROW_OWNER_MODULE pUdpEntry, _In_ TCPIP_OWNER_MODULE_INFO_CLASS Class, _Out_writes_bytes_(*pdwSize) PVOID pBuffer, _Inout_ PDWORD pdwSize)
+fn	GetOwnerModuleFromPidAndInfo	dll=iphlpapi x86=20	DWORD GetOwnerModuleFromPidAndInfo(_In_ ULONG ulPid, _In_ ULONGLONG *pInfo, _In_ TCPIP_OWNER_MODULE_INFO_CLASS Class, _Out_writes_bytes_(*pdwSize) PVOID pBuffer, _Inout_ PDWORD pdwSize)
+fn	GetIpStatistics	dll=iphlpapi x86=4	__declspec(dllimport) ULONG __stdcall GetIpStatistics(_Out_ PMIB_IPSTATS Statistics)
+fn	GetIcmpStatistics	dll=iphlpapi x86=4	__declspec(dllimport) ULONG __stdcall GetIcmpStatistics(_Out_ PMIB_ICMP Statistics)
+fn	GetTcpStatistics	dll=iphlpapi x86=4	__declspec(dllimport) ULONG __stdcall GetTcpStatistics(_Out_ PMIB_TCPSTATS Statistics)
+fn	GetUdpStatistics	dll=iphlpapi x86=4	__declspec(dllimport) ULONG __stdcall GetUdpStatistics(_Out_ PMIB_UDPSTATS Stats)
+fn	SetIpStatisticsEx	dll=iphlpapi x86=8	__declspec(dllimport) ULONG __stdcall SetIpStatisticsEx(_In_ PMIB_IPSTATS Statistics, _In_ ULONG Family)
+fn	GetIpStatisticsEx	dll=iphlpapi x86=8	__declspec(dllimport) ULONG __stdcall GetIpStatisticsEx(_Out_ PMIB_IPSTATS Statistics, _In_ ULONG Family)
+fn	GetIcmpStatisticsEx	dll=iphlpapi x86=8	__declspec(dllimport) ULONG __stdcall GetIcmpStatisticsEx(_Out_ PMIB_ICMP_EX Statistics, _In_ ULONG Family)
+fn	GetTcpStatisticsEx	dll=iphlpapi x86=8	__declspec(dllimport) ULONG __stdcall GetTcpStatisticsEx(_Out_ PMIB_TCPSTATS Statistics, _In_ ULONG Family)
+fn	GetUdpStatisticsEx	dll=iphlpapi x86=8	__declspec(dllimport) ULONG __stdcall GetUdpStatisticsEx(_Out_ PMIB_UDPSTATS Statistics, _In_ ULONG Family)
+fn	GetTcpStatisticsEx2	dll=iphlpapi x86=8	__declspec(dllimport) ULONG __stdcall GetTcpStatisticsEx2(_Out_ PMIB_TCPSTATS2 Statistics, _In_ ULONG Family)
+fn	GetUdpStatisticsEx2	dll=iphlpapi x86=8	__declspec(dllimport) ULONG __stdcall GetUdpStatisticsEx2(_Out_ PMIB_UDPSTATS2 Statistics, _In_ ULONG Family)
+fn	SetIfEntry	dll=iphlpapi x86=4	__declspec(dllimport) DWORD __stdcall SetIfEntry(_In_ PMIB_IFROW pIfRow)
+fn	CreateIpForwardEntry	dll=iphlpapi x86=4	__declspec(dllimport) DWORD __stdcall CreateIpForwardEntry(_In_ PMIB_IPFORWARDROW pRoute)
+fn	SetIpForwardEntry	dll=iphlpapi x86=4	__declspec(dllimport) DWORD __stdcall SetIpForwardEntry(_In_ PMIB_IPFORWARDROW pRoute)
+fn	DeleteIpForwardEntry	dll=iphlpapi x86=4	__declspec(dllimport) DWORD __stdcall DeleteIpForwardEntry(_In_ PMIB_IPFORWARDROW pRoute)
+fn	SetIpStatistics	dll=iphlpapi x86=4	__declspec(dllimport) DWORD __stdcall SetIpStatistics(_In_ PMIB_IPSTATS pIpStats)
+fn	SetIpTTL	dll=iphlpapi x86=4	__declspec(dllimport) DWORD __stdcall SetIpTTL(_In_ UINT nTTL)
+fn	CreateIpNetEntry	dll=iphlpapi x86=4	__declspec(dllimport) DWORD __stdcall CreateIpNetEntry(_In_ PMIB_IPNETROW pArpEntry)
+fn	SetIpNetEntry	dll=iphlpapi x86=4	__declspec(dllimport) DWORD __stdcall SetIpNetEntry(_In_ PMIB_IPNETROW pArpEntry)
+fn	DeleteIpNetEntry	dll=iphlpapi x86=4	__declspec(dllimport) DWORD __stdcall DeleteIpNetEntry(_In_ PMIB_IPNETROW pArpEntry)
+fn	FlushIpNetTable	dll=iphlpapi x86=4	__declspec(dllimport) DWORD __stdcall FlushIpNetTable(_In_ DWORD dwIfIndex)
+fn	CreateProxyArpEntry	dll=iphlpapi x86=12	__declspec(dllimport) DWORD __stdcall CreateProxyArpEntry(_In_ DWORD dwAddress, _In_ DWORD dwMask, _In_ DWORD dwIfIndex)
+fn	DeleteProxyArpEntry	dll=iphlpapi x86=12	__declspec(dllimport) DWORD __stdcall DeleteProxyArpEntry(_In_ DWORD dwAddress, _In_ DWORD dwMask, _In_ DWORD dwIfIndex)
+fn	SetTcpEntry	dll=iphlpapi x86=4	__declspec(dllimport) DWORD __stdcall SetTcpEntry(_In_ PMIB_TCPROW pTcpRow)
+fn	GetInterfaceInfo	dll=iphlpapi x86=8	__declspec(dllimport) DWORD __stdcall GetInterfaceInfo(_Out_writes_bytes_opt_(*dwOutBufLen) PIP_INTERFACE_INFO pIfTable, _Inout_ PULONG dwOutBufLen)
+fn	GetUniDirectionalAdapterInfo	dll=iphlpapi x86=8	__declspec(dllimport) DWORD __stdcall GetUniDirectionalAdapterInfo(_Out_writes_bytes_opt_(*dwOutBufLen) PIP_UNIDIRECTIONAL_ADAPTER_ADDRESS pIPIfInfo, _Inout_ PULONG dwOutBufLen)
+fn	NhpAllocateAndGetInterfaceInfoFromStack	dll=iphlpapi x86=20	__declspec(dllimport) DWORD __stdcall NhpAllocateAndGetInterfaceInfoFromStack(IP_INTERFACE_NAME_INFO **ppTable, _Out_ PDWORD pdwCount, _In_ BOOL bOrder, _In_ HANDLE hHeap, _In_ DWORD dwFlags)
+fn	GetBestInterface	dll=iphlpapi x86=8	__declspec(dllimport) DWORD __stdcall GetBestInterface(_In_ IPAddr dwDestAddr, _Out_ PDWORD pdwBestIfIndex)
+fn	GetBestInterfaceEx	dll=iphlpapi x86=8	__declspec(dllimport) DWORD __stdcall GetBestInterfaceEx(_In_ struct sockaddr *pDestAddr, _Out_ PDWORD pdwBestIfIndex)
+fn	GetBestRoute	dll=iphlpapi x86=12	__declspec(dllimport) DWORD __stdcall GetBestRoute(_In_ DWORD dwDestAddr, _In_opt_ DWORD dwSourceAddr, _Out_ PMIB_IPFORWARDROW pBestRoute)
+fn	NotifyAddrChange	dll=iphlpapi x86=8	__declspec(dllimport) DWORD __stdcall NotifyAddrChange(_Out_ PHANDLE Handle, _In_ LPOVERLAPPED overlapped)
+fn	NotifyRouteChange	dll=iphlpapi x86=8	__declspec(dllimport) DWORD __stdcall NotifyRouteChange(_Out_ PHANDLE Handle, _In_ LPOVERLAPPED overlapped)
+fn	CancelIPChangeNotify	dll=iphlpapi x86=4	__declspec(dllimport) BOOL __stdcall CancelIPChangeNotify(_In_ LPOVERLAPPED notifyOverlapped)
+fn	GetAdapterIndex	dll=iphlpapi x86=8	__declspec(dllimport) DWORD __stdcall GetAdapterIndex(_In_ LPWSTR AdapterName, _Inout_ PULONG IfIndex)
+fn	AddIPAddress	dll=iphlpapi x86=20	__declspec(dllimport) DWORD __stdcall AddIPAddress(_In_ IPAddr Address, _In_ IPMask IpMask, _In_ DWORD IfIndex, _Out_ PULONG NTEContext, _Out_ PULONG NTEInstance)
+fn	DeleteIPAddress	dll=iphlpapi x86=4	__declspec(dllimport) DWORD __stdcall DeleteIPAddress(_In_ ULONG NTEContext)
+fn	GetNetworkParams	dll=iphlpapi x86=8	__declspec(dllimport) DWORD __stdcall GetNetworkParams(_Out_writes_bytes_opt_(*pOutBufLen) PFIXED_INFO pFixedInfo, _Inout_ PULONG pOutBufLen)
+fn	GetAdaptersInfo	dll=iphlpapi x86=8	__declspec(dllimport) ULONG __stdcall GetAdaptersInfo(_Out_writes_bytes_opt_(*SizePointer) PIP_ADAPTER_INFO AdapterInfo, _Inout_ PULONG SizePointer)
+fn	GetAdapterOrderMap	dll=iphlpapi x86=0	__declspec(dllimport) PIP_ADAPTER_ORDER_MAP __stdcall GetAdapterOrderMap(void)
+fn	GetAdaptersAddresses	dll=iphlpapi x86=20	__declspec(dllimport) ULONG __stdcall GetAdaptersAddresses(_In_ ULONG Family, _In_ ULONG Flags, _Reserved_ PVOID Reserved, _Out_writes_bytes_opt_(*SizePointer) PIP_ADAPTER_ADDRESSES AdapterAddresses, _Inout_ PULONG SizePointer)
+fn	GetPerAdapterInfo	dll=iphlpapi x86=12	__declspec(dllimport) DWORD __stdcall GetPerAdapterInfo(_In_ ULONG IfIndex, _Out_writes_bytes_opt_(*pOutBufLen) PIP_PER_ADAPTER_INFO pPerAdapterInfo, _Inout_ PULONG pOutBufLen)
+fn	GetInterfaceActiveTimestampCapabilities	dll=iphlpapi x86=8	__declspec(dllimport) DWORD __stdcall GetInterfaceActiveTimestampCapabilities(_In_ const NET_LUID *InterfaceLuid, _Out_ PINTERFACE_TIMESTAMP_CAPABILITIES TimestampCapabilites)
+fn	GetInterfaceSupportedTimestampCapabilities	dll=iphlpapi x86=8	__declspec(dllimport) DWORD __stdcall GetInterfaceSupportedTimestampCapabilities(_In_ const NET_LUID *InterfaceLuid, _Out_ PINTERFACE_TIMESTAMP_CAPABILITIES TimestampCapabilites)
+fn	CaptureInterfaceHardwareCrossTimestamp	dll=iphlpapi x86=8	__declspec(dllimport) DWORD __stdcall CaptureInterfaceHardwareCrossTimestamp(_In_ const NET_LUID *InterfaceLuid, _Inout_ PINTERFACE_HARDWARE_CROSSTIMESTAMP CrossTimestamp)
+fn	RegisterInterfaceTimestampConfigChange	dll=iphlpapi x86=12	__declspec(dllimport) DWORD __stdcall RegisterInterfaceTimestampConfigChange(_In_ PINTERFACE_TIMESTAMP_CONFIG_CHANGE_CALLBACK Callback, _In_opt_ PVOID CallerContext, _Out_ HIFTIMESTAMPCHANGE *NotificationHandle)
+fn	UnregisterInterfaceTimestampConfigChange	dll=iphlpapi x86=4	__declspec(dllimport) void __stdcall UnregisterInterfaceTimestampConfigChange(_In_ HIFTIMESTAMPCHANGE NotificationHandle)
+fn	GetInterfaceCurrentTimestampCapabilities	dll=iphlpapi x86=8	__declspec(dllimport) DWORD __stdcall GetInterfaceCurrentTimestampCapabilities(_In_ const NET_LUID *InterfaceLuid, _Inout_ PINTERFACE_TIMESTAMP_CAPABILITIES TimestampCapabilites)
+fn	GetInterfaceHardwareTimestampCapabilities	dll=iphlpapi x86=8	__declspec(dllimport) DWORD __stdcall GetInterfaceHardwareTimestampCapabilities(_In_ const NET_LUID *InterfaceLuid, _Inout_ PINTERFACE_TIMESTAMP_CAPABILITIES TimestampCapabilites)
+fn	NotifyIfTimestampConfigChange	dll=iphlpapi x86=12	__declspec(dllimport) DWORD __stdcall NotifyIfTimestampConfigChange(_In_opt_ PVOID CallerContext, _In_ PINTERFACE_TIMESTAMP_CONFIG_CHANGE_CALLBACK Callback, _Out_ HIFTIMESTAMPCHANGE *NotificationHandle)
+fn	CancelIfTimestampConfigChange	dll=iphlpapi x86=4	__declspec(dllimport) void __stdcall CancelIfTimestampConfigChange(_In_ HIFTIMESTAMPCHANGE NotificationHandle)
+fn	IpReleaseAddress	dll=iphlpapi x86=4	__declspec(dllimport) DWORD __stdcall IpReleaseAddress(_In_ PIP_ADAPTER_INDEX_MAP AdapterInfo)
+fn	IpRenewAddress	dll=iphlpapi x86=4	__declspec(dllimport) DWORD __stdcall IpRenewAddress(_In_ PIP_ADAPTER_INDEX_MAP AdapterInfo)
+fn	SendARP	dll=iphlpapi x86=16	__declspec(dllimport) DWORD __stdcall SendARP(_In_ IPAddr DestIP, _In_ IPAddr SrcIP, _Out_writes_bytes_(*PhyAddrLen) PVOID pMacAddr, _Inout_ PULONG PhyAddrLen)
+fn	GetRTTAndHopCount	dll=iphlpapi x86=16	__declspec(dllimport) BOOL __stdcall GetRTTAndHopCount(_In_ IPAddr DestIpAddress, _Out_ PULONG HopCount, _In_ ULONG MaxHops, _Out_ PULONG RTT)
+fn	GetFriendlyIfIndex	dll=iphlpapi x86=4	__declspec(dllimport) DWORD __stdcall GetFriendlyIfIndex(_In_ DWORD IfIndex)
+fn	EnableRouter	dll=iphlpapi x86=8	__declspec(dllimport) DWORD __stdcall EnableRouter(_Out_ HANDLE *pHandle, _Out_ OVERLAPPED *pOverlapped)
+fn	UnenableRouter	dll=iphlpapi x86=8	__declspec(dllimport) DWORD __stdcall UnenableRouter(_In_ OVERLAPPED *pOverlapped, _Out_opt_ LPDWORD lpdwEnableCount)
+fn	DisableMediaSense	dll=iphlpapi x86=8	__declspec(dllimport) DWORD __stdcall DisableMediaSense(_Out_ HANDLE *pHandle, _In_ OVERLAPPED *pOverLapped)
+fn	RestoreMediaSense	dll=iphlpapi x86=8	__declspec(dllimport) DWORD __stdcall RestoreMediaSense(_In_ OVERLAPPED *pOverlapped, _Out_opt_ LPDWORD lpdwEnableCount)
+fn	GetIpErrorString	dll=iphlpapi x86=12	__declspec(dllimport) DWORD __stdcall GetIpErrorString(_In_ IP_STATUS ErrorCode, _Out_writes_opt_(*Size + 1) PWSTR Buffer, _Inout_ PDWORD Size)
+fn	ResolveNeighbor	dll=iphlpapi x86=12	__declspec(dllimport) ULONG __stdcall ResolveNeighbor(_In_ SOCKADDR *NetworkAddress, _Out_writes_bytes_(*PhysicalAddressLength) PVOID PhysicalAddress, _Inout_ PULONG PhysicalAddressLength)
+fn	CreatePersistentTcpPortReservation	dll=iphlpapi x86=12	__declspec(dllimport) ULONG __stdcall CreatePersistentTcpPortReservation(_In_ USHORT StartPort, _In_ USHORT NumberOfPorts, _Out_ PULONG64 Token)
+fn	CreatePersistentUdpPortReservation	dll=iphlpapi x86=12	__declspec(dllimport) ULONG __stdcall CreatePersistentUdpPortReservation(_In_ USHORT StartPort, _In_ USHORT NumberOfPorts, _Out_ PULONG64 Token)
+fn	DeletePersistentTcpPortReservation	dll=iphlpapi x86=8	__declspec(dllimport) ULONG __stdcall DeletePersistentTcpPortReservation(_In_ USHORT StartPort, _In_ USHORT NumberOfPorts)
+fn	DeletePersistentUdpPortReservation	dll=iphlpapi x86=8	__declspec(dllimport) ULONG __stdcall DeletePersistentUdpPortReservation(_In_ USHORT StartPort, _In_ USHORT NumberOfPorts)
+fn	LookupPersistentTcpPortReservation	dll=iphlpapi x86=12	__declspec(dllimport) ULONG __stdcall LookupPersistentTcpPortReservation(_In_ USHORT StartPort, _In_ USHORT NumberOfPorts, _Out_ PULONG64 Token)
+fn	LookupPersistentUdpPortReservation	dll=iphlpapi x86=12	__declspec(dllimport) ULONG __stdcall LookupPersistentUdpPortReservation(_In_ USHORT StartPort, _In_ USHORT NumberOfPorts, _Out_ PULONG64 Token)
+type	INTERFACE_HARDWARE_TIMESTAMP_CAPABILITIES,PINTERFACE_HARDWARE_TIMESTAMP_CAPABILITIES		typedef struct _INTERFACE_HARDWARE_TIMESTAMP_CAPABILITIES { BOOLEAN PtpV2OverUdpIPv4EventMessageReceive; BOOLEAN PtpV2OverUdpIPv4AllMessageReceive; BOOLEAN PtpV2OverUdpIPv4EventMessageTransmit; BOOLEAN PtpV2OverUdpIPv4AllMessageTransmit; BOOLEAN PtpV2OverUdpIPv6EventMessageReceive; BOOLEAN PtpV2OverUdpIPv6AllMessageReceive; BOOLEAN PtpV2OverUdpIPv6EventMessageTransmit; BOOLEAN PtpV2OverUdpIPv6AllMessageTransmit; BOOLEAN AllReceive; BOOLEAN AllTransmit; BOOLEAN TaggedTransmit; } INTERFACE_HARDWARE_TIMESTAMP_CAPABILITIES, *PINTERFACE_HARDWARE_TIMESTAMP_CAPABILITIES
+type	INTERFACE_SOFTWARE_TIMESTAMP_CAPABILITIES,PINTERFACE_SOFTWARE_TIMESTAMP_CAPABILITIES		typedef struct _INTERFACE_SOFTWARE_TIMESTAMP_CAPABILITIES { BOOLEAN AllReceive; BOOLEAN AllTransmit; BOOLEAN TaggedTransmit; } INTERFACE_SOFTWARE_TIMESTAMP_CAPABILITIES, *PINTERFACE_SOFTWARE_TIMESTAMP_CAPABILITIES
+type	INTERFACE_TIMESTAMP_CAPABILITIES,PINTERFACE_TIMESTAMP_CAPABILITIES		typedef struct _INTERFACE_TIMESTAMP_CAPABILITIES { ULONG64 HardwareClockFrequencyHz; BOOLEAN SupportsCrossTimestamp; INTERFACE_HARDWARE_TIMESTAMP_CAPABILITIES HardwareCapabilities; INTERFACE_SOFTWARE_TIMESTAMP_CAPABILITIES SoftwareCapabilities; } INTERFACE_TIMESTAMP_CAPABILITIES, *PINTERFACE_TIMESTAMP_CAPABILITIES
+type	INTERFACE_HARDWARE_CROSSTIMESTAMP,PINTERFACE_HARDWARE_CROSSTIMESTAMP		typedef struct _INTERFACE_HARDWARE_CROSSTIMESTAMP { ULONG64 SystemTimestamp1; ULONG64 HardwareClockTimestamp; ULONG64 SystemTimestamp2; } INTERFACE_HARDWARE_CROSSTIMESTAMP, *PINTERFACE_HARDWARE_CROSSTIMESTAMP
+type	struct HIFTIMESTAMPCHANGE__		struct HIFTIMESTAMPCHANGE__ { int unused; }
+type	HIFTIMESTAMPCHANGE		typedef struct HIFTIMESTAMPCHANGE__ *HIFTIMESTAMPCHANGE
+type	INTERFACE_TIMESTAMP_CONFIG_CHANGE_CALLBACK		typedef void __stdcall INTERFACE_TIMESTAMP_CONFIG_CHANGE_CALLBACK(_In_ PVOID CallerContext)
+type	PINTERFACE_TIMESTAMP_CONFIG_CHANGE_CALLBACK		typedef INTERFACE_TIMESTAMP_CONFIG_CHANGE_CALLBACK *PINTERFACE_TIMESTAMP_CONFIG_CHANGE_CALLBACK
+const	NET_STRING_IPV4_ADDRESS	1
+const	NET_STRING_IPV4_SERVICE	2
+const	NET_STRING_IPV4_NETWORK	4
+const	NET_STRING_IPV6_ADDRESS	8
+const	NET_STRING_IPV6_ADDRESS_NO_SCOPE	16
+const	NET_STRING_IPV6_SERVICE	32
+const	NET_STRING_IPV6_SERVICE_NO_SCOPE	64
+const	NET_STRING_IPV6_NETWORK	128
+const	NET_STRING_NAMED_ADDRESS	256
+const	NET_STRING_NAMED_SERVICE	512
+const	NET_STRING_IP_ADDRESS	9
+const	NET_STRING_IP_ADDRESS_NO_SCOPE	17
+const	NET_STRING_IP_SERVICE	34
+const	NET_STRING_IP_SERVICE_NO_SCOPE	66
+const	NET_STRING_IP_NETWORK	132
+const	NET_STRING_ANY_ADDRESS	265
+const	NET_STRING_ANY_ADDRESS_NO_SCOPE	273
+const	NET_STRING_ANY_SERVICE	546
+const	NET_STRING_ANY_SERVICE_NO_SCOPE	578
+const	NET_ADDRESS_FORMAT_UNSPECIFIED	0
+const	NET_ADDRESS_DNS_NAME	1
+const	NET_ADDRESS_IPV4	2
+const	NET_ADDRESS_IPV6	3

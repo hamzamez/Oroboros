@@ -1,0 +1,100 @@
+// authz.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/authz.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/authz {
+    use windows/basetsd
+    use windows/minwindef
+    use windows/winnt
+    pub set AUTHZ_ACCESS_CHECK_RESULTS_HANDLE = host "AUTHZ_ACCESS_CHECK_RESULTS_HANDLE__*"
+    pub set AUTHZ_ACCESS_REQUEST = record { DesiredAccess ∈ winnt.ACCESS_MASK, PrincipalSelfSid ∈ basetsd.ULONG_PTR, ObjectTypeList ∈ basetsd.ULONG_PTR, ObjectTypeListLength ∈ minwindef.DWORD, OptionalArguments ∈ basetsd.ULONG_PTR }
+    repr AUTHZ_ACCESS_REQUEST c(DesiredAccess, PrincipalSelfSid, ObjectTypeList, ObjectTypeListLength, OptionalArguments)
+    pub set AUTHZ_AUDIT_EVENT_HANDLE = host "AUTHZ_AUDIT_EVENT_HANDLE__*"
+    pub set AUTHZ_CAP_CHANGE_SUBSCRIPTION_HANDLE = host "AUTHZ_CAP_CHANGE_SUBSCRIPTION_HANDLE__*"
+    pub set AUTHZ_CLIENT_CONTEXT_HANDLE = host "AUTHZ_CLIENT_CONTEXT_HANDLE__*"
+    pub set AUTHZ_CONTEXT_INFORMATION_CLASS = -2^31..2^31-1
+    pub set AUTHZ_RESOURCE_MANAGER_HANDLE = host "AUTHZ_RESOURCE_MANAGER_HANDLE__*"
+    pub set AUTHZ_RPC_INIT_INFO_CLIENT = record { version ∈ minwindef.USHORT, ObjectUuid ∈ basetsd.ULONG_PTR, ProtSeq ∈ basetsd.ULONG_PTR, NetworkAddr ∈ basetsd.ULONG_PTR, Endpoint ∈ basetsd.ULONG_PTR, Options ∈ basetsd.ULONG_PTR, ServerSpn ∈ basetsd.ULONG_PTR }
+    repr AUTHZ_RPC_INIT_INFO_CLIENT c(version, ObjectUuid, ProtSeq, NetworkAddr, Endpoint, Options, ServerSpn)
+    pub set AUTHZ_SECURITY_ATTRIBUTE_OPERATION = -2^31..2^31-1
+    pub set AUTHZ_SECURITY_EVENT_PROVIDER_HANDLE = host "AUTHZ_SECURITY_EVENT_PROVIDER_HANDLE__*"
+    pub set AUTHZ_SID_OPERATION = -2^31..2^31-1
+    pub fn AuthzFreeHandle(hAccessCheckResults ∈ AUTHZ_ACCESS_CHECK_RESULTS_HANDLE) (r ∈ minwindef.BOOL) { host expr call AuthzFreeHandle stdcall lib "authz" }
+    pub fn AuthzFreeResourceManager(hAuthzResourceManager ∈ AUTHZ_RESOURCE_MANAGER_HANDLE) (r ∈ minwindef.BOOL) { host expr call AuthzFreeResourceManager stdcall lib "authz" }
+    pub fn AuthzModifySecurityAttributes(hAuthzClientContext ∈ AUTHZ_CLIENT_CONTEXT_HANDLE, pOperations ∈ AUTHZ_SECURITY_ATTRIBUTE_OPERATION inout, pAttributes ∈ Option(ptr)) (r ∈ minwindef.BOOL) { host expr call AuthzModifySecurityAttributes(hAuthzClientContext, &pOperations, pAttributes) stdcall lib "authz" }
+    pub fn AuthzModifyClaims(hAuthzClientContext ∈ AUTHZ_CLIENT_CONTEXT_HANDLE, ClaimClass ∈ AUTHZ_CONTEXT_INFORMATION_CLASS, pClaimOperations ∈ AUTHZ_SECURITY_ATTRIBUTE_OPERATION inout, pClaims ∈ Option(ptr)) (r ∈ minwindef.BOOL) { host expr call AuthzModifyClaims(hAuthzClientContext, ClaimClass, &pClaimOperations, pClaims) stdcall lib "authz" }
+    pub fn AuthzModifySids(hAuthzClientContext ∈ AUTHZ_CLIENT_CONTEXT_HANDLE, SidClass ∈ AUTHZ_CONTEXT_INFORMATION_CLASS, pSidOperations ∈ AUTHZ_SID_OPERATION inout, pSids ∈ Option(ptr)) (r ∈ minwindef.BOOL) { host expr call AuthzModifySids(hAuthzClientContext, SidClass, &pSidOperations, pSids) stdcall lib "authz" }
+    pub fn AuthzFreeContext(hAuthzClientContext ∈ AUTHZ_CLIENT_CONTEXT_HANDLE) (r ∈ minwindef.BOOL) { host expr call AuthzFreeContext stdcall lib "authz" }
+    pub fn AuthzFreeAuditEvent(hAuditEvent ∈ AUTHZ_AUDIT_EVENT_HANDLE) (r ∈ minwindef.BOOL) { host expr call AuthzFreeAuditEvent stdcall lib "authz" }
+    pub fn AuthzUnregisterCapChangeNotification(hCapChangeSubscription ∈ AUTHZ_CAP_CHANGE_SUBSCRIPTION_HANDLE) (r ∈ minwindef.BOOL) { host expr call AuthzUnregisterCapChangeNotification stdcall lib "authz" }
+    pub fn AuthzFreeCentralAccessPolicyCache() (r ∈ minwindef.BOOL) { host expr call AuthzFreeCentralAccessPolicyCache stdcall lib "authz" }
+    pub AUTHZ_SKIP_TOKEN_GROUPS = 2
+    pub AUTHZ_REQUIRE_S4U_LOGON = 4
+    pub AUTHZ_COMPUTE_PRIVILEGES = 8
+    pub AUTHZ_GENERATE_SUCCESS_AUDIT = 1
+    pub AUTHZ_GENERATE_FAILURE_AUDIT = 2
+    pub AUTHZ_SECURITY_ATTRIBUTE_TYPE_INVALID = 0
+    pub AUTHZ_SECURITY_ATTRIBUTE_TYPE_INT64 = 1
+    pub AUTHZ_SECURITY_ATTRIBUTE_TYPE_UINT64 = 2
+    pub AUTHZ_SECURITY_ATTRIBUTE_TYPE_STRING = 3
+    pub AUTHZ_SECURITY_ATTRIBUTE_TYPE_FQBN = 4
+    pub AUTHZ_SECURITY_ATTRIBUTE_TYPE_SID = 5
+    pub AUTHZ_SECURITY_ATTRIBUTE_TYPE_BOOLEAN = 6
+    pub AUTHZ_SECURITY_ATTRIBUTE_TYPE_OCTET_STRING = 16
+    pub AUTHZ_SECURITY_ATTRIBUTE_NON_INHERITABLE = 1
+    pub AUTHZ_SECURITY_ATTRIBUTE_VALUE_CASE_SENSITIVE = 2
+    pub AUTHZ_SECURITY_ATTRIBUTE_VALID_FLAGS = 3
+    pub AUTHZ_SECURITY_ATTRIBUTES_INFORMATION_VERSION_V1 = 1
+    pub AUTHZ_SECURITY_ATTRIBUTES_INFORMATION_VERSION = 1
+    pub AUTHZ_ACCESS_CHECK_NO_DEEP_COPY_SD = 1
+    pub AUTHZ_RM_FLAG_NO_AUDIT = 1
+    pub AUTHZ_RM_FLAG_INITIALIZE_UNDER_IMPERSONATION = 2
+    pub AUTHZ_RM_FLAG_NO_CENTRAL_ACCESS_POLICIES = 4
+    pub AUTHZ_VALID_RM_INIT_FLAGS = 7
+    pub AUTHZ_RPC_INIT_INFO_CLIENT_VERSION_V1 = 1
+    pub AUTHZ_INIT_INFO_VERSION_V1 = 1
+    pub AUTHZ_NO_SUCCESS_AUDIT = 1
+    pub AUTHZ_NO_FAILURE_AUDIT = 2
+    pub AUTHZ_NO_ALLOC_STRINGS = 4
+    pub AUTHZ_WPD_CATEGORY_FLAG = 16
+    pub AUTHZ_VALID_OBJECT_ACCESS_AUDIT_FLAGS = 23
+    pub AUTHZ_FLAG_ALLOW_MULTIPLE_SOURCE_INSTANCES = 1
+    pub AUTHZ_SECURITY_ATTRIBUTE_OPERATION_NONE = 0
+    pub AUTHZ_SECURITY_ATTRIBUTE_OPERATION_REPLACE_ALL = 1
+    pub AUTHZ_SECURITY_ATTRIBUTE_OPERATION_ADD = 2
+    pub AUTHZ_SECURITY_ATTRIBUTE_OPERATION_DELETE = 3
+    pub AUTHZ_SECURITY_ATTRIBUTE_OPERATION_REPLACE = 4
+    pub AUTHZ_SID_OPERATION_NONE = 0
+    pub AUTHZ_SID_OPERATION_REPLACE_ALL = 1
+    pub AUTHZ_SID_OPERATION_ADD = 2
+    pub AUTHZ_SID_OPERATION_DELETE = 3
+    pub AUTHZ_SID_OPERATION_REPLACE = 4
+    pub AuthzContextInfoUserSid = 1
+    pub AuthzContextInfoGroupsSids = 2
+    pub AuthzContextInfoRestrictedSids = 3
+    pub AuthzContextInfoPrivileges = 4
+    pub AuthzContextInfoExpirationTime = 5
+    pub AuthzContextInfoServerContext = 6
+    pub AuthzContextInfoIdentifier = 7
+    pub AuthzContextInfoSource = 8
+    pub AuthzContextInfoAll = 9
+    pub AuthzContextInfoAuthenticationId = 10
+    pub AuthzContextInfoSecurityAttributes = 11
+    pub AuthzContextInfoDeviceSids = 12
+    pub AuthzContextInfoUserClaims = 13
+    pub AuthzContextInfoDeviceClaims = 14
+    pub AuthzContextInfoAppContainerSid = 15
+    pub AuthzContextInfoCapabilitySids = 16
+    pub AuthzAuditEventInfoFlags = 1
+    pub AuthzAuditEventInfoOperationType = 2
+    pub AuthzAuditEventInfoObjectType = 3
+    pub AuthzAuditEventInfoObjectName = 4
+    pub AuthzAuditEventInfoAdditionalInfo = 5
+}
+// left out, AUDIT_PARAMS: it holds an address, and a program has none to give: AuthzReportSecurityEventFromParams
+// left out, AUTHZ_ACCESS_REQUEST: it holds an address, and a program has none to give: AuthzAccessCheck, AuthzCachedAccessCheck, AuthzEvaluateSacl, AuthzOpenObjectAudit
+// left out, AUTHZ_RPC_INIT_INFO_CLIENT: it holds an address, and a program has none to give: AuthzInitializeRemoteResourceManager
+// left out, AUTHZ_SOURCE_SCHEMA_REGISTRATION: it holds a union no one member of which says it whole: AuthzEnumerateSecurityEventSources, AuthzInstallSecurityEventSource
+// left out, UTF-16 text: AuthzRegisterSecurityEventSource, AuthzUninstallSecurityEventSource
+// left out, a handle answered through a pointer: AuthzAddSidsToContext, AuthzInitializeCompoundContext, AuthzInitializeContextFromToken, AuthzInitializeResourceManager, AuthzInitializeResourceManagerEx, AuthzRegisterCapChangeNotification, AuthzUnregisterSecurityEventSource
+// left out, a pointer to what the header does not say: AuthzGetInformationFromContext, AuthzInitializeContextFromAuthzContext
+// left out, an address, PSID: AuthzInitializeContextFromSid, AuthzSetAppContainerInformation
+// left out, it takes any number of arguments: AuthzInitializeObjectAccessAuditEvent, AuthzInitializeObjectAccessAuditEvent2, AuthzReportSecurityEvent

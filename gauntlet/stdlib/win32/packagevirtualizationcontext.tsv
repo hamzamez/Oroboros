@@ -1,0 +1,9 @@
+fn	CreatePackageVirtualizationContext	dll=kernel32 x86=8	extern HRESULT __stdcall CreatePackageVirtualizationContext(_In_opt_ PCWSTR packageFamilyName, _Out_ PACKAGE_VIRTUALIZATION_CONTEXT_HANDLE *context)
+fn	ActivatePackageVirtualizationContext	dll=kernel32 x86=8	extern HRESULT __stdcall ActivatePackageVirtualizationContext(_In_ PACKAGE_VIRTUALIZATION_CONTEXT_HANDLE context, _Out_ ULONG_PTR *cookie)
+fn	ReleasePackageVirtualizationContext	dll=kernel32 x86=4	extern void __stdcall ReleasePackageVirtualizationContext(_In_ PACKAGE_VIRTUALIZATION_CONTEXT_HANDLE context)
+fn	DeactivatePackageVirtualizationContext	dll=kernel32 x86=4	extern void __stdcall DeactivatePackageVirtualizationContext(_In_ ULONG_PTR cookie)
+fn	DuplicatePackageVirtualizationContext	dll=kernel32 x86=8	extern HRESULT __stdcall DuplicatePackageVirtualizationContext(_In_ PACKAGE_VIRTUALIZATION_CONTEXT_HANDLE sourceContext, _Out_ PACKAGE_VIRTUALIZATION_CONTEXT_HANDLE *destContext)
+fn	GetCurrentPackageVirtualizationContext	dll=kernel32 x86=0	extern PACKAGE_VIRTUALIZATION_CONTEXT_HANDLE __stdcall GetCurrentPackageVirtualizationContext()
+fn	GetProcessesInVirtualizationContext	dll=kernel32 x86=12	extern HRESULT __stdcall GetProcessesInVirtualizationContext(_In_ PCWSTR packageFamilyName, _Out_ UINT *count, _Out_ HANDLE **processes)
+type	struct PACKAGE_VIRTUALIZATION_CONTEXT_HANDLE__		struct PACKAGE_VIRTUALIZATION_CONTEXT_HANDLE__ { int unused; }
+type	PACKAGE_VIRTUALIZATION_CONTEXT_HANDLE		typedef struct PACKAGE_VIRTUALIZATION_CONTEXT_HANDLE__ *PACKAGE_VIRTUALIZATION_CONTEXT_HANDLE

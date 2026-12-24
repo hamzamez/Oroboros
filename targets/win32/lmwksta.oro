@@ -1,0 +1,65 @@
+// lmwksta.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/lmwksta.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/lmwksta {
+    use windows/minwindef
+    pub fn NetWkstaUserEnum(servername ∈ Option(ptr), level ∈ minwindef.DWORD, bufptr ∈ Option(ptr), prefmaxlen ∈ minwindef.DWORD, resumehandle ∈ Option(ptr)) (entriesread ∈ minwindef.DWORD, totalentries ∈ minwindef.DWORD, r ∈ minwindef.DWORD) { host expr call NetWkstaUserEnum(servername, level, bufptr, prefmaxlen, &entriesread, &totalentries, resumehandle) stdcall lib "netapi32" }
+    pub fn NetWkstaUserEnum_resumehandle(servername ∈ Option(ptr), level ∈ minwindef.DWORD, bufptr ∈ Option(ptr), prefmaxlen ∈ minwindef.DWORD, resumehandle ∈ minwindef.DWORD inout) (entriesread ∈ minwindef.DWORD, totalentries ∈ minwindef.DWORD, r ∈ minwindef.DWORD) { host expr call NetWkstaUserEnum(servername, level, bufptr, prefmaxlen, &entriesread, &totalentries, &resumehandle) stdcall lib "netapi32" }
+    pub fn NetWkstaTransportDel(servername ∈ Option(ptr), transportname ∈ Option(ptr), ucond ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) { host expr call NetWkstaTransportDel stdcall lib "netapi32" }
+    pub WKSTA_PLATFORM_ID_PARMNUM = 100
+    pub WKSTA_COMPUTERNAME_PARMNUM = 1
+    pub WKSTA_LANGROUP_PARMNUM = 2
+    pub WKSTA_VER_MAJOR_PARMNUM = 4
+    pub WKSTA_VER_MINOR_PARMNUM = 5
+    pub WKSTA_LOGGED_ON_USERS_PARMNUM = 6
+    pub WKSTA_LANROOT_PARMNUM = 7
+    pub WKSTA_LOGON_DOMAIN_PARMNUM = 8
+    pub WKSTA_LOGON_SERVER_PARMNUM = 9
+    pub WKSTA_CHARWAIT_PARMNUM = 10
+    pub WKSTA_CHARTIME_PARMNUM = 11
+    pub WKSTA_CHARCOUNT_PARMNUM = 12
+    pub WKSTA_KEEPCONN_PARMNUM = 13
+    pub WKSTA_KEEPSEARCH_PARMNUM = 14
+    pub WKSTA_MAXCMDS_PARMNUM = 15
+    pub WKSTA_NUMWORKBUF_PARMNUM = 16
+    pub WKSTA_MAXWRKCACHE_PARMNUM = 17
+    pub WKSTA_SESSTIMEOUT_PARMNUM = 18
+    pub WKSTA_SIZERROR_PARMNUM = 19
+    pub WKSTA_NUMALERTS_PARMNUM = 20
+    pub WKSTA_NUMSERVICES_PARMNUM = 21
+    pub WKSTA_NUMCHARBUF_PARMNUM = 22
+    pub WKSTA_SIZCHARBUF_PARMNUM = 23
+    pub WKSTA_ERRLOGSZ_PARMNUM = 27
+    pub WKSTA_PRINTBUFTIME_PARMNUM = 28
+    pub WKSTA_SIZWORKBUF_PARMNUM = 29
+    pub WKSTA_MAILSLOTS_PARMNUM = 30
+    pub WKSTA_NUMDGRAMBUF_PARMNUM = 31
+    pub WKSTA_WRKHEURISTICS_PARMNUM = 32
+    pub WKSTA_MAXTHREADS_PARMNUM = 33
+    pub WKSTA_LOCKQUOTA_PARMNUM = 41
+    pub WKSTA_LOCKINCREMENT_PARMNUM = 42
+    pub WKSTA_LOCKMAXIMUM_PARMNUM = 43
+    pub WKSTA_PIPEINCREMENT_PARMNUM = 44
+    pub WKSTA_PIPEMAXIMUM_PARMNUM = 45
+    pub WKSTA_DORMANTFILELIMIT_PARMNUM = 46
+    pub WKSTA_CACHEFILETIMEOUT_PARMNUM = 47
+    pub WKSTA_USEOPPORTUNISTICLOCKING_PARMNUM = 48
+    pub WKSTA_USEUNLOCKBEHIND_PARMNUM = 49
+    pub WKSTA_USECLOSEBEHIND_PARMNUM = 50
+    pub WKSTA_BUFFERNAMEDPIPES_PARMNUM = 51
+    pub WKSTA_USELOCKANDREADANDUNLOCK_PARMNUM = 52
+    pub WKSTA_UTILIZENTCACHING_PARMNUM = 53
+    pub WKSTA_USERAWREAD_PARMNUM = 54
+    pub WKSTA_USERAWWRITE_PARMNUM = 55
+    pub WKSTA_USEWRITERAWWITHDATA_PARMNUM = 56
+    pub WKSTA_USEENCRYPTION_PARMNUM = 57
+    pub WKSTA_BUFFILESWITHDENYWRITE_PARMNUM = 58
+    pub WKSTA_BUFFERREADONLYFILES_PARMNUM = 59
+    pub WKSTA_FORCECORECREATEMODE_PARMNUM = 60
+    pub WKSTA_USE512BYTESMAXTRANSFER_PARMNUM = 61
+    pub WKSTA_READAHEADTHRUPUT_PARMNUM = 62
+    pub WKSTA_OTH_DOMAINS_PARMNUM = 101
+    pub TRANSPORT_QUALITYOFSERVICE_PARMNUM = 201
+    pub TRANSPORT_NAME_PARMNUM = 202
+}
+// left out, a count written _Inexpressible_("varies"): NetWkstaSetInfo, NetWkstaUserSetInfo
+// left out, a pointer whose direction the header does not say: NetWkstaGetInfo, NetWkstaTransportAdd, NetWkstaTransportEnum, NetWkstaUserGetInfo

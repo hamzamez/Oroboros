@@ -1,0 +1,93 @@
+// wldp.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/wldp.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/wldp {
+    use windows/basetsd
+    use windows/guiddef
+    use windows/minwindef
+    use windows/winnt
+    pub set WLDP_EXECUTION_EVALUATION_OPTIONS = -2^31..2^31-1
+    pub set WLDP_EXECUTION_POLICY = -2^31..2^31-1
+    pub set WLDP_HOST_ID = -2^31..2^31-1
+    pub set WLDP_HOST_INFORMATION = record { dwRevision ∈ minwindef.DWORD, dwHostId ∈ WLDP_HOST_ID, szSource ∈ basetsd.ULONG_PTR, hSource ∈ Option(winnt.HANDLE) }
+    repr WLDP_HOST_INFORMATION c(dwRevision, dwHostId, szSource, hSource)
+    pub fn WldpGetLockdownPolicy(hostInformation ∈ Option(ptr), lockdownFlags ∈ minwindef.DWORD) (lockdownState ∈ minwindef.DWORD, r ∈ winnt.HRESULT) { host expr call WldpGetLockdownPolicy(hostInformation, &lockdownState, lockdownFlags) stdcall lib "wldp" }
+    pub fn WldpSetDynamicCodeTrust(fileHandle ∈ winnt.HANDLE) (r ∈ winnt.HRESULT) { host expr call WldpSetDynamicCodeTrust stdcall lib "wldp" }
+    pub fn WldpIsDynamicCodePolicyEnabled() (isEnabled ∈ minwindef.BOOL, r ∈ winnt.HRESULT) { host expr call WldpIsDynamicCodePolicyEnabled(&isEnabled) stdcall lib "wldp" }
+    pub fn WldpCanExecuteFile(host_ ∈ guiddef.GUID, options ∈ WLDP_EXECUTION_EVALUATION_OPTIONS, fileHandle ∈ winnt.HANDLE, auditInfo ∈ Option(ptr)) (result ∈ WLDP_EXECUTION_POLICY, r ∈ winnt.HRESULT) { host expr call WldpCanExecuteFile(&host_, options, fileHandle, auditInfo, &result) stdcall lib "wldp" }
+    pub fn WldpCanExecuteBuffer(host_ ∈ guiddef.GUID, options ∈ WLDP_EXECUTION_EVALUATION_OPTIONS, buffer ∈ Array(0..255), auditInfo ∈ Option(ptr)) (result ∈ WLDP_EXECUTION_POLICY, r ∈ winnt.HRESULT) where len(buffer) <= 2^32-1 ensure buffer' == buffer { host expr call WldpCanExecuteBuffer(&host_, options, buffer, len(buffer), auditInfo, &result) stdcall lib "wldp" }
+    pub fn WldpCanExecuteFileFromDetachedSignature(host_ ∈ guiddef.GUID, options ∈ WLDP_EXECUTION_EVALUATION_OPTIONS, contentFileHandle ∈ winnt.HANDLE, signatureFileHandle ∈ winnt.HANDLE, auditInfo ∈ Option(ptr)) (result ∈ WLDP_EXECUTION_POLICY, r ∈ winnt.HRESULT) { host expr call WldpCanExecuteFileFromDetachedSignature(&host_, options, contentFileHandle, signatureFileHandle, auditInfo, &result) stdcall lib "wldp" }
+    pub WLDP_LOCKDOWN_UNDEFINED = 0
+    pub WLDP_LOCKDOWN_DEFINED_FLAG = 2147483648
+    pub WLDP_LOCKDOWN_CONFIG_CI_FLAG = 1
+    pub WLDP_LOCKDOWN_CONFIG_CI_AUDIT_FLAG = 2
+    pub WLDP_LOCKDOWN_UMCIENFORCE_FLAG = 4
+    pub WLDP_LOCKDOWN_AUDIT_FLAG = 8
+    pub WLDP_LOCKDOWN_EXCLUSION_FLAG = 16
+    pub WLDP_LOCKDOWN_ALL_FLAGS = 2147483679
+    pub WLDP_LOCKDOWN_OFF = 2147483648
+    pub WLDP_LOCKDOWN_DEBUG = 2147483668
+    pub WLDP_LOCKDOWN_AUDIT = 2147483676
+    pub WLDP_LOCKDOWN_ENFORCE = 2147483652
+    pub WLDP_LOCKDOWN_CONFIG_CI = 2147483653
+    pub WLDP_LOCKDOWN_CONFIG_CI_AUDIT = 2147483655
+    pub WLDP_LOCKDOWN_OFF_MASK = 2147483652
+    pub WLDP_LOCKDOWN_DEBUG_MASK = 2147483676
+    pub WLDP_LOCKDOWN_AUDIT_MASK = 2147483676
+    pub WLDP_LOCKDOWN_ENFORCE_MASK = 2147483676
+    pub WLDP_LOCKDOWN_CONFIG_CI_MASK = 2147483653
+    pub WLDP_LOCKDOWN_CONFIG_CI_AUDIT_MASK = 2147483655
+    pub WLDP_HOST_INFORMATION_REVISION = 1
+    pub WLDP_FLAGS_SKIPSIGNATUREVALIDATION = 256
+    pub WLDP_HOST_RUNDLL32 = 0
+    pub WLDP_HOST_SVCHOST = 1
+    pub WLDP_HOST_MAX = 2
+    pub WLDP_HOST_ID_UNKNOWN = 0
+    pub WLDP_HOST_ID_GLOBAL = 1
+    pub WLDP_HOST_ID_VBA = 2
+    pub WLDP_HOST_ID_WSH = 3
+    pub WLDP_HOST_ID_POWERSHELL = 4
+    pub WLDP_HOST_ID_IE = 5
+    pub WLDP_HOST_ID_MSI = 6
+    pub WLDP_HOST_ID_ALL = 7
+    pub WLDP_HOST_ID_MAX = 8
+    pub DECISION_LOCATION_REFRESH_GLOBAL_DATA = 0
+    pub DECISION_LOCATION_PARAMETER_VALIDATION = 1
+    pub DECISION_LOCATION_AUDIT = 2
+    pub DECISION_LOCATION_FAILED_CONVERT_GUID = 3
+    pub DECISION_LOCATION_ENTERPRISE_DEFINED_CLASS_ID = 4
+    pub DECISION_LOCATION_GLOBAL_BUILT_IN_LIST = 5
+    pub DECISION_LOCATION_PROVIDER_BUILT_IN_LIST = 6
+    pub DECISION_LOCATION_ENFORCE_STATE_LIST = 7
+    pub DECISION_LOCATION_NOT_FOUND = 8
+    pub DECISION_LOCATION_UNKNOWN = 9
+    pub KEY_UNKNOWN = 0
+    pub KEY_OVERRIDE = 1
+    pub KEY_ALL_KEYS = 2
+    pub VALUENAME_UNKNOWN = 0
+    pub VALUENAME_ENTERPRISE_DEFINED_CLASS_ID = 1
+    pub VALUENAME_BUILT_IN_LIST = 2
+    pub WLDP_WINDOWS_LOCKDOWN_MODE_UNLOCKED = 0
+    pub WLDP_WINDOWS_LOCKDOWN_MODE_TRIAL = 1
+    pub WLDP_WINDOWS_LOCKDOWN_MODE_LOCKED = 2
+    pub WLDP_WINDOWS_LOCKDOWN_MODE_MAX = 3
+    pub WLDP_WINDOWS_LOCKDOWN_RESTRICTION_NONE = 0
+    pub WLDP_WINDOWS_LOCKDOWN_RESTRICTION_NOUNLOCK = 1
+    pub WLDP_WINDOWS_LOCKDOWN_RESTRICTION_NOUNLOCK_PERMANENT = 2
+    pub WLDP_WINDOWS_LOCKDOWN_RESTRICTION_MAX = 3
+    pub WLDP_POLICY_SETTING_AV_PERF_MODE = 1000
+    pub WLDP_EXECUTION_POLICY_BLOCKED = 0
+    pub WLDP_EXECUTION_POLICY_ALLOWED = 1
+    pub WLDP_EXECUTION_POLICY_REQUIRE_SANDBOX = 2
+    pub WLDP_EXECUTION_EVALUATION_OPTION_NONE = 0
+    pub WLDP_EXECUTION_EVALUATION_OPTION_EXECUTE_IN_INTERACTIVE_SESSION = 1
+    pub WLDP_SECURE_SETTING_VALUE_TYPE_BOOLEAN = 0
+    pub WLDP_SECURE_SETTING_VALUE_TYPE_ULONG = 1
+    pub WLDP_SECURE_SETTING_VALUE_TYPE_BINARY = 2
+    pub WLDP_SECURE_SETTING_VALUE_TYPE_STRING = 3
+}
+// left out, LSA_UNICODE_STRING: it holds an address, and a program has none to give: WldpQuerySecurityPolicy
+// left out, UTF-16 text: WldpGetApplicationSettingBoolean, WldpGetApplicationSettingStringList, WldpGetApplicationSettingStringSet
+// left out, WLDP_HOST_INFORMATION: it holds an address, and a program has none to give: WldpIsClassInApprovedList
+// left out, a COM interface: WldpCanExecuteStream
+// left out, a pointer whose direction the header does not say: WldpQueryDynamicCodeTrust
+// left out, a table of WLDP_DEVICE_SECURITY_INFORMATION, and a C table here is of bytes: WldpQueryDeviceSecurityInformation

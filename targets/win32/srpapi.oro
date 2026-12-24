@@ -1,0 +1,33 @@
+// srpapi.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/srpapi.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/srpapi {
+    use windows/bcrypt
+    use windows/minwindef
+    use windows/winnt
+    pub set ENTERPRISE_DATA_POLICIES = -2^31..2^31-1
+    pub set HTHREAD_NETWORK_CONTEXT = record { ThreadId ∈ minwindef.DWORD, ThreadContext ∈ Option(winnt.HANDLE) }
+    repr HTHREAD_NETWORK_CONTEXT c(ThreadId, ThreadContext)
+    pub set PSRP_REQUEST = host "_SRP_REQUEST*"
+    pub set SRPHOSTING_TYPE = -2^31..2^31-1
+    pub set SRPHOSTING_VERSION = -2^31..2^31-1
+    pub fn SrpCloseThreadNetworkContext(threadNetworkContext ∈ HTHREAD_NETWORK_CONTEXT inout) (r ∈ winnt.HRESULT) { host expr call SrpCloseThreadNetworkContext(&threadNetworkContext) stdcall lib "srpapi" }
+    pub fn SrpSetTokenEnterpriseId(tokenHandle ∈ winnt.HANDLE, enterpriseId ∈ Option(ptr)) (r ∈ winnt.HRESULT) { host expr call SrpSetTokenEnterpriseId stdcall lib "srpapi" }
+    pub fn SrpGetEnterpriseIds(tokenHandle ∈ winnt.HANDLE, numberOfBytes ∈ minwindef.ULONG inout, enterpriseIds ∈ Array(0..255) inout) (enterpriseIdCount ∈ minwindef.ULONG, r ∈ winnt.HRESULT) where numberOfBytes <= len(enterpriseIds) { host expr call SrpGetEnterpriseIds(tokenHandle, &numberOfBytes, enterpriseIds, &enterpriseIdCount) stdcall lib "srpapi" }
+    pub fn SrpEnablePermissiveModeFileEncryption(enterpriseId ∈ Option(ptr)) (r ∈ winnt.HRESULT) { host expr call SrpEnablePermissiveModeFileEncryption stdcall lib "srpapi" }
+    pub fn SrpDisablePermissiveModeFileEncryption() (r ∈ winnt.HRESULT) { host expr call SrpDisablePermissiveModeFileEncryption stdcall lib "srpapi" }
+    pub fn SrpGetEnterprisePolicy(tokenHandle ∈ winnt.HANDLE) (policyFlags ∈ ENTERPRISE_DATA_POLICIES, r ∈ winnt.HRESULT) { host expr call SrpGetEnterprisePolicy(tokenHandle, &policyFlags) stdcall lib "srpapi" }
+    pub fn SrpIsTokenService(TokenHandle ∈ winnt.HANDLE) (IsTokenService ∈ winnt.BOOLEAN, r ∈ bcrypt.NTSTATUS) { host expr call SrpIsTokenService(TokenHandle, &IsTokenService) lib "srpapi" }
+    pub fn SrpIsAllowed(FileInfo ∈ PSRP_REQUEST) (r ∈ bcrypt.NTSTATUS) { host expr call SrpIsAllowed lib "srpapi" }
+    pub fn SrpHostingTerminate(Type ∈ SRPHOSTING_TYPE) () { host stmt call SrpHostingTerminate lib "srpapi" }
+    pub ENTERPRISE_POLICY_NONE = 0
+    pub ENTERPRISE_POLICY_ALLOWED = 1
+    pub ENTERPRISE_POLICY_ENLIGHTENED = 2
+    pub ENTERPRISE_POLICY_EXEMPT = 4
+    pub SRPHOSTING_TYPE_NONE = 0
+    pub SRPHOSTING_TYPE_WINHTTP = 1
+    pub SRPHOSTING_TYPE_WININET = 2
+    pub SRPHOSTING_VERSION1 = 1
+}
+// left out, PACKAGE_ID: it holds an address, and a program has none to give: SrpDoesPolicyAllowAppExecution
+// left out, UTF-16 text: SrpCreateThreadNetworkContext
+// left out, a pointer to what the header does not say: SrpHostingInitialize

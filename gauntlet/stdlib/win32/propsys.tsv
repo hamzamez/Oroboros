@@ -1,0 +1,215 @@
+fn	PropVariantToWinRTPropertyValue	dll=propsys x86=12	extern __declspec(dllimport) HRESULT __stdcall PropVariantToWinRTPropertyValue(_In_ const PROPVARIANT *const propvar, _In_ const IID *const riid, void **ppv)
+fn	WinRTPropertyValueToPropVariant	dll=propsys x86=8	extern __declspec(dllimport) HRESULT __stdcall WinRTPropertyValueToPropVariant(_In_opt_ IUnknown *punkPropertyValue, _Out_ PROPVARIANT *ppropvar)
+fn	PSFormatForDisplay	dll=propsys x86=20	extern __declspec(dllimport) HRESULT __stdcall PSFormatForDisplay(_In_ const PROPERTYKEY *const propkey, _In_ const PROPVARIANT *const propvar, _In_ PROPDESC_FORMAT_FLAGS pdfFlags, _Out_writes_(cchText) LPWSTR pwszText, _In_ DWORD cchText)
+fn	PSFormatForDisplayAlloc	dll=propsys x86=16	extern __declspec(dllimport) HRESULT __stdcall PSFormatForDisplayAlloc(_In_ const PROPERTYKEY *const key, _In_ const PROPVARIANT *const propvar, _In_ PROPDESC_FORMAT_FLAGS pdff, PWSTR *ppszDisplay)
+fn	PSFormatPropertyValue	dll=propsys x86=16	extern __declspec(dllimport) HRESULT __stdcall PSFormatPropertyValue(_In_ IPropertyStore *pps, _In_ IPropertyDescription *ppd, _In_ PROPDESC_FORMAT_FLAGS pdff, LPWSTR *ppszDisplay)
+fn	PSGetImageReferenceForValue	dll=propsys x86=12	extern __declspec(dllimport) HRESULT __stdcall PSGetImageReferenceForValue(_In_ const PROPERTYKEY *const propkey, _In_ const PROPVARIANT *const propvar, PWSTR *ppszImageRes)
+fn	PSStringFromPropertyKey	dll=propsys x86=12	extern __declspec(dllimport) HRESULT __stdcall PSStringFromPropertyKey(_In_ const PROPERTYKEY *const pkey, _Out_writes_(cch) LPWSTR psz, _In_ UINT cch)
+fn	PSPropertyKeyFromString	dll=propsys x86=8	extern __declspec(dllimport) HRESULT __stdcall PSPropertyKeyFromString(_In_ LPCWSTR pszString, _Out_ PROPERTYKEY *pkey)
+fn	PSCreateMemoryPropertyStore	dll=propsys x86=8	extern __declspec(dllimport) HRESULT __stdcall PSCreateMemoryPropertyStore(_In_ const IID *const riid, void **ppv)
+fn	PSCreateDelayedMultiplexPropertyStore	dll=propsys x86=24	extern __declspec(dllimport) HRESULT __stdcall PSCreateDelayedMultiplexPropertyStore(_In_ GETPROPERTYSTOREFLAGS flags, _In_ IDelayedPropertyStoreFactory *pdpsf, _In_reads_(cStores) const DWORD *rgStoreIds, _In_ DWORD cStores, _In_ const IID *const riid, void **ppv)
+fn	PSCreateMultiplexPropertyStore	dll=propsys x86=16	extern __declspec(dllimport) HRESULT __stdcall PSCreateMultiplexPropertyStore(_In_reads_(cStores) IUnknown **prgpunkStores, _In_ DWORD cStores, _In_ const IID *const riid, void **ppv)
+fn	PSCreatePropertyChangeArray	dll=propsys x86=24	extern __declspec(dllimport) HRESULT __stdcall PSCreatePropertyChangeArray(_In_reads_opt_(cChanges) const PROPERTYKEY *rgpropkey, _In_reads_opt_(cChanges) const PKA_FLAGS *rgflags, _In_reads_opt_(cChanges) const PROPVARIANT *rgpropvar, _In_ UINT cChanges, _In_ const IID *const riid, void **ppv)
+fn	PSCreateSimplePropertyChange	dll=propsys x86=20	extern __declspec(dllimport) HRESULT __stdcall PSCreateSimplePropertyChange(_In_ PKA_FLAGS flags, _In_ const PROPERTYKEY *const key, _In_ const PROPVARIANT *const propvar, _In_ const IID *const riid, void **ppv)
+fn	PSGetPropertyDescription	dll=propsys x86=12	extern __declspec(dllimport) HRESULT __stdcall PSGetPropertyDescription(_In_ const PROPERTYKEY *const propkey, _In_ const IID *const riid, void **ppv)
+fn	PSGetPropertyDescriptionByName	dll=propsys x86=12	extern __declspec(dllimport) HRESULT __stdcall PSGetPropertyDescriptionByName(_In_ LPCWSTR pszCanonicalName, _In_ const IID *const riid, void **ppv)
+fn	PSLookupPropertyHandlerCLSID	dll=propsys x86=8	extern __declspec(dllimport) HRESULT __stdcall PSLookupPropertyHandlerCLSID(_In_ PCWSTR pszFilePath, _Out_ CLSID *pclsid)
+fn	PSGetItemPropertyHandler	dll=propsys x86=16	extern __declspec(dllimport) HRESULT __stdcall PSGetItemPropertyHandler(_In_ IUnknown *punkItem, _In_ BOOL fReadWrite, _In_ const IID *const riid, void **ppv)
+fn	PSGetItemPropertyHandlerWithCreateObject	dll=propsys x86=20	extern __declspec(dllimport) HRESULT __stdcall PSGetItemPropertyHandlerWithCreateObject(_In_ IUnknown *punkItem, _In_ BOOL fReadWrite, _In_ IUnknown *punkCreateObject, _In_ const IID *const riid, void **ppv)
+fn	PSGetPropertyValue	dll=propsys x86=12	extern __declspec(dllimport) HRESULT __stdcall PSGetPropertyValue(_In_ IPropertyStore *pps, _In_ IPropertyDescription *ppd, _Out_ PROPVARIANT *ppropvar)
+fn	PSSetPropertyValue	dll=propsys x86=12	extern __declspec(dllimport) HRESULT __stdcall PSSetPropertyValue(_In_ IPropertyStore *pps, _In_ IPropertyDescription *ppd, _In_ const PROPVARIANT *const propvar)
+fn	PSRegisterPropertySchema	dll=propsys x86=4	extern __declspec(dllimport) HRESULT __stdcall PSRegisterPropertySchema(_In_ PCWSTR pszPath)
+fn	PSUnregisterPropertySchema	dll=propsys x86=4	extern __declspec(dllimport) HRESULT __stdcall PSUnregisterPropertySchema(_In_ PCWSTR pszPath)
+fn	PSRefreshPropertySchema	dll=propsys x86=0	extern __declspec(dllimport) HRESULT __stdcall PSRefreshPropertySchema(void)
+fn	PSEnumeratePropertyDescriptions	dll=propsys x86=12	extern __declspec(dllimport) HRESULT __stdcall PSEnumeratePropertyDescriptions(_In_ PROPDESC_ENUMFILTER filterOn, _In_ const IID *const riid, void **ppv)
+fn	PSGetPropertyKeyFromName	dll=propsys x86=8	extern __declspec(dllimport) HRESULT __stdcall PSGetPropertyKeyFromName(_In_ PCWSTR pszName, _Out_ PROPERTYKEY *ppropkey)
+fn	PSGetNameFromPropertyKey	dll=propsys x86=8	extern __declspec(dllimport) HRESULT __stdcall PSGetNameFromPropertyKey(_In_ const PROPERTYKEY *const propkey, PWSTR *ppszCanonicalName)
+fn	PSCoerceToCanonicalValue	dll=propsys x86=8	extern __declspec(dllimport) HRESULT __stdcall PSCoerceToCanonicalValue(_In_ const PROPERTYKEY *const key, _Inout_ PROPVARIANT *ppropvar)
+fn	PSGetPropertyDescriptionListFromString	dll=propsys x86=12	extern __declspec(dllimport) HRESULT __stdcall PSGetPropertyDescriptionListFromString(_In_ LPCWSTR pszPropList, _In_ const IID *const riid, void **ppv)
+fn	PSCreatePropertyStoreFromPropertySetStorage	dll=propsys x86=16	extern __declspec(dllimport) HRESULT __stdcall PSCreatePropertyStoreFromPropertySetStorage(_In_ IPropertySetStorage *ppss, _In_ DWORD grfMode, _In_ const IID *const riid, void **ppv)
+fn	PSCreatePropertyStoreFromObject	dll=propsys x86=16	extern __declspec(dllimport) HRESULT __stdcall PSCreatePropertyStoreFromObject(_In_ IUnknown *punk, _In_ DWORD grfMode, _In_ const IID *const riid, void **ppv)
+fn	PSCreateAdapterFromPropertyStore	dll=propsys x86=12	extern __declspec(dllimport) HRESULT __stdcall PSCreateAdapterFromPropertyStore(_In_ IPropertyStore *pps, _In_ const IID *const riid, void **ppv)
+fn	PSGetPropertySystem	dll=propsys x86=8	extern __declspec(dllimport) HRESULT __stdcall PSGetPropertySystem(_In_ const IID *const riid, void **ppv)
+fn	PSGetPropertyFromPropertyStorage	dll=propsys x86=16	extern __declspec(dllimport) HRESULT __stdcall PSGetPropertyFromPropertyStorage(_In_reads_bytes_(cb) PCUSERIALIZEDPROPSTORAGE psps, _In_ DWORD cb, _In_ const PROPERTYKEY *const rpkey, _Out_ PROPVARIANT *ppropvar)
+fn	PSGetNamedPropertyFromPropertyStorage	dll=propsys x86=16	extern __declspec(dllimport) HRESULT __stdcall PSGetNamedPropertyFromPropertyStorage(_In_reads_bytes_(cb) PCUSERIALIZEDPROPSTORAGE psps, _In_ DWORD cb, _In_ LPCWSTR pszName, _Out_ PROPVARIANT *ppropvar)
+fn	PSPropertyBag_ReadType	dll=propsys x86=16	extern __declspec(dllimport) HRESULT __stdcall PSPropertyBag_ReadType(_In_ IPropertyBag *propBag, _In_ LPCWSTR propName, _Out_ VARIANT *var, VARTYPE type)
+fn	PSPropertyBag_ReadStr	dll=propsys x86=16	extern __declspec(dllimport) HRESULT __stdcall PSPropertyBag_ReadStr(_In_ IPropertyBag *propBag, _In_ LPCWSTR propName, _Out_writes_(characterCount) LPWSTR value, int characterCount)
+fn	PSPropertyBag_ReadStrAlloc	dll=propsys x86=12	extern __declspec(dllimport) HRESULT __stdcall PSPropertyBag_ReadStrAlloc(_In_ IPropertyBag *propBag, _In_ LPCWSTR propName, PWSTR *value)
+fn	PSPropertyBag_ReadBSTR	dll=propsys x86=12	extern __declspec(dllimport) HRESULT __stdcall PSPropertyBag_ReadBSTR(_In_ IPropertyBag *propBag, _In_ LPCWSTR propName, BSTR *value)
+fn	PSPropertyBag_WriteStr	dll=propsys x86=12	extern __declspec(dllimport) HRESULT __stdcall PSPropertyBag_WriteStr(_In_ IPropertyBag *propBag, _In_ LPCWSTR propName, _In_ LPCWSTR value)
+fn	PSPropertyBag_WriteBSTR	dll=propsys x86=12	extern __declspec(dllimport) HRESULT __stdcall PSPropertyBag_WriteBSTR(_In_ IPropertyBag *propBag, _In_ LPCWSTR propName, _In_ BSTR value)
+fn	PSPropertyBag_ReadInt	dll=propsys x86=12	extern __declspec(dllimport) HRESULT __stdcall PSPropertyBag_ReadInt(_In_ IPropertyBag *propBag, _In_ LPCWSTR propName, _Out_ INT *value)
+fn	PSPropertyBag_WriteInt	dll=propsys x86=12	extern __declspec(dllimport) HRESULT __stdcall PSPropertyBag_WriteInt(_In_ IPropertyBag *propBag, _In_ LPCWSTR propName, INT value)
+fn	PSPropertyBag_ReadSHORT	dll=propsys x86=12	extern __declspec(dllimport) HRESULT __stdcall PSPropertyBag_ReadSHORT(_In_ IPropertyBag *propBag, _In_ LPCWSTR propName, _Out_ SHORT *value)
+fn	PSPropertyBag_WriteSHORT	dll=propsys x86=12	extern __declspec(dllimport) HRESULT __stdcall PSPropertyBag_WriteSHORT(_In_ IPropertyBag *propBag, _In_ LPCWSTR propName, SHORT value)
+fn	PSPropertyBag_ReadLONG	dll=propsys x86=12	extern __declspec(dllimport) HRESULT __stdcall PSPropertyBag_ReadLONG(_In_ IPropertyBag *propBag, _In_ LPCWSTR propName, _Out_ LONG *value)
+fn	PSPropertyBag_WriteLONG	dll=propsys x86=12	extern __declspec(dllimport) HRESULT __stdcall PSPropertyBag_WriteLONG(_In_ IPropertyBag *propBag, _In_ LPCWSTR propName, LONG value)
+fn	PSPropertyBag_ReadDWORD	dll=propsys x86=12	extern __declspec(dllimport) HRESULT __stdcall PSPropertyBag_ReadDWORD(_In_ IPropertyBag *propBag, _In_ LPCWSTR propName, _Out_ DWORD *value)
+fn	PSPropertyBag_WriteDWORD	dll=propsys x86=12	extern __declspec(dllimport) HRESULT __stdcall PSPropertyBag_WriteDWORD(_In_ IPropertyBag *propBag, _In_ LPCWSTR propName, DWORD value)
+fn	PSPropertyBag_ReadBOOL	dll=propsys x86=12	extern __declspec(dllimport) HRESULT __stdcall PSPropertyBag_ReadBOOL(_In_ IPropertyBag *propBag, _In_ LPCWSTR propName, _Out_ BOOL *value)
+fn	PSPropertyBag_WriteBOOL	dll=propsys x86=12	extern __declspec(dllimport) HRESULT __stdcall PSPropertyBag_WriteBOOL(_In_ IPropertyBag *propBag, _In_ LPCWSTR propName, BOOL value)
+fn	PSPropertyBag_ReadPOINTL	dll=propsys x86=12	extern __declspec(dllimport) HRESULT __stdcall PSPropertyBag_ReadPOINTL(_In_ IPropertyBag *propBag, _In_ LPCWSTR propName, _Out_ POINTL *value)
+fn	PSPropertyBag_WritePOINTL	dll=propsys x86=12	extern __declspec(dllimport) HRESULT __stdcall PSPropertyBag_WritePOINTL(_In_ IPropertyBag *propBag, _In_ LPCWSTR propName, _In_ const POINTL *value)
+fn	PSPropertyBag_ReadPOINTS	dll=propsys x86=12	extern __declspec(dllimport) HRESULT __stdcall PSPropertyBag_ReadPOINTS(_In_ IPropertyBag *propBag, _In_ LPCWSTR propName, _Out_ POINTS *value)
+fn	PSPropertyBag_WritePOINTS	dll=propsys x86=12	extern __declspec(dllimport) HRESULT __stdcall PSPropertyBag_WritePOINTS(_In_ IPropertyBag *propBag, _In_ LPCWSTR propName, _In_ const POINTS *value)
+fn	PSPropertyBag_ReadRECTL	dll=propsys x86=12	extern __declspec(dllimport) HRESULT __stdcall PSPropertyBag_ReadRECTL(_In_ IPropertyBag *propBag, _In_ LPCWSTR propName, _Out_ RECTL *value)
+fn	PSPropertyBag_WriteRECTL	dll=propsys x86=12	extern __declspec(dllimport) HRESULT __stdcall PSPropertyBag_WriteRECTL(_In_ IPropertyBag *propBag, _In_ LPCWSTR propName, _In_ const RECTL *value)
+fn	PSPropertyBag_ReadStream	dll=propsys x86=12	extern __declspec(dllimport) HRESULT __stdcall PSPropertyBag_ReadStream(_In_ IPropertyBag *propBag, _In_ LPCWSTR propName, IStream **value)
+fn	PSPropertyBag_WriteStream	dll=propsys x86=12	extern __declspec(dllimport) HRESULT __stdcall PSPropertyBag_WriteStream(_In_ IPropertyBag *propBag, _In_ LPCWSTR propName, _In_ IStream *value)
+fn	PSPropertyBag_Delete	dll=propsys x86=8	extern __declspec(dllimport) HRESULT __stdcall PSPropertyBag_Delete(_In_ IPropertyBag *propBag, _In_ LPCWSTR propName)
+fn	PSPropertyBag_ReadULONGLONG	dll=propsys x86=12	extern __declspec(dllimport) HRESULT __stdcall PSPropertyBag_ReadULONGLONG(_In_ IPropertyBag *propBag, _In_ LPCWSTR propName, _Out_ ULONGLONG *value)
+fn	PSPropertyBag_WriteULONGLONG	dll=propsys x86=16	extern __declspec(dllimport) HRESULT __stdcall PSPropertyBag_WriteULONGLONG(_In_ IPropertyBag *propBag, _In_ LPCWSTR propName, ULONGLONG value)
+fn	PSPropertyBag_ReadUnknown	dll=propsys x86=16	extern __declspec(dllimport) HRESULT __stdcall PSPropertyBag_ReadUnknown(_In_ IPropertyBag *propBag, _In_ LPCWSTR propName, _In_ const IID *const riid, void **ppv)
+fn	PSPropertyBag_WriteUnknown	dll=propsys x86=12	extern __declspec(dllimport) HRESULT __stdcall PSPropertyBag_WriteUnknown(_In_ IPropertyBag *propBag, _In_ LPCWSTR propName, _In_ IUnknown *punk)
+fn	PSPropertyBag_ReadGUID	dll=propsys x86=12	extern __declspec(dllimport) HRESULT __stdcall PSPropertyBag_ReadGUID(_In_ IPropertyBag *propBag, _In_ LPCWSTR propName, _Out_ GUID *value)
+fn	PSPropertyBag_WriteGUID	dll=propsys x86=12	extern __declspec(dllimport) HRESULT __stdcall PSPropertyBag_WriteGUID(_In_ IPropertyBag *propBag, _In_ LPCWSTR propName, _In_ const GUID *value)
+fn	PSPropertyBag_ReadPropertyKey	dll=propsys x86=12	extern __declspec(dllimport) HRESULT __stdcall PSPropertyBag_ReadPropertyKey(_In_ IPropertyBag *propBag, _In_ LPCWSTR propName, _Out_ PROPERTYKEY *value)
+fn	PSPropertyBag_WritePropertyKey	dll=propsys x86=12	extern __declspec(dllimport) HRESULT __stdcall PSPropertyBag_WritePropertyKey(_In_ IPropertyBag *propBag, _In_ LPCWSTR propName, _In_ const PROPERTYKEY *const value)
+type	IPropertyStore		typedef struct IPropertyStore IPropertyStore
+type	INamedPropertyStore		typedef struct INamedPropertyStore INamedPropertyStore
+type	IPropertyDescription		typedef struct IPropertyDescription IPropertyDescription
+type	IDelayedPropertyStoreFactory		typedef struct IDelayedPropertyStoreFactory IDelayedPropertyStoreFactory
+type	GETPROPERTYSTOREFLAGS		typedef enum GETPROPERTYSTOREFLAGS { GPS_DEFAULT = 0, GPS_HANDLERPROPERTIESONLY = 0x1, GPS_READWRITE = 0x2, GPS_TEMPORARY = 0x4, GPS_FASTPROPERTIESONLY = 0x8, GPS_OPENSLOWITEM = 0x10, GPS_DELAYCREATION = 0x20, GPS_BESTEFFORT = 0x40, GPS_NO_OPLOCK = 0x80, GPS_PREFERQUERYPROPERTIES = 0x100, GPS_EXTRINSICPROPERTIES = 0x200, GPS_EXTRINSICPROPERTIESONLY = 0x400, GPS_VOLATILEPROPERTIES = 0x800, GPS_VOLATILEPROPERTIESONLY = 0x1000, GPS_MASK_VALID = 0x1fff } GETPROPERTYSTOREFLAGS
+type	PKA_FLAGS		typedef enum PKA_FLAGS { PKA_SET = 0, PKA_APPEND = (PKA_SET + 1), PKA_DELETE = (PKA_APPEND + 1) } PKA_FLAGS
+type	PROPDESC_FORMAT_FLAGS		typedef enum PROPDESC_FORMAT_FLAGS { PDFF_DEFAULT = 0, PDFF_PREFIXNAME = 0x1, PDFF_FILENAME = 0x2, PDFF_ALWAYSKB = 0x4, PDFF_RESERVED_RIGHTTOLEFT = 0x8, PDFF_SHORTTIME = 0x10, PDFF_LONGTIME = 0x20, PDFF_HIDETIME = 0x40, PDFF_SHORTDATE = 0x80, PDFF_LONGDATE = 0x100, PDFF_HIDEDATE = 0x200, PDFF_RELATIVEDATE = 0x400, PDFF_USEEDITINVITATION = 0x800, PDFF_READONLY = 0x1000, PDFF_NOAUTOREADINGORDER = 0x2000 } PROPDESC_FORMAT_FLAGS
+type	PROPDESC_ENUMFILTER		typedef enum PROPDESC_ENUMFILTER { PDEF_ALL = 0, PDEF_SYSTEM = 1, PDEF_NONSYSTEM = 2, PDEF_VIEWABLE = 3, PDEF_QUERYABLE = 4, PDEF_INFULLTEXTQUERY = 5, PDEF_COLUMN = 6 } PROPDESC_ENUMFILTER
+type	SERIALIZEDPROPSTORAGE		typedef struct tagSERIALIZEDPROPSTORAGE SERIALIZEDPROPSTORAGE
+type	PCUSERIALIZEDPROPSTORAGE	x86=differs	typedef const SERIALIZEDPROPSTORAGE __unaligned *PCUSERIALIZEDPROPSTORAGE
+const	PKEY_PIDSTR_MAX	10
+const	GUIDSTRING_MAX	39
+const	PKEYSTR_MAX	50
+const	GPS_DEFAULT	0
+const	GPS_HANDLERPROPERTIESONLY	1
+const	GPS_READWRITE	2
+const	GPS_TEMPORARY	4
+const	GPS_FASTPROPERTIESONLY	8
+const	GPS_OPENSLOWITEM	16
+const	GPS_DELAYCREATION	32
+const	GPS_BESTEFFORT	64
+const	GPS_NO_OPLOCK	128
+const	GPS_PREFERQUERYPROPERTIES	256
+const	GPS_EXTRINSICPROPERTIES	512
+const	GPS_EXTRINSICPROPERTIESONLY	1024
+const	GPS_VOLATILEPROPERTIES	2048
+const	GPS_VOLATILEPROPERTIESONLY	4096
+const	GPS_MASK_VALID	8191
+const	PKA_SET	0
+const	PKA_APPEND	1
+const	PKA_DELETE	2
+const	PSC_NORMAL	0
+const	PSC_NOTINSOURCE	1
+const	PSC_DIRTY	2
+const	PSC_READONLY	3
+const	PET_DISCRETEVALUE	0
+const	PET_RANGEDVALUE	1
+const	PET_DEFAULTVALUE	2
+const	PET_ENDRANGE	3
+const	PDTF_DEFAULT	0
+const	PDTF_MULTIPLEVALUES	1
+const	PDTF_ISINNATE	2
+const	PDTF_ISGROUP	4
+const	PDTF_CANGROUPBY	8
+const	PDTF_CANSTACKBY	16
+const	PDTF_ISTREEPROPERTY	32
+const	PDTF_INCLUDEINFULLTEXTQUERY	64
+const	PDTF_ISVIEWABLE	128
+const	PDTF_ISQUERYABLE	256
+const	PDTF_CANBEPURGED	512
+const	PDTF_SEARCHRAWVALUE	1024
+const	PDTF_DONTCOERCEEMPTYSTRINGS	2048
+const	PDTF_ALWAYSINSUPPLEMENTALSTORE	4096
+const	PDTF_ISSYSTEMPROPERTY	-2147483648
+const	PDTF_MASK_ALL	-2147475457
+const	PDVF_DEFAULT	0
+const	PDVF_CENTERALIGN	1
+const	PDVF_RIGHTALIGN	2
+const	PDVF_BEGINNEWGROUP	4
+const	PDVF_FILLAREA	8
+const	PDVF_SORTDESCENDING	16
+const	PDVF_SHOWONLYIFPRESENT	32
+const	PDVF_SHOWBYDEFAULT	64
+const	PDVF_SHOWINPRIMARYLIST	128
+const	PDVF_SHOWINSECONDARYLIST	256
+const	PDVF_HIDELABEL	512
+const	PDVF_HIDDEN	2048
+const	PDVF_CANWRAP	4096
+const	PDVF_MASK_ALL	7167
+const	PDDT_STRING	0
+const	PDDT_NUMBER	1
+const	PDDT_BOOLEAN	2
+const	PDDT_DATETIME	3
+const	PDDT_ENUMERATED	4
+const	PDGR_DISCRETE	0
+const	PDGR_ALPHANUMERIC	1
+const	PDGR_SIZE	2
+const	PDGR_DYNAMIC	3
+const	PDGR_DATE	4
+const	PDGR_PERCENT	5
+const	PDGR_ENUMERATED	6
+const	PDFF_DEFAULT	0
+const	PDFF_PREFIXNAME	1
+const	PDFF_FILENAME	2
+const	PDFF_ALWAYSKB	4
+const	PDFF_RESERVED_RIGHTTOLEFT	8
+const	PDFF_SHORTTIME	16
+const	PDFF_LONGTIME	32
+const	PDFF_HIDETIME	64
+const	PDFF_SHORTDATE	128
+const	PDFF_LONGDATE	256
+const	PDFF_HIDEDATE	512
+const	PDFF_RELATIVEDATE	1024
+const	PDFF_USEEDITINVITATION	2048
+const	PDFF_READONLY	4096
+const	PDFF_NOAUTOREADINGORDER	8192
+const	PDSD_GENERAL	0
+const	PDSD_A_Z	1
+const	PDSD_LOWEST_HIGHEST	2
+const	PDSD_SMALLEST_BIGGEST	3
+const	PDSD_OLDEST_NEWEST	4
+const	PDRDT_GENERAL	0
+const	PDRDT_DATE	1
+const	PDRDT_SIZE	2
+const	PDRDT_COUNT	3
+const	PDRDT_REVISION	4
+const	PDRDT_LENGTH	5
+const	PDRDT_DURATION	6
+const	PDRDT_SPEED	7
+const	PDRDT_RATE	8
+const	PDRDT_RATING	9
+const	PDRDT_PRIORITY	10
+const	PDAT_DEFAULT	0
+const	PDAT_FIRST	1
+const	PDAT_SUM	2
+const	PDAT_AVERAGE	3
+const	PDAT_DATERANGE	4
+const	PDAT_UNION	5
+const	PDAT_MAX	6
+const	PDAT_MIN	7
+const	PDCOT_NONE	0
+const	PDCOT_STRING	1
+const	PDCOT_SIZE	2
+const	PDCOT_DATETIME	3
+const	PDCOT_BOOLEAN	4
+const	PDCOT_NUMBER	5
+const	PDSIF_DEFAULT	0
+const	PDSIF_ININVERTEDINDEX	1
+const	PDSIF_ISCOLUMN	2
+const	PDSIF_ISCOLUMNSPARSE	4
+const	PDSIF_ALWAYSINCLUDE	8
+const	PDSIF_USEFORTYPEAHEAD	16
+const	PDCIT_NONE	0
+const	PDCIT_ONDISK	1
+const	PDCIT_INMEMORY	2
+const	PDCIT_ONDEMAND	3
+const	PDCIT_ONDISKALL	4
+const	PDCIT_ONDISKVECTOR	5
+const	PDEF_ALL	0
+const	PDEF_SYSTEM	1
+const	PDEF_NONSYSTEM	2
+const	PDEF_VIEWABLE	3
+const	PDEF_QUERYABLE	4
+const	PDEF_INFULLTEXTQUERY	5
+const	PDEF_COLUMN	6
+const	FPSPS_DEFAULT	0
+const	FPSPS_READONLY	1
+const	FPSPS_TREAT_NEW_VALUES_AS_DIRTY	2

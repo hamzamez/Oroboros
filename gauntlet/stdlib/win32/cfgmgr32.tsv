@@ -1,0 +1,710 @@
+fn	CM_Add_Empty_Log_Conf	dll=cfgmgr32 x86=16	__declspec(dllimport) CONFIGRET __stdcall CM_Add_Empty_Log_Conf(_Out_ PLOG_CONF plcLogConf, _In_ DEVINST dnDevInst, _In_ PRIORITY Priority, _In_ ULONG ulFlags)
+fn	CM_Add_Empty_Log_Conf_Ex	dll=cfgmgr32 x86=20	__declspec(dllimport) CONFIGRET __stdcall CM_Add_Empty_Log_Conf_Ex(_Out_ PLOG_CONF plcLogConf, _In_ DEVINST dnDevInst, _In_ PRIORITY Priority, _In_ ULONG ulFlags, _In_opt_ HMACHINE hMachine)
+fn	CM_Add_IDA	dll=cfgmgr32 x86=12	__declspec(dllimport) CONFIGRET __stdcall CM_Add_IDA(_In_ DEVINST dnDevInst, _In_ PSTR pszID, _In_ ULONG ulFlags)
+fn	CM_Add_IDW	dll=cfgmgr32 x86=12	__declspec(dllimport) CONFIGRET __stdcall CM_Add_IDW(_In_ DEVINST dnDevInst, _In_ PWSTR pszID, _In_ ULONG ulFlags)
+fn	CM_Add_ID_ExA	dll=cfgmgr32 x86=16	__declspec(dllimport) CONFIGRET __stdcall CM_Add_ID_ExA(_In_ DEVINST dnDevInst, _In_ PSTR pszID, _In_ ULONG ulFlags, _In_opt_ HMACHINE hMachine)
+fn	CM_Add_ID_ExW	dll=cfgmgr32 x86=16	__declspec(dllimport) CONFIGRET __stdcall CM_Add_ID_ExW(_In_ DEVINST dnDevInst, _In_ PWSTR pszID, _In_ ULONG ulFlags, _In_opt_ HMACHINE hMachine)
+fn	CM_Add_Range	dll=cfgmgr32 x86=24	__declspec(dllimport) CONFIGRET __stdcall CM_Add_Range(_In_ DWORDLONG ullStartValue, _In_ DWORDLONG ullEndValue, _In_ RANGE_LIST rlh, _In_ ULONG ulFlags)
+fn	CM_Add_Res_Des	dll=cfgmgr32 x86=24	__declspec(dllimport) CONFIGRET __stdcall CM_Add_Res_Des(_Out_opt_ PRES_DES prdResDes, _In_ LOG_CONF lcLogConf, _In_ RESOURCEID ResourceID, _In_reads_bytes_(ResourceLen) PCVOID ResourceData, _In_ ULONG ResourceLen, _In_ ULONG ulFlags)
+fn	CM_Add_Res_Des_Ex	dll=cfgmgr32 x86=28	__declspec(dllimport) CONFIGRET __stdcall CM_Add_Res_Des_Ex(_Out_opt_ PRES_DES prdResDes, _In_ LOG_CONF lcLogConf, _In_ RESOURCEID ResourceID, _In_reads_bytes_(ResourceLen) PCVOID ResourceData, _In_ ULONG ResourceLen, _In_ ULONG ulFlags, _In_opt_ HMACHINE hMachine)
+fn	CM_Connect_MachineA	dll=cfgmgr32 x86=8	__declspec(dllimport) CONFIGRET __stdcall CM_Connect_MachineA(_In_opt_ PCSTR UNCServerName, _Out_ PHMACHINE phMachine)
+fn	CM_Connect_MachineW	dll=cfgmgr32 x86=8	__declspec(dllimport) CONFIGRET __stdcall CM_Connect_MachineW(_In_opt_ PCWSTR UNCServerName, _Out_ PHMACHINE phMachine)
+fn	CM_Create_DevNodeA	dll=cfgmgr32 x86=16	__declspec(dllimport) CONFIGRET __stdcall CM_Create_DevNodeA(_Out_ PDEVINST pdnDevInst, _In_ DEVINSTID_A pDeviceID, _In_ DEVINST dnParent, _In_ ULONG ulFlags)
+fn	CM_Create_DevNodeW	dll=cfgmgr32 x86=16	__declspec(dllimport) CONFIGRET __stdcall CM_Create_DevNodeW(_Out_ PDEVINST pdnDevInst, _In_ DEVINSTID_W pDeviceID, _In_ DEVINST dnParent, _In_ ULONG ulFlags)
+fn	CM_Create_DevNode_ExA	dll=cfgmgr32 x86=20	__declspec(dllimport) CONFIGRET __stdcall CM_Create_DevNode_ExA(_Out_ PDEVINST pdnDevInst, _In_ DEVINSTID_A pDeviceID, _In_ DEVINST dnParent, _In_ ULONG ulFlags, _In_opt_ HMACHINE hMachine)
+fn	CM_Create_DevNode_ExW	dll=cfgmgr32 x86=20	__declspec(dllimport) CONFIGRET __stdcall CM_Create_DevNode_ExW(_Out_ PDEVINST pdnDevInst, _In_ DEVINSTID_W pDeviceID, _In_ DEVINST dnParent, _In_ ULONG ulFlags, _In_opt_ HMACHINE hMachine)
+fn	CM_Create_Range_List	dll=cfgmgr32 x86=8	__declspec(dllimport) CONFIGRET __stdcall CM_Create_Range_List(_Out_ PRANGE_LIST prlh, _In_ ULONG ulFlags)
+fn	CM_Delete_Class_Key	dll=cfgmgr32 x86=8	__declspec(dllimport) CONFIGRET __stdcall CM_Delete_Class_Key(_In_ LPGUID ClassGuid, _In_ ULONG ulFlags)
+fn	CM_Delete_Class_Key_Ex	dll=cfgmgr32 x86=12	__declspec(dllimport) CONFIGRET __stdcall CM_Delete_Class_Key_Ex(_In_ LPGUID ClassGuid, _In_ ULONG ulFlags, _In_opt_ HMACHINE hMachine)
+fn	CM_Delete_DevNode_Key	dll=cfgmgr32 x86=12	__declspec(dllimport) CONFIGRET __stdcall CM_Delete_DevNode_Key(_In_ DEVNODE dnDevNode, _In_ ULONG ulHardwareProfile, _In_ ULONG ulFlags)
+fn	CM_Delete_DevNode_Key_Ex	dll=cfgmgr32 x86=16	__declspec(dllimport) CONFIGRET __stdcall CM_Delete_DevNode_Key_Ex(_In_ DEVNODE dnDevNode, _In_ ULONG ulHardwareProfile, _In_ ULONG ulFlags, _In_opt_ HMACHINE hMachine)
+fn	CM_Delete_Range	dll=cfgmgr32 x86=24	__declspec(dllimport) CONFIGRET __stdcall CM_Delete_Range(_In_ DWORDLONG ullStartValue, _In_ DWORDLONG ullEndValue, _In_ RANGE_LIST rlh, _In_ ULONG ulFlags)
+fn	CM_Detect_Resource_Conflict	dll=cfgmgr32 x86=24	_SA_annotes3(SAL_name, "__drv_preferredFunction", "", "2") _GrouP_(_Pre_ _SA_annotes2(SAL_preferredFunction, "CM_Query_Resource_Conflict_List", "Obsolete") _SAL_nop_impl_) __declspec(dllimport) CONFIGRET __stdcall CM_Detect_Resource_Conflict(_In_ DEVINST dnDevInst, _In_ RESOURCEID ResourceID, _In_reads_bytes_(ResourceLen) PCVOID ResourceData, _In_ ULONG ResourceLen, _Out_ PBOOL pbConflictDetected, _In_ ULONG ulFlags)
+fn	CM_Detect_Resource_Conflict_Ex	dll=cfgmgr32 x86=28	_SA_annotes3(SAL_name, "__drv_preferredFunction", "", "2") _GrouP_(_Pre_ _SA_annotes2(SAL_preferredFunction, "CM_Query_Resource_Conflict_List", "Obsolete") _SAL_nop_impl_) __declspec(dllimport) CONFIGRET __stdcall CM_Detect_Resource_Conflict_Ex(_In_ DEVINST dnDevInst, _In_ RESOURCEID ResourceID, _In_reads_bytes_(ResourceLen) PCVOID ResourceData, _In_ ULONG ResourceLen, _Out_ PBOOL pbConflictDetected, _In_ ULONG ulFlags, _In_opt_ HMACHINE hMachine)
+fn	CM_Disable_DevNode	dll=cfgmgr32 x86=8	__declspec(dllimport) CONFIGRET __stdcall CM_Disable_DevNode(_In_ DEVINST dnDevInst, _In_ ULONG ulFlags)
+fn	CM_Disable_DevNode_Ex	dll=cfgmgr32 x86=12	__declspec(dllimport) CONFIGRET __stdcall CM_Disable_DevNode_Ex(_In_ DEVINST dnDevInst, _In_ ULONG ulFlags, _In_opt_ HMACHINE hMachine)
+fn	CM_Disconnect_Machine	dll=cfgmgr32 x86=4	__declspec(dllimport) CONFIGRET __stdcall CM_Disconnect_Machine(_In_opt_ HMACHINE hMachine)
+fn	CM_Dup_Range_List	dll=cfgmgr32 x86=12	__declspec(dllimport) CONFIGRET __stdcall CM_Dup_Range_List(_In_ RANGE_LIST rlhOld, _In_ RANGE_LIST rlhNew, _In_ ULONG ulFlags)
+fn	CM_Enable_DevNode	dll=cfgmgr32 x86=8	__declspec(dllimport) CONFIGRET __stdcall CM_Enable_DevNode(_In_ DEVINST dnDevInst, _In_ ULONG ulFlags)
+fn	CM_Enable_DevNode_Ex	dll=cfgmgr32 x86=12	__declspec(dllimport) CONFIGRET __stdcall CM_Enable_DevNode_Ex(_In_ DEVINST dnDevInst, _In_ ULONG ulFlags, _In_opt_ HMACHINE hMachine)
+fn	CM_Enumerate_Classes	dll=cfgmgr32 x86=12	__declspec(dllimport) CONFIGRET __stdcall CM_Enumerate_Classes(_In_ ULONG ulClassIndex, _Out_ LPGUID ClassGuid, _In_ ULONG ulFlags)
+fn	CM_Enumerate_Classes_Ex	dll=cfgmgr32 x86=16	__declspec(dllimport) CONFIGRET __stdcall CM_Enumerate_Classes_Ex(_In_ ULONG ulClassIndex, _Out_ LPGUID ClassGuid, _In_ ULONG ulFlags, _In_opt_ HMACHINE hMachine)
+fn	CM_Enumerate_EnumeratorsA	dll=cfgmgr32 x86=16	__declspec(dllimport) CONFIGRET __stdcall CM_Enumerate_EnumeratorsA(_In_ ULONG ulEnumIndex, _Out_writes_(*pulLength) PSTR Buffer, _Inout_ PULONG pulLength, _In_ ULONG ulFlags)
+fn	CM_Enumerate_EnumeratorsW	dll=cfgmgr32 x86=16	__declspec(dllimport) CONFIGRET __stdcall CM_Enumerate_EnumeratorsW(_In_ ULONG ulEnumIndex, _Out_writes_(*pulLength) PWSTR Buffer, _Inout_ PULONG pulLength, _In_ ULONG ulFlags)
+fn	CM_Enumerate_Enumerators_ExA	dll=cfgmgr32 x86=20	__declspec(dllimport) CONFIGRET __stdcall CM_Enumerate_Enumerators_ExA(_In_ ULONG ulEnumIndex, _Out_writes_(*pulLength) PSTR Buffer, _Inout_ PULONG pulLength, _In_ ULONG ulFlags, _In_opt_ HMACHINE hMachine)
+fn	CM_Enumerate_Enumerators_ExW	dll=cfgmgr32 x86=20	__declspec(dllimport) CONFIGRET __stdcall CM_Enumerate_Enumerators_ExW(_In_ ULONG ulEnumIndex, _Out_writes_(*pulLength) PWSTR Buffer, _Inout_ PULONG pulLength, _In_ ULONG ulFlags, _In_opt_ HMACHINE hMachine)
+fn	CM_Find_Range	dll=cfgmgr32 x86=40	__declspec(dllimport) CONFIGRET __stdcall CM_Find_Range(_Out_ PDWORDLONG pullStart, _In_ DWORDLONG ullStart, _In_ ULONG ulLength, _In_ DWORDLONG ullAlignment, _In_ DWORDLONG ullEnd, _In_ RANGE_LIST rlh, _In_ ULONG ulFlags)
+fn	CM_First_Range	dll=cfgmgr32 x86=20	__declspec(dllimport) CONFIGRET __stdcall CM_First_Range(_In_ RANGE_LIST rlh, _Out_ PDWORDLONG pullStart, _Out_ PDWORDLONG pullEnd, _Out_ PRANGE_ELEMENT preElement, _In_ ULONG ulFlags)
+fn	CM_Free_Log_Conf	dll=cfgmgr32 x86=8	__declspec(dllimport) CONFIGRET __stdcall CM_Free_Log_Conf(_In_ LOG_CONF lcLogConfToBeFreed, _In_ ULONG ulFlags)
+fn	CM_Free_Log_Conf_Ex	dll=cfgmgr32 x86=12	__declspec(dllimport) CONFIGRET __stdcall CM_Free_Log_Conf_Ex(_In_ LOG_CONF lcLogConfToBeFreed, _In_ ULONG ulFlags, _In_opt_ HMACHINE hMachine)
+fn	CM_Free_Log_Conf_Handle	dll=cfgmgr32 x86=4	__declspec(dllimport) CONFIGRET __stdcall CM_Free_Log_Conf_Handle(_In_ LOG_CONF lcLogConf)
+fn	CM_Free_Range_List	dll=cfgmgr32 x86=8	__declspec(dllimport) CONFIGRET __stdcall CM_Free_Range_List(_In_ RANGE_LIST rlh, _In_ ULONG ulFlags)
+fn	CM_Free_Res_Des	dll=cfgmgr32 x86=12	__declspec(dllimport) CONFIGRET __stdcall CM_Free_Res_Des(_Out_opt_ PRES_DES prdResDes, _In_ RES_DES rdResDes, _In_ ULONG ulFlags)
+fn	CM_Free_Res_Des_Ex	dll=cfgmgr32 x86=16	__declspec(dllimport) CONFIGRET __stdcall CM_Free_Res_Des_Ex(_Out_opt_ PRES_DES prdResDes, _In_ RES_DES rdResDes, _In_ ULONG ulFlags, _In_opt_ HMACHINE hMachine)
+fn	CM_Free_Res_Des_Handle	dll=cfgmgr32 x86=4	__declspec(dllimport) CONFIGRET __stdcall CM_Free_Res_Des_Handle(_In_ RES_DES rdResDes)
+fn	CM_Get_Child	dll=cfgmgr32 x86=12	__declspec(dllimport) CONFIGRET __stdcall CM_Get_Child(_Out_ PDEVINST pdnDevInst, _In_ DEVINST dnDevInst, _In_ ULONG ulFlags)
+fn	CM_Get_Child_Ex	dll=cfgmgr32 x86=16	__declspec(dllimport) CONFIGRET __stdcall CM_Get_Child_Ex(_Out_ PDEVINST pdnDevInst, _In_ DEVINST dnDevInst, _In_ ULONG ulFlags, _In_opt_ HMACHINE hMachine)
+fn	CM_Get_Class_NameA	dll=cfgmgr32 x86=16	__declspec(dllimport) CONFIGRET __stdcall CM_Get_Class_NameA(_In_ LPGUID ClassGuid, _Out_writes_opt_(*pulLength) PSTR Buffer, _Inout_ PULONG pulLength, _In_ ULONG ulFlags)
+fn	CM_Get_Class_NameW	dll=cfgmgr32 x86=16	__declspec(dllimport) CONFIGRET __stdcall CM_Get_Class_NameW(_In_ LPGUID ClassGuid, _Out_writes_opt_(*pulLength) PWSTR Buffer, _Inout_ PULONG pulLength, _In_ ULONG ulFlags)
+fn	CM_Get_Class_Name_ExA	dll=cfgmgr32 x86=20	__declspec(dllimport) CONFIGRET __stdcall CM_Get_Class_Name_ExA(_In_ LPGUID ClassGuid, _Out_writes_opt_(*pulLength) PSTR Buffer, _Inout_ PULONG pulLength, _In_ ULONG ulFlags, _In_opt_ HMACHINE hMachine)
+fn	CM_Get_Class_Name_ExW	dll=cfgmgr32 x86=20	__declspec(dllimport) CONFIGRET __stdcall CM_Get_Class_Name_ExW(_In_ LPGUID ClassGuid, _Out_writes_opt_(*pulLength) PWSTR Buffer, _Inout_ PULONG pulLength, _In_ ULONG ulFlags, _In_opt_ HMACHINE hMachine)
+fn	CM_Get_Class_Key_NameA	dll=cfgmgr32 x86=16	__declspec(dllimport) CONFIGRET __stdcall CM_Get_Class_Key_NameA(_In_ LPGUID ClassGuid, _Out_writes_opt_(*pulLength) LPSTR pszKeyName, _Inout_ PULONG pulLength, _In_ ULONG ulFlags)
+fn	CM_Get_Class_Key_NameW	dll=cfgmgr32 x86=16	__declspec(dllimport) CONFIGRET __stdcall CM_Get_Class_Key_NameW(_In_ LPGUID ClassGuid, _Out_writes_opt_(*pulLength) LPWSTR pszKeyName, _Inout_ PULONG pulLength, _In_ ULONG ulFlags)
+fn	CM_Get_Class_Key_Name_ExA	dll=cfgmgr32 x86=20	__declspec(dllimport) CONFIGRET __stdcall CM_Get_Class_Key_Name_ExA(_In_ LPGUID ClassGuid, _Out_writes_opt_(*pulLength) LPSTR pszKeyName, _Inout_ PULONG pulLength, _In_ ULONG ulFlags, _In_opt_ HMACHINE hMachine)
+fn	CM_Get_Class_Key_Name_ExW	dll=cfgmgr32 x86=20	__declspec(dllimport) CONFIGRET __stdcall CM_Get_Class_Key_Name_ExW(_In_ LPGUID ClassGuid, _Out_writes_opt_(*pulLength) LPWSTR pszKeyName, _Inout_ PULONG pulLength, _In_ ULONG ulFlags, _In_opt_ HMACHINE hMachine)
+fn	CM_Get_Depth	dll=cfgmgr32 x86=12	__declspec(dllimport) CONFIGRET __stdcall CM_Get_Depth(_Out_ PULONG pulDepth, _In_ DEVINST dnDevInst, _In_ ULONG ulFlags)
+fn	CM_Get_Depth_Ex	dll=cfgmgr32 x86=16	__declspec(dllimport) CONFIGRET __stdcall CM_Get_Depth_Ex(_Out_ PULONG pulDepth, _In_ DEVINST dnDevInst, _In_ ULONG ulFlags, _In_opt_ HMACHINE hMachine)
+fn	CM_Get_Device_IDA	dll=cfgmgr32 x86=16	__declspec(dllimport) CONFIGRET __stdcall CM_Get_Device_IDA(_In_ DEVINST dnDevInst, _Out_writes_(BufferLen) PSTR Buffer, _In_ ULONG BufferLen, _In_ ULONG ulFlags)
+fn	CM_Get_Device_IDW	dll=cfgmgr32 x86=16	__declspec(dllimport) CONFIGRET __stdcall CM_Get_Device_IDW(_In_ DEVINST dnDevInst, _Out_writes_(BufferLen) PWSTR Buffer, _In_ ULONG BufferLen, _In_ ULONG ulFlags)
+fn	CM_Get_Device_ID_ExA	dll=cfgmgr32 x86=20	__declspec(dllimport) CONFIGRET __stdcall CM_Get_Device_ID_ExA(_In_ DEVINST dnDevInst, _Out_writes_(BufferLen) PSTR Buffer, _In_ ULONG BufferLen, _In_ ULONG ulFlags, _In_opt_ HMACHINE hMachine)
+fn	CM_Get_Device_ID_ExW	dll=cfgmgr32 x86=20	__declspec(dllimport) CONFIGRET __stdcall CM_Get_Device_ID_ExW(_In_ DEVINST dnDevInst, _Out_writes_(BufferLen) PWSTR Buffer, _In_ ULONG BufferLen, _In_ ULONG ulFlags, _In_opt_ HMACHINE hMachine)
+fn	CM_Get_Device_ID_ListA	dll=cfgmgr32 x86=16	__declspec(dllimport) CONFIGRET __stdcall CM_Get_Device_ID_ListA(_In_opt_ PCSTR pszFilter, _Out_writes_(BufferLen) PZZSTR Buffer, _In_ ULONG BufferLen, _In_ ULONG ulFlags)
+fn	CM_Get_Device_ID_ListW	dll=cfgmgr32 x86=16	__declspec(dllimport) CONFIGRET __stdcall CM_Get_Device_ID_ListW(_In_opt_ PCWSTR pszFilter, _Out_writes_(BufferLen) PZZWSTR Buffer, _In_ ULONG BufferLen, _In_ ULONG ulFlags)
+fn	CM_Get_Device_ID_List_ExA	dll=cfgmgr32 x86=20	__declspec(dllimport) CONFIGRET __stdcall CM_Get_Device_ID_List_ExA(_In_opt_ PCSTR pszFilter, _Out_writes_(BufferLen) PZZSTR Buffer, _In_ ULONG BufferLen, _In_ ULONG ulFlags, _In_opt_ HMACHINE hMachine)
+fn	CM_Get_Device_ID_List_ExW	dll=cfgmgr32 x86=20	__declspec(dllimport) CONFIGRET __stdcall CM_Get_Device_ID_List_ExW(_In_opt_ PCWSTR pszFilter, _Out_writes_(BufferLen) PZZWSTR Buffer, _In_ ULONG BufferLen, _In_ ULONG ulFlags, _In_opt_ HMACHINE hMachine)
+fn	CM_Get_Device_ID_List_SizeA	dll=cfgmgr32 x86=12	__declspec(dllimport) CONFIGRET __stdcall CM_Get_Device_ID_List_SizeA(_Out_ PULONG pulLen, _In_opt_ PCSTR pszFilter, _In_ ULONG ulFlags)
+fn	CM_Get_Device_ID_List_SizeW	dll=cfgmgr32 x86=12	__declspec(dllimport) CONFIGRET __stdcall CM_Get_Device_ID_List_SizeW(_Out_ PULONG pulLen, _In_opt_ PCWSTR pszFilter, _In_ ULONG ulFlags)
+fn	CM_Get_Device_ID_List_Size_ExA	dll=cfgmgr32 x86=16	__declspec(dllimport) CONFIGRET __stdcall CM_Get_Device_ID_List_Size_ExA(_Out_ PULONG pulLen, _In_opt_ PCSTR pszFilter, _In_ ULONG ulFlags, _In_opt_ HMACHINE hMachine)
+fn	CM_Get_Device_ID_List_Size_ExW	dll=cfgmgr32 x86=16	__declspec(dllimport) CONFIGRET __stdcall CM_Get_Device_ID_List_Size_ExW(_Out_ PULONG pulLen, _In_opt_ PCWSTR pszFilter, _In_ ULONG ulFlags, _In_opt_ HMACHINE hMachine)
+fn	CM_Get_Device_ID_Size	dll=cfgmgr32 x86=12	__declspec(dllimport) CONFIGRET __stdcall CM_Get_Device_ID_Size(_Out_ PULONG pulLen, _In_ DEVINST dnDevInst, _In_ ULONG ulFlags)
+fn	CM_Get_Device_ID_Size_Ex	dll=cfgmgr32 x86=16	__declspec(dllimport) CONFIGRET __stdcall CM_Get_Device_ID_Size_Ex(_Out_ PULONG pulLen, _In_ DEVINST dnDevInst, _In_ ULONG ulFlags, _In_opt_ HMACHINE hMachine)
+fn	CM_Get_DevNode_PropertyW	dll=cfgmgr32 x86=24	__declspec(dllimport) CONFIGRET __stdcall CM_Get_DevNode_PropertyW(_In_ DEVINST dnDevInst, _In_ const DEVPROPKEY *PropertyKey, _Out_ DEVPROPTYPE *PropertyType, _Out_writes_bytes_opt_(*PropertyBufferSize) PBYTE PropertyBuffer, _Inout_ PULONG PropertyBufferSize, _In_ ULONG ulFlags)
+fn	CM_Get_DevNode_Property_ExW	dll=cfgmgr32 x86=28	__declspec(dllimport) CONFIGRET __stdcall CM_Get_DevNode_Property_ExW(_In_ DEVINST dnDevInst, _In_ const DEVPROPKEY *PropertyKey, _Out_ DEVPROPTYPE *PropertyType, _Out_writes_bytes_opt_(*PropertyBufferSize) PBYTE PropertyBuffer, _Inout_ PULONG PropertyBufferSize, _In_ ULONG ulFlags, _In_opt_ HMACHINE hMachine)
+fn	CM_Get_DevNode_Property_Keys	dll=cfgmgr32 x86=16	__declspec(dllimport) CONFIGRET __stdcall CM_Get_DevNode_Property_Keys(_In_ DEVINST dnDevInst, _Out_writes_opt_(*PropertyKeyCount) DEVPROPKEY *PropertyKeyArray, _Inout_ PULONG PropertyKeyCount, _In_ ULONG ulFlags)
+fn	CM_Get_DevNode_Property_Keys_Ex	dll=cfgmgr32 x86=20	__declspec(dllimport) CONFIGRET __stdcall CM_Get_DevNode_Property_Keys_Ex(_In_ DEVINST dnDevInst, _Out_writes_opt_(*PropertyKeyCount) DEVPROPKEY *PropertyKeyArray, _Inout_ PULONG PropertyKeyCount, _In_ ULONG ulFlags, _In_opt_ HMACHINE hMachine)
+fn	CM_Get_DevNode_Registry_PropertyA	dll=cfgmgr32 x86=24	__declspec(dllimport) CONFIGRET __stdcall CM_Get_DevNode_Registry_PropertyA(_In_ DEVINST dnDevInst, _In_ ULONG ulProperty, _Out_opt_ PULONG pulRegDataType, _Out_writes_bytes_opt_(*pulLength) PVOID Buffer, _Inout_ PULONG pulLength, _In_ ULONG ulFlags)
+fn	CM_Get_DevNode_Registry_PropertyW	dll=cfgmgr32 x86=24	__declspec(dllimport) CONFIGRET __stdcall CM_Get_DevNode_Registry_PropertyW(_In_ DEVINST dnDevInst, _In_ ULONG ulProperty, _Out_opt_ PULONG pulRegDataType, _Out_writes_bytes_opt_(*pulLength) PVOID Buffer, _Inout_ PULONG pulLength, _In_ ULONG ulFlags)
+fn	CM_Get_DevNode_Registry_Property_ExA	dll=cfgmgr32 x86=28	__declspec(dllimport) CONFIGRET __stdcall CM_Get_DevNode_Registry_Property_ExA(_In_ DEVINST dnDevInst, _In_ ULONG ulProperty, _Out_opt_ PULONG pulRegDataType, _Out_writes_bytes_opt_(*pulLength) PVOID Buffer, _Inout_ PULONG pulLength, _In_ ULONG ulFlags, _In_opt_ HMACHINE hMachine)
+fn	CM_Get_DevNode_Registry_Property_ExW	dll=cfgmgr32 x86=28	__declspec(dllimport) CONFIGRET __stdcall CM_Get_DevNode_Registry_Property_ExW(_In_ DEVINST dnDevInst, _In_ ULONG ulProperty, _Out_opt_ PULONG pulRegDataType, _Out_writes_bytes_opt_(*pulLength) PVOID Buffer, _Inout_ PULONG pulLength, _In_ ULONG ulFlags, _In_opt_ HMACHINE hMachine)
+fn	CM_Get_DevNode_Custom_PropertyA	dll=cfgmgr32 x86=24	__declspec(dllimport) CONFIGRET __stdcall CM_Get_DevNode_Custom_PropertyA(_In_ DEVINST dnDevInst, _In_ PCSTR pszCustomPropertyName, _Out_opt_ PULONG pulRegDataType, _Out_writes_bytes_opt_(*pulLength) PVOID Buffer, _Inout_ PULONG pulLength, _In_ ULONG ulFlags)
+fn	CM_Get_DevNode_Custom_PropertyW	dll=cfgmgr32 x86=24	__declspec(dllimport) CONFIGRET __stdcall CM_Get_DevNode_Custom_PropertyW(_In_ DEVINST dnDevInst, _In_ PCWSTR pszCustomPropertyName, _Out_opt_ PULONG pulRegDataType, _Out_writes_bytes_opt_(*pulLength) PVOID Buffer, _Inout_ PULONG pulLength, _In_ ULONG ulFlags)
+fn	CM_Get_DevNode_Custom_Property_ExA	dll=cfgmgr32 x86=28	__declspec(dllimport) CONFIGRET __stdcall CM_Get_DevNode_Custom_Property_ExA(_In_ DEVINST dnDevInst, _In_ PCSTR pszCustomPropertyName, _Out_opt_ PULONG pulRegDataType, _Out_writes_bytes_opt_(*pulLength) PVOID Buffer, _Inout_ PULONG pulLength, _In_ ULONG ulFlags, _In_opt_ HMACHINE hMachine)
+fn	CM_Get_DevNode_Custom_Property_ExW	dll=cfgmgr32 x86=28	__declspec(dllimport) CONFIGRET __stdcall CM_Get_DevNode_Custom_Property_ExW(_In_ DEVINST dnDevInst, _In_ PCWSTR pszCustomPropertyName, _Out_opt_ PULONG pulRegDataType, _Out_writes_bytes_opt_(*pulLength) PVOID Buffer, _Inout_ PULONG pulLength, _In_ ULONG ulFlags, _In_opt_ HMACHINE hMachine)
+fn	CM_Get_DevNode_Status	dll=cfgmgr32 x86=16	__declspec(dllimport) CONFIGRET __stdcall CM_Get_DevNode_Status(_Out_ PULONG pulStatus, _Out_ PULONG pulProblemNumber, _In_ DEVINST dnDevInst, _In_ ULONG ulFlags)
+fn	CM_Get_DevNode_Status_Ex	dll=cfgmgr32 x86=20	__declspec(dllimport) CONFIGRET __stdcall CM_Get_DevNode_Status_Ex(_Out_ PULONG pulStatus, _Out_ PULONG pulProblemNumber, _In_ DEVINST dnDevInst, _In_ ULONG ulFlags, _In_opt_ HMACHINE hMachine)
+fn	CM_Get_First_Log_Conf	dll=cfgmgr32 x86=12	__declspec(dllimport) CONFIGRET __stdcall CM_Get_First_Log_Conf(_Out_opt_ PLOG_CONF plcLogConf, _In_ DEVINST dnDevInst, _In_ ULONG ulFlags)
+fn	CM_Get_First_Log_Conf_Ex	dll=cfgmgr32 x86=16	__declspec(dllimport) CONFIGRET __stdcall CM_Get_First_Log_Conf_Ex(_Out_opt_ PLOG_CONF plcLogConf, _In_ DEVINST dnDevInst, _In_ ULONG ulFlags, _In_opt_ HMACHINE hMachine)
+fn	CM_Get_Global_State	dll=cfgmgr32 x86=8	__declspec(dllimport) CONFIGRET __stdcall CM_Get_Global_State(_Out_ PULONG pulState, _In_ ULONG ulFlags)
+fn	CM_Get_Global_State_Ex	dll=cfgmgr32 x86=12	__declspec(dllimport) CONFIGRET __stdcall CM_Get_Global_State_Ex(_Out_ PULONG pulState, _In_ ULONG ulFlags, _In_opt_ HMACHINE hMachine)
+fn	CM_Get_Hardware_Profile_InfoA	dll=cfgmgr32 x86=12	__declspec(dllimport) CONFIGRET __stdcall CM_Get_Hardware_Profile_InfoA(_In_ ULONG ulIndex, _Out_ PHWPROFILEINFO_A pHWProfileInfo, _In_ ULONG ulFlags)
+fn	CM_Get_Hardware_Profile_Info_ExA	dll=cfgmgr32 x86=16	__declspec(dllimport) CONFIGRET __stdcall CM_Get_Hardware_Profile_Info_ExA(_In_ ULONG ulIndex, _Out_ PHWPROFILEINFO_A pHWProfileInfo, _In_ ULONG ulFlags, _In_opt_ HMACHINE hMachine)
+fn	CM_Get_Hardware_Profile_InfoW	dll=cfgmgr32 x86=12	__declspec(dllimport) CONFIGRET __stdcall CM_Get_Hardware_Profile_InfoW(_In_ ULONG ulIndex, _Out_ PHWPROFILEINFO_W pHWProfileInfo, _In_ ULONG ulFlags)
+fn	CM_Get_Hardware_Profile_Info_ExW	dll=cfgmgr32 x86=16	__declspec(dllimport) CONFIGRET __stdcall CM_Get_Hardware_Profile_Info_ExW(_In_ ULONG ulIndex, _Out_ PHWPROFILEINFO_W pHWProfileInfo, _In_ ULONG ulFlags, _In_opt_ HMACHINE hMachine)
+fn	CM_Get_HW_Prof_FlagsA	dll=cfgmgr32 x86=16	__declspec(dllimport) CONFIGRET __stdcall CM_Get_HW_Prof_FlagsA(_In_ DEVINSTID_A pDeviceID, _In_ ULONG ulHardwareProfile, _Out_ PULONG pulValue, _In_ ULONG ulFlags)
+fn	CM_Get_HW_Prof_FlagsW	dll=cfgmgr32 x86=16	__declspec(dllimport) CONFIGRET __stdcall CM_Get_HW_Prof_FlagsW(_In_ DEVINSTID_W pDeviceID, _In_ ULONG ulHardwareProfile, _Out_ PULONG pulValue, _In_ ULONG ulFlags)
+fn	CM_Get_HW_Prof_Flags_ExA	dll=cfgmgr32 x86=20	__declspec(dllimport) CONFIGRET __stdcall CM_Get_HW_Prof_Flags_ExA(_In_ DEVINSTID_A pDeviceID, _In_ ULONG ulHardwareProfile, _Out_ PULONG pulValue, _In_ ULONG ulFlags, _In_opt_ HMACHINE hMachine)
+fn	CM_Get_HW_Prof_Flags_ExW	dll=cfgmgr32 x86=20	__declspec(dllimport) CONFIGRET __stdcall CM_Get_HW_Prof_Flags_ExW(_In_ DEVINSTID_W pDeviceID, _In_ ULONG ulHardwareProfile, _Out_ PULONG pulValue, _In_ ULONG ulFlags, _In_opt_ HMACHINE hMachine)
+fn	CM_Get_Device_Interface_AliasA	dll=cfgmgr32 x86=20	__declspec(dllimport) CONFIGRET __stdcall CM_Get_Device_Interface_AliasA(_In_ LPCSTR pszDeviceInterface, _In_ LPGUID AliasInterfaceGuid, _Out_writes_(*pulLength) LPSTR pszAliasDeviceInterface, _Inout_ PULONG pulLength, _In_ ULONG ulFlags)
+fn	CM_Get_Device_Interface_AliasW	dll=cfgmgr32 x86=20	__declspec(dllimport) CONFIGRET __stdcall CM_Get_Device_Interface_AliasW(_In_ LPCWSTR pszDeviceInterface, _In_ LPGUID AliasInterfaceGuid, _Out_writes_(*pulLength) LPWSTR pszAliasDeviceInterface, _Inout_ PULONG pulLength, _In_ ULONG ulFlags)
+fn	CM_Get_Device_Interface_Alias_ExA	dll=cfgmgr32 x86=24	__declspec(dllimport) CONFIGRET __stdcall CM_Get_Device_Interface_Alias_ExA(_In_ LPCSTR pszDeviceInterface, _In_ LPGUID AliasInterfaceGuid, _Out_writes_(*pulLength) LPSTR pszAliasDeviceInterface, _Inout_ PULONG pulLength, _In_ ULONG ulFlags, _In_opt_ HMACHINE hMachine)
+fn	CM_Get_Device_Interface_Alias_ExW	dll=cfgmgr32 x86=24	__declspec(dllimport) CONFIGRET __stdcall CM_Get_Device_Interface_Alias_ExW(_In_ LPCWSTR pszDeviceInterface, _In_ LPGUID AliasInterfaceGuid, _Out_writes_(*pulLength) LPWSTR pszAliasDeviceInterface, _Inout_ PULONG pulLength, _In_ ULONG ulFlags, _In_opt_ HMACHINE hMachine)
+fn	CM_Get_Device_Interface_ListA	dll=cfgmgr32 x86=20	__declspec(dllimport) CONFIGRET __stdcall CM_Get_Device_Interface_ListA(_In_ LPGUID InterfaceClassGuid, _In_opt_ DEVINSTID_A pDeviceID, _Out_writes_(BufferLen) PZZSTR Buffer, _In_ ULONG BufferLen, _In_ ULONG ulFlags)
+fn	CM_Get_Device_Interface_ListW	dll=cfgmgr32 x86=20	__declspec(dllimport) CONFIGRET __stdcall CM_Get_Device_Interface_ListW(_In_ LPGUID InterfaceClassGuid, _In_opt_ DEVINSTID_W pDeviceID, _Out_writes_(BufferLen) PZZWSTR Buffer, _In_ ULONG BufferLen, _In_ ULONG ulFlags)
+fn	CM_Get_Device_Interface_List_ExA	dll=cfgmgr32 x86=24	__declspec(dllimport) CONFIGRET __stdcall CM_Get_Device_Interface_List_ExA(_In_ LPGUID InterfaceClassGuid, _In_opt_ DEVINSTID_A pDeviceID, _Out_writes_(BufferLen) PZZSTR Buffer, _In_ ULONG BufferLen, _In_ ULONG ulFlags, _In_opt_ HMACHINE hMachine)
+fn	CM_Get_Device_Interface_List_ExW	dll=cfgmgr32 x86=24	__declspec(dllimport) CONFIGRET __stdcall CM_Get_Device_Interface_List_ExW(_In_ LPGUID InterfaceClassGuid, _In_opt_ DEVINSTID_W pDeviceID, _Out_writes_(BufferLen) PZZWSTR Buffer, _In_ ULONG BufferLen, _In_ ULONG ulFlags, _In_opt_ HMACHINE hMachine)
+fn	CM_Get_Device_Interface_List_SizeA	dll=cfgmgr32 x86=16	__declspec(dllimport) CONFIGRET __stdcall CM_Get_Device_Interface_List_SizeA(_Out_ PULONG pulLen, _In_ LPGUID InterfaceClassGuid, _In_opt_ DEVINSTID_A pDeviceID, _In_ ULONG ulFlags)
+fn	CM_Get_Device_Interface_List_SizeW	dll=cfgmgr32 x86=16	__declspec(dllimport) CONFIGRET __stdcall CM_Get_Device_Interface_List_SizeW(_Out_ PULONG pulLen, _In_ LPGUID InterfaceClassGuid, _In_opt_ DEVINSTID_W pDeviceID, _In_ ULONG ulFlags)
+fn	CM_Get_Device_Interface_List_Size_ExA	dll=cfgmgr32 x86=20	__declspec(dllimport) CONFIGRET __stdcall CM_Get_Device_Interface_List_Size_ExA(_Out_ PULONG pulLen, _In_ LPGUID InterfaceClassGuid, _In_opt_ DEVINSTID_A pDeviceID, _In_ ULONG ulFlags, _In_opt_ HMACHINE hMachine)
+fn	CM_Get_Device_Interface_List_Size_ExW	dll=cfgmgr32 x86=20	__declspec(dllimport) CONFIGRET __stdcall CM_Get_Device_Interface_List_Size_ExW(_Out_ PULONG pulLen, _In_ LPGUID InterfaceClassGuid, _In_opt_ DEVINSTID_W pDeviceID, _In_ ULONG ulFlags, _In_opt_ HMACHINE hMachine)
+fn	CM_Get_Device_Interface_PropertyW	dll=cfgmgr32 x86=24	__declspec(dllimport) CONFIGRET __stdcall CM_Get_Device_Interface_PropertyW(_In_ LPCWSTR pszDeviceInterface, _In_ const DEVPROPKEY *PropertyKey, _Out_ DEVPROPTYPE *PropertyType, _Out_writes_bytes_opt_(*PropertyBufferSize) PBYTE PropertyBuffer, _Inout_ PULONG PropertyBufferSize, _In_ ULONG ulFlags)
+fn	CM_Get_Device_Interface_Property_ExW	dll=cfgmgr32 x86=28	__declspec(dllimport) CONFIGRET __stdcall CM_Get_Device_Interface_Property_ExW(_In_ LPCWSTR pszDeviceInterface, _In_ const DEVPROPKEY *PropertyKey, _Out_ DEVPROPTYPE *PropertyType, _Out_writes_bytes_opt_(*PropertyBufferSize) PBYTE PropertyBuffer, _Inout_ PULONG PropertyBufferSize, _In_ ULONG ulFlags, _In_opt_ HMACHINE hMachine)
+fn	CM_Get_Device_Interface_Property_KeysW	dll=cfgmgr32 x86=16	__declspec(dllimport) CONFIGRET __stdcall CM_Get_Device_Interface_Property_KeysW(_In_ LPCWSTR pszDeviceInterface, _Out_writes_opt_(*PropertyKeyCount) DEVPROPKEY *PropertyKeyArray, _Inout_ PULONG PropertyKeyCount, _In_ ULONG ulFlags)
+fn	CM_Get_Device_Interface_Property_Keys_ExW	dll=cfgmgr32 x86=20	__declspec(dllimport) CONFIGRET __stdcall CM_Get_Device_Interface_Property_Keys_ExW(_In_ LPCWSTR pszDeviceInterface, _Out_writes_opt_(*PropertyKeyCount) DEVPROPKEY *PropertyKeyArray, _Inout_ PULONG PropertyKeyCount, _In_ ULONG ulFlags, _In_opt_ HMACHINE hMachine)
+fn	CM_Get_Log_Conf_Priority	dll=cfgmgr32 x86=12	__declspec(dllimport) CONFIGRET __stdcall CM_Get_Log_Conf_Priority(_In_ LOG_CONF lcLogConf, _Out_ PPRIORITY pPriority, _In_ ULONG ulFlags)
+fn	CM_Get_Log_Conf_Priority_Ex	dll=cfgmgr32 x86=16	__declspec(dllimport) CONFIGRET __stdcall CM_Get_Log_Conf_Priority_Ex(_In_ LOG_CONF lcLogConf, _Out_ PPRIORITY pPriority, _In_ ULONG ulFlags, _In_opt_ HMACHINE hMachine)
+fn	CM_Get_Next_Log_Conf	dll=cfgmgr32 x86=12	__declspec(dllimport) CONFIGRET __stdcall CM_Get_Next_Log_Conf(_Out_opt_ PLOG_CONF plcLogConf, _In_ LOG_CONF lcLogConf, _In_ ULONG ulFlags)
+fn	CM_Get_Next_Log_Conf_Ex	dll=cfgmgr32 x86=16	__declspec(dllimport) CONFIGRET __stdcall CM_Get_Next_Log_Conf_Ex(_Out_opt_ PLOG_CONF plcLogConf, _In_ LOG_CONF lcLogConf, _In_ ULONG ulFlags, _In_opt_ HMACHINE hMachine)
+fn	CM_Get_Parent	dll=cfgmgr32 x86=12	__declspec(dllimport) CONFIGRET __stdcall CM_Get_Parent(_Out_ PDEVINST pdnDevInst, _In_ DEVINST dnDevInst, _In_ ULONG ulFlags)
+fn	CM_Get_Parent_Ex	dll=cfgmgr32 x86=16	__declspec(dllimport) CONFIGRET __stdcall CM_Get_Parent_Ex(_Out_ PDEVINST pdnDevInst, _In_ DEVINST dnDevInst, _In_ ULONG ulFlags, _In_opt_ HMACHINE hMachine)
+fn	CM_Get_Res_Des_Data	dll=cfgmgr32 x86=16	__declspec(dllimport) CONFIGRET __stdcall CM_Get_Res_Des_Data(_In_ RES_DES rdResDes, _Out_writes_bytes_(BufferLen) PVOID Buffer, _In_ ULONG BufferLen, _In_ ULONG ulFlags)
+fn	CM_Get_Res_Des_Data_Ex	dll=cfgmgr32 x86=20	__declspec(dllimport) CONFIGRET __stdcall CM_Get_Res_Des_Data_Ex(_In_ RES_DES rdResDes, _Out_writes_bytes_(BufferLen) PVOID Buffer, _In_ ULONG BufferLen, _In_ ULONG ulFlags, _In_opt_ HMACHINE hMachine)
+fn	CM_Get_Res_Des_Data_Size	dll=cfgmgr32 x86=12	__declspec(dllimport) CONFIGRET __stdcall CM_Get_Res_Des_Data_Size(_Out_ PULONG pulSize, _In_ RES_DES rdResDes, _In_ ULONG ulFlags)
+fn	CM_Get_Res_Des_Data_Size_Ex	dll=cfgmgr32 x86=16	__declspec(dllimport) CONFIGRET __stdcall CM_Get_Res_Des_Data_Size_Ex(_Out_ PULONG pulSize, _In_ RES_DES rdResDes, _In_ ULONG ulFlags, _In_opt_ HMACHINE hMachine)
+fn	CM_Get_Sibling	dll=cfgmgr32 x86=12	__declspec(dllimport) CONFIGRET __stdcall CM_Get_Sibling(_Out_ PDEVINST pdnDevInst, _In_ DEVINST dnDevInst, _In_ ULONG ulFlags)
+fn	CM_Get_Sibling_Ex	dll=cfgmgr32 x86=16	__declspec(dllimport) CONFIGRET __stdcall CM_Get_Sibling_Ex(_Out_ PDEVINST pdnDevInst, _In_ DEVINST dnDevInst, _In_ ULONG ulFlags, _In_opt_ HMACHINE hMachine)
+fn	CM_Get_Version	dll=cfgmgr32 x86=0	__declspec(dllimport) WORD __stdcall CM_Get_Version(void)
+fn	CM_Get_Version_Ex	dll=cfgmgr32 x86=4	__declspec(dllimport) WORD __stdcall CM_Get_Version_Ex(_In_opt_ HMACHINE hMachine)
+fn	CM_Is_Version_Available	dll=cfgmgr32 x86=4	__declspec(dllimport) BOOL __stdcall CM_Is_Version_Available(_In_ WORD wVersion)
+fn	CM_Is_Version_Available_Ex	dll=cfgmgr32 x86=8	__declspec(dllimport) BOOL __stdcall CM_Is_Version_Available_Ex(_In_ WORD wVersion, _In_opt_ HMACHINE hMachine)
+fn	CM_Intersect_Range_List	dll=cfgmgr32 x86=16	__declspec(dllimport) CONFIGRET __stdcall CM_Intersect_Range_List(_In_ RANGE_LIST rlhOld1, _In_ RANGE_LIST rlhOld2, _In_ RANGE_LIST rlhNew, _In_ ULONG ulFlags)
+fn	CM_Invert_Range_List	dll=cfgmgr32 x86=20	__declspec(dllimport) CONFIGRET __stdcall CM_Invert_Range_List(_In_ RANGE_LIST rlhOld, _In_ RANGE_LIST rlhNew, _In_ DWORDLONG ullMaxValue, _In_ ULONG ulFlags)
+fn	CM_Locate_DevNodeA	dll=cfgmgr32 x86=12	__declspec(dllimport) CONFIGRET __stdcall CM_Locate_DevNodeA(_Out_ PDEVINST pdnDevInst, _In_opt_ DEVINSTID_A pDeviceID, _In_ ULONG ulFlags)
+fn	CM_Locate_DevNodeW	dll=cfgmgr32 x86=12	__declspec(dllimport) CONFIGRET __stdcall CM_Locate_DevNodeW(_Out_ PDEVINST pdnDevInst, _In_opt_ DEVINSTID_W pDeviceID, _In_ ULONG ulFlags)
+fn	CM_Locate_DevNode_ExA	dll=cfgmgr32 x86=16	__declspec(dllimport) CONFIGRET __stdcall CM_Locate_DevNode_ExA(_Out_ PDEVINST pdnDevInst, _In_opt_ DEVINSTID_A pDeviceID, _In_ ULONG ulFlags, _In_opt_ HMACHINE hMachine)
+fn	CM_Locate_DevNode_ExW	dll=cfgmgr32 x86=16	__declspec(dllimport) CONFIGRET __stdcall CM_Locate_DevNode_ExW(_Out_ PDEVINST pdnDevInst, _In_opt_ DEVINSTID_W pDeviceID, _In_ ULONG ulFlags, _In_opt_ HMACHINE hMachine)
+fn	CM_Merge_Range_List	dll=cfgmgr32 x86=16	__declspec(dllimport) CONFIGRET __stdcall CM_Merge_Range_List(_In_ RANGE_LIST rlhOld1, _In_ RANGE_LIST rlhOld2, _In_ RANGE_LIST rlhNew, _In_ ULONG ulFlags)
+fn	CM_Modify_Res_Des	dll=cfgmgr32 x86=24	__declspec(dllimport) CONFIGRET __stdcall CM_Modify_Res_Des(_Out_ PRES_DES prdResDes, _In_ RES_DES rdResDes, _In_ RESOURCEID ResourceID, _In_reads_bytes_(ResourceLen) PCVOID ResourceData, _In_ ULONG ResourceLen, _In_ ULONG ulFlags)
+fn	CM_Modify_Res_Des_Ex	dll=cfgmgr32 x86=28	__declspec(dllimport) CONFIGRET __stdcall CM_Modify_Res_Des_Ex(_Out_ PRES_DES prdResDes, _In_ RES_DES rdResDes, _In_ RESOURCEID ResourceID, _In_reads_bytes_(ResourceLen) PCVOID ResourceData, _In_ ULONG ResourceLen, _In_ ULONG ulFlags, _In_opt_ HMACHINE hMachine)
+fn	CM_Move_DevNode	dll=cfgmgr32 x86=12	__declspec(dllimport) CONFIGRET __stdcall CM_Move_DevNode(_In_ DEVINST dnFromDevInst, _In_ DEVINST dnToDevInst, _In_ ULONG ulFlags)
+fn	CM_Move_DevNode_Ex	dll=cfgmgr32 x86=16	__declspec(dllimport) CONFIGRET __stdcall CM_Move_DevNode_Ex(_In_ DEVINST dnFromDevInst, _In_ DEVINST dnToDevInst, _In_ ULONG ulFlags, _In_opt_ HMACHINE hMachine)
+fn	CM_Next_Range	dll=cfgmgr32 x86=16	__declspec(dllimport) CONFIGRET __stdcall CM_Next_Range(_Inout_ PRANGE_ELEMENT preElement, _Out_ PDWORDLONG pullStart, _Out_ PDWORDLONG pullEnd, _In_ ULONG ulFlags)
+fn	CM_Get_Next_Res_Des	dll=cfgmgr32 x86=20	__declspec(dllimport) CONFIGRET __stdcall CM_Get_Next_Res_Des(_Out_ PRES_DES prdResDes, _In_ RES_DES rdResDes, _In_ RESOURCEID ForResource, _Out_opt_ PRESOURCEID pResourceID, _In_ ULONG ulFlags)
+fn	CM_Get_Next_Res_Des_Ex	dll=cfgmgr32 x86=24	__declspec(dllimport) CONFIGRET __stdcall CM_Get_Next_Res_Des_Ex(_Out_ PRES_DES prdResDes, _In_ RES_DES rdResDes, _In_ RESOURCEID ForResource, _Out_opt_ PRESOURCEID pResourceID, _In_ ULONG ulFlags, _In_opt_ HMACHINE hMachine)
+fn	CM_Open_Class_KeyA	dll=cfgmgr32 x86=24	__declspec(dllimport) CONFIGRET __stdcall CM_Open_Class_KeyA(_In_opt_ LPGUID ClassGuid, _In_opt_ LPCSTR pszClassName, _In_ REGSAM samDesired, _In_ REGDISPOSITION Disposition, _Out_ PHKEY phkClass, _In_ ULONG ulFlags)
+fn	CM_Open_Class_KeyW	dll=cfgmgr32 x86=24	__declspec(dllimport) CONFIGRET __stdcall CM_Open_Class_KeyW(_In_opt_ LPGUID ClassGuid, _In_opt_ LPCWSTR pszClassName, _In_ REGSAM samDesired, _In_ REGDISPOSITION Disposition, _Out_ PHKEY phkClass, _In_ ULONG ulFlags)
+fn	CM_Open_Class_Key_ExA	dll=cfgmgr32 x86=28	__declspec(dllimport) CONFIGRET __stdcall CM_Open_Class_Key_ExA(_In_opt_ LPGUID ClassGuid, _In_opt_ LPCSTR pszClassName, _In_ REGSAM samDesired, _In_ REGDISPOSITION Disposition, _Out_ PHKEY phkClass, _In_ ULONG ulFlags, _In_opt_ HMACHINE hMachine)
+fn	CM_Open_Class_Key_ExW	dll=cfgmgr32 x86=28	__declspec(dllimport) CONFIGRET __stdcall CM_Open_Class_Key_ExW(_In_opt_ LPGUID ClassGuid, _In_opt_ LPCWSTR pszClassName, _In_ REGSAM samDesired, _In_ REGDISPOSITION Disposition, _Out_ PHKEY phkClass, _In_ ULONG ulFlags, _In_opt_ HMACHINE hMachine)
+fn	CM_Open_DevNode_Key	dll=cfgmgr32 x86=24	__declspec(dllimport) CONFIGRET __stdcall CM_Open_DevNode_Key(_In_ DEVINST dnDevNode, _In_ REGSAM samDesired, _In_ ULONG ulHardwareProfile, _In_ REGDISPOSITION Disposition, _Out_ PHKEY phkDevice, _In_ ULONG ulFlags)
+fn	CM_Open_DevNode_Key_Ex	dll=cfgmgr32 x86=28	__declspec(dllimport) CONFIGRET __stdcall CM_Open_DevNode_Key_Ex(_In_ DEVINST dnDevNode, _In_ REGSAM samDesired, _In_ ULONG ulHardwareProfile, _In_ REGDISPOSITION Disposition, _Out_ PHKEY phkDevice, _In_ ULONG ulFlags, _In_opt_ HMACHINE hMachine)
+fn	CM_Open_Device_Interface_KeyA	dll=cfgmgr32 x86=20	__declspec(dllimport) CONFIGRET __stdcall CM_Open_Device_Interface_KeyA(_In_ LPCSTR pszDeviceInterface, _In_ REGSAM samDesired, _In_ REGDISPOSITION Disposition, _Out_ PHKEY phkDeviceInterface, _In_ ULONG ulFlags)
+fn	CM_Open_Device_Interface_KeyW	dll=cfgmgr32 x86=20	__declspec(dllimport) CONFIGRET __stdcall CM_Open_Device_Interface_KeyW(_In_ LPCWSTR pszDeviceInterface, _In_ REGSAM samDesired, _In_ REGDISPOSITION Disposition, _Out_ PHKEY phkDeviceInterface, _In_ ULONG ulFlags)
+fn	CM_Open_Device_Interface_Key_ExA	dll=cfgmgr32 x86=24	__declspec(dllimport) CONFIGRET __stdcall CM_Open_Device_Interface_Key_ExA(_In_ LPCSTR pszDeviceInterface, _In_ REGSAM samDesired, _In_ REGDISPOSITION Disposition, _Out_ PHKEY phkDeviceInterface, _In_ ULONG ulFlags, _In_opt_ HMACHINE hMachine)
+fn	CM_Open_Device_Interface_Key_ExW	dll=cfgmgr32 x86=24	__declspec(dllimport) CONFIGRET __stdcall CM_Open_Device_Interface_Key_ExW(_In_ LPCWSTR pszDeviceInterface, _In_ REGSAM samDesired, _In_ REGDISPOSITION Disposition, _Out_ PHKEY phkDeviceInterface, _In_ ULONG ulFlags, _In_opt_ HMACHINE hMachine)
+fn	CM_Delete_Device_Interface_KeyA	dll=cfgmgr32 x86=8	__declspec(dllimport) CONFIGRET __stdcall CM_Delete_Device_Interface_KeyA(_In_ LPCSTR pszDeviceInterface, _In_ ULONG ulFlags)
+fn	CM_Delete_Device_Interface_KeyW	dll=cfgmgr32 x86=8	__declspec(dllimport) CONFIGRET __stdcall CM_Delete_Device_Interface_KeyW(_In_ LPCWSTR pszDeviceInterface, _In_ ULONG ulFlags)
+fn	CM_Delete_Device_Interface_Key_ExA	dll=cfgmgr32 x86=12	__declspec(dllimport) CONFIGRET __stdcall CM_Delete_Device_Interface_Key_ExA(_In_ LPCSTR pszDeviceInterface, _In_ ULONG ulFlags, _In_opt_ HMACHINE hMachine)
+fn	CM_Delete_Device_Interface_Key_ExW	dll=cfgmgr32 x86=12	__declspec(dllimport) CONFIGRET __stdcall CM_Delete_Device_Interface_Key_ExW(_In_ LPCWSTR pszDeviceInterface, _In_ ULONG ulFlags, _In_opt_ HMACHINE hMachine)
+fn	CM_Query_Arbitrator_Free_Data	dll=cfgmgr32 x86=20	__declspec(dllimport) CONFIGRET __stdcall CM_Query_Arbitrator_Free_Data(_Out_writes_bytes_(DataLen) PVOID pData, _In_ ULONG DataLen, _In_ DEVINST dnDevInst, _In_ RESOURCEID ResourceID, _In_ ULONG ulFlags)
+fn	CM_Query_Arbitrator_Free_Data_Ex	dll=cfgmgr32 x86=24	__declspec(dllimport) CONFIGRET __stdcall CM_Query_Arbitrator_Free_Data_Ex(_Out_writes_bytes_(DataLen) PVOID pData, _In_ ULONG DataLen, _In_ DEVINST dnDevInst, _In_ RESOURCEID ResourceID, _In_ ULONG ulFlags, _In_opt_ HMACHINE hMachine)
+fn	CM_Query_Arbitrator_Free_Size	dll=cfgmgr32 x86=16	__declspec(dllimport) CONFIGRET __stdcall CM_Query_Arbitrator_Free_Size(_Out_ PULONG pulSize, _In_ DEVINST dnDevInst, _In_ RESOURCEID ResourceID, _In_ ULONG ulFlags)
+fn	CM_Query_Arbitrator_Free_Size_Ex	dll=cfgmgr32 x86=20	__declspec(dllimport) CONFIGRET __stdcall CM_Query_Arbitrator_Free_Size_Ex(_Out_ PULONG pulSize, _In_ DEVINST dnDevInst, _In_ RESOURCEID ResourceID, _In_ ULONG ulFlags, _In_opt_ HMACHINE hMachine)
+fn	CM_Query_Remove_SubTree	dll=cfgmgr32 x86=8	__declspec(dllimport) CONFIGRET __stdcall CM_Query_Remove_SubTree(_In_ DEVINST dnAncestor, _In_ ULONG ulFlags)
+fn	CM_Query_Remove_SubTree_Ex	dll=cfgmgr32 x86=12	__declspec(dllimport) CONFIGRET __stdcall CM_Query_Remove_SubTree_Ex(_In_ DEVINST dnAncestor, _In_ ULONG ulFlags, _In_opt_ HMACHINE hMachine)
+fn	CM_Query_And_Remove_SubTreeA	dll=cfgmgr32 x86=20	__declspec(dllimport) CONFIGRET __stdcall CM_Query_And_Remove_SubTreeA(_In_ DEVINST dnAncestor, _Out_opt_ PPNP_VETO_TYPE pVetoType, _Out_writes_opt_(ulNameLength) LPSTR pszVetoName, _In_ ULONG ulNameLength, _In_ ULONG ulFlags)
+fn	CM_Query_And_Remove_SubTreeW	dll=cfgmgr32 x86=20	__declspec(dllimport) CONFIGRET __stdcall CM_Query_And_Remove_SubTreeW(_In_ DEVINST dnAncestor, _Out_opt_ PPNP_VETO_TYPE pVetoType, _Out_writes_opt_(ulNameLength) LPWSTR pszVetoName, _In_ ULONG ulNameLength, _In_ ULONG ulFlags)
+fn	CM_Query_And_Remove_SubTree_ExA	dll=cfgmgr32 x86=24	__declspec(dllimport) CONFIGRET __stdcall CM_Query_And_Remove_SubTree_ExA(_In_ DEVINST dnAncestor, _Out_opt_ PPNP_VETO_TYPE pVetoType, _Out_writes_opt_(ulNameLength) LPSTR pszVetoName, _In_ ULONG ulNameLength, _In_ ULONG ulFlags, _In_opt_ HMACHINE hMachine)
+fn	CM_Query_And_Remove_SubTree_ExW	dll=cfgmgr32 x86=24	__declspec(dllimport) CONFIGRET __stdcall CM_Query_And_Remove_SubTree_ExW(_In_ DEVINST dnAncestor, _Out_opt_ PPNP_VETO_TYPE pVetoType, _Out_writes_opt_(ulNameLength) LPWSTR pszVetoName, _In_ ULONG ulNameLength, _In_ ULONG ulFlags, _In_opt_ HMACHINE hMachine)
+fn	CM_Request_Device_EjectA	dll=cfgmgr32 x86=20	__declspec(dllimport) CONFIGRET __stdcall CM_Request_Device_EjectA(_In_ DEVINST dnDevInst, _Out_opt_ PPNP_VETO_TYPE pVetoType, _Out_writes_opt_(ulNameLength) LPSTR pszVetoName, _In_ ULONG ulNameLength, _In_ ULONG ulFlags)
+fn	CM_Request_Device_Eject_ExA	dll=cfgmgr32 x86=24	__declspec(dllimport) CONFIGRET __stdcall CM_Request_Device_Eject_ExA(_In_ DEVINST dnDevInst, _Out_opt_ PPNP_VETO_TYPE pVetoType, _Out_writes_opt_(ulNameLength) LPSTR pszVetoName, _In_ ULONG ulNameLength, _In_ ULONG ulFlags, _In_opt_ HMACHINE hMachine)
+fn	CM_Request_Device_EjectW	dll=cfgmgr32 x86=20	__declspec(dllimport) CONFIGRET __stdcall CM_Request_Device_EjectW(_In_ DEVINST dnDevInst, _Out_opt_ PPNP_VETO_TYPE pVetoType, _Out_writes_opt_(ulNameLength) LPWSTR pszVetoName, _In_ ULONG ulNameLength, _In_ ULONG ulFlags)
+fn	CM_Request_Device_Eject_ExW	dll=cfgmgr32 x86=24	__declspec(dllimport) CONFIGRET __stdcall CM_Request_Device_Eject_ExW(_In_ DEVINST dnDevInst, _Out_opt_ PPNP_VETO_TYPE pVetoType, _Out_writes_opt_(ulNameLength) LPWSTR pszVetoName, _In_ ULONG ulNameLength, _In_ ULONG ulFlags, _In_opt_ HMACHINE hMachine)
+fn	CM_Reenumerate_DevNode	dll=cfgmgr32 x86=8	__declspec(dllimport) CONFIGRET __stdcall CM_Reenumerate_DevNode(_In_ DEVINST dnDevInst, _In_ ULONG ulFlags)
+fn	CM_Reenumerate_DevNode_Ex	dll=cfgmgr32 x86=12	__declspec(dllimport) CONFIGRET __stdcall CM_Reenumerate_DevNode_Ex(_In_ DEVINST dnDevInst, _In_ ULONG ulFlags, _In_opt_ HMACHINE hMachine)
+fn	CM_Register_Device_InterfaceA	dll=cfgmgr32 x86=24	__declspec(dllimport) CONFIGRET __stdcall CM_Register_Device_InterfaceA(_In_ DEVINST dnDevInst, _In_ LPGUID InterfaceClassGuid, _In_opt_ LPCSTR pszReference, _Out_writes_(*pulLength) LPSTR pszDeviceInterface, _Inout_ PULONG pulLength, _In_ ULONG ulFlags)
+fn	CM_Register_Device_InterfaceW	dll=cfgmgr32 x86=24	__declspec(dllimport) CONFIGRET __stdcall CM_Register_Device_InterfaceW(_In_ DEVINST dnDevInst, _In_ LPGUID InterfaceClassGuid, _In_opt_ LPCWSTR pszReference, _Out_writes_(*pulLength) LPWSTR pszDeviceInterface, _Inout_ PULONG pulLength, _In_ ULONG ulFlags)
+fn	CM_Register_Device_Interface_ExA	dll=cfgmgr32 x86=28	__declspec(dllimport) CONFIGRET __stdcall CM_Register_Device_Interface_ExA(_In_ DEVINST dnDevInst, _In_ LPGUID InterfaceClassGuid, _In_opt_ LPCSTR pszReference, _Out_writes_(*pulLength) LPSTR pszDeviceInterface, _Inout_ PULONG pulLength, _In_ ULONG ulFlags, _In_opt_ HMACHINE hMachine)
+fn	CM_Register_Device_Interface_ExW	dll=cfgmgr32 x86=28	__declspec(dllimport) CONFIGRET __stdcall CM_Register_Device_Interface_ExW(_In_ DEVINST dnDevInst, _In_ LPGUID InterfaceClassGuid, _In_opt_ LPCWSTR pszReference, _Out_writes_(*pulLength) LPWSTR pszDeviceInterface, _Inout_ PULONG pulLength, _In_ ULONG ulFlags, _In_opt_ HMACHINE hMachine)
+fn	CM_Set_DevNode_Problem_Ex	dll=cfgmgr32 x86=16	__declspec(dllimport) CONFIGRET __stdcall CM_Set_DevNode_Problem_Ex(_In_ DEVINST dnDevInst, _In_ ULONG ulProblem, _In_ ULONG ulFlags, _In_opt_ HMACHINE hMachine)
+fn	CM_Set_DevNode_Problem	dll=cfgmgr32 x86=12	__declspec(dllimport) CONFIGRET __stdcall CM_Set_DevNode_Problem(_In_ DEVINST dnDevInst, _In_ ULONG ulProblem, _In_ ULONG ulFlags)
+fn	CM_Unregister_Device_InterfaceA	dll=cfgmgr32 x86=8	__declspec(dllimport) CONFIGRET __stdcall CM_Unregister_Device_InterfaceA(_In_ LPCSTR pszDeviceInterface, _In_ ULONG ulFlags)
+fn	CM_Unregister_Device_InterfaceW	dll=cfgmgr32 x86=8	__declspec(dllimport) CONFIGRET __stdcall CM_Unregister_Device_InterfaceW(_In_ LPCWSTR pszDeviceInterface, _In_ ULONG ulFlags)
+fn	CM_Unregister_Device_Interface_ExA	dll=cfgmgr32 x86=12	__declspec(dllimport) CONFIGRET __stdcall CM_Unregister_Device_Interface_ExA(_In_ LPCSTR pszDeviceInterface, _In_ ULONG ulFlags, _In_opt_ HMACHINE hMachine)
+fn	CM_Unregister_Device_Interface_ExW	dll=cfgmgr32 x86=12	__declspec(dllimport) CONFIGRET __stdcall CM_Unregister_Device_Interface_ExW(_In_ LPCWSTR pszDeviceInterface, _In_ ULONG ulFlags, _In_opt_ HMACHINE hMachine)
+fn	CM_Register_Device_Driver	dll=cfgmgr32 x86=8	__declspec(dllimport) CONFIGRET __stdcall CM_Register_Device_Driver(_In_ DEVINST dnDevInst, _In_ ULONG ulFlags)
+fn	CM_Register_Device_Driver_Ex	dll=cfgmgr32 x86=12	__declspec(dllimport) CONFIGRET __stdcall CM_Register_Device_Driver_Ex(_In_ DEVINST dnDevInst, _In_ ULONG ulFlags, _In_opt_ HMACHINE hMachine)
+fn	CM_Remove_SubTree	dll=cfgmgr32 x86=8	_SA_annotes3(SAL_name, "__drv_preferredFunction", "", "2") _GrouP_(_Pre_ _SA_annotes2(SAL_preferredFunction, "CM_Query_And_Remove_Subtree", "Obsolete") _SAL_nop_impl_) __declspec(dllimport) CONFIGRET __stdcall CM_Remove_SubTree(_In_ DEVINST dnAncestor, _In_ ULONG ulFlags)
+fn	CM_Remove_SubTree_Ex	dll=cfgmgr32 x86=12	_SA_annotes3(SAL_name, "__drv_preferredFunction", "", "2") _GrouP_(_Pre_ _SA_annotes2(SAL_preferredFunction, "CM_Query_And_Remove_Subtree_Ex", "Obsolete") _SAL_nop_impl_) __declspec(dllimport) CONFIGRET __stdcall CM_Remove_SubTree_Ex(_In_ DEVINST dnAncestor, _In_ ULONG ulFlags, _In_opt_ HMACHINE hMachine)
+fn	CM_Set_DevNode_PropertyW	dll=cfgmgr32 x86=24	__declspec(dllimport) CONFIGRET __stdcall CM_Set_DevNode_PropertyW(_In_ DEVINST dnDevInst, _In_ const DEVPROPKEY *PropertyKey, _In_ DEVPROPTYPE PropertyType, _In_reads_bytes_opt_(PropertyBufferSize) const PBYTE PropertyBuffer, _In_ ULONG PropertyBufferSize, _In_ ULONG ulFlags)
+fn	CM_Set_DevNode_Property_ExW	dll=cfgmgr32 x86=28	__declspec(dllimport) CONFIGRET __stdcall CM_Set_DevNode_Property_ExW(_In_ DEVINST dnDevInst, _In_ const DEVPROPKEY *PropertyKey, _In_ DEVPROPTYPE PropertyType, _In_reads_bytes_opt_(PropertyBufferSize) const PBYTE PropertyBuffer, _In_ ULONG PropertyBufferSize, _In_ ULONG ulFlags, _In_opt_ HMACHINE hMachine)
+fn	CM_Set_DevNode_Registry_PropertyA	dll=cfgmgr32 x86=20	__declspec(dllimport) CONFIGRET __stdcall CM_Set_DevNode_Registry_PropertyA(_In_ DEVINST dnDevInst, _In_ ULONG ulProperty, _In_reads_bytes_opt_(ulLength) PCVOID Buffer, _In_ ULONG ulLength, _In_ ULONG ulFlags)
+fn	CM_Set_DevNode_Registry_PropertyW	dll=cfgmgr32 x86=20	__declspec(dllimport) CONFIGRET __stdcall CM_Set_DevNode_Registry_PropertyW(_In_ DEVINST dnDevInst, _In_ ULONG ulProperty, _In_reads_bytes_opt_(ulLength) PCVOID Buffer, _In_ ULONG ulLength, _In_ ULONG ulFlags)
+fn	CM_Set_DevNode_Registry_Property_ExA	dll=cfgmgr32 x86=24	__declspec(dllimport) CONFIGRET __stdcall CM_Set_DevNode_Registry_Property_ExA(_In_ DEVINST dnDevInst, _In_ ULONG ulProperty, _In_reads_bytes_opt_(ulLength) PCVOID Buffer, _In_ ULONG ulLength, _In_ ULONG ulFlags, _In_opt_ HMACHINE hMachine)
+fn	CM_Set_DevNode_Registry_Property_ExW	dll=cfgmgr32 x86=24	__declspec(dllimport) CONFIGRET __stdcall CM_Set_DevNode_Registry_Property_ExW(_In_ DEVINST dnDevInst, _In_ ULONG ulProperty, _In_reads_bytes_opt_(ulLength) PCVOID Buffer, _In_ ULONG ulLength, _In_ ULONG ulFlags, _In_opt_ HMACHINE hMachine)
+fn	CM_Set_Device_Interface_PropertyW	dll=cfgmgr32 x86=24	__declspec(dllimport) CONFIGRET __stdcall CM_Set_Device_Interface_PropertyW(_In_ LPCWSTR pszDeviceInterface, _In_ const DEVPROPKEY *PropertyKey, _In_ DEVPROPTYPE PropertyType, _In_reads_bytes_opt_(PropertyBufferSize) const PBYTE PropertyBuffer, _In_ ULONG PropertyBufferSize, _In_ ULONG ulFlags)
+fn	CM_Set_Device_Interface_Property_ExW	dll=cfgmgr32 x86=28	__declspec(dllimport) CONFIGRET __stdcall CM_Set_Device_Interface_Property_ExW(_In_ LPCWSTR pszDeviceInterface, _In_ const DEVPROPKEY *PropertyKey, _In_ DEVPROPTYPE PropertyType, _In_reads_bytes_opt_(PropertyBufferSize) const PBYTE PropertyBuffer, _In_ ULONG PropertyBufferSize, _In_ ULONG ulFlags, _In_opt_ HMACHINE hMachine)
+fn	CM_Is_Dock_Station_Present	dll=cfgmgr32 x86=4	__declspec(dllimport) CONFIGRET __stdcall CM_Is_Dock_Station_Present(_Out_ PBOOL pbPresent)
+fn	CM_Is_Dock_Station_Present_Ex	dll=cfgmgr32 x86=8	__declspec(dllimport) CONFIGRET __stdcall CM_Is_Dock_Station_Present_Ex(_Out_ PBOOL pbPresent, _In_opt_ HMACHINE hMachine)
+fn	CM_Request_Eject_PC	dll=cfgmgr32 x86=0	__declspec(dllimport) CONFIGRET __stdcall CM_Request_Eject_PC(void)
+fn	CM_Request_Eject_PC_Ex	dll=cfgmgr32 x86=4	__declspec(dllimport) CONFIGRET __stdcall CM_Request_Eject_PC_Ex(_In_opt_ HMACHINE hMachine)
+fn	CM_Set_HW_Prof_FlagsA	dll=cfgmgr32 x86=16	__declspec(dllimport) CONFIGRET __stdcall CM_Set_HW_Prof_FlagsA(_In_ DEVINSTID_A pDeviceID, _In_ ULONG ulConfig, _In_ ULONG ulValue, _In_ ULONG ulFlags)
+fn	CM_Set_HW_Prof_FlagsW	dll=cfgmgr32 x86=16	__declspec(dllimport) CONFIGRET __stdcall CM_Set_HW_Prof_FlagsW(_In_ DEVINSTID_W pDeviceID, _In_ ULONG ulConfig, _In_ ULONG ulValue, _In_ ULONG ulFlags)
+fn	CM_Set_HW_Prof_Flags_ExA	dll=cfgmgr32 x86=20	__declspec(dllimport) CONFIGRET __stdcall CM_Set_HW_Prof_Flags_ExA(_In_ DEVINSTID_A pDeviceID, _In_ ULONG ulConfig, _In_ ULONG ulValue, _In_ ULONG ulFlags, _In_opt_ HMACHINE hMachine)
+fn	CM_Set_HW_Prof_Flags_ExW	dll=cfgmgr32 x86=20	__declspec(dllimport) CONFIGRET __stdcall CM_Set_HW_Prof_Flags_ExW(_In_ DEVINSTID_W pDeviceID, _In_ ULONG ulConfig, _In_ ULONG ulValue, _In_ ULONG ulFlags, _In_opt_ HMACHINE hMachine)
+fn	CM_Setup_DevNode	dll=cfgmgr32 x86=8	__declspec(dllimport) CONFIGRET __stdcall CM_Setup_DevNode(_In_ DEVINST dnDevInst, _In_ ULONG ulFlags)
+fn	CM_Setup_DevNode_Ex	dll=cfgmgr32 x86=12	__declspec(dllimport) CONFIGRET __stdcall CM_Setup_DevNode_Ex(_In_ DEVINST dnDevInst, _In_ ULONG ulFlags, _In_opt_ HMACHINE hMachine)
+fn	CM_Test_Range_Available	dll=cfgmgr32 x86=24	__declspec(dllimport) CONFIGRET __stdcall CM_Test_Range_Available(_In_ DWORDLONG ullStartValue, _In_ DWORDLONG ullEndValue, _In_ RANGE_LIST rlh, _In_ ULONG ulFlags)
+fn	CM_Uninstall_DevNode	dll=cfgmgr32 x86=8	__declspec(dllimport) CONFIGRET __stdcall CM_Uninstall_DevNode(_In_ DEVNODE dnDevInst, _In_ ULONG ulFlags)
+fn	CM_Uninstall_DevNode_Ex	dll=cfgmgr32 x86=12	__declspec(dllimport) CONFIGRET __stdcall CM_Uninstall_DevNode_Ex(_In_ DEVNODE dnDevInst, _In_ ULONG ulFlags, _In_opt_ HMACHINE hMachine)
+fn	CM_Run_Detection	dll=cfgmgr32 x86=4	__declspec(dllimport) CONFIGRET __stdcall CM_Run_Detection(_In_ ULONG ulFlags)
+fn	CM_Run_Detection_Ex	dll=cfgmgr32 x86=8	__declspec(dllimport) CONFIGRET __stdcall CM_Run_Detection_Ex(_In_ ULONG ulFlags, _In_opt_ HMACHINE hMachine)
+fn	CM_Set_HW_Prof	dll=cfgmgr32 x86=8	__declspec(dllimport) CONFIGRET __stdcall CM_Set_HW_Prof(_In_ ULONG ulHardwareProfile, _In_ ULONG ulFlags)
+fn	CM_Set_HW_Prof_Ex	dll=cfgmgr32 x86=12	__declspec(dllimport) CONFIGRET __stdcall CM_Set_HW_Prof_Ex(_In_ ULONG ulHardwareProfile, _In_ ULONG ulFlags, _In_opt_ HMACHINE hMachine)
+fn	CM_Query_Resource_Conflict_List	dll=cfgmgr32 x86=28	__declspec(dllimport) CONFIGRET __stdcall CM_Query_Resource_Conflict_List(_Out_ PCONFLICT_LIST pclConflictList, _In_ DEVINST dnDevInst, _In_ RESOURCEID ResourceID, _In_reads_bytes_(ResourceLen) PCVOID ResourceData, _In_ ULONG ResourceLen, _In_ ULONG ulFlags, _In_opt_ HMACHINE hMachine)
+fn	CM_Free_Resource_Conflict_Handle	dll=cfgmgr32 x86=4	__declspec(dllimport) CONFIGRET __stdcall CM_Free_Resource_Conflict_Handle(_In_ CONFLICT_LIST clConflictList)
+fn	CM_Get_Resource_Conflict_Count	dll=cfgmgr32 x86=8	__declspec(dllimport) CONFIGRET __stdcall CM_Get_Resource_Conflict_Count(_In_ CONFLICT_LIST clConflictList, _Out_ PULONG pulCount)
+fn	CM_Get_Resource_Conflict_DetailsA	dll=cfgmgr32 x86=12	__declspec(dllimport) CONFIGRET __stdcall CM_Get_Resource_Conflict_DetailsA(_In_ CONFLICT_LIST clConflictList, _In_ ULONG ulIndex, _Inout_ PCONFLICT_DETAILS_A pConflictDetails)
+fn	CM_Get_Resource_Conflict_DetailsW	dll=cfgmgr32 x86=12	__declspec(dllimport) CONFIGRET __stdcall CM_Get_Resource_Conflict_DetailsW(_In_ CONFLICT_LIST clConflictList, _In_ ULONG ulIndex, _Inout_ PCONFLICT_DETAILS_W pConflictDetails)
+fn	CM_Get_Class_PropertyW	dll=cfgmgr32 x86=24	__declspec(dllimport) CONFIGRET __stdcall CM_Get_Class_PropertyW(_In_ LPCGUID ClassGUID, _In_ const DEVPROPKEY *PropertyKey, _Out_ DEVPROPTYPE *PropertyType, _Out_writes_bytes_opt_(*PropertyBufferSize) PBYTE PropertyBuffer, _Inout_ PULONG PropertyBufferSize, _In_ ULONG ulFlags)
+fn	CM_Get_Class_Property_ExW	dll=cfgmgr32 x86=28	__declspec(dllimport) CONFIGRET __stdcall CM_Get_Class_Property_ExW(_In_ LPCGUID ClassGUID, _In_ const DEVPROPKEY *PropertyKey, _Out_ DEVPROPTYPE *PropertyType, _Out_writes_bytes_opt_(*PropertyBufferSize) PBYTE PropertyBuffer, _Inout_ PULONG PropertyBufferSize, _In_ ULONG ulFlags, _In_opt_ HMACHINE hMachine)
+fn	CM_Get_Class_Property_Keys	dll=cfgmgr32 x86=16	__declspec(dllimport) CONFIGRET __stdcall CM_Get_Class_Property_Keys(_In_ LPCGUID ClassGUID, _Out_writes_opt_(*PropertyKeyCount) DEVPROPKEY *PropertyKeyArray, _Inout_ PULONG PropertyKeyCount, _In_ ULONG ulFlags)
+fn	CM_Get_Class_Property_Keys_Ex	dll=cfgmgr32 x86=20	__declspec(dllimport) CONFIGRET __stdcall CM_Get_Class_Property_Keys_Ex(_In_ LPCGUID ClassGUID, _Out_writes_opt_(*PropertyKeyCount) DEVPROPKEY *PropertyKeyArray, _Inout_ PULONG PropertyKeyCount, _In_ ULONG ulFlags, _In_opt_ HMACHINE hMachine)
+fn	CM_Set_Class_PropertyW	dll=cfgmgr32 x86=24	__declspec(dllimport) CONFIGRET __stdcall CM_Set_Class_PropertyW(_In_ LPCGUID ClassGUID, _In_ const DEVPROPKEY *PropertyKey, _In_ DEVPROPTYPE PropertyType, _In_reads_bytes_opt_(PropertyBufferSize) const PBYTE PropertyBuffer, _In_ ULONG PropertyBufferSize, _In_ ULONG ulFlags)
+fn	CM_Set_Class_Property_ExW	dll=cfgmgr32 x86=28	__declspec(dllimport) CONFIGRET __stdcall CM_Set_Class_Property_ExW(_In_ LPCGUID ClassGUID, _In_ const DEVPROPKEY *PropertyKey, _In_ DEVPROPTYPE PropertyType, _In_reads_bytes_opt_(PropertyBufferSize) const PBYTE PropertyBuffer, _In_ ULONG PropertyBufferSize, _In_ ULONG ulFlags, _In_opt_ HMACHINE hMachine)
+fn	CM_Get_Class_Registry_PropertyA	dll=cfgmgr32 x86=28	__declspec(dllimport) CONFIGRET __stdcall CM_Get_Class_Registry_PropertyA(_In_ LPGUID ClassGuid, _In_ ULONG ulProperty, _Out_opt_ PULONG pulRegDataType, _Out_writes_bytes_opt_(*pulLength) PVOID Buffer, _Inout_ PULONG pulLength, _In_ ULONG ulFlags, _In_opt_ HMACHINE hMachine)
+fn	CM_Get_Class_Registry_PropertyW	dll=cfgmgr32 x86=28	__declspec(dllimport) CONFIGRET __stdcall CM_Get_Class_Registry_PropertyW(_In_ LPGUID ClassGuid, _In_ ULONG ulProperty, _Out_opt_ PULONG pulRegDataType, _Out_writes_bytes_opt_(*pulLength) PVOID Buffer, _Inout_ PULONG pulLength, _In_ ULONG ulFlags, _In_opt_ HMACHINE hMachine)
+fn	CM_Set_Class_Registry_PropertyA	dll=cfgmgr32 x86=24	__declspec(dllimport) CONFIGRET __stdcall CM_Set_Class_Registry_PropertyA(_In_ LPGUID ClassGuid, _In_ ULONG ulProperty, _In_reads_bytes_opt_(ulLength) PCVOID Buffer, _In_ ULONG ulLength, _In_ ULONG ulFlags, _In_opt_ HMACHINE hMachine)
+fn	CM_Set_Class_Registry_PropertyW	dll=cfgmgr32 x86=24	__declspec(dllimport) CONFIGRET __stdcall CM_Set_Class_Registry_PropertyW(_In_ LPGUID ClassGuid, _In_ ULONG ulProperty, _In_reads_bytes_opt_(ulLength) PCVOID Buffer, _In_ ULONG ulLength, _In_ ULONG ulFlags, _In_opt_ HMACHINE hMachine)
+fn	CMP_WaitNoPendingInstallEvents	dll=cfgmgr32 x86=4	DWORD __stdcall CMP_WaitNoPendingInstallEvents(_In_ DWORD dwTimeout)
+fn	CM_Register_Notification	dll=cfgmgr32 x86=16	__declspec(dllimport) CONFIGRET __stdcall CM_Register_Notification(_In_ PCM_NOTIFY_FILTER pFilter, _In_opt_ PVOID pContext, _In_ PCM_NOTIFY_CALLBACK pCallback, _Out_ PHCMNOTIFICATION pNotifyContext)
+fn	CM_Unregister_Notification	dll=cfgmgr32 x86=4	__declspec(dllimport) CONFIGRET __stdcall CM_Unregister_Notification(_In_ HCMNOTIFICATION NotifyContext)
+fn	CM_MapCrToWin32Err	dll=cfgmgr32 x86=8	__declspec(dllimport) DWORD __stdcall CM_MapCrToWin32Err(_In_ CONFIGRET CmReturnCode, _In_ DWORD DefaultErr)
+type	PCVOID		typedef const void *PCVOID
+type	RETURN_TYPE		typedef _Return_type_success_(return == 0) DWORD RETURN_TYPE
+type	CONFIGRET		typedef RETURN_TYPE CONFIGRET
+type	DEVNODE,DEVINST		typedef DWORD DEVNODE, DEVINST
+type	PDEVNODE,PDEVINST		typedef DEVNODE *PDEVNODE, *PDEVINST
+type	DEVNODEID_A,DEVINSTID_A		typedef _Null_terminated_ CHAR *DEVNODEID_A, *DEVINSTID_A
+type	DEVNODEID_W,DEVINSTID_W		typedef _Null_terminated_ WCHAR *DEVNODEID_W, *DEVINSTID_W
+type	LOG_CONF		typedef DWORD_PTR LOG_CONF
+type	PLOG_CONF		typedef LOG_CONF *PLOG_CONF
+type	RES_DES		typedef DWORD_PTR RES_DES
+type	PRES_DES		typedef RES_DES *PRES_DES
+type	RESOURCEID		typedef ULONG RESOURCEID
+type	PRESOURCEID		typedef RESOURCEID *PRESOURCEID
+type	PRIORITY		typedef ULONG PRIORITY
+type	PPRIORITY		typedef PRIORITY *PPRIORITY
+type	RANGE_LIST		typedef DWORD_PTR RANGE_LIST
+type	PRANGE_LIST		typedef RANGE_LIST *PRANGE_LIST
+type	RANGE_ELEMENT		typedef DWORD_PTR RANGE_ELEMENT
+type	PRANGE_ELEMENT		typedef RANGE_ELEMENT *PRANGE_ELEMENT
+type	HMACHINE		typedef HANDLE HMACHINE
+type	PHMACHINE		typedef HMACHINE *PHMACHINE
+type	CONFLICT_LIST		typedef ULONG_PTR CONFLICT_LIST
+type	PCONFLICT_LIST		typedef CONFLICT_LIST *PCONFLICT_LIST
+type	CONFLICT_DETAILS_A,PCONFLICT_DETAILS_A		typedef struct _CONFLICT_DETAILS_A { ULONG CD_ulSize; ULONG CD_ulMask; DEVINST CD_dnDevInst; RES_DES CD_rdResDes; ULONG CD_ulFlags; CHAR CD_szDescription[260]; } CONFLICT_DETAILS_A, *PCONFLICT_DETAILS_A
+type	CONFLICT_DETAILS_W,PCONFLICT_DETAILS_W		typedef struct _CONFLICT_DETAILS_W { ULONG CD_ulSize; ULONG CD_ulMask; DEVINST CD_dnDevInst; RES_DES CD_rdResDes; ULONG CD_ulFlags; WCHAR CD_szDescription[260]; } CONFLICT_DETAILS_W, *PCONFLICT_DETAILS_W
+type	REGDISPOSITION		typedef ULONG REGDISPOSITION
+type	HWPROFILEINFO_A,PHWPROFILEINFO_A	pack=1	typedef struct HWProfileInfo_sA { ULONG HWPI_ulHWProfile; CHAR HWPI_szFriendlyName[80]; DWORD HWPI_dwFlags; } HWPROFILEINFO_A, *PHWPROFILEINFO_A
+type	HWPROFILEINFO_W,PHWPROFILEINFO_W	pack=1	typedef struct HWProfileInfo_sW { ULONG HWPI_ulHWProfile; WCHAR HWPI_szFriendlyName[80]; DWORD HWPI_dwFlags; } HWPROFILEINFO_W, *PHWPROFILEINFO_W
+type	struct HCMNOTIFICATION__		struct HCMNOTIFICATION__ { int unused; }
+type	HCMNOTIFICATION		typedef struct HCMNOTIFICATION__ *HCMNOTIFICATION
+type	PHCMNOTIFICATION		typedef HCMNOTIFICATION *PHCMNOTIFICATION
+type	CM_NOTIFY_FILTER_TYPE,PCM_NOTIFY_FILTER_TYPE		typedef enum _CM_NOTIFY_FILTER_TYPE { CM_NOTIFY_FILTER_TYPE_DEVICEINTERFACE = 0, CM_NOTIFY_FILTER_TYPE_DEVICEHANDLE, CM_NOTIFY_FILTER_TYPE_DEVICEINSTANCE, CM_NOTIFY_FILTER_TYPE_MAX } CM_NOTIFY_FILTER_TYPE, *PCM_NOTIFY_FILTER_TYPE
+type	CM_NOTIFY_FILTER,PCM_NOTIFY_FILTER		typedef struct _CM_NOTIFY_FILTER { DWORD cbSize; DWORD Flags; CM_NOTIFY_FILTER_TYPE FilterType; DWORD Reserved; union { struct { GUID ClassGuid; } DeviceInterface; struct { HANDLE hTarget; } DeviceHandle; struct { WCHAR InstanceId[200]; } DeviceInstance; } u; } CM_NOTIFY_FILTER, *PCM_NOTIFY_FILTER
+type	CM_NOTIFY_ACTION,PCM_NOTIFY_ACTION		typedef enum _CM_NOTIFY_ACTION { CM_NOTIFY_ACTION_DEVICEINTERFACEARRIVAL = 0, CM_NOTIFY_ACTION_DEVICEINTERFACEREMOVAL, CM_NOTIFY_ACTION_DEVICEQUERYREMOVE, CM_NOTIFY_ACTION_DEVICEQUERYREMOVEFAILED, CM_NOTIFY_ACTION_DEVICEREMOVEPENDING, CM_NOTIFY_ACTION_DEVICEREMOVECOMPLETE, CM_NOTIFY_ACTION_DEVICECUSTOMEVENT, CM_NOTIFY_ACTION_DEVICEINSTANCEENUMERATED, CM_NOTIFY_ACTION_DEVICEINSTANCESTARTED, CM_NOTIFY_ACTION_DEVICEINSTANCEREMOVED, CM_NOTIFY_ACTION_MAX } CM_NOTIFY_ACTION, *PCM_NOTIFY_ACTION
+type	CM_NOTIFY_EVENT_DATA,PCM_NOTIFY_EVENT_DATA		typedef struct _CM_NOTIFY_EVENT_DATA { CM_NOTIFY_FILTER_TYPE FilterType; DWORD Reserved; union { struct { GUID ClassGuid; WCHAR SymbolicLink[1]; } DeviceInterface; struct { GUID EventGuid; LONG NameOffset; DWORD DataSize; BYTE Data[1]; } DeviceHandle; struct { WCHAR InstanceId[1]; } DeviceInstance; } u; } CM_NOTIFY_EVENT_DATA, *PCM_NOTIFY_EVENT_DATA
+type	PCM_NOTIFY_CALLBACK		_Pre_satisfies_(EventDataSize >= sizeof(CM_NOTIFY_EVENT_DATA)) typedef DWORD(__stdcall *PCM_NOTIFY_CALLBACK)(_In_ HCMNOTIFICATION hNotify, _In_opt_ PVOID Context, _In_ CM_NOTIFY_ACTION Action, _In_reads_bytes_(EventDataSize) PCM_NOTIFY_EVENT_DATA EventData, _In_ DWORD EventDataSize)
+const	MAX_DEVICE_ID_LEN	200
+const	MAX_DEVNODE_ID_LEN	200
+const	MAX_GUID_STRING_LEN	39
+const	MAX_CLASS_NAME_LEN	32
+const	MAX_CONFIG_VALUE	9999
+const	MAX_INSTANCE_VALUE	9999
+const	MAX_MEM_REGISTERS	9
+const	MAX_IO_PORTS	20
+const	MAX_IRQS	7
+const	MAX_DMA_CHANNELS	7
+const	DWORD_MAX	4294967295
+const	DWORDLONG_MAX	18446744073709551615
+const	CONFIGMG_VERSION	1024
+const	CM_CDMASK_DEVINST	1
+const	CM_CDMASK_RESDES	2
+const	CM_CDMASK_FLAGS	4
+const	CM_CDMASK_DESCRIPTION	8
+const	CM_CDMASK_VALID	15
+const	CM_CDFLAGS_DRIVER	1
+const	CM_CDFLAGS_ROOT_OWNED	2
+const	CM_CDFLAGS_RESERVED	4
+const	mMD_MemoryType	1
+const	fMD_MemoryType	1
+const	fMD_ROM	0
+const	fMD_RAM	1
+const	mMD_32_24	2
+const	fMD_32_24	2
+const	fMD_24	0
+const	fMD_32	2
+const	mMD_Prefetchable	4
+const	fMD_Prefetchable	4
+const	fMD_Pref	4
+const	fMD_PrefetchDisallowed	0
+const	fMD_PrefetchAllowed	4
+const	mMD_Readable	8
+const	fMD_Readable	8
+const	fMD_ReadAllowed	0
+const	fMD_ReadDisallowed	8
+const	mMD_CombinedWrite	16
+const	fMD_CombinedWrite	16
+const	fMD_CombinedWriteDisallowed	0
+const	fMD_CombinedWriteAllowed	16
+const	mMD_Cacheable	32
+const	fMD_NonCacheable	0
+const	fMD_Cacheable	32
+const	fMD_WINDOW_DECODE	64
+const	fMD_MEMORY_BAR	128
+const	MType_Range	36
+const	MLType_Range	40
+const	fIOD_PortType	1
+const	fIOD_Memory	0
+const	fIOD_IO	1
+const	fIOD_DECODE	252
+const	fIOD_10_BIT_DECODE	4
+const	fIOD_12_BIT_DECODE	8
+const	fIOD_16_BIT_DECODE	16
+const	fIOD_POSITIVE_DECODE	32
+const	fIOD_PASSIVE_DECODE	64
+const	fIOD_WINDOW_DECODE	128
+const	fIOD_PORT_BAR	256
+const	IO_ALIAS_10_BIT_DECODE	4
+const	IO_ALIAS_12_BIT_DECODE	16
+const	IO_ALIAS_16_BIT_DECODE	0
+const	IO_ALIAS_POSITIVE_DECODE	255
+const	IOA_Local	255
+const	IOType_Range	40
+const	mDD_Width	3
+const	fDD_BYTE	0
+const	fDD_WORD	1
+const	fDD_DWORD	2
+const	fDD_BYTE_AND_WORD	3
+const	mDD_BusMaster	4
+const	fDD_NoBusMaster	0
+const	fDD_BusMaster	4
+const	mDD_Type	24
+const	fDD_TypeStandard	0
+const	fDD_TypeA	8
+const	fDD_TypeB	16
+const	fDD_TypeF	24
+const	DType_Range	12
+const	mIRQD_Share	1
+const	fIRQD_Exclusive	0
+const	fIRQD_Share	1
+const	fIRQD_Share_Bit	0
+const	fIRQD_Level_Bit	1
+const	mIRQD_Edge_Level	2
+const	fIRQD_Level	0
+const	fIRQD_Edge	2
+const	IRQType_Range	12
+const	CM_RESDES_WIDTH_DEFAULT	0
+const	CM_RESDES_WIDTH_32	1
+const	CM_RESDES_WIDTH_64	2
+const	CM_RESDES_WIDTH_BITS	3
+const	PType_Range	12
+const	mPCD_IO_8_16	1
+const	fPCD_IO_8	0
+const	fPCD_IO_16	1
+const	mPCD_MEM_8_16	2
+const	fPCD_MEM_8	0
+const	fPCD_MEM_16	2
+const	mPCD_MEM_A_C	12
+const	fPCD_MEM1_A	4
+const	fPCD_MEM2_A	8
+const	fPCD_IO_ZW_8	16
+const	fPCD_IO_SRC_16	32
+const	fPCD_IO_WS_16	64
+const	mPCD_MEM_WS	768
+const	fPCD_MEM_WS_ONE	256
+const	fPCD_MEM_WS_TWO	512
+const	fPCD_MEM_WS_THREE	768
+const	fPCD_MEM_A	4
+const	fPCD_ATTRIBUTES_PER_WINDOW	32768
+const	fPCD_IO1_16	65536
+const	fPCD_IO1_ZW_8	131072
+const	fPCD_IO1_SRC_16	262144
+const	fPCD_IO1_WS_16	524288
+const	fPCD_IO2_16	1048576
+const	fPCD_IO2_ZW_8	2097152
+const	fPCD_IO2_SRC_16	4194304
+const	fPCD_IO2_WS_16	8388608
+const	mPCD_MEM1_WS	50331648
+const	fPCD_MEM1_WS_ONE	16777216
+const	fPCD_MEM1_WS_TWO	33554432
+const	fPCD_MEM1_WS_THREE	50331648
+const	fPCD_MEM1_16	67108864
+const	mPCD_MEM2_WS	805306368
+const	fPCD_MEM2_WS_ONE	268435456
+const	fPCD_MEM2_WS_TWO	536870912
+const	fPCD_MEM2_WS_THREE	805306368
+const	fPCD_MEM2_16	1073741824
+const	PCD_MAX_MEMORY	2
+const	PCD_MAX_IO	2
+const	mPMF_AUDIO_ENABLE	8
+const	fPMF_AUDIO_ENABLE	8
+const	BusNumberType_Range	16
+const	CM_HWPI_NOT_DOCKABLE	0
+const	CM_HWPI_UNDOCKED	1
+const	CM_HWPI_DOCKED	2
+const	ResType_All	0
+const	ResType_None	0
+const	ResType_Mem	1
+const	ResType_IO	2
+const	ResType_DMA	3
+const	ResType_IRQ	4
+const	ResType_DoNotUse	5
+const	ResType_BusNumber	6
+const	ResType_MemLarge	7
+const	ResType_MAX	7
+const	ResType_Ignored_Bit	32768
+const	ResType_ClassSpecific	65535
+const	ResType_Reserved	32768
+const	ResType_DevicePrivate	32769
+const	ResType_PcCardConfig	32770
+const	ResType_MfCardConfig	32771
+const	ResType_Connection	32772
+const	CM_ADD_RANGE_ADDIFCONFLICT	0
+const	CM_ADD_RANGE_DONOTADDIFCONFLICT	1
+const	CM_ADD_RANGE_BITS	1
+const	BASIC_LOG_CONF	0
+const	FILTERED_LOG_CONF	1
+const	ALLOC_LOG_CONF	2
+const	BOOT_LOG_CONF	3
+const	FORCED_LOG_CONF	4
+const	OVERRIDE_LOG_CONF	5
+const	NUM_LOG_CONF	6
+const	LOG_CONF_BITS	7
+const	PRIORITY_EQUAL_FIRST	8
+const	PRIORITY_EQUAL_LAST	0
+const	PRIORITY_BIT	8
+const	RegDisposition_OpenAlways	0
+const	RegDisposition_OpenExisting	1
+const	RegDisposition_Bits	1
+const	CM_ADD_ID_HARDWARE	0
+const	CM_ADD_ID_COMPATIBLE	1
+const	CM_ADD_ID_BITS	1
+const	CM_CREATE_DEVNODE_NORMAL	0
+const	CM_CREATE_DEVNODE_NO_WAIT_INSTALL	1
+const	CM_CREATE_DEVNODE_PHANTOM	2
+const	CM_CREATE_DEVNODE_GENERATE_ID	4
+const	CM_CREATE_DEVNODE_DO_NOT_INSTALL	8
+const	CM_CREATE_DEVNODE_BITS	15
+const	CM_CREATE_DEVINST_NORMAL	0
+const	CM_CREATE_DEVINST_NO_WAIT_INSTALL	1
+const	CM_CREATE_DEVINST_PHANTOM	2
+const	CM_CREATE_DEVINST_GENERATE_ID	4
+const	CM_CREATE_DEVINST_DO_NOT_INSTALL	8
+const	CM_CREATE_DEVINST_BITS	15
+const	CM_DELETE_CLASS_ONLY	0
+const	CM_DELETE_CLASS_SUBKEYS	1
+const	CM_DELETE_CLASS_INTERFACE	2
+const	CM_DELETE_CLASS_BITS	3
+const	CM_ENUMERATE_CLASSES_INSTALLER	0
+const	CM_ENUMERATE_CLASSES_INTERFACE	1
+const	CM_ENUMERATE_CLASSES_BITS	1
+const	CM_DETECT_NEW_PROFILE	1
+const	CM_DETECT_CRASHED	2
+const	CM_DETECT_HWPROF_FIRST_BOOT	4
+const	CM_DETECT_RUN	2147483648
+const	CM_DETECT_BITS	2147483655
+const	CM_DISABLE_POLITE	0
+const	CM_DISABLE_ABSOLUTE	1
+const	CM_DISABLE_HARDWARE	2
+const	CM_DISABLE_UI_NOT_OK	4
+const	CM_DISABLE_PERSIST	8
+const	CM_DISABLE_BITS	15
+const	CM_GETIDLIST_FILTER_NONE	0
+const	CM_GETIDLIST_FILTER_ENUMERATOR	1
+const	CM_GETIDLIST_FILTER_SERVICE	2
+const	CM_GETIDLIST_FILTER_EJECTRELATIONS	4
+const	CM_GETIDLIST_FILTER_REMOVALRELATIONS	8
+const	CM_GETIDLIST_FILTER_POWERRELATIONS	16
+const	CM_GETIDLIST_FILTER_BUSRELATIONS	32
+const	CM_GETIDLIST_DONOTGENERATE	268435520
+const	CM_GETIDLIST_FILTER_TRANSPORTRELATIONS	128
+const	CM_GETIDLIST_FILTER_PRESENT	256
+const	CM_GETIDLIST_FILTER_CLASS	512
+const	CM_GETIDLIST_FILTER_BITS	268436479
+const	CM_GET_DEVICE_INTERFACE_LIST_PRESENT	0
+const	CM_GET_DEVICE_INTERFACE_LIST_ALL_DEVICES	1
+const	CM_GET_DEVICE_INTERFACE_LIST_BITS	1
+const	CM_DRP_DEVICEDESC	1
+const	CM_DRP_HARDWAREID	2
+const	CM_DRP_COMPATIBLEIDS	3
+const	CM_DRP_UNUSED0	4
+const	CM_DRP_SERVICE	5
+const	CM_DRP_UNUSED1	6
+const	CM_DRP_UNUSED2	7
+const	CM_DRP_CLASS	8
+const	CM_DRP_CLASSGUID	9
+const	CM_DRP_DRIVER	10
+const	CM_DRP_CONFIGFLAGS	11
+const	CM_DRP_MFG	12
+const	CM_DRP_FRIENDLYNAME	13
+const	CM_DRP_LOCATION_INFORMATION	14
+const	CM_DRP_PHYSICAL_DEVICE_OBJECT_NAME	15
+const	CM_DRP_CAPABILITIES	16
+const	CM_DRP_UI_NUMBER	17
+const	CM_DRP_UPPERFILTERS	18
+const	CM_CRP_UPPERFILTERS	18
+const	CM_DRP_LOWERFILTERS	19
+const	CM_CRP_LOWERFILTERS	19
+const	CM_DRP_BUSTYPEGUID	20
+const	CM_DRP_LEGACYBUSTYPE	21
+const	CM_DRP_BUSNUMBER	22
+const	CM_DRP_ENUMERATOR_NAME	23
+const	CM_DRP_SECURITY	24
+const	CM_CRP_SECURITY	24
+const	CM_DRP_SECURITY_SDS	25
+const	CM_CRP_SECURITY_SDS	25
+const	CM_DRP_DEVTYPE	26
+const	CM_CRP_DEVTYPE	26
+const	CM_DRP_EXCLUSIVE	27
+const	CM_CRP_EXCLUSIVE	27
+const	CM_DRP_CHARACTERISTICS	28
+const	CM_CRP_CHARACTERISTICS	28
+const	CM_DRP_ADDRESS	29
+const	CM_DRP_UI_NUMBER_DESC_FORMAT	30
+const	CM_DRP_DEVICE_POWER_DATA	31
+const	CM_DRP_REMOVAL_POLICY	32
+const	CM_DRP_REMOVAL_POLICY_HW_DEFAULT	33
+const	CM_DRP_REMOVAL_POLICY_OVERRIDE	34
+const	CM_DRP_INSTALL_STATE	35
+const	CM_DRP_LOCATION_PATHS	36
+const	CM_DRP_BASE_CONTAINERID	37
+const	CM_DRP_MIN	1
+const	CM_CRP_MIN	1
+const	CM_DRP_MAX	37
+const	CM_CRP_MAX	37
+const	CM_DEVCAP_LOCKSUPPORTED	1
+const	CM_DEVCAP_EJECTSUPPORTED	2
+const	CM_DEVCAP_REMOVABLE	4
+const	CM_DEVCAP_DOCKDEVICE	8
+const	CM_DEVCAP_UNIQUEID	16
+const	CM_DEVCAP_SILENTINSTALL	32
+const	CM_DEVCAP_RAWDEVICEOK	64
+const	CM_DEVCAP_SURPRISEREMOVALOK	128
+const	CM_DEVCAP_HARDWAREDISABLED	256
+const	CM_DEVCAP_NONDYNAMIC	512
+const	CM_DEVCAP_SECUREDEVICE	1024
+const	CM_REMOVAL_POLICY_EXPECT_NO_REMOVAL	1
+const	CM_REMOVAL_POLICY_EXPECT_ORDERLY_REMOVAL	2
+const	CM_REMOVAL_POLICY_EXPECT_SURPRISE_REMOVAL	3
+const	CM_INSTALL_STATE_INSTALLED	0
+const	CM_INSTALL_STATE_NEEDS_REINSTALL	1
+const	CM_INSTALL_STATE_FAILED_INSTALL	2
+const	CM_INSTALL_STATE_FINISH_INSTALL	3
+const	CM_LOCATE_DEVNODE_NORMAL	0
+const	CM_LOCATE_DEVNODE_PHANTOM	1
+const	CM_LOCATE_DEVNODE_CANCELREMOVE	2
+const	CM_LOCATE_DEVNODE_NOVALIDATION	4
+const	CM_LOCATE_DEVNODE_BITS	7
+const	CM_LOCATE_DEVINST_NORMAL	0
+const	CM_LOCATE_DEVINST_PHANTOM	1
+const	CM_LOCATE_DEVINST_CANCELREMOVE	2
+const	CM_LOCATE_DEVINST_NOVALIDATION	4
+const	CM_LOCATE_DEVINST_BITS	7
+const	CM_OPEN_CLASS_KEY_INSTALLER	0
+const	CM_OPEN_CLASS_KEY_INTERFACE	1
+const	CM_OPEN_CLASS_KEY_BITS	1
+const	CM_REMOVE_UI_OK	0
+const	CM_REMOVE_UI_NOT_OK	1
+const	CM_REMOVE_NO_RESTART	2
+const	CM_REMOVE_DISABLE	4
+const	CM_REMOVE_BITS	7
+const	CM_QUERY_REMOVE_UI_OK	0
+const	CM_QUERY_REMOVE_UI_NOT_OK	1
+const	CM_QUERY_REMOVE_BITS	1
+const	CM_REENUMERATE_NORMAL	0
+const	CM_REENUMERATE_SYNCHRONOUS	1
+const	CM_REENUMERATE_RETRY_INSTALLATION	2
+const	CM_REENUMERATE_ASYNCHRONOUS	4
+const	CM_REENUMERATE_BITS	7
+const	CM_REGISTER_DEVICE_DRIVER_STATIC	0
+const	CM_REGISTER_DEVICE_DRIVER_DISABLEABLE	1
+const	CM_REGISTER_DEVICE_DRIVER_REMOVABLE	2
+const	CM_REGISTER_DEVICE_DRIVER_BITS	3
+const	CM_REGISTRY_HARDWARE	0
+const	CM_REGISTRY_SOFTWARE	1
+const	CM_REGISTRY_USER	256
+const	CM_REGISTRY_CONFIG	512
+const	CM_REGISTRY_BITS	769
+const	CM_SET_DEVNODE_PROBLEM_NORMAL	0
+const	CM_SET_DEVNODE_PROBLEM_OVERRIDE	1
+const	CM_SET_DEVNODE_PROBLEM_BITS	1
+const	CM_SET_DEVINST_PROBLEM_NORMAL	0
+const	CM_SET_DEVINST_PROBLEM_OVERRIDE	1
+const	CM_SET_DEVINST_PROBLEM_BITS	1
+const	CM_SET_HW_PROF_FLAGS_UI_NOT_OK	1
+const	CM_SET_HW_PROF_FLAGS_BITS	1
+const	CM_SETUP_DEVNODE_READY	0
+const	CM_SETUP_DEVINST_READY	0
+const	CM_SETUP_DOWNLOAD	1
+const	CM_SETUP_WRITE_LOG_CONFS	2
+const	CM_SETUP_PROP_CHANGE	3
+const	CM_SETUP_DEVNODE_RESET	4
+const	CM_SETUP_DEVINST_RESET	4
+const	CM_SETUP_DEVNODE_CONFIG	5
+const	CM_SETUP_DEVINST_CONFIG	5
+const	CM_SETUP_DEVNODE_CONFIG_CLASS	6
+const	CM_SETUP_DEVINST_CONFIG_CLASS	6
+const	CM_SETUP_DEVNODE_CONFIG_EXTENSIONS	7
+const	CM_SETUP_DEVINST_CONFIG_EXTENSIONS	7
+const	CM_SETUP_DEVNODE_CONFIG_RESET	8
+const	CM_SETUP_DEVINST_CONFIG_RESET	8
+const	CM_SETUP_BITS	15
+const	CM_QUERY_ARBITRATOR_RAW	0
+const	CM_QUERY_ARBITRATOR_TRANSLATED	1
+const	CM_QUERY_ARBITRATOR_BITS	1
+const	CM_CUSTOMDEVPROP_MERGE_MULTISZ	1
+const	CM_CUSTOMDEVPROP_BITS	1
+const	CM_NAME_ATTRIBUTE_NAME_RETRIEVED_FROM_DEVICE	1
+const	CM_NAME_ATTRIBUTE_USER_ASSIGNED_NAME	2
+const	CM_CLASS_PROPERTY_INSTALLER	0
+const	CM_CLASS_PROPERTY_INTERFACE	1
+const	CM_CLASS_PROPERTY_BITS	1
+const	CM_NOTIFY_FILTER_FLAG_ALL_INTERFACE_CLASSES	1
+const	CM_NOTIFY_FILTER_FLAG_ALL_DEVICE_INSTANCES	2
+const	CM_NOTIFY_FILTER_VALID_FLAGS	3
+const	CM_GLOBAL_STATE_CAN_DO_UI	1
+const	CM_GLOBAL_STATE_ON_BIG_STACK	2
+const	CM_GLOBAL_STATE_SERVICES_AVAILABLE	4
+const	CM_GLOBAL_STATE_SHUTTING_DOWN	8
+const	CM_GLOBAL_STATE_DETECTION_PENDING	16
+const	CM_GLOBAL_STATE_REBOOT_REQUIRED	32
+const	CR_SUCCESS	0
+const	CR_DEFAULT	1
+const	CR_OUT_OF_MEMORY	2
+const	CR_INVALID_POINTER	3
+const	CR_INVALID_FLAG	4
+const	CR_INVALID_DEVNODE	5
+const	CR_INVALID_DEVINST	5
+const	CR_INVALID_RES_DES	6
+const	CR_INVALID_LOG_CONF	7
+const	CR_INVALID_ARBITRATOR	8
+const	CR_INVALID_NODELIST	9
+const	CR_DEVNODE_HAS_REQS	10
+const	CR_DEVINST_HAS_REQS	10
+const	CR_INVALID_RESOURCEID	11
+const	CR_DLVXD_NOT_FOUND	12
+const	CR_NO_SUCH_DEVNODE	13
+const	CR_NO_SUCH_DEVINST	13
+const	CR_NO_MORE_LOG_CONF	14
+const	CR_NO_MORE_RES_DES	15
+const	CR_ALREADY_SUCH_DEVNODE	16
+const	CR_ALREADY_SUCH_DEVINST	16
+const	CR_INVALID_RANGE_LIST	17
+const	CR_INVALID_RANGE	18
+const	CR_FAILURE	19
+const	CR_NO_SUCH_LOGICAL_DEV	20
+const	CR_CREATE_BLOCKED	21
+const	CR_NOT_SYSTEM_VM	22
+const	CR_REMOVE_VETOED	23
+const	CR_APM_VETOED	24
+const	CR_INVALID_LOAD_TYPE	25
+const	CR_BUFFER_SMALL	26
+const	CR_NO_ARBITRATOR	27
+const	CR_NO_REGISTRY_HANDLE	28
+const	CR_REGISTRY_ERROR	29
+const	CR_INVALID_DEVICE_ID	30
+const	CR_INVALID_DATA	31
+const	CR_INVALID_API	32
+const	CR_DEVLOADER_NOT_READY	33
+const	CR_NEED_RESTART	34
+const	CR_NO_MORE_HW_PROFILES	35
+const	CR_DEVICE_NOT_THERE	36
+const	CR_NO_SUCH_VALUE	37
+const	CR_WRONG_TYPE	38
+const	CR_INVALID_PRIORITY	39
+const	CR_NOT_DISABLEABLE	40
+const	CR_FREE_RESOURCES	41
+const	CR_QUERY_VETOED	42
+const	CR_CANT_SHARE_IRQ	43
+const	CR_NO_DEPENDENT	44
+const	CR_SAME_RESOURCES	45
+const	CR_NO_SUCH_REGISTRY_KEY	46
+const	CR_INVALID_MACHINENAME	47
+const	CR_REMOTE_COMM_FAILURE	48
+const	CR_MACHINE_UNAVAILABLE	49
+const	CR_NO_CM_SERVICES	50
+const	CR_ACCESS_DENIED	51
+const	CR_CALL_NOT_IMPLEMENTED	52
+const	CR_INVALID_PROPERTY	53
+const	CR_DEVICE_INTERFACE_ACTIVE	54
+const	CR_NO_SUCH_DEVICE_INTERFACE	55
+const	CR_INVALID_REFERENCE_STRING	56
+const	CR_INVALID_CONFLICT_LIST	57
+const	CR_INVALID_INDEX	58
+const	CR_INVALID_STRUCTURE_SIZE	59
+const	NUM_CR_RESULTS	60
+const	CM_NOTIFY_FILTER_TYPE_DEVICEINTERFACE	0
+const	CM_NOTIFY_FILTER_TYPE_DEVICEHANDLE	1
+const	CM_NOTIFY_FILTER_TYPE_DEVICEINSTANCE	2
+const	CM_NOTIFY_FILTER_TYPE_MAX	3
+const	CM_NOTIFY_ACTION_DEVICEINTERFACEARRIVAL	0
+const	CM_NOTIFY_ACTION_DEVICEINTERFACEREMOVAL	1
+const	CM_NOTIFY_ACTION_DEVICEQUERYREMOVE	2
+const	CM_NOTIFY_ACTION_DEVICEQUERYREMOVEFAILED	3
+const	CM_NOTIFY_ACTION_DEVICEREMOVEPENDING	4
+const	CM_NOTIFY_ACTION_DEVICEREMOVECOMPLETE	5
+const	CM_NOTIFY_ACTION_DEVICECUSTOMEVENT	6
+const	CM_NOTIFY_ACTION_DEVICEINSTANCEENUMERATED	7
+const	CM_NOTIFY_ACTION_DEVICEINSTANCESTARTED	8
+const	CM_NOTIFY_ACTION_DEVICEINSTANCEREMOVED	9
+const	CM_NOTIFY_ACTION_MAX	10

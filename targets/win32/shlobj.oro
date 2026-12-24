@@ -1,0 +1,100 @@
+// shlobj.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/shlobj.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/shlobj {
+    use windows/minwindef
+    use windows/shlobj_core as shlobjcore
+    use windows/windef
+    pub fn SHChangeNotifyRegisterThread(status ∈ shlobjcore.SCNRT_STATUS) () { host stmt call SHChangeNotifyRegisterThread stdcall lib "shell32" }
+    pub fn PathIsSlowA(pszFile ∈ String, dwAttr ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where nulfree(pszFile) { host expr call PathIsSlowA stdcall lib "shell32" }
+    pub fn SHCreatePropSheetExtArray(hKey ∈ minwindef.HKEY, pszSubKey ∈ Option(ptr), max_iface ∈ minwindef.UINT) (r ∈ Option(shlobjcore.HPSXA)) { host expr call SHCreatePropSheetExtArray stdcall lib "shell32" niche NULL }
+    pub FCIDM_TOOLBAR = 40960
+    pub FCIDM_STATUS = 40961
+    pub IDC_OFFLINE_HAND = 103
+    pub IDC_PANTOOL_HAND_OPEN = 104
+    pub IDC_PANTOOL_HAND_CLOSED = 105
+    pub PANE_NONE = 4294967295
+    pub PANE_ZONE = 1
+    pub PANE_OFFLINE = 2
+    pub PANE_PRINTER = 3
+    pub PANE_SSL = 4
+    pub PANE_NAVIGATION = 5
+    pub PANE_PROGRESS = 6
+    pub PANE_PRIVACY = 7
+    pub DWFRF_NORMAL = 0
+    pub DWFRF_DELETECONFIGDATA = 1
+    pub DWFAF_HIDDEN = 1
+    pub DWFAF_GROUP1 = 2
+    pub DWFAF_GROUP2 = 4
+    pub DWFAF_AUTOHIDE = 16
+    pub ISFB_MASK_STATE = 1
+    pub ISFB_MASK_BKCOLOR = 2
+    pub ISFB_MASK_VIEWMODE = 4
+    pub ISFB_MASK_SHELLFOLDER = 8
+    pub ISFB_MASK_IDLIST = 16
+    pub ISFB_MASK_COLORS = 32
+    pub ISFB_STATE_DEFAULT = 0
+    pub ISFB_STATE_DEBOSSED = 1
+    pub ISFB_STATE_ALLOWRENAME = 2
+    pub ISFB_STATE_NOSHOWTEXT = 4
+    pub ISFB_STATE_CHANNELBAR = 16
+    pub ISFB_STATE_QLINKSMODE = 32
+    pub ISFB_STATE_FULLOPEN = 64
+    pub ISFB_STATE_NONAMESORT = 128
+    pub ISFB_STATE_BTNMINSIZE = 256
+    pub ISFBVIEWMODE_SMALLICONS = 1
+    pub ISFBVIEWMODE_LARGEICONS = 2
+    pub DBC_GS_IDEAL = 0
+    pub DBC_GS_SIZEDOWN = 1
+    pub DBC_HIDE = 0
+    pub DBC_SHOW = 1
+    pub DBC_SHOWOBSCURE = 2
+    pub SSM_CLEAR = 0
+    pub SSM_SET = 1
+    pub SSM_REFRESH = 2
+    pub SSM_UPDATE = 4
+    pub SCHEME_DISPLAY = 1
+    pub SCHEME_EDIT = 2
+    pub SCHEME_LOCAL = 4
+    pub SCHEME_GLOBAL = 8
+    pub SCHEME_REFRESH = 16
+    pub SCHEME_UPDATE = 32
+    pub SCHEME_DONOTUSE = 64
+    pub SCHEME_CREATE = 128
+    pub GADOF_DIRTY = 1
+    pub SHCDF_UPDATEITEM = 1
+    pub OPENPROPS_NONE = 0
+    pub OPENPROPS_INHIBITPIF = 32768
+    pub GETPROPS_NONE = 0
+    pub SETPROPS_NONE = 0
+    pub CLOSEPROPS_NONE = 0
+    pub CLOSEPROPS_DISCARD = 1
+    pub TBIF_APPEND = 0
+    pub TBIF_PREPEND = 1
+    pub TBIF_REPLACE = 2
+    pub TBIF_DEFAULT = 0
+    pub TBIF_INTERNETBAR = 65536
+    pub TBIF_STANDARDTOOLBAR = 131072
+    pub TBIF_NOTOOLBAR = 196608
+    pub SFVM_REARRANGE = 1
+    pub SFVM_ADDOBJECT = 3
+    pub SFVM_REMOVEOBJECT = 6
+    pub SFVM_UPDATEOBJECT = 7
+    pub SFVM_GETSELECTEDOBJECTS = 9
+    pub SFVM_SETITEMPOS = 14
+    pub SFVM_SETCLIPBOARD = 16
+    pub SFVM_SETPOINTS = 23
+    pub SFBID_PIDLCHANGED = 0
+    pub DBCID_EMPTY = 0
+    pub DBCID_ONDRAG = 1
+    pub DBCID_CLSIDOFBAR = 2
+    pub DBCID_RESIZE = 3
+    pub DBCID_GETBAR = 4
+    pub DBCID_UPDATESIZE = 5
+    pub BMICON_LARGE = 0
+    pub BMICON_SMALL = 1
+}
+// left out, UTF-16 text: DoPrivacyDlg, ImportPrivacySettings, PathQualify, SoftwareUpdateMessageBox
+// left out, a COM interface: SHMultiFileProperties
+// left out, a pointer whose direction the header does not say: SHCreateQueryCancelAutoPlayMoniker
+// left out, a table of handles: SHOpenPropSheetW
+// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): PathIsSlowW

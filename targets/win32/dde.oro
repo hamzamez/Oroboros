@@ -1,0 +1,25 @@
+// dde.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/dde.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/dde {
+    use windows/basetsd
+    use windows/minwindef
+    use windows/windef
+    use windows/winnt
+    pub fn ImpersonateDdeClientWindow(hWndClient ∈ windef.HWND, hWndServer ∈ windef.HWND) (r ∈ minwindef.BOOL) { host expr call ImpersonateDdeClientWindow stdcall lib "user32" }
+    pub fn PackDDElParam(msg ∈ minwindef.UINT, uiLo ∈ basetsd.UINT_PTR, uiHi ∈ basetsd.UINT_PTR) (r ∈ minwindef.LPARAM) { host expr call PackDDElParam stdcall lib "user32" }
+    pub fn UnpackDDElParam(msg ∈ minwindef.UINT, lParam ∈ minwindef.LPARAM, puiLo ∈ basetsd.PUINT_PTR, puiHi ∈ basetsd.PUINT_PTR) (r ∈ minwindef.BOOL) { host expr call UnpackDDElParam stdcall lib "user32" }
+    pub fn FreeDDElParam(msg ∈ minwindef.UINT, lParam ∈ minwindef.LPARAM) (r ∈ minwindef.BOOL) { host expr call FreeDDElParam stdcall lib "user32" }
+    pub fn ReuseDDElParam(lParam ∈ minwindef.LPARAM, msgIn ∈ minwindef.UINT, msgOut ∈ minwindef.UINT, uiLo ∈ basetsd.UINT_PTR, uiHi ∈ basetsd.UINT_PTR) (r ∈ minwindef.LPARAM) { host expr call ReuseDDElParam stdcall lib "user32" }
+    pub WM_DDE_FIRST = 992
+    pub WM_DDE_INITIATE = 992
+    pub WM_DDE_TERMINATE = 993
+    pub WM_DDE_ADVISE = 994
+    pub WM_DDE_UNADVISE = 995
+    pub WM_DDE_ACK = 996
+    pub WM_DDE_DATA = 997
+    pub WM_DDE_REQUEST = 998
+    pub WM_DDE_POKE = 999
+    pub WM_DDE_EXECUTE = 1000
+    pub WM_DDE_LAST = 1000
+}
+// left out, a pointer whose direction the header does not say: DdeSetQualityOfService

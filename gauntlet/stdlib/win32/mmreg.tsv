@@ -1,0 +1,2 @@
+type	WAVEFILTER	pack=1	typedef struct wavefilter_tag { DWORD cbStruct; DWORD dwFilterTag; DWORD fdwFilter; DWORD dwReserved[5]; } WAVEFILTER
+type	LPWAVEFILTER		typedef WAVEFILTER *LPWAVEFILTER

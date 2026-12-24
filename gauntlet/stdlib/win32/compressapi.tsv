@@ -1,0 +1,32 @@
+fn	CreateCompressor	dll=cabinet x86=12	BOOL __stdcall CreateCompressor(_In_ DWORD Algorithm, _In_opt_ PCOMPRESS_ALLOCATION_ROUTINES AllocationRoutines, _Out_ PCOMPRESSOR_HANDLE CompressorHandle)
+fn	SetCompressorInformation	dll=cabinet x86=16	BOOL __stdcall SetCompressorInformation(_In_ COMPRESSOR_HANDLE CompressorHandle, _In_ COMPRESS_INFORMATION_CLASS CompressInformationClass, _In_reads_bytes_(CompressInformationSize) LPCVOID CompressInformation, _In_ SIZE_T CompressInformationSize)
+fn	QueryCompressorInformation	dll=cabinet x86=16	BOOL __stdcall QueryCompressorInformation(_In_ COMPRESSOR_HANDLE CompressorHandle, _In_ COMPRESS_INFORMATION_CLASS CompressInformationClass, _Out_writes_bytes_(CompressInformationSize) PVOID CompressInformation, _In_ SIZE_T CompressInformationSize)
+fn	Compress	dll=cabinet x86=24	BOOL __stdcall Compress(_In_ COMPRESSOR_HANDLE CompressorHandle, _In_reads_bytes_opt_(UncompressedDataSize) LPCVOID UncompressedData, _In_ SIZE_T UncompressedDataSize, _Out_writes_bytes_opt_(CompressedBufferSize) PVOID CompressedBuffer, _In_ SIZE_T CompressedBufferSize, _Out_ PSIZE_T CompressedDataSize)
+fn	ResetCompressor	dll=cabinet x86=4	BOOL __stdcall ResetCompressor(_In_ COMPRESSOR_HANDLE CompressorHandle)
+fn	CloseCompressor	dll=cabinet x86=4	BOOL __stdcall CloseCompressor(_In_ COMPRESSOR_HANDLE CompressorHandle)
+fn	CreateDecompressor	dll=cabinet x86=12	BOOL __stdcall CreateDecompressor(_In_ DWORD Algorithm, _In_opt_ PCOMPRESS_ALLOCATION_ROUTINES AllocationRoutines, _Out_ PDECOMPRESSOR_HANDLE DecompressorHandle)
+fn	SetDecompressorInformation	dll=cabinet x86=16	BOOL __stdcall SetDecompressorInformation(_In_ DECOMPRESSOR_HANDLE DecompressorHandle, _In_ COMPRESS_INFORMATION_CLASS CompressInformationClass, _In_reads_bytes_(CompressInformationSize) LPCVOID CompressInformation, _In_ SIZE_T CompressInformationSize)
+fn	QueryDecompressorInformation	dll=cabinet x86=16	BOOL __stdcall QueryDecompressorInformation(_In_ DECOMPRESSOR_HANDLE DecompressorHandle, _In_ COMPRESS_INFORMATION_CLASS CompressInformationClass, _Out_writes_bytes_(CompressInformationSize) PVOID CompressInformation, _In_ SIZE_T CompressInformationSize)
+fn	Decompress	dll=cabinet x86=24	BOOL __stdcall Decompress(_In_ DECOMPRESSOR_HANDLE DecompressorHandle, _In_reads_bytes_opt_(CompressedDataSize) LPCVOID CompressedData, _In_ SIZE_T CompressedDataSize, _Out_writes_bytes_opt_(UncompressedBufferSize) PVOID UncompressedBuffer, _In_ SIZE_T UncompressedBufferSize, _Out_opt_ PSIZE_T UncompressedDataSize)
+fn	ResetDecompressor	dll=cabinet x86=4	BOOL __stdcall ResetDecompressor(_In_ DECOMPRESSOR_HANDLE DecompressorHandle)
+fn	CloseDecompressor	dll=cabinet x86=4	BOOL __stdcall CloseDecompressor(_In_ DECOMPRESSOR_HANDLE DecompressorHandle)
+type	struct COMPRESSOR_HANDLE__		struct COMPRESSOR_HANDLE__ { int unused; }
+type	COMPRESSOR_HANDLE		typedef struct COMPRESSOR_HANDLE__ *COMPRESSOR_HANDLE
+type	PCOMPRESSOR_HANDLE		typedef COMPRESSOR_HANDLE *PCOMPRESSOR_HANDLE
+type	DECOMPRESSOR_HANDLE		typedef COMPRESSOR_HANDLE DECOMPRESSOR_HANDLE
+type	PDECOMPRESSOR_HANDLE		typedef COMPRESSOR_HANDLE *PDECOMPRESSOR_HANDLE
+type	PFN_COMPRESS_ALLOCATE		typedef PVOID(__cdecl *PFN_COMPRESS_ALLOCATE)(_In_ PVOID UserContext, _In_ SIZE_T Size)
+type	PFN_COMPRESS_FREE		typedef void(__cdecl *PFN_COMPRESS_FREE)(_In_ PVOID UserContext, _In_ PVOID Memory)
+type	COMPRESS_ALLOCATION_ROUTINES,PCOMPRESS_ALLOCATION_ROUTINES		typedef struct _COMPRESS_ALLOCATION_ROUTINES { PFN_COMPRESS_ALLOCATE Allocate; PFN_COMPRESS_FREE Free; PVOID UserContext; } COMPRESS_ALLOCATION_ROUTINES, *PCOMPRESS_ALLOCATION_ROUTINES
+type	COMPRESS_INFORMATION_CLASS		typedef enum { COMPRESS_INFORMATION_CLASS_INVALID = 0, COMPRESS_INFORMATION_CLASS_BLOCK_SIZE, COMPRESS_INFORMATION_CLASS_LEVEL } COMPRESS_INFORMATION_CLASS
+const	COMPRESS_ALGORITHM_INVALID	0
+const	COMPRESS_ALGORITHM_NULL	1
+const	COMPRESS_ALGORITHM_MSZIP	2
+const	COMPRESS_ALGORITHM_XPRESS	3
+const	COMPRESS_ALGORITHM_XPRESS_HUFF	4
+const	COMPRESS_ALGORITHM_LZMS	5
+const	COMPRESS_ALGORITHM_MAX	6
+const	COMPRESS_RAW	536870912
+const	COMPRESS_INFORMATION_CLASS_INVALID	0
+const	COMPRESS_INFORMATION_CLASS_BLOCK_SIZE	1
+const	COMPRESS_INFORMATION_CLASS_LEVEL	2

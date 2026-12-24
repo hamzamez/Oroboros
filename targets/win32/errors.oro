@@ -1,0 +1,10 @@
+// errors.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/errors.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/errors {
+    use windows/minwindef
+    use windows/winnt
+    pub fn AMGetErrorTextA(hr ∈ winnt.HRESULT, pbuffer ∈ Array(0..255) inout) (r ∈ minwindef.DWORD) where len(pbuffer) <= 2^32-1 { host expr call AMGetErrorTextA(hr, pbuffer, len(pbuffer)) stdcall lib "quartz" }
+    pub VFW_FIRST_CODE = 512
+    pub MAX_ERROR_TEXT_LEN = 160
+}
+// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): AMGetErrorTextW

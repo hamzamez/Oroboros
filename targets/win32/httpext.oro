@@ -1,0 +1,97 @@
+// httpext.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/httpext.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/httpext {
+    use windows/basetsd
+    use windows/minwindef
+    pub set EXTENSION_CONTROL_BLOCK = record { dwVersion ∈ minwindef.DWORD, ConnID ∈ Option(HCONN), dwHttpStatusCode ∈ minwindef.DWORD, lpszLogData ∈ Array(0..255), lpszMethod ∈ basetsd.ULONG_PTR, lpszQueryString ∈ basetsd.ULONG_PTR, lpszPathInfo ∈ basetsd.ULONG_PTR, lpszPathTranslated ∈ basetsd.ULONG_PTR, cbTotalBytes ∈ minwindef.DWORD, cbAvailable ∈ minwindef.DWORD, lpbData ∈ basetsd.ULONG_PTR, lpszContentType ∈ basetsd.ULONG_PTR, GetServerVariable ∈ basetsd.ULONG_PTR, WriteClient ∈ basetsd.ULONG_PTR, ReadClient ∈ basetsd.ULONG_PTR, ServerSupportFunction ∈ basetsd.ULONG_PTR }
+    repr EXTENSION_CONTROL_BLOCK c(cbSize ∈ minwindef.DWORD = size, dwVersion, ConnID, dwHttpStatusCode, lpszLogData[80], lpszMethod, lpszQueryString, lpszPathInfo, lpszPathTranslated, cbTotalBytes, cbAvailable, lpbData, lpszContentType, GetServerVariable, WriteClient, ReadClient, ServerSupportFunction)
+    pub set HCONN = host "HCONN__*"
+    pub set HSE_VERSION_INFO = record { dwExtensionVersion ∈ minwindef.DWORD, lpszExtensionDesc ∈ Array(0..255) }
+    repr HSE_VERSION_INFO c(dwExtensionVersion, lpszExtensionDesc[256])
+    pub fn GetExtensionVersion() (pVer ∈ HSE_VERSION_INFO, r ∈ minwindef.BOOL) { host expr call GetExtensionVersion(&pVer) stdcall lib "rpcproxy" }
+    pub HSE_VERSION_MAJOR = 8
+    pub HSE_VERSION_MINOR = 0
+    pub HSE_LOG_BUFFER_LEN = 80
+    pub HSE_MAX_EXT_DLL_NAME_LEN = 256
+    pub HSE_VERSION = 524288
+    pub HSE_STATUS_SUCCESS = 1
+    pub HSE_STATUS_SUCCESS_AND_KEEP_CONN = 2
+    pub HSE_STATUS_PENDING = 3
+    pub HSE_STATUS_ERROR = 4
+    pub HSE_REQ_BASE = 0
+    pub HSE_REQ_SEND_URL_REDIRECT_RESP = 1
+    pub HSE_REQ_SEND_URL = 2
+    pub HSE_REQ_SEND_RESPONSE_HEADER = 3
+    pub HSE_REQ_DONE_WITH_SESSION = 4
+    pub HSE_REQ_END_RESERVED = 1000
+    pub HSE_REQ_MAP_URL_TO_PATH = 1001
+    pub HSE_REQ_GET_SSPI_INFO = 1002
+    pub HSE_APPEND_LOG_PARAMETER = 1003
+    pub HSE_REQ_IO_COMPLETION = 1005
+    pub HSE_REQ_TRANSMIT_FILE = 1006
+    pub HSE_REQ_REFRESH_ISAPI_ACL = 1007
+    pub HSE_REQ_IS_KEEP_CONN = 1008
+    pub HSE_REQ_ASYNC_READ_CLIENT = 1010
+    pub HSE_REQ_GET_IMPERSONATION_TOKEN = 1011
+    pub HSE_REQ_MAP_URL_TO_PATH_EX = 1012
+    pub HSE_REQ_ABORTIVE_CLOSE = 1014
+    pub HSE_REQ_GET_CERT_INFO_EX = 1015
+    pub HSE_REQ_SEND_RESPONSE_HEADER_EX = 1016
+    pub HSE_REQ_CLOSE_CONNECTION = 1017
+    pub HSE_REQ_IS_CONNECTED = 1018
+    pub HSE_REQ_MAP_UNICODE_URL_TO_PATH = 1023
+    pub HSE_REQ_MAP_UNICODE_URL_TO_PATH_EX = 1024
+    pub HSE_REQ_EXEC_UNICODE_URL = 1025
+    pub HSE_REQ_EXEC_URL = 1026
+    pub HSE_REQ_GET_EXEC_URL_STATUS = 1027
+    pub HSE_REQ_SEND_CUSTOM_ERROR = 1028
+    pub HSE_REQ_IS_IN_PROCESS = 1030
+    pub HSE_REQ_REPORT_UNHEALTHY = 1032
+    pub HSE_REQ_NORMALIZE_URL = 1033
+    pub HSE_REQ_VECTOR_SEND = 1037
+    pub HSE_REQ_GET_ANONYMOUS_TOKEN = 1038
+    pub HSE_REQ_GET_CACHE_INVALIDATION_CALLBACK = 1040
+    pub HSE_REQ_GET_UNICODE_ANONYMOUS_TOKEN = 1041
+    pub HSE_REQ_GET_TRACE_INFO = 1042
+    pub HSE_REQ_SET_FLUSH_FLAG = 1043
+    pub HSE_REQ_GET_TRACE_INFO_EX = 1044
+    pub HSE_REQ_RAISE_TRACE_EVENT = 1045
+    pub HSE_REQ_GET_CONFIG_OBJECT = 1046
+    pub HSE_REQ_GET_WORKER_PROCESS_SETTINGS = 1047
+    pub HSE_REQ_GET_PROTOCOL_MANAGER_CUSTOM_INTERFACE_CALLBACK = 1048
+    pub HSE_REQ_CANCEL_IO = 1049
+    pub HSE_REQ_GET_CHANNEL_BINDING_TOKEN = 1050
+    pub HSE_TERM_ADVISORY_UNLOAD = 1
+    pub HSE_TERM_MUST_UNLOAD = 2
+    pub HSE_IO_SYNC = 1
+    pub HSE_IO_ASYNC = 2
+    pub HSE_IO_DISCONNECT_AFTER_SEND = 4
+    pub HSE_IO_SEND_HEADERS = 8
+    pub HSE_IO_NODELAY = 4096
+    pub HSE_IO_FINAL_SEND = 16
+    pub HSE_IO_CACHE_RESPONSE = 32
+    pub HSE_IO_TRY_SKIP_CUSTOM_ERRORS = 64
+    pub HSE_URL_FLAGS_READ = 1
+    pub HSE_URL_FLAGS_WRITE = 2
+    pub HSE_URL_FLAGS_EXECUTE = 4
+    pub HSE_URL_FLAGS_SSL = 8
+    pub HSE_URL_FLAGS_DONT_CACHE = 16
+    pub HSE_URL_FLAGS_NEGO_CERT = 32
+    pub HSE_URL_FLAGS_REQUIRE_CERT = 64
+    pub HSE_URL_FLAGS_MAP_CERT = 128
+    pub HSE_URL_FLAGS_SSL128 = 256
+    pub HSE_URL_FLAGS_SCRIPT = 512
+    pub HSE_URL_FLAGS_MASK = 1023
+    pub HSE_EXEC_URL_NO_HEADERS = 2
+    pub HSE_EXEC_URL_IGNORE_CURRENT_INTERCEPTOR = 4
+    pub HSE_EXEC_URL_IGNORE_VALIDATION_AND_RANGE = 16
+    pub HSE_EXEC_URL_DISABLE_CUSTOM_ERROR = 32
+    pub HSE_EXEC_URL_SSI_CMD = 64
+    pub HSE_EXEC_URL_HTTP_CACHE_ELIGIBLE = 128
+    pub HSE_VECTOR_ELEMENT_TYPE_MEMORY_BUFFER = 0
+    pub HSE_VECTOR_ELEMENT_TYPE_FILE_HANDLE = 1
+    pub HSE_APP_FLAG_IN_PROCESS = 0
+    pub HSE_APP_FLAG_ISOLATED_OOP = 1
+    pub HSE_APP_FLAG_POOLED_OOP = 2
+}
+// left out, EXTENSION_CONTROL_BLOCK: it holds an address, and a program has none to give: HttpExtensionProc

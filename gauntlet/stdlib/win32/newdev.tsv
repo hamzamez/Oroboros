@@ -1,0 +1,34 @@
+fn	UpdateDriverForPlugAndPlayDevicesA	dll=newdev x86=20	BOOL __stdcall UpdateDriverForPlugAndPlayDevicesA(_In_opt_ HWND hwndParent, _In_ LPCSTR HardwareId, _In_ LPCSTR FullInfPath, _In_ DWORD InstallFlags, _Out_opt_ PBOOL bRebootRequired)
+fn	UpdateDriverForPlugAndPlayDevicesW	dll=newdev x86=20	BOOL __stdcall UpdateDriverForPlugAndPlayDevicesW(_In_opt_ HWND hwndParent, _In_ LPCWSTR HardwareId, _In_ LPCWSTR FullInfPath, _In_ DWORD InstallFlags, _Out_opt_ PBOOL bRebootRequired)
+fn	DiInstallDevice	dll=newdev x86=24	BOOL __stdcall DiInstallDevice(_In_opt_ HWND hwndParent, _In_ HDEVINFO DeviceInfoSet, _In_ PSP_DEVINFO_DATA DeviceInfoData, _In_opt_ PSP_DRVINFO_DATA DriverInfoData, _In_ DWORD Flags, _Out_opt_ PBOOL NeedReboot)
+fn	DiInstallDriverW	dll=newdev x86=16	BOOL __stdcall DiInstallDriverW(_In_opt_ HWND hwndParent, _In_ LPCWSTR InfPath, _In_ DWORD Flags, _Out_opt_ PBOOL NeedReboot)
+fn	DiInstallDriverA	dll=newdev x86=16	BOOL __stdcall DiInstallDriverA(_In_opt_ HWND hwndParent, _In_ LPCSTR InfPath, _In_ DWORD Flags, _Out_opt_ PBOOL NeedReboot)
+fn	DiUninstallDevice	dll=newdev x86=20	BOOL __stdcall DiUninstallDevice(_In_ HWND hwndParent, _In_ HDEVINFO DeviceInfoSet, _In_ PSP_DEVINFO_DATA DeviceInfoData, _In_ DWORD Flags, _Out_opt_ PBOOL NeedReboot)
+fn	DiUninstallDriverW	dll=newdev x86=16	BOOL __stdcall DiUninstallDriverW(_In_opt_ HWND hwndParent, _In_ LPCWSTR InfPath, _In_ DWORD Flags, _Out_opt_ PBOOL NeedReboot)
+fn	DiUninstallDriverA	dll=newdev x86=16	BOOL __stdcall DiUninstallDriverA(_In_opt_ HWND hwndParent, _In_ LPCSTR InfPath, _In_ DWORD Flags, _Out_opt_ PBOOL NeedReboot)
+fn	DiShowUpdateDevice	dll=newdev x86=20	BOOL __stdcall DiShowUpdateDevice(_In_opt_ HWND hwndParent, _In_ HDEVINFO DeviceInfoSet, _In_ PSP_DEVINFO_DATA DeviceInfoData, _In_ DWORD Flags, _Out_opt_ PBOOL NeedReboot)
+fn	DiRollbackDriver	dll=newdev x86=20	BOOL __stdcall DiRollbackDriver(_In_ HDEVINFO DeviceInfoSet, _In_ PSP_DEVINFO_DATA DeviceInfoData, _In_opt_ HWND hwndParent, _In_ DWORD Flags, _Out_opt_ PBOOL NeedReboot)
+fn	DiShowUpdateDriver	dll=newdev x86=16	BOOL __stdcall DiShowUpdateDriver(HWND hwndParent, PCWSTR FilePath, DWORD Flags, PBOOL NeedReboot)
+const	INSTALLFLAG_FORCE	1
+const	INSTALLFLAG_READONLY	2
+const	INSTALLFLAG_NONINTERACTIVE	4
+const	INSTALLFLAG_BITS	7
+const	DIIDFLAG_SHOWSEARCHUI	1
+const	DIIDFLAG_NOFINISHINSTALLUI	2
+const	DIIDFLAG_INSTALLNULLDRIVER	4
+const	DIIDFLAG_INSTALLCOPYINFDRIVERS	8
+const	DIIDFLAG_BITS	15
+const	DIIRFLAG_INF_ALREADY_COPIED	1
+const	DIIRFLAG_FORCE_INF	2
+const	DIIRFLAG_HW_USING_THE_INF	4
+const	DIIRFLAG_HOTPATCH	8
+const	DIIRFLAG_NOBACKUP	16
+const	DIIRFLAG_PRE_CONFIGURE_INF	32
+const	DIIRFLAG_INSTALL_AS_SET	64
+const	DIIRFLAG_BITS	106
+const	DIIRFLAG_SYSTEM_BITS	127
+const	DIURFLAG_NO_REMOVE_INF	1
+const	DIURFLAG_RESERVED	2
+const	DIURFLAG_VALID	3
+const	ROLLBACK_FLAG_NO_UI	1
+const	ROLLBACK_BITS	1

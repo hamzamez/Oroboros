@@ -1,0 +1,332 @@
+fn	MsiCloseHandle	dll=msi x86=4	UINT __stdcall MsiCloseHandle(MSIHANDLE hAny)
+fn	MsiCloseAllHandles	dll=msi x86=0	UINT __stdcall MsiCloseAllHandles()
+fn	MsiSetInternalUI	dll=msi x86=8	INSTALLUILEVEL __stdcall MsiSetInternalUI(_In_ INSTALLUILEVEL dwUILevel, _Inout_opt_ HWND *phWnd)
+fn	MsiSetExternalUIA	dll=msi x86=12	INSTALLUI_HANDLERA __stdcall MsiSetExternalUIA(_In_opt_ INSTALLUI_HANDLERA puiHandler, _In_ DWORD dwMessageFilter, _In_opt_ LPVOID pvContext)
+fn	MsiSetExternalUIW	dll=msi x86=12	INSTALLUI_HANDLERW __stdcall MsiSetExternalUIW(_In_opt_ INSTALLUI_HANDLERW puiHandler, _In_ DWORD dwMessageFilter, _In_opt_ LPVOID pvContext)
+fn	MsiSetExternalUIRecord	dll=msi x86=16	UINT __stdcall MsiSetExternalUIRecord(_In_opt_ INSTALLUI_HANDLER_RECORD puiHandler, _In_ DWORD dwMessageFilter, _In_opt_ LPVOID pvContext, _Out_opt_ PINSTALLUI_HANDLER_RECORD ppuiPrevHandler)
+fn	MsiEnableLogA	dll=msi x86=12	UINT __stdcall MsiEnableLogA(_In_ DWORD dwLogMode, _In_opt_ LPCSTR szLogFile, _In_ DWORD dwLogAttributes)
+fn	MsiEnableLogW	dll=msi x86=12	UINT __stdcall MsiEnableLogW(_In_ DWORD dwLogMode, _In_opt_ LPCWSTR szLogFile, _In_ DWORD dwLogAttributes)
+fn	MsiQueryProductStateA	dll=msi x86=4	INSTALLSTATE __stdcall MsiQueryProductStateA(_In_ LPCSTR szProduct)
+fn	MsiQueryProductStateW	dll=msi x86=4	INSTALLSTATE __stdcall MsiQueryProductStateW(_In_ LPCWSTR szProduct)
+fn	MsiGetProductInfoA	dll=msi x86=16	UINT __stdcall MsiGetProductInfoA(_In_ LPCSTR szProduct, _In_ LPCSTR szAttribute, _Out_writes_opt_(*pcchValueBuf) LPSTR lpValueBuf, _Inout_opt_ LPDWORD pcchValueBuf)
+fn	MsiGetProductInfoW	dll=msi x86=16	UINT __stdcall MsiGetProductInfoW(_In_ LPCWSTR szProduct, _In_ LPCWSTR szAttribute, _Out_writes_opt_(*pcchValueBuf) LPWSTR lpValueBuf, _Inout_opt_ LPDWORD pcchValueBuf)
+fn	MsiGetProductInfoExA	dll=msi x86=24	UINT __stdcall MsiGetProductInfoExA(_In_ LPCSTR szProductCode, _In_opt_ LPCSTR szUserSid, _In_ MSIINSTALLCONTEXT dwContext, _In_ LPCSTR szProperty, _Out_writes_opt_(*pcchValue) LPSTR szValue, _Inout_opt_ LPDWORD pcchValue)
+fn	MsiGetProductInfoExW	dll=msi x86=24	UINT __stdcall MsiGetProductInfoExW(_In_ LPCWSTR szProductCode, _In_opt_ LPCWSTR szUserSid, _In_ MSIINSTALLCONTEXT dwContext, _In_ LPCWSTR szProperty, _Out_writes_opt_(*pcchValue) LPWSTR szValue, _Inout_opt_ LPDWORD pcchValue)
+fn	MsiInstallProductA	dll=msi x86=8	UINT __stdcall MsiInstallProductA(_In_ LPCSTR szPackagePath, _In_opt_ LPCSTR szCommandLine)
+fn	MsiInstallProductW	dll=msi x86=8	UINT __stdcall MsiInstallProductW(_In_ LPCWSTR szPackagePath, _In_opt_ LPCWSTR szCommandLine)
+fn	MsiConfigureProductA	dll=msi x86=12	UINT __stdcall MsiConfigureProductA(_In_ LPCSTR szProduct, _In_ int iInstallLevel, _In_ INSTALLSTATE eInstallState)
+fn	MsiConfigureProductW	dll=msi x86=12	UINT __stdcall MsiConfigureProductW(_In_ LPCWSTR szProduct, _In_ int iInstallLevel, _In_ INSTALLSTATE eInstallState)
+fn	MsiConfigureProductExA	dll=msi x86=16	UINT __stdcall MsiConfigureProductExA(_In_ LPCSTR szProduct, _In_ int iInstallLevel, _In_ INSTALLSTATE eInstallState, _In_opt_ LPCSTR szCommandLine)
+fn	MsiConfigureProductExW	dll=msi x86=16	UINT __stdcall MsiConfigureProductExW(_In_ LPCWSTR szProduct, _In_ int iInstallLevel, _In_ INSTALLSTATE eInstallState, _In_opt_ LPCWSTR szCommandLine)
+fn	MsiReinstallProductA	dll=msi x86=8	UINT __stdcall MsiReinstallProductA(_In_ LPCSTR szProduct, _In_ DWORD szReinstallMode)
+fn	MsiReinstallProductW	dll=msi x86=8	UINT __stdcall MsiReinstallProductW(_In_ LPCWSTR szProduct, _In_ DWORD szReinstallMode)
+fn	MsiAdvertiseProductExA	dll=msi x86=24	UINT __stdcall MsiAdvertiseProductExA(_In_ LPCSTR szPackagePath, _In_opt_ LPCSTR szScriptfilePath, _In_opt_ LPCSTR szTransforms, _In_ LANGID lgidLanguage, _In_ DWORD dwPlatform, _In_ DWORD dwOptions)
+fn	MsiAdvertiseProductExW	dll=msi x86=24	UINT __stdcall MsiAdvertiseProductExW(_In_ LPCWSTR szPackagePath, _In_opt_ LPCWSTR szScriptfilePath, _In_opt_ LPCWSTR szTransforms, _In_ LANGID lgidLanguage, _In_ DWORD dwPlatform, _In_ DWORD dwOptions)
+fn	MsiAdvertiseProductA	dll=msi x86=16	UINT __stdcall MsiAdvertiseProductA(_In_ LPCSTR szPackagePath, _In_opt_ LPCSTR szScriptfilePath, _In_opt_ LPCSTR szTransforms, _In_ LANGID lgidLanguage)
+fn	MsiAdvertiseProductW	dll=msi x86=16	UINT __stdcall MsiAdvertiseProductW(_In_ LPCWSTR szPackagePath, _In_opt_ LPCWSTR szScriptfilePath, _In_opt_ LPCWSTR szTransforms, _In_ LANGID lgidLanguage)
+fn	MsiProcessAdvertiseScriptA	dll=msi x86=20	UINT __stdcall MsiProcessAdvertiseScriptA(_In_ LPCSTR szScriptFile, _In_opt_ LPCSTR szIconFolder, _In_opt_ HKEY hRegData, _In_ BOOL fShortcuts, _In_ BOOL fRemoveItems)
+fn	MsiProcessAdvertiseScriptW	dll=msi x86=20	UINT __stdcall MsiProcessAdvertiseScriptW(_In_ LPCWSTR szScriptFile, _In_opt_ LPCWSTR szIconFolder, _In_opt_ HKEY hRegData, _In_ BOOL fShortcuts, _In_ BOOL fRemoveItems)
+fn	MsiAdvertiseScriptA	dll=msi x86=16	UINT __stdcall MsiAdvertiseScriptA(_In_ LPCSTR szScriptFile, _In_ DWORD dwFlags, _In_opt_ PHKEY phRegData, _In_ BOOL fRemoveItems)
+fn	MsiAdvertiseScriptW	dll=msi x86=16	UINT __stdcall MsiAdvertiseScriptW(_In_ LPCWSTR szScriptFile, _In_ DWORD dwFlags, _In_opt_ PHKEY phRegData, _In_ BOOL fRemoveItems)
+fn	MsiGetProductInfoFromScriptA	dll=msi x86=32	UINT __stdcall MsiGetProductInfoFromScriptA(_In_ LPCSTR szScriptFile, _Out_writes_opt_(38 + 1) LPSTR lpProductBuf39, _Out_opt_ LANGID *plgidLanguage, _Out_opt_ LPDWORD pdwVersion, _Out_writes_opt_(*pcchNameBuf) LPSTR lpNameBuf, _Inout_opt_ LPDWORD pcchNameBuf, _Out_writes_opt_(*pcchPackageBuf) LPSTR lpPackageBuf, _Inout_opt_ LPDWORD pcchPackageBuf)
+fn	MsiGetProductInfoFromScriptW	dll=msi x86=32	UINT __stdcall MsiGetProductInfoFromScriptW(_In_ LPCWSTR szScriptFile, _Out_writes_opt_(38 + 1) LPWSTR lpProductBuf39, _Out_opt_ LANGID *plgidLanguage, _Out_opt_ LPDWORD pdwVersion, _Out_writes_opt_(*pcchNameBuf) LPWSTR lpNameBuf, _Inout_opt_ LPDWORD pcchNameBuf, _Out_writes_opt_(*pcchPackageBuf) LPWSTR lpPackageBuf, _Inout_opt_ LPDWORD pcchPackageBuf)
+fn	MsiGetProductCodeA	dll=msi x86=8	UINT __stdcall MsiGetProductCodeA(_In_ LPCSTR szComponent, _Out_writes_(38 + 1) LPSTR lpBuf39)
+fn	MsiGetProductCodeW	dll=msi x86=8	UINT __stdcall MsiGetProductCodeW(_In_ LPCWSTR szComponent, _Out_writes_(38 + 1) LPWSTR lpBuf39)
+fn	MsiGetUserInfoA	dll=msi x86=28	USERINFOSTATE __stdcall MsiGetUserInfoA(_In_ LPCSTR szProduct, _Out_writes_opt_(*pcchUserNameBuf) LPSTR lpUserNameBuf, _Inout_opt_ LPDWORD pcchUserNameBuf, _Out_writes_opt_(*pcchOrgNameBuf) LPSTR lpOrgNameBuf, _Inout_opt_ LPDWORD pcchOrgNameBuf, _Out_writes_opt_(*pcchSerialBuf) LPSTR lpSerialBuf, _Inout_opt_ LPDWORD pcchSerialBuf)
+fn	MsiGetUserInfoW	dll=msi x86=28	USERINFOSTATE __stdcall MsiGetUserInfoW(_In_ LPCWSTR szProduct, _Out_writes_opt_(*pcchUserNameBuf) LPWSTR lpUserNameBuf, _Inout_opt_ LPDWORD pcchUserNameBuf, _Out_writes_opt_(*pcchOrgNameBuf) LPWSTR lpOrgNameBuf, _Inout_opt_ LPDWORD pcchOrgNameBuf, _Out_writes_opt_(*pcchSerialBuf) LPWSTR lpSerialBuf, _Inout_opt_ LPDWORD pcchSerialBuf)
+fn	MsiCollectUserInfoA	dll=msi x86=4	UINT __stdcall MsiCollectUserInfoA(_In_ LPCSTR szProduct)
+fn	MsiCollectUserInfoW	dll=msi x86=4	UINT __stdcall MsiCollectUserInfoW(_In_ LPCWSTR szProduct)
+fn	MsiApplyPatchA	dll=msi x86=16	UINT __stdcall MsiApplyPatchA(_In_ LPCSTR szPatchPackage, _In_opt_ LPCSTR szInstallPackage, _In_ INSTALLTYPE eInstallType, _In_opt_ LPCSTR szCommandLine)
+fn	MsiApplyPatchW	dll=msi x86=16	UINT __stdcall MsiApplyPatchW(_In_ LPCWSTR szPatchPackage, _In_opt_ LPCWSTR szInstallPackage, _In_ INSTALLTYPE eInstallType, _In_opt_ LPCWSTR szCommandLine)
+fn	MsiGetPatchInfoA	dll=msi x86=16	UINT __stdcall MsiGetPatchInfoA(_In_ LPCSTR szPatch, _In_ LPCSTR szAttribute, _Out_writes_opt_(*pcchValueBuf) LPSTR lpValueBuf, _Inout_opt_ LPDWORD pcchValueBuf)
+fn	MsiGetPatchInfoW	dll=msi x86=16	UINT __stdcall MsiGetPatchInfoW(_In_ LPCWSTR szPatch, _In_ LPCWSTR szAttribute, _Out_writes_opt_(*pcchValueBuf) LPWSTR lpValueBuf, _Inout_opt_ LPDWORD pcchValueBuf)
+fn	MsiEnumPatchesA	dll=msi x86=20	UINT __stdcall MsiEnumPatchesA(_In_ LPCSTR szProduct, _In_ DWORD iPatchIndex, _Out_writes_(38 + 1) LPSTR lpPatchBuf, _Out_writes_(*pcchTransformsBuf) LPSTR lpTransformsBuf, _Inout_ LPDWORD pcchTransformsBuf)
+fn	MsiEnumPatchesW	dll=msi x86=20	UINT __stdcall MsiEnumPatchesW(_In_ LPCWSTR szProduct, _In_ DWORD iPatchIndex, _Out_writes_(38 + 1) LPWSTR lpPatchBuf, _Out_writes_(*pcchTransformsBuf) LPWSTR lpTransformsBuf, _Inout_ LPDWORD pcchTransformsBuf)
+fn	MsiRemovePatchesA	dll=msi x86=16	UINT __stdcall MsiRemovePatchesA(_In_ LPCSTR szPatchList, _In_ LPCSTR szProductCode, _In_ INSTALLTYPE eUninstallType, _In_opt_ LPCSTR szPropertyList)
+fn	MsiRemovePatchesW	dll=msi x86=16	UINT __stdcall MsiRemovePatchesW(_In_ LPCWSTR szPatchList, _In_ LPCWSTR szProductCode, _In_ INSTALLTYPE eUninstallType, _In_opt_ LPCWSTR szPropertyList)
+fn	MsiExtractPatchXMLDataA	dll=msi x86=16	UINT __stdcall MsiExtractPatchXMLDataA(_In_ LPCSTR szPatchPath, _Reserved_ DWORD dwReserved, _Out_writes_opt_(*pcchXMLData) LPSTR szXMLData, _Inout_opt_ LPDWORD pcchXMLData)
+fn	MsiExtractPatchXMLDataW	dll=msi x86=16	UINT __stdcall MsiExtractPatchXMLDataW(_In_ LPCWSTR szPatchPath, _Reserved_ DWORD dwReserved, _Out_writes_opt_(*pcchXMLData) LPWSTR szXMLData, _Inout_opt_ LPDWORD pcchXMLData)
+fn	MsiGetPatchInfoExA	dll=msi x86=28	UINT __stdcall MsiGetPatchInfoExA(_In_ LPCSTR szPatchCode, _In_ LPCSTR szProductCode, _In_opt_ LPCSTR szUserSid, _In_ MSIINSTALLCONTEXT dwContext, _In_ LPCSTR szProperty, _Out_writes_opt_(*pcchValue) LPSTR lpValue, _Inout_opt_ LPDWORD pcchValue)
+fn	MsiGetPatchInfoExW	dll=msi x86=28	UINT __stdcall MsiGetPatchInfoExW(_In_ LPCWSTR szPatchCode, _In_ LPCWSTR szProductCode, _In_opt_ LPCWSTR szUserSid, _In_ MSIINSTALLCONTEXT dwContext, _In_ LPCWSTR szProperty, _Out_writes_opt_(*pcchValue) LPWSTR lpValue, _Inout_opt_ LPDWORD pcchValue)
+fn	MsiApplyMultiplePatchesA	dll=msi x86=12	UINT __stdcall MsiApplyMultiplePatchesA(_In_ LPCSTR szPatchPackages, _In_opt_ LPCSTR szProductCode, _In_opt_ LPCSTR szPropertiesList)
+fn	MsiApplyMultiplePatchesW	dll=msi x86=12	UINT __stdcall MsiApplyMultiplePatchesW(_In_ LPCWSTR szPatchPackages, _In_opt_ LPCWSTR szProductCode, _In_opt_ LPCWSTR szPropertiesList)
+fn	MsiDeterminePatchSequenceA	dll=msi x86=20	UINT __stdcall MsiDeterminePatchSequenceA(_In_ LPCSTR szProductCode, _In_opt_ LPCSTR szUserSid, _In_ MSIINSTALLCONTEXT dwContext, _In_ DWORD cPatchInfo, _Inout_updates_(cPatchInfo) PMSIPATCHSEQUENCEINFOA pPatchInfo)
+fn	MsiDeterminePatchSequenceW	dll=msi x86=20	UINT __stdcall MsiDeterminePatchSequenceW(_In_ LPCWSTR szProductCode, _In_opt_ LPCWSTR szUserSid, _In_ MSIINSTALLCONTEXT dwContext, _In_ DWORD cPatchInfo, _Inout_updates_(cPatchInfo) PMSIPATCHSEQUENCEINFOW pPatchInfo)
+fn	MsiDetermineApplicablePatchesA	dll=msi x86=12	UINT __stdcall MsiDetermineApplicablePatchesA(_In_ LPCSTR szProductPackagePath, _In_ DWORD cPatchInfo, _Inout_updates_(cPatchInfo) PMSIPATCHSEQUENCEINFOA pPatchInfo)
+fn	MsiDetermineApplicablePatchesW	dll=msi x86=12	UINT __stdcall MsiDetermineApplicablePatchesW(_In_ LPCWSTR szProductPackagePath, _In_ DWORD cPatchInfo, _Inout_updates_(cPatchInfo) PMSIPATCHSEQUENCEINFOW pPatchInfo)
+fn	MsiEnumPatchesExA	dll=msi x86=40	UINT __stdcall MsiEnumPatchesExA(_In_opt_ LPCSTR szProductCode, _In_opt_ LPCSTR szUserSid, _In_ DWORD dwContext, _In_ DWORD dwFilter, _In_ DWORD dwIndex, _Out_writes_opt_(38 + 1) CHAR szPatchCode[39], _Out_writes_opt_(38 + 1) CHAR szTargetProductCode[39], _Out_opt_ MSIINSTALLCONTEXT *pdwTargetProductContext, _Out_writes_opt_(*pcchTargetUserSid) LPSTR szTargetUserSid, _Inout_opt_ LPDWORD pcchTargetUserSid)
+fn	MsiEnumPatchesExW	dll=msi x86=40	UINT __stdcall MsiEnumPatchesExW(_In_opt_ LPCWSTR szProductCode, _In_opt_ LPCWSTR szUserSid, _In_ DWORD dwContext, _In_ DWORD dwFilter, _In_ DWORD dwIndex, _Out_writes_opt_(38 + 1) WCHAR szPatchCode[39], _Out_writes_opt_(38 + 1) WCHAR szTargetProductCode[39], _Out_opt_ MSIINSTALLCONTEXT *pdwTargetProductContext, _Out_writes_opt_(*pcchTargetUserSid) LPWSTR szTargetUserSid, _Inout_opt_ LPDWORD pcchTargetUserSid)
+fn	MsiQueryFeatureStateA	dll=msi x86=8	INSTALLSTATE __stdcall MsiQueryFeatureStateA(_In_ LPCSTR szProduct, _In_ LPCSTR szFeature)
+fn	MsiQueryFeatureStateW	dll=msi x86=8	INSTALLSTATE __stdcall MsiQueryFeatureStateW(_In_ LPCWSTR szProduct, _In_ LPCWSTR szFeature)
+fn	MsiQueryFeatureStateExA	dll=msi x86=20	UINT __stdcall MsiQueryFeatureStateExA(_In_ LPCSTR szProductCode, _In_opt_ LPCSTR szUserSid, _In_ MSIINSTALLCONTEXT dwContext, _In_ LPCSTR szFeature, _Out_opt_ INSTALLSTATE *pdwState)
+fn	MsiQueryFeatureStateExW	dll=msi x86=20	UINT __stdcall MsiQueryFeatureStateExW(_In_ LPCWSTR szProductCode, _In_opt_ LPCWSTR szUserSid, _In_ MSIINSTALLCONTEXT dwContext, _In_ LPCWSTR szFeature, _Out_opt_ INSTALLSTATE *pdwState)
+fn	MsiUseFeatureA	dll=msi x86=8	INSTALLSTATE __stdcall MsiUseFeatureA(_In_ LPCSTR szProduct, _In_ LPCSTR szFeature)
+fn	MsiUseFeatureW	dll=msi x86=8	INSTALLSTATE __stdcall MsiUseFeatureW(_In_ LPCWSTR szProduct, _In_ LPCWSTR szFeature)
+fn	MsiUseFeatureExA	dll=msi x86=16	INSTALLSTATE __stdcall MsiUseFeatureExA(_In_ LPCSTR szProduct, _In_ LPCSTR szFeature, _In_ DWORD dwInstallMode, _Reserved_ DWORD dwReserved)
+fn	MsiUseFeatureExW	dll=msi x86=16	INSTALLSTATE __stdcall MsiUseFeatureExW(_In_ LPCWSTR szProduct, _In_ LPCWSTR szFeature, _In_ DWORD dwInstallMode, _Reserved_ DWORD dwReserved)
+fn	MsiGetFeatureUsageA	dll=msi x86=16	UINT __stdcall MsiGetFeatureUsageA(_In_ LPCSTR szProduct, _In_ LPCSTR szFeature, _Out_opt_ LPDWORD pdwUseCount, _Out_opt_ LPWORD pwDateUsed)
+fn	MsiGetFeatureUsageW	dll=msi x86=16	UINT __stdcall MsiGetFeatureUsageW(_In_ LPCWSTR szProduct, _In_ LPCWSTR szFeature, _Out_opt_ LPDWORD pdwUseCount, _Out_opt_ LPWORD pwDateUsed)
+fn	MsiConfigureFeatureA	dll=msi x86=12	UINT __stdcall MsiConfigureFeatureA(_In_ LPCSTR szProduct, _In_ LPCSTR szFeature, _In_ INSTALLSTATE eInstallState)
+fn	MsiConfigureFeatureW	dll=msi x86=12	UINT __stdcall MsiConfigureFeatureW(_In_ LPCWSTR szProduct, _In_ LPCWSTR szFeature, _In_ INSTALLSTATE eInstallState)
+fn	MsiReinstallFeatureA	dll=msi x86=12	UINT __stdcall MsiReinstallFeatureA(_In_ LPCSTR szProduct, _In_ LPCSTR szFeature, _In_ DWORD dwReinstallMode)
+fn	MsiReinstallFeatureW	dll=msi x86=12	UINT __stdcall MsiReinstallFeatureW(_In_ LPCWSTR szProduct, _In_ LPCWSTR szFeature, _In_ DWORD dwReinstallMode)
+fn	MsiProvideComponentA	dll=msi x86=24	UINT __stdcall MsiProvideComponentA(_In_ LPCSTR szProduct, _In_ LPCSTR szFeature, _In_ LPCSTR szComponent, _In_ DWORD dwInstallMode, _Out_writes_opt_(*pcchPathBuf) LPSTR lpPathBuf, _Inout_opt_ LPDWORD pcchPathBuf)
+fn	MsiProvideComponentW	dll=msi x86=24	UINT __stdcall MsiProvideComponentW(_In_ LPCWSTR szProduct, _In_ LPCWSTR szFeature, _In_ LPCWSTR szComponent, _In_ DWORD dwInstallMode, _Out_writes_opt_(*pcchPathBuf) LPWSTR lpPathBuf, _Inout_opt_ LPDWORD pcchPathBuf)
+fn	MsiProvideQualifiedComponentA	dll=msi x86=20	UINT __stdcall MsiProvideQualifiedComponentA(_In_ LPCSTR szCategory, _In_ LPCSTR szQualifier, _In_ DWORD dwInstallMode, _Out_writes_opt_(*pcchPathBuf) LPSTR lpPathBuf, _Inout_opt_ LPDWORD pcchPathBuf)
+fn	MsiProvideQualifiedComponentW	dll=msi x86=20	UINT __stdcall MsiProvideQualifiedComponentW(_In_ LPCWSTR szCategory, _In_ LPCWSTR szQualifier, _In_ DWORD dwInstallMode, _Out_writes_opt_(*pcchPathBuf) LPWSTR lpPathBuf, _Inout_opt_ LPDWORD pcchPathBuf)
+fn	MsiProvideQualifiedComponentExA	dll=msi x86=32	UINT __stdcall MsiProvideQualifiedComponentExA(_In_ LPCSTR szCategory, _In_ LPCSTR szQualifier, _In_ DWORD dwInstallMode, _In_opt_ LPCSTR szProduct, _Reserved_ DWORD dwUnused1, _Reserved_ DWORD dwUnused2, _Out_writes_opt_(*pcchPathBuf) LPSTR lpPathBuf, _Inout_opt_ LPDWORD pcchPathBuf)
+fn	MsiProvideQualifiedComponentExW	dll=msi x86=32	UINT __stdcall MsiProvideQualifiedComponentExW(_In_ LPCWSTR szCategory, _In_ LPCWSTR szQualifier, _In_ DWORD dwInstallMode, _In_opt_ LPCWSTR szProduct, _Reserved_ DWORD dwUnused1, _Reserved_ DWORD dwUnused2, _Out_writes_opt_(*pcchPathBuf) LPWSTR lpPathBuf, _Inout_opt_ LPDWORD pcchPathBuf)
+fn	MsiGetComponentPathA	dll=msi x86=16	INSTALLSTATE __stdcall MsiGetComponentPathA(_In_ LPCSTR szProduct, _In_ LPCSTR szComponent, _Out_writes_opt_(*pcchBuf) LPSTR lpPathBuf, _Inout_opt_ LPDWORD pcchBuf)
+fn	MsiGetComponentPathW	dll=msi x86=16	INSTALLSTATE __stdcall MsiGetComponentPathW(_In_ LPCWSTR szProduct, _In_ LPCWSTR szComponent, _Out_writes_opt_(*pcchBuf) LPWSTR lpPathBuf, _Inout_opt_ LPDWORD pcchBuf)
+fn	MsiGetComponentPathExA	dll=msi x86=24	INSTALLSTATE __stdcall MsiGetComponentPathExA(_In_ LPCSTR szProductCode, _In_ LPCSTR szComponentCode, _In_opt_ LPCSTR szUserSid, _In_opt_ MSIINSTALLCONTEXT dwContext, _Out_writes_opt_(*pcchOutPathBuffer) LPSTR lpOutPathBuffer, _Inout_opt_ LPDWORD pcchOutPathBuffer)
+fn	MsiGetComponentPathExW	dll=msi x86=24	INSTALLSTATE __stdcall MsiGetComponentPathExW(_In_ LPCWSTR szProductCode, _In_ LPCWSTR szComponentCode, _In_opt_ LPCWSTR szUserSid, _In_opt_ MSIINSTALLCONTEXT dwContext, _Out_writes_opt_(*pcchOutPathBuffer) LPWSTR lpOutPathBuffer, _Inout_opt_ LPDWORD pcchOutPathBuffer)
+fn	MsiProvideAssemblyA	dll=msi x86=24	UINT __stdcall MsiProvideAssemblyA(_In_ LPCSTR szAssemblyName, _In_opt_ LPCSTR szAppContext, _In_ DWORD dwInstallMode, _In_ DWORD dwAssemblyInfo, _Out_writes_opt_(*pcchPathBuf) LPSTR lpPathBuf, _Inout_opt_ LPDWORD pcchPathBuf)
+fn	MsiProvideAssemblyW	dll=msi x86=24	UINT __stdcall MsiProvideAssemblyW(_In_ LPCWSTR szAssemblyName, _In_opt_ LPCWSTR szAppContext, _In_ DWORD dwInstallMode, _In_ DWORD dwAssemblyInfo, _Out_writes_opt_(*pcchPathBuf) LPWSTR lpPathBuf, _Inout_opt_ LPDWORD pcchPathBuf)
+fn	MsiQueryComponentStateA	dll=msi x86=20	UINT __stdcall MsiQueryComponentStateA(_In_ LPCSTR szProductCode, _In_opt_ LPCSTR szUserSid, _In_ MSIINSTALLCONTEXT dwContext, _In_ LPCSTR szComponentCode, _Out_opt_ INSTALLSTATE *pdwState)
+fn	MsiQueryComponentStateW	dll=msi x86=20	UINT __stdcall MsiQueryComponentStateW(_In_ LPCWSTR szProductCode, _In_opt_ LPCWSTR szUserSid, _In_ MSIINSTALLCONTEXT dwContext, _In_ LPCWSTR szComponentCode, _Out_opt_ INSTALLSTATE *pdwState)
+fn	MsiEnumProductsA	dll=msi x86=8	UINT __stdcall MsiEnumProductsA(_In_ DWORD iProductIndex, _Out_writes_(38 + 1) LPSTR lpProductBuf)
+fn	MsiEnumProductsW	dll=msi x86=8	UINT __stdcall MsiEnumProductsW(_In_ DWORD iProductIndex, _Out_writes_(38 + 1) LPWSTR lpProductBuf)
+fn	MsiEnumProductsExA	dll=msi x86=32	UINT __stdcall MsiEnumProductsExA(_In_opt_ LPCSTR szProductCode, _In_opt_ LPCSTR szUserSid, _In_ DWORD dwContext, _In_ DWORD dwIndex, _Out_writes_opt_(38 + 1) CHAR szInstalledProductCode[39], _Out_opt_ MSIINSTALLCONTEXT *pdwInstalledContext, _Out_writes_opt_(*pcchSid) LPSTR szSid, _Inout_opt_ LPDWORD pcchSid)
+fn	MsiEnumProductsExW	dll=msi x86=32	UINT __stdcall MsiEnumProductsExW(_In_opt_ LPCWSTR szProductCode, _In_opt_ LPCWSTR szUserSid, _In_ DWORD dwContext, _In_ DWORD dwIndex, _Out_writes_opt_(38 + 1) WCHAR szInstalledProductCode[39], _Out_opt_ MSIINSTALLCONTEXT *pdwInstalledContext, _Out_writes_opt_(*pcchSid) LPWSTR szSid, _Inout_opt_ LPDWORD pcchSid)
+fn	MsiEnumRelatedProductsA	dll=msi x86=16	UINT __stdcall MsiEnumRelatedProductsA(_In_ LPCSTR lpUpgradeCode, _Reserved_ DWORD dwReserved, _In_ DWORD iProductIndex, _Out_writes_(38 + 1) LPSTR lpProductBuf)
+fn	MsiEnumRelatedProductsW	dll=msi x86=16	UINT __stdcall MsiEnumRelatedProductsW(_In_ LPCWSTR lpUpgradeCode, _Reserved_ DWORD dwReserved, _In_ DWORD iProductIndex, _Out_writes_(38 + 1) LPWSTR lpProductBuf)
+fn	MsiEnumFeaturesA	dll=msi x86=16	UINT __stdcall MsiEnumFeaturesA(_In_ LPCSTR szProduct, _In_ DWORD iFeatureIndex, _Out_writes_(38 + 1) LPSTR lpFeatureBuf, _Out_writes_opt_(38 + 1) LPSTR lpParentBuf)
+fn	MsiEnumFeaturesW	dll=msi x86=16	UINT __stdcall MsiEnumFeaturesW(_In_ LPCWSTR szProduct, _In_ DWORD iFeatureIndex, _Out_writes_(38 + 1) LPWSTR lpFeatureBuf, _Out_writes_opt_(38 + 1) LPWSTR lpParentBuf)
+fn	MsiEnumComponentsA	dll=msi x86=8	UINT __stdcall MsiEnumComponentsA(_In_ DWORD iComponentIndex, _Out_writes_(38 + 1) LPSTR lpComponentBuf)
+fn	MsiEnumComponentsW	dll=msi x86=8	UINT __stdcall MsiEnumComponentsW(_In_ DWORD iComponentIndex, _Out_writes_(38 + 1) LPWSTR lpComponentBuf)
+fn	MsiEnumComponentsExA	dll=msi x86=28	UINT __stdcall MsiEnumComponentsExA(_In_opt_ LPCSTR szUserSid, _In_ DWORD dwContext, _In_ DWORD dwIndex, _Out_writes_opt_(38 + 1) CHAR szInstalledComponentCode[39], _Out_opt_ MSIINSTALLCONTEXT *pdwInstalledContext, _Out_writes_opt_(*pcchSid) LPSTR szSid, _Inout_opt_ LPDWORD pcchSid)
+fn	MsiEnumComponentsExW	dll=msi x86=28	UINT __stdcall MsiEnumComponentsExW(_In_opt_ LPCWSTR szUserSid, _In_ DWORD dwContext, _In_ DWORD dwIndex, _Out_writes_opt_(38 + 1) WCHAR szInstalledComponentCode[39], _Out_opt_ MSIINSTALLCONTEXT *pdwInstalledContext, _Out_writes_opt_(*pcchSid) LPWSTR szSid, _Inout_opt_ LPDWORD pcchSid)
+fn	MsiEnumClientsA	dll=msi x86=12	UINT __stdcall MsiEnumClientsA(_In_ LPCSTR szComponent, _In_ DWORD iProductIndex, _Out_writes_(38 + 1) LPSTR lpProductBuf)
+fn	MsiEnumClientsW	dll=msi x86=12	UINT __stdcall MsiEnumClientsW(_In_ LPCWSTR szComponent, _In_ DWORD iProductIndex, _Out_writes_(38 + 1) LPWSTR lpProductBuf)
+fn	MsiEnumClientsExA	dll=msi x86=32	UINT __stdcall MsiEnumClientsExA(_In_ LPCSTR szComponent, _In_opt_ LPCSTR szUserSid, _In_ DWORD dwContext, _In_ DWORD dwProductIndex, _Out_writes_opt_(38 + 1) CHAR szProductBuf[39], _Out_opt_ MSIINSTALLCONTEXT *pdwInstalledContext, _Out_writes_opt_(*pcchSid) LPSTR szSid, _Inout_opt_ LPDWORD pcchSid)
+fn	MsiEnumClientsExW	dll=msi x86=32	UINT __stdcall MsiEnumClientsExW(_In_ LPCWSTR szComponent, _In_opt_ LPCWSTR szUserSid, _In_ DWORD dwContext, _In_ DWORD dwProductIndex, _Out_writes_opt_(38 + 1) WCHAR szProductBuf[39], _Out_opt_ MSIINSTALLCONTEXT *pdwInstalledContext, _Out_writes_opt_(*pcchSid) LPWSTR szSid, _Inout_opt_ LPDWORD pcchSid)
+fn	MsiEnumComponentQualifiersA	dll=msi x86=24	UINT __stdcall MsiEnumComponentQualifiersA(_In_ LPCSTR szComponent, _In_ DWORD iIndex, _Out_writes_(*pcchQualifierBuf) LPSTR lpQualifierBuf, _Inout_ LPDWORD pcchQualifierBuf, _Out_writes_opt_(*pcchApplicationDataBuf) LPSTR lpApplicationDataBuf, _Inout_opt_ LPDWORD pcchApplicationDataBuf)
+fn	MsiEnumComponentQualifiersW	dll=msi x86=24	UINT __stdcall MsiEnumComponentQualifiersW(_In_ LPCWSTR szComponent, _In_ DWORD iIndex, _Out_writes_(*pcchQualifierBuf) LPWSTR lpQualifierBuf, _Inout_ LPDWORD pcchQualifierBuf, _Out_writes_opt_(*pcchApplicationDataBuf) LPWSTR lpApplicationDataBuf, _Inout_opt_ LPDWORD pcchApplicationDataBuf)
+fn	MsiOpenProductA	dll=msi x86=8	UINT __stdcall MsiOpenProductA(_In_ LPCSTR szProduct, _Out_ MSIHANDLE *hProduct)
+fn	MsiOpenProductW	dll=msi x86=8	UINT __stdcall MsiOpenProductW(_In_ LPCWSTR szProduct, _Out_ MSIHANDLE *hProduct)
+fn	MsiOpenPackageA	dll=msi x86=8	UINT __stdcall MsiOpenPackageA(_In_ LPCSTR szPackagePath, _Out_ MSIHANDLE *hProduct)
+fn	MsiOpenPackageW	dll=msi x86=8	UINT __stdcall MsiOpenPackageW(_In_ LPCWSTR szPackagePath, _Out_ MSIHANDLE *hProduct)
+fn	MsiOpenPackageExA	dll=msi x86=12	UINT __stdcall MsiOpenPackageExA(_In_ LPCSTR szPackagePath, _In_ DWORD dwOptions, _Out_ MSIHANDLE *hProduct)
+fn	MsiOpenPackageExW	dll=msi x86=12	UINT __stdcall MsiOpenPackageExW(_In_ LPCWSTR szPackagePath, _In_ DWORD dwOptions, _Out_ MSIHANDLE *hProduct)
+fn	MsiGetPatchFileListA	dll=msi x86=16	UINT __stdcall MsiGetPatchFileListA(_In_ LPCSTR szProductCode, _In_ LPCSTR szPatchPackages, _Out_ LPDWORD pcFiles, MSIHANDLE **pphFileRecords)
+fn	MsiGetPatchFileListW	dll=msi x86=16	UINT __stdcall MsiGetPatchFileListW(_In_ LPCWSTR szProductCode, _In_ LPCWSTR szPatchPackages, _Out_ LPDWORD pcFiles, MSIHANDLE **pphFileRecords)
+fn	MsiGetProductPropertyA	dll=msi x86=16	UINT __stdcall MsiGetProductPropertyA(_In_ MSIHANDLE hProduct, _In_ LPCSTR szProperty, _Out_writes_opt_(*pcchValueBuf) LPSTR lpValueBuf, _Inout_opt_ LPDWORD pcchValueBuf)
+fn	MsiGetProductPropertyW	dll=msi x86=16	UINT __stdcall MsiGetProductPropertyW(_In_ MSIHANDLE hProduct, _In_ LPCWSTR szProperty, _Out_writes_opt_(*pcchValueBuf) LPWSTR lpValueBuf, _Inout_opt_ LPDWORD pcchValueBuf)
+fn	MsiVerifyPackageA	dll=msi x86=4	UINT __stdcall MsiVerifyPackageA(_In_ LPCSTR szPackagePath)
+fn	MsiVerifyPackageW	dll=msi x86=4	UINT __stdcall MsiVerifyPackageW(_In_ LPCWSTR szPackagePath)
+fn	MsiGetFeatureInfoA	dll=msi x86=28	UINT __stdcall MsiGetFeatureInfoA(_In_ MSIHANDLE hProduct, _In_ LPCSTR szFeature, _Out_opt_ LPDWORD lpAttributes, _Out_writes_opt_(*pcchTitleBuf) LPSTR lpTitleBuf, _Inout_opt_ LPDWORD pcchTitleBuf, _Out_writes_opt_(*pcchHelpBuf) LPSTR lpHelpBuf, _Inout_opt_ LPDWORD pcchHelpBuf)
+fn	MsiGetFeatureInfoW	dll=msi x86=28	UINT __stdcall MsiGetFeatureInfoW(_In_ MSIHANDLE hProduct, _In_ LPCWSTR szFeature, _Out_opt_ LPDWORD lpAttributes, _Out_writes_opt_(*pcchTitleBuf) LPWSTR lpTitleBuf, _Inout_opt_ LPDWORD pcchTitleBuf, _Out_writes_opt_(*pcchHelpBuf) LPWSTR lpHelpBuf, _Inout_opt_ LPDWORD pcchHelpBuf)
+fn	MsiInstallMissingComponentA	dll=msi x86=12	UINT __stdcall MsiInstallMissingComponentA(_In_ LPCSTR szProduct, _In_ LPCSTR szComponent, _In_ INSTALLSTATE eInstallState)
+fn	MsiInstallMissingComponentW	dll=msi x86=12	UINT __stdcall MsiInstallMissingComponentW(_In_ LPCWSTR szProduct, _In_ LPCWSTR szComponent, _In_ INSTALLSTATE eInstallState)
+fn	MsiInstallMissingFileA	dll=msi x86=8	UINT __stdcall MsiInstallMissingFileA(_In_ LPCSTR szProduct, _In_ LPCSTR szFile)
+fn	MsiInstallMissingFileW	dll=msi x86=8	UINT __stdcall MsiInstallMissingFileW(_In_ LPCWSTR szProduct, _In_ LPCWSTR szFile)
+fn	MsiLocateComponentA	dll=msi x86=12	INSTALLSTATE __stdcall MsiLocateComponentA(_In_ LPCSTR szComponent, _Out_writes_opt_(*pcchBuf) LPSTR lpPathBuf, _Inout_opt_ LPDWORD pcchBuf)
+fn	MsiLocateComponentW	dll=msi x86=12	INSTALLSTATE __stdcall MsiLocateComponentW(_In_ LPCWSTR szComponent, _Out_writes_opt_(*pcchBuf) LPWSTR lpPathBuf, _Inout_opt_ LPDWORD pcchBuf)
+fn	MsiSourceListClearAllA	dll=msi x86=12	UINT __stdcall MsiSourceListClearAllA(_In_ LPCSTR szProduct, _In_opt_ LPCSTR szUserName, _Reserved_ DWORD dwReserved)
+fn	MsiSourceListClearAllW	dll=msi x86=12	UINT __stdcall MsiSourceListClearAllW(_In_ LPCWSTR szProduct, _In_opt_ LPCWSTR szUserName, _Reserved_ DWORD dwReserved)
+fn	MsiSourceListAddSourceA	dll=msi x86=16	UINT __stdcall MsiSourceListAddSourceA(_In_ LPCSTR szProduct, _In_opt_ LPCSTR szUserName, _Reserved_ DWORD dwReserved, _In_ LPCSTR szSource)
+fn	MsiSourceListAddSourceW	dll=msi x86=16	UINT __stdcall MsiSourceListAddSourceW(_In_ LPCWSTR szProduct, _In_opt_ LPCWSTR szUserName, _Reserved_ DWORD dwReserved, _In_ LPCWSTR szSource)
+fn	MsiSourceListForceResolutionA	dll=msi x86=12	UINT __stdcall MsiSourceListForceResolutionA(_In_ LPCSTR szProduct, _In_opt_ LPCSTR szUserName, _Reserved_ DWORD dwReserved)
+fn	MsiSourceListForceResolutionW	dll=msi x86=12	UINT __stdcall MsiSourceListForceResolutionW(_In_ LPCWSTR szProduct, _In_opt_ LPCWSTR szUserName, _Reserved_ DWORD dwReserved)
+fn	MsiSourceListAddSourceExA	dll=msi x86=24	UINT __stdcall MsiSourceListAddSourceExA(_In_ LPCSTR szProductCodeOrPatchCode, _In_opt_ LPCSTR szUserSid, _In_ MSIINSTALLCONTEXT dwContext, _In_ DWORD dwOptions, _In_ LPCSTR szSource, _In_ DWORD dwIndex)
+fn	MsiSourceListAddSourceExW	dll=msi x86=24	UINT __stdcall MsiSourceListAddSourceExW(_In_ LPCWSTR szProductCodeOrPatchCode, _In_opt_ LPCWSTR szUserSid, _In_ MSIINSTALLCONTEXT dwContext, _In_ DWORD dwOptions, _In_ LPCWSTR szSource, _In_ DWORD dwIndex)
+fn	MsiSourceListAddMediaDiskA	dll=msi x86=28	UINT __stdcall MsiSourceListAddMediaDiskA(_In_ LPCSTR szProductCodeOrPatchCode, _In_opt_ LPCSTR szUserSid, _In_ MSIINSTALLCONTEXT dwContext, _In_ DWORD dwOptions, _In_ DWORD dwDiskId, _In_opt_ LPCSTR szVolumeLabel, _In_opt_ LPCSTR szDiskPrompt)
+fn	MsiSourceListAddMediaDiskW	dll=msi x86=28	UINT __stdcall MsiSourceListAddMediaDiskW(_In_ LPCWSTR szProductCodeOrPatchCode, _In_opt_ LPCWSTR szUserSid, _In_ MSIINSTALLCONTEXT dwContext, _In_ DWORD dwOptions, _In_ DWORD dwDiskId, _In_opt_ LPCWSTR szVolumeLabel, _In_opt_ LPCWSTR szDiskPrompt)
+fn	MsiSourceListClearSourceA	dll=msi x86=20	UINT __stdcall MsiSourceListClearSourceA(_In_ LPCSTR szProductCodeOrPatchCode, _In_opt_ LPCSTR szUserSid, _In_ MSIINSTALLCONTEXT dwContext, _In_ DWORD dwOptions, _In_ LPCSTR szSource)
+fn	MsiSourceListClearSourceW	dll=msi x86=20	UINT __stdcall MsiSourceListClearSourceW(_In_ LPCWSTR szProductCodeOrPatchCode, _In_opt_ LPCWSTR szUserSid, _In_ MSIINSTALLCONTEXT dwContext, _In_ DWORD dwOptions, _In_ LPCWSTR szSource)
+fn	MsiSourceListClearMediaDiskA	dll=msi x86=20	UINT __stdcall MsiSourceListClearMediaDiskA(_In_ LPCSTR szProductCodeOrPatchCode, _In_opt_ LPCSTR szUserSid, _In_ MSIINSTALLCONTEXT dwContext, _In_ DWORD dwOptions, _In_ DWORD dwDiskId)
+fn	MsiSourceListClearMediaDiskW	dll=msi x86=20	UINT __stdcall MsiSourceListClearMediaDiskW(_In_ LPCWSTR szProductCodeOrPatchCode, _In_opt_ LPCWSTR szUserSid, _In_ MSIINSTALLCONTEXT dwContext, _In_ DWORD dwOptions, _In_ DWORD dwDiskId)
+fn	MsiSourceListClearAllExA	dll=msi x86=16	UINT __stdcall MsiSourceListClearAllExA(_In_ LPCSTR szProductCodeOrPatchCode, _In_opt_ LPCSTR szUserSid, _In_ MSIINSTALLCONTEXT dwContext, _In_ DWORD dwOptions)
+fn	MsiSourceListClearAllExW	dll=msi x86=16	UINT __stdcall MsiSourceListClearAllExW(_In_ LPCWSTR szProductCodeOrPatchCode, _In_opt_ LPCWSTR szUserSid, _In_ MSIINSTALLCONTEXT dwContext, _In_ DWORD dwOptions)
+fn	MsiSourceListForceResolutionExA	dll=msi x86=16	UINT __stdcall MsiSourceListForceResolutionExA(_In_ LPCSTR szProductCodeOrPatchCode, _In_opt_ LPCSTR szUserSid, _In_ MSIINSTALLCONTEXT dwContext, _In_ DWORD dwOptions)
+fn	MsiSourceListForceResolutionExW	dll=msi x86=16	UINT __stdcall MsiSourceListForceResolutionExW(_In_ LPCWSTR szProductCodeOrPatchCode, _In_opt_ LPCWSTR szUserSid, _In_ MSIINSTALLCONTEXT dwContext, _In_ DWORD dwOptions)
+fn	MsiSourceListSetInfoA	dll=msi x86=24	UINT __stdcall MsiSourceListSetInfoA(_In_ LPCSTR szProductCodeOrPatchCode, _In_opt_ LPCSTR szUserSid, _In_ MSIINSTALLCONTEXT dwContext, _In_ DWORD dwOptions, _In_ LPCSTR szProperty, _In_ LPCSTR szValue)
+fn	MsiSourceListSetInfoW	dll=msi x86=24	UINT __stdcall MsiSourceListSetInfoW(_In_ LPCWSTR szProductCodeOrPatchCode, _In_opt_ LPCWSTR szUserSid, _In_ MSIINSTALLCONTEXT dwContext, _In_ DWORD dwOptions, _In_ LPCWSTR szProperty, _In_ LPCWSTR szValue)
+fn	MsiSourceListGetInfoA	dll=msi x86=28	UINT __stdcall MsiSourceListGetInfoA(_In_ LPCSTR szProductCodeOrPatchCode, _In_opt_ LPCSTR szUserSid, _In_ MSIINSTALLCONTEXT dwContext, _In_ DWORD dwOptions, _In_ LPCSTR szProperty, _Out_writes_opt_(*pcchValue) LPSTR szValue, _Inout_opt_ LPDWORD pcchValue)
+fn	MsiSourceListGetInfoW	dll=msi x86=28	UINT __stdcall MsiSourceListGetInfoW(_In_ LPCWSTR szProductCodeOrPatchCode, _In_opt_ LPCWSTR szUserSid, _In_ MSIINSTALLCONTEXT dwContext, _In_ DWORD dwOptions, _In_ LPCWSTR szProperty, _Out_writes_opt_(*pcchValue) LPWSTR szValue, _Inout_opt_ LPDWORD pcchValue)
+fn	MsiSourceListEnumSourcesA	dll=msi x86=28	UINT __stdcall MsiSourceListEnumSourcesA(_In_ LPCSTR szProductCodeOrPatchCode, _In_opt_ LPCSTR szUserSid, _In_ MSIINSTALLCONTEXT dwContext, _In_ DWORD dwOptions, _In_ DWORD dwIndex, _Out_writes_opt_(*pcchSource) LPSTR szSource, _Inout_opt_ LPDWORD pcchSource)
+fn	MsiSourceListEnumSourcesW	dll=msi x86=28	UINT __stdcall MsiSourceListEnumSourcesW(_In_ LPCWSTR szProductCodeOrPatchCode, _In_opt_ LPCWSTR szUserSid, _In_ MSIINSTALLCONTEXT dwContext, _In_ DWORD dwOptions, _In_ DWORD dwIndex, _Out_writes_opt_(*pcchSource) LPWSTR szSource, _Inout_opt_ LPDWORD pcchSource)
+fn	MsiSourceListEnumMediaDisksA	dll=msi x86=40	UINT __stdcall MsiSourceListEnumMediaDisksA(_In_ LPCSTR szProductCodeOrPatchCode, _In_opt_ LPCSTR szUserSid, _In_ MSIINSTALLCONTEXT dwContext, _In_ DWORD dwOptions, _In_ DWORD dwIndex, _Out_opt_ LPDWORD pdwDiskId, _Out_writes_opt_(*pcchVolumeLabel) LPSTR szVolumeLabel, _Inout_opt_ LPDWORD pcchVolumeLabel, _Out_writes_opt_(*pcchDiskPrompt) LPSTR szDiskPrompt, _Inout_opt_ LPDWORD pcchDiskPrompt)
+fn	MsiSourceListEnumMediaDisksW	dll=msi x86=40	UINT __stdcall MsiSourceListEnumMediaDisksW(_In_ LPCWSTR szProductCodeOrPatchCode, _In_opt_ LPCWSTR szUserSid, _In_ MSIINSTALLCONTEXT dwContext, _In_ DWORD dwOptions, _In_ DWORD dwIndex, _Out_opt_ LPDWORD pdwDiskId, _Out_writes_opt_(*pcchVolumeLabel) LPWSTR szVolumeLabel, _Inout_opt_ LPDWORD pcchVolumeLabel, _Out_writes_opt_(*pcchDiskPrompt) LPWSTR szDiskPrompt, _Inout_opt_ LPDWORD pcchDiskPrompt)
+fn	MsiGetFileVersionA	dll=msi x86=20	UINT __stdcall MsiGetFileVersionA(_In_ LPCSTR szFilePath, _Out_writes_opt_(*pcchVersionBuf) LPSTR lpVersionBuf, _Inout_opt_ LPDWORD pcchVersionBuf, _Out_writes_opt_(*pcchLangBuf) LPSTR lpLangBuf, _Inout_opt_ LPDWORD pcchLangBuf)
+fn	MsiGetFileVersionW	dll=msi x86=20	UINT __stdcall MsiGetFileVersionW(_In_ LPCWSTR szFilePath, _Out_writes_opt_(*pcchVersionBuf) LPWSTR lpVersionBuf, _Inout_opt_ LPDWORD pcchVersionBuf, _Out_writes_opt_(*pcchLangBuf) LPWSTR lpLangBuf, _Inout_opt_ LPDWORD pcchLangBuf)
+fn	MsiGetFileHashA	dll=msi x86=12	UINT __stdcall MsiGetFileHashA(_In_ LPCSTR szFilePath, _In_ DWORD dwOptions, _Inout_ PMSIFILEHASHINFO pHash)
+fn	MsiGetFileHashW	dll=msi x86=12	UINT __stdcall MsiGetFileHashW(_In_ LPCWSTR szFilePath, _In_ DWORD dwOptions, _Inout_ PMSIFILEHASHINFO pHash)
+fn	MsiGetFileSignatureInformationA	dll=msi x86=20	HRESULT __stdcall MsiGetFileSignatureInformationA(_In_ LPCSTR szSignedObjectPath, _In_ DWORD dwFlags, PCCERT_CONTEXT *ppcCertContext, _Out_writes_bytes_opt_(*pcbHashData) LPBYTE pbHashData, _Inout_opt_ LPDWORD pcbHashData)
+fn	MsiGetFileSignatureInformationW	dll=msi x86=20	HRESULT __stdcall MsiGetFileSignatureInformationW(_In_ LPCWSTR szSignedObjectPath, _In_ DWORD dwFlags, PCCERT_CONTEXT *ppcCertContext, _Out_writes_bytes_opt_(*pcbHashData) LPBYTE pbHashData, _Inout_opt_ LPDWORD pcbHashData)
+fn	MsiGetShortcutTargetA	dll=msi x86=16	UINT __stdcall MsiGetShortcutTargetA(_In_ LPCSTR szShortcutPath, _Out_writes_opt_(38 + 1) LPSTR szProductCode, _Out_writes_opt_(38 + 1) LPSTR szFeatureId, _Out_writes_opt_(38 + 1) LPSTR szComponentCode)
+fn	MsiGetShortcutTargetW	dll=msi x86=16	UINT __stdcall MsiGetShortcutTargetW(_In_ LPCWSTR szShortcutPath, _Out_writes_opt_(38 + 1) LPWSTR szProductCode, _Out_writes_opt_(38 + 1) LPWSTR szFeatureId, _Out_writes_opt_(38 + 1) LPWSTR szComponentCode)
+fn	MsiIsProductElevatedA	dll=msi x86=8	UINT __stdcall MsiIsProductElevatedA(_In_ LPCSTR szProduct, _Out_ BOOL *pfElevated)
+fn	MsiIsProductElevatedW	dll=msi x86=8	UINT __stdcall MsiIsProductElevatedW(_In_ LPCWSTR szProduct, _Out_ BOOL *pfElevated)
+fn	MsiNotifySidChangeA	dll=msi x86=8	UINT __stdcall MsiNotifySidChangeA(_In_ LPCSTR pOldSid, _In_ LPCSTR pNewSid)
+fn	MsiNotifySidChangeW	dll=msi x86=8	UINT __stdcall MsiNotifySidChangeW(_In_ LPCWSTR pOldSid, _In_ LPCWSTR pNewSid)
+fn	MsiBeginTransactionA	dll=msi x86=16	UINT __stdcall MsiBeginTransactionA(_In_ LPCSTR szName, _In_ DWORD dwTransactionAttributes, _Out_ MSIHANDLE *phTransactionHandle, _Out_ HANDLE *phChangeOfOwnerEvent)
+fn	MsiBeginTransactionW	dll=msi x86=16	UINT __stdcall MsiBeginTransactionW(_In_ LPCWSTR szName, _In_ DWORD dwTransactionAttributes, _Out_ MSIHANDLE *phTransactionHandle, _Out_ HANDLE *phChangeOfOwnerEvent)
+fn	MsiEndTransaction	dll=msi x86=4	UINT __stdcall MsiEndTransaction(_In_ DWORD dwTransactionState)
+fn	MsiJoinTransaction	dll=msi x86=12	UINT __stdcall MsiJoinTransaction(_In_ MSIHANDLE hTransactionHandle, _In_ DWORD dwTransactionAttributes, _Out_ HANDLE *phChangeOfOwnerEvent)
+type	MSIHANDLE		typedef unsigned long MSIHANDLE
+type	INSTALLMESSAGE		typedef enum tagINSTALLMESSAGE { INSTALLMESSAGE_FATALEXIT = 0x00000000L, INSTALLMESSAGE_ERROR = 0x01000000L, INSTALLMESSAGE_WARNING = 0x02000000L, INSTALLMESSAGE_USER = 0x03000000L, INSTALLMESSAGE_INFO = 0x04000000L, INSTALLMESSAGE_FILESINUSE = 0x05000000L, INSTALLMESSAGE_RESOLVESOURCE = 0x06000000L, INSTALLMESSAGE_OUTOFDISKSPACE = 0x07000000L, INSTALLMESSAGE_ACTIONSTART = 0x08000000L, INSTALLMESSAGE_ACTIONDATA = 0x09000000L, INSTALLMESSAGE_PROGRESS = 0x0A000000L, INSTALLMESSAGE_COMMONDATA = 0x0B000000L, INSTALLMESSAGE_INITIALIZE = 0x0C000000L, INSTALLMESSAGE_TERMINATE = 0x0D000000L, INSTALLMESSAGE_SHOWDIALOG = 0x0E000000L, INSTALLMESSAGE_PERFORMANCE = 0x0F000000L, INSTALLMESSAGE_RMFILESINUSE = 0x19000000L, INSTALLMESSAGE_INSTALLSTART = 0x1A000000L, INSTALLMESSAGE_INSTALLEND = 0x1B000000L, } INSTALLMESSAGE
+type	INSTALLUI_HANDLERA		typedef int(__stdcall *INSTALLUI_HANDLERA)(LPVOID pvContext, UINT iMessageType, LPCSTR szMessage)
+type	INSTALLUI_HANDLERW		typedef int(__stdcall *INSTALLUI_HANDLERW)(LPVOID pvContext, UINT iMessageType, LPCWSTR szMessage)
+type	INSTALLUI_HANDLER_RECORD		typedef int(__stdcall *INSTALLUI_HANDLER_RECORD)(LPVOID pvContext, UINT iMessageType, MSIHANDLE hRecord)
+type	PINSTALLUI_HANDLER_RECORD		typedef INSTALLUI_HANDLER_RECORD *PINSTALLUI_HANDLER_RECORD
+type	INSTALLUILEVEL		typedef enum tagINSTALLUILEVEL { INSTALLUILEVEL_NOCHANGE = 0, INSTALLUILEVEL_DEFAULT = 1, INSTALLUILEVEL_NONE = 2, INSTALLUILEVEL_BASIC = 3, INSTALLUILEVEL_REDUCED = 4, INSTALLUILEVEL_FULL = 5, INSTALLUILEVEL_ENDDIALOG = 0x80, INSTALLUILEVEL_PROGRESSONLY = 0x40, INSTALLUILEVEL_HIDECANCEL = 0x20, INSTALLUILEVEL_SOURCERESONLY = 0x100, INSTALLUILEVEL_UACONLY = 0x200, } INSTALLUILEVEL
+type	INSTALLSTATE		typedef enum tagINSTALLSTATE { INSTALLSTATE_NOTUSED = - 7, INSTALLSTATE_BADCONFIG = - 6, INSTALLSTATE_INCOMPLETE = - 5, INSTALLSTATE_SOURCEABSENT = - 4, INSTALLSTATE_MOREDATA = - 3, INSTALLSTATE_INVALIDARG = - 2, INSTALLSTATE_UNKNOWN = - 1, INSTALLSTATE_BROKEN = 0, INSTALLSTATE_ADVERTISED = 1, INSTALLSTATE_REMOVED = 1, INSTALLSTATE_ABSENT = 2, INSTALLSTATE_LOCAL = 3, INSTALLSTATE_SOURCE = 4, INSTALLSTATE_DEFAULT = 5, } INSTALLSTATE
+type	USERINFOSTATE		typedef enum tagUSERINFOSTATE { USERINFOSTATE_MOREDATA = - 3, USERINFOSTATE_INVALIDARG = - 2, USERINFOSTATE_UNKNOWN = - 1, USERINFOSTATE_ABSENT = 0, USERINFOSTATE_PRESENT = 1, } USERINFOSTATE
+type	MSIINSTALLCONTEXT		typedef enum tagMSIINSTALLCONTEXT { MSIINSTALLCONTEXT_FIRSTVISIBLE = 0, MSIINSTALLCONTEXT_NONE = 0, MSIINSTALLCONTEXT_USERMANAGED = 1, MSIINSTALLCONTEXT_USERUNMANAGED = 2, MSIINSTALLCONTEXT_MACHINE = 4, MSIINSTALLCONTEXT_ALL = (MSIINSTALLCONTEXT_USERMANAGED | MSIINSTALLCONTEXT_USERUNMANAGED | MSIINSTALLCONTEXT_MACHINE), MSIINSTALLCONTEXT_ALLUSERMANAGED = 8, } MSIINSTALLCONTEXT
+type	MSIPATCHDATATYPE,PMSIPATCHDATATYPE		typedef enum tagMSIPATCHDATATYPE { MSIPATCH_DATATYPE_PATCHFILE = 0, MSIPATCH_DATATYPE_XMLPATH = 1, MSIPATCH_DATATYPE_XMLBLOB = 2, } MSIPATCHDATATYPE, *PMSIPATCHDATATYPE
+type	MSIPATCHSEQUENCEINFOA,PMSIPATCHSEQUENCEINFOA		typedef struct tagMSIPATCHSEQUENCEINFOA { LPCSTR szPatchData; MSIPATCHDATATYPE ePatchDataType; DWORD dwOrder; UINT uStatus; } MSIPATCHSEQUENCEINFOA, *PMSIPATCHSEQUENCEINFOA
+type	MSIPATCHSEQUENCEINFOW,PMSIPATCHSEQUENCEINFOW		typedef struct tagMSIPATCHSEQUENCEINFOW { LPCWSTR szPatchData; MSIPATCHDATATYPE ePatchDataType; DWORD dwOrder; UINT uStatus; } MSIPATCHSEQUENCEINFOW, *PMSIPATCHSEQUENCEINFOW
+type	INSTALLTYPE		typedef enum tagINSTALLTYPE { INSTALLTYPE_DEFAULT = 0, INSTALLTYPE_NETWORK_IMAGE = 1, INSTALLTYPE_SINGLE_INSTANCE = 2, } INSTALLTYPE
+type	MSIFILEHASHINFO,PMSIFILEHASHINFO		typedef struct _MSIFILEHASHINFO { ULONG dwFileHashInfoSize; ULONG dwData[4]; } MSIFILEHASHINFO, *PMSIFILEHASHINFO
+const	MAX_GUID_CHARS	38
+const	MAX_FEATURE_CHARS	38
+const	MSIASSEMBLYINFO_NETASSEMBLY	0
+const	MSIASSEMBLYINFO_WIN32ASSEMBLY	1
+const	MSI_INVALID_HASH_IS_FATAL	1
+const	ERROR_ROLLBACK_DISABLED	1653
+const	INSTALLMESSAGE_FATALEXIT	0
+const	INSTALLMESSAGE_ERROR	16777216
+const	INSTALLMESSAGE_WARNING	33554432
+const	INSTALLMESSAGE_USER	50331648
+const	INSTALLMESSAGE_INFO	67108864
+const	INSTALLMESSAGE_FILESINUSE	83886080
+const	INSTALLMESSAGE_RESOLVESOURCE	100663296
+const	INSTALLMESSAGE_OUTOFDISKSPACE	117440512
+const	INSTALLMESSAGE_ACTIONSTART	134217728
+const	INSTALLMESSAGE_ACTIONDATA	150994944
+const	INSTALLMESSAGE_PROGRESS	167772160
+const	INSTALLMESSAGE_COMMONDATA	184549376
+const	INSTALLMESSAGE_INITIALIZE	201326592
+const	INSTALLMESSAGE_TERMINATE	218103808
+const	INSTALLMESSAGE_SHOWDIALOG	234881024
+const	INSTALLMESSAGE_PERFORMANCE	251658240
+const	INSTALLMESSAGE_RMFILESINUSE	419430400
+const	INSTALLMESSAGE_INSTALLSTART	436207616
+const	INSTALLMESSAGE_INSTALLEND	452984832
+const	INSTALLUILEVEL_NOCHANGE	0
+const	INSTALLUILEVEL_DEFAULT	1
+const	INSTALLUILEVEL_NONE	2
+const	INSTALLUILEVEL_BASIC	3
+const	INSTALLUILEVEL_REDUCED	4
+const	INSTALLUILEVEL_FULL	5
+const	INSTALLUILEVEL_ENDDIALOG	128
+const	INSTALLUILEVEL_PROGRESSONLY	64
+const	INSTALLUILEVEL_HIDECANCEL	32
+const	INSTALLUILEVEL_SOURCERESONLY	256
+const	INSTALLUILEVEL_UACONLY	512
+const	INSTALLSTATE_NOTUSED	-7
+const	INSTALLSTATE_BADCONFIG	-6
+const	INSTALLSTATE_INCOMPLETE	-5
+const	INSTALLSTATE_SOURCEABSENT	-4
+const	INSTALLSTATE_MOREDATA	-3
+const	INSTALLSTATE_INVALIDARG	-2
+const	INSTALLSTATE_UNKNOWN	-1
+const	INSTALLSTATE_BROKEN	0
+const	INSTALLSTATE_ADVERTISED	1
+const	INSTALLSTATE_REMOVED	1
+const	INSTALLSTATE_ABSENT	2
+const	INSTALLSTATE_LOCAL	3
+const	INSTALLSTATE_SOURCE	4
+const	INSTALLSTATE_DEFAULT	5
+const	USERINFOSTATE_MOREDATA	-3
+const	USERINFOSTATE_INVALIDARG	-2
+const	USERINFOSTATE_UNKNOWN	-1
+const	USERINFOSTATE_ABSENT	0
+const	USERINFOSTATE_PRESENT	1
+const	INSTALLLEVEL_DEFAULT	0
+const	INSTALLLEVEL_MINIMUM	1
+const	INSTALLLEVEL_MAXIMUM	65535
+const	REINSTALLMODE_REPAIR	1
+const	REINSTALLMODE_FILEMISSING	2
+const	REINSTALLMODE_FILEOLDERVERSION	4
+const	REINSTALLMODE_FILEEQUALVERSION	8
+const	REINSTALLMODE_FILEEXACT	16
+const	REINSTALLMODE_FILEVERIFY	32
+const	REINSTALLMODE_FILEREPLACE	64
+const	REINSTALLMODE_MACHINEDATA	128
+const	REINSTALLMODE_USERDATA	256
+const	REINSTALLMODE_SHORTCUT	512
+const	REINSTALLMODE_PACKAGE	1024
+const	INSTALLLOGMODE_FATALEXIT	1
+const	INSTALLLOGMODE_ERROR	2
+const	INSTALLLOGMODE_WARNING	4
+const	INSTALLLOGMODE_USER	8
+const	INSTALLLOGMODE_INFO	16
+const	INSTALLLOGMODE_RESOLVESOURCE	64
+const	INSTALLLOGMODE_OUTOFDISKSPACE	128
+const	INSTALLLOGMODE_ACTIONSTART	256
+const	INSTALLLOGMODE_ACTIONDATA	512
+const	INSTALLLOGMODE_COMMONDATA	2048
+const	INSTALLLOGMODE_PROPERTYDUMP	1024
+const	INSTALLLOGMODE_VERBOSE	4096
+const	INSTALLLOGMODE_EXTRADEBUG	8192
+const	INSTALLLOGMODE_LOGONLYONERROR	16384
+const	INSTALLLOGMODE_LOGPERFORMANCE	32768
+const	INSTALLLOGMODE_PROGRESS	1024
+const	INSTALLLOGMODE_INITIALIZE	4096
+const	INSTALLLOGMODE_TERMINATE	8192
+const	INSTALLLOGMODE_SHOWDIALOG	16384
+const	INSTALLLOGMODE_FILESINUSE	32
+const	INSTALLLOGMODE_RMFILESINUSE	33554432
+const	INSTALLLOGMODE_INSTALLSTART	67108864
+const	INSTALLLOGMODE_INSTALLEND	134217728
+const	INSTALLLOGATTRIBUTES_APPEND	1
+const	INSTALLLOGATTRIBUTES_FLUSHEACHLINE	2
+const	INSTALLFEATUREATTRIBUTE_FAVORLOCAL	1
+const	INSTALLFEATUREATTRIBUTE_FAVORSOURCE	2
+const	INSTALLFEATUREATTRIBUTE_FOLLOWPARENT	4
+const	INSTALLFEATUREATTRIBUTE_FAVORADVERTISE	8
+const	INSTALLFEATUREATTRIBUTE_DISALLOWADVERTISE	16
+const	INSTALLFEATUREATTRIBUTE_NOUNSUPPORTEDADVERTISE	32
+const	INSTALLMODE_NODETECTION_ANY	-4
+const	INSTALLMODE_NOSOURCERESOLUTION	-3
+const	INSTALLMODE_NODETECTION	-2
+const	INSTALLMODE_EXISTING	-1
+const	INSTALLMODE_DEFAULT	0
+const	MSIPATCHSTATE_INVALID	0
+const	MSIPATCHSTATE_APPLIED	1
+const	MSIPATCHSTATE_SUPERSEDED	2
+const	MSIPATCHSTATE_OBSOLETED	4
+const	MSIPATCHSTATE_REGISTERED	8
+const	MSIPATCHSTATE_ALL	15
+const	MSIINSTALLCONTEXT_FIRSTVISIBLE	0
+const	MSIINSTALLCONTEXT_NONE	0
+const	MSIINSTALLCONTEXT_USERMANAGED	1
+const	MSIINSTALLCONTEXT_USERUNMANAGED	2
+const	MSIINSTALLCONTEXT_MACHINE	4
+const	MSIINSTALLCONTEXT_ALL	7
+const	MSIINSTALLCONTEXT_ALLUSERMANAGED	8
+const	MSIPATCH_DATATYPE_PATCHFILE	0
+const	MSIPATCH_DATATYPE_XMLPATH	1
+const	MSIPATCH_DATATYPE_XMLBLOB	2
+const	SCRIPTFLAGS_CACHEINFO	1
+const	SCRIPTFLAGS_SHORTCUTS	4
+const	SCRIPTFLAGS_MACHINEASSIGN	8
+const	SCRIPTFLAGS_REGDATA_CNFGINFO	32
+const	SCRIPTFLAGS_VALIDATE_TRANSFORMS_LIST	64
+const	SCRIPTFLAGS_REGDATA_CLASSINFO	128
+const	SCRIPTFLAGS_REGDATA_EXTENSIONINFO	256
+const	SCRIPTFLAGS_REGDATA_APPINFO	384
+const	SCRIPTFLAGS_REGDATA	416
+const	ADVERTISEFLAGS_MACHINEASSIGN	0
+const	ADVERTISEFLAGS_USERASSIGN	1
+const	INSTALLTYPE_DEFAULT	0
+const	INSTALLTYPE_NETWORK_IMAGE	1
+const	INSTALLTYPE_SINGLE_INSTANCE	2
+const	MSIARCHITECTUREFLAGS_X86	1
+const	MSIARCHITECTUREFLAGS_IA64	2
+const	MSIARCHITECTUREFLAGS_AMD64	4
+const	MSIARCHITECTUREFLAGS_ARM	8
+const	MSIOPENPACKAGEFLAGS_IGNOREMACHINESTATE	1
+const	MSIADVERTISEOPTIONFLAGS_INSTANCE	1
+const	MSISOURCETYPE_UNKNOWN	0
+const	MSISOURCETYPE_NETWORK	1
+const	MSISOURCETYPE_URL	2
+const	MSISOURCETYPE_MEDIA	4
+const	MSICODE_PRODUCT	0
+const	MSICODE_PATCH	1073741824
+const	MSITRANSACTION_CHAIN_EMBEDDEDUI	1
+const	MSITRANSACTION_JOIN_EXISTING_EMBEDDEDUI	2
+const	MSITRANSACTIONSTATE_ROLLBACK	0
+const	MSITRANSACTIONSTATE_COMMIT	1

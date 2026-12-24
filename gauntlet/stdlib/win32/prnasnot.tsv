@@ -1,0 +1,8 @@
+fn	RegisterForPrintAsyncNotifications	x86=24 no=it is in winspool.drv, and a library's name ends in .dll (ADR 0169)	HRESULT __stdcall RegisterForPrintAsyncNotifications(_In_opt_ PCWSTR pszName, _In_ PrintAsyncNotificationType *pNotificationType, PrintAsyncNotifyUserFilter eUserFilter, PrintAsyncNotifyConversationStyle eConversationStyle, _In_ IPrintAsyncNotifyCallback *pCallback, _Out_ HANDLE *phNotify)
+fn	UnRegisterForPrintAsyncNotifications	x86=4 no=it is in winspool.drv, and a library's name ends in .dll (ADR 0169)	HRESULT __stdcall UnRegisterForPrintAsyncNotifications(_In_ HANDLE)
+fn	CreatePrintAsyncNotifyChannel	x86=24 no=it is in winspool.drv, and a library's name ends in .dll (ADR 0169)	HRESULT __stdcall CreatePrintAsyncNotifyChannel(_In_opt_ PCWSTR pszName, _In_ PrintAsyncNotificationType *pNotificationType, PrintAsyncNotifyUserFilter eUserFilter, PrintAsyncNotifyConversationStyle eConversationStyle, _In_opt_ IPrintAsyncNotifyCallback *pCallback, _Out_ IPrintAsyncNotifyChannel **ppIAsynchNotification)
+type	PrintAsyncNotifyUserFilter		typedef enum { kPerUser, kAllUsers, } PrintAsyncNotifyUserFilter
+type	PrintAsyncNotifyConversationStyle		typedef enum { kBiDirectional, kUniDirectional } PrintAsyncNotifyConversationStyle
+type	PrintAsyncNotificationType		typedef GUID PrintAsyncNotificationType
+type	IPrintAsyncNotifyCallback		typedef struct IPrintAsyncNotifyCallback IPrintAsyncNotifyCallback
+type	IPrintAsyncNotifyChannel		typedef struct IPrintAsyncNotifyChannel { struct IPrintAsyncNotifyChannelVtbl *lpVtbl; } IPrintAsyncNotifyChannel

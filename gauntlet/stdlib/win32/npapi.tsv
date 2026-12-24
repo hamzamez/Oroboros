@@ -1,0 +1,86 @@
+fn	NPAddConnection	x86=12 no=it is in several DLLs, davclnt.dll and ntlanman.dll	DWORD __stdcall NPAddConnection(_In_ LPNETRESOURCEW lpNetResource, _In_opt_ LPWSTR lpPassword, _In_opt_ LPWSTR lpUserName)
+fn	NPAddConnection3	x86=20 no=it is in several DLLs, davclnt.dll and ntlanman.dll	DWORD __stdcall NPAddConnection3(_In_opt_ HWND hwndOwner, _In_ LPNETRESOURCEW lpNetResource, _In_opt_ LPWSTR lpPassword, _In_opt_ LPWSTR lpUserName, _In_ DWORD dwFlags)
+fn	NPAddConnection4	dll=ntlanman x86=28	DWORD __stdcall NPAddConnection4(_In_opt_ HWND hwndOwner, _In_ LPNETRESOURCEW lpNetResource, _In_reads_bytes_opt_(cbAuthBuffer) PVOID lpAuthBuffer, _In_ DWORD cbAuthBuffer, _In_ DWORD dwFlags, _In_reads_bytes_opt_(cbUseOptions) PBYTE lpUseOptions, _In_ DWORD cbUseOptions)
+fn	NPCancelConnection	x86=8 no=it is in several DLLs, davclnt.dll and ntlanman.dll	DWORD __stdcall NPCancelConnection(_In_ LPWSTR lpName, _In_ BOOL fForce)
+fn	NPCancelConnection2	dll=ntlanman x86=12	DWORD __stdcall NPCancelConnection2(_In_ LPWSTR lpName, _In_ BOOL fForce, _In_ DWORD dwFlags)
+fn	NPGetConnection	dll=davclnt x86=12	DWORD __stdcall NPGetConnection(_In_ LPWSTR lpLocalName, _Out_writes_opt_(*lpnBufferLen) LPWSTR lpRemoteName, _Inout_ LPDWORD lpnBufferLen)
+fn	NPGetConnection3	dll=ntlanman x86=16	DWORD __stdcall NPGetConnection3(_In_ LPCWSTR lpLocalName, _In_ DWORD dwLevel, _Out_writes_bytes_(*lpBufferSize) LPVOID lpBuffer, _Inout_ LPDWORD lpBufferSize)
+fn	NPGetUniversalName	x86=16 no=it is in several DLLs, davclnt.dll and ntlanman.dll	DWORD __stdcall NPGetUniversalName(_In_ LPCWSTR lpLocalPath, _In_ DWORD dwInfoLevel, _Out_writes_bytes_(*lpBufferSize) LPVOID lpBuffer, _Inout_ LPDWORD lpBufferSize)
+fn	NPGetConnectionPerformance	dll=ntlanman x86=8	DWORD __stdcall NPGetConnectionPerformance(_In_ LPCWSTR lpRemoteName, _Out_ LPNETCONNECTINFOSTRUCT lpNetConnectInfo)
+fn	NPOpenEnum	dll=davclnt x86=20	DWORD __stdcall NPOpenEnum(_In_ DWORD dwScope, _In_ DWORD dwType, _In_ DWORD dwUsage, _In_opt_ LPNETRESOURCEW lpNetResource, _Out_ LPHANDLE lphEnum)
+fn	NPEnumResource	dll=davclnt x86=16	DWORD __stdcall NPEnumResource(_In_ HANDLE hEnum, _Inout_ LPDWORD lpcCount, _Out_writes_bytes_(*lpBufferSize) LPVOID lpBuffer, _Inout_ LPDWORD lpBufferSize)
+fn	NPCloseEnum	x86=4 no=it is in several DLLs, davclnt.dll and ntlanman.dll	DWORD __stdcall NPCloseEnum(_In_ HANDLE hEnum)
+fn	NPGetCaps	x86=4 no=it is in several DLLs, davclnt.dll and ntlanman.dll	DWORD __stdcall NPGetCaps(_In_ DWORD ndex)
+fn	NPGetUser	x86=12 no=it is in several DLLs, davclnt.dll and ntlanman.dll	DWORD __stdcall NPGetUser(_In_ LPWSTR lpName, _Out_writes_(*lpnBufferLen) LPWSTR lpUserName, _Inout_ LPDWORD lpnBufferLen)
+fn	NPGetPersistentUseOptionsForConnection	dll=ntlanman x86=20	DWORD __stdcall NPGetPersistentUseOptionsForConnection(_In_ LPWSTR lpRemotePath, _In_reads_bytes_opt_(cbReadUseOptions) LPBYTE lpReadUseOptions, _In_ DWORD cbReadUseOptions, LPBYTE lpWriteUseOptions, _Inout_ LPDWORD lpSizeWriteUseOptions)
+fn	NPGetResourceParent	x86=12 no=it is in several DLLs, davclnt.dll and ntlanman.dll	DWORD __stdcall NPGetResourceParent(_In_ LPNETRESOURCEW lpNetResource, _Out_writes_bytes_(*lpBufferSize) LPVOID lpBuffer, _Inout_ LPDWORD lpBufferSize)
+fn	NPGetResourceInformation	x86=16 no=it is in several DLLs, davclnt.dll and ntlanman.dll	DWORD __stdcall NPGetResourceInformation(_In_ LPNETRESOURCEW lpNetResource, _Out_writes_bytes_(*lpBufferSize) LPVOID lpBuffer, _Inout_ LPDWORD lpBufferSize, LPWSTR *lplpSystem)
+fn	NPFormatNetworkName	x86=20 no=it is in several DLLs, davclnt.dll and ntlanman.dll	DWORD __stdcall NPFormatNetworkName(_In_ LPWSTR lpRemoteName, _Out_writes_(*lpnLength) LPWSTR lpFormattedName, _Inout_ LPDWORD lpnLength, _In_ DWORD dwFlags, _In_ DWORD dwAveCharPerLine)
+fn	WNetSetLastErrorA	dll=mpr x86=12	void WNetSetLastErrorA(_In_ DWORD err, _In_ LPSTR lpError, _In_ LPSTR lpProviders)
+fn	WNetSetLastErrorW	dll=mpr x86=12	void WNetSetLastErrorW(_In_ DWORD err, _In_ LPWSTR lpError, _In_ LPWSTR lpProviders)
+const	WNGETCON_CONNECTED	0
+const	WNGETCON_DISCONNECTED	1
+const	WNNC_SPEC_VERSION	1
+const	WNNC_SPEC_VERSION51	327681
+const	WNNC_NET_TYPE	2
+const	WNNC_NET_NONE	0
+const	WNNC_DRIVER_VERSION	3
+const	WNNC_USER	4
+const	WNNC_USR_GETUSER	1
+const	WNNC_CONNECTION	6
+const	WNNC_CON_ADDCONNECTION	1
+const	WNNC_CON_CANCELCONNECTION	2
+const	WNNC_CON_GETCONNECTIONS	4
+const	WNNC_CON_ADDCONNECTION3	8
+const	WNNC_CON_ADDCONNECTION4	16
+const	WNNC_CON_CANCELCONNECTION2	32
+const	WNNC_CON_GETPERFORMANCE	64
+const	WNNC_CON_DEFER	128
+const	WNNC_DIALOG	8
+const	WNNC_DLG_DEVICEMODE	1
+const	WNNC_DLG_PROPERTYDIALOG	32
+const	WNNC_DLG_SEARCHDIALOG	64
+const	WNNC_DLG_FORMATNETWORKNAME	128
+const	WNNC_DLG_PERMISSIONEDITOR	256
+const	WNNC_DLG_GETRESOURCEPARENT	512
+const	WNNC_DLG_GETRESOURCEINFORMATION	2048
+const	WNNC_ADMIN	9
+const	WNNC_ADM_GETDIRECTORYTYPE	1
+const	WNNC_ADM_DIRECTORYNOTIFY	2
+const	WNNC_ENUMERATION	11
+const	WNNC_ENUM_GLOBAL	1
+const	WNNC_ENUM_LOCAL	2
+const	WNNC_ENUM_CONTEXT	4
+const	WNNC_ENUM_SHAREABLE	8
+const	WNNC_START	12
+const	WNNC_WAIT_FOR_START	1
+const	WNNC_CONNECTION_FLAGS	13
+const	WNNC_CF_DEFAULT	28
+const	WNNC_CF_MAXIMUM	392221
+const	WNTYPE_DRIVE	1
+const	WNTYPE_FILE	2
+const	WNTYPE_PRINTER	3
+const	WNTYPE_COMM	4
+const	WNPS_FILE	0
+const	WNPS_DIR	1
+const	WNPS_MULT	2
+const	WNSRCH_REFRESH_FIRST_LEVEL	1
+const	WNDT_NORMAL	0
+const	WNDT_NETWORK	1
+const	WNDN_MKDIR	1
+const	WNDN_RMDIR	2
+const	WNDN_MVDIR	3
+const	WN_NETWORK_CLASS	1
+const	WN_CREDENTIAL_CLASS	2
+const	WN_PRIMARY_AUTHENT_CLASS	4
+const	WN_SERVICE_CLASS	8
+const	WN_VALID_LOGON_ACCOUNT	1
+const	WN_NT_PASSWORD_CHANGED	2
+const	NOTIFY_PRE	1
+const	NOTIFY_POST	2
+const	WNPERMC_PERM	1
+const	WNPERMC_AUDIT	2
+const	WNPERMC_OWNER	4
+const	WNPERM_DLG_PERM	0
+const	WNPERM_DLG_AUDIT	1
+const	WNPERM_DLG_OWNER	2

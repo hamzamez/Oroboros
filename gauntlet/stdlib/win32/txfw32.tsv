@@ -1,0 +1,21 @@
+fn	TxfLogCreateFileReadContext	dll=txfw32 x86=28	BOOL __stdcall TxfLogCreateFileReadContext(_In_ LPCWSTR LogPath, _In_ CLFS_LSN BeginningLsn, _In_ CLFS_LSN EndingLsn, _In_ PTXF_ID TxfFileId, PVOID *TxfLogContext)
+fn	TxfLogCreateRangeReadContext	dll=txfw32 x86=36	BOOL __stdcall TxfLogCreateRangeReadContext(_In_ LPCWSTR LogPath, _In_ CLFS_LSN BeginningLsn, _In_ CLFS_LSN EndingLsn, _In_ PLARGE_INTEGER BeginningVirtualClock, _In_ PLARGE_INTEGER EndingVirtualClock, _In_ ULONG RecordTypeMask, PVOID *TxfLogContext)
+fn	TxfLogDestroyReadContext	dll=txfw32 x86=4	BOOL __stdcall TxfLogDestroyReadContext(_In_ PVOID TxfLogContext)
+fn	TxfLogReadRecords	dll=txfw32 x86=20	BOOL __stdcall TxfLogReadRecords(_In_ PVOID TxfLogContext, _In_ ULONG BufferLength, _Out_writes_bytes_to_(BufferLength, *BytesUsed) PVOID Buffer, _Out_ PULONG BytesUsed, _Out_ PULONG RecordCount)
+fn	TxfReadMetadataInfo	dll=txfw32 x86=20	BOOL __stdcall TxfReadMetadataInfo(_In_ HANDLE FileHandle, _Out_ PTXF_ID TxfFileId, _Out_ PCLFS_LSN LastLsn, _Out_ PULONG TransactionState, _Out_ PGUID LockingTransaction)
+fn	TxfLogRecordGetFileName	dll=txfw32 x86=20	BOOL __stdcall TxfLogRecordGetFileName(_In_reads_bytes_(RecordBufferLengthInBytes) PVOID RecordBuffer, _In_ ULONG RecordBufferLengthInBytes, _Out_writes_bytes_(*NameBufferLengthInBytes) PWSTR NameBuffer, _Inout_ PULONG NameBufferLengthInBytes, _Out_opt_ PTXF_ID TxfId)
+fn	TxfLogRecordGetGenericType	dll=txfw32 x86=16	BOOL __stdcall TxfLogRecordGetGenericType(_In_ PVOID RecordBuffer, _In_ ULONG RecordBufferLengthInBytes, _Out_ PULONG GenericType, _Out_opt_ PLARGE_INTEGER VirtualClock)
+fn	TxfSetThreadMiniVersionForCreate	dll=txfw32 x86=4	void __stdcall TxfSetThreadMiniVersionForCreate(_In_ USHORT MiniVersion)
+fn	TxfGetThreadMiniVersionForCreate	dll=txfw32 x86=4	void __stdcall TxfGetThreadMiniVersionForCreate(_Out_ PUSHORT MiniVersion)
+type	TXF_ID,PTXF_ID	pack=4	typedef struct _TXF_ID { struct { LONGLONG LowPart; LONGLONG HighPart; }; } TXF_ID, *PTXF_ID
+type	PGUID		typedef GUID *PGUID
+const	TXF_LOG_RECORD_TYPE_WRITE	1
+const	TXF_LOG_RECORD_TYPE_TRUNCATE	2
+const	TXF_LOG_RECORD_TYPE_AFFECTED_FILE	4
+const	TXF_LOG_RECORD_GENERIC_TYPE_COMMIT	1
+const	TXF_LOG_RECORD_GENERIC_TYPE_ABORT	2
+const	TXF_LOG_RECORD_GENERIC_TYPE_PREPARE	4
+const	TXF_LOG_RECORD_GENERIC_TYPE_DATA	8
+const	TXFS_MINIVERSION_COMMITTED_VIEW	0
+const	TXFS_MINIVERSION_DIRTY_VIEW	65535
+const	TXFS_MINIVERSION_DEFAULT_VIEW	65534

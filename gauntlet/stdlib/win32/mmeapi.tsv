@@ -1,0 +1,389 @@
+fn	waveOutGetNumDevs	dll=winmm x86=0	__declspec(dllimport) UINT __stdcall waveOutGetNumDevs(void)
+fn	waveOutGetDevCapsA	dll=winmm x86=12	__declspec(dllimport) MMRESULT __stdcall waveOutGetDevCapsA(_In_ UINT_PTR uDeviceID, _Out_ LPWAVEOUTCAPSA pwoc, _In_ UINT cbwoc)
+fn	waveOutGetDevCapsW	dll=winmm x86=12	__declspec(dllimport) MMRESULT __stdcall waveOutGetDevCapsW(_In_ UINT_PTR uDeviceID, _Out_ LPWAVEOUTCAPSW pwoc, _In_ UINT cbwoc)
+fn	waveOutGetVolume	dll=winmm x86=8	__declspec(dllimport) MMRESULT __stdcall waveOutGetVolume(_In_opt_ HWAVEOUT hwo, _Out_ LPDWORD pdwVolume)
+fn	waveOutSetVolume	dll=winmm x86=8	__declspec(dllimport) MMRESULT __stdcall waveOutSetVolume(_In_opt_ HWAVEOUT hwo, _In_ DWORD dwVolume)
+fn	waveOutGetErrorTextA	dll=winmm x86=12	__declspec(dllimport) MMRESULT __stdcall waveOutGetErrorTextA(_In_ MMRESULT mmrError, _Out_writes_(cchText) LPSTR pszText, _In_ UINT cchText)
+fn	waveOutGetErrorTextW	dll=winmm x86=12	__declspec(dllimport) MMRESULT __stdcall waveOutGetErrorTextW(_In_ MMRESULT mmrError, _Out_writes_(cchText) LPWSTR pszText, _In_ UINT cchText)
+fn	waveOutOpen	dll=winmm x86=24	__declspec(dllimport) MMRESULT __stdcall waveOutOpen(_Out_opt_ LPHWAVEOUT phwo, _In_ UINT uDeviceID, _In_ LPCWAVEFORMATEX pwfx, _In_opt_ DWORD_PTR dwCallback, _In_opt_ DWORD_PTR dwInstance, _In_ DWORD fdwOpen)
+fn	waveOutClose	dll=winmm x86=4	__declspec(dllimport) MMRESULT __stdcall waveOutClose(_In_ HWAVEOUT hwo)
+fn	waveOutPrepareHeader	dll=winmm x86=12	__declspec(dllimport) MMRESULT __stdcall waveOutPrepareHeader(_In_ HWAVEOUT hwo, _Inout_updates_bytes_(cbwh) LPWAVEHDR pwh, _In_ UINT cbwh)
+fn	waveOutUnprepareHeader	dll=winmm x86=12	__declspec(dllimport) MMRESULT __stdcall waveOutUnprepareHeader(_In_ HWAVEOUT hwo, _Inout_updates_bytes_(cbwh) LPWAVEHDR pwh, _In_ UINT cbwh)
+fn	waveOutWrite	dll=winmm x86=12	__declspec(dllimport) MMRESULT __stdcall waveOutWrite(_In_ HWAVEOUT hwo, _Inout_updates_bytes_(cbwh) LPWAVEHDR pwh, _In_ UINT cbwh)
+fn	waveOutPause	dll=winmm x86=4	__declspec(dllimport) MMRESULT __stdcall waveOutPause(_In_ HWAVEOUT hwo)
+fn	waveOutRestart	dll=winmm x86=4	__declspec(dllimport) MMRESULT __stdcall waveOutRestart(_In_ HWAVEOUT hwo)
+fn	waveOutReset	dll=winmm x86=4	__declspec(dllimport) MMRESULT __stdcall waveOutReset(_In_ HWAVEOUT hwo)
+fn	waveOutBreakLoop	dll=winmm x86=4	__declspec(dllimport) MMRESULT __stdcall waveOutBreakLoop(_In_ HWAVEOUT hwo)
+fn	waveOutGetPosition	dll=winmm x86=12	__declspec(dllimport) MMRESULT __stdcall waveOutGetPosition(_In_ HWAVEOUT hwo, _Inout_updates_bytes_(cbmmt) LPMMTIME pmmt, _In_ UINT cbmmt)
+fn	waveOutGetPitch	dll=winmm x86=8	__declspec(dllimport) MMRESULT __stdcall waveOutGetPitch(_In_ HWAVEOUT hwo, _Out_ LPDWORD pdwPitch)
+fn	waveOutSetPitch	dll=winmm x86=8	__declspec(dllimport) MMRESULT __stdcall waveOutSetPitch(_In_ HWAVEOUT hwo, _In_ DWORD dwPitch)
+fn	waveOutGetPlaybackRate	dll=winmm x86=8	__declspec(dllimport) MMRESULT __stdcall waveOutGetPlaybackRate(_In_ HWAVEOUT hwo, _Out_ LPDWORD pdwRate)
+fn	waveOutSetPlaybackRate	dll=winmm x86=8	__declspec(dllimport) MMRESULT __stdcall waveOutSetPlaybackRate(_In_ HWAVEOUT hwo, _In_ DWORD dwRate)
+fn	waveOutGetID	dll=winmm x86=8	__declspec(dllimport) MMRESULT __stdcall waveOutGetID(_In_ HWAVEOUT hwo, _Out_ LPUINT puDeviceID)
+fn	waveOutMessage	dll=winmm x86=16	__declspec(dllimport) MMRESULT __stdcall waveOutMessage(_In_opt_ HWAVEOUT hwo, _In_ UINT uMsg, _In_ DWORD_PTR dw1, _In_ DWORD_PTR dw2)
+fn	waveInGetNumDevs	dll=winmm x86=0	__declspec(dllimport) UINT __stdcall waveInGetNumDevs(void)
+fn	waveInGetDevCapsA	dll=winmm x86=12	__declspec(dllimport) MMRESULT __stdcall waveInGetDevCapsA(_In_ UINT_PTR uDeviceID, _Out_writes_bytes_(cbwic) LPWAVEINCAPSA pwic, _In_ UINT cbwic)
+fn	waveInGetDevCapsW	dll=winmm x86=12	__declspec(dllimport) MMRESULT __stdcall waveInGetDevCapsW(_In_ UINT_PTR uDeviceID, _Out_writes_bytes_(cbwic) LPWAVEINCAPSW pwic, _In_ UINT cbwic)
+fn	waveInGetErrorTextA	dll=winmm x86=12	__declspec(dllimport) MMRESULT __stdcall waveInGetErrorTextA(_In_ MMRESULT mmrError, _Out_writes_(cchText) LPSTR pszText, _In_ UINT cchText)
+fn	waveInGetErrorTextW	dll=winmm x86=12	__declspec(dllimport) MMRESULT __stdcall waveInGetErrorTextW(_In_ MMRESULT mmrError, _Out_writes_(cchText) LPWSTR pszText, _In_ UINT cchText)
+fn	waveInOpen	dll=winmm x86=24	__declspec(dllimport) MMRESULT __stdcall waveInOpen(_Out_opt_ LPHWAVEIN phwi, _In_ UINT uDeviceID, _In_ LPCWAVEFORMATEX pwfx, _In_opt_ DWORD_PTR dwCallback, _In_opt_ DWORD_PTR dwInstance, _In_ DWORD fdwOpen)
+fn	waveInClose	dll=winmm x86=4	__declspec(dllimport) MMRESULT __stdcall waveInClose(_In_ HWAVEIN hwi)
+fn	waveInPrepareHeader	dll=winmm x86=12	__declspec(dllimport) MMRESULT __stdcall waveInPrepareHeader(_In_ HWAVEIN hwi, _Inout_updates_bytes_(cbwh) LPWAVEHDR pwh, _In_ UINT cbwh)
+fn	waveInUnprepareHeader	dll=winmm x86=12	__declspec(dllimport) MMRESULT __stdcall waveInUnprepareHeader(_In_ HWAVEIN hwi, _Inout_updates_bytes_(cbwh) LPWAVEHDR pwh, _In_ UINT cbwh)
+fn	waveInAddBuffer	dll=winmm x86=12	__declspec(dllimport) MMRESULT __stdcall waveInAddBuffer(_In_ HWAVEIN hwi, _Inout_updates_bytes_(cbwh) LPWAVEHDR pwh, _In_ UINT cbwh)
+fn	waveInStart	dll=winmm x86=4	__declspec(dllimport) MMRESULT __stdcall waveInStart(_In_ HWAVEIN hwi)
+fn	waveInStop	dll=winmm x86=4	__declspec(dllimport) MMRESULT __stdcall waveInStop(_In_ HWAVEIN hwi)
+fn	waveInReset	dll=winmm x86=4	__declspec(dllimport) MMRESULT __stdcall waveInReset(_In_ HWAVEIN hwi)
+fn	waveInGetPosition	dll=winmm x86=12	__declspec(dllimport) MMRESULT __stdcall waveInGetPosition(_In_ HWAVEIN hwi, _Inout_updates_bytes_(cbmmt) LPMMTIME pmmt, _In_ UINT cbmmt)
+fn	waveInGetID	dll=winmm x86=8	__declspec(dllimport) MMRESULT __stdcall waveInGetID(_In_ HWAVEIN hwi, _In_ LPUINT puDeviceID)
+fn	waveInMessage	dll=winmm x86=16	__declspec(dllimport) MMRESULT __stdcall waveInMessage(_In_opt_ HWAVEIN hwi, _In_ UINT uMsg, _In_opt_ DWORD_PTR dw1, _In_opt_ DWORD_PTR dw2)
+fn	midiOutGetNumDevs	dll=winmm x86=0	__declspec(dllimport) UINT __stdcall midiOutGetNumDevs(void)
+fn	midiStreamOpen	dll=winmm x86=24	__declspec(dllimport) MMRESULT __stdcall midiStreamOpen(_Out_ LPHMIDISTRM phms, _Inout_updates_(cMidi) LPUINT puDeviceID, _In_ DWORD cMidi, _In_opt_ DWORD_PTR dwCallback, _In_opt_ DWORD_PTR dwInstance, _In_ DWORD fdwOpen)
+fn	midiStreamClose	dll=winmm x86=4	__declspec(dllimport) MMRESULT __stdcall midiStreamClose(_In_ HMIDISTRM hms)
+fn	midiStreamProperty	dll=winmm x86=12	__declspec(dllimport) MMRESULT __stdcall midiStreamProperty(_In_ HMIDISTRM hms, _Inout_updates_bytes_(sizeof(DWORD) + sizeof(DWORD)) LPBYTE lppropdata, _In_ DWORD dwProperty)
+fn	midiStreamPosition	dll=winmm x86=12	__declspec(dllimport) MMRESULT __stdcall midiStreamPosition(_In_ HMIDISTRM hms, _Out_writes_bytes_(cbmmt) LPMMTIME lpmmt, _In_ UINT cbmmt)
+fn	midiStreamOut	dll=winmm x86=12	__declspec(dllimport) MMRESULT __stdcall midiStreamOut(_In_ HMIDISTRM hms, _Out_writes_bytes_(cbmh) LPMIDIHDR pmh, _In_ UINT cbmh)
+fn	midiStreamPause	dll=winmm x86=4	__declspec(dllimport) MMRESULT __stdcall midiStreamPause(_In_ HMIDISTRM hms)
+fn	midiStreamRestart	dll=winmm x86=4	__declspec(dllimport) MMRESULT __stdcall midiStreamRestart(_In_ HMIDISTRM hms)
+fn	midiStreamStop	dll=winmm x86=4	__declspec(dllimport) MMRESULT __stdcall midiStreamStop(_In_ HMIDISTRM hms)
+fn	midiConnect	dll=winmm x86=12	__declspec(dllimport) MMRESULT __stdcall midiConnect(_In_ HMIDI hmi, _In_ HMIDIOUT hmo, _In_opt_ LPVOID pReserved)
+fn	midiDisconnect	dll=winmm x86=12	__declspec(dllimport) MMRESULT __stdcall midiDisconnect(_In_ HMIDI hmi, _In_ HMIDIOUT hmo, _In_opt_ LPVOID pReserved)
+fn	midiOutGetDevCapsA	dll=winmm x86=12	__declspec(dllimport) MMRESULT __stdcall midiOutGetDevCapsA(_In_ UINT_PTR uDeviceID, _Out_writes_bytes_(cbmoc) LPMIDIOUTCAPSA pmoc, _In_ UINT cbmoc)
+fn	midiOutGetDevCapsW	dll=winmm x86=12	__declspec(dllimport) MMRESULT __stdcall midiOutGetDevCapsW(_In_ UINT_PTR uDeviceID, _Out_writes_bytes_(cbmoc) LPMIDIOUTCAPSW pmoc, _In_ UINT cbmoc)
+fn	midiOutGetVolume	dll=winmm x86=8	__declspec(dllimport) MMRESULT __stdcall midiOutGetVolume(_In_opt_ HMIDIOUT hmo, _Out_ LPDWORD pdwVolume)
+fn	midiOutSetVolume	dll=winmm x86=8	__declspec(dllimport) MMRESULT __stdcall midiOutSetVolume(_In_opt_ HMIDIOUT hmo, _In_ DWORD dwVolume)
+fn	midiOutGetErrorTextA	dll=winmm x86=12	__declspec(dllimport) MMRESULT __stdcall midiOutGetErrorTextA(_In_ MMRESULT mmrError, _Out_writes_(cchText) LPSTR pszText, _In_ UINT cchText)
+fn	midiOutGetErrorTextW	dll=winmm x86=12	__declspec(dllimport) MMRESULT __stdcall midiOutGetErrorTextW(_In_ MMRESULT mmrError, _Out_writes_(cchText) LPWSTR pszText, _In_ UINT cchText)
+fn	midiOutOpen	dll=winmm x86=20	__declspec(dllimport) MMRESULT __stdcall midiOutOpen(_Out_ LPHMIDIOUT phmo, _In_ UINT uDeviceID, _In_opt_ DWORD_PTR dwCallback, _In_opt_ DWORD_PTR dwInstance, _In_ DWORD fdwOpen)
+fn	midiOutClose	dll=winmm x86=4	__declspec(dllimport) MMRESULT __stdcall midiOutClose(_In_ HMIDIOUT hmo)
+fn	midiOutPrepareHeader	dll=winmm x86=12	__declspec(dllimport) MMRESULT __stdcall midiOutPrepareHeader(_In_ HMIDIOUT hmo, _Inout_updates_bytes_(cbmh) LPMIDIHDR pmh, _In_ UINT cbmh)
+fn	midiOutUnprepareHeader	dll=winmm x86=12	__declspec(dllimport) MMRESULT __stdcall midiOutUnprepareHeader(_In_ HMIDIOUT hmo, _Inout_updates_bytes_(cbmh) LPMIDIHDR pmh, _In_ UINT cbmh)
+fn	midiOutShortMsg	dll=winmm x86=8	__declspec(dllimport) MMRESULT __stdcall midiOutShortMsg(_In_ HMIDIOUT hmo, _In_ DWORD dwMsg)
+fn	midiOutLongMsg	dll=winmm x86=12	__declspec(dllimport) MMRESULT __stdcall midiOutLongMsg(_In_ HMIDIOUT hmo, _In_reads_bytes_(cbmh) LPMIDIHDR pmh, _In_ UINT cbmh)
+fn	midiOutReset	dll=winmm x86=4	__declspec(dllimport) MMRESULT __stdcall midiOutReset(_In_ HMIDIOUT hmo)
+fn	midiOutCachePatches	dll=winmm x86=16	__declspec(dllimport) MMRESULT __stdcall midiOutCachePatches(_In_ HMIDIOUT hmo, _In_ UINT uBank, _In_reads_(128) LPWORD pwpa, _In_ UINT fuCache)
+fn	midiOutCacheDrumPatches	dll=winmm x86=16	__declspec(dllimport) MMRESULT __stdcall midiOutCacheDrumPatches(_In_ HMIDIOUT hmo, _In_ UINT uPatch, _In_reads_(128) LPWORD pwkya, _In_ UINT fuCache)
+fn	midiOutGetID	dll=winmm x86=8	__declspec(dllimport) MMRESULT __stdcall midiOutGetID(_In_ HMIDIOUT hmo, _Out_ LPUINT puDeviceID)
+fn	midiOutMessage	dll=winmm x86=16	__declspec(dllimport) MMRESULT __stdcall midiOutMessage(_In_opt_ HMIDIOUT hmo, _In_ UINT uMsg, _In_opt_ DWORD_PTR dw1, _In_opt_ DWORD_PTR dw2)
+fn	midiInGetNumDevs	dll=winmm x86=0	__declspec(dllimport) UINT __stdcall midiInGetNumDevs(void)
+fn	midiInGetDevCapsA	dll=winmm x86=12	__declspec(dllimport) MMRESULT __stdcall midiInGetDevCapsA(_In_ UINT_PTR uDeviceID, _Out_writes_bytes_(cbmic) LPMIDIINCAPSA pmic, _In_ UINT cbmic)
+fn	midiInGetDevCapsW	dll=winmm x86=12	__declspec(dllimport) MMRESULT __stdcall midiInGetDevCapsW(_In_ UINT_PTR uDeviceID, _Out_writes_bytes_(cbmic) LPMIDIINCAPSW pmic, _In_ UINT cbmic)
+fn	midiInGetErrorTextA	dll=winmm x86=12	__declspec(dllimport) MMRESULT __stdcall midiInGetErrorTextA(_In_ MMRESULT mmrError, _Out_writes_(cchText) LPSTR pszText, _In_ UINT cchText)
+fn	midiInGetErrorTextW	dll=winmm x86=12	__declspec(dllimport) MMRESULT __stdcall midiInGetErrorTextW(_In_ MMRESULT mmrError, _Out_writes_(cchText) LPWSTR pszText, _In_ UINT cchText)
+fn	midiInOpen	dll=winmm x86=20	__declspec(dllimport) MMRESULT __stdcall midiInOpen(_Out_ LPHMIDIIN phmi, _In_ UINT uDeviceID, _In_opt_ DWORD_PTR dwCallback, _In_opt_ DWORD_PTR dwInstance, _In_ DWORD fdwOpen)
+fn	midiInClose	dll=winmm x86=4	__declspec(dllimport) MMRESULT __stdcall midiInClose(_In_ HMIDIIN hmi)
+fn	midiInPrepareHeader	dll=winmm x86=12	__declspec(dllimport) MMRESULT __stdcall midiInPrepareHeader(_In_ HMIDIIN hmi, _Inout_updates_bytes_(cbmh) LPMIDIHDR pmh, _In_ UINT cbmh)
+fn	midiInUnprepareHeader	dll=winmm x86=12	__declspec(dllimport) MMRESULT __stdcall midiInUnprepareHeader(_In_ HMIDIIN hmi, _Inout_updates_bytes_(cbmh) LPMIDIHDR pmh, _In_ UINT cbmh)
+fn	midiInAddBuffer	dll=winmm x86=12	__declspec(dllimport) MMRESULT __stdcall midiInAddBuffer(_In_ HMIDIIN hmi, _Out_writes_bytes_(cbmh) LPMIDIHDR pmh, _In_ UINT cbmh)
+fn	midiInStart	dll=winmm x86=4	__declspec(dllimport) MMRESULT __stdcall midiInStart(_In_ HMIDIIN hmi)
+fn	midiInStop	dll=winmm x86=4	__declspec(dllimport) MMRESULT __stdcall midiInStop(_In_ HMIDIIN hmi)
+fn	midiInReset	dll=winmm x86=4	__declspec(dllimport) MMRESULT __stdcall midiInReset(_In_ HMIDIIN hmi)
+fn	midiInGetID	dll=winmm x86=8	__declspec(dllimport) MMRESULT __stdcall midiInGetID(_In_ HMIDIIN hmi, _Out_ LPUINT puDeviceID)
+fn	midiInMessage	dll=winmm x86=16	__declspec(dllimport) MMRESULT __stdcall midiInMessage(_In_opt_ HMIDIIN hmi, _In_ UINT uMsg, _In_opt_ DWORD_PTR dw1, _In_opt_ DWORD_PTR dw2)
+fn	auxGetNumDevs	dll=winmm x86=0	__declspec(dllimport) UINT __stdcall auxGetNumDevs(void)
+fn	auxGetDevCapsA	dll=winmm x86=12	__declspec(dllimport) MMRESULT __stdcall auxGetDevCapsA(_In_ UINT_PTR uDeviceID, _Out_writes_bytes_(cbac) LPAUXCAPSA pac, _In_ UINT cbac)
+fn	auxGetDevCapsW	dll=winmm x86=12	__declspec(dllimport) MMRESULT __stdcall auxGetDevCapsW(_In_ UINT_PTR uDeviceID, _Out_writes_bytes_(cbac) LPAUXCAPSW pac, _In_ UINT cbac)
+fn	auxSetVolume	dll=winmm x86=8	__declspec(dllimport) MMRESULT __stdcall auxSetVolume(_In_ UINT uDeviceID, _In_ DWORD dwVolume)
+fn	auxGetVolume	dll=winmm x86=8	__declspec(dllimport) MMRESULT __stdcall auxGetVolume(_In_ UINT uDeviceID, _Out_ LPDWORD pdwVolume)
+fn	auxOutMessage	dll=winmm x86=16	__declspec(dllimport) MMRESULT __stdcall auxOutMessage(_In_ UINT uDeviceID, _In_ UINT uMsg, _In_opt_ DWORD_PTR dw1, _In_opt_ DWORD_PTR dw2)
+fn	mixerGetNumDevs	dll=winmm x86=0	__declspec(dllimport) UINT __stdcall mixerGetNumDevs(void)
+fn	mixerGetDevCapsA	dll=winmm x86=12	__declspec(dllimport) MMRESULT __stdcall mixerGetDevCapsA(_In_ UINT_PTR uMxId, _Out_writes_bytes_(cbmxcaps) LPMIXERCAPSA pmxcaps, _In_ UINT cbmxcaps)
+fn	mixerGetDevCapsW	dll=winmm x86=12	__declspec(dllimport) MMRESULT __stdcall mixerGetDevCapsW(_In_ UINT_PTR uMxId, _Out_writes_bytes_(cbmxcaps) LPMIXERCAPSW pmxcaps, _In_ UINT cbmxcaps)
+fn	mixerOpen	dll=winmm x86=20	__declspec(dllimport) MMRESULT __stdcall mixerOpen(_Out_opt_ LPHMIXER phmx, _In_ UINT uMxId, _In_opt_ DWORD_PTR dwCallback, _In_opt_ DWORD_PTR dwInstance, _In_ DWORD fdwOpen)
+fn	mixerClose	dll=winmm x86=4	__declspec(dllimport) MMRESULT __stdcall mixerClose(_In_ HMIXER hmx)
+fn	mixerMessage	dll=winmm x86=16	__declspec(dllimport) DWORD __stdcall mixerMessage(_In_opt_ HMIXER hmx, _In_ UINT uMsg, _In_opt_ DWORD_PTR dwParam1, _In_opt_ DWORD_PTR dwParam2)
+fn	mixerGetLineInfoA	dll=winmm x86=12	__declspec(dllimport) MMRESULT __stdcall mixerGetLineInfoA(_In_opt_ HMIXEROBJ hmxobj, _Inout_ LPMIXERLINEA pmxl, _In_ DWORD fdwInfo)
+fn	mixerGetLineInfoW	dll=winmm x86=12	__declspec(dllimport) MMRESULT __stdcall mixerGetLineInfoW(_In_opt_ HMIXEROBJ hmxobj, _Inout_ LPMIXERLINEW pmxl, _In_ DWORD fdwInfo)
+fn	mixerGetID	dll=winmm x86=12	__declspec(dllimport) MMRESULT __stdcall mixerGetID(_In_opt_ HMIXEROBJ hmxobj, _Out_ UINT *puMxId, _In_ DWORD fdwId)
+fn	mixerGetLineControlsA	dll=winmm x86=12	__declspec(dllimport) MMRESULT __stdcall mixerGetLineControlsA(_In_opt_ HMIXEROBJ hmxobj, _Inout_ LPMIXERLINECONTROLSA pmxlc, _In_ DWORD fdwControls)
+fn	mixerGetLineControlsW	dll=winmm x86=12	__declspec(dllimport) MMRESULT __stdcall mixerGetLineControlsW(_In_opt_ HMIXEROBJ hmxobj, _Inout_ LPMIXERLINECONTROLSW pmxlc, _In_ DWORD fdwControls)
+fn	mixerGetControlDetailsA	dll=winmm x86=12	__declspec(dllimport) MMRESULT __stdcall mixerGetControlDetailsA(_In_opt_ HMIXEROBJ hmxobj, _Inout_ LPMIXERCONTROLDETAILS pmxcd, _In_ DWORD fdwDetails)
+fn	mixerGetControlDetailsW	dll=winmm x86=12	__declspec(dllimport) MMRESULT __stdcall mixerGetControlDetailsW(_In_opt_ HMIXEROBJ hmxobj, _Inout_ LPMIXERCONTROLDETAILS pmxcd, _In_ DWORD fdwDetails)
+fn	mixerSetControlDetails	dll=winmm x86=12	__declspec(dllimport) MMRESULT __stdcall mixerSetControlDetails(_In_opt_ HMIXEROBJ hmxobj, _In_ LPMIXERCONTROLDETAILS pmxcd, _In_ DWORD fdwDetails)
+type	struct HWAVEIN__	pack=1	struct HWAVEIN__ { int unused; }
+type	HWAVEIN		typedef struct HWAVEIN__ *HWAVEIN
+type	struct HWAVEOUT__	pack=1	struct HWAVEOUT__ { int unused; }
+type	HWAVEOUT		typedef struct HWAVEOUT__ *HWAVEOUT
+type	LPHWAVEIN		typedef HWAVEIN *LPHWAVEIN
+type	LPHWAVEOUT		typedef HWAVEOUT *LPHWAVEOUT
+type	WAVEHDR,PWAVEHDR,NPWAVEHDR,LPWAVEHDR	pack=1	typedef struct wavehdr_tag { LPSTR lpData; DWORD dwBufferLength; DWORD dwBytesRecorded; DWORD_PTR dwUser; DWORD dwFlags; DWORD dwLoops; struct wavehdr_tag *lpNext; DWORD_PTR reserved; } WAVEHDR, *PWAVEHDR, *NPWAVEHDR, *LPWAVEHDR
+type	WAVEOUTCAPSA,PWAVEOUTCAPSA,NPWAVEOUTCAPSA,LPWAVEOUTCAPSA	pack=1	typedef struct tagWAVEOUTCAPSA { WORD wMid; WORD wPid; MMVERSION vDriverVersion; CHAR szPname[32]; DWORD dwFormats; WORD wChannels; WORD wReserved1; DWORD dwSupport; } WAVEOUTCAPSA, *PWAVEOUTCAPSA, *NPWAVEOUTCAPSA, *LPWAVEOUTCAPSA
+type	WAVEOUTCAPSW,PWAVEOUTCAPSW,NPWAVEOUTCAPSW,LPWAVEOUTCAPSW	pack=1	typedef struct tagWAVEOUTCAPSW { WORD wMid; WORD wPid; MMVERSION vDriverVersion; WCHAR szPname[32]; DWORD dwFormats; WORD wChannels; WORD wReserved1; DWORD dwSupport; } WAVEOUTCAPSW, *PWAVEOUTCAPSW, *NPWAVEOUTCAPSW, *LPWAVEOUTCAPSW
+type	WAVEINCAPSA,PWAVEINCAPSA,NPWAVEINCAPSA,LPWAVEINCAPSA	pack=1	typedef struct tagWAVEINCAPSA { WORD wMid; WORD wPid; MMVERSION vDriverVersion; CHAR szPname[32]; DWORD dwFormats; WORD wChannels; WORD wReserved1; } WAVEINCAPSA, *PWAVEINCAPSA, *NPWAVEINCAPSA, *LPWAVEINCAPSA
+type	WAVEINCAPSW,PWAVEINCAPSW,NPWAVEINCAPSW,LPWAVEINCAPSW	pack=1	typedef struct tagWAVEINCAPSW { WORD wMid; WORD wPid; MMVERSION vDriverVersion; WCHAR szPname[32]; DWORD dwFormats; WORD wChannels; WORD wReserved1; } WAVEINCAPSW, *PWAVEINCAPSW, *NPWAVEINCAPSW, *LPWAVEINCAPSW
+type	WAVEFORMATEX,PWAVEFORMATEX,NPWAVEFORMATEX,LPWAVEFORMATEX	pack=1	typedef struct tWAVEFORMATEX { WORD wFormatTag; WORD nChannels; DWORD nSamplesPerSec; DWORD nAvgBytesPerSec; WORD nBlockAlign; WORD wBitsPerSample; WORD cbSize; } WAVEFORMATEX, *PWAVEFORMATEX, *NPWAVEFORMATEX, *LPWAVEFORMATEX
+type	LPCWAVEFORMATEX		typedef const WAVEFORMATEX *LPCWAVEFORMATEX
+type	struct HMIDI__	pack=1	struct HMIDI__ { int unused; }
+type	HMIDI		typedef struct HMIDI__ *HMIDI
+type	struct HMIDIIN__	pack=1	struct HMIDIIN__ { int unused; }
+type	HMIDIIN		typedef struct HMIDIIN__ *HMIDIIN
+type	struct HMIDIOUT__	pack=1	struct HMIDIOUT__ { int unused; }
+type	HMIDIOUT		typedef struct HMIDIOUT__ *HMIDIOUT
+type	struct HMIDISTRM__	pack=1	struct HMIDISTRM__ { int unused; }
+type	HMIDISTRM		typedef struct HMIDISTRM__ *HMIDISTRM
+type	LPHMIDIIN		typedef HMIDIIN *LPHMIDIIN
+type	LPHMIDIOUT		typedef HMIDIOUT *LPHMIDIOUT
+type	LPHMIDISTRM		typedef HMIDISTRM *LPHMIDISTRM
+type	MIDIOUTCAPSA,PMIDIOUTCAPSA,NPMIDIOUTCAPSA,LPMIDIOUTCAPSA	pack=1	typedef struct tagMIDIOUTCAPSA { WORD wMid; WORD wPid; MMVERSION vDriverVersion; CHAR szPname[32]; WORD wTechnology; WORD wVoices; WORD wNotes; WORD wChannelMask; DWORD dwSupport; } MIDIOUTCAPSA, *PMIDIOUTCAPSA, *NPMIDIOUTCAPSA, *LPMIDIOUTCAPSA
+type	MIDIOUTCAPSW,PMIDIOUTCAPSW,NPMIDIOUTCAPSW,LPMIDIOUTCAPSW	pack=1	typedef struct tagMIDIOUTCAPSW { WORD wMid; WORD wPid; MMVERSION vDriverVersion; WCHAR szPname[32]; WORD wTechnology; WORD wVoices; WORD wNotes; WORD wChannelMask; DWORD dwSupport; } MIDIOUTCAPSW, *PMIDIOUTCAPSW, *NPMIDIOUTCAPSW, *LPMIDIOUTCAPSW
+type	MIDIINCAPSA,PMIDIINCAPSA,NPMIDIINCAPSA,LPMIDIINCAPSA	pack=1	typedef struct tagMIDIINCAPSA { WORD wMid; WORD wPid; MMVERSION vDriverVersion; CHAR szPname[32]; DWORD dwSupport; } MIDIINCAPSA, *PMIDIINCAPSA, *NPMIDIINCAPSA, *LPMIDIINCAPSA
+type	MIDIINCAPSW,PMIDIINCAPSW,NPMIDIINCAPSW,LPMIDIINCAPSW	pack=1	typedef struct tagMIDIINCAPSW { WORD wMid; WORD wPid; MMVERSION vDriverVersion; WCHAR szPname[32]; DWORD dwSupport; } MIDIINCAPSW, *PMIDIINCAPSW, *NPMIDIINCAPSW, *LPMIDIINCAPSW
+type	MIDIHDR,PMIDIHDR,NPMIDIHDR,LPMIDIHDR	pack=1	typedef struct midihdr_tag { LPSTR lpData; DWORD dwBufferLength; DWORD dwBytesRecorded; DWORD_PTR dwUser; DWORD dwFlags; struct midihdr_tag *lpNext; DWORD_PTR reserved; DWORD dwOffset; DWORD_PTR dwReserved[8]; } MIDIHDR, *PMIDIHDR, *NPMIDIHDR, *LPMIDIHDR
+type	AUXCAPSA,PAUXCAPSA,NPAUXCAPSA,LPAUXCAPSA	pack=1	typedef struct tagAUXCAPSA { WORD wMid; WORD wPid; MMVERSION vDriverVersion; CHAR szPname[32]; WORD wTechnology; WORD wReserved1; DWORD dwSupport; } AUXCAPSA, *PAUXCAPSA, *NPAUXCAPSA, *LPAUXCAPSA
+type	AUXCAPSW,PAUXCAPSW,NPAUXCAPSW,LPAUXCAPSW	pack=1	typedef struct tagAUXCAPSW { WORD wMid; WORD wPid; MMVERSION vDriverVersion; WCHAR szPname[32]; WORD wTechnology; WORD wReserved1; DWORD dwSupport; } AUXCAPSW, *PAUXCAPSW, *NPAUXCAPSW, *LPAUXCAPSW
+type	struct HMIXEROBJ__	pack=1	struct HMIXEROBJ__ { int unused; }
+type	HMIXEROBJ		typedef struct HMIXEROBJ__ *HMIXEROBJ
+type	struct HMIXER__	pack=1	struct HMIXER__ { int unused; }
+type	HMIXER		typedef struct HMIXER__ *HMIXER
+type	LPHMIXER		typedef HMIXER *LPHMIXER
+type	MIXERCAPSA,PMIXERCAPSA,LPMIXERCAPSA	pack=1	typedef struct tagMIXERCAPSA { WORD wMid; WORD wPid; MMVERSION vDriverVersion; CHAR szPname[32]; DWORD fdwSupport; DWORD cDestinations; } MIXERCAPSA, *PMIXERCAPSA, *LPMIXERCAPSA
+type	MIXERCAPSW,PMIXERCAPSW,LPMIXERCAPSW	pack=1	typedef struct tagMIXERCAPSW { WORD wMid; WORD wPid; MMVERSION vDriverVersion; WCHAR szPname[32]; DWORD fdwSupport; DWORD cDestinations; } MIXERCAPSW, *PMIXERCAPSW, *LPMIXERCAPSW
+type	MIXERLINEA,PMIXERLINEA,LPMIXERLINEA	pack=1	typedef struct tagMIXERLINEA { DWORD cbStruct; DWORD dwDestination; DWORD dwSource; DWORD dwLineID; DWORD fdwLine; DWORD_PTR dwUser; DWORD dwComponentType; DWORD cChannels; DWORD cConnections; DWORD cControls; CHAR szShortName[16]; CHAR szName[64]; struct { DWORD dwType; DWORD dwDeviceID; WORD wMid; WORD wPid; MMVERSION vDriverVersion; CHAR szPname[32]; } Target; } MIXERLINEA, *PMIXERLINEA, *LPMIXERLINEA
+type	MIXERLINEW,PMIXERLINEW,LPMIXERLINEW	pack=1	typedef struct tagMIXERLINEW { DWORD cbStruct; DWORD dwDestination; DWORD dwSource; DWORD dwLineID; DWORD fdwLine; DWORD_PTR dwUser; DWORD dwComponentType; DWORD cChannels; DWORD cConnections; DWORD cControls; WCHAR szShortName[16]; WCHAR szName[64]; struct { DWORD dwType; DWORD dwDeviceID; WORD wMid; WORD wPid; MMVERSION vDriverVersion; WCHAR szPname[32]; } Target; } MIXERLINEW, *PMIXERLINEW, *LPMIXERLINEW
+type	MIXERCONTROLA,PMIXERCONTROLA,LPMIXERCONTROLA	pack=1	typedef struct tagMIXERCONTROLA { DWORD cbStruct; DWORD dwControlID; DWORD dwControlType; DWORD fdwControl; DWORD cMultipleItems; CHAR szShortName[16]; CHAR szName[64]; union { struct { LONG lMinimum; LONG lMaximum; }; struct { DWORD dwMinimum; DWORD dwMaximum; }; DWORD dwReserved[6]; } Bounds; union { DWORD cSteps; DWORD cbCustomData; DWORD dwReserved[6]; } Metrics; } MIXERCONTROLA, *PMIXERCONTROLA, *LPMIXERCONTROLA
+type	MIXERCONTROLW,PMIXERCONTROLW,LPMIXERCONTROLW	pack=1	typedef struct tagMIXERCONTROLW { DWORD cbStruct; DWORD dwControlID; DWORD dwControlType; DWORD fdwControl; DWORD cMultipleItems; WCHAR szShortName[16]; WCHAR szName[64]; union { struct { LONG lMinimum; LONG lMaximum; }; struct { DWORD dwMinimum; DWORD dwMaximum; }; DWORD dwReserved[6]; } Bounds; union { DWORD cSteps; DWORD cbCustomData; DWORD dwReserved[6]; } Metrics; } MIXERCONTROLW, *PMIXERCONTROLW, *LPMIXERCONTROLW
+type	MIXERLINECONTROLSA,PMIXERLINECONTROLSA,LPMIXERLINECONTROLSA	pack=1	typedef struct tagMIXERLINECONTROLSA { DWORD cbStruct; DWORD dwLineID; union { DWORD dwControlID; DWORD dwControlType; }; DWORD cControls; DWORD cbmxctrl; LPMIXERCONTROLA pamxctrl; } MIXERLINECONTROLSA, *PMIXERLINECONTROLSA, *LPMIXERLINECONTROLSA
+type	MIXERLINECONTROLSW,PMIXERLINECONTROLSW,LPMIXERLINECONTROLSW	pack=1	typedef struct tagMIXERLINECONTROLSW { DWORD cbStruct; DWORD dwLineID; union { DWORD dwControlID; DWORD dwControlType; }; DWORD cControls; DWORD cbmxctrl; LPMIXERCONTROLW pamxctrl; } MIXERLINECONTROLSW, *PMIXERLINECONTROLSW, *LPMIXERLINECONTROLSW
+type	MIXERCONTROLDETAILS,PMIXERCONTROLDETAILS,LPMIXERCONTROLDETAILS	pack=1	typedef struct tMIXERCONTROLDETAILS { DWORD cbStruct; DWORD dwControlID; DWORD cChannels; union { HWND hwndOwner; DWORD cMultipleItems; }; DWORD cbDetails; LPVOID paDetails; } MIXERCONTROLDETAILS, *PMIXERCONTROLDETAILS, *LPMIXERCONTROLDETAILS
+const	WAVERR_BADFORMAT	32
+const	WAVERR_STILLPLAYING	33
+const	WAVERR_UNPREPARED	34
+const	WAVERR_SYNC	35
+const	WAVERR_LASTERROR	35
+const	WOM_OPEN	955
+const	WOM_CLOSE	956
+const	WOM_DONE	957
+const	WIM_OPEN	958
+const	WIM_CLOSE	959
+const	WIM_DATA	960
+const	WAVE_MAPPER	4294967295
+const	WAVE_FORMAT_QUERY	1
+const	WAVE_ALLOWSYNC	2
+const	WAVE_MAPPED	4
+const	WAVE_FORMAT_DIRECT	8
+const	WAVE_FORMAT_DIRECT_QUERY	9
+const	WAVE_MAPPED_DEFAULT_COMMUNICATION_DEVICE	16
+const	WHDR_DONE	1
+const	WHDR_PREPARED	2
+const	WHDR_BEGINLOOP	4
+const	WHDR_ENDLOOP	8
+const	WHDR_INQUEUE	16
+const	WAVECAPS_PITCH	1
+const	WAVECAPS_PLAYBACKRATE	2
+const	WAVECAPS_VOLUME	4
+const	WAVECAPS_LRVOLUME	8
+const	WAVECAPS_SYNC	16
+const	WAVECAPS_SAMPLEACCURATE	32
+const	WAVE_INVALIDFORMAT	0
+const	WAVE_FORMAT_1M08	1
+const	WAVE_FORMAT_1S08	2
+const	WAVE_FORMAT_1M16	4
+const	WAVE_FORMAT_1S16	8
+const	WAVE_FORMAT_2M08	16
+const	WAVE_FORMAT_2S08	32
+const	WAVE_FORMAT_2M16	64
+const	WAVE_FORMAT_2S16	128
+const	WAVE_FORMAT_4M08	256
+const	WAVE_FORMAT_4S08	512
+const	WAVE_FORMAT_4M16	1024
+const	WAVE_FORMAT_4S16	2048
+const	WAVE_FORMAT_44M08	256
+const	WAVE_FORMAT_44S08	512
+const	WAVE_FORMAT_44M16	1024
+const	WAVE_FORMAT_44S16	2048
+const	WAVE_FORMAT_48M08	4096
+const	WAVE_FORMAT_48S08	8192
+const	WAVE_FORMAT_48M16	16384
+const	WAVE_FORMAT_48S16	32768
+const	WAVE_FORMAT_96M08	65536
+const	WAVE_FORMAT_96S08	131072
+const	WAVE_FORMAT_96M16	262144
+const	WAVE_FORMAT_96S16	524288
+const	WAVE_FORMAT_PCM	1
+const	MIDIERR_UNPREPARED	64
+const	MIDIERR_STILLPLAYING	65
+const	MIDIERR_NOMAP	66
+const	MIDIERR_NOTREADY	67
+const	MIDIERR_NODEVICE	68
+const	MIDIERR_INVALIDSETUP	69
+const	MIDIERR_BADOPENMODE	70
+const	MIDIERR_DONT_CONTINUE	71
+const	MIDIERR_LASTERROR	71
+const	MIDIPATCHSIZE	128
+const	MIM_OPEN	961
+const	MIM_CLOSE	962
+const	MIM_DATA	963
+const	MIM_LONGDATA	964
+const	MIM_ERROR	965
+const	MIM_LONGERROR	966
+const	MOM_OPEN	967
+const	MOM_CLOSE	968
+const	MOM_DONE	969
+const	MIM_MOREDATA	972
+const	MOM_POSITIONCB	970
+const	MIDIMAPPER	4294967295
+const	MIDI_MAPPER	4294967295
+const	MIDI_IO_STATUS	32
+const	MIDI_CACHE_ALL	1
+const	MIDI_CACHE_BESTFIT	2
+const	MIDI_CACHE_QUERY	3
+const	MIDI_UNCACHE	4
+const	MOD_MIDIPORT	1
+const	MOD_SYNTH	2
+const	MOD_SQSYNTH	3
+const	MOD_FMSYNTH	4
+const	MOD_MAPPER	5
+const	MOD_WAVETABLE	6
+const	MOD_SWSYNTH	7
+const	MIDICAPS_VOLUME	1
+const	MIDICAPS_LRVOLUME	2
+const	MIDICAPS_CACHE	4
+const	MIDICAPS_STREAM	8
+const	MHDR_DONE	1
+const	MHDR_PREPARED	2
+const	MHDR_INQUEUE	4
+const	MHDR_ISSTRM	8
+const	MEVT_F_SHORT	0
+const	MEVT_F_LONG	2147483648
+const	MEVT_F_CALLBACK	1073741824
+const	MEVT_SHORTMSG	0
+const	MEVT_TEMPO	1
+const	MEVT_NOP	2
+const	MEVT_LONGMSG	128
+const	MEVT_COMMENT	130
+const	MEVT_VERSION	132
+const	MIDISTRM_ERROR	-2
+const	MIDIPROP_SET	2147483648
+const	MIDIPROP_GET	1073741824
+const	MIDIPROP_TIMEDIV	1
+const	MIDIPROP_TEMPO	2
+const	AUX_MAPPER	4294967295
+const	AUXCAPS_CDAUDIO	1
+const	AUXCAPS_AUXIN	2
+const	AUXCAPS_VOLUME	1
+const	AUXCAPS_LRVOLUME	2
+const	MIXER_SHORT_NAME_CHARS	16
+const	MIXER_LONG_NAME_CHARS	64
+const	MIXERR_INVALLINE	1024
+const	MIXERR_INVALCONTROL	1025
+const	MIXERR_INVALVALUE	1026
+const	MIXERR_LASTERROR	1026
+const	MIXER_OBJECTF_HANDLE	2147483648
+const	MIXER_OBJECTF_MIXER	0
+const	MIXER_OBJECTF_HMIXER	2147483648
+const	MIXER_OBJECTF_WAVEOUT	268435456
+const	MIXER_OBJECTF_HWAVEOUT	2415919104
+const	MIXER_OBJECTF_WAVEIN	536870912
+const	MIXER_OBJECTF_HWAVEIN	2684354560
+const	MIXER_OBJECTF_MIDIOUT	805306368
+const	MIXER_OBJECTF_HMIDIOUT	2952790016
+const	MIXER_OBJECTF_MIDIIN	1073741824
+const	MIXER_OBJECTF_HMIDIIN	3221225472
+const	MIXER_OBJECTF_AUX	1342177280
+const	MIXERLINE_LINEF_ACTIVE	1
+const	MIXERLINE_LINEF_DISCONNECTED	32768
+const	MIXERLINE_LINEF_SOURCE	2147483648
+const	MIXERLINE_COMPONENTTYPE_DST_FIRST	0
+const	MIXERLINE_COMPONENTTYPE_DST_UNDEFINED	0
+const	MIXERLINE_COMPONENTTYPE_DST_DIGITAL	1
+const	MIXERLINE_COMPONENTTYPE_DST_LINE	2
+const	MIXERLINE_COMPONENTTYPE_DST_MONITOR	3
+const	MIXERLINE_COMPONENTTYPE_DST_SPEAKERS	4
+const	MIXERLINE_COMPONENTTYPE_DST_HEADPHONES	5
+const	MIXERLINE_COMPONENTTYPE_DST_TELEPHONE	6
+const	MIXERLINE_COMPONENTTYPE_DST_WAVEIN	7
+const	MIXERLINE_COMPONENTTYPE_DST_VOICEIN	8
+const	MIXERLINE_COMPONENTTYPE_DST_LAST	8
+const	MIXERLINE_COMPONENTTYPE_SRC_FIRST	4096
+const	MIXERLINE_COMPONENTTYPE_SRC_UNDEFINED	4096
+const	MIXERLINE_COMPONENTTYPE_SRC_DIGITAL	4097
+const	MIXERLINE_COMPONENTTYPE_SRC_LINE	4098
+const	MIXERLINE_COMPONENTTYPE_SRC_MICROPHONE	4099
+const	MIXERLINE_COMPONENTTYPE_SRC_SYNTHESIZER	4100
+const	MIXERLINE_COMPONENTTYPE_SRC_COMPACTDISC	4101
+const	MIXERLINE_COMPONENTTYPE_SRC_TELEPHONE	4102
+const	MIXERLINE_COMPONENTTYPE_SRC_PCSPEAKER	4103
+const	MIXERLINE_COMPONENTTYPE_SRC_WAVEOUT	4104
+const	MIXERLINE_COMPONENTTYPE_SRC_AUXILIARY	4105
+const	MIXERLINE_COMPONENTTYPE_SRC_ANALOG	4106
+const	MIXERLINE_COMPONENTTYPE_SRC_LAST	4106
+const	MIXERLINE_TARGETTYPE_UNDEFINED	0
+const	MIXERLINE_TARGETTYPE_WAVEOUT	1
+const	MIXERLINE_TARGETTYPE_WAVEIN	2
+const	MIXERLINE_TARGETTYPE_MIDIOUT	3
+const	MIXERLINE_TARGETTYPE_MIDIIN	4
+const	MIXERLINE_TARGETTYPE_AUX	5
+const	MIXER_GETLINEINFOF_DESTINATION	0
+const	MIXER_GETLINEINFOF_SOURCE	1
+const	MIXER_GETLINEINFOF_LINEID	2
+const	MIXER_GETLINEINFOF_COMPONENTTYPE	3
+const	MIXER_GETLINEINFOF_TARGETTYPE	4
+const	MIXER_GETLINEINFOF_QUERYMASK	15
+const	MIXERCONTROL_CONTROLF_UNIFORM	1
+const	MIXERCONTROL_CONTROLF_MULTIPLE	2
+const	MIXERCONTROL_CONTROLF_DISABLED	2147483648
+const	MIXERCONTROL_CT_CLASS_MASK	4026531840
+const	MIXERCONTROL_CT_CLASS_CUSTOM	0
+const	MIXERCONTROL_CT_CLASS_METER	268435456
+const	MIXERCONTROL_CT_CLASS_SWITCH	536870912
+const	MIXERCONTROL_CT_CLASS_NUMBER	805306368
+const	MIXERCONTROL_CT_CLASS_SLIDER	1073741824
+const	MIXERCONTROL_CT_CLASS_FADER	1342177280
+const	MIXERCONTROL_CT_CLASS_TIME	1610612736
+const	MIXERCONTROL_CT_CLASS_LIST	1879048192
+const	MIXERCONTROL_CT_SUBCLASS_MASK	251658240
+const	MIXERCONTROL_CT_SC_SWITCH_BOOLEAN	0
+const	MIXERCONTROL_CT_SC_SWITCH_BUTTON	16777216
+const	MIXERCONTROL_CT_SC_METER_POLLED	0
+const	MIXERCONTROL_CT_SC_TIME_MICROSECS	0
+const	MIXERCONTROL_CT_SC_TIME_MILLISECS	16777216
+const	MIXERCONTROL_CT_SC_LIST_SINGLE	0
+const	MIXERCONTROL_CT_SC_LIST_MULTIPLE	16777216
+const	MIXERCONTROL_CT_UNITS_MASK	16711680
+const	MIXERCONTROL_CT_UNITS_CUSTOM	0
+const	MIXERCONTROL_CT_UNITS_BOOLEAN	65536
+const	MIXERCONTROL_CT_UNITS_SIGNED	131072
+const	MIXERCONTROL_CT_UNITS_UNSIGNED	196608
+const	MIXERCONTROL_CT_UNITS_DECIBELS	262144
+const	MIXERCONTROL_CT_UNITS_PERCENT	327680
+const	MIXERCONTROL_CONTROLTYPE_CUSTOM	0
+const	MIXERCONTROL_CONTROLTYPE_BOOLEANMETER	268500992
+const	MIXERCONTROL_CONTROLTYPE_SIGNEDMETER	268566528
+const	MIXERCONTROL_CONTROLTYPE_PEAKMETER	268566529
+const	MIXERCONTROL_CONTROLTYPE_UNSIGNEDMETER	268632064
+const	MIXERCONTROL_CONTROLTYPE_BOOLEAN	536936448
+const	MIXERCONTROL_CONTROLTYPE_ONOFF	536936449
+const	MIXERCONTROL_CONTROLTYPE_MUTE	536936450
+const	MIXERCONTROL_CONTROLTYPE_MONO	536936451
+const	MIXERCONTROL_CONTROLTYPE_LOUDNESS	536936452
+const	MIXERCONTROL_CONTROLTYPE_STEREOENH	536936453
+const	MIXERCONTROL_CONTROLTYPE_BASS_BOOST	536945271
+const	MIXERCONTROL_CONTROLTYPE_BUTTON	553713664
+const	MIXERCONTROL_CONTROLTYPE_DECIBELS	805568512
+const	MIXERCONTROL_CONTROLTYPE_SIGNED	805437440
+const	MIXERCONTROL_CONTROLTYPE_UNSIGNED	805502976
+const	MIXERCONTROL_CONTROLTYPE_PERCENT	805634048
+const	MIXERCONTROL_CONTROLTYPE_SLIDER	1073872896
+const	MIXERCONTROL_CONTROLTYPE_PAN	1073872897
+const	MIXERCONTROL_CONTROLTYPE_QSOUNDPAN	1073872898
+const	MIXERCONTROL_CONTROLTYPE_FADER	1342373888
+const	MIXERCONTROL_CONTROLTYPE_VOLUME	1342373889
+const	MIXERCONTROL_CONTROLTYPE_BASS	1342373890
+const	MIXERCONTROL_CONTROLTYPE_TREBLE	1342373891
+const	MIXERCONTROL_CONTROLTYPE_EQUALIZER	1342373892
+const	MIXERCONTROL_CONTROLTYPE_SINGLESELECT	1879113728
+const	MIXERCONTROL_CONTROLTYPE_MUX	1879113729
+const	MIXERCONTROL_CONTROLTYPE_MULTIPLESELECT	1895890944
+const	MIXERCONTROL_CONTROLTYPE_MIXER	1895890945
+const	MIXERCONTROL_CONTROLTYPE_MICROTIME	1610809344
+const	MIXERCONTROL_CONTROLTYPE_MILLITIME	1627586560
+const	MIXER_GETLINECONTROLSF_ALL	0
+const	MIXER_GETLINECONTROLSF_ONEBYID	1
+const	MIXER_GETLINECONTROLSF_ONEBYTYPE	2
+const	MIXER_GETLINECONTROLSF_QUERYMASK	15
+const	MIXER_GETCONTROLDETAILSF_VALUE	0
+const	MIXER_GETCONTROLDETAILSF_LISTTEXT	1
+const	MIXER_GETCONTROLDETAILSF_QUERYMASK	15
+const	MIXER_SETCONTROLDETAILSF_VALUE	0
+const	MIXER_SETCONTROLDETAILSF_CUSTOM	1
+const	MIXER_SETCONTROLDETAILSF_QUERYMASK	15

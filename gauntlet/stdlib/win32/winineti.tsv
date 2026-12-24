@@ -1,0 +1,516 @@
+fn	InternetAlgIdToStringA	dll=wininet x86=16	extern __declspec(dllimport) _Success_(return != 0) BOOL __stdcall InternetAlgIdToStringA(_In_ ALG_ID ai, _Out_writes_(*lpdwstrLength) LPSTR lpstr, _Inout_ LPDWORD lpdwstrLength, _Reserved_ DWORD dwReserved)
+fn	InternetAlgIdToStringW	dll=wininet x86=16	extern __declspec(dllimport) _Success_(return != 0) BOOL __stdcall InternetAlgIdToStringW(_In_ ALG_ID ai, _Out_writes_(*lpdwstrLength) LPWSTR lpstr, _Inout_ LPDWORD lpdwstrLength, _Reserved_ DWORD dwReserved)
+fn	InternetSecurityProtocolToStringA	dll=wininet x86=16	extern __declspec(dllimport) _Success_(return != 0) BOOL __stdcall InternetSecurityProtocolToStringA(_In_ DWORD dwProtocol, _Out_writes_to_opt_(*lpdwstrLength, *lpdwstrLength) LPSTR lpstr, _Inout_ LPDWORD lpdwstrLength, _Reserved_ DWORD dwReserved)
+fn	InternetSecurityProtocolToStringW	dll=wininet x86=16	extern __declspec(dllimport) _Success_(return != 0) BOOL __stdcall InternetSecurityProtocolToStringW(_In_ DWORD dwProtocol, _Out_writes_to_opt_(*lpdwstrLength, *lpdwstrLength) LPWSTR lpstr, _Inout_ LPDWORD lpdwstrLength, _Reserved_ DWORD dwReserved)
+fn	InternetGetSecurityInfoByURLA	dll=wininet x86=12	extern __declspec(dllimport) _Success_(return != 0) BOOL __stdcall InternetGetSecurityInfoByURLA(_In_ LPSTR lpszURL, _Out_ PCCERT_CHAIN_CONTEXT *ppCertChain, _Out_ DWORD *pdwSecureFlags)
+fn	InternetGetSecurityInfoByURLW	dll=wininet x86=12	extern __declspec(dllimport) _Success_(return != 0) BOOL __stdcall InternetGetSecurityInfoByURLW(_In_ LPCWSTR lpszURL, _Out_ PCCERT_CHAIN_CONTEXT *ppCertChain, _Out_ DWORD *pdwSecureFlags)
+fn	InternetGetSecurityInfoByURL	dll=wininet x86=12	extern __declspec(dllimport) _Success_(return != 0) BOOL __stdcall InternetGetSecurityInfoByURL(_In_ LPSTR lpszURL, _Out_ PCCERT_CHAIN_CONTEXT *ppCertChain, _Out_ DWORD *pdwSecureFlags)
+fn	ShowSecurityInfo	dll=wininet x86=8	extern __declspec(dllimport) DWORD __stdcall ShowSecurityInfo(_In_ HWND hWndParent, _In_ LPINTERNET_SECURITY_INFO pSecurityInfo)
+fn	ShowX509EncodedCertificate	dll=wininet x86=12	extern __declspec(dllimport) DWORD __stdcall ShowX509EncodedCertificate(_In_ HWND hWndParent, _In_reads_bytes_(cbCert) LPBYTE lpCert, _In_ DWORD cbCert)
+fn	ShowClientAuthCerts	dll=wininet x86=4	extern __declspec(dllimport) DWORD __stdcall ShowClientAuthCerts(_In_ HWND hWndParent)
+fn	ParseX509EncodedCertificateForListBoxEntry	dll=wininet x86=16	extern __declspec(dllimport) DWORD __stdcall ParseX509EncodedCertificateForListBoxEntry(_In_reads_bytes_(cbCert) LPBYTE lpCert, _In_ DWORD cbCert, _Out_writes_opt_(*lpdwListBoxEntry) LPSTR lpszListBoxEntry, _Inout_ LPDWORD lpdwListBoxEntry)
+fn	InternetShowSecurityInfoByURLA	dll=wininet x86=8	extern __declspec(dllimport) _Success_(return != 0) BOOL __stdcall InternetShowSecurityInfoByURLA(_In_ LPSTR lpszURL, _In_ HWND hwndParent)
+fn	InternetShowSecurityInfoByURLW	dll=wininet x86=8	extern __declspec(dllimport) _Success_(return != 0) BOOL __stdcall InternetShowSecurityInfoByURLW(_In_ LPCWSTR lpszURL, _In_ HWND hwndParent)
+fn	InternetShowSecurityInfoByURL	dll=wininet x86=8	extern __declspec(dllimport) _Success_(return != 0) BOOL __stdcall InternetShowSecurityInfoByURL(_In_ LPSTR lpszURL, _In_ HWND hwndParent)
+fn	InternetFortezzaCommand	dll=wininet x86=12	extern __declspec(dllimport) _Success_(return != 0) BOOL __stdcall InternetFortezzaCommand(_In_ DWORD dwCommand, _In_ HWND hwnd, _Reserved_ DWORD_PTR dwReserved)
+fn	InternetQueryFortezzaStatus	dll=wininet x86=8	extern __declspec(dllimport) _Success_(return != 0) BOOL __stdcall InternetQueryFortezzaStatus(_Out_ DWORD *pdwStatus, _Reserved_ DWORD_PTR dwReserved)
+fn	InternetWriteFileExA	dll=wininet x86=16	extern __declspec(dllimport) _Success_(return != 0) BOOL __stdcall InternetWriteFileExA(_In_ HINTERNET hFile, _In_ LPINTERNET_BUFFERSA lpBuffersIn, _In_ DWORD dwFlags, _In_opt_ DWORD_PTR dwContext)
+fn	InternetWriteFileExW	dll=wininet x86=16	extern __declspec(dllimport) _Success_(return != 0) BOOL __stdcall InternetWriteFileExW(_In_ HINTERNET hFile, _In_ LPINTERNET_BUFFERSW lpBuffersIn, _In_ DWORD dwFlags, _In_opt_ DWORD_PTR dwContext)
+fn	FindP3PPolicySymbol	x86=4 no=its DLL exports it by a number alone	extern __declspec(dllimport) int __stdcall FindP3PPolicySymbol(_In_ const char *pszSymbol)
+fn	HttpGetServerCredentials	dll=wininet x86=12	extern __declspec(dllimport) DWORD __stdcall HttpGetServerCredentials(_In_ PWSTR pwszUrl, PWSTR *ppwszUserName, PWSTR *ppwszPassword)
+fn	HttpPushEnable	dll=wininet x86=12	extern __declspec(dllimport) DWORD __stdcall HttpPushEnable(_In_ HINTERNET hRequest, _In_ HTTP_PUSH_TRANSPORT_SETTING *pTransportSetting, _Out_ HTTP_PUSH_WAIT_HANDLE *phWait)
+fn	HttpPushWait	dll=wininet x86=12	extern __declspec(dllimport) DWORD __stdcall HttpPushWait(_In_ HTTP_PUSH_WAIT_HANDLE hWait, _In_ HTTP_PUSH_WAIT_TYPE eType, _Out_opt_ HTTP_PUSH_NOTIFICATION_STATUS *pNotificationStatus)
+fn	HttpPushClose	dll=wininet x86=4	extern __declspec(dllimport) void __stdcall HttpPushClose(_In_ HTTP_PUSH_WAIT_HANDLE hWait)
+fn	HttpCheckDavComplianceA	x86=20 no=its DLL exports it by a number alone	extern __declspec(dllimport) _Success_(return != 0) BOOL __stdcall HttpCheckDavComplianceA(_In_ LPCSTR lpszUrl, _In_ LPCSTR lpszComplianceToken, _Inout_ LPBOOL lpfFound, _In_ HWND hWnd, _In_ LPVOID lpvReserved)
+fn	HttpCheckDavComplianceW	x86=20 no=its DLL exports it by a number alone	extern __declspec(dllimport) _Success_(return != 0) BOOL __stdcall HttpCheckDavComplianceW(_In_ LPCWSTR lpszUrl, _In_ LPCWSTR lpszComplianceToken, _Inout_ LPBOOL lpfFound, _In_ HWND hWnd, _In_ LPVOID lpvReserved)
+fn	IsUrlCacheEntryExpiredA	dll=wininet x86=12	extern __declspec(dllimport) _Success_(return != 0) BOOL __stdcall IsUrlCacheEntryExpiredA(_In_ LPCSTR lpszUrlName, _In_ DWORD dwFlags, _Inout_ FILETIME *pftLastModified)
+fn	IsUrlCacheEntryExpiredW	dll=wininet x86=12	extern __declspec(dllimport) _Success_(return != 0) BOOL __stdcall IsUrlCacheEntryExpiredW(_In_ LPCWSTR lpszUrlName, _In_ DWORD dwFlags, _Inout_ FILETIME *pftLastModified)
+fn	CreateUrlCacheEntryExW	dll=wininet x86=24	extern __declspec(dllimport) _Success_(return != 0) BOOL __stdcall CreateUrlCacheEntryExW(_In_ LPCWSTR lpszUrlName, _In_ DWORD dwExpectedFileSize, _In_opt_ LPCWSTR lpszFileExtension, _Inout_updates_(260) LPWSTR lpszFileName, _In_ DWORD dwReserved, _In_ BOOL fPreserveIncomingFileName)
+fn	GetUrlCacheEntryBinaryBlob	dll=wininet x86=28	extern __declspec(dllimport) DWORD __stdcall GetUrlCacheEntryBinaryBlob(_In_ PCWSTR pwszUrlName, _Out_ DWORD *dwType, _Out_ FILETIME *pftExpireTime, _Out_ FILETIME *pftAccessTime, _Out_ FILETIME *pftModifiedTime, BYTE **ppbBlob, _Out_ DWORD *pcbBlob)
+fn	CommitUrlCacheEntryBinaryBlob	dll=wininet x86=32	extern __declspec(dllimport) DWORD __stdcall CommitUrlCacheEntryBinaryBlob(_In_ PCWSTR pwszUrlName, _In_ DWORD dwType, _In_ FILETIME ftExpireTime, _In_ FILETIME ftModifiedTime, _In_reads_opt_(cbBlob) const BYTE *pbBlob, _In_ DWORD cbBlob)
+fn	CreateUrlCacheContainerA	dll=wininet x86=32	extern __declspec(dllimport) _Success_(return != 0) BOOL __stdcall CreateUrlCacheContainerA(_In_ LPCSTR Name, _In_ LPCSTR lpCachePrefix, _In_opt_ LPCSTR lpszCachePath, _In_ DWORD KBCacheLimit, _In_ DWORD dwContainerType, _In_ DWORD dwOptions, _Reserved_ LPVOID pvBuffer, _Reserved_ LPDWORD cbBuffer)
+fn	CreateUrlCacheContainerW	dll=wininet x86=32	extern __declspec(dllimport) _Success_(return != 0) BOOL __stdcall CreateUrlCacheContainerW(_In_ LPCWSTR Name, _In_ LPCWSTR lpCachePrefix, _In_opt_ LPCWSTR lpszCachePath, _In_ DWORD KBCacheLimit, _In_ DWORD dwContainerType, _In_ DWORD dwOptions, _Reserved_ LPVOID pvBuffer, _Reserved_ LPDWORD cbBuffer)
+fn	DeleteUrlCacheContainerA	dll=wininet x86=8	extern __declspec(dllimport) _Success_(return != 0) BOOL __stdcall DeleteUrlCacheContainerA(_In_ LPCSTR Name, _In_ DWORD dwOptions)
+fn	DeleteUrlCacheContainerW	dll=wininet x86=8	extern __declspec(dllimport) _Success_(return != 0) BOOL __stdcall DeleteUrlCacheContainerW(_In_ LPCWSTR Name, _In_ DWORD dwOptions)
+fn	FindFirstUrlCacheContainerA	dll=wininet x86=16	extern __declspec(dllimport) HANDLE __stdcall FindFirstUrlCacheContainerA(_Inout_ LPDWORD pdwModified, _Out_writes_bytes_(*lpcbContainerInfo) LPINTERNET_CACHE_CONTAINER_INFOA lpContainerInfo, _Inout_ LPDWORD lpcbContainerInfo, _In_ DWORD dwOptions)
+fn	FindFirstUrlCacheContainerW	dll=wininet x86=16	extern __declspec(dllimport) HANDLE __stdcall FindFirstUrlCacheContainerW(_Inout_ LPDWORD pdwModified, _Out_writes_bytes_(*lpcbContainerInfo) LPINTERNET_CACHE_CONTAINER_INFOW lpContainerInfo, _Inout_ LPDWORD lpcbContainerInfo, _In_ DWORD dwOptions)
+fn	FindNextUrlCacheContainerA	dll=wininet x86=12	extern __declspec(dllimport) _Success_(return != 0) BOOL __stdcall FindNextUrlCacheContainerA(_In_ HANDLE hEnumHandle, _Out_writes_bytes_(*lpcbContainerInfo) LPINTERNET_CACHE_CONTAINER_INFOA lpContainerInfo, _Inout_ LPDWORD lpcbContainerInfo)
+fn	FindNextUrlCacheContainerW	dll=wininet x86=12	extern __declspec(dllimport) _Success_(return != 0) BOOL __stdcall FindNextUrlCacheContainerW(_In_ HANDLE hEnumHandle, _Out_writes_bytes_(*lpcbContainerInfo) LPINTERNET_CACHE_CONTAINER_INFOW lpContainerInfo, _Inout_ LPDWORD lpcbContainerInfo)
+fn	FreeUrlCacheSpaceA	dll=wininet x86=12	extern __declspec(dllimport) _Success_(return != 0) BOOL __stdcall FreeUrlCacheSpaceA(_In_opt_ LPCSTR lpszCachePath, _In_ DWORD dwSize, _In_ DWORD dwFilter)
+fn	FreeUrlCacheSpaceW	dll=wininet x86=12	extern __declspec(dllimport) _Success_(return != 0) BOOL __stdcall FreeUrlCacheSpaceW(_In_opt_ LPCWSTR lpszCachePath, _In_ DWORD dwSize, _In_ DWORD dwFilter)
+fn	UrlCacheFreeGlobalSpace	dll=wininet x86=12	DWORD UrlCacheFreeGlobalSpace(_In_ ULONGLONG ullTargetSize, _In_ DWORD dwFilter)
+fn	UrlCacheGetGlobalCacheSize	dll=wininet x86=12	DWORD UrlCacheGetGlobalCacheSize(_In_ DWORD dwFilter, _Out_ PULONGLONG pullSize, _Out_ PULONGLONG pullLimit)
+fn	GetUrlCacheConfigInfoA	dll=wininet x86=12	extern __declspec(dllimport) _Success_(return != 0) BOOL __stdcall GetUrlCacheConfigInfoA(_Inout_ LPINTERNET_CACHE_CONFIG_INFOA lpCacheConfigInfo, _Reserved_ LPDWORD lpcbCacheConfigInfo, _In_ DWORD dwFieldControl)
+fn	GetUrlCacheConfigInfoW	dll=wininet x86=12	extern __declspec(dllimport) _Success_(return != 0) BOOL __stdcall GetUrlCacheConfigInfoW(_Inout_ LPINTERNET_CACHE_CONFIG_INFOW lpCacheConfigInfo, _Reserved_ LPDWORD lpcbCacheConfigInfo, _In_ DWORD dwFieldControl)
+fn	SetUrlCacheConfigInfoA	dll=wininet x86=8	extern __declspec(dllimport) _Success_(return != 0) BOOL __stdcall SetUrlCacheConfigInfoA(_In_ LPINTERNET_CACHE_CONFIG_INFOA lpCacheConfigInfo, _In_ DWORD dwFieldControl)
+fn	SetUrlCacheConfigInfoW	dll=wininet x86=8	extern __declspec(dllimport) _Success_(return != 0) BOOL __stdcall SetUrlCacheConfigInfoW(_In_ LPINTERNET_CACHE_CONFIG_INFOW lpCacheConfigInfo, _In_ DWORD dwFieldControl)
+fn	RunOnceUrlCache	dll=wininet x86=16	extern __declspec(dllimport) DWORD __stdcall RunOnceUrlCache(_In_ HWND hwnd, _In_ HINSTANCE hinst, _In_ LPSTR lpszCmd, _In_ int nCmdShow)
+fn	DeleteIE3Cache	dll=wininet x86=16	extern __declspec(dllimport) DWORD __stdcall DeleteIE3Cache(_In_ HWND hwnd, _In_ HINSTANCE hinst, _In_ LPSTR lpszCmd, _In_ int nCmdShow)
+fn	UpdateUrlCacheContentPath	dll=wininet x86=4	extern __declspec(dllimport) _Success_(return != 0) BOOL __stdcall UpdateUrlCacheContentPath(_In_ LPCSTR szNewPath)
+fn	RegisterUrlCacheNotification	dll=wininet x86=24	extern __declspec(dllimport) _Success_(return != 0) BOOL __stdcall RegisterUrlCacheNotification(_In_opt_ HWND hWnd, _In_ UINT uMsg, _In_ GROUPID gid, _In_ DWORD dwOpsFilter, _In_ DWORD dwReserved)
+fn	GetUrlCacheHeaderData	dll=wininet x86=8	extern __declspec(dllimport) _Success_(return != 0) BOOL __stdcall GetUrlCacheHeaderData(_In_ DWORD nIdx, _Out_ LPDWORD lpdwData)
+fn	SetUrlCacheHeaderData	dll=wininet x86=8	extern __declspec(dllimport) _Success_(return != 0) BOOL __stdcall SetUrlCacheHeaderData(_In_ DWORD nIdx, _In_ DWORD dwData)
+fn	IncrementUrlCacheHeaderData	dll=wininet x86=8	extern __declspec(dllimport) _Success_(return != 0) BOOL __stdcall IncrementUrlCacheHeaderData(_In_ DWORD nIdx, _Out_ LPDWORD lpdwData)
+fn	LoadUrlCacheContent	dll=wininet x86=0	extern __declspec(dllimport) _Success_(return != 0) BOOL __stdcall LoadUrlCacheContent()
+fn	HttpGetTunnelSocket	dll=wininet x86=16	extern __declspec(dllimport) DWORD __stdcall HttpGetTunnelSocket(_In_ HINTERNET hRequest, _Out_ SOCKET *pSocket, PBYTE *ppbData, _Out_ PDWORD pdwDataLength)
+fn	AppCacheLookup	dll=wininet x86=12	extern __declspec(dllimport) DWORD __stdcall AppCacheLookup(_In_ PCWSTR pwszUrl, _In_ DWORD dwFlags, _Out_ APP_CACHE_HANDLE *phAppCache)
+fn	AppCacheCheckManifest	dll=wininet x86=32	extern __declspec(dllimport) DWORD __stdcall AppCacheCheckManifest(_In_opt_ PCWSTR pwszMasterUrl, _In_ PCWSTR pwszManifestUrl, _In_reads_bytes_(dwManifestDataSize) const BYTE *pbManifestData, _In_ DWORD dwManifestDataSize, _In_reads_bytes_(dwManifestResponseHeadersSize) const BYTE *pbManifestResponseHeaders, _In_ DWORD dwManifestResponseHeadersSize, _Out_ APP_CACHE_STATE *peState, _Out_ APP_CACHE_HANDLE *phNewAppCache)
+fn	AppCacheGetDownloadList	dll=wininet x86=8	extern __declspec(dllimport) DWORD __stdcall AppCacheGetDownloadList(_In_ APP_CACHE_HANDLE hAppCache, _Out_ APP_CACHE_DOWNLOAD_LIST *pDownloadList)
+fn	AppCacheFreeDownloadList	dll=wininet x86=4	extern __declspec(dllimport) void __stdcall AppCacheFreeDownloadList(_Inout_ APP_CACHE_DOWNLOAD_LIST *pDownloadList)
+fn	AppCacheFinalize	dll=wininet x86=16	extern __declspec(dllimport) DWORD __stdcall AppCacheFinalize(_In_ APP_CACHE_HANDLE hAppCache, _In_reads_bytes_(dwManifestDataSize) const BYTE *pbManifestData, _In_ DWORD dwManifestDataSize, _Out_ APP_CACHE_FINALIZE_STATE *peState)
+fn	AppCacheGetFallbackUrl	dll=wininet x86=12	extern __declspec(dllimport) DWORD __stdcall AppCacheGetFallbackUrl(_In_ APP_CACHE_HANDLE hAppCache, _In_ PCWSTR pwszUrl, PWSTR *ppwszFallbackUrl)
+fn	AppCacheGetManifestUrl	dll=wininet x86=8	extern __declspec(dllimport) DWORD __stdcall AppCacheGetManifestUrl(_In_ APP_CACHE_HANDLE hAppCache, PWSTR *ppwszManifestUrl)
+fn	AppCacheDuplicateHandle	dll=wininet x86=8	extern __declspec(dllimport) DWORD __stdcall AppCacheDuplicateHandle(_In_ APP_CACHE_HANDLE hAppCache, APP_CACHE_HANDLE *phDuplicatedAppCache)
+fn	AppCacheCloseHandle	dll=wininet x86=4	extern __declspec(dllimport) void __stdcall AppCacheCloseHandle(_In_ APP_CACHE_HANDLE hAppCache)
+fn	AppCacheFreeGroupList	dll=wininet x86=4	extern __declspec(dllimport) void __stdcall AppCacheFreeGroupList(_Inout_ APP_CACHE_GROUP_LIST *pAppCacheGroupList)
+fn	AppCacheGetGroupList	dll=wininet x86=4	extern __declspec(dllimport) DWORD __stdcall AppCacheGetGroupList(_Out_ APP_CACHE_GROUP_LIST *pAppCacheGroupList)
+fn	AppCacheGetInfo	dll=wininet x86=8	extern __declspec(dllimport) DWORD __stdcall AppCacheGetInfo(_In_ APP_CACHE_HANDLE hAppCache, _Out_ APP_CACHE_GROUP_INFO *pAppCacheInfo)
+fn	AppCacheDeleteGroup	dll=wininet x86=4	extern __declspec(dllimport) DWORD __stdcall AppCacheDeleteGroup(_In_ PCWSTR pwszManifestUrl)
+fn	AppCacheFreeSpace	dll=wininet x86=8	extern __declspec(dllimport) DWORD __stdcall AppCacheFreeSpace(_In_ FILETIME ftCutOff)
+fn	AppCacheGetIEGroupList	dll=wininet x86=4	extern __declspec(dllimport) DWORD __stdcall AppCacheGetIEGroupList(_Out_ APP_CACHE_GROUP_LIST *pAppCacheGroupList)
+fn	AppCacheDeleteIEGroup	dll=wininet x86=4	extern __declspec(dllimport) DWORD __stdcall AppCacheDeleteIEGroup(_In_ PCWSTR pwszManifestUrl)
+fn	AppCacheFreeIESpace	dll=wininet x86=8	extern __declspec(dllimport) DWORD __stdcall AppCacheFreeIESpace(_In_ FILETIME ftCutOff)
+fn	AppCacheCreateAndCommitFile	dll=wininet x86=20	extern __declspec(dllimport) DWORD __stdcall AppCacheCreateAndCommitFile(_In_ APP_CACHE_HANDLE hAppCache, _In_ PCWSTR pwszSourceFilePath, _In_ PCWSTR pwszUrl, _In_reads_bytes_(dwResponseHeadersSize) const BYTE *pbResponseHeaders, _In_ DWORD dwResponseHeadersSize)
+fn	HttpOpenDependencyHandle	dll=wininet x86=12	extern __declspec(dllimport) DWORD __stdcall HttpOpenDependencyHandle(_In_ HINTERNET hRequestHandle, _In_ BOOL fBackground, HTTP_DEPENDENCY_HANDLE *phDependencyHandle)
+fn	HttpCloseDependencyHandle	dll=wininet x86=4	extern __declspec(dllimport) void __stdcall HttpCloseDependencyHandle(_In_ HTTP_DEPENDENCY_HANDLE hDependencyHandle)
+fn	HttpDuplicateDependencyHandle	dll=wininet x86=8	extern __declspec(dllimport) DWORD __stdcall HttpDuplicateDependencyHandle(_In_ HTTP_DEPENDENCY_HANDLE hDependencyHandle, HTTP_DEPENDENCY_HANDLE *phDuplicatedDependencyHandle)
+fn	HttpIndicatePageLoadComplete	dll=wininet x86=4	extern __declspec(dllimport) DWORD __stdcall HttpIndicatePageLoadComplete(_In_ HTTP_DEPENDENCY_HANDLE hDependencyHandle)
+fn	UrlCacheFreeEntryInfo	dll=wininet x86=4	extern __declspec(dllimport) void __stdcall UrlCacheFreeEntryInfo(_Inout_ PURLCACHE_ENTRY_INFO pCacheEntryInfo)
+fn	UrlCacheGetEntryInfo	dll=wininet x86=12	extern __declspec(dllimport) DWORD __stdcall UrlCacheGetEntryInfo(_In_opt_ APP_CACHE_HANDLE hAppCache, _In_ PCWSTR pcwszUrl, _Out_opt_ PURLCACHE_ENTRY_INFO pCacheEntryInfo)
+fn	UrlCacheCloseEntryHandle	dll=wininet x86=4	extern __declspec(dllimport) void __stdcall UrlCacheCloseEntryHandle(_In_ URLCACHE_HANDLE hEntryFile)
+fn	UrlCacheRetrieveEntryFile	dll=wininet x86=16	extern __declspec(dllimport) DWORD __stdcall UrlCacheRetrieveEntryFile(_In_opt_ APP_CACHE_HANDLE hAppCache, _In_ PCWSTR pcwszUrl, _Out_ PURLCACHE_ENTRY_INFO pCacheEntryInfo, _Out_ URLCACHE_HANDLE *phEntryFile)
+fn	UrlCacheReadEntryStream	dll=wininet x86=24	extern __declspec(dllimport) DWORD __stdcall UrlCacheReadEntryStream(_In_ URLCACHE_HANDLE hUrlCacheStream, _In_ ULONGLONG ullLocation, _Inout_ PVOID pBuffer, _In_ DWORD dwBufferLen, _Out_ PDWORD pdwBufferLen)
+fn	UrlCacheRetrieveEntryStream	dll=wininet x86=20	extern __declspec(dllimport) DWORD __stdcall UrlCacheRetrieveEntryStream(_In_opt_ APP_CACHE_HANDLE hAppCache, _In_ PCWSTR pcwszUrl, _In_ BOOL fRandomRead, _Out_ PURLCACHE_ENTRY_INFO pCacheEntryInfo, _Out_ URLCACHE_HANDLE *phEntryStream)
+fn	UrlCacheUpdateEntryExtraData	dll=wininet x86=16	extern __declspec(dllimport) DWORD __stdcall UrlCacheUpdateEntryExtraData(_In_opt_ APP_CACHE_HANDLE hAppCache, _In_ PCWSTR pcwszUrl, _In_reads_bytes_(cbExtraData) const BYTE *pbExtraData, _In_ DWORD cbExtraData)
+fn	UrlCacheCreateContainer	dll=wininet x86=24	extern __declspec(dllimport) DWORD __stdcall UrlCacheCreateContainer(_In_z_ const WCHAR *pwszName, _In_z_ const WCHAR *pwszPrefix, _In_z_ const WCHAR *pwszDirectory, _In_ ULONGLONG ullLimit, _In_ DWORD dwOptions)
+fn	UrlCacheCheckEntriesExist	dll=wininet x86=12	extern __declspec(dllimport) DWORD __stdcall UrlCacheCheckEntriesExist(_In_reads_(cEntries) PCWSTR *rgpwszUrls, _In_ DWORD cEntries, _Out_writes_(cEntries) BOOL *rgfExist)
+fn	UrlCacheGetContentPaths	dll=wininet x86=8	extern __declspec(dllimport) DWORD __stdcall UrlCacheGetContentPaths(PWSTR **pppwszDirectories, _Out_ DWORD *pcDirectories)
+fn	UrlCacheGetGlobalLimit	dll=wininet x86=8	extern __declspec(dllimport) DWORD __stdcall UrlCacheGetGlobalLimit(_In_ URL_CACHE_LIMIT_TYPE limitType, _Out_ ULONGLONG *pullLimit)
+fn	UrlCacheSetGlobalLimit	dll=wininet x86=12	extern __declspec(dllimport) DWORD __stdcall UrlCacheSetGlobalLimit(_In_ URL_CACHE_LIMIT_TYPE limitType, _In_ ULONGLONG ullLimit)
+fn	UrlCacheReloadSettings	dll=wininet x86=0	extern __declspec(dllimport) DWORD __stdcall UrlCacheReloadSettings()
+fn	UrlCacheContainerSetEntryMaximumAge	dll=wininet x86=8	extern __declspec(dllimport) DWORD __stdcall UrlCacheContainerSetEntryMaximumAge(_In_z_ const WCHAR *pwszPrefix, _In_ DWORD dwEntryMaxAge)
+fn	UrlCacheFindFirstEntry	dll=wininet x86=28	extern __declspec(dllimport) DWORD __stdcall UrlCacheFindFirstEntry(_In_opt_z_ const WCHAR *pwszPrefix, _In_ DWORD dwFlags, _In_ DWORD dwFilter, _In_ GROUPID GroupId, _Out_ PURLCACHE_ENTRY_INFO pCacheEntryInfo, _Out_ HANDLE *phFind)
+fn	UrlCacheFindNextEntry	dll=wininet x86=8	extern __declspec(dllimport) DWORD __stdcall UrlCacheFindNextEntry(_In_ HANDLE hFind, _Out_ PURLCACHE_ENTRY_INFO pCacheEntryInfo)
+fn	UrlCacheServer	dll=wininet x86=0	extern __declspec(dllimport) DWORD __stdcall UrlCacheServer()
+fn	ReadGuidsForConnectedNetworks	x86=24 no=its DLL exports it by a number alone	extern __declspec(dllimport) _Success_(return != 0) BOOL __stdcall ReadGuidsForConnectedNetworks(_Out_opt_ DWORD *pcNetworks, _Out_opt_ PWSTR **pppwszNetworkGuids, _Out_opt_ BSTR **pppbstrNetworkNames, _Out_opt_ PWSTR **pppwszGWMacs, _Out_opt_ DWORD *pcGatewayMacs, _Out_opt_ DWORD *pdwFlags)
+fn	IsHostInProxyBypassList	dll=wininet x86=12	extern __declspec(dllimport) _Success_(return != 0) BOOL __stdcall IsHostInProxyBypassList(_In_ INTERNET_SCHEME tScheme, _In_reads_(cchHost) LPCSTR lpszHost, _In_ DWORD cchHost)
+fn	InternetFreeProxyInfoList	dll=wininet x86=4	extern __declspec(dllimport) void __stdcall InternetFreeProxyInfoList(_Inout_ WININET_PROXY_INFO_LIST *pProxyInfoList)
+fn	InternetGetProxyForUrl	dll=wininet x86=12	extern __declspec(dllimport) DWORD __stdcall InternetGetProxyForUrl(_In_ HINTERNET hInternet, _In_ PCWSTR pcwszUrl, _Out_ WININET_PROXY_INFO_LIST *pProxyInfoList)
+fn	DoConnectoidsExist	x86=0 no=its DLL exports it by a number alone	BOOL DoConnectoidsExist(void)
+fn	GetDiskInfoA	x86=16 no=its DLL exports it by a number alone	extern __declspec(dllimport) _Success_(return != 0) BOOL __stdcall GetDiskInfoA(_In_ PCSTR pszPath, _Out_opt_ PDWORD pdwClusterSize, _Out_opt_ PDWORDLONG pdlAvail, _Out_opt_ PDWORDLONG pdlTotal)
+fn	PerformOperationOverUrlCacheA	x86=40 no=its DLL exports it by a number alone	BOOL PerformOperationOverUrlCacheA(_In_opt_ PCSTR pszUrlSearchPattern, _In_ DWORD dwFlags, _In_ DWORD dwFilter, _In_ GROUPID GroupId, _Reserved_ PVOID pReserved1, _Reserved_ PDWORD pdwReserved2, _Reserved_ PVOID pReserved3, _In_ CACHE_OPERATOR op, _Inout_ PVOID pOperatorData)
+fn	IsProfilesEnabled	x86=0 no=its DLL exports it by a number alone	BOOL IsProfilesEnabled()
+fn	InternalInternetGetCookie	x86=12 no=its DLL exports it by a number alone	extern __declspec(dllimport) DWORD __stdcall InternalInternetGetCookie(_In_ LPCSTR lpszUrl, _Out_writes_(*lpdwDataSize) LPSTR lpszCookieData, _Inout_ DWORD *lpdwDataSize)
+fn	ImportCookieFileA	x86=4 no=its DLL exports it by a number alone	extern __declspec(dllimport) _Success_(return != 0) BOOL __stdcall ImportCookieFileA(_In_ LPCSTR szFilename)
+fn	ImportCookieFileW	x86=4 no=its DLL exports it by a number alone	extern __declspec(dllimport) _Success_(return != 0) BOOL __stdcall ImportCookieFileW(_In_ LPCWSTR szFilename)
+fn	ExportCookieFileA	x86=8 no=its DLL exports it by a number alone	extern __declspec(dllimport) _Success_(return != 0) BOOL __stdcall ExportCookieFileA(_In_ LPCSTR szFilename, _In_ BOOL fAppend)
+fn	ExportCookieFileW	x86=8 no=its DLL exports it by a number alone	extern __declspec(dllimport) _Success_(return != 0) BOOL __stdcall ExportCookieFileW(_In_ LPCWSTR szFilename, _In_ BOOL fAppend)
+fn	IsDomainLegalCookieDomainA	x86=8 no=its DLL exports it by a number alone	extern __declspec(dllimport) _Success_(return != 0) BOOL __stdcall IsDomainLegalCookieDomainA(_In_ LPCSTR pchDomain, _In_ LPCSTR pchFullDomain)
+fn	IsDomainLegalCookieDomainW	x86=8 no=its DLL exports it by a number alone	extern __declspec(dllimport) _Success_(return != 0) BOOL __stdcall IsDomainLegalCookieDomainW(_In_ LPCWSTR pchDomain, _In_ LPCWSTR pchFullDomain)
+fn	HttpWebSocketCompleteUpgrade	dll=wininet x86=8	extern __declspec(dllimport) HINTERNET __stdcall HttpWebSocketCompleteUpgrade(_In_ HINTERNET hRequest, _In_ DWORD_PTR dwContext)
+fn	HttpWebSocketSend	dll=wininet x86=16	extern __declspec(dllimport) _Success_(return != 0) BOOL __stdcall HttpWebSocketSend(_In_ HINTERNET hWebSocket, _In_ HTTP_WEB_SOCKET_BUFFER_TYPE BufferType, _In_reads_bytes_opt_(dwBufferLength) PVOID pvBuffer, _In_ DWORD dwBufferLength)
+fn	HttpWebSocketReceive	dll=wininet x86=20	extern __declspec(dllimport) _Success_(return != 0) BOOL __stdcall HttpWebSocketReceive(_In_ HINTERNET hWebSocket, _Out_writes_bytes_to_(dwBufferLength, *pdwBytesRead) PVOID pvBuffer, _In_ DWORD dwBufferLength, _Out_range_(0, dwBufferLength) DWORD *pdwBytesRead, _Out_ HTTP_WEB_SOCKET_BUFFER_TYPE *pBufferType)
+fn	HttpWebSocketClose	dll=wininet x86=16	extern __declspec(dllimport) _Success_(return != 0) BOOL __stdcall HttpWebSocketClose(_In_ HINTERNET hWebSocket, _In_ USHORT usStatus, _In_reads_bytes_opt_(dwReasonLength) PVOID pvReason, _In_range_(0, 123) DWORD dwReasonLength)
+fn	HttpWebSocketShutdown	dll=wininet x86=16	extern __declspec(dllimport) _Success_(return != 0) BOOL __stdcall HttpWebSocketShutdown(_In_ HINTERNET hWebSocket, _In_ USHORT usStatus, _In_reads_bytes_opt_(dwReasonLength) PVOID pvReason, _In_range_(0, 123) DWORD dwReasonLength)
+fn	HttpWebSocketQueryCloseStatus	dll=wininet x86=20	extern __declspec(dllimport) _Success_(return != 0) BOOL __stdcall HttpWebSocketQueryCloseStatus(_In_ HINTERNET hWebSocket, _Out_ USHORT *pusStatus, _Out_writes_bytes_to_opt_(dwReasonLength, *pdwReasonLengthConsumed) PVOID pvReason, _In_range_(0, 123) DWORD dwReasonLength, _Out_range_(0, 123) DWORD *pdwReasonLengthConsumed)
+fn	InternetConvertUrlFromWireToWideChar	dll=wininet x86=32	extern DWORD __stdcall InternetConvertUrlFromWireToWideChar(_In_reads_(cchUrl) PCSTR pcszUrl, _In_ DWORD cchUrl, _In_ PCWSTR pcwszBaseUrl, _In_ DWORD dwCodePageHost, _In_ DWORD dwCodePagePath, _In_ BOOL fEncodePathExtra, _In_ DWORD dwCodePageExtra, PWSTR *ppwszConvertedUrl)
+type	INTERNET_SECURITY_INFO,LPINTERNET_SECURITY_INFO		typedef struct { DWORD dwSize; PCCERT_CONTEXT pCertificate; PCCERT_CHAIN_CONTEXT pcCertChain; SecPkgContext_ConnectionInfo connectionInfo; SecPkgContext_CipherInfo cipherInfo; PCCERT_CHAIN_CONTEXT pcUnverifiedCertChain; SecPkgContext_Bindings channelBindingToken; } INTERNET_SECURITY_INFO, *LPINTERNET_SECURITY_INFO
+type	struct HTTP_PUSH_WAIT_HANDLE__		struct HTTP_PUSH_WAIT_HANDLE__ { int unused; }
+type	HTTP_PUSH_WAIT_HANDLE		typedef struct HTTP_PUSH_WAIT_HANDLE__ *HTTP_PUSH_WAIT_HANDLE
+type	HTTP_PUSH_TRANSPORT_SETTING,PHTTP_PUSH_TRANSPORT_SETTING		typedef struct _HTTP_PUSH_TRANSPORT_SETTING { GUID TransportSettingId; GUID BrokerEventId; } HTTP_PUSH_TRANSPORT_SETTING, *PHTTP_PUSH_TRANSPORT_SETTING
+type	HTTP_PUSH_NOTIFICATION_STATUS,PHTTP_NOTIFICATION_STATUS		typedef struct _HTTP_PUSH_NOTIFICATION_STATUS { BOOL ChannelStatusValid; DWORD ChannelStatus; } HTTP_PUSH_NOTIFICATION_STATUS, *PHTTP_NOTIFICATION_STATUS
+type	HTTP_PUSH_WAIT_TYPE		typedef enum _HTTP_PUSH_WAIT_TYPE { HttpPushWaitEnableComplete, HttpPushWaitReceiveComplete, HttpPushWaitSendComplete } HTTP_PUSH_WAIT_TYPE
+type	INTERNET_CACHE_CONFIG_PATH_ENTRYA,LPINTERNET_CACHE_CONFIG_PATH_ENTRYA		typedef struct _INTERNET_CACHE_CONFIG_PATH_ENTRYA { CHAR CachePath[260]; DWORD dwCacheSize; } INTERNET_CACHE_CONFIG_PATH_ENTRYA, *LPINTERNET_CACHE_CONFIG_PATH_ENTRYA
+type	INTERNET_CACHE_CONFIG_PATH_ENTRYW,LPINTERNET_CACHE_CONFIG_PATH_ENTRYW		typedef struct _INTERNET_CACHE_CONFIG_PATH_ENTRYW { WCHAR CachePath[260]; DWORD dwCacheSize; } INTERNET_CACHE_CONFIG_PATH_ENTRYW, *LPINTERNET_CACHE_CONFIG_PATH_ENTRYW
+type	INTERNET_CACHE_CONFIG_INFOA,LPINTERNET_CACHE_CONFIG_INFOA		typedef struct _INTERNET_CACHE_CONFIG_INFOA { DWORD dwStructSize; DWORD dwContainer; DWORD dwQuota; DWORD dwReserved4; BOOL fPerUser; DWORD dwSyncMode; DWORD dwNumCachePaths; union { struct { CHAR CachePath[260]; DWORD dwCacheSize; }; INTERNET_CACHE_CONFIG_PATH_ENTRYA CachePaths[1]; }; DWORD dwNormalUsage; DWORD dwExemptUsage; } INTERNET_CACHE_CONFIG_INFOA, *LPINTERNET_CACHE_CONFIG_INFOA
+type	INTERNET_CACHE_CONFIG_INFOW,LPINTERNET_CACHE_CONFIG_INFOW		typedef struct _INTERNET_CACHE_CONFIG_INFOW { DWORD dwStructSize; DWORD dwContainer; DWORD dwQuota; DWORD dwReserved4; BOOL fPerUser; DWORD dwSyncMode; DWORD dwNumCachePaths; union { struct { WCHAR CachePath[260]; DWORD dwCacheSize; }; INTERNET_CACHE_CONFIG_PATH_ENTRYW CachePaths[1]; }; DWORD dwNormalUsage; DWORD dwExemptUsage; } INTERNET_CACHE_CONFIG_INFOW, *LPINTERNET_CACHE_CONFIG_INFOW
+type	INTERNET_CACHE_CONTAINER_INFOA,LPINTERNET_CACHE_CONTAINER_INFOA		typedef struct _INTERNET_CACHE_CONTAINER_INFOA { DWORD dwCacheVersion; LPSTR lpszName; LPSTR lpszCachePrefix; LPSTR lpszVolumeLabel; LPSTR lpszVolumeTitle; } INTERNET_CACHE_CONTAINER_INFOA, *LPINTERNET_CACHE_CONTAINER_INFOA
+type	INTERNET_CACHE_CONTAINER_INFOW,LPINTERNET_CACHE_CONTAINER_INFOW		typedef struct _INTERNET_CACHE_CONTAINER_INFOW { DWORD dwCacheVersion; LPWSTR lpszName; LPWSTR lpszCachePrefix; LPWSTR lpszVolumeLabel; LPWSTR lpszVolumeTitle; } INTERNET_CACHE_CONTAINER_INFOW, *LPINTERNET_CACHE_CONTAINER_INFOW
+type	APP_CACHE_HANDLE		typedef PVOID APP_CACHE_HANDLE
+type	APP_CACHE_STATE		typedef enum _APP_CACHE_STATE { AppCacheStateNoUpdateNeeded, AppCacheStateUpdateNeeded, AppCacheStateUpdateNeededNew, AppCacheStateUpdateNeededMasterOnly } APP_CACHE_STATE
+type	APP_CACHE_DOWNLOAD_ENTRY		typedef struct _APP_CACHE_DOWNLOAD_ENTRY { PWSTR pwszUrl; DWORD dwEntryType; } APP_CACHE_DOWNLOAD_ENTRY
+type	APP_CACHE_DOWNLOAD_LIST		typedef struct _APP_CACHE_DOWNLOAD_LIST { DWORD dwEntryCount; _Field_size_(dwEntryCount) APP_CACHE_DOWNLOAD_ENTRY *pEntries; } APP_CACHE_DOWNLOAD_LIST
+type	APP_CACHE_FINALIZE_STATE		typedef enum _APP_CACHE_FINALIZE_STATE { AppCacheFinalizeStateIncomplete, AppCacheFinalizeStateManifestChange, AppCacheFinalizeStateComplete } APP_CACHE_FINALIZE_STATE
+type	APP_CACHE_GROUP_INFO		typedef struct _APP_CACHE_GROUP_INFO { PWSTR pwszManifestUrl; FILETIME ftLastAccessTime; ULONGLONG ullSize; } APP_CACHE_GROUP_INFO
+type	APP_CACHE_GROUP_LIST		typedef struct _APP_CACHE_GROUP_LIST { DWORD dwAppCacheGroupCount; APP_CACHE_GROUP_INFO *pAppCacheGroups; } APP_CACHE_GROUP_LIST
+type	HTTP_DEPENDENCY_HANDLE		typedef PVOID HTTP_DEPENDENCY_HANDLE
+type	URLCACHE_HANDLE		typedef PVOID URLCACHE_HANDLE
+type	URLCACHE_ENTRY_INFO,PURLCACHE_ENTRY_INFO		typedef struct _URLCACHE_ENTRY_INFO { PWSTR pwszSourceUrlName; PWSTR pwszLocalFileName; DWORD dwCacheEntryType; DWORD dwUseCount; DWORD dwHitRate; DWORD dwSizeLow; DWORD dwSizeHigh; FILETIME ftLastModifiedTime; FILETIME ftExpireTime; FILETIME ftLastAccessTime; FILETIME ftLastSyncTime; PBYTE pbHeaderInfo; DWORD cbHeaderInfoSize; PBYTE pbExtraData; DWORD cbExtraDataSize; } URLCACHE_ENTRY_INFO, *PURLCACHE_ENTRY_INFO
+type	URL_CACHE_LIMIT_TYPE		typedef enum _URL_CACHE_LIMIT_TYPE { UrlCacheLimitTypeIE = 0, UrlCacheLimitTypeIETotal, UrlCacheLimitTypeAppContainer, UrlCacheLimitTypeAppContainerTotal, UrlCacheLimitTypeNum } URL_CACHE_LIMIT_TYPE
+type	WININET_PROXY_INFO		typedef struct _WININET_PROXY_INFO { BOOL fProxy; BOOL fBypass; INTERNET_SCHEME ProxyScheme; PWSTR pwszProxy; INTERNET_PORT ProxyPort; } WININET_PROXY_INFO
+type	WININET_PROXY_INFO_LIST		typedef struct _WININET_PROXY_INFO_LIST { DWORD dwProxyInfoCount; WININET_PROXY_INFO *pProxyInfo; } WININET_PROXY_INFO_LIST
+type	CACHE_OPERATOR		typedef BOOL(*CACHE_OPERATOR)(INTERNET_CACHE_ENTRY_INFO *pcei, PDWORD pcbcei, PVOID pOpData)
+type	HTTP_WEB_SOCKET_BUFFER_TYPE		typedef enum _HTTP_WEB_SOCKET_BUFFER_TYPE { HTTP_WEB_SOCKET_BINARY_MESSAGE_TYPE = 0, HTTP_WEB_SOCKET_BINARY_FRAGMENT_TYPE = 1, HTTP_WEB_SOCKET_UTF8_MESSAGE_TYPE = 2, HTTP_WEB_SOCKET_UTF8_FRAGMENT_TYPE = 3, HTTP_WEB_SOCKET_CLOSE_TYPE = 4, HTTP_WEB_SOCKET_PING_TYPE = 5 } HTTP_WEB_SOCKET_BUFFER_TYPE
+const	MAX_CACHE_ENTRY_INFO_SIZE	4096
+const	INTERNET_REQFLAG_FROM_APP_CACHE	256
+const	INTERNET_FLAG_BGUPDATE	8
+const	INTERNET_FLAG_FTP_FOLDER_VIEW	4
+const	INTERNET_FLAGS_MASK_INTERNAL	4294967295
+const	INTERNET_PREFETCH_PROGRESS	0
+const	INTERNET_PREFETCH_COMPLETE	1
+const	INTERNET_PREFETCH_ABORTED	2
+const	ISO_FORCE_OFFLINE	1
+const	DLG_FLAGS_INVALID_CA	16777216
+const	DLG_FLAGS_SEC_CERT_CN_INVALID	33554432
+const	DLG_FLAGS_SEC_CERT_DATE_INVALID	67108864
+const	DLG_FLAGS_WEAK_SIGNATURE	2097152
+const	DLG_FLAGS_INSECURE_FALLBACK	4194304
+const	DLG_FLAGS_SEC_CERT_REV_FAILED	8388608
+const	INTERNET_SERVICE_URL	0
+const	INTERNET_OPTION_CONTEXT_VALUE_OLD	10
+const	INTERNET_OPTION_NET_SPEED	61
+const	INTERNET_OPTION_SECURITY_CONNECTION_INFO	66
+const	INTERNET_OPTION_DETECT_POST_SEND	71
+const	INTERNET_OPTION_DISABLE_NTLM_PREAUTH	72
+const	INTERNET_OPTION_ORIGINAL_CONNECT_FLAGS	97
+const	INTERNET_OPTION_CERT_ERROR_FLAGS	98
+const	INTERNET_OPTION_IGNORE_CERT_ERROR_FLAGS	99
+const	INTERNET_OPTION_SESSION_START_TIME	106
+const	INTERNET_OPTION_PROXY_CREDENTIALS	107
+const	INTERNET_OPTION_EXTENDED_CALLBACKS	108
+const	INTERNET_OPTION_PROXY_FROM_REQUEST	109
+const	INTERNET_OPTION_ALLOW_FAILED_CONNECT_CONTENT	110
+const	INTERNET_OPTION_CACHE_PARTITION	111
+const	INTERNET_OPTION_AUTODIAL_HWND	112
+const	INTERNET_OPTION_SERVER_CREDENTIALS	113
+const	INTERNET_OPTION_WPAD_SLEEP	114
+const	INTERNET_OPTION_FAIL_ON_CACHE_WRITE_ERROR	115
+const	INTERNET_OPTION_DOWNLOAD_MODE	116
+const	INTERNET_OPTION_RESPONSE_RESUMABLE	117
+const	INTERNET_OPTION_CM_HANDLE_COPY_REF	118
+const	INTERNET_OPTION_CONNECTION_INFO	120
+const	INTERNET_OPTION_BACKGROUND_CONNECTIONS	121
+const	INTERNET_OPTION_DO_NOT_TRACK	123
+const	INTERNET_OPTION_USE_MODIFIED_HEADER_FILTER	124
+const	INTERNET_OPTION_WWA_MODE	125
+const	INTERNET_OPTION_UPGRADE_TO_WEB_SOCKET	126
+const	INTERNET_OPTION_WEB_SOCKET_KEEPALIVE_INTERVAL	127
+const	INTERNET_OPTION_UNLOAD_NOTIFY_EVENT	128
+const	INTERNET_OPTION_SOCKET_NODELAY	129
+const	INTERNET_OPTION_APP_CACHE	130
+const	INTERNET_OPTION_DEPENDENCY_HANDLE	131
+const	INTERNET_OPTION_USE_FIRST_AVAILABLE_CONNECTION	132
+const	INTERNET_OPTION_TIMED_CONNECTION_LIMIT_BYPASS	133
+const	INTERNET_OPTION_WEB_SOCKET_CLOSE_TIMEOUT	134
+const	INTERNET_OPTION_FLUSH_STATE	135
+const	INTERNET_OPTION_DISALLOW_PREMATURE_EOF	137
+const	INTERNET_OPTION_SOCKET_NOTIFICATION_IOCTL	138
+const	INTERNET_OPTION_CACHE_ENTRY_EXTRA_DATA	139
+const	INTERNET_OPTION_MAX_QUERY_BUFFER_SIZE	140
+const	INTERNET_OPTION_FALSE_START	141
+const	INTERNET_OPTION_USER_PASS_SERVER_ONLY	142
+const	INTERNET_OPTION_SERVER_AUTH_SCHEME	143
+const	INTERNET_OPTION_PROXY_AUTH_SCHEME	144
+const	INTERNET_OPTION_TUNNEL_ONLY	145
+const	INTERNET_OPTION_SOURCE_PORT	146
+const	INTERNET_OPTION_ENABLE_DUO	148
+const	INTERNET_OPTION_DUO_USED	149
+const	INTERNET_OPTION_CHUNK_ENCODE_REQUEST	150
+const	INTERNET_OPTION_SECURE_FAILURE	151
+const	INTERNET_OPTION_NOTIFY_SENDING_COOKIE	152
+const	INTERNET_OPTION_CLIENT_CERT_ISSUER_LIST	153
+const	INTERNET_OPTION_RESET	154
+const	INTERNET_OPTION_SERVER_ADDRESS_INFO	156
+const	INTERNET_OPTION_ENABLE_WBOEXT	158
+const	INTERNET_OPTION_DISABLE_INSECURE_FALLBACK	160
+const	INTERNET_OPTION_ALLOW_INSECURE_FALLBACK	161
+const	INTERNET_OPTION_SET_IN_PRIVATE	164
+const	INTERNET_OPTION_DOWNLOAD_MODE_HANDLE	165
+const	INTERNET_OPTION_EDGE_COOKIES	166
+const	INTERNET_OPTION_NO_HTTP_SERVER_AUTH	167
+const	INTERNET_OPTION_ENABLE_HEADER_CALLBACKS	168
+const	INTERNET_OPTION_PRESERVE_REQUEST_SERVER_CREDENTIALS_ON_REDIRECT	169
+const	INTERNET_OPTION_PRESERVE_REFERER_ON_HTTPS_TO_HTTP_REDIRECT	170
+const	INTERNET_OPTION_TCP_FAST_OPEN	171
+const	INTERNET_OPTION_SYNC_MODE_AUTOMATIC_SESSION_DISABLED	172
+const	INTERNET_OPTION_ENABLE_ZLIB_DEFLATE	173
+const	INTERNET_OPTION_ENCODE_FALLBACK_FOR_REDIRECT_URI	174
+const	INTERNET_OPTION_EDGE_COOKIES_TEMP	175
+const	INTERNET_OPTION_OPT_IN_WEAK_SIGNATURE	176
+const	INTERNET_OPTION_PARSE_LINE_FOLDING	177
+const	INTERNET_OPTION_FORCE_DECODE	178
+const	INTERNET_OPTION_COOKIES_APPLY_HOST_ONLY	179
+const	INTERNET_OPTION_EDGE_MODE	180
+const	INTERNET_OPTION_CANCEL_CACHE_WRITE	182
+const	INTERNET_OPTION_AUTH_SCHEME_SELECTED	183
+const	INTERNET_OPTION_NOCACHE_WRITE_IN_PRIVATE	184
+const	INTERNET_OPTION_ACTIVITY_ID	185
+const	INTERNET_OPTION_REQUEST_TIMES	186
+const	INTERNET_OPTION_GLOBAL_CALLBACK	188
+const	INTERNET_OPTION_ENABLE_TEST_SIGNING	189
+const	INTERNET_OPTION_DISABLE_PROXY_LINK_LOCAL_NAME_RESOLUTION	190
+const	INTERNET_OPTION_HTTP_09	191
+const	INTERNET_OPTION_CALLER_MODULE	192
+const	INTERNET_LAST_OPTION_INTERNAL	193
+const	INTERNET_OPTION_OFFLINE_TIMEOUT	49
+const	INTERNET_OPTION_LINE_STATE	50
+const	DUO_PROTOCOL_FLAG_SPDY3	1
+const	DUO_PROTOCOL_MASK	1
+const	AUTH_FLAG_RESET	0
+const	INTERNET_AUTH_SCHEME_BASIC	0
+const	INTERNET_AUTH_SCHEME_DIGEST	1
+const	INTERNET_AUTH_SCHEME_NTLM	2
+const	INTERNET_AUTH_SCHEME_KERBEROS	3
+const	INTERNET_AUTH_SCHEME_NEGOTIATE	4
+const	INTERNET_AUTH_SCHEME_PASSPORT	5
+const	INTERNET_AUTH_SCHEME_UNKNOWN	6
+const	INTERNET_STATUS_SENDING_COOKIE	328
+const	INTERNET_STATUS_REQUEST_HEADERS_SET	329
+const	INTERNET_STATUS_RESPONSE_HEADERS_SET	330
+const	INTERNET_STATUS_PROXY_CREDENTIALS	400
+const	INTERNET_STATUS_SERVER_CREDENTIALS	401
+const	INTERNET_STATUS_SERVER_CONNECTION_STATE	410
+const	INTERNET_STATUS_END_BROWSER_SESSION	420
+const	INTERNET_STATUS_COOKIE	430
+const	COOKIE_STATE_LB	0
+const	COOKIE_STATE_UB	5
+const	MaxPrivacySettings	16384
+const	INTERNET_STATE_ONLINE	1
+const	INTERNET_STATE_OFFLINE	2
+const	INTERNET_STATE_OFFLINE_USER	16
+const	INTERNET_LINE_STATE_MASK	3
+const	INTERNET_BUSY_STATE_MASK	768
+const	INTERNET_STATUS_FILTER_RESOLVING	1
+const	INTERNET_STATUS_FILTER_RESOLVED	2
+const	INTERNET_STATUS_FILTER_CONNECTING	4
+const	INTERNET_STATUS_FILTER_CONNECTED	8
+const	INTERNET_STATUS_FILTER_SENDING	16
+const	INTERNET_STATUS_FILTER_SENT	32
+const	INTERNET_STATUS_FILTER_RECEIVING	64
+const	INTERNET_STATUS_FILTER_RECEIVED	128
+const	INTERNET_STATUS_FILTER_CLOSING	256
+const	INTERNET_STATUS_FILTER_CLOSED	512
+const	INTERNET_STATUS_FILTER_HANDLE_CREATED	1024
+const	INTERNET_STATUS_FILTER_HANDLE_CLOSING	2048
+const	INTERNET_STATUS_FILTER_PREFETCH	4096
+const	INTERNET_STATUS_FILTER_REDIRECT	8192
+const	INTERNET_STATUS_FILTER_STATE_CHANGE	16384
+const	HTTP_ADDREQ_FLAG_RESPONSE_HEADERS	33554432
+const	HTTP_ADDREQ_FLAG_ALLOW_EMPTY_VALUES	67108864
+const	COOKIE_DONT_ALLOW	1
+const	COOKIE_ALLOW	2
+const	COOKIE_ALLOW_ALL	4
+const	COOKIE_DONT_ALLOW_ALL	8
+const	COOKIE_OP_SET	1
+const	COOKIE_OP_MODIFY	2
+const	COOKIE_OP_GET	4
+const	COOKIE_OP_SESSION	8
+const	COOKIE_OP_PERSISTENT	16
+const	COOKIE_OP_3RD_PARTY	32
+const	INTERNET_COOKIE_PERSISTENT_HOST_ONLY	65536
+const	INTERNET_COOKIE_RESTRICTED_ZONE	131072
+const	INTERNET_COOKIE_EDGE_COOKIES	262144
+const	INTERNET_COOKIE_ALL_COOKIES	536870912
+const	INTERNET_COOKIE_NO_CALLBACK	1073741824
+const	INTERNET_COOKIE_ECTX_3RDPARTY	2147483648
+const	COOKIE_ALLOWED_SET_FLAGS	1074172016
+const	COOKIE_ALLOWED_COOKIE_FLAGS	2151178755
+const	COOKIE_ALLOWED_GET_FLAGS	541462544
+const	FLAGS_ERROR_UI_SHOW_IDN_HOSTNAME	32
+const	ERROR_INTERNET_NO_NEW_CONTAINERS	12051
+const	ERROR_INTERNET_SOURCE_PORT_IN_USE	12058
+const	ERROR_INTERNET_INSECURE_FALLBACK_REQUIRED	12059
+const	ERROR_INTERNET_PROXY_ALERT	12061
+const	ERROR_INTERNET_NO_CM_CONNECTION	12080
+const	ERROR_HTTP_PUSH_STATUS_CODE_NOT_SUPPORTED	12147
+const	ERROR_HTTP_PUSH_RETRY_NOT_SUPPORTED	12148
+const	ERROR_HTTP_PUSH_ENABLE_FAILED	12149
+const	ERROR_INTERNET_DISALLOW_INPRIVATE	12189
+const	ERROR_INTERNET_OFFLINE	12163
+const	INTERNET_INTERNAL_ERROR_BASE	12900
+const	ERROR_INTERNET_INTERNAL_SOCKET_ERROR	12901
+const	ERROR_INTERNET_CONNECTION_AVAILABLE	12902
+const	ERROR_INTERNET_NO_KNOWN_SERVERS	12903
+const	ERROR_INTERNET_PING_FAILED	12904
+const	ERROR_INTERNET_NO_PING_SUPPORT	12905
+const	ERROR_INTERNET_CACHE_SUCCESS	12906
+const	ERROR_HTTP_COOKIE_NEEDS_CONFIRMATION_EX	12907
+const	HTTP_1_1_CACHE_ENTRY	64
+const	STATIC_CACHE_ENTRY	128
+const	MUST_REVALIDATE_CACHE_ENTRY	256
+const	SHORTPATH_CACHE_ENTRY	512
+const	DOWNLOAD_CACHE_ENTRY	1024
+const	REDIRECT_CACHE_ENTRY	2048
+const	COOKIE_ACCEPTED_CACHE_ENTRY	4096
+const	COOKIE_LEASHED_CACHE_ENTRY	8192
+const	COOKIE_DOWNGRADED_CACHE_ENTRY	16384
+const	COOKIE_REJECTED_CACHE_ENTRY	32768
+const	PRIVACY_MODE_CACHE_ENTRY	131072
+const	XDR_CACHE_ENTRY	262144
+const	IMMUTABLE_CACHE_ENTRY	524288
+const	PENDING_DELETE_CACHE_ENTRY	4194304
+const	OTHER_USER_CACHE_ENTRY	8388608
+const	PRIVACY_IMPACTED_CACHE_ENTRY	33554432
+const	POST_RESPONSE_CACHE_ENTRY	67108864
+const	INSTALLED_CACHE_ENTRY	268435456
+const	POST_CHECK_CACHE_ENTRY	536870912
+const	IDENTITY_CACHE_ENTRY	2147483648
+const	ANY_CACHE_ENTRY	4294967295
+const	INCLUDE_BY_DEFAULT_CACHE_ENTRY	571012032
+const	CACHEGROUP_FLAG_VALID	7
+const	CACHEGROUP_ID_BUILTIN_STICKY	1152921504606846983
+const	INTERNET_CACHE_FLAG_ALLOW_COLLISIONS	256
+const	INTERNET_CACHE_FLAG_INSTALLED_ENTRY	512
+const	INTERNET_CACHE_FLAG_ENTRY_OR_MAPPING	1024
+const	INTERNET_CACHE_FLAG_ADD_FILENAME_ONLY	2048
+const	INTERNET_CACHE_FLAG_GET_STRUCT_ONLY	4096
+const	CACHE_ENTRY_TYPE_FC	4096
+const	CACHE_ENTRY_MODIFY_DATA_FC	2147483648
+const	INTERNET_CACHE_CONTAINER_NOSUBDIRS	1
+const	INTERNET_CACHE_CONTAINER_AUTODELETE	2
+const	INTERNET_CACHE_CONTAINER_RESERVED1	4
+const	INTERNET_CACHE_CONTAINER_NODESKTOPINIT	8
+const	INTERNET_CACHE_CONTAINER_MAP_ENABLED	16
+const	INTERNET_CACHE_CONTAINER_BLOOM_FILTER	32
+const	INTERNET_CACHE_CONTAINER_SHARE_READ	256
+const	INTERNET_CACHE_CONTAINER_SHARE_READ_WRITE	768
+const	CACHE_FIND_CONTAINER_RETURN_NOCHANGE	1
+const	CACHE_CONFIG_DISK_SPACE_VERYLOW_IE	26214400
+const	CACHE_CONFIG_DISK_SPACE_LOW_IE	52428800
+const	CACHE_CONFIG_DISK_SPACE_BELOWNORMAL_IE	104857600
+const	CACHE_CONFIG_DISK_SPACE_NORMAL_IE	346030080
+const	CACHE_CONFIG_DISK_SPACE_VERYLOW_IE_TOTAL	36700160
+const	CACHE_CONFIG_DISK_SPACE_LOW_IE_TOTAL	78643200
+const	CACHE_CONFIG_DISK_SPACE_BELOWNORMAL_IE_TOTAL	157286400
+const	CACHE_CONFIG_DISK_SPACE_NORMAL_IE_TOTAL	519045120
+const	CACHE_CONFIG_DISK_SPACE_VERYLOW_APPCONTAINER	15728640
+const	CACHE_CONFIG_DISK_SPACE_LOW_APPCONTAINER	26214400
+const	CACHE_CONFIG_DISK_SPACE_BELOWNORMAL_APPCONTAINER	36700160
+const	CACHE_CONFIG_DISK_SPACE_NORMAL_APPCONTAINER	52428800
+const	CACHE_CONFIG_DISK_SPACE_VERYLOW_APPCONTAINER_TOTAL	36700160
+const	CACHE_CONFIG_DISK_SPACE_LOW_APPCONTAINER_TOTAL	104857600
+const	CACHE_CONFIG_DISK_SPACE_BELOWNORMAL_APPCONTAINER_TOTAL	262144000
+const	CACHE_CONFIG_DISK_SPACE_NORMAL_APPCONTAINER_TOTAL	1048576000
+const	CACHE_CONFIG_FORCE_CLEANUP_FC	32
+const	CACHE_CONFIG_DISK_CACHE_PATHS_FC	64
+const	CACHE_CONFIG_SYNC_MODE_FC	128
+const	CACHE_CONFIG_CONTENT_PATHS_FC	256
+const	CACHE_CONFIG_COOKIES_PATHS_FC	512
+const	CACHE_CONFIG_HISTORY_PATHS_FC	1024
+const	CACHE_CONFIG_QUOTA_FC	2048
+const	CACHE_CONFIG_USER_MODE_FC	4096
+const	CACHE_CONFIG_CONTENT_USAGE_FC	8192
+const	CACHE_CONFIG_STICKY_CONTENT_USAGE_FC	16384
+const	CACHE_HEADER_DATA_CURRENT_SETTINGS_VERSION	0
+const	CACHE_HEADER_DATA_CONLIST_CHANGE_COUNT	1
+const	CACHE_HEADER_DATA_COOKIE_CHANGE_COUNT	2
+const	CACHE_HEADER_DATA_NOTIFICATION_HWND	3
+const	CACHE_HEADER_DATA_NOTIFICATION_MESG	4
+const	CACHE_HEADER_DATA_ROOTGROUP_OFFSET	5
+const	CACHE_HEADER_DATA_GID_LOW	6
+const	CACHE_HEADER_DATA_GID_HIGH	7
+const	CACHE_HEADER_DATA_LAST_SCAVENGE_TIMESTAMP	8
+const	CACHE_HEADER_DATA_CACHE_READ_COUNT_SINCE_LAST_SCAVENGE	9
+const	CACHE_HEADER_DATA_CACHE_WRITE_COUNT_SINCE_LAST_SCAVENGE	10
+const	CACHE_HEADER_DATA_HSTS_CHANGE_COUNT	11
+const	CACHE_HEADER_DATA_CACHE_RESERVED_12	12
+const	CACHE_HEADER_DATA_CACHE_RESERVED_13	13
+const	CACHE_HEADER_DATA_SSL_STATE_COUNT	14
+const	CACHE_HEADER_DATA_DOWNLOAD_PARTIAL	14
+const	CACHE_HEADER_DATA_CACHE_RESERVED_15	15
+const	CACHE_HEADER_DATA_CACHE_RESERVED_16	16
+const	CACHE_HEADER_DATA_CACHE_RESERVED_17	17
+const	CACHE_HEADER_DATA_CACHE_RESERVED_18	18
+const	CACHE_HEADER_DATA_CACHE_RESERVED_19	19
+const	CACHE_HEADER_DATA_CACHE_RESERVED_20	20
+const	CACHE_HEADER_DATA_NOTIFICATION_FILTER	21
+const	CACHE_HEADER_DATA_ROOT_LEAK_OFFSET	22
+const	CACHE_HEADER_DATA_CACHE_RESERVED_23	23
+const	CACHE_HEADER_DATA_CACHE_RESERVED_24	24
+const	CACHE_HEADER_DATA_CACHE_RESERVED_25	25
+const	CACHE_HEADER_DATA_CACHE_RESERVED_26	26
+const	CACHE_HEADER_DATA_ROOT_GROUPLIST_OFFSET	27
+const	CACHE_HEADER_DATA_CACHE_RESERVED_28	28
+const	CACHE_HEADER_DATA_CACHE_RESERVED_29	29
+const	CACHE_HEADER_DATA_CACHE_RESERVED_30	30
+const	CACHE_HEADER_DATA_CACHE_RESERVED_31	31
+const	CACHE_HEADER_DATA_LAST	31
+const	CACHE_NOTIFY_ADD_URL	1
+const	CACHE_NOTIFY_DELETE_URL	2
+const	CACHE_NOTIFY_UPDATE_URL	4
+const	CACHE_NOTIFY_DELETE_ALL	8
+const	CACHE_NOTIFY_URL_SET_STICKY	16
+const	CACHE_NOTIFY_URL_UNSET_STICKY	32
+const	CACHE_NOTIFY_SET_ONLINE	256
+const	CACHE_NOTIFY_SET_OFFLINE	512
+const	CACHE_NOTIFY_FILTER_CHANGED	268435456
+const	APP_CACHE_LOOKUP_NO_MASTER_ONLY	1
+const	APP_CACHE_ENTRY_TYPE_MASTER	1
+const	APP_CACHE_ENTRY_TYPE_EXPLICIT	2
+const	APP_CACHE_ENTRY_TYPE_FALLBACK	4
+const	APP_CACHE_ENTRY_TYPE_FOREIGN	8
+const	APP_CACHE_ENTRY_TYPE_MANIFEST	16
+const	CACHE_CONFIG_CONTENT_QUOTA_FC	32768
+const	CACHE_CONFIG_TOTAL_CONTENT_QUOTA_FC	65536
+const	CACHE_CONFIG_APPCONTAINER_CONTENT_QUOTA_FC	131072
+const	CACHE_CONFIG_APPCONTAINER_TOTAL_CONTENT_QUOTA_FC	262144
+const	INTERNET_AUTOPROXY_INIT_DEFAULT	1
+const	INTERNET_AUTOPROXY_INIT_DOWNLOADSYNC	2
+const	INTERNET_AUTOPROXY_INIT_QUERYSTATE	4
+const	INTERNET_AUTOPROXY_INIT_ONLYQUERY	8
+const	INTERNET_AUTOPROXY_INIT_MASK	15
+const	INTERNET_SUPPRESS_COOKIE_PERSIST	3
+const	INTERNET_SUPPRESS_COOKIE_PERSIST_RESET	4
+const	HTTP_WEB_SOCKET_MAX_CLOSE_REASON_LENGTH	123
+const	HTTP_WEB_SOCKET_MIN_KEEPALIVE_VALUE	10000
+const	INTERNET_GLOBAL_CALLBACK_SENDING_HTTP_HEADERS	1
+const	INTERNET_GLOBAL_CALLBACK_DETECTING_PROXY	2
+const	FORTCMD_LOGON	1
+const	FORTCMD_LOGOFF	2
+const	FORTCMD_CHG_PERSONALITY	3
+const	FORTSTAT_INSTALLED	1
+const	FORTSTAT_LOGGEDON	2
+const	NameResolutionStart	0
+const	NameResolutionEnd	1
+const	ConnectionEstablishmentStart	2
+const	ConnectionEstablishmentEnd	3
+const	TLSHandshakeStart	4
+const	TLSHandshakeEnd	5
+const	HttpRequestTimeMax	32
+const	HttpPushWaitEnableComplete	0
+const	HttpPushWaitReceiveComplete	1
+const	HttpPushWaitSendComplete	2
+const	WININET_SYNC_MODE_NEVER	0
+const	WININET_SYNC_MODE_ON_EXPIRY	1
+const	WININET_SYNC_MODE_ONCE_PER_SESSION	2
+const	WININET_SYNC_MODE_ALWAYS	3
+const	WININET_SYNC_MODE_AUTOMATIC	4
+const	WININET_SYNC_MODE_DEFAULT	4
+const	AppCacheStateNoUpdateNeeded	0
+const	AppCacheStateUpdateNeeded	1
+const	AppCacheStateUpdateNeededNew	2
+const	AppCacheStateUpdateNeededMasterOnly	3
+const	AppCacheFinalizeStateIncomplete	0
+const	AppCacheFinalizeStateManifestChange	1
+const	AppCacheFinalizeStateComplete	2
+const	UrlCacheLimitTypeIE	0
+const	UrlCacheLimitTypeIETotal	1
+const	UrlCacheLimitTypeAppContainer	2
+const	UrlCacheLimitTypeAppContainerTotal	3
+const	UrlCacheLimitTypeNum	4
+const	HTTP_WEB_SOCKET_SEND_OPERATION	0
+const	HTTP_WEB_SOCKET_RECEIVE_OPERATION	1
+const	HTTP_WEB_SOCKET_CLOSE_OPERATION	2
+const	HTTP_WEB_SOCKET_SHUTDOWN_OPERATION	3
+const	HTTP_WEB_SOCKET_BINARY_MESSAGE_TYPE	0
+const	HTTP_WEB_SOCKET_BINARY_FRAGMENT_TYPE	1
+const	HTTP_WEB_SOCKET_UTF8_MESSAGE_TYPE	2
+const	HTTP_WEB_SOCKET_UTF8_FRAGMENT_TYPE	3
+const	HTTP_WEB_SOCKET_CLOSE_TYPE	4
+const	HTTP_WEB_SOCKET_PING_TYPE	5
+const	HTTP_WEB_SOCKET_SUCCESS_CLOSE_STATUS	1000
+const	HTTP_WEB_SOCKET_ENDPOINT_TERMINATED_CLOSE_STATUS	1001
+const	HTTP_WEB_SOCKET_PROTOCOL_ERROR_CLOSE_STATUS	1002
+const	HTTP_WEB_SOCKET_INVALID_DATA_TYPE_CLOSE_STATUS	1003
+const	HTTP_WEB_SOCKET_EMPTY_CLOSE_STATUS	1005
+const	HTTP_WEB_SOCKET_ABORTED_CLOSE_STATUS	1006
+const	HTTP_WEB_SOCKET_INVALID_PAYLOAD_CLOSE_STATUS	1007
+const	HTTP_WEB_SOCKET_POLICY_VIOLATION_CLOSE_STATUS	1008
+const	HTTP_WEB_SOCKET_MESSAGE_TOO_BIG_CLOSE_STATUS	1009
+const	HTTP_WEB_SOCKET_UNSUPPORTED_EXTENSIONS_CLOSE_STATUS	1010
+const	HTTP_WEB_SOCKET_SERVER_ERROR_CLOSE_STATUS	1011
+const	HTTP_WEB_SOCKET_SECURE_HANDSHAKE_ERROR_CLOSE_STATUS	1015
+const	POLICY_EXTENSION_TYPE_NONE	0
+const	POLICY_EXTENSION_TYPE_WINHTTP	1
+const	POLICY_EXTENSION_TYPE_WININET	2
+const	POLICY_EXTENSION_VERSION1	1

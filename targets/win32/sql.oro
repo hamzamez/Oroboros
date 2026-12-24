@@ -1,0 +1,374 @@
+// sql.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/sql.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/sql {
+    use windows/sqltypes
+    pub fn SQLCancel(StatementHandle ∈ sqltypes.SQLHSTMT) (r ∈ sqltypes.SQLRETURN) { host expr call SQLCancel stdcall lib "odbc32" }
+    pub fn SQLCancelHandle(HandleType ∈ sqltypes.SQLSMALLINT, InputHandle ∈ sqltypes.SQLHANDLE) (r ∈ sqltypes.SQLRETURN) { host expr call SQLCancelHandle stdcall lib "odbc32" }
+    pub fn SQLCloseCursor(StatementHandle ∈ sqltypes.SQLHSTMT) (r ∈ sqltypes.SQLRETURN) { host expr call SQLCloseCursor stdcall lib "odbc32" }
+    pub fn SQLColAttribute(StatementHandle ∈ sqltypes.SQLHSTMT, ColumnNumber ∈ sqltypes.SQLUSMALLINT, FieldIdentifier ∈ sqltypes.SQLUSMALLINT, CharacterAttribute ∈ Array(0..255) inout, NumericAttribute ∈ Option(ptr)) (StringLength ∈ sqltypes.SQLSMALLINT, r ∈ sqltypes.SQLRETURN) where len(CharacterAttribute) <= 2^15-1 { host expr call SQLColAttribute(StatementHandle, ColumnNumber, FieldIdentifier, CharacterAttribute, len(CharacterAttribute), &StringLength, NumericAttribute) stdcall lib "odbc32" }
+    pub fn SQLColumns(StatementHandle ∈ sqltypes.SQLHSTMT, CatalogName ∈ Array(0..255), SchemaName ∈ Array(0..255), TableName ∈ Array(0..255), ColumnName ∈ Array(0..255)) (r ∈ sqltypes.SQLRETURN) where len(CatalogName) <= 2^15-1 && len(SchemaName) <= 2^15-1 && len(TableName) <= 2^15-1 && len(ColumnName) <= 2^15-1 ensure CatalogName' == CatalogName && SchemaName' == SchemaName && TableName' == TableName && ColumnName' == ColumnName { host expr call SQLColumns(StatementHandle, CatalogName, len(CatalogName), SchemaName, len(SchemaName), TableName, len(TableName), ColumnName, len(ColumnName)) stdcall lib "odbc32" }
+    pub fn SQLCompleteAsync(HandleType ∈ sqltypes.SQLSMALLINT, Handle ∈ sqltypes.SQLHANDLE) (AsyncRetCodePtr ∈ sqltypes.RETCODE, r ∈ sqltypes.SQLRETURN) { host expr call SQLCompleteAsync(HandleType, Handle, &AsyncRetCodePtr) stdcall lib "odbc32" }
+    pub fn SQLConnect(ConnectionHandle ∈ sqltypes.SQLHDBC, ServerName ∈ Array(0..255), UserName ∈ Array(0..255), Authentication ∈ Array(0..255)) (r ∈ sqltypes.SQLRETURN) where len(ServerName) <= 2^15-1 && len(UserName) <= 2^15-1 && len(Authentication) <= 2^15-1 ensure ServerName' == ServerName && UserName' == UserName && Authentication' == Authentication { host expr call SQLConnect(ConnectionHandle, ServerName, len(ServerName), UserName, len(UserName), Authentication, len(Authentication)) stdcall lib "odbc32" }
+    pub fn SQLCopyDesc(SourceDescHandle ∈ sqltypes.SQLHDESC, TargetDescHandle ∈ sqltypes.SQLHDESC) (r ∈ sqltypes.SQLRETURN) { host expr call SQLCopyDesc stdcall lib "odbc32" }
+    pub fn SQLDataSources(EnvironmentHandle ∈ sqltypes.SQLHENV, Direction ∈ sqltypes.SQLUSMALLINT, ServerName ∈ Array(0..255) inout, Description ∈ Array(0..255) inout) (NameLength1Ptr ∈ sqltypes.SQLSMALLINT, NameLength2Ptr ∈ sqltypes.SQLSMALLINT, r ∈ sqltypes.SQLRETURN) where len(ServerName) <= 2^15-1 && len(Description) <= 2^15-1 { host expr call SQLDataSources(EnvironmentHandle, Direction, ServerName, len(ServerName), &NameLength1Ptr, Description, len(Description), &NameLength2Ptr) stdcall lib "odbc32" }
+    pub fn SQLDescribeCol(StatementHandle ∈ sqltypes.SQLHSTMT, ColumnNumber ∈ sqltypes.SQLUSMALLINT, ColumnName ∈ Array(0..255) inout, ColumnSize ∈ Option(ptr)) (NameLength ∈ sqltypes.SQLSMALLINT, DataType ∈ sqltypes.SQLSMALLINT, DecimalDigits ∈ sqltypes.SQLSMALLINT, Nullable ∈ sqltypes.SQLSMALLINT, r ∈ sqltypes.SQLRETURN) where len(ColumnName) <= 2^15-1 { host expr call SQLDescribeCol(StatementHandle, ColumnNumber, ColumnName, len(ColumnName), &NameLength, &DataType, ColumnSize, &DecimalDigits, &Nullable) stdcall lib "odbc32" }
+    pub fn SQLDisconnect(ConnectionHandle ∈ sqltypes.SQLHDBC) (r ∈ sqltypes.SQLRETURN) { host expr call SQLDisconnect stdcall lib "odbc32" }
+    pub fn SQLEndTran(HandleType ∈ sqltypes.SQLSMALLINT, Handle ∈ sqltypes.SQLHANDLE, CompletionType ∈ sqltypes.SQLSMALLINT) (r ∈ sqltypes.SQLRETURN) { host expr call SQLEndTran stdcall lib "odbc32" }
+    pub fn SQLError(EnvironmentHandle ∈ sqltypes.SQLHENV, ConnectionHandle ∈ sqltypes.SQLHDBC, StatementHandle ∈ sqltypes.SQLHSTMT, Sqlstate ∈ Array(0..255) inout, MessageText ∈ Array(0..255) inout) (NativeError ∈ sqltypes.SQLINTEGER, TextLength ∈ sqltypes.SQLSMALLINT, r ∈ sqltypes.SQLRETURN) where len(Sqlstate) >= 6 && len(MessageText) <= 2^15-1 { host expr call SQLError(EnvironmentHandle, ConnectionHandle, StatementHandle, Sqlstate, &NativeError, MessageText, len(MessageText), &TextLength) stdcall lib "odbc32" }
+    pub fn SQLExecDirect(StatementHandle ∈ sqltypes.SQLHSTMT, StatementText ∈ Array(0..255)) (r ∈ sqltypes.SQLRETURN) where len(StatementText) <= 2^31-1 ensure StatementText' == StatementText { host expr call SQLExecDirect(StatementHandle, StatementText, len(StatementText)) stdcall lib "odbc32" }
+    pub fn SQLExecute(StatementHandle ∈ sqltypes.SQLHSTMT) (r ∈ sqltypes.SQLRETURN) { host expr call SQLExecute stdcall lib "odbc32" }
+    pub fn SQLFetch(StatementHandle ∈ sqltypes.SQLHSTMT) (r ∈ sqltypes.SQLRETURN) { host expr call SQLFetch stdcall lib "odbc32" }
+    pub fn SQLFreeConnect(ConnectionHandle ∈ sqltypes.SQLHDBC) (r ∈ sqltypes.SQLRETURN) { host expr call SQLFreeConnect stdcall lib "odbc32" }
+    pub fn SQLFreeEnv(EnvironmentHandle ∈ sqltypes.SQLHENV) (r ∈ sqltypes.SQLRETURN) { host expr call SQLFreeEnv stdcall lib "odbc32" }
+    pub fn SQLFreeHandle(HandleType ∈ sqltypes.SQLSMALLINT, Handle ∈ sqltypes.SQLHANDLE) (r ∈ sqltypes.SQLRETURN) { host expr call SQLFreeHandle stdcall lib "odbc32" }
+    pub fn SQLFreeStmt(StatementHandle ∈ sqltypes.SQLHSTMT, Option ∈ sqltypes.SQLUSMALLINT) (r ∈ sqltypes.SQLRETURN) { host expr call SQLFreeStmt stdcall lib "odbc32" }
+    pub fn SQLGetConnectAttr(ConnectionHandle ∈ sqltypes.SQLHDBC, Attribute ∈ sqltypes.SQLINTEGER, Value ∈ Option(ptr), BufferLength ∈ sqltypes.SQLINTEGER) (StringLengthPtr ∈ sqltypes.SQLINTEGER, r ∈ sqltypes.SQLRETURN) { host expr call SQLGetConnectAttr(ConnectionHandle, Attribute, Value, BufferLength, &StringLengthPtr) stdcall lib "odbc32" }
+    pub fn SQLGetCursorName(StatementHandle ∈ sqltypes.SQLHSTMT, CursorName ∈ Array(0..255) inout) (NameLengthPtr ∈ sqltypes.SQLSMALLINT, r ∈ sqltypes.SQLRETURN) where len(CursorName) <= 2^15-1 { host expr call SQLGetCursorName(StatementHandle, CursorName, len(CursorName), &NameLengthPtr) stdcall lib "odbc32" }
+    pub fn SQLGetDescField(DescriptorHandle ∈ sqltypes.SQLHDESC, RecNumber ∈ sqltypes.SQLSMALLINT, FieldIdentifier ∈ sqltypes.SQLSMALLINT, Value ∈ Option(ptr), BufferLength ∈ sqltypes.SQLINTEGER) (StringLength ∈ sqltypes.SQLINTEGER, r ∈ sqltypes.SQLRETURN) { host expr call SQLGetDescField(DescriptorHandle, RecNumber, FieldIdentifier, Value, BufferLength, &StringLength) stdcall lib "odbc32" }
+    pub fn SQLGetDescRec(DescriptorHandle ∈ sqltypes.SQLHDESC, RecNumber ∈ sqltypes.SQLSMALLINT, Name ∈ Array(0..255) inout, LengthPtr ∈ Option(ptr)) (StringLengthPtr ∈ sqltypes.SQLSMALLINT, TypePtr ∈ sqltypes.SQLSMALLINT, SubTypePtr ∈ sqltypes.SQLSMALLINT, PrecisionPtr ∈ sqltypes.SQLSMALLINT, ScalePtr ∈ sqltypes.SQLSMALLINT, NullablePtr ∈ sqltypes.SQLSMALLINT, r ∈ sqltypes.SQLRETURN) where len(Name) <= 2^15-1 { host expr call SQLGetDescRec(DescriptorHandle, RecNumber, Name, len(Name), &StringLengthPtr, &TypePtr, &SubTypePtr, LengthPtr, &PrecisionPtr, &ScalePtr, &NullablePtr) stdcall lib "odbc32" }
+    pub fn SQLGetDiagField(HandleType ∈ sqltypes.SQLSMALLINT, Handle ∈ sqltypes.SQLHANDLE, RecNumber ∈ sqltypes.SQLSMALLINT, DiagIdentifier ∈ sqltypes.SQLSMALLINT, DiagInfo ∈ Option(ptr), BufferLength ∈ sqltypes.SQLSMALLINT) (StringLength ∈ sqltypes.SQLSMALLINT, r ∈ sqltypes.SQLRETURN) { host expr call SQLGetDiagField(HandleType, Handle, RecNumber, DiagIdentifier, DiagInfo, BufferLength, &StringLength) stdcall lib "odbc32" }
+    pub fn SQLGetFunctions(ConnectionHandle ∈ sqltypes.SQLHDBC, FunctionId ∈ sqltypes.SQLUSMALLINT, Supported ∈ Option(ptr)) (r ∈ sqltypes.SQLRETURN) { host expr call SQLGetFunctions stdcall lib "odbc32" }
+    pub fn SQLGetInfo(ConnectionHandle ∈ sqltypes.SQLHDBC, InfoType ∈ sqltypes.SQLUSMALLINT, InfoValue ∈ Array(0..255) inout) (StringLengthPtr ∈ sqltypes.SQLSMALLINT, r ∈ sqltypes.SQLRETURN) where len(InfoValue) <= 2^15-1 { host expr call SQLGetInfo(ConnectionHandle, InfoType, InfoValue, len(InfoValue), &StringLengthPtr) stdcall lib "odbc32" }
+    pub fn SQLGetStmtAttr(StatementHandle ∈ sqltypes.SQLHSTMT, Attribute ∈ sqltypes.SQLINTEGER, Value ∈ Option(ptr), BufferLength ∈ sqltypes.SQLINTEGER) (StringLength ∈ sqltypes.SQLINTEGER, r ∈ sqltypes.SQLRETURN) { host expr call SQLGetStmtAttr(StatementHandle, Attribute, Value, BufferLength, &StringLength) stdcall lib "odbc32" }
+    pub fn SQLGetTypeInfo(StatementHandle ∈ sqltypes.SQLHSTMT, DataType ∈ sqltypes.SQLSMALLINT) (r ∈ sqltypes.SQLRETURN) { host expr call SQLGetTypeInfo stdcall lib "odbc32" }
+    pub fn SQLNumResultCols(StatementHandle ∈ sqltypes.SQLHSTMT) (ColumnCount ∈ sqltypes.SQLSMALLINT, r ∈ sqltypes.SQLRETURN) { host expr call SQLNumResultCols(StatementHandle, &ColumnCount) stdcall lib "odbc32" }
+    pub fn SQLParamData(StatementHandle ∈ sqltypes.SQLHSTMT, Value ∈ Option(ptr)) (r ∈ sqltypes.SQLRETURN) { host expr call SQLParamData stdcall lib "odbc32" }
+    pub fn SQLPrepare(StatementHandle ∈ sqltypes.SQLHSTMT, StatementText ∈ Array(0..255)) (r ∈ sqltypes.SQLRETURN) where len(StatementText) <= 2^31-1 ensure StatementText' == StatementText { host expr call SQLPrepare(StatementHandle, StatementText, len(StatementText)) stdcall lib "odbc32" }
+    pub fn SQLSetConnectAttr(ConnectionHandle ∈ sqltypes.SQLHDBC, Attribute ∈ sqltypes.SQLINTEGER, Value ∈ Array(0..255)) (r ∈ sqltypes.SQLRETURN) where len(Value) <= 2^31-1 ensure Value' == Value { host expr call SQLSetConnectAttr(ConnectionHandle, Attribute, Value, len(Value)) stdcall lib "odbc32" }
+    pub fn SQLSetCursorName(StatementHandle ∈ sqltypes.SQLHSTMT, CursorName ∈ Array(0..255)) (r ∈ sqltypes.SQLRETURN) where len(CursorName) <= 2^15-1 ensure CursorName' == CursorName { host expr call SQLSetCursorName(StatementHandle, CursorName, len(CursorName)) stdcall lib "odbc32" }
+    pub fn SQLSetEnvAttr(EnvironmentHandle ∈ sqltypes.SQLHENV, Attribute ∈ sqltypes.SQLINTEGER, Value ∈ Array(0..255)) (r ∈ sqltypes.SQLRETURN) where len(Value) <= 2^31-1 ensure Value' == Value { host expr call SQLSetEnvAttr(EnvironmentHandle, Attribute, Value, len(Value)) stdcall lib "odbc32" }
+    pub fn SQLSpecialColumns(StatementHandle ∈ sqltypes.SQLHSTMT, IdentifierType ∈ sqltypes.SQLUSMALLINT, CatalogName ∈ Array(0..255), SchemaName ∈ Array(0..255), TableName ∈ Array(0..255), Scope ∈ sqltypes.SQLUSMALLINT, Nullable ∈ sqltypes.SQLUSMALLINT) (r ∈ sqltypes.SQLRETURN) where len(CatalogName) <= 2^15-1 && len(SchemaName) <= 2^15-1 && len(TableName) <= 2^15-1 ensure CatalogName' == CatalogName && SchemaName' == SchemaName && TableName' == TableName { host expr call SQLSpecialColumns(StatementHandle, IdentifierType, CatalogName, len(CatalogName), SchemaName, len(SchemaName), TableName, len(TableName), Scope, Nullable) stdcall lib "odbc32" }
+    pub fn SQLStatistics(StatementHandle ∈ sqltypes.SQLHSTMT, CatalogName ∈ Array(0..255), SchemaName ∈ Array(0..255), TableName ∈ Array(0..255), Unique ∈ sqltypes.SQLUSMALLINT, Reserved ∈ sqltypes.SQLUSMALLINT) (r ∈ sqltypes.SQLRETURN) where len(CatalogName) <= 2^15-1 && len(SchemaName) <= 2^15-1 && len(TableName) <= 2^15-1 ensure CatalogName' == CatalogName && SchemaName' == SchemaName && TableName' == TableName { host expr call SQLStatistics(StatementHandle, CatalogName, len(CatalogName), SchemaName, len(SchemaName), TableName, len(TableName), Unique, Reserved) stdcall lib "odbc32" }
+    pub fn SQLTables(StatementHandle ∈ sqltypes.SQLHSTMT, CatalogName ∈ Array(0..255), SchemaName ∈ Array(0..255), TableName ∈ Array(0..255), TableType ∈ Array(0..255)) (r ∈ sqltypes.SQLRETURN) where len(CatalogName) <= 2^15-1 && len(SchemaName) <= 2^15-1 && len(TableName) <= 2^15-1 && len(TableType) <= 2^15-1 ensure CatalogName' == CatalogName && SchemaName' == SchemaName && TableName' == TableName && TableType' == TableType { host expr call SQLTables(StatementHandle, CatalogName, len(CatalogName), SchemaName, len(SchemaName), TableName, len(TableName), TableType, len(TableType)) stdcall lib "odbc32" }
+    pub fn SQLTransact(EnvironmentHandle ∈ sqltypes.SQLHENV, ConnectionHandle ∈ sqltypes.SQLHDBC, CompletionType ∈ sqltypes.SQLUSMALLINT) (r ∈ sqltypes.SQLRETURN) { host expr call SQLTransact stdcall lib "odbc32" }
+    pub ODBCVER = 896
+    pub SQL_NULL_DATA = -1
+    pub SQL_DATA_AT_EXEC = -2
+    pub SQL_SUCCESS = 0
+    pub SQL_SUCCESS_WITH_INFO = 1
+    pub SQL_NO_DATA = 100
+    pub SQL_PARAM_DATA_AVAILABLE = 101
+    pub SQL_ERROR = -1
+    pub SQL_INVALID_HANDLE = -2
+    pub SQL_STILL_EXECUTING = 2
+    pub SQL_NEED_DATA = 99
+    pub SQL_NTS = -3
+    pub SQL_NTSL = -3
+    pub SQL_MAX_MESSAGE_LENGTH = 512
+    pub SQL_DATE_LEN = 10
+    pub SQL_TIME_LEN = 8
+    pub SQL_TIMESTAMP_LEN = 19
+    pub SQL_HANDLE_ENV = 1
+    pub SQL_HANDLE_DBC = 2
+    pub SQL_HANDLE_STMT = 3
+    pub SQL_HANDLE_DESC = 4
+    pub SQL_ATTR_OUTPUT_NTS = 10001
+    pub SQL_ATTR_AUTO_IPD = 10001
+    pub SQL_ATTR_METADATA_ID = 10014
+    pub SQL_ATTR_APP_ROW_DESC = 10010
+    pub SQL_ATTR_APP_PARAM_DESC = 10011
+    pub SQL_ATTR_IMP_ROW_DESC = 10012
+    pub SQL_ATTR_IMP_PARAM_DESC = 10013
+    pub SQL_ATTR_CURSOR_SCROLLABLE = -1
+    pub SQL_ATTR_CURSOR_SENSITIVITY = -2
+    pub SQL_NONSCROLLABLE = 0
+    pub SQL_SCROLLABLE = 1
+    pub SQL_DESC_COUNT = 1001
+    pub SQL_DESC_TYPE = 1002
+    pub SQL_DESC_LENGTH = 1003
+    pub SQL_DESC_OCTET_LENGTH_PTR = 1004
+    pub SQL_DESC_PRECISION = 1005
+    pub SQL_DESC_SCALE = 1006
+    pub SQL_DESC_DATETIME_INTERVAL_CODE = 1007
+    pub SQL_DESC_NULLABLE = 1008
+    pub SQL_DESC_INDICATOR_PTR = 1009
+    pub SQL_DESC_DATA_PTR = 1010
+    pub SQL_DESC_NAME = 1011
+    pub SQL_DESC_UNNAMED = 1012
+    pub SQL_DESC_OCTET_LENGTH = 1013
+    pub SQL_DESC_ALLOC_TYPE = 1099
+    pub SQL_DIAG_RETURNCODE = 1
+    pub SQL_DIAG_NUMBER = 2
+    pub SQL_DIAG_ROW_COUNT = 3
+    pub SQL_DIAG_SQLSTATE = 4
+    pub SQL_DIAG_NATIVE = 5
+    pub SQL_DIAG_MESSAGE_TEXT = 6
+    pub SQL_DIAG_DYNAMIC_FUNCTION = 7
+    pub SQL_DIAG_CLASS_ORIGIN = 8
+    pub SQL_DIAG_SUBCLASS_ORIGIN = 9
+    pub SQL_DIAG_CONNECTION_NAME = 10
+    pub SQL_DIAG_SERVER_NAME = 11
+    pub SQL_DIAG_DYNAMIC_FUNCTION_CODE = 12
+    pub SQL_DIAG_ALTER_DOMAIN = 3
+    pub SQL_DIAG_ALTER_TABLE = 4
+    pub SQL_DIAG_CALL = 7
+    pub SQL_DIAG_CREATE_ASSERTION = 6
+    pub SQL_DIAG_CREATE_CHARACTER_SET = 8
+    pub SQL_DIAG_CREATE_COLLATION = 10
+    pub SQL_DIAG_CREATE_DOMAIN = 23
+    pub SQL_DIAG_CREATE_INDEX = -1
+    pub SQL_DIAG_CREATE_SCHEMA = 64
+    pub SQL_DIAG_CREATE_TABLE = 77
+    pub SQL_DIAG_CREATE_TRANSLATION = 79
+    pub SQL_DIAG_CREATE_VIEW = 84
+    pub SQL_DIAG_DELETE_WHERE = 19
+    pub SQL_DIAG_DROP_ASSERTION = 24
+    pub SQL_DIAG_DROP_CHARACTER_SET = 25
+    pub SQL_DIAG_DROP_COLLATION = 26
+    pub SQL_DIAG_DROP_DOMAIN = 27
+    pub SQL_DIAG_DROP_INDEX = -2
+    pub SQL_DIAG_DROP_SCHEMA = 31
+    pub SQL_DIAG_DROP_TABLE = 32
+    pub SQL_DIAG_DROP_TRANSLATION = 33
+    pub SQL_DIAG_DROP_VIEW = 36
+    pub SQL_DIAG_DYNAMIC_DELETE_CURSOR = 38
+    pub SQL_DIAG_DYNAMIC_UPDATE_CURSOR = 81
+    pub SQL_DIAG_GRANT = 48
+    pub SQL_DIAG_INSERT = 50
+    pub SQL_DIAG_REVOKE = 59
+    pub SQL_DIAG_SELECT_CURSOR = 85
+    pub SQL_DIAG_UNKNOWN_STATEMENT = 0
+    pub SQL_DIAG_UPDATE_WHERE = 82
+    pub SQL_UNKNOWN_TYPE = 0
+    pub SQL_CHAR = 1
+    pub SQL_NUMERIC = 2
+    pub SQL_DECIMAL = 3
+    pub SQL_INTEGER = 4
+    pub SQL_SMALLINT = 5
+    pub SQL_FLOAT = 6
+    pub SQL_REAL = 7
+    pub SQL_DOUBLE = 8
+    pub SQL_DATETIME = 9
+    pub SQL_VARCHAR = 12
+    pub SQL_TYPE_DATE = 91
+    pub SQL_TYPE_TIME = 92
+    pub SQL_TYPE_TIMESTAMP = 93
+    pub SQL_UNSPECIFIED = 0
+    pub SQL_INSENSITIVE = 1
+    pub SQL_SENSITIVE = 2
+    pub SQL_ALL_TYPES = 0
+    pub SQL_DEFAULT = 99
+    pub SQL_ARD_TYPE = -99
+    pub SQL_APD_TYPE = -100
+    pub SQL_CODE_DATE = 1
+    pub SQL_CODE_TIME = 2
+    pub SQL_CODE_TIMESTAMP = 3
+    pub SQL_FALSE = 0
+    pub SQL_TRUE = 1
+    pub SQL_NO_NULLS = 0
+    pub SQL_NULLABLE = 1
+    pub SQL_NULLABLE_UNKNOWN = 2
+    pub SQL_PRED_NONE = 0
+    pub SQL_PRED_CHAR = 1
+    pub SQL_PRED_BASIC = 2
+    pub SQL_NAMED = 0
+    pub SQL_UNNAMED = 1
+    pub SQL_DESC_ALLOC_AUTO = 1
+    pub SQL_DESC_ALLOC_USER = 2
+    pub SQL_CLOSE = 0
+    pub SQL_DROP = 1
+    pub SQL_UNBIND = 2
+    pub SQL_RESET_PARAMS = 3
+    pub SQL_FETCH_NEXT = 1
+    pub SQL_FETCH_FIRST = 2
+    pub SQL_FETCH_LAST = 3
+    pub SQL_FETCH_PRIOR = 4
+    pub SQL_FETCH_ABSOLUTE = 5
+    pub SQL_FETCH_RELATIVE = 6
+    pub SQL_COMMIT = 0
+    pub SQL_ROLLBACK = 1
+    pub SQL_NULL_HENV = 0
+    pub SQL_NULL_HDBC = 0
+    pub SQL_NULL_HSTMT = 0
+    pub SQL_NULL_HDESC = 0
+    pub SQL_NULL_HANDLE = 0
+    pub SQL_SCOPE_CURROW = 0
+    pub SQL_SCOPE_TRANSACTION = 1
+    pub SQL_SCOPE_SESSION = 2
+    pub SQL_PC_UNKNOWN = 0
+    pub SQL_PC_NON_PSEUDO = 1
+    pub SQL_PC_PSEUDO = 2
+    pub SQL_ROW_IDENTIFIER = 1
+    pub SQL_INDEX_UNIQUE = 0
+    pub SQL_INDEX_ALL = 1
+    pub SQL_INDEX_CLUSTERED = 1
+    pub SQL_INDEX_HASHED = 2
+    pub SQL_INDEX_OTHER = 3
+    pub SQL_API_SQLALLOCCONNECT = 1
+    pub SQL_API_SQLALLOCENV = 2
+    pub SQL_API_SQLALLOCHANDLE = 1001
+    pub SQL_API_SQLALLOCSTMT = 3
+    pub SQL_API_SQLBINDCOL = 4
+    pub SQL_API_SQLBINDPARAM = 1002
+    pub SQL_API_SQLCANCEL = 5
+    pub SQL_API_SQLCLOSECURSOR = 1003
+    pub SQL_API_SQLCOLATTRIBUTE = 6
+    pub SQL_API_SQLCOLUMNS = 40
+    pub SQL_API_SQLCONNECT = 7
+    pub SQL_API_SQLCOPYDESC = 1004
+    pub SQL_API_SQLDATASOURCES = 57
+    pub SQL_API_SQLDESCRIBECOL = 8
+    pub SQL_API_SQLDISCONNECT = 9
+    pub SQL_API_SQLENDTRAN = 1005
+    pub SQL_API_SQLERROR = 10
+    pub SQL_API_SQLEXECDIRECT = 11
+    pub SQL_API_SQLEXECUTE = 12
+    pub SQL_API_SQLFETCH = 13
+    pub SQL_API_SQLFETCHSCROLL = 1021
+    pub SQL_API_SQLFREECONNECT = 14
+    pub SQL_API_SQLFREEENV = 15
+    pub SQL_API_SQLFREEHANDLE = 1006
+    pub SQL_API_SQLFREESTMT = 16
+    pub SQL_API_SQLGETCONNECTATTR = 1007
+    pub SQL_API_SQLGETCONNECTOPTION = 42
+    pub SQL_API_SQLGETCURSORNAME = 17
+    pub SQL_API_SQLGETDATA = 43
+    pub SQL_API_SQLGETDESCFIELD = 1008
+    pub SQL_API_SQLGETDESCREC = 1009
+    pub SQL_API_SQLGETDIAGFIELD = 1010
+    pub SQL_API_SQLGETDIAGREC = 1011
+    pub SQL_API_SQLGETENVATTR = 1012
+    pub SQL_API_SQLGETFUNCTIONS = 44
+    pub SQL_API_SQLGETINFO = 45
+    pub SQL_API_SQLGETSTMTATTR = 1014
+    pub SQL_API_SQLGETSTMTOPTION = 46
+    pub SQL_API_SQLGETTYPEINFO = 47
+    pub SQL_API_SQLNUMRESULTCOLS = 18
+    pub SQL_API_SQLPARAMDATA = 48
+    pub SQL_API_SQLPREPARE = 19
+    pub SQL_API_SQLPUTDATA = 49
+    pub SQL_API_SQLROWCOUNT = 20
+    pub SQL_API_SQLSETCONNECTATTR = 1016
+    pub SQL_API_SQLSETCONNECTOPTION = 50
+    pub SQL_API_SQLSETCURSORNAME = 21
+    pub SQL_API_SQLSETDESCFIELD = 1017
+    pub SQL_API_SQLSETDESCREC = 1018
+    pub SQL_API_SQLSETENVATTR = 1019
+    pub SQL_API_SQLSETPARAM = 22
+    pub SQL_API_SQLSETSTMTATTR = 1020
+    pub SQL_API_SQLSETSTMTOPTION = 51
+    pub SQL_API_SQLSPECIALCOLUMNS = 52
+    pub SQL_API_SQLSTATISTICS = 53
+    pub SQL_API_SQLTABLES = 54
+    pub SQL_API_SQLTRANSACT = 23
+    pub SQL_API_SQLCANCELHANDLE = 1550
+    pub SQL_API_SQLCOMPLETEASYNC = 1551
+    pub SQL_MAX_DRIVER_CONNECTIONS = 0
+    pub SQL_MAXIMUM_DRIVER_CONNECTIONS = 0
+    pub SQL_MAX_CONCURRENT_ACTIVITIES = 1
+    pub SQL_MAXIMUM_CONCURRENT_ACTIVITIES = 1
+    pub SQL_DATA_SOURCE_NAME = 2
+    pub SQL_FETCH_DIRECTION = 8
+    pub SQL_SERVER_NAME = 13
+    pub SQL_SEARCH_PATTERN_ESCAPE = 14
+    pub SQL_DBMS_NAME = 17
+    pub SQL_DBMS_VER = 18
+    pub SQL_ACCESSIBLE_TABLES = 19
+    pub SQL_ACCESSIBLE_PROCEDURES = 20
+    pub SQL_CURSOR_COMMIT_BEHAVIOR = 23
+    pub SQL_DATA_SOURCE_READ_ONLY = 25
+    pub SQL_DEFAULT_TXN_ISOLATION = 26
+    pub SQL_IDENTIFIER_CASE = 28
+    pub SQL_IDENTIFIER_QUOTE_CHAR = 29
+    pub SQL_MAX_COLUMN_NAME_LEN = 30
+    pub SQL_MAXIMUM_COLUMN_NAME_LENGTH = 30
+    pub SQL_MAX_CURSOR_NAME_LEN = 31
+    pub SQL_MAXIMUM_CURSOR_NAME_LENGTH = 31
+    pub SQL_MAX_SCHEMA_NAME_LEN = 32
+    pub SQL_MAXIMUM_SCHEMA_NAME_LENGTH = 32
+    pub SQL_MAX_CATALOG_NAME_LEN = 34
+    pub SQL_MAXIMUM_CATALOG_NAME_LENGTH = 34
+    pub SQL_MAX_TABLE_NAME_LEN = 35
+    pub SQL_SCROLL_CONCURRENCY = 43
+    pub SQL_TXN_CAPABLE = 46
+    pub SQL_TRANSACTION_CAPABLE = 46
+    pub SQL_USER_NAME = 47
+    pub SQL_TXN_ISOLATION_OPTION = 72
+    pub SQL_TRANSACTION_ISOLATION_OPTION = 72
+    pub SQL_INTEGRITY = 73
+    pub SQL_GETDATA_EXTENSIONS = 81
+    pub SQL_NULL_COLLATION = 85
+    pub SQL_ALTER_TABLE = 86
+    pub SQL_ORDER_BY_COLUMNS_IN_SELECT = 90
+    pub SQL_SPECIAL_CHARACTERS = 94
+    pub SQL_MAX_COLUMNS_IN_GROUP_BY = 97
+    pub SQL_MAXIMUM_COLUMNS_IN_GROUP_BY = 97
+    pub SQL_MAX_COLUMNS_IN_INDEX = 98
+    pub SQL_MAXIMUM_COLUMNS_IN_INDEX = 98
+    pub SQL_MAX_COLUMNS_IN_ORDER_BY = 99
+    pub SQL_MAXIMUM_COLUMNS_IN_ORDER_BY = 99
+    pub SQL_MAX_COLUMNS_IN_SELECT = 100
+    pub SQL_MAXIMUM_COLUMNS_IN_SELECT = 100
+    pub SQL_MAX_COLUMNS_IN_TABLE = 101
+    pub SQL_MAX_INDEX_SIZE = 102
+    pub SQL_MAXIMUM_INDEX_SIZE = 102
+    pub SQL_MAX_ROW_SIZE = 104
+    pub SQL_MAXIMUM_ROW_SIZE = 104
+    pub SQL_MAX_STATEMENT_LEN = 105
+    pub SQL_MAXIMUM_STATEMENT_LENGTH = 105
+    pub SQL_MAX_TABLES_IN_SELECT = 106
+    pub SQL_MAXIMUM_TABLES_IN_SELECT = 106
+    pub SQL_MAX_USER_NAME_LEN = 107
+    pub SQL_MAXIMUM_USER_NAME_LENGTH = 107
+    pub SQL_OJ_CAPABILITIES = 115
+    pub SQL_OUTER_JOIN_CAPABILITIES = 115
+    pub SQL_XOPEN_CLI_YEAR = 10000
+    pub SQL_CURSOR_SENSITIVITY = 10001
+    pub SQL_DESCRIBE_PARAMETER = 10002
+    pub SQL_CATALOG_NAME = 10003
+    pub SQL_COLLATION_SEQ = 10004
+    pub SQL_MAX_IDENTIFIER_LEN = 10005
+    pub SQL_MAXIMUM_IDENTIFIER_LENGTH = 10005
+    pub SQL_AT_ADD_COLUMN = 1
+    pub SQL_AT_DROP_COLUMN = 2
+    pub SQL_AT_ADD_CONSTRAINT = 8
+    pub SQL_AM_NONE = 0
+    pub SQL_AM_CONNECTION = 1
+    pub SQL_AM_STATEMENT = 2
+    pub SQL_CB_DELETE = 0
+    pub SQL_CB_CLOSE = 1
+    pub SQL_CB_PRESERVE = 2
+    pub SQL_FD_FETCH_NEXT = 1
+    pub SQL_FD_FETCH_FIRST = 2
+    pub SQL_FD_FETCH_LAST = 4
+    pub SQL_FD_FETCH_PRIOR = 8
+    pub SQL_FD_FETCH_ABSOLUTE = 16
+    pub SQL_FD_FETCH_RELATIVE = 32
+    pub SQL_GD_ANY_COLUMN = 1
+    pub SQL_GD_ANY_ORDER = 2
+    pub SQL_IC_UPPER = 1
+    pub SQL_IC_LOWER = 2
+    pub SQL_IC_SENSITIVE = 3
+    pub SQL_IC_MIXED = 4
+    pub SQL_OJ_LEFT = 1
+    pub SQL_OJ_RIGHT = 2
+    pub SQL_OJ_FULL = 4
+    pub SQL_OJ_NESTED = 8
+    pub SQL_OJ_NOT_ORDERED = 16
+    pub SQL_OJ_INNER = 32
+    pub SQL_OJ_ALL_COMPARISON_OPS = 64
+    pub SQL_SCCO_READ_ONLY = 1
+    pub SQL_SCCO_LOCK = 2
+    pub SQL_SCCO_OPT_ROWVER = 4
+    pub SQL_SCCO_OPT_VALUES = 8
+    pub SQL_TC_NONE = 0
+    pub SQL_TC_DML = 1
+    pub SQL_TC_ALL = 2
+    pub SQL_TC_DDL_COMMIT = 3
+    pub SQL_TC_DDL_IGNORE = 4
+    pub SQL_TXN_READ_UNCOMMITTED = 1
+    pub SQL_TRANSACTION_READ_UNCOMMITTED = 1
+    pub SQL_TXN_READ_COMMITTED = 2
+    pub SQL_TRANSACTION_READ_COMMITTED = 2
+    pub SQL_TXN_REPEATABLE_READ = 4
+    pub SQL_TRANSACTION_REPEATABLE_READ = 4
+    pub SQL_TXN_SERIALIZABLE = 8
+    pub SQL_TRANSACTION_SERIALIZABLE = 8
+    pub SQL_NC_HIGH = 0
+    pub SQL_NC_LOW = 1
+}
+// left out, SQLLEN, a type that differs between x86_64 and i686: SQLBindCol, SQLFetchScroll, SQLGetData, SQLRowCount, SQLSetDescRec
+// left out, SQLULEN, a type that differs between x86_64 and i686: SQLBindParam, SQLSetConnectOption, SQLSetParam, SQLSetStmtOption
+// left out, a handle answered through a pointer: SQLAllocConnect, SQLAllocEnv, SQLAllocHandle, SQLAllocStmt
+// left out, a pointer to what the header does not say: SQLGetEnvAttr, SQLPutData, SQLSetDescField, SQLSetStmtAttr
+// left out, a pointer whose direction the header does not say: SQLGetConnectOption, SQLGetDiagRec, SQLGetStmtOption

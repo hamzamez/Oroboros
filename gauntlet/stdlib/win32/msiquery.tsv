@@ -1,0 +1,205 @@
+fn	MsiDatabaseOpenViewA	dll=msi x86=12	UINT __stdcall MsiDatabaseOpenViewA(MSIHANDLE hDatabase, LPCSTR szQuery, MSIHANDLE *phView)
+fn	MsiDatabaseOpenViewW	dll=msi x86=12	UINT __stdcall MsiDatabaseOpenViewW(MSIHANDLE hDatabase, LPCWSTR szQuery, MSIHANDLE *phView)
+fn	MsiViewGetErrorA	dll=msi x86=12	MSIDBERROR __stdcall MsiViewGetErrorA(MSIHANDLE hView, _Out_writes_opt_(*pcchBuf) LPSTR szColumnNameBuffer, _Inout_opt_ LPDWORD pcchBuf)
+fn	MsiViewGetErrorW	dll=msi x86=12	MSIDBERROR __stdcall MsiViewGetErrorW(MSIHANDLE hView, _Out_writes_opt_(*pcchBuf) LPWSTR szColumnNameBuffer, _Inout_opt_ LPDWORD pcchBuf)
+fn	MsiViewExecute	dll=msi x86=8	UINT __stdcall MsiViewExecute(MSIHANDLE hView, MSIHANDLE hRecord)
+fn	MsiViewFetch	dll=msi x86=8	UINT __stdcall MsiViewFetch(MSIHANDLE hView, MSIHANDLE *phRecord)
+fn	MsiViewModify	dll=msi x86=12	UINT __stdcall MsiViewModify(MSIHANDLE hView, MSIMODIFY eModifyMode, MSIHANDLE hRecord)
+fn	MsiViewGetColumnInfo	dll=msi x86=12	UINT __stdcall MsiViewGetColumnInfo(MSIHANDLE hView, MSICOLINFO eColumnInfo, MSIHANDLE *phRecord)
+fn	MsiViewClose	dll=msi x86=4	UINT __stdcall MsiViewClose(MSIHANDLE hView)
+fn	MsiDatabaseGetPrimaryKeysA	dll=msi x86=12	UINT __stdcall MsiDatabaseGetPrimaryKeysA(MSIHANDLE hDatabase, LPCSTR szTableName, MSIHANDLE *phRecord)
+fn	MsiDatabaseGetPrimaryKeysW	dll=msi x86=12	UINT __stdcall MsiDatabaseGetPrimaryKeysW(MSIHANDLE hDatabase, LPCWSTR szTableName, MSIHANDLE *phRecord)
+fn	MsiDatabaseIsTablePersistentA	dll=msi x86=8	MSICONDITION __stdcall MsiDatabaseIsTablePersistentA(MSIHANDLE hDatabase, LPCSTR szTableName)
+fn	MsiDatabaseIsTablePersistentW	dll=msi x86=8	MSICONDITION __stdcall MsiDatabaseIsTablePersistentW(MSIHANDLE hDatabase, LPCWSTR szTableName)
+fn	MsiGetSummaryInformationA	dll=msi x86=16	UINT __stdcall MsiGetSummaryInformationA(MSIHANDLE hDatabase, LPCSTR szDatabasePath, UINT uiUpdateCount, MSIHANDLE *phSummaryInfo)
+fn	MsiGetSummaryInformationW	dll=msi x86=16	UINT __stdcall MsiGetSummaryInformationW(MSIHANDLE hDatabase, LPCWSTR szDatabasePath, UINT uiUpdateCount, MSIHANDLE *phSummaryInfo)
+fn	MsiSummaryInfoGetPropertyCount	dll=msi x86=8	UINT __stdcall MsiSummaryInfoGetPropertyCount(MSIHANDLE hSummaryInfo, PUINT puiPropertyCount)
+fn	MsiSummaryInfoSetPropertyA	dll=msi x86=24	UINT __stdcall MsiSummaryInfoSetPropertyA(MSIHANDLE hSummaryInfo, UINT uiProperty, UINT uiDataType, INT iValue, FILETIME *pftValue, LPCSTR szValue)
+fn	MsiSummaryInfoSetPropertyW	dll=msi x86=24	UINT __stdcall MsiSummaryInfoSetPropertyW(MSIHANDLE hSummaryInfo, UINT uiProperty, UINT uiDataType, INT iValue, FILETIME *pftValue, LPCWSTR szValue)
+fn	MsiSummaryInfoGetPropertyA	dll=msi x86=28	UINT __stdcall MsiSummaryInfoGetPropertyA(MSIHANDLE hSummaryInfo, UINT uiProperty, _Out_ PUINT puiDataType, _Out_ LPINT piValue, _Out_opt_ FILETIME *pftValue, _Out_writes_opt_(*pcchValueBuf) LPSTR szValueBuf, _Inout_opt_ LPDWORD pcchValueBuf)
+fn	MsiSummaryInfoGetPropertyW	dll=msi x86=28	UINT __stdcall MsiSummaryInfoGetPropertyW(MSIHANDLE hSummaryInfo, UINT uiProperty, _Out_ PUINT puiDataType, _Out_ LPINT piValue, _Out_opt_ FILETIME *pftValue, _Out_writes_opt_(*pcchValueBuf) LPWSTR szValueBuf, _Inout_opt_ LPDWORD pcchValueBuf)
+fn	MsiSummaryInfoPersist	dll=msi x86=4	UINT __stdcall MsiSummaryInfoPersist(MSIHANDLE hSummaryInfo)
+fn	MsiOpenDatabaseA	dll=msi x86=12	UINT __stdcall MsiOpenDatabaseA(LPCSTR szDatabasePath, LPCSTR szPersist, MSIHANDLE *phDatabase)
+fn	MsiOpenDatabaseW	dll=msi x86=12	UINT __stdcall MsiOpenDatabaseW(LPCWSTR szDatabasePath, LPCWSTR szPersist, MSIHANDLE *phDatabase)
+fn	MsiDatabaseImportA	dll=msi x86=12	UINT __stdcall MsiDatabaseImportA(MSIHANDLE hDatabase, LPCSTR szFolderPath, LPCSTR szFileName)
+fn	MsiDatabaseImportW	dll=msi x86=12	UINT __stdcall MsiDatabaseImportW(MSIHANDLE hDatabase, LPCWSTR szFolderPath, LPCWSTR szFileName)
+fn	MsiDatabaseExportA	dll=msi x86=16	UINT __stdcall MsiDatabaseExportA(MSIHANDLE hDatabase, LPCSTR szTableName, LPCSTR szFolderPath, LPCSTR szFileName)
+fn	MsiDatabaseExportW	dll=msi x86=16	UINT __stdcall MsiDatabaseExportW(MSIHANDLE hDatabase, LPCWSTR szTableName, LPCWSTR szFolderPath, LPCWSTR szFileName)
+fn	MsiDatabaseMergeA	dll=msi x86=12	UINT __stdcall MsiDatabaseMergeA(MSIHANDLE hDatabase, MSIHANDLE hDatabaseMerge, LPCSTR szTableName)
+fn	MsiDatabaseMergeW	dll=msi x86=12	UINT __stdcall MsiDatabaseMergeW(MSIHANDLE hDatabase, MSIHANDLE hDatabaseMerge, LPCWSTR szTableName)
+fn	MsiDatabaseGenerateTransformA	dll=msi x86=20	UINT __stdcall MsiDatabaseGenerateTransformA(MSIHANDLE hDatabase, MSIHANDLE hDatabaseReference, LPCSTR szTransformFile, int iReserved1, int iReserved2)
+fn	MsiDatabaseGenerateTransformW	dll=msi x86=20	UINT __stdcall MsiDatabaseGenerateTransformW(MSIHANDLE hDatabase, MSIHANDLE hDatabaseReference, LPCWSTR szTransformFile, int iReserved1, int iReserved2)
+fn	MsiDatabaseApplyTransformA	dll=msi x86=12	UINT __stdcall MsiDatabaseApplyTransformA(MSIHANDLE hDatabase, LPCSTR szTransformFile, int iErrorConditions)
+fn	MsiDatabaseApplyTransformW	dll=msi x86=12	UINT __stdcall MsiDatabaseApplyTransformW(MSIHANDLE hDatabase, LPCWSTR szTransformFile, int iErrorConditions)
+fn	MsiCreateTransformSummaryInfoA	dll=msi x86=20	UINT __stdcall MsiCreateTransformSummaryInfoA(MSIHANDLE hDatabase, MSIHANDLE hDatabaseReference, LPCSTR szTransformFile, int iErrorConditions, int iValidation)
+fn	MsiCreateTransformSummaryInfoW	dll=msi x86=20	UINT __stdcall MsiCreateTransformSummaryInfoW(MSIHANDLE hDatabase, MSIHANDLE hDatabaseReference, LPCWSTR szTransformFile, int iErrorConditions, int iValidation)
+fn	MsiDatabaseCommit	dll=msi x86=4	UINT __stdcall MsiDatabaseCommit(MSIHANDLE hDatabase)
+fn	MsiGetDatabaseState	dll=msi x86=4	MSIDBSTATE __stdcall MsiGetDatabaseState(MSIHANDLE hDatabase)
+fn	MsiCreateRecord	dll=msi x86=4	MSIHANDLE __stdcall MsiCreateRecord(UINT cParams)
+fn	MsiRecordIsNull	dll=msi x86=8	BOOL __stdcall MsiRecordIsNull(MSIHANDLE hRecord, UINT iField)
+fn	MsiRecordDataSize	dll=msi x86=8	UINT __stdcall MsiRecordDataSize(MSIHANDLE hRecord, UINT iField)
+fn	MsiRecordSetInteger	dll=msi x86=12	UINT __stdcall MsiRecordSetInteger(MSIHANDLE hRecord, UINT iField, int iValue)
+fn	MsiRecordSetStringA	dll=msi x86=12	UINT __stdcall MsiRecordSetStringA(MSIHANDLE hRecord, UINT iField, LPCSTR szValue)
+fn	MsiRecordSetStringW	dll=msi x86=12	UINT __stdcall MsiRecordSetStringW(MSIHANDLE hRecord, UINT iField, LPCWSTR szValue)
+fn	MsiRecordGetInteger	dll=msi x86=8	int __stdcall MsiRecordGetInteger(MSIHANDLE hRecord, UINT iField)
+fn	MsiRecordGetStringA	dll=msi x86=16	UINT __stdcall MsiRecordGetStringA(MSIHANDLE hRecord, UINT iField, _Out_writes_opt_(*pcchValueBuf) LPSTR szValueBuf, _Inout_opt_ LPDWORD pcchValueBuf)
+fn	MsiRecordGetStringW	dll=msi x86=16	UINT __stdcall MsiRecordGetStringW(MSIHANDLE hRecord, UINT iField, _Out_writes_opt_(*pcchValueBuf) LPWSTR szValueBuf, _Inout_opt_ LPDWORD pcchValueBuf)
+fn	MsiRecordGetFieldCount	dll=msi x86=4	UINT __stdcall MsiRecordGetFieldCount(MSIHANDLE hRecord)
+fn	MsiRecordSetStreamA	dll=msi x86=12	UINT __stdcall MsiRecordSetStreamA(MSIHANDLE hRecord, UINT iField, LPCSTR szFilePath)
+fn	MsiRecordSetStreamW	dll=msi x86=12	UINT __stdcall MsiRecordSetStreamW(MSIHANDLE hRecord, UINT iField, LPCWSTR szFilePath)
+fn	MsiRecordReadStream	dll=msi x86=16	UINT __stdcall MsiRecordReadStream(MSIHANDLE hRecord, UINT iField, _Out_writes_bytes_opt_(*pcbDataBuf) char *szDataBuf, _Inout_ LPDWORD pcbDataBuf)
+fn	MsiRecordClearData	dll=msi x86=4	UINT __stdcall MsiRecordClearData(MSIHANDLE hRecord)
+fn	MsiGetActiveDatabase	dll=msi x86=4	MSIHANDLE __stdcall MsiGetActiveDatabase(MSIHANDLE hInstall)
+fn	MsiSetPropertyA	dll=msi x86=12	UINT __stdcall MsiSetPropertyA(MSIHANDLE hInstall, LPCSTR szName, LPCSTR szValue)
+fn	MsiSetPropertyW	dll=msi x86=12	UINT __stdcall MsiSetPropertyW(MSIHANDLE hInstall, LPCWSTR szName, LPCWSTR szValue)
+fn	MsiGetPropertyA	dll=msi x86=16	UINT __stdcall MsiGetPropertyA(MSIHANDLE hInstall, LPCSTR szName, _Out_writes_opt_(*pcchValueBuf) LPSTR szValueBuf, _Inout_opt_ LPDWORD pcchValueBuf)
+fn	MsiGetPropertyW	dll=msi x86=16	UINT __stdcall MsiGetPropertyW(MSIHANDLE hInstall, LPCWSTR szName, _Out_writes_opt_(*pcchValueBuf) LPWSTR szValueBuf, _Inout_opt_ LPDWORD pcchValueBuf)
+fn	MsiGetLanguage	dll=msi x86=4	LANGID __stdcall MsiGetLanguage(MSIHANDLE hInstall)
+fn	MsiGetMode	dll=msi x86=8	BOOL __stdcall MsiGetMode(MSIHANDLE hInstall, MSIRUNMODE eRunMode)
+fn	MsiSetMode	dll=msi x86=12	UINT __stdcall MsiSetMode(MSIHANDLE hInstall, MSIRUNMODE eRunMode, BOOL fState)
+fn	MsiFormatRecordA	dll=msi x86=16	UINT __stdcall MsiFormatRecordA(MSIHANDLE hInstall, MSIHANDLE hRecord, _Out_writes_opt_(*pcchResultBuf) LPSTR szResultBuf, _Inout_opt_ LPDWORD pcchResultBuf)
+fn	MsiFormatRecordW	dll=msi x86=16	UINT __stdcall MsiFormatRecordW(MSIHANDLE hInstall, MSIHANDLE hRecord, _Out_writes_opt_(*pcchResultBuf) LPWSTR szResultBuf, _Inout_opt_ LPDWORD pcchResultBuf)
+fn	MsiDoActionA	dll=msi x86=8	UINT __stdcall MsiDoActionA(MSIHANDLE hInstall, LPCSTR szAction)
+fn	MsiDoActionW	dll=msi x86=8	UINT __stdcall MsiDoActionW(MSIHANDLE hInstall, LPCWSTR szAction)
+fn	MsiSequenceA	dll=msi x86=12	UINT __stdcall MsiSequenceA(MSIHANDLE hInstall, LPCSTR szTable, INT iSequenceMode)
+fn	MsiSequenceW	dll=msi x86=12	UINT __stdcall MsiSequenceW(MSIHANDLE hInstall, LPCWSTR szTable, INT iSequenceMode)
+fn	MsiProcessMessage	dll=msi x86=12	int __stdcall MsiProcessMessage(MSIHANDLE hInstall, INSTALLMESSAGE eMessageType, MSIHANDLE hRecord)
+fn	MsiEvaluateConditionA	dll=msi x86=8	MSICONDITION __stdcall MsiEvaluateConditionA(MSIHANDLE hInstall, LPCSTR szCondition)
+fn	MsiEvaluateConditionW	dll=msi x86=8	MSICONDITION __stdcall MsiEvaluateConditionW(MSIHANDLE hInstall, LPCWSTR szCondition)
+fn	MsiGetFeatureStateA	dll=msi x86=16	UINT __stdcall MsiGetFeatureStateA(MSIHANDLE hInstall, LPCSTR szFeature, INSTALLSTATE *piInstalled, INSTALLSTATE *piAction)
+fn	MsiGetFeatureStateW	dll=msi x86=16	UINT __stdcall MsiGetFeatureStateW(MSIHANDLE hInstall, LPCWSTR szFeature, INSTALLSTATE *piInstalled, INSTALLSTATE *piAction)
+fn	MsiSetFeatureStateA	dll=msi x86=12	UINT __stdcall MsiSetFeatureStateA(MSIHANDLE hInstall, LPCSTR szFeature, INSTALLSTATE iState)
+fn	MsiSetFeatureStateW	dll=msi x86=12	UINT __stdcall MsiSetFeatureStateW(MSIHANDLE hInstall, LPCWSTR szFeature, INSTALLSTATE iState)
+fn	MsiSetFeatureAttributesA	dll=msi x86=12	UINT __stdcall MsiSetFeatureAttributesA(MSIHANDLE hInstall, LPCSTR szFeature, DWORD dwAttributes)
+fn	MsiSetFeatureAttributesW	dll=msi x86=12	UINT __stdcall MsiSetFeatureAttributesW(MSIHANDLE hInstall, LPCWSTR szFeature, DWORD dwAttributes)
+fn	MsiGetComponentStateA	dll=msi x86=16	UINT __stdcall MsiGetComponentStateA(MSIHANDLE hInstall, LPCSTR szComponent, INSTALLSTATE *piInstalled, INSTALLSTATE *piAction)
+fn	MsiGetComponentStateW	dll=msi x86=16	UINT __stdcall MsiGetComponentStateW(MSIHANDLE hInstall, LPCWSTR szComponent, INSTALLSTATE *piInstalled, INSTALLSTATE *piAction)
+fn	MsiSetComponentStateA	dll=msi x86=12	UINT __stdcall MsiSetComponentStateA(MSIHANDLE hInstall, LPCSTR szComponent, INSTALLSTATE iState)
+fn	MsiSetComponentStateW	dll=msi x86=12	UINT __stdcall MsiSetComponentStateW(MSIHANDLE hInstall, LPCWSTR szComponent, INSTALLSTATE iState)
+fn	MsiGetFeatureCostA	dll=msi x86=20	UINT __stdcall MsiGetFeatureCostA(MSIHANDLE hInstall, LPCSTR szFeature, MSICOSTTREE iCostTree, INSTALLSTATE iState, LPINT piCost)
+fn	MsiGetFeatureCostW	dll=msi x86=20	UINT __stdcall MsiGetFeatureCostW(MSIHANDLE hInstall, LPCWSTR szFeature, MSICOSTTREE iCostTree, INSTALLSTATE iState, LPINT piCost)
+fn	MsiEnumComponentCostsA	dll=msi x86=32	UINT __stdcall MsiEnumComponentCostsA(MSIHANDLE hInstall, LPCSTR szComponent, DWORD dwIndex, INSTALLSTATE iState, _Out_writes_(*pcchDriveBuf) LPSTR szDriveBuf, _Inout_ LPDWORD pcchDriveBuf, _Out_ LPINT piCost, _Out_ LPINT piTempCost)
+fn	MsiEnumComponentCostsW	dll=msi x86=32	UINT __stdcall MsiEnumComponentCostsW(MSIHANDLE hInstall, LPCWSTR szComponent, DWORD dwIndex, INSTALLSTATE iState, _Out_writes_(*pcchDriveBuf) LPWSTR szDriveBuf, _Inout_ LPDWORD pcchDriveBuf, _Out_ LPINT piCost, _Out_ LPINT piTempCost)
+fn	MsiSetInstallLevel	dll=msi x86=8	UINT __stdcall MsiSetInstallLevel(MSIHANDLE hInstall, int iInstallLevel)
+fn	MsiGetFeatureValidStatesA	dll=msi x86=12	UINT __stdcall MsiGetFeatureValidStatesA(MSIHANDLE hInstall, LPCSTR szFeature, LPDWORD lpInstallStates)
+fn	MsiGetFeatureValidStatesW	dll=msi x86=12	UINT __stdcall MsiGetFeatureValidStatesW(MSIHANDLE hInstall, LPCWSTR szFeature, LPDWORD lpInstallStates)
+fn	MsiGetSourcePathA	dll=msi x86=16	UINT __stdcall MsiGetSourcePathA(MSIHANDLE hInstall, LPCSTR szFolder, _Out_writes_opt_(*pcchPathBuf) LPSTR szPathBuf, _Inout_opt_ LPDWORD pcchPathBuf)
+fn	MsiGetSourcePathW	dll=msi x86=16	UINT __stdcall MsiGetSourcePathW(MSIHANDLE hInstall, LPCWSTR szFolder, _Out_writes_opt_(*pcchPathBuf) LPWSTR szPathBuf, _Inout_opt_ LPDWORD pcchPathBuf)
+fn	MsiGetTargetPathA	dll=msi x86=16	UINT __stdcall MsiGetTargetPathA(MSIHANDLE hInstall, LPCSTR szFolder, _Out_writes_opt_(*pcchPathBuf) LPSTR szPathBuf, _Inout_opt_ LPDWORD pcchPathBuf)
+fn	MsiGetTargetPathW	dll=msi x86=16	UINT __stdcall MsiGetTargetPathW(MSIHANDLE hInstall, LPCWSTR szFolder, _Out_writes_opt_(*pcchPathBuf) LPWSTR szPathBuf, _Inout_opt_ LPDWORD pcchPathBuf)
+fn	MsiSetTargetPathA	dll=msi x86=12	UINT __stdcall MsiSetTargetPathA(MSIHANDLE hInstall, LPCSTR szFolder, LPCSTR szFolderPath)
+fn	MsiSetTargetPathW	dll=msi x86=12	UINT __stdcall MsiSetTargetPathW(MSIHANDLE hInstall, LPCWSTR szFolder, LPCWSTR szFolderPath)
+fn	MsiVerifyDiskSpace	dll=msi x86=4	UINT __stdcall MsiVerifyDiskSpace(MSIHANDLE hInstall)
+fn	MsiEnableUIPreview	dll=msi x86=8	UINT __stdcall MsiEnableUIPreview(MSIHANDLE hDatabase, MSIHANDLE *phPreview)
+fn	MsiPreviewDialogA	dll=msi x86=8	UINT __stdcall MsiPreviewDialogA(MSIHANDLE hPreview, LPCSTR szDialogName)
+fn	MsiPreviewDialogW	dll=msi x86=8	UINT __stdcall MsiPreviewDialogW(MSIHANDLE hPreview, LPCWSTR szDialogName)
+fn	MsiPreviewBillboardA	dll=msi x86=12	UINT __stdcall MsiPreviewBillboardA(MSIHANDLE hPreview, LPCSTR szControlName, LPCSTR szBillboard)
+fn	MsiPreviewBillboardW	dll=msi x86=12	UINT __stdcall MsiPreviewBillboardW(MSIHANDLE hPreview, LPCWSTR szControlName, LPCWSTR szBillboard)
+fn	MsiGetLastErrorRecord	dll=msi x86=0	MSIHANDLE __stdcall MsiGetLastErrorRecord()
+type	MSIDBSTATE		typedef enum tagMSIDBSTATE { MSIDBSTATE_ERROR = - 1, MSIDBSTATE_READ = 0, MSIDBSTATE_WRITE = 1, } MSIDBSTATE
+type	MSIMODIFY		typedef enum tagMSIMODIFY { MSIMODIFY_SEEK = - 1, MSIMODIFY_REFRESH = 0, MSIMODIFY_INSERT = 1, MSIMODIFY_UPDATE = 2, MSIMODIFY_ASSIGN = 3, MSIMODIFY_REPLACE = 4, MSIMODIFY_MERGE = 5, MSIMODIFY_DELETE = 6, MSIMODIFY_INSERT_TEMPORARY = 7, MSIMODIFY_VALIDATE = 8, MSIMODIFY_VALIDATE_NEW = 9, MSIMODIFY_VALIDATE_FIELD = 10, MSIMODIFY_VALIDATE_DELETE = 11, } MSIMODIFY
+type	MSICOLINFO		typedef enum tagMSICOLINFO { MSICOLINFO_NAMES = 0, MSICOLINFO_TYPES = 1, } MSICOLINFO
+type	MSICONDITION		typedef enum tagMSICONDITION { MSICONDITION_FALSE = 0, MSICONDITION_TRUE = 1, MSICONDITION_NONE = 2, MSICONDITION_ERROR = 3, } MSICONDITION
+type	MSICOSTTREE		typedef enum tagMSICOSTTREE { MSICOSTTREE_SELFONLY = 0, MSICOSTTREE_CHILDREN = 1, MSICOSTTREE_PARENTS = 2, MSICOSTTREE_RESERVED = 3, } MSICOSTTREE
+type	MSIDBERROR		typedef enum tagMSIDBERROR { MSIDBERROR_INVALIDARG = - 3, MSIDBERROR_MOREDATA = - 2, MSIDBERROR_FUNCTIONERROR = - 1, MSIDBERROR_NOERROR = 0, MSIDBERROR_DUPLICATEKEY = 1, MSIDBERROR_REQUIRED = 2, MSIDBERROR_BADLINK = 3, MSIDBERROR_OVERFLOW = 4, MSIDBERROR_UNDERFLOW = 5, MSIDBERROR_NOTINSET = 6, MSIDBERROR_BADVERSION = 7, MSIDBERROR_BADCASE = 8, MSIDBERROR_BADGUID = 9, MSIDBERROR_BADWILDCARD = 10, MSIDBERROR_BADIDENTIFIER = 11, MSIDBERROR_BADLANGUAGE = 12, MSIDBERROR_BADFILENAME = 13, MSIDBERROR_BADPATH = 14, MSIDBERROR_BADCONDITION = 15, MSIDBERROR_BADFORMATTED = 16, MSIDBERROR_BADTEMPLATE = 17, MSIDBERROR_BADDEFAULTDIR = 18, MSIDBERROR_BADREGPATH = 19, MSIDBERROR_BADCUSTOMSOURCE = 20, MSIDBERROR_BADPROPERTY = 21, MSIDBERROR_MISSINGDATA = 22, MSIDBERROR_BADCATEGORY = 23, MSIDBERROR_BADKEYTABLE = 24, MSIDBERROR_BADMAXMINVALUES = 25, MSIDBERROR_BADCABINET = 26, MSIDBERROR_BADSHORTCUT = 27, MSIDBERROR_STRINGOVERFLOW = 28, MSIDBERROR_BADLOCALIZEATTRIB = 29 } MSIDBERROR
+type	MSIRUNMODE		typedef enum tagMSIRUNMODE { MSIRUNMODE_ADMIN = 0, MSIRUNMODE_ADVERTISE = 1, MSIRUNMODE_MAINTENANCE = 2, MSIRUNMODE_ROLLBACKENABLED = 3, MSIRUNMODE_LOGENABLED = 4, MSIRUNMODE_OPERATIONS = 5, MSIRUNMODE_REBOOTATEND = 6, MSIRUNMODE_REBOOTNOW = 7, MSIRUNMODE_CABINET = 8, MSIRUNMODE_SOURCESHORTNAMES = 9, MSIRUNMODE_TARGETSHORTNAMES = 10, MSIRUNMODE_RESERVED11 = 11, MSIRUNMODE_WINDOWS9X = 12, MSIRUNMODE_ZAWENABLED = 13, MSIRUNMODE_RESERVED14 = 14, MSIRUNMODE_RESERVED15 = 15, MSIRUNMODE_SCHEDULED = 16, MSIRUNMODE_ROLLBACK = 17, MSIRUNMODE_COMMIT = 18, } MSIRUNMODE
+const	MSI_NULL_INTEGER	2147483648
+const	MSIDBOPEN_PATCHFILE	32
+const	INSTALLMESSAGE_TYPEMASK	4278190080
+const	MSIDBSTATE_ERROR	-1
+const	MSIDBSTATE_READ	0
+const	MSIDBSTATE_WRITE	1
+const	MSIMODIFY_SEEK	-1
+const	MSIMODIFY_REFRESH	0
+const	MSIMODIFY_INSERT	1
+const	MSIMODIFY_UPDATE	2
+const	MSIMODIFY_ASSIGN	3
+const	MSIMODIFY_REPLACE	4
+const	MSIMODIFY_MERGE	5
+const	MSIMODIFY_DELETE	6
+const	MSIMODIFY_INSERT_TEMPORARY	7
+const	MSIMODIFY_VALIDATE	8
+const	MSIMODIFY_VALIDATE_NEW	9
+const	MSIMODIFY_VALIDATE_FIELD	10
+const	MSIMODIFY_VALIDATE_DELETE	11
+const	MSICOLINFO_NAMES	0
+const	MSICOLINFO_TYPES	1
+const	MSICONDITION_FALSE	0
+const	MSICONDITION_TRUE	1
+const	MSICONDITION_NONE	2
+const	MSICONDITION_ERROR	3
+const	MSICOSTTREE_SELFONLY	0
+const	MSICOSTTREE_CHILDREN	1
+const	MSICOSTTREE_PARENTS	2
+const	MSICOSTTREE_RESERVED	3
+const	MSIDBERROR_INVALIDARG	-3
+const	MSIDBERROR_MOREDATA	-2
+const	MSIDBERROR_FUNCTIONERROR	-1
+const	MSIDBERROR_NOERROR	0
+const	MSIDBERROR_DUPLICATEKEY	1
+const	MSIDBERROR_REQUIRED	2
+const	MSIDBERROR_BADLINK	3
+const	MSIDBERROR_OVERFLOW	4
+const	MSIDBERROR_UNDERFLOW	5
+const	MSIDBERROR_NOTINSET	6
+const	MSIDBERROR_BADVERSION	7
+const	MSIDBERROR_BADCASE	8
+const	MSIDBERROR_BADGUID	9
+const	MSIDBERROR_BADWILDCARD	10
+const	MSIDBERROR_BADIDENTIFIER	11
+const	MSIDBERROR_BADLANGUAGE	12
+const	MSIDBERROR_BADFILENAME	13
+const	MSIDBERROR_BADPATH	14
+const	MSIDBERROR_BADCONDITION	15
+const	MSIDBERROR_BADFORMATTED	16
+const	MSIDBERROR_BADTEMPLATE	17
+const	MSIDBERROR_BADDEFAULTDIR	18
+const	MSIDBERROR_BADREGPATH	19
+const	MSIDBERROR_BADCUSTOMSOURCE	20
+const	MSIDBERROR_BADPROPERTY	21
+const	MSIDBERROR_MISSINGDATA	22
+const	MSIDBERROR_BADCATEGORY	23
+const	MSIDBERROR_BADKEYTABLE	24
+const	MSIDBERROR_BADMAXMINVALUES	25
+const	MSIDBERROR_BADCABINET	26
+const	MSIDBERROR_BADSHORTCUT	27
+const	MSIDBERROR_STRINGOVERFLOW	28
+const	MSIDBERROR_BADLOCALIZEATTRIB	29
+const	MSIRUNMODE_ADMIN	0
+const	MSIRUNMODE_ADVERTISE	1
+const	MSIRUNMODE_MAINTENANCE	2
+const	MSIRUNMODE_ROLLBACKENABLED	3
+const	MSIRUNMODE_LOGENABLED	4
+const	MSIRUNMODE_OPERATIONS	5
+const	MSIRUNMODE_REBOOTATEND	6
+const	MSIRUNMODE_REBOOTNOW	7
+const	MSIRUNMODE_CABINET	8
+const	MSIRUNMODE_SOURCESHORTNAMES	9
+const	MSIRUNMODE_TARGETSHORTNAMES	10
+const	MSIRUNMODE_RESERVED11	11
+const	MSIRUNMODE_WINDOWS9X	12
+const	MSIRUNMODE_ZAWENABLED	13
+const	MSIRUNMODE_RESERVED14	14
+const	MSIRUNMODE_RESERVED15	15
+const	MSIRUNMODE_SCHEDULED	16
+const	MSIRUNMODE_ROLLBACK	17
+const	MSIRUNMODE_COMMIT	18
+const	MSITRANSFORM_ERROR_ADDEXISTINGROW	1
+const	MSITRANSFORM_ERROR_DELMISSINGROW	2
+const	MSITRANSFORM_ERROR_ADDEXISTINGTABLE	4
+const	MSITRANSFORM_ERROR_DELMISSINGTABLE	8
+const	MSITRANSFORM_ERROR_UPDATEMISSINGROW	16
+const	MSITRANSFORM_ERROR_CHANGECODEPAGE	32
+const	MSITRANSFORM_ERROR_VIEWTRANSFORM	256
+const	MSITRANSFORM_VALIDATE_LANGUAGE	1
+const	MSITRANSFORM_VALIDATE_PRODUCT	2
+const	MSITRANSFORM_VALIDATE_PLATFORM	4
+const	MSITRANSFORM_VALIDATE_MAJORVERSION	8
+const	MSITRANSFORM_VALIDATE_MINORVERSION	16
+const	MSITRANSFORM_VALIDATE_UPDATEVERSION	32
+const	MSITRANSFORM_VALIDATE_NEWLESSBASEVERSION	64
+const	MSITRANSFORM_VALIDATE_NEWLESSEQUALBASEVERSION	128
+const	MSITRANSFORM_VALIDATE_NEWEQUALBASEVERSION	256
+const	MSITRANSFORM_VALIDATE_NEWGREATEREQUALBASEVERSION	512
+const	MSITRANSFORM_VALIDATE_NEWGREATERBASEVERSION	1024
+const	MSITRANSFORM_VALIDATE_UPGRADECODE	2048

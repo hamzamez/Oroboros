@@ -1,0 +1,401 @@
+fn	MFCreateMediaSession	dll=mf x86=8	extern HRESULT __stdcall MFCreateMediaSession(IMFAttributes *pConfiguration, IMFMediaSession **ppMediaSession)
+fn	MFCreatePMPMediaSession	dll=mf x86=16	extern HRESULT __stdcall MFCreatePMPMediaSession(DWORD dwCreationFlags, IMFAttributes *pConfiguration, IMFMediaSession **ppMediaSession, IMFActivate **ppEnablerActivate)
+fn	MFCreateSourceResolver	dll=mfplat x86=4	extern HRESULT __stdcall MFCreateSourceResolver(IMFSourceResolver **ppISourceResolver)
+fn	CreatePropertyStore	dll=mfplat x86=4	extern HRESULT __stdcall CreatePropertyStore(IPropertyStore **ppStore)
+fn	MFGetSupportedSchemes	dll=mfplat x86=4	extern HRESULT __stdcall MFGetSupportedSchemes(_Out_ PROPVARIANT *pPropVarSchemeArray)
+fn	MFGetSupportedMimeTypes	dll=mfplat x86=4	extern HRESULT __stdcall MFGetSupportedMimeTypes(_Out_ PROPVARIANT *pPropVarMimeTypeArray)
+fn	MFCreateTopology	dll=mf x86=4	extern HRESULT __stdcall MFCreateTopology(IMFTopology **ppTopo)
+fn	MFCreateTopologyNode	dll=mf x86=8	extern HRESULT __stdcall MFCreateTopologyNode(MF_TOPOLOGY_TYPE NodeType, IMFTopologyNode **ppNode)
+fn	MFGetTopoNodeCurrentType	dll=mf x86=16	extern HRESULT __stdcall MFGetTopoNodeCurrentType(IMFTopologyNode *pNode, DWORD dwStreamIndex, BOOL fOutput, IMFMediaType **ppType)
+fn	MFGetService	dll=mf x86=16	extern HRESULT __stdcall MFGetService(IUnknown *punkObject, const GUID *const guidService, const IID *const riid, LPVOID *ppvObject)
+fn	MFGetSystemTime	dll=mfplat x86=0	extern MFTIME __stdcall MFGetSystemTime()
+fn	MFCreatePresentationClock	dll=mf x86=4	extern HRESULT __stdcall MFCreatePresentationClock(IMFPresentationClock **ppPresentationClock)
+fn	MFCreateSystemTimeSource	dll=mfplat x86=4	extern HRESULT __stdcall MFCreateSystemTimeSource(IMFPresentationTimeSource **ppSystemTimeSource)
+fn	MFCreatePresentationDescriptor	dll=mfplat x86=12	extern HRESULT __stdcall MFCreatePresentationDescriptor(DWORD cStreamDescriptors, _In_reads_opt_(cStreamDescriptors) IMFStreamDescriptor **apStreamDescriptors, IMFPresentationDescriptor **ppPresentationDescriptor)
+fn	MFRequireProtectedEnvironment	dll=mf x86=4	extern HRESULT __stdcall MFRequireProtectedEnvironment(_In_ IMFPresentationDescriptor *pPresentationDescriptor)
+fn	MFSerializePresentationDescriptor	dll=mfplat x86=12	extern HRESULT __stdcall MFSerializePresentationDescriptor(_In_ IMFPresentationDescriptor *pPD, _Out_ DWORD *pcbData, BYTE **ppbData)
+fn	MFDeserializePresentationDescriptor	dll=mfplat x86=12	extern HRESULT __stdcall MFDeserializePresentationDescriptor(_In_ DWORD cbData, _In_reads_(cbData) BYTE *pbData, IMFPresentationDescriptor **ppPD)
+fn	MFCreateStreamDescriptor	dll=mfplat x86=16	extern HRESULT __stdcall MFCreateStreamDescriptor(DWORD dwStreamIdentifier, DWORD cMediaTypes, _In_reads_(cMediaTypes) IMFMediaType **apMediaTypes, IMFStreamDescriptor **ppDescriptor)
+fn	MFCreateSimpleTypeHandler	dll=mf x86=4	extern HRESULT __stdcall MFCreateSimpleTypeHandler(IMFMediaTypeHandler **ppHandler)
+fn	MFShutdownObject	dll=mf x86=4	extern HRESULT __stdcall MFShutdownObject(IUnknown *pUnk)
+fn	MFCreateAudioRenderer	dll=mf x86=8	extern HRESULT __stdcall MFCreateAudioRenderer(IMFAttributes *pAudioAttributes, IMFMediaSink **ppSink)
+fn	MFCreateAudioRendererActivate	dll=mf x86=4	extern HRESULT __stdcall MFCreateAudioRendererActivate(IMFActivate **ppActivate)
+fn	MFCreateVideoRendererActivate	dll=mf x86=8	extern HRESULT __stdcall MFCreateVideoRendererActivate(_In_ HWND hwndVideo, IMFActivate **ppActivate)
+fn	MFCreateMPEG4MediaSink	dll=mf x86=16	extern HRESULT __stdcall MFCreateMPEG4MediaSink(_In_ IMFByteStream *pIByteStream, _In_opt_ IMFMediaType *pVideoMediaType, _In_opt_ IMFMediaType *pAudioMediaType, IMFMediaSink **ppIMediaSink)
+fn	MFCreate3GPMediaSink	dll=mf x86=16	extern HRESULT __stdcall MFCreate3GPMediaSink(_In_ IMFByteStream *pIByteStream, _In_opt_ IMFMediaType *pVideoMediaType, _In_opt_ IMFMediaType *pAudioMediaType, IMFMediaSink **ppIMediaSink)
+fn	MFCreateMP3MediaSink	dll=mf x86=8	extern HRESULT __stdcall MFCreateMP3MediaSink(_In_ IMFByteStream *pTargetByteStream, IMFMediaSink **ppMediaSink)
+fn	MFCreateAC3MediaSink	dll=mf x86=12	extern HRESULT __stdcall MFCreateAC3MediaSink(_In_ IMFByteStream *pTargetByteStream, _In_ IMFMediaType *pAudioMediaType, IMFMediaSink **ppMediaSink)
+fn	MFCreateADTSMediaSink	dll=mf x86=12	extern HRESULT __stdcall MFCreateADTSMediaSink(_In_ IMFByteStream *pTargetByteStream, _In_ IMFMediaType *pAudioMediaType, IMFMediaSink **ppMediaSink)
+fn	MFCreateMuxSink	dll=mf x86=28	extern HRESULT __stdcall MFCreateMuxSink(_In_ GUID guidOutputSubType, _In_opt_ IMFAttributes *pOutputAttributes, _In_opt_ IMFByteStream *pOutputByteStream, IMFMediaSink **ppMuxSink)
+fn	MFCreateFMPEG4MediaSink	dll=mf x86=16	extern HRESULT __stdcall MFCreateFMPEG4MediaSink(_In_ IMFByteStream *pIByteStream, _In_opt_ IMFMediaType *pVideoMediaType, _In_opt_ IMFMediaType *pAudioMediaType, IMFMediaSink **ppIMediaSink)
+fn	MFCreateAVIMediaSink	dll=mfsrcsnk x86=16	extern HRESULT __stdcall MFCreateAVIMediaSink(_In_ IMFByteStream *pIByteStream, _In_ IMFMediaType *pVideoMediaType, _In_opt_ IMFMediaType *pAudioMediaType, IMFMediaSink **ppIMediaSink)
+fn	MFCreateWAVEMediaSink	dll=mfsrcsnk x86=12	extern HRESULT __stdcall MFCreateWAVEMediaSink(_In_ IMFByteStream *pTargetByteStream, _In_ IMFMediaType *pAudioMediaType, IMFMediaSink **ppMediaSink)
+fn	MFCreateTopoLoader	dll=mf x86=4	extern HRESULT __stdcall MFCreateTopoLoader(IMFTopoLoader **ppObj)
+fn	MFCreateSampleGrabberSinkActivate	dll=mf x86=12	extern HRESULT __stdcall MFCreateSampleGrabberSinkActivate(IMFMediaType *pIMFMediaType, IMFSampleGrabberSinkCallback *pIMFSampleGrabberSinkCallback, IMFActivate **ppIActivate)
+fn	MFCreateStandardQualityManager	dll=mf x86=4	extern HRESULT __stdcall MFCreateStandardQualityManager(IMFQualityManager **ppQualityManager)
+fn	MFCreateSequencerSource	dll=mf x86=8	extern HRESULT __stdcall MFCreateSequencerSource(IUnknown *pReserved, IMFSequencerSource **ppSequencerSource)
+fn	MFCreateSequencerSegmentOffset	dll=mf x86=16	extern HRESULT __stdcall MFCreateSequencerSegmentOffset(MFSequencerElementId dwId, MFTIME hnsOffset, _Out_ PROPVARIANT *pvarSegmentOffset)
+fn	MFCreateAggregateSource	dll=mf x86=8	extern HRESULT __stdcall MFCreateAggregateSource(_In_ IMFCollection *pSourceCollection, IMFMediaSource **ppAggSource)
+fn	MFCreateCredentialCache	dll=mf x86=4	extern HRESULT __stdcall MFCreateCredentialCache(IMFNetCredentialCache **ppCache)
+fn	MFCreateProxyLocator	dll=mf x86=12	extern HRESULT __stdcall MFCreateProxyLocator(LPCWSTR pszProtocol, IPropertyStore *pProxyConfig, IMFNetProxyLocator **ppProxyLocator)
+fn	MFCreateNetSchemePlugin	dll=mf x86=8	extern HRESULT __stdcall MFCreateNetSchemePlugin(const IID *const riid, LPVOID *ppvHandler)
+fn	MFCreatePMPServer	dll=mf x86=8	extern HRESULT __stdcall MFCreatePMPServer(DWORD dwCreationFlags, IMFPMPServer **ppPMPServer)
+fn	MFCreateRemoteDesktopPlugin	dll=mf x86=4	extern HRESULT __stdcall MFCreateRemoteDesktopPlugin(IMFRemoteDesktopPlugin **ppPlugin)
+fn	CreateNamedPropertyStore	dll=mf x86=4	extern HRESULT __stdcall CreateNamedPropertyStore(INamedPropertyStore **ppStore)
+fn	MFCreateSampleCopierMFT	dll=mf x86=4	extern HRESULT __stdcall MFCreateSampleCopierMFT(IMFTransform **ppCopierMFT)
+fn	MFCreateTranscodeProfile	dll=mf x86=4	extern HRESULT __stdcall MFCreateTranscodeProfile(IMFTranscodeProfile **ppTranscodeProfile)
+fn	MFCreateTranscodeTopology	dll=mf x86=16	extern HRESULT __stdcall MFCreateTranscodeTopology(_In_ IMFMediaSource *pSrc, _In_ LPCWSTR pwszOutputFilePath, _In_ IMFTranscodeProfile *pProfile, IMFTopology **ppTranscodeTopo)
+fn	MFCreateTranscodeTopologyFromByteStream	dll=mf x86=16	extern HRESULT __stdcall MFCreateTranscodeTopologyFromByteStream(_In_ IMFMediaSource *pSrc, _In_ IMFByteStream *pOutputStream, _In_ IMFTranscodeProfile *pProfile, _Out_ IMFTopology **ppTranscodeTopo)
+fn	MFTranscodeGetAudioOutputAvailableTypes	dll=mf x86=16	extern HRESULT __stdcall MFTranscodeGetAudioOutputAvailableTypes(_In_ const GUID *const guidSubType, _In_ DWORD dwMFTFlags, _In_opt_ IMFAttributes *pCodecConfig, IMFCollection **ppAvailableTypes)
+fn	MFCreateTranscodeSinkActivate	dll=mf x86=4	extern HRESULT __stdcall MFCreateTranscodeSinkActivate(IMFActivate **ppActivate)
+fn	MFCreateTrackedSample	dll=mfplat x86=4	extern HRESULT __stdcall MFCreateTrackedSample(IMFTrackedSample **ppMFSample)
+fn	MFCreateMFByteStreamOnStream	dll=mfplat x86=8	extern HRESULT __stdcall MFCreateMFByteStreamOnStream(IStream *pStream, IMFByteStream **ppByteStream)
+fn	MFCreateStreamOnMFByteStream	dll=mfplat x86=8	extern HRESULT __stdcall MFCreateStreamOnMFByteStream(_In_ IMFByteStream *pByteStream, IStream **ppStream)
+fn	MFCreateMFByteStreamOnStreamEx	dll=mfplat x86=8	extern HRESULT __stdcall MFCreateMFByteStreamOnStreamEx(_In_ IUnknown *punkStream, IMFByteStream **ppByteStream)
+fn	MFCreateStreamOnMFByteStreamEx	dll=mfplat x86=12	extern HRESULT __stdcall MFCreateStreamOnMFByteStreamEx(_In_ IMFByteStream *pByteStream, _In_ const IID *const riid, void **ppv)
+fn	MFCreateMediaTypeFromProperties	dll=mfplat x86=8	extern HRESULT __stdcall MFCreateMediaTypeFromProperties(_In_ IUnknown *punkStream, IMFMediaType **ppMediaType)
+fn	MFCreatePropertiesFromMediaType	dll=mfplat x86=12	extern HRESULT __stdcall MFCreatePropertiesFromMediaType(_In_ IMFMediaType *pMediaType, _In_ const IID *const riid, void **ppv)
+fn	MFEnumDeviceSources	dll=mf x86=12	extern HRESULT __stdcall MFEnumDeviceSources(_In_ IMFAttributes *pAttributes, IMFActivate ***pppSourceActivate, _Out_ UINT32 *pcSourceActivate)
+fn	MFCreateDeviceSource	dll=mf x86=8	extern HRESULT __stdcall MFCreateDeviceSource(_In_ IMFAttributes *pAttributes, IMFMediaSource **ppSource)
+fn	MFCreateDeviceSourceActivate	dll=mf x86=8	extern HRESULT __stdcall MFCreateDeviceSourceActivate(_In_ IMFAttributes *pAttributes, IMFActivate **ppActivate)
+fn	MFCreateProtectedEnvironmentAccess	dll=mf x86=4	extern HRESULT __stdcall MFCreateProtectedEnvironmentAccess(IMFProtectedEnvironmentAccess **ppAccess)
+fn	MFLoadSignedLibrary	dll=mf x86=8	extern HRESULT __stdcall MFLoadSignedLibrary(_In_ LPCWSTR pszName, IMFSignedLibrary **ppLib)
+fn	MFGetSystemId	dll=mf x86=4	extern HRESULT __stdcall MFGetSystemId(IMFSystemId **ppId)
+fn	MFGetLocalId	dll=mf x86=12	extern HRESULT __stdcall MFGetLocalId(_In_reads_bytes_(size) const BYTE *verifier, _In_ UINT32 size, LPWSTR *id)
+fn	MFCreateContentProtectionDevice	dll=mfplat x86=8	extern HRESULT __stdcall MFCreateContentProtectionDevice(_In_ const GUID *const ProtectionSystemId, IMFContentProtectionDevice **ContentProtectionDevice)
+fn	MFIsContentProtectionDeviceSupported	dll=mfplat x86=8	extern HRESULT __stdcall MFIsContentProtectionDeviceSupported(_In_ const GUID *const ProtectionSystemId, _Out_ BOOL *isSupported)
+fn	MFCreateContentDecryptorContext	dll=mfplat x86=16	extern HRESULT __stdcall MFCreateContentDecryptorContext(_In_ const GUID *const guidMediaProtectionSystemId, _In_opt_ IMFDXGIDeviceManager *pD3DManager, _In_ IMFContentProtectionDevice *pContentProtectionDevice, IMFContentDecryptorContext **ppContentDecryptorContext)
+fn	MFCreateSensorGroup	dll=mfsensorgroup x86=8	extern HRESULT __stdcall MFCreateSensorGroup(_In_z_ LPCWSTR SensorGroupSymbolicLink, IMFSensorGroup **ppSensorGroup)
+fn	MFCreateSensorStream	dll=mfsensorgroup x86=16	extern HRESULT __stdcall MFCreateSensorStream(_In_ DWORD StreamId, _In_opt_ IMFAttributes *pAttributes, _In_ IMFCollection *pMediaTypeCollection, IMFSensorStream **ppStream)
+fn	MFCreateSensorProfile	dll=mfsensorgroup x86=16	extern HRESULT __stdcall MFCreateSensorProfile(_In_ const GUID *const ProfileType, _In_ UINT32 ProfileIndex, _In_opt_z_ LPCWSTR Constraints, IMFSensorProfile **ppProfile)
+fn	MFCreateSensorProfileCollection	dll=mfsensorgroup x86=4	extern HRESULT __stdcall MFCreateSensorProfileCollection(IMFSensorProfileCollection **ppSensorProfile)
+fn	MFCreateSensorActivityMonitor	dll=mfsensorgroup x86=8	extern HRESULT __stdcall MFCreateSensorActivityMonitor(_In_ IMFSensorActivitiesReportCallback *pCallback, IMFSensorActivityMonitor **ppActivityMonitor)
+fn	MFCreateExtendedCameraIntrinsics	dll=mfcore x86=4	extern HRESULT __stdcall MFCreateExtendedCameraIntrinsics(IMFExtendedCameraIntrinsics **ppExtendedCameraIntrinsics)
+fn	MFCreateExtendedCameraIntrinsicModel	dll=mfcore x86=8	extern HRESULT __stdcall MFCreateExtendedCameraIntrinsicModel(const MFCameraIntrinsic_DistortionModelType distortionModelType, IMFExtendedCameraIntrinsicModel **ppExtendedCameraIntrinsicModel)
+fn	MFCreateRelativePanelWatcher	dll=mfsensorgroup x86=12	extern HRESULT __stdcall MFCreateRelativePanelWatcher(_In_ PCWSTR videoDeviceId, _In_ PCWSTR displayMonitorDeviceId, IMFRelativePanelWatcher **ppRelativePanelWatcher)
+fn	MFCreateCameraOcclusionStateMonitor	dll=mfsensorgroup x86=12	extern HRESULT __stdcall MFCreateCameraOcclusionStateMonitor(_In_z_ LPCWSTR symbolicLink, _In_ IMFCameraOcclusionStateReportCallback *callback, IMFCameraOcclusionStateMonitor **occlusionStateMonitor)
+fn	MFCreateCameraControlMonitor	dll=mfsensorgroup x86=12	extern HRESULT __stdcall MFCreateCameraControlMonitor(_In_z_ LPCWSTR symbolicLink, _In_ IMFCameraControlNotify *callback, IMFCameraControlMonitor **ppCameraControlMonitor)
+type	IMFMediaSession		typedef struct IMFMediaSession IMFMediaSession
+type	IMFSourceResolver		typedef struct IMFSourceResolver IMFSourceResolver
+type	IMFMediaSource		typedef struct IMFMediaSource IMFMediaSource
+type	IMFMediaSink		typedef struct IMFMediaSink IMFMediaSink
+type	IMFTopology		typedef struct IMFTopology IMFTopology
+type	IMFTopologyNode		typedef struct IMFTopologyNode IMFTopologyNode
+type	IMFPresentationClock		typedef struct IMFPresentationClock IMFPresentationClock
+type	IMFPresentationTimeSource		typedef struct IMFPresentationTimeSource IMFPresentationTimeSource
+type	IMFPresentationDescriptor		typedef struct IMFPresentationDescriptor IMFPresentationDescriptor
+type	IMFStreamDescriptor		typedef struct IMFStreamDescriptor IMFStreamDescriptor
+type	IMFMediaTypeHandler		typedef struct IMFMediaTypeHandler IMFMediaTypeHandler
+type	IMFTopoLoader		typedef struct IMFTopoLoader IMFTopoLoader
+type	IMFSampleGrabberSinkCallback		typedef struct IMFSampleGrabberSinkCallback IMFSampleGrabberSinkCallback
+type	IMFQualityManager		typedef struct IMFQualityManager IMFQualityManager
+type	IMFSequencerSource		typedef struct IMFSequencerSource IMFSequencerSource
+type	IMFNetCredentialCache		typedef struct IMFNetCredentialCache IMFNetCredentialCache
+type	IMFNetProxyLocator		typedef struct IMFNetProxyLocator IMFNetProxyLocator
+type	IMFPMPServer		typedef struct IMFPMPServer IMFPMPServer
+type	IMFRemoteDesktopPlugin		typedef struct IMFRemoteDesktopPlugin IMFRemoteDesktopPlugin
+type	IMFTranscodeProfile		typedef struct IMFTranscodeProfile IMFTranscodeProfile
+type	IMFPMPHostApp		typedef struct IMFPMPHostApp IMFPMPHostApp
+type	IMFTrackedSample		typedef struct IMFTrackedSample IMFTrackedSample
+type	IMFProtectedEnvironmentAccess		typedef struct IMFProtectedEnvironmentAccess IMFProtectedEnvironmentAccess
+type	IMFSignedLibrary		typedef struct IMFSignedLibrary IMFSignedLibrary
+type	IMFSystemId		typedef struct IMFSystemId IMFSystemId
+type	IMFContentProtectionDevice		typedef struct IMFContentProtectionDevice IMFContentProtectionDevice
+type	IMFContentDecryptorContext		typedef struct IMFContentDecryptorContext IMFContentDecryptorContext
+type	IMFSensorGroup		typedef struct IMFSensorGroup IMFSensorGroup
+type	IMFSensorStream		typedef struct IMFSensorStream IMFSensorStream
+type	IMFSensorProfile		typedef struct IMFSensorProfile IMFSensorProfile
+type	IMFSensorProfileCollection		typedef struct IMFSensorProfileCollection IMFSensorProfileCollection
+type	IMFSensorActivitiesReportCallback		typedef struct IMFSensorActivitiesReportCallback IMFSensorActivitiesReportCallback
+type	IMFSensorActivityMonitor		typedef struct IMFSensorActivityMonitor IMFSensorActivityMonitor
+type	IMFExtendedCameraIntrinsicModel		typedef struct IMFExtendedCameraIntrinsicModel IMFExtendedCameraIntrinsicModel
+type	IMFExtendedCameraIntrinsics		typedef struct IMFExtendedCameraIntrinsics IMFExtendedCameraIntrinsics
+type	IMFRelativePanelWatcher		typedef struct IMFRelativePanelWatcher IMFRelativePanelWatcher
+type	IMFCameraOcclusionStateReportCallback		typedef struct IMFCameraOcclusionStateReportCallback IMFCameraOcclusionStateReportCallback
+type	IMFCameraOcclusionStateMonitor		typedef struct IMFCameraOcclusionStateMonitor IMFCameraOcclusionStateMonitor
+type	IMFCameraControlNotify		typedef struct IMFCameraControlNotify IMFCameraControlNotify
+type	IMFCameraControlMonitor		typedef struct IMFCameraControlMonitor IMFCameraControlMonitor
+type	MF_TOPOLOGY_TYPE		typedef enum MF_TOPOLOGY_TYPE { MF_TOPOLOGY_OUTPUT_NODE = 0, MF_TOPOLOGY_SOURCESTREAM_NODE = (MF_TOPOLOGY_OUTPUT_NODE + 1), MF_TOPOLOGY_TRANSFORM_NODE = (MF_TOPOLOGY_SOURCESTREAM_NODE + 1), MF_TOPOLOGY_TEE_NODE = (MF_TOPOLOGY_TRANSFORM_NODE + 1), MF_TOPOLOGY_MAX = 0xffffffff } MF_TOPOLOGY_TYPE
+type	MFSequencerElementId		typedef DWORD MFSequencerElementId
+type	MFCameraIntrinsic_DistortionModelType		typedef enum _MFCameraIntrinsic_DistortionModelType { MFCameraIntrinsic_DistortionModelType_6KT = 0, MFCameraIntrinsic_DistortionModelType_ArcTan = (MFCameraIntrinsic_DistortionModelType_6KT + 1) } MFCameraIntrinsic_DistortionModelType
+const	MEDIASINK_FIXED_STREAMS	1
+const	MEDIASINK_CANNOT_MATCH_CLOCK	2
+const	MEDIASINK_RATELESS	4
+const	MEDIASINK_CLOCK_REQUIRED	8
+const	MEDIASINK_CAN_PREROLL	16
+const	MEDIASINK_REQUIRE_REFERENCE_MEDIATYPE	32
+const	MFCLOCK_FREQUENCY_HNS	10000000
+const	MFCLOCK_TOLERANCE_UNKNOWN	50000
+const	MFCLOCK_JITTER_ISR	1000
+const	MFCLOCK_JITTER_DPC	4000
+const	MFCLOCK_JITTER_PASSIVE	10000
+const	PRESENTATION_CURRENT_POSITION	9223372036854775807
+const	MF_AUDIO_RENDERER_ATTRIBUTE_FLAGS_CROSSPROCESS	1
+const	MF_AUDIO_RENDERER_ATTRIBUTE_FLAGS_NOPERSIST	2
+const	MF_AUDIO_RENDERER_ATTRIBUTE_FLAGS_DONT_ALLOW_FORMAT_CHANGES	4
+const	MFRR_INFO_VERSION	0
+const	MF_USER_MODE_COMPONENT_LOAD	1
+const	MF_KERNEL_MODE_COMPONENT_LOAD	2
+const	MF_GRL_LOAD_FAILED	16
+const	MF_INVALID_GRL_SIGNATURE	32
+const	MF_GRL_ABSENT	4096
+const	MF_COMPONENT_REVOKED	8192
+const	MF_COMPONENT_INVALID_EKU	16384
+const	MF_COMPONENT_CERT_REVOKED	32768
+const	MF_COMPONENT_INVALID_ROOT	65536
+const	MF_COMPONENT_HS_CERT_REVOKED	131072
+const	MF_COMPONENT_LS_CERT_REVOKED	262144
+const	MF_BOOT_DRIVER_VERIFICATION_FAILED	1048576
+const	MF_TEST_SIGNED_COMPONENT_LOADING	16777216
+const	MF_MINCRYPT_FAILURE	268435456
+const	SHA_HASH_LEN	20
+const	STR_HASH_LEN	43
+const	MFSEQUENCER_INVALID_ELEMENT_ID	4294967295
+const	MFOUTPUTATTRIBUTE_DIGITAL	1
+const	MFOUTPUTATTRIBUTE_NONSTANDARDIMPLEMENTATION	2
+const	MFOUTPUTATTRIBUTE_VIDEO	4
+const	MFOUTPUTATTRIBUTE_COMPRESSED	8
+const	MFOUTPUTATTRIBUTE_SOFTWARE	16
+const	MFOUTPUTATTRIBUTE_BUS	32
+const	MFOUTPUTATTRIBUTE_BUSIMPLEMENTATION	65280
+const	MFCONTENTPROTECTIONDEVICE_FUNCTIONID_START	67108864
+const	MFCONTENTPROTECTIONDEVICE_REALTIMECLIENT_DATA_FUNCTIONID	67108864
+const	MF_UNKNOWN_DURATION	0
+const	MFSESSION_SETTOPOLOGY_IMMEDIATE	1
+const	MFSESSION_SETTOPOLOGY_NORESOLUTION	2
+const	MFSESSION_SETTOPOLOGY_CLEAR_CURRENT	4
+const	MFSESSION_GETFULLTOPOLOGY_CURRENT	1
+const	MFPMPSESSION_UNPROTECTED_PROCESS	1
+const	MFPMPSESSION_IN_PROCESS	2
+const	MF_OBJECT_MEDIASOURCE	0
+const	MF_OBJECT_BYTESTREAM	1
+const	MF_OBJECT_INVALID	2
+const	MF_RESOLUTION_MEDIASOURCE	1
+const	MF_RESOLUTION_BYTESTREAM	2
+const	MF_RESOLUTION_CONTENT_DOES_NOT_HAVE_TO_MATCH_EXTENSION_OR_MIME_TYPE	16
+const	MF_RESOLUTION_KEEP_BYTE_STREAM_ALIVE_ON_FAIL	32
+const	MF_RESOLUTION_DISABLE_LOCAL_PLUGINS	64
+const	MF_RESOLUTION_PLUGIN_CONTROL_POLICY_APPROVED_ONLY	128
+const	MF_RESOLUTION_PLUGIN_CONTROL_POLICY_WEB_ONLY	256
+const	MF_RESOLUTION_PLUGIN_CONTROL_POLICY_WEB_ONLY_EDGEMODE	512
+const	MF_RESOLUTION_ENABLE_STORE_PLUGINS	1024
+const	MF_RESOLUTION_READ	65536
+const	MF_RESOLUTION_WRITE	131072
+const	MF_CONNECT_DIRECT	0
+const	MF_CONNECT_ALLOW_CONVERTER	1
+const	MF_CONNECT_ALLOW_DECODER	3
+const	MF_CONNECT_RESOLVE_INDEPENDENT_OUTPUTTYPES	4
+const	MF_CONNECT_AS_OPTIONAL	65536
+const	MF_CONNECT_AS_OPTIONAL_BRANCH	131072
+const	MF_TOPOLOGY_RESOLUTION_SUCCEEDED	0
+const	MF_OPTIONAL_NODE_REJECTED_MEDIA_TYPE	1
+const	MF_OPTIONAL_NODE_REJECTED_PROTECTED_PROCESS	2
+const	MFMEDIASOURCE_IS_LIVE	1
+const	MFMEDIASOURCE_CAN_SEEK	2
+const	MFMEDIASOURCE_CAN_PAUSE	4
+const	MFMEDIASOURCE_HAS_SLOW_SEEK	8
+const	MFMEDIASOURCE_HAS_MULTIPLE_PRESENTATIONS	16
+const	MFMEDIASOURCE_CAN_SKIPFORWARD	32
+const	MFMEDIASOURCE_CAN_SKIPBACKWARD	64
+const	MFMEDIASOURCE_DOES_NOT_USE_NETWORK	128
+const	MF_TRANSFER_VIDEO_FRAME_DEFAULT	0
+const	MF_TRANSFER_VIDEO_FRAME_STRETCH	1
+const	MF_TRANSFER_VIDEO_FRAME_IGNORE_PAR	2
+const	MFSTREAMSINK_MARKER_DEFAULT	0
+const	MFSTREAMSINK_MARKER_ENDOFSEGMENT	1
+const	MFSTREAMSINK_MARKER_TICK	2
+const	MFSTREAMSINK_MARKER_EVENT	3
+const	ROTATION_NONE	0
+const	ROTATION_NORMAL	1
+const	MIRROR_NONE	0
+const	MIRROR_HORIZONTAL	1
+const	MIRROR_VERTICAL	2
+const	MFVideoSphericalFormat_Unsupported	0
+const	MFVideoSphericalFormat_Equirectangular	1
+const	MFVideoSphericalFormat_CubeMap	2
+const	MFVideoSphericalFormat_3DMesh	3
+const	MFVideoSphericalProjectionMode_Spherical	0
+const	MFVideoSphericalProjectionMode_Flat	1
+const	MFTOPOLOGY_DXVA_DEFAULT	0
+const	MFTOPOLOGY_DXVA_NONE	1
+const	MFTOPOLOGY_DXVA_FULL	2
+const	MFTOPOLOGY_HWMODE_SOFTWARE_ONLY	0
+const	MFTOPOLOGY_HWMODE_USE_HARDWARE	1
+const	MFTOPOLOGY_HWMODE_USE_ONLY_HARDWARE	2
+const	MF_TOPOLOGY_OUTPUT_NODE	0
+const	MF_TOPOLOGY_SOURCESTREAM_NODE	1
+const	MF_TOPOLOGY_TRANSFORM_NODE	2
+const	MF_TOPOLOGY_TEE_NODE	3
+const	MF_TOPOLOGY_MAX	-1
+const	MF_TOPONODE_FLUSH_ALWAYS	0
+const	MF_TOPONODE_FLUSH_SEEK	1
+const	MF_TOPONODE_FLUSH_NEVER	2
+const	MF_TOPONODE_DRAIN_DEFAULT	0
+const	MF_TOPONODE_DRAIN_ALWAYS	1
+const	MF_TOPONODE_DRAIN_NEVER	2
+const	MFCLOCK_CHARACTERISTICS_FLAG_FREQUENCY_10MHZ	2
+const	MFCLOCK_CHARACTERISTICS_FLAG_ALWAYS_RUNNING	4
+const	MFCLOCK_CHARACTERISTICS_FLAG_IS_SYSTEM_CLOCK	8
+const	MFCLOCK_STATE_INVALID	0
+const	MFCLOCK_STATE_RUNNING	1
+const	MFCLOCK_STATE_STOPPED	2
+const	MFCLOCK_STATE_PAUSED	3
+const	MFCLOCK_RELATIONAL_FLAG_JITTER_NEVER_AHEAD	1
+const	MFTIMER_RELATIVE	1
+const	MF_ACTIVATE_CUSTOM_MIXER_ALLOWFAIL	1
+const	MF_ACTIVATE_CUSTOM_PRESENTER_ALLOWFAIL	1
+const	MFSHUTDOWN_INITIATED	0
+const	MFSHUTDOWN_COMPLETED	1
+const	MF_LICENSE_URL_UNTRUSTED	0
+const	MF_LICENSE_URL_TRUSTED	1
+const	MF_LICENSE_URL_TAMPERED	2
+const	MFRATE_FORWARD	0
+const	MFRATE_REVERSE	1
+const	MF_DROP_MODE_NONE	0
+const	MF_DROP_MODE_1	1
+const	MF_DROP_MODE_2	2
+const	MF_DROP_MODE_3	3
+const	MF_DROP_MODE_4	4
+const	MF_DROP_MODE_5	5
+const	MF_NUM_DROP_MODES	6
+const	MF_QUALITY_NORMAL	0
+const	MF_QUALITY_NORMAL_MINUS_1	1
+const	MF_QUALITY_NORMAL_MINUS_2	2
+const	MF_QUALITY_NORMAL_MINUS_3	3
+const	MF_QUALITY_NORMAL_MINUS_4	4
+const	MF_QUALITY_NORMAL_MINUS_5	5
+const	MF_NUM_QUALITY_LEVELS	6
+const	MF_QUALITY_CANNOT_KEEP_UP	1
+const	SequencerTopologyFlags_Last	1
+const	REQUIRE_PROMPT	1
+const	REQUIRE_SAVE_SELECTED	2
+const	MFNET_CREDENTIAL_SAVE	1
+const	MFNET_CREDENTIAL_DONT_CACHE	2
+const	MFNET_CREDENTIAL_ALLOW_CLEAR_TEXT	4
+const	MFNET_AUTHENTICATION_PROXY	1
+const	MFNET_AUTHENTICATION_CLEAR_TEXT	2
+const	MFNET_AUTHENTICATION_LOGGED_ON_USER	4
+const	MFNETSOURCE_UNDEFINED	0
+const	MFNETSOURCE_HTTP	1
+const	MFNETSOURCE_RTSP	2
+const	MFNETSOURCE_FILE	3
+const	MFNETSOURCE_MULTICAST	4
+const	MFNETSOURCE_UDP	0
+const	MFNETSOURCE_TCP	1
+const	MFNETSOURCE_CACHE_UNAVAILABLE	0
+const	MFNETSOURCE_CACHE_ACTIVE_WRITING	1
+const	MFNETSOURCE_CACHE_ACTIVE_COMPLETE	2
+const	MFNETSOURCE_RECVPACKETS_ID	0
+const	MFNETSOURCE_LOSTPACKETS_ID	1
+const	MFNETSOURCE_RESENDSREQUESTED_ID	2
+const	MFNETSOURCE_RESENDSRECEIVED_ID	3
+const	MFNETSOURCE_RECOVEREDBYECCPACKETS_ID	4
+const	MFNETSOURCE_RECOVEREDBYRTXPACKETS_ID	5
+const	MFNETSOURCE_OUTPACKETS_ID	6
+const	MFNETSOURCE_RECVRATE_ID	7
+const	MFNETSOURCE_AVGBANDWIDTHBPS_ID	8
+const	MFNETSOURCE_BYTESRECEIVED_ID	9
+const	MFNETSOURCE_PROTOCOL_ID	10
+const	MFNETSOURCE_TRANSPORT_ID	11
+const	MFNETSOURCE_CACHE_STATE_ID	12
+const	MFNETSOURCE_LINKBANDWIDTH_ID	13
+const	MFNETSOURCE_CONTENTBITRATE_ID	14
+const	MFNETSOURCE_SPEEDFACTOR_ID	15
+const	MFNETSOURCE_BUFFERSIZE_ID	16
+const	MFNETSOURCE_BUFFERPROGRESS_ID	17
+const	MFNETSOURCE_LASTBWSWITCHTS_ID	18
+const	MFNETSOURCE_SEEKRANGESTART_ID	19
+const	MFNETSOURCE_SEEKRANGEEND_ID	20
+const	MFNETSOURCE_BUFFERINGCOUNT_ID	21
+const	MFNETSOURCE_INCORRECTLYSIGNEDPACKETS_ID	22
+const	MFNETSOURCE_SIGNEDSESSION_ID	23
+const	MFNETSOURCE_MAXBITRATE_ID	24
+const	MFNETSOURCE_RECEPTION_QUALITY_ID	25
+const	MFNETSOURCE_RECOVEREDPACKETS_ID	26
+const	MFNETSOURCE_VBR_ID	27
+const	MFNETSOURCE_DOWNLOADPROGRESS_ID	28
+const	MFNETSOURCE_UNPREDEFINEDPROTOCOLNAME_ID	29
+const	MFNET_PROXYSETTING_NONE	0
+const	MFNET_PROXYSETTING_MANUAL	1
+const	MFNET_PROXYSETTING_AUTO	2
+const	MFNET_PROXYSETTING_BROWSER	3
+const	PEACTION_NO	0
+const	PEACTION_PLAY	1
+const	PEACTION_COPY	2
+const	PEACTION_EXPORT	3
+const	PEACTION_EXTRACT	4
+const	PEACTION_RESERVED1	5
+const	PEACTION_RESERVED2	6
+const	PEACTION_RESERVED3	7
+const	PEACTION_LAST	7
+const	MF_OPM_CGMSA_OFF	0
+const	MF_OPM_CGMSA_COPY_FREELY	1
+const	MF_OPM_CGMSA_COPY_NO_MORE	2
+const	MF_OPM_CGMSA_COPY_ONE_GENERATION	3
+const	MF_OPM_CGMSA_COPY_NEVER	4
+const	MF_OPM_CGMSA_REDISTRIBUTION_CONTROL_REQUIRED	8
+const	MF_OPM_ACP_OFF	0
+const	MF_OPM_ACP_LEVEL_ONE	1
+const	MF_OPM_ACP_LEVEL_TWO	2
+const	MF_OPM_ACP_LEVEL_THREE	3
+const	MF_OPM_ACP_FORCE_ULONG	2147483647
+const	MFaudioConstrictionOff	0
+const	MFaudioConstriction48_16	1
+const	MFaudioConstriction44_16	2
+const	MFaudioConstriction14_14	3
+const	MFaudioConstrictionMute	4
+const	SAMPLE_PROTECTION_VERSION_NO	0
+const	SAMPLE_PROTECTION_VERSION_BASIC_LOKI	1
+const	SAMPLE_PROTECTION_VERSION_SCATTER	2
+const	SAMPLE_PROTECTION_VERSION_RC4	3
+const	SAMPLE_PROTECTION_VERSION_AES128CTR	4
+const	MF_TRANSCODE_TOPOLOGYMODE_SOFTWARE_ONLY	0
+const	MF_TRANSCODE_TOPOLOGYMODE_HARDWARE_ALLOWED	1
+const	MF_TRANSCODE_ADJUST_PROFILE_DEFAULT	0
+const	MF_TRANSCODE_ADJUST_PROFILE_USE_SOURCE_ATTRIBUTES	1
+const	MF_VIDEO_PROCESSOR_ALGORITHM_DEFAULT	0
+const	MF_VIDEO_PROCESSOR_ALGORITHM_MRF_CRF_444	1
+const	MF_MEDIAKEYSESSION_TYPE_TEMPORARY	0
+const	MF_MEDIAKEYSESSION_TYPE_PERSISTENT_LICENSE	1
+const	MF_MEDIAKEYSESSION_TYPE_PERSISTENT_RELEASE_MESSAGE	2
+const	MF_MEDIAKEYSESSION_TYPE_PERSISTENT_USAGE_RECORD	3
+const	MF_MEDIAKEY_STATUS_USABLE	0
+const	MF_MEDIAKEY_STATUS_EXPIRED	1
+const	MF_MEDIAKEY_STATUS_OUTPUT_DOWNSCALED	2
+const	MF_MEDIAKEY_STATUS_OUTPUT_NOT_ALLOWED	3
+const	MF_MEDIAKEY_STATUS_STATUS_PENDING	4
+const	MF_MEDIAKEY_STATUS_INTERNAL_ERROR	5
+const	MF_MEDIAKEY_STATUS_RELEASED	6
+const	MF_MEDIAKEY_STATUS_OUTPUT_RESTRICTED	7
+const	MF_MEDIAKEYSESSION_MESSAGETYPE_LICENSE_REQUEST	0
+const	MF_MEDIAKEYSESSION_MESSAGETYPE_LICENSE_RENEWAL	1
+const	MF_MEDIAKEYSESSION_MESSAGETYPE_LICENSE_RELEASE	2
+const	MF_MEDIAKEYSESSION_MESSAGETYPE_INDIVIDUALIZATION_REQUEST	3
+const	MF_CROSS_ORIGIN_POLICY_NONE	0
+const	MF_CROSS_ORIGIN_POLICY_ANONYMOUS	1
+const	MF_CROSS_ORIGIN_POLICY_USE_CREDENTIALS	2
+const	MF_MEDIASOURCE_STATUS_INFO_FULLYSUPPORTED	0
+const	MF_MEDIASOURCE_STATUS_INFO_UNKNOWN	1
+const	MFSensorDeviceType_Unknown	0
+const	MFSensorDeviceType_Device	1
+const	MFSensorDeviceType_MediaSource	2
+const	MFSensorDeviceType_FrameProvider	3
+const	MFSensorDeviceType_SensorTransform	4
+const	MFSensorStreamType_Unknown	0
+const	MFSensorStreamType_Input	1
+const	MFSensorStreamType_Output	2
+const	MFSensorDeviceMode_Controller	0
+const	MFSensorDeviceMode_Shared	1
+const	MFCameraIntrinsic_DistortionModelType_6KT	0
+const	MFCameraIntrinsic_DistortionModelType_ArcTan	1
+const	MFSampleAllocatorUsage_UsesProvidedAllocator	0
+const	MFSampleAllocatorUsage_UsesCustomAllocator	1
+const	MFSampleAllocatorUsage_DoesNotAllocate	2
+const	MFCameraOcclusionState_Open	0
+const	MFCameraOcclusionState_OccludedByLid	1
+const	MFCameraOcclusionState_OccludedByCameraHardware	2
+const	MF_CAMERA_CONTROL_CONFIGURATION_TYPE_PRESTART	0
+const	MF_CAMERA_CONTROL_CONFIGURATION_TYPE_POSTSTART	1
+const	MF_DXGI_SCHEDULING_PRIORITY_IDLE	0
+const	MF_DXGI_SCHEDULING_PRIORITY_DEFAULT	1
+const	MF_DXGI_SCHEDULING_PRIORITY_HIGH	2

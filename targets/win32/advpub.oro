@@ -1,0 +1,96 @@
+// advpub.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/advpub.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/advpub {
+    use windows/basetsd
+    use windows/minwindef
+    use windows/setupapi
+    use windows/windef
+    use windows/winnt
+    pub set STRTABLEA = record { cEntries ∈ minwindef.DWORD, pse ∈ basetsd.ULONG_PTR }
+    repr STRTABLEA c(cEntries, pse)
+    pub fn NeedRebootInit() (r ∈ minwindef.DWORD) { host expr call NeedRebootInit stdcall lib "advpack" }
+    pub fn NeedReboot(dwRebootCheck ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call NeedReboot stdcall lib "advpack" }
+    pub fn RebootCheckOnInstallA(hwnd ∈ windef.HWND, pszINF ∈ String, pszSec ∈ String, dwReserved ∈ minwindef.DWORD) (r ∈ winnt.HRESULT) where nulfree(pszINF) && nulfree(pszSec) { host expr call RebootCheckOnInstallA stdcall lib "advpack" }
+    pub fn TranslateInfStringA(pszInfFilename ∈ String, pszInstallSection ∈ String, pszTranslateSection ∈ String, pszTranslateKey ∈ String, pszBuffer ∈ Array(0..255) inout) (pdwRequiredSize ∈ minwindef.DWORD, r ∈ winnt.HRESULT) where nulfree(pszInfFilename) && nulfree(pszInstallSection) && nulfree(pszTranslateSection) && nulfree(pszTranslateKey) && len(pszBuffer) <= 2^32-1 { host expr call TranslateInfStringA(pszInfFilename, pszInstallSection, pszTranslateSection, pszTranslateKey, pszBuffer, len(pszBuffer), &pdwRequiredSize, NULL) stdcall lib "advpack" }
+    pub fn AdvInstallFileA(hwnd ∈ windef.HWND, lpszSourceDir ∈ String, lpszSourceFile ∈ String, lpszDestDir ∈ String, lpszDestFile ∈ String, dwFlags ∈ minwindef.DWORD, dwReserved ∈ minwindef.DWORD) (r ∈ winnt.HRESULT) where nulfree(lpszSourceDir) && nulfree(lpszSourceFile) && nulfree(lpszDestDir) && nulfree(lpszDestFile) { host expr call AdvInstallFileA stdcall lib "advpack" }
+    pub fn RegSaveRestoreA(hWnd ∈ windef.HWND, pszTitleString ∈ String, hkBckupKey ∈ minwindef.HKEY, pcszRootKey ∈ String, pcszSubKey ∈ String, pcszValueName ∈ String, dwFlags ∈ minwindef.DWORD) (r ∈ winnt.HRESULT) where nulfree(pszTitleString) && nulfree(pcszRootKey) && nulfree(pcszSubKey) && nulfree(pcszValueName) { host expr call RegSaveRestoreA stdcall lib "advpack" }
+    pub fn RegSaveRestoreOnINFA(hWnd ∈ windef.HWND, pszTitle ∈ String, pszINF ∈ String, pszSection ∈ String, hHKLMBackKey ∈ minwindef.HKEY, hHKCUBackKey ∈ minwindef.HKEY, dwFlags ∈ minwindef.DWORD) (r ∈ winnt.HRESULT) where nulfree(pszTitle) && nulfree(pszINF) && nulfree(pszSection) { host expr call RegSaveRestoreOnINFA stdcall lib "advpack" }
+    pub fn RegRestoreAllA(hWnd ∈ Option(windef.HWND), pszTitleString ∈ String, hkBckupKey ∈ minwindef.HKEY) (r ∈ winnt.HRESULT) where nulfree(pszTitleString) { host expr call RegRestoreAllA stdcall lib "advpack" }
+    pub fn RegRestoreAllA_null(hWnd ∈ Option(windef.HWND), hkBckupKey ∈ minwindef.HKEY) (r ∈ winnt.HRESULT) { host expr call RegRestoreAllA(hWnd, NULL, hkBckupKey) stdcall lib "advpack" }
+    pub fn FileSaveRestoreOnINFA(hWnd ∈ windef.HWND, pszTitle ∈ String, pszINF ∈ String, pszSection ∈ String, pszBackupDir ∈ String, pszBaseBackupFile ∈ String, dwFlags ∈ minwindef.DWORD) (r ∈ winnt.HRESULT) where nulfree(pszTitle) && nulfree(pszINF) && nulfree(pszSection) && nulfree(pszBackupDir) && nulfree(pszBaseBackupFile) { host expr call FileSaveRestoreOnINFA stdcall lib "advpack" }
+    pub fn AddDelBackupEntryA(lpcszFileList ∈ String, lpcszBackupDir ∈ String, lpcszBaseName ∈ String, dwFlags ∈ minwindef.DWORD) (r ∈ winnt.HRESULT) where nulfree(lpcszFileList) && nulfree(lpcszBackupDir) && nulfree(lpcszBaseName) { host expr call AddDelBackupEntryA stdcall lib "advpack" }
+    pub fn AddDelBackupEntryA_null(dwFlags ∈ minwindef.DWORD) (r ∈ winnt.HRESULT) { host expr call AddDelBackupEntryA(NULL, NULL, NULL, dwFlags) stdcall lib "advpack" }
+    pub fn FileSaveMarkNotExistA(lpFileList ∈ String, lpDir ∈ String, lpBaseName ∈ String) (r ∈ winnt.HRESULT) where nulfree(lpFileList) && nulfree(lpDir) && nulfree(lpBaseName) { host expr call FileSaveMarkNotExistA stdcall lib "advpack" }
+    pub fn FileSaveMarkNotExistA_null() (r ∈ winnt.HRESULT) { host expr call FileSaveMarkNotExistA(NULL, NULL, NULL) stdcall lib "advpack" }
+    pub fn GetVersionFromFileA(lpszFilename ∈ String, bVersion ∈ minwindef.BOOL) (pdwMSVer ∈ minwindef.DWORD, pdwLSVer ∈ minwindef.DWORD, r ∈ winnt.HRESULT) where nulfree(lpszFilename) { host expr call GetVersionFromFileA(lpszFilename, &pdwMSVer, &pdwLSVer, bVersion) stdcall lib "advpack" }
+    pub fn GetVersionFromFileExA(lpszFilename ∈ String, bVersion ∈ minwindef.BOOL) (pdwMSVer ∈ minwindef.DWORD, pdwLSVer ∈ minwindef.DWORD, r ∈ winnt.HRESULT) where nulfree(lpszFilename) { host expr call GetVersionFromFileExA(lpszFilename, &pdwMSVer, &pdwLSVer, bVersion) stdcall lib "advpack" }
+    pub fn DelNodeA(pszFileOrDirName ∈ String, dwFlags ∈ minwindef.DWORD) (r ∈ winnt.HRESULT) where nulfree(pszFileOrDirName) { host expr call DelNodeA stdcall lib "advpack" }
+    pub fn TranslateInfStringExA(hInf ∈ setupapi.HINF, pszInfFilename ∈ String, pszTranslateSection ∈ String, pszTranslateKey ∈ String, pszBuffer ∈ Array(0..255) inout) (pdwRequiredSize ∈ minwindef.DWORD, r ∈ winnt.HRESULT) where nulfree(pszInfFilename) && nulfree(pszTranslateSection) && nulfree(pszTranslateKey) && len(pszBuffer) <= 2^32-1 { host expr call TranslateInfStringExA(hInf, pszInfFilename, pszTranslateSection, pszTranslateKey, pszBuffer, len(pszBuffer), &pdwRequiredSize, NULL) stdcall lib "advpack" }
+    pub fn CloseINFEngine(hInf ∈ setupapi.HINF) (r ∈ winnt.HRESULT) { host expr call CloseINFEngine stdcall lib "advpack" }
+    pub fn UserInstStubWrapperA(hwnd ∈ windef.HWND, hInstance ∈ minwindef.HINSTANCE, pszParms ∈ String, nShow ∈ minwindef.INT) (r ∈ winnt.HRESULT) where nulfree(pszParms) { host expr call UserInstStubWrapperA stdcall lib "advpack" }
+    pub fn UserUnInstStubWrapperA(hwnd ∈ windef.HWND, hInstance ∈ minwindef.HINSTANCE, pszParms ∈ String, nShow ∈ minwindef.INT) (r ∈ winnt.HRESULT) where nulfree(pszParms) { host expr call UserUnInstStubWrapperA stdcall lib "advpack" }
+    pub RSC_FLAG_INF = 1
+    pub RSC_FLAG_SKIPDISKSPACECHECK = 2
+    pub RSC_FLAG_QUIET = 4
+    pub RSC_FLAG_NGCONV = 8
+    pub RSC_FLAG_UPDHLPDLLS = 16
+    pub RSC_FLAG_DELAYREGISTEROCX = 512
+    pub RSC_FLAG_SETUPAPI = 1024
+    pub ALINF_QUIET = 4
+    pub ALINF_NGCONV = 8
+    pub ALINF_UPDHLPDLLS = 16
+    pub ALINF_BKINSTALL = 32
+    pub ALINF_ROLLBACK = 64
+    pub ALINF_CHECKBKDATA = 128
+    pub ALINF_ROLLBKDOALL = 256
+    pub ALINF_DELAYREGISTEROCX = 512
+    pub AIF_WARNIFSKIP = 1
+    pub AIF_NOSKIP = 2
+    pub AIF_NOVERSIONCHECK = 4
+    pub AIF_FORCE_FILE_IN_USE = 8
+    pub AIF_NOOVERWRITE = 16
+    pub AIF_NO_VERSION_DIALOG = 32
+    pub AIF_REPLACEONLY = 1024
+    pub AIF_NOLANGUAGECHECK = 268435456
+    pub AIF_QUIET = 536870912
+    pub IE4_RESTORE = 1
+    pub IE4_BACKNEW = 2
+    pub IE4_NODELETENEW = 4
+    pub IE4_NOMESSAGES = 8
+    pub IE4_NOPROGRESS = 16
+    pub IE4_NOENUMKEY = 32
+    pub IE4_NO_CRC_MAPPING = 64
+    pub IE4_REGSECTION = 128
+    pub IE4_FRDOALL = 256
+    pub IE4_UPDREFCNT = 512
+    pub IE4_USEREFCNT = 1024
+    pub IE4_EXTRAINCREFCNT = 2048
+    pub IE4_REMOVREGBKDATA = 4096
+    pub ARSR_RESTORE = 1
+    pub ARSR_NOMESSAGES = 8
+    pub ARSR_REGSECTION = 128
+    pub ARSR_REMOVREGBKDATA = 4096
+    pub AFSR_RESTORE = 1
+    pub AFSR_BACKNEW = 2
+    pub AFSR_NODELETENEW = 4
+    pub AFSR_NOMESSAGES = 8
+    pub AFSR_NOPROGRESS = 16
+    pub AFSR_UPDREFCNT = 512
+    pub AFSR_USEREFCNT = 1024
+    pub AFSR_EXTRAINCREFCNT = 2048
+    pub AADBE_ADD_ENTRY = 1
+    pub AADBE_DEL_ENTRY = 2
+    pub ADN_DEL_IF_EMPTY = 1
+    pub ADN_DONT_DEL_SUBDIRS = 2
+    pub ADN_DONT_DEL_DIR = 4
+    pub ADN_DEL_UNC_PATHS = 8
+    pub LIS_QUIET = 1
+    pub LIS_NOGRPCONV = 2
+    pub RUNCMDS_QUIET = 1
+    pub RUNCMDS_NOWAIT = 2
+    pub RUNCMDS_DELAYPOSTCMD = 4
+}
+// left out, STRTABLEA: it holds an address, and a program has none to give: RegInstallA
+// left out, UTF-16 text: DelNodeRunDLL32W, FileSaveRestoreW, LaunchINFSectionExW, LaunchINFSectionW
+// left out, a pointer whose direction the header does not say: ExecuteCabA, ExtractFilesA, IsNTAdmin, OpenINFEngineA, RunSetupCommandA, SetPerUserSecValuesA
+// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): AddDelBackupEntryW, AdvInstallFileW, DelNodeW, ExecuteCabW, ExtractFilesW, FileSaveMarkNotExistW, FileSaveRestoreOnINFW, GetVersionFromFileExW, GetVersionFromFileW, OpenINFEngineW, RebootCheckOnInstallW, RegInstallW, RegRestoreAllW, RegSaveRestoreOnINFW, RegSaveRestoreW, RunSetupCommandW, SetPerUserSecValuesW, TranslateInfStringExW, TranslateInfStringW, UserInstStubWrapperW, UserUnInstStubWrapperW

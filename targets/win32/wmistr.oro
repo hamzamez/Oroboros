@@ -1,0 +1,11 @@
+// wmistr.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/wmistr.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/wmistr {
+    use windows/basetsd
+    use windows/guiddef
+    use windows/minwindef
+    use windows/winnt
+    pub set WMIDPREQUESTCODE = -2^31..2^31-1
+    pub set WNODE_HEADER = record { BufferSize ∈ minwindef.ULONG, ProviderId ∈ minwindef.ULONG, HistoricalContext ∈ basetsd.ULONG64, TimeStamp ∈ winnt.LARGE_INTEGER, Guid ∈ guiddef.GUID, ClientContext ∈ minwindef.ULONG, Flags ∈ minwindef.ULONG }
+    repr WNODE_HEADER c(BufferSize, ProviderId, HistoricalContext, TimeStamp, Guid, ClientContext, Flags)
+}

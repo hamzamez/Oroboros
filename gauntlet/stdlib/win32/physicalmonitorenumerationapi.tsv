@@ -1,0 +1,9 @@
+fn	GetNumberOfPhysicalMonitorsFromHMONITOR	dll=dxva2 x86=8	_BOOL __stdcall GetNumberOfPhysicalMonitorsFromHMONITOR(HMONITOR hMonitor, _Out_ LPDWORD pdwNumberOfPhysicalMonitors)
+fn	GetNumberOfPhysicalMonitorsFromIDirect3DDevice9	dll=dxva2 x86=8	HRESULT __stdcall GetNumberOfPhysicalMonitorsFromIDirect3DDevice9(_In_ IDirect3DDevice9 *pDirect3DDevice9, _Out_ LPDWORD pdwNumberOfPhysicalMonitors)
+fn	GetPhysicalMonitorsFromHMONITOR	dll=dxva2 x86=12	_BOOL __stdcall GetPhysicalMonitorsFromHMONITOR(_In_ HMONITOR hMonitor, _In_ DWORD dwPhysicalMonitorArraySize, _Out_writes_(dwPhysicalMonitorArraySize) LPPHYSICAL_MONITOR pPhysicalMonitorArray)
+fn	GetPhysicalMonitorsFromIDirect3DDevice9	dll=dxva2 x86=12	HRESULT __stdcall GetPhysicalMonitorsFromIDirect3DDevice9(_In_ IDirect3DDevice9 *pDirect3DDevice9, _In_ DWORD dwPhysicalMonitorArraySize, _Out_writes_(dwPhysicalMonitorArraySize) LPPHYSICAL_MONITOR pPhysicalMonitorArray)
+fn	DestroyPhysicalMonitor	dll=dxva2 x86=4	_BOOL __stdcall DestroyPhysicalMonitor(_In_ HANDLE hMonitor)
+fn	DestroyPhysicalMonitors	dll=dxva2 x86=8	_BOOL __stdcall DestroyPhysicalMonitors(_In_ DWORD dwPhysicalMonitorArraySize, _In_reads_(dwPhysicalMonitorArraySize) LPPHYSICAL_MONITOR pPhysicalMonitorArray)
+type	_BOOL		typedef _Return_type_success_(return == 1) BOOL _BOOL
+type	PHYSICAL_MONITOR,LPPHYSICAL_MONITOR	pack=1	typedef struct _PHYSICAL_MONITOR { HANDLE hPhysicalMonitor; WCHAR szPhysicalMonitorDescription[128]; } PHYSICAL_MONITOR, *LPPHYSICAL_MONITOR
+const	PHYSICAL_MONITOR_DESCRIPTION_SIZE	128

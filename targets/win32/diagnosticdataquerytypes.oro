@@ -1,0 +1,19 @@
+// diagnosticdataquerytypes.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/diagnosticdataquerytypes.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/diagnosticdataquerytypes {
+    use windows/basetsd
+    use windows/minwindef
+    pub set DIAGNOSTIC_DATA_EVENT_CATEGORY_DESCRIPTION = record { id ∈ basetsd.INT32, name ∈ basetsd.ULONG_PTR }
+    repr DIAGNOSTIC_DATA_EVENT_CATEGORY_DESCRIPTION c(id, name)
+    pub set DIAGNOSTIC_DATA_EVENT_PRODUCER_DESCRIPTION = record { name ∈ basetsd.ULONG_PTR }
+    repr DIAGNOSTIC_DATA_EVENT_PRODUCER_DESCRIPTION c(name)
+    pub set DIAGNOSTIC_DATA_EVENT_TAG_DESCRIPTION = record { privacyTag ∈ basetsd.INT32, name ∈ basetsd.ULONG_PTR, description ∈ basetsd.ULONG_PTR }
+    repr DIAGNOSTIC_DATA_EVENT_TAG_DESCRIPTION c(privacyTag, name, description)
+    pub set DIAGNOSTIC_DATA_EVENT_TRANSCRIPT_CONFIGURATION = record { hoursOfHistoryToKeep ∈ basetsd.UINT32, maxStoreMegabytes ∈ basetsd.UINT32, requestedMaxStoreMegabytes ∈ basetsd.UINT32 }
+    repr DIAGNOSTIC_DATA_EVENT_TRANSCRIPT_CONFIGURATION c(hoursOfHistoryToKeep, maxStoreMegabytes, requestedMaxStoreMegabytes)
+    pub set DIAGNOSTIC_DATA_RECORD = record { rowId ∈ basetsd.INT64, timestamp ∈ basetsd.UINT64, eventKeywords ∈ basetsd.UINT64, fullEventName ∈ basetsd.ULONG_PTR, providerGroupGuid ∈ basetsd.ULONG_PTR, producerName ∈ basetsd.ULONG_PTR, privacyTags ∈ basetsd.ULONG_PTR, privacyTagCount ∈ basetsd.UINT32, categoryIds ∈ basetsd.ULONG_PTR, categoryIdCount ∈ basetsd.UINT32, isCoreData ∈ minwindef.BOOL, extra1 ∈ basetsd.ULONG_PTR, extra2 ∈ basetsd.ULONG_PTR, extra3 ∈ basetsd.ULONG_PTR }
+    repr DIAGNOSTIC_DATA_RECORD c(rowId, timestamp, eventKeywords, fullEventName, providerGroupGuid, producerName, privacyTags, privacyTagCount, categoryIds, categoryIdCount, isCoreData, extra1, extra2, extra3)
+    pub set DIAGNOSTIC_DATA_SEARCH_CRITERIA = record { producerNames ∈ basetsd.ULONG_PTR, producerNameCount ∈ basetsd.UINT32, textToMatch ∈ basetsd.ULONG_PTR, categoryIds ∈ basetsd.ULONG_PTR, categoryIdCount ∈ basetsd.UINT32, privacyTags ∈ basetsd.ULONG_PTR, privacyTagCount ∈ basetsd.UINT32, coreDataOnly ∈ minwindef.BOOL }
+    repr DIAGNOSTIC_DATA_SEARCH_CRITERIA c(producerNames, producerNameCount, textToMatch, categoryIds, categoryIdCount, privacyTags, privacyTagCount, coreDataOnly)
+    pub set DdqAccessLevel = -2^31..2^31-1
+}

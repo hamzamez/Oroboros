@@ -1,0 +1,14 @@
+// dxgi.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/dxgi.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/dxgi {
+    use windows/dxgicommon
+    use windows/dxgitype
+    use windows/guiddef
+    use windows/minwindef
+    use windows/windef
+    pub set DXGI_SWAP_CHAIN_DESC = record { BufferDesc ∈ dxgitype.DXGI_MODE_DESC, SampleDesc ∈ dxgicommon.DXGI_SAMPLE_DESC, BufferUsage ∈ DXGI_USAGE, BufferCount ∈ minwindef.UINT, OutputWindow ∈ Option(windef.HWND), Windowed ∈ minwindef.BOOL, SwapEffect ∈ DXGI_SWAP_EFFECT, Flags ∈ minwindef.UINT }
+    repr DXGI_SWAP_CHAIN_DESC c(BufferDesc, SampleDesc, BufferUsage, BufferCount, OutputWindow, Windowed, SwapEffect, Flags)
+    pub set DXGI_SWAP_EFFECT = -2^31..2^31-1
+    pub set DXGI_USAGE = 0..2^32-1
+}
+// left out, a pointer whose direction the header does not say: CreateDXGIFactory, CreateDXGIFactory1

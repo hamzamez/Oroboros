@@ -1,0 +1,117 @@
+// uiautomationcoreapi.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/uiautomationcoreapi.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/uiautomationcoreapi {
+    use windows/guiddef
+    use windows/minwindef
+    use windows/uiautomationcore
+    use windows/windef
+    use windows/winnt
+    pub set AutomationIdentifierType = -2^31..2^31-1
+    pub set HUIAEVENT = host "HUIAEVENT__*"
+    pub set HUIANODE = host "HUIANODE__*"
+    pub set HUIAPATTERNOBJECT = host "HUIAPATTERNOBJECT__*"
+    pub set HUIATEXTRANGE = host "HUIATEXTRANGE__*"
+    pub fn UiaNodeRelease(hnode ∈ HUIANODE) (r ∈ minwindef.BOOL) { host expr call UiaNodeRelease stdcall lib "uiautomationcore" }
+    pub fn UiaSetFocus(hnode ∈ HUIANODE) (r ∈ winnt.HRESULT) { host expr call UiaSetFocus stdcall lib "uiautomationcore" }
+    pub fn UiaLookupId(type ∈ AutomationIdentifierType, pGuid ∈ guiddef.GUID) (r ∈ minwindef.INT) { host expr call UiaLookupId(type, &pGuid) stdcall lib "uiautomationcore" }
+    pub fn UiaClientsAreListening() (r ∈ minwindef.BOOL) { host expr call UiaClientsAreListening stdcall lib "uiautomationcore" }
+    pub fn UiaRemoveEvent(hEvent ∈ HUIAEVENT) (r ∈ winnt.HRESULT) { host expr call UiaRemoveEvent stdcall lib "uiautomationcore" }
+    pub fn UiaEventAddWindow(hEvent ∈ HUIAEVENT, hwnd ∈ windef.HWND) (r ∈ winnt.HRESULT) { host expr call UiaEventAddWindow stdcall lib "uiautomationcore" }
+    pub fn UiaEventRemoveWindow(hEvent ∈ HUIAEVENT, hwnd ∈ windef.HWND) (r ∈ winnt.HRESULT) { host expr call UiaEventRemoveWindow stdcall lib "uiautomationcore" }
+    pub fn DockPattern_SetDockPosition(hobj ∈ HUIAPATTERNOBJECT, dockPosition ∈ uiautomationcore.DockPosition) (r ∈ winnt.HRESULT) { host expr call DockPattern_SetDockPosition stdcall lib "uiautomationcore" }
+    pub fn ExpandCollapsePattern_Collapse(hobj ∈ HUIAPATTERNOBJECT) (r ∈ winnt.HRESULT) { host expr call ExpandCollapsePattern_Collapse stdcall lib "uiautomationcore" }
+    pub fn ExpandCollapsePattern_Expand(hobj ∈ HUIAPATTERNOBJECT) (r ∈ winnt.HRESULT) { host expr call ExpandCollapsePattern_Expand stdcall lib "uiautomationcore" }
+    pub fn InvokePattern_Invoke(hobj ∈ HUIAPATTERNOBJECT) (r ∈ winnt.HRESULT) { host expr call InvokePattern_Invoke stdcall lib "uiautomationcore" }
+    pub fn MultipleViewPattern_SetCurrentView(hobj ∈ HUIAPATTERNOBJECT, viewId ∈ minwindef.INT) (r ∈ winnt.HRESULT) { host expr call MultipleViewPattern_SetCurrentView stdcall lib "uiautomationcore" }
+    pub fn ScrollItemPattern_ScrollIntoView(hobj ∈ HUIAPATTERNOBJECT) (r ∈ winnt.HRESULT) { host expr call ScrollItemPattern_ScrollIntoView stdcall lib "uiautomationcore" }
+    pub fn ScrollPattern_Scroll(hobj ∈ HUIAPATTERNOBJECT, horizontalAmount ∈ uiautomationcore.ScrollAmount, verticalAmount ∈ uiautomationcore.ScrollAmount) (r ∈ winnt.HRESULT) { host expr call ScrollPattern_Scroll stdcall lib "uiautomationcore" }
+    pub fn SelectionItemPattern_AddToSelection(hobj ∈ HUIAPATTERNOBJECT) (r ∈ winnt.HRESULT) { host expr call SelectionItemPattern_AddToSelection stdcall lib "uiautomationcore" }
+    pub fn SelectionItemPattern_RemoveFromSelection(hobj ∈ HUIAPATTERNOBJECT) (r ∈ winnt.HRESULT) { host expr call SelectionItemPattern_RemoveFromSelection stdcall lib "uiautomationcore" }
+    pub fn SelectionItemPattern_Select(hobj ∈ HUIAPATTERNOBJECT) (r ∈ winnt.HRESULT) { host expr call SelectionItemPattern_Select stdcall lib "uiautomationcore" }
+    pub fn TogglePattern_Toggle(hobj ∈ HUIAPATTERNOBJECT) (r ∈ winnt.HRESULT) { host expr call TogglePattern_Toggle stdcall lib "uiautomationcore" }
+    pub fn WindowPattern_Close(hobj ∈ HUIAPATTERNOBJECT) (r ∈ winnt.HRESULT) { host expr call WindowPattern_Close stdcall lib "uiautomationcore" }
+    pub fn WindowPattern_SetWindowVisualState(hobj ∈ HUIAPATTERNOBJECT, state ∈ uiautomationcore.WindowVisualState) (r ∈ winnt.HRESULT) { host expr call WindowPattern_SetWindowVisualState stdcall lib "uiautomationcore" }
+    pub fn TextRange_ExpandToEnclosingUnit(hobj ∈ HUIATEXTRANGE, unit ∈ uiautomationcore.TextUnit) (r ∈ winnt.HRESULT) { host expr call TextRange_ExpandToEnclosingUnit stdcall lib "uiautomationcore" }
+    pub fn TextRange_MoveEndpointByRange(hobj ∈ HUIATEXTRANGE, endpoint ∈ uiautomationcore.TextPatternRangeEndpoint, targetRange ∈ HUIATEXTRANGE, targetEndpoint ∈ uiautomationcore.TextPatternRangeEndpoint) (r ∈ winnt.HRESULT) { host expr call TextRange_MoveEndpointByRange stdcall lib "uiautomationcore" }
+    pub fn TextRange_Select(hobj ∈ HUIATEXTRANGE) (r ∈ winnt.HRESULT) { host expr call TextRange_Select stdcall lib "uiautomationcore" }
+    pub fn TextRange_AddToSelection(hobj ∈ HUIATEXTRANGE) (r ∈ winnt.HRESULT) { host expr call TextRange_AddToSelection stdcall lib "uiautomationcore" }
+    pub fn TextRange_RemoveFromSelection(hobj ∈ HUIATEXTRANGE) (r ∈ winnt.HRESULT) { host expr call TextRange_RemoveFromSelection stdcall lib "uiautomationcore" }
+    pub fn TextRange_ScrollIntoView(hobj ∈ HUIATEXTRANGE, alignToTop ∈ minwindef.BOOL) (r ∈ winnt.HRESULT) { host expr call TextRange_ScrollIntoView stdcall lib "uiautomationcore" }
+    pub fn LegacyIAccessiblePattern_Select(hobj ∈ HUIAPATTERNOBJECT, flagsSelect ∈ winnt.LONG) (r ∈ winnt.HRESULT) { host expr call LegacyIAccessiblePattern_Select stdcall lib "uiautomationcore" }
+    pub fn LegacyIAccessiblePattern_DoDefaultAction(hobj ∈ HUIAPATTERNOBJECT) (r ∈ winnt.HRESULT) { host expr call LegacyIAccessiblePattern_DoDefaultAction stdcall lib "uiautomationcore" }
+    pub fn SynchronizedInputPattern_StartListening(hobj ∈ HUIAPATTERNOBJECT, inputType ∈ uiautomationcore.SynchronizedInputType) (r ∈ winnt.HRESULT) { host expr call SynchronizedInputPattern_StartListening stdcall lib "uiautomationcore" }
+    pub fn SynchronizedInputPattern_Cancel(hobj ∈ HUIAPATTERNOBJECT) (r ∈ winnt.HRESULT) { host expr call SynchronizedInputPattern_Cancel stdcall lib "uiautomationcore" }
+    pub fn VirtualizedItemPattern_Realize(hobj ∈ HUIAPATTERNOBJECT) (r ∈ winnt.HRESULT) { host expr call VirtualizedItemPattern_Realize stdcall lib "uiautomationcore" }
+    pub fn UiaPatternRelease(hobj ∈ HUIAPATTERNOBJECT) (r ∈ minwindef.BOOL) { host expr call UiaPatternRelease stdcall lib "uiautomationcore" }
+    pub fn UiaTextRangeRelease(hobj ∈ HUIATEXTRANGE) (r ∈ minwindef.BOOL) { host expr call UiaTextRangeRelease stdcall lib "uiautomationcore" }
+    pub fn UiaDisconnectAllProviders() (r ∈ winnt.HRESULT) { host expr call UiaDisconnectAllProviders stdcall lib "uiautomationcore" }
+    pub fn UiaHasServerSideProvider(hwnd ∈ windef.HWND) (r ∈ minwindef.BOOL) { host expr call UiaHasServerSideProvider stdcall lib "uiautomationcore" }
+    pub UIA_E_ELEMENTNOTENABLED = 2147746304
+    pub UIA_E_ELEMENTNOTAVAILABLE = 2147746305
+    pub UIA_E_NOCLICKABLEPOINT = 2147746306
+    pub UIA_E_PROXYASSEMBLYNOTLOADED = 2147746307
+    pub UIA_E_NOTSUPPORTED = 2147746308
+    pub UIA_E_INVALIDOPERATION = 2148734217
+    pub UIA_E_TIMEOUT = 2148734213
+    pub UiaAppendRuntimeId = 3
+    pub UiaRootObjectId = -25
+    pub UIA_IAFP_DEFAULT = 0
+    pub UIA_IAFP_UNWRAP_BRIDGE = 1
+    pub UIA_PFIA_DEFAULT = 0
+    pub UIA_PFIA_UNWRAP_BRIDGE = 1
+    pub TreeScope_None = 0
+    pub TreeScope_Element = 1
+    pub TreeScope_Children = 2
+    pub TreeScope_Descendants = 4
+    pub TreeScope_Parent = 8
+    pub TreeScope_Ancestors = 16
+    pub TreeScope_Subtree = 7
+    pub ConditionType_True = 0
+    pub ConditionType_False = 1
+    pub ConditionType_Property = 2
+    pub ConditionType_And = 3
+    pub ConditionType_Or = 4
+    pub ConditionType_Not = 5
+    pub PropertyConditionFlags_None = 0
+    pub PropertyConditionFlags_IgnoreCase = 1
+    pub PropertyConditionFlags_MatchSubstring = 2
+    pub AutomationElementMode_None = 0
+    pub AutomationElementMode_Full = 1
+    pub NormalizeState_None = 0
+    pub NormalizeState_View = 1
+    pub NormalizeState_Custom = 2
+    pub TreeTraversalOptions_Default = 0
+    pub TreeTraversalOptions_PostOrder = 1
+    pub TreeTraversalOptions_LastToFirstOrder = 2
+    pub ProviderType_BaseHwnd = 0
+    pub ProviderType_Proxy = 1
+    pub ProviderType_NonClientArea = 2
+    pub AutomationIdentifierType_Property = 0
+    pub AutomationIdentifierType_Pattern = 1
+    pub AutomationIdentifierType_Event = 2
+    pub AutomationIdentifierType_ControlType = 3
+    pub AutomationIdentifierType_TextAttribute = 4
+    pub AutomationIdentifierType_LandmarkType = 5
+    pub AutomationIdentifierType_Annotation = 6
+    pub AutomationIdentifierType_Changes = 7
+    pub AutomationIdentifierType_Style = 8
+    pub EventArgsType_Simple = 0
+    pub EventArgsType_PropertyChanged = 1
+    pub EventArgsType_StructureChanged = 2
+    pub EventArgsType_AsyncContentLoaded = 3
+    pub EventArgsType_WindowClosed = 4
+    pub EventArgsType_TextEditTextChanged = 5
+    pub EventArgsType_Changes = 6
+    pub EventArgsType_Notification = 7
+    pub EventArgsType_ActiveTextPositionChanged = 8
+    pub EventArgsType_StructuredMarkup = 9
+    pub AsyncContentLoadedState_Beginning = 0
+    pub AsyncContentLoadedState_Progress = 1
+    pub AsyncContentLoadedState_Completed = 2
+}
+// left out, UTF-16 text: LegacyIAccessiblePattern_SetValue, ValuePattern_SetValue
+// left out, UiaPoint: its field x is a floating-point number: TextPattern_RangeFromPoint
+// left out, VARIANT: it differs between x86_64 and i686: ItemContainerPattern_FindItemByProperty, TextRange_FindAttribute
+// left out, a COM interface: UiaDisconnectProvider, UiaIAccessibleFromProvider, UiaNodeFromProvider, UiaProviderFromIAccessible, UiaRaiseActiveTextPositionChangedEvent, UiaRaiseAsyncContentLoadedEvent, UiaRaiseAutomationEvent, UiaRaiseAutomationPropertyChangedEvent, UiaRaiseChangesEvent, UiaRaiseNotificationEvent, UiaRaiseStructureChangedEvent, UiaRaiseTextEditTextChangedEvent, UiaReturnRawElementProvider
+// left out, a floating-point number, which no C call takes here: RangeValuePattern_SetValue, ScrollPattern_SetScrollPercent, TransformPattern_Move, TransformPattern_Resize, TransformPattern_Rotate, UiaNodeFromPoint
+// left out, a pointer whose direction the header does not say: GridPattern_GetItem, LegacyIAccessiblePattern_GetIAccessible, MultipleViewPattern_GetViewName, TextPattern_GetSelection, TextPattern_GetVisibleRanges, TextPattern_RangeFromChild, TextPattern_get_DocumentRange, TextPattern_get_SupportedTextSelection, TextRange_Clone, TextRange_Compare, TextRange_CompareEndpoints, TextRange_FindText, TextRange_GetAttributeValue, TextRange_GetBoundingRectangles, TextRange_GetChildren, TextRange_GetEnclosingElement, TextRange_GetText, TextRange_Move, TextRange_MoveEndpointByUnit, UiaAddEvent, UiaFind, UiaGetErrorDescription, UiaGetPatternProvider, UiaGetPropertyValue, UiaGetReservedMixedAttributeValue, UiaGetReservedNotSupportedValue, UiaGetRootNode, UiaGetRuntimeId, UiaGetUpdatedCache, UiaHPatternObjectFromVariant, UiaHTextRangeFromVariant, UiaHUiaNodeFromVariant, UiaHostProviderFromHwnd, UiaNavigate, UiaNodeFromFocus, UiaNodeFromHandle, UiaProviderForNonClient, UiaRegisterProviderCallback, WindowPattern_WaitForInputIdle

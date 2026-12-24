@@ -1,0 +1,37 @@
+// ws2tcpip.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/ws2tcpip.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/ws2tcpip {
+    use windows/guiddef
+    use windows/minwindef
+    use windows/winsock2
+    pub set socklen_t = -2^31..2^31-1
+    pub fn SetAddrInfoExA(pName ∈ String, pServiceName ∈ String, pAddresses ∈ Option(ptr), dwAddressCount ∈ minwindef.DWORD, lpBlob ∈ Option(ptr), dwFlags ∈ minwindef.DWORD, dwNameSpace ∈ minwindef.DWORD, lpNspId ∈ Option(ptr), timeout ∈ Option(ptr), lpOverlapped ∈ Option(ptr), lpCompletionRoutine ∈ Option(ptr), lpNameHandle ∈ Option(ptr)) (r ∈ minwindef.INT) where nulfree(pName) && nulfree(pServiceName) { host expr call SetAddrInfoExA stdcall lib "ws2_32" }
+    pub fn SetAddrInfoExA_null(pName ∈ String, pAddresses ∈ Option(ptr), dwAddressCount ∈ minwindef.DWORD, lpBlob ∈ Option(ptr), dwFlags ∈ minwindef.DWORD, dwNameSpace ∈ minwindef.DWORD, lpNspId ∈ Option(ptr), timeout ∈ Option(ptr), lpOverlapped ∈ Option(ptr), lpCompletionRoutine ∈ Option(ptr), lpNameHandle ∈ Option(ptr)) (r ∈ minwindef.INT) where nulfree(pName) { host expr call SetAddrInfoExA(pName, NULL, pAddresses, dwAddressCount, lpBlob, dwFlags, dwNameSpace, lpNspId, timeout, lpOverlapped, lpCompletionRoutine, lpNameHandle) stdcall lib "ws2_32" }
+    pub fn SetAddrInfoExA_lpNspId(pName ∈ String, pServiceName ∈ String, pAddresses ∈ Option(ptr), dwAddressCount ∈ minwindef.DWORD, lpBlob ∈ Option(ptr), dwFlags ∈ minwindef.DWORD, dwNameSpace ∈ minwindef.DWORD, lpNspId ∈ guiddef.GUID, timeout ∈ Option(ptr), lpOverlapped ∈ Option(ptr), lpCompletionRoutine ∈ Option(ptr), lpNameHandle ∈ Option(ptr)) (r ∈ minwindef.INT) where nulfree(pName) && nulfree(pServiceName) { host expr call SetAddrInfoExA(pName, pServiceName, pAddresses, dwAddressCount, lpBlob, dwFlags, dwNameSpace, &lpNspId, timeout, lpOverlapped, lpCompletionRoutine, lpNameHandle) stdcall lib "ws2_32" }
+    pub fn SetAddrInfoExA_timeout(pName ∈ String, pServiceName ∈ String, pAddresses ∈ Option(ptr), dwAddressCount ∈ minwindef.DWORD, lpBlob ∈ Option(ptr), dwFlags ∈ minwindef.DWORD, dwNameSpace ∈ minwindef.DWORD, lpNspId ∈ Option(ptr), timeout ∈ winsock2.timeval, lpOverlapped ∈ Option(ptr), lpCompletionRoutine ∈ Option(ptr), lpNameHandle ∈ Option(ptr)) (r ∈ minwindef.INT) where nulfree(pName) && nulfree(pServiceName) { host expr call SetAddrInfoExA(pName, pServiceName, pAddresses, dwAddressCount, lpBlob, dwFlags, dwNameSpace, lpNspId, &timeout, lpOverlapped, lpCompletionRoutine, lpNameHandle) stdcall lib "ws2_32" }
+    pub fn freeaddrinfo(pAddrInfo ∈ Option(ptr)) () { host stmt call freeaddrinfo stdcall lib "ws2_32" }
+    pub fn FreeAddrInfoW(pAddrInfo ∈ Option(ptr)) () { host stmt call FreeAddrInfoW stdcall lib "ws2_32" }
+    pub fn FreeAddrInfoEx(pAddrInfoEx ∈ Option(ptr)) () { host stmt call FreeAddrInfoEx stdcall lib "ws2_32" }
+    pub fn FreeAddrInfoExW(pAddrInfoEx ∈ Option(ptr)) () { host stmt call FreeAddrInfoExW stdcall lib "ws2_32" }
+    pub fn getnameinfo(pSockaddr ∈ Array(0..255), pNodeBuffer ∈ Array(0..255) inout, pServiceBuffer ∈ Array(0..255) inout, Flags ∈ minwindef.INT) (r ∈ minwindef.INT) where len(pSockaddr) <= 2^31-1 && len(pNodeBuffer) <= 2^32-1 && len(pServiceBuffer) <= 2^32-1 ensure pSockaddr' == pSockaddr { host expr call getnameinfo(pSockaddr, len(pSockaddr), pNodeBuffer, len(pNodeBuffer), pServiceBuffer, len(pServiceBuffer), Flags) stdcall lib "ws2_32" }
+    pub UDP_NOCHECKSUM = 1
+    pub UDP_CHECKSUM_COVERAGE = 20
+    pub EAI_AGAIN = 11002
+    pub EAI_BADFLAGS = 10022
+    pub EAI_FAIL = 11003
+    pub EAI_FAMILY = 10047
+    pub EAI_MEMORY = 8
+    pub EAI_NOSECURENAME = 11032
+    pub EAI_NONAME = 11001
+    pub EAI_SERVICE = 10109
+    pub EAI_SOCKTYPE = 10044
+    pub EAI_IPSECPOLICY = 11033
+    pub EAI_NODATA = 11001
+    pub GAI_STRERROR_BUFFER_SIZE = 1024
+}
+// left out, UTF-16 text: GetNameInfoW, InetPtonW
+// left out, a handle answered through a pointer: GetAddrInfoExCancel
+// left out, a pointer to what the header does not say: InetNtopW, inet_ntop
+// left out, a pointer whose direction the header does not say: GetAddrInfoExA, GetAddrInfoW, getaddrinfo, inet_pton
+// left out, lpOverlapped: its OVERLAPPED is the host's until later, and SAL does not say until when: GetAddrInfoExOverlappedResult
+// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): GetAddrInfoExW, SetAddrInfoExW

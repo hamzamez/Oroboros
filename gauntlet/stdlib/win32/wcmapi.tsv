@@ -1,0 +1,38 @@
+fn	WcmQueryProperty	dll=wcmapi x86=24	DWORD __stdcall WcmQueryProperty(_In_opt_ const GUID *pInterface, _In_opt_ LPCWSTR strProfileName, _In_ WCM_PROPERTY Property, _Reserved_ void *pReserved, _Out_ PDWORD pdwDataSize, PBYTE *ppData)
+fn	WcmSetProperty	dll=wcmapi x86=24	DWORD __stdcall WcmSetProperty(_In_opt_ const GUID *pInterface, _In_opt_ LPCWSTR strProfileName, _In_ WCM_PROPERTY Property, _Reserved_ void *pReserved, _In_ DWORD dwDataSize, _In_reads_opt_(dwDataSize) const BYTE *pbData)
+fn	WcmGetProfileList	dll=wcmapi x86=8	DWORD __stdcall WcmGetProfileList(_Reserved_ void *pReserved, WCM_PROFILE_INFO_LIST **ppProfileList)
+fn	WcmSetProfileList	dll=wcmapi x86=16	DWORD __stdcall WcmSetProfileList(_In_ WCM_PROFILE_INFO_LIST *pProfileList, _In_ DWORD dwPosition, _In_ BOOL fIgnoreUnknownProfiles, _Reserved_ void *pReserved)
+fn	WcmFreeMemory	dll=wcmapi x86=4	void __stdcall WcmFreeMemory(void *pMemory)
+type	WCM_PROPERTY,PWCM_PROPERTY		typedef enum _WCM_PROPERTY { wcm_global_property_domain_policy, wcm_global_property_minimize_policy, wcm_global_property_roaming_policy, wcm_global_property_powermanagement_policy, wcm_intf_property_connection_cost, wcm_intf_property_dataplan_status, wcm_intf_property_hotspot_profile, } WCM_PROPERTY, *PWCM_PROPERTY
+type	WCM_MEDIA_TYPE,PWCM_MEDIA_TYPE		typedef enum _WCM_MEDIA_TYPE { wcm_media_unknown, wcm_media_ethernet, wcm_media_wlan, wcm_media_mbn, wcm_media_invalid, wcm_media_max } WCM_MEDIA_TYPE, *PWCM_MEDIA_TYPE
+type	WCM_PROFILE_INFO,PWCM_PROFILE_INFO		typedef struct _WCM_PROFILE_INFO { WCHAR strProfileName[256]; GUID AdapterGUID; WCM_MEDIA_TYPE Media; } WCM_PROFILE_INFO, *PWCM_PROFILE_INFO
+type	WCM_PROFILE_INFO_LIST,PWCM_PROFILE_INFO_LIST		typedef struct _WCM_PROFILE_INFO_LIST { DWORD dwNumberOfItems; _Field_size_(dwNumberOfItems) WCM_PROFILE_INFO ProfileInfo[1]; } WCM_PROFILE_INFO_LIST, *PWCM_PROFILE_INFO_LIST
+const	WCM_API_VERSION_1_0	1
+const	WCM_API_VERSION	1
+const	WCM_UNKNOWN_DATAPLAN_STATUS	4294967295
+const	WCM_MAX_PROFILE_NAME	256
+const	wcm_global_property_domain_policy	0
+const	wcm_global_property_minimize_policy	1
+const	wcm_global_property_roaming_policy	2
+const	wcm_global_property_powermanagement_policy	3
+const	wcm_intf_property_connection_cost	4
+const	wcm_intf_property_dataplan_status	5
+const	wcm_intf_property_hotspot_profile	6
+const	wcm_media_unknown	0
+const	wcm_media_ethernet	1
+const	wcm_media_wlan	2
+const	wcm_media_mbn	3
+const	wcm_media_invalid	4
+const	wcm_media_max	5
+const	WCM_CONNECTION_COST_UNKNOWN	0
+const	WCM_CONNECTION_COST_UNRESTRICTED	1
+const	WCM_CONNECTION_COST_FIXED	2
+const	WCM_CONNECTION_COST_VARIABLE	4
+const	WCM_CONNECTION_COST_OVERDATALIMIT	65536
+const	WCM_CONNECTION_COST_CONGESTED	131072
+const	WCM_CONNECTION_COST_ROAMING	262144
+const	WCM_CONNECTION_COST_APPROACHINGDATALIMIT	524288
+const	WCM_CONNECTION_COST_SOURCE_DEFAULT	0
+const	WCM_CONNECTION_COST_SOURCE_GP	1
+const	WCM_CONNECTION_COST_SOURCE_USER	2
+const	WCM_CONNECTION_COST_SOURCE_OPERATOR	3

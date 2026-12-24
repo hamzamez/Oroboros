@@ -1,0 +1,14 @@
+// activitycoordinator.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/activitycoordinator.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/activitycoordinator {
+    use windows/activitycoordinatortypes
+    use windows/minwindef
+    use windows/winnt
+    pub fn SetActivityCoordinatorPolicyResourceCondition(policy ∈ activitycoordinatortypes.ACTIVITY_COORDINATOR_POLICY, resource ∈ activitycoordinatortypes.ACTIVITY_COORDINATOR_RESOURCE, condition ∈ activitycoordinatortypes.ACTIVITY_COORDINATOR_CONDITION) (r ∈ winnt.HRESULT) { host expr call SetActivityCoordinatorPolicyResourceCondition stdcall lib "ext-ms-win-resourcemanager-activitycoordinator-l1-1-0" }
+    pub fn GetActivityCoordinatorPolicyResourceCondition(policy ∈ activitycoordinatortypes.ACTIVITY_COORDINATOR_POLICY, resource ∈ activitycoordinatortypes.ACTIVITY_COORDINATOR_RESOURCE) (condition ∈ activitycoordinatortypes.ACTIVITY_COORDINATOR_CONDITION, r ∈ winnt.HRESULT) { host expr call GetActivityCoordinatorPolicyResourceCondition(policy, resource, &condition) stdcall lib "ext-ms-win-resourcemanager-activitycoordinator-l1-1-0" }
+    pub fn DestroyActivityCoordinatorPolicy(policy ∈ activitycoordinatortypes.ACTIVITY_COORDINATOR_POLICY) () { host stmt call DestroyActivityCoordinatorPolicy stdcall lib "ext-ms-win-resourcemanager-activitycoordinator-l1-1-0" }
+    pub fn UnsubscribeActivityCoordinatorPolicy(subscription ∈ activitycoordinatortypes.ACTIVITY_COORDINATOR_SUBSCRIPTION) (r ∈ winnt.HRESULT) { host expr call UnsubscribeActivityCoordinatorPolicy stdcall lib "ext-ms-win-resourcemanager-activitycoordinator-l1-1-0" }
+    pub fn IsActivityCoordinatorResourceSupported(Resource ∈ activitycoordinatortypes.ACTIVITY_COORDINATOR_RESOURCE) (r ∈ minwindef.BOOL) { host expr call IsActivityCoordinatorResourceSupported stdcall lib "ext-ms-win-resourcemanager-activitycoordinator-l1-1-1" }
+}
+// left out, a pointer whose direction the header does not say: CreateActivityCoordinatorPolicy
+// left out, it is given a function, and SAL does not say until when the host calls it: SubscribeActivityCoordinatorPolicy

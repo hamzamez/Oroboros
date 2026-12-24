@@ -8,3 +8,51 @@ module windows/libloaderapi {
     pub fn GetModuleHandleA(p ∈ String) (r ∈ Option(minwindef.HMODULE)) where nulfree(p) ensure p' ↦ _ { host expr call GetModuleHandleA stdcall lib "kernel32" niche NULL }
     pub fn LoadLibraryA(p ∈ String) (r ∈ Option(minwindef.HMODULE)) where nulfree(p) ensure p' ↦ _ { host expr call LoadLibraryA stdcall lib "kernel32" niche NULL }
 }
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/libloaderapi {
+    use windows/minwindef
+    pub fn DisableThreadLibraryCalls(hLibModule ∈ minwindef.HMODULE) (r ∈ minwindef.BOOL) { host expr call DisableThreadLibraryCalls stdcall lib "kernel32" }
+    pub fn FreeLibrary(hLibModule ∈ minwindef.HMODULE) (r ∈ minwindef.BOOL) { host expr call FreeLibrary stdcall lib "kernel32" }
+    pub fn FreeLibraryAndExitThread(hLibModule ∈ minwindef.HMODULE, dwExitCode ∈ minwindef.DWORD) (∅) { host stmt call FreeLibraryAndExitThread stdcall lib "kernel32" }
+    pub fn FreeResource(hResData ∈ minwindef.HGLOBAL) (r ∈ minwindef.BOOL) { host expr call FreeResource stdcall lib "kernel32" }
+    pub fn GetModuleFileNameA(hModule ∈ Option(minwindef.HMODULE), lpFilename ∈ Array(0..255) inout) (r ∈ minwindef.DWORD) where len(lpFilename) <= 2^32-1 { host expr call GetModuleFileNameA(hModule, lpFilename, len(lpFilename)) stdcall lib "kernel32" }
+    pub fn LoadLibraryExA(lpLibFileName ∈ String, dwFlags ∈ minwindef.DWORD) (r ∈ Option(minwindef.HMODULE)) where nulfree(lpLibFileName) { host expr call LoadLibraryExA(lpLibFileName, NULL, dwFlags) stdcall lib "kernel32" niche NULL }
+    pub fn LoadResource(hModule ∈ Option(minwindef.HMODULE), hResInfo ∈ minwindef.HRSRC) (r ∈ Option(minwindef.HGLOBAL)) { host expr call LoadResource stdcall lib "kernel32" niche NULL }
+    pub fn LoadStringA(hInstance ∈ Option(minwindef.HINSTANCE), uID ∈ minwindef.UINT, lpBuffer ∈ Array(0..255) inout) (r ∈ minwindef.INT) where len(lpBuffer) <= 2^31-1 { host expr call LoadStringA(hInstance, uID, lpBuffer, len(lpBuffer)) stdcall lib "user32" }
+    pub fn SizeofResource(hModule ∈ Option(minwindef.HMODULE), hResInfo ∈ minwindef.HRSRC) (r ∈ minwindef.DWORD) { host expr call SizeofResource stdcall lib "kernel32" }
+    pub fn SetDefaultDllDirectories(DirectoryFlags ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call SetDefaultDllDirectories stdcall lib "kernel32" }
+    pub FIND_RESOURCE_DIRECTORY_TYPES = 256
+    pub FIND_RESOURCE_DIRECTORY_NAMES = 512
+    pub FIND_RESOURCE_DIRECTORY_LANGUAGES = 1024
+    pub RESOURCE_ENUM_LN = 1
+    pub RESOURCE_ENUM_MUI = 2
+    pub RESOURCE_ENUM_MUI_SYSTEM = 4
+    pub RESOURCE_ENUM_VALIDATE = 8
+    pub RESOURCE_ENUM_MODULE_EXACT = 16
+    pub SUPPORT_LANG_NUMBER = 32
+    pub GET_MODULE_HANDLE_EX_FLAG_PIN = 1
+    pub GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT = 2
+    pub GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS = 4
+    pub CURRENT_IMPORT_REDIRECTION_VERSION = 1
+    pub DONT_RESOLVE_DLL_REFERENCES = 1
+    pub LOAD_LIBRARY_AS_DATAFILE = 2
+    pub LOAD_WITH_ALTERED_SEARCH_PATH = 8
+    pub LOAD_IGNORE_CODE_AUTHZ_LEVEL = 16
+    pub LOAD_LIBRARY_AS_IMAGE_RESOURCE = 32
+    pub LOAD_LIBRARY_AS_DATAFILE_EXCLUSIVE = 64
+    pub LOAD_LIBRARY_REQUIRE_SIGNED_TARGET = 128
+    pub LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR = 256
+    pub LOAD_LIBRARY_SEARCH_APPLICATION_DIR = 512
+    pub LOAD_LIBRARY_SEARCH_USER_DIRS = 1024
+    pub LOAD_LIBRARY_SEARCH_SYSTEM32 = 2048
+    pub LOAD_LIBRARY_SEARCH_DEFAULT_DIRS = 4096
+    pub LOAD_LIBRARY_SAFE_CURRENT_DIRS = 8192
+    pub LOAD_LIBRARY_SEARCH_SYSTEM32_NO_FORWARDER = 16384
+    pub LOAD_LIBRARY_OS_INTEGRITY_CONTINUITY = 32768
+}
+// left out, UTF-16 text: AddDllDirectory, FindStringOrdinal
+// left out, a handle answered through a pointer: GetModuleHandleExA
+// left out, an address, DLL_DIRECTORY_COOKIE: RemoveDllDirectory
+// left out, it answers an address: GetProcAddress, LockResource
+// left out, it is given a function, and SAL does not say until when the host calls it: EnumResourceLanguagesExA, EnumResourceNamesA, EnumResourceNamesExA, EnumResourceTypesExA
+// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): EnumResourceLanguagesExW, EnumResourceNamesExW, EnumResourceNamesW, EnumResourceTypesExW, FindResourceExW, FindResourceW, GetModuleFileNameW, GetModuleHandleExW, GetModuleHandleW, LoadLibraryExW, LoadLibraryW, LoadStringW

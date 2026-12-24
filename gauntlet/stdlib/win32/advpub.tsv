@@ -1,0 +1,118 @@
+fn	RunSetupCommandA	dll=advpack x86=32	HRESULT __stdcall RunSetupCommandA(HWND hWnd, LPCSTR szCmdName, LPCSTR szInfSection, LPCSTR szDir, LPCSTR lpszTitle, HANDLE *phEXE, DWORD dwFlags, LPVOID pvReserved)
+fn	RunSetupCommandW	dll=advpack x86=32	HRESULT __stdcall RunSetupCommandW(HWND hWnd, LPCWSTR szCmdName, LPCWSTR szInfSection, LPCWSTR szDir, LPCWSTR lpszTitle, HANDLE *phEXE, DWORD dwFlags, LPVOID pvReserved)
+fn	NeedRebootInit	dll=advpack x86=0	DWORD __stdcall NeedRebootInit()
+fn	NeedReboot	dll=advpack x86=4	BOOL __stdcall NeedReboot(DWORD dwRebootCheck)
+fn	RebootCheckOnInstallA	dll=advpack x86=16	HRESULT __stdcall RebootCheckOnInstallA(HWND hwnd, LPCSTR pszINF, LPCSTR pszSec, DWORD dwReserved)
+fn	RebootCheckOnInstallW	dll=advpack x86=16	HRESULT __stdcall RebootCheckOnInstallW(HWND hwnd, LPCWSTR pszINF, LPCWSTR pszSec, DWORD dwReserved)
+fn	TranslateInfStringA	dll=advpack x86=32	HRESULT __stdcall TranslateInfStringA(_In_ LPCSTR pszInfFilename, _In_ LPCSTR pszInstallSection, _In_ LPCSTR pszTranslateSection, _In_ LPCSTR pszTranslateKey, _Out_writes_opt_(cchBuffer) LPSTR pszBuffer, _In_ DWORD cchBuffer, _Out_ PDWORD pdwRequiredSize, _Reserved_ PVOID pvReserved)
+fn	TranslateInfStringW	dll=advpack x86=32	HRESULT __stdcall TranslateInfStringW(_In_ LPCWSTR pszInfFilename, _In_ LPCWSTR pszInstallSection, _In_ LPCWSTR pszTranslateSection, _In_ LPCWSTR pszTranslateKey, _Out_writes_opt_(cchBuffer) LPWSTR pszBuffer, _In_ DWORD cchBuffer, _Out_ PDWORD pdwRequiredSize, _Reserved_ PVOID pvReserved)
+fn	RegInstallA	dll=advpack x86=12	HRESULT __stdcall RegInstallA(HMODULE hmod, LPCSTR pszSection, const STRTABLEA *pstTable)
+fn	RegInstallW	dll=advpack x86=12	HRESULT __stdcall RegInstallW(HMODULE hmod, LPCWSTR pszSection, const STRTABLEW *pstTable)
+fn	LaunchINFSectionExW	dll=advpack x86=16	HRESULT __stdcall LaunchINFSectionExW(_In_opt_ HWND hwnd, _In_opt_ HINSTANCE hInstance, _In_ LPWSTR pszParms, _In_ INT nShow)
+fn	ExecuteCabA	dll=advpack x86=12	HRESULT __stdcall ExecuteCabA(HWND hwnd, CABINFOA *pCab, LPVOID pReserved)
+fn	ExecuteCabW	dll=advpack x86=12	HRESULT __stdcall ExecuteCabW(HWND hwnd, CABINFOW *pCab, LPVOID pReserved)
+fn	AdvInstallFileA	dll=advpack x86=28	HRESULT __stdcall AdvInstallFileA(HWND hwnd, LPCSTR lpszSourceDir, LPCSTR lpszSourceFile, LPCSTR lpszDestDir, LPCSTR lpszDestFile, DWORD dwFlags, DWORD dwReserved)
+fn	AdvInstallFileW	dll=advpack x86=28	HRESULT __stdcall AdvInstallFileW(HWND hwnd, LPCWSTR lpszSourceDir, LPCWSTR lpszSourceFile, LPCWSTR lpszDestDir, LPCWSTR lpszDestFile, DWORD dwFlags, DWORD dwReserved)
+fn	RegSaveRestoreA	dll=advpack x86=28	HRESULT __stdcall RegSaveRestoreA(HWND hWnd, LPCSTR pszTitleString, HKEY hkBckupKey, LPCSTR pcszRootKey, LPCSTR pcszSubKey, LPCSTR pcszValueName, DWORD dwFlags)
+fn	RegSaveRestoreW	dll=advpack x86=28	HRESULT __stdcall RegSaveRestoreW(HWND hWnd, LPCWSTR pszTitleString, HKEY hkBckupKey, LPCWSTR pcszRootKey, LPCWSTR pcszSubKey, LPCWSTR pcszValueName, DWORD dwFlags)
+fn	RegSaveRestoreOnINFA	dll=advpack x86=28	HRESULT __stdcall RegSaveRestoreOnINFA(HWND hWnd, LPCSTR pszTitle, LPCSTR pszINF, LPCSTR pszSection, HKEY hHKLMBackKey, HKEY hHKCUBackKey, DWORD dwFlags)
+fn	RegSaveRestoreOnINFW	dll=advpack x86=28	HRESULT __stdcall RegSaveRestoreOnINFW(HWND hWnd, LPCWSTR pszTitle, LPCWSTR pszINF, LPCWSTR pszSection, HKEY hHKLMBackKey, HKEY hHKCUBackKey, DWORD dwFlags)
+fn	RegRestoreAllA	dll=advpack x86=12	HRESULT __stdcall RegRestoreAllA(_In_opt_ HWND hWnd, _In_opt_ LPCSTR pszTitleString, _In_ HKEY hkBckupKey)
+fn	RegRestoreAllW	dll=advpack x86=12	HRESULT __stdcall RegRestoreAllW(_In_opt_ HWND hWnd, _In_opt_ LPCWSTR pszTitleString, _In_ HKEY hkBckupKey)
+fn	FileSaveRestoreW	dll=advpack x86=20	HRESULT __stdcall FileSaveRestoreW(HWND hDlg, _In_opt_ LPWSTR lpFileList, LPCWSTR lpDir, LPCWSTR lpBaseName, DWORD dwFlags)
+fn	FileSaveRestoreOnINFA	dll=advpack x86=28	HRESULT __stdcall FileSaveRestoreOnINFA(HWND hWnd, LPCSTR pszTitle, LPCSTR pszINF, LPCSTR pszSection, LPCSTR pszBackupDir, LPCSTR pszBaseBackupFile, DWORD dwFlags)
+fn	FileSaveRestoreOnINFW	dll=advpack x86=28	HRESULT __stdcall FileSaveRestoreOnINFW(HWND hWnd, LPCWSTR pszTitle, LPCWSTR pszINF, LPCWSTR pszSection, LPCWSTR pszBackupDir, LPCWSTR pszBaseBackupFile, DWORD dwFlags)
+fn	AddDelBackupEntryA	dll=advpack x86=16	HRESULT __stdcall AddDelBackupEntryA(_In_opt_ LPCSTR lpcszFileList, _In_opt_ LPCSTR lpcszBackupDir, _In_opt_ LPCSTR lpcszBaseName, DWORD dwFlags)
+fn	AddDelBackupEntryW	dll=advpack x86=16	HRESULT __stdcall AddDelBackupEntryW(_In_opt_ LPCWSTR lpcszFileList, _In_opt_ LPCWSTR lpcszBackupDir, _In_opt_ LPCWSTR lpcszBaseName, DWORD dwFlags)
+fn	FileSaveMarkNotExistA	dll=advpack x86=12	HRESULT __stdcall FileSaveMarkNotExistA(_In_opt_ LPCSTR lpFileList, _In_opt_ LPCSTR lpDir, _In_opt_ LPCSTR lpBaseName)
+fn	FileSaveMarkNotExistW	dll=advpack x86=12	HRESULT __stdcall FileSaveMarkNotExistW(_In_opt_ LPCWSTR lpFileList, _In_opt_ LPCWSTR lpDir, _In_opt_ LPCWSTR lpBaseName)
+fn	GetVersionFromFileA	dll=advpack x86=16	HRESULT __stdcall GetVersionFromFileA(LPCSTR lpszFilename, _Out_ LPDWORD pdwMSVer, _Out_ LPDWORD pdwLSVer, BOOL bVersion)
+fn	GetVersionFromFileW	dll=advpack x86=16	HRESULT __stdcall GetVersionFromFileW(LPCWSTR lpszFilename, _Out_ LPDWORD pdwMSVer, _Out_ LPDWORD pdwLSVer, BOOL bVersion)
+fn	GetVersionFromFileExA	dll=advpack x86=16	HRESULT __stdcall GetVersionFromFileExA(LPCSTR lpszFilename, _Out_ LPDWORD pdwMSVer, _Out_ LPDWORD pdwLSVer, BOOL bVersion)
+fn	GetVersionFromFileExW	dll=advpack x86=16	HRESULT __stdcall GetVersionFromFileExW(LPCWSTR lpszFilename, _Out_ LPDWORD pdwMSVer, _Out_ LPDWORD pdwLSVer, BOOL bVersion)
+fn	IsNTAdmin	dll=advpack x86=8	BOOL __stdcall IsNTAdmin(DWORD dwReserved, DWORD *lpdwReserved)
+fn	DelNodeA	dll=advpack x86=8	HRESULT __stdcall DelNodeA(LPCSTR pszFileOrDirName, DWORD dwFlags)
+fn	DelNodeW	dll=advpack x86=8	HRESULT __stdcall DelNodeW(LPCWSTR pszFileOrDirName, DWORD dwFlags)
+fn	DelNodeRunDLL32W	dll=advpack x86=16	HRESULT __stdcall DelNodeRunDLL32W(HWND hwnd, HINSTANCE hInstance, _Inout_ LPWSTR pszParms, INT nShow)
+fn	OpenINFEngineA	dll=advpack x86=20	HRESULT __stdcall OpenINFEngineA(LPCSTR pszInfFilename, LPCSTR pszInstallSection, DWORD dwFlags, HINF *phInf, PVOID pvReserved)
+fn	OpenINFEngineW	dll=advpack x86=20	HRESULT __stdcall OpenINFEngineW(LPCWSTR pszInfFilename, LPCWSTR pszInstallSection, DWORD dwFlags, HINF *phInf, PVOID pvReserved)
+fn	TranslateInfStringExA	dll=advpack x86=32	HRESULT __stdcall TranslateInfStringExA(HINF hInf, LPCSTR pszInfFilename, LPCSTR pszTranslateSection, LPCSTR pszTranslateKey, _Inout_updates_to_(dwBufferSize, *pdwRequiredSize) LPSTR pszBuffer, DWORD dwBufferSize, _Out_ PDWORD pdwRequiredSize, _Reserved_ PVOID pvReserved)
+fn	TranslateInfStringExW	dll=advpack x86=32	HRESULT __stdcall TranslateInfStringExW(HINF hInf, LPCWSTR pszInfFilename, LPCWSTR pszTranslateSection, LPCWSTR pszTranslateKey, _Inout_updates_to_(dwBufferSize, *pdwRequiredSize) LPWSTR pszBuffer, DWORD dwBufferSize, _Out_ PDWORD pdwRequiredSize, _Reserved_ PVOID pvReserved)
+fn	CloseINFEngine	dll=advpack x86=4	HRESULT __stdcall CloseINFEngine(HINF hInf)
+fn	ExtractFilesA	dll=advpack x86=24	HRESULT __stdcall ExtractFilesA(LPCSTR pszCabName, LPCSTR pszExpandDir, DWORD dwFlags, LPCSTR pszFileList, LPVOID lpReserved, DWORD dwReserved)
+fn	ExtractFilesW	dll=advpack x86=24	HRESULT __stdcall ExtractFilesW(LPCWSTR pszCabName, LPCWSTR pszExpandDir, DWORD dwFlags, LPCWSTR pszFileList, LPVOID lpReserved, DWORD dwReserved)
+fn	LaunchINFSectionW	dll=advpack x86=16	INT __stdcall LaunchINFSectionW(HWND hwndOwner, HINSTANCE hInstance, _Inout_ LPWSTR pszParams, INT nShow)
+fn	UserInstStubWrapperA	dll=advpack x86=16	HRESULT __stdcall UserInstStubWrapperA(HWND hwnd, HINSTANCE hInstance, LPCSTR pszParms, INT nShow)
+fn	UserInstStubWrapperW	dll=advpack x86=16	HRESULT __stdcall UserInstStubWrapperW(HWND hwnd, HINSTANCE hInstance, LPCWSTR pszParms, INT nShow)
+fn	UserUnInstStubWrapperA	dll=advpack x86=16	HRESULT __stdcall UserUnInstStubWrapperA(HWND hwnd, HINSTANCE hInstance, LPCSTR pszParms, INT nShow)
+fn	UserUnInstStubWrapperW	dll=advpack x86=16	HRESULT __stdcall UserUnInstStubWrapperW(HWND hwnd, HINSTANCE hInstance, LPCWSTR pszParms, INT nShow)
+fn	SetPerUserSecValuesA	dll=advpack x86=4	HRESULT __stdcall SetPerUserSecValuesA(PERUSERSECTIONA *pPerUser)
+fn	SetPerUserSecValuesW	dll=advpack x86=4	HRESULT __stdcall SetPerUserSecValuesW(PERUSERSECTIONW *pPerUser)
+type	STRENTRYA,LPSTRENTRYA		typedef struct _StrEntryA { LPSTR pszName; LPSTR pszValue; } STRENTRYA, *LPSTRENTRYA
+type	STRENTRYW,LPSTRENTRYW		typedef struct _StrEntryW { LPWSTR pszName; LPWSTR pszValue; } STRENTRYW, *LPSTRENTRYW
+type	STRTABLEA,LPSTRTABLEA		typedef struct _StrTableA { DWORD cEntries; STRENTRYA *pse; } STRTABLEA, *LPSTRTABLEA
+type	STRTABLEW,LPSTRTABLEW		typedef struct _StrTableW { DWORD cEntries; STRENTRYW *pse; } STRTABLEW, *LPSTRTABLEW
+type	CABINFOA,PCABINFOA		typedef struct _CabInfoA { LPSTR pszCab; LPSTR pszInf; LPSTR pszSection; CHAR szSrcPath[260]; DWORD dwFlags; } CABINFOA, *PCABINFOA
+type	CABINFOW,PCABINFOW		typedef struct _CabInfoW { LPWSTR pszCab; LPWSTR pszInf; LPWSTR pszSection; WCHAR szSrcPath[260]; DWORD dwFlags; } CABINFOW, *PCABINFOW
+type	PERUSERSECTIONA,PPERUSERSECTIONA		typedef struct _PERUSERSECTIONA { CHAR szGUID[39 + 20]; CHAR szDispName[128]; CHAR szLocale[10]; CHAR szStub[260 *4]; CHAR szVersion[32]; CHAR szCompID[128]; DWORD dwIsInstalled; BOOL bRollback; } PERUSERSECTIONA, *PPERUSERSECTIONA
+type	PERUSERSECTIONW,PPERUSERSECTIONW		typedef struct _PERUSERSECTIONW { WCHAR szGUID[39 + 20]; WCHAR szDispName[128]; WCHAR szLocale[10]; WCHAR szStub[260 *4]; WCHAR szVersion[32]; WCHAR szCompID[128]; DWORD dwIsInstalled; BOOL bRollback; } PERUSERSECTIONW, *PPERUSERSECTIONW
+const	RSC_FLAG_INF	1
+const	RSC_FLAG_SKIPDISKSPACECHECK	2
+const	RSC_FLAG_QUIET	4
+const	RSC_FLAG_NGCONV	8
+const	RSC_FLAG_UPDHLPDLLS	16
+const	RSC_FLAG_DELAYREGISTEROCX	512
+const	RSC_FLAG_SETUPAPI	1024
+const	ALINF_QUIET	4
+const	ALINF_NGCONV	8
+const	ALINF_UPDHLPDLLS	16
+const	ALINF_BKINSTALL	32
+const	ALINF_ROLLBACK	64
+const	ALINF_CHECKBKDATA	128
+const	ALINF_ROLLBKDOALL	256
+const	ALINF_DELAYREGISTEROCX	512
+const	AIF_WARNIFSKIP	1
+const	AIF_NOSKIP	2
+const	AIF_NOVERSIONCHECK	4
+const	AIF_FORCE_FILE_IN_USE	8
+const	AIF_NOOVERWRITE	16
+const	AIF_NO_VERSION_DIALOG	32
+const	AIF_REPLACEONLY	1024
+const	AIF_NOLANGUAGECHECK	268435456
+const	AIF_QUIET	536870912
+const	IE4_RESTORE	1
+const	IE4_BACKNEW	2
+const	IE4_NODELETENEW	4
+const	IE4_NOMESSAGES	8
+const	IE4_NOPROGRESS	16
+const	IE4_NOENUMKEY	32
+const	IE4_NO_CRC_MAPPING	64
+const	IE4_REGSECTION	128
+const	IE4_FRDOALL	256
+const	IE4_UPDREFCNT	512
+const	IE4_USEREFCNT	1024
+const	IE4_EXTRAINCREFCNT	2048
+const	IE4_REMOVREGBKDATA	4096
+const	ARSR_RESTORE	1
+const	ARSR_NOMESSAGES	8
+const	ARSR_REGSECTION	128
+const	ARSR_REMOVREGBKDATA	4096
+const	AFSR_RESTORE	1
+const	AFSR_BACKNEW	2
+const	AFSR_NODELETENEW	4
+const	AFSR_NOMESSAGES	8
+const	AFSR_NOPROGRESS	16
+const	AFSR_UPDREFCNT	512
+const	AFSR_USEREFCNT	1024
+const	AFSR_EXTRAINCREFCNT	2048
+const	AADBE_ADD_ENTRY	1
+const	AADBE_DEL_ENTRY	2
+const	ADN_DEL_IF_EMPTY	1
+const	ADN_DONT_DEL_SUBDIRS	2
+const	ADN_DONT_DEL_DIR	4
+const	ADN_DEL_UNC_PATHS	8
+const	LIS_QUIET	1
+const	LIS_NOGRPCONV	2
+const	RUNCMDS_QUIET	1
+const	RUNCMDS_NOWAIT	2
+const	RUNCMDS_DELAYPOSTCMD	4

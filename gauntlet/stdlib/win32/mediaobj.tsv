@@ -1,0 +1,2 @@
+type	IEnumDMO		typedef struct IEnumDMO IEnumDMO
+type	IMediaBuffer		typedef struct IMediaBuffer IMediaBuffer

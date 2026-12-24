@@ -1,0 +1,4 @@
+fn	WSCWriteProviderOrder	x86=8 no=it is in several DLLs, sporder.dll and ws2_32.dll	int __stdcall WSCWriteProviderOrder(LPDWORD lpwdCatalogEntryId, DWORD dwNumberOfEntries)
+fn	WSCWriteProviderOrder32	dll=ws2_32 x86=none	int __stdcall WSCWriteProviderOrder32(LPDWORD lpwdCatalogEntryId, DWORD dwNumberOfEntries)
+fn	WSCWriteNameSpaceOrder	x86=8 no=it is in several DLLs, sporder.dll and ws2_32.dll	int __stdcall WSCWriteNameSpaceOrder(LPGUID lpProviderId, DWORD dwNumberOfEntries)
+fn	WSCWriteNameSpaceOrder32	dll=ws2_32 x86=none	int __stdcall WSCWriteNameSpaceOrder32(LPGUID lpProviderId, DWORD dwNumberOfEntries)

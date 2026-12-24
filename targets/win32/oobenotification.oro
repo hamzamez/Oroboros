@@ -1,0 +1,8 @@
+// oobenotification.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/oobenotification.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/oobenotification {
+    use windows/minwindef
+    pub fn OOBEComplete() (isOOBEComplete ∈ minwindef.BOOL, r ∈ minwindef.BOOL) { host expr call OOBEComplete(&isOOBEComplete) stdcall lib "kernel32" }
+}
+// left out, a pointer to what the header does not say: UnregisterWaitUntilOOBECompleted
+// left out, it is given a function, and SAL does not say until when the host calls it: RegisterWaitUntilOOBECompleted

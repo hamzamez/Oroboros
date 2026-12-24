@@ -1,0 +1,245 @@
+// cfapi.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/cfapi.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/cfapi {
+    use windows/basetsd
+    use windows/minwinbase
+    use windows/minwindef
+    use windows/winnt
+    pub set CF_CONNECTION_KEY = record { Internal ∈ winnt.LONGLONG }
+    repr CF_CONNECTION_KEY c(Internal)
+    pub set CF_CONVERT_FLAGS = -2^31..2^31-1
+    pub set CF_DEHYDRATE_FLAGS = -2^31..2^31-1
+    pub set CF_HYDRATE_FLAGS = -2^31..2^31-1
+    pub set CF_IN_SYNC_STATE = -2^31..2^31-1
+    pub set CF_OPERATION_INFO = record { Type ∈ CF_OPERATION_TYPE, ConnectionKey ∈ CF_CONNECTION_KEY, TransferKey ∈ CF_TRANSFER_KEY, CorrelationVector ∈ basetsd.ULONG_PTR, SyncStatus ∈ basetsd.ULONG_PTR, RequestKey ∈ CF_REQUEST_KEY }
+    repr CF_OPERATION_INFO c(StructSize ∈ minwindef.ULONG = size, Type, ConnectionKey, TransferKey, CorrelationVector, SyncStatus, RequestKey)
+    pub set CF_OPERATION_TYPE = -2^31..2^31-1
+    pub set CF_PIN_STATE = -2^31..2^31-1
+    pub set CF_PLACEHOLDER_INFO_CLASS = -2^31..2^31-1
+    pub set CF_PLACEHOLDER_RANGE_INFO_CLASS = -2^31..2^31-1
+    pub set CF_PLACEHOLDER_STATE = -2^31..2^31-1
+    pub set CF_PLATFORM_INFO = record { BuildNumber ∈ minwindef.DWORD, RevisionNumber ∈ minwindef.DWORD, IntegrationNumber ∈ minwindef.DWORD }
+    repr CF_PLATFORM_INFO c(BuildNumber, RevisionNumber, IntegrationNumber)
+    pub set CF_REQUEST_KEY = -2^63..2^63-1
+    pub set CF_REVERT_FLAGS = -2^31..2^31-1
+    pub set CF_SET_IN_SYNC_FLAGS = -2^31..2^31-1
+    pub set CF_SET_PIN_FLAGS = -2^31..2^31-1
+    pub set CF_SYNC_PROVIDER_STATUS = -2^31..2^31-1
+    pub set CF_SYNC_ROOT_INFO_CLASS = -2^31..2^31-1
+    pub set CF_TRANSFER_KEY = -2^63..2^63-1
+    pub fn CfGetPlatformInfo() (PlatformVersion ∈ CF_PLATFORM_INFO, r ∈ winnt.HRESULT) { host expr call CfGetPlatformInfo(&PlatformVersion) stdcall lib "cldapi" }
+    pub fn CfDisconnectSyncRoot(ConnectionKey ∈ CF_CONNECTION_KEY) (r ∈ winnt.HRESULT) { host expr call CfDisconnectSyncRoot stdcall lib "cldapi" }
+    pub fn CfGetTransferKey(FileHandle ∈ winnt.HANDLE) (TransferKey ∈ CF_TRANSFER_KEY, r ∈ winnt.HRESULT) { host expr call CfGetTransferKey(FileHandle, &TransferKey) stdcall lib "cldapi" }
+    pub fn CfReleaseTransferKey(FileHandle ∈ winnt.HANDLE) (TransferKey ∈ CF_TRANSFER_KEY) { host stmt call CfReleaseTransferKey(FileHandle, &TransferKey) stdcall lib "cldapi" }
+    pub fn CfUpdateSyncProviderStatus(ConnectionKey ∈ CF_CONNECTION_KEY, ProviderStatus ∈ CF_SYNC_PROVIDER_STATUS) (r ∈ winnt.HRESULT) { host expr call CfUpdateSyncProviderStatus stdcall lib "cldapi" }
+    pub fn CfQuerySyncProviderStatus(ConnectionKey ∈ CF_CONNECTION_KEY) (ProviderStatus ∈ CF_SYNC_PROVIDER_STATUS, r ∈ winnt.HRESULT) { host expr call CfQuerySyncProviderStatus(ConnectionKey, &ProviderStatus) stdcall lib "cldapi" }
+    pub fn CfReferenceProtectedHandle(ProtectedHandle ∈ winnt.HANDLE) (r ∈ winnt.BOOLEAN) { host expr call CfReferenceProtectedHandle stdcall lib "cldapi" }
+    pub fn CfGetWin32HandleFromProtectedHandle(ProtectedHandle ∈ winnt.HANDLE) (r ∈ Option(winnt.HANDLE)) { host expr call CfGetWin32HandleFromProtectedHandle stdcall lib "cldapi" niche NULL }
+    pub fn CfReleaseProtectedHandle(ProtectedHandle ∈ winnt.HANDLE) () { host stmt call CfReleaseProtectedHandle stdcall lib "cldapi" }
+    pub fn CfCloseHandle(FileHandle ∈ winnt.HANDLE) () { host stmt call CfCloseHandle stdcall lib "cldapi" }
+    pub fn CfConvertToPlaceholder(FileHandle ∈ winnt.HANDLE, FileIdentity ∈ Array(0..255), ConvertFlags ∈ CF_CONVERT_FLAGS, Overlapped ∈ Option(ptr)) (ConvertUsn ∈ winnt.USN, r ∈ winnt.HRESULT) where len(FileIdentity) <= 2^32-1 ensure FileIdentity' == FileIdentity { host expr call CfConvertToPlaceholder(FileHandle, FileIdentity, len(FileIdentity), ConvertFlags, &ConvertUsn, Overlapped) stdcall lib "cldapi" }
+    pub fn CfRevertPlaceholder(FileHandle ∈ winnt.HANDLE, RevertFlags ∈ CF_REVERT_FLAGS, Overlapped ∈ Option(ptr)) (r ∈ winnt.HRESULT) { host expr call CfRevertPlaceholder stdcall lib "cldapi" }
+    pub fn CfHydratePlaceholder(FileHandle ∈ winnt.HANDLE, StartingOffset ∈ winnt.LARGE_INTEGER, Length ∈ winnt.LARGE_INTEGER, HydrateFlags ∈ CF_HYDRATE_FLAGS, Overlapped ∈ Option(ptr)) (r ∈ winnt.HRESULT) { host expr call CfHydratePlaceholder stdcall lib "cldapi" }
+    pub fn CfDehydratePlaceholder(FileHandle ∈ winnt.HANDLE, StartingOffset ∈ winnt.LARGE_INTEGER, Length ∈ winnt.LARGE_INTEGER, DehydrateFlags ∈ CF_DEHYDRATE_FLAGS, Overlapped ∈ Option(ptr)) (r ∈ winnt.HRESULT) { host expr call CfDehydratePlaceholder stdcall lib "cldapi" }
+    pub fn CfSetPinState(FileHandle ∈ winnt.HANDLE, PinState ∈ CF_PIN_STATE, PinFlags ∈ CF_SET_PIN_FLAGS, Overlapped ∈ Option(ptr)) (r ∈ winnt.HRESULT) { host expr call CfSetPinState stdcall lib "cldapi" }
+    pub fn CfSetInSyncState(FileHandle ∈ winnt.HANDLE, InSyncState ∈ CF_IN_SYNC_STATE, InSyncFlags ∈ CF_SET_IN_SYNC_FLAGS, InSyncUsn ∈ Option(ptr)) (r ∈ winnt.HRESULT) { host expr call CfSetInSyncState stdcall lib "cldapi" }
+    pub fn CfSetInSyncState_InSyncUsn(FileHandle ∈ winnt.HANDLE, InSyncState ∈ CF_IN_SYNC_STATE, InSyncFlags ∈ CF_SET_IN_SYNC_FLAGS, InSyncUsn ∈ winnt.USN inout) (r ∈ winnt.HRESULT) { host expr call CfSetInSyncState(FileHandle, InSyncState, InSyncFlags, &InSyncUsn) stdcall lib "cldapi" }
+    pub fn CfSetCorrelationVector(FileHandle ∈ winnt.HANDLE, CorrelationVector ∈ winnt.CORRELATION_VECTOR) (r ∈ winnt.HRESULT) { host expr call CfSetCorrelationVector(FileHandle, &CorrelationVector) stdcall lib "cldapi" }
+    pub fn CfGetCorrelationVector(FileHandle ∈ winnt.HANDLE) (CorrelationVector ∈ winnt.CORRELATION_VECTOR, r ∈ winnt.HRESULT) { host expr call CfGetCorrelationVector(FileHandle, &CorrelationVector) stdcall lib "cldapi" }
+    pub fn CfGetPlaceholderStateFromAttributeTag(FileAttributes ∈ minwindef.DWORD, ReparseTag ∈ minwindef.DWORD) (r ∈ CF_PLACEHOLDER_STATE) { host expr call CfGetPlaceholderStateFromAttributeTag stdcall lib "cldapi" }
+    pub fn CfGetPlaceholderStateFromFindData(FindData ∈ minwinbase.WIN32_FIND_DATAA) (r ∈ CF_PLACEHOLDER_STATE) { host expr call CfGetPlaceholderStateFromFindData(&FindData) stdcall lib "cldapi" }
+    pub fn CfGetPlaceholderRangeInfoForHydration(ConnectionKey ∈ CF_CONNECTION_KEY, TransferKey ∈ CF_TRANSFER_KEY, FileId ∈ winnt.LARGE_INTEGER, InfoClass ∈ CF_PLACEHOLDER_RANGE_INFO_CLASS, StartingOffset ∈ winnt.LARGE_INTEGER, RangeLength ∈ winnt.LARGE_INTEGER, InfoBuffer ∈ Array(0..255) inout) (InfoBufferWritten ∈ minwindef.DWORD, r ∈ winnt.HRESULT) where len(InfoBuffer) <= 2^32-1 { host expr call CfGetPlaceholderRangeInfoForHydration(ConnectionKey, TransferKey, FileId, InfoClass, StartingOffset, RangeLength, InfoBuffer, len(InfoBuffer), &InfoBufferWritten) stdcall lib "cldapi" }
+    pub fn CfReportProviderProgress(ConnectionKey ∈ CF_CONNECTION_KEY, TransferKey ∈ CF_TRANSFER_KEY, ProviderProgressTotal ∈ winnt.LARGE_INTEGER, ProviderProgressCompleted ∈ winnt.LARGE_INTEGER) (r ∈ winnt.HRESULT) { host expr call CfReportProviderProgress stdcall lib "cldapi" }
+    pub fn CfReportProviderProgress2(ConnectionKey ∈ CF_CONNECTION_KEY, TransferKey ∈ CF_TRANSFER_KEY, RequestKey ∈ CF_REQUEST_KEY, ProviderProgressTotal ∈ winnt.LARGE_INTEGER, ProviderProgressCompleted ∈ winnt.LARGE_INTEGER, TargetSessionId ∈ minwindef.DWORD) (r ∈ winnt.HRESULT) { host expr call CfReportProviderProgress2 stdcall lib "cldapi" }
+    pub CF_EOF = -1
+    pub CF_REQUEST_KEY_DEFAULT = 0
+    pub CF_PLACEHOLDER_MAX_FILE_IDENTITY_LENGTH = 4096
+    pub CF_MAX_PRIORITY_HINT = 15
+    pub CF_MAX_PROVIDER_NAME_LENGTH = 255
+    pub CF_MAX_PROVIDER_VERSION_LENGTH = 255
+    pub CF_PLACEHOLDER_CREATE_FLAG_NONE = 0
+    pub CF_PLACEHOLDER_CREATE_FLAG_DISABLE_ON_DEMAND_POPULATION = 1
+    pub CF_PLACEHOLDER_CREATE_FLAG_MARK_IN_SYNC = 2
+    pub CF_PLACEHOLDER_CREATE_FLAG_SUPERSEDE = 4
+    pub CF_PLACEHOLDER_CREATE_FLAG_ALWAYS_FULL = 8
+    pub CF_PROVIDER_STATUS_DISCONNECTED = 0
+    pub CF_PROVIDER_STATUS_IDLE = 1
+    pub CF_PROVIDER_STATUS_POPULATE_NAMESPACE = 2
+    pub CF_PROVIDER_STATUS_POPULATE_METADATA = 4
+    pub CF_PROVIDER_STATUS_POPULATE_CONTENT = 8
+    pub CF_PROVIDER_STATUS_SYNC_INCREMENTAL = 16
+    pub CF_PROVIDER_STATUS_SYNC_FULL = 32
+    pub CF_PROVIDER_STATUS_CONNECTIVITY_LOST = 64
+    pub CF_PROVIDER_STATUS_CLEAR_FLAGS = -2147483648
+    pub CF_PROVIDER_STATUS_TERMINATED = -1073741823
+    pub CF_PROVIDER_STATUS_ERROR = -1073741822
+    pub CF_REGISTER_FLAG_NONE = 0
+    pub CF_REGISTER_FLAG_UPDATE = 1
+    pub CF_REGISTER_FLAG_DISABLE_ON_DEMAND_POPULATION_ON_ROOT = 2
+    pub CF_REGISTER_FLAG_MARK_IN_SYNC_ON_ROOT = 4
+    pub CF_HYDRATION_POLICY_PARTIAL = 0
+    pub CF_HYDRATION_POLICY_PROGRESSIVE = 1
+    pub CF_HYDRATION_POLICY_FULL = 2
+    pub CF_HYDRATION_POLICY_ALWAYS_FULL = 3
+    pub CF_HYDRATION_POLICY_MODIFIER_NONE = 0
+    pub CF_HYDRATION_POLICY_MODIFIER_VALIDATION_REQUIRED = 1
+    pub CF_HYDRATION_POLICY_MODIFIER_STREAMING_ALLOWED = 2
+    pub CF_HYDRATION_POLICY_MODIFIER_AUTO_DEHYDRATION_ALLOWED = 4
+    pub CF_HYDRATION_POLICY_MODIFIER_ALLOW_FULL_RESTART_HYDRATION = 8
+    pub CF_POPULATION_POLICY_PARTIAL = 0
+    pub CF_POPULATION_POLICY_FULL = 2
+    pub CF_POPULATION_POLICY_ALWAYS_FULL = 3
+    pub CF_POPULATION_POLICY_MODIFIER_NONE = 0
+    pub CF_PLACEHOLDER_MANAGEMENT_POLICY_DEFAULT = 0
+    pub CF_PLACEHOLDER_MANAGEMENT_POLICY_CREATE_UNRESTRICTED = 1
+    pub CF_PLACEHOLDER_MANAGEMENT_POLICY_CONVERT_TO_UNRESTRICTED = 2
+    pub CF_PLACEHOLDER_MANAGEMENT_POLICY_UPDATE_UNRESTRICTED = 4
+    pub CF_INSYNC_POLICY_NONE = 0
+    pub CF_INSYNC_POLICY_TRACK_FILE_CREATION_TIME = 1
+    pub CF_INSYNC_POLICY_TRACK_FILE_READONLY_ATTRIBUTE = 2
+    pub CF_INSYNC_POLICY_TRACK_FILE_HIDDEN_ATTRIBUTE = 4
+    pub CF_INSYNC_POLICY_TRACK_FILE_SYSTEM_ATTRIBUTE = 8
+    pub CF_INSYNC_POLICY_TRACK_DIRECTORY_CREATION_TIME = 16
+    pub CF_INSYNC_POLICY_TRACK_DIRECTORY_READONLY_ATTRIBUTE = 32
+    pub CF_INSYNC_POLICY_TRACK_DIRECTORY_HIDDEN_ATTRIBUTE = 64
+    pub CF_INSYNC_POLICY_TRACK_DIRECTORY_SYSTEM_ATTRIBUTE = 128
+    pub CF_INSYNC_POLICY_TRACK_FILE_LAST_WRITE_TIME = 256
+    pub CF_INSYNC_POLICY_TRACK_DIRECTORY_LAST_WRITE_TIME = 512
+    pub CF_INSYNC_POLICY_TRACK_FILE_ALL = 5592335
+    pub CF_INSYNC_POLICY_TRACK_DIRECTORY_ALL = 11184880
+    pub CF_INSYNC_POLICY_TRACK_ALL = 16777215
+    pub CF_INSYNC_POLICY_PRESERVE_INSYNC_FOR_SYNC_ENGINE = -2147483648
+    pub CF_HARDLINK_POLICY_NONE = 0
+    pub CF_HARDLINK_POLICY_ALLOWED = 1
+    pub CF_CALLBACK_CANCEL_FLAG_NONE = 0
+    pub CF_CALLBACK_CANCEL_FLAG_IO_TIMEOUT = 1
+    pub CF_CALLBACK_CANCEL_FLAG_IO_ABORTED = 2
+    pub CF_CALLBACK_FETCH_DATA_FLAG_NONE = 0
+    pub CF_CALLBACK_FETCH_DATA_FLAG_RECOVERY = 1
+    pub CF_CALLBACK_FETCH_DATA_FLAG_EXPLICIT_HYDRATION = 2
+    pub CF_CALLBACK_VALIDATE_DATA_FLAG_NONE = 0
+    pub CF_CALLBACK_VALIDATE_DATA_FLAG_EXPLICIT_HYDRATION = 2
+    pub CF_CALLBACK_FETCH_PLACEHOLDERS_FLAG_NONE = 0
+    pub CF_CALLBACK_OPEN_COMPLETION_FLAG_NONE = 0
+    pub CF_CALLBACK_OPEN_COMPLETION_FLAG_PLACEHOLDER_UNKNOWN = 1
+    pub CF_CALLBACK_OPEN_COMPLETION_FLAG_PLACEHOLDER_UNSUPPORTED = 2
+    pub CF_CALLBACK_CLOSE_COMPLETION_FLAG_NONE = 0
+    pub CF_CALLBACK_CLOSE_COMPLETION_FLAG_DELETED = 1
+    pub CF_CALLBACK_DEHYDRATE_FLAG_NONE = 0
+    pub CF_CALLBACK_DEHYDRATE_FLAG_BACKGROUND = 1
+    pub CF_CALLBACK_DEHYDRATE_COMPLETION_FLAG_NONE = 0
+    pub CF_CALLBACK_DEHYDRATE_COMPLETION_FLAG_BACKGROUND = 1
+    pub CF_CALLBACK_DEHYDRATE_COMPLETION_FLAG_DEHYDRATED = 2
+    pub CF_CALLBACK_DELETE_FLAG_NONE = 0
+    pub CF_CALLBACK_DELETE_FLAG_IS_DIRECTORY = 1
+    pub CF_CALLBACK_DELETE_FLAG_IS_UNDELETE = 2
+    pub CF_CALLBACK_DELETE_COMPLETION_FLAG_NONE = 0
+    pub CF_CALLBACK_RENAME_FLAG_NONE = 0
+    pub CF_CALLBACK_RENAME_FLAG_IS_DIRECTORY = 1
+    pub CF_CALLBACK_RENAME_FLAG_SOURCE_IN_SCOPE = 2
+    pub CF_CALLBACK_RENAME_FLAG_TARGET_IN_SCOPE = 4
+    pub CF_CALLBACK_RENAME_COMPLETION_FLAG_NONE = 0
+    pub CF_CALLBACK_DEHYDRATION_REASON_NONE = 0
+    pub CF_CALLBACK_DEHYDRATION_REASON_USER_MANUAL = 1
+    pub CF_CALLBACK_DEHYDRATION_REASON_SYSTEM_LOW_SPACE = 2
+    pub CF_CALLBACK_DEHYDRATION_REASON_SYSTEM_INACTIVITY = 3
+    pub CF_CALLBACK_DEHYDRATION_REASON_SYSTEM_OS_UPGRADE = 4
+    pub CF_CALLBACK_TYPE_FETCH_DATA = 0
+    pub CF_CALLBACK_TYPE_VALIDATE_DATA = 1
+    pub CF_CALLBACK_TYPE_CANCEL_FETCH_DATA = 2
+    pub CF_CALLBACK_TYPE_FETCH_PLACEHOLDERS = 3
+    pub CF_CALLBACK_TYPE_CANCEL_FETCH_PLACEHOLDERS = 4
+    pub CF_CALLBACK_TYPE_NOTIFY_FILE_OPEN_COMPLETION = 5
+    pub CF_CALLBACK_TYPE_NOTIFY_FILE_CLOSE_COMPLETION = 6
+    pub CF_CALLBACK_TYPE_NOTIFY_DEHYDRATE = 7
+    pub CF_CALLBACK_TYPE_NOTIFY_DEHYDRATE_COMPLETION = 8
+    pub CF_CALLBACK_TYPE_NOTIFY_DELETE = 9
+    pub CF_CALLBACK_TYPE_NOTIFY_DELETE_COMPLETION = 10
+    pub CF_CALLBACK_TYPE_NOTIFY_RENAME = 11
+    pub CF_CALLBACK_TYPE_NOTIFY_RENAME_COMPLETION = 12
+    pub CF_CALLBACK_TYPE_NONE = -1
+    pub CF_CONNECT_FLAG_NONE = 0
+    pub CF_CONNECT_FLAG_REQUIRE_PROCESS_INFO = 2
+    pub CF_CONNECT_FLAG_REQUIRE_FULL_FILE_PATH = 4
+    pub CF_CONNECT_FLAG_BLOCK_SELF_IMPLICIT_HYDRATION = 8
+    pub CF_OPERATION_TYPE_TRANSFER_DATA = 0
+    pub CF_OPERATION_TYPE_RETRIEVE_DATA = 1
+    pub CF_OPERATION_TYPE_ACK_DATA = 2
+    pub CF_OPERATION_TYPE_RESTART_HYDRATION = 3
+    pub CF_OPERATION_TYPE_TRANSFER_PLACEHOLDERS = 4
+    pub CF_OPERATION_TYPE_ACK_DEHYDRATE = 5
+    pub CF_OPERATION_TYPE_ACK_DELETE = 6
+    pub CF_OPERATION_TYPE_ACK_RENAME = 7
+    pub CF_OPERATION_TRANSFER_DATA_FLAG_NONE = 0
+    pub CF_OPERATION_RETRIEVE_DATA_FLAG_NONE = 0
+    pub CF_OPERATION_ACK_DATA_FLAG_NONE = 0
+    pub CF_OPERATION_RESTART_HYDRATION_FLAG_NONE = 0
+    pub CF_OPERATION_RESTART_HYDRATION_FLAG_MARK_IN_SYNC = 1
+    pub CF_OPERATION_TRANSFER_PLACEHOLDERS_FLAG_NONE = 0
+    pub CF_OPERATION_TRANSFER_PLACEHOLDERS_FLAG_STOP_ON_ERROR = 1
+    pub CF_OPERATION_TRANSFER_PLACEHOLDERS_FLAG_DISABLE_ON_DEMAND_POPULATION = 2
+    pub CF_OPERATION_ACK_DEHYDRATE_FLAG_NONE = 0
+    pub CF_OPERATION_ACK_RENAME_FLAG_NONE = 0
+    pub CF_OPERATION_ACK_DELETE_FLAG_NONE = 0
+    pub CF_CREATE_FLAG_NONE = 0
+    pub CF_CREATE_FLAG_STOP_ON_ERROR = 1
+    pub CF_OPEN_FILE_FLAG_NONE = 0
+    pub CF_OPEN_FILE_FLAG_EXCLUSIVE = 1
+    pub CF_OPEN_FILE_FLAG_WRITE_ACCESS = 2
+    pub CF_OPEN_FILE_FLAG_DELETE_ACCESS = 4
+    pub CF_OPEN_FILE_FLAG_FOREGROUND = 8
+    pub CF_CONVERT_FLAG_NONE = 0
+    pub CF_CONVERT_FLAG_MARK_IN_SYNC = 1
+    pub CF_CONVERT_FLAG_DEHYDRATE = 2
+    pub CF_CONVERT_FLAG_ENABLE_ON_DEMAND_POPULATION = 4
+    pub CF_CONVERT_FLAG_ALWAYS_FULL = 8
+    pub CF_CONVERT_FLAG_FORCE_CONVERT_TO_CLOUD_FILE = 16
+    pub CF_UPDATE_FLAG_NONE = 0
+    pub CF_UPDATE_FLAG_VERIFY_IN_SYNC = 1
+    pub CF_UPDATE_FLAG_MARK_IN_SYNC = 2
+    pub CF_UPDATE_FLAG_DEHYDRATE = 4
+    pub CF_UPDATE_FLAG_ENABLE_ON_DEMAND_POPULATION = 8
+    pub CF_UPDATE_FLAG_DISABLE_ON_DEMAND_POPULATION = 16
+    pub CF_UPDATE_FLAG_REMOVE_FILE_IDENTITY = 32
+    pub CF_UPDATE_FLAG_CLEAR_IN_SYNC = 64
+    pub CF_UPDATE_FLAG_REMOVE_PROPERTY = 128
+    pub CF_UPDATE_FLAG_PASSTHROUGH_FS_METADATA = 256
+    pub CF_UPDATE_FLAG_ALWAYS_FULL = 512
+    pub CF_UPDATE_FLAG_ALLOW_PARTIAL = 1024
+    pub CF_REVERT_FLAG_NONE = 0
+    pub CF_HYDRATE_FLAG_NONE = 0
+    pub CF_DEHYDRATE_FLAG_NONE = 0
+    pub CF_DEHYDRATE_FLAG_BACKGROUND = 1
+    pub CF_PIN_STATE_UNSPECIFIED = 0
+    pub CF_PIN_STATE_PINNED = 1
+    pub CF_PIN_STATE_UNPINNED = 2
+    pub CF_PIN_STATE_EXCLUDED = 3
+    pub CF_PIN_STATE_INHERIT = 4
+    pub CF_SET_PIN_FLAG_NONE = 0
+    pub CF_SET_PIN_FLAG_RECURSE = 1
+    pub CF_SET_PIN_FLAG_RECURSE_ONLY = 2
+    pub CF_SET_PIN_FLAG_RECURSE_STOP_ON_ERROR = 4
+    pub CF_IN_SYNC_STATE_NOT_IN_SYNC = 0
+    pub CF_IN_SYNC_STATE_IN_SYNC = 1
+    pub CF_SET_IN_SYNC_FLAG_NONE = 0
+    pub CF_PLACEHOLDER_STATE_NO_STATES = 0
+    pub CF_PLACEHOLDER_STATE_PLACEHOLDER = 1
+    pub CF_PLACEHOLDER_STATE_SYNC_ROOT = 2
+    pub CF_PLACEHOLDER_STATE_ESSENTIAL_PROP_PRESENT = 4
+    pub CF_PLACEHOLDER_STATE_IN_SYNC = 8
+    pub CF_PLACEHOLDER_STATE_PARTIAL = 16
+    pub CF_PLACEHOLDER_STATE_PARTIALLY_ON_DISK = 32
+    pub CF_PLACEHOLDER_STATE_INVALID = -1
+    pub CF_PLACEHOLDER_INFO_BASIC = 0
+    pub CF_PLACEHOLDER_INFO_STANDARD = 1
+    pub CF_SYNC_ROOT_INFO_BASIC = 0
+    pub CF_SYNC_ROOT_INFO_STANDARD = 1
+    pub CF_SYNC_ROOT_INFO_PROVIDER = 2
+    pub CF_PLACEHOLDER_RANGE_INFO_ONDISK = 1
+    pub CF_PLACEHOLDER_RANGE_INFO_VALIDATED = 2
+    pub CF_PLACEHOLDER_RANGE_INFO_MODIFIED = 3
+}
+// left out, CF_OPERATION_INFO: it holds an address, and a program has none to give: CfExecute
+// left out, UTF-16 text: CfConnectSyncRoot, CfCreatePlaceholders, CfGetSyncRootInfoByPath, CfOpenFileWithOplock, CfRegisterSyncRoot, CfReportSyncStatus, CfUnregisterSyncRoot
+// left out, a pointer to what the header does not say: CfGetPlaceholderInfo, CfGetPlaceholderRangeInfo, CfGetPlaceholderStateFromFileInfo, CfGetSyncRootInfoByHandle
+// left out, a table of CF_FILE_RANGE, and a C table here is of bytes: CfUpdatePlaceholder

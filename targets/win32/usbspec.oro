@@ -1,0 +1,9 @@
+// usbspec.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/usbspec.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/usbspec {
+    use windows/minwindef
+    pub set USB_CONFIGURATION_DESCRIPTOR = record { bLength ∈ minwindef.UCHAR, bDescriptorType ∈ minwindef.UCHAR, wTotalLength ∈ minwindef.USHORT, bNumInterfaces ∈ minwindef.UCHAR, bConfigurationValue ∈ minwindef.UCHAR, iConfiguration ∈ minwindef.UCHAR, bmAttributes ∈ minwindef.UCHAR, MaxPower ∈ minwindef.UCHAR }
+    repr USB_CONFIGURATION_DESCRIPTOR c(bLength, bDescriptorType, wTotalLength, bNumInterfaces, bConfigurationValue, iConfiguration, bmAttributes, MaxPower) pack(1)
+    pub set USB_INTERFACE_DESCRIPTOR = record { bLength ∈ minwindef.UCHAR, bDescriptorType ∈ minwindef.UCHAR, bInterfaceNumber ∈ minwindef.UCHAR, bAlternateSetting ∈ minwindef.UCHAR, bNumEndpoints ∈ minwindef.UCHAR, bInterfaceClass ∈ minwindef.UCHAR, bInterfaceSubClass ∈ minwindef.UCHAR, bInterfaceProtocol ∈ minwindef.UCHAR, iInterface ∈ minwindef.UCHAR }
+    repr USB_INTERFACE_DESCRIPTOR c(bLength, bDescriptorType, bInterfaceNumber, bAlternateSetting, bNumEndpoints, bInterfaceClass, bInterfaceSubClass, bInterfaceProtocol, iInterface)
+}

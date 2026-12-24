@@ -1,0 +1,14 @@
+// mmiscapi2.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/mmiscapi2.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/mmiscapi2 {
+    use windows/minwindef
+    use windows/mmsyscom
+    pub fn timeKillEvent(uTimerID ∈ minwindef.UINT) (r ∈ mmsyscom.MMRESULT) { host expr call timeKillEvent stdcall lib "winmm" }
+    pub TIME_ONESHOT = 0
+    pub TIME_PERIODIC = 1
+    pub TIME_CALLBACK_FUNCTION = 0
+    pub TIME_CALLBACK_EVENT_SET = 16
+    pub TIME_CALLBACK_EVENT_PULSE = 32
+    pub TIME_KILL_SYNCHRONOUS = 256
+}
+// left out, an address answered through a pointer: timeSetEvent

@@ -1,0 +1,11 @@
+// namespaceapi.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/namespaceapi.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/namespaceapi {
+    use windows/minwindef
+    use windows/winnt
+    pub fn ClosePrivateNamespace(Handle ∈ winnt.HANDLE, Flags ∈ minwindef.ULONG) (r ∈ winnt.BOOLEAN) { host expr call ClosePrivateNamespace stdcall lib "kernel32" }
+    pub fn DeleteBoundaryDescriptor(BoundaryDescriptor ∈ winnt.HANDLE) () { host stmt call DeleteBoundaryDescriptor stdcall lib "kernel32" }
+    pub PRIVATE_NAMESPACE_FLAG_DESTROY = 1
+}
+// left out, a handle answered through a pointer: AddSIDToBoundaryDescriptor
+// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): CreateBoundaryDescriptorW, CreatePrivateNamespaceW, OpenPrivateNamespaceW

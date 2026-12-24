@@ -1,0 +1,24 @@
+// midles.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/midles.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/midles {
+    use windows/basetsd
+    use windows/minwindef
+    use windows/rpc
+    use windows/rpcdce
+    pub set MIDL_ES_CODE = -2^31..2^31-1
+    pub fn MesBufferHandleReset(Handle ∈ rpcdce.handle_t, HandleStyle ∈ minwindef.DWORD, Operation ∈ MIDL_ES_CODE, pBuffer ∈ Option(ptr), BufferSize ∈ minwindef.DWORD) (pEncodedSize ∈ minwindef.DWORD, r ∈ rpc.RPC_STATUS) { host expr call MesBufferHandleReset(Handle, HandleStyle, Operation, pBuffer, BufferSize, &pEncodedSize) stdcall lib "rpcrt4" }
+    pub fn MesHandleFree(Handle ∈ rpcdce.handle_t) (r ∈ rpc.RPC_STATUS) { host expr call MesHandleFree stdcall lib "rpcrt4" }
+    pub fn NdrMesSimpleTypeAlignSize(a1 ∈ rpcdce.handle_t) (r ∈ basetsd.ULONG_PTR) { host expr call NdrMesSimpleTypeAlignSize stdcall lib "rpcrt4" }
+    pub MES_ENCODE = 0
+    pub MES_DECODE = 1
+    pub MES_ENCODE_NDR64 = 2
+    pub MES_INCREMENTAL_HANDLE = 0
+    pub MES_FIXED_BUFFER_HANDLE = 1
+    pub MES_DYNAMIC_BUFFER_HANDLE = 2
+}
+// left out, MIDL_STUB_DESC: it holds a union no one member of which says it whole: NdrMesSimpleTypeEncode, NdrMesTypeAlignSize, NdrMesTypeDecode, NdrMesTypeEncode
+// left out, MIDL_TYPE_PICKLING_INFO: its field Reserved is an array of UINT_PTR, and only bytes are held inside a record: NdrMesTypeAlignSize2, NdrMesTypeDecode2, NdrMesTypeEncode2, NdrMesTypeFree2
+// left out, a handle answered through a pointer: MesDecodeBufferHandleCreate, MesEncodeFixedBufferHandleCreate
+// left out, a pointer whose direction the header does not say: MesDecodeIncrementalHandleCreate, MesEncodeDynBufferHandleCreate, MesEncodeIncrementalHandleCreate, MesIncrementalHandleReset, MesInqProcEncodingId, NdrMesSimpleTypeDecode
+// left out, it takes any number of arguments: NdrMesProcEncodeDecode, NdrMesProcEncodeDecode2
+// left out, only x86_64 has it, and a module here is of both: NdrMesProcEncodeDecode3, NdrMesSimpleTypeAlignSizeAll, NdrMesSimpleTypeDecodeAll, NdrMesSimpleTypeEncodeAll, NdrMesTypeAlignSize3, NdrMesTypeDecode3, NdrMesTypeEncode3, NdrMesTypeFree3

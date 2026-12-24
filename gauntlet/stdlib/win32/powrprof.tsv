@@ -1,0 +1,142 @@
+fn	GetPwrDiskSpindownRange	dll=powrprof x86=8	extern BOOLEAN __stdcall GetPwrDiskSpindownRange(_Out_ PUINT puiMax, _Out_ PUINT puiMin)
+fn	EnumPwrSchemes	dll=powrprof x86=8	extern BOOLEAN __stdcall EnumPwrSchemes(_In_ PWRSCHEMESENUMPROC lpfn, _In_ LPARAM lParam)
+fn	ReadGlobalPwrPolicy	dll=powrprof x86=4	extern BOOLEAN __stdcall ReadGlobalPwrPolicy(_In_ PGLOBAL_POWER_POLICY pGlobalPowerPolicy)
+fn	ReadPwrScheme	dll=powrprof x86=8	extern BOOLEAN __stdcall ReadPwrScheme(_In_ UINT uiID, _Out_ PPOWER_POLICY pPowerPolicy)
+fn	WritePwrScheme	dll=powrprof x86=16	extern BOOLEAN __stdcall WritePwrScheme(_In_ PUINT puiID, _In_ LPCWSTR lpszSchemeName, _In_opt_ LPCWSTR lpszDescription, _In_ PPOWER_POLICY lpScheme)
+fn	WriteGlobalPwrPolicy	dll=powrprof x86=4	extern BOOLEAN __stdcall WriteGlobalPwrPolicy(_In_ PGLOBAL_POWER_POLICY pGlobalPowerPolicy)
+fn	DeletePwrScheme	dll=powrprof x86=4	extern BOOLEAN __stdcall DeletePwrScheme(_In_ UINT uiID)
+fn	GetActivePwrScheme	dll=powrprof x86=4	extern BOOLEAN __stdcall GetActivePwrScheme(_Out_ PUINT puiID)
+fn	SetActivePwrScheme	dll=powrprof x86=12	extern BOOLEAN __stdcall SetActivePwrScheme(_In_ UINT uiID, _In_opt_ PGLOBAL_POWER_POLICY pGlobalPowerPolicy, _In_opt_ PPOWER_POLICY pPowerPolicy)
+fn	IsPwrSuspendAllowed	dll=powrprof x86=0	extern BOOLEAN __stdcall IsPwrSuspendAllowed(void)
+fn	IsPwrHibernateAllowed	dll=powrprof x86=0	extern BOOLEAN __stdcall IsPwrHibernateAllowed(void)
+fn	IsPwrShutdownAllowed	dll=powrprof x86=0	extern BOOLEAN __stdcall IsPwrShutdownAllowed(void)
+fn	IsAdminOverrideActive	dll=powrprof x86=4	extern BOOLEAN __stdcall IsAdminOverrideActive(_In_ PADMINISTRATOR_POWER_POLICY papp)
+fn	SetSuspendState	dll=powrprof x86=12	extern BOOLEAN __stdcall SetSuspendState(_In_ BOOLEAN bHibernate, _In_ BOOLEAN bForce, _In_ BOOLEAN bWakeupEventsDisabled)
+fn	GetCurrentPowerPolicies	dll=powrprof x86=8	extern BOOLEAN __stdcall GetCurrentPowerPolicies(_Out_ PGLOBAL_POWER_POLICY pGlobalPowerPolicy, _Out_ PPOWER_POLICY pPowerPolicy)
+fn	CanUserWritePwrScheme	dll=powrprof x86=0	extern BOOLEAN __stdcall CanUserWritePwrScheme(void)
+fn	ReadProcessorPwrScheme	dll=powrprof x86=8	extern BOOLEAN __stdcall ReadProcessorPwrScheme(_In_ UINT uiID, _Out_ PMACHINE_PROCESSOR_POWER_POLICY pMachineProcessorPowerPolicy)
+fn	WriteProcessorPwrScheme	dll=powrprof x86=8	extern BOOLEAN __stdcall WriteProcessorPwrScheme(_In_ UINT uiID, _In_ PMACHINE_PROCESSOR_POWER_POLICY pMachineProcessorPowerPolicy)
+fn	ValidatePowerPolicies	dll=powrprof x86=8	extern BOOLEAN __stdcall ValidatePowerPolicies(_Inout_opt_ PGLOBAL_POWER_POLICY pGlobalPowerPolicy, _Inout_opt_ PPOWER_POLICY pPowerPolicy)
+fn	PowerIsSettingRangeDefined	dll=powrprof x86=8	extern BOOLEAN __stdcall PowerIsSettingRangeDefined(_In_opt_ const GUID *SubKeyGuid, _In_opt_ const GUID *SettingGuid)
+fn	PowerSettingAccessCheckEx	dll=powrprof x86=12	extern DWORD __stdcall PowerSettingAccessCheckEx(_In_ POWER_DATA_ACCESSOR AccessFlags, _In_opt_ const GUID *PowerGuid, _In_ REGSAM AccessType)
+fn	PowerSettingAccessCheck	dll=powrprof x86=8	extern DWORD __stdcall PowerSettingAccessCheck(_In_ POWER_DATA_ACCESSOR AccessFlags, _In_opt_ const GUID *PowerGuid)
+fn	PowerGetUserConfiguredACPowerMode	dll=powrprof x86=4	extern DWORD __stdcall PowerGetUserConfiguredACPowerMode(_Out_ GUID *PowerModeGuid)
+fn	PowerGetUserConfiguredDCPowerMode	dll=powrprof x86=4	extern DWORD __stdcall PowerGetUserConfiguredDCPowerMode(_Out_ GUID *PowerModeGuid)
+fn	PowerSetUserConfiguredACPowerMode	dll=powrprof x86=4	extern DWORD __stdcall PowerSetUserConfiguredACPowerMode(_In_ const GUID *PowerModeGuid)
+fn	PowerSetUserConfiguredDCPowerMode	dll=powrprof x86=4	extern DWORD __stdcall PowerSetUserConfiguredDCPowerMode(_In_ const GUID *PowerModeGuid)
+fn	PowerReadACValueIndex	dll=powrprof x86=20	extern DWORD __stdcall PowerReadACValueIndex(_In_opt_ HKEY RootPowerKey, _In_opt_ const GUID *SchemeGuid, _In_opt_ const GUID *SubGroupOfPowerSettingsGuid, _In_opt_ const GUID *PowerSettingGuid, _Out_ LPDWORD AcValueIndex)
+fn	PowerReadDCValueIndex	dll=powrprof x86=20	extern DWORD __stdcall PowerReadDCValueIndex(_In_opt_ HKEY RootPowerKey, _In_opt_ const GUID *SchemeGuid, _In_opt_ const GUID *SubGroupOfPowerSettingsGuid, _In_opt_ const GUID *PowerSettingGuid, _Out_ LPDWORD DcValueIndex)
+fn	PowerReadFriendlyName	dll=powrprof x86=24	extern DWORD __stdcall PowerReadFriendlyName(_In_opt_ HKEY RootPowerKey, _In_opt_ const GUID *SchemeGuid, _In_opt_ const GUID *SubGroupOfPowerSettingsGuid, _In_opt_ const GUID *PowerSettingGuid, _Out_writes_bytes_opt_(*BufferSize) PUCHAR Buffer, _Inout_ LPDWORD BufferSize)
+fn	PowerReadDescription	dll=powrprof x86=24	extern DWORD __stdcall PowerReadDescription(_In_opt_ HKEY RootPowerKey, _In_opt_ const GUID *SchemeGuid, _In_opt_ const GUID *SubGroupOfPowerSettingsGuid, _In_opt_ const GUID *PowerSettingGuid, _Out_writes_bytes_opt_(*BufferSize) PUCHAR Buffer, _Inout_ LPDWORD BufferSize)
+fn	PowerReadPossibleValue	dll=powrprof x86=28	extern DWORD __stdcall PowerReadPossibleValue(_In_opt_ HKEY RootPowerKey, _In_opt_ const GUID *SubGroupOfPowerSettingsGuid, _In_opt_ const GUID *PowerSettingGuid, _Out_opt_ PULONG Type, _In_ ULONG PossibleSettingIndex, _Out_writes_bytes_opt_(*BufferSize) PUCHAR Buffer, _Inout_ LPDWORD BufferSize)
+fn	PowerReadPossibleFriendlyName	dll=powrprof x86=24	extern DWORD __stdcall PowerReadPossibleFriendlyName(_In_opt_ HKEY RootPowerKey, _In_opt_ const GUID *SubGroupOfPowerSettingsGuid, _In_opt_ const GUID *PowerSettingGuid, _In_ ULONG PossibleSettingIndex, _Out_writes_bytes_opt_(*BufferSize) PUCHAR Buffer, _Inout_ LPDWORD BufferSize)
+fn	PowerReadPossibleDescription	dll=powrprof x86=24	extern DWORD __stdcall PowerReadPossibleDescription(_In_opt_ HKEY RootPowerKey, _In_opt_ const GUID *SubGroupOfPowerSettingsGuid, _In_opt_ const GUID *PowerSettingGuid, _In_ ULONG PossibleSettingIndex, _Out_writes_bytes_opt_(*BufferSize) PUCHAR Buffer, _Inout_ LPDWORD BufferSize)
+fn	PowerReadValueMin	dll=powrprof x86=16	extern DWORD __stdcall PowerReadValueMin(_In_opt_ HKEY RootPowerKey, _In_opt_ const GUID *SubGroupOfPowerSettingsGuid, _In_opt_ const GUID *PowerSettingGuid, _Out_ LPDWORD ValueMinimum)
+fn	PowerReadValueMax	dll=powrprof x86=16	extern DWORD __stdcall PowerReadValueMax(_In_opt_ HKEY RootPowerKey, _In_opt_ const GUID *SubGroupOfPowerSettingsGuid, _In_opt_ const GUID *PowerSettingGuid, _Out_ LPDWORD ValueMaximum)
+fn	PowerReadValueIncrement	dll=powrprof x86=16	extern DWORD __stdcall PowerReadValueIncrement(_In_opt_ HKEY RootPowerKey, _In_opt_ const GUID *SubGroupOfPowerSettingsGuid, _In_opt_ const GUID *PowerSettingGuid, _Out_ LPDWORD ValueIncrement)
+fn	PowerReadValueUnitsSpecifier	dll=powrprof x86=20	extern DWORD __stdcall PowerReadValueUnitsSpecifier(_In_opt_ HKEY RootPowerKey, _In_opt_ const GUID *SubGroupOfPowerSettingsGuid, _In_opt_ const GUID *PowerSettingGuid, _Out_writes_bytes_opt_(*BufferSize) UCHAR *Buffer, _Inout_ LPDWORD BufferSize)
+fn	PowerReadACDefaultIndex	dll=powrprof x86=20	extern DWORD __stdcall PowerReadACDefaultIndex(_In_opt_ HKEY RootPowerKey, _In_ const GUID *SchemePersonalityGuid, _In_opt_ const GUID *SubGroupOfPowerSettingsGuid, _In_ const GUID *PowerSettingGuid, _Out_ LPDWORD AcDefaultIndex)
+fn	PowerReadDCDefaultIndex	dll=powrprof x86=20	extern DWORD __stdcall PowerReadDCDefaultIndex(_In_opt_ HKEY RootPowerKey, _In_ const GUID *SchemePersonalityGuid, _In_opt_ const GUID *SubGroupOfPowerSettingsGuid, _In_ const GUID *PowerSettingGuid, _Out_ LPDWORD DcDefaultIndex)
+fn	PowerReadIconResourceSpecifier	dll=powrprof x86=24	extern DWORD __stdcall PowerReadIconResourceSpecifier(_In_opt_ HKEY RootPowerKey, _In_opt_ const GUID *SchemeGuid, _In_opt_ const GUID *SubGroupOfPowerSettingsGuid, _In_opt_ const GUID *PowerSettingGuid, _Out_writes_bytes_opt_(*BufferSize) PUCHAR Buffer, _Inout_ LPDWORD BufferSize)
+fn	PowerReadSettingAttributes	dll=powrprof x86=8	extern DWORD __stdcall PowerReadSettingAttributes(_In_opt_ const GUID *SubGroupGuid, _In_opt_ const GUID *PowerSettingGuid)
+fn	PowerWriteFriendlyName	dll=powrprof x86=24	extern DWORD __stdcall PowerWriteFriendlyName(_In_opt_ HKEY RootPowerKey, _In_ const GUID *SchemeGuid, _In_opt_ const GUID *SubGroupOfPowerSettingsGuid, _In_opt_ const GUID *PowerSettingGuid, _In_reads_bytes_(BufferSize) UCHAR *Buffer, _In_ DWORD BufferSize)
+fn	PowerWriteDescription	dll=powrprof x86=24	extern DWORD __stdcall PowerWriteDescription(_In_opt_ HKEY RootPowerKey, _In_ const GUID *SchemeGuid, _In_opt_ const GUID *SubGroupOfPowerSettingsGuid, _In_opt_ const GUID *PowerSettingGuid, _In_reads_bytes_(BufferSize) UCHAR *Buffer, _In_ DWORD BufferSize)
+fn	PowerWritePossibleValue	dll=powrprof x86=28	extern DWORD __stdcall PowerWritePossibleValue(_In_opt_ HKEY RootPowerKey, _In_opt_ const GUID *SubGroupOfPowerSettingsGuid, _In_opt_ const GUID *PowerSettingGuid, _In_ ULONG Type, _In_ ULONG PossibleSettingIndex, _In_reads_bytes_(BufferSize) UCHAR *Buffer, _In_ DWORD BufferSize)
+fn	PowerWritePossibleFriendlyName	dll=powrprof x86=24	extern DWORD __stdcall PowerWritePossibleFriendlyName(_In_opt_ HKEY RootPowerKey, _In_opt_ const GUID *SubGroupOfPowerSettingsGuid, _In_opt_ const GUID *PowerSettingGuid, _In_ ULONG PossibleSettingIndex, _In_reads_bytes_(BufferSize) UCHAR *Buffer, _In_ DWORD BufferSize)
+fn	PowerWritePossibleDescription	dll=powrprof x86=24	extern DWORD __stdcall PowerWritePossibleDescription(_In_opt_ HKEY RootPowerKey, _In_opt_ const GUID *SubGroupOfPowerSettingsGuid, _In_opt_ const GUID *PowerSettingGuid, _In_ ULONG PossibleSettingIndex, _In_reads_bytes_(BufferSize) UCHAR *Buffer, _In_ DWORD BufferSize)
+fn	PowerWriteValueMin	dll=powrprof x86=16	extern DWORD __stdcall PowerWriteValueMin(_In_opt_ HKEY RootPowerKey, _In_opt_ const GUID *SubGroupOfPowerSettingsGuid, _In_opt_ const GUID *PowerSettingGuid, _In_ DWORD ValueMinimum)
+fn	PowerWriteValueMax	dll=powrprof x86=16	extern DWORD __stdcall PowerWriteValueMax(_In_opt_ HKEY RootPowerKey, _In_opt_ const GUID *SubGroupOfPowerSettingsGuid, _In_opt_ const GUID *PowerSettingGuid, _In_ DWORD ValueMaximum)
+fn	PowerWriteValueIncrement	dll=powrprof x86=16	extern DWORD __stdcall PowerWriteValueIncrement(_In_opt_ HKEY RootPowerKey, _In_opt_ const GUID *SubGroupOfPowerSettingsGuid, _In_opt_ const GUID *PowerSettingGuid, _In_ DWORD ValueIncrement)
+fn	PowerWriteValueUnitsSpecifier	dll=powrprof x86=20	extern DWORD __stdcall PowerWriteValueUnitsSpecifier(_In_opt_ HKEY RootPowerKey, _In_opt_ const GUID *SubGroupOfPowerSettingsGuid, _In_opt_ const GUID *PowerSettingGuid, _In_reads_bytes_(BufferSize) UCHAR *Buffer, _In_ DWORD BufferSize)
+fn	PowerWriteACDefaultIndex	dll=powrprof x86=20	extern DWORD __stdcall PowerWriteACDefaultIndex(_In_opt_ HKEY RootSystemPowerKey, _In_ const GUID *SchemePersonalityGuid, _In_opt_ const GUID *SubGroupOfPowerSettingsGuid, _In_ const GUID *PowerSettingGuid, _In_ DWORD DefaultAcIndex)
+fn	PowerWriteDCDefaultIndex	dll=powrprof x86=20	extern DWORD __stdcall PowerWriteDCDefaultIndex(_In_opt_ HKEY RootSystemPowerKey, _In_ const GUID *SchemePersonalityGuid, _In_opt_ const GUID *SubGroupOfPowerSettingsGuid, _In_ const GUID *PowerSettingGuid, _In_ DWORD DefaultDcIndex)
+fn	PowerWriteIconResourceSpecifier	dll=powrprof x86=24	extern DWORD __stdcall PowerWriteIconResourceSpecifier(_In_opt_ HKEY RootPowerKey, _In_ const GUID *SchemeGuid, _In_opt_ const GUID *SubGroupOfPowerSettingsGuid, _In_opt_ const GUID *PowerSettingGuid, _In_reads_bytes_(BufferSize) UCHAR *Buffer, _In_ DWORD BufferSize)
+fn	PowerWriteSettingAttributes	dll=powrprof x86=12	extern DWORD __stdcall PowerWriteSettingAttributes(_In_opt_ const GUID *SubGroupGuid, _In_opt_ const GUID *PowerSettingGuid, _In_ DWORD Attributes)
+fn	PowerDuplicateScheme	dll=powrprof x86=12	extern DWORD __stdcall PowerDuplicateScheme(_In_opt_ HKEY RootPowerKey, _In_ const GUID *SourceSchemeGuid, _Inout_ GUID **DestinationSchemeGuid)
+fn	PowerImportPowerScheme	dll=powrprof x86=12	extern DWORD __stdcall PowerImportPowerScheme(_In_opt_ HKEY RootPowerKey, _In_ LPCWSTR ImportFileNamePath, _Inout_ GUID **DestinationSchemeGuid)
+fn	PowerDeleteScheme	dll=powrprof x86=8	extern DWORD __stdcall PowerDeleteScheme(_In_opt_ HKEY RootPowerKey, _In_ const GUID *SchemeGuid)
+fn	PowerRemovePowerSetting	dll=powrprof x86=8	extern DWORD __stdcall PowerRemovePowerSetting(_In_ const GUID *PowerSettingSubKeyGuid, _In_ const GUID *PowerSettingGuid)
+fn	PowerCreateSetting	dll=powrprof x86=12	extern DWORD __stdcall PowerCreateSetting(_In_opt_ HKEY RootSystemPowerKey, _In_ const GUID *SubGroupOfPowerSettingsGuid, _In_ const GUID *PowerSettingGuid)
+fn	PowerCreatePossibleSetting	dll=powrprof x86=16	extern DWORD __stdcall PowerCreatePossibleSetting(_In_opt_ HKEY RootSystemPowerKey, _In_ const GUID *SubGroupOfPowerSettingsGuid, _In_ const GUID *PowerSettingGuid, _In_ ULONG PossibleSettingIndex)
+fn	PowerEnumerate	dll=powrprof x86=28	extern DWORD __stdcall PowerEnumerate(_In_opt_ HKEY RootPowerKey, _In_opt_ const GUID *SchemeGuid, _In_opt_ const GUID *SubGroupOfPowerSettingsGuid, _In_ POWER_DATA_ACCESSOR AccessFlags, _In_ ULONG Index, _Out_writes_bytes_opt_(*BufferSize) UCHAR *Buffer, _Inout_ DWORD *BufferSize)
+fn	PowerOpenUserPowerKey	dll=powrprof x86=12	extern DWORD __stdcall PowerOpenUserPowerKey(_Out_ HKEY *phUserPowerKey, _In_ REGSAM Access, _In_ BOOL OpenExisting)
+fn	PowerOpenSystemPowerKey	dll=powrprof x86=12	extern DWORD __stdcall PowerOpenSystemPowerKey(_Out_ HKEY *phSystemPowerKey, _In_ REGSAM Access, _In_ BOOL OpenExisting)
+fn	PowerCanRestoreIndividualDefaultPowerScheme	dll=powrprof x86=4	extern DWORD __stdcall PowerCanRestoreIndividualDefaultPowerScheme(_In_ const GUID *SchemeGuid)
+fn	PowerRestoreIndividualDefaultPowerScheme	dll=powrprof x86=4	extern DWORD __stdcall PowerRestoreIndividualDefaultPowerScheme(_In_ const GUID *SchemeGuid)
+fn	PowerRestoreDefaultPowerSchemes	dll=powrprof x86=0	extern DWORD __stdcall PowerRestoreDefaultPowerSchemes(void)
+fn	PowerReplaceDefaultPowerSchemes	dll=powrprof x86=0	extern DWORD __stdcall PowerReplaceDefaultPowerSchemes(void)
+fn	PowerDeterminePlatformRole	dll=powrprof x86=0	extern POWER_PLATFORM_ROLE __stdcall PowerDeterminePlatformRole(void)
+fn	DevicePowerEnumDevices	dll=powrprof x86=20	extern BOOLEAN __stdcall DevicePowerEnumDevices(_In_ ULONG QueryIndex, _In_ ULONG QueryInterpretationFlags, _In_ ULONG QueryFlags, _Out_writes_bytes_opt_(*pBufferSize) PBYTE pReturnBuffer, _Inout_ PULONG pBufferSize)
+fn	DevicePowerSetDeviceState	dll=powrprof x86=12	extern DWORD __stdcall DevicePowerSetDeviceState(_In_ LPCWSTR DeviceDescription, _In_ ULONG SetFlags, _In_opt_ PVOID SetData)
+fn	DevicePowerOpen	dll=powrprof x86=4	extern BOOLEAN __stdcall DevicePowerOpen(_In_opt_ ULONG DebugMask)
+fn	DevicePowerClose	dll=powrprof x86=0	extern BOOLEAN __stdcall DevicePowerClose(void)
+fn	PowerReportThermalEvent	dll=powrprof x86=4	extern DWORD __stdcall PowerReportThermalEvent(_In_ PTHERMAL_EVENT Event)
+type	GLOBAL_MACHINE_POWER_POLICY,PGLOBAL_MACHINE_POWER_POLICY		typedef struct _GLOBAL_MACHINE_POWER_POLICY { ULONG Revision; SYSTEM_POWER_STATE LidOpenWakeAc; SYSTEM_POWER_STATE LidOpenWakeDc; ULONG BroadcastCapacityResolution; } GLOBAL_MACHINE_POWER_POLICY, *PGLOBAL_MACHINE_POWER_POLICY
+type	GLOBAL_USER_POWER_POLICY,PGLOBAL_USER_POWER_POLICY		typedef struct _GLOBAL_USER_POWER_POLICY { ULONG Revision; POWER_ACTION_POLICY PowerButtonAc; POWER_ACTION_POLICY PowerButtonDc; POWER_ACTION_POLICY SleepButtonAc; POWER_ACTION_POLICY SleepButtonDc; POWER_ACTION_POLICY LidCloseAc; POWER_ACTION_POLICY LidCloseDc; SYSTEM_POWER_LEVEL DischargePolicy[4]; ULONG GlobalFlags; } GLOBAL_USER_POWER_POLICY, *PGLOBAL_USER_POWER_POLICY
+type	GLOBAL_POWER_POLICY,PGLOBAL_POWER_POLICY		typedef struct _GLOBAL_POWER_POLICY { GLOBAL_USER_POWER_POLICY user; GLOBAL_MACHINE_POWER_POLICY mach; } GLOBAL_POWER_POLICY, *PGLOBAL_POWER_POLICY
+type	MACHINE_POWER_POLICY,PMACHINE_POWER_POLICY		typedef struct _MACHINE_POWER_POLICY { ULONG Revision; SYSTEM_POWER_STATE MinSleepAc; SYSTEM_POWER_STATE MinSleepDc; SYSTEM_POWER_STATE ReducedLatencySleepAc; SYSTEM_POWER_STATE ReducedLatencySleepDc; ULONG DozeTimeoutAc; ULONG DozeTimeoutDc; ULONG DozeS4TimeoutAc; ULONG DozeS4TimeoutDc; UCHAR MinThrottleAc; UCHAR MinThrottleDc; UCHAR pad1[2]; POWER_ACTION_POLICY OverThrottledAc; POWER_ACTION_POLICY OverThrottledDc; } MACHINE_POWER_POLICY, *PMACHINE_POWER_POLICY
+type	MACHINE_PROCESSOR_POWER_POLICY,PMACHINE_PROCESSOR_POWER_POLICY		typedef struct _MACHINE_PROCESSOR_POWER_POLICY { ULONG Revision; PROCESSOR_POWER_POLICY ProcessorPolicyAc; PROCESSOR_POWER_POLICY ProcessorPolicyDc; } MACHINE_PROCESSOR_POWER_POLICY, *PMACHINE_PROCESSOR_POWER_POLICY
+type	USER_POWER_POLICY,PUSER_POWER_POLICY		typedef struct _USER_POWER_POLICY { ULONG Revision; POWER_ACTION_POLICY IdleAc; POWER_ACTION_POLICY IdleDc; ULONG IdleTimeoutAc; ULONG IdleTimeoutDc; UCHAR IdleSensitivityAc; UCHAR IdleSensitivityDc; UCHAR ThrottlePolicyAc; UCHAR ThrottlePolicyDc; SYSTEM_POWER_STATE MaxSleepAc; SYSTEM_POWER_STATE MaxSleepDc; ULONG Reserved[2]; ULONG VideoTimeoutAc; ULONG VideoTimeoutDc; ULONG SpindownTimeoutAc; ULONG SpindownTimeoutDc; BOOLEAN OptimizeForPowerAc; BOOLEAN OptimizeForPowerDc; UCHAR FanThrottleToleranceAc; UCHAR FanThrottleToleranceDc; UCHAR ForcedThrottleAc; UCHAR ForcedThrottleDc; } USER_POWER_POLICY, *PUSER_POWER_POLICY
+type	POWER_POLICY,PPOWER_POLICY		typedef struct _POWER_POLICY { USER_POWER_POLICY user; MACHINE_POWER_POLICY mach; } POWER_POLICY, *PPOWER_POLICY
+type	PWRSCHEMESENUMPROC_V2		typedef BOOLEAN __stdcall PWRSCHEMESENUMPROC_V2(_In_ UINT Index, _In_ DWORD NameSize, _In_reads_bytes_(NameSize) LPWSTR Name, _In_ DWORD DescriptionSize, _In_reads_bytes_(DescriptionSize) LPWSTR Description, _In_ PPOWER_POLICY Policy, _Inout_opt_ LPARAM Context)
+type	PWRSCHEMESENUMPROC		typedef PWRSCHEMESENUMPROC_V2 *PWRSCHEMESENUMPROC
+type	POWER_DATA_ACCESSOR,PPOWER_DATA_ACCESSOR		typedef enum _POWER_DATA_ACCESSOR { ACCESS_AC_POWER_SETTING_INDEX = 0, ACCESS_DC_POWER_SETTING_INDEX, ACCESS_FRIENDLY_NAME, ACCESS_DESCRIPTION, ACCESS_POSSIBLE_POWER_SETTING, ACCESS_POSSIBLE_POWER_SETTING_FRIENDLY_NAME, ACCESS_POSSIBLE_POWER_SETTING_DESCRIPTION, ACCESS_DEFAULT_AC_POWER_SETTING, ACCESS_DEFAULT_DC_POWER_SETTING, ACCESS_POSSIBLE_VALUE_MIN, ACCESS_POSSIBLE_VALUE_MAX, ACCESS_POSSIBLE_VALUE_INCREMENT, ACCESS_POSSIBLE_VALUE_UNITS, ACCESS_ICON_RESOURCE, ACCESS_DEFAULT_SECURITY_DESCRIPTOR, ACCESS_ATTRIBUTES, ACCESS_SCHEME, ACCESS_SUBGROUP, ACCESS_INDIVIDUAL_SETTING, ACCESS_ACTIVE_SCHEME, ACCESS_CREATE_SCHEME, ACCESS_AC_POWER_SETTING_MAX, ACCESS_DC_POWER_SETTING_MAX, ACCESS_AC_POWER_SETTING_MIN, ACCESS_DC_POWER_SETTING_MIN, ACCESS_PROFILE, ACCESS_OVERLAY_SCHEME, ACCESS_POWER_MODE = ACCESS_OVERLAY_SCHEME, ACCESS_ACTIVE_OVERLAY_SCHEME } POWER_DATA_ACCESSOR, *PPOWER_DATA_ACCESSOR
+type	THERMAL_EVENT,PTHERMAL_EVENT		typedef struct _THERMAL_EVENT { ULONG Version; ULONG Size; ULONG Type; ULONG Temperature; ULONG TripPointTemperature; LPWSTR Initiator; } THERMAL_EVENT, *PTHERMAL_EVENT
+const	EnableSysTrayBatteryMeter	1
+const	EnableMultiBatteryDisplay	2
+const	EnablePasswordLogon	4
+const	EnableWakeOnRing	8
+const	EnableVideoDimDisplay	16
+const	POWER_ATTRIBUTE_HIDE	1
+const	POWER_ATTRIBUTE_SHOW_AOAC	2
+const	NEWSCHEME	4294967295
+const	DEVICE_NOTIFY_CALLBACK	2
+const	DEVICEPOWER_HARDWAREID	2147483648
+const	DEVICEPOWER_AND_OPERATION	1073741824
+const	DEVICEPOWER_FILTER_DEVICES_PRESENT	536870912
+const	DEVICEPOWER_FILTER_HARDWARE	268435456
+const	DEVICEPOWER_FILTER_WAKEENABLED	134217728
+const	DEVICEPOWER_FILTER_WAKEPROGRAMMABLE	67108864
+const	DEVICEPOWER_FILTER_ON_NAME	33554432
+const	DEVICEPOWER_SET_WAKEENABLED	1
+const	DEVICEPOWER_CLEAR_WAKEENABLED	2
+const	PDCAP_S0_SUPPORTED	65536
+const	PDCAP_S1_SUPPORTED	131072
+const	PDCAP_S2_SUPPORTED	262144
+const	PDCAP_S3_SUPPORTED	524288
+const	PDCAP_WAKE_FROM_S0_SUPPORTED	1048576
+const	PDCAP_WAKE_FROM_S1_SUPPORTED	2097152
+const	PDCAP_WAKE_FROM_S2_SUPPORTED	4194304
+const	PDCAP_WAKE_FROM_S3_SUPPORTED	8388608
+const	PDCAP_S4_SUPPORTED	16777216
+const	PDCAP_S5_SUPPORTED	33554432
+const	THERMAL_EVENT_VERSION	1
+const	ACCESS_AC_POWER_SETTING_INDEX	0
+const	ACCESS_DC_POWER_SETTING_INDEX	1
+const	ACCESS_FRIENDLY_NAME	2
+const	ACCESS_DESCRIPTION	3
+const	ACCESS_POSSIBLE_POWER_SETTING	4
+const	ACCESS_POSSIBLE_POWER_SETTING_FRIENDLY_NAME	5
+const	ACCESS_POSSIBLE_POWER_SETTING_DESCRIPTION	6
+const	ACCESS_DEFAULT_AC_POWER_SETTING	7
+const	ACCESS_DEFAULT_DC_POWER_SETTING	8
+const	ACCESS_POSSIBLE_VALUE_MIN	9
+const	ACCESS_POSSIBLE_VALUE_MAX	10
+const	ACCESS_POSSIBLE_VALUE_INCREMENT	11
+const	ACCESS_POSSIBLE_VALUE_UNITS	12
+const	ACCESS_ICON_RESOURCE	13
+const	ACCESS_DEFAULT_SECURITY_DESCRIPTOR	14
+const	ACCESS_ATTRIBUTES	15
+const	ACCESS_SCHEME	16
+const	ACCESS_SUBGROUP	17
+const	ACCESS_INDIVIDUAL_SETTING	18
+const	ACCESS_ACTIVE_SCHEME	19
+const	ACCESS_CREATE_SCHEME	20
+const	ACCESS_AC_POWER_SETTING_MAX	21
+const	ACCESS_DC_POWER_SETTING_MAX	22
+const	ACCESS_AC_POWER_SETTING_MIN	23
+const	ACCESS_DC_POWER_SETTING_MIN	24
+const	ACCESS_PROFILE	25
+const	ACCESS_OVERLAY_SCHEME	26
+const	ACCESS_POWER_MODE	26
+const	ACCESS_ACTIVE_OVERLAY_SCHEME	27

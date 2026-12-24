@@ -1,0 +1,11 @@
+// elscore.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/elscore.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/elscore {
+    use windows/basetsd
+    use windows/minwindef
+    pub set MAPPING_PROPERTY_BAG = record { Size ∈ basetsd.ULONG_PTR, prgResultRanges ∈ basetsd.ULONG_PTR, dwRangesCount ∈ minwindef.DWORD, pServiceData ∈ basetsd.ULONG_PTR, dwServiceDataSize ∈ minwindef.DWORD, pCallerData ∈ basetsd.ULONG_PTR, dwCallerDataSize ∈ minwindef.DWORD, pContext ∈ basetsd.ULONG_PTR }
+    repr MAPPING_PROPERTY_BAG c(Size, prgResultRanges, dwRangesCount, pServiceData, dwServiceDataSize, pCallerData, dwCallerDataSize, pContext)
+}
+// left out, MAPPING_PROPERTY_BAG: it holds an address, and a program has none to give: MappingDoAction, MappingFreePropertyBag
+// left out, MAPPING_SERVICE_INFO: MAPPING_SERVICE_INFO has a field of bits: MappingFreeServices, MappingRecognizeText
+// left out, an address answered through a pointer: MappingGetServices

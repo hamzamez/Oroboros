@@ -1,0 +1,27 @@
+fn	PTQuerySchemaVersionSupport	dll=prntvpt x86=8	HRESULT __stdcall PTQuerySchemaVersionSupport(_In_ PCWSTR pszPrinterName, _Out_ DWORD *pMaxVersion)
+fn	PTOpenProvider	dll=prntvpt x86=12	HRESULT __stdcall PTOpenProvider(_In_ PCWSTR pszPrinterName, DWORD dwVersion, _Out_ HPTPROVIDER *phProvider)
+fn	PTOpenProviderEx	dll=prntvpt x86=20	HRESULT __stdcall PTOpenProviderEx(_In_ PCWSTR pszPrinterName, DWORD dwMaxVersion, DWORD dwPrefVersion, _Out_ HPTPROVIDER *phProvider, _Out_ DWORD *pUsedVersion)
+fn	PTCloseProvider	dll=prntvpt x86=4	HRESULT __stdcall PTCloseProvider(_In_ HPTPROVIDER hProvider)
+fn	PTReleaseMemory	dll=prntvpt x86=4	HRESULT __stdcall PTReleaseMemory(_In_ PVOID pBuffer)
+fn	PTGetPrintCapabilities	dll=prntvpt x86=16	HRESULT __stdcall PTGetPrintCapabilities(_In_ HPTPROVIDER hProvider, _In_opt_ IStream *pPrintTicket, _Inout_ IStream *pCapabilities, _Out_opt_ BSTR *pbstrErrorMessage)
+fn	PTGetPrintDeviceCapabilities	dll=prntvpt x86=16	HRESULT __stdcall PTGetPrintDeviceCapabilities(_In_ HPTPROVIDER hProvider, _In_opt_ IStream *pPrintTicket, _Inout_ IStream *pDeviceCapabilities, _Out_opt_ BSTR *pbstrErrorMessage)
+fn	PTGetPrintDeviceResources	dll=prntvpt x86=20	HRESULT __stdcall PTGetPrintDeviceResources(_In_ HPTPROVIDER hProvider, _In_ LPCWSTR pszLocaleName, _In_opt_ IStream *pPrintTicket, _Inout_ IStream *pDeviceResources, _Out_opt_ BSTR *pbstrErrorMessage)
+fn	PTMergeAndValidatePrintTicket	dll=prntvpt x86=24	HRESULT __stdcall PTMergeAndValidatePrintTicket(_In_ HPTPROVIDER hProvider, _In_ IStream *pBaseTicket, _In_opt_ IStream *pDeltaTicket, _In_ EPrintTicketScope scope, _Inout_ IStream *pResultTicket, _Out_opt_ BSTR *pbstrErrorMessage)
+fn	PTConvertPrintTicketToDevMode	dll=prntvpt x86=28	HRESULT __stdcall PTConvertPrintTicketToDevMode(_In_ HPTPROVIDER hProvider, _In_ IStream *pPrintTicket, EDefaultDevmodeType baseDevmodeType, _In_ EPrintTicketScope scope, _Out_ ULONG *pcbDevmode, PDEVMODE *ppDevmode, _Out_opt_ BSTR *pbstrErrorMessage)
+fn	PTConvertDevModeToPrintTicket	dll=prntvpt x86=20	HRESULT __stdcall PTConvertDevModeToPrintTicket(_In_ HPTPROVIDER hProvider, ULONG cbDevmode, _In_ PDEVMODE pDevmode, _In_ EPrintTicketScope scope, _Inout_ IStream *pPrintTicket)
+type	struct HPTPROVIDER__		struct HPTPROVIDER__ { int unused; }
+type	HPTPROVIDER		typedef struct HPTPROVIDER__ *HPTPROVIDER
+type	EDefaultDevmodeType		typedef enum tagEDefaultDevmodeType { kUserDefaultDevmode, kPrinterDefaultDevmode } EDefaultDevmodeType
+type	EPrintTicketScope		typedef enum { kPTPageScope, kPTDocumentScope, kPTJobScope } EPrintTicketScope
+const	PRINTTICKET_ISTREAM_APIS	1
+const	S_PT_NO_CONFLICT	262145
+const	S_PT_CONFLICT_RESOLVED	262146
+const	E_PRINTTICKET_FORMAT	2147745795
+const	E_PRINTCAPABILITIES_FORMAT	2147745796
+const	E_DELTA_PRINTTICKET_FORMAT	2147745797
+const	E_PRINTDEVICECAPABILITIES_FORMAT	2147745798
+const	kUserDefaultDevmode	0
+const	kPrinterDefaultDevmode	1
+const	kPTPageScope	0
+const	kPTDocumentScope	1
+const	kPTJobScope	2

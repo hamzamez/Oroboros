@@ -1,0 +1,16 @@
+// mfvirtualcamera.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/mfvirtualcamera.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/mfvirtualcamera {
+    use windows/minwindef
+    use windows/winnt
+    pub set MFVirtualCameraAccess = -2^31..2^31-1
+    pub set MFVirtualCameraLifetime = -2^31..2^31-1
+    pub set MFVirtualCameraType = -2^31..2^31-1
+    pub fn MFIsVirtualCameraTypeSupported(type ∈ MFVirtualCameraType) (supported ∈ minwindef.BOOL, r ∈ winnt.HRESULT) { host expr call MFIsVirtualCameraTypeSupported(type, &supported) stdcall lib "mfsensorgroup" }
+    pub MFVirtualCameraType_SoftwareCameraSource = 0
+    pub MFVirtualCameraLifetime_Session = 0
+    pub MFVirtualCameraLifetime_System = 1
+    pub MFVirtualCameraAccess_CurrentUser = 0
+    pub MFVirtualCameraAccess_AllUsers = 1
+}
+// left out, UTF-16 text: MFCreateVirtualCamera

@@ -1,0 +1,8 @@
+type	GUID		typedef struct _GUID { unsigned long Data1; unsigned short Data2; unsigned short Data3; unsigned char Data4[8]; } GUID
+type	LPGUID		typedef GUID *LPGUID
+type	LPCGUID		typedef const GUID *LPCGUID
+type	IID		typedef GUID IID
+type	LPIID		typedef IID *LPIID
+type	CLSID		typedef GUID CLSID
+type	LPCLSID		typedef CLSID *LPCLSID
+type	FMTID		typedef GUID FMTID

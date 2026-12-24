@@ -1,0 +1,8 @@
+fn	WdsTransportServerRegisterCallback	dll=wdsmc x86=12	HRESULT __stdcall WdsTransportServerRegisterCallback(_In_ HANDLE hProvider, _In_ TRANSPORTPROVIDER_CALLBACK_ID CallbackId, _In_ PVOID pfnCallback)
+fn	WdsTransportServerCompleteRead	dll=wdsmc x86=16	HRESULT __stdcall WdsTransportServerCompleteRead(_In_ HANDLE hProvider, _In_ ULONG ulBytesRead, _In_ PVOID pvUserData, _In_ HRESULT hReadResult)
+fn	WdsTransportServerTrace	dll=wdsmc x86=c	HRESULT __stdcall WdsTransportServerTrace(_In_ HANDLE hProvider, _In_ WDS_MC_SEVERITY Severity, _In_ LPCWSTR pwszFormat, ...)
+fn	WdsTransportServerTraceV	dll=wdsmc x86=16	HRESULT __stdcall WdsTransportServerTraceV(_In_ HANDLE hProvider, _In_ WDS_MC_SEVERITY Severity, _In_ LPCWSTR pwszFormat, _In_ va_list Params)
+fn	WdsTransportServerAllocateBuffer	dll=wdsmc x86=8	PVOID __stdcall WdsTransportServerAllocateBuffer(_In_ HANDLE hProvider, _In_ ULONG ulBufferSize)
+fn	WdsTransportServerFreeBuffer	dll=wdsmc x86=8	HRESULT __stdcall WdsTransportServerFreeBuffer(_In_ HANDLE hProvider, _In_ PVOID pvBuffer)
+type	TRANSPORTPROVIDER_CALLBACK_ID,PTRANSPORTPROVIDER_CALLBACK_ID		typedef enum _TRANSPORTPROVIDER_CALLBACK_ID { WDS_TRANSPORTPROVIDER_CREATE_INSTANCE = 0, WDS_TRANSPORTPROVIDER_COMPARE_CONTENT, WDS_TRANSPORTPROVIDER_OPEN_CONTENT, WDS_TRANSPORTPROVIDER_USER_ACCESS_CHECK, WDS_TRANSPORTPROVIDER_GET_CONTENT_SIZE, WDS_TRANSPORTPROVIDER_READ_CONTENT, WDS_TRANSPORTPROVIDER_CLOSE_CONTENT, WDS_TRANSPORTPROVIDER_CLOSE_INSTANCE, WDS_TRANSPORTPROVIDER_SHUTDOWN, WDS_TRANSPORTPROVIDER_DUMP_STATE, WDS_TRANSPORTPROVIDER_REFRESH_SETTINGS, WDS_TRANSPORTPROVIDER_GET_CONTENT_METADATA, WDS_TRANSPORTPROVIDER_MAX_CALLBACKS, } TRANSPORTPROVIDER_CALLBACK_ID, *PTRANSPORTPROVIDER_CALLBACK_ID
+type	WDS_MC_SEVERITY		typedef ULONG WDS_MC_SEVERITY

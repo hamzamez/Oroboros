@@ -1,0 +1,644 @@
+// cfgmgr32.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/cfgmgr32.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/cfgmgr32 {
+    use windows/basetsd
+    use windows/cfg
+    use windows/devpropdef
+    use windows/guiddef
+    use windows/minwindef
+    use windows/winnt
+    use windows/winreg
+    pub set CM_NOTIFY_FILTER_TYPE = -2^31..2^31-1
+    pub set CONFIGRET = 0..2^32-1
+    pub set CONFLICT_DETAILS_A = record { CD_ulSize ∈ minwindef.ULONG, CD_ulMask ∈ minwindef.ULONG, CD_dnDevInst ∈ DEVINST, CD_rdResDes ∈ RES_DES, CD_ulFlags ∈ minwindef.ULONG, CD_szDescription ∈ Array(0..255) }
+    repr CONFLICT_DETAILS_A c(CD_ulSize, CD_ulMask, CD_dnDevInst, CD_rdResDes, CD_ulFlags, CD_szDescription[260])
+    pub set CONFLICT_LIST = basetsd.ULONG_PTR
+    pub set DEVINST = 0..2^32-1
+    pub set DEVNODE = 0..2^32-1
+    pub set HCMNOTIFICATION = host "HCMNOTIFICATION__*"
+    pub set HMACHINE = winnt.HANDLE
+    pub set HWPROFILEINFO_A = record { HWPI_ulHWProfile ∈ minwindef.ULONG, HWPI_szFriendlyName ∈ Array(0..255), HWPI_dwFlags ∈ minwindef.DWORD }
+    repr HWPROFILEINFO_A c(HWPI_ulHWProfile, HWPI_szFriendlyName[80], HWPI_dwFlags)
+    pub set LOG_CONF = basetsd.ULONG_PTR
+    pub set PRIORITY = 0..2^32-1
+    pub set RANGE_ELEMENT = basetsd.ULONG_PTR
+    pub set RANGE_LIST = basetsd.ULONG_PTR
+    pub set REGDISPOSITION = 0..2^32-1
+    pub set RESOURCEID = 0..2^32-1
+    pub set RES_DES = basetsd.ULONG_PTR
+    pub fn CM_Add_Empty_Log_Conf(dnDevInst ∈ DEVINST, Priority ∈ PRIORITY, ulFlags ∈ minwindef.ULONG) (plcLogConf ∈ LOG_CONF, r ∈ CONFIGRET) { host expr call CM_Add_Empty_Log_Conf(&plcLogConf, dnDevInst, Priority, ulFlags) stdcall lib "cfgmgr32" }
+    pub fn CM_Add_Empty_Log_Conf_Ex(dnDevInst ∈ DEVINST, Priority ∈ PRIORITY, ulFlags ∈ minwindef.ULONG, hMachine ∈ Option(HMACHINE)) (plcLogConf ∈ LOG_CONF, r ∈ CONFIGRET) { host expr call CM_Add_Empty_Log_Conf_Ex(&plcLogConf, dnDevInst, Priority, ulFlags, hMachine) stdcall lib "cfgmgr32" }
+    pub fn CM_Add_IDA(dnDevInst ∈ DEVINST, pszID ∈ String, ulFlags ∈ minwindef.ULONG) (r ∈ CONFIGRET) where nulfree(pszID) { host expr call CM_Add_IDA stdcall lib "cfgmgr32" }
+    pub fn CM_Add_ID_ExA(dnDevInst ∈ DEVINST, pszID ∈ String, ulFlags ∈ minwindef.ULONG, hMachine ∈ Option(HMACHINE)) (r ∈ CONFIGRET) where nulfree(pszID) { host expr call CM_Add_ID_ExA stdcall lib "cfgmgr32" }
+    pub fn CM_Add_Range(ullStartValue ∈ winnt.DWORDLONG, ullEndValue ∈ winnt.DWORDLONG, rlh ∈ RANGE_LIST, ulFlags ∈ minwindef.ULONG) (r ∈ CONFIGRET) { host expr call CM_Add_Range stdcall lib "cfgmgr32" }
+    pub fn CM_Add_Res_Des(lcLogConf ∈ LOG_CONF, ResourceID ∈ RESOURCEID, ResourceData ∈ Array(0..255), ulFlags ∈ minwindef.ULONG) (prdResDes ∈ RES_DES, r ∈ CONFIGRET) where len(ResourceData) <= 2^32-1 ensure ResourceData' == ResourceData { host expr call CM_Add_Res_Des(&prdResDes, lcLogConf, ResourceID, ResourceData, len(ResourceData), ulFlags) stdcall lib "cfgmgr32" }
+    pub fn CM_Add_Res_Des_Ex(lcLogConf ∈ LOG_CONF, ResourceID ∈ RESOURCEID, ResourceData ∈ Array(0..255), ulFlags ∈ minwindef.ULONG, hMachine ∈ Option(HMACHINE)) (prdResDes ∈ RES_DES, r ∈ CONFIGRET) where len(ResourceData) <= 2^32-1 ensure ResourceData' == ResourceData { host expr call CM_Add_Res_Des_Ex(&prdResDes, lcLogConf, ResourceID, ResourceData, len(ResourceData), ulFlags, hMachine) stdcall lib "cfgmgr32" }
+    pub fn CM_Create_DevNodeA(pDeviceID ∈ String, dnParent ∈ DEVINST, ulFlags ∈ minwindef.ULONG) (pdnDevInst ∈ DEVNODE, r ∈ CONFIGRET) where nulfree(pDeviceID) { host expr call CM_Create_DevNodeA(&pdnDevInst, pDeviceID, dnParent, ulFlags) stdcall lib "cfgmgr32" }
+    pub fn CM_Create_DevNode_ExA(pDeviceID ∈ String, dnParent ∈ DEVINST, ulFlags ∈ minwindef.ULONG, hMachine ∈ Option(HMACHINE)) (pdnDevInst ∈ DEVNODE, r ∈ CONFIGRET) where nulfree(pDeviceID) { host expr call CM_Create_DevNode_ExA(&pdnDevInst, pDeviceID, dnParent, ulFlags, hMachine) stdcall lib "cfgmgr32" }
+    pub fn CM_Create_Range_List(ulFlags ∈ minwindef.ULONG) (prlh ∈ RANGE_LIST, r ∈ CONFIGRET) { host expr call CM_Create_Range_List(&prlh, ulFlags) stdcall lib "cfgmgr32" }
+    pub fn CM_Delete_Class_Key(ClassGuid ∈ guiddef.GUID, ulFlags ∈ minwindef.ULONG) (r ∈ CONFIGRET) { host expr call CM_Delete_Class_Key(&ClassGuid, ulFlags) stdcall lib "cfgmgr32" }
+    pub fn CM_Delete_Class_Key_Ex(ClassGuid ∈ guiddef.GUID, ulFlags ∈ minwindef.ULONG, hMachine ∈ Option(HMACHINE)) (r ∈ CONFIGRET) { host expr call CM_Delete_Class_Key_Ex(&ClassGuid, ulFlags, hMachine) stdcall lib "cfgmgr32" }
+    pub fn CM_Delete_DevNode_Key(dnDevNode ∈ DEVNODE, ulHardwareProfile ∈ minwindef.ULONG, ulFlags ∈ minwindef.ULONG) (r ∈ CONFIGRET) { host expr call CM_Delete_DevNode_Key stdcall lib "cfgmgr32" }
+    pub fn CM_Delete_DevNode_Key_Ex(dnDevNode ∈ DEVNODE, ulHardwareProfile ∈ minwindef.ULONG, ulFlags ∈ minwindef.ULONG, hMachine ∈ Option(HMACHINE)) (r ∈ CONFIGRET) { host expr call CM_Delete_DevNode_Key_Ex stdcall lib "cfgmgr32" }
+    pub fn CM_Delete_Range(ullStartValue ∈ winnt.DWORDLONG, ullEndValue ∈ winnt.DWORDLONG, rlh ∈ RANGE_LIST, ulFlags ∈ minwindef.ULONG) (r ∈ CONFIGRET) { host expr call CM_Delete_Range stdcall lib "cfgmgr32" }
+    pub fn CM_Detect_Resource_Conflict(dnDevInst ∈ DEVINST, ResourceID ∈ RESOURCEID, ResourceData ∈ Array(0..255), ulFlags ∈ minwindef.ULONG) (pbConflictDetected ∈ minwindef.BOOL, r ∈ CONFIGRET) where len(ResourceData) <= 2^32-1 ensure ResourceData' == ResourceData { host expr call CM_Detect_Resource_Conflict(dnDevInst, ResourceID, ResourceData, len(ResourceData), &pbConflictDetected, ulFlags) stdcall lib "cfgmgr32" }
+    pub fn CM_Detect_Resource_Conflict_Ex(dnDevInst ∈ DEVINST, ResourceID ∈ RESOURCEID, ResourceData ∈ Array(0..255), ulFlags ∈ minwindef.ULONG, hMachine ∈ Option(HMACHINE)) (pbConflictDetected ∈ minwindef.BOOL, r ∈ CONFIGRET) where len(ResourceData) <= 2^32-1 ensure ResourceData' == ResourceData { host expr call CM_Detect_Resource_Conflict_Ex(dnDevInst, ResourceID, ResourceData, len(ResourceData), &pbConflictDetected, ulFlags, hMachine) stdcall lib "cfgmgr32" }
+    pub fn CM_Disable_DevNode(dnDevInst ∈ DEVINST, ulFlags ∈ minwindef.ULONG) (r ∈ CONFIGRET) { host expr call CM_Disable_DevNode stdcall lib "cfgmgr32" }
+    pub fn CM_Disable_DevNode_Ex(dnDevInst ∈ DEVINST, ulFlags ∈ minwindef.ULONG, hMachine ∈ Option(HMACHINE)) (r ∈ CONFIGRET) { host expr call CM_Disable_DevNode_Ex stdcall lib "cfgmgr32" }
+    pub fn CM_Disconnect_Machine(hMachine ∈ Option(HMACHINE)) (r ∈ CONFIGRET) { host expr call CM_Disconnect_Machine stdcall lib "cfgmgr32" }
+    pub fn CM_Dup_Range_List(rlhOld ∈ RANGE_LIST, rlhNew ∈ RANGE_LIST, ulFlags ∈ minwindef.ULONG) (r ∈ CONFIGRET) { host expr call CM_Dup_Range_List stdcall lib "cfgmgr32" }
+    pub fn CM_Enable_DevNode(dnDevInst ∈ DEVINST, ulFlags ∈ minwindef.ULONG) (r ∈ CONFIGRET) { host expr call CM_Enable_DevNode stdcall lib "cfgmgr32" }
+    pub fn CM_Enable_DevNode_Ex(dnDevInst ∈ DEVINST, ulFlags ∈ minwindef.ULONG, hMachine ∈ Option(HMACHINE)) (r ∈ CONFIGRET) { host expr call CM_Enable_DevNode_Ex stdcall lib "cfgmgr32" }
+    pub fn CM_Enumerate_Classes(ulClassIndex ∈ minwindef.ULONG, ulFlags ∈ minwindef.ULONG) (ClassGuid ∈ guiddef.GUID, r ∈ CONFIGRET) { host expr call CM_Enumerate_Classes(ulClassIndex, &ClassGuid, ulFlags) stdcall lib "cfgmgr32" }
+    pub fn CM_Enumerate_Classes_Ex(ulClassIndex ∈ minwindef.ULONG, ulFlags ∈ minwindef.ULONG, hMachine ∈ Option(HMACHINE)) (ClassGuid ∈ guiddef.GUID, r ∈ CONFIGRET) { host expr call CM_Enumerate_Classes_Ex(ulClassIndex, &ClassGuid, ulFlags, hMachine) stdcall lib "cfgmgr32" }
+    pub fn CM_Enumerate_EnumeratorsA(ulEnumIndex ∈ minwindef.ULONG, Buffer ∈ Array(0..255) inout, pulLength ∈ minwindef.ULONG inout, ulFlags ∈ minwindef.ULONG) (r ∈ CONFIGRET) where pulLength <= len(Buffer) { host expr call CM_Enumerate_EnumeratorsA(ulEnumIndex, Buffer, &pulLength, ulFlags) stdcall lib "cfgmgr32" }
+    pub fn CM_Enumerate_Enumerators_ExA(ulEnumIndex ∈ minwindef.ULONG, Buffer ∈ Array(0..255) inout, pulLength ∈ minwindef.ULONG inout, ulFlags ∈ minwindef.ULONG, hMachine ∈ Option(HMACHINE)) (r ∈ CONFIGRET) where pulLength <= len(Buffer) { host expr call CM_Enumerate_Enumerators_ExA(ulEnumIndex, Buffer, &pulLength, ulFlags, hMachine) stdcall lib "cfgmgr32" }
+    pub fn CM_Find_Range(ullStart ∈ winnt.DWORDLONG, ulLength ∈ minwindef.ULONG, ullAlignment ∈ winnt.DWORDLONG, ullEnd ∈ winnt.DWORDLONG, rlh ∈ RANGE_LIST, ulFlags ∈ minwindef.ULONG) (pullStart ∈ winnt.DWORDLONG, r ∈ CONFIGRET) { host expr call CM_Find_Range(&pullStart, ullStart, ulLength, ullAlignment, ullEnd, rlh, ulFlags) stdcall lib "cfgmgr32" }
+    pub fn CM_First_Range(rlh ∈ RANGE_LIST, ulFlags ∈ minwindef.ULONG) (pullStart ∈ winnt.DWORDLONG, pullEnd ∈ winnt.DWORDLONG, preElement ∈ RANGE_ELEMENT, r ∈ CONFIGRET) { host expr call CM_First_Range(rlh, &pullStart, &pullEnd, &preElement, ulFlags) stdcall lib "cfgmgr32" }
+    pub fn CM_Free_Log_Conf(lcLogConfToBeFreed ∈ LOG_CONF, ulFlags ∈ minwindef.ULONG) (r ∈ CONFIGRET) { host expr call CM_Free_Log_Conf stdcall lib "cfgmgr32" }
+    pub fn CM_Free_Log_Conf_Ex(lcLogConfToBeFreed ∈ LOG_CONF, ulFlags ∈ minwindef.ULONG, hMachine ∈ Option(HMACHINE)) (r ∈ CONFIGRET) { host expr call CM_Free_Log_Conf_Ex stdcall lib "cfgmgr32" }
+    pub fn CM_Free_Log_Conf_Handle(lcLogConf ∈ LOG_CONF) (r ∈ CONFIGRET) { host expr call CM_Free_Log_Conf_Handle stdcall lib "cfgmgr32" }
+    pub fn CM_Free_Range_List(rlh ∈ RANGE_LIST, ulFlags ∈ minwindef.ULONG) (r ∈ CONFIGRET) { host expr call CM_Free_Range_List stdcall lib "cfgmgr32" }
+    pub fn CM_Free_Res_Des(rdResDes ∈ RES_DES, ulFlags ∈ minwindef.ULONG) (prdResDes ∈ RES_DES, r ∈ CONFIGRET) { host expr call CM_Free_Res_Des(&prdResDes, rdResDes, ulFlags) stdcall lib "cfgmgr32" }
+    pub fn CM_Free_Res_Des_Ex(rdResDes ∈ RES_DES, ulFlags ∈ minwindef.ULONG, hMachine ∈ Option(HMACHINE)) (prdResDes ∈ RES_DES, r ∈ CONFIGRET) { host expr call CM_Free_Res_Des_Ex(&prdResDes, rdResDes, ulFlags, hMachine) stdcall lib "cfgmgr32" }
+    pub fn CM_Free_Res_Des_Handle(rdResDes ∈ RES_DES) (r ∈ CONFIGRET) { host expr call CM_Free_Res_Des_Handle stdcall lib "cfgmgr32" }
+    pub fn CM_Get_Child(dnDevInst ∈ DEVINST, ulFlags ∈ minwindef.ULONG) (pdnDevInst ∈ DEVNODE, r ∈ CONFIGRET) { host expr call CM_Get_Child(&pdnDevInst, dnDevInst, ulFlags) stdcall lib "cfgmgr32" }
+    pub fn CM_Get_Child_Ex(dnDevInst ∈ DEVINST, ulFlags ∈ minwindef.ULONG, hMachine ∈ Option(HMACHINE)) (pdnDevInst ∈ DEVNODE, r ∈ CONFIGRET) { host expr call CM_Get_Child_Ex(&pdnDevInst, dnDevInst, ulFlags, hMachine) stdcall lib "cfgmgr32" }
+    pub fn CM_Get_Class_NameA(ClassGuid ∈ guiddef.GUID, Buffer ∈ Array(0..255) inout, pulLength ∈ minwindef.ULONG inout, ulFlags ∈ minwindef.ULONG) (r ∈ CONFIGRET) where pulLength <= len(Buffer) { host expr call CM_Get_Class_NameA(&ClassGuid, Buffer, &pulLength, ulFlags) stdcall lib "cfgmgr32" }
+    pub fn CM_Get_Class_Name_ExA(ClassGuid ∈ guiddef.GUID, Buffer ∈ Array(0..255) inout, pulLength ∈ minwindef.ULONG inout, ulFlags ∈ minwindef.ULONG, hMachine ∈ Option(HMACHINE)) (r ∈ CONFIGRET) where pulLength <= len(Buffer) { host expr call CM_Get_Class_Name_ExA(&ClassGuid, Buffer, &pulLength, ulFlags, hMachine) stdcall lib "cfgmgr32" }
+    pub fn CM_Get_Class_Key_NameA(ClassGuid ∈ guiddef.GUID, pszKeyName ∈ Array(0..255) inout, pulLength ∈ minwindef.ULONG inout, ulFlags ∈ minwindef.ULONG) (r ∈ CONFIGRET) where pulLength <= len(pszKeyName) { host expr call CM_Get_Class_Key_NameA(&ClassGuid, pszKeyName, &pulLength, ulFlags) stdcall lib "cfgmgr32" }
+    pub fn CM_Get_Class_Key_Name_ExA(ClassGuid ∈ guiddef.GUID, pszKeyName ∈ Array(0..255) inout, pulLength ∈ minwindef.ULONG inout, ulFlags ∈ minwindef.ULONG, hMachine ∈ Option(HMACHINE)) (r ∈ CONFIGRET) where pulLength <= len(pszKeyName) { host expr call CM_Get_Class_Key_Name_ExA(&ClassGuid, pszKeyName, &pulLength, ulFlags, hMachine) stdcall lib "cfgmgr32" }
+    pub fn CM_Get_Depth(dnDevInst ∈ DEVINST, ulFlags ∈ minwindef.ULONG) (pulDepth ∈ minwindef.ULONG, r ∈ CONFIGRET) { host expr call CM_Get_Depth(&pulDepth, dnDevInst, ulFlags) stdcall lib "cfgmgr32" }
+    pub fn CM_Get_Depth_Ex(dnDevInst ∈ DEVINST, ulFlags ∈ minwindef.ULONG, hMachine ∈ Option(HMACHINE)) (pulDepth ∈ minwindef.ULONG, r ∈ CONFIGRET) { host expr call CM_Get_Depth_Ex(&pulDepth, dnDevInst, ulFlags, hMachine) stdcall lib "cfgmgr32" }
+    pub fn CM_Get_Device_IDA(dnDevInst ∈ DEVINST, Buffer ∈ Array(0..255) inout, ulFlags ∈ minwindef.ULONG) (r ∈ CONFIGRET) where len(Buffer) <= 2^32-1 { host expr call CM_Get_Device_IDA(dnDevInst, Buffer, len(Buffer), ulFlags) stdcall lib "cfgmgr32" }
+    pub fn CM_Get_Device_ID_ExA(dnDevInst ∈ DEVINST, Buffer ∈ Array(0..255) inout, ulFlags ∈ minwindef.ULONG, hMachine ∈ Option(HMACHINE)) (r ∈ CONFIGRET) where len(Buffer) <= 2^32-1 { host expr call CM_Get_Device_ID_ExA(dnDevInst, Buffer, len(Buffer), ulFlags, hMachine) stdcall lib "cfgmgr32" }
+    pub fn CM_Get_Device_ID_List_SizeA(pszFilter ∈ String, ulFlags ∈ minwindef.ULONG) (pulLen ∈ minwindef.ULONG, r ∈ CONFIGRET) where nulfree(pszFilter) { host expr call CM_Get_Device_ID_List_SizeA(&pulLen, pszFilter, ulFlags) stdcall lib "cfgmgr32" }
+    pub fn CM_Get_Device_ID_List_SizeA_null(ulFlags ∈ minwindef.ULONG) (pulLen ∈ minwindef.ULONG, r ∈ CONFIGRET) { host expr call CM_Get_Device_ID_List_SizeA(&pulLen, NULL, ulFlags) stdcall lib "cfgmgr32" }
+    pub fn CM_Get_Device_ID_List_Size_ExA(pszFilter ∈ String, ulFlags ∈ minwindef.ULONG, hMachine ∈ Option(HMACHINE)) (pulLen ∈ minwindef.ULONG, r ∈ CONFIGRET) where nulfree(pszFilter) { host expr call CM_Get_Device_ID_List_Size_ExA(&pulLen, pszFilter, ulFlags, hMachine) stdcall lib "cfgmgr32" }
+    pub fn CM_Get_Device_ID_List_Size_ExA_null(ulFlags ∈ minwindef.ULONG, hMachine ∈ Option(HMACHINE)) (pulLen ∈ minwindef.ULONG, r ∈ CONFIGRET) { host expr call CM_Get_Device_ID_List_Size_ExA(&pulLen, NULL, ulFlags, hMachine) stdcall lib "cfgmgr32" }
+    pub fn CM_Get_Device_ID_Size(dnDevInst ∈ DEVINST, ulFlags ∈ minwindef.ULONG) (pulLen ∈ minwindef.ULONG, r ∈ CONFIGRET) { host expr call CM_Get_Device_ID_Size(&pulLen, dnDevInst, ulFlags) stdcall lib "cfgmgr32" }
+    pub fn CM_Get_Device_ID_Size_Ex(dnDevInst ∈ DEVINST, ulFlags ∈ minwindef.ULONG, hMachine ∈ Option(HMACHINE)) (pulLen ∈ minwindef.ULONG, r ∈ CONFIGRET) { host expr call CM_Get_Device_ID_Size_Ex(&pulLen, dnDevInst, ulFlags, hMachine) stdcall lib "cfgmgr32" }
+    pub fn CM_Get_DevNode_PropertyW(dnDevInst ∈ DEVINST, PropertyKey ∈ devpropdef.DEVPROPKEY, PropertyBuffer ∈ Array(0..255) inout, PropertyBufferSize ∈ minwindef.ULONG inout, ulFlags ∈ minwindef.ULONG) (PropertyType ∈ devpropdef.DEVPROPTYPE, r ∈ CONFIGRET) where PropertyBufferSize <= len(PropertyBuffer) { host expr call CM_Get_DevNode_PropertyW(dnDevInst, &PropertyKey, &PropertyType, PropertyBuffer, &PropertyBufferSize, ulFlags) stdcall lib "cfgmgr32" }
+    pub fn CM_Get_DevNode_Property_ExW(dnDevInst ∈ DEVINST, PropertyKey ∈ devpropdef.DEVPROPKEY, PropertyBuffer ∈ Array(0..255) inout, PropertyBufferSize ∈ minwindef.ULONG inout, ulFlags ∈ minwindef.ULONG, hMachine ∈ Option(HMACHINE)) (PropertyType ∈ devpropdef.DEVPROPTYPE, r ∈ CONFIGRET) where PropertyBufferSize <= len(PropertyBuffer) { host expr call CM_Get_DevNode_Property_ExW(dnDevInst, &PropertyKey, &PropertyType, PropertyBuffer, &PropertyBufferSize, ulFlags, hMachine) stdcall lib "cfgmgr32" }
+    pub fn CM_Get_DevNode_Property_Keys(dnDevInst ∈ DEVINST, PropertyKeyArray ∈ Option(ptr), PropertyKeyCount ∈ minwindef.ULONG inout, ulFlags ∈ minwindef.ULONG) (r ∈ CONFIGRET) { host expr call CM_Get_DevNode_Property_Keys(dnDevInst, PropertyKeyArray, &PropertyKeyCount, ulFlags) stdcall lib "cfgmgr32" }
+    pub fn CM_Get_DevNode_Property_Keys_Ex(dnDevInst ∈ DEVINST, PropertyKeyArray ∈ Option(ptr), PropertyKeyCount ∈ minwindef.ULONG inout, ulFlags ∈ minwindef.ULONG, hMachine ∈ Option(HMACHINE)) (r ∈ CONFIGRET) { host expr call CM_Get_DevNode_Property_Keys_Ex(dnDevInst, PropertyKeyArray, &PropertyKeyCount, ulFlags, hMachine) stdcall lib "cfgmgr32" }
+    pub fn CM_Get_DevNode_Registry_PropertyA(dnDevInst ∈ DEVINST, ulProperty ∈ minwindef.ULONG, Buffer ∈ Array(0..255) inout, pulLength ∈ minwindef.ULONG inout, ulFlags ∈ minwindef.ULONG) (pulRegDataType ∈ minwindef.ULONG, r ∈ CONFIGRET) where pulLength <= len(Buffer) { host expr call CM_Get_DevNode_Registry_PropertyA(dnDevInst, ulProperty, &pulRegDataType, Buffer, &pulLength, ulFlags) stdcall lib "cfgmgr32" }
+    pub fn CM_Get_DevNode_Registry_Property_ExA(dnDevInst ∈ DEVINST, ulProperty ∈ minwindef.ULONG, Buffer ∈ Array(0..255) inout, pulLength ∈ minwindef.ULONG inout, ulFlags ∈ minwindef.ULONG, hMachine ∈ Option(HMACHINE)) (pulRegDataType ∈ minwindef.ULONG, r ∈ CONFIGRET) where pulLength <= len(Buffer) { host expr call CM_Get_DevNode_Registry_Property_ExA(dnDevInst, ulProperty, &pulRegDataType, Buffer, &pulLength, ulFlags, hMachine) stdcall lib "cfgmgr32" }
+    pub fn CM_Get_DevNode_Custom_PropertyA(dnDevInst ∈ DEVINST, pszCustomPropertyName ∈ String, Buffer ∈ Array(0..255) inout, pulLength ∈ minwindef.ULONG inout, ulFlags ∈ minwindef.ULONG) (pulRegDataType ∈ minwindef.ULONG, r ∈ CONFIGRET) where nulfree(pszCustomPropertyName) && pulLength <= len(Buffer) { host expr call CM_Get_DevNode_Custom_PropertyA(dnDevInst, pszCustomPropertyName, &pulRegDataType, Buffer, &pulLength, ulFlags) stdcall lib "cfgmgr32" }
+    pub fn CM_Get_DevNode_Custom_Property_ExA(dnDevInst ∈ DEVINST, pszCustomPropertyName ∈ String, Buffer ∈ Array(0..255) inout, pulLength ∈ minwindef.ULONG inout, ulFlags ∈ minwindef.ULONG, hMachine ∈ Option(HMACHINE)) (pulRegDataType ∈ minwindef.ULONG, r ∈ CONFIGRET) where nulfree(pszCustomPropertyName) && pulLength <= len(Buffer) { host expr call CM_Get_DevNode_Custom_Property_ExA(dnDevInst, pszCustomPropertyName, &pulRegDataType, Buffer, &pulLength, ulFlags, hMachine) stdcall lib "cfgmgr32" }
+    pub fn CM_Get_DevNode_Status(dnDevInst ∈ DEVINST, ulFlags ∈ minwindef.ULONG) (pulStatus ∈ minwindef.ULONG, pulProblemNumber ∈ minwindef.ULONG, r ∈ CONFIGRET) { host expr call CM_Get_DevNode_Status(&pulStatus, &pulProblemNumber, dnDevInst, ulFlags) stdcall lib "cfgmgr32" }
+    pub fn CM_Get_DevNode_Status_Ex(dnDevInst ∈ DEVINST, ulFlags ∈ minwindef.ULONG, hMachine ∈ Option(HMACHINE)) (pulStatus ∈ minwindef.ULONG, pulProblemNumber ∈ minwindef.ULONG, r ∈ CONFIGRET) { host expr call CM_Get_DevNode_Status_Ex(&pulStatus, &pulProblemNumber, dnDevInst, ulFlags, hMachine) stdcall lib "cfgmgr32" }
+    pub fn CM_Get_First_Log_Conf(dnDevInst ∈ DEVINST, ulFlags ∈ minwindef.ULONG) (plcLogConf ∈ LOG_CONF, r ∈ CONFIGRET) { host expr call CM_Get_First_Log_Conf(&plcLogConf, dnDevInst, ulFlags) stdcall lib "cfgmgr32" }
+    pub fn CM_Get_First_Log_Conf_Ex(dnDevInst ∈ DEVINST, ulFlags ∈ minwindef.ULONG, hMachine ∈ Option(HMACHINE)) (plcLogConf ∈ LOG_CONF, r ∈ CONFIGRET) { host expr call CM_Get_First_Log_Conf_Ex(&plcLogConf, dnDevInst, ulFlags, hMachine) stdcall lib "cfgmgr32" }
+    pub fn CM_Get_Global_State(ulFlags ∈ minwindef.ULONG) (pulState ∈ minwindef.ULONG, r ∈ CONFIGRET) { host expr call CM_Get_Global_State(&pulState, ulFlags) stdcall lib "cfgmgr32" }
+    pub fn CM_Get_Global_State_Ex(ulFlags ∈ minwindef.ULONG, hMachine ∈ Option(HMACHINE)) (pulState ∈ minwindef.ULONG, r ∈ CONFIGRET) { host expr call CM_Get_Global_State_Ex(&pulState, ulFlags, hMachine) stdcall lib "cfgmgr32" }
+    pub fn CM_Get_Hardware_Profile_InfoA(ulIndex ∈ minwindef.ULONG, ulFlags ∈ minwindef.ULONG) (pHWProfileInfo ∈ HWPROFILEINFO_A, r ∈ CONFIGRET) { host expr call CM_Get_Hardware_Profile_InfoA(ulIndex, &pHWProfileInfo, ulFlags) stdcall lib "cfgmgr32" }
+    pub fn CM_Get_Hardware_Profile_Info_ExA(ulIndex ∈ minwindef.ULONG, ulFlags ∈ minwindef.ULONG, hMachine ∈ Option(HMACHINE)) (pHWProfileInfo ∈ HWPROFILEINFO_A, r ∈ CONFIGRET) { host expr call CM_Get_Hardware_Profile_Info_ExA(ulIndex, &pHWProfileInfo, ulFlags, hMachine) stdcall lib "cfgmgr32" }
+    pub fn CM_Get_HW_Prof_FlagsA(pDeviceID ∈ String, ulHardwareProfile ∈ minwindef.ULONG, ulFlags ∈ minwindef.ULONG) (pulValue ∈ minwindef.ULONG, r ∈ CONFIGRET) where nulfree(pDeviceID) { host expr call CM_Get_HW_Prof_FlagsA(pDeviceID, ulHardwareProfile, &pulValue, ulFlags) stdcall lib "cfgmgr32" }
+    pub fn CM_Get_HW_Prof_Flags_ExA(pDeviceID ∈ String, ulHardwareProfile ∈ minwindef.ULONG, ulFlags ∈ minwindef.ULONG, hMachine ∈ Option(HMACHINE)) (pulValue ∈ minwindef.ULONG, r ∈ CONFIGRET) where nulfree(pDeviceID) { host expr call CM_Get_HW_Prof_Flags_ExA(pDeviceID, ulHardwareProfile, &pulValue, ulFlags, hMachine) stdcall lib "cfgmgr32" }
+    pub fn CM_Get_Device_Interface_AliasA(pszDeviceInterface ∈ String, AliasInterfaceGuid ∈ guiddef.GUID, pszAliasDeviceInterface ∈ Array(0..255) inout, pulLength ∈ minwindef.ULONG inout, ulFlags ∈ minwindef.ULONG) (r ∈ CONFIGRET) where nulfree(pszDeviceInterface) && pulLength <= len(pszAliasDeviceInterface) { host expr call CM_Get_Device_Interface_AliasA(pszDeviceInterface, &AliasInterfaceGuid, pszAliasDeviceInterface, &pulLength, ulFlags) stdcall lib "cfgmgr32" }
+    pub fn CM_Get_Device_Interface_Alias_ExA(pszDeviceInterface ∈ String, AliasInterfaceGuid ∈ guiddef.GUID, pszAliasDeviceInterface ∈ Array(0..255) inout, pulLength ∈ minwindef.ULONG inout, ulFlags ∈ minwindef.ULONG, hMachine ∈ Option(HMACHINE)) (r ∈ CONFIGRET) where nulfree(pszDeviceInterface) && pulLength <= len(pszAliasDeviceInterface) { host expr call CM_Get_Device_Interface_Alias_ExA(pszDeviceInterface, &AliasInterfaceGuid, pszAliasDeviceInterface, &pulLength, ulFlags, hMachine) stdcall lib "cfgmgr32" }
+    pub fn CM_Get_Device_Interface_List_SizeA(InterfaceClassGuid ∈ guiddef.GUID, pDeviceID ∈ String, ulFlags ∈ minwindef.ULONG) (pulLen ∈ minwindef.ULONG, r ∈ CONFIGRET) where nulfree(pDeviceID) { host expr call CM_Get_Device_Interface_List_SizeA(&pulLen, &InterfaceClassGuid, pDeviceID, ulFlags) stdcall lib "cfgmgr32" }
+    pub fn CM_Get_Device_Interface_List_SizeA_null(InterfaceClassGuid ∈ guiddef.GUID, ulFlags ∈ minwindef.ULONG) (pulLen ∈ minwindef.ULONG, r ∈ CONFIGRET) { host expr call CM_Get_Device_Interface_List_SizeA(&pulLen, &InterfaceClassGuid, NULL, ulFlags) stdcall lib "cfgmgr32" }
+    pub fn CM_Get_Device_Interface_List_Size_ExA(InterfaceClassGuid ∈ guiddef.GUID, pDeviceID ∈ String, ulFlags ∈ minwindef.ULONG, hMachine ∈ Option(HMACHINE)) (pulLen ∈ minwindef.ULONG, r ∈ CONFIGRET) where nulfree(pDeviceID) { host expr call CM_Get_Device_Interface_List_Size_ExA(&pulLen, &InterfaceClassGuid, pDeviceID, ulFlags, hMachine) stdcall lib "cfgmgr32" }
+    pub fn CM_Get_Device_Interface_List_Size_ExA_null(InterfaceClassGuid ∈ guiddef.GUID, ulFlags ∈ minwindef.ULONG, hMachine ∈ Option(HMACHINE)) (pulLen ∈ minwindef.ULONG, r ∈ CONFIGRET) { host expr call CM_Get_Device_Interface_List_Size_ExA(&pulLen, &InterfaceClassGuid, NULL, ulFlags, hMachine) stdcall lib "cfgmgr32" }
+    pub fn CM_Get_Log_Conf_Priority(lcLogConf ∈ LOG_CONF, ulFlags ∈ minwindef.ULONG) (pPriority ∈ PRIORITY, r ∈ CONFIGRET) { host expr call CM_Get_Log_Conf_Priority(lcLogConf, &pPriority, ulFlags) stdcall lib "cfgmgr32" }
+    pub fn CM_Get_Log_Conf_Priority_Ex(lcLogConf ∈ LOG_CONF, ulFlags ∈ minwindef.ULONG, hMachine ∈ Option(HMACHINE)) (pPriority ∈ PRIORITY, r ∈ CONFIGRET) { host expr call CM_Get_Log_Conf_Priority_Ex(lcLogConf, &pPriority, ulFlags, hMachine) stdcall lib "cfgmgr32" }
+    pub fn CM_Get_Next_Log_Conf(lcLogConf ∈ LOG_CONF, ulFlags ∈ minwindef.ULONG) (plcLogConf ∈ LOG_CONF, r ∈ CONFIGRET) { host expr call CM_Get_Next_Log_Conf(&plcLogConf, lcLogConf, ulFlags) stdcall lib "cfgmgr32" }
+    pub fn CM_Get_Next_Log_Conf_Ex(lcLogConf ∈ LOG_CONF, ulFlags ∈ minwindef.ULONG, hMachine ∈ Option(HMACHINE)) (plcLogConf ∈ LOG_CONF, r ∈ CONFIGRET) { host expr call CM_Get_Next_Log_Conf_Ex(&plcLogConf, lcLogConf, ulFlags, hMachine) stdcall lib "cfgmgr32" }
+    pub fn CM_Get_Parent(dnDevInst ∈ DEVINST, ulFlags ∈ minwindef.ULONG) (pdnDevInst ∈ DEVNODE, r ∈ CONFIGRET) { host expr call CM_Get_Parent(&pdnDevInst, dnDevInst, ulFlags) stdcall lib "cfgmgr32" }
+    pub fn CM_Get_Parent_Ex(dnDevInst ∈ DEVINST, ulFlags ∈ minwindef.ULONG, hMachine ∈ Option(HMACHINE)) (pdnDevInst ∈ DEVNODE, r ∈ CONFIGRET) { host expr call CM_Get_Parent_Ex(&pdnDevInst, dnDevInst, ulFlags, hMachine) stdcall lib "cfgmgr32" }
+    pub fn CM_Get_Res_Des_Data(rdResDes ∈ RES_DES, Buffer ∈ Array(0..255) inout, ulFlags ∈ minwindef.ULONG) (r ∈ CONFIGRET) where len(Buffer) <= 2^32-1 { host expr call CM_Get_Res_Des_Data(rdResDes, Buffer, len(Buffer), ulFlags) stdcall lib "cfgmgr32" }
+    pub fn CM_Get_Res_Des_Data_Ex(rdResDes ∈ RES_DES, Buffer ∈ Array(0..255) inout, ulFlags ∈ minwindef.ULONG, hMachine ∈ Option(HMACHINE)) (r ∈ CONFIGRET) where len(Buffer) <= 2^32-1 { host expr call CM_Get_Res_Des_Data_Ex(rdResDes, Buffer, len(Buffer), ulFlags, hMachine) stdcall lib "cfgmgr32" }
+    pub fn CM_Get_Res_Des_Data_Size(rdResDes ∈ RES_DES, ulFlags ∈ minwindef.ULONG) (pulSize ∈ minwindef.ULONG, r ∈ CONFIGRET) { host expr call CM_Get_Res_Des_Data_Size(&pulSize, rdResDes, ulFlags) stdcall lib "cfgmgr32" }
+    pub fn CM_Get_Res_Des_Data_Size_Ex(rdResDes ∈ RES_DES, ulFlags ∈ minwindef.ULONG, hMachine ∈ Option(HMACHINE)) (pulSize ∈ minwindef.ULONG, r ∈ CONFIGRET) { host expr call CM_Get_Res_Des_Data_Size_Ex(&pulSize, rdResDes, ulFlags, hMachine) stdcall lib "cfgmgr32" }
+    pub fn CM_Get_Sibling(dnDevInst ∈ DEVINST, ulFlags ∈ minwindef.ULONG) (pdnDevInst ∈ DEVNODE, r ∈ CONFIGRET) { host expr call CM_Get_Sibling(&pdnDevInst, dnDevInst, ulFlags) stdcall lib "cfgmgr32" }
+    pub fn CM_Get_Sibling_Ex(dnDevInst ∈ DEVINST, ulFlags ∈ minwindef.ULONG, hMachine ∈ Option(HMACHINE)) (pdnDevInst ∈ DEVNODE, r ∈ CONFIGRET) { host expr call CM_Get_Sibling_Ex(&pdnDevInst, dnDevInst, ulFlags, hMachine) stdcall lib "cfgmgr32" }
+    pub fn CM_Get_Version() (r ∈ minwindef.WORD) { host expr call CM_Get_Version stdcall lib "cfgmgr32" }
+    pub fn CM_Get_Version_Ex(hMachine ∈ Option(HMACHINE)) (r ∈ minwindef.WORD) { host expr call CM_Get_Version_Ex stdcall lib "cfgmgr32" }
+    pub fn CM_Is_Version_Available(wVersion ∈ minwindef.WORD) (r ∈ minwindef.BOOL) { host expr call CM_Is_Version_Available stdcall lib "cfgmgr32" }
+    pub fn CM_Is_Version_Available_Ex(wVersion ∈ minwindef.WORD, hMachine ∈ Option(HMACHINE)) (r ∈ minwindef.BOOL) { host expr call CM_Is_Version_Available_Ex stdcall lib "cfgmgr32" }
+    pub fn CM_Intersect_Range_List(rlhOld1 ∈ RANGE_LIST, rlhOld2 ∈ RANGE_LIST, rlhNew ∈ RANGE_LIST, ulFlags ∈ minwindef.ULONG) (r ∈ CONFIGRET) { host expr call CM_Intersect_Range_List stdcall lib "cfgmgr32" }
+    pub fn CM_Invert_Range_List(rlhOld ∈ RANGE_LIST, rlhNew ∈ RANGE_LIST, ullMaxValue ∈ winnt.DWORDLONG, ulFlags ∈ minwindef.ULONG) (r ∈ CONFIGRET) { host expr call CM_Invert_Range_List stdcall lib "cfgmgr32" }
+    pub fn CM_Locate_DevNodeA(pDeviceID ∈ String, ulFlags ∈ minwindef.ULONG) (pdnDevInst ∈ DEVNODE, r ∈ CONFIGRET) where nulfree(pDeviceID) { host expr call CM_Locate_DevNodeA(&pdnDevInst, pDeviceID, ulFlags) stdcall lib "cfgmgr32" }
+    pub fn CM_Locate_DevNodeA_null(ulFlags ∈ minwindef.ULONG) (pdnDevInst ∈ DEVNODE, r ∈ CONFIGRET) { host expr call CM_Locate_DevNodeA(&pdnDevInst, NULL, ulFlags) stdcall lib "cfgmgr32" }
+    pub fn CM_Locate_DevNode_ExA(pDeviceID ∈ String, ulFlags ∈ minwindef.ULONG, hMachine ∈ Option(HMACHINE)) (pdnDevInst ∈ DEVNODE, r ∈ CONFIGRET) where nulfree(pDeviceID) { host expr call CM_Locate_DevNode_ExA(&pdnDevInst, pDeviceID, ulFlags, hMachine) stdcall lib "cfgmgr32" }
+    pub fn CM_Locate_DevNode_ExA_null(ulFlags ∈ minwindef.ULONG, hMachine ∈ Option(HMACHINE)) (pdnDevInst ∈ DEVNODE, r ∈ CONFIGRET) { host expr call CM_Locate_DevNode_ExA(&pdnDevInst, NULL, ulFlags, hMachine) stdcall lib "cfgmgr32" }
+    pub fn CM_Merge_Range_List(rlhOld1 ∈ RANGE_LIST, rlhOld2 ∈ RANGE_LIST, rlhNew ∈ RANGE_LIST, ulFlags ∈ minwindef.ULONG) (r ∈ CONFIGRET) { host expr call CM_Merge_Range_List stdcall lib "cfgmgr32" }
+    pub fn CM_Modify_Res_Des(rdResDes ∈ RES_DES, ResourceID ∈ RESOURCEID, ResourceData ∈ Array(0..255), ulFlags ∈ minwindef.ULONG) (prdResDes ∈ RES_DES, r ∈ CONFIGRET) where len(ResourceData) <= 2^32-1 ensure ResourceData' == ResourceData { host expr call CM_Modify_Res_Des(&prdResDes, rdResDes, ResourceID, ResourceData, len(ResourceData), ulFlags) stdcall lib "cfgmgr32" }
+    pub fn CM_Modify_Res_Des_Ex(rdResDes ∈ RES_DES, ResourceID ∈ RESOURCEID, ResourceData ∈ Array(0..255), ulFlags ∈ minwindef.ULONG, hMachine ∈ Option(HMACHINE)) (prdResDes ∈ RES_DES, r ∈ CONFIGRET) where len(ResourceData) <= 2^32-1 ensure ResourceData' == ResourceData { host expr call CM_Modify_Res_Des_Ex(&prdResDes, rdResDes, ResourceID, ResourceData, len(ResourceData), ulFlags, hMachine) stdcall lib "cfgmgr32" }
+    pub fn CM_Move_DevNode(dnFromDevInst ∈ DEVINST, dnToDevInst ∈ DEVINST, ulFlags ∈ minwindef.ULONG) (r ∈ CONFIGRET) { host expr call CM_Move_DevNode stdcall lib "cfgmgr32" }
+    pub fn CM_Move_DevNode_Ex(dnFromDevInst ∈ DEVINST, dnToDevInst ∈ DEVINST, ulFlags ∈ minwindef.ULONG, hMachine ∈ Option(HMACHINE)) (r ∈ CONFIGRET) { host expr call CM_Move_DevNode_Ex stdcall lib "cfgmgr32" }
+    pub fn CM_Next_Range(preElement ∈ RANGE_ELEMENT inout, ulFlags ∈ minwindef.ULONG) (pullStart ∈ winnt.DWORDLONG, pullEnd ∈ winnt.DWORDLONG, r ∈ CONFIGRET) { host expr call CM_Next_Range(&preElement, &pullStart, &pullEnd, ulFlags) stdcall lib "cfgmgr32" }
+    pub fn CM_Get_Next_Res_Des(rdResDes ∈ RES_DES, ForResource ∈ RESOURCEID, ulFlags ∈ minwindef.ULONG) (prdResDes ∈ RES_DES, pResourceID ∈ RESOURCEID, r ∈ CONFIGRET) { host expr call CM_Get_Next_Res_Des(&prdResDes, rdResDes, ForResource, &pResourceID, ulFlags) stdcall lib "cfgmgr32" }
+    pub fn CM_Get_Next_Res_Des_Ex(rdResDes ∈ RES_DES, ForResource ∈ RESOURCEID, ulFlags ∈ minwindef.ULONG, hMachine ∈ Option(HMACHINE)) (prdResDes ∈ RES_DES, pResourceID ∈ RESOURCEID, r ∈ CONFIGRET) { host expr call CM_Get_Next_Res_Des_Ex(&prdResDes, rdResDes, ForResource, &pResourceID, ulFlags, hMachine) stdcall lib "cfgmgr32" }
+    pub fn CM_Delete_Device_Interface_KeyA(pszDeviceInterface ∈ String, ulFlags ∈ minwindef.ULONG) (r ∈ CONFIGRET) where nulfree(pszDeviceInterface) { host expr call CM_Delete_Device_Interface_KeyA stdcall lib "cfgmgr32" }
+    pub fn CM_Delete_Device_Interface_Key_ExA(pszDeviceInterface ∈ String, ulFlags ∈ minwindef.ULONG, hMachine ∈ Option(HMACHINE)) (r ∈ CONFIGRET) where nulfree(pszDeviceInterface) { host expr call CM_Delete_Device_Interface_Key_ExA stdcall lib "cfgmgr32" }
+    pub fn CM_Query_Arbitrator_Free_Data(pData ∈ Array(0..255) inout, dnDevInst ∈ DEVINST, ResourceID ∈ RESOURCEID, ulFlags ∈ minwindef.ULONG) (r ∈ CONFIGRET) where len(pData) <= 2^32-1 { host expr call CM_Query_Arbitrator_Free_Data(pData, len(pData), dnDevInst, ResourceID, ulFlags) stdcall lib "cfgmgr32" }
+    pub fn CM_Query_Arbitrator_Free_Data_Ex(pData ∈ Array(0..255) inout, dnDevInst ∈ DEVINST, ResourceID ∈ RESOURCEID, ulFlags ∈ minwindef.ULONG, hMachine ∈ Option(HMACHINE)) (r ∈ CONFIGRET) where len(pData) <= 2^32-1 { host expr call CM_Query_Arbitrator_Free_Data_Ex(pData, len(pData), dnDevInst, ResourceID, ulFlags, hMachine) stdcall lib "cfgmgr32" }
+    pub fn CM_Query_Arbitrator_Free_Size(dnDevInst ∈ DEVINST, ResourceID ∈ RESOURCEID, ulFlags ∈ minwindef.ULONG) (pulSize ∈ minwindef.ULONG, r ∈ CONFIGRET) { host expr call CM_Query_Arbitrator_Free_Size(&pulSize, dnDevInst, ResourceID, ulFlags) stdcall lib "cfgmgr32" }
+    pub fn CM_Query_Arbitrator_Free_Size_Ex(dnDevInst ∈ DEVINST, ResourceID ∈ RESOURCEID, ulFlags ∈ minwindef.ULONG, hMachine ∈ Option(HMACHINE)) (pulSize ∈ minwindef.ULONG, r ∈ CONFIGRET) { host expr call CM_Query_Arbitrator_Free_Size_Ex(&pulSize, dnDevInst, ResourceID, ulFlags, hMachine) stdcall lib "cfgmgr32" }
+    pub fn CM_Query_Remove_SubTree(dnAncestor ∈ DEVINST, ulFlags ∈ minwindef.ULONG) (r ∈ CONFIGRET) { host expr call CM_Query_Remove_SubTree stdcall lib "cfgmgr32" }
+    pub fn CM_Query_Remove_SubTree_Ex(dnAncestor ∈ DEVINST, ulFlags ∈ minwindef.ULONG, hMachine ∈ Option(HMACHINE)) (r ∈ CONFIGRET) { host expr call CM_Query_Remove_SubTree_Ex stdcall lib "cfgmgr32" }
+    pub fn CM_Query_And_Remove_SubTreeA(dnAncestor ∈ DEVINST, pszVetoName ∈ Array(0..255) inout, ulFlags ∈ minwindef.ULONG) (pVetoType ∈ cfg.PNP_VETO_TYPE, r ∈ CONFIGRET) where len(pszVetoName) <= 2^32-1 { host expr call CM_Query_And_Remove_SubTreeA(dnAncestor, &pVetoType, pszVetoName, len(pszVetoName), ulFlags) stdcall lib "cfgmgr32" }
+    pub fn CM_Query_And_Remove_SubTree_ExA(dnAncestor ∈ DEVINST, pszVetoName ∈ Array(0..255) inout, ulFlags ∈ minwindef.ULONG, hMachine ∈ Option(HMACHINE)) (pVetoType ∈ cfg.PNP_VETO_TYPE, r ∈ CONFIGRET) where len(pszVetoName) <= 2^32-1 { host expr call CM_Query_And_Remove_SubTree_ExA(dnAncestor, &pVetoType, pszVetoName, len(pszVetoName), ulFlags, hMachine) stdcall lib "cfgmgr32" }
+    pub fn CM_Request_Device_EjectA(dnDevInst ∈ DEVINST, pszVetoName ∈ Array(0..255) inout, ulFlags ∈ minwindef.ULONG) (pVetoType ∈ cfg.PNP_VETO_TYPE, r ∈ CONFIGRET) where len(pszVetoName) <= 2^32-1 { host expr call CM_Request_Device_EjectA(dnDevInst, &pVetoType, pszVetoName, len(pszVetoName), ulFlags) stdcall lib "cfgmgr32" }
+    pub fn CM_Request_Device_Eject_ExA(dnDevInst ∈ DEVINST, pszVetoName ∈ Array(0..255) inout, ulFlags ∈ minwindef.ULONG, hMachine ∈ Option(HMACHINE)) (pVetoType ∈ cfg.PNP_VETO_TYPE, r ∈ CONFIGRET) where len(pszVetoName) <= 2^32-1 { host expr call CM_Request_Device_Eject_ExA(dnDevInst, &pVetoType, pszVetoName, len(pszVetoName), ulFlags, hMachine) stdcall lib "cfgmgr32" }
+    pub fn CM_Reenumerate_DevNode(dnDevInst ∈ DEVINST, ulFlags ∈ minwindef.ULONG) (r ∈ CONFIGRET) { host expr call CM_Reenumerate_DevNode stdcall lib "cfgmgr32" }
+    pub fn CM_Reenumerate_DevNode_Ex(dnDevInst ∈ DEVINST, ulFlags ∈ minwindef.ULONG, hMachine ∈ Option(HMACHINE)) (r ∈ CONFIGRET) { host expr call CM_Reenumerate_DevNode_Ex stdcall lib "cfgmgr32" }
+    pub fn CM_Register_Device_InterfaceA(dnDevInst ∈ DEVINST, InterfaceClassGuid ∈ guiddef.GUID, pszReference ∈ String, pszDeviceInterface ∈ Array(0..255) inout, pulLength ∈ minwindef.ULONG inout, ulFlags ∈ minwindef.ULONG) (r ∈ CONFIGRET) where nulfree(pszReference) && pulLength <= len(pszDeviceInterface) { host expr call CM_Register_Device_InterfaceA(dnDevInst, &InterfaceClassGuid, pszReference, pszDeviceInterface, &pulLength, ulFlags) stdcall lib "cfgmgr32" }
+    pub fn CM_Register_Device_InterfaceA_null(dnDevInst ∈ DEVINST, InterfaceClassGuid ∈ guiddef.GUID, pszDeviceInterface ∈ Array(0..255) inout, pulLength ∈ minwindef.ULONG inout, ulFlags ∈ minwindef.ULONG) (r ∈ CONFIGRET) where pulLength <= len(pszDeviceInterface) { host expr call CM_Register_Device_InterfaceA(dnDevInst, &InterfaceClassGuid, NULL, pszDeviceInterface, &pulLength, ulFlags) stdcall lib "cfgmgr32" }
+    pub fn CM_Register_Device_Interface_ExA(dnDevInst ∈ DEVINST, InterfaceClassGuid ∈ guiddef.GUID, pszReference ∈ String, pszDeviceInterface ∈ Array(0..255) inout, pulLength ∈ minwindef.ULONG inout, ulFlags ∈ minwindef.ULONG, hMachine ∈ Option(HMACHINE)) (r ∈ CONFIGRET) where nulfree(pszReference) && pulLength <= len(pszDeviceInterface) { host expr call CM_Register_Device_Interface_ExA(dnDevInst, &InterfaceClassGuid, pszReference, pszDeviceInterface, &pulLength, ulFlags, hMachine) stdcall lib "cfgmgr32" }
+    pub fn CM_Register_Device_Interface_ExA_null(dnDevInst ∈ DEVINST, InterfaceClassGuid ∈ guiddef.GUID, pszDeviceInterface ∈ Array(0..255) inout, pulLength ∈ minwindef.ULONG inout, ulFlags ∈ minwindef.ULONG, hMachine ∈ Option(HMACHINE)) (r ∈ CONFIGRET) where pulLength <= len(pszDeviceInterface) { host expr call CM_Register_Device_Interface_ExA(dnDevInst, &InterfaceClassGuid, NULL, pszDeviceInterface, &pulLength, ulFlags, hMachine) stdcall lib "cfgmgr32" }
+    pub fn CM_Set_DevNode_Problem_Ex(dnDevInst ∈ DEVINST, ulProblem ∈ minwindef.ULONG, ulFlags ∈ minwindef.ULONG, hMachine ∈ Option(HMACHINE)) (r ∈ CONFIGRET) { host expr call CM_Set_DevNode_Problem_Ex stdcall lib "cfgmgr32" }
+    pub fn CM_Set_DevNode_Problem(dnDevInst ∈ DEVINST, ulProblem ∈ minwindef.ULONG, ulFlags ∈ minwindef.ULONG) (r ∈ CONFIGRET) { host expr call CM_Set_DevNode_Problem stdcall lib "cfgmgr32" }
+    pub fn CM_Unregister_Device_InterfaceA(pszDeviceInterface ∈ String, ulFlags ∈ minwindef.ULONG) (r ∈ CONFIGRET) where nulfree(pszDeviceInterface) { host expr call CM_Unregister_Device_InterfaceA stdcall lib "cfgmgr32" }
+    pub fn CM_Unregister_Device_Interface_ExA(pszDeviceInterface ∈ String, ulFlags ∈ minwindef.ULONG, hMachine ∈ Option(HMACHINE)) (r ∈ CONFIGRET) where nulfree(pszDeviceInterface) { host expr call CM_Unregister_Device_Interface_ExA stdcall lib "cfgmgr32" }
+    pub fn CM_Register_Device_Driver(dnDevInst ∈ DEVINST, ulFlags ∈ minwindef.ULONG) (r ∈ CONFIGRET) { host expr call CM_Register_Device_Driver stdcall lib "cfgmgr32" }
+    pub fn CM_Register_Device_Driver_Ex(dnDevInst ∈ DEVINST, ulFlags ∈ minwindef.ULONG, hMachine ∈ Option(HMACHINE)) (r ∈ CONFIGRET) { host expr call CM_Register_Device_Driver_Ex stdcall lib "cfgmgr32" }
+    pub fn CM_Remove_SubTree(dnAncestor ∈ DEVINST, ulFlags ∈ minwindef.ULONG) (r ∈ CONFIGRET) { host expr call CM_Remove_SubTree stdcall lib "cfgmgr32" }
+    pub fn CM_Remove_SubTree_Ex(dnAncestor ∈ DEVINST, ulFlags ∈ minwindef.ULONG, hMachine ∈ Option(HMACHINE)) (r ∈ CONFIGRET) { host expr call CM_Remove_SubTree_Ex stdcall lib "cfgmgr32" }
+    pub fn CM_Set_DevNode_PropertyW(dnDevInst ∈ DEVINST, PropertyKey ∈ devpropdef.DEVPROPKEY, PropertyType ∈ devpropdef.DEVPROPTYPE, PropertyBuffer ∈ Array(0..255), ulFlags ∈ minwindef.ULONG) (r ∈ CONFIGRET) where len(PropertyBuffer) <= 2^32-1 ensure PropertyBuffer' == PropertyBuffer { host expr call CM_Set_DevNode_PropertyW(dnDevInst, &PropertyKey, PropertyType, PropertyBuffer, len(PropertyBuffer), ulFlags) stdcall lib "cfgmgr32" }
+    pub fn CM_Set_DevNode_Property_ExW(dnDevInst ∈ DEVINST, PropertyKey ∈ devpropdef.DEVPROPKEY, PropertyType ∈ devpropdef.DEVPROPTYPE, PropertyBuffer ∈ Array(0..255), ulFlags ∈ minwindef.ULONG, hMachine ∈ Option(HMACHINE)) (r ∈ CONFIGRET) where len(PropertyBuffer) <= 2^32-1 ensure PropertyBuffer' == PropertyBuffer { host expr call CM_Set_DevNode_Property_ExW(dnDevInst, &PropertyKey, PropertyType, PropertyBuffer, len(PropertyBuffer), ulFlags, hMachine) stdcall lib "cfgmgr32" }
+    pub fn CM_Set_DevNode_Registry_PropertyA(dnDevInst ∈ DEVINST, ulProperty ∈ minwindef.ULONG, Buffer ∈ Array(0..255), ulFlags ∈ minwindef.ULONG) (r ∈ CONFIGRET) where len(Buffer) <= 2^32-1 ensure Buffer' == Buffer { host expr call CM_Set_DevNode_Registry_PropertyA(dnDevInst, ulProperty, Buffer, len(Buffer), ulFlags) stdcall lib "cfgmgr32" }
+    pub fn CM_Set_DevNode_Registry_Property_ExA(dnDevInst ∈ DEVINST, ulProperty ∈ minwindef.ULONG, Buffer ∈ Array(0..255), ulFlags ∈ minwindef.ULONG, hMachine ∈ Option(HMACHINE)) (r ∈ CONFIGRET) where len(Buffer) <= 2^32-1 ensure Buffer' == Buffer { host expr call CM_Set_DevNode_Registry_Property_ExA(dnDevInst, ulProperty, Buffer, len(Buffer), ulFlags, hMachine) stdcall lib "cfgmgr32" }
+    pub fn CM_Is_Dock_Station_Present() (pbPresent ∈ minwindef.BOOL, r ∈ CONFIGRET) { host expr call CM_Is_Dock_Station_Present(&pbPresent) stdcall lib "cfgmgr32" }
+    pub fn CM_Is_Dock_Station_Present_Ex(hMachine ∈ Option(HMACHINE)) (pbPresent ∈ minwindef.BOOL, r ∈ CONFIGRET) { host expr call CM_Is_Dock_Station_Present_Ex(&pbPresent, hMachine) stdcall lib "cfgmgr32" }
+    pub fn CM_Request_Eject_PC() (r ∈ CONFIGRET) { host expr call CM_Request_Eject_PC stdcall lib "cfgmgr32" }
+    pub fn CM_Request_Eject_PC_Ex(hMachine ∈ Option(HMACHINE)) (r ∈ CONFIGRET) { host expr call CM_Request_Eject_PC_Ex stdcall lib "cfgmgr32" }
+    pub fn CM_Set_HW_Prof_FlagsA(pDeviceID ∈ String, ulConfig ∈ minwindef.ULONG, ulValue ∈ minwindef.ULONG, ulFlags ∈ minwindef.ULONG) (r ∈ CONFIGRET) where nulfree(pDeviceID) { host expr call CM_Set_HW_Prof_FlagsA stdcall lib "cfgmgr32" }
+    pub fn CM_Set_HW_Prof_Flags_ExA(pDeviceID ∈ String, ulConfig ∈ minwindef.ULONG, ulValue ∈ minwindef.ULONG, ulFlags ∈ minwindef.ULONG, hMachine ∈ Option(HMACHINE)) (r ∈ CONFIGRET) where nulfree(pDeviceID) { host expr call CM_Set_HW_Prof_Flags_ExA stdcall lib "cfgmgr32" }
+    pub fn CM_Setup_DevNode(dnDevInst ∈ DEVINST, ulFlags ∈ minwindef.ULONG) (r ∈ CONFIGRET) { host expr call CM_Setup_DevNode stdcall lib "cfgmgr32" }
+    pub fn CM_Setup_DevNode_Ex(dnDevInst ∈ DEVINST, ulFlags ∈ minwindef.ULONG, hMachine ∈ Option(HMACHINE)) (r ∈ CONFIGRET) { host expr call CM_Setup_DevNode_Ex stdcall lib "cfgmgr32" }
+    pub fn CM_Test_Range_Available(ullStartValue ∈ winnt.DWORDLONG, ullEndValue ∈ winnt.DWORDLONG, rlh ∈ RANGE_LIST, ulFlags ∈ minwindef.ULONG) (r ∈ CONFIGRET) { host expr call CM_Test_Range_Available stdcall lib "cfgmgr32" }
+    pub fn CM_Uninstall_DevNode(dnDevInst ∈ DEVNODE, ulFlags ∈ minwindef.ULONG) (r ∈ CONFIGRET) { host expr call CM_Uninstall_DevNode stdcall lib "cfgmgr32" }
+    pub fn CM_Uninstall_DevNode_Ex(dnDevInst ∈ DEVNODE, ulFlags ∈ minwindef.ULONG, hMachine ∈ Option(HMACHINE)) (r ∈ CONFIGRET) { host expr call CM_Uninstall_DevNode_Ex stdcall lib "cfgmgr32" }
+    pub fn CM_Run_Detection(ulFlags ∈ minwindef.ULONG) (r ∈ CONFIGRET) { host expr call CM_Run_Detection stdcall lib "cfgmgr32" }
+    pub fn CM_Run_Detection_Ex(ulFlags ∈ minwindef.ULONG, hMachine ∈ Option(HMACHINE)) (r ∈ CONFIGRET) { host expr call CM_Run_Detection_Ex stdcall lib "cfgmgr32" }
+    pub fn CM_Set_HW_Prof(ulHardwareProfile ∈ minwindef.ULONG, ulFlags ∈ minwindef.ULONG) (r ∈ CONFIGRET) { host expr call CM_Set_HW_Prof stdcall lib "cfgmgr32" }
+    pub fn CM_Set_HW_Prof_Ex(ulHardwareProfile ∈ minwindef.ULONG, ulFlags ∈ minwindef.ULONG, hMachine ∈ Option(HMACHINE)) (r ∈ CONFIGRET) { host expr call CM_Set_HW_Prof_Ex stdcall lib "cfgmgr32" }
+    pub fn CM_Query_Resource_Conflict_List(dnDevInst ∈ DEVINST, ResourceID ∈ RESOURCEID, ResourceData ∈ Array(0..255), ulFlags ∈ minwindef.ULONG, hMachine ∈ Option(HMACHINE)) (pclConflictList ∈ CONFLICT_LIST, r ∈ CONFIGRET) where len(ResourceData) <= 2^32-1 ensure ResourceData' == ResourceData { host expr call CM_Query_Resource_Conflict_List(&pclConflictList, dnDevInst, ResourceID, ResourceData, len(ResourceData), ulFlags, hMachine) stdcall lib "cfgmgr32" }
+    pub fn CM_Free_Resource_Conflict_Handle(clConflictList ∈ CONFLICT_LIST) (r ∈ CONFIGRET) { host expr call CM_Free_Resource_Conflict_Handle stdcall lib "cfgmgr32" }
+    pub fn CM_Get_Resource_Conflict_Count(clConflictList ∈ CONFLICT_LIST) (pulCount ∈ minwindef.ULONG, r ∈ CONFIGRET) { host expr call CM_Get_Resource_Conflict_Count(clConflictList, &pulCount) stdcall lib "cfgmgr32" }
+    pub fn CM_Get_Resource_Conflict_DetailsA(clConflictList ∈ CONFLICT_LIST, ulIndex ∈ minwindef.ULONG, pConflictDetails ∈ CONFLICT_DETAILS_A inout) (r ∈ CONFIGRET) { host expr call CM_Get_Resource_Conflict_DetailsA(clConflictList, ulIndex, &pConflictDetails) stdcall lib "cfgmgr32" }
+    pub fn CM_Get_Class_PropertyW(ClassGUID ∈ guiddef.GUID, PropertyKey ∈ devpropdef.DEVPROPKEY, PropertyBuffer ∈ Array(0..255) inout, PropertyBufferSize ∈ minwindef.ULONG inout, ulFlags ∈ minwindef.ULONG) (PropertyType ∈ devpropdef.DEVPROPTYPE, r ∈ CONFIGRET) where PropertyBufferSize <= len(PropertyBuffer) { host expr call CM_Get_Class_PropertyW(&ClassGUID, &PropertyKey, &PropertyType, PropertyBuffer, &PropertyBufferSize, ulFlags) stdcall lib "cfgmgr32" }
+    pub fn CM_Get_Class_Property_ExW(ClassGUID ∈ guiddef.GUID, PropertyKey ∈ devpropdef.DEVPROPKEY, PropertyBuffer ∈ Array(0..255) inout, PropertyBufferSize ∈ minwindef.ULONG inout, ulFlags ∈ minwindef.ULONG, hMachine ∈ Option(HMACHINE)) (PropertyType ∈ devpropdef.DEVPROPTYPE, r ∈ CONFIGRET) where PropertyBufferSize <= len(PropertyBuffer) { host expr call CM_Get_Class_Property_ExW(&ClassGUID, &PropertyKey, &PropertyType, PropertyBuffer, &PropertyBufferSize, ulFlags, hMachine) stdcall lib "cfgmgr32" }
+    pub fn CM_Get_Class_Property_Keys(ClassGUID ∈ guiddef.GUID, PropertyKeyArray ∈ Option(ptr), PropertyKeyCount ∈ minwindef.ULONG inout, ulFlags ∈ minwindef.ULONG) (r ∈ CONFIGRET) { host expr call CM_Get_Class_Property_Keys(&ClassGUID, PropertyKeyArray, &PropertyKeyCount, ulFlags) stdcall lib "cfgmgr32" }
+    pub fn CM_Get_Class_Property_Keys_Ex(ClassGUID ∈ guiddef.GUID, PropertyKeyArray ∈ Option(ptr), PropertyKeyCount ∈ minwindef.ULONG inout, ulFlags ∈ minwindef.ULONG, hMachine ∈ Option(HMACHINE)) (r ∈ CONFIGRET) { host expr call CM_Get_Class_Property_Keys_Ex(&ClassGUID, PropertyKeyArray, &PropertyKeyCount, ulFlags, hMachine) stdcall lib "cfgmgr32" }
+    pub fn CM_Set_Class_PropertyW(ClassGUID ∈ guiddef.GUID, PropertyKey ∈ devpropdef.DEVPROPKEY, PropertyType ∈ devpropdef.DEVPROPTYPE, PropertyBuffer ∈ Array(0..255), ulFlags ∈ minwindef.ULONG) (r ∈ CONFIGRET) where len(PropertyBuffer) <= 2^32-1 ensure PropertyBuffer' == PropertyBuffer { host expr call CM_Set_Class_PropertyW(&ClassGUID, &PropertyKey, PropertyType, PropertyBuffer, len(PropertyBuffer), ulFlags) stdcall lib "cfgmgr32" }
+    pub fn CM_Set_Class_Property_ExW(ClassGUID ∈ guiddef.GUID, PropertyKey ∈ devpropdef.DEVPROPKEY, PropertyType ∈ devpropdef.DEVPROPTYPE, PropertyBuffer ∈ Array(0..255), ulFlags ∈ minwindef.ULONG, hMachine ∈ Option(HMACHINE)) (r ∈ CONFIGRET) where len(PropertyBuffer) <= 2^32-1 ensure PropertyBuffer' == PropertyBuffer { host expr call CM_Set_Class_Property_ExW(&ClassGUID, &PropertyKey, PropertyType, PropertyBuffer, len(PropertyBuffer), ulFlags, hMachine) stdcall lib "cfgmgr32" }
+    pub fn CM_Get_Class_Registry_PropertyA(ClassGuid ∈ guiddef.GUID, ulProperty ∈ minwindef.ULONG, Buffer ∈ Array(0..255) inout, pulLength ∈ minwindef.ULONG inout, ulFlags ∈ minwindef.ULONG, hMachine ∈ Option(HMACHINE)) (pulRegDataType ∈ minwindef.ULONG, r ∈ CONFIGRET) where pulLength <= len(Buffer) { host expr call CM_Get_Class_Registry_PropertyA(&ClassGuid, ulProperty, &pulRegDataType, Buffer, &pulLength, ulFlags, hMachine) stdcall lib "cfgmgr32" }
+    pub fn CM_Set_Class_Registry_PropertyA(ClassGuid ∈ guiddef.GUID, ulProperty ∈ minwindef.ULONG, Buffer ∈ Array(0..255), ulFlags ∈ minwindef.ULONG, hMachine ∈ Option(HMACHINE)) (r ∈ CONFIGRET) where len(Buffer) <= 2^32-1 ensure Buffer' == Buffer { host expr call CM_Set_Class_Registry_PropertyA(&ClassGuid, ulProperty, Buffer, len(Buffer), ulFlags, hMachine) stdcall lib "cfgmgr32" }
+    pub fn CMP_WaitNoPendingInstallEvents(dwTimeout ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) { host expr call CMP_WaitNoPendingInstallEvents stdcall lib "cfgmgr32" }
+    pub fn CM_Unregister_Notification(NotifyContext ∈ HCMNOTIFICATION) (r ∈ CONFIGRET) { host expr call CM_Unregister_Notification stdcall lib "cfgmgr32" }
+    pub fn CM_MapCrToWin32Err(CmReturnCode ∈ CONFIGRET, DefaultErr ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) { host expr call CM_MapCrToWin32Err stdcall lib "cfgmgr32" }
+    pub MAX_DEVICE_ID_LEN = 200
+    pub MAX_DEVNODE_ID_LEN = 200
+    pub MAX_GUID_STRING_LEN = 39
+    pub MAX_CLASS_NAME_LEN = 32
+    pub MAX_CONFIG_VALUE = 9999
+    pub MAX_INSTANCE_VALUE = 9999
+    pub MAX_MEM_REGISTERS = 9
+    pub MAX_IO_PORTS = 20
+    pub MAX_IRQS = 7
+    pub MAX_DMA_CHANNELS = 7
+    pub DWORD_MAX = 4294967295
+    pub DWORDLONG_MAX = 18446744073709551615
+    pub CONFIGMG_VERSION = 1024
+    pub CM_CDMASK_DEVINST = 1
+    pub CM_CDMASK_RESDES = 2
+    pub CM_CDMASK_FLAGS = 4
+    pub CM_CDMASK_DESCRIPTION = 8
+    pub CM_CDMASK_VALID = 15
+    pub CM_CDFLAGS_DRIVER = 1
+    pub CM_CDFLAGS_ROOT_OWNED = 2
+    pub CM_CDFLAGS_RESERVED = 4
+    pub mMD_MemoryType = 1
+    pub fMD_MemoryType = 1
+    pub fMD_ROM = 0
+    pub fMD_RAM = 1
+    pub mMD_32_24 = 2
+    pub fMD_32_24 = 2
+    pub fMD_24 = 0
+    pub fMD_32 = 2
+    pub mMD_Prefetchable = 4
+    pub fMD_Prefetchable = 4
+    pub fMD_Pref = 4
+    pub fMD_PrefetchDisallowed = 0
+    pub fMD_PrefetchAllowed = 4
+    pub mMD_Readable = 8
+    pub fMD_Readable = 8
+    pub fMD_ReadAllowed = 0
+    pub fMD_ReadDisallowed = 8
+    pub mMD_CombinedWrite = 16
+    pub fMD_CombinedWrite = 16
+    pub fMD_CombinedWriteDisallowed = 0
+    pub fMD_CombinedWriteAllowed = 16
+    pub mMD_Cacheable = 32
+    pub fMD_NonCacheable = 0
+    pub fMD_Cacheable = 32
+    pub fMD_WINDOW_DECODE = 64
+    pub fMD_MEMORY_BAR = 128
+    pub MType_Range = 36
+    pub MLType_Range = 40
+    pub fIOD_PortType = 1
+    pub fIOD_Memory = 0
+    pub fIOD_IO = 1
+    pub fIOD_DECODE = 252
+    pub fIOD_10_BIT_DECODE = 4
+    pub fIOD_12_BIT_DECODE = 8
+    pub fIOD_16_BIT_DECODE = 16
+    pub fIOD_POSITIVE_DECODE = 32
+    pub fIOD_PASSIVE_DECODE = 64
+    pub fIOD_WINDOW_DECODE = 128
+    pub fIOD_PORT_BAR = 256
+    pub IO_ALIAS_10_BIT_DECODE = 4
+    pub IO_ALIAS_12_BIT_DECODE = 16
+    pub IO_ALIAS_16_BIT_DECODE = 0
+    pub IO_ALIAS_POSITIVE_DECODE = 255
+    pub IOA_Local = 255
+    pub IOType_Range = 40
+    pub mDD_Width = 3
+    pub fDD_BYTE = 0
+    pub fDD_WORD = 1
+    pub fDD_DWORD = 2
+    pub fDD_BYTE_AND_WORD = 3
+    pub mDD_BusMaster = 4
+    pub fDD_NoBusMaster = 0
+    pub fDD_BusMaster = 4
+    pub mDD_Type = 24
+    pub fDD_TypeStandard = 0
+    pub fDD_TypeA = 8
+    pub fDD_TypeB = 16
+    pub fDD_TypeF = 24
+    pub DType_Range = 12
+    pub mIRQD_Share = 1
+    pub fIRQD_Exclusive = 0
+    pub fIRQD_Share = 1
+    pub fIRQD_Share_Bit = 0
+    pub fIRQD_Level_Bit = 1
+    pub mIRQD_Edge_Level = 2
+    pub fIRQD_Level = 0
+    pub fIRQD_Edge = 2
+    pub IRQType_Range = 12
+    pub CM_RESDES_WIDTH_DEFAULT = 0
+    pub CM_RESDES_WIDTH_32 = 1
+    pub CM_RESDES_WIDTH_64 = 2
+    pub CM_RESDES_WIDTH_BITS = 3
+    pub PType_Range = 12
+    pub mPCD_IO_8_16 = 1
+    pub fPCD_IO_8 = 0
+    pub fPCD_IO_16 = 1
+    pub mPCD_MEM_8_16 = 2
+    pub fPCD_MEM_8 = 0
+    pub fPCD_MEM_16 = 2
+    pub mPCD_MEM_A_C = 12
+    pub fPCD_MEM1_A = 4
+    pub fPCD_MEM2_A = 8
+    pub fPCD_IO_ZW_8 = 16
+    pub fPCD_IO_SRC_16 = 32
+    pub fPCD_IO_WS_16 = 64
+    pub mPCD_MEM_WS = 768
+    pub fPCD_MEM_WS_ONE = 256
+    pub fPCD_MEM_WS_TWO = 512
+    pub fPCD_MEM_WS_THREE = 768
+    pub fPCD_MEM_A = 4
+    pub fPCD_ATTRIBUTES_PER_WINDOW = 32768
+    pub fPCD_IO1_16 = 65536
+    pub fPCD_IO1_ZW_8 = 131072
+    pub fPCD_IO1_SRC_16 = 262144
+    pub fPCD_IO1_WS_16 = 524288
+    pub fPCD_IO2_16 = 1048576
+    pub fPCD_IO2_ZW_8 = 2097152
+    pub fPCD_IO2_SRC_16 = 4194304
+    pub fPCD_IO2_WS_16 = 8388608
+    pub mPCD_MEM1_WS = 50331648
+    pub fPCD_MEM1_WS_ONE = 16777216
+    pub fPCD_MEM1_WS_TWO = 33554432
+    pub fPCD_MEM1_WS_THREE = 50331648
+    pub fPCD_MEM1_16 = 67108864
+    pub mPCD_MEM2_WS = 805306368
+    pub fPCD_MEM2_WS_ONE = 268435456
+    pub fPCD_MEM2_WS_TWO = 536870912
+    pub fPCD_MEM2_WS_THREE = 805306368
+    pub fPCD_MEM2_16 = 1073741824
+    pub PCD_MAX_MEMORY = 2
+    pub PCD_MAX_IO = 2
+    pub mPMF_AUDIO_ENABLE = 8
+    pub fPMF_AUDIO_ENABLE = 8
+    pub BusNumberType_Range = 16
+    pub CM_HWPI_NOT_DOCKABLE = 0
+    pub CM_HWPI_UNDOCKED = 1
+    pub CM_HWPI_DOCKED = 2
+    pub ResType_All = 0
+    pub ResType_None = 0
+    pub ResType_Mem = 1
+    pub ResType_IO = 2
+    pub ResType_DMA = 3
+    pub ResType_IRQ = 4
+    pub ResType_DoNotUse = 5
+    pub ResType_BusNumber = 6
+    pub ResType_MemLarge = 7
+    pub ResType_MAX = 7
+    pub ResType_Ignored_Bit = 32768
+    pub ResType_ClassSpecific = 65535
+    pub ResType_Reserved = 32768
+    pub ResType_DevicePrivate = 32769
+    pub ResType_PcCardConfig = 32770
+    pub ResType_MfCardConfig = 32771
+    pub ResType_Connection = 32772
+    pub CM_ADD_RANGE_ADDIFCONFLICT = 0
+    pub CM_ADD_RANGE_DONOTADDIFCONFLICT = 1
+    pub CM_ADD_RANGE_BITS = 1
+    pub BASIC_LOG_CONF = 0
+    pub FILTERED_LOG_CONF = 1
+    pub ALLOC_LOG_CONF = 2
+    pub BOOT_LOG_CONF = 3
+    pub FORCED_LOG_CONF = 4
+    pub OVERRIDE_LOG_CONF = 5
+    pub NUM_LOG_CONF = 6
+    pub LOG_CONF_BITS = 7
+    pub PRIORITY_EQUAL_FIRST = 8
+    pub PRIORITY_EQUAL_LAST = 0
+    pub PRIORITY_BIT = 8
+    pub RegDisposition_OpenAlways = 0
+    pub RegDisposition_OpenExisting = 1
+    pub RegDisposition_Bits = 1
+    pub CM_ADD_ID_HARDWARE = 0
+    pub CM_ADD_ID_COMPATIBLE = 1
+    pub CM_ADD_ID_BITS = 1
+    pub CM_CREATE_DEVNODE_NORMAL = 0
+    pub CM_CREATE_DEVNODE_NO_WAIT_INSTALL = 1
+    pub CM_CREATE_DEVNODE_PHANTOM = 2
+    pub CM_CREATE_DEVNODE_GENERATE_ID = 4
+    pub CM_CREATE_DEVNODE_DO_NOT_INSTALL = 8
+    pub CM_CREATE_DEVNODE_BITS = 15
+    pub CM_CREATE_DEVINST_NORMAL = 0
+    pub CM_CREATE_DEVINST_NO_WAIT_INSTALL = 1
+    pub CM_CREATE_DEVINST_PHANTOM = 2
+    pub CM_CREATE_DEVINST_GENERATE_ID = 4
+    pub CM_CREATE_DEVINST_DO_NOT_INSTALL = 8
+    pub CM_CREATE_DEVINST_BITS = 15
+    pub CM_DELETE_CLASS_ONLY = 0
+    pub CM_DELETE_CLASS_SUBKEYS = 1
+    pub CM_DELETE_CLASS_INTERFACE = 2
+    pub CM_DELETE_CLASS_BITS = 3
+    pub CM_ENUMERATE_CLASSES_INSTALLER = 0
+    pub CM_ENUMERATE_CLASSES_INTERFACE = 1
+    pub CM_ENUMERATE_CLASSES_BITS = 1
+    pub CM_DETECT_NEW_PROFILE = 1
+    pub CM_DETECT_CRASHED = 2
+    pub CM_DETECT_HWPROF_FIRST_BOOT = 4
+    pub CM_DETECT_RUN = 2147483648
+    pub CM_DETECT_BITS = 2147483655
+    pub CM_DISABLE_POLITE = 0
+    pub CM_DISABLE_ABSOLUTE = 1
+    pub CM_DISABLE_HARDWARE = 2
+    pub CM_DISABLE_UI_NOT_OK = 4
+    pub CM_DISABLE_PERSIST = 8
+    pub CM_DISABLE_BITS = 15
+    pub CM_GETIDLIST_FILTER_NONE = 0
+    pub CM_GETIDLIST_FILTER_ENUMERATOR = 1
+    pub CM_GETIDLIST_FILTER_SERVICE = 2
+    pub CM_GETIDLIST_FILTER_EJECTRELATIONS = 4
+    pub CM_GETIDLIST_FILTER_REMOVALRELATIONS = 8
+    pub CM_GETIDLIST_FILTER_POWERRELATIONS = 16
+    pub CM_GETIDLIST_FILTER_BUSRELATIONS = 32
+    pub CM_GETIDLIST_DONOTGENERATE = 268435520
+    pub CM_GETIDLIST_FILTER_TRANSPORTRELATIONS = 128
+    pub CM_GETIDLIST_FILTER_PRESENT = 256
+    pub CM_GETIDLIST_FILTER_CLASS = 512
+    pub CM_GETIDLIST_FILTER_BITS = 268436479
+    pub CM_GET_DEVICE_INTERFACE_LIST_PRESENT = 0
+    pub CM_GET_DEVICE_INTERFACE_LIST_ALL_DEVICES = 1
+    pub CM_GET_DEVICE_INTERFACE_LIST_BITS = 1
+    pub CM_DRP_DEVICEDESC = 1
+    pub CM_DRP_HARDWAREID = 2
+    pub CM_DRP_COMPATIBLEIDS = 3
+    pub CM_DRP_UNUSED0 = 4
+    pub CM_DRP_SERVICE = 5
+    pub CM_DRP_UNUSED1 = 6
+    pub CM_DRP_UNUSED2 = 7
+    pub CM_DRP_CLASS = 8
+    pub CM_DRP_CLASSGUID = 9
+    pub CM_DRP_DRIVER = 10
+    pub CM_DRP_CONFIGFLAGS = 11
+    pub CM_DRP_MFG = 12
+    pub CM_DRP_FRIENDLYNAME = 13
+    pub CM_DRP_LOCATION_INFORMATION = 14
+    pub CM_DRP_PHYSICAL_DEVICE_OBJECT_NAME = 15
+    pub CM_DRP_CAPABILITIES = 16
+    pub CM_DRP_UI_NUMBER = 17
+    pub CM_DRP_UPPERFILTERS = 18
+    pub CM_CRP_UPPERFILTERS = 18
+    pub CM_DRP_LOWERFILTERS = 19
+    pub CM_CRP_LOWERFILTERS = 19
+    pub CM_DRP_BUSTYPEGUID = 20
+    pub CM_DRP_LEGACYBUSTYPE = 21
+    pub CM_DRP_BUSNUMBER = 22
+    pub CM_DRP_ENUMERATOR_NAME = 23
+    pub CM_DRP_SECURITY = 24
+    pub CM_CRP_SECURITY = 24
+    pub CM_DRP_SECURITY_SDS = 25
+    pub CM_CRP_SECURITY_SDS = 25
+    pub CM_DRP_DEVTYPE = 26
+    pub CM_CRP_DEVTYPE = 26
+    pub CM_DRP_EXCLUSIVE = 27
+    pub CM_CRP_EXCLUSIVE = 27
+    pub CM_DRP_CHARACTERISTICS = 28
+    pub CM_CRP_CHARACTERISTICS = 28
+    pub CM_DRP_ADDRESS = 29
+    pub CM_DRP_UI_NUMBER_DESC_FORMAT = 30
+    pub CM_DRP_DEVICE_POWER_DATA = 31
+    pub CM_DRP_REMOVAL_POLICY = 32
+    pub CM_DRP_REMOVAL_POLICY_HW_DEFAULT = 33
+    pub CM_DRP_REMOVAL_POLICY_OVERRIDE = 34
+    pub CM_DRP_INSTALL_STATE = 35
+    pub CM_DRP_LOCATION_PATHS = 36
+    pub CM_DRP_BASE_CONTAINERID = 37
+    pub CM_DRP_MIN = 1
+    pub CM_CRP_MIN = 1
+    pub CM_DRP_MAX = 37
+    pub CM_CRP_MAX = 37
+    pub CM_DEVCAP_LOCKSUPPORTED = 1
+    pub CM_DEVCAP_EJECTSUPPORTED = 2
+    pub CM_DEVCAP_REMOVABLE = 4
+    pub CM_DEVCAP_DOCKDEVICE = 8
+    pub CM_DEVCAP_UNIQUEID = 16
+    pub CM_DEVCAP_SILENTINSTALL = 32
+    pub CM_DEVCAP_RAWDEVICEOK = 64
+    pub CM_DEVCAP_SURPRISEREMOVALOK = 128
+    pub CM_DEVCAP_HARDWAREDISABLED = 256
+    pub CM_DEVCAP_NONDYNAMIC = 512
+    pub CM_DEVCAP_SECUREDEVICE = 1024
+    pub CM_REMOVAL_POLICY_EXPECT_NO_REMOVAL = 1
+    pub CM_REMOVAL_POLICY_EXPECT_ORDERLY_REMOVAL = 2
+    pub CM_REMOVAL_POLICY_EXPECT_SURPRISE_REMOVAL = 3
+    pub CM_INSTALL_STATE_INSTALLED = 0
+    pub CM_INSTALL_STATE_NEEDS_REINSTALL = 1
+    pub CM_INSTALL_STATE_FAILED_INSTALL = 2
+    pub CM_INSTALL_STATE_FINISH_INSTALL = 3
+    pub CM_LOCATE_DEVNODE_NORMAL = 0
+    pub CM_LOCATE_DEVNODE_PHANTOM = 1
+    pub CM_LOCATE_DEVNODE_CANCELREMOVE = 2
+    pub CM_LOCATE_DEVNODE_NOVALIDATION = 4
+    pub CM_LOCATE_DEVNODE_BITS = 7
+    pub CM_LOCATE_DEVINST_NORMAL = 0
+    pub CM_LOCATE_DEVINST_PHANTOM = 1
+    pub CM_LOCATE_DEVINST_CANCELREMOVE = 2
+    pub CM_LOCATE_DEVINST_NOVALIDATION = 4
+    pub CM_LOCATE_DEVINST_BITS = 7
+    pub CM_OPEN_CLASS_KEY_INSTALLER = 0
+    pub CM_OPEN_CLASS_KEY_INTERFACE = 1
+    pub CM_OPEN_CLASS_KEY_BITS = 1
+    pub CM_REMOVE_UI_OK = 0
+    pub CM_REMOVE_UI_NOT_OK = 1
+    pub CM_REMOVE_NO_RESTART = 2
+    pub CM_REMOVE_DISABLE = 4
+    pub CM_REMOVE_BITS = 7
+    pub CM_QUERY_REMOVE_UI_OK = 0
+    pub CM_QUERY_REMOVE_UI_NOT_OK = 1
+    pub CM_QUERY_REMOVE_BITS = 1
+    pub CM_REENUMERATE_NORMAL = 0
+    pub CM_REENUMERATE_SYNCHRONOUS = 1
+    pub CM_REENUMERATE_RETRY_INSTALLATION = 2
+    pub CM_REENUMERATE_ASYNCHRONOUS = 4
+    pub CM_REENUMERATE_BITS = 7
+    pub CM_REGISTER_DEVICE_DRIVER_STATIC = 0
+    pub CM_REGISTER_DEVICE_DRIVER_DISABLEABLE = 1
+    pub CM_REGISTER_DEVICE_DRIVER_REMOVABLE = 2
+    pub CM_REGISTER_DEVICE_DRIVER_BITS = 3
+    pub CM_REGISTRY_HARDWARE = 0
+    pub CM_REGISTRY_SOFTWARE = 1
+    pub CM_REGISTRY_USER = 256
+    pub CM_REGISTRY_CONFIG = 512
+    pub CM_REGISTRY_BITS = 769
+    pub CM_SET_DEVNODE_PROBLEM_NORMAL = 0
+    pub CM_SET_DEVNODE_PROBLEM_OVERRIDE = 1
+    pub CM_SET_DEVNODE_PROBLEM_BITS = 1
+    pub CM_SET_DEVINST_PROBLEM_NORMAL = 0
+    pub CM_SET_DEVINST_PROBLEM_OVERRIDE = 1
+    pub CM_SET_DEVINST_PROBLEM_BITS = 1
+    pub CM_SET_HW_PROF_FLAGS_UI_NOT_OK = 1
+    pub CM_SET_HW_PROF_FLAGS_BITS = 1
+    pub CM_SETUP_DEVNODE_READY = 0
+    pub CM_SETUP_DEVINST_READY = 0
+    pub CM_SETUP_DOWNLOAD = 1
+    pub CM_SETUP_WRITE_LOG_CONFS = 2
+    pub CM_SETUP_PROP_CHANGE = 3
+    pub CM_SETUP_DEVNODE_RESET = 4
+    pub CM_SETUP_DEVINST_RESET = 4
+    pub CM_SETUP_DEVNODE_CONFIG = 5
+    pub CM_SETUP_DEVINST_CONFIG = 5
+    pub CM_SETUP_DEVNODE_CONFIG_CLASS = 6
+    pub CM_SETUP_DEVINST_CONFIG_CLASS = 6
+    pub CM_SETUP_DEVNODE_CONFIG_EXTENSIONS = 7
+    pub CM_SETUP_DEVINST_CONFIG_EXTENSIONS = 7
+    pub CM_SETUP_DEVNODE_CONFIG_RESET = 8
+    pub CM_SETUP_DEVINST_CONFIG_RESET = 8
+    pub CM_SETUP_BITS = 15
+    pub CM_QUERY_ARBITRATOR_RAW = 0
+    pub CM_QUERY_ARBITRATOR_TRANSLATED = 1
+    pub CM_QUERY_ARBITRATOR_BITS = 1
+    pub CM_CUSTOMDEVPROP_MERGE_MULTISZ = 1
+    pub CM_CUSTOMDEVPROP_BITS = 1
+    pub CM_NAME_ATTRIBUTE_NAME_RETRIEVED_FROM_DEVICE = 1
+    pub CM_NAME_ATTRIBUTE_USER_ASSIGNED_NAME = 2
+    pub CM_CLASS_PROPERTY_INSTALLER = 0
+    pub CM_CLASS_PROPERTY_INTERFACE = 1
+    pub CM_CLASS_PROPERTY_BITS = 1
+    pub CM_NOTIFY_FILTER_FLAG_ALL_INTERFACE_CLASSES = 1
+    pub CM_NOTIFY_FILTER_FLAG_ALL_DEVICE_INSTANCES = 2
+    pub CM_NOTIFY_FILTER_VALID_FLAGS = 3
+    pub CM_GLOBAL_STATE_CAN_DO_UI = 1
+    pub CM_GLOBAL_STATE_ON_BIG_STACK = 2
+    pub CM_GLOBAL_STATE_SERVICES_AVAILABLE = 4
+    pub CM_GLOBAL_STATE_SHUTTING_DOWN = 8
+    pub CM_GLOBAL_STATE_DETECTION_PENDING = 16
+    pub CM_GLOBAL_STATE_REBOOT_REQUIRED = 32
+    pub CR_SUCCESS = 0
+    pub CR_DEFAULT = 1
+    pub CR_OUT_OF_MEMORY = 2
+    pub CR_INVALID_POINTER = 3
+    pub CR_INVALID_FLAG = 4
+    pub CR_INVALID_DEVNODE = 5
+    pub CR_INVALID_DEVINST = 5
+    pub CR_INVALID_RES_DES = 6
+    pub CR_INVALID_LOG_CONF = 7
+    pub CR_INVALID_ARBITRATOR = 8
+    pub CR_INVALID_NODELIST = 9
+    pub CR_DEVNODE_HAS_REQS = 10
+    pub CR_DEVINST_HAS_REQS = 10
+    pub CR_INVALID_RESOURCEID = 11
+    pub CR_DLVXD_NOT_FOUND = 12
+    pub CR_NO_SUCH_DEVNODE = 13
+    pub CR_NO_SUCH_DEVINST = 13
+    pub CR_NO_MORE_LOG_CONF = 14
+    pub CR_NO_MORE_RES_DES = 15
+    pub CR_ALREADY_SUCH_DEVNODE = 16
+    pub CR_ALREADY_SUCH_DEVINST = 16
+    pub CR_INVALID_RANGE_LIST = 17
+    pub CR_INVALID_RANGE = 18
+    pub CR_FAILURE = 19
+    pub CR_NO_SUCH_LOGICAL_DEV = 20
+    pub CR_CREATE_BLOCKED = 21
+    pub CR_NOT_SYSTEM_VM = 22
+    pub CR_REMOVE_VETOED = 23
+    pub CR_APM_VETOED = 24
+    pub CR_INVALID_LOAD_TYPE = 25
+    pub CR_BUFFER_SMALL = 26
+    pub CR_NO_ARBITRATOR = 27
+    pub CR_NO_REGISTRY_HANDLE = 28
+    pub CR_REGISTRY_ERROR = 29
+    pub CR_INVALID_DEVICE_ID = 30
+    pub CR_INVALID_DATA = 31
+    pub CR_INVALID_API = 32
+    pub CR_DEVLOADER_NOT_READY = 33
+    pub CR_NEED_RESTART = 34
+    pub CR_NO_MORE_HW_PROFILES = 35
+    pub CR_DEVICE_NOT_THERE = 36
+    pub CR_NO_SUCH_VALUE = 37
+    pub CR_WRONG_TYPE = 38
+    pub CR_INVALID_PRIORITY = 39
+    pub CR_NOT_DISABLEABLE = 40
+    pub CR_FREE_RESOURCES = 41
+    pub CR_QUERY_VETOED = 42
+    pub CR_CANT_SHARE_IRQ = 43
+    pub CR_NO_DEPENDENT = 44
+    pub CR_SAME_RESOURCES = 45
+    pub CR_NO_SUCH_REGISTRY_KEY = 46
+    pub CR_INVALID_MACHINENAME = 47
+    pub CR_REMOTE_COMM_FAILURE = 48
+    pub CR_MACHINE_UNAVAILABLE = 49
+    pub CR_NO_CM_SERVICES = 50
+    pub CR_ACCESS_DENIED = 51
+    pub CR_CALL_NOT_IMPLEMENTED = 52
+    pub CR_INVALID_PROPERTY = 53
+    pub CR_DEVICE_INTERFACE_ACTIVE = 54
+    pub CR_NO_SUCH_DEVICE_INTERFACE = 55
+    pub CR_INVALID_REFERENCE_STRING = 56
+    pub CR_INVALID_CONFLICT_LIST = 57
+    pub CR_INVALID_INDEX = 58
+    pub CR_INVALID_STRUCTURE_SIZE = 59
+    pub NUM_CR_RESULTS = 60
+    pub CM_NOTIFY_FILTER_TYPE_DEVICEINTERFACE = 0
+    pub CM_NOTIFY_FILTER_TYPE_DEVICEHANDLE = 1
+    pub CM_NOTIFY_FILTER_TYPE_DEVICEINSTANCE = 2
+    pub CM_NOTIFY_FILTER_TYPE_MAX = 3
+    pub CM_NOTIFY_ACTION_DEVICEINTERFACEARRIVAL = 0
+    pub CM_NOTIFY_ACTION_DEVICEINTERFACEREMOVAL = 1
+    pub CM_NOTIFY_ACTION_DEVICEQUERYREMOVE = 2
+    pub CM_NOTIFY_ACTION_DEVICEQUERYREMOVEFAILED = 3
+    pub CM_NOTIFY_ACTION_DEVICEREMOVEPENDING = 4
+    pub CM_NOTIFY_ACTION_DEVICEREMOVECOMPLETE = 5
+    pub CM_NOTIFY_ACTION_DEVICECUSTOMEVENT = 6
+    pub CM_NOTIFY_ACTION_DEVICEINSTANCEENUMERATED = 7
+    pub CM_NOTIFY_ACTION_DEVICEINSTANCESTARTED = 8
+    pub CM_NOTIFY_ACTION_DEVICEINSTANCEREMOVED = 9
+    pub CM_NOTIFY_ACTION_MAX = 10
+}
+// left out, CM_NOTIFY_FILTER: it holds a union no one member of which says it whole: CM_Register_Notification
+// left out, UTF-16 text: CM_Get_Device_Interface_PropertyW, CM_Get_Device_Interface_Property_ExW, CM_Get_Device_Interface_Property_KeysW, CM_Get_Device_Interface_Property_Keys_ExW, CM_Set_Device_Interface_PropertyW, CM_Set_Device_Interface_Property_ExW
+// left out, a handle answered through a pointer: CM_Connect_MachineA, CM_Open_Class_KeyA, CM_Open_Class_Key_ExA, CM_Open_DevNode_Key, CM_Open_DevNode_Key_Ex, CM_Open_Device_Interface_KeyA, CM_Open_Device_Interface_Key_ExA
+// left out, a list of strings, each and the whole ended by a zero: CM_Get_Device_ID_ListA, CM_Get_Device_ID_List_ExA, CM_Get_Device_Interface_ListA, CM_Get_Device_Interface_List_ExA
+// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): CM_Add_IDW, CM_Add_ID_ExW, CM_Connect_MachineW, CM_Create_DevNodeW, CM_Create_DevNode_ExW, CM_Delete_Device_Interface_KeyW, CM_Delete_Device_Interface_Key_ExW, CM_Enumerate_EnumeratorsW, CM_Enumerate_Enumerators_ExW, CM_Get_Class_Key_NameW, CM_Get_Class_Key_Name_ExW, CM_Get_Class_NameW, CM_Get_Class_Name_ExW, CM_Get_Class_Registry_PropertyW, CM_Get_DevNode_Custom_PropertyW, CM_Get_DevNode_Custom_Property_ExW, CM_Get_DevNode_Registry_PropertyW, CM_Get_DevNode_Registry_Property_ExW, CM_Get_Device_IDW, CM_Get_Device_ID_ExW, CM_Get_Device_ID_ListW, CM_Get_Device_ID_List_ExW, CM_Get_Device_ID_List_SizeW, CM_Get_Device_ID_List_Size_ExW, CM_Get_Device_Interface_AliasW, CM_Get_Device_Interface_Alias_ExW, CM_Get_Device_Interface_ListW, CM_Get_Device_Interface_List_ExW, CM_Get_Device_Interface_List_SizeW, CM_Get_Device_Interface_List_Size_ExW, CM_Get_HW_Prof_FlagsW, CM_Get_HW_Prof_Flags_ExW, CM_Get_Hardware_Profile_InfoW, CM_Get_Hardware_Profile_Info_ExW, CM_Get_Resource_Conflict_DetailsW, CM_Locate_DevNodeW, CM_Locate_DevNode_ExW, CM_Open_Class_KeyW, CM_Open_Class_Key_ExW, CM_Open_Device_Interface_KeyW, CM_Open_Device_Interface_Key_ExW, CM_Query_And_Remove_SubTreeW, CM_Query_And_Remove_SubTree_ExW, CM_Register_Device_InterfaceW, CM_Register_Device_Interface_ExW, CM_Request_Device_EjectW, CM_Request_Device_Eject_ExW, CM_Set_Class_Registry_PropertyW, CM_Set_DevNode_Registry_PropertyW, CM_Set_DevNode_Registry_Property_ExW, CM_Set_HW_Prof_FlagsW, CM_Set_HW_Prof_Flags_ExW, CM_Unregister_Device_InterfaceW, CM_Unregister_Device_Interface_ExW

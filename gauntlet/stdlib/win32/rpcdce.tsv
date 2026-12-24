@@ -1,0 +1,316 @@
+fn	RpcBindingCopy	dll=rpcrt4 x86=8	__declspec(dllimport) _Must_inspect_result_ RPC_STATUS __stdcall RpcBindingCopy(_In_ RPC_BINDING_HANDLE SourceBinding, _Out_ RPC_BINDING_HANDLE *DestinationBinding)
+fn	RpcBindingFree	dll=rpcrt4 x86=4	__declspec(dllimport) RPC_STATUS __stdcall RpcBindingFree(_Inout_ RPC_BINDING_HANDLE *Binding)
+fn	RpcBindingSetOption	dll=rpcrt4 x86=12	__declspec(dllimport) _Must_inspect_result_ RPC_STATUS __stdcall RpcBindingSetOption(_In_ RPC_BINDING_HANDLE hBinding, _In_ unsigned long option, _In_ ULONG_PTR optionValue)
+fn	RpcBindingInqOption	dll=rpcrt4 x86=12	__declspec(dllimport) _Must_inspect_result_ RPC_STATUS __stdcall RpcBindingInqOption(_In_ RPC_BINDING_HANDLE hBinding, _In_ unsigned long option, _Out_ ULONG_PTR *pOptionValue)
+fn	RpcBindingFromStringBindingA	dll=rpcrt4 x86=8	__declspec(dllimport) _Must_inspect_result_ RPC_STATUS __stdcall RpcBindingFromStringBindingA(_In_ RPC_CSTR StringBinding, _Out_ RPC_BINDING_HANDLE *Binding)
+fn	RpcBindingFromStringBindingW	dll=rpcrt4 x86=8	__declspec(dllimport) _Must_inspect_result_ RPC_STATUS __stdcall RpcBindingFromStringBindingW(_In_ RPC_WSTR StringBinding, _Out_ RPC_BINDING_HANDLE *Binding)
+fn	RpcSsGetContextBinding	dll=rpcrt4 x86=8	__declspec(dllimport) RPC_STATUS __stdcall RpcSsGetContextBinding(_In_ void *ContextHandle, _Out_ RPC_BINDING_HANDLE *Binding)
+fn	RpcBindingInqMaxCalls	dll=rpcrt4 x86=8	__declspec(dllimport) _Must_inspect_result_ RPC_STATUS __stdcall RpcBindingInqMaxCalls(_In_ RPC_BINDING_HANDLE Binding, _Out_ unsigned int *MaxCalls)
+fn	RpcBindingInqObject	dll=rpcrt4 x86=8	__declspec(dllimport) _Must_inspect_result_ RPC_STATUS __stdcall RpcBindingInqObject(_In_ RPC_BINDING_HANDLE Binding, _Out_ UUID *ObjectUuid)
+fn	RpcBindingReset	dll=rpcrt4 x86=4	__declspec(dllimport) _Must_inspect_result_ RPC_STATUS __stdcall RpcBindingReset(_In_ RPC_BINDING_HANDLE Binding)
+fn	RpcBindingSetObject	dll=rpcrt4 x86=8	__declspec(dllimport) _Must_inspect_result_ RPC_STATUS __stdcall RpcBindingSetObject(_In_ RPC_BINDING_HANDLE Binding, _In_ UUID *ObjectUuid)
+fn	RpcMgmtInqDefaultProtectLevel	dll=rpcrt4 x86=8	__declspec(dllimport) _Must_inspect_result_ RPC_STATUS __stdcall RpcMgmtInqDefaultProtectLevel(_In_ unsigned long AuthnSvc, _Out_ unsigned long *AuthnLevel)
+fn	RpcBindingToStringBindingA	dll=rpcrt4 x86=8	__declspec(dllimport) _Must_inspect_result_ RPC_STATUS __stdcall RpcBindingToStringBindingA(_In_ RPC_BINDING_HANDLE Binding, RPC_CSTR *StringBinding)
+fn	RpcBindingToStringBindingW	dll=rpcrt4 x86=8	__declspec(dllimport) _Must_inspect_result_ RPC_STATUS __stdcall RpcBindingToStringBindingW(_In_ RPC_BINDING_HANDLE Binding, RPC_WSTR *StringBinding)
+fn	RpcBindingVectorFree	dll=rpcrt4 x86=4	__declspec(dllimport) RPC_STATUS __stdcall RpcBindingVectorFree(_Inout_ RPC_BINDING_VECTOR **BindingVector)
+fn	RpcStringBindingComposeA	dll=rpcrt4 x86=24	__declspec(dllimport) _Must_inspect_result_ RPC_STATUS __stdcall RpcStringBindingComposeA(_In_opt_ RPC_CSTR ObjUuid, _In_opt_ RPC_CSTR ProtSeq, _In_opt_ RPC_CSTR NetworkAddr, _In_opt_ RPC_CSTR Endpoint, _In_opt_ RPC_CSTR Options, RPC_CSTR *StringBinding)
+fn	RpcStringBindingComposeW	dll=rpcrt4 x86=24	__declspec(dllimport) _Must_inspect_result_ RPC_STATUS __stdcall RpcStringBindingComposeW(_In_opt_ RPC_WSTR ObjUuid, _In_opt_ RPC_WSTR ProtSeq, _In_opt_ RPC_WSTR NetworkAddr, _In_opt_ RPC_WSTR Endpoint, _In_opt_ RPC_WSTR Options, RPC_WSTR *StringBinding)
+fn	RpcStringBindingParseA	dll=rpcrt4 x86=24	__declspec(dllimport) _Must_inspect_result_ RPC_STATUS __stdcall RpcStringBindingParseA(_In_ RPC_CSTR StringBinding, RPC_CSTR *ObjUuid, RPC_CSTR *Protseq, RPC_CSTR *NetworkAddr, RPC_CSTR *Endpoint, RPC_CSTR *NetworkOptions)
+fn	RpcStringBindingParseW	dll=rpcrt4 x86=24	__declspec(dllimport) _Must_inspect_result_ RPC_STATUS __stdcall RpcStringBindingParseW(_In_ RPC_WSTR StringBinding, RPC_WSTR *ObjUuid, RPC_WSTR *Protseq, RPC_WSTR *NetworkAddr, RPC_WSTR *Endpoint, RPC_WSTR *NetworkOptions)
+fn	RpcStringFreeA	dll=rpcrt4 x86=4	__declspec(dllimport) RPC_STATUS __stdcall RpcStringFreeA(_Inout_ RPC_CSTR *String)
+fn	RpcStringFreeW	dll=rpcrt4 x86=4	__declspec(dllimport) RPC_STATUS __stdcall RpcStringFreeW(_Inout_ RPC_WSTR *String)
+fn	RpcIfInqId	dll=rpcrt4 x86=8	__declspec(dllimport) _Must_inspect_result_ RPC_STATUS __stdcall RpcIfInqId(_In_ RPC_IF_HANDLE RpcIfHandle, _Out_ RPC_IF_ID *RpcIfId)
+fn	RpcNetworkIsProtseqValidA	dll=rpcrt4 x86=4	__declspec(dllimport) _Must_inspect_result_ RPC_STATUS __stdcall RpcNetworkIsProtseqValidA(_In_ RPC_CSTR Protseq)
+fn	RpcNetworkIsProtseqValidW	dll=rpcrt4 x86=4	__declspec(dllimport) _Must_inspect_result_ RPC_STATUS __stdcall RpcNetworkIsProtseqValidW(_In_ RPC_WSTR Protseq)
+fn	RpcMgmtInqComTimeout	dll=rpcrt4 x86=8	__declspec(dllimport) _Must_inspect_result_ RPC_STATUS __stdcall RpcMgmtInqComTimeout(_In_ RPC_BINDING_HANDLE Binding, _Out_ unsigned int *Timeout)
+fn	RpcMgmtSetComTimeout	dll=rpcrt4 x86=8	__declspec(dllimport) _Must_inspect_result_ RPC_STATUS __stdcall RpcMgmtSetComTimeout(_In_ RPC_BINDING_HANDLE Binding, _In_ unsigned int Timeout)
+fn	RpcMgmtSetCancelTimeout	dll=rpcrt4 x86=4	__declspec(dllimport) _Must_inspect_result_ RPC_STATUS __stdcall RpcMgmtSetCancelTimeout(_In_ long Timeout)
+fn	RpcNetworkInqProtseqsA	dll=rpcrt4 x86=4	__declspec(dllimport) _Must_inspect_result_ RPC_STATUS __stdcall RpcNetworkInqProtseqsA(RPC_PROTSEQ_VECTORA **ProtseqVector)
+fn	RpcNetworkInqProtseqsW	dll=rpcrt4 x86=4	__declspec(dllimport) _Must_inspect_result_ RPC_STATUS __stdcall RpcNetworkInqProtseqsW(RPC_PROTSEQ_VECTORW **ProtseqVector)
+fn	RpcObjectInqType	dll=rpcrt4 x86=8	__declspec(dllimport) _Must_inspect_result_ RPC_STATUS __stdcall RpcObjectInqType(_In_ UUID *ObjUuid, _Out_opt_ UUID *TypeUuid)
+fn	RpcObjectSetInqFn	dll=rpcrt4 x86=4	__declspec(dllimport) _Must_inspect_result_ RPC_STATUS __stdcall RpcObjectSetInqFn(_In_ RPC_OBJECT_INQ_FN *InquiryFn)
+fn	RpcObjectSetType	dll=rpcrt4 x86=8	__declspec(dllimport) _Must_inspect_result_ RPC_STATUS __stdcall RpcObjectSetType(_In_ UUID *ObjUuid, _In_opt_ UUID *TypeUuid)
+fn	RpcProtseqVectorFreeA	dll=rpcrt4 x86=4	__declspec(dllimport) RPC_STATUS __stdcall RpcProtseqVectorFreeA(_Inout_ RPC_PROTSEQ_VECTORA **ProtseqVector)
+fn	RpcProtseqVectorFreeW	dll=rpcrt4 x86=4	__declspec(dllimport) RPC_STATUS __stdcall RpcProtseqVectorFreeW(_Inout_ RPC_PROTSEQ_VECTORW **ProtseqVector)
+fn	RpcServerInqBindings	dll=rpcrt4 x86=4	__declspec(dllimport) _Must_inspect_result_ RPC_STATUS __stdcall RpcServerInqBindings(RPC_BINDING_VECTOR **BindingVector)
+fn	RpcServerInqBindingsEx	dll=rpcrt4 x86=8	__declspec(dllimport) _Must_inspect_result_ RPC_STATUS __stdcall RpcServerInqBindingsEx(_In_opt_ void *SecurityDescriptor, RPC_BINDING_VECTOR **BindingVector)
+fn	RpcServerInqIf	dll=rpcrt4 x86=12	__declspec(dllimport) _Must_inspect_result_ RPC_STATUS __stdcall RpcServerInqIf(_In_ RPC_IF_HANDLE IfSpec, _In_opt_ UUID *MgrTypeUuid, void **MgrEpv)
+fn	RpcServerListen	dll=rpcrt4 x86=12	__declspec(dllimport) _Must_inspect_result_ RPC_STATUS __stdcall RpcServerListen(_In_ unsigned int MinimumCallThreads, _In_ unsigned int MaxCalls, _In_ unsigned int DontWait)
+fn	RpcServerRegisterIf	dll=rpcrt4 x86=12	__declspec(dllimport) _Must_inspect_result_ RPC_STATUS __stdcall RpcServerRegisterIf(_In_ RPC_IF_HANDLE IfSpec, _In_opt_ UUID *MgrTypeUuid, _In_opt_ void *MgrEpv)
+fn	RpcServerRegisterIfEx	dll=rpcrt4 x86=24	__declspec(dllimport) _Must_inspect_result_ RPC_STATUS __stdcall RpcServerRegisterIfEx(_In_ RPC_IF_HANDLE IfSpec, _In_opt_ UUID *MgrTypeUuid, _In_opt_ void *MgrEpv, _In_ unsigned int Flags, _In_ unsigned int MaxCalls, _In_opt_ RPC_IF_CALLBACK_FN *IfCallback)
+fn	RpcServerRegisterIf2	dll=rpcrt4 x86=28	__declspec(dllimport) RPC_STATUS __stdcall RpcServerRegisterIf2(_In_ RPC_IF_HANDLE IfSpec, _In_opt_ UUID *MgrTypeUuid, _In_opt_ void *MgrEpv, _In_ unsigned int Flags, _In_ unsigned int MaxCalls, _In_ unsigned int MaxRpcSize, _In_opt_ RPC_IF_CALLBACK_FN *IfCallbackFn)
+fn	RpcServerRegisterIf3	dll=rpcrt4 x86=32	__declspec(dllimport) RPC_STATUS __stdcall RpcServerRegisterIf3(_In_ RPC_IF_HANDLE IfSpec, _In_opt_ UUID *MgrTypeUuid, _In_opt_ void *MgrEpv, _In_ unsigned int Flags, _In_ unsigned int MaxCalls, _In_ unsigned int MaxRpcSize, _In_opt_ RPC_IF_CALLBACK_FN *IfCallback, _In_opt_ void *SecurityDescriptor)
+fn	RpcServerUnregisterIf	dll=rpcrt4 x86=12	__declspec(dllimport) _Must_inspect_result_ RPC_STATUS __stdcall RpcServerUnregisterIf(_In_opt_ RPC_IF_HANDLE IfSpec, _In_opt_ UUID *MgrTypeUuid, _In_ unsigned int WaitForCallsToComplete)
+fn	RpcServerUnregisterIfEx	dll=rpcrt4 x86=12	__declspec(dllimport) RPC_STATUS __stdcall RpcServerUnregisterIfEx(_In_opt_ RPC_IF_HANDLE IfSpec, _In_opt_ UUID *MgrTypeUuid, _In_ int RundownContextHandles)
+fn	RpcServerUseAllProtseqs	dll=rpcrt4 x86=8	__declspec(dllimport) _Must_inspect_result_ RPC_STATUS __stdcall RpcServerUseAllProtseqs(_In_ unsigned int MaxCalls, _In_opt_ void *SecurityDescriptor)
+fn	RpcServerUseAllProtseqsEx	dll=rpcrt4 x86=12	__declspec(dllimport) _Must_inspect_result_ RPC_STATUS __stdcall RpcServerUseAllProtseqsEx(_In_ unsigned int MaxCalls, _In_opt_ void *SecurityDescriptor, _In_ PRPC_POLICY Policy)
+fn	RpcServerUseAllProtseqsIf	dll=rpcrt4 x86=12	__declspec(dllimport) _Must_inspect_result_ RPC_STATUS __stdcall RpcServerUseAllProtseqsIf(_In_ unsigned int MaxCalls, _In_ RPC_IF_HANDLE IfSpec, _In_opt_ void *SecurityDescriptor)
+fn	RpcServerUseAllProtseqsIfEx	dll=rpcrt4 x86=16	__declspec(dllimport) _Must_inspect_result_ RPC_STATUS __stdcall RpcServerUseAllProtseqsIfEx(_In_ unsigned int MaxCalls, _In_ RPC_IF_HANDLE IfSpec, _In_opt_ void *SecurityDescriptor, _In_ PRPC_POLICY Policy)
+fn	RpcServerUseProtseqA	dll=rpcrt4 x86=12	__declspec(dllimport) _Must_inspect_result_ RPC_STATUS __stdcall RpcServerUseProtseqA(_In_ RPC_CSTR Protseq, _In_ unsigned int MaxCalls, _In_opt_ void *SecurityDescriptor)
+fn	RpcServerUseProtseqExA	dll=rpcrt4 x86=16	__declspec(dllimport) _Must_inspect_result_ RPC_STATUS __stdcall RpcServerUseProtseqExA(_In_ RPC_CSTR Protseq, _In_ unsigned int MaxCalls, _In_opt_ void *SecurityDescriptor, _In_ PRPC_POLICY Policy)
+fn	RpcServerUseProtseqW	dll=rpcrt4 x86=12	__declspec(dllimport) _Must_inspect_result_ RPC_STATUS __stdcall RpcServerUseProtseqW(_In_ RPC_WSTR Protseq, _In_ unsigned int MaxCalls, _In_opt_ void *SecurityDescriptor)
+fn	RpcServerUseProtseqExW	dll=rpcrt4 x86=16	__declspec(dllimport) _Must_inspect_result_ RPC_STATUS __stdcall RpcServerUseProtseqExW(_In_ RPC_WSTR Protseq, _In_ unsigned int MaxCalls, _In_opt_ void *SecurityDescriptor, _In_ PRPC_POLICY Policy)
+fn	RpcServerUseProtseqEpA	dll=rpcrt4 x86=16	__declspec(dllimport) _Must_inspect_result_ RPC_STATUS __stdcall RpcServerUseProtseqEpA(_In_ RPC_CSTR Protseq, _In_ unsigned int MaxCalls, _In_ RPC_CSTR Endpoint, _In_opt_ void *SecurityDescriptor)
+fn	RpcServerUseProtseqEpExA	dll=rpcrt4 x86=20	__declspec(dllimport) _Must_inspect_result_ RPC_STATUS __stdcall RpcServerUseProtseqEpExA(_In_ RPC_CSTR Protseq, _In_ unsigned int MaxCalls, _In_ RPC_CSTR Endpoint, _In_opt_ void *SecurityDescriptor, _In_ PRPC_POLICY Policy)
+fn	RpcServerUseProtseqEpW	dll=rpcrt4 x86=16	__declspec(dllimport) _Must_inspect_result_ RPC_STATUS __stdcall RpcServerUseProtseqEpW(_In_ RPC_WSTR Protseq, _In_ unsigned int MaxCalls, _In_ RPC_WSTR Endpoint, _In_opt_ void *SecurityDescriptor)
+fn	RpcServerUseProtseqEpExW	dll=rpcrt4 x86=20	__declspec(dllimport) _Must_inspect_result_ RPC_STATUS __stdcall RpcServerUseProtseqEpExW(_In_ RPC_WSTR Protseq, _In_ unsigned int MaxCalls, _In_ RPC_WSTR Endpoint, _In_opt_ void *SecurityDescriptor, _In_ PRPC_POLICY Policy)
+fn	RpcServerUseProtseqIfA	dll=rpcrt4 x86=16	__declspec(dllimport) _Must_inspect_result_ RPC_STATUS __stdcall RpcServerUseProtseqIfA(_In_ RPC_CSTR Protseq, _In_ unsigned int MaxCalls, _In_ RPC_IF_HANDLE IfSpec, _In_opt_ void *SecurityDescriptor)
+fn	RpcServerUseProtseqIfExA	dll=rpcrt4 x86=20	__declspec(dllimport) _Must_inspect_result_ RPC_STATUS __stdcall RpcServerUseProtseqIfExA(_In_ RPC_CSTR Protseq, _In_ unsigned int MaxCalls, _In_ RPC_IF_HANDLE IfSpec, _In_opt_ void *SecurityDescriptor, _In_ PRPC_POLICY Policy)
+fn	RpcServerUseProtseqIfW	dll=rpcrt4 x86=16	__declspec(dllimport) _Must_inspect_result_ RPC_STATUS __stdcall RpcServerUseProtseqIfW(_In_ RPC_WSTR Protseq, _In_ unsigned int MaxCalls, _In_ RPC_IF_HANDLE IfSpec, _In_opt_ void *SecurityDescriptor)
+fn	RpcServerUseProtseqIfExW	dll=rpcrt4 x86=20	__declspec(dllimport) _Must_inspect_result_ RPC_STATUS __stdcall RpcServerUseProtseqIfExW(_In_ RPC_WSTR Protseq, _In_ unsigned int MaxCalls, _In_ RPC_IF_HANDLE IfSpec, _In_opt_ void *SecurityDescriptor, _In_ PRPC_POLICY Policy)
+fn	RpcServerYield	dll=rpcrt4 x86=0	__declspec(dllimport) void __stdcall RpcServerYield(void)
+fn	RpcMgmtStatsVectorFree	dll=rpcrt4 x86=4	__declspec(dllimport) RPC_STATUS __stdcall RpcMgmtStatsVectorFree(_Inout_ RPC_STATS_VECTOR **StatsVector)
+fn	RpcMgmtInqStats	dll=rpcrt4 x86=8	__declspec(dllimport) _Must_inspect_result_ RPC_STATUS __stdcall RpcMgmtInqStats(_In_opt_ RPC_BINDING_HANDLE Binding, RPC_STATS_VECTOR **Statistics)
+fn	RpcMgmtIsServerListening	dll=rpcrt4 x86=4	__declspec(dllimport) _Must_inspect_result_ RPC_STATUS __stdcall RpcMgmtIsServerListening(_In_opt_ RPC_BINDING_HANDLE Binding)
+fn	RpcMgmtStopServerListening	dll=rpcrt4 x86=4	__declspec(dllimport) _Must_inspect_result_ RPC_STATUS __stdcall RpcMgmtStopServerListening(_In_opt_ RPC_BINDING_HANDLE Binding)
+fn	RpcMgmtWaitServerListen	dll=rpcrt4 x86=0	__declspec(dllimport) _Must_inspect_result_ RPC_STATUS __stdcall RpcMgmtWaitServerListen(void)
+fn	RpcMgmtSetServerStackSize	dll=rpcrt4 x86=4	__declspec(dllimport) _Must_inspect_result_ RPC_STATUS __stdcall RpcMgmtSetServerStackSize(_In_ unsigned long ThreadStackSize)
+fn	RpcSsDontSerializeContext	dll=rpcrt4 x86=0	__declspec(dllimport) void __stdcall RpcSsDontSerializeContext(void)
+fn	RpcMgmtEnableIdleCleanup	dll=rpcrt4 x86=0	__declspec(dllimport) _Must_inspect_result_ RPC_STATUS __stdcall RpcMgmtEnableIdleCleanup(void)
+fn	RpcMgmtInqIfIds	dll=rpcrt4 x86=8	__declspec(dllimport) _Must_inspect_result_ RPC_STATUS __stdcall RpcMgmtInqIfIds(_In_opt_ RPC_BINDING_HANDLE Binding, RPC_IF_ID_VECTOR **IfIdVector)
+fn	RpcIfIdVectorFree	x86=4 no=it is in several DLLs, rpcns4.dll and rpcrt4.dll	__declspec(dllimport) RPC_STATUS __stdcall RpcIfIdVectorFree(_Inout_ RPC_IF_ID_VECTOR **IfIdVector)
+fn	RpcMgmtInqServerPrincNameA	dll=rpcrt4 x86=12	__declspec(dllimport) _Must_inspect_result_ RPC_STATUS __stdcall RpcMgmtInqServerPrincNameA(_In_opt_ RPC_BINDING_HANDLE Binding, _In_ unsigned long AuthnSvc, RPC_CSTR *ServerPrincName)
+fn	RpcMgmtInqServerPrincNameW	dll=rpcrt4 x86=12	__declspec(dllimport) _Must_inspect_result_ RPC_STATUS __stdcall RpcMgmtInqServerPrincNameW(_In_opt_ RPC_BINDING_HANDLE Binding, _In_ unsigned long AuthnSvc, RPC_WSTR *ServerPrincName)
+fn	RpcServerInqDefaultPrincNameA	dll=rpcrt4 x86=8	__declspec(dllimport) _Must_inspect_result_ RPC_STATUS __stdcall RpcServerInqDefaultPrincNameA(_In_ unsigned long AuthnSvc, RPC_CSTR *PrincName)
+fn	RpcServerInqDefaultPrincNameW	dll=rpcrt4 x86=8	__declspec(dllimport) _Must_inspect_result_ RPC_STATUS __stdcall RpcServerInqDefaultPrincNameW(_In_ unsigned long AuthnSvc, RPC_WSTR *PrincName)
+fn	RpcEpResolveBinding	dll=rpcrt4 x86=8	__declspec(dllimport) _Must_inspect_result_ RPC_STATUS __stdcall RpcEpResolveBinding(_In_ RPC_BINDING_HANDLE Binding, _In_ RPC_IF_HANDLE IfSpec)
+fn	RpcNsBindingInqEntryNameA	dll=rpcrt4 x86=12	__declspec(dllimport) _Must_inspect_result_ RPC_STATUS __stdcall RpcNsBindingInqEntryNameA(_In_ RPC_BINDING_HANDLE Binding, _In_ unsigned long EntryNameSyntax, RPC_CSTR *EntryName)
+fn	RpcNsBindingInqEntryNameW	dll=rpcrt4 x86=12	__declspec(dllimport) _Must_inspect_result_ RPC_STATUS __stdcall RpcNsBindingInqEntryNameW(_In_ RPC_BINDING_HANDLE Binding, _In_ unsigned long EntryNameSyntax, RPC_WSTR *EntryName)
+fn	RpcBindingCreateA	dll=rpcrt4 x86=16	__declspec(dllimport) RPC_STATUS __stdcall RpcBindingCreateA(_In_ RPC_BINDING_HANDLE_TEMPLATE_V1_A *Template, _In_opt_ RPC_BINDING_HANDLE_SECURITY_V1_A *Security, _In_opt_ RPC_BINDING_HANDLE_OPTIONS_V1 *Options, _Out_ RPC_BINDING_HANDLE *Binding)
+fn	RpcBindingCreateW	dll=rpcrt4 x86=16	__declspec(dllimport) RPC_STATUS __stdcall RpcBindingCreateW(_In_ RPC_BINDING_HANDLE_TEMPLATE_V1_W *Template, _In_opt_ RPC_BINDING_HANDLE_SECURITY_V1_W *Security, _In_opt_ RPC_BINDING_HANDLE_OPTIONS_V1 *Options, _Out_ RPC_BINDING_HANDLE *Binding)
+fn	RpcServerInqBindingHandle	dll=rpcrt4 x86=4	__declspec(dllimport) RPC_STATUS __stdcall RpcServerInqBindingHandle(_Out_ RPC_BINDING_HANDLE *Binding)
+fn	RpcImpersonateClient	dll=rpcrt4 x86=4	__declspec(dllimport) _Must_inspect_result_ RPC_STATUS __stdcall RpcImpersonateClient(_In_opt_ RPC_BINDING_HANDLE BindingHandle)
+fn	RpcImpersonateClient2	dll=rpcrt4 x86=4	__declspec(dllimport) RPC_STATUS __stdcall RpcImpersonateClient2(_In_opt_ RPC_BINDING_HANDLE BindingHandle)
+fn	RpcRevertToSelfEx	dll=rpcrt4 x86=4	__declspec(dllimport) _Must_inspect_result_ RPC_STATUS __stdcall RpcRevertToSelfEx(_In_opt_ RPC_BINDING_HANDLE BindingHandle)
+fn	RpcRevertToSelf	dll=rpcrt4 x86=0	__declspec(dllimport) _Must_inspect_result_ RPC_STATUS __stdcall RpcRevertToSelf(void)
+fn	RpcImpersonateClientContainer	dll=rpcrt4 x86=4	__declspec(dllimport) _Must_inspect_result_ RPC_STATUS __stdcall RpcImpersonateClientContainer(_In_opt_ RPC_BINDING_HANDLE BindingHandle)
+fn	RpcRevertContainerImpersonation	dll=rpcrt4 x86=0	__declspec(dllimport) _Must_inspect_result_ RPC_STATUS __stdcall RpcRevertContainerImpersonation(void)
+fn	RpcBindingInqAuthClientA	dll=rpcrt4 x86=24	__declspec(dllimport) _Must_inspect_result_ RPC_STATUS __stdcall RpcBindingInqAuthClientA(_In_opt_ RPC_BINDING_HANDLE ClientBinding, _Out_ RPC_AUTHZ_HANDLE *Privs, RPC_CSTR *ServerPrincName, _Out_opt_ unsigned long *AuthnLevel, _Out_opt_ unsigned long *AuthnSvc, _Out_opt_ unsigned long *AuthzSvc)
+fn	RpcBindingInqAuthClientW	dll=rpcrt4 x86=24	__declspec(dllimport) _Must_inspect_result_ RPC_STATUS __stdcall RpcBindingInqAuthClientW(_In_opt_ RPC_BINDING_HANDLE ClientBinding, _Out_ RPC_AUTHZ_HANDLE *Privs, RPC_WSTR *ServerPrincName, _Out_opt_ unsigned long *AuthnLevel, _Out_opt_ unsigned long *AuthnSvc, _Out_opt_ unsigned long *AuthzSvc)
+fn	RpcBindingInqAuthClientExA	dll=rpcrt4 x86=28	__declspec(dllimport) RPC_STATUS __stdcall RpcBindingInqAuthClientExA(_In_opt_ RPC_BINDING_HANDLE ClientBinding, _Out_ RPC_AUTHZ_HANDLE *Privs, RPC_CSTR *ServerPrincName, _Out_opt_ unsigned long *AuthnLevel, _Out_opt_ unsigned long *AuthnSvc, _Out_opt_ unsigned long *AuthzSvc, _In_ unsigned long Flags)
+fn	RpcBindingInqAuthClientExW	dll=rpcrt4 x86=28	__declspec(dllimport) RPC_STATUS __stdcall RpcBindingInqAuthClientExW(_In_opt_ RPC_BINDING_HANDLE ClientBinding, _Out_ RPC_AUTHZ_HANDLE *Privs, RPC_WSTR *ServerPrincName, _Out_opt_ unsigned long *AuthnLevel, _Out_opt_ unsigned long *AuthnSvc, _Out_opt_ unsigned long *AuthzSvc, _In_ unsigned long Flags)
+fn	RpcBindingInqAuthInfoA	dll=rpcrt4 x86=24	__declspec(dllimport) _Must_inspect_result_ RPC_STATUS __stdcall RpcBindingInqAuthInfoA(_In_ RPC_BINDING_HANDLE Binding, RPC_CSTR *ServerPrincName, _Out_opt_ unsigned long *AuthnLevel, _Out_opt_ unsigned long *AuthnSvc, _Out_opt_ RPC_AUTH_IDENTITY_HANDLE *AuthIdentity, _Out_opt_ unsigned long *AuthzSvc)
+fn	RpcBindingInqAuthInfoW	dll=rpcrt4 x86=24	__declspec(dllimport) _Must_inspect_result_ RPC_STATUS __stdcall RpcBindingInqAuthInfoW(_In_ RPC_BINDING_HANDLE Binding, RPC_WSTR *ServerPrincName, _Out_opt_ unsigned long *AuthnLevel, _Out_opt_ unsigned long *AuthnSvc, _Out_opt_ RPC_AUTH_IDENTITY_HANDLE *AuthIdentity, _Out_opt_ unsigned long *AuthzSvc)
+fn	RpcBindingSetAuthInfoA	dll=rpcrt4 x86=24	__declspec(dllimport) _Must_inspect_result_ RPC_STATUS __stdcall RpcBindingSetAuthInfoA(_In_ RPC_BINDING_HANDLE Binding, _In_opt_ RPC_CSTR ServerPrincName, _In_ unsigned long AuthnLevel, _In_ unsigned long AuthnSvc, _In_opt_ RPC_AUTH_IDENTITY_HANDLE AuthIdentity, _In_ unsigned long AuthzSvc)
+fn	RpcBindingSetAuthInfoExA	dll=rpcrt4 x86=28	__declspec(dllimport) _Must_inspect_result_ RPC_STATUS __stdcall RpcBindingSetAuthInfoExA(_In_ RPC_BINDING_HANDLE Binding, _In_opt_ RPC_CSTR ServerPrincName, _In_ unsigned long AuthnLevel, _In_ unsigned long AuthnSvc, _In_opt_ RPC_AUTH_IDENTITY_HANDLE AuthIdentity, _In_ unsigned long AuthzSvc, _In_opt_ RPC_SECURITY_QOS *SecurityQos)
+fn	RpcBindingSetAuthInfoW	dll=rpcrt4 x86=24	__declspec(dllimport) _Must_inspect_result_ RPC_STATUS __stdcall RpcBindingSetAuthInfoW(_In_ RPC_BINDING_HANDLE Binding, _In_opt_ RPC_WSTR ServerPrincName, _In_ unsigned long AuthnLevel, _In_ unsigned long AuthnSvc, _In_opt_ RPC_AUTH_IDENTITY_HANDLE AuthIdentity, _In_ unsigned long AuthzSvc)
+fn	RpcBindingSetAuthInfoExW	dll=rpcrt4 x86=28	__declspec(dllimport) _Must_inspect_result_ RPC_STATUS __stdcall RpcBindingSetAuthInfoExW(_In_ RPC_BINDING_HANDLE Binding, _In_opt_ RPC_WSTR ServerPrincName, _In_ unsigned long AuthnLevel, _In_ unsigned long AuthnSvc, _In_opt_ RPC_AUTH_IDENTITY_HANDLE AuthIdentity, _In_ unsigned long AuthzSvc, _In_opt_ RPC_SECURITY_QOS *SecurityQOS)
+fn	RpcBindingInqAuthInfoExA	dll=rpcrt4 x86=32	__declspec(dllimport) _Must_inspect_result_ RPC_STATUS __stdcall RpcBindingInqAuthInfoExA(_In_ RPC_BINDING_HANDLE Binding, RPC_CSTR *ServerPrincName, _Out_opt_ unsigned long *AuthnLevel, _Out_opt_ unsigned long *AuthnSvc, _Out_opt_ RPC_AUTH_IDENTITY_HANDLE *AuthIdentity, _Out_opt_ unsigned long *AuthzSvc, _In_ unsigned long RpcQosVersion, _Out_opt_ RPC_SECURITY_QOS *SecurityQOS)
+fn	RpcBindingInqAuthInfoExW	dll=rpcrt4 x86=32	__declspec(dllimport) _Must_inspect_result_ RPC_STATUS __stdcall RpcBindingInqAuthInfoExW(_In_ RPC_BINDING_HANDLE Binding, RPC_WSTR *ServerPrincName, _Out_opt_ unsigned long *AuthnLevel, _Out_opt_ unsigned long *AuthnSvc, _Out_opt_ RPC_AUTH_IDENTITY_HANDLE *AuthIdentity, _Out_opt_ unsigned long *AuthzSvc, _In_ unsigned long RpcQosVersion, _Out_opt_ RPC_SECURITY_QOS *SecurityQOS)
+fn	RpcServerCompleteSecurityCallback	dll=rpcrt4 x86=8	__declspec(dllimport) RPC_STATUS __stdcall RpcServerCompleteSecurityCallback(_In_ RPC_BINDING_HANDLE BindingHandle, _In_ RPC_STATUS Status)
+fn	RpcServerRegisterAuthInfoA	dll=rpcrt4 x86=16	__declspec(dllimport) _Must_inspect_result_ RPC_STATUS __stdcall RpcServerRegisterAuthInfoA(_In_opt_ RPC_CSTR ServerPrincName, _In_ unsigned long AuthnSvc, _In_opt_ RPC_AUTH_KEY_RETRIEVAL_FN GetKeyFn, _In_opt_ void *Arg)
+fn	RpcServerRegisterAuthInfoW	dll=rpcrt4 x86=16	__declspec(dllimport) _Must_inspect_result_ RPC_STATUS __stdcall RpcServerRegisterAuthInfoW(_In_opt_ RPC_WSTR ServerPrincName, _In_ unsigned long AuthnSvc, _In_opt_ RPC_AUTH_KEY_RETRIEVAL_FN GetKeyFn, _In_opt_ void *Arg)
+fn	RpcBindingServerFromClient	dll=rpcrt4 x86=8	__declspec(dllimport) _Must_inspect_result_ RPC_STATUS __stdcall RpcBindingServerFromClient(_In_opt_ RPC_BINDING_HANDLE ClientBinding, _Out_ RPC_BINDING_HANDLE *ServerBinding)
+fn	RpcRaiseException	dll=rpcrt4 x86=4	__declspec(dllimport) __declspec(noreturn) void __stdcall RpcRaiseException(_In_ RPC_STATUS exception)
+fn	RpcTestCancel	dll=rpcrt4 x86=0	__declspec(dllimport) _Must_inspect_result_ RPC_STATUS __stdcall RpcTestCancel(void)
+fn	RpcServerTestCancel	dll=rpcrt4 x86=4	__declspec(dllimport) _Must_inspect_result_ RPC_STATUS __stdcall RpcServerTestCancel(_In_opt_ RPC_BINDING_HANDLE BindingHandle)
+fn	RpcCancelThread	dll=rpcrt4 x86=4	__declspec(dllimport) _Must_inspect_result_ RPC_STATUS __stdcall RpcCancelThread(_In_ void *Thread)
+fn	RpcCancelThreadEx	dll=rpcrt4 x86=8	__declspec(dllimport) RPC_STATUS __stdcall RpcCancelThreadEx(_In_ void *Thread, _In_ long Timeout)
+fn	UuidCreate	dll=rpcrt4 x86=4	__declspec(dllimport) _Must_inspect_result_ RPC_STATUS __stdcall UuidCreate(_Out_ UUID *Uuid)
+fn	UuidCreateSequential	dll=rpcrt4 x86=4	__declspec(dllimport) RPC_STATUS __stdcall UuidCreateSequential(_Out_ UUID *Uuid)
+fn	UuidToStringA	dll=rpcrt4 x86=8	__declspec(dllimport) _Must_inspect_result_ RPC_STATUS __stdcall UuidToStringA(_In_ const UUID *Uuid, RPC_CSTR *StringUuid)
+fn	UuidFromStringA	dll=rpcrt4 x86=8	__declspec(dllimport) _Must_inspect_result_ RPC_STATUS __stdcall UuidFromStringA(_In_opt_ RPC_CSTR StringUuid, _Out_ UUID *Uuid)
+fn	UuidToStringW	dll=rpcrt4 x86=8	__declspec(dllimport) _Must_inspect_result_ RPC_STATUS __stdcall UuidToStringW(_In_ const UUID *Uuid, RPC_WSTR *StringUuid)
+fn	UuidFromStringW	dll=rpcrt4 x86=8	__declspec(dllimport) _Must_inspect_result_ RPC_STATUS __stdcall UuidFromStringW(_In_opt_ RPC_WSTR StringUuid, _Out_ UUID *Uuid)
+fn	UuidCompare	dll=rpcrt4 x86=12	__declspec(dllimport) signed int __stdcall UuidCompare(_In_ UUID *Uuid1, _In_ UUID *Uuid2, _Out_ RPC_STATUS *Status)
+fn	UuidCreateNil	dll=rpcrt4 x86=4	__declspec(dllimport) _Must_inspect_result_ RPC_STATUS __stdcall UuidCreateNil(_Out_ UUID *NilUuid)
+fn	UuidEqual	dll=rpcrt4 x86=12	__declspec(dllimport) int __stdcall UuidEqual(_In_ UUID *Uuid1, _In_ UUID *Uuid2, _Out_ RPC_STATUS *Status)
+fn	UuidHash	dll=rpcrt4 x86=8	__declspec(dllimport) unsigned short __stdcall UuidHash(_In_ UUID *Uuid, _Out_ RPC_STATUS *Status)
+fn	UuidIsNil	dll=rpcrt4 x86=8	__declspec(dllimport) int __stdcall UuidIsNil(_In_ UUID *Uuid, _Out_ RPC_STATUS *Status)
+fn	RpcEpRegisterNoReplaceA	dll=rpcrt4 x86=16	__declspec(dllimport) _Must_inspect_result_ RPC_STATUS __stdcall RpcEpRegisterNoReplaceA(_In_ RPC_IF_HANDLE IfSpec, _In_ RPC_BINDING_VECTOR *BindingVector, _In_opt_ UUID_VECTOR *UuidVector, _In_opt_ RPC_CSTR Annotation)
+fn	RpcEpRegisterNoReplaceW	dll=rpcrt4 x86=16	__declspec(dllimport) _Must_inspect_result_ RPC_STATUS __stdcall RpcEpRegisterNoReplaceW(_In_ RPC_IF_HANDLE IfSpec, _In_ RPC_BINDING_VECTOR *BindingVector, _In_opt_ UUID_VECTOR *UuidVector, _In_opt_ RPC_WSTR Annotation)
+fn	RpcEpRegisterA	dll=rpcrt4 x86=16	__declspec(dllimport) _Must_inspect_result_ RPC_STATUS __stdcall RpcEpRegisterA(_In_ RPC_IF_HANDLE IfSpec, _In_ RPC_BINDING_VECTOR *BindingVector, _In_opt_ UUID_VECTOR *UuidVector, _In_opt_ RPC_CSTR Annotation)
+fn	RpcEpRegisterW	dll=rpcrt4 x86=16	__declspec(dllimport) _Must_inspect_result_ RPC_STATUS __stdcall RpcEpRegisterW(_In_ RPC_IF_HANDLE IfSpec, _In_ RPC_BINDING_VECTOR *BindingVector, _In_opt_ UUID_VECTOR *UuidVector, _In_opt_ RPC_WSTR Annotation)
+fn	RpcEpUnregister	dll=rpcrt4 x86=12	__declspec(dllimport) _Must_inspect_result_ RPC_STATUS __stdcall RpcEpUnregister(_In_ RPC_IF_HANDLE IfSpec, _In_ RPC_BINDING_VECTOR *BindingVector, _In_opt_ UUID_VECTOR *UuidVector)
+fn	DceErrorInqTextA	dll=rpcrt4 x86=8	__declspec(dllimport) _Must_inspect_result_ RPC_STATUS __stdcall DceErrorInqTextA(_In_ RPC_STATUS RpcStatus, _Out_writes_(256) RPC_CSTR ErrorText)
+fn	DceErrorInqTextW	dll=rpcrt4 x86=8	__declspec(dllimport) _Must_inspect_result_ RPC_STATUS __stdcall DceErrorInqTextW(_In_ RPC_STATUS RpcStatus, _Out_writes_(256) RPC_WSTR ErrorText)
+fn	RpcMgmtEpEltInqBegin	dll=rpcrt4 x86=24	__declspec(dllimport) _Must_inspect_result_ RPC_STATUS __stdcall RpcMgmtEpEltInqBegin(_In_opt_ RPC_BINDING_HANDLE EpBinding, _In_ unsigned long InquiryType, _In_opt_ RPC_IF_ID *IfId, _In_opt_ unsigned long VersOption, _In_opt_ UUID *ObjectUuid, _Out_ RPC_EP_INQ_HANDLE *InquiryContext)
+fn	RpcMgmtEpEltInqDone	dll=rpcrt4 x86=4	__declspec(dllimport) _Must_inspect_result_ RPC_STATUS __stdcall RpcMgmtEpEltInqDone(_Inout_ RPC_EP_INQ_HANDLE *InquiryContext)
+fn	RpcMgmtEpEltInqNextA	dll=rpcrt4 x86=20	__declspec(dllimport) _Must_inspect_result_ RPC_STATUS __stdcall RpcMgmtEpEltInqNextA(_In_ RPC_EP_INQ_HANDLE InquiryContext, _Out_ RPC_IF_ID *IfId, _Out_opt_ RPC_BINDING_HANDLE *Binding, _Out_opt_ UUID *ObjectUuid, RPC_CSTR *Annotation)
+fn	RpcMgmtEpEltInqNextW	dll=rpcrt4 x86=20	__declspec(dllimport) _Must_inspect_result_ RPC_STATUS __stdcall RpcMgmtEpEltInqNextW(_In_ RPC_EP_INQ_HANDLE InquiryContext, _Out_ RPC_IF_ID *IfId, _Out_opt_ RPC_BINDING_HANDLE *Binding, _Out_opt_ UUID *ObjectUuid, RPC_WSTR *Annotation)
+fn	RpcMgmtEpUnregister	dll=rpcrt4 x86=16	__declspec(dllimport) _Must_inspect_result_ RPC_STATUS __stdcall RpcMgmtEpUnregister(_In_opt_ RPC_BINDING_HANDLE EpBinding, _In_ RPC_IF_ID *IfId, _In_ RPC_BINDING_HANDLE Binding, _In_opt_ UUID *ObjectUuid)
+fn	RpcMgmtSetAuthorizationFn	dll=rpcrt4 x86=4	__declspec(dllimport) _Must_inspect_result_ RPC_STATUS __stdcall RpcMgmtSetAuthorizationFn(_In_ RPC_MGMT_AUTHORIZATION_FN AuthorizationFn)
+fn	RpcExceptionFilter	dll=rpcrt4 x86=4	__declspec(dllimport) int __stdcall RpcExceptionFilter(_In_ unsigned long ExceptionCode)
+fn	RpcServerInterfaceGroupCreateW	dll=rpcrt4 x86=32	__declspec(dllimport) RPC_STATUS __stdcall RpcServerInterfaceGroupCreateW(_In_reads_(NumIfs) RPC_INTERFACE_TEMPLATEW *Interfaces, _In_ unsigned long NumIfs, _In_reads_(NumEndpoints) RPC_ENDPOINT_TEMPLATEW *Endpoints, _In_ unsigned long NumEndpoints, _In_ unsigned long IdlePeriod, _In_ RPC_INTERFACE_GROUP_IDLE_CALLBACK_FN IdleCallbackFn, _In_ void *IdleCallbackContext, _Out_ PRPC_INTERFACE_GROUP IfGroup)
+fn	RpcServerInterfaceGroupCreateA	dll=rpcrt4 x86=32	__declspec(dllimport) RPC_STATUS __stdcall RpcServerInterfaceGroupCreateA(_In_reads_(NumIfs) RPC_INTERFACE_TEMPLATEA *Interfaces, _In_ unsigned long NumIfs, _In_reads_(NumEndpoints) RPC_ENDPOINT_TEMPLATEA *Endpoints, _In_ unsigned long NumEndpoints, _In_ unsigned long IdlePeriod, _In_ RPC_INTERFACE_GROUP_IDLE_CALLBACK_FN IdleCallbackFn, _In_ void *IdleCallbackContext, _Out_ PRPC_INTERFACE_GROUP IfGroup)
+fn	RpcServerInterfaceGroupClose	dll=rpcrt4 x86=4	__declspec(dllimport) RPC_STATUS __stdcall RpcServerInterfaceGroupClose(_In_ RPC_INTERFACE_GROUP IfGroup)
+fn	RpcServerInterfaceGroupActivate	dll=rpcrt4 x86=4	__declspec(dllimport) RPC_STATUS __stdcall RpcServerInterfaceGroupActivate(_In_ RPC_INTERFACE_GROUP IfGroup)
+fn	RpcServerInterfaceGroupDeactivate	dll=rpcrt4 x86=8	__declspec(dllimport) RPC_STATUS __stdcall RpcServerInterfaceGroupDeactivate(_In_ RPC_INTERFACE_GROUP IfGroup, _In_ unsigned long ForceDeactivation)
+fn	RpcServerInterfaceGroupInqBindings	dll=rpcrt4 x86=8	__declspec(dllimport) RPC_STATUS __stdcall RpcServerInterfaceGroupInqBindings(_In_ RPC_INTERFACE_GROUP IfGroup, RPC_BINDING_VECTOR **BindingVector)
+type	RPC_CSTR		typedef _Null_terminated_ unsigned char *RPC_CSTR
+type	RPC_WSTR		typedef _Null_terminated_ unsigned short *RPC_WSTR
+type	RPC_BINDING_HANDLE		typedef I_RPC_HANDLE RPC_BINDING_HANDLE
+type	handle_t		typedef RPC_BINDING_HANDLE handle_t
+type	UUID		typedef GUID UUID
+type	RPC_BINDING_VECTOR	pack=8/0	typedef struct _RPC_BINDING_VECTOR { unsigned long Count; _Field_size_(Count) RPC_BINDING_HANDLE BindingH[1]; } RPC_BINDING_VECTOR
+type	UUID_VECTOR	pack=8/0	typedef struct _UUID_VECTOR { unsigned long Count; _Field_size_(Count) UUID *Uuid[1]; } UUID_VECTOR
+type	RPC_IF_HANDLE		typedef void *RPC_IF_HANDLE
+type	RPC_IF_ID	pack=8/0	typedef struct _RPC_IF_ID { UUID Uuid; unsigned short VersMajor; unsigned short VersMinor; } RPC_IF_ID
+type	RPC_PROTSEQ_VECTORA	pack=8/0	typedef struct _RPC_PROTSEQ_VECTORA { unsigned int Count; unsigned char *Protseq[1]; } RPC_PROTSEQ_VECTORA
+type	RPC_PROTSEQ_VECTORW	pack=8/0	typedef struct _RPC_PROTSEQ_VECTORW { unsigned int Count; unsigned short *Protseq[1]; } RPC_PROTSEQ_VECTORW
+type	RPC_POLICY,PRPC_POLICY	pack=8/0	typedef struct _RPC_POLICY { unsigned int Length; unsigned long EndpointFlags; unsigned long NICFlags; } RPC_POLICY, *PRPC_POLICY
+type	RPC_OBJECT_INQ_FN		typedef void __stdcall RPC_OBJECT_INQ_FN(_In_ UUID *ObjectUuid, _Out_ UUID *TypeUuid, _Out_ RPC_STATUS *Status)
+type	RPC_IF_CALLBACK_FN		_Success_(return == 0) typedef RPC_STATUS __stdcall RPC_IF_CALLBACK_FN(_In_ RPC_IF_HANDLE InterfaceUuid, _In_ void *Context)
+type	RPC_STATS_VECTOR	pack=8/0	typedef struct { unsigned int Count; unsigned long Stats[1]; } RPC_STATS_VECTOR
+type	RPC_IF_ID_VECTOR	pack=8/0	typedef struct { unsigned long Count; RPC_IF_ID *IfId[1]; } RPC_IF_ID_VECTOR
+type	RPC_AUTH_IDENTITY_HANDLE		typedef void *RPC_AUTH_IDENTITY_HANDLE
+type	RPC_AUTHZ_HANDLE		typedef void *RPC_AUTHZ_HANDLE
+type	RPC_SECURITY_QOS,PRPC_SECURITY_QOS	pack=8/0	typedef struct _RPC_SECURITY_QOS { unsigned long Version; unsigned long Capabilities; unsigned long IdentityTracking; unsigned long ImpersonationType; } RPC_SECURITY_QOS, *PRPC_SECURITY_QOS
+type	SEC_WINNT_AUTH_IDENTITY_W,PSEC_WINNT_AUTH_IDENTITY_W	pack=8/0	typedef struct _SEC_WINNT_AUTH_IDENTITY_W { _Field_size_bytes_((UserLength + 1) *sizeof(WCHAR)) unsigned short *User; unsigned long UserLength; _Field_size_bytes_((DomainLength + 1) *sizeof(WCHAR)) unsigned short *Domain; unsigned long DomainLength; _Field_size_bytes_((PasswordLength + 1) *sizeof(WCHAR)) unsigned short *Password; unsigned long PasswordLength; unsigned long Flags; } SEC_WINNT_AUTH_IDENTITY_W, *PSEC_WINNT_AUTH_IDENTITY_W
+type	SEC_WINNT_AUTH_IDENTITY_A,PSEC_WINNT_AUTH_IDENTITY_A	pack=8/0	typedef struct _SEC_WINNT_AUTH_IDENTITY_A { _Field_size_(UserLength + 1) unsigned char *User; unsigned long UserLength; _Field_size_(DomainLength + 1) unsigned char *Domain; unsigned long DomainLength; _Field_size_(PasswordLength + 1) unsigned char *Password; unsigned long PasswordLength; unsigned long Flags; } SEC_WINNT_AUTH_IDENTITY_A, *PSEC_WINNT_AUTH_IDENTITY_A
+type	RPC_BINDING_HANDLE_TEMPLATE_V1_W,PRPC_BINDING_HANDLE_TEMPLATE_V1_W	pack=8/0	typedef struct _RPC_BINDING_HANDLE_TEMPLATE_V1_W { unsigned long Version; unsigned long Flags; unsigned long ProtocolSequence; unsigned short *NetworkAddress; unsigned short *StringEndpoint; union { unsigned short *Reserved; } u1; UUID ObjectUuid; } RPC_BINDING_HANDLE_TEMPLATE_V1_W, *PRPC_BINDING_HANDLE_TEMPLATE_V1_W
+type	RPC_BINDING_HANDLE_TEMPLATE_V1_A,PRPC_BINDING_HANDLE_TEMPLATE_V1_A	pack=8/0	typedef struct _RPC_BINDING_HANDLE_TEMPLATE_V1_A { unsigned long Version; unsigned long Flags; unsigned long ProtocolSequence; unsigned char *NetworkAddress; unsigned char *StringEndpoint; union { unsigned char *Reserved; } u1; UUID ObjectUuid; } RPC_BINDING_HANDLE_TEMPLATE_V1_A, *PRPC_BINDING_HANDLE_TEMPLATE_V1_A
+type	RPC_BINDING_HANDLE_SECURITY_V1_W,PRPC_BINDING_HANDLE_SECURITY_V1_W	pack=8/0	typedef struct _RPC_BINDING_HANDLE_SECURITY_V1_W { unsigned long Version; unsigned short *ServerPrincName; unsigned long AuthnLevel; unsigned long AuthnSvc; SEC_WINNT_AUTH_IDENTITY_W *AuthIdentity; RPC_SECURITY_QOS *SecurityQos; } RPC_BINDING_HANDLE_SECURITY_V1_W, *PRPC_BINDING_HANDLE_SECURITY_V1_W
+type	RPC_BINDING_HANDLE_SECURITY_V1_A,PRPC_BINDING_HANDLE_SECURITY_V1_A	pack=8/0	typedef struct _RPC_BINDING_HANDLE_SECURITY_V1_A { unsigned long Version; unsigned char *ServerPrincName; unsigned long AuthnLevel; unsigned long AuthnSvc; SEC_WINNT_AUTH_IDENTITY_A *AuthIdentity; RPC_SECURITY_QOS *SecurityQos; } RPC_BINDING_HANDLE_SECURITY_V1_A, *PRPC_BINDING_HANDLE_SECURITY_V1_A
+type	RPC_BINDING_HANDLE_OPTIONS_V1,PRPC_BINDING_HANDLE_OPTIONS_V1	pack=8/0	typedef struct _RPC_BINDING_HANDLE_OPTIONS_V1 { unsigned long Version; unsigned long Flags; unsigned long ComTimeout; unsigned long CallTimeout; } RPC_BINDING_HANDLE_OPTIONS_V1, *PRPC_BINDING_HANDLE_OPTIONS_V1
+type	RPC_HTTP_REDIRECTOR_STAGE		typedef enum _RPC_HTTP_REDIRECTOR_STAGE { RPCHTTP_RS_REDIRECT = 1, RPCHTTP_RS_ACCESS_1, RPCHTTP_RS_SESSION, RPCHTTP_RS_ACCESS_2, RPCHTTP_RS_INTERFACE } RPC_HTTP_REDIRECTOR_STAGE
+type	RPC_AUTH_KEY_RETRIEVAL_FN		typedef void(__stdcall *RPC_AUTH_KEY_RETRIEVAL_FN)(_In_ void *Arg, _In_ RPC_WSTR ServerPrincName, _In_ unsigned long KeyVer, void **Key, _Out_ RPC_STATUS *Status)
+type	RPC_EP_INQ_HANDLE		typedef I_RPC_HANDLE *RPC_EP_INQ_HANDLE
+type	RPC_MGMT_AUTHORIZATION_FN		typedef int(__stdcall *RPC_MGMT_AUTHORIZATION_FN)(_In_ RPC_BINDING_HANDLE ClientBinding, _In_ unsigned long RequestedMgmtOperation, _Out_ RPC_STATUS *Status)
+type	RPC_INTERFACE_GROUP,PRPC_INTERFACE_GROUP		typedef void *RPC_INTERFACE_GROUP, **PRPC_INTERFACE_GROUP
+type	RPC_ENDPOINT_TEMPLATEW,PRPC_ENDPOINT_TEMPLATEW	pack=8/0	typedef struct { unsigned long Version; RPC_WSTR ProtSeq; RPC_WSTR Endpoint; void *SecurityDescriptor; unsigned long Backlog; } RPC_ENDPOINT_TEMPLATEW, *PRPC_ENDPOINT_TEMPLATEW
+type	RPC_ENDPOINT_TEMPLATEA,PRPC_ENDPOINT_TEMPLATEA	pack=8/0	typedef struct { unsigned long Version; RPC_CSTR ProtSeq; RPC_CSTR Endpoint; void *SecurityDescriptor; unsigned long Backlog; } RPC_ENDPOINT_TEMPLATEA, *PRPC_ENDPOINT_TEMPLATEA
+type	RPC_INTERFACE_TEMPLATEA,PRPC_INTERFACE_TEMPLATEA	pack=8/0	typedef struct { unsigned long Version; RPC_IF_HANDLE IfSpec; UUID *MgrTypeUuid; void *MgrEpv; unsigned int Flags; unsigned int MaxCalls; unsigned int MaxRpcSize; RPC_IF_CALLBACK_FN *IfCallback; UUID_VECTOR *UuidVector; RPC_CSTR Annotation; void *SecurityDescriptor; } RPC_INTERFACE_TEMPLATEA, *PRPC_INTERFACE_TEMPLATEA
+type	RPC_INTERFACE_TEMPLATEW,PRPC_INTERFACE_TEMPLATEW	pack=8/0	typedef struct { unsigned long Version; RPC_IF_HANDLE IfSpec; UUID *MgrTypeUuid; void *MgrEpv; unsigned int Flags; unsigned int MaxCalls; unsigned int MaxRpcSize; RPC_IF_CALLBACK_FN *IfCallback; UUID_VECTOR *UuidVector; RPC_WSTR Annotation; void *SecurityDescriptor; } RPC_INTERFACE_TEMPLATEW, *PRPC_INTERFACE_TEMPLATEW
+type	RPC_INTERFACE_GROUP_IDLE_CALLBACK_FN		typedef void __stdcall RPC_INTERFACE_GROUP_IDLE_CALLBACK_FN(_In_ RPC_INTERFACE_GROUP IfGroup, _In_ void *IdleCallbackContext, _In_ unsigned long IsGroupIdle)
+const	RPC_C_BINDING_INFINITE_TIMEOUT	10
+const	RPC_C_BINDING_MIN_TIMEOUT	0
+const	RPC_C_BINDING_DEFAULT_TIMEOUT	5
+const	RPC_C_BINDING_MAX_TIMEOUT	9
+const	RPC_C_CANCEL_INFINITE_TIMEOUT	-1
+const	RPC_C_LISTEN_MAX_CALLS_DEFAULT	1234
+const	RPC_C_PROTSEQ_MAX_REQS_DEFAULT	10
+const	RPC_C_BIND_TO_ALL_NICS	1
+const	RPC_C_USE_INTERNET_PORT	1
+const	RPC_C_USE_INTRANET_PORT	2
+const	RPC_C_DONT_FAIL	4
+const	RPC_C_RPCHTTP_USE_LOAD_BALANCE	8
+const	RPC_C_TRY_ENFORCE_MAX_CALLS	16
+const	RPC_C_OPT_BINDING_NONCAUSAL	9
+const	RPC_C_OPT_SECURITY_CALLBACK	10
+const	RPC_C_OPT_UNIQUE_BINDING	11
+const	RPC_C_OPT_TRANS_SEND_BUFFER_SIZE	5
+const	RPC_C_OPT_CALL_TIMEOUT	12
+const	RPC_C_OPT_DONT_LINGER	13
+const	RPC_C_OPT_TRUST_PEER	14
+const	RPC_C_OPT_ASYNC_BLOCK	15
+const	RPC_C_OPT_OPTIMIZE_TIME	16
+const	RPC_C_OPT_MAX_OPTIONS	17
+const	RPC_C_FULL_CERT_CHAIN	1
+const	RPC_C_STATS_CALLS_IN	0
+const	RPC_C_STATS_CALLS_OUT	1
+const	RPC_C_STATS_PKTS_IN	2
+const	RPC_C_STATS_PKTS_OUT	3
+const	RPC_C_AUTHN_LEVEL_DEFAULT	0
+const	RPC_C_AUTHN_LEVEL_NONE	1
+const	RPC_C_AUTHN_LEVEL_CONNECT	2
+const	RPC_C_AUTHN_LEVEL_CALL	3
+const	RPC_C_AUTHN_LEVEL_PKT	4
+const	RPC_C_AUTHN_LEVEL_PKT_INTEGRITY	5
+const	RPC_C_AUTHN_LEVEL_PKT_PRIVACY	6
+const	RPC_C_IMP_LEVEL_DEFAULT	0
+const	RPC_C_IMP_LEVEL_ANONYMOUS	1
+const	RPC_C_IMP_LEVEL_IDENTIFY	2
+const	RPC_C_IMP_LEVEL_IMPERSONATE	3
+const	RPC_C_IMP_LEVEL_DELEGATE	4
+const	RPC_C_QOS_IDENTITY_STATIC	0
+const	RPC_C_QOS_IDENTITY_DYNAMIC	1
+const	RPC_C_QOS_CAPABILITIES_DEFAULT	0
+const	RPC_C_QOS_CAPABILITIES_MUTUAL_AUTH	1
+const	RPC_C_QOS_CAPABILITIES_MAKE_FULLSIC	2
+const	RPC_C_QOS_CAPABILITIES_ANY_AUTHORITY	4
+const	RPC_C_QOS_CAPABILITIES_IGNORE_DELEGATE_FAILURE	8
+const	RPC_C_QOS_CAPABILITIES_LOCAL_MA_HINT	16
+const	RPC_C_QOS_CAPABILITIES_SCHANNEL_FULL_AUTH_IDENTITY	32
+const	RPC_C_PROTECT_LEVEL_DEFAULT	0
+const	RPC_C_PROTECT_LEVEL_NONE	1
+const	RPC_C_PROTECT_LEVEL_CONNECT	2
+const	RPC_C_PROTECT_LEVEL_CALL	3
+const	RPC_C_PROTECT_LEVEL_PKT	4
+const	RPC_C_PROTECT_LEVEL_PKT_INTEGRITY	5
+const	RPC_C_PROTECT_LEVEL_PKT_PRIVACY	6
+const	RPC_C_AUTHN_NONE	0
+const	RPC_C_AUTHN_DCE_PRIVATE	1
+const	RPC_C_AUTHN_DCE_PUBLIC	2
+const	RPC_C_AUTHN_DEC_PUBLIC	4
+const	RPC_C_AUTHN_GSS_NEGOTIATE	9
+const	RPC_C_AUTHN_WINNT	10
+const	RPC_C_AUTHN_GSS_SCHANNEL	14
+const	RPC_C_AUTHN_GSS_KERBEROS	16
+const	RPC_C_AUTHN_DPA	17
+const	RPC_C_AUTHN_MSN	18
+const	RPC_C_AUTHN_DIGEST	21
+const	RPC_C_AUTHN_KERNEL	20
+const	RPC_C_AUTHN_NEGO_EXTENDER	30
+const	RPC_C_AUTHN_PKU2U	31
+const	RPC_C_AUTHN_LIVE_SSP	32
+const	RPC_C_AUTHN_LIVEXP_SSP	35
+const	RPC_C_AUTHN_CLOUD_AP	36
+const	RPC_C_AUTHN_MSONLINE	82
+const	RPC_C_AUTHN_MQ	100
+const	RPC_C_AUTHN_DEFAULT	4294967295
+const	RPC_C_SECURITY_QOS_VERSION	1
+const	RPC_C_SECURITY_QOS_VERSION_1	1
+const	SEC_WINNT_AUTH_IDENTITY_ANSI	1
+const	SEC_WINNT_AUTH_IDENTITY_UNICODE	2
+const	RPC_C_SECURITY_QOS_VERSION_2	2
+const	RPC_C_AUTHN_INFO_TYPE_HTTP	1
+const	RPC_C_HTTP_AUTHN_TARGET_SERVER	1
+const	RPC_C_HTTP_AUTHN_TARGET_PROXY	2
+const	RPC_C_HTTP_AUTHN_SCHEME_BASIC	1
+const	RPC_C_HTTP_AUTHN_SCHEME_NTLM	2
+const	RPC_C_HTTP_AUTHN_SCHEME_PASSPORT	4
+const	RPC_C_HTTP_AUTHN_SCHEME_DIGEST	8
+const	RPC_C_HTTP_AUTHN_SCHEME_NEGOTIATE	16
+const	RPC_C_HTTP_AUTHN_SCHEME_CERT	65536
+const	RPC_C_HTTP_FLAG_USE_SSL	1
+const	RPC_C_HTTP_FLAG_USE_FIRST_AUTH_SCHEME	2
+const	RPC_C_HTTP_FLAG_IGNORE_CERT_CN_INVALID	8
+const	RPC_C_HTTP_FLAG_ENABLE_CERT_REVOCATION_CHECK	16
+const	RPC_C_SECURITY_QOS_VERSION_3	3
+const	RPC_C_SECURITY_QOS_VERSION_4	4
+const	RPC_C_SECURITY_QOS_VERSION_5	5
+const	RPC_PROTSEQ_TCP	1
+const	RPC_PROTSEQ_NMP	2
+const	RPC_PROTSEQ_LRPC	3
+const	RPC_PROTSEQ_HTTP	4
+const	RPC_BHT_OBJECT_UUID_VALID	1
+const	RPC_BHO_NONCAUSAL	1
+const	RPC_BHO_DONTLINGER	2
+const	RPC_BHO_EXCLUSIVE_AND_GUARANTEED	4
+const	RPC_C_AUTHZ_NONE	0
+const	RPC_C_AUTHZ_NAME	1
+const	RPC_C_AUTHZ_DCE	2
+const	RPC_C_AUTHZ_DEFAULT	4294967295
+const	DCE_C_ERROR_STRING_LEN	256
+const	RPC_C_EP_ALL_ELTS	0
+const	RPC_C_EP_MATCH_BY_IF	1
+const	RPC_C_EP_MATCH_BY_OBJ	2
+const	RPC_C_EP_MATCH_BY_BOTH	3
+const	RPC_C_VERS_ALL	1
+const	RPC_C_VERS_COMPATIBLE	2
+const	RPC_C_VERS_EXACT	3
+const	RPC_C_VERS_MAJOR_ONLY	4
+const	RPC_C_VERS_UPTO	5
+const	RPC_C_MGMT_INQ_IF_IDS	0
+const	RPC_C_MGMT_INQ_PRINC_NAME	1
+const	RPC_C_MGMT_INQ_STATS	2
+const	RPC_C_MGMT_IS_SERVER_LISTEN	3
+const	RPC_C_MGMT_STOP_SERVER_LISTEN	4
+const	RPC_C_PARM_MAX_PACKET_LENGTH	1
+const	RPC_C_PARM_BUFFER_LENGTH	2
+const	RPC_IF_AUTOLISTEN	1
+const	RPC_IF_OLE	2
+const	RPC_IF_ALLOW_UNKNOWN_AUTHORITY	4
+const	RPC_IF_ALLOW_SECURE_ONLY	8
+const	RPC_IF_ALLOW_CALLBACKS_WITH_NO_AUTH	16
+const	RPC_IF_ALLOW_LOCAL_ONLY	32
+const	RPC_IF_SEC_NO_CACHE	64
+const	RPC_IF_SEC_CACHE_PER_PROC	128
+const	RPC_IF_ASYNC_CALLBACK	256
+const	RPC_FW_IF_FLAG_DCOM	1
+const	RPCHTTP_RS_REDIRECT	1
+const	RPCHTTP_RS_ACCESS_1	2
+const	RPCHTTP_RS_SESSION	3
+const	RPCHTTP_RS_ACCESS_2	4
+const	RPCHTTP_RS_INTERFACE	5

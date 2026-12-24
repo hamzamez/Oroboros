@@ -1,0 +1,93 @@
+fn	RpcAsyncRegisterInfo	dll=rpcrt4 x86=4	__declspec(dllimport) _Must_inspect_result_ RPC_STATUS __stdcall RpcAsyncRegisterInfo(_In_ PRPC_ASYNC_STATE pAsync)
+fn	RpcAsyncInitializeHandle	dll=rpcrt4 x86=8	__declspec(dllimport) _Must_inspect_result_ RPC_STATUS __stdcall RpcAsyncInitializeHandle(_Out_writes_bytes_(Size) PRPC_ASYNC_STATE pAsync, _In_ unsigned int Size)
+fn	RpcAsyncGetCallStatus	dll=rpcrt4 x86=4	__declspec(dllimport) _Must_inspect_result_ RPC_STATUS __stdcall RpcAsyncGetCallStatus(_In_ PRPC_ASYNC_STATE pAsync)
+fn	RpcAsyncCompleteCall	dll=rpcrt4 x86=8	__declspec(dllimport) _Must_inspect_result_ RPC_STATUS __stdcall RpcAsyncCompleteCall(_Inout_ PRPC_ASYNC_STATE pAsync, _Out_opt_ void *Reply)
+fn	RpcAsyncAbortCall	dll=rpcrt4 x86=8	__declspec(dllimport) _Must_inspect_result_ RPC_STATUS __stdcall RpcAsyncAbortCall(_Inout_ PRPC_ASYNC_STATE pAsync, _In_ unsigned long ExceptionCode)
+fn	RpcAsyncCancelCall	dll=rpcrt4 x86=8	__declspec(dllimport) _Must_inspect_result_ RPC_STATUS __stdcall RpcAsyncCancelCall(_Inout_ PRPC_ASYNC_STATE pAsync, _In_ BOOL fAbort)
+fn	RpcErrorStartEnumeration	dll=rpcrt4 x86=4	__declspec(dllimport) RPC_STATUS __stdcall RpcErrorStartEnumeration(_Out_ RPC_ERROR_ENUM_HANDLE *EnumHandle)
+fn	RpcErrorGetNextRecord	dll=rpcrt4 x86=12	__declspec(dllimport) RPC_STATUS __stdcall RpcErrorGetNextRecord(_In_ RPC_ERROR_ENUM_HANDLE *EnumHandle, _In_ BOOL CopyStrings, _Out_ RPC_EXTENDED_ERROR_INFO *ErrorInfo)
+fn	RpcErrorEndEnumeration	dll=rpcrt4 x86=4	__declspec(dllimport) RPC_STATUS __stdcall RpcErrorEndEnumeration(_Inout_ RPC_ERROR_ENUM_HANDLE *EnumHandle)
+fn	RpcErrorResetEnumeration	dll=rpcrt4 x86=4	__declspec(dllimport) RPC_STATUS __stdcall RpcErrorResetEnumeration(_Inout_ RPC_ERROR_ENUM_HANDLE *EnumHandle)
+fn	RpcErrorGetNumberOfRecords	dll=rpcrt4 x86=8	__declspec(dllimport) RPC_STATUS __stdcall RpcErrorGetNumberOfRecords(_In_ RPC_ERROR_ENUM_HANDLE *EnumHandle, _Out_ int *Records)
+fn	RpcErrorSaveErrorInfo	dll=rpcrt4 x86=12	__declspec(dllimport) RPC_STATUS __stdcall RpcErrorSaveErrorInfo(_In_ RPC_ERROR_ENUM_HANDLE *EnumHandle, PVOID *ErrorBlob, _Out_ size_t *BlobSize)
+fn	RpcErrorLoadErrorInfo	dll=rpcrt4 x86=12	__declspec(dllimport) RPC_STATUS __stdcall RpcErrorLoadErrorInfo(_In_reads_bytes_(BlobSize) PVOID ErrorBlob, _In_ size_t BlobSize, _Out_ RPC_ERROR_ENUM_HANDLE *EnumHandle)
+fn	RpcErrorAddRecord	dll=rpcrt4 x86=4	__declspec(dllimport) RPC_STATUS __stdcall RpcErrorAddRecord(_In_ RPC_EXTENDED_ERROR_INFO *ErrorInfo)
+fn	RpcErrorClearInformation	dll=rpcrt4 x86=0	__declspec(dllimport) void __stdcall RpcErrorClearInformation(void)
+fn	RpcGetAuthorizationContextForClient	dll=rpcrt4 x86=36	__declspec(dllimport) RPC_STATUS __stdcall RpcGetAuthorizationContextForClient(_In_opt_ RPC_BINDING_HANDLE ClientBinding, _In_ BOOL ImpersonateOnReturn, _In_opt_ PVOID Reserved1, _In_opt_ PLARGE_INTEGER pExpirationTime, _In_ LUID Reserved2, _In_ DWORD Reserved3, _In_opt_ PVOID Reserved4, _Out_ PVOID *pAuthzClientContext)
+fn	RpcFreeAuthorizationContext	dll=rpcrt4 x86=4	__declspec(dllimport) RPC_STATUS __stdcall RpcFreeAuthorizationContext(_Inout_ PVOID *pAuthzClientContext)
+fn	RpcSsContextLockExclusive	dll=rpcrt4 x86=8	__declspec(dllimport) RPC_STATUS __stdcall RpcSsContextLockExclusive(_In_opt_ RPC_BINDING_HANDLE ServerBindingHandle, _In_ PVOID UserContext)
+fn	RpcSsContextLockShared	dll=rpcrt4 x86=8	__declspec(dllimport) RPC_STATUS __stdcall RpcSsContextLockShared(_In_ RPC_BINDING_HANDLE ServerBindingHandle, _In_ PVOID UserContext)
+fn	RpcServerInqCallAttributesW	dll=rpcrt4 x86=8	__declspec(dllimport) RPC_STATUS __stdcall RpcServerInqCallAttributesW(_In_opt_ RPC_BINDING_HANDLE ClientBinding, _Inout_ void *RpcCallAttributes)
+fn	RpcServerInqCallAttributesA	dll=rpcrt4 x86=8	__declspec(dllimport) RPC_STATUS __stdcall RpcServerInqCallAttributesA(_In_opt_ RPC_BINDING_HANDLE ClientBinding, _Inout_ void *RpcCallAttributes)
+fn	RpcServerSubscribeForNotification	dll=rpcrt4 x86=16	__declspec(dllimport) RPC_STATUS __stdcall RpcServerSubscribeForNotification(_In_opt_ RPC_BINDING_HANDLE Binding, _In_ RPC_NOTIFICATIONS Notification, _In_ RPC_NOTIFICATION_TYPES NotificationType, _In_ RPC_ASYNC_NOTIFICATION_INFO *NotificationInfo)
+fn	RpcServerUnsubscribeForNotification	dll=rpcrt4 x86=12	__declspec(dllimport) RPC_STATUS __stdcall RpcServerUnsubscribeForNotification(_In_opt_ RPC_BINDING_HANDLE Binding, _In_ RPC_NOTIFICATIONS Notification, _Out_ unsigned long *NotificationsQueued)
+fn	RpcBindingBind	dll=rpcrt4 x86=12	__declspec(dllimport) RPC_STATUS __stdcall RpcBindingBind(_In_opt_ PRPC_ASYNC_STATE pAsync, _In_ RPC_BINDING_HANDLE Binding, _In_ RPC_IF_HANDLE IfSpec)
+fn	RpcBindingUnbind	dll=rpcrt4 x86=4	__declspec(dllimport) RPC_STATUS __stdcall RpcBindingUnbind(_In_ RPC_BINDING_HANDLE Binding)
+fn	I_RpcAsyncSetHandle	dll=rpcrt4 x86=8	_Must_inspect_result_ RPC_STATUS __stdcall I_RpcAsyncSetHandle(_In_ PRPC_MESSAGE Message, _In_ PRPC_ASYNC_STATE pAsync)
+fn	I_RpcAsyncAbortCall	dll=rpcrt4 x86=8	_Must_inspect_result_ RPC_STATUS __stdcall I_RpcAsyncAbortCall(_In_ PRPC_ASYNC_STATE pAsync, _In_ unsigned long ExceptionCode)
+fn	I_RpcExceptionFilter	dll=rpcrt4 x86=4	int __stdcall I_RpcExceptionFilter(_In_ unsigned long ExceptionCode)
+fn	I_RpcBindingInqClientTokenAttributes	dll=rpcrt4 x86=16	__declspec(dllimport) RPC_STATUS __stdcall I_RpcBindingInqClientTokenAttributes(_In_ RPC_BINDING_HANDLE Binding, _Out_opt_ LUID *TokenId, _Out_opt_ LUID *AuthenticationId, _Out_opt_ LUID *ModifiedId)
+type	RPC_NOTIFICATION_TYPES		typedef enum _RPC_NOTIFICATION_TYPES { RpcNotificationTypeNone, RpcNotificationTypeEvent, RpcNotificationTypeApc, RpcNotificationTypeIoc, RpcNotificationTypeHwnd, RpcNotificationTypeCallback } RPC_NOTIFICATION_TYPES
+type	RPC_ASYNC_EVENT		typedef enum _RPC_ASYNC_EVENT { RpcCallComplete, RpcSendComplete, RpcReceiveComplete, RpcClientDisconnect, RpcClientCancel } RPC_ASYNC_EVENT
+type	RPCNOTIFICATION_ROUTINE		typedef void __stdcall RPCNOTIFICATION_ROUTINE(struct _RPC_ASYNC_STATE *pAsync, void *Context, RPC_ASYNC_EVENT Event)
+type	PFN_RPCNOTIFICATION_ROUTINE		typedef RPCNOTIFICATION_ROUTINE *PFN_RPCNOTIFICATION_ROUTINE
+type	RPC_ASYNC_NOTIFICATION_INFO,PRPC_ASYNC_NOTIFICATION_INFO	pack=8/0	typedef union _RPC_ASYNC_NOTIFICATION_INFO { struct { PFN_RPCNOTIFICATION_ROUTINE NotificationRoutine; HANDLE hThread; } APC; struct { HANDLE hIOPort; DWORD dwNumberOfBytesTransferred; DWORD_PTR dwCompletionKey; LPOVERLAPPED lpOverlapped; } IOC; struct { HWND hWnd; UINT Msg; } HWND; HANDLE hEvent; PFN_RPCNOTIFICATION_ROUTINE NotificationRoutine; } RPC_ASYNC_NOTIFICATION_INFO, *PRPC_ASYNC_NOTIFICATION_INFO
+type	RPC_ASYNC_STATE,PRPC_ASYNC_STATE	pack=8/0	typedef struct _RPC_ASYNC_STATE { unsigned int Size; unsigned long Signature; long Lock; unsigned long Flags; void *StubInfo; void *UserInfo; void *RuntimeInfo; RPC_ASYNC_EVENT Event; RPC_NOTIFICATION_TYPES NotificationType; RPC_ASYNC_NOTIFICATION_INFO u; LONG_PTR Reserved[4]; } RPC_ASYNC_STATE, *PRPC_ASYNC_STATE
+type	ExtendedErrorParamTypes		typedef enum tagExtendedErrorParamTypes { eeptAnsiString = 1, eeptUnicodeString, eeptLongVal, eeptShortVal, eeptPointerVal, eeptNone, eeptBinary } ExtendedErrorParamTypes
+type	BinaryParam	pack=8/0	typedef struct tagBinaryParam { void *Buffer; short Size; } BinaryParam
+type	RPC_EE_INFO_PARAM	pack=8/0	typedef struct tagRPC_EE_INFO_PARAM { ExtendedErrorParamTypes ParameterType; union { LPSTR AnsiString; LPWSTR UnicodeString; long LVal; short SVal; ULONGLONG PVal; BinaryParam BVal; } u; } RPC_EE_INFO_PARAM
+type	RPC_EXTENDED_ERROR_INFO	pack=8/0	typedef struct tagRPC_EXTENDED_ERROR_INFO { ULONG Version; LPWSTR ComputerName; ULONG ProcessID; union { SYSTEMTIME SystemTime; FILETIME FileTime; } u; ULONG GeneratingComponent; ULONG Status; USHORT DetectionLocation; USHORT Flags; int NumberOfParameters; RPC_EE_INFO_PARAM Parameters[4]; } RPC_EXTENDED_ERROR_INFO
+type	RPC_ERROR_ENUM_HANDLE	pack=8/0	typedef struct tagRPC_ERROR_ENUM_HANDLE { ULONG Signature; void *CurrentPos; void *Head; } RPC_ERROR_ENUM_HANDLE
+type	RPC_NOTIFICATIONS		typedef enum _RPC_NOTIFICATIONS { RpcNotificationCallNone = 0, RpcNotificationClientDisconnect = 1, RpcNotificationCallCancel = 2 } RPC_NOTIFICATIONS
+const	RPC_C_NOTIFY_ON_SEND_COMPLETE	1
+const	RPC_C_INFINITE_TIMEOUT	4294967295
+const	MaxNumberOfEEInfoParams	4
+const	RPC_EEINFO_VERSION	1
+const	EEInfoPreviousRecordsMissing	1
+const	EEInfoNextRecordsMissing	2
+const	EEInfoUseFileTime	4
+const	EEInfoGCCOM	11
+const	EEInfoGCFRS	12
+const	RPC_QUERY_SERVER_PRINCIPAL_NAME	2
+const	RPC_QUERY_CLIENT_PRINCIPAL_NAME	4
+const	RPC_QUERY_CALL_LOCAL_ADDRESS	8
+const	RPC_QUERY_CLIENT_PID	16
+const	RPC_QUERY_IS_CLIENT_LOCAL	32
+const	RPC_QUERY_NO_AUTH_REQUIRED	64
+const	RPC_CALL_ATTRIBUTES_VERSION	3
+const	RPC_QUERY_CLIENT_ID	128
+const	RPC_CALL_STATUS_CANCELLED	1
+const	RPC_CALL_STATUS_DISCONNECTED	2
+const	RpcNotificationCallStatusChange	1
+const	RpcNotificationTypeNone	0
+const	RpcNotificationTypeEvent	1
+const	RpcNotificationTypeApc	2
+const	RpcNotificationTypeIoc	3
+const	RpcNotificationTypeHwnd	4
+const	RpcNotificationTypeCallback	5
+const	RpcCallComplete	0
+const	RpcSendComplete	1
+const	RpcReceiveComplete	2
+const	RpcClientDisconnect	3
+const	RpcClientCancel	4
+const	eeptAnsiString	1
+const	eeptUnicodeString	2
+const	eeptLongVal	3
+const	eeptShortVal	4
+const	eeptPointerVal	5
+const	eeptNone	6
+const	eeptBinary	7
+const	rlafInvalid	0
+const	rlafIPv4	1
+const	rlafIPv6	2
+const	rctInvalid	0
+const	rctNormal	1
+const	rctTraining	2
+const	rctGuaranteed	3
+const	rcclInvalid	0
+const	rcclLocal	1
+const	rcclRemote	2
+const	rcclClientUnknownLocality	3
+const	RpcNotificationCallNone	0
+const	RpcNotificationClientDisconnect	1
+const	RpcNotificationCallCancel	2

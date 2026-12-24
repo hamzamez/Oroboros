@@ -1,0 +1,13 @@
+// physicalmonitorenumerationapi.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/physicalmonitorenumerationapi.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/physicalmonitorenumerationapi {
+    use windows/minwindef
+    use windows/windef
+    use windows/winnt
+    pub set _BOOL = -2^31..2^31-1
+    pub fn GetNumberOfPhysicalMonitorsFromHMONITOR(hMonitor ∈ windef.HMONITOR) (pdwNumberOfPhysicalMonitors ∈ minwindef.DWORD, r ∈ _BOOL) { host expr call GetNumberOfPhysicalMonitorsFromHMONITOR(hMonitor, &pdwNumberOfPhysicalMonitors) stdcall lib "dxva2" }
+    pub fn DestroyPhysicalMonitor(hMonitor ∈ winnt.HANDLE) (r ∈ _BOOL) { host expr call DestroyPhysicalMonitor stdcall lib "dxva2" }
+    pub PHYSICAL_MONITOR_DESCRIPTION_SIZE = 128
+}
+// left out, a COM interface: GetNumberOfPhysicalMonitorsFromIDirect3DDevice9, GetPhysicalMonitorsFromIDirect3DDevice9
+// left out, a table of PHYSICAL_MONITOR, and a C table here is of bytes: DestroyPhysicalMonitors, GetPhysicalMonitorsFromHMONITOR

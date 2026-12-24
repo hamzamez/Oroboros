@@ -1,0 +1,5 @@
+fn	UalStart	dll=ualapi x86=4	HRESULT __stdcall UalStart(_In_ PUAL_DATA_BLOB Data)
+fn	UalStop	dll=ualapi x86=4	HRESULT __stdcall UalStop(_In_ PUAL_DATA_BLOB Data)
+fn	UalInstrument	dll=ualapi x86=4	HRESULT __stdcall UalInstrument(_In_ PUAL_DATA_BLOB Data)
+fn	UalRegisterProduct	dll=ualapi x86=12	HRESULT __stdcall UalRegisterProduct(_In_z_ const WCHAR *wszProductName, _In_z_ const WCHAR *wszRoleName, _In_z_ const WCHAR *wszGuid)
+type	UAL_DATA_BLOB,PUAL_DATA_BLOB		typedef struct tagUAL_DATA_BLOB { DWORD Size; GUID RoleGuid; GUID TenantId; SOCKADDR_STORAGE Address; WCHAR UserName[260]; } UAL_DATA_BLOB, *PUAL_DATA_BLOB

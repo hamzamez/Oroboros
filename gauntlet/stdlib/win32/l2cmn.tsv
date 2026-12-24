@@ -1,0 +1,1 @@
+type	L2_NOTIFICATION_DATA,PL2_NOTIFICATION_DATA		typedef struct _L2_NOTIFICATION_DATA { DWORD NotificationSource; DWORD NotificationCode; GUID InterfaceGuid; DWORD dwDataSize; _Field_size_bytes_(dwDataSize) PVOID pData; } L2_NOTIFICATION_DATA, *PL2_NOTIFICATION_DATA

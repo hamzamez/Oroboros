@@ -1,0 +1,7 @@
+// wsdxml.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/wsdxml.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/wsdxml {
+    pub set WSDXML_NAME = host "WSDXML_NAME*"
+}
+// left out, UTF-16 text: WSDXMLGetNameFromBuiltinNamespace
+// left out, a pointer whose direction the header does not say: WSDXMLCreateContext

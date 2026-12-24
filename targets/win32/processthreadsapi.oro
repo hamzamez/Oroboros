@@ -9,3 +9,137 @@ module windows/processthreadsapi {
     // BOOL GetExitCodeProcess(_In_ HANDLE hProcess, _Out_ LPDWORD lpExitCode)
     pub fn GetExitCodeProcess(h ∈ winnt.HANDLE) (code ∈ minwindef.DWORD, r ∈ minwindef.BOOL) { host expr call GetExitCodeProcess(h, &code) stdcall lib "kernel32" }
 }
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/processthreadsapi {
+    use windows/basetsd
+    use windows/guiddef
+    use windows/minwindef
+    use windows/winnt
+    pub set LPPROC_THREAD_ATTRIBUTE_LIST = host "_PROC_THREAD_ATTRIBUTE_LIST*"
+    pub set MACHINE_ATTRIBUTES = -2^31..2^31-1
+    pub set PROCESS_INFORMATION = record { hProcess ∈ Option(winnt.HANDLE), hThread ∈ Option(winnt.HANDLE), dwProcessId ∈ minwindef.DWORD, dwThreadId ∈ minwindef.DWORD }
+    repr PROCESS_INFORMATION c(hProcess, hThread, dwProcessId, dwThreadId)
+    pub set PROCESS_INFORMATION_CLASS = -2^31..2^31-1
+    pub set STARTUPINFOA = record { lpDesktop ∈ Option(String), lpTitle ∈ Option(String), dwX ∈ minwindef.DWORD, dwY ∈ minwindef.DWORD, dwXSize ∈ minwindef.DWORD, dwYSize ∈ minwindef.DWORD, dwXCountChars ∈ minwindef.DWORD, dwYCountChars ∈ minwindef.DWORD, dwFillAttribute ∈ minwindef.DWORD, dwFlags ∈ minwindef.DWORD, wShowWindow ∈ minwindef.WORD, cbReserved2 ∈ minwindef.WORD, hStdInput ∈ Option(winnt.HANDLE), hStdOutput ∈ Option(winnt.HANDLE), hStdError ∈ Option(winnt.HANDLE) }
+    repr STARTUPINFOA c(cb ∈ minwindef.DWORD = size, lpReserved ∈ ptr = 0, lpDesktop, lpTitle, dwX, dwY, dwXSize, dwYSize, dwXCountChars, dwYCountChars, dwFillAttribute, dwFlags, wShowWindow, cbReserved2, lpReserved2 ∈ ptr = 0, hStdInput, hStdOutput, hStdError)
+    pub set STARTUPINFOW = record { cb ∈ minwindef.DWORD, lpDesktop ∈ basetsd.ULONG_PTR, lpTitle ∈ basetsd.ULONG_PTR, dwX ∈ minwindef.DWORD, dwY ∈ minwindef.DWORD, dwXSize ∈ minwindef.DWORD, dwYSize ∈ minwindef.DWORD, dwXCountChars ∈ minwindef.DWORD, dwYCountChars ∈ minwindef.DWORD, dwFillAttribute ∈ minwindef.DWORD, dwFlags ∈ minwindef.DWORD, wShowWindow ∈ minwindef.WORD, cbReserved2 ∈ minwindef.WORD, hStdInput ∈ Option(winnt.HANDLE), hStdOutput ∈ Option(winnt.HANDLE), hStdError ∈ Option(winnt.HANDLE) }
+    repr STARTUPINFOW c(cb, lpReserved ∈ ptr = 0, lpDesktop, lpTitle, dwX, dwY, dwXSize, dwYSize, dwXCountChars, dwYCountChars, dwFillAttribute, dwFlags, wShowWindow, cbReserved2, lpReserved2 ∈ ptr = 0, hStdInput, hStdOutput, hStdError)
+    pub set THREAD_INFORMATION_CLASS = -2^31..2^31-1
+    pub fn GetProcessTimes(hProcess ∈ winnt.HANDLE) (lpCreationTime ∈ minwindef.FILETIME, lpExitTime ∈ minwindef.FILETIME, lpKernelTime ∈ minwindef.FILETIME, lpUserTime ∈ minwindef.FILETIME, r ∈ minwindef.BOOL) { host expr call GetProcessTimes(hProcess, &lpCreationTime, &lpExitTime, &lpKernelTime, &lpUserTime) stdcall lib "kernel32" }
+    pub fn GetCurrentProcess() (r ∈ Option(winnt.HANDLE)) { host expr call GetCurrentProcess stdcall lib "kernel32" niche NULL }
+    pub fn GetCurrentProcessId() (r ∈ minwindef.DWORD) { host expr call GetCurrentProcessId stdcall lib "kernel32" }
+    pub fn TerminateProcess(hProcess ∈ winnt.HANDLE, uExitCode ∈ minwindef.UINT) (r ∈ minwindef.BOOL) { host expr call TerminateProcess stdcall lib "kernel32" }
+    pub fn SwitchToThread() (r ∈ minwindef.BOOL) { host expr call SwitchToThread stdcall lib "kernel32" }
+    pub fn GetCurrentThread() (r ∈ Option(winnt.HANDLE)) { host expr call GetCurrentThread stdcall lib "kernel32" niche NULL }
+    pub fn GetCurrentThreadId() (r ∈ minwindef.DWORD) { host expr call GetCurrentThreadId stdcall lib "kernel32" }
+    pub fn OpenThread(dwDesiredAccess ∈ minwindef.DWORD, bInheritHandle ∈ minwindef.BOOL, dwThreadId ∈ minwindef.DWORD) (r ∈ Option(winnt.HANDLE)) { host expr call OpenThread stdcall lib "kernel32" niche NULL }
+    pub fn SetThreadPriority(hThread ∈ winnt.HANDLE, nPriority ∈ minwindef.INT) (r ∈ minwindef.BOOL) { host expr call SetThreadPriority stdcall lib "kernel32" }
+    pub fn SetThreadPriorityBoost(hThread ∈ winnt.HANDLE, bDisablePriorityBoost ∈ minwindef.BOOL) (r ∈ minwindef.BOOL) { host expr call SetThreadPriorityBoost stdcall lib "kernel32" }
+    pub fn GetThreadPriorityBoost(hThread ∈ winnt.HANDLE) (pDisablePriorityBoost ∈ minwindef.BOOL, r ∈ minwindef.BOOL) { host expr call GetThreadPriorityBoost(hThread, &pDisablePriorityBoost) stdcall lib "kernel32" }
+    pub fn GetThreadPriority(hThread ∈ winnt.HANDLE) (r ∈ minwindef.INT) { host expr call GetThreadPriority stdcall lib "kernel32" }
+    pub fn ExitThread(dwExitCode ∈ minwindef.DWORD) (∅) { host stmt call ExitThread stdcall lib "kernel32" }
+    pub fn TerminateThread(hThread ∈ winnt.HANDLE, dwExitCode ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call TerminateThread stdcall lib "kernel32" }
+    pub fn GetExitCodeThread(hThread ∈ winnt.HANDLE) (lpExitCode ∈ minwindef.DWORD, r ∈ minwindef.BOOL) { host expr call GetExitCodeThread(hThread, &lpExitCode) stdcall lib "kernel32" }
+    pub fn SuspendThread(hThread ∈ winnt.HANDLE) (r ∈ minwindef.DWORD) { host expr call SuspendThread stdcall lib "kernel32" }
+    pub fn ResumeThread(hThread ∈ winnt.HANDLE) (r ∈ minwindef.DWORD) { host expr call ResumeThread stdcall lib "kernel32" }
+    pub fn TlsAlloc() (r ∈ minwindef.DWORD) { host expr call TlsAlloc stdcall lib "kernel32" }
+    pub fn TlsSetValue(dwTlsIndex ∈ minwindef.DWORD, lpTlsValue ∈ Option(ptr)) (r ∈ minwindef.BOOL) { host expr call TlsSetValue stdcall lib "kernel32" }
+    pub fn TlsFree(dwTlsIndex ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call TlsFree stdcall lib "kernel32" }
+    pub fn CreateProcessA(lpApplicationName ∈ String, lpCommandLine ∈ Array(0..255) inout, lpProcessAttributes ∈ Option(ptr), lpThreadAttributes ∈ Option(ptr), bInheritHandles ∈ minwindef.BOOL, dwCreationFlags ∈ minwindef.DWORD, lpEnvironment ∈ Option(ptr), lpCurrentDirectory ∈ String, lpStartupInfo ∈ STARTUPINFOA) (lpProcessInformation ∈ PROCESS_INFORMATION, r ∈ minwindef.BOOL) where nulfree(lpApplicationName) && len(lpCommandLine) >= 1 && lpCommandLine[len(lpCommandLine)-1] == 0 && nulfree(lpCurrentDirectory) { host expr call CreateProcessA(lpApplicationName, lpCommandLine, lpProcessAttributes, lpThreadAttributes, bInheritHandles, dwCreationFlags, lpEnvironment, lpCurrentDirectory, &lpStartupInfo, &lpProcessInformation) stdcall lib "kernel32" }
+    pub fn CreateProcessA_null(lpCommandLine ∈ Array(0..255) inout, lpProcessAttributes ∈ Option(ptr), lpThreadAttributes ∈ Option(ptr), bInheritHandles ∈ minwindef.BOOL, dwCreationFlags ∈ minwindef.DWORD, lpEnvironment ∈ Option(ptr), lpStartupInfo ∈ STARTUPINFOA) (lpProcessInformation ∈ PROCESS_INFORMATION, r ∈ minwindef.BOOL) where len(lpCommandLine) >= 1 && lpCommandLine[len(lpCommandLine)-1] == 0 { host expr call CreateProcessA(NULL, lpCommandLine, lpProcessAttributes, lpThreadAttributes, bInheritHandles, dwCreationFlags, lpEnvironment, NULL, &lpStartupInfo, &lpProcessInformation) stdcall lib "kernel32" }
+    pub fn SetProcessShutdownParameters(dwLevel ∈ minwindef.DWORD, dwFlags ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call SetProcessShutdownParameters stdcall lib "kernel32" }
+    pub fn GetProcessVersion(ProcessId ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) { host expr call GetProcessVersion stdcall lib "kernel32" }
+    pub fn SetThreadToken(Thread ∈ Option(ptr), Token ∈ Option(winnt.HANDLE)) (r ∈ minwindef.BOOL) { host expr call SetThreadToken stdcall lib "advapi32" }
+    pub fn SetPriorityClass(hProcess ∈ winnt.HANDLE, dwPriorityClass ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call SetPriorityClass stdcall lib "kernel32" }
+    pub fn GetPriorityClass(hProcess ∈ winnt.HANDLE) (r ∈ minwindef.DWORD) { host expr call GetPriorityClass stdcall lib "kernel32" }
+    pub fn SetThreadStackGuarantee(StackSizeInBytes ∈ minwindef.ULONG inout) (r ∈ minwindef.BOOL) { host expr call SetThreadStackGuarantee(&StackSizeInBytes) stdcall lib "kernel32" }
+    pub fn ProcessIdToSessionId(dwProcessId ∈ minwindef.DWORD) (pSessionId ∈ minwindef.DWORD, r ∈ minwindef.BOOL) { host expr call ProcessIdToSessionId(dwProcessId, &pSessionId) stdcall lib "kernel32" }
+    pub fn GetProcessId(Process ∈ winnt.HANDLE) (r ∈ minwindef.DWORD) { host expr call GetProcessId stdcall lib "kernel32" }
+    pub fn GetThreadId(Thread ∈ winnt.HANDLE) (r ∈ minwindef.DWORD) { host expr call GetThreadId stdcall lib "kernel32" }
+    pub fn FlushProcessWriteBuffers() () { host stmt call FlushProcessWriteBuffers stdcall lib "kernel32" }
+    pub fn GetProcessIdOfThread(Thread ∈ winnt.HANDLE) (r ∈ minwindef.DWORD) { host expr call GetProcessIdOfThread stdcall lib "kernel32" }
+    pub fn DeleteProcThreadAttributeList(lpAttributeList ∈ LPPROC_THREAD_ATTRIBUTE_LIST) () { host stmt call DeleteProcThreadAttributeList stdcall lib "kernel32" }
+    pub fn UpdateProcThreadAttribute(lpAttributeList ∈ LPPROC_THREAD_ATTRIBUTE_LIST, dwFlags ∈ minwindef.DWORD, Attribute ∈ basetsd.DWORD_PTR, lpValue ∈ Array(0..255), cbSize ∈ basetsd.SIZE_T, lpPreviousValue ∈ Array(0..255) inout, lpReturnSize ∈ Option(ptr)) (r ∈ minwindef.BOOL) where cbSize <= len(lpValue) && cbSize <= len(lpPreviousValue) ensure lpValue' == lpValue { host expr call UpdateProcThreadAttribute stdcall lib "kernel32" }
+    pub fn UpdateProcThreadAttribute_lpReturnSize(lpAttributeList ∈ LPPROC_THREAD_ATTRIBUTE_LIST, dwFlags ∈ minwindef.DWORD, Attribute ∈ basetsd.DWORD_PTR, lpValue ∈ Array(0..255), cbSize ∈ basetsd.SIZE_T, lpPreviousValue ∈ Array(0..255) inout, lpReturnSize ∈ basetsd.ULONG_PTR inout) (r ∈ minwindef.BOOL) where cbSize <= len(lpValue) && cbSize <= len(lpPreviousValue) ensure lpValue' == lpValue { host expr call UpdateProcThreadAttribute(lpAttributeList, dwFlags, Attribute, lpValue, cbSize, lpPreviousValue, &lpReturnSize) stdcall lib "kernel32" }
+    pub fn SetProcessAffinityUpdateMode(hProcess ∈ winnt.HANDLE, dwFlags ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call SetProcessAffinityUpdateMode stdcall lib "kernel32" }
+    pub fn QueryProcessAffinityUpdateMode(hProcess ∈ winnt.HANDLE) (lpdwFlags ∈ minwindef.DWORD, r ∈ minwindef.BOOL) { host expr call QueryProcessAffinityUpdateMode(hProcess, &lpdwFlags) stdcall lib "kernel32" }
+    pub fn GetCurrentThreadStackLimits(LowLimit ∈ basetsd.PULONG_PTR, HighLimit ∈ basetsd.PULONG_PTR) () { host stmt call GetCurrentThreadStackLimits stdcall lib "kernel32" }
+    pub fn GetProcessMitigationPolicy(hProcess ∈ winnt.HANDLE, MitigationPolicy ∈ winnt.PROCESS_MITIGATION_POLICY, lpBuffer ∈ Array(0..255) inout, dwLength ∈ basetsd.SIZE_T) (r ∈ minwindef.BOOL) where dwLength <= len(lpBuffer) { host expr call GetProcessMitigationPolicy stdcall lib "kernel32" }
+    pub fn SetProcessMitigationPolicy(MitigationPolicy ∈ winnt.PROCESS_MITIGATION_POLICY, lpBuffer ∈ Array(0..255), dwLength ∈ basetsd.SIZE_T) (r ∈ minwindef.BOOL) where dwLength <= len(lpBuffer) ensure lpBuffer' == lpBuffer { host expr call SetProcessMitigationPolicy stdcall lib "kernel32" }
+    pub fn FlushInstructionCache(hProcess ∈ winnt.HANDLE, lpBaseAddress ∈ Array(0..255), dwSize ∈ basetsd.SIZE_T) (r ∈ minwindef.BOOL) where dwSize <= len(lpBaseAddress) ensure lpBaseAddress' == lpBaseAddress { host expr call FlushInstructionCache stdcall lib "kernel32" }
+    pub fn GetThreadTimes(hThread ∈ winnt.HANDLE) (lpCreationTime ∈ minwindef.FILETIME, lpExitTime ∈ minwindef.FILETIME, lpKernelTime ∈ minwindef.FILETIME, lpUserTime ∈ minwindef.FILETIME, r ∈ minwindef.BOOL) { host expr call GetThreadTimes(hThread, &lpCreationTime, &lpExitTime, &lpKernelTime, &lpUserTime) stdcall lib "kernel32" }
+    pub fn OpenProcess(dwDesiredAccess ∈ minwindef.DWORD, bInheritHandle ∈ minwindef.BOOL, dwProcessId ∈ minwindef.DWORD) (r ∈ Option(winnt.HANDLE)) { host expr call OpenProcess stdcall lib "kernel32" niche NULL }
+    pub fn IsProcessorFeaturePresent(ProcessorFeature ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call IsProcessorFeaturePresent stdcall lib "kernel32" }
+    pub fn GetProcessHandleCount(hProcess ∈ winnt.HANDLE) (pdwHandleCount ∈ minwindef.DWORD, r ∈ minwindef.BOOL) { host expr call GetProcessHandleCount(hProcess, &pdwHandleCount) stdcall lib "kernel32" }
+    pub fn GetCurrentProcessorNumber() (r ∈ minwindef.DWORD) { host expr call GetCurrentProcessorNumber stdcall lib "kernel32" }
+    pub fn SetThreadIdealProcessorEx(hThread ∈ winnt.HANDLE, lpIdealProcessor ∈ winnt.PROCESSOR_NUMBER) (lpPreviousIdealProcessor ∈ winnt.PROCESSOR_NUMBER, r ∈ minwindef.BOOL) { host expr call SetThreadIdealProcessorEx(hThread, &lpIdealProcessor, &lpPreviousIdealProcessor) stdcall lib "kernel32" }
+    pub fn GetThreadIdealProcessorEx(hThread ∈ winnt.HANDLE) (lpIdealProcessor ∈ winnt.PROCESSOR_NUMBER, r ∈ minwindef.BOOL) { host expr call GetThreadIdealProcessorEx(hThread, &lpIdealProcessor) stdcall lib "kernel32" }
+    pub fn GetCurrentProcessorNumberEx() (ProcNumber ∈ winnt.PROCESSOR_NUMBER) { host stmt call GetCurrentProcessorNumberEx(&ProcNumber) stdcall lib "kernel32" }
+    pub fn GetProcessPriorityBoost(hProcess ∈ winnt.HANDLE) (pDisablePriorityBoost ∈ minwindef.BOOL, r ∈ minwindef.BOOL) { host expr call GetProcessPriorityBoost(hProcess, &pDisablePriorityBoost) stdcall lib "kernel32" }
+    pub fn SetProcessPriorityBoost(hProcess ∈ winnt.HANDLE, bDisablePriorityBoost ∈ minwindef.BOOL) (r ∈ minwindef.BOOL) { host expr call SetProcessPriorityBoost stdcall lib "kernel32" }
+    pub fn GetThreadIOPendingFlag(hThread ∈ winnt.HANDLE) (lpIOIsPending ∈ minwindef.BOOL, r ∈ minwindef.BOOL) { host expr call GetThreadIOPendingFlag(hThread, &lpIOIsPending) stdcall lib "kernel32" }
+    pub fn GetSystemTimes() (lpIdleTime ∈ minwindef.FILETIME, lpKernelTime ∈ minwindef.FILETIME, lpUserTime ∈ minwindef.FILETIME, r ∈ minwindef.BOOL) { host expr call GetSystemTimes(&lpIdleTime, &lpKernelTime, &lpUserTime) stdcall lib "kernel32" }
+    pub fn GetThreadInformation(hThread ∈ winnt.HANDLE, ThreadInformationClass ∈ THREAD_INFORMATION_CLASS, ThreadInformation ∈ Array(0..255) inout) (r ∈ minwindef.BOOL) where len(ThreadInformation) <= 2^32-1 { host expr call GetThreadInformation(hThread, ThreadInformationClass, ThreadInformation, len(ThreadInformation)) stdcall lib "kernel32" }
+    pub fn SetThreadInformation(hThread ∈ winnt.HANDLE, ThreadInformationClass ∈ THREAD_INFORMATION_CLASS, ThreadInformation ∈ Array(0..255)) (r ∈ minwindef.BOOL) where len(ThreadInformation) <= 2^32-1 ensure ThreadInformation' == ThreadInformation { host expr call SetThreadInformation(hThread, ThreadInformationClass, ThreadInformation, len(ThreadInformation)) stdcall lib "kernel32" }
+    pub fn IsProcessCritical(hProcess ∈ winnt.HANDLE) (Critical ∈ minwindef.BOOL, r ∈ minwindef.BOOL) { host expr call IsProcessCritical(hProcess, &Critical) stdcall lib "kernel32" }
+    pub fn SetProtectedPolicy(PolicyGuid ∈ guiddef.GUID, PolicyValue ∈ basetsd.ULONG_PTR, OldPolicyValue ∈ basetsd.PULONG_PTR) (r ∈ minwindef.BOOL) { host expr call SetProtectedPolicy(&PolicyGuid, PolicyValue, OldPolicyValue) stdcall lib "kernel32" }
+    pub fn QueryProtectedPolicy(PolicyGuid ∈ guiddef.GUID, PolicyValue ∈ basetsd.PULONG_PTR) (r ∈ minwindef.BOOL) { host expr call QueryProtectedPolicy(&PolicyGuid, PolicyValue) stdcall lib "kernel32" }
+    pub fn SetThreadIdealProcessor(hThread ∈ winnt.HANDLE, dwIdealProcessor ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) { host expr call SetThreadIdealProcessor stdcall lib "kernel32" }
+    pub fn SetProcessInformation(hProcess ∈ winnt.HANDLE, ProcessInformationClass ∈ PROCESS_INFORMATION_CLASS, ProcessInformation ∈ Array(0..255)) (r ∈ minwindef.BOOL) where len(ProcessInformation) <= 2^32-1 ensure ProcessInformation' == ProcessInformation { host expr call SetProcessInformation(hProcess, ProcessInformationClass, ProcessInformation, len(ProcessInformation)) stdcall lib "kernel32" }
+    pub fn GetProcessInformation(hProcess ∈ winnt.HANDLE, ProcessInformationClass ∈ PROCESS_INFORMATION_CLASS, ProcessInformation ∈ Array(0..255) inout) (r ∈ minwindef.BOOL) where len(ProcessInformation) <= 2^32-1 { host expr call GetProcessInformation(hProcess, ProcessInformationClass, ProcessInformation, len(ProcessInformation)) stdcall lib "kernel32" }
+    pub fn CreateProcessAsUserA(hToken ∈ Option(winnt.HANDLE), lpApplicationName ∈ String, lpCommandLine ∈ Array(0..255) inout, lpProcessAttributes ∈ Option(ptr), lpThreadAttributes ∈ Option(ptr), bInheritHandles ∈ minwindef.BOOL, dwCreationFlags ∈ minwindef.DWORD, lpEnvironment ∈ Option(ptr), lpCurrentDirectory ∈ String, lpStartupInfo ∈ STARTUPINFOA) (lpProcessInformation ∈ PROCESS_INFORMATION, r ∈ minwindef.BOOL) where nulfree(lpApplicationName) && len(lpCommandLine) >= 1 && lpCommandLine[len(lpCommandLine)-1] == 0 && nulfree(lpCurrentDirectory) { host expr call CreateProcessAsUserA(hToken, lpApplicationName, lpCommandLine, lpProcessAttributes, lpThreadAttributes, bInheritHandles, dwCreationFlags, lpEnvironment, lpCurrentDirectory, &lpStartupInfo, &lpProcessInformation) stdcall lib "advapi32" }
+    pub fn CreateProcessAsUserA_null(hToken ∈ Option(winnt.HANDLE), lpCommandLine ∈ Array(0..255) inout, lpProcessAttributes ∈ Option(ptr), lpThreadAttributes ∈ Option(ptr), bInheritHandles ∈ minwindef.BOOL, dwCreationFlags ∈ minwindef.DWORD, lpEnvironment ∈ Option(ptr), lpStartupInfo ∈ STARTUPINFOA) (lpProcessInformation ∈ PROCESS_INFORMATION, r ∈ minwindef.BOOL) where len(lpCommandLine) >= 1 && lpCommandLine[len(lpCommandLine)-1] == 0 { host expr call CreateProcessAsUserA(hToken, NULL, lpCommandLine, lpProcessAttributes, lpThreadAttributes, bInheritHandles, dwCreationFlags, lpEnvironment, NULL, &lpStartupInfo, &lpProcessInformation) stdcall lib "advapi32" }
+    pub fn GetProcessShutdownParameters() (lpdwLevel ∈ minwindef.DWORD, lpdwFlags ∈ minwindef.DWORD, r ∈ minwindef.BOOL) { host expr call GetProcessShutdownParameters(&lpdwLevel, &lpdwFlags) stdcall lib "kernel32" }
+    pub fn GetMachineTypeAttributes(Machine ∈ minwindef.USHORT) (MachineTypeAttributes ∈ MACHINE_ATTRIBUTES, r ∈ winnt.HRESULT) { host expr call GetMachineTypeAttributes(Machine, &MachineTypeAttributes) stdcall lib "kernel32" }
+    pub TLS_OUT_OF_INDEXES = 4294967295
+    pub PROC_THREAD_ATTRIBUTE_REPLACE_VALUE = 1
+    pub PROCESS_AFFINITY_ENABLE_AUTO_UPDATE = 1
+    pub THREAD_POWER_THROTTLING_CURRENT_VERSION = 1
+    pub THREAD_POWER_THROTTLING_EXECUTION_SPEED = 1
+    pub THREAD_POWER_THROTTLING_VALID_FLAGS = 1
+    pub PME_CURRENT_VERSION = 1
+    pub PME_FAILFAST_ON_COMMIT_FAIL_DISABLE = 0
+    pub PME_FAILFAST_ON_COMMIT_FAIL_ENABLE = 1
+    pub PROCESS_POWER_THROTTLING_CURRENT_VERSION = 1
+    pub PROCESS_POWER_THROTTLING_EXECUTION_SPEED = 1
+    pub PROCESS_POWER_THROTTLING_IGNORE_TIMER_RESOLUTION = 4
+    pub PROCESS_POWER_THROTTLING_VALID_FLAGS = 5
+    pub PROCESS_LEAP_SECOND_INFO_FLAG_ENABLE_SIXTY_SECOND = 1
+    pub PROCESS_LEAP_SECOND_INFO_VALID_FLAGS = 1
+    pub QUEUE_USER_APC_FLAGS_NONE = 0
+    pub QUEUE_USER_APC_FLAGS_SPECIAL_USER_APC = 1
+    pub QUEUE_USER_APC_CALLBACK_DATA_CONTEXT = 65536
+    pub ThreadMemoryPriority = 0
+    pub ThreadAbsoluteCpuPriority = 1
+    pub ThreadDynamicCodePolicy = 2
+    pub ThreadPowerThrottling = 3
+    pub ThreadInformationClassMax = 4
+    pub ProcessMemoryPriority = 0
+    pub ProcessMemoryExhaustionInfo = 1
+    pub ProcessAppMemoryInfo = 2
+    pub ProcessInPrivateInfo = 3
+    pub ProcessPowerThrottling = 4
+    pub ProcessReservedValue1 = 5
+    pub ProcessTelemetryCoverageInfo = 6
+    pub ProcessProtectionLevelInfo = 7
+    pub ProcessLeapSecondInfo = 8
+    pub ProcessMachineTypeInfo = 9
+    pub ProcessOverrideSubsequentPrefetchParameter = 10
+    pub ProcessMaxOverridePrefetchParameter = 11
+    pub ProcessInformationClassMax = 12
+    pub UserEnabled = 1
+    pub KernelEnabled = 2
+    pub Wow64Container = 4
+    pub PMETypeFailFastOnCommitFailure = 0
+    pub PMETypeMax = 1
+}
+// left out, CONTEXT: it differs between x86_64 and i686: GetThreadContext, SetThreadContext
+// left out, UTF-16 text: SetThreadDescription
+// left out, a pointer whose direction the header does not say: GetSystemCpuSetInformation, GetThreadDescription, InitializeProcThreadAttributeList, OpenProcessToken, OpenThreadToken
+// left out, a table of GROUP_AFFINITY, and a C table here is of bytes: GetProcessDefaultCpuSetMasks, GetThreadSelectedCpuSetMasks, SetProcessDefaultCpuSetMasks, SetThreadSelectedCpuSetMasks
+// left out, a table of PROCESS_DYNAMIC_EH_CONTINUATION_TARGET, and a C table here is of bytes: SetProcessDynamicEHContinuationTargets
+// left out, a table of PROCESS_DYNAMIC_ENFORCED_ADDRESS_RANGE, and a C table here is of bytes: SetProcessDynamicEnforcedCetCompatibleRanges
+// left out, a table of ULONG, and a C table here is of bytes: GetProcessDefaultCpuSets, GetThreadSelectedCpuSets, SetProcessDefaultCpuSets, SetThreadSelectedCpuSets
+// left out, it answers an address: TlsGetValue, TlsGetValue2
+// left out, it is given a function, and SAL does not say until when the host calls it: CreateRemoteThread, CreateRemoteThreadEx, CreateThread, QueueUserAPC, QueueUserAPC2
+// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): CreateProcessAsUserW, CreateProcessW, GetStartupInfoW

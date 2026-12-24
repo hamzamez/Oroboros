@@ -1,0 +1,378 @@
+// ras.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/ras.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/ras {
+    use windows/basetsd
+    use windows/guiddef
+    use windows/minwindef
+    use windows/windef
+    use windows/winnt
+    pub set HRASCONN = host "HRASCONN__*"
+    pub set RASAPIVERSION = -2^31..2^31-1
+    pub set RASAUTODIALENTRYA = record { dwSize ∈ minwindef.DWORD, dwFlags ∈ minwindef.DWORD, dwDialingLocation ∈ minwindef.DWORD, szEntry ∈ Array(0..255) }
+    repr RASAUTODIALENTRYA c(dwSize, dwFlags, dwDialingLocation, szEntry[257])
+    pub set RASCONNA = record { dwSize ∈ minwindef.DWORD, hrasconn ∈ Option(HRASCONN), szEntryName ∈ Array(0..255), szDeviceType ∈ Array(0..255), szDeviceName ∈ Array(0..255), szPhonebook ∈ Array(0..255), dwSubEntry ∈ minwindef.DWORD, guidEntry ∈ guiddef.GUID, dwFlags ∈ minwindef.DWORD, luid ∈ winnt.LUID, guidCorrelationId ∈ guiddef.GUID }
+    repr RASCONNA c(dwSize, hrasconn, szEntryName[257], szDeviceType[17], szDeviceName[129], szPhonebook[260], dwSubEntry, guidEntry, dwFlags, luid, guidCorrelationId) pack(4)
+    pub set RASCONNSTATE = -2^31..2^31-1
+    pub set RASCREDENTIALSA = record { dwSize ∈ minwindef.DWORD, dwMask ∈ minwindef.DWORD, szUserName ∈ Array(0..255), szPassword ∈ Array(0..255), szDomain ∈ Array(0..255) }
+    repr RASCREDENTIALSA c(dwSize, dwMask, szUserName[257], szPassword[257], szDomain[16])
+    pub set RASCTRYINFO = record { dwSize ∈ minwindef.DWORD, dwCountryID ∈ minwindef.DWORD, dwNextCountryID ∈ minwindef.DWORD, dwCountryCode ∈ minwindef.DWORD, dwCountryNameOffset ∈ minwindef.DWORD }
+    repr RASCTRYINFO c(dwSize, dwCountryID, dwNextCountryID, dwCountryCode, dwCountryNameOffset)
+    pub set RASDEVINFOA = record { dwSize ∈ minwindef.DWORD, szDeviceType ∈ Array(0..255), szDeviceName ∈ Array(0..255) }
+    repr RASDEVINFOA c(dwSize, szDeviceType[17], szDeviceName[129])
+    pub set RASDEVSPECIFICINFO = record { dwSize ∈ minwindef.DWORD, pbDevSpecificInfo ∈ basetsd.ULONG_PTR }
+    repr RASDEVSPECIFICINFO c(dwSize, pbDevSpecificInfo) pack(4)
+    pub set RASDIALEXTENSIONS = record { dwSize ∈ minwindef.DWORD, dwfOptions ∈ minwindef.DWORD, hwndParent ∈ Option(windef.HWND), reserved ∈ basetsd.ULONG_PTR, reserved1 ∈ basetsd.ULONG_PTR, RasEapInfo ∈ RASEAPINFO, fSkipPppAuth ∈ minwindef.BOOL, RasDevSpecificInfo ∈ RASDEVSPECIFICINFO }
+    repr RASDIALEXTENSIONS c(dwSize, dwfOptions, hwndParent, reserved, reserved1, RasEapInfo, fSkipPppAuth, RasDevSpecificInfo) pack(4)
+    pub set RASDIALPARAMSA = record { dwSize ∈ minwindef.DWORD, szEntryName ∈ Array(0..255), szPhoneNumber ∈ Array(0..255), szCallbackNumber ∈ Array(0..255), szUserName ∈ Array(0..255), szPassword ∈ Array(0..255), szDomain ∈ Array(0..255), dwSubEntry ∈ minwindef.DWORD, dwCallbackId ∈ basetsd.ULONG_PTR, dwIfIndex ∈ minwindef.DWORD, szEncPassword ∈ Option(String) }
+    repr RASDIALPARAMSA c(dwSize, szEntryName[257], szPhoneNumber[129], szCallbackNumber[129], szUserName[257], szPassword[257], szDomain[16], dwSubEntry, dwCallbackId, dwIfIndex, szEncPassword) pack(4)
+    pub set RASEAPINFO = record { dwSizeofEapInfo ∈ minwindef.DWORD, pbEapInfo ∈ basetsd.ULONG_PTR }
+    repr RASEAPINFO c(dwSizeofEapInfo, pbEapInfo) pack(4)
+    pub set RASENTRYNAMEA = record { dwSize ∈ minwindef.DWORD, szEntryName ∈ Array(0..255), dwFlags ∈ minwindef.DWORD, szPhonebookPath ∈ Array(0..255) }
+    repr RASENTRYNAMEA c(dwSize, szEntryName[257], dwFlags, szPhonebookPath[261])
+    pub set RASIPADDR = record { a ∈ minwindef.BYTE, b ∈ minwindef.BYTE, c ∈ minwindef.BYTE, d ∈ minwindef.BYTE }
+    repr RASIPADDR c(a, b, c, d)
+    pub set RASPROJECTION = -2^31..2^31-1
+    pub set RASPROJECTION_INFO_TYPE = -2^31..2^31-1
+    pub set RASSUBENTRYA = record { dwSize ∈ minwindef.DWORD, dwfFlags ∈ minwindef.DWORD, szDeviceType ∈ Array(0..255), szDeviceName ∈ Array(0..255), szLocalPhoneNumber ∈ Array(0..255), dwAlternateOffset ∈ minwindef.DWORD }
+    repr RASSUBENTRYA c(dwSize, dwfFlags, szDeviceType[17], szDeviceName[129], szLocalPhoneNumber[129], dwAlternateOffset)
+    pub set RAS_STATS = record { dwSize ∈ minwindef.DWORD, dwBytesXmited ∈ minwindef.DWORD, dwBytesRcved ∈ minwindef.DWORD, dwFramesXmited ∈ minwindef.DWORD, dwFramesRcved ∈ minwindef.DWORD, dwCrcErr ∈ minwindef.DWORD, dwTimeoutErr ∈ minwindef.DWORD, dwAlignmentErr ∈ minwindef.DWORD, dwHardwareOverrunErr ∈ minwindef.DWORD, dwFramingErr ∈ minwindef.DWORD, dwBufferOverrunErr ∈ minwindef.DWORD, dwCompressionRatioIn ∈ minwindef.DWORD, dwCompressionRatioOut ∈ minwindef.DWORD, dwBps ∈ minwindef.DWORD, dwConnectDuration ∈ minwindef.DWORD }
+    repr RAS_STATS c(dwSize, dwBytesXmited, dwBytesRcved, dwFramesXmited, dwFramesRcved, dwCrcErr, dwTimeoutErr, dwAlignmentErr, dwHardwareOverrunErr, dwFramingErr, dwBufferOverrunErr, dwCompressionRatioIn, dwCompressionRatioOut, dwBps, dwConnectDuration)
+    pub fn RasEnumConnectionsA(a1 ∈ Option(ptr), a2 ∈ minwindef.DWORD inout) (a3 ∈ minwindef.DWORD, r ∈ minwindef.DWORD) { host expr call RasEnumConnectionsA(a1, &a2, &a3) stdcall lib "rasapi32" }
+    pub fn RasEnumConnectionsA_a1(a1 ∈ RASCONNA inout, a2 ∈ minwindef.DWORD inout) (a3 ∈ minwindef.DWORD, r ∈ minwindef.DWORD) { host expr call RasEnumConnectionsA(&a1, &a2, &a3) stdcall lib "rasapi32" }
+    pub fn RasEnumEntriesA(a1 ∈ String, a2 ∈ String, a3 ∈ Option(ptr), a4 ∈ minwindef.DWORD inout) (a5 ∈ minwindef.DWORD, r ∈ minwindef.DWORD) where nulfree(a1) && nulfree(a2) { host expr call RasEnumEntriesA(a1, a2, a3, &a4, &a5) stdcall lib "rasapi32" }
+    pub fn RasEnumEntriesA_null(a3 ∈ Option(ptr), a4 ∈ minwindef.DWORD inout) (a5 ∈ minwindef.DWORD, r ∈ minwindef.DWORD) { host expr call RasEnumEntriesA(NULL, NULL, a3, &a4, &a5) stdcall lib "rasapi32" }
+    pub fn RasEnumEntriesA_a3(a1 ∈ String, a2 ∈ String, a3 ∈ RASENTRYNAMEA inout, a4 ∈ minwindef.DWORD inout) (a5 ∈ minwindef.DWORD, r ∈ minwindef.DWORD) where nulfree(a1) && nulfree(a2) { host expr call RasEnumEntriesA(a1, a2, &a3, &a4, &a5) stdcall lib "rasapi32" }
+    pub fn RasGetErrorStringA(ResourceId ∈ minwindef.UINT, lpszString ∈ Array(0..255) inout) (r ∈ minwindef.DWORD) where len(lpszString) <= 2^32-1 { host expr call RasGetErrorStringA(ResourceId, lpszString, len(lpszString)) stdcall lib "rasapi32" }
+    pub fn RasHangUpA(a1 ∈ HRASCONN) (r ∈ minwindef.DWORD) { host expr call RasHangUpA stdcall lib "rasapi32" }
+    pub fn RasCreatePhonebookEntryA(a1 ∈ windef.HWND, a2 ∈ String) (r ∈ minwindef.DWORD) where nulfree(a2) { host expr call RasCreatePhonebookEntryA stdcall lib "rasapi32" }
+    pub fn RasCreatePhonebookEntryA_null(a1 ∈ windef.HWND) (r ∈ minwindef.DWORD) { host expr call RasCreatePhonebookEntryA(a1, NULL) stdcall lib "rasapi32" }
+    pub fn RasEditPhonebookEntryA(a1 ∈ windef.HWND, a2 ∈ String, a3 ∈ String) (r ∈ minwindef.DWORD) where nulfree(a2) && nulfree(a3) { host expr call RasEditPhonebookEntryA stdcall lib "rasapi32" }
+    pub fn RasEditPhonebookEntryA_null(a1 ∈ windef.HWND, a3 ∈ String) (r ∈ minwindef.DWORD) where nulfree(a3) { host expr call RasEditPhonebookEntryA(a1, NULL, a3) stdcall lib "rasapi32" }
+    pub fn RasSetEntryDialParamsA(a1 ∈ String, a2 ∈ RASDIALPARAMSA, a3 ∈ minwindef.BOOL) (r ∈ minwindef.DWORD) where nulfree(a1) { host expr call RasSetEntryDialParamsA(a1, &a2, a3) stdcall lib "rasapi32" }
+    pub fn RasSetEntryDialParamsA_null(a2 ∈ RASDIALPARAMSA, a3 ∈ minwindef.BOOL) (r ∈ minwindef.DWORD) { host expr call RasSetEntryDialParamsA(NULL, &a2, a3) stdcall lib "rasapi32" }
+    pub fn RasGetEntryDialParamsA(a1 ∈ String, a2 ∈ RASDIALPARAMSA inout) (a3 ∈ minwindef.BOOL, r ∈ minwindef.DWORD) where nulfree(a1) { host expr call RasGetEntryDialParamsA(a1, &a2, &a3) stdcall lib "rasapi32" }
+    pub fn RasGetEntryDialParamsA_null(a2 ∈ RASDIALPARAMSA inout) (a3 ∈ minwindef.BOOL, r ∈ minwindef.DWORD) { host expr call RasGetEntryDialParamsA(NULL, &a2, &a3) stdcall lib "rasapi32" }
+    pub fn RasEnumDevicesA(a1 ∈ Option(ptr), a2 ∈ minwindef.DWORD inout) (a3 ∈ minwindef.DWORD, r ∈ minwindef.DWORD) { host expr call RasEnumDevicesA(a1, &a2, &a3) stdcall lib "rasapi32" }
+    pub fn RasEnumDevicesA_a1(a1 ∈ RASDEVINFOA inout, a2 ∈ minwindef.DWORD inout) (a3 ∈ minwindef.DWORD, r ∈ minwindef.DWORD) { host expr call RasEnumDevicesA(&a1, &a2, &a3) stdcall lib "rasapi32" }
+    pub fn RasGetCountryInfoA(a1 ∈ Option(ptr), a2 ∈ minwindef.DWORD inout) (r ∈ minwindef.DWORD) { host expr call RasGetCountryInfoA(a1, &a2) stdcall lib "rasapi32" }
+    pub fn RasGetCountryInfoA_a1(a1 ∈ RASCTRYINFO inout, a2 ∈ minwindef.DWORD inout) (r ∈ minwindef.DWORD) { host expr call RasGetCountryInfoA(&a1, &a2) stdcall lib "rasapi32" }
+    pub fn RasGetEntryPropertiesA(a1 ∈ String, a2 ∈ String, a3 ∈ Option(ptr), a4 ∈ minwindef.DWORD inout, a6 ∈ Option(ptr)) (a5 ∈ minwindef.BYTE, r ∈ minwindef.DWORD) where nulfree(a1) && nulfree(a2) { host expr call RasGetEntryPropertiesA(a1, a2, a3, &a4, &a5, a6) stdcall lib "rasapi32" }
+    pub fn RasGetEntryPropertiesA_null(a2 ∈ String, a3 ∈ Option(ptr), a4 ∈ minwindef.DWORD inout, a6 ∈ Option(ptr)) (a5 ∈ minwindef.BYTE, r ∈ minwindef.DWORD) where nulfree(a2) { host expr call RasGetEntryPropertiesA(NULL, a2, a3, &a4, &a5, a6) stdcall lib "rasapi32" }
+    pub fn RasGetEntryPropertiesA_a6(a1 ∈ String, a2 ∈ String, a3 ∈ Option(ptr), a4 ∈ minwindef.DWORD inout, a6 ∈ minwindef.DWORD inout) (a5 ∈ minwindef.BYTE, r ∈ minwindef.DWORD) where nulfree(a1) && nulfree(a2) { host expr call RasGetEntryPropertiesA(a1, a2, a3, &a4, &a5, &a6) stdcall lib "rasapi32" }
+    pub fn RasRenameEntryA(a1 ∈ String, a2 ∈ String, a3 ∈ String) (r ∈ minwindef.DWORD) where nulfree(a1) && nulfree(a2) && nulfree(a3) { host expr call RasRenameEntryA stdcall lib "rasapi32" }
+    pub fn RasRenameEntryA_null(a2 ∈ String, a3 ∈ String) (r ∈ minwindef.DWORD) where nulfree(a2) && nulfree(a3) { host expr call RasRenameEntryA(NULL, a2, a3) stdcall lib "rasapi32" }
+    pub fn RasDeleteEntryA(a1 ∈ String, a2 ∈ String) (r ∈ minwindef.DWORD) where nulfree(a1) && nulfree(a2) { host expr call RasDeleteEntryA stdcall lib "rasapi32" }
+    pub fn RasDeleteEntryA_null(a2 ∈ String) (r ∈ minwindef.DWORD) where nulfree(a2) { host expr call RasDeleteEntryA(NULL, a2) stdcall lib "rasapi32" }
+    pub fn RasValidateEntryNameA(a1 ∈ String, a2 ∈ String) (r ∈ minwindef.DWORD) where nulfree(a1) && nulfree(a2) { host expr call RasValidateEntryNameA stdcall lib "rasapi32" }
+    pub fn RasValidateEntryNameA_null(a2 ∈ String) (r ∈ minwindef.DWORD) where nulfree(a2) { host expr call RasValidateEntryNameA(NULL, a2) stdcall lib "rasapi32" }
+    pub fn RasConnectionNotificationA(a1 ∈ HRASCONN, a2 ∈ winnt.HANDLE, a3 ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) { host expr call RasConnectionNotificationA stdcall lib "rasapi32" }
+    pub fn RasGetCredentialsA(a1 ∈ String, a2 ∈ String, a3 ∈ RASCREDENTIALSA inout) (r ∈ minwindef.DWORD) where nulfree(a1) && nulfree(a2) { host expr call RasGetCredentialsA(a1, a2, &a3) stdcall lib "rasapi32" }
+    pub fn RasGetCredentialsA_null(a2 ∈ String, a3 ∈ RASCREDENTIALSA inout) (r ∈ minwindef.DWORD) where nulfree(a2) { host expr call RasGetCredentialsA(NULL, a2, &a3) stdcall lib "rasapi32" }
+    pub fn RasSetCredentialsA(a1 ∈ String, a2 ∈ String, a3 ∈ RASCREDENTIALSA, a4 ∈ minwindef.BOOL) (r ∈ minwindef.DWORD) where nulfree(a1) && nulfree(a2) { host expr call RasSetCredentialsA(a1, a2, &a3, a4) stdcall lib "rasapi32" }
+    pub fn RasSetCredentialsA_null(a2 ∈ String, a3 ∈ RASCREDENTIALSA, a4 ∈ minwindef.BOOL) (r ∈ minwindef.DWORD) where nulfree(a2) { host expr call RasSetCredentialsA(NULL, a2, &a3, a4) stdcall lib "rasapi32" }
+    pub fn RasGetSubEntryPropertiesA(a1 ∈ String, a2 ∈ String, a3 ∈ minwindef.DWORD, a4 ∈ Option(ptr), a5 ∈ Option(ptr), a7 ∈ Option(ptr)) (a6 ∈ minwindef.BYTE, r ∈ minwindef.DWORD) where nulfree(a1) && nulfree(a2) { host expr call RasGetSubEntryPropertiesA(a1, a2, a3, a4, a5, &a6, a7) stdcall lib "rasapi32" }
+    pub fn RasGetSubEntryPropertiesA_null(a2 ∈ String, a3 ∈ minwindef.DWORD, a4 ∈ Option(ptr), a5 ∈ Option(ptr), a7 ∈ Option(ptr)) (a6 ∈ minwindef.BYTE, r ∈ minwindef.DWORD) where nulfree(a2) { host expr call RasGetSubEntryPropertiesA(NULL, a2, a3, a4, a5, &a6, a7) stdcall lib "rasapi32" }
+    pub fn RasGetSubEntryPropertiesA_a4(a1 ∈ String, a2 ∈ String, a3 ∈ minwindef.DWORD, a4 ∈ RASSUBENTRYA inout, a5 ∈ Option(ptr), a7 ∈ Option(ptr)) (a6 ∈ minwindef.BYTE, r ∈ minwindef.DWORD) where nulfree(a1) && nulfree(a2) { host expr call RasGetSubEntryPropertiesA(a1, a2, a3, &a4, a5, &a6, a7) stdcall lib "rasapi32" }
+    pub fn RasGetSubEntryPropertiesA_a5(a1 ∈ String, a2 ∈ String, a3 ∈ minwindef.DWORD, a4 ∈ Option(ptr), a5 ∈ minwindef.DWORD inout, a7 ∈ Option(ptr)) (a6 ∈ minwindef.BYTE, r ∈ minwindef.DWORD) where nulfree(a1) && nulfree(a2) { host expr call RasGetSubEntryPropertiesA(a1, a2, a3, a4, &a5, &a6, a7) stdcall lib "rasapi32" }
+    pub fn RasGetSubEntryPropertiesA_a7(a1 ∈ String, a2 ∈ String, a3 ∈ minwindef.DWORD, a4 ∈ Option(ptr), a5 ∈ Option(ptr), a7 ∈ minwindef.DWORD inout) (a6 ∈ minwindef.BYTE, r ∈ minwindef.DWORD) where nulfree(a1) && nulfree(a2) { host expr call RasGetSubEntryPropertiesA(a1, a2, a3, a4, a5, &a6, &a7) stdcall lib "rasapi32" }
+    pub fn RasSetSubEntryPropertiesA(a1 ∈ String, a2 ∈ String, a3 ∈ minwindef.DWORD, a4 ∈ RASSUBENTRYA, a5 ∈ minwindef.DWORD, a6 ∈ Option(ptr), a7 ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) where nulfree(a1) && nulfree(a2) { host expr call RasSetSubEntryPropertiesA(a1, a2, a3, &a4, a5, a6, a7) stdcall lib "rasapi32" }
+    pub fn RasSetSubEntryPropertiesA_null(a2 ∈ String, a3 ∈ minwindef.DWORD, a4 ∈ RASSUBENTRYA, a5 ∈ minwindef.DWORD, a6 ∈ Option(ptr), a7 ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) where nulfree(a2) { host expr call RasSetSubEntryPropertiesA(NULL, a2, a3, &a4, a5, a6, a7) stdcall lib "rasapi32" }
+    pub fn RasSetSubEntryPropertiesA_a6(a1 ∈ String, a2 ∈ String, a3 ∈ minwindef.DWORD, a4 ∈ RASSUBENTRYA, a5 ∈ minwindef.DWORD, a6 ∈ minwindef.BYTE inout, a7 ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) where nulfree(a1) && nulfree(a2) { host expr call RasSetSubEntryPropertiesA(a1, a2, a3, &a4, a5, &a6, a7) stdcall lib "rasapi32" }
+    pub fn RasGetAutodialAddressA(a1 ∈ String, a2 ∈ Option(ptr), a3 ∈ Option(ptr), a4 ∈ minwindef.DWORD inout) (a5 ∈ minwindef.DWORD, r ∈ minwindef.DWORD) where nulfree(a1) { host expr call RasGetAutodialAddressA(a1, a2, a3, &a4, &a5) stdcall lib "rasapi32" }
+    pub fn RasGetAutodialAddressA_null(a2 ∈ Option(ptr), a3 ∈ Option(ptr), a4 ∈ minwindef.DWORD inout) (a5 ∈ minwindef.DWORD, r ∈ minwindef.DWORD) { host expr call RasGetAutodialAddressA(NULL, a2, a3, &a4, &a5) stdcall lib "rasapi32" }
+    pub fn RasGetAutodialAddressA_a2(a1 ∈ String, a2 ∈ minwindef.DWORD inout, a3 ∈ Option(ptr), a4 ∈ minwindef.DWORD inout) (a5 ∈ minwindef.DWORD, r ∈ minwindef.DWORD) where nulfree(a1) { host expr call RasGetAutodialAddressA(a1, &a2, a3, &a4, &a5) stdcall lib "rasapi32" }
+    pub fn RasGetAutodialAddressA_a3(a1 ∈ String, a2 ∈ Option(ptr), a3 ∈ RASAUTODIALENTRYA inout, a4 ∈ minwindef.DWORD inout) (a5 ∈ minwindef.DWORD, r ∈ minwindef.DWORD) where nulfree(a1) { host expr call RasGetAutodialAddressA(a1, a2, &a3, &a4, &a5) stdcall lib "rasapi32" }
+    pub fn RasSetAutodialAddressA(a1 ∈ String, a2 ∈ minwindef.DWORD, a3 ∈ Option(ptr), a4 ∈ minwindef.DWORD, a5 ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) where nulfree(a1) { host expr call RasSetAutodialAddressA stdcall lib "rasapi32" }
+    pub fn RasSetAutodialAddressA_null(a2 ∈ minwindef.DWORD, a3 ∈ Option(ptr), a4 ∈ minwindef.DWORD, a5 ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) { host expr call RasSetAutodialAddressA(NULL, a2, a3, a4, a5) stdcall lib "rasapi32" }
+    pub fn RasSetAutodialAddressA_a3(a1 ∈ String, a2 ∈ minwindef.DWORD, a3 ∈ RASAUTODIALENTRYA, a4 ∈ minwindef.DWORD, a5 ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) where nulfree(a1) { host expr call RasSetAutodialAddressA(a1, a2, &a3, a4, a5) stdcall lib "rasapi32" }
+    pub fn RasEnumAutodialAddressesA(lppRasAutodialAddresses ∈ Array(0..255) inout, lpdwcbRasAutodialAddresses ∈ minwindef.DWORD inout) (lpdwcRasAutodialAddresses ∈ minwindef.DWORD, r ∈ minwindef.DWORD) where lpdwcbRasAutodialAddresses <= len(lppRasAutodialAddresses) { host expr call RasEnumAutodialAddressesA(lppRasAutodialAddresses, &lpdwcbRasAutodialAddresses, &lpdwcRasAutodialAddresses) stdcall lib "rasapi32" }
+    pub fn RasGetAutodialEnableA(a1 ∈ minwindef.DWORD) (a2 ∈ minwindef.BOOL, r ∈ minwindef.DWORD) { host expr call RasGetAutodialEnableA(a1, &a2) stdcall lib "rasapi32" }
+    pub fn RasSetAutodialEnableA(a1 ∈ minwindef.DWORD, a2 ∈ minwindef.BOOL) (r ∈ minwindef.DWORD) { host expr call RasSetAutodialEnableA stdcall lib "rasapi32" }
+    pub fn RasGetLinkStatistics(hRasConn ∈ HRASCONN, dwSubEntry ∈ minwindef.DWORD, lpStatistics ∈ RAS_STATS inout) (r ∈ minwindef.DWORD) { host expr call RasGetLinkStatistics(hRasConn, dwSubEntry, &lpStatistics) stdcall lib "rasapi32" }
+    pub fn RasGetConnectionStatistics(hRasConn ∈ HRASCONN, lpStatistics ∈ RAS_STATS inout) (r ∈ minwindef.DWORD) { host expr call RasGetConnectionStatistics(hRasConn, &lpStatistics) stdcall lib "rasapi32" }
+    pub fn RasClearLinkStatistics(hRasConn ∈ HRASCONN, dwSubEntry ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) { host expr call RasClearLinkStatistics stdcall lib "rasapi32" }
+    pub fn RasClearConnectionStatistics(hRasConn ∈ HRASCONN) (r ∈ minwindef.DWORD) { host expr call RasClearConnectionStatistics stdcall lib "rasapi32" }
+    pub fn RasGetEapUserDataA(hToken ∈ Option(winnt.HANDLE), pszPhonebook ∈ String, pszEntry ∈ String, pdwSizeofEapData ∈ minwindef.DWORD inout) (pbEapData ∈ minwindef.BYTE, r ∈ minwindef.DWORD) where nulfree(pszPhonebook) && nulfree(pszEntry) { host expr call RasGetEapUserDataA(hToken, pszPhonebook, pszEntry, &pbEapData, &pdwSizeofEapData) stdcall lib "rasapi32" }
+    pub fn RasGetEapUserDataA_null(hToken ∈ Option(winnt.HANDLE), pszEntry ∈ String, pdwSizeofEapData ∈ minwindef.DWORD inout) (pbEapData ∈ minwindef.BYTE, r ∈ minwindef.DWORD) where nulfree(pszEntry) { host expr call RasGetEapUserDataA(hToken, NULL, pszEntry, &pbEapData, &pdwSizeofEapData) stdcall lib "rasapi32" }
+    pub fn RasSetEapUserDataA(hToken ∈ Option(winnt.HANDLE), pszPhonebook ∈ String, pszEntry ∈ String, pbEapData ∈ minwindef.BYTE inout, dwSizeofEapData ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) where nulfree(pszPhonebook) && nulfree(pszEntry) { host expr call RasSetEapUserDataA(hToken, pszPhonebook, pszEntry, &pbEapData, dwSizeofEapData) stdcall lib "rasapi32" }
+    pub fn RasSetEapUserDataA_null(hToken ∈ Option(winnt.HANDLE), pszEntry ∈ String, pbEapData ∈ minwindef.BYTE inout, dwSizeofEapData ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) where nulfree(pszEntry) { host expr call RasSetEapUserDataA(hToken, NULL, pszEntry, &pbEapData, dwSizeofEapData) stdcall lib "rasapi32" }
+    pub fn RasGetCustomAuthDataA(pszPhonebook ∈ String, pszEntry ∈ String, pbCustomAuthData ∈ Array(0..255) inout, pdwSizeofCustomAuthData ∈ minwindef.DWORD inout) (r ∈ minwindef.DWORD) where nulfree(pszPhonebook) && nulfree(pszEntry) && pdwSizeofCustomAuthData <= len(pbCustomAuthData) { host expr call RasGetCustomAuthDataA(pszPhonebook, pszEntry, pbCustomAuthData, &pdwSizeofCustomAuthData) stdcall lib "rasapi32" }
+    pub fn RasGetCustomAuthDataA_null(pszEntry ∈ String, pbCustomAuthData ∈ Array(0..255) inout, pdwSizeofCustomAuthData ∈ minwindef.DWORD inout) (r ∈ minwindef.DWORD) where nulfree(pszEntry) && pdwSizeofCustomAuthData <= len(pbCustomAuthData) { host expr call RasGetCustomAuthDataA(NULL, pszEntry, pbCustomAuthData, &pdwSizeofCustomAuthData) stdcall lib "rasapi32" }
+    pub fn RasSetCustomAuthDataA(pszPhonebook ∈ String, pszEntry ∈ String, pbCustomAuthData ∈ Array(0..255)) (r ∈ minwindef.DWORD) where nulfree(pszPhonebook) && nulfree(pszEntry) && len(pbCustomAuthData) <= 2^32-1 ensure pbCustomAuthData' == pbCustomAuthData { host expr call RasSetCustomAuthDataA(pszPhonebook, pszEntry, pbCustomAuthData, len(pbCustomAuthData)) stdcall lib "rasapi32" }
+    pub fn RasSetCustomAuthDataA_null(pszEntry ∈ String, pbCustomAuthData ∈ Array(0..255)) (r ∈ minwindef.DWORD) where nulfree(pszEntry) && len(pbCustomAuthData) <= 2^32-1 ensure pbCustomAuthData' == pbCustomAuthData { host expr call RasSetCustomAuthDataA(NULL, pszEntry, pbCustomAuthData, len(pbCustomAuthData)) stdcall lib "rasapi32" }
+    pub fn RasDeleteSubEntryA(pszPhonebook ∈ String, pszEntry ∈ String, dwSubentryId ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) where nulfree(pszPhonebook) && nulfree(pszEntry) { host expr call RasDeleteSubEntryA stdcall lib "rasapi32" }
+    pub fn RasDeleteSubEntryA_null(pszEntry ∈ String, dwSubentryId ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) where nulfree(pszEntry) { host expr call RasDeleteSubEntryA(NULL, pszEntry, dwSubentryId) stdcall lib "rasapi32" }
+    pub fn RasGetProjectionInfoEx(hrasconn ∈ HRASCONN, pRasProjection ∈ Option(ptr), lpdwSize ∈ minwindef.DWORD inout) (r ∈ minwindef.DWORD) { host expr call RasGetProjectionInfoEx(hrasconn, pRasProjection, &lpdwSize) stdcall lib "rasapi32" }
+    pub RASAPIVERSION_CURRENT = 4
+    pub RASTUNNELENDPOINT_UNKNOWN = 0
+    pub RASTUNNELENDPOINT_IPv4 = 1
+    pub RASTUNNELENDPOINT_IPv6 = 2
+    pub RAS_MaxDeviceType = 16
+    pub RAS_MaxPhoneNumber = 128
+    pub RAS_MaxIpAddress = 15
+    pub RAS_MaxIpxAddress = 21
+    pub RAS_MaxEntryName = 256
+    pub RAS_MaxDeviceName = 128
+    pub RAS_MaxCallbackNumber = 128
+    pub RAS_MaxAreaCode = 10
+    pub RAS_MaxPadType = 32
+    pub RAS_MaxX25Address = 200
+    pub RAS_MaxFacilities = 200
+    pub RAS_MaxUserData = 200
+    pub RAS_MaxReplyMessage = 1024
+    pub RAS_MaxDnsSuffix = 256
+    pub RASCF_AllUsers = 1
+    pub RASCF_GlobalCreds = 2
+    pub RASCF_OwnerKnown = 4
+    pub RASCF_OwnerMatch = 8
+    pub RAS_MaxIDSize = 256
+    pub RASCS_PAUSED = 4096
+    pub RASCS_DONE = 8192
+    pub RASCSS_DONE = 8192
+    pub RDEOPT_UsePrefixSuffix = 1
+    pub RDEOPT_PausedStates = 2
+    pub RDEOPT_IgnoreModemSpeaker = 4
+    pub RDEOPT_SetModemSpeaker = 8
+    pub RDEOPT_IgnoreSoftwareCompression = 16
+    pub RDEOPT_SetSoftwareCompression = 32
+    pub RDEOPT_DisableConnectedUI = 64
+    pub RDEOPT_DisableReconnectUI = 128
+    pub RDEOPT_DisableReconnect = 256
+    pub RDEOPT_NoUser = 512
+    pub RDEOPT_PauseOnScript = 1024
+    pub RDEOPT_Router = 2048
+    pub RDEOPT_CustomDial = 4096
+    pub RDEOPT_UseCustomScripting = 8192
+    pub RDEOPT_InvokeAutoTriggerCredentialUI = 16384
+    pub RDEOPT_EapInfoCryptInCapable = 32768
+    pub REN_User = 0
+    pub REN_AllUsers = 1
+    pub RASIPO_VJ = 1
+    pub RASLCPAP_PAP = 49187
+    pub RASLCPAP_SPAP = 49191
+    pub RASLCPAP_CHAP = 49699
+    pub RASLCPAP_EAP = 49703
+    pub RASLCPAD_CHAP_MD5 = 5
+    pub RASLCPAD_CHAP_MS = 128
+    pub RASLCPAD_CHAP_MSV2 = 129
+    pub RASLCPO_PFC = 1
+    pub RASLCPO_ACFC = 2
+    pub RASLCPO_SSHF = 4
+    pub RASLCPO_DES_56 = 8
+    pub RASLCPO_3_DES = 16
+    pub RASLCPO_AES_128 = 32
+    pub RASLCPO_AES_256 = 64
+    pub RASLCPO_AES_192 = 128
+    pub RASLCPO_GCM_AES_128 = 256
+    pub RASLCPO_GCM_AES_192 = 512
+    pub RASLCPO_GCM_AES_256 = 1024
+    pub RASCCPCA_MPPC = 6
+    pub RASCCPCA_STAC = 5
+    pub RASCCPO_Compression = 1
+    pub RASCCPO_HistoryLess = 2
+    pub RASCCPO_Encryption56bit = 16
+    pub RASCCPO_Encryption40bit = 32
+    pub RASCCPO_Encryption128bit = 64
+    pub RASIKEv2_FLAGS_MOBIKESUPPORTED = 1
+    pub RASIKEv2_FLAGS_BEHIND_NAT = 2
+    pub RASIKEv2_FLAGS_SERVERBEHIND_NAT = 4
+    pub RASIKEv2_AUTH_MACHINECERTIFICATES = 1
+    pub RASIKEv2_AUTH_EAP = 2
+    pub RASIKEv2_AUTH_PSK = 3
+    pub WM_RASDIALEVENT = 52429
+    pub ET_None = 0
+    pub ET_Require = 1
+    pub ET_RequireMax = 2
+    pub ET_Optional = 3
+    pub VS_Default = 0
+    pub VS_PptpOnly = 1
+    pub VS_PptpFirst = 2
+    pub VS_L2tpOnly = 3
+    pub VS_L2tpFirst = 4
+    pub VS_SstpOnly = 5
+    pub VS_SstpFirst = 6
+    pub VS_Ikev2Only = 7
+    pub VS_Ikev2First = 8
+    pub VS_GREOnly = 9
+    pub VS_PptpSstp = 12
+    pub VS_L2tpSstp = 13
+    pub VS_Ikev2Sstp = 14
+    pub VS_ProtocolList = 15
+    pub RASEO_UseCountryAndAreaCodes = 1
+    pub RASEO_SpecificIpAddr = 2
+    pub RASEO_SpecificNameServers = 4
+    pub RASEO_IpHeaderCompression = 8
+    pub RASEO_RemoteDefaultGateway = 16
+    pub RASEO_DisableLcpExtensions = 32
+    pub RASEO_TerminalBeforeDial = 64
+    pub RASEO_TerminalAfterDial = 128
+    pub RASEO_ModemLights = 256
+    pub RASEO_SwCompression = 512
+    pub RASEO_RequireEncryptedPw = 1024
+    pub RASEO_RequireMsEncryptedPw = 2048
+    pub RASEO_RequireDataEncryption = 4096
+    pub RASEO_NetworkLogon = 8192
+    pub RASEO_UseLogonCredentials = 16384
+    pub RASEO_PromoteAlternates = 32768
+    pub RASEO_SecureLocalFiles = 65536
+    pub RASEO_RequireEAP = 131072
+    pub RASEO_RequirePAP = 262144
+    pub RASEO_RequireSPAP = 524288
+    pub RASEO_Custom = 1048576
+    pub RASEO_PreviewPhoneNumber = 2097152
+    pub RASEO_SharedPhoneNumbers = 8388608
+    pub RASEO_PreviewUserPw = 16777216
+    pub RASEO_PreviewDomain = 33554432
+    pub RASEO_ShowDialingProgress = 67108864
+    pub RASEO_RequireCHAP = 134217728
+    pub RASEO_RequireMsCHAP = 268435456
+    pub RASEO_RequireMsCHAP2 = 536870912
+    pub RASEO_RequireW95MSCHAP = 1073741824
+    pub RASEO_CustomScript = 2147483648
+    pub RASEO2_SecureFileAndPrint = 1
+    pub RASEO2_SecureClientForMSNet = 2
+    pub RASEO2_DontNegotiateMultilink = 4
+    pub RASEO2_DontUseRasCredentials = 8
+    pub RASEO2_UsePreSharedKey = 16
+    pub RASEO2_Internet = 32
+    pub RASEO2_DisableNbtOverIP = 64
+    pub RASEO2_UseGlobalDeviceSettings = 128
+    pub RASEO2_ReconnectIfDropped = 256
+    pub RASEO2_SharePhoneNumbers = 512
+    pub RASEO2_SecureRoutingCompartment = 1024
+    pub RASEO2_UseTypicalSettings = 2048
+    pub RASEO2_IPv6SpecificNameServers = 4096
+    pub RASEO2_IPv6RemoteDefaultGateway = 8192
+    pub RASEO2_RegisterIpWithDNS = 16384
+    pub RASEO2_UseDNSSuffixForRegistration = 32768
+    pub RASEO2_IPv4ExplicitMetric = 65536
+    pub RASEO2_IPv6ExplicitMetric = 131072
+    pub RASEO2_DisableIKENameEkuCheck = 262144
+    pub RASEO2_DisableClassBasedStaticRoute = 524288
+    pub RASEO2_SpecificIPv6Addr = 1048576
+    pub RASEO2_DisableMobility = 2097152
+    pub RASEO2_RequireMachineCertificates = 4194304
+    pub RASEO2_UsePreSharedKeyForIkev2Initiator = 8388608
+    pub RASEO2_UsePreSharedKeyForIkev2Responder = 16777216
+    pub RASEO2_CacheCredentials = 33554432
+    pub RASEO2_AutoTriggerCapable = 67108864
+    pub RASEO2_IsThirdPartyProfile = 134217728
+    pub RASEO2_AuthTypeIsOtp = 268435456
+    pub RASEO2_IsAlwaysOn = 536870912
+    pub RASEO2_IsPrivateNetwork = 1073741824
+    pub RASEO2_PlumbIKEv2TSAsRoutes = 2147483648
+    pub RASNP_NetBEUI = 1
+    pub RASNP_Ipx = 2
+    pub RASNP_Ip = 4
+    pub RASNP_Ipv6 = 8
+    pub RASFP_Ppp = 1
+    pub RASFP_Slip = 2
+    pub RASFP_Ras = 4
+    pub RASET_Phone = 1
+    pub RASET_Vpn = 2
+    pub RASET_Internet = 4
+    pub RASET_Broadband = 5
+    pub RASCN_Connection = 1
+    pub RASCN_Disconnection = 2
+    pub RASCN_BandwidthAdded = 4
+    pub RASCN_BandwidthRemoved = 8
+    pub RASCN_Dormant = 16
+    pub RASCN_ReConnection = 32
+    pub RASCN_EPDGPacketArrival = 64
+    pub RASEDM_DialAll = 1
+    pub RASEDM_DialAsNeeded = 2
+    pub RASIDS_Disabled = 4294967295
+    pub RASIDS_UseGlobalValue = 0
+    pub RASADFLG_PositionDlg = 1
+    pub RASCM_UserName = 1
+    pub RASCM_Password = 2
+    pub RASCM_Domain = 4
+    pub RASCM_DefaultCreds = 8
+    pub RASCM_PreSharedKey = 16
+    pub RASCM_ServerPreSharedKey = 32
+    pub RASCM_DDMPreSharedKey = 64
+    pub RASADP_DisableConnectionQuery = 0
+    pub RASADP_LoginSessionDisable = 1
+    pub RASADP_SavedAddressesLimit = 2
+    pub RASADP_FailedConnectionTimeout = 3
+    pub RASADP_ConnectionQueryTimeout = 4
+    pub RASEAPF_NonInteractive = 2
+    pub RASEAPF_Logon = 4
+    pub RASEAPF_Preview = 8
+    pub RCD_SingleUser = 0
+    pub RCD_AllUsers = 1
+    pub RCD_Eap = 2
+    pub RCD_Logon = 4
+    pub RASAPIVERSION_500 = 1
+    pub RASAPIVERSION_501 = 2
+    pub RASAPIVERSION_600 = 3
+    pub RASAPIVERSION_601 = 4
+    pub RASCS_OpenPort = 0
+    pub RASCS_PortOpened = 1
+    pub RASCS_ConnectDevice = 2
+    pub RASCS_DeviceConnected = 3
+    pub RASCS_AllDevicesConnected = 4
+    pub RASCS_Authenticate = 5
+    pub RASCS_AuthNotify = 6
+    pub RASCS_AuthRetry = 7
+    pub RASCS_AuthCallback = 8
+    pub RASCS_AuthChangePassword = 9
+    pub RASCS_AuthProject = 10
+    pub RASCS_AuthLinkSpeed = 11
+    pub RASCS_AuthAck = 12
+    pub RASCS_ReAuthenticate = 13
+    pub RASCS_Authenticated = 14
+    pub RASCS_PrepareForCallback = 15
+    pub RASCS_WaitForModemReset = 16
+    pub RASCS_WaitForCallback = 17
+    pub RASCS_Projected = 18
+    pub RASCS_StartAuthentication = 19
+    pub RASCS_CallbackComplete = 20
+    pub RASCS_LogonNetwork = 21
+    pub RASCS_SubEntryConnected = 22
+    pub RASCS_SubEntryDisconnected = 23
+    pub RASCS_ApplySettings = 24
+    pub RASCS_Interactive = 4096
+    pub RASCS_RetryAuthentication = 4097
+    pub RASCS_CallbackSetByCaller = 4098
+    pub RASCS_PasswordExpired = 4099
+    pub RASCS_InvokeEapUI = 4100
+    pub RASCS_Connected = 8192
+    pub RASCS_Disconnected = 8193
+    pub RASCSS_None = 0
+    pub RASCSS_Dormant = 1
+    pub RASCSS_Reconnecting = 2
+    pub RASCSS_Reconnected = 8192
+    pub RASP_Amb = 65536
+    pub RASP_PppNbf = 32831
+    pub RASP_PppIpx = 32811
+    pub RASP_PppIp = 32801
+    pub RASP_PppCcp = 33021
+    pub RASP_PppLcp = 49185
+    pub RASP_PppIpv6 = 32855
+    pub PROJECTION_INFO_TYPE_PPP = 1
+    pub PROJECTION_INFO_TYPE_IKEv2 = 2
+    pub IKEV2_ID_PAYLOAD_TYPE_INVALID = 0
+    pub IKEV2_ID_PAYLOAD_TYPE_IPV4_ADDR = 1
+    pub IKEV2_ID_PAYLOAD_TYPE_FQDN = 2
+    pub IKEV2_ID_PAYLOAD_TYPE_RFC822_ADDR = 3
+    pub IKEV2_ID_PAYLOAD_TYPE_RESERVED1 = 4
+    pub IKEV2_ID_PAYLOAD_TYPE_ID_IPV6_ADDR = 5
+    pub IKEV2_ID_PAYLOAD_TYPE_RESERVED2 = 6
+    pub IKEV2_ID_PAYLOAD_TYPE_RESERVED3 = 7
+    pub IKEV2_ID_PAYLOAD_TYPE_RESERVED4 = 8
+    pub IKEV2_ID_PAYLOAD_TYPE_DER_ASN1_DN = 9
+    pub IKEV2_ID_PAYLOAD_TYPE_DER_ASN1_GN = 10
+    pub IKEV2_ID_PAYLOAD_TYPE_KEY_ID = 11
+    pub IKEV2_ID_PAYLOAD_TYPE_MAX = 12
+}
+// left out, RASCONNSTATUSA: its field localEndPoint is a RASTUNNELENDPOINT: it differs between x86_64 and i686: RasGetConnectStatusA
+// left out, RASDIALEXTENSIONS: it holds an address, and a program has none to give: RasInvokeEapUI
+// left out, RASEAPUSERIDENTITYA: its last field, pbEapInfo, is as long as the rest of it: RasFreeEapUserIdentityA
+// left out, RASENTRYA: its field ipv6addrDns is a IN6_ADDR: it holds a union no one member of which says it whole: RasSetEntryPropertiesA
+// left out, RASUPDATECONN: its field localEndPoint is a RASTUNNELENDPOINT: it differs between x86_64 and i686: RasUpdateConnection
+// left out, UTF-16 text: RasGetPCscf
+// left out, a handle answered through a pointer: RasDialA, RasGetSubEntryHandleA
+// left out, a pointer to what the header does not say: RasGetAutodialParamA, RasGetProjectionInfoA, RasSetAutodialParamA
+// left out, an address answered through a pointer: RasGetEapUserIdentityA
+// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): RasConnectionNotificationW, RasCreatePhonebookEntryW, RasDeleteEntryW, RasDeleteSubEntryW, RasDialW, RasEditPhonebookEntryW, RasEnumAutodialAddressesW, RasEnumConnectionsW, RasEnumDevicesW, RasEnumEntriesW, RasFreeEapUserIdentityW, RasGetAutodialAddressW, RasGetAutodialEnableW, RasGetAutodialParamW, RasGetConnectStatusW, RasGetCountryInfoW, RasGetCredentialsW, RasGetCustomAuthDataW, RasGetEapUserDataW, RasGetEapUserIdentityW, RasGetEntryDialParamsW, RasGetEntryPropertiesW, RasGetErrorStringW, RasGetProjectionInfoW, RasGetSubEntryHandleW, RasGetSubEntryPropertiesW, RasHangUpW, RasRenameEntryW, RasSetAutodialAddressW, RasSetAutodialEnableW, RasSetAutodialParamW, RasSetCredentialsW, RasSetCustomAuthDataW, RasSetEapUserDataW, RasSetEntryDialParamsW, RasSetEntryPropertiesW, RasSetSubEntryPropertiesW, RasValidateEntryNameW

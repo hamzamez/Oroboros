@@ -1,0 +1,200 @@
+// uxtheme.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/uxtheme.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/uxtheme {
+    use windows/commctrl
+    use windows/minwindef
+    use windows/shobjidl_core as shobjidlcore
+    use windows/windef
+    use windows/wingdi
+    use windows/winnt
+    pub set BP_ANIMATIONPARAMS = record { dwFlags ∈ minwindef.DWORD, style ∈ BP_ANIMATIONSTYLE, dwDuration ∈ minwindef.DWORD }
+    repr BP_ANIMATIONPARAMS c(cbSize ∈ minwindef.DWORD = size, dwFlags, style, dwDuration)
+    pub set BP_ANIMATIONSTYLE = -2^31..2^31-1
+    pub set BP_BUFFERFORMAT = -2^31..2^31-1
+    pub set DTBGOPTS = record { dwSize ∈ minwindef.DWORD, dwFlags ∈ minwindef.DWORD, rcClip ∈ windef.RECT }
+    repr DTBGOPTS c(dwSize, dwFlags, rcClip)
+    pub set HANIMATIONBUFFER = winnt.HANDLE
+    pub set HPAINTBUFFER = winnt.HANDLE
+    pub set MARGINS = record { cxLeftWidth ∈ minwindef.INT, cxRightWidth ∈ minwindef.INT, cyTopHeight ∈ minwindef.INT, cyBottomHeight ∈ minwindef.INT }
+    repr MARGINS c(cxLeftWidth, cxRightWidth, cyTopHeight, cyBottomHeight)
+    pub set PROPERTYORIGIN = -2^31..2^31-1
+    pub set TA_PROPERTY = -2^31..2^31-1
+    pub set THEMESIZE = -2^31..2^31-1
+    pub set WINDOWTHEMEATTRIBUTETYPE = -2^31..2^31-1
+    pub fn BeginPanningFeedback(hwnd ∈ windef.HWND) (r ∈ minwindef.BOOL) { host expr call BeginPanningFeedback stdcall lib "uxtheme" }
+    pub fn UpdatePanningFeedback(hwnd ∈ windef.HWND, lTotalOverpanOffsetX ∈ winnt.LONG, lTotalOverpanOffsetY ∈ winnt.LONG, fInInertia ∈ minwindef.BOOL) (r ∈ minwindef.BOOL) { host expr call UpdatePanningFeedback stdcall lib "uxtheme" }
+    pub fn EndPanningFeedback(hwnd ∈ windef.HWND, fAnimateBack ∈ minwindef.BOOL) (r ∈ minwindef.BOOL) { host expr call EndPanningFeedback stdcall lib "uxtheme" }
+    pub fn GetThemeAnimationProperty(hTheme ∈ shobjidlcore.HTHEME, iStoryboardId ∈ minwindef.INT, iTargetId ∈ minwindef.INT, eProperty ∈ TA_PROPERTY, pvProperty ∈ Array(0..255) inout) (pcbSizeOut ∈ minwindef.DWORD, r ∈ winnt.HRESULT) where len(pvProperty) <= 2^32-1 { host expr call GetThemeAnimationProperty(hTheme, iStoryboardId, iTargetId, eProperty, pvProperty, len(pvProperty), &pcbSizeOut) stdcall lib "uxtheme" }
+    pub fn GetThemeAnimationTransform(hTheme ∈ shobjidlcore.HTHEME, iStoryboardId ∈ minwindef.INT, iTargetId ∈ minwindef.INT, dwTransformIndex ∈ minwindef.DWORD, pTransform ∈ Array(0..255) inout) (pcbSizeOut ∈ minwindef.DWORD, r ∈ winnt.HRESULT) where len(pTransform) <= 2^32-1 { host expr call GetThemeAnimationTransform(hTheme, iStoryboardId, iTargetId, dwTransformIndex, pTransform, len(pTransform), &pcbSizeOut) stdcall lib "uxtheme" }
+    pub fn GetThemeTimingFunction(hTheme ∈ shobjidlcore.HTHEME, iTimingFunctionId ∈ minwindef.INT, pTimingFunction ∈ Array(0..255) inout) (pcbSizeOut ∈ minwindef.DWORD, r ∈ winnt.HRESULT) where len(pTimingFunction) <= 2^32-1 { host expr call GetThemeTimingFunction(hTheme, iTimingFunctionId, pTimingFunction, len(pTimingFunction), &pcbSizeOut) stdcall lib "uxtheme" }
+    pub fn CloseThemeData(hTheme ∈ shobjidlcore.HTHEME) (r ∈ winnt.HRESULT) { host expr call CloseThemeData stdcall lib "uxtheme" }
+    pub fn DrawThemeBackground(hTheme ∈ shobjidlcore.HTHEME, hdc ∈ windef.HDC, iPartId ∈ minwindef.INT, iStateId ∈ minwindef.INT, pRect ∈ windef.RECT, pClipRect ∈ Option(ptr)) (r ∈ winnt.HRESULT) { host expr call DrawThemeBackground(hTheme, hdc, iPartId, iStateId, &pRect, pClipRect) stdcall lib "uxtheme" }
+    pub fn DrawThemeBackground_pClipRect(hTheme ∈ shobjidlcore.HTHEME, hdc ∈ windef.HDC, iPartId ∈ minwindef.INT, iStateId ∈ minwindef.INT, pRect ∈ windef.RECT, pClipRect ∈ windef.RECT) (r ∈ winnt.HRESULT) { host expr call DrawThemeBackground(hTheme, hdc, iPartId, iStateId, &pRect, &pClipRect) stdcall lib "uxtheme" }
+    pub fn DrawThemeBackgroundEx(hTheme ∈ shobjidlcore.HTHEME, hdc ∈ windef.HDC, iPartId ∈ minwindef.INT, iStateId ∈ minwindef.INT, pRect ∈ windef.RECT, pOptions ∈ Option(ptr)) (r ∈ winnt.HRESULT) { host expr call DrawThemeBackgroundEx(hTheme, hdc, iPartId, iStateId, &pRect, pOptions) stdcall lib "uxtheme" }
+    pub fn DrawThemeBackgroundEx_pOptions(hTheme ∈ shobjidlcore.HTHEME, hdc ∈ windef.HDC, iPartId ∈ minwindef.INT, iStateId ∈ minwindef.INT, pRect ∈ windef.RECT, pOptions ∈ DTBGOPTS) (r ∈ winnt.HRESULT) { host expr call DrawThemeBackgroundEx(hTheme, hdc, iPartId, iStateId, &pRect, &pOptions) stdcall lib "uxtheme" }
+    pub fn GetThemeBackgroundContentRect(hTheme ∈ shobjidlcore.HTHEME, hdc ∈ Option(windef.HDC), iPartId ∈ minwindef.INT, iStateId ∈ minwindef.INT, pBoundingRect ∈ windef.RECT) (pContentRect ∈ windef.RECT, r ∈ winnt.HRESULT) { host expr call GetThemeBackgroundContentRect(hTheme, hdc, iPartId, iStateId, &pBoundingRect, &pContentRect) stdcall lib "uxtheme" }
+    pub fn GetThemeBackgroundExtent(hTheme ∈ shobjidlcore.HTHEME, hdc ∈ Option(windef.HDC), iPartId ∈ minwindef.INT, iStateId ∈ minwindef.INT, pContentRect ∈ windef.RECT) (pExtentRect ∈ windef.RECT, r ∈ winnt.HRESULT) { host expr call GetThemeBackgroundExtent(hTheme, hdc, iPartId, iStateId, &pContentRect, &pExtentRect) stdcall lib "uxtheme" }
+    pub fn GetThemePartSize(hTheme ∈ shobjidlcore.HTHEME, hdc ∈ Option(windef.HDC), iPartId ∈ minwindef.INT, iStateId ∈ minwindef.INT, prc ∈ Option(ptr), eSize ∈ THEMESIZE) (psz ∈ windef.SIZE, r ∈ winnt.HRESULT) { host expr call GetThemePartSize(hTheme, hdc, iPartId, iStateId, prc, eSize, &psz) stdcall lib "uxtheme" }
+    pub fn GetThemePartSize_prc(hTheme ∈ shobjidlcore.HTHEME, hdc ∈ Option(windef.HDC), iPartId ∈ minwindef.INT, iStateId ∈ minwindef.INT, prc ∈ windef.RECT, eSize ∈ THEMESIZE) (psz ∈ windef.SIZE, r ∈ winnt.HRESULT) { host expr call GetThemePartSize(hTheme, hdc, iPartId, iStateId, &prc, eSize, &psz) stdcall lib "uxtheme" }
+    pub fn GetThemeTextMetrics(hTheme ∈ shobjidlcore.HTHEME, hdc ∈ windef.HDC, iPartId ∈ minwindef.INT, iStateId ∈ minwindef.INT) (ptm ∈ wingdi.TEXTMETRICW, r ∈ winnt.HRESULT) { host expr call GetThemeTextMetrics(hTheme, hdc, iPartId, iStateId, &ptm) stdcall lib "uxtheme" }
+    pub fn HitTestThemeBackground(hTheme ∈ shobjidlcore.HTHEME, hdc ∈ Option(windef.HDC), iPartId ∈ minwindef.INT, iStateId ∈ minwindef.INT, dwOptions ∈ minwindef.DWORD, pRect ∈ windef.RECT, hrgn ∈ Option(minwindef.HRGN), ptTest ∈ windef.POINT) (pwHitTestCode ∈ minwindef.WORD, r ∈ winnt.HRESULT) { host expr call HitTestThemeBackground(hTheme, hdc, iPartId, iStateId, dwOptions, &pRect, hrgn, ptTest, &pwHitTestCode) stdcall lib "uxtheme" }
+    pub fn DrawThemeEdge(hTheme ∈ shobjidlcore.HTHEME, hdc ∈ windef.HDC, iPartId ∈ minwindef.INT, iStateId ∈ minwindef.INT, pDestRect ∈ windef.RECT, uEdge ∈ minwindef.UINT, uFlags ∈ minwindef.UINT) (pContentRect ∈ windef.RECT, r ∈ winnt.HRESULT) { host expr call DrawThemeEdge(hTheme, hdc, iPartId, iStateId, &pDestRect, uEdge, uFlags, &pContentRect) stdcall lib "uxtheme" }
+    pub fn DrawThemeIcon(hTheme ∈ shobjidlcore.HTHEME, hdc ∈ windef.HDC, iPartId ∈ minwindef.INT, iStateId ∈ minwindef.INT, pRect ∈ windef.RECT, himl ∈ commctrl.HIMAGELIST, iImageIndex ∈ minwindef.INT) (r ∈ winnt.HRESULT) { host expr call DrawThemeIcon(hTheme, hdc, iPartId, iStateId, &pRect, himl, iImageIndex) stdcall lib "uxtheme" }
+    pub fn IsThemePartDefined(hTheme ∈ shobjidlcore.HTHEME, iPartId ∈ minwindef.INT, iStateId ∈ minwindef.INT) (r ∈ minwindef.BOOL) { host expr call IsThemePartDefined stdcall lib "uxtheme" }
+    pub fn IsThemeBackgroundPartiallyTransparent(hTheme ∈ shobjidlcore.HTHEME, iPartId ∈ minwindef.INT, iStateId ∈ minwindef.INT) (r ∈ minwindef.BOOL) { host expr call IsThemeBackgroundPartiallyTransparent stdcall lib "uxtheme" }
+    pub fn GetThemeColor(hTheme ∈ shobjidlcore.HTHEME, iPartId ∈ minwindef.INT, iStateId ∈ minwindef.INT, iPropId ∈ minwindef.INT) (pColor ∈ windef.COLORREF, r ∈ winnt.HRESULT) { host expr call GetThemeColor(hTheme, iPartId, iStateId, iPropId, &pColor) stdcall lib "uxtheme" }
+    pub fn GetThemeMetric(hTheme ∈ shobjidlcore.HTHEME, hdc ∈ Option(windef.HDC), iPartId ∈ minwindef.INT, iStateId ∈ minwindef.INT, iPropId ∈ minwindef.INT) (piVal ∈ minwindef.INT, r ∈ winnt.HRESULT) { host expr call GetThemeMetric(hTheme, hdc, iPartId, iStateId, iPropId, &piVal) stdcall lib "uxtheme" }
+    pub fn GetThemeBool(hTheme ∈ shobjidlcore.HTHEME, iPartId ∈ minwindef.INT, iStateId ∈ minwindef.INT, iPropId ∈ minwindef.INT) (pfVal ∈ minwindef.BOOL, r ∈ winnt.HRESULT) { host expr call GetThemeBool(hTheme, iPartId, iStateId, iPropId, &pfVal) stdcall lib "uxtheme" }
+    pub fn GetThemeInt(hTheme ∈ shobjidlcore.HTHEME, iPartId ∈ minwindef.INT, iStateId ∈ minwindef.INT, iPropId ∈ minwindef.INT) (piVal ∈ minwindef.INT, r ∈ winnt.HRESULT) { host expr call GetThemeInt(hTheme, iPartId, iStateId, iPropId, &piVal) stdcall lib "uxtheme" }
+    pub fn GetThemeEnumValue(hTheme ∈ shobjidlcore.HTHEME, iPartId ∈ minwindef.INT, iStateId ∈ minwindef.INT, iPropId ∈ minwindef.INT) (piVal ∈ minwindef.INT, r ∈ winnt.HRESULT) { host expr call GetThemeEnumValue(hTheme, iPartId, iStateId, iPropId, &piVal) stdcall lib "uxtheme" }
+    pub fn GetThemePosition(hTheme ∈ shobjidlcore.HTHEME, iPartId ∈ minwindef.INT, iStateId ∈ minwindef.INT, iPropId ∈ minwindef.INT) (pPoint ∈ windef.POINT, r ∈ winnt.HRESULT) { host expr call GetThemePosition(hTheme, iPartId, iStateId, iPropId, &pPoint) stdcall lib "uxtheme" }
+    pub fn GetThemeRect(hTheme ∈ shobjidlcore.HTHEME, iPartId ∈ minwindef.INT, iStateId ∈ minwindef.INT, iPropId ∈ minwindef.INT) (pRect ∈ windef.RECT, r ∈ winnt.HRESULT) { host expr call GetThemeRect(hTheme, iPartId, iStateId, iPropId, &pRect) stdcall lib "uxtheme" }
+    pub fn GetThemeMargins(hTheme ∈ shobjidlcore.HTHEME, hdc ∈ Option(windef.HDC), iPartId ∈ minwindef.INT, iStateId ∈ minwindef.INT, iPropId ∈ minwindef.INT, prc ∈ Option(ptr)) (pMargins ∈ MARGINS, r ∈ winnt.HRESULT) { host expr call GetThemeMargins(hTheme, hdc, iPartId, iStateId, iPropId, prc, &pMargins) stdcall lib "uxtheme" }
+    pub fn GetThemeMargins_prc(hTheme ∈ shobjidlcore.HTHEME, hdc ∈ Option(windef.HDC), iPartId ∈ minwindef.INT, iStateId ∈ minwindef.INT, iPropId ∈ minwindef.INT, prc ∈ windef.RECT) (pMargins ∈ MARGINS, r ∈ winnt.HRESULT) { host expr call GetThemeMargins(hTheme, hdc, iPartId, iStateId, iPropId, &prc, &pMargins) stdcall lib "uxtheme" }
+    pub fn GetThemePropertyOrigin(hTheme ∈ shobjidlcore.HTHEME, iPartId ∈ minwindef.INT, iStateId ∈ minwindef.INT, iPropId ∈ minwindef.INT) (pOrigin ∈ PROPERTYORIGIN, r ∈ winnt.HRESULT) { host expr call GetThemePropertyOrigin(hTheme, iPartId, iStateId, iPropId, &pOrigin) stdcall lib "uxtheme" }
+    pub fn SetWindowTheme(hwnd ∈ windef.HWND, pszSubAppName ∈ Option(ptr), pszSubIdList ∈ Option(ptr)) (r ∈ winnt.HRESULT) { host expr call SetWindowTheme stdcall lib "uxtheme" }
+    pub fn GetThemeSysColor(hTheme ∈ Option(shobjidlcore.HTHEME), iColorId ∈ minwindef.INT) (r ∈ windef.COLORREF) { host expr call GetThemeSysColor stdcall lib "uxtheme" }
+    pub fn GetThemeSysColorBrush(hTheme ∈ Option(shobjidlcore.HTHEME), iColorId ∈ minwindef.INT) (r ∈ Option(windef.HBRUSH)) { host expr call GetThemeSysColorBrush stdcall lib "uxtheme" niche NULL }
+    pub fn GetThemeSysBool(hTheme ∈ Option(shobjidlcore.HTHEME), iBoolId ∈ minwindef.INT) (r ∈ minwindef.BOOL) { host expr call GetThemeSysBool stdcall lib "uxtheme" }
+    pub fn GetThemeSysSize(hTheme ∈ Option(shobjidlcore.HTHEME), iSizeId ∈ minwindef.INT) (r ∈ minwindef.INT) { host expr call GetThemeSysSize stdcall lib "uxtheme" }
+    pub fn GetThemeSysInt(hTheme ∈ shobjidlcore.HTHEME, iIntId ∈ minwindef.INT) (piValue ∈ minwindef.INT, r ∈ winnt.HRESULT) { host expr call GetThemeSysInt(hTheme, iIntId, &piValue) stdcall lib "uxtheme" }
+    pub fn IsThemeActive() (r ∈ minwindef.BOOL) { host expr call IsThemeActive stdcall lib "uxtheme" }
+    pub fn IsAppThemed() (r ∈ minwindef.BOOL) { host expr call IsAppThemed stdcall lib "uxtheme" }
+    pub fn GetWindowTheme(hwnd ∈ windef.HWND) (r ∈ Option(shobjidlcore.HTHEME)) { host expr call GetWindowTheme stdcall lib "uxtheme" niche NULL }
+    pub fn EnableThemeDialogTexture(hwnd ∈ windef.HWND, dwFlags ∈ minwindef.DWORD) (r ∈ winnt.HRESULT) { host expr call EnableThemeDialogTexture stdcall lib "uxtheme" }
+    pub fn IsThemeDialogTextureEnabled(hwnd ∈ windef.HWND) (r ∈ minwindef.BOOL) { host expr call IsThemeDialogTextureEnabled stdcall lib "uxtheme" }
+    pub fn GetThemeAppProperties() (r ∈ minwindef.DWORD) { host expr call GetThemeAppProperties stdcall lib "uxtheme" }
+    pub fn SetThemeAppProperties(dwFlags ∈ minwindef.DWORD) () { host stmt call SetThemeAppProperties stdcall lib "uxtheme" }
+    pub fn DrawThemeParentBackground(hwnd ∈ windef.HWND, hdc ∈ windef.HDC, prc ∈ Option(ptr)) (r ∈ winnt.HRESULT) { host expr call DrawThemeParentBackground stdcall lib "uxtheme" }
+    pub fn DrawThemeParentBackground_prc(hwnd ∈ windef.HWND, hdc ∈ windef.HDC, prc ∈ windef.RECT) (r ∈ winnt.HRESULT) { host expr call DrawThemeParentBackground(hwnd, hdc, &prc) stdcall lib "uxtheme" }
+    pub fn EnableTheming(fEnable ∈ minwindef.BOOL) (r ∈ winnt.HRESULT) { host expr call EnableTheming stdcall lib "uxtheme" }
+    pub fn DrawThemeParentBackgroundEx(hwnd ∈ windef.HWND, hdc ∈ windef.HDC, dwFlags ∈ minwindef.DWORD, prc ∈ Option(ptr)) (r ∈ winnt.HRESULT) { host expr call DrawThemeParentBackgroundEx stdcall lib "uxtheme" }
+    pub fn DrawThemeParentBackgroundEx_prc(hwnd ∈ windef.HWND, hdc ∈ windef.HDC, dwFlags ∈ minwindef.DWORD, prc ∈ windef.RECT) (r ∈ winnt.HRESULT) { host expr call DrawThemeParentBackgroundEx(hwnd, hdc, dwFlags, &prc) stdcall lib "uxtheme" }
+    pub fn SetWindowThemeAttribute(hwnd ∈ windef.HWND, eAttribute ∈ WINDOWTHEMEATTRIBUTETYPE, pvAttribute ∈ Array(0..255)) (r ∈ winnt.HRESULT) where len(pvAttribute) <= 2^32-1 ensure pvAttribute' == pvAttribute { host expr call SetWindowThemeAttribute(hwnd, eAttribute, pvAttribute, len(pvAttribute)) stdcall lib "uxtheme" }
+    pub fn BufferedPaintInit() (r ∈ winnt.HRESULT) { host expr call BufferedPaintInit stdcall lib "uxtheme" }
+    pub fn BufferedPaintUnInit() (r ∈ winnt.HRESULT) { host expr call BufferedPaintUnInit stdcall lib "uxtheme" }
+    pub fn EndBufferedPaint(hBufferedPaint ∈ HPAINTBUFFER, fUpdateTarget ∈ minwindef.BOOL) (r ∈ winnt.HRESULT) { host expr call EndBufferedPaint stdcall lib "uxtheme" }
+    pub fn GetBufferedPaintTargetRect(hBufferedPaint ∈ HPAINTBUFFER) (prc ∈ windef.RECT, r ∈ winnt.HRESULT) { host expr call GetBufferedPaintTargetRect(hBufferedPaint, &prc) stdcall lib "uxtheme" }
+    pub fn GetBufferedPaintTargetDC(hBufferedPaint ∈ HPAINTBUFFER) (r ∈ Option(windef.HDC)) { host expr call GetBufferedPaintTargetDC stdcall lib "uxtheme" niche NULL }
+    pub fn GetBufferedPaintDC(hBufferedPaint ∈ HPAINTBUFFER) (r ∈ Option(windef.HDC)) { host expr call GetBufferedPaintDC stdcall lib "uxtheme" niche NULL }
+    pub fn BufferedPaintClear(hBufferedPaint ∈ HPAINTBUFFER, prc ∈ Option(ptr)) (r ∈ winnt.HRESULT) { host expr call BufferedPaintClear stdcall lib "uxtheme" }
+    pub fn BufferedPaintClear_prc(hBufferedPaint ∈ HPAINTBUFFER, prc ∈ windef.RECT) (r ∈ winnt.HRESULT) { host expr call BufferedPaintClear(hBufferedPaint, &prc) stdcall lib "uxtheme" }
+    pub fn BufferedPaintSetAlpha(hBufferedPaint ∈ HPAINTBUFFER, prc ∈ Option(ptr), alpha ∈ minwindef.BYTE) (r ∈ winnt.HRESULT) { host expr call BufferedPaintSetAlpha stdcall lib "uxtheme" }
+    pub fn BufferedPaintSetAlpha_prc(hBufferedPaint ∈ HPAINTBUFFER, prc ∈ windef.RECT, alpha ∈ minwindef.BYTE) (r ∈ winnt.HRESULT) { host expr call BufferedPaintSetAlpha(hBufferedPaint, &prc, alpha) stdcall lib "uxtheme" }
+    pub fn BufferedPaintStopAllAnimations(hwnd ∈ windef.HWND) (r ∈ winnt.HRESULT) { host expr call BufferedPaintStopAllAnimations stdcall lib "uxtheme" }
+    pub fn EndBufferedAnimation(hbpAnimation ∈ HANIMATIONBUFFER, fUpdateTarget ∈ minwindef.BOOL) (r ∈ winnt.HRESULT) { host expr call EndBufferedAnimation stdcall lib "uxtheme" }
+    pub fn BufferedPaintRenderAnimation(hwnd ∈ windef.HWND, hdcTarget ∈ windef.HDC) (r ∈ minwindef.BOOL) { host expr call BufferedPaintRenderAnimation stdcall lib "uxtheme" }
+    pub fn IsCompositionActive() (r ∈ minwindef.BOOL) { host expr call IsCompositionActive stdcall lib "uxtheme" }
+    pub fn GetThemeTransitionDuration(hTheme ∈ shobjidlcore.HTHEME, iPartId ∈ minwindef.INT, iStateIdFrom ∈ minwindef.INT, iStateIdTo ∈ minwindef.INT, iPropId ∈ minwindef.INT) (pdwDuration ∈ minwindef.DWORD, r ∈ winnt.HRESULT) { host expr call GetThemeTransitionDuration(hTheme, iPartId, iStateIdFrom, iStateIdTo, iPropId, &pdwDuration) stdcall lib "uxtheme" }
+    pub MAX_THEMECOLOR = 64
+    pub MAX_THEMESIZE = 64
+    pub OTD_FORCE_RECT_SIZING = 1
+    pub OTD_NONCLIENT = 2
+    pub OTD_VALIDBITS = 3
+    pub DTBG_CLIPRECT = 1
+    pub DTBG_DRAWSOLID = 2
+    pub DTBG_OMITBORDER = 4
+    pub DTBG_OMITCONTENT = 8
+    pub DTBG_COMPUTINGREGION = 16
+    pub DTBG_MIRRORDC = 32
+    pub DTBG_NOMIRROR = 64
+    pub DTBG_VALIDBITS = 127
+    pub DTT_GRAYED = 1
+    pub DTT_FLAGS2VALIDBITS = 1
+    pub HTTB_BACKGROUNDSEG = 0
+    pub HTTB_FIXEDBORDER = 2
+    pub HTTB_CAPTION = 4
+    pub HTTB_RESIZINGBORDER_LEFT = 16
+    pub HTTB_RESIZINGBORDER_TOP = 32
+    pub HTTB_RESIZINGBORDER_RIGHT = 64
+    pub HTTB_RESIZINGBORDER_BOTTOM = 128
+    pub HTTB_RESIZINGBORDER = 240
+    pub HTTB_SIZINGTEMPLATE = 256
+    pub HTTB_SYSTEMSIZINGMARGINS = 512
+    pub MAX_INTLIST_COUNT = 402
+    pub ETDT_DISABLE = 1
+    pub ETDT_ENABLE = 2
+    pub ETDT_USETABTEXTURE = 4
+    pub ETDT_ENABLETAB = 6
+    pub ETDT_USEAEROWIZARDTABTEXTURE = 8
+    pub ETDT_ENABLEAEROWIZARDTAB = 10
+    pub ETDT_VALIDBITS = 15
+    pub STAP_ALLOW_NONCLIENT = 1
+    pub STAP_ALLOW_CONTROLS = 2
+    pub STAP_ALLOW_WEBCONTENT = 4
+    pub STAP_VALIDBITS = 7
+    pub GBF_DIRECT = 1
+    pub GBF_COPY = 2
+    pub GBF_VALIDBITS = 3
+    pub DTPB_WINDOWDC = 1
+    pub DTPB_USECTLCOLORSTATIC = 2
+    pub DTPB_USEERASEBKGND = 4
+    pub WTNCA_NODRAWCAPTION = 1
+    pub WTNCA_NODRAWICON = 2
+    pub WTNCA_NOSYSMENU = 4
+    pub WTNCA_NOMIRRORHELP = 8
+    pub WTNCA_VALIDBITS = 15
+    pub DTT_TEXTCOLOR = 1
+    pub DTT_BORDERCOLOR = 2
+    pub DTT_SHADOWCOLOR = 4
+    pub DTT_SHADOWTYPE = 8
+    pub DTT_SHADOWOFFSET = 16
+    pub DTT_BORDERSIZE = 32
+    pub DTT_FONTPROP = 64
+    pub DTT_COLORPROP = 128
+    pub DTT_STATEID = 256
+    pub DTT_CALCRECT = 512
+    pub DTT_APPLYOVERLAY = 1024
+    pub DTT_GLOWSIZE = 2048
+    pub DTT_CALLBACK = 4096
+    pub DTT_COMPOSITED = 8192
+    pub DTT_VALIDBITS = 12287
+    pub BPBF_COMPOSITED = 2
+    pub BPPF_ERASE = 1
+    pub BPPF_NOCLIP = 2
+    pub BPPF_NONCLIENT = 4
+    pub TAP_FLAGS = 0
+    pub TAP_TRANSFORMCOUNT = 1
+    pub TAP_STAGGERDELAY = 2
+    pub TAP_STAGGERDELAYCAP = 3
+    pub TAP_STAGGERDELAYFACTOR = 4
+    pub TAP_ZORDER = 5
+    pub TAPF_NONE = 0
+    pub TAPF_HASSTAGGER = 1
+    pub TAPF_ISRTLAWARE = 2
+    pub TAPF_ALLOWCOLLECTION = 4
+    pub TAPF_HASBACKGROUND = 8
+    pub TAPF_HASPERSPECTIVE = 16
+    pub TATT_TRANSLATE_2D = 0
+    pub TATT_SCALE_2D = 1
+    pub TATT_OPACITY = 2
+    pub TATT_CLIP = 3
+    pub TATF_NONE = 0
+    pub TATF_TARGETVALUES_USER = 1
+    pub TATF_HASINITIALVALUES = 2
+    pub TATF_HASORIGINVALUES = 4
+    pub TTFT_UNDEFINED = 0
+    pub TTFT_CUBIC_BEZIER = 1
+    pub TS_MIN = 0
+    pub TS_TRUE = 1
+    pub TS_DRAW = 2
+    pub PO_STATE = 0
+    pub PO_PART = 1
+    pub PO_CLASS = 2
+    pub PO_GLOBAL = 3
+    pub PO_NOTFOUND = 4
+    pub WTA_NONCLIENT = 1
+    pub BPBF_COMPATIBLEBITMAP = 0
+    pub BPBF_DIB = 1
+    pub BPBF_TOPDOWNDIB = 2
+    pub BPBF_TOPDOWNMONODIB = 3
+    pub BPAS_NONE = 0
+    pub BPAS_LINEAR = 1
+    pub BPAS_CUBIC = 2
+    pub BPAS_SINE = 3
+}
+// left out, INTLIST: its field iValues is an array of INT, and only bytes are held inside a record: GetThemeIntList
+// left out, LOGFONTW: its field lfFaceName is an array of UTF-16, and only bytes are held inside a record: GetThemeFont, GetThemeSysFont
+// left out, UTF-16 text: DrawThemeText, DrawThemeTextEx, GetCurrentThemeName, GetThemeDocumentationProperty, GetThemeFilename, GetThemeString, GetThemeSysString, GetThemeTextExtent, OpenThemeData, OpenThemeDataEx, OpenThemeDataForDpi
+// left out, a handle answered through a pointer: BeginBufferedAnimation, BeginBufferedPaint, GetThemeBackgroundRegion, GetThemeBitmap
+// left out, an address answered through a pointer: GetBufferedPaintBits, GetThemeStream

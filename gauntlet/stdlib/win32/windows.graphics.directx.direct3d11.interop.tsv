@@ -1,0 +1,2 @@
+fn	CreateDirect3D11DeviceFromDXGIDevice	dll=d3d11 x86=8	extern HRESULT __stdcall CreateDirect3D11DeviceFromDXGIDevice(_In_ IDXGIDevice *dxgiDevice, IInspectable **graphicsDevice)
+fn	CreateDirect3D11SurfaceFromDXGISurface	dll=d3d11 x86=8	extern HRESULT __stdcall CreateDirect3D11SurfaceFromDXGISurface(_In_ IDXGISurface *dgxiSurface, IInspectable **graphicsSurface)

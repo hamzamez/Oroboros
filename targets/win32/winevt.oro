@@ -1,0 +1,227 @@
+// winevt.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/winevt.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/winevt {
+    use windows/basetsd
+    use windows/minwindef
+    use windows/winnt
+    pub set EVT_CHANNEL_CONFIG_PROPERTY_ID = -2^31..2^31-1
+    pub set EVT_EVENT_METADATA_PROPERTY_ID = -2^31..2^31-1
+    pub set EVT_EVENT_PROPERTY_ID = -2^31..2^31-1
+    pub set EVT_HANDLE = winnt.HANDLE
+    pub set EVT_LOGIN_CLASS = -2^31..2^31-1
+    pub set EVT_LOG_PROPERTY_ID = -2^31..2^31-1
+    pub set EVT_OBJECT_ARRAY_PROPERTY_HANDLE = winnt.HANDLE
+    pub set EVT_PUBLISHER_METADATA_PROPERTY_ID = -2^31..2^31-1
+    pub set EVT_QUERY_PROPERTY_ID = -2^31..2^31-1
+    pub set EVT_VARIANT = record { Int64Val ∈ basetsd.INT64, Count ∈ minwindef.DWORD, Type ∈ minwindef.DWORD }
+    repr EVT_VARIANT c(Int64Val, Count, Type)
+    pub fn EvtClose(Object ∈ EVT_HANDLE) (r ∈ minwindef.BOOL) { host expr call EvtClose stdcall lib "wevtapi" }
+    pub fn EvtCancel(Object ∈ Option(EVT_HANDLE)) (r ∈ minwindef.BOOL) { host expr call EvtCancel stdcall lib "wevtapi" }
+    pub fn EvtQuery(Session ∈ Option(EVT_HANDLE), Path ∈ Option(ptr), Query ∈ Option(ptr), Flags ∈ minwindef.DWORD) (r ∈ Option(EVT_HANDLE)) { host expr call EvtQuery stdcall lib "wevtapi" niche NULL }
+    pub fn EvtSeek(ResultSet ∈ EVT_HANDLE, Position ∈ winnt.LONGLONG, Bookmark ∈ Option(EVT_HANDLE), Timeout ∈ minwindef.DWORD, Flags ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where Timeout == 0 { host expr call EvtSeek stdcall lib "wevtapi" }
+    pub fn EvtSubscribe(Session ∈ Option(EVT_HANDLE), SignalEvent ∈ Option(winnt.HANDLE), ChannelPath ∈ Option(ptr), Query ∈ Option(ptr), Bookmark ∈ Option(EVT_HANDLE), Context ∈ Option(ptr), Callback ∈ Option(ptr), Flags ∈ minwindef.DWORD) (r ∈ Option(EVT_HANDLE)) { host expr call EvtSubscribe stdcall lib "wevtapi" niche NULL }
+    pub fn EvtRender(Context ∈ Option(EVT_HANDLE), Fragment ∈ EVT_HANDLE, Flags ∈ minwindef.DWORD, Buffer ∈ Array(0..255) inout) (BufferUsed ∈ minwindef.DWORD, PropertyCount ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where len(Buffer) <= 2^32-1 { host expr call EvtRender(Context, Fragment, Flags, len(Buffer), Buffer, &BufferUsed, &PropertyCount) stdcall lib "wevtapi" }
+    pub fn EvtGetLogInfo(Log ∈ EVT_HANDLE, PropertyId ∈ EVT_LOG_PROPERTY_ID, PropertyValueBuffer ∈ Array(0..255) inout) (PropertyValueBufferUsed ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where len(PropertyValueBuffer) <= 2^32-1 { host expr call EvtGetLogInfo(Log, PropertyId, len(PropertyValueBuffer), PropertyValueBuffer, &PropertyValueBufferUsed) stdcall lib "wevtapi" }
+    pub fn EvtOpenChannelEnum(Session ∈ Option(EVT_HANDLE), Flags ∈ minwindef.DWORD) (r ∈ Option(EVT_HANDLE)) { host expr call EvtOpenChannelEnum stdcall lib "wevtapi" niche NULL }
+    pub fn EvtSaveChannelConfig(ChannelConfig ∈ EVT_HANDLE, Flags ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call EvtSaveChannelConfig stdcall lib "wevtapi" }
+    pub fn EvtSetChannelConfigProperty(ChannelConfig ∈ EVT_HANDLE, PropertyId ∈ EVT_CHANNEL_CONFIG_PROPERTY_ID, Flags ∈ minwindef.DWORD, PropertyValue ∈ EVT_VARIANT) (r ∈ minwindef.BOOL) { host expr call EvtSetChannelConfigProperty(ChannelConfig, PropertyId, Flags, &PropertyValue) stdcall lib "wevtapi" }
+    pub fn EvtGetChannelConfigProperty(ChannelConfig ∈ EVT_HANDLE, PropertyId ∈ EVT_CHANNEL_CONFIG_PROPERTY_ID, Flags ∈ minwindef.DWORD, PropertyValueBuffer ∈ Array(0..255) inout) (PropertyValueBufferUsed ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where len(PropertyValueBuffer) <= 2^32-1 { host expr call EvtGetChannelConfigProperty(ChannelConfig, PropertyId, Flags, len(PropertyValueBuffer), PropertyValueBuffer, &PropertyValueBufferUsed) stdcall lib "wevtapi" }
+    pub fn EvtOpenPublisherEnum(Session ∈ Option(EVT_HANDLE), Flags ∈ minwindef.DWORD) (r ∈ Option(EVT_HANDLE)) { host expr call EvtOpenPublisherEnum stdcall lib "wevtapi" niche NULL }
+    pub fn EvtGetPublisherMetadataProperty(PublisherMetadata ∈ EVT_HANDLE, PropertyId ∈ EVT_PUBLISHER_METADATA_PROPERTY_ID, Flags ∈ minwindef.DWORD, PublisherMetadataPropertyBuffer ∈ Array(0..255) inout) (PublisherMetadataPropertyBufferUsed ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where len(PublisherMetadataPropertyBuffer) <= 2^32-1 { host expr call EvtGetPublisherMetadataProperty(PublisherMetadata, PropertyId, Flags, len(PublisherMetadataPropertyBuffer), PublisherMetadataPropertyBuffer, &PublisherMetadataPropertyBufferUsed) stdcall lib "wevtapi" }
+    pub fn EvtOpenEventMetadataEnum(PublisherMetadata ∈ EVT_HANDLE, Flags ∈ minwindef.DWORD) (r ∈ Option(EVT_HANDLE)) { host expr call EvtOpenEventMetadataEnum stdcall lib "wevtapi" niche NULL }
+    pub fn EvtNextEventMetadata(EventMetadataEnum ∈ EVT_HANDLE, Flags ∈ minwindef.DWORD) (r ∈ Option(EVT_HANDLE)) { host expr call EvtNextEventMetadata stdcall lib "wevtapi" niche NULL }
+    pub fn EvtGetEventMetadataProperty(EventMetadata ∈ EVT_HANDLE, PropertyId ∈ EVT_EVENT_METADATA_PROPERTY_ID, Flags ∈ minwindef.DWORD, EventMetadataPropertyBuffer ∈ Array(0..255) inout) (EventMetadataPropertyBufferUsed ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where len(EventMetadataPropertyBuffer) <= 2^32-1 { host expr call EvtGetEventMetadataProperty(EventMetadata, PropertyId, Flags, len(EventMetadataPropertyBuffer), EventMetadataPropertyBuffer, &EventMetadataPropertyBufferUsed) stdcall lib "wevtapi" }
+    pub fn EvtGetObjectArraySize(ObjectArray ∈ EVT_OBJECT_ARRAY_PROPERTY_HANDLE) (ObjectArraySize ∈ minwindef.DWORD, r ∈ minwindef.BOOL) { host expr call EvtGetObjectArraySize(ObjectArray, &ObjectArraySize) stdcall lib "wevtapi" }
+    pub fn EvtGetObjectArrayProperty(ObjectArray ∈ EVT_OBJECT_ARRAY_PROPERTY_HANDLE, PropertyId ∈ minwindef.DWORD, ArrayIndex ∈ minwindef.DWORD, Flags ∈ minwindef.DWORD, PropertyValueBuffer ∈ Array(0..255) inout) (PropertyValueBufferUsed ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where len(PropertyValueBuffer) <= 2^32-1 { host expr call EvtGetObjectArrayProperty(ObjectArray, PropertyId, ArrayIndex, Flags, len(PropertyValueBuffer), PropertyValueBuffer, &PropertyValueBufferUsed) stdcall lib "wevtapi" }
+    pub fn EvtGetQueryInfo(QueryOrSubscription ∈ EVT_HANDLE, PropertyId ∈ EVT_QUERY_PROPERTY_ID, PropertyValueBuffer ∈ Array(0..255) inout) (PropertyValueBufferUsed ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where len(PropertyValueBuffer) <= 2^32-1 { host expr call EvtGetQueryInfo(QueryOrSubscription, PropertyId, len(PropertyValueBuffer), PropertyValueBuffer, &PropertyValueBufferUsed) stdcall lib "wevtapi" }
+    pub fn EvtCreateBookmark(BookmarkXml ∈ Option(ptr)) (r ∈ Option(EVT_HANDLE)) { host expr call EvtCreateBookmark stdcall lib "wevtapi" niche NULL }
+    pub fn EvtUpdateBookmark(Bookmark ∈ EVT_HANDLE, Event ∈ EVT_HANDLE) (r ∈ minwindef.BOOL) { host expr call EvtUpdateBookmark stdcall lib "wevtapi" }
+    pub fn EvtGetEventInfo(Event ∈ EVT_HANDLE, PropertyId ∈ EVT_EVENT_PROPERTY_ID, PropertyValueBuffer ∈ Array(0..255) inout) (PropertyValueBufferUsed ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where len(PropertyValueBuffer) <= 2^32-1 { host expr call EvtGetEventInfo(Event, PropertyId, len(PropertyValueBuffer), PropertyValueBuffer, &PropertyValueBufferUsed) stdcall lib "wevtapi" }
+    pub EVT_VARIANT_TYPE_MASK = 127
+    pub EVT_VARIANT_TYPE_ARRAY = 128
+    pub EVT_READ_ACCESS = 1
+    pub EVT_WRITE_ACCESS = 2
+    pub EVT_CLEAR_ACCESS = 4
+    pub EVT_ALL_ACCESS = 7
+    pub EvtVarTypeNull = 0
+    pub EvtVarTypeString = 1
+    pub EvtVarTypeAnsiString = 2
+    pub EvtVarTypeSByte = 3
+    pub EvtVarTypeByte = 4
+    pub EvtVarTypeInt16 = 5
+    pub EvtVarTypeUInt16 = 6
+    pub EvtVarTypeInt32 = 7
+    pub EvtVarTypeUInt32 = 8
+    pub EvtVarTypeInt64 = 9
+    pub EvtVarTypeUInt64 = 10
+    pub EvtVarTypeSingle = 11
+    pub EvtVarTypeDouble = 12
+    pub EvtVarTypeBoolean = 13
+    pub EvtVarTypeBinary = 14
+    pub EvtVarTypeGuid = 15
+    pub EvtVarTypeSizeT = 16
+    pub EvtVarTypeFileTime = 17
+    pub EvtVarTypeSysTime = 18
+    pub EvtVarTypeSid = 19
+    pub EvtVarTypeHexInt32 = 20
+    pub EvtVarTypeHexInt64 = 21
+    pub EvtVarTypeEvtHandle = 32
+    pub EvtVarTypeEvtXml = 35
+    pub EvtRpcLogin = 1
+    pub EvtRpcLoginAuthDefault = 0
+    pub EvtRpcLoginAuthNegotiate = 1
+    pub EvtRpcLoginAuthKerberos = 2
+    pub EvtRpcLoginAuthNTLM = 3
+    pub EvtQueryChannelPath = 1
+    pub EvtQueryFilePath = 2
+    pub EvtQueryForwardDirection = 256
+    pub EvtQueryReverseDirection = 512
+    pub EvtQueryTolerateQueryErrors = 4096
+    pub EvtSeekRelativeToFirst = 1
+    pub EvtSeekRelativeToLast = 2
+    pub EvtSeekRelativeToCurrent = 3
+    pub EvtSeekRelativeToBookmark = 4
+    pub EvtSeekOriginMask = 7
+    pub EvtSeekStrict = 65536
+    pub EvtSubscribeToFutureEvents = 1
+    pub EvtSubscribeStartAtOldestRecord = 2
+    pub EvtSubscribeStartAfterBookmark = 3
+    pub EvtSubscribeOriginMask = 3
+    pub EvtSubscribeTolerateQueryErrors = 4096
+    pub EvtSubscribeStrict = 65536
+    pub EvtSubscribeActionError = 0
+    pub EvtSubscribeActionDeliver = 1
+    pub EvtSystemProviderName = 0
+    pub EvtSystemProviderGuid = 1
+    pub EvtSystemEventID = 2
+    pub EvtSystemQualifiers = 3
+    pub EvtSystemLevel = 4
+    pub EvtSystemTask = 5
+    pub EvtSystemOpcode = 6
+    pub EvtSystemKeywords = 7
+    pub EvtSystemTimeCreated = 8
+    pub EvtSystemEventRecordId = 9
+    pub EvtSystemActivityID = 10
+    pub EvtSystemRelatedActivityID = 11
+    pub EvtSystemProcessID = 12
+    pub EvtSystemThreadID = 13
+    pub EvtSystemChannel = 14
+    pub EvtSystemComputer = 15
+    pub EvtSystemUserID = 16
+    pub EvtSystemVersion = 17
+    pub EvtSystemPropertyIdEND = 18
+    pub EvtRenderContextValues = 0
+    pub EvtRenderContextSystem = 1
+    pub EvtRenderContextUser = 2
+    pub EvtRenderEventValues = 0
+    pub EvtRenderEventXml = 1
+    pub EvtRenderBookmark = 2
+    pub EvtFormatMessageEvent = 1
+    pub EvtFormatMessageLevel = 2
+    pub EvtFormatMessageTask = 3
+    pub EvtFormatMessageOpcode = 4
+    pub EvtFormatMessageKeyword = 5
+    pub EvtFormatMessageChannel = 6
+    pub EvtFormatMessageProvider = 7
+    pub EvtFormatMessageId = 8
+    pub EvtFormatMessageXml = 9
+    pub EvtOpenChannelPath = 1
+    pub EvtOpenFilePath = 2
+    pub EvtLogCreationTime = 0
+    pub EvtLogLastAccessTime = 1
+    pub EvtLogLastWriteTime = 2
+    pub EvtLogFileSize = 3
+    pub EvtLogAttributes = 4
+    pub EvtLogNumberOfLogRecords = 5
+    pub EvtLogOldestRecordNumber = 6
+    pub EvtLogFull = 7
+    pub EvtExportLogChannelPath = 1
+    pub EvtExportLogFilePath = 2
+    pub EvtExportLogTolerateQueryErrors = 4096
+    pub EvtExportLogOverwrite = 8192
+    pub EvtChannelConfigEnabled = 0
+    pub EvtChannelConfigIsolation = 1
+    pub EvtChannelConfigType = 2
+    pub EvtChannelConfigOwningPublisher = 3
+    pub EvtChannelConfigClassicEventlog = 4
+    pub EvtChannelConfigAccess = 5
+    pub EvtChannelLoggingConfigRetention = 6
+    pub EvtChannelLoggingConfigAutoBackup = 7
+    pub EvtChannelLoggingConfigMaxSize = 8
+    pub EvtChannelLoggingConfigLogFilePath = 9
+    pub EvtChannelPublishingConfigLevel = 10
+    pub EvtChannelPublishingConfigKeywords = 11
+    pub EvtChannelPublishingConfigControlGuid = 12
+    pub EvtChannelPublishingConfigBufferSize = 13
+    pub EvtChannelPublishingConfigMinBuffers = 14
+    pub EvtChannelPublishingConfigMaxBuffers = 15
+    pub EvtChannelPublishingConfigLatency = 16
+    pub EvtChannelPublishingConfigClockType = 17
+    pub EvtChannelPublishingConfigSidType = 18
+    pub EvtChannelPublisherList = 19
+    pub EvtChannelPublishingConfigFileMax = 20
+    pub EvtChannelConfigPropertyIdEND = 21
+    pub EvtChannelTypeAdmin = 0
+    pub EvtChannelTypeOperational = 1
+    pub EvtChannelTypeAnalytic = 2
+    pub EvtChannelTypeDebug = 3
+    pub EvtChannelIsolationTypeApplication = 0
+    pub EvtChannelIsolationTypeSystem = 1
+    pub EvtChannelIsolationTypeCustom = 2
+    pub EvtChannelClockTypeSystemTime = 0
+    pub EvtChannelClockTypeQPC = 1
+    pub EvtChannelSidTypeNone = 0
+    pub EvtChannelSidTypePublishing = 1
+    pub EvtChannelReferenceImported = 1
+    pub EvtPublisherMetadataPublisherGuid = 0
+    pub EvtPublisherMetadataResourceFilePath = 1
+    pub EvtPublisherMetadataParameterFilePath = 2
+    pub EvtPublisherMetadataMessageFilePath = 3
+    pub EvtPublisherMetadataHelpLink = 4
+    pub EvtPublisherMetadataPublisherMessageID = 5
+    pub EvtPublisherMetadataChannelReferences = 6
+    pub EvtPublisherMetadataChannelReferencePath = 7
+    pub EvtPublisherMetadataChannelReferenceIndex = 8
+    pub EvtPublisherMetadataChannelReferenceID = 9
+    pub EvtPublisherMetadataChannelReferenceFlags = 10
+    pub EvtPublisherMetadataChannelReferenceMessageID = 11
+    pub EvtPublisherMetadataLevels = 12
+    pub EvtPublisherMetadataLevelName = 13
+    pub EvtPublisherMetadataLevelValue = 14
+    pub EvtPublisherMetadataLevelMessageID = 15
+    pub EvtPublisherMetadataTasks = 16
+    pub EvtPublisherMetadataTaskName = 17
+    pub EvtPublisherMetadataTaskEventGuid = 18
+    pub EvtPublisherMetadataTaskValue = 19
+    pub EvtPublisherMetadataTaskMessageID = 20
+    pub EvtPublisherMetadataOpcodes = 21
+    pub EvtPublisherMetadataOpcodeName = 22
+    pub EvtPublisherMetadataOpcodeValue = 23
+    pub EvtPublisherMetadataOpcodeMessageID = 24
+    pub EvtPublisherMetadataKeywords = 25
+    pub EvtPublisherMetadataKeywordName = 26
+    pub EvtPublisherMetadataKeywordValue = 27
+    pub EvtPublisherMetadataKeywordMessageID = 28
+    pub EvtPublisherMetadataPropertyIdEND = 29
+    pub EventMetadataEventID = 0
+    pub EventMetadataEventVersion = 1
+    pub EventMetadataEventChannel = 2
+    pub EventMetadataEventLevel = 3
+    pub EventMetadataEventOpcode = 4
+    pub EventMetadataEventTask = 5
+    pub EventMetadataEventKeyword = 6
+    pub EventMetadataEventMessageID = 7
+    pub EventMetadataEventTemplate = 8
+    pub EvtEventMetadataPropertyIdEND = 9
+    pub EvtQueryNames = 0
+    pub EvtQueryStatuses = 1
+    pub EvtQueryPropertyIdEND = 2
+    pub EvtEventQueryIDs = 0
+    pub EvtEventPath = 1
+    pub EvtEventPropertyIdEND = 2
+}
+// left out, UTF-16 text: EvtArchiveExportedLog, EvtClearLog, EvtExportLog, EvtGetExtendedStatus, EvtNextChannelPath, EvtNextPublisherId, EvtOpenChannelConfig, EvtOpenLog, EvtOpenPublisherMetadata
+// left out, a pointer whose direction the header does not say: EvtOpenSession
+// left out, a table of EVT_VARIANT, and a C table here is of bytes: EvtFormatMessage
+// left out, a table of addresses: EvtCreateRenderContext
+// left out, a table of handles: EvtNext

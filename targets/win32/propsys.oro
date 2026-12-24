@@ -1,0 +1,157 @@
+// propsys.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/propsys.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/propsys {
+    use windows/guiddef
+    use windows/minwindef
+    use windows/winnt
+    use windows/wtypes
+    pub set GETPROPERTYSTOREFLAGS = -2^31..2^31-1
+    pub set PCUSERIALIZEDPROPSTORAGE = SERIALIZEDPROPSTORAGE
+    pub set PKA_FLAGS = -2^31..2^31-1
+    pub set PROPDESC_ENUMFILTER = -2^31..2^31-1
+    pub set SERIALIZEDPROPSTORAGE = host "SERIALIZEDPROPSTORAGE*"
+    pub fn PSRefreshPropertySchema() (r ∈ winnt.HRESULT) { host expr call PSRefreshPropertySchema stdcall lib "propsys" }
+    pub PKEY_PIDSTR_MAX = 10
+    pub GUIDSTRING_MAX = 39
+    pub PKEYSTR_MAX = 50
+    pub GPS_DEFAULT = 0
+    pub GPS_HANDLERPROPERTIESONLY = 1
+    pub GPS_READWRITE = 2
+    pub GPS_TEMPORARY = 4
+    pub GPS_FASTPROPERTIESONLY = 8
+    pub GPS_OPENSLOWITEM = 16
+    pub GPS_DELAYCREATION = 32
+    pub GPS_BESTEFFORT = 64
+    pub GPS_NO_OPLOCK = 128
+    pub GPS_PREFERQUERYPROPERTIES = 256
+    pub GPS_EXTRINSICPROPERTIES = 512
+    pub GPS_EXTRINSICPROPERTIESONLY = 1024
+    pub GPS_VOLATILEPROPERTIES = 2048
+    pub GPS_VOLATILEPROPERTIESONLY = 4096
+    pub GPS_MASK_VALID = 8191
+    pub PKA_SET = 0
+    pub PKA_APPEND = 1
+    pub PKA_DELETE = 2
+    pub PSC_NORMAL = 0
+    pub PSC_NOTINSOURCE = 1
+    pub PSC_DIRTY = 2
+    pub PSC_READONLY = 3
+    pub PET_DISCRETEVALUE = 0
+    pub PET_RANGEDVALUE = 1
+    pub PET_DEFAULTVALUE = 2
+    pub PET_ENDRANGE = 3
+    pub PDTF_DEFAULT = 0
+    pub PDTF_MULTIPLEVALUES = 1
+    pub PDTF_ISINNATE = 2
+    pub PDTF_ISGROUP = 4
+    pub PDTF_CANGROUPBY = 8
+    pub PDTF_CANSTACKBY = 16
+    pub PDTF_ISTREEPROPERTY = 32
+    pub PDTF_INCLUDEINFULLTEXTQUERY = 64
+    pub PDTF_ISVIEWABLE = 128
+    pub PDTF_ISQUERYABLE = 256
+    pub PDTF_CANBEPURGED = 512
+    pub PDTF_SEARCHRAWVALUE = 1024
+    pub PDTF_DONTCOERCEEMPTYSTRINGS = 2048
+    pub PDTF_ALWAYSINSUPPLEMENTALSTORE = 4096
+    pub PDTF_ISSYSTEMPROPERTY = -2147483648
+    pub PDTF_MASK_ALL = -2147475457
+    pub PDVF_DEFAULT = 0
+    pub PDVF_CENTERALIGN = 1
+    pub PDVF_RIGHTALIGN = 2
+    pub PDVF_BEGINNEWGROUP = 4
+    pub PDVF_FILLAREA = 8
+    pub PDVF_SORTDESCENDING = 16
+    pub PDVF_SHOWONLYIFPRESENT = 32
+    pub PDVF_SHOWBYDEFAULT = 64
+    pub PDVF_SHOWINPRIMARYLIST = 128
+    pub PDVF_SHOWINSECONDARYLIST = 256
+    pub PDVF_HIDELABEL = 512
+    pub PDVF_HIDDEN = 2048
+    pub PDVF_CANWRAP = 4096
+    pub PDVF_MASK_ALL = 7167
+    pub PDDT_STRING = 0
+    pub PDDT_NUMBER = 1
+    pub PDDT_BOOLEAN = 2
+    pub PDDT_DATETIME = 3
+    pub PDDT_ENUMERATED = 4
+    pub PDGR_DISCRETE = 0
+    pub PDGR_ALPHANUMERIC = 1
+    pub PDGR_SIZE = 2
+    pub PDGR_DYNAMIC = 3
+    pub PDGR_DATE = 4
+    pub PDGR_PERCENT = 5
+    pub PDGR_ENUMERATED = 6
+    pub PDFF_DEFAULT = 0
+    pub PDFF_PREFIXNAME = 1
+    pub PDFF_FILENAME = 2
+    pub PDFF_ALWAYSKB = 4
+    pub PDFF_RESERVED_RIGHTTOLEFT = 8
+    pub PDFF_SHORTTIME = 16
+    pub PDFF_LONGTIME = 32
+    pub PDFF_HIDETIME = 64
+    pub PDFF_SHORTDATE = 128
+    pub PDFF_LONGDATE = 256
+    pub PDFF_HIDEDATE = 512
+    pub PDFF_RELATIVEDATE = 1024
+    pub PDFF_USEEDITINVITATION = 2048
+    pub PDFF_READONLY = 4096
+    pub PDFF_NOAUTOREADINGORDER = 8192
+    pub PDSD_GENERAL = 0
+    pub PDSD_A_Z = 1
+    pub PDSD_LOWEST_HIGHEST = 2
+    pub PDSD_SMALLEST_BIGGEST = 3
+    pub PDSD_OLDEST_NEWEST = 4
+    pub PDRDT_GENERAL = 0
+    pub PDRDT_DATE = 1
+    pub PDRDT_SIZE = 2
+    pub PDRDT_COUNT = 3
+    pub PDRDT_REVISION = 4
+    pub PDRDT_LENGTH = 5
+    pub PDRDT_DURATION = 6
+    pub PDRDT_SPEED = 7
+    pub PDRDT_RATE = 8
+    pub PDRDT_RATING = 9
+    pub PDRDT_PRIORITY = 10
+    pub PDAT_DEFAULT = 0
+    pub PDAT_FIRST = 1
+    pub PDAT_SUM = 2
+    pub PDAT_AVERAGE = 3
+    pub PDAT_DATERANGE = 4
+    pub PDAT_UNION = 5
+    pub PDAT_MAX = 6
+    pub PDAT_MIN = 7
+    pub PDCOT_NONE = 0
+    pub PDCOT_STRING = 1
+    pub PDCOT_SIZE = 2
+    pub PDCOT_DATETIME = 3
+    pub PDCOT_BOOLEAN = 4
+    pub PDCOT_NUMBER = 5
+    pub PDSIF_DEFAULT = 0
+    pub PDSIF_ININVERTEDINDEX = 1
+    pub PDSIF_ISCOLUMN = 2
+    pub PDSIF_ISCOLUMNSPARSE = 4
+    pub PDSIF_ALWAYSINCLUDE = 8
+    pub PDSIF_USEFORTYPEAHEAD = 16
+    pub PDCIT_NONE = 0
+    pub PDCIT_ONDISK = 1
+    pub PDCIT_INMEMORY = 2
+    pub PDCIT_ONDEMAND = 3
+    pub PDCIT_ONDISKALL = 4
+    pub PDCIT_ONDISKVECTOR = 5
+    pub PDEF_ALL = 0
+    pub PDEF_SYSTEM = 1
+    pub PDEF_NONSYSTEM = 2
+    pub PDEF_VIEWABLE = 3
+    pub PDEF_QUERYABLE = 4
+    pub PDEF_INFULLTEXTQUERY = 5
+    pub PDEF_COLUMN = 6
+    pub FPSPS_DEFAULT = 0
+    pub FPSPS_READONLY = 1
+    pub FPSPS_TREAT_NEW_VALUES_AS_DIRTY = 2
+}
+// left out, PROPVARIANT: it differs between x86_64 and i686: PSCoerceToCanonicalValue, PSCreateSimplePropertyChange, PSFormatForDisplay, PSFormatForDisplayAlloc, PSGetImageReferenceForValue, PSGetPropertyFromPropertyStorage, PropVariantToWinRTPropertyValue, WinRTPropertyValueToPropVariant
+// left out, UTF-16 text: PSGetNamedPropertyFromPropertyStorage, PSGetPropertyDescriptionByName, PSGetPropertyDescriptionListFromString, PSGetPropertyKeyFromName, PSLookupPropertyHandlerCLSID, PSPropertyKeyFromString, PSRegisterPropertySchema, PSStringFromPropertyKey, PSUnregisterPropertySchema
+// left out, a COM interface: PSCreateAdapterFromPropertyStore, PSCreateDelayedMultiplexPropertyStore, PSCreatePropertyStoreFromObject, PSCreatePropertyStoreFromPropertySetStorage, PSFormatPropertyValue, PSGetItemPropertyHandler, PSGetItemPropertyHandlerWithCreateObject, PSGetPropertyValue, PSPropertyBag_Delete, PSPropertyBag_ReadBOOL, PSPropertyBag_ReadBSTR, PSPropertyBag_ReadDWORD, PSPropertyBag_ReadGUID, PSPropertyBag_ReadInt, PSPropertyBag_ReadLONG, PSPropertyBag_ReadPOINTL, PSPropertyBag_ReadPOINTS, PSPropertyBag_ReadPropertyKey, PSPropertyBag_ReadRECTL, PSPropertyBag_ReadSHORT, PSPropertyBag_ReadStr, PSPropertyBag_ReadStrAlloc, PSPropertyBag_ReadStream, PSPropertyBag_ReadType, PSPropertyBag_ReadULONGLONG, PSPropertyBag_ReadUnknown, PSPropertyBag_WriteBOOL, PSPropertyBag_WriteBSTR, PSPropertyBag_WriteDWORD, PSPropertyBag_WriteGUID, PSPropertyBag_WriteInt, PSPropertyBag_WriteLONG, PSPropertyBag_WritePOINTL, PSPropertyBag_WritePOINTS, PSPropertyBag_WritePropertyKey, PSPropertyBag_WriteRECTL, PSPropertyBag_WriteSHORT, PSPropertyBag_WriteStr, PSPropertyBag_WriteStream, PSPropertyBag_WriteULONGLONG, PSPropertyBag_WriteUnknown, PSSetPropertyValue
+// left out, a pointer whose direction the header does not say: PSCreateMemoryPropertyStore, PSCreatePropertyChangeArray, PSEnumeratePropertyDescriptions, PSGetNameFromPropertyKey, PSGetPropertyDescription, PSGetPropertySystem
+// left out, a table of addresses: PSCreateMultiplexPropertyStore

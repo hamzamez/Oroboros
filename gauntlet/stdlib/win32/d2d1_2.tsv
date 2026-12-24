@@ -1,0 +1,1 @@
+fn	D2D1ComputeMaximumScaleFactor	dll=d2d1 x86=4	FLOAT __stdcall D2D1ComputeMaximumScaleFactor(_In_ const D2D1_MATRIX_3X2_F *matrix)

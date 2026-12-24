@@ -1,0 +1,1 @@
+fn	SetSocketMediaStreamingMode	dll=windows.networking x86=4	HRESULT __stdcall SetSocketMediaStreamingMode(_In_ BOOL value)

@@ -1,0 +1,16 @@
+// winppi.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/winppi.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/winppi {
+    use windows/minwindef
+    use windows/windef
+    use windows/winnt
+    pub fn GdiDeleteSpoolFileHandle(SpoolFileHandle ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) { host expr call GdiDeleteSpoolFileHandle stdcall lib "gdi32" }
+    pub fn GdiGetPageCount(SpoolFileHandle ∈ winnt.HANDLE) (r ∈ minwindef.DWORD) { host expr call GdiGetPageCount stdcall lib "gdi32" }
+    pub fn GdiGetDC(SpoolFileHandle ∈ winnt.HANDLE) (r ∈ Option(windef.HDC)) { host expr call GdiGetDC stdcall lib "gdi32" niche NULL }
+    pub fn GdiStartPageEMF(SpoolFileHandle ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) { host expr call GdiStartPageEMF stdcall lib "gdi32" }
+    pub fn GdiEndPageEMF(SpoolFileHandle ∈ winnt.HANDLE, dwOptimization ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call GdiEndPageEMF stdcall lib "gdi32" }
+    pub fn GdiEndDocEMF(SpoolFileHandle ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) { host expr call GdiEndDocEMF stdcall lib "gdi32" }
+    pub EMF_PP_COLOR_OPTIMIZATION = 1
+}
+// left out, UTF-16 text: GdiGetSpoolFileHandle
+// left out, a pointer whose direction the header does not say: GdiGetDevmodeForPage, GdiGetPageHandle, GdiPlayPageEMF, GdiResetDCEMF, GdiStartDocEMF

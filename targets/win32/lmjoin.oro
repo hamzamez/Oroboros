@@ -1,0 +1,69 @@
+// lmjoin.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/lmjoin.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/lmjoin {
+    use windows/basetsd
+    use windows/minwindef
+    pub set DSREG_JOIN_INFO = record { joinType ∈ DSREG_JOIN_TYPE, pJoinCertificate ∈ basetsd.ULONG_PTR, pszDeviceId ∈ basetsd.ULONG_PTR, pszIdpDomain ∈ basetsd.ULONG_PTR, pszTenantId ∈ basetsd.ULONG_PTR, pszJoinUserEmail ∈ basetsd.ULONG_PTR, pszTenantDisplayName ∈ basetsd.ULONG_PTR, pszMdmEnrollmentUrl ∈ basetsd.ULONG_PTR, pszMdmTermsOfUseUrl ∈ basetsd.ULONG_PTR, pszMdmComplianceUrl ∈ basetsd.ULONG_PTR, pszUserSettingSyncUrl ∈ basetsd.ULONG_PTR, pUserInfo ∈ basetsd.ULONG_PTR }
+    repr DSREG_JOIN_INFO c(joinType, pJoinCertificate, pszDeviceId, pszIdpDomain, pszTenantId, pszJoinUserEmail, pszTenantDisplayName, pszMdmEnrollmentUrl, pszMdmTermsOfUseUrl, pszMdmComplianceUrl, pszUserSettingSyncUrl, pUserInfo)
+    pub set DSREG_JOIN_TYPE = -2^31..2^31-1
+    pub set NETSETUP_PROVISIONING_PARAMS = record { dwVersion ∈ minwindef.DWORD, lpDomain ∈ basetsd.ULONG_PTR, lpHostName ∈ basetsd.ULONG_PTR, lpMachineAccountOU ∈ basetsd.ULONG_PTR, lpDcName ∈ basetsd.ULONG_PTR, dwProvisionOptions ∈ minwindef.DWORD, aCertTemplateNames ∈ basetsd.ULONG_PTR, cCertTemplateNames ∈ minwindef.DWORD, aMachinePolicyNames ∈ basetsd.ULONG_PTR, cMachinePolicyNames ∈ minwindef.DWORD, aMachinePolicyPaths ∈ basetsd.ULONG_PTR, cMachinePolicyPaths ∈ minwindef.DWORD, lpNetbiosName ∈ basetsd.ULONG_PTR, lpSiteName ∈ basetsd.ULONG_PTR, lpPrimaryDNSDomain ∈ basetsd.ULONG_PTR }
+    repr NETSETUP_PROVISIONING_PARAMS c(dwVersion, lpDomain, lpHostName, lpMachineAccountOU, lpDcName, dwProvisionOptions, aCertTemplateNames, cCertTemplateNames, aMachinePolicyNames, cMachinePolicyNames, aMachinePolicyPaths, cMachinePolicyPaths, lpNetbiosName, lpSiteName, lpPrimaryDNSDomain)
+    pub set NET_COMPUTER_NAME_TYPE = -2^31..2^31-1
+    pub fn NetUnjoinDomain(lpServer ∈ Option(ptr), lpAccount ∈ Option(ptr), lpPassword ∈ Option(ptr), fUnjoinOptions ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) { host expr call NetUnjoinDomain stdcall lib "netapi32" }
+    pub fn NetRenameMachineInDomain(lpServer ∈ Option(ptr), lpNewMachineName ∈ Option(ptr), lpAccount ∈ Option(ptr), lpPassword ∈ Option(ptr), fRenameOptions ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) { host expr call NetRenameMachineInDomain stdcall lib "netapi32" }
+    pub fn NetFreeAadJoinInformation(pJoinInfo ∈ Option(ptr)) () { host stmt call NetFreeAadJoinInformation stdcall lib "netapi32" }
+    pub NETSETUP_JOIN_DOMAIN = 1
+    pub NETSETUP_ACCT_CREATE = 2
+    pub NETSETUP_ACCT_DELETE = 4
+    pub NETSETUP_WIN9X_UPGRADE = 16
+    pub NETSETUP_DOMAIN_JOIN_IF_JOINED = 32
+    pub NETSETUP_JOIN_UNSECURE = 64
+    pub NETSETUP_MACHINE_PWD_PASSED = 128
+    pub NETSETUP_DEFER_SPN_SET = 256
+    pub NETSETUP_JOIN_DC_ACCOUNT = 512
+    pub NETSETUP_JOIN_WITH_NEW_NAME = 1024
+    pub NETSETUP_JOIN_READONLY = 2048
+    pub NETSETUP_DNS_NAME_CHANGES_ONLY = 4096
+    pub NETSETUP_INSTALL_INVOCATION = 262144
+    pub NETSETUP_AMBIGUOUS_DC = 4096
+    pub NETSETUP_NO_NETLOGON_CACHE = 8192
+    pub NETSETUP_DONT_CONTROL_SERVICES = 16384
+    pub NETSETUP_SET_MACHINE_NAME = 32768
+    pub NETSETUP_FORCE_SPN_SET = 65536
+    pub NETSETUP_NO_ACCT_REUSE = 131072
+    pub NETSETUP_ALT_SAMACCOUNTNAME = 131072
+    pub NETSETUP_IGNORE_UNSUPPORTED_FLAGS = 268435456
+    pub NETSETUP_VALID_UNJOIN_FLAGS = 268435972
+    pub NETSETUP_PROCESS_OFFLINE_FLAGS = 17569
+    pub NET_IGNORE_UNSUPPORTED_FLAGS = 1
+    pub NETSETUP_PROVISION_DOWNLEVEL_PRIV_SUPPORT = 1
+    pub NETSETUP_PROVISION_REUSE_ACCOUNT = 2
+    pub NETSETUP_PROVISION_USE_DEFAULT_PASSWORD = 4
+    pub NETSETUP_PROVISION_SKIP_ACCOUNT_SEARCH = 8
+    pub NETSETUP_PROVISION_ROOT_CA_CERTS = 16
+    pub NETSETUP_PROVISION_PERSISTENTSITE = 32
+    pub NETSETUP_PROVISION_ONLINE_CALLER = 1073741824
+    pub NETSETUP_PROVISION_CHECK_PWD_ONLY = 2147483648
+    pub NETSETUP_PROVISIONING_PARAMS_WIN8_VERSION = 1
+    pub NETSETUP_PROVISIONING_PARAMS_CURRENT_VERSION = 2
+    pub NetSetupUnknown = 0
+    pub NetSetupMachine = 1
+    pub NetSetupWorkgroup = 2
+    pub NetSetupDomain = 3
+    pub NetSetupNonExistentDomain = 4
+    pub NetSetupDnsMachine = 5
+    pub DSREG_UNKNOWN_JOIN = 0
+    pub DSREG_DEVICE_JOIN = 1
+    pub DSREG_WORKPLACE_JOIN = 2
+    pub NetPrimaryComputerName = 0
+    pub NetAlternateComputerNames = 1
+    pub NetAllComputerNames = 2
+    pub NetComputerNameTypeMax = 3
+    pub NetSetupUnknownStatus = 0
+    pub NetSetupUnjoined = 1
+    pub NetSetupWorkgroupName = 2
+    pub NetSetupDomainName = 3
+}
+// left out, NETSETUP_PROVISIONING_PARAMS: it holds an address, and a program has none to give: NetCreateProvisioningPackage
+// left out, UTF-16 text: NetAddAlternateComputerName, NetGetJoinableOUs, NetJoinDomain, NetProvisionComputerAccount, NetRemoveAlternateComputerName, NetRequestOfflineDomainJoin, NetRequestProvisioningPackageInstall, NetSetPrimaryComputerName, NetValidateName
+// left out, a pointer whose direction the header does not say: NetEnumerateComputerNames, NetGetAadJoinInformation, NetGetJoinInformation

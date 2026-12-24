@@ -1,0 +1,72 @@
+// msdelta.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/msdelta.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/msdelta {
+    use windows/basetsd
+    use windows/minwindef
+    use windows/wincrypt
+    pub set DELTA_FILE_TYPE = -2^63..2^63-1
+    pub set DELTA_FLAG_TYPE = -2^63..2^63-1
+    pub set DELTA_HASH = record { HashSize ∈ minwindef.DWORD, HashValue ∈ Array(0..255) }
+    repr DELTA_HASH c(HashSize, HashValue[32])
+    pub set DELTA_HEADER_INFO = record { FileTypeSet ∈ DELTA_FILE_TYPE, FileType ∈ DELTA_FILE_TYPE, Flags ∈ DELTA_FLAG_TYPE, TargetSize ∈ basetsd.SIZE_T, TargetFileTime ∈ minwindef.FILETIME, TargetHashAlgId ∈ wincrypt.ALG_ID, TargetHash ∈ DELTA_HASH }
+    repr DELTA_HEADER_INFO c(FileTypeSet, FileType, Flags, TargetSize, TargetFileTime, TargetHashAlgId, TargetHash)
+    pub fn GetDeltaInfoA(lpDeltaName ∈ String) (lpHeaderInfo ∈ DELTA_HEADER_INFO, r ∈ minwindef.BOOL) where nulfree(lpDeltaName) { host expr call GetDeltaInfoA(lpDeltaName, &lpHeaderInfo) stdcall lib "msdelta" }
+    pub fn ApplyDeltaA(ApplyFlags ∈ DELTA_FLAG_TYPE, lpSourceName ∈ String, lpDeltaName ∈ String, lpTargetName ∈ String) (r ∈ minwindef.BOOL) where nulfree(lpSourceName) && nulfree(lpDeltaName) && nulfree(lpTargetName) { host expr call ApplyDeltaA stdcall lib "msdelta" }
+    pub fn GetDeltaSignatureA(FileTypeSet ∈ DELTA_FILE_TYPE, HashAlgId ∈ wincrypt.ALG_ID, lpSourceName ∈ String) (lpHash ∈ DELTA_HASH, r ∈ minwindef.BOOL) where nulfree(lpSourceName) { host expr call GetDeltaSignatureA(FileTypeSet, HashAlgId, lpSourceName, &lpHash) stdcall lib "msdelta" }
+    pub DELTA_FILE_SIZE_LIMIT = 33554432
+    pub DELTA_OPTIONS_SIZE_LIMIT = 134217728
+    pub DELTA_FILE_TYPE_RAW = 1
+    pub DELTA_FILE_TYPE_I386 = 2
+    pub DELTA_FILE_TYPE_IA64 = 4
+    pub DELTA_FILE_TYPE_AMD64 = 8
+    pub DELTA_FILE_TYPE_CLI4_I386 = 16
+    pub DELTA_FILE_TYPE_CLI4_AMD64 = 32
+    pub DELTA_FILE_TYPE_CLI4_ARM = 64
+    pub DELTA_FILE_TYPE_CLI4_ARM64 = 128
+    pub DELTA_FILE_TYPE_REVERSE_ANY = 256
+    pub DELTA_FILE_TYPE_SET_RAW_ONLY = 1
+    pub DELTA_FILE_TYPE_SET_EXECUTABLES_1 = 15
+    pub DELTA_FILE_TYPE_SET_EXECUTABLES = 15
+    pub DELTA_FILE_TYPE_SET_EXECUTABLES_2 = 117
+    pub DELTA_FILE_TYPE_SET_EXECUTABLES_3 = 245
+    pub DELTA_FILE_TYPE_SET_EXECUTABLES_LATEST = 245
+    pub DELTA_FLAG_NONE = 0
+    pub DELTA_APPLY_FLAG_ALLOW_PA19 = 1
+    pub DELTA_FLAG_E8 = 1
+    pub DELTA_FLAG_MARK = 2
+    pub DELTA_FLAG_IMPORTS = 4
+    pub DELTA_FLAG_EXPORTS = 8
+    pub DELTA_FLAG_RESOURCES = 16
+    pub DELTA_FLAG_RELOCS = 32
+    pub DELTA_FLAG_I386_SMASHLOCK = 64
+    pub DELTA_FLAG_I386_JMPS = 128
+    pub DELTA_FLAG_I386_CALLS = 256
+    pub DELTA_FLAG_AMD64_DISASM = 512
+    pub DELTA_FLAG_AMD64_PDATA = 1024
+    pub DELTA_FLAG_IA64_DISASM = 2048
+    pub DELTA_FLAG_IA64_PDATA = 4096
+    pub DELTA_FLAG_UNBIND = 8192
+    pub DELTA_FLAG_CLI_DISASM = 16384
+    pub DELTA_FLAG_CLI_METADATA = 32768
+    pub DELTA_FLAG_HEADERS = 65536
+    pub DELTA_FLAG_IGNORE_FILE_SIZE_LIMIT = 131072
+    pub DELTA_FLAG_IGNORE_OPTIONS_SIZE_LIMIT = 262144
+    pub DELTA_FLAG_ARM_DISASM = 524288
+    pub DELTA_FLAG_ARM_PDATA = 1048576
+    pub DELTA_FLAG_CLI4_METADATA = 2097152
+    pub DELTA_FLAG_CLI4_DISASM = 4194304
+    pub DELTA_FLAG_ARM64_DISASM = 8388608
+    pub DELTA_FLAG_ARM64_PDATA = 16777216
+    pub DELTA_DEFAULT_FLAGS_RAW = 0
+    pub DELTA_DEFAULT_FLAGS_I386 = 57854
+    pub DELTA_DEFAULT_FLAGS_IA64 = 63550
+    pub DELTA_DEFAULT_FLAGS_AMD64 = 58942
+    pub DELTA_CLI4_FLAGS_I386 = 6300158
+    pub DELTA_CLI4_FLAGS_AMD64 = 6301246
+    pub DELTA_CLI4_FLAGS_ARM = 7872574
+    pub DELTA_CLI4_FLAGS_ARM64 = 31465534
+    pub DELTA_MAX_HASH_SIZE = 32
+}
+// left out, DELTA_INPUT: it holds a union no one member of which says it whole: ApplyDeltaB, ApplyDeltaGetReverseB, ApplyDeltaProvidedB, CreateDeltaA, CreateDeltaB, DeltaNormalizeProvidedB, GetDeltaInfoB, GetDeltaSignatureB
+// left out, a pointer to what the header does not say: DeltaFree
+// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): ApplyDeltaW, CreateDeltaW, GetDeltaInfoW, GetDeltaSignatureW

@@ -1,0 +1,35 @@
+// traffic.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/traffic.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/traffic {
+    use windows/basetsd
+    use windows/guiddef
+    use windows/minwindef
+    use windows/qos
+    use windows/winnt
+    pub set TCI_CLIENT_FUNC_LIST = record { ClNotifyHandler ∈ basetsd.ULONG_PTR, ClAddFlowCompleteHandler ∈ basetsd.ULONG_PTR, ClModifyFlowCompleteHandler ∈ basetsd.ULONG_PTR, ClDeleteFlowCompleteHandler ∈ basetsd.ULONG_PTR }
+    repr TCI_CLIENT_FUNC_LIST c(ClNotifyHandler, ClAddFlowCompleteHandler, ClModifyFlowCompleteHandler, ClDeleteFlowCompleteHandler)
+    pub set TC_GEN_FILTER = record { AddressType ∈ minwindef.USHORT, PatternSize ∈ minwindef.ULONG, Pattern ∈ basetsd.ULONG_PTR, Mask ∈ basetsd.ULONG_PTR }
+    repr TC_GEN_FILTER c(AddressType, PatternSize, Pattern, Mask)
+    pub fn TcCloseInterface(IfcHandle ∈ winnt.HANDLE) (r ∈ minwindef.ULONG) { host expr call TcCloseInterface stdcall lib "traffic" }
+    pub fn TcQueryInterface(IfcHandle ∈ winnt.HANDLE, pGuidParam ∈ guiddef.GUID, NotifyChange ∈ winnt.BOOLEAN, pBufferSize ∈ minwindef.ULONG inout, Buffer ∈ Array(0..255) inout) (r ∈ minwindef.ULONG) where pBufferSize <= len(Buffer) { host expr call TcQueryInterface(IfcHandle, &pGuidParam, NotifyChange, &pBufferSize, Buffer) stdcall lib "traffic" }
+    pub fn TcSetInterface(IfcHandle ∈ winnt.HANDLE, pGuidParam ∈ guiddef.GUID, Buffer ∈ Array(0..255)) (r ∈ minwindef.ULONG) where len(Buffer) <= 2^32-1 ensure Buffer' == Buffer { host expr call TcSetInterface(IfcHandle, &pGuidParam, len(Buffer), Buffer) stdcall lib "traffic" }
+    pub fn TcQueryFlowA(pFlowName ∈ String, pGuidParam ∈ guiddef.GUID, pBufferSize ∈ minwindef.ULONG inout, Buffer ∈ Array(0..255) inout) (r ∈ minwindef.ULONG) where nulfree(pFlowName) && pBufferSize <= len(Buffer) { host expr call TcQueryFlowA(pFlowName, &pGuidParam, &pBufferSize, Buffer) stdcall lib "traffic" }
+    pub fn TcSetFlowA(pFlowName ∈ String, pGuidParam ∈ guiddef.GUID, Buffer ∈ Array(0..255)) (r ∈ minwindef.ULONG) where nulfree(pFlowName) && len(Buffer) <= 2^32-1 ensure Buffer' == Buffer { host expr call TcSetFlowA(pFlowName, &pGuidParam, len(Buffer), Buffer) stdcall lib "traffic" }
+    pub fn TcGetFlowNameA(FlowHandle ∈ winnt.HANDLE, pFlowName ∈ Array(0..255) inout) (r ∈ minwindef.ULONG) where len(pFlowName) <= 2^32-1 { host expr call TcGetFlowNameA(FlowHandle, len(pFlowName), pFlowName) stdcall lib "traffic" }
+    pub fn TcDeregisterClient(ClientHandle ∈ winnt.HANDLE) (r ∈ minwindef.ULONG) { host expr call TcDeregisterClient stdcall lib "traffic" }
+    pub fn TcDeleteFlow(FlowHandle ∈ winnt.HANDLE) (r ∈ minwindef.ULONG) { host expr call TcDeleteFlow stdcall lib "traffic" }
+    pub fn TcDeleteFilter(FilterHandle ∈ winnt.HANDLE) (r ∈ minwindef.ULONG) { host expr call TcDeleteFilter stdcall lib "traffic" }
+    pub CURRENT_TCI_VERSION = 2
+    pub TC_NOTIFY_IFC_UP = 1
+    pub TC_NOTIFY_IFC_CLOSE = 2
+    pub TC_NOTIFY_IFC_CHANGE = 3
+    pub TC_NOTIFY_PARAM_CHANGED = 4
+    pub TC_NOTIFY_FLOW_CLOSE = 5
+    pub MAX_STRING_LENGTH = 256
+}
+// left out, TCI_CLIENT_FUNC_LIST: it holds an address, and a program has none to give: TcRegisterClient
+// left out, TC_GEN_FILTER: it holds an address, and a program has none to give: TcAddFilter
+// left out, TC_GEN_FLOW: its last field, TcObjects, is as long as the rest of it: TcAddFlow, TcModifyFlow
+// left out, TC_IFC_DESCRIPTOR: its field AddressListDesc is a ADDRESS_LIST_DESCRIPTOR: its field AddressList is a NETWORK_ADDRESS_LIST: its last field, Address, is as long as the rest of it: TcEnumerateInterfaces
+// left out, a handle answered through a pointer: TcEnumerateFlows, TcOpenInterfaceA
+// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): TcGetFlowNameW, TcOpenInterfaceW, TcQueryFlowW, TcSetFlowW

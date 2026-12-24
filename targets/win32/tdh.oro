@@ -1,0 +1,167 @@
+// tdh.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/tdh.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/tdh {
+    use windows/evntprov
+    use windows/evntrace
+    use windows/guiddef
+    use windows/minwindef
+    use windows/winnt
+    pub set DECODING_SOURCE = -2^31..2^31-1
+    pub set EVENT_FIELD_TYPE = -2^31..2^31-1
+    pub set TDHSTATUS = 0..2^32-1
+    pub set TDH_CONTEXT = record { ParameterValue ∈ winnt.ULONGLONG, ParameterType ∈ TDH_CONTEXT_TYPE, ParameterSize ∈ minwindef.ULONG }
+    repr TDH_CONTEXT c(ParameterValue, ParameterType, ParameterSize)
+    pub set TDH_CONTEXT_TYPE = -2^31..2^31-1
+    pub set TDH_HANDLE = winnt.HANDLE
+    pub fn TdhCleanupPayloadEventFilterDescriptor(EventFilterDescriptor ∈ evntrace.PEVENT_FILTER_DESCRIPTOR) (r ∈ TDHSTATUS) { host expr call TdhCleanupPayloadEventFilterDescriptor stdcall lib "tdh" }
+    pub fn TdhEnumerateProviders(pBuffer ∈ Array(0..255) inout, pBufferSize ∈ minwindef.ULONG inout) (r ∈ TDHSTATUS) where pBufferSize <= len(pBuffer) { host expr call TdhEnumerateProviders(pBuffer, &pBufferSize) stdcall lib "tdh" }
+    pub fn TdhEnumerateProvidersForDecodingSource(filter ∈ DECODING_SOURCE, buffer ∈ Array(0..255) inout) (bufferRequired ∈ minwindef.ULONG, r ∈ TDHSTATUS) where len(buffer) <= 2^32-1 { host expr call TdhEnumerateProvidersForDecodingSource(filter, buffer, len(buffer), &bufferRequired) stdcall lib "tdh" }
+    pub fn TdhQueryProviderFieldInformation(pGuid ∈ guiddef.GUID, EventFieldValue ∈ winnt.ULONGLONG, EventFieldType ∈ EVENT_FIELD_TYPE, pBuffer ∈ Array(0..255) inout, pBufferSize ∈ minwindef.ULONG inout) (r ∈ TDHSTATUS) where pBufferSize <= len(pBuffer) { host expr call TdhQueryProviderFieldInformation(&pGuid, EventFieldValue, EventFieldType, pBuffer, &pBufferSize) stdcall lib "tdh" }
+    pub fn TdhEnumerateProviderFieldInformation(pGuid ∈ guiddef.GUID, EventFieldType ∈ EVENT_FIELD_TYPE, pBuffer ∈ Array(0..255) inout, pBufferSize ∈ minwindef.ULONG inout) (r ∈ TDHSTATUS) where pBufferSize <= len(pBuffer) { host expr call TdhEnumerateProviderFieldInformation(&pGuid, EventFieldType, pBuffer, &pBufferSize) stdcall lib "tdh" }
+    pub fn TdhLoadManifestFromMemory(pData ∈ Array(0..255)) (r ∈ TDHSTATUS) where len(pData) <= 2^32-1 ensure pData' == pData { host expr call TdhLoadManifestFromMemory(pData, len(pData)) stdcall lib "tdh" }
+    pub fn TdhUnloadManifestFromMemory(pData ∈ Array(0..255)) (r ∈ TDHSTATUS) where len(pData) <= 2^32-1 ensure pData' == pData { host expr call TdhUnloadManifestFromMemory(pData, len(pData)) stdcall lib "tdh" }
+    pub fn TdhSetDecodingParameter(Handle ∈ TDH_HANDLE, TdhContext ∈ TDH_CONTEXT) (r ∈ TDHSTATUS) { host expr call TdhSetDecodingParameter(Handle, &TdhContext) stdcall lib "tdh" }
+    pub fn TdhGetDecodingParameter(Handle ∈ TDH_HANDLE, TdhContext ∈ TDH_CONTEXT inout) (r ∈ TDHSTATUS) { host expr call TdhGetDecodingParameter(Handle, &TdhContext) stdcall lib "tdh" }
+    pub fn TdhGetWppMessage(Handle ∈ TDH_HANDLE, EventRecord ∈ evntrace.PEVENT_RECORD, BufferSize ∈ minwindef.ULONG inout, Buffer ∈ Array(0..255) inout) (r ∈ TDHSTATUS) where BufferSize <= len(Buffer) { host expr call TdhGetWppMessage(Handle, EventRecord, &BufferSize, Buffer) stdcall lib "tdh" }
+    pub fn TdhCloseDecodingHandle(Handle ∈ TDH_HANDLE) (r ∈ TDHSTATUS) { host expr call TdhCloseDecodingHandle stdcall lib "tdh" }
+    pub fn TdhEnumerateManifestProviderEvents(ProviderGuid ∈ guiddef.GUID, Buffer ∈ Array(0..255) inout, BufferSize ∈ minwindef.ULONG inout) (r ∈ TDHSTATUS) where BufferSize <= len(Buffer) { host expr call TdhEnumerateManifestProviderEvents(&ProviderGuid, Buffer, &BufferSize) stdcall lib "tdh" }
+    pub fn TdhGetManifestEventInformation(ProviderGuid ∈ guiddef.GUID, EventDescriptor ∈ evntprov.EVENT_DESCRIPTOR, Buffer ∈ Array(0..255) inout, BufferSize ∈ minwindef.ULONG inout) (r ∈ TDHSTATUS) where BufferSize <= len(Buffer) { host expr call TdhGetManifestEventInformation(&ProviderGuid, &EventDescriptor, Buffer, &BufferSize) stdcall lib "tdh" }
+    pub TDH_OUTYTPE_ERRORCODE = 29
+    pub MAX_PAYLOAD_PREDICATES = 8
+    pub EVENTMAP_INFO_FLAG_MANIFEST_VALUEMAP = 1
+    pub EVENTMAP_INFO_FLAG_MANIFEST_BITMAP = 2
+    pub EVENTMAP_INFO_FLAG_MANIFEST_PATTERNMAP = 4
+    pub EVENTMAP_INFO_FLAG_WBEM_VALUEMAP = 8
+    pub EVENTMAP_INFO_FLAG_WBEM_BITMAP = 16
+    pub EVENTMAP_INFO_FLAG_WBEM_FLAG = 32
+    pub EVENTMAP_INFO_FLAG_WBEM_NO_MAP = 64
+    pub EVENTMAP_ENTRY_VALUETYPE_ULONG = 0
+    pub EVENTMAP_ENTRY_VALUETYPE_STRING = 1
+    pub TDH_INTYPE_NULL = 0
+    pub TDH_INTYPE_UNICODESTRING = 1
+    pub TDH_INTYPE_ANSISTRING = 2
+    pub TDH_INTYPE_INT8 = 3
+    pub TDH_INTYPE_UINT8 = 4
+    pub TDH_INTYPE_INT16 = 5
+    pub TDH_INTYPE_UINT16 = 6
+    pub TDH_INTYPE_INT32 = 7
+    pub TDH_INTYPE_UINT32 = 8
+    pub TDH_INTYPE_INT64 = 9
+    pub TDH_INTYPE_UINT64 = 10
+    pub TDH_INTYPE_FLOAT = 11
+    pub TDH_INTYPE_DOUBLE = 12
+    pub TDH_INTYPE_BOOLEAN = 13
+    pub TDH_INTYPE_BINARY = 14
+    pub TDH_INTYPE_GUID = 15
+    pub TDH_INTYPE_POINTER = 16
+    pub TDH_INTYPE_FILETIME = 17
+    pub TDH_INTYPE_SYSTEMTIME = 18
+    pub TDH_INTYPE_SID = 19
+    pub TDH_INTYPE_HEXINT32 = 20
+    pub TDH_INTYPE_HEXINT64 = 21
+    pub TDH_INTYPE_MANIFEST_COUNTEDSTRING = 22
+    pub TDH_INTYPE_MANIFEST_COUNTEDANSISTRING = 23
+    pub TDH_INTYPE_RESERVED24 = 24
+    pub TDH_INTYPE_MANIFEST_COUNTEDBINARY = 25
+    pub TDH_INTYPE_COUNTEDSTRING = 300
+    pub TDH_INTYPE_COUNTEDANSISTRING = 301
+    pub TDH_INTYPE_REVERSEDCOUNTEDSTRING = 302
+    pub TDH_INTYPE_REVERSEDCOUNTEDANSISTRING = 303
+    pub TDH_INTYPE_NONNULLTERMINATEDSTRING = 304
+    pub TDH_INTYPE_NONNULLTERMINATEDANSISTRING = 305
+    pub TDH_INTYPE_UNICODECHAR = 306
+    pub TDH_INTYPE_ANSICHAR = 307
+    pub TDH_INTYPE_SIZET = 308
+    pub TDH_INTYPE_HEXDUMP = 309
+    pub TDH_INTYPE_WBEMSID = 310
+    pub TDH_OUTTYPE_NULL = 0
+    pub TDH_OUTTYPE_STRING = 1
+    pub TDH_OUTTYPE_DATETIME = 2
+    pub TDH_OUTTYPE_BYTE = 3
+    pub TDH_OUTTYPE_UNSIGNEDBYTE = 4
+    pub TDH_OUTTYPE_SHORT = 5
+    pub TDH_OUTTYPE_UNSIGNEDSHORT = 6
+    pub TDH_OUTTYPE_INT = 7
+    pub TDH_OUTTYPE_UNSIGNEDINT = 8
+    pub TDH_OUTTYPE_LONG = 9
+    pub TDH_OUTTYPE_UNSIGNEDLONG = 10
+    pub TDH_OUTTYPE_FLOAT = 11
+    pub TDH_OUTTYPE_DOUBLE = 12
+    pub TDH_OUTTYPE_BOOLEAN = 13
+    pub TDH_OUTTYPE_GUID = 14
+    pub TDH_OUTTYPE_HEXBINARY = 15
+    pub TDH_OUTTYPE_HEXINT8 = 16
+    pub TDH_OUTTYPE_HEXINT16 = 17
+    pub TDH_OUTTYPE_HEXINT32 = 18
+    pub TDH_OUTTYPE_HEXINT64 = 19
+    pub TDH_OUTTYPE_PID = 20
+    pub TDH_OUTTYPE_TID = 21
+    pub TDH_OUTTYPE_PORT = 22
+    pub TDH_OUTTYPE_IPV4 = 23
+    pub TDH_OUTTYPE_IPV6 = 24
+    pub TDH_OUTTYPE_SOCKETADDRESS = 25
+    pub TDH_OUTTYPE_CIMDATETIME = 26
+    pub TDH_OUTTYPE_ETWTIME = 27
+    pub TDH_OUTTYPE_XML = 28
+    pub TDH_OUTTYPE_ERRORCODE = 29
+    pub TDH_OUTTYPE_WIN32ERROR = 30
+    pub TDH_OUTTYPE_NTSTATUS = 31
+    pub TDH_OUTTYPE_HRESULT = 32
+    pub TDH_OUTTYPE_CULTURE_INSENSITIVE_DATETIME = 33
+    pub TDH_OUTTYPE_JSON = 34
+    pub TDH_OUTTYPE_UTF8 = 35
+    pub TDH_OUTTYPE_PKCS7_WITH_TYPE_INFO = 36
+    pub TDH_OUTTYPE_CODE_POINTER = 37
+    pub TDH_OUTTYPE_DATETIME_UTC = 38
+    pub TDH_OUTTYPE_REDUCEDSTRING = 300
+    pub TDH_OUTTYPE_NOPRINT = 301
+    pub PropertyStruct = 1
+    pub PropertyParamLength = 2
+    pub PropertyParamCount = 4
+    pub PropertyWBEMXmlFragment = 8
+    pub PropertyParamFixedLength = 16
+    pub PropertyParamFixedCount = 32
+    pub PropertyHasTags = 64
+    pub PropertyHasCustomSchema = 128
+    pub DecodingSourceXMLFile = 0
+    pub DecodingSourceWbem = 1
+    pub DecodingSourceWPP = 2
+    pub DecodingSourceTlg = 3
+    pub DecodingSourceMax = 4
+    pub TEMPLATE_EVENT_DATA = 1
+    pub TEMPLATE_USER_DATA = 2
+    pub TEMPLATE_CONTROL_GUID = 4
+    pub PAYLOADFIELD_EQ = 0
+    pub PAYLOADFIELD_NE = 1
+    pub PAYLOADFIELD_LE = 2
+    pub PAYLOADFIELD_GT = 3
+    pub PAYLOADFIELD_LT = 4
+    pub PAYLOADFIELD_GE = 5
+    pub PAYLOADFIELD_BETWEEN = 6
+    pub PAYLOADFIELD_NOTBETWEEN = 7
+    pub PAYLOADFIELD_MODULO = 8
+    pub PAYLOADFIELD_CONTAINS = 20
+    pub PAYLOADFIELD_DOESNTCONTAIN = 21
+    pub PAYLOADFIELD_IS = 30
+    pub PAYLOADFIELD_ISNOT = 31
+    pub PAYLOADFIELD_INVALID = 32
+    pub EventKeywordInformation = 0
+    pub EventLevelInformation = 1
+    pub EventChannelInformation = 2
+    pub EventTaskInformation = 3
+    pub EventOpcodeInformation = 4
+    pub EventInformationMax = 5
+    pub TDH_CONTEXT_WPP_TMFFILE = 0
+    pub TDH_CONTEXT_WPP_TMFSEARCHPATH = 1
+    pub TDH_CONTEXT_WPP_GMT = 2
+    pub TDH_CONTEXT_POINTERSIZE = 3
+    pub TDH_CONTEXT_PDB_PATH = 4
+    pub TDH_CONTEXT_MAXIMUM = 5
+}
+// left out, TRACE_EVENT_INFO: a struct of no name has a field of bits: TdhFormatProperty
+// left out, UTF-16 text: TdhGetEventMapInformation, TdhGetWppProperty, TdhLoadManifest, TdhLoadManifestFromBinary, TdhUnloadManifest
+// left out, a handle answered through a pointer: TdhOpenDecodingHandle
+// left out, a table of PAYLOAD_FILTER_PREDICATE, and a C table here is of bytes: TdhCreatePayloadFilter
+// left out, a table of TDH_CONTEXT, and a C table here is of bytes: TdhEnumerateProviderFilters, TdhGetEventInformation, TdhGetProperty, TdhGetPropertySize
+// left out, a table of addresses: TdhAggregatePayloadFilters
+// left out, an address answered through a pointer: TdhDeletePayloadFilter

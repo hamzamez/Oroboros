@@ -1,0 +1,281 @@
+// msi.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/msi.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/msi {
+    use windows/minwindef
+    use windows/winnt
+    pub set INSTALLMESSAGE = -2^31..2^31-1
+    pub set INSTALLSTATE = -2^31..2^31-1
+    pub set INSTALLTYPE = -2^31..2^31-1
+    pub set INSTALLUILEVEL = -2^31..2^31-1
+    pub set MSIHANDLE = 0..2^32-1
+    pub set MSIINSTALLCONTEXT = -2^31..2^31-1
+    pub set USERINFOSTATE = -2^31..2^31-1
+    pub fn MsiCloseHandle(hAny ∈ MSIHANDLE) (r ∈ minwindef.UINT) { host expr call MsiCloseHandle stdcall lib "msi" }
+    pub fn MsiCloseAllHandles() (r ∈ minwindef.UINT) { host expr call MsiCloseAllHandles stdcall lib "msi" }
+    pub fn MsiSetInternalUI(dwUILevel ∈ INSTALLUILEVEL, phWnd ∈ Option(ptr)) (r ∈ INSTALLUILEVEL) { host expr call MsiSetInternalUI stdcall lib "msi" }
+    pub fn MsiSetExternalUIRecord(puiHandler ∈ Option(ptr), dwMessageFilter ∈ minwindef.DWORD, pvContext ∈ Option(ptr), ppuiPrevHandler ∈ Option(ptr)) (r ∈ minwindef.UINT) { host expr call MsiSetExternalUIRecord stdcall lib "msi" }
+    pub fn MsiEnableLogA(dwLogMode ∈ minwindef.DWORD, szLogFile ∈ String, dwLogAttributes ∈ minwindef.DWORD) (r ∈ minwindef.UINT) where nulfree(szLogFile) { host expr call MsiEnableLogA stdcall lib "msi" }
+    pub fn MsiEnableLogA_null(dwLogMode ∈ minwindef.DWORD, dwLogAttributes ∈ minwindef.DWORD) (r ∈ minwindef.UINT) { host expr call MsiEnableLogA(dwLogMode, NULL, dwLogAttributes) stdcall lib "msi" }
+    pub fn MsiQueryProductStateA(szProduct ∈ String) (r ∈ INSTALLSTATE) where nulfree(szProduct) { host expr call MsiQueryProductStateA stdcall lib "msi" }
+    pub fn MsiGetProductInfoA(szProduct ∈ String, szAttribute ∈ String, lpValueBuf ∈ Array(0..255) inout, pcchValueBuf ∈ minwindef.DWORD inout) (r ∈ minwindef.UINT) where nulfree(szProduct) && nulfree(szAttribute) && pcchValueBuf <= len(lpValueBuf) { host expr call MsiGetProductInfoA(szProduct, szAttribute, lpValueBuf, &pcchValueBuf) stdcall lib "msi" }
+    pub fn MsiGetProductInfoExA(szProductCode ∈ String, szUserSid ∈ String, dwContext ∈ MSIINSTALLCONTEXT, szProperty ∈ String, szValue ∈ Array(0..255) inout, pcchValue ∈ minwindef.DWORD inout) (r ∈ minwindef.UINT) where nulfree(szProductCode) && nulfree(szUserSid) && nulfree(szProperty) && pcchValue <= len(szValue) { host expr call MsiGetProductInfoExA(szProductCode, szUserSid, dwContext, szProperty, szValue, &pcchValue) stdcall lib "msi" }
+    pub fn MsiGetProductInfoExA_null(szProductCode ∈ String, dwContext ∈ MSIINSTALLCONTEXT, szProperty ∈ String, szValue ∈ Array(0..255) inout, pcchValue ∈ minwindef.DWORD inout) (r ∈ minwindef.UINT) where nulfree(szProductCode) && nulfree(szProperty) && pcchValue <= len(szValue) { host expr call MsiGetProductInfoExA(szProductCode, NULL, dwContext, szProperty, szValue, &pcchValue) stdcall lib "msi" }
+    pub fn MsiInstallProductA(szPackagePath ∈ String, szCommandLine ∈ String) (r ∈ minwindef.UINT) where nulfree(szPackagePath) && nulfree(szCommandLine) { host expr call MsiInstallProductA stdcall lib "msi" }
+    pub fn MsiInstallProductA_null(szPackagePath ∈ String) (r ∈ minwindef.UINT) where nulfree(szPackagePath) { host expr call MsiInstallProductA(szPackagePath, NULL) stdcall lib "msi" }
+    pub fn MsiConfigureProductA(szProduct ∈ String, iInstallLevel ∈ minwindef.INT, eInstallState ∈ INSTALLSTATE) (r ∈ minwindef.UINT) where nulfree(szProduct) { host expr call MsiConfigureProductA stdcall lib "msi" }
+    pub fn MsiConfigureProductExA(szProduct ∈ String, iInstallLevel ∈ minwindef.INT, eInstallState ∈ INSTALLSTATE, szCommandLine ∈ String) (r ∈ minwindef.UINT) where nulfree(szProduct) && nulfree(szCommandLine) { host expr call MsiConfigureProductExA stdcall lib "msi" }
+    pub fn MsiConfigureProductExA_null(szProduct ∈ String, iInstallLevel ∈ minwindef.INT, eInstallState ∈ INSTALLSTATE) (r ∈ minwindef.UINT) where nulfree(szProduct) { host expr call MsiConfigureProductExA(szProduct, iInstallLevel, eInstallState, NULL) stdcall lib "msi" }
+    pub fn MsiReinstallProductA(szProduct ∈ String, szReinstallMode ∈ minwindef.DWORD) (r ∈ minwindef.UINT) where nulfree(szProduct) { host expr call MsiReinstallProductA stdcall lib "msi" }
+    pub fn MsiAdvertiseProductExA(szPackagePath ∈ String, szScriptfilePath ∈ String, szTransforms ∈ String, lgidLanguage ∈ winnt.LANGID, dwPlatform ∈ minwindef.DWORD, dwOptions ∈ minwindef.DWORD) (r ∈ minwindef.UINT) where nulfree(szPackagePath) && nulfree(szScriptfilePath) && nulfree(szTransforms) { host expr call MsiAdvertiseProductExA stdcall lib "msi" }
+    pub fn MsiAdvertiseProductExA_null(szPackagePath ∈ String, lgidLanguage ∈ winnt.LANGID, dwPlatform ∈ minwindef.DWORD, dwOptions ∈ minwindef.DWORD) (r ∈ minwindef.UINT) where nulfree(szPackagePath) { host expr call MsiAdvertiseProductExA(szPackagePath, NULL, NULL, lgidLanguage, dwPlatform, dwOptions) stdcall lib "msi" }
+    pub fn MsiAdvertiseProductA(szPackagePath ∈ String, szScriptfilePath ∈ String, szTransforms ∈ String, lgidLanguage ∈ winnt.LANGID) (r ∈ minwindef.UINT) where nulfree(szPackagePath) && nulfree(szScriptfilePath) && nulfree(szTransforms) { host expr call MsiAdvertiseProductA stdcall lib "msi" }
+    pub fn MsiAdvertiseProductA_null(szPackagePath ∈ String, lgidLanguage ∈ winnt.LANGID) (r ∈ minwindef.UINT) where nulfree(szPackagePath) { host expr call MsiAdvertiseProductA(szPackagePath, NULL, NULL, lgidLanguage) stdcall lib "msi" }
+    pub fn MsiProcessAdvertiseScriptA(szScriptFile ∈ String, szIconFolder ∈ String, hRegData ∈ Option(minwindef.HKEY), fShortcuts ∈ minwindef.BOOL, fRemoveItems ∈ minwindef.BOOL) (r ∈ minwindef.UINT) where nulfree(szScriptFile) && nulfree(szIconFolder) { host expr call MsiProcessAdvertiseScriptA stdcall lib "msi" }
+    pub fn MsiProcessAdvertiseScriptA_null(szScriptFile ∈ String, hRegData ∈ Option(minwindef.HKEY), fShortcuts ∈ minwindef.BOOL, fRemoveItems ∈ minwindef.BOOL) (r ∈ minwindef.UINT) where nulfree(szScriptFile) { host expr call MsiProcessAdvertiseScriptA(szScriptFile, NULL, hRegData, fShortcuts, fRemoveItems) stdcall lib "msi" }
+    pub fn MsiAdvertiseScriptA(szScriptFile ∈ String, dwFlags ∈ minwindef.DWORD, phRegData ∈ Option(ptr), fRemoveItems ∈ minwindef.BOOL) (r ∈ minwindef.UINT) where nulfree(szScriptFile) { host expr call MsiAdvertiseScriptA stdcall lib "msi" }
+    pub fn MsiGetProductInfoFromScriptA(szScriptFile ∈ String, lpProductBuf39 ∈ Array(0..255) inout, lpNameBuf ∈ Array(0..255) inout, pcchNameBuf ∈ minwindef.DWORD inout, lpPackageBuf ∈ Array(0..255) inout, pcchPackageBuf ∈ minwindef.DWORD inout) (plgidLanguage ∈ winnt.LANGID, pdwVersion ∈ minwindef.DWORD, r ∈ minwindef.UINT) where nulfree(szScriptFile) && len(lpProductBuf39) >= 39 && pcchNameBuf <= len(lpNameBuf) && pcchPackageBuf <= len(lpPackageBuf) { host expr call MsiGetProductInfoFromScriptA(szScriptFile, lpProductBuf39, &plgidLanguage, &pdwVersion, lpNameBuf, &pcchNameBuf, lpPackageBuf, &pcchPackageBuf) stdcall lib "msi" }
+    pub fn MsiGetProductCodeA(szComponent ∈ String, lpBuf39 ∈ Array(0..255) inout) (r ∈ minwindef.UINT) where nulfree(szComponent) && len(lpBuf39) >= 39 { host expr call MsiGetProductCodeA stdcall lib "msi" }
+    pub fn MsiGetUserInfoA(szProduct ∈ String, lpUserNameBuf ∈ Array(0..255) inout, pcchUserNameBuf ∈ minwindef.DWORD inout, lpOrgNameBuf ∈ Array(0..255) inout, pcchOrgNameBuf ∈ minwindef.DWORD inout, lpSerialBuf ∈ Array(0..255) inout, pcchSerialBuf ∈ minwindef.DWORD inout) (r ∈ USERINFOSTATE) where nulfree(szProduct) && pcchUserNameBuf <= len(lpUserNameBuf) && pcchOrgNameBuf <= len(lpOrgNameBuf) && pcchSerialBuf <= len(lpSerialBuf) { host expr call MsiGetUserInfoA(szProduct, lpUserNameBuf, &pcchUserNameBuf, lpOrgNameBuf, &pcchOrgNameBuf, lpSerialBuf, &pcchSerialBuf) stdcall lib "msi" }
+    pub fn MsiCollectUserInfoA(szProduct ∈ String) (r ∈ minwindef.UINT) where nulfree(szProduct) { host expr call MsiCollectUserInfoA stdcall lib "msi" }
+    pub fn MsiApplyPatchA(szPatchPackage ∈ String, szInstallPackage ∈ String, eInstallType ∈ INSTALLTYPE, szCommandLine ∈ String) (r ∈ minwindef.UINT) where nulfree(szPatchPackage) && nulfree(szInstallPackage) && nulfree(szCommandLine) { host expr call MsiApplyPatchA stdcall lib "msi" }
+    pub fn MsiApplyPatchA_null(szPatchPackage ∈ String, eInstallType ∈ INSTALLTYPE) (r ∈ minwindef.UINT) where nulfree(szPatchPackage) { host expr call MsiApplyPatchA(szPatchPackage, NULL, eInstallType, NULL) stdcall lib "msi" }
+    pub fn MsiGetPatchInfoA(szPatch ∈ String, szAttribute ∈ String, lpValueBuf ∈ Array(0..255) inout, pcchValueBuf ∈ minwindef.DWORD inout) (r ∈ minwindef.UINT) where nulfree(szPatch) && nulfree(szAttribute) && pcchValueBuf <= len(lpValueBuf) { host expr call MsiGetPatchInfoA(szPatch, szAttribute, lpValueBuf, &pcchValueBuf) stdcall lib "msi" }
+    pub fn MsiEnumPatchesA(szProduct ∈ String, iPatchIndex ∈ minwindef.DWORD, lpPatchBuf ∈ Array(0..255) inout, lpTransformsBuf ∈ Array(0..255) inout, pcchTransformsBuf ∈ minwindef.DWORD inout) (r ∈ minwindef.UINT) where nulfree(szProduct) && len(lpPatchBuf) >= 39 && pcchTransformsBuf <= len(lpTransformsBuf) { host expr call MsiEnumPatchesA(szProduct, iPatchIndex, lpPatchBuf, lpTransformsBuf, &pcchTransformsBuf) stdcall lib "msi" }
+    pub fn MsiRemovePatchesA(szPatchList ∈ String, szProductCode ∈ String, eUninstallType ∈ INSTALLTYPE, szPropertyList ∈ String) (r ∈ minwindef.UINT) where nulfree(szPatchList) && nulfree(szProductCode) && nulfree(szPropertyList) { host expr call MsiRemovePatchesA stdcall lib "msi" }
+    pub fn MsiRemovePatchesA_null(szPatchList ∈ String, szProductCode ∈ String, eUninstallType ∈ INSTALLTYPE) (r ∈ minwindef.UINT) where nulfree(szPatchList) && nulfree(szProductCode) { host expr call MsiRemovePatchesA(szPatchList, szProductCode, eUninstallType, NULL) stdcall lib "msi" }
+    pub fn MsiExtractPatchXMLDataA(szPatchPath ∈ String, dwReserved ∈ minwindef.DWORD, szXMLData ∈ Array(0..255) inout, pcchXMLData ∈ minwindef.DWORD inout) (r ∈ minwindef.UINT) where nulfree(szPatchPath) && dwReserved == 0 && pcchXMLData <= len(szXMLData) { host expr call MsiExtractPatchXMLDataA(szPatchPath, dwReserved, szXMLData, &pcchXMLData) stdcall lib "msi" }
+    pub fn MsiGetPatchInfoExA(szPatchCode ∈ String, szProductCode ∈ String, szUserSid ∈ String, dwContext ∈ MSIINSTALLCONTEXT, szProperty ∈ String, lpValue ∈ Array(0..255) inout, pcchValue ∈ minwindef.DWORD inout) (r ∈ minwindef.UINT) where nulfree(szPatchCode) && nulfree(szProductCode) && nulfree(szUserSid) && nulfree(szProperty) && pcchValue <= len(lpValue) { host expr call MsiGetPatchInfoExA(szPatchCode, szProductCode, szUserSid, dwContext, szProperty, lpValue, &pcchValue) stdcall lib "msi" }
+    pub fn MsiGetPatchInfoExA_null(szPatchCode ∈ String, szProductCode ∈ String, dwContext ∈ MSIINSTALLCONTEXT, szProperty ∈ String, lpValue ∈ Array(0..255) inout, pcchValue ∈ minwindef.DWORD inout) (r ∈ minwindef.UINT) where nulfree(szPatchCode) && nulfree(szProductCode) && nulfree(szProperty) && pcchValue <= len(lpValue) { host expr call MsiGetPatchInfoExA(szPatchCode, szProductCode, NULL, dwContext, szProperty, lpValue, &pcchValue) stdcall lib "msi" }
+    pub fn MsiApplyMultiplePatchesA(szPatchPackages ∈ String, szProductCode ∈ String, szPropertiesList ∈ String) (r ∈ minwindef.UINT) where nulfree(szPatchPackages) && nulfree(szProductCode) && nulfree(szPropertiesList) { host expr call MsiApplyMultiplePatchesA stdcall lib "msi" }
+    pub fn MsiApplyMultiplePatchesA_null(szPatchPackages ∈ String) (r ∈ minwindef.UINT) where nulfree(szPatchPackages) { host expr call MsiApplyMultiplePatchesA(szPatchPackages, NULL, NULL) stdcall lib "msi" }
+    pub fn MsiEnumPatchesExA(szProductCode ∈ String, szUserSid ∈ String, dwContext ∈ minwindef.DWORD, dwFilter ∈ minwindef.DWORD, dwIndex ∈ minwindef.DWORD, szPatchCode ∈ Array(0..255) inout, szTargetProductCode ∈ Array(0..255) inout, szTargetUserSid ∈ Array(0..255) inout, pcchTargetUserSid ∈ minwindef.DWORD inout) (pdwTargetProductContext ∈ MSIINSTALLCONTEXT, r ∈ minwindef.UINT) where nulfree(szProductCode) && nulfree(szUserSid) && len(szPatchCode) >= 39 && len(szTargetProductCode) >= 39 && pcchTargetUserSid <= len(szTargetUserSid) { host expr call MsiEnumPatchesExA(szProductCode, szUserSid, dwContext, dwFilter, dwIndex, szPatchCode, szTargetProductCode, &pdwTargetProductContext, szTargetUserSid, &pcchTargetUserSid) stdcall lib "msi" }
+    pub fn MsiEnumPatchesExA_null(dwContext ∈ minwindef.DWORD, dwFilter ∈ minwindef.DWORD, dwIndex ∈ minwindef.DWORD, szPatchCode ∈ Array(0..255) inout, szTargetProductCode ∈ Array(0..255) inout, szTargetUserSid ∈ Array(0..255) inout, pcchTargetUserSid ∈ minwindef.DWORD inout) (pdwTargetProductContext ∈ MSIINSTALLCONTEXT, r ∈ minwindef.UINT) where len(szPatchCode) >= 39 && len(szTargetProductCode) >= 39 && pcchTargetUserSid <= len(szTargetUserSid) { host expr call MsiEnumPatchesExA(NULL, NULL, dwContext, dwFilter, dwIndex, szPatchCode, szTargetProductCode, &pdwTargetProductContext, szTargetUserSid, &pcchTargetUserSid) stdcall lib "msi" }
+    pub fn MsiQueryFeatureStateA(szProduct ∈ String, szFeature ∈ String) (r ∈ INSTALLSTATE) where nulfree(szProduct) && nulfree(szFeature) { host expr call MsiQueryFeatureStateA stdcall lib "msi" }
+    pub fn MsiQueryFeatureStateExA(szProductCode ∈ String, szUserSid ∈ String, dwContext ∈ MSIINSTALLCONTEXT, szFeature ∈ String) (pdwState ∈ INSTALLSTATE, r ∈ minwindef.UINT) where nulfree(szProductCode) && nulfree(szUserSid) && nulfree(szFeature) { host expr call MsiQueryFeatureStateExA(szProductCode, szUserSid, dwContext, szFeature, &pdwState) stdcall lib "msi" }
+    pub fn MsiQueryFeatureStateExA_null(szProductCode ∈ String, dwContext ∈ MSIINSTALLCONTEXT, szFeature ∈ String) (pdwState ∈ INSTALLSTATE, r ∈ minwindef.UINT) where nulfree(szProductCode) && nulfree(szFeature) { host expr call MsiQueryFeatureStateExA(szProductCode, NULL, dwContext, szFeature, &pdwState) stdcall lib "msi" }
+    pub fn MsiUseFeatureA(szProduct ∈ String, szFeature ∈ String) (r ∈ INSTALLSTATE) where nulfree(szProduct) && nulfree(szFeature) { host expr call MsiUseFeatureA stdcall lib "msi" }
+    pub fn MsiUseFeatureExA(szProduct ∈ String, szFeature ∈ String, dwInstallMode ∈ minwindef.DWORD, dwReserved ∈ minwindef.DWORD) (r ∈ INSTALLSTATE) where nulfree(szProduct) && nulfree(szFeature) && dwReserved == 0 { host expr call MsiUseFeatureExA stdcall lib "msi" }
+    pub fn MsiGetFeatureUsageA(szProduct ∈ String, szFeature ∈ String) (pdwUseCount ∈ minwindef.DWORD, pwDateUsed ∈ minwindef.WORD, r ∈ minwindef.UINT) where nulfree(szProduct) && nulfree(szFeature) { host expr call MsiGetFeatureUsageA(szProduct, szFeature, &pdwUseCount, &pwDateUsed) stdcall lib "msi" }
+    pub fn MsiConfigureFeatureA(szProduct ∈ String, szFeature ∈ String, eInstallState ∈ INSTALLSTATE) (r ∈ minwindef.UINT) where nulfree(szProduct) && nulfree(szFeature) { host expr call MsiConfigureFeatureA stdcall lib "msi" }
+    pub fn MsiReinstallFeatureA(szProduct ∈ String, szFeature ∈ String, dwReinstallMode ∈ minwindef.DWORD) (r ∈ minwindef.UINT) where nulfree(szProduct) && nulfree(szFeature) { host expr call MsiReinstallFeatureA stdcall lib "msi" }
+    pub fn MsiProvideComponentA(szProduct ∈ String, szFeature ∈ String, szComponent ∈ String, dwInstallMode ∈ minwindef.DWORD, lpPathBuf ∈ Array(0..255) inout, pcchPathBuf ∈ minwindef.DWORD inout) (r ∈ minwindef.UINT) where nulfree(szProduct) && nulfree(szFeature) && nulfree(szComponent) && pcchPathBuf <= len(lpPathBuf) { host expr call MsiProvideComponentA(szProduct, szFeature, szComponent, dwInstallMode, lpPathBuf, &pcchPathBuf) stdcall lib "msi" }
+    pub fn MsiProvideQualifiedComponentA(szCategory ∈ String, szQualifier ∈ String, dwInstallMode ∈ minwindef.DWORD, lpPathBuf ∈ Array(0..255) inout, pcchPathBuf ∈ minwindef.DWORD inout) (r ∈ minwindef.UINT) where nulfree(szCategory) && nulfree(szQualifier) && pcchPathBuf <= len(lpPathBuf) { host expr call MsiProvideQualifiedComponentA(szCategory, szQualifier, dwInstallMode, lpPathBuf, &pcchPathBuf) stdcall lib "msi" }
+    pub fn MsiProvideQualifiedComponentExA(szCategory ∈ String, szQualifier ∈ String, dwInstallMode ∈ minwindef.DWORD, szProduct ∈ String, dwUnused1 ∈ minwindef.DWORD, dwUnused2 ∈ minwindef.DWORD, lpPathBuf ∈ Array(0..255) inout, pcchPathBuf ∈ minwindef.DWORD inout) (r ∈ minwindef.UINT) where nulfree(szCategory) && nulfree(szQualifier) && nulfree(szProduct) && dwUnused1 == 0 && dwUnused2 == 0 && pcchPathBuf <= len(lpPathBuf) { host expr call MsiProvideQualifiedComponentExA(szCategory, szQualifier, dwInstallMode, szProduct, dwUnused1, dwUnused2, lpPathBuf, &pcchPathBuf) stdcall lib "msi" }
+    pub fn MsiProvideQualifiedComponentExA_null(szCategory ∈ String, szQualifier ∈ String, dwInstallMode ∈ minwindef.DWORD, dwUnused1 ∈ minwindef.DWORD, dwUnused2 ∈ minwindef.DWORD, lpPathBuf ∈ Array(0..255) inout, pcchPathBuf ∈ minwindef.DWORD inout) (r ∈ minwindef.UINT) where nulfree(szCategory) && nulfree(szQualifier) && dwUnused1 == 0 && dwUnused2 == 0 && pcchPathBuf <= len(lpPathBuf) { host expr call MsiProvideQualifiedComponentExA(szCategory, szQualifier, dwInstallMode, NULL, dwUnused1, dwUnused2, lpPathBuf, &pcchPathBuf) stdcall lib "msi" }
+    pub fn MsiGetComponentPathA(szProduct ∈ String, szComponent ∈ String, lpPathBuf ∈ Array(0..255) inout, pcchBuf ∈ minwindef.DWORD inout) (r ∈ INSTALLSTATE) where nulfree(szProduct) && nulfree(szComponent) && pcchBuf <= len(lpPathBuf) { host expr call MsiGetComponentPathA(szProduct, szComponent, lpPathBuf, &pcchBuf) stdcall lib "msi" }
+    pub fn MsiGetComponentPathExA(szProductCode ∈ String, szComponentCode ∈ String, szUserSid ∈ String, dwContext ∈ MSIINSTALLCONTEXT, lpOutPathBuffer ∈ Array(0..255) inout, pcchOutPathBuffer ∈ minwindef.DWORD inout) (r ∈ INSTALLSTATE) where nulfree(szProductCode) && nulfree(szComponentCode) && nulfree(szUserSid) && pcchOutPathBuffer <= len(lpOutPathBuffer) { host expr call MsiGetComponentPathExA(szProductCode, szComponentCode, szUserSid, dwContext, lpOutPathBuffer, &pcchOutPathBuffer) stdcall lib "msi" }
+    pub fn MsiGetComponentPathExA_null(szProductCode ∈ String, szComponentCode ∈ String, dwContext ∈ MSIINSTALLCONTEXT, lpOutPathBuffer ∈ Array(0..255) inout, pcchOutPathBuffer ∈ minwindef.DWORD inout) (r ∈ INSTALLSTATE) where nulfree(szProductCode) && nulfree(szComponentCode) && pcchOutPathBuffer <= len(lpOutPathBuffer) { host expr call MsiGetComponentPathExA(szProductCode, szComponentCode, NULL, dwContext, lpOutPathBuffer, &pcchOutPathBuffer) stdcall lib "msi" }
+    pub fn MsiProvideAssemblyA(szAssemblyName ∈ String, szAppContext ∈ String, dwInstallMode ∈ minwindef.DWORD, dwAssemblyInfo ∈ minwindef.DWORD, lpPathBuf ∈ Array(0..255) inout, pcchPathBuf ∈ minwindef.DWORD inout) (r ∈ minwindef.UINT) where nulfree(szAssemblyName) && nulfree(szAppContext) && pcchPathBuf <= len(lpPathBuf) { host expr call MsiProvideAssemblyA(szAssemblyName, szAppContext, dwInstallMode, dwAssemblyInfo, lpPathBuf, &pcchPathBuf) stdcall lib "msi" }
+    pub fn MsiProvideAssemblyA_null(szAssemblyName ∈ String, dwInstallMode ∈ minwindef.DWORD, dwAssemblyInfo ∈ minwindef.DWORD, lpPathBuf ∈ Array(0..255) inout, pcchPathBuf ∈ minwindef.DWORD inout) (r ∈ minwindef.UINT) where nulfree(szAssemblyName) && pcchPathBuf <= len(lpPathBuf) { host expr call MsiProvideAssemblyA(szAssemblyName, NULL, dwInstallMode, dwAssemblyInfo, lpPathBuf, &pcchPathBuf) stdcall lib "msi" }
+    pub fn MsiQueryComponentStateA(szProductCode ∈ String, szUserSid ∈ String, dwContext ∈ MSIINSTALLCONTEXT, szComponentCode ∈ String) (pdwState ∈ INSTALLSTATE, r ∈ minwindef.UINT) where nulfree(szProductCode) && nulfree(szUserSid) && nulfree(szComponentCode) { host expr call MsiQueryComponentStateA(szProductCode, szUserSid, dwContext, szComponentCode, &pdwState) stdcall lib "msi" }
+    pub fn MsiQueryComponentStateA_null(szProductCode ∈ String, dwContext ∈ MSIINSTALLCONTEXT, szComponentCode ∈ String) (pdwState ∈ INSTALLSTATE, r ∈ minwindef.UINT) where nulfree(szProductCode) && nulfree(szComponentCode) { host expr call MsiQueryComponentStateA(szProductCode, NULL, dwContext, szComponentCode, &pdwState) stdcall lib "msi" }
+    pub fn MsiEnumProductsA(iProductIndex ∈ minwindef.DWORD, lpProductBuf ∈ Array(0..255) inout) (r ∈ minwindef.UINT) where len(lpProductBuf) >= 39 { host expr call MsiEnumProductsA stdcall lib "msi" }
+    pub fn MsiEnumProductsExA(szProductCode ∈ String, szUserSid ∈ String, dwContext ∈ minwindef.DWORD, dwIndex ∈ minwindef.DWORD, szInstalledProductCode ∈ Array(0..255) inout, szSid ∈ Array(0..255) inout, pcchSid ∈ minwindef.DWORD inout) (pdwInstalledContext ∈ MSIINSTALLCONTEXT, r ∈ minwindef.UINT) where nulfree(szProductCode) && nulfree(szUserSid) && len(szInstalledProductCode) >= 39 && pcchSid <= len(szSid) { host expr call MsiEnumProductsExA(szProductCode, szUserSid, dwContext, dwIndex, szInstalledProductCode, &pdwInstalledContext, szSid, &pcchSid) stdcall lib "msi" }
+    pub fn MsiEnumProductsExA_null(dwContext ∈ minwindef.DWORD, dwIndex ∈ minwindef.DWORD, szInstalledProductCode ∈ Array(0..255) inout, szSid ∈ Array(0..255) inout, pcchSid ∈ minwindef.DWORD inout) (pdwInstalledContext ∈ MSIINSTALLCONTEXT, r ∈ minwindef.UINT) where len(szInstalledProductCode) >= 39 && pcchSid <= len(szSid) { host expr call MsiEnumProductsExA(NULL, NULL, dwContext, dwIndex, szInstalledProductCode, &pdwInstalledContext, szSid, &pcchSid) stdcall lib "msi" }
+    pub fn MsiEnumRelatedProductsA(lpUpgradeCode ∈ String, dwReserved ∈ minwindef.DWORD, iProductIndex ∈ minwindef.DWORD, lpProductBuf ∈ Array(0..255) inout) (r ∈ minwindef.UINT) where nulfree(lpUpgradeCode) && dwReserved == 0 && len(lpProductBuf) >= 39 { host expr call MsiEnumRelatedProductsA stdcall lib "msi" }
+    pub fn MsiEnumFeaturesA(szProduct ∈ String, iFeatureIndex ∈ minwindef.DWORD, lpFeatureBuf ∈ Array(0..255) inout, lpParentBuf ∈ Array(0..255) inout) (r ∈ minwindef.UINT) where nulfree(szProduct) && len(lpFeatureBuf) >= 39 && len(lpParentBuf) >= 39 { host expr call MsiEnumFeaturesA stdcall lib "msi" }
+    pub fn MsiEnumComponentsA(iComponentIndex ∈ minwindef.DWORD, lpComponentBuf ∈ Array(0..255) inout) (r ∈ minwindef.UINT) where len(lpComponentBuf) >= 39 { host expr call MsiEnumComponentsA stdcall lib "msi" }
+    pub fn MsiEnumComponentsExA(szUserSid ∈ String, dwContext ∈ minwindef.DWORD, dwIndex ∈ minwindef.DWORD, szInstalledComponentCode ∈ Array(0..255) inout, szSid ∈ Array(0..255) inout, pcchSid ∈ minwindef.DWORD inout) (pdwInstalledContext ∈ MSIINSTALLCONTEXT, r ∈ minwindef.UINT) where nulfree(szUserSid) && len(szInstalledComponentCode) >= 39 && pcchSid <= len(szSid) { host expr call MsiEnumComponentsExA(szUserSid, dwContext, dwIndex, szInstalledComponentCode, &pdwInstalledContext, szSid, &pcchSid) stdcall lib "msi" }
+    pub fn MsiEnumComponentsExA_null(dwContext ∈ minwindef.DWORD, dwIndex ∈ minwindef.DWORD, szInstalledComponentCode ∈ Array(0..255) inout, szSid ∈ Array(0..255) inout, pcchSid ∈ minwindef.DWORD inout) (pdwInstalledContext ∈ MSIINSTALLCONTEXT, r ∈ minwindef.UINT) where len(szInstalledComponentCode) >= 39 && pcchSid <= len(szSid) { host expr call MsiEnumComponentsExA(NULL, dwContext, dwIndex, szInstalledComponentCode, &pdwInstalledContext, szSid, &pcchSid) stdcall lib "msi" }
+    pub fn MsiEnumClientsA(szComponent ∈ String, iProductIndex ∈ minwindef.DWORD, lpProductBuf ∈ Array(0..255) inout) (r ∈ minwindef.UINT) where nulfree(szComponent) && len(lpProductBuf) >= 39 { host expr call MsiEnumClientsA stdcall lib "msi" }
+    pub fn MsiEnumClientsExA(szComponent ∈ String, szUserSid ∈ String, dwContext ∈ minwindef.DWORD, dwProductIndex ∈ minwindef.DWORD, szProductBuf ∈ Array(0..255) inout, szSid ∈ Array(0..255) inout, pcchSid ∈ minwindef.DWORD inout) (pdwInstalledContext ∈ MSIINSTALLCONTEXT, r ∈ minwindef.UINT) where nulfree(szComponent) && nulfree(szUserSid) && len(szProductBuf) >= 39 && pcchSid <= len(szSid) { host expr call MsiEnumClientsExA(szComponent, szUserSid, dwContext, dwProductIndex, szProductBuf, &pdwInstalledContext, szSid, &pcchSid) stdcall lib "msi" }
+    pub fn MsiEnumClientsExA_null(szComponent ∈ String, dwContext ∈ minwindef.DWORD, dwProductIndex ∈ minwindef.DWORD, szProductBuf ∈ Array(0..255) inout, szSid ∈ Array(0..255) inout, pcchSid ∈ minwindef.DWORD inout) (pdwInstalledContext ∈ MSIINSTALLCONTEXT, r ∈ minwindef.UINT) where nulfree(szComponent) && len(szProductBuf) >= 39 && pcchSid <= len(szSid) { host expr call MsiEnumClientsExA(szComponent, NULL, dwContext, dwProductIndex, szProductBuf, &pdwInstalledContext, szSid, &pcchSid) stdcall lib "msi" }
+    pub fn MsiEnumComponentQualifiersA(szComponent ∈ String, iIndex ∈ minwindef.DWORD, lpQualifierBuf ∈ Array(0..255) inout, pcchQualifierBuf ∈ minwindef.DWORD inout, lpApplicationDataBuf ∈ Array(0..255) inout, pcchApplicationDataBuf ∈ minwindef.DWORD inout) (r ∈ minwindef.UINT) where nulfree(szComponent) && pcchQualifierBuf <= len(lpQualifierBuf) && pcchApplicationDataBuf <= len(lpApplicationDataBuf) { host expr call MsiEnumComponentQualifiersA(szComponent, iIndex, lpQualifierBuf, &pcchQualifierBuf, lpApplicationDataBuf, &pcchApplicationDataBuf) stdcall lib "msi" }
+    pub fn MsiOpenProductA(szProduct ∈ String) (hProduct ∈ MSIHANDLE, r ∈ minwindef.UINT) where nulfree(szProduct) { host expr call MsiOpenProductA(szProduct, &hProduct) stdcall lib "msi" }
+    pub fn MsiOpenPackageA(szPackagePath ∈ String) (hProduct ∈ MSIHANDLE, r ∈ minwindef.UINT) where nulfree(szPackagePath) { host expr call MsiOpenPackageA(szPackagePath, &hProduct) stdcall lib "msi" }
+    pub fn MsiOpenPackageExA(szPackagePath ∈ String, dwOptions ∈ minwindef.DWORD) (hProduct ∈ MSIHANDLE, r ∈ minwindef.UINT) where nulfree(szPackagePath) { host expr call MsiOpenPackageExA(szPackagePath, dwOptions, &hProduct) stdcall lib "msi" }
+    pub fn MsiGetProductPropertyA(hProduct ∈ MSIHANDLE, szProperty ∈ String, lpValueBuf ∈ Array(0..255) inout, pcchValueBuf ∈ minwindef.DWORD inout) (r ∈ minwindef.UINT) where nulfree(szProperty) && pcchValueBuf <= len(lpValueBuf) { host expr call MsiGetProductPropertyA(hProduct, szProperty, lpValueBuf, &pcchValueBuf) stdcall lib "msi" }
+    pub fn MsiVerifyPackageA(szPackagePath ∈ String) (r ∈ minwindef.UINT) where nulfree(szPackagePath) { host expr call MsiVerifyPackageA stdcall lib "msi" }
+    pub fn MsiGetFeatureInfoA(hProduct ∈ MSIHANDLE, szFeature ∈ String, lpTitleBuf ∈ Array(0..255) inout, pcchTitleBuf ∈ minwindef.DWORD inout, lpHelpBuf ∈ Array(0..255) inout, pcchHelpBuf ∈ minwindef.DWORD inout) (lpAttributes ∈ minwindef.DWORD, r ∈ minwindef.UINT) where nulfree(szFeature) && pcchTitleBuf <= len(lpTitleBuf) && pcchHelpBuf <= len(lpHelpBuf) { host expr call MsiGetFeatureInfoA(hProduct, szFeature, &lpAttributes, lpTitleBuf, &pcchTitleBuf, lpHelpBuf, &pcchHelpBuf) stdcall lib "msi" }
+    pub fn MsiInstallMissingComponentA(szProduct ∈ String, szComponent ∈ String, eInstallState ∈ INSTALLSTATE) (r ∈ minwindef.UINT) where nulfree(szProduct) && nulfree(szComponent) { host expr call MsiInstallMissingComponentA stdcall lib "msi" }
+    pub fn MsiInstallMissingFileA(szProduct ∈ String, szFile ∈ String) (r ∈ minwindef.UINT) where nulfree(szProduct) && nulfree(szFile) { host expr call MsiInstallMissingFileA stdcall lib "msi" }
+    pub fn MsiLocateComponentA(szComponent ∈ String, lpPathBuf ∈ Array(0..255) inout, pcchBuf ∈ minwindef.DWORD inout) (r ∈ INSTALLSTATE) where nulfree(szComponent) && pcchBuf <= len(lpPathBuf) { host expr call MsiLocateComponentA(szComponent, lpPathBuf, &pcchBuf) stdcall lib "msi" }
+    pub fn MsiSourceListClearAllA(szProduct ∈ String, szUserName ∈ String, dwReserved ∈ minwindef.DWORD) (r ∈ minwindef.UINT) where nulfree(szProduct) && nulfree(szUserName) && dwReserved == 0 { host expr call MsiSourceListClearAllA stdcall lib "msi" }
+    pub fn MsiSourceListClearAllA_null(szProduct ∈ String, dwReserved ∈ minwindef.DWORD) (r ∈ minwindef.UINT) where nulfree(szProduct) && dwReserved == 0 { host expr call MsiSourceListClearAllA(szProduct, NULL, dwReserved) stdcall lib "msi" }
+    pub fn MsiSourceListAddSourceA(szProduct ∈ String, szUserName ∈ String, dwReserved ∈ minwindef.DWORD, szSource ∈ String) (r ∈ minwindef.UINT) where nulfree(szProduct) && nulfree(szUserName) && dwReserved == 0 && nulfree(szSource) { host expr call MsiSourceListAddSourceA stdcall lib "msi" }
+    pub fn MsiSourceListAddSourceA_null(szProduct ∈ String, dwReserved ∈ minwindef.DWORD, szSource ∈ String) (r ∈ minwindef.UINT) where nulfree(szProduct) && dwReserved == 0 && nulfree(szSource) { host expr call MsiSourceListAddSourceA(szProduct, NULL, dwReserved, szSource) stdcall lib "msi" }
+    pub fn MsiSourceListForceResolutionA(szProduct ∈ String, szUserName ∈ String, dwReserved ∈ minwindef.DWORD) (r ∈ minwindef.UINT) where nulfree(szProduct) && nulfree(szUserName) && dwReserved == 0 { host expr call MsiSourceListForceResolutionA stdcall lib "msi" }
+    pub fn MsiSourceListForceResolutionA_null(szProduct ∈ String, dwReserved ∈ minwindef.DWORD) (r ∈ minwindef.UINT) where nulfree(szProduct) && dwReserved == 0 { host expr call MsiSourceListForceResolutionA(szProduct, NULL, dwReserved) stdcall lib "msi" }
+    pub fn MsiSourceListAddSourceExA(szProductCodeOrPatchCode ∈ String, szUserSid ∈ String, dwContext ∈ MSIINSTALLCONTEXT, dwOptions ∈ minwindef.DWORD, szSource ∈ String, dwIndex ∈ minwindef.DWORD) (r ∈ minwindef.UINT) where nulfree(szProductCodeOrPatchCode) && nulfree(szUserSid) && nulfree(szSource) { host expr call MsiSourceListAddSourceExA stdcall lib "msi" }
+    pub fn MsiSourceListAddSourceExA_null(szProductCodeOrPatchCode ∈ String, dwContext ∈ MSIINSTALLCONTEXT, dwOptions ∈ minwindef.DWORD, szSource ∈ String, dwIndex ∈ minwindef.DWORD) (r ∈ minwindef.UINT) where nulfree(szProductCodeOrPatchCode) && nulfree(szSource) { host expr call MsiSourceListAddSourceExA(szProductCodeOrPatchCode, NULL, dwContext, dwOptions, szSource, dwIndex) stdcall lib "msi" }
+    pub fn MsiSourceListAddMediaDiskA(szProductCodeOrPatchCode ∈ String, szUserSid ∈ String, dwContext ∈ MSIINSTALLCONTEXT, dwOptions ∈ minwindef.DWORD, dwDiskId ∈ minwindef.DWORD, szVolumeLabel ∈ String, szDiskPrompt ∈ String) (r ∈ minwindef.UINT) where nulfree(szProductCodeOrPatchCode) && nulfree(szUserSid) && nulfree(szVolumeLabel) && nulfree(szDiskPrompt) { host expr call MsiSourceListAddMediaDiskA stdcall lib "msi" }
+    pub fn MsiSourceListAddMediaDiskA_null(szProductCodeOrPatchCode ∈ String, dwContext ∈ MSIINSTALLCONTEXT, dwOptions ∈ minwindef.DWORD, dwDiskId ∈ minwindef.DWORD) (r ∈ minwindef.UINT) where nulfree(szProductCodeOrPatchCode) { host expr call MsiSourceListAddMediaDiskA(szProductCodeOrPatchCode, NULL, dwContext, dwOptions, dwDiskId, NULL, NULL) stdcall lib "msi" }
+    pub fn MsiSourceListClearSourceA(szProductCodeOrPatchCode ∈ String, szUserSid ∈ String, dwContext ∈ MSIINSTALLCONTEXT, dwOptions ∈ minwindef.DWORD, szSource ∈ String) (r ∈ minwindef.UINT) where nulfree(szProductCodeOrPatchCode) && nulfree(szUserSid) && nulfree(szSource) { host expr call MsiSourceListClearSourceA stdcall lib "msi" }
+    pub fn MsiSourceListClearSourceA_null(szProductCodeOrPatchCode ∈ String, dwContext ∈ MSIINSTALLCONTEXT, dwOptions ∈ minwindef.DWORD, szSource ∈ String) (r ∈ minwindef.UINT) where nulfree(szProductCodeOrPatchCode) && nulfree(szSource) { host expr call MsiSourceListClearSourceA(szProductCodeOrPatchCode, NULL, dwContext, dwOptions, szSource) stdcall lib "msi" }
+    pub fn MsiSourceListClearMediaDiskA(szProductCodeOrPatchCode ∈ String, szUserSid ∈ String, dwContext ∈ MSIINSTALLCONTEXT, dwOptions ∈ minwindef.DWORD, dwDiskId ∈ minwindef.DWORD) (r ∈ minwindef.UINT) where nulfree(szProductCodeOrPatchCode) && nulfree(szUserSid) { host expr call MsiSourceListClearMediaDiskA stdcall lib "msi" }
+    pub fn MsiSourceListClearMediaDiskA_null(szProductCodeOrPatchCode ∈ String, dwContext ∈ MSIINSTALLCONTEXT, dwOptions ∈ minwindef.DWORD, dwDiskId ∈ minwindef.DWORD) (r ∈ minwindef.UINT) where nulfree(szProductCodeOrPatchCode) { host expr call MsiSourceListClearMediaDiskA(szProductCodeOrPatchCode, NULL, dwContext, dwOptions, dwDiskId) stdcall lib "msi" }
+    pub fn MsiSourceListClearAllExA(szProductCodeOrPatchCode ∈ String, szUserSid ∈ String, dwContext ∈ MSIINSTALLCONTEXT, dwOptions ∈ minwindef.DWORD) (r ∈ minwindef.UINT) where nulfree(szProductCodeOrPatchCode) && nulfree(szUserSid) { host expr call MsiSourceListClearAllExA stdcall lib "msi" }
+    pub fn MsiSourceListClearAllExA_null(szProductCodeOrPatchCode ∈ String, dwContext ∈ MSIINSTALLCONTEXT, dwOptions ∈ minwindef.DWORD) (r ∈ minwindef.UINT) where nulfree(szProductCodeOrPatchCode) { host expr call MsiSourceListClearAllExA(szProductCodeOrPatchCode, NULL, dwContext, dwOptions) stdcall lib "msi" }
+    pub fn MsiSourceListForceResolutionExA(szProductCodeOrPatchCode ∈ String, szUserSid ∈ String, dwContext ∈ MSIINSTALLCONTEXT, dwOptions ∈ minwindef.DWORD) (r ∈ minwindef.UINT) where nulfree(szProductCodeOrPatchCode) && nulfree(szUserSid) { host expr call MsiSourceListForceResolutionExA stdcall lib "msi" }
+    pub fn MsiSourceListForceResolutionExA_null(szProductCodeOrPatchCode ∈ String, dwContext ∈ MSIINSTALLCONTEXT, dwOptions ∈ minwindef.DWORD) (r ∈ minwindef.UINT) where nulfree(szProductCodeOrPatchCode) { host expr call MsiSourceListForceResolutionExA(szProductCodeOrPatchCode, NULL, dwContext, dwOptions) stdcall lib "msi" }
+    pub fn MsiSourceListSetInfoA(szProductCodeOrPatchCode ∈ String, szUserSid ∈ String, dwContext ∈ MSIINSTALLCONTEXT, dwOptions ∈ minwindef.DWORD, szProperty ∈ String, szValue ∈ String) (r ∈ minwindef.UINT) where nulfree(szProductCodeOrPatchCode) && nulfree(szUserSid) && nulfree(szProperty) && nulfree(szValue) { host expr call MsiSourceListSetInfoA stdcall lib "msi" }
+    pub fn MsiSourceListSetInfoA_null(szProductCodeOrPatchCode ∈ String, dwContext ∈ MSIINSTALLCONTEXT, dwOptions ∈ minwindef.DWORD, szProperty ∈ String, szValue ∈ String) (r ∈ minwindef.UINT) where nulfree(szProductCodeOrPatchCode) && nulfree(szProperty) && nulfree(szValue) { host expr call MsiSourceListSetInfoA(szProductCodeOrPatchCode, NULL, dwContext, dwOptions, szProperty, szValue) stdcall lib "msi" }
+    pub fn MsiSourceListGetInfoA(szProductCodeOrPatchCode ∈ String, szUserSid ∈ String, dwContext ∈ MSIINSTALLCONTEXT, dwOptions ∈ minwindef.DWORD, szProperty ∈ String, szValue ∈ Array(0..255) inout, pcchValue ∈ minwindef.DWORD inout) (r ∈ minwindef.UINT) where nulfree(szProductCodeOrPatchCode) && nulfree(szUserSid) && nulfree(szProperty) && pcchValue <= len(szValue) { host expr call MsiSourceListGetInfoA(szProductCodeOrPatchCode, szUserSid, dwContext, dwOptions, szProperty, szValue, &pcchValue) stdcall lib "msi" }
+    pub fn MsiSourceListGetInfoA_null(szProductCodeOrPatchCode ∈ String, dwContext ∈ MSIINSTALLCONTEXT, dwOptions ∈ minwindef.DWORD, szProperty ∈ String, szValue ∈ Array(0..255) inout, pcchValue ∈ minwindef.DWORD inout) (r ∈ minwindef.UINT) where nulfree(szProductCodeOrPatchCode) && nulfree(szProperty) && pcchValue <= len(szValue) { host expr call MsiSourceListGetInfoA(szProductCodeOrPatchCode, NULL, dwContext, dwOptions, szProperty, szValue, &pcchValue) stdcall lib "msi" }
+    pub fn MsiSourceListEnumSourcesA(szProductCodeOrPatchCode ∈ String, szUserSid ∈ String, dwContext ∈ MSIINSTALLCONTEXT, dwOptions ∈ minwindef.DWORD, dwIndex ∈ minwindef.DWORD, szSource ∈ Array(0..255) inout, pcchSource ∈ minwindef.DWORD inout) (r ∈ minwindef.UINT) where nulfree(szProductCodeOrPatchCode) && nulfree(szUserSid) && pcchSource <= len(szSource) { host expr call MsiSourceListEnumSourcesA(szProductCodeOrPatchCode, szUserSid, dwContext, dwOptions, dwIndex, szSource, &pcchSource) stdcall lib "msi" }
+    pub fn MsiSourceListEnumSourcesA_null(szProductCodeOrPatchCode ∈ String, dwContext ∈ MSIINSTALLCONTEXT, dwOptions ∈ minwindef.DWORD, dwIndex ∈ minwindef.DWORD, szSource ∈ Array(0..255) inout, pcchSource ∈ minwindef.DWORD inout) (r ∈ minwindef.UINT) where nulfree(szProductCodeOrPatchCode) && pcchSource <= len(szSource) { host expr call MsiSourceListEnumSourcesA(szProductCodeOrPatchCode, NULL, dwContext, dwOptions, dwIndex, szSource, &pcchSource) stdcall lib "msi" }
+    pub fn MsiSourceListEnumMediaDisksA(szProductCodeOrPatchCode ∈ String, szUserSid ∈ String, dwContext ∈ MSIINSTALLCONTEXT, dwOptions ∈ minwindef.DWORD, dwIndex ∈ minwindef.DWORD, szVolumeLabel ∈ Array(0..255) inout, pcchVolumeLabel ∈ minwindef.DWORD inout, szDiskPrompt ∈ Array(0..255) inout, pcchDiskPrompt ∈ minwindef.DWORD inout) (pdwDiskId ∈ minwindef.DWORD, r ∈ minwindef.UINT) where nulfree(szProductCodeOrPatchCode) && nulfree(szUserSid) && pcchVolumeLabel <= len(szVolumeLabel) && pcchDiskPrompt <= len(szDiskPrompt) { host expr call MsiSourceListEnumMediaDisksA(szProductCodeOrPatchCode, szUserSid, dwContext, dwOptions, dwIndex, &pdwDiskId, szVolumeLabel, &pcchVolumeLabel, szDiskPrompt, &pcchDiskPrompt) stdcall lib "msi" }
+    pub fn MsiSourceListEnumMediaDisksA_null(szProductCodeOrPatchCode ∈ String, dwContext ∈ MSIINSTALLCONTEXT, dwOptions ∈ minwindef.DWORD, dwIndex ∈ minwindef.DWORD, szVolumeLabel ∈ Array(0..255) inout, pcchVolumeLabel ∈ minwindef.DWORD inout, szDiskPrompt ∈ Array(0..255) inout, pcchDiskPrompt ∈ minwindef.DWORD inout) (pdwDiskId ∈ minwindef.DWORD, r ∈ minwindef.UINT) where nulfree(szProductCodeOrPatchCode) && pcchVolumeLabel <= len(szVolumeLabel) && pcchDiskPrompt <= len(szDiskPrompt) { host expr call MsiSourceListEnumMediaDisksA(szProductCodeOrPatchCode, NULL, dwContext, dwOptions, dwIndex, &pdwDiskId, szVolumeLabel, &pcchVolumeLabel, szDiskPrompt, &pcchDiskPrompt) stdcall lib "msi" }
+    pub fn MsiGetFileVersionA(szFilePath ∈ String, lpVersionBuf ∈ Array(0..255) inout, pcchVersionBuf ∈ minwindef.DWORD inout, lpLangBuf ∈ Array(0..255) inout, pcchLangBuf ∈ minwindef.DWORD inout) (r ∈ minwindef.UINT) where nulfree(szFilePath) && pcchVersionBuf <= len(lpVersionBuf) && pcchLangBuf <= len(lpLangBuf) { host expr call MsiGetFileVersionA(szFilePath, lpVersionBuf, &pcchVersionBuf, lpLangBuf, &pcchLangBuf) stdcall lib "msi" }
+    pub fn MsiGetShortcutTargetA(szShortcutPath ∈ String, szProductCode ∈ Array(0..255) inout, szFeatureId ∈ Array(0..255) inout, szComponentCode ∈ Array(0..255) inout) (r ∈ minwindef.UINT) where nulfree(szShortcutPath) && len(szProductCode) >= 39 && len(szFeatureId) >= 39 && len(szComponentCode) >= 39 { host expr call MsiGetShortcutTargetA stdcall lib "msi" }
+    pub fn MsiIsProductElevatedA(szProduct ∈ String) (pfElevated ∈ minwindef.BOOL, r ∈ minwindef.UINT) where nulfree(szProduct) { host expr call MsiIsProductElevatedA(szProduct, &pfElevated) stdcall lib "msi" }
+    pub fn MsiNotifySidChangeA(pOldSid ∈ String, pNewSid ∈ String) (r ∈ minwindef.UINT) where nulfree(pOldSid) && nulfree(pNewSid) { host expr call MsiNotifySidChangeA stdcall lib "msi" }
+    pub fn MsiEndTransaction(dwTransactionState ∈ minwindef.DWORD) (r ∈ minwindef.UINT) { host expr call MsiEndTransaction stdcall lib "msi" }
+    pub MAX_GUID_CHARS = 38
+    pub MAX_FEATURE_CHARS = 38
+    pub MSIASSEMBLYINFO_NETASSEMBLY = 0
+    pub MSIASSEMBLYINFO_WIN32ASSEMBLY = 1
+    pub MSI_INVALID_HASH_IS_FATAL = 1
+    pub ERROR_ROLLBACK_DISABLED = 1653
+    pub INSTALLMESSAGE_FATALEXIT = 0
+    pub INSTALLMESSAGE_ERROR = 16777216
+    pub INSTALLMESSAGE_WARNING = 33554432
+    pub INSTALLMESSAGE_USER = 50331648
+    pub INSTALLMESSAGE_INFO = 67108864
+    pub INSTALLMESSAGE_FILESINUSE = 83886080
+    pub INSTALLMESSAGE_RESOLVESOURCE = 100663296
+    pub INSTALLMESSAGE_OUTOFDISKSPACE = 117440512
+    pub INSTALLMESSAGE_ACTIONSTART = 134217728
+    pub INSTALLMESSAGE_ACTIONDATA = 150994944
+    pub INSTALLMESSAGE_PROGRESS = 167772160
+    pub INSTALLMESSAGE_COMMONDATA = 184549376
+    pub INSTALLMESSAGE_INITIALIZE = 201326592
+    pub INSTALLMESSAGE_TERMINATE = 218103808
+    pub INSTALLMESSAGE_SHOWDIALOG = 234881024
+    pub INSTALLMESSAGE_PERFORMANCE = 251658240
+    pub INSTALLMESSAGE_RMFILESINUSE = 419430400
+    pub INSTALLMESSAGE_INSTALLSTART = 436207616
+    pub INSTALLMESSAGE_INSTALLEND = 452984832
+    pub INSTALLUILEVEL_NOCHANGE = 0
+    pub INSTALLUILEVEL_DEFAULT = 1
+    pub INSTALLUILEVEL_NONE = 2
+    pub INSTALLUILEVEL_BASIC = 3
+    pub INSTALLUILEVEL_REDUCED = 4
+    pub INSTALLUILEVEL_FULL = 5
+    pub INSTALLUILEVEL_ENDDIALOG = 128
+    pub INSTALLUILEVEL_PROGRESSONLY = 64
+    pub INSTALLUILEVEL_HIDECANCEL = 32
+    pub INSTALLUILEVEL_SOURCERESONLY = 256
+    pub INSTALLUILEVEL_UACONLY = 512
+    pub INSTALLSTATE_NOTUSED = -7
+    pub INSTALLSTATE_BADCONFIG = -6
+    pub INSTALLSTATE_INCOMPLETE = -5
+    pub INSTALLSTATE_SOURCEABSENT = -4
+    pub INSTALLSTATE_MOREDATA = -3
+    pub INSTALLSTATE_INVALIDARG = -2
+    pub INSTALLSTATE_UNKNOWN = -1
+    pub INSTALLSTATE_BROKEN = 0
+    pub INSTALLSTATE_ADVERTISED = 1
+    pub INSTALLSTATE_REMOVED = 1
+    pub INSTALLSTATE_ABSENT = 2
+    pub INSTALLSTATE_LOCAL = 3
+    pub INSTALLSTATE_SOURCE = 4
+    pub INSTALLSTATE_DEFAULT = 5
+    pub USERINFOSTATE_MOREDATA = -3
+    pub USERINFOSTATE_INVALIDARG = -2
+    pub USERINFOSTATE_UNKNOWN = -1
+    pub USERINFOSTATE_ABSENT = 0
+    pub USERINFOSTATE_PRESENT = 1
+    pub INSTALLLEVEL_DEFAULT = 0
+    pub INSTALLLEVEL_MINIMUM = 1
+    pub INSTALLLEVEL_MAXIMUM = 65535
+    pub REINSTALLMODE_REPAIR = 1
+    pub REINSTALLMODE_FILEMISSING = 2
+    pub REINSTALLMODE_FILEOLDERVERSION = 4
+    pub REINSTALLMODE_FILEEQUALVERSION = 8
+    pub REINSTALLMODE_FILEEXACT = 16
+    pub REINSTALLMODE_FILEVERIFY = 32
+    pub REINSTALLMODE_FILEREPLACE = 64
+    pub REINSTALLMODE_MACHINEDATA = 128
+    pub REINSTALLMODE_USERDATA = 256
+    pub REINSTALLMODE_SHORTCUT = 512
+    pub REINSTALLMODE_PACKAGE = 1024
+    pub INSTALLLOGMODE_FATALEXIT = 1
+    pub INSTALLLOGMODE_ERROR = 2
+    pub INSTALLLOGMODE_WARNING = 4
+    pub INSTALLLOGMODE_USER = 8
+    pub INSTALLLOGMODE_INFO = 16
+    pub INSTALLLOGMODE_RESOLVESOURCE = 64
+    pub INSTALLLOGMODE_OUTOFDISKSPACE = 128
+    pub INSTALLLOGMODE_ACTIONSTART = 256
+    pub INSTALLLOGMODE_ACTIONDATA = 512
+    pub INSTALLLOGMODE_COMMONDATA = 2048
+    pub INSTALLLOGMODE_PROPERTYDUMP = 1024
+    pub INSTALLLOGMODE_VERBOSE = 4096
+    pub INSTALLLOGMODE_EXTRADEBUG = 8192
+    pub INSTALLLOGMODE_LOGONLYONERROR = 16384
+    pub INSTALLLOGMODE_LOGPERFORMANCE = 32768
+    pub INSTALLLOGMODE_PROGRESS = 1024
+    pub INSTALLLOGMODE_INITIALIZE = 4096
+    pub INSTALLLOGMODE_TERMINATE = 8192
+    pub INSTALLLOGMODE_SHOWDIALOG = 16384
+    pub INSTALLLOGMODE_FILESINUSE = 32
+    pub INSTALLLOGMODE_RMFILESINUSE = 33554432
+    pub INSTALLLOGMODE_INSTALLSTART = 67108864
+    pub INSTALLLOGMODE_INSTALLEND = 134217728
+    pub INSTALLLOGATTRIBUTES_APPEND = 1
+    pub INSTALLLOGATTRIBUTES_FLUSHEACHLINE = 2
+    pub INSTALLFEATUREATTRIBUTE_FAVORLOCAL = 1
+    pub INSTALLFEATUREATTRIBUTE_FAVORSOURCE = 2
+    pub INSTALLFEATUREATTRIBUTE_FOLLOWPARENT = 4
+    pub INSTALLFEATUREATTRIBUTE_FAVORADVERTISE = 8
+    pub INSTALLFEATUREATTRIBUTE_DISALLOWADVERTISE = 16
+    pub INSTALLFEATUREATTRIBUTE_NOUNSUPPORTEDADVERTISE = 32
+    pub INSTALLMODE_NODETECTION_ANY = -4
+    pub INSTALLMODE_NOSOURCERESOLUTION = -3
+    pub INSTALLMODE_NODETECTION = -2
+    pub INSTALLMODE_EXISTING = -1
+    pub INSTALLMODE_DEFAULT = 0
+    pub MSIPATCHSTATE_INVALID = 0
+    pub MSIPATCHSTATE_APPLIED = 1
+    pub MSIPATCHSTATE_SUPERSEDED = 2
+    pub MSIPATCHSTATE_OBSOLETED = 4
+    pub MSIPATCHSTATE_REGISTERED = 8
+    pub MSIPATCHSTATE_ALL = 15
+    pub MSIINSTALLCONTEXT_FIRSTVISIBLE = 0
+    pub MSIINSTALLCONTEXT_NONE = 0
+    pub MSIINSTALLCONTEXT_USERMANAGED = 1
+    pub MSIINSTALLCONTEXT_USERUNMANAGED = 2
+    pub MSIINSTALLCONTEXT_MACHINE = 4
+    pub MSIINSTALLCONTEXT_ALL = 7
+    pub MSIINSTALLCONTEXT_ALLUSERMANAGED = 8
+    pub MSIPATCH_DATATYPE_PATCHFILE = 0
+    pub MSIPATCH_DATATYPE_XMLPATH = 1
+    pub MSIPATCH_DATATYPE_XMLBLOB = 2
+    pub SCRIPTFLAGS_CACHEINFO = 1
+    pub SCRIPTFLAGS_SHORTCUTS = 4
+    pub SCRIPTFLAGS_MACHINEASSIGN = 8
+    pub SCRIPTFLAGS_REGDATA_CNFGINFO = 32
+    pub SCRIPTFLAGS_VALIDATE_TRANSFORMS_LIST = 64
+    pub SCRIPTFLAGS_REGDATA_CLASSINFO = 128
+    pub SCRIPTFLAGS_REGDATA_EXTENSIONINFO = 256
+    pub SCRIPTFLAGS_REGDATA_APPINFO = 384
+    pub SCRIPTFLAGS_REGDATA = 416
+    pub ADVERTISEFLAGS_MACHINEASSIGN = 0
+    pub ADVERTISEFLAGS_USERASSIGN = 1
+    pub INSTALLTYPE_DEFAULT = 0
+    pub INSTALLTYPE_NETWORK_IMAGE = 1
+    pub INSTALLTYPE_SINGLE_INSTANCE = 2
+    pub MSIARCHITECTUREFLAGS_X86 = 1
+    pub MSIARCHITECTUREFLAGS_IA64 = 2
+    pub MSIARCHITECTUREFLAGS_AMD64 = 4
+    pub MSIARCHITECTUREFLAGS_ARM = 8
+    pub MSIOPENPACKAGEFLAGS_IGNOREMACHINESTATE = 1
+    pub MSIADVERTISEOPTIONFLAGS_INSTANCE = 1
+    pub MSISOURCETYPE_UNKNOWN = 0
+    pub MSISOURCETYPE_NETWORK = 1
+    pub MSISOURCETYPE_URL = 2
+    pub MSISOURCETYPE_MEDIA = 4
+    pub MSICODE_PRODUCT = 0
+    pub MSICODE_PATCH = 1073741824
+    pub MSITRANSACTION_CHAIN_EMBEDDEDUI = 1
+    pub MSITRANSACTION_JOIN_EXISTING_EMBEDDEDUI = 2
+    pub MSITRANSACTIONSTATE_ROLLBACK = 0
+    pub MSITRANSACTIONSTATE_COMMIT = 1
+}
+// left out, MSIFILEHASHINFO: its field dwData is an array of ULONG, and only bytes are held inside a record: MsiGetFileHashA
+// left out, a handle answered through a pointer: MsiBeginTransactionA, MsiJoinTransaction
+// left out, a pointer whose direction the header does not say: MsiGetFileSignatureInformationA, MsiGetPatchFileListA
+// left out, a table of MSIPATCHSEQUENCEINFOA, and a C table here is of bytes: MsiDetermineApplicablePatchesA, MsiDeterminePatchSequenceA
+// left out, it answers an address: MsiSetExternalUIA
+// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): MsiAdvertiseProductExW, MsiAdvertiseProductW, MsiAdvertiseScriptW, MsiApplyMultiplePatchesW, MsiApplyPatchW, MsiBeginTransactionW, MsiCollectUserInfoW, MsiConfigureFeatureW, MsiConfigureProductExW, MsiConfigureProductW, MsiDetermineApplicablePatchesW, MsiDeterminePatchSequenceW, MsiEnableLogW, MsiEnumClientsExW, MsiEnumClientsW, MsiEnumComponentQualifiersW, MsiEnumComponentsExW, MsiEnumComponentsW, MsiEnumFeaturesW, MsiEnumPatchesExW, MsiEnumPatchesW, MsiEnumProductsExW, MsiEnumProductsW, MsiEnumRelatedProductsW, MsiExtractPatchXMLDataW, MsiGetComponentPathExW, MsiGetComponentPathW, MsiGetFeatureInfoW, MsiGetFeatureUsageW, MsiGetFileHashW, MsiGetFileSignatureInformationW, MsiGetFileVersionW, MsiGetPatchFileListW, MsiGetPatchInfoExW, MsiGetPatchInfoW, MsiGetProductCodeW, MsiGetProductInfoExW, MsiGetProductInfoFromScriptW, MsiGetProductInfoW, MsiGetProductPropertyW, MsiGetShortcutTargetW, MsiGetUserInfoW, MsiInstallMissingComponentW, MsiInstallMissingFileW, MsiInstallProductW, MsiIsProductElevatedW, MsiLocateComponentW, MsiNotifySidChangeW, MsiOpenPackageExW, MsiOpenPackageW, MsiOpenProductW, MsiProcessAdvertiseScriptW, MsiProvideAssemblyW, MsiProvideComponentW, MsiProvideQualifiedComponentExW, MsiProvideQualifiedComponentW, MsiQueryComponentStateW, MsiQueryFeatureStateExW, MsiQueryFeatureStateW, MsiQueryProductStateW, MsiReinstallFeatureW, MsiReinstallProductW, MsiRemovePatchesW, MsiSetExternalUIW, MsiSourceListAddMediaDiskW, MsiSourceListAddSourceExW, MsiSourceListAddSourceW, MsiSourceListClearAllExW, MsiSourceListClearAllW, MsiSourceListClearMediaDiskW, MsiSourceListClearSourceW, MsiSourceListEnumMediaDisksW, MsiSourceListEnumSourcesW, MsiSourceListForceResolutionExW, MsiSourceListForceResolutionW, MsiSourceListGetInfoW, MsiSourceListSetInfoW, MsiUseFeatureExW, MsiUseFeatureW, MsiVerifyPackageW

@@ -1,0 +1,19 @@
+// fhsvcctl.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/fhsvcctl.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/fhsvcctl {
+    use windows/minwindef
+    use windows/winnt
+    pub set FH_SERVICE_PIPE_HANDLE = host "FH_SERVICE_PIPE_HANDLE__*"
+    pub fn FhServiceClosePipe(Pipe ∈ FH_SERVICE_PIPE_HANDLE) (r ∈ winnt.HRESULT) { host expr call FhServiceClosePipe stdcall lib "fhsvcctl" }
+    pub fn FhServiceStartBackup(Pipe ∈ FH_SERVICE_PIPE_HANDLE, LowPriorityIo ∈ minwindef.BOOL) (r ∈ winnt.HRESULT) { host expr call FhServiceStartBackup stdcall lib "fhsvcctl" }
+    pub fn FhServiceStopBackup(Pipe ∈ FH_SERVICE_PIPE_HANDLE, StopTracking ∈ minwindef.BOOL) (r ∈ winnt.HRESULT) { host expr call FhServiceStopBackup stdcall lib "fhsvcctl" }
+    pub fn FhServiceReloadConfiguration(Pipe ∈ FH_SERVICE_PIPE_HANDLE) (r ∈ winnt.HRESULT) { host expr call FhServiceReloadConfiguration stdcall lib "fhsvcctl" }
+    pub fn FhServiceBlockBackup(Pipe ∈ FH_SERVICE_PIPE_HANDLE) (r ∈ winnt.HRESULT) { host expr call FhServiceBlockBackup stdcall lib "fhsvcctl" }
+    pub fn FhServiceUnblockBackup(Pipe ∈ FH_SERVICE_PIPE_HANDLE) (r ∈ winnt.HRESULT) { host expr call FhServiceUnblockBackup stdcall lib "fhsvcctl" }
+    pub BackupInvalidStopReason = 0
+    pub BackupLimitUserBusyMachineOnAC = 1
+    pub BackupLimitUserIdleMachineOnDC = 2
+    pub BackupLimitUserBusyMachineOnDC = 3
+    pub BackupCancelled = 4
+}
+// left out, a handle answered through a pointer: FhServiceOpenPipe

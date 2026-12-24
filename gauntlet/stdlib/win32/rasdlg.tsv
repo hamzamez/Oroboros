@@ -1,0 +1,39 @@
+fn	RasPhonebookDlgA	dll=rasdlg x86=12	BOOL __stdcall RasPhonebookDlgA(_In_opt_ LPSTR lpszPhonebook, _In_opt_ LPSTR lpszEntry, struct tagRASPBDLGA *lpInfo)
+fn	RasPhonebookDlgW	dll=rasdlg x86=12	BOOL __stdcall RasPhonebookDlgW(_In_opt_ LPWSTR lpszPhonebook, _In_opt_ LPWSTR lpszEntry, struct tagRASPBDLGW *lpInfo)
+fn	RasEntryDlgA	dll=rasdlg x86=12	BOOL __stdcall RasEntryDlgA(_In_opt_ LPSTR lpszPhonebook, _In_opt_ LPSTR lpszEntry, struct tagRASENTRYDLGA *lpInfo)
+fn	RasEntryDlgW	dll=rasdlg x86=12	BOOL __stdcall RasEntryDlgW(_In_opt_ LPWSTR lpszPhonebook, _In_opt_ LPWSTR lpszEntry, struct tagRASENTRYDLGW *lpInfo)
+fn	RasDialDlgA	dll=rasdlg x86=16	BOOL __stdcall RasDialDlgA(_In_opt_ LPSTR lpszPhonebook, _In_opt_ LPSTR lpszEntry, _In_opt_ LPSTR lpszPhoneNumber, _Inout_ struct tagRASDIALDLG *lpInfo)
+fn	RasDialDlgW	dll=rasdlg x86=16	BOOL __stdcall RasDialDlgW(_In_opt_ LPWSTR lpszPhonebook, _In_opt_ LPWSTR lpszEntry, _In_opt_ LPWSTR lpszPhoneNumber, _Inout_ struct tagRASDIALDLG *lpInfo)
+type	RASPBDLGFUNCW		typedef void(__stdcall *RASPBDLGFUNCW)(ULONG_PTR, DWORD, LPWSTR, LPVOID)
+type	RASPBDLGFUNCA		typedef void(__stdcall *RASPBDLGFUNCA)(ULONG_PTR, DWORD, LPSTR, LPVOID)
+type	struct tagRASPBDLGW	pack=4	struct tagRASPBDLGW { DWORD dwSize; HWND hwndOwner; DWORD dwFlags; LONG xDlg; LONG yDlg; ULONG_PTR dwCallbackId; RASPBDLGFUNCW pCallback; DWORD dwError; ULONG_PTR reserved; ULONG_PTR reserved2; }
+type	struct tagRASPBDLGA	pack=4	struct tagRASPBDLGA { DWORD dwSize; HWND hwndOwner; DWORD dwFlags; LONG xDlg; LONG yDlg; ULONG_PTR dwCallbackId; RASPBDLGFUNCA pCallback; DWORD dwError; ULONG_PTR reserved; ULONG_PTR reserved2; }
+type	struct tagRASENTRYDLGW	pack=4	struct tagRASENTRYDLGW { DWORD dwSize; HWND hwndOwner; DWORD dwFlags; LONG xDlg; LONG yDlg; WCHAR szEntry[256 + 1]; DWORD dwError; ULONG_PTR reserved; ULONG_PTR reserved2; }
+type	struct tagRASENTRYDLGA	pack=4	struct tagRASENTRYDLGA { DWORD dwSize; HWND hwndOwner; DWORD dwFlags; LONG xDlg; LONG yDlg; CHAR szEntry[256 + 1]; DWORD dwError; ULONG_PTR reserved; ULONG_PTR reserved2; }
+type	struct tagRASDIALDLG	pack=4	struct tagRASDIALDLG { DWORD dwSize; HWND hwndOwner; DWORD dwFlags; LONG xDlg; LONG yDlg; DWORD dwSubEntry; DWORD dwError; ULONG_PTR reserved; ULONG_PTR reserved2; }
+const	RASPBDEVENT_AddEntry	1
+const	RASPBDEVENT_EditEntry	2
+const	RASPBDEVENT_RemoveEntry	3
+const	RASPBDEVENT_DialEntry	4
+const	RASPBDEVENT_EditGlobals	5
+const	RASPBDEVENT_NoUser	6
+const	RASPBDEVENT_NoUserEdit	7
+const	RASNOUSER_SmartCard	1
+const	RASPBDFLAG_PositionDlg	1
+const	RASPBDFLAG_ForceCloseOnDial	2
+const	RASPBDFLAG_NoUser	16
+const	RASPBDFLAG_UpdateDefaults	2147483648
+const	RASEDFLAG_PositionDlg	1
+const	RASEDFLAG_NewEntry	2
+const	RASEDFLAG_NoRename	8
+const	RASEDFLAG_ShellOwned	1073741824
+const	RASEDFLAG_NewPhoneEntry	16
+const	RASEDFLAG_NewTunnelEntry	32
+const	RASEDFLAG_NewBroadbandEntry	128
+const	RASEDFLAG_InternetEntry	256
+const	RASEDFLAG_NAT	512
+const	RASEDFLAG_IncomingConnection	1024
+const	RASDDFLAG_PositionDlg	1
+const	RASDDFLAG_NoPrompt	2
+const	RASDDFLAG_AoacRedial	4
+const	RASDDFLAG_LinkFailure	2147483648

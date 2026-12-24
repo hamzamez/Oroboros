@@ -1,0 +1,23 @@
+fn	NCryptRegisterProtectionDescriptorName	dll=ncrypt x86=12	SECURITY_STATUS __stdcall NCryptRegisterProtectionDescriptorName(_In_ LPCWSTR pwszName, _In_opt_ LPCWSTR pwszDescriptorString, DWORD dwFlags)
+fn	NCryptQueryProtectionDescriptorName	dll=ncrypt x86=16	SECURITY_STATUS __stdcall NCryptQueryProtectionDescriptorName(_In_ LPCWSTR pwszName, _Out_writes_to_opt_(*pcDescriptorString, *pcDescriptorString) LPWSTR pwszDescriptorString, _Inout_ SIZE_T *pcDescriptorString, DWORD dwFlags)
+fn	NCryptCreateProtectionDescriptor	dll=ncrypt x86=12	SECURITY_STATUS __stdcall NCryptCreateProtectionDescriptor(_In_ LPCWSTR pwszDescriptorString, DWORD dwFlags, _Out_ NCRYPT_DESCRIPTOR_HANDLE *phDescriptor)
+fn	NCryptCloseProtectionDescriptor	dll=ncrypt x86=4	SECURITY_STATUS __stdcall NCryptCloseProtectionDescriptor(_In_ NCRYPT_DESCRIPTOR_HANDLE hDescriptor)
+fn	NCryptGetProtectionDescriptorInfo	dll=ncrypt x86=16	_Success_(return == 0) SECURITY_STATUS __stdcall NCryptGetProtectionDescriptorInfo(_In_ NCRYPT_DESCRIPTOR_HANDLE hDescriptor, _In_opt_ const NCRYPT_ALLOC_PARA *pMemPara, DWORD dwInfoType, void **ppvInfo)
+fn	NCryptProtectSecret	dll=ncrypt x86=32	SECURITY_STATUS __stdcall NCryptProtectSecret(_In_ NCRYPT_DESCRIPTOR_HANDLE hDescriptor, DWORD dwFlags, _In_reads_bytes_(cbData) const BYTE *pbData, ULONG cbData, _In_opt_ const NCRYPT_ALLOC_PARA *pMemPara, _In_opt_ HWND hWnd, BYTE **ppbProtectedBlob, _Out_ ULONG *pcbProtectedBlob)
+fn	NCryptUnprotectSecret	dll=ncrypt x86=32	SECURITY_STATUS __stdcall NCryptUnprotectSecret(_Out_opt_ NCRYPT_DESCRIPTOR_HANDLE *phDescriptor, _In_ DWORD dwFlags, _In_reads_bytes_(cbProtectedBlob) const BYTE *pbProtectedBlob, ULONG cbProtectedBlob, _In_opt_ const NCRYPT_ALLOC_PARA *pMemPara, _In_opt_ HWND hWnd, BYTE **ppbData, _Out_ ULONG *pcbData)
+fn	NCryptStreamOpenToProtect	dll=ncrypt x86=20	SECURITY_STATUS __stdcall NCryptStreamOpenToProtect(_In_ NCRYPT_DESCRIPTOR_HANDLE hDescriptor, DWORD dwFlags, _In_opt_ HWND hWnd, _In_ NCRYPT_PROTECT_STREAM_INFO *pStreamInfo, _Out_ NCRYPT_STREAM_HANDLE *phStream)
+fn	NCryptStreamOpenToUnprotect	dll=ncrypt x86=16	SECURITY_STATUS __stdcall NCryptStreamOpenToUnprotect(_In_ NCRYPT_PROTECT_STREAM_INFO *pStreamInfo, DWORD dwFlags, _In_opt_ HWND hWnd, _Out_ NCRYPT_STREAM_HANDLE *phStream)
+fn	NCryptStreamOpenToUnprotectEx	dll=ncrypt x86=16	SECURITY_STATUS __stdcall NCryptStreamOpenToUnprotectEx(_In_ NCRYPT_PROTECT_STREAM_INFO_EX *pStreamInfo, DWORD dwFlags, _In_opt_ HWND hWnd, _Out_ NCRYPT_STREAM_HANDLE *phStream)
+fn	NCryptStreamUpdate	dll=ncrypt x86=16	SECURITY_STATUS __stdcall NCryptStreamUpdate(_In_ NCRYPT_STREAM_HANDLE hStream, _In_reads_bytes_(cbData) const BYTE *pbData, SIZE_T cbData, BOOL fFinal)
+fn	NCryptStreamClose	dll=ncrypt x86=4	SECURITY_STATUS __stdcall NCryptStreamClose(_In_ NCRYPT_STREAM_HANDLE hStream)
+type	struct NCRYPT_DESCRIPTOR_HANDLE__		struct NCRYPT_DESCRIPTOR_HANDLE__ { int unused; }
+type	NCRYPT_DESCRIPTOR_HANDLE		typedef struct NCRYPT_DESCRIPTOR_HANDLE__ *NCRYPT_DESCRIPTOR_HANDLE
+type	struct NCRYPT_STREAM_HANDLE__		struct NCRYPT_STREAM_HANDLE__ { int unused; }
+type	NCRYPT_STREAM_HANDLE		typedef struct NCRYPT_STREAM_HANDLE__ *NCRYPT_STREAM_HANDLE
+type	PFNCryptStreamOutputCallback		typedef SECURITY_STATUS(__stdcall *PFNCryptStreamOutputCallback)(_In_ void *pvCallbackCtxt, _In_reads_bytes_(cbData) const BYTE *pbData, SIZE_T cbData, BOOL fFinal)
+type	NCRYPT_PROTECT_STREAM_INFO		typedef struct NCRYPT_PROTECT_STREAM_INFO { PFNCryptStreamOutputCallback pfnStreamOutput; void *pvCallbackCtxt; } NCRYPT_PROTECT_STREAM_INFO
+type	PFNCryptStreamOutputCallbackEx		typedef SECURITY_STATUS(__stdcall *PFNCryptStreamOutputCallbackEx)(_In_ void *pvCallbackCtxt, _In_reads_bytes_opt_(cbData) const BYTE *pbData, SIZE_T cbData, _In_ NCRYPT_DESCRIPTOR_HANDLE hDescriptor, BOOL fFinal)
+type	NCRYPT_PROTECT_STREAM_INFO_EX		typedef struct NCRYPT_PROTECT_STREAM_INFO_EX { PFNCryptStreamOutputCallbackEx pfnStreamOutput; void *pvCallbackCtxt; } NCRYPT_PROTECT_STREAM_INFO_EX
+const	NCRYPT_NAMED_DESCRIPTOR_FLAG	1
+const	NCRYPT_PROTECTION_INFO_TYPE_DESCRIPTOR_STRING	1
+const	NCRYPT_UNPROTECT_NO_DECRYPT	1

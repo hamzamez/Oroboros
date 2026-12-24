@@ -1,0 +1,63 @@
+// objidl.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/objidl.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/objidl {
+    use windows/minwindef
+    use windows/wtypes
+    pub fn CLIPFORMAT_UserSize(a1 ∈ minwindef.DWORD inout, a2 ∈ minwindef.DWORD, a3 ∈ wtypes.CLIPFORMAT inout) (r ∈ minwindef.DWORD) { host expr call CLIPFORMAT_UserSize(&a1, a2, &a3) stdcall lib "ole32" }
+    pub fn CLIPFORMAT_UserFree(a1 ∈ minwindef.DWORD inout, a2 ∈ wtypes.CLIPFORMAT inout) () { host stmt call CLIPFORMAT_UserFree(&a1, &a2) stdcall lib "ole32" }
+    pub BIND_MAYBOTHERUSER = 1
+    pub BIND_JUSTTESTEXISTENCE = 2
+    pub MKSYS_NONE = 0
+    pub MKSYS_GENERICCOMPOSITE = 1
+    pub MKSYS_FILEMONIKER = 2
+    pub MKSYS_ANTIMONIKER = 3
+    pub MKSYS_ITEMMONIKER = 4
+    pub MKSYS_POINTERMONIKER = 5
+    pub MKSYS_CLASSMONIKER = 7
+    pub MKSYS_OBJREFMONIKER = 8
+    pub MKSYS_SESSIONMONIKER = 9
+    pub MKSYS_LUAMONIKER = 10
+    pub MKRREDUCE_ONE = 196608
+    pub MKRREDUCE_TOUSER = 131072
+    pub MKRREDUCE_THROUGHUSER = 65536
+    pub MKRREDUCE_ALL = 0
+    pub ADVF_NODATA = 1
+    pub ADVF_PRIMEFIRST = 2
+    pub ADVF_ONLYONCE = 4
+    pub ADVF_DATAONSTOP = 64
+    pub ADVFCACHE_NOHANDLER = 8
+    pub ADVFCACHE_FORCEBUILTIN = 16
+    pub ADVFCACHE_ONSAVE = 32
+    pub TYMED_HGLOBAL = 1
+    pub TYMED_FILE = 2
+    pub TYMED_ISTREAM = 4
+    pub TYMED_ISTORAGE = 8
+    pub TYMED_GDI = 16
+    pub TYMED_MFPICT = 32
+    pub TYMED_ENHMF = 64
+    pub TYMED_NULL = 0
+    pub DATADIR_GET = 1
+    pub DATADIR_SET = 2
+    pub CALLTYPE_TOPLEVEL = 1
+    pub CALLTYPE_NESTED = 2
+    pub CALLTYPE_ASYNC = 3
+    pub CALLTYPE_TOPLEVEL_CALLPENDING = 4
+    pub CALLTYPE_ASYNC_CALLPENDING = 5
+    pub SERVERCALL_ISHANDLED = 0
+    pub SERVERCALL_REJECTED = 1
+    pub SERVERCALL_RETRYLATER = 2
+    pub PENDINGTYPE_TOPLEVEL = 1
+    pub PENDINGTYPE_NESTED = 2
+    pub PENDINGMSG_CANCELCALL = 0
+    pub PENDINGMSG_WAITNOPROCESS = 1
+    pub PENDINGMSG_WAITDEFPROCESS = 2
+    pub ServerApplication = 0
+    pub LibraryApplication = 1
+    pub IdleShutdown = 0
+    pub ForcedShutdown = 1
+}
+// left out, a count written SAL_name: CLIPFORMAT_UserMarshal, CLIPFORMAT_UserUnmarshal, HBITMAP_UserMarshal, HBITMAP_UserUnmarshal, HDC_UserMarshal, HDC_UserUnmarshal, HICON_UserMarshal, HICON_UserUnmarshal, SNB_UserMarshal, SNB_UserUnmarshal, STGMEDIUM_UserMarshal, STGMEDIUM_UserUnmarshal
+// left out, a handle answered through a pointer: HBITMAP_UserFree, HBITMAP_UserSize, HDC_UserFree, HDC_UserSize, HICON_UserFree, HICON_UserSize
+// left out, an address answered through a pointer: SNB_UserFree, SNB_UserSize
+// left out, only x86_64 has it, and a module here is of both: CLIPFORMAT_UserFree64, CLIPFORMAT_UserMarshal64, CLIPFORMAT_UserSize64, CLIPFORMAT_UserUnmarshal64, HBITMAP_UserFree64, HBITMAP_UserMarshal64, HBITMAP_UserSize64, HBITMAP_UserUnmarshal64, HDC_UserFree64, HDC_UserMarshal64, HDC_UserSize64, HDC_UserUnmarshal64, HICON_UserFree64, HICON_UserMarshal64, HICON_UserSize64, HICON_UserUnmarshal64, SNB_UserFree64, SNB_UserMarshal64, SNB_UserSize64, SNB_UserUnmarshal64, STGMEDIUM_UserFree64, STGMEDIUM_UserMarshal64, STGMEDIUM_UserSize64, STGMEDIUM_UserUnmarshal64
+// left out, uSTGMEDIUM: it holds a union no one member of which says it whole: STGMEDIUM_UserFree, STGMEDIUM_UserSize

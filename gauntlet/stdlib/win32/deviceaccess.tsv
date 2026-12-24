@@ -1,0 +1,2 @@
+fn	CreateDeviceAccessInstance	dll=deviceaccess x86=12	extern HRESULT __stdcall CreateDeviceAccessInstance(_In_ PCWSTR deviceInterfacePath, _In_ DWORD desiredAccess, ICreateDeviceAccessAsync **createAsync)
+type	ICreateDeviceAccessAsync		typedef struct ICreateDeviceAccessAsync ICreateDeviceAccessAsync

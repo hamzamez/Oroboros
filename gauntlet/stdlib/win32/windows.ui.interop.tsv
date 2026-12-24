@@ -1,0 +1,2 @@
+fn	GetWindowIdFromWindow	dll=ext-ms-win-windowing-external-l1-1-0 x86=8	extern HRESULT __stdcall GetWindowIdFromWindow(_In_ HWND hwnd, _Out_ __x_ABI_CWindows_CUI_CWindowId *id)
+fn	GetWindowFromWindowId	dll=ext-ms-win-windowing-external-l1-1-0 x86=12	extern HRESULT __stdcall GetWindowFromWindowId(_In_ __x_ABI_CWindows_CUI_CWindowId id, _Out_ HWND *hwnd)

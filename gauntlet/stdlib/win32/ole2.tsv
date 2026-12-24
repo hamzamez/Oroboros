@@ -1,0 +1,86 @@
+fn	OleBuildVersion	dll=ole32 x86=0	extern __declspec(dllimport) DWORD __stdcall OleBuildVersion(void)
+fn	WriteFmtUserTypeStg	dll=ole32 x86=12	_Check_return_ extern __declspec(dllimport) HRESULT __stdcall WriteFmtUserTypeStg(LPSTORAGE pstg, CLIPFORMAT cf, _In_z_ LPOLESTR lpszUserType)
+fn	ReadFmtUserTypeStg	dll=ole32 x86=12	extern __declspec(dllimport) HRESULT __stdcall ReadFmtUserTypeStg(LPSTORAGE pstg, CLIPFORMAT *pcf, LPOLESTR *lplpszUserType)
+fn	OleInitialize	dll=ole32 x86=4	_Check_return_ extern __declspec(dllimport) HRESULT __stdcall OleInitialize(LPVOID pvReserved)
+fn	OleUninitialize	dll=ole32 x86=0	extern __declspec(dllimport) void __stdcall OleUninitialize(void)
+fn	OleQueryLinkFromData	dll=ole32 x86=4	extern __declspec(dllimport) HRESULT __stdcall OleQueryLinkFromData(LPDATAOBJECT pSrcDataObject)
+fn	OleQueryCreateFromData	dll=ole32 x86=4	extern __declspec(dllimport) HRESULT __stdcall OleQueryCreateFromData(LPDATAOBJECT pSrcDataObject)
+fn	OleCreate	dll=ole32 x86=32	extern __declspec(dllimport) HRESULT __stdcall OleCreate(const IID *const rclsid, const IID *const riid, DWORD renderopt, LPFORMATETC pFormatEtc, LPOLECLIENTSITE pClientSite, LPSTORAGE pStg, LPVOID *ppvObj)
+fn	OleCreateEx	dll=ole32 x86=48	_Check_return_ extern __declspec(dllimport) HRESULT __stdcall OleCreateEx(const IID *const rclsid, const IID *const riid, DWORD dwFlags, DWORD renderopt, ULONG cFormats, DWORD *rgAdvf, LPFORMATETC rgFormatEtc, IAdviseSink *lpAdviseSink, DWORD *rgdwConnection, LPOLECLIENTSITE pClientSite, LPSTORAGE pStg, LPVOID *ppvObj)
+fn	OleCreateFromData	dll=ole32 x86=28	extern __declspec(dllimport) HRESULT __stdcall OleCreateFromData(LPDATAOBJECT pSrcDataObj, const IID *const riid, DWORD renderopt, LPFORMATETC pFormatEtc, LPOLECLIENTSITE pClientSite, LPSTORAGE pStg, LPVOID *ppvObj)
+fn	OleCreateFromDataEx	dll=ole32 x86=48	_Check_return_ extern __declspec(dllimport) HRESULT __stdcall OleCreateFromDataEx(LPDATAOBJECT pSrcDataObj, const IID *const riid, DWORD dwFlags, DWORD renderopt, ULONG cFormats, DWORD *rgAdvf, LPFORMATETC rgFormatEtc, IAdviseSink *lpAdviseSink, DWORD *rgdwConnection, LPOLECLIENTSITE pClientSite, LPSTORAGE pStg, LPVOID *ppvObj)
+fn	OleCreateLinkFromData	dll=ole32 x86=28	extern __declspec(dllimport) HRESULT __stdcall OleCreateLinkFromData(LPDATAOBJECT pSrcDataObj, const IID *const riid, DWORD renderopt, LPFORMATETC pFormatEtc, LPOLECLIENTSITE pClientSite, LPSTORAGE pStg, LPVOID *ppvObj)
+fn	OleCreateLinkFromDataEx	dll=ole32 x86=48	_Check_return_ extern __declspec(dllimport) HRESULT __stdcall OleCreateLinkFromDataEx(LPDATAOBJECT pSrcDataObj, const IID *const riid, DWORD dwFlags, DWORD renderopt, ULONG cFormats, DWORD *rgAdvf, LPFORMATETC rgFormatEtc, IAdviseSink *lpAdviseSink, DWORD *rgdwConnection, LPOLECLIENTSITE pClientSite, LPSTORAGE pStg, LPVOID *ppvObj)
+fn	OleCreateStaticFromData	dll=ole32 x86=28	extern __declspec(dllimport) HRESULT __stdcall OleCreateStaticFromData(LPDATAOBJECT pSrcDataObj, const IID *const iid, DWORD renderopt, LPFORMATETC pFormatEtc, LPOLECLIENTSITE pClientSite, LPSTORAGE pStg, LPVOID *ppvObj)
+fn	OleCreateLink	dll=ole32 x86=28	extern __declspec(dllimport) HRESULT __stdcall OleCreateLink(LPMONIKER pmkLinkSrc, const IID *const riid, DWORD renderopt, LPFORMATETC lpFormatEtc, LPOLECLIENTSITE pClientSite, LPSTORAGE pStg, LPVOID *ppvObj)
+fn	OleCreateLinkEx	dll=ole32 x86=48	extern __declspec(dllimport) HRESULT __stdcall OleCreateLinkEx(LPMONIKER pmkLinkSrc, const IID *const riid, DWORD dwFlags, DWORD renderopt, ULONG cFormats, DWORD *rgAdvf, LPFORMATETC rgFormatEtc, IAdviseSink *lpAdviseSink, DWORD *rgdwConnection, LPOLECLIENTSITE pClientSite, LPSTORAGE pStg, LPVOID *ppvObj)
+fn	OleCreateLinkToFile	dll=ole32 x86=28	extern __declspec(dllimport) HRESULT __stdcall OleCreateLinkToFile(LPCOLESTR lpszFileName, const IID *const riid, DWORD renderopt, LPFORMATETC lpFormatEtc, LPOLECLIENTSITE pClientSite, LPSTORAGE pStg, LPVOID *ppvObj)
+fn	OleCreateLinkToFileEx	dll=ole32 x86=48	extern __declspec(dllimport) HRESULT __stdcall OleCreateLinkToFileEx(LPCOLESTR lpszFileName, const IID *const riid, DWORD dwFlags, DWORD renderopt, ULONG cFormats, DWORD *rgAdvf, LPFORMATETC rgFormatEtc, IAdviseSink *lpAdviseSink, DWORD *rgdwConnection, LPOLECLIENTSITE pClientSite, LPSTORAGE pStg, LPVOID *ppvObj)
+fn	OleCreateFromFile	dll=ole32 x86=32	extern __declspec(dllimport) HRESULT __stdcall OleCreateFromFile(const IID *const rclsid, LPCOLESTR lpszFileName, const IID *const riid, DWORD renderopt, LPFORMATETC lpFormatEtc, LPOLECLIENTSITE pClientSite, LPSTORAGE pStg, LPVOID *ppvObj)
+fn	OleCreateFromFileEx	dll=ole32 x86=52	_Check_return_ extern __declspec(dllimport) HRESULT __stdcall OleCreateFromFileEx(const IID *const rclsid, LPCOLESTR lpszFileName, const IID *const riid, DWORD dwFlags, DWORD renderopt, ULONG cFormats, DWORD *rgAdvf, LPFORMATETC rgFormatEtc, IAdviseSink *lpAdviseSink, DWORD *rgdwConnection, LPOLECLIENTSITE pClientSite, LPSTORAGE pStg, LPVOID *ppvObj)
+fn	OleLoad	dll=ole32 x86=16	extern __declspec(dllimport) HRESULT __stdcall OleLoad(LPSTORAGE pStg, const IID *const riid, LPOLECLIENTSITE pClientSite, LPVOID *ppvObj)
+fn	OleSave	dll=ole32 x86=12	extern __declspec(dllimport) HRESULT __stdcall OleSave(_In_ LPPERSISTSTORAGE pPS, _In_ LPSTORAGE pStg, _In_ BOOL fSameAsLoad)
+fn	OleLoadFromStream	dll=ole32 x86=24	extern __declspec(dllimport) HRESULT __stdcall OleLoadFromStream(LPSTREAM pStm, const IID *const iidInterface, LPVOID *ppvObj)
+fn	OleSaveToStream	dll=ole32 x86=8	extern __declspec(dllimport) HRESULT __stdcall OleSaveToStream(LPPERSISTSTREAM pPStm, LPSTREAM pStm)
+fn	OleSetContainedObject	dll=ole32 x86=8	extern __declspec(dllimport) HRESULT __stdcall OleSetContainedObject(LPUNKNOWN pUnknown, BOOL fContained)
+fn	OleNoteObjectVisible	dll=ole32 x86=8	extern __declspec(dllimport) HRESULT __stdcall OleNoteObjectVisible(LPUNKNOWN pUnknown, BOOL fVisible)
+fn	RegisterDragDrop	dll=ole32 x86=8	extern __declspec(dllimport) HRESULT __stdcall RegisterDragDrop(HWND hwnd, LPDROPTARGET pDropTarget)
+fn	RevokeDragDrop	dll=ole32 x86=4	extern __declspec(dllimport) HRESULT __stdcall RevokeDragDrop(HWND hwnd)
+fn	DoDragDrop	dll=ole32 x86=16	extern __declspec(dllimport) HRESULT __stdcall DoDragDrop(LPDATAOBJECT pDataObj, LPDROPSOURCE pDropSource, DWORD dwOKEffects, LPDWORD pdwEffect)
+fn	OleSetClipboard	dll=ole32 x86=4	extern __declspec(dllimport) HRESULT __stdcall OleSetClipboard(LPDATAOBJECT pDataObj)
+fn	OleGetClipboard	dll=ole32 x86=4	extern __declspec(dllimport) HRESULT __stdcall OleGetClipboard(LPDATAOBJECT *ppDataObj)
+fn	OleGetClipboardWithEnterpriseInfo	dll=ole32 x86=20	extern __declspec(dllimport) HRESULT __stdcall OleGetClipboardWithEnterpriseInfo(IDataObject **dataObject, PWSTR *dataEnterpriseId, PWSTR *sourceDescription, PWSTR *targetDescription, PWSTR *dataDescription)
+fn	OleFlushClipboard	dll=ole32 x86=0	extern __declspec(dllimport) HRESULT __stdcall OleFlushClipboard(void)
+fn	OleIsCurrentClipboard	dll=ole32 x86=4	extern __declspec(dllimport) HRESULT __stdcall OleIsCurrentClipboard(LPDATAOBJECT pDataObj)
+fn	OleCreateMenuDescriptor	dll=ole32 x86=8	extern __declspec(dllimport) HOLEMENU __stdcall OleCreateMenuDescriptor(HMENU hmenuCombined, LPOLEMENUGROUPWIDTHS lpMenuWidths)
+fn	OleSetMenuDescriptor	dll=ole32 x86=20	extern __declspec(dllimport) HRESULT __stdcall OleSetMenuDescriptor(HOLEMENU holemenu, HWND hwndFrame, HWND hwndActiveObject, LPOLEINPLACEFRAME lpFrame, LPOLEINPLACEACTIVEOBJECT lpActiveObj)
+fn	OleDestroyMenuDescriptor	dll=ole32 x86=4	extern __declspec(dllimport) HRESULT __stdcall OleDestroyMenuDescriptor(HOLEMENU holemenu)
+fn	OleTranslateAccelerator	dll=ole32 x86=12	extern __declspec(dllimport) HRESULT __stdcall OleTranslateAccelerator(LPOLEINPLACEFRAME lpFrame, LPOLEINPLACEFRAMEINFO lpFrameInfo, LPMSG lpmsg)
+fn	OleDuplicateData	dll=ole32 x86=12	extern __declspec(dllimport) HANDLE __stdcall OleDuplicateData(HANDLE hSrc, CLIPFORMAT cfFormat, UINT uiFlags)
+fn	OleDraw	dll=ole32 x86=20	extern __declspec(dllimport) HRESULT __stdcall OleDraw(LPUNKNOWN pUnknown, DWORD dwAspect, HDC hdcDraw, LPCRECT lprcBounds)
+fn	OleRun	dll=ole32 x86=4	_Check_return_ extern __declspec(dllimport) HRESULT __stdcall OleRun(LPUNKNOWN pUnknown)
+fn	OleIsRunning	dll=ole32 x86=4	extern __declspec(dllimport) BOOL __stdcall OleIsRunning(LPOLEOBJECT pObject)
+fn	OleLockRunning	dll=ole32 x86=12	extern __declspec(dllimport) HRESULT __stdcall OleLockRunning(LPUNKNOWN pUnknown, BOOL fLock, BOOL fLastUnlockCloses)
+fn	ReleaseStgMedium	dll=ole32 x86=4	extern __declspec(dllimport) void __stdcall ReleaseStgMedium(LPSTGMEDIUM)
+fn	CreateOleAdviseHolder	dll=ole32 x86=4	extern __declspec(dllimport) HRESULT __stdcall CreateOleAdviseHolder(_Out_ LPOLEADVISEHOLDER *ppOAHolder)
+fn	OleCreateDefaultHandler	dll=ole32 x86=16	extern __declspec(dllimport) HRESULT __stdcall OleCreateDefaultHandler(const IID *const clsid, LPUNKNOWN pUnkOuter, const IID *const riid, LPVOID *lplpObj)
+fn	OleCreateEmbeddingHelper	dll=ole32 x86=24	extern __declspec(dllimport) HRESULT __stdcall OleCreateEmbeddingHelper(const IID *const clsid, LPUNKNOWN pUnkOuter, DWORD flags, LPCLASSFACTORY pCF, const IID *const riid, LPVOID *lplpObj)
+fn	IsAccelerator	dll=ole32 x86=16	extern __declspec(dllimport) BOOL __stdcall IsAccelerator(HACCEL hAccel, int cAccelEntries, LPMSG lpMsg, WORD *lpwCmd)
+fn	OleGetIconOfFile	dll=ole32 x86=8	extern __declspec(dllimport) HGLOBAL __stdcall OleGetIconOfFile(_In_ LPOLESTR lpszPath, BOOL fUseFileAsLabel)
+fn	OleGetIconOfClass	dll=ole32 x86=12	extern __declspec(dllimport) HGLOBAL __stdcall OleGetIconOfClass(const IID *const rclsid, _In_opt_ LPOLESTR lpszLabel, BOOL fUseTypeAsLabel)
+fn	OleMetafilePictFromIconAndLabel	dll=ole32 x86=16	extern __declspec(dllimport) HGLOBAL __stdcall OleMetafilePictFromIconAndLabel(HICON hIcon, _In_ LPOLESTR lpszLabel, _In_ LPOLESTR lpszSourceFile, UINT iIconIndex)
+fn	OleRegGetUserType	dll=ole32 x86=12	_Check_return_ extern __declspec(dllimport) HRESULT __stdcall OleRegGetUserType(const IID *const clsid, DWORD dwFormOfType, LPOLESTR *pszUserType)
+fn	OleRegGetMiscStatus	dll=ole32 x86=12	extern __declspec(dllimport) HRESULT __stdcall OleRegGetMiscStatus(const IID *const clsid, DWORD dwAspect, DWORD *pdwStatus)
+fn	OleRegEnumFormatEtc	dll=ole32 x86=12	extern __declspec(dllimport) HRESULT __stdcall OleRegEnumFormatEtc(const IID *const clsid, DWORD dwDirection, LPENUMFORMATETC *ppenum)
+fn	OleRegEnumVerbs	dll=ole32 x86=8	extern __declspec(dllimport) HRESULT __stdcall OleRegEnumVerbs(const IID *const clsid, LPENUMOLEVERB *ppenum)
+fn	OleConvertOLESTREAMToIStorage	dll=ole32 x86=12	extern __declspec(dllimport) HRESULT __stdcall OleConvertOLESTREAMToIStorage(LPOLESTREAM lpolestream, LPSTORAGE pstg, const DVTARGETDEVICE *ptd)
+fn	OleConvertOLESTREAMToIStorage2	dll=ole32 x86=24	extern __declspec(dllimport) HRESULT __stdcall OleConvertOLESTREAMToIStorage2(_In_ LPOLESTREAM lpolestream, _Out_ LPSTORAGE pstg, _In_opt_ const DVTARGETDEVICE *ptd, _In_opt_ DWORD opt, _In_opt_ PVOID pvCallbackContext, _In_opt_ OLESTREAMQUERYCONVERTOLELINKCALLBACK pQueryConvertOLELinkCallback)
+fn	OleConvertIStorageToOLESTREAM	dll=ole32 x86=8	extern __declspec(dllimport) HRESULT __stdcall OleConvertIStorageToOLESTREAM(LPSTORAGE pstg, LPOLESTREAM lpolestream)
+fn	OleDoAutoConvert	dll=ole32 x86=8	extern __declspec(dllimport) HRESULT __stdcall OleDoAutoConvert(LPSTORAGE pStg, LPCLSID pClsidNew)
+fn	OleGetAutoConvert	dll=ole32 x86=8	extern __declspec(dllimport) HRESULT __stdcall OleGetAutoConvert(const IID *const clsidOld, LPCLSID pClsidNew)
+fn	OleSetAutoConvert	dll=ole32 x86=8	extern __declspec(dllimport) HRESULT __stdcall OleSetAutoConvert(const IID *const clsidOld, const IID *const clsidNew)
+fn	SetConvertStg	dll=ole32 x86=8	extern __declspec(dllimport) HRESULT __stdcall SetConvertStg(LPSTORAGE pStg, BOOL fConvert)
+fn	OleConvertIStorageToOLESTREAMEx	dll=ole32 x86=28	extern __declspec(dllimport) HRESULT __stdcall OleConvertIStorageToOLESTREAMEx(LPSTORAGE pstg, CLIPFORMAT cfFormat, LONG lWidth, LONG lHeight, DWORD dwSize, LPSTGMEDIUM pmedium, LPOLESTREAM polestm)
+fn	OleConvertOLESTREAMToIStorageEx	dll=ole32 x86=28	extern __declspec(dllimport) HRESULT __stdcall OleConvertOLESTREAMToIStorageEx(LPOLESTREAM polestm, LPSTORAGE pstg, CLIPFORMAT *pcfFormat, LONG *plwWidth, LONG *plHeight, DWORD *pdwSize, LPSTGMEDIUM pmedium)
+fn	OleConvertOLESTREAMToIStorageEx2	dll=ole32 x86=40	extern __declspec(dllimport) HRESULT __stdcall OleConvertOLESTREAMToIStorageEx2(_In_ LPOLESTREAM polestm, _Out_ LPSTORAGE pstg, _Out_ CLIPFORMAT *pcfFormat, _Out_ LONG *plwWidth, _Out_ LONG *plHeight, _Out_ DWORD *pdwSize, _Out_ LPSTGMEDIUM pmedium, _In_opt_ DWORD opt, _In_opt_ PVOID pvCallbackContext, _In_opt_ OLESTREAMQUERYCONVERTOLELINKCALLBACK pQueryConvertOLELinkCallback)
+type	LPOLESTREAM		typedef struct _OLESTREAM *LPOLESTREAM
+type	OLESTREAMVTBL	pack=8	typedef struct _OLESTREAMVTBL { DWORD(__stdcall *Get)(LPOLESTREAM, void *, DWORD); DWORD(__stdcall *Put)(LPOLESTREAM, const void *, DWORD); } OLESTREAMVTBL
+type	LPOLESTREAMVTBL		typedef OLESTREAMVTBL *LPOLESTREAMVTBL
+type	OLESTREAM	pack=8	typedef struct _OLESTREAM { LPOLESTREAMVTBL lpstbl; } OLESTREAM
+type	OLESTREAMQUERYCONVERTOLELINKCALLBACK		typedef HRESULT(__stdcall *OLESTREAMQUERYCONVERTOLELINKCALLBACK)(_In_ LPCLSID pClsid, _In_ LPOLESTR szClass, _In_opt_ LPOLESTR szTopicName, _In_opt_ LPOLESTR szItemName, _In_opt_ LPOLESTR szUNCName, _In_opt_ ULONG linkUpdatingOption, _In_opt_ PVOID pvContext)
+const	E_DRAW	-2147221184
+const	DATA_E_FORMATETC	-2147221404
+const	OLEIVERB_PRIMARY	0
+const	OLEIVERB_SHOW	-1
+const	OLEIVERB_OPEN	-2
+const	OLEIVERB_HIDE	-3
+const	OLEIVERB_UIACTIVATE	-4
+const	OLEIVERB_INPLACEACTIVATE	-5
+const	OLEIVERB_DISCARDUNDOSTATE	-6
+const	EMBDHLP_INPROC_HANDLER	0
+const	EMBDHLP_INPROC_SERVER	1
+const	EMBDHLP_CREATENOW	0
+const	EMBDHLP_DELAYCREATE	65536
+const	OLECREATE_LEAVERUNNING	1
+const	OLESTREAM_CONVERSION_DEFAULT	0
+const	OLESTREAM_CONVERSION_DISABLEOLELINK	1

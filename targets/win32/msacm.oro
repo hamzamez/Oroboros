@@ -1,0 +1,151 @@
+// msacm.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/msacm.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/msacm {
+    use windows/basetsd
+    use windows/minwindef
+    use windows/mmsyscom
+    pub set ACMDRIVERENUMCB = fn(hadid ∈ HACMDRIVERID, dwInstance ∈ basetsd.DWORD_PTR, fdwSupport ∈ minwindef.DWORD) (r ∈ minwindef.BOOL)
+    repr ACMDRIVERENUMCB c(hadid, dwInstance, fdwSupport) stdcall
+    pub set HACMDRIVER = host "HACMDRIVER__*"
+    pub set HACMDRIVERID = host "HACMDRIVERID__*"
+    pub set HACMOBJ = host "HACMOBJ__*"
+    pub set HACMSTREAM = host "HACMSTREAM__*"
+    pub fn acmGetVersion() (r ∈ minwindef.DWORD) { host expr call acmGetVersion stdcall lib "msacm32" }
+    pub fn acmDriverRemove(hadid ∈ HACMDRIVERID, fdwRemove ∈ minwindef.DWORD) (r ∈ mmsyscom.MMRESULT) { host expr call acmDriverRemove stdcall lib "msacm32" }
+    pub fn acmDriverClose(had ∈ HACMDRIVER, fdwClose ∈ minwindef.DWORD) (r ∈ mmsyscom.MMRESULT) { host expr call acmDriverClose stdcall lib "msacm32" }
+    pub fn acmDriverMessage(had ∈ HACMDRIVER, uMsg ∈ minwindef.UINT, lParam1 ∈ minwindef.LPARAM, lParam2 ∈ minwindef.LPARAM) (r ∈ minwindef.LRESULT) { host expr call acmDriverMessage stdcall lib "msacm32" }
+    pub fn acmDriverPriority(hadid ∈ HACMDRIVERID, dwPriority ∈ minwindef.DWORD, fdwPriority ∈ minwindef.DWORD) (r ∈ mmsyscom.MMRESULT) { host expr call acmDriverPriority stdcall lib "msacm32" }
+    pub fn acmStreamClose(has ∈ HACMSTREAM, fdwClose ∈ minwindef.DWORD) (r ∈ mmsyscom.MMRESULT) { host expr call acmStreamClose stdcall lib "msacm32" }
+    pub fn acmStreamReset(has ∈ HACMSTREAM, fdwReset ∈ minwindef.DWORD) (r ∈ mmsyscom.MMRESULT) { host expr call acmStreamReset stdcall lib "msacm32" }
+    pub fn acmStreamMessage(has ∈ HACMSTREAM, uMsg ∈ minwindef.UINT, lParam1 ∈ minwindef.LPARAM, lParam2 ∈ minwindef.LPARAM) (r ∈ mmsyscom.MMRESULT) { host expr call acmStreamMessage stdcall lib "msacm32" }
+    pub DRV_MAPPER_PREFERRED_INPUT_GET = 16384
+    pub DRV_MAPPER_PREFERRED_OUTPUT_GET = 16386
+    pub ACMERR_BASE = 512
+    pub ACMERR_NOTPOSSIBLE = 512
+    pub ACMERR_BUSY = 513
+    pub ACMERR_UNPREPARED = 514
+    pub ACMERR_CANCELED = 515
+    pub MM_ACM_OPEN = 980
+    pub MM_ACM_CLOSE = 981
+    pub MM_ACM_DONE = 982
+    pub ACM_METRIC_COUNT_DRIVERS = 1
+    pub ACM_METRIC_COUNT_CODECS = 2
+    pub ACM_METRIC_COUNT_CONVERTERS = 3
+    pub ACM_METRIC_COUNT_FILTERS = 4
+    pub ACM_METRIC_COUNT_DISABLED = 5
+    pub ACM_METRIC_COUNT_HARDWARE = 6
+    pub ACM_METRIC_COUNT_LOCAL_DRIVERS = 20
+    pub ACM_METRIC_COUNT_LOCAL_CODECS = 21
+    pub ACM_METRIC_COUNT_LOCAL_CONVERTERS = 22
+    pub ACM_METRIC_COUNT_LOCAL_FILTERS = 23
+    pub ACM_METRIC_COUNT_LOCAL_DISABLED = 24
+    pub ACM_METRIC_HARDWARE_WAVE_INPUT = 30
+    pub ACM_METRIC_HARDWARE_WAVE_OUTPUT = 31
+    pub ACM_METRIC_MAX_SIZE_FORMAT = 50
+    pub ACM_METRIC_MAX_SIZE_FILTER = 51
+    pub ACM_METRIC_DRIVER_SUPPORT = 100
+    pub ACM_METRIC_DRIVER_PRIORITY = 101
+    pub ACM_DRIVERENUMF_NOLOCAL = 1073741824
+    pub ACM_DRIVERENUMF_DISABLED = 2147483648
+    pub ACM_DRIVERADDF_NAME = 1
+    pub ACM_DRIVERADDF_FUNCTION = 3
+    pub ACM_DRIVERADDF_NOTIFYHWND = 4
+    pub ACM_DRIVERADDF_TYPEMASK = 7
+    pub ACM_DRIVERADDF_LOCAL = 0
+    pub ACM_DRIVERADDF_GLOBAL = 8
+    pub ACMDM_USER = 16384
+    pub ACMDM_RESERVED_LOW = 24576
+    pub ACMDM_RESERVED_HIGH = 28671
+    pub ACMDM_BASE = 24576
+    pub ACMDM_DRIVER_ABOUT = 24587
+    pub ACM_DRIVERPRIORITYF_ENABLE = 1
+    pub ACM_DRIVERPRIORITYF_DISABLE = 2
+    pub ACM_DRIVERPRIORITYF_ABLEMASK = 3
+    pub ACM_DRIVERPRIORITYF_BEGIN = 65536
+    pub ACM_DRIVERPRIORITYF_END = 131072
+    pub ACM_DRIVERPRIORITYF_DEFERMASK = 196608
+    pub ACMDRIVERDETAILS_SHORTNAME_CHARS = 32
+    pub ACMDRIVERDETAILS_LONGNAME_CHARS = 128
+    pub ACMDRIVERDETAILS_COPYRIGHT_CHARS = 80
+    pub ACMDRIVERDETAILS_LICENSING_CHARS = 128
+    pub ACMDRIVERDETAILS_FEATURES_CHARS = 512
+    pub ACMDRIVERDETAILS_FCCTYPE_AUDIOCODEC = 1667528033
+    pub ACMDRIVERDETAILS_FCCCOMP_UNDEFINED = 0
+    pub ACMDRIVERDETAILS_SUPPORTF_CODEC = 1
+    pub ACMDRIVERDETAILS_SUPPORTF_CONVERTER = 2
+    pub ACMDRIVERDETAILS_SUPPORTF_FILTER = 4
+    pub ACMDRIVERDETAILS_SUPPORTF_HARDWARE = 8
+    pub ACMDRIVERDETAILS_SUPPORTF_ASYNC = 16
+    pub ACMDRIVERDETAILS_SUPPORTF_LOCAL = 1073741824
+    pub ACMDRIVERDETAILS_SUPPORTF_DISABLED = 2147483648
+    pub ACMFORMATTAGDETAILS_FORMATTAG_CHARS = 48
+    pub ACM_FORMATTAGDETAILSF_INDEX = 0
+    pub ACM_FORMATTAGDETAILSF_FORMATTAG = 1
+    pub ACM_FORMATTAGDETAILSF_LARGESTSIZE = 2
+    pub ACM_FORMATTAGDETAILSF_QUERYMASK = 15
+    pub ACMFORMATDETAILS_FORMAT_CHARS = 128
+    pub ACM_FORMATDETAILSF_INDEX = 0
+    pub ACM_FORMATDETAILSF_FORMAT = 1
+    pub ACM_FORMATDETAILSF_QUERYMASK = 15
+    pub ACM_FORMATENUMF_WFORMATTAG = 65536
+    pub ACM_FORMATENUMF_NCHANNELS = 131072
+    pub ACM_FORMATENUMF_NSAMPLESPERSEC = 262144
+    pub ACM_FORMATENUMF_WBITSPERSAMPLE = 524288
+    pub ACM_FORMATENUMF_CONVERT = 1048576
+    pub ACM_FORMATENUMF_SUGGEST = 2097152
+    pub ACM_FORMATENUMF_HARDWARE = 4194304
+    pub ACM_FORMATENUMF_INPUT = 8388608
+    pub ACM_FORMATENUMF_OUTPUT = 16777216
+    pub ACM_FORMATSUGGESTF_WFORMATTAG = 65536
+    pub ACM_FORMATSUGGESTF_NCHANNELS = 131072
+    pub ACM_FORMATSUGGESTF_NSAMPLESPERSEC = 262144
+    pub ACM_FORMATSUGGESTF_WBITSPERSAMPLE = 524288
+    pub ACM_FORMATSUGGESTF_TYPEMASK = 16711680
+    pub MM_ACM_FORMATCHOOSE = 32768
+    pub FORMATCHOOSE_MESSAGE = 0
+    pub FORMATCHOOSE_FORMATTAG_VERIFY = 0
+    pub FORMATCHOOSE_FORMAT_VERIFY = 1
+    pub FORMATCHOOSE_CUSTOM_VERIFY = 2
+    pub ACMFORMATCHOOSE_STYLEF_SHOWHELP = 4
+    pub ACMFORMATCHOOSE_STYLEF_ENABLEHOOK = 8
+    pub ACMFORMATCHOOSE_STYLEF_ENABLETEMPLATE = 16
+    pub ACMFORMATCHOOSE_STYLEF_ENABLETEMPLATEHANDLE = 32
+    pub ACMFORMATCHOOSE_STYLEF_INITTOWFXSTRUCT = 64
+    pub ACMFORMATCHOOSE_STYLEF_CONTEXTHELP = 128
+    pub ACMFILTERTAGDETAILS_FILTERTAG_CHARS = 48
+    pub ACM_FILTERTAGDETAILSF_INDEX = 0
+    pub ACM_FILTERTAGDETAILSF_FILTERTAG = 1
+    pub ACM_FILTERTAGDETAILSF_LARGESTSIZE = 2
+    pub ACM_FILTERTAGDETAILSF_QUERYMASK = 15
+    pub ACMFILTERDETAILS_FILTER_CHARS = 128
+    pub ACM_FILTERDETAILSF_INDEX = 0
+    pub ACM_FILTERDETAILSF_FILTER = 1
+    pub ACM_FILTERDETAILSF_QUERYMASK = 15
+    pub ACM_FILTERENUMF_DWFILTERTAG = 65536
+    pub MM_ACM_FILTERCHOOSE = 32768
+    pub FILTERCHOOSE_MESSAGE = 0
+    pub FILTERCHOOSE_FILTERTAG_VERIFY = 0
+    pub FILTERCHOOSE_FILTER_VERIFY = 1
+    pub FILTERCHOOSE_CUSTOM_VERIFY = 2
+    pub ACMFILTERCHOOSE_STYLEF_SHOWHELP = 4
+    pub ACMFILTERCHOOSE_STYLEF_ENABLEHOOK = 8
+    pub ACMFILTERCHOOSE_STYLEF_ENABLETEMPLATE = 16
+    pub ACMFILTERCHOOSE_STYLEF_ENABLETEMPLATEHANDLE = 32
+    pub ACMFILTERCHOOSE_STYLEF_INITTOFILTERSTRUCT = 64
+    pub ACMFILTERCHOOSE_STYLEF_CONTEXTHELP = 128
+    pub ACMSTREAMHEADER_STATUSF_DONE = 65536
+    pub ACMSTREAMHEADER_STATUSF_PREPARED = 131072
+    pub ACMSTREAMHEADER_STATUSF_INQUEUE = 1048576
+    pub ACM_STREAMOPENF_QUERY = 1
+    pub ACM_STREAMOPENF_ASYNC = 2
+    pub ACM_STREAMOPENF_NONREALTIME = 4
+    pub ACM_STREAMSIZEF_SOURCE = 0
+    pub ACM_STREAMSIZEF_DESTINATION = 1
+    pub ACM_STREAMSIZEF_QUERYMASK = 15
+    pub ACM_STREAMCONVERTF_BLOCKALIGN = 4
+    pub ACM_STREAMCONVERTF_START = 16
+    pub ACM_STREAMCONVERTF_END = 32
+}
+// left out, a pointer whose direction the header does not say: acmDriverAddA, acmDriverDetailsA, acmDriverID, acmDriverOpen, acmFilterChooseA, acmFilterDetailsA, acmFilterEnumA, acmFilterTagDetailsA, acmFilterTagEnumA, acmFormatChooseA, acmFormatDetailsA, acmFormatEnumA, acmFormatSuggest, acmFormatTagDetailsA, acmFormatTagEnumA, acmMetrics, acmStreamConvert, acmStreamOpen, acmStreamPrepareHeader, acmStreamSize, acmStreamUnprepareHeader
+// left out, it is given a function, and SAL does not say until when the host calls it: acmDriverEnum
+// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): acmDriverAddW, acmDriverDetailsW, acmFilterChooseW, acmFilterDetailsW, acmFilterEnumW, acmFilterTagDetailsW, acmFilterTagEnumW, acmFormatChooseW, acmFormatDetailsW, acmFormatEnumW, acmFormatTagDetailsW, acmFormatTagEnumW

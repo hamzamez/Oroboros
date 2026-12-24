@@ -21,3 +21,64 @@ module windows/windef {
     pub set POINT = record { x ∈ winnt.LONG, y ∈ winnt.LONG }
     repr POINT c(x, y)
 }
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/windef {
+    use windows/winnt
+    pub set DPI_AWARENESS = -2^31..2^31-1
+    pub set DPI_AWARENESS_CONTEXT = host "DPI_AWARENESS_CONTEXT__*"
+    pub set DPI_HOSTING_BEHAVIOR = -2^31..2^31-1
+    pub set HACCEL = host "HACCEL__*"
+    pub set HCOLORSPACE = host "HCOLORSPACE__*"
+    pub set HDESK = host "HDESK__*"
+    pub set HENHMETAFILE = host "HENHMETAFILE__*"
+    pub set HGDIOBJ = host "HGDIOBJ__*"
+    pub set HGLRC = host "HGLRC__*"
+    pub set HHOOK = host "HHOOK__*"
+    pub set HMONITOR = host "HMONITOR__*"
+    pub set HPALETTE = host "HPALETTE__*"
+    pub set HPEN = host "HPEN__*"
+    pub set HWINEVENTHOOK = host "HWINEVENTHOOK__*"
+    pub set POINTL = record { x ∈ winnt.LONG, y ∈ winnt.LONG }
+    repr POINTL c(x, y)
+    pub set POINTS = record { x ∈ winnt.SHORT, y ∈ winnt.SHORT }
+    repr POINTS c(x, y)
+    pub set RECTL = record { left ∈ winnt.LONG, top ∈ winnt.LONG, right ∈ winnt.LONG, bottom ∈ winnt.LONG }
+    repr RECTL c(left, top, right, bottom)
+    pub set SIZE = record { cx ∈ winnt.LONG, cy ∈ winnt.LONG }
+    repr SIZE c(cx, cy)
+    pub HFILE_ERROR = -1
+    pub APP_LOCAL_DEVICE_ID_SIZE = 32
+    pub DM_UPDATE = 1
+    pub DM_COPY = 2
+    pub DM_PROMPT = 4
+    pub DM_MODIFY = 8
+    pub DM_IN_BUFFER = 8
+    pub DM_IN_PROMPT = 4
+    pub DM_OUT_BUFFER = 2
+    pub DM_OUT_DEFAULT = 1
+    pub DC_FIELDS = 1
+    pub DC_PAPERS = 2
+    pub DC_PAPERSIZE = 3
+    pub DC_MINEXTENT = 4
+    pub DC_MAXEXTENT = 5
+    pub DC_BINS = 6
+    pub DC_DUPLEX = 7
+    pub DC_SIZE = 8
+    pub DC_EXTRA = 9
+    pub DC_VERSION = 10
+    pub DC_DRIVER = 11
+    pub DC_BINNAMES = 12
+    pub DC_ENUMRESOLUTIONS = 13
+    pub DC_FILEDEPENDENCIES = 14
+    pub DC_TRUETYPE = 15
+    pub DC_PAPERNAMES = 16
+    pub DC_ORIENTATION = 17
+    pub DC_COPIES = 18
+    pub DPI_AWARENESS_INVALID = -1
+    pub DPI_AWARENESS_UNAWARE = 0
+    pub DPI_AWARENESS_SYSTEM_AWARE = 1
+    pub DPI_AWARENESS_PER_MONITOR_AWARE = 2
+    pub DPI_HOSTING_BEHAVIOR_INVALID = -1
+    pub DPI_HOSTING_BEHAVIOR_DEFAULT = 0
+    pub DPI_HOSTING_BEHAVIOR_MIXED = 1
+}

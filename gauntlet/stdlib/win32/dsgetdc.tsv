@@ -1,0 +1,91 @@
+fn	DsGetDcNameA	dll=netapi32 x86=24	_Success_(return == 0L) __declspec(dllimport) DWORD __stdcall DsGetDcNameA(_In_opt_ LPCSTR ComputerName, _In_opt_ LPCSTR DomainName, _In_opt_ GUID *DomainGuid, _In_opt_ LPCSTR SiteName, _In_ ULONG Flags, PDOMAIN_CONTROLLER_INFOA *DomainControllerInfo)
+fn	DsGetDcNameW	dll=netapi32 x86=24	_Success_(return == 0L) __declspec(dllimport) DWORD __stdcall DsGetDcNameW(_In_opt_ LPCWSTR ComputerName, _In_opt_ LPCWSTR DomainName, _In_opt_ GUID *DomainGuid, _In_opt_ LPCWSTR SiteName, _In_ ULONG Flags, PDOMAIN_CONTROLLER_INFOW *DomainControllerInfo)
+fn	DsGetSiteNameA	dll=netapi32 x86=8	_Success_(return == 0L) __declspec(dllimport) DWORD __stdcall DsGetSiteNameA(_In_opt_ LPCSTR ComputerName, LPSTR *SiteName)
+fn	DsGetSiteNameW	dll=netapi32 x86=8	_Success_(return == 0L) __declspec(dllimport) DWORD __stdcall DsGetSiteNameW(_In_opt_ LPCWSTR ComputerName, LPWSTR *SiteName)
+fn	DsValidateSubnetNameW	dll=netapi32 x86=4	__declspec(dllimport) DWORD __stdcall DsValidateSubnetNameW(_In_ LPCWSTR SubnetName)
+fn	DsValidateSubnetNameA	dll=netapi32 x86=4	__declspec(dllimport) DWORD __stdcall DsValidateSubnetNameA(_In_ LPCSTR SubnetName)
+fn	DsAddressToSiteNamesW	dll=netapi32 x86=16	_Success_(return == 0L) __declspec(dllimport) DWORD __stdcall DsAddressToSiteNamesW(_In_opt_ LPCWSTR ComputerName, _In_ DWORD EntryCount, _In_reads_(EntryCount) PSOCKET_ADDRESS SocketAddresses, LPWSTR **SiteNames)
+fn	DsAddressToSiteNamesA	dll=netapi32 x86=16	_Success_(return == 0L) __declspec(dllimport) DWORD __stdcall DsAddressToSiteNamesA(_In_opt_ LPCSTR ComputerName, _In_ DWORD EntryCount, _In_reads_(EntryCount) PSOCKET_ADDRESS SocketAddresses, LPSTR **SiteNames)
+fn	DsAddressToSiteNamesExW	dll=netapi32 x86=20	_Success_(return == 0L) __declspec(dllimport) DWORD __stdcall DsAddressToSiteNamesExW(_In_opt_ LPCWSTR ComputerName, _In_ DWORD EntryCount, _In_reads_(EntryCount) PSOCKET_ADDRESS SocketAddresses, LPWSTR **SiteNames, LPWSTR **SubnetNames)
+fn	DsAddressToSiteNamesExA	dll=netapi32 x86=20	_Success_(return == 0L) __declspec(dllimport) DWORD __stdcall DsAddressToSiteNamesExA(_In_opt_ LPCSTR ComputerName, _In_ DWORD EntryCount, _In_reads_(EntryCount) PSOCKET_ADDRESS SocketAddresses, LPSTR **SiteNames, LPSTR **SubnetNames)
+fn	DsEnumerateDomainTrustsW	dll=netapi32 x86=16	_Success_(return == 0L) __declspec(dllimport) DWORD __stdcall DsEnumerateDomainTrustsW(_In_opt_ LPWSTR ServerName, _In_ ULONG Flags, PDS_DOMAIN_TRUSTSW *Domains, _Out_ PULONG DomainCount)
+fn	DsEnumerateDomainTrustsA	dll=netapi32 x86=16	_Success_(return == 0L) __declspec(dllimport) DWORD __stdcall DsEnumerateDomainTrustsA(_In_opt_ LPSTR ServerName, _In_ ULONG Flags, PDS_DOMAIN_TRUSTSA *Domains, _Out_ PULONG DomainCount)
+fn	DsGetForestTrustInformationW	dll=netapi32 x86=16	_Success_(return == 0L) __declspec(dllimport) DWORD __stdcall DsGetForestTrustInformationW(_In_opt_ LPCWSTR ServerName, _In_opt_ LPCWSTR TrustedDomainName, _In_ DWORD Flags, PLSA_FOREST_TRUST_INFORMATION *ForestTrustInfo)
+fn	DsMergeForestTrustInformationW	dll=netapi32 x86=16	_Success_(return == 0L) __declspec(dllimport) DWORD __stdcall DsMergeForestTrustInformationW(_In_ LPCWSTR DomainName, _In_ PLSA_FOREST_TRUST_INFORMATION NewForestTrustInfo, _In_opt_ PLSA_FOREST_TRUST_INFORMATION OldForestTrustInfo, PLSA_FOREST_TRUST_INFORMATION *MergedForestTrustInfo)
+fn	DsGetDcSiteCoverageW	dll=netapi32 x86=12	_Success_(return == 0L) __declspec(dllimport) DWORD __stdcall DsGetDcSiteCoverageW(_In_opt_ LPCWSTR ServerName, _Out_ PULONG EntryCount, LPWSTR **SiteNames)
+fn	DsGetDcSiteCoverageA	dll=netapi32 x86=12	_Success_(return == 0L) __declspec(dllimport) DWORD __stdcall DsGetDcSiteCoverageA(_In_opt_ LPCSTR ServerName, _Out_ PULONG EntryCount, LPSTR **SiteNames)
+fn	DsDeregisterDnsHostRecordsW	dll=netapi32 x86=20	__declspec(dllimport) DWORD __stdcall DsDeregisterDnsHostRecordsW(_In_opt_ LPWSTR ServerName, _In_opt_ LPWSTR DnsDomainName, _In_opt_ GUID *DomainGuid, _In_opt_ GUID *DsaGuid, _In_ LPWSTR DnsHostName)
+fn	DsDeregisterDnsHostRecordsA	dll=netapi32 x86=20	__declspec(dllimport) DWORD __stdcall DsDeregisterDnsHostRecordsA(_In_opt_ LPSTR ServerName, _In_opt_ LPSTR DnsDomainName, _In_opt_ GUID *DomainGuid, _In_opt_ GUID *DsaGuid, _In_ LPSTR DnsHostName)
+fn	DsGetDcOpenW	dll=netapi32 x86=28	__declspec(dllimport) DWORD __stdcall DsGetDcOpenW(_In_ LPCWSTR DnsName, _In_ ULONG OptionFlags, _In_opt_ LPCWSTR SiteName, _In_opt_ GUID *DomainGuid, _In_opt_ LPCWSTR DnsForestName, _In_ ULONG DcFlags, _Out_ PHANDLE RetGetDcContext)
+fn	DsGetDcOpenA	dll=netapi32 x86=28	__declspec(dllimport) DWORD __stdcall DsGetDcOpenA(_In_ LPCSTR DnsName, _In_ ULONG OptionFlags, _In_opt_ LPCSTR SiteName, _In_opt_ GUID *DomainGuid, _In_opt_ LPCSTR DnsForestName, _In_ ULONG DcFlags, _Out_ PHANDLE RetGetDcContext)
+fn	DsGetDcNextW	dll=netapi32 x86=16	_Success_(return == 0L) __declspec(dllimport) DWORD __stdcall DsGetDcNextW(_In_ HANDLE GetDcContextHandle, _Out_opt_ PULONG SockAddressCount, LPSOCKET_ADDRESS *SockAddresses, LPWSTR *DnsHostName)
+fn	DsGetDcNextA	dll=netapi32 x86=16	_Success_(return == 0L) __declspec(dllimport) DWORD __stdcall DsGetDcNextA(_In_ HANDLE GetDcContextHandle, _Out_opt_ PULONG SockAddressCount, LPSOCKET_ADDRESS *SockAddresses, LPSTR *DnsHostName)
+fn	DsGetDcCloseW	dll=netapi32 x86=4	__declspec(dllimport) void __stdcall DsGetDcCloseW(_In_ HANDLE GetDcContextHandle)
+type	DOMAIN_CONTROLLER_INFOA,PDOMAIN_CONTROLLER_INFOA		typedef struct _DOMAIN_CONTROLLER_INFOA { LPSTR DomainControllerName; LPSTR DomainControllerAddress; ULONG DomainControllerAddressType; GUID DomainGuid; LPSTR DomainName; LPSTR DnsForestName; ULONG Flags; LPSTR DcSiteName; LPSTR ClientSiteName; } DOMAIN_CONTROLLER_INFOA, *PDOMAIN_CONTROLLER_INFOA
+type	DOMAIN_CONTROLLER_INFOW,PDOMAIN_CONTROLLER_INFOW		typedef struct _DOMAIN_CONTROLLER_INFOW { LPWSTR DomainControllerName; LPWSTR DomainControllerAddress; ULONG DomainControllerAddressType; GUID DomainGuid; LPWSTR DomainName; LPWSTR DnsForestName; ULONG Flags; LPWSTR DcSiteName; LPWSTR ClientSiteName; } DOMAIN_CONTROLLER_INFOW, *PDOMAIN_CONTROLLER_INFOW
+type	DS_DOMAIN_TRUSTSW,PDS_DOMAIN_TRUSTSW		typedef struct _DS_DOMAIN_TRUSTSW { LPWSTR NetbiosDomainName; LPWSTR DnsDomainName; ULONG Flags; ULONG ParentIndex; ULONG TrustType; ULONG TrustAttributes; PSID DomainSid; GUID DomainGuid; } DS_DOMAIN_TRUSTSW, *PDS_DOMAIN_TRUSTSW
+type	DS_DOMAIN_TRUSTSA,PDS_DOMAIN_TRUSTSA		typedef struct _DS_DOMAIN_TRUSTSA { LPSTR NetbiosDomainName; LPSTR DnsDomainName; ULONG Flags; ULONG ParentIndex; ULONG TrustType; ULONG TrustAttributes; PSID DomainSid; GUID DomainGuid; } DS_DOMAIN_TRUSTSA, *PDS_DOMAIN_TRUSTSA
+const	DS_FORCE_REDISCOVERY	1
+const	DS_DIRECTORY_SERVICE_REQUIRED	16
+const	DS_DIRECTORY_SERVICE_PREFERRED	32
+const	DS_GC_SERVER_REQUIRED	64
+const	DS_PDC_REQUIRED	128
+const	DS_BACKGROUND_ONLY	256
+const	DS_IP_REQUIRED	512
+const	DS_KDC_REQUIRED	1024
+const	DS_TIMESERV_REQUIRED	2048
+const	DS_WRITABLE_REQUIRED	4096
+const	DS_GOOD_TIMESERV_PREFERRED	8192
+const	DS_AVOID_SELF	16384
+const	DS_ONLY_LDAP_NEEDED	32768
+const	DS_IS_FLAT_NAME	65536
+const	DS_IS_DNS_NAME	131072
+const	DS_TRY_NEXTCLOSEST_SITE	262144
+const	DS_DIRECTORY_SERVICE_6_REQUIRED	524288
+const	DS_WEB_SERVICE_REQUIRED	1048576
+const	DS_DIRECTORY_SERVICE_8_REQUIRED	2097152
+const	DS_DIRECTORY_SERVICE_9_REQUIRED	4194304
+const	DS_DIRECTORY_SERVICE_10_REQUIRED	8388608
+const	DS_KEY_LIST_SUPPORT_REQUIRED	16777216
+const	DS_DIRECTORY_SERVICE_13_REQUIRED	33554432
+const	DS_RETURN_DNS_NAME	1073741824
+const	DS_RETURN_FLAT_NAME	2147483648
+const	DSGETDC_VALID_FLAGS	3288334321
+const	DS_DIRECTORY_SERVICE_ALL_VERSIONS	48758800
+const	DS_INET_ADDRESS	1
+const	DS_NETBIOS_ADDRESS	2
+const	DS_PDC_FLAG	1
+const	DS_GC_FLAG	4
+const	DS_LDAP_FLAG	8
+const	DS_DS_FLAG	16
+const	DS_KDC_FLAG	32
+const	DS_TIMESERV_FLAG	64
+const	DS_CLOSEST_FLAG	128
+const	DS_WRITABLE_FLAG	256
+const	DS_GOOD_TIMESERV_FLAG	512
+const	DS_NDNC_FLAG	1024
+const	DS_SELECT_SECRET_DOMAIN_6_FLAG	2048
+const	DS_FULL_SECRET_DOMAIN_6_FLAG	4096
+const	DS_WS_FLAG	8192
+const	DS_DS_8_FLAG	16384
+const	DS_DS_9_FLAG	32768
+const	DS_DS_10_FLAG	65536
+const	DS_KEY_LIST_FLAG	131072
+const	DS_DS_13_FLAG	262144
+const	DS_PING_FLAGS	1048575
+const	DS_DNS_CONTROLLER_FLAG	536870912
+const	DS_DNS_DOMAIN_FLAG	1073741824
+const	DS_DNS_FOREST_FLAG	2147483648
+const	DS_DOMAIN_IN_FOREST	1
+const	DS_DOMAIN_DIRECT_OUTBOUND	2
+const	DS_DOMAIN_TREE_ROOT	4
+const	DS_DOMAIN_PRIMARY	8
+const	DS_DOMAIN_NATIVE_MODE	16
+const	DS_DOMAIN_DIRECT_INBOUND	32
+const	DS_DOMAIN_VALID_FLAGS	63
+const	DS_GFTI_UPDATE_TDO	1
+const	DS_GFTI_VALID_FLAGS	1
+const	DS_ONLY_DO_SITE_NAME	1
+const	DS_NOTIFY_AFTER_SITE_RECORDS	2
+const	DS_OPEN_VALID_OPTION_FLAGS	3
+const	DS_OPEN_VALID_FLAGS	38081

@@ -1,0 +1,12 @@
+type	VM_SAVED_STATE_DUMP_HANDLE		typedef void *VM_SAVED_STATE_DUMP_HANDLE
+type	GUEST_VIRTUAL_ADDRESS		typedef UINT64 GUEST_VIRTUAL_ADDRESS
+type	GUEST_PHYSICAL_ADDRESS		typedef UINT64 GUEST_PHYSICAL_ADDRESS
+type	PAGING_MODE		typedef enum PAGING_MODE { Paging_Invalid = 0, Paging_NonPaged, Paging_32Bit, Paging_Pae, Paging_Long, Paging_Armv8, } PAGING_MODE
+type	GPA_MEMORY_CHUNK		typedef struct GPA_MEMORY_CHUNK { UINT64 GuestPhysicalStartPageIndex; UINT64 PageCount; } GPA_MEMORY_CHUNK
+type	VIRTUAL_PROCESSOR_ARCH		typedef enum VIRTUAL_PROCESSOR_ARCH { Arch_Unknown = 0, Arch_x86, Arch_x64, Arch_Armv8, } VIRTUAL_PROCESSOR_ARCH
+type	GUEST_OS_INFO		typedef union GUEST_OS_INFO { UINT64 AsUINT64; struct { UINT64 BuildNumber : 16; UINT64 ServiceVersion : 8; UINT64 MinorVersion : 8; UINT64 MajorVersion : 8; UINT64 OsId : 8; UINT64 VendorId : 16; } ClosedSource; struct { UINT64 VendorSpecific1 : 16; UINT64 Version : 32; UINT64 VendorSpecific2 : 8; UINT64 OsId : 7; UINT64 IsOpenSource : 1; } OpenSource; } GUEST_OS_INFO
+type	VIRTUAL_PROCESSOR_REGISTER		typedef union VIRTUAL_PROCESSOR_REGISTER { UINT64 Reg64; UINT32 Reg32; UINT16 Reg16; UINT8 Reg8; struct { UINT64 Low64; UINT64 High64; } Reg128; union { struct { UINT64 Base; UINT32 Limit; UINT16 Selector; union { UINT16 Attributes; struct { UINT16 SegmentType : 4; UINT16 NonSystemSegment : 1; UINT16 DescriptorPrivilegeLevel : 2; UINT16 Present : 1; UINT16 Reserved : 4; UINT16 Available : 1; UINT16 Long : 1; UINT16 Default : 1; UINT16 Granularity : 1; }; }; } Segment; struct { UINT16 Limit; UINT64 Base; } Table; struct { UINT16 FpControl; UINT16 FpStatus; UINT8 FpTag; UINT8 Reserved; UINT16 LastFpOp; union { UINT64 LastFpRip; struct { UINT32 LastFpEip; UINT16 LastFpCs; }; }; } FpControlStatus; struct { union { UINT64 LastFpRdp; struct { UINT32 LastFpDp; UINT16 LastFpDs; }; }; UINT32 XmmStatusControl; UINT32 XmmStatusControlMask; } XmmControlStatus; } X64; } VIRTUAL_PROCESSOR_REGISTER
+type	DOS_IMAGE_INFO,PDOS_IMAGE_INFO		typedef struct _DOS_IMAGE_INFO { LPCSTR PdbName; GUEST_VIRTUAL_ADDRESS ImageBaseAddress; DWORD ImageSize; UINT32 Timestamp; } DOS_IMAGE_INFO, *PDOS_IMAGE_INFO
+type	GUEST_SYMBOLS_PROVIDER_DEBUG_INFO_CALLBACK		typedef void(__stdcall *GUEST_SYMBOLS_PROVIDER_DEBUG_INFO_CALLBACK)(_In_ LPCSTR InfoMessage)
+type	FOUND_IMAGE_CALLBACK		typedef BOOL(__stdcall *FOUND_IMAGE_CALLBACK)(_In_ PVOID Context, _In_ PDOS_IMAGE_INFO ImageInfo)
+type	MODULE_INFO,PMODULE_INFO		typedef struct _MODULE_INFO { LPCSTR ProcessImageName; DOS_IMAGE_INFO Image; } MODULE_INFO, *PMODULE_INFO

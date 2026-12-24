@@ -1,0 +1,13 @@
+fn	GdiGetSpoolFileHandle	dll=gdi32 x86=12	HANDLE __stdcall GdiGetSpoolFileHandle(LPWSTR pwszPrinterName, LPDEVMODEW pDevmode, LPWSTR pwszDocName)
+fn	GdiDeleteSpoolFileHandle	dll=gdi32 x86=4	BOOL __stdcall GdiDeleteSpoolFileHandle(HANDLE SpoolFileHandle)
+fn	GdiGetPageCount	dll=gdi32 x86=4	DWORD __stdcall GdiGetPageCount(HANDLE SpoolFileHandle)
+fn	GdiGetDC	dll=gdi32 x86=4	HDC __stdcall GdiGetDC(HANDLE SpoolFileHandle)
+fn	GdiGetPageHandle	dll=gdi32 x86=12	HANDLE __stdcall GdiGetPageHandle(HANDLE SpoolFileHandle, DWORD Page, LPDWORD pdwPageType)
+fn	GdiStartDocEMF	dll=gdi32 x86=8	BOOL __stdcall GdiStartDocEMF(HANDLE SpoolFileHandle, DOCINFOW *pDocInfo)
+fn	GdiStartPageEMF	dll=gdi32 x86=4	BOOL __stdcall GdiStartPageEMF(HANDLE SpoolFileHandle)
+fn	GdiPlayPageEMF	dll=gdi32 x86=20	BOOL __stdcall GdiPlayPageEMF(HANDLE SpoolFileHandle, HANDLE hemf, RECT *prectDocument, RECT *prectBorder, RECT *prectClip)
+fn	GdiEndPageEMF	dll=gdi32 x86=8	BOOL __stdcall GdiEndPageEMF(HANDLE SpoolFileHandle, DWORD dwOptimization)
+fn	GdiEndDocEMF	dll=gdi32 x86=4	BOOL __stdcall GdiEndDocEMF(HANDLE SpoolFileHandle)
+fn	GdiGetDevmodeForPage	dll=gdi32 x86=16	BOOL __stdcall GdiGetDevmodeForPage(HANDLE SpoolFileHandle, DWORD dwPageNumber, PDEVMODEW *pCurrDM, PDEVMODEW *pLastDM)
+fn	GdiResetDCEMF	dll=gdi32 x86=8	BOOL __stdcall GdiResetDCEMF(HANDLE SpoolFileHandle, PDEVMODEW pCurrDM)
+const	EMF_PP_COLOR_OPTIMIZATION	1

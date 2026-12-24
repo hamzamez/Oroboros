@@ -1,0 +1,34 @@
+fn	InstallApplication	dll=advapi32 x86=4	DWORD __stdcall InstallApplication(_In_ PINSTALLDATA pInstallInfo)
+fn	UninstallApplication	dll=advapi32 x86=8	DWORD __stdcall UninstallApplication(_In_ LPWSTR ProductCode, _In_ DWORD dwStatus)
+fn	CommandLineFromMsiDescriptor	dll=advapi32 x86=12	DWORD __stdcall CommandLineFromMsiDescriptor(_In_ LPWSTR Descriptor, _Out_writes_(*CommandLineLength) LPWSTR CommandLine, DWORD *CommandLineLength)
+fn	GetManagedApplications	dll=advapi32 x86=20	DWORD __stdcall GetManagedApplications(_In_ GUID *pCategory, _In_ DWORD dwQueryFlags, _In_ DWORD dwInfoLevel, _Out_ LPDWORD pdwApps, _Out_ PMANAGEDAPPLICATION *prgManagedApps)
+fn	GetLocalManagedApplications	dll=advapi32 x86=12	DWORD __stdcall GetLocalManagedApplications(_In_ BOOL bUserApps, _Out_ LPDWORD pdwApps, _Out_ PLOCALMANAGEDAPPLICATION *prgLocalApps)
+fn	GetLocalManagedApplicationData	dll=advapi32 x86=12	void __stdcall GetLocalManagedApplicationData(_In_ LPWSTR ProductCode, LPWSTR *DisplayName, LPWSTR *SupportUrl)
+fn	GetManagedApplicationCategories	dll=advapi32 x86=8	DWORD __stdcall GetManagedApplicationCategories(_Reserved_ DWORD dwReserved, _Out_ APPCATEGORYINFOLIST *pAppCategory)
+type	INSTALLSPECTYPE		typedef enum _INSTALLSPECTYPE { APPNAME = 1, FILEEXT, PROGID, COMCLASS } INSTALLSPECTYPE
+type	INSTALLSPEC		typedef union _INSTALLSPEC { struct { WCHAR *Name; GUID GPOId; } AppName; WCHAR *FileExt; WCHAR *ProgId; struct { GUID Clsid; DWORD ClsCtx; } COMClass; } INSTALLSPEC
+type	INSTALLDATA,PINSTALLDATA		typedef struct _INSTALLDATA { INSTALLSPECTYPE Type; INSTALLSPEC Spec; } INSTALLDATA, *PINSTALLDATA
+type	LOCALMANAGEDAPPLICATION,PLOCALMANAGEDAPPLICATION		typedef struct _LOCALMANAGEDAPPLICATION { LPWSTR pszDeploymentName; LPWSTR pszPolicyName; LPWSTR pszProductId; DWORD dwState; } LOCALMANAGEDAPPLICATION, *PLOCALMANAGEDAPPLICATION
+type	MANAGEDAPPLICATION,PMANAGEDAPPLICATION		typedef struct _MANAGEDAPPLICATION { LPWSTR pszPackageName; LPWSTR pszPublisher; DWORD dwVersionHi; DWORD dwVersionLo; DWORD dwRevision; GUID GpoId; LPWSTR pszPolicyName; GUID ProductId; LANGID Language; LPWSTR pszOwner; LPWSTR pszCompany; LPWSTR pszComments; LPWSTR pszContact; LPWSTR pszSupportUrl; DWORD dwPathType; BOOL bInstalled; } MANAGEDAPPLICATION, *PMANAGEDAPPLICATION
+type	APPCATEGORYINFO		typedef struct _APPCATEGORYINFO { LCID Locale; LPWSTR pszDescription; GUID AppCategoryId; } APPCATEGORYINFO
+type	APPCATEGORYINFOLIST		typedef struct _APPCATEGORYINFOLIST { DWORD cCategory; APPCATEGORYINFO *pCategoryInfo; } APPCATEGORYINFOLIST
+const	LOCALSTATE_ASSIGNED	1
+const	LOCALSTATE_PUBLISHED	2
+const	LOCALSTATE_UNINSTALL_UNMANAGED	4
+const	LOCALSTATE_POLICYREMOVE_ORPHAN	8
+const	LOCALSTATE_POLICYREMOVE_UNINSTALL	16
+const	LOCALSTATE_ORPHANED	32
+const	LOCALSTATE_UNINSTALLED	64
+const	MANAGED_APPS_USERAPPLICATIONS	1
+const	MANAGED_APPS_FROMCATEGORY	2
+const	MANAGED_APPS_INFOLEVEL_DEFAULT	65536
+const	MANAGED_APPTYPE_WINDOWSINSTALLER	1
+const	MANAGED_APPTYPE_SETUPEXE	2
+const	MANAGED_APPTYPE_UNSUPPORTED	3
+const	APPNAME	1
+const	FILEEXT	2
+const	PROGID	3
+const	COMCLASS	4
+const	ABSENT	0
+const	ASSIGNED	1
+const	PUBLISHED	2

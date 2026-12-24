@@ -1,0 +1,16 @@
+fn	SfcGetNextProtectedFile	dll=sfc x86=8	BOOL __stdcall SfcGetNextProtectedFile(HANDLE RpcHandle, PPROTECTED_FILE_DATA ProtFileData)
+fn	SfcIsFileProtected	dll=sfc x86=8	BOOL __stdcall SfcIsFileProtected(HANDLE RpcHandle, LPCWSTR ProtFileName)
+fn	SfcIsKeyProtected	dll=sfc x86=12	BOOL __stdcall SfcIsKeyProtected(HKEY KeyHandle, LPCWSTR SubKeyName, REGSAM KeySam)
+fn	SfpVerifyFile	dll=sfc x86=12	BOOL __stdcall SfpVerifyFile(_In_ LPCSTR pszFileName, _In_reads_(dwErrSize) LPSTR pszError, _In_ DWORD dwErrSize)
+type	PROTECTED_FILE_DATA,PPROTECTED_FILE_DATA		typedef struct _PROTECTED_FILE_DATA { WCHAR FileName[260]; DWORD FileNumber; } PROTECTED_FILE_DATA, *PPROTECTED_FILE_DATA
+const	SFC_DISABLE_NORMAL	0
+const	SFC_DISABLE_ASK	1
+const	SFC_DISABLE_ONCE	2
+const	SFC_DISABLE_SETUP	3
+const	SFC_DISABLE_NOPOPUPS	4
+const	SFC_SCAN_NORMAL	0
+const	SFC_SCAN_ALWAYS	1
+const	SFC_SCAN_ONCE	2
+const	SFC_SCAN_IMMEDIATE	3
+const	SFC_QUOTA_DEFAULT	50
+const	SFC_QUOTA_ALL_FILES	4294967295

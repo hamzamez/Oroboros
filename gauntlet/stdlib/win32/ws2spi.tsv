@@ -1,0 +1,54 @@
+fn	WSCEnumProtocols	dll=ws2_32 x86=16	int __stdcall WSCEnumProtocols(_In_opt_ LPINT lpiProtocols, _Out_writes_bytes_to_opt_(*lpdwBufferLength, *lpdwBufferLength) LPWSAPROTOCOL_INFOW lpProtocolBuffer, _Inout_ LPDWORD lpdwBufferLength, _Out_ LPINT lpErrno)
+fn	WSCEnumProtocols32	dll=ws2_32 x86=none	int __stdcall WSCEnumProtocols32(_In_opt_ LPINT lpiProtocols, _Out_writes_bytes_(*lpdwBufferLength) LPWSAPROTOCOL_INFOW lpProtocolBuffer, _Inout_ LPDWORD lpdwBufferLength, _Out_ LPINT lpErrno)
+fn	WSCDeinstallProvider	dll=ws2_32 x86=8	int __stdcall WSCDeinstallProvider(_In_ LPGUID lpProviderId, _Out_ LPINT lpErrno)
+fn	WSCDeinstallProvider32	dll=ws2_32 x86=none	int __stdcall WSCDeinstallProvider32(_In_ LPGUID lpProviderId, _Out_ LPINT lpErrno)
+fn	WSCInstallProvider	dll=ws2_32 x86=20	int __stdcall WSCInstallProvider(_In_ LPGUID lpProviderId, _In_z_ const WCHAR *lpszProviderDllPath, _In_reads_(dwNumberOfEntries) const LPWSAPROTOCOL_INFOW lpProtocolInfoList, _In_ DWORD dwNumberOfEntries, _Out_ LPINT lpErrno)
+fn	WSCInstallProvider64_32	dll=ws2_32 x86=none	int __stdcall WSCInstallProvider64_32(_In_ LPGUID lpProviderId, _In_z_ const WCHAR *lpszProviderDllPath, _In_reads_(dwNumberOfEntries) const LPWSAPROTOCOL_INFOW lpProtocolInfoList, _In_ DWORD dwNumberOfEntries, _Out_ LPINT lpErrno)
+fn	WSCGetProviderPath	dll=ws2_32 x86=16	int __stdcall WSCGetProviderPath(_In_ LPGUID lpProviderId, _Out_writes_to_(*lpProviderDllPathLen, *lpProviderDllPathLen) WCHAR *lpszProviderDllPath, _Inout_ LPINT lpProviderDllPathLen, _Out_ LPINT lpErrno)
+fn	WSCGetProviderPath32	dll=ws2_32 x86=none	_Success_(return == 0) int __stdcall WSCGetProviderPath32(_In_ LPGUID lpProviderId, _Out_writes_to_(*lpProviderDllPathLen, *lpProviderDllPathLen) WCHAR *lpszProviderDllPath, _Inout_ LPINT lpProviderDllPathLen, _Out_ LPINT lpErrno)
+fn	WSCUpdateProvider	dll=ws2_32 x86=20	int __stdcall WSCUpdateProvider(_In_ LPGUID lpProviderId, _In_z_ const WCHAR *lpszProviderDllPath, _In_reads_(dwNumberOfEntries) const LPWSAPROTOCOL_INFOW lpProtocolInfoList, _In_ DWORD dwNumberOfEntries, _Out_ LPINT lpErrno)
+fn	WSCUpdateProvider32	dll=ws2_32 x86=none	int __stdcall WSCUpdateProvider32(_In_ LPGUID lpProviderId, _In_z_ const WCHAR *lpszProviderDllPath, _In_reads_(dwNumberOfEntries) const LPWSAPROTOCOL_INFOW lpProtocolInfoList, _In_ DWORD dwNumberOfEntries, _Out_ LPINT lpErrno)
+fn	WSCSetProviderInfo	dll=ws2_32 x86=24	int __stdcall WSCSetProviderInfo(_In_ LPGUID lpProviderId, _In_ WSC_PROVIDER_INFO_TYPE InfoType, _In_reads_bytes_(InfoSize) PBYTE Info, _In_ size_t InfoSize, _In_ DWORD Flags, _Out_ LPINT lpErrno)
+fn	WSCGetProviderInfo	dll=ws2_32 x86=24	int __stdcall WSCGetProviderInfo(_In_ LPGUID lpProviderId, _In_ WSC_PROVIDER_INFO_TYPE InfoType, _Out_writes_bytes_to_(*InfoSize, *InfoSize) PBYTE Info, _Inout_ size_t *InfoSize, _In_ DWORD Flags, _Out_ LPINT lpErrno)
+fn	WSCSetProviderInfo32	dll=ws2_32 x86=none	int __stdcall WSCSetProviderInfo32(_In_ LPGUID lpProviderId, _In_ WSC_PROVIDER_INFO_TYPE InfoType, _In_reads_bytes_(InfoSize) PBYTE Info, _In_ size_t InfoSize, _In_ DWORD Flags, _Out_ LPINT lpErrno)
+fn	WSCGetProviderInfo32	dll=ws2_32 x86=none	int __stdcall WSCGetProviderInfo32(_In_ LPGUID lpProviderId, _In_ WSC_PROVIDER_INFO_TYPE InfoType, _Out_writes_bytes_to_(*InfoSize, *InfoSize) PBYTE Info, _Inout_ size_t *InfoSize, _In_ DWORD Flags, _Out_ LPINT lpErrno)
+fn	WSCSetApplicationCategory	dll=ws2_32 x86=28	int __stdcall WSCSetApplicationCategory(_In_reads_(PathLength) LPCWSTR Path, _In_ DWORD PathLength, _In_reads_opt_(ExtraLength) LPCWSTR Extra, _In_ DWORD ExtraLength, _In_ DWORD PermittedLspCategories, _Out_opt_ DWORD *pPrevPermLspCat, _Out_ LPINT lpErrno)
+fn	WSCGetApplicationCategory	dll=ws2_32 x86=24	int __stdcall WSCGetApplicationCategory(_In_reads_(PathLength) LPCWSTR Path, _In_ DWORD PathLength, _In_reads_opt_(ExtraLength) LPCWSTR Extra, _In_ DWORD ExtraLength, _Out_ DWORD *pPermittedLspCategories, _Out_ LPINT lpErrno)
+fn	WPUCompleteOverlappedRequest	dll=ws2_32 x86=20	int __stdcall WPUCompleteOverlappedRequest(_In_ SOCKET s, _Inout_ LPWSAOVERLAPPED lpOverlapped, _In_ DWORD dwError, _In_ DWORD cbTransferred, _Out_ LPINT lpErrno)
+fn	WSCEnumNameSpaceProviders32	dll=ws2_32 x86=none	INT __stdcall WSCEnumNameSpaceProviders32(_Inout_ LPDWORD lpdwBufferLength, _Out_writes_bytes_(*lpdwBufferLength) LPWSANAMESPACE_INFOW lpnspBuffer)
+fn	WSCEnumNameSpaceProvidersEx32	dll=ws2_32 x86=none	INT __stdcall WSCEnumNameSpaceProvidersEx32(_Inout_ LPDWORD lpdwBufferLength, _Out_writes_bytes_(*lpdwBufferLength) LPWSANAMESPACE_INFOEXW lpnspBuffer)
+fn	WSCInstallNameSpace	dll=ws2_32 x86=20	INT __stdcall WSCInstallNameSpace(_In_ LPWSTR lpszIdentifier, _In_ LPWSTR lpszPathName, _In_ DWORD dwNameSpace, _In_ DWORD dwVersion, _In_ LPGUID lpProviderId)
+fn	WSCInstallNameSpace32	dll=ws2_32 x86=none	INT __stdcall WSCInstallNameSpace32(_In_ LPWSTR lpszIdentifier, _In_ LPWSTR lpszPathName, _In_ DWORD dwNameSpace, _In_ DWORD dwVersion, _In_ LPGUID lpProviderId)
+fn	WSCUnInstallNameSpace	dll=ws2_32 x86=4	INT __stdcall WSCUnInstallNameSpace(_In_ LPGUID lpProviderId)
+fn	WSCInstallNameSpaceEx	dll=ws2_32 x86=24	INT __stdcall WSCInstallNameSpaceEx(_In_ LPWSTR lpszIdentifier, _In_ LPWSTR lpszPathName, _In_ DWORD dwNameSpace, _In_ DWORD dwVersion, _In_ LPGUID lpProviderId, _In_ LPBLOB lpProviderSpecific)
+fn	WSCInstallNameSpaceEx32	dll=ws2_32 x86=none	INT __stdcall WSCInstallNameSpaceEx32(_In_ LPWSTR lpszIdentifier, _In_ LPWSTR lpszPathName, _In_ DWORD dwNameSpace, _In_ DWORD dwVersion, _In_ LPGUID lpProviderId, _In_ LPBLOB lpProviderSpecific)
+fn	WSCUnInstallNameSpace32	dll=ws2_32 x86=none	INT __stdcall WSCUnInstallNameSpace32(_In_ LPGUID lpProviderId)
+fn	WSCEnableNSProvider	dll=ws2_32 x86=8	INT __stdcall WSCEnableNSProvider(_In_ LPGUID lpProviderId, _In_ BOOL fEnable)
+fn	WSCEnableNSProvider32	dll=ws2_32 x86=none	INT __stdcall WSCEnableNSProvider32(_In_ LPGUID lpProviderId, _In_ BOOL fEnable)
+fn	WSCInstallProviderAndChains64_32	dll=ws2_32 x86=none	int __stdcall WSCInstallProviderAndChains64_32(_In_ LPGUID lpProviderId, _In_ const LPWSTR lpszProviderDllPath, _In_ const LPWSTR lpszProviderDllPath32, _In_ const LPWSTR lpszLspName, _In_ DWORD dwServiceFlags, _Inout_updates_(dwNumberOfEntries) LPWSAPROTOCOL_INFOW lpProtocolInfoList, _In_ DWORD dwNumberOfEntries, _Out_opt_ LPDWORD lpdwCatalogEntryId, _Out_ LPINT lpErrno)
+fn	WSAAdvertiseProvider	dll=ws2_32 x86=8	INT __stdcall WSAAdvertiseProvider(_In_ const GUID *puuidProviderId, _In_ const LPCNSPV2_ROUTINE pNSPv2Routine)
+fn	WSAUnadvertiseProvider	dll=ws2_32 x86=4	INT __stdcall WSAUnadvertiseProvider(_In_ const GUID *puuidProviderId)
+fn	WSAProviderCompleteAsyncCall	dll=ws2_32 x86=8	INT __stdcall WSAProviderCompleteAsyncCall(_In_ HANDLE hAsyncCall, _In_ INT iRetCode)
+type	WSC_PROVIDER_INFO_TYPE		typedef enum _WSC_PROVIDER_INFO_TYPE { ProviderInfoLspCategories, ProviderInfoAudit, } WSC_PROVIDER_INFO_TYPE
+type	LPNSPV2STARTUP		typedef _Must_inspect_result_ INT(__stdcall *LPNSPV2STARTUP)(_In_ LPGUID lpProviderId, LPVOID *ppvClientSessionArg)
+type	LPNSPV2CLEANUP		typedef INT(__stdcall *LPNSPV2CLEANUP)(_In_ LPGUID lpProviderId, _In_ LPVOID pvClientSessionArg)
+type	LPNSPV2LOOKUPSERVICEBEGIN		typedef INT(__stdcall *LPNSPV2LOOKUPSERVICEBEGIN)(_In_ LPGUID lpProviderId, _In_ LPWSAQUERYSET2W lpqsRestrictions, _In_ DWORD dwControlFlags, _In_ LPVOID lpvClientSessionArg, _Out_ LPHANDLE lphLookup)
+type	LPNSPV2LOOKUPSERVICENEXTEX		typedef void(__stdcall *LPNSPV2LOOKUPSERVICENEXTEX)(_In_ HANDLE hAsyncCall, _In_ HANDLE hLookup, _In_ DWORD dwControlFlags, _In_ LPDWORD lpdwBufferLength, _Out_ LPWSAQUERYSET2W lpqsResults)
+type	LPNSPV2LOOKUPSERVICEEND		typedef INT(__stdcall *LPNSPV2LOOKUPSERVICEEND)(_In_ HANDLE hLookup)
+type	LPNSPV2SETSERVICEEX		typedef void(__stdcall *LPNSPV2SETSERVICEEX)(_In_ HANDLE hAsyncCall, _In_ LPGUID lpProviderId, _In_ LPWSAQUERYSET2W lpqsRegInfo, _In_ WSAESETSERVICEOP essOperation, _In_ DWORD dwControlFlags, _In_ LPVOID lpvClientSessionArg)
+type	LPNSPV2CLIENTSESSIONRUNDOWN		typedef void(__stdcall *LPNSPV2CLIENTSESSIONRUNDOWN)(_In_ LPGUID lpProviderId, _In_ LPVOID pvClientSessionArg)
+type	NSPV2_ROUTINE,PNSPV2_ROUTINE,LPNSPV2_ROUTINE	pack=0/4	typedef struct _NSPV2_ROUTINE { DWORD cbSize; DWORD dwMajorVersion; DWORD dwMinorVersion; LPNSPV2STARTUP NSPv2Startup; LPNSPV2CLEANUP NSPv2Cleanup; LPNSPV2LOOKUPSERVICEBEGIN NSPv2LookupServiceBegin; LPNSPV2LOOKUPSERVICENEXTEX NSPv2LookupServiceNextEx; LPNSPV2LOOKUPSERVICEEND NSPv2LookupServiceEnd; LPNSPV2SETSERVICEEX NSPv2SetServiceEx; LPNSPV2CLIENTSESSIONRUNDOWN NSPv2ClientSessionRundown; } NSPV2_ROUTINE, *PNSPV2_ROUTINE, *LPNSPV2_ROUTINE
+type	PCNSPV2_ROUTINE,LPCNSPV2_ROUTINE		typedef const NSPV2_ROUTINE *PCNSPV2_ROUTINE, *LPCNSPV2_ROUTINE
+const	WSPDESCRIPTION_LEN	255
+const	WSS_OPERATION_IN_PROGRESS	259
+const	LSP_SYSTEM	2147483648
+const	LSP_INSPECTOR	1
+const	LSP_REDIRECTOR	2
+const	LSP_PROXY	4
+const	LSP_FIREWALL	8
+const	LSP_INBOUND_MODIFY	16
+const	LSP_OUTBOUND_MODIFY	32
+const	LSP_CRYPTO_COMPRESS	64
+const	LSP_LOCAL_CACHE	128
+const	ProviderInfoLspCategories	0
+const	ProviderInfoAudit	1

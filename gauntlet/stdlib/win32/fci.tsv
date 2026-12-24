@@ -1,0 +1,35 @@
+fn	FCICreate	dll=cabinet x86=c	HFCI __cdecl FCICreate(_In_ PERF perf, PFNFCIFILEPLACED pfnfcifp, PFNFCIALLOC pfna, PFNFCIFREE pfnf, PFNFCIOPEN pfnopen, PFNFCIREAD pfnread, PFNFCIWRITE pfnwrite, PFNFCICLOSE pfnclose, PFNFCISEEK pfnseek, PFNFCIDELETE pfndelete, PFNFCIGETTEMPFILE pfnfcigtf, _In_ PCCAB pccab, _In_opt_ void *pv)
+fn	FCIAddFile	dll=cabinet x86=c	BOOL __cdecl FCIAddFile(_In_ HFCI hfci, _In_ LPSTR pszSourceFile, _In_ LPSTR pszFileName, BOOL fExecute, PFNFCIGETNEXTCABINET pfnfcignc, PFNFCISTATUS pfnfcis, PFNFCIGETOPENINFO pfnfcigoi, TCOMP typeCompress)
+fn	FCIFlushCabinet	dll=cabinet x86=c	BOOL __cdecl FCIFlushCabinet(_In_ HFCI hfci, BOOL fGetNextCab, PFNFCIGETNEXTCABINET pfnfcignc, PFNFCISTATUS pfnfcis)
+fn	FCIFlushFolder	dll=cabinet x86=c	BOOL __cdecl FCIFlushFolder(_In_ HFCI hfci, PFNFCIGETNEXTCABINET pfnfcignc, PFNFCISTATUS pfnfcis)
+fn	FCIDestroy	dll=cabinet x86=c	BOOL __cdecl FCIDestroy(_In_ HFCI hfci)
+type	HFCI		typedef void *HFCI
+type	CCAB	pack=0/4	typedef struct { ULONG cb; ULONG cbFolderThresh; UINT cbReserveCFHeader; UINT cbReserveCFFolder; UINT cbReserveCFData; int iCab; int iDisk; int fFailOnIncompressible; USHORT setID; char szDisk[256]; char szCab[256]; char szCabPath[256]; } CCAB
+type	PCCAB		typedef CCAB *PCCAB
+type	PFNFCIALLOC		typedef void * (__cdecl *PFNFCIALLOC)(ULONG cb)
+type	PFNFCIFREE		typedef void(__cdecl *PFNFCIFREE)(void *memory)
+type	PFNFCIOPEN		typedef INT_PTR(__cdecl *PFNFCIOPEN)(_In_ LPSTR pszFile, int oflag, int pmode, int *err, void *pv)
+type	PFNFCIREAD		typedef UINT(__cdecl *PFNFCIREAD)(INT_PTR hf, void *memory, UINT cb, int *err, void *pv)
+type	PFNFCIWRITE		typedef UINT(__cdecl *PFNFCIWRITE)(INT_PTR hf, void *memory, UINT cb, int *err, void *pv)
+type	PFNFCICLOSE		typedef int(__cdecl *PFNFCICLOSE)(INT_PTR hf, int *err, void *pv)
+type	PFNFCISEEK		typedef long(__cdecl *PFNFCISEEK)(INT_PTR hf, long dist, int seektype, int *err, void *pv)
+type	PFNFCIDELETE		typedef int(__cdecl *PFNFCIDELETE)(_In_ LPSTR pszFile, int *err, void *pv)
+type	PFNFCIGETNEXTCABINET		typedef BOOL(__cdecl *PFNFCIGETNEXTCABINET)(PCCAB pccab, ULONG cbPrevCab, void *pv)
+type	PFNFCIFILEPLACED		typedef int(__cdecl *PFNFCIFILEPLACED)(PCCAB pccab, _In_ LPSTR pszFile, long cbFile, BOOL fContinuation, void *pv)
+type	PFNFCIGETOPENINFO		typedef INT_PTR(__cdecl *PFNFCIGETOPENINFO)(_In_ LPSTR pszName, USHORT *pdate, USHORT *ptime, USHORT *pattribs, int *err, void *pv)
+type	PFNFCISTATUS		typedef long(__cdecl *PFNFCISTATUS)(UINT typeStatus, ULONG cb1, ULONG cb2, void *pv)
+type	PFNFCIGETTEMPFILE		typedef BOOL(__cdecl *PFNFCIGETTEMPFILE)(_Out_writes_bytes_(cbTempName) char *pszTempName, _In_range_(<=, 260) int cbTempName, void *pv)
+const	INCLUDED_FCI	1
+const	statusFile	0
+const	statusFolder	1
+const	statusCabinet	2
+const	FCIERR_NONE	0
+const	FCIERR_OPEN_SRC	1
+const	FCIERR_READ_SRC	2
+const	FCIERR_ALLOC_FAIL	3
+const	FCIERR_TEMP_FILE	4
+const	FCIERR_BAD_COMPR_TYPE	5
+const	FCIERR_CAB_FILE	6
+const	FCIERR_USER_ABORT	7
+const	FCIERR_MCI_FAIL	8
+const	FCIERR_CAB_FORMAT_LIMIT	9

@@ -1,0 +1,349 @@
+// mmeapi.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/mmeapi.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/mmeapi {
+    use windows/basetsd
+    use windows/minwindef
+    use windows/mmsyscom
+    pub set HMIDI = host "HMIDI__*"
+    pub set HMIDIIN = host "HMIDIIN__*"
+    pub set HMIDIOUT = host "HMIDIOUT__*"
+    pub set HMIDISTRM = host "HMIDISTRM__*"
+    pub set HMIXER = host "HMIXER__*"
+    pub set HMIXEROBJ = host "HMIXEROBJ__*"
+    pub set HWAVEIN = host "HWAVEIN__*"
+    pub set HWAVEOUT = host "HWAVEOUT__*"
+    pub set MIXERLINECONTROLSA = record { dwLineID ∈ minwindef.DWORD, dwControlID ∈ minwindef.DWORD, cControls ∈ minwindef.DWORD, cbmxctrl ∈ minwindef.DWORD, pamxctrl ∈ basetsd.ULONG_PTR }
+    repr MIXERLINECONTROLSA c(cbStruct ∈ minwindef.DWORD = size, dwLineID, dwControlID, cControls, cbmxctrl, pamxctrl) pack(1)
+    pub set WAVEFORMATEX = record { wFormatTag ∈ minwindef.WORD, nChannels ∈ minwindef.WORD, nSamplesPerSec ∈ minwindef.DWORD, nAvgBytesPerSec ∈ minwindef.DWORD, nBlockAlign ∈ minwindef.WORD, wBitsPerSample ∈ minwindef.WORD, cbSize ∈ minwindef.WORD }
+    repr WAVEFORMATEX c(wFormatTag, nChannels, nSamplesPerSec, nAvgBytesPerSec, nBlockAlign, wBitsPerSample, cbSize) pack(1)
+    pub set WAVEOUTCAPSA = record { wMid ∈ minwindef.WORD, wPid ∈ minwindef.WORD, vDriverVersion ∈ mmsyscom.MMVERSION, szPname ∈ Array(0..255), dwFormats ∈ minwindef.DWORD, wChannels ∈ minwindef.WORD, wReserved1 ∈ minwindef.WORD, dwSupport ∈ minwindef.DWORD }
+    repr WAVEOUTCAPSA c(wMid, wPid, vDriverVersion, szPname[32], dwFormats, wChannels, wReserved1, dwSupport)
+    pub fn waveOutGetNumDevs() (r ∈ minwindef.UINT) { host expr call waveOutGetNumDevs stdcall lib "winmm" }
+    pub fn waveOutGetDevCapsA(uDeviceID ∈ basetsd.UINT_PTR, cbwoc ∈ minwindef.UINT) (pwoc ∈ WAVEOUTCAPSA, r ∈ mmsyscom.MMRESULT) { host expr call waveOutGetDevCapsA(uDeviceID, &pwoc, cbwoc) stdcall lib "winmm" }
+    pub fn waveOutGetVolume(hwo ∈ Option(HWAVEOUT)) (pdwVolume ∈ minwindef.DWORD, r ∈ mmsyscom.MMRESULT) { host expr call waveOutGetVolume(hwo, &pdwVolume) stdcall lib "winmm" }
+    pub fn waveOutSetVolume(hwo ∈ Option(HWAVEOUT), dwVolume ∈ minwindef.DWORD) (r ∈ mmsyscom.MMRESULT) { host expr call waveOutSetVolume stdcall lib "winmm" }
+    pub fn waveOutGetErrorTextA(mmrError ∈ mmsyscom.MMRESULT, pszText ∈ Array(0..255) inout) (r ∈ mmsyscom.MMRESULT) where len(pszText) <= 2^32-1 { host expr call waveOutGetErrorTextA(mmrError, pszText, len(pszText)) stdcall lib "winmm" }
+    pub fn waveOutOpen(phwo ∈ Option(ptr), uDeviceID ∈ minwindef.UINT, pwfx ∈ WAVEFORMATEX, dwCallback ∈ basetsd.DWORD_PTR, dwInstance ∈ basetsd.DWORD_PTR, fdwOpen ∈ minwindef.DWORD) (r ∈ mmsyscom.MMRESULT) { host expr call waveOutOpen(phwo, uDeviceID, &pwfx, dwCallback, dwInstance, fdwOpen) stdcall lib "winmm" }
+    pub fn waveOutClose(hwo ∈ HWAVEOUT) (r ∈ mmsyscom.MMRESULT) { host expr call waveOutClose stdcall lib "winmm" }
+    pub fn waveOutPrepareHeader(hwo ∈ HWAVEOUT, pwh ∈ Array(0..255) inout) (r ∈ mmsyscom.MMRESULT) where len(pwh) <= 2^32-1 { host expr call waveOutPrepareHeader(hwo, pwh, len(pwh)) stdcall lib "winmm" }
+    pub fn waveOutUnprepareHeader(hwo ∈ HWAVEOUT, pwh ∈ Array(0..255) inout) (r ∈ mmsyscom.MMRESULT) where len(pwh) <= 2^32-1 { host expr call waveOutUnprepareHeader(hwo, pwh, len(pwh)) stdcall lib "winmm" }
+    pub fn waveOutWrite(hwo ∈ HWAVEOUT, pwh ∈ Array(0..255) inout) (r ∈ mmsyscom.MMRESULT) where len(pwh) <= 2^32-1 { host expr call waveOutWrite(hwo, pwh, len(pwh)) stdcall lib "winmm" }
+    pub fn waveOutPause(hwo ∈ HWAVEOUT) (r ∈ mmsyscom.MMRESULT) { host expr call waveOutPause stdcall lib "winmm" }
+    pub fn waveOutRestart(hwo ∈ HWAVEOUT) (r ∈ mmsyscom.MMRESULT) { host expr call waveOutRestart stdcall lib "winmm" }
+    pub fn waveOutReset(hwo ∈ HWAVEOUT) (r ∈ mmsyscom.MMRESULT) { host expr call waveOutReset stdcall lib "winmm" }
+    pub fn waveOutBreakLoop(hwo ∈ HWAVEOUT) (r ∈ mmsyscom.MMRESULT) { host expr call waveOutBreakLoop stdcall lib "winmm" }
+    pub fn waveOutGetPosition(hwo ∈ HWAVEOUT, pmmt ∈ Array(0..255) inout) (r ∈ mmsyscom.MMRESULT) where len(pmmt) <= 2^32-1 { host expr call waveOutGetPosition(hwo, pmmt, len(pmmt)) stdcall lib "winmm" }
+    pub fn waveOutGetPitch(hwo ∈ HWAVEOUT) (pdwPitch ∈ minwindef.DWORD, r ∈ mmsyscom.MMRESULT) { host expr call waveOutGetPitch(hwo, &pdwPitch) stdcall lib "winmm" }
+    pub fn waveOutSetPitch(hwo ∈ HWAVEOUT, dwPitch ∈ minwindef.DWORD) (r ∈ mmsyscom.MMRESULT) { host expr call waveOutSetPitch stdcall lib "winmm" }
+    pub fn waveOutGetPlaybackRate(hwo ∈ HWAVEOUT) (pdwRate ∈ minwindef.DWORD, r ∈ mmsyscom.MMRESULT) { host expr call waveOutGetPlaybackRate(hwo, &pdwRate) stdcall lib "winmm" }
+    pub fn waveOutSetPlaybackRate(hwo ∈ HWAVEOUT, dwRate ∈ minwindef.DWORD) (r ∈ mmsyscom.MMRESULT) { host expr call waveOutSetPlaybackRate stdcall lib "winmm" }
+    pub fn waveOutGetID(hwo ∈ HWAVEOUT) (puDeviceID ∈ minwindef.UINT, r ∈ mmsyscom.MMRESULT) { host expr call waveOutGetID(hwo, &puDeviceID) stdcall lib "winmm" }
+    pub fn waveOutMessage(hwo ∈ Option(HWAVEOUT), uMsg ∈ minwindef.UINT, dw1 ∈ basetsd.DWORD_PTR, dw2 ∈ basetsd.DWORD_PTR) (r ∈ mmsyscom.MMRESULT) { host expr call waveOutMessage stdcall lib "winmm" }
+    pub fn waveInGetNumDevs() (r ∈ minwindef.UINT) { host expr call waveInGetNumDevs stdcall lib "winmm" }
+    pub fn waveInGetDevCapsA(uDeviceID ∈ basetsd.UINT_PTR, pwic ∈ Array(0..255) inout) (r ∈ mmsyscom.MMRESULT) where len(pwic) <= 2^32-1 { host expr call waveInGetDevCapsA(uDeviceID, pwic, len(pwic)) stdcall lib "winmm" }
+    pub fn waveInGetErrorTextA(mmrError ∈ mmsyscom.MMRESULT, pszText ∈ Array(0..255) inout) (r ∈ mmsyscom.MMRESULT) where len(pszText) <= 2^32-1 { host expr call waveInGetErrorTextA(mmrError, pszText, len(pszText)) stdcall lib "winmm" }
+    pub fn waveInOpen(phwi ∈ Option(ptr), uDeviceID ∈ minwindef.UINT, pwfx ∈ WAVEFORMATEX, dwCallback ∈ basetsd.DWORD_PTR, dwInstance ∈ basetsd.DWORD_PTR, fdwOpen ∈ minwindef.DWORD) (r ∈ mmsyscom.MMRESULT) { host expr call waveInOpen(phwi, uDeviceID, &pwfx, dwCallback, dwInstance, fdwOpen) stdcall lib "winmm" }
+    pub fn waveInClose(hwi ∈ HWAVEIN) (r ∈ mmsyscom.MMRESULT) { host expr call waveInClose stdcall lib "winmm" }
+    pub fn waveInPrepareHeader(hwi ∈ HWAVEIN, pwh ∈ Array(0..255) inout) (r ∈ mmsyscom.MMRESULT) where len(pwh) <= 2^32-1 { host expr call waveInPrepareHeader(hwi, pwh, len(pwh)) stdcall lib "winmm" }
+    pub fn waveInUnprepareHeader(hwi ∈ HWAVEIN, pwh ∈ Array(0..255) inout) (r ∈ mmsyscom.MMRESULT) where len(pwh) <= 2^32-1 { host expr call waveInUnprepareHeader(hwi, pwh, len(pwh)) stdcall lib "winmm" }
+    pub fn waveInAddBuffer(hwi ∈ HWAVEIN, pwh ∈ Array(0..255) inout) (r ∈ mmsyscom.MMRESULT) where len(pwh) <= 2^32-1 { host expr call waveInAddBuffer(hwi, pwh, len(pwh)) stdcall lib "winmm" }
+    pub fn waveInStart(hwi ∈ HWAVEIN) (r ∈ mmsyscom.MMRESULT) { host expr call waveInStart stdcall lib "winmm" }
+    pub fn waveInStop(hwi ∈ HWAVEIN) (r ∈ mmsyscom.MMRESULT) { host expr call waveInStop stdcall lib "winmm" }
+    pub fn waveInReset(hwi ∈ HWAVEIN) (r ∈ mmsyscom.MMRESULT) { host expr call waveInReset stdcall lib "winmm" }
+    pub fn waveInGetPosition(hwi ∈ HWAVEIN, pmmt ∈ Array(0..255) inout) (r ∈ mmsyscom.MMRESULT) where len(pmmt) <= 2^32-1 { host expr call waveInGetPosition(hwi, pmmt, len(pmmt)) stdcall lib "winmm" }
+    pub fn waveInGetID(hwi ∈ HWAVEIN, puDeviceID ∈ minwindef.UINT inout) (r ∈ mmsyscom.MMRESULT) { host expr call waveInGetID(hwi, &puDeviceID) stdcall lib "winmm" }
+    pub fn waveInMessage(hwi ∈ Option(HWAVEIN), uMsg ∈ minwindef.UINT, dw1 ∈ basetsd.DWORD_PTR, dw2 ∈ basetsd.DWORD_PTR) (r ∈ mmsyscom.MMRESULT) { host expr call waveInMessage stdcall lib "winmm" }
+    pub fn midiOutGetNumDevs() (r ∈ minwindef.UINT) { host expr call midiOutGetNumDevs stdcall lib "winmm" }
+    pub fn midiStreamClose(hms ∈ HMIDISTRM) (r ∈ mmsyscom.MMRESULT) { host expr call midiStreamClose stdcall lib "winmm" }
+    pub fn midiStreamProperty(hms ∈ HMIDISTRM, lppropdata ∈ Array(0..255) inout, dwProperty ∈ minwindef.DWORD) (r ∈ mmsyscom.MMRESULT) where len(lppropdata) >= 8 { host expr call midiStreamProperty stdcall lib "winmm" }
+    pub fn midiStreamPosition(hms ∈ HMIDISTRM, lpmmt ∈ Array(0..255) inout) (r ∈ mmsyscom.MMRESULT) where len(lpmmt) <= 2^32-1 { host expr call midiStreamPosition(hms, lpmmt, len(lpmmt)) stdcall lib "winmm" }
+    pub fn midiStreamOut(hms ∈ HMIDISTRM, pmh ∈ Array(0..255) inout) (r ∈ mmsyscom.MMRESULT) where len(pmh) <= 2^32-1 { host expr call midiStreamOut(hms, pmh, len(pmh)) stdcall lib "winmm" }
+    pub fn midiStreamPause(hms ∈ HMIDISTRM) (r ∈ mmsyscom.MMRESULT) { host expr call midiStreamPause stdcall lib "winmm" }
+    pub fn midiStreamRestart(hms ∈ HMIDISTRM) (r ∈ mmsyscom.MMRESULT) { host expr call midiStreamRestart stdcall lib "winmm" }
+    pub fn midiStreamStop(hms ∈ HMIDISTRM) (r ∈ mmsyscom.MMRESULT) { host expr call midiStreamStop stdcall lib "winmm" }
+    pub fn midiConnect(hmi ∈ HMIDI, hmo ∈ HMIDIOUT, pReserved ∈ Option(ptr)) (r ∈ mmsyscom.MMRESULT) { host expr call midiConnect stdcall lib "winmm" }
+    pub fn midiDisconnect(hmi ∈ HMIDI, hmo ∈ HMIDIOUT, pReserved ∈ Option(ptr)) (r ∈ mmsyscom.MMRESULT) { host expr call midiDisconnect stdcall lib "winmm" }
+    pub fn midiOutGetDevCapsA(uDeviceID ∈ basetsd.UINT_PTR, pmoc ∈ Array(0..255) inout) (r ∈ mmsyscom.MMRESULT) where len(pmoc) <= 2^32-1 { host expr call midiOutGetDevCapsA(uDeviceID, pmoc, len(pmoc)) stdcall lib "winmm" }
+    pub fn midiOutGetVolume(hmo ∈ Option(HMIDIOUT)) (pdwVolume ∈ minwindef.DWORD, r ∈ mmsyscom.MMRESULT) { host expr call midiOutGetVolume(hmo, &pdwVolume) stdcall lib "winmm" }
+    pub fn midiOutSetVolume(hmo ∈ Option(HMIDIOUT), dwVolume ∈ minwindef.DWORD) (r ∈ mmsyscom.MMRESULT) { host expr call midiOutSetVolume stdcall lib "winmm" }
+    pub fn midiOutGetErrorTextA(mmrError ∈ mmsyscom.MMRESULT, pszText ∈ Array(0..255) inout) (r ∈ mmsyscom.MMRESULT) where len(pszText) <= 2^32-1 { host expr call midiOutGetErrorTextA(mmrError, pszText, len(pszText)) stdcall lib "winmm" }
+    pub fn midiOutClose(hmo ∈ HMIDIOUT) (r ∈ mmsyscom.MMRESULT) { host expr call midiOutClose stdcall lib "winmm" }
+    pub fn midiOutPrepareHeader(hmo ∈ HMIDIOUT, pmh ∈ Array(0..255) inout) (r ∈ mmsyscom.MMRESULT) where len(pmh) <= 2^32-1 { host expr call midiOutPrepareHeader(hmo, pmh, len(pmh)) stdcall lib "winmm" }
+    pub fn midiOutUnprepareHeader(hmo ∈ HMIDIOUT, pmh ∈ Array(0..255) inout) (r ∈ mmsyscom.MMRESULT) where len(pmh) <= 2^32-1 { host expr call midiOutUnprepareHeader(hmo, pmh, len(pmh)) stdcall lib "winmm" }
+    pub fn midiOutShortMsg(hmo ∈ HMIDIOUT, dwMsg ∈ minwindef.DWORD) (r ∈ mmsyscom.MMRESULT) { host expr call midiOutShortMsg stdcall lib "winmm" }
+    pub fn midiOutLongMsg(hmo ∈ HMIDIOUT, pmh ∈ Array(0..255)) (r ∈ mmsyscom.MMRESULT) where len(pmh) <= 2^32-1 ensure pmh' == pmh { host expr call midiOutLongMsg(hmo, pmh, len(pmh)) stdcall lib "winmm" }
+    pub fn midiOutReset(hmo ∈ HMIDIOUT) (r ∈ mmsyscom.MMRESULT) { host expr call midiOutReset stdcall lib "winmm" }
+    pub fn midiOutGetID(hmo ∈ HMIDIOUT) (puDeviceID ∈ minwindef.UINT, r ∈ mmsyscom.MMRESULT) { host expr call midiOutGetID(hmo, &puDeviceID) stdcall lib "winmm" }
+    pub fn midiOutMessage(hmo ∈ Option(HMIDIOUT), uMsg ∈ minwindef.UINT, dw1 ∈ basetsd.DWORD_PTR, dw2 ∈ basetsd.DWORD_PTR) (r ∈ mmsyscom.MMRESULT) { host expr call midiOutMessage stdcall lib "winmm" }
+    pub fn midiInGetNumDevs() (r ∈ minwindef.UINT) { host expr call midiInGetNumDevs stdcall lib "winmm" }
+    pub fn midiInGetDevCapsA(uDeviceID ∈ basetsd.UINT_PTR, pmic ∈ Array(0..255) inout) (r ∈ mmsyscom.MMRESULT) where len(pmic) <= 2^32-1 { host expr call midiInGetDevCapsA(uDeviceID, pmic, len(pmic)) stdcall lib "winmm" }
+    pub fn midiInGetErrorTextA(mmrError ∈ mmsyscom.MMRESULT, pszText ∈ Array(0..255) inout) (r ∈ mmsyscom.MMRESULT) where len(pszText) <= 2^32-1 { host expr call midiInGetErrorTextA(mmrError, pszText, len(pszText)) stdcall lib "winmm" }
+    pub fn midiInClose(hmi ∈ HMIDIIN) (r ∈ mmsyscom.MMRESULT) { host expr call midiInClose stdcall lib "winmm" }
+    pub fn midiInPrepareHeader(hmi ∈ HMIDIIN, pmh ∈ Array(0..255) inout) (r ∈ mmsyscom.MMRESULT) where len(pmh) <= 2^32-1 { host expr call midiInPrepareHeader(hmi, pmh, len(pmh)) stdcall lib "winmm" }
+    pub fn midiInUnprepareHeader(hmi ∈ HMIDIIN, pmh ∈ Array(0..255) inout) (r ∈ mmsyscom.MMRESULT) where len(pmh) <= 2^32-1 { host expr call midiInUnprepareHeader(hmi, pmh, len(pmh)) stdcall lib "winmm" }
+    pub fn midiInAddBuffer(hmi ∈ HMIDIIN, pmh ∈ Array(0..255) inout) (r ∈ mmsyscom.MMRESULT) where len(pmh) <= 2^32-1 { host expr call midiInAddBuffer(hmi, pmh, len(pmh)) stdcall lib "winmm" }
+    pub fn midiInStart(hmi ∈ HMIDIIN) (r ∈ mmsyscom.MMRESULT) { host expr call midiInStart stdcall lib "winmm" }
+    pub fn midiInStop(hmi ∈ HMIDIIN) (r ∈ mmsyscom.MMRESULT) { host expr call midiInStop stdcall lib "winmm" }
+    pub fn midiInReset(hmi ∈ HMIDIIN) (r ∈ mmsyscom.MMRESULT) { host expr call midiInReset stdcall lib "winmm" }
+    pub fn midiInGetID(hmi ∈ HMIDIIN) (puDeviceID ∈ minwindef.UINT, r ∈ mmsyscom.MMRESULT) { host expr call midiInGetID(hmi, &puDeviceID) stdcall lib "winmm" }
+    pub fn midiInMessage(hmi ∈ Option(HMIDIIN), uMsg ∈ minwindef.UINT, dw1 ∈ basetsd.DWORD_PTR, dw2 ∈ basetsd.DWORD_PTR) (r ∈ mmsyscom.MMRESULT) { host expr call midiInMessage stdcall lib "winmm" }
+    pub fn auxGetNumDevs() (r ∈ minwindef.UINT) { host expr call auxGetNumDevs stdcall lib "winmm" }
+    pub fn auxGetDevCapsA(uDeviceID ∈ basetsd.UINT_PTR, pac ∈ Array(0..255) inout) (r ∈ mmsyscom.MMRESULT) where len(pac) <= 2^32-1 { host expr call auxGetDevCapsA(uDeviceID, pac, len(pac)) stdcall lib "winmm" }
+    pub fn auxSetVolume(uDeviceID ∈ minwindef.UINT, dwVolume ∈ minwindef.DWORD) (r ∈ mmsyscom.MMRESULT) { host expr call auxSetVolume stdcall lib "winmm" }
+    pub fn auxGetVolume(uDeviceID ∈ minwindef.UINT) (pdwVolume ∈ minwindef.DWORD, r ∈ mmsyscom.MMRESULT) { host expr call auxGetVolume(uDeviceID, &pdwVolume) stdcall lib "winmm" }
+    pub fn auxOutMessage(uDeviceID ∈ minwindef.UINT, uMsg ∈ minwindef.UINT, dw1 ∈ basetsd.DWORD_PTR, dw2 ∈ basetsd.DWORD_PTR) (r ∈ mmsyscom.MMRESULT) { host expr call auxOutMessage stdcall lib "winmm" }
+    pub fn mixerGetNumDevs() (r ∈ minwindef.UINT) { host expr call mixerGetNumDevs stdcall lib "winmm" }
+    pub fn mixerGetDevCapsA(uMxId ∈ basetsd.UINT_PTR, pmxcaps ∈ Array(0..255) inout) (r ∈ mmsyscom.MMRESULT) where len(pmxcaps) <= 2^32-1 { host expr call mixerGetDevCapsA(uMxId, pmxcaps, len(pmxcaps)) stdcall lib "winmm" }
+    pub fn mixerOpen(phmx ∈ Option(ptr), uMxId ∈ minwindef.UINT, dwCallback ∈ basetsd.DWORD_PTR, dwInstance ∈ basetsd.DWORD_PTR, fdwOpen ∈ minwindef.DWORD) (r ∈ mmsyscom.MMRESULT) { host expr call mixerOpen stdcall lib "winmm" }
+    pub fn mixerClose(hmx ∈ HMIXER) (r ∈ mmsyscom.MMRESULT) { host expr call mixerClose stdcall lib "winmm" }
+    pub fn mixerMessage(hmx ∈ Option(HMIXER), uMsg ∈ minwindef.UINT, dwParam1 ∈ basetsd.DWORD_PTR, dwParam2 ∈ basetsd.DWORD_PTR) (r ∈ minwindef.DWORD) { host expr call mixerMessage stdcall lib "winmm" }
+    pub fn mixerGetID(hmxobj ∈ Option(HMIXEROBJ), fdwId ∈ minwindef.DWORD) (puMxId ∈ minwindef.UINT, r ∈ mmsyscom.MMRESULT) { host expr call mixerGetID(hmxobj, &puMxId, fdwId) stdcall lib "winmm" }
+    pub WAVERR_BADFORMAT = 32
+    pub WAVERR_STILLPLAYING = 33
+    pub WAVERR_UNPREPARED = 34
+    pub WAVERR_SYNC = 35
+    pub WAVERR_LASTERROR = 35
+    pub WOM_OPEN = 955
+    pub WOM_CLOSE = 956
+    pub WOM_DONE = 957
+    pub WIM_OPEN = 958
+    pub WIM_CLOSE = 959
+    pub WIM_DATA = 960
+    pub WAVE_MAPPER = 4294967295
+    pub WAVE_FORMAT_QUERY = 1
+    pub WAVE_ALLOWSYNC = 2
+    pub WAVE_MAPPED = 4
+    pub WAVE_FORMAT_DIRECT = 8
+    pub WAVE_FORMAT_DIRECT_QUERY = 9
+    pub WAVE_MAPPED_DEFAULT_COMMUNICATION_DEVICE = 16
+    pub WHDR_DONE = 1
+    pub WHDR_PREPARED = 2
+    pub WHDR_BEGINLOOP = 4
+    pub WHDR_ENDLOOP = 8
+    pub WHDR_INQUEUE = 16
+    pub WAVECAPS_PITCH = 1
+    pub WAVECAPS_PLAYBACKRATE = 2
+    pub WAVECAPS_VOLUME = 4
+    pub WAVECAPS_LRVOLUME = 8
+    pub WAVECAPS_SYNC = 16
+    pub WAVECAPS_SAMPLEACCURATE = 32
+    pub WAVE_INVALIDFORMAT = 0
+    pub WAVE_FORMAT_1M08 = 1
+    pub WAVE_FORMAT_1S08 = 2
+    pub WAVE_FORMAT_1M16 = 4
+    pub WAVE_FORMAT_1S16 = 8
+    pub WAVE_FORMAT_2M08 = 16
+    pub WAVE_FORMAT_2S08 = 32
+    pub WAVE_FORMAT_2M16 = 64
+    pub WAVE_FORMAT_2S16 = 128
+    pub WAVE_FORMAT_4M08 = 256
+    pub WAVE_FORMAT_4S08 = 512
+    pub WAVE_FORMAT_4M16 = 1024
+    pub WAVE_FORMAT_4S16 = 2048
+    pub WAVE_FORMAT_44M08 = 256
+    pub WAVE_FORMAT_44S08 = 512
+    pub WAVE_FORMAT_44M16 = 1024
+    pub WAVE_FORMAT_44S16 = 2048
+    pub WAVE_FORMAT_48M08 = 4096
+    pub WAVE_FORMAT_48S08 = 8192
+    pub WAVE_FORMAT_48M16 = 16384
+    pub WAVE_FORMAT_48S16 = 32768
+    pub WAVE_FORMAT_96M08 = 65536
+    pub WAVE_FORMAT_96S08 = 131072
+    pub WAVE_FORMAT_96M16 = 262144
+    pub WAVE_FORMAT_96S16 = 524288
+    pub WAVE_FORMAT_PCM = 1
+    pub MIDIERR_UNPREPARED = 64
+    pub MIDIERR_STILLPLAYING = 65
+    pub MIDIERR_NOMAP = 66
+    pub MIDIERR_NOTREADY = 67
+    pub MIDIERR_NODEVICE = 68
+    pub MIDIERR_INVALIDSETUP = 69
+    pub MIDIERR_BADOPENMODE = 70
+    pub MIDIERR_DONT_CONTINUE = 71
+    pub MIDIERR_LASTERROR = 71
+    pub MIDIPATCHSIZE = 128
+    pub MIM_OPEN = 961
+    pub MIM_CLOSE = 962
+    pub MIM_DATA = 963
+    pub MIM_LONGDATA = 964
+    pub MIM_ERROR = 965
+    pub MIM_LONGERROR = 966
+    pub MOM_OPEN = 967
+    pub MOM_CLOSE = 968
+    pub MOM_DONE = 969
+    pub MIM_MOREDATA = 972
+    pub MOM_POSITIONCB = 970
+    pub MIDIMAPPER = 4294967295
+    pub MIDI_MAPPER = 4294967295
+    pub MIDI_IO_STATUS = 32
+    pub MIDI_CACHE_ALL = 1
+    pub MIDI_CACHE_BESTFIT = 2
+    pub MIDI_CACHE_QUERY = 3
+    pub MIDI_UNCACHE = 4
+    pub MOD_MIDIPORT = 1
+    pub MOD_SYNTH = 2
+    pub MOD_SQSYNTH = 3
+    pub MOD_FMSYNTH = 4
+    pub MOD_MAPPER = 5
+    pub MOD_WAVETABLE = 6
+    pub MOD_SWSYNTH = 7
+    pub MIDICAPS_VOLUME = 1
+    pub MIDICAPS_LRVOLUME = 2
+    pub MIDICAPS_CACHE = 4
+    pub MIDICAPS_STREAM = 8
+    pub MHDR_DONE = 1
+    pub MHDR_PREPARED = 2
+    pub MHDR_INQUEUE = 4
+    pub MHDR_ISSTRM = 8
+    pub MEVT_F_SHORT = 0
+    pub MEVT_F_LONG = 2147483648
+    pub MEVT_F_CALLBACK = 1073741824
+    pub MEVT_SHORTMSG = 0
+    pub MEVT_TEMPO = 1
+    pub MEVT_NOP = 2
+    pub MEVT_LONGMSG = 128
+    pub MEVT_COMMENT = 130
+    pub MEVT_VERSION = 132
+    pub MIDISTRM_ERROR = -2
+    pub MIDIPROP_SET = 2147483648
+    pub MIDIPROP_GET = 1073741824
+    pub MIDIPROP_TIMEDIV = 1
+    pub MIDIPROP_TEMPO = 2
+    pub AUX_MAPPER = 4294967295
+    pub AUXCAPS_CDAUDIO = 1
+    pub AUXCAPS_AUXIN = 2
+    pub AUXCAPS_VOLUME = 1
+    pub AUXCAPS_LRVOLUME = 2
+    pub MIXER_SHORT_NAME_CHARS = 16
+    pub MIXER_LONG_NAME_CHARS = 64
+    pub MIXERR_INVALLINE = 1024
+    pub MIXERR_INVALCONTROL = 1025
+    pub MIXERR_INVALVALUE = 1026
+    pub MIXERR_LASTERROR = 1026
+    pub MIXER_OBJECTF_HANDLE = 2147483648
+    pub MIXER_OBJECTF_MIXER = 0
+    pub MIXER_OBJECTF_HMIXER = 2147483648
+    pub MIXER_OBJECTF_WAVEOUT = 268435456
+    pub MIXER_OBJECTF_HWAVEOUT = 2415919104
+    pub MIXER_OBJECTF_WAVEIN = 536870912
+    pub MIXER_OBJECTF_HWAVEIN = 2684354560
+    pub MIXER_OBJECTF_MIDIOUT = 805306368
+    pub MIXER_OBJECTF_HMIDIOUT = 2952790016
+    pub MIXER_OBJECTF_MIDIIN = 1073741824
+    pub MIXER_OBJECTF_HMIDIIN = 3221225472
+    pub MIXER_OBJECTF_AUX = 1342177280
+    pub MIXERLINE_LINEF_ACTIVE = 1
+    pub MIXERLINE_LINEF_DISCONNECTED = 32768
+    pub MIXERLINE_LINEF_SOURCE = 2147483648
+    pub MIXERLINE_COMPONENTTYPE_DST_FIRST = 0
+    pub MIXERLINE_COMPONENTTYPE_DST_UNDEFINED = 0
+    pub MIXERLINE_COMPONENTTYPE_DST_DIGITAL = 1
+    pub MIXERLINE_COMPONENTTYPE_DST_LINE = 2
+    pub MIXERLINE_COMPONENTTYPE_DST_MONITOR = 3
+    pub MIXERLINE_COMPONENTTYPE_DST_SPEAKERS = 4
+    pub MIXERLINE_COMPONENTTYPE_DST_HEADPHONES = 5
+    pub MIXERLINE_COMPONENTTYPE_DST_TELEPHONE = 6
+    pub MIXERLINE_COMPONENTTYPE_DST_WAVEIN = 7
+    pub MIXERLINE_COMPONENTTYPE_DST_VOICEIN = 8
+    pub MIXERLINE_COMPONENTTYPE_DST_LAST = 8
+    pub MIXERLINE_COMPONENTTYPE_SRC_FIRST = 4096
+    pub MIXERLINE_COMPONENTTYPE_SRC_UNDEFINED = 4096
+    pub MIXERLINE_COMPONENTTYPE_SRC_DIGITAL = 4097
+    pub MIXERLINE_COMPONENTTYPE_SRC_LINE = 4098
+    pub MIXERLINE_COMPONENTTYPE_SRC_MICROPHONE = 4099
+    pub MIXERLINE_COMPONENTTYPE_SRC_SYNTHESIZER = 4100
+    pub MIXERLINE_COMPONENTTYPE_SRC_COMPACTDISC = 4101
+    pub MIXERLINE_COMPONENTTYPE_SRC_TELEPHONE = 4102
+    pub MIXERLINE_COMPONENTTYPE_SRC_PCSPEAKER = 4103
+    pub MIXERLINE_COMPONENTTYPE_SRC_WAVEOUT = 4104
+    pub MIXERLINE_COMPONENTTYPE_SRC_AUXILIARY = 4105
+    pub MIXERLINE_COMPONENTTYPE_SRC_ANALOG = 4106
+    pub MIXERLINE_COMPONENTTYPE_SRC_LAST = 4106
+    pub MIXERLINE_TARGETTYPE_UNDEFINED = 0
+    pub MIXERLINE_TARGETTYPE_WAVEOUT = 1
+    pub MIXERLINE_TARGETTYPE_WAVEIN = 2
+    pub MIXERLINE_TARGETTYPE_MIDIOUT = 3
+    pub MIXERLINE_TARGETTYPE_MIDIIN = 4
+    pub MIXERLINE_TARGETTYPE_AUX = 5
+    pub MIXER_GETLINEINFOF_DESTINATION = 0
+    pub MIXER_GETLINEINFOF_SOURCE = 1
+    pub MIXER_GETLINEINFOF_LINEID = 2
+    pub MIXER_GETLINEINFOF_COMPONENTTYPE = 3
+    pub MIXER_GETLINEINFOF_TARGETTYPE = 4
+    pub MIXER_GETLINEINFOF_QUERYMASK = 15
+    pub MIXERCONTROL_CONTROLF_UNIFORM = 1
+    pub MIXERCONTROL_CONTROLF_MULTIPLE = 2
+    pub MIXERCONTROL_CONTROLF_DISABLED = 2147483648
+    pub MIXERCONTROL_CT_CLASS_MASK = 4026531840
+    pub MIXERCONTROL_CT_CLASS_CUSTOM = 0
+    pub MIXERCONTROL_CT_CLASS_METER = 268435456
+    pub MIXERCONTROL_CT_CLASS_SWITCH = 536870912
+    pub MIXERCONTROL_CT_CLASS_NUMBER = 805306368
+    pub MIXERCONTROL_CT_CLASS_SLIDER = 1073741824
+    pub MIXERCONTROL_CT_CLASS_FADER = 1342177280
+    pub MIXERCONTROL_CT_CLASS_TIME = 1610612736
+    pub MIXERCONTROL_CT_CLASS_LIST = 1879048192
+    pub MIXERCONTROL_CT_SUBCLASS_MASK = 251658240
+    pub MIXERCONTROL_CT_SC_SWITCH_BOOLEAN = 0
+    pub MIXERCONTROL_CT_SC_SWITCH_BUTTON = 16777216
+    pub MIXERCONTROL_CT_SC_METER_POLLED = 0
+    pub MIXERCONTROL_CT_SC_TIME_MICROSECS = 0
+    pub MIXERCONTROL_CT_SC_TIME_MILLISECS = 16777216
+    pub MIXERCONTROL_CT_SC_LIST_SINGLE = 0
+    pub MIXERCONTROL_CT_SC_LIST_MULTIPLE = 16777216
+    pub MIXERCONTROL_CT_UNITS_MASK = 16711680
+    pub MIXERCONTROL_CT_UNITS_CUSTOM = 0
+    pub MIXERCONTROL_CT_UNITS_BOOLEAN = 65536
+    pub MIXERCONTROL_CT_UNITS_SIGNED = 131072
+    pub MIXERCONTROL_CT_UNITS_UNSIGNED = 196608
+    pub MIXERCONTROL_CT_UNITS_DECIBELS = 262144
+    pub MIXERCONTROL_CT_UNITS_PERCENT = 327680
+    pub MIXERCONTROL_CONTROLTYPE_CUSTOM = 0
+    pub MIXERCONTROL_CONTROLTYPE_BOOLEANMETER = 268500992
+    pub MIXERCONTROL_CONTROLTYPE_SIGNEDMETER = 268566528
+    pub MIXERCONTROL_CONTROLTYPE_PEAKMETER = 268566529
+    pub MIXERCONTROL_CONTROLTYPE_UNSIGNEDMETER = 268632064
+    pub MIXERCONTROL_CONTROLTYPE_BOOLEAN = 536936448
+    pub MIXERCONTROL_CONTROLTYPE_ONOFF = 536936449
+    pub MIXERCONTROL_CONTROLTYPE_MUTE = 536936450
+    pub MIXERCONTROL_CONTROLTYPE_MONO = 536936451
+    pub MIXERCONTROL_CONTROLTYPE_LOUDNESS = 536936452
+    pub MIXERCONTROL_CONTROLTYPE_STEREOENH = 536936453
+    pub MIXERCONTROL_CONTROLTYPE_BASS_BOOST = 536945271
+    pub MIXERCONTROL_CONTROLTYPE_BUTTON = 553713664
+    pub MIXERCONTROL_CONTROLTYPE_DECIBELS = 805568512
+    pub MIXERCONTROL_CONTROLTYPE_SIGNED = 805437440
+    pub MIXERCONTROL_CONTROLTYPE_UNSIGNED = 805502976
+    pub MIXERCONTROL_CONTROLTYPE_PERCENT = 805634048
+    pub MIXERCONTROL_CONTROLTYPE_SLIDER = 1073872896
+    pub MIXERCONTROL_CONTROLTYPE_PAN = 1073872897
+    pub MIXERCONTROL_CONTROLTYPE_QSOUNDPAN = 1073872898
+    pub MIXERCONTROL_CONTROLTYPE_FADER = 1342373888
+    pub MIXERCONTROL_CONTROLTYPE_VOLUME = 1342373889
+    pub MIXERCONTROL_CONTROLTYPE_BASS = 1342373890
+    pub MIXERCONTROL_CONTROLTYPE_TREBLE = 1342373891
+    pub MIXERCONTROL_CONTROLTYPE_EQUALIZER = 1342373892
+    pub MIXERCONTROL_CONTROLTYPE_SINGLESELECT = 1879113728
+    pub MIXERCONTROL_CONTROLTYPE_MUX = 1879113729
+    pub MIXERCONTROL_CONTROLTYPE_MULTIPLESELECT = 1895890944
+    pub MIXERCONTROL_CONTROLTYPE_MIXER = 1895890945
+    pub MIXERCONTROL_CONTROLTYPE_MICROTIME = 1610809344
+    pub MIXERCONTROL_CONTROLTYPE_MILLITIME = 1627586560
+    pub MIXER_GETLINECONTROLSF_ALL = 0
+    pub MIXER_GETLINECONTROLSF_ONEBYID = 1
+    pub MIXER_GETLINECONTROLSF_ONEBYTYPE = 2
+    pub MIXER_GETLINECONTROLSF_QUERYMASK = 15
+    pub MIXER_GETCONTROLDETAILSF_VALUE = 0
+    pub MIXER_GETCONTROLDETAILSF_LISTTEXT = 1
+    pub MIXER_GETCONTROLDETAILSF_QUERYMASK = 15
+    pub MIXER_SETCONTROLDETAILSF_VALUE = 0
+    pub MIXER_SETCONTROLDETAILSF_CUSTOM = 1
+    pub MIXER_SETCONTROLDETAILSF_QUERYMASK = 15
+}
+// left out, MIXERCONTROLDETAILS: it holds a union no one member of which says it whole: mixerGetControlDetailsA, mixerSetControlDetails
+// left out, MIXERLINEA: its field Target is a struct of no name: mixerGetLineInfoA
+// left out, MIXERLINECONTROLSA: it holds an address, and a program has none to give: mixerGetLineControlsA
+// left out, a handle answered through a pointer: midiInOpen, midiOutOpen, midiStreamOpen
+// left out, a table of WORD, and a C table here is of bytes: midiOutCacheDrumPatches, midiOutCachePatches
+// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): auxGetDevCapsW, midiInGetDevCapsW, midiInGetErrorTextW, midiOutGetDevCapsW, midiOutGetErrorTextW, mixerGetControlDetailsW, mixerGetDevCapsW, mixerGetLineControlsW, mixerGetLineInfoW, waveInGetDevCapsW, waveInGetErrorTextW, waveOutGetDevCapsW, waveOutGetErrorTextW

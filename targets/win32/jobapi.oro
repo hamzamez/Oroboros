@@ -1,0 +1,7 @@
+// jobapi.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/jobapi.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/jobapi {
+    use windows/minwindef
+    use windows/winnt
+    pub fn IsProcessInJob(ProcessHandle ∈ winnt.HANDLE, JobHandle ∈ Option(winnt.HANDLE)) (Result ∈ minwindef.BOOL, r ∈ minwindef.BOOL) { host expr call IsProcessInJob(ProcessHandle, JobHandle, &Result) stdcall lib "kernel32" }
+}

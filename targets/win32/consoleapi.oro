@@ -1,0 +1,61 @@
+// consoleapi.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/consoleapi.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/consoleapi {
+    use windows/minwindef
+    use windows/wincontypes
+    use windows/winnt
+    pub set ALLOC_CONSOLE_MODE = -2^31..2^31-1
+    pub set ALLOC_CONSOLE_OPTIONS = record { mode ∈ ALLOC_CONSOLE_MODE, useShowWindow ∈ minwindef.BOOL, showWindow ∈ minwindef.WORD }
+    repr ALLOC_CONSOLE_OPTIONS c(mode, useShowWindow, showWindow)
+    pub set ALLOC_CONSOLE_RESULT = -2^31..2^31-1
+    pub set CONSOLE_READCONSOLE_CONTROL = record { nLength ∈ minwindef.ULONG, nInitialChars ∈ minwindef.ULONG, dwCtrlWakeupMask ∈ minwindef.ULONG, dwControlKeyState ∈ minwindef.ULONG }
+    repr CONSOLE_READCONSOLE_CONTROL c(nLength, nInitialChars, dwCtrlWakeupMask, dwControlKeyState)
+    pub fn AllocConsole() (r ∈ minwindef.BOOL) { host expr call AllocConsole stdcall lib "kernel32" }
+    pub fn AllocConsoleWithOptions(options ∈ Option(ptr)) (result ∈ ALLOC_CONSOLE_RESULT, r ∈ winnt.HRESULT) { host expr call AllocConsoleWithOptions(options, &result) stdcall lib "kernel32" }
+    pub fn AllocConsoleWithOptions_options(options ∈ ALLOC_CONSOLE_OPTIONS) (result ∈ ALLOC_CONSOLE_RESULT, r ∈ winnt.HRESULT) { host expr call AllocConsoleWithOptions(&options, &result) stdcall lib "kernel32" }
+    pub fn FreeConsole() (r ∈ minwindef.BOOL) { host expr call FreeConsole stdcall lib "kernel32" }
+    pub fn AttachConsole(dwProcessId ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call AttachConsole stdcall lib "kernel32" }
+    pub fn GetConsoleCP() (r ∈ minwindef.UINT) { host expr call GetConsoleCP stdcall lib "kernel32" }
+    pub fn GetConsoleOutputCP() (r ∈ minwindef.UINT) { host expr call GetConsoleOutputCP stdcall lib "kernel32" }
+    pub fn GetConsoleMode(hConsoleHandle ∈ winnt.HANDLE) (lpMode ∈ minwindef.DWORD, r ∈ minwindef.BOOL) { host expr call GetConsoleMode(hConsoleHandle, &lpMode) stdcall lib "kernel32" }
+    pub fn SetConsoleMode(hConsoleHandle ∈ winnt.HANDLE, dwMode ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call SetConsoleMode stdcall lib "kernel32" }
+    pub fn GetNumberOfConsoleInputEvents(hConsoleInput ∈ winnt.HANDLE) (lpNumberOfEvents ∈ minwindef.DWORD, r ∈ minwindef.BOOL) { host expr call GetNumberOfConsoleInputEvents(hConsoleInput, &lpNumberOfEvents) stdcall lib "kernel32" }
+    pub fn ReadConsoleA(hConsoleInput ∈ winnt.HANDLE, lpBuffer ∈ Array(0..255) inout, nNumberOfCharsToRead ∈ minwindef.DWORD, pInputControl ∈ Option(ptr)) (lpNumberOfCharsRead ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where nNumberOfCharsToRead * 1 <= len(lpBuffer) { host expr call ReadConsoleA(hConsoleInput, lpBuffer, nNumberOfCharsToRead, &lpNumberOfCharsRead, pInputControl) stdcall lib "kernel32" }
+    pub fn ReadConsoleA_pInputControl(hConsoleInput ∈ winnt.HANDLE, lpBuffer ∈ Array(0..255) inout, nNumberOfCharsToRead ∈ minwindef.DWORD, pInputControl ∈ CONSOLE_READCONSOLE_CONTROL) (lpNumberOfCharsRead ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where nNumberOfCharsToRead * 1 <= len(lpBuffer) { host expr call ReadConsoleA(hConsoleInput, lpBuffer, nNumberOfCharsToRead, &lpNumberOfCharsRead, &pInputControl) stdcall lib "kernel32" }
+    pub fn SetConsoleCtrlHandler(HandlerRoutine ∈ Option(ptr), Add ∈ minwindef.BOOL) (r ∈ minwindef.BOOL) { host expr call SetConsoleCtrlHandler stdcall lib "kernel32" }
+    pub fn ResizePseudoConsole(hPC ∈ wincontypes.HPCON, size_ ∈ wincontypes.COORD) (r ∈ winnt.HRESULT) { host expr call ResizePseudoConsole stdcall lib "kernel32" }
+    pub fn ClosePseudoConsole(hPC ∈ wincontypes.HPCON) () { host stmt call ClosePseudoConsole stdcall lib "kernel32" }
+    pub fn ReleasePseudoConsole(hPC ∈ wincontypes.HPCON) (r ∈ winnt.HRESULT) { host expr call ReleasePseudoConsole stdcall lib "kernel32" }
+    pub ATTACH_PARENT_PROCESS = 4294967295
+    pub ENABLE_PROCESSED_INPUT = 1
+    pub ENABLE_LINE_INPUT = 2
+    pub ENABLE_ECHO_INPUT = 4
+    pub ENABLE_WINDOW_INPUT = 8
+    pub ENABLE_MOUSE_INPUT = 16
+    pub ENABLE_INSERT_MODE = 32
+    pub ENABLE_QUICK_EDIT_MODE = 64
+    pub ENABLE_EXTENDED_FLAGS = 128
+    pub ENABLE_AUTO_POSITION = 256
+    pub ENABLE_VIRTUAL_TERMINAL_INPUT = 512
+    pub ENABLE_PROCESSED_OUTPUT = 1
+    pub ENABLE_WRAP_AT_EOL_OUTPUT = 2
+    pub ENABLE_VIRTUAL_TERMINAL_PROCESSING = 4
+    pub DISABLE_NEWLINE_AUTO_RETURN = 8
+    pub ENABLE_LVB_GRID_WORLDWIDE = 16
+    pub CTRL_C_EVENT = 0
+    pub CTRL_BREAK_EVENT = 1
+    pub CTRL_CLOSE_EVENT = 2
+    pub CTRL_LOGOFF_EVENT = 5
+    pub CTRL_SHUTDOWN_EVENT = 6
+    pub PSEUDOCONSOLE_INHERIT_CURSOR = 1
+    pub ALLOC_CONSOLE_MODE_DEFAULT = 0
+    pub ALLOC_CONSOLE_MODE_NEW_WINDOW = 1
+    pub ALLOC_CONSOLE_MODE_NO_WINDOW = 2
+    pub ALLOC_CONSOLE_RESULT_NO_CONSOLE = 0
+    pub ALLOC_CONSOLE_RESULT_NEW_CONSOLE = 1
+    pub ALLOC_CONSOLE_RESULT_EXISTING_CONSOLE = 2
+}
+// left out, a handle answered through a pointer: CreatePseudoConsole
+// left out, a pointer to what the header does not say: WriteConsoleA
+// left out, a table of INPUT_RECORD, and a C table here is of bytes: PeekConsoleInputA, ReadConsoleInputA
+// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): PeekConsoleInputW, ReadConsoleInputW, ReadConsoleW, WriteConsoleW

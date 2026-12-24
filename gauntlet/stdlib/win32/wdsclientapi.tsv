@@ -1,0 +1,88 @@
+fn	WdsCliClose	dll=wdsclientapi x86=4	HRESULT __stdcall WdsCliClose(_In_ HANDLE Handle)
+fn	WdsCliRegisterTrace	dll=wdsclientapi x86=4	HRESULT __stdcall WdsCliRegisterTrace(_In_opt_ PFN_WdsCliTraceFunction pfn)
+fn	WdsCliFreeStringArray	dll=wdsclientapi x86=8	HRESULT __stdcall WdsCliFreeStringArray(_Inout_updates_opt_(ulCount) PWSTR *ppwszArray, _In_ ULONG ulCount)
+fn	WdsCliFindFirstImage	dll=wdsclientapi x86=8	HRESULT __stdcall WdsCliFindFirstImage(_In_ HANDLE hSession, _Out_ PHANDLE phFindHandle)
+fn	WdsCliFindNextImage	dll=wdsclientapi x86=4	HRESULT __stdcall WdsCliFindNextImage(_In_ HANDLE Handle)
+fn	WdsCliGetEnumerationFlags	dll=wdsclientapi x86=8	HRESULT __stdcall WdsCliGetEnumerationFlags(_In_ HANDLE Handle, _Out_ PDWORD pdwFlags)
+fn	WdsCliGetImageHandleFromFindHandle	dll=wdsclientapi x86=8	HRESULT __stdcall WdsCliGetImageHandleFromFindHandle(_In_ HANDLE FindHandle, _Out_ PHANDLE phImageHandle)
+fn	WdsCliGetImageHandleFromTransferHandle	dll=wdsclientapi x86=8	HRESULT __stdcall WdsCliGetImageHandleFromTransferHandle(_In_ HANDLE hTransfer, _Out_ PHANDLE phImageHandle)
+fn	WdsCliCreateSession	dll=wdsclientapi x86=12	HRESULT __stdcall WdsCliCreateSession(_In_ PWSTR pwszServer, _In_opt_ PWDS_CLI_CRED pCred, _Out_ PHANDLE phSession)
+fn	WdsCliAuthorizeSession	dll=wdsclientapi x86=8	HRESULT __stdcall WdsCliAuthorizeSession(_Inout_ HANDLE hSession, _In_opt_ PWDS_CLI_CRED pCred)
+fn	WdsCliInitializeLog	dll=wdsclientapi x86=16	HRESULT __stdcall WdsCliInitializeLog(_In_ HANDLE hSession, _In_ ULONG ulClientArchitecture, _In_ PWSTR pwszClientId, _In_ PWSTR pwszClientAddress)
+fn	WdsCliLog	dll=wdsclientapi x86=c	HRESULT __stdcall WdsCliLog(_In_ HANDLE hSession, _In_ ULONG ulLogLevel, _In_ ULONG ulMessageCode, ...)
+fn	WdsCliGetImageName	dll=wdsclientapi x86=8	HRESULT __stdcall WdsCliGetImageName(_In_ HANDLE hIfh, _Out_ PWSTR *ppwszValue)
+fn	WdsCliGetImageDescription	dll=wdsclientapi x86=8	HRESULT __stdcall WdsCliGetImageDescription(_In_ HANDLE hIfh, _Out_ PWSTR *ppwszValue)
+fn	WdsCliGetImageType	dll=wdsclientapi x86=8	HRESULT __stdcall WdsCliGetImageType(_In_ HANDLE hIfh, _Out_ PWDS_CLI_IMAGE_TYPE pImageType)
+fn	WdsCliGetImageFiles	dll=wdsclientapi x86=12	HRESULT __stdcall WdsCliGetImageFiles(_In_ HANDLE hIfh, LPWSTR **pppwszFiles, _Out_ PDWORD pdwCount)
+fn	WdsCliGetImageLanguage	dll=wdsclientapi x86=8	HRESULT __stdcall WdsCliGetImageLanguage(_In_ HANDLE hIfh, _Out_ PWSTR *ppwszValue)
+fn	WdsCliGetImageLanguages	dll=wdsclientapi x86=12	HRESULT __stdcall WdsCliGetImageLanguages(_In_ HANDLE hIfh, PTSTR **pppszValues, _Out_ PDWORD pdwNumValues)
+fn	WdsCliGetImageVersion	dll=wdsclientapi x86=8	HRESULT __stdcall WdsCliGetImageVersion(_In_ HANDLE hIfh, _Out_ PWSTR *ppwszValue)
+fn	WdsCliGetImagePath	dll=wdsclientapi x86=8	HRESULT __stdcall WdsCliGetImagePath(_In_ HANDLE hIfh, _Out_ PWSTR *ppwszValue)
+fn	WdsCliGetImageIndex	dll=wdsclientapi x86=8	HRESULT __stdcall WdsCliGetImageIndex(_In_ HANDLE hIfh, _Out_ PDWORD pdwValue)
+fn	WdsCliGetImageArchitecture	dll=wdsclientapi x86=8	HRESULT __stdcall WdsCliGetImageArchitecture(_In_ HANDLE hIfh, _Out_ PDWORD pdwValue)
+fn	WdsCliGetImageLastModifiedTime	dll=wdsclientapi x86=8	HRESULT __stdcall WdsCliGetImageLastModifiedTime(_In_ HANDLE hIfh, _Out_ PSYSTEMTIME *ppSysTimeValue)
+fn	WdsCliGetImageSize	dll=wdsclientapi x86=8	HRESULT __stdcall WdsCliGetImageSize(_In_ HANDLE hIfh, _Out_ PULONGLONG pullValue)
+fn	WdsCliGetImageHalName	dll=wdsclientapi x86=8	HRESULT __stdcall WdsCliGetImageHalName(_In_ HANDLE hIfh, _Out_ PWSTR *ppwszValue)
+fn	WdsCliGetImageGroup	dll=wdsclientapi x86=8	HRESULT __stdcall WdsCliGetImageGroup(_In_ HANDLE hIfh, _Out_ PWSTR *ppwszValue)
+fn	WdsCliGetImageNamespace	dll=wdsclientapi x86=8	HRESULT __stdcall WdsCliGetImageNamespace(_In_ HANDLE hIfh, _Out_ PWSTR *ppwszValue)
+fn	WdsCliGetImageParameter	dll=wdsclientapi x86=16	HRESULT __stdcall WdsCliGetImageParameter(_In_ HANDLE hIfh, _In_ WDS_CLI_IMAGE_PARAM_TYPE ParamType, _Out_writes_bytes_(uResponseLen) PVOID pResponse, _In_ ULONG uResponseLen)
+fn	WdsCliGetTransferSize	dll=wdsclientapi x86=8	HRESULT __stdcall WdsCliGetTransferSize(_In_ HANDLE hIfh, _Out_ PULONGLONG pullValue)
+fn	WdsCliSetTransferBufferSize	dll=wdsclientapi x86=4	void __stdcall WdsCliSetTransferBufferSize(_In_ ULONG ulSizeInBytes)
+fn	WdsCliTransferImage	dll=wdsclientapi x86=28	HRESULT __stdcall WdsCliTransferImage(_In_ HANDLE hImage, _In_ PWSTR pwszLocalPath, _In_ DWORD dwFlags, _In_ DWORD dwReserved, _In_opt_ PFN_WdsCliCallback pfnWdsCliCallback, _In_opt_ PVOID pvUserData, _Out_ PHANDLE phTransfer)
+fn	WdsCliTransferFile	dll=wdsclientapi x86=36	HRESULT __stdcall WdsCliTransferFile(_In_ PCWSTR pwszServer, _In_ PCWSTR pwszNamespace, _In_ PCWSTR pwszRemoteFilePath, _In_ PCWSTR pwszLocalFilePath, _In_ DWORD dwFlags, _In_ DWORD dwReserved, _In_opt_ PFN_WdsCliCallback pfnWdsCliCallback, _In_opt_ PVOID pvUserData, _Out_ PHANDLE phTransfer)
+fn	WdsCliCancelTransfer	dll=wdsclientapi x86=4	HRESULT __stdcall WdsCliCancelTransfer(_In_ HANDLE hTransfer)
+fn	WdsCliWaitForTransfer	dll=wdsclientapi x86=4	HRESULT __stdcall WdsCliWaitForTransfer(_In_ HANDLE hTransfer)
+fn	WdsCliObtainDriverPackages	dll=wdsclientapi x86=16	HRESULT __stdcall WdsCliObtainDriverPackages(_In_ HANDLE hImage, PWSTR *ppwszServerName, PWSTR **pppwszDriverPackages, _Out_ ULONG *pulCount)
+fn	WdsCliObtainDriverPackagesEx	dll=wdsclientapi x86=20	HRESULT __stdcall WdsCliObtainDriverPackagesEx(_In_ HANDLE hSession, _In_ PWSTR pwszMachineInfo, PWSTR *ppwszServerName, PWSTR **pppwszDriverPackages, _Out_ ULONG *pulCount)
+fn	WdsCliGetDriverQueryXml	dll=wdsclientapi x86=8	HRESULT __stdcall WdsCliGetDriverQueryXml(_In_opt_ PWSTR pwszWinDirPath, PWSTR *ppwszDriverQuery)
+type	WDS_CLI_CRED,PWDS_CLI_CRED,LPWDS_CLI_CRED		typedef struct tagWDS_CLI_CRED { PCWSTR pwszUserName, pwszDomain, pwszPassword; } WDS_CLI_CRED, *PWDS_CLI_CRED, *LPWDS_CLI_CRED
+type	PFN_WdsCliTraceFunction		typedef void(__stdcall *PFN_WdsCliTraceFunction)(_In_ LPCWSTR pwszFormat, _In_ va_list Params)
+type	WDS_CLI_IMAGE_TYPE,PWDS_CLI_IMAGE_TYPE		typedef enum _WDS_CLI_IMAGE_TYPE { WDS_CLI_IMAGE_TYPE_UNKNOWN = 0, WDS_CLI_IMAGE_TYPE_WIM = 1, WDS_CLI_IMAGE_TYPE_VHD = 2, WDS_CLI_IMAGE_TYPE_VHDX = 3 } WDS_CLI_IMAGE_TYPE, *PWDS_CLI_IMAGE_TYPE
+type	WDS_CLI_IMAGE_PARAM_TYPE,PWDS_CLI_IMAGE_PARAM_TYPE		typedef enum _WDS_CLI_IMAGE_PARAM_TYPE { WDS_CLI_IMAGE_PARAM_UNKNOWN = 0, WDS_CLI_IMAGE_PARAM_SPARSE_FILE = 1, WDS_CLI_IMAGE_PARAM_SUPPORTED_FIRMWARES = 2, } WDS_CLI_IMAGE_PARAM_TYPE, *PWDS_CLI_IMAGE_PARAM_TYPE
+type	PFN_WdsCliCallback		typedef void(__stdcall *PFN_WdsCliCallback)(DWORD dwMessageId, _In_opt_ WPARAM wParam, _In_opt_ LPARAM lParam, _In_opt_ PVOID pvUserData)
+const	WDS_CLI_TRANSFER_ASYNCHRONOUS	1
+const	WDS_CLI_NO_SPARSE_FILE	2
+const	WdsCliFlagEnumFilterVersion	1
+const	WdsCliFlagEnumFilterFirmware	2
+const	WDS_CLI_IMAGE_TYPE_UNKNOWN	0
+const	WDS_CLI_IMAGE_TYPE_WIM	1
+const	WDS_CLI_IMAGE_TYPE_VHD	2
+const	WDS_CLI_IMAGE_TYPE_VHDX	3
+const	WDS_CLI_FIRMWARE_UNKNOWN	0
+const	WDS_CLI_FIRMWARE_BIOS	1
+const	WDS_CLI_FIRMWARE_EFI	2
+const	WDS_CLI_IMAGE_PARAM_UNKNOWN	0
+const	WDS_CLI_IMAGE_PARAM_SPARSE_FILE	1
+const	WDS_CLI_IMAGE_PARAM_SUPPORTED_FIRMWARES	2
+const	WDS_LOG_TYPE_CLIENT_ERROR	1
+const	WDS_LOG_TYPE_CLIENT_STARTED	2
+const	WDS_LOG_TYPE_CLIENT_FINISHED	3
+const	WDS_LOG_TYPE_CLIENT_IMAGE_SELECTED	4
+const	WDS_LOG_TYPE_CLIENT_APPLY_STARTED	5
+const	WDS_LOG_TYPE_CLIENT_APPLY_FINISHED	6
+const	WDS_LOG_TYPE_CLIENT_GENERIC_MESSAGE	7
+const	WDS_LOG_TYPE_CLIENT_UNATTEND_MODE	8
+const	WDS_LOG_TYPE_CLIENT_TRANSFER_START	9
+const	WDS_LOG_TYPE_CLIENT_TRANSFER_END	10
+const	WDS_LOG_TYPE_CLIENT_TRANSFER_DOWNGRADE	11
+const	WDS_LOG_TYPE_CLIENT_DOMAINJOINERROR	12
+const	WDS_LOG_TYPE_CLIENT_POST_ACTIONS_START	13
+const	WDS_LOG_TYPE_CLIENT_POST_ACTIONS_END	14
+const	WDS_LOG_TYPE_CLIENT_APPLY_STARTED_2	15
+const	WDS_LOG_TYPE_CLIENT_APPLY_FINISHED_2	16
+const	WDS_LOG_TYPE_CLIENT_DOMAINJOINERROR_2	17
+const	WDS_LOG_TYPE_CLIENT_DRIVER_PACKAGE_NOT_ACCESSIBLE	18
+const	WDS_LOG_TYPE_CLIENT_OFFLINE_DRIVER_INJECTION_START	19
+const	WDS_LOG_TYPE_CLIENT_OFFLINE_DRIVER_INJECTION_END	20
+const	WDS_LOG_TYPE_CLIENT_OFFLINE_DRIVER_INJECTION_FAILURE	21
+const	WDS_LOG_TYPE_CLIENT_IMAGE_SELECTED2	22
+const	WDS_LOG_TYPE_CLIENT_IMAGE_SELECTED3	23
+const	WDS_LOG_TYPE_CLIENT_MAX_CODE	24
+const	WDS_LOG_LEVEL_DISABLED	0
+const	WDS_LOG_LEVEL_ERROR	1
+const	WDS_LOG_LEVEL_WARNING	2
+const	WDS_LOG_LEVEL_INFO	3
+const	WDS_CLI_MSG_START	0
+const	WDS_CLI_MSG_COMPLETE	1
+const	WDS_CLI_MSG_PROGRESS	2
+const	WDS_CLI_MSG_TEXT	3

@@ -1,0 +1,5 @@
+fn	CallNtPowerInformation	dll=powrprof x86=20	LONG __stdcall CallNtPowerInformation(_In_ POWER_INFORMATION_LEVEL InformationLevel, _In_reads_bytes_opt_(InputBufferLength) PVOID InputBuffer, _In_ ULONG InputBufferLength, _Out_writes_bytes_opt_(OutputBufferLength) PVOID OutputBuffer, _In_ ULONG OutputBufferLength)
+fn	GetPwrCapabilities	dll=powrprof x86=4	BOOLEAN __stdcall GetPwrCapabilities(_Out_ PSYSTEM_POWER_CAPABILITIES lpspc)
+fn	PowerDeterminePlatformRoleEx	dll=powrprof x86=4	POWER_PLATFORM_ROLE __stdcall PowerDeterminePlatformRoleEx(_In_ ULONG Version)
+fn	PowerRegisterSuspendResumeNotification	dll=powrprof x86=12	DWORD __stdcall PowerRegisterSuspendResumeNotification(_In_ DWORD Flags, _In_ HANDLE Recipient, _Out_ PHPOWERNOTIFY RegistrationHandle)
+fn	PowerUnregisterSuspendResumeNotification	dll=powrprof x86=4	DWORD __stdcall PowerUnregisterSuspendResumeNotification(_Inout_ HPOWERNOTIFY RegistrationHandle)

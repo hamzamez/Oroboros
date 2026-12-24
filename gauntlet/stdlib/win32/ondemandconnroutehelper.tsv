@@ -1,0 +1,10 @@
+fn	OnDemandGetRoutingHint	dll=ondemandconnroutehelper x86=8	extern HRESULT __stdcall OnDemandGetRoutingHint(_In_ PCWSTR destinationHostName, _Out_ DWORD *interfaceIndex)
+fn	OnDemandRegisterNotification	dll=ondemandconnroutehelper x86=12	extern HRESULT __stdcall OnDemandRegisterNotification(_In_ ONDEMAND_NOTIFICATION_CALLBACK callback, _In_opt_ void *callbackContext, _Out_ HANDLE *registrationHandle)
+fn	OnDemandUnRegisterNotification	dll=ondemandconnroutehelper x86=4	extern HRESULT __stdcall OnDemandUnRegisterNotification(_In_ HANDLE registrationHandle)
+fn	GetInterfaceContextTableForHostName	dll=ondemandconnroutehelper x86=24	extern HRESULT __stdcall GetInterfaceContextTableForHostName(_In_opt_ PCWSTR HostName, _In_opt_ PCWSTR ProxyName, _In_ DWORD Flags, _In_reads_bytes_opt_(ConnectionProfileFilterRawDataSize) BYTE *ConnectionProfileFilterRawData, _In_ DWORD ConnectionProfileFilterRawDataSize, NET_INTERFACE_CONTEXT_TABLE **InterfaceContextTable)
+fn	FreeInterfaceContextTable	dll=ondemandconnroutehelper x86=4	extern void __stdcall FreeInterfaceContextTable(_In_ NET_INTERFACE_CONTEXT_TABLE *InterfaceContextTable)
+type	ONDEMAND_NOTIFICATION_CALLBACK		typedef void(__stdcall *ONDEMAND_NOTIFICATION_CALLBACK)(_In_opt_ void *)
+type	NET_INTERFACE_CONTEXT		typedef struct _NET_INTERFACE_CONTEXT { ULONG InterfaceIndex; LPWSTR ConfigurationName; } NET_INTERFACE_CONTEXT
+type	NET_INTERFACE_CONTEXT_TABLE		typedef struct _NET_INTERFACE_CONTEXT_TABLE { HANDLE InterfaceContextHandle; UINT NumberOfEntries; NET_INTERFACE_CONTEXT *InterfaceContextArray; } NET_INTERFACE_CONTEXT_TABLE
+const	NET_INTERFACE_FLAG_NONE	0
+const	NET_INTERFACE_FLAG_CONNECT_IF_NEEDED	1

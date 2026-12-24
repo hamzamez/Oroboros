@@ -1,0 +1,1 @@
+type	USAGE,PUSAGE		typedef USHORT USAGE, *PUSAGE

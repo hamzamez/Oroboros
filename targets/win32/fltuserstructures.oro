@@ -1,0 +1,10 @@
+// fltuserstructures.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/fltuserstructures.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/fltuserstructures {
+    use windows/winnt
+    pub set FILTER_INFORMATION_CLASS = -2^31..2^31-1
+    pub set FILTER_VOLUME_INFORMATION_CLASS = -2^31..2^31-1
+    pub set HFILTER = winnt.HANDLE
+    pub set HFILTER_INSTANCE = winnt.HANDLE
+    pub set INSTANCE_INFORMATION_CLASS = -2^31..2^31-1
+}

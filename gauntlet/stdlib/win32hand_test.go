@@ -11,6 +11,7 @@ import (
 
 	"github.com/hamzamez/oroboros/core"
 	"github.com/hamzamez/oroboros/emit"
+	"github.com/hamzamez/oroboros/gauntlet/stdlib/winhdr"
 )
 
 // A WIN32 DECLARATION WRITTEN BY HAND IS ITS PROTOTYPE (ADR 0094, 0126).
@@ -44,13 +45,14 @@ func TestWin32DeclarationsAreTheirPrototypes(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	written := byHand(t)
 	modules := map[string]bool{}
 	for n, p := range hand.Prims.All() {
 		// a family's member (ADR 0141) is checked against the prototype of
 		// the function it calls, in that function's header; a raw call (an
 		// Option result or argument, ADR 0146) as its declaration
 		n = declOf(n)
-		if p.CSym != "" && strings.HasPrefix(n, "windows/") && !isMember(n, p) {
+		if p.CSym != "" && strings.HasPrefix(n, "windows/") && written(n) && !isMember(n, p) {
 			modules[n[:strings.LastIndex(n, ".")]] = true
 		}
 	}
@@ -88,14 +90,14 @@ func TestWin32DeclarationsAreTheirPrototypes(t *testing.T) {
 		// a segment variant is derived from its declaration, which is checked
 		// against the prototype in its place (ADR 0132), as a lending variant is
 		// (emit/lend.go)
-		if p.CSym != "" && modules[moduleOfName(n)] && !strings.Contains(n, "#seg") && p.LendOf == "" &&
+		if p.CSym != "" && modules[moduleOfName(n)] && written(n) && !strings.Contains(n, "#seg") && p.LendOf == "" &&
 			!isMember(n, p) { // a member is checked below, in its family's header or in another
 			names = append(names, n)
 		}
 		// A FAMILY'S MEMBER (ADR 0084's P5, ADR 0141): its C arguments against
 		// the SDK's declaration of the function it calls, a constant within the
 		// prototype's set at its position.
-		if p.CSym != "" && strings.HasPrefix(n, "windows/") && isMember(n, p) {
+		if p.CSym != "" && strings.HasPrefix(n, "windows/") && written(n) && isMember(n, p) {
 			g, ok := sdkByCSym(tg, p.CSym)
 			if _, macro := win32Exempt["windows/winnt."+p.CSym]; !ok && macro {
 				continue // a reader of what a message lends: a macro in the SDK, checked by its prototype here
@@ -211,6 +213,20 @@ func TestWin32DeclarationsAreTheirPrototypes(t *testing.T) {
 		t.Error("planted: a name the SDK lacks was not caught")
 	}
 	tg.DeletePrim("windows/fileapi.Bogus")
+}
+
+// byHand says a name is one a person declared, above the line below which gauntlet/stdlib/wingen.go drafts (win32draft_test.go checks those).
+func byHand(t *testing.T) func(string) bool {
+	hand, err := winhdr.ReadHand(filepath.Join(root, "targets"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return func(n string) bool {
+		m, f, _ := strings.Cut(strings.TrimPrefix(n, "windows/"), ".")
+		f, _, _ = strings.Cut(f, "#")
+		h := hand[m]
+		return h != nil && h.Fns[f]
+	}
 }
 
 // lacksPrototype is the loop's refusal of a hand name: not exempt, and no
@@ -605,12 +621,13 @@ func TestTheSurveysModelCallsWhatTheTargetDeclares(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	written := byHand(t)
 	// what a program calls: an operation over addresses is the target's own (ADR 0084 item 3, finding 213), and
 	// the process's command line, a pointer by its prototype, is a kind of its own here
 	declared := map[string]bool{}
 	own := map[string]bool{"GetCommandLineA": true, "lstrcpynA": true}
 	for n, p := range hand.Prims.All() {
-		if p.CSym != "" && strings.HasPrefix(n, "windows/") && !strings.Contains(n, "#seg") && hand.Address(declOf(n)) == "" && !own[p.CSym] {
+		if p.CSym != "" && strings.HasPrefix(n, "windows/") && written(declOf(n)) && !strings.Contains(n, "#seg") && hand.Address(declOf(n)) == "" && !own[p.CSym] {
 			declared[p.CSym] = true
 		}
 	}

@@ -1,0 +1,15 @@
+// smbclnt.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/smbclnt.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/smbclnt {
+    use windows/basetsd
+    use windows/bcrypt
+    use windows/guiddef
+    use windows/minwindef
+    use windows/winnt
+    pub fn RegisterAppInstance(ProcessHandle ∈ winnt.HANDLE, AppInstanceId ∈ guiddef.GUID, ChildrenInheritAppInstance ∈ minwindef.BOOL) (r ∈ minwindef.DWORD) { host expr call RegisterAppInstance(ProcessHandle, &AppInstanceId, ChildrenInheritAppInstance) stdcall lib "ntlanman" }
+    pub fn RegisterAppInstanceVersion(AppInstanceId ∈ guiddef.GUID, InstanceVersionHigh ∈ basetsd.UINT64, InstanceVersionLow ∈ basetsd.UINT64) (r ∈ minwindef.DWORD) { host expr call RegisterAppInstanceVersion(&AppInstanceId, InstanceVersionHigh, InstanceVersionLow) stdcall lib "ntlanman" }
+    pub fn QueryAppInstanceVersion(AppInstanceId ∈ guiddef.GUID) (InstanceVersionHigh ∈ basetsd.UINT64, InstanceVersionLow ∈ basetsd.UINT64, VersionStatus ∈ bcrypt.NTSTATUS, r ∈ minwindef.DWORD) { host expr call QueryAppInstanceVersion(&AppInstanceId, &InstanceVersionHigh, &InstanceVersionLow, &VersionStatus) stdcall lib "ntlanman" }
+    pub fn ResetAllAppInstanceVersions() (r ∈ minwindef.DWORD) { host expr call ResetAllAppInstanceVersions stdcall lib "ntlanman" }
+    pub fn SetAppInstanceCsvFlags(ProcessHandle ∈ winnt.HANDLE, Mask ∈ minwindef.ULONG, Flags ∈ minwindef.ULONG) (r ∈ minwindef.DWORD) { host expr call SetAppInstanceCsvFlags stdcall lib "ntlanman" }
+    pub SET_APPINSTANCE_CSV_FLAGS_VALID_ONLY_IF_CSV_COORDINATOR = 1
+}

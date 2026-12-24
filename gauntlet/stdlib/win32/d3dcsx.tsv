@@ -1,0 +1,15 @@
+fn	D3DX11CreateScan	dll=d3dcsx x86=16	HRESULT __stdcall D3DX11CreateScan(_In_ ID3D11DeviceContext *pDeviceContext, UINT MaxElementScanSize, UINT MaxScanCount, _Out_ ID3DX11Scan **ppScan)
+fn	D3DX11CreateSegmentedScan	dll=d3dcsx x86=12	HRESULT __stdcall D3DX11CreateSegmentedScan(_In_ ID3D11DeviceContext *pDeviceContext, UINT MaxElementScanSize, _Out_ ID3DX11SegmentedScan **ppScan)
+fn	D3DX11CreateFFT	dll=d3dcsx x86=20	HRESULT __stdcall D3DX11CreateFFT(ID3D11DeviceContext *pDeviceContext, _In_ const D3DX11_FFT_DESC *pDesc, UINT Flags, _Out_ D3DX11_FFT_BUFFER_INFO *pBufferInfo, _Out_ ID3DX11FFT **ppFFT)
+fn	D3DX11CreateFFT1DReal	dll=d3dcsx x86=20	HRESULT __stdcall D3DX11CreateFFT1DReal(ID3D11DeviceContext *pDeviceContext, UINT X, UINT Flags, _Out_ D3DX11_FFT_BUFFER_INFO *pBufferInfo, _Out_ ID3DX11FFT **ppFFT)
+fn	D3DX11CreateFFT1DComplex	dll=d3dcsx x86=20	HRESULT __stdcall D3DX11CreateFFT1DComplex(ID3D11DeviceContext *pDeviceContext, UINT X, UINT Flags, _Out_ D3DX11_FFT_BUFFER_INFO *pBufferInfo, _Out_ ID3DX11FFT **ppFFT)
+fn	D3DX11CreateFFT2DReal	dll=d3dcsx x86=24	HRESULT __stdcall D3DX11CreateFFT2DReal(ID3D11DeviceContext *pDeviceContext, UINT X, UINT Y, UINT Flags, _Out_ D3DX11_FFT_BUFFER_INFO *pBufferInfo, _Out_ ID3DX11FFT **ppFFT)
+fn	D3DX11CreateFFT2DComplex	dll=d3dcsx x86=24	HRESULT __stdcall D3DX11CreateFFT2DComplex(ID3D11DeviceContext *pDeviceContext, UINT X, UINT Y, UINT Flags, _Out_ D3DX11_FFT_BUFFER_INFO *pBufferInfo, _Out_ ID3DX11FFT **ppFFT)
+fn	D3DX11CreateFFT3DReal	dll=d3dcsx x86=28	HRESULT __stdcall D3DX11CreateFFT3DReal(ID3D11DeviceContext *pDeviceContext, UINT X, UINT Y, UINT Z, UINT Flags, _Out_ D3DX11_FFT_BUFFER_INFO *pBufferInfo, _Out_ ID3DX11FFT **ppFFT)
+fn	D3DX11CreateFFT3DComplex	dll=d3dcsx x86=28	HRESULT __stdcall D3DX11CreateFFT3DComplex(ID3D11DeviceContext *pDeviceContext, UINT X, UINT Y, UINT Z, UINT Flags, _Out_ D3DX11_FFT_BUFFER_INFO *pBufferInfo, _Out_ ID3DX11FFT **ppFFT)
+type	ID3DX11Scan		typedef struct ID3DX11Scan { struct ID3DX11ScanVtbl *lpVtbl; } ID3DX11Scan
+type	ID3DX11SegmentedScan		typedef struct ID3DX11SegmentedScan { struct ID3DX11SegmentedScanVtbl *lpVtbl; } ID3DX11SegmentedScan
+type	ID3DX11FFT		typedef struct ID3DX11FFT { struct ID3DX11FFTVtbl *lpVtbl; } ID3DX11FFT
+type	D3DX11_FFT_DATA_TYPE		typedef enum D3DX11_FFT_DATA_TYPE { D3DX11_FFT_DATA_TYPE_REAL, D3DX11_FFT_DATA_TYPE_COMPLEX, } D3DX11_FFT_DATA_TYPE
+type	D3DX11_FFT_DESC		typedef struct D3DX11_FFT_DESC { UINT NumDimensions; UINT ElementLengths[32]; UINT DimensionMask; D3DX11_FFT_DATA_TYPE Type; } D3DX11_FFT_DESC
+type	D3DX11_FFT_BUFFER_INFO		typedef struct D3DX11_FFT_BUFFER_INFO { _Field_range_(0, 4) UINT NumTempBufferSizes; UINT TempBufferFloatSizes[4]; _Field_range_(0, 4) UINT NumPrecomputeBufferSizes; UINT PrecomputeBufferFloatSizes[4]; } D3DX11_FFT_BUFFER_INFO

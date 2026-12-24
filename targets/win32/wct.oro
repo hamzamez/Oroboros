@@ -1,0 +1,44 @@
+// wct.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/wct.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/wct {
+    use windows/basetsd
+    use windows/minwindef
+    pub set HWCT = host "HWCT__*"
+    pub fn OpenThreadWaitChainSession(Flags ∈ minwindef.DWORD, callback ∈ Option(ptr)) (r ∈ Option(HWCT)) { host expr call OpenThreadWaitChainSession stdcall lib "advapi32" niche NULL }
+    pub fn CloseThreadWaitChainSession(WctHandle ∈ HWCT) () { host stmt call CloseThreadWaitChainSession stdcall lib "advapi32" }
+    pub WCT_MAX_NODE_COUNT = 16
+    pub WCT_OBJNAME_LENGTH = 128
+    pub WCT_ASYNC_OPEN_FLAG = 1
+    pub WCTP_OPEN_ALL_FLAGS = 1
+    pub WCT_OUT_OF_PROC_FLAG = 1
+    pub WCT_OUT_OF_PROC_COM_FLAG = 2
+    pub WCT_OUT_OF_PROC_CS_FLAG = 4
+    pub WCT_NETWORK_IO_FLAG = 8
+    pub WCTP_GETINFO_ALL_FLAGS = 7
+    pub WctCriticalSectionType = 1
+    pub WctSendMessageType = 2
+    pub WctMutexType = 3
+    pub WctAlpcType = 4
+    pub WctComType = 5
+    pub WctThreadWaitType = 6
+    pub WctProcessWaitType = 7
+    pub WctThreadType = 8
+    pub WctComActivationType = 9
+    pub WctUnknownType = 10
+    pub WctSocketIoType = 11
+    pub WctSmbIoType = 12
+    pub WctMaxType = 13
+    pub WctStatusNoAccess = 1
+    pub WctStatusRunning = 2
+    pub WctStatusBlocked = 3
+    pub WctStatusPidOnly = 4
+    pub WctStatusPidOnlyRpcss = 5
+    pub WctStatusOwned = 6
+    pub WctStatusNotOwned = 7
+    pub WctStatusAbandoned = 8
+    pub WctStatusUnknown = 9
+    pub WctStatusError = 10
+    pub WctStatusMax = 11
+}
+// left out, a table of WAITCHAIN_NODE_INFO, and a C table here is of bytes: GetThreadWaitChain
+// left out, it is given a function, and SAL does not say until when the host calls it: RegisterWaitChainCOMCallback

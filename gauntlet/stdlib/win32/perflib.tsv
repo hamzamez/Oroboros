@@ -1,0 +1,79 @@
+fn	PerfStartProvider	dll=advapi32 x86=12	ULONG __stdcall PerfStartProvider(_In_ LPGUID ProviderGuid, _In_opt_ PERFLIBREQUEST ControlCallback, _Out_ HANDLE *phProvider)
+fn	PerfStartProviderEx	dll=advapi32 x86=12	ULONG __stdcall PerfStartProviderEx(_In_ LPGUID ProviderGuid, _In_opt_ PPERF_PROVIDER_CONTEXT ProviderContext, _Out_ PHANDLE Provider)
+fn	PerfStopProvider	dll=advapi32 x86=4	ULONG __stdcall PerfStopProvider(_In_ HANDLE ProviderHandle)
+fn	PerfSetCounterSetInfo	dll=advapi32 x86=12	ULONG __stdcall PerfSetCounterSetInfo(_In_ HANDLE ProviderHandle, _Inout_updates_bytes_(TemplateSize) PPERF_COUNTERSET_INFO Template, _In_ ULONG TemplateSize)
+fn	PerfCreateInstance	dll=advapi32 x86=16	PPERF_COUNTERSET_INSTANCE __stdcall PerfCreateInstance(_In_ HANDLE ProviderHandle, _In_ LPCGUID CounterSetGuid, _In_ PCWSTR Name, _In_ ULONG Id)
+fn	PerfDeleteInstance	dll=advapi32 x86=8	ULONG __stdcall PerfDeleteInstance(_In_ HANDLE Provider, _In_ PPERF_COUNTERSET_INSTANCE InstanceBlock)
+fn	PerfQueryInstance	dll=advapi32 x86=16	PPERF_COUNTERSET_INSTANCE __stdcall PerfQueryInstance(_In_ HANDLE ProviderHandle, _In_ LPCGUID CounterSetGuid, _In_ PCWSTR Name, _In_ ULONG Id)
+fn	PerfSetCounterRefValue	dll=advapi32 x86=16	ULONG __stdcall PerfSetCounterRefValue(_In_ HANDLE Provider, _Inout_ PPERF_COUNTERSET_INSTANCE Instance, _In_ ULONG CounterId, _In_ PVOID Address)
+fn	PerfSetULongCounterValue	dll=advapi32 x86=16	ULONG __stdcall PerfSetULongCounterValue(_In_ HANDLE Provider, _Inout_ PPERF_COUNTERSET_INSTANCE Instance, _In_ ULONG CounterId, _In_ ULONG Value)
+fn	PerfSetULongLongCounterValue	dll=advapi32 x86=20	ULONG __stdcall PerfSetULongLongCounterValue(_In_ HANDLE Provider, _Inout_ PPERF_COUNTERSET_INSTANCE Instance, _In_ ULONG CounterId, _In_ ULONGLONG Value)
+fn	PerfIncrementULongCounterValue	dll=advapi32 x86=16	ULONG __stdcall PerfIncrementULongCounterValue(_In_ HANDLE Provider, _Inout_ PPERF_COUNTERSET_INSTANCE Instance, _In_ ULONG CounterId, _In_ ULONG Value)
+fn	PerfIncrementULongLongCounterValue	dll=advapi32 x86=20	ULONG __stdcall PerfIncrementULongLongCounterValue(_In_ HANDLE Provider, _Inout_ PPERF_COUNTERSET_INSTANCE Instance, _In_ ULONG CounterId, _In_ ULONGLONG Value)
+fn	PerfDecrementULongCounterValue	dll=advapi32 x86=16	ULONG __stdcall PerfDecrementULongCounterValue(_In_ HANDLE Provider, _Inout_ PPERF_COUNTERSET_INSTANCE Instance, _In_ ULONG CounterId, _In_ ULONG Value)
+fn	PerfDecrementULongLongCounterValue	dll=advapi32 x86=20	ULONG __stdcall PerfDecrementULongLongCounterValue(_In_ HANDLE Provider, _Inout_ PPERF_COUNTERSET_INSTANCE Instance, _In_ ULONG CounterId, _In_ ULONGLONG Value)
+fn	PerfEnumerateCounterSet	dll=advapi32 x86=16	_Success_(return == 0L) ULONG __stdcall PerfEnumerateCounterSet(_In_opt_z_ LPCWSTR szMachine, _Out_opt_cap_post_count_(cCounterSetIds, *pcCounterSetIdsActual) LPGUID pCounterSetIds, DWORD cCounterSetIds, _Out_ LPDWORD pcCounterSetIdsActual)
+fn	PerfEnumerateCounterSetInstances	dll=advapi32 x86=20	_Success_(return == 0L) ULONG __stdcall PerfEnumerateCounterSetInstances(_In_opt_z_ LPCWSTR szMachine, _In_ LPCGUID pCounterSetId, _Out_opt_bytecap_post_bytecount_(cbInstances, *pcbInstancesActual) PPERF_INSTANCE_HEADER pInstances, DWORD cbInstances, _Out_ LPDWORD pcbInstancesActual)
+fn	PerfQueryCounterSetRegistrationInfo	dll=advapi32 x86=28	_Success_(return == 0L) ULONG __stdcall PerfQueryCounterSetRegistrationInfo(_In_opt_z_ LPCWSTR szMachine, _In_ LPCGUID pCounterSetId, PerfRegInfoType requestCode, DWORD requestLangId, _Out_opt_bytecap_post_bytecount_(cbRegInfo, *pcbRegInfoActual) LPBYTE pbRegInfo, DWORD cbRegInfo, _Out_ LPDWORD pcbRegInfoActual)
+fn	PerfOpenQueryHandle	dll=advapi32 x86=8	_Success_(return == 0L) ULONG __stdcall PerfOpenQueryHandle(_In_opt_z_ LPCWSTR szMachine, _Out_ HANDLE *phQuery)
+fn	PerfCloseQueryHandle	dll=advapi32 x86=4	_Success_(return == 0L) ULONG __stdcall PerfCloseQueryHandle(_In_ HANDLE hQuery)
+fn	PerfQueryCounterInfo	dll=advapi32 x86=16	_Success_(return == 0L) ULONG __stdcall PerfQueryCounterInfo(_In_ HANDLE hQuery, _Out_opt_bytecap_post_bytecount_(cbCounters, *pcbCountersActual) PPERF_COUNTER_IDENTIFIER pCounters, DWORD cbCounters, _Out_ LPDWORD pcbCountersActual)
+fn	PerfQueryCounterData	dll=advapi32 x86=16	_Success_(return == 0L) ULONG __stdcall PerfQueryCounterData(_In_ HANDLE hQuery, _Out_opt_bytecap_post_bytecount_(cbCounterBlock, *pcbCounterBlockActual) PPERF_DATA_HEADER pCounterBlock, DWORD cbCounterBlock, _Out_ LPDWORD pcbCounterBlockActual)
+fn	PerfAddCounters	dll=advapi32 x86=12	_Success_(return == 0L) ULONG __stdcall PerfAddCounters(_In_ HANDLE hQuery, _Inout_bytecount_(cbCounters) PPERF_COUNTER_IDENTIFIER pCounters, DWORD cbCounters)
+fn	PerfDeleteCounters	dll=advapi32 x86=12	_Success_(return == 0L) ULONG __stdcall PerfDeleteCounters(_In_ HANDLE hQuery, _Inout_bytecount_(cbCounters) PPERF_COUNTER_IDENTIFIER pCounters, DWORD cbCounters)
+type	PERF_COUNTERSET_INFO,PPERF_COUNTERSET_INFO		typedef struct _PERF_COUNTERSET_INFO { GUID CounterSetGuid; GUID ProviderGuid; ULONG NumCounters; ULONG InstanceType; } PERF_COUNTERSET_INFO, *PPERF_COUNTERSET_INFO
+type	PERF_COUNTERSET_INSTANCE,PPERF_COUNTERSET_INSTANCE		typedef struct _PERF_COUNTERSET_INSTANCE { GUID CounterSetGuid; ULONG dwSize; ULONG InstanceId; ULONG InstanceNameOffset; ULONG InstanceNameSize; } PERF_COUNTERSET_INSTANCE, *PPERF_COUNTERSET_INSTANCE
+type	PERFLIBREQUEST		typedef ULONG(__stdcall *PERFLIBREQUEST)(ULONG RequestCode, PVOID Buffer, ULONG BufferSize)
+type	PERF_MEM_ALLOC		typedef LPVOID(__stdcall *PERF_MEM_ALLOC)(SIZE_T AllocSize, LPVOID pContext)
+type	PERF_MEM_FREE		typedef void(__stdcall *PERF_MEM_FREE)(LPVOID pBuffer, LPVOID pContext)
+type	PERF_PROVIDER_CONTEXT,PPERF_PROVIDER_CONTEXT		typedef struct _PROVIDER_CONTEXT { DWORD ContextSize; DWORD Reserved; PERFLIBREQUEST ControlCallback; PERF_MEM_ALLOC MemAllocRoutine; PERF_MEM_FREE MemFreeRoutine; LPVOID pMemContext; } PERF_PROVIDER_CONTEXT, *PPERF_PROVIDER_CONTEXT
+type	PERF_INSTANCE_HEADER,PPERF_INSTANCE_HEADER		typedef struct _PERF_INSTANCE_HEADER { ULONG Size; ULONG InstanceId; } PERF_INSTANCE_HEADER, *PPERF_INSTANCE_HEADER
+type	PerfRegInfoType		typedef enum _PerfRegInfoType { PERF_REG_COUNTERSET_STRUCT = 1, PERF_REG_COUNTER_STRUCT, PERF_REG_COUNTERSET_NAME_STRING, PERF_REG_COUNTERSET_HELP_STRING, PERF_REG_COUNTER_NAME_STRINGS, PERF_REG_COUNTER_HELP_STRINGS, PERF_REG_PROVIDER_NAME, PERF_REG_PROVIDER_GUID, PERF_REG_COUNTERSET_ENGLISH_NAME, PERF_REG_COUNTER_ENGLISH_NAMES } PerfRegInfoType
+type	PERF_COUNTER_IDENTIFIER,PPERF_COUNTER_IDENTIFIER		typedef struct _PERF_COUNTER_IDENTIFIER { GUID CounterSetGuid; ULONG Status; ULONG Size; ULONG CounterId; ULONG InstanceId; ULONG Index; ULONG Reserved; } PERF_COUNTER_IDENTIFIER, *PPERF_COUNTER_IDENTIFIER
+type	PERF_DATA_HEADER,PPERF_DATA_HEADER		typedef struct _PERF_DATA_HEADER { ULONG dwTotalSize; ULONG dwNumCounters; LONGLONG PerfTimeStamp; LONGLONG PerfTime100NSec; LONGLONG PerfFreq; SYSTEMTIME SystemTime; } PERF_DATA_HEADER, *PPERF_DATA_HEADER
+const	PERF_PROVIDER_USER_MODE	0
+const	PERF_PROVIDER_KERNEL_MODE	1
+const	PERF_PROVIDER_DRIVER	2
+const	PERF_COUNTERSET_FLAG_MULTIPLE	2
+const	PERF_COUNTERSET_FLAG_AGGREGATE	4
+const	PERF_COUNTERSET_FLAG_HISTORY	8
+const	PERF_COUNTERSET_FLAG_INSTANCE	16
+const	PERF_COUNTERSET_SINGLE_INSTANCE	0
+const	PERF_COUNTERSET_MULTI_INSTANCES	2
+const	PERF_COUNTERSET_SINGLE_AGGREGATE	4
+const	PERF_COUNTERSET_MULTI_AGGREGATE	6
+const	PERF_COUNTERSET_SINGLE_AGGREGATE_HISTORY	12
+const	PERF_COUNTERSET_INSTANCE_AGGREGATE	22
+const	PERF_AGGREGATE_UNDEFINED	0
+const	PERF_AGGREGATE_TOTAL	1
+const	PERF_AGGREGATE_AVG	2
+const	PERF_AGGREGATE_MIN	3
+const	PERF_AGGREGATE_MAX	4
+const	PERF_ATTRIB_BY_REFERENCE	1
+const	PERF_ATTRIB_NO_DISPLAYABLE	2
+const	PERF_ATTRIB_NO_GROUP_SEPARATOR	4
+const	PERF_ATTRIB_DISPLAY_AS_REAL	8
+const	PERF_ATTRIB_DISPLAY_AS_HEX	16
+const	PERF_WILDCARD_COUNTER	4294967295
+const	PERF_MAX_INSTANCE_NAME	1024
+const	PERF_ADD_COUNTER	1
+const	PERF_REMOVE_COUNTER	2
+const	PERF_ENUM_INSTANCES	3
+const	PERF_COLLECT_START	5
+const	PERF_COLLECT_END	6
+const	PERF_FILTER	9
+const	PERF_REG_COUNTERSET_STRUCT	1
+const	PERF_REG_COUNTER_STRUCT	2
+const	PERF_REG_COUNTERSET_NAME_STRING	3
+const	PERF_REG_COUNTERSET_HELP_STRING	4
+const	PERF_REG_COUNTER_NAME_STRINGS	5
+const	PERF_REG_COUNTER_HELP_STRINGS	6
+const	PERF_REG_PROVIDER_NAME	7
+const	PERF_REG_PROVIDER_GUID	8
+const	PERF_REG_COUNTERSET_ENGLISH_NAME	9
+const	PERF_REG_COUNTER_ENGLISH_NAMES	10
+const	PERF_ERROR_RETURN	0
+const	PERF_SINGLE_COUNTER	1
+const	PERF_MULTIPLE_COUNTERS	2
+const	PERF_MULTIPLE_INSTANCES	4
+const	PERF_COUNTERSET	6

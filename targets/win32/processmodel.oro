@@ -1,0 +1,22 @@
+// processmodel.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/processmodel.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/processmodel {
+    use windows/minwindef
+    use windows/winnt
+    pub set HLEARNINGMODE_TRACE = host "HLEARNINGMODE_TRACE__*"
+    pub set HPROCESS_SECURITY_ENVIRONMENT = host "HPROCESS_SECURITY_ENVIRONMENT__*"
+    pub set PROCESS_SECURITY_ENVIRONMENT_FLAGS = -2^31..2^31-1
+    pub set PROCESS_SECURITY_ENVIRONMENT_SUPPORT_FLAGS = -2^31..2^31-1
+    pub fn IsProcessSecurityEnvironmentVersionSupported(major ∈ minwindef.DWORD) (available ∈ winnt.BOOLEAN, minor ∈ minwindef.DWORD, r ∈ winnt.HRESULT) { host expr call IsProcessSecurityEnvironmentVersionSupported(major, &available, &minor) stdcall lib "api-win-appmodel-processmodel" }
+    pub fn QueryProcessSecurityEnvironmentSupport() (supportFlags ∈ PROCESS_SECURITY_ENVIRONMENT_SUPPORT_FLAGS, r ∈ winnt.HRESULT) { host expr call QueryProcessSecurityEnvironmentSupport(&supportFlags) stdcall lib "api-win-appmodel-processmodel" }
+    pub fn CancelProcessSecurityEnvironmentTerminateOnClose(securityEnvironment ∈ HPROCESS_SECURITY_ENVIRONMENT) (r ∈ winnt.HRESULT) { host expr call CancelProcessSecurityEnvironmentTerminateOnClose stdcall lib "api-win-appmodel-processmodel" }
+    pub fn CloseProcessSecurityEnvironment(securityEnvironment ∈ HPROCESS_SECURITY_ENVIRONMENT) () { host stmt call CloseProcessSecurityEnvironment stdcall lib "api-win-appmodel-processmodel" }
+    pub fn StopLearningModeTrace(learningModeTrace ∈ HLEARNINGMODE_TRACE, outputEtlPath ∈ Option(ptr)) (r ∈ winnt.HRESULT) { host expr call StopLearningModeTrace stdcall lib "api-win-appmodel-processmodel" }
+    pub fn CloseLearningModeTrace(learningModeTrace ∈ HLEARNINGMODE_TRACE) () { host stmt call CloseLearningModeTrace stdcall lib "api-win-appmodel-processmodel" }
+    pub PROCESS_SECURITY_ENVIRONMENT_FLAG_NONE = 0
+    pub PROCESS_SECURITY_ENVIRONMENT_FLAG_TERMINATE_ON_CLOSE = 1
+    pub PSE_SUPPORT_NONE = 0
+    pub PSE_SUPPORT_FS_DENY = 1
+    pub PSE_SUPPORT_NETWORK_PROXY = 2
+}
+// left out, a pointer whose direction the header does not say: CreateProcessSecurityEnvironment, StartLearningModeTrace

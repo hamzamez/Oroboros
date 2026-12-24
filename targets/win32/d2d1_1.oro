@@ -1,0 +1,8 @@
+// d2d1_1.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/d2d1_1.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/d2d1_1 {
+    pub set D2D1_COLOR_SPACE = -2^31..2^31-1
+}
+// left out, D3DCOLORVALUE: its field r is a floating-point number: D2D1ConvertColorSpace
+// left out, a COM interface: D2D1CreateDevice, D2D1CreateDeviceContext
+// left out, a floating-point number, which no C call takes here: D2D1SinCos, D2D1Tan, D2D1Vec3Length

@@ -1,0 +1,55 @@
+// consoleapi2.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/consoleapi2.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/consoleapi2 {
+    use windows/minwindef
+    use windows/wincontypes
+    use windows/winnt
+    pub set CONSOLE_CURSOR_INFO = record { dwSize ∈ minwindef.DWORD, bVisible ∈ minwindef.BOOL }
+    repr CONSOLE_CURSOR_INFO c(dwSize, bVisible)
+    pub set CONSOLE_SCREEN_BUFFER_INFO = record { dwSize ∈ wincontypes.COORD, dwCursorPosition ∈ wincontypes.COORD, wAttributes ∈ minwindef.WORD, srWindow ∈ wincontypes.SMALL_RECT, dwMaximumWindowSize ∈ wincontypes.COORD }
+    repr CONSOLE_SCREEN_BUFFER_INFO c(dwSize, dwCursorPosition, wAttributes, srWindow, dwMaximumWindowSize)
+    pub fn FillConsoleOutputCharacterA(hConsoleOutput ∈ winnt.HANDLE, cCharacter ∈ winnt.CHAR, nLength ∈ minwindef.DWORD, dwWriteCoord ∈ wincontypes.COORD) (lpNumberOfCharsWritten ∈ minwindef.DWORD, r ∈ minwindef.BOOL) { host expr call FillConsoleOutputCharacterA(hConsoleOutput, cCharacter, nLength, dwWriteCoord, &lpNumberOfCharsWritten) stdcall lib "kernel32" }
+    pub fn FillConsoleOutputAttribute(hConsoleOutput ∈ winnt.HANDLE, wAttribute ∈ minwindef.WORD, nLength ∈ minwindef.DWORD, dwWriteCoord ∈ wincontypes.COORD) (lpNumberOfAttrsWritten ∈ minwindef.DWORD, r ∈ minwindef.BOOL) { host expr call FillConsoleOutputAttribute(hConsoleOutput, wAttribute, nLength, dwWriteCoord, &lpNumberOfAttrsWritten) stdcall lib "kernel32" }
+    pub fn GenerateConsoleCtrlEvent(dwCtrlEvent ∈ minwindef.DWORD, dwProcessGroupId ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call GenerateConsoleCtrlEvent stdcall lib "kernel32" }
+    pub fn CreateConsoleScreenBuffer(dwDesiredAccess ∈ minwindef.DWORD, dwShareMode ∈ minwindef.DWORD, lpSecurityAttributes ∈ Option(ptr), dwFlags ∈ minwindef.DWORD) (r ∈ Option(winnt.HANDLE)) { host expr call CreateConsoleScreenBuffer(dwDesiredAccess, dwShareMode, lpSecurityAttributes, dwFlags, NULL) stdcall lib "kernel32" niche -1 }
+    pub fn SetConsoleActiveScreenBuffer(hConsoleOutput ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) { host expr call SetConsoleActiveScreenBuffer stdcall lib "kernel32" }
+    pub fn FlushConsoleInputBuffer(hConsoleInput ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) { host expr call FlushConsoleInputBuffer stdcall lib "kernel32" }
+    pub fn SetConsoleCP(wCodePageID ∈ minwindef.UINT) (r ∈ minwindef.BOOL) { host expr call SetConsoleCP stdcall lib "kernel32" }
+    pub fn SetConsoleOutputCP(wCodePageID ∈ minwindef.UINT) (r ∈ minwindef.BOOL) { host expr call SetConsoleOutputCP stdcall lib "kernel32" }
+    pub fn GetConsoleCursorInfo(hConsoleOutput ∈ winnt.HANDLE) (lpConsoleCursorInfo ∈ CONSOLE_CURSOR_INFO, r ∈ minwindef.BOOL) { host expr call GetConsoleCursorInfo(hConsoleOutput, &lpConsoleCursorInfo) stdcall lib "kernel32" }
+    pub fn SetConsoleCursorInfo(hConsoleOutput ∈ winnt.HANDLE, lpConsoleCursorInfo ∈ CONSOLE_CURSOR_INFO) (r ∈ minwindef.BOOL) { host expr call SetConsoleCursorInfo(hConsoleOutput, &lpConsoleCursorInfo) stdcall lib "kernel32" }
+    pub fn GetConsoleScreenBufferInfo(hConsoleOutput ∈ winnt.HANDLE) (lpConsoleScreenBufferInfo ∈ CONSOLE_SCREEN_BUFFER_INFO, r ∈ minwindef.BOOL) { host expr call GetConsoleScreenBufferInfo(hConsoleOutput, &lpConsoleScreenBufferInfo) stdcall lib "kernel32" }
+    pub fn SetConsoleScreenBufferSize(hConsoleOutput ∈ winnt.HANDLE, dwSize ∈ wincontypes.COORD) (r ∈ minwindef.BOOL) { host expr call SetConsoleScreenBufferSize stdcall lib "kernel32" }
+    pub fn SetConsoleCursorPosition(hConsoleOutput ∈ winnt.HANDLE, dwCursorPosition ∈ wincontypes.COORD) (r ∈ minwindef.BOOL) { host expr call SetConsoleCursorPosition stdcall lib "kernel32" }
+    pub fn SetConsoleTextAttribute(hConsoleOutput ∈ winnt.HANDLE, wAttributes ∈ minwindef.WORD) (r ∈ minwindef.BOOL) { host expr call SetConsoleTextAttribute stdcall lib "kernel32" }
+    pub fn SetConsoleWindowInfo(hConsoleOutput ∈ winnt.HANDLE, bAbsolute ∈ minwindef.BOOL, lpConsoleWindow ∈ wincontypes.SMALL_RECT) (r ∈ minwindef.BOOL) { host expr call SetConsoleWindowInfo(hConsoleOutput, bAbsolute, &lpConsoleWindow) stdcall lib "kernel32" }
+    pub fn WriteConsoleOutputCharacterA(hConsoleOutput ∈ winnt.HANDLE, lpCharacter ∈ Array(0..255), dwWriteCoord ∈ wincontypes.COORD) (lpNumberOfCharsWritten ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where len(lpCharacter) <= 2^32-1 ensure lpCharacter' == lpCharacter { host expr call WriteConsoleOutputCharacterA(hConsoleOutput, lpCharacter, len(lpCharacter), dwWriteCoord, &lpNumberOfCharsWritten) stdcall lib "kernel32" }
+    pub fn ReadConsoleOutputCharacterA(hConsoleOutput ∈ winnt.HANDLE, lpCharacter ∈ Array(0..255) inout, dwReadCoord ∈ wincontypes.COORD) (lpNumberOfCharsRead ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where len(lpCharacter) <= 2^32-1 { host expr call ReadConsoleOutputCharacterA(hConsoleOutput, lpCharacter, len(lpCharacter), dwReadCoord, &lpNumberOfCharsRead) stdcall lib "kernel32" }
+    pub fn ScrollConsoleScreenBufferA(hConsoleOutput ∈ winnt.HANDLE, lpScrollRectangle ∈ wincontypes.SMALL_RECT, lpClipRectangle ∈ Option(ptr), dwDestinationOrigin ∈ wincontypes.COORD, lpFill ∈ wincontypes.CHAR_INFO) (r ∈ minwindef.BOOL) { host expr call ScrollConsoleScreenBufferA(hConsoleOutput, &lpScrollRectangle, lpClipRectangle, dwDestinationOrigin, &lpFill) stdcall lib "kernel32" }
+    pub fn ScrollConsoleScreenBufferA_lpClipRectangle(hConsoleOutput ∈ winnt.HANDLE, lpScrollRectangle ∈ wincontypes.SMALL_RECT, lpClipRectangle ∈ wincontypes.SMALL_RECT, dwDestinationOrigin ∈ wincontypes.COORD, lpFill ∈ wincontypes.CHAR_INFO) (r ∈ minwindef.BOOL) { host expr call ScrollConsoleScreenBufferA(hConsoleOutput, &lpScrollRectangle, &lpClipRectangle, dwDestinationOrigin, &lpFill) stdcall lib "kernel32" }
+    pub fn GetConsoleTitleA(lpConsoleTitle ∈ Array(0..255) inout) (r ∈ minwindef.DWORD) where len(lpConsoleTitle) <= 2^32-1 { host expr call GetConsoleTitleA(lpConsoleTitle, len(lpConsoleTitle)) stdcall lib "kernel32" }
+    pub fn GetConsoleOriginalTitleA(lpConsoleTitle ∈ Array(0..255) inout) (r ∈ minwindef.DWORD) where len(lpConsoleTitle) <= 2^32-1 { host expr call GetConsoleOriginalTitleA(lpConsoleTitle, len(lpConsoleTitle)) stdcall lib "kernel32" }
+    pub fn SetConsoleTitleA(lpConsoleTitle ∈ String) (r ∈ minwindef.BOOL) where nulfree(lpConsoleTitle) { host expr call SetConsoleTitleA stdcall lib "kernel32" }
+    pub FOREGROUND_BLUE = 1
+    pub FOREGROUND_GREEN = 2
+    pub FOREGROUND_RED = 4
+    pub FOREGROUND_INTENSITY = 8
+    pub BACKGROUND_BLUE = 16
+    pub BACKGROUND_GREEN = 32
+    pub BACKGROUND_RED = 64
+    pub BACKGROUND_INTENSITY = 128
+    pub COMMON_LVB_LEADING_BYTE = 256
+    pub COMMON_LVB_TRAILING_BYTE = 512
+    pub COMMON_LVB_GRID_HORIZONTAL = 1024
+    pub COMMON_LVB_GRID_LVERTICAL = 2048
+    pub COMMON_LVB_GRID_RVERTICAL = 4096
+    pub COMMON_LVB_REVERSE_VIDEO = 16384
+    pub COMMON_LVB_UNDERSCORE = 32768
+    pub COMMON_LVB_SBCSDBCS = 768
+}
+// left out, CONSOLE_SCREEN_BUFFER_INFOEX: its field ColorTable is an array of COLORREF, and only bytes are held inside a record: GetConsoleScreenBufferInfoEx, SetConsoleScreenBufferInfoEx
+// left out, a table of CHAR_INFO, and a C table here is of bytes: ReadConsoleOutputA, WriteConsoleOutputA
+// left out, a table of INPUT_RECORD, and a C table here is of bytes: WriteConsoleInputA
+// left out, a table of WORD, and a C table here is of bytes: ReadConsoleOutputAttribute, WriteConsoleOutputAttribute
+// left out, it answers a struct by value: GetLargestConsoleWindowSize
+// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): FillConsoleOutputCharacterW, GetConsoleOriginalTitleW, GetConsoleTitleW, ReadConsoleOutputCharacterW, ReadConsoleOutputW, ScrollConsoleScreenBufferW, SetConsoleTitleW, WriteConsoleInputW, WriteConsoleOutputCharacterW, WriteConsoleOutputW

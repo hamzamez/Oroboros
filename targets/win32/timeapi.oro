@@ -1,0 +1,14 @@
+// timeapi.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/timeapi.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/timeapi {
+    use windows/minwindef
+    use windows/mmsyscom
+    pub fn timeGetSystemTime(pmmt ∈ Array(0..255) inout) (r ∈ mmsyscom.MMRESULT) where len(pmmt) <= 2^32-1 { host expr call timeGetSystemTime(pmmt, len(pmmt)) stdcall lib "winmm" }
+    pub fn timeGetTime() (r ∈ minwindef.DWORD) { host expr call timeGetTime stdcall lib "winmm" }
+    pub fn timeGetDevCaps(ptc ∈ Array(0..255) inout) (r ∈ mmsyscom.MMRESULT) where len(ptc) <= 2^32-1 { host expr call timeGetDevCaps(ptc, len(ptc)) stdcall lib "winmm" }
+    pub fn timeBeginPeriod(uPeriod ∈ minwindef.UINT) (r ∈ mmsyscom.MMRESULT) { host expr call timeBeginPeriod stdcall lib "winmm" }
+    pub fn timeEndPeriod(uPeriod ∈ minwindef.UINT) (r ∈ mmsyscom.MMRESULT) { host expr call timeEndPeriod stdcall lib "winmm" }
+    pub TIMERR_NOERROR = 0
+    pub TIMERR_NOCANDO = 97
+    pub TIMERR_STRUCT = 129
+}

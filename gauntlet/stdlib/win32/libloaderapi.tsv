@@ -1,0 +1,69 @@
+fn	DisableThreadLibraryCalls	dll=kernel32 x86=4	__declspec(dllimport) BOOL __stdcall DisableThreadLibraryCalls(_In_ HMODULE hLibModule)
+fn	FindResourceExW	dll=kernel32 x86=16	__declspec(dllimport) _Ret_maybenull_ HRSRC __stdcall FindResourceExW(_In_opt_ HMODULE hModule, _In_ LPCWSTR lpType, _In_ LPCWSTR lpName, _In_ WORD wLanguage)
+fn	FindStringOrdinal	dll=kernel32 x86=24	__declspec(dllimport) int __stdcall FindStringOrdinal(_In_ DWORD dwFindStringOrdinalFlags, _In_reads_(cchSource) LPCWSTR lpStringSource, _In_ int cchSource, _In_reads_(cchValue) LPCWSTR lpStringValue, _In_ int cchValue, _In_ BOOL bIgnoreCase)
+fn	FreeLibrary	dll=kernel32 x86=4	__declspec(dllimport) BOOL __stdcall FreeLibrary(_In_ HMODULE hLibModule)
+fn	FreeLibraryAndExitThread	dll=kernel32 x86=8	__declspec(dllimport) __declspec(noreturn) void __stdcall FreeLibraryAndExitThread(_In_ HMODULE hLibModule, _In_ DWORD dwExitCode)
+fn	FreeResource	dll=kernel32 x86=4	__declspec(dllimport) BOOL __stdcall FreeResource(_In_ HGLOBAL hResData)
+fn	GetModuleFileNameA	dll=kernel32 x86=12	__declspec(dllimport) _Success_(return != 0) _Ret_range_(1, nSize) DWORD __stdcall GetModuleFileNameA(_In_opt_ HMODULE hModule, _Out_writes_to_(nSize, ((return < nSize) ? (return + 1) : nSize)) LPSTR lpFilename, _In_ DWORD nSize)
+fn	GetModuleFileNameW	dll=kernel32 x86=12	__declspec(dllimport) _Success_(return != 0) _Ret_range_(1, nSize) DWORD __stdcall GetModuleFileNameW(_In_opt_ HMODULE hModule, _Out_writes_to_(nSize, ((return < nSize) ? (return + 1) : nSize)) LPWSTR lpFilename, _In_ DWORD nSize)
+fn	GetModuleHandleA	dll=kernel32 x86=4	__declspec(dllimport) HMODULE __stdcall GetModuleHandleA(_In_opt_ LPCSTR lpModuleName)
+fn	GetModuleHandleW	dll=kernel32 x86=4	__declspec(dllimport) HMODULE __stdcall GetModuleHandleW(_In_opt_ LPCWSTR lpModuleName)
+fn	GetModuleHandleExA	dll=kernel32 x86=12	__declspec(dllimport) BOOL __stdcall GetModuleHandleExA(_In_ DWORD dwFlags, _In_opt_ LPCSTR lpModuleName, _Out_ HMODULE *phModule)
+fn	GetModuleHandleExW	dll=kernel32 x86=12	__declspec(dllimport) BOOL __stdcall GetModuleHandleExW(_In_ DWORD dwFlags, _In_opt_ LPCWSTR lpModuleName, _Out_ HMODULE *phModule)
+fn	GetProcAddress	dll=kernel32 x86=8	__declspec(dllimport) FARPROC __stdcall GetProcAddress(_In_ HMODULE hModule, _In_ LPCSTR lpProcName)
+fn	LoadLibraryExA	dll=kernel32 x86=12	__declspec(dllimport) _Ret_maybenull_ HMODULE __stdcall LoadLibraryExA(_In_ LPCSTR lpLibFileName, _Reserved_ HANDLE hFile, _In_ DWORD dwFlags)
+fn	LoadLibraryExW	dll=kernel32 x86=12	__declspec(dllimport) _Ret_maybenull_ HMODULE __stdcall LoadLibraryExW(_In_ LPCWSTR lpLibFileName, _Reserved_ HANDLE hFile, _In_ DWORD dwFlags)
+fn	LoadResource	dll=kernel32 x86=8	__declspec(dllimport) _Ret_maybenull_ HGLOBAL __stdcall LoadResource(_In_opt_ HMODULE hModule, _In_ HRSRC hResInfo)
+fn	LoadStringA	dll=user32 x86=16	__declspec(dllimport) int __stdcall LoadStringA(_In_opt_ HINSTANCE hInstance, _In_ UINT uID, _Out_writes_to_(cchBufferMax, return + 1) LPSTR lpBuffer, _In_ int cchBufferMax)
+fn	LoadStringW	dll=user32 x86=16	__declspec(dllimport) int __stdcall LoadStringW(_In_opt_ HINSTANCE hInstance, _In_ UINT uID, _Out_writes_to_(cchBufferMax, return + 1) LPWSTR lpBuffer, _In_ int cchBufferMax)
+fn	LockResource	dll=kernel32 x86=4	__declspec(dllimport) LPVOID __stdcall LockResource(_In_ HGLOBAL hResData)
+fn	SizeofResource	dll=kernel32 x86=8	__declspec(dllimport) DWORD __stdcall SizeofResource(_In_opt_ HMODULE hModule, _In_ HRSRC hResInfo)
+fn	AddDllDirectory	dll=kernel32 x86=4	__declspec(dllimport) DLL_DIRECTORY_COOKIE __stdcall AddDllDirectory(_In_ PCWSTR NewDirectory)
+fn	RemoveDllDirectory	dll=kernel32 x86=4	__declspec(dllimport) BOOL __stdcall RemoveDllDirectory(_In_ DLL_DIRECTORY_COOKIE Cookie)
+fn	SetDefaultDllDirectories	dll=kernel32 x86=4	__declspec(dllimport) BOOL __stdcall SetDefaultDllDirectories(_In_ DWORD DirectoryFlags)
+fn	EnumResourceLanguagesExA	dll=kernel32 x86=28	__declspec(dllimport) BOOL __stdcall EnumResourceLanguagesExA(_In_opt_ HMODULE hModule, _In_ LPCSTR lpType, _In_ LPCSTR lpName, _In_ ENUMRESLANGPROCA lpEnumFunc, _In_opt_ LONG_PTR lParam, DWORD dwFlags, LANGID LangId)
+fn	EnumResourceLanguagesExW	dll=kernel32 x86=28	__declspec(dllimport) BOOL __stdcall EnumResourceLanguagesExW(_In_opt_ HMODULE hModule, _In_ LPCWSTR lpType, _In_ LPCWSTR lpName, _In_ ENUMRESLANGPROCW lpEnumFunc, _In_opt_ LONG_PTR lParam, DWORD dwFlags, LANGID LangId)
+fn	EnumResourceNamesExA	dll=kernel32 x86=24	__declspec(dllimport) BOOL __stdcall EnumResourceNamesExA(_In_opt_ HMODULE hModule, _In_ LPCSTR lpType, _In_ ENUMRESNAMEPROCA lpEnumFunc, _In_ LONG_PTR lParam, DWORD dwFlags, LANGID LangId)
+fn	EnumResourceNamesExW	dll=kernel32 x86=24	__declspec(dllimport) BOOL __stdcall EnumResourceNamesExW(_In_opt_ HMODULE hModule, _In_ LPCWSTR lpType, _In_ ENUMRESNAMEPROCW lpEnumFunc, _In_ LONG_PTR lParam, DWORD dwFlags, LANGID LangId)
+fn	EnumResourceTypesExA	dll=kernel32 x86=20	__declspec(dllimport) BOOL __stdcall EnumResourceTypesExA(_In_opt_ HMODULE hModule, _In_ ENUMRESTYPEPROCA lpEnumFunc, _In_ LONG_PTR lParam, DWORD dwFlags, LANGID LangId)
+fn	EnumResourceTypesExW	dll=kernel32 x86=20	__declspec(dllimport) BOOL __stdcall EnumResourceTypesExW(_In_opt_ HMODULE hModule, _In_ ENUMRESTYPEPROCW lpEnumFunc, _In_ LONG_PTR lParam, DWORD dwFlags, LANGID LangId)
+fn	FindResourceW	dll=kernel32 x86=12	__declspec(dllimport) _Ret_maybenull_ HRSRC __stdcall FindResourceW(_In_opt_ HMODULE hModule, _In_ LPCWSTR lpName, _In_ LPCWSTR lpType)
+fn	LoadLibraryA	dll=kernel32 x86=4	__declspec(dllimport) _Ret_maybenull_ HMODULE __stdcall LoadLibraryA(_In_ LPCSTR lpLibFileName)
+fn	LoadLibraryW	dll=kernel32 x86=4	__declspec(dllimport) _Ret_maybenull_ HMODULE __stdcall LoadLibraryW(_In_ LPCWSTR lpLibFileName)
+fn	EnumResourceNamesW	dll=kernel32 x86=16	__declspec(dllimport) BOOL __stdcall EnumResourceNamesW(_In_opt_ HMODULE hModule, _In_ LPCWSTR lpType, _In_ ENUMRESNAMEPROCW lpEnumFunc, _In_ LONG_PTR lParam)
+fn	EnumResourceNamesA	dll=kernel32 x86=16	__declspec(dllimport) BOOL __stdcall EnumResourceNamesA(_In_opt_ HMODULE hModule, _In_ LPCSTR lpType, _In_ ENUMRESNAMEPROCA lpEnumFunc, _In_ LONG_PTR lParam)
+type	ENUMRESLANGPROCA		typedef BOOL(__stdcall *ENUMRESLANGPROCA)(_In_opt_ HMODULE hModule, _In_ LPCSTR lpType, _In_ LPCSTR lpName, _In_ WORD wLanguage, _In_ LONG_PTR lParam)
+type	ENUMRESLANGPROCW		typedef BOOL(__stdcall *ENUMRESLANGPROCW)(_In_opt_ HMODULE hModule, _In_ LPCWSTR lpType, _In_ LPCWSTR lpName, _In_ WORD wLanguage, _In_ LONG_PTR lParam)
+type	ENUMRESNAMEPROCA		typedef BOOL(__stdcall *ENUMRESNAMEPROCA)(_In_opt_ HMODULE hModule, _In_ LPCSTR lpType, _In_ LPSTR lpName, _In_ LONG_PTR lParam)
+type	ENUMRESNAMEPROCW		typedef BOOL(__stdcall *ENUMRESNAMEPROCW)(_In_opt_ HMODULE hModule, _In_ LPCWSTR lpType, _In_ LPWSTR lpName, _In_ LONG_PTR lParam)
+type	ENUMRESTYPEPROCA		typedef BOOL(__stdcall *ENUMRESTYPEPROCA)(_In_opt_ HMODULE hModule, _In_ LPSTR lpType, _In_ LONG_PTR lParam)
+type	ENUMRESTYPEPROCW		typedef BOOL(__stdcall *ENUMRESTYPEPROCW)(_In_opt_ HMODULE hModule, _In_ LPWSTR lpType, _In_ LONG_PTR lParam)
+type	DLL_DIRECTORY_COOKIE,PDLL_DIRECTORY_COOKIE		typedef PVOID DLL_DIRECTORY_COOKIE, *PDLL_DIRECTORY_COOKIE
+const	FIND_RESOURCE_DIRECTORY_TYPES	256
+const	FIND_RESOURCE_DIRECTORY_NAMES	512
+const	FIND_RESOURCE_DIRECTORY_LANGUAGES	1024
+const	RESOURCE_ENUM_LN	1
+const	RESOURCE_ENUM_MUI	2
+const	RESOURCE_ENUM_MUI_SYSTEM	4
+const	RESOURCE_ENUM_VALIDATE	8
+const	RESOURCE_ENUM_MODULE_EXACT	16
+const	SUPPORT_LANG_NUMBER	32
+const	GET_MODULE_HANDLE_EX_FLAG_PIN	1
+const	GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT	2
+const	GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS	4
+const	CURRENT_IMPORT_REDIRECTION_VERSION	1
+const	DONT_RESOLVE_DLL_REFERENCES	1
+const	LOAD_LIBRARY_AS_DATAFILE	2
+const	LOAD_WITH_ALTERED_SEARCH_PATH	8
+const	LOAD_IGNORE_CODE_AUTHZ_LEVEL	16
+const	LOAD_LIBRARY_AS_IMAGE_RESOURCE	32
+const	LOAD_LIBRARY_AS_DATAFILE_EXCLUSIVE	64
+const	LOAD_LIBRARY_REQUIRE_SIGNED_TARGET	128
+const	LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR	256
+const	LOAD_LIBRARY_SEARCH_APPLICATION_DIR	512
+const	LOAD_LIBRARY_SEARCH_USER_DIRS	1024
+const	LOAD_LIBRARY_SEARCH_SYSTEM32	2048
+const	LOAD_LIBRARY_SEARCH_DEFAULT_DIRS	4096
+const	LOAD_LIBRARY_SAFE_CURRENT_DIRS	8192
+const	LOAD_LIBRARY_SEARCH_SYSTEM32_NO_FORWARDER	16384
+const	LOAD_LIBRARY_OS_INTEGRITY_CONTINUITY	32768

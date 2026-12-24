@@ -1,0 +1,23 @@
+// wscapi.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/wscapi.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/wscapi {
+    use windows/minwindef
+    use windows/winnt
+    pub fn WscUnRegisterChanges(hRegistrationHandle ∈ winnt.HANDLE) (r ∈ winnt.HRESULT) { host expr call WscUnRegisterChanges stdcall lib "wscapi" }
+    pub fn WscRegisterForUserNotifications() (r ∈ winnt.HRESULT) { host expr call WscRegisterForUserNotifications stdcall lib "wscapi" }
+    pub fn WscQueryAntiMalwareUri() (r ∈ winnt.HRESULT) { host expr call WscQueryAntiMalwareUri stdcall lib "wscapi" }
+    pub WSC_SECURITY_PROVIDER_FIREWALL = 1
+    pub WSC_SECURITY_PROVIDER_AUTOUPDATE_SETTINGS = 2
+    pub WSC_SECURITY_PROVIDER_ANTIVIRUS = 4
+    pub WSC_SECURITY_PROVIDER_ANTISPYWARE = 8
+    pub WSC_SECURITY_PROVIDER_INTERNET_SETTINGS = 16
+    pub WSC_SECURITY_PROVIDER_USER_ACCOUNT_CONTROL = 32
+    pub WSC_SECURITY_PROVIDER_SERVICE = 64
+    pub WSC_SECURITY_PROVIDER_NONE = 0
+    pub WSC_SECURITY_PROVIDER_ALL = 127
+    pub WSC_SECURITY_PROVIDER_HEALTH_GOOD = 0
+    pub WSC_SECURITY_PROVIDER_HEALTH_NOTMONITORED = 1
+    pub WSC_SECURITY_PROVIDER_HEALTH_POOR = 2
+    pub WSC_SECURITY_PROVIDER_HEALTH_SNOOZE = 3
+}
+// left out, a pointer whose direction the header does not say: WscGetAntiMalwareUri, WscGetSecurityProviderHealth, WscRegisterForChanges

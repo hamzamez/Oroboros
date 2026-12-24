@@ -1,0 +1,1 @@
+type	ID3D10Device		typedef struct ID3D10Device ID3D10Device

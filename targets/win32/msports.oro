@@ -1,0 +1,18 @@
+// msports.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/msports.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/msports {
+    use windows/minwindef
+    use windows/winnt
+    pub set HCOMDB = host "HCOMDB__*"
+    pub fn ComDBClose(HComDB ∈ HCOMDB) (r ∈ winnt.LONG) { host expr call ComDBClose stdcall lib "msports" }
+    pub fn ComDBGetCurrentPortUsage(HComDB ∈ HCOMDB, Buffer ∈ Array(0..255) inout, ReportType ∈ minwindef.ULONG) (MaxPortsReported ∈ minwindef.DWORD, r ∈ winnt.LONG) where len(Buffer) <= 2^32-1 { host expr call ComDBGetCurrentPortUsage(HComDB, Buffer, len(Buffer), ReportType, &MaxPortsReported) stdcall lib "msports" }
+    pub fn ComDBClaimNextFreePort(HComDB ∈ HCOMDB) (ComNumber ∈ minwindef.DWORD, r ∈ winnt.LONG) { host expr call ComDBClaimNextFreePort(HComDB, &ComNumber) stdcall lib "msports" }
+    pub fn ComDBClaimPort(HComDB ∈ HCOMDB, ComNumber ∈ minwindef.DWORD, ForceClaim ∈ minwindef.BOOL) (Forced ∈ minwindef.BOOL, r ∈ winnt.LONG) { host expr call ComDBClaimPort(HComDB, ComNumber, ForceClaim, &Forced) stdcall lib "msports" }
+    pub fn ComDBReleasePort(HComDB ∈ HCOMDB, ComNumber ∈ minwindef.DWORD) (r ∈ winnt.LONG) { host expr call ComDBReleasePort stdcall lib "msports" }
+    pub fn ComDBResizeDatabase(HComDB ∈ HCOMDB, NewSize ∈ minwindef.DWORD) (r ∈ winnt.LONG) { host expr call ComDBResizeDatabase stdcall lib "msports" }
+    pub COMDB_MIN_PORTS_ARBITRATED = 256
+    pub COMDB_MAX_PORTS_ARBITRATED = 4096
+    pub CDB_REPORT_BITS = 0
+    pub CDB_REPORT_BYTES = 1
+}
+// left out, a handle answered through a pointer: ComDBOpen

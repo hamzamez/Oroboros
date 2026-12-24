@@ -1,0 +1,643 @@
+fn	DhcpAddFilterV4	dll=dhcpsapi x86=12	DWORD __stdcall DhcpAddFilterV4(_In_opt_z_ WCHAR *ServerIpAddress, _In_ DHCP_FILTER_ADD_INFO *AddFilterInfo, _In_ BOOL ForceFlag)
+fn	DhcpDeleteFilterV4	dll=dhcpsapi x86=8	DWORD __stdcall DhcpDeleteFilterV4(_In_opt_z_ WCHAR *ServerIpAddress, _In_ DHCP_ADDR_PATTERN *DeleteFilterInfo)
+fn	DhcpSetFilterV4	dll=dhcpsapi x86=8	DWORD __stdcall DhcpSetFilterV4(_In_opt_z_ WCHAR *ServerIpAddress, _In_ DHCP_FILTER_GLOBAL_INFO *GlobalFilterInfo)
+fn	DhcpGetFilterV4	dll=dhcpsapi x86=8	DWORD __stdcall DhcpGetFilterV4(_In_opt_z_ WCHAR *ServerIpAddress, _Out_ DHCP_FILTER_GLOBAL_INFO *GlobalFilterInfo)
+fn	DhcpEnumFilterV4	dll=dhcpsapi x86=28	DWORD __stdcall DhcpEnumFilterV4(_In_opt_z_ WCHAR *ServerIpAddress, _Inout_ LPDHCP_ADDR_PATTERN ResumeHandle, _In_ DWORD PreferredMaximum, _In_ DHCP_FILTER_LIST_TYPE ListType, _Out_ LPDHCP_FILTER_ENUM_INFO *EnumFilterInfo, _Out_ DWORD *ElementsRead, _Out_ DWORD *ElementsTotal)
+fn	DhcpCreateSubnet	dll=dhcpsapi x86=12	DWORD __stdcall DhcpCreateSubnet(_In_opt_z_ WCHAR *ServerIpAddress, DHCP_IP_ADDRESS SubnetAddress, DHCP_SUBNET_INFO *SubnetInfo)
+fn	DhcpSetSubnetInfo	dll=dhcpsapi x86=12	DWORD __stdcall DhcpSetSubnetInfo(_In_opt_z_ WCHAR *ServerIpAddress, DHCP_IP_ADDRESS SubnetAddress, DHCP_SUBNET_INFO *SubnetInfo)
+fn	DhcpGetSubnetInfo	dll=dhcpsapi x86=12	DWORD __stdcall DhcpGetSubnetInfo(_In_opt_z_ WCHAR *ServerIpAddress, DHCP_IP_ADDRESS SubnetAddress, LPDHCP_SUBNET_INFO *SubnetInfo)
+fn	DhcpEnumSubnets	dll=dhcpsapi x86=24	DWORD __stdcall DhcpEnumSubnets(_In_opt_z_ WCHAR *ServerIpAddress, _Inout_ DHCP_RESUME_HANDLE *ResumeHandle, _In_ DWORD PreferredMaximum, _Inout_ LPDHCP_IP_ARRAY *EnumInfo, _Out_ DWORD *ElementsRead, _Out_ DWORD *ElementsTotal)
+fn	DhcpAddSubnetElement	dll=dhcpsapi x86=12	DWORD __stdcall DhcpAddSubnetElement(_In_opt_z_ WCHAR *ServerIpAddress, DHCP_IP_ADDRESS SubnetAddress, DHCP_SUBNET_ELEMENT_DATA *AddElementInfo)
+fn	DhcpEnumSubnetElements	dll=dhcpsapi x86=32	DWORD __stdcall DhcpEnumSubnetElements(_In_opt_z_ WCHAR *ServerIpAddress, DHCP_IP_ADDRESS SubnetAddress, DHCP_SUBNET_ELEMENT_TYPE EnumElementType, DHCP_RESUME_HANDLE *ResumeHandle, DWORD PreferredMaximum, LPDHCP_SUBNET_ELEMENT_INFO_ARRAY *EnumElementInfo, DWORD *ElementsRead, DWORD *ElementsTotal)
+fn	DhcpRemoveSubnetElement	dll=dhcpsapi x86=16	DWORD __stdcall DhcpRemoveSubnetElement(_In_opt_z_ WCHAR *ServerIpAddress, DHCP_IP_ADDRESS SubnetAddress, DHCP_SUBNET_ELEMENT_DATA *RemoveElementInfo, DHCP_FORCE_FLAG ForceFlag)
+fn	DhcpDeleteSubnet	dll=dhcpsapi x86=12	DWORD __stdcall DhcpDeleteSubnet(_In_opt_z_ WCHAR *ServerIpAddress, DHCP_IP_ADDRESS SubnetAddress, DHCP_FORCE_FLAG ForceFlag)
+fn	DhcpCreateOption	dll=dhcpsapi x86=12	DWORD __stdcall DhcpCreateOption(_In_opt_z_ WCHAR *ServerIpAddress, DHCP_OPTION_ID OptionID, DHCP_OPTION *OptionInfo)
+fn	DhcpSetOptionInfo	dll=dhcpsapi x86=12	DWORD __stdcall DhcpSetOptionInfo(_In_opt_z_ WCHAR *ServerIpAddress, DHCP_OPTION_ID OptionID, DHCP_OPTION *OptionInfo)
+fn	DhcpGetOptionInfo	dll=dhcpsapi x86=12	DWORD __stdcall DhcpGetOptionInfo(_In_opt_z_ WCHAR *ServerIpAddress, DHCP_OPTION_ID OptionID, LPDHCP_OPTION *OptionInfo)
+fn	DhcpEnumOptions	dll=dhcpsapi x86=24	DWORD __stdcall DhcpEnumOptions(_In_opt_z_ WCHAR *ServerIpAddress, DHCP_RESUME_HANDLE *ResumeHandle, DWORD PreferredMaximum, LPDHCP_OPTION_ARRAY *Options, DWORD *OptionsRead, DWORD *OptionsTotal)
+fn	DhcpRemoveOption	dll=dhcpsapi x86=8	DWORD __stdcall DhcpRemoveOption(_In_opt_z_ WCHAR *ServerIpAddress, DHCP_OPTION_ID OptionID)
+fn	DhcpSetOptionValue	dll=dhcpsapi x86=16	DWORD __stdcall DhcpSetOptionValue(_In_opt_z_ WCHAR *ServerIpAddress, DHCP_OPTION_ID OptionID, DHCP_OPTION_SCOPE_INFO *ScopeInfo, DHCP_OPTION_DATA *OptionValue)
+fn	DhcpSetOptionValues	dll=dhcpsapi x86=12	DWORD __stdcall DhcpSetOptionValues(_In_opt_z_ WCHAR *ServerIpAddress, DHCP_OPTION_SCOPE_INFO *ScopeInfo, DHCP_OPTION_VALUE_ARRAY *OptionValues)
+fn	DhcpGetOptionValue	dll=dhcpsapi x86=16	DWORD __stdcall DhcpGetOptionValue(_In_opt_z_ WCHAR *ServerIpAddress, DHCP_OPTION_ID OptionID, DHCP_OPTION_SCOPE_INFO *ScopeInfo, LPDHCP_OPTION_VALUE *OptionValue)
+fn	DhcpEnumOptionValues	dll=dhcpsapi x86=28	DWORD __stdcall DhcpEnumOptionValues(_In_opt_z_ WCHAR *ServerIpAddress, DHCP_OPTION_SCOPE_INFO *ScopeInfo, DHCP_RESUME_HANDLE *ResumeHandle, DWORD PreferredMaximum, LPDHCP_OPTION_VALUE_ARRAY *OptionValues, DWORD *OptionsRead, DWORD *OptionsTotal)
+fn	DhcpRemoveOptionValue	dll=dhcpsapi x86=12	DWORD __stdcall DhcpRemoveOptionValue(_In_opt_z_ WCHAR *ServerIpAddress, DHCP_OPTION_ID OptionID, DHCP_OPTION_SCOPE_INFO *ScopeInfo)
+fn	DhcpCreateClientInfoVQ	dll=dhcpsapi x86=8	DWORD __stdcall DhcpCreateClientInfoVQ(_In_opt_z_ WCHAR *ServerIpAddress, DHCP_CLIENT_INFO_VQ *ClientInfo)
+fn	DhcpSetClientInfoVQ	dll=dhcpsapi x86=8	DWORD __stdcall DhcpSetClientInfoVQ(_In_opt_z_ WCHAR *ServerIpAddress, DHCP_CLIENT_INFO_VQ *ClientInfo)
+fn	DhcpGetClientInfoVQ	dll=dhcpsapi x86=12	DWORD __stdcall DhcpGetClientInfoVQ(_In_opt_z_ WCHAR *ServerIpAddress, DHCP_SEARCH_INFO *SearchInfo, LPDHCP_CLIENT_INFO_VQ *ClientInfo)
+fn	DhcpEnumSubnetClientsVQ	dll=dhcpsapi x86=28	DWORD __stdcall DhcpEnumSubnetClientsVQ(_In_opt_z_ WCHAR *ServerIpAddress, DHCP_IP_ADDRESS SubnetAddress, DHCP_RESUME_HANDLE *ResumeHandle, DWORD PreferredMaximum, LPDHCP_CLIENT_INFO_ARRAY_VQ *ClientInfo, DWORD *ClientsRead, DWORD *ClientsTotal)
+fn	DhcpEnumSubnetClientsFilterStatusInfo	dll=dhcpsapi x86=28	DWORD __stdcall DhcpEnumSubnetClientsFilterStatusInfo(_In_opt_z_ WCHAR *ServerIpAddress, DHCP_IP_ADDRESS SubnetAddress, DHCP_RESUME_HANDLE *ResumeHandle, DWORD PreferredMaximum, LPDHCP_CLIENT_FILTER_STATUS_INFO_ARRAY *ClientInfo, DWORD *ClientsRead, DWORD *ClientsTotal)
+fn	DhcpCreateClientInfo	dll=dhcpsapi x86=8	DWORD __stdcall DhcpCreateClientInfo(_In_opt_z_ WCHAR *ServerIpAddress, DHCP_CLIENT_INFO *ClientInfo)
+fn	DhcpSetClientInfo	dll=dhcpsapi x86=8	DWORD __stdcall DhcpSetClientInfo(_In_opt_z_ WCHAR *ServerIpAddress, DHCP_CLIENT_INFO *ClientInfo)
+fn	DhcpGetClientInfo	dll=dhcpsapi x86=12	DWORD __stdcall DhcpGetClientInfo(_In_opt_z_ WCHAR *ServerIpAddress, DHCP_SEARCH_INFO *SearchInfo, LPDHCP_CLIENT_INFO *ClientInfo)
+fn	DhcpDeleteClientInfo	dll=dhcpsapi x86=8	DWORD __stdcall DhcpDeleteClientInfo(_In_opt_z_ WCHAR *ServerIpAddress, DHCP_SEARCH_INFO *ClientInfo)
+fn	DhcpEnumSubnetClients	dll=dhcpsapi x86=28	DWORD __stdcall DhcpEnumSubnetClients(_In_opt_z_ WCHAR *ServerIpAddress, DHCP_IP_ADDRESS SubnetAddress, DHCP_RESUME_HANDLE *ResumeHandle, DWORD PreferredMaximum, LPDHCP_CLIENT_INFO_ARRAY *ClientInfo, DWORD *ClientsRead, DWORD *ClientsTotal)
+fn	DhcpGetClientOptions	dll=dhcpsapi x86=16	DWORD __stdcall DhcpGetClientOptions(_In_opt_z_ WCHAR *ServerIpAddress, DHCP_IP_ADDRESS ClientIpAddress, DHCP_IP_MASK ClientSubnetMask, LPDHCP_OPTION_LIST *ClientOptions)
+fn	DhcpGetMibInfo	dll=dhcpsapi x86=8	DWORD __stdcall DhcpGetMibInfo(_In_opt_z_ WCHAR *ServerIpAddress, LPDHCP_MIB_INFO *MibInfo)
+fn	DhcpServerSetConfig	dll=dhcpsapi x86=12	DWORD __stdcall DhcpServerSetConfig(_In_opt_z_ WCHAR *ServerIpAddress, DWORD FieldsToSet, LPDHCP_SERVER_CONFIG_INFO ConfigInfo)
+fn	DhcpServerGetConfig	dll=dhcpsapi x86=8	DWORD __stdcall DhcpServerGetConfig(_In_opt_z_ WCHAR *ServerIpAddress, LPDHCP_SERVER_CONFIG_INFO *ConfigInfo)
+fn	DhcpScanDatabase	dll=dhcpsapi x86=16	DWORD __stdcall DhcpScanDatabase(_In_opt_z_ WCHAR *ServerIpAddress, DHCP_IP_ADDRESS SubnetAddress, DWORD FixFlag, LPDHCP_SCAN_LIST *ScanList)
+fn	DhcpRpcFreeMemory	dll=dhcpsapi x86=4	void __stdcall DhcpRpcFreeMemory(PVOID BufferPointer)
+fn	DhcpGetVersion	dll=dhcpsapi x86=12	DWORD __stdcall DhcpGetVersion(_In_opt_ LPWSTR ServerIpAddress, LPDWORD MajorVersion, LPDWORD MinorVersion)
+fn	DhcpAddSubnetElementV4	dll=dhcpsapi x86=12	DWORD __stdcall DhcpAddSubnetElementV4(_In_opt_z_ WCHAR *ServerIpAddress, DHCP_IP_ADDRESS SubnetAddress, DHCP_SUBNET_ELEMENT_DATA_V4 *AddElementInfo)
+fn	DhcpEnumSubnetElementsV4	dll=dhcpsapi x86=32	DWORD __stdcall DhcpEnumSubnetElementsV4(_In_opt_z_ WCHAR *ServerIpAddress, DHCP_IP_ADDRESS SubnetAddress, DHCP_SUBNET_ELEMENT_TYPE EnumElementType, DHCP_RESUME_HANDLE *ResumeHandle, DWORD PreferredMaximum, LPDHCP_SUBNET_ELEMENT_INFO_ARRAY_V4 *EnumElementInfo, DWORD *ElementsRead, DWORD *ElementsTotal)
+fn	DhcpRemoveSubnetElementV4	dll=dhcpsapi x86=16	DWORD __stdcall DhcpRemoveSubnetElementV4(_In_opt_z_ WCHAR *ServerIpAddress, DHCP_IP_ADDRESS SubnetAddress, DHCP_SUBNET_ELEMENT_DATA_V4 *RemoveElementInfo, DHCP_FORCE_FLAG ForceFlag)
+fn	DhcpCreateClientInfoV4	dll=dhcpsapi x86=8	DWORD __stdcall DhcpCreateClientInfoV4(_In_opt_z_ WCHAR *ServerIpAddress, DHCP_CLIENT_INFO_V4 *ClientInfo)
+fn	DhcpSetClientInfoV4	dll=dhcpsapi x86=8	DWORD __stdcall DhcpSetClientInfoV4(_In_opt_z_ WCHAR *ServerIpAddress, DHCP_CLIENT_INFO_V4 *ClientInfo)
+fn	DhcpGetClientInfoV4	dll=dhcpsapi x86=12	DWORD __stdcall DhcpGetClientInfoV4(_In_opt_z_ WCHAR *ServerIpAddress, DHCP_SEARCH_INFO *SearchInfo, LPDHCP_CLIENT_INFO_V4 *ClientInfo)
+fn	DhcpEnumSubnetClientsV4	dll=dhcpsapi x86=28	DWORD __stdcall DhcpEnumSubnetClientsV4(_In_opt_z_ WCHAR *ServerIpAddress, DHCP_IP_ADDRESS SubnetAddress, DHCP_RESUME_HANDLE *ResumeHandle, DWORD PreferredMaximum, LPDHCP_CLIENT_INFO_ARRAY_V4 *ClientInfo, DWORD *ClientsRead, DWORD *ClientsTotal)
+fn	DhcpServerSetConfigV4	dll=dhcpsapi x86=12	DWORD __stdcall DhcpServerSetConfigV4(_In_opt_z_ WCHAR *ServerIpAddress, DWORD FieldsToSet, LPDHCP_SERVER_CONFIG_INFO_V4 ConfigInfo)
+fn	DhcpServerGetConfigV4	dll=dhcpsapi x86=8	DWORD __stdcall DhcpServerGetConfigV4(_In_opt_z_ WCHAR *ServerIpAddress, LPDHCP_SERVER_CONFIG_INFO_V4 *ConfigInfo)
+fn	DhcpSetSuperScopeV4	dll=dhcpsapi x86=16	DWORD DhcpSetSuperScopeV4(_In_opt_z_ WCHAR *ServerIpAddress, DHCP_IP_ADDRESS SubnetAddress, _In_opt_ LPWSTR SuperScopeName, BOOL ChangeExisting)
+fn	DhcpDeleteSuperScopeV4	dll=dhcpsapi x86=8	DWORD DhcpDeleteSuperScopeV4(_In_opt_z_ WCHAR *ServerIpAddress, _In_ LPWSTR SuperScopeName)
+fn	DhcpGetSuperScopeInfoV4	dll=dhcpsapi x86=8	DWORD DhcpGetSuperScopeInfoV4(_In_opt_z_ WCHAR *ServerIpAddress, LPDHCP_SUPER_SCOPE_TABLE *SuperScopeTable)
+fn	DhcpEnumSubnetClientsV5	dll=dhcpsapi x86=28	DWORD __stdcall DhcpEnumSubnetClientsV5(_In_opt_z_ WCHAR *ServerIpAddress, DHCP_IP_ADDRESS SubnetAddress, DHCP_RESUME_HANDLE *ResumeHandle, DWORD PreferredMaximum, LPDHCP_CLIENT_INFO_ARRAY_V5 *ClientInfo, DWORD *ClientsRead, DWORD *ClientsTotal)
+fn	DhcpCreateOptionV5	dll=dhcpsapi x86=24	DWORD DhcpCreateOptionV5(_In_opt_ LPWSTR ServerIpAddress, DWORD Flags, DHCP_OPTION_ID OptionId, _In_opt_ LPWSTR ClassName, _In_opt_ LPWSTR VendorName, LPDHCP_OPTION OptionInfo)
+fn	DhcpSetOptionInfoV5	dll=dhcpsapi x86=24	DWORD DhcpSetOptionInfoV5(_In_opt_ LPWSTR ServerIpAddress, DWORD Flags, DHCP_OPTION_ID OptionID, _In_opt_ LPWSTR ClassName, _In_opt_ LPWSTR VendorName, LPDHCP_OPTION OptionInfo)
+fn	DhcpGetOptionInfoV5	dll=dhcpsapi x86=24	DWORD DhcpGetOptionInfoV5(_In_opt_ LPWSTR ServerIpAddress, DWORD Flags, DHCP_OPTION_ID OptionID, _In_opt_ LPWSTR ClassName, _In_opt_ LPWSTR VendorName, LPDHCP_OPTION *OptionInfo)
+fn	DhcpEnumOptionsV5	dll=dhcpsapi x86=36	DWORD DhcpEnumOptionsV5(_In_opt_ LPWSTR ServerIpAddress, DWORD Flags, _In_opt_ LPWSTR ClassName, _In_opt_ LPWSTR VendorName, DHCP_RESUME_HANDLE *ResumeHandle, DWORD PreferredMaximum, LPDHCP_OPTION_ARRAY *Options, DWORD *OptionsRead, DWORD *OptionsTotal)
+fn	DhcpRemoveOptionV5	dll=dhcpsapi x86=20	DWORD DhcpRemoveOptionV5(_In_opt_ LPWSTR ServerIpAddress, DWORD Flags, DHCP_OPTION_ID OptionID, _In_opt_ LPWSTR ClassName, _In_opt_ LPWSTR VendorName)
+fn	DhcpSetOptionValueV5	dll=dhcpsapi x86=28	DWORD DhcpSetOptionValueV5(_In_opt_ LPWSTR ServerIpAddress, DWORD Flags, DHCP_OPTION_ID OptionId, _In_opt_ LPWSTR ClassName, _In_opt_ LPWSTR VendorName, LPDHCP_OPTION_SCOPE_INFO ScopeInfo, LPDHCP_OPTION_DATA OptionValue)
+fn	DhcpSetOptionValuesV5	dll=dhcpsapi x86=24	DWORD DhcpSetOptionValuesV5(_In_opt_ LPWSTR ServerIpAddress, DWORD Flags, _In_opt_ LPWSTR ClassName, _In_opt_ LPWSTR VendorName, LPDHCP_OPTION_SCOPE_INFO ScopeInfo, LPDHCP_OPTION_VALUE_ARRAY OptionValues)
+fn	DhcpGetOptionValueV5	dll=dhcpsapi x86=28	DWORD DhcpGetOptionValueV5(_In_opt_ LPWSTR ServerIpAddress, DWORD Flags, DHCP_OPTION_ID OptionID, _In_opt_ LPWSTR ClassName, _In_opt_ LPWSTR VendorName, LPDHCP_OPTION_SCOPE_INFO ScopeInfo, LPDHCP_OPTION_VALUE *OptionValue)
+fn	DhcpGetOptionValueV6	dll=dhcpsapi x86=28	DWORD DhcpGetOptionValueV6(_In_opt_ LPWSTR ServerIpAddress, DWORD Flags, DHCP_OPTION_ID OptionID, _In_opt_ LPWSTR ClassName, _In_opt_ LPWSTR VendorName, LPDHCP_OPTION_SCOPE_INFO6 ScopeInfo, LPDHCP_OPTION_VALUE *OptionValue)
+fn	DhcpEnumOptionValuesV5	dll=dhcpsapi x86=40	DWORD DhcpEnumOptionValuesV5(_In_opt_ LPWSTR ServerIpAddress, DWORD Flags, _In_opt_ LPWSTR ClassName, _In_opt_ LPWSTR VendorName, LPDHCP_OPTION_SCOPE_INFO ScopeInfo, DHCP_RESUME_HANDLE *ResumeHandle, DWORD PreferredMaximum, LPDHCP_OPTION_VALUE_ARRAY *OptionValues, DWORD *OptionsRead, DWORD *OptionsTotal)
+fn	DhcpRemoveOptionValueV5	dll=dhcpsapi x86=24	DWORD DhcpRemoveOptionValueV5(_In_opt_ LPWSTR ServerIpAddress, DWORD Flags, DHCP_OPTION_ID OptionID, _In_opt_ LPWSTR ClassName, _In_opt_ LPWSTR VendorName, LPDHCP_OPTION_SCOPE_INFO ScopeInfo)
+fn	DhcpCreateClass	dll=dhcpsapi x86=12	DWORD DhcpCreateClass(_In_opt_ LPWSTR ServerIpAddress, DWORD ReservedMustBeZero, LPDHCP_CLASS_INFO ClassInfo)
+fn	DhcpModifyClass	dll=dhcpsapi x86=12	DWORD DhcpModifyClass(_In_opt_ LPWSTR ServerIpAddress, DWORD ReservedMustBeZero, LPDHCP_CLASS_INFO ClassInfo)
+fn	DhcpDeleteClass	dll=dhcpsapi x86=12	DWORD DhcpDeleteClass(_In_opt_ LPWSTR ServerIpAddress, DWORD ReservedMustBeZero, _In_ LPWSTR ClassName)
+fn	DhcpGetClassInfo	dll=dhcpsapi x86=16	DWORD DhcpGetClassInfo(_In_opt_ LPWSTR ServerIpAddress, DWORD ReservedMustBeZero, LPDHCP_CLASS_INFO PartialClassInfo, LPDHCP_CLASS_INFO *FilledClassInfo)
+fn	DhcpEnumClasses	x86=28 no=it is in several DLLs, dhcpcsvc.dll and dhcpsapi.dll	DWORD DhcpEnumClasses(_In_opt_ LPWSTR ServerIpAddress, DWORD ReservedMustBeZero, DHCP_RESUME_HANDLE *ResumeHandle, DWORD PreferredMaximum, LPDHCP_CLASS_INFO_ARRAY *ClassInfoArray, DWORD *nRead, DWORD *nTotal)
+fn	DhcpGetAllOptions	dll=dhcpsapi x86=12	DWORD DhcpGetAllOptions(_In_opt_ LPWSTR ServerIpAddress, DWORD Flags, LPDHCP_ALL_OPTIONS *OptionStruct)
+fn	DhcpGetAllOptionsV6	dll=dhcpsapi x86=12	DWORD __stdcall DhcpGetAllOptionsV6(_In_opt_ LPWSTR ServerIpAddress, DWORD Flags, LPDHCP_ALL_OPTIONS *OptionStruct)
+fn	DhcpGetAllOptionValues	dll=dhcpsapi x86=16	DWORD DhcpGetAllOptionValues(_In_opt_ LPWSTR ServerIpAddress, DWORD Flags, LPDHCP_OPTION_SCOPE_INFO ScopeInfo, LPDHCP_ALL_OPTION_VALUES *Values)
+fn	DhcpGetAllOptionValuesV6	dll=dhcpsapi x86=16	DWORD __stdcall DhcpGetAllOptionValuesV6(_In_opt_ LPWSTR ServerIpAddress, DWORD Flags, LPDHCP_OPTION_SCOPE_INFO6 ScopeInfo, LPDHCP_ALL_OPTION_VALUES *Values)
+fn	DhcpEnumServers	dll=dhcpsapi x86=20	DWORD DhcpEnumServers(DWORD Flags, LPVOID IdInfo, LPDHCP_SERVER_INFO_ARRAY *Servers, LPVOID CallbackFn, LPVOID CallbackData)
+fn	DhcpAddServer	dll=dhcpsapi x86=20	DWORD DhcpAddServer(DWORD Flags, LPVOID IdInfo, LPDHCP_SERVER_INFO NewServer, LPVOID CallbackFn, LPVOID CallbackData)
+fn	DhcpDeleteServer	dll=dhcpsapi x86=20	DWORD DhcpDeleteServer(DWORD Flags, LPVOID IdInfo, LPDHCP_SERVER_INFO NewServer, LPVOID CallbackFn, LPVOID CallbackData)
+fn	DhcpGetServerBindingInfo	dll=dhcpsapi x86=12	DWORD __stdcall DhcpGetServerBindingInfo(_In_opt_z_ WCHAR *ServerIpAddress, ULONG Flags, LPDHCP_BIND_ELEMENT_ARRAY *BindElementsInfo)
+fn	DhcpSetServerBindingInfo	dll=dhcpsapi x86=12	DWORD __stdcall DhcpSetServerBindingInfo(_In_opt_z_ WCHAR *ServerIpAddress, ULONG Flags, LPDHCP_BIND_ELEMENT_ARRAY BindElementInfo)
+fn	DhcpAddSubnetElementV5	dll=dhcpsapi x86=12	DWORD __stdcall DhcpAddSubnetElementV5(_In_opt_z_ WCHAR *ServerIpAddress, DHCP_IP_ADDRESS SubnetAddress, DHCP_SUBNET_ELEMENT_DATA_V5 *AddElementInfo)
+fn	DhcpEnumSubnetElementsV5	dll=dhcpsapi x86=32	DWORD __stdcall DhcpEnumSubnetElementsV5(_In_opt_z_ WCHAR *ServerIpAddress, DHCP_IP_ADDRESS SubnetAddress, DHCP_SUBNET_ELEMENT_TYPE EnumElementType, DHCP_RESUME_HANDLE *ResumeHandle, DWORD PreferredMaximum, LPDHCP_SUBNET_ELEMENT_INFO_ARRAY_V5 *EnumElementInfo, DWORD *ElementsRead, DWORD *ElementsTotal)
+fn	DhcpRemoveSubnetElementV5	dll=dhcpsapi x86=16	DWORD __stdcall DhcpRemoveSubnetElementV5(_In_opt_z_ WCHAR *ServerIpAddress, DHCP_IP_ADDRESS SubnetAddress, DHCP_SUBNET_ELEMENT_DATA_V5 *RemoveElementInfo, DHCP_FORCE_FLAG ForceFlag)
+fn	DhcpV4EnumSubnetReservations	dll=dhcpsapi x86=28	DWORD __stdcall DhcpV4EnumSubnetReservations(_In_opt_z_ WCHAR *ServerIpAddress, _In_ DHCP_IP_ADDRESS SubnetAddress, _Inout_ DHCP_RESUME_HANDLE *ResumeHandle, _In_ DWORD PreferredMaximum, _Out_ LPDHCP_RESERVATION_INFO_ARRAY *EnumElementInfo, _Out_ DWORD *ElementsRead, _Out_ DWORD *ElementsTotal)
+fn	DhcpCreateOptionV6	dll=dhcpsapi x86=24	DWORD __stdcall DhcpCreateOptionV6(_In_opt_ LPWSTR ServerIpAddress, DWORD Flags, DHCP_OPTION_ID OptionId, _In_opt_ LPWSTR ClassName, _In_opt_ LPWSTR VendorName, LPDHCP_OPTION OptionInfo)
+fn	DhcpRemoveOptionV6	dll=dhcpsapi x86=20	DWORD __stdcall DhcpRemoveOptionV6(_In_opt_ LPWSTR ServerIpAddress, DWORD Flags, DHCP_OPTION_ID OptionID, _In_opt_ LPWSTR ClassName, _In_opt_ LPWSTR VendorName)
+fn	DhcpEnumOptionsV6	dll=dhcpsapi x86=36	DWORD __stdcall DhcpEnumOptionsV6(_In_opt_ LPWSTR ServerIpAddress, DWORD Flags, _In_opt_ LPWSTR ClassName, _In_opt_ LPWSTR VendorName, DHCP_RESUME_HANDLE *ResumeHandle, DWORD PreferredMaximum, LPDHCP_OPTION_ARRAY *Options, DWORD *OptionsRead, DWORD *OptionsTotal)
+fn	DhcpRemoveOptionValueV6	dll=dhcpsapi x86=24	DWORD __stdcall DhcpRemoveOptionValueV6(_In_opt_ LPWSTR ServerIpAddress, DWORD Flags, DHCP_OPTION_ID OptionID, _In_opt_ LPWSTR ClassName, _In_opt_ LPWSTR VendorName, LPDHCP_OPTION_SCOPE_INFO6 ScopeInfo)
+fn	DhcpGetOptionInfoV6	dll=dhcpsapi x86=24	DWORD __stdcall DhcpGetOptionInfoV6(_In_opt_ LPWSTR ServerIpAddress, DWORD Flags, DHCP_OPTION_ID OptionID, _In_opt_ LPWSTR ClassName, _In_opt_ LPWSTR VendorName, LPDHCP_OPTION *OptionInfo)
+fn	DhcpSetOptionInfoV6	dll=dhcpsapi x86=24	DWORD __stdcall DhcpSetOptionInfoV6(_In_opt_ LPWSTR ServerIpAddress, DWORD Flags, DHCP_OPTION_ID OptionID, _In_opt_ LPWSTR ClassName, _In_opt_ LPWSTR VendorName, LPDHCP_OPTION OptionInfo)
+fn	DhcpSetOptionValueV6	dll=dhcpsapi x86=28	DWORD __stdcall DhcpSetOptionValueV6(_In_opt_ LPWSTR ServerIpAddress, DWORD Flags, DHCP_OPTION_ID OptionId, _In_opt_ LPWSTR ClassName, _In_opt_ LPWSTR VendorName, LPDHCP_OPTION_SCOPE_INFO6 ScopeInfo, LPDHCP_OPTION_DATA OptionValue)
+fn	DhcpGetSubnetInfoVQ	dll=dhcpsapi x86=12	DWORD __stdcall DhcpGetSubnetInfoVQ(_In_opt_z_ WCHAR *ServerIpAddress, DHCP_IP_ADDRESS SubnetAddress, _Out_ LPDHCP_SUBNET_INFO_VQ *SubnetInfo)
+fn	DhcpCreateSubnetVQ	dll=dhcpsapi x86=12	DWORD __stdcall DhcpCreateSubnetVQ(_In_opt_z_ WCHAR *ServerIpAddress, DHCP_IP_ADDRESS SubnetAddress, _In_ DHCP_SUBNET_INFO_VQ *SubnetInfo)
+fn	DhcpSetSubnetInfoVQ	dll=dhcpsapi x86=12	DWORD __stdcall DhcpSetSubnetInfoVQ(_In_opt_z_ WCHAR *ServerIpAddress, DHCP_IP_ADDRESS SubnetAddress, _In_ DHCP_SUBNET_INFO_VQ *SubnetInfo)
+fn	DhcpEnumOptionValuesV6	dll=dhcpsapi x86=40	DWORD __stdcall DhcpEnumOptionValuesV6(_In_opt_z_ WCHAR *ServerIpAddress, DWORD Flags, _In_opt_ LPWSTR ClassName, _In_opt_ LPWSTR VendorName, LPDHCP_OPTION_SCOPE_INFO6 ScopeInfo, DHCP_RESUME_HANDLE *ResumeHandle, DWORD PreferredMaximum, LPDHCP_OPTION_VALUE_ARRAY *OptionValues, DWORD *OptionsRead, DWORD *OptionsTotal)
+fn	DhcpDsInit	dll=dhcpsapi x86=0	DWORD DhcpDsInit(void)
+fn	DhcpDsCleanup	dll=dhcpsapi x86=0	void DhcpDsCleanup(void)
+fn	DhcpSetThreadOptions	dll=dhcpsapi x86=8	DWORD DhcpSetThreadOptions(DWORD Flags, LPVOID Reserved)
+fn	DhcpGetThreadOptions	dll=dhcpsapi x86=8	DWORD DhcpGetThreadOptions(LPDWORD pFlags, LPVOID Reserved)
+fn	DhcpServerQueryAttribute	dll=dhcpsapi x86=16	DWORD DhcpServerQueryAttribute(_In_opt_ LPWSTR ServerIpAddr, ULONG dwReserved, DHCP_ATTRIB_ID DhcpAttribId, LPDHCP_ATTRIB *pDhcpAttrib)
+fn	DhcpServerQueryAttributes	dll=dhcpsapi x86=20	DWORD DhcpServerQueryAttributes(_In_opt_ LPWSTR ServerIpAddr, ULONG dwReserved, ULONG dwAttribCount, DHCP_ATTRIB_ID pDhcpAttribs[], LPDHCP_ATTRIB_ARRAY *pDhcpAttribArr)
+fn	DhcpServerRedoAuthorization	dll=dhcpsapi x86=8	DWORD DhcpServerRedoAuthorization(_In_opt_ LPWSTR ServerIpAddr, ULONG dwReserved)
+fn	DhcpAuditLogSetParams	dll=dhcpsapi x86=24	DWORD DhcpAuditLogSetParams(_In_opt_ LPWSTR ServerIpAddress, DWORD Flags, _In_opt_ LPWSTR AuditLogDir, DWORD DiskCheckInterval, DWORD MaxLogFilesSize, DWORD MinSpaceOnDisk)
+fn	DhcpAuditLogGetParams	dll=dhcpsapi x86=24	DWORD DhcpAuditLogGetParams(_In_opt_ LPWSTR ServerIpAddress, DWORD Flags, LPWSTR *AuditLogDir, DWORD *DiskCheckInterval, DWORD *MaxLogFilesSize, DWORD *MinSpaceOnDisk)
+fn	DhcpServerQueryDnsRegCredentials	dll=dhcpsapi x86=20	DWORD DhcpServerQueryDnsRegCredentials(_In_opt_ LPWSTR ServerIpAddress, ULONG UnameSize, _Out_writes_(UnameSize) LPWSTR Uname, ULONG DomainSize, _Out_writes_(DomainSize) LPWSTR Domain)
+fn	DhcpServerSetDnsRegCredentials	dll=dhcpsapi x86=16	DWORD DhcpServerSetDnsRegCredentials(_In_opt_ LPWSTR ServerIpAddress, _In_opt_ LPWSTR Uname, _In_opt_ LPWSTR Domain, _In_opt_ LPWSTR Passwd)
+fn	DhcpServerSetDnsRegCredentialsV5	dll=dhcpsapi x86=16	DWORD DhcpServerSetDnsRegCredentialsV5(_In_opt_ LPWSTR ServerIpAddress, _In_opt_ LPWSTR Uname, _In_opt_ LPWSTR Domain, _In_opt_ LPWSTR Passwd)
+fn	DhcpServerBackupDatabase	dll=dhcpsapi x86=8	DWORD DhcpServerBackupDatabase(_In_opt_ LPWSTR ServerIpAddress, _In_ LPWSTR Path)
+fn	DhcpServerRestoreDatabase	dll=dhcpsapi x86=8	DWORD DhcpServerRestoreDatabase(_In_opt_ LPWSTR ServerIpAddress, _In_ LPWSTR Path)
+fn	DhcpServerSetConfigVQ	dll=dhcpsapi x86=12	DWORD __stdcall DhcpServerSetConfigVQ(_In_opt_z_ WCHAR *ServerIpAddress, DWORD FieldsToSet, LPDHCP_SERVER_CONFIG_INFO_VQ ConfigInfo)
+fn	DhcpServerGetConfigVQ	dll=dhcpsapi x86=8	DWORD __stdcall DhcpServerGetConfigVQ(_In_opt_z_ WCHAR *ServerIpAddress, LPDHCP_SERVER_CONFIG_INFO_VQ *ConfigInfo)
+fn	DhcpGetServerSpecificStrings	dll=dhcpsapi x86=8	DWORD __stdcall DhcpGetServerSpecificStrings(_In_opt_z_ WCHAR *ServerIpAddress, LPDHCP_SERVER_SPECIFIC_STRINGS *ServerSpecificStrings)
+fn	DhcpServerAuditlogParamsFree	dll=dhcpsapi x86=4	void __stdcall DhcpServerAuditlogParamsFree(DHCP_SERVER_CONFIG_INFO_VQ *ConfigInfo)
+fn	DhcpCreateSubnetV6	dll=dhcpsapi x86=24	DWORD __stdcall DhcpCreateSubnetV6(_In_opt_ LPWSTR ServerIpAddress, DHCP_IPV6_ADDRESS SubnetAddress, LPDHCP_SUBNET_INFO_V6 SubnetInfo)
+fn	DhcpDeleteSubnetV6	dll=dhcpsapi x86=24	DWORD __stdcall DhcpDeleteSubnetV6(_In_opt_ LPWSTR ServerIpAddress, DHCP_IPV6_ADDRESS SubnetAddress, DHCP_FORCE_FLAG ForceFlag)
+fn	DhcpEnumSubnetsV6	dll=dhcpsapi x86=24	DWORD __stdcall DhcpEnumSubnetsV6(_In_opt_z_ WCHAR *ServerIpAddress, DHCP_RESUME_HANDLE *ResumeHandle, DWORD PreferredMaximum, LPDHCPV6_IP_ARRAY *EnumInfo, DWORD *ElementsRead, DWORD *ElementsTotal)
+fn	DhcpAddSubnetElementV6	dll=dhcpsapi x86=24	DWORD __stdcall DhcpAddSubnetElementV6(_In_opt_ LPWSTR ServerIpAddress, DHCP_IPV6_ADDRESS SubnetAddress, LPDHCP_SUBNET_ELEMENT_DATA_V6 AddElementInfo)
+fn	DhcpRemoveSubnetElementV6	dll=dhcpsapi x86=28	DWORD __stdcall DhcpRemoveSubnetElementV6(_In_opt_ LPWSTR ServerIpAddress, DHCP_IPV6_ADDRESS SubnetAddress, LPDHCP_SUBNET_ELEMENT_DATA_V6 RemoveElementInfo, DHCP_FORCE_FLAG ForceFlag)
+fn	DhcpEnumSubnetElementsV6	dll=dhcpsapi x86=44	DWORD __stdcall DhcpEnumSubnetElementsV6(_In_opt_ LPWSTR ServerIpAddress, DHCP_IPV6_ADDRESS SubnetAddress, DHCP_SUBNET_ELEMENT_TYPE_V6 EnumElementType, DHCP_RESUME_HANDLE *ResumeHandle, DWORD PreferredMaximum, LPDHCP_SUBNET_ELEMENT_INFO_ARRAY_V6 *EnumElementInfo, DWORD *ElementsRead, DWORD *ElementsTotal)
+fn	DhcpGetSubnetInfoV6	dll=dhcpsapi x86=24	DWORD __stdcall DhcpGetSubnetInfoV6(_In_opt_ LPWSTR ServerIpAddress, DHCP_IPV6_ADDRESS SubnetAddress, LPDHCP_SUBNET_INFO_V6 *SubnetInfo)
+fn	DhcpEnumSubnetClientsV6	dll=dhcpsapi x86=40	DWORD __stdcall DhcpEnumSubnetClientsV6(_In_opt_z_ WCHAR *ServerIpAddress, DHCP_IPV6_ADDRESS SubnetAddress, DHCP_RESUME_IPV6_HANDLE *ResumeHandle, DWORD PreferredMaximum, LPDHCP_CLIENT_INFO_ARRAY_V6 *ClientInfo, DWORD *ClientsRead, DWORD *ClientsTotal)
+fn	DhcpServerGetConfigV6	dll=dhcpsapi x86=12	DWORD __stdcall DhcpServerGetConfigV6(_In_opt_z_ WCHAR *ServerIpAddress, LPDHCP_OPTION_SCOPE_INFO6 ScopeInfo, LPDHCP_SERVER_CONFIG_INFO_V6 *ConfigInfo)
+fn	DhcpServerSetConfigV6	dll=dhcpsapi x86=16	DWORD __stdcall DhcpServerSetConfigV6(_In_opt_z_ WCHAR *ServerIpAddress, LPDHCP_OPTION_SCOPE_INFO6 ScopeInfo, DWORD FieldsToSet, LPDHCP_SERVER_CONFIG_INFO_V6 ConfigInfo)
+fn	DhcpSetSubnetInfoV6	dll=dhcpsapi x86=24	DWORD DhcpSetSubnetInfoV6(_In_opt_z_ WCHAR *ServerIpAddress, DHCP_IPV6_ADDRESS SubnetAddress, LPDHCP_SUBNET_INFO_V6 SubnetInfo)
+fn	DhcpGetMibInfoV6	dll=dhcpsapi x86=8	DWORD DhcpGetMibInfoV6(_In_opt_z_ WCHAR *ServerIpAddress, LPDHCP_MIB_INFO_V6 *MibInfo)
+fn	DhcpGetServerBindingInfoV6	dll=dhcpsapi x86=12	DWORD __stdcall DhcpGetServerBindingInfoV6(_In_opt_z_ WCHAR *ServerIpAddress, ULONG Flags, LPDHCPV6_BIND_ELEMENT_ARRAY *BindElementsInfo)
+fn	DhcpSetServerBindingInfoV6	dll=dhcpsapi x86=12	DWORD __stdcall DhcpSetServerBindingInfoV6(_In_opt_z_ WCHAR *ServerIpAddress, ULONG Flags, LPDHCPV6_BIND_ELEMENT_ARRAY BindElementInfo)
+fn	DhcpSetClientInfoV6	dll=dhcpsapi x86=8	DWORD __stdcall DhcpSetClientInfoV6(_In_opt_z_ WCHAR *ServerIpAddress, DHCP_CLIENT_INFO_V6 *ClientInfo)
+fn	DhcpGetClientInfoV6	dll=dhcpsapi x86=12	DWORD __stdcall DhcpGetClientInfoV6(_In_opt_z_ WCHAR *ServerIpAddress, DHCP_SEARCH_INFO_V6 *SearchInfo, LPDHCP_CLIENT_INFO_V6 *ClientInfo)
+fn	DhcpDeleteClientInfoV6	dll=dhcpsapi x86=8	DWORD __stdcall DhcpDeleteClientInfoV6(_In_opt_z_ WCHAR *ServerIpAddress, DHCP_SEARCH_INFO_V6 *ClientInfo)
+fn	DhcpCreateClassV6	dll=dhcpsapi x86=12	DWORD __stdcall DhcpCreateClassV6(_In_opt_ LPWSTR ServerIpAddress, DWORD ReservedMustBeZero, LPDHCP_CLASS_INFO_V6 ClassInfo)
+fn	DhcpModifyClassV6	dll=dhcpsapi x86=12	DWORD __stdcall DhcpModifyClassV6(_In_opt_ LPWSTR ServerIpAddress, DWORD ReservedMustBeZero, LPDHCP_CLASS_INFO_V6 ClassInfo)
+fn	DhcpDeleteClassV6	dll=dhcpsapi x86=12	DWORD __stdcall DhcpDeleteClassV6(_In_opt_ LPWSTR ServerIpAddress, DWORD ReservedMustBeZero, _In_ LPWSTR ClassName)
+fn	DhcpEnumClassesV6	dll=dhcpsapi x86=28	DWORD __stdcall DhcpEnumClassesV6(_In_opt_ LPWSTR ServerIpAddress, DWORD ReservedMustBeZero, DHCP_RESUME_HANDLE *ResumeHandle, DWORD PreferredMaximum, LPDHCP_CLASS_INFO_ARRAY_V6 *ClassInfoArray, DWORD *nRead, DWORD *nTotal)
+fn	DhcpSetSubnetDelayOffer	dll=dhcpsapi x86=12	DWORD __stdcall DhcpSetSubnetDelayOffer(_In_opt_ LPWSTR ServerIpAddress, DHCP_IP_ADDRESS SubnetAddress, USHORT TimeDelayInMilliseconds)
+fn	DhcpGetSubnetDelayOffer	dll=dhcpsapi x86=12	DWORD __stdcall DhcpGetSubnetDelayOffer(_In_opt_ LPWSTR ServerIpAddress, DHCP_IP_ADDRESS SubnetAddress, USHORT *TimeDelayInMilliseconds)
+fn	DhcpGetMibInfoV5	dll=dhcpsapi x86=8	DWORD __stdcall DhcpGetMibInfoV5(_In_opt_z_ WCHAR *ServerIpAddress, LPDHCP_MIB_INFO_V5 *MibInfo)
+fn	DhcpAddSecurityGroup	dll=dhcpsapi x86=4	DWORD __stdcall DhcpAddSecurityGroup(_In_opt_ LPWSTR pServer)
+fn	DhcpV4GetOptionValue	dll=dhcpsapi x86=28	DWORD __stdcall DhcpV4GetOptionValue(_In_opt_ LPWSTR ServerIpAddress, DWORD Flags, DHCP_OPTION_ID OptionID, _In_opt_ LPWSTR PolicyName, _In_opt_ LPWSTR VendorName, LPDHCP_OPTION_SCOPE_INFO ScopeInfo, LPDHCP_OPTION_VALUE *OptionValue)
+fn	DhcpV4SetOptionValue	dll=dhcpsapi x86=28	DWORD __stdcall DhcpV4SetOptionValue(_In_opt_ LPWSTR ServerIpAddress, DWORD Flags, DHCP_OPTION_ID OptionId, _In_opt_ LPWSTR PolicyName, _In_opt_ LPWSTR VendorName, LPDHCP_OPTION_SCOPE_INFO ScopeInfo, LPDHCP_OPTION_DATA OptionValue)
+fn	DhcpV4SetOptionValues	dll=dhcpsapi x86=24	DWORD __stdcall DhcpV4SetOptionValues(_In_opt_ LPWSTR ServerIpAddress, DWORD Flags, _In_opt_ LPWSTR PolicyName, _In_opt_ LPWSTR VendorName, LPDHCP_OPTION_SCOPE_INFO ScopeInfo, LPDHCP_OPTION_VALUE_ARRAY OptionValues)
+fn	DhcpV4RemoveOptionValue	dll=dhcpsapi x86=24	DWORD __stdcall DhcpV4RemoveOptionValue(_In_opt_ LPWSTR ServerIpAddress, DWORD Flags, DHCP_OPTION_ID OptionID, _In_opt_ LPWSTR PolicyName, _In_opt_ LPWSTR VendorName, LPDHCP_OPTION_SCOPE_INFO ScopeInfo)
+fn	DhcpV4GetAllOptionValues	dll=dhcpsapi x86=16	DWORD __stdcall DhcpV4GetAllOptionValues(_In_opt_ LPWSTR ServerIpAddress, DWORD Flags, LPDHCP_OPTION_SCOPE_INFO ScopeInfo, LPDHCP_ALL_OPTION_VALUES_PB *Values)
+fn	DhcpV4FailoverCreateRelationship	dll=dhcpsapi x86=8	DWORD __stdcall DhcpV4FailoverCreateRelationship(_In_opt_ LPWSTR ServerIpAddress, _In_ LPDHCP_FAILOVER_RELATIONSHIP pRelationship)
+fn	DhcpV4FailoverSetRelationship	dll=dhcpsapi x86=12	DWORD __stdcall DhcpV4FailoverSetRelationship(_In_opt_ LPWSTR ServerIpAddress, _In_ DWORD Flags, _In_ LPDHCP_FAILOVER_RELATIONSHIP pRelationship)
+fn	DhcpV4FailoverDeleteRelationship	dll=dhcpsapi x86=8	DWORD __stdcall DhcpV4FailoverDeleteRelationship(_In_opt_ LPWSTR ServerIpAddress, _In_ LPWSTR pRelationshipName)
+fn	DhcpV4FailoverGetRelationship	dll=dhcpsapi x86=12	DWORD __stdcall DhcpV4FailoverGetRelationship(_In_opt_ LPWSTR ServerIpAddress, _In_ LPWSTR pRelationshipName, _Out_ LPDHCP_FAILOVER_RELATIONSHIP *pRelationship)
+fn	DhcpV4FailoverEnumRelationship	dll=dhcpsapi x86=24	DWORD __stdcall DhcpV4FailoverEnumRelationship(_In_opt_ LPWSTR ServerIpAddress, _Inout_ DHCP_RESUME_HANDLE *ResumeHandle, _In_ DWORD PreferredMaximum, _Out_ LPDHCP_FAILOVER_RELATIONSHIP_ARRAY *pRelationship, _Out_ LPDWORD RelationshipRead, _Out_ LPDWORD RelationshipTotal)
+fn	DhcpV4FailoverAddScopeToRelationship	dll=dhcpsapi x86=8	DWORD __stdcall DhcpV4FailoverAddScopeToRelationship(_In_opt_ LPWSTR ServerIpAddress, _In_ LPDHCP_FAILOVER_RELATIONSHIP pRelationship)
+fn	DhcpV4FailoverDeleteScopeFromRelationship	dll=dhcpsapi x86=8	DWORD __stdcall DhcpV4FailoverDeleteScopeFromRelationship(_In_opt_ LPWSTR ServerIpAddress, _In_ LPDHCP_FAILOVER_RELATIONSHIP pRelationship)
+fn	DhcpV4FailoverGetScopeRelationship	dll=dhcpsapi x86=12	DWORD __stdcall DhcpV4FailoverGetScopeRelationship(_In_opt_ LPWSTR ServerIpAddress, _In_ DHCP_IP_ADDRESS ScopeId, _Out_ LPDHCP_FAILOVER_RELATIONSHIP *pRelationship)
+fn	DhcpV4FailoverGetScopeStatistics	dll=dhcpsapi x86=12	DWORD __stdcall DhcpV4FailoverGetScopeStatistics(_In_opt_ LPWSTR ServerIpAddress, _In_ DHCP_IP_ADDRESS ScopeId, _Out_ LPDHCP_FAILOVER_STATISTICS *pStats)
+fn	DhcpV4FailoverGetClientInfo	dll=dhcpsapi x86=12	DWORD __stdcall DhcpV4FailoverGetClientInfo(_In_opt_ LPWSTR ServerIpAddress, _In_ DHCP_SEARCH_INFO *SearchInfo, _Out_ LPDHCPV4_FAILOVER_CLIENT_INFO *ClientInfo)
+fn	DhcpV4FailoverGetSystemTime	dll=dhcpsapi x86=12	DWORD __stdcall DhcpV4FailoverGetSystemTime(_In_opt_ LPWSTR ServerIpAddress, _Out_ LPDWORD pTime, _Out_ LPDWORD pMaxAllowedDeltaTime)
+fn	DhcpV4FailoverGetAddressStatus	dll=dhcpsapi x86=12	DWORD __stdcall DhcpV4FailoverGetAddressStatus(_In_opt_ LPWSTR ServerIpAddress, _In_ DHCP_IP_ADDRESS SubnetAddress, _Inout_ LPDWORD pStatus)
+fn	DhcpV4FailoverTriggerAddrAllocation	dll=dhcpsapi x86=8	DWORD __stdcall DhcpV4FailoverTriggerAddrAllocation(_In_opt_ LPWSTR ServerIpAddress, _In_ LPWSTR pFailRelName)
+fn	DhcpHlprCreateV4Policy	dll=dhcpsapi x86=32	DWORD __stdcall DhcpHlprCreateV4Policy(_In_ LPWSTR PolicyName, _In_ BOOL fGlobalPolicy, _In_ DHCP_IP_ADDRESS Subnet, _In_ DWORD ProcessingOrder, _In_ DHCP_POL_LOGIC_OPER RootOperator, _In_ LPWSTR Description, _In_ BOOL Enabled, _Out_ LPDHCP_POLICY *Policy)
+fn	DhcpHlprCreateV4PolicyEx	dll=dhcpsapi x86=32	DWORD __stdcall DhcpHlprCreateV4PolicyEx(_In_ LPWSTR PolicyName, _In_ BOOL fGlobalPolicy, _In_ DHCP_IP_ADDRESS Subnet, _In_ DWORD ProcessingOrder, _In_ DHCP_POL_LOGIC_OPER RootOperator, _In_ LPWSTR Description, _In_ BOOL Enabled, _Out_ LPDHCP_POLICY_EX *Policy)
+fn	DhcpHlprAddV4PolicyExpr	dll=dhcpsapi x86=16	DWORD __stdcall DhcpHlprAddV4PolicyExpr(_Inout_ LPDHCP_POLICY Policy, _In_ DWORD ParentExpr, _In_ DHCP_POL_LOGIC_OPER Operator, _Out_ DWORD *ExprIndex)
+fn	DhcpHlprAddV4PolicyCondition	dll=dhcpsapi x86=40	DWORD __stdcall DhcpHlprAddV4PolicyCondition(_Inout_ LPDHCP_POLICY Policy, _In_ DWORD ParentExpr, _In_ DHCP_POL_ATTR_TYPE Type, _In_ DWORD OptionID, _In_ DWORD SubOptionID, _In_opt_ LPWSTR VendorName, _In_ DHCP_POL_COMPARATOR Operator, _In_reads_bytes_(ValueLength) LPBYTE Value, _In_ DWORD ValueLength, _Out_ DWORD *ConditionIndex)
+fn	DhcpHlprAddV4PolicyRange	dll=dhcpsapi x86=8	DWORD __stdcall DhcpHlprAddV4PolicyRange(_Inout_ LPDHCP_POLICY Policy, _In_ LPDHCP_IP_RANGE Range)
+fn	DhcpHlprResetV4PolicyExpr	dll=dhcpsapi x86=4	DWORD __stdcall DhcpHlprResetV4PolicyExpr(_Inout_ LPDHCP_POLICY Policy)
+fn	DhcpHlprModifyV4PolicyExpr	dll=dhcpsapi x86=8	DWORD __stdcall DhcpHlprModifyV4PolicyExpr(_Inout_ LPDHCP_POLICY Policy, _In_ DHCP_POL_LOGIC_OPER Operator)
+fn	DhcpHlprFreeV4Policy	dll=dhcpsapi x86=4	void __stdcall DhcpHlprFreeV4Policy(_Inout_ LPDHCP_POLICY Policy)
+fn	DhcpHlprFreeV4PolicyArray	dll=dhcpsapi x86=4	void __stdcall DhcpHlprFreeV4PolicyArray(_Inout_ LPDHCP_POLICY_ARRAY PolicyArray)
+fn	DhcpHlprFreeV4PolicyEx	dll=dhcpsapi x86=4	void __stdcall DhcpHlprFreeV4PolicyEx(_Inout_ LPDHCP_POLICY_EX PolicyEx)
+fn	DhcpHlprFreeV4PolicyExArray	dll=dhcpsapi x86=4	void __stdcall DhcpHlprFreeV4PolicyExArray(_Inout_ LPDHCP_POLICY_EX_ARRAY PolicyExArray)
+fn	DhcpHlprFreeV4DhcpProperty	dll=dhcpsapi x86=4	void __stdcall DhcpHlprFreeV4DhcpProperty(_Inout_ LPDHCP_PROPERTY Property)
+fn	DhcpHlprFreeV4DhcpPropertyArray	dll=dhcpsapi x86=4	void __stdcall DhcpHlprFreeV4DhcpPropertyArray(_Inout_ LPDHCP_PROPERTY_ARRAY PropertyArray)
+fn	DhcpHlprFindV4DhcpProperty	dll=dhcpsapi x86=12	LPDHCP_PROPERTY DhcpHlprFindV4DhcpProperty(_In_ LPDHCP_PROPERTY_ARRAY PropertyArray, _In_ DHCP_PROPERTY_ID ID, _In_ DHCP_PROPERTY_TYPE Type)
+fn	DhcpHlprIsV4PolicySingleUC	dll=dhcpsapi x86=4	BOOL __stdcall DhcpHlprIsV4PolicySingleUC(_In_ LPDHCP_POLICY Policy)
+fn	DhcpV4QueryPolicyEnforcement	dll=dhcpsapi x86=16	DWORD __stdcall DhcpV4QueryPolicyEnforcement(_In_opt_ LPWSTR ServerIpAddress, _In_ BOOL fGlobalPolicy, _In_ DHCP_IP_ADDRESS SubnetAddress, _Out_ BOOL *Enabled)
+fn	DhcpV4SetPolicyEnforcement	dll=dhcpsapi x86=16	DWORD __stdcall DhcpV4SetPolicyEnforcement(_In_opt_ LPWSTR ServerIpAddress, _In_ BOOL fGlobalPolicy, _In_ DHCP_IP_ADDRESS SubnetAddress, _In_ BOOL Enable)
+fn	DhcpHlprIsV4PolicyWellFormed	dll=dhcpsapi x86=4	BOOL __stdcall DhcpHlprIsV4PolicyWellFormed(_In_ LPDHCP_POLICY pPolicy)
+fn	DhcpHlprIsV4PolicyValid	dll=dhcpsapi x86=4	DWORD __stdcall DhcpHlprIsV4PolicyValid(_In_ LPDHCP_POLICY pPolicy)
+fn	DhcpV4CreatePolicy	dll=dhcpsapi x86=8	DWORD __stdcall DhcpV4CreatePolicy(_In_opt_ LPWSTR ServerIpAddress, _In_ LPDHCP_POLICY pPolicy)
+fn	DhcpV4GetPolicy	dll=dhcpsapi x86=20	DWORD __stdcall DhcpV4GetPolicy(_In_opt_ LPWSTR ServerIpAddress, _In_ BOOL fGlobalPolicy, _In_ DHCP_IP_ADDRESS SubnetAddress, _In_ LPWSTR PolicyName, _Out_ LPDHCP_POLICY *Policy)
+fn	DhcpV4SetPolicy	dll=dhcpsapi x86=24	DWORD __stdcall DhcpV4SetPolicy(_In_opt_ LPWSTR ServerIpAddress, _In_ DWORD FieldsModified, _In_ BOOL fGlobalPolicy, _In_ DHCP_IP_ADDRESS SubnetAddress, _In_ LPWSTR PolicyName, _In_ LPDHCP_POLICY Policy)
+fn	DhcpV4DeletePolicy	dll=dhcpsapi x86=16	DWORD __stdcall DhcpV4DeletePolicy(_In_opt_ LPWSTR ServerIpAddress, _In_ BOOL fGlobalPolicy, _In_ DHCP_IP_ADDRESS SubnetAddress, _In_ LPWSTR PolicyName)
+fn	DhcpV4EnumPolicies	dll=dhcpsapi x86=32	DWORD __stdcall DhcpV4EnumPolicies(_In_opt_ LPWSTR ServerIpAddress, _Inout_ LPDWORD ResumeHandle, _In_ DWORD PreferredMaximum, _In_ BOOL fGlobalPolicy, _In_ DHCP_IP_ADDRESS SubnetAddress, _Out_ LPDHCP_POLICY_ARRAY *EnumInfo, _Out_ DWORD *ElementsRead, _Out_ DWORD *ElementsTotal)
+fn	DhcpV4AddPolicyRange	dll=dhcpsapi x86=16	DWORD __stdcall DhcpV4AddPolicyRange(_In_opt_ LPWSTR ServerIpAddress, _In_ DHCP_IP_ADDRESS SubnetAddress, _In_ LPWSTR PolicyName, _In_ LPDHCP_IP_RANGE Range)
+fn	DhcpV4RemovePolicyRange	dll=dhcpsapi x86=16	DWORD __stdcall DhcpV4RemovePolicyRange(_In_opt_ LPWSTR ServerIpAddress, _In_ DHCP_IP_ADDRESS SubnetAddress, _In_ LPWSTR PolicyName, _In_ LPDHCP_IP_RANGE Range)
+fn	DhcpV6SetStatelessStoreParams	dll=dhcpsapi x86=32	DWORD __stdcall DhcpV6SetStatelessStoreParams(_In_opt_ LPWSTR ServerIpAddress, _In_ BOOL fServerLevel, _In_ DHCP_IPV6_ADDRESS SubnetAddress, _In_ DWORD FieldModified, _In_ LPDHCPV6_STATELESS_PARAMS Params)
+fn	DhcpV6GetStatelessStoreParams	dll=dhcpsapi x86=28	DWORD __stdcall DhcpV6GetStatelessStoreParams(_In_opt_ LPWSTR ServerIpAddress, _In_ BOOL fServerLevel, _In_ DHCP_IPV6_ADDRESS SubnetAddress, _Out_ LPDHCPV6_STATELESS_PARAMS *Params)
+fn	DhcpV6GetStatelessStatistics	dll=dhcpsapi x86=8	DWORD __stdcall DhcpV6GetStatelessStatistics(_In_opt_ LPWSTR ServerIpAddress, _Out_ LPDHCPV6_STATELESS_STATS *StatelessStats)
+fn	DhcpV4CreateClientInfo	dll=dhcpsapi x86=8	DWORD __stdcall DhcpV4CreateClientInfo(_In_opt_z_ WCHAR *ServerIpAddress, _In_ LPDHCP_CLIENT_INFO_PB ClientInfo)
+fn	DhcpV4EnumSubnetClients	dll=dhcpsapi x86=28	DWORD __stdcall DhcpV4EnumSubnetClients(_In_opt_z_ WCHAR *ServerIpAddress, _In_ DHCP_IP_ADDRESS SubnetAddress, _Inout_ DHCP_RESUME_HANDLE *ResumeHandle, _In_ DWORD PreferredMaximum, _Out_ LPDHCP_CLIENT_INFO_PB_ARRAY *ClientInfo, _Out_ DWORD *ClientsRead, _Out_ DWORD *ClientsTotal)
+fn	DhcpV4GetClientInfo	dll=dhcpsapi x86=12	DWORD __stdcall DhcpV4GetClientInfo(_In_opt_z_ WCHAR *ServerIpAddress, _In_ DHCP_SEARCH_INFO *SearchInfo, _Out_ LPDHCP_CLIENT_INFO_PB *ClientInfo)
+fn	DhcpV6CreateClientInfo	dll=dhcpsapi x86=8	DWORD __stdcall DhcpV6CreateClientInfo(_In_opt_z_ WCHAR *ServerIpAddress, _In_ LPDHCP_CLIENT_INFO_V6 ClientInfo)
+fn	DhcpV4GetFreeIPAddress	dll=dhcpsapi x86=24	DWORD __stdcall DhcpV4GetFreeIPAddress(_In_opt_ LPWSTR ServerIpAddress, _In_ DHCP_IP_ADDRESS ScopeId, _In_ DHCP_IP_ADDRESS StartIP, _In_ DHCP_IP_ADDRESS EndIP, _In_ DWORD NumFreeAddrReq, _Out_ LPDHCP_IP_ARRAY *IPAddrList)
+fn	DhcpV6GetFreeIPAddress	dll=dhcpsapi x86=60	DWORD __stdcall DhcpV6GetFreeIPAddress(_In_opt_ LPWSTR ServerIpAddress, _In_ DHCP_IPV6_ADDRESS ScopeId, _In_ DHCP_IPV6_ADDRESS StartIP, _In_ DHCP_IPV6_ADDRESS EndIP, _In_ DWORD NumFreeAddrReq, _Out_ LPDHCPV6_IP_ARRAY *IPAddrList)
+fn	DhcpV4CreateClientInfoEx	dll=dhcpsapi x86=8	DWORD __stdcall DhcpV4CreateClientInfoEx(_In_opt_z_ WCHAR *ServerIpAddress, _In_ LPDHCP_CLIENT_INFO_EX ClientInfo)
+fn	DhcpV4EnumSubnetClientsEx	dll=dhcpsapi x86=28	DWORD __stdcall DhcpV4EnumSubnetClientsEx(_In_opt_z_ WCHAR *ServerIpAddress, _In_ DHCP_IP_ADDRESS SubnetAddress, _Inout_ DHCP_RESUME_HANDLE *ResumeHandle, _In_ DWORD PreferredMaximum, _Out_ LPDHCP_CLIENT_INFO_EX_ARRAY *ClientInfo, _Out_ DWORD *ClientsRead, _Out_ DWORD *ClientsTotal)
+fn	DhcpV4GetClientInfoEx	dll=dhcpsapi x86=12	DWORD __stdcall DhcpV4GetClientInfoEx(_In_opt_z_ WCHAR *ServerIpAddress, _In_ DHCP_SEARCH_INFO *SearchInfo, _Out_ LPDHCP_CLIENT_INFO_EX *ClientInfo)
+fn	DhcpV4CreatePolicyEx	dll=dhcpsapi x86=8	DWORD __stdcall DhcpV4CreatePolicyEx(_In_opt_ LPWSTR ServerIpAddress, _In_ LPDHCP_POLICY_EX PolicyEx)
+fn	DhcpV4GetPolicyEx	dll=dhcpsapi x86=20	DWORD __stdcall DhcpV4GetPolicyEx(_In_opt_ LPWSTR ServerIpAddress, _In_ BOOL GlobalPolicy, _In_ DHCP_IP_ADDRESS SubnetAddress, _In_ LPWSTR PolicyName, _Out_ LPDHCP_POLICY_EX *Policy)
+fn	DhcpV4SetPolicyEx	dll=dhcpsapi x86=24	DWORD __stdcall DhcpV4SetPolicyEx(_In_opt_ LPWSTR ServerIpAddress, _In_ DWORD FieldsModified, _In_ BOOL GlobalPolicy, _In_ DHCP_IP_ADDRESS SubnetAddress, _In_ LPWSTR PolicyName, _In_ LPDHCP_POLICY_EX Policy)
+fn	DhcpV4EnumPoliciesEx	dll=dhcpsapi x86=32	DWORD __stdcall DhcpV4EnumPoliciesEx(_In_opt_ LPWSTR ServerIpAddress, _Inout_ LPDWORD ResumeHandle, _In_ DWORD PreferredMaximum, _In_ BOOL GlobalPolicy, _In_ DHCP_IP_ADDRESS SubnetAddress, _Out_ LPDHCP_POLICY_EX_ARRAY *EnumInfo, _Out_ DWORD *ElementsRead, _Out_ DWORD *ElementsTotal)
+type	DHCP_IP_ADDRESS,PDHCP_IP_ADDRESS,LPDHCP_IP_ADDRESS		typedef DWORD DHCP_IP_ADDRESS, *PDHCP_IP_ADDRESS, *LPDHCP_IP_ADDRESS
+type	DHCP_OPTION_ID		typedef DWORD DHCP_OPTION_ID
+type	DATE_TIME,PDATE_TIME,LPDATE_TIME		typedef struct _DATE_TIME { DWORD dwLowDateTime; DWORD dwHighDateTime; } DATE_TIME, *PDATE_TIME, *LPDATE_TIME
+type	DHCP_IP_MASK		typedef DWORD DHCP_IP_MASK
+type	DHCP_RESUME_HANDLE		typedef DWORD DHCP_RESUME_HANDLE
+type	DHCP_IP_RANGE,LPDHCP_IP_RANGE		typedef struct _DHCP_IP_RANGE { DHCP_IP_ADDRESS StartAddress; DHCP_IP_ADDRESS EndAddress; } DHCP_IP_RANGE, *LPDHCP_IP_RANGE
+type	DHCP_BINARY_DATA,LPDHCP_BINARY_DATA		typedef struct _DHCP_BINARY_DATA { DWORD DataLength; _Field_size_bytes_(DataLength) BYTE *Data; } DHCP_BINARY_DATA, *LPDHCP_BINARY_DATA
+type	DHCP_CLIENT_UID		typedef DHCP_BINARY_DATA DHCP_CLIENT_UID
+type	DHCP_HOST_INFO,LPDHCP_HOST_INFO		typedef struct _DHCP_HOST_INFO { DHCP_IP_ADDRESS IpAddress; LPWSTR NetBiosName; LPWSTR HostName; } DHCP_HOST_INFO, *LPDHCP_HOST_INFO
+type	DHCP_FORCE_FLAG,LPDHCP_FORCE_FLAG		typedef enum _DHCP_FORCE_FLAG { DhcpFullForce, DhcpNoForce, DhcpFailoverForce } DHCP_FORCE_FLAG, *LPDHCP_FORCE_FLAG
+type	DWORD_DWORD,LPDWORD_DWORD		typedef struct _DWORD_DWORD { DWORD DWord1; DWORD DWord2; } DWORD_DWORD, *LPDWORD_DWORD
+type	DHCP_SUBNET_STATE,LPDHCP_SUBNET_STATE		typedef enum _DHCP_SUBNET_STATE { DhcpSubnetEnabled = 0, DhcpSubnetDisabled, DhcpSubnetEnabledSwitched, DhcpSubnetDisabledSwitched, DhcpSubnetInvalidState } DHCP_SUBNET_STATE, *LPDHCP_SUBNET_STATE
+type	DHCP_SUBNET_INFO,LPDHCP_SUBNET_INFO		typedef struct _DHCP_SUBNET_INFO { DHCP_IP_ADDRESS SubnetAddress; DHCP_IP_MASK SubnetMask; LPWSTR SubnetName; LPWSTR SubnetComment; DHCP_HOST_INFO PrimaryHost; DHCP_SUBNET_STATE SubnetState; } DHCP_SUBNET_INFO, *LPDHCP_SUBNET_INFO
+type	DHCP_SUBNET_INFO_VQ,LPDHCP_SUBNET_INFO_VQ		typedef struct _DHCP_SUBNET_INFO_VQ { DHCP_IP_ADDRESS SubnetAddress; DHCP_IP_MASK SubnetMask; LPWSTR SubnetName; LPWSTR SubnetComment; DHCP_HOST_INFO PrimaryHost; DHCP_SUBNET_STATE SubnetState; DWORD QuarantineOn; DWORD Reserved1; DWORD Reserved2; INT64 Reserved3; INT64 Reserved4; } DHCP_SUBNET_INFO_VQ, *LPDHCP_SUBNET_INFO_VQ
+type	DHCP_IP_ARRAY,LPDHCP_IP_ARRAY		typedef struct _DHCP_IP_ARRAY { DWORD NumElements; _Field_size_(NumElements) LPDHCP_IP_ADDRESS Elements; } DHCP_IP_ARRAY, *LPDHCP_IP_ARRAY
+type	DHCP_IP_CLUSTER,LPDHCP_IP_CLUSTER		typedef struct _DHCP_IP_CLUSTER { DHCP_IP_ADDRESS ClusterAddress; DWORD ClusterMask; } DHCP_IP_CLUSTER, *LPDHCP_IP_CLUSTER
+type	DHCP_IP_RESERVATION,LPDHCP_IP_RESERVATION		typedef struct _DHCP_IP_RESERVATION { DHCP_IP_ADDRESS ReservedIpAddress; DHCP_CLIENT_UID *ReservedForClient; } DHCP_IP_RESERVATION, *LPDHCP_IP_RESERVATION
+type	DHCP_SUBNET_ELEMENT_TYPE,LPDHCP_SUBNET_ELEMENT_TYPE		typedef enum _DHCP_SUBNET_ELEMENT_TYPE_V5 { DhcpIpRanges, DhcpSecondaryHosts, DhcpReservedIps, DhcpExcludedIpRanges, DhcpIpUsedClusters, DhcpIpRangesDhcpOnly, DhcpIpRangesDhcpBootp, DhcpIpRangesBootpOnly, } DHCP_SUBNET_ELEMENT_TYPE, *LPDHCP_SUBNET_ELEMENT_TYPE
+type	DHCP_SUBNET_ELEMENT_DATA,LPDHCP_SUBNET_ELEMENT_DATA		typedef struct _DHCP_SUBNET_ELEMENT_DATA { DHCP_SUBNET_ELEMENT_TYPE ElementType; union _DHCP_SUBNET_ELEMENT_UNION { DHCP_IP_RANGE *IpRange; DHCP_HOST_INFO *SecondaryHost; DHCP_IP_RESERVATION *ReservedIp; DHCP_IP_RANGE *ExcludeIpRange; DHCP_IP_CLUSTER *IpUsedCluster; } Element; } DHCP_SUBNET_ELEMENT_DATA, *LPDHCP_SUBNET_ELEMENT_DATA
+type	DHCP_SUBNET_ELEMENT_INFO_ARRAY,LPDHCP_SUBNET_ELEMENT_INFO_ARRAY		typedef struct _DHCP_SUBNET_ELEMENT_INFO_ARRAY { DWORD NumElements; LPDHCP_SUBNET_ELEMENT_DATA Elements; } DHCP_SUBNET_ELEMENT_INFO_ARRAY, *LPDHCP_SUBNET_ELEMENT_INFO_ARRAY
+type	DHCP_IPV6_ADDRESS,LPDHCP_IPV6_ADDRESS,PDHCP_IPV6_ADDRESS		typedef struct _DHCP_IPV6_ADDRESS { ULONGLONG HighOrderBits; ULONGLONG LowOrderBits; } DHCP_IPV6_ADDRESS, *LPDHCP_IPV6_ADDRESS, *PDHCP_IPV6_ADDRESS
+type	DHCP_RESUME_IPV6_HANDLE		typedef DHCP_IPV6_ADDRESS DHCP_RESUME_IPV6_HANDLE
+type	DHCP_FILTER_LIST_TYPE,LPDHCP_FILTER_LIST_TYPE		typedef enum _DHCP_FILTER_LIST_TYPE { Deny, Allow } DHCP_FILTER_LIST_TYPE, *LPDHCP_FILTER_LIST_TYPE
+type	DHCP_ADDR_PATTERN,LPDHCP_ADDR_PATTERN		typedef struct _DHCP_ADDR_PATTERN { BOOL MatchHWType; BYTE HWType; BOOL IsWildcard; BYTE Length; BYTE Pattern[255]; } DHCP_ADDR_PATTERN, *LPDHCP_ADDR_PATTERN
+type	DHCP_FILTER_ADD_INFO,LPDHCP_FILTER_ADD_INFO		typedef struct _DHCP_FILTER_ADD_INFOV4 { DHCP_ADDR_PATTERN AddrPatt; LPWSTR Comment; DHCP_FILTER_LIST_TYPE ListType; } DHCP_FILTER_ADD_INFO, *LPDHCP_FILTER_ADD_INFO
+type	DHCP_FILTER_GLOBAL_INFO,LPDHCP_FILTER_GLOBAL_INFO		typedef struct _DHCP_FILTER_GLOBAL_INFO { BOOL EnforceAllowList; BOOL EnforceDenyList; } DHCP_FILTER_GLOBAL_INFO, *LPDHCP_FILTER_GLOBAL_INFO
+type	DHCP_FILTER_RECORD,LPDHCP_FILTER_RECORD		typedef struct _DHCP_FILTER_RECORD { DHCP_ADDR_PATTERN AddrPatt; LPWSTR Comment; } DHCP_FILTER_RECORD, *LPDHCP_FILTER_RECORD
+type	DHCP_FILTER_ENUM_INFO,LPDHCP_FILTER_ENUM_INFO		typedef struct _DHCP_FILTER_ENUM_INFO { DWORD NumElements; _Field_size_(NumElements) LPDHCP_FILTER_RECORD pEnumRecords; } DHCP_FILTER_ENUM_INFO, *LPDHCP_FILTER_ENUM_INFO
+type	DHCP_OPTION_DATA_TYPE,LPDHCP_OPTION_DATA_TYPE		typedef enum _DHCP_OPTION_DATA_TYPE { DhcpByteOption, DhcpWordOption, DhcpDWordOption, DhcpDWordDWordOption, DhcpIpAddressOption, DhcpStringDataOption, DhcpBinaryDataOption, DhcpEncapsulatedDataOption, DhcpIpv6AddressOption } DHCP_OPTION_DATA_TYPE, *LPDHCP_OPTION_DATA_TYPE
+type	DHCP_OPTION_DATA_ELEMENT,LPDHCP_OPTION_DATA_ELEMENT		typedef struct _DHCP_OPTION_DATA_ELEMENT { DHCP_OPTION_DATA_TYPE OptionType; union _DHCP_OPTION_ELEMENT_UNION { BYTE ByteOption; WORD WordOption; DWORD DWordOption; DWORD_DWORD DWordDWordOption; DHCP_IP_ADDRESS IpAddressOption; LPWSTR StringDataOption; DHCP_BINARY_DATA BinaryDataOption; DHCP_BINARY_DATA EncapsulatedDataOption; LPWSTR Ipv6AddressDataOption; } Element; } DHCP_OPTION_DATA_ELEMENT, *LPDHCP_OPTION_DATA_ELEMENT
+type	DHCP_OPTION_DATA,LPDHCP_OPTION_DATA		typedef struct _DHCP_OPTION_DATA { DWORD NumElements; _Field_size_(NumElements) LPDHCP_OPTION_DATA_ELEMENT Elements; } DHCP_OPTION_DATA, *LPDHCP_OPTION_DATA
+type	DHCP_OPTION_TYPE,LPDHCP_OPTION_TYPE		typedef enum _DHCP_OPTION_TYPE { DhcpUnaryElementTypeOption, DhcpArrayTypeOption } DHCP_OPTION_TYPE, *LPDHCP_OPTION_TYPE
+type	DHCP_OPTION,LPDHCP_OPTION		typedef struct _DHCP_OPTION { DHCP_OPTION_ID OptionID; LPWSTR OptionName; LPWSTR OptionComment; DHCP_OPTION_DATA DefaultValue; DHCP_OPTION_TYPE OptionType; } DHCP_OPTION, *LPDHCP_OPTION
+type	DHCP_OPTION_ARRAY,LPDHCP_OPTION_ARRAY		typedef struct _DHCP_OPTION_ARRAY { DWORD NumElements; LPDHCP_OPTION Options; } DHCP_OPTION_ARRAY, *LPDHCP_OPTION_ARRAY
+type	DHCP_OPTION_VALUE,LPDHCP_OPTION_VALUE		typedef struct _DHCP_OPTION_VALUE { DHCP_OPTION_ID OptionID; DHCP_OPTION_DATA Value; } DHCP_OPTION_VALUE, *LPDHCP_OPTION_VALUE
+type	DHCP_OPTION_VALUE_ARRAY,LPDHCP_OPTION_VALUE_ARRAY		typedef struct _DHCP_OPTION_VALUE_ARRAY { DWORD NumElements; LPDHCP_OPTION_VALUE Values; } DHCP_OPTION_VALUE_ARRAY, *LPDHCP_OPTION_VALUE_ARRAY
+type	DHCP_OPTION_SCOPE_TYPE,LPDHCP_OPTION_SCOPE_TYPE		typedef enum _DHCP_OPTION_SCOPE_TYPE { DhcpDefaultOptions, DhcpGlobalOptions, DhcpSubnetOptions, DhcpReservedOptions, DhcpMScopeOptions } DHCP_OPTION_SCOPE_TYPE, *LPDHCP_OPTION_SCOPE_TYPE
+type	DHCP_RESERVED_SCOPE,LPDHCP_RESERVED_SCOPE		typedef struct _DHCP_RESERVED_SCOPE { DHCP_IP_ADDRESS ReservedIpAddress; DHCP_IP_ADDRESS ReservedIpSubnetAddress; } DHCP_RESERVED_SCOPE, *LPDHCP_RESERVED_SCOPE
+type	DHCP_OPTION_SCOPE_INFO,LPDHCP_OPTION_SCOPE_INFO		typedef struct _DHCP_OPTION_SCOPE_INFO { DHCP_OPTION_SCOPE_TYPE ScopeType; union _DHCP_OPTION_SCOPE_UNION { PVOID DefaultScopeInfo; PVOID GlobalScopeInfo; DHCP_IP_ADDRESS SubnetScopeInfo; DHCP_RESERVED_SCOPE ReservedScopeInfo; LPWSTR MScopeInfo; } ScopeInfo; } DHCP_OPTION_SCOPE_INFO, *LPDHCP_OPTION_SCOPE_INFO
+type	DHCP_OPTION_SCOPE_TYPE6,LPDHCP_OPTION_SCOPE_TYPE6		typedef enum _DHCP_OPTION_SCOPE_TYPE6 { DhcpDefaultOptions6, DhcpScopeOptions6, DhcpReservedOptions6, DhcpGlobalOptions6 } DHCP_OPTION_SCOPE_TYPE6, *LPDHCP_OPTION_SCOPE_TYPE6
+type	DHCP_RESERVED_SCOPE6,LPDHCP_RESERVED_SCOPE6		typedef struct _DHCP_RESERVED_SCOPE6 { DHCP_IPV6_ADDRESS ReservedIpAddress; DHCP_IPV6_ADDRESS ReservedIpSubnetAddress; } DHCP_RESERVED_SCOPE6, *LPDHCP_RESERVED_SCOPE6
+type	DHCP_OPTION_SCOPE_INFO6,LPDHCP_OPTION_SCOPE_INFO6		typedef struct _DHCP_OPTION_SCOPE_INFO6 { DHCP_OPTION_SCOPE_TYPE6 ScopeType; union _DHCP_OPTION_SCOPE_UNION6 { PVOID DefaultScopeInfo; DHCP_IPV6_ADDRESS SubnetScopeInfo; DHCP_RESERVED_SCOPE6 ReservedScopeInfo; } ScopeInfo; } DHCP_OPTION_SCOPE_INFO6, *LPDHCP_OPTION_SCOPE_INFO6
+type	DHCP_OPTION_LIST,LPDHCP_OPTION_LIST		typedef struct _DHCP_OPTION_LIST { DWORD NumOptions; DHCP_OPTION_VALUE *Options; } DHCP_OPTION_LIST, *LPDHCP_OPTION_LIST
+type	DHCP_CLIENT_INFO,LPDHCP_CLIENT_INFO		typedef struct _DHCP_CLIENT_INFO { DHCP_IP_ADDRESS ClientIpAddress; DHCP_IP_MASK SubnetMask; DHCP_CLIENT_UID ClientHardwareAddress; LPWSTR ClientName; LPWSTR ClientComment; DATE_TIME ClientLeaseExpires; DHCP_HOST_INFO OwnerHost; } DHCP_CLIENT_INFO, *LPDHCP_CLIENT_INFO
+type	DHCP_CLIENT_INFO_ARRAY,LPDHCP_CLIENT_INFO_ARRAY		typedef struct _DHCP_CLIENT_INFO_ARRAY { DWORD NumElements; LPDHCP_CLIENT_INFO *Clients; } DHCP_CLIENT_INFO_ARRAY, *LPDHCP_CLIENT_INFO_ARRAY
+type	QuarantineStatus		typedef enum _QuarantineStatus { NOQUARANTINE = 0, RESTRICTEDACCESS, DROPPACKET, PROBATION, EXEMPT, DEFAULTQUARSETTING, NOQUARINFO } QuarantineStatus
+type	DHCP_CLIENT_INFO_VQ,LPDHCP_CLIENT_INFO_VQ		typedef struct _DHCP_CLIENT_INFO_VQ { DHCP_IP_ADDRESS ClientIpAddress; DHCP_IP_MASK SubnetMask; DHCP_CLIENT_UID ClientHardwareAddress; LPWSTR ClientName; LPWSTR ClientComment; DATE_TIME ClientLeaseExpires; DHCP_HOST_INFO OwnerHost; BYTE bClientType; BYTE AddressState; QuarantineStatus Status; DATE_TIME ProbationEnds; BOOL QuarantineCapable; } DHCP_CLIENT_INFO_VQ, *LPDHCP_CLIENT_INFO_VQ
+type	DHCP_CLIENT_INFO_ARRAY_VQ,LPDHCP_CLIENT_INFO_ARRAY_VQ		typedef struct _DHCP_CLIENT_INFO_ARRAY_VQ { DWORD NumElements; LPDHCP_CLIENT_INFO_VQ *Clients; } DHCP_CLIENT_INFO_ARRAY_VQ, *LPDHCP_CLIENT_INFO_ARRAY_VQ
+type	DHCP_CLIENT_FILTER_STATUS_INFO,LPDHCP_CLIENT_FILTER_STATUS_INFO		typedef struct _DHCP_CLIENT_FILTER_STATUS_INFO { DHCP_IP_ADDRESS ClientIpAddress; DHCP_IP_MASK SubnetMask; DHCP_CLIENT_UID ClientHardwareAddress; LPWSTR ClientName; LPWSTR ClientComment; DATE_TIME ClientLeaseExpires; DHCP_HOST_INFO OwnerHost; BYTE bClientType; BYTE AddressState; QuarantineStatus Status; DATE_TIME ProbationEnds; BOOL QuarantineCapable; DWORD FilterStatus; } DHCP_CLIENT_FILTER_STATUS_INFO, *LPDHCP_CLIENT_FILTER_STATUS_INFO
+type	DHCP_CLIENT_FILTER_STATUS_INFO_ARRAY,LPDHCP_CLIENT_FILTER_STATUS_INFO_ARRAY		typedef struct _DHCP_CLIENT_FILTER_STATUS_INFO_ARRAY { DWORD NumElements; LPDHCP_CLIENT_FILTER_STATUS_INFO *Clients; } DHCP_CLIENT_FILTER_STATUS_INFO_ARRAY, *LPDHCP_CLIENT_FILTER_STATUS_INFO_ARRAY
+type	DHCP_CLIENT_INFO_PB,LPDHCP_CLIENT_INFO_PB		typedef struct _DHCP_CLIENT_INFO_PB { DHCP_IP_ADDRESS ClientIpAddress; DHCP_IP_MASK SubnetMask; DHCP_CLIENT_UID ClientHardwareAddress; LPWSTR ClientName; LPWSTR ClientComment; DATE_TIME ClientLeaseExpires; DHCP_HOST_INFO OwnerHost; BYTE bClientType; BYTE AddressState; QuarantineStatus Status; DATE_TIME ProbationEnds; BOOL QuarantineCapable; DWORD FilterStatus; LPWSTR PolicyName; } DHCP_CLIENT_INFO_PB, *LPDHCP_CLIENT_INFO_PB
+type	DHCP_CLIENT_INFO_PB_ARRAY,LPDHCP_CLIENT_INFO_PB_ARRAY		typedef struct _DHCP_CLIENT_INFO_PB_ARRAY { DWORD NumElements; LPDHCP_CLIENT_INFO_PB *Clients; } DHCP_CLIENT_INFO_PB_ARRAY, *LPDHCP_CLIENT_INFO_PB_ARRAY
+type	DHCP_SEARCH_INFO_TYPE,LPDHCP_SEARCH_INFO_TYPE		typedef enum _DHCP_CLIENT_SEARCH_TYPE { DhcpClientIpAddress, DhcpClientHardwareAddress, DhcpClientName } DHCP_SEARCH_INFO_TYPE, *LPDHCP_SEARCH_INFO_TYPE
+type	DHCP_SEARCH_INFO,LPDHCP_SEARCH_INFO		typedef struct _DHCP_CLIENT_SEARCH_INFO { DHCP_SEARCH_INFO_TYPE SearchType; union _DHCP_CLIENT_SEARCH_UNION { DHCP_IP_ADDRESS ClientIpAddress; DHCP_CLIENT_UID ClientHardwareAddress; LPWSTR ClientName; } SearchInfo; } DHCP_SEARCH_INFO, *LPDHCP_SEARCH_INFO
+type	DHCP_PROPERTY_TYPE		typedef enum { DhcpPropTypeByte, DhcpPropTypeWord, DhcpPropTypeDword, DhcpPropTypeString, DhcpPropTypeBinary, } DHCP_PROPERTY_TYPE
+type	DHCP_PROPERTY_ID		typedef enum { DhcpPropIdPolicyDnsSuffix, DhcpPropIdClientAddressStateEx, } DHCP_PROPERTY_ID
+type	DHCP_PROPERTY,PDHCP_PROPERTY,LPDHCP_PROPERTY		typedef struct _DHCP_PROPERTY { DHCP_PROPERTY_ID ID; DHCP_PROPERTY_TYPE Type; union _DHCP_PROPERTY_VALUE_UNION { BYTE ByteValue; WORD WordValue; DWORD DWordValue; LPWSTR StringValue; DHCP_BINARY_DATA BinaryValue; } Value; } DHCP_PROPERTY, *PDHCP_PROPERTY, *LPDHCP_PROPERTY
+type	DHCP_PROPERTY_ARRAY,PDHCP_PROPERTY_ARRAY,LPDHCP_PROPERTY_ARRAY		typedef struct _DHCP_PROPERTY_ARRAY { DWORD NumElements; _Field_size_(NumElements) LPDHCP_PROPERTY Elements; } DHCP_PROPERTY_ARRAY, *PDHCP_PROPERTY_ARRAY, *LPDHCP_PROPERTY_ARRAY
+type	DHCP_CLIENT_INFO_EX,LPDHCP_CLIENT_INFO_EX		typedef struct _DHCP_CLIENT_INFO_EX { DHCP_IP_ADDRESS ClientIpAddress; DHCP_IP_MASK SubnetMask; DHCP_CLIENT_UID ClientHardwareAddress; LPWSTR ClientName; LPWSTR ClientComment; DATE_TIME ClientLeaseExpires; DHCP_HOST_INFO OwnerHost; BYTE bClientType; BYTE AddressState; QuarantineStatus Status; DATE_TIME ProbationEnds; BOOL QuarantineCapable; DWORD FilterStatus; LPWSTR PolicyName; LPDHCP_PROPERTY_ARRAY Properties; } DHCP_CLIENT_INFO_EX, *LPDHCP_CLIENT_INFO_EX
+type	DHCP_CLIENT_INFO_EX_ARRAY,LPDHCP_CLIENT_INFO_EX_ARRAY		typedef struct _DHCP_CLIENT_INFO_EX_ARRAY { DWORD NumElements; LPDHCP_CLIENT_INFO_EX *Clients; } DHCP_CLIENT_INFO_EX_ARRAY, *LPDHCP_CLIENT_INFO_EX_ARRAY
+type	SCOPE_MIB_INFO,LPSCOPE_MIB_INFO		typedef struct _SCOPE_MIB_INFO { DHCP_IP_ADDRESS Subnet; DWORD NumAddressesInuse; DWORD NumAddressesFree; DWORD NumPendingOffers; } SCOPE_MIB_INFO, *LPSCOPE_MIB_INFO
+type	DHCP_MIB_INFO,LPDHCP_MIB_INFO		typedef struct _DHCP_MIB_INFO { DWORD Discovers; DWORD Offers; DWORD Requests; DWORD Acks; DWORD Naks; DWORD Declines; DWORD Releases; DATE_TIME ServerStartTime; DWORD Scopes; _Field_size_(Scopes) LPSCOPE_MIB_INFO ScopeInfo; } DHCP_MIB_INFO, *LPDHCP_MIB_INFO
+type	SCOPE_MIB_INFO_V5,LPSCOPE_MIB_INFO_V5		typedef struct _SCOPE_MIB_INFO_V5 { DHCP_IP_ADDRESS Subnet; DWORD NumAddressesInuse; DWORD NumAddressesFree; DWORD NumPendingOffers; } SCOPE_MIB_INFO_V5, *LPSCOPE_MIB_INFO_V5
+type	DHCP_MIB_INFO_V5,LPDHCP_MIB_INFO_V5		typedef struct _DHCP_MIB_INFO_V5 { DWORD Discovers; DWORD Offers; DWORD Requests; DWORD Acks; DWORD Naks; DWORD Declines; DWORD Releases; DATE_TIME ServerStartTime; DWORD QtnNumLeases; DWORD QtnPctQtnLeases; DWORD QtnProbationLeases; DWORD QtnNonQtnLeases; DWORD QtnExemptLeases; DWORD QtnCapableClients; DWORD QtnIASErrors; DWORD DelayedOffers; DWORD ScopesWithDelayedOffers; DWORD Scopes; _Field_size_(Scopes) LPSCOPE_MIB_INFO_V5 ScopeInfo; } DHCP_MIB_INFO_V5, *LPDHCP_MIB_INFO_V5
+type	DHCP_SERVER_CONFIG_INFO,LPDHCP_SERVER_CONFIG_INFO		typedef struct _DHCP_SERVER_CONFIG_INFO { DWORD APIProtocolSupport; LPWSTR DatabaseName; LPWSTR DatabasePath; LPWSTR BackupPath; DWORD BackupInterval; DWORD DatabaseLoggingFlag; DWORD RestoreFlag; DWORD DatabaseCleanupInterval; DWORD DebugFlag; } DHCP_SERVER_CONFIG_INFO, *LPDHCP_SERVER_CONFIG_INFO
+type	DHCP_SCAN_FLAG,LPDHCP_SCAN_FLAG		typedef enum _DHCP_SCAN_FLAG { DhcpRegistryFix, DhcpDatabaseFix } DHCP_SCAN_FLAG, *LPDHCP_SCAN_FLAG
+type	DHCP_SCAN_ITEM,LPDHCP_SCAN_ITEM		typedef struct _DHCP_SCAN_ITEM { DHCP_IP_ADDRESS IpAddress; DHCP_SCAN_FLAG ScanFlag; } DHCP_SCAN_ITEM, *LPDHCP_SCAN_ITEM
+type	DHCP_SCAN_LIST,LPDHCP_SCAN_LIST		typedef struct _DHCP_SCAN_LIST { DWORD NumScanItems; _Field_size_(NumScanItems) DHCP_SCAN_ITEM *ScanItems; } DHCP_SCAN_LIST, *LPDHCP_SCAN_LIST
+type	DHCP_CLASS_INFO,LPDHCP_CLASS_INFO		typedef struct _DHCP_CLASS_INFO { LPWSTR ClassName; LPWSTR ClassComment; DWORD ClassDataLength; BOOL IsVendor; DWORD Flags; _Field_size_bytes_(ClassDataLength) LPBYTE ClassData; } DHCP_CLASS_INFO, *LPDHCP_CLASS_INFO
+type	DHCP_CLASS_INFO_ARRAY,LPDHCP_CLASS_INFO_ARRAY		typedef struct _DHCP_CLASS_INFO_ARRAY { DWORD NumElements; LPDHCP_CLASS_INFO Classes; } DHCP_CLASS_INFO_ARRAY, *LPDHCP_CLASS_INFO_ARRAY
+type	DHCP_CLASS_INFO_V6,LPDHCP_CLASS_INFO_V6		typedef struct _DHCP_CLASS_INFO_V6 { LPWSTR ClassName; LPWSTR ClassComment; DWORD ClassDataLength; BOOL IsVendor; DWORD EnterpriseNumber; DWORD Flags; _Field_size_bytes_(ClassDataLength) LPBYTE ClassData; } DHCP_CLASS_INFO_V6, *LPDHCP_CLASS_INFO_V6
+type	DHCP_CLASS_INFO_ARRAY_V6,LPDHCP_CLASS_INFO_ARRAY_V6		typedef struct _DHCP_CLASS_INFO_ARRAY_V6 { DWORD NumElements; LPDHCP_CLASS_INFO_V6 Classes; } DHCP_CLASS_INFO_ARRAY_V6, *LPDHCP_CLASS_INFO_ARRAY_V6
+type	DHCP_SERVER_SPECIFIC_STRINGS,LPDHCP_SERVER_SPECIFIC_STRINGS		typedef struct _DHCP_SERVER_SPECIFIC_STRINGS { LPWSTR DefaultVendorClassName; LPWSTR DefaultUserClassName; } DHCP_SERVER_SPECIFIC_STRINGS, *LPDHCP_SERVER_SPECIFIC_STRINGS
+type	DHCP_IP_RESERVATION_V4,LPDHCP_IP_RESERVATION_V4		typedef struct _DHCP_IP_RESERVATION_V4 { DHCP_IP_ADDRESS ReservedIpAddress; DHCP_CLIENT_UID *ReservedForClient; BYTE bAllowedClientTypes; } DHCP_IP_RESERVATION_V4, *LPDHCP_IP_RESERVATION_V4
+type	DHCP_IP_RESERVATION_INFO,LPDHCP_IP_RESERVATION_INFO		typedef struct _DHCP_IP_RESERVATION_INFO { DHCP_IP_ADDRESS ReservedIpAddress; DHCP_CLIENT_UID ReservedForClient; LPWSTR ReservedClientName; LPWSTR ReservedClientDesc; BYTE bAllowedClientTypes; BYTE fOptionsPresent; } DHCP_IP_RESERVATION_INFO, *LPDHCP_IP_RESERVATION_INFO
+type	DHCP_RESERVATION_INFO_ARRAY,LPDHCP_RESERVATION_INFO_ARRAY		typedef struct _DHCP_RESERVATION_INFO_ARRAY { DWORD NumElements; LPDHCP_IP_RESERVATION_INFO *Elements; } DHCP_RESERVATION_INFO_ARRAY, *LPDHCP_RESERVATION_INFO_ARRAY
+type	DHCP_SUBNET_ELEMENT_DATA_V4,LPDHCP_SUBNET_ELEMENT_DATA_V4		typedef struct _DHCP_SUBNET_ELEMENT_DATA_V4 { DHCP_SUBNET_ELEMENT_TYPE ElementType; union _DHCP_SUBNET_ELEMENT_UNION_V4 { DHCP_IP_RANGE *IpRange; DHCP_HOST_INFO *SecondaryHost; DHCP_IP_RESERVATION_V4 *ReservedIp; DHCP_IP_RANGE *ExcludeIpRange; DHCP_IP_CLUSTER *IpUsedCluster; } Element; } DHCP_SUBNET_ELEMENT_DATA_V4, *LPDHCP_SUBNET_ELEMENT_DATA_V4
+type	DHCP_SUBNET_ELEMENT_INFO_ARRAY_V4,LPDHCP_SUBNET_ELEMENT_INFO_ARRAY_V4		typedef struct _DHCP_SUBNET_ELEMENT_INFO_ARRAY_V4 { DWORD NumElements; LPDHCP_SUBNET_ELEMENT_DATA_V4 Elements; } DHCP_SUBNET_ELEMENT_INFO_ARRAY_V4, *LPDHCP_SUBNET_ELEMENT_INFO_ARRAY_V4
+type	DHCP_CLIENT_INFO_V4,LPDHCP_CLIENT_INFO_V4		typedef struct _DHCP_CLIENT_INFO_V4 { DHCP_IP_ADDRESS ClientIpAddress; DHCP_IP_MASK SubnetMask; DHCP_CLIENT_UID ClientHardwareAddress; LPWSTR ClientName; LPWSTR ClientComment; DATE_TIME ClientLeaseExpires; DHCP_HOST_INFO OwnerHost; BYTE bClientType; } DHCP_CLIENT_INFO_V4, *LPDHCP_CLIENT_INFO_V4
+type	DHCP_CLIENT_INFO_ARRAY_V4,LPDHCP_CLIENT_INFO_ARRAY_V4		typedef struct _DHCP_CLIENT_INFO_ARRAY_V4 { DWORD NumElements; LPDHCP_CLIENT_INFO_V4 *Clients; } DHCP_CLIENT_INFO_ARRAY_V4, *LPDHCP_CLIENT_INFO_ARRAY_V4
+type	DHCP_SERVER_CONFIG_INFO_V4,LPDHCP_SERVER_CONFIG_INFO_V4		typedef struct _DHCP_SERVER_CONFIG_INFO_V4 { DWORD APIProtocolSupport; LPWSTR DatabaseName; LPWSTR DatabasePath; LPWSTR BackupPath; DWORD BackupInterval; DWORD DatabaseLoggingFlag; DWORD RestoreFlag; DWORD DatabaseCleanupInterval; DWORD DebugFlag; DWORD dwPingRetries; DWORD cbBootTableString; _Field_size_bytes_(cbBootTableString) WCHAR *wszBootTableString; BOOL fAuditLog; } DHCP_SERVER_CONFIG_INFO_V4, *LPDHCP_SERVER_CONFIG_INFO_V4
+type	DHCP_SERVER_CONFIG_INFO_VQ,LPDHCP_SERVER_CONFIG_INFO_VQ		typedef struct _DHCP_SERVER_CONFIG_INFO_VQ { DWORD APIProtocolSupport; LPWSTR DatabaseName; LPWSTR DatabasePath; LPWSTR BackupPath; DWORD BackupInterval; DWORD DatabaseLoggingFlag; DWORD RestoreFlag; DWORD DatabaseCleanupInterval; DWORD DebugFlag; DWORD dwPingRetries; DWORD cbBootTableString; _Field_size_bytes_(cbBootTableString) WCHAR *wszBootTableString; BOOL fAuditLog; BOOL QuarantineOn; DWORD QuarDefFail; BOOL QuarRuntimeStatus; } DHCP_SERVER_CONFIG_INFO_VQ, *LPDHCP_SERVER_CONFIG_INFO_VQ
+type	DHCP_SERVER_CONFIG_INFO_V6,LPDHCP_SERVER_CONFIG_INFO_V6		typedef struct _DHCP_SERVER_CONFIG_INFO_V6 { BOOL UnicastFlag; BOOL RapidCommitFlag; DWORD PreferredLifetime; DWORD ValidLifetime; DWORD T1; DWORD T2; DWORD PreferredLifetimeIATA; DWORD ValidLifetimeIATA; BOOL fAuditLog; } DHCP_SERVER_CONFIG_INFO_V6, *LPDHCP_SERVER_CONFIG_INFO_V6
+type	DHCP_SUPER_SCOPE_TABLE_ENTRY,LPDHCP_SUPER_SCOPE_TABLE_ENTRY		typedef struct _DHCP_SUPER_SCOPE_TABLE_ENTRY { DHCP_IP_ADDRESS SubnetAddress; DWORD SuperScopeNumber; DWORD NextInSuperScope; LPWSTR SuperScopeName; } DHCP_SUPER_SCOPE_TABLE_ENTRY, *LPDHCP_SUPER_SCOPE_TABLE_ENTRY
+type	DHCP_SUPER_SCOPE_TABLE,LPDHCP_SUPER_SCOPE_TABLE		typedef struct _DHCP_SUPER_SCOPE_TABLE { DWORD cEntries; DHCP_SUPER_SCOPE_TABLE_ENTRY *pEntries; } DHCP_SUPER_SCOPE_TABLE, *LPDHCP_SUPER_SCOPE_TABLE
+type	DHCP_CLIENT_INFO_V5,LPDHCP_CLIENT_INFO_V5		typedef struct _DHCP_CLIENT_INFO_V5 { DHCP_IP_ADDRESS ClientIpAddress; DHCP_IP_MASK SubnetMask; DHCP_CLIENT_UID ClientHardwareAddress; LPWSTR ClientName; LPWSTR ClientComment; DATE_TIME ClientLeaseExpires; DHCP_HOST_INFO OwnerHost; BYTE bClientType; BYTE AddressState; } DHCP_CLIENT_INFO_V5, *LPDHCP_CLIENT_INFO_V5
+type	DHCP_CLIENT_INFO_ARRAY_V5,LPDHCP_CLIENT_INFO_ARRAY_V5		typedef struct _DHCP_CLIENT_INFO_ARRAY_V5 { DWORD NumElements; LPDHCP_CLIENT_INFO_V5 *Clients; } DHCP_CLIENT_INFO_ARRAY_V5, *LPDHCP_CLIENT_INFO_ARRAY_V5
+type	DHCP_ALL_OPTIONS,LPDHCP_ALL_OPTIONS		typedef struct _DHCP_ALL_OPTIONS { DWORD Flags; LPDHCP_OPTION_ARRAY NonVendorOptions; DWORD NumVendorOptions; struct { DHCP_OPTION Option; LPWSTR VendorName; LPWSTR ClassName; } *VendorOptions; } DHCP_ALL_OPTIONS, *LPDHCP_ALL_OPTIONS
+type	DHCP_ALL_OPTION_VALUES,LPDHCP_ALL_OPTION_VALUES		typedef struct _DHCP_ALL_OPTION_VALUES { DWORD Flags; DWORD NumElements; struct { LPWSTR ClassName; LPWSTR VendorName; BOOL IsVendor; LPDHCP_OPTION_VALUE_ARRAY OptionsArray; } *Options; } DHCP_ALL_OPTION_VALUES, *LPDHCP_ALL_OPTION_VALUES
+type	DHCP_ALL_OPTION_VALUES_PB,LPDHCP_ALL_OPTION_VALUES_PB		typedef struct _DHCP_ALL_OPTION_VALUES_PB { DWORD Flags; DWORD NumElements; struct { LPWSTR PolicyName; LPWSTR VendorName; BOOL IsVendor; LPDHCP_OPTION_VALUE_ARRAY OptionsArray; } *Options; } DHCP_ALL_OPTION_VALUES_PB, *LPDHCP_ALL_OPTION_VALUES_PB
+type	DHCPDS_SERVER,LPDHCPDS_SERVER,PDHCPDS_SERVER		typedef struct _DHCPDS_SERVER { DWORD Version; LPWSTR ServerName; DWORD ServerAddress; DWORD Flags; DWORD State; LPWSTR DsLocation; DWORD DsLocType; } DHCPDS_SERVER, *LPDHCPDS_SERVER, *PDHCPDS_SERVER
+type	DHCPDS_SERVERS,LPDHCPDS_SERVERS,PDHCPDS_SERVERS		typedef struct _DHCPDS_SERVERS { DWORD Flags; DWORD NumElements; LPDHCPDS_SERVER Servers; } DHCPDS_SERVERS, *LPDHCPDS_SERVERS, *PDHCPDS_SERVERS
+type	LPDHCP_SERVER_INFO		typedef LPDHCPDS_SERVER LPDHCP_SERVER_INFO
+type	LPDHCP_SERVER_INFO_ARRAY		typedef LPDHCPDS_SERVERS LPDHCP_SERVER_INFO_ARRAY
+type	DHCP_ATTRIB_ID,PDHCP_ATTRIB_ID,LPDHCP_ATTRIB_ID		typedef ULONG DHCP_ATTRIB_ID, *PDHCP_ATTRIB_ID, *LPDHCP_ATTRIB_ID
+type	DHCP_ATTRIB,PDHCP_ATTRIB,LPDHCP_ATTRIB		typedef struct _DHCP_ATTRIB { DHCP_ATTRIB_ID DhcpAttribId; ULONG DhcpAttribType; union { BOOL DhcpAttribBool; ULONG DhcpAttribUlong; }; } DHCP_ATTRIB, *PDHCP_ATTRIB, *LPDHCP_ATTRIB
+type	DHCP_ATTRIB_ARRAY,PDHCP_ATTRIB_ARRAY,LPDHCP_ATTRIB_ARRAY		typedef struct _DHCP_ATTRIB_ARRAY { ULONG NumElements; _Field_size_(NumElements) LPDHCP_ATTRIB DhcpAttribs; } DHCP_ATTRIB_ARRAY, *PDHCP_ATTRIB_ARRAY, *LPDHCP_ATTRIB_ARRAY
+type	DHCP_BOOTP_IP_RANGE,LPDHCP_BOOT_IP_RANGE		typedef struct _DHCP_BOOTP_IP_RANGE { DHCP_IP_ADDRESS StartAddress; DHCP_IP_ADDRESS EndAddress; ULONG BootpAllocated; ULONG MaxBootpAllowed; } DHCP_BOOTP_IP_RANGE, *LPDHCP_BOOT_IP_RANGE
+type	DHCP_SUBNET_ELEMENT_DATA_V5,LPDHCP_SUBNET_ELEMENT_DATA_V5		typedef struct _DHCP_SUBNET_ELEMENT_DATA_V5 { DHCP_SUBNET_ELEMENT_TYPE ElementType; union _DHCP_SUBNET_ELEMENT_UNION_V5 { DHCP_BOOTP_IP_RANGE *IpRange; DHCP_HOST_INFO *SecondaryHost; DHCP_IP_RESERVATION_V4 *ReservedIp; DHCP_IP_RANGE *ExcludeIpRange; DHCP_IP_CLUSTER *IpUsedCluster; } Element; } DHCP_SUBNET_ELEMENT_DATA_V5, *LPDHCP_SUBNET_ELEMENT_DATA_V5
+type	DHCP_SUBNET_ELEMENT_INFO_ARRAY_V5,LPDHCP_SUBNET_ELEMENT_INFO_ARRAY_V5		typedef struct _DHCP_SUBNET_ELEMENT_INFO_ARRAY_V5 { DWORD NumElements; LPDHCP_SUBNET_ELEMENT_DATA_V5 Elements; } DHCP_SUBNET_ELEMENT_INFO_ARRAY_V5, *LPDHCP_SUBNET_ELEMENT_INFO_ARRAY_V5
+type	DHCP_BIND_ELEMENT,LPDHCP_BIND_ELEMENT		typedef struct _DHCP_BIND_ELEMENT { ULONG Flags; BOOL fBoundToDHCPServer; DHCP_IP_ADDRESS AdapterPrimaryAddress; DHCP_IP_ADDRESS AdapterSubnetAddress; LPWSTR IfDescription; ULONG IfIdSize; _Field_size_bytes_(IfIdSize) LPBYTE IfId; } DHCP_BIND_ELEMENT, *LPDHCP_BIND_ELEMENT
+type	DHCP_BIND_ELEMENT_ARRAY,LPDHCP_BIND_ELEMENT_ARRAY		typedef struct _DHCP_BIND_ELEMENT_ARRAY { DWORD NumElements; LPDHCP_BIND_ELEMENT Elements; } DHCP_BIND_ELEMENT_ARRAY, *LPDHCP_BIND_ELEMENT_ARRAY
+type	DHCPV6_BIND_ELEMENT,LPDHCPV6_BIND_ELEMENT		typedef struct _DHCPV6_BIND_ELEMENT { ULONG Flags; BOOL fBoundToDHCPServer; DHCP_IPV6_ADDRESS AdapterPrimaryAddress; DHCP_IPV6_ADDRESS AdapterSubnetAddress; LPWSTR IfDescription; DWORD IpV6IfIndex; ULONG IfIdSize; LPBYTE IfId; } DHCPV6_BIND_ELEMENT, *LPDHCPV6_BIND_ELEMENT
+type	DHCPV6_BIND_ELEMENT_ARRAY,LPDHCPV6_BIND_ELEMENT_ARRAY		typedef struct _DHCPV6_BIND_ELEMENT_ARRAY { DWORD NumElements; LPDHCPV6_BIND_ELEMENT Elements; } DHCPV6_BIND_ELEMENT_ARRAY, *LPDHCPV6_BIND_ELEMENT_ARRAY
+type	DHCP_IP_RANGE_V6,LPDHCP_IP_RANGE_V6		typedef struct _DHCP_IP_RANGE_V6 { DHCP_IPV6_ADDRESS StartAddress; DHCP_IPV6_ADDRESS EndAddress; } DHCP_IP_RANGE_V6, *LPDHCP_IP_RANGE_V6
+type	DHCP_HOST_INFO_V6,LPDHCP_HOST_INFO_V6		typedef struct _DHCP_HOST_INFO_V6 { DHCP_IPV6_ADDRESS IpAddress; LPWSTR NetBiosName; LPWSTR HostName; } DHCP_HOST_INFO_V6, *LPDHCP_HOST_INFO_V6
+type	DHCP_SUBNET_INFO_V6,PDHCP_SUBNET_INFO_V6,LPDHCP_SUBNET_INFO_V6		typedef struct _DHCP_SUBNET_INFO_V6 { DHCP_IPV6_ADDRESS SubnetAddress; ULONG Prefix; USHORT Preference; LPWSTR SubnetName; LPWSTR SubnetComment; DWORD State; DWORD ScopeId; } DHCP_SUBNET_INFO_V6, *PDHCP_SUBNET_INFO_V6, *LPDHCP_SUBNET_INFO_V6
+type	SCOPE_MIB_INFO_V6,LPSCOPE_MIB_INFO_V6		typedef struct _SCOPE_MIB_INFO_V6 { DHCP_IPV6_ADDRESS Subnet; ULONGLONG NumAddressesInuse; ULONGLONG NumAddressesFree; ULONGLONG NumPendingAdvertises; } SCOPE_MIB_INFO_V6, *LPSCOPE_MIB_INFO_V6
+type	DHCP_MIB_INFO_V6,LPDHCP_MIB_INFO_V6		typedef struct _DHCP_MIB_INFO_V6 { DWORD Solicits; DWORD Advertises; DWORD Requests; DWORD Renews; DWORD Rebinds; DWORD Replies; DWORD Confirms; DWORD Declines; DWORD Releases; DWORD Informs; DATE_TIME ServerStartTime; DWORD Scopes; LPSCOPE_MIB_INFO_V6 ScopeInfo; } DHCP_MIB_INFO_V6, *LPDHCP_MIB_INFO_V6
+type	DHCP_IP_RESERVATION_V6,LPDHCP_IP_RESERVATION_V6		typedef struct _DHCP_IP_RESERVATION_V6 { DHCP_IPV6_ADDRESS ReservedIpAddress; DHCP_CLIENT_UID *ReservedForClient; DWORD InterfaceId; } DHCP_IP_RESERVATION_V6, *LPDHCP_IP_RESERVATION_V6
+type	DHCP_SUBNET_ELEMENT_TYPE_V6,LPDHCP_SUBNET_ELEMENT_TYPE_V6		typedef enum _DHCP_SUBNET_ELEMENT_TYPE_V6 { Dhcpv6IpRanges, Dhcpv6ReservedIps, Dhcpv6ExcludedIpRanges } DHCP_SUBNET_ELEMENT_TYPE_V6, *LPDHCP_SUBNET_ELEMENT_TYPE_V6
+type	DHCP_SUBNET_ELEMENT_DATA_V6,LPDHCP_SUBNET_ELEMENT_DATA_V6		typedef struct _DHCP_SUBNET_ELEMENT_DATA_V6 { DHCP_SUBNET_ELEMENT_TYPE_V6 ElementType; union _DHCP_SUBNET_ELEMENT_UNION_V6 { DHCP_IP_RANGE_V6 *IpRange; DHCP_IP_RESERVATION_V6 *ReservedIp; DHCP_IP_RANGE_V6 *ExcludeIpRange; } Element; } DHCP_SUBNET_ELEMENT_DATA_V6, *LPDHCP_SUBNET_ELEMENT_DATA_V6
+type	DHCP_SUBNET_ELEMENT_INFO_ARRAY_V6,LPDHCP_SUBNET_ELEMENT_INFO_ARRAY_V6		typedef struct _DHCP_SUBNET_ELEMENT_INFO_ARRAY_V6 { DWORD NumElements; LPDHCP_SUBNET_ELEMENT_DATA_V6 Elements; } DHCP_SUBNET_ELEMENT_INFO_ARRAY_V6, *LPDHCP_SUBNET_ELEMENT_INFO_ARRAY_V6
+type	DHCP_CLIENT_INFO_V6,LPDHCP_CLIENT_INFO_V6		typedef struct _DHCP_CLIENT_INFO_V6 { DHCP_IPV6_ADDRESS ClientIpAddress; DHCP_CLIENT_UID ClientDUID; DWORD AddressType; DWORD IAID; LPWSTR ClientName; LPWSTR ClientComment; DATE_TIME ClientValidLeaseExpires; DATE_TIME ClientPrefLeaseExpires; DHCP_HOST_INFO_V6 OwnerHost; } DHCP_CLIENT_INFO_V6, *LPDHCP_CLIENT_INFO_V6
+type	DHCPV6_IP_ARRAY,LPDHCPV6_IP_ARRAY		typedef struct _DHCPV6_IP_ARRAY { DWORD NumElements; LPDHCP_IPV6_ADDRESS Elements; } DHCPV6_IP_ARRAY, *LPDHCPV6_IP_ARRAY
+type	DHCP_CLIENT_INFO_ARRAY_V6,LPDHCP_CLIENT_INFO_ARRAY_V6		typedef struct _DHCP_CLIENT_INFO_ARRAY_V6 { DWORD NumElements; LPDHCP_CLIENT_INFO_V6 *Clients; } DHCP_CLIENT_INFO_ARRAY_V6, *LPDHCP_CLIENT_INFO_ARRAY_V6
+type	DHCP_SEARCH_INFO_TYPE_V6,LPDHCP_SEARCH_INFO_TYPE_V6		typedef enum _DHCP_CLIENT_SEARCH_TYPE_V6 { Dhcpv6ClientIpAddress, Dhcpv6ClientDUID, Dhcpv6ClientName } DHCP_SEARCH_INFO_TYPE_V6, *LPDHCP_SEARCH_INFO_TYPE_V6
+type	DHCP_SEARCH_INFO_V6,LPDHCP_SEARCH_INFO_V6		typedef struct _DHCP_CLIENT_SEARCH_INFO_V6 { DHCP_SEARCH_INFO_TYPE_V6 SearchType; union _DHCP_CLIENT_SEARCH_UNION_V6 { DHCP_IPV6_ADDRESS ClientIpAddress; DHCP_CLIENT_UID ClientDUID; LPWSTR ClientName; } SearchInfo; } DHCP_SEARCH_INFO_V6, *LPDHCP_SEARCH_INFO_V6
+type	DHCP_POL_ATTR_TYPE		typedef enum { DhcpAttrHWAddr, DhcpAttrOption, DhcpAttrSubOption, DhcpAttrFqdn, DhcpAttrFqdnSingleLabel, } DHCP_POL_ATTR_TYPE
+type	DHCP_POL_COMPARATOR		typedef enum { DhcpCompEqual, DhcpCompNotEqual, DhcpCompBeginsWith, DhcpCompNotBeginWith, DhcpCompEndsWith, DhcpCompNotEndWith, } DHCP_POL_COMPARATOR
+type	DHCP_POL_LOGIC_OPER		typedef enum { DhcpLogicalOr, DhcpLogicalAnd, } DHCP_POL_LOGIC_OPER
+type	DHCP_POL_COND,PDHCP_POL_COND,LPDHCP_POL_COND		typedef struct _DHCP_POL_COND { DWORD ParentExpr; DHCP_POL_ATTR_TYPE Type; DWORD OptionID; DWORD SubOptionID; LPWSTR VendorName; DHCP_POL_COMPARATOR Operator; _Field_size_bytes_(ValueLength) LPBYTE Value; DWORD ValueLength; } DHCP_POL_COND, *PDHCP_POL_COND, *LPDHCP_POL_COND
+type	DHCP_POL_COND_ARRAY,PDHCP_POL_COND_ARRAY,LPDHCP_POL_COND_ARRAY		typedef struct _DHCP_POL_COND_ARRAY { DWORD NumElements; _Field_size_(NumElements) LPDHCP_POL_COND Elements; } DHCP_POL_COND_ARRAY, *PDHCP_POL_COND_ARRAY, *LPDHCP_POL_COND_ARRAY
+type	DHCP_POL_EXPR,PDHCP_POL_EXPR,LPDHCP_POL_EXPR		typedef struct _DHCP_POL_EXPR { DWORD ParentExpr; DHCP_POL_LOGIC_OPER Operator; } DHCP_POL_EXPR, *PDHCP_POL_EXPR, *LPDHCP_POL_EXPR
+type	DHCP_POL_EXPR_ARRAY,PDHCP_POL_EXPR_ARRAY,LPDHCP_POL_EXPR_ARRAY		typedef struct _DHCP_POL_EXPR_ARRAY { DWORD NumElements; _Field_size_(NumElements) LPDHCP_POL_EXPR Elements; } DHCP_POL_EXPR_ARRAY, *PDHCP_POL_EXPR_ARRAY, *LPDHCP_POL_EXPR_ARRAY
+type	DHCP_IP_RANGE_ARRAY,PDHCP_IP_RANGE_ARRAY,LPDHCP_IP_RANGE_ARRAY		typedef struct _DHCP_IP_RANGE_ARRAY { DWORD NumElements; _Field_size_(NumElements) LPDHCP_IP_RANGE Elements; } DHCP_IP_RANGE_ARRAY, *PDHCP_IP_RANGE_ARRAY, *LPDHCP_IP_RANGE_ARRAY
+type	DHCP_POLICY,PDHCP_POLICY,LPDHCP_POLICY		typedef struct _DHCP_POLICY { LPWSTR PolicyName; BOOL IsGlobalPolicy; DHCP_IP_ADDRESS Subnet; DWORD ProcessingOrder; LPDHCP_POL_COND_ARRAY Conditions; LPDHCP_POL_EXPR_ARRAY Expressions; LPDHCP_IP_RANGE_ARRAY Ranges; LPWSTR Description; BOOL Enabled; } DHCP_POLICY, *PDHCP_POLICY, *LPDHCP_POLICY
+type	DHCP_POLICY_ARRAY,PDHCP_POLICY_ARRAY,LPDHCP_POLICY_ARRAY		typedef struct _DHCP_POLICY_ARRAY { DWORD NumElements; _Field_size_(NumElements) LPDHCP_POLICY Elements; } DHCP_POLICY_ARRAY, *PDHCP_POLICY_ARRAY, *LPDHCP_POLICY_ARRAY
+type	DHCP_POLICY_EX,PDHCP_POLICY_EX,LPDHCP_POLICY_EX		typedef struct _DHCP_POLICY_EX { LPWSTR PolicyName; BOOL IsGlobalPolicy; DHCP_IP_ADDRESS Subnet; DWORD ProcessingOrder; LPDHCP_POL_COND_ARRAY Conditions; LPDHCP_POL_EXPR_ARRAY Expressions; LPDHCP_IP_RANGE_ARRAY Ranges; LPWSTR Description; BOOL Enabled; LPDHCP_PROPERTY_ARRAY Properties; } DHCP_POLICY_EX, *PDHCP_POLICY_EX, *LPDHCP_POLICY_EX
+type	DHCP_POLICY_EX_ARRAY,PDHCP_POLICY_EX_ARRAY,LPDHCP_POLICY_EX_ARRAY		typedef struct _DHCP_POLICY_EX_ARRAY { DWORD NumElements; _Field_size_(NumElements) LPDHCP_POLICY_EX Elements; } DHCP_POLICY_EX_ARRAY, *PDHCP_POLICY_EX_ARRAY, *LPDHCP_POLICY_EX_ARRAY
+type	DHCPV6_STATELESS_PARAMS,PDHCPV6_STATELESS_PARAMS,LPDHCPV6_STATELESS_PARAMS		typedef struct { BOOL Status; DWORD PurgeInterval; } DHCPV6_STATELESS_PARAMS, *PDHCPV6_STATELESS_PARAMS, *LPDHCPV6_STATELESS_PARAMS
+type	DHCPV6_STATELESS_SCOPE_STATS,PDHCPV6_STATELESS_SCOPE_STATS,LPDHCPV6_STATELESS_SCOPE_STATS		typedef struct { DHCP_IPV6_ADDRESS SubnetAddress; ULONGLONG NumStatelessClientsAdded; ULONGLONG NumStatelessClientsRemoved; } DHCPV6_STATELESS_SCOPE_STATS, *PDHCPV6_STATELESS_SCOPE_STATS, *LPDHCPV6_STATELESS_SCOPE_STATS
+type	DHCPV6_STATELESS_STATS,PDHCPV6_STATELESS_STATS,LPDHCPV6_STATELESS_STATS		typedef struct { DWORD NumScopes; _Field_size_(NumScopes) LPDHCPV6_STATELESS_SCOPE_STATS ScopeStats; } DHCPV6_STATELESS_STATS, *PDHCPV6_STATELESS_STATS, *LPDHCPV6_STATELESS_STATS
+type	DHCP_FAILOVER_MODE,LPDHCP_FAILOVER_MODE		typedef enum _DHCP_FAILOVER_MODE { LoadBalance, HotStandby } DHCP_FAILOVER_MODE, *LPDHCP_FAILOVER_MODE
+type	DHCP_FAILOVER_SERVER,LPDHCP_FAILOVER_SERVER		typedef enum _DHCP_FAILOVER_SERVER { PrimaryServer, SecondaryServer } DHCP_FAILOVER_SERVER, *LPDHCP_FAILOVER_SERVER
+type	FSM_STATE		typedef enum _FSM_STATE { NO_STATE = 0, INIT, STARTUP, NORMAL, COMMUNICATION_INT, PARTNER_DOWN, POTENTIAL_CONFLICT, CONFLICT_DONE, RESOLUTION_INT, RECOVER, RECOVER_WAIT, RECOVER_DONE, PAUSED, SHUTDOWN } FSM_STATE
+type	DHCP_FAILOVER_RELATIONSHIP,LPDHCP_FAILOVER_RELATIONSHIP		typedef struct _DHCP_FAILOVER_RELATIONSHIP { DHCP_IP_ADDRESS PrimaryServer; DHCP_IP_ADDRESS SecondaryServer; DHCP_FAILOVER_MODE Mode; DHCP_FAILOVER_SERVER ServerType; FSM_STATE State; FSM_STATE PrevState; DWORD Mclt; DWORD SafePeriod; LPWSTR RelationshipName; LPWSTR PrimaryServerName; LPWSTR SecondaryServerName; LPDHCP_IP_ARRAY pScopes; BYTE Percentage; LPWSTR SharedSecret; } DHCP_FAILOVER_RELATIONSHIP, *LPDHCP_FAILOVER_RELATIONSHIP
+type	DHCP_FAILOVER_RELATIONSHIP_ARRAY,LPDHCP_FAILOVER_RELATIONSHIP_ARRAY		typedef struct _DHCP_FAILOVER_RELATIONSHIP_ARRAY { DWORD NumElements; _Field_size_(NumElements) LPDHCP_FAILOVER_RELATIONSHIP pRelationships; } DHCP_FAILOVER_RELATIONSHIP_ARRAY, *LPDHCP_FAILOVER_RELATIONSHIP_ARRAY
+type	DHCPV4_FAILOVER_CLIENT_INFO,LPDHCPV4_FAILOVER_CLIENT_INFO		typedef struct _DHCPV4_FAILOVER_CLIENT_INFO { DHCP_IP_ADDRESS ClientIpAddress; DHCP_IP_MASK SubnetMask; DHCP_CLIENT_UID ClientHardwareAddress; LPWSTR ClientName; LPWSTR ClientComment; DATE_TIME ClientLeaseExpires; DHCP_HOST_INFO OwnerHost; BYTE bClientType; BYTE AddressState; QuarantineStatus Status; DATE_TIME ProbationEnds; BOOL QuarantineCapable; DWORD SentPotExpTime; DWORD AckPotExpTime; DWORD RecvPotExpTime; DWORD StartTime; DWORD CltLastTransTime; DWORD LastBndUpdTime; DWORD BndMsgStatus; LPWSTR PolicyName; BYTE Flags; } DHCPV4_FAILOVER_CLIENT_INFO, *LPDHCPV4_FAILOVER_CLIENT_INFO
+type	DHCP_FAILOVER_STATISTICS,LPDHCP_FAILOVER_STATISTICS		typedef struct _DHCP_FAILOVER_STATISTICS { DWORD NumAddr; DWORD AddrFree; DWORD AddrInUse; DWORD PartnerAddrFree; DWORD ThisAddrFree; DWORD PartnerAddrInUse; DWORD ThisAddrInUse; } DHCP_FAILOVER_STATISTICS, *LPDHCP_FAILOVER_STATISTICS
+const	ERROR_DHCP_REGISTRY_INIT_FAILED	20000
+const	ERROR_DHCP_DATABASE_INIT_FAILED	20001
+const	ERROR_DHCP_RPC_INIT_FAILED	20002
+const	ERROR_DHCP_NETWORK_INIT_FAILED	20003
+const	ERROR_DHCP_SUBNET_EXITS	20004
+const	ERROR_DHCP_SUBNET_NOT_PRESENT	20005
+const	ERROR_DHCP_PRIMARY_NOT_FOUND	20006
+const	ERROR_DHCP_ELEMENT_CANT_REMOVE	20007
+const	ERROR_DHCP_OPTION_EXITS	20009
+const	ERROR_DHCP_OPTION_NOT_PRESENT	20010
+const	ERROR_DHCP_ADDRESS_NOT_AVAILABLE	20011
+const	ERROR_DHCP_RANGE_FULL	20012
+const	ERROR_DHCP_JET_ERROR	20013
+const	ERROR_DHCP_CLIENT_EXISTS	20014
+const	ERROR_DHCP_INVALID_DHCP_MESSAGE	20015
+const	ERROR_DHCP_INVALID_DHCP_CLIENT	20016
+const	ERROR_DHCP_SERVICE_PAUSED	20017
+const	ERROR_DHCP_NOT_RESERVED_CLIENT	20018
+const	ERROR_DHCP_RESERVED_CLIENT	20019
+const	ERROR_DHCP_RANGE_TOO_SMALL	20020
+const	ERROR_DHCP_IPRANGE_EXITS	20021
+const	ERROR_DHCP_RESERVEDIP_EXITS	20022
+const	ERROR_DHCP_INVALID_RANGE	20023
+const	ERROR_DHCP_RANGE_EXTENDED	20024
+const	ERROR_EXTEND_TOO_SMALL	20025
+const	WARNING_EXTENDED_LESS	20026
+const	ERROR_DHCP_JET_CONV_REQUIRED	20027
+const	ERROR_SERVER_INVALID_BOOT_FILE_TABLE	20028
+const	ERROR_SERVER_UNKNOWN_BOOT_FILE_NAME	20029
+const	ERROR_DHCP_SUPER_SCOPE_NAME_TOO_LONG	20030
+const	ERROR_DHCP_IP_ADDRESS_IN_USE	20032
+const	ERROR_DHCP_LOG_FILE_PATH_TOO_LONG	20033
+const	ERROR_DHCP_UNSUPPORTED_CLIENT	20034
+const	ERROR_DHCP_JET97_CONV_REQUIRED	20036
+const	ERROR_DHCP_ROGUE_INIT_FAILED	20037
+const	ERROR_DHCP_ROGUE_SAMSHUTDOWN	20038
+const	ERROR_DHCP_ROGUE_NOT_AUTHORIZED	20039
+const	ERROR_DHCP_ROGUE_DS_UNREACHABLE	20040
+const	ERROR_DHCP_ROGUE_DS_CONFLICT	20041
+const	ERROR_DHCP_ROGUE_NOT_OUR_ENTERPRISE	20042
+const	ERROR_DHCP_ROGUE_STANDALONE_IN_DS	20043
+const	ERROR_DHCP_CLASS_NOT_FOUND	20044
+const	ERROR_DHCP_CLASS_ALREADY_EXISTS	20045
+const	ERROR_DHCP_SCOPE_NAME_TOO_LONG	20046
+const	ERROR_DHCP_DEFAULT_SCOPE_EXITS	20047
+const	ERROR_DHCP_CANT_CHANGE_ATTRIBUTE	20048
+const	ERROR_DHCP_IPRANGE_CONV_ILLEGAL	20049
+const	ERROR_DHCP_NETWORK_CHANGED	20050
+const	ERROR_DHCP_CANNOT_MODIFY_BINDINGS	20051
+const	ERROR_DHCP_SUBNET_EXISTS	20052
+const	ERROR_DHCP_MSCOPE_EXISTS	20053
+const	ERROR_MSCOPE_RANGE_TOO_SMALL	20054
+const	ERROR_DHCP_EXEMPTION_EXISTS	20055
+const	ERROR_DHCP_EXEMPTION_NOT_PRESENT	20056
+const	ERROR_DHCP_INVALID_PARAMETER_OPTION32	20057
+const	ERROR_DDS_NO_DS_AVAILABLE	20070
+const	ERROR_DDS_NO_DHCP_ROOT	20071
+const	ERROR_DDS_UNEXPECTED_ERROR	20072
+const	ERROR_DDS_TOO_MANY_ERRORS	20073
+const	ERROR_DDS_DHCP_SERVER_NOT_FOUND	20074
+const	ERROR_DDS_OPTION_ALREADY_EXISTS	20075
+const	ERROR_DDS_OPTION_DOES_NOT_EXIST	20076
+const	ERROR_DDS_CLASS_EXISTS	20077
+const	ERROR_DDS_CLASS_DOES_NOT_EXIST	20078
+const	ERROR_DDS_SERVER_ALREADY_EXISTS	20079
+const	ERROR_DDS_SERVER_DOES_NOT_EXIST	20080
+const	ERROR_DDS_SERVER_ADDRESS_MISMATCH	20081
+const	ERROR_DDS_SUBNET_EXISTS	20082
+const	ERROR_DDS_SUBNET_HAS_DIFF_SSCOPE	20083
+const	ERROR_DDS_SUBNET_NOT_PRESENT	20084
+const	ERROR_DDS_RESERVATION_NOT_PRESENT	20085
+const	ERROR_DDS_RESERVATION_CONFLICT	20086
+const	ERROR_DDS_POSSIBLE_RANGE_CONFLICT	20087
+const	ERROR_DDS_RANGE_DOES_NOT_EXIST	20088
+const	ERROR_DHCP_DELETE_BUILTIN_CLASS	20089
+const	ERROR_DHCP_INVALID_SUBNET_PREFIX	20091
+const	ERROR_DHCP_INVALID_DELAY	20092
+const	ERROR_DHCP_LINKLAYER_ADDRESS_EXISTS	20093
+const	ERROR_DHCP_LINKLAYER_ADDRESS_RESERVATION_EXISTS	20094
+const	ERROR_DHCP_LINKLAYER_ADDRESS_DOES_NOT_EXIST	20095
+const	ERROR_DHCP_HARDWARE_ADDRESS_TYPE_ALREADY_EXEMPT	20101
+const	ERROR_DHCP_UNDEFINED_HARDWARE_ADDRESS_TYPE	20102
+const	ERROR_DHCP_OPTION_TYPE_MISMATCH	20103
+const	ERROR_DHCP_POLICY_BAD_PARENT_EXPR	20104
+const	ERROR_DHCP_POLICY_EXISTS	20105
+const	ERROR_DHCP_POLICY_RANGE_EXISTS	20106
+const	ERROR_DHCP_POLICY_RANGE_BAD	20107
+const	ERROR_DHCP_RANGE_INVALID_IN_SERVER_POLICY	20108
+const	ERROR_DHCP_INVALID_POLICY_EXPRESSION	20109
+const	ERROR_DHCP_INVALID_PROCESSING_ORDER	20110
+const	ERROR_DHCP_POLICY_NOT_FOUND	20111
+const	ERROR_SCOPE_RANGE_POLICY_RANGE_CONFLICT	20112
+const	ERROR_DHCP_FO_SCOPE_ALREADY_IN_RELATIONSHIP	20113
+const	ERROR_DHCP_FO_RELATIONSHIP_EXISTS	20114
+const	ERROR_DHCP_FO_RELATIONSHIP_DOES_NOT_EXIST	20115
+const	ERROR_DHCP_FO_SCOPE_NOT_IN_RELATIONSHIP	20116
+const	ERROR_DHCP_FO_RELATION_IS_SECONDARY	20117
+const	ERROR_DHCP_FO_NOT_SUPPORTED	20118
+const	ERROR_DHCP_FO_TIME_OUT_OF_SYNC	20119
+const	ERROR_DHCP_FO_STATE_NOT_NORMAL	20120
+const	ERROR_DHCP_NO_ADMIN_PERMISSION	20121
+const	ERROR_DHCP_SERVER_NOT_REACHABLE	20122
+const	ERROR_DHCP_SERVER_NOT_RUNNING	20123
+const	ERROR_DHCP_SERVER_NAME_NOT_RESOLVED	20124
+const	ERROR_DHCP_FO_RELATIONSHIP_NAME_TOO_LONG	20125
+const	ERROR_DHCP_REACHED_END_OF_SELECTION	20126
+const	ERROR_DHCP_FO_ADDSCOPE_LEASES_NOT_SYNCED	20127
+const	ERROR_DHCP_FO_MAX_RELATIONSHIPS	20128
+const	ERROR_DHCP_FO_IPRANGE_TYPE_CONV_ILLEGAL	20129
+const	ERROR_DHCP_FO_MAX_ADD_SCOPES	20130
+const	ERROR_DHCP_FO_BOOT_NOT_SUPPORTED	20131
+const	ERROR_DHCP_FO_RANGE_PART_OF_REL	20132
+const	ERROR_DHCP_FO_SCOPE_SYNC_IN_PROGRESS	20133
+const	ERROR_DHCP_FO_FEATURE_NOT_SUPPORTED	20134
+const	ERROR_DHCP_POLICY_FQDN_RANGE_UNSUPPORTED	20135
+const	ERROR_DHCP_POLICY_FQDN_OPTION_UNSUPPORTED	20136
+const	ERROR_DHCP_POLICY_EDIT_FQDN_UNSUPPORTED	20137
+const	ERROR_DHCP_NAP_NOT_SUPPORTED	20138
+const	ERROR_LAST_DHCP_SERVER_ERROR	20139
+const	DHCP_SUBNET_INFO_VQ_FLAG_QUARANTINE	1
+const	MAX_PATTERN_LENGTH	255
+const	MAC_ADDRESS_LENGTH	6
+const	HWTYPE_ETHERNET_10MB	1
+const	FILTER_STATUS_NONE	1
+const	FILTER_STATUS_FULL_MATCH_IN_ALLOW_LIST	2
+const	FILTER_STATUS_FULL_MATCH_IN_DENY_LIST	4
+const	FILTER_STATUS_WILDCARD_MATCH_IN_ALLOW_LIST	8
+const	FILTER_STATUS_WILDCARD_MATCH_IN_DENY_LIST	16
+const	Set_APIProtocolSupport	1
+const	Set_DatabaseName	2
+const	Set_DatabasePath	4
+const	Set_BackupPath	8
+const	Set_BackupInterval	16
+const	Set_DatabaseLoggingFlag	32
+const	Set_RestoreFlag	64
+const	Set_DatabaseCleanupInterval	128
+const	Set_DebugFlag	256
+const	Set_PingRetries	512
+const	Set_BootFileTable	1024
+const	Set_AuditLogState	2048
+const	Set_QuarantineON	4096
+const	Set_QuarantineDefFail	8192
+const	CLIENT_TYPE_UNSPECIFIED	0
+const	CLIENT_TYPE_DHCP	1
+const	CLIENT_TYPE_BOOTP	2
+const	CLIENT_TYPE_BOTH	3
+const	CLIENT_TYPE_RESERVATION_FLAG	4
+const	CLIENT_TYPE_NONE	100
+const	Set_UnicastFlag	1
+const	Set_RapidCommitFlag	2
+const	Set_PreferredLifetime	4
+const	Set_ValidLifetime	8
+const	Set_T1	16
+const	Set_T2	32
+const	Set_PreferredLifetimeIATA	64
+const	Set_ValidLifetimeIATA	128
+const	V5_ADDRESS_STATE_OFFERED	0
+const	V5_ADDRESS_STATE_ACTIVE	1
+const	V5_ADDRESS_STATE_DECLINED	2
+const	V5_ADDRESS_STATE_DOOM	3
+const	V5_ADDRESS_BIT_DELETED	128
+const	V5_ADDRESS_BIT_UNREGISTERED	64
+const	V5_ADDRESS_BIT_BOTH_REC	32
+const	V5_ADDRESS_EX_BIT_DISABLE_PTR_RR	1
+const	DNS_FLAG_ENABLED	1
+const	DNS_FLAG_UPDATE_DOWNLEVEL	2
+const	DNS_FLAG_CLEANUP_EXPIRED	4
+const	DNS_FLAG_UPDATE_BOTH_ALWAYS	16
+const	DNS_FLAG_UPDATE_DHCID	32
+const	DNS_FLAG_DISABLE_PTR_UPDATE	64
+const	DNS_FLAG_HAS_DNS_SUFFIX	128
+const	DHCP_OPT_ENUM_IGNORE_VENDOR	1
+const	DHCP_OPT_ENUM_USE_CLASSNAME	2
+const	DHCP_FLAGS_DONT_ACCESS_DS	1
+const	DHCP_FLAGS_DONT_DO_RPC	2
+const	DHCP_FLAGS_OPTION_IS_VENDOR	3
+const	DHCP_ATTRIB_BOOL_IS_ROGUE	1
+const	DHCP_ATTRIB_BOOL_IS_DYNBOOTP	2
+const	DHCP_ATTRIB_BOOL_IS_PART_OF_DSDC	3
+const	DHCP_ATTRIB_BOOL_IS_BINDING_AWARE	4
+const	DHCP_ATTRIB_BOOL_IS_ADMIN	5
+const	DHCP_ATTRIB_ULONG_RESTORE_STATUS	6
+const	DHCP_ATTRIB_TYPE_BOOL	1
+const	DHCP_ATTRIB_TYPE_ULONG	2
+const	DHCP_ENDPOINT_FLAG_CANT_MODIFY	1
+const	QUARANTIN_OPTION_BASE	43220
+const	QUARANTINE_SCOPE_QUARPROFILE_OPTION	43221
+const	QUARANTINE_CONFIG_OPTION	43222
+const	ADDRESS_TYPE_IANA	0
+const	ADDRESS_TYPE_IATA	1
+const	SCOPE_STATE_ENABLED	0
+const	SCOPE_STATE_DISABLED	1
+const	DHCP_MIN_DELAY	0
+const	DHCP_MAX_DELAY	1000
+const	DHCP_FAILOVER_DELETE_SCOPES	1
+const	DHCP_FAILOVER_MAX_NUM_ADD_SCOPES	400
+const	DHCP_FAILOVER_MAX_NUM_REL	31
+const	MCLT	1
+const	SAFEPERIOD	2
+const	CHANGESTATE	4
+const	PERCENTAGE	8
+const	MODE	16
+const	PREVSTATE	32
+const	SHAREDSECRET	64
+const	DhcpFullForce	0
+const	DhcpNoForce	1
+const	DhcpFailoverForce	2
+const	DhcpSubnetEnabled	0
+const	DhcpSubnetDisabled	1
+const	DhcpSubnetEnabledSwitched	2
+const	DhcpSubnetDisabledSwitched	3
+const	DhcpSubnetInvalidState	4
+const	DhcpIpRanges	0
+const	DhcpSecondaryHosts	1
+const	DhcpReservedIps	2
+const	DhcpExcludedIpRanges	3
+const	DhcpIpUsedClusters	4
+const	DhcpIpRangesDhcpOnly	5
+const	DhcpIpRangesDhcpBootp	6
+const	DhcpIpRangesBootpOnly	7
+const	Deny	0
+const	Allow	1
+const	DhcpByteOption	0
+const	DhcpWordOption	1
+const	DhcpDWordOption	2
+const	DhcpDWordDWordOption	3
+const	DhcpIpAddressOption	4
+const	DhcpStringDataOption	5
+const	DhcpBinaryDataOption	6
+const	DhcpEncapsulatedDataOption	7
+const	DhcpIpv6AddressOption	8
+const	DhcpUnaryElementTypeOption	0
+const	DhcpArrayTypeOption	1
+const	DhcpDefaultOptions	0
+const	DhcpGlobalOptions	1
+const	DhcpSubnetOptions	2
+const	DhcpReservedOptions	3
+const	DhcpMScopeOptions	4
+const	DhcpDefaultOptions6	0
+const	DhcpScopeOptions6	1
+const	DhcpReservedOptions6	2
+const	DhcpGlobalOptions6	3
+const	NOQUARANTINE	0
+const	RESTRICTEDACCESS	1
+const	DROPPACKET	2
+const	PROBATION	3
+const	EXEMPT	4
+const	DEFAULTQUARSETTING	5
+const	NOQUARINFO	6
+const	DhcpClientIpAddress	0
+const	DhcpClientHardwareAddress	1
+const	DhcpClientName	2
+const	DhcpPropTypeByte	0
+const	DhcpPropTypeWord	1
+const	DhcpPropTypeDword	2
+const	DhcpPropTypeString	3
+const	DhcpPropTypeBinary	4
+const	DhcpPropIdPolicyDnsSuffix	0
+const	DhcpPropIdClientAddressStateEx	1
+const	DhcpRegistryFix	0
+const	DhcpDatabaseFix	1
+const	Dhcpv6IpRanges	0
+const	Dhcpv6ReservedIps	1
+const	Dhcpv6ExcludedIpRanges	2
+const	Dhcpv6ClientIpAddress	0
+const	Dhcpv6ClientDUID	1
+const	Dhcpv6ClientName	2
+const	DhcpAttrHWAddr	0
+const	DhcpAttrOption	1
+const	DhcpAttrSubOption	2
+const	DhcpAttrFqdn	3
+const	DhcpAttrFqdnSingleLabel	4
+const	DhcpCompEqual	0
+const	DhcpCompNotEqual	1
+const	DhcpCompBeginsWith	2
+const	DhcpCompNotBeginWith	3
+const	DhcpCompEndsWith	4
+const	DhcpCompNotEndWith	5
+const	DhcpLogicalOr	0
+const	DhcpLogicalAnd	1
+const	DhcpUpdatePolicyName	1
+const	DhcpUpdatePolicyOrder	2
+const	DhcpUpdatePolicyExpr	4
+const	DhcpUpdatePolicyRanges	8
+const	DhcpUpdatePolicyDescr	16
+const	DhcpUpdatePolicyStatus	32
+const	DhcpUpdatePolicyDnsSuffix	64
+const	DhcpStatelessPurgeInterval	1
+const	DhcpStatelessStatus	2
+const	LoadBalance	0
+const	HotStandby	1
+const	PrimaryServer	0
+const	SecondaryServer	1
+const	NO_STATE	0
+const	INIT	1
+const	STARTUP	2
+const	NORMAL	3
+const	COMMUNICATION_INT	4
+const	PARTNER_DOWN	5
+const	POTENTIAL_CONFLICT	6
+const	CONFLICT_DONE	7
+const	RESOLUTION_INT	8
+const	RECOVER	9
+const	RECOVER_WAIT	10
+const	RECOVER_DONE	11
+const	PAUSED	12
+const	SHUTDOWN	13

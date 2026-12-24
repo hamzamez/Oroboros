@@ -50,3 +50,351 @@ module windows/shellapi {
     // hProcess, and SEE_MASK_NOASYNC (0x100) | SEE_MASK_FLAG_NO_UI (0x400).
     pub fn ShellExecuteExA(e ∈ SHELLEXECUTEINFOA inout) (r ∈ minwindef.BOOL) where nulfree(e.lpFile) { host expr call ShellExecuteExA stdcall lib "shell32" }
 }
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/shellapi {
+    use windows/basetsd
+    use windows/guiddef
+    use windows/minwindef
+    use windows/windef
+    use windows/winnt
+    pub set APPBARDATA = record { hWnd ∈ Option(windef.HWND), uCallbackMessage ∈ minwindef.UINT, uEdge ∈ minwindef.UINT, rc ∈ windef.RECT, lParam ∈ minwindef.LPARAM }
+    repr APPBARDATA c(cbSize ∈ minwindef.DWORD = size, hWnd, uCallbackMessage, uEdge, rc, lParam)
+    pub set HDROP = host "HDROP__*"
+    pub set NOTIFYICONDATAA = record { hWnd ∈ Option(windef.HWND), uID ∈ minwindef.UINT, uFlags ∈ minwindef.UINT, uCallbackMessage ∈ minwindef.UINT, hIcon ∈ Option(windef.HICON), szTip ∈ Array(0..255), dwState ∈ minwindef.DWORD, dwStateMask ∈ minwindef.DWORD, szInfo ∈ Array(0..255), uTimeout ∈ minwindef.UINT, szInfoTitle ∈ Array(0..255), dwInfoFlags ∈ minwindef.DWORD, guidItem ∈ guiddef.GUID, hBalloonIcon ∈ Option(windef.HICON) }
+    repr NOTIFYICONDATAA c(cbSize ∈ minwindef.DWORD = size, hWnd, uID, uFlags, uCallbackMessage, hIcon, szTip[128], dwState, dwStateMask, szInfo[256], uTimeout, szInfoTitle[64], dwInfoFlags, guidItem, hBalloonIcon)
+    pub set NOTIFYICONIDENTIFIER = record { hWnd ∈ Option(windef.HWND), uID ∈ minwindef.UINT, guidItem ∈ guiddef.GUID }
+    repr NOTIFYICONIDENTIFIER c(cbSize ∈ minwindef.DWORD = size, hWnd, uID, guidItem)
+    pub set QUERY_USER_NOTIFICATION_STATE = -2^31..2^31-1
+    pub set SHCREATEPROCESSINFOW = record { fMask ∈ minwindef.ULONG, hwnd ∈ Option(windef.HWND), pszFile ∈ basetsd.ULONG_PTR, pszParameters ∈ basetsd.ULONG_PTR, pszCurrentDirectory ∈ basetsd.ULONG_PTR, hUserToken ∈ Option(winnt.HANDLE), lpProcessAttributes ∈ basetsd.ULONG_PTR, lpThreadAttributes ∈ basetsd.ULONG_PTR, bInheritHandles ∈ minwindef.BOOL, dwCreationFlags ∈ minwindef.DWORD, lpStartupInfo ∈ basetsd.ULONG_PTR, lpProcessInformation ∈ basetsd.ULONG_PTR }
+    repr SHCREATEPROCESSINFOW c(cbSize ∈ minwindef.DWORD = size, fMask, hwnd, pszFile, pszParameters, pszCurrentDirectory, hUserToken, lpProcessAttributes, lpThreadAttributes, bInheritHandles, dwCreationFlags, lpStartupInfo, lpProcessInformation)
+    pub set SHQUERYRBINFO = record { i64Size ∈ winnt.LONGLONG, i64NumItems ∈ winnt.LONGLONG }
+    repr SHQUERYRBINFO c(cbSize ∈ minwindef.DWORD = size, i64Size, i64NumItems) pack(ILP32 : 1)
+    pub set SHSTOCKICONID = -2^31..2^31-1
+    pub fn DragQueryFileA(hDrop ∈ HDROP, iFile ∈ minwindef.UINT, lpszFile ∈ Array(0..255) inout) (r ∈ minwindef.UINT) where len(lpszFile) <= 2^32-1 { host expr call DragQueryFileA(hDrop, iFile, lpszFile, len(lpszFile)) stdcall lib "shell32" }
+    pub fn DragQueryPoint(hDrop ∈ HDROP) (ppt ∈ windef.POINT, r ∈ minwindef.BOOL) { host expr call DragQueryPoint(hDrop, &ppt) stdcall lib "shell32" }
+    pub fn DragFinish(hDrop ∈ HDROP) () { host stmt call DragFinish stdcall lib "shell32" }
+    pub fn DragAcceptFiles(hWnd ∈ windef.HWND, fAccept ∈ minwindef.BOOL) () { host stmt call DragAcceptFiles stdcall lib "shell32" }
+    pub fn FindExecutableA(lpFile ∈ String, lpDirectory ∈ String, lpResult ∈ Array(0..255) inout) (r ∈ Option(minwindef.HINSTANCE)) where nulfree(lpFile) && nulfree(lpDirectory) && len(lpResult) >= 260 { host expr call FindExecutableA stdcall lib "shell32" niche NULL }
+    pub fn FindExecutableA_null(lpFile ∈ String, lpResult ∈ Array(0..255) inout) (r ∈ Option(minwindef.HINSTANCE)) where nulfree(lpFile) && len(lpResult) >= 260 { host expr call FindExecutableA(lpFile, NULL, lpResult) stdcall lib "shell32" niche NULL }
+    pub fn ShellAboutA(hWnd ∈ Option(windef.HWND), szApp ∈ String, szOtherStuff ∈ String, hIcon ∈ Option(windef.HICON)) (r ∈ minwindef.INT) where nulfree(szApp) && nulfree(szOtherStuff) { host expr call ShellAboutA stdcall lib "shell32" }
+    pub fn ShellAboutA_null(hWnd ∈ Option(windef.HWND), szApp ∈ String, hIcon ∈ Option(windef.HICON)) (r ∈ minwindef.INT) where nulfree(szApp) { host expr call ShellAboutA(hWnd, szApp, NULL, hIcon) stdcall lib "shell32" }
+    pub fn DuplicateIcon(hIcon ∈ windef.HICON) (r ∈ Option(windef.HICON)) { host expr call DuplicateIcon(NULL, hIcon) stdcall lib "shell32" niche NULL }
+    pub fn ExtractAssociatedIconA(pszIconPath ∈ Array(0..255) inout, piIcon ∈ minwindef.WORD inout) (r ∈ Option(windef.HICON)) where len(pszIconPath) >= 128 { host expr call ExtractAssociatedIconA(NULL, pszIconPath, &piIcon) stdcall lib "shell32" niche NULL }
+    pub fn ExtractAssociatedIconExA(pszIconPath ∈ Array(0..255) inout, piIconIndex ∈ minwindef.WORD inout, piIconId ∈ minwindef.WORD inout) (r ∈ Option(windef.HICON)) where len(pszIconPath) >= 128 { host expr call ExtractAssociatedIconExA(NULL, pszIconPath, &piIconIndex, &piIconId) stdcall lib "shell32" niche NULL }
+    pub fn ExtractIconA(pszExeFileName ∈ String, nIconIndex ∈ minwindef.UINT) (r ∈ Option(windef.HICON)) where nulfree(pszExeFileName) { host expr call ExtractIconA(NULL, pszExeFileName, nIconIndex) stdcall lib "shell32" niche NULL }
+    pub fn SHAppBarMessage(dwMessage ∈ minwindef.DWORD, pData ∈ APPBARDATA inout) (r ∈ basetsd.UINT_PTR) { host expr call SHAppBarMessage(dwMessage, &pData) stdcall lib "shell32" }
+    pub fn DoEnvironmentSubstA(pszSrc ∈ Array(0..255) inout) (r ∈ minwindef.DWORD) where len(pszSrc) <= 2^32-1 { host expr call DoEnvironmentSubstA(pszSrc, len(pszSrc)) stdcall lib "shell32" }
+    pub fn ExtractIconExA(lpszFile ∈ String, nIconIndex ∈ minwindef.INT, phiconLarge ∈ Option(ptr), phiconSmall ∈ Option(ptr), nIcons ∈ minwindef.UINT) (r ∈ minwindef.UINT) where nulfree(lpszFile) { host expr call ExtractIconExA stdcall lib "shell32" }
+    pub fn SHFreeNameMappings(hNameMappings ∈ Option(winnt.HANDLE)) () { host stmt call SHFreeNameMappings stdcall lib "shell32" }
+    pub fn SHQueryRecycleBinA(pszRootPath ∈ String, pSHQueryRBInfo ∈ SHQUERYRBINFO inout) (r ∈ winnt.HRESULT) where nulfree(pszRootPath) { host expr call SHQueryRecycleBinA(pszRootPath, &pSHQueryRBInfo) stdcall lib "shell32" }
+    pub fn SHQueryRecycleBinA_null(pSHQueryRBInfo ∈ SHQUERYRBINFO inout) (r ∈ winnt.HRESULT) { host expr call SHQueryRecycleBinA(NULL, &pSHQueryRBInfo) stdcall lib "shell32" }
+    pub fn SHEmptyRecycleBinA(hwnd ∈ Option(windef.HWND), pszRootPath ∈ String, dwFlags ∈ minwindef.DWORD) (r ∈ winnt.HRESULT) where nulfree(pszRootPath) { host expr call SHEmptyRecycleBinA stdcall lib "shell32" }
+    pub fn SHEmptyRecycleBinA_null(hwnd ∈ Option(windef.HWND), dwFlags ∈ minwindef.DWORD) (r ∈ winnt.HRESULT) { host expr call SHEmptyRecycleBinA(hwnd, NULL, dwFlags) stdcall lib "shell32" }
+    pub fn SHQueryUserNotificationState() (pquns ∈ QUERY_USER_NOTIFICATION_STATE, r ∈ winnt.HRESULT) { host expr call SHQueryUserNotificationState(&pquns) stdcall lib "shell32" }
+    pub fn Shell_NotifyIconA(dwMessage ∈ minwindef.DWORD, lpData ∈ NOTIFYICONDATAA) (r ∈ minwindef.BOOL) { host expr call Shell_NotifyIconA(dwMessage, &lpData) stdcall lib "shell32" }
+    pub fn Shell_NotifyIconGetRect(identifier ∈ NOTIFYICONIDENTIFIER) (iconLocation ∈ windef.RECT, r ∈ winnt.HRESULT) { host expr call Shell_NotifyIconGetRect(&identifier, &iconLocation) stdcall lib "shell32" }
+    pub fn SHGetFileInfoA(pszPath ∈ String, dwFileAttributes ∈ minwindef.DWORD, psfi ∈ Array(0..255) inout, uFlags ∈ minwindef.UINT) (r ∈ basetsd.DWORD_PTR) where nulfree(pszPath) && len(psfi) <= 2^32-1 { host expr call SHGetFileInfoA(pszPath, dwFileAttributes, psfi, len(psfi), uFlags) stdcall lib "shell32" }
+    pub fn SHGetDiskFreeSpaceExA(pszDirectoryName ∈ String) (pulFreeBytesAvailableToCaller ∈ winnt.ULARGE_INTEGER, pulTotalNumberOfBytes ∈ winnt.ULARGE_INTEGER, pulTotalNumberOfFreeBytes ∈ winnt.ULARGE_INTEGER, r ∈ minwindef.BOOL) where nulfree(pszDirectoryName) { host expr call SHGetDiskFreeSpaceExA(pszDirectoryName, &pulFreeBytesAvailableToCaller, &pulTotalNumberOfBytes, &pulTotalNumberOfFreeBytes) stdcall lib "shell32" }
+    pub fn SHGetNewLinkInfoA(pszLinkTo ∈ String, pszDir ∈ String, pszName ∈ Array(0..255) inout, uFlags ∈ minwindef.UINT) (pfMustCopy ∈ minwindef.BOOL, r ∈ minwindef.BOOL) where nulfree(pszLinkTo) && nulfree(pszDir) && len(pszName) >= 260 { host expr call SHGetNewLinkInfoA(pszLinkTo, pszDir, pszName, &pfMustCopy, uFlags) stdcall lib "shell32" }
+    pub fn SHInvokePrinterCommandA(hwnd ∈ Option(windef.HWND), uAction ∈ minwindef.UINT, lpBuf1 ∈ String, lpBuf2 ∈ String, fModal ∈ minwindef.BOOL) (r ∈ minwindef.BOOL) where nulfree(lpBuf1) && nulfree(lpBuf2) { host expr call SHInvokePrinterCommandA stdcall lib "shell32" }
+    pub fn SHInvokePrinterCommandA_null(hwnd ∈ Option(windef.HWND), uAction ∈ minwindef.UINT, lpBuf1 ∈ String, fModal ∈ minwindef.BOOL) (r ∈ minwindef.BOOL) where nulfree(lpBuf1) { host expr call SHInvokePrinterCommandA(hwnd, uAction, lpBuf1, NULL, fModal) stdcall lib "shell32" }
+    pub fn SHLoadNonloadedIconOverlayIdentifiers() (r ∈ winnt.HRESULT) { host expr call SHLoadNonloadedIconOverlayIdentifiers stdcall lib "shell32" }
+    pub fn IsLFNDriveA(pszPath ∈ String) (r ∈ minwindef.BOOL) where nulfree(pszPath) { host expr call IsLFNDriveA stdcall lib "shell32" }
+    pub fn IsLFNDriveA_null() (r ∈ minwindef.BOOL) { host expr call IsLFNDriveA(NULL) stdcall lib "shell32" }
+    pub fn SHTestTokenMembership(hToken ∈ Option(winnt.HANDLE), ulRID ∈ minwindef.ULONG) (r ∈ minwindef.BOOL) { host expr call SHTestTokenMembership stdcall lib "shell32" }
+    pub fn InitNetworkAddressControl() (r ∈ minwindef.BOOL) { host expr call InitNetworkAddressControl stdcall lib "shell32" }
+    pub ABM_NEW = 0
+    pub ABM_REMOVE = 1
+    pub ABM_QUERYPOS = 2
+    pub ABM_SETPOS = 3
+    pub ABM_GETSTATE = 4
+    pub ABM_GETTASKBARPOS = 5
+    pub ABM_ACTIVATE = 6
+    pub ABM_GETAUTOHIDEBAR = 7
+    pub ABM_SETAUTOHIDEBAR = 8
+    pub ABM_WINDOWPOSCHANGED = 9
+    pub ABM_SETSTATE = 10
+    pub ABM_GETAUTOHIDEBAREX = 11
+    pub ABM_SETAUTOHIDEBAREX = 12
+    pub ABN_STATECHANGE = 0
+    pub ABN_POSCHANGED = 1
+    pub ABN_FULLSCREENAPP = 2
+    pub ABN_WINDOWARRANGE = 3
+    pub ABS_AUTOHIDE = 1
+    pub ABS_ALWAYSONTOP = 2
+    pub ABE_LEFT = 0
+    pub ABE_TOP = 1
+    pub ABE_RIGHT = 2
+    pub ABE_BOTTOM = 3
+    pub ABC_OVERLAYDESKTOPICONS = 1
+    pub FO_MOVE = 1
+    pub FO_COPY = 2
+    pub FO_DELETE = 3
+    pub FO_RENAME = 4
+    pub FOF_MULTIDESTFILES = 1
+    pub FOF_CONFIRMMOUSE = 2
+    pub FOF_SILENT = 4
+    pub FOF_RENAMEONCOLLISION = 8
+    pub FOF_NOCONFIRMATION = 16
+    pub FOF_WANTMAPPINGHANDLE = 32
+    pub FOF_ALLOWUNDO = 64
+    pub FOF_FILESONLY = 128
+    pub FOF_SIMPLEPROGRESS = 256
+    pub FOF_NOCONFIRMMKDIR = 512
+    pub FOF_NOERRORUI = 1024
+    pub FOF_NOCOPYSECURITYATTRIBS = 2048
+    pub FOF_NORECURSION = 4096
+    pub FOF_NO_CONNECTED_ELEMENTS = 8192
+    pub FOF_WANTNUKEWARNING = 16384
+    pub FOF_NORECURSEREPARSE = 32768
+    pub FOF_NO_UI = 1556
+    pub PO_DELETE = 19
+    pub PO_RENAME = 20
+    pub PO_PORTCHANGE = 32
+    pub PO_REN_PORT = 52
+    pub SE_ERR_FNF = 2
+    pub SE_ERR_PNF = 3
+    pub SE_ERR_ACCESSDENIED = 5
+    pub SE_ERR_OOM = 8
+    pub SE_ERR_DLLNOTFOUND = 32
+    pub SE_ERR_SHARE = 26
+    pub SE_ERR_ASSOCINCOMPLETE = 27
+    pub SE_ERR_DDETIMEOUT = 28
+    pub SE_ERR_DDEFAIL = 29
+    pub SE_ERR_DDEBUSY = 30
+    pub SE_ERR_NOASSOC = 31
+    pub SEE_MASK_DEFAULT = 0
+    pub SEE_MASK_CLASSNAME = 1
+    pub SEE_MASK_CLASSKEY = 3
+    pub SEE_MASK_IDLIST = 4
+    pub SEE_MASK_INVOKEIDLIST = 12
+    pub SEE_MASK_HOTKEY = 32
+    pub SEE_MASK_NOCLOSEPROCESS = 64
+    pub SEE_MASK_CONNECTNETDRV = 128
+    pub SEE_MASK_NOASYNC = 256
+    pub SEE_MASK_FLAG_DDEWAIT = 256
+    pub SEE_MASK_DOENVSUBST = 512
+    pub SEE_MASK_FLAG_NO_UI = 1024
+    pub SEE_MASK_UNICODE = 16384
+    pub SEE_MASK_NO_CONSOLE = 32768
+    pub SEE_MASK_ASYNCOK = 1048576
+    pub SEE_MASK_HMONITOR = 2097152
+    pub SEE_MASK_NOZONECHECKS = 8388608
+    pub SEE_MASK_NOQUERYCLASSSTORE = 16777216
+    pub SEE_MASK_WAITFORINPUTIDLE = 33554432
+    pub SEE_MASK_FLAG_LOG_USAGE = 67108864
+    pub SEE_MASK_FLAG_HINST_IS_SITE = 134217728
+    pub SHERB_NOCONFIRMATION = 1
+    pub SHERB_NOPROGRESSUI = 2
+    pub SHERB_NOSOUND = 4
+    pub NIN_SELECT = 1024
+    pub NINF_KEY = 1
+    pub NIN_KEYSELECT = 1025
+    pub NIN_BALLOONSHOW = 1026
+    pub NIN_BALLOONHIDE = 1027
+    pub NIN_BALLOONTIMEOUT = 1028
+    pub NIN_BALLOONUSERCLICK = 1029
+    pub NIN_POPUPOPEN = 1030
+    pub NIN_POPUPCLOSE = 1031
+    pub NIM_ADD = 0
+    pub NIM_MODIFY = 1
+    pub NIM_DELETE = 2
+    pub NIM_SETFOCUS = 3
+    pub NIM_SETVERSION = 4
+    pub NOTIFYICON_VERSION = 3
+    pub NOTIFYICON_VERSION_4 = 4
+    pub NIF_MESSAGE = 1
+    pub NIF_ICON = 2
+    pub NIF_TIP = 4
+    pub NIF_STATE = 8
+    pub NIF_INFO = 16
+    pub NIF_GUID = 32
+    pub NIF_REALTIME = 64
+    pub NIF_SHOWTIP = 128
+    pub NIS_HIDDEN = 1
+    pub NIS_SHAREDICON = 2
+    pub NIIF_NONE = 0
+    pub NIIF_INFO = 1
+    pub NIIF_WARNING = 2
+    pub NIIF_ERROR = 3
+    pub NIIF_USER = 4
+    pub NIIF_ICON_MASK = 15
+    pub NIIF_NOSOUND = 16
+    pub NIIF_LARGE_ICON = 32
+    pub NIIF_RESPECT_QUIET_TIME = 128
+    pub SHGFI_ICON = 256
+    pub SHGFI_DISPLAYNAME = 512
+    pub SHGFI_TYPENAME = 1024
+    pub SHGFI_ATTRIBUTES = 2048
+    pub SHGFI_ICONLOCATION = 4096
+    pub SHGFI_EXETYPE = 8192
+    pub SHGFI_SYSICONINDEX = 16384
+    pub SHGFI_LINKOVERLAY = 32768
+    pub SHGFI_SELECTED = 65536
+    pub SHGFI_ATTR_SPECIFIED = 131072
+    pub SHGFI_LARGEICON = 0
+    pub SHGFI_SMALLICON = 1
+    pub SHGFI_OPENICON = 2
+    pub SHGFI_SHELLICONSIZE = 4
+    pub SHGFI_PIDL = 8
+    pub SHGFI_USEFILEATTRIBUTES = 16
+    pub SHGFI_ADDOVERLAYS = 32
+    pub SHGFI_OVERLAYINDEX = 64
+    pub SHGSI_ICONLOCATION = 0
+    pub SHGSI_ICON = 256
+    pub SHGSI_SYSICONINDEX = 16384
+    pub SHGSI_LINKOVERLAY = 32768
+    pub SHGSI_SELECTED = 65536
+    pub SHGSI_LARGEICON = 0
+    pub SHGSI_SMALLICON = 1
+    pub SHGSI_SHELLICONSIZE = 4
+    pub SIID_INVALID = -1
+    pub SHGNLI_PIDL = 1
+    pub SHGNLI_PREFIXNAME = 2
+    pub SHGNLI_NOUNIQUE = 4
+    pub SHGNLI_NOLNK = 8
+    pub SHGNLI_NOLOCNAME = 16
+    pub SHGNLI_USEURLEXT = 32
+    pub PRINTACTION_OPEN = 0
+    pub PRINTACTION_PROPERTIES = 1
+    pub PRINTACTION_NETINSTALL = 2
+    pub PRINTACTION_NETINSTALLLINK = 3
+    pub PRINTACTION_TESTPAGE = 4
+    pub PRINTACTION_OPENNETPRN = 5
+    pub PRINTACTION_DOCUMENTDEFAULTS = 6
+    pub PRINTACTION_SERVERPROPERTIES = 7
+    pub PRINT_PROP_FORCE_NAME = 1
+    pub OFFLINE_STATUS_LOCAL = 1
+    pub OFFLINE_STATUS_REMOTE = 2
+    pub OFFLINE_STATUS_INCOMPLETE = 4
+    pub SHIL_LARGE = 0
+    pub SHIL_SMALL = 1
+    pub SHIL_EXTRALARGE = 2
+    pub SHIL_SYSSMALL = 3
+    pub SHIL_JUMBO = 4
+    pub SHIL_LAST = 4
+    pub NCM_GETADDRESS = 1025
+    pub NCM_SETALLOWTYPE = 1026
+    pub NCM_GETALLOWTYPE = 1027
+    pub NCM_DISPLAYERRORTIP = 1028
+    pub ASSOCCLASS_SHELL_KEY = 0
+    pub ASSOCCLASS_PROGID_KEY = 1
+    pub ASSOCCLASS_PROGID_STR = 2
+    pub ASSOCCLASS_CLSID_KEY = 3
+    pub ASSOCCLASS_CLSID_STR = 4
+    pub ASSOCCLASS_APP_KEY = 5
+    pub ASSOCCLASS_APP_STR = 6
+    pub ASSOCCLASS_SYSTEM_STR = 7
+    pub ASSOCCLASS_FOLDER = 8
+    pub ASSOCCLASS_STAR = 9
+    pub ASSOCCLASS_FIXED_PROGID_STR = 10
+    pub ASSOCCLASS_PROTOCOL_STR = 11
+    pub QUNS_NOT_PRESENT = 1
+    pub QUNS_BUSY = 2
+    pub QUNS_RUNNING_D3D_FULL_SCREEN = 3
+    pub QUNS_PRESENTATION_MODE = 4
+    pub QUNS_ACCEPTS_NOTIFICATIONS = 5
+    pub QUNS_QUIET_TIME = 6
+    pub QUNS_APP = 7
+    pub SIID_DOCNOASSOC = 0
+    pub SIID_DOCASSOC = 1
+    pub SIID_APPLICATION = 2
+    pub SIID_FOLDER = 3
+    pub SIID_FOLDEROPEN = 4
+    pub SIID_DRIVE525 = 5
+    pub SIID_DRIVE35 = 6
+    pub SIID_DRIVEREMOVE = 7
+    pub SIID_DRIVEFIXED = 8
+    pub SIID_DRIVENET = 9
+    pub SIID_DRIVENETDISABLED = 10
+    pub SIID_DRIVECD = 11
+    pub SIID_DRIVERAM = 12
+    pub SIID_WORLD = 13
+    pub SIID_SERVER = 15
+    pub SIID_PRINTER = 16
+    pub SIID_MYNETWORK = 17
+    pub SIID_FIND = 22
+    pub SIID_HELP = 23
+    pub SIID_SHARE = 28
+    pub SIID_LINK = 29
+    pub SIID_SLOWFILE = 30
+    pub SIID_RECYCLER = 31
+    pub SIID_RECYCLERFULL = 32
+    pub SIID_MEDIACDAUDIO = 40
+    pub SIID_LOCK = 47
+    pub SIID_AUTOLIST = 49
+    pub SIID_PRINTERNET = 50
+    pub SIID_SERVERSHARE = 51
+    pub SIID_PRINTERFAX = 52
+    pub SIID_PRINTERFAXNET = 53
+    pub SIID_PRINTERFILE = 54
+    pub SIID_STACK = 55
+    pub SIID_MEDIASVCD = 56
+    pub SIID_STUFFEDFOLDER = 57
+    pub SIID_DRIVEUNKNOWN = 58
+    pub SIID_DRIVEDVD = 59
+    pub SIID_MEDIADVD = 60
+    pub SIID_MEDIADVDRAM = 61
+    pub SIID_MEDIADVDRW = 62
+    pub SIID_MEDIADVDR = 63
+    pub SIID_MEDIADVDROM = 64
+    pub SIID_MEDIACDAUDIOPLUS = 65
+    pub SIID_MEDIACDRW = 66
+    pub SIID_MEDIACDR = 67
+    pub SIID_MEDIACDBURN = 68
+    pub SIID_MEDIABLANKCD = 69
+    pub SIID_MEDIACDROM = 70
+    pub SIID_AUDIOFILES = 71
+    pub SIID_IMAGEFILES = 72
+    pub SIID_VIDEOFILES = 73
+    pub SIID_MIXEDFILES = 74
+    pub SIID_FOLDERBACK = 75
+    pub SIID_FOLDERFRONT = 76
+    pub SIID_SHIELD = 77
+    pub SIID_WARNING = 78
+    pub SIID_INFO = 79
+    pub SIID_ERROR = 80
+    pub SIID_KEY = 81
+    pub SIID_SOFTWARE = 82
+    pub SIID_RENAME = 83
+    pub SIID_DELETE = 84
+    pub SIID_MEDIAAUDIODVD = 85
+    pub SIID_MEDIAMOVIEDVD = 86
+    pub SIID_MEDIAENHANCEDCD = 87
+    pub SIID_MEDIAENHANCEDDVD = 88
+    pub SIID_MEDIAHDDVD = 89
+    pub SIID_MEDIABLURAY = 90
+    pub SIID_MEDIAVCD = 91
+    pub SIID_MEDIADVDPLUSR = 92
+    pub SIID_MEDIADVDPLUSRW = 93
+    pub SIID_DESKTOPPC = 94
+    pub SIID_MOBILEPC = 95
+    pub SIID_USERS = 96
+    pub SIID_MEDIASMARTMEDIA = 97
+    pub SIID_MEDIACOMPACTFLASH = 98
+    pub SIID_DEVICECELLPHONE = 99
+    pub SIID_DEVICECAMERA = 100
+    pub SIID_DEVICEVIDEOCAMERA = 101
+    pub SIID_DEVICEAUDIOPLAYER = 102
+    pub SIID_NETWORKCONNECT = 103
+    pub SIID_INTERNET = 104
+    pub SIID_ZIPFILE = 105
+    pub SIID_SETTINGS = 106
+    pub SIID_DRIVEHDDVD = 132
+    pub SIID_DRIVEBD = 133
+    pub SIID_MEDIAHDDVDROM = 134
+    pub SIID_MEDIAHDDVDR = 135
+    pub SIID_MEDIAHDDVDRAM = 136
+    pub SIID_MEDIABDROM = 137
+    pub SIID_MEDIABDR = 138
+    pub SIID_MEDIABDRE = 139
+    pub SIID_CLUSTEREDDRIVE = 140
+    pub SIID_MAX_ICONS = 181
+}
+// left out, SHCREATEPROCESSINFOW: it holds an address, and a program has none to give: SHCreateProcessAsUserW
+// left out, SHSTOCKICONINFO: its field szPath is an array of UTF-16, and only bytes are held inside a record: SHGetStockIconInfo
+// left out, UTF-16 text: CommandLineToArgvW, SHEnumerateUnreadMailAccountsW, SHEvaluateSystemCommandTemplate, SHGetDriveMedia, SHGetLocalizedName, SHGetUnreadMailCountW, SHIsFileAvailableOffline, SHRemoveLocalizedName, SHSetLocalizedName, SHSetUnreadMailCountW
+// left out, a pointer whose direction the header does not say: SHGetImageList, SHGetPropertyStoreForWindow
+// left out, a table of ASSOCIATIONELEMENT, and a C table here is of bytes: AssocCreateForClasses
+// left out, it takes any number of arguments: ShellMessageBoxA
+// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): DoEnvironmentSubstW, DragQueryFileW, ExtractAssociatedIconExW, ExtractAssociatedIconW, ExtractIconExW, ExtractIconW, FindExecutableW, IsLFNDriveW, SHEmptyRecycleBinW, SHFileOperationW, SHGetDiskFreeSpaceExW, SHGetFileInfoW, SHGetNewLinkInfoW, SHInvokePrinterCommandW, SHQueryRecycleBinW, ShellAboutW, ShellExecuteExW, ShellExecuteW, ShellMessageBoxW, Shell_NotifyIconW

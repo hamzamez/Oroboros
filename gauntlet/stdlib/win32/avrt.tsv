@@ -1,0 +1,21 @@
+fn	AvSetMmThreadCharacteristicsA	dll=avrt x86=8	_Success_(return != ((void *) 0)) __declspec(dllimport) HANDLE __stdcall AvSetMmThreadCharacteristicsA(_In_ LPCSTR TaskName, _Inout_ LPDWORD TaskIndex)
+fn	AvSetMmThreadCharacteristicsW	dll=avrt x86=8	_Success_(return != ((void *) 0)) __declspec(dllimport) HANDLE __stdcall AvSetMmThreadCharacteristicsW(_In_ LPCWSTR TaskName, _Inout_ LPDWORD TaskIndex)
+fn	AvSetMmMaxThreadCharacteristicsA	dll=avrt x86=12	_Success_(return != ((void *) 0)) __declspec(dllimport) HANDLE __stdcall AvSetMmMaxThreadCharacteristicsA(_In_ LPCSTR FirstTask, _In_ LPCSTR SecondTask, _Inout_ LPDWORD TaskIndex)
+fn	AvSetMmMaxThreadCharacteristicsW	dll=avrt x86=12	_Success_(return != ((void *) 0)) __declspec(dllimport) HANDLE __stdcall AvSetMmMaxThreadCharacteristicsW(_In_ LPCWSTR FirstTask, _In_ LPCWSTR SecondTask, _Inout_ LPDWORD TaskIndex)
+fn	AvRevertMmThreadCharacteristics	dll=avrt x86=4	_Success_(return != 0) __declspec(dllimport) BOOL __stdcall AvRevertMmThreadCharacteristics(_In_ HANDLE AvrtHandle)
+fn	AvSetMmThreadPriority	dll=avrt x86=8	_Success_(return != 0) __declspec(dllimport) BOOL __stdcall AvSetMmThreadPriority(_In_ HANDLE AvrtHandle, _In_ AVRT_PRIORITY Priority)
+fn	AvRtCreateThreadOrderingGroup	dll=avrt x86=16	_Success_(return != 0) __declspec(dllimport) BOOL __stdcall AvRtCreateThreadOrderingGroup(_Out_ PHANDLE Context, _In_ PLARGE_INTEGER Period, _Inout_ GUID *ThreadOrderingGuid, _In_opt_ PLARGE_INTEGER Timeout)
+fn	AvRtCreateThreadOrderingGroupExA	dll=avrt x86=20	_Success_(return != 0) __declspec(dllimport) BOOL __stdcall AvRtCreateThreadOrderingGroupExA(_Out_ PHANDLE Context, _In_ PLARGE_INTEGER Period, _Inout_ GUID *ThreadOrderingGuid, _In_opt_ PLARGE_INTEGER Timeout, _In_ LPCSTR TaskName)
+fn	AvRtCreateThreadOrderingGroupExW	dll=avrt x86=20	_Success_(return != 0) __declspec(dllimport) BOOL __stdcall AvRtCreateThreadOrderingGroupExW(_Out_ PHANDLE Context, _In_ PLARGE_INTEGER Period, _Inout_ GUID *ThreadOrderingGuid, _In_opt_ PLARGE_INTEGER Timeout, _In_ LPCWSTR TaskName)
+fn	AvRtJoinThreadOrderingGroup	dll=avrt x86=12	_Success_(return != 0) __declspec(dllimport) BOOL __stdcall AvRtJoinThreadOrderingGroup(_Out_ PHANDLE Context, _In_ GUID *ThreadOrderingGuid, _In_ BOOL Before)
+fn	AvRtWaitOnThreadOrderingGroup	dll=avrt x86=4	_Success_(return != 0) __declspec(dllimport) BOOL __stdcall AvRtWaitOnThreadOrderingGroup(_In_ HANDLE Context)
+fn	AvRtLeaveThreadOrderingGroup	dll=avrt x86=4	_Success_(return != 0) __declspec(dllimport) BOOL __stdcall AvRtLeaveThreadOrderingGroup(_In_ HANDLE Context)
+fn	AvRtDeleteThreadOrderingGroup	dll=avrt x86=4	_Success_(return != 0) __declspec(dllimport) BOOL __stdcall AvRtDeleteThreadOrderingGroup(_In_ HANDLE Context)
+fn	AvQuerySystemResponsiveness	dll=avrt x86=8	_Success_(return != 0) __declspec(dllimport) BOOL __stdcall AvQuerySystemResponsiveness(_In_ HANDLE AvrtHandle, _Out_ PULONG SystemResponsivenessValue)
+type	AVRT_PRIORITY,PAVRT_PRIORITY		typedef enum _AVRT_PRIORITY { AVRT_PRIORITY_VERYLOW = - 2, AVRT_PRIORITY_LOW, AVRT_PRIORITY_NORMAL, AVRT_PRIORITY_HIGH, AVRT_PRIORITY_CRITICAL } AVRT_PRIORITY, *PAVRT_PRIORITY
+const	THREAD_ORDER_GROUP_INFINITE_TIMEOUT	-1
+const	AVRT_PRIORITY_VERYLOW	-2
+const	AVRT_PRIORITY_LOW	-1
+const	AVRT_PRIORITY_NORMAL	0
+const	AVRT_PRIORITY_HIGH	1
+const	AVRT_PRIORITY_CRITICAL	2

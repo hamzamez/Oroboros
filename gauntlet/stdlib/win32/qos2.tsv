@@ -1,0 +1,43 @@
+fn	QOSCreateHandle	dll=qwave x86=8	BOOL __stdcall QOSCreateHandle(_In_ PQOS_VERSION Version, _Out_ PHANDLE QOSHandle)
+fn	QOSCloseHandle	dll=qwave x86=4	BOOL __stdcall QOSCloseHandle(_In_ HANDLE QOSHandle)
+fn	QOSStartTrackingClient	dll=qwave x86=12	BOOL __stdcall QOSStartTrackingClient(_In_ HANDLE QOSHandle, _In_ PSOCKADDR DestAddr, _Reserved_ DWORD Flags)
+fn	QOSStopTrackingClient	dll=qwave x86=12	BOOL __stdcall QOSStopTrackingClient(_In_ HANDLE QOSHandle, _In_ PSOCKADDR DestAddr, _Reserved_ DWORD Flags)
+fn	QOSEnumerateFlows	dll=qwave x86=12	BOOL __stdcall QOSEnumerateFlows(_In_ HANDLE QOSHandle, _Inout_ PULONG Size, _Out_writes_bytes_(*Size) PVOID Buffer)
+fn	QOSAddSocketToFlow	dll=qwave x86=24	BOOL __stdcall QOSAddSocketToFlow(_In_ HANDLE QOSHandle, _In_ SOCKET Socket, _In_opt_ PSOCKADDR DestAddr, _In_ QOS_TRAFFIC_TYPE TrafficType, _In_opt_ DWORD Flags, _Inout_ PQOS_FLOWID FlowId)
+fn	QOSRemoveSocketFromFlow	dll=qwave x86=16	BOOL __stdcall QOSRemoveSocketFromFlow(_In_ HANDLE QOSHandle, _In_opt_ SOCKET Socket, _In_ QOS_FLOWID FlowId, _Reserved_ DWORD Flags)
+fn	QOSSetFlow	dll=qwave x86=28	BOOL __stdcall QOSSetFlow(_In_ HANDLE QOSHandle, _In_ QOS_FLOWID FlowId, _In_ QOS_SET_FLOW Operation, _In_ ULONG Size, _In_reads_bytes_(Size) PVOID Buffer, _Reserved_ DWORD Flags, _Out_opt_ LPOVERLAPPED Overlapped)
+fn	QOSQueryFlow	dll=qwave x86=28	BOOL __stdcall QOSQueryFlow(_In_ HANDLE QOSHandle, _In_ QOS_FLOWID FlowId, _In_ QOS_QUERY_FLOW Operation, _Inout_ PULONG Size, _Out_writes_bytes_(*Size) PVOID Buffer, _In_opt_ DWORD Flags, _Out_opt_ LPOVERLAPPED Overlapped)
+fn	QOSNotifyFlow	dll=qwave x86=28	BOOL __stdcall QOSNotifyFlow(_In_ HANDLE QOSHandle, _In_ QOS_FLOWID FlowId, _In_ QOS_NOTIFY_FLOW Operation, _Inout_opt_ PULONG Size, _Inout_updates_bytes_opt_(*Size) PVOID Buffer, _Reserved_ DWORD Flags, _Out_opt_ LPOVERLAPPED Overlapped)
+fn	QOSCancel	dll=qwave x86=8	BOOL __stdcall QOSCancel(_In_ HANDLE QOSHandle, _In_ LPOVERLAPPED Overlapped)
+type	QOS_FLOWID,PQOS_FLOWID		typedef ULONG QOS_FLOWID, *PQOS_FLOWID
+type	QOS_TRAFFIC_TYPE,PQOS_TRAFFIC_TYPE		typedef enum _QOS_TRAFFIC_TYPE { QOSTrafficTypeBestEffort = 0, QOSTrafficTypeBackground = 1, QOSTrafficTypeExcellentEffort = 2, QOSTrafficTypeAudioVideo = 3, QOSTrafficTypeVoice = 4, QOSTrafficTypeControl = 5 } QOS_TRAFFIC_TYPE, *PQOS_TRAFFIC_TYPE
+type	QOS_SET_FLOW,PQOS_SET_FLOW		typedef enum _QOS_SET_FLOW { QOSSetTrafficType = 0, QOSSetOutgoingRate = 1, QOSSetOutgoingDSCPValue = 2 } QOS_SET_FLOW, *PQOS_SET_FLOW
+type	QOS_QUERY_FLOW,PQOS_QUERY_FLOW		typedef enum _QOS_QUERY_FLOW { QOSQueryFlowFundamentals = 0, QOSQueryPacketPriority = 1, QOSQueryOutgoingRate = 2 } QOS_QUERY_FLOW, *PQOS_QUERY_FLOW
+type	QOS_NOTIFY_FLOW,PQOS_NOTIFY_FLOW		typedef enum _QOS_NOTIFY_FLOW { QOSNotifyCongested = 0, QOSNotifyUncongested = 1, QOSNotifyAvailable = 2 } QOS_NOTIFY_FLOW, *PQOS_NOTIFY_FLOW
+type	QOS_VERSION,PQOS_VERSION		typedef struct _QOS_VERSION { USHORT MajorVersion; USHORT MinorVersion; } QOS_VERSION, *PQOS_VERSION
+const	QOS_OUTGOING_DEFAULT_MINIMUM_BANDWIDTH	4294967295
+const	QOS_QUERYFLOW_FRESH	1
+const	QOS_NON_ADAPTIVE_FLOW	2
+const	QOSTrafficTypeBestEffort	0
+const	QOSTrafficTypeBackground	1
+const	QOSTrafficTypeExcellentEffort	2
+const	QOSTrafficTypeAudioVideo	3
+const	QOSTrafficTypeVoice	4
+const	QOSTrafficTypeControl	5
+const	QOSSetTrafficType	0
+const	QOSSetOutgoingRate	1
+const	QOSSetOutgoingDSCPValue	2
+const	QOSFlowRateNotApplicable	0
+const	QOSFlowRateContentChange	1
+const	QOSFlowRateCongestion	2
+const	QOSFlowRateHigherContentEncoding	3
+const	QOSFlowRateUserCaused	4
+const	QOSShapeOnly	0
+const	QOSShapeAndMark	1
+const	QOSUseNonConformantMarkings	2
+const	QOSQueryFlowFundamentals	0
+const	QOSQueryPacketPriority	1
+const	QOSQueryOutgoingRate	2
+const	QOSNotifyCongested	0
+const	QOSNotifyUncongested	1
+const	QOSNotifyAvailable	2

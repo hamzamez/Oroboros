@@ -1,0 +1,162 @@
+// winnetwk.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/winnetwk.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/winnetwk {
+    use windows/basetsd
+    use windows/minwindef
+    use windows/windef
+    use windows/winnt
+    pub set CONNECTDLGSTRUCTA = record { cbStructure ∈ minwindef.DWORD, hwndOwner ∈ Option(windef.HWND), lpConnRes ∈ basetsd.ULONG_PTR, dwFlags ∈ minwindef.DWORD, dwDevNum ∈ minwindef.DWORD }
+    repr CONNECTDLGSTRUCTA c(cbStructure, hwndOwner, lpConnRes, dwFlags, dwDevNum)
+    pub set DISCDLGSTRUCTA = record { cbStructure ∈ minwindef.DWORD, hwndOwner ∈ Option(windef.HWND), lpLocalName ∈ Option(String), lpRemoteName ∈ Option(String), dwFlags ∈ minwindef.DWORD }
+    repr DISCDLGSTRUCTA c(cbStructure, hwndOwner, lpLocalName, lpRemoteName, dwFlags)
+    pub set NETCONNECTINFOSTRUCT = record { cbStructure ∈ minwindef.DWORD, dwFlags ∈ minwindef.DWORD, dwSpeed ∈ minwindef.DWORD, dwDelay ∈ minwindef.DWORD, dwOptDataSize ∈ minwindef.DWORD }
+    repr NETCONNECTINFOSTRUCT c(cbStructure, dwFlags, dwSpeed, dwDelay, dwOptDataSize)
+    pub set NETINFOSTRUCT = record { cbStructure ∈ minwindef.DWORD, dwProviderVersion ∈ minwindef.DWORD, dwStatus ∈ minwindef.DWORD, dwCharacteristics ∈ minwindef.DWORD, dwHandle ∈ basetsd.ULONG_PTR, wNetType ∈ minwindef.WORD, dwPrinters ∈ minwindef.DWORD, dwDrives ∈ minwindef.DWORD }
+    repr NETINFOSTRUCT c(cbStructure, dwProviderVersion, dwStatus, dwCharacteristics, dwHandle, wNetType, dwPrinters, dwDrives)
+    pub set NETRESOURCEA = record { dwScope ∈ minwindef.DWORD, dwType ∈ minwindef.DWORD, dwDisplayType ∈ minwindef.DWORD, dwUsage ∈ minwindef.DWORD, lpLocalName ∈ Option(String), lpRemoteName ∈ Option(String), lpComment ∈ Option(String), lpProvider ∈ Option(String) }
+    repr NETRESOURCEA c(dwScope, dwType, dwDisplayType, dwUsage, lpLocalName, lpRemoteName, lpComment, lpProvider)
+    pub set NETRESOURCEW = record { dwScope ∈ minwindef.DWORD, dwType ∈ minwindef.DWORD, dwDisplayType ∈ minwindef.DWORD, dwUsage ∈ minwindef.DWORD, lpLocalName ∈ basetsd.ULONG_PTR, lpRemoteName ∈ basetsd.ULONG_PTR, lpComment ∈ basetsd.ULONG_PTR, lpProvider ∈ basetsd.ULONG_PTR }
+    repr NETRESOURCEW c(dwScope, dwType, dwDisplayType, dwUsage, lpLocalName, lpRemoteName, lpComment, lpProvider)
+    pub fn WNetAddConnectionA(lpRemoteName ∈ String, lpPassword ∈ String, lpLocalName ∈ String) (r ∈ minwindef.DWORD) where nulfree(lpRemoteName) && nulfree(lpPassword) && nulfree(lpLocalName) { host expr call WNetAddConnectionA stdcall lib "mpr" }
+    pub fn WNetAddConnectionA_null(lpRemoteName ∈ String) (r ∈ minwindef.DWORD) where nulfree(lpRemoteName) { host expr call WNetAddConnectionA(lpRemoteName, NULL, NULL) stdcall lib "mpr" }
+    pub fn WNetAddConnection2A(lpNetResource ∈ NETRESOURCEA, lpPassword ∈ String, lpUserName ∈ String, dwFlags ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) where nulfree(lpPassword) && nulfree(lpUserName) { host expr call WNetAddConnection2A(&lpNetResource, lpPassword, lpUserName, dwFlags) stdcall lib "mpr" }
+    pub fn WNetAddConnection2A_null(lpNetResource ∈ NETRESOURCEA, dwFlags ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) { host expr call WNetAddConnection2A(&lpNetResource, NULL, NULL, dwFlags) stdcall lib "mpr" }
+    pub fn WNetAddConnection3A(hwndOwner ∈ Option(windef.HWND), lpNetResource ∈ NETRESOURCEA, lpPassword ∈ String, lpUserName ∈ String, dwFlags ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) where nulfree(lpPassword) && nulfree(lpUserName) { host expr call WNetAddConnection3A(hwndOwner, &lpNetResource, lpPassword, lpUserName, dwFlags) stdcall lib "mpr" }
+    pub fn WNetAddConnection3A_null(hwndOwner ∈ Option(windef.HWND), lpNetResource ∈ NETRESOURCEA, dwFlags ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) { host expr call WNetAddConnection3A(hwndOwner, &lpNetResource, NULL, NULL, dwFlags) stdcall lib "mpr" }
+    pub fn WNetAddConnection4A(hwndOwner ∈ Option(windef.HWND), lpNetResource ∈ NETRESOURCEA, pAuthBuffer ∈ Array(0..255), dwFlags ∈ minwindef.DWORD, lpUseOptions ∈ Array(0..255)) (r ∈ minwindef.DWORD) where len(pAuthBuffer) <= 2^32-1 && len(lpUseOptions) <= 2^32-1 ensure pAuthBuffer' == pAuthBuffer && lpUseOptions' == lpUseOptions { host expr call WNetAddConnection4A(hwndOwner, &lpNetResource, pAuthBuffer, len(pAuthBuffer), dwFlags, lpUseOptions, len(lpUseOptions)) stdcall lib "mpr" }
+    pub fn WNetCancelConnectionA(lpName ∈ String, fForce ∈ minwindef.BOOL) (r ∈ minwindef.DWORD) where nulfree(lpName) { host expr call WNetCancelConnectionA stdcall lib "mpr" }
+    pub fn WNetCancelConnection2A(lpName ∈ String, dwFlags ∈ minwindef.DWORD, fForce ∈ minwindef.BOOL) (r ∈ minwindef.DWORD) where nulfree(lpName) { host expr call WNetCancelConnection2A stdcall lib "mpr" }
+    pub fn WNetGetConnectionA(lpLocalName ∈ String, lpRemoteName ∈ Array(0..255) inout, lpnLength ∈ minwindef.DWORD inout) (r ∈ minwindef.DWORD) where nulfree(lpLocalName) && lpnLength <= len(lpRemoteName) { host expr call WNetGetConnectionA(lpLocalName, lpRemoteName, &lpnLength) stdcall lib "mpr" }
+    pub fn WNetUseConnectionA(hwndOwner ∈ Option(windef.HWND), lpNetResource ∈ NETRESOURCEA, lpPassword ∈ String, lpUserId ∈ String, dwFlags ∈ minwindef.DWORD, lpAccessName ∈ Array(0..255) inout, lpBufferSize ∈ minwindef.DWORD inout) (lpResult ∈ minwindef.DWORD, r ∈ minwindef.DWORD) where nulfree(lpPassword) && nulfree(lpUserId) && lpBufferSize <= len(lpAccessName) { host expr call WNetUseConnectionA(hwndOwner, &lpNetResource, lpPassword, lpUserId, dwFlags, lpAccessName, &lpBufferSize, &lpResult) stdcall lib "mpr" }
+    pub fn WNetUseConnectionA_null(hwndOwner ∈ Option(windef.HWND), lpNetResource ∈ NETRESOURCEA, dwFlags ∈ minwindef.DWORD, lpAccessName ∈ Array(0..255) inout, lpBufferSize ∈ minwindef.DWORD inout) (lpResult ∈ minwindef.DWORD, r ∈ minwindef.DWORD) where lpBufferSize <= len(lpAccessName) { host expr call WNetUseConnectionA(hwndOwner, &lpNetResource, NULL, NULL, dwFlags, lpAccessName, &lpBufferSize, &lpResult) stdcall lib "mpr" }
+    pub fn WNetUseConnection4A(hwndOwner ∈ Option(windef.HWND), lpNetResource ∈ NETRESOURCEA, pAuthBuffer ∈ Array(0..255), dwFlags ∈ minwindef.DWORD, lpUseOptions ∈ Array(0..255), lpAccessName ∈ Array(0..255) inout, lpBufferSize ∈ minwindef.DWORD inout) (lpResult ∈ minwindef.DWORD, r ∈ minwindef.DWORD) where len(pAuthBuffer) <= 2^32-1 && len(lpUseOptions) <= 2^32-1 && lpBufferSize <= len(lpAccessName) ensure pAuthBuffer' == pAuthBuffer && lpUseOptions' == lpUseOptions { host expr call WNetUseConnection4A(hwndOwner, &lpNetResource, pAuthBuffer, len(pAuthBuffer), dwFlags, lpUseOptions, len(lpUseOptions), lpAccessName, &lpBufferSize, &lpResult) stdcall lib "mpr" }
+    pub fn WNetConnectionDialog(hwnd ∈ windef.HWND, dwType ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) { host expr call WNetConnectionDialog stdcall lib "mpr" }
+    pub fn WNetDisconnectDialog(hwnd ∈ Option(windef.HWND), dwType ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) { host expr call WNetDisconnectDialog stdcall lib "mpr" }
+    pub fn WNetDisconnectDialog1A(lpConnDlgStruct ∈ DISCDLGSTRUCTA) (r ∈ minwindef.DWORD) { host expr call WNetDisconnectDialog1A(&lpConnDlgStruct) stdcall lib "mpr" }
+    pub fn WNetEnumResourceA(hEnum ∈ winnt.HANDLE, lpcCount ∈ minwindef.DWORD inout, lpBuffer ∈ Array(0..255) inout, lpBufferSize ∈ minwindef.DWORD inout) (r ∈ minwindef.DWORD) where lpBufferSize <= len(lpBuffer) { host expr call WNetEnumResourceA(hEnum, &lpcCount, lpBuffer, &lpBufferSize) stdcall lib "mpr" }
+    pub fn WNetCloseEnum(hEnum ∈ winnt.HANDLE) (r ∈ minwindef.DWORD) { host expr call WNetCloseEnum stdcall lib "mpr" }
+    pub fn WNetGetResourceParentA(lpNetResource ∈ NETRESOURCEA, lpBuffer ∈ Array(0..255) inout, lpcbBuffer ∈ minwindef.DWORD inout) (r ∈ minwindef.DWORD) where lpcbBuffer <= len(lpBuffer) { host expr call WNetGetResourceParentA(&lpNetResource, lpBuffer, &lpcbBuffer) stdcall lib "mpr" }
+    pub fn WNetGetUniversalNameA(lpLocalPath ∈ String, dwInfoLevel ∈ minwindef.DWORD, lpBuffer ∈ Array(0..255) inout, lpBufferSize ∈ minwindef.DWORD inout) (r ∈ minwindef.DWORD) where nulfree(lpLocalPath) && lpBufferSize <= len(lpBuffer) { host expr call WNetGetUniversalNameA(lpLocalPath, dwInfoLevel, lpBuffer, &lpBufferSize) stdcall lib "mpr" }
+    pub fn WNetGetUserA(lpName ∈ String, lpUserName ∈ Array(0..255) inout, lpnLength ∈ minwindef.DWORD inout) (r ∈ minwindef.DWORD) where nulfree(lpName) && lpnLength <= len(lpUserName) { host expr call WNetGetUserA(lpName, lpUserName, &lpnLength) stdcall lib "mpr" }
+    pub fn WNetGetUserA_null(lpUserName ∈ Array(0..255) inout, lpnLength ∈ minwindef.DWORD inout) (r ∈ minwindef.DWORD) where lpnLength <= len(lpUserName) { host expr call WNetGetUserA(NULL, lpUserName, &lpnLength) stdcall lib "mpr" }
+    pub fn WNetGetProviderNameA(dwNetType ∈ minwindef.DWORD, lpProviderName ∈ Array(0..255) inout, lpBufferSize ∈ minwindef.DWORD inout) (r ∈ minwindef.DWORD) where lpBufferSize <= len(lpProviderName) { host expr call WNetGetProviderNameA(dwNetType, lpProviderName, &lpBufferSize) stdcall lib "mpr" }
+    pub fn WNetGetNetworkInformationA(lpProvider ∈ String) (lpNetInfoStruct ∈ NETINFOSTRUCT, r ∈ minwindef.DWORD) where nulfree(lpProvider) { host expr call WNetGetNetworkInformationA(lpProvider, &lpNetInfoStruct) stdcall lib "mpr" }
+    pub fn WNetGetLastErrorA(lpErrorBuf ∈ Array(0..255) inout, lpNameBuf ∈ Array(0..255) inout) (lpError ∈ minwindef.DWORD, r ∈ minwindef.DWORD) where len(lpErrorBuf) <= 2^32-1 && len(lpNameBuf) <= 2^32-1 { host expr call WNetGetLastErrorA(&lpError, lpErrorBuf, len(lpErrorBuf), lpNameBuf, len(lpNameBuf)) stdcall lib "mpr" }
+    pub fn MultinetGetConnectionPerformanceA(lpNetResource ∈ NETRESOURCEA) (lpNetConnectInfoStruct ∈ NETCONNECTINFOSTRUCT, r ∈ minwindef.DWORD) { host expr call MultinetGetConnectionPerformanceA(&lpNetResource, &lpNetConnectInfoStruct) stdcall lib "mpr" }
+    pub RESOURCE_CONNECTED = 1
+    pub RESOURCE_GLOBALNET = 2
+    pub RESOURCE_REMEMBERED = 3
+    pub RESOURCE_RECENT = 4
+    pub RESOURCE_CONTEXT = 5
+    pub RESOURCETYPE_ANY = 0
+    pub RESOURCETYPE_DISK = 1
+    pub RESOURCETYPE_PRINT = 2
+    pub RESOURCETYPE_RESERVED = 8
+    pub RESOURCETYPE_UNKNOWN = 4294967295
+    pub RESOURCEUSAGE_CONNECTABLE = 1
+    pub RESOURCEUSAGE_CONTAINER = 2
+    pub RESOURCEUSAGE_NOLOCALDEVICE = 4
+    pub RESOURCEUSAGE_SIBLING = 8
+    pub RESOURCEUSAGE_ATTACHED = 16
+    pub RESOURCEUSAGE_ALL = 19
+    pub RESOURCEUSAGE_RESERVED = 2147483648
+    pub RESOURCEDISPLAYTYPE_GENERIC = 0
+    pub RESOURCEDISPLAYTYPE_DOMAIN = 1
+    pub RESOURCEDISPLAYTYPE_SERVER = 2
+    pub RESOURCEDISPLAYTYPE_SHARE = 3
+    pub RESOURCEDISPLAYTYPE_FILE = 4
+    pub RESOURCEDISPLAYTYPE_GROUP = 5
+    pub RESOURCEDISPLAYTYPE_NETWORK = 6
+    pub RESOURCEDISPLAYTYPE_ROOT = 7
+    pub RESOURCEDISPLAYTYPE_SHAREADMIN = 8
+    pub RESOURCEDISPLAYTYPE_DIRECTORY = 9
+    pub RESOURCEDISPLAYTYPE_TREE = 10
+    pub RESOURCEDISPLAYTYPE_NDSCONTAINER = 11
+    pub NETPROPERTY_PERSISTENT = 1
+    pub CONNECT_UPDATE_PROFILE = 1
+    pub CONNECT_UPDATE_RECENT = 2
+    pub CONNECT_TEMPORARY = 4
+    pub CONNECT_INTERACTIVE = 8
+    pub CONNECT_PROMPT = 16
+    pub CONNECT_NEED_DRIVE = 32
+    pub CONNECT_REFCOUNT = 64
+    pub CONNECT_REDIRECT = 128
+    pub CONNECT_LOCALDRIVE = 256
+    pub CONNECT_CURRENT_MEDIA = 512
+    pub CONNECT_DEFERRED = 1024
+    pub CONNECT_RESERVED = 4278190080
+    pub CONNECT_COMMANDLINE = 2048
+    pub CONNECT_CMD_SAVECRED = 4096
+    pub CONNECT_CRED_RESET = 8192
+    pub CONNECT_REQUIRE_INTEGRITY = 16384
+    pub CONNECT_REQUIRE_PRIVACY = 32768
+    pub CONNECT_WRITE_THROUGH_SEMANTICS = 65536
+    pub CONNECT_GLOBAL_MAPPING = 262144
+    pub CONNDLG_RO_PATH = 1
+    pub CONNDLG_CONN_POINT = 2
+    pub CONNDLG_USE_MRU = 4
+    pub CONNDLG_HIDE_BOX = 8
+    pub CONNDLG_PERSIST = 16
+    pub CONNDLG_NOT_PERSIST = 32
+    pub DISC_UPDATE_PROFILE = 1
+    pub DISC_NO_FORCE = 64
+    pub UNIVERSAL_NAME_INFO_LEVEL = 1
+    pub REMOTE_NAME_INFO_LEVEL = 2
+    pub WNFMT_MULTILINE = 1
+    pub WNFMT_ABBREVIATED = 2
+    pub WNFMT_INENUM = 16
+    pub WNFMT_CONNECTION = 32
+    pub NETINFO_DLL16 = 1
+    pub NETINFO_DISKRED = 4
+    pub NETINFO_PRINTERRED = 8
+    pub WN_SUCCESS = 0
+    pub WN_NO_ERROR = 0
+    pub WN_NOT_SUPPORTED = 50
+    pub WN_CANCEL = 1223
+    pub WN_RETRY = 1237
+    pub WN_NET_ERROR = 59
+    pub WN_MORE_DATA = 234
+    pub WN_BAD_POINTER = 487
+    pub WN_BAD_VALUE = 87
+    pub WN_BAD_USER = 2202
+    pub WN_BAD_PASSWORD = 86
+    pub WN_ACCESS_DENIED = 5
+    pub WN_FUNCTION_BUSY = 170
+    pub WN_WINDOWS_ERROR = 59
+    pub WN_OUT_OF_MEMORY = 8
+    pub WN_NO_NETWORK = 1222
+    pub WN_EXTENDED_ERROR = 1208
+    pub WN_BAD_LEVEL = 124
+    pub WN_BAD_HANDLE = 6
+    pub WN_NOT_INITIALIZING = 1247
+    pub WN_NO_MORE_DEVICES = 1248
+    pub WN_NOT_CONNECTED = 2250
+    pub WN_OPEN_FILES = 2401
+    pub WN_DEVICE_IN_USE = 2404
+    pub WN_BAD_NETNAME = 67
+    pub WN_BAD_LOCALNAME = 1200
+    pub WN_ALREADY_CONNECTED = 85
+    pub WN_DEVICE_ERROR = 31
+    pub WN_CONNECTION_CLOSED = 1201
+    pub WN_NO_NET_OR_BAD_PATH = 1203
+    pub WN_BAD_PROVIDER = 1204
+    pub WN_CANNOT_OPEN_PROFILE = 1205
+    pub WN_BAD_PROFILE = 1206
+    pub WN_BAD_DEV_TYPE = 66
+    pub WN_DEVICE_ALREADY_REMEMBERED = 1202
+    pub WN_CONNECTED_OTHER_PASSWORD = 2108
+    pub WN_CONNECTED_OTHER_PASSWORD_DEFAULT = 2109
+    pub WN_NO_MORE_ENTRIES = 259
+    pub WN_NOT_CONTAINER = 1207
+    pub WN_NOT_AUTHENTICATED = 1244
+    pub WN_NOT_LOGGED_ON = 1245
+    pub WN_NOT_VALIDATED = 1311
+    pub WNCON_FORNETCARD = 1
+    pub WNCON_NOTROUTED = 2
+    pub WNCON_SLOWLINK = 4
+    pub WNCON_DYNAMIC = 8
+}
+// left out, CONNECTDLGSTRUCTA: it holds an address, and a program has none to give: WNetConnectionDialog1A
+// left out, a handle answered through a pointer: WNetOpenEnumA
+// left out, a pointer whose direction the header does not say: WNetGetResourceInformationA
+// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): MultinetGetConnectionPerformanceW, WNetAddConnection2W, WNetAddConnection3W, WNetAddConnection4W, WNetAddConnectionW, WNetCancelConnection2W, WNetCancelConnectionW, WNetConnectionDialog1W, WNetDisconnectDialog1W, WNetEnumResourceW, WNetGetConnectionW, WNetGetLastErrorW, WNetGetNetworkInformationW, WNetGetProviderNameW, WNetGetResourceInformationW, WNetGetResourceParentW, WNetGetUniversalNameW, WNetGetUserW, WNetOpenEnumW, WNetUseConnection4W, WNetUseConnectionW

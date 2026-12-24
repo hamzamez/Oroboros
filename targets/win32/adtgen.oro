@@ -1,0 +1,8 @@
+// adtgen.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/adtgen.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/adtgen {
+    use windows/basetsd
+    use windows/minwindef
+    pub set AUDIT_PARAMS = record { Length ∈ minwindef.ULONG, Flags ∈ minwindef.DWORD, Count ∈ minwindef.USHORT, Parameters ∈ basetsd.ULONG_PTR }
+    repr AUDIT_PARAMS c(Length, Flags, Count, Parameters)
+}

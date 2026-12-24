@@ -1,0 +1,53 @@
+fn	TraceRegisterExA	dll=rtutils x86=8	DWORD __stdcall TraceRegisterExA(LPCSTR lpszCallerName, DWORD dwFlags)
+fn	TraceDeregisterA	dll=rtutils x86=4	DWORD __stdcall TraceDeregisterA(DWORD dwTraceID)
+fn	TraceDeregisterExA	dll=rtutils x86=8	DWORD __stdcall TraceDeregisterExA(DWORD dwTraceID, DWORD dwFlags)
+fn	TraceGetConsoleA	dll=rtutils x86=8	DWORD __stdcall TraceGetConsoleA(DWORD dwTraceID, LPHANDLE lphConsole)
+fn	TracePrintfA	dll=rtutils x86=c	DWORD __cdecl TracePrintfA(DWORD dwTraceID, LPCSTR lpszFormat, ...)
+fn	TracePrintfExA	dll=rtutils x86=c	DWORD __cdecl TracePrintfExA(DWORD dwTraceID, DWORD dwFlags, LPCSTR lpszFormat, ...)
+fn	TraceVprintfExA	dll=rtutils x86=16	DWORD __stdcall TraceVprintfExA(DWORD dwTraceID, DWORD dwFlags, LPCSTR lpszFormat, va_list arglist)
+fn	TracePutsExA	dll=rtutils x86=12	DWORD __stdcall TracePutsExA(DWORD dwTraceID, DWORD dwFlags, LPCSTR lpszString)
+fn	TraceDumpExA	dll=rtutils x86=28	DWORD __stdcall TraceDumpExA(DWORD dwTraceID, DWORD dwFlags, LPBYTE lpbBytes, DWORD dwByteCount, DWORD dwGroupSize, BOOL bAddressPrefix, LPCSTR lpszPrefix)
+fn	TraceRegisterExW	dll=rtutils x86=8	DWORD __stdcall TraceRegisterExW(LPCWSTR lpszCallerName, DWORD dwFlags)
+fn	TraceDeregisterW	dll=rtutils x86=4	DWORD __stdcall TraceDeregisterW(DWORD dwTraceID)
+fn	TraceDeregisterExW	dll=rtutils x86=8	DWORD __stdcall TraceDeregisterExW(DWORD dwTraceID, DWORD dwFlags)
+fn	TraceGetConsoleW	dll=rtutils x86=8	DWORD __stdcall TraceGetConsoleW(DWORD dwTraceID, LPHANDLE lphConsole)
+fn	TracePrintfW	dll=rtutils x86=c	DWORD __cdecl TracePrintfW(DWORD dwTraceID, LPCWSTR lpszFormat, ...)
+fn	TracePrintfExW	dll=rtutils x86=c	DWORD __cdecl TracePrintfExW(DWORD dwTraceID, DWORD dwFlags, LPCWSTR lpszFormat, ...)
+fn	TraceVprintfExW	dll=rtutils x86=16	DWORD __stdcall TraceVprintfExW(DWORD dwTraceID, DWORD dwFlags, LPCWSTR lpszFormat, va_list arglist)
+fn	TracePutsExW	dll=rtutils x86=12	DWORD __stdcall TracePutsExW(DWORD dwTraceID, DWORD dwFlags, LPCWSTR lpszString)
+fn	TraceDumpExW	dll=rtutils x86=28	DWORD __stdcall TraceDumpExW(DWORD dwTraceID, DWORD dwFlags, LPBYTE lpbBytes, DWORD dwByteCount, DWORD dwGroupSize, BOOL bAddressPrefix, LPCWSTR lpszPrefix)
+fn	LogErrorA	dll=rtutils x86=16	void __stdcall LogErrorA(DWORD dwMessageId, DWORD cNumberOfSubStrings, _In_reads_(cNumberOfSubStrings) LPSTR *plpwsSubStrings, DWORD dwErrorCode)
+fn	LogEventA	dll=rtutils x86=16	void __stdcall LogEventA(DWORD wEventType, DWORD dwMessageId, DWORD cNumberOfSubStrings, _In_reads_(cNumberOfSubStrings) LPSTR *plpwsSubStrings)
+fn	LogErrorW	dll=rtutils x86=16	void LogErrorW(DWORD dwMessageId, DWORD cNumberOfSubStrings, _In_reads_(cNumberOfSubStrings) LPWSTR *plpwsSubStrings, DWORD dwErrorCode)
+fn	LogEventW	dll=rtutils x86=16	void LogEventW(DWORD wEventType, DWORD dwMessageId, DWORD cNumberOfSubStrings, _In_reads_(cNumberOfSubStrings) LPWSTR *plpwsSubStrings)
+fn	RouterLogRegisterA	dll=rtutils x86=4	HANDLE RouterLogRegisterA(LPCSTR lpszSource)
+fn	RouterLogDeregisterA	dll=rtutils x86=4	void RouterLogDeregisterA(HANDLE hLogHandle)
+fn	RouterLogEventA	dll=rtutils x86=24	void RouterLogEventA(HANDLE hLogHandle, DWORD dwEventType, DWORD dwMessageId, DWORD dwSubStringCount, _In_reads_opt_(dwSubStringCount) LPSTR *plpszSubStringArray, DWORD dwErrorCode)
+fn	RouterLogEventDataA	dll=rtutils x86=28	void RouterLogEventDataA(HANDLE hLogHandle, DWORD dwEventType, DWORD dwMessageId, DWORD dwSubStringCount, _In_reads_opt_(dwSubStringCount) LPSTR *plpszSubStringArray, DWORD dwDataBytes, LPBYTE lpDataBytes)
+fn	RouterLogEventStringA	dll=rtutils x86=28	void RouterLogEventStringA(HANDLE hLogHandle, DWORD dwEventType, DWORD dwMessageId, DWORD dwSubStringCount, _In_reads_(dwSubStringCount) LPSTR *plpszSubStringArray, DWORD dwErrorCode, DWORD dwErrorIndex)
+fn	RouterLogEventExA	dll=rtutils x86=c	void __cdecl RouterLogEventExA(HANDLE hLogHandle, DWORD dwEventType, DWORD dwErrorCode, DWORD dwMessageId, LPCSTR ptszFormat, ...)
+fn	RouterLogEventValistExA	dll=rtutils x86=24	void RouterLogEventValistExA(HANDLE hLogHandle, DWORD dwEventType, DWORD dwErrorCode, DWORD dwMessageId, LPCSTR ptszFormat, va_list arglist)
+fn	RouterGetErrorStringA	dll=rtutils x86=8	DWORD RouterGetErrorStringA(DWORD dwErrorCode, _Out_ LPSTR *lplpszErrorString)
+fn	RouterLogRegisterW	dll=rtutils x86=4	HANDLE RouterLogRegisterW(LPCWSTR lpszSource)
+fn	RouterLogDeregisterW	dll=rtutils x86=4	void RouterLogDeregisterW(HANDLE hLogHandle)
+fn	RouterLogEventW	dll=rtutils x86=24	void RouterLogEventW(HANDLE hLogHandle, DWORD dwEventType, DWORD dwMessageId, DWORD dwSubStringCount, _In_reads_opt_(dwSubStringCount) LPWSTR *plpszSubStringArray, DWORD dwErrorCode)
+fn	RouterLogEventDataW	dll=rtutils x86=28	void RouterLogEventDataW(HANDLE hLogHandle, DWORD dwEventType, DWORD dwMessageId, DWORD dwSubStringCount, _In_reads_opt_(dwSubStringCount) LPWSTR *plpszSubStringArray, DWORD dwDataBytes, LPBYTE lpDataBytes)
+fn	RouterLogEventStringW	dll=rtutils x86=28	void RouterLogEventStringW(HANDLE hLogHandle, DWORD dwEventType, DWORD dwMessageId, DWORD dwSubStringCount, _In_reads_(dwSubStringCount) LPWSTR *plpszSubStringArray, DWORD dwErrorCode, DWORD dwErrorIndex)
+fn	RouterLogEventExW	dll=rtutils x86=c	void __cdecl RouterLogEventExW(HANDLE hLogHandle, DWORD dwEventType, DWORD dwErrorCode, DWORD dwMessageId, LPCWSTR ptszFormat, ...)
+fn	RouterLogEventValistExW	dll=rtutils x86=24	void RouterLogEventValistExW(HANDLE hLogHandle, DWORD dwEventType, DWORD dwErrorCode, DWORD dwMessageId, LPCWSTR ptszFormat, va_list arglist)
+fn	RouterGetErrorStringW	dll=rtutils x86=8	DWORD RouterGetErrorStringW(DWORD dwErrorCode, _Out_ LPWSTR *lplpwszErrorString)
+fn	RouterAssert	dll=rtutils x86=16	_Analysis_noreturn_ void RouterAssert(_In_ PSTR pszFailedAssertion, _In_ PSTR pszFileName, _In_ DWORD dwLineNumber, _In_ PSTR pszMessage)
+fn	MprSetupProtocolEnum	dll=rtutils x86=12	DWORD __stdcall MprSetupProtocolEnum(DWORD dwTransportId, LPBYTE *lplpBuffer, LPDWORD lpdwEntriesRead)
+fn	MprSetupProtocolFree	dll=rtutils x86=4	DWORD __stdcall MprSetupProtocolFree(LPVOID lpBuffer)
+const	TRACE_USE_FILE	1
+const	TRACE_USE_CONSOLE	2
+const	TRACE_NO_SYNCH	4
+const	TRACE_NO_STDINFO	1
+const	TRACE_USE_MASK	2
+const	TRACE_USE_MSEC	4
+const	TRACE_USE_DATE	8
+const	INVALID_TRACEID	4294967295
+const	RTUTILS_MAX_PROTOCOL_NAME_LEN	40
+const	RTUTILS_MAX_PROTOCOL_DLL_LEN	48
+const	MAX_PROTOCOL_NAME_LEN	40
+const	MAX_PROTOCOL_DLL_LEN	48

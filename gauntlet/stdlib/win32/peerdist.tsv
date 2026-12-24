@@ -1,0 +1,58 @@
+fn	PeerDistStartup	dll=peerdist x86=12	DWORD __stdcall PeerDistStartup(_In_ DWORD dwVersionRequested, _Out_ PPEERDIST_INSTANCE_HANDLE phPeerDist, _Out_opt_ PDWORD pdwSupportedVersion)
+fn	PeerDistShutdown	dll=peerdist x86=4	DWORD __stdcall PeerDistShutdown(_In_ PEERDIST_INSTANCE_HANDLE hPeerDist)
+fn	PeerDistGetStatus	dll=peerdist x86=8	DWORD __stdcall PeerDistGetStatus(_In_ PEERDIST_INSTANCE_HANDLE hPeerDist, _Out_ PEERDIST_STATUS *pPeerDistStatus)
+fn	PeerDistRegisterForStatusChangeNotification	dll=peerdist x86=20	DWORD __stdcall PeerDistRegisterForStatusChangeNotification(_In_ PEERDIST_INSTANCE_HANDLE hPeerDist, _In_opt_ HANDLE hCompletionPort, _In_opt_ ULONG_PTR ulCompletionKey, _In_ LPOVERLAPPED lpOverlapped, _Out_ PEERDIST_STATUS *pPeerDistStatus)
+fn	PeerDistUnregisterForStatusChangeNotification	dll=peerdist x86=4	DWORD __stdcall PeerDistUnregisterForStatusChangeNotification(_In_ PEERDIST_INSTANCE_HANDLE hPeerDist)
+fn	PeerDistServerPublishStream	dll=peerdist x86=36	DWORD __stdcall PeerDistServerPublishStream(_In_ PEERDIST_INSTANCE_HANDLE hPeerDist, DWORD cbContentIdentifier, _In_reads_bytes_(cbContentIdentifier) PBYTE pContentIdentifier, ULONGLONG cbContentLength, _In_opt_ PCPEERDIST_PUBLICATION_OPTIONS pPublishOptions, _In_opt_ HANDLE hCompletionPort, _In_opt_ ULONG_PTR ulCompletionKey, _Out_ PPEERDIST_STREAM_HANDLE phStream)
+fn	PeerDistServerPublishAddToStream	dll=peerdist x86=20	DWORD __stdcall PeerDistServerPublishAddToStream(_In_ PEERDIST_INSTANCE_HANDLE hPeerDist, _In_ PEERDIST_STREAM_HANDLE hStream, DWORD cbNumberOfBytes, _In_reads_bytes_(cbNumberOfBytes) PBYTE pBuffer, _In_ LPOVERLAPPED lpOverlapped)
+fn	PeerDistServerPublishCompleteStream	dll=peerdist x86=12	DWORD __stdcall PeerDistServerPublishCompleteStream(_In_ PEERDIST_INSTANCE_HANDLE hPeerDist, _In_ PEERDIST_STREAM_HANDLE hStream, _In_ LPOVERLAPPED lpOverlapped)
+fn	PeerDistServerCloseStreamHandle	dll=peerdist x86=8	DWORD __stdcall PeerDistServerCloseStreamHandle(_In_ PEERDIST_INSTANCE_HANDLE hPeerDist, _In_ PEERDIST_STREAM_HANDLE hStream)
+fn	PeerDistServerUnpublish	dll=peerdist x86=12	DWORD __stdcall PeerDistServerUnpublish(_In_ PEERDIST_INSTANCE_HANDLE hPeerDist, DWORD cbContentIdentifier, _In_reads_bytes_(cbContentIdentifier) PBYTE pContentIdentifier)
+fn	PeerDistServerOpenContentInformation	dll=peerdist x86=40	DWORD __stdcall PeerDistServerOpenContentInformation(_In_ PEERDIST_INSTANCE_HANDLE hPeerDist, DWORD cbContentIdentifier, _In_reads_bytes_(cbContentIdentifier) PBYTE pContentIdentifier, ULONGLONG ullContentOffset, ULONGLONG cbContentLength, _In_opt_ HANDLE hCompletionPort, _In_opt_ ULONG_PTR ulCompletionKey, _Out_ PPEERDIST_CONTENTINFO_HANDLE phContentInfo)
+fn	PeerDistServerRetrieveContentInformation	dll=peerdist x86=20	DWORD __stdcall PeerDistServerRetrieveContentInformation(_In_ PEERDIST_INSTANCE_HANDLE hPeerDist, _In_ PEERDIST_CONTENTINFO_HANDLE hContentInfo, DWORD cbMaxNumberOfBytes, _Out_writes_bytes_(cbMaxNumberOfBytes) PBYTE pBuffer, _In_ LPOVERLAPPED lpOverlapped)
+fn	PeerDistServerCloseContentInformation	dll=peerdist x86=8	DWORD __stdcall PeerDistServerCloseContentInformation(_In_ PEERDIST_INSTANCE_HANDLE hPeerDist, _In_ PEERDIST_CONTENTINFO_HANDLE hContentInfo)
+fn	PeerDistServerCancelAsyncOperation	dll=peerdist x86=16	DWORD __stdcall PeerDistServerCancelAsyncOperation(_In_ PEERDIST_INSTANCE_HANDLE hPeerDist, DWORD cbContentIdentifier, _In_reads_bytes_(cbContentIdentifier) PBYTE pContentIdentifier, _In_ LPOVERLAPPED pOverlapped)
+fn	PeerDistClientOpenContent	dll=peerdist x86=20	DWORD __stdcall PeerDistClientOpenContent(_In_ PEERDIST_INSTANCE_HANDLE hPeerDist, _In_ PCPEERDIST_CONTENT_TAG pContentTag, _In_opt_ HANDLE hCompletionPort, _In_opt_ ULONG_PTR ulCompletionKey, _Out_ PPEERDIST_CONTENT_HANDLE phContentHandle)
+fn	PeerDistClientCloseContent	dll=peerdist x86=8	DWORD __stdcall PeerDistClientCloseContent(_In_ PEERDIST_INSTANCE_HANDLE hPeerDist, _In_ PEERDIST_CONTENT_HANDLE hContentHandle)
+fn	PeerDistClientAddContentInformation	dll=peerdist x86=20	DWORD __stdcall PeerDistClientAddContentInformation(_In_ PEERDIST_INSTANCE_HANDLE hPeerDist, _In_ PEERDIST_CONTENT_HANDLE hContentHandle, DWORD cbNumberOfBytes, _In_reads_bytes_(cbNumberOfBytes) PBYTE pBuffer, _In_ LPOVERLAPPED lpOverlapped)
+fn	PeerDistClientCompleteContentInformation	dll=peerdist x86=12	DWORD __stdcall PeerDistClientCompleteContentInformation(_In_ PEERDIST_INSTANCE_HANDLE hPeerDist, _In_ PEERDIST_CONTENT_HANDLE hContentHandle, _In_ LPOVERLAPPED lpOverlapped)
+fn	PeerDistClientAddData	dll=peerdist x86=20	DWORD __stdcall PeerDistClientAddData(_In_ PEERDIST_INSTANCE_HANDLE hPeerDist, _In_ PEERDIST_CONTENT_HANDLE hContentHandle, DWORD cbNumberOfBytes, _In_reads_bytes_(cbNumberOfBytes) PBYTE pBuffer, _In_ LPOVERLAPPED lpOverlapped)
+fn	PeerDistClientBlockRead	dll=peerdist x86=24	DWORD __stdcall PeerDistClientBlockRead(_In_ PEERDIST_INSTANCE_HANDLE hPeerDist, _In_ PEERDIST_CONTENT_HANDLE hContentHandle, DWORD cbMaxNumberOfBytes, _Out_writes_bytes_opt_(cbMaxNumberOfBytes) PBYTE pBuffer, DWORD dwTimeoutInMilliseconds, _In_ LPOVERLAPPED lpOverlapped)
+fn	PeerDistClientStreamRead	dll=peerdist x86=24	DWORD __stdcall PeerDistClientStreamRead(_In_ PEERDIST_INSTANCE_HANDLE hPeerDist, _In_ PEERDIST_CONTENT_HANDLE hContentHandle, DWORD cbMaxNumberOfBytes, _Out_writes_bytes_opt_(cbMaxNumberOfBytes) PBYTE pBuffer, DWORD dwTimeoutInMilliseconds, _In_ LPOVERLAPPED lpOverlapped)
+fn	PeerDistClientFlushContent	dll=peerdist x86=20	DWORD __stdcall PeerDistClientFlushContent(_In_ PEERDIST_INSTANCE_HANDLE hPeerDist, _In_ PCPEERDIST_CONTENT_TAG pContentTag, _In_opt_ HANDLE hCompletionPort, _In_opt_ ULONG_PTR ulCompletionKey, _In_ LPOVERLAPPED lpOverlapped)
+fn	PeerDistClientCancelAsyncOperation	dll=peerdist x86=12	DWORD __stdcall PeerDistClientCancelAsyncOperation(_In_ PEERDIST_INSTANCE_HANDLE hPeerDist, _In_ PEERDIST_CONTENT_HANDLE hContentHandle, _In_opt_ LPOVERLAPPED pOverlapped)
+fn	PeerDistGetStatusEx	dll=peerdist x86=8	DWORD __stdcall PeerDistGetStatusEx(_In_ PEERDIST_INSTANCE_HANDLE hPeerDist, _Inout_ PEERDIST_STATUS_INFO *pPeerDistStatus)
+fn	PeerDistRegisterForStatusChangeNotificationEx	dll=peerdist x86=20	DWORD __stdcall PeerDistRegisterForStatusChangeNotificationEx(_In_ PEERDIST_INSTANCE_HANDLE hPeerDist, _In_opt_ HANDLE hCompletionPort, _In_opt_ ULONG_PTR ulCompletionKey, _In_ LPOVERLAPPED lpOverlapped, _Inout_ PEERDIST_STATUS_INFO *pPeerDistStatus)
+fn	PeerDistGetOverlappedResult	dll=peerdist x86=12	BOOL __stdcall PeerDistGetOverlappedResult(_In_ LPOVERLAPPED lpOverlapped, _Out_ LPDWORD lpNumberOfBytesTransferred, _In_ BOOL bWait)
+fn	PeerDistServerOpenContentInformationEx	dll=peerdist x86=44	DWORD __stdcall PeerDistServerOpenContentInformationEx(_In_ PEERDIST_INSTANCE_HANDLE hPeerDist, DWORD cbContentIdentifier, _In_reads_bytes_(cbContentIdentifier) PBYTE pContentIdentifier, ULONGLONG ullContentOffset, ULONGLONG cbContentLength, _In_ PEERDIST_RETRIEVAL_OPTIONS *pRetrievalOptions, _In_opt_ HANDLE hCompletionPort, _In_opt_ ULONG_PTR ulCompletionKey, _Out_ PPEERDIST_CONTENTINFO_HANDLE phContentInfo)
+fn	PeerDistClientGetInformationByHandle	dll=peerdist x86=20	DWORD __stdcall PeerDistClientGetInformationByHandle(_In_ PEERDIST_INSTANCE_HANDLE hPeerDist, _In_ PEERDIST_CONTENT_HANDLE hContentHandle, _In_ PEERDIST_CLIENT_INFO_BY_HANDLE_CLASS PeerDistClientInfoClass, DWORD dwBufferSize, _Out_writes_bytes_(dwBufferSize) LPVOID lpInformation)
+type	PEERDIST_STATUS		typedef enum { PEERDIST_STATUS_DISABLED, PEERDIST_STATUS_UNAVAILABLE, PEERDIST_STATUS_AVAILABLE, } PEERDIST_STATUS
+type	PEERDIST_PUBLICATION_OPTIONS,PPEERDIST_PUBLICATION_OPTIONS		typedef struct peerdist_publication_options_tag { DWORD dwVersion; DWORD dwFlags; } PEERDIST_PUBLICATION_OPTIONS, *PPEERDIST_PUBLICATION_OPTIONS
+type	PCPEERDIST_PUBLICATION_OPTIONS		typedef const PEERDIST_PUBLICATION_OPTIONS *PCPEERDIST_PUBLICATION_OPTIONS
+type	PEERDIST_CONTENT_TAG,PPEERDIST_CONTENT_TAG		typedef struct peerdist_content_tag_tag { BYTE Data[16]; } PEERDIST_CONTENT_TAG, *PPEERDIST_CONTENT_TAG
+type	PCPEERDIST_CONTENT_TAG		typedef const PEERDIST_CONTENT_TAG *PCPEERDIST_CONTENT_TAG
+type	PEERDIST_INSTANCE_HANDLE		typedef HANDLE PEERDIST_INSTANCE_HANDLE
+type	PPEERDIST_INSTANCE_HANDLE		typedef PEERDIST_INSTANCE_HANDLE *PPEERDIST_INSTANCE_HANDLE
+type	PEERDIST_CONTENT_HANDLE		typedef HANDLE PEERDIST_CONTENT_HANDLE
+type	PPEERDIST_CONTENT_HANDLE		typedef PEERDIST_CONTENT_HANDLE *PPEERDIST_CONTENT_HANDLE
+type	PEERDIST_CONTENTINFO_HANDLE		typedef HANDLE PEERDIST_CONTENTINFO_HANDLE
+type	PPEERDIST_CONTENTINFO_HANDLE		typedef PEERDIST_CONTENTINFO_HANDLE *PPEERDIST_CONTENTINFO_HANDLE
+type	PEERDIST_STREAM_HANDLE		typedef HANDLE PEERDIST_STREAM_HANDLE
+type	PPEERDIST_STREAM_HANDLE		typedef PEERDIST_STREAM_HANDLE *PPEERDIST_STREAM_HANDLE
+type	PEERDIST_RETRIEVAL_OPTIONS,PPEERDIST_RETRIEVAL_OPTIONS		typedef struct peerdist_retrieval_options_tag { DWORD cbSize; DWORD dwContentInfoMinVersion; DWORD dwContentInfoMaxVersion; DWORD dwReserved; } PEERDIST_RETRIEVAL_OPTIONS, *PPEERDIST_RETRIEVAL_OPTIONS
+type	PEERDIST_STATUS_INFO,PPEERDIST_STATUS_INFO		typedef struct peerdist_status_info_tag { DWORD cbSize; PEERDIST_STATUS status; DWORD dwMinVer; DWORD dwMaxVer; } PEERDIST_STATUS_INFO, *PPEERDIST_STATUS_INFO
+type	PEERDIST_CLIENT_INFO_BY_HANDLE_CLASS,PPEERDIST_CLIENT_INFO_BY_HANDLE_CLASS		typedef enum _PEERDIST_CLIENT_INFO_BY_HANDLE_CLASS { PeerDistClientBasicInfo = 0, MaximumPeerDistClientInfoByHandlesClass } PEERDIST_CLIENT_INFO_BY_HANDLE_CLASS, *PPEERDIST_CLIENT_INFO_BY_HANDLE_CLASS
+const	PEERDIST_PUBLICATION_OPTIONS_VERSION_1	1
+const	PEERDIST_PUBLICATION_OPTIONS_VERSION	2
+const	PEERDIST_PUBLICATION_OPTIONS_VERSION_2	2
+const	PEERDIST_VERSION	2
+const	PEERDIST_READ_TIMEOUT_LOCAL_CACHE_ONLY	0
+const	PEERDIST_READ_TIMEOUT_DEFAULT	4294967294
+const	PEERDIST_RETRIEVAL_OPTIONS_CONTENTINFO_VERSION	2
+const	PEERDIST_RETRIEVAL_OPTIONS_CONTENTINFO_VERSION_1	1
+const	PEERDIST_RETRIEVAL_OPTIONS_CONTENTINFO_VERSION_2	2
+const	PEERDIST_STATUS_DISABLED	0
+const	PEERDIST_STATUS_UNAVAILABLE	1
+const	PEERDIST_STATUS_AVAILABLE	2
+const	PeerDistClientBasicInfo	0
+const	MaximumPeerDistClientInfoByHandlesClass	1

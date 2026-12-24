@@ -1,0 +1,11 @@
+// wincodec.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/wincodec.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/wincodec {
+    use windows/guiddef
+    use windows/minwindef
+    use windows/winnt
+    pub set WICSectionAccessLevel = -2^31..2^31-1
+}
+// left out, UTF-16 text: WICMapGuidToShortName, WICMapSchemaToName, WICMapShortNameToGuid
+// left out, a COM interface: WICConvertBitmapSource
+// left out, a pointer whose direction the header does not say: WICCreateBitmapFromSection, WICCreateBitmapFromSectionEx

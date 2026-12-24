@@ -1,0 +1,2 @@
+fn	D3DDisassemble11Trace	dll=d3dcompiler_47 x86=28	HRESULT __stdcall D3DDisassemble11Trace(_In_reads_bytes_(SrcDataSize) LPCVOID pSrcData, _In_ SIZE_T SrcDataSize, _In_ ID3D11ShaderTrace *pTrace, _In_ UINT StartStep, _In_ UINT NumSteps, _In_ UINT Flags, struct ID3D10Blob **ppDisassembly)
+type	ID3D11ShaderTrace		typedef struct ID3D11ShaderTrace ID3D11ShaderTrace

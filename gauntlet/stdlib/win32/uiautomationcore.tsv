@@ -1,0 +1,20 @@
+type	IRawElementProviderSimple		typedef struct IRawElementProviderSimple IRawElementProviderSimple
+type	ITextRangeProvider		typedef struct ITextRangeProvider ITextRangeProvider
+type	enum NavigateDirection		enum NavigateDirection { NavigateDirection_Parent = 0, NavigateDirection_NextSibling = 1, NavigateDirection_PreviousSibling = 2, NavigateDirection_FirstChild = 3, NavigateDirection_LastChild = 4 }
+type	enum StructureChangeType		enum StructureChangeType { StructureChangeType_ChildAdded = 0, StructureChangeType_ChildRemoved = (StructureChangeType_ChildAdded + 1), StructureChangeType_ChildrenInvalidated = (StructureChangeType_ChildRemoved + 1), StructureChangeType_ChildrenBulkAdded = (StructureChangeType_ChildrenInvalidated + 1), StructureChangeType_ChildrenBulkRemoved = (StructureChangeType_ChildrenBulkAdded + 1), StructureChangeType_ChildrenReordered = (StructureChangeType_ChildrenBulkRemoved + 1) }
+type	enum TextEditChangeType		enum TextEditChangeType { TextEditChangeType_None = 0, TextEditChangeType_AutoCorrect = 1, TextEditChangeType_Composition = 2, TextEditChangeType_CompositionFinalized = 3, TextEditChangeType_AutoComplete = 4 }
+type	enum DockPosition		enum DockPosition { DockPosition_Top = 0, DockPosition_Left = 1, DockPosition_Bottom = 2, DockPosition_Right = 3, DockPosition_Fill = 4, DockPosition_None = 5 }
+type	enum ScrollAmount		enum ScrollAmount { ScrollAmount_LargeDecrement = 0, ScrollAmount_SmallDecrement = 1, ScrollAmount_NoAmount = 2, ScrollAmount_LargeIncrement = 3, ScrollAmount_SmallIncrement = 4 }
+type	enum WindowVisualState		enum WindowVisualState { WindowVisualState_Normal = 0, WindowVisualState_Maximized = 1, WindowVisualState_Minimized = 2 }
+type	enum SynchronizedInputType		enum SynchronizedInputType { SynchronizedInputType_KeyUp = 0x1, SynchronizedInputType_KeyDown = 0x2, SynchronizedInputType_LeftMouseUp = 0x4, SynchronizedInputType_LeftMouseDown = 0x8, SynchronizedInputType_RightMouseUp = 0x10, SynchronizedInputType_RightMouseDown = 0x20 }
+type	enum TextUnit		enum TextUnit { TextUnit_Character = 0, TextUnit_Format = 1, TextUnit_Word = 2, TextUnit_Line = 3, TextUnit_Paragraph = 4, TextUnit_Page = 5, TextUnit_Document = 6 }
+type	enum TextPatternRangeEndpoint		enum TextPatternRangeEndpoint { TextPatternRangeEndpoint_Start = 0, TextPatternRangeEndpoint_End = 1 }
+type	enum SupportedTextSelection		enum SupportedTextSelection { SupportedTextSelection_None = 0, SupportedTextSelection_Single = 1, SupportedTextSelection_Multiple = 2 }
+type	enum NotificationProcessing		enum NotificationProcessing { NotificationProcessing_ImportantAll = 0, NotificationProcessing_ImportantMostRecent = 1, NotificationProcessing_All = 2, NotificationProcessing_MostRecent = 3, NotificationProcessing_CurrentThenMostRecent = 4, NotificationProcessing_ImportantCurrentThenMostRecent = 5 }
+type	enum NotificationKind		enum NotificationKind { NotificationKind_ItemAdded = 0, NotificationKind_ItemRemoved = 1, NotificationKind_ActionCompleted = 2, NotificationKind_ActionAborted = 3, NotificationKind_Other = 4 }
+type	PROPERTYID		typedef int PROPERTYID
+type	PATTERNID		typedef int PATTERNID
+type	EVENTID		typedef int EVENTID
+type	TEXTATTRIBUTEID		typedef int TEXTATTRIBUTEID
+type	struct UiaPoint		struct UiaPoint { double x; double y; }
+type	struct UiaChangeInfo		struct UiaChangeInfo { int uiaId; VARIANT payload; VARIANT extraInfo; }

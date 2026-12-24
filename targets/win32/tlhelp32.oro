@@ -1,0 +1,34 @@
+// tlhelp32.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/tlhelp32.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/tlhelp32 {
+    use windows/basetsd
+    use windows/minwindef
+    use windows/winnt
+    pub set MODULEENTRY32 = record { th32ModuleID ∈ minwindef.DWORD, th32ProcessID ∈ minwindef.DWORD, GlblcntUsage ∈ minwindef.DWORD, ProccntUsage ∈ minwindef.DWORD, modBaseAddr ∈ basetsd.ULONG_PTR, modBaseSize ∈ minwindef.DWORD, hModule ∈ Option(minwindef.HMODULE), szModule ∈ Array(0..255), szExePath ∈ Array(0..255) }
+    repr MODULEENTRY32 c(dwSize ∈ minwindef.DWORD = size, th32ModuleID, th32ProcessID, GlblcntUsage, ProccntUsage, modBaseAddr, modBaseSize, hModule, szModule[256], szExePath[260])
+    pub set PROCESSENTRY32 = record { cntUsage ∈ minwindef.DWORD, th32ProcessID ∈ minwindef.DWORD, th32DefaultHeapID ∈ basetsd.ULONG_PTR, th32ModuleID ∈ minwindef.DWORD, cntThreads ∈ minwindef.DWORD, th32ParentProcessID ∈ minwindef.DWORD, pcPriClassBase ∈ winnt.LONG, dwFlags ∈ minwindef.DWORD, szExeFile ∈ Array(0..255) }
+    repr PROCESSENTRY32 c(dwSize ∈ minwindef.DWORD = size, cntUsage, th32ProcessID, th32DefaultHeapID, th32ModuleID, cntThreads, th32ParentProcessID, pcPriClassBase, dwFlags, szExeFile[260])
+    pub set THREADENTRY32 = record { cntUsage ∈ minwindef.DWORD, th32ThreadID ∈ minwindef.DWORD, th32OwnerProcessID ∈ minwindef.DWORD, tpBasePri ∈ winnt.LONG, tpDeltaPri ∈ winnt.LONG, dwFlags ∈ minwindef.DWORD }
+    repr THREADENTRY32 c(dwSize ∈ minwindef.DWORD = size, cntUsage, th32ThreadID, th32OwnerProcessID, tpBasePri, tpDeltaPri, dwFlags)
+    pub fn CreateToolhelp32Snapshot(dwFlags ∈ minwindef.DWORD, th32ProcessID ∈ minwindef.DWORD) (r ∈ Option(winnt.HANDLE)) { host expr call CreateToolhelp32Snapshot stdcall lib "kernel32" niche -1 }
+    pub fn Process32First(hSnapshot ∈ winnt.HANDLE, lppe ∈ PROCESSENTRY32 inout) (r ∈ minwindef.BOOL) { host expr call Process32First(hSnapshot, &lppe) stdcall lib "kernel32" }
+    pub fn Process32Next(hSnapshot ∈ winnt.HANDLE, lppe ∈ PROCESSENTRY32 inout) (r ∈ minwindef.BOOL) { host expr call Process32Next(hSnapshot, &lppe) stdcall lib "kernel32" }
+    pub fn Thread32First(hSnapshot ∈ winnt.HANDLE, lpte ∈ THREADENTRY32 inout) (r ∈ minwindef.BOOL) { host expr call Thread32First(hSnapshot, &lpte) stdcall lib "kernel32" }
+    pub fn Thread32Next(hSnapshot ∈ winnt.HANDLE, lpte ∈ THREADENTRY32 inout) (r ∈ minwindef.BOOL) { host expr call Thread32Next(hSnapshot, &lpte) stdcall lib "kernel32" }
+    pub MAX_MODULE_NAME32 = 255
+    pub TH32CS_SNAPHEAPLIST = 1
+    pub TH32CS_SNAPPROCESS = 2
+    pub TH32CS_SNAPTHREAD = 4
+    pub TH32CS_SNAPMODULE = 8
+    pub TH32CS_SNAPMODULE32 = 16
+    pub TH32CS_SNAPALL = 15
+    pub TH32CS_INHERIT = 2147483648
+    pub HF32_DEFAULT = 1
+    pub HF32_SHARED = 2
+    pub LF32_FIXED = 1
+    pub LF32_FREE = 2
+    pub LF32_MOVEABLE = 4
+}
+// left out, MODULEENTRY32: it holds an address, and a program has none to give: Module32First, Module32Next
+// left out, a pointer to what the header does not say: Toolhelp32ReadProcessMemory
+// left out, a pointer whose direction the header does not say: Heap32First, Heap32ListFirst, Heap32ListNext, Heap32Next, Module32FirstW, Module32NextW, Process32FirstW, Process32NextW

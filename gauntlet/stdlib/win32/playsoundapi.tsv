@@ -1,0 +1,29 @@
+fn	sndPlaySoundA	dll=winmm x86=8	__declspec(dllimport) BOOL __stdcall sndPlaySoundA(_In_opt_ LPCSTR pszSound, _In_ UINT fuSound)
+fn	sndPlaySoundW	dll=winmm x86=8	__declspec(dllimport) BOOL __stdcall sndPlaySoundW(_In_opt_ LPCWSTR pszSound, _In_ UINT fuSound)
+fn	PlaySoundA	dll=winmm x86=12	__declspec(dllimport) BOOL __stdcall PlaySoundA(_In_opt_ LPCSTR pszSound, _In_opt_ HMODULE hmod, _In_ DWORD fdwSound)
+fn	PlaySoundW	dll=winmm x86=12	__declspec(dllimport) BOOL __stdcall PlaySoundW(_In_opt_ LPCWSTR pszSound, _In_opt_ HMODULE hmod, _In_ DWORD fdwSound)
+const	SND_SYNC	0
+const	SND_ASYNC	1
+const	SND_NODEFAULT	2
+const	SND_MEMORY	4
+const	SND_LOOP	8
+const	SND_NOSTOP	16
+const	SND_NOWAIT	8192
+const	SND_ALIAS	65536
+const	SND_ALIAS_ID	1114112
+const	SND_FILENAME	131072
+const	SND_RESOURCE	262148
+const	SND_PURGE	64
+const	SND_APPLICATION	128
+const	SND_SENTRY	524288
+const	SND_RING	1048576
+const	SND_SYSTEM	2097152
+const	SND_ALIAS_START	0
+const	SND_ALIAS_SYSTEMASTERISK	10835
+const	SND_ALIAS_SYSTEMQUESTION	16211
+const	SND_ALIAS_SYSTEMHAND	18515
+const	SND_ALIAS_SYSTEMEXIT	17747
+const	SND_ALIAS_SYSTEMSTART	21331
+const	SND_ALIAS_SYSTEMWELCOME	22355
+const	SND_ALIAS_SYSTEMEXCLAMATION	8531
+const	SND_ALIAS_SYSTEMDEFAULT	17491

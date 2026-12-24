@@ -1,0 +1,26 @@
+// lzexpand.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/lzexpand.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/lzexpand {
+    use windows/minwindef
+    use windows/winbase
+    use windows/winnt
+    pub fn LZStart() (r ∈ minwindef.INT) { host expr call LZStart stdcall lib "lz32" }
+    pub fn LZDone() () { host stmt call LZDone stdcall lib "lz32" }
+    pub fn CopyLZFile(hfSource ∈ minwindef.INT, hfDest ∈ minwindef.INT) (r ∈ winnt.LONG) { host expr call CopyLZFile stdcall lib "lz32" }
+    pub fn LZCopy(hfSource ∈ minwindef.INT, hfDest ∈ minwindef.INT) (r ∈ winnt.LONG) { host expr call LZCopy stdcall lib "lz32" }
+    pub fn LZInit(hfSource ∈ minwindef.INT) (r ∈ minwindef.INT) { host expr call LZInit stdcall lib "lz32" }
+    pub fn GetExpandedNameA(lpszSource ∈ String, lpszBuffer ∈ Array(0..255) inout) (r ∈ minwindef.INT) where nulfree(lpszSource) && len(lpszBuffer) >= 260 { host expr call GetExpandedNameA stdcall lib "lz32" }
+    pub fn LZOpenFileA(lpFileName ∈ String, lpReOpenBuf ∈ winbase.OFSTRUCT inout, wStyle ∈ minwindef.WORD) (r ∈ minwindef.INT) where nulfree(lpFileName) { host expr call LZOpenFileA(lpFileName, &lpReOpenBuf, wStyle) stdcall lib "lz32" }
+    pub fn LZSeek(hFile ∈ minwindef.INT, lOffset ∈ winnt.LONG, iOrigin ∈ minwindef.INT) (r ∈ winnt.LONG) { host expr call LZSeek stdcall lib "lz32" }
+    pub fn LZRead(hFile ∈ minwindef.INT, lpBuffer ∈ Array(0..255) inout) (r ∈ minwindef.INT) where len(lpBuffer) <= 2^31-1 { host expr call LZRead(hFile, lpBuffer, len(lpBuffer)) stdcall lib "lz32" }
+    pub fn LZClose(hFile ∈ minwindef.INT) () { host stmt call LZClose stdcall lib "lz32" }
+    pub LZERROR_BADINHANDLE = -1
+    pub LZERROR_BADOUTHANDLE = -2
+    pub LZERROR_READ = -3
+    pub LZERROR_WRITE = -4
+    pub LZERROR_GLOBALLOC = -5
+    pub LZERROR_GLOBLOCK = -6
+    pub LZERROR_BADVALUE = -7
+    pub LZERROR_UNKNOWNALG = -8
+}
+// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): GetExpandedNameW, LZOpenFileW

@@ -1,0 +1,18 @@
+fn	HeapCreate	dll=kernel32 x86=12	__declspec(dllimport) _Ret_maybenull_ HANDLE __stdcall HeapCreate(_In_ DWORD flOptions, _In_ SIZE_T dwInitialSize, _In_ SIZE_T dwMaximumSize)
+fn	HeapDestroy	dll=kernel32 x86=4	__declspec(dllimport) BOOL __stdcall HeapDestroy(_In_ HANDLE hHeap)
+fn	HeapAlloc	dll=kernel32 x86=12	__declspec(dllimport) _Ret_maybenull_ _Post_writable_byte_size_(dwBytes) __declspec(allocator) LPVOID __stdcall HeapAlloc(_In_ HANDLE hHeap, _In_ DWORD dwFlags, _In_ SIZE_T dwBytes)
+fn	HeapReAlloc	dll=kernel32 x86=16	__declspec(dllimport) _Success_(return != 0) _Ret_maybenull_ _Post_writable_byte_size_(dwBytes) __declspec(allocator) LPVOID __stdcall HeapReAlloc(_Inout_ HANDLE hHeap, _In_ DWORD dwFlags, _SA_annotes3(SAL_name, "_Frees_ptr_opt_", "", "2") _GrouP_(_Pre_maybenull_ _Post_ptr_invalid_ _SA_annotes3(SAL_name, "__drv_freesMem", "", "2") _GrouP_(_Post_ _SA_annotes1(SAL_NeedsRelease, __no) _SAL_nop_impl_) _SAL_nop_impl_) LPVOID lpMem, _In_ SIZE_T dwBytes)
+fn	HeapFree	dll=kernel32 x86=12	__declspec(dllimport) _Success_(return != 0) BOOL __stdcall HeapFree(_Inout_ HANDLE hHeap, _In_ DWORD dwFlags, _SA_annotes3(SAL_name, "__drv_freesMem", "", "2") _GrouP_(_Post_ _SA_annotes1(SAL_NeedsRelease, __no) _SAL_nop_impl_) _SA_annotes3(SAL_name, "_Frees_ptr_opt_", "", "2") _GrouP_(_Pre_maybenull_ _Post_ptr_invalid_ _SA_annotes3(SAL_name, "__drv_freesMem", "", "2") _GrouP_(_Post_ _SA_annotes1(SAL_NeedsRelease, __no) _SAL_nop_impl_) _SAL_nop_impl_) LPVOID lpMem)
+fn	HeapSize	dll=kernel32 x86=12	__declspec(dllimport) SIZE_T __stdcall HeapSize(_In_ HANDLE hHeap, _In_ DWORD dwFlags, _In_ LPCVOID lpMem)
+fn	GetProcessHeap	dll=kernel32 x86=0	__declspec(dllimport) HANDLE __stdcall GetProcessHeap(void)
+fn	HeapCompact	dll=kernel32 x86=8	__declspec(dllimport) SIZE_T __stdcall HeapCompact(_In_ HANDLE hHeap, _In_ DWORD dwFlags)
+fn	HeapSetInformation	dll=kernel32 x86=16	__declspec(dllimport) BOOL __stdcall HeapSetInformation(_In_opt_ HANDLE HeapHandle, _In_ HEAP_INFORMATION_CLASS HeapInformationClass, _In_reads_bytes_opt_(HeapInformationLength) PVOID HeapInformation, _In_ SIZE_T HeapInformationLength)
+fn	HeapValidate	dll=kernel32 x86=12	__declspec(dllimport) BOOL __stdcall HeapValidate(_In_ HANDLE hHeap, _In_ DWORD dwFlags, _In_opt_ LPCVOID lpMem)
+fn	HeapSummary	dll=kernel32 x86=12	BOOL __stdcall HeapSummary(_In_ HANDLE hHeap, _In_ DWORD dwFlags, _Out_ LPHEAP_SUMMARY lpSummary)
+fn	GetProcessHeaps	dll=kernel32 x86=8	__declspec(dllimport) DWORD __stdcall GetProcessHeaps(_In_ DWORD NumberOfHeaps, _Out_writes_to_(NumberOfHeaps, return) PHANDLE ProcessHeaps)
+fn	HeapLock	dll=kernel32 x86=4	__declspec(dllimport) BOOL __stdcall HeapLock(_In_ HANDLE hHeap)
+fn	HeapUnlock	dll=kernel32 x86=4	__declspec(dllimport) BOOL __stdcall HeapUnlock(_In_ HANDLE hHeap)
+fn	HeapWalk	dll=kernel32 x86=8	__declspec(dllimport) BOOL __stdcall HeapWalk(_In_ HANDLE hHeap, _Inout_ LPPROCESS_HEAP_ENTRY lpEntry)
+fn	HeapQueryInformation	dll=kernel32 x86=20	__declspec(dllimport) BOOL __stdcall HeapQueryInformation(_In_opt_ HANDLE HeapHandle, _In_ HEAP_INFORMATION_CLASS HeapInformationClass, _Out_writes_bytes_to_opt_(HeapInformationLength, *ReturnLength) PVOID HeapInformation, _In_ SIZE_T HeapInformationLength, _Out_opt_ PSIZE_T ReturnLength)
+type	HEAP_SUMMARY,PHEAP_SUMMARY		typedef struct _HEAP_SUMMARY { DWORD cb; SIZE_T cbAllocated; SIZE_T cbCommitted; SIZE_T cbReserved; SIZE_T cbMaxReserve; } HEAP_SUMMARY, *PHEAP_SUMMARY
+type	LPHEAP_SUMMARY		typedef PHEAP_SUMMARY LPHEAP_SUMMARY

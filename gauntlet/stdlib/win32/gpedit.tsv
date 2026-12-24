@@ -1,0 +1,9 @@
+fn	CreateGPOLink	dll=gpedit x86=12	__declspec(dllimport) HRESULT __stdcall CreateGPOLink(_In_ LPOLESTR lpGPO, _In_ LPOLESTR lpContainer, BOOL fHighPriority)
+fn	DeleteGPOLink	dll=gpedit x86=8	__declspec(dllimport) HRESULT __stdcall DeleteGPOLink(_In_ LPOLESTR lpGPO, _In_ LPOLESTR lpContainer)
+fn	DeleteAllGPOLinks	dll=gpedit x86=4	__declspec(dllimport) HRESULT __stdcall DeleteAllGPOLinks(_In_ LPOLESTR lpContainer)
+fn	BrowseForGPO	dll=gpedit x86=4	__declspec(dllimport) HRESULT __stdcall BrowseForGPO(LPGPOBROWSEINFO lpBrowseInfo)
+fn	ImportRSoPData	dll=gpedit x86=8	__declspec(dllimport) HRESULT __stdcall ImportRSoPData(_In_ LPOLESTR lpNameSpace, _In_ LPOLESTR lpFileName)
+fn	ExportRSoPData	dll=gpedit x86=8	__declspec(dllimport) HRESULT __stdcall ExportRSoPData(_In_ LPOLESTR lpNameSpace, _In_ LPOLESTR lpFileName)
+type	GROUP_POLICY_OBJECT_TYPE,PGROUP_POLICY_OBJECT_TYPE		typedef enum _GROUP_POLICY_OBJECT_TYPE { GPOTypeLocal = 0, GPOTypeRemote, GPOTypeDS, GPOTypeLocalUser, GPOTypeLocalGroup } GROUP_POLICY_OBJECT_TYPE, *PGROUP_POLICY_OBJECT_TYPE
+type	GROUP_POLICY_HINT_TYPE,PGROUP_POLICY_HINT_TYPE		typedef enum _GROUP_POLICY_HINT_TYPE { GPHintUnknown = 0, GPHintMachine, GPHintSite, GPHintDomain, GPHintOrganizationalUnit, } GROUP_POLICY_HINT_TYPE, *PGROUP_POLICY_HINT_TYPE
+type	GPOBROWSEINFO,LPGPOBROWSEINFO		typedef struct tag_GPOBROWSEINFO { DWORD dwSize; DWORD dwFlags; HWND hwndOwner; LPOLESTR lpTitle; LPOLESTR lpInitialOU; _Field_size_(dwDSPathSize) LPOLESTR lpDSPath; DWORD dwDSPathSize; _Field_size_bytes_(dwNameSize) LPOLESTR lpName; DWORD dwNameSize; GROUP_POLICY_OBJECT_TYPE gpoType; GROUP_POLICY_HINT_TYPE gpoHint; } GPOBROWSEINFO, *LPGPOBROWSEINFO

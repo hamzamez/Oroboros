@@ -1,0 +1,5 @@
+// usb.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/usb.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/usb {
+    pub set USBD_PIPE_TYPE = -2^31..2^31-1
+}

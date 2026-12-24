@@ -1,0 +1,2 @@
+fn	IsApiSetImplemented	dll=api-ms-win-core-apiquery-l2-1-0 x86=4	BOOL __stdcall IsApiSetImplemented(_In_ PCSTR Contract)
+fn	GetApiSetModuleBaseName	dll=api-ms-win-core-apiquery-l2-1-1 x86=16	HRESULT __stdcall GetApiSetModuleBaseName(_In_ PCSTR contractName, _In_ UINT32 bufferLength, _Out_writes_to_(bufferLength, *actualNameLength) PWSTR moduleBaseName, _Out_opt_ UINT32 *actualNameLength)

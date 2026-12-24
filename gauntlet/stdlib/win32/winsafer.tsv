@@ -1,0 +1,78 @@
+fn	SaferGetPolicyInformation	dll=advapi32 x86=24	__declspec(dllimport) BOOL __stdcall SaferGetPolicyInformation(_In_ DWORD dwScopeId, _In_ SAFER_POLICY_INFO_CLASS SaferPolicyInfoClass, _In_ DWORD InfoBufferSize, _Out_writes_bytes_(InfoBufferSize) PVOID InfoBuffer, _Out_ PDWORD InfoBufferRetSize, _Reserved_ LPVOID lpReserved)
+fn	SaferSetPolicyInformation	dll=advapi32 x86=20	__declspec(dllimport) BOOL __stdcall SaferSetPolicyInformation(_In_ DWORD dwScopeId, _In_ SAFER_POLICY_INFO_CLASS SaferPolicyInfoClass, _In_ DWORD InfoBufferSize, _In_reads_bytes_(InfoBufferSize) PVOID InfoBuffer, _Reserved_ LPVOID lpReserved)
+fn	SaferCreateLevel	dll=advapi32 x86=20	__declspec(dllimport) BOOL __stdcall SaferCreateLevel(_In_ DWORD dwScopeId, _In_ DWORD dwLevelId, _In_ DWORD OpenFlags, SAFER_LEVEL_HANDLE *pLevelHandle, _Reserved_ LPVOID lpReserved)
+fn	SaferCloseLevel	dll=advapi32 x86=4	__declspec(dllimport) BOOL __stdcall SaferCloseLevel(_In_ SAFER_LEVEL_HANDLE hLevelHandle)
+fn	SaferIdentifyLevel	dll=advapi32 x86=16	__declspec(dllimport) BOOL __stdcall SaferIdentifyLevel(_In_ DWORD dwNumProperties, _In_reads_opt_(dwNumProperties) PSAFER_CODE_PROPERTIES pCodeProperties, SAFER_LEVEL_HANDLE *pLevelHandle, _In_opt_ LPVOID lpReserved)
+fn	SaferComputeTokenFromLevel	dll=advapi32 x86=20	__declspec(dllimport) BOOL __stdcall SaferComputeTokenFromLevel(_In_ SAFER_LEVEL_HANDLE LevelHandle, _In_opt_ HANDLE InAccessToken, _Out_ PHANDLE OutAccessToken, _In_ DWORD dwFlags, _Inout_opt_ LPVOID lpReserved)
+fn	SaferGetLevelInformation	dll=advapi32 x86=20	__declspec(dllimport) BOOL __stdcall SaferGetLevelInformation(_In_ SAFER_LEVEL_HANDLE LevelHandle, _In_ SAFER_OBJECT_INFO_CLASS dwInfoType, _Out_writes_bytes_opt_(dwInBufferSize) LPVOID lpQueryBuffer, _In_ DWORD dwInBufferSize, _Out_ LPDWORD lpdwOutBufferSize)
+fn	SaferSetLevelInformation	dll=advapi32 x86=16	__declspec(dllimport) BOOL __stdcall SaferSetLevelInformation(_In_ SAFER_LEVEL_HANDLE LevelHandle, _In_ SAFER_OBJECT_INFO_CLASS dwInfoType, _In_reads_bytes_(dwInBufferSize) LPVOID lpQueryBuffer, _In_ DWORD dwInBufferSize)
+fn	SaferRecordEventLogEntry	dll=advapi32 x86=12	__declspec(dllimport) BOOL __stdcall SaferRecordEventLogEntry(_In_ SAFER_LEVEL_HANDLE hLevel, _In_ LPCWSTR szTargetPath, _Reserved_ LPVOID lpReserved)
+fn	SaferiIsExecutableFileType	dll=advapi32 x86=8	__declspec(dllimport) BOOL __stdcall SaferiIsExecutableFileType(_In_ LPCWSTR szFullPathname, _In_ BOOLEAN bFromShellExecute)
+type	struct SAFER_LEVEL_HANDLE__		struct SAFER_LEVEL_HANDLE__ { int unused; }
+type	SAFER_LEVEL_HANDLE		typedef struct SAFER_LEVEL_HANDLE__ *SAFER_LEVEL_HANDLE
+type	SAFER_CODE_PROPERTIES_V2,PSAFER_CODE_PROPERTIES_V2	pack=8	typedef struct _SAFER_CODE_PROPERTIES_V2 { DWORD cbSize; DWORD dwCheckFlags; LPCWSTR ImagePath; HANDLE hImageFileHandle; DWORD UrlZoneId; BYTE ImageHash[64]; DWORD dwImageHashSize; LARGE_INTEGER ImageSize; ALG_ID HashAlgorithm; LPBYTE pByteBlock; HWND hWndParent; DWORD dwWVTUIChoice; LPCWSTR PackageMoniker; LPCWSTR PackagePublisher; LPCWSTR PackageName; ULONG64 PackageVersion; BOOL PackageIsFramework; } SAFER_CODE_PROPERTIES_V2, *PSAFER_CODE_PROPERTIES_V2
+type	SAFER_CODE_PROPERTIES,PSAFER_CODE_PROPERTIES		typedef SAFER_CODE_PROPERTIES_V2 SAFER_CODE_PROPERTIES, *PSAFER_CODE_PROPERTIES
+type	SAFER_POLICY_INFO_CLASS		typedef enum _SAFER_POLICY_INFO_CLASS { SaferPolicyLevelList = 1, SaferPolicyEnableTransparentEnforcement, SaferPolicyDefaultLevel, SaferPolicyEvaluateUserScope, SaferPolicyScopeFlags, SaferPolicyDefaultLevelFlags, SaferPolicyAuthenticodeEnabled } SAFER_POLICY_INFO_CLASS
+type	SAFER_OBJECT_INFO_CLASS		typedef enum _SAFER_OBJECT_INFO_CLASS { SaferObjectLevelId = 1, SaferObjectScopeId, SaferObjectFriendlyName, SaferObjectDescription, SaferObjectBuiltin, SaferObjectDisallowed, SaferObjectDisableMaxPrivilege, SaferObjectInvertDeletedPrivileges, SaferObjectDeletedPrivileges, SaferObjectDefaultOwner, SaferObjectSidsToDisable, SaferObjectRestrictedSidsInverted, SaferObjectRestrictedSidsAdded, SaferObjectAllIdentificationGuids, SaferObjectSingleIdentification, SaferObjectExtendedError } SAFER_OBJECT_INFO_CLASS
+const	SAFER_SCOPEID_MACHINE	1
+const	SAFER_SCOPEID_USER	2
+const	SAFER_LEVELID_FULLYTRUSTED	262144
+const	SAFER_LEVELID_NORMALUSER	131072
+const	SAFER_LEVELID_CONSTRAINED	65536
+const	SAFER_LEVELID_UNTRUSTED	4096
+const	SAFER_LEVELID_DISALLOWED	0
+const	SAFER_LEVEL_OPEN	1
+const	SAFER_MAX_FRIENDLYNAME_SIZE	256
+const	SAFER_MAX_DESCRIPTION_SIZE	256
+const	SAFER_MAX_HASH_SIZE	64
+const	SAFER_TOKEN_NULL_IF_EQUAL	1
+const	SAFER_TOKEN_COMPARE_ONLY	2
+const	SAFER_TOKEN_MAKE_INERT	4
+const	SAFER_TOKEN_WANT_FLAGS	8
+const	SAFER_CRITERIA_IMAGEPATH	1
+const	SAFER_CRITERIA_NOSIGNEDHASH	2
+const	SAFER_CRITERIA_IMAGEHASH	4
+const	SAFER_CRITERIA_AUTHENTICODE	8
+const	SAFER_CRITERIA_URLZONE	16
+const	SAFER_CRITERIA_APPX_PACKAGE	32
+const	SAFER_CRITERIA_IMAGEPATH_NT	4096
+const	SAFER_POLICY_JOBID_MASK	4278190080
+const	SAFER_POLICY_JOBID_CONSTRAINED	67108864
+const	SAFER_POLICY_JOBID_UNTRUSTED	50331648
+const	SAFER_POLICY_ONLY_EXES	65536
+const	SAFER_POLICY_SANDBOX_INERT	131072
+const	SAFER_POLICY_HASH_DUPLICATE	262144
+const	SAFER_POLICY_ONLY_AUDIT	4096
+const	SAFER_POLICY_BLOCK_CLIENT_UI	8192
+const	SAFER_POLICY_UIFLAGS_MASK	255
+const	SAFER_POLICY_UIFLAGS_INFORMATION_PROMPT	1
+const	SAFER_POLICY_UIFLAGS_OPTION_PROMPT	2
+const	SAFER_POLICY_UIFLAGS_HIDDEN	4
+const	SaferPolicyLevelList	1
+const	SaferPolicyEnableTransparentEnforcement	2
+const	SaferPolicyDefaultLevel	3
+const	SaferPolicyEvaluateUserScope	4
+const	SaferPolicyScopeFlags	5
+const	SaferPolicyDefaultLevelFlags	6
+const	SaferPolicyAuthenticodeEnabled	7
+const	SaferObjectLevelId	1
+const	SaferObjectScopeId	2
+const	SaferObjectFriendlyName	3
+const	SaferObjectDescription	4
+const	SaferObjectBuiltin	5
+const	SaferObjectDisallowed	6
+const	SaferObjectDisableMaxPrivilege	7
+const	SaferObjectInvertDeletedPrivileges	8
+const	SaferObjectDeletedPrivileges	9
+const	SaferObjectDefaultOwner	10
+const	SaferObjectSidsToDisable	11
+const	SaferObjectRestrictedSidsInverted	12
+const	SaferObjectRestrictedSidsAdded	13
+const	SaferObjectAllIdentificationGuids	14
+const	SaferObjectSingleIdentification	15
+const	SaferObjectExtendedError	16
+const	SaferIdentityDefault	0
+const	SaferIdentityTypeImageName	1
+const	SaferIdentityTypeImageHash	2
+const	SaferIdentityTypeUrlZone	3
+const	SaferIdentityTypeCertificate	4

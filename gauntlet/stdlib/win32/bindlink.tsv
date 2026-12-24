@@ -1,0 +1,3 @@
+fn	CreateBindLink	dll=bindfltapi x86=20	extern HRESULT __stdcall CreateBindLink(_In_ PCWSTR virtualPath, _In_ PCWSTR backingPath, CREATE_BIND_LINK_FLAGS createBindLinkFlags, UINT32 exceptionCount, _In_reads_opt_(exceptionCount) PCWSTR *const exceptionPaths)
+fn	RemoveBindLink	dll=bindfltapi x86=4	extern HRESULT __stdcall RemoveBindLink(_In_ PCWSTR virtualPath)
+type	CREATE_BIND_LINK_FLAGS		typedef enum CREATE_BIND_LINK_FLAGS { CREATE_BIND_LINK_FLAG_NONE = 0x00000000, CREATE_BIND_LINK_FLAG_READ_ONLY = 0x00000001, CREATE_BIND_LINK_FLAG_MERGED = 0x00000002, } CREATE_BIND_LINK_FLAGS

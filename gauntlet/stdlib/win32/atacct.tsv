@@ -1,0 +1,2 @@
+fn	GetNetScheduleAccountInformation	dll=mstask x86=12	extern HRESULT __stdcall GetNetScheduleAccountInformation(LPCWSTR pwszServerName, DWORD ccAccount, _Out_writes_(ccAccount) WCHAR wszAccount[])
+fn	SetNetScheduleAccountInformation	dll=mstask x86=12	extern HRESULT __stdcall SetNetScheduleAccountInformation(LPCWSTR pwszServerName, LPCWSTR pwszAccount, LPCWSTR pwszPassword)

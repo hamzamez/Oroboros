@@ -1,0 +1,849 @@
+package winhdr
+
+import (
+	"fmt"
+	"sort"
+	"strconv"
+	"strings"
+)
+
+// decl is a function being drafted.
+type decl struct {
+	m      *Model
+	mod    string
+	row    Row
+	fn     *Fn
+	names  []string // a parameter's, by its place
+	dirs   []Dir
+	cls    []class
+	forced map[int]bool // cells a count reads, given though SAL lets them be left out
+	folded map[int]int  // a count that is len(its table)
+
+	params, args, where, ensure, outs []string
+	plain                             bool
+	bytes86                           int
+	buffer                            bool
+
+	strOpt []string // strings that may be left out
+	recOpt []int    // records and cells that may be
+}
+
+// Draft drafts every function. What it says is then in Files and Left.
+func (m *Model) Draft() {
+	have := map[string]bool{}
+	for _, r := range m.Fns {
+		have[r.Name] = true
+	}
+	var ds []*decl
+	for _, r := range m.Fns {
+		if m.left[r.Header] == nil {
+			m.left[r.Header] = map[string]string{}
+		}
+		if h := m.Hand[r.Header]; h != nil && h.Fns[r.Name] {
+			continue
+		}
+		if a, ok := strings.CutSuffix(r.Name, "W"); ok && (have[a+"A"]) {
+			m.left[r.Header][r.Name] = whyTwin
+			continue
+		}
+		d := &decl{m: m, mod: r.Header, row: r, forced: map[int]bool{}, folded: map[int]int{}}
+		if why := catch(d.read); why != "" {
+			m.left[r.Header][r.Name] = why
+			continue
+		}
+		ds = append(ds, d)
+	}
+	for _, d := range ds {
+		for i, c := range d.cls {
+			p := c
+			if c.K == cPtr {
+				p = m.classOf(c.To)
+			}
+			if p.K == cRec && !(c.K == cPtr && !d.dirs[i].In) {
+				m.use(p.Tag)
+			}
+		}
+	}
+	for _, d := range ds {
+		var text string
+		if why := catch(func() { text = d.draft() }); why != "" {
+			m.left[d.mod][d.row.Name] = why
+			continue
+		}
+		m.fns[d.mod] = append(m.fns[d.mod], text)
+		m.ok[d.mod] = append(m.ok[d.mod], d.row.Name)
+	}
+}
+
+const whyTwin = "the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091)"
+
+// read takes the prototype apart.
+func (d *decl) read() {
+	x := d.m.fd[d.row.Name]
+	switch {
+	case x == nil || x.Fn == nil:
+		out("its prototype is not read")
+	case d.row.Facts["no"] != "":
+		out("%s", d.row.Facts["no"])
+	case !identifier(d.mod):
+		out("its header's name is no module's")
+	case d.row.Facts["x86"] == "none":
+		out("only x86_64 has it, and a module here is of both")
+	}
+	d.fn = x.Fn
+	if d.fn.Variadic {
+		out("it takes any number of arguments")
+	}
+	taken := map[string]bool{}
+	said := map[string][]Ann{} // SAL a person says where the header has none: `lppe _Inout_`
+	for _, a := range d.m.claimsOf(d.mod+"."+d.row.Name, "sal") {
+		n, sal, _ := strings.Cut(a, " ")
+		if d.param(n) < 0 {
+			out("a claim of SAL is of %s, no parameter of its", n)
+		}
+		r := &Reader{Types: map[string]*Type{}, toks: Lex(nil, sal, 0, 0)}
+		for r.tok() != "" {
+			said[n] = append(said[n], r.annotation())
+		}
+	}
+	for i, p := range d.fn.Params {
+		n := binder(p.Name)
+		if n == "" {
+			n = fmt.Sprintf("a%d", i+1)
+		}
+		for taken[n] {
+			n += "_"
+		}
+		taken[n] = true
+		d.names = append(d.names, n)
+		c := d.m.classOf(p.Type)
+		var dir Dir
+		dir.Read(p.SAL)
+		dir.Read(said[p.Name])
+		explicit := dir.In || dir.Out
+		var td Dir
+		td.Read(c.SAL)
+		dir.Z, dir.ZZ, dir.Opt = dir.Z || td.Z, dir.ZZ || td.ZZ, dir.Opt || td.Opt
+		if !explicit {
+			dir.In, dir.Out = td.In, td.Out
+		}
+		dir.Other = append(dir.Other, td.Other...)
+		if c.K == cArray {
+			c = class{K: cPtr, To: c.To}
+		}
+		if c.K == cPtr && !dir.In && !dir.Out && isConst(d.m, c.To) {
+			dir.In = true
+		}
+		d.dirs, d.cls = append(d.dirs, dir), append(d.cls, c)
+	}
+	// what the counts read
+	uses := map[int]int{}
+	tables := map[int]int{}
+	for i, dir := range d.dirs {
+		if !dir.Counted {
+			continue
+		}
+		for _, t := range Lex(nil, dir.Count, 0, 0) {
+			if k := d.param(t.S); k >= 0 {
+				uses[k]++
+				if d.cls[k].K == cPtr {
+					d.forced[k] = true
+				}
+			}
+		}
+		if k := d.param(dir.Count); k >= 0 && d.cls[k].K == cInt && d.cls[k].Size.S == d.cls[k].Size.S86 && !d.dirs[k].Reserved && d.dirs[k].Lo == "" {
+			tables[k] = i
+		}
+	}
+	for k, i := range tables {
+		if uses[k] == 1 {
+			d.folded[k] = i
+		}
+	}
+}
+
+func isConst(m *Model, t *Type) bool {
+	for t != nil {
+		if t.Const {
+			return true
+		}
+		if t.K != KName {
+			return false
+		}
+		t = m.R.Types[t.Name]
+	}
+	return false
+}
+
+func (d *decl) param(n string) int {
+	for i, p := range d.fn.Params {
+		if p.Name == n && n != "" {
+			return i
+		}
+	}
+	return -1
+}
+
+func (d *decl) arg(a string)           { d.args = append(d.args, a) }
+func (d *decl) add(name, set string)   { d.params = append(d.params, name+" ∈ "+set) }
+func (d *decl) say(f string, a ...any) { d.where = append(d.where, fmt.Sprintf(f, a...)) }
+
+func max86(n int) int { return alignUp(n, 4) }
+
+// draft is the function's declaration, and its forms with what may be left out.
+func (d *decl) draft() string {
+	d.plain = true
+	ret := &d.fn.Result
+	rc := d.m.classOf(ret.Type)
+	for i := range d.cls {
+		d.parameter(i)
+	}
+	// a result
+	res := "r"
+	for d.param(res) >= 0 {
+		res += "_"
+	}
+	var rd Dir
+	rd.Read(rc.SAL)
+	rd.Read(ret.SAL)
+	kind, niche := "expr", ""
+	outs := append([]string(nil), d.outs...)
+	full := d.mod + "." + d.row.Name
+	switch rc.K {
+	case cVoid:
+		kind = "stmt"
+	case cInt:
+		outs = append(outs, res+" ∈ "+d.m.intSet(d.mod, rc))
+	case cHandle:
+		set := d.m.ref(d.mod, rc.Mod, rc.Name)
+		_, bare := d.m.claim(full, "notnull")
+		if v, ok := d.m.claim(full, "niche"); ok {
+			niche = " niche " + v
+			set = "Option(" + set + ")"
+		} else if !bare && !rd.NotNull {
+			niche = " niche NULL"
+			set = "Option(" + set + ")"
+		}
+		outs = append(outs, res+" ∈ "+set)
+	case cPtr:
+		if narrow, _ := d.m.charOf(rc.To); narrow && d.buffer {
+			outs = append(outs, res+" ∈ "+d.m.ref(d.mod, "winnt", "LPSTR"))
+			break
+		}
+		out("it answers an address")
+	case cCOM, cFunc:
+		out("it answers an address")
+	case cRec:
+		out("it answers a struct by value")
+	case cFloat:
+		out("a floating-point number, which no C call takes here")
+	default:
+		out("it answers %s", or(rc.Why, "a type not read"))
+	}
+	conv := ""
+	switch d.fn.Conv {
+	case "stdcall":
+		conv = " stdcall"
+	case "", "cdecl":
+	default:
+		out("its convention is %s", d.fn.Conv)
+	}
+	d.check86()
+	if _, back := d.m.claim(full, "back"); back { // what it is lent is the program's again when it answers
+		for _, p := range d.params {
+			if n, s, _ := strings.Cut(p, " ∈ "); s == "String" || s == "Array(0..255)" {
+				d.ensure = append(d.ensure, n+"' ↦ _")
+			}
+		}
+	}
+	result := "(" + strings.Join(outs, ", ") + ")"
+	if d.fn.NoReturn {
+		result, kind = "(∅)", "stmt"
+	}
+	write := func(name string, params, args, where, ensure []string, plain bool) string {
+		var b strings.Builder
+		b.WriteString("    pub fn " + name + "(" + strings.Join(params, ", ") + ") " + result)
+		if len(where) > 0 {
+			b.WriteString(" where " + strings.Join(where, " && "))
+		}
+		if len(ensure) > 0 {
+			b.WriteString(" ensure " + strings.Join(ensure, " && "))
+		}
+		b.WriteString(" { host " + kind + " call " + d.row.Name)
+		if !plain {
+			b.WriteString("(" + strings.Join(args, ", ") + ")")
+		}
+		b.WriteString(conv + " lib \"" + d.row.Facts["dll"] + "\"" + niche + " }\n")
+		return b.String()
+	}
+	text := write(d.row.Name, d.params, d.args, d.where, d.ensure, d.plain)
+	if len(d.strOpt) > 0 {
+		gone := map[string]bool{}
+		for _, n := range d.strOpt {
+			gone[n] = true
+		}
+		var ps, as, ws []string
+		for _, p := range d.params {
+			if n, _, _ := strings.Cut(p, " ∈ "); !gone[n] {
+				ps = append(ps, p)
+			}
+		}
+		for _, a := range d.args {
+			if gone[a] {
+				a = "NULL"
+			}
+			as = append(as, a)
+		}
+		for _, w := range d.where {
+			if n, ok := strings.CutPrefix(w, "nulfree("); !ok || !gone[strings.TrimSuffix(n, ")")] {
+				ws = append(ws, w)
+			}
+		}
+		text += write(d.row.Name+"_null", ps, as, ws, d.ensure, false)
+	}
+	for _, i := range d.recOpt {
+		n := d.names[i]
+		set, amp := "", "&"+n
+		c := d.m.classOf(d.cls[i].To)
+		cell := d.dirs[i].Out
+		if why := catch(func() { set = d.pointee(i, c) }); why != "" {
+			continue
+		}
+		if cell || c.K == cInt {
+			set += " inout"
+		}
+		var ps, as []string
+		for _, p := range d.params {
+			if q, _, _ := strings.Cut(p, " ∈ "); q == n {
+				p = n + " ∈ " + set
+			}
+			ps = append(ps, p)
+		}
+		for _, a := range d.args {
+			if a == n {
+				a = amp
+			}
+			as = append(as, a)
+		}
+		text += write(d.row.Name+"_"+strings.TrimSuffix(d.names[i], "_"), ps, as, d.where, d.ensure, false)
+	}
+	return text
+}
+
+// check86 holds the arguments to what the 32-bit libraries say of them.
+func (d *decl) check86() {
+	n, err := strconv.Atoi(d.row.Facts["x86"])
+	if err != nil {
+		return
+	}
+	d.m.Has86++
+	if n != d.bytes86 {
+		out("its arguments are %d bytes here and %d to the 32-bit library", d.bytes86, n)
+	}
+	d.m.Checked86++
+}
+
+// pointee is the set of what a pointer points at, one of it.
+func (d *decl) pointee(i int, c class) string {
+	switch c.K {
+	case cInt:
+		return d.m.intSet(d.mod, c)
+	case cRec:
+		if _, kept := d.m.claim(c.Mod+"."+c.Name, "kept"); kept {
+			out("%s: its %s is the host's until later, and SAL does not say until when", d.names[i], c.Name)
+		}
+		r := d.m.record(c)
+		if r.why != "" {
+			out("%s: %s", c.Name, r.why)
+		}
+		if r.mode == "out" && d.dirs[i].In {
+			out("%s: it holds an address, and a program has none to give", c.Name)
+		}
+		if r.mode == "in" && !d.dirs[i].In {
+			out("%s: it holds strings a program gives, and an answer of it is not read", c.Name)
+		}
+		return d.m.ref(d.mod, c.Mod, c.Name)
+	case cHandle:
+		out("a handle answered through a pointer")
+	case cPtr, cCOM, cFunc:
+		out("an address answered through a pointer")
+	case cVoid:
+		out("a pointer to what the header does not say")
+	case cFloat:
+		out("a floating-point number, which no C call takes here")
+	}
+	out("%s", or(c.Why, "a pointer to a type not read"))
+	return ""
+}
+
+func (d *decl) parameter(i int) {
+	m, c, dir, n := d.m, d.cls[i], d.dirs[i], d.names[i]
+	switch c.K {
+	case cInt:
+		d.bytes86 += max86(c.Size.S86)
+		if of, ok := d.m.claim(d.mod+"."+d.row.Name, "ctx"); ok && strings.HasPrefix(of, d.fn.Params[i].Name+" ") {
+			d.arg("ctx(" + of[len(d.fn.Params[i].Name)+1:] + ")")
+			d.plain = false
+			return
+		}
+		set := m.intSet(d.mod, c)
+		if t, ok := d.folded[i]; ok {
+			d.arg("len(" + d.names[t] + ")")
+			d.plain = false
+			if c.Size.S < 8 {
+				top := 8 * c.Size.S
+				if c.Signed {
+					top--
+				}
+				d.say("len(%s) <= 2^%d-1", d.names[t], top)
+			}
+			return
+		}
+		d.add(n, set)
+		d.arg(n)
+		if dir.Reserved {
+			d.say("%s == 0", n)
+		}
+		if lo, err := m.eval(dir.Lo); err == nil {
+			if hi, err := m.eval(dir.Hi); err == nil && lo <= hi {
+				d.say("%d <= %s && %s <= %d", lo, n, n, hi)
+			}
+		}
+		return
+	case cHandle:
+		d.bytes86 += 4
+		if dir.Reserved {
+			d.arg("NULL")
+			d.plain = false
+			return
+		}
+		set := m.ref(d.mod, c.Mod, c.Name)
+		if dir.Opt {
+			set = "Option(" + set + ")"
+		}
+		d.add(n, set)
+		d.arg(n)
+		return
+	case cRec:
+		r := m.record(c)
+		if r.why != "" {
+			out("%s: %s", c.Name, r.why)
+		}
+		if r.mode != "" {
+			out("%s by value, and it holds a pointer", c.Name)
+		}
+		if r.size.S == 0 {
+			out("%s: its size is not known", c.Name)
+		}
+		d.bytes86 += max86(r.size.S86)
+		d.add(n, m.ref(d.mod, c.Mod, c.Name))
+		d.arg(n)
+		return
+	case cFloat:
+		out("a floating-point number, which no C call takes here")
+	case cVoid, cArray, cOther:
+		out("%s", or(c.Why, "a parameter of a type not read"))
+	}
+	// a pointer
+	d.bytes86 += 4
+	if dir.Reserved {
+		d.arg("NULL")
+		d.plain = false
+		return
+	}
+	null := func() {
+		d.add(n, "Option(ptr)")
+		d.arg(n)
+	}
+	switch c.K {
+	case cFunc:
+		if dir.Opt {
+			null()
+			return
+		}
+		if set := m.callback(d.mod, c); d.ended(i) {
+			if !strings.Contains(set, ".") && !identifier(set) {
+				out("%s", set)
+			}
+			d.add(n, set)
+			d.arg(n)
+			d.ensure = append(d.ensure, n+"' ↦ _")
+			return
+		}
+		out("it is given a function, and SAL does not say until when the host calls it")
+	case cCOM:
+		if dir.Opt {
+			null()
+			return
+		}
+		out("a COM interface")
+	}
+	p := m.classOf(c.To)
+	narrow, wide := m.charOf(c.To)
+	if dir.OutPtr {
+		if dir.Opt {
+			null()
+			return
+		}
+		if p.K == cHandle {
+			out("a handle answered through a pointer")
+		}
+		if p.K == cCOM || p.K == cPtr && m.classOf(p.To).K == cCOM {
+			out("a COM interface")
+		}
+		out("an address answered through a pointer")
+	}
+	// what is said of a pointer the draft cannot give is not a reason where it may be NULL
+	try := func(f func()) {
+		np, na, nw, ne, no, b := len(d.params), len(d.args), len(d.where), len(d.ensure), len(d.outs), d.buffer
+		why := catch(f)
+		if why == "" {
+			return
+		}
+		if !dir.Opt || d.forced[i] {
+			out("%s", why)
+		}
+		for k, t := range d.folded { // its count is given for itself
+			if t == i {
+				out("%s", why)
+				_ = k
+			}
+		}
+		d.params, d.args, d.where, d.ensure, d.outs, d.buffer = d.params[:np], d.args[:na], d.where[:nw], d.ensure[:ne], d.outs[:no], b
+		null()
+	}
+	switch {
+	case dir.ZZ:
+		try(func() { out("a list of strings, each and the whole ended by a zero") })
+	case p.K == cCOM:
+		try(func() { out("a COM interface") })
+	case dir.Counted:
+		try(func() { d.table(i, c, p, dir, n, narrow, wide) })
+	case wide && (dir.Z || dir.In):
+		try(func() { out("UTF-16 text") })
+	case narrow && dir.Z && dir.In && !dir.Out:
+		d.add(n, "String")
+		d.arg(n)
+		d.say("nulfree(%s)", n)
+		if dir.Opt {
+			d.strOpt = append(d.strOpt, n)
+		}
+	case narrow && dir.Z && dir.In && dir.Out:
+		d.add(n, "Array(0..255) inout")
+		d.arg(n)
+		d.say("len(%s) >= 1 && %s[len(%s)-1] == 0", n, n, n)
+		d.buffer = true
+	case narrow && dir.Z && dir.Out:
+		try(func() { out("text answered into memory whose length the header does not say") })
+	case !dir.In && !dir.Out:
+		if len(dir.Other) > 0 {
+			try(func() { out("SAL says %s of a pointer, and no more", dir.Other[0]) })
+			return
+		}
+		try(func() { out("a pointer whose direction the header does not say") })
+	case p.K == cVoid:
+		if c.addr != "" {
+			try(func() { out("an address, %s", c.addr) })
+			return
+		}
+		try(func() { out("a pointer to what the header does not say") })
+	case narrow && dir.In && !dir.Out:
+		try(func() { out("characters, and the header does not say where they end") })
+	case dir.Out && !dir.In:
+		try(func() {
+			set := d.pointee(i, p)
+			n := d.answer(n)
+			d.outs = append(d.outs, n+" ∈ "+set)
+			d.arg("&" + n)
+			d.plain = false
+		})
+	case dir.Opt && !d.forced[i]:
+		null()
+		d.recOpt = append(d.recOpt, i)
+	default:
+		try(func() {
+			set := d.pointee(i, p)
+			if dir.Out || p.K == cInt {
+				set += " inout"
+			}
+			d.add(n, set)
+			d.arg("&" + n)
+			d.plain = false
+		})
+	}
+}
+
+// ended says a person says the host calls parameter i no more once the function has answered.
+func (d *decl) ended(i int) bool {
+	for _, a := range d.m.claimsOf(d.mod+"."+d.row.Name, "ended") {
+		if a == d.fn.Params[i].Name {
+			return true
+		}
+	}
+	return false
+}
+
+// callback declares a function pointer's set, and is its name, or why it has none.
+func (m *Model) callback(from string, c class) string {
+	if c.Name == "" || c.Mod == "c" || c.Fn == nil {
+		return "a function pointer of no name"
+	}
+	if m.Hand[c.Mod].has(c.Name) != "" {
+		return m.ref(from, c.Mod, c.Name)
+	}
+	ctx, _ := m.claim(c.Mod+"."+c.Name, "ctx")
+	var text string
+	why := catch(func() {
+		var ps, order []string
+		for i, p := range c.Fn.Params {
+			n := or(binder(p.Name), fmt.Sprintf("a%d", i+1))
+			if p.Name == ctx && ctx != "" {
+				order = append(order, "ctx")
+				continue
+			}
+			order = append(order, n)
+			switch k := m.classOf(p.Type); k.K {
+			case cInt:
+				ps = append(ps, n+" ∈ "+m.intSet(c.Mod, k))
+			case cHandle:
+				ps = append(ps, n+" ∈ "+m.ref(c.Mod, k.Mod, k.Name))
+			default:
+				out("%s is called with a pointer", c.Name)
+			}
+		}
+		k := m.classOf(c.Fn.Result.Type)
+		if k.K != cInt {
+			out("%s answers no integer", c.Name)
+		}
+		conv := ""
+		if c.Fn.Conv == "stdcall" {
+			conv = " stdcall"
+		}
+		if c.Fn.Variadic {
+			out("%s takes any number of arguments", c.Name)
+		}
+		text = "    pub set " + c.Name + " = fn(" + strings.Join(ps, ", ") + ") (r ∈ " + m.intSet(c.Mod, k) + ")\n    repr " + c.Name + " c(" + strings.Join(order, ", ") + ")" + conv + "\n"
+	})
+	if why != "" {
+		return why
+	}
+	m.set(c.Mod, c.Name, text)
+	return m.ref(from, c.Mod, c.Name)
+}
+
+// answer is a result's name: one with `_` in it the reader does not find among the results a call writes, `&r` (windows-2026-12-24.md, bugs).
+func (d *decl) answer(n string) string {
+	s := strings.ReplaceAll(n, "_", "")
+	for s == "" || binder(s) != s || s != n && (d.taken(s)) {
+		s += "1"
+	}
+	return s
+}
+
+func (d *decl) taken(n string) bool {
+	for _, x := range d.names {
+		if x == n {
+			return true
+		}
+	}
+	return false
+}
+
+// table is a pointer to many: bytes, in one table.
+func (d *decl) table(i int, c, p class, dir Dir, n string, narrow, wide bool) {
+	bytes := dir.Bytes || p.K == cInt && p.Size.S == 1
+	if !bytes {
+		switch {
+		case wide:
+			out("UTF-16 text")
+		case p.K == cHandle:
+			out("a table of handles")
+		case p.K == cPtr || p.K == cFunc:
+			out("a table of addresses")
+		case p.K == cVoid:
+			out("a pointer to what the header does not say")
+		case p.K == cCOM:
+			out("a COM interface")
+		}
+		// `_In_reads_(1) const T*` is one T
+		out("a table of %s, and a C table here is of bytes", or(p.Name, "what is not read"))
+	}
+	if !dir.In && !dir.Out {
+		out("a pointer whose direction the header does not say")
+	}
+	d.buffer = d.buffer || narrow
+	folded := false
+	for _, t := range d.folded {
+		folded = folded || t == i
+	}
+	if !folded {
+		e, signed := d.count(dir.Count)
+		for _, s := range signed {
+			d.say("%s >= 0", s)
+		}
+		if _, err := strconv.Atoi(e); err == nil {
+			d.say("len(%s) >= %s", n, e)
+		} else {
+			d.say("%s <= len(%s)", e, n)
+		}
+	}
+	if dir.Out {
+		d.add(n, "Array(0..255) inout")
+	} else {
+		d.add(n, "Array(0..255)")
+		d.ensure = append(d.ensure, n+"' == "+n)
+	}
+	d.arg(n)
+}
+
+// count writes a count as a term over the parameters.
+func (d *decl) count(e string) (string, []string) {
+	if e == "" {
+		out("a table whose length the header does not say")
+	}
+	if n, err := d.m.eval(e); err == nil {
+		return strconv.Itoa(n), nil
+	}
+	var b strings.Builder
+	var signed []string
+	ts := Lex(nil, e, 0, 0)
+	for k := 0; k < len(ts); k++ {
+		t := ts[k].S
+		deref := false
+		if t == "*" && (k == 0 || !isWord(ts[k-1].S) && ts[k-1].S != ")") {
+			deref = true
+			k++
+			if k == len(ts) {
+				out("a count written %s", e)
+			}
+			t = ts[k].S
+		}
+		if j := d.param(t); j >= 0 {
+			c := d.cls[j]
+			switch {
+			case deref && c.K == cPtr:
+				q := d.m.classOf(c.To)
+				if q.K != cInt || !d.dirs[j].In {
+					out("a table whose length is known only after the call")
+				}
+				if q.Signed {
+					signed = append(signed, d.names[j])
+				}
+			case !deref && c.K == cInt:
+				if c.Signed {
+					signed = append(signed, d.names[j])
+				}
+			default:
+				out("a count written %s", e)
+			}
+			b.WriteString(d.names[j])
+			continue
+		}
+		if deref {
+			out("a count written %s", e)
+		}
+		switch t {
+		case "+", "-", "*":
+			b.WriteString(" " + t + " ")
+			continue
+		case "(", ")":
+			b.WriteString(t)
+			continue
+		}
+		if t == "sizeof" && k+1 < len(ts) && ts[k+1].S == "(" {
+			j := k
+			for j < len(ts) && ts[j].S != ")" {
+				j++
+			}
+			if n, err := d.m.eval(Text(ts[k:min(j+1, len(ts))])); err == nil {
+				b.WriteString(strconv.Itoa(n))
+				k = j
+				continue
+			}
+		}
+		n, err := d.m.eval(t)
+		if err != nil {
+			out("a count written %s", e)
+		}
+		b.WriteString(strconv.Itoa(n))
+	}
+	return b.String(), signed
+}
+
+// Files are the modules' drafted blocks, a header each.
+func (m *Model) Files() map[string]string {
+	mods := map[string]bool{}
+	for k := range m.sets {
+		mods[k] = true
+	}
+	for k := range m.fns {
+		mods[k] = true
+	}
+	for k := range m.Const {
+		mods[k] = true
+	}
+	files := map[string]string{}
+	for mod := range mods {
+		if !identifier(mod) {
+			continue
+		}
+		var b strings.Builder
+		b.WriteString(Mark + "\n")
+		var cs []Row
+		have := m.Hand[mod]
+		for _, c := range m.Const[mod] {
+			if (have == nil || !have.Fns[c.Name]) && have.has(c.Name) == "" && m.sets[mod][c.Name] == "" && binder(c.Name) == c.Name && m.fd[c.Name] == nil {
+				cs = append(cs, c)
+			}
+		}
+		if len(m.sets[mod])+len(m.fns[mod])+len(cs) > 0 {
+			b.WriteString("module windows/" + mod + " {\n")
+			for _, u := range sorted(m.uses[mod]) {
+				as := ""
+				if alias(u) != u {
+					as = " as " + alias(u)
+				}
+				b.WriteString("    use windows/" + u + as + "\n")
+			}
+			for _, s := range sorted(m.sets[mod]) {
+				b.WriteString(m.sets[mod][s])
+			}
+			for _, f := range m.fns[mod] {
+				b.WriteString(f)
+			}
+			for _, c := range cs {
+				b.WriteString("    pub " + c.Name + " = " + c.Facts["value"] + "\n")
+			}
+			b.WriteString("}\n")
+		}
+		by := map[string][]string{}
+		for f, why := range m.left[mod] {
+			by[why] = append(by[why], f)
+		}
+		for _, why := range sorted(by) {
+			fs := by[why]
+			sort.Strings(fs)
+			b.WriteString("// left out, " + why + ": " + strings.Join(fs, ", ") + "\n")
+		}
+		files[mod] = b.String()
+	}
+	return files
+}
+
+func sorted[V any](m map[string]V) []string {
+	var ks []string
+	for k := range m {
+		ks = append(ks, k)
+	}
+	sort.Strings(ks)
+	return ks
+}
+
+// Left is why each function is left out, by module.
+func (m *Model) Left() map[string]map[string]string { return m.left }
+
+// Drafted are the C functions declared, by module.
+func (m *Model) Drafted() map[string][]string { return m.ok }
+
+// Sets are the sets declared, by module.
+func (m *Model) Sets() map[string]map[string]string { return m.sets }

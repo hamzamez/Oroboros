@@ -1,0 +1,268 @@
+// mprapi.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/mprapi.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/mprapi {
+    use windows/basetsd
+    use windows/minwindef
+    use windows/wincrypt
+    use windows/winnt
+    pub set GRE_CONFIG_PARAMS0 = record { dwNumPorts ∈ minwindef.DWORD, dwPortFlags ∈ minwindef.DWORD }
+    repr GRE_CONFIG_PARAMS0 c(dwNumPorts, dwPortFlags)
+    pub set IKEV2_CONFIG_PARAMS = record { dwNumPorts ∈ minwindef.DWORD, dwPortFlags ∈ minwindef.DWORD, dwTunnelConfigParamFlags ∈ minwindef.DWORD, TunnelConfigParams ∈ IKEV2_TUNNEL_CONFIG_PARAMS4 }
+    repr IKEV2_CONFIG_PARAMS c(dwNumPorts, dwPortFlags, dwTunnelConfigParamFlags, TunnelConfigParams)
+    pub set IKEV2_TUNNEL_CONFIG_PARAMS4 = record { dwIdleTimeout ∈ minwindef.DWORD, dwNetworkBlackoutTime ∈ minwindef.DWORD, dwSaLifeTime ∈ minwindef.DWORD, dwSaDataSizeForRenegotiation ∈ minwindef.DWORD, dwConfigOptions ∈ minwindef.DWORD, dwTotalCertificates ∈ minwindef.DWORD, certificateNames ∈ basetsd.ULONG_PTR, machineCertificateName ∈ wincrypt.CRYPT_INTEGER_BLOB, dwEncryptionType ∈ minwindef.DWORD, customPolicy ∈ basetsd.ULONG_PTR, dwTotalEkus ∈ minwindef.DWORD, certificateEKUs ∈ basetsd.ULONG_PTR, machineCertificateHash ∈ wincrypt.CRYPT_INTEGER_BLOB, dwMmSaLifeTime ∈ minwindef.DWORD }
+    repr IKEV2_TUNNEL_CONFIG_PARAMS4 c(dwIdleTimeout, dwNetworkBlackoutTime, dwSaLifeTime, dwSaDataSizeForRenegotiation, dwConfigOptions, dwTotalCertificates, certificateNames, machineCertificateName, dwEncryptionType, customPolicy, dwTotalEkus, certificateEKUs, machineCertificateHash, dwMmSaLifeTime)
+    pub set L2TP_CONFIG_PARAMS1 = record { dwNumPorts ∈ minwindef.DWORD, dwPortFlags ∈ minwindef.DWORD, dwTunnelConfigParamFlags ∈ minwindef.DWORD, TunnelConfigParams ∈ L2TP_TUNNEL_CONFIG_PARAMS2 }
+    repr L2TP_CONFIG_PARAMS1 c(dwNumPorts, dwPortFlags, dwTunnelConfigParamFlags, TunnelConfigParams)
+    pub set L2TP_TUNNEL_CONFIG_PARAMS2 = record { dwIdleTimeout ∈ minwindef.DWORD, dwEncryptionType ∈ minwindef.DWORD, dwSaLifeTime ∈ minwindef.DWORD, dwSaDataSizeForRenegotiation ∈ minwindef.DWORD, customPolicy ∈ basetsd.ULONG_PTR, dwMmSaLifeTime ∈ minwindef.DWORD }
+    repr L2TP_TUNNEL_CONFIG_PARAMS2 c(dwIdleTimeout, dwEncryptionType, dwSaLifeTime, dwSaDataSizeForRenegotiation, customPolicy, dwMmSaLifeTime)
+    pub set MIB_SERVER_HANDLE = winnt.HANDLE
+    pub set MPRAPI_OBJECT_HEADER = record { revision ∈ minwindef.UCHAR, type ∈ minwindef.UCHAR, size_ ∈ minwindef.USHORT }
+    repr MPRAPI_OBJECT_HEADER c(revision, type, size_)
+    pub set MPRAPI_TUNNEL_CONFIG_PARAMS1 = record { IkeConfigParams ∈ IKEV2_CONFIG_PARAMS, PptpConfigParams ∈ PPTP_CONFIG_PARAMS, L2tpConfigParams ∈ L2TP_CONFIG_PARAMS1, SstpConfigParams ∈ SSTP_CONFIG_PARAMS, GREConfigParams ∈ GRE_CONFIG_PARAMS0 }
+    repr MPRAPI_TUNNEL_CONFIG_PARAMS1 c(IkeConfigParams, PptpConfigParams, L2tpConfigParams, SstpConfigParams, GREConfigParams)
+    pub set MPR_IF_CUSTOMINFOEX2 = record { Header ∈ MPRAPI_OBJECT_HEADER, dwFlags ∈ minwindef.DWORD, customIkev2Config ∈ ROUTER_IKEv2_IF_CUSTOM_CONFIG2 }
+    repr MPR_IF_CUSTOMINFOEX2 c(Header, dwFlags, customIkev2Config)
+    pub set MPR_SERVER_EX1 = record { Header ∈ MPRAPI_OBJECT_HEADER, fLanOnlyMode ∈ minwindef.DWORD, dwUpTime ∈ minwindef.DWORD, dwTotalPorts ∈ minwindef.DWORD, dwPortsInUse ∈ minwindef.DWORD, Reserved ∈ minwindef.DWORD, ConfigParams ∈ MPRAPI_TUNNEL_CONFIG_PARAMS1 }
+    repr MPR_SERVER_EX1 c(Header, fLanOnlyMode, dwUpTime, dwTotalPorts, dwPortsInUse, Reserved, ConfigParams)
+    pub set MPR_SERVER_HANDLE = winnt.HANDLE
+    pub set MPR_SERVER_SET_CONFIG_EX1 = record { Header ∈ MPRAPI_OBJECT_HEADER, setConfigForProtocols ∈ minwindef.DWORD, ConfigParams ∈ MPRAPI_TUNNEL_CONFIG_PARAMS1 }
+    repr MPR_SERVER_SET_CONFIG_EX1 c(Header, setConfigForProtocols, ConfigParams)
+    pub set MPR_VPN_TRAFFIC_SELECTORS = record { numTsi ∈ minwindef.DWORD, numTsr ∈ minwindef.DWORD, tsI ∈ basetsd.ULONG_PTR, tsR ∈ basetsd.ULONG_PTR }
+    repr MPR_VPN_TRAFFIC_SELECTORS c(numTsi, numTsr, tsI, tsR)
+    pub set PPTP_CONFIG_PARAMS = record { dwNumPorts ∈ minwindef.DWORD, dwPortFlags ∈ minwindef.DWORD }
+    repr PPTP_CONFIG_PARAMS c(dwNumPorts, dwPortFlags)
+    pub set RAS_SERVER_HANDLE = winnt.HANDLE
+    pub set ROUTER_IKEv2_IF_CUSTOM_CONFIG2 = record { dwSaLifeTime ∈ minwindef.DWORD, dwSaDataSize ∈ minwindef.DWORD, certificateName ∈ wincrypt.CRYPT_INTEGER_BLOB, customPolicy ∈ basetsd.ULONG_PTR, certificateHash ∈ wincrypt.CRYPT_INTEGER_BLOB, dwMmSaLifeTime ∈ minwindef.DWORD, vpnTrafficSelectors ∈ MPR_VPN_TRAFFIC_SELECTORS }
+    repr ROUTER_IKEv2_IF_CUSTOM_CONFIG2 c(dwSaLifeTime, dwSaDataSize, certificateName, customPolicy, certificateHash, dwMmSaLifeTime, vpnTrafficSelectors)
+    pub set ROUTER_INTERFACE_TYPE = -2^31..2^31-1
+    pub set SSTP_CERT_INFO = record { isDefault ∈ minwindef.BOOL, certBlob ∈ wincrypt.CRYPT_INTEGER_BLOB }
+    repr SSTP_CERT_INFO c(isDefault, certBlob)
+    pub set SSTP_CONFIG_PARAMS = record { dwNumPorts ∈ minwindef.DWORD, dwPortFlags ∈ minwindef.DWORD, isUseHttps ∈ minwindef.BOOL, certAlgorithm ∈ minwindef.DWORD, sstpCertDetails ∈ SSTP_CERT_INFO }
+    repr SSTP_CONFIG_PARAMS c(dwNumPorts, dwPortFlags, isUseHttps, certAlgorithm, sstpCertDetails)
+    pub fn MprAdminServerGetInfoEx(hMprServer ∈ MPR_SERVER_HANDLE) (pServerInfo ∈ MPR_SERVER_EX1, r ∈ minwindef.DWORD) { host expr call MprAdminServerGetInfoEx(hMprServer, &pServerInfo) stdcall lib "mprapi" }
+    pub fn MprConfigServerGetInfoEx(hMprConfig ∈ winnt.HANDLE) (pServerInfo ∈ MPR_SERVER_EX1, r ∈ minwindef.DWORD) { host expr call MprConfigServerGetInfoEx(hMprConfig, &pServerInfo) stdcall lib "mprapi" }
+    pub fn MprAdminInterfaceGetCustomInfoEx(hMprServer ∈ MPR_SERVER_HANDLE, hInterface ∈ winnt.HANDLE) (pCustomInfo ∈ MPR_IF_CUSTOMINFOEX2, r ∈ minwindef.DWORD) { host expr call MprAdminInterfaceGetCustomInfoEx(hMprServer, hInterface, &pCustomInfo) stdcall lib "mprapi" }
+    pub fn MprConfigInterfaceGetCustomInfoEx(hMprConfig ∈ winnt.HANDLE, hRouterInterface ∈ winnt.HANDLE) (pCustomInfo ∈ MPR_IF_CUSTOMINFOEX2, r ∈ minwindef.DWORD) { host expr call MprConfigInterfaceGetCustomInfoEx(hMprConfig, hRouterInterface, &pCustomInfo) stdcall lib "mprapi" }
+    pub fn MprAdminConnectionClearStats(hRasServer ∈ RAS_SERVER_HANDLE, hRasConnection ∈ winnt.HANDLE) (r ∈ minwindef.DWORD) { host expr call MprAdminConnectionClearStats stdcall lib "mprapi" }
+    pub fn MprAdminPortClearStats(hRasServer ∈ RAS_SERVER_HANDLE, hPort ∈ winnt.HANDLE) (r ∈ minwindef.DWORD) { host expr call MprAdminPortClearStats stdcall lib "mprapi" }
+    pub fn MprAdminPortReset(hRasServer ∈ RAS_SERVER_HANDLE, hPort ∈ winnt.HANDLE) (r ∈ minwindef.DWORD) { host expr call MprAdminPortReset stdcall lib "mprapi" }
+    pub fn MprAdminPortDisconnect(hRasServer ∈ RAS_SERVER_HANDLE, hPort ∈ winnt.HANDLE) (r ∈ minwindef.DWORD) { host expr call MprAdminPortDisconnect stdcall lib "mprapi" }
+    pub fn MprAdminConnectionRemoveQuarantine(hRasServer ∈ winnt.HANDLE, hRasConnection ∈ winnt.HANDLE, fIsIpAddress ∈ minwindef.BOOL) (r ∈ minwindef.DWORD) { host expr call MprAdminConnectionRemoveQuarantine stdcall lib "mprapi" }
+    pub fn MprAdminServerDisconnect(hMprServer ∈ MPR_SERVER_HANDLE) () { host stmt call MprAdminServerDisconnect stdcall lib "mprapi" }
+    pub fn MprAdminServerSetCredentials(hMprServer ∈ MPR_SERVER_HANDLE, dwLevel ∈ minwindef.DWORD, lpbBuffer ∈ minwindef.BYTE inout) (r ∈ minwindef.DWORD) { host expr call MprAdminServerSetCredentials(hMprServer, dwLevel, &lpbBuffer) stdcall lib "mprapi" }
+    pub fn MprAdminTransportSetInfo(hMprServer ∈ MPR_SERVER_HANDLE, dwTransportId ∈ minwindef.DWORD, pGlobalInfo ∈ Option(ptr), dwGlobalInfoSize ∈ minwindef.DWORD, pClientInterfaceInfo ∈ Option(ptr), dwClientInterfaceInfoSize ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) { host expr call MprAdminTransportSetInfo stdcall lib "mprapi" }
+    pub fn MprAdminTransportSetInfo_pGlobalInfo(hMprServer ∈ MPR_SERVER_HANDLE, dwTransportId ∈ minwindef.DWORD, pGlobalInfo ∈ minwindef.BYTE inout, dwGlobalInfoSize ∈ minwindef.DWORD, pClientInterfaceInfo ∈ Option(ptr), dwClientInterfaceInfoSize ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) { host expr call MprAdminTransportSetInfo(hMprServer, dwTransportId, &pGlobalInfo, dwGlobalInfoSize, pClientInterfaceInfo, dwClientInterfaceInfoSize) stdcall lib "mprapi" }
+    pub fn MprAdminTransportSetInfo_pClientInterfaceInfo(hMprServer ∈ MPR_SERVER_HANDLE, dwTransportId ∈ minwindef.DWORD, pGlobalInfo ∈ Option(ptr), dwGlobalInfoSize ∈ minwindef.DWORD, pClientInterfaceInfo ∈ minwindef.BYTE inout, dwClientInterfaceInfoSize ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) { host expr call MprAdminTransportSetInfo(hMprServer, dwTransportId, pGlobalInfo, dwGlobalInfoSize, &pClientInterfaceInfo, dwClientInterfaceInfoSize) stdcall lib "mprapi" }
+    pub fn MprAdminTransportGetInfo(hMprServer ∈ MPR_SERVER_HANDLE, dwTransportId ∈ minwindef.DWORD, ppGlobalInfo ∈ Option(ptr), ppClientInterfaceInfo ∈ Option(ptr)) (lpdwGlobalInfoSize ∈ minwindef.DWORD, lpdwClientInterfaceInfoSize ∈ minwindef.DWORD, r ∈ minwindef.DWORD) { host expr call MprAdminTransportGetInfo(hMprServer, dwTransportId, ppGlobalInfo, &lpdwGlobalInfoSize, ppClientInterfaceInfo, &lpdwClientInterfaceInfoSize) stdcall lib "mprapi" }
+    pub fn MprAdminInterfaceSetInfo(hMprServer ∈ MPR_SERVER_HANDLE, hInterface ∈ winnt.HANDLE, dwLevel ∈ minwindef.DWORD, lpbBuffer ∈ minwindef.BYTE inout) (r ∈ minwindef.DWORD) { host expr call MprAdminInterfaceSetInfo(hMprServer, hInterface, dwLevel, &lpbBuffer) stdcall lib "mprapi" }
+    pub fn MprAdminInterfaceDelete(hMprServer ∈ MPR_SERVER_HANDLE, hInterface ∈ winnt.HANDLE) (r ∈ minwindef.DWORD) { host expr call MprAdminInterfaceDelete stdcall lib "mprapi" }
+    pub fn MprAdminInterfaceTransportRemove(hMprServer ∈ MPR_SERVER_HANDLE, hInterface ∈ winnt.HANDLE, dwTransportId ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) { host expr call MprAdminInterfaceTransportRemove stdcall lib "mprapi" }
+    pub fn MprAdminInterfaceTransportAdd(hMprServer ∈ MPR_SERVER_HANDLE, hInterface ∈ winnt.HANDLE, dwTransportId ∈ minwindef.DWORD, pInterfaceInfo ∈ minwindef.BYTE inout, dwInterfaceInfoSize ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) { host expr call MprAdminInterfaceTransportAdd(hMprServer, hInterface, dwTransportId, &pInterfaceInfo, dwInterfaceInfoSize) stdcall lib "mprapi" }
+    pub fn MprAdminInterfaceTransportSetInfo(hMprServer ∈ MPR_SERVER_HANDLE, hInterface ∈ winnt.HANDLE, dwTransportId ∈ minwindef.DWORD, pInterfaceInfo ∈ minwindef.BYTE inout, dwInterfaceInfoSize ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) { host expr call MprAdminInterfaceTransportSetInfo(hMprServer, hInterface, dwTransportId, &pInterfaceInfo, dwInterfaceInfoSize) stdcall lib "mprapi" }
+    pub fn MprAdminInterfaceSetCredentialsEx(hMprServer ∈ MPR_SERVER_HANDLE, hInterface ∈ winnt.HANDLE, dwLevel ∈ minwindef.DWORD, lpbBuffer ∈ minwindef.BYTE inout) (r ∈ minwindef.DWORD) { host expr call MprAdminInterfaceSetCredentialsEx(hMprServer, hInterface, dwLevel, &lpbBuffer) stdcall lib "mprapi" }
+    pub fn MprAdminInterfaceConnect(hMprServer ∈ MPR_SERVER_HANDLE, hInterface ∈ winnt.HANDLE, hEvent ∈ winnt.HANDLE, fSynchronous ∈ minwindef.BOOL) (r ∈ minwindef.DWORD) { host expr call MprAdminInterfaceConnect stdcall lib "mprapi" }
+    pub fn MprAdminInterfaceDisconnect(hMprServer ∈ MPR_SERVER_HANDLE, hInterface ∈ winnt.HANDLE) (r ∈ minwindef.DWORD) { host expr call MprAdminInterfaceDisconnect stdcall lib "mprapi" }
+    pub fn MprAdminInterfaceUpdateRoutes(hMprServer ∈ MPR_SERVER_HANDLE, hInterface ∈ winnt.HANDLE, dwProtocolId ∈ minwindef.DWORD, hEvent ∈ winnt.HANDLE) (r ∈ minwindef.DWORD) { host expr call MprAdminInterfaceUpdateRoutes stdcall lib "mprapi" }
+    pub fn MprAdminInterfaceQueryUpdateResult(hMprServer ∈ MPR_SERVER_HANDLE, hInterface ∈ winnt.HANDLE, dwProtocolId ∈ minwindef.DWORD) (lpdwUpdateResult ∈ minwindef.DWORD, r ∈ minwindef.DWORD) { host expr call MprAdminInterfaceQueryUpdateResult(hMprServer, hInterface, dwProtocolId, &lpdwUpdateResult) stdcall lib "mprapi" }
+    pub fn MprAdminInterfaceUpdatePhonebookInfo(hMprServer ∈ MPR_SERVER_HANDLE, hInterface ∈ winnt.HANDLE) (r ∈ minwindef.DWORD) { host expr call MprAdminInterfaceUpdatePhonebookInfo stdcall lib "mprapi" }
+    pub fn MprAdminRegisterConnectionNotification(hMprServer ∈ MPR_SERVER_HANDLE, hEventNotification ∈ winnt.HANDLE) (r ∈ minwindef.DWORD) { host expr call MprAdminRegisterConnectionNotification stdcall lib "mprapi" }
+    pub fn MprAdminDeregisterConnectionNotification(hMprServer ∈ MPR_SERVER_HANDLE, hEventNotification ∈ winnt.HANDLE) (r ∈ minwindef.DWORD) { host expr call MprAdminDeregisterConnectionNotification stdcall lib "mprapi" }
+    pub fn MprAdminMIBServerDisconnect(hMibServer ∈ MIB_SERVER_HANDLE) () { host stmt call MprAdminMIBServerDisconnect stdcall lib "mprapi" }
+    pub fn MprConfigServerDisconnect(hMprConfig ∈ winnt.HANDLE) () { host stmt call MprConfigServerDisconnect stdcall lib "mprapi" }
+    pub fn MprConfigServerRefresh(hMprConfig ∈ winnt.HANDLE) (r ∈ minwindef.DWORD) { host expr call MprConfigServerRefresh stdcall lib "mprapi" }
+    pub fn MprConfigTransportDelete(hMprConfig ∈ winnt.HANDLE, hRouterTransport ∈ winnt.HANDLE) (r ∈ minwindef.DWORD) { host expr call MprConfigTransportDelete stdcall lib "mprapi" }
+    pub fn MprConfigTransportSetInfo(hMprConfig ∈ winnt.HANDLE, hRouterTransport ∈ winnt.HANDLE, pGlobalInfo ∈ Array(0..255), pClientInterfaceInfo ∈ Array(0..255), lpwsDLLPath ∈ Option(ptr)) (r ∈ minwindef.DWORD) where len(pGlobalInfo) <= 2^32-1 && len(pClientInterfaceInfo) <= 2^32-1 ensure pGlobalInfo' == pGlobalInfo && pClientInterfaceInfo' == pClientInterfaceInfo { host expr call MprConfigTransportSetInfo(hMprConfig, hRouterTransport, pGlobalInfo, len(pGlobalInfo), pClientInterfaceInfo, len(pClientInterfaceInfo), lpwsDLLPath) stdcall lib "mprapi" }
+    pub fn MprConfigInterfaceDelete(hMprConfig ∈ winnt.HANDLE, hRouterInterface ∈ winnt.HANDLE) (r ∈ minwindef.DWORD) { host expr call MprConfigInterfaceDelete stdcall lib "mprapi" }
+    pub fn MprConfigInterfaceTransportRemove(hMprConfig ∈ winnt.HANDLE, hRouterInterface ∈ winnt.HANDLE, hRouterIfTransport ∈ winnt.HANDLE) (r ∈ minwindef.DWORD) { host expr call MprConfigInterfaceTransportRemove stdcall lib "mprapi" }
+    pub fn MprConfigInterfaceTransportSetInfo(hMprConfig ∈ winnt.HANDLE, hRouterInterface ∈ winnt.HANDLE, hRouterIfTransport ∈ winnt.HANDLE, pInterfaceInfo ∈ Array(0..255)) (r ∈ minwindef.DWORD) where len(pInterfaceInfo) <= 2^32-1 ensure pInterfaceInfo' == pInterfaceInfo { host expr call MprConfigInterfaceTransportSetInfo(hMprConfig, hRouterInterface, hRouterIfTransport, pInterfaceInfo, len(pInterfaceInfo)) stdcall lib "mprapi" }
+    pub fn MprConfigFilterSetInfo(hMprConfig ∈ winnt.HANDLE, dwLevel ∈ minwindef.DWORD, dwTransportId ∈ minwindef.DWORD, lpBuffer ∈ minwindef.BYTE inout) (r ∈ minwindef.DWORD) { host expr call MprConfigFilterSetInfo(hMprConfig, dwLevel, dwTransportId, &lpBuffer) stdcall lib "mprapi" }
+    pub PID_IPX = 43
+    pub PID_IP = 33
+    pub PID_IPV6 = 87
+    pub PID_NBF = 63
+    pub PID_ATALK = 41
+    pub MPR_INTERFACE_OUT_OF_RESOURCES = 1
+    pub MPR_INTERFACE_ADMIN_DISABLED = 2
+    pub MPR_INTERFACE_CONNECTION_FAILURE = 4
+    pub MPR_INTERFACE_SERVICE_PAUSED = 8
+    pub MPR_INTERFACE_DIALOUT_HOURS_RESTRICTION = 16
+    pub MPR_INTERFACE_NO_MEDIA_SENSE = 32
+    pub MPR_INTERFACE_NO_DEVICE = 64
+    pub MPR_MaxDeviceType = 16
+    pub MPR_MaxPhoneNumber = 128
+    pub MPR_MaxIpAddress = 15
+    pub MPR_MaxIpxAddress = 21
+    pub MPR_MaxEntryName = 256
+    pub MPR_MaxDeviceName = 128
+    pub MPR_MaxCallbackNumber = 128
+    pub MPR_MaxAreaCode = 10
+    pub MPR_MaxPadType = 32
+    pub MPR_MaxX25Address = 200
+    pub MPR_MaxFacilities = 200
+    pub MPR_MaxUserData = 200
+    pub MPRIO_SpecificIpAddr = 2
+    pub MPRIO_SpecificNameServers = 4
+    pub MPRIO_IpHeaderCompression = 8
+    pub MPRIO_RemoteDefaultGateway = 16
+    pub MPRIO_DisableLcpExtensions = 32
+    pub MPRIO_SwCompression = 512
+    pub MPRIO_RequireEncryptedPw = 1024
+    pub MPRIO_RequireMsEncryptedPw = 2048
+    pub MPRIO_RequireDataEncryption = 4096
+    pub MPRIO_NetworkLogon = 8192
+    pub MPRIO_PromoteAlternates = 32768
+    pub MPRIO_SecureLocalFiles = 65536
+    pub MPRIO_RequireEAP = 131072
+    pub MPRIO_RequirePAP = 262144
+    pub MPRIO_RequireSPAP = 524288
+    pub MPRIO_SharedPhoneNumbers = 8388608
+    pub MPRIO_RequireCHAP = 134217728
+    pub MPRIO_RequireMsCHAP = 268435456
+    pub MPRIO_RequireMsCHAP2 = 536870912
+    pub MPRIO_IpSecPreSharedKey = 2147483648
+    pub MPRIO_RequireMachineCertificates = 16777216
+    pub MPRIO_UsePreSharedKeyForIkev2Initiator = 33554432
+    pub MPRIO_UsePreSharedKeyForIkev2Responder = 67108864
+    pub MPRNP_Ipx = 2
+    pub MPRNP_Ip = 4
+    pub MPRNP_Ipv6 = 8
+    pub MPRET_Phone = 1
+    pub MPRET_Vpn = 2
+    pub MPRDM_DialFirst = 0
+    pub MPRDM_DialAll = 1
+    pub MPRDM_DialAsNeeded = 2
+    pub MPRIDS_Disabled = 4294967295
+    pub MPRIDS_UseGlobalValue = 0
+    pub MPR_ET_None = 0
+    pub MPR_ET_Require = 1
+    pub MPR_ET_RequireMax = 2
+    pub MPR_ET_Optional = 3
+    pub MPR_VS_Default = 0
+    pub MPR_VS_PptpOnly = 1
+    pub MPR_VS_PptpFirst = 2
+    pub MPR_VS_L2tpOnly = 3
+    pub MPR_VS_L2tpFirst = 4
+    pub MPR_VS_Ikev2Only = 7
+    pub MPR_VS_Ikev2First = 8
+    pub MPR_ENABLE_RAS_ON_DEVICE = 1
+    pub MPR_ENABLE_ROUTING_ON_DEVICE = 2
+    pub IPADDRESSLEN = 15
+    pub IPXADDRESSLEN = 22
+    pub ATADDRESSLEN = 32
+    pub MAXIPADRESSLEN = 64
+    pub PPP_IPCP_VJ = 1
+    pub PPP_CCP_COMPRESSION = 1
+    pub PPP_CCP_ENCRYPTION40BITOLD = 16
+    pub PPP_CCP_ENCRYPTION40BIT = 32
+    pub PPP_CCP_ENCRYPTION128BIT = 64
+    pub PPP_CCP_ENCRYPTION56BIT = 128
+    pub PPP_CCP_HISTORYLESS = 16777216
+    pub PPP_LCP_PAP = 49187
+    pub PPP_LCP_SPAP = 49191
+    pub PPP_LCP_CHAP = 49699
+    pub PPP_LCP_EAP = 49703
+    pub PPP_LCP_CHAP_MD5 = 5
+    pub PPP_LCP_CHAP_MS = 128
+    pub PPP_LCP_CHAP_MSV2 = 129
+    pub PPP_LCP_MULTILINK_FRAMING = 1
+    pub PPP_LCP_PFC = 2
+    pub PPP_LCP_ACFC = 4
+    pub PPP_LCP_SSHF = 8
+    pub PPP_LCP_DES_56 = 16
+    pub PPP_LCP_3_DES = 32
+    pub PPP_LCP_AES_128 = 64
+    pub PPP_LCP_AES_256 = 128
+    pub PPP_LCP_AES_192 = 256
+    pub PPP_LCP_GCM_AES_128 = 512
+    pub PPP_LCP_GCM_AES_192 = 1024
+    pub PPP_LCP_GCM_AES_256 = 2048
+    pub RAS_FLAGS_PPP_CONNECTION = 1
+    pub RAS_FLAGS_MESSENGER_PRESENT = 2
+    pub RAS_FLAGS_QUARANTINE_PRESENT = 8
+    pub RAS_FLAGS_DORMANT = 32
+    pub RASPRIV_NoCallback = 1
+    pub RASPRIV_AdminSetCallback = 2
+    pub RASPRIV_CallerSetCallback = 4
+    pub RASPRIV_DialinPrivilege = 8
+    pub RASPRIV2_DialinPolicy = 1
+    pub RASPRIV_CallbackType = 7
+    pub MPRAPI_IKEV2_AUTH_USING_CERT = 1
+    pub MPRAPI_IKEV2_AUTH_USING_EAP = 2
+    pub MPRAPI_PPP_PROJECTION_INFO_TYPE = 1
+    pub MPRAPI_IKEV2_PROJECTION_INFO_TYPE = 2
+    pub MPRAPI_RAS_CONNECTION_OBJECT_REVISION_1 = 1
+    pub MPRAPI_MPR_IF_CUSTOM_CONFIG_OBJECT_REVISION_1 = 1
+    pub MPRAPI_IF_CUSTOM_CONFIG_FOR_IKEV2 = 1
+    pub MPRAPI_MPR_IF_CUSTOM_CONFIG_OBJECT_REVISION_3 = 3
+    pub MPRAPI_MPR_IF_CUSTOM_CONFIG_OBJECT_REVISION_2 = 2
+    pub MPRAPI_IKEV2_SET_TUNNEL_CONFIG_PARAMS = 1
+    pub MPRAPI_L2TP_SET_TUNNEL_CONFIG_PARAMS = 1
+    pub MAX_SSTP_HASH_SIZE = 32
+    pub MPRAPI_MPR_SERVER_OBJECT_REVISION_1 = 1
+    pub MPRAPI_MPR_SERVER_OBJECT_REVISION_2 = 2
+    pub MPRAPI_MPR_SERVER_OBJECT_REVISION_3 = 3
+    pub MPRAPI_MPR_SERVER_OBJECT_REVISION_4 = 4
+    pub MPRAPI_MPR_SERVER_OBJECT_REVISION_5 = 5
+    pub MPRAPI_MPR_SERVER_SET_CONFIG_OBJECT_REVISION_1 = 1
+    pub MPRAPI_MPR_SERVER_SET_CONFIG_OBJECT_REVISION_2 = 2
+    pub MPRAPI_MPR_SERVER_SET_CONFIG_OBJECT_REVISION_3 = 3
+    pub MPRAPI_MPR_SERVER_SET_CONFIG_OBJECT_REVISION_4 = 4
+    pub MPRAPI_MPR_SERVER_SET_CONFIG_OBJECT_REVISION_5 = 5
+    pub MPRAPI_SET_CONFIG_PROTOCOL_FOR_PPTP = 1
+    pub MPRAPI_SET_CONFIG_PROTOCOL_FOR_L2TP = 2
+    pub MPRAPI_SET_CONFIG_PROTOCOL_FOR_SSTP = 4
+    pub MPRAPI_SET_CONFIG_PROTOCOL_FOR_IKEV2 = 8
+    pub MPRAPI_SET_CONFIG_PROTOCOL_FOR_GRE = 16
+    pub ALLOW_NO_AUTH = 1
+    pub DO_NOT_ALLOW_NO_AUTH = 0
+    pub MPRAPI_RAS_UPDATE_CONNECTION_OBJECT_REVISION_1 = 1
+    pub MPRAPI_ADMIN_DLL_VERSION_1 = 1
+    pub MPRAPI_ADMIN_DLL_VERSION_2 = 2
+    pub ROUTER_IF_TYPE_CLIENT = 0
+    pub ROUTER_IF_TYPE_HOME_ROUTER = 1
+    pub ROUTER_IF_TYPE_FULL_ROUTER = 2
+    pub ROUTER_IF_TYPE_DEDICATED = 3
+    pub ROUTER_IF_TYPE_INTERNAL = 4
+    pub ROUTER_IF_TYPE_LOOPBACK = 5
+    pub ROUTER_IF_TYPE_TUNNEL1 = 6
+    pub ROUTER_IF_TYPE_DIALOUT = 7
+    pub ROUTER_IF_TYPE_MAX = 8
+    pub ROUTER_IF_STATE_UNREACHABLE = 0
+    pub ROUTER_IF_STATE_DISCONNECTED = 1
+    pub ROUTER_IF_STATE_CONNECTING = 2
+    pub ROUTER_IF_STATE_CONNECTED = 3
+    pub RAS_PORT_NON_OPERATIONAL = 0
+    pub RAS_PORT_DISCONNECTED = 1
+    pub RAS_PORT_CALLING_BACK = 2
+    pub RAS_PORT_LISTENING = 3
+    pub RAS_PORT_AUTHENTICATING = 4
+    pub RAS_PORT_AUTHENTICATED = 5
+    pub RAS_PORT_INITIALIZING = 6
+    pub RAS_HARDWARE_OPERATIONAL = 0
+    pub RAS_HARDWARE_FAILURE = 1
+    pub RAS_QUAR_STATE_NORMAL = 0
+    pub RAS_QUAR_STATE_QUARANTINE = 1
+    pub RAS_QUAR_STATE_PROBATION = 2
+    pub RAS_QUAR_STATE_NOT_CAPABLE = 3
+    pub MPRAPI_OBJECT_TYPE_RAS_CONNECTION_OBJECT = 1
+    pub MPRAPI_OBJECT_TYPE_MPR_SERVER_OBJECT = 2
+    pub MPRAPI_OBJECT_TYPE_MPR_SERVER_SET_CONFIG_OBJECT = 3
+    pub MPRAPI_OBJECT_TYPE_AUTH_VALIDATION_OBJECT = 4
+    pub MPRAPI_OBJECT_TYPE_UPDATE_CONNECTION_OBJECT = 5
+    pub MPRAPI_OBJECT_TYPE_IF_CUSTOM_CONFIG_OBJECT = 6
+    pub MPR_VPN_TS_IPv4_ADDR_RANGE = 7
+    pub MPR_VPN_TS_IPv6_ADDR_RANGE = 8
+}
+// left out, MPR_IF_CUSTOMINFOEX2: it holds an address, and a program has none to give: MprAdminInterfaceSetCustomInfoEx, MprConfigInterfaceSetCustomInfoEx
+// left out, MPR_SERVER_SET_CONFIG_EX1: it holds an address, and a program has none to give: MprAdminServerSetInfoEx, MprConfigServerSetInfoEx
+// left out, RAS_CONNECTION_EX: its field wszInterfaceName is an array of UTF-16, and only bytes are held inside a record: MprAdminConnectionGetInfoEx
+// left out, RAS_UPDATE_CONNECTION: its field wszLocalEndpointAddress is an array of UTF-16, and only bytes are held inside a record: MprAdminUpdateConnection
+// left out, UTF-16 text: MprAdminEstablishDomainRasServer, MprAdminGetPDCServer, MprAdminInterfaceGetCredentials, MprAdminInterfaceGetHandle, MprAdminInterfaceSetCredentials, MprAdminIsDomainRasServer, MprAdminIsServiceInitialized, MprAdminIsServiceRunning, MprAdminSendUserMessage, MprAdminTransportCreate, MprAdminUserGetInfo, MprAdminUserSetInfo, MprConfigGetFriendlyName, MprConfigGetGuidName, MprConfigInterfaceGetHandle, MprConfigServerBackup, MprConfigServerRestore
+// left out, a count written dwLevel == 1 ? sizeof(MPR_DEVICE_1) : sizeof(MPR_DEVICE_0): MprAdminInterfaceDeviceSetInfo
+// left out, a count written dwLevel == 1 ? sizeof(MPR_INTERFACE_1) : sizeof(MPR_INTERFACE_0): MprConfigInterfaceCreate, MprConfigInterfaceSetInfo
+// left out, a count written dwLevel == 1 ? sizeof(MPR_SERVER_1) : sizeof(MPR_SERVER_2): MprAdminServerSetInfo, MprConfigServerSetInfo
+// left out, a count written sizeof(MPR_FILTER_0): MprConfigFilterGetInfo
+// left out, a handle answered through a pointer: MprAdminInterfaceCreate, MprAdminMIBServerConnect, MprAdminServerConnect, MprConfigInterfaceTransportAdd, MprConfigInterfaceTransportGetHandle, MprConfigServerConnect, MprConfigTransportCreate, MprConfigTransportGetHandle
+// left out, a pointer to what the header does not say: MprAdminBufferFree, MprAdminMIBBufferFree, MprAdminMIBEntryCreate, MprAdminMIBEntryDelete, MprAdminMIBEntryGet, MprAdminMIBEntryGetFirst, MprAdminMIBEntryGetNext, MprAdminMIBEntrySet, MprConfigBufferFree, MprConfigServerInstall, MprInfoBlockAdd, MprInfoBlockFind, MprInfoBlockQuerySize, MprInfoBlockRemove, MprInfoBlockSet, MprInfoDelete, MprInfoDuplicate, MprInfoRemoveAll
+// left out, a pointer whose direction the header does not say: MprAdminConnectionEnum, MprAdminInterfaceEnum, MprAdminPortEnum, MprConfigInterfaceEnum, MprConfigInterfaceTransportEnum, MprConfigInterfaceTransportGetInfo, MprConfigTransportEnum
+// left out, an address answered through a pointer: MprAdminConnectionEnumEx, MprAdminConnectionGetInfo, MprAdminDeviceEnum, MprAdminGetErrorString, MprAdminInterfaceDeviceGetInfo, MprAdminInterfaceGetCredentialsEx, MprAdminInterfaceGetInfo, MprAdminInterfaceTransportGetInfo, MprAdminPortGetInfo, MprAdminServerGetCredentials, MprAdminServerGetInfo, MprConfigInterfaceGetInfo, MprConfigServerGetInfo, MprConfigTransportGetInfo, MprInfoCreate

@@ -1,0 +1,20 @@
+fn	LZStart	dll=lz32 x86=0	_Success_(return >= 0) _Check_return_ INT __stdcall LZStart(void)
+fn	LZDone	dll=lz32 x86=0	void __stdcall LZDone(void)
+fn	CopyLZFile	dll=lz32 x86=8	_Success_(return >= 0) _Check_return_ LONG __stdcall CopyLZFile(_In_ INT hfSource, _In_ INT hfDest)
+fn	LZCopy	dll=lz32 x86=8	_Success_(return >= 0) _Check_return_ LONG __stdcall LZCopy(_In_ INT hfSource, _In_ INT hfDest)
+fn	LZInit	dll=lz32 x86=4	_Success_(return >= 0) _Check_return_ INT __stdcall LZInit(_In_ INT hfSource)
+fn	GetExpandedNameA	dll=lz32 x86=8	_Success_(return >= 0) _Check_return_ INT __stdcall GetExpandedNameA(_In_ LPSTR lpszSource, _Out_writes_(260) LPSTR lpszBuffer)
+fn	GetExpandedNameW	dll=lz32 x86=8	_Success_(return >= 0) _Check_return_ INT __stdcall GetExpandedNameW(_In_ LPWSTR lpszSource, _Out_writes_(260) LPWSTR lpszBuffer)
+fn	LZOpenFileA	dll=lz32 x86=12	_Success_(return >= 0) _Check_return_ INT __stdcall LZOpenFileA(_In_ LPSTR lpFileName, _Inout_ LPOFSTRUCT lpReOpenBuf, _In_ WORD wStyle)
+fn	LZOpenFileW	dll=lz32 x86=12	_Success_(return >= 0) _Check_return_ INT __stdcall LZOpenFileW(_In_ LPWSTR lpFileName, _Inout_ LPOFSTRUCT lpReOpenBuf, _In_ WORD wStyle)
+fn	LZSeek	dll=lz32 x86=12	_Success_(return >= 0) _Check_return_ LONG __stdcall LZSeek(_In_ INT hFile, _In_ LONG lOffset, _In_ INT iOrigin)
+fn	LZRead	dll=lz32 x86=12	_Success_(return >= 0) _Check_return_ INT __stdcall LZRead(_In_ INT hFile, _Out_writes_bytes_to_(cbRead, return) CHAR *lpBuffer, _In_ INT cbRead)
+fn	LZClose	dll=lz32 x86=4	void __stdcall LZClose(_In_ INT hFile)
+const	LZERROR_BADINHANDLE	-1
+const	LZERROR_BADOUTHANDLE	-2
+const	LZERROR_READ	-3
+const	LZERROR_WRITE	-4
+const	LZERROR_GLOBALLOC	-5
+const	LZERROR_GLOBLOCK	-6
+const	LZERROR_BADVALUE	-7
+const	LZERROR_UNKNOWNALG	-8

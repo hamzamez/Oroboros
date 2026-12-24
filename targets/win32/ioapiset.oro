@@ -1,0 +1,16 @@
+// ioapiset.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/ioapiset.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/ioapiset {
+    use windows/basetsd
+    use windows/minwindef
+    use windows/winnt
+    pub fn CreateIoCompletionPort(FileHandle ∈ winnt.HANDLE, ExistingCompletionPort ∈ Option(winnt.HANDLE), CompletionKey ∈ basetsd.ULONG_PTR, NumberOfConcurrentThreads ∈ minwindef.DWORD) (r ∈ Option(winnt.HANDLE)) { host expr call CreateIoCompletionPort stdcall lib "kernel32" niche NULL }
+    pub fn PostQueuedCompletionStatus(CompletionPort ∈ winnt.HANDLE, dwNumberOfBytesTransferred ∈ minwindef.DWORD, dwCompletionKey ∈ basetsd.ULONG_PTR, lpOverlapped ∈ Option(ptr)) (r ∈ minwindef.BOOL) { host expr call PostQueuedCompletionStatus stdcall lib "kernel32" }
+    pub fn DeviceIoControl(hDevice ∈ winnt.HANDLE, dwIoControlCode ∈ minwindef.DWORD, lpInBuffer ∈ Array(0..255), lpOutBuffer ∈ Array(0..255) inout, lpOverlapped ∈ Option(ptr)) (lpBytesReturned ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where len(lpInBuffer) <= 2^32-1 && len(lpOutBuffer) <= 2^32-1 ensure lpInBuffer' == lpInBuffer { host expr call DeviceIoControl(hDevice, dwIoControlCode, lpInBuffer, len(lpInBuffer), lpOutBuffer, len(lpOutBuffer), &lpBytesReturned, lpOverlapped) stdcall lib "kernel32" }
+    pub fn CancelIoEx(hFile ∈ winnt.HANDLE, lpOverlapped ∈ Option(ptr)) (r ∈ minwindef.BOOL) { host expr call CancelIoEx stdcall lib "kernel32" }
+    pub fn CancelIo(hFile ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) { host expr call CancelIo stdcall lib "kernel32" }
+    pub fn CancelSynchronousIo(hThread ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) { host expr call CancelSynchronousIo stdcall lib "kernel32" }
+}
+// left out, a table of OVERLAPPED_ENTRY, and a C table here is of bytes: GetQueuedCompletionStatusEx
+// left out, an address answered through a pointer: GetQueuedCompletionStatus
+// left out, lpOverlapped: its OVERLAPPED is the host's until later, and SAL does not say until when: GetOverlappedResult, GetOverlappedResultEx

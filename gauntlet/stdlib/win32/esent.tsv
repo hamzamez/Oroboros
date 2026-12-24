@@ -1,0 +1,1371 @@
+fn	JetInit	dll=esent x86=4	JET_ERR __stdcall JetInit(_Inout_opt_ JET_INSTANCE *pinstance)
+fn	JetInit2	dll=esent x86=8	JET_ERR __stdcall JetInit2(_Inout_opt_ JET_INSTANCE *pinstance, _In_ JET_GRBIT grbit)
+fn	JetInit3A	dll=esent x86=12	JET_ERR __stdcall JetInit3A(_Inout_opt_ JET_INSTANCE *pinstance, _In_opt_ JET_RSTINFO_A *prstInfo, _In_ JET_GRBIT grbit)
+fn	JetInit3W	dll=esent x86=12	JET_ERR __stdcall JetInit3W(_Inout_opt_ JET_INSTANCE *pinstance, _In_opt_ JET_RSTINFO_W *prstInfo, _In_ JET_GRBIT grbit)
+fn	JetCreateInstanceA	dll=esent x86=8	JET_ERR __stdcall JetCreateInstanceA(_Out_ JET_INSTANCE *pinstance, _In_opt_ JET_PCSTR szInstanceName)
+fn	JetCreateInstanceW	dll=esent x86=8	JET_ERR __stdcall JetCreateInstanceW(_Out_ JET_INSTANCE *pinstance, _In_opt_ JET_PCWSTR szInstanceName)
+fn	JetCreateInstance2A	dll=esent x86=16	JET_ERR __stdcall JetCreateInstance2A(_Out_ JET_INSTANCE *pinstance, _In_opt_ JET_PCSTR szInstanceName, _In_opt_ JET_PCSTR szDisplayName, _In_ JET_GRBIT grbit)
+fn	JetCreateInstance2W	dll=esent x86=16	JET_ERR __stdcall JetCreateInstance2W(_Out_ JET_INSTANCE *pinstance, _In_opt_ JET_PCWSTR szInstanceName, _In_opt_ JET_PCWSTR szDisplayName, _In_ JET_GRBIT grbit)
+fn	JetGetInstanceMiscInfo	dll=esent x86=16	JET_ERR __stdcall JetGetInstanceMiscInfo(_In_ JET_INSTANCE instance, _Out_writes_bytes_(cbMax) JET_PVOID pvResult, _In_ JET_UINT32 cbMax, _In_ JET_UINT32 InfoLevel)
+fn	JetTerm	dll=esent x86=4	JET_ERR __stdcall JetTerm(_In_ JET_INSTANCE instance)
+fn	JetTerm2	dll=esent x86=8	JET_ERR __stdcall JetTerm2(_In_ JET_INSTANCE instance, _In_ JET_GRBIT grbit)
+fn	JetStopService	dll=esent x86=0	JET_ERR __stdcall JetStopService()
+fn	JetStopServiceInstance	dll=esent x86=4	JET_ERR __stdcall JetStopServiceInstance(_In_ JET_INSTANCE instance)
+fn	JetStopServiceInstance2	dll=esent x86=8	JET_ERR __stdcall JetStopServiceInstance2(_In_ JET_INSTANCE instance, _In_ const JET_GRBIT grbit)
+fn	JetStopBackup	dll=esent x86=0	JET_ERR __stdcall JetStopBackup()
+fn	JetStopBackupInstance	dll=esent x86=4	JET_ERR __stdcall JetStopBackupInstance(_In_ JET_INSTANCE instance)
+fn	JetSetSystemParameterA	dll=esent x86=20	JET_ERR __stdcall JetSetSystemParameterA(_Inout_opt_ JET_INSTANCE *pinstance, _In_opt_ JET_SESID sesid, _In_ JET_UINT32 paramid, _In_opt_ JET_API_PTR lParam, _In_opt_ JET_PCSTR szParam)
+fn	JetSetSystemParameterW	dll=esent x86=20	JET_ERR __stdcall JetSetSystemParameterW(_Inout_opt_ JET_INSTANCE *pinstance, _In_opt_ JET_SESID sesid, _In_ JET_UINT32 paramid, _In_opt_ JET_API_PTR lParam, _In_opt_ JET_PCWSTR szParam)
+fn	JetGetSystemParameterA	dll=esent x86=24	JET_ERR __stdcall JetGetSystemParameterA(_In_ JET_INSTANCE instance, _In_opt_ JET_SESID sesid, _In_ JET_UINT32 paramid, _Out_opt_ JET_API_PTR *plParam, _Out_writes_bytes_opt_(cbMax) JET_PSTR szParam, _In_ JET_UINT32 cbMax)
+fn	JetGetSystemParameterW	dll=esent x86=24	JET_ERR __stdcall JetGetSystemParameterW(_In_ JET_INSTANCE instance, _In_opt_ JET_SESID sesid, _In_ JET_UINT32 paramid, _Out_opt_ JET_API_PTR *plParam, _Out_writes_bytes_opt_(cbMax) JET_PWSTR szParam, _In_ JET_UINT32 cbMax)
+fn	JetEnableMultiInstanceA	dll=esent x86=12	JET_ERR __stdcall JetEnableMultiInstanceA(_In_reads_opt_(csetsysparam) JET_SETSYSPARAM_A *psetsysparam, _In_ JET_UINT32 csetsysparam, _Out_opt_ JET_UINT32 *pcsetsucceed)
+fn	JetEnableMultiInstanceW	dll=esent x86=12	JET_ERR __stdcall JetEnableMultiInstanceW(_In_reads_opt_(csetsysparam) JET_SETSYSPARAM_W *psetsysparam, _In_ JET_UINT32 csetsysparam, _Out_opt_ JET_UINT32 *pcsetsucceed)
+fn	JetGetThreadStats	dll=esent x86=8	JET_ERR __stdcall JetGetThreadStats(_Out_writes_bytes_(cbMax) JET_PVOID pvResult, _In_ JET_UINT32 cbMax)
+fn	JetBeginSessionA	dll=esent x86=16	JET_ERR __stdcall JetBeginSessionA(_In_ JET_INSTANCE instance, _Out_ JET_SESID *psesid, _In_opt_ JET_PCSTR szUserName, _In_opt_ JET_PCSTR szPassword)
+fn	JetBeginSessionW	dll=esent x86=16	JET_ERR __stdcall JetBeginSessionW(_In_ JET_INSTANCE instance, _Out_ JET_SESID *psesid, _In_opt_ JET_PCWSTR szUserName, _In_opt_ JET_PCWSTR szPassword)
+fn	JetDupSession	dll=esent x86=8	JET_ERR __stdcall JetDupSession(_In_ JET_SESID sesid, _Out_ JET_SESID *psesid)
+fn	JetEndSession	dll=esent x86=8	JET_ERR __stdcall JetEndSession(_In_ JET_SESID sesid, _In_ JET_GRBIT grbit)
+fn	JetGetVersion	dll=esent x86=8	JET_ERR __stdcall JetGetVersion(_In_ JET_SESID sesid, _Out_ JET_UINT32 *pwVersion)
+fn	JetIdle	dll=esent x86=8	JET_ERR __stdcall JetIdle(_In_ JET_SESID sesid, _In_ JET_GRBIT grbit)
+fn	JetCreateDatabaseA	dll=esent x86=20	JET_ERR __stdcall JetCreateDatabaseA(_In_ JET_SESID sesid, _In_ JET_PCSTR szFilename, _In_opt_ JET_PCSTR szConnect, _Out_ JET_DBID *pdbid, _In_ JET_GRBIT grbit)
+fn	JetCreateDatabaseW	dll=esent x86=20	JET_ERR __stdcall JetCreateDatabaseW(_In_ JET_SESID sesid, _In_ JET_PCWSTR szFilename, _In_opt_ JET_PCWSTR szConnect, _Out_ JET_DBID *pdbid, _In_ JET_GRBIT grbit)
+fn	JetCreateDatabase2A	dll=esent x86=20	JET_ERR __stdcall JetCreateDatabase2A(_In_ JET_SESID sesid, _In_ JET_PCSTR szFilename, _In_ const JET_UINT32 cpgDatabaseSizeMax, _Out_ JET_DBID *pdbid, _In_ JET_GRBIT grbit)
+fn	JetCreateDatabase2W	dll=esent x86=20	JET_ERR __stdcall JetCreateDatabase2W(_In_ JET_SESID sesid, _In_ JET_PCWSTR szFilename, _In_ const JET_UINT32 cpgDatabaseSizeMax, _Out_ JET_DBID *pdbid, _In_ JET_GRBIT grbit)
+fn	JetAttachDatabaseA	dll=esent x86=12	JET_ERR __stdcall JetAttachDatabaseA(_In_ JET_SESID sesid, _In_ JET_PCSTR szFilename, _In_ JET_GRBIT grbit)
+fn	JetAttachDatabaseW	dll=esent x86=12	JET_ERR __stdcall JetAttachDatabaseW(_In_ JET_SESID sesid, _In_ JET_PCWSTR szFilename, _In_ JET_GRBIT grbit)
+fn	JetAttachDatabase2A	dll=esent x86=16	JET_ERR __stdcall JetAttachDatabase2A(_In_ JET_SESID sesid, _In_ JET_PCSTR szFilename, _In_ const JET_UINT32 cpgDatabaseSizeMax, _In_ JET_GRBIT grbit)
+fn	JetAttachDatabase2W	dll=esent x86=16	JET_ERR __stdcall JetAttachDatabase2W(_In_ JET_SESID sesid, _In_ JET_PCWSTR szFilename, _In_ const JET_UINT32 cpgDatabaseSizeMax, _In_ JET_GRBIT grbit)
+fn	JetDetachDatabaseA	dll=esent x86=8	JET_ERR __stdcall JetDetachDatabaseA(_In_ JET_SESID sesid, _In_opt_ JET_PCSTR szFilename)
+fn	JetDetachDatabaseW	dll=esent x86=8	JET_ERR __stdcall JetDetachDatabaseW(_In_ JET_SESID sesid, _In_opt_ JET_PCWSTR szFilename)
+fn	JetDetachDatabase2A	dll=esent x86=12	JET_ERR __stdcall JetDetachDatabase2A(_In_ JET_SESID sesid, _In_opt_ JET_PCSTR szFilename, _In_ JET_GRBIT grbit)
+fn	JetDetachDatabase2W	dll=esent x86=12	JET_ERR __stdcall JetDetachDatabase2W(_In_ JET_SESID sesid, _In_opt_ JET_PCWSTR szFilename, _In_ JET_GRBIT grbit)
+fn	JetGetObjectInfoA	dll=esent x86=32	JET_ERR __stdcall JetGetObjectInfoA(_In_ JET_SESID sesid, _In_ JET_DBID dbid, _In_ JET_OBJTYP objtyp, _In_opt_ JET_PCSTR szContainerName, _In_opt_ JET_PCSTR szObjectName, _Out_writes_bytes_(cbMax) JET_PVOID pvResult, _In_ JET_UINT32 cbMax, _In_ JET_UINT32 InfoLevel)
+fn	JetGetObjectInfoW	dll=esent x86=32	JET_ERR __stdcall JetGetObjectInfoW(_In_ JET_SESID sesid, _In_ JET_DBID dbid, _In_ JET_OBJTYP objtyp, _In_opt_ JET_PCWSTR szContainerName, _In_opt_ JET_PCWSTR szObjectName, _Out_writes_bytes_(cbMax) JET_PVOID pvResult, _In_ JET_UINT32 cbMax, _In_ JET_UINT32 InfoLevel)
+fn	JetGetTableInfoA	dll=esent x86=20	JET_ERR __stdcall JetGetTableInfoA(_In_ JET_SESID sesid, _In_ JET_TABLEID tableid, _Out_writes_bytes_(cbMax) JET_PVOID pvResult, _In_ JET_UINT32 cbMax, _In_ JET_UINT32 InfoLevel)
+fn	JetGetTableInfoW	dll=esent x86=20	JET_ERR __stdcall JetGetTableInfoW(_In_ JET_SESID sesid, _In_ JET_TABLEID tableid, _Out_writes_bytes_(cbMax) JET_PVOID pvResult, _In_ JET_UINT32 cbMax, _In_ JET_UINT32 InfoLevel)
+fn	JetCreateTableA	dll=esent x86=24	JET_ERR __stdcall JetCreateTableA(_In_ JET_SESID sesid, _In_ JET_DBID dbid, _In_ JET_PCSTR szTableName, _In_ JET_UINT32 lPages, _In_ JET_UINT32 lDensity, _Out_ JET_TABLEID *ptableid)
+fn	JetCreateTableW	dll=esent x86=24	JET_ERR __stdcall JetCreateTableW(_In_ JET_SESID sesid, _In_ JET_DBID dbid, _In_ JET_PCWSTR szTableName, _In_ JET_UINT32 lPages, _In_ JET_UINT32 lDensity, _Out_ JET_TABLEID *ptableid)
+fn	JetCreateTableColumnIndexA	dll=esent x86=12	JET_ERR __stdcall JetCreateTableColumnIndexA(_In_ JET_SESID sesid, _In_ JET_DBID dbid, _Inout_ JET_TABLECREATE_A *ptablecreate)
+fn	JetCreateTableColumnIndexW	dll=esent x86=12	JET_ERR __stdcall JetCreateTableColumnIndexW(_In_ JET_SESID sesid, _In_ JET_DBID dbid, _Inout_ JET_TABLECREATE_W *ptablecreate)
+fn	JetCreateTableColumnIndex2A	dll=esent x86=12	JET_ERR __stdcall JetCreateTableColumnIndex2A(_In_ JET_SESID sesid, _In_ JET_DBID dbid, _Inout_ JET_TABLECREATE2_A *ptablecreate)
+fn	JetCreateTableColumnIndex2W	dll=esent x86=12	JET_ERR __stdcall JetCreateTableColumnIndex2W(_In_ JET_SESID sesid, _In_ JET_DBID dbid, _Inout_ JET_TABLECREATE2_W *ptablecreate)
+fn	JetCreateTableColumnIndex3A	dll=esent x86=12	JET_ERR __stdcall JetCreateTableColumnIndex3A(_In_ JET_SESID sesid, _In_ JET_DBID dbid, _Inout_ JET_TABLECREATE3_A *ptablecreate)
+fn	JetCreateTableColumnIndex3W	dll=esent x86=12	JET_ERR __stdcall JetCreateTableColumnIndex3W(_In_ JET_SESID sesid, _In_ JET_DBID dbid, _Inout_ JET_TABLECREATE3_W *ptablecreate)
+fn	JetCreateTableColumnIndex4A	dll=esent x86=12	JET_ERR __stdcall JetCreateTableColumnIndex4A(_In_ JET_SESID sesid, _In_ JET_DBID dbid, _Inout_ JET_TABLECREATE4_A *ptablecreate)
+fn	JetCreateTableColumnIndex4W	dll=esent x86=12	JET_ERR __stdcall JetCreateTableColumnIndex4W(_In_ JET_SESID sesid, _In_ JET_DBID dbid, _Inout_ JET_TABLECREATE4_W *ptablecreate)
+fn	JetDeleteTableA	dll=esent x86=12	JET_ERR __stdcall JetDeleteTableA(_In_ JET_SESID sesid, _In_ JET_DBID dbid, _In_ JET_PCSTR szTableName)
+fn	JetDeleteTableW	dll=esent x86=12	JET_ERR __stdcall JetDeleteTableW(_In_ JET_SESID sesid, _In_ JET_DBID dbid, _In_ JET_PCWSTR szTableName)
+fn	JetRenameTableA	dll=esent x86=16	JET_ERR __stdcall JetRenameTableA(_In_ JET_SESID sesid, _In_ JET_DBID dbid, _In_ JET_PCSTR szName, _In_ JET_PCSTR szNameNew)
+fn	JetRenameTableW	dll=esent x86=16	JET_ERR __stdcall JetRenameTableW(_In_ JET_SESID sesid, _In_ JET_DBID dbid, _In_ JET_PCWSTR szName, _In_ JET_PCWSTR szNameNew)
+fn	JetGetTableColumnInfoA	dll=esent x86=24	JET_ERR __stdcall JetGetTableColumnInfoA(_In_ JET_SESID sesid, _In_ JET_TABLEID tableid, _In_opt_ JET_PCSTR szColumnName, _Out_writes_bytes_(cbMax) JET_PVOID pvResult, _In_ JET_UINT32 cbMax, _In_ JET_UINT32 InfoLevel)
+fn	JetGetTableColumnInfoW	dll=esent x86=24	JET_ERR __stdcall JetGetTableColumnInfoW(_In_ JET_SESID sesid, _In_ JET_TABLEID tableid, _In_opt_ JET_PCWSTR szColumnName, _Out_writes_bytes_(cbMax) JET_PVOID pvResult, _In_ JET_UINT32 cbMax, _In_ JET_UINT32 InfoLevel)
+fn	JetGetColumnInfoA	dll=esent x86=28	JET_ERR __stdcall JetGetColumnInfoA(_In_ JET_SESID sesid, _In_ JET_DBID dbid, _In_ JET_PCSTR szTableName, _In_opt_ JET_PCSTR pColumnNameOrId, _Out_writes_bytes_(cbMax) JET_PVOID pvResult, _In_ JET_UINT32 cbMax, _In_ JET_UINT32 InfoLevel)
+fn	JetGetColumnInfoW	dll=esent x86=28	JET_ERR __stdcall JetGetColumnInfoW(_In_ JET_SESID sesid, _In_ JET_DBID dbid, _In_ JET_PCWSTR szTableName, _In_opt_ JET_PCWSTR pwColumnNameOrId, _Out_writes_bytes_(cbMax) JET_PVOID pvResult, _In_ JET_UINT32 cbMax, _In_ JET_UINT32 InfoLevel)
+fn	JetAddColumnA	dll=esent x86=28	JET_ERR __stdcall JetAddColumnA(_In_ JET_SESID sesid, _In_ JET_TABLEID tableid, _In_ JET_PCSTR szColumnName, _In_ const JET_COLUMNDEF *pcolumndef, _In_reads_bytes_opt_(cbDefault) JET_PCVOID pvDefault, _In_ JET_UINT32 cbDefault, _Out_opt_ JET_COLUMNID *pcolumnid)
+fn	JetAddColumnW	dll=esent x86=28	JET_ERR __stdcall JetAddColumnW(_In_ JET_SESID sesid, _In_ JET_TABLEID tableid, _In_ JET_PCWSTR szColumnName, _In_ const JET_COLUMNDEF *pcolumndef, _In_reads_bytes_opt_(cbDefault) JET_PCVOID pvDefault, _In_ JET_UINT32 cbDefault, _Out_opt_ JET_COLUMNID *pcolumnid)
+fn	JetDeleteColumnA	dll=esent x86=12	JET_ERR __stdcall JetDeleteColumnA(_In_ JET_SESID sesid, _In_ JET_TABLEID tableid, _In_ JET_PCSTR szColumnName)
+fn	JetDeleteColumnW	dll=esent x86=12	JET_ERR __stdcall JetDeleteColumnW(_In_ JET_SESID sesid, _In_ JET_TABLEID tableid, _In_ JET_PCWSTR szColumnName)
+fn	JetDeleteColumn2A	dll=esent x86=16	JET_ERR __stdcall JetDeleteColumn2A(_In_ JET_SESID sesid, _In_ JET_TABLEID tableid, _In_ JET_PCSTR szColumnName, _In_ const JET_GRBIT grbit)
+fn	JetDeleteColumn2W	dll=esent x86=16	JET_ERR __stdcall JetDeleteColumn2W(_In_ JET_SESID sesid, _In_ JET_TABLEID tableid, _In_ JET_PCWSTR szColumnName, _In_ const JET_GRBIT grbit)
+fn	JetRenameColumnA	dll=esent x86=20	JET_ERR __stdcall JetRenameColumnA(_In_ JET_SESID sesid, _In_ JET_TABLEID tableid, _In_ JET_PCSTR szName, _In_ JET_PCSTR szNameNew, _In_ JET_GRBIT grbit)
+fn	JetRenameColumnW	dll=esent x86=20	JET_ERR __stdcall JetRenameColumnW(_In_ JET_SESID sesid, _In_ JET_TABLEID tableid, _In_ JET_PCWSTR szName, _In_ JET_PCWSTR szNameNew, _In_ JET_GRBIT grbit)
+fn	JetSetColumnDefaultValueA	dll=esent x86=28	JET_ERR __stdcall JetSetColumnDefaultValueA(_In_ JET_SESID sesid, _In_ JET_DBID dbid, _In_ JET_PCSTR szTableName, _In_ JET_PCSTR szColumnName, _In_reads_bytes_(cbData) JET_PCVOID pvData, _In_ const JET_UINT32 cbData, _In_ const JET_GRBIT grbit)
+fn	JetSetColumnDefaultValueW	dll=esent x86=28	JET_ERR __stdcall JetSetColumnDefaultValueW(_In_ JET_SESID sesid, _In_ JET_DBID dbid, _In_ JET_PCWSTR szTableName, _In_ JET_PCWSTR szColumnName, _In_reads_bytes_(cbData) JET_PCVOID pvData, _In_ const JET_UINT32 cbData, _In_ const JET_GRBIT grbit)
+fn	JetGetTableIndexInfoA	dll=esent x86=24	JET_ERR __stdcall JetGetTableIndexInfoA(_In_ JET_SESID sesid, _In_ JET_TABLEID tableid, _In_opt_ JET_PCSTR szIndexName, _Out_writes_bytes_(cbResult) JET_PVOID pvResult, _In_ JET_UINT32 cbResult, _In_ JET_UINT32 InfoLevel)
+fn	JetGetTableIndexInfoW	dll=esent x86=24	JET_ERR __stdcall JetGetTableIndexInfoW(_In_ JET_SESID sesid, _In_ JET_TABLEID tableid, _In_opt_ JET_PCWSTR szIndexName, _Out_writes_bytes_(cbResult) JET_PVOID pvResult, _In_ JET_UINT32 cbResult, _In_ JET_UINT32 InfoLevel)
+fn	JetGetIndexInfoA	dll=esent x86=28	JET_ERR __stdcall JetGetIndexInfoA(_In_ JET_SESID sesid, _In_ JET_DBID dbid, _In_ JET_PCSTR szTableName, _In_opt_ JET_PCSTR szIndexName, _Out_writes_bytes_(cbResult) JET_PVOID pvResult, _In_ JET_UINT32 cbResult, _In_ JET_UINT32 InfoLevel)
+fn	JetGetIndexInfoW	dll=esent x86=28	JET_ERR __stdcall JetGetIndexInfoW(_In_ JET_SESID sesid, _In_ JET_DBID dbid, _In_ JET_PCWSTR szTableName, _In_opt_ JET_PCWSTR szIndexName, _Out_writes_bytes_(cbResult) JET_PVOID pvResult, _In_ JET_UINT32 cbResult, _In_ JET_UINT32 InfoLevel)
+fn	JetCreateIndexA	dll=esent x86=28	JET_ERR __stdcall JetCreateIndexA(_In_ JET_SESID sesid, _In_ JET_TABLEID tableid, _In_ JET_PCSTR szIndexName, _In_ JET_GRBIT grbit, _In_reads_bytes_(cbKey) JET_PCSTR szKey, _In_ JET_UINT32 cbKey, _In_ JET_UINT32 lDensity)
+fn	JetCreateIndexW	dll=esent x86=28	JET_ERR __stdcall JetCreateIndexW(_In_ JET_SESID sesid, _In_ JET_TABLEID tableid, _In_ JET_PCWSTR szIndexName, _In_ JET_GRBIT grbit, _In_reads_bytes_(cbKey) JET_PCWSTR szKey, _In_ JET_UINT32 cbKey, _In_ JET_UINT32 lDensity)
+fn	JetCreateIndex2A	dll=esent x86=16	JET_ERR __stdcall JetCreateIndex2A(_In_ JET_SESID sesid, _In_ JET_TABLEID tableid, _In_reads_(cIndexCreate) JET_INDEXCREATE_A *pindexcreate, _In_ JET_UINT32 cIndexCreate)
+fn	JetCreateIndex2W	dll=esent x86=16	JET_ERR __stdcall JetCreateIndex2W(_In_ JET_SESID sesid, _In_ JET_TABLEID tableid, _In_reads_(cIndexCreate) JET_INDEXCREATE_W *pindexcreate, _In_ JET_UINT32 cIndexCreate)
+fn	JetCreateIndex3A	dll=esent x86=16	JET_ERR __stdcall JetCreateIndex3A(_In_ JET_SESID sesid, _In_ JET_TABLEID tableid, _In_reads_(cIndexCreate) JET_INDEXCREATE2_A *pindexcreate, _In_ JET_UINT32 cIndexCreate)
+fn	JetCreateIndex3W	dll=esent x86=16	JET_ERR __stdcall JetCreateIndex3W(_In_ JET_SESID sesid, _In_ JET_TABLEID tableid, _In_reads_(cIndexCreate) JET_INDEXCREATE2_W *pindexcreate, _In_ JET_UINT32 cIndexCreate)
+fn	JetCreateIndex4A	dll=esent x86=16	JET_ERR __stdcall JetCreateIndex4A(_In_ JET_SESID sesid, _In_ JET_TABLEID tableid, _In_reads_(cIndexCreate) JET_INDEXCREATE3_A *pindexcreate, _In_ JET_UINT32 cIndexCreate)
+fn	JetCreateIndex4W	dll=esent x86=16	JET_ERR __stdcall JetCreateIndex4W(_In_ JET_SESID sesid, _In_ JET_TABLEID tableid, _In_reads_(cIndexCreate) JET_INDEXCREATE3_W *pindexcreate, _In_ JET_UINT32 cIndexCreate)
+fn	JetDeleteIndexA	dll=esent x86=12	JET_ERR __stdcall JetDeleteIndexA(_In_ JET_SESID sesid, _In_ JET_TABLEID tableid, _In_ JET_PCSTR szIndexName)
+fn	JetDeleteIndexW	dll=esent x86=12	JET_ERR __stdcall JetDeleteIndexW(_In_ JET_SESID sesid, _In_ JET_TABLEID tableid, _In_ JET_PCWSTR szIndexName)
+fn	JetBeginTransaction	dll=esent x86=4	JET_ERR __stdcall JetBeginTransaction(_In_ JET_SESID sesid)
+fn	JetBeginTransaction2	dll=esent x86=8	JET_ERR __stdcall JetBeginTransaction2(_In_ JET_SESID sesid, _In_ JET_GRBIT grbit)
+fn	JetBeginTransaction3	dll=esent x86=16	JET_ERR __stdcall JetBeginTransaction3(_In_ JET_SESID sesid, _In_ JET_INT64 trxid, _In_ JET_GRBIT grbit)
+fn	JetCommitTransaction	dll=esent x86=8	JET_ERR __stdcall JetCommitTransaction(_In_ JET_SESID sesid, _In_ JET_GRBIT grbit)
+fn	JetCommitTransaction2	dll=esent x86=16	JET_ERR __stdcall JetCommitTransaction2(_In_ JET_SESID sesid, _In_ JET_GRBIT grbit, _In_ JET_UINT32 cmsecDurableCommit, _Out_opt_ JET_COMMIT_ID *pCommitId)
+fn	JetRollback	dll=esent x86=8	JET_ERR __stdcall JetRollback(_In_ JET_SESID sesid, _In_ JET_GRBIT grbit)
+fn	JetGetDatabaseInfoA	dll=esent x86=20	JET_ERR __stdcall JetGetDatabaseInfoA(_In_ JET_SESID sesid, _In_ JET_DBID dbid, _Out_writes_bytes_(cbMax) JET_PVOID pvResult, _In_ JET_UINT32 cbMax, _In_ JET_UINT32 InfoLevel)
+fn	JetGetDatabaseInfoW	dll=esent x86=20	JET_ERR __stdcall JetGetDatabaseInfoW(_In_ JET_SESID sesid, _In_ JET_DBID dbid, _Out_writes_bytes_(cbMax) JET_PVOID pvResult, _In_ JET_UINT32 cbMax, _In_ JET_UINT32 InfoLevel)
+fn	JetGetDatabaseFileInfoA	dll=esent x86=16	JET_ERR __stdcall JetGetDatabaseFileInfoA(_In_ JET_PCSTR szDatabaseName, _Out_writes_bytes_(cbMax) JET_PVOID pvResult, _In_ JET_UINT32 cbMax, _In_ JET_UINT32 InfoLevel)
+fn	JetGetDatabaseFileInfoW	dll=esent x86=16	JET_ERR __stdcall JetGetDatabaseFileInfoW(_In_ JET_PCWSTR szDatabaseName, _Out_writes_bytes_(cbMax) JET_PVOID pvResult, _In_ JET_UINT32 cbMax, _In_ JET_UINT32 InfoLevel)
+fn	JetOpenDatabaseA	dll=esent x86=20	JET_ERR __stdcall JetOpenDatabaseA(_In_ JET_SESID sesid, _In_ JET_PCSTR szFilename, _In_opt_ JET_PCSTR szConnect, _Out_ JET_DBID *pdbid, _In_ JET_GRBIT grbit)
+fn	JetOpenDatabaseW	dll=esent x86=20	JET_ERR __stdcall JetOpenDatabaseW(_In_ JET_SESID sesid, _In_ JET_PCWSTR szFilename, _In_opt_ JET_PCWSTR szConnect, _Out_ JET_DBID *pdbid, _In_ JET_GRBIT grbit)
+fn	JetCloseDatabase	dll=esent x86=12	JET_ERR __stdcall JetCloseDatabase(_In_ JET_SESID sesid, _In_ JET_DBID dbid, _In_ JET_GRBIT grbit)
+fn	JetOpenTableA	dll=esent x86=28	JET_ERR __stdcall JetOpenTableA(_In_ JET_SESID sesid, _In_ JET_DBID dbid, _In_ JET_PCSTR szTableName, _In_reads_bytes_opt_(cbParameters) JET_PCVOID pvParameters, _In_ JET_UINT32 cbParameters, _In_ JET_GRBIT grbit, _Out_ JET_TABLEID *ptableid)
+fn	JetOpenTableW	dll=esent x86=28	JET_ERR __stdcall JetOpenTableW(_In_ JET_SESID sesid, _In_ JET_DBID dbid, _In_ JET_PCWSTR szTableName, _In_reads_bytes_opt_(cbParameters) JET_PCVOID pvParameters, _In_ JET_UINT32 cbParameters, _In_ JET_GRBIT grbit, _Out_ JET_TABLEID *ptableid)
+fn	JetSetTableSequential	dll=esent x86=12	JET_ERR __stdcall JetSetTableSequential(_In_ JET_SESID sesid, _In_ JET_TABLEID tableid, _In_ JET_GRBIT grbit)
+fn	JetResetTableSequential	dll=esent x86=12	JET_ERR __stdcall JetResetTableSequential(_In_ JET_SESID sesid, _In_ JET_TABLEID tableid, _In_ JET_GRBIT grbit)
+fn	JetCloseTable	dll=esent x86=8	JET_ERR __stdcall JetCloseTable(_In_ JET_SESID sesid, _In_ JET_TABLEID tableid)
+fn	JetDelete	dll=esent x86=8	JET_ERR __stdcall JetDelete(_In_ JET_SESID sesid, _In_ JET_TABLEID tableid)
+fn	JetUpdate	dll=esent x86=20	JET_ERR __stdcall JetUpdate(_In_ JET_SESID sesid, _In_ JET_TABLEID tableid, _Out_writes_bytes_to_opt_(cbBookmark, *pcbActual) JET_PVOID pvBookmark, _In_ JET_UINT32 cbBookmark, _Out_opt_ JET_UINT32 *pcbActual)
+fn	JetUpdate2	dll=esent x86=24	JET_ERR __stdcall JetUpdate2(_In_ JET_SESID sesid, _In_ JET_TABLEID tableid, _Out_writes_bytes_to_opt_(cbBookmark, *pcbActual) JET_PVOID pvBookmark, _In_ JET_UINT32 cbBookmark, _Out_opt_ JET_UINT32 *pcbActual, _In_ const JET_GRBIT grbit)
+fn	JetEscrowUpdate	dll=esent x86=36	JET_ERR __stdcall JetEscrowUpdate(_In_ JET_SESID sesid, _In_ JET_TABLEID tableid, _In_ JET_COLUMNID columnid, _In_reads_bytes_(cbMax) JET_PVOID pv, _In_ JET_UINT32 cbMax, _Out_writes_bytes_to_opt_(cbOldMax, *pcbOldActual) JET_PVOID pvOld, _In_ JET_UINT32 cbOldMax, _Out_opt_ JET_UINT32 *pcbOldActual, _In_ JET_GRBIT grbit)
+fn	JetRetrieveColumn	dll=esent x86=32	JET_ERR __stdcall JetRetrieveColumn(_In_ JET_SESID sesid, _In_ JET_TABLEID tableid, _In_ JET_COLUMNID columnid, _Out_writes_bytes_to_opt_(cbData, (((cbData) < (*pcbActual)) ? (cbData) : (*pcbActual))) JET_PVOID pvData, _In_ JET_UINT32 cbData, _Out_opt_ JET_UINT32 *pcbActual, _In_ JET_GRBIT grbit, _Inout_opt_ JET_RETINFO *pretinfo)
+fn	JetRetrieveColumns	dll=esent x86=16	JET_ERR __stdcall JetRetrieveColumns(_In_ JET_SESID sesid, _In_ JET_TABLEID tableid, _Inout_updates_opt_(cretrievecolumn) JET_RETRIEVECOLUMN *pretrievecolumn, _In_ JET_UINT32 cretrievecolumn)
+fn	JetEnumerateColumns	dll=esent x86=40	JET_ERR __stdcall JetEnumerateColumns(_In_ JET_SESID sesid, _In_ JET_TABLEID tableid, _In_ JET_UINT32 cEnumColumnId, _In_reads_opt_(cEnumColumnId) JET_ENUMCOLUMNID *rgEnumColumnId, _Out_ JET_UINT32 *pcEnumColumn, JET_ENUMCOLUMN **prgEnumColumn, _In_ JET_PFNREALLOC pfnRealloc, _In_opt_ JET_PVOID pvReallocContext, _In_ JET_UINT32 cbDataMost, _In_ JET_GRBIT grbit)
+fn	JetGetRecordSize	dll=esent x86=16	JET_ERR __stdcall JetGetRecordSize(_In_ JET_SESID sesid, _In_ JET_TABLEID tableid, _Inout_ JET_RECSIZE *precsize, _In_ const JET_GRBIT grbit)
+fn	JetGetRecordSize2	dll=esent x86=16	JET_ERR __stdcall JetGetRecordSize2(_In_ JET_SESID sesid, _In_ JET_TABLEID tableid, _Inout_ JET_RECSIZE2 *precsize, _In_ const JET_GRBIT grbit)
+fn	JetSetColumn	dll=esent x86=28	JET_ERR __stdcall JetSetColumn(_In_ JET_SESID sesid, _In_ JET_TABLEID tableid, _In_ JET_COLUMNID columnid, _In_reads_bytes_opt_(cbData) JET_PCVOID pvData, _In_ JET_UINT32 cbData, _In_ JET_GRBIT grbit, _In_opt_ JET_SETINFO *psetinfo)
+fn	JetSetColumns	dll=esent x86=16	JET_ERR __stdcall JetSetColumns(_In_ JET_SESID sesid, _In_ JET_TABLEID tableid, _In_reads_opt_(csetcolumn) JET_SETCOLUMN *psetcolumn, _In_ JET_UINT32 csetcolumn)
+fn	JetPrepareUpdate	dll=esent x86=12	JET_ERR __stdcall JetPrepareUpdate(_In_ JET_SESID sesid, _In_ JET_TABLEID tableid, _In_ JET_UINT32 prep)
+fn	JetGetRecordPosition	dll=esent x86=16	JET_ERR __stdcall JetGetRecordPosition(_In_ JET_SESID sesid, _In_ JET_TABLEID tableid, _Out_writes_bytes_(cbRecpos) JET_RECPOS *precpos, _In_ JET_UINT32 cbRecpos)
+fn	JetGotoPosition	dll=esent x86=12	JET_ERR __stdcall JetGotoPosition(_In_ JET_SESID sesid, _In_ JET_TABLEID tableid, _In_ JET_RECPOS *precpos)
+fn	JetGetCursorInfo	dll=esent x86=20	JET_ERR __stdcall JetGetCursorInfo(_In_ JET_SESID sesid, _In_ JET_TABLEID tableid, _Out_writes_bytes_(cbMax) JET_PVOID pvResult, _In_ JET_UINT32 cbMax, _In_ JET_UINT32 InfoLevel)
+fn	JetDupCursor	dll=esent x86=16	JET_ERR __stdcall JetDupCursor(_In_ JET_SESID sesid, _In_ JET_TABLEID tableid, _Out_ JET_TABLEID *ptableid, _In_ JET_GRBIT grbit)
+fn	JetGetCurrentIndexA	dll=esent x86=16	JET_ERR __stdcall JetGetCurrentIndexA(_In_ JET_SESID sesid, _In_ JET_TABLEID tableid, _Out_writes_bytes_(cbIndexName) JET_PSTR szIndexName, _In_ JET_UINT32 cbIndexName)
+fn	JetGetCurrentIndexW	dll=esent x86=16	JET_ERR __stdcall JetGetCurrentIndexW(_In_ JET_SESID sesid, _In_ JET_TABLEID tableid, _Out_writes_bytes_(cbIndexName) JET_PWSTR szIndexName, _In_ JET_UINT32 cbIndexName)
+fn	JetSetCurrentIndexA	dll=esent x86=12	JET_ERR __stdcall JetSetCurrentIndexA(_In_ JET_SESID sesid, _In_ JET_TABLEID tableid, _In_opt_ JET_PCSTR szIndexName)
+fn	JetSetCurrentIndexW	dll=esent x86=12	JET_ERR __stdcall JetSetCurrentIndexW(_In_ JET_SESID sesid, _In_ JET_TABLEID tableid, _In_opt_ JET_PCWSTR szIndexName)
+fn	JetSetCurrentIndex2A	dll=esent x86=16	JET_ERR __stdcall JetSetCurrentIndex2A(_In_ JET_SESID sesid, _In_ JET_TABLEID tableid, _In_opt_ JET_PCSTR szIndexName, _In_ JET_GRBIT grbit)
+fn	JetSetCurrentIndex2W	dll=esent x86=16	JET_ERR __stdcall JetSetCurrentIndex2W(_In_ JET_SESID sesid, _In_ JET_TABLEID tableid, _In_opt_ JET_PCWSTR szIndexName, _In_ JET_GRBIT grbit)
+fn	JetSetCurrentIndex3A	dll=esent x86=20	JET_ERR __stdcall JetSetCurrentIndex3A(_In_ JET_SESID sesid, _In_ JET_TABLEID tableid, _In_opt_ JET_PCSTR szIndexName, _In_ JET_GRBIT grbit, _In_ JET_UINT32 itagSequence)
+fn	JetSetCurrentIndex3W	dll=esent x86=20	JET_ERR __stdcall JetSetCurrentIndex3W(_In_ JET_SESID sesid, _In_ JET_TABLEID tableid, _In_opt_ JET_PCWSTR szIndexName, _In_ JET_GRBIT grbit, _In_ JET_UINT32 itagSequence)
+fn	JetSetCurrentIndex4A	dll=esent x86=24	JET_ERR __stdcall JetSetCurrentIndex4A(_In_ JET_SESID sesid, _In_ JET_TABLEID tableid, _In_opt_ JET_PCSTR szIndexName, _In_opt_ JET_INDEXID *pindexid, _In_ JET_GRBIT grbit, _In_ JET_UINT32 itagSequence)
+fn	JetSetCurrentIndex4W	dll=esent x86=24	JET_ERR __stdcall JetSetCurrentIndex4W(_In_ JET_SESID sesid, _In_ JET_TABLEID tableid, _In_opt_ JET_PCWSTR szIndexName, _In_opt_ JET_INDEXID *pindexid, _In_ JET_GRBIT grbit, _In_ JET_UINT32 itagSequence)
+fn	JetMove	dll=esent x86=16	JET_ERR __stdcall JetMove(_In_ JET_SESID sesid, _In_ JET_TABLEID tableid, _In_ JET_INT32 cRow, _In_ JET_GRBIT grbit)
+fn	JetSetCursorFilter	dll=esent x86=20	JET_ERR __stdcall JetSetCursorFilter(_In_ JET_SESID sesid, _In_ JET_TABLEID tableid, _In_reads_(cColumnFilters) JET_INDEX_COLUMN *rgColumnFilters, _In_ JET_UINT32 cColumnFilters, _In_ JET_GRBIT grbit)
+fn	JetGetLock	dll=esent x86=12	JET_ERR __stdcall JetGetLock(_In_ JET_SESID sesid, _In_ JET_TABLEID tableid, _In_ JET_GRBIT grbit)
+fn	JetMakeKey	dll=esent x86=20	JET_ERR __stdcall JetMakeKey(_In_ JET_SESID sesid, _In_ JET_TABLEID tableid, _In_reads_bytes_opt_(cbData) JET_PCVOID pvData, _In_ JET_UINT32 cbData, _In_ JET_GRBIT grbit)
+fn	JetSeek	dll=esent x86=12	JET_ERR __stdcall JetSeek(_In_ JET_SESID sesid, _In_ JET_TABLEID tableid, _In_ JET_GRBIT grbit)
+fn	JetPrereadKeys	dll=esent x86=28	JET_ERR __stdcall JetPrereadKeys(_In_ JET_SESID sesid, _In_ JET_TABLEID tableid, _In_reads_(ckeys) JET_PCVOID *rgpvKeys, _In_reads_(ckeys) const JET_UINT32 *rgcbKeys, _In_ JET_INT32 ckeys, _Out_opt_ JET_INT32 *pckeysPreread, _In_ JET_GRBIT grbit)
+fn	JetPrereadIndexRanges	dll=esent x86=32	JET_ERR __stdcall JetPrereadIndexRanges(_In_ JET_SESID sesid, _In_ JET_TABLEID tableid, _In_reads_(cIndexRanges) const JET_INDEX_RANGE *const rgIndexRanges, _In_ const JET_UINT32 cIndexRanges, _Out_opt_ JET_UINT32 *const pcRangesPreread, _In_reads_(ccolumnidPreread) const JET_COLUMNID *const rgcolumnidPreread, _In_ const JET_UINT32 ccolumnidPreread, _In_ JET_GRBIT grbit)
+fn	JetGetBookmark	dll=esent x86=20	JET_ERR __stdcall JetGetBookmark(_In_ JET_SESID sesid, _In_ JET_TABLEID tableid, _Out_writes_bytes_to_opt_(cbMax, *pcbActual) JET_PVOID pvBookmark, _In_ JET_UINT32 cbMax, _Out_opt_ JET_UINT32 *pcbActual)
+fn	JetGetSecondaryIndexBookmark	dll=esent x86=36	JET_ERR __stdcall JetGetSecondaryIndexBookmark(_In_ JET_SESID sesid, _In_ JET_TABLEID tableid, _Out_writes_bytes_to_opt_(cbSecondaryKeyMax, *pcbSecondaryKeyActual) JET_PVOID pvSecondaryKey, _In_ JET_UINT32 cbSecondaryKeyMax, _Out_opt_ JET_UINT32 *pcbSecondaryKeyActual, _Out_writes_bytes_to_opt_(cbPrimaryBookmarkMax, *pcbPrimaryBookmarkActual) JET_PVOID pvPrimaryBookmark, _In_ JET_UINT32 cbPrimaryBookmarkMax, _Out_opt_ JET_UINT32 *pcbPrimaryBookmarkActual, _In_ const JET_GRBIT grbit)
+fn	JetCompactA	dll=esent x86=24	JET_ERR __stdcall JetCompactA(_In_ JET_SESID sesid, _In_ JET_PCSTR szDatabaseSrc, _In_ JET_PCSTR szDatabaseDest, _In_ JET_PFNSTATUS pfnStatus, _In_opt_ JET_CONVERT_A *pconvert, _In_ JET_GRBIT grbit)
+fn	JetCompactW	dll=esent x86=24	JET_ERR __stdcall JetCompactW(_In_ JET_SESID sesid, _In_ JET_PCWSTR szDatabaseSrc, _In_ JET_PCWSTR szDatabaseDest, _In_ JET_PFNSTATUS pfnStatus, _In_opt_ JET_CONVERT_W *pconvert, _In_ JET_GRBIT grbit)
+fn	JetDefragmentA	dll=esent x86=24	JET_ERR __stdcall JetDefragmentA(_In_ JET_SESID sesid, _In_ JET_DBID dbid, _In_opt_ JET_PCSTR szTableName, _Inout_opt_ JET_UINT32 *pcPasses, _Inout_opt_ JET_UINT32 *pcSeconds, _In_ JET_GRBIT grbit)
+fn	JetDefragmentW	dll=esent x86=24	JET_ERR __stdcall JetDefragmentW(_In_ JET_SESID sesid, _In_ JET_DBID dbid, _In_opt_ JET_PCWSTR szTableName, _Inout_opt_ JET_UINT32 *pcPasses, _Inout_opt_ JET_UINT32 *pcSeconds, _In_ JET_GRBIT grbit)
+fn	JetDefragment2A	dll=esent x86=28	JET_ERR __stdcall JetDefragment2A(_In_ JET_SESID sesid, _In_ JET_DBID dbid, _In_opt_ JET_PCSTR szTableName, _Inout_opt_ JET_UINT32 *pcPasses, _Inout_opt_ JET_UINT32 *pcSeconds, _In_ JET_CALLBACK callback, _In_ JET_GRBIT grbit)
+fn	JetDefragment2W	dll=esent x86=28	JET_ERR __stdcall JetDefragment2W(_In_ JET_SESID sesid, _In_ JET_DBID dbid, _In_opt_ JET_PCWSTR szTableName, _Inout_opt_ JET_UINT32 *pcPasses, _Inout_opt_ JET_UINT32 *pcSeconds, _In_ JET_CALLBACK callback, _In_ JET_GRBIT grbit)
+fn	JetDefragment3A	dll=esent x86=32	JET_ERR __stdcall JetDefragment3A(_In_ JET_SESID sesid, _In_ JET_PCSTR szDatabaseName, _In_opt_ JET_PCSTR szTableName, _Inout_opt_ JET_UINT32 *pcPasses, _Inout_opt_ JET_UINT32 *pcSeconds, _In_ JET_CALLBACK callback, _In_ JET_PVOID pvContext, _In_ JET_GRBIT grbit)
+fn	JetDefragment3W	dll=esent x86=32	JET_ERR __stdcall JetDefragment3W(_In_ JET_SESID sesid, _In_ JET_PCWSTR szDatabaseName, _In_opt_ JET_PCWSTR szTableName, _Inout_opt_ JET_UINT32 *pcPasses, _Inout_opt_ JET_UINT32 *pcSeconds, _In_ JET_CALLBACK callback, _In_ JET_PVOID pvContext, _In_ JET_GRBIT grbit)
+fn	JetSetDatabaseSizeA	dll=esent x86=16	JET_ERR __stdcall JetSetDatabaseSizeA(_In_ JET_SESID sesid, _In_ JET_PCSTR szDatabaseName, _In_ JET_UINT32 cpg, _Out_ JET_UINT32 *pcpgReal)
+fn	JetSetDatabaseSizeW	dll=esent x86=16	JET_ERR __stdcall JetSetDatabaseSizeW(_In_ JET_SESID sesid, _In_ JET_PCWSTR szDatabaseName, _In_ JET_UINT32 cpg, _Out_ JET_UINT32 *pcpgReal)
+fn	JetGrowDatabase	dll=esent x86=16	JET_ERR __stdcall JetGrowDatabase(_In_ JET_SESID sesid, _In_ JET_DBID dbid, _In_ JET_UINT32 cpg, _In_ JET_UINT32 *pcpgReal)
+fn	JetResizeDatabase	dll=esent x86=20	JET_ERR __stdcall JetResizeDatabase(_In_ JET_SESID sesid, _In_ JET_DBID dbid, _In_ JET_UINT32 cpgTarget, _Out_ JET_UINT32 *pcpgActual, _In_ const JET_GRBIT grbit)
+fn	JetSetSessionContext	dll=esent x86=8	JET_ERR __stdcall JetSetSessionContext(_In_ JET_SESID sesid, _In_ JET_API_PTR ulContext)
+fn	JetResetSessionContext	dll=esent x86=4	JET_ERR __stdcall JetResetSessionContext(_In_ JET_SESID sesid)
+fn	JetGotoBookmark	dll=esent x86=16	JET_ERR __stdcall JetGotoBookmark(_In_ JET_SESID sesid, _In_ JET_TABLEID tableid, _In_reads_bytes_(cbBookmark) JET_PVOID pvBookmark, _In_ JET_UINT32 cbBookmark)
+fn	JetGotoSecondaryIndexBookmark	dll=esent x86=28	JET_ERR __stdcall JetGotoSecondaryIndexBookmark(_In_ JET_SESID sesid, _In_ JET_TABLEID tableid, _In_reads_bytes_(cbSecondaryKey) JET_PVOID pvSecondaryKey, _In_ JET_UINT32 cbSecondaryKey, _In_reads_bytes_opt_(cbPrimaryBookmark) JET_PVOID pvPrimaryBookmark, _In_ JET_UINT32 cbPrimaryBookmark, _In_ const JET_GRBIT grbit)
+fn	JetIntersectIndexes	dll=esent x86=20	JET_ERR __stdcall JetIntersectIndexes(_In_ JET_SESID sesid, _In_reads_(cindexrange) JET_INDEXRANGE *rgindexrange, _In_ JET_UINT32 cindexrange, _Inout_ JET_RECORDLIST *precordlist, _In_ JET_GRBIT grbit)
+fn	JetComputeStats	dll=esent x86=8	JET_ERR __stdcall JetComputeStats(_In_ JET_SESID sesid, _In_ JET_TABLEID tableid)
+fn	JetOpenTempTable	dll=esent x86=24	JET_ERR __stdcall JetOpenTempTable(_In_ JET_SESID sesid, _In_reads_(ccolumn) const JET_COLUMNDEF *prgcolumndef, _In_ JET_UINT32 ccolumn, _In_ JET_GRBIT grbit, _Out_ JET_TABLEID *ptableid, _Out_writes_(ccolumn) JET_COLUMNID *prgcolumnid)
+fn	JetOpenTempTable2	dll=esent x86=28	JET_ERR __stdcall JetOpenTempTable2(_In_ JET_SESID sesid, _In_reads_(ccolumn) const JET_COLUMNDEF *prgcolumndef, _In_ JET_UINT32 ccolumn, _In_ JET_LCID lcid, _In_ JET_GRBIT grbit, _Out_ JET_TABLEID *ptableid, _Out_writes_(ccolumn) JET_COLUMNID *prgcolumnid)
+fn	JetOpenTempTable3	dll=esent x86=28	JET_ERR __stdcall JetOpenTempTable3(_In_ JET_SESID sesid, _In_reads_(ccolumn) const JET_COLUMNDEF *prgcolumndef, _In_ JET_UINT32 ccolumn, _In_opt_ JET_UNICODEINDEX *pidxunicode, _In_ JET_GRBIT grbit, _Out_ JET_TABLEID *ptableid, _Out_writes_(ccolumn) JET_COLUMNID *prgcolumnid)
+fn	JetOpenTemporaryTable	dll=esent x86=8	JET_ERR __stdcall JetOpenTemporaryTable(_In_ JET_SESID sesid, _In_ JET_OPENTEMPORARYTABLE *popentemporarytable)
+fn	JetOpenTemporaryTable2	dll=esent x86=8	JET_ERR __stdcall JetOpenTemporaryTable2(_In_ JET_SESID sesid, _In_ JET_OPENTEMPORARYTABLE2 *popentemporarytable)
+fn	JetBackupA	dll=esent x86=12	JET_ERR __stdcall JetBackupA(_In_ JET_PCSTR szBackupPath, _In_ JET_GRBIT grbit, _In_opt_ JET_PFNSTATUS pfnStatus)
+fn	JetBackupW	dll=esent x86=12	JET_ERR __stdcall JetBackupW(_In_ JET_PCWSTR szBackupPath, _In_ JET_GRBIT grbit, _In_opt_ JET_PFNSTATUS pfnStatus)
+fn	JetBackupInstanceA	dll=esent x86=16	JET_ERR __stdcall JetBackupInstanceA(_In_ JET_INSTANCE instance, _In_ JET_PCSTR szBackupPath, _In_ JET_GRBIT grbit, _In_opt_ JET_PFNSTATUS pfnStatus)
+fn	JetBackupInstanceW	dll=esent x86=16	JET_ERR __stdcall JetBackupInstanceW(_In_ JET_INSTANCE instance, _In_ JET_PCWSTR szBackupPath, _In_ JET_GRBIT grbit, _In_opt_ JET_PFNSTATUS pfnStatus)
+fn	JetRestoreA	dll=esent x86=8	JET_ERR __stdcall JetRestoreA(_In_ JET_PCSTR szSource, _In_opt_ JET_PFNSTATUS pfn)
+fn	JetRestoreW	dll=esent x86=8	JET_ERR __stdcall JetRestoreW(_In_ JET_PCWSTR szSource, _In_opt_ JET_PFNSTATUS pfn)
+fn	JetRestore2A	dll=esent x86=12	JET_ERR __stdcall JetRestore2A(_In_ JET_PCSTR sz, _In_opt_ JET_PCSTR szDest, _In_opt_ JET_PFNSTATUS pfn)
+fn	JetRestore2W	dll=esent x86=12	JET_ERR __stdcall JetRestore2W(_In_ JET_PCWSTR sz, _In_opt_ JET_PCWSTR szDest, _In_opt_ JET_PFNSTATUS pfn)
+fn	JetRestoreInstanceA	dll=esent x86=16	JET_ERR __stdcall JetRestoreInstanceA(_In_ JET_INSTANCE instance, _In_ JET_PCSTR sz, _In_opt_ JET_PCSTR szDest, _In_opt_ JET_PFNSTATUS pfn)
+fn	JetRestoreInstanceW	dll=esent x86=16	JET_ERR __stdcall JetRestoreInstanceW(_In_ JET_INSTANCE instance, _In_ JET_PCWSTR sz, _In_opt_ JET_PCWSTR szDest, _In_opt_ JET_PFNSTATUS pfn)
+fn	JetSetIndexRange	dll=esent x86=12	JET_ERR __stdcall JetSetIndexRange(_In_ JET_SESID sesid, _In_ JET_TABLEID tableidSrc, _In_ JET_GRBIT grbit)
+fn	JetIndexRecordCount	dll=esent x86=16	JET_ERR __stdcall JetIndexRecordCount(_In_ JET_SESID sesid, _In_ JET_TABLEID tableid, _Out_ JET_UINT32 *pcrec, _In_ JET_UINT32 crecMax)
+fn	JetRetrieveKey	dll=esent x86=24	JET_ERR __stdcall JetRetrieveKey(_In_ JET_SESID sesid, _In_ JET_TABLEID tableid, _Out_writes_bytes_to_opt_(cbMax, *pcbActual) JET_PVOID pvKey, _In_ JET_UINT32 cbMax, _Out_opt_ JET_UINT32 *pcbActual, _In_ JET_GRBIT grbit)
+fn	JetBeginExternalBackup	dll=esent x86=4	JET_ERR __stdcall JetBeginExternalBackup(_In_ JET_GRBIT grbit)
+fn	JetBeginExternalBackupInstance	dll=esent x86=8	JET_ERR __stdcall JetBeginExternalBackupInstance(_In_ JET_INSTANCE instance, _In_ JET_GRBIT grbit)
+fn	JetGetAttachInfoA	dll=esent x86=12	JET_ERR __stdcall JetGetAttachInfoA(_Out_writes_bytes_to_opt_(cbMax, *pcbActual) JET_PSTR szzDatabases, _In_ JET_UINT32 cbMax, _Out_opt_ JET_UINT32 *pcbActual)
+fn	JetGetAttachInfoW	dll=esent x86=12	JET_ERR __stdcall JetGetAttachInfoW(_Out_writes_bytes_to_opt_(cbMax, *pcbActual) JET_PWSTR wszzDatabases, _In_ JET_UINT32 cbMax, _Out_opt_ JET_UINT32 *pcbActual)
+fn	JetGetAttachInfoInstanceA	dll=esent x86=16	JET_ERR __stdcall JetGetAttachInfoInstanceA(_In_ JET_INSTANCE instance, _Out_writes_bytes_to_opt_(cbMax, *pcbActual) JET_PSTR szzDatabases, _In_ JET_UINT32 cbMax, _Out_opt_ JET_UINT32 *pcbActual)
+fn	JetGetAttachInfoInstanceW	dll=esent x86=16	JET_ERR __stdcall JetGetAttachInfoInstanceW(_In_ JET_INSTANCE instance, _Out_writes_bytes_to_opt_(cbMax, *pcbActual) JET_PWSTR szzDatabases, _In_ JET_UINT32 cbMax, _Out_opt_ JET_UINT32 *pcbActual)
+fn	JetOpenFileA	dll=esent x86=16	JET_ERR __stdcall JetOpenFileA(_In_ JET_PCSTR szFileName, _Out_ JET_HANDLE *phfFile, _Out_ JET_UINT32 *pulFileSizeLow, _Out_ JET_UINT32 *pulFileSizeHigh)
+fn	JetOpenFileW	dll=esent x86=16	JET_ERR __stdcall JetOpenFileW(_In_ JET_PCWSTR szFileName, _Out_ JET_HANDLE *phfFile, _Out_ JET_UINT32 *pulFileSizeLow, _Out_ JET_UINT32 *pulFileSizeHigh)
+fn	JetOpenFileInstanceA	dll=esent x86=20	JET_ERR __stdcall JetOpenFileInstanceA(_In_ JET_INSTANCE instance, _In_ JET_PCSTR szFileName, _Out_ JET_HANDLE *phfFile, _Out_ JET_UINT32 *pulFileSizeLow, _Out_ JET_UINT32 *pulFileSizeHigh)
+fn	JetOpenFileInstanceW	dll=esent x86=20	JET_ERR __stdcall JetOpenFileInstanceW(_In_ JET_INSTANCE instance, _In_ JET_PCWSTR szFileName, _Out_ JET_HANDLE *phfFile, _Out_ JET_UINT32 *pulFileSizeLow, _Out_ JET_UINT32 *pulFileSizeHigh)
+fn	JetReadFile	dll=esent x86=16	JET_ERR __stdcall JetReadFile(_In_ JET_HANDLE hfFile, _Out_writes_bytes_to_(cb, *pcbActual) JET_PVOID pv, _In_ JET_UINT32 cb, _Out_opt_ JET_UINT32 *pcbActual)
+fn	JetReadFileInstance	dll=esent x86=20	JET_ERR __stdcall JetReadFileInstance(_In_ JET_INSTANCE instance, _In_ JET_HANDLE hfFile, _Out_writes_bytes_to_(cb, *pcbActual) JET_PVOID pv, _In_ JET_UINT32 cb, _Out_opt_ JET_UINT32 *pcbActual)
+fn	JetCloseFile	dll=esent x86=4	JET_ERR __stdcall JetCloseFile(_In_ JET_HANDLE hfFile)
+fn	JetCloseFileInstance	dll=esent x86=8	JET_ERR __stdcall JetCloseFileInstance(_In_ JET_INSTANCE instance, _In_ JET_HANDLE hfFile)
+fn	JetGetLogInfoA	dll=esent x86=12	JET_ERR __stdcall JetGetLogInfoA(_Out_writes_bytes_to_opt_(cbMax, *pcbActual) JET_PSTR szzLogs, _In_ JET_UINT32 cbMax, _Out_opt_ JET_UINT32 *pcbActual)
+fn	JetGetLogInfoW	dll=esent x86=12	JET_ERR __stdcall JetGetLogInfoW(_Out_writes_bytes_to_opt_(cbMax, *pcbActual) JET_PWSTR szzLogs, _In_ JET_UINT32 cbMax, _Out_opt_ JET_UINT32 *pcbActual)
+fn	JetGetLogInfoInstanceA	dll=esent x86=16	JET_ERR __stdcall JetGetLogInfoInstanceA(_In_ JET_INSTANCE instance, _Out_writes_bytes_to_opt_(cbMax, *pcbActual) JET_PSTR szzLogs, _In_ JET_UINT32 cbMax, _Out_opt_ JET_UINT32 *pcbActual)
+fn	JetGetLogInfoInstanceW	dll=esent x86=16	JET_ERR __stdcall JetGetLogInfoInstanceW(_In_ JET_INSTANCE instance, _Out_writes_bytes_to_opt_(cbMax, *pcbActual) JET_PWSTR wszzLogs, _In_ JET_UINT32 cbMax, _Out_opt_ JET_UINT32 *pcbActual)
+fn	JetGetLogInfoInstance2A	dll=esent x86=20	JET_ERR __stdcall JetGetLogInfoInstance2A(_In_ JET_INSTANCE instance, _Out_writes_bytes_to_opt_(cbMax, *pcbActual) JET_PSTR szzLogs, _In_ JET_UINT32 cbMax, _Out_opt_ JET_UINT32 *pcbActual, _Inout_opt_ JET_LOGINFO_A *pLogInfo)
+fn	JetGetLogInfoInstance2W	dll=esent x86=20	JET_ERR __stdcall JetGetLogInfoInstance2W(_In_ JET_INSTANCE instance, _Out_writes_bytes_to_opt_(cbMax, *pcbActual) JET_PWSTR wszzLogs, _In_ JET_UINT32 cbMax, _Out_opt_ JET_UINT32 *pcbActual, _Inout_opt_ JET_LOGINFO_W *pLogInfo)
+fn	JetGetTruncateLogInfoInstanceA	dll=esent x86=16	JET_ERR __stdcall JetGetTruncateLogInfoInstanceA(_In_ JET_INSTANCE instance, _Out_writes_bytes_to_opt_(cbMax, *pcbActual) JET_PSTR szzLogs, _In_ JET_UINT32 cbMax, _Out_opt_ JET_UINT32 *pcbActual)
+fn	JetGetTruncateLogInfoInstanceW	dll=esent x86=16	JET_ERR __stdcall JetGetTruncateLogInfoInstanceW(_In_ JET_INSTANCE instance, _Out_writes_bytes_to_opt_(cbMax, *pcbActual) JET_PWSTR wszzLogs, _In_ JET_UINT32 cbMax, _Out_opt_ JET_UINT32 *pcbActual)
+fn	JetTruncateLog	dll=esent x86=0	JET_ERR __stdcall JetTruncateLog(JET_VOID)
+fn	JetTruncateLogInstance	dll=esent x86=4	JET_ERR __stdcall JetTruncateLogInstance(_In_ JET_INSTANCE instance)
+fn	JetEndExternalBackup	dll=esent x86=0	JET_ERR __stdcall JetEndExternalBackup(JET_VOID)
+fn	JetEndExternalBackupInstance	dll=esent x86=4	JET_ERR __stdcall JetEndExternalBackupInstance(_In_ JET_INSTANCE instance)
+fn	JetEndExternalBackupInstance2	dll=esent x86=8	JET_ERR __stdcall JetEndExternalBackupInstance2(_In_ JET_INSTANCE instance, _In_ JET_GRBIT grbit)
+fn	JetExternalRestoreA	dll=esent x86=32	JET_ERR __stdcall JetExternalRestoreA(_In_ JET_PSTR szCheckpointFilePath, _In_ JET_PSTR szLogPath, _In_reads_opt_(crstfilemap) JET_RSTMAP_A *rgrstmap, _In_ JET_INT32 crstfilemap, _In_ JET_PSTR szBackupLogPath, _In_ JET_INT32 genLow, _In_ JET_INT32 genHigh, _In_ JET_PFNSTATUS pfn)
+fn	JetExternalRestoreW	dll=esent x86=32	JET_ERR __stdcall JetExternalRestoreW(_In_ JET_PWSTR szCheckpointFilePath, _In_ JET_PWSTR szLogPath, _In_reads_opt_(crstfilemap) JET_RSTMAP_W *rgrstmap, _In_ JET_INT32 crstfilemap, _In_ JET_PWSTR szBackupLogPath, _In_ JET_INT32 genLow, _In_ JET_INT32 genHigh, _In_ JET_PFNSTATUS pfn)
+fn	JetExternalRestore2A	dll=esent x86=40	JET_ERR __stdcall JetExternalRestore2A(_In_ JET_PSTR szCheckpointFilePath, _In_ JET_PSTR szLogPath, _In_reads_opt_(crstfilemap) JET_RSTMAP_A *rgrstmap, _In_ JET_INT32 crstfilemap, _In_ JET_PSTR szBackupLogPath, _Inout_ JET_LOGINFO_A *pLogInfo, _In_opt_ JET_PSTR szTargetInstanceName, _In_opt_ JET_PSTR szTargetInstanceLogPath, _In_opt_ JET_PSTR szTargetInstanceCheckpointPath, _In_ JET_PFNSTATUS pfn)
+fn	JetExternalRestore2W	dll=esent x86=40	JET_ERR __stdcall JetExternalRestore2W(_In_ JET_PWSTR szCheckpointFilePath, _In_ JET_PWSTR szLogPath, _In_reads_opt_(crstfilemap) JET_RSTMAP_W *rgrstmap, _In_ JET_INT32 crstfilemap, _In_ JET_PWSTR szBackupLogPath, _Inout_ JET_LOGINFO_W *pLogInfo, _In_opt_ JET_PWSTR szTargetInstanceName, _In_opt_ JET_PWSTR szTargetInstanceLogPath, _In_opt_ JET_PWSTR szTargetInstanceCheckpointPath, _In_ JET_PFNSTATUS pfn)
+fn	JetRegisterCallback	dll=esent x86=24	JET_ERR __stdcall JetRegisterCallback(_In_ JET_SESID sesid, _In_ JET_TABLEID tableid, _In_ JET_CBTYP cbtyp, _In_ JET_CALLBACK pCallback, _In_opt_ JET_PVOID pvContext, _In_ JET_HANDLE *phCallbackId)
+fn	JetUnregisterCallback	dll=esent x86=16	JET_ERR __stdcall JetUnregisterCallback(_In_ JET_SESID sesid, _In_ JET_TABLEID tableid, _In_ JET_CBTYP cbtyp, _In_ JET_HANDLE hCallbackId)
+fn	JetGetInstanceInfoA	dll=esent x86=8	JET_ERR __stdcall JetGetInstanceInfoA(_Out_ JET_UINT32 *pcInstanceInfo, JET_INSTANCE_INFO_A **paInstanceInfo)
+fn	JetGetInstanceInfoW	dll=esent x86=8	JET_ERR __stdcall JetGetInstanceInfoW(_Out_ JET_UINT32 *pcInstanceInfo, JET_INSTANCE_INFO_W **paInstanceInfo)
+fn	JetFreeBuffer	dll=esent x86=4	JET_ERR __stdcall JetFreeBuffer(_Pre_notnull_ JET_CHAR *pbBuf)
+fn	JetSetLS	dll=esent x86=16	JET_ERR __stdcall JetSetLS(_In_ JET_SESID sesid, _In_ JET_TABLEID tableid, _In_ JET_LS ls, _In_ JET_GRBIT grbit)
+fn	JetGetLS	dll=esent x86=16	JET_ERR __stdcall JetGetLS(_In_ JET_SESID sesid, _In_ JET_TABLEID tableid, _Out_ JET_LS *pls, _In_ JET_GRBIT grbit)
+fn	JetOSSnapshotPrepare	dll=esent x86=8	JET_ERR __stdcall JetOSSnapshotPrepare(_Out_ JET_OSSNAPID *psnapId, _In_ const JET_GRBIT grbit)
+fn	JetOSSnapshotPrepareInstance	dll=esent x86=12	JET_ERR __stdcall JetOSSnapshotPrepareInstance(_In_ JET_OSSNAPID snapId, _In_ JET_INSTANCE instance, _In_ const JET_GRBIT grbit)
+fn	JetOSSnapshotFreezeA	dll=esent x86=16	JET_ERR __stdcall JetOSSnapshotFreezeA(_In_ const JET_OSSNAPID snapId, _Out_ JET_UINT32 *pcInstanceInfo, JET_INSTANCE_INFO_A **paInstanceInfo, _In_ const JET_GRBIT grbit)
+fn	JetOSSnapshotFreezeW	dll=esent x86=16	JET_ERR __stdcall JetOSSnapshotFreezeW(_In_ const JET_OSSNAPID snapId, _Out_ JET_UINT32 *pcInstanceInfo, JET_INSTANCE_INFO_W **paInstanceInfo, _In_ const JET_GRBIT grbit)
+fn	JetOSSnapshotThaw	dll=esent x86=8	JET_ERR __stdcall JetOSSnapshotThaw(_In_ const JET_OSSNAPID snapId, _In_ const JET_GRBIT grbit)
+fn	JetOSSnapshotAbort	dll=esent x86=8	JET_ERR __stdcall JetOSSnapshotAbort(_In_ const JET_OSSNAPID snapId, _In_ const JET_GRBIT grbit)
+fn	JetOSSnapshotTruncateLog	dll=esent x86=8	JET_ERR __stdcall JetOSSnapshotTruncateLog(_In_ const JET_OSSNAPID snapId, _In_ const JET_GRBIT grbit)
+fn	JetOSSnapshotTruncateLogInstance	dll=esent x86=12	JET_ERR __stdcall JetOSSnapshotTruncateLogInstance(_In_ const JET_OSSNAPID snapId, _In_ JET_INSTANCE instance, _In_ const JET_GRBIT grbit)
+fn	JetOSSnapshotGetFreezeInfoA	dll=esent x86=16	JET_ERR __stdcall JetOSSnapshotGetFreezeInfoA(_In_ const JET_OSSNAPID snapId, _Out_ JET_UINT32 *pcInstanceInfo, JET_INSTANCE_INFO_A **paInstanceInfo, _In_ const JET_GRBIT grbit)
+fn	JetOSSnapshotGetFreezeInfoW	dll=esent x86=16	JET_ERR __stdcall JetOSSnapshotGetFreezeInfoW(_In_ const JET_OSSNAPID snapId, _Out_ JET_UINT32 *pcInstanceInfo, JET_INSTANCE_INFO_W **paInstanceInfo, _In_ const JET_GRBIT grbit)
+fn	JetOSSnapshotEnd	dll=esent x86=8	JET_ERR __stdcall JetOSSnapshotEnd(_In_ const JET_OSSNAPID snapId, _In_ const JET_GRBIT grbit)
+fn	JetConfigureProcessForCrashDump	dll=esent x86=4	JET_ERR __stdcall JetConfigureProcessForCrashDump(_In_ const JET_GRBIT grbit)
+fn	JetGetErrorInfoW	dll=esent x86=20	JET_ERR __stdcall JetGetErrorInfoW(_In_opt_ JET_PVOID pvContext, _Out_writes_bytes_(cbMax) JET_PVOID pvResult, _In_ JET_UINT32 cbMax, _In_ JET_UINT32 InfoLevel, _In_ JET_GRBIT grbit)
+fn	JetSetSessionParameter	dll=esent x86=16	JET_ERR __stdcall JetSetSessionParameter(_In_opt_ JET_SESID sesid, _In_ JET_UINT32 sesparamid, _In_reads_bytes_opt_(cbParam) JET_PVOID pvParam, _In_ JET_UINT32 cbParam)
+fn	JetGetSessionParameter	dll=esent x86=20	JET_ERR __stdcall JetGetSessionParameter(_In_opt_ JET_SESID sesid, _In_ JET_UINT32 sesparamid, _Out_cap_post_count_(cbParamMax, *pcbParamActual) JET_PVOID pvParam, _In_ JET_UINT32 cbParamMax, _Out_opt_ JET_UINT32 *pcbParamActual)
+type	JET_INT8		typedef char JET_INT8
+type	JET_UINT16		typedef unsigned short JET_UINT16
+type	JET_INT32		typedef long JET_INT32
+type	JET_UINT32		typedef unsigned long JET_UINT32
+type	JET_INT64		typedef long long JET_INT64
+type	JET_UINT64		typedef unsigned long long JET_UINT64
+type	JET_BYTE		typedef unsigned char JET_BYTE
+type	JET_PVOID		typedef void *JET_PVOID
+type	JET_PCVOID		typedef const void *JET_PCVOID
+type	JET_CHAR		typedef char JET_CHAR
+type	JET_WCHAR		typedef unsigned short JET_WCHAR
+type	JET_API_PTR	x86=ptr	typedef JET_UINT64 JET_API_PTR
+type	JET_ERR		typedef _Return_type_success_(return >= 0) JET_INT32 JET_ERR
+type	JET_LCID		typedef JET_UINT32 JET_LCID
+type	JET_LANGID		typedef JET_UINT16 JET_LANGID
+type	JET_CP		typedef JET_UINT16 JET_CP
+type	JET_HANDLE		typedef JET_API_PTR JET_HANDLE
+type	JET_INSTANCE		typedef JET_API_PTR JET_INSTANCE
+type	JET_SESID		typedef JET_API_PTR JET_SESID
+type	JET_TABLEID		typedef JET_API_PTR JET_TABLEID
+type	JET_LS		typedef JET_API_PTR JET_LS
+type	JET_COLUMNID		typedef JET_UINT32 JET_COLUMNID
+type	JET_INDEXID	pack=8/4	typedef struct tagJET_INDEXID { JET_UINT32 cbStruct; JET_BYTE rgbIndexId[sizeof(JET_API_PTR) + sizeof(JET_UINT32) + sizeof(JET_UINT32)]; } JET_INDEXID
+type	JET_DBID		typedef JET_UINT32 JET_DBID
+type	JET_OBJTYP		typedef JET_UINT32 JET_OBJTYP
+type	JET_COLTYP		typedef JET_UINT32 JET_COLTYP
+type	JET_GRBIT		typedef JET_UINT32 JET_GRBIT
+type	JET_SNP		typedef JET_UINT32 JET_SNP
+type	JET_SNT		typedef JET_UINT32 JET_SNT
+type	JET_CBTYP		typedef JET_UINT32 JET_CBTYP
+type	JET_PFNSTATUS		typedef JET_ERR(__stdcall *JET_PFNSTATUS)(_In_ JET_SESID sesid, _In_ JET_SNP snp, _In_ JET_SNT snt, _In_opt_ JET_PVOID pv)
+type	JET_PSTR		typedef _Null_terminated_ JET_CHAR *JET_PSTR
+type	JET_PCSTR		typedef _Null_terminated_ const JET_CHAR *JET_PCSTR
+type	JET_PWSTR		typedef _Null_terminated_ JET_WCHAR *JET_PWSTR
+type	JET_PCWSTR		typedef _Null_terminated_ const JET_WCHAR *JET_PCWSTR
+type	JET_RSTMAP_A	pack=8/4	typedef struct { JET_PSTR szDatabaseName; JET_PSTR szNewDatabaseName; } JET_RSTMAP_A
+type	JET_RSTMAP_W	pack=8/4	typedef struct { JET_PWSTR szDatabaseName; JET_PWSTR szNewDatabaseName; } JET_RSTMAP_W
+type	JET_CONVERT_A	pack=8/4	typedef struct tagCONVERT_A { JET_PSTR szOldDll; union { JET_UINT32 fFlags; struct { JET_UINT32 fSchemaChangesOnly : 1; }; }; } JET_CONVERT_A
+type	JET_CONVERT_W	pack=8/4	typedef struct tagCONVERT_W { JET_PWSTR szOldDll; union { JET_UINT32 fFlags; struct { JET_UINT32 fSchemaChangesOnly : 1; }; }; } JET_CONVERT_W
+type	JET_CALLBACK		typedef JET_ERR(__stdcall *JET_CALLBACK)(_In_ JET_SESID sesid, _In_ JET_DBID dbid, _In_ JET_TABLEID tableid, _In_ JET_CBTYP cbtyp, _Inout_opt_ JET_PVOID pvArg1, _Inout_opt_ JET_PVOID pvArg2, _In_opt_ JET_PVOID pvContext, _In_ JET_API_PTR ulUnused)
+type	JET_COLUMNDEF	pack=8/4	typedef struct { JET_UINT32 cbStruct; JET_COLUMNID columnid; JET_COLTYP coltyp; JET_UINT16 wCountry; JET_LANGID langid; JET_CP cp; JET_UINT16 wCollate; JET_UINT32 cbMax; JET_GRBIT grbit; } JET_COLUMNDEF
+type	JET_COLUMNCREATE_A	pack=8/4	typedef struct tag_JET_COLUMNCREATE_A { JET_UINT32 cbStruct; JET_PSTR szColumnName; JET_COLTYP coltyp; JET_UINT32 cbMax; JET_GRBIT grbit; JET_PVOID pvDefault; JET_UINT32 cbDefault; JET_UINT32 cp; JET_COLUMNID columnid; JET_ERR err; } JET_COLUMNCREATE_A
+type	JET_COLUMNCREATE_W	pack=8/4	typedef struct tag_JET_COLUMNCREATE_W { JET_UINT32 cbStruct; JET_PWSTR szColumnName; JET_COLTYP coltyp; JET_UINT32 cbMax; JET_GRBIT grbit; JET_PVOID pvDefault; JET_UINT32 cbDefault; JET_UINT32 cp; JET_COLUMNID columnid; JET_ERR err; } JET_COLUMNCREATE_W
+type	JET_CONDITIONALCOLUMN_A	pack=8/4	typedef struct tagJET_CONDITIONALCOLUMN_A { JET_UINT32 cbStruct; JET_PSTR szColumnName; JET_GRBIT grbit; } JET_CONDITIONALCOLUMN_A
+type	JET_CONDITIONALCOLUMN_W	pack=8/4	typedef struct tagJET_CONDITIONALCOLUMN_W { JET_UINT32 cbStruct; JET_PWSTR szColumnName; JET_GRBIT grbit; } JET_CONDITIONALCOLUMN_W
+type	JET_UNICODEINDEX	pack=8/4	typedef struct tagJET_UNICODEINDEX { JET_LCID lcid; JET_UINT32 dwMapFlags; } JET_UNICODEINDEX
+type	JET_UNICODEINDEX2	pack=8/4	typedef struct tagJET_UNICODEINDEX2 { _Field_z_ JET_PWSTR szLocaleName; JET_UINT32 dwMapFlags; } JET_UNICODEINDEX2
+type	JET_TUPLELIMITS	pack=8/4	typedef struct tagJET_TUPLELIMITS { JET_UINT32 chLengthMin; JET_UINT32 chLengthMax; JET_UINT32 chToIndexMax; JET_UINT32 cchIncrement; JET_UINT32 ichStart; } JET_TUPLELIMITS
+type	JET_SPACEHINTS	pack=8/4	typedef struct tagJET_SPACEHINTS { JET_UINT32 cbStruct; JET_UINT32 ulInitialDensity; JET_UINT32 cbInitial; JET_GRBIT grbit; JET_UINT32 ulMaintDensity; JET_UINT32 ulGrowth; JET_UINT32 cbMinExtent; JET_UINT32 cbMaxExtent; } JET_SPACEHINTS
+type	JET_INDEXCREATE_A	pack=8/4	typedef struct tagJET_INDEXCREATE_A { JET_UINT32 cbStruct; JET_PSTR szIndexName; JET_PSTR szKey; JET_UINT32 cbKey; JET_GRBIT grbit; JET_UINT32 ulDensity; union { JET_LCID lcid; JET_UNICODEINDEX *pidxunicode; }; union { JET_UINT32 cbVarSegMac; JET_TUPLELIMITS *ptuplelimits; }; JET_CONDITIONALCOLUMN_A *rgconditionalcolumn; JET_UINT32 cConditionalColumn; JET_ERR err; JET_UINT32 cbKeyMost; } JET_INDEXCREATE_A
+type	JET_INDEXCREATE_W	pack=8/4	typedef struct tagJET_INDEXCREATE_W { JET_UINT32 cbStruct; JET_PWSTR szIndexName; JET_PWSTR szKey; JET_UINT32 cbKey; JET_GRBIT grbit; JET_UINT32 ulDensity; union { JET_LCID lcid; JET_UNICODEINDEX *pidxunicode; }; union { JET_UINT32 cbVarSegMac; JET_TUPLELIMITS *ptuplelimits; }; JET_CONDITIONALCOLUMN_W *rgconditionalcolumn; JET_UINT32 cConditionalColumn; JET_ERR err; JET_UINT32 cbKeyMost; } JET_INDEXCREATE_W
+type	JET_INDEXCREATE2_A	pack=8/4	typedef struct tagJET_INDEXCREATE2_A { JET_UINT32 cbStruct; JET_PSTR szIndexName; JET_PSTR szKey; JET_UINT32 cbKey; JET_GRBIT grbit; JET_UINT32 ulDensity; union { JET_LCID lcid; JET_UNICODEINDEX *pidxunicode; }; union { JET_UINT32 cbVarSegMac; JET_TUPLELIMITS *ptuplelimits; }; JET_CONDITIONALCOLUMN_A *rgconditionalcolumn; JET_UINT32 cConditionalColumn; JET_ERR err; JET_UINT32 cbKeyMost; JET_SPACEHINTS *pSpacehints; } JET_INDEXCREATE2_A
+type	JET_INDEXCREATE2_W	pack=8/4	typedef struct tagJET_INDEXCREATE2_W { JET_UINT32 cbStruct; JET_PWSTR szIndexName; JET_PWSTR szKey; JET_UINT32 cbKey; JET_GRBIT grbit; JET_UINT32 ulDensity; union { JET_LCID lcid; JET_UNICODEINDEX *pidxunicode; }; union { JET_UINT32 cbVarSegMac; JET_TUPLELIMITS *ptuplelimits; }; JET_CONDITIONALCOLUMN_W *rgconditionalcolumn; JET_UINT32 cConditionalColumn; JET_ERR err; JET_UINT32 cbKeyMost; JET_SPACEHINTS *pSpacehints; } JET_INDEXCREATE2_W
+type	JET_INDEXCREATE3_A	pack=8/4	typedef struct tagJET_INDEXCREATE3_A { JET_UINT32 cbStruct; JET_PSTR szIndexName; JET_PSTR szKey; JET_UINT32 cbKey; JET_GRBIT grbit; JET_UINT32 ulDensity; JET_UNICODEINDEX2 *pidxunicode; union { JET_UINT32 cbVarSegMac; JET_TUPLELIMITS *ptuplelimits; }; JET_CONDITIONALCOLUMN_A *rgconditionalcolumn; JET_UINT32 cConditionalColumn; JET_ERR err; JET_UINT32 cbKeyMost; JET_SPACEHINTS *pSpacehints; } JET_INDEXCREATE3_A
+type	JET_INDEXCREATE3_W	pack=8/4	typedef struct tagJET_INDEXCREATE3_W { JET_UINT32 cbStruct; JET_PWSTR szIndexName; JET_PWSTR szKey; JET_UINT32 cbKey; JET_GRBIT grbit; JET_UINT32 ulDensity; JET_UNICODEINDEX2 *pidxunicode; union { JET_UINT32 cbVarSegMac; JET_TUPLELIMITS *ptuplelimits; }; JET_CONDITIONALCOLUMN_W *rgconditionalcolumn; JET_UINT32 cConditionalColumn; JET_ERR err; JET_UINT32 cbKeyMost; JET_SPACEHINTS *pSpacehints; } JET_INDEXCREATE3_W
+type	JET_TABLECREATE_A	pack=8/4	typedef struct tagJET_TABLECREATE_A { JET_UINT32 cbStruct; JET_PSTR szTableName; JET_PSTR szTemplateTableName; JET_UINT32 ulPages; JET_UINT32 ulDensity; JET_COLUMNCREATE_A *rgcolumncreate; JET_UINT32 cColumns; JET_INDEXCREATE_A *rgindexcreate; JET_UINT32 cIndexes; JET_GRBIT grbit; JET_TABLEID tableid; JET_UINT32 cCreated; } JET_TABLECREATE_A
+type	JET_TABLECREATE_W	pack=8/4	typedef struct tagJET_TABLECREATE_W { JET_UINT32 cbStruct; JET_PWSTR szTableName; JET_PWSTR szTemplateTableName; JET_UINT32 ulPages; JET_UINT32 ulDensity; JET_COLUMNCREATE_W *rgcolumncreate; JET_UINT32 cColumns; JET_INDEXCREATE_W *rgindexcreate; JET_UINT32 cIndexes; JET_GRBIT grbit; JET_TABLEID tableid; JET_UINT32 cCreated; } JET_TABLECREATE_W
+type	JET_TABLECREATE2_A	pack=8/4	typedef struct tagJET_TABLECREATE2_A { JET_UINT32 cbStruct; JET_PSTR szTableName; JET_PSTR szTemplateTableName; JET_UINT32 ulPages; JET_UINT32 ulDensity; JET_COLUMNCREATE_A *rgcolumncreate; JET_UINT32 cColumns; JET_INDEXCREATE_A *rgindexcreate; JET_UINT32 cIndexes; JET_PSTR szCallback; JET_CBTYP cbtyp; JET_GRBIT grbit; JET_TABLEID tableid; JET_UINT32 cCreated; } JET_TABLECREATE2_A
+type	JET_TABLECREATE2_W	pack=8/4	typedef struct tagJET_TABLECREATE2_W { JET_UINT32 cbStruct; JET_PWSTR szTableName; JET_PWSTR szTemplateTableName; JET_UINT32 ulPages; JET_UINT32 ulDensity; JET_COLUMNCREATE_W *rgcolumncreate; JET_UINT32 cColumns; JET_INDEXCREATE_W *rgindexcreate; JET_UINT32 cIndexes; JET_PWSTR szCallback; JET_CBTYP cbtyp; JET_GRBIT grbit; JET_TABLEID tableid; JET_UINT32 cCreated; } JET_TABLECREATE2_W
+type	JET_TABLECREATE3_A	pack=8/4	typedef struct tagJET_TABLECREATE3_A { JET_UINT32 cbStruct; JET_PSTR szTableName; JET_PSTR szTemplateTableName; JET_UINT32 ulPages; JET_UINT32 ulDensity; JET_COLUMNCREATE_A *rgcolumncreate; JET_UINT32 cColumns; JET_INDEXCREATE2_A *rgindexcreate; JET_UINT32 cIndexes; JET_PSTR szCallback; JET_CBTYP cbtyp; JET_GRBIT grbit; JET_SPACEHINTS *pSeqSpacehints; JET_SPACEHINTS *pLVSpacehints; JET_UINT32 cbSeparateLV; JET_TABLEID tableid; JET_UINT32 cCreated; } JET_TABLECREATE3_A
+type	JET_TABLECREATE3_W	pack=8/4	typedef struct tagJET_TABLECREATE3_W { JET_UINT32 cbStruct; JET_PWSTR szTableName; JET_PWSTR szTemplateTableName; JET_UINT32 ulPages; JET_UINT32 ulDensity; JET_COLUMNCREATE_W *rgcolumncreate; JET_UINT32 cColumns; JET_INDEXCREATE2_W *rgindexcreate; JET_UINT32 cIndexes; JET_PWSTR szCallback; JET_CBTYP cbtyp; JET_GRBIT grbit; JET_SPACEHINTS *pSeqSpacehints; JET_SPACEHINTS *pLVSpacehints; JET_UINT32 cbSeparateLV; JET_TABLEID tableid; JET_UINT32 cCreated; } JET_TABLECREATE3_W
+type	JET_TABLECREATE4_A	pack=8/4	typedef struct tagJET_TABLECREATE4_A { JET_UINT32 cbStruct; JET_PSTR szTableName; JET_PSTR szTemplateTableName; JET_UINT32 ulPages; JET_UINT32 ulDensity; JET_COLUMNCREATE_A *rgcolumncreate; JET_UINT32 cColumns; JET_INDEXCREATE3_A *rgindexcreate; JET_UINT32 cIndexes; JET_PSTR szCallback; JET_CBTYP cbtyp; JET_GRBIT grbit; JET_SPACEHINTS *pSeqSpacehints; JET_SPACEHINTS *pLVSpacehints; JET_UINT32 cbSeparateLV; JET_TABLEID tableid; JET_UINT32 cCreated; } JET_TABLECREATE4_A
+type	JET_TABLECREATE4_W	pack=8/4	typedef struct tagJET_TABLECREATE4_W { JET_UINT32 cbStruct; JET_PWSTR szTableName; JET_PWSTR szTemplateTableName; JET_UINT32 ulPages; JET_UINT32 ulDensity; JET_COLUMNCREATE_W *rgcolumncreate; JET_UINT32 cColumns; JET_INDEXCREATE3_W *rgindexcreate; JET_UINT32 cIndexes; JET_PWSTR szCallback; JET_CBTYP cbtyp; JET_GRBIT grbit; JET_SPACEHINTS *pSeqSpacehints; JET_SPACEHINTS *pLVSpacehints; JET_UINT32 cbSeparateLV; JET_TABLEID tableid; JET_UINT32 cCreated; } JET_TABLECREATE4_W
+type	JET_OPENTEMPORARYTABLE	pack=8/4	typedef struct tagJET_OPENTEMPORARYTABLE { JET_UINT32 cbStruct; const JET_COLUMNDEF *prgcolumndef; JET_UINT32 ccolumn; JET_UNICODEINDEX *pidxunicode; JET_GRBIT grbit; JET_COLUMNID *prgcolumnid; JET_UINT32 cbKeyMost; JET_UINT32 cbVarSegMac; JET_TABLEID tableid; } JET_OPENTEMPORARYTABLE
+type	JET_OPENTEMPORARYTABLE2	pack=8/4	typedef struct tagJET_OPENTEMPORARYTABLE2 { JET_UINT32 cbStruct; const JET_COLUMNDEF *prgcolumndef; JET_UINT32 ccolumn; JET_UNICODEINDEX2 *pidxunicode; JET_GRBIT grbit; JET_COLUMNID *prgcolumnid; JET_UINT32 cbKeyMost; JET_UINT32 cbVarSegMac; JET_TABLEID tableid; } JET_OPENTEMPORARYTABLE2
+type	JET_RETINFO	pack=8/4	typedef struct { JET_UINT32 cbStruct; JET_UINT32 ibLongValue; JET_UINT32 itagSequence; JET_COLUMNID columnidNextTagged; } JET_RETINFO
+type	JET_SETINFO	pack=8/4	typedef struct { JET_UINT32 cbStruct; JET_UINT32 ibLongValue; JET_UINT32 itagSequence; } JET_SETINFO
+type	JET_RECPOS	pack=8/4	typedef struct { JET_UINT32 cbStruct; JET_UINT32 centriesLT; JET_UINT32 centriesInRange; JET_UINT32 centriesTotal; } JET_RECPOS
+type	JET_RECORDLIST	pack=8/4	typedef struct { JET_UINT32 cbStruct; JET_TABLEID tableid; JET_UINT32 cRecord; JET_COLUMNID columnidBookmark; } JET_RECORDLIST
+type	JET_INDEXRANGE	pack=8/4	typedef struct { JET_UINT32 cbStruct; JET_TABLEID tableid; JET_GRBIT grbit; } JET_INDEXRANGE
+type	JET_RELOP		typedef enum { JET_relopEquals = 0, JET_relopPrefixEquals, JET_relopNotEquals, JET_relopLessThanOrEqual, JET_relopLessThan, JET_relopGreaterThanOrEqual, JET_relopGreaterThan, JET_relopBitmaskEqualsZero, JET_relopBitmaskNotEqualsZero, } JET_RELOP
+type	JET_INDEX_COLUMN	pack=8/4	typedef struct { JET_COLUMNID columnid; JET_RELOP relop; JET_PVOID pv; JET_UINT32 cb; JET_GRBIT grbit; } JET_INDEX_COLUMN
+type	JET_INDEX_RANGE	pack=8/4	typedef struct { JET_INDEX_COLUMN *rgStartColumns; JET_UINT32 cStartColumns; JET_INDEX_COLUMN *rgEndColumns; JET_UINT32 cEndColumns; } JET_INDEX_RANGE
+type	JET_LOGTIME	pack=1	typedef struct { JET_INT8 bSeconds; JET_INT8 bMinutes; JET_INT8 bHours; JET_INT8 bDay; JET_INT8 bMonth; JET_INT8 bYear; union { JET_BYTE bFiller1; struct { JET_BYTE fTimeIsUTC : 1; JET_BYTE bMillisecondsLow : 7; }; }; union { JET_BYTE bFiller2; struct { JET_BYTE fReserved : 1; JET_BYTE bMillisecondsHigh : 3; JET_BYTE fUnused : 4; }; }; } JET_LOGTIME
+type	JET_LGPOS	pack=1	typedef struct { JET_UINT16 ib; JET_UINT16 isec; JET_INT32 lGeneration; } JET_LGPOS
+type	JET_SIGNATURE	pack=1	typedef struct { JET_UINT32 ulRandom; JET_LOGTIME logtimeCreate; JET_CHAR szComputerName[15 + 1]; } JET_SIGNATURE
+type	JET_RSTINFO_A	pack=8/4	typedef struct { JET_UINT32 cbStruct; JET_RSTMAP_A *rgrstmap; JET_INT32 crstmap; JET_LGPOS lgposStop; JET_LOGTIME logtimeStop; JET_PFNSTATUS pfnStatus; } JET_RSTINFO_A
+type	JET_RSTINFO_W	pack=8/4	typedef struct { JET_UINT32 cbStruct; JET_RSTMAP_W *rgrstmap; JET_INT32 crstmap; JET_LGPOS lgposStop; JET_LOGTIME logtimeStop; JET_PFNSTATUS pfnStatus; } JET_RSTINFO_W
+type	JET_COMMIT_ID	pack=8/4	typedef struct { JET_SIGNATURE signLog; JET_INT32 reserved; JET_INT64 commitId; } JET_COMMIT_ID
+type	JET_SETCOLUMN	pack=8/4	typedef struct { JET_COLUMNID columnid; JET_PCVOID pvData; JET_UINT32 cbData; JET_GRBIT grbit; JET_UINT32 ibLongValue; JET_UINT32 itagSequence; JET_ERR err; } JET_SETCOLUMN
+type	JET_SETSYSPARAM_A	pack=8/4	typedef struct { JET_UINT32 paramid; JET_API_PTR lParam; JET_PCSTR sz; JET_ERR err; } JET_SETSYSPARAM_A
+type	JET_SETSYSPARAM_W	pack=8/4	typedef struct { JET_UINT32 paramid; JET_API_PTR lParam; JET_PCWSTR sz; JET_ERR err; } JET_SETSYSPARAM_W
+type	JET_RETRIEVECOLUMN	pack=8/4	typedef struct { JET_COLUMNID columnid; JET_PVOID pvData; JET_UINT32 cbData; JET_UINT32 cbActual; JET_GRBIT grbit; JET_UINT32 ibLongValue; JET_UINT32 itagSequence; JET_COLUMNID columnidNextTagged; JET_ERR err; } JET_RETRIEVECOLUMN
+type	JET_ENUMCOLUMNID	pack=8/4	typedef struct { JET_COLUMNID columnid; JET_UINT32 ctagSequence; JET_UINT32 *rgtagSequence; } JET_ENUMCOLUMNID
+type	JET_ENUMCOLUMNVALUE	pack=8/4	typedef struct { JET_UINT32 itagSequence; JET_ERR err; JET_UINT32 cbData; JET_PVOID pvData; } JET_ENUMCOLUMNVALUE
+type	JET_ENUMCOLUMN	pack=8/4	typedef struct { JET_COLUMNID columnid; JET_ERR err; union { struct { JET_UINT32 cEnumColumnValue; JET_ENUMCOLUMNVALUE *rgEnumColumnValue; }; struct { JET_UINT32 cbData; JET_PVOID pvData; }; }; } JET_ENUMCOLUMN
+type	JET_PFNREALLOC		typedef JET_PVOID(__stdcall *JET_PFNREALLOC)(_In_opt_ JET_PVOID pvContext, _In_opt_ JET_PVOID pv, _In_ JET_UINT32 cb)
+type	JET_RECSIZE	pack=8/4	typedef struct { JET_UINT64 cbData; JET_UINT64 cbLongValueData; JET_UINT64 cbOverhead; JET_UINT64 cbLongValueOverhead; JET_UINT64 cNonTaggedColumns; JET_UINT64 cTaggedColumns; JET_UINT64 cLongValues; JET_UINT64 cMultiValues; } JET_RECSIZE
+type	JET_RECSIZE2	pack=8/4	typedef struct { JET_UINT64 cbData; JET_UINT64 cbLongValueData; JET_UINT64 cbOverhead; JET_UINT64 cbLongValueOverhead; JET_UINT64 cNonTaggedColumns; JET_UINT64 cTaggedColumns; JET_UINT64 cLongValues; JET_UINT64 cMultiValues; JET_UINT64 cCompressedColumns; JET_UINT64 cbDataCompressed; JET_UINT64 cbLongValueDataCompressed; } JET_RECSIZE2
+type	JET_LOGINFO_A	pack=8/4	typedef struct { JET_UINT32 cbSize; JET_UINT32 ulGenLow; JET_UINT32 ulGenHigh; JET_CHAR szBaseName[3 + 1]; } JET_LOGINFO_A
+type	JET_LOGINFO_W	pack=8/4	typedef struct { JET_UINT32 cbSize; JET_UINT32 ulGenLow; JET_UINT32 ulGenHigh; JET_WCHAR szBaseName[3 + 1]; } JET_LOGINFO_W
+type	JET_INSTANCE_INFO_A	pack=8/4	typedef struct _JET_INSTANCE_INFO_A { JET_INSTANCE hInstanceId; JET_PSTR szInstanceName; JET_API_PTR cDatabases; JET_PSTR *szDatabaseFileName; JET_PSTR *szDatabaseDisplayName; JET_PSTR *szDatabaseSLVFileName_Obsolete; } JET_INSTANCE_INFO_A
+type	JET_INSTANCE_INFO_W	pack=8/4	typedef struct _JET_INSTANCE_INFO_W { JET_INSTANCE hInstanceId; JET_PWSTR szInstanceName; JET_API_PTR cDatabases; JET_PWSTR *szDatabaseFileName; JET_PWSTR *szDatabaseDisplayName; JET_PWSTR *szDatabaseSLVFileName_Obsolete; } JET_INSTANCE_INFO_W
+type	JET_OSSNAPID		typedef JET_API_PTR JET_OSSNAPID
+const	JET_VERSION	2560
+const	JET_bitConfigStoreReadControlInhibitRead	1
+const	JET_bitConfigStoreReadControlDisableAll	2
+const	JET_bitConfigStoreReadControlDefault	0
+const	JET_efvUseEngineDefault	1073741825
+const	JET_efvUsePersistedFormat	1073741826
+const	JET_efvAllowHigherPersistedFormat	1090519040
+const	JET_efvWindows19H1Rtm	8920
+const	JET_efvWindows10v2004	9180
+const	JET_efvWindowsServer2022	9360
+const	JET_efvWindows11v21H2	9400
+const	JET_efvWindows11v22H2	9480
+const	JET_efvWindows11v23H2	9600
+const	JET_bitDefragmentBatchStart	1
+const	JET_bitDefragmentBatchStop	2
+const	JET_bitDefragmentAvailSpaceTreesOnly	64
+const	JET_bitDefragmentNoPartialMerges	128
+const	JET_bitDefragmentBTree	256
+const	JET_cbtypNull	0
+const	JET_cbtypFinalize	1
+const	JET_cbtypBeforeInsert	2
+const	JET_cbtypAfterInsert	4
+const	JET_cbtypBeforeReplace	8
+const	JET_cbtypAfterReplace	16
+const	JET_cbtypBeforeDelete	32
+const	JET_cbtypAfterDelete	64
+const	JET_cbtypUserDefinedDefaultValue	128
+const	JET_cbtypOnlineDefragCompleted	256
+const	JET_cbtypFreeCursorLS	512
+const	JET_cbtypFreeTableLS	1024
+const	JET_bitTableInfoUpdatable	1
+const	JET_bitTableInfoBookmark	2
+const	JET_bitTableInfoRollback	4
+const	JET_bitObjectSystem	2147483648
+const	JET_bitObjectTableFixedDDL	1073741824
+const	JET_bitObjectTableTemplate	536870912
+const	JET_bitObjectTableDerived	268435456
+const	JET_bitObjectTableNoFixedVarColumnsInDerivedTables	67108864
+const	cObjectInfoCols	9
+const	cColumnInfoCols	14
+const	cIndexInfoCols	15
+const	JET_MAX_COMPUTERNAME_LENGTH	15
+const	JET_bitDurableCommitCallbackLogUnavailable	1
+const	JET_bitNil	0
+const	JET_cbBookmarkMost	256
+const	JET_cbBookmarkMostMost	2000
+const	JET_cbNameMost	64
+const	JET_cbFullNameMost	255
+const	JET_cbColumnLVPageOverhead	82
+const	JET_cbLVDefaultValueMost	255
+const	JET_cbColumnMost	255
+const	JET_cbLVColumnMost	2147483647
+const	JET_cbKeyMostMost	2000
+const	JET_cbKeyMost32KBytePage	2000
+const	JET_cbKeyMost16KBytePage	2000
+const	JET_cbKeyMost8KBytePage	2000
+const	JET_cbKeyMost4KBytePage	1000
+const	JET_cbKeyMost2KBytePage	500
+const	JET_cbKeyMostMin	255
+const	JET_cbKeyMost	255
+const	JET_cbLimitKeyMost	256
+const	JET_cbPrimaryKeyMost	255
+const	JET_cbSecondaryKeyMost	255
+const	JET_ccolKeyMost	16
+const	JET_ccolMost	65248
+const	JET_ccolFixedMost	127
+const	JET_ccolVarMost	128
+const	JET_ccolTaggedMost	64993
+const	JET_EventLoggingDisable	0
+const	JET_EventLoggingLevelMin	1
+const	JET_EventLoggingLevelLow	25
+const	JET_EventLoggingLevelMedium	50
+const	JET_EventLoggingLevelHigh	75
+const	JET_EventLoggingLevelMax	100
+const	JET_IOPriorityNormal	0
+const	JET_IOPriorityLow	1
+const	JET_configDefault	1
+const	JET_configRemoveQuotas	2
+const	JET_configLowDiskFootprint	4
+const	JET_configMediumDiskFootprint	8
+const	JET_configLowMemory	16
+const	JET_configDynamicMediumMemory	32
+const	JET_configLowPower	64
+const	JET_configSSDProfileIO	128
+const	JET_configRunSilent	256
+const	JET_configUnthrottledMemory	512
+const	JET_configHighConcurrencyScaling	1024
+const	JET_paramSystemPath	0
+const	JET_paramTempPath	1
+const	JET_paramLogFilePath	2
+const	JET_paramBaseName	3
+const	JET_paramEventSource	4
+const	JET_paramMaxSessions	5
+const	JET_paramMaxOpenTables	6
+const	JET_paramPreferredMaxOpenTables	7
+const	JET_paramCachedClosedTables	125
+const	JET_paramMaxCursors	8
+const	JET_paramMaxVerPages	9
+const	JET_paramPreferredVerPages	63
+const	JET_paramGlobalMinVerPages	81
+const	JET_paramVersionStoreTaskQueueMax	105
+const	JET_paramMaxTemporaryTables	10
+const	JET_paramLogFileSize	11
+const	JET_paramLogBuffers	12
+const	JET_paramWaitLogFlush	13
+const	JET_paramLogCheckpointPeriod	14
+const	JET_paramLogWaitingUserMax	15
+const	JET_paramCommitDefault	16
+const	JET_paramCircularLog	17
+const	JET_paramDbExtensionSize	18
+const	JET_paramPageTempDBMin	19
+const	JET_paramPageFragment	20
+const	JET_paramEnableFileCache	126
+const	JET_paramVerPageSize	128
+const	JET_paramConfiguration	129
+const	JET_paramEnableAdvanced	130
+const	JET_paramMaxColtyp	131
+const	JET_paramBatchIOBufferMax	22
+const	JET_paramCacheSize	41
+const	JET_paramCacheSizeMin	60
+const	JET_paramCacheSizeMax	23
+const	JET_paramCheckpointDepthMax	24
+const	JET_paramLRUKCorrInterval	25
+const	JET_paramLRUKHistoryMax	26
+const	JET_paramLRUKPolicy	27
+const	JET_paramLRUKTimeout	28
+const	JET_paramLRUKTrxCorrInterval	29
+const	JET_paramOutstandingIOMax	30
+const	JET_paramStartFlushThreshold	31
+const	JET_paramStopFlushThreshold	32
+const	JET_paramEnableViewCache	127
+const	JET_paramCheckpointIOMax	135
+const	JET_paramTableClass1Name	137
+const	JET_paramTableClass2Name	138
+const	JET_paramTableClass3Name	139
+const	JET_paramTableClass4Name	140
+const	JET_paramTableClass5Name	141
+const	JET_paramTableClass6Name	142
+const	JET_paramTableClass7Name	143
+const	JET_paramTableClass8Name	144
+const	JET_paramTableClass9Name	145
+const	JET_paramTableClass10Name	146
+const	JET_paramTableClass11Name	147
+const	JET_paramTableClass12Name	148
+const	JET_paramTableClass13Name	149
+const	JET_paramTableClass14Name	150
+const	JET_paramTableClass15Name	151
+const	JET_paramIOPriority	152
+const	JET_paramRecovery	34
+const	JET_paramEnableOnlineDefrag	35
+const	JET_paramCheckFormatWhenOpenFail	44
+const	JET_paramEnableTempTableVersioning	46
+const	JET_paramIgnoreLogVersion	47
+const	JET_paramDeleteOldLogs	48
+const	JET_paramEventSourceKey	49
+const	JET_paramNoInformationEvent	50
+const	JET_paramEventLoggingLevel	51
+const	JET_paramDeleteOutOfRangeLogs	52
+const	JET_paramAccessDeniedRetryPeriod	53
+const	JET_paramEnableIndexChecking	45
+const	JET_paramEnableIndexCleanup	54
+const	JET_paramDatabasePageSize	64
+const	JET_paramDisableCallbacks	65
+const	JET_paramLogFileCreateAsynch	69
+const	JET_paramErrorToString	70
+const	JET_paramZeroDatabaseDuringBackup	71
+const	JET_paramUnicodeIndexDefault	72
+const	JET_paramRuntimeCallback	73
+const	JET_paramCleanupMismatchedLogFiles	77
+const	JET_paramRecordUpgradeDirtyLevel	78
+const	JET_paramOSSnapshotTimeout	82
+const	JET_paramExceptionAction	98
+const	JET_paramEventLogCache	99
+const	JET_paramCreatePathIfNotExist	100
+const	JET_paramPageHintCacheSize	101
+const	JET_paramOneDatabasePerSession	102
+const	JET_paramMaxInstances	104
+const	JET_paramDisablePerfmon	107
+const	JET_paramIndexTuplesLengthMin	110
+const	JET_paramIndexTuplesLengthMax	111
+const	JET_paramIndexTuplesToIndexMax	112
+const	JET_paramAlternateDatabaseRecoveryPath	113
+const	JET_paramIndexTupleIncrement	132
+const	JET_paramIndexTupleStart	133
+const	JET_paramKeyMost	134
+const	JET_paramLegacyFileNames	136
+const	JET_paramEnablePersistedCallbacks	156
+const	JET_paramWaypointLatency	153
+const	JET_paramDefragmentSequentialBTrees	160
+const	JET_paramDefragmentSequentialBTreesDensityCheckFrequency	161
+const	JET_paramIOThrottlingTimeQuanta	162
+const	JET_paramLVChunkSizeMost	163
+const	JET_paramMaxCoalesceReadSize	164
+const	JET_paramMaxCoalesceWriteSize	165
+const	JET_paramMaxCoalesceReadGapSize	166
+const	JET_paramMaxCoalesceWriteGapSize	167
+const	JET_paramEnableDBScanInRecovery	169
+const	JET_paramDbScanThrottle	170
+const	JET_paramDbScanIntervalMinSec	171
+const	JET_paramDbScanIntervalMaxSec	172
+const	JET_paramCachePriority	177
+const	JET_paramMaxTransactionSize	178
+const	JET_paramPrereadIOMax	179
+const	JET_paramEnableDBScanSerialization	180
+const	JET_paramHungIOThreshold	181
+const	JET_paramHungIOActions	182
+const	JET_paramMinDataForXpress	183
+const	JET_paramEnableShrinkDatabase	184
+const	JET_paramProcessFriendlyName	186
+const	JET_paramDurableCommitCallback	187
+const	JET_paramEnableSqm	188
+const	JET_paramConfigStoreSpec	189
+const	JET_paramEngineFormatVersion	194
+const	JET_paramTraceFlags	223
+const	JET_paramMaxValueInvalid	232
+const	JET_sesparamCommitDefault	4097
+const	JET_sesparamTransactionLevel	4099
+const	JET_sesparamOperationContext	4100
+const	JET_sesparamCorrelationID	4101
+const	JET_sesparamMaxValueInvalid	4111
+const	JET_bitESE98FileNames	1
+const	JET_bitEightDotThreeSoftCompat	2
+const	JET_bitHungIOEvent	1
+const	JET_bitShrinkDatabaseOff	0
+const	JET_bitShrinkDatabaseOn	1
+const	JET_bitShrinkDatabaseRealtime	2
+const	JET_bitShrinkDatabaseTrim	1
+const	JET_bitReplayIgnoreMissingDB	4
+const	JET_bitRecoveryWithoutUndo	8
+const	JET_bitTruncateLogsAfterRecovery	16
+const	JET_bitReplayMissingMapEntryDB	32
+const	JET_bitLogStreamMustExist	64
+const	JET_bitReplayIgnoreLostLogs	128
+const	JET_bitKeepDbAttachedAtEndOfRecovery	4096
+const	JET_bitTermComplete	1
+const	JET_bitTermAbrupt	2
+const	JET_bitTermStopBackup	4
+const	JET_bitTermDirty	8
+const	JET_bitIdleFlushBuffers	1
+const	JET_bitIdleCompact	2
+const	JET_bitIdleStatus	4
+const	JET_bitDbReadOnly	1
+const	JET_bitDbExclusive	2
+const	JET_bitDbDeleteCorruptIndexes	16
+const	JET_bitDbDeleteUnicodeIndexes	1024
+const	JET_bitDbUpgrade	512
+const	JET_bitDbEnableBackgroundMaintenance	2048
+const	JET_bitDbPurgeCacheOnAttach	4096
+const	JET_bitForceDetach	1
+const	JET_bitForceCloseAndDetach	3
+const	JET_bitDbRecoveryOff	8
+const	JET_bitDbShadowingOff	128
+const	JET_bitDbOverwriteExisting	512
+const	JET_bitBackupIncremental	1
+const	JET_bitBackupAtomic	4
+const	JET_bitBackupSnapshot	16
+const	JET_bitBackupEndNormal	1
+const	JET_bitBackupEndAbort	2
+const	JET_bitBackupTruncateDone	256
+const	JET_dbidNil	4294967295
+const	JET_bitTableCreateFixedDDL	1
+const	JET_bitTableCreateTemplateTable	2
+const	JET_bitTableCreateNoFixedVarColumnsInDerivedTables	4
+const	JET_bitTableCreateImmutableStructure	8
+const	JET_bitColumnFixed	1
+const	JET_bitColumnTagged	2
+const	JET_bitColumnNotNULL	4
+const	JET_bitColumnVersion	8
+const	JET_bitColumnAutoincrement	16
+const	JET_bitColumnUpdatable	32
+const	JET_bitColumnTTKey	64
+const	JET_bitColumnTTDescending	128
+const	JET_bitColumnMultiValued	1024
+const	JET_bitColumnEscrowUpdate	2048
+const	JET_bitColumnUnversioned	4096
+const	JET_bitColumnMaybeNull	8192
+const	JET_bitColumnFinalize	16384
+const	JET_bitColumnUserDefinedDefault	32768
+const	JET_bitColumnDeleteOnZero	131072
+const	JET_bitColumnCompressed	524288
+const	JET_bitDeleteColumnIgnoreTemplateColumns	1
+const	JET_bitMoveFirst	0
+const	JET_bitNoMove	2
+const	JET_bitNewKey	1
+const	JET_bitStrLimit	2
+const	JET_bitSubStrLimit	4
+const	JET_bitNormalizedKey	8
+const	JET_bitKeyDataZeroLength	16
+const	JET_bitFullColumnStartLimit	256
+const	JET_bitFullColumnEndLimit	512
+const	JET_bitPartialColumnStartLimit	1024
+const	JET_bitPartialColumnEndLimit	2048
+const	JET_bitRangeInclusive	1
+const	JET_bitRangeUpperLimit	2
+const	JET_bitRangeInstantDuration	4
+const	JET_bitRangeRemove	8
+const	JET_bitReadLock	1
+const	JET_bitWriteLock	2
+const	JET_MoveFirst	2147483648
+const	JET_MovePrevious	-1
+const	JET_MoveNext	1
+const	JET_MoveLast	2147483647
+const	JET_bitMoveKeyNE	1
+const	JET_bitSeekEQ	1
+const	JET_bitSeekLT	2
+const	JET_bitSeekLE	4
+const	JET_bitSeekGE	8
+const	JET_bitSeekGT	16
+const	JET_bitSetIndexRange	32
+const	JET_bitCheckUniqueness	64
+const	JET_bitBookmarkPermitVirtualCurrency	1
+const	JET_bitIndexColumnMustBeNull	1
+const	JET_bitIndexColumnMustBeNonNull	2
+const	JET_bitRecordInIndex	1
+const	JET_bitRecordNotInIndex	2
+const	JET_bitIndexUnique	1
+const	JET_bitIndexPrimary	2
+const	JET_bitIndexDisallowNull	4
+const	JET_bitIndexIgnoreNull	8
+const	JET_bitIndexIgnoreAnyNull	32
+const	JET_bitIndexIgnoreFirstNull	64
+const	JET_bitIndexLazyFlush	128
+const	JET_bitIndexEmpty	256
+const	JET_bitIndexUnversioned	512
+const	JET_bitIndexSortNullsHigh	1024
+const	JET_bitIndexUnicode	2048
+const	JET_bitIndexTuples	4096
+const	JET_bitIndexTupleLimits	8192
+const	JET_bitIndexCrossProduct	16384
+const	JET_bitIndexKeyMost	32768
+const	JET_bitIndexDisallowTruncation	65536
+const	JET_bitIndexNestedTable	131072
+const	JET_bitIndexDotNetGuid	262144
+const	JET_bitIndexImmutableStructure	524288
+const	JET_bitKeyAscending	0
+const	JET_bitKeyDescending	1
+const	JET_bitTableDenyWrite	1
+const	JET_bitTableDenyRead	2
+const	JET_bitTableReadOnly	4
+const	JET_bitTableUpdatable	8
+const	JET_bitTablePermitDDL	16
+const	JET_bitTableNoCache	32
+const	JET_bitTablePreread	64
+const	JET_bitTableOpportuneRead	128
+const	JET_bitTableSequential	32768
+const	JET_bitTableClassMask	2031616
+const	JET_bitTableClassNone	0
+const	JET_bitTableClass1	65536
+const	JET_bitTableClass2	131072
+const	JET_bitTableClass3	196608
+const	JET_bitTableClass4	262144
+const	JET_bitTableClass5	327680
+const	JET_bitTableClass6	393216
+const	JET_bitTableClass7	458752
+const	JET_bitTableClass8	524288
+const	JET_bitTableClass9	589824
+const	JET_bitTableClass10	655360
+const	JET_bitTableClass11	720896
+const	JET_bitTableClass12	786432
+const	JET_bitTableClass13	851968
+const	JET_bitTableClass14	917504
+const	JET_bitTableClass15	983040
+const	JET_bitLSReset	1
+const	JET_bitLSCursor	2
+const	JET_bitLSTable	4
+const	JET_bitPrereadForward	1
+const	JET_bitPrereadBackward	2
+const	JET_bitPrereadFirstPage	4
+const	JET_bitPrereadNormalizedKey	8
+const	JET_bitTTIndexed	1
+const	JET_bitTTUnique	2
+const	JET_bitTTUpdatable	4
+const	JET_bitTTScrollable	8
+const	JET_bitTTSortNullsHigh	16
+const	JET_bitTTForceMaterialization	32
+const	JET_bitTTErrorOnDuplicateInsertion	32
+const	JET_bitTTForwardOnly	64
+const	JET_bitTTIntrinsicLVsOnly	128
+const	JET_bitTTDotNetGuid	256
+const	JET_bitSetAppendLV	1
+const	JET_bitSetOverwriteLV	4
+const	JET_bitSetSizeLV	8
+const	JET_bitSetZeroLength	32
+const	JET_bitSetSeparateLV	64
+const	JET_bitSetUniqueMultiValues	128
+const	JET_bitSetUniqueNormalizedMultiValues	256
+const	JET_bitSetRevertToDefaultValue	512
+const	JET_bitSetIntrinsicLV	1024
+const	JET_bitSetUncompressed	65536
+const	JET_bitSetCompressed	131072
+const	JET_bitSpaceHintsUtilizeParentSpace	1
+const	JET_bitCreateHintAppendSequential	2
+const	JET_bitCreateHintHotpointSequential	4
+const	JET_bitRetrieveHintReserve1	8
+const	JET_bitRetrieveHintTableScanForward	16
+const	JET_bitRetrieveHintTableScanBackward	32
+const	JET_bitRetrieveHintReserve2	64
+const	JET_bitRetrieveHintReserve3	128
+const	JET_bitDeleteHintTableSequential	256
+const	JET_prepInsert	0
+const	JET_prepReplace	2
+const	JET_prepCancel	3
+const	JET_prepReplaceNoLock	4
+const	JET_prepInsertCopy	5
+const	JET_prepInsertCopyDeleteOriginal	7
+const	JET_prepInsertCopyReplaceOriginal	9
+const	JET_sqmDisable	0
+const	JET_sqmEnable	1
+const	JET_sqmFromCEIP	2
+const	JET_bitUpdateCheckESE97Compatibility	1
+const	JET_bitEscrowNoRollback	1
+const	JET_bitRetrieveCopy	1
+const	JET_bitRetrieveFromIndex	2
+const	JET_bitRetrieveFromPrimaryBookmark	4
+const	JET_bitRetrieveTag	8
+const	JET_bitRetrieveNull	16
+const	JET_bitRetrieveIgnoreDefault	32
+const	JET_bitRetrieveTuple	2048
+const	JET_bitZeroLength	1
+const	JET_bitEnumerateCopy	1
+const	JET_bitEnumerateIgnoreDefault	32
+const	JET_bitEnumeratePresenceOnly	131072
+const	JET_bitEnumerateTaggedOnly	262144
+const	JET_bitEnumerateCompressOutput	524288
+const	JET_bitEnumerateIgnoreUserDefinedDefault	1048576
+const	JET_bitEnumerateInRecordOnly	2097152
+const	JET_bitRecordSizeInCopyBuffer	1
+const	JET_bitRecordSizeRunningTotal	2
+const	JET_bitRecordSizeLocal	4
+const	JET_bitTransactionReadOnly	1
+const	JET_bitCommitLazyFlush	1
+const	JET_bitWaitLastLevel0Commit	2
+const	JET_bitWaitAllLevel0Commit	8
+const	JET_bitForceNewLog	16
+const	JET_bitRollbackAll	1
+const	JET_bitIncrementalSnapshot	1
+const	JET_bitCopySnapshot	2
+const	JET_bitContinueAfterThaw	4
+const	JET_bitExplicitPrepare	8
+const	JET_bitAllDatabasesSnapshot	1
+const	JET_bitAbortSnapshot	1
+const	JET_DbInfoFilename	0
+const	JET_DbInfoConnect	1
+const	JET_DbInfoCountry	2
+const	JET_DbInfoLCID	3
+const	JET_DbInfoLangid	3
+const	JET_DbInfoCp	4
+const	JET_DbInfoCollate	5
+const	JET_DbInfoOptions	6
+const	JET_DbInfoTransactions	7
+const	JET_DbInfoVersion	8
+const	JET_DbInfoIsam	9
+const	JET_DbInfoFilesize	10
+const	JET_DbInfoSpaceOwned	11
+const	JET_DbInfoSpaceAvailable	12
+const	JET_DbInfoUpgrade	13
+const	JET_DbInfoMisc	14
+const	JET_DbInfoDBInUse	15
+const	JET_DbInfoPageSize	17
+const	JET_DbInfoFileType	19
+const	JET_DbInfoFilesizeOnDisk	21
+const	JET_dbstateJustCreated	1
+const	JET_dbstateDirtyShutdown	2
+const	JET_dbstateCleanShutdown	3
+const	JET_dbstateBeingConverted	4
+const	JET_dbstateForceDetach	5
+const	JET_filetypeUnknown	0
+const	JET_filetypeDatabase	1
+const	JET_filetypeLog	3
+const	JET_filetypeCheckpoint	4
+const	JET_filetypeTempDatabase	5
+const	JET_filetypeFlushMap	7
+const	JET_coltypNil	0
+const	JET_coltypBit	1
+const	JET_coltypUnsignedByte	2
+const	JET_coltypShort	3
+const	JET_coltypLong	4
+const	JET_coltypCurrency	5
+const	JET_coltypIEEESingle	6
+const	JET_coltypIEEEDouble	7
+const	JET_coltypDateTime	8
+const	JET_coltypBinary	9
+const	JET_coltypText	10
+const	JET_coltypLongBinary	11
+const	JET_coltypLongText	12
+const	JET_coltypSLV	13
+const	JET_coltypUnsignedLong	14
+const	JET_coltypLongLong	15
+const	JET_coltypGUID	16
+const	JET_coltypUnsignedShort	17
+const	JET_coltypUnsignedLongLong	18
+const	JET_coltypMax	19
+const	JET_ObjInfo	0
+const	JET_ObjInfoListNoStats	1
+const	JET_ObjInfoList	2
+const	JET_ObjInfoSysTabCursor	3
+const	JET_ObjInfoListACM	4
+const	JET_ObjInfoNoStats	5
+const	JET_ObjInfoSysTabReadOnly	6
+const	JET_ObjInfoRulesLoaded	7
+const	JET_ObjInfoMax	8
+const	JET_TblInfo	0
+const	JET_TblInfoName	1
+const	JET_TblInfoDbid	2
+const	JET_TblInfoMostMany	3
+const	JET_TblInfoRvt	4
+const	JET_TblInfoOLC	5
+const	JET_TblInfoResetOLC	6
+const	JET_TblInfoSpaceUsage	7
+const	JET_TblInfoDumpTable	8
+const	JET_TblInfoSpaceAlloc	9
+const	JET_TblInfoSpaceOwned	10
+const	JET_TblInfoSpaceAvailable	11
+const	JET_TblInfoTemplateTableName	12
+const	JET_IdxInfo	0
+const	JET_IdxInfoList	1
+const	JET_IdxInfoSysTabCursor	2
+const	JET_IdxInfoOLC	3
+const	JET_IdxInfoResetOLC	4
+const	JET_IdxInfoSpaceAlloc	5
+const	JET_IdxInfoLCID	6
+const	JET_IdxInfoLangid	6
+const	JET_IdxInfoCount	7
+const	JET_IdxInfoVarSegMac	8
+const	JET_IdxInfoIndexId	9
+const	JET_IdxInfoKeyMost	10
+const	JET_IdxInfoCreateIndex	11
+const	JET_IdxInfoCreateIndex2	12
+const	JET_IdxInfoCreateIndex3	13
+const	JET_IdxInfoLocaleName	14
+const	JET_ColInfo	0
+const	JET_ColInfoList	1
+const	JET_ColInfoSysTabCursor	3
+const	JET_ColInfoBase	4
+const	JET_ColInfoListCompact	5
+const	JET_ColInfoByColid	6
+const	JET_ColInfoListSortColumnid	7
+const	JET_ColInfoBaseByColid	8
+const	JET_ColInfoGrbitNonDerivedColumnsOnly	2147483648
+const	JET_ColInfoGrbitMinimalInfo	1073741824
+const	JET_ColInfoGrbitSortByColumnid	536870912
+const	JET_InstanceMiscInfoLogSignature	0
+const	JET_objtypNil	0
+const	JET_objtypTable	1
+const	JET_bitCompactStats	32
+const	JET_bitCompactRepair	64
+const	JET_snpRepair	2
+const	JET_snpCompact	4
+const	JET_snpRestore	8
+const	JET_snpBackup	9
+const	JET_snpUpgrade	10
+const	JET_snpScrub	11
+const	JET_snpUpgradeRecordFormat	12
+const	JET_sntBegin	5
+const	JET_sntRequirements	7
+const	JET_sntProgress	0
+const	JET_sntComplete	6
+const	JET_sntFail	3
+const	JET_ExceptionMsgBox	1
+const	JET_ExceptionNone	2
+const	JET_ExceptionFailFast	4
+const	JET_OnlineDefragDisable	0
+const	JET_OnlineDefragAllOBSOLETE	1
+const	JET_OnlineDefragDatabases	2
+const	JET_OnlineDefragSpaceTrees	4
+const	JET_OnlineDefragAll	65535
+const	JET_ErrorInfoSpecificErr	1
+const	JET_bitResizeDatabaseOnlyGrow	1
+const	JET_bitResizeDatabaseOnlyShrink	2
+const	JET_bitStopServiceAll	0
+const	JET_bitStopServiceBackgroundUserTasks	2
+const	JET_bitStopServiceQuiesceCaches	4
+const	JET_bitStopServiceResume	2147483648
+const	JET_errSuccess	0
+const	JET_wrnNyi	-1
+const	JET_errRfsFailure	-100
+const	JET_errRfsNotArmed	-101
+const	JET_errFileClose	-102
+const	JET_errOutOfThreads	-103
+const	JET_errTooManyIO	-105
+const	JET_errTaskDropped	-106
+const	JET_errInternalError	-107
+const	JET_errDisabledFunctionality	-112
+const	JET_errUnloadableOSFunctionality	-113
+const	JET_errDatabaseBufferDependenciesCorrupted	-255
+const	JET_wrnRemainingVersions	321
+const	JET_errPreviousVersion	-322
+const	JET_errPageBoundary	-323
+const	JET_errKeyBoundary	-324
+const	JET_errBadPageLink	-327
+const	JET_errBadBookmark	-328
+const	JET_errNTSystemCallFailed	-334
+const	JET_errBadParentPageLink	-338
+const	JET_errSPAvailExtCacheOutOfSync	-340
+const	JET_errSPAvailExtCorrupted	-341
+const	JET_errSPAvailExtCacheOutOfMemory	-342
+const	JET_errSPOwnExtCorrupted	-343
+const	JET_errDbTimeCorrupted	-344
+const	JET_wrnUniqueKey	345
+const	JET_errKeyTruncated	-346
+const	JET_errDatabaseLeakInSpace	-348
+const	JET_errBadEmptyPage	-351
+const	wrnBTNotVisibleRejected	352
+const	wrnBTNotVisibleAccumulated	353
+const	JET_errBadLineCount	-354
+const	JET_errPageTagCorrupted	-357
+const	JET_errNodeCorrupted	-358
+const	JET_errBBTNodeCorrupted	-364
+const	JET_errBBTBuffCorrupted	-365
+const	JET_wrnSeparateLongValue	406
+const	JET_wrnRecordFoundGreater	1039
+const	JET_wrnRecordFoundLess	1039
+const	JET_errColumnIllegalNull	-1504
+const	JET_errKeyTooBig	-408
+const	JET_errCannotSeparateIntrinsicLV	-416
+const	JET_errSeparatedLongValue	-421
+const	JET_errMustBeSeparateLongValue	-423
+const	JET_errInvalidPreread	-424
+const	JET_errInvalidLoggedOperation	-500
+const	JET_errLogFileCorrupt	-501
+const	JET_errNoBackupDirectory	-503
+const	JET_errBackupDirectoryNotEmpty	-504
+const	JET_errBackupInProgress	-505
+const	JET_errRestoreInProgress	-506
+const	JET_errMissingPreviousLogFile	-509
+const	JET_errLogWriteFail	-510
+const	JET_errLogDisabledDueToRecoveryFailure	-511
+const	JET_errCannotLogDuringRecoveryRedo	-512
+const	JET_errLogGenerationMismatch	-513
+const	JET_errBadLogVersion	-514
+const	JET_errInvalidLogSequence	-515
+const	JET_errLoggingDisabled	-516
+const	JET_errLogBufferTooSmall	-517
+const	JET_errLogSequenceEnd	-519
+const	JET_errNoBackup	-520
+const	JET_errInvalidBackupSequence	-521
+const	JET_errBackupNotAllowedYet	-523
+const	JET_errDeleteBackupFileFail	-524
+const	JET_errMakeBackupDirectoryFail	-525
+const	JET_errInvalidBackup	-526
+const	JET_errRecoveredWithErrors	-527
+const	JET_errMissingLogFile	-528
+const	JET_errLogDiskFull	-529
+const	JET_errBadLogSignature	-530
+const	JET_errBadDbSignature	-531
+const	JET_errBadCheckpointSignature	-532
+const	JET_errCheckpointCorrupt	-533
+const	JET_errMissingPatchPage	-534
+const	JET_errBadPatchPage	-535
+const	JET_errRedoAbruptEnded	-536
+const	JET_errPatchFileMissing	-538
+const	JET_errDatabaseLogSetMismatch	-539
+const	JET_errDatabaseStreamingFileMismatch	-540
+const	JET_errLogFileSizeMismatch	-541
+const	JET_errCheckpointFileNotFound	-542
+const	JET_errRequiredLogFilesMissing	-543
+const	JET_errSoftRecoveryOnBackupDatabase	-544
+const	JET_errLogFileSizeMismatchDatabasesConsistent	-545
+const	JET_errLogSectorSizeMismatch	-546
+const	JET_errLogSectorSizeMismatchDatabasesConsistent	-547
+const	JET_errLogSequenceEndDatabasesConsistent	-548
+const	JET_errStreamingDataNotLogged	-549
+const	JET_errDatabaseDirtyShutdown	-550
+const	JET_errDatabaseInconsistent	-550
+const	JET_errConsistentTimeMismatch	-551
+const	JET_errDatabasePatchFileMismatch	-552
+const	JET_errEndingRestoreLogTooLow	-553
+const	JET_errStartingRestoreLogTooHigh	-554
+const	JET_errGivenLogFileHasBadSignature	-555
+const	JET_errGivenLogFileIsNotContiguous	-556
+const	JET_errMissingRestoreLogFiles	-557
+const	JET_wrnExistingLogFileHasBadSignature	558
+const	JET_wrnExistingLogFileIsNotContiguous	559
+const	JET_errMissingFullBackup	-560
+const	JET_errBadBackupDatabaseSize	-561
+const	JET_errDatabaseAlreadyUpgraded	-562
+const	JET_errDatabaseIncompleteUpgrade	-563
+const	JET_wrnSkipThisRecord	564
+const	JET_errMissingCurrentLogFiles	-565
+const	JET_errDbTimeTooOld	-566
+const	JET_errDbTimeTooNew	-567
+const	JET_errMissingFileToBackup	-569
+const	JET_errLogTornWriteDuringHardRestore	-570
+const	JET_errLogTornWriteDuringHardRecovery	-571
+const	JET_errLogCorruptDuringHardRestore	-573
+const	JET_errLogCorruptDuringHardRecovery	-574
+const	JET_errMustDisableLoggingForDbUpgrade	-575
+const	JET_errBadRestoreTargetInstance	-577
+const	JET_wrnTargetInstanceRunning	578
+const	JET_errRecoveredWithoutUndo	-579
+const	JET_errDatabasesNotFromSameSnapshot	-580
+const	JET_errSoftRecoveryOnSnapshot	-581
+const	JET_errCommittedLogFilesMissing	-582
+const	JET_errSectorSizeNotSupported	-583
+const	JET_errRecoveredWithoutUndoDatabasesConsistent	-584
+const	JET_wrnCommittedLogFilesLost	585
+const	JET_errCommittedLogFileCorrupt	-586
+const	JET_wrnCommittedLogFilesRemoved	587
+const	JET_wrnFinishWithUndo	588
+const	JET_errLogSequenceChecksumMismatch	-590
+const	JET_wrnDatabaseRepaired	595
+const	JET_errPageInitializedMismatch	-596
+const	JET_errUnicodeTranslationBufferTooSmall	-601
+const	JET_errUnicodeTranslationFail	-602
+const	JET_errUnicodeNormalizationNotSupported	-603
+const	JET_errUnicodeLanguageValidationFailure	-604
+const	JET_errExistingLogFileHasBadSignature	-610
+const	JET_errExistingLogFileIsNotContiguous	-611
+const	JET_errLogReadVerifyFailure	-612
+const	JET_errCheckpointDepthTooDeep	-614
+const	JET_errRestoreOfNonBackupDatabase	-615
+const	JET_errLogFileNotCopied	-616
+const	JET_errTransactionTooLong	-618
+const	JET_errEngineFormatVersionNoLongerSupportedTooLow	-619
+const	JET_errEngineFormatVersionNotYetImplementedTooHigh	-620
+const	JET_errEngineFormatVersionParamTooLowForRequestedFeature	-621
+const	JET_errEngineFormatVersionSpecifiedTooLowForLogVersion	-622
+const	JET_errEngineFormatVersionSpecifiedTooLowForDatabaseVersion	-623
+const	JET_errDbTimeBeyondMaxRequired	-625
+const	JET_errLogOperationInconsistentWithDatabase	-626
+const	JET_errInsertKeyOutOfOrder	-627
+const	JET_errBackupAbortByServer	-801
+const	JET_errInvalidGrbit	-900
+const	JET_errTermInProgress	-1000
+const	JET_errFeatureNotAvailable	-1001
+const	JET_errInvalidName	-1002
+const	JET_errInvalidParameter	-1003
+const	JET_wrnColumnNull	1004
+const	JET_wrnBufferTruncated	1006
+const	JET_wrnDatabaseAttached	1007
+const	JET_errDatabaseFileReadOnly	-1008
+const	JET_wrnSortOverflow	1009
+const	JET_errInvalidDatabaseId	-1010
+const	JET_errOutOfMemory	-1011
+const	JET_errOutOfDatabaseSpace	-1012
+const	JET_errOutOfCursors	-1013
+const	JET_errOutOfBuffers	-1014
+const	JET_errTooManyIndexes	-1015
+const	JET_errTooManyKeys	-1016
+const	JET_errRecordDeleted	-1017
+const	JET_errReadVerifyFailure	-1018
+const	JET_errPageNotInitialized	-1019
+const	JET_errOutOfFileHandles	-1020
+const	JET_errDiskReadVerificationFailure	-1021
+const	JET_errDiskIO	-1022
+const	JET_errInvalidPath	-1023
+const	JET_errInvalidSystemPath	-1024
+const	JET_errInvalidLogDirectory	-1025
+const	JET_errRecordTooBig	-1026
+const	JET_errTooManyOpenDatabases	-1027
+const	JET_errInvalidDatabase	-1028
+const	JET_errNotInitialized	-1029
+const	JET_errAlreadyInitialized	-1030
+const	JET_errInitInProgress	-1031
+const	JET_errFileAccessDenied	-1032
+const	JET_errBufferTooSmall	-1038
+const	JET_wrnSeekNotEqual	1039
+const	JET_errTooManyColumns	-1040
+const	JET_errContainerNotEmpty	-1043
+const	JET_errInvalidFilename	-1044
+const	JET_errInvalidBookmark	-1045
+const	JET_errColumnInUse	-1046
+const	JET_errInvalidBufferSize	-1047
+const	JET_errColumnNotUpdatable	-1048
+const	JET_errIndexInUse	-1051
+const	JET_errLinkNotSupported	-1052
+const	JET_errNullKeyDisallowed	-1053
+const	JET_errNotInTransaction	-1054
+const	JET_wrnNoErrorInfo	1055
+const	JET_errMustRollback	-1057
+const	JET_wrnNoIdleActivity	1058
+const	JET_errTooManyActiveUsers	-1059
+const	JET_errInvalidCountry	-1061
+const	JET_errInvalidLanguageId	-1062
+const	JET_errInvalidCodePage	-1063
+const	JET_errInvalidLCMapStringFlags	-1064
+const	JET_errVersionStoreEntryTooBig	-1065
+const	JET_errVersionStoreOutOfMemoryAndCleanupTimedOut	-1066
+const	JET_wrnNoWriteLock	1067
+const	JET_wrnColumnSetNull	1068
+const	JET_errVersionStoreOutOfMemory	-1069
+const	JET_errCannotIndex	-1071
+const	JET_errRecordNotDeleted	-1072
+const	JET_errTooManyMempoolEntries	-1073
+const	JET_errOutOfObjectIDs	-1074
+const	JET_errOutOfLongValueIDs	-1075
+const	JET_errOutOfAutoincrementValues	-1076
+const	JET_errOutOfDbtimeValues	-1077
+const	JET_errOutOfSequentialIndexValues	-1078
+const	JET_errRunningInOneInstanceMode	-1080
+const	JET_errRunningInMultiInstanceMode	-1081
+const	JET_errSystemParamsAlreadySet	-1082
+const	JET_errSystemPathInUse	-1083
+const	JET_errLogFilePathInUse	-1084
+const	JET_errTempPathInUse	-1085
+const	JET_errInstanceNameInUse	-1086
+const	JET_errSystemParameterConflict	-1087
+const	JET_errInstanceUnavailable	-1090
+const	JET_errDatabaseUnavailable	-1091
+const	JET_errInstanceUnavailableDueToFatalLogDiskFull	-1092
+const	JET_errInvalidSesparamId	-1093
+const	JET_errTooManyRecords	-1094
+const	JET_errInvalidDbparamId	-1095
+const	JET_errOutOfSessions	-1101
+const	JET_errWriteConflict	-1102
+const	JET_errTransTooDeep	-1103
+const	JET_errInvalidSesid	-1104
+const	JET_errWriteConflictPrimaryIndex	-1105
+const	JET_errInTransaction	-1108
+const	JET_errRollbackRequired	-1109
+const	JET_errTransReadOnly	-1110
+const	JET_errSessionWriteConflict	-1111
+const	JET_errRecordTooBigForBackwardCompatibility	-1112
+const	JET_errCannotMaterializeForwardOnlySort	-1113
+const	JET_errSesidTableIdMismatch	-1114
+const	JET_errInvalidInstance	-1115
+const	JET_errDirtyShutdown	-1116
+const	JET_errReadPgnoVerifyFailure	-1118
+const	JET_errReadLostFlushVerifyFailure	-1119
+const	JET_errFileSystemCorruption	-1121
+const	JET_wrnShrinkNotPossible	1122
+const	JET_errRecoveryVerifyFailure	-1123
+const	JET_errFilteredMoveNotSupported	-1124
+const	JET_errDatabaseDuplicate	-1201
+const	JET_errDatabaseInUse	-1202
+const	JET_errDatabaseNotFound	-1203
+const	JET_errDatabaseInvalidName	-1204
+const	JET_errDatabaseInvalidPages	-1205
+const	JET_errDatabaseCorrupted	-1206
+const	JET_errDatabaseLocked	-1207
+const	JET_errCannotDisableVersioning	-1208
+const	JET_errInvalidDatabaseVersion	-1209
+const	JET_errDatabase200Format	-1210
+const	JET_errDatabase400Format	-1211
+const	JET_errDatabase500Format	-1212
+const	JET_errPageSizeMismatch	-1213
+const	JET_errTooManyInstances	-1214
+const	JET_errDatabaseSharingViolation	-1215
+const	JET_errAttachedDatabaseMismatch	-1216
+const	JET_errDatabaseInvalidPath	-1217
+const	JET_errDatabaseIdInUse	-1218
+const	JET_errForceDetachNotAllowed	-1219
+const	JET_errCatalogCorrupted	-1220
+const	JET_errPartiallyAttachedDB	-1221
+const	JET_errDatabaseSignInUse	-1222
+const	JET_errDatabaseCorruptedNoRepair	-1224
+const	JET_errInvalidCreateDbVersion	-1225
+const	JET_errDatabaseNotReady	-1230
+const	JET_errDatabaseAttachedForRecovery	-1231
+const	JET_errTransactionsNotReadyDuringRecovery	-1232
+const	JET_wrnTableEmpty	1301
+const	JET_errTableLocked	-1302
+const	JET_errTableDuplicate	-1303
+const	JET_errTableInUse	-1304
+const	JET_errObjectNotFound	-1305
+const	JET_errDensityInvalid	-1307
+const	JET_errTableNotEmpty	-1308
+const	JET_errInvalidTableId	-1310
+const	JET_errTooManyOpenTables	-1311
+const	JET_errIllegalOperation	-1312
+const	JET_errTooManyOpenTablesAndCleanupTimedOut	-1313
+const	JET_errObjectDuplicate	-1314
+const	JET_errInvalidObject	-1316
+const	JET_errCannotDeleteTempTable	-1317
+const	JET_errCannotDeleteSystemTable	-1318
+const	JET_errCannotDeleteTemplateTable	-1319
+const	JET_errExclusiveTableLockRequired	-1322
+const	JET_errFixedDDL	-1323
+const	JET_errFixedInheritedDDL	-1324
+const	JET_errCannotNestDDL	-1325
+const	JET_errDDLNotInheritable	-1326
+const	JET_wrnTableInUseBySystem	1327
+const	JET_errInvalidSettings	-1328
+const	JET_errClientRequestToStopJetService	-1329
+const	JET_errCannotAddFixedVarColumnToDerivedTable	-1330
+const	JET_errIndexCantBuild	-1401
+const	JET_errIndexHasPrimary	-1402
+const	JET_errIndexDuplicate	-1403
+const	JET_errIndexNotFound	-1404
+const	JET_errIndexMustStay	-1405
+const	JET_errIndexInvalidDef	-1406
+const	JET_errInvalidCreateIndex	-1409
+const	JET_errTooManyOpenIndexes	-1410
+const	JET_errMultiValuedIndexViolation	-1411
+const	JET_errIndexBuildCorrupted	-1412
+const	JET_errPrimaryIndexCorrupted	-1413
+const	JET_errSecondaryIndexCorrupted	-1414
+const	JET_wrnCorruptIndexDeleted	1415
+const	JET_errInvalidIndexId	-1416
+const	JET_wrnPrimaryIndexOutOfDate	1417
+const	JET_wrnSecondaryIndexOutOfDate	1418
+const	JET_errIndexTuplesSecondaryIndexOnly	-1430
+const	JET_errIndexTuplesTooManyColumns	-1431
+const	JET_errIndexTuplesOneColumnOnly	-1431
+const	JET_errIndexTuplesNonUniqueOnly	-1432
+const	JET_errIndexTuplesTextBinaryColumnsOnly	-1433
+const	JET_errIndexTuplesTextColumnsOnly	-1433
+const	JET_errIndexTuplesVarSegMacNotAllowed	-1434
+const	JET_errIndexTuplesInvalidLimits	-1435
+const	JET_errIndexTuplesCannotRetrieveFromIndex	-1436
+const	JET_errIndexTuplesKeyTooSmall	-1437
+const	JET_errInvalidLVChunkSize	-1438
+const	JET_errColumnCannotBeEncrypted	-1439
+const	JET_errCannotIndexOnEncryptedColumn	-1440
+const	JET_errColumnLong	-1501
+const	JET_errColumnNoChunk	-1502
+const	JET_errColumnDoesNotFit	-1503
+const	JET_errNullInvalid	-1504
+const	JET_errColumnIndexed	-1505
+const	JET_errColumnTooBig	-1506
+const	JET_errColumnNotFound	-1507
+const	JET_errColumnDuplicate	-1508
+const	JET_errMultiValuedColumnMustBeTagged	-1509
+const	JET_errColumnRedundant	-1510
+const	JET_errInvalidColumnType	-1511
+const	JET_wrnColumnMaxTruncated	1512
+const	JET_errTaggedNotNULL	-1514
+const	JET_errNoCurrentIndex	-1515
+const	JET_errKeyIsMade	-1516
+const	JET_errBadColumnId	-1517
+const	JET_errBadItagSequence	-1518
+const	JET_errColumnInRelationship	-1519
+const	JET_wrnCopyLongValue	1520
+const	JET_errCannotBeTagged	-1521
+const	JET_errDefaultValueTooBig	-1524
+const	JET_errMultiValuedDuplicate	-1525
+const	JET_errLVCorrupted	-1526
+const	JET_errMultiValuedDuplicateAfterTruncation	-1528
+const	JET_errDerivedColumnCorruption	-1529
+const	JET_errInvalidPlaceholderColumn	-1530
+const	JET_wrnColumnSkipped	1531
+const	JET_wrnColumnNotLocal	1532
+const	JET_wrnColumnMoreTags	1533
+const	JET_wrnColumnTruncated	1534
+const	JET_wrnColumnPresent	1535
+const	JET_wrnColumnSingleValue	1536
+const	JET_wrnColumnDefault	1537
+const	JET_errColumnCannotBeCompressed	-1538
+const	JET_wrnColumnNotInRecord	1539
+const	JET_errColumnNoEncryptionKey	-1540
+const	JET_wrnColumnReference	1541
+const	JET_errRecordNotFound	-1601
+const	JET_errRecordNoCopy	-1602
+const	JET_errNoCurrentRecord	-1603
+const	JET_errRecordPrimaryChanged	-1604
+const	JET_errKeyDuplicate	-1605
+const	JET_errAlreadyPrepared	-1607
+const	JET_errKeyNotMade	-1608
+const	JET_errUpdateNotPrepared	-1609
+const	JET_wrnDataHasChanged	1610
+const	JET_errDataHasChanged	-1611
+const	JET_wrnKeyChanged	1618
+const	JET_errLanguageNotSupported	-1619
+const	JET_errDecompressionFailed	-1620
+const	JET_errUpdateMustVersion	-1621
+const	JET_errDecryptionFailed	-1622
+const	JET_errEncryptionBadItag	-1623
+const	JET_errSetAutoIncrementTooHigh	-1624
+const	JET_errAutoIncrementNotSet	-1625
+const	JET_errTooManySorts	-1701
+const	JET_errInvalidOnSort	-1702
+const	JET_errTempFileOpenError	-1803
+const	JET_errTooManyAttachedDatabases	-1805
+const	JET_errDiskFull	-1808
+const	JET_errPermissionDenied	-1809
+const	JET_errFileNotFound	-1811
+const	JET_errFileInvalidType	-1812
+const	JET_wrnFileOpenReadOnly	1813
+const	JET_errFileAlreadyExists	-1814
+const	JET_errAfterInitialization	-1850
+const	JET_errLogCorrupted	-1852
+const	JET_errInvalidOperation	-1906
+const	JET_errAccessDenied	-1907
+const	JET_wrnIdleFull	1908
+const	JET_errTooManySplits	-1909
+const	JET_errSessionSharingViolation	-1910
+const	JET_errEntryPointNotFound	-1911
+const	JET_errSessionContextAlreadySet	-1912
+const	JET_errSessionContextNotSetByThisThread	-1913
+const	JET_errSessionInUse	-1914
+const	JET_errRecordFormatConversionFailed	-1915
+const	JET_errOneDatabasePerSession	-1916
+const	JET_errRollbackError	-1917
+const	JET_errFlushMapVersionUnsupported	-1918
+const	JET_errFlushMapDatabaseMismatch	-1919
+const	JET_errFlushMapUnrecoverable	-1920
+const	JET_wrnDefragAlreadyRunning	2000
+const	JET_wrnDefragNotRunning	2001
+const	JET_errDatabaseAlreadyRunningMaintenance	-2004
+const	JET_wrnCallbackNotRegistered	2100
+const	JET_errCallbackFailed	-2101
+const	JET_errCallbackNotResolved	-2102
+const	JET_errSpaceHintsInvalid	-2103
+const	JET_errOSSnapshotInvalidSequence	-2401
+const	JET_errOSSnapshotTimeOut	-2402
+const	JET_errOSSnapshotNotAllowed	-2403
+const	JET_errOSSnapshotInvalidSnapId	-2404
+const	JET_errLSCallbackNotSpecified	-3000
+const	JET_errLSAlreadySet	-3001
+const	JET_errLSNotSet	-3002
+const	JET_errFileIOSparse	-4000
+const	JET_errFileIOBeyondEOF	-4001
+const	JET_errFileIOAbort	-4002
+const	JET_errFileIORetry	-4003
+const	JET_errFileIOFail	-4004
+const	JET_errFileCompressed	-4005
+const	JET_errClientSpaceBegin	-10000
+const	JET_errClientSpaceEnd	-11999
+const	JET_BASE_NAME_LENGTH	3
+const	JET_bitDumpMinimum	1
+const	JET_bitDumpMaximum	2
+const	JET_bitDumpCacheMinimum	4
+const	JET_bitDumpCacheMaximum	8
+const	JET_bitDumpCacheIncludeDirtyPages	16
+const	JET_bitDumpCacheIncludeCachedPages	32
+const	JET_bitDumpCacheIncludeCorruptedPages	64
+const	JET_bitDumpCacheNoDecommit	128
+const	JET_relopEquals	0
+const	JET_relopPrefixEquals	1
+const	JET_relopNotEquals	2
+const	JET_relopLessThanOrEqual	3
+const	JET_relopLessThan	4
+const	JET_relopGreaterThanOrEqual	5
+const	JET_relopGreaterThan	6
+const	JET_relopBitmaskEqualsZero	7
+const	JET_relopBitmaskNotEqualsZero	8
+const	JET_errcatUnknown	0
+const	JET_errcatError	1
+const	JET_errcatOperation	2
+const	JET_errcatFatal	3
+const	JET_errcatIO	4
+const	JET_errcatResource	5
+const	JET_errcatMemory	6
+const	JET_errcatQuota	7
+const	JET_errcatDisk	8
+const	JET_errcatData	9
+const	JET_errcatCorruption	10
+const	JET_errcatInconsistent	11
+const	JET_errcatFragmentation	12
+const	JET_errcatApi	13
+const	JET_errcatUsage	14
+const	JET_errcatState	15
+const	JET_errcatObsolete	16
+const	JET_errcatMax	17
+const	JET_IndexCheckingOff	0
+const	JET_IndexCheckingOn	1
+const	JET_IndexCheckingDeferToOpenTable	2
+const	JET_IndexCheckingMax	3

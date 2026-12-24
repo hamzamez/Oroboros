@@ -1,0 +1,8 @@
+fn	uaw_lstrcmpW	dll=kernel32 x86=none	int __stdcall uaw_lstrcmpW(_In_ PCUWSTR String1, _In_ PCUWSTR String2)
+fn	uaw_lstrcmpiW	dll=kernel32 x86=none	int __stdcall uaw_lstrcmpiW(_In_ PCUWSTR String1, _In_ PCUWSTR String2)
+fn	uaw_lstrlenW	dll=kernel32 x86=none	int __stdcall uaw_lstrlenW(_In_ LPCUWSTR String)
+fn	uaw_wcschr	dll=kernel32 x86=none	PUWSTR __cdecl uaw_wcschr(_In_ PCUWSTR String, _In_ WCHAR Character)
+fn	uaw_wcscpy	dll=kernel32 x86=none	PUWSTR __cdecl uaw_wcscpy(_Out_writes_(_Inexpressible_("Sufficient length")) PUWSTR Destination, _In_ PCUWSTR Source)
+fn	uaw_wcsicmp	dll=kernel32 x86=none	int __cdecl uaw_wcsicmp(_In_ PCUWSTR String1, _In_ PCUWSTR String2)
+fn	uaw_wcslen	dll=kernel32 x86=none	size_t __cdecl uaw_wcslen(_In_ PCUWSTR String)
+fn	uaw_wcsrchr	dll=kernel32 x86=none	PUWSTR __cdecl uaw_wcsrchr(_In_ PCUWSTR String, _In_ WCHAR Character)

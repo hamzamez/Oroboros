@@ -1,0 +1,5 @@
+// iscsierr.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/iscsierr.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/iscsierr {
+    pub set ISDSC_STATUS = 0..2^32-1
+}

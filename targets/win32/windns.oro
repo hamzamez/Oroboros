@@ -1,0 +1,248 @@
+// windns.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/windns.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/windns {
+    use windows/basetsd
+    use windows/minwindef
+    use windows/windnsdef
+    use windows/winnt
+    use windows/ws2def
+    pub set DNS_CONFIG_TYPE = -2^31..2^31-1
+    pub set DNS_CONNECTION_IFINDEX_LIST = record { pConnectionIfIndexEntries ∈ basetsd.ULONG_PTR, nEntries ∈ minwindef.DWORD }
+    repr DNS_CONNECTION_IFINDEX_LIST c(pConnectionIfIndexEntries, nEntries)
+    pub set DNS_CONNECTION_NAME_LIST = record { cNames ∈ minwindef.DWORD, pNames ∈ basetsd.ULONG_PTR }
+    repr DNS_CONNECTION_NAME_LIST c(cNames, pNames)
+    pub set DNS_CONNECTION_POLICY_ENTRY_LIST = record { pPolicyEntries ∈ basetsd.ULONG_PTR, nEntries ∈ minwindef.DWORD }
+    repr DNS_CONNECTION_POLICY_ENTRY_LIST c(pPolicyEntries, nEntries)
+    pub set DNS_CONNECTION_POLICY_TAG = -2^31..2^31-1
+    pub set DNS_CONNECTION_PROXY_INFO_SWITCH = -2^31..2^31-1
+    pub set DNS_CONNECTION_PROXY_LIST = record { cProxies ∈ minwindef.DWORD, pProxies ∈ basetsd.ULONG_PTR }
+    repr DNS_CONNECTION_PROXY_LIST c(cProxies, pProxies)
+    pub set DNS_FREE_TYPE = -2^31..2^31-1
+    pub set DNS_NAME_FORMAT = -2^31..2^31-1
+    pub set DNS_QUERY_REQUEST = record { Version ∈ minwindef.ULONG, QueryName ∈ basetsd.ULONG_PTR, QueryType ∈ minwindef.WORD, QueryOptions ∈ basetsd.ULONG64, pDnsServerList ∈ basetsd.ULONG_PTR, InterfaceIndex ∈ minwindef.ULONG, pQueryCompletionCallback ∈ basetsd.ULONG_PTR, pQueryContext ∈ basetsd.ULONG_PTR }
+    repr DNS_QUERY_REQUEST c(Version, QueryName, QueryType, QueryOptions, pDnsServerList, InterfaceIndex, pQueryCompletionCallback, pQueryContext)
+    pub set DNS_SERVICE_INSTANCE = record { pszInstanceName ∈ basetsd.ULONG_PTR, pszHostName ∈ basetsd.ULONG_PTR, ip4Address ∈ basetsd.ULONG_PTR, ip6Address ∈ basetsd.ULONG_PTR, wPort ∈ minwindef.WORD, wPriority ∈ minwindef.WORD, wWeight ∈ minwindef.WORD, dwPropertyCount ∈ minwindef.DWORD, keys_ ∈ basetsd.ULONG_PTR, values ∈ basetsd.ULONG_PTR, dwInterfaceIndex ∈ minwindef.DWORD }
+    repr DNS_SERVICE_INSTANCE c(pszInstanceName, pszHostName, ip4Address, ip6Address, wPort, wPriority, wWeight, dwPropertyCount, keys_, values, dwInterfaceIndex)
+    pub set DNS_SERVICE_REGISTER_REQUEST = record { Version ∈ minwindef.ULONG, InterfaceIndex ∈ minwindef.ULONG, pServiceInstance ∈ basetsd.ULONG_PTR, pRegisterCompletionCallback ∈ basetsd.ULONG_PTR, pQueryContext ∈ basetsd.ULONG_PTR, hCredentials ∈ Option(winnt.HANDLE), unicastEnabled ∈ minwindef.BOOL }
+    repr DNS_SERVICE_REGISTER_REQUEST c(Version, InterfaceIndex, pServiceInstance, pRegisterCompletionCallback, pQueryContext, hCredentials, unicastEnabled)
+    pub set DNS_SERVICE_RESOLVE_REQUEST = record { Version ∈ minwindef.ULONG, InterfaceIndex ∈ minwindef.ULONG, QueryName ∈ basetsd.ULONG_PTR, pResolveCompletionCallback ∈ basetsd.ULONG_PTR, pQueryContext ∈ basetsd.ULONG_PTR }
+    repr DNS_SERVICE_RESOLVE_REQUEST c(Version, InterfaceIndex, QueryName, pResolveCompletionCallback, pQueryContext)
+    pub set MDNS_QUERY_REQUEST = record { Version ∈ minwindef.ULONG, ulRefCount ∈ minwindef.ULONG, Query ∈ basetsd.ULONG_PTR, QueryType ∈ minwindef.WORD, QueryOptions ∈ basetsd.ULONG64, InterfaceIndex ∈ minwindef.ULONG, pQueryCallback ∈ basetsd.ULONG_PTR, pQueryContext ∈ basetsd.ULONG_PTR, fAnswerReceived ∈ minwindef.BOOL, ulResendCount ∈ minwindef.ULONG }
+    repr MDNS_QUERY_REQUEST c(Version, ulRefCount, Query, QueryType, QueryOptions, InterfaceIndex, pQueryCallback, pQueryContext, fAnswerReceived, ulResendCount)
+    pub fn DnsQueryConfig(Config ∈ DNS_CONFIG_TYPE, Flag ∈ minwindef.DWORD, pwsAdapterName ∈ Option(ptr), pReserved ∈ Option(ptr), pBuffer ∈ Array(0..255) inout, pBufLen ∈ minwindef.DWORD inout) (r ∈ windnsdef.DNS_STATUS) where pBufLen <= len(pBuffer) { host expr call DnsQueryConfig(Config, Flag, pwsAdapterName, pReserved, pBuffer, &pBufLen) stdcall lib "dnsapi" }
+    pub fn DnsFree(pData ∈ Option(ptr), FreeType ∈ DNS_FREE_TYPE) () { host stmt call DnsFree stdcall lib "dnsapi" }
+    pub fn DnsReleaseContextHandle(hContext ∈ winnt.HANDLE) () { host stmt call DnsReleaseContextHandle stdcall lib "dnsapi" }
+    pub fn DnsModifyRecordsInSet_A(pAddRecords ∈ Option(ptr), pDeleteRecords ∈ Option(ptr), Options ∈ minwindef.DWORD, hCredentials ∈ Option(winnt.HANDLE), pExtraList ∈ Option(ptr), pReserved ∈ Option(ptr)) (r ∈ windnsdef.DNS_STATUS) { host expr call DnsModifyRecordsInSet_A stdcall lib "dnsapi" }
+    pub fn DnsModifyRecordsInSet_UTF8(pAddRecords ∈ Option(ptr), pDeleteRecords ∈ Option(ptr), Options ∈ minwindef.DWORD, hCredentials ∈ Option(winnt.HANDLE), pExtraList ∈ Option(ptr), pReserved ∈ Option(ptr)) (r ∈ windnsdef.DNS_STATUS) { host expr call DnsModifyRecordsInSet_UTF8 stdcall lib "dnsapi" }
+    pub fn DnsValidateName_A(pszName ∈ String, Format ∈ DNS_NAME_FORMAT) (r ∈ windnsdef.DNS_STATUS) where nulfree(pszName) { host expr call DnsValidateName_A lib "dnsapi" }
+    pub fn DnsValidateName_UTF8(pszName ∈ String, Format ∈ DNS_NAME_FORMAT) (r ∈ windnsdef.DNS_STATUS) where nulfree(pszName) { host expr call DnsValidateName_UTF8 lib "dnsapi" }
+    pub fn DnsValidateServerStatus(server ∈ ws2def.SOCKADDR, queryName ∈ Option(ptr)) (serverStatus ∈ minwindef.DWORD, r ∈ windnsdef.DNS_STATUS) { host expr call DnsValidateServerStatus(&server, queryName, &serverStatus) lib "dnsapi" }
+    pub fn DnsNameCompare_A(pName1 ∈ String, pName2 ∈ String) (r ∈ minwindef.BOOL) where nulfree(pName1) && nulfree(pName2) { host expr call DnsNameCompare_A stdcall lib "dnsapi" }
+    pub fn DnsConnectionGetNameList() (pNameList ∈ DNS_CONNECTION_NAME_LIST, r ∈ minwindef.DWORD) { host expr call DnsConnectionGetNameList(&pNameList) lib "dnsapi" }
+    pub fn DnsConnectionDeletePolicyEntries(PolicyEntryTag ∈ DNS_CONNECTION_POLICY_TAG) (r ∈ minwindef.DWORD) { host expr call DnsConnectionDeletePolicyEntries lib "dnsapi" }
+    pub fn DnsConnectionDeletePolicyEntriesByAppSid(pbAppSid ∈ Array(0..255)) (r ∈ minwindef.DWORD) where len(pbAppSid) <= 2^32-1 ensure pbAppSid' == pbAppSid { host expr call DnsConnectionDeletePolicyEntriesByAppSid(len(pbAppSid), pbAppSid) lib "dnsapi" }
+    pub IP6_ADDRESS_STRING_LENGTH = 65
+    pub IP6_ADDRESS_STRING_BUFFER_LENGTH = 65
+    pub DNS_ADDRESS_STRING_LENGTH = 65
+    pub DNS_PORT_HOST_ORDER = 53
+    pub DNS_PORT_NET_ORDER = 13568
+    pub INTERNET_DEFAULT_DNS_PORT = 53
+    pub INTERNET_DEFAULT_DOT_PORT = 853
+    pub DNS_MAX_IP4_REVERSE_NAME_LENGTH = 31
+    pub DNS_MAX_IP6_REVERSE_NAME_LENGTH = 75
+    pub DNS_MAX_REVERSE_NAME_LENGTH = 75
+    pub DNS_MAX_IP4_REVERSE_NAME_BUFFER_LENGTH = 31
+    pub DNS_MAX_IP6_REVERSE_NAME_BUFFER_LENGTH = 75
+    pub DNS_MAX_REVERSE_NAME_BUFFER_LENGTH = 75
+    pub DNS_MAX_TEXT_STRING_LENGTH = 255
+    pub DNS_OFFSET_TO_QUESTION_NAME = 12
+    pub DNS_COMPRESSED_QUESTION_NAME = 49164
+    pub DNS_OPCODE_QUERY = 0
+    pub DNS_OPCODE_IQUERY = 1
+    pub DNS_OPCODE_SERVER_STATUS = 2
+    pub DNS_OPCODE_UNKNOWN = 3
+    pub DNS_OPCODE_NOTIFY = 4
+    pub DNS_OPCODE_UPDATE = 5
+    pub DNS_RCODE_NOERROR = 0
+    pub DNS_RCODE_FORMERR = 1
+    pub DNS_RCODE_SERVFAIL = 2
+    pub DNS_RCODE_NXDOMAIN = 3
+    pub DNS_RCODE_NOTIMPL = 4
+    pub DNS_RCODE_REFUSED = 5
+    pub DNS_RCODE_YXDOMAIN = 6
+    pub DNS_RCODE_YXRRSET = 7
+    pub DNS_RCODE_NXRRSET = 8
+    pub DNS_RCODE_NOTAUTH = 9
+    pub DNS_RCODE_NOTZONE = 10
+    pub DNS_RCODE_MAX = 15
+    pub DNS_RCODE_BADVERS = 16
+    pub DNS_RCODE_BADSIG = 16
+    pub DNS_RCODE_BADKEY = 17
+    pub DNS_RCODE_BADTIME = 18
+    pub DNS_RCODE_NO_ERROR = 0
+    pub DNS_RCODE_FORMAT_ERROR = 1
+    pub DNS_RCODE_SERVER_FAILURE = 2
+    pub DNS_RCODE_NAME_ERROR = 3
+    pub DNS_RCODE_NOT_IMPLEMENTED = 4
+    pub DNS_CLASS_INTERNET = 1
+    pub DNS_CLASS_CSNET = 2
+    pub DNS_CLASS_CHAOS = 3
+    pub DNS_CLASS_HESIOD = 4
+    pub DNS_CLASS_NONE = 254
+    pub DNS_CLASS_ALL = 255
+    pub DNS_CLASS_ANY = 255
+    pub DNS_CLASS_UNICAST_RESPONSE = 32768
+    pub DNS_RCLASS_INTERNET = 256
+    pub DNS_RCLASS_CSNET = 512
+    pub DNS_RCLASS_CHAOS = 768
+    pub DNS_RCLASS_HESIOD = 1024
+    pub DNS_RCLASS_NONE = 65024
+    pub DNS_RCLASS_ALL = 65280
+    pub DNS_RCLASS_ANY = 65280
+    pub DNS_RCLASS_UNICAST_RESPONSE = 128
+    pub DNS_RCLASS_MDNS_CACHE_FLUSH = 128
+    pub DNS_WINS_FLAG_SCOPE = 2147483648
+    pub DNS_WINS_FLAG_LOCAL = 65536
+    pub DNS_CONFIG_FLAG_ALLOC = 1
+    pub DnsFreeRecordListDeep = 1
+    pub DNS_QUERY_STANDARD = 0
+    pub DNS_QUERY_ACCEPT_TRUNCATED_RESPONSE = 1
+    pub DNS_QUERY_USE_TCP_ONLY = 2
+    pub DNS_QUERY_NO_RECURSION = 4
+    pub DNS_QUERY_BYPASS_CACHE = 8
+    pub DNS_QUERY_NO_WIRE_QUERY = 16
+    pub DNS_QUERY_NO_LOCAL_NAME = 32
+    pub DNS_QUERY_NO_HOSTS_FILE = 64
+    pub DNS_QUERY_NO_NETBT = 128
+    pub DNS_QUERY_WIRE_ONLY = 256
+    pub DNS_QUERY_RETURN_MESSAGE = 512
+    pub DNS_QUERY_MULTICAST_ONLY = 1024
+    pub DNS_QUERY_NO_MULTICAST = 2048
+    pub DNS_QUERY_TREAT_AS_FQDN = 4096
+    pub DNS_QUERY_ADDRCONFIG = 8192
+    pub DNS_QUERY_DUAL_ADDR = 16384
+    pub DNS_QUERY_DONT_RESET_TTL_VALUES = 1048576
+    pub DNS_QUERY_DISABLE_IDN_ENCODING = 2097152
+    pub DNS_QUERY_APPEND_MULTILABEL = 8388608
+    pub DNS_QUERY_DNSSEC_OK = 16777216
+    pub DNS_QUERY_DNSSEC_CHECKING_DISABLED = 33554432
+    pub DNS_QUERY_DNSSEC_REQUIRED = 67108864
+    pub DNS_QUERY_RESERVED = 4026531840
+    pub DNS_QUERY_CACHE_ONLY = 16
+    pub DNS_QUERY_PARSE_ALL_RECORDS = 288230376151711744
+    pub DNS_QUERY_REQUEST_VERSION1 = 1
+    pub DNS_QUERY_REQUEST_VERSION2 = 2
+    pub DNS_QUERY_RESULTS_VERSION1 = 1
+    pub DNS_APP_SETTINGS_VERSION1 = 1
+    pub DNS_APP_SETTINGS_EXCLUSIVE_SERVERS = 1
+    pub DNS_QUERY_REQUEST_VERSION3 = 3
+    pub DNS_PROTOCOL_UNSPECIFIED = 0
+    pub DNS_PROTOCOL_UDP = 1
+    pub DNS_PROTOCOL_TCP = 2
+    pub DNS_PROTOCOL_DOH = 3
+    pub DNS_PROTOCOL_DOT = 4
+    pub DNS_PROTOCOL_NO_WIRE = 5
+    pub DNS_QUERY_RAW_RESULTS_VERSION1 = 1
+    pub DNS_QUERY_RAW_REQUEST_VERSION1 = 1
+    pub DNS_QUERY_RAW_OPTION_BEST_EFFORT_PARSE = 1
+    pub DNS_UPDATE_SECURITY_USE_DEFAULT = 0
+    pub DNS_UPDATE_SECURITY_OFF = 16
+    pub DNS_UPDATE_SECURITY_ON = 32
+    pub DNS_UPDATE_SECURITY_ONLY = 256
+    pub DNS_UPDATE_CACHE_SECURITY_CONTEXT = 512
+    pub DNS_UPDATE_TEST_USE_LOCAL_SYS_ACCT = 1024
+    pub DNS_UPDATE_FORCE_SECURITY_NEGO = 2048
+    pub DNS_UPDATE_TRY_ALL_MASTER_SERVERS = 4096
+    pub DNS_UPDATE_SKIP_NO_UPDATE_ADAPTERS = 8192
+    pub DNS_UPDATE_REMOTE_SERVER = 16384
+    pub DNS_UPDATE_RESERVED = 4294901760
+    pub DNS_VALSVR_ERROR_INVALID_ADDR = 1
+    pub DNS_VALSVR_ERROR_INVALID_NAME = 2
+    pub DNS_VALSVR_ERROR_UNREACHABLE = 3
+    pub DNS_VALSVR_ERROR_NO_RESPONSE = 4
+    pub DNS_VALSVR_ERROR_NO_AUTH = 5
+    pub DNS_VALSVR_ERROR_REFUSED = 6
+    pub DNS_VALSVR_ERROR_NO_TCP = 16
+    pub DNS_VALSVR_ERROR_UNKNOWN = 255
+    pub DNS_CONNECTION_NAME_MAX_LENGTH = 64
+    pub DNS_CONNECTION_PROXY_INFO_CURRENT_VERSION = 1
+    pub DNS_CONNECTION_PROXY_INFO_SERVER_MAX_LENGTH = 256
+    pub DNS_CONNECTION_PROXY_INFO_FRIENDLY_NAME_MAX_LENGTH = 64
+    pub DNS_CONNECTION_PROXY_INFO_USERNAME_MAX_LENGTH = 128
+    pub DNS_CONNECTION_PROXY_INFO_PASSWORD_MAX_LENGTH = 128
+    pub DNS_CONNECTION_PROXY_INFO_EXCEPTION_MAX_LENGTH = 1024
+    pub DNS_CONNECTION_PROXY_INFO_EXTRA_INFO_MAX_LENGTH = 1024
+    pub DNS_CONNECTION_PROXY_INFO_FLAG_DISABLED = 1
+    pub DNS_CONNECTION_PROXY_INFO_FLAG_BYPASSLOCAL = 2
+    pub DNS_CONNECTION_POLICY_ENTRY_ONDEMAND = 1
+    pub DNS_CONNECTION_POLICY_ALLOW_DEFAULT_INTERFACE_SELECTION = 2
+    pub DnsConfigPrimaryDomainName_W = 0
+    pub DnsConfigPrimaryDomainName_A = 1
+    pub DnsConfigPrimaryDomainName_UTF8 = 2
+    pub DnsConfigAdapterDomainName_W = 3
+    pub DnsConfigAdapterDomainName_A = 4
+    pub DnsConfigAdapterDomainName_UTF8 = 5
+    pub DnsConfigDnsServerList = 6
+    pub DnsConfigSearchList = 7
+    pub DnsConfigAdapterInfo = 8
+    pub DnsConfigPrimaryHostNameRegistrationEnabled = 9
+    pub DnsConfigAdapterHostNameRegistrationEnabled = 10
+    pub DnsConfigAddressRegistrationMaxCount = 11
+    pub DnsConfigHostName_W = 12
+    pub DnsConfigHostName_A = 13
+    pub DnsConfigHostName_UTF8 = 14
+    pub DnsConfigFullHostName_W = 15
+    pub DnsConfigFullHostName_A = 16
+    pub DnsConfigFullHostName_UTF8 = 17
+    pub DnsConfigNameServer = 18
+    pub DNS_PROXY_INFORMATION_DIRECT = 0
+    pub DNS_PROXY_INFORMATION_DEFAULT_SETTINGS = 1
+    pub DNS_PROXY_INFORMATION_PROXY_NAME = 2
+    pub DNS_PROXY_INFORMATION_DOES_NOT_EXIST = 3
+    pub DnsFreeFlat = 0
+    pub DnsFreeRecordList = 1
+    pub DnsFreeParsedMessageFields = 2
+    pub DnsNameDomain = 0
+    pub DnsNameDomainLabel = 1
+    pub DnsNameHostnameFull = 2
+    pub DnsNameHostnameLabel = 3
+    pub DnsNameWildcard = 4
+    pub DnsNameSrvRecord = 5
+    pub DnsNameValidateTld = 6
+    pub DNS_CONNECTION_PROXY_TYPE_NULL = 0
+    pub DNS_CONNECTION_PROXY_TYPE_HTTP = 1
+    pub DNS_CONNECTION_PROXY_TYPE_WAP = 2
+    pub DNS_CONNECTION_PROXY_TYPE_SOCKS4 = 4
+    pub DNS_CONNECTION_PROXY_TYPE_SOCKS5 = 5
+    pub DNS_CONNECTION_PROXY_INFO_SWITCH_CONFIG = 0
+    pub DNS_CONNECTION_PROXY_INFO_SWITCH_SCRIPT = 1
+    pub DNS_CONNECTION_PROXY_INFO_SWITCH_WPAD = 2
+    pub TAG_DNS_CONNECTION_POLICY_TAG_DEFAULT = 0
+    pub TAG_DNS_CONNECTION_POLICY_TAG_CONNECTION_MANAGER = 1
+    pub TAG_DNS_CONNECTION_POLICY_TAG_WWWPT = 2
+}
+// left out, DNS_CONNECTION_IFINDEX_LIST: it holds an address, and a program has none to give: DnsConnectionUpdateIfIndexTable
+// left out, DNS_CONNECTION_NAME_LIST: it holds an address, and a program has none to give: DnsConnectionFreeNameList
+// left out, DNS_CONNECTION_POLICY_ENTRY_LIST: it holds an address, and a program has none to give: DnsConnectionSetPolicyEntries
+// left out, DNS_CONNECTION_PROXY_INFO: it holds a union no one member of which says it whole: DnsConnectionFreeProxyInfo
+// left out, DNS_CONNECTION_PROXY_INFO_EX: its field ProxyInfo is a DNS_CONNECTION_PROXY_INFO: it holds a union no one member of which says it whole: DnsConnectionFreeProxyInfoEx
+// left out, DNS_CONNECTION_PROXY_LIST: it holds an address, and a program has none to give: DnsConnectionFreeProxyList
+// left out, DNS_MESSAGE_BUFFER: DNS_HEADER has a field of bits: DnsExtractRecordsFromMessage_UTF8, DnsExtractRecordsFromMessage_W, DnsWriteQuestionToBuffer_UTF8, DnsWriteQuestionToBuffer_W
+// left out, DNS_QUERY_CANCEL: DNS_QUERY_CANCEL says its own alignment: DnsCancelQuery
+// left out, DNS_QUERY_RAW_CANCEL: DNS_QUERY_RAW_CANCEL says its own alignment: DnsCancelQueryRaw
+// left out, DNS_QUERY_RAW_REQUEST: a struct of no name has a field of bits: DnsQueryRaw
+// left out, DNS_QUERY_REQUEST: it holds an address, and a program has none to give: DnsQueryEx
+// left out, DNS_RECORDA: DNS_RECORD_FLAGS has a field of bits: DnsIsFlatRecord, DnsRecordCompare, DnsRecordCopyEx, DnsRecordSetCompare, DnsRecordSetCopyEx, DnsRecordSetDetach, DnsReplaceRecordSetA, DnsReplaceRecordSetUTF8
+// left out, DNS_SERVICE_BROWSE_REQUEST: it holds a union no one member of which says it whole: DnsServiceBrowse
+// left out, DNS_SERVICE_CANCEL: it has no field a program gives: DnsServiceBrowseCancel, DnsServiceRegisterCancel, DnsServiceResolveCancel
+// left out, DNS_SERVICE_INSTANCE: it holds an address, and a program has none to give: DnsServiceCopyInstance, DnsServiceFreeInstance
+// left out, DNS_SERVICE_REGISTER_REQUEST: it holds an address, and a program has none to give: DnsServiceDeRegister, DnsServiceRegister
+// left out, DNS_SERVICE_RESOLVE_REQUEST: it holds an address, and a program has none to give: DnsServiceResolve
+// left out, MDNS_QUERY_HANDLE: its field nameBuf is an array of UTF-16, and only bytes are held inside a record: DnsStopMulticastQuery
+// left out, MDNS_QUERY_REQUEST: it holds an address, and a program has none to give: DnsStartMulticastQuery
+// left out, SAL says _GrouP_ of a pointer, and no more: DnsQueryRawResultFree
+// left out, UTF-16 text: DnsConnectionDeleteProxyInfo, DnsConnectionGetProxyInfo, DnsConnectionGetProxyInfoForHostUrl, DnsConnectionGetProxyInfoForHostUrlEx, DnsConnectionGetProxyList, DnsConnectionSetProxyInfo, DnsFreeProxyName, DnsGetProxyInformation, DnsServiceConstructInstance
+// left out, a pointer whose direction the header does not say: DnsAcquireContextHandle_A, DnsGetApplicationSettings, DnsQuery_A, DnsQuery_UTF8
+// left out, a table of DNS_CUSTOM_SERVER, and a C table here is of bytes: DnsSetApplicationSettings
+// left out, an address answered through a pointer: DnsFreeCustomServers
+// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): DnsAcquireContextHandle_W, DnsModifyRecordsInSet_W, DnsNameCompare_W, DnsQuery_W, DnsReplaceRecordSetW, DnsValidateName_W

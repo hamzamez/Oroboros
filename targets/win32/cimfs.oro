@@ -1,0 +1,25 @@
+// cimfs.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/cimfs.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/cimfs {
+    use windows/basetsd
+    use windows/guiddef
+    use windows/winnt
+    pub set CIMFS_IMAGE_HANDLE = host "CIMFS_IMAGE_HANDLE__*"
+    pub set CIMFS_STREAM_HANDLE = host "CIMFS_STREAM_HANDLE__*"
+    pub fn CimWriteStream(cimStreamHandle ∈ CIMFS_STREAM_HANDLE, buffer ∈ Array(0..255)) (r ∈ winnt.HRESULT) where len(buffer) <= 2^32-1 ensure buffer' == buffer { host expr call CimWriteStream(cimStreamHandle, buffer, len(buffer)) stdcall lib "cimfs" }
+    pub fn CimCloseStream(cimStreamHandle ∈ CIMFS_STREAM_HANDLE) () { host stmt call CimCloseStream stdcall lib "cimfs" }
+    pub fn CimCommitImage(cimImageHandle ∈ CIMFS_IMAGE_HANDLE) (r ∈ winnt.HRESULT) { host expr call CimCommitImage stdcall lib "cimfs" }
+    pub fn CimCloseImage(cimImageHandle ∈ CIMFS_IMAGE_HANDLE) () { host stmt call CimCloseImage stdcall lib "cimfs" }
+    pub fn CimDismountImage(volumeId ∈ guiddef.GUID) (r ∈ winnt.HRESULT) { host expr call CimDismountImage(&volumeId) stdcall lib "cimfs" }
+    pub CIM_CREATE_IMAGE_NONE = 0
+    pub CIM_CREATE_DO_NOT_EXPAND_PE_IMAGES = 1
+    pub CIM_CREATE_FIXED_SIZE_CHUNKS = 2
+    pub CIM_CREATE_IMAGE_BLOCK_CIM = 4
+    pub CIM_MOUNT_IMAGE_NONE = 0
+    pub CIM_MOUNT_CHILD_ONLY = 1
+    pub CIM_MOUNT_ENABLE_DAX = 2
+    pub CIM_MOUNT_CACHE_FILES = 4
+    pub CIM_MOUNT_CACHE_REGIONS = 8
+    pub CIM_MOUNT_BLOCK_CIM = 16
+}
+// left out, UTF-16 text: CimConvertBlockImage, CimCreateAlternateStream, CimCreateFile, CimCreateHardLink, CimCreateImage, CimCreateImage2, CimDeletePath, CimGetFileStatBasicInformation, CimMountImage, CimReadFile

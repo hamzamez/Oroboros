@@ -1,0 +1,6 @@
+// libloaderapi2.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/libloaderapi2.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/libloaderapi2 {
+    use windows/minwindef
+    pub fn QueryOptionalDelayLoadedAPI(hParentModule ∈ minwindef.HMODULE, lpDllName ∈ String, lpProcName ∈ String, Reserved ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where nulfree(lpDllName) && nulfree(lpProcName) && Reserved == 0 { host expr call QueryOptionalDelayLoadedAPI stdcall lib "api-ms-win-core-libraryloader-l2-1-0" }
+}

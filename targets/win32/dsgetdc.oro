@@ -1,0 +1,82 @@
+// dsgetdc.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/dsgetdc.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/dsgetdc {
+    use windows/guiddef
+    use windows/minwindef
+    use windows/winnt
+    pub fn DsValidateSubnetNameA(SubnetName ∈ String) (r ∈ minwindef.DWORD) where nulfree(SubnetName) { host expr call DsValidateSubnetNameA stdcall lib "netapi32" }
+    pub fn DsDeregisterDnsHostRecordsA(ServerName ∈ String, DnsDomainName ∈ String, DomainGuid ∈ Option(ptr), DsaGuid ∈ Option(ptr), DnsHostName ∈ String) (r ∈ minwindef.DWORD) where nulfree(ServerName) && nulfree(DnsDomainName) && nulfree(DnsHostName) { host expr call DsDeregisterDnsHostRecordsA stdcall lib "netapi32" }
+    pub fn DsDeregisterDnsHostRecordsA_null(DomainGuid ∈ Option(ptr), DsaGuid ∈ Option(ptr), DnsHostName ∈ String) (r ∈ minwindef.DWORD) where nulfree(DnsHostName) { host expr call DsDeregisterDnsHostRecordsA(NULL, NULL, DomainGuid, DsaGuid, DnsHostName) stdcall lib "netapi32" }
+    pub fn DsDeregisterDnsHostRecordsA_DomainGuid(ServerName ∈ String, DnsDomainName ∈ String, DomainGuid ∈ guiddef.GUID, DsaGuid ∈ Option(ptr), DnsHostName ∈ String) (r ∈ minwindef.DWORD) where nulfree(ServerName) && nulfree(DnsDomainName) && nulfree(DnsHostName) { host expr call DsDeregisterDnsHostRecordsA(ServerName, DnsDomainName, &DomainGuid, DsaGuid, DnsHostName) stdcall lib "netapi32" }
+    pub fn DsDeregisterDnsHostRecordsA_DsaGuid(ServerName ∈ String, DnsDomainName ∈ String, DomainGuid ∈ Option(ptr), DsaGuid ∈ guiddef.GUID, DnsHostName ∈ String) (r ∈ minwindef.DWORD) where nulfree(ServerName) && nulfree(DnsDomainName) && nulfree(DnsHostName) { host expr call DsDeregisterDnsHostRecordsA(ServerName, DnsDomainName, DomainGuid, &DsaGuid, DnsHostName) stdcall lib "netapi32" }
+    pub fn DsGetDcCloseW(GetDcContextHandle ∈ winnt.HANDLE) () { host stmt call DsGetDcCloseW stdcall lib "netapi32" }
+    pub DS_FORCE_REDISCOVERY = 1
+    pub DS_DIRECTORY_SERVICE_REQUIRED = 16
+    pub DS_DIRECTORY_SERVICE_PREFERRED = 32
+    pub DS_GC_SERVER_REQUIRED = 64
+    pub DS_PDC_REQUIRED = 128
+    pub DS_BACKGROUND_ONLY = 256
+    pub DS_IP_REQUIRED = 512
+    pub DS_KDC_REQUIRED = 1024
+    pub DS_TIMESERV_REQUIRED = 2048
+    pub DS_WRITABLE_REQUIRED = 4096
+    pub DS_GOOD_TIMESERV_PREFERRED = 8192
+    pub DS_AVOID_SELF = 16384
+    pub DS_ONLY_LDAP_NEEDED = 32768
+    pub DS_IS_FLAT_NAME = 65536
+    pub DS_IS_DNS_NAME = 131072
+    pub DS_TRY_NEXTCLOSEST_SITE = 262144
+    pub DS_DIRECTORY_SERVICE_6_REQUIRED = 524288
+    pub DS_WEB_SERVICE_REQUIRED = 1048576
+    pub DS_DIRECTORY_SERVICE_8_REQUIRED = 2097152
+    pub DS_DIRECTORY_SERVICE_9_REQUIRED = 4194304
+    pub DS_DIRECTORY_SERVICE_10_REQUIRED = 8388608
+    pub DS_KEY_LIST_SUPPORT_REQUIRED = 16777216
+    pub DS_DIRECTORY_SERVICE_13_REQUIRED = 33554432
+    pub DS_RETURN_DNS_NAME = 1073741824
+    pub DS_RETURN_FLAT_NAME = 2147483648
+    pub DSGETDC_VALID_FLAGS = 3288334321
+    pub DS_DIRECTORY_SERVICE_ALL_VERSIONS = 48758800
+    pub DS_INET_ADDRESS = 1
+    pub DS_NETBIOS_ADDRESS = 2
+    pub DS_PDC_FLAG = 1
+    pub DS_GC_FLAG = 4
+    pub DS_LDAP_FLAG = 8
+    pub DS_DS_FLAG = 16
+    pub DS_KDC_FLAG = 32
+    pub DS_TIMESERV_FLAG = 64
+    pub DS_CLOSEST_FLAG = 128
+    pub DS_WRITABLE_FLAG = 256
+    pub DS_GOOD_TIMESERV_FLAG = 512
+    pub DS_NDNC_FLAG = 1024
+    pub DS_SELECT_SECRET_DOMAIN_6_FLAG = 2048
+    pub DS_FULL_SECRET_DOMAIN_6_FLAG = 4096
+    pub DS_WS_FLAG = 8192
+    pub DS_DS_8_FLAG = 16384
+    pub DS_DS_9_FLAG = 32768
+    pub DS_DS_10_FLAG = 65536
+    pub DS_KEY_LIST_FLAG = 131072
+    pub DS_DS_13_FLAG = 262144
+    pub DS_PING_FLAGS = 1048575
+    pub DS_DNS_CONTROLLER_FLAG = 536870912
+    pub DS_DNS_DOMAIN_FLAG = 1073741824
+    pub DS_DNS_FOREST_FLAG = 2147483648
+    pub DS_DOMAIN_IN_FOREST = 1
+    pub DS_DOMAIN_DIRECT_OUTBOUND = 2
+    pub DS_DOMAIN_TREE_ROOT = 4
+    pub DS_DOMAIN_PRIMARY = 8
+    pub DS_DOMAIN_NATIVE_MODE = 16
+    pub DS_DOMAIN_DIRECT_INBOUND = 32
+    pub DS_DOMAIN_VALID_FLAGS = 63
+    pub DS_GFTI_UPDATE_TDO = 1
+    pub DS_GFTI_VALID_FLAGS = 1
+    pub DS_ONLY_DO_SITE_NAME = 1
+    pub DS_NOTIFY_AFTER_SITE_RECORDS = 2
+    pub DS_OPEN_VALID_OPTION_FLAGS = 3
+    pub DS_OPEN_VALID_FLAGS = 38081
+}
+// left out, UTF-16 text: DsMergeForestTrustInformationW
+// left out, a handle answered through a pointer: DsGetDcOpenA
+// left out, a pointer whose direction the header does not say: DsEnumerateDomainTrustsA, DsGetDcNameA, DsGetDcNextA, DsGetDcSiteCoverageA, DsGetForestTrustInformationW, DsGetSiteNameA
+// left out, a table of SOCKET_ADDRESS, and a C table here is of bytes: DsAddressToSiteNamesA, DsAddressToSiteNamesExA
+// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): DsAddressToSiteNamesExW, DsAddressToSiteNamesW, DsDeregisterDnsHostRecordsW, DsEnumerateDomainTrustsW, DsGetDcNameW, DsGetDcNextW, DsGetDcOpenW, DsGetDcSiteCoverageW, DsGetSiteNameW, DsValidateSubnetNameW

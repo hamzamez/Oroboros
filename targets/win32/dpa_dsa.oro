@@ -1,0 +1,47 @@
+// dpa_dsa.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/dpa_dsa.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/dpa_dsa {
+    use windows/basetsd
+    use windows/minwindef
+    use windows/winnt
+    pub set HDPA = host "_DPA*"
+    pub set HDSA = host "_DSA*"
+    pub fn DSA_Create(cbItem ∈ minwindef.INT, cItemGrow ∈ minwindef.INT) (r ∈ Option(HDSA)) { host expr call DSA_Create stdcall lib "comctl32" niche NULL }
+    pub fn DSA_Destroy(hdsa ∈ Option(HDSA)) (r ∈ minwindef.BOOL) { host expr call DSA_Destroy stdcall lib "comctl32" }
+    pub fn DSA_DeleteItem(hdsa ∈ HDSA, i ∈ minwindef.INT) (r ∈ minwindef.BOOL) { host expr call DSA_DeleteItem stdcall lib "comctl32" }
+    pub fn DSA_DeleteAllItems(hdsa ∈ HDSA) (r ∈ minwindef.BOOL) { host expr call DSA_DeleteAllItems stdcall lib "comctl32" }
+    pub fn DSA_Clone(hdsa ∈ HDSA) (r ∈ Option(HDSA)) { host expr call DSA_Clone stdcall lib "comctl32" niche NULL }
+    pub fn DSA_GetSize(hdsa ∈ Option(HDSA)) (r ∈ winnt.ULONGLONG) { host expr call DSA_GetSize stdcall lib "comctl32" }
+    pub fn DPA_Create(cItemGrow ∈ minwindef.INT) (r ∈ Option(HDPA)) { host expr call DPA_Create stdcall lib "comctl32" niche NULL }
+    pub fn DPA_CreateEx(cpGrow ∈ minwindef.INT, hheap ∈ Option(winnt.HANDLE)) (r ∈ Option(HDPA)) { host expr call DPA_CreateEx stdcall lib "comctl32" niche NULL }
+    pub fn DPA_Clone(hdpa ∈ HDPA, hdpaNew ∈ Option(HDPA)) (r ∈ Option(HDPA)) { host expr call DPA_Clone stdcall lib "comctl32" niche NULL }
+    pub fn DPA_Destroy(hdpa ∈ Option(HDPA)) (r ∈ minwindef.BOOL) { host expr call DPA_Destroy stdcall lib "comctl32" }
+    pub fn DPA_DeleteAllPtrs(hdpa ∈ HDPA) (r ∈ minwindef.BOOL) { host expr call DPA_DeleteAllPtrs stdcall lib "comctl32" }
+    pub fn DPA_EnumCallback(hdpa ∈ Option(HDPA), pfnCB ∈ Option(ptr), pData ∈ Option(ptr)) () { host stmt call DPA_EnumCallback stdcall lib "comctl32" }
+    pub fn DPA_Grow(pdpa ∈ HDPA, cp ∈ minwindef.INT) (r ∈ minwindef.BOOL) { host expr call DPA_Grow stdcall lib "comctl32" }
+    pub fn DPA_InsertPtr(hdpa ∈ HDPA, i ∈ minwindef.INT, p ∈ Option(ptr)) (r ∈ minwindef.INT) { host expr call DPA_InsertPtr stdcall lib "comctl32" }
+    pub fn DPA_SetPtr(hdpa ∈ HDPA, i ∈ minwindef.INT, p ∈ Option(ptr)) (r ∈ minwindef.BOOL) { host expr call DPA_SetPtr stdcall lib "comctl32" }
+    pub fn DPA_GetPtrIndex(hdpa ∈ HDPA, p ∈ Option(ptr)) (r ∈ minwindef.INT) { host expr call DPA_GetPtrIndex stdcall lib "comctl32" }
+    pub DA_LAST = 2147483647
+    pub DA_ERR = -1
+    pub DSA_APPEND = 2147483647
+    pub DSA_ERR = -1
+    pub DPAM_SORTED = 1
+    pub DPAM_NORMAL = 2
+    pub DPAM_UNION = 4
+    pub DPAM_INTERSECT = 8
+    pub DPAMM_MERGE = 1
+    pub DPAMM_DELETE = 2
+    pub DPAMM_INSERT = 3
+    pub DPAS_SORTED = 1
+    pub DPAS_INSERTBEFORE = 2
+    pub DPAS_INSERTAFTER = 4
+    pub DPA_APPEND = 2147483647
+    pub DPA_ERR = -1
+}
+// left out, a pointer to what the header does not say: DSA_GetItem, DSA_InsertItem, DSA_SetItem
+// left out, a pointer whose direction the header does not say: DPA_LoadStream
+// left out, an address answered through a pointer: Str_SetPtrW
+// left out, it answers an address: DPA_DeletePtr, DPA_GetPtr, DSA_GetItemPtr
+// left out, it is given a function, and SAL does not say until when the host calls it: DPA_DestroyCallback, DPA_Merge, DPA_SaveStream, DPA_Search, DPA_Sort, DSA_DestroyCallback, DSA_EnumCallback, DSA_Sort
+// left out, its DLL exports it by a number alone: DPA_GetSize

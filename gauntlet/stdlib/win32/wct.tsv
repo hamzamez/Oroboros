@@ -1,0 +1,44 @@
+fn	OpenThreadWaitChainSession	dll=advapi32 x86=8	_Check_return_ __declspec(dllimport) HWCT __stdcall OpenThreadWaitChainSession(_In_ DWORD Flags, _In_opt_ PWAITCHAINCALLBACK callback)
+fn	CloseThreadWaitChainSession	dll=advapi32 x86=4	__declspec(dllimport) void __stdcall CloseThreadWaitChainSession(_In_ HWCT WctHandle)
+fn	GetThreadWaitChain	dll=advapi32 x86=28	_Check_return_ __declspec(dllimport) BOOL __stdcall GetThreadWaitChain(_In_ HWCT WctHandle, _In_opt_ DWORD_PTR Context, _In_ DWORD Flags, _In_ DWORD ThreadId, _Inout_ LPDWORD NodeCount, _Out_writes_(*NodeCount) PWAITCHAIN_NODE_INFO NodeInfoArray, _Out_ LPBOOL IsCycle)
+fn	RegisterWaitChainCOMCallback	dll=advapi32 x86=8	__declspec(dllimport) void __stdcall RegisterWaitChainCOMCallback(_In_ PCOGETCALLSTATE CallStateCallback, _In_ PCOGETACTIVATIONSTATE ActivationStateCallback)
+type	WCT_OBJECT_TYPE		typedef enum _WCT_OBJECT_TYPE { WctCriticalSectionType = 1, WctSendMessageType, WctMutexType, WctAlpcType, WctComType, WctThreadWaitType, WctProcessWaitType, WctThreadType, WctComActivationType, WctUnknownType, WctSocketIoType, WctSmbIoType, WctMaxType } WCT_OBJECT_TYPE
+type	WCT_OBJECT_STATUS		typedef enum _WCT_OBJECT_STATUS { WctStatusNoAccess = 1, WctStatusRunning, WctStatusBlocked, WctStatusPidOnly, WctStatusPidOnlyRpcss, WctStatusOwned, WctStatusNotOwned, WctStatusAbandoned, WctStatusUnknown, WctStatusError, WctStatusMax } WCT_OBJECT_STATUS
+type	WAITCHAIN_NODE_INFO,PWAITCHAIN_NODE_INFO		typedef struct _WAITCHAIN_NODE_INFO { WCT_OBJECT_TYPE ObjectType; WCT_OBJECT_STATUS ObjectStatus; union { struct { WCHAR ObjectName[128]; LARGE_INTEGER Timeout; BOOL Alertable; } LockObject; struct { DWORD ProcessId; DWORD ThreadId; DWORD WaitTime; DWORD ContextSwitches; } ThreadObject; }; } WAITCHAIN_NODE_INFO, *PWAITCHAIN_NODE_INFO
+type	HWCT		typedef LPVOID HWCT
+type	PWAITCHAINCALLBACK		typedef void(__stdcall *PWAITCHAINCALLBACK)(HWCT WctHandle, DWORD_PTR Context, DWORD CallbackStatus, LPDWORD NodeCount, PWAITCHAIN_NODE_INFO NodeInfoArray, LPBOOL IsCycle)
+type	PCOGETCALLSTATE		typedef HRESULT(*PCOGETCALLSTATE)(int, PULONG)
+type	PCOGETACTIVATIONSTATE		typedef HRESULT(*PCOGETACTIVATIONSTATE)(GUID, DWORD, DWORD *)
+const	WCT_MAX_NODE_COUNT	16
+const	WCT_OBJNAME_LENGTH	128
+const	WCT_ASYNC_OPEN_FLAG	1
+const	WCTP_OPEN_ALL_FLAGS	1
+const	WCT_OUT_OF_PROC_FLAG	1
+const	WCT_OUT_OF_PROC_COM_FLAG	2
+const	WCT_OUT_OF_PROC_CS_FLAG	4
+const	WCT_NETWORK_IO_FLAG	8
+const	WCTP_GETINFO_ALL_FLAGS	7
+const	WctCriticalSectionType	1
+const	WctSendMessageType	2
+const	WctMutexType	3
+const	WctAlpcType	4
+const	WctComType	5
+const	WctThreadWaitType	6
+const	WctProcessWaitType	7
+const	WctThreadType	8
+const	WctComActivationType	9
+const	WctUnknownType	10
+const	WctSocketIoType	11
+const	WctSmbIoType	12
+const	WctMaxType	13
+const	WctStatusNoAccess	1
+const	WctStatusRunning	2
+const	WctStatusBlocked	3
+const	WctStatusPidOnly	4
+const	WctStatusPidOnlyRpcss	5
+const	WctStatusOwned	6
+const	WctStatusNotOwned	7
+const	WctStatusAbandoned	8
+const	WctStatusUnknown	9
+const	WctStatusError	10
+const	WctStatusMax	11

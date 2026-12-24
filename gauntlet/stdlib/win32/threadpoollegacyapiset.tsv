@@ -1,0 +1,8 @@
+fn	QueueUserWorkItem	dll=kernel32 x86=12	__declspec(dllimport) BOOL __stdcall QueueUserWorkItem(_In_ LPTHREAD_START_ROUTINE Function, _In_opt_ PVOID Context, _In_ ULONG Flags)
+fn	UnregisterWaitEx	dll=kernel32 x86=8	__declspec(dllimport) _Must_inspect_result_ BOOL __stdcall UnregisterWaitEx(_In_ HANDLE WaitHandle, _In_opt_ HANDLE CompletionEvent)
+fn	CreateTimerQueue	dll=kernel32 x86=0	__declspec(dllimport) _Ret_maybenull_ HANDLE __stdcall CreateTimerQueue(void)
+fn	CreateTimerQueueTimer	dll=kernel32 x86=28	__declspec(dllimport) BOOL __stdcall CreateTimerQueueTimer(PHANDLE phNewTimer, _In_opt_ HANDLE TimerQueue, _In_ WAITORTIMERCALLBACK Callback, _In_opt_ PVOID Parameter, _In_ DWORD DueTime, _In_ DWORD Period, _In_ ULONG Flags)
+fn	ChangeTimerQueueTimer	dll=kernel32 x86=16	__declspec(dllimport) _Must_inspect_result_ BOOL __stdcall ChangeTimerQueueTimer(_In_opt_ HANDLE TimerQueue, _Inout_ HANDLE Timer, _In_ ULONG DueTime, _In_ ULONG Period)
+fn	DeleteTimerQueueTimer	dll=kernel32 x86=12	__declspec(dllimport) _Must_inspect_result_ BOOL __stdcall DeleteTimerQueueTimer(_In_opt_ HANDLE TimerQueue, _In_ HANDLE Timer, _In_opt_ HANDLE CompletionEvent)
+fn	DeleteTimerQueue	dll=kernel32 x86=4	__declspec(dllimport) _Must_inspect_result_ BOOL __stdcall DeleteTimerQueue(_In_ HANDLE TimerQueue)
+fn	DeleteTimerQueueEx	dll=kernel32 x86=8	__declspec(dllimport) _Must_inspect_result_ BOOL __stdcall DeleteTimerQueueEx(_In_ HANDLE TimerQueue, _In_opt_ HANDLE CompletionEvent)

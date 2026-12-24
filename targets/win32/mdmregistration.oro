@@ -1,0 +1,44 @@
+// mdmregistration.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/mdmregistration.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/mdmregistration {
+    use windows/minwindef
+    use windows/winnt
+    pub set REGISTRATION_INFORMATION_CLASS = -2^31..2^31-1
+    pub fn IsDeviceRegisteredWithManagement(cchUPN ∈ minwindef.DWORD, pszUPN ∈ Option(ptr)) (pfIsDeviceRegisteredWithManagement ∈ minwindef.BOOL, r ∈ winnt.HRESULT) { host expr call IsDeviceRegisteredWithManagement(&pfIsDeviceRegisteredWithManagement, cchUPN, pszUPN) stdcall lib "mdmregistration" }
+    pub fn IsManagementRegistrationAllowed() (pfIsManagementRegistrationAllowed ∈ minwindef.BOOL, r ∈ winnt.HRESULT) { host expr call IsManagementRegistrationAllowed(&pfIsManagementRegistrationAllowed) stdcall lib "mdmregistration" }
+    pub fn IsMdmUxWithoutAadAllowed() (isEnrollmentAllowed ∈ minwindef.BOOL, r ∈ winnt.HRESULT) { host expr call IsMdmUxWithoutAadAllowed(&isEnrollmentAllowed) stdcall lib "mdmregistration" }
+    pub fn SetManagedExternally(IsManagedExternally ∈ minwindef.BOOL) (r ∈ winnt.HRESULT) { host expr call SetManagedExternally stdcall lib "mdmregistration" }
+    pub fn RegisterDeviceWithManagementUsingAADCredentials(UserToken ∈ winnt.HANDLE) (r ∈ winnt.HRESULT) { host expr call RegisterDeviceWithManagementUsingAADCredentials stdcall lib "mdmregistration" }
+    pub fn RegisterDeviceWithManagementUsingAADDeviceCredentials() (r ∈ winnt.HRESULT) { host expr call RegisterDeviceWithManagementUsingAADDeviceCredentials stdcall lib "mdmregistration" }
+    pub fn RegisterDeviceWithManagementUsingAADDeviceCredentials2(MDMApplicationID ∈ Option(ptr)) (r ∈ winnt.HRESULT) { host expr call RegisterDeviceWithManagementUsingAADDeviceCredentials2 stdcall lib "mdmregistration" }
+    pub fn UnregisterDeviceWithManagement(enrollmentID ∈ Option(ptr)) (r ∈ winnt.HRESULT) { host expr call UnregisterDeviceWithManagement stdcall lib "mdmregistration" }
+    pub MDM_REGISTRATION_FACILITY_CODE = 25
+    pub DEVICE_ENROLLER_FACILITY_CODE = 24
+    pub MREGISTER_E_DEVICE_MESSAGE_FORMAT_ERROR = -2145845247
+    pub MREGISTER_E_DEVICE_AUTHENTICATION_ERROR = -2145845246
+    pub MREGISTER_E_DEVICE_AUTHORIZATION_ERROR = -2145845245
+    pub MREGISTER_E_DEVICE_CERTIFCATEREQUEST_ERROR = -2145845244
+    pub MENROLL_E_DEVICE_CERTIFCATEREQUEST_ERROR = -2145910780
+    pub MREGISTER_E_DEVICE_CONFIGMGRSERVER_ERROR = -2145845243
+    pub MREGISTER_E_DEVICE_INTERNALSERVICE_ERROR = -2145845242
+    pub MREGISTER_E_DEVICE_INVALIDSECURITY_ERROR = -2145845241
+    pub MREGISTER_E_DEVICE_UNKNOWN_ERROR = -2145845240
+    pub MREGISTER_E_REGISTRATION_IN_PROGRESS = -2145845239
+    pub MREGISTER_E_DEVICE_ALREADY_REGISTERED = -2145845238
+    pub MREGISTER_E_DEVICE_NOT_REGISTERED = -2145845237
+    pub MENROLL_E_DEVICE_NOT_ENROLLED = -2145910773
+    pub MREGISTER_E_DISCOVERY_REDIRECTED = -2145845236
+    pub MREGISTER_E_DEVICE_NOT_AD_REGISTERED_ERROR = -2145845235
+    pub MREGISTER_E_DISCOVERY_FAILED = -2145845234
+    pub MENROLL_E_NOTSUPPORTED = -2145910763
+    pub MENROLL_E_USERLICENSE = -2145910760
+    pub MENROLL_E_USER_CANCELED = -2145910742
+    pub DEVICEREGISTRATIONTYPE_MDM_ONLY = 0
+    pub DEVICEREGISTRATIONTYPE_MAM = 5
+    pub DEVICEREGISTRATIONTYPE_MDM_DEVICEWIDE_WITH_AAD = 6
+    pub DEVICEREGISTRATIONTYPE_MDM_USERSPECIFIC_WITH_AAD = 13
+    pub DeviceRegistrationBasicInfo = 1
+    pub MaxDeviceInfoClass = 2
+}
+// left out, UTF-16 text: DiscoverManagementService, DiscoverManagementServiceEx, GetDeviceManagementConfigInfo, GetManagementAppHyperlink, RegisterDeviceWithManagement, SetDeviceManagementConfigInfo
+// left out, an address answered through a pointer: GetDeviceRegistrationInfo

@@ -1,0 +1,18 @@
+// d3d10misc.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/d3d10misc.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/d3d10misc {
+    use windows/basetsd
+    use windows/dxgi
+    use windows/minwindef
+    use windows/winnt
+    pub set D3D10_DRIVER_TYPE = -2^31..2^31-1
+    pub fn D3D10CreateDevice(pAdapter ∈ Option(ptr), DriverType ∈ D3D10_DRIVER_TYPE, Software ∈ minwindef.HMODULE, Flags ∈ minwindef.UINT, SDKVersion ∈ minwindef.UINT, ppDevice ∈ Option(ptr)) (r ∈ winnt.HRESULT) { host expr call D3D10CreateDevice stdcall lib "d3d10" }
+    pub fn D3D10CreateDeviceAndSwapChain(pAdapter ∈ Option(ptr), DriverType ∈ D3D10_DRIVER_TYPE, Software ∈ minwindef.HMODULE, Flags ∈ minwindef.UINT, SDKVersion ∈ minwindef.UINT, pSwapChainDesc ∈ Option(ptr), ppSwapChain ∈ Option(ptr), ppDevice ∈ Option(ptr)) (r ∈ winnt.HRESULT) { host expr call D3D10CreateDeviceAndSwapChain stdcall lib "d3d10" }
+    pub fn D3D10CreateDeviceAndSwapChain_pSwapChainDesc(pAdapter ∈ Option(ptr), DriverType ∈ D3D10_DRIVER_TYPE, Software ∈ minwindef.HMODULE, Flags ∈ minwindef.UINT, SDKVersion ∈ minwindef.UINT, pSwapChainDesc ∈ dxgi.DXGI_SWAP_CHAIN_DESC, ppSwapChain ∈ Option(ptr), ppDevice ∈ Option(ptr)) (r ∈ winnt.HRESULT) { host expr call D3D10CreateDeviceAndSwapChain(pAdapter, DriverType, Software, Flags, SDKVersion, &pSwapChainDesc, ppSwapChain, ppDevice) stdcall lib "d3d10" }
+    pub D3D10_DRIVER_TYPE_HARDWARE = 0
+    pub D3D10_DRIVER_TYPE_REFERENCE = 1
+    pub D3D10_DRIVER_TYPE_NULL = 2
+    pub D3D10_DRIVER_TYPE_SOFTWARE = 3
+    pub D3D10_DRIVER_TYPE_WARP = 5
+}
+// left out, an address answered through a pointer: D3D10CreateBlob

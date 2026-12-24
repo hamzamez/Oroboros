@@ -1,0 +1,27 @@
+// keycredmgr.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/keycredmgr.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/keycredmgr {
+    use windows/guiddef
+    use windows/minwindef
+    use windows/windef
+    use windows/winnt
+    pub set KeyCredentialManagerInfo = record { containerId ∈ guiddef.GUID }
+    repr KeyCredentialManagerInfo c(containerId)
+    pub set KeyCredentialManagerOperationErrorStates = -2^31..2^31-1
+    pub set KeyCredentialManagerOperationType = -2^31..2^31-1
+    pub fn KeyCredentialManagerGetOperationErrorStates(keyCredentialManagerOperationType ∈ KeyCredentialManagerOperationType) (isReady ∈ minwindef.BOOL, keyCredentialManagerOperationErrorStates ∈ KeyCredentialManagerOperationErrorStates, r ∈ winnt.HRESULT) { host expr call KeyCredentialManagerGetOperationErrorStates(keyCredentialManagerOperationType, &isReady, &keyCredentialManagerOperationErrorStates) stdcall lib "keycredmgr" }
+    pub fn KeyCredentialManagerShowUIOperation(hWndOwner ∈ windef.HWND, keyCredentialManagerOperationType ∈ KeyCredentialManagerOperationType) (r ∈ winnt.HRESULT) { host expr call KeyCredentialManagerShowUIOperation stdcall lib "keycredmgr" }
+    pub fn KeyCredentialManagerFreeInformation(keyCredentialManagerInfo ∈ KeyCredentialManagerInfo) () { host stmt call KeyCredentialManagerFreeInformation(&keyCredentialManagerInfo) lib "keycredmgr" }
+    pub KeyCredentialManagerOperationErrorStateNone = 0
+    pub KeyCredentialManagerOperationErrorStateDeviceJoinFailure = 1
+    pub KeyCredentialManagerOperationErrorStateTokenFailure = 2
+    pub KeyCredentialManagerOperationErrorStateCertificateFailure = 4
+    pub KeyCredentialManagerOperationErrorStateRemoteSessionFailure = 8
+    pub KeyCredentialManagerOperationErrorStatePolicyFailure = 16
+    pub KeyCredentialManagerOperationErrorStateHardwareFailure = 32
+    pub KeyCredentialManagerOperationErrorStatePinExistsFailure = 64
+    pub KeyCredentialManagerProvisioning = 0
+    pub KeyCredentialManagerPinChange = 1
+    pub KeyCredentialManagerPinReset = 2
+}
+// left out, a pointer whose direction the header does not say: KeyCredentialManagerGetInformation

@@ -1,0 +1,107 @@
+fn	ScriptFreeCache	dll=usp10 x86=4	_Check_return_ HRESULT __stdcall ScriptFreeCache(_Inout_updates_(1) SCRIPT_CACHE *psc)
+fn	ScriptItemize	dll=usp10 x86=28	_Check_return_ HRESULT __stdcall ScriptItemize(_In_reads_(cInChars) const WCHAR *pwcInChars, int cInChars, int cMaxItems, _In_reads_opt_(1) const SCRIPT_CONTROL *psControl, _In_reads_opt_(1) const SCRIPT_STATE *psState, _Out_writes_to_(cMaxItems, *pcItems) SCRIPT_ITEM *pItems, _Out_writes_(1) int *pcItems)
+fn	ScriptLayout	dll=usp10 x86=16	_Check_return_ HRESULT __stdcall ScriptLayout(int cRuns, _In_reads_(cRuns) const BYTE *pbLevel, _Out_writes_all_opt_(cRuns) int *piVisualToLogical, _Out_writes_all_opt_(cRuns) int *piLogicalToVisual)
+fn	ScriptShape	dll=usp10 x86=40	_Check_return_ HRESULT __stdcall ScriptShape(HDC hdc, _Inout_updates_(1) SCRIPT_CACHE *psc, _In_reads_(cChars) const WCHAR *pwcChars, int cChars, int cMaxGlyphs, _Inout_updates_(1) SCRIPT_ANALYSIS *psa, _Out_writes_to_(cMaxGlyphs, *pcGlyphs) WORD *pwOutGlyphs, _Out_writes_all_(cChars) WORD *pwLogClust, _Out_writes_to_(cMaxGlyphs, *pcGlyphs) SCRIPT_VISATTR *psva, _Out_writes_(1) int *pcGlyphs)
+fn	ScriptPlace	dll=usp10 x86=36	_Check_return_ HRESULT __stdcall ScriptPlace(HDC hdc, _Inout_updates_(1) SCRIPT_CACHE *psc, _In_reads_(cGlyphs) const WORD *pwGlyphs, int cGlyphs, _In_reads_(cGlyphs) const SCRIPT_VISATTR *psva, _Inout_updates_(1) SCRIPT_ANALYSIS *psa, _Out_writes_all_(cGlyphs) int *piAdvance, _Out_writes_all_opt_(cGlyphs) GOFFSET *pGoffset, _Out_writes_(1) ABC *pABC)
+fn	ScriptTextOut	dll=usp10 x86=56	_Check_return_ HRESULT __stdcall ScriptTextOut(const HDC hdc, _Inout_updates_(1) SCRIPT_CACHE *psc, int x, int y, UINT fuOptions, _In_reads_opt_(1) const RECT *lprc, _In_reads_(1) const SCRIPT_ANALYSIS *psa, _Reserved_ const WCHAR *pwcReserved, _Reserved_ int iReserved, _In_reads_(cGlyphs) const WORD *pwGlyphs, int cGlyphs, _In_reads_(cGlyphs) const int *piAdvance, _In_reads_opt_(cGlyphs) const int *piJustify, _In_reads_(cGlyphs) const GOFFSET *pGoffset)
+fn	ScriptJustify	dll=usp10 x86=24	_Check_return_ HRESULT __stdcall ScriptJustify(_In_reads_(cGlyphs) const SCRIPT_VISATTR *psva, _In_reads_(cGlyphs) const int *piAdvance, int cGlyphs, int iDx, int iMinKashida, _Out_writes_all_(cGlyphs) int *piJustify)
+fn	ScriptBreak	dll=usp10 x86=16	_Check_return_ HRESULT __stdcall ScriptBreak(_In_reads_(cChars) const WCHAR *pwcChars, int cChars, _In_reads_(1) const SCRIPT_ANALYSIS *psa, _Out_writes_all_(cChars) SCRIPT_LOGATTR *psla)
+fn	ScriptCPtoX	dll=usp10 x86=36	_Check_return_ HRESULT __stdcall ScriptCPtoX(int iCP, BOOL fTrailing, int cChars, int cGlyphs, _In_reads_(cChars) const WORD *pwLogClust, _In_reads_(cGlyphs) const SCRIPT_VISATTR *psva, _In_reads_(cGlyphs) const int *piAdvance, _In_reads_(1) const SCRIPT_ANALYSIS *psa, int *piX)
+fn	ScriptXtoCP	dll=usp10 x86=36	_Check_return_ HRESULT __stdcall ScriptXtoCP(int iX, int cChars, int cGlyphs, _In_reads_(cChars) const WORD *pwLogClust, _In_reads_(cGlyphs) const SCRIPT_VISATTR *psva, _In_reads_(cGlyphs) const int *piAdvance, _In_reads_(1) const SCRIPT_ANALYSIS *psa, _Out_writes_(1) int *piCP, _Out_writes_(1) int *piTrailing)
+fn	ScriptGetLogicalWidths	dll=usp10 x86=28	_Check_return_ HRESULT __stdcall ScriptGetLogicalWidths(_In_reads_(1) const SCRIPT_ANALYSIS *psa, int cChars, int cGlyphs, _In_reads_(cGlyphs) const int *piGlyphWidth, _In_reads_(cChars) const WORD *pwLogClust, _In_reads_(cGlyphs) const SCRIPT_VISATTR *psva, _In_reads_(cChars) int *piDx)
+fn	ScriptApplyLogicalWidth	dll=usp10 x86=36	_Check_return_ HRESULT __stdcall ScriptApplyLogicalWidth(_In_reads_(cChars) const int *piDx, int cChars, int cGlyphs, _In_reads_(cChars) const WORD *pwLogClust, _In_reads_(cGlyphs) const SCRIPT_VISATTR *psva, _In_reads_(cGlyphs) const int *piAdvance, _In_reads_(1) const SCRIPT_ANALYSIS *psa, _Inout_updates_opt_(1) ABC *pABC, _Out_writes_all_(cGlyphs) int *piJustify)
+fn	ScriptGetCMap	dll=usp10 x86=24	_Check_return_ HRESULT __stdcall ScriptGetCMap(HDC hdc, _Inout_updates_(1) SCRIPT_CACHE *psc, _In_reads_(cChars) const WCHAR *pwcInChars, int cChars, DWORD dwFlags, _Out_writes_(cChars) WORD *pwOutGlyphs)
+fn	ScriptGetGlyphABCWidth	dll=usp10 x86=16	_Check_return_ HRESULT __stdcall ScriptGetGlyphABCWidth(HDC hdc, _Inout_updates_(1) SCRIPT_CACHE *psc, WORD wGlyph, _Out_writes_(1) ABC *pABC)
+fn	ScriptGetProperties	dll=usp10 x86=8	_Check_return_ HRESULT __stdcall ScriptGetProperties(const SCRIPT_PROPERTIES ***ppSp, _Out_ int *piNumScripts)
+fn	ScriptGetFontProperties	dll=usp10 x86=12	_Check_return_ HRESULT __stdcall ScriptGetFontProperties(HDC hdc, _Inout_updates_(1) SCRIPT_CACHE *psc, _Out_writes_(1) SCRIPT_FONTPROPERTIES *sfp)
+fn	ScriptCacheGetHeight	dll=usp10 x86=12	_Check_return_ HRESULT __stdcall ScriptCacheGetHeight(HDC hdc, _Inout_updates_(1) SCRIPT_CACHE *psc, _Out_writes_(1) long *tmHeight)
+fn	ScriptStringAnalyse	dll=usp10 x86=52	_Check_return_ HRESULT __stdcall ScriptStringAnalyse(HDC hdc, const void *pString, int cString, int cGlyphs, int iCharset, DWORD dwFlags, int iReqWidth, _In_reads_opt_(1) SCRIPT_CONTROL *psControl, _In_reads_opt_(1) SCRIPT_STATE *psState, _In_reads_opt_(cString) const int *piDx, _In_reads_opt_(1) SCRIPT_TABDEF *pTabdef, const BYTE *pbInClass, SCRIPT_STRING_ANALYSIS *pssa)
+fn	ScriptStringFree	dll=usp10 x86=4	_Check_return_ HRESULT __stdcall ScriptStringFree(_Inout_updates_(1) SCRIPT_STRING_ANALYSIS *pssa)
+fn	ScriptString_pSize	dll=usp10 x86=4	const SIZE *__stdcall ScriptString_pSize(_In_reads_(1) SCRIPT_STRING_ANALYSIS ssa)
+fn	ScriptString_pcOutChars	dll=usp10 x86=4	const int *__stdcall ScriptString_pcOutChars(_In_reads_(1) SCRIPT_STRING_ANALYSIS ssa)
+fn	ScriptString_pLogAttr	dll=usp10 x86=4	const SCRIPT_LOGATTR *__stdcall ScriptString_pLogAttr(_In_reads_(1) SCRIPT_STRING_ANALYSIS ssa)
+fn	ScriptStringGetOrder	dll=usp10 x86=8	_Check_return_ HRESULT __stdcall ScriptStringGetOrder(_In_reads_(1) SCRIPT_STRING_ANALYSIS ssa, UINT *puOrder)
+fn	ScriptStringCPtoX	dll=usp10 x86=16	_Check_return_ HRESULT __stdcall ScriptStringCPtoX(_In_reads_(1) SCRIPT_STRING_ANALYSIS ssa, int icp, BOOL fTrailing, _Out_writes_(1) int *pX)
+fn	ScriptStringXtoCP	dll=usp10 x86=16	_Check_return_ HRESULT __stdcall ScriptStringXtoCP(_In_reads_(1) SCRIPT_STRING_ANALYSIS ssa, int iX, _Out_writes_(1) int *piCh, _Out_writes_(1) int *piTrailing)
+fn	ScriptStringGetLogicalWidths	dll=usp10 x86=8	_Check_return_ HRESULT __stdcall ScriptStringGetLogicalWidths(_In_reads_(1) SCRIPT_STRING_ANALYSIS ssa, int *piDx)
+fn	ScriptStringValidate	dll=usp10 x86=4	_Check_return_ HRESULT __stdcall ScriptStringValidate(_In_reads_(1) SCRIPT_STRING_ANALYSIS ssa)
+fn	ScriptStringOut	dll=usp10 x86=32	_Check_return_ HRESULT __stdcall ScriptStringOut(_In_reads_(1) SCRIPT_STRING_ANALYSIS ssa, int iX, int iY, UINT uOptions, _In_reads_opt_(1) const RECT *prc, int iMinSel, int iMaxSel, BOOL fDisabled)
+fn	ScriptIsComplex	dll=usp10 x86=12	_Check_return_ HRESULT __stdcall ScriptIsComplex(_In_reads_(cInChars) const WCHAR *pwcInChars, int cInChars, DWORD dwFlags)
+fn	ScriptRecordDigitSubstitution	dll=usp10 x86=8	_Check_return_ HRESULT __stdcall ScriptRecordDigitSubstitution(LCID Locale, _Out_writes_(1) SCRIPT_DIGITSUBSTITUTE *psds)
+fn	ScriptApplyDigitSubstitution	dll=usp10 x86=12	_Check_return_ HRESULT __stdcall ScriptApplyDigitSubstitution(_In_reads_(1) const SCRIPT_DIGITSUBSTITUTE *psds, _Out_writes_(1) SCRIPT_CONTROL *psc, _Out_writes_(1) SCRIPT_STATE *pss)
+fn	ScriptShapeOpenType	dll=usp10 x86=64	_Check_return_ HRESULT __stdcall ScriptShapeOpenType(_In_opt_ HDC hdc, _Inout_ SCRIPT_CACHE *psc, _Inout_ SCRIPT_ANALYSIS *psa, _In_ OPENTYPE_TAG tagScript, _In_ OPENTYPE_TAG tagLangSys, _In_reads_opt_(cRanges) int *rcRangeChars, _In_reads_opt_(cRanges) TEXTRANGE_PROPERTIES **rpRangeProperties, _In_ int cRanges, _In_reads_(cChars) const WCHAR *pwcChars, _In_ int cChars, _In_ int cMaxGlyphs, _Out_writes_all_(cChars) WORD *pwLogClust, _Out_writes_all_(cChars) SCRIPT_CHARPROP *pCharProps, _Out_writes_to_(cMaxGlyphs, *pcGlyphs) WORD *pwOutGlyphs, _Out_writes_to_(cMaxGlyphs, *pcGlyphs) SCRIPT_GLYPHPROP *pOutGlyphProps, _Out_ int *pcGlyphs)
+fn	ScriptPlaceOpenType	dll=usp10 x86=72	_Check_return_ HRESULT __stdcall ScriptPlaceOpenType(_In_opt_ HDC hdc, _Inout_ SCRIPT_CACHE *psc, _Inout_ SCRIPT_ANALYSIS *psa, _In_ OPENTYPE_TAG tagScript, _In_ OPENTYPE_TAG tagLangSys, _In_reads_opt_(cRanges) int *rcRangeChars, _In_reads_opt_(cRanges) TEXTRANGE_PROPERTIES **rpRangeProperties, _In_ int cRanges, _In_reads_(cChars) const WCHAR *pwcChars, _In_reads_(cChars) WORD *pwLogClust, _In_reads_(cChars) SCRIPT_CHARPROP *pCharProps, _In_ int cChars, _In_reads_(cGlyphs) const WORD *pwGlyphs, _In_reads_(cGlyphs) const SCRIPT_GLYPHPROP *pGlyphProps, _In_ int cGlyphs, _Out_writes_all_(cGlyphs) int *piAdvance, _Out_writes_all_(cGlyphs) GOFFSET *pGoffset, _Out_opt_ ABC *pABC)
+fn	ScriptItemizeOpenType	dll=usp10 x86=32	_Check_return_ HRESULT __stdcall ScriptItemizeOpenType(_In_reads_(cInChars) const WCHAR *pwcInChars, _In_ int cInChars, _In_ int cMaxItems, _In_opt_ const SCRIPT_CONTROL *psControl, _In_opt_ const SCRIPT_STATE *psState, _Out_writes_to_(cMaxItems, *pcItems) SCRIPT_ITEM *pItems, _Out_writes_to_(cMaxItems, *pcItems) OPENTYPE_TAG *pScriptTags, _Out_ int *pcItems)
+fn	ScriptGetFontScriptTags	dll=usp10 x86=24	_Check_return_ HRESULT __stdcall ScriptGetFontScriptTags(_In_opt_ HDC hdc, _Inout_ SCRIPT_CACHE *psc, _In_opt_ SCRIPT_ANALYSIS *psa, _In_ int cMaxTags, _Out_writes_to_(cMaxTags, *pcTags) OPENTYPE_TAG *pScriptTags, _Out_ int *pcTags)
+fn	ScriptGetFontLanguageTags	dll=usp10 x86=28	_Check_return_ HRESULT __stdcall ScriptGetFontLanguageTags(_In_opt_ HDC hdc, _Inout_ SCRIPT_CACHE *psc, _In_opt_ SCRIPT_ANALYSIS *psa, _In_ OPENTYPE_TAG tagScript, _In_ int cMaxTags, _Out_writes_to_(cMaxTags, *pcTags) OPENTYPE_TAG *pLangsysTags, _Out_ int *pcTags)
+fn	ScriptGetFontFeatureTags	dll=usp10 x86=32	_Check_return_ HRESULT __stdcall ScriptGetFontFeatureTags(_In_opt_ HDC hdc, _Inout_ SCRIPT_CACHE *psc, _In_opt_ SCRIPT_ANALYSIS *psa, _In_ OPENTYPE_TAG tagScript, _In_ OPENTYPE_TAG tagLangSys, _In_ int cMaxTags, _Out_writes_to_(cMaxTags, *pcTags) OPENTYPE_TAG *pFeatureTags, _Out_ int *pcTags)
+fn	ScriptGetFontAlternateGlyphs	dll=usp10 x86=40	_Check_return_ HRESULT __stdcall ScriptGetFontAlternateGlyphs(_In_opt_ HDC hdc, _Inout_ SCRIPT_CACHE *psc, _In_opt_ SCRIPT_ANALYSIS *psa, _In_ OPENTYPE_TAG tagScript, _In_ OPENTYPE_TAG tagLangSys, _In_ OPENTYPE_TAG tagFeature, _In_ WORD wGlyphId, _In_ int cMaxAlternates, _Out_writes_to_(cMaxAlternates, *pcAlternates) WORD *pAlternateGlyphs, _Out_ int *pcAlternates)
+fn	ScriptSubstituteSingleGlyph	dll=usp10 x86=36	_Check_return_ HRESULT __stdcall ScriptSubstituteSingleGlyph(_In_opt_ HDC hdc, _Inout_ SCRIPT_CACHE *psc, _In_opt_ SCRIPT_ANALYSIS *psa, _In_ OPENTYPE_TAG tagScript, _In_ OPENTYPE_TAG tagLangSys, _In_ OPENTYPE_TAG tagFeature, _In_ LONG lParameter, _In_ WORD wGlyphId, _Out_ WORD *pwOutGlyphId)
+fn	ScriptPositionSingleGlyph	dll=usp10 x86=52	_Check_return_ HRESULT __stdcall ScriptPositionSingleGlyph(_In_opt_ HDC hdc, _Inout_ SCRIPT_CACHE *psc, _In_opt_ SCRIPT_ANALYSIS *psa, _In_ OPENTYPE_TAG tagScript, _In_ OPENTYPE_TAG tagLangSys, _In_ OPENTYPE_TAG tagFeature, _In_ LONG lParameter, _In_ WORD wGlyphId, _In_ int iAdvance, _In_ GOFFSET GOffset, _Out_ int *piOutAdvance, _Out_ GOFFSET *pOutGoffset)
+type	SCRIPT_CACHE		typedef void *SCRIPT_CACHE
+type	SCRIPT_CONTROL		typedef struct tag_SCRIPT_CONTROL { DWORD uDefaultLanguage : 16; DWORD fContextDigits : 1; DWORD fInvertPreBoundDir : 1; DWORD fInvertPostBoundDir : 1; DWORD fLinkStringBefore : 1; DWORD fLinkStringAfter : 1; DWORD fNeutralOverride : 1; DWORD fNumericOverride : 1; DWORD fLegacyBidiClass : 1; DWORD fMergeNeutralItems : 1; DWORD fUseStandardBidi : 1; DWORD fReserved : 6; } SCRIPT_CONTROL
+type	SCRIPT_STATE		typedef struct tag_SCRIPT_STATE { WORD uBidiLevel : 5; WORD fOverrideDirection : 1; WORD fInhibitSymSwap : 1; WORD fCharShape : 1; WORD fDigitSubstitute : 1; WORD fInhibitLigate : 1; WORD fDisplayZWG : 1; WORD fArabicNumContext : 1; WORD fGcpClusters : 1; WORD fReserved : 1; WORD fEngineReserved : 2; } SCRIPT_STATE
+type	SCRIPT_ANALYSIS		typedef struct tag_SCRIPT_ANALYSIS { WORD eScript : 10; WORD fRTL : 1; WORD fLayoutRTL : 1; WORD fLinkBefore : 1; WORD fLinkAfter : 1; WORD fLogicalOrder : 1; WORD fNoGlyphIndex : 1; SCRIPT_STATE s; } SCRIPT_ANALYSIS
+type	SCRIPT_ITEM		typedef struct tag_SCRIPT_ITEM { int iCharPos; SCRIPT_ANALYSIS a; } SCRIPT_ITEM
+type	SCRIPT_VISATTR		typedef struct tag_SCRIPT_VISATTR { WORD uJustification : 4; WORD fClusterStart : 1; WORD fDiacritic : 1; WORD fZeroWidth : 1; WORD fReserved : 1; WORD fShapeReserved : 8; } SCRIPT_VISATTR
+type	GOFFSET		typedef struct tagGOFFSET { LONG du; LONG dv; } GOFFSET
+type	SCRIPT_LOGATTR		typedef struct tag_SCRIPT_LOGATTR { BYTE fSoftBreak : 1; BYTE fWhiteSpace : 1; BYTE fCharStop : 1; BYTE fWordStop : 1; BYTE fInvalid : 1; BYTE fReserved : 3; } SCRIPT_LOGATTR
+type	SCRIPT_PROPERTIES		typedef struct { DWORD langid : 16; DWORD fNumeric : 1; DWORD fComplex : 1; DWORD fNeedsWordBreaking : 1; DWORD fNeedsCaretInfo : 1; DWORD bCharSet : 8; DWORD fControl : 1; DWORD fPrivateUseArea : 1; DWORD fNeedsCharacterJustify : 1; DWORD fInvalidGlyph : 1; DWORD fInvalidLogAttr : 1; DWORD fCDM : 1; DWORD fAmbiguousCharSet : 1; DWORD fClusterSizeVaries : 1; DWORD fRejectInvalid : 1; } SCRIPT_PROPERTIES
+type	SCRIPT_FONTPROPERTIES		typedef struct { int cBytes; WORD wgBlank; WORD wgDefault; WORD wgInvalid; WORD wgKashida; int iKashidaWidth; } SCRIPT_FONTPROPERTIES
+type	SCRIPT_TABDEF		typedef struct tag_SCRIPT_TABDEF { int cTabStops; int iScale; int *pTabStops; int iTabOrigin; } SCRIPT_TABDEF
+type	SCRIPT_STRING_ANALYSIS		typedef void *SCRIPT_STRING_ANALYSIS
+type	SCRIPT_DIGITSUBSTITUTE		typedef struct tag_SCRIPT_DIGITSUBSTITUTE { DWORD NationalDigitLanguage : 16; DWORD TraditionalDigitLanguage : 16; DWORD DigitSubstitute : 8; DWORD dwReserved; } SCRIPT_DIGITSUBSTITUTE
+type	OPENTYPE_TAG		typedef ULONG OPENTYPE_TAG
+type	OPENTYPE_FEATURE_RECORD		typedef struct opentype_feature_record { OPENTYPE_TAG tagFeature; LONG lParameter; } OPENTYPE_FEATURE_RECORD
+type	TEXTRANGE_PROPERTIES		typedef struct textrange_properties { OPENTYPE_FEATURE_RECORD *potfRecords; int cotfRecords; } TEXTRANGE_PROPERTIES
+type	SCRIPT_CHARPROP		typedef struct script_charprop { WORD fCanGlyphAlone : 1; WORD reserved : 15; } SCRIPT_CHARPROP
+type	SCRIPT_GLYPHPROP		typedef struct script_glyphprop { SCRIPT_VISATTR sva; WORD reserved; } SCRIPT_GLYPHPROP
+const	SCRIPT_UNDEFINED	0
+const	USP_E_SCRIPT_NOT_IN_FONT	-2147220992
+const	SGCM_RTL	1
+const	SSA_PASSWORD	1
+const	SSA_TAB	2
+const	SSA_CLIP	4
+const	SSA_FIT	8
+const	SSA_DZWG	16
+const	SSA_FALLBACK	32
+const	SSA_BREAK	64
+const	SSA_GLYPHS	128
+const	SSA_RTL	256
+const	SSA_GCP	512
+const	SSA_HOTKEY	1024
+const	SSA_METAFILE	2048
+const	SSA_LINK	4096
+const	SSA_HIDEHOTKEY	8192
+const	SSA_HOTKEYONLY	9216
+const	SSA_FULLMEASURE	67108864
+const	SSA_LPKANSIFALLBACK	134217728
+const	SSA_PIDX	268435456
+const	SSA_LAYOUTRTL	536870912
+const	SSA_DONTGLYPH	1073741824
+const	SSA_NOKASHIDA	2147483648
+const	SIC_COMPLEX	1
+const	SIC_ASCIIDIGIT	2
+const	SIC_NEUTRAL	4
+const	SCRIPT_DIGITSUBSTITUTE_CONTEXT	0
+const	SCRIPT_DIGITSUBSTITUTE_NONE	1
+const	SCRIPT_DIGITSUBSTITUTE_NATIONAL	2
+const	SCRIPT_DIGITSUBSTITUTE_TRADITIONAL	3
+const	UNISCRIBE_OPENTYPE	256
+const	SCRIPT_TAG_UNKNOWN	0
+const	SCRIPT_JUSTIFY_NONE	0
+const	SCRIPT_JUSTIFY_ARABIC_BLANK	1
+const	SCRIPT_JUSTIFY_CHARACTER	2
+const	SCRIPT_JUSTIFY_RESERVED1	3
+const	SCRIPT_JUSTIFY_BLANK	4
+const	SCRIPT_JUSTIFY_RESERVED2	5
+const	SCRIPT_JUSTIFY_RESERVED3	6
+const	SCRIPT_JUSTIFY_ARABIC_NORMAL	7
+const	SCRIPT_JUSTIFY_ARABIC_KASHIDA	8
+const	SCRIPT_JUSTIFY_ARABIC_ALEF	9
+const	SCRIPT_JUSTIFY_ARABIC_HA	10
+const	SCRIPT_JUSTIFY_ARABIC_RA	11
+const	SCRIPT_JUSTIFY_ARABIC_BA	12
+const	SCRIPT_JUSTIFY_ARABIC_BARA	13
+const	SCRIPT_JUSTIFY_ARABIC_SEEN	14
+const	SCRIPT_JUSTIFY_ARABIC_SEEN_M	15

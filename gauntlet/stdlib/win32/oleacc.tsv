@@ -1,0 +1,127 @@
+fn	LresultFromObject	dll=oleacc x86=12	extern LRESULT __stdcall LresultFromObject(_In_ const IID *const riid, _In_ WPARAM wParam, _In_ LPUNKNOWN punk)
+fn	ObjectFromLresult	dll=oleacc x86=16	extern HRESULT __stdcall ObjectFromLresult(_In_ LRESULT lResult, _In_ const IID *const riid, _In_ WPARAM wParam, void **ppvObject)
+fn	WindowFromAccessibleObject	dll=oleacc x86=8	extern HRESULT __stdcall WindowFromAccessibleObject(_In_ IAccessible *, _Out_opt_ HWND *phwnd)
+fn	AccessibleObjectFromWindow	dll=oleacc x86=16	extern HRESULT __stdcall AccessibleObjectFromWindow(_In_ HWND hwnd, _In_ DWORD dwId, _In_ const IID *const riid, void **ppvObject)
+fn	AccessibleObjectFromEvent	dll=oleacc x86=20	extern HRESULT __stdcall AccessibleObjectFromEvent(_In_ HWND hwnd, _In_ DWORD dwId, _In_ DWORD dwChildId, IAccessible **ppacc, _Out_ VARIANT *pvarChild)
+fn	AccessibleObjectFromPoint	dll=oleacc x86=16	extern HRESULT __stdcall AccessibleObjectFromPoint(_In_ POINT ptScreen, IAccessible **ppacc, _Out_ VARIANT *pvarChild)
+fn	AccessibleChildren	dll=oleacc x86=20	extern HRESULT __stdcall AccessibleChildren(_In_ IAccessible *paccContainer, _In_ LONG iChildStart, _In_ LONG cChildren, _Out_writes_(cChildren) VARIANT *rgvarChildren, _Out_ LONG *pcObtained)
+fn	GetRoleTextA	dll=oleacc x86=12	extern UINT __stdcall GetRoleTextA(_In_ DWORD lRole, _Out_writes_opt_(cchRoleMax) LPSTR lpszRole, _In_ UINT cchRoleMax)
+fn	GetRoleTextW	dll=oleacc x86=12	extern UINT __stdcall GetRoleTextW(_In_ DWORD lRole, _Out_writes_opt_(cchRoleMax) LPWSTR lpszRole, _In_ UINT cchRoleMax)
+fn	GetStateTextA	dll=oleacc x86=12	extern UINT __stdcall GetStateTextA(_In_ DWORD lStateBit, _Out_writes_opt_(cchState) LPSTR lpszState, _In_ UINT cchState)
+fn	GetStateTextW	dll=oleacc x86=12	extern UINT __stdcall GetStateTextW(_In_ DWORD lStateBit, _Out_writes_opt_(cchState) LPWSTR lpszState, _In_ UINT cchState)
+fn	GetOleaccVersionInfo	dll=oleacc x86=8	extern void __stdcall GetOleaccVersionInfo(_Out_ DWORD *pVer, _Out_ DWORD *pBuild)
+fn	CreateStdAccessibleObject	dll=oleacc x86=16	extern HRESULT __stdcall CreateStdAccessibleObject(_In_ HWND hwnd, _In_ LONG idObject, _In_ const IID *const riid, void **ppvObject)
+fn	CreateStdAccessibleProxyA	dll=oleacc x86=20	extern HRESULT __stdcall CreateStdAccessibleProxyA(_In_ HWND hwnd, _In_ LPCSTR pClassName, _In_ LONG idObject, _In_ const IID *const riid, void **ppvObject)
+fn	CreateStdAccessibleProxyW	dll=oleacc x86=20	extern HRESULT __stdcall CreateStdAccessibleProxyW(_In_ HWND hwnd, _In_ LPCWSTR pClassName, _In_ LONG idObject, _In_ const IID *const riid, void **ppvObject)
+fn	AccSetRunningUtilityState	dll=oleacc x86=12	extern HRESULT __stdcall AccSetRunningUtilityState(_In_ HWND hwndApp, _In_ DWORD dwUtilityStateMask, _In_ DWORD dwUtilityState)
+fn	AccNotifyTouchInteraction	dll=oleacc x86=16	extern HRESULT __stdcall AccNotifyTouchInteraction(_In_ HWND hwndApp, _In_ HWND hwndTarget, _In_ POINT ptTarget)
+type	IAccessible		typedef struct IAccessible IAccessible
+const	ANRUS_ON_SCREEN_KEYBOARD_ACTIVE	1
+const	ANRUS_TOUCH_MODIFICATION_ACTIVE	2
+const	ANRUS_PRIORITY_AUDIO_ACTIVE	4
+const	ANRUS_PRIORITY_AUDIO_ACTIVE_NODUCK	8
+const	ANRUS_PRIORITY_AUDIO_DYNAMIC_DUCK	16
+const	MSAA_MENU_SIG	2853040141
+const	DISPID_ACC_PARENT	-5000
+const	DISPID_ACC_CHILDCOUNT	-5001
+const	DISPID_ACC_CHILD	-5002
+const	DISPID_ACC_NAME	-5003
+const	DISPID_ACC_VALUE	-5004
+const	DISPID_ACC_DESCRIPTION	-5005
+const	DISPID_ACC_ROLE	-5006
+const	DISPID_ACC_STATE	-5007
+const	DISPID_ACC_HELP	-5008
+const	DISPID_ACC_HELPTOPIC	-5009
+const	DISPID_ACC_KEYBOARDSHORTCUT	-5010
+const	DISPID_ACC_FOCUS	-5011
+const	DISPID_ACC_SELECTION	-5012
+const	DISPID_ACC_DEFAULTACTION	-5013
+const	DISPID_ACC_SELECT	-5014
+const	DISPID_ACC_LOCATION	-5015
+const	DISPID_ACC_NAVIGATE	-5016
+const	DISPID_ACC_HITTEST	-5017
+const	DISPID_ACC_DODEFAULTACTION	-5018
+const	NAVDIR_MIN	0
+const	NAVDIR_UP	1
+const	NAVDIR_DOWN	2
+const	NAVDIR_LEFT	3
+const	NAVDIR_RIGHT	4
+const	NAVDIR_NEXT	5
+const	NAVDIR_PREVIOUS	6
+const	NAVDIR_FIRSTCHILD	7
+const	NAVDIR_LASTCHILD	8
+const	NAVDIR_MAX	9
+const	SELFLAG_NONE	0
+const	SELFLAG_TAKEFOCUS	1
+const	SELFLAG_TAKESELECTION	2
+const	SELFLAG_EXTENDSELECTION	4
+const	SELFLAG_ADDSELECTION	8
+const	SELFLAG_REMOVESELECTION	16
+const	SELFLAG_VALID	31
+const	STATE_SYSTEM_HASPOPUP	1073741824
+const	ROLE_SYSTEM_TITLEBAR	1
+const	ROLE_SYSTEM_MENUBAR	2
+const	ROLE_SYSTEM_SCROLLBAR	3
+const	ROLE_SYSTEM_GRIP	4
+const	ROLE_SYSTEM_SOUND	5
+const	ROLE_SYSTEM_CURSOR	6
+const	ROLE_SYSTEM_CARET	7
+const	ROLE_SYSTEM_ALERT	8
+const	ROLE_SYSTEM_WINDOW	9
+const	ROLE_SYSTEM_CLIENT	10
+const	ROLE_SYSTEM_MENUPOPUP	11
+const	ROLE_SYSTEM_MENUITEM	12
+const	ROLE_SYSTEM_TOOLTIP	13
+const	ROLE_SYSTEM_APPLICATION	14
+const	ROLE_SYSTEM_DOCUMENT	15
+const	ROLE_SYSTEM_PANE	16
+const	ROLE_SYSTEM_CHART	17
+const	ROLE_SYSTEM_DIALOG	18
+const	ROLE_SYSTEM_BORDER	19
+const	ROLE_SYSTEM_GROUPING	20
+const	ROLE_SYSTEM_SEPARATOR	21
+const	ROLE_SYSTEM_TOOLBAR	22
+const	ROLE_SYSTEM_STATUSBAR	23
+const	ROLE_SYSTEM_TABLE	24
+const	ROLE_SYSTEM_COLUMNHEADER	25
+const	ROLE_SYSTEM_ROWHEADER	26
+const	ROLE_SYSTEM_COLUMN	27
+const	ROLE_SYSTEM_ROW	28
+const	ROLE_SYSTEM_CELL	29
+const	ROLE_SYSTEM_LINK	30
+const	ROLE_SYSTEM_HELPBALLOON	31
+const	ROLE_SYSTEM_CHARACTER	32
+const	ROLE_SYSTEM_LIST	33
+const	ROLE_SYSTEM_LISTITEM	34
+const	ROLE_SYSTEM_OUTLINE	35
+const	ROLE_SYSTEM_OUTLINEITEM	36
+const	ROLE_SYSTEM_PAGETAB	37
+const	ROLE_SYSTEM_PROPERTYPAGE	38
+const	ROLE_SYSTEM_INDICATOR	39
+const	ROLE_SYSTEM_GRAPHIC	40
+const	ROLE_SYSTEM_STATICTEXT	41
+const	ROLE_SYSTEM_TEXT	42
+const	ROLE_SYSTEM_PUSHBUTTON	43
+const	ROLE_SYSTEM_CHECKBUTTON	44
+const	ROLE_SYSTEM_RADIOBUTTON	45
+const	ROLE_SYSTEM_COMBOBOX	46
+const	ROLE_SYSTEM_DROPLIST	47
+const	ROLE_SYSTEM_PROGRESSBAR	48
+const	ROLE_SYSTEM_DIAL	49
+const	ROLE_SYSTEM_HOTKEYFIELD	50
+const	ROLE_SYSTEM_SLIDER	51
+const	ROLE_SYSTEM_SPINBUTTON	52
+const	ROLE_SYSTEM_DIAGRAM	53
+const	ROLE_SYSTEM_ANIMATION	54
+const	ROLE_SYSTEM_EQUATION	55
+const	ROLE_SYSTEM_BUTTONDROPDOWN	56
+const	ROLE_SYSTEM_BUTTONMENU	57
+const	ROLE_SYSTEM_BUTTONDROPDOWNGRID	58
+const	ROLE_SYSTEM_WHITESPACE	59
+const	ROLE_SYSTEM_PAGETABLIST	60
+const	ROLE_SYSTEM_CLOCK	61
+const	ROLE_SYSTEM_SPLITBUTTON	62
+const	ROLE_SYSTEM_IPADDRESS	63
+const	ROLE_SYSTEM_OUTLINEBUTTON	64
+const	ANNO_THIS	0
+const	ANNO_CONTAINER	1

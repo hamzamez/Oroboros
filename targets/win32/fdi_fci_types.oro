@@ -1,0 +1,7 @@
+// fdi_fci_types.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/fdi_fci_types.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/fdi_fci_types {
+    use windows/minwindef
+    pub set ERF = record { erfOper ∈ minwindef.INT, erfType ∈ minwindef.INT, fError ∈ minwindef.BOOL }
+    repr ERF c(erfOper, erfType, fError)
+}

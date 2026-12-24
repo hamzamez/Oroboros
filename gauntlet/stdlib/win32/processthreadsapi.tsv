@@ -1,0 +1,142 @@
+fn	QueueUserAPC	dll=kernel32 x86=12	__declspec(dllimport) DWORD __stdcall QueueUserAPC(_In_ PAPCFUNC pfnAPC, _In_ HANDLE hThread, _In_ ULONG_PTR dwData)
+fn	QueueUserAPC2	dll=kernel32 x86=16	__declspec(dllimport) BOOL __stdcall QueueUserAPC2(_In_ PAPCFUNC ApcRoutine, _In_ HANDLE Thread, _In_ ULONG_PTR Data, _In_ QUEUE_USER_APC_FLAGS Flags)
+fn	GetProcessTimes	dll=kernel32 x86=20	__declspec(dllimport) BOOL __stdcall GetProcessTimes(_In_ HANDLE hProcess, _Out_ LPFILETIME lpCreationTime, _Out_ LPFILETIME lpExitTime, _Out_ LPFILETIME lpKernelTime, _Out_ LPFILETIME lpUserTime)
+fn	GetCurrentProcess	dll=kernel32 x86=0	__declspec(dllimport) HANDLE __stdcall GetCurrentProcess(void)
+fn	GetCurrentProcessId	dll=kernel32 x86=0	__declspec(dllimport) DWORD __stdcall GetCurrentProcessId(void)
+fn	ExitProcess	dll=kernel32 x86=4	__declspec(dllimport) __declspec(noreturn) void __stdcall ExitProcess(_In_ UINT uExitCode)
+fn	TerminateProcess	dll=kernel32 x86=8	__declspec(dllimport) BOOL __stdcall TerminateProcess(_In_ HANDLE hProcess, _In_ UINT uExitCode)
+fn	GetExitCodeProcess	dll=kernel32 x86=8	__declspec(dllimport) BOOL __stdcall GetExitCodeProcess(_In_ HANDLE hProcess, _Out_ LPDWORD lpExitCode)
+fn	SwitchToThread	dll=kernel32 x86=0	__declspec(dllimport) BOOL __stdcall SwitchToThread(void)
+fn	CreateThread	dll=kernel32 x86=24	__declspec(dllimport) _Ret_maybenull_ HANDLE __stdcall CreateThread(_In_opt_ LPSECURITY_ATTRIBUTES lpThreadAttributes, _In_ SIZE_T dwStackSize, _In_ LPTHREAD_START_ROUTINE lpStartAddress, _In_opt_ _SA_annotes3(SAL_name, "__drv_aliasesMem", "", "2") _GrouP_(_Post_ _SA_annotes0(SAL_IsAliased) _SAL_nop_impl_) LPVOID lpParameter, _In_ DWORD dwCreationFlags, _Out_opt_ LPDWORD lpThreadId)
+fn	CreateRemoteThread	dll=kernel32 x86=28	__declspec(dllimport) _Ret_maybenull_ HANDLE __stdcall CreateRemoteThread(_In_ HANDLE hProcess, _In_opt_ LPSECURITY_ATTRIBUTES lpThreadAttributes, _In_ SIZE_T dwStackSize, _In_ LPTHREAD_START_ROUTINE lpStartAddress, _In_opt_ LPVOID lpParameter, _In_ DWORD dwCreationFlags, _Out_opt_ LPDWORD lpThreadId)
+fn	GetCurrentThread	dll=kernel32 x86=0	__declspec(dllimport) HANDLE __stdcall GetCurrentThread(void)
+fn	GetCurrentThreadId	dll=kernel32 x86=0	__declspec(dllimport) DWORD __stdcall GetCurrentThreadId(void)
+fn	OpenThread	dll=kernel32 x86=12	__declspec(dllimport) _Ret_maybenull_ HANDLE __stdcall OpenThread(_In_ DWORD dwDesiredAccess, _In_ BOOL bInheritHandle, _In_ DWORD dwThreadId)
+fn	SetThreadPriority	dll=kernel32 x86=8	__declspec(dllimport) BOOL __stdcall SetThreadPriority(_In_ HANDLE hThread, _In_ int nPriority)
+fn	SetThreadPriorityBoost	dll=kernel32 x86=8	__declspec(dllimport) BOOL __stdcall SetThreadPriorityBoost(_In_ HANDLE hThread, _In_ BOOL bDisablePriorityBoost)
+fn	GetThreadPriorityBoost	dll=kernel32 x86=8	__declspec(dllimport) BOOL __stdcall GetThreadPriorityBoost(_In_ HANDLE hThread, _Out_ PBOOL pDisablePriorityBoost)
+fn	GetThreadPriority	dll=kernel32 x86=4	__declspec(dllimport) int __stdcall GetThreadPriority(_In_ HANDLE hThread)
+fn	ExitThread	dll=kernel32 x86=4	__declspec(dllimport) __declspec(noreturn) void __stdcall ExitThread(_In_ DWORD dwExitCode)
+fn	TerminateThread	dll=kernel32 x86=8	__declspec(dllimport) BOOL __stdcall TerminateThread(_In_ HANDLE hThread, _In_ DWORD dwExitCode)
+fn	GetExitCodeThread	dll=kernel32 x86=8	__declspec(dllimport) _Success_(return != 0) BOOL __stdcall GetExitCodeThread(_In_ HANDLE hThread, _Out_ LPDWORD lpExitCode)
+fn	SuspendThread	dll=kernel32 x86=4	__declspec(dllimport) DWORD __stdcall SuspendThread(_In_ HANDLE hThread)
+fn	ResumeThread	dll=kernel32 x86=4	__declspec(dllimport) DWORD __stdcall ResumeThread(_In_ HANDLE hThread)
+fn	TlsAlloc	dll=kernel32 x86=0	_Must_inspect_result_ __declspec(dllimport) DWORD __stdcall TlsAlloc(void)
+fn	TlsGetValue	dll=kernel32 x86=4	__declspec(dllimport) LPVOID __stdcall TlsGetValue(_In_ DWORD dwTlsIndex)
+fn	TlsSetValue	dll=kernel32 x86=8	__declspec(dllimport) BOOL __stdcall TlsSetValue(_In_ DWORD dwTlsIndex, _In_opt_ LPVOID lpTlsValue)
+fn	TlsFree	dll=kernel32 x86=4	__declspec(dllimport) BOOL __stdcall TlsFree(_In_ DWORD dwTlsIndex)
+fn	CreateProcessA	dll=kernel32 x86=40	__declspec(dllimport) BOOL __stdcall CreateProcessA(_In_opt_ LPCSTR lpApplicationName, _Inout_opt_ LPSTR lpCommandLine, _In_opt_ LPSECURITY_ATTRIBUTES lpProcessAttributes, _In_opt_ LPSECURITY_ATTRIBUTES lpThreadAttributes, _In_ BOOL bInheritHandles, _In_ DWORD dwCreationFlags, _In_opt_ LPVOID lpEnvironment, _In_opt_ LPCSTR lpCurrentDirectory, _In_ LPSTARTUPINFOA lpStartupInfo, _Out_ LPPROCESS_INFORMATION lpProcessInformation)
+fn	CreateProcessW	dll=kernel32 x86=40	__declspec(dllimport) BOOL __stdcall CreateProcessW(_In_opt_ LPCWSTR lpApplicationName, _Inout_opt_ LPWSTR lpCommandLine, _In_opt_ LPSECURITY_ATTRIBUTES lpProcessAttributes, _In_opt_ LPSECURITY_ATTRIBUTES lpThreadAttributes, _In_ BOOL bInheritHandles, _In_ DWORD dwCreationFlags, _In_opt_ LPVOID lpEnvironment, _In_opt_ LPCWSTR lpCurrentDirectory, _In_ LPSTARTUPINFOW lpStartupInfo, _Out_ LPPROCESS_INFORMATION lpProcessInformation)
+fn	SetProcessShutdownParameters	dll=kernel32 x86=8	__declspec(dllimport) BOOL __stdcall SetProcessShutdownParameters(_In_ DWORD dwLevel, _In_ DWORD dwFlags)
+fn	GetProcessVersion	dll=kernel32 x86=4	__declspec(dllimport) DWORD __stdcall GetProcessVersion(_In_ DWORD ProcessId)
+fn	GetStartupInfoW	dll=kernel32 x86=4	__declspec(dllimport) void __stdcall GetStartupInfoW(_Out_ LPSTARTUPINFOW lpStartupInfo)
+fn	CreateProcessAsUserW	dll=advapi32 x86=44	__declspec(dllimport) BOOL __stdcall CreateProcessAsUserW(_In_opt_ HANDLE hToken, _In_opt_ LPCWSTR lpApplicationName, _Inout_opt_ LPWSTR lpCommandLine, _In_opt_ LPSECURITY_ATTRIBUTES lpProcessAttributes, _In_opt_ LPSECURITY_ATTRIBUTES lpThreadAttributes, _In_ BOOL bInheritHandles, _In_ DWORD dwCreationFlags, _In_opt_ LPVOID lpEnvironment, _In_opt_ LPCWSTR lpCurrentDirectory, _In_ LPSTARTUPINFOW lpStartupInfo, _Out_ LPPROCESS_INFORMATION lpProcessInformation)
+fn	SetThreadToken	dll=advapi32 x86=8	__declspec(dllimport) _Must_inspect_result_ BOOL __stdcall SetThreadToken(_In_opt_ PHANDLE Thread, _In_opt_ HANDLE Token)
+fn	OpenProcessToken	dll=advapi32 x86=12	__declspec(dllimport) BOOL __stdcall OpenProcessToken(_In_ HANDLE ProcessHandle, _In_ DWORD DesiredAccess, PHANDLE TokenHandle)
+fn	OpenThreadToken	dll=advapi32 x86=16	__declspec(dllimport) BOOL __stdcall OpenThreadToken(_In_ HANDLE ThreadHandle, _In_ DWORD DesiredAccess, _In_ BOOL OpenAsSelf, PHANDLE TokenHandle)
+fn	SetPriorityClass	dll=kernel32 x86=8	__declspec(dllimport) BOOL __stdcall SetPriorityClass(_In_ HANDLE hProcess, _In_ DWORD dwPriorityClass)
+fn	GetPriorityClass	dll=kernel32 x86=4	__declspec(dllimport) DWORD __stdcall GetPriorityClass(_In_ HANDLE hProcess)
+fn	SetThreadStackGuarantee	dll=kernel32 x86=4	__declspec(dllimport) BOOL __stdcall SetThreadStackGuarantee(_Inout_ PULONG StackSizeInBytes)
+fn	ProcessIdToSessionId	dll=kernel32 x86=8	__declspec(dllimport) BOOL __stdcall ProcessIdToSessionId(_In_ DWORD dwProcessId, _Out_ DWORD *pSessionId)
+fn	GetProcessId	dll=kernel32 x86=4	__declspec(dllimport) DWORD __stdcall GetProcessId(_In_ HANDLE Process)
+fn	GetThreadId	dll=kernel32 x86=4	__declspec(dllimport) DWORD __stdcall GetThreadId(_In_ HANDLE Thread)
+fn	FlushProcessWriteBuffers	dll=kernel32 x86=0	__declspec(dllimport) void __stdcall FlushProcessWriteBuffers(void)
+fn	GetProcessIdOfThread	dll=kernel32 x86=4	__declspec(dllimport) DWORD __stdcall GetProcessIdOfThread(_In_ HANDLE Thread)
+fn	InitializeProcThreadAttributeList	dll=kernel32 x86=16	__declspec(dllimport) _Success_(return != 0) BOOL __stdcall InitializeProcThreadAttributeList(_Out_writes_bytes_to_opt_(*lpSize, *lpSize) LPPROC_THREAD_ATTRIBUTE_LIST lpAttributeList, _In_ DWORD dwAttributeCount, _Reserved_ DWORD dwFlags, PSIZE_T lpSize)
+fn	DeleteProcThreadAttributeList	dll=kernel32 x86=4	__declspec(dllimport) void __stdcall DeleteProcThreadAttributeList(_Inout_ LPPROC_THREAD_ATTRIBUTE_LIST lpAttributeList)
+fn	UpdateProcThreadAttribute	dll=kernel32 x86=28	__declspec(dllimport) BOOL __stdcall UpdateProcThreadAttribute(_Inout_ LPPROC_THREAD_ATTRIBUTE_LIST lpAttributeList, _In_ DWORD dwFlags, _In_ DWORD_PTR Attribute, _In_reads_bytes_opt_(cbSize) PVOID lpValue, _In_ SIZE_T cbSize, _Out_writes_bytes_opt_(cbSize) PVOID lpPreviousValue, _In_opt_ PSIZE_T lpReturnSize)
+fn	SetProcessDynamicEHContinuationTargets	dll=kernel32 x86=12	__declspec(dllimport) BOOL __stdcall SetProcessDynamicEHContinuationTargets(_In_ HANDLE Process, _In_ USHORT NumberOfTargets, _Inout_updates_(NumberOfTargets) PPROCESS_DYNAMIC_EH_CONTINUATION_TARGET Targets)
+fn	SetProcessDynamicEnforcedCetCompatibleRanges	dll=kernel32 x86=12	__declspec(dllimport) BOOL __stdcall SetProcessDynamicEnforcedCetCompatibleRanges(_In_ HANDLE Process, _In_ USHORT NumberOfRanges, _Inout_updates_(NumberOfRanges) PPROCESS_DYNAMIC_ENFORCED_ADDRESS_RANGE Ranges)
+fn	SetProcessAffinityUpdateMode	dll=kernel32 x86=8	__declspec(dllimport) BOOL __stdcall SetProcessAffinityUpdateMode(_In_ HANDLE hProcess, _In_ DWORD dwFlags)
+fn	QueryProcessAffinityUpdateMode	dll=kernel32 x86=8	__declspec(dllimport) BOOL __stdcall QueryProcessAffinityUpdateMode(_In_ HANDLE hProcess, _Out_opt_ LPDWORD lpdwFlags)
+fn	CreateRemoteThreadEx	dll=kernel32 x86=32	__declspec(dllimport) _Ret_maybenull_ HANDLE __stdcall CreateRemoteThreadEx(_In_ HANDLE hProcess, _In_opt_ LPSECURITY_ATTRIBUTES lpThreadAttributes, _In_ SIZE_T dwStackSize, _In_ LPTHREAD_START_ROUTINE lpStartAddress, _In_opt_ LPVOID lpParameter, _In_ DWORD dwCreationFlags, _In_opt_ LPPROC_THREAD_ATTRIBUTE_LIST lpAttributeList, _Out_opt_ LPDWORD lpThreadId)
+fn	GetCurrentThreadStackLimits	dll=kernel32 x86=8	__declspec(dllimport) void __stdcall GetCurrentThreadStackLimits(_Out_ PULONG_PTR LowLimit, _Out_ PULONG_PTR HighLimit)
+fn	GetThreadContext	dll=kernel32 x86=8	__declspec(dllimport) BOOL __stdcall GetThreadContext(_In_ HANDLE hThread, _Inout_ LPCONTEXT lpContext)
+fn	GetProcessMitigationPolicy	dll=kernel32 x86=16	__declspec(dllimport) BOOL __stdcall GetProcessMitigationPolicy(_In_ HANDLE hProcess, _In_ PROCESS_MITIGATION_POLICY MitigationPolicy, _Out_writes_bytes_(dwLength) PVOID lpBuffer, _In_ SIZE_T dwLength)
+fn	SetThreadContext	dll=kernel32 x86=8	__declspec(dllimport) BOOL __stdcall SetThreadContext(_In_ HANDLE hThread, _In_ const CONTEXT *lpContext)
+fn	SetProcessMitigationPolicy	dll=kernel32 x86=12	__declspec(dllimport) BOOL __stdcall SetProcessMitigationPolicy(_In_ PROCESS_MITIGATION_POLICY MitigationPolicy, _In_reads_bytes_(dwLength) PVOID lpBuffer, _In_ SIZE_T dwLength)
+fn	FlushInstructionCache	dll=kernel32 x86=12	__declspec(dllimport) BOOL __stdcall FlushInstructionCache(_In_ HANDLE hProcess, _In_reads_bytes_opt_(dwSize) LPCVOID lpBaseAddress, _In_ SIZE_T dwSize)
+fn	GetThreadTimes	dll=kernel32 x86=20	__declspec(dllimport) BOOL __stdcall GetThreadTimes(_In_ HANDLE hThread, _Out_ LPFILETIME lpCreationTime, _Out_ LPFILETIME lpExitTime, _Out_ LPFILETIME lpKernelTime, _Out_ LPFILETIME lpUserTime)
+fn	OpenProcess	dll=kernel32 x86=12	__declspec(dllimport) HANDLE __stdcall OpenProcess(_In_ DWORD dwDesiredAccess, _In_ BOOL bInheritHandle, _In_ DWORD dwProcessId)
+fn	IsProcessorFeaturePresent	dll=kernel32 x86=4	__declspec(dllimport) BOOL __stdcall IsProcessorFeaturePresent(_In_ DWORD ProcessorFeature)
+fn	GetProcessHandleCount	dll=kernel32 x86=8	__declspec(dllimport) BOOL __stdcall GetProcessHandleCount(_In_ HANDLE hProcess, _Out_ PDWORD pdwHandleCount)
+fn	GetCurrentProcessorNumber	dll=kernel32 x86=0	__declspec(dllimport) DWORD __stdcall GetCurrentProcessorNumber(void)
+fn	SetThreadIdealProcessorEx	dll=kernel32 x86=12	__declspec(dllimport) BOOL __stdcall SetThreadIdealProcessorEx(_In_ HANDLE hThread, _In_ PPROCESSOR_NUMBER lpIdealProcessor, _Out_opt_ PPROCESSOR_NUMBER lpPreviousIdealProcessor)
+fn	GetThreadIdealProcessorEx	dll=kernel32 x86=8	__declspec(dllimport) BOOL __stdcall GetThreadIdealProcessorEx(_In_ HANDLE hThread, _Out_ PPROCESSOR_NUMBER lpIdealProcessor)
+fn	GetCurrentProcessorNumberEx	dll=kernel32 x86=4	__declspec(dllimport) void __stdcall GetCurrentProcessorNumberEx(_Out_ PPROCESSOR_NUMBER ProcNumber)
+fn	GetProcessPriorityBoost	dll=kernel32 x86=8	__declspec(dllimport) BOOL __stdcall GetProcessPriorityBoost(_In_ HANDLE hProcess, _Out_ PBOOL pDisablePriorityBoost)
+fn	SetProcessPriorityBoost	dll=kernel32 x86=8	__declspec(dllimport) BOOL __stdcall SetProcessPriorityBoost(_In_ HANDLE hProcess, _In_ BOOL bDisablePriorityBoost)
+fn	GetThreadIOPendingFlag	dll=kernel32 x86=8	__declspec(dllimport) BOOL __stdcall GetThreadIOPendingFlag(_In_ HANDLE hThread, _Out_ PBOOL lpIOIsPending)
+fn	GetSystemTimes	dll=kernel32 x86=12	__declspec(dllimport) BOOL __stdcall GetSystemTimes(_Out_opt_ PFILETIME lpIdleTime, _Out_opt_ PFILETIME lpKernelTime, _Out_opt_ PFILETIME lpUserTime)
+fn	GetThreadInformation	dll=kernel32 x86=16	__declspec(dllimport) BOOL __stdcall GetThreadInformation(_In_ HANDLE hThread, _In_ THREAD_INFORMATION_CLASS ThreadInformationClass, _Out_writes_bytes_(ThreadInformationSize) LPVOID ThreadInformation, _In_ DWORD ThreadInformationSize)
+fn	SetThreadInformation	dll=kernel32 x86=16	__declspec(dllimport) BOOL __stdcall SetThreadInformation(_In_ HANDLE hThread, _In_ THREAD_INFORMATION_CLASS ThreadInformationClass, _In_reads_bytes_(ThreadInformationSize) LPVOID ThreadInformation, _In_ DWORD ThreadInformationSize)
+fn	IsProcessCritical	dll=kernel32 x86=8	__declspec(dllimport) BOOL __stdcall IsProcessCritical(_In_ HANDLE hProcess, _Out_ PBOOL Critical)
+fn	SetProtectedPolicy	dll=kernel32 x86=12	__declspec(dllimport) BOOL __stdcall SetProtectedPolicy(_In_ LPCGUID PolicyGuid, _In_ ULONG_PTR PolicyValue, _Out_opt_ PULONG_PTR OldPolicyValue)
+fn	QueryProtectedPolicy	dll=kernel32 x86=8	__declspec(dllimport) BOOL __stdcall QueryProtectedPolicy(_In_ LPCGUID PolicyGuid, _Out_ PULONG_PTR PolicyValue)
+fn	SetThreadIdealProcessor	dll=kernel32 x86=8	__declspec(dllimport) DWORD __stdcall SetThreadIdealProcessor(_In_ HANDLE hThread, _In_ DWORD dwIdealProcessor)
+fn	SetProcessInformation	dll=kernel32 x86=16	__declspec(dllimport) BOOL __stdcall SetProcessInformation(_In_ HANDLE hProcess, _In_ PROCESS_INFORMATION_CLASS ProcessInformationClass, _In_reads_bytes_(ProcessInformationSize) LPVOID ProcessInformation, _In_ DWORD ProcessInformationSize)
+fn	GetProcessInformation	dll=kernel32 x86=16	__declspec(dllimport) BOOL __stdcall GetProcessInformation(_In_ HANDLE hProcess, _In_ PROCESS_INFORMATION_CLASS ProcessInformationClass, _Out_writes_bytes_(ProcessInformationSize) LPVOID ProcessInformation, _In_ DWORD ProcessInformationSize)
+fn	GetSystemCpuSetInformation	dll=kernel32 x86=20	_Success_(return != 0) BOOL __stdcall GetSystemCpuSetInformation(_Out_writes_bytes_to_opt_(BufferLength, *ReturnedLength) PSYSTEM_CPU_SET_INFORMATION Information, _In_ ULONG BufferLength, _Always_(_Out_) PULONG ReturnedLength, _In_opt_ HANDLE Process, _Reserved_ ULONG Flags)
+fn	GetProcessDefaultCpuSets	dll=kernel32 x86=16	_Success_(return != 0) BOOL __stdcall GetProcessDefaultCpuSets(_In_ HANDLE Process, _Out_writes_to_opt_(CpuSetIdCount, *RequiredIdCount) PULONG CpuSetIds, _In_ ULONG CpuSetIdCount, _Always_(_Out_) PULONG RequiredIdCount)
+fn	SetProcessDefaultCpuSets	dll=kernel32 x86=12	_Success_(return != 0) BOOL __stdcall SetProcessDefaultCpuSets(_In_ HANDLE Process, _In_reads_opt_(CpuSetIdCount) const ULONG *CpuSetIds, _In_ ULONG CpuSetIdCount)
+fn	GetThreadSelectedCpuSets	dll=kernel32 x86=16	_Success_(return != 0) BOOL __stdcall GetThreadSelectedCpuSets(_In_ HANDLE Thread, _Out_writes_to_opt_(CpuSetIdCount, *RequiredIdCount) PULONG CpuSetIds, _In_ ULONG CpuSetIdCount, _Always_(_Out_) PULONG RequiredIdCount)
+fn	SetThreadSelectedCpuSets	dll=kernel32 x86=12	_Success_(return != 0) BOOL __stdcall SetThreadSelectedCpuSets(_In_ HANDLE Thread, _In_reads_(CpuSetIdCount) const ULONG *CpuSetIds, _In_ ULONG CpuSetIdCount)
+fn	CreateProcessAsUserA	dll=advapi32 x86=44	__declspec(dllimport) BOOL __stdcall CreateProcessAsUserA(_In_opt_ HANDLE hToken, _In_opt_ LPCSTR lpApplicationName, _Inout_opt_ LPSTR lpCommandLine, _In_opt_ LPSECURITY_ATTRIBUTES lpProcessAttributes, _In_opt_ LPSECURITY_ATTRIBUTES lpThreadAttributes, _In_ BOOL bInheritHandles, _In_ DWORD dwCreationFlags, _In_opt_ LPVOID lpEnvironment, _In_opt_ LPCSTR lpCurrentDirectory, _In_ LPSTARTUPINFOA lpStartupInfo, _Out_ LPPROCESS_INFORMATION lpProcessInformation)
+fn	GetProcessShutdownParameters	dll=kernel32 x86=8	__declspec(dllimport) BOOL __stdcall GetProcessShutdownParameters(_Out_ LPDWORD lpdwLevel, _Out_ LPDWORD lpdwFlags)
+fn	GetProcessDefaultCpuSetMasks	dll=kernel32 x86=16	_Success_(return != 0) BOOL __stdcall GetProcessDefaultCpuSetMasks(_In_ HANDLE Process, _Out_writes_to_opt_(CpuSetMaskCount, *RequiredMaskCount) PGROUP_AFFINITY CpuSetMasks, _In_ USHORT CpuSetMaskCount, _Out_ PUSHORT RequiredMaskCount)
+fn	SetProcessDefaultCpuSetMasks	dll=kernel32 x86=12	_Success_(return != 0) BOOL __stdcall SetProcessDefaultCpuSetMasks(_In_ HANDLE Process, _In_reads_opt_(CpuSetMaskCount) PGROUP_AFFINITY CpuSetMasks, _In_ USHORT CpuSetMaskCount)
+fn	GetThreadSelectedCpuSetMasks	dll=kernel32 x86=16	_Success_(return != 0) BOOL __stdcall GetThreadSelectedCpuSetMasks(_In_ HANDLE Thread, _Out_writes_to_opt_(CpuSetMaskCount, *RequiredMaskCount) PGROUP_AFFINITY CpuSetMasks, _In_ USHORT CpuSetMaskCount, _Out_ PUSHORT RequiredMaskCount)
+fn	SetThreadSelectedCpuSetMasks	dll=kernel32 x86=12	_Success_(return != 0) BOOL __stdcall SetThreadSelectedCpuSetMasks(_In_ HANDLE Thread, _In_reads_opt_(CpuSetMaskCount) PGROUP_AFFINITY CpuSetMasks, _In_ USHORT CpuSetMaskCount)
+fn	GetMachineTypeAttributes	dll=kernel32 x86=8	HRESULT __stdcall GetMachineTypeAttributes(_In_ USHORT Machine, _Out_ MACHINE_ATTRIBUTES *MachineTypeAttributes)
+fn	SetThreadDescription	dll=kernel32 x86=8	__declspec(dllimport) HRESULT __stdcall SetThreadDescription(_In_ HANDLE hThread, _In_ PCWSTR lpThreadDescription)
+fn	GetThreadDescription	dll=kernel32 x86=8	__declspec(dllimport) HRESULT __stdcall GetThreadDescription(_In_ HANDLE hThread, PWSTR *ppszThreadDescription)
+fn	TlsGetValue2	dll=kernel32 x86=4	__declspec(dllimport) LPVOID __stdcall TlsGetValue2(_In_ DWORD dwTlsIndex)
+type	PROCESS_INFORMATION,PPROCESS_INFORMATION,LPPROCESS_INFORMATION		typedef struct _PROCESS_INFORMATION { HANDLE hProcess; HANDLE hThread; DWORD dwProcessId; DWORD dwThreadId; } PROCESS_INFORMATION, *PPROCESS_INFORMATION, *LPPROCESS_INFORMATION
+type	STARTUPINFOA,LPSTARTUPINFOA		typedef struct _STARTUPINFOA { DWORD cb; LPSTR lpReserved; LPSTR lpDesktop; LPSTR lpTitle; DWORD dwX; DWORD dwY; DWORD dwXSize; DWORD dwYSize; DWORD dwXCountChars; DWORD dwYCountChars; DWORD dwFillAttribute; DWORD dwFlags; WORD wShowWindow; WORD cbReserved2; LPBYTE lpReserved2; HANDLE hStdInput; HANDLE hStdOutput; HANDLE hStdError; } STARTUPINFOA, *LPSTARTUPINFOA
+type	STARTUPINFOW,LPSTARTUPINFOW		typedef struct _STARTUPINFOW { DWORD cb; LPWSTR lpReserved; LPWSTR lpDesktop; LPWSTR lpTitle; DWORD dwX; DWORD dwY; DWORD dwXSize; DWORD dwYSize; DWORD dwXCountChars; DWORD dwYCountChars; DWORD dwFillAttribute; DWORD dwFlags; WORD wShowWindow; WORD cbReserved2; LPBYTE lpReserved2; HANDLE hStdInput; HANDLE hStdOutput; HANDLE hStdError; } STARTUPINFOW, *LPSTARTUPINFOW
+type	QUEUE_USER_APC_FLAGS		typedef enum _QUEUE_USER_APC_FLAGS { QUEUE_USER_APC_FLAGS_NONE = 0x00000000, QUEUE_USER_APC_FLAGS_SPECIAL_USER_APC = 0x00000001, QUEUE_USER_APC_CALLBACK_DATA_CONTEXT = 0x00010000, } QUEUE_USER_APC_FLAGS
+type	PPROC_THREAD_ATTRIBUTE_LIST,LPPROC_THREAD_ATTRIBUTE_LIST		typedef struct _PROC_THREAD_ATTRIBUTE_LIST *PPROC_THREAD_ATTRIBUTE_LIST, *LPPROC_THREAD_ATTRIBUTE_LIST
+type	THREAD_INFORMATION_CLASS		typedef enum _THREAD_INFORMATION_CLASS { ThreadMemoryPriority, ThreadAbsoluteCpuPriority, ThreadDynamicCodePolicy, ThreadPowerThrottling, ThreadInformationClassMax } THREAD_INFORMATION_CLASS
+type	PROCESS_INFORMATION_CLASS		typedef enum _PROCESS_INFORMATION_CLASS { ProcessMemoryPriority, ProcessMemoryExhaustionInfo, ProcessAppMemoryInfo, ProcessInPrivateInfo, ProcessPowerThrottling, ProcessReservedValue1, ProcessTelemetryCoverageInfo, ProcessProtectionLevelInfo, ProcessLeapSecondInfo, ProcessMachineTypeInfo, ProcessOverrideSubsequentPrefetchParameter, ProcessMaxOverridePrefetchParameter, ProcessInformationClassMax } PROCESS_INFORMATION_CLASS
+type	MACHINE_ATTRIBUTES		typedef enum _MACHINE_ATTRIBUTES { UserEnabled = 0x00000001, KernelEnabled = 0x00000002, Wow64Container = 0x00000004 } MACHINE_ATTRIBUTES
+const	TLS_OUT_OF_INDEXES	4294967295
+const	PROC_THREAD_ATTRIBUTE_REPLACE_VALUE	1
+const	PROCESS_AFFINITY_ENABLE_AUTO_UPDATE	1
+const	THREAD_POWER_THROTTLING_CURRENT_VERSION	1
+const	THREAD_POWER_THROTTLING_EXECUTION_SPEED	1
+const	THREAD_POWER_THROTTLING_VALID_FLAGS	1
+const	PME_CURRENT_VERSION	1
+const	PME_FAILFAST_ON_COMMIT_FAIL_DISABLE	0
+const	PME_FAILFAST_ON_COMMIT_FAIL_ENABLE	1
+const	PROCESS_POWER_THROTTLING_CURRENT_VERSION	1
+const	PROCESS_POWER_THROTTLING_EXECUTION_SPEED	1
+const	PROCESS_POWER_THROTTLING_IGNORE_TIMER_RESOLUTION	4
+const	PROCESS_POWER_THROTTLING_VALID_FLAGS	5
+const	PROCESS_LEAP_SECOND_INFO_FLAG_ENABLE_SIXTY_SECOND	1
+const	PROCESS_LEAP_SECOND_INFO_VALID_FLAGS	1
+const	QUEUE_USER_APC_FLAGS_NONE	0
+const	QUEUE_USER_APC_FLAGS_SPECIAL_USER_APC	1
+const	QUEUE_USER_APC_CALLBACK_DATA_CONTEXT	65536
+const	ThreadMemoryPriority	0
+const	ThreadAbsoluteCpuPriority	1
+const	ThreadDynamicCodePolicy	2
+const	ThreadPowerThrottling	3
+const	ThreadInformationClassMax	4
+const	ProcessMemoryPriority	0
+const	ProcessMemoryExhaustionInfo	1
+const	ProcessAppMemoryInfo	2
+const	ProcessInPrivateInfo	3
+const	ProcessPowerThrottling	4
+const	ProcessReservedValue1	5
+const	ProcessTelemetryCoverageInfo	6
+const	ProcessProtectionLevelInfo	7
+const	ProcessLeapSecondInfo	8
+const	ProcessMachineTypeInfo	9
+const	ProcessOverrideSubsequentPrefetchParameter	10
+const	ProcessMaxOverridePrefetchParameter	11
+const	ProcessInformationClassMax	12
+const	UserEnabled	1
+const	KernelEnabled	2
+const	Wow64Container	4
+const	PMETypeFailFastOnCommitFailure	0
+const	PMETypeMax	1

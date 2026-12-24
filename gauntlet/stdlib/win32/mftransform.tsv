@@ -1,0 +1,2 @@
+fn	MFCreateTransformActivate	dll=mfplat x86=4	extern HRESULT __stdcall MFCreateTransformActivate(_Out_ IMFActivate **ppActivate)
+type	IMFTransform		typedef struct IMFTransform IMFTransform

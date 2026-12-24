@@ -1,0 +1,7 @@
+// ntioring_x.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/ntioring_x.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/ntioring_x {
+    pub set IORING_FEATURE_FLAGS = -2^31..2^31-1
+    pub set IORING_OP_CODE = -2^31..2^31-1
+    pub set IORING_VERSION = -2^31..2^31-1
+}

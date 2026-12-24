@@ -1,0 +1,9 @@
+fn	D3D10CreateDevice	dll=d3d10 x86=24	HRESULT __stdcall D3D10CreateDevice(_In_opt_ IDXGIAdapter *pAdapter, D3D10_DRIVER_TYPE DriverType, HMODULE Software, UINT Flags, UINT SDKVersion, _Out_opt_ ID3D10Device **ppDevice)
+fn	D3D10CreateDeviceAndSwapChain	dll=d3d10 x86=32	HRESULT __stdcall D3D10CreateDeviceAndSwapChain(_In_opt_ IDXGIAdapter *pAdapter, D3D10_DRIVER_TYPE DriverType, HMODULE Software, UINT Flags, UINT SDKVersion, _In_opt_ DXGI_SWAP_CHAIN_DESC *pSwapChainDesc, _Out_opt_ IDXGISwapChain **ppSwapChain, _Out_opt_ ID3D10Device **ppDevice)
+fn	D3D10CreateBlob	dll=d3d10 x86=8	HRESULT __stdcall D3D10CreateBlob(SIZE_T NumBytes, _Out_ LPD3D10BLOB *ppBuffer)
+type	D3D10_DRIVER_TYPE		typedef enum D3D10_DRIVER_TYPE { D3D10_DRIVER_TYPE_HARDWARE = 0, D3D10_DRIVER_TYPE_REFERENCE = 1, D3D10_DRIVER_TYPE_NULL = 2, D3D10_DRIVER_TYPE_SOFTWARE = 3, D3D10_DRIVER_TYPE_WARP = 5, } D3D10_DRIVER_TYPE
+const	D3D10_DRIVER_TYPE_HARDWARE	0
+const	D3D10_DRIVER_TYPE_REFERENCE	1
+const	D3D10_DRIVER_TYPE_NULL	2
+const	D3D10_DRIVER_TYPE_SOFTWARE	3
+const	D3D10_DRIVER_TYPE_WARP	5

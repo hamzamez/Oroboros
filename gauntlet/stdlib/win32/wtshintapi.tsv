@@ -1,0 +1,4 @@
+fn	WTSSetRenderHint	dll=wtsapi32 x86=20	HRESULT __stdcall WTSSetRenderHint(_Inout_ UINT64 *pRenderHintID, _In_ HWND hwndOwner, _In_ DWORD renderHintType, _In_ DWORD cbHintDataLength, _In_reads_bytes_opt_(cbHintDataLength) BYTE *pHintData)
+const	RENDER_HINT_CLEAR	0
+const	RENDER_HINT_VIDEO	1
+const	RENDER_HINT_MAPPEDWINDOW	2

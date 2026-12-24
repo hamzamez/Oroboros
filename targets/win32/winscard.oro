@@ -1,0 +1,94 @@
+// winscard.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/winscard.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/winscard {
+    use windows/basetsd
+    use windows/guiddef
+    use windows/minwindef
+    use windows/winnt
+    use windows/winsmcrd
+    pub set SCARDCONTEXT = basetsd.ULONG_PTR
+    pub set SCARDHANDLE = basetsd.ULONG_PTR
+    pub set SCARD_ATRMASK = record { cbAtr ∈ minwindef.DWORD, rgbAtr ∈ Array(0..255), rgbMask ∈ Array(0..255) }
+    repr SCARD_ATRMASK c(cbAtr, rgbAtr[36], rgbMask[36])
+    pub set SCARD_READERSTATEA = record { szReader ∈ basetsd.ULONG_PTR, pvUserData ∈ basetsd.ULONG_PTR, dwCurrentState ∈ minwindef.DWORD, dwEventState ∈ minwindef.DWORD, cbAtr ∈ minwindef.DWORD, rgbAtr ∈ Array(0..255) }
+    repr SCARD_READERSTATEA c(szReader, pvUserData, dwCurrentState, dwEventState, cbAtr, rgbAtr[36])
+    pub fn SCardEstablishContext(dwScope ∈ minwindef.DWORD) (phContext ∈ SCARDCONTEXT, r ∈ winnt.LONG) { host expr call SCardEstablishContext(dwScope, NULL, NULL, &phContext) stdcall lib "winscard" }
+    pub fn SCardReleaseContext(hContext ∈ SCARDCONTEXT) (r ∈ winnt.LONG) { host expr call SCardReleaseContext stdcall lib "winscard" }
+    pub fn SCardIsValidContext(hContext ∈ SCARDCONTEXT) (r ∈ winnt.LONG) { host expr call SCardIsValidContext stdcall lib "winscard" }
+    pub fn SCardListReaderGroupsA(hContext ∈ SCARDCONTEXT, mszGroups ∈ Option(ptr), pcchGroups ∈ minwindef.DWORD inout) (r ∈ winnt.LONG) { host expr call SCardListReaderGroupsA(hContext, mszGroups, &pcchGroups) stdcall lib "winscard" }
+    pub fn SCardListInterfacesA(hContext ∈ SCARDCONTEXT, szCard ∈ String, pcguidInterfaces ∈ minwindef.DWORD inout) (pguidInterfaces ∈ guiddef.GUID, r ∈ winnt.LONG) where nulfree(szCard) { host expr call SCardListInterfacesA(hContext, szCard, &pguidInterfaces, &pcguidInterfaces) stdcall lib "winscard" }
+    pub fn SCardGetProviderIdA(hContext ∈ SCARDCONTEXT, szCard ∈ String) (pguidProviderId ∈ guiddef.GUID, r ∈ winnt.LONG) where nulfree(szCard) { host expr call SCardGetProviderIdA(hContext, szCard, &pguidProviderId) stdcall lib "winscard" }
+    pub fn SCardIntroduceReaderGroupA(hContext ∈ SCARDCONTEXT, szGroupName ∈ String) (r ∈ winnt.LONG) where nulfree(szGroupName) { host expr call SCardIntroduceReaderGroupA stdcall lib "winscard" }
+    pub fn SCardForgetReaderGroupA(hContext ∈ SCARDCONTEXT, szGroupName ∈ String) (r ∈ winnt.LONG) where nulfree(szGroupName) { host expr call SCardForgetReaderGroupA stdcall lib "winscard" }
+    pub fn SCardIntroduceReaderA(hContext ∈ SCARDCONTEXT, szReaderName ∈ String, szDeviceName ∈ String) (r ∈ winnt.LONG) where nulfree(szReaderName) && nulfree(szDeviceName) { host expr call SCardIntroduceReaderA stdcall lib "winscard" }
+    pub fn SCardForgetReaderA(hContext ∈ SCARDCONTEXT, szReaderName ∈ String) (r ∈ winnt.LONG) where nulfree(szReaderName) { host expr call SCardForgetReaderA stdcall lib "winscard" }
+    pub fn SCardAddReaderToGroupA(hContext ∈ SCARDCONTEXT, szReaderName ∈ String, szGroupName ∈ String) (r ∈ winnt.LONG) where nulfree(szReaderName) && nulfree(szGroupName) { host expr call SCardAddReaderToGroupA stdcall lib "winscard" }
+    pub fn SCardRemoveReaderFromGroupA(hContext ∈ SCARDCONTEXT, szReaderName ∈ String, szGroupName ∈ String) (r ∈ winnt.LONG) where nulfree(szReaderName) && nulfree(szGroupName) { host expr call SCardRemoveReaderFromGroupA stdcall lib "winscard" }
+    pub fn SCardIntroduceCardTypeA(hContext ∈ SCARDCONTEXT, szCardName ∈ String, pguidPrimaryProvider ∈ Option(ptr), rgguidInterfaces ∈ Option(ptr), dwInterfaceCount ∈ minwindef.DWORD, pbAtr ∈ minwindef.BYTE inout, pbAtrMask ∈ minwindef.BYTE inout, cbAtrLen ∈ minwindef.DWORD) (r ∈ winnt.LONG) where nulfree(szCardName) { host expr call SCardIntroduceCardTypeA(hContext, szCardName, pguidPrimaryProvider, rgguidInterfaces, dwInterfaceCount, &pbAtr, &pbAtrMask, cbAtrLen) stdcall lib "winscard" }
+    pub fn SCardIntroduceCardTypeA_pguidPrimaryProvider(hContext ∈ SCARDCONTEXT, szCardName ∈ String, pguidPrimaryProvider ∈ guiddef.GUID, rgguidInterfaces ∈ Option(ptr), dwInterfaceCount ∈ minwindef.DWORD, pbAtr ∈ minwindef.BYTE inout, pbAtrMask ∈ minwindef.BYTE inout, cbAtrLen ∈ minwindef.DWORD) (r ∈ winnt.LONG) where nulfree(szCardName) { host expr call SCardIntroduceCardTypeA(hContext, szCardName, &pguidPrimaryProvider, rgguidInterfaces, dwInterfaceCount, &pbAtr, &pbAtrMask, cbAtrLen) stdcall lib "winscard" }
+    pub fn SCardIntroduceCardTypeA_rgguidInterfaces(hContext ∈ SCARDCONTEXT, szCardName ∈ String, pguidPrimaryProvider ∈ Option(ptr), rgguidInterfaces ∈ guiddef.GUID, dwInterfaceCount ∈ minwindef.DWORD, pbAtr ∈ minwindef.BYTE inout, pbAtrMask ∈ minwindef.BYTE inout, cbAtrLen ∈ minwindef.DWORD) (r ∈ winnt.LONG) where nulfree(szCardName) { host expr call SCardIntroduceCardTypeA(hContext, szCardName, pguidPrimaryProvider, &rgguidInterfaces, dwInterfaceCount, &pbAtr, &pbAtrMask, cbAtrLen) stdcall lib "winscard" }
+    pub fn SCardSetCardTypeProviderNameA(hContext ∈ SCARDCONTEXT, szCardName ∈ String, dwProviderId ∈ minwindef.DWORD, szProvider ∈ String) (r ∈ winnt.LONG) where nulfree(szCardName) && nulfree(szProvider) { host expr call SCardSetCardTypeProviderNameA stdcall lib "winscard" }
+    pub fn SCardForgetCardTypeA(hContext ∈ SCARDCONTEXT, szCardName ∈ String) (r ∈ winnt.LONG) where nulfree(szCardName) { host expr call SCardForgetCardTypeA stdcall lib "winscard" }
+    pub fn SCardAccessStartedEvent() (r ∈ Option(winnt.HANDLE)) { host expr call SCardAccessStartedEvent stdcall lib "winscard" niche NULL }
+    pub fn SCardReleaseStartedEvent() () { host stmt call SCardReleaseStartedEvent stdcall lib "winscard" }
+    pub fn SCardCancel(hContext ∈ SCARDCONTEXT) (r ∈ winnt.LONG) { host expr call SCardCancel stdcall lib "winscard" }
+    pub fn SCardConnectA(hContext ∈ SCARDCONTEXT, szReader ∈ String, dwShareMode ∈ minwindef.DWORD, dwPreferredProtocols ∈ minwindef.DWORD) (phCard ∈ SCARDHANDLE, pdwActiveProtocol ∈ minwindef.DWORD, r ∈ winnt.LONG) where nulfree(szReader) { host expr call SCardConnectA(hContext, szReader, dwShareMode, dwPreferredProtocols, &phCard, &pdwActiveProtocol) stdcall lib "winscard" }
+    pub fn SCardReconnect(hCard ∈ SCARDHANDLE, dwShareMode ∈ minwindef.DWORD, dwPreferredProtocols ∈ minwindef.DWORD, dwInitialization ∈ minwindef.DWORD) (pdwActiveProtocol ∈ minwindef.DWORD, r ∈ winnt.LONG) { host expr call SCardReconnect(hCard, dwShareMode, dwPreferredProtocols, dwInitialization, &pdwActiveProtocol) stdcall lib "winscard" }
+    pub fn SCardDisconnect(hCard ∈ SCARDHANDLE, dwDisposition ∈ minwindef.DWORD) (r ∈ winnt.LONG) { host expr call SCardDisconnect stdcall lib "winscard" }
+    pub fn SCardBeginTransaction(hCard ∈ SCARDHANDLE) (r ∈ winnt.LONG) { host expr call SCardBeginTransaction stdcall lib "winscard" }
+    pub fn SCardEndTransaction(hCard ∈ SCARDHANDLE, dwDisposition ∈ minwindef.DWORD) (r ∈ winnt.LONG) { host expr call SCardEndTransaction stdcall lib "winscard" }
+    pub fn SCardState(hCard ∈ SCARDHANDLE, pbAtr ∈ Array(0..255) inout, pcbAtrLen ∈ minwindef.DWORD inout) (pdwState ∈ minwindef.DWORD, pdwProtocol ∈ minwindef.DWORD, r ∈ winnt.LONG) where pcbAtrLen <= len(pbAtr) { host expr call SCardState(hCard, &pdwState, &pdwProtocol, pbAtr, &pcbAtrLen) stdcall lib "winscard" }
+    pub fn SCardTransmit(hCard ∈ SCARDHANDLE, pioSendPci ∈ winsmcrd.SCARD_IO_REQUEST, pbSendBuffer ∈ Array(0..255), pioRecvPci ∈ Option(ptr), pbRecvBuffer ∈ Array(0..255) inout, pcbRecvLength ∈ minwindef.DWORD inout) (r ∈ winnt.LONG) where len(pbSendBuffer) <= 2^32-1 && pcbRecvLength <= len(pbRecvBuffer) ensure pbSendBuffer' == pbSendBuffer { host expr call SCardTransmit(hCard, &pioSendPci, pbSendBuffer, len(pbSendBuffer), pioRecvPci, pbRecvBuffer, &pcbRecvLength) stdcall lib "winscard" }
+    pub fn SCardTransmit_pioRecvPci(hCard ∈ SCARDHANDLE, pioSendPci ∈ winsmcrd.SCARD_IO_REQUEST, pbSendBuffer ∈ Array(0..255), pioRecvPci ∈ winsmcrd.SCARD_IO_REQUEST inout, pbRecvBuffer ∈ Array(0..255) inout, pcbRecvLength ∈ minwindef.DWORD inout) (r ∈ winnt.LONG) where len(pbSendBuffer) <= 2^32-1 && pcbRecvLength <= len(pbRecvBuffer) ensure pbSendBuffer' == pbSendBuffer { host expr call SCardTransmit(hCard, &pioSendPci, pbSendBuffer, len(pbSendBuffer), &pioRecvPci, pbRecvBuffer, &pcbRecvLength) stdcall lib "winscard" }
+    pub fn SCardGetTransmitCount(hCard ∈ SCARDHANDLE) (pcTransmitCount ∈ minwindef.DWORD, r ∈ winnt.LONG) { host expr call SCardGetTransmitCount(hCard, &pcTransmitCount) stdcall lib "winscard" }
+    pub fn SCardControl(hCard ∈ SCARDHANDLE, dwControlCode ∈ minwindef.DWORD, lpInBuffer ∈ Array(0..255), lpOutBuffer ∈ Array(0..255) inout) (lpBytesReturned ∈ minwindef.DWORD, r ∈ winnt.LONG) where len(lpInBuffer) <= 2^32-1 && len(lpOutBuffer) <= 2^32-1 ensure lpInBuffer' == lpInBuffer { host expr call SCardControl(hCard, dwControlCode, lpInBuffer, len(lpInBuffer), lpOutBuffer, len(lpOutBuffer), &lpBytesReturned) stdcall lib "winscard" }
+    pub fn SCardGetAttrib(hCard ∈ SCARDHANDLE, dwAttrId ∈ minwindef.DWORD, pbAttr ∈ Array(0..255) inout, pcbAttrLen ∈ minwindef.DWORD inout) (r ∈ winnt.LONG) where pcbAttrLen <= len(pbAttr) { host expr call SCardGetAttrib(hCard, dwAttrId, pbAttr, &pcbAttrLen) stdcall lib "winscard" }
+    pub fn SCardSetAttrib(hCard ∈ SCARDHANDLE, dwAttrId ∈ minwindef.DWORD, pbAttr ∈ Array(0..255)) (r ∈ winnt.LONG) where len(pbAttr) <= 2^32-1 ensure pbAttr' == pbAttr { host expr call SCardSetAttrib(hCard, dwAttrId, pbAttr, len(pbAttr)) stdcall lib "winscard" }
+    pub fn SCardDlgExtendedError() (r ∈ winnt.LONG) { host expr call SCardDlgExtendedError stdcall lib "scarddlg" }
+    pub fn SCardWriteCacheA(hContext ∈ SCARDCONTEXT, CardIdentifier ∈ guiddef.GUID, FreshnessCounter ∈ minwindef.DWORD, LookupName ∈ String, Data ∈ Array(0..255)) (r ∈ winnt.LONG) where nulfree(LookupName) && len(Data) <= 2^32-1 ensure Data' == Data { host expr call SCardWriteCacheA(hContext, &CardIdentifier, FreshnessCounter, LookupName, Data, len(Data)) stdcall lib "winscard" }
+    pub fn SCardGetDeviceTypeIdA(hContext ∈ SCARDCONTEXT, szReaderName ∈ String, pdwDeviceTypeId ∈ minwindef.DWORD inout) (r ∈ winnt.LONG) where nulfree(szReaderName) { host expr call SCardGetDeviceTypeIdA(hContext, szReaderName, &pdwDeviceTypeId) stdcall lib "winscard" }
+    pub fn SCardAudit(hContext ∈ SCARDCONTEXT, dwEvent ∈ minwindef.DWORD) (r ∈ winnt.LONG) { host expr call SCardAudit stdcall lib "winscard" }
+    pub SCARD_AUTOALLOCATE = 4294967295
+    pub SCARD_SCOPE_USER = 0
+    pub SCARD_SCOPE_TERMINAL = 1
+    pub SCARD_SCOPE_SYSTEM = 2
+    pub SCARD_PROVIDER_PRIMARY = 1
+    pub SCARD_PROVIDER_CSP = 2
+    pub SCARD_PROVIDER_KSP = 3
+    pub SCARD_STATE_UNAWARE = 0
+    pub SCARD_STATE_IGNORE = 1
+    pub SCARD_STATE_CHANGED = 2
+    pub SCARD_STATE_UNKNOWN = 4
+    pub SCARD_STATE_UNAVAILABLE = 8
+    pub SCARD_STATE_EMPTY = 16
+    pub SCARD_STATE_PRESENT = 32
+    pub SCARD_STATE_ATRMATCH = 64
+    pub SCARD_STATE_EXCLUSIVE = 128
+    pub SCARD_STATE_INUSE = 256
+    pub SCARD_STATE_MUTE = 512
+    pub SCARD_STATE_UNPOWERED = 1024
+    pub SCARD_SHARE_EXCLUSIVE = 1
+    pub SCARD_SHARE_SHARED = 2
+    pub SCARD_SHARE_DIRECT = 3
+    pub SCARD_LEAVE_CARD = 0
+    pub SCARD_RESET_CARD = 1
+    pub SCARD_UNPOWER_CARD = 2
+    pub SCARD_EJECT_CARD = 3
+    pub SC_DLG_MINIMAL_UI = 1
+    pub SC_DLG_NO_UI = 2
+    pub SC_DLG_FORCE_UI = 4
+    pub SCERR_NOCARDNAME = 16384
+    pub SCERR_NOGUIDS = 32768
+    pub SCARD_READER_SEL_AUTH_PACKAGE = 4294966667
+    pub SCARD_AUDIT_CHV_FAILURE = 0
+    pub SCARD_AUDIT_CHV_SUCCESS = 1
+    pub RSR_MATCH_TYPE_READER_AND_CONTAINER = 1
+    pub RSR_MATCH_TYPE_SERIAL_NUMBER = 2
+    pub RSR_MATCH_TYPE_ALL_CARDS = 3
+}
+// left out, SCARD_READERSTATEA: it holds an address, and a program has none to give: SCardGetStatusChangeA, SCardLocateCardsA, SCardLocateCardsByATRA
+// left out, a pointer to what the header does not say: SCardFreeMemory
+// left out, a pointer whose direction the header does not say: GetOpenCardNameA, SCardGetCardTypeProviderNameA, SCardGetReaderDeviceInstanceIdA, SCardGetReaderIconA, SCardListReadersA, SCardListReadersWithDeviceInstanceIdA, SCardStatusA, SCardUIDlgSelectCardA
+// left out, a table of GUID, and a C table here is of bytes: SCardListCardsA
+// left out, a table whose length is known only after the call: SCardReadCacheA
+// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): GetOpenCardNameW, SCardAddReaderToGroupW, SCardConnectW, SCardForgetCardTypeW, SCardForgetReaderGroupW, SCardForgetReaderW, SCardGetCardTypeProviderNameW, SCardGetDeviceTypeIdW, SCardGetProviderIdW, SCardGetReaderDeviceInstanceIdW, SCardGetReaderIconW, SCardGetStatusChangeW, SCardIntroduceCardTypeW, SCardIntroduceReaderGroupW, SCardIntroduceReaderW, SCardListCardsW, SCardListInterfacesW, SCardListReaderGroupsW, SCardListReadersW, SCardListReadersWithDeviceInstanceIdW, SCardLocateCardsByATRW, SCardLocateCardsW, SCardReadCacheW, SCardRemoveReaderFromGroupW, SCardSetCardTypeProviderNameW, SCardStatusW, SCardUIDlgSelectCardW, SCardWriteCacheW

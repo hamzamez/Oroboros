@@ -1,0 +1,30 @@
+// rtutils.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/rtutils.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/rtutils {
+    use windows/minwindef
+    use windows/winnt
+    pub fn TraceRegisterExA(lpszCallerName ∈ String, dwFlags ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) where nulfree(lpszCallerName) { host expr call TraceRegisterExA stdcall lib "rtutils" }
+    pub fn TraceDeregisterA(dwTraceID ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) { host expr call TraceDeregisterA stdcall lib "rtutils" }
+    pub fn TraceDeregisterExA(dwTraceID ∈ minwindef.DWORD, dwFlags ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) { host expr call TraceDeregisterExA stdcall lib "rtutils" }
+    pub fn TracePutsExA(dwTraceID ∈ minwindef.DWORD, dwFlags ∈ minwindef.DWORD, lpszString ∈ String) (r ∈ minwindef.DWORD) where nulfree(lpszString) { host expr call TracePutsExA stdcall lib "rtutils" }
+    pub fn RouterLogRegisterA(lpszSource ∈ String) (r ∈ Option(winnt.HANDLE)) where nulfree(lpszSource) { host expr call RouterLogRegisterA lib "rtutils" niche NULL }
+    pub fn RouterLogDeregisterA(hLogHandle ∈ winnt.HANDLE) () { host stmt call RouterLogDeregisterA lib "rtutils" }
+    pub fn RouterAssert(pszFailedAssertion ∈ String, pszFileName ∈ String, dwLineNumber ∈ minwindef.DWORD, pszMessage ∈ String) () where nulfree(pszFailedAssertion) && nulfree(pszFileName) && nulfree(pszMessage) { host stmt call RouterAssert lib "rtutils" }
+    pub TRACE_USE_FILE = 1
+    pub TRACE_USE_CONSOLE = 2
+    pub TRACE_NO_SYNCH = 4
+    pub TRACE_NO_STDINFO = 1
+    pub TRACE_USE_MASK = 2
+    pub TRACE_USE_MSEC = 4
+    pub TRACE_USE_DATE = 8
+    pub INVALID_TRACEID = 4294967295
+    pub RTUTILS_MAX_PROTOCOL_NAME_LEN = 40
+    pub RTUTILS_MAX_PROTOCOL_DLL_LEN = 48
+    pub MAX_PROTOCOL_NAME_LEN = 40
+    pub MAX_PROTOCOL_DLL_LEN = 48
+}
+// left out, a pointer whose direction the header does not say: MprSetupProtocolEnum, MprSetupProtocolFree, RouterLogEventValistExA, TraceDumpExA, TraceGetConsoleA, TraceVprintfExA
+// left out, a table of addresses: LogErrorA, LogEventA, RouterLogEventA, RouterLogEventDataA, RouterLogEventStringA
+// left out, an address answered through a pointer: RouterGetErrorStringA
+// left out, it takes any number of arguments: RouterLogEventExA, TracePrintfA, TracePrintfExA
+// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): LogErrorW, LogEventW, RouterGetErrorStringW, RouterLogDeregisterW, RouterLogEventDataW, RouterLogEventExW, RouterLogEventStringW, RouterLogEventValistExW, RouterLogEventW, RouterLogRegisterW, TraceDeregisterExW, TraceDeregisterW, TraceDumpExW, TraceGetConsoleW, TracePrintfExW, TracePrintfW, TracePutsExW, TraceRegisterExW, TraceVprintfExW

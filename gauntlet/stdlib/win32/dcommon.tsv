@@ -1,0 +1,4 @@
+type	D2D_POINT_2F		typedef struct D2D_POINT_2F { FLOAT x; FLOAT y; } D2D_POINT_2F
+type	D2D_MATRIX_3X2_F		typedef struct D2D_MATRIX_3X2_F { union { struct { FLOAT m11; FLOAT m12; FLOAT m21; FLOAT m22; FLOAT dx; FLOAT dy; }; struct { FLOAT _11, _12; FLOAT _21, _22; FLOAT _31, _32; }; FLOAT m[3][2]; }; } D2D_MATRIX_3X2_F
+type	D2D1_POINT_2F		typedef D2D_POINT_2F D2D1_POINT_2F
+type	D2D1_MATRIX_3X2_F		typedef D2D_MATRIX_3X2_F D2D1_MATRIX_3X2_F

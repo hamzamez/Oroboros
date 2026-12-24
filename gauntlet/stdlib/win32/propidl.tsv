@@ -1,0 +1,2 @@
+fn	StgConvertVariantToProperty	dll=ole32 x86=28	extern _Success_(1) SERIALIZEDPROPERTYVALUE *__stdcall StgConvertVariantToProperty(_In_ const PROPVARIANT *pvar, _In_ USHORT CodePage, _Out_writes_bytes_opt_(*pcb) SERIALIZEDPROPERTYVALUE *pprop, _Inout_ ULONG *pcb, _In_ PROPID pid, _Reserved_ BOOLEAN fReserved, _Inout_opt_ ULONG *pcIndirect)
+type	SERIALIZEDPROPERTYVALUE	pack=8	typedef struct tagSERIALIZEDPROPERTYVALUE { DWORD dwType; BYTE rgb[1]; } SERIALIZEDPROPERTYVALUE

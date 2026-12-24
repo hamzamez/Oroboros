@@ -1,0 +1,4 @@
+fn	NetUseAdd	dll=netapi32 x86=16	DWORD __stdcall NetUseAdd(_In_opt_ LPTSTR servername, _In_ DWORD LevelFlags, LPBYTE buf, _Out_opt_ LPDWORD parm_err)
+fn	NetUseDel	dll=netapi32 x86=12	DWORD __stdcall NetUseDel(_In_opt_ LPWSTR UncServerName, _In_ LPWSTR UseName, _In_ DWORD ForceLevelFlags)
+fn	NetUseEnum	dll=netapi32 x86=28	DWORD __stdcall NetUseEnum(_In_opt_ LPWSTR UncServerName, _In_ DWORD LevelFlags, LPBYTE *BufPtr, _In_ DWORD PreferedMaximumSize, _Out_opt_ LPDWORD EntriesRead, _Out_ LPDWORD TotalEntries, _Inout_opt_ LPDWORD ResumeHandle)
+fn	NetUseGetInfo	dll=netapi32 x86=16	DWORD __stdcall NetUseGetInfo(_In_opt_ LPWSTR UncServerName, _In_ LPWSTR UseName, _In_ DWORD LevelFlags, LPBYTE *bufptr)

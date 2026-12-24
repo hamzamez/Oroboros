@@ -1,0 +1,14 @@
+fn	FhServiceOpenPipe	dll=fhsvcctl x86=8	__declspec(deprecated("FhServiceOpenPipe is deprecated and might not work on all platforms. For more info, see MSDN.")) HRESULT __stdcall FhServiceOpenPipe(_In_ BOOL StartServiceIfStopped, _Out_ FH_SERVICE_PIPE_HANDLE *Pipe)
+fn	FhServiceClosePipe	dll=fhsvcctl x86=4	__declspec(deprecated("FhServiceClosePipe is deprecated and might not work on all platforms. For more info, see MSDN.")) HRESULT __stdcall FhServiceClosePipe(_In_ FH_SERVICE_PIPE_HANDLE Pipe)
+fn	FhServiceStartBackup	dll=fhsvcctl x86=8	__declspec(deprecated("FhServiceStartBackup is deprecated and might not work on all platforms. For more info, see MSDN.")) HRESULT __stdcall FhServiceStartBackup(_In_ FH_SERVICE_PIPE_HANDLE Pipe, _In_ BOOL LowPriorityIo)
+fn	FhServiceStopBackup	dll=fhsvcctl x86=8	__declspec(deprecated("FhServiceStopBackup is deprecated and might not work on all platforms. For more info, see MSDN.")) HRESULT __stdcall FhServiceStopBackup(_In_ FH_SERVICE_PIPE_HANDLE Pipe, _In_ BOOL StopTracking)
+fn	FhServiceReloadConfiguration	dll=fhsvcctl x86=4	__declspec(deprecated("FhServiceReloadConfiguration is deprecated and might not work on all platforms. For more info, see MSDN.")) HRESULT __stdcall FhServiceReloadConfiguration(_In_ FH_SERVICE_PIPE_HANDLE Pipe)
+fn	FhServiceBlockBackup	dll=fhsvcctl x86=4	__declspec(deprecated("FhServiceBlockBackup is deprecated and might not work on all platforms. For more info, see MSDN.")) HRESULT __stdcall FhServiceBlockBackup(_In_ FH_SERVICE_PIPE_HANDLE Pipe)
+fn	FhServiceUnblockBackup	dll=fhsvcctl x86=4	__declspec(deprecated("FhServiceUnblockBackup is deprecated and might not work on all platforms. For more info, see MSDN.")) HRESULT __stdcall FhServiceUnblockBackup(_In_ FH_SERVICE_PIPE_HANDLE Pipe)
+type	struct FH_SERVICE_PIPE_HANDLE__		struct FH_SERVICE_PIPE_HANDLE__ { int unused; }
+type	FH_SERVICE_PIPE_HANDLE		typedef struct FH_SERVICE_PIPE_HANDLE__ *FH_SERVICE_PIPE_HANDLE
+const	BackupInvalidStopReason	0
+const	BackupLimitUserBusyMachineOnAC	1
+const	BackupLimitUserIdleMachineOnDC	2
+const	BackupLimitUserBusyMachineOnDC	3
+const	BackupCancelled	4

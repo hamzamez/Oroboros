@@ -1,0 +1,182 @@
+fn	UiaGetErrorDescription	dll=uiautomationcore x86=4	BOOL __stdcall UiaGetErrorDescription(BSTR *pDescription)
+fn	UiaHUiaNodeFromVariant	dll=uiautomationcore x86=8	HRESULT __stdcall UiaHUiaNodeFromVariant(VARIANT *pvar, HUIANODE *phnode)
+fn	UiaHPatternObjectFromVariant	dll=uiautomationcore x86=8	HRESULT __stdcall UiaHPatternObjectFromVariant(VARIANT *pvar, HUIAPATTERNOBJECT *phobj)
+fn	UiaHTextRangeFromVariant	dll=uiautomationcore x86=8	HRESULT __stdcall UiaHTextRangeFromVariant(VARIANT *pvar, HUIATEXTRANGE *phtextrange)
+fn	UiaNodeRelease	dll=uiautomationcore x86=4	BOOL __stdcall UiaNodeRelease(HUIANODE hnode)
+fn	UiaGetPropertyValue	dll=uiautomationcore x86=12	HRESULT __stdcall UiaGetPropertyValue(HUIANODE hnode, PROPERTYID propertyId, VARIANT *pValue)
+fn	UiaGetPatternProvider	dll=uiautomationcore x86=12	HRESULT __stdcall UiaGetPatternProvider(HUIANODE hnode, PATTERNID patternId, HUIAPATTERNOBJECT *phobj)
+fn	UiaGetRuntimeId	dll=uiautomationcore x86=8	HRESULT __stdcall UiaGetRuntimeId(HUIANODE hnode, SAFEARRAY **pruntimeId)
+fn	UiaSetFocus	dll=uiautomationcore x86=4	HRESULT __stdcall UiaSetFocus(HUIANODE hnode)
+fn	UiaNavigate	dll=uiautomationcore x86=24	HRESULT __stdcall UiaNavigate(HUIANODE hnode, enum NavigateDirection direction, struct UiaCondition *pCondition, struct UiaCacheRequest *pRequest, SAFEARRAY **ppRequestedData, BSTR *ppTreeStructure)
+fn	UiaGetUpdatedCache	dll=uiautomationcore x86=24	HRESULT __stdcall UiaGetUpdatedCache(HUIANODE hnode, struct UiaCacheRequest *pRequest, enum NormalizeState normalizeState, struct UiaCondition *pNormalizeCondition, SAFEARRAY **ppRequestedData, BSTR *ppTreeStructure)
+fn	UiaFind	dll=uiautomationcore x86=24	HRESULT __stdcall UiaFind(HUIANODE hnode, struct UiaFindParams *pParams, struct UiaCacheRequest *pRequest, SAFEARRAY **ppRequestedData, SAFEARRAY **ppOffsets, SAFEARRAY **ppTreeStructures)
+fn	UiaNodeFromPoint	dll=uiautomationcore x86=28	HRESULT __stdcall UiaNodeFromPoint(double x, double y, struct UiaCacheRequest *pRequest, SAFEARRAY **ppRequestedData, BSTR *ppTreeStructure)
+fn	UiaNodeFromFocus	dll=uiautomationcore x86=12	HRESULT __stdcall UiaNodeFromFocus(struct UiaCacheRequest *pRequest, SAFEARRAY **ppRequestedData, BSTR *ppTreeStructure)
+fn	UiaNodeFromHandle	dll=uiautomationcore x86=8	HRESULT __stdcall UiaNodeFromHandle(HWND hwnd, HUIANODE *phnode)
+fn	UiaNodeFromProvider	dll=uiautomationcore x86=8	HRESULT __stdcall UiaNodeFromProvider(IRawElementProviderSimple *pProvider, HUIANODE *phnode)
+fn	UiaGetRootNode	dll=uiautomationcore x86=4	HRESULT __stdcall UiaGetRootNode(HUIANODE *phnode)
+fn	UiaRegisterProviderCallback	dll=uiautomationcore x86=4	void __stdcall UiaRegisterProviderCallback(UiaProviderCallback *pCallback)
+fn	UiaLookupId	dll=uiautomationcore x86=8	int __stdcall UiaLookupId(enum AutomationIdentifierType type, const GUID *pGuid)
+fn	UiaGetReservedNotSupportedValue	dll=uiautomationcore x86=4	HRESULT __stdcall UiaGetReservedNotSupportedValue(IUnknown **punkNotSupportedValue)
+fn	UiaGetReservedMixedAttributeValue	dll=uiautomationcore x86=4	HRESULT __stdcall UiaGetReservedMixedAttributeValue(IUnknown **punkMixedAttributeValue)
+fn	UiaClientsAreListening	dll=uiautomationcore x86=0	BOOL __stdcall UiaClientsAreListening()
+fn	UiaRaiseAutomationPropertyChangedEvent	dll=uiautomationcore x86=40	HRESULT __stdcall UiaRaiseAutomationPropertyChangedEvent(IRawElementProviderSimple *pProvider, PROPERTYID id, VARIANT oldValue, VARIANT newValue)
+fn	UiaRaiseAutomationEvent	dll=uiautomationcore x86=8	HRESULT __stdcall UiaRaiseAutomationEvent(IRawElementProviderSimple *pProvider, EVENTID id)
+fn	UiaRaiseStructureChangedEvent	dll=uiautomationcore x86=16	HRESULT __stdcall UiaRaiseStructureChangedEvent(IRawElementProviderSimple *pProvider, enum StructureChangeType structureChangeType, int *pRuntimeId, int cRuntimeIdLen)
+fn	UiaRaiseAsyncContentLoadedEvent	dll=uiautomationcore x86=16	HRESULT __stdcall UiaRaiseAsyncContentLoadedEvent(IRawElementProviderSimple *pProvider, enum AsyncContentLoadedState asyncContentLoadedState, double percentComplete)
+fn	UiaRaiseTextEditTextChangedEvent	dll=uiautomationcore x86=12	HRESULT __stdcall UiaRaiseTextEditTextChangedEvent(IRawElementProviderSimple *pProvider, enum TextEditChangeType textEditChangeType, SAFEARRAY *pChangedData)
+fn	UiaRaiseChangesEvent	dll=uiautomationcore x86=12	HRESULT __stdcall UiaRaiseChangesEvent(IRawElementProviderSimple *pProvider, int eventIdCount, struct UiaChangeInfo *pUiaChanges)
+fn	UiaRaiseNotificationEvent	dll=uiautomationcore x86=20	HRESULT __stdcall UiaRaiseNotificationEvent(_In_ IRawElementProviderSimple *provider, enum NotificationKind notificationKind, enum NotificationProcessing notificationProcessing, _In_opt_ BSTR displayString, _In_ BSTR activityId)
+fn	UiaRaiseActiveTextPositionChangedEvent	dll=uiautomationcore x86=8	HRESULT __stdcall UiaRaiseActiveTextPositionChangedEvent(_In_ IRawElementProviderSimple *provider, _In_opt_ ITextRangeProvider *textRange)
+fn	UiaAddEvent	dll=uiautomationcore x86=32	HRESULT __stdcall UiaAddEvent(HUIANODE hnode, EVENTID eventId, UiaEventCallback *pCallback, enum TreeScope scope, PROPERTYID *pProperties, int cProperties, struct UiaCacheRequest *pRequest, HUIAEVENT *phEvent)
+fn	UiaRemoveEvent	dll=uiautomationcore x86=4	HRESULT __stdcall UiaRemoveEvent(HUIAEVENT hEvent)
+fn	UiaEventAddWindow	dll=uiautomationcore x86=8	HRESULT __stdcall UiaEventAddWindow(HUIAEVENT hEvent, HWND hwnd)
+fn	UiaEventRemoveWindow	dll=uiautomationcore x86=8	HRESULT __stdcall UiaEventRemoveWindow(HUIAEVENT hEvent, HWND hwnd)
+fn	DockPattern_SetDockPosition	dll=uiautomationcore x86=8	HRESULT __stdcall DockPattern_SetDockPosition(HUIAPATTERNOBJECT hobj, enum DockPosition dockPosition)
+fn	ExpandCollapsePattern_Collapse	dll=uiautomationcore x86=4	HRESULT __stdcall ExpandCollapsePattern_Collapse(HUIAPATTERNOBJECT hobj)
+fn	ExpandCollapsePattern_Expand	dll=uiautomationcore x86=4	HRESULT __stdcall ExpandCollapsePattern_Expand(HUIAPATTERNOBJECT hobj)
+fn	GridPattern_GetItem	dll=uiautomationcore x86=16	HRESULT __stdcall GridPattern_GetItem(HUIAPATTERNOBJECT hobj, int row, int column, HUIANODE *pResult)
+fn	InvokePattern_Invoke	dll=uiautomationcore x86=4	HRESULT __stdcall InvokePattern_Invoke(HUIAPATTERNOBJECT hobj)
+fn	MultipleViewPattern_GetViewName	dll=uiautomationcore x86=12	HRESULT __stdcall MultipleViewPattern_GetViewName(HUIAPATTERNOBJECT hobj, int viewId, BSTR *ppStr)
+fn	MultipleViewPattern_SetCurrentView	dll=uiautomationcore x86=8	HRESULT __stdcall MultipleViewPattern_SetCurrentView(HUIAPATTERNOBJECT hobj, int viewId)
+fn	RangeValuePattern_SetValue	dll=uiautomationcore x86=12	HRESULT __stdcall RangeValuePattern_SetValue(HUIAPATTERNOBJECT hobj, double val)
+fn	ScrollItemPattern_ScrollIntoView	dll=uiautomationcore x86=4	HRESULT __stdcall ScrollItemPattern_ScrollIntoView(HUIAPATTERNOBJECT hobj)
+fn	ScrollPattern_Scroll	dll=uiautomationcore x86=12	HRESULT __stdcall ScrollPattern_Scroll(HUIAPATTERNOBJECT hobj, enum ScrollAmount horizontalAmount, enum ScrollAmount verticalAmount)
+fn	ScrollPattern_SetScrollPercent	dll=uiautomationcore x86=20	HRESULT __stdcall ScrollPattern_SetScrollPercent(HUIAPATTERNOBJECT hobj, double horizontalPercent, double verticalPercent)
+fn	SelectionItemPattern_AddToSelection	dll=uiautomationcore x86=4	HRESULT __stdcall SelectionItemPattern_AddToSelection(HUIAPATTERNOBJECT hobj)
+fn	SelectionItemPattern_RemoveFromSelection	dll=uiautomationcore x86=4	HRESULT __stdcall SelectionItemPattern_RemoveFromSelection(HUIAPATTERNOBJECT hobj)
+fn	SelectionItemPattern_Select	dll=uiautomationcore x86=4	HRESULT __stdcall SelectionItemPattern_Select(HUIAPATTERNOBJECT hobj)
+fn	TogglePattern_Toggle	dll=uiautomationcore x86=4	HRESULT __stdcall TogglePattern_Toggle(HUIAPATTERNOBJECT hobj)
+fn	TransformPattern_Move	dll=uiautomationcore x86=20	HRESULT __stdcall TransformPattern_Move(HUIAPATTERNOBJECT hobj, double x, double y)
+fn	TransformPattern_Resize	dll=uiautomationcore x86=20	HRESULT __stdcall TransformPattern_Resize(HUIAPATTERNOBJECT hobj, double width, double height)
+fn	TransformPattern_Rotate	dll=uiautomationcore x86=12	HRESULT __stdcall TransformPattern_Rotate(HUIAPATTERNOBJECT hobj, double degrees)
+fn	ValuePattern_SetValue	dll=uiautomationcore x86=8	HRESULT __stdcall ValuePattern_SetValue(HUIAPATTERNOBJECT hobj, LPCWSTR pVal)
+fn	WindowPattern_Close	dll=uiautomationcore x86=4	HRESULT __stdcall WindowPattern_Close(HUIAPATTERNOBJECT hobj)
+fn	WindowPattern_SetWindowVisualState	dll=uiautomationcore x86=8	HRESULT __stdcall WindowPattern_SetWindowVisualState(HUIAPATTERNOBJECT hobj, enum WindowVisualState state)
+fn	WindowPattern_WaitForInputIdle	dll=uiautomationcore x86=12	HRESULT __stdcall WindowPattern_WaitForInputIdle(HUIAPATTERNOBJECT hobj, int milliseconds, BOOL *pResult)
+fn	TextPattern_GetSelection	dll=uiautomationcore x86=8	HRESULT __stdcall TextPattern_GetSelection(HUIAPATTERNOBJECT hobj, SAFEARRAY **pRetVal)
+fn	TextPattern_GetVisibleRanges	dll=uiautomationcore x86=8	HRESULT __stdcall TextPattern_GetVisibleRanges(HUIAPATTERNOBJECT hobj, SAFEARRAY **pRetVal)
+fn	TextPattern_RangeFromChild	dll=uiautomationcore x86=12	HRESULT __stdcall TextPattern_RangeFromChild(HUIAPATTERNOBJECT hobj, HUIANODE hnodeChild, HUIATEXTRANGE *pRetVal)
+fn	TextPattern_RangeFromPoint	dll=uiautomationcore x86=24	HRESULT __stdcall TextPattern_RangeFromPoint(HUIAPATTERNOBJECT hobj, struct UiaPoint point, HUIATEXTRANGE *pRetVal)
+fn	TextPattern_get_DocumentRange	dll=uiautomationcore x86=8	HRESULT __stdcall TextPattern_get_DocumentRange(HUIAPATTERNOBJECT hobj, HUIATEXTRANGE *pRetVal)
+fn	TextPattern_get_SupportedTextSelection	dll=uiautomationcore x86=8	HRESULT __stdcall TextPattern_get_SupportedTextSelection(HUIAPATTERNOBJECT hobj, enum SupportedTextSelection *pRetVal)
+fn	TextRange_Clone	dll=uiautomationcore x86=8	HRESULT __stdcall TextRange_Clone(HUIATEXTRANGE hobj, HUIATEXTRANGE *pRetVal)
+fn	TextRange_Compare	dll=uiautomationcore x86=12	HRESULT __stdcall TextRange_Compare(HUIATEXTRANGE hobj, HUIATEXTRANGE range, BOOL *pRetVal)
+fn	TextRange_CompareEndpoints	dll=uiautomationcore x86=20	HRESULT __stdcall TextRange_CompareEndpoints(HUIATEXTRANGE hobj, enum TextPatternRangeEndpoint endpoint, HUIATEXTRANGE targetRange, enum TextPatternRangeEndpoint targetEndpoint, int *pRetVal)
+fn	TextRange_ExpandToEnclosingUnit	dll=uiautomationcore x86=8	HRESULT __stdcall TextRange_ExpandToEnclosingUnit(HUIATEXTRANGE hobj, enum TextUnit unit)
+fn	TextRange_GetAttributeValue	dll=uiautomationcore x86=12	HRESULT __stdcall TextRange_GetAttributeValue(HUIATEXTRANGE hobj, TEXTATTRIBUTEID attributeId, VARIANT *pRetVal)
+fn	TextRange_FindAttribute	dll=uiautomationcore x86=32	HRESULT __stdcall TextRange_FindAttribute(HUIATEXTRANGE hobj, TEXTATTRIBUTEID attributeId, VARIANT val, BOOL backward, HUIATEXTRANGE *pRetVal)
+fn	TextRange_FindText	dll=uiautomationcore x86=20	HRESULT __stdcall TextRange_FindText(HUIATEXTRANGE hobj, BSTR text, BOOL backward, BOOL ignoreCase, HUIATEXTRANGE *pRetVal)
+fn	TextRange_GetBoundingRectangles	dll=uiautomationcore x86=8	HRESULT __stdcall TextRange_GetBoundingRectangles(HUIATEXTRANGE hobj, SAFEARRAY **pRetVal)
+fn	TextRange_GetEnclosingElement	dll=uiautomationcore x86=8	HRESULT __stdcall TextRange_GetEnclosingElement(HUIATEXTRANGE hobj, HUIANODE *pRetVal)
+fn	TextRange_GetText	dll=uiautomationcore x86=12	HRESULT __stdcall TextRange_GetText(HUIATEXTRANGE hobj, int maxLength, BSTR *pRetVal)
+fn	TextRange_Move	dll=uiautomationcore x86=16	HRESULT __stdcall TextRange_Move(HUIATEXTRANGE hobj, enum TextUnit unit, int count, int *pRetVal)
+fn	TextRange_MoveEndpointByUnit	dll=uiautomationcore x86=20	HRESULT __stdcall TextRange_MoveEndpointByUnit(HUIATEXTRANGE hobj, enum TextPatternRangeEndpoint endpoint, enum TextUnit unit, int count, int *pRetVal)
+fn	TextRange_MoveEndpointByRange	dll=uiautomationcore x86=16	HRESULT __stdcall TextRange_MoveEndpointByRange(HUIATEXTRANGE hobj, enum TextPatternRangeEndpoint endpoint, HUIATEXTRANGE targetRange, enum TextPatternRangeEndpoint targetEndpoint)
+fn	TextRange_Select	dll=uiautomationcore x86=4	HRESULT __stdcall TextRange_Select(HUIATEXTRANGE hobj)
+fn	TextRange_AddToSelection	dll=uiautomationcore x86=4	HRESULT __stdcall TextRange_AddToSelection(HUIATEXTRANGE hobj)
+fn	TextRange_RemoveFromSelection	dll=uiautomationcore x86=4	HRESULT __stdcall TextRange_RemoveFromSelection(HUIATEXTRANGE hobj)
+fn	TextRange_ScrollIntoView	dll=uiautomationcore x86=8	HRESULT __stdcall TextRange_ScrollIntoView(HUIATEXTRANGE hobj, BOOL alignToTop)
+fn	TextRange_GetChildren	dll=uiautomationcore x86=8	HRESULT __stdcall TextRange_GetChildren(HUIATEXTRANGE hobj, SAFEARRAY **pRetVal)
+fn	ItemContainerPattern_FindItemByProperty	dll=uiautomationcore x86=32	HRESULT __stdcall ItemContainerPattern_FindItemByProperty(HUIAPATTERNOBJECT hobj, HUIANODE hnodeStartAfter, PROPERTYID propertyId, VARIANT value, HUIANODE *pFound)
+fn	LegacyIAccessiblePattern_Select	dll=uiautomationcore x86=8	HRESULT __stdcall LegacyIAccessiblePattern_Select(HUIAPATTERNOBJECT hobj, long flagsSelect)
+fn	LegacyIAccessiblePattern_DoDefaultAction	dll=uiautomationcore x86=4	HRESULT __stdcall LegacyIAccessiblePattern_DoDefaultAction(HUIAPATTERNOBJECT hobj)
+fn	LegacyIAccessiblePattern_SetValue	dll=uiautomationcore x86=8	HRESULT __stdcall LegacyIAccessiblePattern_SetValue(HUIAPATTERNOBJECT hobj, LPCWSTR szValue)
+fn	LegacyIAccessiblePattern_GetIAccessible	dll=uiautomationcore x86=8	HRESULT __stdcall LegacyIAccessiblePattern_GetIAccessible(HUIAPATTERNOBJECT hobj, IAccessible **pAccessible)
+fn	SynchronizedInputPattern_StartListening	dll=uiautomationcore x86=8	HRESULT __stdcall SynchronizedInputPattern_StartListening(HUIAPATTERNOBJECT hobj, enum SynchronizedInputType inputType)
+fn	SynchronizedInputPattern_Cancel	dll=uiautomationcore x86=4	HRESULT __stdcall SynchronizedInputPattern_Cancel(HUIAPATTERNOBJECT hobj)
+fn	VirtualizedItemPattern_Realize	dll=uiautomationcore x86=4	HRESULT __stdcall VirtualizedItemPattern_Realize(HUIAPATTERNOBJECT hobj)
+fn	UiaPatternRelease	dll=uiautomationcore x86=4	BOOL __stdcall UiaPatternRelease(HUIAPATTERNOBJECT hobj)
+fn	UiaTextRangeRelease	dll=uiautomationcore x86=4	BOOL __stdcall UiaTextRangeRelease(HUIATEXTRANGE hobj)
+fn	UiaReturnRawElementProvider	dll=uiautomationcore x86=16	LRESULT __stdcall UiaReturnRawElementProvider(HWND hwnd, WPARAM wParam, LPARAM lParam, IRawElementProviderSimple *el)
+fn	UiaHostProviderFromHwnd	dll=uiautomationcore x86=8	HRESULT __stdcall UiaHostProviderFromHwnd(HWND hwnd, IRawElementProviderSimple **ppProvider)
+fn	UiaProviderForNonClient	dll=uiautomationcore x86=16	HRESULT __stdcall UiaProviderForNonClient(HWND hwnd, long idObject, long idChild, IRawElementProviderSimple **ppProvider)
+fn	UiaIAccessibleFromProvider	dll=uiautomationcore x86=16	HRESULT __stdcall UiaIAccessibleFromProvider(_In_ IRawElementProviderSimple *pProvider, _In_ DWORD dwFlags, IAccessible **ppAccessible, _Out_ VARIANT *pvarChild)
+fn	UiaProviderFromIAccessible	dll=uiautomationcore x86=16	HRESULT __stdcall UiaProviderFromIAccessible(_In_ IAccessible *pAccessible, long idChild, _In_ DWORD dwFlags, IRawElementProviderSimple **ppProvider)
+fn	UiaDisconnectAllProviders	dll=uiautomationcore x86=0	HRESULT __stdcall UiaDisconnectAllProviders()
+fn	UiaDisconnectProvider	dll=uiautomationcore x86=4	HRESULT __stdcall UiaDisconnectProvider(IRawElementProviderSimple *pProvider)
+fn	UiaHasServerSideProvider	dll=uiautomationcore x86=4	BOOL __stdcall UiaHasServerSideProvider(HWND hwnd)
+type	struct HUIANODE__		struct HUIANODE__ { int unused; }
+type	HUIANODE		typedef struct HUIANODE__ *HUIANODE
+type	struct HUIAPATTERNOBJECT__		struct HUIAPATTERNOBJECT__ { int unused; }
+type	HUIAPATTERNOBJECT		typedef struct HUIAPATTERNOBJECT__ *HUIAPATTERNOBJECT
+type	struct HUIATEXTRANGE__		struct HUIATEXTRANGE__ { int unused; }
+type	HUIATEXTRANGE		typedef struct HUIATEXTRANGE__ *HUIATEXTRANGE
+type	struct HUIAEVENT__		struct HUIAEVENT__ { int unused; }
+type	HUIAEVENT		typedef struct HUIAEVENT__ *HUIAEVENT
+type	enum TreeScope		enum TreeScope { TreeScope_None = 0x0, TreeScope_Element = 0x1, TreeScope_Children = 0x2, TreeScope_Descendants = 0x4, TreeScope_Parent = 0x8, TreeScope_Ancestors = 0x10, TreeScope_Subtree = TreeScope_Element | TreeScope_Children | TreeScope_Descendants }
+type	enum ConditionType		enum ConditionType { ConditionType_True = 0, ConditionType_False = 1, ConditionType_Property = 2, ConditionType_And = 3, ConditionType_Or = 4, ConditionType_Not = 5, }
+type	struct UiaCondition		struct UiaCondition { enum ConditionType ConditionType; }
+type	enum AutomationElementMode		enum AutomationElementMode { AutomationElementMode_None, AutomationElementMode_Full }
+type	struct UiaCacheRequest		struct UiaCacheRequest { struct UiaCondition *pViewCondition; enum TreeScope Scope; PROPERTYID *pProperties; int cProperties; PATTERNID *pPatterns; int cPatterns; enum AutomationElementMode automationElementMode; }
+type	enum NormalizeState		enum NormalizeState { NormalizeState_None, NormalizeState_View, NormalizeState_Custom }
+type	struct UiaFindParams		struct UiaFindParams { int MaxDepth; BOOL FindFirst; BOOL ExcludeRoot; struct UiaCondition *pFindCondition; }
+type	enum ProviderType		enum ProviderType { ProviderType_BaseHwnd, ProviderType_Proxy, ProviderType_NonClientArea, }
+type	UiaProviderCallback		typedef SAFEARRAY *__stdcall UiaProviderCallback(HWND hwnd, enum ProviderType providerType)
+type	enum AutomationIdentifierType		enum AutomationIdentifierType { AutomationIdentifierType_Property, AutomationIdentifierType_Pattern, AutomationIdentifierType_Event, AutomationIdentifierType_ControlType, AutomationIdentifierType_TextAttribute, AutomationIdentifierType_LandmarkType, AutomationIdentifierType_Annotation, AutomationIdentifierType_Changes, AutomationIdentifierType_Style, }
+type	enum EventArgsType		enum EventArgsType { EventArgsType_Simple, EventArgsType_PropertyChanged, EventArgsType_StructureChanged, EventArgsType_AsyncContentLoaded, EventArgsType_WindowClosed, EventArgsType_TextEditTextChanged, EventArgsType_Changes, EventArgsType_Notification, EventArgsType_ActiveTextPositionChanged, EventArgsType_StructuredMarkup, }
+type	enum AsyncContentLoadedState		enum AsyncContentLoadedState { AsyncContentLoadedState_Beginning, AsyncContentLoadedState_Progress, AsyncContentLoadedState_Completed }
+type	struct UiaEventArgs		struct UiaEventArgs { enum EventArgsType Type; int EventId; }
+type	UiaEventCallback		typedef void __stdcall UiaEventCallback(struct UiaEventArgs *pArgs, SAFEARRAY *pRequestedData, BSTR pTreeStructure)
+const	UIA_E_ELEMENTNOTENABLED	2147746304
+const	UIA_E_ELEMENTNOTAVAILABLE	2147746305
+const	UIA_E_NOCLICKABLEPOINT	2147746306
+const	UIA_E_PROXYASSEMBLYNOTLOADED	2147746307
+const	UIA_E_NOTSUPPORTED	2147746308
+const	UIA_E_INVALIDOPERATION	2148734217
+const	UIA_E_TIMEOUT	2148734213
+const	UiaAppendRuntimeId	3
+const	UiaRootObjectId	-25
+const	UIA_IAFP_DEFAULT	0
+const	UIA_IAFP_UNWRAP_BRIDGE	1
+const	UIA_PFIA_DEFAULT	0
+const	UIA_PFIA_UNWRAP_BRIDGE	1
+const	TreeScope_None	0
+const	TreeScope_Element	1
+const	TreeScope_Children	2
+const	TreeScope_Descendants	4
+const	TreeScope_Parent	8
+const	TreeScope_Ancestors	16
+const	TreeScope_Subtree	7
+const	ConditionType_True	0
+const	ConditionType_False	1
+const	ConditionType_Property	2
+const	ConditionType_And	3
+const	ConditionType_Or	4
+const	ConditionType_Not	5
+const	PropertyConditionFlags_None	0
+const	PropertyConditionFlags_IgnoreCase	1
+const	PropertyConditionFlags_MatchSubstring	2
+const	AutomationElementMode_None	0
+const	AutomationElementMode_Full	1
+const	NormalizeState_None	0
+const	NormalizeState_View	1
+const	NormalizeState_Custom	2
+const	TreeTraversalOptions_Default	0
+const	TreeTraversalOptions_PostOrder	1
+const	TreeTraversalOptions_LastToFirstOrder	2
+const	ProviderType_BaseHwnd	0
+const	ProviderType_Proxy	1
+const	ProviderType_NonClientArea	2
+const	AutomationIdentifierType_Property	0
+const	AutomationIdentifierType_Pattern	1
+const	AutomationIdentifierType_Event	2
+const	AutomationIdentifierType_ControlType	3
+const	AutomationIdentifierType_TextAttribute	4
+const	AutomationIdentifierType_LandmarkType	5
+const	AutomationIdentifierType_Annotation	6
+const	AutomationIdentifierType_Changes	7
+const	AutomationIdentifierType_Style	8
+const	EventArgsType_Simple	0
+const	EventArgsType_PropertyChanged	1
+const	EventArgsType_StructureChanged	2
+const	EventArgsType_AsyncContentLoaded	3
+const	EventArgsType_WindowClosed	4
+const	EventArgsType_TextEditTextChanged	5
+const	EventArgsType_Changes	6
+const	EventArgsType_Notification	7
+const	EventArgsType_ActiveTextPositionChanged	8
+const	EventArgsType_StructuredMarkup	9
+const	AsyncContentLoadedState_Beginning	0
+const	AsyncContentLoadedState_Progress	1
+const	AsyncContentLoadedState_Completed	2

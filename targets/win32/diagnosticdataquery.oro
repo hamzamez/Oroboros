@@ -1,0 +1,41 @@
+// diagnosticdataquery.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/diagnosticdataquery.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/diagnosticdataquery {
+    use windows/basetsd
+    use windows/diagnosticdataquerytypes
+    use windows/guiddef
+    use windows/winnt
+    pub set HDIAGNOSTIC_DATA_QUERY_SESSION = host "HDIAGNOSTIC_DATA_QUERY_SESSION__*"
+    pub set HDIAGNOSTIC_EVENT_CATEGORY_DESCRIPTION = host "HDIAGNOSTIC_EVENT_CATEGORY_DESCRIPTION__*"
+    pub set HDIAGNOSTIC_EVENT_PRODUCER_DESCRIPTION = host "HDIAGNOSTIC_EVENT_PRODUCER_DESCRIPTION__*"
+    pub set HDIAGNOSTIC_EVENT_TAG_DESCRIPTION = host "HDIAGNOSTIC_EVENT_TAG_DESCRIPTION__*"
+    pub set HDIAGNOSTIC_RECORD = host "HDIAGNOSTIC_RECORD__*"
+    pub set HDIAGNOSTIC_REPORT = host "HDIAGNOSTIC_REPORT__*"
+    pub fn DdqCloseSession(hSession ∈ HDIAGNOSTIC_DATA_QUERY_SESSION) (r ∈ winnt.HRESULT) { host expr call DdqCloseSession stdcall lib "diagnosticdataquery" }
+    pub fn DdqGetSessionAccessLevel(hSession ∈ HDIAGNOSTIC_DATA_QUERY_SESSION) (accessLevel ∈ diagnosticdataquerytypes.DdqAccessLevel, r ∈ winnt.HRESULT) { host expr call DdqGetSessionAccessLevel(hSession, &accessLevel) stdcall lib "diagnosticdataquery" }
+    pub fn DdqGetDiagnosticDataAccessLevelAllowed() (accessLevel ∈ diagnosticdataquerytypes.DdqAccessLevel, r ∈ winnt.HRESULT) { host expr call DdqGetDiagnosticDataAccessLevelAllowed(&accessLevel) stdcall lib "diagnosticdataquery" }
+    pub fn DdqFreeDiagnosticRecordLocaleTags(hTagDescription ∈ HDIAGNOSTIC_EVENT_TAG_DESCRIPTION) (r ∈ winnt.HRESULT) { host expr call DdqFreeDiagnosticRecordLocaleTags stdcall lib "diagnosticdataquery" }
+    pub fn DdqGetDiagnosticRecordLocaleTagAtIndex(hTagDescription ∈ HDIAGNOSTIC_EVENT_TAG_DESCRIPTION, index ∈ basetsd.UINT32) (tagDescription ∈ diagnosticdataquerytypes.DIAGNOSTIC_DATA_EVENT_TAG_DESCRIPTION, r ∈ winnt.HRESULT) { host expr call DdqGetDiagnosticRecordLocaleTagAtIndex(hTagDescription, index, &tagDescription) stdcall lib "diagnosticdataquery" }
+    pub fn DdqGetDiagnosticRecordLocaleTagCount(hTagDescription ∈ HDIAGNOSTIC_EVENT_TAG_DESCRIPTION) (tagDescriptionCount ∈ basetsd.UINT32, r ∈ winnt.HRESULT) { host expr call DdqGetDiagnosticRecordLocaleTagCount(hTagDescription, &tagDescriptionCount) stdcall lib "diagnosticdataquery" }
+    pub fn DdqFreeDiagnosticRecordProducers(hProducerDescription ∈ HDIAGNOSTIC_EVENT_PRODUCER_DESCRIPTION) (r ∈ winnt.HRESULT) { host expr call DdqFreeDiagnosticRecordProducers stdcall lib "diagnosticdataquery" }
+    pub fn DdqGetDiagnosticRecordProducerAtIndex(hProducerDescription ∈ HDIAGNOSTIC_EVENT_PRODUCER_DESCRIPTION, index ∈ basetsd.UINT32) (producerDescription ∈ diagnosticdataquerytypes.DIAGNOSTIC_DATA_EVENT_PRODUCER_DESCRIPTION, r ∈ winnt.HRESULT) { host expr call DdqGetDiagnosticRecordProducerAtIndex(hProducerDescription, index, &producerDescription) stdcall lib "diagnosticdataquery" }
+    pub fn DdqGetDiagnosticRecordProducerCount(hProducerDescription ∈ HDIAGNOSTIC_EVENT_PRODUCER_DESCRIPTION) (producerDescriptionCount ∈ basetsd.UINT32, r ∈ winnt.HRESULT) { host expr call DdqGetDiagnosticRecordProducerCount(hProducerDescription, &producerDescriptionCount) stdcall lib "diagnosticdataquery" }
+    pub fn DdqFreeDiagnosticRecordProducerCategories(hCategoryDescription ∈ HDIAGNOSTIC_EVENT_CATEGORY_DESCRIPTION) (r ∈ winnt.HRESULT) { host expr call DdqFreeDiagnosticRecordProducerCategories stdcall lib "diagnosticdataquery" }
+    pub fn DdqGetDiagnosticRecordCategoryAtIndex(hCategoryDescription ∈ HDIAGNOSTIC_EVENT_CATEGORY_DESCRIPTION, index ∈ basetsd.UINT32) (categoryDescription ∈ diagnosticdataquerytypes.DIAGNOSTIC_DATA_EVENT_CATEGORY_DESCRIPTION, r ∈ winnt.HRESULT) { host expr call DdqGetDiagnosticRecordCategoryAtIndex(hCategoryDescription, index, &categoryDescription) stdcall lib "diagnosticdataquery" }
+    pub fn DdqGetDiagnosticRecordCategoryCount(hCategoryDescription ∈ HDIAGNOSTIC_EVENT_CATEGORY_DESCRIPTION) (categoryDescriptionCount ∈ basetsd.UINT32, r ∈ winnt.HRESULT) { host expr call DdqGetDiagnosticRecordCategoryCount(hCategoryDescription, &categoryDescriptionCount) stdcall lib "diagnosticdataquery" }
+    pub fn DdqFreeDiagnosticRecordPage(hRecord ∈ HDIAGNOSTIC_RECORD) (r ∈ winnt.HRESULT) { host expr call DdqFreeDiagnosticRecordPage stdcall lib "diagnosticdataquery" }
+    pub fn DdqGetDiagnosticRecordAtIndex(hRecord ∈ HDIAGNOSTIC_RECORD, index ∈ basetsd.UINT32) (record1 ∈ diagnosticdataquerytypes.DIAGNOSTIC_DATA_RECORD, r ∈ winnt.HRESULT) { host expr call DdqGetDiagnosticRecordAtIndex(hRecord, index, &record1) stdcall lib "diagnosticdataquery" }
+    pub fn DdqGetDiagnosticRecordCount(hRecord ∈ HDIAGNOSTIC_RECORD) (recordCount ∈ basetsd.UINT32, r ∈ winnt.HRESULT) { host expr call DdqGetDiagnosticRecordCount(hRecord, &recordCount) stdcall lib "diagnosticdataquery" }
+    pub fn DdqGetDiagnosticReportStoreReportCount(hSession ∈ HDIAGNOSTIC_DATA_QUERY_SESSION, reportStoreType ∈ basetsd.UINT32) (reportCount ∈ basetsd.UINT32, r ∈ winnt.HRESULT) { host expr call DdqGetDiagnosticReportStoreReportCount(hSession, reportStoreType, &reportCount) stdcall lib "diagnosticdataquery" }
+    pub fn DdqCancelDiagnosticRecordOperation(hSession ∈ HDIAGNOSTIC_DATA_QUERY_SESSION) (r ∈ winnt.HRESULT) { host expr call DdqCancelDiagnosticRecordOperation stdcall lib "diagnosticdataquery" }
+    pub fn DdqFreeDiagnosticReport(hReport ∈ HDIAGNOSTIC_REPORT) (r ∈ winnt.HRESULT) { host expr call DdqFreeDiagnosticReport stdcall lib "diagnosticdataquery" }
+    pub fn DdqGetDiagnosticReportCount(hReport ∈ HDIAGNOSTIC_REPORT) (reportCount ∈ basetsd.UINT32, r ∈ winnt.HRESULT) { host expr call DdqGetDiagnosticReportCount(hReport, &reportCount) stdcall lib "diagnosticdataquery" }
+    pub fn DdqSetTranscriptConfiguration(hSession ∈ HDIAGNOSTIC_DATA_QUERY_SESSION, desiredConfig ∈ diagnosticdataquerytypes.DIAGNOSTIC_DATA_EVENT_TRANSCRIPT_CONFIGURATION) (r ∈ winnt.HRESULT) { host expr call DdqSetTranscriptConfiguration(hSession, &desiredConfig) stdcall lib "diagnosticdataquery" }
+    pub fn DdqGetTranscriptConfiguration(hSession ∈ HDIAGNOSTIC_DATA_QUERY_SESSION) (currentConfig ∈ diagnosticdataquerytypes.DIAGNOSTIC_DATA_EVENT_TRANSCRIPT_CONFIGURATION, r ∈ winnt.HRESULT) { host expr call DdqGetTranscriptConfiguration(hSession, &currentConfig) stdcall lib "diagnosticdataquery" }
+}
+// left out, DIAGNOSTIC_DATA_SEARCH_CRITERIA: it holds an address, and a program has none to give: DdqGetDiagnosticRecordPage, DdqGetDiagnosticRecordStats
+// left out, DIAGNOSTIC_REPORT_DATA: its field signature is a DIAGNOSTIC_REPORT_SIGNATURE: its field eventName is an array of UTF-16, and only bytes are held inside a record: DdqGetDiagnosticReportAtIndex
+// left out, UTF-16 text: DdqExtractDiagnosticReport, DdqGetDiagnosticRecordLocaleTags, DdqGetDiagnosticRecordProducerCategories, DdqIsDiagnosticRecordSampledIn
+// left out, a handle answered through a pointer: DdqCreateSession, DdqGetDiagnosticRecordProducers, DdqGetDiagnosticReport
+// left out, a table of addresses: DdqGetDiagnosticRecordBinaryDistribution, DdqGetDiagnosticRecordSummary, DdqGetDiagnosticRecordTagDistribution
+// left out, an address answered through a pointer: DdqGetDiagnosticRecordPayload

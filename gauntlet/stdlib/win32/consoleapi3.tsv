@@ -1,0 +1,45 @@
+fn	GetNumberOfConsoleMouseButtons	dll=kernel32 x86=4	__declspec(dllimport) BOOL __stdcall GetNumberOfConsoleMouseButtons(_Out_ LPDWORD lpNumberOfMouseButtons)
+fn	GetConsoleFontSize	dll=kernel32 x86=8	__declspec(dllimport) COORD __stdcall GetConsoleFontSize(_In_ HANDLE hConsoleOutput, _In_ DWORD nFont)
+fn	GetCurrentConsoleFont	dll=kernel32 x86=12	__declspec(dllimport) BOOL __stdcall GetCurrentConsoleFont(_In_ HANDLE hConsoleOutput, _In_ BOOL bMaximumWindow, _Out_ PCONSOLE_FONT_INFO lpConsoleCurrentFont)
+fn	GetCurrentConsoleFontEx	dll=kernel32 x86=12	__declspec(dllimport) BOOL __stdcall GetCurrentConsoleFontEx(_In_ HANDLE hConsoleOutput, _In_ BOOL bMaximumWindow, _Out_ PCONSOLE_FONT_INFOEX lpConsoleCurrentFontEx)
+fn	SetCurrentConsoleFontEx	dll=kernel32 x86=12	__declspec(dllimport) BOOL __stdcall SetCurrentConsoleFontEx(_In_ HANDLE hConsoleOutput, _In_ BOOL bMaximumWindow, _In_ PCONSOLE_FONT_INFOEX lpConsoleCurrentFontEx)
+fn	GetConsoleSelectionInfo	dll=kernel32 x86=4	__declspec(dllimport) BOOL __stdcall GetConsoleSelectionInfo(_Out_ PCONSOLE_SELECTION_INFO lpConsoleSelectionInfo)
+fn	GetConsoleHistoryInfo	dll=kernel32 x86=4	__declspec(dllimport) BOOL __stdcall GetConsoleHistoryInfo(_Out_ PCONSOLE_HISTORY_INFO lpConsoleHistoryInfo)
+fn	SetConsoleHistoryInfo	dll=kernel32 x86=4	__declspec(dllimport) BOOL __stdcall SetConsoleHistoryInfo(_In_ PCONSOLE_HISTORY_INFO lpConsoleHistoryInfo)
+fn	GetConsoleDisplayMode	dll=kernel32 x86=4	__declspec(dllimport) BOOL __stdcall GetConsoleDisplayMode(_Out_ LPDWORD lpModeFlags)
+fn	SetConsoleDisplayMode	dll=kernel32 x86=12	__declspec(dllimport) BOOL __stdcall SetConsoleDisplayMode(_In_ HANDLE hConsoleOutput, _In_ DWORD dwFlags, _Out_opt_ PCOORD lpNewScreenBufferDimensions)
+fn	GetConsoleWindow	dll=kernel32 x86=0	__declspec(dllimport) HWND __stdcall GetConsoleWindow(void)
+fn	AddConsoleAliasA	dll=kernel32 x86=12	__declspec(dllimport) BOOL __stdcall AddConsoleAliasA(_In_ LPSTR Source, _In_ LPSTR Target, _In_ LPSTR ExeName)
+fn	AddConsoleAliasW	dll=kernel32 x86=12	__declspec(dllimport) BOOL __stdcall AddConsoleAliasW(_In_ LPWSTR Source, _In_ LPWSTR Target, _In_ LPWSTR ExeName)
+fn	GetConsoleAliasA	dll=kernel32 x86=16	__declspec(dllimport) DWORD __stdcall GetConsoleAliasA(_In_ LPSTR Source, _Out_writes_(TargetBufferLength) LPSTR TargetBuffer, _In_ DWORD TargetBufferLength, _In_ LPSTR ExeName)
+fn	GetConsoleAliasW	dll=kernel32 x86=16	__declspec(dllimport) DWORD __stdcall GetConsoleAliasW(_In_ LPWSTR Source, _Out_writes_(TargetBufferLength) LPWSTR TargetBuffer, _In_ DWORD TargetBufferLength, _In_ LPWSTR ExeName)
+fn	GetConsoleAliasesLengthA	dll=kernel32 x86=4	__declspec(dllimport) DWORD __stdcall GetConsoleAliasesLengthA(_In_ LPSTR ExeName)
+fn	GetConsoleAliasesLengthW	dll=kernel32 x86=4	__declspec(dllimport) DWORD __stdcall GetConsoleAliasesLengthW(_In_ LPWSTR ExeName)
+fn	GetConsoleAliasExesLengthA	dll=kernel32 x86=0	__declspec(dllimport) DWORD __stdcall GetConsoleAliasExesLengthA(void)
+fn	GetConsoleAliasExesLengthW	dll=kernel32 x86=0	__declspec(dllimport) DWORD __stdcall GetConsoleAliasExesLengthW(void)
+fn	GetConsoleAliasesA	dll=kernel32 x86=12	__declspec(dllimport) DWORD __stdcall GetConsoleAliasesA(_Out_writes_(AliasBufferLength) LPSTR AliasBuffer, _In_ DWORD AliasBufferLength, _In_ LPSTR ExeName)
+fn	GetConsoleAliasesW	dll=kernel32 x86=12	__declspec(dllimport) DWORD __stdcall GetConsoleAliasesW(_Out_writes_(AliasBufferLength) LPWSTR AliasBuffer, _In_ DWORD AliasBufferLength, _In_ LPWSTR ExeName)
+fn	GetConsoleAliasExesA	dll=kernel32 x86=8	__declspec(dllimport) DWORD __stdcall GetConsoleAliasExesA(_Out_writes_(ExeNameBufferLength) LPSTR ExeNameBuffer, _In_ DWORD ExeNameBufferLength)
+fn	GetConsoleAliasExesW	dll=kernel32 x86=8	__declspec(dllimport) DWORD __stdcall GetConsoleAliasExesW(_Out_writes_(ExeNameBufferLength) LPWSTR ExeNameBuffer, _In_ DWORD ExeNameBufferLength)
+fn	ExpungeConsoleCommandHistoryA	dll=kernel32 x86=4	__declspec(dllimport) void __stdcall ExpungeConsoleCommandHistoryA(_In_ LPSTR ExeName)
+fn	ExpungeConsoleCommandHistoryW	dll=kernel32 x86=4	__declspec(dllimport) void __stdcall ExpungeConsoleCommandHistoryW(_In_ LPWSTR ExeName)
+fn	SetConsoleNumberOfCommandsA	dll=kernel32 x86=8	__declspec(dllimport) BOOL __stdcall SetConsoleNumberOfCommandsA(_In_ DWORD Number, _In_ LPSTR ExeName)
+fn	SetConsoleNumberOfCommandsW	dll=kernel32 x86=8	__declspec(dllimport) BOOL __stdcall SetConsoleNumberOfCommandsW(_In_ DWORD Number, _In_ LPWSTR ExeName)
+fn	GetConsoleCommandHistoryLengthA	dll=kernel32 x86=4	__declspec(dllimport) DWORD __stdcall GetConsoleCommandHistoryLengthA(_In_ LPSTR ExeName)
+fn	GetConsoleCommandHistoryLengthW	dll=kernel32 x86=4	__declspec(dllimport) DWORD __stdcall GetConsoleCommandHistoryLengthW(_In_ LPWSTR ExeName)
+fn	GetConsoleCommandHistoryA	dll=kernel32 x86=12	__declspec(dllimport) DWORD __stdcall GetConsoleCommandHistoryA(_Out_writes_bytes_(CommandBufferLength) LPSTR Commands, _In_ DWORD CommandBufferLength, _In_ LPSTR ExeName)
+fn	GetConsoleCommandHistoryW	dll=kernel32 x86=12	__declspec(dllimport) DWORD __stdcall GetConsoleCommandHistoryW(_Out_writes_bytes_(CommandBufferLength) LPWSTR Commands, _In_ DWORD CommandBufferLength, _In_ LPWSTR ExeName)
+fn	GetConsoleProcessList	dll=kernel32 x86=8	__declspec(dllimport) DWORD __stdcall GetConsoleProcessList(_Out_writes_(dwProcessCount) LPDWORD lpdwProcessList, _In_ DWORD dwProcessCount)
+type	CONSOLE_FONT_INFOEX,PCONSOLE_FONT_INFOEX		typedef struct _CONSOLE_FONT_INFOEX { ULONG cbSize; DWORD nFont; COORD dwFontSize; UINT FontFamily; UINT FontWeight; WCHAR FaceName[32]; } CONSOLE_FONT_INFOEX, *PCONSOLE_FONT_INFOEX
+type	CONSOLE_SELECTION_INFO,PCONSOLE_SELECTION_INFO		typedef struct _CONSOLE_SELECTION_INFO { DWORD dwFlags; COORD dwSelectionAnchor; SMALL_RECT srSelection; } CONSOLE_SELECTION_INFO, *PCONSOLE_SELECTION_INFO
+type	CONSOLE_HISTORY_INFO,PCONSOLE_HISTORY_INFO		typedef struct _CONSOLE_HISTORY_INFO { UINT cbSize; UINT HistoryBufferSize; UINT NumberOfHistoryBuffers; DWORD dwFlags; } CONSOLE_HISTORY_INFO, *PCONSOLE_HISTORY_INFO
+const	CONSOLE_NO_SELECTION	0
+const	CONSOLE_SELECTION_IN_PROGRESS	1
+const	CONSOLE_SELECTION_NOT_EMPTY	2
+const	CONSOLE_MOUSE_SELECTION	4
+const	CONSOLE_MOUSE_DOWN	8
+const	HISTORY_NO_DUP_FLAG	1
+const	CONSOLE_FULLSCREEN	1
+const	CONSOLE_FULLSCREEN_HARDWARE	2
+const	CONSOLE_FULLSCREEN_MODE	1
+const	CONSOLE_WINDOWED_MODE	2

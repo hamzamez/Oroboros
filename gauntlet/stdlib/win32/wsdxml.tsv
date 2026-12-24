@@ -1,0 +1,4 @@
+fn	WSDXMLGetNameFromBuiltinNamespace	dll=wsdapi x86=12	HRESULT __stdcall WSDXMLGetNameFromBuiltinNamespace(_In_ LPCWSTR pszNamespace, _In_ LPCWSTR pszName, WSDXML_NAME **ppName)
+fn	WSDXMLCreateContext	dll=wsdapi x86=4	HRESULT __stdcall WSDXMLCreateContext(IWSDXMLContext **ppContext)
+type	IWSDXMLContext		typedef struct IWSDXMLContext IWSDXMLContext
+type	WSDXML_NAME		typedef struct _WSDXML_NAME WSDXML_NAME

@@ -1,0 +1,21 @@
+fn	MFCreateASFContentInfo	dll=mf x86=4	extern HRESULT __stdcall MFCreateASFContentInfo(IMFASFContentInfo **ppIContentInfo)
+fn	MFCreateASFIndexer	dll=mf x86=4	extern HRESULT __stdcall MFCreateASFIndexer(IMFASFIndexer **ppIIndexer)
+fn	MFCreateASFIndexerByteStream	dll=mf x86=16	extern HRESULT __stdcall MFCreateASFIndexerByteStream(IMFByteStream *pIContentByteStream, QWORD cbIndexStartOffset, IMFByteStream **pIIndexByteStream)
+fn	MFCreateASFSplitter	dll=mf x86=4	extern HRESULT __stdcall MFCreateASFSplitter(IMFASFSplitter **ppISplitter)
+fn	MFCreateASFProfile	dll=mf x86=4	extern HRESULT __stdcall MFCreateASFProfile(IMFASFProfile **ppIProfile)
+fn	MFCreateASFProfileFromPresentationDescriptor	dll=mf x86=8	extern HRESULT __stdcall MFCreateASFProfileFromPresentationDescriptor(IMFPresentationDescriptor *pIPD, IMFASFProfile **ppIProfile)
+fn	MFCreatePresentationDescriptorFromASFProfile	dll=mf x86=8	extern HRESULT __stdcall MFCreatePresentationDescriptorFromASFProfile(IMFASFProfile *pIProfile, IMFPresentationDescriptor **ppIPD)
+fn	MFCreateASFMultiplexer	dll=mf x86=4	extern HRESULT __stdcall MFCreateASFMultiplexer(IMFASFMultiplexer **ppIMultiplexer)
+fn	MFCreateASFStreamSelector	dll=mf x86=8	extern HRESULT __stdcall MFCreateASFStreamSelector(IMFASFProfile *pIASFProfile, IMFASFStreamSelector **ppSelector)
+fn	MFCreateASFMediaSink	dll=mf x86=8	extern HRESULT __stdcall MFCreateASFMediaSink(IMFByteStream *pIByteStream, IMFMediaSink **ppIMediaSink)
+fn	MFCreateASFMediaSinkActivate	dll=mf x86=12	extern HRESULT __stdcall MFCreateASFMediaSinkActivate(LPCWSTR pwszFileName, IMFASFContentInfo *pContentInfo, IMFActivate **ppIActivate)
+fn	MFCreateWMVEncoderActivate	dll=mf x86=12	HRESULT __stdcall MFCreateWMVEncoderActivate(IMFMediaType *pMediaType, IPropertyStore *pEncodingConfigurationProperties, IMFActivate **ppActivate)
+fn	MFCreateWMAEncoderActivate	dll=mf x86=12	HRESULT __stdcall MFCreateWMAEncoderActivate(IMFMediaType *pMediaType, IPropertyStore *pEncodingConfigurationProperties, IMFActivate **ppActivate)
+fn	MFCreateASFStreamingMediaSink	dll=mf x86=8	extern HRESULT __stdcall MFCreateASFStreamingMediaSink(IMFByteStream *pIByteStream, IMFMediaSink **ppIMediaSink)
+fn	MFCreateASFStreamingMediaSinkActivate	dll=mf x86=12	extern HRESULT __stdcall MFCreateASFStreamingMediaSinkActivate(IMFActivate *pByteStreamActivate, IMFASFContentInfo *pContentInfo, IMFActivate **ppIActivate)
+type	IMFASFContentInfo		typedef struct IMFASFContentInfo IMFASFContentInfo
+type	IMFASFProfile		typedef struct IMFASFProfile IMFASFProfile
+type	IMFASFIndexer		typedef struct IMFASFIndexer IMFASFIndexer
+type	IMFASFSplitter		typedef struct IMFASFSplitter IMFASFSplitter
+type	IMFASFMultiplexer		typedef struct IMFASFMultiplexer IMFASFMultiplexer
+type	IMFASFStreamSelector		typedef struct IMFASFStreamSelector IMFASFStreamSelector

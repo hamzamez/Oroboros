@@ -1,0 +1,229 @@
+fn	EvtOpenSession	dll=wevtapi x86=16	EVT_HANDLE __stdcall EvtOpenSession(EVT_LOGIN_CLASS LoginClass, PVOID Login, _Reserved_ DWORD Timeout, _Reserved_ DWORD Flags)
+fn	EvtClose	dll=wevtapi x86=4	_Success_(return != 0) BOOL __stdcall EvtClose(_In_ _Post_invalid_ EVT_HANDLE Object)
+fn	EvtCancel	dll=wevtapi x86=4	BOOL __stdcall EvtCancel(_In_opt_ EVT_HANDLE Object)
+fn	EvtGetExtendedStatus	dll=wevtapi x86=12	_Success_(return == 0L) DWORD __stdcall EvtGetExtendedStatus(DWORD BufferSize, _Out_writes_to_opt_(BufferSize, *BufferUsed) LPWSTR Buffer, _Out_ PDWORD BufferUsed)
+fn	EvtQuery	dll=wevtapi x86=16	EVT_HANDLE __stdcall EvtQuery(_In_opt_ EVT_HANDLE Session, _In_opt_z_ LPCWSTR Path, _In_opt_z_ LPCWSTR Query, DWORD Flags)
+fn	EvtNext	dll=wevtapi x86=24	_Success_(return != 0) BOOL __stdcall EvtNext(_In_ EVT_HANDLE ResultSet, DWORD EventsSize, _Out_writes_to_(EventsSize, *Returned) PEVT_HANDLE Events, DWORD Timeout, DWORD Flags, _Out_range_(0, EventsSize) PDWORD Returned)
+fn	EvtSeek	dll=wevtapi x86=24	BOOL __stdcall EvtSeek(_In_ EVT_HANDLE ResultSet, LONGLONG Position, _In_opt_ EVT_HANDLE Bookmark, _Reserved_ DWORD Timeout, DWORD Flags)
+fn	EvtSubscribe	dll=wevtapi x86=32	EVT_HANDLE __stdcall EvtSubscribe(_In_opt_ EVT_HANDLE Session, _In_opt_ HANDLE SignalEvent, _In_opt_z_ LPCWSTR ChannelPath, _In_opt_z_ LPCWSTR Query, _In_opt_ EVT_HANDLE Bookmark, _Maybenull_ PVOID Context, _Maybenull_ EVT_SUBSCRIBE_CALLBACK Callback, DWORD Flags)
+fn	EvtCreateRenderContext	dll=wevtapi x86=12	EVT_HANDLE __stdcall EvtCreateRenderContext(DWORD ValuePathsCount, _In_reads_opt_(ValuePathsCount) LPCWSTR *ValuePaths, DWORD Flags)
+fn	EvtRender	dll=wevtapi x86=28	_Success_(return != 0) BOOL __stdcall EvtRender(_In_opt_ EVT_HANDLE Context, _In_ EVT_HANDLE Fragment, DWORD Flags, DWORD BufferSize, _Out_writes_bytes_to_opt_(BufferSize, *BufferUsed) PVOID Buffer, _Out_ PDWORD BufferUsed, _Out_ PDWORD PropertyCount)
+fn	EvtFormatMessage	dll=wevtapi x86=36	_Success_(return != 0) BOOL __stdcall EvtFormatMessage(_In_opt_ EVT_HANDLE PublisherMetadata, _In_opt_ EVT_HANDLE Event, DWORD MessageId, DWORD ValueCount, _In_reads_opt_(ValueCount) PEVT_VARIANT Values, DWORD Flags, DWORD BufferSize, _Out_writes_to_opt_(BufferSize, *BufferUsed) LPWSTR Buffer, _Out_ PDWORD BufferUsed)
+fn	EvtOpenLog	dll=wevtapi x86=12	EVT_HANDLE __stdcall EvtOpenLog(_In_opt_ EVT_HANDLE Session, _In_z_ LPCWSTR Path, DWORD Flags)
+fn	EvtGetLogInfo	dll=wevtapi x86=20	_Success_(return != 0) BOOL __stdcall EvtGetLogInfo(_In_ EVT_HANDLE Log, EVT_LOG_PROPERTY_ID PropertyId, DWORD PropertyValueBufferSize, _Out_writes_bytes_to_opt_(PropertyValueBufferSize, *PropertyValueBufferUsed) PEVT_VARIANT PropertyValueBuffer, _Out_ PDWORD PropertyValueBufferUsed)
+fn	EvtClearLog	dll=wevtapi x86=16	BOOL __stdcall EvtClearLog(_In_opt_ EVT_HANDLE Session, _In_z_ LPCWSTR ChannelPath, _In_opt_z_ LPCWSTR TargetFilePath, DWORD Flags)
+fn	EvtExportLog	dll=wevtapi x86=20	BOOL __stdcall EvtExportLog(_In_opt_ EVT_HANDLE Session, _In_opt_z_ LPCWSTR Path, _In_opt_z_ LPCWSTR Query, _In_z_ LPCWSTR TargetFilePath, DWORD Flags)
+fn	EvtArchiveExportedLog	dll=wevtapi x86=16	BOOL __stdcall EvtArchiveExportedLog(_In_opt_ EVT_HANDLE Session, _In_z_ LPCWSTR LogFilePath, LCID Locale, DWORD Flags)
+fn	EvtOpenChannelEnum	dll=wevtapi x86=8	EVT_HANDLE __stdcall EvtOpenChannelEnum(_In_opt_ EVT_HANDLE Session, DWORD Flags)
+fn	EvtNextChannelPath	dll=wevtapi x86=16	_Success_(return != 0) BOOL __stdcall EvtNextChannelPath(_In_ EVT_HANDLE ChannelEnum, DWORD ChannelPathBufferSize, _Out_writes_to_opt_(ChannelPathBufferSize, *ChannelPathBufferUsed) LPWSTR ChannelPathBuffer, _Out_ PDWORD ChannelPathBufferUsed)
+fn	EvtOpenChannelConfig	dll=wevtapi x86=12	EVT_HANDLE __stdcall EvtOpenChannelConfig(_In_opt_ EVT_HANDLE Session, _In_z_ LPCWSTR ChannelPath, DWORD Flags)
+fn	EvtSaveChannelConfig	dll=wevtapi x86=8	BOOL __stdcall EvtSaveChannelConfig(_In_ EVT_HANDLE ChannelConfig, DWORD Flags)
+fn	EvtSetChannelConfigProperty	dll=wevtapi x86=16	BOOL __stdcall EvtSetChannelConfigProperty(_In_ EVT_HANDLE ChannelConfig, EVT_CHANNEL_CONFIG_PROPERTY_ID PropertyId, DWORD Flags, _In_ PEVT_VARIANT PropertyValue)
+fn	EvtGetChannelConfigProperty	dll=wevtapi x86=24	_Success_(return != 0) BOOL __stdcall EvtGetChannelConfigProperty(_In_ EVT_HANDLE ChannelConfig, EVT_CHANNEL_CONFIG_PROPERTY_ID PropertyId, DWORD Flags, DWORD PropertyValueBufferSize, _Out_writes_bytes_to_opt_(PropertyValueBufferSize, *PropertyValueBufferUsed) PEVT_VARIANT PropertyValueBuffer, _Out_ PDWORD PropertyValueBufferUsed)
+fn	EvtOpenPublisherEnum	dll=wevtapi x86=8	EVT_HANDLE __stdcall EvtOpenPublisherEnum(_In_opt_ EVT_HANDLE Session, DWORD Flags)
+fn	EvtNextPublisherId	dll=wevtapi x86=16	_Success_(return != 0) BOOL __stdcall EvtNextPublisherId(_In_ EVT_HANDLE PublisherEnum, DWORD PublisherIdBufferSize, _Out_writes_to_opt_(PublisherIdBufferSize, *PublisherIdBufferUsed) LPWSTR PublisherIdBuffer, _Out_ PDWORD PublisherIdBufferUsed)
+fn	EvtOpenPublisherMetadata	dll=wevtapi x86=20	EVT_HANDLE __stdcall EvtOpenPublisherMetadata(_In_opt_ EVT_HANDLE Session, _In_z_ LPCWSTR PublisherId, _In_opt_z_ LPCWSTR LogFilePath, LCID Locale, DWORD Flags)
+fn	EvtGetPublisherMetadataProperty	dll=wevtapi x86=24	_Success_(return != 0) BOOL __stdcall EvtGetPublisherMetadataProperty(_In_ EVT_HANDLE PublisherMetadata, EVT_PUBLISHER_METADATA_PROPERTY_ID PropertyId, DWORD Flags, DWORD PublisherMetadataPropertyBufferSize, _Out_writes_bytes_to_opt_(PublisherMetadataPropertyBufferSize, *PublisherMetadataPropertyBufferUsed) PEVT_VARIANT PublisherMetadataPropertyBuffer, _Out_ PDWORD PublisherMetadataPropertyBufferUsed)
+fn	EvtOpenEventMetadataEnum	dll=wevtapi x86=8	EVT_HANDLE __stdcall EvtOpenEventMetadataEnum(_In_ EVT_HANDLE PublisherMetadata, DWORD Flags)
+fn	EvtNextEventMetadata	dll=wevtapi x86=8	EVT_HANDLE __stdcall EvtNextEventMetadata(_In_ EVT_HANDLE EventMetadataEnum, DWORD Flags)
+fn	EvtGetEventMetadataProperty	dll=wevtapi x86=24	_Success_(return != 0) BOOL __stdcall EvtGetEventMetadataProperty(_In_ EVT_HANDLE EventMetadata, EVT_EVENT_METADATA_PROPERTY_ID PropertyId, DWORD Flags, DWORD EventMetadataPropertyBufferSize, _Out_writes_bytes_to_opt_(EventMetadataPropertyBufferSize, *EventMetadataPropertyBufferUsed) PEVT_VARIANT EventMetadataPropertyBuffer, _Out_ PDWORD EventMetadataPropertyBufferUsed)
+fn	EvtGetObjectArraySize	dll=wevtapi x86=8	_Success_(return != 0) BOOL __stdcall EvtGetObjectArraySize(_In_ EVT_OBJECT_ARRAY_PROPERTY_HANDLE ObjectArray, _Out_ PDWORD ObjectArraySize)
+fn	EvtGetObjectArrayProperty	dll=wevtapi x86=28	_Success_(return != 0) BOOL __stdcall EvtGetObjectArrayProperty(_In_ EVT_OBJECT_ARRAY_PROPERTY_HANDLE ObjectArray, DWORD PropertyId, DWORD ArrayIndex, DWORD Flags, DWORD PropertyValueBufferSize, _Out_writes_bytes_to_opt_(PropertyValueBufferSize, *PropertyValueBufferUsed) PEVT_VARIANT PropertyValueBuffer, _Out_ PDWORD PropertyValueBufferUsed)
+fn	EvtGetQueryInfo	dll=wevtapi x86=20	_Success_(return != 0) BOOL __stdcall EvtGetQueryInfo(_In_ EVT_HANDLE QueryOrSubscription, EVT_QUERY_PROPERTY_ID PropertyId, DWORD PropertyValueBufferSize, _Out_writes_bytes_to_opt_(PropertyValueBufferSize, *PropertyValueBufferUsed) PEVT_VARIANT PropertyValueBuffer, _Out_ PDWORD PropertyValueBufferUsed)
+fn	EvtCreateBookmark	dll=wevtapi x86=4	EVT_HANDLE __stdcall EvtCreateBookmark(_In_opt_z_ LPCWSTR BookmarkXml)
+fn	EvtUpdateBookmark	dll=wevtapi x86=8	BOOL __stdcall EvtUpdateBookmark(_In_ EVT_HANDLE Bookmark, _In_ EVT_HANDLE Event)
+fn	EvtGetEventInfo	dll=wevtapi x86=20	_Success_(return != 0) BOOL __stdcall EvtGetEventInfo(_In_ EVT_HANDLE Event, EVT_EVENT_PROPERTY_ID PropertyId, DWORD PropertyValueBufferSize, _Out_writes_bytes_to_opt_(PropertyValueBufferSize, *PropertyValueBufferUsed) PEVT_VARIANT PropertyValueBuffer, _Out_ PDWORD PropertyValueBufferUsed)
+type	EVT_HANDLE,PEVT_HANDLE		typedef HANDLE EVT_HANDLE, *PEVT_HANDLE
+type	EVT_VARIANT,PEVT_VARIANT		typedef struct _EVT_VARIANT { union { BOOL BooleanVal; INT8 SByteVal; INT16 Int16Val; INT32 Int32Val; INT64 Int64Val; UINT8 ByteVal; UINT16 UInt16Val; UINT32 UInt32Val; UINT64 UInt64Val; float SingleVal; double DoubleVal; ULONGLONG FileTimeVal; SYSTEMTIME *SysTimeVal; GUID *GuidVal; LPCWSTR StringVal; LPCSTR AnsiStringVal; PBYTE BinaryVal; PSID SidVal; size_t SizeTVal; BOOL *BooleanArr; INT8 *SByteArr; INT16 *Int16Arr; INT32 *Int32Arr; INT64 *Int64Arr; UINT8 *ByteArr; UINT16 *UInt16Arr; UINT32 *UInt32Arr; UINT64 *UInt64Arr; float *SingleArr; double *DoubleArr; FILETIME *FileTimeArr; SYSTEMTIME *SysTimeArr; GUID *GuidArr; LPWSTR *StringArr; LPSTR *AnsiStringArr; PSID *SidArr; size_t *SizeTArr; EVT_HANDLE EvtHandleVal; LPCWSTR XmlVal; LPCWSTR *XmlValArr; }; DWORD Count; DWORD Type; } EVT_VARIANT, *PEVT_VARIANT
+type	EVT_LOGIN_CLASS		typedef enum _EVT_LOGIN_CLASS { EvtRpcLogin = 1 } EVT_LOGIN_CLASS
+type	EVT_SUBSCRIBE_NOTIFY_ACTION		typedef enum _EVT_SUBSCRIBE_NOTIFY_ACTION { EvtSubscribeActionError = 0, EvtSubscribeActionDeliver } EVT_SUBSCRIBE_NOTIFY_ACTION
+type	EVT_SUBSCRIBE_CALLBACK		typedef DWORD(__stdcall *EVT_SUBSCRIBE_CALLBACK)(EVT_SUBSCRIBE_NOTIFY_ACTION Action, _Maybenull_ PVOID UserContext, _In_ EVT_HANDLE Event)
+type	EVT_LOG_PROPERTY_ID		typedef enum _EVT_LOG_PROPERTY_ID { EvtLogCreationTime = 0, EvtLogLastAccessTime, EvtLogLastWriteTime, EvtLogFileSize, EvtLogAttributes, EvtLogNumberOfLogRecords, EvtLogOldestRecordNumber, EvtLogFull, } EVT_LOG_PROPERTY_ID
+type	EVT_CHANNEL_CONFIG_PROPERTY_ID		typedef enum _EVT_CHANNEL_CONFIG_PROPERTY_ID { EvtChannelConfigEnabled = 0, EvtChannelConfigIsolation, EvtChannelConfigType, EvtChannelConfigOwningPublisher, EvtChannelConfigClassicEventlog, EvtChannelConfigAccess, EvtChannelLoggingConfigRetention, EvtChannelLoggingConfigAutoBackup, EvtChannelLoggingConfigMaxSize, EvtChannelLoggingConfigLogFilePath, EvtChannelPublishingConfigLevel, EvtChannelPublishingConfigKeywords, EvtChannelPublishingConfigControlGuid, EvtChannelPublishingConfigBufferSize, EvtChannelPublishingConfigMinBuffers, EvtChannelPublishingConfigMaxBuffers, EvtChannelPublishingConfigLatency, EvtChannelPublishingConfigClockType, EvtChannelPublishingConfigSidType, EvtChannelPublisherList, EvtChannelPublishingConfigFileMax, EvtChannelConfigPropertyIdEND } EVT_CHANNEL_CONFIG_PROPERTY_ID
+type	EVT_PUBLISHER_METADATA_PROPERTY_ID		typedef enum _EVT_PUBLISHER_METADATA_PROPERTY_ID { EvtPublisherMetadataPublisherGuid = 0, EvtPublisherMetadataResourceFilePath, EvtPublisherMetadataParameterFilePath, EvtPublisherMetadataMessageFilePath, EvtPublisherMetadataHelpLink, EvtPublisherMetadataPublisherMessageID, EvtPublisherMetadataChannelReferences, EvtPublisherMetadataChannelReferencePath, EvtPublisherMetadataChannelReferenceIndex, EvtPublisherMetadataChannelReferenceID, EvtPublisherMetadataChannelReferenceFlags, EvtPublisherMetadataChannelReferenceMessageID, EvtPublisherMetadataLevels, EvtPublisherMetadataLevelName, EvtPublisherMetadataLevelValue, EvtPublisherMetadataLevelMessageID, EvtPublisherMetadataTasks, EvtPublisherMetadataTaskName, EvtPublisherMetadataTaskEventGuid, EvtPublisherMetadataTaskValue, EvtPublisherMetadataTaskMessageID, EvtPublisherMetadataOpcodes, EvtPublisherMetadataOpcodeName, EvtPublisherMetadataOpcodeValue, EvtPublisherMetadataOpcodeMessageID, EvtPublisherMetadataKeywords, EvtPublisherMetadataKeywordName, EvtPublisherMetadataKeywordValue, EvtPublisherMetadataKeywordMessageID, EvtPublisherMetadataPropertyIdEND } EVT_PUBLISHER_METADATA_PROPERTY_ID
+type	EVT_EVENT_METADATA_PROPERTY_ID		typedef enum _EVT_EVENT_METADATA_PROPERTY_ID { EventMetadataEventID, EventMetadataEventVersion, EventMetadataEventChannel, EventMetadataEventLevel, EventMetadataEventOpcode, EventMetadataEventTask, EventMetadataEventKeyword, EventMetadataEventMessageID, EventMetadataEventTemplate, EvtEventMetadataPropertyIdEND } EVT_EVENT_METADATA_PROPERTY_ID
+type	EVT_OBJECT_ARRAY_PROPERTY_HANDLE		typedef HANDLE EVT_OBJECT_ARRAY_PROPERTY_HANDLE
+type	EVT_QUERY_PROPERTY_ID		typedef enum _EVT_QUERY_PROPERTY_ID { EvtQueryNames, EvtQueryStatuses, EvtQueryPropertyIdEND } EVT_QUERY_PROPERTY_ID
+type	EVT_EVENT_PROPERTY_ID		typedef enum _EVT_EVENT_PROPERTY_ID { EvtEventQueryIDs = 0, EvtEventPath, EvtEventPropertyIdEND } EVT_EVENT_PROPERTY_ID
+const	EVT_VARIANT_TYPE_MASK	127
+const	EVT_VARIANT_TYPE_ARRAY	128
+const	EVT_READ_ACCESS	1
+const	EVT_WRITE_ACCESS	2
+const	EVT_CLEAR_ACCESS	4
+const	EVT_ALL_ACCESS	7
+const	EvtVarTypeNull	0
+const	EvtVarTypeString	1
+const	EvtVarTypeAnsiString	2
+const	EvtVarTypeSByte	3
+const	EvtVarTypeByte	4
+const	EvtVarTypeInt16	5
+const	EvtVarTypeUInt16	6
+const	EvtVarTypeInt32	7
+const	EvtVarTypeUInt32	8
+const	EvtVarTypeInt64	9
+const	EvtVarTypeUInt64	10
+const	EvtVarTypeSingle	11
+const	EvtVarTypeDouble	12
+const	EvtVarTypeBoolean	13
+const	EvtVarTypeBinary	14
+const	EvtVarTypeGuid	15
+const	EvtVarTypeSizeT	16
+const	EvtVarTypeFileTime	17
+const	EvtVarTypeSysTime	18
+const	EvtVarTypeSid	19
+const	EvtVarTypeHexInt32	20
+const	EvtVarTypeHexInt64	21
+const	EvtVarTypeEvtHandle	32
+const	EvtVarTypeEvtXml	35
+const	EvtRpcLogin	1
+const	EvtRpcLoginAuthDefault	0
+const	EvtRpcLoginAuthNegotiate	1
+const	EvtRpcLoginAuthKerberos	2
+const	EvtRpcLoginAuthNTLM	3
+const	EvtQueryChannelPath	1
+const	EvtQueryFilePath	2
+const	EvtQueryForwardDirection	256
+const	EvtQueryReverseDirection	512
+const	EvtQueryTolerateQueryErrors	4096
+const	EvtSeekRelativeToFirst	1
+const	EvtSeekRelativeToLast	2
+const	EvtSeekRelativeToCurrent	3
+const	EvtSeekRelativeToBookmark	4
+const	EvtSeekOriginMask	7
+const	EvtSeekStrict	65536
+const	EvtSubscribeToFutureEvents	1
+const	EvtSubscribeStartAtOldestRecord	2
+const	EvtSubscribeStartAfterBookmark	3
+const	EvtSubscribeOriginMask	3
+const	EvtSubscribeTolerateQueryErrors	4096
+const	EvtSubscribeStrict	65536
+const	EvtSubscribeActionError	0
+const	EvtSubscribeActionDeliver	1
+const	EvtSystemProviderName	0
+const	EvtSystemProviderGuid	1
+const	EvtSystemEventID	2
+const	EvtSystemQualifiers	3
+const	EvtSystemLevel	4
+const	EvtSystemTask	5
+const	EvtSystemOpcode	6
+const	EvtSystemKeywords	7
+const	EvtSystemTimeCreated	8
+const	EvtSystemEventRecordId	9
+const	EvtSystemActivityID	10
+const	EvtSystemRelatedActivityID	11
+const	EvtSystemProcessID	12
+const	EvtSystemThreadID	13
+const	EvtSystemChannel	14
+const	EvtSystemComputer	15
+const	EvtSystemUserID	16
+const	EvtSystemVersion	17
+const	EvtSystemPropertyIdEND	18
+const	EvtRenderContextValues	0
+const	EvtRenderContextSystem	1
+const	EvtRenderContextUser	2
+const	EvtRenderEventValues	0
+const	EvtRenderEventXml	1
+const	EvtRenderBookmark	2
+const	EvtFormatMessageEvent	1
+const	EvtFormatMessageLevel	2
+const	EvtFormatMessageTask	3
+const	EvtFormatMessageOpcode	4
+const	EvtFormatMessageKeyword	5
+const	EvtFormatMessageChannel	6
+const	EvtFormatMessageProvider	7
+const	EvtFormatMessageId	8
+const	EvtFormatMessageXml	9
+const	EvtOpenChannelPath	1
+const	EvtOpenFilePath	2
+const	EvtLogCreationTime	0
+const	EvtLogLastAccessTime	1
+const	EvtLogLastWriteTime	2
+const	EvtLogFileSize	3
+const	EvtLogAttributes	4
+const	EvtLogNumberOfLogRecords	5
+const	EvtLogOldestRecordNumber	6
+const	EvtLogFull	7
+const	EvtExportLogChannelPath	1
+const	EvtExportLogFilePath	2
+const	EvtExportLogTolerateQueryErrors	4096
+const	EvtExportLogOverwrite	8192
+const	EvtChannelConfigEnabled	0
+const	EvtChannelConfigIsolation	1
+const	EvtChannelConfigType	2
+const	EvtChannelConfigOwningPublisher	3
+const	EvtChannelConfigClassicEventlog	4
+const	EvtChannelConfigAccess	5
+const	EvtChannelLoggingConfigRetention	6
+const	EvtChannelLoggingConfigAutoBackup	7
+const	EvtChannelLoggingConfigMaxSize	8
+const	EvtChannelLoggingConfigLogFilePath	9
+const	EvtChannelPublishingConfigLevel	10
+const	EvtChannelPublishingConfigKeywords	11
+const	EvtChannelPublishingConfigControlGuid	12
+const	EvtChannelPublishingConfigBufferSize	13
+const	EvtChannelPublishingConfigMinBuffers	14
+const	EvtChannelPublishingConfigMaxBuffers	15
+const	EvtChannelPublishingConfigLatency	16
+const	EvtChannelPublishingConfigClockType	17
+const	EvtChannelPublishingConfigSidType	18
+const	EvtChannelPublisherList	19
+const	EvtChannelPublishingConfigFileMax	20
+const	EvtChannelConfigPropertyIdEND	21
+const	EvtChannelTypeAdmin	0
+const	EvtChannelTypeOperational	1
+const	EvtChannelTypeAnalytic	2
+const	EvtChannelTypeDebug	3
+const	EvtChannelIsolationTypeApplication	0
+const	EvtChannelIsolationTypeSystem	1
+const	EvtChannelIsolationTypeCustom	2
+const	EvtChannelClockTypeSystemTime	0
+const	EvtChannelClockTypeQPC	1
+const	EvtChannelSidTypeNone	0
+const	EvtChannelSidTypePublishing	1
+const	EvtChannelReferenceImported	1
+const	EvtPublisherMetadataPublisherGuid	0
+const	EvtPublisherMetadataResourceFilePath	1
+const	EvtPublisherMetadataParameterFilePath	2
+const	EvtPublisherMetadataMessageFilePath	3
+const	EvtPublisherMetadataHelpLink	4
+const	EvtPublisherMetadataPublisherMessageID	5
+const	EvtPublisherMetadataChannelReferences	6
+const	EvtPublisherMetadataChannelReferencePath	7
+const	EvtPublisherMetadataChannelReferenceIndex	8
+const	EvtPublisherMetadataChannelReferenceID	9
+const	EvtPublisherMetadataChannelReferenceFlags	10
+const	EvtPublisherMetadataChannelReferenceMessageID	11
+const	EvtPublisherMetadataLevels	12
+const	EvtPublisherMetadataLevelName	13
+const	EvtPublisherMetadataLevelValue	14
+const	EvtPublisherMetadataLevelMessageID	15
+const	EvtPublisherMetadataTasks	16
+const	EvtPublisherMetadataTaskName	17
+const	EvtPublisherMetadataTaskEventGuid	18
+const	EvtPublisherMetadataTaskValue	19
+const	EvtPublisherMetadataTaskMessageID	20
+const	EvtPublisherMetadataOpcodes	21
+const	EvtPublisherMetadataOpcodeName	22
+const	EvtPublisherMetadataOpcodeValue	23
+const	EvtPublisherMetadataOpcodeMessageID	24
+const	EvtPublisherMetadataKeywords	25
+const	EvtPublisherMetadataKeywordName	26
+const	EvtPublisherMetadataKeywordValue	27
+const	EvtPublisherMetadataKeywordMessageID	28
+const	EvtPublisherMetadataPropertyIdEND	29
+const	EventMetadataEventID	0
+const	EventMetadataEventVersion	1
+const	EventMetadataEventChannel	2
+const	EventMetadataEventLevel	3
+const	EventMetadataEventOpcode	4
+const	EventMetadataEventTask	5
+const	EventMetadataEventKeyword	6
+const	EventMetadataEventMessageID	7
+const	EventMetadataEventTemplate	8
+const	EvtEventMetadataPropertyIdEND	9
+const	EvtQueryNames	0
+const	EvtQueryStatuses	1
+const	EvtQueryPropertyIdEND	2
+const	EvtEventQueryIDs	0
+const	EvtEventPath	1
+const	EvtEventPropertyIdEND	2

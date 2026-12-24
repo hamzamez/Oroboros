@@ -1,0 +1,1 @@
+fn	ApphelpCheckShellObject	dll=apphelp x86=12	BOOL __stdcall ApphelpCheckShellObject(_In_ const IID *const ObjectCLSID, _In_ BOOL bShimIfNecessary, _Out_ ULONGLONG *pullFlags)

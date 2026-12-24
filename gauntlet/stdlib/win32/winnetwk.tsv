@@ -1,0 +1,165 @@
+fn	WNetAddConnectionA	dll=mpr x86=12	_Check_return_ DWORD __stdcall WNetAddConnectionA(_In_ LPCSTR lpRemoteName, _In_opt_ LPCSTR lpPassword, _In_opt_ LPCSTR lpLocalName)
+fn	WNetAddConnectionW	dll=mpr x86=12	_Check_return_ DWORD __stdcall WNetAddConnectionW(_In_ LPCWSTR lpRemoteName, _In_opt_ LPCWSTR lpPassword, _In_opt_ LPCWSTR lpLocalName)
+fn	WNetAddConnection2A	dll=mpr x86=16	_Check_return_ DWORD __stdcall WNetAddConnection2A(_In_ LPNETRESOURCEA lpNetResource, _In_opt_ LPCSTR lpPassword, _In_opt_ LPCSTR lpUserName, _In_ DWORD dwFlags)
+fn	WNetAddConnection2W	dll=mpr x86=16	_Check_return_ DWORD __stdcall WNetAddConnection2W(_In_ LPNETRESOURCEW lpNetResource, _In_opt_ LPCWSTR lpPassword, _In_opt_ LPCWSTR lpUserName, _In_ DWORD dwFlags)
+fn	WNetAddConnection3A	dll=mpr x86=20	_Check_return_ DWORD __stdcall WNetAddConnection3A(_In_opt_ HWND hwndOwner, _In_ LPNETRESOURCEA lpNetResource, _In_opt_ LPCSTR lpPassword, _In_opt_ LPCSTR lpUserName, _In_ DWORD dwFlags)
+fn	WNetAddConnection3W	dll=mpr x86=20	_Check_return_ DWORD __stdcall WNetAddConnection3W(_In_opt_ HWND hwndOwner, _In_ LPNETRESOURCEW lpNetResource, _In_opt_ LPCWSTR lpPassword, _In_opt_ LPCWSTR lpUserName, _In_ DWORD dwFlags)
+fn	WNetAddConnection4A	dll=mpr x86=28	_Check_return_ DWORD __stdcall WNetAddConnection4A(_In_opt_ HWND hwndOwner, _In_ LPNETRESOURCEA lpNetResource, _In_reads_bytes_(cbAuthBuffer) PVOID pAuthBuffer, _In_ DWORD cbAuthBuffer, _In_ DWORD dwFlags, _In_reads_bytes_(cbUseOptions) PBYTE lpUseOptions, _In_ DWORD cbUseOptions)
+fn	WNetAddConnection4W	dll=mpr x86=28	_Check_return_ DWORD __stdcall WNetAddConnection4W(_In_opt_ HWND hwndOwner, _In_ LPNETRESOURCEW lpNetResource, _In_reads_bytes_(cbAuthBuffer) PVOID pAuthBuffer, _In_ DWORD cbAuthBuffer, _In_ DWORD dwFlags, _In_reads_bytes_(cbUseOptions) PBYTE lpUseOptions, _In_ DWORD cbUseOptions)
+fn	WNetCancelConnectionA	dll=mpr x86=8	_Check_return_ DWORD __stdcall WNetCancelConnectionA(_In_ LPCSTR lpName, _In_ BOOL fForce)
+fn	WNetCancelConnectionW	dll=mpr x86=8	_Check_return_ DWORD __stdcall WNetCancelConnectionW(_In_ LPCWSTR lpName, _In_ BOOL fForce)
+fn	WNetCancelConnection2A	dll=mpr x86=12	_Check_return_ DWORD __stdcall WNetCancelConnection2A(_In_ LPCSTR lpName, _In_ DWORD dwFlags, _In_ BOOL fForce)
+fn	WNetCancelConnection2W	dll=mpr x86=12	_Check_return_ DWORD __stdcall WNetCancelConnection2W(_In_ LPCWSTR lpName, _In_ DWORD dwFlags, _In_ BOOL fForce)
+fn	WNetGetConnectionA	dll=mpr x86=12	_Check_return_ DWORD __stdcall WNetGetConnectionA(_In_ LPCSTR lpLocalName, _Out_writes_opt_(*lpnLength) LPSTR lpRemoteName, _Inout_ LPDWORD lpnLength)
+fn	WNetGetConnectionW	dll=mpr x86=12	_Check_return_ DWORD __stdcall WNetGetConnectionW(_In_ LPCWSTR lpLocalName, _Out_writes_opt_(*lpnLength) LPWSTR lpRemoteName, _Inout_ LPDWORD lpnLength)
+fn	WNetUseConnectionA	dll=mpr x86=32	_Check_return_ DWORD __stdcall WNetUseConnectionA(_In_opt_ HWND hwndOwner, _In_ LPNETRESOURCEA lpNetResource, _In_opt_ LPCSTR lpPassword, _In_opt_ LPCSTR lpUserId, _In_ DWORD dwFlags, _Out_writes_opt_(*lpBufferSize) LPSTR lpAccessName, _Inout_opt_ LPDWORD lpBufferSize, _Out_opt_ LPDWORD lpResult)
+fn	WNetUseConnectionW	dll=mpr x86=32	_Check_return_ DWORD __stdcall WNetUseConnectionW(_In_opt_ HWND hwndOwner, _In_ LPNETRESOURCEW lpNetResource, _In_opt_ LPCWSTR lpPassword, _In_opt_ LPCWSTR lpUserId, _In_ DWORD dwFlags, _Out_writes_opt_(*lpBufferSize) LPWSTR lpAccessName, _Inout_opt_ LPDWORD lpBufferSize, _Out_opt_ LPDWORD lpResult)
+fn	WNetUseConnection4A	dll=mpr x86=40	_Check_return_ DWORD __stdcall WNetUseConnection4A(_In_opt_ HWND hwndOwner, _In_ LPNETRESOURCEA lpNetResource, _In_reads_bytes_opt_(cbAuthBuffer) PVOID pAuthBuffer, _In_ DWORD cbAuthBuffer, _In_ DWORD dwFlags, _In_reads_bytes_opt_(cbUseOptions) PBYTE lpUseOptions, _In_ DWORD cbUseOptions, _Out_writes_opt_(*lpBufferSize) LPSTR lpAccessName, _Inout_opt_ LPDWORD lpBufferSize, _Out_opt_ LPDWORD lpResult)
+fn	WNetUseConnection4W	dll=mpr x86=40	_Check_return_ DWORD __stdcall WNetUseConnection4W(_In_opt_ HWND hwndOwner, _In_ LPNETRESOURCEW lpNetResource, _In_reads_bytes_opt_(cbAuthBuffer) PVOID pAuthBuffer, _In_ DWORD cbAuthBuffer, _In_ DWORD dwFlags, _In_reads_bytes_opt_(cbUseOptions) PBYTE lpUseOptions, _In_ DWORD cbUseOptions, _Out_writes_opt_(*lpBufferSize) LPWSTR lpAccessName, _Inout_opt_ LPDWORD lpBufferSize, _Out_opt_ LPDWORD lpResult)
+fn	WNetConnectionDialog	dll=mpr x86=8	_Check_return_ DWORD __stdcall WNetConnectionDialog(_In_ HWND hwnd, _In_ DWORD dwType)
+fn	WNetDisconnectDialog	dll=mpr x86=8	_Check_return_ DWORD __stdcall WNetDisconnectDialog(_In_opt_ HWND hwnd, _In_ DWORD dwType)
+fn	WNetConnectionDialog1A	dll=mpr x86=4	_Check_return_ DWORD __stdcall WNetConnectionDialog1A(_Inout_ LPCONNECTDLGSTRUCTA lpConnDlgStruct)
+fn	WNetConnectionDialog1W	dll=mpr x86=4	_Check_return_ DWORD __stdcall WNetConnectionDialog1W(_Inout_ LPCONNECTDLGSTRUCTW lpConnDlgStruct)
+fn	WNetDisconnectDialog1A	dll=mpr x86=4	_Check_return_ DWORD __stdcall WNetDisconnectDialog1A(_In_ LPDISCDLGSTRUCTA lpConnDlgStruct)
+fn	WNetDisconnectDialog1W	dll=mpr x86=4	_Check_return_ DWORD __stdcall WNetDisconnectDialog1W(_In_ LPDISCDLGSTRUCTW lpConnDlgStruct)
+fn	WNetOpenEnumA	dll=mpr x86=20	_Check_return_ DWORD __stdcall WNetOpenEnumA(_In_ DWORD dwScope, _In_ DWORD dwType, _In_ DWORD dwUsage, _In_opt_ LPNETRESOURCEA lpNetResource, _Out_ LPHANDLE lphEnum)
+fn	WNetOpenEnumW	dll=mpr x86=20	_Check_return_ DWORD __stdcall WNetOpenEnumW(_In_ DWORD dwScope, _In_ DWORD dwType, _In_ DWORD dwUsage, _In_opt_ LPNETRESOURCEW lpNetResource, _Out_ LPHANDLE lphEnum)
+fn	WNetEnumResourceA	dll=mpr x86=16	_Check_return_ DWORD __stdcall WNetEnumResourceA(_In_ HANDLE hEnum, _Inout_ LPDWORD lpcCount, _Out_writes_bytes_(*lpBufferSize) LPVOID lpBuffer, _Inout_ LPDWORD lpBufferSize)
+fn	WNetEnumResourceW	dll=mpr x86=16	_Check_return_ DWORD __stdcall WNetEnumResourceW(_In_ HANDLE hEnum, _Inout_ LPDWORD lpcCount, _Out_writes_bytes_(*lpBufferSize) LPVOID lpBuffer, _Inout_ LPDWORD lpBufferSize)
+fn	WNetCloseEnum	dll=mpr x86=4	_Check_return_ DWORD __stdcall WNetCloseEnum(_In_ HANDLE hEnum)
+fn	WNetGetResourceParentA	dll=mpr x86=12	_Check_return_ DWORD __stdcall WNetGetResourceParentA(_In_ LPNETRESOURCEA lpNetResource, _Out_writes_bytes_(*lpcbBuffer) LPVOID lpBuffer, _Inout_ LPDWORD lpcbBuffer)
+fn	WNetGetResourceParentW	dll=mpr x86=12	_Check_return_ DWORD __stdcall WNetGetResourceParentW(_In_ LPNETRESOURCEW lpNetResource, _Out_writes_bytes_(*lpcbBuffer) LPVOID lpBuffer, _Inout_ LPDWORD lpcbBuffer)
+fn	WNetGetResourceInformationA	dll=mpr x86=16	_Check_return_ DWORD __stdcall WNetGetResourceInformationA(_In_ LPNETRESOURCEA lpNetResource, _Out_writes_bytes_(*lpcbBuffer) LPVOID lpBuffer, _Inout_ LPDWORD lpcbBuffer, LPSTR *lplpSystem)
+fn	WNetGetResourceInformationW	dll=mpr x86=16	_Check_return_ DWORD __stdcall WNetGetResourceInformationW(_In_ LPNETRESOURCEW lpNetResource, _Out_writes_bytes_(*lpcbBuffer) LPVOID lpBuffer, _Inout_ LPDWORD lpcbBuffer, LPWSTR *lplpSystem)
+fn	WNetGetUniversalNameA	dll=mpr x86=16	_Check_return_ DWORD __stdcall WNetGetUniversalNameA(_In_ LPCSTR lpLocalPath, _In_ DWORD dwInfoLevel, _Out_writes_bytes_(*lpBufferSize) LPVOID lpBuffer, _Inout_ LPDWORD lpBufferSize)
+fn	WNetGetUniversalNameW	dll=mpr x86=16	_Check_return_ DWORD __stdcall WNetGetUniversalNameW(_In_ LPCWSTR lpLocalPath, _In_ DWORD dwInfoLevel, _Out_writes_bytes_(*lpBufferSize) LPVOID lpBuffer, _Inout_ LPDWORD lpBufferSize)
+fn	WNetGetUserA	dll=mpr x86=12	_Check_return_ DWORD __stdcall WNetGetUserA(_In_opt_ LPCSTR lpName, _Out_writes_(*lpnLength) LPSTR lpUserName, _Inout_ LPDWORD lpnLength)
+fn	WNetGetUserW	dll=mpr x86=12	_Check_return_ DWORD __stdcall WNetGetUserW(_In_opt_ LPCWSTR lpName, _Out_writes_(*lpnLength) LPWSTR lpUserName, _Inout_ LPDWORD lpnLength)
+fn	WNetGetProviderNameA	dll=mpr x86=12	_Check_return_ DWORD __stdcall WNetGetProviderNameA(_In_ DWORD dwNetType, _Out_writes_(*lpBufferSize) LPSTR lpProviderName, _Inout_ LPDWORD lpBufferSize)
+fn	WNetGetProviderNameW	dll=mpr x86=12	_Check_return_ DWORD __stdcall WNetGetProviderNameW(_In_ DWORD dwNetType, _Out_writes_(*lpBufferSize) LPWSTR lpProviderName, _Inout_ LPDWORD lpBufferSize)
+fn	WNetGetNetworkInformationA	dll=mpr x86=8	_Check_return_ DWORD __stdcall WNetGetNetworkInformationA(_In_ LPCSTR lpProvider, _Out_ LPNETINFOSTRUCT lpNetInfoStruct)
+fn	WNetGetNetworkInformationW	dll=mpr x86=8	_Check_return_ DWORD __stdcall WNetGetNetworkInformationW(_In_ LPCWSTR lpProvider, _Out_ LPNETINFOSTRUCT lpNetInfoStruct)
+fn	WNetGetLastErrorA	dll=mpr x86=20	_Check_return_ DWORD __stdcall WNetGetLastErrorA(_Out_ LPDWORD lpError, _Out_writes_(nErrorBufSize) LPSTR lpErrorBuf, _In_ DWORD nErrorBufSize, _Out_writes_(nNameBufSize) LPSTR lpNameBuf, _In_ DWORD nNameBufSize)
+fn	WNetGetLastErrorW	dll=mpr x86=20	_Check_return_ DWORD __stdcall WNetGetLastErrorW(_Out_ LPDWORD lpError, _Out_writes_(nErrorBufSize) LPWSTR lpErrorBuf, _In_ DWORD nErrorBufSize, _Out_writes_(nNameBufSize) LPWSTR lpNameBuf, _In_ DWORD nNameBufSize)
+fn	MultinetGetConnectionPerformanceA	dll=mpr x86=8	_Check_return_ DWORD __stdcall MultinetGetConnectionPerformanceA(_In_ LPNETRESOURCEA lpNetResource, _Out_ LPNETCONNECTINFOSTRUCT lpNetConnectInfoStruct)
+fn	MultinetGetConnectionPerformanceW	dll=mpr x86=8	_Check_return_ DWORD __stdcall MultinetGetConnectionPerformanceW(_In_ LPNETRESOURCEW lpNetResource, _Out_ LPNETCONNECTINFOSTRUCT lpNetConnectInfoStruct)
+type	NETRESOURCEA,LPNETRESOURCEA		typedef struct _NETRESOURCEA { DWORD dwScope; DWORD dwType; DWORD dwDisplayType; DWORD dwUsage; LPSTR lpLocalName; LPSTR lpRemoteName; LPSTR lpComment; LPSTR lpProvider; } NETRESOURCEA, *LPNETRESOURCEA
+type	NETRESOURCEW,LPNETRESOURCEW		typedef struct _NETRESOURCEW { DWORD dwScope; DWORD dwType; DWORD dwDisplayType; DWORD dwUsage; LPWSTR lpLocalName; LPWSTR lpRemoteName; LPWSTR lpComment; LPWSTR lpProvider; } NETRESOURCEW, *LPNETRESOURCEW
+type	CONNECTDLGSTRUCTA,LPCONNECTDLGSTRUCTA		typedef struct _CONNECTDLGSTRUCTA { DWORD cbStructure; HWND hwndOwner; LPNETRESOURCEA lpConnRes; DWORD dwFlags; DWORD dwDevNum; } CONNECTDLGSTRUCTA, *LPCONNECTDLGSTRUCTA
+type	CONNECTDLGSTRUCTW,LPCONNECTDLGSTRUCTW		typedef struct _CONNECTDLGSTRUCTW { DWORD cbStructure; HWND hwndOwner; LPNETRESOURCEW lpConnRes; DWORD dwFlags; DWORD dwDevNum; } CONNECTDLGSTRUCTW, *LPCONNECTDLGSTRUCTW
+type	DISCDLGSTRUCTA,LPDISCDLGSTRUCTA		typedef struct _DISCDLGSTRUCTA { DWORD cbStructure; HWND hwndOwner; LPSTR lpLocalName; LPSTR lpRemoteName; DWORD dwFlags; } DISCDLGSTRUCTA, *LPDISCDLGSTRUCTA
+type	DISCDLGSTRUCTW,LPDISCDLGSTRUCTW		typedef struct _DISCDLGSTRUCTW { DWORD cbStructure; HWND hwndOwner; LPWSTR lpLocalName; LPWSTR lpRemoteName; DWORD dwFlags; } DISCDLGSTRUCTW, *LPDISCDLGSTRUCTW
+type	NETINFOSTRUCT,LPNETINFOSTRUCT		typedef struct _NETINFOSTRUCT { DWORD cbStructure; DWORD dwProviderVersion; DWORD dwStatus; DWORD dwCharacteristics; ULONG_PTR dwHandle; WORD wNetType; DWORD dwPrinters; DWORD dwDrives; } NETINFOSTRUCT, *LPNETINFOSTRUCT
+type	NETCONNECTINFOSTRUCT,LPNETCONNECTINFOSTRUCT		typedef struct _NETCONNECTINFOSTRUCT { DWORD cbStructure; DWORD dwFlags; DWORD dwSpeed; DWORD dwDelay; DWORD dwOptDataSize; } NETCONNECTINFOSTRUCT, *LPNETCONNECTINFOSTRUCT
+const	RESOURCE_CONNECTED	1
+const	RESOURCE_GLOBALNET	2
+const	RESOURCE_REMEMBERED	3
+const	RESOURCE_RECENT	4
+const	RESOURCE_CONTEXT	5
+const	RESOURCETYPE_ANY	0
+const	RESOURCETYPE_DISK	1
+const	RESOURCETYPE_PRINT	2
+const	RESOURCETYPE_RESERVED	8
+const	RESOURCETYPE_UNKNOWN	4294967295
+const	RESOURCEUSAGE_CONNECTABLE	1
+const	RESOURCEUSAGE_CONTAINER	2
+const	RESOURCEUSAGE_NOLOCALDEVICE	4
+const	RESOURCEUSAGE_SIBLING	8
+const	RESOURCEUSAGE_ATTACHED	16
+const	RESOURCEUSAGE_ALL	19
+const	RESOURCEUSAGE_RESERVED	2147483648
+const	RESOURCEDISPLAYTYPE_GENERIC	0
+const	RESOURCEDISPLAYTYPE_DOMAIN	1
+const	RESOURCEDISPLAYTYPE_SERVER	2
+const	RESOURCEDISPLAYTYPE_SHARE	3
+const	RESOURCEDISPLAYTYPE_FILE	4
+const	RESOURCEDISPLAYTYPE_GROUP	5
+const	RESOURCEDISPLAYTYPE_NETWORK	6
+const	RESOURCEDISPLAYTYPE_ROOT	7
+const	RESOURCEDISPLAYTYPE_SHAREADMIN	8
+const	RESOURCEDISPLAYTYPE_DIRECTORY	9
+const	RESOURCEDISPLAYTYPE_TREE	10
+const	RESOURCEDISPLAYTYPE_NDSCONTAINER	11
+const	NETPROPERTY_PERSISTENT	1
+const	CONNECT_UPDATE_PROFILE	1
+const	CONNECT_UPDATE_RECENT	2
+const	CONNECT_TEMPORARY	4
+const	CONNECT_INTERACTIVE	8
+const	CONNECT_PROMPT	16
+const	CONNECT_NEED_DRIVE	32
+const	CONNECT_REFCOUNT	64
+const	CONNECT_REDIRECT	128
+const	CONNECT_LOCALDRIVE	256
+const	CONNECT_CURRENT_MEDIA	512
+const	CONNECT_DEFERRED	1024
+const	CONNECT_RESERVED	4278190080
+const	CONNECT_COMMANDLINE	2048
+const	CONNECT_CMD_SAVECRED	4096
+const	CONNECT_CRED_RESET	8192
+const	CONNECT_REQUIRE_INTEGRITY	16384
+const	CONNECT_REQUIRE_PRIVACY	32768
+const	CONNECT_WRITE_THROUGH_SEMANTICS	65536
+const	CONNECT_GLOBAL_MAPPING	262144
+const	CONNDLG_RO_PATH	1
+const	CONNDLG_CONN_POINT	2
+const	CONNDLG_USE_MRU	4
+const	CONNDLG_HIDE_BOX	8
+const	CONNDLG_PERSIST	16
+const	CONNDLG_NOT_PERSIST	32
+const	DISC_UPDATE_PROFILE	1
+const	DISC_NO_FORCE	64
+const	UNIVERSAL_NAME_INFO_LEVEL	1
+const	REMOTE_NAME_INFO_LEVEL	2
+const	WNFMT_MULTILINE	1
+const	WNFMT_ABBREVIATED	2
+const	WNFMT_INENUM	16
+const	WNFMT_CONNECTION	32
+const	NETINFO_DLL16	1
+const	NETINFO_DISKRED	4
+const	NETINFO_PRINTERRED	8
+const	WN_SUCCESS	0
+const	WN_NO_ERROR	0
+const	WN_NOT_SUPPORTED	50
+const	WN_CANCEL	1223
+const	WN_RETRY	1237
+const	WN_NET_ERROR	59
+const	WN_MORE_DATA	234
+const	WN_BAD_POINTER	487
+const	WN_BAD_VALUE	87
+const	WN_BAD_USER	2202
+const	WN_BAD_PASSWORD	86
+const	WN_ACCESS_DENIED	5
+const	WN_FUNCTION_BUSY	170
+const	WN_WINDOWS_ERROR	59
+const	WN_OUT_OF_MEMORY	8
+const	WN_NO_NETWORK	1222
+const	WN_EXTENDED_ERROR	1208
+const	WN_BAD_LEVEL	124
+const	WN_BAD_HANDLE	6
+const	WN_NOT_INITIALIZING	1247
+const	WN_NO_MORE_DEVICES	1248
+const	WN_NOT_CONNECTED	2250
+const	WN_OPEN_FILES	2401
+const	WN_DEVICE_IN_USE	2404
+const	WN_BAD_NETNAME	67
+const	WN_BAD_LOCALNAME	1200
+const	WN_ALREADY_CONNECTED	85
+const	WN_DEVICE_ERROR	31
+const	WN_CONNECTION_CLOSED	1201
+const	WN_NO_NET_OR_BAD_PATH	1203
+const	WN_BAD_PROVIDER	1204
+const	WN_CANNOT_OPEN_PROFILE	1205
+const	WN_BAD_PROFILE	1206
+const	WN_BAD_DEV_TYPE	66
+const	WN_DEVICE_ALREADY_REMEMBERED	1202
+const	WN_CONNECTED_OTHER_PASSWORD	2108
+const	WN_CONNECTED_OTHER_PASSWORD_DEFAULT	2109
+const	WN_NO_MORE_ENTRIES	259
+const	WN_NOT_CONTAINER	1207
+const	WN_NOT_AUTHENTICATED	1244
+const	WN_NOT_LOGGED_ON	1245
+const	WN_NOT_VALIDATED	1311
+const	WNCON_FORNETCARD	1
+const	WNCON_NOTROUTED	2
+const	WNCON_SLOWLINK	4
+const	WNCON_DYNAMIC	8

@@ -1,0 +1,2 @@
+fn	IsProcessInIsolatedWindowsEnvironment	dll=isolatedwindowsenvironmentutils x86=4	extern HRESULT __stdcall IsProcessInIsolatedWindowsEnvironment(_Out_ BOOL *isProcessInIsolatedWindowsEnvironment)
+fn	IsCrossIsolatedEnvironmentClipboardContent	dll=isolatedwindowsenvironmentutils x86=4	extern HRESULT __stdcall IsCrossIsolatedEnvironmentClipboardContent(_Out_ BOOL *isCrossIsolatedEnvironmentClipboardContent)

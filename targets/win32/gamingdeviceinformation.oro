@@ -1,0 +1,22 @@
+// gamingdeviceinformation.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/gamingdeviceinformation.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/gamingdeviceinformation {
+    use windows/winnt
+    pub set GAMING_DEVICE_DEVICE_ID = -2^31..2^31-1
+    pub set GAMING_DEVICE_MODEL_INFORMATION = record { vendorId ∈ GAMING_DEVICE_VENDOR_ID, deviceId ∈ GAMING_DEVICE_DEVICE_ID }
+    repr GAMING_DEVICE_MODEL_INFORMATION c(vendorId, deviceId)
+    pub set GAMING_DEVICE_VENDOR_ID = -2^31..2^31-1
+    pub fn GetGamingDeviceModelInformation() (information ∈ GAMING_DEVICE_MODEL_INFORMATION, r ∈ winnt.HRESULT) { host expr call GetGamingDeviceModelInformation(&information) stdcall lib "api-ms-win-gaming-deviceinformation-l1-1-0" }
+    pub GAMING_DEVICE_DEVICE_ID_XBOX_ONE_SCORPIO = 1523980231
+    pub GAMING_DEVICE_DEVICE_ID_XBOX_ONE_SCORPIO_DEVKIT = 284675555
+    pub GAMING_DEVICE_VENDOR_ID_NONE = 0
+    pub GAMING_DEVICE_VENDOR_ID_MICROSOFT = -1024700366
+    pub GAMING_DEVICE_DEVICE_ID_NONE = 0
+    pub GAMING_DEVICE_DEVICE_ID_XBOX_ONE = 1988865574
+    pub GAMING_DEVICE_DEVICE_ID_XBOX_ONE_S = 712204761
+    pub GAMING_DEVICE_DEVICE_ID_XBOX_ONE_X = 1523980231
+    pub GAMING_DEVICE_DEVICE_ID_XBOX_ONE_X_DEVKIT = 284675555
+    pub GAMING_DEVICE_DEVICE_ID_XBOX_SERIES_S = 489159355
+    pub GAMING_DEVICE_DEVICE_ID_XBOX_SERIES_X = 796540415
+    pub GAMING_DEVICE_DEVICE_ID_XBOX_SERIES_X_DEVKIT = -561359263
+}

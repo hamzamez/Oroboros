@@ -1,0 +1,8 @@
+// wsdemolicensing.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/wsdemolicensing.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/wsdemolicensing {
+    use windows/minwindef
+    use windows/winnt
+    pub fn AddDemoAppLicense(pbLicenseBlob ∈ Array(0..255)) (r ∈ winnt.HRESULT) where len(pbLicenseBlob) <= 2^32-1 ensure pbLicenseBlob' == pbLicenseBlob { host expr call AddDemoAppLicense(len(pbLicenseBlob), pbLicenseBlob) stdcall lib "oemlicense" }
+}
+// left out, UTF-16 text: RemoveDemoAppLicense

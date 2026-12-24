@@ -1,0 +1,248 @@
+// rpcdce.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/rpcdce.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/rpcdce {
+    use windows/basetsd
+    use windows/guiddef
+    use windows/minwindef
+    use windows/rpc
+    use windows/winnt
+    pub set RPC_AUTHZ_HANDLE = host "RPC_AUTHZ_HANDLE__*"
+    pub set RPC_AUTH_IDENTITY_HANDLE = host "RPC_AUTH_IDENTITY_HANDLE__*"
+    pub set RPC_BINDING_HANDLE = rpc.I_RPC_HANDLE
+    pub set RPC_IF_HANDLE = host "RPC_IF_HANDLE__*"
+    pub set RPC_IF_ID = record { Uuid ∈ guiddef.GUID, VersMajor ∈ minwindef.WORD, VersMinor ∈ minwindef.WORD }
+    repr RPC_IF_ID c(Uuid, VersMajor, VersMinor)
+    pub set RPC_POLICY = record { Length ∈ minwindef.UINT, EndpointFlags ∈ minwindef.DWORD, NICFlags ∈ minwindef.DWORD }
+    repr RPC_POLICY c(Length, EndpointFlags, NICFlags)
+    pub set RPC_SECURITY_QOS = record { Version ∈ minwindef.DWORD, Capabilities ∈ minwindef.DWORD, IdentityTracking ∈ minwindef.DWORD, ImpersonationType ∈ minwindef.DWORD }
+    repr RPC_SECURITY_QOS c(Version, Capabilities, IdentityTracking, ImpersonationType)
+    pub set handle_t = RPC_BINDING_HANDLE
+    pub fn RpcBindingSetOption(hBinding ∈ RPC_BINDING_HANDLE, option ∈ minwindef.DWORD, optionValue ∈ basetsd.ULONG_PTR) (r ∈ rpc.RPC_STATUS) { host expr call RpcBindingSetOption stdcall lib "rpcrt4" }
+    pub fn RpcBindingInqOption(hBinding ∈ RPC_BINDING_HANDLE, option ∈ minwindef.DWORD) (pOptionValue ∈ basetsd.ULONG_PTR, r ∈ rpc.RPC_STATUS) { host expr call RpcBindingInqOption(hBinding, option, &pOptionValue) stdcall lib "rpcrt4" }
+    pub fn RpcBindingInqMaxCalls(Binding ∈ RPC_BINDING_HANDLE) (MaxCalls ∈ minwindef.UINT, r ∈ rpc.RPC_STATUS) { host expr call RpcBindingInqMaxCalls(Binding, &MaxCalls) stdcall lib "rpcrt4" }
+    pub fn RpcBindingInqObject(Binding ∈ RPC_BINDING_HANDLE) (ObjectUuid ∈ guiddef.GUID, r ∈ rpc.RPC_STATUS) { host expr call RpcBindingInqObject(Binding, &ObjectUuid) stdcall lib "rpcrt4" }
+    pub fn RpcBindingReset(Binding ∈ RPC_BINDING_HANDLE) (r ∈ rpc.RPC_STATUS) { host expr call RpcBindingReset stdcall lib "rpcrt4" }
+    pub fn RpcBindingSetObject(Binding ∈ RPC_BINDING_HANDLE, ObjectUuid ∈ guiddef.GUID) (r ∈ rpc.RPC_STATUS) { host expr call RpcBindingSetObject(Binding, &ObjectUuid) stdcall lib "rpcrt4" }
+    pub fn RpcMgmtInqDefaultProtectLevel(AuthnSvc ∈ minwindef.DWORD) (AuthnLevel ∈ minwindef.DWORD, r ∈ rpc.RPC_STATUS) { host expr call RpcMgmtInqDefaultProtectLevel(AuthnSvc, &AuthnLevel) stdcall lib "rpcrt4" }
+    pub fn RpcIfInqId(RpcIfHandle ∈ RPC_IF_HANDLE) (RpcIfId ∈ RPC_IF_ID, r ∈ rpc.RPC_STATUS) { host expr call RpcIfInqId(RpcIfHandle, &RpcIfId) stdcall lib "rpcrt4" }
+    pub fn RpcNetworkIsProtseqValidA(Protseq ∈ minwindef.BYTE inout) (r ∈ rpc.RPC_STATUS) { host expr call RpcNetworkIsProtseqValidA(&Protseq) stdcall lib "rpcrt4" }
+    pub fn RpcMgmtInqComTimeout(Binding ∈ RPC_BINDING_HANDLE) (Timeout ∈ minwindef.UINT, r ∈ rpc.RPC_STATUS) { host expr call RpcMgmtInqComTimeout(Binding, &Timeout) stdcall lib "rpcrt4" }
+    pub fn RpcMgmtSetComTimeout(Binding ∈ RPC_BINDING_HANDLE, Timeout ∈ minwindef.UINT) (r ∈ rpc.RPC_STATUS) { host expr call RpcMgmtSetComTimeout stdcall lib "rpcrt4" }
+    pub fn RpcMgmtSetCancelTimeout(Timeout ∈ winnt.LONG) (r ∈ rpc.RPC_STATUS) { host expr call RpcMgmtSetCancelTimeout stdcall lib "rpcrt4" }
+    pub fn RpcObjectInqType(ObjUuid ∈ guiddef.GUID) (TypeUuid ∈ guiddef.GUID, r ∈ rpc.RPC_STATUS) { host expr call RpcObjectInqType(&ObjUuid, &TypeUuid) stdcall lib "rpcrt4" }
+    pub fn RpcObjectSetType(ObjUuid ∈ guiddef.GUID, TypeUuid ∈ Option(ptr)) (r ∈ rpc.RPC_STATUS) { host expr call RpcObjectSetType(&ObjUuid, TypeUuid) stdcall lib "rpcrt4" }
+    pub fn RpcObjectSetType_TypeUuid(ObjUuid ∈ guiddef.GUID, TypeUuid ∈ guiddef.GUID) (r ∈ rpc.RPC_STATUS) { host expr call RpcObjectSetType(&ObjUuid, &TypeUuid) stdcall lib "rpcrt4" }
+    pub fn RpcServerListen(MinimumCallThreads ∈ minwindef.UINT, MaxCalls ∈ minwindef.UINT, DontWait ∈ minwindef.UINT) (r ∈ rpc.RPC_STATUS) { host expr call RpcServerListen stdcall lib "rpcrt4" }
+    pub fn RpcServerRegisterIf(IfSpec ∈ RPC_IF_HANDLE, MgrTypeUuid ∈ Option(ptr), MgrEpv ∈ Option(ptr)) (r ∈ rpc.RPC_STATUS) { host expr call RpcServerRegisterIf stdcall lib "rpcrt4" }
+    pub fn RpcServerRegisterIf_MgrTypeUuid(IfSpec ∈ RPC_IF_HANDLE, MgrTypeUuid ∈ guiddef.GUID, MgrEpv ∈ Option(ptr)) (r ∈ rpc.RPC_STATUS) { host expr call RpcServerRegisterIf(IfSpec, &MgrTypeUuid, MgrEpv) stdcall lib "rpcrt4" }
+    pub fn RpcServerRegisterIfEx(IfSpec ∈ RPC_IF_HANDLE, MgrTypeUuid ∈ Option(ptr), MgrEpv ∈ Option(ptr), Flags ∈ minwindef.UINT, MaxCalls ∈ minwindef.UINT, IfCallback ∈ Option(ptr)) (r ∈ rpc.RPC_STATUS) { host expr call RpcServerRegisterIfEx stdcall lib "rpcrt4" }
+    pub fn RpcServerRegisterIfEx_MgrTypeUuid(IfSpec ∈ RPC_IF_HANDLE, MgrTypeUuid ∈ guiddef.GUID, MgrEpv ∈ Option(ptr), Flags ∈ minwindef.UINT, MaxCalls ∈ minwindef.UINT, IfCallback ∈ Option(ptr)) (r ∈ rpc.RPC_STATUS) { host expr call RpcServerRegisterIfEx(IfSpec, &MgrTypeUuid, MgrEpv, Flags, MaxCalls, IfCallback) stdcall lib "rpcrt4" }
+    pub fn RpcServerRegisterIf2(IfSpec ∈ RPC_IF_HANDLE, MgrTypeUuid ∈ Option(ptr), MgrEpv ∈ Option(ptr), Flags ∈ minwindef.UINT, MaxCalls ∈ minwindef.UINT, MaxRpcSize ∈ minwindef.UINT, IfCallbackFn ∈ Option(ptr)) (r ∈ rpc.RPC_STATUS) { host expr call RpcServerRegisterIf2 stdcall lib "rpcrt4" }
+    pub fn RpcServerRegisterIf2_MgrTypeUuid(IfSpec ∈ RPC_IF_HANDLE, MgrTypeUuid ∈ guiddef.GUID, MgrEpv ∈ Option(ptr), Flags ∈ minwindef.UINT, MaxCalls ∈ minwindef.UINT, MaxRpcSize ∈ minwindef.UINT, IfCallbackFn ∈ Option(ptr)) (r ∈ rpc.RPC_STATUS) { host expr call RpcServerRegisterIf2(IfSpec, &MgrTypeUuid, MgrEpv, Flags, MaxCalls, MaxRpcSize, IfCallbackFn) stdcall lib "rpcrt4" }
+    pub fn RpcServerRegisterIf3(IfSpec ∈ RPC_IF_HANDLE, MgrTypeUuid ∈ Option(ptr), MgrEpv ∈ Option(ptr), Flags ∈ minwindef.UINT, MaxCalls ∈ minwindef.UINT, MaxRpcSize ∈ minwindef.UINT, IfCallback ∈ Option(ptr), SecurityDescriptor ∈ Option(ptr)) (r ∈ rpc.RPC_STATUS) { host expr call RpcServerRegisterIf3 stdcall lib "rpcrt4" }
+    pub fn RpcServerRegisterIf3_MgrTypeUuid(IfSpec ∈ RPC_IF_HANDLE, MgrTypeUuid ∈ guiddef.GUID, MgrEpv ∈ Option(ptr), Flags ∈ minwindef.UINT, MaxCalls ∈ minwindef.UINT, MaxRpcSize ∈ minwindef.UINT, IfCallback ∈ Option(ptr), SecurityDescriptor ∈ Option(ptr)) (r ∈ rpc.RPC_STATUS) { host expr call RpcServerRegisterIf3(IfSpec, &MgrTypeUuid, MgrEpv, Flags, MaxCalls, MaxRpcSize, IfCallback, SecurityDescriptor) stdcall lib "rpcrt4" }
+    pub fn RpcServerUnregisterIf(IfSpec ∈ Option(RPC_IF_HANDLE), MgrTypeUuid ∈ Option(ptr), WaitForCallsToComplete ∈ minwindef.UINT) (r ∈ rpc.RPC_STATUS) { host expr call RpcServerUnregisterIf stdcall lib "rpcrt4" }
+    pub fn RpcServerUnregisterIf_MgrTypeUuid(IfSpec ∈ Option(RPC_IF_HANDLE), MgrTypeUuid ∈ guiddef.GUID, WaitForCallsToComplete ∈ minwindef.UINT) (r ∈ rpc.RPC_STATUS) { host expr call RpcServerUnregisterIf(IfSpec, &MgrTypeUuid, WaitForCallsToComplete) stdcall lib "rpcrt4" }
+    pub fn RpcServerUnregisterIfEx(IfSpec ∈ Option(RPC_IF_HANDLE), MgrTypeUuid ∈ Option(ptr), RundownContextHandles ∈ minwindef.INT) (r ∈ rpc.RPC_STATUS) { host expr call RpcServerUnregisterIfEx stdcall lib "rpcrt4" }
+    pub fn RpcServerUnregisterIfEx_MgrTypeUuid(IfSpec ∈ Option(RPC_IF_HANDLE), MgrTypeUuid ∈ guiddef.GUID, RundownContextHandles ∈ minwindef.INT) (r ∈ rpc.RPC_STATUS) { host expr call RpcServerUnregisterIfEx(IfSpec, &MgrTypeUuid, RundownContextHandles) stdcall lib "rpcrt4" }
+    pub fn RpcServerUseAllProtseqs(MaxCalls ∈ minwindef.UINT, SecurityDescriptor ∈ Option(ptr)) (r ∈ rpc.RPC_STATUS) { host expr call RpcServerUseAllProtseqs stdcall lib "rpcrt4" }
+    pub fn RpcServerUseAllProtseqsEx(MaxCalls ∈ minwindef.UINT, SecurityDescriptor ∈ Option(ptr), Policy ∈ RPC_POLICY) (r ∈ rpc.RPC_STATUS) { host expr call RpcServerUseAllProtseqsEx(MaxCalls, SecurityDescriptor, &Policy) stdcall lib "rpcrt4" }
+    pub fn RpcServerUseAllProtseqsIf(MaxCalls ∈ minwindef.UINT, IfSpec ∈ RPC_IF_HANDLE, SecurityDescriptor ∈ Option(ptr)) (r ∈ rpc.RPC_STATUS) { host expr call RpcServerUseAllProtseqsIf stdcall lib "rpcrt4" }
+    pub fn RpcServerUseAllProtseqsIfEx(MaxCalls ∈ minwindef.UINT, IfSpec ∈ RPC_IF_HANDLE, SecurityDescriptor ∈ Option(ptr), Policy ∈ RPC_POLICY) (r ∈ rpc.RPC_STATUS) { host expr call RpcServerUseAllProtseqsIfEx(MaxCalls, IfSpec, SecurityDescriptor, &Policy) stdcall lib "rpcrt4" }
+    pub fn RpcServerUseProtseqA(Protseq ∈ minwindef.BYTE inout, MaxCalls ∈ minwindef.UINT, SecurityDescriptor ∈ Option(ptr)) (r ∈ rpc.RPC_STATUS) { host expr call RpcServerUseProtseqA(&Protseq, MaxCalls, SecurityDescriptor) stdcall lib "rpcrt4" }
+    pub fn RpcServerUseProtseqExA(Protseq ∈ minwindef.BYTE inout, MaxCalls ∈ minwindef.UINT, SecurityDescriptor ∈ Option(ptr), Policy ∈ RPC_POLICY) (r ∈ rpc.RPC_STATUS) { host expr call RpcServerUseProtseqExA(&Protseq, MaxCalls, SecurityDescriptor, &Policy) stdcall lib "rpcrt4" }
+    pub fn RpcServerUseProtseqEpA(Protseq ∈ minwindef.BYTE inout, MaxCalls ∈ minwindef.UINT, Endpoint ∈ minwindef.BYTE inout, SecurityDescriptor ∈ Option(ptr)) (r ∈ rpc.RPC_STATUS) { host expr call RpcServerUseProtseqEpA(&Protseq, MaxCalls, &Endpoint, SecurityDescriptor) stdcall lib "rpcrt4" }
+    pub fn RpcServerUseProtseqEpExA(Protseq ∈ minwindef.BYTE inout, MaxCalls ∈ minwindef.UINT, Endpoint ∈ minwindef.BYTE inout, SecurityDescriptor ∈ Option(ptr), Policy ∈ RPC_POLICY) (r ∈ rpc.RPC_STATUS) { host expr call RpcServerUseProtseqEpExA(&Protseq, MaxCalls, &Endpoint, SecurityDescriptor, &Policy) stdcall lib "rpcrt4" }
+    pub fn RpcServerUseProtseqIfA(Protseq ∈ minwindef.BYTE inout, MaxCalls ∈ minwindef.UINT, IfSpec ∈ RPC_IF_HANDLE, SecurityDescriptor ∈ Option(ptr)) (r ∈ rpc.RPC_STATUS) { host expr call RpcServerUseProtseqIfA(&Protseq, MaxCalls, IfSpec, SecurityDescriptor) stdcall lib "rpcrt4" }
+    pub fn RpcServerUseProtseqIfExA(Protseq ∈ minwindef.BYTE inout, MaxCalls ∈ minwindef.UINT, IfSpec ∈ RPC_IF_HANDLE, SecurityDescriptor ∈ Option(ptr), Policy ∈ RPC_POLICY) (r ∈ rpc.RPC_STATUS) { host expr call RpcServerUseProtseqIfExA(&Protseq, MaxCalls, IfSpec, SecurityDescriptor, &Policy) stdcall lib "rpcrt4" }
+    pub fn RpcServerYield() () { host stmt call RpcServerYield stdcall lib "rpcrt4" }
+    pub fn RpcMgmtIsServerListening(Binding ∈ Option(RPC_BINDING_HANDLE)) (r ∈ rpc.RPC_STATUS) { host expr call RpcMgmtIsServerListening stdcall lib "rpcrt4" }
+    pub fn RpcMgmtStopServerListening(Binding ∈ Option(RPC_BINDING_HANDLE)) (r ∈ rpc.RPC_STATUS) { host expr call RpcMgmtStopServerListening stdcall lib "rpcrt4" }
+    pub fn RpcMgmtWaitServerListen() (r ∈ rpc.RPC_STATUS) { host expr call RpcMgmtWaitServerListen stdcall lib "rpcrt4" }
+    pub fn RpcMgmtSetServerStackSize(ThreadStackSize ∈ minwindef.DWORD) (r ∈ rpc.RPC_STATUS) { host expr call RpcMgmtSetServerStackSize stdcall lib "rpcrt4" }
+    pub fn RpcSsDontSerializeContext() () { host stmt call RpcSsDontSerializeContext stdcall lib "rpcrt4" }
+    pub fn RpcMgmtEnableIdleCleanup() (r ∈ rpc.RPC_STATUS) { host expr call RpcMgmtEnableIdleCleanup stdcall lib "rpcrt4" }
+    pub fn RpcEpResolveBinding(Binding ∈ RPC_BINDING_HANDLE, IfSpec ∈ RPC_IF_HANDLE) (r ∈ rpc.RPC_STATUS) { host expr call RpcEpResolveBinding stdcall lib "rpcrt4" }
+    pub fn RpcImpersonateClient(BindingHandle ∈ Option(RPC_BINDING_HANDLE)) (r ∈ rpc.RPC_STATUS) { host expr call RpcImpersonateClient stdcall lib "rpcrt4" }
+    pub fn RpcImpersonateClient2(BindingHandle ∈ Option(RPC_BINDING_HANDLE)) (r ∈ rpc.RPC_STATUS) { host expr call RpcImpersonateClient2 stdcall lib "rpcrt4" }
+    pub fn RpcRevertToSelfEx(BindingHandle ∈ Option(RPC_BINDING_HANDLE)) (r ∈ rpc.RPC_STATUS) { host expr call RpcRevertToSelfEx stdcall lib "rpcrt4" }
+    pub fn RpcRevertToSelf() (r ∈ rpc.RPC_STATUS) { host expr call RpcRevertToSelf stdcall lib "rpcrt4" }
+    pub fn RpcImpersonateClientContainer(BindingHandle ∈ Option(RPC_BINDING_HANDLE)) (r ∈ rpc.RPC_STATUS) { host expr call RpcImpersonateClientContainer stdcall lib "rpcrt4" }
+    pub fn RpcRevertContainerImpersonation() (r ∈ rpc.RPC_STATUS) { host expr call RpcRevertContainerImpersonation stdcall lib "rpcrt4" }
+    pub fn RpcBindingSetAuthInfoA(Binding ∈ RPC_BINDING_HANDLE, ServerPrincName ∈ Option(ptr), AuthnLevel ∈ minwindef.DWORD, AuthnSvc ∈ minwindef.DWORD, AuthIdentity ∈ Option(RPC_AUTH_IDENTITY_HANDLE), AuthzSvc ∈ minwindef.DWORD) (r ∈ rpc.RPC_STATUS) { host expr call RpcBindingSetAuthInfoA stdcall lib "rpcrt4" }
+    pub fn RpcBindingSetAuthInfoA_ServerPrincName(Binding ∈ RPC_BINDING_HANDLE, ServerPrincName ∈ minwindef.BYTE inout, AuthnLevel ∈ minwindef.DWORD, AuthnSvc ∈ minwindef.DWORD, AuthIdentity ∈ Option(RPC_AUTH_IDENTITY_HANDLE), AuthzSvc ∈ minwindef.DWORD) (r ∈ rpc.RPC_STATUS) { host expr call RpcBindingSetAuthInfoA(Binding, &ServerPrincName, AuthnLevel, AuthnSvc, AuthIdentity, AuthzSvc) stdcall lib "rpcrt4" }
+    pub fn RpcBindingSetAuthInfoExA(Binding ∈ RPC_BINDING_HANDLE, ServerPrincName ∈ Option(ptr), AuthnLevel ∈ minwindef.DWORD, AuthnSvc ∈ minwindef.DWORD, AuthIdentity ∈ Option(RPC_AUTH_IDENTITY_HANDLE), AuthzSvc ∈ minwindef.DWORD, SecurityQos ∈ Option(ptr)) (r ∈ rpc.RPC_STATUS) { host expr call RpcBindingSetAuthInfoExA stdcall lib "rpcrt4" }
+    pub fn RpcBindingSetAuthInfoExA_ServerPrincName(Binding ∈ RPC_BINDING_HANDLE, ServerPrincName ∈ minwindef.BYTE inout, AuthnLevel ∈ minwindef.DWORD, AuthnSvc ∈ minwindef.DWORD, AuthIdentity ∈ Option(RPC_AUTH_IDENTITY_HANDLE), AuthzSvc ∈ minwindef.DWORD, SecurityQos ∈ Option(ptr)) (r ∈ rpc.RPC_STATUS) { host expr call RpcBindingSetAuthInfoExA(Binding, &ServerPrincName, AuthnLevel, AuthnSvc, AuthIdentity, AuthzSvc, SecurityQos) stdcall lib "rpcrt4" }
+    pub fn RpcBindingSetAuthInfoExA_SecurityQos(Binding ∈ RPC_BINDING_HANDLE, ServerPrincName ∈ Option(ptr), AuthnLevel ∈ minwindef.DWORD, AuthnSvc ∈ minwindef.DWORD, AuthIdentity ∈ Option(RPC_AUTH_IDENTITY_HANDLE), AuthzSvc ∈ minwindef.DWORD, SecurityQos ∈ RPC_SECURITY_QOS) (r ∈ rpc.RPC_STATUS) { host expr call RpcBindingSetAuthInfoExA(Binding, ServerPrincName, AuthnLevel, AuthnSvc, AuthIdentity, AuthzSvc, &SecurityQos) stdcall lib "rpcrt4" }
+    pub fn RpcServerCompleteSecurityCallback(BindingHandle ∈ RPC_BINDING_HANDLE, Status ∈ rpc.RPC_STATUS) (r ∈ rpc.RPC_STATUS) { host expr call RpcServerCompleteSecurityCallback stdcall lib "rpcrt4" }
+    pub fn RpcServerRegisterAuthInfoA(ServerPrincName ∈ Option(ptr), AuthnSvc ∈ minwindef.DWORD, GetKeyFn ∈ Option(ptr), Arg ∈ Option(ptr)) (r ∈ rpc.RPC_STATUS) { host expr call RpcServerRegisterAuthInfoA stdcall lib "rpcrt4" }
+    pub fn RpcServerRegisterAuthInfoA_ServerPrincName(ServerPrincName ∈ minwindef.BYTE inout, AuthnSvc ∈ minwindef.DWORD, GetKeyFn ∈ Option(ptr), Arg ∈ Option(ptr)) (r ∈ rpc.RPC_STATUS) { host expr call RpcServerRegisterAuthInfoA(&ServerPrincName, AuthnSvc, GetKeyFn, Arg) stdcall lib "rpcrt4" }
+    pub fn RpcRaiseException(exception ∈ rpc.RPC_STATUS) (∅) { host stmt call RpcRaiseException stdcall lib "rpcrt4" }
+    pub fn RpcTestCancel() (r ∈ rpc.RPC_STATUS) { host expr call RpcTestCancel stdcall lib "rpcrt4" }
+    pub fn RpcServerTestCancel(BindingHandle ∈ Option(RPC_BINDING_HANDLE)) (r ∈ rpc.RPC_STATUS) { host expr call RpcServerTestCancel stdcall lib "rpcrt4" }
+    pub fn UuidCreate() (Uuid ∈ guiddef.GUID, r ∈ rpc.RPC_STATUS) { host expr call UuidCreate(&Uuid) stdcall lib "rpcrt4" }
+    pub fn UuidCreateSequential() (Uuid ∈ guiddef.GUID, r ∈ rpc.RPC_STATUS) { host expr call UuidCreateSequential(&Uuid) stdcall lib "rpcrt4" }
+    pub fn UuidFromStringA(StringUuid ∈ Option(ptr)) (Uuid ∈ guiddef.GUID, r ∈ rpc.RPC_STATUS) { host expr call UuidFromStringA(StringUuid, &Uuid) stdcall lib "rpcrt4" }
+    pub fn UuidFromStringA_StringUuid(StringUuid ∈ minwindef.BYTE inout) (Uuid ∈ guiddef.GUID, r ∈ rpc.RPC_STATUS) { host expr call UuidFromStringA(&StringUuid, &Uuid) stdcall lib "rpcrt4" }
+    pub fn UuidCompare(Uuid1 ∈ guiddef.GUID, Uuid2 ∈ guiddef.GUID) (Status ∈ rpc.RPC_STATUS, r ∈ minwindef.INT) { host expr call UuidCompare(&Uuid1, &Uuid2, &Status) stdcall lib "rpcrt4" }
+    pub fn UuidCreateNil() (NilUuid ∈ guiddef.GUID, r ∈ rpc.RPC_STATUS) { host expr call UuidCreateNil(&NilUuid) stdcall lib "rpcrt4" }
+    pub fn UuidEqual(Uuid1 ∈ guiddef.GUID, Uuid2 ∈ guiddef.GUID) (Status ∈ rpc.RPC_STATUS, r ∈ minwindef.INT) { host expr call UuidEqual(&Uuid1, &Uuid2, &Status) stdcall lib "rpcrt4" }
+    pub fn UuidHash(Uuid ∈ guiddef.GUID) (Status ∈ rpc.RPC_STATUS, r ∈ minwindef.WORD) { host expr call UuidHash(&Uuid, &Status) stdcall lib "rpcrt4" }
+    pub fn UuidIsNil(Uuid ∈ guiddef.GUID) (Status ∈ rpc.RPC_STATUS, r ∈ minwindef.INT) { host expr call UuidIsNil(&Uuid, &Status) stdcall lib "rpcrt4" }
+    pub fn DceErrorInqTextA(RpcStatus ∈ rpc.RPC_STATUS, ErrorText ∈ Array(0..255) inout) (r ∈ rpc.RPC_STATUS) where len(ErrorText) >= 256 { host expr call DceErrorInqTextA stdcall lib "rpcrt4" }
+    pub fn RpcMgmtEpUnregister(EpBinding ∈ Option(RPC_BINDING_HANDLE), IfId ∈ RPC_IF_ID, Binding ∈ RPC_BINDING_HANDLE, ObjectUuid ∈ Option(ptr)) (r ∈ rpc.RPC_STATUS) { host expr call RpcMgmtEpUnregister(EpBinding, &IfId, Binding, ObjectUuid) stdcall lib "rpcrt4" }
+    pub fn RpcMgmtEpUnregister_ObjectUuid(EpBinding ∈ Option(RPC_BINDING_HANDLE), IfId ∈ RPC_IF_ID, Binding ∈ RPC_BINDING_HANDLE, ObjectUuid ∈ guiddef.GUID) (r ∈ rpc.RPC_STATUS) { host expr call RpcMgmtEpUnregister(EpBinding, &IfId, Binding, &ObjectUuid) stdcall lib "rpcrt4" }
+    pub fn RpcExceptionFilter(ExceptionCode ∈ minwindef.DWORD) (r ∈ minwindef.INT) { host expr call RpcExceptionFilter stdcall lib "rpcrt4" }
+    pub RPC_C_BINDING_INFINITE_TIMEOUT = 10
+    pub RPC_C_BINDING_MIN_TIMEOUT = 0
+    pub RPC_C_BINDING_DEFAULT_TIMEOUT = 5
+    pub RPC_C_BINDING_MAX_TIMEOUT = 9
+    pub RPC_C_CANCEL_INFINITE_TIMEOUT = -1
+    pub RPC_C_LISTEN_MAX_CALLS_DEFAULT = 1234
+    pub RPC_C_PROTSEQ_MAX_REQS_DEFAULT = 10
+    pub RPC_C_BIND_TO_ALL_NICS = 1
+    pub RPC_C_USE_INTERNET_PORT = 1
+    pub RPC_C_USE_INTRANET_PORT = 2
+    pub RPC_C_DONT_FAIL = 4
+    pub RPC_C_RPCHTTP_USE_LOAD_BALANCE = 8
+    pub RPC_C_TRY_ENFORCE_MAX_CALLS = 16
+    pub RPC_C_OPT_BINDING_NONCAUSAL = 9
+    pub RPC_C_OPT_SECURITY_CALLBACK = 10
+    pub RPC_C_OPT_UNIQUE_BINDING = 11
+    pub RPC_C_OPT_TRANS_SEND_BUFFER_SIZE = 5
+    pub RPC_C_OPT_CALL_TIMEOUT = 12
+    pub RPC_C_OPT_DONT_LINGER = 13
+    pub RPC_C_OPT_TRUST_PEER = 14
+    pub RPC_C_OPT_ASYNC_BLOCK = 15
+    pub RPC_C_OPT_OPTIMIZE_TIME = 16
+    pub RPC_C_OPT_MAX_OPTIONS = 17
+    pub RPC_C_FULL_CERT_CHAIN = 1
+    pub RPC_C_STATS_CALLS_IN = 0
+    pub RPC_C_STATS_CALLS_OUT = 1
+    pub RPC_C_STATS_PKTS_IN = 2
+    pub RPC_C_STATS_PKTS_OUT = 3
+    pub RPC_C_AUTHN_LEVEL_DEFAULT = 0
+    pub RPC_C_AUTHN_LEVEL_NONE = 1
+    pub RPC_C_AUTHN_LEVEL_CONNECT = 2
+    pub RPC_C_AUTHN_LEVEL_CALL = 3
+    pub RPC_C_AUTHN_LEVEL_PKT = 4
+    pub RPC_C_AUTHN_LEVEL_PKT_INTEGRITY = 5
+    pub RPC_C_AUTHN_LEVEL_PKT_PRIVACY = 6
+    pub RPC_C_IMP_LEVEL_DEFAULT = 0
+    pub RPC_C_IMP_LEVEL_ANONYMOUS = 1
+    pub RPC_C_IMP_LEVEL_IDENTIFY = 2
+    pub RPC_C_IMP_LEVEL_IMPERSONATE = 3
+    pub RPC_C_IMP_LEVEL_DELEGATE = 4
+    pub RPC_C_QOS_IDENTITY_STATIC = 0
+    pub RPC_C_QOS_IDENTITY_DYNAMIC = 1
+    pub RPC_C_QOS_CAPABILITIES_DEFAULT = 0
+    pub RPC_C_QOS_CAPABILITIES_MUTUAL_AUTH = 1
+    pub RPC_C_QOS_CAPABILITIES_MAKE_FULLSIC = 2
+    pub RPC_C_QOS_CAPABILITIES_ANY_AUTHORITY = 4
+    pub RPC_C_QOS_CAPABILITIES_IGNORE_DELEGATE_FAILURE = 8
+    pub RPC_C_QOS_CAPABILITIES_LOCAL_MA_HINT = 16
+    pub RPC_C_QOS_CAPABILITIES_SCHANNEL_FULL_AUTH_IDENTITY = 32
+    pub RPC_C_PROTECT_LEVEL_DEFAULT = 0
+    pub RPC_C_PROTECT_LEVEL_NONE = 1
+    pub RPC_C_PROTECT_LEVEL_CONNECT = 2
+    pub RPC_C_PROTECT_LEVEL_CALL = 3
+    pub RPC_C_PROTECT_LEVEL_PKT = 4
+    pub RPC_C_PROTECT_LEVEL_PKT_INTEGRITY = 5
+    pub RPC_C_PROTECT_LEVEL_PKT_PRIVACY = 6
+    pub RPC_C_AUTHN_NONE = 0
+    pub RPC_C_AUTHN_DCE_PRIVATE = 1
+    pub RPC_C_AUTHN_DCE_PUBLIC = 2
+    pub RPC_C_AUTHN_DEC_PUBLIC = 4
+    pub RPC_C_AUTHN_GSS_NEGOTIATE = 9
+    pub RPC_C_AUTHN_WINNT = 10
+    pub RPC_C_AUTHN_GSS_SCHANNEL = 14
+    pub RPC_C_AUTHN_GSS_KERBEROS = 16
+    pub RPC_C_AUTHN_DPA = 17
+    pub RPC_C_AUTHN_MSN = 18
+    pub RPC_C_AUTHN_DIGEST = 21
+    pub RPC_C_AUTHN_KERNEL = 20
+    pub RPC_C_AUTHN_NEGO_EXTENDER = 30
+    pub RPC_C_AUTHN_PKU2U = 31
+    pub RPC_C_AUTHN_LIVE_SSP = 32
+    pub RPC_C_AUTHN_LIVEXP_SSP = 35
+    pub RPC_C_AUTHN_CLOUD_AP = 36
+    pub RPC_C_AUTHN_MSONLINE = 82
+    pub RPC_C_AUTHN_MQ = 100
+    pub RPC_C_AUTHN_DEFAULT = 4294967295
+    pub RPC_C_SECURITY_QOS_VERSION = 1
+    pub RPC_C_SECURITY_QOS_VERSION_1 = 1
+    pub SEC_WINNT_AUTH_IDENTITY_ANSI = 1
+    pub SEC_WINNT_AUTH_IDENTITY_UNICODE = 2
+    pub RPC_C_SECURITY_QOS_VERSION_2 = 2
+    pub RPC_C_AUTHN_INFO_TYPE_HTTP = 1
+    pub RPC_C_HTTP_AUTHN_TARGET_SERVER = 1
+    pub RPC_C_HTTP_AUTHN_TARGET_PROXY = 2
+    pub RPC_C_HTTP_AUTHN_SCHEME_BASIC = 1
+    pub RPC_C_HTTP_AUTHN_SCHEME_NTLM = 2
+    pub RPC_C_HTTP_AUTHN_SCHEME_PASSPORT = 4
+    pub RPC_C_HTTP_AUTHN_SCHEME_DIGEST = 8
+    pub RPC_C_HTTP_AUTHN_SCHEME_NEGOTIATE = 16
+    pub RPC_C_HTTP_AUTHN_SCHEME_CERT = 65536
+    pub RPC_C_HTTP_FLAG_USE_SSL = 1
+    pub RPC_C_HTTP_FLAG_USE_FIRST_AUTH_SCHEME = 2
+    pub RPC_C_HTTP_FLAG_IGNORE_CERT_CN_INVALID = 8
+    pub RPC_C_HTTP_FLAG_ENABLE_CERT_REVOCATION_CHECK = 16
+    pub RPC_C_SECURITY_QOS_VERSION_3 = 3
+    pub RPC_C_SECURITY_QOS_VERSION_4 = 4
+    pub RPC_C_SECURITY_QOS_VERSION_5 = 5
+    pub RPC_PROTSEQ_TCP = 1
+    pub RPC_PROTSEQ_NMP = 2
+    pub RPC_PROTSEQ_LRPC = 3
+    pub RPC_PROTSEQ_HTTP = 4
+    pub RPC_BHT_OBJECT_UUID_VALID = 1
+    pub RPC_BHO_NONCAUSAL = 1
+    pub RPC_BHO_DONTLINGER = 2
+    pub RPC_BHO_EXCLUSIVE_AND_GUARANTEED = 4
+    pub RPC_C_AUTHZ_NONE = 0
+    pub RPC_C_AUTHZ_NAME = 1
+    pub RPC_C_AUTHZ_DCE = 2
+    pub RPC_C_AUTHZ_DEFAULT = 4294967295
+    pub DCE_C_ERROR_STRING_LEN = 256
+    pub RPC_C_EP_ALL_ELTS = 0
+    pub RPC_C_EP_MATCH_BY_IF = 1
+    pub RPC_C_EP_MATCH_BY_OBJ = 2
+    pub RPC_C_EP_MATCH_BY_BOTH = 3
+    pub RPC_C_VERS_ALL = 1
+    pub RPC_C_VERS_COMPATIBLE = 2
+    pub RPC_C_VERS_EXACT = 3
+    pub RPC_C_VERS_MAJOR_ONLY = 4
+    pub RPC_C_VERS_UPTO = 5
+    pub RPC_C_MGMT_INQ_IF_IDS = 0
+    pub RPC_C_MGMT_INQ_PRINC_NAME = 1
+    pub RPC_C_MGMT_INQ_STATS = 2
+    pub RPC_C_MGMT_IS_SERVER_LISTEN = 3
+    pub RPC_C_MGMT_STOP_SERVER_LISTEN = 4
+    pub RPC_C_PARM_MAX_PACKET_LENGTH = 1
+    pub RPC_C_PARM_BUFFER_LENGTH = 2
+    pub RPC_IF_AUTOLISTEN = 1
+    pub RPC_IF_OLE = 2
+    pub RPC_IF_ALLOW_UNKNOWN_AUTHORITY = 4
+    pub RPC_IF_ALLOW_SECURE_ONLY = 8
+    pub RPC_IF_ALLOW_CALLBACKS_WITH_NO_AUTH = 16
+    pub RPC_IF_ALLOW_LOCAL_ONLY = 32
+    pub RPC_IF_SEC_NO_CACHE = 64
+    pub RPC_IF_SEC_CACHE_PER_PROC = 128
+    pub RPC_IF_ASYNC_CALLBACK = 256
+    pub RPC_FW_IF_FLAG_DCOM = 1
+    pub RPCHTTP_RS_REDIRECT = 1
+    pub RPCHTTP_RS_ACCESS_1 = 2
+    pub RPCHTTP_RS_SESSION = 3
+    pub RPCHTTP_RS_ACCESS_2 = 4
+    pub RPCHTTP_RS_INTERFACE = 5
+}
+// left out, RPC_BINDING_HANDLE_TEMPLATE_V1_A: it holds a union no one member of which says it whole: RpcBindingCreateA
+// left out, RPC_BINDING_VECTOR: its last field, BindingH, is as long as the rest of it: RpcEpRegisterA, RpcEpRegisterNoReplaceA, RpcEpUnregister
+// left out, a handle answered through a pointer: RpcBindingCopy, RpcBindingFree, RpcBindingFromStringBindingA, RpcBindingInqAuthClientA, RpcBindingInqAuthClientExA, RpcBindingServerFromClient, RpcMgmtEpEltInqNextA, RpcServerInqBindingHandle
+// left out, a pointer to what the header does not say: RpcCancelThread, RpcCancelThreadEx, RpcSsGetContextBinding
+// left out, a pointer whose direction the header does not say: RpcBindingInqAuthInfoA, RpcBindingInqAuthInfoExA, RpcBindingToStringBindingA, RpcMgmtInqIfIds, RpcMgmtInqServerPrincNameA, RpcMgmtInqStats, RpcNetworkInqProtseqsA, RpcNsBindingInqEntryNameA, RpcServerInqBindings, RpcServerInqBindingsEx, RpcServerInqDefaultPrincNameA, RpcServerInqIf, RpcStringBindingComposeA, RpcStringBindingParseA, UuidToStringA
+// left out, a table of RPC_INTERFACE_TEMPLATEA, and a C table here is of bytes: RpcServerInterfaceGroupCreateA
+// left out, an address answered through a pointer: RpcBindingVectorFree, RpcMgmtEpEltInqBegin, RpcMgmtEpEltInqDone, RpcMgmtStatsVectorFree, RpcObjectSetInqFn, RpcProtseqVectorFreeA, RpcStringFreeA
+// left out, an address, RPC_INTERFACE_GROUP: RpcServerInterfaceGroupActivate, RpcServerInterfaceGroupClose, RpcServerInterfaceGroupDeactivate, RpcServerInterfaceGroupInqBindings
+// left out, it is given a function, and SAL does not say until when the host calls it: RpcMgmtSetAuthorizationFn
+// left out, it is in several DLLs, rpcns4.dll and rpcrt4.dll: RpcIfIdVectorFree
+// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): DceErrorInqTextW, RpcBindingCreateW, RpcBindingFromStringBindingW, RpcBindingInqAuthClientExW, RpcBindingInqAuthClientW, RpcBindingInqAuthInfoExW, RpcBindingInqAuthInfoW, RpcBindingSetAuthInfoExW, RpcBindingSetAuthInfoW, RpcBindingToStringBindingW, RpcEpRegisterNoReplaceW, RpcEpRegisterW, RpcMgmtEpEltInqNextW, RpcMgmtInqServerPrincNameW, RpcNetworkInqProtseqsW, RpcNetworkIsProtseqValidW, RpcNsBindingInqEntryNameW, RpcProtseqVectorFreeW, RpcServerInqDefaultPrincNameW, RpcServerInterfaceGroupCreateW, RpcServerRegisterAuthInfoW, RpcServerUseProtseqEpExW, RpcServerUseProtseqEpW, RpcServerUseProtseqExW, RpcServerUseProtseqIfExW, RpcServerUseProtseqIfW, RpcServerUseProtseqW, RpcStringBindingComposeW, RpcStringBindingParseW, RpcStringFreeW, UuidFromStringW, UuidToStringW

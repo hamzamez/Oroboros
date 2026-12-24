@@ -1,0 +1,147 @@
+fn	I_RpcNegotiateTransferSyntax	dll=rpcrt4 x86=4	__declspec(dllimport) RPC_STATUS __stdcall I_RpcNegotiateTransferSyntax(RPC_MESSAGE *Message)
+fn	I_RpcGetBuffer	dll=rpcrt4 x86=4	__declspec(dllimport) _Must_inspect_result_ RPC_STATUS __stdcall I_RpcGetBuffer(RPC_MESSAGE *Message)
+fn	I_RpcGetBufferWithObject	dll=rpcrt4 x86=8	__declspec(dllimport) RPC_STATUS __stdcall I_RpcGetBufferWithObject(RPC_MESSAGE *Message, UUID *ObjectUuid)
+fn	I_RpcSendReceive	dll=rpcrt4 x86=4	__declspec(dllimport) _Must_inspect_result_ RPC_STATUS __stdcall I_RpcSendReceive(RPC_MESSAGE *Message)
+fn	I_RpcFreeBuffer	dll=rpcrt4 x86=4	__declspec(dllimport) _Must_inspect_result_ RPC_STATUS __stdcall I_RpcFreeBuffer(RPC_MESSAGE *Message)
+fn	I_RpcSend	dll=rpcrt4 x86=4	__declspec(dllimport) _Must_inspect_result_ RPC_STATUS __stdcall I_RpcSend(PRPC_MESSAGE Message)
+fn	I_RpcReceive	dll=rpcrt4 x86=8	__declspec(dllimport) _Must_inspect_result_ RPC_STATUS __stdcall I_RpcReceive(PRPC_MESSAGE Message, unsigned int Size)
+fn	I_RpcFreePipeBuffer	dll=rpcrt4 x86=4	__declspec(dllimport) _Must_inspect_result_ RPC_STATUS __stdcall I_RpcFreePipeBuffer(RPC_MESSAGE *Message)
+fn	I_RpcReallocPipeBuffer	dll=rpcrt4 x86=8	__declspec(dllimport) _Must_inspect_result_ RPC_STATUS __stdcall I_RpcReallocPipeBuffer(_In_ PRPC_MESSAGE Message, unsigned int NewSize)
+fn	I_RpcRequestMutex	dll=rpcrt4 x86=4	__declspec(dllimport) void __stdcall I_RpcRequestMutex(I_RPC_MUTEX *Mutex)
+fn	I_RpcClearMutex	dll=rpcrt4 x86=4	__declspec(dllimport) void __stdcall I_RpcClearMutex(I_RPC_MUTEX Mutex)
+fn	I_RpcDeleteMutex	dll=rpcrt4 x86=4	__declspec(dllimport) void __stdcall I_RpcDeleteMutex(I_RPC_MUTEX Mutex)
+fn	I_RpcAllocate	dll=rpcrt4 x86=4	__declspec(dllimport) void *__stdcall I_RpcAllocate(unsigned int Size)
+fn	I_RpcFree	dll=rpcrt4 x86=4	__declspec(dllimport) void __stdcall I_RpcFree(void *Object)
+fn	I_RpcPauseExecution	dll=rpcrt4 x86=4	__declspec(dllimport) void __stdcall I_RpcPauseExecution(unsigned long Milliseconds)
+fn	I_RpcGetExtendedError	dll=rpcrt4 x86=0	__declspec(dllimport) RPC_STATUS __stdcall I_RpcGetExtendedError(void)
+fn	I_RpcSystemHandleTypeSpecificWork	dll=rpcrt4 x86=16	__declspec(dllimport) RPC_STATUS __stdcall I_RpcSystemHandleTypeSpecificWork(_Inout_ void *Handle, _In_ unsigned char ActualType, _In_ unsigned char IdlType, _In_ LRPC_SYSTEM_HANDLE_MARSHAL_DIRECTION MarshalDirection)
+fn	I_RpcGetCurrentCallHandle	dll=rpcrt4 x86=0	__declspec(dllimport) RPC_BINDING_HANDLE __stdcall I_RpcGetCurrentCallHandle(void)
+fn	I_RpcNsInterfaceExported	dll=rpcrt4 x86=12	__declspec(dllimport) RPC_STATUS __stdcall I_RpcNsInterfaceExported(unsigned long EntryNameSyntax, unsigned short *EntryName, RPC_SERVER_INTERFACE *RpcInterfaceInformation)
+fn	I_RpcNsInterfaceUnexported	dll=rpcrt4 x86=12	__declspec(dllimport) RPC_STATUS __stdcall I_RpcNsInterfaceUnexported(unsigned long EntryNameSyntax, unsigned short *EntryName, RPC_SERVER_INTERFACE *RpcInterfaceInformation)
+fn	I_RpcBindingToStaticStringBindingW	dll=rpcrt4 x86=8	__declspec(dllimport) RPC_STATUS __stdcall I_RpcBindingToStaticStringBindingW(RPC_BINDING_HANDLE Binding, unsigned short **StringBinding)
+fn	I_RpcBindingInqSecurityContext	dll=rpcrt4 x86=8	__declspec(dllimport) RPC_STATUS __stdcall I_RpcBindingInqSecurityContext(RPC_BINDING_HANDLE Binding, void **SecurityContextHandle)
+fn	I_RpcBindingInqSecurityContextKeyInfo	dll=rpcrt4 x86=8	__declspec(dllimport) RPC_STATUS __stdcall I_RpcBindingInqSecurityContextKeyInfo(_In_opt_ RPC_BINDING_HANDLE Binding, _Inout_ void *KeyInfo)
+fn	I_RpcBindingInqWireIdForSnego	dll=rpcrt4 x86=8	__declspec(dllimport) RPC_STATUS __stdcall I_RpcBindingInqWireIdForSnego(_In_ RPC_BINDING_HANDLE Binding, _Out_ unsigned char *WireId)
+fn	I_RpcBindingInqMarshalledTargetInfo	dll=rpcrt4 x86=12	__declspec(dllimport) RPC_STATUS __stdcall I_RpcBindingInqMarshalledTargetInfo(_In_ RPC_BINDING_HANDLE Binding, _Out_ unsigned long *MarshalledTargetInfoSize, RPC_CSTR *MarshalledTargetInfo)
+fn	I_RpcBindingInqLocalClientPID	dll=rpcrt4 x86=8	__declspec(dllimport) RPC_STATUS __stdcall I_RpcBindingInqLocalClientPID(RPC_BINDING_HANDLE Binding, unsigned long *Pid)
+fn	I_RpcBindingHandleToAsyncHandle	dll=rpcrt4 x86=8	__declspec(dllimport) RPC_STATUS __stdcall I_RpcBindingHandleToAsyncHandle(RPC_BINDING_HANDLE Binding, void **AsyncHandle)
+fn	I_RpcNsBindingSetEntryNameW	dll=rpcrt4 x86=12	__declspec(dllimport) _Must_inspect_result_ RPC_STATUS __stdcall I_RpcNsBindingSetEntryNameW(_In_ RPC_BINDING_HANDLE Binding, _In_ unsigned long EntryNameSyntax, _In_ RPC_WSTR EntryName)
+fn	I_RpcNsBindingSetEntryNameA	dll=rpcrt4 x86=12	__declspec(dllimport) _Must_inspect_result_ RPC_STATUS __stdcall I_RpcNsBindingSetEntryNameA(_In_ RPC_BINDING_HANDLE Binding, _In_ unsigned long EntryNameSyntax, _In_ RPC_CSTR EntryName)
+fn	I_RpcServerUseProtseqEp2A	dll=rpcrt4 x86=24	__declspec(dllimport) RPC_STATUS __stdcall I_RpcServerUseProtseqEp2A(_In_opt_ RPC_CSTR NetworkAddress, _In_ RPC_CSTR Protseq, _In_ unsigned int MaxCalls, _In_ RPC_CSTR Endpoint, _In_opt_ void *SecurityDescriptor, _In_ void *Policy)
+fn	I_RpcServerUseProtseqEp2W	dll=rpcrt4 x86=24	__declspec(dllimport) RPC_STATUS __stdcall I_RpcServerUseProtseqEp2W(_In_opt_ RPC_WSTR NetworkAddress, _In_ RPC_WSTR Protseq, _In_ unsigned int MaxCalls, _In_ RPC_WSTR Endpoint, _In_opt_ void *SecurityDescriptor, _In_ void *Policy)
+fn	I_RpcServerUseProtseq2W	dll=rpcrt4 x86=20	__declspec(dllimport) RPC_STATUS __stdcall I_RpcServerUseProtseq2W(_In_opt_ RPC_WSTR NetworkAddress, _In_ RPC_WSTR Protseq, _In_ unsigned int MaxCalls, _In_opt_ void *SecurityDescriptor, _In_ void *Policy)
+fn	I_RpcServerUseProtseq2A	dll=rpcrt4 x86=20	__declspec(dllimport) RPC_STATUS __stdcall I_RpcServerUseProtseq2A(_In_opt_ RPC_CSTR NetworkAddress, _In_ RPC_CSTR Protseq, _In_ unsigned int MaxCalls, _In_opt_ void *SecurityDescriptor, _In_ void *Policy)
+fn	I_RpcServerStartService	dll=rpcrt4 x86=12	__declspec(dllimport) RPC_STATUS __stdcall I_RpcServerStartService(_In_ RPC_WSTR Protseq, _In_ RPC_WSTR Endpoint, _In_ RPC_IF_HANDLE IfSpec)
+fn	I_RpcBindingInqDynamicEndpointW	dll=rpcrt4 x86=8	__declspec(dllimport) _Must_inspect_result_ RPC_STATUS __stdcall I_RpcBindingInqDynamicEndpointW(_In_ RPC_BINDING_HANDLE Binding, RPC_WSTR *DynamicEndpoint)
+fn	I_RpcBindingInqDynamicEndpointA	dll=rpcrt4 x86=8	__declspec(dllimport) _Must_inspect_result_ RPC_STATUS __stdcall I_RpcBindingInqDynamicEndpointA(_In_ RPC_BINDING_HANDLE Binding, RPC_CSTR *DynamicEndpoint)
+fn	I_RpcServerCheckClientRestriction	dll=rpcrt4 x86=4	__declspec(dllimport) RPC_STATUS __stdcall I_RpcServerCheckClientRestriction(RPC_BINDING_HANDLE Context)
+fn	I_RpcBindingInqTransportType	dll=rpcrt4 x86=8	__declspec(dllimport) _Must_inspect_result_ RPC_STATUS __stdcall I_RpcBindingInqTransportType(RPC_BINDING_HANDLE Binding, unsigned int *Type)
+fn	I_RpcIfInqTransferSyntaxes	dll=rpcrt4 x86=16	__declspec(dllimport) _Must_inspect_result_ RPC_STATUS __stdcall I_RpcIfInqTransferSyntaxes(RPC_IF_HANDLE RpcIfHandle, RPC_TRANSFER_SYNTAX *TransferSyntaxes, unsigned int TransferSyntaxSize, unsigned int *TransferSyntaxCount)
+fn	I_UuidCreate	dll=rpcrt4 x86=4	__declspec(dllimport) _Must_inspect_result_ RPC_STATUS __stdcall I_UuidCreate(UUID *Uuid)
+fn	I_RpcBindingCopy	dll=rpcrt4 x86=8	__declspec(dllimport) _Must_inspect_result_ RPC_STATUS __stdcall I_RpcBindingCopy(RPC_BINDING_HANDLE SourceBinding, RPC_BINDING_HANDLE *DestinationBinding)
+fn	I_RpcBindingIsClientLocal	dll=rpcrt4 x86=8	__declspec(dllimport) RPC_STATUS __stdcall I_RpcBindingIsClientLocal(RPC_BINDING_HANDLE BindingHandle, unsigned int *ClientLocalFlag)
+fn	I_RpcBindingCreateNP	dll=rpcrt4 x86=16	__declspec(dllimport) RPC_STATUS __stdcall I_RpcBindingCreateNP(_In_ RPC_WSTR ServerName, _In_ RPC_WSTR ServiceName, _In_ RPC_WSTR NetworkOptions, _Out_ RPC_BINDING_HANDLE *Binding)
+fn	I_RpcSsDontSerializeContext	dll=rpcrt4 x86=0	__declspec(dllimport) void __stdcall I_RpcSsDontSerializeContext(void)
+fn	I_RpcServerRegisterForwardFunction	dll=rpcrt4 x86=4	__declspec(dllimport) _Must_inspect_result_ RPC_STATUS __stdcall I_RpcServerRegisterForwardFunction(RPC_FORWARD_FUNCTION *pForwardFunction)
+fn	I_RpcServerInqAddressChangeFn	dll=rpcrt4 x86=0	RPC_ADDRESS_CHANGE_FN *__stdcall I_RpcServerInqAddressChangeFn(void)
+fn	I_RpcServerSetAddressChangeFn	dll=rpcrt4 x86=4	RPC_STATUS __stdcall I_RpcServerSetAddressChangeFn(RPC_ADDRESS_CHANGE_FN *pAddressChangeFn)
+fn	I_RpcServerInqLocalConnAddress	dll=rpcrt4 x86=16	__declspec(dllimport) RPC_STATUS __stdcall I_RpcServerInqLocalConnAddress(RPC_BINDING_HANDLE Binding, void *Buffer, unsigned long *BufferSize, unsigned long *AddressFormat)
+fn	I_RpcServerInqRemoteConnAddress	dll=rpcrt4 x86=16	__declspec(dllimport) RPC_STATUS __stdcall I_RpcServerInqRemoteConnAddress(RPC_BINDING_HANDLE Binding, void *Buffer, unsigned long *BufferSize, unsigned long *AddressFormat)
+fn	I_RpcSessionStrictContextHandle	dll=rpcrt4 x86=0	__declspec(dllimport) void __stdcall I_RpcSessionStrictContextHandle(void)
+fn	I_RpcTurnOnEEInfoPropagation	dll=rpcrt4 x86=0	__declspec(dllimport) RPC_STATUS __stdcall I_RpcTurnOnEEInfoPropagation(void)
+fn	I_RpcServerInqTransportType	dll=rpcrt4 x86=4	__declspec(dllimport) RPC_STATUS __stdcall I_RpcServerInqTransportType(unsigned int *Type)
+fn	I_RpcMapWin32Status	dll=rpcrt4 x86=4	__declspec(dllimport) long __stdcall I_RpcMapWin32Status(RPC_STATUS Status)
+fn	I_RpcRecordCalloutFailure	dll=rpcrt4 x86=12	__declspec(dllimport) void __stdcall I_RpcRecordCalloutFailure(RPC_STATUS RpcStatus, RDR_CALLOUT_STATE *CallOutState, unsigned short *DllName)
+fn	I_RpcMgmtEnableDedicatedThreadPool	dll=rpcrt4 x86=0	__declspec(dllimport) RPC_STATUS __stdcall I_RpcMgmtEnableDedicatedThreadPool(void)
+fn	I_RpcGetDefaultSD	dll=rpcrt4 x86=4	__declspec(dllimport) RPC_STATUS __stdcall I_RpcGetDefaultSD(_Out_ void **ppSecurityDescriptor)
+fn	I_RpcOpenClientProcess	dll=rpcrt4 x86=12	__declspec(dllimport) RPC_STATUS __stdcall I_RpcOpenClientProcess(_In_opt_ RPC_BINDING_HANDLE Binding, _In_ unsigned long DesiredAccess, void **ClientProcess)
+fn	I_RpcBindingIsServerLocal	dll=rpcrt4 x86=8	__declspec(dllimport) RPC_STATUS __stdcall I_RpcBindingIsServerLocal(_In_ RPC_BINDING_HANDLE Binding, _Out_ unsigned int *ServerLocalFlag)
+fn	I_RpcBindingSetPrivateOption	dll=rpcrt4 x86=12	RPC_STATUS __stdcall I_RpcBindingSetPrivateOption(_In_ RPC_BINDING_HANDLE hBinding, _In_ unsigned long option, _In_ ULONG_PTR optionValue)
+fn	I_RpcServerSubscribeForDisconnectNotification	dll=rpcrt4 x86=8	RPC_STATUS __stdcall I_RpcServerSubscribeForDisconnectNotification(_In_opt_ RPC_BINDING_HANDLE Binding, _In_opt_ void *hEvent)
+fn	I_RpcServerGetAssociationID	dll=rpcrt4 x86=8	RPC_STATUS __stdcall I_RpcServerGetAssociationID(_In_opt_ RPC_BINDING_HANDLE Binding, _Out_ unsigned long *AssociationID)
+fn	I_RpcServerDisableExceptionFilter	dll=rpcrt4 x86=0	__declspec(dllimport) long __stdcall I_RpcServerDisableExceptionFilter(void)
+fn	I_RpcServerSubscribeForDisconnectNotification2	dll=rpcrt4 x86=12	RPC_STATUS __stdcall I_RpcServerSubscribeForDisconnectNotification2(_In_opt_ RPC_BINDING_HANDLE Binding, _In_ void *hEvent, _Out_ UUID *SubscriptionId)
+fn	I_RpcServerUnsubscribeForDisconnectNotification	dll=rpcrt4 x86=20	RPC_STATUS __stdcall I_RpcServerUnsubscribeForDisconnectNotification(_In_opt_ RPC_BINDING_HANDLE Binding, _In_ UUID SubscriptionId)
+type	RPC_VERSION	pack=8/0	typedef struct _RPC_VERSION { unsigned short MajorVersion; unsigned short MinorVersion; } RPC_VERSION
+type	RPC_SYNTAX_IDENTIFIER,PRPC_SYNTAX_IDENTIFIER	pack=8/0	typedef struct _RPC_SYNTAX_IDENTIFIER { GUID SyntaxGUID; RPC_VERSION SyntaxVersion; } RPC_SYNTAX_IDENTIFIER, *PRPC_SYNTAX_IDENTIFIER
+type	RPC_MESSAGE,PRPC_MESSAGE	pack=8/0	typedef struct _RPC_MESSAGE { RPC_BINDING_HANDLE Handle; unsigned long DataRepresentation; void *Buffer; unsigned int BufferLength; unsigned int ProcNum; PRPC_SYNTAX_IDENTIFIER TransferSyntax; void *RpcInterfaceInformation; void *ReservedForRuntime; void *ManagerEpv; void *ImportContext; unsigned long RpcFlags; } RPC_MESSAGE, *PRPC_MESSAGE
+type	RPC_FORWARD_FUNCTION		typedef RPC_STATUS __stdcall RPC_FORWARD_FUNCTION(UUID *InterfaceId, RPC_VERSION *InterfaceVersion, UUID *ObjectId, unsigned char *Rpcpro, void **ppDestEndpoint)
+type	RPC_ADDRESS_CHANGE_FN		typedef void __stdcall RPC_ADDRESS_CHANGE_FN(void *arg)
+type	RPC_DISPATCH_FUNCTION		typedef void(__stdcall *RPC_DISPATCH_FUNCTION)(PRPC_MESSAGE Message)
+type	RPC_DISPATCH_TABLE,PRPC_DISPATCH_TABLE	pack=8/0	typedef struct { unsigned int DispatchTableCount; RPC_DISPATCH_FUNCTION *DispatchTable; LONG_PTR Reserved; } RPC_DISPATCH_TABLE, *PRPC_DISPATCH_TABLE
+type	RPC_PROTSEQ_ENDPOINT,PRPC_PROTSEQ_ENDPOINT	pack=8/0	typedef struct _RPC_PROTSEQ_ENDPOINT { unsigned char *RpcProtocolSequence; unsigned char *Endpoint; } RPC_PROTSEQ_ENDPOINT, *PRPC_PROTSEQ_ENDPOINT
+type	RPC_SERVER_INTERFACE,PRPC_SERVER_INTERFACE	pack=8/0	typedef struct _RPC_SERVER_INTERFACE { unsigned int Length; RPC_SYNTAX_IDENTIFIER InterfaceId; RPC_SYNTAX_IDENTIFIER TransferSyntax; PRPC_DISPATCH_TABLE DispatchTable; unsigned int RpcProtseqEndpointCount; PRPC_PROTSEQ_ENDPOINT RpcProtseqEndpoint; void *DefaultManagerEpv; void const *InterpreterInfo; unsigned int Flags; } RPC_SERVER_INTERFACE, *PRPC_SERVER_INTERFACE
+type	I_RPC_MUTEX		typedef void *I_RPC_MUTEX
+type	LRPC_SYSTEM_HANDLE_MARSHAL_DIRECTION		typedef enum _LRPC_SYSTEM_HANDLE_MARSHAL_DIRECTION { MarshalDirectionMarshal, MarshalDirectionUnmarshal } LRPC_SYSTEM_HANDLE_MARSHAL_DIRECTION
+type	RPC_TRANSFER_SYNTAX	pack=8/0	typedef struct _RPC_TRANSFER_SYNTAX { UUID Uuid; unsigned short VersMajor; unsigned short VersMinor; } RPC_TRANSFER_SYNTAX
+type	RDR_CALLOUT_STATE	pack=8/0	typedef struct _RDR_CALLOUT_STATE { RPC_STATUS LastError; void *LastEEInfo; RPC_HTTP_REDIRECTOR_STAGE LastCalledStage; unsigned short *ServerName; unsigned short *ServerPort; unsigned short *RemoteUser; unsigned short *AuthType; unsigned char ResourceTypePresent; unsigned char SessionIdPresent; unsigned char InterfacePresent; UUID ResourceType; UUID SessionId; RPC_SYNTAX_IDENTIFIER Interface; void *CertContext; } RDR_CALLOUT_STATE
+const	RPC_CONTEXT_HANDLE_DEFAULT_FLAGS	0
+const	RPC_CONTEXT_HANDLE_FLAGS	805306368
+const	RPC_CONTEXT_HANDLE_SERIALIZE	268435456
+const	RPC_CONTEXT_HANDLE_DONT_SERIALIZE	536870912
+const	RPC_TYPE_STRICT_CONTEXT_HANDLE	1073741824
+const	RPC_TYPE_DISCONNECT_EVENT_CONTEXT_HANDLE	2147483648
+const	RPC_NCA_FLAGS_DEFAULT	0
+const	RPC_NCA_FLAGS_IDEMPOTENT	1
+const	RPC_NCA_FLAGS_BROADCAST	2
+const	RPC_NCA_FLAGS_MAYBE	4
+const	RPCFLG_HAS_GUARANTEE	16
+const	RPCFLG_WINRT_REMOTE_ASYNC	32
+const	RPC_BUFFER_COMPLETE	4096
+const	RPC_BUFFER_PARTIAL	8192
+const	RPC_BUFFER_EXTRA	16384
+const	RPC_BUFFER_ASYNC	32768
+const	RPC_BUFFER_NONOTIFY	65536
+const	RPCFLG_MESSAGE	16777216
+const	RPCFLG_AUTO_COMPLETE	134217728
+const	RPCFLG_LOCAL_CALL	268435456
+const	RPCFLG_INPUT_SYNCHRONOUS	536870912
+const	RPCFLG_ASYNCHRONOUS	1073741824
+const	RPCFLG_NON_NDR	2147483648
+const	RPCFLG_HAS_MULTI_SYNTAXES	33554432
+const	RPCFLG_HAS_CALLBACK	67108864
+const	RPCFLG_ACCESSIBILITY_BIT1	1048576
+const	RPCFLG_ACCESSIBILITY_BIT2	2097152
+const	RPCFLG_ACCESS_LOCAL	4194304
+const	NDR_CUSTOM_OR_DEFAULT_ALLOCATOR	268435456
+const	NDR_DEFAULT_ALLOCATOR	536870912
+const	RPCFLG_NDR64_CONTAINS_ARM_LAYOUT	67108864
+const	RPCFLG_SENDER_WAITING_FOR_REPLY	8388608
+const	RPC_FLAGS_VALID_BIT	32768
+const	NT351_INTERFACE_SIZE	64
+const	RPC_INTERFACE_HAS_PIPES	1
+const	RPC_SYSTEM_HANDLE_FREE_UNRETRIEVED	1
+const	RPC_SYSTEM_HANDLE_FREE_RETRIEVED	2
+const	RPC_SYSTEM_HANDLE_FREE_ALL	3
+const	RPC_SYSTEM_HANDLE_FREE_ERROR_ON_CLOSE	4
+const	TRANSPORT_TYPE_CN	1
+const	TRANSPORT_TYPE_DG	2
+const	TRANSPORT_TYPE_LPC	4
+const	TRANSPORT_TYPE_WMSG	8
+const	RPC_P_ADDR_FORMAT_TCP_IPV4	1
+const	RPC_P_ADDR_FORMAT_TCP_IPV6	2
+const	RPC_C_OPT_SESSION_ID	6
+const	RPC_C_OPT_COOKIE_AUTH	7
+const	RPC_C_OPT_RESOURCE_TYPE_UUID	8
+const	RPC_PROXY_CONNECTION_TYPE_IN_PROXY	0
+const	RPC_PROXY_CONNECTION_TYPE_OUT_PROXY	1
+const	RPC_C_OPT_PRIVATE_SUPPRESS_WAKE	1
+const	RPC_C_OPT_PRIVATE_DO_NOT_DISTURB	2
+const	RPC_C_OPT_PRIVATE_BREAK_ON_SUSPEND	3
+const	PROTOCOL_NOT_LOADED	1
+const	PROTOCOL_LOADED	2
+const	PROTOCOL_ADDRESS_CHANGE	3
+const	MarshalDirectionMarshal	0
+const	MarshalDirectionUnmarshal	1
+const	RpcCurrentUniqueUser	1
+const	RpcBackEndConnectionAttempts	2
+const	RpcBackEndConnectionFailed	3
+const	RpcRequestsPerSecond	4
+const	RpcIncomingConnections	5
+const	RpcIncomingBandwidth	6
+const	RpcOutgoingBandwidth	7
+const	RpcAttemptedLbsDecisions	8
+const	RpcFailedLbsDecisions	9
+const	RpcAttemptedLbsMessages	10
+const	RpcFailedLbsMessages	11
+const	RpcLastCounter	12

@@ -1,0 +1,1093 @@
+fn	SetupGetInfInformationA	dll=setupapi x86=20	_Success_(return != 0) __declspec(dllimport) BOOL __stdcall SetupGetInfInformationA(_In_ LPCVOID InfSpec, _In_ DWORD SearchControl, _Out_writes_bytes_to_opt_(ReturnBufferSize, *RequiredSize) PSP_INF_INFORMATION ReturnBuffer, _In_ DWORD ReturnBufferSize, _Out_opt_ PDWORD RequiredSize)
+fn	SetupGetInfInformationW	dll=setupapi x86=20	_Success_(return != 0) __declspec(dllimport) BOOL __stdcall SetupGetInfInformationW(_In_ LPCVOID InfSpec, _In_ DWORD SearchControl, _Out_writes_bytes_to_opt_(ReturnBufferSize, *RequiredSize) PSP_INF_INFORMATION ReturnBuffer, _In_ DWORD ReturnBufferSize, _Out_opt_ PDWORD RequiredSize)
+fn	SetupQueryInfFileInformationA	dll=setupapi x86=20	__declspec(dllimport) BOOL __stdcall SetupQueryInfFileInformationA(_In_ PSP_INF_INFORMATION InfInformation, _In_ UINT InfIndex, _Out_writes_opt_(ReturnBufferSize) PSTR ReturnBuffer, _In_ DWORD ReturnBufferSize, _Out_opt_ PDWORD RequiredSize)
+fn	SetupQueryInfFileInformationW	dll=setupapi x86=20	__declspec(dllimport) BOOL __stdcall SetupQueryInfFileInformationW(_In_ PSP_INF_INFORMATION InfInformation, _In_ UINT InfIndex, _Out_writes_opt_(ReturnBufferSize) PWSTR ReturnBuffer, _In_ DWORD ReturnBufferSize, _Out_opt_ PDWORD RequiredSize)
+fn	SetupQueryInfOriginalFileInformationA	dll=setupapi x86=16	__declspec(dllimport) BOOL __stdcall SetupQueryInfOriginalFileInformationA(_In_ PSP_INF_INFORMATION InfInformation, _In_ UINT InfIndex, _In_opt_ PSP_ALTPLATFORM_INFO AlternatePlatformInfo, _Out_ PSP_ORIGINAL_FILE_INFO_A OriginalFileInfo)
+fn	SetupQueryInfOriginalFileInformationW	dll=setupapi x86=16	__declspec(dllimport) BOOL __stdcall SetupQueryInfOriginalFileInformationW(_In_ PSP_INF_INFORMATION InfInformation, _In_ UINT InfIndex, _In_opt_ PSP_ALTPLATFORM_INFO AlternatePlatformInfo, _Out_ PSP_ORIGINAL_FILE_INFO_W OriginalFileInfo)
+fn	SetupQueryInfVersionInformationA	dll=setupapi x86=24	__declspec(dllimport) BOOL __stdcall SetupQueryInfVersionInformationA(_In_ PSP_INF_INFORMATION InfInformation, _In_ UINT InfIndex, _In_opt_ PCSTR Key, _Out_writes_opt_(ReturnBufferSize) PSTR ReturnBuffer, _In_ DWORD ReturnBufferSize, _Out_opt_ PDWORD RequiredSize)
+fn	SetupQueryInfVersionInformationW	dll=setupapi x86=24	__declspec(dllimport) BOOL __stdcall SetupQueryInfVersionInformationW(_In_ PSP_INF_INFORMATION InfInformation, _In_ UINT InfIndex, _In_opt_ PCWSTR Key, _Out_writes_opt_(ReturnBufferSize) PWSTR ReturnBuffer, _In_ DWORD ReturnBufferSize, _Out_opt_ PDWORD RequiredSize)
+fn	SetupGetInfDriverStoreLocationA	dll=setupapi x86=24	__declspec(dllimport) BOOL __stdcall SetupGetInfDriverStoreLocationA(_In_ PCSTR FileName, _In_opt_ PSP_ALTPLATFORM_INFO AlternatePlatformInfo, _In_opt_ PCSTR LocaleName, _Out_writes_(ReturnBufferSize) PSTR ReturnBuffer, _In_ DWORD ReturnBufferSize, _Out_opt_ PDWORD RequiredSize)
+fn	SetupGetInfDriverStoreLocationW	dll=setupapi x86=24	__declspec(dllimport) BOOL __stdcall SetupGetInfDriverStoreLocationW(_In_ PCWSTR FileName, _In_opt_ PSP_ALTPLATFORM_INFO AlternatePlatformInfo, _In_opt_ PCWSTR LocaleName, _Out_writes_(ReturnBufferSize) PWSTR ReturnBuffer, _In_ DWORD ReturnBufferSize, _Out_opt_ PDWORD RequiredSize)
+fn	SetupGetInfPublishedNameA	dll=setupapi x86=16	__declspec(dllimport) BOOL __stdcall SetupGetInfPublishedNameA(_In_ PCSTR DriverStoreLocation, _Out_writes_(ReturnBufferSize) PSTR ReturnBuffer, _In_ DWORD ReturnBufferSize, _Out_opt_ PDWORD RequiredSize)
+fn	SetupGetInfPublishedNameW	dll=setupapi x86=16	__declspec(dllimport) BOOL __stdcall SetupGetInfPublishedNameW(_In_ PCWSTR DriverStoreLocation, _Out_writes_(ReturnBufferSize) PWSTR ReturnBuffer, _In_ DWORD ReturnBufferSize, _Out_opt_ PDWORD RequiredSize)
+fn	SetupGetInfFileListA	dll=setupapi x86=20	__declspec(dllimport) BOOL __stdcall SetupGetInfFileListA(_In_opt_ PCSTR DirectoryPath, _In_ DWORD InfStyle, _Out_writes_opt_(ReturnBufferSize) PSTR ReturnBuffer, _In_ DWORD ReturnBufferSize, _Out_opt_ PDWORD RequiredSize)
+fn	SetupGetInfFileListW	dll=setupapi x86=20	__declspec(dllimport) BOOL __stdcall SetupGetInfFileListW(_In_opt_ PCWSTR DirectoryPath, _In_ DWORD InfStyle, _Out_writes_(ReturnBufferSize) PWSTR ReturnBuffer, _In_ DWORD ReturnBufferSize, _Out_opt_ PDWORD RequiredSize)
+fn	SetupOpenInfFileW	dll=setupapi x86=16	__declspec(dllimport) HINF __stdcall SetupOpenInfFileW(_In_ PCWSTR FileName, _In_opt_ PCWSTR InfClass, _In_ DWORD InfStyle, _Out_opt_ PUINT ErrorLine)
+fn	SetupOpenInfFileA	dll=setupapi x86=16	__declspec(dllimport) HINF __stdcall SetupOpenInfFileA(_In_ PCSTR FileName, _In_opt_ PCSTR InfClass, _In_ DWORD InfStyle, _Out_opt_ PUINT ErrorLine)
+fn	SetupOpenMasterInf	dll=setupapi x86=0	__declspec(dllimport) HINF __stdcall SetupOpenMasterInf(void)
+fn	SetupOpenAppendInfFileW	dll=setupapi x86=12	__declspec(dllimport) BOOL __stdcall SetupOpenAppendInfFileW(_In_opt_ PCWSTR FileName, _In_ HINF InfHandle, _Out_opt_ PUINT ErrorLine)
+fn	SetupOpenAppendInfFileA	dll=setupapi x86=12	__declspec(dllimport) BOOL __stdcall SetupOpenAppendInfFileA(_In_opt_ PCSTR FileName, _In_ HINF InfHandle, _Out_opt_ PUINT ErrorLine)
+fn	SetupCloseInfFile	dll=setupapi x86=4	__declspec(dllimport) void __stdcall SetupCloseInfFile(_In_ HINF InfHandle)
+fn	SetupFindFirstLineA	dll=setupapi x86=16	__declspec(dllimport) BOOL __stdcall SetupFindFirstLineA(_In_ HINF InfHandle, _In_ PCSTR Section, _In_opt_ PCSTR Key, _Out_ PINFCONTEXT Context)
+fn	SetupFindFirstLineW	dll=setupapi x86=16	__declspec(dllimport) BOOL __stdcall SetupFindFirstLineW(_In_ HINF InfHandle, _In_ PCWSTR Section, _In_opt_ PCWSTR Key, _Out_ PINFCONTEXT Context)
+fn	SetupFindNextLine	dll=setupapi x86=8	__declspec(dllimport) BOOL __stdcall SetupFindNextLine(_In_ PINFCONTEXT ContextIn, _Out_ PINFCONTEXT ContextOut)
+fn	SetupFindNextMatchLineA	dll=setupapi x86=12	__declspec(dllimport) BOOL __stdcall SetupFindNextMatchLineA(_In_ PINFCONTEXT ContextIn, _In_opt_ PCSTR Key, _Out_ PINFCONTEXT ContextOut)
+fn	SetupFindNextMatchLineW	dll=setupapi x86=12	__declspec(dllimport) BOOL __stdcall SetupFindNextMatchLineW(_In_ PINFCONTEXT ContextIn, _In_opt_ PCWSTR Key, _Out_ PINFCONTEXT ContextOut)
+fn	SetupGetLineByIndexA	dll=setupapi x86=16	__declspec(dllimport) BOOL __stdcall SetupGetLineByIndexA(_In_ HINF InfHandle, _In_ PCSTR Section, _In_ DWORD Index, _Out_ PINFCONTEXT Context)
+fn	SetupGetLineByIndexW	dll=setupapi x86=16	__declspec(dllimport) BOOL __stdcall SetupGetLineByIndexW(_In_ HINF InfHandle, _In_ PCWSTR Section, _In_ DWORD Index, _Out_ PINFCONTEXT Context)
+fn	SetupGetLineCountA	dll=setupapi x86=8	__declspec(dllimport) LONG __stdcall SetupGetLineCountA(_In_ HINF InfHandle, _In_ PCSTR Section)
+fn	SetupGetLineCountW	dll=setupapi x86=8	__declspec(dllimport) LONG __stdcall SetupGetLineCountW(_In_ HINF InfHandle, _In_ PCWSTR Section)
+fn	SetupGetLineTextA	dll=setupapi x86=28	__declspec(dllimport) BOOL __stdcall SetupGetLineTextA(_In_opt_ PINFCONTEXT Context, _In_opt_ HINF InfHandle, _In_opt_ PCSTR Section, _In_opt_ PCSTR Key, _Out_writes_opt_(ReturnBufferSize) PSTR ReturnBuffer, _In_ DWORD ReturnBufferSize, _Out_opt_ PDWORD RequiredSize)
+fn	SetupGetLineTextW	dll=setupapi x86=28	__declspec(dllimport) BOOL __stdcall SetupGetLineTextW(_In_opt_ PINFCONTEXT Context, _In_opt_ HINF InfHandle, _In_opt_ PCWSTR Section, _In_opt_ PCWSTR Key, _Out_writes_opt_(ReturnBufferSize) PWSTR ReturnBuffer, _In_ DWORD ReturnBufferSize, _Out_opt_ PDWORD RequiredSize)
+fn	SetupGetFieldCount	dll=setupapi x86=4	__declspec(dllimport) DWORD __stdcall SetupGetFieldCount(_In_ PINFCONTEXT Context)
+fn	SetupGetStringFieldA	dll=setupapi x86=20	__declspec(dllimport) BOOL __stdcall SetupGetStringFieldA(_In_ PINFCONTEXT Context, _In_ DWORD FieldIndex, _Out_writes_opt_(ReturnBufferSize) PSTR ReturnBuffer, _In_ DWORD ReturnBufferSize, _Out_opt_ PDWORD RequiredSize)
+fn	SetupGetStringFieldW	dll=setupapi x86=20	__declspec(dllimport) BOOL __stdcall SetupGetStringFieldW(_In_ PINFCONTEXT Context, _In_ DWORD FieldIndex, _Out_writes_opt_(ReturnBufferSize) PWSTR ReturnBuffer, _In_ DWORD ReturnBufferSize, _Out_opt_ PDWORD RequiredSize)
+fn	SetupGetIntField	dll=setupapi x86=12	__declspec(dllimport) BOOL __stdcall SetupGetIntField(_In_ PINFCONTEXT Context, _In_ DWORD FieldIndex, _Out_ PINT IntegerValue)
+fn	SetupGetMultiSzFieldA	dll=setupapi x86=20	__declspec(dllimport) BOOL __stdcall SetupGetMultiSzFieldA(_In_ PINFCONTEXT Context, _In_ DWORD FieldIndex, _Out_writes_opt_(ReturnBufferSize) PSTR ReturnBuffer, _In_ DWORD ReturnBufferSize, _Out_opt_ LPDWORD RequiredSize)
+fn	SetupGetMultiSzFieldW	dll=setupapi x86=20	__declspec(dllimport) BOOL __stdcall SetupGetMultiSzFieldW(_In_ PINFCONTEXT Context, _In_ DWORD FieldIndex, _Out_writes_opt_(ReturnBufferSize) PWSTR ReturnBuffer, _In_ DWORD ReturnBufferSize, _Out_opt_ LPDWORD RequiredSize)
+fn	SetupGetBinaryField	dll=setupapi x86=20	_Success_(return != 0) __declspec(dllimport) BOOL __stdcall SetupGetBinaryField(_In_ PINFCONTEXT Context, _In_ DWORD FieldIndex, _Out_writes_bytes_to_opt_(ReturnBufferSize, *RequiredSize) PBYTE ReturnBuffer, _In_ DWORD ReturnBufferSize, _Out_opt_ LPDWORD RequiredSize)
+fn	SetupGetFileCompressionInfoA	dll=setupapi x86=20	__declspec(dllimport) DWORD __stdcall SetupGetFileCompressionInfoA(_In_ PCSTR SourceFileName, _Out_ PSTR *ActualSourceFileName, _Out_ PDWORD SourceFileSize, _Out_ PDWORD TargetFileSize, _Out_ PUINT CompressionType)
+fn	SetupGetFileCompressionInfoW	dll=setupapi x86=20	__declspec(dllimport) DWORD __stdcall SetupGetFileCompressionInfoW(_In_ PCWSTR SourceFileName, _Out_ PWSTR *ActualSourceFileName, _Out_ PDWORD SourceFileSize, _Out_ PDWORD TargetFileSize, _Out_ PUINT CompressionType)
+fn	SetupGetFileCompressionInfoExA	dll=setupapi x86=28	__declspec(dllimport) BOOL __stdcall SetupGetFileCompressionInfoExA(_In_ PCSTR SourceFileName, _In_reads_opt_(ActualSourceFileNameBufferLen) PSTR ActualSourceFileNameBuffer, _In_ DWORD ActualSourceFileNameBufferLen, _Out_opt_ PDWORD RequiredBufferLen, _Out_ PDWORD SourceFileSize, _Out_ PDWORD TargetFileSize, _Out_ PUINT CompressionType)
+fn	SetupGetFileCompressionInfoExW	dll=setupapi x86=28	__declspec(dllimport) BOOL __stdcall SetupGetFileCompressionInfoExW(_In_ PCWSTR SourceFileName, _In_reads_opt_(ActualSourceFileNameBufferLen) PWSTR ActualSourceFileNameBuffer, _In_ DWORD ActualSourceFileNameBufferLen, _Out_opt_ PDWORD RequiredBufferLen, _Out_ PDWORD SourceFileSize, _Out_ PDWORD TargetFileSize, _Out_ PUINT CompressionType)
+fn	SetupDecompressOrCopyFileA	dll=setupapi x86=12	__declspec(dllimport) DWORD __stdcall SetupDecompressOrCopyFileA(_In_ PCSTR SourceFileName, _In_ PCSTR TargetFileName, _In_opt_ PUINT CompressionType)
+fn	SetupDecompressOrCopyFileW	dll=setupapi x86=12	__declspec(dllimport) DWORD __stdcall SetupDecompressOrCopyFileW(_In_ PCWSTR SourceFileName, _In_ PCWSTR TargetFileName, _In_opt_ PUINT CompressionType)
+fn	SetupGetSourceFileLocationA	dll=setupapi x86=28	__declspec(dllimport) BOOL __stdcall SetupGetSourceFileLocationA(_In_ HINF InfHandle, _In_opt_ PINFCONTEXT InfContext, _In_opt_ PCSTR FileName, _Out_ PUINT SourceId, _Out_writes_opt_(ReturnBufferSize) PSTR ReturnBuffer, _In_ DWORD ReturnBufferSize, _Out_opt_ PDWORD RequiredSize)
+fn	SetupGetSourceFileLocationW	dll=setupapi x86=28	__declspec(dllimport) BOOL __stdcall SetupGetSourceFileLocationW(_In_ HINF InfHandle, _In_opt_ PINFCONTEXT InfContext, _In_opt_ PCWSTR FileName, _Out_ PUINT SourceId, _Out_writes_opt_(ReturnBufferSize) PWSTR ReturnBuffer, _In_ DWORD ReturnBufferSize, _Out_opt_ PDWORD RequiredSize)
+fn	SetupGetSourceFileSizeA	dll=setupapi x86=24	__declspec(dllimport) BOOL __stdcall SetupGetSourceFileSizeA(_In_ HINF InfHandle, _In_opt_ PINFCONTEXT InfContext, _In_opt_ PCSTR FileName, _In_opt_ PCSTR Section, _Out_ PDWORD FileSize, _In_ UINT RoundingFactor)
+fn	SetupGetSourceFileSizeW	dll=setupapi x86=24	__declspec(dllimport) BOOL __stdcall SetupGetSourceFileSizeW(_In_ HINF InfHandle, _In_opt_ PINFCONTEXT InfContext, _In_opt_ PCWSTR FileName, _In_opt_ PCWSTR Section, _Out_ PDWORD FileSize, _In_ UINT RoundingFactor)
+fn	SetupGetTargetPathA	dll=setupapi x86=24	__declspec(dllimport) BOOL __stdcall SetupGetTargetPathA(_In_ HINF InfHandle, _In_opt_ PINFCONTEXT InfContext, _In_opt_ PCSTR Section, _Out_writes_opt_(ReturnBufferSize) PSTR ReturnBuffer, _In_ DWORD ReturnBufferSize, _Out_opt_ PDWORD RequiredSize)
+fn	SetupGetTargetPathW	dll=setupapi x86=24	__declspec(dllimport) BOOL __stdcall SetupGetTargetPathW(_In_ HINF InfHandle, _In_opt_ PINFCONTEXT InfContext, _In_opt_ PCWSTR Section, _Out_writes_opt_(ReturnBufferSize) PWSTR ReturnBuffer, _In_ DWORD ReturnBufferSize, _Out_opt_ PDWORD RequiredSize)
+fn	SetupSetSourceListA	dll=setupapi x86=12	__declspec(dllimport) BOOL __stdcall SetupSetSourceListA(_In_ DWORD Flags, _In_reads_(SourceCount) PCSTR *SourceList, _In_ UINT SourceCount)
+fn	SetupSetSourceListW	dll=setupapi x86=12	__declspec(dllimport) BOOL __stdcall SetupSetSourceListW(_In_ DWORD Flags, _In_reads_(SourceCount) PCWSTR *SourceList, _In_ UINT SourceCount)
+fn	SetupCancelTemporarySourceList	dll=setupapi x86=0	__declspec(dllimport) BOOL __stdcall SetupCancelTemporarySourceList(void)
+fn	SetupAddToSourceListA	dll=setupapi x86=8	__declspec(dllimport) BOOL __stdcall SetupAddToSourceListA(_In_ DWORD Flags, _In_ PCSTR Source)
+fn	SetupAddToSourceListW	dll=setupapi x86=8	__declspec(dllimport) BOOL __stdcall SetupAddToSourceListW(_In_ DWORD Flags, _In_ PCWSTR Source)
+fn	SetupRemoveFromSourceListA	dll=setupapi x86=8	__declspec(dllimport) BOOL __stdcall SetupRemoveFromSourceListA(_In_ DWORD Flags, _In_ PCSTR Source)
+fn	SetupRemoveFromSourceListW	dll=setupapi x86=8	__declspec(dllimport) BOOL __stdcall SetupRemoveFromSourceListW(_In_ DWORD Flags, _In_ PCWSTR Source)
+fn	SetupQuerySourceListA	dll=setupapi x86=12	__declspec(dllimport) BOOL __stdcall SetupQuerySourceListA(_In_ DWORD Flags, PCSTR **List, _Out_ PUINT Count)
+fn	SetupQuerySourceListW	dll=setupapi x86=12	__declspec(dllimport) BOOL __stdcall SetupQuerySourceListW(_In_ DWORD Flags, PCWSTR **List, _Out_ PUINT Count)
+fn	SetupFreeSourceListA	dll=setupapi x86=8	__declspec(dllimport) BOOL __stdcall SetupFreeSourceListA(_Inout_ PCSTR **List, _In_ UINT Count)
+fn	SetupFreeSourceListW	dll=setupapi x86=8	__declspec(dllimport) BOOL __stdcall SetupFreeSourceListW(_Inout_ PCWSTR **List, _In_ UINT Count)
+fn	SetupPromptForDiskA	dll=setupapi x86=40	__declspec(dllimport) UINT __stdcall SetupPromptForDiskA(_In_ HWND hwndParent, _In_opt_ PCSTR DialogTitle, _In_opt_ PCSTR DiskName, _In_opt_ PCSTR PathToSource, _In_ PCSTR FileSought, _In_opt_ PCSTR TagFile, _In_ DWORD DiskPromptStyle, _Out_writes_opt_(PathBufferSize) PSTR PathBuffer, _In_ DWORD PathBufferSize, _Out_opt_ PDWORD PathRequiredSize)
+fn	SetupPromptForDiskW	dll=setupapi x86=40	__declspec(dllimport) UINT __stdcall SetupPromptForDiskW(_In_ HWND hwndParent, _In_opt_ PCWSTR DialogTitle, _In_opt_ PCWSTR DiskName, _In_opt_ PCWSTR PathToSource, _In_ PCWSTR FileSought, _In_opt_ PCWSTR TagFile, _In_ DWORD DiskPromptStyle, _Out_writes_opt_(PathBufferSize) PWSTR PathBuffer, _In_ DWORD PathBufferSize, _Out_opt_ PDWORD PathRequiredSize)
+fn	SetupCopyErrorA	dll=setupapi x86=44	__declspec(dllimport) UINT __stdcall SetupCopyErrorA(_In_ HWND hwndParent, _In_opt_ PCSTR DialogTitle, _In_opt_ PCSTR DiskName, _In_ PCSTR PathToSource, _In_ PCSTR SourceFile, _In_opt_ PCSTR TargetPathFile, _In_ UINT Win32ErrorCode, _In_ DWORD Style, _Out_writes_opt_(PathBufferSize) PSTR PathBuffer, _In_ DWORD PathBufferSize, _Out_opt_ PDWORD PathRequiredSize)
+fn	SetupCopyErrorW	dll=setupapi x86=44	__declspec(dllimport) UINT __stdcall SetupCopyErrorW(_In_ HWND hwndParent, _In_opt_ PCWSTR DialogTitle, _In_opt_ PCWSTR DiskName, _In_ PCWSTR PathToSource, _In_ PCWSTR SourceFile, _In_opt_ PCWSTR TargetPathFile, _In_ UINT Win32ErrorCode, _In_ DWORD Style, _Out_writes_opt_(PathBufferSize) PWSTR PathBuffer, _In_ DWORD PathBufferSize, _Out_opt_ PDWORD PathRequiredSize)
+fn	SetupRenameErrorA	dll=setupapi x86=24	__declspec(dllimport) UINT __stdcall SetupRenameErrorA(_In_ HWND hwndParent, _In_opt_ PCSTR DialogTitle, _In_ PCSTR SourceFile, _In_ PCSTR TargetFile, _In_ UINT Win32ErrorCode, _In_ DWORD Style)
+fn	SetupRenameErrorW	dll=setupapi x86=24	__declspec(dllimport) UINT __stdcall SetupRenameErrorW(_In_ HWND hwndParent, _In_opt_ PCWSTR DialogTitle, _In_ PCWSTR SourceFile, _In_ PCWSTR TargetFile, _In_ UINT Win32ErrorCode, _In_ DWORD Style)
+fn	SetupDeleteErrorA	dll=setupapi x86=20	__declspec(dllimport) UINT __stdcall SetupDeleteErrorA(_In_ HWND hwndParent, _In_opt_ PCSTR DialogTitle, _In_ PCSTR File, _In_ UINT Win32ErrorCode, _In_ DWORD Style)
+fn	SetupDeleteErrorW	dll=setupapi x86=20	__declspec(dllimport) UINT __stdcall SetupDeleteErrorW(_In_ HWND hwndParent, _In_opt_ PCWSTR DialogTitle, _In_ PCWSTR File, _In_ UINT Win32ErrorCode, _In_ DWORD Style)
+fn	SetupBackupErrorA	dll=setupapi x86=24	__declspec(dllimport) UINT __stdcall SetupBackupErrorA(_In_ HWND hwndParent, _In_opt_ PCSTR DialogTitle, _In_ PCSTR SourceFile, _In_opt_ PCSTR TargetFile, _In_ UINT Win32ErrorCode, _In_ DWORD Style)
+fn	SetupBackupErrorW	dll=setupapi x86=24	__declspec(dllimport) UINT __stdcall SetupBackupErrorW(_In_ HWND hwndParent, _In_opt_ PCWSTR DialogTitle, _In_ PCWSTR SourceFile, _In_opt_ PCWSTR TargetFile, _In_ UINT Win32ErrorCode, _In_ DWORD Style)
+fn	SetupSetDirectoryIdA	dll=setupapi x86=12	__declspec(dllimport) BOOL __stdcall SetupSetDirectoryIdA(_In_ HINF InfHandle, _In_ DWORD Id, _In_opt_ PCSTR Directory)
+fn	SetupSetDirectoryIdW	dll=setupapi x86=12	__declspec(dllimport) BOOL __stdcall SetupSetDirectoryIdW(_In_ HINF InfHandle, _In_ DWORD Id, _In_opt_ PCWSTR Directory)
+fn	SetupSetDirectoryIdExA	dll=setupapi x86=24	__declspec(dllimport) BOOL __stdcall SetupSetDirectoryIdExA(_In_ HINF InfHandle, _In_ DWORD Id, _In_opt_ PCSTR Directory, _In_ DWORD Flags, _Reserved_ DWORD Reserved1, _Reserved_ PVOID Reserved2)
+fn	SetupSetDirectoryIdExW	dll=setupapi x86=24	__declspec(dllimport) BOOL __stdcall SetupSetDirectoryIdExW(_In_ HINF InfHandle, _In_ DWORD Id, _In_opt_ PCWSTR Directory, _In_ DWORD Flags, _Reserved_ DWORD Reserved1, _Reserved_ PVOID Reserved2)
+fn	SetupGetSourceInfoA	dll=setupapi x86=24	__declspec(dllimport) BOOL __stdcall SetupGetSourceInfoA(_In_ HINF InfHandle, _In_ UINT SourceId, _In_ UINT InfoDesired, _Out_writes_opt_(ReturnBufferSize) PSTR ReturnBuffer, _In_ DWORD ReturnBufferSize, _Out_opt_ PDWORD RequiredSize)
+fn	SetupGetSourceInfoW	dll=setupapi x86=24	__declspec(dllimport) BOOL __stdcall SetupGetSourceInfoW(_In_ HINF InfHandle, _In_ UINT SourceId, _In_ UINT InfoDesired, _Out_writes_opt_(ReturnBufferSize) PWSTR ReturnBuffer, _In_ DWORD ReturnBufferSize, _Out_opt_ PDWORD RequiredSize)
+fn	SetupInstallFileA	dll=setupapi x86=32	__declspec(dllimport) BOOL __stdcall SetupInstallFileA(_In_opt_ HINF InfHandle, _In_opt_ PINFCONTEXT InfContext, _In_opt_ PCSTR SourceFile, _In_opt_ PCSTR SourcePathRoot, _In_opt_ PCSTR DestinationName, _In_ DWORD CopyStyle, _In_opt_ PSP_FILE_CALLBACK_A CopyMsgHandler, _In_opt_ PVOID Context)
+fn	SetupInstallFileW	dll=setupapi x86=32	__declspec(dllimport) BOOL __stdcall SetupInstallFileW(_In_opt_ HINF InfHandle, _In_opt_ PINFCONTEXT InfContext, _In_opt_ PCWSTR SourceFile, _In_opt_ PCWSTR SourcePathRoot, _In_opt_ PCWSTR DestinationName, _In_ DWORD CopyStyle, _In_opt_ PSP_FILE_CALLBACK_W CopyMsgHandler, _In_opt_ PVOID Context)
+fn	SetupInstallFileExA	dll=setupapi x86=36	__declspec(dllimport) BOOL __stdcall SetupInstallFileExA(_In_opt_ HINF InfHandle, _In_opt_ PINFCONTEXT InfContext, _In_opt_ PCSTR SourceFile, _In_opt_ PCSTR SourcePathRoot, _In_opt_ PCSTR DestinationName, _In_ DWORD CopyStyle, _In_opt_ PSP_FILE_CALLBACK_A CopyMsgHandler, _In_opt_ PVOID Context, _Out_ PBOOL FileWasInUse)
+fn	SetupInstallFileExW	dll=setupapi x86=36	__declspec(dllimport) BOOL __stdcall SetupInstallFileExW(_In_opt_ HINF InfHandle, _In_opt_ PINFCONTEXT InfContext, _In_opt_ PCWSTR SourceFile, _In_opt_ PCWSTR SourcePathRoot, _In_opt_ PCWSTR DestinationName, _In_ DWORD CopyStyle, _In_opt_ PSP_FILE_CALLBACK_W CopyMsgHandler, _In_opt_ PVOID Context, _Out_ PBOOL FileWasInUse)
+fn	SetupOpenFileQueue	dll=setupapi x86=0	__declspec(dllimport) HSPFILEQ __stdcall SetupOpenFileQueue(void)
+fn	SetupCloseFileQueue	dll=setupapi x86=4	__declspec(dllimport) BOOL __stdcall SetupCloseFileQueue(_In_ HSPFILEQ QueueHandle)
+fn	SetupSetFileQueueAlternatePlatformA	dll=setupapi x86=12	__declspec(dllimport) BOOL __stdcall SetupSetFileQueueAlternatePlatformA(_In_ HSPFILEQ QueueHandle, _In_opt_ PSP_ALTPLATFORM_INFO AlternatePlatformInfo, _In_opt_ PCSTR AlternateDefaultCatalogFile)
+fn	SetupSetFileQueueAlternatePlatformW	dll=setupapi x86=12	__declspec(dllimport) BOOL __stdcall SetupSetFileQueueAlternatePlatformW(_In_ HSPFILEQ QueueHandle, _In_opt_ PSP_ALTPLATFORM_INFO AlternatePlatformInfo, _In_opt_ PCWSTR AlternateDefaultCatalogFile)
+fn	SetupSetPlatformPathOverrideA	dll=setupapi x86=4	__declspec(dllimport) BOOL __stdcall SetupSetPlatformPathOverrideA(_In_opt_ PCSTR Override)
+fn	SetupSetPlatformPathOverrideW	dll=setupapi x86=4	__declspec(dllimport) BOOL __stdcall SetupSetPlatformPathOverrideW(_In_opt_ PCWSTR Override)
+fn	SetupQueueCopyA	dll=setupapi x86=36	__declspec(dllimport) BOOL __stdcall SetupQueueCopyA(_In_ HSPFILEQ QueueHandle, _In_opt_ PCSTR SourceRootPath, _In_opt_ PCSTR SourcePath, _In_ PCSTR SourceFilename, _In_opt_ PCSTR SourceDescription, _In_opt_ PCSTR SourceTagfile, _In_ PCSTR TargetDirectory, _In_opt_ PCSTR TargetFilename, _In_ DWORD CopyStyle)
+fn	SetupQueueCopyW	dll=setupapi x86=36	__declspec(dllimport) BOOL __stdcall SetupQueueCopyW(_In_ HSPFILEQ QueueHandle, _In_opt_ PCWSTR SourceRootPath, _In_opt_ PCWSTR SourcePath, _In_ PCWSTR SourceFilename, _In_opt_ PCWSTR SourceDescription, _In_opt_ PCWSTR SourceTagfile, _In_ PCWSTR TargetDirectory, _In_opt_ PCWSTR TargetFilename, _In_ DWORD CopyStyle)
+fn	SetupQueueCopyIndirectA	dll=setupapi x86=4	__declspec(dllimport) BOOL __stdcall SetupQueueCopyIndirectA(_In_ PSP_FILE_COPY_PARAMS_A CopyParams)
+fn	SetupQueueCopyIndirectW	dll=setupapi x86=4	__declspec(dllimport) BOOL __stdcall SetupQueueCopyIndirectW(_In_ PSP_FILE_COPY_PARAMS_W CopyParams)
+fn	SetupQueueDefaultCopyA	dll=setupapi x86=24	__declspec(dllimport) BOOL __stdcall SetupQueueDefaultCopyA(_In_ HSPFILEQ QueueHandle, _In_ HINF InfHandle, _In_opt_ PCSTR SourceRootPath, _In_ PCSTR SourceFilename, _In_opt_ PCSTR TargetFilename, _In_ DWORD CopyStyle)
+fn	SetupQueueDefaultCopyW	dll=setupapi x86=24	__declspec(dllimport) BOOL __stdcall SetupQueueDefaultCopyW(_In_ HSPFILEQ QueueHandle, _In_ HINF InfHandle, _In_opt_ PCWSTR SourceRootPath, _In_ PCWSTR SourceFilename, _In_opt_ PCWSTR TargetFilename, _In_ DWORD CopyStyle)
+fn	SetupQueueCopySectionA	dll=setupapi x86=24	__declspec(dllimport) BOOL __stdcall SetupQueueCopySectionA(_In_ HSPFILEQ QueueHandle, _In_opt_ PCSTR SourceRootPath, _In_ HINF InfHandle, _In_opt_ HINF ListInfHandle, _In_ PCSTR Section, _In_ DWORD CopyStyle)
+fn	SetupQueueCopySectionW	dll=setupapi x86=24	__declspec(dllimport) BOOL __stdcall SetupQueueCopySectionW(_In_ HSPFILEQ QueueHandle, _In_opt_ PCWSTR SourceRootPath, _In_ HINF InfHandle, _In_opt_ HINF ListInfHandle, _In_ PCWSTR Section, _In_ DWORD CopyStyle)
+fn	SetupQueueDeleteA	dll=setupapi x86=12	__declspec(dllimport) BOOL __stdcall SetupQueueDeleteA(_In_ HSPFILEQ QueueHandle, _In_ PCSTR PathPart1, _In_opt_ PCSTR PathPart2)
+fn	SetupQueueDeleteW	dll=setupapi x86=12	__declspec(dllimport) BOOL __stdcall SetupQueueDeleteW(_In_ HSPFILEQ QueueHandle, _In_ PCWSTR PathPart1, _In_opt_ PCWSTR PathPart2)
+fn	SetupQueueDeleteSectionA	dll=setupapi x86=16	__declspec(dllimport) BOOL __stdcall SetupQueueDeleteSectionA(_In_ HSPFILEQ QueueHandle, _In_ HINF InfHandle, _In_opt_ HINF ListInfHandle, _In_ PCSTR Section)
+fn	SetupQueueDeleteSectionW	dll=setupapi x86=16	__declspec(dllimport) BOOL __stdcall SetupQueueDeleteSectionW(_In_ HSPFILEQ QueueHandle, _In_ HINF InfHandle, _In_opt_ HINF ListInfHandle, _In_ PCWSTR Section)
+fn	SetupQueueRenameA	dll=setupapi x86=20	__declspec(dllimport) BOOL __stdcall SetupQueueRenameA(_In_ HSPFILEQ QueueHandle, _In_ PCSTR SourcePath, _In_opt_ PCSTR SourceFilename, _In_opt_ PCSTR TargetPath, _In_ PCSTR TargetFilename)
+fn	SetupQueueRenameW	dll=setupapi x86=20	__declspec(dllimport) BOOL __stdcall SetupQueueRenameW(_In_ HSPFILEQ QueueHandle, _In_ PCWSTR SourcePath, _In_opt_ PCWSTR SourceFilename, _In_opt_ PCWSTR TargetPath, _In_ PCWSTR TargetFilename)
+fn	SetupQueueRenameSectionA	dll=setupapi x86=16	__declspec(dllimport) BOOL __stdcall SetupQueueRenameSectionA(_In_ HSPFILEQ QueueHandle, _In_ HINF InfHandle, _In_opt_ HINF ListInfHandle, _In_ PCSTR Section)
+fn	SetupQueueRenameSectionW	dll=setupapi x86=16	__declspec(dllimport) BOOL __stdcall SetupQueueRenameSectionW(_In_ HSPFILEQ QueueHandle, _In_ HINF InfHandle, _In_opt_ HINF ListInfHandle, _In_ PCWSTR Section)
+fn	SetupCommitFileQueueA	dll=setupapi x86=16	__declspec(dllimport) BOOL __stdcall SetupCommitFileQueueA(_In_opt_ HWND Owner, _In_ HSPFILEQ QueueHandle, _In_ PSP_FILE_CALLBACK_A MsgHandler, _In_ PVOID Context)
+fn	SetupCommitFileQueueW	dll=setupapi x86=16	__declspec(dllimport) BOOL __stdcall SetupCommitFileQueueW(_In_opt_ HWND Owner, _In_ HSPFILEQ QueueHandle, _In_ PSP_FILE_CALLBACK_W MsgHandler, _In_ PVOID Context)
+fn	SetupScanFileQueueA	dll=setupapi x86=24	__declspec(dllimport) BOOL __stdcall SetupScanFileQueueA(_In_ HSPFILEQ FileQueue, _In_ DWORD Flags, _In_opt_ HWND Window, _In_opt_ PSP_FILE_CALLBACK_A CallbackRoutine, _In_opt_ PVOID CallbackContext, _Out_ PDWORD Result)
+fn	SetupScanFileQueueW	dll=setupapi x86=24	__declspec(dllimport) BOOL __stdcall SetupScanFileQueueW(_In_ HSPFILEQ FileQueue, _In_ DWORD Flags, _In_opt_ HWND Window, _In_opt_ PSP_FILE_CALLBACK_W CallbackRoutine, _In_opt_ PVOID CallbackContext, _Out_ PDWORD Result)
+fn	SetupGetFileQueueCount	dll=setupapi x86=12	__declspec(dllimport) BOOL __stdcall SetupGetFileQueueCount(_In_ HSPFILEQ FileQueue, _In_ UINT SubQueueFileOp, _Out_ PUINT NumOperations)
+fn	SetupGetFileQueueFlags	dll=setupapi x86=8	__declspec(dllimport) BOOL __stdcall SetupGetFileQueueFlags(_In_ HSPFILEQ FileQueue, _Out_ PDWORD Flags)
+fn	SetupSetFileQueueFlags	dll=setupapi x86=12	__declspec(dllimport) BOOL __stdcall SetupSetFileQueueFlags(_In_ HSPFILEQ FileQueue, _In_ DWORD FlagMask, _In_ DWORD Flags)
+fn	SetupCopyOEMInfA	dll=setupapi x86=32	__declspec(dllimport) BOOL __stdcall SetupCopyOEMInfA(_In_ PCSTR SourceInfFileName, _In_opt_ PCSTR OEMSourceMediaLocation, _In_ DWORD OEMSourceMediaType, _In_ DWORD CopyStyle, _Out_writes_opt_(DestinationInfFileNameSize) PSTR DestinationInfFileName, _In_ DWORD DestinationInfFileNameSize, _Out_opt_ PDWORD RequiredSize, _Out_opt_ PSTR *DestinationInfFileNameComponent)
+fn	SetupCopyOEMInfW	dll=setupapi x86=32	__declspec(dllimport) BOOL __stdcall SetupCopyOEMInfW(_In_ PCWSTR SourceInfFileName, _In_opt_ PCWSTR OEMSourceMediaLocation, _In_ DWORD OEMSourceMediaType, _In_ DWORD CopyStyle, _Out_writes_opt_(DestinationInfFileNameSize) PWSTR DestinationInfFileName, _In_ DWORD DestinationInfFileNameSize, _Out_opt_ PDWORD RequiredSize, _Out_opt_ PWSTR *DestinationInfFileNameComponent)
+fn	SetupUninstallOEMInfA	dll=setupapi x86=12	__declspec(dllimport) BOOL __stdcall SetupUninstallOEMInfA(_In_ PCSTR InfFileName, _In_ DWORD Flags, _Reserved_ PVOID Reserved)
+fn	SetupUninstallOEMInfW	dll=setupapi x86=12	__declspec(dllimport) BOOL __stdcall SetupUninstallOEMInfW(_In_ PCWSTR InfFileName, _In_ DWORD Flags, _Reserved_ PVOID Reserved)
+fn	SetupUninstallNewlyCopiedInfs	dll=setupapi x86=12	__declspec(dllimport) BOOL __stdcall SetupUninstallNewlyCopiedInfs(_In_ HSPFILEQ FileQueue, _In_ DWORD Flags, _Reserved_ PVOID Reserved)
+fn	SetupCreateDiskSpaceListA	dll=setupapi x86=12	__declspec(dllimport) HDSKSPC __stdcall SetupCreateDiskSpaceListA(_Reserved_ PVOID Reserved1, _Reserved_ DWORD Reserved2, _In_ UINT Flags)
+fn	SetupCreateDiskSpaceListW	dll=setupapi x86=12	__declspec(dllimport) HDSKSPC __stdcall SetupCreateDiskSpaceListW(_Reserved_ PVOID Reserved1, _Reserved_ DWORD Reserved2, _In_ UINT Flags)
+fn	SetupDuplicateDiskSpaceListA	dll=setupapi x86=16	__declspec(dllimport) HDSKSPC __stdcall SetupDuplicateDiskSpaceListA(_In_ HDSKSPC DiskSpace, _Reserved_ PVOID Reserved1, _Reserved_ DWORD Reserved2, _In_ UINT Flags)
+fn	SetupDuplicateDiskSpaceListW	dll=setupapi x86=16	__declspec(dllimport) HDSKSPC __stdcall SetupDuplicateDiskSpaceListW(_In_ HDSKSPC DiskSpace, _Reserved_ PVOID Reserved1, _Reserved_ DWORD Reserved2, _In_ UINT Flags)
+fn	SetupDestroyDiskSpaceList	dll=setupapi x86=4	__declspec(dllimport) BOOL __stdcall SetupDestroyDiskSpaceList(_Inout_ HDSKSPC DiskSpace)
+fn	SetupQueryDrivesInDiskSpaceListA	dll=setupapi x86=16	__declspec(dllimport) BOOL __stdcall SetupQueryDrivesInDiskSpaceListA(_In_ HDSKSPC DiskSpace, _Out_writes_opt_(ReturnBufferSize) PSTR ReturnBuffer, _In_ DWORD ReturnBufferSize, _Out_opt_ PDWORD RequiredSize)
+fn	SetupQueryDrivesInDiskSpaceListW	dll=setupapi x86=16	__declspec(dllimport) BOOL __stdcall SetupQueryDrivesInDiskSpaceListW(_In_ HDSKSPC DiskSpace, _Out_writes_opt_(ReturnBufferSize) PWSTR ReturnBuffer, _In_ DWORD ReturnBufferSize, _Out_opt_ PDWORD RequiredSize)
+fn	SetupQuerySpaceRequiredOnDriveA	dll=setupapi x86=20	__declspec(dllimport) BOOL __stdcall SetupQuerySpaceRequiredOnDriveA(_In_ HDSKSPC DiskSpace, _In_ PCSTR DriveSpec, _Out_ LONGLONG *SpaceRequired, _Reserved_ PVOID Reserved1, _Reserved_ UINT Reserved2)
+fn	SetupQuerySpaceRequiredOnDriveW	dll=setupapi x86=20	__declspec(dllimport) BOOL __stdcall SetupQuerySpaceRequiredOnDriveW(_In_ HDSKSPC DiskSpace, _In_ PCWSTR DriveSpec, _Out_ LONGLONG *SpaceRequired, _Reserved_ PVOID Reserved1, _Reserved_ UINT Reserved2)
+fn	SetupAdjustDiskSpaceListA	dll=setupapi x86=24	__declspec(dllimport) BOOL __stdcall SetupAdjustDiskSpaceListA(_In_ HDSKSPC DiskSpace, _In_ LPCSTR DriveRoot, _In_ LONGLONG Amount, _Reserved_ PVOID Reserved1, _Reserved_ UINT Reserved2)
+fn	SetupAdjustDiskSpaceListW	dll=setupapi x86=24	__declspec(dllimport) BOOL __stdcall SetupAdjustDiskSpaceListW(_In_ HDSKSPC DiskSpace, _In_ LPCWSTR DriveRoot, _In_ LONGLONG Amount, _Reserved_ PVOID Reserved1, _Reserved_ UINT Reserved2)
+fn	SetupAddToDiskSpaceListA	dll=setupapi x86=28	__declspec(dllimport) BOOL __stdcall SetupAddToDiskSpaceListA(_In_ HDSKSPC DiskSpace, _In_ PCSTR TargetFilespec, _In_ LONGLONG FileSize, _In_ UINT Operation, _Reserved_ PVOID Reserved1, _Reserved_ UINT Reserved2)
+fn	SetupAddToDiskSpaceListW	dll=setupapi x86=28	__declspec(dllimport) BOOL __stdcall SetupAddToDiskSpaceListW(_In_ HDSKSPC DiskSpace, _In_ PCWSTR TargetFilespec, _In_ LONGLONG FileSize, _In_ UINT Operation, _Reserved_ PVOID Reserved1, _Reserved_ UINT Reserved2)
+fn	SetupAddSectionToDiskSpaceListA	dll=setupapi x86=28	__declspec(dllimport) BOOL __stdcall SetupAddSectionToDiskSpaceListA(_In_ HDSKSPC DiskSpace, _In_ HINF InfHandle, _In_opt_ HINF ListInfHandle, _In_ PCSTR SectionName, _In_ UINT Operation, _Reserved_ PVOID Reserved1, _Reserved_ UINT Reserved2)
+fn	SetupAddSectionToDiskSpaceListW	dll=setupapi x86=28	__declspec(dllimport) BOOL __stdcall SetupAddSectionToDiskSpaceListW(_In_ HDSKSPC DiskSpace, _In_ HINF InfHandle, _In_opt_ HINF ListInfHandle, _In_ PCWSTR SectionName, _In_ UINT Operation, _Reserved_ PVOID Reserved1, _Reserved_ UINT Reserved2)
+fn	SetupAddInstallSectionToDiskSpaceListA	dll=setupapi x86=24	__declspec(dllimport) BOOL __stdcall SetupAddInstallSectionToDiskSpaceListA(_In_ HDSKSPC DiskSpace, _In_ HINF InfHandle, _In_opt_ HINF LayoutInfHandle, _In_ PCSTR SectionName, _Reserved_ PVOID Reserved1, _Reserved_ UINT Reserved2)
+fn	SetupAddInstallSectionToDiskSpaceListW	dll=setupapi x86=24	__declspec(dllimport) BOOL __stdcall SetupAddInstallSectionToDiskSpaceListW(_In_ HDSKSPC DiskSpace, _In_ HINF InfHandle, _In_opt_ HINF LayoutInfHandle, _In_ PCWSTR SectionName, _Reserved_ PVOID Reserved1, _Reserved_ UINT Reserved2)
+fn	SetupRemoveFromDiskSpaceListA	dll=setupapi x86=20	__declspec(dllimport) BOOL __stdcall SetupRemoveFromDiskSpaceListA(_In_ HDSKSPC DiskSpace, _In_ PCSTR TargetFilespec, _In_ UINT Operation, _Reserved_ PVOID Reserved1, _Reserved_ UINT Reserved2)
+fn	SetupRemoveFromDiskSpaceListW	dll=setupapi x86=20	__declspec(dllimport) BOOL __stdcall SetupRemoveFromDiskSpaceListW(_In_ HDSKSPC DiskSpace, _In_ PCWSTR TargetFilespec, _In_ UINT Operation, _Reserved_ PVOID Reserved1, _Reserved_ UINT Reserved2)
+fn	SetupRemoveSectionFromDiskSpaceListA	dll=setupapi x86=28	__declspec(dllimport) BOOL __stdcall SetupRemoveSectionFromDiskSpaceListA(_In_ HDSKSPC DiskSpace, _In_ HINF InfHandle, _In_opt_ HINF ListInfHandle, _In_ PCSTR SectionName, _In_ UINT Operation, _Reserved_ PVOID Reserved1, _Reserved_ UINT Reserved2)
+fn	SetupRemoveSectionFromDiskSpaceListW	dll=setupapi x86=28	__declspec(dllimport) BOOL __stdcall SetupRemoveSectionFromDiskSpaceListW(_In_ HDSKSPC DiskSpace, _In_ HINF InfHandle, _In_opt_ HINF ListInfHandle, _In_ PCWSTR SectionName, _In_ UINT Operation, _Reserved_ PVOID Reserved1, _Reserved_ UINT Reserved2)
+fn	SetupRemoveInstallSectionFromDiskSpaceListA	dll=setupapi x86=24	__declspec(dllimport) BOOL __stdcall SetupRemoveInstallSectionFromDiskSpaceListA(_In_ HDSKSPC DiskSpace, _In_ HINF InfHandle, _In_opt_ HINF LayoutInfHandle, _In_ PCSTR SectionName, _Reserved_ PVOID Reserved1, _Reserved_ UINT Reserved2)
+fn	SetupRemoveInstallSectionFromDiskSpaceListW	dll=setupapi x86=24	__declspec(dllimport) BOOL __stdcall SetupRemoveInstallSectionFromDiskSpaceListW(_In_ HDSKSPC DiskSpace, _In_ HINF InfHandle, _In_opt_ HINF LayoutInfHandle, _In_ PCWSTR SectionName, _Reserved_ PVOID Reserved1, _Reserved_ UINT Reserved2)
+fn	SetupIterateCabinetA	dll=setupapi x86=16	__declspec(dllimport) BOOL __stdcall SetupIterateCabinetA(_In_ PCSTR CabinetFile, _Reserved_ DWORD Reserved, _In_ PSP_FILE_CALLBACK_A MsgHandler, _In_ PVOID Context)
+fn	SetupIterateCabinetW	dll=setupapi x86=16	__declspec(dllimport) BOOL __stdcall SetupIterateCabinetW(_In_ PCWSTR CabinetFile, _Reserved_ DWORD Reserved, _In_ PSP_FILE_CALLBACK_W MsgHandler, _In_ PVOID Context)
+fn	SetupPromptReboot	dll=setupapi x86=12	__declspec(dllimport) INT __stdcall SetupPromptReboot(_In_opt_ HSPFILEQ FileQueue, _In_opt_ HWND Owner, _In_ BOOL ScanOnly)
+fn	SetupInitDefaultQueueCallback	dll=setupapi x86=4	__declspec(dllimport) PVOID __stdcall SetupInitDefaultQueueCallback(_In_opt_ HWND OwnerWindow)
+fn	SetupInitDefaultQueueCallbackEx	dll=setupapi x86=20	__declspec(dllimport) PVOID __stdcall SetupInitDefaultQueueCallbackEx(_In_opt_ HWND OwnerWindow, _In_opt_ HWND AlternateProgressWindow, _In_ UINT ProgressMessage, _Reserved_ DWORD Reserved1, _Reserved_ PVOID Reserved2)
+fn	SetupTermDefaultQueueCallback	dll=setupapi x86=4	__declspec(dllimport) void __stdcall SetupTermDefaultQueueCallback(_In_ PVOID Context)
+fn	SetupDefaultQueueCallbackA	dll=setupapi x86=16	__declspec(dllimport) UINT __stdcall SetupDefaultQueueCallbackA(_In_ PVOID Context, _In_ UINT Notification, _In_ UINT_PTR Param1, _In_ UINT_PTR Param2)
+fn	SetupDefaultQueueCallbackW	dll=setupapi x86=16	__declspec(dllimport) UINT __stdcall SetupDefaultQueueCallbackW(_In_ PVOID Context, _In_ UINT Notification, _In_ UINT_PTR Param1, _In_ UINT_PTR Param2)
+fn	SetupInstallFromInfSectionA	dll=setupapi x86=44	__declspec(dllimport) BOOL __stdcall SetupInstallFromInfSectionA(_In_opt_ HWND Owner, _In_ HINF InfHandle, _In_ PCSTR SectionName, _In_ UINT Flags, _In_opt_ HKEY RelativeKeyRoot, _In_opt_ PCSTR SourceRootPath, _In_ UINT CopyFlags, _In_opt_ PSP_FILE_CALLBACK_A MsgHandler, _In_opt_ PVOID Context, _In_opt_ HDEVINFO DeviceInfoSet, _In_opt_ PSP_DEVINFO_DATA DeviceInfoData)
+fn	SetupInstallFromInfSectionW	dll=setupapi x86=44	__declspec(dllimport) BOOL __stdcall SetupInstallFromInfSectionW(_In_opt_ HWND Owner, _In_ HINF InfHandle, _In_ PCWSTR SectionName, _In_ UINT Flags, _In_opt_ HKEY RelativeKeyRoot, _In_opt_ PCWSTR SourceRootPath, _In_ UINT CopyFlags, _In_opt_ PSP_FILE_CALLBACK_W MsgHandler, _In_opt_ PVOID Context, _In_opt_ HDEVINFO DeviceInfoSet, _In_opt_ PSP_DEVINFO_DATA DeviceInfoData)
+fn	SetupInstallFilesFromInfSectionA	dll=setupapi x86=24	__declspec(dllimport) BOOL __stdcall SetupInstallFilesFromInfSectionA(_In_ HINF InfHandle, _In_opt_ HINF LayoutInfHandle, _In_ HSPFILEQ FileQueue, _In_ PCSTR SectionName, _In_opt_ PCSTR SourceRootPath, _In_ UINT CopyFlags)
+fn	SetupInstallFilesFromInfSectionW	dll=setupapi x86=24	__declspec(dllimport) BOOL __stdcall SetupInstallFilesFromInfSectionW(_In_ HINF InfHandle, _In_opt_ HINF LayoutInfHandle, _In_ HSPFILEQ FileQueue, _In_ PCWSTR SectionName, _In_opt_ PCWSTR SourceRootPath, _In_ UINT CopyFlags)
+fn	SetupInstallServicesFromInfSectionA	dll=setupapi x86=12	__declspec(dllimport) BOOL __stdcall SetupInstallServicesFromInfSectionA(_In_ HINF InfHandle, _In_ PCSTR SectionName, _In_ DWORD Flags)
+fn	SetupInstallServicesFromInfSectionW	dll=setupapi x86=12	__declspec(dllimport) BOOL __stdcall SetupInstallServicesFromInfSectionW(_In_ HINF InfHandle, _In_ PCWSTR SectionName, _In_ DWORD Flags)
+fn	SetupInstallServicesFromInfSectionExA	dll=setupapi x86=28	__declspec(dllimport) BOOL __stdcall SetupInstallServicesFromInfSectionExA(_In_ HINF InfHandle, _In_ PCSTR SectionName, _In_ DWORD Flags, _In_opt_ HDEVINFO DeviceInfoSet, _In_opt_ PSP_DEVINFO_DATA DeviceInfoData, _Reserved_ PVOID Reserved1, _Reserved_ PVOID Reserved2)
+fn	SetupInstallServicesFromInfSectionExW	dll=setupapi x86=28	__declspec(dllimport) BOOL __stdcall SetupInstallServicesFromInfSectionExW(_In_ HINF InfHandle, _In_ PCWSTR SectionName, _In_ DWORD Flags, _In_opt_ HDEVINFO DeviceInfoSet, _In_opt_ PSP_DEVINFO_DATA DeviceInfoData, _Reserved_ PVOID Reserved1, _Reserved_ PVOID Reserved2)
+fn	InstallHinfSectionA	dll=setupapi x86=16	void __stdcall InstallHinfSectionA(_In_ HWND Window, _In_ HINSTANCE ModuleHandle, _In_ PCSTR CommandLine, _In_ INT ShowCommand)
+fn	InstallHinfSectionW	dll=setupapi x86=16	void __stdcall InstallHinfSectionW(_In_ HWND Window, _In_ HINSTANCE ModuleHandle, _In_ PCWSTR CommandLine, _In_ INT ShowCommand)
+fn	SetupInitializeFileLogA	dll=setupapi x86=8	__declspec(dllimport) HSPFILELOG __stdcall SetupInitializeFileLogA(_In_opt_ PCSTR LogFileName, _In_ DWORD Flags)
+fn	SetupInitializeFileLogW	dll=setupapi x86=8	__declspec(dllimport) HSPFILELOG __stdcall SetupInitializeFileLogW(_In_opt_ PCWSTR LogFileName, _In_ DWORD Flags)
+fn	SetupTerminateFileLog	dll=setupapi x86=4	__declspec(dllimport) BOOL __stdcall SetupTerminateFileLog(_In_ HSPFILELOG FileLogHandle)
+fn	SetupLogFileA	dll=setupapi x86=36	__declspec(dllimport) BOOL __stdcall SetupLogFileA(_In_ HSPFILELOG FileLogHandle, _In_opt_ PCSTR LogSectionName, _In_ PCSTR SourceFilename, _In_ PCSTR TargetFilename, _In_ DWORD Checksum, _In_opt_ PCSTR DiskTagfile, _In_opt_ PCSTR DiskDescription, _In_opt_ PCSTR OtherInfo, _In_ DWORD Flags)
+fn	SetupLogFileW	dll=setupapi x86=36	__declspec(dllimport) BOOL __stdcall SetupLogFileW(_In_ HSPFILELOG FileLogHandle, _In_opt_ PCWSTR LogSectionName, _In_ PCWSTR SourceFilename, _In_ PCWSTR TargetFilename, _In_ DWORD Checksum, _In_opt_ PCWSTR DiskTagfile, _In_opt_ PCWSTR DiskDescription, _In_opt_ PCWSTR OtherInfo, _In_ DWORD Flags)
+fn	SetupRemoveFileLogEntryA	dll=setupapi x86=12	__declspec(dllimport) BOOL __stdcall SetupRemoveFileLogEntryA(_In_ HSPFILELOG FileLogHandle, _In_opt_ PCSTR LogSectionName, _In_opt_ PCSTR TargetFilename)
+fn	SetupRemoveFileLogEntryW	dll=setupapi x86=12	__declspec(dllimport) BOOL __stdcall SetupRemoveFileLogEntryW(_In_ HSPFILELOG FileLogHandle, _In_opt_ PCWSTR LogSectionName, _In_opt_ PCWSTR TargetFilename)
+fn	SetupQueryFileLogA	dll=setupapi x86=28	__declspec(dllimport) BOOL __stdcall SetupQueryFileLogA(_In_ HSPFILELOG FileLogHandle, _In_opt_ PCSTR LogSectionName, _In_ PCSTR TargetFilename, _In_ SetupFileLogInfo DesiredInfo, _Out_writes_opt_(ReturnBufferSize) PSTR DataOut, _In_ DWORD ReturnBufferSize, _Out_opt_ PDWORD RequiredSize)
+fn	SetupQueryFileLogW	dll=setupapi x86=28	__declspec(dllimport) BOOL __stdcall SetupQueryFileLogW(_In_ HSPFILELOG FileLogHandle, _In_opt_ PCWSTR LogSectionName, _In_ PCWSTR TargetFilename, _In_ SetupFileLogInfo DesiredInfo, _Out_writes_opt_(ReturnBufferSize) PWSTR DataOut, _In_ DWORD ReturnBufferSize, _Out_opt_ PDWORD RequiredSize)
+fn	SetupOpenLog	dll=setupapi x86=4	__declspec(dllimport) BOOL __stdcall SetupOpenLog(_In_ BOOL Erase)
+fn	SetupLogErrorA	dll=setupapi x86=8	__declspec(dllimport) BOOL __stdcall SetupLogErrorA(_In_ LPCSTR MessageString, _In_ DWORD Severity)
+fn	SetupLogErrorW	dll=setupapi x86=8	__declspec(dllimport) BOOL __stdcall SetupLogErrorW(_In_ LPCWSTR MessageString, _In_ DWORD Severity)
+fn	SetupCloseLog	dll=setupapi x86=0	__declspec(dllimport) void __stdcall SetupCloseLog(void)
+fn	SetupGetThreadLogToken	dll=setupapi x86=0	__declspec(dllimport) SP_LOG_TOKEN __stdcall SetupGetThreadLogToken(void)
+fn	SetupSetThreadLogToken	dll=setupapi x86=8	__declspec(dllimport) void __stdcall SetupSetThreadLogToken(_In_ SP_LOG_TOKEN LogToken)
+fn	SetupWriteTextLog	dll=setupapi x86=c	__declspec(dllimport) void __stdcall SetupWriteTextLog(_In_ SP_LOG_TOKEN LogToken, _In_ DWORD Category, _In_ DWORD Flags, _In_ PCSTR MessageStr, ...)
+fn	SetupWriteTextLogError	dll=setupapi x86=c	__declspec(dllimport) void __stdcall SetupWriteTextLogError(_In_ SP_LOG_TOKEN LogToken, _In_ DWORD Category, _In_ DWORD LogFlags, _In_ DWORD Error, _In_ PCSTR MessageStr, ...)
+fn	SetupWriteTextLogInfLine	dll=setupapi x86=20	__declspec(dllimport) void __stdcall SetupWriteTextLogInfLine(_In_ SP_LOG_TOKEN LogToken, _In_ DWORD Flags, _In_ HINF InfHandle, _In_ PINFCONTEXT Context)
+fn	SetupGetBackupInformationA	dll=setupapi x86=8	__declspec(dllimport) BOOL __stdcall SetupGetBackupInformationA(_In_ HSPFILEQ QueueHandle, _Inout_ PSP_BACKUP_QUEUE_PARAMS_A BackupParams)
+fn	SetupGetBackupInformationW	dll=setupapi x86=8	__declspec(dllimport) BOOL __stdcall SetupGetBackupInformationW(_In_ HSPFILEQ QueueHandle, _Inout_ PSP_BACKUP_QUEUE_PARAMS_W BackupParams)
+fn	SetupPrepareQueueForRestoreA	dll=setupapi x86=12	__declspec(dllimport) BOOL __stdcall SetupPrepareQueueForRestoreA(_In_ HSPFILEQ QueueHandle, _In_ PCSTR BackupPath, _In_ DWORD RestoreFlags)
+fn	SetupPrepareQueueForRestoreW	dll=setupapi x86=12	__declspec(dllimport) BOOL __stdcall SetupPrepareQueueForRestoreW(_In_ HSPFILEQ QueueHandle, _In_ PCWSTR BackupPath, _In_ DWORD RestoreFlags)
+fn	SetupSetNonInteractiveMode	dll=setupapi x86=4	__declspec(dllimport) BOOL __stdcall SetupSetNonInteractiveMode(_In_ BOOL NonInteractiveFlag)
+fn	SetupGetNonInteractiveMode	dll=setupapi x86=0	__declspec(dllimport) BOOL __stdcall SetupGetNonInteractiveMode(void)
+fn	SetupDiCreateDeviceInfoList	dll=setupapi x86=8	_Check_return_ __declspec(dllimport) HDEVINFO __stdcall SetupDiCreateDeviceInfoList(_In_opt_ const GUID *ClassGuid, _In_opt_ HWND hwndParent)
+fn	SetupDiCreateDeviceInfoListExA	dll=setupapi x86=16	_Check_return_ __declspec(dllimport) HDEVINFO __stdcall SetupDiCreateDeviceInfoListExA(_In_opt_ const GUID *ClassGuid, _In_opt_ HWND hwndParent, _In_opt_ PCSTR MachineName, _Reserved_ PVOID Reserved)
+fn	SetupDiCreateDeviceInfoListExW	dll=setupapi x86=16	_Check_return_ __declspec(dllimport) HDEVINFO __stdcall SetupDiCreateDeviceInfoListExW(_In_opt_ const GUID *ClassGuid, _In_opt_ HWND hwndParent, _In_opt_ PCWSTR MachineName, _Reserved_ PVOID Reserved)
+fn	SetupDiGetDeviceInfoListClass	dll=setupapi x86=8	__declspec(dllimport) BOOL __stdcall SetupDiGetDeviceInfoListClass(_In_ HDEVINFO DeviceInfoSet, _Out_ LPGUID ClassGuid)
+fn	SetupDiGetDeviceInfoListDetailA	dll=setupapi x86=8	__declspec(dllimport) BOOL __stdcall SetupDiGetDeviceInfoListDetailA(_In_ HDEVINFO DeviceInfoSet, _Out_ PSP_DEVINFO_LIST_DETAIL_DATA_A DeviceInfoSetDetailData)
+fn	SetupDiGetDeviceInfoListDetailW	dll=setupapi x86=8	__declspec(dllimport) BOOL __stdcall SetupDiGetDeviceInfoListDetailW(_In_ HDEVINFO DeviceInfoSet, _Out_ PSP_DEVINFO_LIST_DETAIL_DATA_W DeviceInfoSetDetailData)
+fn	SetupDiCreateDeviceInfoA	dll=setupapi x86=28	__declspec(dllimport) BOOL __stdcall SetupDiCreateDeviceInfoA(_In_ HDEVINFO DeviceInfoSet, _In_ PCSTR DeviceName, _In_ const GUID *ClassGuid, _In_opt_ PCSTR DeviceDescription, _In_opt_ HWND hwndParent, _In_ DWORD CreationFlags, _Out_opt_ PSP_DEVINFO_DATA DeviceInfoData)
+fn	SetupDiCreateDeviceInfoW	dll=setupapi x86=28	__declspec(dllimport) BOOL __stdcall SetupDiCreateDeviceInfoW(_In_ HDEVINFO DeviceInfoSet, _In_ PCWSTR DeviceName, _In_ const GUID *ClassGuid, _In_opt_ PCWSTR DeviceDescription, _In_opt_ HWND hwndParent, _In_ DWORD CreationFlags, _Out_opt_ PSP_DEVINFO_DATA DeviceInfoData)
+fn	SetupDiOpenDeviceInfoA	dll=setupapi x86=20	__declspec(dllimport) BOOL __stdcall SetupDiOpenDeviceInfoA(_In_ HDEVINFO DeviceInfoSet, _In_ PCSTR DeviceInstanceId, _In_opt_ HWND hwndParent, _In_ DWORD OpenFlags, _Out_opt_ PSP_DEVINFO_DATA DeviceInfoData)
+fn	SetupDiOpenDeviceInfoW	dll=setupapi x86=20	__declspec(dllimport) BOOL __stdcall SetupDiOpenDeviceInfoW(_In_ HDEVINFO DeviceInfoSet, _In_ PCWSTR DeviceInstanceId, _In_opt_ HWND hwndParent, _In_ DWORD OpenFlags, _Out_opt_ PSP_DEVINFO_DATA DeviceInfoData)
+fn	SetupDiGetDeviceInstanceIdA	dll=setupapi x86=20	__declspec(dllimport) BOOL __stdcall SetupDiGetDeviceInstanceIdA(_In_ HDEVINFO DeviceInfoSet, _In_ PSP_DEVINFO_DATA DeviceInfoData, _Out_writes_opt_(DeviceInstanceIdSize) PSTR DeviceInstanceId, _In_ DWORD DeviceInstanceIdSize, _Out_opt_ PDWORD RequiredSize)
+fn	SetupDiGetDeviceInstanceIdW	dll=setupapi x86=20	__declspec(dllimport) BOOL __stdcall SetupDiGetDeviceInstanceIdW(_In_ HDEVINFO DeviceInfoSet, _In_ PSP_DEVINFO_DATA DeviceInfoData, _Out_writes_opt_(DeviceInstanceIdSize) PWSTR DeviceInstanceId, _In_ DWORD DeviceInstanceIdSize, _Out_opt_ PDWORD RequiredSize)
+fn	SetupDiDeleteDeviceInfo	dll=setupapi x86=8	__declspec(dllimport) BOOL __stdcall SetupDiDeleteDeviceInfo(_In_ HDEVINFO DeviceInfoSet, _In_ PSP_DEVINFO_DATA DeviceInfoData)
+fn	SetupDiEnumDeviceInfo	dll=setupapi x86=12	__declspec(dllimport) BOOL __stdcall SetupDiEnumDeviceInfo(_In_ HDEVINFO DeviceInfoSet, _In_ DWORD MemberIndex, _Out_ PSP_DEVINFO_DATA DeviceInfoData)
+fn	SetupDiDestroyDeviceInfoList	dll=setupapi x86=4	__declspec(dllimport) BOOL __stdcall SetupDiDestroyDeviceInfoList(_In_ HDEVINFO DeviceInfoSet)
+fn	SetupDiEnumDeviceInterfaces	dll=setupapi x86=20	__declspec(dllimport) BOOL __stdcall SetupDiEnumDeviceInterfaces(_In_ HDEVINFO DeviceInfoSet, _In_opt_ PSP_DEVINFO_DATA DeviceInfoData, _In_ const GUID *InterfaceClassGuid, _In_ DWORD MemberIndex, _Out_ PSP_DEVICE_INTERFACE_DATA DeviceInterfaceData)
+fn	SetupDiCreateDeviceInterfaceA	dll=setupapi x86=24	__declspec(dllimport) BOOL __stdcall SetupDiCreateDeviceInterfaceA(_In_ HDEVINFO DeviceInfoSet, _In_ PSP_DEVINFO_DATA DeviceInfoData, _In_ const GUID *InterfaceClassGuid, _In_opt_ PCSTR ReferenceString, _In_ DWORD CreationFlags, _Out_opt_ PSP_DEVICE_INTERFACE_DATA DeviceInterfaceData)
+fn	SetupDiCreateDeviceInterfaceW	dll=setupapi x86=24	__declspec(dllimport) BOOL __stdcall SetupDiCreateDeviceInterfaceW(_In_ HDEVINFO DeviceInfoSet, _In_ PSP_DEVINFO_DATA DeviceInfoData, _In_ const GUID *InterfaceClassGuid, _In_opt_ PCWSTR ReferenceString, _In_ DWORD CreationFlags, _Out_opt_ PSP_DEVICE_INTERFACE_DATA DeviceInterfaceData)
+fn	SetupDiOpenDeviceInterfaceA	dll=setupapi x86=16	__declspec(dllimport) BOOL __stdcall SetupDiOpenDeviceInterfaceA(_In_ HDEVINFO DeviceInfoSet, _In_ PCSTR DevicePath, _In_ DWORD OpenFlags, _Out_opt_ PSP_DEVICE_INTERFACE_DATA DeviceInterfaceData)
+fn	SetupDiOpenDeviceInterfaceW	dll=setupapi x86=16	__declspec(dllimport) BOOL __stdcall SetupDiOpenDeviceInterfaceW(_In_ HDEVINFO DeviceInfoSet, _In_ PCWSTR DevicePath, _In_ DWORD OpenFlags, _Out_opt_ PSP_DEVICE_INTERFACE_DATA DeviceInterfaceData)
+fn	SetupDiGetDeviceInterfaceAlias	dll=setupapi x86=16	__declspec(dllimport) BOOL __stdcall SetupDiGetDeviceInterfaceAlias(_In_ HDEVINFO DeviceInfoSet, _In_ PSP_DEVICE_INTERFACE_DATA DeviceInterfaceData, _In_ const GUID *AliasInterfaceClassGuid, _Out_ PSP_DEVICE_INTERFACE_DATA AliasDeviceInterfaceData)
+fn	SetupDiDeleteDeviceInterfaceData	dll=setupapi x86=8	__declspec(dllimport) BOOL __stdcall SetupDiDeleteDeviceInterfaceData(_In_ HDEVINFO DeviceInfoSet, _In_ PSP_DEVICE_INTERFACE_DATA DeviceInterfaceData)
+fn	SetupDiRemoveDeviceInterface	dll=setupapi x86=8	__declspec(dllimport) BOOL __stdcall SetupDiRemoveDeviceInterface(_In_ HDEVINFO DeviceInfoSet, _Inout_ PSP_DEVICE_INTERFACE_DATA DeviceInterfaceData)
+fn	SetupDiGetDeviceInterfaceDetailA	dll=setupapi x86=24	_Success_(return != 0) __declspec(dllimport) BOOL __stdcall SetupDiGetDeviceInterfaceDetailA(_In_ HDEVINFO DeviceInfoSet, _In_ PSP_DEVICE_INTERFACE_DATA DeviceInterfaceData, _Inout_updates_bytes_to_opt_(DeviceInterfaceDetailDataSize, *RequiredSize) PSP_DEVICE_INTERFACE_DETAIL_DATA_A DeviceInterfaceDetailData, _In_ DWORD DeviceInterfaceDetailDataSize, _Out_opt_ _Out_range_(>=, sizeof(SP_DEVICE_INTERFACE_DETAIL_DATA_A)) PDWORD RequiredSize, _Out_opt_ PSP_DEVINFO_DATA DeviceInfoData)
+fn	SetupDiGetDeviceInterfaceDetailW	dll=setupapi x86=24	_Success_(return != 0) __declspec(dllimport) BOOL __stdcall SetupDiGetDeviceInterfaceDetailW(_In_ HDEVINFO DeviceInfoSet, _In_ PSP_DEVICE_INTERFACE_DATA DeviceInterfaceData, _Out_writes_bytes_to_opt_(DeviceInterfaceDetailDataSize, *RequiredSize) PSP_DEVICE_INTERFACE_DETAIL_DATA_W DeviceInterfaceDetailData, _In_ DWORD DeviceInterfaceDetailDataSize, _Out_opt_ _Out_range_(>=, sizeof(SP_DEVICE_INTERFACE_DETAIL_DATA_W)) PDWORD RequiredSize, _Out_opt_ PSP_DEVINFO_DATA DeviceInfoData)
+fn	SetupDiInstallDeviceInterfaces	dll=setupapi x86=8	__declspec(dllimport) BOOL __stdcall SetupDiInstallDeviceInterfaces(_In_ HDEVINFO DeviceInfoSet, _In_ PSP_DEVINFO_DATA DeviceInfoData)
+fn	SetupDiSetDeviceInterfaceDefault	dll=setupapi x86=16	__declspec(dllimport) BOOL __stdcall SetupDiSetDeviceInterfaceDefault(_In_ HDEVINFO DeviceInfoSet, _Inout_ PSP_DEVICE_INTERFACE_DATA DeviceInterfaceData, _In_ DWORD Flags, _Reserved_ PVOID Reserved)
+fn	SetupDiRegisterDeviceInfo	dll=setupapi x86=24	__declspec(dllimport) BOOL __stdcall SetupDiRegisterDeviceInfo(_In_ HDEVINFO DeviceInfoSet, _Inout_ PSP_DEVINFO_DATA DeviceInfoData, _In_ DWORD Flags, _In_opt_ PSP_DETSIG_CMPPROC CompareProc, _In_opt_ PVOID CompareContext, _Out_opt_ PSP_DEVINFO_DATA DupDeviceInfoData)
+fn	SetupDiBuildDriverInfoList	dll=setupapi x86=12	__declspec(dllimport) BOOL __stdcall SetupDiBuildDriverInfoList(_In_ HDEVINFO DeviceInfoSet, _Inout_opt_ PSP_DEVINFO_DATA DeviceInfoData, _In_ DWORD DriverType)
+fn	SetupDiCancelDriverInfoSearch	dll=setupapi x86=4	__declspec(dllimport) BOOL __stdcall SetupDiCancelDriverInfoSearch(_In_ HDEVINFO DeviceInfoSet)
+fn	SetupDiEnumDriverInfoA	dll=setupapi x86=20	__declspec(dllimport) BOOL __stdcall SetupDiEnumDriverInfoA(_In_ HDEVINFO DeviceInfoSet, _In_opt_ PSP_DEVINFO_DATA DeviceInfoData, _In_ DWORD DriverType, _In_ DWORD MemberIndex, _Out_ PSP_DRVINFO_DATA_A DriverInfoData)
+fn	SetupDiEnumDriverInfoW	dll=setupapi x86=20	__declspec(dllimport) BOOL __stdcall SetupDiEnumDriverInfoW(_In_ HDEVINFO DeviceInfoSet, _In_opt_ PSP_DEVINFO_DATA DeviceInfoData, _In_ DWORD DriverType, _In_ DWORD MemberIndex, _Out_ PSP_DRVINFO_DATA_W DriverInfoData)
+fn	SetupDiGetSelectedDriverA	dll=setupapi x86=12	__declspec(dllimport) BOOL __stdcall SetupDiGetSelectedDriverA(_In_ HDEVINFO DeviceInfoSet, _In_opt_ PSP_DEVINFO_DATA DeviceInfoData, _Out_ PSP_DRVINFO_DATA_A DriverInfoData)
+fn	SetupDiGetSelectedDriverW	dll=setupapi x86=12	__declspec(dllimport) BOOL __stdcall SetupDiGetSelectedDriverW(_In_ HDEVINFO DeviceInfoSet, _In_opt_ PSP_DEVINFO_DATA DeviceInfoData, _Out_ PSP_DRVINFO_DATA_W DriverInfoData)
+fn	SetupDiSetSelectedDriverA	dll=setupapi x86=12	__declspec(dllimport) BOOL __stdcall SetupDiSetSelectedDriverA(_In_ HDEVINFO DeviceInfoSet, _Inout_opt_ PSP_DEVINFO_DATA DeviceInfoData, _Inout_opt_ PSP_DRVINFO_DATA_A DriverInfoData)
+fn	SetupDiSetSelectedDriverW	dll=setupapi x86=12	__declspec(dllimport) BOOL __stdcall SetupDiSetSelectedDriverW(_In_ HDEVINFO DeviceInfoSet, _Inout_opt_ PSP_DEVINFO_DATA DeviceInfoData, _Inout_opt_ PSP_DRVINFO_DATA_W DriverInfoData)
+fn	SetupDiGetDriverInfoDetailA	dll=setupapi x86=24	__declspec(dllimport) BOOL __stdcall SetupDiGetDriverInfoDetailA(_In_ HDEVINFO DeviceInfoSet, _In_opt_ PSP_DEVINFO_DATA DeviceInfoData, _In_ PSP_DRVINFO_DATA_A DriverInfoData, _Inout_updates_bytes_opt_(DriverInfoDetailDataSize) PSP_DRVINFO_DETAIL_DATA_A DriverInfoDetailData, _In_ DWORD DriverInfoDetailDataSize, _Out_opt_ PDWORD RequiredSize)
+fn	SetupDiGetDriverInfoDetailW	dll=setupapi x86=24	__declspec(dllimport) BOOL __stdcall SetupDiGetDriverInfoDetailW(_In_ HDEVINFO DeviceInfoSet, _In_opt_ PSP_DEVINFO_DATA DeviceInfoData, _In_ PSP_DRVINFO_DATA_W DriverInfoData, _Inout_updates_bytes_opt_(DriverInfoDetailDataSize) PSP_DRVINFO_DETAIL_DATA_W DriverInfoDetailData, _In_ DWORD DriverInfoDetailDataSize, _Out_opt_ PDWORD RequiredSize)
+fn	SetupDiDestroyDriverInfoList	dll=setupapi x86=12	__declspec(dllimport) BOOL __stdcall SetupDiDestroyDriverInfoList(_In_ HDEVINFO DeviceInfoSet, _In_opt_ PSP_DEVINFO_DATA DeviceInfoData, _In_ DWORD DriverType)
+fn	SetupDiGetClassDevsA	dll=setupapi x86=16	_Check_return_ __declspec(dllimport) HDEVINFO __stdcall SetupDiGetClassDevsA(_In_opt_ const GUID *ClassGuid, _In_opt_ PCSTR Enumerator, _In_opt_ HWND hwndParent, _In_ DWORD Flags)
+fn	SetupDiGetClassDevsW	dll=setupapi x86=16	_Check_return_ __declspec(dllimport) HDEVINFO __stdcall SetupDiGetClassDevsW(_In_opt_ const GUID *ClassGuid, _In_opt_ PCWSTR Enumerator, _In_opt_ HWND hwndParent, _In_ DWORD Flags)
+fn	SetupDiGetClassDevsExA	dll=setupapi x86=28	_Check_return_ __declspec(dllimport) HDEVINFO __stdcall SetupDiGetClassDevsExA(_In_opt_ const GUID *ClassGuid, _In_opt_ PCSTR Enumerator, _In_opt_ HWND hwndParent, _In_ DWORD Flags, _In_opt_ HDEVINFO DeviceInfoSet, _In_opt_ PCSTR MachineName, _Reserved_ PVOID Reserved)
+fn	SetupDiGetClassDevsExW	dll=setupapi x86=28	_Check_return_ __declspec(dllimport) HDEVINFO __stdcall SetupDiGetClassDevsExW(_In_opt_ const GUID *ClassGuid, _In_opt_ PCWSTR Enumerator, _In_opt_ HWND hwndParent, _In_ DWORD Flags, _In_opt_ HDEVINFO DeviceInfoSet, _In_opt_ PCWSTR MachineName, _Reserved_ PVOID Reserved)
+fn	SetupDiGetINFClassA	dll=setupapi x86=20	__declspec(dllimport) BOOL __stdcall SetupDiGetINFClassA(_In_ PCSTR InfName, _Out_ LPGUID ClassGuid, _Out_writes_(ClassNameSize) PSTR ClassName, _In_ DWORD ClassNameSize, _Out_opt_ PDWORD RequiredSize)
+fn	SetupDiGetINFClassW	dll=setupapi x86=20	__declspec(dllimport) BOOL __stdcall SetupDiGetINFClassW(_In_ PCWSTR InfName, _Out_ LPGUID ClassGuid, _Out_writes_(ClassNameSize) PWSTR ClassName, _In_ DWORD ClassNameSize, _Out_opt_ PDWORD RequiredSize)
+fn	SetupDiBuildClassInfoList	dll=setupapi x86=16	_Success_(return != 0) __declspec(dllimport) BOOL __stdcall SetupDiBuildClassInfoList(_In_ DWORD Flags, _Out_writes_to_opt_(ClassGuidListSize, *RequiredSize) LPGUID ClassGuidList, _In_ DWORD ClassGuidListSize, _Out_ PDWORD RequiredSize)
+fn	SetupDiBuildClassInfoListExA	dll=setupapi x86=24	_Success_(return != 0) __declspec(dllimport) BOOL __stdcall SetupDiBuildClassInfoListExA(_In_ DWORD Flags, _Out_writes_to_opt_(ClassGuidListSize, *RequiredSize) LPGUID ClassGuidList, _In_ DWORD ClassGuidListSize, _Out_ PDWORD RequiredSize, _In_opt_ PCSTR MachineName, _Reserved_ PVOID Reserved)
+fn	SetupDiBuildClassInfoListExW	dll=setupapi x86=24	_Success_(return != 0) __declspec(dllimport) BOOL __stdcall SetupDiBuildClassInfoListExW(_In_ DWORD Flags, _Out_writes_to_opt_(ClassGuidListSize, *RequiredSize) LPGUID ClassGuidList, _In_ DWORD ClassGuidListSize, _Out_ PDWORD RequiredSize, _In_opt_ PCWSTR MachineName, _Reserved_ PVOID Reserved)
+fn	SetupDiGetClassDescriptionA	dll=setupapi x86=16	__declspec(dllimport) BOOL __stdcall SetupDiGetClassDescriptionA(_In_ const GUID *ClassGuid, _Out_writes_(ClassDescriptionSize) PSTR ClassDescription, _In_ DWORD ClassDescriptionSize, _Out_opt_ PDWORD RequiredSize)
+fn	SetupDiGetClassDescriptionW	dll=setupapi x86=16	__declspec(dllimport) BOOL __stdcall SetupDiGetClassDescriptionW(_In_ const GUID *ClassGuid, _Out_writes_(ClassDescriptionSize) PWSTR ClassDescription, _In_ DWORD ClassDescriptionSize, _Out_opt_ PDWORD RequiredSize)
+fn	SetupDiGetClassDescriptionExA	dll=setupapi x86=24	__declspec(dllimport) BOOL __stdcall SetupDiGetClassDescriptionExA(_In_ const GUID *ClassGuid, _Out_writes_(ClassDescriptionSize) PSTR ClassDescription, _In_ DWORD ClassDescriptionSize, _Out_opt_ PDWORD RequiredSize, _In_opt_ PCSTR MachineName, _Reserved_ PVOID Reserved)
+fn	SetupDiGetClassDescriptionExW	dll=setupapi x86=24	__declspec(dllimport) BOOL __stdcall SetupDiGetClassDescriptionExW(_In_ const GUID *ClassGuid, _Out_writes_(ClassDescriptionSize) PWSTR ClassDescription, _In_ DWORD ClassDescriptionSize, _Out_opt_ PDWORD RequiredSize, _In_opt_ PCWSTR MachineName, _Reserved_ PVOID Reserved)
+fn	SetupDiCallClassInstaller	dll=setupapi x86=12	__declspec(dllimport) BOOL __stdcall SetupDiCallClassInstaller(_In_ DI_FUNCTION InstallFunction, _In_ HDEVINFO DeviceInfoSet, _In_opt_ PSP_DEVINFO_DATA DeviceInfoData)
+fn	SetupDiSelectDevice	dll=setupapi x86=8	__declspec(dllimport) BOOL __stdcall SetupDiSelectDevice(_In_ HDEVINFO DeviceInfoSet, _Inout_opt_ PSP_DEVINFO_DATA DeviceInfoData)
+fn	SetupDiSelectBestCompatDrv	dll=setupapi x86=8	__declspec(dllimport) BOOL __stdcall SetupDiSelectBestCompatDrv(_In_ HDEVINFO DeviceInfoSet, _Inout_opt_ PSP_DEVINFO_DATA DeviceInfoData)
+fn	SetupDiInstallDevice	dll=setupapi x86=8	__declspec(dllimport) BOOL __stdcall SetupDiInstallDevice(_In_ HDEVINFO DeviceInfoSet, _Inout_ PSP_DEVINFO_DATA DeviceInfoData)
+fn	SetupDiInstallDriverFiles	dll=setupapi x86=8	__declspec(dllimport) BOOL __stdcall SetupDiInstallDriverFiles(_In_ HDEVINFO DeviceInfoSet, _In_ PSP_DEVINFO_DATA DeviceInfoData)
+fn	SetupDiRegisterCoDeviceInstallers	dll=setupapi x86=8	__declspec(dllimport) BOOL __stdcall SetupDiRegisterCoDeviceInstallers(_In_ HDEVINFO DeviceInfoSet, _In_ PSP_DEVINFO_DATA DeviceInfoData)
+fn	SetupDiRemoveDevice	dll=setupapi x86=8	__declspec(dllimport) BOOL __stdcall SetupDiRemoveDevice(_In_ HDEVINFO DeviceInfoSet, _Inout_ PSP_DEVINFO_DATA DeviceInfoData)
+fn	SetupDiUnremoveDevice	dll=setupapi x86=8	__declspec(dllimport) BOOL __stdcall SetupDiUnremoveDevice(_In_ HDEVINFO DeviceInfoSet, _Inout_ PSP_DEVINFO_DATA DeviceInfoData)
+fn	SetupDiRestartDevices	dll=setupapi x86=8	__declspec(dllimport) BOOL __stdcall SetupDiRestartDevices(_In_ HDEVINFO DeviceInfoSet, _Inout_ PSP_DEVINFO_DATA DeviceInfoData)
+fn	SetupDiChangeState	dll=setupapi x86=8	__declspec(dllimport) BOOL __stdcall SetupDiChangeState(_In_ HDEVINFO DeviceInfoSet, _Inout_ PSP_DEVINFO_DATA DeviceInfoData)
+fn	SetupDiInstallClassA	dll=setupapi x86=16	__declspec(dllimport) BOOL __stdcall SetupDiInstallClassA(_In_opt_ HWND hwndParent, _In_ PCSTR InfFileName, _In_ DWORD Flags, _In_opt_ HSPFILEQ FileQueue)
+fn	SetupDiInstallClassW	dll=setupapi x86=16	__declspec(dllimport) BOOL __stdcall SetupDiInstallClassW(_In_opt_ HWND hwndParent, _In_ PCWSTR InfFileName, _In_ DWORD Flags, _In_opt_ HSPFILEQ FileQueue)
+fn	SetupDiInstallClassExA	dll=setupapi x86=28	__declspec(dllimport) BOOL __stdcall SetupDiInstallClassExA(_In_opt_ HWND hwndParent, _In_opt_ PCSTR InfFileName, _In_ DWORD Flags, _In_opt_ HSPFILEQ FileQueue, _In_opt_ const GUID *InterfaceClassGuid, _Reserved_ PVOID Reserved1, _Reserved_ PVOID Reserved2)
+fn	SetupDiInstallClassExW	dll=setupapi x86=28	__declspec(dllimport) BOOL __stdcall SetupDiInstallClassExW(_In_opt_ HWND hwndParent, _In_opt_ PCWSTR InfFileName, _In_ DWORD Flags, _In_opt_ HSPFILEQ FileQueue, _In_opt_ const GUID *InterfaceClassGuid, _Reserved_ PVOID Reserved1, _Reserved_ PVOID Reserved2)
+fn	SetupDiOpenClassRegKey	dll=setupapi x86=8	_Check_return_ __declspec(dllimport) HKEY __stdcall SetupDiOpenClassRegKey(_In_opt_ const GUID *ClassGuid, _In_ REGSAM samDesired)
+fn	SetupDiOpenClassRegKeyExA	dll=setupapi x86=20	_Check_return_ __declspec(dllimport) HKEY __stdcall SetupDiOpenClassRegKeyExA(_In_opt_ const GUID *ClassGuid, _In_ REGSAM samDesired, _In_ DWORD Flags, _In_opt_ PCSTR MachineName, _Reserved_ PVOID Reserved)
+fn	SetupDiOpenClassRegKeyExW	dll=setupapi x86=20	_Check_return_ __declspec(dllimport) HKEY __stdcall SetupDiOpenClassRegKeyExW(_In_opt_ const GUID *ClassGuid, _In_ REGSAM samDesired, _In_ DWORD Flags, _In_opt_ PCWSTR MachineName, _Reserved_ PVOID Reserved)
+fn	SetupDiCreateDeviceInterfaceRegKeyA	dll=setupapi x86=24	_Check_return_ __declspec(dllimport) HKEY __stdcall SetupDiCreateDeviceInterfaceRegKeyA(_In_ HDEVINFO DeviceInfoSet, _In_ PSP_DEVICE_INTERFACE_DATA DeviceInterfaceData, _Reserved_ DWORD Reserved, _In_ REGSAM samDesired, _In_opt_ HINF InfHandle, _In_opt_ PCSTR InfSectionName)
+fn	SetupDiCreateDeviceInterfaceRegKeyW	dll=setupapi x86=24	_Check_return_ __declspec(dllimport) HKEY __stdcall SetupDiCreateDeviceInterfaceRegKeyW(_In_ HDEVINFO DeviceInfoSet, _In_ PSP_DEVICE_INTERFACE_DATA DeviceInterfaceData, _Reserved_ DWORD Reserved, _In_ REGSAM samDesired, _In_opt_ HINF InfHandle, _In_opt_ PCWSTR InfSectionName)
+fn	SetupDiOpenDeviceInterfaceRegKey	dll=setupapi x86=16	_Check_return_ __declspec(dllimport) HKEY __stdcall SetupDiOpenDeviceInterfaceRegKey(_In_ HDEVINFO DeviceInfoSet, _In_ PSP_DEVICE_INTERFACE_DATA DeviceInterfaceData, _Reserved_ DWORD Reserved, _In_ REGSAM samDesired)
+fn	SetupDiDeleteDeviceInterfaceRegKey	dll=setupapi x86=12	__declspec(dllimport) BOOL __stdcall SetupDiDeleteDeviceInterfaceRegKey(_In_ HDEVINFO DeviceInfoSet, _In_ PSP_DEVICE_INTERFACE_DATA DeviceInterfaceData, _Reserved_ DWORD Reserved)
+fn	SetupDiCreateDevRegKeyA	dll=setupapi x86=28	_Check_return_ __declspec(dllimport) HKEY __stdcall SetupDiCreateDevRegKeyA(_In_ HDEVINFO DeviceInfoSet, _In_ PSP_DEVINFO_DATA DeviceInfoData, _In_ DWORD Scope, _In_ DWORD HwProfile, _In_ DWORD KeyType, _In_opt_ HINF InfHandle, _In_opt_ PCSTR InfSectionName)
+fn	SetupDiCreateDevRegKeyW	dll=setupapi x86=28	_Check_return_ __declspec(dllimport) HKEY __stdcall SetupDiCreateDevRegKeyW(_In_ HDEVINFO DeviceInfoSet, _In_ PSP_DEVINFO_DATA DeviceInfoData, _In_ DWORD Scope, _In_ DWORD HwProfile, _In_ DWORD KeyType, _In_opt_ HINF InfHandle, _In_opt_ PCWSTR InfSectionName)
+fn	SetupDiOpenDevRegKey	dll=setupapi x86=24	_Check_return_ __declspec(dllimport) HKEY __stdcall SetupDiOpenDevRegKey(_In_ HDEVINFO DeviceInfoSet, _In_ PSP_DEVINFO_DATA DeviceInfoData, _In_ DWORD Scope, _In_ DWORD HwProfile, _In_ DWORD KeyType, _In_ REGSAM samDesired)
+fn	SetupDiDeleteDevRegKey	dll=setupapi x86=20	__declspec(dllimport) BOOL __stdcall SetupDiDeleteDevRegKey(_In_ HDEVINFO DeviceInfoSet, _In_ PSP_DEVINFO_DATA DeviceInfoData, _In_ DWORD Scope, _In_ DWORD HwProfile, _In_ DWORD KeyType)
+fn	SetupDiGetHwProfileList	dll=setupapi x86=16	_Success_(return != 0) __declspec(dllimport) BOOL __stdcall SetupDiGetHwProfileList(_Out_writes_to_(HwProfileListSize, *RequiredSize) PDWORD HwProfileList, _In_ DWORD HwProfileListSize, _Out_ PDWORD RequiredSize, _Out_opt_ PDWORD CurrentlyActiveIndex)
+fn	SetupDiGetHwProfileListExA	dll=setupapi x86=24	_Success_(return != 0) __declspec(dllimport) BOOL __stdcall SetupDiGetHwProfileListExA(_Out_writes_to_(HwProfileListSize, *RequiredSize) PDWORD HwProfileList, _In_ DWORD HwProfileListSize, _Out_ PDWORD RequiredSize, _Out_opt_ PDWORD CurrentlyActiveIndex, _In_opt_ PCSTR MachineName, _Reserved_ PVOID Reserved)
+fn	SetupDiGetHwProfileListExW	dll=setupapi x86=24	_Success_(return != 0) __declspec(dllimport) BOOL __stdcall SetupDiGetHwProfileListExW(_Out_writes_to_(HwProfileListSize, *RequiredSize) PDWORD HwProfileList, _In_ DWORD HwProfileListSize, _Out_ PDWORD RequiredSize, _Out_opt_ PDWORD CurrentlyActiveIndex, _In_opt_ PCWSTR MachineName, _Reserved_ PVOID Reserved)
+fn	SetupDiGetDevicePropertyKeys	dll=setupapi x86=24	__declspec(dllimport) BOOL __stdcall SetupDiGetDevicePropertyKeys(_In_ HDEVINFO DeviceInfoSet, _In_ PSP_DEVINFO_DATA DeviceInfoData, _Out_writes_opt_(PropertyKeyCount) DEVPROPKEY *PropertyKeyArray, _In_ DWORD PropertyKeyCount, _Out_opt_ PDWORD RequiredPropertyKeyCount, _In_ DWORD Flags)
+fn	SetupDiGetDevicePropertyW	dll=setupapi x86=32	_Success_(return != 0) __declspec(dllimport) BOOL __stdcall SetupDiGetDevicePropertyW(_In_ HDEVINFO DeviceInfoSet, _In_ PSP_DEVINFO_DATA DeviceInfoData, _In_ const DEVPROPKEY *PropertyKey, _Out_ DEVPROPTYPE *PropertyType, _Out_writes_bytes_to_opt_(PropertyBufferSize, *RequiredSize) PBYTE PropertyBuffer, _In_ DWORD PropertyBufferSize, _Out_opt_ PDWORD RequiredSize, _In_ DWORD Flags)
+fn	SetupDiSetDevicePropertyW	dll=setupapi x86=28	__declspec(dllimport) BOOL __stdcall SetupDiSetDevicePropertyW(_In_ HDEVINFO DeviceInfoSet, _In_ PSP_DEVINFO_DATA DeviceInfoData, _In_ const DEVPROPKEY *PropertyKey, _In_ DEVPROPTYPE PropertyType, _In_reads_bytes_opt_(PropertyBufferSize) const PBYTE PropertyBuffer, _In_ DWORD PropertyBufferSize, _In_ DWORD Flags)
+fn	SetupDiGetDeviceInterfacePropertyKeys	dll=setupapi x86=24	__declspec(dllimport) BOOL __stdcall SetupDiGetDeviceInterfacePropertyKeys(_In_ HDEVINFO DeviceInfoSet, _In_ PSP_DEVICE_INTERFACE_DATA DeviceInterfaceData, _Out_writes_opt_(PropertyKeyCount) DEVPROPKEY *PropertyKeyArray, _In_ DWORD PropertyKeyCount, _Out_opt_ PDWORD RequiredPropertyKeyCount, _In_ DWORD Flags)
+fn	SetupDiGetDeviceInterfacePropertyW	dll=setupapi x86=32	_Success_(return != 0) __declspec(dllimport) BOOL __stdcall SetupDiGetDeviceInterfacePropertyW(_In_ HDEVINFO DeviceInfoSet, _In_ PSP_DEVICE_INTERFACE_DATA DeviceInterfaceData, _In_ const DEVPROPKEY *PropertyKey, _Out_ DEVPROPTYPE *PropertyType, _Out_writes_bytes_to_opt_(PropertyBufferSize, *RequiredSize) PBYTE PropertyBuffer, _In_ DWORD PropertyBufferSize, _Out_opt_ PDWORD RequiredSize, _In_ DWORD Flags)
+fn	SetupDiSetDeviceInterfacePropertyW	dll=setupapi x86=28	__declspec(dllimport) BOOL __stdcall SetupDiSetDeviceInterfacePropertyW(_In_ HDEVINFO DeviceInfoSet, _In_ PSP_DEVICE_INTERFACE_DATA DeviceInterfaceData, _In_ const DEVPROPKEY *PropertyKey, _In_ DEVPROPTYPE PropertyType, _In_reads_bytes_opt_(PropertyBufferSize) const PBYTE PropertyBuffer, _In_ DWORD PropertyBufferSize, _In_ DWORD Flags)
+fn	SetupDiGetClassPropertyKeys	dll=setupapi x86=20	__declspec(dllimport) BOOL __stdcall SetupDiGetClassPropertyKeys(_In_ const GUID *ClassGuid, _Out_writes_opt_(PropertyKeyCount) DEVPROPKEY *PropertyKeyArray, _In_ DWORD PropertyKeyCount, _Out_opt_ PDWORD RequiredPropertyKeyCount, _In_ DWORD Flags)
+fn	SetupDiGetClassPropertyKeysExW	dll=setupapi x86=28	__declspec(dllimport) BOOL __stdcall SetupDiGetClassPropertyKeysExW(_In_ const GUID *ClassGuid, _Out_writes_opt_(PropertyKeyCount) DEVPROPKEY *PropertyKeyArray, _In_ DWORD PropertyKeyCount, _Out_opt_ PDWORD RequiredPropertyKeyCount, _In_ DWORD Flags, _In_opt_ PCWSTR MachineName, _Reserved_ PVOID Reserved)
+fn	SetupDiGetClassPropertyW	dll=setupapi x86=28	_Success_(return != 0) __declspec(dllimport) BOOL __stdcall SetupDiGetClassPropertyW(_In_ const GUID *ClassGuid, _In_ const DEVPROPKEY *PropertyKey, _Out_ DEVPROPTYPE *PropertyType, _Out_writes_bytes_to_opt_(PropertyBufferSize, *RequiredSize) PBYTE PropertyBuffer, _In_ DWORD PropertyBufferSize, _Out_opt_ PDWORD RequiredSize, _In_ DWORD Flags)
+fn	SetupDiGetClassPropertyExW	dll=setupapi x86=36	_Success_(return != 0) __declspec(dllimport) BOOL __stdcall SetupDiGetClassPropertyExW(_In_ const GUID *ClassGuid, _In_ const DEVPROPKEY *PropertyKey, _Out_ DEVPROPTYPE *PropertyType, _Out_writes_bytes_to_opt_(PropertyBufferSize, *RequiredSize) PBYTE PropertyBuffer, _In_ DWORD PropertyBufferSize, _Out_opt_ PDWORD RequiredSize, _In_ DWORD Flags, _In_opt_ PCWSTR MachineName, _Reserved_ PVOID Reserved)
+fn	SetupDiSetClassPropertyW	dll=setupapi x86=24	__declspec(dllimport) BOOL __stdcall SetupDiSetClassPropertyW(_In_ const GUID *ClassGuid, _In_ const DEVPROPKEY *PropertyKey, _In_ DEVPROPTYPE PropertyType, _In_reads_bytes_opt_(PropertyBufferSize) const PBYTE PropertyBuffer, _In_ DWORD PropertyBufferSize, _In_ DWORD Flags)
+fn	SetupDiSetClassPropertyExW	dll=setupapi x86=32	__declspec(dllimport) BOOL __stdcall SetupDiSetClassPropertyExW(_In_ const GUID *ClassGuid, _In_ const DEVPROPKEY *PropertyKey, _In_ DEVPROPTYPE PropertyType, _In_reads_bytes_opt_(PropertyBufferSize) const PBYTE PropertyBuffer, _In_ DWORD PropertyBufferSize, _In_ DWORD Flags, _In_opt_ PCWSTR MachineName, _Reserved_ PVOID Reserved)
+fn	SetupDiGetDeviceRegistryPropertyA	dll=setupapi x86=28	_Success_(return != 0) __declspec(dllimport) BOOL __stdcall SetupDiGetDeviceRegistryPropertyA(_In_ HDEVINFO DeviceInfoSet, _In_ PSP_DEVINFO_DATA DeviceInfoData, _In_ DWORD Property, _Out_opt_ PDWORD PropertyRegDataType, _Out_writes_bytes_to_opt_(PropertyBufferSize, *RequiredSize) PBYTE PropertyBuffer, _In_ DWORD PropertyBufferSize, _Out_opt_ PDWORD RequiredSize)
+fn	SetupDiGetDeviceRegistryPropertyW	dll=setupapi x86=28	_Success_(return != 0) __declspec(dllimport) BOOL __stdcall SetupDiGetDeviceRegistryPropertyW(_In_ HDEVINFO DeviceInfoSet, _In_ PSP_DEVINFO_DATA DeviceInfoData, _In_ DWORD Property, _Out_opt_ PDWORD PropertyRegDataType, _Out_writes_bytes_to_opt_(PropertyBufferSize, *RequiredSize) PBYTE PropertyBuffer, _In_ DWORD PropertyBufferSize, _Out_opt_ PDWORD RequiredSize)
+fn	SetupDiGetClassRegistryPropertyA	dll=setupapi x86=32	_Success_(return != 0) __declspec(dllimport) BOOL __stdcall SetupDiGetClassRegistryPropertyA(_In_ const GUID *ClassGuid, _In_ DWORD Property, _Out_opt_ PDWORD PropertyRegDataType, _Out_writes_bytes_to_(PropertyBufferSize, *RequiredSize) PBYTE PropertyBuffer, _In_ DWORD PropertyBufferSize, _Out_opt_ PDWORD RequiredSize, _In_opt_ PCSTR MachineName, _Reserved_ PVOID Reserved)
+fn	SetupDiGetClassRegistryPropertyW	dll=setupapi x86=32	_Success_(return != 0) __declspec(dllimport) BOOL __stdcall SetupDiGetClassRegistryPropertyW(_In_ const GUID *ClassGuid, _In_ DWORD Property, _Out_opt_ PDWORD PropertyRegDataType, _Out_writes_bytes_to_(PropertyBufferSize, *RequiredSize) PBYTE PropertyBuffer, _In_ DWORD PropertyBufferSize, _Out_opt_ PDWORD RequiredSize, _In_opt_ PCWSTR MachineName, _Reserved_ PVOID Reserved)
+fn	SetupDiSetDeviceRegistryPropertyA	dll=setupapi x86=20	__declspec(dllimport) BOOL __stdcall SetupDiSetDeviceRegistryPropertyA(_In_ HDEVINFO DeviceInfoSet, _Inout_ PSP_DEVINFO_DATA DeviceInfoData, _In_ DWORD Property, _In_reads_bytes_opt_(PropertyBufferSize) const BYTE *PropertyBuffer, _In_ DWORD PropertyBufferSize)
+fn	SetupDiSetDeviceRegistryPropertyW	dll=setupapi x86=20	__declspec(dllimport) BOOL __stdcall SetupDiSetDeviceRegistryPropertyW(_In_ HDEVINFO DeviceInfoSet, _Inout_ PSP_DEVINFO_DATA DeviceInfoData, _In_ DWORD Property, _In_reads_bytes_opt_(PropertyBufferSize) const BYTE *PropertyBuffer, _In_ DWORD PropertyBufferSize)
+fn	SetupDiSetClassRegistryPropertyA	dll=setupapi x86=24	__declspec(dllimport) BOOL __stdcall SetupDiSetClassRegistryPropertyA(_In_ const GUID *ClassGuid, _In_ DWORD Property, _In_reads_bytes_opt_(PropertyBufferSize) const BYTE *PropertyBuffer, _In_ DWORD PropertyBufferSize, _In_opt_ PCSTR MachineName, _Reserved_ PVOID Reserved)
+fn	SetupDiSetClassRegistryPropertyW	dll=setupapi x86=24	__declspec(dllimport) BOOL __stdcall SetupDiSetClassRegistryPropertyW(_In_ const GUID *ClassGuid, _In_ DWORD Property, _In_reads_bytes_opt_(PropertyBufferSize) const BYTE *PropertyBuffer, _In_ DWORD PropertyBufferSize, _In_opt_ PCWSTR MachineName, _Reserved_ PVOID Reserved)
+fn	SetupDiGetDeviceInstallParamsA	dll=setupapi x86=12	__declspec(dllimport) BOOL __stdcall SetupDiGetDeviceInstallParamsA(_In_ HDEVINFO DeviceInfoSet, _In_opt_ PSP_DEVINFO_DATA DeviceInfoData, _Out_ PSP_DEVINSTALL_PARAMS_A DeviceInstallParams)
+fn	SetupDiGetDeviceInstallParamsW	dll=setupapi x86=12	__declspec(dllimport) BOOL __stdcall SetupDiGetDeviceInstallParamsW(_In_ HDEVINFO DeviceInfoSet, _In_opt_ PSP_DEVINFO_DATA DeviceInfoData, _Out_ PSP_DEVINSTALL_PARAMS_W DeviceInstallParams)
+fn	SetupDiGetClassInstallParamsA	dll=setupapi x86=20	_Success_(return != 0) __declspec(dllimport) BOOL __stdcall SetupDiGetClassInstallParamsA(_In_ HDEVINFO DeviceInfoSet, _In_opt_ PSP_DEVINFO_DATA DeviceInfoData, _Out_writes_bytes_to_opt_(ClassInstallParamsSize, *RequiredSize) PSP_CLASSINSTALL_HEADER ClassInstallParams, _In_ DWORD ClassInstallParamsSize, _Out_opt_ PDWORD RequiredSize)
+fn	SetupDiGetClassInstallParamsW	dll=setupapi x86=20	_Success_(return != 0) __declspec(dllimport) BOOL __stdcall SetupDiGetClassInstallParamsW(_In_ HDEVINFO DeviceInfoSet, _In_opt_ PSP_DEVINFO_DATA DeviceInfoData, _Out_writes_bytes_to_opt_(ClassInstallParamsSize, *RequiredSize) PSP_CLASSINSTALL_HEADER ClassInstallParams, _In_ DWORD ClassInstallParamsSize, _Out_opt_ PDWORD RequiredSize)
+fn	SetupDiSetDeviceInstallParamsA	dll=setupapi x86=12	__declspec(dllimport) BOOL __stdcall SetupDiSetDeviceInstallParamsA(_In_ HDEVINFO DeviceInfoSet, _In_opt_ PSP_DEVINFO_DATA DeviceInfoData, _In_ PSP_DEVINSTALL_PARAMS_A DeviceInstallParams)
+fn	SetupDiSetDeviceInstallParamsW	dll=setupapi x86=12	__declspec(dllimport) BOOL __stdcall SetupDiSetDeviceInstallParamsW(_In_ HDEVINFO DeviceInfoSet, _In_opt_ PSP_DEVINFO_DATA DeviceInfoData, _In_ PSP_DEVINSTALL_PARAMS_W DeviceInstallParams)
+fn	SetupDiSetClassInstallParamsA	dll=setupapi x86=16	__declspec(dllimport) BOOL __stdcall SetupDiSetClassInstallParamsA(_In_ HDEVINFO DeviceInfoSet, _In_opt_ PSP_DEVINFO_DATA DeviceInfoData, _In_reads_bytes_opt_(ClassInstallParamsSize) PSP_CLASSINSTALL_HEADER ClassInstallParams, _In_ DWORD ClassInstallParamsSize)
+fn	SetupDiSetClassInstallParamsW	dll=setupapi x86=16	__declspec(dllimport) BOOL __stdcall SetupDiSetClassInstallParamsW(_In_ HDEVINFO DeviceInfoSet, _In_opt_ PSP_DEVINFO_DATA DeviceInfoData, _In_reads_bytes_opt_(ClassInstallParamsSize) PSP_CLASSINSTALL_HEADER ClassInstallParams, _In_ DWORD ClassInstallParamsSize)
+fn	SetupDiGetDriverInstallParamsA	dll=setupapi x86=16	__declspec(dllimport) BOOL __stdcall SetupDiGetDriverInstallParamsA(_In_ HDEVINFO DeviceInfoSet, _In_opt_ PSP_DEVINFO_DATA DeviceInfoData, _In_ PSP_DRVINFO_DATA_A DriverInfoData, _Out_ PSP_DRVINSTALL_PARAMS DriverInstallParams)
+fn	SetupDiGetDriverInstallParamsW	dll=setupapi x86=16	__declspec(dllimport) BOOL __stdcall SetupDiGetDriverInstallParamsW(_In_ HDEVINFO DeviceInfoSet, _In_opt_ PSP_DEVINFO_DATA DeviceInfoData, _In_ PSP_DRVINFO_DATA_W DriverInfoData, _Out_ PSP_DRVINSTALL_PARAMS DriverInstallParams)
+fn	SetupDiSetDriverInstallParamsA	dll=setupapi x86=16	__declspec(dllimport) BOOL __stdcall SetupDiSetDriverInstallParamsA(_In_ HDEVINFO DeviceInfoSet, _In_opt_ PSP_DEVINFO_DATA DeviceInfoData, _In_ PSP_DRVINFO_DATA_A DriverInfoData, _In_ PSP_DRVINSTALL_PARAMS DriverInstallParams)
+fn	SetupDiSetDriverInstallParamsW	dll=setupapi x86=16	__declspec(dllimport) BOOL __stdcall SetupDiSetDriverInstallParamsW(_In_ HDEVINFO DeviceInfoSet, _In_opt_ PSP_DEVINFO_DATA DeviceInfoData, _In_ PSP_DRVINFO_DATA_W DriverInfoData, _In_ PSP_DRVINSTALL_PARAMS DriverInstallParams)
+fn	SetupDiLoadClassIcon	dll=setupapi x86=12	__declspec(dllimport) BOOL __stdcall SetupDiLoadClassIcon(_In_ const GUID *ClassGuid, _Out_opt_ HICON *LargeIcon, _Out_opt_ PINT MiniIconIndex)
+fn	SetupDiLoadDeviceIcon	dll=setupapi x86=24	__declspec(dllimport) BOOL __stdcall SetupDiLoadDeviceIcon(_In_ HDEVINFO DeviceInfoSet, _In_ PSP_DEVINFO_DATA DeviceInfoData, _In_ UINT cxIcon, _In_ UINT cyIcon, _In_ DWORD Flags, _Out_ HICON *hIcon)
+fn	SetupDiDrawMiniIcon	dll=setupapi x86=28	__declspec(dllimport) INT __stdcall SetupDiDrawMiniIcon(_In_ HDC hdc, _In_ RECT rc, _In_ INT MiniIconIndex, _In_ DWORD Flags)
+fn	SetupDiGetClassBitmapIndex	dll=setupapi x86=8	__declspec(dllimport) BOOL __stdcall SetupDiGetClassBitmapIndex(_In_opt_ const GUID *ClassGuid, _Out_ PINT MiniIconIndex)
+fn	SetupDiGetClassImageList	dll=setupapi x86=4	__declspec(dllimport) BOOL __stdcall SetupDiGetClassImageList(_Out_ PSP_CLASSIMAGELIST_DATA ClassImageListData)
+fn	SetupDiGetClassImageListExA	dll=setupapi x86=12	__declspec(dllimport) BOOL __stdcall SetupDiGetClassImageListExA(_Out_ PSP_CLASSIMAGELIST_DATA ClassImageListData, _In_opt_ PCSTR MachineName, _Reserved_ PVOID Reserved)
+fn	SetupDiGetClassImageListExW	dll=setupapi x86=12	__declspec(dllimport) BOOL __stdcall SetupDiGetClassImageListExW(_Out_ PSP_CLASSIMAGELIST_DATA ClassImageListData, _In_opt_ PCWSTR MachineName, _Reserved_ PVOID Reserved)
+fn	SetupDiGetClassImageIndex	dll=setupapi x86=12	__declspec(dllimport) BOOL __stdcall SetupDiGetClassImageIndex(_In_ PSP_CLASSIMAGELIST_DATA ClassImageListData, _In_ const GUID *ClassGuid, _Out_ PINT ImageIndex)
+fn	SetupDiDestroyClassImageList	dll=setupapi x86=4	__declspec(dllimport) BOOL __stdcall SetupDiDestroyClassImageList(_In_ PSP_CLASSIMAGELIST_DATA ClassImageListData)
+fn	SetupDiGetClassDevPropertySheetsA	dll=setupapi x86=24	__declspec(dllimport) BOOL __stdcall SetupDiGetClassDevPropertySheetsA(_In_ HDEVINFO DeviceInfoSet, _In_opt_ PSP_DEVINFO_DATA DeviceInfoData, _In_ LPPROPSHEETHEADERA PropertySheetHeader, _In_ DWORD PropertySheetHeaderPageListSize, _Out_opt_ PDWORD RequiredSize, _In_ DWORD PropertySheetType)
+fn	SetupDiGetClassDevPropertySheetsW	dll=setupapi x86=24	__declspec(dllimport) BOOL __stdcall SetupDiGetClassDevPropertySheetsW(_In_ HDEVINFO DeviceInfoSet, _In_opt_ PSP_DEVINFO_DATA DeviceInfoData, _In_ LPPROPSHEETHEADERW PropertySheetHeader, _In_ DWORD PropertySheetHeaderPageListSize, _Out_opt_ PDWORD RequiredSize, _In_ DWORD PropertySheetType)
+fn	SetupDiAskForOEMDisk	dll=setupapi x86=8	__declspec(dllimport) BOOL __stdcall SetupDiAskForOEMDisk(_In_ HDEVINFO DeviceInfoSet, _In_opt_ PSP_DEVINFO_DATA DeviceInfoData)
+fn	SetupDiSelectOEMDrv	dll=setupapi x86=12	__declspec(dllimport) BOOL __stdcall SetupDiSelectOEMDrv(_In_opt_ HWND hwndParent, _In_ HDEVINFO DeviceInfoSet, _Inout_opt_ PSP_DEVINFO_DATA DeviceInfoData)
+fn	SetupDiClassNameFromGuidA	dll=setupapi x86=16	__declspec(dllimport) BOOL __stdcall SetupDiClassNameFromGuidA(_In_ const GUID *ClassGuid, _Out_writes_(ClassNameSize) PSTR ClassName, _In_ DWORD ClassNameSize, _Out_opt_ PDWORD RequiredSize)
+fn	SetupDiClassNameFromGuidW	dll=setupapi x86=16	__declspec(dllimport) BOOL __stdcall SetupDiClassNameFromGuidW(_In_ const GUID *ClassGuid, _Out_writes_(ClassNameSize) PWSTR ClassName, _In_ DWORD ClassNameSize, _Out_opt_ PDWORD RequiredSize)
+fn	SetupDiClassNameFromGuidExA	dll=setupapi x86=24	__declspec(dllimport) BOOL __stdcall SetupDiClassNameFromGuidExA(_In_ const GUID *ClassGuid, _Out_writes_(ClassNameSize) PSTR ClassName, _In_ DWORD ClassNameSize, _Out_opt_ PDWORD RequiredSize, _In_opt_ PCSTR MachineName, _Reserved_ PVOID Reserved)
+fn	SetupDiClassNameFromGuidExW	dll=setupapi x86=24	__declspec(dllimport) BOOL __stdcall SetupDiClassNameFromGuidExW(_In_ const GUID *ClassGuid, _Out_writes_(ClassNameSize) PWSTR ClassName, _In_ DWORD ClassNameSize, _Out_opt_ PDWORD RequiredSize, _In_opt_ PCWSTR MachineName, _Reserved_ PVOID Reserved)
+fn	SetupDiClassGuidsFromNameA	dll=setupapi x86=16	_Success_(return != 0) __declspec(dllimport) BOOL __stdcall SetupDiClassGuidsFromNameA(_In_ PCSTR ClassName, _Out_writes_to_(ClassGuidListSize, *RequiredSize) LPGUID ClassGuidList, _In_ DWORD ClassGuidListSize, _Out_ PDWORD RequiredSize)
+fn	SetupDiClassGuidsFromNameW	dll=setupapi x86=16	_Success_(return != 0) __declspec(dllimport) BOOL __stdcall SetupDiClassGuidsFromNameW(_In_ PCWSTR ClassName, _Out_writes_to_(ClassGuidListSize, *RequiredSize) LPGUID ClassGuidList, _In_ DWORD ClassGuidListSize, _Out_ PDWORD RequiredSize)
+fn	SetupDiClassGuidsFromNameExA	dll=setupapi x86=24	_Success_(return != 0) __declspec(dllimport) BOOL __stdcall SetupDiClassGuidsFromNameExA(_In_ PCSTR ClassName, _Out_writes_to_(ClassGuidListSize, *RequiredSize) LPGUID ClassGuidList, _In_ DWORD ClassGuidListSize, _Out_ PDWORD RequiredSize, _In_opt_ PCSTR MachineName, _Reserved_ PVOID Reserved)
+fn	SetupDiClassGuidsFromNameExW	dll=setupapi x86=24	_Success_(return != 0) __declspec(dllimport) BOOL __stdcall SetupDiClassGuidsFromNameExW(_In_ PCWSTR ClassName, _Out_writes_to_(ClassGuidListSize, *RequiredSize) LPGUID ClassGuidList, _In_ DWORD ClassGuidListSize, _Out_ PDWORD RequiredSize, _In_opt_ PCWSTR MachineName, _Reserved_ PVOID Reserved)
+fn	SetupDiGetHwProfileFriendlyNameA	dll=setupapi x86=16	__declspec(dllimport) BOOL __stdcall SetupDiGetHwProfileFriendlyNameA(_In_ DWORD HwProfile, _Out_writes_(FriendlyNameSize) PSTR FriendlyName, _In_ DWORD FriendlyNameSize, _Out_opt_ PDWORD RequiredSize)
+fn	SetupDiGetHwProfileFriendlyNameW	dll=setupapi x86=16	__declspec(dllimport) BOOL __stdcall SetupDiGetHwProfileFriendlyNameW(_In_ DWORD HwProfile, _Out_writes_(FriendlyNameSize) PWSTR FriendlyName, _In_ DWORD FriendlyNameSize, _Out_opt_ PDWORD RequiredSize)
+fn	SetupDiGetHwProfileFriendlyNameExA	dll=setupapi x86=24	__declspec(dllimport) BOOL __stdcall SetupDiGetHwProfileFriendlyNameExA(_In_ DWORD HwProfile, _Out_writes_(FriendlyNameSize) PSTR FriendlyName, _In_ DWORD FriendlyNameSize, _Out_opt_ PDWORD RequiredSize, _In_opt_ PCSTR MachineName, _Reserved_ PVOID Reserved)
+fn	SetupDiGetHwProfileFriendlyNameExW	dll=setupapi x86=24	__declspec(dllimport) BOOL __stdcall SetupDiGetHwProfileFriendlyNameExW(_In_ DWORD HwProfile, _Out_writes_(FriendlyNameSize) PWSTR FriendlyName, _In_ DWORD FriendlyNameSize, _Out_opt_ PDWORD RequiredSize, _In_opt_ PCWSTR MachineName, _Reserved_ PVOID Reserved)
+fn	SetupDiGetWizardPage	dll=setupapi x86=20	__declspec(dllimport) HPROPSHEETPAGE __stdcall SetupDiGetWizardPage(_In_ HDEVINFO DeviceInfoSet, _In_opt_ PSP_DEVINFO_DATA DeviceInfoData, _In_ PSP_INSTALLWIZARD_DATA InstallWizardData, _In_ DWORD PageType, _In_ DWORD Flags)
+fn	SetupDiGetSelectedDevice	dll=setupapi x86=8	__declspec(dllimport) BOOL __stdcall SetupDiGetSelectedDevice(_In_ HDEVINFO DeviceInfoSet, _Out_ PSP_DEVINFO_DATA DeviceInfoData)
+fn	SetupDiSetSelectedDevice	dll=setupapi x86=8	__declspec(dllimport) BOOL __stdcall SetupDiSetSelectedDevice(_In_ HDEVINFO DeviceInfoSet, _In_ PSP_DEVINFO_DATA DeviceInfoData)
+fn	SetupDiGetActualModelsSectionA	dll=setupapi x86=24	__declspec(dllimport) BOOL __stdcall SetupDiGetActualModelsSectionA(_In_ PINFCONTEXT Context, _In_opt_ PSP_ALTPLATFORM_INFO AlternatePlatformInfo, _Out_writes_opt_(InfSectionWithExtSize) PSTR InfSectionWithExt, _In_ DWORD InfSectionWithExtSize, _Out_opt_ PDWORD RequiredSize, _Reserved_ PVOID Reserved)
+fn	SetupDiGetActualModelsSectionW	dll=setupapi x86=24	__declspec(dllimport) BOOL __stdcall SetupDiGetActualModelsSectionW(_In_ PINFCONTEXT Context, _In_opt_ PSP_ALTPLATFORM_INFO AlternatePlatformInfo, _Out_writes_opt_(InfSectionWithExtSize) PWSTR InfSectionWithExt, _In_ DWORD InfSectionWithExtSize, _Out_opt_ PDWORD RequiredSize, _Reserved_ PVOID Reserved)
+fn	SetupDiGetActualSectionToInstallA	dll=setupapi x86=24	__declspec(dllimport) BOOL __stdcall SetupDiGetActualSectionToInstallA(_In_ HINF InfHandle, _In_ PCSTR InfSectionName, _Out_writes_opt_(InfSectionWithExtSize) PSTR InfSectionWithExt, _In_ DWORD InfSectionWithExtSize, _Out_opt_ PDWORD RequiredSize, _Out_opt_ PSTR *Extension)
+fn	SetupDiGetActualSectionToInstallW	dll=setupapi x86=24	__declspec(dllimport) BOOL __stdcall SetupDiGetActualSectionToInstallW(_In_ HINF InfHandle, _In_ PCWSTR InfSectionName, _Out_writes_opt_(InfSectionWithExtSize) PWSTR InfSectionWithExt, _In_ DWORD InfSectionWithExtSize, _Out_opt_ PDWORD RequiredSize, _Out_opt_ PWSTR *Extension)
+fn	SetupDiGetActualSectionToInstallExA	dll=setupapi x86=32	__declspec(dllimport) BOOL __stdcall SetupDiGetActualSectionToInstallExA(_In_ HINF InfHandle, _In_ PCSTR InfSectionName, _In_opt_ PSP_ALTPLATFORM_INFO AlternatePlatformInfo, _Out_writes_opt_(InfSectionWithExtSize) PSTR InfSectionWithExt, _In_ DWORD InfSectionWithExtSize, _Out_opt_ PDWORD RequiredSize, _Out_opt_ PSTR *Extension, _Reserved_ PVOID Reserved)
+fn	SetupDiGetActualSectionToInstallExW	dll=setupapi x86=32	__declspec(dllimport) BOOL __stdcall SetupDiGetActualSectionToInstallExW(_In_ HINF InfHandle, _In_ PCWSTR InfSectionName, _In_opt_ PSP_ALTPLATFORM_INFO AlternatePlatformInfo, _Out_writes_opt_(InfSectionWithExtSize) PWSTR InfSectionWithExt, _In_ DWORD InfSectionWithExtSize, _Out_opt_ PDWORD RequiredSize, _Out_opt_ PWSTR *Extension, _Reserved_ PVOID Reserved)
+fn	SetupEnumInfSectionsA	dll=setupapi x86=20	__declspec(dllimport) BOOL __stdcall SetupEnumInfSectionsA(_In_ HINF InfHandle, _In_ UINT Index, _Out_writes_opt_(Size) PSTR Buffer, _In_ UINT Size, _Out_opt_ UINT *SizeNeeded)
+fn	SetupEnumInfSectionsW	dll=setupapi x86=20	__declspec(dllimport) BOOL __stdcall SetupEnumInfSectionsW(_In_ HINF InfHandle, _In_ UINT Index, _Out_writes_opt_(Size) PWSTR Buffer, _In_ UINT Size, _Out_opt_ UINT *SizeNeeded)
+fn	SetupVerifyInfFileA	dll=setupapi x86=12	__declspec(dllimport) BOOL __stdcall SetupVerifyInfFileA(_In_ PCSTR InfName, _In_opt_ PSP_ALTPLATFORM_INFO AltPlatformInfo, _Inout_ PSP_INF_SIGNER_INFO_A InfSignerInfo)
+fn	SetupVerifyInfFileW	dll=setupapi x86=12	__declspec(dllimport) BOOL __stdcall SetupVerifyInfFileW(_In_ PCWSTR InfName, _In_opt_ PSP_ALTPLATFORM_INFO AltPlatformInfo, _Inout_ PSP_INF_SIGNER_INFO_W InfSignerInfo)
+fn	SetupDiGetCustomDevicePropertyA	dll=setupapi x86=32	_Success_(return != 0) __declspec(dllimport) BOOL __stdcall SetupDiGetCustomDevicePropertyA(_In_ HDEVINFO DeviceInfoSet, _In_ PSP_DEVINFO_DATA DeviceInfoData, _In_ PCSTR CustomPropertyName, _In_ DWORD Flags, _Out_opt_ PDWORD PropertyRegDataType, _Out_writes_bytes_to_(PropertyBufferSize, *RequiredSize) PBYTE PropertyBuffer, _In_ DWORD PropertyBufferSize, _Out_opt_ PDWORD RequiredSize)
+fn	SetupDiGetCustomDevicePropertyW	dll=setupapi x86=32	_Success_(return != 0) __declspec(dllimport) BOOL __stdcall SetupDiGetCustomDevicePropertyW(_In_ HDEVINFO DeviceInfoSet, _In_ PSP_DEVINFO_DATA DeviceInfoData, _In_ PCWSTR CustomPropertyName, _In_ DWORD Flags, _Out_opt_ PDWORD PropertyRegDataType, _Out_writes_bytes_to_(PropertyBufferSize, *RequiredSize) PBYTE PropertyBuffer, _In_ DWORD PropertyBufferSize, _Out_opt_ PDWORD RequiredSize)
+fn	SetupConfigureWmiFromInfSectionA	dll=setupapi x86=12	__declspec(dllimport) BOOL __stdcall SetupConfigureWmiFromInfSectionA(_In_ HINF InfHandle, _In_ PCSTR SectionName, _In_ DWORD Flags)
+fn	SetupConfigureWmiFromInfSectionW	dll=setupapi x86=12	__declspec(dllimport) BOOL __stdcall SetupConfigureWmiFromInfSectionW(_In_ HINF InfHandle, _In_ PCWSTR SectionName, _In_ DWORD Flags)
+type	HINF		typedef PVOID HINF
+type	INFCONTEXT,PINFCONTEXT	pack=8/1	typedef struct _INFCONTEXT { PVOID Inf; PVOID CurrentInf; UINT Section; UINT Line; } INFCONTEXT, *PINFCONTEXT
+type	SP_INF_INFORMATION,PSP_INF_INFORMATION	pack=8/1	typedef struct _SP_INF_INFORMATION { DWORD InfStyle; DWORD InfCount; BYTE VersionData[1]; } SP_INF_INFORMATION, *PSP_INF_INFORMATION
+type	SP_ALTPLATFORM_INFO_V2,PSP_ALTPLATFORM_INFO_V2	pack=8/1	typedef struct _SP_ALTPLATFORM_INFO_V2 { DWORD cbSize; DWORD Platform; DWORD MajorVersion; DWORD MinorVersion; WORD ProcessorArchitecture; union { WORD Reserved; WORD Flags; }; DWORD FirstValidatedMajorVersion; DWORD FirstValidatedMinorVersion; } SP_ALTPLATFORM_INFO_V2, *PSP_ALTPLATFORM_INFO_V2
+type	PSP_ALTPLATFORM_INFO		typedef PSP_ALTPLATFORM_INFO_V2 PSP_ALTPLATFORM_INFO
+type	SP_ORIGINAL_FILE_INFO_A,PSP_ORIGINAL_FILE_INFO_A	pack=8/1	typedef struct _SP_ORIGINAL_FILE_INFO_A { DWORD cbSize; CHAR OriginalInfName[260]; CHAR OriginalCatalogName[260]; } SP_ORIGINAL_FILE_INFO_A, *PSP_ORIGINAL_FILE_INFO_A
+type	SP_ORIGINAL_FILE_INFO_W,PSP_ORIGINAL_FILE_INFO_W	pack=8/1	typedef struct _SP_ORIGINAL_FILE_INFO_W { DWORD cbSize; WCHAR OriginalInfName[260]; WCHAR OriginalCatalogName[260]; } SP_ORIGINAL_FILE_INFO_W, *PSP_ORIGINAL_FILE_INFO_W
+type	PSP_FILE_CALLBACK_A		typedef UINT(__stdcall *PSP_FILE_CALLBACK_A)(_In_ PVOID Context, _In_ UINT Notification, _In_ UINT_PTR Param1, _In_ UINT_PTR Param2)
+type	PSP_FILE_CALLBACK_W		typedef UINT(__stdcall *PSP_FILE_CALLBACK_W)(_In_ PVOID Context, _In_ UINT Notification, _In_ UINT_PTR Param1, _In_ UINT_PTR Param2)
+type	HSPFILEQ		typedef PVOID HSPFILEQ
+type	SP_FILE_COPY_PARAMS_A,PSP_FILE_COPY_PARAMS_A	pack=8/1	typedef struct _SP_FILE_COPY_PARAMS_A { DWORD cbSize; HSPFILEQ QueueHandle; PCSTR SourceRootPath; PCSTR SourcePath; PCSTR SourceFilename; PCSTR SourceDescription; PCSTR SourceTagfile; PCSTR TargetDirectory; PCSTR TargetFilename; DWORD CopyStyle; HINF LayoutInf; PCSTR SecurityDescriptor; } SP_FILE_COPY_PARAMS_A, *PSP_FILE_COPY_PARAMS_A
+type	SP_FILE_COPY_PARAMS_W,PSP_FILE_COPY_PARAMS_W	pack=8/1	typedef struct _SP_FILE_COPY_PARAMS_W { DWORD cbSize; HSPFILEQ QueueHandle; PCWSTR SourceRootPath; PCWSTR SourcePath; PCWSTR SourceFilename; PCWSTR SourceDescription; PCWSTR SourceTagfile; PCWSTR TargetDirectory; PCWSTR TargetFilename; DWORD CopyStyle; HINF LayoutInf; PCWSTR SecurityDescriptor; } SP_FILE_COPY_PARAMS_W, *PSP_FILE_COPY_PARAMS_W
+type	HDSKSPC		typedef PVOID HDSKSPC
+type	HDEVINFO		typedef PVOID HDEVINFO
+type	SP_DEVINFO_DATA,PSP_DEVINFO_DATA	pack=8/1	typedef struct _SP_DEVINFO_DATA { DWORD cbSize; GUID ClassGuid; DWORD DevInst; ULONG_PTR Reserved; } SP_DEVINFO_DATA, *PSP_DEVINFO_DATA
+type	SP_DEVICE_INTERFACE_DATA,PSP_DEVICE_INTERFACE_DATA	pack=8/1	typedef struct _SP_DEVICE_INTERFACE_DATA { DWORD cbSize; GUID InterfaceClassGuid; DWORD Flags; ULONG_PTR Reserved; } SP_DEVICE_INTERFACE_DATA, *PSP_DEVICE_INTERFACE_DATA
+type	SP_DEVICE_INTERFACE_DETAIL_DATA_A,PSP_DEVICE_INTERFACE_DETAIL_DATA_A	pack=8/1	typedef struct _SP_DEVICE_INTERFACE_DETAIL_DATA_A { DWORD cbSize; CHAR DevicePath[1]; } SP_DEVICE_INTERFACE_DETAIL_DATA_A, *PSP_DEVICE_INTERFACE_DETAIL_DATA_A
+type	SP_DEVICE_INTERFACE_DETAIL_DATA_W,PSP_DEVICE_INTERFACE_DETAIL_DATA_W	pack=8/1	typedef struct _SP_DEVICE_INTERFACE_DETAIL_DATA_W { DWORD cbSize; WCHAR DevicePath[1]; } SP_DEVICE_INTERFACE_DETAIL_DATA_W, *PSP_DEVICE_INTERFACE_DETAIL_DATA_W
+type	SP_DEVINFO_LIST_DETAIL_DATA_A,PSP_DEVINFO_LIST_DETAIL_DATA_A	pack=8/1	typedef struct _SP_DEVINFO_LIST_DETAIL_DATA_A { DWORD cbSize; GUID ClassGuid; HANDLE RemoteMachineHandle; CHAR RemoteMachineName[(260 + 3)]; } SP_DEVINFO_LIST_DETAIL_DATA_A, *PSP_DEVINFO_LIST_DETAIL_DATA_A
+type	SP_DEVINFO_LIST_DETAIL_DATA_W,PSP_DEVINFO_LIST_DETAIL_DATA_W	pack=8/1	typedef struct _SP_DEVINFO_LIST_DETAIL_DATA_W { DWORD cbSize; GUID ClassGuid; HANDLE RemoteMachineHandle; WCHAR RemoteMachineName[(260 + 3)]; } SP_DEVINFO_LIST_DETAIL_DATA_W, *PSP_DEVINFO_LIST_DETAIL_DATA_W
+type	DI_FUNCTION		typedef UINT DI_FUNCTION
+type	SP_DEVINSTALL_PARAMS_A,PSP_DEVINSTALL_PARAMS_A	pack=8/1	typedef struct _SP_DEVINSTALL_PARAMS_A { DWORD cbSize; DWORD Flags; DWORD FlagsEx; HWND hwndParent; PSP_FILE_CALLBACK_A InstallMsgHandler; PVOID InstallMsgHandlerContext; HSPFILEQ FileQueue; ULONG_PTR ClassInstallReserved; DWORD Reserved; CHAR DriverPath[260]; } SP_DEVINSTALL_PARAMS_A, *PSP_DEVINSTALL_PARAMS_A
+type	SP_DEVINSTALL_PARAMS_W,PSP_DEVINSTALL_PARAMS_W	pack=8/1	typedef struct _SP_DEVINSTALL_PARAMS_W { DWORD cbSize; DWORD Flags; DWORD FlagsEx; HWND hwndParent; PSP_FILE_CALLBACK_A InstallMsgHandler; PVOID InstallMsgHandlerContext; HSPFILEQ FileQueue; ULONG_PTR ClassInstallReserved; DWORD Reserved; WCHAR DriverPath[260]; } SP_DEVINSTALL_PARAMS_W, *PSP_DEVINSTALL_PARAMS_W
+type	SP_CLASSINSTALL_HEADER,PSP_CLASSINSTALL_HEADER	pack=8/1	typedef struct _SP_CLASSINSTALL_HEADER { DWORD cbSize; DI_FUNCTION InstallFunction; } SP_CLASSINSTALL_HEADER, *PSP_CLASSINSTALL_HEADER
+type	SP_INSTALLWIZARD_DATA,PSP_INSTALLWIZARD_DATA	pack=8/1	typedef struct _SP_INSTALLWIZARD_DATA { SP_CLASSINSTALL_HEADER ClassInstallHeader; DWORD Flags; HPROPSHEETPAGE DynamicPages[20]; DWORD NumDynamicPages; DWORD DynamicPageFlags; DWORD PrivateFlags; LPARAM PrivateData; HWND hwndWizardDlg; } SP_INSTALLWIZARD_DATA, *PSP_INSTALLWIZARD_DATA
+type	SP_DRVINFO_DATA_V2_A,PSP_DRVINFO_DATA_V2_A	pack=8/1	typedef struct _SP_DRVINFO_DATA_V2_A { DWORD cbSize; DWORD DriverType; ULONG_PTR Reserved; CHAR Description[256]; CHAR MfgName[256]; CHAR ProviderName[256]; FILETIME DriverDate; DWORDLONG DriverVersion; } SP_DRVINFO_DATA_V2_A, *PSP_DRVINFO_DATA_V2_A
+type	SP_DRVINFO_DATA_V2_W,PSP_DRVINFO_DATA_V2_W	pack=8/1	typedef struct _SP_DRVINFO_DATA_V2_W { DWORD cbSize; DWORD DriverType; ULONG_PTR Reserved; WCHAR Description[256]; WCHAR MfgName[256]; WCHAR ProviderName[256]; FILETIME DriverDate; DWORDLONG DriverVersion; } SP_DRVINFO_DATA_V2_W, *PSP_DRVINFO_DATA_V2_W
+type	PSP_DRVINFO_DATA_V2		typedef PSP_DRVINFO_DATA_V2_A PSP_DRVINFO_DATA_V2
+type	PSP_DRVINFO_DATA_A		typedef PSP_DRVINFO_DATA_V2_A PSP_DRVINFO_DATA_A
+type	PSP_DRVINFO_DATA_W		typedef PSP_DRVINFO_DATA_V2_W PSP_DRVINFO_DATA_W
+type	PSP_DRVINFO_DATA		typedef PSP_DRVINFO_DATA_V2 PSP_DRVINFO_DATA
+type	SP_DRVINFO_DETAIL_DATA_A,PSP_DRVINFO_DETAIL_DATA_A	pack=8/1	typedef struct _SP_DRVINFO_DETAIL_DATA_A { DWORD cbSize; FILETIME InfDate; DWORD CompatIDsOffset; DWORD CompatIDsLength; ULONG_PTR Reserved; CHAR SectionName[256]; CHAR InfFileName[260]; CHAR DrvDescription[256]; CHAR HardwareID[1]; } SP_DRVINFO_DETAIL_DATA_A, *PSP_DRVINFO_DETAIL_DATA_A
+type	SP_DRVINFO_DETAIL_DATA_W,PSP_DRVINFO_DETAIL_DATA_W	pack=8/1	typedef struct _SP_DRVINFO_DETAIL_DATA_W { DWORD cbSize; FILETIME InfDate; DWORD CompatIDsOffset; DWORD CompatIDsLength; ULONG_PTR Reserved; WCHAR SectionName[256]; WCHAR InfFileName[260]; WCHAR DrvDescription[256]; WCHAR HardwareID[1]; } SP_DRVINFO_DETAIL_DATA_W, *PSP_DRVINFO_DETAIL_DATA_W
+type	SP_DRVINSTALL_PARAMS,PSP_DRVINSTALL_PARAMS	pack=8/1	typedef struct _SP_DRVINSTALL_PARAMS { DWORD cbSize; DWORD Rank; DWORD Flags; DWORD_PTR PrivateData; DWORD Reserved; } SP_DRVINSTALL_PARAMS, *PSP_DRVINSTALL_PARAMS
+type	PSP_DETSIG_CMPPROC		typedef DWORD(__stdcall *PSP_DETSIG_CMPPROC)(_In_ HDEVINFO DeviceInfoSet, _In_ PSP_DEVINFO_DATA NewDeviceData, _In_ PSP_DEVINFO_DATA ExistingDeviceData, _In_opt_ PVOID CompareContext)
+type	SP_CLASSIMAGELIST_DATA,PSP_CLASSIMAGELIST_DATA	pack=8/1	typedef struct _SP_CLASSIMAGELIST_DATA { DWORD cbSize; HIMAGELIST ImageList; ULONG_PTR Reserved; } SP_CLASSIMAGELIST_DATA, *PSP_CLASSIMAGELIST_DATA
+type	SP_BACKUP_QUEUE_PARAMS_V2_A,PSP_BACKUP_QUEUE_PARAMS_V2_A	pack=8/1	typedef struct _SP_BACKUP_QUEUE_PARAMS_V2_A { DWORD cbSize; CHAR FullInfPath[260]; INT FilenameOffset; CHAR ReinstallInstance[260]; } SP_BACKUP_QUEUE_PARAMS_V2_A, *PSP_BACKUP_QUEUE_PARAMS_V2_A
+type	SP_BACKUP_QUEUE_PARAMS_V2_W,PSP_BACKUP_QUEUE_PARAMS_V2_W	pack=8/1	typedef struct _SP_BACKUP_QUEUE_PARAMS_V2_W { DWORD cbSize; WCHAR FullInfPath[260]; INT FilenameOffset; WCHAR ReinstallInstance[260]; } SP_BACKUP_QUEUE_PARAMS_V2_W, *PSP_BACKUP_QUEUE_PARAMS_V2_W
+type	PSP_BACKUP_QUEUE_PARAMS_A		typedef PSP_BACKUP_QUEUE_PARAMS_V2_A PSP_BACKUP_QUEUE_PARAMS_A
+type	PSP_BACKUP_QUEUE_PARAMS_W		typedef PSP_BACKUP_QUEUE_PARAMS_V2_W PSP_BACKUP_QUEUE_PARAMS_W
+type	HSPFILELOG		typedef PVOID HSPFILELOG
+type	SetupFileLogInfo		typedef enum { SetupFileLogSourceFilename, SetupFileLogChecksum, SetupFileLogDiskTagfile, SetupFileLogDiskDescription, SetupFileLogOtherInfo, SetupFileLogMax } SetupFileLogInfo
+type	SP_INF_SIGNER_INFO_V2_A,PSP_INF_SIGNER_INFO_V2_A	pack=8/1	typedef struct _SP_INF_SIGNER_INFO_V2_A { DWORD cbSize; CHAR CatalogFile[260]; CHAR DigitalSigner[260]; CHAR DigitalSignerVersion[260]; DWORD SignerScore; } SP_INF_SIGNER_INFO_V2_A, *PSP_INF_SIGNER_INFO_V2_A
+type	SP_INF_SIGNER_INFO_V2_W,PSP_INF_SIGNER_INFO_V2_W	pack=8/1	typedef struct _SP_INF_SIGNER_INFO_V2_W { DWORD cbSize; WCHAR CatalogFile[260]; WCHAR DigitalSigner[260]; WCHAR DigitalSignerVersion[260]; DWORD SignerScore; } SP_INF_SIGNER_INFO_V2_W, *PSP_INF_SIGNER_INFO_V2_W
+type	PSP_INF_SIGNER_INFO_A		typedef PSP_INF_SIGNER_INFO_V2_A PSP_INF_SIGNER_INFO_A
+type	PSP_INF_SIGNER_INFO_W		typedef PSP_INF_SIGNER_INFO_V2_W PSP_INF_SIGNER_INFO_W
+const	LINE_LEN	256
+const	MAX_INF_STRING_LENGTH	4096
+const	MAX_INF_SECTION_NAME_LENGTH	255
+const	MAX_TITLE_LEN	60
+const	MAX_INSTRUCTION_LEN	256
+const	MAX_LABEL_LEN	30
+const	MAX_SERVICE_NAME_LEN	256
+const	MAX_SUBTITLE_LEN	256
+const	SP_MAX_MACHINENAME_LENGTH	263
+const	SP_ALTPLATFORM_FLAGS_VERSION_RANGE	1
+const	SP_ALTPLATFORM_FLAGS_SUITE_MASK	2
+const	INF_STYLE_NONE	0
+const	INF_STYLE_OLDNT	1
+const	INF_STYLE_WIN4	2
+const	INF_STYLE_CACHE_ENABLE	16
+const	INF_STYLE_CACHE_DISABLE	32
+const	INF_STYLE_CACHE_IGNORE	64
+const	DIRID_ABSOLUTE	-1
+const	DIRID_ABSOLUTE_16BIT	65535
+const	DIRID_NULL	0
+const	DIRID_SRCPATH	1
+const	DIRID_WINDOWS	10
+const	DIRID_SYSTEM	11
+const	DIRID_DRIVERS	12
+const	DIRID_IOSUBSYS	12
+const	DIRID_DRIVER_STORE	13
+const	DIRID_INF	17
+const	DIRID_HELP	18
+const	DIRID_FONTS	20
+const	DIRID_VIEWERS	21
+const	DIRID_COLOR	23
+const	DIRID_APPS	24
+const	DIRID_SHARED	25
+const	DIRID_BOOT	30
+const	DIRID_SYSTEM16	50
+const	DIRID_SPOOL	51
+const	DIRID_SPOOLDRIVERS	52
+const	DIRID_USERPROFILE	53
+const	DIRID_LOADER	54
+const	DIRID_PRINTPROCESSOR	55
+const	DIRID_DEFAULT	11
+const	DIRID_COMMON_STARTMENU	16406
+const	DIRID_COMMON_PROGRAMS	16407
+const	DIRID_COMMON_STARTUP	16408
+const	DIRID_COMMON_DESKTOPDIRECTORY	16409
+const	DIRID_COMMON_FAVORITES	16415
+const	DIRID_COMMON_APPDATA	16419
+const	DIRID_PROGRAM_FILES	16422
+const	DIRID_SYSTEM_X86	16425
+const	DIRID_PROGRAM_FILES_X86	16426
+const	DIRID_PROGRAM_FILES_COMMON	16427
+const	DIRID_PROGRAM_FILES_COMMONX86	16428
+const	DIRID_COMMON_TEMPLATES	16429
+const	DIRID_COMMON_DOCUMENTS	16430
+const	DIRID_USER	32768
+const	SPFILENOTIFY_STARTQUEUE	1
+const	SPFILENOTIFY_ENDQUEUE	2
+const	SPFILENOTIFY_STARTSUBQUEUE	3
+const	SPFILENOTIFY_ENDSUBQUEUE	4
+const	SPFILENOTIFY_STARTDELETE	5
+const	SPFILENOTIFY_ENDDELETE	6
+const	SPFILENOTIFY_DELETEERROR	7
+const	SPFILENOTIFY_STARTRENAME	8
+const	SPFILENOTIFY_ENDRENAME	9
+const	SPFILENOTIFY_RENAMEERROR	10
+const	SPFILENOTIFY_STARTCOPY	11
+const	SPFILENOTIFY_ENDCOPY	12
+const	SPFILENOTIFY_COPYERROR	13
+const	SPFILENOTIFY_NEEDMEDIA	14
+const	SPFILENOTIFY_QUEUESCAN	15
+const	SPFILENOTIFY_CABINETINFO	16
+const	SPFILENOTIFY_FILEINCABINET	17
+const	SPFILENOTIFY_NEEDNEWCABINET	18
+const	SPFILENOTIFY_FILEEXTRACTED	19
+const	SPFILENOTIFY_FILEOPDELAYED	20
+const	SPFILENOTIFY_STARTBACKUP	21
+const	SPFILENOTIFY_BACKUPERROR	22
+const	SPFILENOTIFY_ENDBACKUP	23
+const	SPFILENOTIFY_QUEUESCAN_EX	24
+const	SPFILENOTIFY_STARTREGISTRATION	25
+const	SPFILENOTIFY_ENDREGISTRATION	32
+const	SPFILENOTIFY_QUEUESCAN_SIGNERINFO	64
+const	SPFILENOTIFY_LANGMISMATCH	65536
+const	SPFILENOTIFY_TARGETEXISTS	131072
+const	SPFILENOTIFY_TARGETNEWER	262144
+const	FILEOP_COPY	0
+const	FILEOP_RENAME	1
+const	FILEOP_DELETE	2
+const	FILEOP_BACKUP	3
+const	FILEOP_ABORT	0
+const	FILEOP_DOIT	1
+const	FILEOP_SKIP	2
+const	FILEOP_RETRY	1
+const	FILEOP_NEWPATH	4
+const	COPYFLG_WARN_IF_SKIP	1
+const	COPYFLG_NOSKIP	2
+const	COPYFLG_NOVERSIONCHECK	4
+const	COPYFLG_FORCE_FILE_IN_USE	8
+const	COPYFLG_NO_OVERWRITE	16
+const	COPYFLG_NO_VERSION_DIALOG	32
+const	COPYFLG_OVERWRITE_OLDER_ONLY	64
+const	COPYFLG_PROTECTED_WINDOWS_DRIVER_FILE	256
+const	COPYFLG_REPLACEONLY	1024
+const	COPYFLG_NODECOMP	2048
+const	COPYFLG_REPLACE_BOOT_FILE	4096
+const	COPYFLG_NOPRUNE	8192
+const	COPYFLG_IN_USE_TRY_RENAME	16384
+const	DELFLG_IN_USE	1
+const	DELFLG_IN_USE1	65536
+const	SPREG_SUCCESS	0
+const	SPREG_LOADLIBRARY	1
+const	SPREG_GETPROCADDR	2
+const	SPREG_REGSVR	3
+const	SPREG_DLLINSTALL	4
+const	SPREG_TIMEOUT	5
+const	SPREG_UNKNOWN	4294967295
+const	SPINT_ACTIVE	1
+const	SPINT_DEFAULT	2
+const	SPINT_REMOVED	4
+const	SPID_ACTIVE	1
+const	SPID_DEFAULT	2
+const	SPID_REMOVED	4
+const	DIF_SELECTDEVICE	1
+const	DIF_INSTALLDEVICE	2
+const	DIF_ASSIGNRESOURCES	3
+const	DIF_PROPERTIES	4
+const	DIF_REMOVE	5
+const	DIF_FIRSTTIMESETUP	6
+const	DIF_FOUNDDEVICE	7
+const	DIF_SELECTCLASSDRIVERS	8
+const	DIF_VALIDATECLASSDRIVERS	9
+const	DIF_INSTALLCLASSDRIVERS	10
+const	DIF_CALCDISKSPACE	11
+const	DIF_DESTROYPRIVATEDATA	12
+const	DIF_VALIDATEDRIVER	13
+const	DIF_DETECT	15
+const	DIF_INSTALLWIZARD	16
+const	DIF_DESTROYWIZARDDATA	17
+const	DIF_PROPERTYCHANGE	18
+const	DIF_ENABLECLASS	19
+const	DIF_DETECTVERIFY	20
+const	DIF_INSTALLDEVICEFILES	21
+const	DIF_UNREMOVE	22
+const	DIF_SELECTBESTCOMPATDRV	23
+const	DIF_ALLOW_INSTALL	24
+const	DIF_REGISTERDEVICE	25
+const	DIF_NEWDEVICEWIZARD_PRESELECT	26
+const	DIF_NEWDEVICEWIZARD_SELECT	27
+const	DIF_NEWDEVICEWIZARD_PREANALYZE	28
+const	DIF_NEWDEVICEWIZARD_POSTANALYZE	29
+const	DIF_NEWDEVICEWIZARD_FINISHINSTALL	30
+const	DIF_UNUSED1	31
+const	DIF_INSTALLINTERFACES	32
+const	DIF_DETECTCANCEL	33
+const	DIF_REGISTER_COINSTALLERS	34
+const	DIF_ADDPROPERTYPAGE_ADVANCED	35
+const	DIF_ADDPROPERTYPAGE_BASIC	36
+const	DIF_RESERVED1	37
+const	DIF_TROUBLESHOOTER	38
+const	DIF_POWERMESSAGEWAKE	39
+const	DIF_ADDREMOTEPROPERTYPAGE_ADVANCED	40
+const	DIF_UPDATEDRIVER_UI	41
+const	DIF_FINISHINSTALL_ACTION	42
+const	DIF_RESERVED2	48
+const	DIF_MOVEDEVICE	14
+const	DI_SHOWOEM	1
+const	DI_SHOWCOMPAT	2
+const	DI_SHOWCLASS	4
+const	DI_SHOWALL	7
+const	DI_NOVCP	8
+const	DI_DIDCOMPAT	16
+const	DI_DIDCLASS	32
+const	DI_AUTOASSIGNRES	64
+const	DI_NEEDRESTART	128
+const	DI_NEEDREBOOT	256
+const	DI_NOBROWSE	512
+const	DI_MULTMFGS	1024
+const	DI_DISABLED	2048
+const	DI_GENERALPAGE_ADDED	4096
+const	DI_RESOURCEPAGE_ADDED	8192
+const	DI_PROPERTIES_CHANGE	16384
+const	DI_INF_IS_SORTED	32768
+const	DI_ENUMSINGLEINF	65536
+const	DI_DONOTCALLCONFIGMG	131072
+const	DI_INSTALLDISABLED	262144
+const	DI_COMPAT_FROM_CLASS	524288
+const	DI_CLASSINSTALLPARAMS	1048576
+const	DI_NODI_DEFAULTACTION	2097152
+const	DI_QUIETINSTALL	8388608
+const	DI_NOFILECOPY	16777216
+const	DI_FORCECOPY	33554432
+const	DI_DRIVERPAGE_ADDED	67108864
+const	DI_USECI_SELECTSTRINGS	134217728
+const	DI_OVERRIDE_INFFLAGS	268435456
+const	DI_PROPS_NOCHANGEUSAGE	536870912
+const	DI_NOSELECTICONS	1073741824
+const	DI_NOWRITE_IDS	2147483648
+const	DI_FLAGSEX_RESERVED2	1
+const	DI_FLAGSEX_RESERVED3	2
+const	DI_FLAGSEX_CI_FAILED	4
+const	DI_FLAGSEX_FINISHINSTALL_ACTION	8
+const	DI_FLAGSEX_DIDINFOLIST	16
+const	DI_FLAGSEX_DIDCOMPATINFO	32
+const	DI_FLAGSEX_FILTERCLASSES	64
+const	DI_FLAGSEX_SETFAILEDINSTALL	128
+const	DI_FLAGSEX_DEVICECHANGE	256
+const	DI_FLAGSEX_ALWAYSWRITEIDS	512
+const	DI_FLAGSEX_PROPCHANGE_PENDING	1024
+const	DI_FLAGSEX_ALLOWEXCLUDEDDRVS	2048
+const	DI_FLAGSEX_NOUIONQUERYREMOVE	4096
+const	DI_FLAGSEX_USECLASSFORCOMPAT	8192
+const	DI_FLAGSEX_RESERVED4	16384
+const	DI_FLAGSEX_NO_DRVREG_MODIFY	32768
+const	DI_FLAGSEX_IN_SYSTEM_SETUP	65536
+const	DI_FLAGSEX_INET_DRIVER	131072
+const	DI_FLAGSEX_APPENDDRIVERLIST	262144
+const	DI_FLAGSEX_PREINSTALLBACKUP	524288
+const	DI_FLAGSEX_BACKUPONREPLACE	1048576
+const	DI_FLAGSEX_DRIVERLIST_FROM_URL	2097152
+const	DI_FLAGSEX_RESERVED1	4194304
+const	DI_FLAGSEX_EXCLUDE_OLD_INET_DRIVERS	8388608
+const	DI_FLAGSEX_POWERPAGE_ADDED	16777216
+const	DI_FLAGSEX_FILTERSIMILARDRIVERS	33554432
+const	DI_FLAGSEX_INSTALLEDDRIVER	67108864
+const	DI_FLAGSEX_NO_CLASSLIST_NODE_MERGE	134217728
+const	DI_FLAGSEX_ALTPLATFORM_DRVSEARCH	268435456
+const	DI_FLAGSEX_RESTART_DEVICE_ONLY	536870912
+const	DI_FLAGSEX_RECURSIVESEARCH	1073741824
+const	DI_FLAGSEX_SEARCH_PUBLISHED_INFS	2147483648
+const	ENABLECLASS_QUERY	0
+const	ENABLECLASS_SUCCESS	1
+const	ENABLECLASS_FAILURE	2
+const	DICS_ENABLE	1
+const	DICS_DISABLE	2
+const	DICS_PROPCHANGE	3
+const	DICS_START	4
+const	DICS_STOP	5
+const	DICS_FLAG_GLOBAL	1
+const	DICS_FLAG_CONFIGSPECIFIC	2
+const	DICS_FLAG_CONFIGGENERAL	4
+const	DI_REMOVEDEVICE_GLOBAL	1
+const	DI_REMOVEDEVICE_CONFIGSPECIFIC	2
+const	DI_UNREMOVEDEVICE_CONFIGSPECIFIC	2
+const	MAX_INSTALLWIZARD_DYNAPAGES	20
+const	NDW_INSTALLFLAG_DIDFACTDEFS	1
+const	NDW_INSTALLFLAG_HARDWAREALLREADYIN	2
+const	NDW_INSTALLFLAG_NEEDRESTART	128
+const	NDW_INSTALLFLAG_NEEDREBOOT	256
+const	NDW_INSTALLFLAG_NEEDSHUTDOWN	512
+const	NDW_INSTALLFLAG_EXPRESSINTRO	1024
+const	NDW_INSTALLFLAG_SKIPISDEVINSTALLED	2048
+const	NDW_INSTALLFLAG_NODETECTEDDEVS	4096
+const	NDW_INSTALLFLAG_INSTALLSPECIFIC	8192
+const	NDW_INSTALLFLAG_SKIPCLASSLIST	16384
+const	NDW_INSTALLFLAG_CI_PICKED_OEM	32768
+const	NDW_INSTALLFLAG_PCMCIAMODE	65536
+const	NDW_INSTALLFLAG_PCMCIADEVICE	131072
+const	NDW_INSTALLFLAG_USERCANCEL	262144
+const	NDW_INSTALLFLAG_KNOWNCLASS	524288
+const	DYNAWIZ_FLAG_PAGESADDED	1
+const	DYNAWIZ_FLAG_ANALYZE_HANDLECONFLICT	8
+const	DYNAWIZ_FLAG_INSTALLDET_NEXT	2
+const	DYNAWIZ_FLAG_INSTALLDET_PREV	4
+const	MIN_IDD_DYNAWIZ_RESOURCE_ID	10000
+const	MAX_IDD_DYNAWIZ_RESOURCE_ID	11000
+const	IDD_DYNAWIZ_FIRSTPAGE	10000
+const	IDD_DYNAWIZ_SELECT_PREVPAGE	10001
+const	IDD_DYNAWIZ_SELECT_NEXTPAGE	10002
+const	IDD_DYNAWIZ_ANALYZE_PREVPAGE	10003
+const	IDD_DYNAWIZ_ANALYZE_NEXTPAGE	10004
+const	IDD_DYNAWIZ_SELECTDEV_PAGE	10009
+const	IDD_DYNAWIZ_ANALYZEDEV_PAGE	10010
+const	IDD_DYNAWIZ_INSTALLDETECTEDDEVS_PAGE	10011
+const	IDD_DYNAWIZ_SELECTCLASS_PAGE	10012
+const	IDD_DYNAWIZ_INSTALLDETECTED_PREVPAGE	10006
+const	IDD_DYNAWIZ_INSTALLDETECTED_NEXTPAGE	10007
+const	IDD_DYNAWIZ_INSTALLDETECTED_NODEVS	10008
+const	DNF_DUPDESC	1
+const	DNF_OLDDRIVER	2
+const	DNF_EXCLUDEFROMLIST	4
+const	DNF_NODRIVER	8
+const	DNF_LEGACYINF	16
+const	DNF_CLASS_DRIVER	32
+const	DNF_COMPATIBLE_DRIVER	64
+const	DNF_INET_DRIVER	128
+const	DNF_UNUSED1	256
+const	DNF_UNUSED2	512
+const	DNF_OLD_INET_DRIVER	1024
+const	DNF_BAD_DRIVER	2048
+const	DNF_DUPPROVIDER	4096
+const	DNF_INF_IS_SIGNED	8192
+const	DNF_OEM_F6_INF	16384
+const	DNF_DUPDRIVERVER	32768
+const	DNF_BASIC_DRIVER	65536
+const	DNF_AUTHENTICODE_SIGNED	131072
+const	DNF_INSTALLEDDRIVER	262144
+const	DNF_ALWAYSEXCLUDEFROMLIST	524288
+const	DNF_INBOX_DRIVER	1048576
+const	DNF_REQUESTADDITIONALSOFTWARE	2097152
+const	DNF_UNUSED_22	4194304
+const	DNF_UNUSED_23	8388608
+const	DNF_UNUSED_24	16777216
+const	DNF_UNUSED_25	33554432
+const	DNF_UNUSED_26	67108864
+const	DNF_UNUSED_27	134217728
+const	DNF_UNUSED_28	268435456
+const	DNF_UNUSED_29	536870912
+const	DNF_UNUSED_30	1073741824
+const	DNF_UNUSED_31	2147483648
+const	DRIVER_HARDWAREID_RANK	4095
+const	DRIVER_HARDWAREID_MASK	2147487743
+const	DRIVER_UNTRUSTED_RANK	2147483648
+const	DRIVER_W9X_SUSPECT_RANK	3221225472
+const	SPPSR_SELECT_DEVICE_RESOURCES	1
+const	SPPSR_ENUM_BASIC_DEVICE_PROPERTIES	2
+const	SPPSR_ENUM_ADV_DEVICE_PROPERTIES	3
+const	ERROR_EXPECTED_SECTION_NAME	3758096384
+const	ERROR_BAD_SECTION_NAME_LINE	3758096385
+const	ERROR_SECTION_NAME_TOO_LONG	3758096386
+const	ERROR_GENERAL_SYNTAX	3758096387
+const	ERROR_WRONG_INF_STYLE	3758096640
+const	ERROR_SECTION_NOT_FOUND	3758096641
+const	ERROR_LINE_NOT_FOUND	3758096642
+const	ERROR_NO_BACKUP	3758096643
+const	ERROR_NO_ASSOCIATED_CLASS	3758096896
+const	ERROR_CLASS_MISMATCH	3758096897
+const	ERROR_DUPLICATE_FOUND	3758096898
+const	ERROR_NO_DRIVER_SELECTED	3758096899
+const	ERROR_KEY_DOES_NOT_EXIST	3758096900
+const	ERROR_INVALID_DEVINST_NAME	3758096901
+const	ERROR_INVALID_CLASS	3758096902
+const	ERROR_DEVINST_ALREADY_EXISTS	3758096903
+const	ERROR_DEVINFO_NOT_REGISTERED	3758096904
+const	ERROR_INVALID_REG_PROPERTY	3758096905
+const	ERROR_NO_INF	3758096906
+const	ERROR_NO_SUCH_DEVINST	3758096907
+const	ERROR_CANT_LOAD_CLASS_ICON	3758096908
+const	ERROR_INVALID_CLASS_INSTALLER	3758096909
+const	ERROR_DI_DO_DEFAULT	3758096910
+const	ERROR_DI_NOFILECOPY	3758096911
+const	ERROR_INVALID_HWPROFILE	3758096912
+const	ERROR_NO_DEVICE_SELECTED	3758096913
+const	ERROR_DEVINFO_LIST_LOCKED	3758096914
+const	ERROR_DEVINFO_DATA_LOCKED	3758096915
+const	ERROR_DI_BAD_PATH	3758096916
+const	ERROR_NO_CLASSINSTALL_PARAMS	3758096917
+const	ERROR_FILEQUEUE_LOCKED	3758096918
+const	ERROR_BAD_SERVICE_INSTALLSECT	3758096919
+const	ERROR_NO_CLASS_DRIVER_LIST	3758096920
+const	ERROR_NO_ASSOCIATED_SERVICE	3758096921
+const	ERROR_NO_DEFAULT_DEVICE_INTERFACE	3758096922
+const	ERROR_DEVICE_INTERFACE_ACTIVE	3758096923
+const	ERROR_DEVICE_INTERFACE_REMOVED	3758096924
+const	ERROR_BAD_INTERFACE_INSTALLSECT	3758096925
+const	ERROR_NO_SUCH_INTERFACE_CLASS	3758096926
+const	ERROR_INVALID_REFERENCE_STRING	3758096927
+const	ERROR_INVALID_MACHINENAME	3758096928
+const	ERROR_REMOTE_COMM_FAILURE	3758096929
+const	ERROR_MACHINE_UNAVAILABLE	3758096930
+const	ERROR_NO_CONFIGMGR_SERVICES	3758096931
+const	ERROR_INVALID_PROPPAGE_PROVIDER	3758096932
+const	ERROR_NO_SUCH_DEVICE_INTERFACE	3758096933
+const	ERROR_DI_POSTPROCESSING_REQUIRED	3758096934
+const	ERROR_INVALID_COINSTALLER	3758096935
+const	ERROR_NO_COMPAT_DRIVERS	3758096936
+const	ERROR_NO_DEVICE_ICON	3758096937
+const	ERROR_INVALID_INF_LOGCONFIG	3758096938
+const	ERROR_DI_DONT_INSTALL	3758096939
+const	ERROR_INVALID_FILTER_DRIVER	3758096940
+const	ERROR_NON_WINDOWS_NT_DRIVER	3758096941
+const	ERROR_NON_WINDOWS_DRIVER	3758096942
+const	ERROR_NO_CATALOG_FOR_OEM_INF	3758096943
+const	ERROR_DEVINSTALL_QUEUE_NONNATIVE	3758096944
+const	ERROR_NOT_DISABLEABLE	3758096945
+const	ERROR_CANT_REMOVE_DEVINST	3758096946
+const	ERROR_INVALID_TARGET	3758096947
+const	ERROR_DRIVER_NONNATIVE	3758096948
+const	ERROR_IN_WOW64	3758096949
+const	ERROR_SET_SYSTEM_RESTORE_POINT	3758096950
+const	ERROR_SCE_DISABLED	3758096952
+const	ERROR_UNKNOWN_EXCEPTION	3758096953
+const	ERROR_PNP_REGISTRY_ERROR	3758096954
+const	ERROR_REMOTE_REQUEST_UNSUPPORTED	3758096955
+const	ERROR_NOT_AN_INSTALLED_OEM_INF	3758096956
+const	ERROR_INF_IN_USE_BY_DEVICES	3758096957
+const	ERROR_DI_FUNCTION_OBSOLETE	3758096958
+const	ERROR_NO_AUTHENTICODE_CATALOG	3758096959
+const	ERROR_AUTHENTICODE_DISALLOWED	3758096960
+const	ERROR_AUTHENTICODE_TRUSTED_PUBLISHER	3758096961
+const	ERROR_AUTHENTICODE_TRUST_NOT_ESTABLISHED	3758096962
+const	ERROR_AUTHENTICODE_PUBLISHER_NOT_TRUSTED	3758096963
+const	ERROR_SIGNATURE_OSATTRIBUTE_MISMATCH	3758096964
+const	ERROR_ONLY_VALIDATE_VIA_AUTHENTICODE	3758096965
+const	ERROR_DEVICE_INSTALLER_NOT_READY	3758096966
+const	ERROR_DRIVER_STORE_ADD_FAILED	3758096967
+const	ERROR_DEVICE_INSTALL_BLOCKED	3758096968
+const	ERROR_DRIVER_INSTALL_BLOCKED	3758096969
+const	ERROR_WRONG_INF_TYPE	3758096970
+const	ERROR_FILE_HASH_NOT_IN_CATALOG	3758096971
+const	ERROR_DRIVER_STORE_DELETE_FAILED	3758096972
+const	ERROR_UNRECOVERABLE_STACK_OVERFLOW	3758097152
+const	EXCEPTION_SPAPI_UNRECOVERABLE_STACK_OVERFLOW	3758097152
+const	ERROR_NO_DEFAULT_INTERFACE_DEVICE	3758096922
+const	ERROR_INTERFACE_DEVICE_ACTIVE	3758096923
+const	ERROR_INTERFACE_DEVICE_REMOVED	3758096924
+const	ERROR_NO_SUCH_INTERFACE_DEVICE	3758096933
+const	ERROR_NOT_INSTALLED	3758100480
+const	INFINFO_INF_SPEC_IS_HINF	1
+const	INFINFO_INF_NAME_IS_ABSOLUTE	2
+const	INFINFO_DEFAULT_SEARCH	3
+const	INFINFO_REVERSE_DEFAULT_SEARCH	4
+const	INFINFO_INF_PATH_LIST_SEARCH	5
+const	FILE_COMPRESSION_NONE	0
+const	FILE_COMPRESSION_WINLZA	1
+const	FILE_COMPRESSION_MSZIP	2
+const	FILE_COMPRESSION_NTCAB	3
+const	SRCLIST_TEMPORARY	1
+const	SRCLIST_NOBROWSE	2
+const	SRCLIST_SYSTEM	16
+const	SRCLIST_USER	32
+const	SRCLIST_SYSIFADMIN	64
+const	SRCLIST_SUBDIRS	256
+const	SRCLIST_APPEND	512
+const	SRCLIST_NOSTRIPPLATFORM	1024
+const	IDF_NOBROWSE	1
+const	IDF_NOSKIP	2
+const	IDF_NODETAILS	4
+const	IDF_NOCOMPRESSED	8
+const	IDF_CHECKFIRST	256
+const	IDF_NOBEEP	512
+const	IDF_NOFOREGROUND	1024
+const	IDF_WARNIFSKIP	2048
+const	IDF_NOREMOVABLEMEDIAPROMPT	4096
+const	IDF_USEDISKNAMEASPROMPT	8192
+const	IDF_OEMDISK	2147483648
+const	DPROMPT_SUCCESS	0
+const	DPROMPT_CANCEL	1
+const	DPROMPT_SKIPFILE	2
+const	DPROMPT_BUFFERTOOSMALL	3
+const	DPROMPT_OUTOFMEMORY	4
+const	SETDIRID_NOT_FULL_PATH	1
+const	SRCINFO_PATH	1
+const	SRCINFO_TAGFILE	2
+const	SRCINFO_DESCRIPTION	3
+const	SRCINFO_FLAGS	4
+const	SRCINFO_TAGFILE2	5
+const	SRC_FLAGS_CABFILE	16
+const	SP_COPY_DELETESOURCE	1
+const	SP_COPY_REPLACEONLY	2
+const	SP_COPY_NEWER	4
+const	SP_COPY_NEWER_OR_SAME	4
+const	SP_COPY_NOOVERWRITE	8
+const	SP_COPY_NODECOMP	16
+const	SP_COPY_LANGUAGEAWARE	32
+const	SP_COPY_SOURCE_ABSOLUTE	64
+const	SP_COPY_SOURCEPATH_ABSOLUTE	128
+const	SP_COPY_IN_USE_NEEDS_REBOOT	256
+const	SP_COPY_FORCE_IN_USE	512
+const	SP_COPY_NOSKIP	1024
+const	SP_FLAG_CABINETCONTINUATION	2048
+const	SP_COPY_FORCE_NOOVERWRITE	4096
+const	SP_COPY_FORCE_NEWER	8192
+const	SP_COPY_WARNIFSKIP	16384
+const	SP_COPY_NOBROWSE	32768
+const	SP_COPY_NEWER_ONLY	65536
+const	SP_COPY_RESERVED	131072
+const	SP_COPY_OEMINF_CATALOG_ONLY	262144
+const	SP_COPY_REPLACE_BOOT_FILE	524288
+const	SP_COPY_NOPRUNE	1048576
+const	SP_COPY_OEM_F6_INF	2097152
+const	SP_COPY_ALREADYDECOMP	4194304
+const	SP_COPY_WINDOWS_SIGNED	16777216
+const	SP_COPY_PNPLOCKED	33554432
+const	SP_COPY_IN_USE_TRY_RENAME	67108864
+const	SP_COPY_INBOX_INF	134217728
+const	SP_COPY_HARDLINK	268435456
+const	SP_BACKUP_BACKUPPASS	1
+const	SP_BACKUP_DEMANDPASS	2
+const	SP_BACKUP_SPECIAL	4
+const	SP_BACKUP_BOOTFILE	8
+const	SPQ_SCAN_FILE_PRESENCE	1
+const	SPQ_SCAN_FILE_VALIDITY	2
+const	SPQ_SCAN_USE_CALLBACK	4
+const	SPQ_SCAN_USE_CALLBACKEX	8
+const	SPQ_SCAN_INFORM_USER	16
+const	SPQ_SCAN_PRUNE_COPY_QUEUE	32
+const	SPQ_SCAN_USE_CALLBACK_SIGNERINFO	64
+const	SPQ_SCAN_PRUNE_DELREN	128
+const	SPQ_SCAN_FILE_PRESENCE_WITHOUT_SOURCE	256
+const	SPQ_SCAN_FILE_COMPARISON	512
+const	SPQ_SCAN_ACTIVATE_DRP	1024
+const	SPQ_SCAN_USE_OEM_CATALOGS	2048
+const	SPQ_DELAYED_COPY	1
+const	SPQ_FLAG_BACKUP_AWARE	1
+const	SPQ_FLAG_ABORT_IF_UNSIGNED	2
+const	SPQ_FLAG_FILES_MODIFIED	4
+const	SPQ_FLAG_DO_SHUFFLEMOVE	8
+const	SPQ_FLAG_VALID	15
+const	SPOST_NONE	0
+const	SPOST_PATH	1
+const	SPOST_URL	2
+const	SPOST_MAX	3
+const	SUOI_FORCEDELETE	1
+const	SUOI_INTERNAL1	2
+const	SPDSL_IGNORE_DISK	1
+const	SPDSL_DISALLOW_NEGATIVE_ADJUST	2
+const	SPFILEQ_FILE_IN_USE	1
+const	SPFILEQ_REBOOT_RECOMMENDED	2
+const	SPFILEQ_REBOOT_IN_PROGRESS	4
+const	FLG_ADDREG_DELREG_BIT	32768
+const	FLG_ADDREG_BINVALUETYPE	1
+const	FLG_ADDREG_NOCLOBBER	2
+const	FLG_ADDREG_DELVAL	4
+const	FLG_ADDREG_APPEND	8
+const	FLG_ADDREG_KEYONLY	16
+const	FLG_ADDREG_OVERWRITEONLY	32
+const	FLG_ADDREG_64BITKEY	4096
+const	FLG_ADDREG_KEYONLY_COMMON	8192
+const	FLG_ADDREG_32BITKEY	16384
+const	FLG_ADDREG_TYPE_MASK	4294901761
+const	FLG_ADDREG_TYPE_SZ	0
+const	FLG_ADDREG_TYPE_MULTI_SZ	65536
+const	FLG_ADDREG_TYPE_EXPAND_SZ	131072
+const	FLG_ADDREG_TYPE_BINARY	1
+const	FLG_ADDREG_TYPE_DWORD	65537
+const	FLG_ADDREG_TYPE_NONE	131073
+const	FLG_ADDREG_TYPE_QWORD	720897
+const	FLG_DELREG_VALUE	0
+const	FLG_DELREG_TYPE_MASK	4294901761
+const	FLG_DELREG_TYPE_SZ	0
+const	FLG_DELREG_TYPE_MULTI_SZ	65536
+const	FLG_DELREG_TYPE_EXPAND_SZ	131072
+const	FLG_DELREG_TYPE_BINARY	1
+const	FLG_DELREG_TYPE_DWORD	65537
+const	FLG_DELREG_TYPE_NONE	131073
+const	FLG_DELREG_64BITKEY	4096
+const	FLG_DELREG_KEYONLY_COMMON	8192
+const	FLG_DELREG_32BITKEY	16384
+const	FLG_DELREG_OPERATION_MASK	254
+const	FLG_DELREG_MULTI_SZ_DELSTRING	98306
+const	FLG_DELREG_TYPE_QWORD	720897
+const	FLG_BITREG_CLEARBITS	0
+const	FLG_BITREG_SETBITS	1
+const	FLG_BITREG_64BITKEY	4096
+const	FLG_BITREG_32BITKEY	16384
+const	FLG_INI2REG_64BITKEY	4096
+const	FLG_INI2REG_32BITKEY	16384
+const	FLG_REGSVR_DLLREGISTER	1
+const	FLG_REGSVR_DLLINSTALL	2
+const	FLG_PROFITEM_CURRENTUSER	1
+const	FLG_PROFITEM_DELETE	2
+const	FLG_PROFITEM_GROUP	4
+const	FLG_PROFITEM_CSIDL	8
+const	FLG_ADDPROPERTY_NOCLOBBER	1
+const	FLG_ADDPROPERTY_OVERWRITEONLY	2
+const	FLG_ADDPROPERTY_APPEND	4
+const	FLG_ADDPROPERTY_OR	8
+const	FLG_ADDPROPERTY_AND	16
+const	FLG_DELPROPERTY_MULTI_SZ_DELSTRING	1
+const	SPINST_LOGCONFIG	1
+const	SPINST_INIFILES	2
+const	SPINST_REGISTRY	4
+const	SPINST_INI2REG	8
+const	SPINST_FILES	16
+const	SPINST_BITREG	32
+const	SPINST_REGSVR	64
+const	SPINST_UNREGSVR	128
+const	SPINST_PROFILEITEMS	256
+const	SPINST_COPYINF	512
+const	SPINST_PROPERTIES	1024
+const	SPINST_ALL	2047
+const	SPINST_SINGLESECTION	65536
+const	SPINST_LOGCONFIG_IS_FORCED	131072
+const	SPINST_LOGCONFIGS_ARE_OVERRIDES	262144
+const	SPINST_REGISTERCALLBACKAWARE	524288
+const	SPINST_DEVICEINSTALL	1048576
+const	SPSVCINST_TAGTOFRONT	1
+const	SPSVCINST_ASSOCSERVICE	2
+const	SPSVCINST_DELETEEVENTLOGENTRY	4
+const	SPSVCINST_NOCLOBBER_DISPLAYNAME	8
+const	SPSVCINST_NOCLOBBER_STARTTYPE	16
+const	SPSVCINST_NOCLOBBER_ERRORCONTROL	32
+const	SPSVCINST_NOCLOBBER_LOADORDERGROUP	64
+const	SPSVCINST_NOCLOBBER_DEPENDENCIES	128
+const	SPSVCINST_NOCLOBBER_DESCRIPTION	256
+const	SPSVCINST_STOPSERVICE	512
+const	SPSVCINST_CLOBBER_SECURITY	1024
+const	SPSVCINST_STARTSERVICE	2048
+const	SPSVCINST_NOCLOBBER_REQUIREDPRIVILEGES	4096
+const	SPSVCINST_NOCLOBBER_TRIGGERS	8192
+const	SPSVCINST_NOCLOBBER_SERVICESIDTYPE	16384
+const	SPSVCINST_NOCLOBBER_DELAYEDAUTOSTART	32768
+const	SPSVCINST_UNIQUE_NAME	65536
+const	SPSVCINST_NOCLOBBER_FAILUREACTIONS	131072
+const	SPSVCINST_NOCLOBBER_BOOTFLAGS	262144
+const	SPFILELOG_SYSTEMLOG	1
+const	SPFILELOG_FORCENEW	2
+const	SPFILELOG_QUERYONLY	4
+const	SPFILELOG_OEMFILE	1
+const	LogSevInformation	0
+const	LogSevWarning	1
+const	LogSevError	2
+const	LogSevFatalError	3
+const	LogSevMaximum	4
+const	DICD_GENERATE_ID	1
+const	DICD_INHERIT_CLASSDRVS	2
+const	DIOD_INHERIT_CLASSDRVS	2
+const	DIOD_CANCEL_REMOVE	4
+const	DIODI_NO_ADD	1
+const	SPRDI_FIND_DUPS	1
+const	SPDIT_NODRIVER	0
+const	SPDIT_CLASSDRIVER	1
+const	SPDIT_COMPATDRIVER	2
+const	DIGCF_DEFAULT	1
+const	DIGCF_PRESENT	2
+const	DIGCF_ALLCLASSES	4
+const	DIGCF_PROFILE	8
+const	DIGCF_DEVICEINTERFACE	16
+const	DIGCF_INTERFACEDEVICE	16
+const	DIBCI_NOINSTALLCLASS	1
+const	DIBCI_NODISPLAYCLASS	2
+const	DIOCR_INSTALLER	1
+const	DIOCR_INTERFACE	2
+const	DIREG_DEV	1
+const	DIREG_DRV	2
+const	DIREG_BOTH	4
+const	DICLASSPROP_INSTALLER	1
+const	DICLASSPROP_INTERFACE	2
+const	SPDRP_DEVICEDESC	0
+const	SPDRP_HARDWAREID	1
+const	SPDRP_COMPATIBLEIDS	2
+const	SPDRP_UNUSED0	3
+const	SPDRP_SERVICE	4
+const	SPDRP_UNUSED1	5
+const	SPDRP_UNUSED2	6
+const	SPDRP_CLASS	7
+const	SPDRP_CLASSGUID	8
+const	SPDRP_DRIVER	9
+const	SPDRP_CONFIGFLAGS	10
+const	SPDRP_MFG	11
+const	SPDRP_FRIENDLYNAME	12
+const	SPDRP_LOCATION_INFORMATION	13
+const	SPDRP_PHYSICAL_DEVICE_OBJECT_NAME	14
+const	SPDRP_CAPABILITIES	15
+const	SPDRP_UI_NUMBER	16
+const	SPDRP_UPPERFILTERS	17
+const	SPDRP_LOWERFILTERS	18
+const	SPDRP_BUSTYPEGUID	19
+const	SPDRP_LEGACYBUSTYPE	20
+const	SPDRP_BUSNUMBER	21
+const	SPDRP_ENUMERATOR_NAME	22
+const	SPDRP_SECURITY	23
+const	SPDRP_SECURITY_SDS	24
+const	SPDRP_DEVTYPE	25
+const	SPDRP_EXCLUSIVE	26
+const	SPDRP_CHARACTERISTICS	27
+const	SPDRP_ADDRESS	28
+const	SPDRP_UI_NUMBER_DESC_FORMAT	29
+const	SPDRP_DEVICE_POWER_DATA	30
+const	SPDRP_REMOVAL_POLICY	31
+const	SPDRP_REMOVAL_POLICY_HW_DEFAULT	32
+const	SPDRP_REMOVAL_POLICY_OVERRIDE	33
+const	SPDRP_INSTALL_STATE	34
+const	SPDRP_LOCATION_PATHS	35
+const	SPDRP_BASE_CONTAINERID	36
+const	SPDRP_MAXIMUM_PROPERTY	37
+const	SPCRP_UPPERFILTERS	17
+const	SPCRP_LOWERFILTERS	18
+const	SPCRP_SECURITY	23
+const	SPCRP_SECURITY_SDS	24
+const	SPCRP_DEVTYPE	25
+const	SPCRP_EXCLUSIVE	26
+const	SPCRP_CHARACTERISTICS	27
+const	SPCRP_MAXIMUM_PROPERTY	28
+const	DMI_MASK	1
+const	DMI_BKCOLOR	2
+const	DMI_USERECT	4
+const	DIGCDP_FLAG_BASIC	1
+const	DIGCDP_FLAG_ADVANCED	2
+const	DIGCDP_FLAG_REMOTE_BASIC	3
+const	DIGCDP_FLAG_REMOTE_ADVANCED	4
+const	IDI_RESOURCEFIRST	159
+const	IDI_RESOURCE	159
+const	IDI_RESOURCELAST	161
+const	IDI_RESOURCEOVERLAYFIRST	161
+const	IDI_RESOURCEOVERLAYLAST	161
+const	IDI_CONFLICT	161
+const	IDI_CLASSICON_OVERLAYFIRST	500
+const	IDI_CLASSICON_OVERLAYLAST	502
+const	IDI_PROBLEM_OVL	500
+const	IDI_DISABLED_OVL	501
+const	IDI_FORCED_OVL	502
+const	SPWPT_SELECTDEVICE	1
+const	SPWP_USE_DEVINFO_DATA	1
+const	SIGNERSCORE_UNKNOWN	4278190080
+const	SIGNERSCORE_W9X_SUSPECT	3221225472
+const	SIGNERSCORE_UNSIGNED	2147483648
+const	SIGNERSCORE_AUTHENTICODE	251658240
+const	SIGNERSCORE_WHQL	218103813
+const	SIGNERSCORE_UNCLASSIFIED	218103812
+const	SIGNERSCORE_INBOX	218103811
+const	SIGNERSCORE_LOGO_STANDARD	218103810
+const	SIGNERSCORE_LOGO_PREMIUM	218103809
+const	SIGNERSCORE_MASK	4278190080
+const	SIGNERSCORE_SIGNED_MASK	4026531840
+const	DICUSTOMDEVPROP_MERGE_MULTISZ	1
+const	SCWMI_CLOBBER_SECURITY	1
+const	SetupFileLogSourceFilename	0
+const	SetupFileLogChecksum	1
+const	SetupFileLogDiskTagfile	2
+const	SetupFileLogDiskDescription	3
+const	SetupFileLogOtherInfo	4
+const	SetupFileLogMax	5

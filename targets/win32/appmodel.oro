@@ -1,0 +1,138 @@
+// appmodel.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/appmodel.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/appmodel {
+    use windows/basetsd
+    use windows/minwindef
+    use windows/winnt
+    pub set AppModelPackageFeature = -2^31..2^31-1
+    pub set AppPolicyClrCompat = -2^31..2^31-1
+    pub set AppPolicyCreateFileAccess = -2^31..2^31-1
+    pub set AppPolicyLifecycleManagement = -2^31..2^31-1
+    pub set AppPolicyMediaFoundationCodecLoading = -2^31..2^31-1
+    pub set AppPolicyProcessTerminationMethod = -2^31..2^31-1
+    pub set AppPolicyShowDeveloperDiagnostic = -2^31..2^31-1
+    pub set AppPolicyThreadInitializationType = -2^31..2^31-1
+    pub set AppPolicyWindowingModel = -2^31..2^31-1
+    pub set FindPackageDependencyCriteria = record { User ∈ basetsd.ULONG_PTR, ScopeIsSystem ∈ minwindef.BOOL, PackageFamilyName ∈ basetsd.ULONG_PTR }
+    repr FindPackageDependencyCriteria c(User, ScopeIsSystem, PackageFamilyName)
+    pub set PACKAGEDEPENDENCY_CONTEXT = host "PACKAGEDEPENDENCY_CONTEXT__*"
+    pub set PACKAGE_ID = record { reserved ∈ basetsd.UINT32, processorArchitecture ∈ basetsd.UINT32, version ∈ PACKAGE_VERSION, name ∈ basetsd.ULONG_PTR, publisher ∈ basetsd.ULONG_PTR, resourceId ∈ basetsd.ULONG_PTR, publisherId ∈ basetsd.ULONG_PTR }
+    repr PACKAGE_ID c(reserved, processorArchitecture, version, name, publisher, resourceId, publisherId)
+    pub set PACKAGE_VERSION = record { Version ∈ basetsd.UINT64 }
+    repr PACKAGE_VERSION c(Version)
+    pub set PackagePathType = -2^31..2^31-1
+    pub fn GetCurrentPackageId(bufferLength ∈ basetsd.UINT32 inout, buffer ∈ Array(0..255) inout) (r ∈ winnt.LONG) where bufferLength <= len(buffer) { host expr call GetCurrentPackageId(&bufferLength, buffer) stdcall lib "kernel32" }
+    pub fn GetCurrentPackageFullName(packageFullNameLength ∈ basetsd.UINT32 inout, packageFullName ∈ Option(ptr)) (r ∈ winnt.LONG) { host expr call GetCurrentPackageFullName(&packageFullNameLength, packageFullName) stdcall lib "kernel32" }
+    pub fn GetCurrentPackageFamilyName(packageFamilyNameLength ∈ basetsd.UINT32 inout, packageFamilyName ∈ Option(ptr)) (r ∈ winnt.LONG) { host expr call GetCurrentPackageFamilyName(&packageFamilyNameLength, packageFamilyName) stdcall lib "kernel32" }
+    pub fn GetCurrentPackagePath(pathLength ∈ basetsd.UINT32 inout, path ∈ Option(ptr)) (r ∈ winnt.LONG) { host expr call GetCurrentPackagePath(&pathLength, path) stdcall lib "kernel32" }
+    pub fn GetPackageId(hProcess ∈ winnt.HANDLE, bufferLength ∈ basetsd.UINT32 inout, buffer ∈ Array(0..255) inout) (r ∈ winnt.LONG) where bufferLength <= len(buffer) { host expr call GetPackageId(hProcess, &bufferLength, buffer) stdcall lib "kernel32" }
+    pub fn GetPackageFullName(hProcess ∈ winnt.HANDLE, packageFullNameLength ∈ basetsd.UINT32 inout, packageFullName ∈ Option(ptr)) (r ∈ winnt.LONG) { host expr call GetPackageFullName(hProcess, &packageFullNameLength, packageFullName) stdcall lib "kernel32" }
+    pub fn GetPackageFullNameFromToken(token ∈ winnt.HANDLE, packageFullNameLength ∈ basetsd.UINT32 inout, packageFullName ∈ Option(ptr)) (r ∈ winnt.LONG) { host expr call GetPackageFullNameFromToken(token, &packageFullNameLength, packageFullName) stdcall lib "api-ms-win-appmodel-runtime-l1-1-1" }
+    pub fn GetPackageFamilyName(hProcess ∈ winnt.HANDLE, packageFamilyNameLength ∈ basetsd.UINT32 inout, packageFamilyName ∈ Option(ptr)) (r ∈ winnt.LONG) { host expr call GetPackageFamilyName(hProcess, &packageFamilyNameLength, packageFamilyName) stdcall lib "kernel32" }
+    pub fn GetPackageFamilyNameFromToken(token ∈ winnt.HANDLE, packageFamilyNameLength ∈ basetsd.UINT32 inout, packageFamilyName ∈ Option(ptr)) (r ∈ winnt.LONG) { host expr call GetPackageFamilyNameFromToken(token, &packageFamilyNameLength, packageFamilyName) stdcall lib "api-ms-win-appmodel-runtime-l1-1-1" }
+    pub fn GetCurrentPackageInfo2(flags ∈ basetsd.UINT32, packagePathType ∈ PackagePathType, bufferLength ∈ basetsd.UINT32 inout, buffer ∈ Array(0..255) inout) (count ∈ basetsd.UINT32, r ∈ winnt.LONG) where bufferLength <= len(buffer) { host expr call GetCurrentPackageInfo2(flags, packagePathType, &bufferLength, buffer, &count) stdcall lib "api-ms-win-appmodel-runtime-l1-1-3" }
+    pub fn GetCurrentPackagePath2(packagePathType ∈ PackagePathType, pathLength ∈ basetsd.UINT32 inout, path ∈ Option(ptr)) (r ∈ winnt.LONG) { host expr call GetCurrentPackagePath2(packagePathType, &pathLength, path) stdcall lib "api-ms-win-appmodel-runtime-l1-1-3" }
+    pub fn GetCurrentApplicationUserModelId(applicationUserModelIdLength ∈ basetsd.UINT32 inout, applicationUserModelId ∈ Option(ptr)) (r ∈ winnt.LONG) { host expr call GetCurrentApplicationUserModelId(&applicationUserModelIdLength, applicationUserModelId) stdcall lib "kernel32" }
+    pub fn GetApplicationUserModelId(hProcess ∈ winnt.HANDLE, applicationUserModelIdLength ∈ basetsd.UINT32 inout, applicationUserModelId ∈ Option(ptr)) (r ∈ winnt.LONG) { host expr call GetApplicationUserModelId(hProcess, &applicationUserModelIdLength, applicationUserModelId) stdcall lib "kernel32" }
+    pub fn GetApplicationUserModelIdFromToken(token ∈ winnt.HANDLE, applicationUserModelIdLength ∈ basetsd.UINT32 inout, applicationUserModelId ∈ Option(ptr)) (r ∈ winnt.LONG) { host expr call GetApplicationUserModelIdFromToken(token, &applicationUserModelIdLength, applicationUserModelId) stdcall lib "api-ms-win-appmodel-runtime-l1-1-1" }
+    pub fn IsPackageFeatureSupported(feature ∈ AppModelPackageFeature) (r ∈ minwindef.BOOL) { host expr call IsPackageFeatureSupported stdcall lib "api-ms-win-appmodel-runtime-l1-1-7" }
+    pub fn GetCurrentPackageInfo(flags ∈ basetsd.UINT32, bufferLength ∈ basetsd.UINT32 inout, buffer ∈ Array(0..255) inout) (count ∈ basetsd.UINT32, r ∈ winnt.LONG) where bufferLength <= len(buffer) { host expr call GetCurrentPackageInfo(flags, &bufferLength, buffer, &count) stdcall lib "kernel32" }
+    pub fn RemovePackageDependency(packageDependencyContext ∈ PACKAGEDEPENDENCY_CONTEXT) (r ∈ winnt.HRESULT) { host expr call RemovePackageDependency stdcall lib "api-ms-win-appmodel-runtime-l1-1-5" }
+    pub fn GetPackageGraphRevisionId() (r ∈ basetsd.UINT32) { host expr call GetPackageGraphRevisionId stdcall lib "api-ms-win-appmodel-runtime-l1-1-6" }
+    pub fn AppPolicyGetLifecycleManagement(processToken ∈ winnt.HANDLE) (policy ∈ AppPolicyLifecycleManagement, r ∈ winnt.LONG) { host expr call AppPolicyGetLifecycleManagement(processToken, &policy) stdcall lib "kernel32" }
+    pub fn AppPolicyGetWindowingModel(processToken ∈ winnt.HANDLE) (policy ∈ AppPolicyWindowingModel, r ∈ winnt.LONG) { host expr call AppPolicyGetWindowingModel(processToken, &policy) stdcall lib "kernel32" }
+    pub fn AppPolicyGetMediaFoundationCodecLoading(processToken ∈ winnt.HANDLE) (policy ∈ AppPolicyMediaFoundationCodecLoading, r ∈ winnt.LONG) { host expr call AppPolicyGetMediaFoundationCodecLoading(processToken, &policy) stdcall lib "kernel32" }
+    pub fn AppPolicyGetClrCompat(processToken ∈ winnt.HANDLE) (policy ∈ AppPolicyClrCompat, r ∈ winnt.LONG) { host expr call AppPolicyGetClrCompat(processToken, &policy) stdcall lib "kernel32" }
+    pub fn AppPolicyGetThreadInitializationType(processToken ∈ winnt.HANDLE) (policy ∈ AppPolicyThreadInitializationType, r ∈ winnt.LONG) { host expr call AppPolicyGetThreadInitializationType(processToken, &policy) stdcall lib "kernel32" }
+    pub fn AppPolicyGetShowDeveloperDiagnostic(processToken ∈ winnt.HANDLE) (policy ∈ AppPolicyShowDeveloperDiagnostic, r ∈ winnt.LONG) { host expr call AppPolicyGetShowDeveloperDiagnostic(processToken, &policy) stdcall lib "kernel32" }
+    pub fn AppPolicyGetProcessTerminationMethod(processToken ∈ winnt.HANDLE) (policy ∈ AppPolicyProcessTerminationMethod, r ∈ winnt.LONG) { host expr call AppPolicyGetProcessTerminationMethod(processToken, &policy) stdcall lib "kernel32" }
+    pub fn AppPolicyGetCreateFileAccess(processToken ∈ winnt.HANDLE) (policy ∈ AppPolicyCreateFileAccess, r ∈ winnt.LONG) { host expr call AppPolicyGetCreateFileAccess(processToken, &policy) stdcall lib "kernel32" }
+    pub PACKAGE_PROPERTY_FRAMEWORK = 1
+    pub PACKAGE_PROPERTY_RESOURCE = 2
+    pub PACKAGE_PROPERTY_BUNDLE = 4
+    pub PACKAGE_PROPERTY_OPTIONAL = 8
+    pub PACKAGE_FILTER_HEAD = 16
+    pub PACKAGE_FILTER_DIRECT = 32
+    pub PACKAGE_FILTER_RESOURCE = 64
+    pub PACKAGE_FILTER_BUNDLE = 128
+    pub PACKAGE_INFORMATION_BASIC = 0
+    pub PACKAGE_INFORMATION_FULL = 256
+    pub PACKAGE_PROPERTY_DEVELOPMENT_MODE = 65536
+    pub PACKAGE_FILTER_OPTIONAL = 131072
+    pub PACKAGE_PROPERTY_IS_IN_RELATED_SET = 262144
+    pub PACKAGE_FILTER_IS_IN_RELATED_SET = 262144
+    pub PACKAGE_PROPERTY_STATIC = 524288
+    pub PACKAGE_FILTER_STATIC = 524288
+    pub PACKAGE_PROPERTY_DYNAMIC = 1048576
+    pub PACKAGE_FILTER_DYNAMIC = 1048576
+    pub PACKAGE_PROPERTY_HOSTRUNTIME = 2097152
+    pub PACKAGE_FILTER_HOSTRUNTIME = 2097152
+    pub PACKAGE_FILTER_ALL_LOADED = 0
+    pub PACKAGE_DEPENDENCY_RANK_DEFAULT = 0
+    pub PackagePathType_Install = 0
+    pub PackagePathType_Mutable = 1
+    pub PackagePathType_Effective = 2
+    pub PackagePathType_MachineExternal = 3
+    pub PackagePathType_UserExternal = 4
+    pub PackagePathType_EffectiveExternal = 5
+    pub PackageOrigin_Unknown = 0
+    pub PackageOrigin_Unsigned = 1
+    pub PackageOrigin_Inbox = 2
+    pub PackageOrigin_Store = 3
+    pub PackageOrigin_DeveloperUnsigned = 4
+    pub PackageOrigin_DeveloperSigned = 5
+    pub PackageOrigin_LineOfBusiness = 6
+    pub PackageOrigin_SignedSBOM = 7
+    pub PackageOrigin2_Unknown = 0
+    pub PackageOrigin2_Unsigned = 1
+    pub PackageOrigin2_Inbox = 2
+    pub PackageOrigin2_Store = 3
+    pub PackageOrigin2_DeveloperUnsigned = 4
+    pub PackageOrigin2_DeveloperSigned = 5
+    pub PackageOrigin2_LineOfBusiness = 6
+    pub PackageOrigin2_SignedSBOM = 7
+    pub AppModelPackageFeature_SignedSBOM = 1
+    pub CreatePackageDependencyOptions_None = 0
+    pub CreatePackageDependencyOptions_DoNotVerifyDependencyResolution = 1
+    pub CreatePackageDependencyOptions_ScopeIsSystem = 2
+    pub PackageDependencyLifetimeKind_Process = 0
+    pub PackageDependencyLifetimeKind_FilePath = 1
+    pub PackageDependencyLifetimeKind_RegistryKey = 2
+    pub AddPackageDependencyOptions_None = 0
+    pub AddPackageDependencyOptions_PrependIfRankCollision = 1
+    pub AddPackageDependencyOptions2_None = 0
+    pub AddPackageDependencyOptions2_PrependIfRankCollision = 1
+    pub AddPackageDependencyOptions2_SpecifiedPackageFamilyOnly = 2
+    pub PackageDependencyProcessorArchitectures_None = 0
+    pub PackageDependencyProcessorArchitectures_Neutral = 1
+    pub PackageDependencyProcessorArchitectures_X86 = 2
+    pub PackageDependencyProcessorArchitectures_X64 = 4
+    pub PackageDependencyProcessorArchitectures_Arm = 8
+    pub PackageDependencyProcessorArchitectures_Arm64 = 16
+    pub PackageDependencyProcessorArchitectures_X86A64 = 32
+    pub AppPolicyLifecycleManagement_Unmanaged = 0
+    pub AppPolicyLifecycleManagement_Managed = 1
+    pub AppPolicyWindowingModel_None = 0
+    pub AppPolicyWindowingModel_Universal = 1
+    pub AppPolicyWindowingModel_ClassicDesktop = 2
+    pub AppPolicyWindowingModel_ClassicPhone = 3
+    pub AppPolicyMediaFoundationCodecLoading_All = 0
+    pub AppPolicyMediaFoundationCodecLoading_InboxOnly = 1
+    pub AppPolicyClrCompat_Other = 0
+    pub AppPolicyClrCompat_ClassicDesktop = 1
+    pub AppPolicyClrCompat_Universal = 2
+    pub AppPolicyClrCompat_PackagedDesktop = 3
+    pub AppPolicyThreadInitializationType_None = 0
+    pub AppPolicyThreadInitializationType_InitializeWinRT = 1
+    pub AppPolicyShowDeveloperDiagnostic_None = 0
+    pub AppPolicyShowDeveloperDiagnostic_ShowUI = 1
+    pub AppPolicyProcessTerminationMethod_ExitProcess = 0
+    pub AppPolicyProcessTerminationMethod_TerminateProcess = 1
+    pub AppPolicyCreateFileAccess_Full = 0
+    pub AppPolicyCreateFileAccess_Limited = 1
+}
+// left out, FindPackageDependencyCriteria: it holds an address, and a program has none to give: FindPackageDependency
+// left out, PACKAGE_ID: it holds an address, and a program has none to give: GetPackagePath, PackageFamilyNameFromId, PackageFullNameFromId, VerifyPackageId
+// left out, PACKAGE_INFO_REFERENCE: it has no field a program gives: ClosePackageInfo, GetPackageApplicationIds, GetPackageInfo, GetPackageInfo2
+// left out, UTF-16 text: AddPackageDependency, AddPackageDependency2, CheckIsMSIXPackage, DeletePackageDependency, FindPackagesByPackageFamily, FormatApplicationUserModelId, GetPackageDependencyInformation, GetPackagePathByFullName, GetPackagePathByFullName2, GetPackagesByPackageFamily, GetProcessesUsingPackageDependency, GetResolvedPackageFullNameForPackageDependency, GetResolvedPackageFullNameForPackageDependency2, GetStagedPackageOrigin, GetStagedPackageOrigin2, GetStagedPackagePathByFullName, GetStagedPackagePathByFullName2, OpenPackageInfoByFullName, OpenPackageInfoByFullNameForUser, PackageFamilyNameFromFullName, PackageIdFromFullName, PackageNameAndPublisherIdFromFamilyName, ParseApplicationUserModelId, VerifyApplicationUserModelId, VerifyPackageFamilyName, VerifyPackageFullName, VerifyPackageRelativeApplicationId
+// left out, a pointer whose direction the header does not say: GetIdForPackageDependencyContext, TryCreatePackageDependency, TryCreatePackageDependency2

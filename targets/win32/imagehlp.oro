@@ -1,0 +1,494 @@
+// imagehlp.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/imagehlp.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/imagehlp {
+    use windows/basetsd
+    use windows/guiddef
+    use windows/minwinbase
+    use windows/minwindef
+    use windows/windef
+    use windows/winnt
+    pub set ADDRESS64 = record { Offset ∈ basetsd.DWORD64, Segment ∈ minwindef.WORD, Mode ∈ ADDRESS_MODE }
+    repr ADDRESS64 c(Offset, Segment, Mode)
+    pub set ADDRESS_MODE = -2^31..2^31-1
+    pub set API_VERSION = record { MajorVersion ∈ minwindef.USHORT, MinorVersion ∈ minwindef.USHORT, Revision ∈ minwindef.USHORT, Reserved ∈ minwindef.USHORT }
+    repr API_VERSION c(MajorVersion, MinorVersion, Revision, Reserved)
+    pub set DBGHELP_DATA_REPORT_STRUCT = record { pBinPathNonExist ∈ basetsd.ULONG_PTR, pSymbolPathNonExist ∈ basetsd.ULONG_PTR }
+    repr DBGHELP_DATA_REPORT_STRUCT c(pBinPathNonExist, pSymbolPathNonExist)
+    pub set DIGEST_HANDLE = host "DIGEST_HANDLE__*"
+    pub set IMAGEHLP_EXTENDED_OPTIONS = -2^31..2^31-1
+    pub set IMAGEHLP_GET_TYPE_INFO_PARAMS = record { Flags ∈ minwindef.ULONG, NumIds ∈ minwindef.ULONG, TypeIds ∈ basetsd.ULONG_PTR, TagFilter ∈ basetsd.ULONG64, NumReqs ∈ minwindef.ULONG, ReqKinds ∈ basetsd.ULONG_PTR, ReqOffsets ∈ basetsd.PULONG_PTR, ReqSizes ∈ basetsd.ULONG_PTR, ReqStride ∈ basetsd.ULONG_PTR, BufferSize ∈ basetsd.ULONG_PTR, Buffer ∈ basetsd.ULONG_PTR, EntriesMatched ∈ minwindef.ULONG, EntriesFilled ∈ minwindef.ULONG, TagsFound ∈ basetsd.ULONG64, AllReqsValid ∈ basetsd.ULONG64, NumReqsValid ∈ minwindef.ULONG, ReqsValid ∈ basetsd.ULONG_PTR }
+    repr IMAGEHLP_GET_TYPE_INFO_PARAMS c(SizeOfStruct ∈ minwindef.ULONG = size, Flags, NumIds, TypeIds, TagFilter, NumReqs, ReqKinds, ReqOffsets, ReqSizes, ReqStride, BufferSize, Buffer, EntriesMatched, EntriesFilled, TagsFound, AllReqsValid, NumReqsValid, ReqsValid)
+    pub set IMAGEHLP_LINE64 = record { Key ∈ basetsd.ULONG_PTR, LineNumber ∈ minwindef.DWORD, FileName ∈ basetsd.ULONG_PTR, Address ∈ basetsd.DWORD64 }
+    repr IMAGEHLP_LINE64 c(SizeOfStruct ∈ minwindef.DWORD = size, Key, LineNumber, FileName, Address)
+    pub set IMAGEHLP_LINEW64 = record { Key ∈ basetsd.ULONG_PTR, LineNumber ∈ minwindef.DWORD, FileName ∈ basetsd.ULONG_PTR, Address ∈ basetsd.DWORD64 }
+    repr IMAGEHLP_LINEW64 c(SizeOfStruct ∈ minwindef.DWORD = size, Key, LineNumber, FileName, Address)
+    pub set IMAGEHLP_MODULE64 = record { BaseOfImage ∈ basetsd.DWORD64, ImageSize ∈ minwindef.DWORD, TimeDateStamp ∈ minwindef.DWORD, CheckSum ∈ minwindef.DWORD, NumSyms ∈ minwindef.DWORD, SymType ∈ SYM_TYPE, ModuleName ∈ Array(0..255), ImageName ∈ Array(0..255), LoadedImageName ∈ Array(0..255), LoadedPdbName ∈ Array(0..255), CVSig ∈ minwindef.DWORD, CVData ∈ Array(0..255), PdbSig ∈ minwindef.DWORD, PdbSig70 ∈ guiddef.GUID, PdbAge ∈ minwindef.DWORD, PdbUnmatched ∈ minwindef.BOOL, DbgUnmatched ∈ minwindef.BOOL, LineNumbers ∈ minwindef.BOOL, GlobalSymbols ∈ minwindef.BOOL, TypeInfo ∈ minwindef.BOOL, SourceIndexed ∈ minwindef.BOOL, Publics ∈ minwindef.BOOL, MachineType ∈ minwindef.DWORD, Reserved ∈ minwindef.DWORD }
+    repr IMAGEHLP_MODULE64 c(SizeOfStruct ∈ minwindef.DWORD = size, BaseOfImage, ImageSize, TimeDateStamp, CheckSum, NumSyms, SymType, ModuleName[32], ImageName[256], LoadedImageName[256], LoadedPdbName[256], CVSig, CVData[780], PdbSig, PdbSig70, PdbAge, PdbUnmatched, DbgUnmatched, LineNumbers, GlobalSymbols, TypeInfo, SourceIndexed, Publics, MachineType, Reserved)
+    pub set IMAGEHLP_SYMBOL_TYPE_INFO = -2^31..2^31-1
+    pub set LPCALL_BACK_USER_INTERRUPT_ROUTINE = fn() (r ∈ minwindef.ULONG)
+    repr LPCALL_BACK_USER_INTERRUPT_ROUTINE c() stdcall
+    pub set MODLOAD_DATA = record { ssize ∈ minwindef.DWORD, ssig ∈ minwindef.DWORD, data ∈ basetsd.ULONG_PTR, size_ ∈ minwindef.DWORD, flags ∈ minwindef.DWORD }
+    repr MODLOAD_DATA c(ssize, ssig, data, size_, flags)
+    pub set PSYMBOL_REGISTERED_CALLBACK64 = fn(hProcess ∈ winnt.HANDLE, ActionCode ∈ minwindef.ULONG, CallbackData ∈ basetsd.ULONG64, UserContext ∈ basetsd.ULONG64) (r ∈ minwindef.BOOL)
+    repr PSYMBOL_REGISTERED_CALLBACK64 c(hProcess, ActionCode, CallbackData, UserContext) stdcall
+    pub set SYMSRV_INDEX_INFO = record { sizeofstruct ∈ minwindef.DWORD, file ∈ Array(0..255), stripped ∈ minwindef.BOOL, timestamp ∈ minwindef.DWORD, size_ ∈ minwindef.DWORD, dbgfile ∈ Array(0..255), pdbfile ∈ Array(0..255), guid ∈ guiddef.GUID, sig ∈ minwindef.DWORD, age ∈ minwindef.DWORD }
+    repr SYMSRV_INDEX_INFO c(sizeofstruct, file[261], stripped, timestamp, size_, dbgfile[261], pdbfile[261], guid, sig, age)
+    pub set SYM_TYPE = -2^31..2^31-1
+    pub fn BindImage(ImageName ∈ String, DllPath ∈ String, SymbolPath ∈ String) (r ∈ minwindef.BOOL) where nulfree(ImageName) && nulfree(DllPath) && nulfree(SymbolPath) { host expr call BindImage stdcall lib "imagehlp" }
+    pub fn BindImageEx(Flags ∈ minwindef.DWORD, ImageName ∈ String, DllPath ∈ String, SymbolPath ∈ String, StatusRoutine ∈ Option(ptr)) (r ∈ minwindef.BOOL) where nulfree(ImageName) && nulfree(DllPath) && nulfree(SymbolPath) { host expr call BindImageEx stdcall lib "imagehlp" }
+    pub fn ReBaseImage(CurrentImageName ∈ String, SymbolPath ∈ String, fReBase ∈ minwindef.BOOL, fRebaseSysfileOk ∈ minwindef.BOOL, fGoingDown ∈ minwindef.BOOL, CheckImageSize ∈ minwindef.ULONG, NewImageBase ∈ basetsd.ULONG_PTR inout, TimeStamp ∈ minwindef.ULONG) (OldImageSize ∈ minwindef.ULONG, OldImageBase ∈ basetsd.ULONG_PTR, NewImageSize ∈ minwindef.ULONG, r ∈ minwindef.BOOL) where nulfree(CurrentImageName) && nulfree(SymbolPath) { host expr call ReBaseImage(CurrentImageName, SymbolPath, fReBase, fRebaseSysfileOk, fGoingDown, CheckImageSize, &OldImageSize, &OldImageBase, &NewImageSize, &NewImageBase, TimeStamp) stdcall lib "imagehlp" }
+    pub fn ReBaseImage64(CurrentImageName ∈ String, SymbolPath ∈ String, fReBase ∈ minwindef.BOOL, fRebaseSysfileOk ∈ minwindef.BOOL, fGoingDown ∈ minwindef.BOOL, CheckImageSize ∈ minwindef.ULONG, NewImageBase ∈ basetsd.ULONG64 inout, TimeStamp ∈ minwindef.ULONG) (OldImageSize ∈ minwindef.ULONG, OldImageBase ∈ basetsd.ULONG64, NewImageSize ∈ minwindef.ULONG, r ∈ minwindef.BOOL) where nulfree(CurrentImageName) && nulfree(SymbolPath) { host expr call ReBaseImage64(CurrentImageName, SymbolPath, fReBase, fRebaseSysfileOk, fGoingDown, CheckImageSize, &OldImageSize, &OldImageBase, &NewImageSize, &NewImageBase, TimeStamp) stdcall lib "imagehlp" }
+    pub fn MapFileAndCheckSumA(Filename ∈ String) (HeaderSum ∈ minwindef.DWORD, CheckSum ∈ minwindef.DWORD, r ∈ minwindef.DWORD) where nulfree(Filename) { host expr call MapFileAndCheckSumA(Filename, &HeaderSum, &CheckSum) stdcall lib "imagehlp" }
+    pub fn ImageRemoveCertificate(FileHandle ∈ winnt.HANDLE, Index ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call ImageRemoveCertificate stdcall lib "imagehlp" }
+    pub fn TouchFileTimes(FileHandle ∈ winnt.HANDLE, pSystemTime ∈ Option(ptr)) (r ∈ minwindef.BOOL) { host expr call TouchFileTimes stdcall lib "imagehlp" }
+    pub fn TouchFileTimes_pSystemTime(FileHandle ∈ winnt.HANDLE, pSystemTime ∈ minwinbase.SYSTEMTIME) (r ∈ minwindef.BOOL) { host expr call TouchFileTimes(FileHandle, &pSystemTime) stdcall lib "imagehlp" }
+    pub fn SymFindDebugInfoFile(hProcess ∈ winnt.HANDLE, FileName ∈ String, DebugFilePath ∈ Array(0..255) inout, Callback ∈ Option(ptr), CallerData ∈ Option(ptr)) (r ∈ Option(winnt.HANDLE)) where nulfree(FileName) && len(DebugFilePath) >= 261 { host expr call SymFindDebugInfoFile stdcall lib "dbghelp" niche NULL }
+    pub fn FindDebugInfoFile(FileName ∈ String, SymbolPath ∈ String, DebugFilePath ∈ Array(0..255) inout) (r ∈ Option(winnt.HANDLE)) where nulfree(FileName) && nulfree(SymbolPath) && len(DebugFilePath) >= 261 { host expr call FindDebugInfoFile stdcall lib "dbghelp" niche NULL }
+    pub fn FindDebugInfoFileEx(FileName ∈ String, SymbolPath ∈ String, DebugFilePath ∈ Array(0..255) inout, Callback ∈ Option(ptr), CallerData ∈ Option(ptr)) (r ∈ Option(winnt.HANDLE)) where nulfree(FileName) && nulfree(SymbolPath) && len(DebugFilePath) >= 261 { host expr call FindDebugInfoFileEx stdcall lib "dbghelp" niche NULL }
+    pub fn SymFindFileInPath(hprocess ∈ winnt.HANDLE, SearchPathA ∈ String, FileName ∈ String, id ∈ Option(ptr), two ∈ minwindef.DWORD, three ∈ minwindef.DWORD, flags ∈ minwindef.DWORD, FoundFile ∈ Array(0..255) inout, callback ∈ Option(ptr), context ∈ Option(ptr)) (r ∈ minwindef.BOOL) where nulfree(SearchPathA) && nulfree(FileName) && len(FoundFile) >= 261 { host expr call SymFindFileInPath stdcall lib "dbghelp" }
+    pub fn SymFindFileInPath_null(hprocess ∈ winnt.HANDLE, FileName ∈ String, id ∈ Option(ptr), two ∈ minwindef.DWORD, three ∈ minwindef.DWORD, flags ∈ minwindef.DWORD, FoundFile ∈ Array(0..255) inout, callback ∈ Option(ptr), context ∈ Option(ptr)) (r ∈ minwindef.BOOL) where nulfree(FileName) && len(FoundFile) >= 261 { host expr call SymFindFileInPath(hprocess, NULL, FileName, id, two, three, flags, FoundFile, callback, context) stdcall lib "dbghelp" }
+    pub fn FindExecutableImage(FileName ∈ String, SymbolPath ∈ String, ImageFilePath ∈ Array(0..255) inout) (r ∈ Option(winnt.HANDLE)) where nulfree(FileName) && nulfree(SymbolPath) && len(ImageFilePath) >= 261 { host expr call FindExecutableImage stdcall lib "dbghelp" niche NULL }
+    pub fn FindExecutableImageEx(FileName ∈ String, SymbolPath ∈ String, ImageFilePath ∈ Array(0..255) inout, Callback ∈ Option(ptr), CallerData ∈ Option(ptr)) (r ∈ Option(winnt.HANDLE)) where nulfree(FileName) && nulfree(SymbolPath) && len(ImageFilePath) >= 261 { host expr call FindExecutableImageEx stdcall lib "dbghelp" niche NULL }
+    pub fn SearchTreeForFile(RootPath ∈ String, InputPathName ∈ String, OutputPathBuffer ∈ Array(0..255) inout) (r ∈ minwindef.BOOL) where nulfree(RootPath) && nulfree(InputPathName) && len(OutputPathBuffer) >= 261 { host expr call SearchTreeForFile stdcall lib "dbghelp" }
+    pub fn EnumDirTree(hProcess ∈ Option(winnt.HANDLE), RootPath ∈ String, InputPathName ∈ String, OutputPathBuffer ∈ Array(0..255) inout, cb ∈ Option(ptr), data ∈ Option(ptr)) (r ∈ minwindef.BOOL) where nulfree(RootPath) && nulfree(InputPathName) && len(OutputPathBuffer) >= 261 { host expr call EnumDirTree stdcall lib "dbghelp" }
+    pub fn MakeSureDirectoryPathExists(DirPath ∈ String) (r ∈ minwindef.BOOL) where nulfree(DirPath) { host expr call MakeSureDirectoryPathExists stdcall lib "dbghelp" }
+    pub fn UnDecorateSymbolName(name ∈ String, outputString ∈ Array(0..255) inout, flags ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) where nulfree(name) && len(outputString) <= 2^32-1 { host expr call UnDecorateSymbolName(name, outputString, len(outputString), flags) stdcall lib "dbghelp" }
+    pub fn GetTimestampForLoadedLibrary(Module ∈ minwindef.HMODULE) (r ∈ minwindef.DWORD) { host expr call GetTimestampForLoadedLibrary stdcall lib "dbghelp" }
+    pub fn SymSetParentWindow(hwnd ∈ windef.HWND) (r ∈ minwindef.BOOL) { host expr call SymSetParentWindow stdcall lib "dbghelp" }
+    pub fn SymGetHomeDirectory(type ∈ minwindef.DWORD, dir ∈ Array(0..255) inout, size_ ∈ basetsd.ULONG_PTR) (r ∈ winnt.LPSTR) where size_ <= len(dir) { host expr call SymGetHomeDirectory stdcall lib "dbghelp" }
+    pub fn SymSetOptions(SymOptions ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) { host expr call SymSetOptions stdcall lib "dbghelp" }
+    pub fn SymGetOptions() (r ∈ minwindef.DWORD) { host expr call SymGetOptions stdcall lib "dbghelp" }
+    pub fn SymCleanup(hProcess ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) { host expr call SymCleanup stdcall lib "dbghelp" }
+    pub fn SymGetExtendedOption(option ∈ IMAGEHLP_EXTENDED_OPTIONS) (r ∈ minwindef.BOOL) { host expr call SymGetExtendedOption stdcall lib "dbghelp" }
+    pub fn SymSetExtendedOption(option ∈ IMAGEHLP_EXTENDED_OPTIONS, value ∈ minwindef.BOOL) (r ∈ minwindef.BOOL) { host expr call SymSetExtendedOption stdcall lib "dbghelp" }
+    pub fn SymMatchString(string ∈ String, expression ∈ String, fCase ∈ minwindef.BOOL) (r ∈ minwindef.BOOL) where nulfree(string) && nulfree(expression) { host expr call SymMatchString stdcall lib "dbghelp" }
+    pub fn SymMatchStringA(string ∈ String, expression ∈ String, fCase ∈ minwindef.BOOL) (r ∈ minwindef.BOOL) where nulfree(string) && nulfree(expression) { host expr call SymMatchStringA stdcall lib "dbghelp" }
+    pub fn SymGetUnwindInfo(hProcess ∈ winnt.HANDLE, Address ∈ basetsd.DWORD64, Buffer ∈ Array(0..255) inout, Size ∈ minwindef.ULONG inout) (r ∈ minwindef.BOOL) where Size <= len(Buffer) { host expr call SymGetUnwindInfo(hProcess, Address, Buffer, &Size) stdcall lib "dbghelp" }
+    pub fn SymGetModuleInfo64(hProcess ∈ winnt.HANDLE, qwAddr ∈ basetsd.DWORD64) (ModuleInfo ∈ IMAGEHLP_MODULE64, r ∈ minwindef.BOOL) { host expr call SymGetModuleInfo64(hProcess, qwAddr, &ModuleInfo) stdcall lib "dbghelp" }
+    pub fn SymGetModuleBase64(hProcess ∈ winnt.HANDLE, qwAddr ∈ basetsd.DWORD64) (r ∈ basetsd.DWORD64) { host expr call SymGetModuleBase64 stdcall lib "dbghelp" }
+    pub fn SymGetLineFromAddr64(hProcess ∈ winnt.HANDLE, qwAddr ∈ basetsd.DWORD64) (pdwDisplacement ∈ minwindef.DWORD, Line64 ∈ IMAGEHLP_LINE64, r ∈ minwindef.BOOL) { host expr call SymGetLineFromAddr64(hProcess, qwAddr, &pdwDisplacement, &Line64) stdcall lib "dbghelp" }
+    pub fn SymGetLineFromAddrW64(hProcess ∈ winnt.HANDLE, dwAddr ∈ basetsd.DWORD64) (pdwDisplacement ∈ minwindef.DWORD, Line ∈ IMAGEHLP_LINEW64, r ∈ minwindef.BOOL) { host expr call SymGetLineFromAddrW64(hProcess, dwAddr, &pdwDisplacement, &Line) stdcall lib "dbghelp" }
+    pub fn SymGetLineFromInlineContext(hProcess ∈ winnt.HANDLE, qwAddr ∈ basetsd.DWORD64, InlineContext ∈ minwindef.ULONG, qwModuleBaseAddress ∈ basetsd.DWORD64) (pdwDisplacement ∈ minwindef.DWORD, Line64 ∈ IMAGEHLP_LINE64, r ∈ minwindef.BOOL) { host expr call SymGetLineFromInlineContext(hProcess, qwAddr, InlineContext, qwModuleBaseAddress, &pdwDisplacement, &Line64) stdcall lib "dbghelp" }
+    pub fn SymGetLineFromInlineContextW(hProcess ∈ winnt.HANDLE, dwAddr ∈ basetsd.DWORD64, InlineContext ∈ minwindef.ULONG, qwModuleBaseAddress ∈ basetsd.DWORD64) (pdwDisplacement ∈ minwindef.DWORD, Line ∈ IMAGEHLP_LINEW64, r ∈ minwindef.BOOL) { host expr call SymGetLineFromInlineContextW(hProcess, dwAddr, InlineContext, qwModuleBaseAddress, &pdwDisplacement, &Line) stdcall lib "dbghelp" }
+    pub fn SymAddrIncludeInlineTrace(hProcess ∈ winnt.HANDLE, Address ∈ basetsd.DWORD64) (r ∈ minwindef.DWORD) { host expr call SymAddrIncludeInlineTrace stdcall lib "dbghelp" }
+    pub fn SymCompareInlineTrace(hProcess ∈ winnt.HANDLE, Address1 ∈ basetsd.DWORD64, InlineContext1 ∈ minwindef.DWORD, RetAddress1 ∈ basetsd.DWORD64, Address2 ∈ basetsd.DWORD64, RetAddress2 ∈ basetsd.DWORD64) (r ∈ minwindef.DWORD) { host expr call SymCompareInlineTrace stdcall lib "dbghelp" }
+    pub fn SymQueryInlineTrace(hProcess ∈ winnt.HANDLE, StartAddress ∈ basetsd.DWORD64, StartContext ∈ minwindef.DWORD, StartRetAddress ∈ basetsd.DWORD64, CurAddress ∈ basetsd.DWORD64) (CurContext ∈ minwindef.DWORD, CurFrameIndex ∈ minwindef.DWORD, r ∈ minwindef.BOOL) { host expr call SymQueryInlineTrace(hProcess, StartAddress, StartContext, StartRetAddress, CurAddress, &CurContext, &CurFrameIndex) stdcall lib "dbghelp" }
+    pub fn SymGetSourceFile(hProcess ∈ winnt.HANDLE, Base ∈ basetsd.ULONG64, Params ∈ String, FileSpec ∈ String, FilePath ∈ Array(0..255) inout) (r ∈ minwindef.BOOL) where nulfree(Params) && nulfree(FileSpec) && len(FilePath) <= 2^32-1 { host expr call SymGetSourceFile(hProcess, Base, Params, FileSpec, FilePath, len(FilePath)) stdcall lib "dbghelp" }
+    pub fn SymGetSourceFile_null(hProcess ∈ winnt.HANDLE, Base ∈ basetsd.ULONG64, FileSpec ∈ String, FilePath ∈ Array(0..255) inout) (r ∈ minwindef.BOOL) where nulfree(FileSpec) && len(FilePath) <= 2^32-1 { host expr call SymGetSourceFile(hProcess, Base, NULL, FileSpec, FilePath, len(FilePath)) stdcall lib "dbghelp" }
+    pub fn SymGetSourceFileChecksum(hProcess ∈ winnt.HANDLE, Base ∈ basetsd.ULONG64, FileSpec ∈ String, pChecksum ∈ Array(0..255) inout) (pCheckSumType ∈ minwindef.DWORD, pActualBytesWritten ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where nulfree(FileSpec) && len(pChecksum) <= 2^32-1 { host expr call SymGetSourceFileChecksum(hProcess, Base, FileSpec, &pCheckSumType, pChecksum, len(pChecksum), &pActualBytesWritten) stdcall lib "dbghelp" }
+    pub fn SymInitialize(hProcess ∈ winnt.HANDLE, UserSearchPath ∈ String, fInvadeProcess ∈ minwindef.BOOL) (r ∈ minwindef.BOOL) where nulfree(UserSearchPath) { host expr call SymInitialize stdcall lib "dbghelp" }
+    pub fn SymInitialize_null(hProcess ∈ winnt.HANDLE, fInvadeProcess ∈ minwindef.BOOL) (r ∈ minwindef.BOOL) { host expr call SymInitialize(hProcess, NULL, fInvadeProcess) stdcall lib "dbghelp" }
+    pub fn SymInitializeW(hProcess ∈ winnt.HANDLE, UserSearchPath ∈ Option(ptr), fInvadeProcess ∈ minwindef.BOOL) (r ∈ minwindef.BOOL) { host expr call SymInitializeW stdcall lib "dbghelp" }
+    pub fn SymGetSearchPath(hProcess ∈ winnt.HANDLE, SearchPathA ∈ Array(0..255) inout) (r ∈ minwindef.BOOL) where len(SearchPathA) <= 2^32-1 { host expr call SymGetSearchPath(hProcess, SearchPathA, len(SearchPathA)) stdcall lib "dbghelp" }
+    pub fn SymSetSearchPath(hProcess ∈ winnt.HANDLE, SearchPathA ∈ String) (r ∈ minwindef.BOOL) where nulfree(SearchPathA) { host expr call SymSetSearchPath stdcall lib "dbghelp" }
+    pub fn SymSetSearchPath_null(hProcess ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) { host expr call SymSetSearchPath(hProcess, NULL) stdcall lib "dbghelp" }
+    pub fn SymSetSearchPathW(hProcess ∈ winnt.HANDLE, SearchPathA ∈ Option(ptr)) (r ∈ minwindef.BOOL) { host expr call SymSetSearchPathW stdcall lib "dbghelp" }
+    pub fn SymLoadModuleEx(hProcess ∈ winnt.HANDLE, hFile ∈ Option(winnt.HANDLE), ImageName ∈ String, ModuleName ∈ String, BaseOfDll ∈ basetsd.DWORD64, DllSize ∈ minwindef.DWORD, Data ∈ Option(ptr), Flags ∈ minwindef.DWORD) (r ∈ basetsd.DWORD64) where nulfree(ImageName) && nulfree(ModuleName) { host expr call SymLoadModuleEx stdcall lib "dbghelp" }
+    pub fn SymLoadModuleEx_null(hProcess ∈ winnt.HANDLE, hFile ∈ Option(winnt.HANDLE), BaseOfDll ∈ basetsd.DWORD64, DllSize ∈ minwindef.DWORD, Data ∈ Option(ptr), Flags ∈ minwindef.DWORD) (r ∈ basetsd.DWORD64) { host expr call SymLoadModuleEx(hProcess, hFile, NULL, NULL, BaseOfDll, DllSize, Data, Flags) stdcall lib "dbghelp" }
+    pub fn SymLoadModuleExW(hProcess ∈ winnt.HANDLE, hFile ∈ Option(winnt.HANDLE), ImageName ∈ Option(ptr), ModuleName ∈ Option(ptr), BaseOfDll ∈ basetsd.DWORD64, DllSize ∈ minwindef.DWORD, Data ∈ Option(ptr), Flags ∈ minwindef.DWORD) (r ∈ basetsd.DWORD64) { host expr call SymLoadModuleExW stdcall lib "dbghelp" }
+    pub fn SymUnloadModule64(hProcess ∈ winnt.HANDLE, BaseOfDll ∈ basetsd.DWORD64) (r ∈ minwindef.BOOL) { host expr call SymUnloadModule64 stdcall lib "dbghelp" }
+    pub fn SymSetScopeFromAddr(hProcess ∈ winnt.HANDLE, Address ∈ basetsd.ULONG64) (r ∈ minwindef.BOOL) { host expr call SymSetScopeFromAddr stdcall lib "dbghelp" }
+    pub fn SymSetScopeFromInlineContext(hProcess ∈ winnt.HANDLE, Address ∈ basetsd.ULONG64, InlineContext ∈ minwindef.ULONG) (r ∈ minwindef.BOOL) { host expr call SymSetScopeFromInlineContext stdcall lib "dbghelp" }
+    pub fn SymSetScopeFromIndex(hProcess ∈ winnt.HANDLE, BaseOfDll ∈ basetsd.ULONG64, Index ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call SymSetScopeFromIndex stdcall lib "dbghelp" }
+    pub fn SymAddSymbol(hProcess ∈ winnt.HANDLE, BaseOfDll ∈ basetsd.ULONG64, Name ∈ String, Address ∈ basetsd.DWORD64, Size ∈ minwindef.DWORD, Flags ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where nulfree(Name) { host expr call SymAddSymbol stdcall lib "dbghelp" }
+    pub fn SymDeleteSymbol(hProcess ∈ winnt.HANDLE, BaseOfDll ∈ basetsd.ULONG64, Name ∈ String, Address ∈ basetsd.DWORD64, Flags ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where nulfree(Name) { host expr call SymDeleteSymbol stdcall lib "dbghelp" }
+    pub fn SymDeleteSymbol_null(hProcess ∈ winnt.HANDLE, BaseOfDll ∈ basetsd.ULONG64, Address ∈ basetsd.DWORD64, Flags ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call SymDeleteSymbol(hProcess, BaseOfDll, NULL, Address, Flags) stdcall lib "dbghelp" }
+    pub fn SymDeleteSymbolW(hProcess ∈ winnt.HANDLE, BaseOfDll ∈ basetsd.ULONG64, Name ∈ Option(ptr), Address ∈ basetsd.DWORD64, Flags ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call SymDeleteSymbolW stdcall lib "dbghelp" }
+    pub fn SymRefreshModuleList(hProcess ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) { host expr call SymRefreshModuleList stdcall lib "dbghelp" }
+    pub fn SymAddSourceStream(hProcess ∈ winnt.HANDLE, Base ∈ basetsd.ULONG64, StreamFile ∈ String, Buffer ∈ Array(0..255), Size ∈ basetsd.ULONG_PTR) (r ∈ minwindef.BOOL) where nulfree(StreamFile) && Size <= len(Buffer) ensure Buffer' == Buffer { host expr call SymAddSourceStream stdcall lib "dbghelp" }
+    pub fn SymAddSourceStream_null(hProcess ∈ winnt.HANDLE, Base ∈ basetsd.ULONG64, Buffer ∈ Array(0..255), Size ∈ basetsd.ULONG_PTR) (r ∈ minwindef.BOOL) where Size <= len(Buffer) ensure Buffer' == Buffer { host expr call SymAddSourceStream(hProcess, Base, NULL, Buffer, Size) stdcall lib "dbghelp" }
+    pub fn SymAddSourceStreamA(hProcess ∈ winnt.HANDLE, Base ∈ basetsd.ULONG64, StreamFile ∈ String, Buffer ∈ Array(0..255), Size ∈ basetsd.ULONG_PTR) (r ∈ minwindef.BOOL) where nulfree(StreamFile) && Size <= len(Buffer) ensure Buffer' == Buffer { host expr call SymAddSourceStreamA stdcall lib "dbghelp" }
+    pub fn SymAddSourceStreamA_null(hProcess ∈ winnt.HANDLE, Base ∈ basetsd.ULONG64, Buffer ∈ Array(0..255), Size ∈ basetsd.ULONG_PTR) (r ∈ minwindef.BOOL) where Size <= len(Buffer) ensure Buffer' == Buffer { host expr call SymAddSourceStreamA(hProcess, Base, NULL, Buffer, Size) stdcall lib "dbghelp" }
+    pub fn SymSrvIsStore(hProcess ∈ Option(winnt.HANDLE), path ∈ String) (r ∈ minwindef.BOOL) where nulfree(path) { host expr call SymSrvIsStore stdcall lib "dbghelp" }
+    pub fn SymSrvGetFileIndexes(File ∈ String, Flags ∈ minwindef.DWORD) (Id ∈ guiddef.GUID, Val1 ∈ minwindef.DWORD, Val2 ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where nulfree(File) { host expr call SymSrvGetFileIndexes(File, &Id, &Val1, &Val2, Flags) stdcall lib "dbghelp" }
+    pub fn SymSrvGetFileIndexString(hProcess ∈ winnt.HANDLE, SrvPath ∈ String, File ∈ String, Index ∈ Array(0..255) inout, Size ∈ basetsd.ULONG_PTR, Flags ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where nulfree(SrvPath) && nulfree(File) && Size <= len(Index) { host expr call SymSrvGetFileIndexString stdcall lib "dbghelp" }
+    pub fn SymSrvGetFileIndexString_null(hProcess ∈ winnt.HANDLE, File ∈ String, Index ∈ Array(0..255) inout, Size ∈ basetsd.ULONG_PTR, Flags ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where nulfree(File) && Size <= len(Index) { host expr call SymSrvGetFileIndexString(hProcess, NULL, File, Index, Size, Flags) stdcall lib "dbghelp" }
+    pub fn SymSrvGetFileIndexInfo(File ∈ String, Flags ∈ minwindef.DWORD) (Info ∈ SYMSRV_INDEX_INFO, r ∈ minwindef.BOOL) where nulfree(File) { host expr call SymSrvGetFileIndexInfo(File, &Info, Flags) stdcall lib "dbghelp" }
+    pub fn SymGetSymbolFile(hProcess ∈ Option(winnt.HANDLE), SymPath ∈ String, ImageFile ∈ String, Type ∈ minwindef.DWORD, SymbolFile ∈ Array(0..255) inout, cSymbolFile ∈ basetsd.ULONG_PTR, DbgFile ∈ Array(0..255) inout, cDbgFile ∈ basetsd.ULONG_PTR) (r ∈ minwindef.BOOL) where nulfree(SymPath) && nulfree(ImageFile) && cSymbolFile <= len(SymbolFile) && cDbgFile <= len(DbgFile) { host expr call SymGetSymbolFile stdcall lib "dbghelp" }
+    pub fn SymGetSymbolFile_null(hProcess ∈ Option(winnt.HANDLE), ImageFile ∈ String, Type ∈ minwindef.DWORD, SymbolFile ∈ Array(0..255) inout, cSymbolFile ∈ basetsd.ULONG_PTR, DbgFile ∈ Array(0..255) inout, cDbgFile ∈ basetsd.ULONG_PTR) (r ∈ minwindef.BOOL) where nulfree(ImageFile) && cSymbolFile <= len(SymbolFile) && cDbgFile <= len(DbgFile) { host expr call SymGetSymbolFile(hProcess, NULL, ImageFile, Type, SymbolFile, cSymbolFile, DbgFile, cDbgFile) stdcall lib "dbghelp" }
+    pub fn FindFileInSearchPath(hprocess ∈ winnt.HANDLE, SearchPathA ∈ String, FileName ∈ String, one ∈ minwindef.DWORD, two ∈ minwindef.DWORD, three ∈ minwindef.DWORD, FilePath ∈ Array(0..255) inout) (r ∈ minwindef.BOOL) where nulfree(SearchPathA) && nulfree(FileName) && len(FilePath) >= 261 { host expr call FindFileInSearchPath stdcall lib "dbghelp" }
+    pub fn SymLoadModule64(hProcess ∈ winnt.HANDLE, hFile ∈ Option(winnt.HANDLE), ImageName ∈ String, ModuleName ∈ String, BaseOfDll ∈ basetsd.DWORD64, SizeOfDll ∈ minwindef.DWORD) (r ∈ basetsd.DWORD64) where nulfree(ImageName) && nulfree(ModuleName) { host expr call SymLoadModule64 stdcall lib "dbghelp" }
+    pub fn SymLoadModule64_null(hProcess ∈ winnt.HANDLE, hFile ∈ Option(winnt.HANDLE), BaseOfDll ∈ basetsd.DWORD64, SizeOfDll ∈ minwindef.DWORD) (r ∈ basetsd.DWORD64) { host expr call SymLoadModule64(hProcess, hFile, NULL, NULL, BaseOfDll, SizeOfDll) stdcall lib "dbghelp" }
+    pub fn GetSymLoadError() (r ∈ minwindef.DWORD) { host expr call GetSymLoadError stdcall lib "dbghelp" }
+    pub fn SetSymLoadError(error ∈ minwindef.DWORD) () { host stmt call SetSymLoadError stdcall lib "dbghelp" }
+    pub fn RemoveInvalidModuleList(hProcess ∈ winnt.HANDLE) () { host stmt call RemoveInvalidModuleList stdcall lib "dbghelp" }
+    pub fn RangeMapFree(RmapHandle ∈ Option(ptr)) () { host stmt call RangeMapFree stdcall lib "dbghelp" }
+    pub NONGAMESPARTITIONS = 1
+    pub IMAGE_SEPARATION = 65536
+    pub MAX_SYM_NAME = 2000
+    pub BIND_NO_BOUND_IMPORTS = 1
+    pub BIND_NO_UPDATE = 2
+    pub BIND_ALL_IMAGES = 4
+    pub BIND_CACHE_IMPORT_DLLS = 8
+    pub BIND_REPORT_64BIT_VA = 16
+    pub CHECKSUM_SUCCESS = 0
+    pub CHECKSUM_OPEN_FAILURE = 1
+    pub CHECKSUM_MAP_FAILURE = 2
+    pub CHECKSUM_MAPVIEW_FAILURE = 3
+    pub CHECKSUM_UNICODE_FAILURE = 4
+    pub SPLITSYM_REMOVE_PRIVATE = 1
+    pub SPLITSYM_EXTRACT_ALL = 2
+    pub SPLITSYM_SYMBOLPATH_IS_SRC = 4
+    pub CERT_PE_IMAGE_DIGEST_DEBUG_INFO = 1
+    pub CERT_PE_IMAGE_DIGEST_RESOURCES = 2
+    pub CERT_PE_IMAGE_DIGEST_ALL_IMPORT_INFO = 4
+    pub CERT_PE_IMAGE_DIGEST_NON_PE_INFO = 8
+    pub CERT_SECTION_TYPE_ANY = 255
+    pub ERROR_IMAGE_NOT_STRIPPED = 34816
+    pub ERROR_NO_DBG_POINTER = 34817
+    pub ERROR_NO_PDB_POINTER = 34818
+    pub UNDNAME_COMPLETE = 0
+    pub UNDNAME_NO_LEADING_UNDERSCORES = 1
+    pub UNDNAME_NO_MS_KEYWORDS = 2
+    pub UNDNAME_NO_FUNCTION_RETURNS = 4
+    pub UNDNAME_NO_ALLOCATION_MODEL = 8
+    pub UNDNAME_NO_ALLOCATION_LANGUAGE = 16
+    pub UNDNAME_NO_MS_THISTYPE = 32
+    pub UNDNAME_NO_CV_THISTYPE = 64
+    pub UNDNAME_NO_THISTYPE = 96
+    pub UNDNAME_NO_ACCESS_SPECIFIERS = 128
+    pub UNDNAME_NO_THROW_SIGNATURES = 256
+    pub UNDNAME_NO_MEMBER_TYPE = 512
+    pub UNDNAME_NO_RETURN_UDT_MODEL = 1024
+    pub UNDNAME_32_BIT_DECODE = 2048
+    pub UNDNAME_NAME_ONLY = 4096
+    pub UNDNAME_NO_ARGUMENTS = 8192
+    pub UNDNAME_NO_SPECIAL_SYMS = 16384
+    pub DBHHEADER_DEBUGDIRS = 1
+    pub DBHHEADER_CVMISC = 2
+    pub DBHHEADER_PDBGUID = 3
+    pub INLINE_FRAME_CONTEXT_INIT = 0
+    pub INLINE_FRAME_CONTEXT_IGNORE = 4294967295
+    pub TARGET_ATTRIBUTE_PACMASK = 1
+    pub TARGET_ATTRIBUTE_PACMASK_LIVETARGET = 18446744073709551615
+    pub SYM_STKWALK_DEFAULT = 0
+    pub SYM_STKWALK_FORCE_FRAMEPTR = 1
+    pub SYM_STKWALK_ZEROEXTEND_PTRS = 2
+    pub API_VERSION_NUMBER = 12
+    pub SYMFLAG_VALUEPRESENT = 1
+    pub SYMFLAG_REGISTER = 8
+    pub SYMFLAG_REGREL = 16
+    pub SYMFLAG_FRAMEREL = 32
+    pub SYMFLAG_PARAMETER = 64
+    pub SYMFLAG_LOCAL = 128
+    pub SYMFLAG_CONSTANT = 256
+    pub SYMFLAG_EXPORT = 512
+    pub SYMFLAG_FORWARDER = 1024
+    pub SYMFLAG_FUNCTION = 2048
+    pub SYMFLAG_VIRTUAL = 4096
+    pub SYMFLAG_THUNK = 8192
+    pub SYMFLAG_TLSREL = 16384
+    pub SYMFLAG_SLOT = 32768
+    pub SYMFLAG_ILREL = 65536
+    pub SYMFLAG_METADATA = 131072
+    pub SYMFLAG_CLR_TOKEN = 262144
+    pub SYMFLAG_NULL = 524288
+    pub SYMFLAG_FUNC_NO_RETURN = 1048576
+    pub SYMFLAG_SYNTHETIC_ZEROBASE = 2097152
+    pub SYMFLAG_PUBLIC_CODE = 4194304
+    pub SYMFLAG_REGREL_ALIASINDIR = 8388608
+    pub SYMFLAG_FIXUP_ARM64X = 16777216
+    pub SYMFLAG_GLOBAL = 33554432
+    pub SYMFLAG_COMPLEX = 67108864
+    pub SYMFLAG_RESET = 2147483648
+    pub IMAGEHLP_MODULE_REGION_DLLBASE = 1
+    pub IMAGEHLP_MODULE_REGION_DLLRANGE = 2
+    pub IMAGEHLP_MODULE_REGION_ADDITIONAL = 4
+    pub IMAGEHLP_MODULE_REGION_JIT = 8
+    pub IMAGEHLP_MODULE_REGION_ALL = 255
+    pub CBA_DEFERRED_SYMBOL_LOAD_START = 1
+    pub CBA_DEFERRED_SYMBOL_LOAD_COMPLETE = 2
+    pub CBA_DEFERRED_SYMBOL_LOAD_FAILURE = 3
+    pub CBA_SYMBOLS_UNLOADED = 4
+    pub CBA_DUPLICATE_SYMBOL = 5
+    pub CBA_READ_MEMORY = 6
+    pub CBA_DEFERRED_SYMBOL_LOAD_CANCEL = 7
+    pub CBA_SET_OPTIONS = 8
+    pub CBA_EVENT = 16
+    pub CBA_DEFERRED_SYMBOL_LOAD_PARTIAL = 32
+    pub CBA_DEBUG_INFO = 268435456
+    pub CBA_SRCSRV_INFO = 536870912
+    pub CBA_SRCSRV_EVENT = 1073741824
+    pub CBA_UPDATE_STATUS_BAR = 1342177280
+    pub CBA_ENGINE_PRESENT = 1610612736
+    pub CBA_CHECK_ENGOPT_DISALLOW_NETWORK_PATHS = 1879048192
+    pub CBA_CHECK_ARM_MACHINE_THUMB_TYPE_OVERRIDE = 2147483648
+    pub CBA_XML_LOG = 2415919104
+    pub CBA_MAP_JIT_SYMBOL = 2684354560
+    pub EVENT_SRCSPEW_START = 100
+    pub EVENT_SRCSPEW = 100
+    pub EVENT_SRCSPEW_END = 199
+    pub DSLFLAG_MISMATCHED_PDB = 1
+    pub DSLFLAG_MISMATCHED_DBG = 2
+    pub FLAG_ENGINE_PRESENT = 4
+    pub FLAG_ENGOPT_DISALLOW_NETWORK_PATHS = 8
+    pub FLAG_OVERRIDE_ARM_MACHINE_TYPE = 16
+    pub SYMOPT_CASE_INSENSITIVE = 1
+    pub SYMOPT_UNDNAME = 2
+    pub SYMOPT_DEFERRED_LOADS = 4
+    pub SYMOPT_NO_CPP = 8
+    pub SYMOPT_LOAD_LINES = 16
+    pub SYMOPT_OMAP_FIND_NEAREST = 32
+    pub SYMOPT_LOAD_ANYTHING = 64
+    pub SYMOPT_IGNORE_CVREC = 128
+    pub SYMOPT_NO_UNQUALIFIED_LOADS = 256
+    pub SYMOPT_FAIL_CRITICAL_ERRORS = 512
+    pub SYMOPT_EXACT_SYMBOLS = 1024
+    pub SYMOPT_ALLOW_ABSOLUTE_SYMBOLS = 2048
+    pub SYMOPT_IGNORE_NT_SYMPATH = 4096
+    pub SYMOPT_INCLUDE_32BIT_MODULES = 8192
+    pub SYMOPT_PUBLICS_ONLY = 16384
+    pub SYMOPT_NO_PUBLICS = 32768
+    pub SYMOPT_AUTO_PUBLICS = 65536
+    pub SYMOPT_NO_IMAGE_SEARCH = 131072
+    pub SYMOPT_SECURE = 262144
+    pub SYMOPT_NO_PROMPTS = 524288
+    pub SYMOPT_OVERWRITE = 1048576
+    pub SYMOPT_IGNORE_IMAGEDIR = 2097152
+    pub SYMOPT_FLAT_DIRECTORY = 4194304
+    pub SYMOPT_FAVOR_COMPRESSED = 8388608
+    pub SYMOPT_ALLOW_ZERO_ADDRESS = 16777216
+    pub SYMOPT_DISABLE_SYMSRV_AUTODETECT = 33554432
+    pub SYMOPT_READONLY_CACHE = 67108864
+    pub SYMOPT_SYMPATH_LAST = 134217728
+    pub SYMOPT_DISABLE_FAST_SYMBOLS = 268435456
+    pub SYMOPT_DISABLE_SYMSRV_TIMEOUT = 536870912
+    pub SYMOPT_DISABLE_SRVSTAR_ON_STARTUP = 1073741824
+    pub SYMOPT_DEBUG = 2147483648
+    pub SYM_INLINE_COMP_ERROR = 0
+    pub SYM_INLINE_COMP_IDENTICAL = 1
+    pub SYM_INLINE_COMP_STEPIN = 2
+    pub SYM_INLINE_COMP_STEPOUT = 3
+    pub SYM_INLINE_COMP_STEPOVER = 4
+    pub SYM_INLINE_COMP_DIFFERENT = 5
+    pub ESLFLAG_FULLPATH = 1
+    pub ESLFLAG_NEAREST = 2
+    pub ESLFLAG_PREV = 4
+    pub ESLFLAG_NEXT = 8
+    pub ESLFLAG_INLINE_SITE = 16
+    pub SLMFLAG_VIRTUAL = 1
+    pub SLMFLAG_ALT_INDEX = 2
+    pub SLMFLAG_NO_SYMBOLS = 4
+    pub SYMENUM_OPTIONS_DEFAULT = 1
+    pub SYMENUM_OPTIONS_INLINE = 2
+    pub SYMSEARCH_MASKOBJS = 1
+    pub SYMSEARCH_RECURSE = 2
+    pub SYMSEARCH_GLOBALSONLY = 4
+    pub SYMSEARCH_ALLITEMS = 8
+    pub IMAGEHLP_GET_TYPE_INFO_UNCACHED = 1
+    pub IMAGEHLP_GET_TYPE_INFO_CHILDREN = 2
+    pub EXT_OUTPUT_VER = 1
+    pub SYMSRV_VERSION = 2
+    pub SSRVOPT_CALLBACK = 1
+    pub SSRVOPT_DWORD = 2
+    pub SSRVOPT_DWORDPTR = 4
+    pub SSRVOPT_GUIDPTR = 8
+    pub SSRVOPT_OLDGUIDPTR = 16
+    pub SSRVOPT_UNATTENDED = 32
+    pub SSRVOPT_NOCOPY = 64
+    pub SSRVOPT_GETPATH = 64
+    pub SSRVOPT_PARENTWIN = 128
+    pub SSRVOPT_PARAMTYPE = 256
+    pub SSRVOPT_SECURE = 512
+    pub SSRVOPT_TRACE = 1024
+    pub SSRVOPT_SETCONTEXT = 2048
+    pub SSRVOPT_PROXY = 4096
+    pub SSRVOPT_DOWNSTREAM_STORE = 8192
+    pub SSRVOPT_OVERWRITE = 16384
+    pub SSRVOPT_RESETTOU = 32768
+    pub SSRVOPT_CALLBACKW = 65536
+    pub SSRVOPT_FLAT_DEFAULT_STORE = 131072
+    pub SSRVOPT_PROXYW = 262144
+    pub SSRVOPT_MESSAGE = 524288
+    pub SSRVOPT_SERVICE = 1048576
+    pub SSRVOPT_FAVOR_COMPRESSED = 2097152
+    pub SSRVOPT_STRING = 4194304
+    pub SSRVOPT_WINHTTP = 8388608
+    pub SSRVOPT_WININET = 16777216
+    pub SSRVOPT_DONT_UNCOMPRESS = 33554432
+    pub SSRVOPT_DISABLE_PING_HOST = 67108864
+    pub SSRVOPT_DISABLE_TIMEOUT = 134217728
+    pub SSRVOPT_ENABLE_COMM_MSG = 268435456
+    pub SSRVOPT_URI_FILTER = 536870912
+    pub SSRVOPT_URI_TIERS = 1073741824
+    pub SSRVOPT_RETRY_APP_HANG = 2147483648
+    pub SSRVOPT_MAX = 2147483648
+    pub NUM_SSRVOPTS = 32
+    pub SSRVURI_HTTP_NORMAL = 1
+    pub SSRVURI_HTTP_COMPRESSED = 2
+    pub SSRVURI_HTTP_FILEPTR = 4
+    pub SSRVURI_UNC_NORMAL = 16
+    pub SSRVURI_UNC_COMPRESSED = 32
+    pub SSRVURI_UNC_FILEPTR = 64
+    pub SSRVURI_HTTP_MASK = 15
+    pub SSRVURI_UNC_MASK = 240
+    pub SSRVURI_ALL = 255
+    pub SSRVURI_NORMAL = 1
+    pub SSRVURI_COMPRESSED = 2
+    pub SSRVURI_FILEPTR = 4
+    pub SSRVACTION_TRACE = 1
+    pub SSRVACTION_QUERYCANCEL = 2
+    pub SSRVACTION_EVENT = 3
+    pub SSRVACTION_EVENTW = 4
+    pub SSRVACTION_SIZE = 5
+    pub SSRVACTION_HTTPSTATUS = 6
+    pub SSRVACTION_XMLOUTPUT = 7
+    pub SSRVACTION_CHECKSUMSTATUS = 8
+    pub SYMSTOREOPT_COMPRESS = 1
+    pub SYMSTOREOPT_OVERWRITE = 2
+    pub SYMSTOREOPT_RETURNINDEX = 4
+    pub SYMSTOREOPT_POINTER = 8
+    pub SYMSTOREOPT_ALT_INDEX = 16
+    pub SYMSTOREOPT_UNICODE = 32
+    pub SYMSTOREOPT_PASS_IF_EXISTS = 64
+    pub SYMF_OMAP_GENERATED = 1
+    pub SYMF_OMAP_MODIFIED = 2
+    pub SYMF_REGISTER = 8
+    pub SYMF_REGREL = 16
+    pub SYMF_FRAMEREL = 32
+    pub SYMF_PARAMETER = 64
+    pub SYMF_LOCAL = 128
+    pub SYMF_CONSTANT = 256
+    pub SYMF_EXPORT = 512
+    pub SYMF_FORWARDER = 1024
+    pub SYMF_FUNCTION = 2048
+    pub SYMF_VIRTUAL = 4096
+    pub SYMF_THUNK = 8192
+    pub SYMF_TLSREL = 16384
+    pub IMAGEHLP_SYMBOL_INFO_VALUEPRESENT = 1
+    pub IMAGEHLP_SYMBOL_INFO_REGISTER = 8
+    pub IMAGEHLP_SYMBOL_INFO_REGRELATIVE = 16
+    pub IMAGEHLP_SYMBOL_INFO_FRAMERELATIVE = 32
+    pub IMAGEHLP_SYMBOL_INFO_PARAMETER = 64
+    pub IMAGEHLP_SYMBOL_INFO_LOCAL = 128
+    pub IMAGEHLP_SYMBOL_INFO_CONSTANT = 256
+    pub IMAGEHLP_SYMBOL_FUNCTION = 2048
+    pub IMAGEHLP_SYMBOL_VIRTUAL = 4096
+    pub IMAGEHLP_SYMBOL_THUNK = 8192
+    pub IMAGEHLP_SYMBOL_INFO_TLSRELATIVE = 16384
+    pub IMAGEHLP_RMAP_MAPPED_FLAT = 1
+    pub IMAGEHLP_RMAP_BIG_ENDIAN = 2
+    pub IMAGEHLP_RMAP_IGNORE_MISCOMPARE = 4
+    pub IMAGEHLP_RMAP_FIXUP_ARM64X = 268435456
+    pub IMAGEHLP_RMAP_LOAD_RW_DATA_SECTIONS = 536870912
+    pub IMAGEHLP_RMAP_OMIT_SHARED_RW_DATA_SECTIONS = 1073741824
+    pub IMAGEHLP_RMAP_FIXUP_IMAGEBASE = 2147483648
+    pub BindOutOfMemory = 0
+    pub BindRvaToVaFailed = 1
+    pub BindNoRoomInImage = 2
+    pub BindImportModuleFailed = 3
+    pub BindImportProcedureFailed = 4
+    pub BindImportModule = 5
+    pub BindImportProcedure = 6
+    pub BindForwarder = 7
+    pub BindForwarderNOT = 8
+    pub BindImageModified = 9
+    pub BindExpandFileHeaders = 10
+    pub BindImageComplete = 11
+    pub BindMismatchedSymbols = 12
+    pub BindSymbolsNotUpdated = 13
+    pub BindImportProcedure32 = 14
+    pub BindImportProcedure64 = 15
+    pub BindForwarder32 = 16
+    pub BindForwarder64 = 17
+    pub BindForwarderNOT32 = 18
+    pub BindForwarderNOT64 = 19
+    pub AddrMode1616 = 0
+    pub AddrMode1632 = 1
+    pub AddrModeReal = 2
+    pub AddrModeFlat = 3
+    pub SymNone = 0
+    pub SymCoff = 1
+    pub SymCv = 2
+    pub SymPdb = 3
+    pub SymExport = 4
+    pub SymDeferred = 5
+    pub SymSym = 6
+    pub SymDia = 7
+    pub SymVirtual = 8
+    pub NumSymTypes = 9
+    pub sevInfo = 0
+    pub sevProblem = 1
+    pub sevAttn = 2
+    pub sevFatal = 3
+    pub sevMax = 4
+    pub hdBase = 0
+    pub hdSym = 1
+    pub hdSrc = 2
+    pub hdMax = 3
+    pub SYMOPT_EX_DISABLEACCESSTIMEUPDATE = 0
+    pub SYMOPT_EX_LASTVALIDDEBUGDIRECTORY = 1
+    pub SYMOPT_EX_NOIMPLICITPATTERNSEARCH = 2
+    pub SYMOPT_EX_NEVERLOADSYMBOLS = 3
+    pub SYMOPT_EX_MAX = 4
+    pub TI_GET_SYMTAG = 0
+    pub TI_GET_SYMNAME = 1
+    pub TI_GET_LENGTH = 2
+    pub TI_GET_TYPE = 3
+    pub TI_GET_TYPEID = 4
+    pub TI_GET_BASETYPE = 5
+    pub TI_GET_ARRAYINDEXTYPEID = 6
+    pub TI_FINDCHILDREN = 7
+    pub TI_GET_DATAKIND = 8
+    pub TI_GET_ADDRESSOFFSET = 9
+    pub TI_GET_OFFSET = 10
+    pub TI_GET_VALUE = 11
+    pub TI_GET_COUNT = 12
+    pub TI_GET_CHILDRENCOUNT = 13
+    pub TI_GET_BITPOSITION = 14
+    pub TI_GET_VIRTUALBASECLASS = 15
+    pub TI_GET_VIRTUALTABLESHAPEID = 16
+    pub TI_GET_VIRTUALBASEPOINTEROFFSET = 17
+    pub TI_GET_CLASSPARENTID = 18
+    pub TI_GET_NESTED = 19
+    pub TI_GET_SYMINDEX = 20
+    pub TI_GET_LEXICALPARENT = 21
+    pub TI_GET_ADDRESS = 22
+    pub TI_GET_THISADJUST = 23
+    pub TI_GET_UDTKIND = 24
+    pub TI_IS_EQUIV_TO = 25
+    pub TI_GET_CALLING_CONVENTION = 26
+    pub TI_IS_CLOSE_EQUIV_TO = 27
+    pub TI_GTIEX_REQS_VALID = 28
+    pub TI_GET_VIRTUALBASEOFFSET = 29
+    pub TI_GET_VIRTUALBASEDISPINDEX = 30
+    pub TI_GET_IS_REFERENCE = 31
+    pub TI_GET_INDIRECTVIRTUALBASECLASS = 32
+    pub TI_GET_VIRTUALBASETABLETYPE = 33
+    pub TI_GET_OBJECTPOINTERTYPE = 34
+    pub TI_GET_DISCRIMINATEDUNION_TAG_TYPEID = 35
+    pub TI_GET_DISCRIMINATEDUNION_TAG_OFFSET = 36
+    pub TI_GET_DISCRIMINATEDUNION_TAG_RANGESCOUNT = 37
+    pub TI_GET_DISCRIMINATEDUNION_TAG_RANGES = 38
+    pub IMAGEHLP_SYMBOL_TYPE_INFO_MAX = 39
+    pub sfImage = 0
+    pub sfDbg = 1
+    pub sfPdb = 2
+    pub sfMpd = 3
+    pub sfMax = 4
+}
+// left out, DBGHELP_DATA_REPORT_STRUCT: it holds an address, and a program has none to give: ReportSymbolLoadSummary
+// left out, IMAGEHLP_GET_TYPE_INFO_PARAMS: it holds an address, and a program has none to give: SymGetTypeInfoEx
+// left out, IMAGEHLP_LINE64: it holds an address, and a program has none to give: SymGetLineFromName64, SymGetLineNext64, SymGetLinePrev64
+// left out, IMAGEHLP_LINEW64: it holds an address, and a program has none to give: SymGetLineFromNameW64, SymGetLineNextW64, SymGetLinePrevW64
+// left out, IMAGEHLP_MODULEW64: its field ModuleName is an array of UTF-16, and only bytes are held inside a record: SymGetModuleInfoW64
+// left out, IMAGEHLP_STACK_FRAME: its field Params is an array of ULONG64, and only bytes are held inside a record: SymSetContext
+// left out, IMAGEHLP_SYMBOL64: its last field, Name, is as long as the rest of it: SymGetSymFromAddr64, SymGetSymFromName64, SymGetSymNext64, SymGetSymPrev64, SymUnDName64
+// left out, IMAGE_NT_HEADERS32: its field OptionalHeader is a IMAGE_OPTIONAL_HEADER32: its field DataDirectory is an array of IMAGE_DATA_DIRECTORY, and only bytes are held inside a record: UpdateDebugInfoFile, UpdateDebugInfoFileEx
+// left out, IMAGE_NT_HEADERS64: its field OptionalHeader is a IMAGE_OPTIONAL_HEADER64: its field DataDirectory is an array of IMAGE_DATA_DIRECTORY, and only bytes are held inside a record: ImageRvaToSection, ImageRvaToVa
+// left out, LOADED_IMAGE: it differs between x86_64 and i686: GetImageConfigInformation, GetImageUnusedHeaderBytes, ImageUnload, MapAndLoad, SetImageConfigInformation, UnMapAndLoad
+// left out, STACKFRAME64: its field Params is an array of DWORD64, and only bytes are held inside a record: StackWalk64
+// left out, STACKFRAME_EX: its field Params is an array of DWORD64, and only bytes are held inside a record: StackWalk2, StackWalkEx
+// left out, SYMBOL_INFO: its field Reserved is an array of ULONG64, and only bytes are held inside a record: SymFromAddr, SymFromIndex, SymFromInlineContext, SymFromName, SymFromToken, SymGetScope, SymGetTypeFromName, SymNext, SymPrev
+// left out, SYMBOL_INFOW: its field Reserved is an array of ULONG64, and only bytes are held inside a record: SymFromAddrW, SymFromIndexW, SymFromInlineContextW, SymFromTokenW, SymGetScopeW, SymNextW, SymPrevW
+// left out, UTF-16 text: EnumDirTreeW, FindDebugInfoFileExW, FindExecutableImageExW, SearchTreeForFileW, SymAddSymbolW, SymFindDebugInfoFileW, SymFindExecutableImageW, SymFindFileInPathW, SymFromNameW, SymGetHomeDirectoryW, SymGetSearchPathW, SymGetSourceFileChecksumW, SymGetSourceFileTokenByTokenNameW, SymGetSourceFileTokenW, SymGetSourceFileW, SymGetSymbolFileW, SymGetTypeFromNameW, SymMatchFileNameW, SymSrvDeltaNameW, SymSrvGetFileIndexInfoW, SymSrvGetFileIndexStringW, SymSrvGetFileIndexesW, SymSrvGetSupplementW, SymSrvIsStoreW, SymSrvStoreFileW, SymSrvStoreSupplementW, UnDecorateSymbolNameW
+// left out, WIN_CERTIFICATE: its last field, bCertificate, is as long as the rest of it: ImageAddCertificate, ImageGetCertificateData, ImageGetCertificateHeader
+// left out, a handle answered through a pointer: SymGetParentWindow
+// left out, a pointer to what the header does not say: CheckSumMappedFile, FindFileInPath, ImageDirectoryEntryToData, ImageDirectoryEntryToDataEx, ImageNtHeader, RangeMapAddPeImageSections, RangeMapRead, RangeMapRemove, RangeMapWrite, SymGetSourceFileFromToken, SymGetSourceFileFromTokenByTokenName, SymGetSourceFileFromTokenByTokenNameW, SymGetSourceFileFromTokenW, SymGetSourceVarFromToken, SymGetSourceVarFromTokenW, SymGetTypeInfo
+// left out, a pointer whose direction the header does not say: SymGetSourceFileToken, SymGetSourceFileTokenByTokenName, SymMatchFileName
+// left out, a table of DWORD, and a C table here is of bytes: ImageEnumerateCertificates
+// left out, a table of ULONGLONG, and a C table here is of bytes: SymGetFileLineOffsets64
+// left out, an address answered through a pointer: SymGetOmaps
+// left out, it answers an address: ImageLoad, ImagehlpApiVersion, ImagehlpApiVersionEx, RangeMapCreate, SymFunctionTableAccess64, SymFunctionTableAccess64AccessRoutines, SymSetHomeDirectory, SymSetHomeDirectoryW, SymSrvDeltaName, SymSrvGetSupplement, SymSrvStoreFile, SymSrvStoreSupplement
+// left out, it is given a function, and SAL does not say until when the host calls it: DbgHelpCreateUserDump, DbgHelpCreateUserDumpW, EnumerateLoadedModules64, EnumerateLoadedModulesEx, EnumerateLoadedModulesExW, EnumerateLoadedModulesW64, ImageGetDigestStream, SetCheckUserInterruptShared, SymEnumLines, SymEnumLinesW, SymEnumProcesses, SymEnumSourceFileTokens, SymEnumSourceFiles, SymEnumSourceFilesW, SymEnumSourceLines, SymEnumSourceLinesW, SymEnumSym, SymEnumSymbols, SymEnumSymbolsEx, SymEnumSymbolsExW, SymEnumSymbolsForAddr, SymEnumSymbolsForAddrW, SymEnumSymbolsW, SymEnumTypes, SymEnumTypesByName, SymEnumTypesByNameW, SymEnumTypesW, SymEnumerateModules64, SymEnumerateModulesW64, SymEnumerateSymbols64, SymEnumerateSymbolsW64, SymFindExecutableImage, SymRegisterCallback64, SymRegisterCallbackW64, SymRegisterFunctionEntryCallback64, SymSearch, SymSearchW
+// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): MapFileAndCheckSumW, SymAddSourceStreamW, SymMatchStringW

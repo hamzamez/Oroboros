@@ -1,0 +1,12 @@
+// nldef.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/nldef.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/nldef {
+    use windows/basetsd
+    use windows/winnt
+    pub set NL_BANDWIDTH_INFORMATION = record { Bandwidth ∈ basetsd.ULONG64, Instability ∈ basetsd.ULONG64, BandwidthPeaked ∈ winnt.BOOLEAN }
+    repr NL_BANDWIDTH_INFORMATION c(Bandwidth, Instability, BandwidthPeaked)
+    pub set NL_NETWORK_CONNECTIVITY_COST_HINT = -2^31..2^31-1
+    pub set NL_NETWORK_CONNECTIVITY_HINT = record { ConnectivityLevel ∈ NL_NETWORK_CONNECTIVITY_LEVEL_HINT, ConnectivityCost ∈ NL_NETWORK_CONNECTIVITY_COST_HINT, ApproachingDataLimit ∈ winnt.BOOLEAN, OverDataLimit ∈ winnt.BOOLEAN, Roaming ∈ winnt.BOOLEAN }
+    repr NL_NETWORK_CONNECTIVITY_HINT c(ConnectivityLevel, ConnectivityCost, ApproachingDataLimit, OverDataLimit, Roaming)
+    pub set NL_NETWORK_CONNECTIVITY_LEVEL_HINT = -2^31..2^31-1
+}

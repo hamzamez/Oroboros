@@ -1,0 +1,82 @@
+// highlevelmonitorconfigurationapi.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/highlevelmonitorconfigurationapi.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/highlevelmonitorconfigurationapi {
+    use windows/minwindef
+    use windows/physicalmonitorenumerationapi
+    use windows/winnt
+    pub set MC_COLOR_TEMPERATURE = -2^31..2^31-1
+    pub set MC_DRIVE_TYPE = -2^31..2^31-1
+    pub set MC_GAIN_TYPE = -2^31..2^31-1
+    pub set MC_POSITION_TYPE = -2^31..2^31-1
+    pub set MC_SIZE_TYPE = -2^31..2^31-1
+    pub fn GetMonitorCapabilities(hMonitor ∈ winnt.HANDLE) (pdwMonitorCapabilities ∈ minwindef.DWORD, pdwSupportedColorTemperatures ∈ minwindef.DWORD, r ∈ physicalmonitorenumerationapi._BOOL) { host expr call GetMonitorCapabilities(hMonitor, &pdwMonitorCapabilities, &pdwSupportedColorTemperatures) stdcall lib "dxva2" }
+    pub fn SaveCurrentMonitorSettings(hMonitor ∈ winnt.HANDLE) (r ∈ physicalmonitorenumerationapi._BOOL) { host expr call SaveCurrentMonitorSettings stdcall lib "dxva2" }
+    pub fn GetMonitorBrightness(hMonitor ∈ winnt.HANDLE) (pdwMinimumBrightness ∈ minwindef.DWORD, pdwCurrentBrightness ∈ minwindef.DWORD, pdwMaximumBrightness ∈ minwindef.DWORD, r ∈ physicalmonitorenumerationapi._BOOL) { host expr call GetMonitorBrightness(hMonitor, &pdwMinimumBrightness, &pdwCurrentBrightness, &pdwMaximumBrightness) stdcall lib "dxva2" }
+    pub fn GetMonitorContrast(hMonitor ∈ winnt.HANDLE) (pdwMinimumContrast ∈ minwindef.DWORD, pdwCurrentContrast ∈ minwindef.DWORD, pdwMaximumContrast ∈ minwindef.DWORD, r ∈ physicalmonitorenumerationapi._BOOL) { host expr call GetMonitorContrast(hMonitor, &pdwMinimumContrast, &pdwCurrentContrast, &pdwMaximumContrast) stdcall lib "dxva2" }
+    pub fn GetMonitorColorTemperature(hMonitor ∈ winnt.HANDLE) (pctCurrentColorTemperature ∈ MC_COLOR_TEMPERATURE, r ∈ physicalmonitorenumerationapi._BOOL) { host expr call GetMonitorColorTemperature(hMonitor, &pctCurrentColorTemperature) stdcall lib "dxva2" }
+    pub fn GetMonitorRedGreenOrBlueDrive(hMonitor ∈ winnt.HANDLE, dtDriveType ∈ MC_DRIVE_TYPE) (pdwMinimumDrive ∈ minwindef.DWORD, pdwCurrentDrive ∈ minwindef.DWORD, pdwMaximumDrive ∈ minwindef.DWORD, r ∈ physicalmonitorenumerationapi._BOOL) { host expr call GetMonitorRedGreenOrBlueDrive(hMonitor, dtDriveType, &pdwMinimumDrive, &pdwCurrentDrive, &pdwMaximumDrive) stdcall lib "dxva2" }
+    pub fn GetMonitorRedGreenOrBlueGain(hMonitor ∈ winnt.HANDLE, gtGainType ∈ MC_GAIN_TYPE) (pdwMinimumGain ∈ minwindef.DWORD, pdwCurrentGain ∈ minwindef.DWORD, pdwMaximumGain ∈ minwindef.DWORD, r ∈ physicalmonitorenumerationapi._BOOL) { host expr call GetMonitorRedGreenOrBlueGain(hMonitor, gtGainType, &pdwMinimumGain, &pdwCurrentGain, &pdwMaximumGain) stdcall lib "dxva2" }
+    pub fn SetMonitorBrightness(hMonitor ∈ winnt.HANDLE, dwNewBrightness ∈ minwindef.DWORD) (r ∈ physicalmonitorenumerationapi._BOOL) { host expr call SetMonitorBrightness stdcall lib "dxva2" }
+    pub fn SetMonitorContrast(hMonitor ∈ winnt.HANDLE, dwNewContrast ∈ minwindef.DWORD) (r ∈ physicalmonitorenumerationapi._BOOL) { host expr call SetMonitorContrast stdcall lib "dxva2" }
+    pub fn SetMonitorColorTemperature(hMonitor ∈ winnt.HANDLE, ctCurrentColorTemperature ∈ MC_COLOR_TEMPERATURE) (r ∈ physicalmonitorenumerationapi._BOOL) { host expr call SetMonitorColorTemperature stdcall lib "dxva2" }
+    pub fn SetMonitorRedGreenOrBlueDrive(hMonitor ∈ winnt.HANDLE, dtDriveType ∈ MC_DRIVE_TYPE, dwNewDrive ∈ minwindef.DWORD) (r ∈ physicalmonitorenumerationapi._BOOL) { host expr call SetMonitorRedGreenOrBlueDrive stdcall lib "dxva2" }
+    pub fn SetMonitorRedGreenOrBlueGain(hMonitor ∈ winnt.HANDLE, gtGainType ∈ MC_GAIN_TYPE, dwNewGain ∈ minwindef.DWORD) (r ∈ physicalmonitorenumerationapi._BOOL) { host expr call SetMonitorRedGreenOrBlueGain stdcall lib "dxva2" }
+    pub fn DegaussMonitor(hMonitor ∈ winnt.HANDLE) (r ∈ physicalmonitorenumerationapi._BOOL) { host expr call DegaussMonitor stdcall lib "dxva2" }
+    pub fn GetMonitorDisplayAreaSize(hMonitor ∈ winnt.HANDLE, stSizeType ∈ MC_SIZE_TYPE) (pdwMinimumWidthOrHeight ∈ minwindef.DWORD, pdwCurrentWidthOrHeight ∈ minwindef.DWORD, pdwMaximumWidthOrHeight ∈ minwindef.DWORD, r ∈ physicalmonitorenumerationapi._BOOL) { host expr call GetMonitorDisplayAreaSize(hMonitor, stSizeType, &pdwMinimumWidthOrHeight, &pdwCurrentWidthOrHeight, &pdwMaximumWidthOrHeight) stdcall lib "dxva2" }
+    pub fn GetMonitorDisplayAreaPosition(hMonitor ∈ winnt.HANDLE, ptPositionType ∈ MC_POSITION_TYPE) (pdwMinimumPosition ∈ minwindef.DWORD, pdwCurrentPosition ∈ minwindef.DWORD, pdwMaximumPosition ∈ minwindef.DWORD, r ∈ physicalmonitorenumerationapi._BOOL) { host expr call GetMonitorDisplayAreaPosition(hMonitor, ptPositionType, &pdwMinimumPosition, &pdwCurrentPosition, &pdwMaximumPosition) stdcall lib "dxva2" }
+    pub fn SetMonitorDisplayAreaSize(hMonitor ∈ winnt.HANDLE, stSizeType ∈ MC_SIZE_TYPE, dwNewDisplayAreaWidthOrHeight ∈ minwindef.DWORD) (r ∈ physicalmonitorenumerationapi._BOOL) { host expr call SetMonitorDisplayAreaSize stdcall lib "dxva2" }
+    pub fn SetMonitorDisplayAreaPosition(hMonitor ∈ winnt.HANDLE, ptPositionType ∈ MC_POSITION_TYPE, dwNewPosition ∈ minwindef.DWORD) (r ∈ physicalmonitorenumerationapi._BOOL) { host expr call SetMonitorDisplayAreaPosition stdcall lib "dxva2" }
+    pub fn RestoreMonitorFactoryColorDefaults(hMonitor ∈ winnt.HANDLE) (r ∈ physicalmonitorenumerationapi._BOOL) { host expr call RestoreMonitorFactoryColorDefaults stdcall lib "dxva2" }
+    pub fn RestoreMonitorFactoryDefaults(hMonitor ∈ winnt.HANDLE) (r ∈ physicalmonitorenumerationapi._BOOL) { host expr call RestoreMonitorFactoryDefaults stdcall lib "dxva2" }
+    pub MC_CAPS_NONE = 0
+    pub MC_CAPS_MONITOR_TECHNOLOGY_TYPE = 1
+    pub MC_CAPS_BRIGHTNESS = 2
+    pub MC_CAPS_CONTRAST = 4
+    pub MC_CAPS_COLOR_TEMPERATURE = 8
+    pub MC_CAPS_RED_GREEN_BLUE_GAIN = 16
+    pub MC_CAPS_RED_GREEN_BLUE_DRIVE = 32
+    pub MC_CAPS_DEGAUSS = 64
+    pub MC_CAPS_DISPLAY_AREA_POSITION = 128
+    pub MC_CAPS_DISPLAY_AREA_SIZE = 256
+    pub MC_CAPS_RESTORE_FACTORY_DEFAULTS = 1024
+    pub MC_CAPS_RESTORE_FACTORY_COLOR_DEFAULTS = 2048
+    pub MC_RESTORE_FACTORY_DEFAULTS_ENABLES_MONITOR_SETTINGS = 4096
+    pub MC_SUPPORTED_COLOR_TEMPERATURE_NONE = 0
+    pub MC_SUPPORTED_COLOR_TEMPERATURE_4000K = 1
+    pub MC_SUPPORTED_COLOR_TEMPERATURE_5000K = 2
+    pub MC_SUPPORTED_COLOR_TEMPERATURE_6500K = 4
+    pub MC_SUPPORTED_COLOR_TEMPERATURE_7500K = 8
+    pub MC_SUPPORTED_COLOR_TEMPERATURE_8200K = 16
+    pub MC_SUPPORTED_COLOR_TEMPERATURE_9300K = 32
+    pub MC_SUPPORTED_COLOR_TEMPERATURE_10000K = 64
+    pub MC_SUPPORTED_COLOR_TEMPERATURE_11500K = 128
+    pub MC_SHADOW_MASK_CATHODE_RAY_TUBE = 0
+    pub MC_APERTURE_GRILL_CATHODE_RAY_TUBE = 1
+    pub MC_THIN_FILM_TRANSISTOR = 2
+    pub MC_LIQUID_CRYSTAL_ON_SILICON = 3
+    pub MC_PLASMA = 4
+    pub MC_ORGANIC_LIGHT_EMITTING_DIODE = 5
+    pub MC_ELECTROLUMINESCENT = 6
+    pub MC_MICROELECTROMECHANICAL = 7
+    pub MC_FIELD_EMISSION_DEVICE = 8
+    pub MC_RED_DRIVE = 0
+    pub MC_GREEN_DRIVE = 1
+    pub MC_BLUE_DRIVE = 2
+    pub MC_RED_GAIN = 0
+    pub MC_GREEN_GAIN = 1
+    pub MC_BLUE_GAIN = 2
+    pub MC_HORIZONTAL_POSITION = 0
+    pub MC_VERTICAL_POSITION = 1
+    pub MC_WIDTH = 0
+    pub MC_HEIGHT = 1
+    pub MC_COLOR_TEMPERATURE_UNKNOWN = 0
+    pub MC_COLOR_TEMPERATURE_4000K = 1
+    pub MC_COLOR_TEMPERATURE_5000K = 2
+    pub MC_COLOR_TEMPERATURE_6500K = 3
+    pub MC_COLOR_TEMPERATURE_7500K = 4
+    pub MC_COLOR_TEMPERATURE_8200K = 5
+    pub MC_COLOR_TEMPERATURE_9300K = 6
+    pub MC_COLOR_TEMPERATURE_10000K = 7
+    pub MC_COLOR_TEMPERATURE_11500K = 8
+}
+// left out, a pointer whose direction the header does not say: GetMonitorTechnologyType

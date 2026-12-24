@@ -1,0 +1,457 @@
+// wlanapi.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/wlanapi.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/wlanapi {
+    use windows/basetsd
+    use windows/guiddef
+    use windows/minwindef
+    use windows/winnt
+    use windows/wlantypes
+    pub set WLAN_AUTOCONF_OPCODE = -2^31..2^31-1
+    pub set WLAN_CONNECTION_MODE = -2^31..2^31-1
+    pub set WLAN_CONNECTION_PARAMETERS = record { wlanConnectionMode ∈ WLAN_CONNECTION_MODE, strProfile ∈ basetsd.ULONG_PTR, pDot11Ssid ∈ basetsd.ULONG_PTR, pDesiredBssidList ∈ basetsd.ULONG_PTR, dot11BssType ∈ wlantypes.DOT11_BSS_TYPE, dwFlags ∈ minwindef.DWORD }
+    repr WLAN_CONNECTION_PARAMETERS c(wlanConnectionMode, strProfile, pDot11Ssid, pDesiredBssidList, dot11BssType, dwFlags)
+    pub set WLAN_CONNECTION_PARAMETERS_V2 = record { wlanConnectionMode ∈ WLAN_CONNECTION_MODE, strProfile ∈ basetsd.ULONG_PTR, pDot11Ssid ∈ basetsd.ULONG_PTR, pDot11Hessid ∈ basetsd.ULONG_PTR, pDesiredBssidList ∈ basetsd.ULONG_PTR, dot11BssType ∈ wlantypes.DOT11_BSS_TYPE, dwFlags ∈ minwindef.DWORD, pDot11AccessNetworkOptions ∈ basetsd.ULONG_PTR }
+    repr WLAN_CONNECTION_PARAMETERS_V2 c(wlanConnectionMode, strProfile, pDot11Ssid, pDot11Hessid, pDesiredBssidList, dot11BssType, dwFlags, pDot11AccessNetworkOptions)
+    pub set WLAN_FILTER_LIST_TYPE = -2^31..2^31-1
+    pub set WLAN_HOSTED_NETWORK_OPCODE = -2^31..2^31-1
+    pub set WLAN_HOSTED_NETWORK_REASON = -2^31..2^31-1
+    pub set WLAN_IHV_CONTROL_TYPE = -2^31..2^31-1
+    pub set WLAN_INTF_OPCODE = -2^31..2^31-1
+    pub set WLAN_OPCODE_VALUE_TYPE = -2^31..2^31-1
+    pub set WLAN_SECURABLE_OBJECT = -2^31..2^31-1
+    pub fn WlanCloseHandle(hClientHandle ∈ winnt.HANDLE) (r ∈ minwindef.DWORD) { host expr call WlanCloseHandle(hClientHandle, NULL) stdcall lib "wlanapi" }
+    pub fn WlanSetAutoConfigParameter(hClientHandle ∈ winnt.HANDLE, OpCode ∈ WLAN_AUTOCONF_OPCODE, pData ∈ Array(0..255)) (r ∈ minwindef.DWORD) where len(pData) <= 2^32-1 ensure pData' == pData { host expr call WlanSetAutoConfigParameter(hClientHandle, OpCode, len(pData), pData, NULL) stdcall lib "wlanapi" }
+    pub fn WlanSetInterface(hClientHandle ∈ winnt.HANDLE, pInterfaceGuid ∈ guiddef.GUID, OpCode ∈ WLAN_INTF_OPCODE, pData ∈ Array(0..255)) (r ∈ minwindef.DWORD) where len(pData) <= 2^32-1 ensure pData' == pData { host expr call WlanSetInterface(hClientHandle, &pInterfaceGuid, OpCode, len(pData), pData, NULL) stdcall lib "wlanapi" }
+    pub fn WlanIhvControl(hClientHandle ∈ winnt.HANDLE, pInterfaceGuid ∈ guiddef.GUID, Type ∈ WLAN_IHV_CONTROL_TYPE, pInBuffer ∈ Array(0..255), pOutBuffer ∈ Array(0..255) inout) (pdwBytesReturned ∈ minwindef.DWORD, r ∈ minwindef.DWORD) where len(pInBuffer) <= 2^32-1 && len(pOutBuffer) <= 2^32-1 ensure pInBuffer' == pInBuffer { host expr call WlanIhvControl(hClientHandle, &pInterfaceGuid, Type, len(pInBuffer), pInBuffer, len(pOutBuffer), pOutBuffer, &pdwBytesReturned) stdcall lib "wlanapi" }
+    pub fn WlanScan(hClientHandle ∈ winnt.HANDLE, pInterfaceGuid ∈ guiddef.GUID, pDot11Ssid ∈ Option(ptr), pIeData ∈ Option(ptr)) (r ∈ minwindef.DWORD) { host expr call WlanScan(hClientHandle, &pInterfaceGuid, pDot11Ssid, pIeData, NULL) stdcall lib "wlanapi" }
+    pub fn WlanScan_pDot11Ssid(hClientHandle ∈ winnt.HANDLE, pInterfaceGuid ∈ guiddef.GUID, pDot11Ssid ∈ wlantypes.DOT11_SSID, pIeData ∈ Option(ptr)) (r ∈ minwindef.DWORD) { host expr call WlanScan(hClientHandle, &pInterfaceGuid, &pDot11Ssid, pIeData, NULL) stdcall lib "wlanapi" }
+    pub fn WlanDisconnect(hClientHandle ∈ winnt.HANDLE, pInterfaceGuid ∈ guiddef.GUID) (r ∈ minwindef.DWORD) { host expr call WlanDisconnect(hClientHandle, &pInterfaceGuid, NULL) stdcall lib "wlanapi" }
+    pub fn WlanRegisterNotification(hClientHandle ∈ winnt.HANDLE, dwNotifSource ∈ minwindef.DWORD, bIgnoreDuplicate ∈ minwindef.BOOL, funcCallback ∈ Option(ptr), pCallbackContext ∈ Option(ptr)) (pdwPrevNotifSource ∈ minwindef.DWORD, r ∈ minwindef.DWORD) { host expr call WlanRegisterNotification(hClientHandle, dwNotifSource, bIgnoreDuplicate, funcCallback, pCallbackContext, NULL, &pdwPrevNotifSource) stdcall lib "wlanapi" }
+    pub fn WlanSetFilterList(hClientHandle ∈ winnt.HANDLE, wlanFilterListType ∈ WLAN_FILTER_LIST_TYPE, pNetworkList ∈ Option(ptr)) (r ∈ minwindef.DWORD) { host expr call WlanSetFilterList(hClientHandle, wlanFilterListType, pNetworkList, NULL) stdcall lib "wlanapi" }
+    pub fn WlanSetPsdIEDataList(hClientHandle ∈ winnt.HANDLE, strFormat ∈ Option(ptr), pPsdIEDataList ∈ Option(ptr)) (r ∈ minwindef.DWORD) { host expr call WlanSetPsdIEDataList(hClientHandle, strFormat, pPsdIEDataList, NULL) stdcall lib "wlanapi" }
+    pub fn WlanDeviceServiceCommand(hClientHandle ∈ winnt.HANDLE, pInterfaceGuid ∈ guiddef.GUID, pDeviceServiceGuid ∈ guiddef.GUID, dwOpCode ∈ minwindef.DWORD, pInBuffer ∈ Array(0..255), pOutBuffer ∈ Array(0..255) inout) (pdwBytesReturned ∈ minwindef.DWORD, r ∈ minwindef.DWORD) where len(pInBuffer) <= 2^32-1 && len(pOutBuffer) <= 2^32-1 ensure pInBuffer' == pInBuffer { host expr call WlanDeviceServiceCommand(hClientHandle, &pInterfaceGuid, &pDeviceServiceGuid, dwOpCode, len(pInBuffer), pInBuffer, len(pOutBuffer), pOutBuffer, &pdwBytesReturned) stdcall lib "wlanapi" }
+    pub fn WlanRegisterDeviceServiceNotification(hClientHandle ∈ winnt.HANDLE, pDevSvcGuidList ∈ Option(ptr)) (r ∈ minwindef.DWORD) { host expr call WlanRegisterDeviceServiceNotification stdcall lib "wlanapi" }
+    pub fn WlanHostedNetworkStartUsing(hClientHandle ∈ winnt.HANDLE) (pFailReason ∈ WLAN_HOSTED_NETWORK_REASON, r ∈ minwindef.DWORD) { host expr call WlanHostedNetworkStartUsing(hClientHandle, &pFailReason, NULL) stdcall lib "wlanapi" }
+    pub fn WlanHostedNetworkStopUsing(hClientHandle ∈ winnt.HANDLE) (pFailReason ∈ WLAN_HOSTED_NETWORK_REASON, r ∈ minwindef.DWORD) { host expr call WlanHostedNetworkStopUsing(hClientHandle, &pFailReason, NULL) stdcall lib "wlanapi" }
+    pub fn WlanHostedNetworkForceStart(hClientHandle ∈ winnt.HANDLE) (pFailReason ∈ WLAN_HOSTED_NETWORK_REASON, r ∈ minwindef.DWORD) { host expr call WlanHostedNetworkForceStart(hClientHandle, &pFailReason, NULL) stdcall lib "wlanapi" }
+    pub fn WlanHostedNetworkForceStop(hClientHandle ∈ winnt.HANDLE) (pFailReason ∈ WLAN_HOSTED_NETWORK_REASON, r ∈ minwindef.DWORD) { host expr call WlanHostedNetworkForceStop(hClientHandle, &pFailReason, NULL) stdcall lib "wlanapi" }
+    pub fn WlanHostedNetworkSetProperty(hClientHandle ∈ winnt.HANDLE, OpCode ∈ WLAN_HOSTED_NETWORK_OPCODE, pvData ∈ Array(0..255)) (pFailReason ∈ WLAN_HOSTED_NETWORK_REASON, r ∈ minwindef.DWORD) where len(pvData) <= 2^32-1 ensure pvData' == pvData { host expr call WlanHostedNetworkSetProperty(hClientHandle, OpCode, len(pvData), pvData, &pFailReason, NULL) stdcall lib "wlanapi" }
+    pub fn WlanHostedNetworkInitSettings(hClientHandle ∈ winnt.HANDLE) (pFailReason ∈ WLAN_HOSTED_NETWORK_REASON, r ∈ minwindef.DWORD) { host expr call WlanHostedNetworkInitSettings(hClientHandle, &pFailReason, NULL) stdcall lib "wlanapi" }
+    pub fn WlanHostedNetworkRefreshSecuritySettings(hClientHandle ∈ winnt.HANDLE) (pFailReason ∈ WLAN_HOSTED_NETWORK_REASON, r ∈ minwindef.DWORD) { host expr call WlanHostedNetworkRefreshSecuritySettings(hClientHandle, &pFailReason, NULL) stdcall lib "wlanapi" }
+    pub fn WlanHostedNetworkSetSecondaryKey(hClientHandle ∈ winnt.HANDLE, pucKeyData ∈ Array(0..255), bIsPassPhrase ∈ minwindef.BOOL, bPersistent ∈ minwindef.BOOL) (pFailReason ∈ WLAN_HOSTED_NETWORK_REASON, r ∈ minwindef.DWORD) where len(pucKeyData) <= 2^32-1 ensure pucKeyData' == pucKeyData { host expr call WlanHostedNetworkSetSecondaryKey(hClientHandle, len(pucKeyData), pucKeyData, bIsPassPhrase, bPersistent, &pFailReason, NULL) stdcall lib "wlanapi" }
+    pub fn WlanRegisterVirtualStationNotification(hClientHandle ∈ winnt.HANDLE, bRegister ∈ minwindef.BOOL) (r ∈ minwindef.DWORD) { host expr call WlanRegisterVirtualStationNotification(hClientHandle, bRegister, NULL) stdcall lib "wlanapi" }
+    pub fn WFDCloseHandle(hClientHandle ∈ winnt.HANDLE) (r ∈ minwindef.DWORD) { host expr call WFDCloseHandle stdcall lib "wlanapi" }
+    pub fn WFDCancelOpenSession(hSessionHandle ∈ winnt.HANDLE) (r ∈ minwindef.DWORD) { host expr call WFDCancelOpenSession stdcall lib "wlanapi" }
+    pub fn WFDCloseSession(hSessionHandle ∈ winnt.HANDLE) (r ∈ minwindef.DWORD) { host expr call WFDCloseSession stdcall lib "wlanapi" }
+    pub WLAN_API_VERSION_1_0 = 1
+    pub WLAN_API_VERSION_2_0 = 2
+    pub WLAN_API_VERSION = 2
+    pub WLAN_MAX_NAME_LENGTH = 256
+    pub WLAN_PROFILE_GROUP_POLICY = 1
+    pub WLAN_PROFILE_USER = 2
+    pub WLAN_PROFILE_GET_PLAINTEXT_KEY = 4
+    pub WLAN_PROFILE_CONNECTION_MODE_SET_BY_CLIENT = 65536
+    pub WLAN_PROFILE_CONNECTION_MODE_AUTO = 131072
+    pub WLAN_SET_EAPHOST_DATA_ALL_USERS = 1
+    pub DOT11_PSD_IE_MAX_DATA_SIZE = 240
+    pub DOT11_PSD_IE_MAX_ENTRY_NUMBER = 5
+    pub WLAN_REASON_CODE_SUCCESS = 0
+    pub WLAN_REASON_CODE_UNKNOWN = 65537
+    pub WLAN_REASON_CODE_RANGE_SIZE = 65536
+    pub WLAN_REASON_CODE_BASE = 131072
+    pub WLAN_REASON_CODE_AC_BASE = 131072
+    pub WLAN_REASON_CODE_AC_CONNECT_BASE = 163840
+    pub WLAN_REASON_CODE_AC_END = 196607
+    pub WLAN_REASON_CODE_PROFILE_BASE = 524288
+    pub WLAN_REASON_CODE_PROFILE_CONNECT_BASE = 557056
+    pub WLAN_REASON_CODE_PROFILE_END = 589823
+    pub WLAN_REASON_CODE_MSM_BASE = 196608
+    pub WLAN_REASON_CODE_MSM_CONNECT_BASE = 229376
+    pub WLAN_REASON_CODE_MSM_END = 262143
+    pub WLAN_REASON_CODE_MSMSEC_BASE = 262144
+    pub WLAN_REASON_CODE_MSMSEC_CONNECT_BASE = 294912
+    pub WLAN_REASON_CODE_MSMSEC_END = 327679
+    pub WLAN_REASON_CODE_RESERVED_BASE = 720896
+    pub WLAN_REASON_CODE_RESERVED_END = 786431
+    pub WLAN_REASON_CODE_NETWORK_NOT_COMPATIBLE = 131073
+    pub WLAN_REASON_CODE_PROFILE_NOT_COMPATIBLE = 131074
+    pub WLAN_REASON_CODE_NO_AUTO_CONNECTION = 163841
+    pub WLAN_REASON_CODE_NOT_VISIBLE = 163842
+    pub WLAN_REASON_CODE_GP_DENIED = 163843
+    pub WLAN_REASON_CODE_USER_DENIED = 163844
+    pub WLAN_REASON_CODE_BSS_TYPE_NOT_ALLOWED = 163845
+    pub WLAN_REASON_CODE_IN_FAILED_LIST = 163846
+    pub WLAN_REASON_CODE_IN_BLOCKED_LIST = 163847
+    pub WLAN_REASON_CODE_SSID_LIST_TOO_LONG = 163848
+    pub WLAN_REASON_CODE_CONNECT_CALL_FAIL = 163849
+    pub WLAN_REASON_CODE_SCAN_CALL_FAIL = 163850
+    pub WLAN_REASON_CODE_NETWORK_NOT_AVAILABLE = 163851
+    pub WLAN_REASON_CODE_PROFILE_CHANGED_OR_DELETED = 163852
+    pub WLAN_REASON_CODE_KEY_MISMATCH = 163853
+    pub WLAN_REASON_CODE_USER_NOT_RESPOND = 163854
+    pub WLAN_REASON_CODE_AP_PROFILE_NOT_ALLOWED_FOR_CLIENT = 163855
+    pub WLAN_REASON_CODE_AP_PROFILE_NOT_ALLOWED = 163856
+    pub WLAN_REASON_CODE_HOTSPOT2_PROFILE_DENIED = 163857
+    pub WLAN_REASON_CODE_INVALID_PROFILE_SCHEMA = 524289
+    pub WLAN_REASON_CODE_PROFILE_MISSING = 524290
+    pub WLAN_REASON_CODE_INVALID_PROFILE_NAME = 524291
+    pub WLAN_REASON_CODE_INVALID_PROFILE_TYPE = 524292
+    pub WLAN_REASON_CODE_INVALID_PHY_TYPE = 524293
+    pub WLAN_REASON_CODE_MSM_SECURITY_MISSING = 524294
+    pub WLAN_REASON_CODE_IHV_SECURITY_NOT_SUPPORTED = 524295
+    pub WLAN_REASON_CODE_IHV_OUI_MISMATCH = 524296
+    pub WLAN_REASON_CODE_IHV_OUI_MISSING = 524297
+    pub WLAN_REASON_CODE_IHV_SETTINGS_MISSING = 524298
+    pub WLAN_REASON_CODE_CONFLICT_SECURITY = 524299
+    pub WLAN_REASON_CODE_SECURITY_MISSING = 524300
+    pub WLAN_REASON_CODE_INVALID_BSS_TYPE = 524301
+    pub WLAN_REASON_CODE_INVALID_ADHOC_CONNECTION_MODE = 524302
+    pub WLAN_REASON_CODE_NON_BROADCAST_SET_FOR_ADHOC = 524303
+    pub WLAN_REASON_CODE_AUTO_SWITCH_SET_FOR_ADHOC = 524304
+    pub WLAN_REASON_CODE_AUTO_SWITCH_SET_FOR_MANUAL_CONNECTION = 524305
+    pub WLAN_REASON_CODE_IHV_SECURITY_ONEX_MISSING = 524306
+    pub WLAN_REASON_CODE_PROFILE_SSID_INVALID = 524307
+    pub WLAN_REASON_CODE_TOO_MANY_SSID = 524308
+    pub WLAN_REASON_CODE_IHV_CONNECTIVITY_NOT_SUPPORTED = 524309
+    pub WLAN_REASON_CODE_BAD_MAX_NUMBER_OF_CLIENTS_FOR_AP = 524310
+    pub WLAN_REASON_CODE_INVALID_CHANNEL = 524311
+    pub WLAN_REASON_CODE_OPERATION_MODE_NOT_SUPPORTED = 524312
+    pub WLAN_REASON_CODE_AUTO_AP_PROFILE_NOT_ALLOWED = 524313
+    pub WLAN_REASON_CODE_AUTO_CONNECTION_NOT_ALLOWED = 524314
+    pub WLAN_REASON_CODE_HOTSPOT2_PROFILE_NOT_ALLOWED = 524315
+    pub WLAN_REASON_CODE_UNSUPPORTED_SECURITY_SET_BY_OS = 196609
+    pub WLAN_REASON_CODE_UNSUPPORTED_SECURITY_SET = 196610
+    pub WLAN_REASON_CODE_BSS_TYPE_UNMATCH = 196611
+    pub WLAN_REASON_CODE_PHY_TYPE_UNMATCH = 196612
+    pub WLAN_REASON_CODE_DATARATE_UNMATCH = 196613
+    pub WLAN_REASON_CODE_USER_CANCELLED = 229377
+    pub WLAN_REASON_CODE_ASSOCIATION_FAILURE = 229378
+    pub WLAN_REASON_CODE_ASSOCIATION_TIMEOUT = 229379
+    pub WLAN_REASON_CODE_PRE_SECURITY_FAILURE = 229380
+    pub WLAN_REASON_CODE_START_SECURITY_FAILURE = 229381
+    pub WLAN_REASON_CODE_SECURITY_FAILURE = 229382
+    pub WLAN_REASON_CODE_SECURITY_TIMEOUT = 229383
+    pub WLAN_REASON_CODE_ROAMING_FAILURE = 229384
+    pub WLAN_REASON_CODE_ROAMING_SECURITY_FAILURE = 229385
+    pub WLAN_REASON_CODE_ADHOC_SECURITY_FAILURE = 229386
+    pub WLAN_REASON_CODE_DRIVER_DISCONNECTED = 229387
+    pub WLAN_REASON_CODE_DRIVER_OPERATION_FAILURE = 229388
+    pub WLAN_REASON_CODE_IHV_NOT_AVAILABLE = 229389
+    pub WLAN_REASON_CODE_IHV_NOT_RESPONDING = 229390
+    pub WLAN_REASON_CODE_DISCONNECT_TIMEOUT = 229391
+    pub WLAN_REASON_CODE_INTERNAL_FAILURE = 229392
+    pub WLAN_REASON_CODE_UI_REQUEST_TIMEOUT = 229393
+    pub WLAN_REASON_CODE_TOO_MANY_SECURITY_ATTEMPTS = 229394
+    pub WLAN_REASON_CODE_AP_STARTING_FAILURE = 229395
+    pub WLAN_REASON_CODE_NO_VISIBLE_AP = 229396
+    pub WLAN_REASON_CODE_MSMSEC_MIN = 262144
+    pub WLAN_REASON_CODE_MSMSEC_PROFILE_INVALID_KEY_INDEX = 262145
+    pub WLAN_REASON_CODE_MSMSEC_PROFILE_PSK_PRESENT = 262146
+    pub WLAN_REASON_CODE_MSMSEC_PROFILE_KEY_LENGTH = 262147
+    pub WLAN_REASON_CODE_MSMSEC_PROFILE_PSK_LENGTH = 262148
+    pub WLAN_REASON_CODE_MSMSEC_PROFILE_NO_AUTH_CIPHER_SPECIFIED = 262149
+    pub WLAN_REASON_CODE_MSMSEC_PROFILE_TOO_MANY_AUTH_CIPHER_SPECIFIED = 262150
+    pub WLAN_REASON_CODE_MSMSEC_PROFILE_DUPLICATE_AUTH_CIPHER = 262151
+    pub WLAN_REASON_CODE_MSMSEC_PROFILE_RAWDATA_INVALID = 262152
+    pub WLAN_REASON_CODE_MSMSEC_PROFILE_INVALID_AUTH_CIPHER = 262153
+    pub WLAN_REASON_CODE_MSMSEC_PROFILE_ONEX_DISABLED = 262154
+    pub WLAN_REASON_CODE_MSMSEC_PROFILE_ONEX_ENABLED = 262155
+    pub WLAN_REASON_CODE_MSMSEC_PROFILE_INVALID_PMKCACHE_MODE = 262156
+    pub WLAN_REASON_CODE_MSMSEC_PROFILE_INVALID_PMKCACHE_SIZE = 262157
+    pub WLAN_REASON_CODE_MSMSEC_PROFILE_INVALID_PMKCACHE_TTL = 262158
+    pub WLAN_REASON_CODE_MSMSEC_PROFILE_INVALID_PREAUTH_MODE = 262159
+    pub WLAN_REASON_CODE_MSMSEC_PROFILE_INVALID_PREAUTH_THROTTLE = 262160
+    pub WLAN_REASON_CODE_MSMSEC_PROFILE_PREAUTH_ONLY_ENABLED = 262161
+    pub WLAN_REASON_CODE_MSMSEC_CAPABILITY_NETWORK = 262162
+    pub WLAN_REASON_CODE_MSMSEC_CAPABILITY_NIC = 262163
+    pub WLAN_REASON_CODE_MSMSEC_CAPABILITY_PROFILE = 262164
+    pub WLAN_REASON_CODE_MSMSEC_CAPABILITY_DISCOVERY = 262165
+    pub WLAN_REASON_CODE_MSMSEC_PROFILE_PASSPHRASE_CHAR = 262166
+    pub WLAN_REASON_CODE_MSMSEC_PROFILE_KEYMATERIAL_CHAR = 262167
+    pub WLAN_REASON_CODE_MSMSEC_PROFILE_WRONG_KEYTYPE = 262168
+    pub WLAN_REASON_CODE_MSMSEC_MIXED_CELL = 262169
+    pub WLAN_REASON_CODE_MSMSEC_PROFILE_AUTH_TIMERS_INVALID = 262170
+    pub WLAN_REASON_CODE_MSMSEC_PROFILE_INVALID_GKEY_INTV = 262171
+    pub WLAN_REASON_CODE_MSMSEC_TRANSITION_NETWORK = 262172
+    pub WLAN_REASON_CODE_MSMSEC_PROFILE_KEY_UNMAPPED_CHAR = 262173
+    pub WLAN_REASON_CODE_MSMSEC_CAPABILITY_PROFILE_AUTH = 262174
+    pub WLAN_REASON_CODE_MSMSEC_CAPABILITY_PROFILE_CIPHER = 262175
+    pub WLAN_REASON_CODE_MSMSEC_PROFILE_SAFE_MODE = 262176
+    pub WLAN_REASON_CODE_MSMSEC_CAPABILITY_PROFILE_SAFE_MODE_NIC = 262177
+    pub WLAN_REASON_CODE_MSMSEC_CAPABILITY_PROFILE_SAFE_MODE_NW = 262178
+    pub WLAN_REASON_CODE_MSMSEC_PROFILE_UNSUPPORTED_AUTH = 262179
+    pub WLAN_REASON_CODE_MSMSEC_PROFILE_UNSUPPORTED_CIPHER = 262180
+    pub WLAN_REASON_CODE_MSMSEC_CAPABILITY_MFP_NW_NIC = 262181
+    pub WLAN_REASON_CODE_MSMSEC_UI_REQUEST_FAILURE = 294913
+    pub WLAN_REASON_CODE_MSMSEC_AUTH_START_TIMEOUT = 294914
+    pub WLAN_REASON_CODE_MSMSEC_AUTH_SUCCESS_TIMEOUT = 294915
+    pub WLAN_REASON_CODE_MSMSEC_KEY_START_TIMEOUT = 294916
+    pub WLAN_REASON_CODE_MSMSEC_KEY_SUCCESS_TIMEOUT = 294917
+    pub WLAN_REASON_CODE_MSMSEC_M3_MISSING_KEY_DATA = 294918
+    pub WLAN_REASON_CODE_MSMSEC_M3_MISSING_IE = 294919
+    pub WLAN_REASON_CODE_MSMSEC_M3_MISSING_GRP_KEY = 294920
+    pub WLAN_REASON_CODE_MSMSEC_PR_IE_MATCHING = 294921
+    pub WLAN_REASON_CODE_MSMSEC_SEC_IE_MATCHING = 294922
+    pub WLAN_REASON_CODE_MSMSEC_NO_PAIRWISE_KEY = 294923
+    pub WLAN_REASON_CODE_MSMSEC_G1_MISSING_KEY_DATA = 294924
+    pub WLAN_REASON_CODE_MSMSEC_G1_MISSING_GRP_KEY = 294925
+    pub WLAN_REASON_CODE_MSMSEC_PEER_INDICATED_INSECURE = 294926
+    pub WLAN_REASON_CODE_MSMSEC_NO_AUTHENTICATOR = 294927
+    pub WLAN_REASON_CODE_MSMSEC_NIC_FAILURE = 294928
+    pub WLAN_REASON_CODE_MSMSEC_CANCELLED = 294929
+    pub WLAN_REASON_CODE_MSMSEC_KEY_FORMAT = 294930
+    pub WLAN_REASON_CODE_MSMSEC_DOWNGRADE_DETECTED = 294931
+    pub WLAN_REASON_CODE_MSMSEC_PSK_MISMATCH_SUSPECTED = 294932
+    pub WLAN_REASON_CODE_MSMSEC_FORCED_FAILURE = 294933
+    pub WLAN_REASON_CODE_MSMSEC_M3_TOO_MANY_RSNIE = 294934
+    pub WLAN_REASON_CODE_MSMSEC_M2_MISSING_KEY_DATA = 294935
+    pub WLAN_REASON_CODE_MSMSEC_M2_MISSING_IE = 294936
+    pub WLAN_REASON_CODE_MSMSEC_AUTH_WCN_COMPLETED = 294937
+    pub WLAN_REASON_CODE_MSMSEC_M3_MISSING_MGMT_GRP_KEY = 294938
+    pub WLAN_REASON_CODE_MSMSEC_G1_MISSING_MGMT_GRP_KEY = 294939
+    pub WLAN_REASON_CODE_MSMSEC_MAX = 327679
+    pub WLAN_AVAILABLE_NETWORK_CONNECTED = 1
+    pub WLAN_AVAILABLE_NETWORK_HAS_PROFILE = 2
+    pub WLAN_AVAILABLE_NETWORK_CONSOLE_USER_PROFILE = 4
+    pub WLAN_AVAILABLE_NETWORK_INTERWORKING_SUPPORTED = 8
+    pub WLAN_AVAILABLE_NETWORK_HOTSPOT2_ENABLED = 16
+    pub WLAN_AVAILABLE_NETWORK_ANQP_SUPPORTED = 32
+    pub WLAN_AVAILABLE_NETWORK_HOTSPOT2_DOMAIN = 64
+    pub WLAN_AVAILABLE_NETWORK_HOTSPOT2_ROAMING = 128
+    pub WLAN_AVAILABLE_NETWORK_AUTO_CONNECT_FAILED = 256
+    pub WLAN_AVAILABLE_NETWORK_INCLUDE_ALL_ADHOC_PROFILES = 1
+    pub WLAN_AVAILABLE_NETWORK_INCLUDE_ALL_MANUAL_HIDDEN_PROFILES = 2
+    pub WLAN_MAX_PHY_TYPE_NUMBER = 8
+    pub WLAN_MAX_PHY_INDEX = 64
+    pub WLAN_CONNECTION_HIDDEN_NETWORK = 1
+    pub WLAN_CONNECTION_ADHOC_JOIN_ONLY = 2
+    pub WLAN_CONNECTION_IGNORE_PRIVACY_BIT = 4
+    pub WLAN_CONNECTION_EAPOL_PASSTHROUGH = 8
+    pub WLAN_CONNECTION_PERSIST_DISCOVERY_PROFILE = 16
+    pub WLAN_CONNECTION_PERSIST_DISCOVERY_PROFILE_CONNECTION_MODE_AUTO = 32
+    pub WLAN_CONNECTION_PERSIST_DISCOVERY_PROFILE_OVERWRITE_EXISTING = 64
+    pub WLAN_CONNECTION_NOTIFICATION_ADHOC_NETWORK_FORMED = 1
+    pub WLAN_CONNECTION_NOTIFICATION_CONSOLE_USER_PROFILE = 4
+    pub WLAN_NOTIFICATION_SOURCE_NONE = 0
+    pub WLAN_NOTIFICATION_SOURCE_ALL = 65535
+    pub WLAN_NOTIFICATION_SOURCE_ACM = 8
+    pub WLAN_NOTIFICATION_SOURCE_MSM = 16
+    pub WLAN_NOTIFICATION_SOURCE_SECURITY = 32
+    pub WLAN_NOTIFICATION_SOURCE_IHV = 64
+    pub WLAN_NOTIFICATION_SOURCE_HNWK = 128
+    pub WLAN_NOTIFICATION_SOURCE_ONEX = 4
+    pub WLAN_NOTIFICATION_SOURCE_DEVICE_SERVICE = 2048
+    pub WLAN_READ_ACCESS = 131073
+    pub WLAN_EXECUTE_ACCESS = 131105
+    pub WLAN_WRITE_ACCESS = 458787
+    pub WFD_API_VERSION_1_0 = 1
+    pub WFD_API_VERSION = 1
+    pub WLAN_UI_API_VERSION = 1
+    pub WLAN_UI_API_INITIAL_VERSION = 1
+    pub wlan_connection_mode_profile = 0
+    pub wlan_connection_mode_temporary_profile = 1
+    pub wlan_connection_mode_discovery_secure = 2
+    pub wlan_connection_mode_discovery_unsecure = 3
+    pub wlan_connection_mode_auto = 4
+    pub wlan_connection_mode_invalid = 5
+    pub wlan_interface_state_not_ready = 0
+    pub wlan_interface_state_connected = 1
+    pub wlan_interface_state_ad_hoc_network_formed = 2
+    pub wlan_interface_state_disconnecting = 3
+    pub wlan_interface_state_disconnected = 4
+    pub wlan_interface_state_associating = 5
+    pub wlan_interface_state_discovering = 6
+    pub wlan_interface_state_authenticating = 7
+    pub wlan_adhoc_network_state_formed = 0
+    pub wlan_adhoc_network_state_connected = 1
+    pub dot11_radio_state_unknown = 0
+    pub dot11_radio_state_on = 1
+    pub dot11_radio_state_off = 2
+    pub wlan_operational_state_unknown = 0
+    pub wlan_operational_state_off = 1
+    pub wlan_operational_state_on = 2
+    pub wlan_operational_state_going_off = 3
+    pub wlan_operational_state_going_on = 4
+    pub wlan_interface_type_emulated_802_11 = 0
+    pub wlan_interface_type_native_802_11 = 1
+    pub wlan_interface_type_invalid = 2
+    pub wlan_power_setting_no_saving = 0
+    pub wlan_power_setting_low_saving = 1
+    pub wlan_power_setting_medium_saving = 2
+    pub wlan_power_setting_maximum_saving = 3
+    pub wlan_power_setting_invalid = 4
+    pub wlan_notification_acm_start = 0
+    pub wlan_notification_acm_autoconf_enabled = 1
+    pub wlan_notification_acm_autoconf_disabled = 2
+    pub wlan_notification_acm_background_scan_enabled = 3
+    pub wlan_notification_acm_background_scan_disabled = 4
+    pub wlan_notification_acm_bss_type_change = 5
+    pub wlan_notification_acm_power_setting_change = 6
+    pub wlan_notification_acm_scan_complete = 7
+    pub wlan_notification_acm_scan_fail = 8
+    pub wlan_notification_acm_connection_start = 9
+    pub wlan_notification_acm_connection_complete = 10
+    pub wlan_notification_acm_connection_attempt_fail = 11
+    pub wlan_notification_acm_filter_list_change = 12
+    pub wlan_notification_acm_interface_arrival = 13
+    pub wlan_notification_acm_interface_removal = 14
+    pub wlan_notification_acm_profile_change = 15
+    pub wlan_notification_acm_profile_name_change = 16
+    pub wlan_notification_acm_profiles_exhausted = 17
+    pub wlan_notification_acm_network_not_available = 18
+    pub wlan_notification_acm_network_available = 19
+    pub wlan_notification_acm_disconnecting = 20
+    pub wlan_notification_acm_disconnected = 21
+    pub wlan_notification_acm_adhoc_network_state_change = 22
+    pub wlan_notification_acm_profile_unblocked = 23
+    pub wlan_notification_acm_screen_power_change = 24
+    pub wlan_notification_acm_profile_blocked = 25
+    pub wlan_notification_acm_scan_list_refresh = 26
+    pub wlan_notification_acm_operational_state_change = 27
+    pub wlan_notification_acm_end = 28
+    pub wlan_notification_msm_start = 0
+    pub wlan_notification_msm_associating = 1
+    pub wlan_notification_msm_associated = 2
+    pub wlan_notification_msm_authenticating = 3
+    pub wlan_notification_msm_connected = 4
+    pub wlan_notification_msm_roaming_start = 5
+    pub wlan_notification_msm_roaming_end = 6
+    pub wlan_notification_msm_radio_state_change = 7
+    pub wlan_notification_msm_signal_quality_change = 8
+    pub wlan_notification_msm_disassociating = 9
+    pub wlan_notification_msm_disconnected = 10
+    pub wlan_notification_msm_peer_join = 11
+    pub wlan_notification_msm_peer_leave = 12
+    pub wlan_notification_msm_adapter_removal = 13
+    pub wlan_notification_msm_adapter_operation_mode_change = 14
+    pub wlan_notification_msm_link_degraded = 15
+    pub wlan_notification_msm_link_improved = 16
+    pub wlan_notification_msm_end = 17
+    pub wlan_notification_security_start = 0
+    pub wlan_notification_security_end = 1
+    pub wlan_opcode_value_type_query_only = 0
+    pub wlan_opcode_value_type_set_by_group_policy = 1
+    pub wlan_opcode_value_type_set_by_user = 2
+    pub wlan_opcode_value_type_invalid = 3
+    pub wlan_intf_opcode_autoconf_start = 0
+    pub wlan_intf_opcode_autoconf_enabled = 1
+    pub wlan_intf_opcode_background_scan_enabled = 2
+    pub wlan_intf_opcode_media_streaming_mode = 3
+    pub wlan_intf_opcode_radio_state = 4
+    pub wlan_intf_opcode_bss_type = 5
+    pub wlan_intf_opcode_interface_state = 6
+    pub wlan_intf_opcode_current_connection = 7
+    pub wlan_intf_opcode_channel_number = 8
+    pub wlan_intf_opcode_supported_infrastructure_auth_cipher_pairs = 9
+    pub wlan_intf_opcode_supported_adhoc_auth_cipher_pairs = 10
+    pub wlan_intf_opcode_supported_country_or_region_string_list = 11
+    pub wlan_intf_opcode_current_operation_mode = 12
+    pub wlan_intf_opcode_supported_safe_mode = 13
+    pub wlan_intf_opcode_certified_safe_mode = 14
+    pub wlan_intf_opcode_hosted_network_capable = 15
+    pub wlan_intf_opcode_management_frame_protection_capable = 16
+    pub wlan_intf_opcode_secondary_sta_interfaces = 17
+    pub wlan_intf_opcode_secondary_sta_synchronized_connections = 18
+    pub wlan_intf_opcode_realtime_connection_quality = 19
+    pub wlan_intf_opcode_qos_info = 20
+    pub wlan_intf_opcode_autoconf_end = 268435455
+    pub wlan_intf_opcode_msm_start = 268435712
+    pub wlan_intf_opcode_statistics = 268435713
+    pub wlan_intf_opcode_rssi = 268435714
+    pub wlan_intf_opcode_msm_end = 536870911
+    pub wlan_intf_opcode_security_start = 536936448
+    pub wlan_intf_opcode_security_end = 805306367
+    pub wlan_intf_opcode_ihv_start = 805306368
+    pub wlan_intf_opcode_ihv_end = 1073741823
+    pub wlan_autoconf_opcode_start = 0
+    pub wlan_autoconf_opcode_show_denied_networks = 1
+    pub wlan_autoconf_opcode_power_setting = 2
+    pub wlan_autoconf_opcode_only_use_gp_profiles_for_allowed_networks = 3
+    pub wlan_autoconf_opcode_allow_explicit_creds = 4
+    pub wlan_autoconf_opcode_block_period = 5
+    pub wlan_autoconf_opcode_allow_virtual_station_extensibility = 6
+    pub wlan_autoconf_opcode_end = 7
+    pub wlan_ihv_control_type_service = 0
+    pub wlan_ihv_control_type_driver = 1
+    pub wlan_filter_list_type_gp_permit = 0
+    pub wlan_filter_list_type_gp_deny = 1
+    pub wlan_filter_list_type_user_permit = 2
+    pub wlan_filter_list_type_user_deny = 3
+    pub wlan_secure_permit_list = 0
+    pub wlan_secure_deny_list = 1
+    pub wlan_secure_ac_enabled = 2
+    pub wlan_secure_bc_scan_enabled = 3
+    pub wlan_secure_bss_type = 4
+    pub wlan_secure_show_denied = 5
+    pub wlan_secure_interface_properties = 6
+    pub wlan_secure_ihv_control = 7
+    pub wlan_secure_all_user_profiles_order = 8
+    pub wlan_secure_add_new_all_user_profiles = 9
+    pub wlan_secure_add_new_per_user_profiles = 10
+    pub wlan_secure_media_streaming_mode_enabled = 11
+    pub wlan_secure_current_operation_mode = 12
+    pub wlan_secure_get_plaintext_key = 13
+    pub wlan_secure_hosted_network_elevated_access = 14
+    pub wlan_secure_virtual_station_extensibility = 15
+    pub wlan_secure_wfd_elevated_access = 16
+    pub WLAN_SECURABLE_OBJECT_COUNT = 17
+    pub WFD_ROLE_TYPE_NONE = 0
+    pub WFD_ROLE_TYPE_DEVICE = 1
+    pub WFD_ROLE_TYPE_GROUP_OWNER = 2
+    pub WFD_ROLE_TYPE_CLIENT = 4
+    pub WFD_ROLE_TYPE_MAX = 5
+    pub WLConnectionPage = 0
+    pub WLSecurityPage = 1
+    pub WLAdvPage = 2
+    pub wlan_hosted_network_unavailable = 0
+    pub wlan_hosted_network_idle = 1
+    pub wlan_hosted_network_active = 2
+    pub wlan_hosted_network_reason_success = 0
+    pub wlan_hosted_network_reason_unspecified = 1
+    pub wlan_hosted_network_reason_bad_parameters = 2
+    pub wlan_hosted_network_reason_service_shutting_down = 3
+    pub wlan_hosted_network_reason_insufficient_resources = 4
+    pub wlan_hosted_network_reason_elevation_required = 5
+    pub wlan_hosted_network_reason_read_only = 6
+    pub wlan_hosted_network_reason_persistence_failed = 7
+    pub wlan_hosted_network_reason_crypt_error = 8
+    pub wlan_hosted_network_reason_impersonation = 9
+    pub wlan_hosted_network_reason_stop_before_start = 10
+    pub wlan_hosted_network_reason_interface_available = 11
+    pub wlan_hosted_network_reason_interface_unavailable = 12
+    pub wlan_hosted_network_reason_miniport_stopped = 13
+    pub wlan_hosted_network_reason_miniport_started = 14
+    pub wlan_hosted_network_reason_incompatible_connection_started = 15
+    pub wlan_hosted_network_reason_incompatible_connection_stopped = 16
+    pub wlan_hosted_network_reason_user_action = 17
+    pub wlan_hosted_network_reason_client_abort = 18
+    pub wlan_hosted_network_reason_ap_start_failed = 19
+    pub wlan_hosted_network_reason_peer_arrived = 20
+    pub wlan_hosted_network_reason_peer_departed = 21
+    pub wlan_hosted_network_reason_peer_timeout = 22
+    pub wlan_hosted_network_reason_gp_denied = 23
+    pub wlan_hosted_network_reason_service_unavailable = 24
+    pub wlan_hosted_network_reason_device_change = 25
+    pub wlan_hosted_network_reason_properties_change = 26
+    pub wlan_hosted_network_reason_virtual_station_blocking_use = 27
+    pub wlan_hosted_network_reason_service_available_on_virtual_station = 28
+    pub wlan_hosted_network_peer_state_invalid = 0
+    pub wlan_hosted_network_peer_state_authenticated = 1
+    pub wlan_hosted_network_state_change = 4096
+    pub wlan_hosted_network_peer_state_change = 4097
+    pub wlan_hosted_network_radio_state_change = 4098
+    pub wlan_hosted_network_opcode_connection_settings = 0
+    pub wlan_hosted_network_opcode_security_settings = 1
+    pub wlan_hosted_network_opcode_station_profile = 2
+    pub wlan_hosted_network_opcode_enable = 3
+}
+// left out, UTF-16 text: WlanDeleteProfile, WlanExtractPsdIEDataList, WlanGetProfile, WlanGetProfileCustomUserData, WlanReasonCodeToString, WlanRenameProfile, WlanSaveTemporaryProfile, WlanSetProfile, WlanSetProfileCustomUserData, WlanSetProfileEapUserData, WlanSetProfileEapXmlUserData, WlanSetProfilePosition, WlanSetSecuritySettings
+// left out, WLAN_CONNECTION_PARAMETERS: it holds an address, and a program has none to give: WlanConnect
+// left out, WLAN_CONNECTION_PARAMETERS_V2: it holds an address, and a program has none to give: WlanConnect2
+// left out, a handle answered through a pointer: WFDOpenHandle, WlanOpenHandle
+// left out, a pointer to a type not read: WFDOpenLegacySession, WFDStartOpenSession, WFDUpdateDeviceVisibility
+// left out, a pointer to what the header does not say: WlanFreeMemory
+// left out, a pointer whose direction the header does not say: WlanEnumInterfaces, WlanGetAvailableNetworkList, WlanGetAvailableNetworkList2, WlanGetFilterList, WlanGetInterfaceCapability, WlanGetNetworkBssList, WlanGetProfileList, WlanGetSecuritySettings, WlanGetSupportedDeviceServices, WlanHostedNetworkQueryProperty, WlanHostedNetworkQuerySecondaryKey, WlanHostedNetworkQueryStatus, WlanQueryAutoConfigParameter, WlanQueryInterface
+// left out, a table of addresses: WlanSetProfileList
+// left out, it answers an address: WlanAllocateMemory
+// left out, it is in several DLLs, wlanapi.dll and wlanui.dll: WlanUIEditProfile

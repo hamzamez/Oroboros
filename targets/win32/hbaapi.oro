@@ -1,0 +1,180 @@
+// hbaapi.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/hbaapi.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/hbaapi {
+    pub set HBA_BIND_CAPABILITY = 0..2^32-1
+    pub set HBA_CALLBACKHANDLE = host "HBA_CALLBACKHANDLE__*"
+    pub set HBA_HANDLE = 0..2^32-1
+    pub set HBA_SCSIID = record { OSDeviceName ∈ Array(0..255), ScsiBusNumber ∈ HBA_UINT32, ScsiTargetNumber ∈ HBA_UINT32, ScsiOSLun ∈ HBA_UINT32 }
+    repr HBA_SCSIID c(OSDeviceName[256], ScsiBusNumber, ScsiTargetNumber, ScsiOSLun)
+    pub set HBA_SCSILUN = 0..2^64-1
+    pub set HBA_STATUS = 0..2^32-1
+    pub set HBA_UINT32 = 0..2^32-1
+    pub set HBA_UINT64 = 0..2^64-1
+    pub set HBA_UINT8 = 0..2^8-1
+    pub set HBA_WWN = record { wwn ∈ Array(0..255) }
+    repr HBA_WWN c(wwn[8])
+    pub set HBA_WWNTYPE = -2^31..2^31-1
+    pub set SMHBA_BIND_CAPABILITY = 0..2^32-1
+    pub fn HBA_GetVersion() (r ∈ HBA_UINT32) { host expr call HBA_GetVersion lib "hbaapi" }
+    pub fn HBA_LoadLibrary() (r ∈ HBA_STATUS) { host expr call HBA_LoadLibrary lib "hbaapi" }
+    pub fn HBA_FreeLibrary() (r ∈ HBA_STATUS) { host expr call HBA_FreeLibrary lib "hbaapi" }
+    pub fn HBA_GetNumberOfAdapters() (r ∈ HBA_UINT32) { host expr call HBA_GetNumberOfAdapters lib "hbaapi" }
+    pub fn HBA_OpenAdapter(AdapterName ∈ String) (r ∈ HBA_HANDLE) where nulfree(AdapterName) { host expr call HBA_OpenAdapter lib "hbaapi" }
+    pub fn HBA_CloseAdapter(handle ∈ HBA_HANDLE) () { host stmt call HBA_CloseAdapter lib "hbaapi" }
+    pub fn HBA_RefreshInformation(Handle ∈ HBA_HANDLE) () { host stmt call HBA_RefreshInformation lib "hbaapi" }
+    pub fn HBA_ResetStatistics(Handle ∈ HBA_HANDLE, PortIndex ∈ HBA_UINT32) () { host stmt call HBA_ResetStatistics lib "hbaapi" }
+    pub fn HBA_RemoveCallback(callbackHandle ∈ HBA_CALLBACKHANDLE) (r ∈ HBA_STATUS) { host expr call HBA_RemoveCallback lib "hbaapi" }
+    pub fn HBA_RefreshAdapterConfiguration() () { host stmt call HBA_RefreshAdapterConfiguration lib "hbaapi" }
+    pub fn HBA_SetBindingSupport(Handle ∈ HBA_HANDLE, HbaPortWWN ∈ HBA_WWN, Flags ∈ HBA_BIND_CAPABILITY) (r ∈ HBA_STATUS) { host expr call HBA_SetBindingSupport lib "hbaapi" }
+    pub fn HBA_RemoveAllPersistentBindings(Handle ∈ HBA_HANDLE, HbaPortWWN ∈ HBA_WWN) (r ∈ HBA_STATUS) { host expr call HBA_RemoveAllPersistentBindings lib "hbaapi" }
+    pub fn SMHBA_GetVersion() (r ∈ HBA_UINT32) { host expr call SMHBA_GetVersion lib "hbaapi" }
+    pub fn SMHBA_SetBindingSupport(Handle ∈ HBA_HANDLE, HbaPortWWN ∈ HBA_WWN, DomainPortWWN ∈ HBA_WWN, Flags ∈ SMHBA_BIND_CAPABILITY) (r ∈ HBA_STATUS) { host expr call SMHBA_SetBindingSupport lib "hbaapi" }
+    pub fn SMHBA_RemoveAllPersistentBindings(Handle ∈ HBA_HANDLE, HbaPortWWN ∈ HBA_WWN, DomainPortWWN ∈ HBA_WWN) (r ∈ HBA_STATUS) { host expr call SMHBA_RemoveAllPersistentBindings lib "hbaapi" }
+    pub HBA_VERSION = 2
+    pub HBA_STATUS_OK = 0
+    pub HBA_STATUS_ERROR = 1
+    pub HBA_STATUS_ERROR_NOT_SUPPORTED = 2
+    pub HBA_STATUS_ERROR_INVALID_HANDLE = 3
+    pub HBA_STATUS_ERROR_ARG = 4
+    pub HBA_STATUS_ERROR_ILLEGAL_WWN = 5
+    pub HBA_STATUS_ERROR_ILLEGAL_INDEX = 6
+    pub HBA_STATUS_ERROR_MORE_DATA = 7
+    pub HBA_STATUS_ERROR_STALE_DATA = 8
+    pub HBA_STATUS_SCSI_CHECK_CONDITION = 9
+    pub HBA_STATUS_ERROR_BUSY = 10
+    pub HBA_STATUS_ERROR_TRY_AGAIN = 11
+    pub HBA_STATUS_ERROR_UNAVAILABLE = 12
+    pub HBA_STATUS_ERROR_ELS_REJECT = 13
+    pub HBA_STATUS_ERROR_INVALID_LUN = 14
+    pub HBA_STATUS_ERROR_INCOMPATIBLE = 15
+    pub HBA_STATUS_ERROR_AMBIGUOUS_WWN = 16
+    pub HBA_STATUS_ERROR_LOCAL_BUS = 17
+    pub HBA_STATUS_ERROR_LOCAL_TARGET = 18
+    pub HBA_STATUS_ERROR_LOCAL_LUN = 19
+    pub HBA_STATUS_ERROR_LOCAL_SCSIID_BOUND = 20
+    pub HBA_STATUS_ERROR_TARGET_FCID = 21
+    pub HBA_STATUS_ERROR_TARGET_NODE_WWN = 22
+    pub HBA_STATUS_ERROR_TARGET_PORT_WWN = 23
+    pub HBA_STATUS_ERROR_TARGET_LUN = 24
+    pub HBA_STATUS_ERROR_TARGET_LUID = 25
+    pub HBA_STATUS_ERROR_NO_SUCH_BINDING = 26
+    pub HBA_STATUS_ERROR_NOT_A_TARGET = 27
+    pub HBA_STATUS_ERROR_UNSUPPORTED_FC4 = 28
+    pub HBA_STATUS_ERROR_INCAPABLE = 29
+    pub HBA_STATUS_ERROR_TARGET_BUSY = 30
+    pub HBA_STATUS_ERROR_NOT_LOADED = 31
+    pub HBA_STATUS_ERROR_ALREADY_LOADED = 32
+    pub HBA_STATUS_ERROR_ILLEGAL_FCID = 33
+    pub HBA_STATUS_ERROR_NOT_ASCSIDEVICE = 34
+    pub HBA_STATUS_ERROR_INVALID_PROTOCOL_TYPE = 35
+    pub HBA_STATUS_ERROR_BAD_EVENT_TYPE = 36
+    pub HBA_PORTTYPE_UNKNOWN = 1
+    pub HBA_PORTTYPE_OTHER = 2
+    pub HBA_PORTTYPE_NOTPRESENT = 3
+    pub HBA_PORTTYPE_NPORT = 5
+    pub HBA_PORTTYPE_NLPORT = 6
+    pub HBA_PORTTYPE_FLPORT = 7
+    pub HBA_PORTTYPE_FPORT = 8
+    pub HBA_PORTTYPE_EPORT = 9
+    pub HBA_PORTTYPE_GPORT = 10
+    pub HBA_PORTTYPE_LPORT = 20
+    pub HBA_PORTTYPE_PTP = 21
+    pub HBA_PORTTYPE_SASDEVICE = 30
+    pub HBA_PORTTYPE_SATADEVICE = 31
+    pub HBA_PORTTYPE_SASEXPANDER = 32
+    pub HBA_PORTSTATE_UNKNOWN = 1
+    pub HBA_PORTSTATE_ONLINE = 2
+    pub HBA_PORTSTATE_OFFLINE = 3
+    pub HBA_PORTSTATE_BYPASSED = 4
+    pub HBA_PORTSTATE_DIAGNOSTICS = 5
+    pub HBA_PORTSTATE_LINKDOWN = 6
+    pub HBA_PORTSTATE_ERROR = 7
+    pub HBA_PORTSTATE_LOOPBACK = 8
+    pub HBA_PORTSTATE_DEGRADED = 9
+    pub HBA_PORTSPEED_UNKNOWN = 0
+    pub HBA_PORTSPEED_1GBIT = 1
+    pub HBA_PORTSPEED_2GBIT = 2
+    pub HBA_PORTSPEED_10GBIT = 4
+    pub HBA_PORTSPEED_4GBIT = 8
+    pub HBA_FCSPEED_UNKNOWN = 0
+    pub HBA_FCPHYSPEED_8GBIT = 16
+    pub HBA_FCPHYSPEED_16GBIT = 32
+    pub HBA_PORTSPEED_NOT_NEGOTIATED = 32768
+    pub HBA_FCPHYTYPE_UNKNOWN = 1
+    pub HBA_FCPHYTYPE_OPTICAL = 2
+    pub HBA_FCPHYTYPE_COPPER = 4
+    pub HBA_SASSTATE_UNKNOWN = 0
+    pub HBA_SASSTATE_DISABLED = 1
+    pub HBA_SASSTATE_FAILED = 2
+    pub HBA_SASSTATE_SATASPINUP = 3
+    pub HBA_SASSTATE_SATAPORTSEL = 4
+    pub HBA_SASSPEED_1_5GBIT = 8
+    pub HBA_SASSPEED_3GBIT = 9
+    pub HBA_SASPORTPROTOCOL_SSP = 1
+    pub HBA_SASPORTPROTOCOL_STP = 2
+    pub HBA_SASPORTPROTOCOL_SMP = 4
+    pub HBA_SASPORTPROTOCOL_SATA = 8
+    pub HBA_CAN_BIND_TO_D_ID = 1
+    pub HBA_CAN_BIND_TO_WWPN = 2
+    pub HBA_CAN_BIND_TO_WWNN = 4
+    pub HBA_CAN_BIND_TO_LUID = 8
+    pub HBA_CAN_BIND_ANY_LUNS = 1024
+    pub HBA_CAN_BIND_TARGETS = 2048
+    pub HBA_CAN_BIND_AUTOMAP = 4096
+    pub HBA_CAN_BIND_CONFIGURED = 8192
+    pub HBA_BIND_TO_D_ID = 1
+    pub HBA_BIND_TO_WWPN = 2
+    pub HBA_BIND_TO_WWNN = 4
+    pub HBA_BIND_TO_LUID = 8
+    pub HBA_BIND_TARGETS = 2048
+    pub SMHBA_CAN_BIND_TO_WWPN = 1
+    pub SMHBA_CAN_BIND_TO_LUID = 2
+    pub SMHBA_CAN_BIND_ANY_LUNS = 1024
+    pub SMHBA_CAN_BIND_AUTOMAP = 2048
+    pub SMHBA_BIND_TO_WWPN = 1
+    pub SMHBA_BIND_TO_LUID = 2
+    pub HBA_EVENT_LIP_OCCURRED = 1
+    pub HBA_EVENT_LINK_UP = 2
+    pub HBA_EVENT_LINK_DOWN = 3
+    pub HBA_EVENT_LIP_RESET_OCCURRED = 4
+    pub HBA_EVENT_RSCN = 5
+    pub HBA_EVENT_PROPRIETARY = 65535
+    pub HBA_EVENT_ADAPTER_UNKNOWN = 256
+    pub HBA_EVENT_ADAPTER_ADD = 257
+    pub HBA_EVENT_ADAPTER_REMOVE = 258
+    pub HBA_EVENT_ADAPTER_CHANGE = 259
+    pub HBA_EVENT_PORT_UNKNOWN = 512
+    pub HBA_EVENT_PORT_OFFLINE = 513
+    pub HBA_EVENT_PORT_ONLINE = 514
+    pub HBA_EVENT_PORT_NEW_TARGETS = 515
+    pub HBA_EVENT_PORT_FABRIC = 516
+    pub HBA_EVENT_PORT_BROADCAST_CHANGE = 517
+    pub HBA_EVENT_PORT_BROADCAST_D24_0 = 518
+    pub HBA_EVENT_PORT_BROADCAST_D27_4 = 519
+    pub HBA_EVENT_PORT_BROADCAST_SES = 520
+    pub HBA_EVENT_PORT_BROADCAST_D01_4 = 521
+    pub HBA_EVENT_PORT_BROADCAST_D04_7 = 522
+    pub HBA_EVENT_PORT_BROADCAST_D16_7 = 523
+    pub HBA_EVENT_PORT_BROADCAST_D29_7 = 524
+    pub HBA_EVENT_PORT_ALL = 767
+    pub HBA_EVENT_PORT_STAT_THRESHOLD = 769
+    pub HBA_EVENT_PORT_STAT_GROWTH = 770
+    pub HBA_EVENT_PHY_STAT_THRESHOLD = 849
+    pub HBA_EVENT_PHY_STAT_GROWTH = 850
+    pub HBA_EVENT_TARGET_UNKNOWN = 1024
+    pub HBA_EVENT_TARGET_OFFLINE = 1025
+    pub HBA_EVENT_TARGET_ONLINE = 1026
+    pub HBA_EVENT_TARGET_REMOVED = 1027
+    pub HBA_EVENT_LINK_UNKNOWN = 1280
+    pub HBA_EVENT_LINK_INCIDENT = 1281
+    pub SMHBA_VERSION = 1
+    pub TO_D_ID = 0
+    pub TO_WWN = 1
+    pub TO_OTHER = 2
+    pub NODE_WWN = 0
+    pub PORT_WWN = 1
+}
+// left out, SMHBA_BINDING: its last field, entry, is as long as the rest of it: SMHBA_RemovePersistentBinding
+// left out, a count written MAX_NAME: HBA_GetAdapterName
+// left out, a pointer whose direction the header does not say: HBA_GetAdapterAttributes, HBA_GetAdapterPortAttributes, HBA_GetBindingCapability, HBA_GetBindingSupport, HBA_GetDiscoveredPortAttributes, HBA_GetEventBuffer, HBA_GetFC4Statistics, HBA_GetFCPStatistics, HBA_GetFcpPersistentBinding, HBA_GetFcpTargetMapping, HBA_GetFcpTargetMappingV2, HBA_GetPersistentBindingV2, HBA_GetPortAttributesByWWN, HBA_GetPortStatistics, HBA_GetRNIDMgmtInfo, HBA_GetVendorLibraryAttributes, HBA_GetWrapperLibraryAttributes, HBA_OpenAdapterByWWN, HBA_RegisterLibrary, HBA_RegisterLibraryV2, HBA_RemovePersistentBinding, HBA_ScsiInquiryV2, HBA_ScsiReadCapacityV2, HBA_ScsiReportLUNsV2, HBA_SendCTPassThru, HBA_SendCTPassThruV2, HBA_SendLIRR, HBA_SendRLS, HBA_SendRNID, HBA_SendRNIDV2, HBA_SendRPL, HBA_SendRPS, HBA_SendReadCapacity, HBA_SendReportLUNs, HBA_SendSRL, HBA_SendScsiInquiry, HBA_SetPersistentBindingV2, HBA_SetRNIDMgmtInfo, SMHBA_GetAdapterAttributes, SMHBA_GetAdapterPortAttributes, SMHBA_GetBindingCapability, SMHBA_GetBindingSupport, SMHBA_GetDiscoveredPortAttributes, SMHBA_GetFCPhyAttributes, SMHBA_GetLUNStatistics, SMHBA_GetNumberOfPorts, SMHBA_GetPersistentBinding, SMHBA_GetPhyStatistics, SMHBA_GetPortAttributesByWWN, SMHBA_GetPortType, SMHBA_GetProtocolStatistics, SMHBA_GetSASPhyAttributes, SMHBA_GetTargetMapping, SMHBA_GetVendorLibraryAttributes, SMHBA_GetWrapperLibraryAttributes, SMHBA_RegisterLibrary, SMHBA_ScsiInquiry, SMHBA_ScsiReadCapacity, SMHBA_ScsiReportLuns, SMHBA_SendECHO, SMHBA_SendSMPPassThru, SMHBA_SendTEST, SMHBA_SetPersistentBinding
+// left out, it is given a function, and SAL does not say until when the host calls it: HBA_RegisterForAdapterAddEvents, HBA_RegisterForAdapterEvents, HBA_RegisterForAdapterPortEvents, HBA_RegisterForAdapterPortStatEvents, HBA_RegisterForLinkEvents, HBA_RegisterForTargetEvents, SMHBA_RegisterForAdapterAddEvents, SMHBA_RegisterForAdapterEvents, SMHBA_RegisterForAdapterPhyStatEvents, SMHBA_RegisterForAdapterPortEvents, SMHBA_RegisterForAdapterPortStatEvents, SMHBA_RegisterForTargetEvents

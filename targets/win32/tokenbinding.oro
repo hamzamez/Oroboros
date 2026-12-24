@@ -1,0 +1,18 @@
+// tokenbinding.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/tokenbinding.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/tokenbinding {
+    use windows/minwindef
+    use windows/ncrypt
+    pub set TOKENBINDING_KEY_PARAMETERS_TYPE = -2^31..2^31-1
+    pub fn TokenBindingDeleteAllBindings() (r ∈ ncrypt.SECURITY_STATUS) { host expr call TokenBindingDeleteAllBindings stdcall lib "tokenbinding" }
+    pub fn TokenBindingGetHighestSupportedVersion() (majorVersion ∈ minwindef.BYTE, minorVersion ∈ minwindef.BYTE, r ∈ ncrypt.SECURITY_STATUS) { host expr call TokenBindingGetHighestSupportedVersion(&majorVersion, &minorVersion) stdcall lib "tokenbinding" }
+    pub TOKENBINDING_TYPE_PROVIDED = 0
+    pub TOKENBINDING_TYPE_REFERRED = 1
+    pub TOKENBINDING_EXTENSION_FORMAT_UNDEFINED = 0
+    pub TOKENBINDING_KEY_PARAMETERS_TYPE_RSA2048_PKCS = 0
+    pub TOKENBINDING_KEY_PARAMETERS_TYPE_RSA2048_PSS = 1
+    pub TOKENBINDING_KEY_PARAMETERS_TYPE_ECDSAP256 = 2
+    pub TOKENBINDING_KEY_PARAMETERS_TYPE_ANYEXISTING = 255
+}
+// left out, UTF-16 text: TokenBindingDeleteBinding, TokenBindingGenerateBinding, TokenBindingGenerateIDForUri
+// left out, a pointer whose direction the header does not say: TokenBindingGenerateID, TokenBindingGenerateMessage, TokenBindingGetKeyTypesClient, TokenBindingGetKeyTypesServer, TokenBindingVerifyMessage

@@ -1,0 +1,258 @@
+fn	FwpmFreeMemory0	dll=fwpuclnt x86=4	void __stdcall FwpmFreeMemory0(_Inout_ void **p)
+fn	FwpmEngineOpen0	dll=fwpuclnt x86=20	DWORD __stdcall FwpmEngineOpen0(_In_opt_ const wchar_t *serverName, _In_ UINT32 authnService, _In_opt_ SEC_WINNT_AUTH_IDENTITY_W *authIdentity, _In_opt_ const FWPM_SESSION0 *session, _Out_ HANDLE *engineHandle)
+fn	FwpmEngineClose0	dll=fwpuclnt x86=4	DWORD __stdcall FwpmEngineClose0(_Inout_ HANDLE engineHandle)
+fn	FwpmEngineGetOption0	dll=fwpuclnt x86=12	DWORD __stdcall FwpmEngineGetOption0(_In_ HANDLE engineHandle, _In_ FWPM_ENGINE_OPTION option, FWP_VALUE0 **value)
+fn	FwpmEngineSetOption0	dll=fwpuclnt x86=12	DWORD __stdcall FwpmEngineSetOption0(_In_ HANDLE engineHandle, _In_ FWPM_ENGINE_OPTION option, _In_ const FWP_VALUE0 *newValue)
+fn	FwpmEngineGetSecurityInfo0	dll=fwpuclnt x86=28	DWORD __stdcall FwpmEngineGetSecurityInfo0(_In_ HANDLE engineHandle, _In_ SECURITY_INFORMATION securityInfo, PSID *sidOwner, PSID *sidGroup, PACL *dacl, PACL *sacl, PSECURITY_DESCRIPTOR *securityDescriptor)
+fn	FwpmEngineSetSecurityInfo0	dll=fwpuclnt x86=24	DWORD __stdcall FwpmEngineSetSecurityInfo0(_In_ HANDLE engineHandle, _In_ SECURITY_INFORMATION securityInfo, _In_opt_ const SID *sidOwner, _In_opt_ const SID *sidGroup, _In_opt_ const ACL *dacl, _In_opt_ const ACL *sacl)
+fn	FwpmSessionCreateEnumHandle0	dll=fwpuclnt x86=12	DWORD __stdcall FwpmSessionCreateEnumHandle0(_In_ HANDLE engineHandle, _In_opt_ const FWPM_SESSION_ENUM_TEMPLATE0 *enumTemplate, _Out_ HANDLE *enumHandle)
+fn	FwpmSessionEnum0	dll=fwpuclnt x86=20	DWORD __stdcall FwpmSessionEnum0(_In_ HANDLE engineHandle, _In_ HANDLE enumHandle, _In_ UINT32 numEntriesRequested, FWPM_SESSION0 ***entries, _Out_ UINT32 *numEntriesReturned)
+fn	FwpmSessionDestroyEnumHandle0	dll=fwpuclnt x86=8	DWORD __stdcall FwpmSessionDestroyEnumHandle0(_In_ HANDLE engineHandle, _Inout_ HANDLE enumHandle)
+fn	FwpmTransactionBegin0	dll=fwpuclnt x86=8	DWORD __stdcall FwpmTransactionBegin0(_In_ HANDLE engineHandle, _In_ UINT32 flags)
+fn	FwpmTransactionCommit0	dll=fwpuclnt x86=4	DWORD __stdcall FwpmTransactionCommit0(_In_ HANDLE engineHandle)
+fn	FwpmTransactionAbort0	dll=fwpuclnt x86=4	DWORD __stdcall FwpmTransactionAbort0(_In_ HANDLE engineHandle)
+fn	FwpmProviderAdd0	dll=fwpuclnt x86=12	DWORD __stdcall FwpmProviderAdd0(_In_ HANDLE engineHandle, _In_ const FWPM_PROVIDER0 *provider, _In_opt_ PSECURITY_DESCRIPTOR sd)
+fn	FwpmProviderDeleteByKey0	dll=fwpuclnt x86=8	DWORD __stdcall FwpmProviderDeleteByKey0(_In_ HANDLE engineHandle, _In_ const GUID *key)
+fn	FwpmProviderGetByKey0	dll=fwpuclnt x86=12	DWORD __stdcall FwpmProviderGetByKey0(_In_ HANDLE engineHandle, _In_ const GUID *key, FWPM_PROVIDER0 **provider)
+fn	FwpmProviderCreateEnumHandle0	dll=fwpuclnt x86=12	DWORD __stdcall FwpmProviderCreateEnumHandle0(_In_ HANDLE engineHandle, _In_opt_ const FWPM_PROVIDER_ENUM_TEMPLATE0 *enumTemplate, _Out_ HANDLE *enumHandle)
+fn	FwpmProviderEnum0	dll=fwpuclnt x86=20	DWORD __stdcall FwpmProviderEnum0(_In_ HANDLE engineHandle, _In_ HANDLE enumHandle, _In_ UINT32 numEntriesRequested, FWPM_PROVIDER0 ***entries, _Out_ UINT32 *numEntriesReturned)
+fn	FwpmProviderDestroyEnumHandle0	dll=fwpuclnt x86=8	DWORD __stdcall FwpmProviderDestroyEnumHandle0(_In_ HANDLE engineHandle, _Inout_ HANDLE enumHandle)
+fn	FwpmProviderGetSecurityInfoByKey0	dll=fwpuclnt x86=32	DWORD __stdcall FwpmProviderGetSecurityInfoByKey0(_In_ HANDLE engineHandle, _In_opt_ const GUID *key, _In_ SECURITY_INFORMATION securityInfo, PSID *sidOwner, PSID *sidGroup, PACL *dacl, PACL *sacl, PSECURITY_DESCRIPTOR *securityDescriptor)
+fn	FwpmProviderSetSecurityInfoByKey0	dll=fwpuclnt x86=28	DWORD __stdcall FwpmProviderSetSecurityInfoByKey0(_In_ HANDLE engineHandle, _In_opt_ const GUID *key, _In_ SECURITY_INFORMATION securityInfo, _In_opt_ const SID *sidOwner, _In_opt_ const SID *sidGroup, _In_opt_ const ACL *dacl, _In_opt_ const ACL *sacl)
+fn	FwpmProviderSubscribeChanges0	dll=fwpuclnt x86=20	DWORD __stdcall FwpmProviderSubscribeChanges0(_In_ HANDLE engineHandle, _In_ const FWPM_PROVIDER_SUBSCRIPTION0 *subscription, _In_ FWPM_PROVIDER_CHANGE_CALLBACK0 callback, _In_opt_ void *context, _Out_ HANDLE *changeHandle)
+fn	FwpmProviderUnsubscribeChanges0	dll=fwpuclnt x86=8	DWORD __stdcall FwpmProviderUnsubscribeChanges0(_In_ HANDLE engineHandle, _Inout_ HANDLE changeHandle)
+fn	FwpmProviderSubscriptionsGet0	dll=fwpuclnt x86=12	DWORD __stdcall FwpmProviderSubscriptionsGet0(_In_ HANDLE engineHandle, FWPM_PROVIDER_SUBSCRIPTION0 ***entries, _Out_ UINT32 *numEntries)
+fn	FwpmProviderContextAdd0	dll=fwpuclnt x86=16	DWORD __stdcall FwpmProviderContextAdd0(_In_ HANDLE engineHandle, _In_ const FWPM_PROVIDER_CONTEXT0 *providerContext, _In_opt_ PSECURITY_DESCRIPTOR sd, _Out_opt_ UINT64 *id)
+fn	FwpmProviderContextAdd1	dll=fwpuclnt x86=16	DWORD __stdcall FwpmProviderContextAdd1(_In_ HANDLE engineHandle, _In_ const FWPM_PROVIDER_CONTEXT1 *providerContext, _In_opt_ PSECURITY_DESCRIPTOR sd, _Out_opt_ UINT64 *id)
+fn	FwpmProviderContextAdd2	dll=fwpuclnt x86=16	DWORD __stdcall FwpmProviderContextAdd2(_In_ HANDLE engineHandle, _In_ const FWPM_PROVIDER_CONTEXT2 *providerContext, _In_opt_ PSECURITY_DESCRIPTOR sd, _Out_opt_ UINT64 *id)
+fn	FwpmProviderContextAdd3	dll=fwpuclnt x86=16	DWORD __stdcall FwpmProviderContextAdd3(_In_ HANDLE engineHandle, _In_ const FWPM_PROVIDER_CONTEXT3 *providerContext, _In_opt_ PSECURITY_DESCRIPTOR sd, _Out_opt_ UINT64 *id)
+fn	FwpmProviderContextDeleteById0	dll=fwpuclnt x86=12	DWORD __stdcall FwpmProviderContextDeleteById0(_In_ HANDLE engineHandle, _In_ UINT64 id)
+fn	FwpmProviderContextDeleteByKey0	dll=fwpuclnt x86=8	DWORD __stdcall FwpmProviderContextDeleteByKey0(_In_ HANDLE engineHandle, _In_ const GUID *key)
+fn	FwpmProviderContextGetById0	dll=fwpuclnt x86=16	DWORD __stdcall FwpmProviderContextGetById0(_In_ HANDLE engineHandle, _In_ UINT64 id, FWPM_PROVIDER_CONTEXT0 **providerContext)
+fn	FwpmProviderContextGetById1	dll=fwpuclnt x86=16	DWORD __stdcall FwpmProviderContextGetById1(_In_ HANDLE engineHandle, _In_ UINT64 id, FWPM_PROVIDER_CONTEXT1 **providerContext)
+fn	FwpmProviderContextGetById2	dll=fwpuclnt x86=16	DWORD __stdcall FwpmProviderContextGetById2(_In_ HANDLE engineHandle, _In_ UINT64 id, FWPM_PROVIDER_CONTEXT2 **providerContext)
+fn	FwpmProviderContextGetById3	dll=fwpuclnt x86=16	DWORD __stdcall FwpmProviderContextGetById3(_In_ HANDLE engineHandle, _In_ UINT64 id, FWPM_PROVIDER_CONTEXT3 **providerContext)
+fn	FwpmProviderContextGetByKey0	dll=fwpuclnt x86=12	DWORD __stdcall FwpmProviderContextGetByKey0(_In_ HANDLE engineHandle, _In_ const GUID *key, FWPM_PROVIDER_CONTEXT0 **providerContext)
+fn	FwpmProviderContextGetByKey1	dll=fwpuclnt x86=12	DWORD __stdcall FwpmProviderContextGetByKey1(_In_ HANDLE engineHandle, _In_ const GUID *key, FWPM_PROVIDER_CONTEXT1 **providerContext)
+fn	FwpmProviderContextGetByKey2	dll=fwpuclnt x86=12	DWORD __stdcall FwpmProviderContextGetByKey2(_In_ HANDLE engineHandle, _In_ const GUID *key, FWPM_PROVIDER_CONTEXT2 **providerContext)
+fn	FwpmProviderContextGetByKey3	dll=fwpuclnt x86=12	DWORD __stdcall FwpmProviderContextGetByKey3(_In_ HANDLE engineHandle, _In_ const GUID *key, FWPM_PROVIDER_CONTEXT3 **providerContext)
+fn	FwpmProviderContextCreateEnumHandle0	dll=fwpuclnt x86=12	DWORD __stdcall FwpmProviderContextCreateEnumHandle0(_In_ HANDLE engineHandle, _In_opt_ const FWPM_PROVIDER_CONTEXT_ENUM_TEMPLATE0 *enumTemplate, _Out_ HANDLE *enumHandle)
+fn	FwpmProviderContextEnum0	dll=fwpuclnt x86=20	DWORD __stdcall FwpmProviderContextEnum0(_In_ HANDLE engineHandle, _In_ HANDLE enumHandle, _In_ UINT32 numEntriesRequested, FWPM_PROVIDER_CONTEXT0 ***entries, _Out_ UINT32 *numEntriesReturned)
+fn	FwpmProviderContextEnum1	dll=fwpuclnt x86=20	DWORD __stdcall FwpmProviderContextEnum1(_In_ HANDLE engineHandle, _In_ HANDLE enumHandle, _In_ UINT32 numEntriesRequested, FWPM_PROVIDER_CONTEXT1 ***entries, _Out_ UINT32 *numEntriesReturned)
+fn	FwpmProviderContextEnum2	dll=fwpuclnt x86=20	DWORD __stdcall FwpmProviderContextEnum2(_In_ HANDLE engineHandle, _In_ HANDLE enumHandle, _In_ UINT32 numEntriesRequested, FWPM_PROVIDER_CONTEXT2 ***entries, _Out_ UINT32 *numEntriesReturned)
+fn	FwpmProviderContextEnum3	dll=fwpuclnt x86=20	DWORD __stdcall FwpmProviderContextEnum3(_In_ HANDLE engineHandle, _In_ HANDLE enumHandle, _In_ UINT32 numEntriesRequested, FWPM_PROVIDER_CONTEXT3 ***entries, _Out_ UINT32 *numEntriesReturned)
+fn	FwpmProviderContextDestroyEnumHandle0	dll=fwpuclnt x86=8	DWORD __stdcall FwpmProviderContextDestroyEnumHandle0(_In_ HANDLE engineHandle, _Inout_ HANDLE enumHandle)
+fn	FwpmProviderContextGetSecurityInfoByKey0	dll=fwpuclnt x86=32	DWORD __stdcall FwpmProviderContextGetSecurityInfoByKey0(_In_ HANDLE engineHandle, _In_opt_ const GUID *key, _In_ SECURITY_INFORMATION securityInfo, PSID *sidOwner, PSID *sidGroup, PACL *dacl, PACL *sacl, PSECURITY_DESCRIPTOR *securityDescriptor)
+fn	FwpmProviderContextSetSecurityInfoByKey0	dll=fwpuclnt x86=28	DWORD __stdcall FwpmProviderContextSetSecurityInfoByKey0(_In_ HANDLE engineHandle, _In_opt_ const GUID *key, _In_ SECURITY_INFORMATION securityInfo, _In_opt_ const SID *sidOwner, _In_opt_ const SID *sidGroup, _In_opt_ const ACL *dacl, _In_opt_ const ACL *sacl)
+fn	FwpmProviderContextSubscribeChanges0	dll=fwpuclnt x86=20	DWORD __stdcall FwpmProviderContextSubscribeChanges0(_In_ HANDLE engineHandle, _In_ const FWPM_PROVIDER_CONTEXT_SUBSCRIPTION0 *subscription, _In_ FWPM_PROVIDER_CONTEXT_CHANGE_CALLBACK0 callback, _In_opt_ void *context, _Out_ HANDLE *changeHandle)
+fn	FwpmProviderContextUnsubscribeChanges0	dll=fwpuclnt x86=8	DWORD __stdcall FwpmProviderContextUnsubscribeChanges0(_In_ HANDLE engineHandle, _Inout_ HANDLE changeHandle)
+fn	FwpmProviderContextSubscriptionsGet0	dll=fwpuclnt x86=12	DWORD __stdcall FwpmProviderContextSubscriptionsGet0(_In_ HANDLE engineHandle, FWPM_PROVIDER_CONTEXT_SUBSCRIPTION0 ***entries, _Out_ UINT32 *numEntries)
+fn	FwpmSubLayerAdd0	dll=fwpuclnt x86=12	DWORD __stdcall FwpmSubLayerAdd0(_In_ HANDLE engineHandle, _In_ const FWPM_SUBLAYER0 *subLayer, _In_opt_ PSECURITY_DESCRIPTOR sd)
+fn	FwpmSubLayerDeleteByKey0	dll=fwpuclnt x86=8	DWORD __stdcall FwpmSubLayerDeleteByKey0(_In_ HANDLE engineHandle, _In_ const GUID *key)
+fn	FwpmSubLayerGetByKey0	dll=fwpuclnt x86=12	DWORD __stdcall FwpmSubLayerGetByKey0(_In_ HANDLE engineHandle, _In_ const GUID *key, FWPM_SUBLAYER0 **subLayer)
+fn	FwpmSubLayerCreateEnumHandle0	dll=fwpuclnt x86=12	DWORD __stdcall FwpmSubLayerCreateEnumHandle0(_In_ HANDLE engineHandle, _In_opt_ const FWPM_SUBLAYER_ENUM_TEMPLATE0 *enumTemplate, _Out_ HANDLE *enumHandle)
+fn	FwpmSubLayerEnum0	dll=fwpuclnt x86=20	DWORD __stdcall FwpmSubLayerEnum0(_In_ HANDLE engineHandle, _In_ HANDLE enumHandle, _In_ UINT32 numEntriesRequested, FWPM_SUBLAYER0 ***entries, _Out_ UINT32 *numEntriesReturned)
+fn	FwpmSubLayerDestroyEnumHandle0	dll=fwpuclnt x86=8	DWORD __stdcall FwpmSubLayerDestroyEnumHandle0(_In_ HANDLE engineHandle, _Inout_ HANDLE enumHandle)
+fn	FwpmSubLayerGetSecurityInfoByKey0	dll=fwpuclnt x86=32	DWORD __stdcall FwpmSubLayerGetSecurityInfoByKey0(_In_ HANDLE engineHandle, _In_opt_ const GUID *key, _In_ SECURITY_INFORMATION securityInfo, PSID *sidOwner, PSID *sidGroup, PACL *dacl, PACL *sacl, PSECURITY_DESCRIPTOR *securityDescriptor)
+fn	FwpmSubLayerSetSecurityInfoByKey0	dll=fwpuclnt x86=28	DWORD __stdcall FwpmSubLayerSetSecurityInfoByKey0(_In_ HANDLE engineHandle, _In_opt_ const GUID *key, _In_ SECURITY_INFORMATION securityInfo, _In_opt_ const SID *sidOwner, _In_opt_ const SID *sidGroup, _In_opt_ const ACL *dacl, _In_opt_ const ACL *sacl)
+fn	FwpmSubLayerSubscribeChanges0	dll=fwpuclnt x86=20	DWORD __stdcall FwpmSubLayerSubscribeChanges0(_In_ HANDLE engineHandle, _In_ const FWPM_SUBLAYER_SUBSCRIPTION0 *subscription, _In_ FWPM_SUBLAYER_CHANGE_CALLBACK0 callback, _In_opt_ void *context, _Out_ HANDLE *changeHandle)
+fn	FwpmSubLayerUnsubscribeChanges0	dll=fwpuclnt x86=8	DWORD __stdcall FwpmSubLayerUnsubscribeChanges0(_In_ HANDLE engineHandle, _Inout_ HANDLE changeHandle)
+fn	FwpmSubLayerSubscriptionsGet0	dll=fwpuclnt x86=12	DWORD __stdcall FwpmSubLayerSubscriptionsGet0(_In_ HANDLE engineHandle, FWPM_SUBLAYER_SUBSCRIPTION0 ***entries, _Out_ UINT32 *numEntries)
+fn	FwpmLayerGetById0	dll=fwpuclnt x86=12	DWORD __stdcall FwpmLayerGetById0(_In_ HANDLE engineHandle, _In_ UINT16 id, FWPM_LAYER0 **layer)
+fn	FwpmLayerGetByKey0	dll=fwpuclnt x86=12	DWORD __stdcall FwpmLayerGetByKey0(_In_ HANDLE engineHandle, _In_ const GUID *key, FWPM_LAYER0 **layer)
+fn	FwpmLayerCreateEnumHandle0	dll=fwpuclnt x86=12	DWORD __stdcall FwpmLayerCreateEnumHandle0(_In_ HANDLE engineHandle, _In_opt_ const FWPM_LAYER_ENUM_TEMPLATE0 *enumTemplate, _Out_ HANDLE *enumHandle)
+fn	FwpmLayerEnum0	dll=fwpuclnt x86=20	DWORD __stdcall FwpmLayerEnum0(_In_ HANDLE engineHandle, _In_ HANDLE enumHandle, _In_ UINT32 numEntriesRequested, FWPM_LAYER0 ***entries, _Out_ UINT32 *numEntriesReturned)
+fn	FwpmLayerDestroyEnumHandle0	dll=fwpuclnt x86=8	DWORD __stdcall FwpmLayerDestroyEnumHandle0(_In_ HANDLE engineHandle, _Inout_ HANDLE enumHandle)
+fn	FwpmLayerGetSecurityInfoByKey0	dll=fwpuclnt x86=32	DWORD __stdcall FwpmLayerGetSecurityInfoByKey0(_In_ HANDLE engineHandle, _In_opt_ const GUID *key, _In_ SECURITY_INFORMATION securityInfo, PSID *sidOwner, PSID *sidGroup, PACL *dacl, PACL *sacl, PSECURITY_DESCRIPTOR *securityDescriptor)
+fn	FwpmLayerSetSecurityInfoByKey0	dll=fwpuclnt x86=28	DWORD __stdcall FwpmLayerSetSecurityInfoByKey0(_In_ HANDLE engineHandle, _In_opt_ const GUID *key, _In_ SECURITY_INFORMATION securityInfo, _In_opt_ const SID *sidOwner, _In_opt_ const SID *sidGroup, _In_opt_ const ACL *dacl, _In_opt_ const ACL *sacl)
+fn	FwpmCalloutAdd0	dll=fwpuclnt x86=16	DWORD __stdcall FwpmCalloutAdd0(_In_ HANDLE engineHandle, _In_ const FWPM_CALLOUT0 *callout, _In_opt_ PSECURITY_DESCRIPTOR sd, _Out_opt_ UINT32 *id)
+fn	FwpmCalloutDeleteById0	dll=fwpuclnt x86=8	DWORD __stdcall FwpmCalloutDeleteById0(_In_ HANDLE engineHandle, _In_ UINT32 id)
+fn	FwpmCalloutDeleteByKey0	dll=fwpuclnt x86=8	DWORD __stdcall FwpmCalloutDeleteByKey0(_In_ HANDLE engineHandle, _In_ const GUID *key)
+fn	FwpmCalloutGetById0	dll=fwpuclnt x86=12	DWORD __stdcall FwpmCalloutGetById0(_In_ HANDLE engineHandle, _In_ UINT32 id, FWPM_CALLOUT0 **callout)
+fn	FwpmCalloutGetByKey0	dll=fwpuclnt x86=12	DWORD __stdcall FwpmCalloutGetByKey0(_In_ HANDLE engineHandle, _In_ const GUID *key, FWPM_CALLOUT0 **callout)
+fn	FwpmCalloutCreateEnumHandle0	dll=fwpuclnt x86=12	DWORD __stdcall FwpmCalloutCreateEnumHandle0(_In_ HANDLE engineHandle, _In_opt_ const FWPM_CALLOUT_ENUM_TEMPLATE0 *enumTemplate, _Out_ HANDLE *enumHandle)
+fn	FwpmCalloutEnum0	dll=fwpuclnt x86=20	DWORD __stdcall FwpmCalloutEnum0(_In_ HANDLE engineHandle, _In_ HANDLE enumHandle, _In_ UINT32 numEntriesRequested, FWPM_CALLOUT0 ***entries, _Out_ UINT32 *numEntriesReturned)
+fn	FwpmCalloutDestroyEnumHandle0	dll=fwpuclnt x86=8	DWORD __stdcall FwpmCalloutDestroyEnumHandle0(_In_ HANDLE engineHandle, _Inout_ HANDLE enumHandle)
+fn	FwpmCalloutGetSecurityInfoByKey0	dll=fwpuclnt x86=32	DWORD __stdcall FwpmCalloutGetSecurityInfoByKey0(_In_ HANDLE engineHandle, _In_opt_ const GUID *key, _In_ SECURITY_INFORMATION securityInfo, PSID *sidOwner, PSID *sidGroup, PACL *dacl, PACL *sacl, PSECURITY_DESCRIPTOR *securityDescriptor)
+fn	FwpmCalloutSetSecurityInfoByKey0	dll=fwpuclnt x86=28	DWORD __stdcall FwpmCalloutSetSecurityInfoByKey0(_In_ HANDLE engineHandle, _In_opt_ const GUID *key, _In_ SECURITY_INFORMATION securityInfo, _In_opt_ const SID *sidOwner, _In_opt_ const SID *sidGroup, _In_opt_ const ACL *dacl, _In_opt_ const ACL *sacl)
+fn	FwpmCalloutSubscribeChanges0	dll=fwpuclnt x86=20	DWORD __stdcall FwpmCalloutSubscribeChanges0(_In_ HANDLE engineHandle, _In_ const FWPM_CALLOUT_SUBSCRIPTION0 *subscription, _In_ FWPM_CALLOUT_CHANGE_CALLBACK0 callback, _In_opt_ void *context, _Out_ HANDLE *changeHandle)
+fn	FwpmCalloutUnsubscribeChanges0	dll=fwpuclnt x86=8	DWORD __stdcall FwpmCalloutUnsubscribeChanges0(_In_ HANDLE engineHandle, _Inout_ HANDLE changeHandle)
+fn	FwpmCalloutSubscriptionsGet0	dll=fwpuclnt x86=12	DWORD __stdcall FwpmCalloutSubscriptionsGet0(_In_ HANDLE engineHandle, FWPM_CALLOUT_SUBSCRIPTION0 ***entries, _Out_ UINT32 *numEntries)
+fn	FwpmFilterAdd0	dll=fwpuclnt x86=16	DWORD __stdcall FwpmFilterAdd0(_In_ HANDLE engineHandle, _In_ const FWPM_FILTER0 *filter, _In_opt_ PSECURITY_DESCRIPTOR sd, _Out_opt_ UINT64 *id)
+fn	FwpmFilterDeleteById0	dll=fwpuclnt x86=12	DWORD __stdcall FwpmFilterDeleteById0(_In_ HANDLE engineHandle, _In_ UINT64 id)
+fn	FwpmFilterDeleteByKey0	dll=fwpuclnt x86=8	DWORD __stdcall FwpmFilterDeleteByKey0(_In_ HANDLE engineHandle, _In_ const GUID *key)
+fn	FwpmFilterGetById0	dll=fwpuclnt x86=16	DWORD __stdcall FwpmFilterGetById0(_In_ HANDLE engineHandle, _In_ UINT64 id, FWPM_FILTER0 **filter)
+fn	FwpmFilterGetByKey0	dll=fwpuclnt x86=12	DWORD __stdcall FwpmFilterGetByKey0(_In_ HANDLE engineHandle, _In_ const GUID *key, FWPM_FILTER0 **filter)
+fn	FwpmFilterCreateEnumHandle0	dll=fwpuclnt x86=12	DWORD __stdcall FwpmFilterCreateEnumHandle0(_In_ HANDLE engineHandle, _In_opt_ const FWPM_FILTER_ENUM_TEMPLATE0 *enumTemplate, _Out_ HANDLE *enumHandle)
+fn	FwpmFilterEnum0	dll=fwpuclnt x86=20	DWORD __stdcall FwpmFilterEnum0(_In_ HANDLE engineHandle, _In_ HANDLE enumHandle, _In_ UINT32 numEntriesRequested, FWPM_FILTER0 ***entries, _Out_ UINT32 *numEntriesReturned)
+fn	FwpmFilterDestroyEnumHandle0	dll=fwpuclnt x86=8	DWORD __stdcall FwpmFilterDestroyEnumHandle0(_In_ HANDLE engineHandle, _Inout_ HANDLE enumHandle)
+fn	FwpmFilterGetSecurityInfoByKey0	dll=fwpuclnt x86=32	DWORD __stdcall FwpmFilterGetSecurityInfoByKey0(_In_ HANDLE engineHandle, _In_opt_ const GUID *key, _In_ SECURITY_INFORMATION securityInfo, PSID *sidOwner, PSID *sidGroup, PACL *dacl, PACL *sacl, PSECURITY_DESCRIPTOR *securityDescriptor)
+fn	FwpmFilterSetSecurityInfoByKey0	dll=fwpuclnt x86=28	DWORD __stdcall FwpmFilterSetSecurityInfoByKey0(_In_ HANDLE engineHandle, _In_opt_ const GUID *key, _In_ SECURITY_INFORMATION securityInfo, _In_opt_ const SID *sidOwner, _In_opt_ const SID *sidGroup, _In_opt_ const ACL *dacl, _In_opt_ const ACL *sacl)
+fn	FwpmFilterSubscribeChanges0	dll=fwpuclnt x86=20	DWORD __stdcall FwpmFilterSubscribeChanges0(_In_ HANDLE engineHandle, _In_ const FWPM_FILTER_SUBSCRIPTION0 *subscription, _In_ FWPM_FILTER_CHANGE_CALLBACK0 callback, _In_opt_ void *context, _Out_ HANDLE *changeHandle)
+fn	FwpmFilterUnsubscribeChanges0	dll=fwpuclnt x86=8	DWORD __stdcall FwpmFilterUnsubscribeChanges0(_In_ HANDLE engineHandle, _Inout_ HANDLE changeHandle)
+fn	FwpmFilterSubscriptionsGet0	dll=fwpuclnt x86=12	DWORD __stdcall FwpmFilterSubscriptionsGet0(_In_ HANDLE engineHandle, FWPM_FILTER_SUBSCRIPTION0 ***entries, _Out_ UINT32 *numEntries)
+fn	FwpmGetAppIdFromFileName0	dll=fwpuclnt x86=8	DWORD __stdcall FwpmGetAppIdFromFileName0(_In_ PCWSTR fileName, FWP_BYTE_BLOB **appId)
+fn	FwpmIPsecTunnelAdd0	dll=fwpuclnt x86=28	DWORD __stdcall FwpmIPsecTunnelAdd0(_In_ HANDLE engineHandle, _In_ UINT32 flags, _In_opt_ const FWPM_PROVIDER_CONTEXT0 *mainModePolicy, _In_ const FWPM_PROVIDER_CONTEXT0 *tunnelPolicy, _In_ UINT32 numFilterConditions, _In_reads_(numFilterConditions) const FWPM_FILTER_CONDITION0 *filterConditions, _In_opt_ PSECURITY_DESCRIPTOR sd)
+fn	FwpmIPsecTunnelAdd1	dll=fwpuclnt x86=32	DWORD __stdcall FwpmIPsecTunnelAdd1(_In_ HANDLE engineHandle, _In_ UINT32 flags, _In_opt_ const FWPM_PROVIDER_CONTEXT1 *mainModePolicy, _In_ const FWPM_PROVIDER_CONTEXT1 *tunnelPolicy, _In_ UINT32 numFilterConditions, _In_reads_(numFilterConditions) const FWPM_FILTER_CONDITION0 *filterConditions, _In_opt_ const GUID *keyModKey, _In_opt_ PSECURITY_DESCRIPTOR sd)
+fn	FwpmIPsecTunnelAdd2	dll=fwpuclnt x86=32	DWORD __stdcall FwpmIPsecTunnelAdd2(_In_ HANDLE engineHandle, _In_ UINT32 flags, _In_opt_ const FWPM_PROVIDER_CONTEXT2 *mainModePolicy, _In_ const FWPM_PROVIDER_CONTEXT2 *tunnelPolicy, _In_ UINT32 numFilterConditions, _In_reads_(numFilterConditions) const FWPM_FILTER_CONDITION0 *filterConditions, _In_opt_ const GUID *keyModKey, _In_opt_ PSECURITY_DESCRIPTOR sd)
+fn	FwpmIPsecTunnelAdd3	dll=fwpuclnt x86=32	DWORD __stdcall FwpmIPsecTunnelAdd3(_In_ HANDLE engineHandle, _In_ UINT32 flags, _In_opt_ const FWPM_PROVIDER_CONTEXT3 *mainModePolicy, _In_ const FWPM_PROVIDER_CONTEXT3 *tunnelPolicy, _In_ UINT32 numFilterConditions, _In_reads_(numFilterConditions) const FWPM_FILTER_CONDITION0 *filterConditions, _In_opt_ const GUID *keyModKey, _In_opt_ PSECURITY_DESCRIPTOR sd)
+fn	FwpmIPsecTunnelDeleteByKey0	dll=fwpuclnt x86=8	DWORD __stdcall FwpmIPsecTunnelDeleteByKey0(_In_ HANDLE engineHandle, _In_ const GUID *key)
+fn	IPsecGetStatistics0	dll=fwpuclnt x86=8	DWORD __stdcall IPsecGetStatistics0(_In_ HANDLE engineHandle, _Out_ IPSEC_STATISTICS0 *ipsecStatistics)
+fn	IPsecGetStatistics1	dll=fwpuclnt x86=8	DWORD __stdcall IPsecGetStatistics1(_In_ HANDLE engineHandle, _Out_ IPSEC_STATISTICS1 *ipsecStatistics)
+fn	IPsecSaContextCreate0	dll=fwpuclnt x86=16	DWORD __stdcall IPsecSaContextCreate0(_In_ HANDLE engineHandle, _In_ const IPSEC_TRAFFIC0 *outboundTraffic, _Out_opt_ UINT64 *inboundFilterId, _Out_ UINT64 *id)
+fn	IPsecSaContextCreate1	dll=fwpuclnt x86=20	DWORD __stdcall IPsecSaContextCreate1(_In_ HANDLE engineHandle, _In_ const IPSEC_TRAFFIC1 *outboundTraffic, _In_opt_ const IPSEC_VIRTUAL_IF_TUNNEL_INFO0 *virtualIfTunnelInfo, _Out_opt_ UINT64 *inboundFilterId, _Out_ UINT64 *id)
+fn	IPsecSaContextDeleteById0	dll=fwpuclnt x86=12	DWORD __stdcall IPsecSaContextDeleteById0(_In_ HANDLE engineHandle, _In_ UINT64 id)
+fn	IPsecSaContextGetById0	dll=fwpuclnt x86=16	DWORD __stdcall IPsecSaContextGetById0(_In_ HANDLE engineHandle, _In_ UINT64 id, IPSEC_SA_CONTEXT0 **saContext)
+fn	IPsecSaContextGetById1	dll=fwpuclnt x86=16	DWORD __stdcall IPsecSaContextGetById1(_In_ HANDLE engineHandle, _In_ UINT64 id, IPSEC_SA_CONTEXT1 **saContext)
+fn	IPsecSaContextGetSpi0	dll=fwpuclnt x86=20	DWORD __stdcall IPsecSaContextGetSpi0(_In_ HANDLE engineHandle, _In_ UINT64 id, _In_ const IPSEC_GETSPI0 *getSpi, _Out_ IPSEC_SA_SPI *inboundSpi)
+fn	IPsecSaContextGetSpi1	dll=fwpuclnt x86=20	DWORD __stdcall IPsecSaContextGetSpi1(_In_ HANDLE engineHandle, _In_ UINT64 id, _In_ const IPSEC_GETSPI1 *getSpi, _Out_ IPSEC_SA_SPI *inboundSpi)
+fn	IPsecSaContextSetSpi0	dll=fwpuclnt x86=20	DWORD __stdcall IPsecSaContextSetSpi0(_In_ HANDLE engineHandle, _In_ UINT64 id, _In_ const IPSEC_GETSPI1 *getSpi, _In_ IPSEC_SA_SPI inboundSpi)
+fn	IPsecSaContextAddInbound0	dll=fwpuclnt x86=16	DWORD __stdcall IPsecSaContextAddInbound0(_In_ HANDLE engineHandle, _In_ UINT64 id, _In_ const IPSEC_SA_BUNDLE0 *inboundBundle)
+fn	IPsecSaContextAddOutbound0	dll=fwpuclnt x86=16	DWORD __stdcall IPsecSaContextAddOutbound0(_In_ HANDLE engineHandle, _In_ UINT64 id, _In_ const IPSEC_SA_BUNDLE0 *outboundBundle)
+fn	IPsecSaContextAddInbound1	dll=fwpuclnt x86=16	DWORD __stdcall IPsecSaContextAddInbound1(_In_ HANDLE engineHandle, _In_ UINT64 id, _In_ const IPSEC_SA_BUNDLE1 *inboundBundle)
+fn	IPsecSaContextAddOutbound1	dll=fwpuclnt x86=16	DWORD __stdcall IPsecSaContextAddOutbound1(_In_ HANDLE engineHandle, _In_ UINT64 id, _In_ const IPSEC_SA_BUNDLE1 *outboundBundle)
+fn	IPsecSaContextExpire0	dll=fwpuclnt x86=12	DWORD __stdcall IPsecSaContextExpire0(_In_ HANDLE engineHandle, _In_ UINT64 id)
+fn	IPsecSaContextUpdate0	dll=fwpuclnt x86=16	DWORD __stdcall IPsecSaContextUpdate0(_In_ HANDLE engineHandle, _In_ UINT64 flags, _In_ const IPSEC_SA_CONTEXT1 *newValues)
+fn	IPsecSaContextCreateEnumHandle0	dll=fwpuclnt x86=12	DWORD __stdcall IPsecSaContextCreateEnumHandle0(_In_ HANDLE engineHandle, _In_opt_ const IPSEC_SA_CONTEXT_ENUM_TEMPLATE0 *enumTemplate, _Out_ HANDLE *enumHandle)
+fn	IPsecSaContextEnum0	dll=fwpuclnt x86=20	DWORD __stdcall IPsecSaContextEnum0(_In_ HANDLE engineHandle, _In_ HANDLE enumHandle, _In_ UINT32 numEntriesRequested, IPSEC_SA_CONTEXT0 ***entries, _Out_ UINT32 *numEntriesReturned)
+fn	IPsecSaContextEnum1	dll=fwpuclnt x86=20	DWORD __stdcall IPsecSaContextEnum1(_In_ HANDLE engineHandle, _In_ HANDLE enumHandle, _In_ UINT32 numEntriesRequested, IPSEC_SA_CONTEXT1 ***entries, _Out_ UINT32 *numEntriesReturned)
+fn	IPsecSaContextDestroyEnumHandle0	dll=fwpuclnt x86=8	DWORD __stdcall IPsecSaContextDestroyEnumHandle0(_In_ HANDLE engineHandle, _Inout_ HANDLE enumHandle)
+fn	IPsecSaContextSubscribe0	dll=fwpuclnt x86=20	DWORD __stdcall IPsecSaContextSubscribe0(_In_ HANDLE engineHandle, _In_ const IPSEC_SA_CONTEXT_SUBSCRIPTION0 *subscription, _In_ IPSEC_SA_CONTEXT_CALLBACK0 callback, _In_opt_ void *context, _Out_ HANDLE *eventsHandle)
+fn	IPsecSaContextUnsubscribe0	dll=fwpuclnt x86=8	DWORD __stdcall IPsecSaContextUnsubscribe0(_In_ HANDLE engineHandle, _Inout_ HANDLE eventsHandle)
+fn	IPsecSaContextSubscriptionsGet0	dll=fwpuclnt x86=12	DWORD __stdcall IPsecSaContextSubscriptionsGet0(_In_ HANDLE engineHandle, IPSEC_SA_CONTEXT_SUBSCRIPTION0 ***entries, _Out_ UINT32 *numEntries)
+fn	IPsecSaCreateEnumHandle0	dll=fwpuclnt x86=12	DWORD __stdcall IPsecSaCreateEnumHandle0(_In_ HANDLE engineHandle, _In_opt_ const IPSEC_SA_ENUM_TEMPLATE0 *enumTemplate, _Out_ HANDLE *enumHandle)
+fn	IPsecSaEnum0	dll=fwpuclnt x86=20	DWORD __stdcall IPsecSaEnum0(_In_ HANDLE engineHandle, _In_ HANDLE enumHandle, _In_ UINT32 numEntriesRequested, IPSEC_SA_DETAILS0 ***entries, _Out_ UINT32 *numEntriesReturned)
+fn	IPsecSaEnum1	dll=fwpuclnt x86=20	DWORD __stdcall IPsecSaEnum1(_In_ HANDLE engineHandle, _In_ HANDLE enumHandle, _In_ UINT32 numEntriesRequested, IPSEC_SA_DETAILS1 ***entries, _Out_ UINT32 *numEntriesReturned)
+fn	IPsecSaDestroyEnumHandle0	dll=fwpuclnt x86=8	DWORD __stdcall IPsecSaDestroyEnumHandle0(_In_ HANDLE engineHandle, _Inout_ HANDLE enumHandle)
+fn	IPsecSaDbGetSecurityInfo0	dll=fwpuclnt x86=28	DWORD __stdcall IPsecSaDbGetSecurityInfo0(_In_ HANDLE engineHandle, _In_ SECURITY_INFORMATION securityInfo, PSID *sidOwner, PSID *sidGroup, PACL *dacl, PACL *sacl, PSECURITY_DESCRIPTOR *securityDescriptor)
+fn	IPsecSaDbSetSecurityInfo0	dll=fwpuclnt x86=24	DWORD __stdcall IPsecSaDbSetSecurityInfo0(_In_ HANDLE engineHandle, _In_ SECURITY_INFORMATION securityInfo, _In_opt_ const SID *sidOwner, _In_opt_ const SID *sidGroup, _In_opt_ const ACL *dacl, _In_opt_ const ACL *sacl)
+fn	IPsecDospGetStatistics0	dll=fwpuclnt x86=8	DWORD __stdcall IPsecDospGetStatistics0(_In_ HANDLE engineHandle, _Out_ IPSEC_DOSP_STATISTICS0 *idpStatistics)
+fn	IPsecDospStateCreateEnumHandle0	dll=fwpuclnt x86=12	DWORD __stdcall IPsecDospStateCreateEnumHandle0(_In_ HANDLE engineHandle, _In_opt_ const IPSEC_DOSP_STATE_ENUM_TEMPLATE0 *enumTemplate, _Out_ HANDLE *enumHandle)
+fn	IPsecDospStateEnum0	dll=fwpuclnt x86=20	DWORD __stdcall IPsecDospStateEnum0(_In_ HANDLE engineHandle, _In_ HANDLE enumHandle, _In_ UINT32 numEntriesRequested, IPSEC_DOSP_STATE0 ***entries, _Out_ UINT32 *numEntries)
+fn	IPsecDospStateDestroyEnumHandle0	dll=fwpuclnt x86=8	DWORD __stdcall IPsecDospStateDestroyEnumHandle0(_In_ HANDLE engineHandle, _Inout_ HANDLE enumHandle)
+fn	IPsecDospGetSecurityInfo0	dll=fwpuclnt x86=28	DWORD __stdcall IPsecDospGetSecurityInfo0(_In_ HANDLE engineHandle, _In_ SECURITY_INFORMATION securityInfo, PSID *sidOwner, PSID *sidGroup, PACL *dacl, PACL *sacl, PSECURITY_DESCRIPTOR *securityDescriptor)
+fn	IPsecDospSetSecurityInfo0	dll=fwpuclnt x86=24	DWORD __stdcall IPsecDospSetSecurityInfo0(_In_ HANDLE engineHandle, _In_ SECURITY_INFORMATION securityInfo, _In_opt_ const SID *sidOwner, _In_opt_ const SID *sidGroup, _In_opt_ const ACL *dacl, _In_opt_ const ACL *sacl)
+fn	IPsecKeyManagerAddAndRegister0	dll=fwpuclnt x86=16	DWORD __stdcall IPsecKeyManagerAddAndRegister0(_In_ HANDLE engineHandle, _In_ const IPSEC_KEY_MANAGER0 *keyManager, _In_ const IPSEC_KEY_MANAGER_CALLBACKS0 *keyManagerCallbacks, _Out_ HANDLE *keyMgmtHandle)
+fn	IPsecKeyManagerUnregisterAndDelete0	dll=fwpuclnt x86=8	DWORD __stdcall IPsecKeyManagerUnregisterAndDelete0(_In_ HANDLE engineHandle, _In_ HANDLE keyMgmtHandle)
+fn	IPsecKeyManagersGet0	dll=fwpuclnt x86=12	DWORD __stdcall IPsecKeyManagersGet0(_In_ HANDLE engineHandle, IPSEC_KEY_MANAGER0 ***entries, _Out_ UINT32 *numEntries)
+fn	IPsecKeyManagerGetSecurityInfoByKey0	dll=fwpuclnt x86=32	DWORD __stdcall IPsecKeyManagerGetSecurityInfoByKey0(_In_ HANDLE engineHandle, _Reserved_ const void *reserved, _In_ SECURITY_INFORMATION securityInfo, PSID *sidOwner, PSID *sidGroup, PACL *dacl, PACL *sacl, PSECURITY_DESCRIPTOR *securityDescriptor)
+fn	IPsecKeyManagerSetSecurityInfoByKey0	dll=fwpuclnt x86=28	DWORD __stdcall IPsecKeyManagerSetSecurityInfoByKey0(_In_ HANDLE engineHandle, _Reserved_ const void *reserved, _In_ SECURITY_INFORMATION securityInfo, _In_opt_ const SID *sidOwner, _In_opt_ const SID *sidGroup, _In_opt_ const ACL *dacl, _In_opt_ const ACL *sacl)
+fn	IkeextGetStatistics0	dll=fwpuclnt x86=8	DWORD __stdcall IkeextGetStatistics0(_In_ HANDLE engineHandle, _Out_ IKEEXT_STATISTICS0 *ikeextStatistics)
+fn	IkeextGetStatistics1	dll=fwpuclnt x86=8	DWORD __stdcall IkeextGetStatistics1(_In_ HANDLE engineHandle, _Out_ IKEEXT_STATISTICS1 *ikeextStatistics)
+fn	IkeextSaDeleteById0	dll=fwpuclnt x86=12	DWORD __stdcall IkeextSaDeleteById0(_In_ HANDLE engineHandle, _In_ UINT64 id)
+fn	IkeextSaGetById0	dll=fwpuclnt x86=16	DWORD __stdcall IkeextSaGetById0(_In_ HANDLE engineHandle, _In_ UINT64 id, IKEEXT_SA_DETAILS0 **sa)
+fn	IkeextSaGetById1	dll=fwpuclnt x86=20	DWORD __stdcall IkeextSaGetById1(_In_ HANDLE engineHandle, _In_ UINT64 id, _In_opt_ GUID *saLookupContext, IKEEXT_SA_DETAILS1 **sa)
+fn	IkeextSaGetById2	dll=fwpuclnt x86=20	DWORD __stdcall IkeextSaGetById2(_In_ HANDLE engineHandle, _In_ UINT64 id, _In_opt_ GUID *saLookupContext, IKEEXT_SA_DETAILS2 **sa)
+fn	IkeextSaCreateEnumHandle0	dll=fwpuclnt x86=12	DWORD __stdcall IkeextSaCreateEnumHandle0(_In_ HANDLE engineHandle, _In_opt_ const IKEEXT_SA_ENUM_TEMPLATE0 *enumTemplate, _Out_ HANDLE *enumHandle)
+fn	IkeextSaEnum0	dll=fwpuclnt x86=20	DWORD __stdcall IkeextSaEnum0(_In_ HANDLE engineHandle, _In_ HANDLE enumHandle, _In_ UINT32 numEntriesRequested, IKEEXT_SA_DETAILS0 ***entries, _Out_ UINT32 *numEntriesReturned)
+fn	IkeextSaEnum1	dll=fwpuclnt x86=20	DWORD __stdcall IkeextSaEnum1(_In_ HANDLE engineHandle, _In_ HANDLE enumHandle, _In_ UINT32 numEntriesRequested, IKEEXT_SA_DETAILS1 ***entries, _Out_ UINT32 *numEntriesReturned)
+fn	IkeextSaEnum2	dll=fwpuclnt x86=20	DWORD __stdcall IkeextSaEnum2(_In_ HANDLE engineHandle, _In_ HANDLE enumHandle, _In_ UINT32 numEntriesRequested, IKEEXT_SA_DETAILS2 ***entries, _Out_ UINT32 *numEntriesReturned)
+fn	IkeextSaDestroyEnumHandle0	dll=fwpuclnt x86=8	DWORD __stdcall IkeextSaDestroyEnumHandle0(_In_ HANDLE engineHandle, _Inout_ HANDLE enumHandle)
+fn	IkeextSaDbGetSecurityInfo0	dll=fwpuclnt x86=28	DWORD __stdcall IkeextSaDbGetSecurityInfo0(_In_ HANDLE engineHandle, _In_ SECURITY_INFORMATION securityInfo, PSID *sidOwner, PSID *sidGroup, PACL *dacl, PACL *sacl, PSECURITY_DESCRIPTOR *securityDescriptor)
+fn	IkeextSaDbSetSecurityInfo0	dll=fwpuclnt x86=24	DWORD __stdcall IkeextSaDbSetSecurityInfo0(_In_ HANDLE engineHandle, _In_ SECURITY_INFORMATION securityInfo, _In_opt_ const SID *sidOwner, _In_opt_ const SID *sidGroup, _In_opt_ const ACL *dacl, _In_opt_ const ACL *sacl)
+fn	FwpmNetEventCreateEnumHandle0	dll=fwpuclnt x86=12	DWORD __stdcall FwpmNetEventCreateEnumHandle0(_In_ HANDLE engineHandle, _In_opt_ const FWPM_NET_EVENT_ENUM_TEMPLATE0 *enumTemplate, _Out_ HANDLE *enumHandle)
+fn	FwpmNetEventEnum0	dll=fwpuclnt x86=20	DWORD __stdcall FwpmNetEventEnum0(_In_ HANDLE engineHandle, _In_ HANDLE enumHandle, _In_ UINT32 numEntriesRequested, FWPM_NET_EVENT0 ***entries, _Out_ UINT32 *numEntriesReturned)
+fn	FwpmNetEventEnum1	dll=fwpuclnt x86=20	DWORD __stdcall FwpmNetEventEnum1(_In_ HANDLE engineHandle, _In_ HANDLE enumHandle, _In_ UINT32 numEntriesRequested, FWPM_NET_EVENT1 ***entries, _Out_ UINT32 *numEntriesReturned)
+fn	FwpmNetEventEnum2	dll=fwpuclnt x86=20	DWORD __stdcall FwpmNetEventEnum2(_In_ HANDLE engineHandle, _In_ HANDLE enumHandle, _In_ UINT32 numEntriesRequested, FWPM_NET_EVENT2 ***entries, _Out_ UINT32 *numEntriesReturned)
+fn	FwpmNetEventEnum3	dll=fwpuclnt x86=20	DWORD __stdcall FwpmNetEventEnum3(_In_ HANDLE engineHandle, _In_ HANDLE enumHandle, _In_ UINT32 numEntriesRequested, FWPM_NET_EVENT3 ***entries, _Out_ UINT32 *numEntriesReturned)
+fn	FwpmNetEventEnum4	dll=fwpuclnt x86=20	DWORD __stdcall FwpmNetEventEnum4(_In_ HANDLE engineHandle, _In_ HANDLE enumHandle, _In_ UINT32 numEntriesRequested, FWPM_NET_EVENT4 ***entries, _Out_ UINT32 *numEntriesReturned)
+fn	FwpmNetEventEnum5	dll=fwpuclnt x86=20	DWORD __stdcall FwpmNetEventEnum5(_In_ HANDLE engineHandle, _In_ HANDLE enumHandle, _In_ UINT32 numEntriesRequested, FWPM_NET_EVENT5 ***entries, _Out_ UINT32 *numEntriesReturned)
+fn	FwpmNetEventDestroyEnumHandle0	dll=fwpuclnt x86=8	DWORD __stdcall FwpmNetEventDestroyEnumHandle0(_In_ HANDLE engineHandle, _Inout_ HANDLE enumHandle)
+fn	FwpmNetEventsGetSecurityInfo0	dll=fwpuclnt x86=28	DWORD __stdcall FwpmNetEventsGetSecurityInfo0(_In_ HANDLE engineHandle, _In_ SECURITY_INFORMATION securityInfo, PSID *sidOwner, PSID *sidGroup, PACL *dacl, PACL *sacl, PSECURITY_DESCRIPTOR *securityDescriptor)
+fn	FwpmNetEventsSetSecurityInfo0	dll=fwpuclnt x86=24	DWORD __stdcall FwpmNetEventsSetSecurityInfo0(_In_ HANDLE engineHandle, _In_ SECURITY_INFORMATION securityInfo, _In_opt_ const SID *sidOwner, _In_opt_ const SID *sidGroup, _In_opt_ const ACL *dacl, _In_opt_ const ACL *sacl)
+fn	FwpmNetEventSubscribe0	dll=fwpuclnt x86=20	DWORD __stdcall FwpmNetEventSubscribe0(_In_ HANDLE engineHandle, _In_ const FWPM_NET_EVENT_SUBSCRIPTION0 *subscription, _In_ FWPM_NET_EVENT_CALLBACK0 callback, _In_opt_ void *context, _Out_ HANDLE *eventsHandle)
+fn	FwpmNetEventUnsubscribe0	dll=fwpuclnt x86=8	DWORD __stdcall FwpmNetEventUnsubscribe0(_In_ HANDLE engineHandle, _Inout_ HANDLE eventsHandle)
+fn	FwpmNetEventSubscriptionsGet0	dll=fwpuclnt x86=12	DWORD __stdcall FwpmNetEventSubscriptionsGet0(_In_ HANDLE engineHandle, FWPM_NET_EVENT_SUBSCRIPTION0 ***entries, _Out_ UINT32 *numEntries)
+fn	FwpmNetEventSubscribe1	dll=fwpuclnt x86=20	DWORD __stdcall FwpmNetEventSubscribe1(_In_ HANDLE engineHandle, _In_ const FWPM_NET_EVENT_SUBSCRIPTION0 *subscription, _In_ FWPM_NET_EVENT_CALLBACK1 callback, _In_opt_ void *context, _Out_ HANDLE *eventsHandle)
+fn	FwpmNetEventSubscribe2	dll=fwpuclnt x86=20	DWORD __stdcall FwpmNetEventSubscribe2(_In_ HANDLE engineHandle, _In_ const FWPM_NET_EVENT_SUBSCRIPTION0 *subscription, _In_ FWPM_NET_EVENT_CALLBACK2 callback, _In_opt_ void *context, _Out_ HANDLE *eventsHandle)
+fn	FwpmNetEventSubscribe3	dll=fwpuclnt x86=20	DWORD __stdcall FwpmNetEventSubscribe3(_In_ HANDLE engineHandle, _In_ const FWPM_NET_EVENT_SUBSCRIPTION0 *subscription, _In_ FWPM_NET_EVENT_CALLBACK3 callback, _In_opt_ void *context, _Out_ HANDLE *eventsHandle)
+fn	FwpmNetEventSubscribe4	dll=fwpuclnt x86=20	DWORD __stdcall FwpmNetEventSubscribe4(_In_ HANDLE engineHandle, _In_ const FWPM_NET_EVENT_SUBSCRIPTION0 *subscription, _In_ FWPM_NET_EVENT_CALLBACK4 callback, _In_opt_ void *context, _Out_ HANDLE *eventsHandle)
+fn	FwpmDynamicKeywordSubscribe0	dll=fwpuclnt x86=16	DWORD __stdcall FwpmDynamicKeywordSubscribe0(_In_ DWORD flags, _In_ FWPM_DYNAMIC_KEYWORD_CALLBACK0 callback, _In_opt_ void *context, _Out_ HANDLE *subscriptionHandle)
+fn	FwpmDynamicKeywordUnsubscribe0	dll=fwpuclnt x86=4	DWORD __stdcall FwpmDynamicKeywordUnsubscribe0(_In_ HANDLE subscriptionHandle)
+fn	FwpmSystemPortsGet0	dll=fwpuclnt x86=8	DWORD __stdcall FwpmSystemPortsGet0(_In_opt_ HANDLE engineHandle, FWPM_SYSTEM_PORTS0 **sysPorts)
+fn	FwpmSystemPortsSubscribe0	dll=fwpuclnt x86=20	DWORD __stdcall FwpmSystemPortsSubscribe0(_In_opt_ HANDLE engineHandle, _Reserved_ void *reserved, _In_ FWPM_SYSTEM_PORTS_CALLBACK0 callback, _In_opt_ void *context, _Out_ HANDLE *sysPortsHandle)
+fn	FwpmSystemPortsUnsubscribe0	dll=fwpuclnt x86=8	DWORD __stdcall FwpmSystemPortsUnsubscribe0(_In_opt_ HANDLE engineHandle, _Inout_ HANDLE sysPortsHandle)
+fn	FwpmConnectionGetById0	dll=fwpuclnt x86=16	DWORD __stdcall FwpmConnectionGetById0(_In_ HANDLE engineHandle, _In_ UINT64 id, FWPM_CONNECTION0 **connection)
+fn	FwpmConnectionEnum0	dll=fwpuclnt x86=20	DWORD __stdcall FwpmConnectionEnum0(_In_ HANDLE engineHandle, _In_ HANDLE enumHandle, _In_ UINT32 numEntriesRequested, FWPM_CONNECTION0 ***entries, _Out_ UINT32 *numEntriesReturned)
+fn	FwpmConnectionCreateEnumHandle0	dll=fwpuclnt x86=12	DWORD __stdcall FwpmConnectionCreateEnumHandle0(_In_ HANDLE engineHandle, _In_opt_ const FWPM_CONNECTION_ENUM_TEMPLATE0 *enumTemplate, _Out_ HANDLE *enumHandle)
+fn	FwpmConnectionDestroyEnumHandle0	dll=fwpuclnt x86=8	DWORD __stdcall FwpmConnectionDestroyEnumHandle0(_In_ HANDLE engineHandle, _In_ HANDLE enumHandle)
+fn	FwpmConnectionGetSecurityInfo0	dll=fwpuclnt x86=28	DWORD __stdcall FwpmConnectionGetSecurityInfo0(_In_ HANDLE engineHandle, _In_ SECURITY_INFORMATION securityInfo, PSID *sidOwner, PSID *sidGroup, PACL *dacl, PACL *sacl, PSECURITY_DESCRIPTOR *securityDescriptor)
+fn	FwpmConnectionSetSecurityInfo0	dll=fwpuclnt x86=24	DWORD __stdcall FwpmConnectionSetSecurityInfo0(_In_ HANDLE engineHandle, _In_ SECURITY_INFORMATION securityInfo, _In_opt_ const SID *sidOwner, _In_opt_ const SID *sidGroup, _In_opt_ const ACL *dacl, _In_opt_ const ACL *sacl)
+fn	FwpmConnectionSubscribe0	dll=fwpuclnt x86=20	DWORD __stdcall FwpmConnectionSubscribe0(_In_ HANDLE engineHandle, _In_ const FWPM_CONNECTION_SUBSCRIPTION0 *subscription, _In_ FWPM_CONNECTION_CALLBACK0 callback, _In_opt_ void *context, _Out_ HANDLE *eventsHandle)
+fn	FwpmConnectionUnsubscribe0	dll=fwpuclnt x86=8	DWORD __stdcall FwpmConnectionUnsubscribe0(_In_ HANDLE engineHandle, _Inout_ HANDLE eventsHandle)
+fn	FwpmvSwitchEventSubscribe0	dll=fwpuclnt x86=20	DWORD __stdcall FwpmvSwitchEventSubscribe0(_In_ HANDLE engineHandle, _In_ const FWPM_VSWITCH_EVENT_SUBSCRIPTION0 *subscription, _In_ FWPM_VSWITCH_EVENT_CALLBACK0 callback, _In_opt_ void *context, _Out_ HANDLE *subscriptionHandle)
+fn	FwpmvSwitchEventUnsubscribe0	dll=fwpuclnt x86=8	DWORD __stdcall FwpmvSwitchEventUnsubscribe0(_In_ HANDLE engineHandle, _Inout_ HANDLE subscriptionHandle)
+fn	FwpmvSwitchEventsGetSecurityInfo0	dll=fwpuclnt x86=28	DWORD __stdcall FwpmvSwitchEventsGetSecurityInfo0(_In_ HANDLE engineHandle, _In_ SECURITY_INFORMATION securityInfo, PSID *sidOwner, PSID *sidGroup, PACL *dacl, PACL *sacl, PSECURITY_DESCRIPTOR *securityDescriptor)
+fn	FwpmvSwitchEventsSetSecurityInfo0	dll=fwpuclnt x86=24	DWORD __stdcall FwpmvSwitchEventsSetSecurityInfo0(_In_ HANDLE engineHandle, _In_ SECURITY_INFORMATION securityInfo, _In_opt_ const SID *sidOwner, _In_opt_ const SID *sidGroup, _In_opt_ const ACL *dacl, _In_opt_ const ACL *sacl)
+fn	FwpmConnectionPolicyAdd0	dll=fwpuclnt x86=32	DWORD __stdcall FwpmConnectionPolicyAdd0(_In_ HANDLE engineHandle, _In_ const FWPM_PROVIDER_CONTEXT3 *connectionPolicy, _In_ FWP_IP_VERSION ipVersion, _In_ UINT64 weight, _In_ UINT32 numFilterConditions, _In_reads_(numFilterConditions) const FWPM_FILTER_CONDITION0 *filterConditions, _In_opt_ PSECURITY_DESCRIPTOR sd)
+fn	FwpmConnectionPolicyDeleteByKey0	dll=fwpuclnt x86=8	DWORD __stdcall FwpmConnectionPolicyDeleteByKey0(_In_ HANDLE engineHandle, _In_ const GUID *key)
+type	FWPM_PROVIDER_CHANGE_CALLBACK0		typedef void(__stdcall *FWPM_PROVIDER_CHANGE_CALLBACK0)(_Inout_ void *context, _In_ const FWPM_PROVIDER_CHANGE0 *change)
+type	FWPM_PROVIDER_CONTEXT_CHANGE_CALLBACK0		typedef void(__stdcall *FWPM_PROVIDER_CONTEXT_CHANGE_CALLBACK0)(_Inout_ void *context, _In_ const FWPM_PROVIDER_CONTEXT_CHANGE0 *change)
+type	FWPM_SUBLAYER_CHANGE_CALLBACK0		typedef void(__stdcall *FWPM_SUBLAYER_CHANGE_CALLBACK0)(_Inout_ void *context, _In_ const FWPM_SUBLAYER_CHANGE0 *change)
+type	FWPM_CALLOUT_CHANGE_CALLBACK0		typedef void(__stdcall *FWPM_CALLOUT_CHANGE_CALLBACK0)(_Inout_ void *context, _In_ const FWPM_CALLOUT_CHANGE0 *change)
+type	FWPM_FILTER_CHANGE_CALLBACK0		typedef void(__stdcall *FWPM_FILTER_CHANGE_CALLBACK0)(_Inout_ void *context, _In_ const FWPM_FILTER_CHANGE0 *change)
+type	IPSEC_SA_CONTEXT_CALLBACK0		typedef void(__stdcall *IPSEC_SA_CONTEXT_CALLBACK0)(_Inout_ void *context, _In_ const IPSEC_SA_CONTEXT_CHANGE0 *change)
+type	IPSEC_KEY_MANAGER_KEY_DICTATION_CHECK0		typedef void(__stdcall *IPSEC_KEY_MANAGER_KEY_DICTATION_CHECK0)(_In_ const IKEEXT_TRAFFIC0 *ikeTraffic, _Out_ BOOL *willDictateKey, _Out_ UINT32 *weight)
+type	IPSEC_KEY_MANAGER_DICTATE_KEY0		typedef DWORD(__stdcall *IPSEC_KEY_MANAGER_DICTATE_KEY0)(_Inout_ IPSEC_SA_DETAILS1 *inboundSaDetails, _Inout_ IPSEC_SA_DETAILS1 *outboundSaDetails, _Out_ BOOL *keyingModuleGenKey)
+type	IPSEC_KEY_MANAGER_NOTIFY_KEY0		typedef void(__stdcall *IPSEC_KEY_MANAGER_NOTIFY_KEY0)(_In_ const IPSEC_SA_DETAILS1 *inboundSa, _In_ const IPSEC_SA_DETAILS1 *outboundSa)
+type	IPSEC_KEY_MANAGER_CALLBACKS0		typedef struct _IPSEC_KEY_MANAGER_CALLBACKS0 { GUID reserved; UINT32 flags; IPSEC_KEY_MANAGER_KEY_DICTATION_CHECK0 keyDictationCheck; IPSEC_KEY_MANAGER_DICTATE_KEY0 keyDictation; IPSEC_KEY_MANAGER_NOTIFY_KEY0 keyNotify; } IPSEC_KEY_MANAGER_CALLBACKS0
+type	FWPM_NET_EVENT_CALLBACK0		typedef void(__stdcall *FWPM_NET_EVENT_CALLBACK0)(_Inout_ void *context, _In_ const FWPM_NET_EVENT1 *event)
+type	FWPM_NET_EVENT_CALLBACK1		typedef void(__stdcall *FWPM_NET_EVENT_CALLBACK1)(_Inout_ void *context, _In_ const FWPM_NET_EVENT2 *event)
+type	FWPM_NET_EVENT_CALLBACK2		typedef void(__stdcall *FWPM_NET_EVENT_CALLBACK2)(_Inout_ void *context, _In_ const FWPM_NET_EVENT3 *event)
+type	FWPM_NET_EVENT_CALLBACK3		typedef void(__stdcall *FWPM_NET_EVENT_CALLBACK3)(_Inout_ void *context, _In_ const FWPM_NET_EVENT4 *event)
+type	FWPM_NET_EVENT_CALLBACK4		typedef void(__stdcall *FWPM_NET_EVENT_CALLBACK4)(_Inout_ void *context, _In_ const FWPM_NET_EVENT5 *event)
+type	FWPM_DYNAMIC_KEYWORD_CALLBACK0		typedef void(__stdcall *FWPM_DYNAMIC_KEYWORD_CALLBACK0)(_Inout_ void *notification, _Inout_ void *context)
+type	FWPM_SYSTEM_PORTS_CALLBACK0		typedef void(__stdcall *FWPM_SYSTEM_PORTS_CALLBACK0)(_Inout_ void *context, _In_ const FWPM_SYSTEM_PORTS0 *sysPorts)
+type	FWPM_CONNECTION_CALLBACK0		typedef void(__stdcall *FWPM_CONNECTION_CALLBACK0)(_Inout_ void *context, _In_ FWPM_CONNECTION_EVENT_TYPE eventType, _In_ const FWPM_CONNECTION0 *connection)
+type	FWPM_VSWITCH_EVENT_CALLBACK0		typedef DWORD(__stdcall *FWPM_VSWITCH_EVENT_CALLBACK0)(_Inout_ void *context, _In_ const FWPM_VSWITCH_EVENT0 *vSwitchEvent)
+const	FWPM_AUTO_WEIGHT_BITS	60
+const	FWPM_AUTO_WEIGHT_MAX	1152921504606846975
+const	FWPM_WEIGHT_RANGE_MAX	15
+const	FWPM_WEIGHT_RANGE_IPSEC	0
+const	FWPM_WEIGHT_RANGE_IKE_EXEMPTIONS	12
+const	FWPM_CONTEXT_IPSEC_INBOUND_PASSTHRU	1
+const	FWPM_CONTEXT_IPSEC_INBOUND_PERSIST_CONNECTION_SECURITY	2
+const	FWPM_CONTEXT_IPSEC_INBOUND_RESERVED	18374686479671623680
+const	FWPM_CONTEXT_IPSEC_INBOUND_SECURITY_REALM_ID	4
+const	FWPM_CONTEXT_IPSEC_OUTBOUND_NEGOTIATE_DISCOVER	1
+const	FWPM_CONTEXT_IPSEC_OUTBOUND_SUPPRESS_NEGOTIATION	2
+const	FWPM_CONTEXT_IPSEC_OUTBOUNDBOUND_SECURITY_REALM_ID	4
+const	FWPM_CONTEXT_ALE_SET_CONNECTION_REQUIRE_IPSEC_SECURITY	2
+const	FWPM_CONTEXT_ALE_SET_CONNECTION_LAZY_SD_EVALUATION	4
+const	FWPM_CONTEXT_ALE_SET_CONNECTION_REQUIRE_IPSEC_ENCRYPTION	8
+const	FWPM_CONTEXT_ALE_SET_CONNECTION_ALLOW_FIRST_INBOUND_PKT_UNENCRYPTED	16
+const	FWPM_CONTEXT_ALE_ALLOW_AUTH_FW	32
+const	FWPM_CONTEXT_TCP_CHIMNEY_OFFLOAD_ENABLE	1
+const	FWPM_CONTEXT_TCP_CHIMNEY_OFFLOAD_DISABLE	2
+const	FWPM_CONTEXT_RPC_AUDIT_ENABLED	1
+const	FWPM_CONTEXT_RPC_AUDIT_BUFFER_ENABLED	2
+const	FWPM_ACTRL_ADD	1
+const	FWPM_ACTRL_ADD_LINK	2
+const	FWPM_ACTRL_BEGIN_READ_TXN	4
+const	FWPM_ACTRL_BEGIN_WRITE_TXN	8
+const	FWPM_ACTRL_CLASSIFY	16
+const	FWPM_ACTRL_ENUM	32
+const	FWPM_ACTRL_OPEN	64
+const	FWPM_ACTRL_READ	128
+const	FWPM_ACTRL_READ_STATS	256
+const	FWPM_ACTRL_SUBSCRIBE	512
+const	FWPM_ACTRL_WRITE	1024
+const	FWPM_GENERIC_READ	131540
+const	FWPM_GENERIC_EXECUTE	131616
+const	FWPM_GENERIC_WRITE	197643
+const	FWPM_GENERIC_ALL	985087
+const	FWPM_TXN_READ_ONLY	1
+const	FWPM_TUNNEL_FLAG_POINT_TO_POINT	1
+const	FWPM_TUNNEL_FLAG_ENABLE_VIRTUAL_IF_TUNNELING	2
+const	FWPM_TUNNEL_FLAG_RESERVED0	4
+const	IPSEC_SA_DETAILS_UPDATE_TRAFFIC	1
+const	IPSEC_SA_DETAILS_UPDATE_UDP_ENCAPSULATION	2
+const	IPSEC_SA_BUNDLE_UPDATE_FLAGS	4
+const	IPSEC_SA_BUNDLE_UPDATE_NAP_CONTEXT	8
+const	IPSEC_SA_BUNDLE_UPDATE_KEY_MODULE_STATE	16
+const	IPSEC_SA_BUNDLE_UPDATE_PEER_V4_PRIVATE_ADDRESS	32
+const	IPSEC_SA_BUNDLE_UPDATE_MM_SA_ID	64
+const	FWPM_NOTIFY_ADDRESSES_AUTO_RESOLVE	1
+const	FWPM_NOTIFY_ADDRESSES_NON_AUTO_RESOLVE	2
+const	FWPM_NOTIFY_ADDRESSES_ALL	3
+const	FWPM_NOTIFY_GRANULAR	4

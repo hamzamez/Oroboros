@@ -1,0 +1,318 @@
+fn	MprAdminConnectionEnumEx	dll=mprapi x86=28	DWORD __stdcall MprAdminConnectionEnumEx(_In_ RAS_SERVER_HANDLE hRasServer, _In_ PMPRAPI_OBJECT_HEADER pObjectHeader, _In_ DWORD dwPreferedMaxLen, _Out_ LPDWORD lpdwEntriesRead, _Out_ LPDWORD lpdwTotalEntries, _Out_ PRAS_CONNECTION_EX *ppRasConn, _In_ LPDWORD lpdwResumeHandle)
+fn	MprAdminConnectionGetInfoEx	dll=mprapi x86=12	DWORD __stdcall MprAdminConnectionGetInfoEx(_In_ RAS_SERVER_HANDLE hRasServer, _In_ HANDLE hRasConnection, _Out_ PRAS_CONNECTION_EX pRasConnection)
+fn	MprAdminServerGetInfoEx	dll=mprapi x86=8	DWORD __stdcall MprAdminServerGetInfoEx(_In_ MPR_SERVER_HANDLE hMprServer, _Out_ MPR_SERVER_EX1 *pServerInfo)
+fn	MprAdminServerSetInfoEx	dll=mprapi x86=8	DWORD __stdcall MprAdminServerSetInfoEx(_In_ MPR_SERVER_HANDLE hMprServer, _In_ MPR_SERVER_SET_CONFIG_EX1 *pServerInfo)
+fn	MprConfigServerGetInfoEx	dll=mprapi x86=8	DWORD __stdcall MprConfigServerGetInfoEx(_In_ HANDLE hMprConfig, _Out_ MPR_SERVER_EX1 *pServerInfo)
+fn	MprConfigServerSetInfoEx	dll=mprapi x86=8	DWORD __stdcall MprConfigServerSetInfoEx(_In_ HANDLE hMprConfig, _In_ MPR_SERVER_SET_CONFIG_EX1 *pSetServerConfig)
+fn	MprAdminUpdateConnection	dll=mprapi x86=12	DWORD __stdcall MprAdminUpdateConnection(_In_ RAS_SERVER_HANDLE hRasServer, _In_ HANDLE hRasConnection, _In_ PRAS_UPDATE_CONNECTION pRasUpdateConnection)
+fn	MprAdminIsServiceInitialized	dll=mprapi x86=8	DWORD __stdcall MprAdminIsServiceInitialized(_In_ LPWSTR lpwsServerName, _In_ BOOL *fIsServiceInitialized)
+fn	MprAdminInterfaceSetCustomInfoEx	dll=mprapi x86=12	DWORD __stdcall MprAdminInterfaceSetCustomInfoEx(_In_ MPR_SERVER_HANDLE hMprServer, _In_ HANDLE hInterface, _In_ PMPR_IF_CUSTOMINFOEX2 pCustomInfo)
+fn	MprAdminInterfaceGetCustomInfoEx	dll=mprapi x86=12	DWORD __stdcall MprAdminInterfaceGetCustomInfoEx(_In_ MPR_SERVER_HANDLE hMprServer, _In_ HANDLE hInterface, _Out_ PMPR_IF_CUSTOMINFOEX2 pCustomInfo)
+fn	MprConfigInterfaceGetCustomInfoEx	dll=mprapi x86=12	DWORD __stdcall MprConfigInterfaceGetCustomInfoEx(_In_ HANDLE hMprConfig, _In_ HANDLE hRouterInterface, _Out_ PMPR_IF_CUSTOMINFOEX2 pCustomInfo)
+fn	MprConfigInterfaceSetCustomInfoEx	dll=mprapi x86=12	DWORD __stdcall MprConfigInterfaceSetCustomInfoEx(_In_ HANDLE hMprConfig, _In_ HANDLE hRouterInterface, _In_ PMPR_IF_CUSTOMINFOEX2 pCustomInfo)
+fn	MprAdminConnectionEnum	dll=mprapi x86=28	DWORD __stdcall MprAdminConnectionEnum(_In_ RAS_SERVER_HANDLE hRasServer, _In_ DWORD dwLevel, LPBYTE *lplpbBuffer, _In_ DWORD dwPrefMaxLen, _Out_ LPDWORD lpdwEntriesRead, _Out_ LPDWORD lpdwTotalEntries, _In_opt_ LPDWORD lpdwResumeHandle)
+fn	MprAdminPortEnum	dll=mprapi x86=32	DWORD __stdcall MprAdminPortEnum(_In_ RAS_SERVER_HANDLE hRasServer, _In_ DWORD dwLevel, _In_ HANDLE hRasConnection, LPBYTE *lplpbBuffer, _In_ DWORD dwPrefMaxLen, _Out_ LPDWORD lpdwEntriesRead, _Out_ LPDWORD lpdwTotalEntries, _In_opt_ LPDWORD lpdwResumeHandle)
+fn	MprAdminConnectionGetInfo	dll=mprapi x86=16	DWORD __stdcall MprAdminConnectionGetInfo(_In_ RAS_SERVER_HANDLE hRasServer, _In_ DWORD dwLevel, _In_ HANDLE hRasConnection, _Out_ LPBYTE *lplpbBuffer)
+fn	MprAdminPortGetInfo	dll=mprapi x86=16	DWORD __stdcall MprAdminPortGetInfo(_In_ RAS_SERVER_HANDLE hRasServer, _In_ DWORD dwLevel, _In_ HANDLE hPort, _Out_ LPBYTE *lplpbBuffer)
+fn	MprAdminConnectionClearStats	dll=mprapi x86=8	DWORD __stdcall MprAdminConnectionClearStats(_In_ RAS_SERVER_HANDLE hRasServer, _In_ HANDLE hRasConnection)
+fn	MprAdminPortClearStats	dll=mprapi x86=8	DWORD __stdcall MprAdminPortClearStats(_In_ RAS_SERVER_HANDLE hRasServer, _In_ HANDLE hPort)
+fn	MprAdminPortReset	dll=mprapi x86=8	DWORD __stdcall MprAdminPortReset(_In_ RAS_SERVER_HANDLE hRasServer, _In_ HANDLE hPort)
+fn	MprAdminPortDisconnect	dll=mprapi x86=8	DWORD __stdcall MprAdminPortDisconnect(_In_ RAS_SERVER_HANDLE hRasServer, _In_ HANDLE hPort)
+fn	MprAdminConnectionRemoveQuarantine	dll=mprapi x86=12	DWORD __stdcall MprAdminConnectionRemoveQuarantine(_In_ HANDLE hRasServer, _In_ HANDLE hRasConnection, _In_ BOOL fIsIpAddress)
+fn	MprAdminUserGetInfo	dll=mprapi x86=16	DWORD __stdcall MprAdminUserGetInfo(_In_ LPCWSTR lpszServer, _In_ LPCWSTR lpszUser, _In_ DWORD dwLevel, _Out_writes_bytes_(dwLevel == 1 ? sizeof(RAS_USER_1) : sizeof(RAS_USER_0)) LPBYTE lpbBuffer)
+fn	MprAdminUserSetInfo	dll=mprapi x86=16	DWORD __stdcall MprAdminUserSetInfo(_In_ LPCWSTR lpszServer, _In_ LPCWSTR lpszUser, _In_ DWORD dwLevel, _In_reads_bytes_(dwLevel == 1 ? sizeof(RAS_USER_1) : sizeof(RAS_USER_0)) const LPBYTE lpbBuffer)
+fn	MprAdminSendUserMessage	dll=mprapi x86=12	DWORD __stdcall MprAdminSendUserMessage(_In_ MPR_SERVER_HANDLE hMprServer, _In_ HANDLE hConnection, _In_ LPWSTR lpwszMessage)
+fn	MprAdminGetPDCServer	dll=mprapi x86=12	DWORD __stdcall MprAdminGetPDCServer(_In_ LPCWSTR lpszDomain, _In_ LPCWSTR lpszServer, _Out_writes_((15 + 2) + 1) LPWSTR lpszPDCServer)
+fn	MprAdminIsServiceRunning	dll=mprapi x86=4	BOOL __stdcall MprAdminIsServiceRunning(_In_ LPWSTR lpwsServerName)
+fn	MprAdminServerConnect	dll=mprapi x86=8	DWORD __stdcall MprAdminServerConnect(_In_opt_ LPWSTR lpwsServerName, _Out_ MPR_SERVER_HANDLE *phMprServer)
+fn	MprAdminServerDisconnect	dll=mprapi x86=4	void __stdcall MprAdminServerDisconnect(_In_ MPR_SERVER_HANDLE hMprServer)
+fn	MprAdminServerGetCredentials	dll=mprapi x86=12	DWORD __stdcall MprAdminServerGetCredentials(_In_ MPR_SERVER_HANDLE hMprServer, _In_ DWORD dwLevel, _In_ LPBYTE *lplpbBuffer)
+fn	MprAdminServerSetCredentials	dll=mprapi x86=12	DWORD __stdcall MprAdminServerSetCredentials(_In_ MPR_SERVER_HANDLE hMprServer, _In_ DWORD dwLevel, _In_ LPBYTE lpbBuffer)
+fn	MprAdminBufferFree	dll=mprapi x86=4	DWORD __stdcall MprAdminBufferFree(_In_ LPVOID pBuffer)
+fn	MprAdminGetErrorString	dll=mprapi x86=8	DWORD __stdcall MprAdminGetErrorString(_In_ DWORD dwError, _Out_ LPWSTR *lplpwsErrorString)
+fn	MprAdminServerGetInfo	dll=mprapi x86=12	DWORD __stdcall MprAdminServerGetInfo(_In_ MPR_SERVER_HANDLE hMprServer, _In_ DWORD dwLevel, _Out_ LPBYTE *lplpbBuffer)
+fn	MprAdminServerSetInfo	dll=mprapi x86=12	DWORD __stdcall MprAdminServerSetInfo(_In_ MPR_SERVER_HANDLE hMprServer, _In_ DWORD dwLevel, _In_reads_bytes_(dwLevel == 1 ? sizeof(MPR_SERVER_1) : sizeof(MPR_SERVER_2)) LPBYTE lpbBuffer)
+fn	MprAdminEstablishDomainRasServer	dll=mprapi x86=12	DWORD __stdcall MprAdminEstablishDomainRasServer(_In_ LPWSTR pszDomain, _In_ LPWSTR pszMachine, _In_ BOOL bEnable)
+fn	MprAdminIsDomainRasServer	dll=mprapi x86=12	DWORD __stdcall MprAdminIsDomainRasServer(_In_ LPWSTR pszDomain, _In_ LPWSTR pszMachine, _Out_ PBOOL pbIsRasServer)
+fn	MprAdminTransportCreate	dll=mprapi x86=32	DWORD __stdcall MprAdminTransportCreate(_In_ MPR_SERVER_HANDLE hMprServer, _In_ DWORD dwTransportId, _In_opt_ LPWSTR lpwsTransportName, _In_ LPBYTE pGlobalInfo, _In_ DWORD dwGlobalInfoSize, _In_opt_ LPBYTE pClientInterfaceInfo, _In_opt_ DWORD dwClientInterfaceInfoSize, _In_ LPWSTR lpwsDLLPath)
+fn	MprAdminTransportSetInfo	dll=mprapi x86=24	DWORD __stdcall MprAdminTransportSetInfo(_In_ MPR_SERVER_HANDLE hMprServer, _In_ DWORD dwTransportId, _In_opt_ LPBYTE pGlobalInfo, _In_ DWORD dwGlobalInfoSize, _In_opt_ LPBYTE pClientInterfaceInfo, _In_ DWORD dwClientInterfaceInfoSize)
+fn	MprAdminTransportGetInfo	dll=mprapi x86=24	DWORD __stdcall MprAdminTransportGetInfo(_In_ MPR_SERVER_HANDLE hMprServer, _In_ DWORD dwTransportId, _Out_opt_ LPBYTE *ppGlobalInfo, _Out_opt_ LPDWORD lpdwGlobalInfoSize, _Out_opt_ LPBYTE *ppClientInterfaceInfo, _Out_opt_ LPDWORD lpdwClientInterfaceInfoSize)
+fn	MprAdminDeviceEnum	dll=mprapi x86=16	DWORD __stdcall MprAdminDeviceEnum(_In_ MPR_SERVER_HANDLE hMprServer, _In_ DWORD dwLevel, _Out_ LPBYTE *lplpbBuffer, _Out_ LPDWORD lpdwTotalEntries)
+fn	MprAdminInterfaceGetHandle	dll=mprapi x86=16	DWORD __stdcall MprAdminInterfaceGetHandle(_In_ MPR_SERVER_HANDLE hMprServer, _In_ LPWSTR lpwsInterfaceName, _Out_ HANDLE *phInterface, _In_ BOOL fIncludeClientInterfaces)
+fn	MprAdminInterfaceCreate	dll=mprapi x86=16	DWORD __stdcall MprAdminInterfaceCreate(_In_ MPR_SERVER_HANDLE hMprServer, _In_ DWORD dwLevel, _In_ LPBYTE lpbBuffer, _Out_ HANDLE *phInterface)
+fn	MprAdminInterfaceGetInfo	dll=mprapi x86=16	DWORD __stdcall MprAdminInterfaceGetInfo(_In_ MPR_SERVER_HANDLE hMprServer, _In_ HANDLE hInterface, _In_ DWORD dwLevel, _In_ LPBYTE *lplpbBuffer)
+fn	MprAdminInterfaceSetInfo	dll=mprapi x86=16	DWORD __stdcall MprAdminInterfaceSetInfo(_In_ MPR_SERVER_HANDLE hMprServer, _In_ HANDLE hInterface, _In_ DWORD dwLevel, _In_ LPBYTE lpbBuffer)
+fn	MprAdminInterfaceDelete	dll=mprapi x86=8	DWORD __stdcall MprAdminInterfaceDelete(_In_ MPR_SERVER_HANDLE hMprServer, _In_ HANDLE hInterface)
+fn	MprAdminInterfaceDeviceGetInfo	dll=mprapi x86=20	DWORD __stdcall MprAdminInterfaceDeviceGetInfo(_In_ MPR_SERVER_HANDLE hMprServer, _In_ HANDLE hInterface, _In_ DWORD dwIndex, _In_ DWORD dwLevel, _Out_ LPBYTE *lplpBuffer)
+fn	MprAdminInterfaceDeviceSetInfo	dll=mprapi x86=20	DWORD __stdcall MprAdminInterfaceDeviceSetInfo(_In_ MPR_SERVER_HANDLE hMprServer, _In_ HANDLE hInterface, _In_ DWORD dwIndex, _In_ DWORD dwLevel, _In_reads_bytes_(dwLevel == 1 ? sizeof(MPR_DEVICE_1) : sizeof(MPR_DEVICE_0)) LPBYTE lpbBuffer)
+fn	MprAdminInterfaceTransportRemove	dll=mprapi x86=12	DWORD __stdcall MprAdminInterfaceTransportRemove(_In_ MPR_SERVER_HANDLE hMprServer, _In_ HANDLE hInterface, _In_ DWORD dwTransportId)
+fn	MprAdminInterfaceTransportAdd	dll=mprapi x86=20	DWORD __stdcall MprAdminInterfaceTransportAdd(_In_ MPR_SERVER_HANDLE hMprServer, _In_ HANDLE hInterface, _In_ DWORD dwTransportId, _In_ LPBYTE pInterfaceInfo, _In_ DWORD dwInterfaceInfoSize)
+fn	MprAdminInterfaceTransportGetInfo	dll=mprapi x86=20	DWORD __stdcall MprAdminInterfaceTransportGetInfo(_In_ MPR_SERVER_HANDLE hMprServer, _In_ HANDLE hInterface, _In_ DWORD dwTransportId, _Out_ LPBYTE *ppInterfaceInfo, _Out_opt_ LPDWORD lpdwInterfaceInfoSize)
+fn	MprAdminInterfaceTransportSetInfo	dll=mprapi x86=20	DWORD __stdcall MprAdminInterfaceTransportSetInfo(_In_ MPR_SERVER_HANDLE hMprServer, _In_ HANDLE hInterface, _In_ DWORD dwTransportId, _In_ LPBYTE pInterfaceInfo, _In_ DWORD dwInterfaceInfoSize)
+fn	MprAdminInterfaceEnum	dll=mprapi x86=28	DWORD __stdcall MprAdminInterfaceEnum(_In_ MPR_SERVER_HANDLE hMprServer, _In_ DWORD dwLevel, LPBYTE *lplpbBuffer, _In_ DWORD dwPrefMaxLen, _Out_ LPDWORD lpdwEntriesRead, _Out_ LPDWORD lpdwTotalEntries, _In_opt_ LPDWORD lpdwResumeHandle)
+fn	MprAdminInterfaceSetCredentials	dll=mprapi x86=20	DWORD __stdcall MprAdminInterfaceSetCredentials(_In_opt_ LPWSTR lpwsServer, _In_ LPWSTR lpwsInterfaceName, _In_opt_ LPWSTR lpwsUserName, _In_opt_ LPWSTR lpwsDomainName, _In_opt_ LPWSTR lpwsPassword)
+fn	MprAdminInterfaceGetCredentials	dll=mprapi x86=20	DWORD __stdcall MprAdminInterfaceGetCredentials(_In_opt_ LPWSTR lpwsServer, _In_ LPWSTR lpwsInterfaceName, _Out_writes_opt_(256 + 1) LPWSTR lpwsUserName, _Out_writes_opt_(256 + 1) LPWSTR lpwsPassword, _Out_writes_opt_(15 + 1) LPWSTR lpwsDomainName)
+fn	MprAdminInterfaceSetCredentialsEx	dll=mprapi x86=16	DWORD __stdcall MprAdminInterfaceSetCredentialsEx(_In_ MPR_SERVER_HANDLE hMprServer, _In_ HANDLE hInterface, _In_ DWORD dwLevel, _In_ LPBYTE lpbBuffer)
+fn	MprAdminInterfaceGetCredentialsEx	dll=mprapi x86=16	DWORD __stdcall MprAdminInterfaceGetCredentialsEx(_In_ MPR_SERVER_HANDLE hMprServer, _In_ HANDLE hInterface, _In_ DWORD dwLevel, _Out_ LPBYTE *lplpbBuffer)
+fn	MprAdminInterfaceConnect	dll=mprapi x86=16	DWORD __stdcall MprAdminInterfaceConnect(_In_ MPR_SERVER_HANDLE hMprServer, _In_ HANDLE hInterface, _In_ HANDLE hEvent, _In_ BOOL fSynchronous)
+fn	MprAdminInterfaceDisconnect	dll=mprapi x86=8	DWORD __stdcall MprAdminInterfaceDisconnect(_In_ MPR_SERVER_HANDLE hMprServer, _In_ HANDLE hInterface)
+fn	MprAdminInterfaceUpdateRoutes	dll=mprapi x86=16	DWORD __stdcall MprAdminInterfaceUpdateRoutes(_In_ MPR_SERVER_HANDLE hMprServer, _In_ HANDLE hInterface, _In_ DWORD dwProtocolId, _In_ HANDLE hEvent)
+fn	MprAdminInterfaceQueryUpdateResult	dll=mprapi x86=16	DWORD __stdcall MprAdminInterfaceQueryUpdateResult(_In_ MPR_SERVER_HANDLE hMprServer, _In_ HANDLE hInterface, _In_ DWORD dwProtocolId, _Out_ LPDWORD lpdwUpdateResult)
+fn	MprAdminInterfaceUpdatePhonebookInfo	dll=mprapi x86=8	DWORD __stdcall MprAdminInterfaceUpdatePhonebookInfo(_In_ MPR_SERVER_HANDLE hMprServer, _In_ HANDLE hInterface)
+fn	MprAdminRegisterConnectionNotification	dll=mprapi x86=8	DWORD __stdcall MprAdminRegisterConnectionNotification(_In_ MPR_SERVER_HANDLE hMprServer, _In_ HANDLE hEventNotification)
+fn	MprAdminDeregisterConnectionNotification	dll=mprapi x86=8	DWORD __stdcall MprAdminDeregisterConnectionNotification(_In_ MPR_SERVER_HANDLE hMprServer, _In_ HANDLE hEventNotification)
+fn	MprAdminMIBServerConnect	dll=mprapi x86=8	DWORD __stdcall MprAdminMIBServerConnect(_In_opt_ LPWSTR lpwsServerName, _Out_ MIB_SERVER_HANDLE *phMibServer)
+fn	MprAdminMIBServerDisconnect	dll=mprapi x86=4	void __stdcall MprAdminMIBServerDisconnect(_In_ MIB_SERVER_HANDLE hMibServer)
+fn	MprAdminMIBEntryCreate	dll=mprapi x86=20	DWORD __stdcall MprAdminMIBEntryCreate(_In_ MIB_SERVER_HANDLE hMibServer, _In_ DWORD dwPid, _In_ DWORD dwRoutingPid, _In_ LPVOID lpEntry, _In_ DWORD dwEntrySize)
+fn	MprAdminMIBEntryDelete	dll=mprapi x86=20	DWORD __stdcall MprAdminMIBEntryDelete(_In_ MIB_SERVER_HANDLE hMibServer, _In_ DWORD dwProtocolId, _In_ DWORD dwRoutingPid, _In_ LPVOID lpEntry, _In_ DWORD dwEntrySize)
+fn	MprAdminMIBEntrySet	dll=mprapi x86=20	DWORD __stdcall MprAdminMIBEntrySet(_In_ MIB_SERVER_HANDLE hMibServer, _In_ DWORD dwProtocolId, _In_ DWORD dwRoutingPid, _In_ LPVOID lpEntry, _In_ DWORD dwEntrySize)
+fn	MprAdminMIBEntryGet	dll=mprapi x86=28	DWORD __stdcall MprAdminMIBEntryGet(_In_ MIB_SERVER_HANDLE hMibServer, _In_ DWORD dwProtocolId, _In_ DWORD dwRoutingPid, _In_ LPVOID lpInEntry, _In_ DWORD dwInEntrySize, _Out_ LPVOID *lplpOutEntry, _Out_ LPDWORD lpOutEntrySize)
+fn	MprAdminMIBEntryGetFirst	dll=mprapi x86=28	DWORD __stdcall MprAdminMIBEntryGetFirst(_In_ MIB_SERVER_HANDLE hMibServer, _In_ DWORD dwProtocolId, _In_ DWORD dwRoutingPid, _In_ LPVOID lpInEntry, _In_ DWORD dwInEntrySize, _Out_ LPVOID *lplpOutEntry, _Out_ LPDWORD lpOutEntrySize)
+fn	MprAdminMIBEntryGetNext	dll=mprapi x86=28	DWORD __stdcall MprAdminMIBEntryGetNext(_In_ MIB_SERVER_HANDLE hMibServer, _In_ DWORD dwProtocolId, _In_ DWORD dwRoutingPid, _In_ LPVOID lpInEntry, _In_ DWORD dwInEntrySize, _Out_ LPVOID *lplpOutEntry, _Out_ LPDWORD lpOutEntrySize)
+fn	MprAdminMIBBufferFree	dll=mprapi x86=4	DWORD __stdcall MprAdminMIBBufferFree(_In_ LPVOID pBuffer)
+fn	MprConfigServerInstall	dll=mprapi x86=8	DWORD __stdcall MprConfigServerInstall(_In_ DWORD dwLevel, _In_ PVOID pBuffer)
+fn	MprConfigServerConnect	dll=mprapi x86=8	DWORD __stdcall MprConfigServerConnect(_In_opt_ LPWSTR lpwsServerName, _Out_ HANDLE *phMprConfig)
+fn	MprConfigServerDisconnect	dll=mprapi x86=4	void __stdcall MprConfigServerDisconnect(_In_ HANDLE hMprConfig)
+fn	MprConfigServerRefresh	dll=mprapi x86=4	DWORD __stdcall MprConfigServerRefresh(_In_ HANDLE hMprConfig)
+fn	MprConfigBufferFree	dll=mprapi x86=4	DWORD __stdcall MprConfigBufferFree(_In_ LPVOID pBuffer)
+fn	MprConfigServerGetInfo	dll=mprapi x86=12	DWORD __stdcall MprConfigServerGetInfo(_In_ HANDLE hMprConfig, _In_ DWORD dwLevel, _Out_ LPBYTE *lplpbBuffer)
+fn	MprConfigServerSetInfo	dll=mprapi x86=12	DWORD __stdcall MprConfigServerSetInfo(_In_ MPR_SERVER_HANDLE hMprServer, _In_ DWORD dwLevel, _In_reads_bytes_(dwLevel == 1 ? sizeof(MPR_SERVER_1) : sizeof(MPR_SERVER_2)) LPBYTE lpbBuffer)
+fn	MprConfigServerBackup	dll=mprapi x86=8	DWORD __stdcall MprConfigServerBackup(_In_ HANDLE hMprConfig, _In_ LPWSTR lpwsPath)
+fn	MprConfigServerRestore	dll=mprapi x86=8	DWORD __stdcall MprConfigServerRestore(_In_ HANDLE hMprConfig, _In_ LPWSTR lpwsPath)
+fn	MprConfigTransportCreate	dll=mprapi x86=36	DWORD __stdcall MprConfigTransportCreate(_In_ HANDLE hMprConfig, _In_ DWORD dwTransportId, _In_opt_ LPWSTR lpwsTransportName, _In_reads_bytes_(dwGlobalInfoSize) LPBYTE pGlobalInfo, _In_ DWORD dwGlobalInfoSize, _In_reads_bytes_opt_(dwClientInterfaceInfoSize) LPBYTE pClientInterfaceInfo, _In_opt_ DWORD dwClientInterfaceInfoSize, _In_opt_ LPWSTR lpwsDLLPath, _Out_ HANDLE *phRouterTransport)
+fn	MprConfigTransportDelete	dll=mprapi x86=8	DWORD __stdcall MprConfigTransportDelete(_In_ HANDLE hMprConfig, _In_ HANDLE hRouterTransport)
+fn	MprConfigTransportGetHandle	dll=mprapi x86=12	DWORD __stdcall MprConfigTransportGetHandle(_In_ HANDLE hMprConfig, _In_ DWORD dwTransportId, _Out_ HANDLE *phRouterTransport)
+fn	MprConfigTransportSetInfo	dll=mprapi x86=28	DWORD __stdcall MprConfigTransportSetInfo(_In_ HANDLE hMprConfig, _In_ HANDLE hRouterTransport, _In_reads_bytes_opt_(dwGlobalInfoSize) LPBYTE pGlobalInfo, _In_opt_ DWORD dwGlobalInfoSize, _In_reads_bytes_opt_(dwClientInterfaceInfoSize) LPBYTE pClientInterfaceInfo, _In_opt_ DWORD dwClientInterfaceInfoSize, _In_opt_ LPWSTR lpwsDLLPath)
+fn	MprConfigTransportGetInfo	dll=mprapi x86=28	DWORD __stdcall MprConfigTransportGetInfo(_In_ HANDLE hMprConfig, _In_ HANDLE hRouterTransport, _Inout_opt_ LPBYTE *ppGlobalInfo, _Out_opt_ LPDWORD lpdwGlobalInfoSize, _Inout_opt_ LPBYTE *ppClientInterfaceInfo, _Out_opt_ LPDWORD lpdwClientInterfaceInfoSize, _Inout_ LPWSTR *lplpwsDLLPath)
+fn	MprConfigTransportEnum	dll=mprapi x86=28	DWORD __stdcall MprConfigTransportEnum(_In_ HANDLE hMprConfig, _In_ DWORD dwLevel, LPBYTE *lplpBuffer, _In_ DWORD dwPrefMaxLen, _Out_ LPDWORD lpdwEntriesRead, _Out_ LPDWORD lpdwTotalEntries, _Inout_opt_ LPDWORD lpdwResumeHandle)
+fn	MprConfigInterfaceCreate	dll=mprapi x86=16	DWORD __stdcall MprConfigInterfaceCreate(_In_ HANDLE hMprConfig, _In_ DWORD dwLevel, _In_reads_bytes_(dwLevel == 1 ? sizeof(MPR_INTERFACE_1) : sizeof(MPR_INTERFACE_0)) LPBYTE lpbBuffer, _Out_ HANDLE *phRouterInterface)
+fn	MprConfigInterfaceDelete	dll=mprapi x86=8	DWORD __stdcall MprConfigInterfaceDelete(_In_ HANDLE hMprConfig, _In_ HANDLE hRouterInterface)
+fn	MprConfigInterfaceGetHandle	dll=mprapi x86=12	DWORD __stdcall MprConfigInterfaceGetHandle(_In_ HANDLE hMprConfig, _In_ LPWSTR lpwsInterfaceName, _Out_ HANDLE *phRouterInterface)
+fn	MprConfigInterfaceGetInfo	dll=mprapi x86=20	DWORD __stdcall MprConfigInterfaceGetInfo(_In_ HANDLE hMprConfig, _In_ HANDLE hRouterInterface, _In_ DWORD dwLevel, _Inout_ LPBYTE *lplpBuffer, _Out_ LPDWORD lpdwBufferSize)
+fn	MprConfigInterfaceSetInfo	dll=mprapi x86=16	DWORD __stdcall MprConfigInterfaceSetInfo(_In_ HANDLE hMprConfig, _In_ HANDLE hRouterInterface, _In_ DWORD dwLevel, _In_reads_bytes_(dwLevel == 1 ? sizeof(MPR_INTERFACE_1) : sizeof(MPR_INTERFACE_0)) LPBYTE lpbBuffer)
+fn	MprConfigInterfaceEnum	dll=mprapi x86=28	DWORD __stdcall MprConfigInterfaceEnum(_In_ HANDLE hMprConfig, _In_ DWORD dwLevel, LPBYTE *lplpBuffer, _In_ DWORD dwPrefMaxLen, _Out_ LPDWORD lpdwEntriesRead, _Out_ LPDWORD lpdwTotalEntries, _Inout_opt_ LPDWORD lpdwResumeHandle)
+fn	MprConfigInterfaceTransportAdd	dll=mprapi x86=28	DWORD __stdcall MprConfigInterfaceTransportAdd(_In_ HANDLE hMprConfig, _In_ HANDLE hRouterInterface, _In_ DWORD dwTransportId, _In_opt_ LPWSTR lpwsTransportName, _In_reads_bytes_(dwInterfaceInfoSize) LPBYTE pInterfaceInfo, _In_ DWORD dwInterfaceInfoSize, _Out_ HANDLE *phRouterIfTransport)
+fn	MprConfigInterfaceTransportRemove	dll=mprapi x86=12	DWORD __stdcall MprConfigInterfaceTransportRemove(_In_ HANDLE hMprConfig, _In_ HANDLE hRouterInterface, _In_ HANDLE hRouterIfTransport)
+fn	MprConfigInterfaceTransportGetHandle	dll=mprapi x86=16	DWORD __stdcall MprConfigInterfaceTransportGetHandle(_In_ HANDLE hMprConfig, _In_ HANDLE hRouterInterface, _In_ DWORD dwTransportId, _Out_ HANDLE *phRouterIfTransport)
+fn	MprConfigInterfaceTransportGetInfo	dll=mprapi x86=20	DWORD __stdcall MprConfigInterfaceTransportGetInfo(_In_ HANDLE hMprConfig, _In_ HANDLE hRouterInterface, _In_ HANDLE hRouterIfTransport, LPBYTE *ppInterfaceInfo, _Out_opt_ LPDWORD lpdwInterfaceInfoSize)
+fn	MprConfigInterfaceTransportSetInfo	dll=mprapi x86=20	DWORD __stdcall MprConfigInterfaceTransportSetInfo(_In_ HANDLE hMprConfig, _In_ HANDLE hRouterInterface, _In_ HANDLE hRouterIfTransport, _In_reads_bytes_opt_(dwInterfaceInfoSize) LPBYTE pInterfaceInfo, _In_ DWORD dwInterfaceInfoSize)
+fn	MprConfigInterfaceTransportEnum	dll=mprapi x86=32	DWORD __stdcall MprConfigInterfaceTransportEnum(_In_ HANDLE hMprConfig, _In_ HANDLE hRouterInterface, _In_ DWORD dwLevel, LPBYTE *lplpBuffer, _In_ DWORD dwPrefMaxLen, _Out_ LPDWORD lpdwEntriesRead, _Out_ LPDWORD lpdwTotalEntries, _Inout_opt_ LPDWORD lpdwResumeHandle)
+fn	MprConfigGetFriendlyName	dll=mprapi x86=16	DWORD __stdcall MprConfigGetFriendlyName(_In_ HANDLE hMprConfig, _In_ PWSTR pszGuidName, _Out_writes_bytes_(dwBufferSize) PWCHAR pszBuffer, _In_ DWORD dwBufferSize)
+fn	MprConfigGetGuidName	dll=mprapi x86=16	DWORD __stdcall MprConfigGetGuidName(_In_ HANDLE hMprConfig, _In_ PWSTR pszFriendlyName, _Out_writes_bytes_(dwBufferSize) PWCHAR pszBuffer, _In_ DWORD dwBufferSize)
+fn	MprConfigFilterGetInfo	dll=mprapi x86=16	DWORD __stdcall MprConfigFilterGetInfo(_In_ HANDLE hMprConfig, _In_ DWORD dwLevel, _In_ DWORD dwTransportId, _Inout_updates_bytes_(sizeof(MPR_FILTER_0)) LPBYTE lpBuffer)
+fn	MprConfigFilterSetInfo	dll=mprapi x86=16	DWORD __stdcall MprConfigFilterSetInfo(_In_ HANDLE hMprConfig, _In_ DWORD dwLevel, _In_ DWORD dwTransportId, _In_ LPBYTE lpBuffer)
+fn	MprInfoCreate	dll=mprapi x86=8	DWORD __stdcall MprInfoCreate(_In_ DWORD dwVersion, _Out_ LPVOID *lplpNewHeader)
+fn	MprInfoDelete	dll=mprapi x86=4	DWORD __stdcall MprInfoDelete(_In_ LPVOID lpHeader)
+fn	MprInfoRemoveAll	dll=mprapi x86=8	DWORD __stdcall MprInfoRemoveAll(_In_ LPVOID lpHeader, _Out_ LPVOID *lplpNewHeader)
+fn	MprInfoDuplicate	dll=mprapi x86=8	DWORD __stdcall MprInfoDuplicate(_In_ LPVOID lpHeader, _Out_ LPVOID *lplpNewHeader)
+fn	MprInfoBlockAdd	dll=mprapi x86=24	DWORD __stdcall MprInfoBlockAdd(_In_ LPVOID lpHeader, _In_ DWORD dwInfoType, _In_ DWORD dwItemSize, _In_ DWORD dwItemCount, _In_reads_bytes_(dwItemSize *dwItemCount) LPBYTE lpItemData, _Out_ LPVOID *lplpNewHeader)
+fn	MprInfoBlockRemove	dll=mprapi x86=12	DWORD __stdcall MprInfoBlockRemove(_In_ LPVOID lpHeader, _In_ DWORD dwInfoType, _Out_ LPVOID *lplpNewHeader)
+fn	MprInfoBlockSet	dll=mprapi x86=24	DWORD __stdcall MprInfoBlockSet(_In_ LPVOID lpHeader, _In_ DWORD dwInfoType, _In_ DWORD dwItemSize, _In_ DWORD dwItemCount, _In_reads_bytes_(dwItemSize *dwItemCount) LPBYTE lpItemData, _Out_ LPVOID *lplpNewHeader)
+fn	MprInfoBlockFind	dll=mprapi x86=20	DWORD __stdcall MprInfoBlockFind(_In_ LPVOID lpHeader, _In_ DWORD dwInfoType, _Out_ LPDWORD lpdwItemSize, _Out_ LPDWORD lpdwItemCount, LPBYTE *lplpItemData)
+fn	MprInfoBlockQuerySize	dll=mprapi x86=4	DWORD __stdcall MprInfoBlockQuerySize(_In_ LPVOID lpHeader)
+type	ROUTER_INTERFACE_TYPE		typedef enum _ROUTER_INTERFACE_TYPE { ROUTER_IF_TYPE_CLIENT, ROUTER_IF_TYPE_HOME_ROUTER, ROUTER_IF_TYPE_FULL_ROUTER, ROUTER_IF_TYPE_DEDICATED, ROUTER_IF_TYPE_INTERNAL, ROUTER_IF_TYPE_LOOPBACK, ROUTER_IF_TYPE_TUNNEL1, ROUTER_IF_TYPE_DIALOUT, ROUTER_IF_TYPE_MAX } ROUTER_INTERFACE_TYPE
+type	RAS_QUARANTINE_STATE		typedef enum _RAS_QUARANTINE_STATE { RAS_QUAR_STATE_NORMAL = 0, RAS_QUAR_STATE_QUARANTINE = 1, RAS_QUAR_STATE_PROBATION = 2, RAS_QUAR_STATE_NOT_CAPABLE = 3 } RAS_QUARANTINE_STATE
+type	RAS_SERVER_HANDLE		typedef HANDLE RAS_SERVER_HANDLE
+type	MPR_SERVER_HANDLE		typedef HANDLE MPR_SERVER_HANDLE
+type	MIB_SERVER_HANDLE		typedef HANDLE MIB_SERVER_HANDLE
+type	MPRAPI_OBJECT_HEADER,PMPRAPI_OBJECT_HEADER		typedef struct _MPRAPI_OBJECT_HEADER { UCHAR revision; UCHAR type; USHORT size; } MPRAPI_OBJECT_HEADER, *PMPRAPI_OBJECT_HEADER
+type	PPP_PROJECTION_INFO,PPPP_PROJECTION_INFO		typedef struct _PPP_PROJECTION_INFO { DWORD dwIPv4NegotiationError; WCHAR wszAddress[15 + 1]; WCHAR wszRemoteAddress[15 + 1]; DWORD dwIPv4Options; DWORD dwIPv4RemoteOptions; ULONG64 IPv4SubInterfaceIndex; DWORD dwIPv6NegotiationError; BYTE bInterfaceIdentifier[8]; BYTE bRemoteInterfaceIdentifier[8]; BYTE bPrefix[8]; DWORD dwPrefixLength; ULONG64 IPv6SubInterfaceIndex; DWORD dwLcpError; DWORD dwAuthenticationProtocol; DWORD dwAuthenticationData; DWORD dwRemoteAuthenticationProtocol; DWORD dwRemoteAuthenticationData; DWORD dwLcpTerminateReason; DWORD dwLcpRemoteTerminateReason; DWORD dwLcpOptions; DWORD dwLcpRemoteOptions; DWORD dwEapTypeId; DWORD dwRemoteEapTypeId; DWORD dwCcpError; DWORD dwCompressionAlgorithm; DWORD dwCcpOptions; DWORD dwRemoteCompressionAlgorithm; DWORD dwCcpRemoteOptions; } PPP_PROJECTION_INFO, *PPPP_PROJECTION_INFO
+type	IKEV2_PROJECTION_INFO,PIKEV2_PROJECTION_INFO		typedef struct _IKEV2_PROJECTION_INFO { DWORD dwIPv4NegotiationError; WCHAR wszAddress[15 + 1]; WCHAR wszRemoteAddress[15 + 1]; ULONG64 IPv4SubInterfaceIndex; DWORD dwIPv6NegotiationError; BYTE bInterfaceIdentifier[8]; BYTE bRemoteInterfaceIdentifier[8]; BYTE bPrefix[8]; DWORD dwPrefixLength; ULONG64 IPv6SubInterfaceIndex; DWORD dwOptions; DWORD dwAuthenticationProtocol; DWORD dwEapTypeId; DWORD dwCompressionAlgorithm; DWORD dwEncryptionMethod; } IKEV2_PROJECTION_INFO, *PIKEV2_PROJECTION_INFO
+type	PROJECTION_INFO,PPROJECTION_INFO		typedef struct _PROJECTION_INFO { UCHAR projectionInfoType; union { PPP_PROJECTION_INFO PppProjectionInfo; IKEV2_PROJECTION_INFO Ikev2ProjectionInfo; }; } PROJECTION_INFO, *PPROJECTION_INFO
+type	RAS_CONNECTION_EX,PRAS_CONNECTION_EX		typedef struct _RAS_CONNECTION_EX { MPRAPI_OBJECT_HEADER Header; DWORD dwConnectDuration; ROUTER_INTERFACE_TYPE dwInterfaceType; DWORD dwConnectionFlags; WCHAR wszInterfaceName[256 + 1]; WCHAR wszUserName[256 + 1]; WCHAR wszLogonDomain[15 + 1]; WCHAR wszRemoteComputer[16 + 1]; GUID guid; RAS_QUARANTINE_STATE rasQuarState; FILETIME probationTime; DWORD dwBytesXmited; DWORD dwBytesRcved; DWORD dwFramesXmited; DWORD dwFramesRcved; DWORD dwCrcErr; DWORD dwTimeoutErr; DWORD dwAlignmentErr; DWORD dwHardwareOverrunErr; DWORD dwFramingErr; DWORD dwBufferOverrunErr; DWORD dwCompressionRatioIn; DWORD dwCompressionRatioOut; DWORD dwNumSwitchOvers; WCHAR wszRemoteEndpointAddress[64 + 1]; WCHAR wszLocalEndpointAddress[64 + 1]; PROJECTION_INFO ProjectionInfo; HANDLE hConnection; HANDLE hInterface; } RAS_CONNECTION_EX, *PRAS_CONNECTION_EX
+type	ROUTER_CUSTOM_IKEv2_POLICY0,PROUTER_CUSTOM_IKEv2_POLICY0,ROUTER_CUSTOM_L2TP_POLICY0,PROUTER_CUSTOM_L2TP_POLICY0		typedef struct _ROUTER_CUSTOM_IKEv2_POLICY0 { DWORD dwIntegrityMethod; DWORD dwEncryptionMethod; DWORD dwCipherTransformConstant; DWORD dwAuthTransformConstant; DWORD dwPfsGroup; DWORD dwDhGroup; } ROUTER_CUSTOM_IKEv2_POLICY0, *PROUTER_CUSTOM_IKEv2_POLICY0, ROUTER_CUSTOM_L2TP_POLICY0, *PROUTER_CUSTOM_L2TP_POLICY0
+type	MPR_CERT_EKU,PMPR_CERT_EKU		typedef struct _MPR_CERT_EKU { DWORD dwSize; BOOL IsEKUOID; WCHAR *pwszEKU; } MPR_CERT_EKU, *PMPR_CERT_EKU
+type	VPN_TS_IP_ADDRESS,PVPN_TS_IP_ADDRESS		typedef struct _VPN_TS_IP_ADDRESS { USHORT Type; union { IN_ADDR v4; IN6_ADDR v6; }; } VPN_TS_IP_ADDRESS, *PVPN_TS_IP_ADDRESS
+type	MPR_VPN_TS_TYPE		typedef enum _MPR_VPN_TS_TYPE { MPR_VPN_TS_IPv4_ADDR_RANGE = 7, MPR_VPN_TS_IPv6_ADDR_RANGE = 8 } MPR_VPN_TS_TYPE
+type	MPR_VPN_TRAFFIC_SELECTOR,PMPR_VPN_TRAFFIC_SELECTOR		typedef struct _MPR_VPN_SELECTOR { MPR_VPN_TS_TYPE type; UINT8 protocolId; UINT16 portStart; UINT16 portEnd; UINT16 tsPayloadId; VPN_TS_IP_ADDRESS addrStart; VPN_TS_IP_ADDRESS addrEnd; } MPR_VPN_TRAFFIC_SELECTOR, *PMPR_VPN_TRAFFIC_SELECTOR
+type	MPR_VPN_TRAFFIC_SELECTORS,PMPR_VPN_TRAFFIC_SELECTORS		typedef struct _MPR_VPN_TRAFFIC_SELECTORS { DWORD numTsi; DWORD numTsr; PMPR_VPN_TRAFFIC_SELECTOR tsI; PMPR_VPN_TRAFFIC_SELECTOR tsR; } MPR_VPN_TRAFFIC_SELECTORS, *PMPR_VPN_TRAFFIC_SELECTORS
+type	ROUTER_IKEv2_IF_CUSTOM_CONFIG2,PROUTER_IKEv2_IF_CUSTOM_CONFIG2		typedef struct _ROUTER_IKEv2_IF_CUSTOM_CONFIG2 { DWORD dwSaLifeTime; DWORD dwSaDataSize; CERT_NAME_BLOB certificateName; ROUTER_CUSTOM_IKEv2_POLICY0 *customPolicy; CRYPT_HASH_BLOB certificateHash; DWORD dwMmSaLifeTime; MPR_VPN_TRAFFIC_SELECTORS vpnTrafficSelectors; } ROUTER_IKEv2_IF_CUSTOM_CONFIG2, *PROUTER_IKEv2_IF_CUSTOM_CONFIG2
+type	MPR_IF_CUSTOMINFOEX2,PMPR_IF_CUSTOMINFOEX2		typedef struct _MPR_IF_CUSTOMINFOEX2 { MPRAPI_OBJECT_HEADER Header; DWORD dwFlags; ROUTER_IKEv2_IF_CUSTOM_CONFIG2 customIkev2Config; } MPR_IF_CUSTOMINFOEX2, *PMPR_IF_CUSTOMINFOEX2
+type	IKEV2_TUNNEL_CONFIG_PARAMS4,PIKEV2_TUNNEL_CONFIG_PARAMS4		typedef struct _IKEV2_TUNNEL_CONFIG_PARAMS4 { DWORD dwIdleTimeout; DWORD dwNetworkBlackoutTime; DWORD dwSaLifeTime; DWORD dwSaDataSizeForRenegotiation; DWORD dwConfigOptions; DWORD dwTotalCertificates; CERT_NAME_BLOB *certificateNames; CERT_NAME_BLOB machineCertificateName; DWORD dwEncryptionType; PROUTER_CUSTOM_IKEv2_POLICY0 customPolicy; DWORD dwTotalEkus; PMPR_CERT_EKU certificateEKUs; CRYPT_HASH_BLOB machineCertificateHash; DWORD dwMmSaLifeTime; } IKEV2_TUNNEL_CONFIG_PARAMS4, *PIKEV2_TUNNEL_CONFIG_PARAMS4
+type	L2TP_TUNNEL_CONFIG_PARAMS2,PL2TP_TUNNEL_CONFIG_PARAMS2		typedef struct _L2TP_TUNNEL_CONFIG_PARAMS2 { DWORD dwIdleTimeout; DWORD dwEncryptionType; DWORD dwSaLifeTime; DWORD dwSaDataSizeForRenegotiation; PROUTER_CUSTOM_L2TP_POLICY0 customPolicy; DWORD dwMmSaLifeTime; } L2TP_TUNNEL_CONFIG_PARAMS2, *PL2TP_TUNNEL_CONFIG_PARAMS2
+type	IKEV2_CONFIG_PARAMS,PIKEV2_CONFIG_PARAMS		typedef struct _IKEV2_CONFIG_PARAMS { DWORD dwNumPorts; DWORD dwPortFlags; DWORD dwTunnelConfigParamFlags; IKEV2_TUNNEL_CONFIG_PARAMS4 TunnelConfigParams; } IKEV2_CONFIG_PARAMS, *PIKEV2_CONFIG_PARAMS
+type	PPTP_CONFIG_PARAMS,PPPTP_CONFIG_PARAMS		typedef struct _PPTP_CONFIG_PARAMS { DWORD dwNumPorts; DWORD dwPortFlags; } PPTP_CONFIG_PARAMS, *PPPTP_CONFIG_PARAMS
+type	L2TP_CONFIG_PARAMS1,PL2TP_CONFIG_PARAMS1		typedef struct _L2TP_CONFIG_PARAMS1 { DWORD dwNumPorts; DWORD dwPortFlags; DWORD dwTunnelConfigParamFlags; L2TP_TUNNEL_CONFIG_PARAMS2 TunnelConfigParams; } L2TP_CONFIG_PARAMS1, *PL2TP_CONFIG_PARAMS1
+type	GRE_CONFIG_PARAMS0,PGRE_CONFIG_PARAMS0		typedef struct _GRE_CONFIG_PARAMS0 { DWORD dwNumPorts; DWORD dwPortFlags; } GRE_CONFIG_PARAMS0, *PGRE_CONFIG_PARAMS0
+type	SSTP_CERT_INFO,PSSTP_CERT_INFO		typedef struct _SSTP_CERT_INFO { BOOL isDefault; CRYPT_HASH_BLOB certBlob; } SSTP_CERT_INFO, *PSSTP_CERT_INFO
+type	SSTP_CONFIG_PARAMS,PSSTP_CONFIG_PARAMS		typedef struct _SSTP_CONFIG_PARAMS { DWORD dwNumPorts; DWORD dwPortFlags; BOOL isUseHttps; DWORD certAlgorithm; SSTP_CERT_INFO sstpCertDetails; } SSTP_CONFIG_PARAMS, *PSSTP_CONFIG_PARAMS
+type	MPRAPI_TUNNEL_CONFIG_PARAMS1,PMPRAPI_TUNNEL_CONFIG_PARAMS1		typedef struct _MPRAPI_TUNNEL_CONFIG_PARAMS1 { IKEV2_CONFIG_PARAMS IkeConfigParams; PPTP_CONFIG_PARAMS PptpConfigParams; L2TP_CONFIG_PARAMS1 L2tpConfigParams; SSTP_CONFIG_PARAMS SstpConfigParams; GRE_CONFIG_PARAMS0 GREConfigParams; } MPRAPI_TUNNEL_CONFIG_PARAMS1, *PMPRAPI_TUNNEL_CONFIG_PARAMS1
+type	MPR_SERVER_EX1,PMPR_SERVER_EX1		typedef struct _MPR_SERVER_EX1 { MPRAPI_OBJECT_HEADER Header; DWORD fLanOnlyMode; DWORD dwUpTime; DWORD dwTotalPorts; DWORD dwPortsInUse; DWORD Reserved; MPRAPI_TUNNEL_CONFIG_PARAMS1 ConfigParams; } MPR_SERVER_EX1, *PMPR_SERVER_EX1
+type	MPR_SERVER_SET_CONFIG_EX1,PMPR_SERVER_SET_CONFIG_EX1		typedef struct _MPR_SERVER_SET_CONFIG_EX1 { MPRAPI_OBJECT_HEADER Header; DWORD setConfigForProtocols; MPRAPI_TUNNEL_CONFIG_PARAMS1 ConfigParams; } MPR_SERVER_SET_CONFIG_EX1, *PMPR_SERVER_SET_CONFIG_EX1
+type	RAS_UPDATE_CONNECTION,PRAS_UPDATE_CONNECTION		typedef struct RAS_UPDATE_CONNECTION_ { MPRAPI_OBJECT_HEADER Header; DWORD dwIfIndex; WCHAR wszLocalEndpointAddress[64 + 1]; WCHAR wszRemoteEndpointAddress[64 + 1]; } RAS_UPDATE_CONNECTION, *PRAS_UPDATE_CONNECTION
+const	PID_IPX	43
+const	PID_IP	33
+const	PID_IPV6	87
+const	PID_NBF	63
+const	PID_ATALK	41
+const	MPR_INTERFACE_OUT_OF_RESOURCES	1
+const	MPR_INTERFACE_ADMIN_DISABLED	2
+const	MPR_INTERFACE_CONNECTION_FAILURE	4
+const	MPR_INTERFACE_SERVICE_PAUSED	8
+const	MPR_INTERFACE_DIALOUT_HOURS_RESTRICTION	16
+const	MPR_INTERFACE_NO_MEDIA_SENSE	32
+const	MPR_INTERFACE_NO_DEVICE	64
+const	MPR_MaxDeviceType	16
+const	MPR_MaxPhoneNumber	128
+const	MPR_MaxIpAddress	15
+const	MPR_MaxIpxAddress	21
+const	MPR_MaxEntryName	256
+const	MPR_MaxDeviceName	128
+const	MPR_MaxCallbackNumber	128
+const	MPR_MaxAreaCode	10
+const	MPR_MaxPadType	32
+const	MPR_MaxX25Address	200
+const	MPR_MaxFacilities	200
+const	MPR_MaxUserData	200
+const	MPRIO_SpecificIpAddr	2
+const	MPRIO_SpecificNameServers	4
+const	MPRIO_IpHeaderCompression	8
+const	MPRIO_RemoteDefaultGateway	16
+const	MPRIO_DisableLcpExtensions	32
+const	MPRIO_SwCompression	512
+const	MPRIO_RequireEncryptedPw	1024
+const	MPRIO_RequireMsEncryptedPw	2048
+const	MPRIO_RequireDataEncryption	4096
+const	MPRIO_NetworkLogon	8192
+const	MPRIO_PromoteAlternates	32768
+const	MPRIO_SecureLocalFiles	65536
+const	MPRIO_RequireEAP	131072
+const	MPRIO_RequirePAP	262144
+const	MPRIO_RequireSPAP	524288
+const	MPRIO_SharedPhoneNumbers	8388608
+const	MPRIO_RequireCHAP	134217728
+const	MPRIO_RequireMsCHAP	268435456
+const	MPRIO_RequireMsCHAP2	536870912
+const	MPRIO_IpSecPreSharedKey	2147483648
+const	MPRIO_RequireMachineCertificates	16777216
+const	MPRIO_UsePreSharedKeyForIkev2Initiator	33554432
+const	MPRIO_UsePreSharedKeyForIkev2Responder	67108864
+const	MPRNP_Ipx	2
+const	MPRNP_Ip	4
+const	MPRNP_Ipv6	8
+const	MPRET_Phone	1
+const	MPRET_Vpn	2
+const	MPRDM_DialFirst	0
+const	MPRDM_DialAll	1
+const	MPRDM_DialAsNeeded	2
+const	MPRIDS_Disabled	4294967295
+const	MPRIDS_UseGlobalValue	0
+const	MPR_ET_None	0
+const	MPR_ET_Require	1
+const	MPR_ET_RequireMax	2
+const	MPR_ET_Optional	3
+const	MPR_VS_Default	0
+const	MPR_VS_PptpOnly	1
+const	MPR_VS_PptpFirst	2
+const	MPR_VS_L2tpOnly	3
+const	MPR_VS_L2tpFirst	4
+const	MPR_VS_Ikev2Only	7
+const	MPR_VS_Ikev2First	8
+const	MPR_ENABLE_RAS_ON_DEVICE	1
+const	MPR_ENABLE_ROUTING_ON_DEVICE	2
+const	IPADDRESSLEN	15
+const	IPXADDRESSLEN	22
+const	ATADDRESSLEN	32
+const	MAXIPADRESSLEN	64
+const	PPP_IPCP_VJ	1
+const	PPP_CCP_COMPRESSION	1
+const	PPP_CCP_ENCRYPTION40BITOLD	16
+const	PPP_CCP_ENCRYPTION40BIT	32
+const	PPP_CCP_ENCRYPTION128BIT	64
+const	PPP_CCP_ENCRYPTION56BIT	128
+const	PPP_CCP_HISTORYLESS	16777216
+const	PPP_LCP_PAP	49187
+const	PPP_LCP_SPAP	49191
+const	PPP_LCP_CHAP	49699
+const	PPP_LCP_EAP	49703
+const	PPP_LCP_CHAP_MD5	5
+const	PPP_LCP_CHAP_MS	128
+const	PPP_LCP_CHAP_MSV2	129
+const	PPP_LCP_MULTILINK_FRAMING	1
+const	PPP_LCP_PFC	2
+const	PPP_LCP_ACFC	4
+const	PPP_LCP_SSHF	8
+const	PPP_LCP_DES_56	16
+const	PPP_LCP_3_DES	32
+const	PPP_LCP_AES_128	64
+const	PPP_LCP_AES_256	128
+const	PPP_LCP_AES_192	256
+const	PPP_LCP_GCM_AES_128	512
+const	PPP_LCP_GCM_AES_192	1024
+const	PPP_LCP_GCM_AES_256	2048
+const	RAS_FLAGS_PPP_CONNECTION	1
+const	RAS_FLAGS_MESSENGER_PRESENT	2
+const	RAS_FLAGS_QUARANTINE_PRESENT	8
+const	RAS_FLAGS_DORMANT	32
+const	RASPRIV_NoCallback	1
+const	RASPRIV_AdminSetCallback	2
+const	RASPRIV_CallerSetCallback	4
+const	RASPRIV_DialinPrivilege	8
+const	RASPRIV2_DialinPolicy	1
+const	RASPRIV_CallbackType	7
+const	MPRAPI_IKEV2_AUTH_USING_CERT	1
+const	MPRAPI_IKEV2_AUTH_USING_EAP	2
+const	MPRAPI_PPP_PROJECTION_INFO_TYPE	1
+const	MPRAPI_IKEV2_PROJECTION_INFO_TYPE	2
+const	MPRAPI_RAS_CONNECTION_OBJECT_REVISION_1	1
+const	MPRAPI_MPR_IF_CUSTOM_CONFIG_OBJECT_REVISION_1	1
+const	MPRAPI_IF_CUSTOM_CONFIG_FOR_IKEV2	1
+const	MPRAPI_MPR_IF_CUSTOM_CONFIG_OBJECT_REVISION_3	3
+const	MPRAPI_MPR_IF_CUSTOM_CONFIG_OBJECT_REVISION_2	2
+const	MPRAPI_IKEV2_SET_TUNNEL_CONFIG_PARAMS	1
+const	MPRAPI_L2TP_SET_TUNNEL_CONFIG_PARAMS	1
+const	MAX_SSTP_HASH_SIZE	32
+const	MPRAPI_MPR_SERVER_OBJECT_REVISION_1	1
+const	MPRAPI_MPR_SERVER_OBJECT_REVISION_2	2
+const	MPRAPI_MPR_SERVER_OBJECT_REVISION_3	3
+const	MPRAPI_MPR_SERVER_OBJECT_REVISION_4	4
+const	MPRAPI_MPR_SERVER_OBJECT_REVISION_5	5
+const	MPRAPI_MPR_SERVER_SET_CONFIG_OBJECT_REVISION_1	1
+const	MPRAPI_MPR_SERVER_SET_CONFIG_OBJECT_REVISION_2	2
+const	MPRAPI_MPR_SERVER_SET_CONFIG_OBJECT_REVISION_3	3
+const	MPRAPI_MPR_SERVER_SET_CONFIG_OBJECT_REVISION_4	4
+const	MPRAPI_MPR_SERVER_SET_CONFIG_OBJECT_REVISION_5	5
+const	MPRAPI_SET_CONFIG_PROTOCOL_FOR_PPTP	1
+const	MPRAPI_SET_CONFIG_PROTOCOL_FOR_L2TP	2
+const	MPRAPI_SET_CONFIG_PROTOCOL_FOR_SSTP	4
+const	MPRAPI_SET_CONFIG_PROTOCOL_FOR_IKEV2	8
+const	MPRAPI_SET_CONFIG_PROTOCOL_FOR_GRE	16
+const	ALLOW_NO_AUTH	1
+const	DO_NOT_ALLOW_NO_AUTH	0
+const	MPRAPI_RAS_UPDATE_CONNECTION_OBJECT_REVISION_1	1
+const	MPRAPI_ADMIN_DLL_VERSION_1	1
+const	MPRAPI_ADMIN_DLL_VERSION_2	2
+const	ROUTER_IF_TYPE_CLIENT	0
+const	ROUTER_IF_TYPE_HOME_ROUTER	1
+const	ROUTER_IF_TYPE_FULL_ROUTER	2
+const	ROUTER_IF_TYPE_DEDICATED	3
+const	ROUTER_IF_TYPE_INTERNAL	4
+const	ROUTER_IF_TYPE_LOOPBACK	5
+const	ROUTER_IF_TYPE_TUNNEL1	6
+const	ROUTER_IF_TYPE_DIALOUT	7
+const	ROUTER_IF_TYPE_MAX	8
+const	ROUTER_IF_STATE_UNREACHABLE	0
+const	ROUTER_IF_STATE_DISCONNECTED	1
+const	ROUTER_IF_STATE_CONNECTING	2
+const	ROUTER_IF_STATE_CONNECTED	3
+const	RAS_PORT_NON_OPERATIONAL	0
+const	RAS_PORT_DISCONNECTED	1
+const	RAS_PORT_CALLING_BACK	2
+const	RAS_PORT_LISTENING	3
+const	RAS_PORT_AUTHENTICATING	4
+const	RAS_PORT_AUTHENTICATED	5
+const	RAS_PORT_INITIALIZING	6
+const	RAS_HARDWARE_OPERATIONAL	0
+const	RAS_HARDWARE_FAILURE	1
+const	RAS_QUAR_STATE_NORMAL	0
+const	RAS_QUAR_STATE_QUARANTINE	1
+const	RAS_QUAR_STATE_PROBATION	2
+const	RAS_QUAR_STATE_NOT_CAPABLE	3
+const	MPRAPI_OBJECT_TYPE_RAS_CONNECTION_OBJECT	1
+const	MPRAPI_OBJECT_TYPE_MPR_SERVER_OBJECT	2
+const	MPRAPI_OBJECT_TYPE_MPR_SERVER_SET_CONFIG_OBJECT	3
+const	MPRAPI_OBJECT_TYPE_AUTH_VALIDATION_OBJECT	4
+const	MPRAPI_OBJECT_TYPE_UPDATE_CONNECTION_OBJECT	5
+const	MPRAPI_OBJECT_TYPE_IF_CUSTOM_CONFIG_OBJECT	6
+const	MPR_VPN_TS_IPv4_ADDR_RANGE	7
+const	MPR_VPN_TS_IPv6_ADDR_RANGE	8

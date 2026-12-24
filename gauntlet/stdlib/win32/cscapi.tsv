@@ -1,0 +1,4 @@
+fn	OfflineFilesEnable	dll=cscapi x86=8	extern DWORD __stdcall OfflineFilesEnable(_In_ BOOL bEnable, _Out_ BOOL *pbRebootRequired)
+fn	OfflineFilesStart	dll=cscapi x86=0	extern DWORD __stdcall OfflineFilesStart()
+fn	OfflineFilesQueryStatus	dll=cscapi x86=8	extern DWORD __stdcall OfflineFilesQueryStatus(_Out_opt_ BOOL *pbActive, _Out_opt_ BOOL *pbEnabled)
+fn	OfflineFilesQueryStatusEx	dll=cscapi x86=12	extern DWORD __stdcall OfflineFilesQueryStatusEx(_Out_opt_ BOOL *pbActive, _Out_opt_ BOOL *pbEnabled, _Out_opt_ BOOL *pbAvailable)

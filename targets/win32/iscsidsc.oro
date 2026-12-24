@@ -1,0 +1,81 @@
+// iscsidsc.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/iscsidsc.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/iscsidsc {
+    use windows/iscsierr
+    use windows/minwindef
+    use windows/winnt
+    pub set ISCSI_TARGET_FLAGS = 0..2^32-1
+    pub set TARGET_INFORMATION_CLASS = -2^31..2^31-1
+    pub fn RemoveIScsiStaticTargetA(TargetName ∈ String) (r ∈ iscsierr.ISDSC_STATUS) where nulfree(TargetName) { host expr call RemoveIScsiStaticTargetA stdcall lib "iscsidsc" }
+    pub fn SetIScsiTunnelModeOuterAddressA(InitiatorName ∈ String, InitiatorPortNumber ∈ minwindef.ULONG, DestinationAddress ∈ String, OuterModeAddress ∈ String, Persist ∈ winnt.BOOLEAN) (r ∈ iscsierr.ISDSC_STATUS) where nulfree(InitiatorName) && nulfree(DestinationAddress) && nulfree(OuterModeAddress) { host expr call SetIScsiTunnelModeOuterAddressA stdcall lib "iscsidsc" }
+    pub fn SetIScsiTunnelModeOuterAddressA_null(InitiatorPortNumber ∈ minwindef.ULONG, Persist ∈ winnt.BOOLEAN) (r ∈ iscsierr.ISDSC_STATUS) { host expr call SetIScsiTunnelModeOuterAddressA(NULL, InitiatorPortNumber, NULL, NULL, Persist) stdcall lib "iscsidsc" }
+    pub fn SetIScsiInitiatorNodeNameA(InitiatorNodeName ∈ String) (r ∈ iscsierr.ISDSC_STATUS) where nulfree(InitiatorNodeName) { host expr call SetIScsiInitiatorNodeNameA stdcall lib "iscsidsc" }
+    pub fn SetIScsiInitiatorNodeNameA_null() (r ∈ iscsierr.ISDSC_STATUS) { host expr call SetIScsiInitiatorNodeNameA(NULL) stdcall lib "iscsidsc" }
+    pub fn GetIScsiInitiatorNodeNameA(InitiatorNodeName ∈ Array(0..255) inout) (r ∈ iscsierr.ISDSC_STATUS) where len(InitiatorNodeName) >= 224 { host expr call GetIScsiInitiatorNodeNameA stdcall lib "iscsidsc" }
+    pub fn AddISNSServerA(Address ∈ String) (r ∈ iscsierr.ISDSC_STATUS) where nulfree(Address) { host expr call AddISNSServerA stdcall lib "iscsidsc" }
+    pub fn RemoveISNSServerA(Address ∈ String) (r ∈ iscsierr.ISDSC_STATUS) where nulfree(Address) { host expr call RemoveISNSServerA stdcall lib "iscsidsc" }
+    pub fn RefreshISNSServerA(Address ∈ String) (r ∈ iscsierr.ISDSC_STATUS) where nulfree(Address) { host expr call RefreshISNSServerA stdcall lib "iscsidsc" }
+    pub fn SetupPersistentIScsiVolumes() (r ∈ iscsierr.ISDSC_STATUS) { host expr call SetupPersistentIScsiVolumes stdcall lib "iscsidsc" }
+    pub fn SetupPersistentIScsiDevices() (r ∈ iscsierr.ISDSC_STATUS) { host expr call SetupPersistentIScsiDevices stdcall lib "iscsidsc" }
+    pub fn AddPersistentIScsiDeviceA(DevicePath ∈ String) (r ∈ iscsierr.ISDSC_STATUS) where nulfree(DevicePath) { host expr call AddPersistentIScsiDeviceA stdcall lib "iscsidsc" }
+    pub fn RemovePersistentIScsiDeviceA(DevicePath ∈ String) (r ∈ iscsierr.ISDSC_STATUS) where nulfree(DevicePath) { host expr call RemovePersistentIScsiDeviceA stdcall lib "iscsidsc" }
+    pub fn ClearPersistentIScsiDevices() (r ∈ iscsierr.ISDSC_STATUS) { host expr call ClearPersistentIScsiDevices stdcall lib "iscsidsc" }
+    pub fn AddRadiusServerA(Address ∈ String) (r ∈ iscsierr.ISDSC_STATUS) where nulfree(Address) { host expr call AddRadiusServerA stdcall lib "iscsidsc" }
+    pub fn RemoveRadiusServerA(Address ∈ String) (r ∈ iscsierr.ISDSC_STATUS) where nulfree(Address) { host expr call RemoveRadiusServerA stdcall lib "iscsidsc" }
+    pub MAX_ISCSI_HBANAME_LEN = 256
+    pub MAX_ISCSI_NAME_LEN = 223
+    pub MAX_ISCSI_ALIAS_LEN = 255
+    pub MAX_ISCSI_PORTAL_NAME_LEN = 256
+    pub MAX_ISCSI_PORTAL_ALIAS_LEN = 256
+    pub MAX_ISCSI_TEXT_ADDRESS_LEN = 256
+    pub MAX_ISCSI_PORTAL_ADDRESS_LEN = 256
+    pub MAX_ISCSI_DISCOVERY_DOMAIN_LEN = 256
+    pub ISCSI_ANY_INITIATOR_PORT = 4294967295
+    pub ISCSI_ALL_INITIATOR_PORTS = 4294967295
+    pub MAX_RADIUS_ADDRESS_LEN = 41
+    pub ISCSI_SECURITY_FLAG_TUNNEL_MODE_PREFERRED = 64
+    pub ISCSI_SECURITY_FLAG_TRANSPORT_MODE_PREFERRED = 32
+    pub ISCSI_SECURITY_FLAG_PFS_ENABLED = 16
+    pub ISCSI_SECURITY_FLAG_AGGRESSIVE_MODE_ENABLED = 8
+    pub ISCSI_SECURITY_FLAG_MAIN_MODE_ENABLED = 4
+    pub ISCSI_SECURITY_FLAG_IKE_IPSEC_ENABLED = 2
+    pub ISCSI_SECURITY_FLAG_VALID = 1
+    pub ISCSI_LOGIN_FLAG_REQUIRE_IPSEC = 1
+    pub ISCSI_LOGIN_FLAG_MULTIPATH_ENABLED = 2
+    pub ISCSI_LOGIN_FLAG_RESERVED1 = 4
+    pub ISCSI_LOGIN_FLAG_ALLOW_PORTAL_HOPPING = 8
+    pub ISCSI_LOGIN_FLAG_USE_RADIUS_RESPONSE = 16
+    pub ISCSI_LOGIN_FLAG_USE_RADIUS_VERIFICATION = 32
+    pub ISCSI_LOGIN_OPTIONS_HEADER_DIGEST = 1
+    pub ISCSI_LOGIN_OPTIONS_DATA_DIGEST = 2
+    pub ISCSI_LOGIN_OPTIONS_MAXIMUM_CONNECTIONS = 4
+    pub ISCSI_LOGIN_OPTIONS_DEFAULT_TIME_2_WAIT = 8
+    pub ISCSI_LOGIN_OPTIONS_DEFAULT_TIME_2_RETAIN = 16
+    pub ISCSI_LOGIN_OPTIONS_USERNAME = 32
+    pub ISCSI_LOGIN_OPTIONS_PASSWORD = 64
+    pub ISCSI_LOGIN_OPTIONS_AUTH_TYPE = 128
+    pub ISCSI_LOGIN_OPTIONS_VERSION = 0
+    pub ISCSI_TARGET_FLAG_HIDE_STATIC_TARGET = 2
+    pub ISCSI_TARGET_FLAG_MERGE_TARGET_INFORMATION = 4
+    pub ID_IPV4_ADDR = 1
+    pub ID_FQDN = 2
+    pub ID_USER_FQDN = 3
+    pub ID_IPV6_ADDR = 5
+    pub ISCSI_DIGEST_TYPE_NONE = 0
+    pub ISCSI_DIGEST_TYPE_CRC32C = 1
+    pub ISCSI_NO_AUTH_TYPE = 0
+    pub ISCSI_CHAP_AUTH_TYPE = 1
+    pub ISCSI_MUTUAL_CHAP_AUTH_TYPE = 2
+    pub IKE_AUTHENTICATION_PRESHARED_KEY_METHOD = 1
+    pub ISCSI_TCP_PROTOCOL_TYPE = 0
+    pub ProtocolType = 0
+    pub TargetAlias = 1
+    pub DiscoveryMechanisms = 2
+    pub PortalGroups = 3
+    pub PersistentTargetMappings = 4
+    pub InitiatorName = 5
+    pub TargetFlags = 6
+    pub LoginOptions = 7
+}
+// left out, a pointer whose direction the header does not say: AddIScsiConnectionA, AddIScsiSendTargetPortalA, AddIScsiStaticTargetA, GetDevicesForIScsiSessionA, GetIScsiIKEInfoA, GetIScsiSessionListA, GetIScsiSessionListEx, GetIScsiTargetInformationA, GetIScsiVersionInformation, LoginIScsiTargetA, LogoutIScsiTarget, RefreshIScsiSendTargetPortalA, RemoveIScsiConnection, RemoveIScsiPersistentTargetA, RemoveIScsiSendTargetPortalA, ReportActiveIScsiTargetMappingsA, ReportISNSServerListA, ReportIScsiInitiatorListA, ReportIScsiPersistentLoginsA, ReportIScsiSendTargetPortalsA, ReportIScsiSendTargetPortalsExA, ReportIScsiTargetPortalsA, ReportIScsiTargetsA, ReportPersistentIScsiDevicesA, ReportRadiusServerListA, SendScsiInquiry, SendScsiReadCapacity, SendScsiReportLuns, SetIScsiGroupPresharedKey, SetIScsiIKEInfoA, SetIScsiInitiatorCHAPSharedSecret, SetIScsiInitiatorRADIUSSharedSecret
+// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): AddISNSServerW, AddIScsiConnectionW, AddIScsiSendTargetPortalW, AddIScsiStaticTargetW, AddPersistentIScsiDeviceW, AddRadiusServerW, GetDevicesForIScsiSessionW, GetIScsiIKEInfoW, GetIScsiInitiatorNodeNameW, GetIScsiSessionListW, GetIScsiTargetInformationW, LoginIScsiTargetW, RefreshISNSServerW, RefreshIScsiSendTargetPortalW, RemoveISNSServerW, RemoveIScsiPersistentTargetW, RemoveIScsiSendTargetPortalW, RemoveIScsiStaticTargetW, RemovePersistentIScsiDeviceW, RemoveRadiusServerW, ReportActiveIScsiTargetMappingsW, ReportISNSServerListW, ReportIScsiInitiatorListW, ReportIScsiPersistentLoginsW, ReportIScsiSendTargetPortalsExW, ReportIScsiSendTargetPortalsW, ReportIScsiTargetPortalsW, ReportIScsiTargetsW, ReportPersistentIScsiDevicesW, ReportRadiusServerListW, SetIScsiIKEInfoW, SetIScsiInitiatorNodeNameW, SetIScsiTunnelModeOuterAddressW

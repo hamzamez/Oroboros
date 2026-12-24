@@ -1,0 +1,3 @@
+fn	NetConfigGet	dll=netapi32 x86=16	DWORD __stdcall NetConfigGet(LPCWSTR server, LPCWSTR component, LPCWSTR parameter, LPBYTE *bufptr)
+fn	NetConfigGetAll	dll=netapi32 x86=12	DWORD __stdcall NetConfigGetAll(LPCWSTR server, LPCWSTR component, LPBYTE *bufptr)
+fn	NetConfigSet	dll=netapi32 x86=28	DWORD __stdcall NetConfigSet(LPCWSTR server, LPCWSTR reserved1, LPCWSTR component, DWORD level, DWORD reserved2, LPBYTE buf, DWORD reserved3)

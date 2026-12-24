@@ -1,0 +1,7 @@
+fn	FlsAlloc	dll=kernel32 x86=4	__declspec(dllimport) DWORD __stdcall FlsAlloc(_In_opt_ PFLS_CALLBACK_FUNCTION lpCallback)
+fn	FlsGetValue	dll=kernel32 x86=4	__declspec(dllimport) PVOID __stdcall FlsGetValue(_In_ DWORD dwFlsIndex)
+fn	FlsSetValue	dll=kernel32 x86=8	__declspec(dllimport) BOOL __stdcall FlsSetValue(_In_ DWORD dwFlsIndex, _In_opt_ PVOID lpFlsData)
+fn	FlsFree	dll=kernel32 x86=4	__declspec(dllimport) BOOL __stdcall FlsFree(_In_ DWORD dwFlsIndex)
+fn	IsThreadAFiber	dll=kernel32 x86=0	__declspec(dllimport) BOOL __stdcall IsThreadAFiber(void)
+fn	FlsGetValue2	dll=kernel32 x86=4	__declspec(dllimport) PVOID __stdcall FlsGetValue2(_In_ DWORD dwTlsIndex)
+const	FLS_OUT_OF_INDEXES	4294967295

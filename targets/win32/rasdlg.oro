@@ -1,0 +1,40 @@
+// rasdlg.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/rasdlg.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/rasdlg {
+    use windows/basetsd
+    use windows/minwindef
+    use windows/windef
+    use windows/winnt
+    pub set RASDIALDLG = record { dwSize ∈ minwindef.DWORD, hwndOwner ∈ Option(windef.HWND), dwFlags ∈ minwindef.DWORD, xDlg ∈ winnt.LONG, yDlg ∈ winnt.LONG, dwSubEntry ∈ minwindef.DWORD, dwError ∈ minwindef.DWORD, reserved ∈ basetsd.ULONG_PTR, reserved2 ∈ basetsd.ULONG_PTR }
+    repr RASDIALDLG c(dwSize, hwndOwner, dwFlags, xDlg, yDlg, dwSubEntry, dwError, reserved, reserved2) pack(4)
+    pub fn RasDialDlgA(lpszPhonebook ∈ String, lpszEntry ∈ String, lpszPhoneNumber ∈ String, lpInfo ∈ RASDIALDLG inout) (r ∈ minwindef.BOOL) where nulfree(lpszPhonebook) && nulfree(lpszEntry) && nulfree(lpszPhoneNumber) { host expr call RasDialDlgA(lpszPhonebook, lpszEntry, lpszPhoneNumber, &lpInfo) stdcall lib "rasdlg" }
+    pub fn RasDialDlgA_null(lpInfo ∈ RASDIALDLG inout) (r ∈ minwindef.BOOL) { host expr call RasDialDlgA(NULL, NULL, NULL, &lpInfo) stdcall lib "rasdlg" }
+    pub RASPBDEVENT_AddEntry = 1
+    pub RASPBDEVENT_EditEntry = 2
+    pub RASPBDEVENT_RemoveEntry = 3
+    pub RASPBDEVENT_DialEntry = 4
+    pub RASPBDEVENT_EditGlobals = 5
+    pub RASPBDEVENT_NoUser = 6
+    pub RASPBDEVENT_NoUserEdit = 7
+    pub RASNOUSER_SmartCard = 1
+    pub RASPBDFLAG_PositionDlg = 1
+    pub RASPBDFLAG_ForceCloseOnDial = 2
+    pub RASPBDFLAG_NoUser = 16
+    pub RASPBDFLAG_UpdateDefaults = 2147483648
+    pub RASEDFLAG_PositionDlg = 1
+    pub RASEDFLAG_NewEntry = 2
+    pub RASEDFLAG_NoRename = 8
+    pub RASEDFLAG_ShellOwned = 1073741824
+    pub RASEDFLAG_NewPhoneEntry = 16
+    pub RASEDFLAG_NewTunnelEntry = 32
+    pub RASEDFLAG_NewBroadbandEntry = 128
+    pub RASEDFLAG_InternetEntry = 256
+    pub RASEDFLAG_NAT = 512
+    pub RASEDFLAG_IncomingConnection = 1024
+    pub RASDDFLAG_PositionDlg = 1
+    pub RASDDFLAG_NoPrompt = 2
+    pub RASDDFLAG_AoacRedial = 4
+    pub RASDDFLAG_LinkFailure = 2147483648
+}
+// left out, a pointer whose direction the header does not say: RasEntryDlgA, RasPhonebookDlgA
+// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): RasDialDlgW, RasEntryDlgW, RasPhonebookDlgW

@@ -1,0 +1,331 @@
+fn	OpenColorProfileA	dll=mscms x86=16	HPROFILE __stdcall OpenColorProfileA(_In_ PPROFILE pProfile, DWORD dwDesiredAccess, DWORD dwShareMode, DWORD dwCreationMode)
+fn	OpenColorProfileW	dll=mscms x86=16	HPROFILE __stdcall OpenColorProfileW(_In_ PPROFILE pProfile, DWORD dwDesiredAccess, DWORD dwShareMode, DWORD dwCreationMode)
+fn	CloseColorProfile	dll=mscms x86=4	BOOL __stdcall CloseColorProfile(_In_opt_ HPROFILE hProfile)
+fn	GetColorProfileFromHandle	dll=mscms x86=12	BOOL __stdcall GetColorProfileFromHandle(_In_ HPROFILE hProfile, _Out_writes_bytes_opt_(*pcbProfile) PBYTE pProfile, _Inout_ PDWORD pcbProfile)
+fn	IsColorProfileValid	dll=mscms x86=8	BOOL __stdcall IsColorProfileValid(_In_ HPROFILE hProfile, _Out_ PBOOL pbValid)
+fn	CreateProfileFromLogColorSpaceA	dll=mscms x86=8	BOOL __stdcall CreateProfileFromLogColorSpaceA(_In_ LPLOGCOLORSPACEA pLogColorSpace, PBYTE *pProfile)
+fn	CreateProfileFromLogColorSpaceW	dll=mscms x86=8	BOOL __stdcall CreateProfileFromLogColorSpaceW(_In_ LPLOGCOLORSPACEW pLogColorSpace, PBYTE *pProfile)
+fn	GetCountColorProfileElements	dll=mscms x86=8	BOOL __stdcall GetCountColorProfileElements(_In_ HPROFILE hProfile, _Out_ PDWORD pnElementCount)
+fn	GetColorProfileHeader	dll=mscms x86=8	BOOL __stdcall GetColorProfileHeader(_In_ HPROFILE hProfile, _Out_ PPROFILEHEADER pHeader)
+fn	GetColorProfileElementTag	dll=mscms x86=12	BOOL __stdcall GetColorProfileElementTag(_In_ HPROFILE hProfile, DWORD dwIndex, _Out_ PTAGTYPE pTag)
+fn	IsColorProfileTagPresent	dll=mscms x86=12	BOOL __stdcall IsColorProfileTagPresent(_In_ HPROFILE hProfile, TAGTYPE tag, _Out_ PBOOL pbPresent)
+fn	GetColorProfileElement	dll=mscms x86=24	BOOL __stdcall GetColorProfileElement(_In_ HPROFILE hProfile, TAGTYPE tag, DWORD dwOffset, _Inout_ PDWORD pcbElement, _Out_writes_bytes_opt_(*pcbElement) PVOID pElement, _Out_ PBOOL pbReference)
+fn	SetColorProfileHeader	dll=mscms x86=8	BOOL __stdcall SetColorProfileHeader(_In_ HPROFILE hProfile, _In_reads_bytes_(sizeof(PROFILEHEADER)) PPROFILEHEADER pHeader)
+fn	SetColorProfileElementSize	dll=mscms x86=12	BOOL __stdcall SetColorProfileElementSize(_In_ HPROFILE hProfile, TAGTYPE tagType, DWORD pcbElement)
+fn	SetColorProfileElement	dll=mscms x86=20	BOOL __stdcall SetColorProfileElement(_In_ HPROFILE hProfile, TAGTYPE tag, DWORD dwOffset, _In_ PDWORD pcbElement, _In_reads_(*pcbElement) PVOID pElement)
+fn	SetColorProfileElementReference	dll=mscms x86=12	BOOL __stdcall SetColorProfileElementReference(_In_ HPROFILE hProfile, TAGTYPE newTag, TAGTYPE refTag)
+fn	GetPS2ColorSpaceArray	dll=mscms x86=24	BOOL __stdcall GetPS2ColorSpaceArray(_In_ HPROFILE hProfile, DWORD dwIntent, DWORD dwCSAType, _Out_writes_bytes_opt_(*pcbPS2ColorSpaceArray) PBYTE pPS2ColorSpaceArray, _Inout_ PDWORD pcbPS2ColorSpaceArray, _Out_ PBOOL pbBinary)
+fn	GetPS2ColorRenderingIntent	dll=mscms x86=16	BOOL __stdcall GetPS2ColorRenderingIntent(_In_ HPROFILE hProfile, DWORD dwIntent, _Out_writes_bytes_opt_(*pcbPS2ColorRenderingIntent) PBYTE pBuffer, _Inout_ PDWORD pcbPS2ColorRenderingIntent)
+fn	GetPS2ColorRenderingDictionary	dll=mscms x86=20	BOOL __stdcall GetPS2ColorRenderingDictionary(_In_ HPROFILE hProfile, DWORD dwIntent, _Out_writes_bytes_opt_(*pcbPS2ColorRenderingDictionary) PBYTE pPS2ColorRenderingDictionary, _Inout_ PDWORD pcbPS2ColorRenderingDictionary, _Inout_ PBOOL pbBinary)
+fn	GetNamedProfileInfo	dll=mscms x86=8	BOOL __stdcall GetNamedProfileInfo(_In_ HPROFILE hProfile, _Inout_updates_bytes_(sizeof(NAMED_PROFILE_INFO)) PNAMED_PROFILE_INFO pNamedProfileInfo)
+fn	ConvertColorNameToIndex	dll=mscms x86=16	BOOL __stdcall ConvertColorNameToIndex(_In_ HPROFILE hProfile, _In_reads_(dwCount) PCOLOR_NAME paColorName, _Out_writes_(dwCount) PDWORD paIndex, DWORD dwCount)
+fn	ConvertIndexToColorName	dll=mscms x86=16	BOOL __stdcall ConvertIndexToColorName(_In_ HPROFILE hProfile, _In_reads_(dwCount) PDWORD paIndex, _Out_writes_(dwCount) PCOLOR_NAME paColorName, DWORD dwCount)
+fn	CreateDeviceLinkProfile	dll=mscms x86=28	BOOL __stdcall CreateDeviceLinkProfile(_In_reads_(nProfiles) PHPROFILE hProfile, DWORD nProfiles, _In_reads_(nIntents) PDWORD padwIntent, DWORD nIntents, DWORD dwFlags, PBYTE *pProfileData, DWORD indexPreferredCMM)
+fn	CreateColorTransformA	dll=mscms x86=16	HTRANSFORM __stdcall CreateColorTransformA(_In_ LPLOGCOLORSPACEA pLogColorSpace, _In_ HPROFILE hDestProfile, _In_ HPROFILE hTargetProfile, DWORD dwFlags)
+fn	CreateColorTransformW	dll=mscms x86=16	HTRANSFORM __stdcall CreateColorTransformW(_In_ LPLOGCOLORSPACEW pLogColorSpace, _In_ HPROFILE hDestProfile, _In_ HPROFILE hTargetProfile, DWORD dwFlags)
+fn	CreateMultiProfileTransform	dll=mscms x86=24	HTRANSFORM __stdcall CreateMultiProfileTransform(_In_reads_(nProfiles) PHPROFILE pahProfiles, DWORD nProfiles, _In_reads_(nIntents) PDWORD padwIntent, DWORD nIntents, DWORD dwFlags, DWORD indexPreferredCMM)
+fn	DeleteColorTransform	dll=mscms x86=4	BOOL __stdcall DeleteColorTransform(_Inout_ HTRANSFORM hxform)
+fn	TranslateBitmapBits	dll=mscms x86=44	BOOL __stdcall TranslateBitmapBits(_In_ HTRANSFORM hColorTransform, _In_ PVOID pSrcBits, BMFORMAT bmInput, DWORD dwWidth, DWORD dwHeight, DWORD dwInputStride, _Out_ PVOID pDestBits, BMFORMAT bmOutput, DWORD dwOutputStride, _In_opt_ PBMCALLBACKFN pfnCallBack, _In_opt_ LPARAM ulCallbackData)
+fn	CheckBitmapBits	dll=mscms x86=36	BOOL __stdcall CheckBitmapBits(_In_ HTRANSFORM hColorTransform, _In_ PVOID pSrcBits, BMFORMAT bmInput, DWORD dwWidth, DWORD dwHeight, DWORD dwStride, _Out_writes_(dwWidth *dwHeight) PBYTE paResult, _In_opt_ PBMCALLBACKFN pfnCallback, _In_opt_ LPARAM lpCallbackData)
+fn	TranslateColors	dll=mscms x86=24	BOOL __stdcall TranslateColors(_In_ HTRANSFORM hColorTransform, _In_reads_(nColors) PCOLOR paInputColors, DWORD nColors, COLORTYPE ctInput, _Out_writes_(nColors) PCOLOR paOutputColors, COLORTYPE ctOutput)
+fn	CheckColors	dll=mscms x86=20	BOOL __stdcall CheckColors(_In_ HTRANSFORM hColorTransform, _In_reads_(nColors) PCOLOR paInputColors, DWORD nColors, COLORTYPE ctInput, _Out_writes_(nColors) PBYTE paResult)
+fn	GetCMMInfo	dll=mscms x86=8	DWORD __stdcall GetCMMInfo(_In_ HTRANSFORM hColorTransform, _In_ DWORD)
+fn	RegisterCMMA	dll=mscms x86=12	BOOL __stdcall RegisterCMMA(_In_opt_ PCSTR pMachineName, _In_ DWORD cmmID, _In_ PCSTR pCMMdll)
+fn	RegisterCMMW	dll=mscms x86=12	BOOL __stdcall RegisterCMMW(_In_opt_ PCWSTR pMachineName, _In_ DWORD cmmID, _In_ PCWSTR pCMMdll)
+fn	UnregisterCMMA	dll=mscms x86=8	BOOL __stdcall UnregisterCMMA(_In_opt_ PCSTR pMachineName, _In_ DWORD cmmID)
+fn	UnregisterCMMW	dll=mscms x86=8	BOOL __stdcall UnregisterCMMW(_In_opt_ PCWSTR pMachineName, _In_ DWORD cmmID)
+fn	SelectCMM	dll=mscms x86=4	BOOL __stdcall SelectCMM(DWORD dwCMMType)
+fn	GetColorDirectoryA	dll=mscms x86=12	__declspec(deprecated("GetColorDirectoryW is deprecated and might not work on all platforms. For more info, see MSDN.")) BOOL __stdcall GetColorDirectoryA(_In_opt_ PCSTR pMachineName, _Out_writes_bytes_to_opt_(*pdwSize, *pdwSize) PSTR pBuffer, _Inout_ PDWORD pdwSize)
+fn	GetColorDirectoryW	dll=mscms x86=12	__declspec(deprecated("GetColorDirectoryA is deprecated and might not work on all platforms. For more info, see MSDN.")) BOOL __stdcall GetColorDirectoryW(_In_opt_ PCWSTR pMachineName, _Out_writes_bytes_to_opt_(*pdwSize, *pdwSize) PWSTR pBuffer, _Inout_ PDWORD pdwSize)
+fn	InstallColorProfileA	dll=mscms x86=8	BOOL __stdcall InstallColorProfileA(_In_opt_ PCSTR pMachineName, _In_ PCSTR pProfileName)
+fn	InstallColorProfileW	dll=mscms x86=8	BOOL __stdcall InstallColorProfileW(_In_opt_ PCWSTR pMachineName, _In_ PCWSTR pProfileName)
+fn	UninstallColorProfileA	dll=mscms x86=12	BOOL __stdcall UninstallColorProfileA(_In_opt_ PCSTR pMachineName, _In_ PCSTR pProfileName, BOOL bDelete)
+fn	UninstallColorProfileW	dll=mscms x86=12	BOOL __stdcall UninstallColorProfileW(_In_opt_ PCWSTR pMachineName, _In_ PCWSTR pProfileName, BOOL bDelete)
+fn	EnumColorProfilesA	dll=mscms x86=20	BOOL __stdcall EnumColorProfilesA(_In_opt_ PCSTR pMachineName, _In_ PENUMTYPEA pEnumRecord, _Out_writes_bytes_opt_(*pdwSizeOfEnumerationBuffer) PBYTE pEnumerationBuffer, _Inout_ PDWORD pdwSizeOfEnumerationBuffer, _Out_opt_ PDWORD pnProfiles)
+fn	EnumColorProfilesW	dll=mscms x86=20	BOOL __stdcall EnumColorProfilesW(_In_opt_ PCWSTR pMachineName, _In_ PENUMTYPEW pEnumRecord, _Out_writes_bytes_opt_(*pdwSizeOfEnumerationBuffer) PBYTE pEnumerationBuffer, _Inout_ PDWORD pdwSizeOfEnumerationBuffer, _Out_opt_ PDWORD pnProfiles)
+fn	SetStandardColorSpaceProfileA	dll=mscms x86=12	BOOL __stdcall SetStandardColorSpaceProfileA(_In_opt_ PCSTR pMachineName, DWORD dwProfileID, _In_ PCSTR pProfilename)
+fn	SetStandardColorSpaceProfileW	dll=mscms x86=12	BOOL __stdcall SetStandardColorSpaceProfileW(_In_opt_ PCWSTR pMachineName, DWORD dwProfileID, _In_ PCWSTR pProfileName)
+fn	GetStandardColorSpaceProfileA	dll=mscms x86=16	_Success_(return != 0) BOOL __stdcall GetStandardColorSpaceProfileA(_In_opt_ PCSTR pMachineName, _In_ DWORD dwSCS, _Out_writes_bytes_to_opt_(*pcbSize, *pcbSize) PSTR pBuffer, _Inout_ PDWORD pcbSize)
+fn	GetStandardColorSpaceProfileW	dll=mscms x86=16	_Success_(return != 0) BOOL __stdcall GetStandardColorSpaceProfileW(_In_opt_ PCWSTR pMachineName, _In_ DWORD dwSCS, _Out_writes_bytes_to_opt_(*pcbSize, *pcbSize) PWSTR pBuffer, _Inout_ PDWORD pcbSize)
+fn	AssociateColorProfileWithDeviceA	dll=mscms x86=12	BOOL __stdcall AssociateColorProfileWithDeviceA(_In_opt_ PCSTR pMachineName, _In_ PCSTR pProfileName, _In_ PCSTR pDeviceName)
+fn	AssociateColorProfileWithDeviceW	dll=mscms x86=12	BOOL __stdcall AssociateColorProfileWithDeviceW(_In_opt_ PCWSTR pMachineName, _In_ PCWSTR pProfileName, _In_ PCWSTR pDeviceName)
+fn	DisassociateColorProfileFromDeviceA	dll=mscms x86=12	BOOL __stdcall DisassociateColorProfileFromDeviceA(_In_opt_ PCSTR pMachineName, _In_ PCSTR pProfileName, _In_ PCSTR pDeviceName)
+fn	DisassociateColorProfileFromDeviceW	dll=mscms x86=12	BOOL __stdcall DisassociateColorProfileFromDeviceW(_In_opt_ PCWSTR pMachineName, _In_ PCWSTR pProfileName, _In_ PCWSTR pDeviceName)
+fn	SetupColorMatchingW	dll=icmui x86=4	BOOL __stdcall SetupColorMatchingW(_Inout_updates_bytes_(sizeof(COLORMATCHSETUPW)) PCOLORMATCHSETUPW pcms)
+fn	SetupColorMatchingA	dll=icmui x86=4	BOOL __stdcall SetupColorMatchingA(_Inout_updates_bytes_(sizeof(COLORMATCHSETUPA)) PCOLORMATCHSETUPA pcms)
+fn	WcsAssociateColorProfileWithDevice	dll=mscms x86=12	BOOL __stdcall WcsAssociateColorProfileWithDevice(_In_ WCS_PROFILE_MANAGEMENT_SCOPE scope, _In_ PCWSTR pProfileName, _In_ PCWSTR pDeviceName)
+fn	WcsDisassociateColorProfileFromDevice	dll=mscms x86=12	BOOL __stdcall WcsDisassociateColorProfileFromDevice(_In_ WCS_PROFILE_MANAGEMENT_SCOPE scope, _In_ PCWSTR pProfileName, _In_ PCWSTR pDeviceName)
+fn	WcsEnumColorProfilesSize	dll=mscms x86=12	BOOL __stdcall WcsEnumColorProfilesSize(_In_ WCS_PROFILE_MANAGEMENT_SCOPE scope, _In_ PENUMTYPEW pEnumRecord, _Out_ PDWORD pdwSize)
+fn	WcsEnumColorProfiles	dll=mscms x86=20	BOOL __stdcall WcsEnumColorProfiles(_In_ WCS_PROFILE_MANAGEMENT_SCOPE scope, _In_ PENUMTYPEW pEnumRecord, _Out_writes_bytes_(dwSize) PBYTE pBuffer, _In_ DWORD dwSize, _Out_opt_ PDWORD pnProfiles)
+fn	WcsGetDefaultColorProfileSize	dll=mscms x86=24	BOOL __stdcall WcsGetDefaultColorProfileSize(_In_ WCS_PROFILE_MANAGEMENT_SCOPE scope, _In_opt_ PCWSTR pDeviceName, _In_ COLORPROFILETYPE cptColorProfileType, _In_ COLORPROFILESUBTYPE cpstColorProfileSubType, _In_ DWORD dwProfileID, _Out_ PDWORD pcbProfileName)
+fn	WcsGetDefaultColorProfile	dll=mscms x86=28	BOOL __stdcall WcsGetDefaultColorProfile(_In_ WCS_PROFILE_MANAGEMENT_SCOPE scope, _In_opt_ PCWSTR pDeviceName, _In_ COLORPROFILETYPE cptColorProfileType, _In_ COLORPROFILESUBTYPE cpstColorProfileSubType, _In_ DWORD dwProfileID, _In_ DWORD cbProfileName, _Out_writes_bytes_(cbProfileName) LPWSTR pProfileName)
+fn	WcsSetDefaultColorProfile	dll=mscms x86=24	BOOL __stdcall WcsSetDefaultColorProfile(_In_ WCS_PROFILE_MANAGEMENT_SCOPE scope, _In_opt_ PCWSTR pDeviceName, _In_ COLORPROFILETYPE cptColorProfileType, _In_ COLORPROFILESUBTYPE cpstColorProfileSubType, _In_ DWORD dwProfileID, _In_opt_ LPCWSTR pProfileName)
+fn	WcsSetDefaultRenderingIntent	dll=mscms x86=8	BOOL __stdcall WcsSetDefaultRenderingIntent(_In_ WCS_PROFILE_MANAGEMENT_SCOPE scope, _In_ DWORD dwRenderingIntent)
+fn	WcsGetDefaultRenderingIntent	dll=mscms x86=8	BOOL __stdcall WcsGetDefaultRenderingIntent(_In_ WCS_PROFILE_MANAGEMENT_SCOPE scope, _Out_ PDWORD pdwRenderingIntent)
+fn	WcsGetUsePerUserProfiles	dll=mscms x86=12	BOOL __stdcall WcsGetUsePerUserProfiles(_In_ LPCWSTR pDeviceName, _In_ DWORD dwDeviceClass, _Out_ PBOOL pUsePerUserProfiles)
+fn	WcsSetUsePerUserProfiles	dll=mscms x86=12	BOOL __stdcall WcsSetUsePerUserProfiles(_In_ LPCWSTR pDeviceName, _In_ DWORD dwDeviceClass, _In_ BOOL usePerUserProfiles)
+fn	WcsTranslateColors	dll=mscms x86=40	BOOL __stdcall WcsTranslateColors(_In_ HTRANSFORM hColorTransform, _In_ DWORD nColors, _In_ DWORD nInputChannels, _In_ COLORDATATYPE cdtInput, _In_ DWORD cbInput, _In_reads_bytes_(cbInput) PVOID pInputData, _In_ DWORD nOutputChannels, _In_ COLORDATATYPE cdtOutput, _In_ DWORD cbOutput, _Out_writes_bytes_(cbOutput) PVOID pOutputData)
+fn	WcsCheckColors	dll=mscms x86=28	BOOL __stdcall WcsCheckColors(_In_ HTRANSFORM hColorTransform, _In_ DWORD nColors, _In_ DWORD nInputChannels, _In_ COLORDATATYPE cdtInput, _In_ DWORD cbInput, _In_reads_bytes_(cbInput) PVOID pInputData, _Out_writes_(nColors) PBYTE paResult)
+fn	CMCheckColors	dll=icm32 x86=20	BOOL __stdcall CMCheckColors(_In_ HCMTRANSFORM hcmTransform, _In_reads_(nColors) LPCOLOR lpaInputColors, DWORD nColors, COLORTYPE ctInput, _Out_writes_(nColors) LPBYTE lpaResult)
+fn	CMCheckRGBs	dll=icm32 x86=36	BOOL __stdcall CMCheckRGBs(_In_ HCMTRANSFORM hcmTransform, _In_ LPVOID lpSrcBits, BMFORMAT bmInput, DWORD dwWidth, DWORD dwHeight, DWORD dwStride, _Out_writes_(dwWidth *dwHeight) LPBYTE lpaResult, PBMCALLBACKFN pfnCallback, LPARAM ulCallbackData)
+fn	CMConvertColorNameToIndex	dll=icm32 x86=16	BOOL __stdcall CMConvertColorNameToIndex(_In_ HPROFILE hProfile, _In_reads_(dwCount) PCOLOR_NAME paColorName, _Out_writes_(dwCount) PDWORD paIndex, DWORD dwCount)
+fn	CMConvertIndexToColorName	dll=icm32 x86=16	BOOL __stdcall CMConvertIndexToColorName(_In_ HPROFILE hProfile, _In_reads_(dwCount) PDWORD paIndex, _Out_writes_(dwCount) PCOLOR_NAME paColorName, DWORD dwCount)
+fn	CMCreateDeviceLinkProfile	dll=icm32 x86=24	BOOL __stdcall CMCreateDeviceLinkProfile(_In_reads_(nProfiles) PHPROFILE pahProfiles, DWORD nProfiles, _In_reads_(nIntents) PDWORD padwIntents, DWORD nIntents, DWORD dwFlags, LPBYTE *lpProfileData)
+fn	CMCreateMultiProfileTransform	dll=icm32 x86=20	HCMTRANSFORM __stdcall CMCreateMultiProfileTransform(_In_reads_(nProfiles) PHPROFILE pahProfiles, DWORD nProfiles, _In_reads_(nIntents) PDWORD padwIntents, DWORD nIntents, DWORD dwFlags)
+fn	CMCreateProfileW	dll=icm32 x86=8	BOOL __stdcall CMCreateProfileW(_Inout_ LPLOGCOLORSPACEW lpColorSpace, _Out_ LPDEVCHARACTER *lpProfileData)
+fn	CMCreateTransform	dll=icm32 x86=12	HCMTRANSFORM __stdcall CMCreateTransform(_In_ LPLOGCOLORSPACEA lpColorSpace, _In_ LPDEVCHARACTER lpDevCharacter, _In_ LPDEVCHARACTER lpTargetDevCharacter)
+fn	CMCreateTransformW	dll=icm32 x86=12	HCMTRANSFORM __stdcall CMCreateTransformW(_In_ LPLOGCOLORSPACEW lpColorSpace, _In_ LPDEVCHARACTER lpDevCharacter, _In_ LPDEVCHARACTER lpTargetDevCharacter)
+fn	CMCreateTransformExt	dll=icm32 x86=16	HCMTRANSFORM __stdcall CMCreateTransformExt(_In_ LPLOGCOLORSPACEA lpColorSpace, _In_ LPDEVCHARACTER lpDevCharacter, _In_ LPDEVCHARACTER lpTargetDevCharacter, _In_ DWORD dwFlags)
+fn	CMCheckColorsInGamut	dll=icm32 x86=16	BOOL __stdcall CMCheckColorsInGamut(_In_ HCMTRANSFORM hcmTransform, _In_reads_(nCount) RGBTRIPLE *lpaRGBTriple, _Out_writes_bytes_(nCount) LPBYTE lpaResult, UINT nCount)
+fn	CMCreateProfile	dll=icm32 x86=8	BOOL __stdcall CMCreateProfile(_Inout_ LPLOGCOLORSPACEA lpColorSpace, _Out_ LPDEVCHARACTER *lpProfileData)
+fn	CMTranslateRGB	dll=icm32 x86=16	BOOL __stdcall CMTranslateRGB(_In_ HCMTRANSFORM hcmTransform, COLORREF ColorRef, _Out_ LPCOLORREF lpColorRef, DWORD dwFlags)
+fn	CMTranslateRGBs	dll=icm32 x86=36	BOOL __stdcall CMTranslateRGBs(_In_ HCMTRANSFORM hcmTransform, _In_ LPVOID lpSrcBits, BMFORMAT bmInput, DWORD dwWidth, DWORD dwHeight, DWORD dwStride, _Out_ LPVOID lpDestBits, BMFORMAT bmOutput, DWORD dwTranslateDirection)
+fn	CMCreateTransformExtW	dll=icm32 x86=16	HCMTRANSFORM __stdcall CMCreateTransformExtW(_In_ LPLOGCOLORSPACEW lpColorSpace, _In_ LPDEVCHARACTER lpDevCharacter, _In_ LPDEVCHARACTER lpTargetDevCharacter, _In_ DWORD dwFlags)
+fn	CMDeleteTransform	dll=icm32 x86=4	BOOL __stdcall CMDeleteTransform(_Inout_ HCMTRANSFORM hcmTransform)
+fn	CMGetInfo	dll=icm32 x86=4	DWORD __stdcall CMGetInfo(DWORD dwInfo)
+fn	CMGetNamedProfileInfo	dll=icm32 x86=8	BOOL __stdcall CMGetNamedProfileInfo(_In_ HPROFILE hProfile, _Inout_ PNAMED_PROFILE_INFO pNamedProfileInfo)
+fn	CMIsProfileValid	dll=icm32 x86=8	BOOL __stdcall CMIsProfileValid(_In_ HPROFILE hProfile, _Out_ LPBOOL lpbValid)
+fn	CMTranslateColors	dll=icm32 x86=24	BOOL __stdcall CMTranslateColors(_In_ HCMTRANSFORM hcmTransform, _In_reads_(nColors) LPCOLOR lpaInputColors, DWORD nColors, COLORTYPE ctInput, _Out_writes_(nColors) LPCOLOR lpaOutputColors, COLORTYPE ctOutput)
+fn	CMTranslateRGBsExt	dll=icm32 x86=44	BOOL __stdcall CMTranslateRGBsExt(_In_ HCMTRANSFORM hcmTransform, _In_ LPVOID lpSrcBits, BMFORMAT bmInput, DWORD dwWidth, DWORD dwHeight, DWORD dwInputStride, _Out_ LPVOID lpDestBits, BMFORMAT bmOutput, DWORD dwOutputStride, LPBMCALLBACKFN lpfnCallback, LPARAM ulCallbackData)
+fn	WcsOpenColorProfileA	dll=mscms x86=28	HPROFILE __stdcall WcsOpenColorProfileA(_In_ PPROFILE pCDMPProfile, _In_opt_ PPROFILE pCAMPProfile, _In_opt_ PPROFILE pGMMPProfile, _In_ DWORD dwDesireAccess, _In_ DWORD dwShareMode, _In_ DWORD dwCreationMode, _In_ DWORD dwFlags)
+fn	WcsOpenColorProfileW	dll=mscms x86=28	HPROFILE __stdcall WcsOpenColorProfileW(_In_ PPROFILE pCDMPProfile, _In_opt_ PPROFILE pCAMPProfile, _In_opt_ PPROFILE pGMMPProfile, _In_ DWORD dwDesireAccess, _In_ DWORD dwShareMode, _In_ DWORD dwCreationMode, _In_ DWORD dwFlags)
+fn	WcsCreateIccProfile	dll=mscms x86=8	HPROFILE __stdcall WcsCreateIccProfile(_In_ HPROFILE hWcsProfile, _In_ DWORD dwOptions)
+fn	WcsGetCalibrationManagementState	dll=mscms x86=4	BOOL __stdcall WcsGetCalibrationManagementState(_Out_ BOOL *pbIsEnabled)
+fn	WcsSetCalibrationManagementState	dll=mscms x86=4	BOOL __stdcall WcsSetCalibrationManagementState(_In_ BOOL bIsEnabled)
+fn	ColorProfileAddDisplayAssociation	dll=mscms x86=28	HRESULT __stdcall ColorProfileAddDisplayAssociation(_In_ WCS_PROFILE_MANAGEMENT_SCOPE scope, _In_ PCWSTR profileName, _In_ LUID targetAdapterID, _In_ UINT32 sourceID, _In_ BOOL setAsDefault, _In_ BOOL associateAsAdvancedColor)
+fn	ColorProfileRemoveDisplayAssociation	dll=mscms x86=24	HRESULT __stdcall ColorProfileRemoveDisplayAssociation(_In_ WCS_PROFILE_MANAGEMENT_SCOPE scope, _In_ PCWSTR profileName, _In_ LUID targetAdapterID, _In_ UINT32 sourceID, _In_ BOOL dissociateAdvancedColor)
+fn	ColorProfileSetDisplayDefaultAssociation	dll=mscms x86=28	HRESULT __stdcall ColorProfileSetDisplayDefaultAssociation(_In_ WCS_PROFILE_MANAGEMENT_SCOPE scope, _In_ PCWSTR profileName, _In_ COLORPROFILETYPE profileType, _In_ COLORPROFILESUBTYPE profileSubType, _In_ LUID targetAdapterID, _In_ UINT32 sourceID)
+fn	ColorProfileGetDisplayList	dll=mscms x86=24	HRESULT __stdcall ColorProfileGetDisplayList(_In_ WCS_PROFILE_MANAGEMENT_SCOPE scope, _In_ LUID targetAdapterID, _In_ UINT32 sourceID, LPWSTR **profileList, _Out_ PDWORD profileCount)
+fn	ColorProfileGetDisplayDefault	dll=mscms x86=28	HRESULT __stdcall ColorProfileGetDisplayDefault(_In_ WCS_PROFILE_MANAGEMENT_SCOPE scope, _In_ LUID targetAdapterID, _In_ UINT32 sourceID, _In_ COLORPROFILETYPE profileType, _In_ COLORPROFILESUBTYPE profileSubType, LPWSTR *profileName)
+fn	ColorProfileGetDisplayUserScope	dll=mscms x86=16	HRESULT __stdcall ColorProfileGetDisplayUserScope(_In_ LUID targetAdapterID, _In_ UINT32 sourceID, _Out_ WCS_PROFILE_MANAGEMENT_SCOPE *scope)
+fn	ColorProfileGetDeviceCapabilities	dll=mscms x86=24	HRESULT __stdcall ColorProfileGetDeviceCapabilities(_In_ WCS_PROFILE_MANAGEMENT_SCOPE scope, _In_ LUID targetAdapterID, _In_ UINT32 sourceID, _In_ WCS_DEVICE_CAPABILITIES_TYPE capsType, _Out_ PVOID outputCapabilities)
+type	COLOR_NAME		typedef char COLOR_NAME[32]
+type	PCOLOR_NAME,LPCOLOR_NAME		typedef COLOR_NAME *PCOLOR_NAME, *LPCOLOR_NAME
+type	NAMED_PROFILE_INFO		typedef struct tagNAMED_PROFILE_INFO { DWORD dwFlags; DWORD dwCount; DWORD dwCountDevCoordinates; COLOR_NAME szPrefix; COLOR_NAME szSuffix; } NAMED_PROFILE_INFO
+type	PNAMED_PROFILE_INFO,LPNAMED_PROFILE_INFO		typedef NAMED_PROFILE_INFO *PNAMED_PROFILE_INFO, *LPNAMED_PROFILE_INFO
+type	struct GRAYCOLOR		struct GRAYCOLOR { WORD gray; }
+type	struct RGBCOLOR		struct RGBCOLOR { WORD red; WORD green; WORD blue; }
+type	struct CMYKCOLOR		struct CMYKCOLOR { WORD cyan; WORD magenta; WORD yellow; WORD black; }
+type	struct XYZCOLOR		struct XYZCOLOR { WORD X; WORD Y; WORD Z; }
+type	struct YxyCOLOR		struct YxyCOLOR { WORD Y; WORD x; WORD y; }
+type	struct LabCOLOR		struct LabCOLOR { WORD L; WORD a; WORD b; }
+type	struct GENERIC3CHANNEL		struct GENERIC3CHANNEL { WORD ch1; WORD ch2; WORD ch3; }
+type	struct NAMEDCOLOR		struct NAMEDCOLOR { DWORD dwIndex; }
+type	struct HiFiCOLOR		struct HiFiCOLOR { BYTE channel[8]; }
+type	COLOR		typedef union tagCOLOR { struct GRAYCOLOR gray; struct RGBCOLOR rgb; struct CMYKCOLOR cmyk; struct XYZCOLOR XYZ; struct YxyCOLOR Yxy; struct LabCOLOR Lab; struct GENERIC3CHANNEL gen3ch; struct NAMEDCOLOR named; struct HiFiCOLOR hifi; struct { DWORD reserved1; void *reserved2; }; } COLOR
+type	PCOLOR,LPCOLOR		typedef COLOR *PCOLOR, *LPCOLOR
+type	COLORTYPE		typedef enum { COLOR_GRAY = 1, COLOR_RGB, COLOR_XYZ, COLOR_Yxy, COLOR_Lab, COLOR_3_CHANNEL, COLOR_CMYK, COLOR_5_CHANNEL, COLOR_6_CHANNEL, COLOR_7_CHANNEL, COLOR_8_CHANNEL, COLOR_NAMED, } COLORTYPE
+type	COLORPROFILETYPE		typedef enum { CPT_ICC, CPT_DMP, CPT_CAMP, CPT_GMMP } COLORPROFILETYPE
+type	COLORPROFILESUBTYPE		typedef enum { CPST_PERCEPTUAL = 0, CPST_RELATIVE_COLORIMETRIC = 1, CPST_SATURATION = 2, CPST_ABSOLUTE_COLORIMETRIC = 3, CPST_NONE, CPST_RGB_WORKING_SPACE, CPST_CUSTOM_WORKING_SPACE, CPST_STANDARD_DISPLAY_COLOR_MODE, CPST_EXTENDED_DISPLAY_COLOR_MODE } COLORPROFILESUBTYPE
+type	COLORDATATYPE		typedef enum { COLOR_BYTE = 1, COLOR_WORD, COLOR_FLOAT, COLOR_S2DOT13FIXED, COLOR_10b_R10G10B10A2, COLOR_10b_R10G10B10A2_XR, COLOR_FLOAT16 } COLORDATATYPE
+type	BMFORMAT		typedef enum { BM_x555RGB = 0x0000, BM_x555XYZ = 0x0101, BM_x555Yxy, BM_x555Lab, BM_x555G3CH, BM_RGBTRIPLETS = 0x0002, BM_BGRTRIPLETS = 0x0004, BM_XYZTRIPLETS = 0x0201, BM_YxyTRIPLETS, BM_LabTRIPLETS, BM_G3CHTRIPLETS, BM_5CHANNEL, BM_6CHANNEL, BM_7CHANNEL, BM_8CHANNEL, BM_GRAY, BM_xRGBQUADS = 0x0008, BM_xBGRQUADS = 0x0010, BM_xG3CHQUADS = 0x0304, BM_KYMCQUADS, BM_CMYKQUADS = 0x0020, BM_10b_RGB = 0x0009, BM_10b_XYZ = 0x0401, BM_10b_Yxy, BM_10b_Lab, BM_10b_G3CH, BM_NAMED_INDEX, BM_16b_RGB = 0x000A, BM_16b_XYZ = 0x0501, BM_16b_Yxy, BM_16b_Lab, BM_16b_G3CH, BM_16b_GRAY, BM_565RGB = 0x0001, BM_32b_scRGB = 0x0601, BM_32b_scARGB = 0x0602, BM_S2DOT13FIXED_scRGB = 0x0603, BM_S2DOT13FIXED_scARGB = 0x0604, BM_R10G10B10A2 = 0x0701, BM_R10G10B10A2_XR = 0x0702, BM_R16G16B16A16_FLOAT = 0x0703 } BMFORMAT
+type	PBMCALLBACKFN		typedef BOOL(__stdcall *PBMCALLBACKFN)(ULONG, ULONG, LPARAM)
+type	LPBMCALLBACKFN		typedef PBMCALLBACKFN LPBMCALLBACKFN
+type	PROFILEHEADER		typedef struct tagPROFILEHEADER { DWORD phSize; DWORD phCMMType; DWORD phVersion; DWORD phClass; DWORD phDataColorSpace; DWORD phConnectionSpace; DWORD phDateTime[3]; DWORD phSignature; DWORD phPlatform; DWORD phProfileFlags; DWORD phManufacturer; DWORD phModel; DWORD phAttributes[2]; DWORD phRenderingIntent; CIEXYZ phIlluminant; DWORD phCreator; BYTE phReserved[44]; } PROFILEHEADER
+type	PPROFILEHEADER,LPPROFILEHEADER		typedef PROFILEHEADER *PPROFILEHEADER, *LPPROFILEHEADER
+type	PROFILE		typedef struct tagPROFILE { DWORD dwType; PVOID pProfileData; DWORD cbDataSize; } PROFILE
+type	PPROFILE,LPPROFILE		typedef PROFILE *PPROFILE, *LPPROFILE
+type	HPROFILE		typedef HANDLE HPROFILE
+type	PHPROFILE		typedef HPROFILE *PHPROFILE
+type	HTRANSFORM		typedef HANDLE HTRANSFORM
+type	TAGTYPE		typedef DWORD TAGTYPE
+type	PTAGTYPE,LPTAGTYPE		typedef TAGTYPE *PTAGTYPE, *LPTAGTYPE
+type	ENUMTYPEA,PENUMTYPEA,LPENUMTYPEA		typedef struct tagENUMTYPEA { DWORD dwSize; DWORD dwVersion; DWORD dwFields; PCSTR pDeviceName; DWORD dwMediaType; DWORD dwDitheringMode; DWORD dwResolution[2]; DWORD dwCMMType; DWORD dwClass; DWORD dwDataColorSpace; DWORD dwConnectionSpace; DWORD dwSignature; DWORD dwPlatform; DWORD dwProfileFlags; DWORD dwManufacturer; DWORD dwModel; DWORD dwAttributes[2]; DWORD dwRenderingIntent; DWORD dwCreator; DWORD dwDeviceClass; } ENUMTYPEA, *PENUMTYPEA, *LPENUMTYPEA
+type	ENUMTYPEW,PENUMTYPEW,LPENUMTYPEW		typedef struct tagENUMTYPEW { DWORD dwSize; DWORD dwVersion; DWORD dwFields; PCWSTR pDeviceName; DWORD dwMediaType; DWORD dwDitheringMode; DWORD dwResolution[2]; DWORD dwCMMType; DWORD dwClass; DWORD dwDataColorSpace; DWORD dwConnectionSpace; DWORD dwSignature; DWORD dwPlatform; DWORD dwProfileFlags; DWORD dwManufacturer; DWORD dwModel; DWORD dwAttributes[2]; DWORD dwRenderingIntent; DWORD dwCreator; DWORD dwDeviceClass; } ENUMTYPEW, *PENUMTYPEW, *LPENUMTYPEW
+type	WCS_PROFILE_MANAGEMENT_SCOPE		typedef enum { WCS_PROFILE_MANAGEMENT_SCOPE_SYSTEM_WIDE, WCS_PROFILE_MANAGEMENT_SCOPE_CURRENT_USER } WCS_PROFILE_MANAGEMENT_SCOPE
+type	PCMSCALLBACKW		typedef BOOL(__stdcall *PCMSCALLBACKW)(struct _tagCOLORMATCHSETUPW *, LPARAM)
+type	PCMSCALLBACKA		typedef BOOL(__stdcall *PCMSCALLBACKA)(struct _tagCOLORMATCHSETUPA *, LPARAM)
+type	COLORMATCHSETUPW,PCOLORMATCHSETUPW,LPCOLORMATCHSETUPW		typedef struct _tagCOLORMATCHSETUPW { DWORD dwSize; DWORD dwVersion; DWORD dwFlags; HWND hwndOwner; PCWSTR pSourceName; PCWSTR pDisplayName; PCWSTR pPrinterName; DWORD dwRenderIntent; DWORD dwProofingIntent; PWSTR pMonitorProfile; DWORD ccMonitorProfile; PWSTR pPrinterProfile; DWORD ccPrinterProfile; PWSTR pTargetProfile; DWORD ccTargetProfile; DLGPROC lpfnHook; LPARAM lParam; PCMSCALLBACKW lpfnApplyCallback; LPARAM lParamApplyCallback; } COLORMATCHSETUPW, *PCOLORMATCHSETUPW, *LPCOLORMATCHSETUPW
+type	COLORMATCHSETUPA,PCOLORMATCHSETUPA,LPCOLORMATCHSETUPA		typedef struct _tagCOLORMATCHSETUPA { DWORD dwSize; DWORD dwVersion; DWORD dwFlags; HWND hwndOwner; PCSTR pSourceName; PCSTR pDisplayName; PCSTR pPrinterName; DWORD dwRenderIntent; DWORD dwProofingIntent; PSTR pMonitorProfile; DWORD ccMonitorProfile; PSTR pPrinterProfile; DWORD ccPrinterProfile; PSTR pTargetProfile; DWORD ccTargetProfile; DLGPROC lpfnHook; LPARAM lParam; PCMSCALLBACKA lpfnApplyCallback; LPARAM lParamApplyCallback; } COLORMATCHSETUPA, *PCOLORMATCHSETUPA, *LPCOLORMATCHSETUPA
+type	HCMTRANSFORM		typedef HANDLE HCMTRANSFORM
+type	LPDEVCHARACTER		typedef PVOID LPDEVCHARACTER
+type	WCS_DEVICE_CAPABILITIES_TYPE		typedef enum { VideoCardGammaTable = 1, MicrosoftHardwareColorV2 = 2, } WCS_DEVICE_CAPABILITIES_TYPE
+const	MAX_COLOR_CHANNELS	8
+const	INTENT_PERCEPTUAL	0
+const	INTENT_RELATIVE_COLORIMETRIC	1
+const	INTENT_SATURATION	2
+const	INTENT_ABSOLUTE_COLORIMETRIC	3
+const	CLASS_MONITOR	1835955314
+const	CLASS_PRINTER	1886549106
+const	CLASS_SCANNER	1935896178
+const	CLASS_LINK	1818848875
+const	CLASS_ABSTRACT	1633842036
+const	CLASS_COLORSPACE	1936744803
+const	CLASS_NAMED	1852662636
+const	CLASS_CAMP	1667329392
+const	CLASS_GMMP	1735224688
+const	SPACE_XYZ	1482250784
+const	SPACE_Lab	1281450528
+const	SPACE_Luv	1282766368
+const	SPACE_YCbCr	1497588338
+const	SPACE_Yxy	1501067552
+const	SPACE_RGB	1380401696
+const	SPACE_GRAY	1196573017
+const	SPACE_HSV	1213421088
+const	SPACE_HLS	1212961568
+const	SPACE_CMYK	1129142603
+const	SPACE_CMY	1129142560
+const	SPACE_2_CHANNEL	843271250
+const	SPACE_3_CHANNEL	860048466
+const	SPACE_4_CHANNEL	876825682
+const	SPACE_5_CHANNEL	893602898
+const	SPACE_6_CHANNEL	910380114
+const	SPACE_7_CHANNEL	927157330
+const	SPACE_8_CHANNEL	943934546
+const	FLAG_EMBEDDEDPROFILE	1
+const	FLAG_DEPENDENTONDATA	2
+const	FLAG_ENABLE_CHROMATIC_ADAPTATION	33554432
+const	ATTRIB_TRANSPARENCY	1
+const	ATTRIB_MATTE	2
+const	PROFILE_FILENAME	1
+const	PROFILE_MEMBUFFER	2
+const	PROFILE_READ	1
+const	PROFILE_READWRITE	2
+const	INDEX_DONT_CARE	0
+const	CMM_FROM_PROFILE	0
+const	CMM_WINDOWS_DEFAULT	1466527264
+const	ENUM_TYPE_VERSION	768
+const	ET_DEVICENAME	1
+const	ET_MEDIATYPE	2
+const	ET_DITHERMODE	4
+const	ET_RESOLUTION	8
+const	ET_CMMTYPE	16
+const	ET_CLASS	32
+const	ET_DATACOLORSPACE	64
+const	ET_CONNECTIONSPACE	128
+const	ET_SIGNATURE	256
+const	ET_PLATFORM	512
+const	ET_PROFILEFLAGS	1024
+const	ET_MANUFACTURER	2048
+const	ET_MODEL	4096
+const	ET_ATTRIBUTES	8192
+const	ET_RENDERINGINTENT	16384
+const	ET_CREATOR	32768
+const	ET_DEVICECLASS	65536
+const	ET_STANDARDDISPLAYCOLOR	131072
+const	ET_EXTENDEDDISPLAYCOLOR	262144
+const	PROOF_MODE	1
+const	NORMAL_MODE	2
+const	BEST_MODE	3
+const	ENABLE_GAMUT_CHECKING	65536
+const	USE_RELATIVE_COLORIMETRIC	131072
+const	FAST_TRANSLATE	262144
+const	PRESERVEBLACK	1048576
+const	WCS_ALWAYS	2097152
+const	SEQUENTIAL_TRANSFORM	2155872256
+const	RESERVED	2147483648
+const	CSA_A	1
+const	CSA_ABC	2
+const	CSA_DEF	3
+const	CSA_DEFG	4
+const	CSA_GRAY	5
+const	CSA_RGB	6
+const	CSA_CMYK	7
+const	CSA_Lab	8
+const	CMM_WIN_VERSION	0
+const	CMM_IDENT	1
+const	CMM_DRIVER_VERSION	2
+const	CMM_DLL_VERSION	3
+const	CMM_VERSION	4
+const	CMM_DESCRIPTION	5
+const	CMM_LOGOICON	6
+const	CMS_FORWARD	0
+const	CMS_BACKWARD	1
+const	COLOR_MATCH_VERSION	512
+const	CMS_DISABLEICM	1
+const	CMS_ENABLEPROOFING	2
+const	CMS_SETRENDERINTENT	4
+const	CMS_SETPROOFINTENT	8
+const	CMS_SETMONITORPROFILE	16
+const	CMS_SETPRINTERPROFILE	32
+const	CMS_SETTARGETPROFILE	64
+const	CMS_USEHOOK	128
+const	CMS_USEAPPLYCALLBACK	256
+const	CMS_USEDESCRIPTION	512
+const	CMS_DISABLEINTENT	1024
+const	CMS_DISABLERENDERINTENT	2048
+const	CMS_MONITOROVERFLOW	2147483648
+const	CMS_PRINTEROVERFLOW	1073741824
+const	CMS_TARGETOVERFLOW	536870912
+const	DONT_USE_EMBEDDED_WCS_PROFILES	1
+const	WCS_DEFAULT	0
+const	WCS_ICCONLY	65536
+const	WCS_EMBEDDED_TAG_SIGNATURE	1297297456
+const	WCS_EMBEDDED_TAG_TYPE_SIGNATURE	1297297712
+const	COLOR_GRAY	1
+const	COLOR_RGB	2
+const	COLOR_XYZ	3
+const	COLOR_Yxy	4
+const	COLOR_Lab	5
+const	COLOR_3_CHANNEL	6
+const	COLOR_CMYK	7
+const	COLOR_5_CHANNEL	8
+const	COLOR_6_CHANNEL	9
+const	COLOR_7_CHANNEL	10
+const	COLOR_8_CHANNEL	11
+const	COLOR_NAMED	12
+const	CPT_ICC	0
+const	CPT_DMP	1
+const	CPT_CAMP	2
+const	CPT_GMMP	3
+const	CPST_PERCEPTUAL	0
+const	CPST_RELATIVE_COLORIMETRIC	1
+const	CPST_SATURATION	2
+const	CPST_ABSOLUTE_COLORIMETRIC	3
+const	CPST_NONE	4
+const	CPST_RGB_WORKING_SPACE	5
+const	CPST_CUSTOM_WORKING_SPACE	6
+const	CPST_STANDARD_DISPLAY_COLOR_MODE	7
+const	CPST_EXTENDED_DISPLAY_COLOR_MODE	8
+const	COLOR_BYTE	1
+const	COLOR_WORD	2
+const	COLOR_FLOAT	3
+const	COLOR_S2DOT13FIXED	4
+const	COLOR_10b_R10G10B10A2	5
+const	COLOR_10b_R10G10B10A2_XR	6
+const	COLOR_FLOAT16	7
+const	BM_x555RGB	0
+const	BM_x555XYZ	257
+const	BM_x555Yxy	258
+const	BM_x555Lab	259
+const	BM_x555G3CH	260
+const	BM_RGBTRIPLETS	2
+const	BM_BGRTRIPLETS	4
+const	BM_XYZTRIPLETS	513
+const	BM_YxyTRIPLETS	514
+const	BM_LabTRIPLETS	515
+const	BM_G3CHTRIPLETS	516
+const	BM_5CHANNEL	517
+const	BM_6CHANNEL	518
+const	BM_7CHANNEL	519
+const	BM_8CHANNEL	520
+const	BM_GRAY	521
+const	BM_xRGBQUADS	8
+const	BM_xBGRQUADS	16
+const	BM_xG3CHQUADS	772
+const	BM_KYMCQUADS	773
+const	BM_CMYKQUADS	32
+const	BM_10b_RGB	9
+const	BM_10b_XYZ	1025
+const	BM_10b_Yxy	1026
+const	BM_10b_Lab	1027
+const	BM_10b_G3CH	1028
+const	BM_NAMED_INDEX	1029
+const	BM_16b_RGB	10
+const	BM_16b_XYZ	1281
+const	BM_16b_Yxy	1282
+const	BM_16b_Lab	1283
+const	BM_16b_G3CH	1284
+const	BM_16b_GRAY	1285
+const	BM_565RGB	1
+const	BM_32b_scRGB	1537
+const	BM_32b_scARGB	1538
+const	BM_S2DOT13FIXED_scRGB	1539
+const	BM_S2DOT13FIXED_scARGB	1540
+const	BM_R10G10B10A2	1793
+const	BM_R10G10B10A2_XR	1794
+const	BM_R16G16B16A16_FLOAT	1795
+const	WCS_PROFILE_MANAGEMENT_SCOPE_SYSTEM_WIDE	0
+const	WCS_PROFILE_MANAGEMENT_SCOPE_CURRENT_USER	1
+const	VideoCardGammaTable	1
+const	MicrosoftHardwareColorV2	2

@@ -1,0 +1,3 @@
+fn	DsRoleGetPrimaryDomainInformation	x86=12 no=it is in several DLLs, dsrole.dll and netapi32.dll	DWORD __stdcall DsRoleGetPrimaryDomainInformation(LPCWSTR lpServer, DSROLE_PRIMARY_DOMAIN_INFO_LEVEL InfoLevel, PBYTE *Buffer)
+fn	DsRoleFreeMemory	x86=4 no=it is in several DLLs, dsrole.dll and netapi32.dll	void __stdcall DsRoleFreeMemory(PVOID Buffer)
+type	DSROLE_PRIMARY_DOMAIN_INFO_LEVEL		typedef enum _DSROLE_PRIMARY_DOMAIN_INFO_LEVEL { DsRolePrimaryDomainInfoBasic = 1, DsRoleUpgradeStatus, DsRoleOperationState } DSROLE_PRIMARY_DOMAIN_INFO_LEVEL

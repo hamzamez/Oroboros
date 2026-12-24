@@ -1,0 +1,180 @@
+// resapi.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/resapi.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/resapi {
+    use windows/basetsd
+    use windows/clusapi
+    use windows/minwindef
+    use windows/winnt
+    use windows/winsvc
+    pub set CLUSTER_HEALTH_FAULT = record { Id ∈ basetsd.ULONG_PTR, ErrorType ∈ minwindef.DWORD, ErrorCode ∈ minwindef.DWORD, Description ∈ basetsd.ULONG_PTR, Provider ∈ basetsd.ULONG_PTR, Flags ∈ minwindef.DWORD, Reserved ∈ minwindef.DWORD }
+    repr CLUSTER_HEALTH_FAULT c(Id, ErrorType, ErrorCode, Description, Provider, Flags, Reserved)
+    pub set CLUSTER_HEALTH_FAULT_ARRAY = record { numFaults ∈ minwindef.DWORD, faults ∈ basetsd.ULONG_PTR }
+    repr CLUSTER_HEALTH_FAULT_ARRAY c(numFaults, faults)
+    pub set CLUSTER_ROLE = -2^31..2^31-1
+    pub set CLUSTER_ROLE_STATE = -2^31..2^31-1
+    pub set CLUS_WORKER = record { hThread ∈ Option(winnt.HANDLE), Terminate ∈ minwindef.BOOL }
+    repr CLUS_WORKER c(hThread, Terminate)
+    pub set HCLUSCRYPTPROVIDER = host "_HCLUSCRYPTPROVIDER*"
+    pub set LOG_LEVEL = -2^31..2^31-1
+    pub set PaxosTagCStruct = record { __padding__PaxosTagVtable ∈ winnt.ULONGLONG, __padding__NextEpochVtable ∈ winnt.ULONGLONG, __padding__NextEpoch_DateTimeVtable ∈ winnt.ULONGLONG, NextEpoch_DateTime_ticks ∈ winnt.ULONGLONG, NextEpoch_Value ∈ minwindef.INT, __padding__BoundryNextEpoch ∈ minwindef.DWORD, __padding__EpochVtable ∈ winnt.ULONGLONG, __padding__Epoch_DateTimeVtable ∈ winnt.ULONGLONG, Epoch_DateTime_ticks ∈ winnt.ULONGLONG, Epoch_Value ∈ minwindef.INT, __padding__BoundryEpoch ∈ minwindef.DWORD, Sequence ∈ minwindef.INT, __padding__BoundrySequence ∈ minwindef.DWORD }
+    repr PaxosTagCStruct c(__padding__PaxosTagVtable, __padding__NextEpochVtable, __padding__NextEpoch_DateTimeVtable, NextEpoch_DateTime_ticks, NextEpoch_Value, __padding__BoundryNextEpoch, __padding__EpochVtable, __padding__Epoch_DateTimeVtable, Epoch_DateTime_ticks, Epoch_Value, __padding__BoundryEpoch, Sequence, __padding__BoundrySequence)
+    pub set RESOURCE_HANDLE = winnt.HANDLE
+    pub set RESUTIL_PROPERTY_ITEM = record { Name ∈ basetsd.ULONG_PTR, KeyName ∈ basetsd.ULONG_PTR, Format ∈ minwindef.DWORD, DefaultPtr ∈ basetsd.DWORD_PTR, Minimum ∈ minwindef.DWORD, Maximum ∈ minwindef.DWORD, Flags ∈ minwindef.DWORD, Offset ∈ minwindef.DWORD }
+    repr RESUTIL_PROPERTY_ITEM c(Name, KeyName, Format, DefaultPtr, Minimum, Maximum, Flags, Offset)
+    pub fn ClusGetClusterHealthFaults(hCluster ∈ clusapi.HCLUSTER, flags ∈ minwindef.DWORD) (objects ∈ CLUSTER_HEALTH_FAULT_ARRAY, r ∈ minwindef.DWORD) { host expr call ClusGetClusterHealthFaults(hCluster, &objects, flags) stdcall lib "resutils" }
+    pub fn ResUtilVerifyService(hServiceHandle ∈ winsvc.SC_HANDLE) (r ∈ minwindef.DWORD) { host expr call ResUtilVerifyService stdcall lib "resutils" }
+    pub fn ResUtilStopService(hServiceHandle ∈ winsvc.SC_HANDLE) (r ∈ minwindef.DWORD) { host expr call ResUtilStopService stdcall lib "resutils" }
+    pub fn ResUtilEnumPrivateProperties(hkeyClusterKey ∈ minwindef.HKEY, pszOutProperties ∈ Array(0..255) inout) (pcbBytesReturned ∈ minwindef.DWORD, pcbRequired ∈ minwindef.DWORD, r ∈ minwindef.DWORD) where len(pszOutProperties) <= 2^32-1 { host expr call ResUtilEnumPrivateProperties(hkeyClusterKey, pszOutProperties, len(pszOutProperties), &pcbBytesReturned, &pcbRequired) stdcall lib "resutils" }
+    pub fn ResUtilGetPrivateProperties(hkeyClusterKey ∈ minwindef.HKEY, pOutPropertyList ∈ Array(0..255) inout) (pcbBytesReturned ∈ minwindef.DWORD, pcbRequired ∈ minwindef.DWORD, r ∈ minwindef.DWORD) where len(pOutPropertyList) <= 2^32-1 { host expr call ResUtilGetPrivateProperties(hkeyClusterKey, pOutPropertyList, len(pOutPropertyList), &pcbBytesReturned, &pcbRequired) stdcall lib "resutils" }
+    pub fn ResUtilSetPrivatePropertyList(hkeyClusterKey ∈ minwindef.HKEY, pInPropertyList ∈ Array(0..255)) (r ∈ minwindef.DWORD) where len(pInPropertyList) <= 2^32-1 ensure pInPropertyList' == pInPropertyList { host expr call ResUtilSetPrivatePropertyList(hkeyClusterKey, pInPropertyList, len(pInPropertyList)) stdcall lib "resutils" }
+    pub fn ResUtilVerifyPrivatePropertyList(pInPropertyList ∈ Array(0..255)) (r ∈ minwindef.DWORD) where len(pInPropertyList) <= 2^32-1 ensure pInPropertyList' == pInPropertyList { host expr call ResUtilVerifyPrivatePropertyList(pInPropertyList, len(pInPropertyList)) stdcall lib "resutils" }
+    pub fn ClusWorkerTerminate(lpWorker ∈ CLUS_WORKER) () { host stmt call ClusWorkerTerminate(&lpWorker) stdcall lib "resutils" }
+    pub fn ClusWorkerTerminateEx(ClusWorker ∈ CLUS_WORKER inout, TimeoutInMilliseconds ∈ minwindef.DWORD, WaitOnly ∈ minwindef.BOOL) (r ∈ minwindef.DWORD) { host expr call ClusWorkerTerminateEx(&ClusWorker, TimeoutInMilliseconds, WaitOnly) stdcall lib "resutils" }
+    pub fn ResUtilResourcesEqual(hSelf ∈ clusapi.HRESOURCE, hResource ∈ clusapi.HRESOURCE) (r ∈ minwindef.BOOL) { host expr call ResUtilResourcesEqual stdcall lib "resutils" }
+    pub fn ResUtilGetClusterRoleState(hCluster ∈ clusapi.HCLUSTER, eClusterRole ∈ CLUSTER_ROLE) (r ∈ CLUSTER_ROLE_STATE) { host expr call ResUtilGetClusterRoleState stdcall lib "resutils" }
+    pub fn ResUtilGetCoreClusterResourcesEx(hClusterIn ∈ clusapi.HCLUSTER, phClusterNameResourceOut ∈ Option(ptr), phClusterQuorumResourceOut ∈ Option(ptr), dwDesiredAccess ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) { host expr call ResUtilGetCoreClusterResourcesEx stdcall lib "resutils" }
+    pub fn CloseClusterCryptProvider(hClusCryptProvider ∈ HCLUSCRYPTPROVIDER) (r ∈ minwindef.DWORD) { host expr call CloseClusterCryptProvider stdcall lib "resutils" }
+    pub fn ResUtilVerifyShutdownSafe(flags ∈ minwindef.DWORD, reason ∈ minwindef.DWORD) (pResult ∈ minwindef.DWORD, r ∈ minwindef.DWORD) { host expr call ResUtilVerifyShutdownSafe(flags, reason, &pResult) stdcall lib "resutils" }
+    pub fn ResUtilPaxosComparer(left ∈ PaxosTagCStruct, right ∈ PaxosTagCStruct) (r ∈ minwindef.BOOL) { host expr call ResUtilPaxosComparer(&left, &right) lib "resutils" }
+    pub fn ResUtilLeftPaxosIsLessThanRight(left ∈ PaxosTagCStruct, right ∈ PaxosTagCStruct) (r ∈ minwindef.BOOL) { host expr call ResUtilLeftPaxosIsLessThanRight(&left, &right) lib "resutils" }
+    pub fn ResUtilGetCoreGroup(hCluster ∈ clusapi.HCLUSTER) (r ∈ Option(clusapi.HGROUP)) { host expr call ResUtilGetCoreGroup stdcall lib "resutils" niche NULL }
+    pub CLRES_VERSION_V1_00 = 256
+    pub CLRES_VERSION_V2_00 = 512
+    pub CLRES_VERSION_V3_00 = 768
+    pub CLRES_VERSION_V4_00 = 1024
+    pub ClusterResourceCannotComeOnlineOnThisNode = 127
+    pub ClusterResourceCannotComeOnlineOnAnyNode = 126
+    pub CLUSCTL_GET_OPERATION_CONTEXT_PARAMS_VERSION_1 = 1
+    pub CLUSRESDLL_STATUS_OFFLINE_BUSY = 1
+    pub CLUSRESDLL_STATUS_OFFLINE_SOURCE_THROTTLED = 2
+    pub CLUSRESDLL_STATUS_OFFLINE_DESTINATION_THROTTLED = 4
+    pub CLUSRESDLL_STATUS_OFFLINE_DESTINATION_REJECTED = 8
+    pub CLUSRESDLL_STATUS_INSUFFICIENT_MEMORY = 16
+    pub CLUSRESDLL_STATUS_INSUFFICIENT_PROCESSOR = 32
+    pub CLUSRESDLL_STATUS_INSUFFICIENT_OTHER_RESOURCES = 64
+    pub CLUSRESDLL_STATUS_INVALID_PARAMETERS = 128
+    pub CLUSRESDLL_STATUS_NETWORK_NOT_AVAILABLE = 256
+    pub CLUSRESDLL_STATUS_DO_NOT_COLLECT_WER_REPORT = 1073741824
+    pub CLUSRESDLL_STATUS_DUMP_NOW = 2147483648
+    pub CLUS_RESDLL_OPEN_RECOVER_MONITOR_STATE = 1
+    pub CLUS_RESDLL_ONLINE_RECOVER_MONITOR_STATE = 1
+    pub CLUS_RESDLL_ONLINE_IGNORE_RESOURCE_STATUS = 2
+    pub CLUS_RESDLL_ONLINE_RETURN_TO_SOURCE_NODE_ON_ERROR = 4
+    pub CLUS_RESDLL_ONLINE_RESTORE_ONLINE_STATE = 8
+    pub CLUS_RESDLL_ONLINE_IGNORE_NETWORK_CONNECTIVITY = 16
+    pub CLUS_RESDLL_OFFLINE_IGNORE_RESOURCE_STATUS = 1
+    pub CLUS_RESDLL_OFFLINE_RETURN_TO_SOURCE_NODE_ON_ERROR = 2
+    pub CLUS_RESDLL_OFFLINE_QUEUE_ENABLED = 4
+    pub CLUS_RESDLL_OFFLINE_RETURNING_TO_SOURCE_NODE_BECAUSE_OF_ERROR = 8
+    pub CLUS_RESDLL_OFFLINE_DUE_TO_EMBEDDED_FAILURE = 16
+    pub CLUS_RESDLL_OFFLINE_IGNORE_NETWORK_CONNECTIVITY = 32
+    pub CLUS_RESDLL_OFFLINE_DO_NOT_UPDATE_PERSISTENT_STATE = 64
+    pub CLUS_RESDLL_OPEN_DONT_DELETE_TEMP_DISK = 2
+    pub RESTYPE_MONITOR_SHUTTING_DOWN_NODE_STOP = 1
+    pub RESTYPE_MONITOR_SHUTTING_DOWN_CLUSSVC_CRASH = 2
+    pub RESUTIL_PROPITEM_READ_ONLY = 1
+    pub RESUTIL_PROPITEM_REQUIRED = 2
+    pub RESUTIL_PROPITEM_SIGNED = 4
+    pub RESUTIL_PROPITEM_IN_MEMORY = 8
+    pub LOCKED_MODE_FLAGS_DONT_REMOVE_FROM_MOVE_QUEUE = 1
+    pub CLUSRES_DISABLE_WPR_WATCHDOG_FOR_ONLINE_CALLS = 1
+    pub CLUSRES_DISABLE_WPR_WATCHDOG_FOR_OFFLINE_CALLS = 2
+    pub ARM_WPR_WATCHDOG_USING_CURRENT_START_AFTER = 18446744073709551615
+    pub CLUSTER_HEALTH_FAULT_ARGS = 7
+    pub CLUSTER_HEALTH_FAULT_ID = 0
+    pub CLUSTER_HEALTH_FAULT_ERRORTYPE = 1
+    pub CLUSTER_HEALTH_FAULT_ERRORCODE = 2
+    pub CLUSTER_HEALTH_FAULT_DESCRIPTION = 3
+    pub CLUSTER_HEALTH_FAULT_PROVIDER = 4
+    pub CLUSTER_HEALTH_FAULT_FLAGS = 5
+    pub CLUSTER_HEALTH_FAULT_RESERVED = 6
+    pub CLUS_CREATE_CRYPT_CONTAINER_NOT_FOUND = 1
+    pub VmResdllContextTurnOff = 0
+    pub VmResdllContextSave = 1
+    pub VmResdllContextShutdown = 2
+    pub VmResdllContextShutdownForce = 3
+    pub VmResdllContextLiveMigration = 4
+    pub ResdllContextOperationTypeFailback = 0
+    pub ResdllContextOperationTypeDrain = 1
+    pub ResdllContextOperationTypeDrainFailure = 2
+    pub ResdllContextOperationTypeEmbeddedFailure = 3
+    pub ResdllContextOperationTypePreemption = 4
+    pub ResdllContextOperationTypeNetworkDisconnect = 5
+    pub ResdllContextOperationTypeNetworkDisconnectMoveRetry = 6
+    pub LOG_INFORMATION = 0
+    pub LOG_WARNING = 1
+    pub LOG_ERROR = 2
+    pub LOG_SEVERE = 3
+    pub ResourceExitStateContinue = 0
+    pub ResourceExitStateTerminate = 1
+    pub ResourceExitStateMax = 2
+    pub FAILURE_TYPE_GENERAL = 0
+    pub FAILURE_TYPE_EMBEDDED = 1
+    pub FAILURE_TYPE_NETWORK_LOSS = 2
+    pub ClusterResourceApplicationStateUnknown = 1
+    pub ClusterResourceApplicationOSHeartBeat = 2
+    pub ClusterResourceApplicationReady = 3
+    pub RmonInitializing = 0
+    pub RmonIdle = 1
+    pub RmonStartingResource = 2
+    pub RmonInitializingResource = 3
+    pub RmonOnlineResource = 4
+    pub RmonOfflineResource = 5
+    pub RmonShutdownResource = 6
+    pub RmonDeletingResource = 7
+    pub RmonIsAlivePoll = 8
+    pub RmonLooksAlivePoll = 9
+    pub RmonArbitrateResource = 10
+    pub RmonReleaseResource = 11
+    pub RmonResourceControl = 12
+    pub RmonResourceTypeControl = 13
+    pub RmonTerminateResource = 14
+    pub RmonDeadlocked = 15
+    pub ClusterRoleDHCP = 0
+    pub ClusterRoleDTC = 1
+    pub ClusterRoleFileServer = 2
+    pub ClusterRoleGenericApplication = 3
+    pub ClusterRoleGenericScript = 4
+    pub ClusterRoleGenericService = 5
+    pub ClusterRoleISCSINameServer = 6
+    pub ClusterRoleMSMQ = 7
+    pub ClusterRoleNFS = 8
+    pub ClusterRolePrintServer = 9
+    pub ClusterRoleStandAloneNamespaceServer = 10
+    pub ClusterRoleVolumeShadowCopyServiceTask = 11
+    pub ClusterRoleWINS = 12
+    pub ClusterRoleTaskScheduler = 13
+    pub ClusterRoleNetworkFileSystem = 14
+    pub ClusterRoleDFSReplicatedFolder = 15
+    pub ClusterRoleDistributedFileSystem = 16
+    pub ClusterRoleDistributedNetworkName = 17
+    pub ClusterRoleFileShare = 18
+    pub ClusterRoleFileShareWitness = 19
+    pub ClusterRoleHardDisk = 20
+    pub ClusterRoleIPAddress = 21
+    pub ClusterRoleIPV6Address = 22
+    pub ClusterRoleIPV6TunnelAddress = 23
+    pub ClusterRoleISCSITargetServer = 24
+    pub ClusterRoleNetworkName = 25
+    pub ClusterRolePhysicalDisk = 26
+    pub ClusterRoleSODAFileServer = 27
+    pub ClusterRoleStoragePool = 28
+    pub ClusterRoleVirtualMachine = 29
+    pub ClusterRoleVirtualMachineConfiguration = 30
+    pub ClusterRoleVirtualMachineReplicaBroker = 31
+    pub ClusterRoleKeyValueStore = 32
+    pub ClusterRoleUnknown = -1
+    pub ClusterRoleClustered = 0
+    pub ClusterRoleUnclustered = 1
+}
+// left out, CLUSTER_HEALTH_FAULT: it holds an address, and a program has none to give: ClusAddClusterHealthFault, FreeClusterHealthFault, InitializeClusterHealthFault
+// left out, CLUSTER_HEALTH_FAULT_ARRAY: it holds an address, and a program has none to give: FreeClusterHealthFaultArray, InitializeClusterHealthFaultArray
+// left out, RESUTIL_PROPERTY_ITEM: it holds an address, and a program has none to give: ResUtilEnumProperties, ResUtilGetAllProperties, ResUtilGetProperties, ResUtilGetPropertiesToParameterBlock, ResUtilGetProperty, ResUtilGetPropertyFormats, ResUtilPropertyListFromParameterBlock, ResUtilSetPropertyTable, ResUtilSetUnknownProperties, ResUtilVerifyPropertyTable
+// left out, UTF-16 text: ClusRemoveClusterHealthFault, ClusterClearBackupStateForSharedVolume, ClusterGetVolumeNameForVolumeMountPoint, ClusterGetVolumePathName, ClusterIsPathOnSharedVolume, ClusterPrepareSharedVolumeForBackup, OpenClusterCryptProvider, OpenClusterCryptProviderEx, ResUtilCreateDirectoryTree, ResUtilDupString, ResUtilEnumResources, ResUtilEnumResourcesEx, ResUtilEnumResourcesEx2, ResUtilExpandEnvironmentStrings, ResUtilFindBinaryProperty, ResUtilFindDependentDiskResourceDriveLetter, ResUtilFindDwordProperty, ResUtilFindExpandSzProperty, ResUtilFindExpandedSzProperty, ResUtilFindFileTimeProperty, ResUtilFindLongProperty, ResUtilFindMultiSzProperty, ResUtilFindSzProperty, ResUtilFindULargeIntegerProperty, ResUtilGetBinaryValue, ResUtilGetDwordValue, ResUtilGetQwordValue, ResUtilGetResourceDependency, ResUtilGetResourceDependencyByName, ResUtilGetResourceDependencyByNameEx, ResUtilGetResourceDependencyEx, ResUtilGetResourceDependentIPAddressProps, ResUtilGetResourceName, ResUtilGetResourceNameDependency, ResUtilGetResourceNameDependencyEx, ResUtilGetSzValue, ResUtilIsPathValid, ResUtilRemoveResourceServiceEnvironment, ResUtilResourceTypesEqual, ResUtilSetBinaryValue, ResUtilSetDwordValue, ResUtilSetExpandSzValue, ResUtilSetMultiSzValue, ResUtilSetQwordValue, ResUtilSetResourceServiceEnvironment, ResUtilSetResourceServiceStartParameters, ResUtilSetResourceServiceStartParametersEx, ResUtilSetSzValue, ResUtilSetValueEx, ResUtilStartResourceService, ResUtilStopResourceService, ResUtilVerifyResourceService, ResUtilsDeleteKeyTree
+// left out, a count written cbData: ClusterDecrypt
+// left out, a handle answered through a pointer: ResUtilGetCoreClusterResources
+// left out, a pointer to what the header does not say: FreeClusterCrypt
+// left out, a pointer whose direction the header does not say: ClusWorkerCheckTerminate, ClusWorkerCreate, ClusterEncrypt, ResUtilAddUnknownProperties, ResUtilDupGroup, ResUtilDupParameterBlock, ResUtilDupResource, ResUtilFreeEnvironment, ResUtilFreeParameterBlock, ResUtilGetBinaryProperty, ResUtilGetClusterGroupType, ResUtilGetClusterId, ResUtilGetDwordProperty, ResUtilGetFileTimeProperty, ResUtilGetLongProperty, ResUtilGetMultiSzProperty, ResUtilGetPropertySize, ResUtilGetResourceDependencyByClass, ResUtilGetResourceDependencyByClassEx, ResUtilGetSzProperty, ResUtilGroupsEqual, ResUtilIsResourceClassEqual, ResUtilSetPropertyParameterBlock, ResUtilSetPropertyParameterBlockEx, ResUtilSetPropertyTableEx
+// left out, a table of addresses: ClusWorkersTerminate
+// left out, it answers an address: ResUtilGetEnvironmentWithNetName
+// left out, it is given a function, and SAL does not say until when the host calls it: ResUtilEnumGroups, ResUtilEnumGroupsEx, ResUtilNodeEnum, ResUtilResourceDepEnum, ResUtilTerminateServiceProcessFromResDll

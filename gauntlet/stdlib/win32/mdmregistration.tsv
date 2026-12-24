@@ -1,0 +1,44 @@
+fn	GetDeviceRegistrationInfo	dll=mdmregistration x86=8	HRESULT __stdcall GetDeviceRegistrationInfo(_In_ REGISTRATION_INFORMATION_CLASS DeviceInformationClass, _Out_ PVOID *ppDeviceRegistrationInfo)
+fn	IsDeviceRegisteredWithManagement	dll=mdmregistration x86=12	HRESULT __stdcall IsDeviceRegisteredWithManagement(_Out_ BOOL *pfIsDeviceRegisteredWithManagement, _In_ DWORD cchUPN, _Out_opt_z_cap_(cchUPN) LPWSTR pszUPN)
+fn	IsManagementRegistrationAllowed	dll=mdmregistration x86=4	HRESULT __stdcall IsManagementRegistrationAllowed(_Out_ BOOL *pfIsManagementRegistrationAllowed)
+fn	IsMdmUxWithoutAadAllowed	dll=mdmregistration x86=4	HRESULT __stdcall IsMdmUxWithoutAadAllowed(_Out_ BOOL *isEnrollmentAllowed)
+fn	SetManagedExternally	dll=mdmregistration x86=4	HRESULT __stdcall SetManagedExternally(_In_ BOOL IsManagedExternally)
+fn	DiscoverManagementService	dll=mdmregistration x86=8	HRESULT __stdcall DiscoverManagementService(_In_z_ LPCWSTR pszUPN, _Out_ PMANAGEMENT_SERVICE_INFO *ppMgmtInfo)
+fn	RegisterDeviceWithManagementUsingAADCredentials	dll=mdmregistration x86=4	HRESULT __stdcall RegisterDeviceWithManagementUsingAADCredentials(HANDLE UserToken)
+fn	RegisterDeviceWithManagementUsingAADDeviceCredentials	dll=mdmregistration x86=0	HRESULT __stdcall RegisterDeviceWithManagementUsingAADDeviceCredentials()
+fn	RegisterDeviceWithManagementUsingAADDeviceCredentials2	dll=mdmregistration x86=4	HRESULT __stdcall RegisterDeviceWithManagementUsingAADDeviceCredentials2(_In_opt_ PCWSTR MDMApplicationID)
+fn	RegisterDeviceWithManagement	dll=mdmregistration x86=12	HRESULT __stdcall RegisterDeviceWithManagement(_In_z_ LPCWSTR pszUPN, _In_z_ LPCWSTR ppszMDMServiceUri, _In_z_ LPCWSTR ppzsAccessToken)
+fn	UnregisterDeviceWithManagement	dll=mdmregistration x86=4	HRESULT __stdcall UnregisterDeviceWithManagement(_In_opt_z_ LPCWSTR enrollmentID)
+fn	GetDeviceManagementConfigInfo	dll=mdmregistration x86=12	HRESULT __stdcall GetDeviceManagementConfigInfo(_In_ PCWSTR providerID, _Inout_ DWORD *configStringBufferLength, _Out_writes_to_opt_(*configStringBufferLength, *configStringBufferLength) PWSTR configString)
+fn	SetDeviceManagementConfigInfo	dll=mdmregistration x86=8	HRESULT __stdcall SetDeviceManagementConfigInfo(_In_ PCWSTR providerID, _In_ PCWSTR configString)
+fn	GetManagementAppHyperlink	dll=mdmregistration x86=8	HRESULT __stdcall GetManagementAppHyperlink(_In_ DWORD cchHyperlink, _Out_z_cap_(cchHyperlink) LPWSTR pszHyperlink)
+fn	DiscoverManagementServiceEx	dll=mdmregistration x86=12	HRESULT __stdcall DiscoverManagementServiceEx(_In_z_ LPCWSTR pszUPN, _In_z_ LPCWSTR pszDiscoveryServiceCandidate, _Out_ PMANAGEMENT_SERVICE_INFO *ppMgmtInfo)
+type	MANAGEMENT_SERVICE_INFO,PMANAGEMENT_SERVICE_INFO		typedef struct _MANAGEMENT_SERVICE_INFO { LPWSTR pszMDMServiceUri; LPWSTR pszAuthenticationUri; } MANAGEMENT_SERVICE_INFO, *PMANAGEMENT_SERVICE_INFO
+type	REGISTRATION_INFORMATION_CLASS,PREGISTRATION_INFORMATION_CLASS		typedef enum _REGISTRATION_INFORMATION_CLASS { DeviceRegistrationBasicInfo = 1, MaxDeviceInfoClass } REGISTRATION_INFORMATION_CLASS, *PREGISTRATION_INFORMATION_CLASS
+const	MDM_REGISTRATION_FACILITY_CODE	25
+const	DEVICE_ENROLLER_FACILITY_CODE	24
+const	MREGISTER_E_DEVICE_MESSAGE_FORMAT_ERROR	-2145845247
+const	MREGISTER_E_DEVICE_AUTHENTICATION_ERROR	-2145845246
+const	MREGISTER_E_DEVICE_AUTHORIZATION_ERROR	-2145845245
+const	MREGISTER_E_DEVICE_CERTIFCATEREQUEST_ERROR	-2145845244
+const	MENROLL_E_DEVICE_CERTIFCATEREQUEST_ERROR	-2145910780
+const	MREGISTER_E_DEVICE_CONFIGMGRSERVER_ERROR	-2145845243
+const	MREGISTER_E_DEVICE_INTERNALSERVICE_ERROR	-2145845242
+const	MREGISTER_E_DEVICE_INVALIDSECURITY_ERROR	-2145845241
+const	MREGISTER_E_DEVICE_UNKNOWN_ERROR	-2145845240
+const	MREGISTER_E_REGISTRATION_IN_PROGRESS	-2145845239
+const	MREGISTER_E_DEVICE_ALREADY_REGISTERED	-2145845238
+const	MREGISTER_E_DEVICE_NOT_REGISTERED	-2145845237
+const	MENROLL_E_DEVICE_NOT_ENROLLED	-2145910773
+const	MREGISTER_E_DISCOVERY_REDIRECTED	-2145845236
+const	MREGISTER_E_DEVICE_NOT_AD_REGISTERED_ERROR	-2145845235
+const	MREGISTER_E_DISCOVERY_FAILED	-2145845234
+const	MENROLL_E_NOTSUPPORTED	-2145910763
+const	MENROLL_E_USERLICENSE	-2145910760
+const	MENROLL_E_USER_CANCELED	-2145910742
+const	DEVICEREGISTRATIONTYPE_MDM_ONLY	0
+const	DEVICEREGISTRATIONTYPE_MAM	5
+const	DEVICEREGISTRATIONTYPE_MDM_DEVICEWIDE_WITH_AAD	6
+const	DEVICEREGISTRATIONTYPE_MDM_USERSPECIFIC_WITH_AAD	13
+const	DeviceRegistrationBasicInfo	1
+const	MaxDeviceInfoClass	2

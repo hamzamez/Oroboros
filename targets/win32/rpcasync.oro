@@ -1,0 +1,83 @@
+// rpcasync.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/rpcasync.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/rpcasync {
+    use windows/basetsd
+    use windows/minwindef
+    use windows/rpc
+    use windows/rpcdce
+    use windows/winnt
+    pub set RPC_ASYNC_EVENT = -2^31..2^31-1
+    pub set RPC_ERROR_ENUM_HANDLE = record { Signature ∈ minwindef.ULONG, CurrentPos ∈ basetsd.ULONG_PTR, Head ∈ basetsd.ULONG_PTR }
+    repr RPC_ERROR_ENUM_HANDLE c(Signature, CurrentPos, Head)
+    pub set RPC_NOTIFICATIONS = -2^31..2^31-1
+    pub set RPC_NOTIFICATION_TYPES = -2^31..2^31-1
+    pub fn RpcAsyncInitializeHandle(pAsync ∈ Array(0..255) inout) (r ∈ rpc.RPC_STATUS) where len(pAsync) <= 2^32-1 { host expr call RpcAsyncInitializeHandle(pAsync, len(pAsync)) stdcall lib "rpcrt4" }
+    pub fn RpcErrorStartEnumeration() (EnumHandle ∈ RPC_ERROR_ENUM_HANDLE, r ∈ rpc.RPC_STATUS) { host expr call RpcErrorStartEnumeration(&EnumHandle) stdcall lib "rpcrt4" }
+    pub fn RpcErrorLoadErrorInfo(ErrorBlob ∈ Array(0..255), BlobSize ∈ basetsd.ULONG_PTR) (EnumHandle ∈ RPC_ERROR_ENUM_HANDLE, r ∈ rpc.RPC_STATUS) where BlobSize <= len(ErrorBlob) ensure ErrorBlob' == ErrorBlob { host expr call RpcErrorLoadErrorInfo(ErrorBlob, BlobSize, &EnumHandle) stdcall lib "rpcrt4" }
+    pub fn RpcErrorClearInformation() () { host stmt call RpcErrorClearInformation stdcall lib "rpcrt4" }
+    pub fn RpcServerUnsubscribeForNotification(Binding ∈ Option(rpcdce.RPC_BINDING_HANDLE), Notification ∈ RPC_NOTIFICATIONS) (NotificationsQueued ∈ minwindef.DWORD, r ∈ rpc.RPC_STATUS) { host expr call RpcServerUnsubscribeForNotification(Binding, Notification, &NotificationsQueued) stdcall lib "rpcrt4" }
+    pub fn RpcBindingBind(pAsync ∈ Option(ptr), Binding ∈ rpcdce.RPC_BINDING_HANDLE, IfSpec ∈ rpcdce.RPC_IF_HANDLE) (r ∈ rpc.RPC_STATUS) { host expr call RpcBindingBind stdcall lib "rpcrt4" }
+    pub fn RpcBindingUnbind(Binding ∈ rpcdce.RPC_BINDING_HANDLE) (r ∈ rpc.RPC_STATUS) { host expr call RpcBindingUnbind stdcall lib "rpcrt4" }
+    pub fn I_RpcExceptionFilter(ExceptionCode ∈ minwindef.DWORD) (r ∈ minwindef.INT) { host expr call I_RpcExceptionFilter stdcall lib "rpcrt4" }
+    pub fn I_RpcBindingInqClientTokenAttributes(Binding ∈ rpcdce.RPC_BINDING_HANDLE) (TokenId ∈ winnt.LUID, AuthenticationId ∈ winnt.LUID, ModifiedId ∈ winnt.LUID, r ∈ rpc.RPC_STATUS) { host expr call I_RpcBindingInqClientTokenAttributes(Binding, &TokenId, &AuthenticationId, &ModifiedId) stdcall lib "rpcrt4" }
+    pub RPC_C_NOTIFY_ON_SEND_COMPLETE = 1
+    pub RPC_C_INFINITE_TIMEOUT = 4294967295
+    pub MaxNumberOfEEInfoParams = 4
+    pub RPC_EEINFO_VERSION = 1
+    pub EEInfoPreviousRecordsMissing = 1
+    pub EEInfoNextRecordsMissing = 2
+    pub EEInfoUseFileTime = 4
+    pub EEInfoGCCOM = 11
+    pub EEInfoGCFRS = 12
+    pub RPC_QUERY_SERVER_PRINCIPAL_NAME = 2
+    pub RPC_QUERY_CLIENT_PRINCIPAL_NAME = 4
+    pub RPC_QUERY_CALL_LOCAL_ADDRESS = 8
+    pub RPC_QUERY_CLIENT_PID = 16
+    pub RPC_QUERY_IS_CLIENT_LOCAL = 32
+    pub RPC_QUERY_NO_AUTH_REQUIRED = 64
+    pub RPC_CALL_ATTRIBUTES_VERSION = 3
+    pub RPC_QUERY_CLIENT_ID = 128
+    pub RPC_CALL_STATUS_CANCELLED = 1
+    pub RPC_CALL_STATUS_DISCONNECTED = 2
+    pub RpcNotificationCallStatusChange = 1
+    pub RpcNotificationTypeNone = 0
+    pub RpcNotificationTypeEvent = 1
+    pub RpcNotificationTypeApc = 2
+    pub RpcNotificationTypeIoc = 3
+    pub RpcNotificationTypeHwnd = 4
+    pub RpcNotificationTypeCallback = 5
+    pub RpcCallComplete = 0
+    pub RpcSendComplete = 1
+    pub RpcReceiveComplete = 2
+    pub RpcClientDisconnect = 3
+    pub RpcClientCancel = 4
+    pub eeptAnsiString = 1
+    pub eeptUnicodeString = 2
+    pub eeptLongVal = 3
+    pub eeptShortVal = 4
+    pub eeptPointerVal = 5
+    pub eeptNone = 6
+    pub eeptBinary = 7
+    pub rlafInvalid = 0
+    pub rlafIPv4 = 1
+    pub rlafIPv6 = 2
+    pub rctInvalid = 0
+    pub rctNormal = 1
+    pub rctTraining = 2
+    pub rctGuaranteed = 3
+    pub rcclInvalid = 0
+    pub rcclLocal = 1
+    pub rcclRemote = 2
+    pub rcclClientUnknownLocality = 3
+    pub RpcNotificationCallNone = 0
+    pub RpcNotificationClientDisconnect = 1
+    pub RpcNotificationCallCancel = 2
+}
+// left out, RPC_ASYNC_NOTIFICATION_INFO: its field APC is a struct of no name: RpcServerSubscribeForNotification
+// left out, RPC_ASYNC_STATE: it holds a union no one member of which says it whole: I_RpcAsyncAbortCall, RpcAsyncAbortCall, RpcAsyncCancelCall, RpcAsyncCompleteCall, RpcAsyncGetCallStatus, RpcAsyncRegisterInfo
+// left out, RPC_ERROR_ENUM_HANDLE: it holds an address, and a program has none to give: RpcErrorEndEnumeration, RpcErrorGetNextRecord, RpcErrorGetNumberOfRecords, RpcErrorResetEnumeration, RpcErrorSaveErrorInfo
+// left out, RPC_EXTENDED_ERROR_INFO: its field Parameters is an array of RPC_EE_INFO_PARAM, and only bytes are held inside a record: RpcErrorAddRecord
+// left out, RPC_MESSAGE: it holds an address, and a program has none to give: I_RpcAsyncSetHandle
+// left out, a pointer to what the header does not say: RpcServerInqCallAttributesA, RpcSsContextLockExclusive, RpcSsContextLockShared
+// left out, an address answered through a pointer: RpcFreeAuthorizationContext, RpcGetAuthorizationContextForClient
+// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): RpcServerInqCallAttributesW

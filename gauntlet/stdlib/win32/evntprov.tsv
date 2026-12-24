@@ -1,0 +1,58 @@
+fn	EventRegister	dll=advapi32 x86=16	ULONG __declspec(dllimport) __stdcall EventRegister(_In_ LPCGUID ProviderId, _In_opt_ PENABLECALLBACK EnableCallback, _In_opt_ PVOID CallbackContext, _Out_ PREGHANDLE RegHandle)
+fn	EventUnregister	dll=advapi32 x86=8	ULONG __declspec(dllimport) __stdcall EventUnregister(_In_ REGHANDLE RegHandle)
+fn	EventSetInformation	dll=advapi32 x86=20	ULONG __declspec(dllimport) __stdcall EventSetInformation(_In_ REGHANDLE RegHandle, _In_ EVENT_INFO_CLASS InformationClass, _In_reads_bytes_(InformationLength) PVOID EventInformation, _In_ ULONG InformationLength)
+fn	EventEnabled	dll=advapi32 x86=12	BOOLEAN __declspec(dllimport) __stdcall EventEnabled(_In_ REGHANDLE RegHandle, _In_ PCEVENT_DESCRIPTOR EventDescriptor)
+fn	EventProviderEnabled	dll=advapi32 x86=20	BOOLEAN __declspec(dllimport) __stdcall EventProviderEnabled(_In_ REGHANDLE RegHandle, _In_ UCHAR Level, _In_ ULONGLONG Keyword)
+fn	EventWrite	dll=advapi32 x86=20	ULONG __declspec(dllimport) __stdcall EventWrite(_In_ REGHANDLE RegHandle, _In_ PCEVENT_DESCRIPTOR EventDescriptor, _In_range_(0, (128)) ULONG UserDataCount, _In_reads_opt_(UserDataCount) PEVENT_DATA_DESCRIPTOR UserData)
+fn	EventWriteTransfer	dll=advapi32 x86=28	ULONG __declspec(dllimport) __stdcall EventWriteTransfer(_In_ REGHANDLE RegHandle, _In_ PCEVENT_DESCRIPTOR EventDescriptor, _In_opt_ LPCGUID ActivityId, _In_opt_ LPCGUID RelatedActivityId, _In_range_(0, (128)) ULONG UserDataCount, _In_reads_opt_(UserDataCount) PEVENT_DATA_DESCRIPTOR UserData)
+fn	EventWriteEx	dll=advapi32 x86=40	ULONG __declspec(dllimport) __stdcall EventWriteEx(_In_ REGHANDLE RegHandle, _In_ PCEVENT_DESCRIPTOR EventDescriptor, _In_ ULONG64 Filter, _In_ ULONG Flags, _In_opt_ LPCGUID ActivityId, _In_opt_ LPCGUID RelatedActivityId, _In_range_(0, (128)) ULONG UserDataCount, _In_reads_opt_(UserDataCount) PEVENT_DATA_DESCRIPTOR UserData)
+fn	EventWriteString	dll=advapi32 x86=24	ULONG __declspec(dllimport) __stdcall EventWriteString(_In_ REGHANDLE RegHandle, _In_ UCHAR Level, _In_ ULONGLONG Keyword, _In_ PCWSTR String)
+fn	EventActivityIdControl	dll=advapi32 x86=8	ULONG __declspec(dllimport) __stdcall EventActivityIdControl(_In_ ULONG ControlCode, _Inout_ LPGUID ActivityId)
+type	REGHANDLE,PREGHANDLE		typedef ULONGLONG REGHANDLE, *PREGHANDLE
+type	EVENT_DATA_DESCRIPTOR,PEVENT_DATA_DESCRIPTOR		typedef struct _EVENT_DATA_DESCRIPTOR { ULONGLONG Ptr; ULONG Size; union { ULONG Reserved; struct { UCHAR Type; UCHAR Reserved1; USHORT Reserved2; }; }; } EVENT_DATA_DESCRIPTOR, *PEVENT_DATA_DESCRIPTOR
+type	EVENT_DESCRIPTOR,PEVENT_DESCRIPTOR		typedef struct _EVENT_DESCRIPTOR { USHORT Id; UCHAR Version; UCHAR Channel; UCHAR Level; UCHAR Opcode; USHORT Task; ULONGLONG Keyword; } EVENT_DESCRIPTOR, *PEVENT_DESCRIPTOR
+type	PCEVENT_DESCRIPTOR		typedef const EVENT_DESCRIPTOR *PCEVENT_DESCRIPTOR
+type	EVENT_INFO_CLASS		typedef enum _EVENT_INFO_CLASS { EventProviderBinaryTrackInfo, EventProviderSetReserved1, EventProviderSetTraits, EventProviderUseDescriptorType, EventProviderSetReserved2, MaxEventInfo } EVENT_INFO_CLASS
+type	PENABLECALLBACK		typedef void(__stdcall *PENABLECALLBACK)(_In_ LPCGUID SourceId, _In_ ULONG IsEnabled, _In_ UCHAR Level, _In_ ULONGLONG MatchAnyKeyword, _In_ ULONGLONG MatchAllKeyword, _In_opt_ PEVENT_FILTER_DESCRIPTOR FilterData, _Inout_opt_ PVOID CallbackContext)
+const	EVENT_MIN_LEVEL	0
+const	EVENT_MAX_LEVEL	255
+const	EVENT_ACTIVITY_CTRL_GET_ID	1
+const	EVENT_ACTIVITY_CTRL_SET_ID	2
+const	EVENT_ACTIVITY_CTRL_CREATE_ID	3
+const	EVENT_ACTIVITY_CTRL_GET_SET_ID	4
+const	EVENT_ACTIVITY_CTRL_CREATE_SET_ID	5
+const	MAX_EVENT_DATA_DESCRIPTORS	128
+const	MAX_EVENT_FILTER_DATA_SIZE	1024
+const	MAX_EVENT_FILTER_PAYLOAD_SIZE	4096
+const	MAX_EVENT_FILTER_EVENT_NAME_SIZE	4096
+const	MAX_EVENT_FILTERS_COUNT	13
+const	MAX_EVENT_FILTER_PID_COUNT	8
+const	MAX_EVENT_FILTER_EVENT_ID_COUNT	64
+const	EVENT_FILTER_TYPE_NONE	0
+const	EVENT_FILTER_TYPE_SCHEMATIZED	2147483648
+const	EVENT_FILTER_TYPE_SYSTEM_FLAGS	2147483649
+const	EVENT_FILTER_TYPE_TRACEHANDLE	2147483650
+const	EVENT_FILTER_TYPE_PID	2147483652
+const	EVENT_FILTER_TYPE_EXECUTABLE_NAME	2147483656
+const	EVENT_FILTER_TYPE_PACKAGE_ID	2147483664
+const	EVENT_FILTER_TYPE_PACKAGE_APP_ID	2147483680
+const	EVENT_FILTER_TYPE_PAYLOAD	2147483904
+const	EVENT_FILTER_TYPE_EVENT_ID	2147484160
+const	EVENT_FILTER_TYPE_EVENT_NAME	2147484672
+const	EVENT_FILTER_TYPE_STACKWALK	2147487744
+const	EVENT_FILTER_TYPE_STACKWALK_NAME	2147491840
+const	EVENT_FILTER_TYPE_STACKWALK_LEVEL_KW	2147500032
+const	EVENT_FILTER_TYPE_CONTAINER	2147516416
+const	EVENT_DATA_DESCRIPTOR_TYPE_NONE	0
+const	EVENT_DATA_DESCRIPTOR_TYPE_EVENT_METADATA	1
+const	EVENT_DATA_DESCRIPTOR_TYPE_PROVIDER_METADATA	2
+const	EVENT_DATA_DESCRIPTOR_TYPE_TIMESTAMP_OVERRIDE	3
+const	EVENT_DATA_DESCRIPTOR_TYPE_RESERVED1	4
+const	EVENT_WRITE_FLAG_NO_FAULTING	1
+const	EVENT_WRITE_FLAG_INPRIVATE	2
+const	EventProviderBinaryTrackInfo	0
+const	EventProviderSetReserved1	1
+const	EventProviderSetTraits	2
+const	EventProviderUseDescriptorType	3
+const	EventProviderSetReserved2	4
+const	MaxEventInfo	5

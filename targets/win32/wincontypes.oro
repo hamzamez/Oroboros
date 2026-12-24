@@ -1,0 +1,15 @@
+// wincontypes.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/wincontypes.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/wincontypes {
+    use windows/minwindef
+    use windows/winnt
+    pub set CHAR_INFO = record { Char ∈ winnt.WCHAR, Attributes ∈ minwindef.WORD }
+    repr CHAR_INFO c(Char, Attributes)
+    pub set CONSOLE_FONT_INFO = record { nFont ∈ minwindef.DWORD, dwFontSize ∈ COORD }
+    repr CONSOLE_FONT_INFO c(nFont, dwFontSize)
+    pub set COORD = record { X ∈ winnt.SHORT, Y ∈ winnt.SHORT }
+    repr COORD c(X, Y)
+    pub set HPCON = host "HPCON__*"
+    pub set SMALL_RECT = record { Left ∈ winnt.SHORT, Top ∈ winnt.SHORT, Right ∈ winnt.SHORT, Bottom ∈ winnt.SHORT }
+    repr SMALL_RECT c(Left, Top, Right, Bottom)
+}

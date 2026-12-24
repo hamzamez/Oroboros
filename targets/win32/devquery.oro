@@ -1,0 +1,14 @@
+// devquery.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/devquery.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/devquery {
+    use windows/devpropdef
+    use windows/devquerydef
+    use windows/minwindef
+    pub set HDEVQUERY = host "HDEVQUERY__*"
+    pub fn DevCloseObjectQuery(hDevQuery ∈ HDEVQUERY) () { host stmt call DevCloseObjectQuery stdcall lib "api-ms-win-devices-query-l1-1-0" }
+}
+// left out, UTF-16 text: DevCreateObjectQueryFromId, DevCreateObjectQueryFromIdEx, DevFindProperty, DevGetObjectProperties, DevGetObjectPropertiesEx
+// left out, a list of strings, each and the whole ended by a zero: DevCreateObjectQueryFromIds, DevCreateObjectQueryFromIdsEx
+// left out, a table of DEVPROPCOMPKEY, and a C table here is of bytes: DevCreateObjectQuery, DevCreateObjectQueryEx, DevGetObjects, DevGetObjectsEx
+// left out, a table of DEVPROPERTY, and a C table here is of bytes: DevFreeObjectProperties
+// left out, a table of DEV_OBJECT, and a C table here is of bytes: DevFreeObjects

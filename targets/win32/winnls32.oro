@@ -1,0 +1,11 @@
+// winnls32.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/winnls32.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/winnls32 {
+    use windows/minwindef
+    use windows/windef
+    pub fn WINNLSGetIMEHotkey(a1 ∈ windef.HWND) (r ∈ minwindef.UINT) { host expr call WINNLSGetIMEHotkey stdcall lib "user32" }
+    pub fn WINNLSEnableIME(a1 ∈ windef.HWND, a2 ∈ minwindef.BOOL) (r ∈ minwindef.BOOL) { host expr call WINNLSEnableIME stdcall lib "user32" }
+    pub fn WINNLSGetEnableStatus(a1 ∈ windef.HWND) (r ∈ minwindef.BOOL) { host expr call WINNLSGetEnableStatus stdcall lib "user32" }
+}
+// left out, a pointer whose direction the header does not say: IMPGetIMEA, IMPQueryIMEA, IMPSetIMEA
+// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): IMPGetIMEW, IMPQueryIMEW, IMPSetIMEW

@@ -1,0 +1,39 @@
+fn	LPSAFEARRAY_UserSize	dll=oleaut32 x86=12	unsigned long __stdcall LPSAFEARRAY_UserSize(_SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) unsigned long *, unsigned long, _SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) LPSAFEARRAY *)
+fn	LPSAFEARRAY_UserMarshal	dll=oleaut32 x86=12	unsigned char *__stdcall LPSAFEARRAY_UserMarshal(_SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) unsigned long *, _SA_annotes3(SAL_name, "__RPC__inout_xcount", "", "1.2") _Group_(_Inout_ _SAL_nop_impl_) unsigned char *, _SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) LPSAFEARRAY *)
+fn	LPSAFEARRAY_UserUnmarshal	dll=oleaut32 x86=12	unsigned char *__stdcall LPSAFEARRAY_UserUnmarshal(_SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) unsigned long *, _SA_annotes3(SAL_name, "__RPC__in_xcount", "", "1.2") _Group_(_SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) _Pre_readable_size_(0) _SAL_nop_impl_) unsigned char *, _SA_annotes3(SAL_name, "__RPC__out", "", "1.2") _Group_(_Out_ _SAL_nop_impl_) LPSAFEARRAY *)
+fn	LPSAFEARRAY_UserFree	dll=oleaut32 x86=8	void __stdcall LPSAFEARRAY_UserFree(_SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) unsigned long *, _SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) LPSAFEARRAY *)
+fn	LPSAFEARRAY_UserSize64	dll=oleaut32 x86=none	unsigned long __stdcall LPSAFEARRAY_UserSize64(_SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) unsigned long *, unsigned long, _SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) LPSAFEARRAY *)
+fn	LPSAFEARRAY_UserMarshal64	dll=oleaut32 x86=none	unsigned char *__stdcall LPSAFEARRAY_UserMarshal64(_SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) unsigned long *, _SA_annotes3(SAL_name, "__RPC__inout_xcount", "", "1.2") _Group_(_Inout_ _SAL_nop_impl_) unsigned char *, _SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) LPSAFEARRAY *)
+fn	LPSAFEARRAY_UserUnmarshal64	dll=oleaut32 x86=none	unsigned char *__stdcall LPSAFEARRAY_UserUnmarshal64(_SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) unsigned long *, _SA_annotes3(SAL_name, "__RPC__in_xcount", "", "1.2") _Group_(_SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) _Pre_readable_size_(0) _SAL_nop_impl_) unsigned char *, _SA_annotes3(SAL_name, "__RPC__out", "", "1.2") _Group_(_Out_ _SAL_nop_impl_) LPSAFEARRAY *)
+fn	LPSAFEARRAY_UserFree64	dll=oleaut32 x86=none	void __stdcall LPSAFEARRAY_UserFree64(_SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) unsigned long *, _SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) LPSAFEARRAY *)
+type	IPropertyStorage		typedef struct IPropertyStorage IPropertyStorage
+type	IPropertySetStorage		typedef struct IPropertySetStorage IPropertySetStorage
+type	VERSIONEDSTREAM	pack=8	typedef struct tagVersionedStream { GUID guidVersion; IStream *pStream; } VERSIONEDSTREAM
+type	LPVERSIONEDSTREAM		typedef struct tagVersionedStream *LPVERSIONEDSTREAM
+type	CAC	pack=8	typedef struct tagCAC { ULONG cElems; CHAR *pElems; } CAC
+type	CAUB	pack=8	typedef struct tagCAUB { ULONG cElems; UCHAR *pElems; } CAUB
+type	CAI	pack=8	typedef struct tagCAI { ULONG cElems; SHORT *pElems; } CAI
+type	CAUI	pack=8	typedef struct tagCAUI { ULONG cElems; USHORT *pElems; } CAUI
+type	CAL	pack=8	typedef struct tagCAL { ULONG cElems; LONG *pElems; } CAL
+type	CAUL	pack=8	typedef struct tagCAUL { ULONG cElems; ULONG *pElems; } CAUL
+type	CAFLT	pack=8	typedef struct tagCAFLT { ULONG cElems; FLOAT *pElems; } CAFLT
+type	CADBL	pack=8	typedef struct tagCADBL { ULONG cElems; DOUBLE *pElems; } CADBL
+type	CACY	pack=8	typedef struct tagCACY { ULONG cElems; CY *pElems; } CACY
+type	CADATE	pack=8	typedef struct tagCADATE { ULONG cElems; DATE *pElems; } CADATE
+type	CABSTR	pack=8	typedef struct tagCABSTR { ULONG cElems; BSTR *pElems; } CABSTR
+type	CABSTRBLOB	pack=8	typedef struct tagCABSTRBLOB { ULONG cElems; BSTRBLOB *pElems; } CABSTRBLOB
+type	CABOOL	pack=8	typedef struct tagCABOOL { ULONG cElems; VARIANT_BOOL *pElems; } CABOOL
+type	CASCODE	pack=8	typedef struct tagCASCODE { ULONG cElems; SCODE *pElems; } CASCODE
+type	CAPROPVARIANT	pack=8	typedef struct tagCAPROPVARIANT { ULONG cElems; PROPVARIANT *pElems; } CAPROPVARIANT
+type	CAH	pack=8	typedef struct tagCAH { ULONG cElems; LARGE_INTEGER *pElems; } CAH
+type	CAUH	pack=8	typedef struct tagCAUH { ULONG cElems; ULARGE_INTEGER *pElems; } CAUH
+type	CALPSTR	pack=8	typedef struct tagCALPSTR { ULONG cElems; LPSTR *pElems; } CALPSTR
+type	CALPWSTR	pack=8	typedef struct tagCALPWSTR { ULONG cElems; LPWSTR *pElems; } CALPWSTR
+type	CAFILETIME	pack=8	typedef struct tagCAFILETIME { ULONG cElems; FILETIME *pElems; } CAFILETIME
+type	CACLIPDATA	pack=8	typedef struct tagCACLIPDATA { ULONG cElems; CLIPDATA *pElems; } CACLIPDATA
+type	CACLSID	pack=8	typedef struct tagCACLSID { ULONG cElems; CLSID *pElems; } CACLSID
+type	PROPVAR_PAD1		typedef WORD PROPVAR_PAD1
+type	PROPVAR_PAD2		typedef WORD PROPVAR_PAD2
+type	PROPVAR_PAD3		typedef WORD PROPVAR_PAD3
+type	struct tagPROPVARIANT,union 616,struct 617,union 618	x86=none	struct tagPROPVARIANT { union { struct { VARTYPE vt; PROPVAR_PAD1 wReserved1; PROPVAR_PAD2 wReserved2; PROPVAR_PAD3 wReserved3; union { CHAR cVal; UCHAR bVal; SHORT iVal; USHORT uiVal; LONG lVal; ULONG ulVal; INT intVal; UINT uintVal; LARGE_INTEGER hVal; ULARGE_INTEGER uhVal; FLOAT fltVal; DOUBLE dblVal; VARIANT_BOOL boolVal; VARIANT_BOOL __OBSOLETE__VARIANT_BOOL; SCODE scode; CY cyVal; DATE date; FILETIME filetime; CLSID *puuid; CLIPDATA *pclipdata; BSTR bstrVal; BSTRBLOB bstrblobVal; BLOB blob; LPSTR pszVal; LPWSTR pwszVal; IUnknown *punkVal; IDispatch *pdispVal; IStream *pStream; IStorage *pStorage; LPVERSIONEDSTREAM pVersionedStream; LPSAFEARRAY parray; CAC cac; CAUB caub; CAI cai; CAUI caui; CAL cal; CAUL caul; CAH cah; CAUH cauh; CAFLT caflt; CADBL cadbl; CABOOL cabool; CASCODE cascode; CACY cacy; CADATE cadate; CAFILETIME cafiletime; CACLSID cauuid; CACLIPDATA caclipdata; CABSTR cabstr; CABSTRBLOB cabstrblob; CALPSTR calpstr; CALPWSTR calpwstr; CAPROPVARIANT capropvar; CHAR *pcVal; UCHAR *pbVal; SHORT *piVal; USHORT *puiVal; LONG *plVal; ULONG *pulVal; INT *pintVal; UINT *puintVal; FLOAT *pfltVal; DOUBLE *pdblVal; VARIANT_BOOL *pboolVal; DECIMAL *pdecVal; SCODE *pscode; CY *pcyVal; DATE *pdate; BSTR *pbstrVal; IUnknown **ppunkVal; IDispatch **ppdispVal; LPSAFEARRAY *pparray; PROPVARIANT *pvarVal; }; }; DECIMAL decVal; }; }
+type	PROPSPEC	pack=8	typedef struct tagPROPSPEC { ULONG ulKind; union { PROPID propid; LPOLESTR lpwstr; }; } PROPSPEC

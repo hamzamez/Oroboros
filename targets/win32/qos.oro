@@ -1,0 +1,8 @@
+// qos.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/qos.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/qos {
+    use windows/minwindef
+    pub set FLOWSPEC = record { TokenRate ∈ minwindef.ULONG, TokenBucketSize ∈ minwindef.ULONG, PeakBandwidth ∈ minwindef.ULONG, Latency ∈ minwindef.ULONG, DelayVariation ∈ minwindef.ULONG, ServiceType ∈ SERVICETYPE, MaxSduSize ∈ minwindef.ULONG, MinimumPolicedSize ∈ minwindef.ULONG }
+    repr FLOWSPEC c(TokenRate, TokenBucketSize, PeakBandwidth, Latency, DelayVariation, ServiceType, MaxSduSize, MinimumPolicedSize)
+    pub set SERVICETYPE = 0..2^32-1
+}

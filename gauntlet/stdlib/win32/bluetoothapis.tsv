@@ -1,0 +1,88 @@
+fn	BluetoothFindFirstRadio	dll=bluetoothapis x86=8	_Must_inspect_result_ _Success_(return != ((void *) 0)) HBLUETOOTH_RADIO_FIND __stdcall BluetoothFindFirstRadio(_In_ const BLUETOOTH_FIND_RADIO_PARAMS *pbtfrp, _Out_ HANDLE *phRadio)
+fn	BluetoothFindNextRadio	dll=bluetoothapis x86=8	_Must_inspect_result_ _Success_(return) BOOL __stdcall BluetoothFindNextRadio(_In_ HBLUETOOTH_RADIO_FIND hFind, _Out_ HANDLE *phRadio)
+fn	BluetoothFindRadioClose	dll=bluetoothapis x86=4	BOOL __stdcall BluetoothFindRadioClose(_In_ HBLUETOOTH_RADIO_FIND hFind)
+fn	BluetoothGetRadioInfo	dll=bluetoothapis x86=8	_Must_inspect_result_ DWORD __stdcall BluetoothGetRadioInfo(_In_ HANDLE hRadio, _Inout_ PBLUETOOTH_RADIO_INFO pRadioInfo)
+fn	BluetoothFindFirstDevice	dll=bluetoothapis x86=8	_Must_inspect_result_ _Success_(return != ((void *) 0)) HBLUETOOTH_DEVICE_FIND __stdcall BluetoothFindFirstDevice(_In_ const BLUETOOTH_DEVICE_SEARCH_PARAMS *pbtsp, _Inout_ BLUETOOTH_DEVICE_INFO_STRUCT *pbtdi)
+fn	BluetoothFindNextDevice	dll=bluetoothapis x86=8	_Must_inspect_result_ BOOL __stdcall BluetoothFindNextDevice(_In_ HBLUETOOTH_DEVICE_FIND hFind, _Inout_ BLUETOOTH_DEVICE_INFO_STRUCT *pbtdi)
+fn	BluetoothFindDeviceClose	dll=bluetoothapis x86=4	BOOL __stdcall BluetoothFindDeviceClose(_In_ HBLUETOOTH_DEVICE_FIND hFind)
+fn	BluetoothGetDeviceInfo	dll=bluetoothapis x86=8	_Must_inspect_result_ DWORD __stdcall BluetoothGetDeviceInfo(_In_opt_ HANDLE hRadio, _Inout_ BLUETOOTH_DEVICE_INFO_STRUCT *pbtdi)
+fn	BluetoothUpdateDeviceRecord	dll=bluetoothapis x86=4	_Must_inspect_result_ DWORD __stdcall BluetoothUpdateDeviceRecord(_In_ const BLUETOOTH_DEVICE_INFO_STRUCT *pbtdi)
+fn	BluetoothRemoveDevice	dll=bluetoothapis x86=4	DWORD __stdcall BluetoothRemoveDevice(_In_ const BLUETOOTH_ADDRESS_STRUCT *pAddress)
+fn	BluetoothSelectDevices	x86=4 no=it is in bthprops.cpl, and a library's name ends in .dll (ADR 0169)	_Must_inspect_result_ BOOL __stdcall BluetoothSelectDevices(_Inout_ BLUETOOTH_SELECT_DEVICE_PARAMS *pbtsdp)
+fn	BluetoothSelectDevicesFree	x86=4 no=it is in bthprops.cpl, and a library's name ends in .dll (ADR 0169)	BOOL __stdcall BluetoothSelectDevicesFree(_Inout_ BLUETOOTH_SELECT_DEVICE_PARAMS *pbtsdp)
+fn	BluetoothDisplayDeviceProperties	x86=8 no=it is in bthprops.cpl, and a library's name ends in .dll (ADR 0169)	BOOL __stdcall BluetoothDisplayDeviceProperties(_In_opt_ HWND hwndParent, _Inout_ BLUETOOTH_DEVICE_INFO_STRUCT *pbtdi)
+fn	BluetoothAuthenticateDevice	x86=20 no=it is in bthprops.cpl, and a library's name ends in .dll (ADR 0169)	_Must_inspect_result_ DWORD __stdcall BluetoothAuthenticateDevice(_In_opt_ HWND hwndParent, _In_opt_ HANDLE hRadio, _Inout_ BLUETOOTH_DEVICE_INFO_STRUCT *pbtbi, _In_reads_opt_(ulPasskeyLength) PWSTR pszPasskey, _In_ ULONG ulPasskeyLength)
+fn	BluetoothAuthenticateDeviceEx	x86=20 no=it is in bthprops.cpl, and a library's name ends in .dll (ADR 0169)	_Must_inspect_result_ DWORD __stdcall BluetoothAuthenticateDeviceEx(_In_opt_ HWND hwndParentIn, _In_opt_ HANDLE hRadioIn, _Inout_ BLUETOOTH_DEVICE_INFO_STRUCT *pbtdiInout, _In_opt_ PBLUETOOTH_OOB_DATA_INFO pbtOobData, _In_ AUTHENTICATION_REQUIREMENTS authenticationRequirement)
+fn	BluetoothAuthenticateMultipleDevices	x86=16 no=it is in bthprops.cpl, and a library's name ends in .dll (ADR 0169)	_Must_inspect_result_ DWORD __stdcall BluetoothAuthenticateMultipleDevices(_In_opt_ HWND hwndParent, _In_opt_ HANDLE hRadio, _In_ DWORD cDevices, _Inout_updates_(cDevices) BLUETOOTH_DEVICE_INFO_STRUCT *rgbtdi)
+fn	BluetoothSetServiceState	dll=bluetoothapis x86=16	_Must_inspect_result_ DWORD __stdcall BluetoothSetServiceState(_In_opt_ HANDLE hRadio, _In_ const BLUETOOTH_DEVICE_INFO_STRUCT *pbtdi, _In_ const GUID *pGuidService, _In_ DWORD dwServiceFlags)
+fn	BluetoothEnumerateInstalledServices	dll=bluetoothapis x86=16	_Must_inspect_result_ _Success_(return == 0L) DWORD __stdcall BluetoothEnumerateInstalledServices(_In_opt_ HANDLE hRadio, _In_ const BLUETOOTH_DEVICE_INFO_STRUCT *pbtdi, _Inout_ DWORD *pcServiceInout, _Out_writes_to_opt_(*pcServiceInout, *pcServiceInout) GUID *pGuidServices)
+fn	BluetoothEnableDiscovery	dll=bluetoothapis x86=8	BOOL __stdcall BluetoothEnableDiscovery(_In_opt_ HANDLE hRadio, _In_ BOOL fEnabled)
+fn	BluetoothIsDiscoverable	dll=bluetoothapis x86=4	_Must_inspect_result_ BOOL __stdcall BluetoothIsDiscoverable(_In_opt_ HANDLE hRadio)
+fn	BluetoothEnableIncomingConnections	dll=bluetoothapis x86=8	_Must_inspect_result_ BOOL __stdcall BluetoothEnableIncomingConnections(_In_opt_ HANDLE hRadio, _In_ BOOL fEnabled)
+fn	BluetoothIsConnectable	dll=bluetoothapis x86=4	_Must_inspect_result_ BOOL __stdcall BluetoothIsConnectable(_In_opt_ HANDLE hRadio)
+fn	BluetoothRegisterForAuthentication	dll=bluetoothapis x86=16	_Must_inspect_result_ DWORD __stdcall BluetoothRegisterForAuthentication(_In_opt_ const BLUETOOTH_DEVICE_INFO_STRUCT *pbtdi, _Out_ HBLUETOOTH_AUTHENTICATION_REGISTRATION *phRegHandle, _In_opt_ PFN_AUTHENTICATION_CALLBACK pfnCallback, _In_opt_ PVOID pvParam)
+fn	BluetoothRegisterForAuthenticationEx	dll=bluetoothapis x86=16	_Must_inspect_result_ DWORD __stdcall BluetoothRegisterForAuthenticationEx(_In_opt_ const BLUETOOTH_DEVICE_INFO_STRUCT *pbtdiIn, _Out_ HBLUETOOTH_AUTHENTICATION_REGISTRATION *phRegHandleOut, _In_opt_ PFN_AUTHENTICATION_CALLBACK_EX pfnCallbackIn, _In_opt_ PVOID pvParam)
+fn	BluetoothUnregisterAuthentication	dll=bluetoothapis x86=4	BOOL __stdcall BluetoothUnregisterAuthentication(_In_ HBLUETOOTH_AUTHENTICATION_REGISTRATION hRegHandle)
+fn	BluetoothSendAuthenticationResponse	dll=bluetoothapis x86=12	_Must_inspect_result_ DWORD __stdcall BluetoothSendAuthenticationResponse(_In_opt_ HANDLE hRadio, _In_ const BLUETOOTH_DEVICE_INFO_STRUCT *pbtdi, _In_ LPCWSTR pszPasskey)
+fn	BluetoothSendAuthenticationResponseEx	dll=bluetoothapis x86=8	_Must_inspect_result_ DWORD __stdcall BluetoothSendAuthenticationResponseEx(_In_opt_ HANDLE hRadioIn, _In_ PBLUETOOTH_AUTHENTICATE_RESPONSE pauthResponse)
+fn	BluetoothSdpGetElementData	dll=bluetoothapis x86=12	_Must_inspect_result_ _Success_(return == 0L) DWORD __stdcall BluetoothSdpGetElementData(_In_reads_bytes_(cbSdpStreamLength) LPBYTE pSdpStream, _In_ ULONG cbSdpStreamLength, _Out_ PSDP_ELEMENT_DATA pData)
+fn	BluetoothSdpGetContainerElementData	dll=bluetoothapis x86=16	_Must_inspect_result_ _Success_(return == 0L) DWORD __stdcall BluetoothSdpGetContainerElementData(_In_reads_bytes_(cbContainerLength) LPBYTE pContainerStream, _In_ ULONG cbContainerLength, _Inout_ HBLUETOOTH_CONTAINER_ELEMENT *pElement, _Out_ PSDP_ELEMENT_DATA pData)
+fn	BluetoothSdpGetAttributeValue	dll=bluetoothapis x86=16	_Must_inspect_result_ _Success_(return == 0L) DWORD __stdcall BluetoothSdpGetAttributeValue(_In_reads_bytes_(cbRecordLength) LPBYTE pRecordStream, _In_ ULONG cbRecordLength, _In_ USHORT usAttributeId, _Out_ PSDP_ELEMENT_DATA pAttributeData)
+fn	BluetoothSdpGetString	dll=bluetoothapis x86=24	_Must_inspect_result_ _Success_(return == 0) DWORD __stdcall BluetoothSdpGetString(_In_reads_bytes_(cbRecordLength) LPBYTE pRecordStream, _In_ ULONG cbRecordLength, _In_opt_ const PSDP_STRING_TYPE_DATA pStringData, _In_ USHORT usStringOffset, _Out_writes_to_(*pcchStringLength, *pcchStringLength) PWSTR pszString, _Inout_ PULONG pcchStringLength)
+fn	BluetoothSdpEnumAttributes	dll=bluetoothapis x86=16	_Must_inspect_result_ BOOL __stdcall BluetoothSdpEnumAttributes(_In_reads_bytes_(cbStreamSize) LPBYTE pSDPStream, _In_ ULONG cbStreamSize, _In_ PFN_BLUETOOTH_ENUM_ATTRIBUTES_CALLBACK pfnCallback, _In_ LPVOID pvParam)
+fn	BluetoothSetLocalServiceInfo	dll=bluetoothapis x86=16	_Must_inspect_result_ DWORD __stdcall BluetoothSetLocalServiceInfo(_In_opt_ HANDLE hRadioIn, _In_ const GUID *pClassGuid, _In_ ULONG ulInstance, _In_ const BLUETOOTH_LOCAL_SERVICE_INFO_STRUCT *pServiceInfoIn)
+fn	BluetoothIsVersionAvailable	dll=bluetoothapis x86=8	_Must_inspect_result_ BOOL __stdcall BluetoothIsVersionAvailable(_In_ UCHAR MajorVersion, _In_ UCHAR MinorVersion)
+type	BLUETOOTH_ADDRESS_STRUCT		typedef struct _BLUETOOTH_ADDRESS { union { BTH_ADDR ullLong; BYTE rgBytes[6]; }; } BLUETOOTH_ADDRESS_STRUCT
+type	BLUETOOTH_LOCAL_SERVICE_INFO_STRUCT		typedef struct _BLUETOOTH_LOCAL_SERVICE_INFO { BOOL Enabled; BLUETOOTH_ADDRESS_STRUCT btAddr; WCHAR szName[(256)]; WCHAR szDeviceString[(256)]; } BLUETOOTH_LOCAL_SERVICE_INFO_STRUCT
+type	BLUETOOTH_FIND_RADIO_PARAMS		typedef struct _BLUETOOTH_FIND_RADIO_PARAMS { DWORD dwSize; } BLUETOOTH_FIND_RADIO_PARAMS
+type	HBLUETOOTH_RADIO_FIND		typedef HANDLE HBLUETOOTH_RADIO_FIND
+type	BLUETOOTH_RADIO_INFO,PBLUETOOTH_RADIO_INFO		typedef struct _BLUETOOTH_RADIO_INFO { DWORD dwSize; BLUETOOTH_ADDRESS_STRUCT address; WCHAR szName[(248)]; ULONG ulClassofDevice; USHORT lmpSubversion; USHORT manufacturer; } BLUETOOTH_RADIO_INFO, *PBLUETOOTH_RADIO_INFO
+type	BLUETOOTH_DEVICE_INFO_STRUCT		typedef struct _BLUETOOTH_DEVICE_INFO { _Field_range_(==, sizeof(BLUETOOTH_DEVICE_INFO_STRUCT)) DWORD dwSize; BLUETOOTH_ADDRESS_STRUCT Address; ULONG ulClassofDevice; BOOL fConnected; BOOL fRemembered; BOOL fAuthenticated; SYSTEMTIME stLastSeen; SYSTEMTIME stLastUsed; WCHAR szName[(248)]; } BLUETOOTH_DEVICE_INFO_STRUCT
+type	PBLUETOOTH_DEVICE_INFO		typedef BLUETOOTH_DEVICE_INFO_STRUCT *PBLUETOOTH_DEVICE_INFO
+type	BLUETOOTH_AUTHENTICATION_METHOD,PBLUETOOTH_AUTHENTICATION_METHOD		typedef enum _BLUETOOTH_AUTHENTICATION_METHOD { BLUETOOTH_AUTHENTICATION_METHOD_LEGACY = 0x1, BLUETOOTH_AUTHENTICATION_METHOD_OOB, BLUETOOTH_AUTHENTICATION_METHOD_NUMERIC_COMPARISON, BLUETOOTH_AUTHENTICATION_METHOD_PASSKEY_NOTIFICATION, BLUETOOTH_AUTHENTICATION_METHOD_PASSKEY } BLUETOOTH_AUTHENTICATION_METHOD, *PBLUETOOTH_AUTHENTICATION_METHOD
+type	BLUETOOTH_IO_CAPABILITY		typedef enum _BLUETOOTH_IO_CAPABILITY { BLUETOOTH_IO_CAPABILITY_DISPLAYONLY = 0x00, BLUETOOTH_IO_CAPABILITY_DISPLAYYESNO = 0x01, BLUETOOTH_IO_CAPABILITY_KEYBOARDONLY = 0x02, BLUETOOTH_IO_CAPABILITY_NOINPUTNOOUTPUT = 0x03, BLUETOOTH_IO_CAPABILITY_UNDEFINED = 0xff } BLUETOOTH_IO_CAPABILITY
+type	BLUETOOTH_AUTHENTICATION_REQUIREMENTS		typedef enum _BLUETOOTH_AUTHENTICATION_REQUIREMENTS { BLUETOOTH_MITM_ProtectionNotRequired = 0, BLUETOOTH_MITM_ProtectionRequired = 0x1, BLUETOOTH_MITM_ProtectionNotRequiredBonding = 0x2, BLUETOOTH_MITM_ProtectionRequiredBonding = 0x3, BLUETOOTH_MITM_ProtectionNotRequiredGeneralBonding = 0x4, BLUETOOTH_MITM_ProtectionRequiredGeneralBonding = 0x5, BLUETOOTH_MITM_ProtectionNotDefined = 0xff } BLUETOOTH_AUTHENTICATION_REQUIREMENTS
+type	BLUETOOTH_AUTHENTICATION_CALLBACK_PARAMS,PBLUETOOTH_AUTHENTICATION_CALLBACK_PARAMS		typedef struct _BLUETOOTH_AUTHENTICATION_CALLBACK_PARAMS { BLUETOOTH_DEVICE_INFO_STRUCT deviceInfo; BLUETOOTH_AUTHENTICATION_METHOD authenticationMethod; BLUETOOTH_IO_CAPABILITY ioCapability; BLUETOOTH_AUTHENTICATION_REQUIREMENTS authenticationRequirements; union { ULONG Numeric_Value; ULONG Passkey; }; } BLUETOOTH_AUTHENTICATION_CALLBACK_PARAMS, *PBLUETOOTH_AUTHENTICATION_CALLBACK_PARAMS
+type	BLUETOOTH_DEVICE_SEARCH_PARAMS		typedef struct _BLUETOOTH_DEVICE_SEARCH_PARAMS { DWORD dwSize; BOOL fReturnAuthenticated; BOOL fReturnRemembered; BOOL fReturnUnknown; BOOL fReturnConnected; BOOL fIssueInquiry; UCHAR cTimeoutMultiplier; HANDLE hRadio; } BLUETOOTH_DEVICE_SEARCH_PARAMS
+type	HBLUETOOTH_DEVICE_FIND		typedef HANDLE HBLUETOOTH_DEVICE_FIND
+type	BLUETOOTH_COD_PAIRS		typedef struct _BLUETOOTH_COD_PAIRS { ULONG ulCODMask; LPCWSTR pcszDescription; } BLUETOOTH_COD_PAIRS
+type	PFN_DEVICE_CALLBACK		typedef BOOL(__stdcall *PFN_DEVICE_CALLBACK)(LPVOID pvParam, const BLUETOOTH_DEVICE_INFO_STRUCT *pDevice)
+type	BLUETOOTH_SELECT_DEVICE_PARAMS		typedef struct _BLUETOOTH_SELECT_DEVICE_PARAMS { DWORD dwSize; ULONG cNumOfClasses; BLUETOOTH_COD_PAIRS *prgClassOfDevices; LPWSTR pszInfo; HWND hwndParent; BOOL fForceAuthentication; BOOL fShowAuthenticated; BOOL fShowRemembered; BOOL fShowUnknown; BOOL fAddNewDeviceWizard; BOOL fSkipServicesPage; PFN_DEVICE_CALLBACK pfnDeviceCallback; LPVOID pvParam; DWORD cNumDevices; _Field_size_opt_(cNumDevices) PBLUETOOTH_DEVICE_INFO pDevices; } BLUETOOTH_SELECT_DEVICE_PARAMS
+type	BLUETOOTH_PIN_INFO,PBLUETOOTH_PIN_INFO		typedef struct _BLUETOOTH_PIN_INFO { UCHAR pin[(16)]; UCHAR pinLength; } BLUETOOTH_PIN_INFO, *PBLUETOOTH_PIN_INFO
+type	BLUETOOTH_OOB_DATA_INFO,PBLUETOOTH_OOB_DATA_INFO		typedef struct _BLUETOOTH_OOB_DATA_INFO { UCHAR C[16]; UCHAR R[16]; } BLUETOOTH_OOB_DATA_INFO, *PBLUETOOTH_OOB_DATA_INFO
+type	BLUETOOTH_NUMERIC_COMPARISON_INFO,PBLUETOOTH_NUMERIC_COMPARISON_INFO		typedef struct _BLUETOOTH_NUMERIC_COMPARISON_INFO { ULONG NumericValue; } BLUETOOTH_NUMERIC_COMPARISON_INFO, *PBLUETOOTH_NUMERIC_COMPARISON_INFO
+type	BLUETOOTH_PASSKEY_INFO,PBLUETOOTH_PASSKEY_INFO		typedef struct _BLUETOOTH_PASSKEY_INFO { ULONG passkey; } BLUETOOTH_PASSKEY_INFO, *PBLUETOOTH_PASSKEY_INFO
+type	HBLUETOOTH_AUTHENTICATION_REGISTRATION		typedef HANDLE HBLUETOOTH_AUTHENTICATION_REGISTRATION
+type	PFN_AUTHENTICATION_CALLBACK		typedef BOOL(__stdcall *PFN_AUTHENTICATION_CALLBACK)(LPVOID pvParam, PBLUETOOTH_DEVICE_INFO pDevice)
+type	PFN_AUTHENTICATION_CALLBACK_EX		typedef BOOL(__stdcall *PFN_AUTHENTICATION_CALLBACK_EX)(_In_opt_ LPVOID pvParam, _In_ PBLUETOOTH_AUTHENTICATION_CALLBACK_PARAMS pAuthCallbackParams)
+type	BLUETOOTH_AUTHENTICATE_RESPONSE,PBLUETOOTH_AUTHENTICATE_RESPONSE		typedef struct _BLUETOOTH_AUTHENTICATE_RESPONSE { BLUETOOTH_ADDRESS_STRUCT bthAddressRemote; BLUETOOTH_AUTHENTICATION_METHOD authMethod; union { BLUETOOTH_PIN_INFO pinInfo; BLUETOOTH_OOB_DATA_INFO oobInfo; BLUETOOTH_NUMERIC_COMPARISON_INFO numericCompInfo; BLUETOOTH_PASSKEY_INFO passkeyInfo; }; UCHAR negativeResponse; } BLUETOOTH_AUTHENTICATE_RESPONSE, *PBLUETOOTH_AUTHENTICATE_RESPONSE
+type	SDP_ELEMENT_DATA,PSDP_ELEMENT_DATA		typedef struct _SDP_ELEMENT_DATA { SDP_TYPE type; SDP_SPECIFICTYPE specificType; union { SDP_LARGE_INTEGER_16 int128; LONGLONG int64; LONG int32; SHORT int16; CHAR int8; SDP_ULARGE_INTEGER_16 uint128; ULONGLONG uint64; ULONG uint32; USHORT uint16; UCHAR uint8; UCHAR booleanVal; GUID uuid128; ULONG uuid32; USHORT uuid16; struct { LPBYTE value; ULONG length; } string; struct { LPBYTE value; ULONG length; } url; struct { LPBYTE value; ULONG length; } sequence; struct { LPBYTE value; ULONG length; } alternative; } data; } SDP_ELEMENT_DATA, *PSDP_ELEMENT_DATA
+type	HBLUETOOTH_CONTAINER_ELEMENT		typedef HANDLE HBLUETOOTH_CONTAINER_ELEMENT
+type	SDP_STRING_TYPE_DATA,PSDP_STRING_TYPE_DATA		typedef struct _SDP_STRING_TYPE_DATA { USHORT encoding; USHORT mibeNum; USHORT attributeId; } SDP_STRING_TYPE_DATA, *PSDP_STRING_TYPE_DATA
+type	PFN_BLUETOOTH_ENUM_ATTRIBUTES_CALLBACK		typedef BOOL(__stdcall *PFN_BLUETOOTH_ENUM_ATTRIBUTES_CALLBACK)(_In_ ULONG uAttribId, _In_reads_bytes_(cbStreamSize) LPBYTE pValueStream, _In_ ULONG cbStreamSize, _In_opt_ LPVOID pvParam)
+const	BLUETOOTH_MAX_NAME_SIZE	248
+const	BLUETOOTH_MAX_PASSKEY_SIZE	16
+const	BLUETOOTH_MAX_PASSKEY_BUFFER_SIZE	17
+const	BLUETOOTH_MAX_SERVICE_NAME_SIZE	256
+const	BLUETOOTH_DEVICE_NAME_SIZE	256
+const	BLUETOOTH_NULL_ADDRESS	0
+const	BLUETOOTH_SERVICE_DISABLE	0
+const	BLUETOOTH_SERVICE_ENABLE	1
+const	BLUETOOTH_SERVICE_MASK	1
+const	BLUETOOTH_AUTHENTICATION_METHOD_LEGACY	1
+const	BLUETOOTH_AUTHENTICATION_METHOD_OOB	2
+const	BLUETOOTH_AUTHENTICATION_METHOD_NUMERIC_COMPARISON	3
+const	BLUETOOTH_AUTHENTICATION_METHOD_PASSKEY_NOTIFICATION	4
+const	BLUETOOTH_AUTHENTICATION_METHOD_PASSKEY	5
+const	BLUETOOTH_IO_CAPABILITY_DISPLAYONLY	0
+const	BLUETOOTH_IO_CAPABILITY_DISPLAYYESNO	1
+const	BLUETOOTH_IO_CAPABILITY_KEYBOARDONLY	2
+const	BLUETOOTH_IO_CAPABILITY_NOINPUTNOOUTPUT	3
+const	BLUETOOTH_IO_CAPABILITY_UNDEFINED	255
+const	BLUETOOTH_MITM_ProtectionNotRequired	0
+const	BLUETOOTH_MITM_ProtectionRequired	1
+const	BLUETOOTH_MITM_ProtectionNotRequiredBonding	2
+const	BLUETOOTH_MITM_ProtectionRequiredBonding	3
+const	BLUETOOTH_MITM_ProtectionNotRequiredGeneralBonding	4
+const	BLUETOOTH_MITM_ProtectionRequiredGeneralBonding	5
+const	BLUETOOTH_MITM_ProtectionNotDefined	255

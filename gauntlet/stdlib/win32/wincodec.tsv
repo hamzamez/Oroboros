@@ -1,0 +1,11 @@
+fn	WICConvertBitmapSource	dll=windowscodecs x86=12	HRESULT __stdcall WICConvertBitmapSource(_In_ REFWICPixelFormatGUID dstFormat, _In_ IWICBitmapSource *pISrc, IWICBitmapSource **ppIDst)
+fn	WICCreateBitmapFromSection	dll=windowscodecs x86=28	HRESULT __stdcall WICCreateBitmapFromSection(_In_ UINT width, _In_ UINT height, _In_ REFWICPixelFormatGUID pixelFormat, _In_ HANDLE hSection, _In_ UINT stride, _In_ UINT offset, IWICBitmap **ppIBitmap)
+fn	WICCreateBitmapFromSectionEx	dll=windowscodecs x86=32	HRESULT __stdcall WICCreateBitmapFromSectionEx(_In_ UINT width, _In_ UINT height, _In_ REFWICPixelFormatGUID pixelFormat, _In_ HANDLE hSection, _In_ UINT stride, _In_ UINT offset, _In_ WICSectionAccessLevel desiredAccessLevel, IWICBitmap **ppIBitmap)
+fn	WICMapGuidToShortName	dll=windowscodecs x86=16	HRESULT __stdcall WICMapGuidToShortName(_In_ const GUID *const guid, _In_ UINT cchName, _Inout_updates_opt_(cchName) WCHAR *wzName, _Out_ UINT *pcchActual)
+fn	WICMapShortNameToGuid	dll=windowscodecs x86=8	HRESULT __stdcall WICMapShortNameToGuid(_In_ PCWSTR wzName, _Out_ GUID *pguid)
+fn	WICMapSchemaToName	dll=windowscodecs x86=20	HRESULT __stdcall WICMapSchemaToName(_In_ const GUID *const guidMetadataFormat, _In_ LPWSTR pwzSchema, _In_ UINT cchName, _Inout_updates_opt_(cchName) WCHAR *wzName, _Out_ UINT *pcchActual)
+type	IWICBitmapSource		typedef struct IWICBitmapSource IWICBitmapSource
+type	IWICBitmap		typedef struct IWICBitmap IWICBitmap
+type	REFWICPixelFormatGUID		typedef const GUID *const REFWICPixelFormatGUID
+type	WICPixelFormatGUID		typedef GUID WICPixelFormatGUID
+type	WICSectionAccessLevel		typedef enum WICSectionAccessLevel { WICSectionAccessLevelRead = 0x1, WICSectionAccessLevelReadWrite = 0x3, WICSectionAccessLevel_FORCE_DWORD = 0x7fffffff } WICSectionAccessLevel

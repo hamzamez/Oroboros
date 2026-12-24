@@ -1,0 +1,2 @@
+fn	QueryPerformanceCounter	dll=kernel32 x86=4	__declspec(dllimport) BOOL __stdcall QueryPerformanceCounter(_Out_ LARGE_INTEGER *lpPerformanceCount)
+fn	QueryPerformanceFrequency	dll=kernel32 x86=4	__declspec(dllimport) BOOL __stdcall QueryPerformanceFrequency(_Out_ LARGE_INTEGER *lpFrequency)

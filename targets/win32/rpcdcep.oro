@@ -1,0 +1,107 @@
+// rpcdcep.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/rpcdcep.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/rpcdcep {
+    use windows/basetsd
+    use windows/guiddef
+    use windows/minwindef
+    use windows/rpc
+    use windows/rpcdce
+    use windows/winnt
+    pub set RPC_MESSAGE = record { Handle ∈ Option(rpcdce.RPC_BINDING_HANDLE), DataRepresentation ∈ minwindef.DWORD, Buffer ∈ basetsd.ULONG_PTR, BufferLength ∈ minwindef.UINT, ProcNum ∈ minwindef.UINT, TransferSyntax ∈ basetsd.ULONG_PTR, RpcInterfaceInformation ∈ basetsd.ULONG_PTR, ManagerEpv ∈ basetsd.ULONG_PTR, ImportContext ∈ basetsd.ULONG_PTR, RpcFlags ∈ minwindef.DWORD }
+    repr RPC_MESSAGE c(Handle, DataRepresentation, Buffer, BufferLength, ProcNum, TransferSyntax, RpcInterfaceInformation, ReservedForRuntime ∈ ptr = 0, ManagerEpv, ImportContext, RpcFlags)
+    pub fn I_RpcPauseExecution(Milliseconds ∈ minwindef.DWORD) () { host stmt call I_RpcPauseExecution stdcall lib "rpcrt4" }
+    pub fn I_RpcGetExtendedError() (r ∈ rpc.RPC_STATUS) { host expr call I_RpcGetExtendedError stdcall lib "rpcrt4" }
+    pub fn I_RpcGetCurrentCallHandle() (r ∈ Option(rpcdce.RPC_BINDING_HANDLE)) { host expr call I_RpcGetCurrentCallHandle stdcall lib "rpcrt4" niche NULL }
+    pub fn I_RpcBindingInqWireIdForSnego(Binding ∈ rpcdce.RPC_BINDING_HANDLE) (WireId ∈ minwindef.BYTE, r ∈ rpc.RPC_STATUS) { host expr call I_RpcBindingInqWireIdForSnego(Binding, &WireId) stdcall lib "rpcrt4" }
+    pub fn I_RpcNsBindingSetEntryNameA(Binding ∈ rpcdce.RPC_BINDING_HANDLE, EntryNameSyntax ∈ minwindef.DWORD, EntryName ∈ minwindef.BYTE inout) (r ∈ rpc.RPC_STATUS) { host expr call I_RpcNsBindingSetEntryNameA(Binding, EntryNameSyntax, &EntryName) stdcall lib "rpcrt4" }
+    pub fn I_RpcServerStartService(Protseq ∈ minwindef.WORD inout, Endpoint ∈ minwindef.WORD inout, IfSpec ∈ rpcdce.RPC_IF_HANDLE) (r ∈ rpc.RPC_STATUS) { host expr call I_RpcServerStartService(&Protseq, &Endpoint, IfSpec) stdcall lib "rpcrt4" }
+    pub fn I_RpcServerCheckClientRestriction(Context ∈ rpcdce.RPC_BINDING_HANDLE) (r ∈ rpc.RPC_STATUS) { host expr call I_RpcServerCheckClientRestriction stdcall lib "rpcrt4" }
+    pub fn I_RpcSsDontSerializeContext() () { host stmt call I_RpcSsDontSerializeContext stdcall lib "rpcrt4" }
+    pub fn I_RpcSessionStrictContextHandle() () { host stmt call I_RpcSessionStrictContextHandle stdcall lib "rpcrt4" }
+    pub fn I_RpcTurnOnEEInfoPropagation() (r ∈ rpc.RPC_STATUS) { host expr call I_RpcTurnOnEEInfoPropagation stdcall lib "rpcrt4" }
+    pub fn I_RpcMapWin32Status(Status ∈ rpc.RPC_STATUS) (r ∈ winnt.LONG) { host expr call I_RpcMapWin32Status stdcall lib "rpcrt4" }
+    pub fn I_RpcMgmtEnableDedicatedThreadPool() (r ∈ rpc.RPC_STATUS) { host expr call I_RpcMgmtEnableDedicatedThreadPool stdcall lib "rpcrt4" }
+    pub fn I_RpcBindingIsServerLocal(Binding ∈ rpcdce.RPC_BINDING_HANDLE) (ServerLocalFlag ∈ minwindef.UINT, r ∈ rpc.RPC_STATUS) { host expr call I_RpcBindingIsServerLocal(Binding, &ServerLocalFlag) stdcall lib "rpcrt4" }
+    pub fn I_RpcBindingSetPrivateOption(hBinding ∈ rpcdce.RPC_BINDING_HANDLE, option ∈ minwindef.DWORD, optionValue ∈ basetsd.ULONG_PTR) (r ∈ rpc.RPC_STATUS) { host expr call I_RpcBindingSetPrivateOption stdcall lib "rpcrt4" }
+    pub fn I_RpcServerSubscribeForDisconnectNotification(Binding ∈ Option(rpcdce.RPC_BINDING_HANDLE), hEvent ∈ Option(ptr)) (r ∈ rpc.RPC_STATUS) { host expr call I_RpcServerSubscribeForDisconnectNotification stdcall lib "rpcrt4" }
+    pub fn I_RpcServerGetAssociationID(Binding ∈ Option(rpcdce.RPC_BINDING_HANDLE)) (AssociationID ∈ minwindef.DWORD, r ∈ rpc.RPC_STATUS) { host expr call I_RpcServerGetAssociationID(Binding, &AssociationID) stdcall lib "rpcrt4" }
+    pub fn I_RpcServerDisableExceptionFilter() (r ∈ winnt.LONG) { host expr call I_RpcServerDisableExceptionFilter stdcall lib "rpcrt4" }
+    pub fn I_RpcServerUnsubscribeForDisconnectNotification(Binding ∈ Option(rpcdce.RPC_BINDING_HANDLE), SubscriptionId ∈ guiddef.GUID) (r ∈ rpc.RPC_STATUS) { host expr call I_RpcServerUnsubscribeForDisconnectNotification stdcall lib "rpcrt4" }
+    pub RPC_CONTEXT_HANDLE_DEFAULT_FLAGS = 0
+    pub RPC_CONTEXT_HANDLE_FLAGS = 805306368
+    pub RPC_CONTEXT_HANDLE_SERIALIZE = 268435456
+    pub RPC_CONTEXT_HANDLE_DONT_SERIALIZE = 536870912
+    pub RPC_TYPE_STRICT_CONTEXT_HANDLE = 1073741824
+    pub RPC_TYPE_DISCONNECT_EVENT_CONTEXT_HANDLE = 2147483648
+    pub RPC_NCA_FLAGS_DEFAULT = 0
+    pub RPC_NCA_FLAGS_IDEMPOTENT = 1
+    pub RPC_NCA_FLAGS_BROADCAST = 2
+    pub RPC_NCA_FLAGS_MAYBE = 4
+    pub RPCFLG_HAS_GUARANTEE = 16
+    pub RPCFLG_WINRT_REMOTE_ASYNC = 32
+    pub RPC_BUFFER_COMPLETE = 4096
+    pub RPC_BUFFER_PARTIAL = 8192
+    pub RPC_BUFFER_EXTRA = 16384
+    pub RPC_BUFFER_ASYNC = 32768
+    pub RPC_BUFFER_NONOTIFY = 65536
+    pub RPCFLG_MESSAGE = 16777216
+    pub RPCFLG_AUTO_COMPLETE = 134217728
+    pub RPCFLG_LOCAL_CALL = 268435456
+    pub RPCFLG_INPUT_SYNCHRONOUS = 536870912
+    pub RPCFLG_ASYNCHRONOUS = 1073741824
+    pub RPCFLG_NON_NDR = 2147483648
+    pub RPCFLG_HAS_MULTI_SYNTAXES = 33554432
+    pub RPCFLG_HAS_CALLBACK = 67108864
+    pub RPCFLG_ACCESSIBILITY_BIT1 = 1048576
+    pub RPCFLG_ACCESSIBILITY_BIT2 = 2097152
+    pub RPCFLG_ACCESS_LOCAL = 4194304
+    pub NDR_CUSTOM_OR_DEFAULT_ALLOCATOR = 268435456
+    pub NDR_DEFAULT_ALLOCATOR = 536870912
+    pub RPCFLG_NDR64_CONTAINS_ARM_LAYOUT = 67108864
+    pub RPCFLG_SENDER_WAITING_FOR_REPLY = 8388608
+    pub RPC_FLAGS_VALID_BIT = 32768
+    pub NT351_INTERFACE_SIZE = 64
+    pub RPC_INTERFACE_HAS_PIPES = 1
+    pub RPC_SYSTEM_HANDLE_FREE_UNRETRIEVED = 1
+    pub RPC_SYSTEM_HANDLE_FREE_RETRIEVED = 2
+    pub RPC_SYSTEM_HANDLE_FREE_ALL = 3
+    pub RPC_SYSTEM_HANDLE_FREE_ERROR_ON_CLOSE = 4
+    pub TRANSPORT_TYPE_CN = 1
+    pub TRANSPORT_TYPE_DG = 2
+    pub TRANSPORT_TYPE_LPC = 4
+    pub TRANSPORT_TYPE_WMSG = 8
+    pub RPC_P_ADDR_FORMAT_TCP_IPV4 = 1
+    pub RPC_P_ADDR_FORMAT_TCP_IPV6 = 2
+    pub RPC_C_OPT_SESSION_ID = 6
+    pub RPC_C_OPT_COOKIE_AUTH = 7
+    pub RPC_C_OPT_RESOURCE_TYPE_UUID = 8
+    pub RPC_PROXY_CONNECTION_TYPE_IN_PROXY = 0
+    pub RPC_PROXY_CONNECTION_TYPE_OUT_PROXY = 1
+    pub RPC_C_OPT_PRIVATE_SUPPRESS_WAKE = 1
+    pub RPC_C_OPT_PRIVATE_DO_NOT_DISTURB = 2
+    pub RPC_C_OPT_PRIVATE_BREAK_ON_SUSPEND = 3
+    pub PROTOCOL_NOT_LOADED = 1
+    pub PROTOCOL_LOADED = 2
+    pub PROTOCOL_ADDRESS_CHANGE = 3
+    pub MarshalDirectionMarshal = 0
+    pub MarshalDirectionUnmarshal = 1
+    pub RpcCurrentUniqueUser = 1
+    pub RpcBackEndConnectionAttempts = 2
+    pub RpcBackEndConnectionFailed = 3
+    pub RpcRequestsPerSecond = 4
+    pub RpcIncomingConnections = 5
+    pub RpcIncomingBandwidth = 6
+    pub RpcOutgoingBandwidth = 7
+    pub RpcAttemptedLbsDecisions = 8
+    pub RpcFailedLbsDecisions = 9
+    pub RpcAttemptedLbsMessages = 10
+    pub RpcFailedLbsMessages = 11
+    pub RpcLastCounter = 12
+}
+// left out, RPC_MESSAGE: it holds an address, and a program has none to give: I_RpcReallocPipeBuffer
+// left out, a handle answered through a pointer: I_RpcBindingCreateNP
+// left out, a pointer to what the header does not say: I_RpcBindingInqSecurityContextKeyInfo, I_RpcServerSubscribeForDisconnectNotification2, I_RpcServerUseProtseq2A, I_RpcServerUseProtseqEp2A, I_RpcSystemHandleTypeSpecificWork
+// left out, a pointer whose direction the header does not say: I_RpcBindingCopy, I_RpcBindingHandleToAsyncHandle, I_RpcBindingInqDynamicEndpointA, I_RpcBindingInqLocalClientPID, I_RpcBindingInqMarshalledTargetInfo, I_RpcBindingInqSecurityContext, I_RpcBindingInqTransportType, I_RpcBindingIsClientLocal, I_RpcBindingToStaticStringBindingW, I_RpcClearMutex, I_RpcDeleteMutex, I_RpcFree, I_RpcFreeBuffer, I_RpcFreePipeBuffer, I_RpcGetBuffer, I_RpcGetBufferWithObject, I_RpcIfInqTransferSyntaxes, I_RpcNegotiateTransferSyntax, I_RpcNsInterfaceExported, I_RpcNsInterfaceUnexported, I_RpcOpenClientProcess, I_RpcReceive, I_RpcRecordCalloutFailure, I_RpcRequestMutex, I_RpcSend, I_RpcSendReceive, I_RpcServerInqLocalConnAddress, I_RpcServerInqRemoteConnAddress, I_RpcServerInqTransportType, I_RpcServerRegisterForwardFunction, I_RpcServerSetAddressChangeFn, I_UuidCreate
+// left out, an address answered through a pointer: I_RpcGetDefaultSD
+// left out, it answers an address: I_RpcAllocate, I_RpcServerInqAddressChangeFn
+// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): I_RpcBindingInqDynamicEndpointW, I_RpcNsBindingSetEntryNameW, I_RpcServerUseProtseq2W, I_RpcServerUseProtseqEp2W

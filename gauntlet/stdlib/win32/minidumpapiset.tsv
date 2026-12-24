@@ -1,0 +1,167 @@
+fn	MiniDumpWriteDump	dll=dbghelp x86=28	BOOL __stdcall MiniDumpWriteDump(_In_ HANDLE hProcess, _In_ DWORD ProcessId, _In_ HANDLE hFile, _In_ MINIDUMP_TYPE DumpType, _In_opt_ PMINIDUMP_EXCEPTION_INFORMATION ExceptionParam, _In_opt_ PMINIDUMP_USER_STREAM_INFORMATION UserStreamParam, _In_opt_ PMINIDUMP_CALLBACK_INFORMATION CallbackParam)
+fn	MiniDumpReadDumpStream	dll=dbghelp x86=20	BOOL __stdcall MiniDumpReadDumpStream(_In_ PVOID BaseOfDump, _In_ ULONG StreamNumber, PMINIDUMP_DIRECTORY *Dir, PVOID *StreamPointer, _Out_opt_ ULONG *StreamSize)
+type	RVA		typedef DWORD RVA
+type	MINIDUMP_LOCATION_DESCRIPTOR	pack=4	typedef struct _MINIDUMP_LOCATION_DESCRIPTOR { ULONG32 DataSize; RVA Rva; } MINIDUMP_LOCATION_DESCRIPTOR
+type	MINIDUMP_DIRECTORY,PMINIDUMP_DIRECTORY	pack=4	typedef struct _MINIDUMP_DIRECTORY { ULONG32 StreamType; MINIDUMP_LOCATION_DESCRIPTOR Location; } MINIDUMP_DIRECTORY, *PMINIDUMP_DIRECTORY
+type	MINIDUMP_EXCEPTION_INFORMATION,PMINIDUMP_EXCEPTION_INFORMATION	pack=4	typedef struct _MINIDUMP_EXCEPTION_INFORMATION { DWORD ThreadId; PEXCEPTION_POINTERS ExceptionPointers; BOOL ClientPointers; } MINIDUMP_EXCEPTION_INFORMATION, *PMINIDUMP_EXCEPTION_INFORMATION
+type	MINIDUMP_MEMORY_INFO,PMINIDUMP_MEMORY_INFO	pack=4	typedef struct _MINIDUMP_MEMORY_INFO { ULONG64 BaseAddress; ULONG64 AllocationBase; ULONG32 AllocationProtect; ULONG32 __alignment1; ULONG64 RegionSize; ULONG32 State; ULONG32 Protect; ULONG32 Type; ULONG32 __alignment2; } MINIDUMP_MEMORY_INFO, *PMINIDUMP_MEMORY_INFO
+type	MINIDUMP_USER_STREAM,PMINIDUMP_USER_STREAM	pack=4	typedef struct _MINIDUMP_USER_STREAM { ULONG32 Type; ULONG BufferSize; PVOID Buffer; } MINIDUMP_USER_STREAM, *PMINIDUMP_USER_STREAM
+type	MINIDUMP_USER_STREAM_INFORMATION,PMINIDUMP_USER_STREAM_INFORMATION	pack=4	typedef struct _MINIDUMP_USER_STREAM_INFORMATION { ULONG UserStreamCount; PMINIDUMP_USER_STREAM UserStreamArray; } MINIDUMP_USER_STREAM_INFORMATION, *PMINIDUMP_USER_STREAM_INFORMATION
+type	MINIDUMP_THREAD_CALLBACK,PMINIDUMP_THREAD_CALLBACK	pack=4	typedef struct _MINIDUMP_THREAD_CALLBACK { ULONG ThreadId; HANDLE ThreadHandle; CONTEXT Context; ULONG SizeOfContext; ULONG64 StackBase; ULONG64 StackEnd; } MINIDUMP_THREAD_CALLBACK, *PMINIDUMP_THREAD_CALLBACK
+type	MINIDUMP_THREAD_EX_CALLBACK,PMINIDUMP_THREAD_EX_CALLBACK	pack=4	typedef struct _MINIDUMP_THREAD_EX_CALLBACK { ULONG ThreadId; HANDLE ThreadHandle; CONTEXT Context; ULONG SizeOfContext; ULONG64 StackBase; ULONG64 StackEnd; ULONG64 BackingStoreBase; ULONG64 BackingStoreEnd; } MINIDUMP_THREAD_EX_CALLBACK, *PMINIDUMP_THREAD_EX_CALLBACK
+type	MINIDUMP_INCLUDE_THREAD_CALLBACK,PMINIDUMP_INCLUDE_THREAD_CALLBACK	pack=4	typedef struct _MINIDUMP_INCLUDE_THREAD_CALLBACK { ULONG ThreadId; } MINIDUMP_INCLUDE_THREAD_CALLBACK, *PMINIDUMP_INCLUDE_THREAD_CALLBACK
+type	MINIDUMP_MODULE_CALLBACK,PMINIDUMP_MODULE_CALLBACK	pack=4	typedef struct _MINIDUMP_MODULE_CALLBACK { PWCHAR FullPath; ULONG64 BaseOfImage; ULONG SizeOfImage; ULONG CheckSum; ULONG TimeDateStamp; VS_FIXEDFILEINFO VersionInfo; PVOID CvRecord; ULONG SizeOfCvRecord; PVOID MiscRecord; ULONG SizeOfMiscRecord; } MINIDUMP_MODULE_CALLBACK, *PMINIDUMP_MODULE_CALLBACK
+type	MINIDUMP_INCLUDE_MODULE_CALLBACK,PMINIDUMP_INCLUDE_MODULE_CALLBACK	pack=4	typedef struct _MINIDUMP_INCLUDE_MODULE_CALLBACK { ULONG64 BaseOfImage; } MINIDUMP_INCLUDE_MODULE_CALLBACK, *PMINIDUMP_INCLUDE_MODULE_CALLBACK
+type	MINIDUMP_IO_CALLBACK,PMINIDUMP_IO_CALLBACK	pack=4	typedef struct _MINIDUMP_IO_CALLBACK { HANDLE Handle; ULONG64 Offset; PVOID Buffer; ULONG BufferBytes; } MINIDUMP_IO_CALLBACK, *PMINIDUMP_IO_CALLBACK
+type	MINIDUMP_READ_MEMORY_FAILURE_CALLBACK,PMINIDUMP_READ_MEMORY_FAILURE_CALLBACK	pack=4	typedef struct _MINIDUMP_READ_MEMORY_FAILURE_CALLBACK { ULONG64 Offset; ULONG Bytes; HRESULT FailureStatus; } MINIDUMP_READ_MEMORY_FAILURE_CALLBACK, *PMINIDUMP_READ_MEMORY_FAILURE_CALLBACK
+type	MINIDUMP_VM_QUERY_CALLBACK,PMINIDUMP_VM_QUERY_CALLBACK	pack=4	typedef struct _MINIDUMP_VM_QUERY_CALLBACK { ULONG64 Offset; } MINIDUMP_VM_QUERY_CALLBACK, *PMINIDUMP_VM_QUERY_CALLBACK
+type	MINIDUMP_VM_PRE_READ_CALLBACK,PMINIDUMP_VM_PRE_READ_CALLBACK	pack=4	typedef struct _MINIDUMP_VM_PRE_READ_CALLBACK { ULONG64 Offset; PVOID Buffer; ULONG Size; } MINIDUMP_VM_PRE_READ_CALLBACK, *PMINIDUMP_VM_PRE_READ_CALLBACK
+type	MINIDUMP_VM_POST_READ_CALLBACK,PMINIDUMP_VM_POST_READ_CALLBACK	pack=4	typedef struct _MINIDUMP_VM_POST_READ_CALLBACK { ULONG64 Offset; PVOID Buffer; ULONG Size; ULONG Completed; HRESULT Status; } MINIDUMP_VM_POST_READ_CALLBACK, *PMINIDUMP_VM_POST_READ_CALLBACK
+type	MINIDUMP_CALLBACK_INPUT,PMINIDUMP_CALLBACK_INPUT	pack=4	typedef struct _MINIDUMP_CALLBACK_INPUT { ULONG ProcessId; HANDLE ProcessHandle; ULONG CallbackType; union { HRESULT Status; MINIDUMP_THREAD_CALLBACK Thread; MINIDUMP_THREAD_EX_CALLBACK ThreadEx; MINIDUMP_MODULE_CALLBACK Module; MINIDUMP_INCLUDE_THREAD_CALLBACK IncludeThread; MINIDUMP_INCLUDE_MODULE_CALLBACK IncludeModule; MINIDUMP_IO_CALLBACK Io; MINIDUMP_READ_MEMORY_FAILURE_CALLBACK ReadMemoryFailure; ULONG SecondaryFlags; MINIDUMP_VM_QUERY_CALLBACK VmQuery; MINIDUMP_VM_PRE_READ_CALLBACK VmPreRead; MINIDUMP_VM_POST_READ_CALLBACK VmPostRead; }; } MINIDUMP_CALLBACK_INPUT, *PMINIDUMP_CALLBACK_INPUT
+type	MINIDUMP_CALLBACK_OUTPUT,PMINIDUMP_CALLBACK_OUTPUT	pack=4	typedef struct _MINIDUMP_CALLBACK_OUTPUT { union { ULONG ModuleWriteFlags; ULONG ThreadWriteFlags; ULONG SecondaryFlags; struct { ULONG64 MemoryBase; ULONG MemorySize; }; struct { BOOL CheckCancel; BOOL Cancel; }; HANDLE Handle; struct { MINIDUMP_MEMORY_INFO VmRegion; BOOL Continue; }; struct { HRESULT VmQueryStatus; MINIDUMP_MEMORY_INFO VmQueryResult; }; struct { HRESULT VmReadStatus; ULONG VmReadBytesCompleted; }; HRESULT Status; }; } MINIDUMP_CALLBACK_OUTPUT, *PMINIDUMP_CALLBACK_OUTPUT
+type	MINIDUMP_TYPE		typedef enum _MINIDUMP_TYPE { MiniDumpNormal = 0x00000000, MiniDumpWithDataSegs = 0x00000001, MiniDumpWithFullMemory = 0x00000002, MiniDumpWithHandleData = 0x00000004, MiniDumpFilterMemory = 0x00000008, MiniDumpScanMemory = 0x00000010, MiniDumpWithUnloadedModules = 0x00000020, MiniDumpWithIndirectlyReferencedMemory = 0x00000040, MiniDumpFilterModulePaths = 0x00000080, MiniDumpWithProcessThreadData = 0x00000100, MiniDumpWithPrivateReadWriteMemory = 0x00000200, MiniDumpWithoutOptionalData = 0x00000400, MiniDumpWithFullMemoryInfo = 0x00000800, MiniDumpWithThreadInfo = 0x00001000, MiniDumpWithCodeSegs = 0x00002000, MiniDumpWithoutAuxiliaryState = 0x00004000, MiniDumpWithFullAuxiliaryState = 0x00008000, MiniDumpWithPrivateWriteCopyMemory = 0x00010000, MiniDumpIgnoreInaccessibleMemory = 0x00020000, MiniDumpWithTokenInformation = 0x00040000, MiniDumpWithModuleHeaders = 0x00080000, MiniDumpFilterTriage = 0x00100000, MiniDumpWithAvxXStateContext = 0x00200000, MiniDumpWithIptTrace = 0x00400000, MiniDumpScanInaccessiblePartialPages = 0x00800000, MiniDumpFilterWriteCombinedMemory = 0x01000000, MiniDumpValidTypeFlags = 0x01ffffff, MiniDumpNoIgnoreInaccessibleMemory = 0x02000000, MiniDumpValidTypeFlagsEx = 0x03ffffff, } MINIDUMP_TYPE
+type	MINIDUMP_CALLBACK_ROUTINE		typedef BOOL(__stdcall *MINIDUMP_CALLBACK_ROUTINE)(_Inout_ PVOID CallbackParam, _In_ PMINIDUMP_CALLBACK_INPUT CallbackInput, _Inout_ PMINIDUMP_CALLBACK_OUTPUT CallbackOutput)
+type	MINIDUMP_CALLBACK_INFORMATION,PMINIDUMP_CALLBACK_INFORMATION	pack=4	typedef struct _MINIDUMP_CALLBACK_INFORMATION { MINIDUMP_CALLBACK_ROUTINE CallbackRoutine; PVOID CallbackParam; } MINIDUMP_CALLBACK_INFORMATION, *PMINIDUMP_CALLBACK_INFORMATION
+const	MINIDUMP_SIGNATURE	1347241037
+const	MINIDUMP_VERSION	42899
+const	MINIDUMP_MISC1_PROCESS_ID	1
+const	MINIDUMP_MISC1_PROCESS_TIMES	2
+const	MINIDUMP_MISC1_PROCESSOR_POWER_INFO	4
+const	MINIDUMP_MISC3_PROCESS_INTEGRITY	16
+const	MINIDUMP_MISC3_PROCESS_EXECUTE_FLAGS	32
+const	MINIDUMP_MISC3_TIMEZONE	64
+const	MINIDUMP_MISC3_PROTECTED_PROCESS	128
+const	MINIDUMP_MISC4_BUILDSTRING	256
+const	MINIDUMP_MISC5_PROCESS_COOKIE	512
+const	MINIDUMP_THREAD_INFO_ERROR_THREAD	1
+const	MINIDUMP_THREAD_INFO_WRITING_THREAD	2
+const	MINIDUMP_THREAD_INFO_EXITED_THREAD	4
+const	MINIDUMP_THREAD_INFO_INVALID_INFO	8
+const	MINIDUMP_THREAD_INFO_INVALID_CONTEXT	16
+const	MINIDUMP_THREAD_INFO_INVALID_TEB	32
+const	MINIDUMP_SYSMEMINFO1_FILECACHE_TRANSITIONREPURPOSECOUNT_FLAGS	1
+const	MINIDUMP_SYSMEMINFO1_BASICPERF	2
+const	MINIDUMP_SYSMEMINFO1_PERF_CCTOTALDIRTYPAGES_CCDIRTYPAGETHRESHOLD	4
+const	MINIDUMP_SYSMEMINFO1_PERF_RESIDENTAVAILABLEPAGES_SHAREDCOMMITPAGES	8
+const	MINIDUMP_SYSMEMINFO1_PERF_MDLPAGESALLOCATED_PFNDATABASECOMMITTEDPAGES	16
+const	MINIDUMP_SYSMEMINFO1_PERF_SYSTEMPAGETABLECOMMITTEDPAGES_CONTIGUOUSPAGESALLOCATED	32
+const	MINIDUMP_PROCESS_VM_COUNTERS	1
+const	MINIDUMP_PROCESS_VM_COUNTERS_VIRTUALSIZE	2
+const	MINIDUMP_PROCESS_VM_COUNTERS_EX	4
+const	MINIDUMP_PROCESS_VM_COUNTERS_EX2	8
+const	MINIDUMP_PROCESS_VM_COUNTERS_JOB	16
+const	UnusedStream	0
+const	ReservedStream0	1
+const	ReservedStream1	2
+const	ThreadListStream	3
+const	ModuleListStream	4
+const	MemoryListStream	5
+const	ExceptionStream	6
+const	SystemInfoStream	7
+const	ThreadExListStream	8
+const	Memory64ListStream	9
+const	CommentStreamA	10
+const	CommentStreamW	11
+const	HandleDataStream	12
+const	FunctionTableStream	13
+const	UnloadedModuleListStream	14
+const	MiscInfoStream	15
+const	MemoryInfoListStream	16
+const	ThreadInfoListStream	17
+const	HandleOperationListStream	18
+const	TokenStream	19
+const	JavaScriptDataStream	20
+const	SystemMemoryInfoStream	21
+const	ProcessVmCountersStream	22
+const	IptTraceStream	23
+const	ThreadNamesStream	24
+const	ceStreamNull	32768
+const	ceStreamSystemInfo	32769
+const	ceStreamException	32770
+const	ceStreamModuleList	32771
+const	ceStreamProcessList	32772
+const	ceStreamThreadList	32773
+const	ceStreamThreadContextList	32774
+const	ceStreamThreadCallStackList	32775
+const	ceStreamMemoryVirtualList	32776
+const	ceStreamMemoryPhysicalList	32777
+const	ceStreamBucketParameters	32778
+const	ceStreamProcessModuleMap	32779
+const	ceStreamDiagnosisList	32780
+const	LastReservedStream	65535
+const	MiniHandleObjectInformationNone	0
+const	MiniThreadInformation1	1
+const	MiniMutantInformation1	2
+const	MiniMutantInformation2	3
+const	MiniProcessInformation1	4
+const	MiniProcessInformation2	5
+const	MiniEventInformation1	6
+const	MiniSectionInformation1	7
+const	MiniSemaphoreInformation1	8
+const	MiniHandleObjectInformationTypeMax	9
+const	ModuleCallback	0
+const	ThreadCallback	1
+const	ThreadExCallback	2
+const	IncludeThreadCallback	3
+const	IncludeModuleCallback	4
+const	MemoryCallback	5
+const	CancelCallback	6
+const	WriteKernelMinidumpCallback	7
+const	KernelMinidumpStatusCallback	8
+const	RemoveMemoryCallback	9
+const	IncludeVmRegionCallback	10
+const	IoStartCallback	11
+const	IoWriteAllCallback	12
+const	IoFinishCallback	13
+const	ReadMemoryFailureCallback	14
+const	SecondaryFlagsCallback	15
+const	IsProcessSnapshotCallback	16
+const	VmStartCallback	17
+const	VmQueryCallback	18
+const	VmPreReadCallback	19
+const	VmPostReadCallback	20
+const	ThreadWriteThread	1
+const	ThreadWriteStack	2
+const	ThreadWriteContext	4
+const	ThreadWriteBackingStore	8
+const	ThreadWriteInstructionWindow	16
+const	ThreadWriteThreadData	32
+const	ThreadWriteThreadInfo	64
+const	ModuleWriteModule	1
+const	ModuleWriteDataSeg	2
+const	ModuleWriteMiscRecord	4
+const	ModuleWriteCvRecord	8
+const	ModuleReferencedByMemory	16
+const	ModuleWriteTlsData	32
+const	ModuleWriteCodeSegs	64
+const	MiniDumpNormal	0
+const	MiniDumpWithDataSegs	1
+const	MiniDumpWithFullMemory	2
+const	MiniDumpWithHandleData	4
+const	MiniDumpFilterMemory	8
+const	MiniDumpScanMemory	16
+const	MiniDumpWithUnloadedModules	32
+const	MiniDumpWithIndirectlyReferencedMemory	64
+const	MiniDumpFilterModulePaths	128
+const	MiniDumpWithProcessThreadData	256
+const	MiniDumpWithPrivateReadWriteMemory	512
+const	MiniDumpWithoutOptionalData	1024
+const	MiniDumpWithFullMemoryInfo	2048
+const	MiniDumpWithThreadInfo	4096
+const	MiniDumpWithCodeSegs	8192
+const	MiniDumpWithoutAuxiliaryState	16384
+const	MiniDumpWithFullAuxiliaryState	32768
+const	MiniDumpWithPrivateWriteCopyMemory	65536
+const	MiniDumpIgnoreInaccessibleMemory	131072
+const	MiniDumpWithTokenInformation	262144
+const	MiniDumpWithModuleHeaders	524288
+const	MiniDumpFilterTriage	1048576
+const	MiniDumpWithAvxXStateContext	2097152
+const	MiniDumpWithIptTrace	4194304
+const	MiniDumpScanInaccessiblePartialPages	8388608
+const	MiniDumpFilterWriteCombinedMemory	16777216
+const	MiniDumpValidTypeFlags	33554431
+const	MiniDumpNoIgnoreInaccessibleMemory	33554432
+const	MiniDumpValidTypeFlagsEx	67108863
+const	MiniSecondaryWithoutPowerInfo	1
+const	MiniSecondaryValidFlags	1

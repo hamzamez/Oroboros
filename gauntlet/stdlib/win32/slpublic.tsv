@@ -1,0 +1,87 @@
+fn	SLOpen	dll=slc x86=4	HRESULT __stdcall SLOpen(_Out_ HSLC *phSLC)
+fn	SLClose	dll=slc x86=4	HRESULT __stdcall SLClose(_In_ HSLC hSLC)
+fn	SLInstallProofOfPurchase	dll=slc x86=24	HRESULT __stdcall SLInstallProofOfPurchase(_In_ HSLC hSLC, _In_ PCWSTR pwszPKeyAlgorithm, _In_ PCWSTR pwszPKeyString, _In_ UINT cbPKeySpecificData, _In_reads_bytes_opt_(cbPKeySpecificData) PBYTE pbPKeySpecificData, _Out_ SLID *pPkeyId)
+fn	SLUninstallProofOfPurchase	dll=slc x86=8	HRESULT __stdcall SLUninstallProofOfPurchase(_In_ HSLC hSLC, _In_ const SLID *pPKeyId)
+fn	SLInstallLicense	dll=slc x86=16	HRESULT __stdcall SLInstallLicense(_In_ HSLC hSLC, _In_ UINT cbLicenseBlob, _In_reads_bytes_(cbLicenseBlob) const BYTE *pbLicenseBlob, _Out_ SLID *pLicenseFileId)
+fn	SLUninstallLicense	dll=slc x86=8	HRESULT __stdcall SLUninstallLicense(_In_ HSLC hSLC, _In_ const SLID *pLicenseFileId)
+fn	SLConsumeRight	dll=slc x86=20	HRESULT __stdcall SLConsumeRight(_In_ HSLC hSLC, _In_ const SLID *pAppId, _In_opt_ const SLID *pProductSkuId, _In_opt_ PCWSTR pwszRightName, _Reserved_ PVOID pvReserved)
+fn	SLGetProductSkuInformation	dll=slc x86=24	HRESULT __stdcall SLGetProductSkuInformation(_In_ HSLC hSLC, _In_ const SLID *pProductSkuId, _In_ PCWSTR pwszValueName, _Out_opt_ SLDATATYPE *peDataType, _Out_ UINT *pcbValue, PBYTE *ppbValue)
+fn	SLGetPKeyInformation	dll=slc x86=24	HRESULT __stdcall SLGetPKeyInformation(_In_ HSLC hSLC, _In_ const SLID *pPKeyId, _In_ PCWSTR pwszValueName, _Out_opt_ SLDATATYPE *peDataType, _Out_ UINT *pcbValue, PBYTE *ppbValue)
+fn	SLGetLicenseInformation	dll=slc x86=24	HRESULT __stdcall SLGetLicenseInformation(_In_ HSLC hSLC, _In_ const SLID *pSLLicenseId, _In_ PCWSTR pwszValueName, _Out_opt_ SLDATATYPE *peDataType, _Out_ UINT *pcbValue, PBYTE *ppbValue)
+fn	SLGetLicensingStatusInformation	dll=slc x86=24	HRESULT __stdcall SLGetLicensingStatusInformation(_In_ HSLC hSLC, _In_opt_ const SLID *pAppID, _In_opt_ const SLID *pProductSkuId, _In_opt_ PCWSTR pwszRightName, _Out_ UINT *pnStatusCount, SL_LICENSING_STATUS **ppLicensingStatus)
+fn	SLGetPolicyInformation	dll=slc x86=20	HRESULT __stdcall SLGetPolicyInformation(_In_ HSLC hSLC, _In_ PCWSTR pwszValueName, _Out_opt_ SLDATATYPE *peDataType, _Out_ UINT *pcbValue, PBYTE *ppbValue)
+fn	SLGetPolicyInformationDWORD	dll=slc x86=12	HRESULT __stdcall SLGetPolicyInformationDWORD(_In_ HSLC hSLC, _In_ PCWSTR pwszValueName, _Out_ DWORD *pdwValue)
+fn	SLGetServiceInformation	dll=slc x86=20	HRESULT __stdcall SLGetServiceInformation(_In_ HSLC hSLC, _In_ PCWSTR pwszValueName, _Out_opt_ SLDATATYPE *peDataType, _Out_ UINT *pcbValue, PBYTE *ppbValue)
+fn	SLGetApplicationInformation	dll=slc x86=24	HRESULT __stdcall SLGetApplicationInformation(_In_ HSLC hSLC, _In_ const SLID *pApplicationId, _In_ PCWSTR pwszValueName, _Out_opt_ SLDATATYPE *peDataType, _Out_ UINT *pcbValue, PBYTE *ppbValue)
+fn	SLActivateProduct	dll=slcext x86=28	HRESULT __stdcall SLActivateProduct(_In_ HSLC hSLC, _In_ const SLID *pProductSkuId, _In_opt_ UINT cbAppSpecificData, _In_opt_ const PVOID pvAppSpecificData, _In_opt_ const SL_ACTIVATION_INFO_HEADER *pActivationInfo, _In_opt_ PCWSTR pwszProxyServer, _In_opt_ WORD wProxyPort)
+fn	SLGetServerStatus	dll=slcext x86=20	HRESULT __stdcall SLGetServerStatus(_In_ PCWSTR pwszServerURL, _In_ PCWSTR pwszAcquisitionType, _In_opt_ PCWSTR pwszProxyServer, _In_opt_ WORD wProxyPort, _Out_ HRESULT *phrStatus)
+fn	SLGenerateOfflineInstallationId	dll=slc x86=12	HRESULT __stdcall SLGenerateOfflineInstallationId(_In_ HSLC hSLC, _In_ const SLID *pProductSkuId, PWSTR *ppwszInstallationId)
+fn	SLGenerateOfflineInstallationIdEx	dll=slc x86=16	HRESULT __stdcall SLGenerateOfflineInstallationIdEx(_In_ HSLC hSLC, _In_opt_ const SLID *pProductSkuId, _In_opt_ const SL_ACTIVATION_INFO_HEADER *pActivationInfo, PWSTR *ppwszInstallationId)
+fn	SLDepositOfflineConfirmationId	dll=slc x86=16	HRESULT __stdcall SLDepositOfflineConfirmationId(_In_ HSLC hSLC, _In_ const SLID *pProductSkuId, _In_ PCWSTR pwszInstallationId, _In_ PCWSTR pwszConfirmationId)
+fn	SLDepositOfflineConfirmationIdEx	dll=slc x86=20	HRESULT __stdcall SLDepositOfflineConfirmationIdEx(_In_ HSLC hSLC, _In_opt_ const SLID *pProductSkuId, _In_opt_ const SL_ACTIVATION_INFO_HEADER *pActivationInfo, _In_ PCWSTR pwszInstallationId, _In_ PCWSTR pwszConfirmationId)
+fn	SLGetPKeyId	dll=slc x86=24	HRESULT __stdcall SLGetPKeyId(_In_ HSLC hSLC, _In_ PCWSTR pwszPKeyAlgorithm, _In_ PCWSTR pwszPKeyString, _In_ UINT cbPKeySpecificData, _In_reads_bytes_opt_(cbPKeySpecificData) const BYTE *pbPKeySpecificData, _Out_ SLID *pPKeyId)
+fn	SLGetInstalledProductKeyIds	dll=slc x86=16	HRESULT __stdcall SLGetInstalledProductKeyIds(_In_ HSLC hSLC, _In_ const SLID *pProductSkuId, _Out_ UINT *pnProductKeyIds, SLID **ppProductKeyIds)
+fn	SLSetCurrentProductKey	dll=slc x86=12	HRESULT __stdcall SLSetCurrentProductKey(_In_ HSLC hSLC, _In_ const SLID *pProductSkuId, _In_ const SLID *pProductKeyId)
+fn	SLGetSLIDList	dll=slc x86=24	HRESULT __stdcall SLGetSLIDList(_In_ HSLC hSLC, _In_ SLIDTYPE eQueryIdType, _In_opt_ const SLID *pQueryId, _In_ SLIDTYPE eReturnIdType, _Out_ UINT *pnReturnIds, SLID **ppReturnIds)
+fn	SLGetLicenseFileId	dll=slc x86=16	HRESULT __stdcall SLGetLicenseFileId(_In_ HSLC hSLC, _In_ UINT cbLicenseBlob, _In_reads_bytes_(cbLicenseBlob) const BYTE *pbLicenseBlob, _Out_ SLID *pLicenseFileId)
+fn	SLGetLicense	dll=slc x86=16	HRESULT __stdcall SLGetLicense(_In_ HSLC hSLC, _In_ const SLID *pLicenseFileId, _Out_ UINT *pcbLicenseFile, PBYTE *ppbLicenseFile)
+fn	SLFireEvent	dll=slc x86=12	HRESULT __stdcall SLFireEvent(_In_ HSLC hSLC, _In_ PCWSTR pwszEventId, _In_ const SLID *pApplicationId)
+fn	SLRegisterEvent	dll=slc x86=16	HRESULT __stdcall SLRegisterEvent(_In_opt_ HSLC hSLC, _In_ PCWSTR pwszEventId, _In_ const SLID *pApplicationId, _In_ HANDLE hEvent)
+fn	SLUnregisterEvent	dll=slc x86=16	HRESULT __stdcall SLUnregisterEvent(_In_opt_ HSLC hSLC, _In_ PCWSTR pwszEventId, _In_ const SLID *pApplicationId, _In_ HANDLE hEvent)
+fn	SLGetWindowsInformation	dll=slc x86=16	HRESULT __stdcall SLGetWindowsInformation(_In_ PCWSTR pwszValueName, _Out_opt_ SLDATATYPE *peDataType, _Out_ UINT *pcbValue, PBYTE *ppbValue)
+fn	SLGetWindowsInformationDWORD	dll=slc x86=8	HRESULT __stdcall SLGetWindowsInformationDWORD(_In_ PCWSTR pwszValueName, _Out_ DWORD *pdwValue)
+fn	SLIsGenuineLocal	dll=slwga x86=12	HRESULT __stdcall SLIsGenuineLocal(_In_ const SLID *pAppId, _Out_ SL_GENUINE_STATE *pGenuineState, _Inout_opt_ SL_NONGENUINE_UI_OPTIONS *pUIOptions)
+fn	SLAcquireGenuineTicket	dll=slcext x86=20	HRESULT __stdcall SLAcquireGenuineTicket(void **ppTicketBlob, _Out_ UINT *pcbTicketBlob, _In_ PCWSTR pwszTemplateId, _In_ PCWSTR pwszServerUrl, _In_opt_ PCWSTR pwszClientToken)
+fn	SLSetGenuineInformation	dll=slc x86=20	HRESULT __stdcall SLSetGenuineInformation(_In_ const SLID *pQueryId, _In_ PCWSTR pwszValueName, _In_ SLDATATYPE eDataType, _In_opt_ UINT cbValue, _In_reads_bytes_opt_(cbValue) const BYTE *pbValue)
+fn	SLGetReferralInformation	dll=slcext x86=20	HRESULT __stdcall SLGetReferralInformation(_In_ HSLC hSLC, _In_ SLREFERRALTYPE eReferralType, _In_ const SLID *pSkuOrAppId, _In_ PCWSTR pwszValueName, PWSTR *ppwszValue)
+fn	SLGetGenuineInformation	dll=slc x86=20	HRESULT __stdcall SLGetGenuineInformation(_In_ const SLID *pQueryId, _In_ PCWSTR pwszValueName, _Out_opt_ SLDATATYPE *peDataType, _Out_ UINT *pcbValue, BYTE **ppbValue)
+fn	SLQueryLicenseValueFromApp	dll=api-ms-win-core-slapi-l1-1-0 x86=20	extern HRESULT __stdcall SLQueryLicenseValueFromApp(_In_ PCWSTR valueName, _Out_opt_ ULONG *valueType, _Out_writes_bytes_to_opt_(dataSize, *resultDataSize) PVOID dataBuffer, _In_ ULONG dataSize, _Out_ ULONG *resultDataSize)
+type	SLID		typedef GUID SLID
+type	HSLC		typedef PVOID HSLC
+type	SLDATATYPE		typedef enum _tagSLDATATYPE { SL_DATA_NONE = (0ul), SL_DATA_SZ = (1ul), SL_DATA_DWORD = (4ul), SL_DATA_BINARY = (3ul), SL_DATA_MULTI_SZ = (7ul), SL_DATA_SUM = 100, } SLDATATYPE
+type	SLIDTYPE		typedef enum _tagSLIDTYPE { SL_ID_APPLICATION = 0, SL_ID_PRODUCT_SKU, SL_ID_LICENSE_FILE, SL_ID_LICENSE, SL_ID_PKEY, SL_ID_ALL_LICENSES, SL_ID_ALL_LICENSE_FILES, SL_ID_STORE_TOKEN, SL_ID_LAST } SLIDTYPE
+type	SLLICENSINGSTATUS		typedef enum _tagSLLICENSINGSTATUS { SL_LICENSING_STATUS_UNLICENSED, SL_LICENSING_STATUS_LICENSED, SL_LICENSING_STATUS_IN_GRACE_PERIOD, SL_LICENSING_STATUS_NOTIFICATION, SL_LICENSING_STATUS_LAST } SLLICENSINGSTATUS
+type	SL_LICENSING_STATUS		typedef struct _tagSL_LICENSING_STATUS { SLID SkuId; SLLICENSINGSTATUS eStatus; DWORD dwGraceTime; DWORD dwTotalGraceDays; HRESULT hrReason; UINT64 qwValidityExpiration; } SL_LICENSING_STATUS
+type	SL_ACTIVATION_TYPE		typedef enum _tagSL_ACTIVATION_TYPE { SL_ACTIVATION_TYPE_DEFAULT = 0, SL_ACTIVATION_TYPE_ACTIVE_DIRECTORY = 1, } SL_ACTIVATION_TYPE
+type	SL_ACTIVATION_INFO_HEADER		typedef struct _tagSL_ACTIVATION_INFO_HEADER { DWORD cbSize; SL_ACTIVATION_TYPE type; } SL_ACTIVATION_INFO_HEADER
+type	SLREFERRALTYPE		typedef enum { SL_REFERRALTYPE_SKUID = 0, SL_REFERRALTYPE_APPID, SL_REFERRALTYPE_OVERRIDE_SKUID, SL_REFERRALTYPE_OVERRIDE_APPID, SL_REFERRALTYPE_BEST_MATCH, } SLREFERRALTYPE
+type	SL_GENUINE_STATE		typedef enum _SL_GENUINE_STATE { SL_GEN_STATE_IS_GENUINE = 0, SL_GEN_STATE_INVALID_LICENSE, SL_GEN_STATE_TAMPERED, SL_GEN_STATE_OFFLINE, SL_GEN_STATE_LAST, } SL_GENUINE_STATE
+type	SL_NONGENUINE_UI_OPTIONS		typedef struct _tagSL_NONGENUINE_UI_OPTIONS { DWORD cbSize; const SLID *pComponentId; HRESULT hResultUI; } SL_NONGENUINE_UI_OPTIONS
+const	SL_SYSTEM_STATE_REBOOT_POLICY_FOUND	1
+const	SL_SYSTEM_STATE_TAMPERED	2
+const	SL_REARM_REBOOT_REQUIRED	1
+const	SPP_MIGRATION_GATHER_MIGRATABLE_APPS	1
+const	SPP_MIGRATION_GATHER_ACTIVATED_WINDOWS_STATE	2
+const	SPP_MIGRATION_GATHER_ALL	4294967295
+const	SL_DATA_NONE	0
+const	SL_DATA_SZ	1
+const	SL_DATA_DWORD	4
+const	SL_DATA_BINARY	3
+const	SL_DATA_MULTI_SZ	7
+const	SL_DATA_SUM	100
+const	SL_ID_APPLICATION	0
+const	SL_ID_PRODUCT_SKU	1
+const	SL_ID_LICENSE_FILE	2
+const	SL_ID_LICENSE	3
+const	SL_ID_PKEY	4
+const	SL_ID_ALL_LICENSES	5
+const	SL_ID_ALL_LICENSE_FILES	6
+const	SL_ID_STORE_TOKEN	7
+const	SL_ID_LAST	8
+const	SL_LICENSING_STATUS_UNLICENSED	0
+const	SL_LICENSING_STATUS_LICENSED	1
+const	SL_LICENSING_STATUS_IN_GRACE_PERIOD	2
+const	SL_LICENSING_STATUS_NOTIFICATION	3
+const	SL_LICENSING_STATUS_LAST	4
+const	SL_ACTIVATION_TYPE_DEFAULT	0
+const	SL_ACTIVATION_TYPE_ACTIVE_DIRECTORY	1
+const	SL_REFERRALTYPE_SKUID	0
+const	SL_REFERRALTYPE_APPID	1
+const	SL_REFERRALTYPE_OVERRIDE_SKUID	2
+const	SL_REFERRALTYPE_OVERRIDE_APPID	3
+const	SL_REFERRALTYPE_BEST_MATCH	4
+const	SL_GEN_STATE_IS_GENUINE	0
+const	SL_GEN_STATE_INVALID_LICENSE	1
+const	SL_GEN_STATE_TAMPERED	2
+const	SL_GEN_STATE_OFFLINE	3
+const	SL_GEN_STATE_LAST	4

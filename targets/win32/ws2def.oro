@@ -1,0 +1,27 @@
+// ws2def.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/ws2def.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/ws2def {
+    use windows/basetsd
+    use windows/minwindef
+    use windows/winnt
+    pub set ADDRESS_FAMILY = 0..2^16-1
+    pub set ADDRINFOA = record { ai_flags ∈ minwindef.INT, ai_family ∈ minwindef.INT, ai_socktype ∈ minwindef.INT, ai_protocol ∈ minwindef.INT, ai_addrlen ∈ basetsd.ULONG_PTR, ai_canonname ∈ basetsd.ULONG_PTR, ai_addr ∈ basetsd.ULONG_PTR, ai_next ∈ basetsd.ULONG_PTR }
+    repr ADDRINFOA c(ai_flags, ai_family, ai_socktype, ai_protocol, ai_addrlen, ai_canonname, ai_addr, ai_next)
+    pub set ADDRINFOEXA = record { ai_flags ∈ minwindef.INT, ai_family ∈ minwindef.INT, ai_socktype ∈ minwindef.INT, ai_protocol ∈ minwindef.INT, ai_addrlen ∈ basetsd.ULONG_PTR, ai_canonname ∈ basetsd.ULONG_PTR, ai_addr ∈ basetsd.ULONG_PTR, ai_blob ∈ basetsd.ULONG_PTR, ai_bloblen ∈ basetsd.ULONG_PTR, ai_provider ∈ basetsd.ULONG_PTR, ai_next ∈ basetsd.ULONG_PTR }
+    repr ADDRINFOEXA c(ai_flags, ai_family, ai_socktype, ai_protocol, ai_addrlen, ai_canonname, ai_addr, ai_blob, ai_bloblen, ai_provider, ai_next)
+    pub set ADDRINFOEXW = record { ai_flags ∈ minwindef.INT, ai_family ∈ minwindef.INT, ai_socktype ∈ minwindef.INT, ai_protocol ∈ minwindef.INT, ai_addrlen ∈ basetsd.ULONG_PTR, ai_canonname ∈ basetsd.ULONG_PTR, ai_addr ∈ basetsd.ULONG_PTR, ai_blob ∈ basetsd.ULONG_PTR, ai_bloblen ∈ basetsd.ULONG_PTR, ai_provider ∈ basetsd.ULONG_PTR, ai_next ∈ basetsd.ULONG_PTR }
+    repr ADDRINFOEXW c(ai_flags, ai_family, ai_socktype, ai_protocol, ai_addrlen, ai_canonname, ai_addr, ai_blob, ai_bloblen, ai_provider, ai_next)
+    pub set ADDRINFOW = record { ai_flags ∈ minwindef.INT, ai_family ∈ minwindef.INT, ai_socktype ∈ minwindef.INT, ai_protocol ∈ minwindef.INT, ai_addrlen ∈ basetsd.ULONG_PTR, ai_canonname ∈ basetsd.ULONG_PTR, ai_addr ∈ basetsd.ULONG_PTR, ai_next ∈ basetsd.ULONG_PTR }
+    repr ADDRINFOW c(ai_flags, ai_family, ai_socktype, ai_protocol, ai_addrlen, ai_canonname, ai_addr, ai_next)
+    pub set IPPROTO = -2^31..2^31-1
+    pub set SOCKADDR = record { sa_family ∈ ADDRESS_FAMILY, sa_data ∈ Array(0..255) }
+    repr SOCKADDR c(sa_family, sa_data[14])
+    pub set SOCKADDR_STORAGE_LH = record { ss_family ∈ ADDRESS_FAMILY, __ss_pad1 ∈ Array(0..255), __ss_align ∈ winnt.LONGLONG, __ss_pad2 ∈ Array(0..255) }
+    repr SOCKADDR_STORAGE_LH c(ss_family, __ss_pad1[6], __ss_align, __ss_pad2[112])
+    pub set SOCKET_ADDRESS = record { lpSockaddr ∈ basetsd.ULONG_PTR, iSockaddrLength ∈ minwindef.INT }
+    repr SOCKET_ADDRESS c(lpSockaddr, iSockaddrLength)
+    pub set WSABUF = record { len_ ∈ minwindef.ULONG, buf ∈ basetsd.ULONG_PTR }
+    repr WSABUF c(len_, buf)
+    pub set WSAMSG = record { name ∈ basetsd.ULONG_PTR, namelen ∈ minwindef.INT, lpBuffers ∈ basetsd.ULONG_PTR, dwBufferCount ∈ minwindef.ULONG, Control ∈ WSABUF, dwFlags ∈ minwindef.ULONG }
+    repr WSAMSG c(name, namelen, lpBuffers, dwBufferCount, Control, dwFlags)
+}

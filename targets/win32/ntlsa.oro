@@ -1,0 +1,166 @@
+// ntlsa.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/ntlsa.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/ntlsa {
+    use windows/basetsd
+    use windows/bcrypt
+    use windows/minwindef
+    use windows/ntsecapi
+    use windows/winnt
+    pub set LSA_LOCAL_ACCESSRIGHT_ASSIGNMENTS = record { cLocalAccessRightAssignments ∈ minwindef.ULONG, pLocalAccessRightAssignments ∈ basetsd.ULONG_PTR }
+    repr LSA_LOCAL_ACCESSRIGHT_ASSIGNMENTS c(cLocalAccessRightAssignments, pLocalAccessRightAssignments)
+    pub fn LsaDelete(ObjectHandle ∈ ntsecapi.LSA_HANDLE) (r ∈ bcrypt.NTSTATUS) { host expr call LsaDelete stdcall lib "advapi32" }
+    pub fn LsaClearAuditLog(PolicyHandle ∈ ntsecapi.LSA_HANDLE) (r ∈ bcrypt.NTSTATUS) { host expr call LsaClearAuditLog stdcall lib "advapi32" }
+    pub fn LsaRemovePrivilegesFromAccount(AccountHandle ∈ ntsecapi.LSA_HANDLE, AllPrivileges ∈ winnt.BOOLEAN, Privileges ∈ Option(ptr)) (r ∈ bcrypt.NTSTATUS) { host expr call LsaRemovePrivilegesFromAccount stdcall lib "advapi32" }
+    pub fn LsaGetQuotasForAccount(AccountHandle ∈ ntsecapi.LSA_HANDLE) (QuotaLimits ∈ winnt.QUOTA_LIMITS, r ∈ bcrypt.NTSTATUS) { host expr call LsaGetQuotasForAccount(AccountHandle, &QuotaLimits) stdcall lib "advapi32" }
+    pub fn LsaSetQuotasForAccount(AccountHandle ∈ ntsecapi.LSA_HANDLE, QuotaLimits ∈ winnt.QUOTA_LIMITS) (r ∈ bcrypt.NTSTATUS) { host expr call LsaSetQuotasForAccount(AccountHandle, &QuotaLimits) stdcall lib "advapi32" }
+    pub fn LsaGetSystemAccessAccount(AccountHandle ∈ ntsecapi.LSA_HANDLE) (SystemAccess ∈ minwindef.ULONG, r ∈ bcrypt.NTSTATUS) { host expr call LsaGetSystemAccessAccount(AccountHandle, &SystemAccess) stdcall lib "advapi32" }
+    pub fn LsaSetSystemAccessAccount(AccountHandle ∈ ntsecapi.LSA_HANDLE, SystemAccess ∈ minwindef.ULONG) (r ∈ bcrypt.NTSTATUS) { host expr call LsaSetSystemAccessAccount stdcall lib "advapi32" }
+    pub fn LsaPurgeLocalSystemAccessTable() (r ∈ bcrypt.NTSTATUS) { host expr call LsaPurgeLocalSystemAccessTable stdcall lib "advapi32" }
+    pub fn LsaSetSecret(SecretHandle ∈ ntsecapi.LSA_HANDLE, CurrentValue ∈ Option(ptr), OldValue ∈ Option(ptr)) (r ∈ bcrypt.NTSTATUS) { host expr call LsaSetSecret stdcall lib "advapi32" }
+    pub fn LsaQuerySecret(SecretHandle ∈ ntsecapi.LSA_HANDLE, CurrentValue ∈ Option(ptr), OldValue ∈ Option(ptr)) (CurrentValueSetTime ∈ winnt.LARGE_INTEGER, OldValueSetTime ∈ winnt.LARGE_INTEGER, r ∈ bcrypt.NTSTATUS) { host expr call LsaQuerySecret(SecretHandle, CurrentValue, &CurrentValueSetTime, OldValue, &OldValueSetTime) stdcall lib "advapi32" }
+    pub fn LsaInvokeTrustScanner(PolicyHandle ∈ ntsecapi.LSA_HANDLE, DomainName ∈ Option(ptr), Flags ∈ minwindef.ULONG, CompletionEvent ∈ Option(ptr)) (r ∈ bcrypt.NTSTATUS) { host expr call LsaInvokeTrustScanner lib "advapi32" }
+    pub LSA_MAXIMUM_SID_COUNT = 256
+    pub LSA_MAXIMUM_ENUMERATION_LENGTH = 32000
+    pub LSA_CALL_LICENSE_SERVER = 2147483648
+    pub SECURITY_ACCESS_INTERACTIVE_LOGON = 1
+    pub SECURITY_ACCESS_NETWORK_LOGON = 2
+    pub SECURITY_ACCESS_BATCH_LOGON = 4
+    pub SECURITY_ACCESS_SERVICE_LOGON = 16
+    pub SECURITY_ACCESS_PROXY_LOGON = 32
+    pub SECURITY_ACCESS_DENY_INTERACTIVE_LOGON = 64
+    pub SECURITY_ACCESS_DENY_NETWORK_LOGON = 128
+    pub SECURITY_ACCESS_DENY_BATCH_LOGON = 256
+    pub SECURITY_ACCESS_DENY_SERVICE_LOGON = 512
+    pub SECURITY_ACCESS_REMOTE_INTERACTIVE_LOGON = 1024
+    pub SECURITY_ACCESS_DENY_REMOTE_INTERACTIVE_LOGON = 2048
+    pub SE_ADT_POLICY_AUDIT_EVENT_TYPE_EX_BEGIN = 100
+    pub POLICY_MODE_INTERACTIVE = 1
+    pub POLICY_MODE_NETWORK = 2
+    pub POLICY_MODE_BATCH = 4
+    pub POLICY_MODE_SERVICE = 16
+    pub POLICY_MODE_PROXY = 32
+    pub POLICY_MODE_DENY_INTERACTIVE = 64
+    pub POLICY_MODE_DENY_NETWORK = 128
+    pub POLICY_MODE_DENY_BATCH = 256
+    pub POLICY_MODE_DENY_SERVICE = 512
+    pub POLICY_MODE_REMOTE_INTERACTIVE = 1024
+    pub POLICY_MODE_DENY_REMOTE_INTERACTIVE = 2048
+    pub POLICY_MODE_ALL = 4087
+    pub POLICY_MODE_COUNT = 11
+    pub POLICY_MODE_ALL_NT4 = 55
+    pub LSA_LOOKUP_ISOLATED_AS_LOCAL = 2147483648
+    pub LSA_LOOKUP_DISALLOW_CONNECTED_ACCOUNT_INTERNET_SID = 2147483648
+    pub LSA_LOOKUP_PREFER_INTERNET_NAMES = 1073741824
+    pub ACCOUNT_VIEW = 1
+    pub ACCOUNT_ADJUST_PRIVILEGES = 2
+    pub ACCOUNT_ADJUST_QUOTAS = 4
+    pub ACCOUNT_ADJUST_SYSTEM_ACCESS = 8
+    pub ACCOUNT_ALL_ACCESS = 983055
+    pub ACCOUNT_READ = 131073
+    pub ACCOUNT_WRITE = 131086
+    pub ACCOUNT_EXECUTE = 131072
+    pub TRUSTED_QUERY_DOMAIN_NAME = 1
+    pub TRUSTED_QUERY_CONTROLLERS = 2
+    pub TRUSTED_SET_CONTROLLERS = 4
+    pub TRUSTED_QUERY_POSIX = 8
+    pub TRUSTED_SET_POSIX = 16
+    pub TRUSTED_SET_AUTH = 32
+    pub TRUSTED_QUERY_AUTH = 64
+    pub TRUSTED_ALL_ACCESS = 983167
+    pub TRUSTED_READ = 131073
+    pub TRUSTED_WRITE = 131124
+    pub TRUSTED_EXECUTE = 131082
+    pub SECRET_SET_VALUE = 1
+    pub SECRET_QUERY_VALUE = 2
+    pub SECRET_ALL_ACCESS = 983043
+    pub SECRET_READ = 131074
+    pub SECRET_WRITE = 131073
+    pub SECRET_EXECUTE = 131072
+    pub LSA_GLOBAL_SECRET_PREFIX_LENGTH = 2
+    pub LSA_LOCAL_SECRET_PREFIX_LENGTH = 2
+    pub LSA_MACHINE_SECRET_PREFIX_LENGTH = 2
+    pub LSA_SECRET_MAXIMUM_COUNT = 4096
+    pub LSA_SECRET_MAXIMUM_LENGTH = 512
+    pub MAX_LOCAL_ACCESSRIGHT_ASSIGNMENTS = 131072
+    pub NEGOTIATE_ALLOW_NTLM = 268435456
+    pub NEGOTIATE_NEG_NTLM = 536870912
+    pub MAX_USER_RECORDS = 1000
+    pub versionbyte = 1
+    pub versionbyte_length = 1
+    pub LSAD_AES256_ENC_KEY_STRING_LENGTH = 62
+    pub LSAD_AES256_MAC_KEY_STRING_LENGTH = 55
+    pub iSystem_SecurityStateChange = 100
+    pub iSystem_SecuritySubsystemExtension = 101
+    pub iSystem_Integrity = 102
+    pub iSystem_IPSecDriverEvents = 103
+    pub iSystem_Others = 104
+    pub iLogon_Logon = 105
+    pub iLogon_Logoff = 106
+    pub iLogon_AccountLockout = 107
+    pub iLogon_IPSecMainMode = 108
+    pub iLogon_SpecialLogon = 109
+    pub iLogon_IPSecQuickMode = 110
+    pub iLogon_IPSecUsermode = 111
+    pub iLogon_Others = 112
+    pub iLogon_NPS = 113
+    pub iLogon_Claims = 114
+    pub iLogon_Groups = 115
+    pub iLogon_AccessRights = 116
+    pub iObjectAccess_FileSystem = 117
+    pub iObjectAccess_Registry = 118
+    pub iObjectAccess_Kernel = 119
+    pub iObjectAccess_Sam = 120
+    pub iObjectAccess_Other = 121
+    pub iObjectAccess_CertificationAuthority = 122
+    pub iObjectAccess_ApplicationGenerated = 123
+    pub iObjectAccess_HandleBasedAudits = 124
+    pub iObjectAccess_Share = 125
+    pub iObjectAccess_FirewallPacketDrops = 126
+    pub iObjectAccess_FirewallConnection = 127
+    pub iObjectAccess_DetailedFileShare = 128
+    pub iObjectAccess_RemovableStorage = 129
+    pub iObjectAccess_CbacStaging = 130
+    pub iPrivilegeUse_Sensitive = 131
+    pub iPrivilegeUse_NonSensitive = 132
+    pub iPrivilegeUse_Others = 133
+    pub iDetailedTracking_ProcessCreation = 134
+    pub iDetailedTracking_ProcessTermination = 135
+    pub iDetailedTracking_DpapiActivity = 136
+    pub iDetailedTracking_RpcCall = 137
+    pub iDetailedTracking_PnpActivity = 138
+    pub iDetailedTracking_TokenRightAdjusted = 139
+    pub iPolicyChange_AuditPolicy = 140
+    pub iPolicyChange_AuthenticationPolicy = 141
+    pub iPolicyChange_AuthorizationPolicy = 142
+    pub iPolicyChange_MpsscvRulePolicy = 143
+    pub iPolicyChange_WfpIPSecPolicy = 144
+    pub iPolicyChange_Others = 145
+    pub iAccountManagement_UserAccount = 146
+    pub iAccountManagement_ComputerAccount = 147
+    pub iAccountManagement_SecurityGroup = 148
+    pub iAccountManagement_DistributionGroup = 149
+    pub iAccountManagement_ApplicationGroup = 150
+    pub iAccountManagement_Others = 151
+    pub iDSAccess_DSAccess = 152
+    pub iDSAccess_AdAuditChanges = 153
+    pub iDS_Replication = 154
+    pub iDS_DetailedReplication = 155
+    pub iAccountLogon_CredentialValidation = 156
+    pub iAccountLogon_Kerberos = 157
+    pub iAccountLogon_Others = 158
+    pub iAccountLogon_KerbCredentialValidation = 159
+    pub iUnknownSubCategory = 999
+    pub eFromPrecomputed = 1
+    pub eFromClearPassword = 2
+    pub eFromNtOwf = 3
+}
+// left out, LSA_LOCAL_ACCESSRIGHT_ASSIGNMENTS: it holds an address, and a program has none to give: LsaSetLocalSystemAccess
+// left out, LSA_OBJECT_ATTRIBUTES: it holds an address, and a program has none to give: LsaOpenPolicySce
+// left out, LSA_TRUST_INFORMATION: it holds an address, and a program has none to give: LsaCreateTrustedDomain
+// left out, LSA_UNICODE_STRING: it holds an address, and a program has none to give: LsaCreateSecret, LsaLookupPrivilegeDisplayName, LsaLookupPrivilegeValue, LsaOpenSecret
+// left out, PRIVILEGE_SET: its last field, Privilege, is as long as the rest of it: LsaAddPrivilegesToAccount
+// left out, a pointer to what the header does not say: LsaSetInformationTrustedDomain
+// left out, a pointer whose direction the header does not say: LsaGetRemoteUserName, LsaGetUserName, LsaQueryLocalSystemAccessAll
+// left out, an address answered through a pointer: LsaEnumerateAccounts, LsaEnumeratePrivileges, LsaEnumeratePrivilegesOfAccount, LsaGetDeviceRegistrationInfo, LsaLookupPrivilegeName, LsaQueryInfoTrustedDomain, LsaQuerySecurityObject
+// left out, an address, PSECURITY_DESCRIPTOR: LsaSetSecurityObject
+// left out, an address, PSID: LsaCreateAccount, LsaOpenAccount, LsaOpenTrustedDomain, LsaQueryLocalSystemAccess

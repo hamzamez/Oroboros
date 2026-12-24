@@ -1,0 +1,10 @@
+type	OLECHAR		typedef WCHAR OLECHAR
+type	LPOLESTR		typedef _SA_annotes3(SAL_name, "__RPC_string", "", "1.2") _Group_(_Null_terminated_ _SAL_nop_impl_) OLECHAR *LPOLESTR
+type	LPCOLESTR		typedef _SA_annotes3(SAL_name, "__RPC_string", "", "1.2") _Group_(_Null_terminated_ _SAL_nop_impl_) const OLECHAR *LPCOLESTR
+type	ULONG		typedef DWORD ULONG
+type	DOUBLE		typedef double DOUBLE
+type	COAUTHIDENTITY		typedef struct _COAUTHIDENTITY { USHORT *User; ULONG UserLength; USHORT *Domain; ULONG DomainLength; USHORT *Password; ULONG PasswordLength; ULONG Flags; } COAUTHIDENTITY
+type	COAUTHINFO		typedef struct _COAUTHINFO { DWORD dwAuthnSvc; DWORD dwAuthzSvc; LPWSTR pwszServerPrincName; DWORD dwAuthnLevel; DWORD dwImpersonationLevel; COAUTHIDENTITY *pAuthIdentityData; DWORD dwCapabilities; } COAUTHINFO
+type	SCODE		typedef LONG SCODE
+type	BLOB		typedef struct tagBLOB { ULONG cbSize; BYTE *pBlobData; } BLOB
+type	LPBLOB		typedef struct tagBLOB *LPBLOB

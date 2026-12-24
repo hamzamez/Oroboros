@@ -1,0 +1,8 @@
+type	MIB_UDPROW,PMIB_UDPROW		typedef struct _MIB_UDPROW { DWORD dwLocalAddr; DWORD dwLocalPort; } MIB_UDPROW, *PMIB_UDPROW
+type	MIB_UDPTABLE,PMIB_UDPTABLE		typedef struct _MIB_UDPTABLE { DWORD dwNumEntries; MIB_UDPROW table[1]; } MIB_UDPTABLE, *PMIB_UDPTABLE
+type	MIB_UDPROW_OWNER_MODULE,PMIB_UDPROW_OWNER_MODULE		typedef struct _MIB_UDPROW_OWNER_MODULE { DWORD dwLocalAddr; DWORD dwLocalPort; DWORD dwOwningPid; LARGE_INTEGER liCreateTimestamp; union { struct { int SpecificPortBind : 1; }; int dwFlags; }; ULONGLONG OwningModuleInfo[16]; } MIB_UDPROW_OWNER_MODULE, *PMIB_UDPROW_OWNER_MODULE
+type	MIB_UDP6ROW,PMIB_UDP6ROW		typedef struct _MIB_UDP6ROW { IN6_ADDR dwLocalAddr; DWORD dwLocalScopeId; DWORD dwLocalPort; } MIB_UDP6ROW, *PMIB_UDP6ROW
+type	MIB_UDP6TABLE,PMIB_UDP6TABLE		typedef struct _MIB_UDP6TABLE { DWORD dwNumEntries; MIB_UDP6ROW table[1]; } MIB_UDP6TABLE, *PMIB_UDP6TABLE
+type	MIB_UDP6ROW_OWNER_MODULE,PMIB_UDP6ROW_OWNER_MODULE		typedef struct _MIB_UDP6ROW_OWNER_MODULE { UCHAR ucLocalAddr[16]; DWORD dwLocalScopeId; DWORD dwLocalPort; DWORD dwOwningPid; LARGE_INTEGER liCreateTimestamp; union { struct { int SpecificPortBind : 1; }; int dwFlags; }; ULONGLONG OwningModuleInfo[16]; } MIB_UDP6ROW_OWNER_MODULE, *PMIB_UDP6ROW_OWNER_MODULE
+type	MIB_UDPSTATS,PMIB_UDPSTATS		typedef struct _MIB_UDPSTATS { DWORD dwInDatagrams; DWORD dwNoPorts; DWORD dwInErrors; DWORD dwOutDatagrams; DWORD dwNumAddrs; } MIB_UDPSTATS, *PMIB_UDPSTATS
+type	MIB_UDPSTATS2,PMIB_UDPSTATS2		typedef struct _MIB_UDPSTATS2 { DWORD64 dw64InDatagrams; DWORD dwNoPorts; DWORD dwInErrors; DWORD64 dw64OutDatagrams; DWORD dwNumAddrs; } MIB_UDPSTATS2, *PMIB_UDPSTATS2

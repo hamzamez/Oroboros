@@ -1,0 +1,58 @@
+# What SAL does not say and a person does: a function or a set, what is said, of what, and why.
+# `sal P S`: SAL S of parameter P, where the header has none. `niche -1`: its failure is that value. `notnull`: it always answers a handle.
+# `back`: the texts and tables it is lent are the program's again when it answers. `ended P`: the host calls function P no more once it has answered. `ctx W P`: word W is what P is called with, and of a callback's set, `ctx W`.
+# `size F`: field F is the record's own size. `kept`: what is lent with it is the host's until later.
+consoleapi2.CreateConsoleScreenBuffer	niche	-1	its page: INVALID_HANDLE_VALUE where it fails
+fileapi.CreateDirectory2A	niche	-1	its page: INVALID_HANDLE_VALUE where it fails
+fileapi.FindFirstChangeNotificationA	niche	-1	its page: INVALID_HANDLE_VALUE where it fails
+fileapi.FindFirstFileExA	niche	-1	its page: INVALID_HANDLE_VALUE where it fails
+icmpapi.Icmp6CreateFile	niche	-1	its page: INVALID_HANDLE_VALUE where it fails
+icmpapi.IcmpCreateFile	niche	-1	its page: INVALID_HANDLE_VALUE where it fails
+ktmw32.OpenTransactionManagerById	niche	-1	its page: INVALID_HANDLE_VALUE where it fails
+minwinbase.OVERLAPPED	kept		the host writes it until the operation it was given to is done, which is after the call has answered
+minwinbase.SECURITY_ATTRIBUTES	size	nLength	its page: "The size, in bytes, of this structure"
+processthreadsapi.STARTUPINFOA	size	cb	its page: "The size of the structure, in bytes", and its example sets it
+psapi.K32GetPerformanceInfo	sal	pPerformanceInformation _Out_	its page: "a pointer to a PERFORMANCE_INFORMATION structure that receives the performance information"
+psapi.PERFORMANCE_INFORMATION	size	cb	its page: "The size of this structure, in bytes"
+setupapi.SetupDiCreateDevRegKeyA	niche	-1	its page: INVALID_HANDLE_VALUE where it fails
+setupapi.SetupDiCreateDeviceInfoList	niche	-1	its page: INVALID_HANDLE_VALUE where it fails
+setupapi.SetupDiCreateDeviceInfoListExA	niche	-1	its page: INVALID_HANDLE_VALUE where it fails
+setupapi.SetupDiCreateDeviceInterfaceRegKeyA	niche	-1	its page: INVALID_HANDLE_VALUE where it fails
+setupapi.SetupDiGetClassDevsA	niche	-1	its page: INVALID_HANDLE_VALUE where it fails
+setupapi.SetupDiGetClassDevsExA	niche	-1	its page: INVALID_HANDLE_VALUE where it fails
+setupapi.SetupDiOpenClassRegKey	niche	-1	its page: INVALID_HANDLE_VALUE where it fails
+setupapi.SetupDiOpenClassRegKeyExA	niche	-1	its page: INVALID_HANDLE_VALUE where it fails
+setupapi.SetupDiOpenDevRegKey	niche	-1	its page: INVALID_HANDLE_VALUE where it fails
+setupapi.SetupDiOpenDeviceInterfaceRegKey	niche	-1	its page: INVALID_HANDLE_VALUE where it fails
+setupapi.SetupInitializeFileLogA	niche	-1	its page: INVALID_HANDLE_VALUE where it fails
+setupapi.SetupOpenFileQueue	niche	-1	its page: INVALID_HANDLE_VALUE where it fails
+setupapi.SetupOpenInfFileA	niche	-1	its page: INVALID_HANDLE_VALUE where it fails
+setupapi.SetupOpenMasterInf	niche	-1	its page: INVALID_HANDLE_VALUE where it fails
+tlhelp32.CreateToolhelp32Snapshot	niche	-1	its page: INVALID_HANDLE_VALUE where it fails
+tlhelp32.MODULEENTRY32	size	dwSize	its page: set it to sizeof(MODULEENTRY32) before Module32First
+tlhelp32.Module32First	sal	lpme _Inout_	its page: a pointer to a MODULEENTRY32 structure, whose dwSize the caller sets and which it fills
+tlhelp32.Module32Next	sal	lpme _Inout_	its page: a pointer to a MODULEENTRY32 structure, whose dwSize the caller sets and which it fills; its page marks it [out], and dwSize is read
+tlhelp32.PROCESSENTRY32	size	dwSize	its page: set it to sizeof(PROCESSENTRY32) before Process32First
+tlhelp32.Process32First	sal	lppe _Inout_	its page: a pointer to a PROCESSENTRY32 structure, whose dwSize the caller sets and which it fills
+tlhelp32.Process32Next	sal	lppe _Inout_	its page: a pointer to a PROCESSENTRY32 structure, whose dwSize the caller sets and which it fills; its page marks it [out], and dwSize is read
+tlhelp32.THREADENTRY32	size	dwSize	its page: set it to sizeof(THREADENTRY32) before Thread32First
+tlhelp32.Thread32First	sal	lpte _Inout_	its page: a pointer to a THREADENTRY32 structure, whose dwSize the caller sets and which it fills
+tlhelp32.Thread32Next	sal	lpte _Inout_	its page: a pointer to a THREADENTRY32 structure, whose dwSize the caller sets and which it fills; its page marks it [out], and dwSize is read
+winbase.CreateActCtxA	niche	-1	its page: INVALID_HANDLE_VALUE where it fails
+winbase.CreateFileTransactedA	niche	-1	its page: INVALID_HANDLE_VALUE where it fails
+winbase.CreateMailslotA	niche	-1	its page: INVALID_HANDLE_VALUE where it fails
+winbase.CreateNamedPipeA	niche	-1	its page: INVALID_HANDLE_VALUE where it fails
+winbase.FindFirstFileTransactedA	niche	-1	its page: INVALID_HANDLE_VALUE where it fails
+winbase.FindFirstVolumeA	niche	-1	its page: INVALID_HANDLE_VALUE where it fails
+winbase.FindFirstVolumeMountPointA	niche	-1	its page: INVALID_HANDLE_VALUE where it fails
+winbase.OpenCommPort	niche	-1	its page: INVALID_HANDLE_VALUE where it fails
+winbase.ReOpenFile	niche	-1	its page: INVALID_HANDLE_VALUE where it fails
+winnt.OSVERSIONINFOA	size	dwOSVersionInfoSize	its page: "Set this member to sizeof(OSVERSIONINFO)"
+winuser.EnumChildWindows	ctx	lParam lpEnumFunc	its page: "an application-defined value to be passed to the callback function"
+winuser.EnumChildWindows	ended	lpEnumFunc	its page: it enumerates by calling the function for each window in turn, until the last or until it answers FALSE, and answers then
+winuser.EnumDesktopWindows	ctx	lParam lpfn	its page: "an application-defined value to be passed to the callback function"
+winuser.EnumDesktopWindows	ended	lpfn	its page: it enumerates by calling the function for each window in turn, until the last or until it answers FALSE, and answers then
+winuser.EnumThreadWindows	ctx	lParam lpfn	its page: "an application-defined value to be passed to the callback function"
+winuser.EnumThreadWindows	ended	lpfn	its page: it enumerates by calling the function for each window in turn, until the last or until it answers FALSE, and answers then
+winuser.LASTINPUTINFO	size	cbSize	its page: "the size of the structure, in bytes. This member must be set to sizeof(LASTINPUTINFO)"
+winuser.WINDOWPLACEMENT	size	length	its page: "the length of the structure, in bytes"

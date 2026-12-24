@@ -1,0 +1,37 @@
+fn	TcRegisterClient	dll=traffic x86=16	ULONG __stdcall TcRegisterClient(_In_ ULONG TciVersion, _In_ HANDLE ClRegCtx, _In_ PTCI_CLIENT_FUNC_LIST ClientHandlerList, _Out_ PHANDLE pClientHandle)
+fn	TcEnumerateInterfaces	dll=traffic x86=12	ULONG __stdcall TcEnumerateInterfaces(_In_ HANDLE ClientHandle, _Inout_ PULONG pBufferSize, _Out_ PTC_IFC_DESCRIPTOR InterfaceBuffer)
+fn	TcOpenInterfaceA	dll=traffic x86=16	ULONG __stdcall TcOpenInterfaceA(_In_ LPSTR pInterfaceName, _In_ HANDLE ClientHandle, _In_ HANDLE ClIfcCtx, _Out_ PHANDLE pIfcHandle)
+fn	TcOpenInterfaceW	dll=traffic x86=16	ULONG __stdcall TcOpenInterfaceW(_In_ LPWSTR pInterfaceName, _In_ HANDLE ClientHandle, _In_ HANDLE ClIfcCtx, _Out_ PHANDLE pIfcHandle)
+fn	TcCloseInterface	dll=traffic x86=4	ULONG __stdcall TcCloseInterface(_In_ HANDLE IfcHandle)
+fn	TcQueryInterface	dll=traffic x86=20	ULONG __stdcall TcQueryInterface(_In_ HANDLE IfcHandle, _In_ LPGUID pGuidParam, _In_ BOOLEAN NotifyChange, _Inout_ PULONG pBufferSize, _Out_writes_bytes_(*pBufferSize) PVOID Buffer)
+fn	TcSetInterface	dll=traffic x86=16	ULONG __stdcall TcSetInterface(_In_ HANDLE IfcHandle, _In_ LPGUID pGuidParam, _In_ ULONG BufferSize, _In_reads_bytes_(BufferSize) PVOID Buffer)
+fn	TcQueryFlowA	dll=traffic x86=16	ULONG __stdcall TcQueryFlowA(_In_ LPSTR pFlowName, _In_ LPGUID pGuidParam, _Inout_ PULONG pBufferSize, _Out_writes_bytes_(*pBufferSize) PVOID Buffer)
+fn	TcQueryFlowW	dll=traffic x86=16	ULONG __stdcall TcQueryFlowW(_In_ LPWSTR pFlowName, _In_ LPGUID pGuidParam, _Inout_ PULONG pBufferSize, _Out_writes_bytes_(*pBufferSize) PVOID Buffer)
+fn	TcSetFlowA	dll=traffic x86=16	ULONG __stdcall TcSetFlowA(_In_ LPSTR pFlowName, _In_ LPGUID pGuidParam, _In_ ULONG BufferSize, _In_reads_bytes_(BufferSize) PVOID Buffer)
+fn	TcSetFlowW	dll=traffic x86=16	ULONG __stdcall TcSetFlowW(_In_ LPWSTR pFlowName, _In_ LPGUID pGuidParam, _In_ ULONG BufferSize, _In_reads_bytes_(BufferSize) PVOID Buffer)
+fn	TcAddFlow	dll=traffic x86=20	ULONG __stdcall TcAddFlow(_In_ HANDLE IfcHandle, _In_ HANDLE ClFlowCtx, _In_ ULONG Flags, _In_ PTC_GEN_FLOW pGenericFlow, _Out_ PHANDLE pFlowHandle)
+fn	TcGetFlowNameA	dll=traffic x86=12	ULONG __stdcall TcGetFlowNameA(_In_ HANDLE FlowHandle, _In_ ULONG StrSize, _Out_writes_(StrSize) LPSTR pFlowName)
+fn	TcGetFlowNameW	dll=traffic x86=12	ULONG __stdcall TcGetFlowNameW(_In_ HANDLE FlowHandle, _In_ ULONG StrSize, _Out_writes_(StrSize) LPWSTR pFlowName)
+fn	TcModifyFlow	dll=traffic x86=8	ULONG __stdcall TcModifyFlow(_In_ HANDLE FlowHandle, _In_ PTC_GEN_FLOW pGenericFlow)
+fn	TcAddFilter	dll=traffic x86=12	ULONG __stdcall TcAddFilter(_In_ HANDLE FlowHandle, _In_ PTC_GEN_FILTER pGenericFilter, _Out_ PHANDLE pFilterHandle)
+fn	TcDeregisterClient	dll=traffic x86=4	ULONG __stdcall TcDeregisterClient(_In_ HANDLE ClientHandle)
+fn	TcDeleteFlow	dll=traffic x86=4	ULONG __stdcall TcDeleteFlow(_In_ HANDLE FlowHandle)
+fn	TcDeleteFilter	dll=traffic x86=4	ULONG __stdcall TcDeleteFilter(_In_ HANDLE FilterHandle)
+fn	TcEnumerateFlows	dll=traffic x86=20	ULONG __stdcall TcEnumerateFlows(_In_ HANDLE IfcHandle, _Inout_ PHANDLE pEnumHandle, _Inout_ PULONG pFlowCount, _Inout_ PULONG pBufSize, _Out_ PENUMERATION_BUFFER Buffer)
+type	TCI_NOTIFY_HANDLER		typedef void(__stdcall *TCI_NOTIFY_HANDLER)(_In_ HANDLE ClRegCtx, _In_ HANDLE ClIfcCtx, _In_ ULONG Event, _In_ HANDLE SubCode, _In_ ULONG BufSize, _In_reads_bytes_(BufSize) PVOID Buffer)
+type	TCI_ADD_FLOW_COMPLETE_HANDLER		typedef void(__stdcall *TCI_ADD_FLOW_COMPLETE_HANDLER)(_In_ HANDLE ClFlowCtx, _In_ ULONG Status)
+type	TCI_MOD_FLOW_COMPLETE_HANDLER		typedef void(__stdcall *TCI_MOD_FLOW_COMPLETE_HANDLER)(_In_ HANDLE ClFlowCtx, _In_ ULONG Status)
+type	TCI_DEL_FLOW_COMPLETE_HANDLER		typedef void(__stdcall *TCI_DEL_FLOW_COMPLETE_HANDLER)(_In_ HANDLE ClFlowCtx, _In_ ULONG Status)
+type	TCI_CLIENT_FUNC_LIST,PTCI_CLIENT_FUNC_LIST		typedef struct _TCI_CLIENT_FUNC_LIST { TCI_NOTIFY_HANDLER ClNotifyHandler; TCI_ADD_FLOW_COMPLETE_HANDLER ClAddFlowCompleteHandler; TCI_MOD_FLOW_COMPLETE_HANDLER ClModifyFlowCompleteHandler; TCI_DEL_FLOW_COMPLETE_HANDLER ClDeleteFlowCompleteHandler; } TCI_CLIENT_FUNC_LIST, *PTCI_CLIENT_FUNC_LIST
+type	ADDRESS_LIST_DESCRIPTOR,PADDRESS_LIST_DESCRIPTOR		typedef struct _ADDRESS_LIST_DESCRIPTOR { ULONG MediaType; NETWORK_ADDRESS_LIST AddressList; } ADDRESS_LIST_DESCRIPTOR, *PADDRESS_LIST_DESCRIPTOR
+type	TC_IFC_DESCRIPTOR,PTC_IFC_DESCRIPTOR		typedef struct _TC_IFC_DESCRIPTOR { ULONG Length; LPWSTR pInterfaceName; LPWSTR pInterfaceID; ADDRESS_LIST_DESCRIPTOR AddressListDesc; } TC_IFC_DESCRIPTOR, *PTC_IFC_DESCRIPTOR
+type	TC_GEN_FILTER,PTC_GEN_FILTER		typedef struct _TC_GEN_FILTER { USHORT AddressType; ULONG PatternSize; _Field_size_bytes_(PatternSize) PVOID Pattern; _Field_size_bytes_(PatternSize) PVOID Mask; } TC_GEN_FILTER, *PTC_GEN_FILTER
+type	TC_GEN_FLOW,PTC_GEN_FLOW		typedef struct _TC_GEN_FLOW { FLOWSPEC SendingFlowspec; FLOWSPEC ReceivingFlowspec; ULONG TcObjectsLength; QOS_OBJECT_HDR TcObjects[1]; } TC_GEN_FLOW, *PTC_GEN_FLOW
+type	ENUMERATION_BUFFER,PENUMERATION_BUFFER		typedef struct _ENUMERATION_BUFFER { ULONG Length; ULONG OwnerProcessId; USHORT FlowNameLength; WCHAR FlowName[256]; PTC_GEN_FLOW pFlow; ULONG NumberOfFilters; TC_GEN_FILTER GenericFilter[1]; } ENUMERATION_BUFFER, *PENUMERATION_BUFFER
+const	CURRENT_TCI_VERSION	2
+const	TC_NOTIFY_IFC_UP	1
+const	TC_NOTIFY_IFC_CLOSE	2
+const	TC_NOTIFY_IFC_CHANGE	3
+const	TC_NOTIFY_PARAM_CHANGED	4
+const	TC_NOTIFY_FLOW_CLOSE	5
+const	MAX_STRING_LENGTH	256

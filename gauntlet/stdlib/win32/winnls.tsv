@@ -1,0 +1,723 @@
+fn	IsValidCodePage	dll=kernel32 x86=4	__declspec(dllimport) BOOL __stdcall IsValidCodePage(_In_ UINT CodePage)
+fn	GetACP	dll=kernel32 x86=0	__declspec(dllimport) UINT __stdcall GetACP(void)
+fn	GetOEMCP	dll=kernel32 x86=0	__declspec(dllimport) UINT __stdcall GetOEMCP(void)
+fn	GetCPInfo	dll=kernel32 x86=8	__declspec(dllimport) BOOL __stdcall GetCPInfo(_In_ UINT CodePage, _Out_ LPCPINFO lpCPInfo)
+fn	GetCPInfoExA	dll=kernel32 x86=12	__declspec(dllimport) BOOL __stdcall GetCPInfoExA(_In_ UINT CodePage, _In_ DWORD dwFlags, _Out_ LPCPINFOEXA lpCPInfoEx)
+fn	GetCPInfoExW	dll=kernel32 x86=12	__declspec(dllimport) BOOL __stdcall GetCPInfoExW(_In_ UINT CodePage, _In_ DWORD dwFlags, _Out_ LPCPINFOEXW lpCPInfoEx)
+fn	CompareStringA	dll=kernel32 x86=24	__declspec(dllimport) int __stdcall CompareStringA(_In_ LCID Locale, _In_ DWORD dwCmpFlags, _In_reads_(cchCount1) PCNZCH lpString1, _In_ int cchCount1, _In_reads_(cchCount2) PCNZCH lpString2, _In_ int cchCount2)
+fn	FindNLSString	dll=kernel32 x86=28	__declspec(dllimport) int __stdcall FindNLSString(_In_ LCID Locale, _In_ DWORD dwFindNLSStringFlags, _In_reads_(cchSource) LPCWSTR lpStringSource, _In_ int cchSource, _In_reads_(cchValue) LPCWSTR lpStringValue, _In_ int cchValue, _Out_opt_ LPINT pcchFound)
+fn	LCMapStringW	dll=kernel32 x86=24	__declspec(dllimport) int __stdcall LCMapStringW(_In_ LCID Locale, _In_ DWORD dwMapFlags, _In_reads_(cchSrc) LPCWSTR lpSrcStr, _In_ int cchSrc, _Out_writes_opt_(_Inexpressible_(cchDest)) LPWSTR lpDestStr, _In_ int cchDest)
+fn	LCMapStringA	dll=kernel32 x86=24	__declspec(dllimport) int __stdcall LCMapStringA(_In_ LCID Locale, _In_ DWORD dwMapFlags, _In_reads_(cchSrc) LPCSTR lpSrcStr, _In_ int cchSrc, _Out_writes_opt_(_Inexpressible_(cchDest)) LPSTR lpDestStr, _In_ int cchDest)
+fn	GetLocaleInfoW	dll=kernel32 x86=16	__declspec(dllimport) int __stdcall GetLocaleInfoW(_In_ LCID Locale, _In_ LCTYPE LCType, _Out_writes_opt_(cchData) LPWSTR lpLCData, _In_ int cchData)
+fn	GetLocaleInfoA	dll=kernel32 x86=16	__declspec(dllimport) int __stdcall GetLocaleInfoA(_In_ LCID Locale, _In_ LCTYPE LCType, _Out_writes_opt_(cchData) LPSTR lpLCData, _In_ int cchData)
+fn	SetLocaleInfoA	dll=kernel32 x86=12	__declspec(dllimport) BOOL __stdcall SetLocaleInfoA(_In_ LCID Locale, _In_ LCTYPE LCType, _In_ LPCSTR lpLCData)
+fn	SetLocaleInfoW	dll=kernel32 x86=12	__declspec(dllimport) BOOL __stdcall SetLocaleInfoW(_In_ LCID Locale, _In_ LCTYPE LCType, _In_ LPCWSTR lpLCData)
+fn	GetCalendarInfoA	dll=kernel32 x86=24	__declspec(dllimport) int __stdcall GetCalendarInfoA(_In_ LCID Locale, _In_ CALID Calendar, _In_ CALTYPE CalType, _Out_writes_opt_(cchData) LPSTR lpCalData, _In_ int cchData, _Out_opt_ LPDWORD lpValue)
+fn	GetCalendarInfoW	dll=kernel32 x86=24	__declspec(dllimport) int __stdcall GetCalendarInfoW(_In_ LCID Locale, _In_ CALID Calendar, _In_ CALTYPE CalType, _Out_writes_opt_(cchData) LPWSTR lpCalData, _In_ int cchData, _Out_opt_ LPDWORD lpValue)
+fn	SetCalendarInfoA	dll=kernel32 x86=16	__declspec(dllimport) BOOL __stdcall SetCalendarInfoA(_In_ LCID Locale, _In_ CALID Calendar, _In_ CALTYPE CalType, _In_ LPCSTR lpCalData)
+fn	SetCalendarInfoW	dll=kernel32 x86=16	__declspec(dllimport) BOOL __stdcall SetCalendarInfoW(_In_ LCID Locale, _In_ CALID Calendar, _In_ CALTYPE CalType, _In_ LPCWSTR lpCalData)
+fn	IsDBCSLeadByte	dll=kernel32 x86=4	__declspec(dllimport) BOOL __stdcall IsDBCSLeadByte(_In_ BYTE TestChar)
+fn	IsDBCSLeadByteEx	dll=kernel32 x86=8	__declspec(dllimport) BOOL __stdcall IsDBCSLeadByteEx(_In_ UINT CodePage, _In_ BYTE TestChar)
+fn	LocaleNameToLCID	dll=kernel32 x86=8	__declspec(dllimport) LCID __stdcall LocaleNameToLCID(_In_ LPCWSTR lpName, _In_ DWORD dwFlags)
+fn	LCIDToLocaleName	dll=kernel32 x86=16	__declspec(dllimport) int __stdcall LCIDToLocaleName(_In_ LCID Locale, _Out_writes_opt_(cchName) LPWSTR lpName, _In_ int cchName, _In_ DWORD dwFlags)
+fn	GetDurationFormat	dll=kernel32 x86=32	__declspec(dllimport) int __stdcall GetDurationFormat(_In_ LCID Locale, _In_ DWORD dwFlags, _In_opt_ const SYSTEMTIME *lpDuration, _In_ ULONGLONG ullDuration, _In_opt_ LPCWSTR lpFormat, _Out_writes_opt_(cchDuration) LPWSTR lpDurationStr, _In_ int cchDuration)
+fn	GetNumberFormatA	dll=kernel32 x86=24	__declspec(dllimport) int __stdcall GetNumberFormatA(_In_ LCID Locale, _In_ DWORD dwFlags, _In_ LPCSTR lpValue, _In_opt_ const NUMBERFMTA *lpFormat, _Out_writes_opt_(cchNumber) LPSTR lpNumberStr, _In_ int cchNumber)
+fn	GetNumberFormatW	dll=kernel32 x86=24	__declspec(dllimport) int __stdcall GetNumberFormatW(_In_ LCID Locale, _In_ DWORD dwFlags, _In_ LPCWSTR lpValue, _In_opt_ const NUMBERFMTW *lpFormat, _Out_writes_opt_(cchNumber) LPWSTR lpNumberStr, _In_ int cchNumber)
+fn	GetCurrencyFormatA	dll=kernel32 x86=24	__declspec(dllimport) int __stdcall GetCurrencyFormatA(_In_ LCID Locale, _In_ DWORD dwFlags, _In_ LPCSTR lpValue, _In_opt_ const CURRENCYFMTA *lpFormat, _Out_writes_opt_(cchCurrency) LPSTR lpCurrencyStr, _In_ int cchCurrency)
+fn	GetCurrencyFormatW	dll=kernel32 x86=24	__declspec(dllimport) int __stdcall GetCurrencyFormatW(_In_ LCID Locale, _In_ DWORD dwFlags, _In_ LPCWSTR lpValue, _In_opt_ const CURRENCYFMTW *lpFormat, _Out_writes_opt_(cchCurrency) LPWSTR lpCurrencyStr, _In_ int cchCurrency)
+fn	EnumCalendarInfoA	dll=kernel32 x86=16	__declspec(dllimport) BOOL __stdcall EnumCalendarInfoA(_In_ CALINFO_ENUMPROCA lpCalInfoEnumProc, _In_ LCID Locale, _In_ CALID Calendar, _In_ CALTYPE CalType)
+fn	EnumCalendarInfoW	dll=kernel32 x86=16	__declspec(dllimport) BOOL __stdcall EnumCalendarInfoW(_In_ CALINFO_ENUMPROCW lpCalInfoEnumProc, _In_ LCID Locale, _In_ CALID Calendar, _In_ CALTYPE CalType)
+fn	EnumCalendarInfoExA	dll=kernel32 x86=16	__declspec(dllimport) BOOL __stdcall EnumCalendarInfoExA(_In_ CALINFO_ENUMPROCEXA lpCalInfoEnumProcEx, _In_ LCID Locale, _In_ CALID Calendar, _In_ CALTYPE CalType)
+fn	EnumCalendarInfoExW	dll=kernel32 x86=16	__declspec(dllimport) BOOL __stdcall EnumCalendarInfoExW(_In_ CALINFO_ENUMPROCEXW lpCalInfoEnumProcEx, _In_ LCID Locale, _In_ CALID Calendar, _In_ CALTYPE CalType)
+fn	EnumTimeFormatsA	dll=kernel32 x86=12	__declspec(dllimport) BOOL __stdcall EnumTimeFormatsA(_In_ TIMEFMT_ENUMPROCA lpTimeFmtEnumProc, _In_ LCID Locale, _In_ DWORD dwFlags)
+fn	EnumTimeFormatsW	dll=kernel32 x86=12	__declspec(dllimport) BOOL __stdcall EnumTimeFormatsW(_In_ TIMEFMT_ENUMPROCW lpTimeFmtEnumProc, _In_ LCID Locale, _In_ DWORD dwFlags)
+fn	EnumDateFormatsA	dll=kernel32 x86=12	__declspec(dllimport) BOOL __stdcall EnumDateFormatsA(_In_ DATEFMT_ENUMPROCA lpDateFmtEnumProc, _In_ LCID Locale, _In_ DWORD dwFlags)
+fn	EnumDateFormatsW	dll=kernel32 x86=12	__declspec(dllimport) BOOL __stdcall EnumDateFormatsW(_In_ DATEFMT_ENUMPROCW lpDateFmtEnumProc, _In_ LCID Locale, _In_ DWORD dwFlags)
+fn	EnumDateFormatsExA	dll=kernel32 x86=12	__declspec(dllimport) BOOL __stdcall EnumDateFormatsExA(_In_ DATEFMT_ENUMPROCEXA lpDateFmtEnumProcEx, _In_ LCID Locale, _In_ DWORD dwFlags)
+fn	EnumDateFormatsExW	dll=kernel32 x86=12	__declspec(dllimport) BOOL __stdcall EnumDateFormatsExW(_In_ DATEFMT_ENUMPROCEXW lpDateFmtEnumProcEx, _In_ LCID Locale, _In_ DWORD dwFlags)
+fn	IsValidLanguageGroup	dll=kernel32 x86=8	__declspec(dllimport) BOOL __stdcall IsValidLanguageGroup(_In_ LGRPID LanguageGroup, _In_ DWORD dwFlags)
+fn	GetNLSVersion	dll=kernel32 x86=12	__declspec(dllimport) BOOL __stdcall GetNLSVersion(_In_ NLS_FUNCTION Function, _In_ LCID Locale, _Inout_ LPNLSVERSIONINFO lpVersionInformation)
+fn	IsValidLocale	dll=kernel32 x86=8	__declspec(dllimport) BOOL __stdcall IsValidLocale(_In_ LCID Locale, _In_ DWORD dwFlags)
+fn	GetGeoInfoA	dll=kernel32 x86=20	__declspec(dllimport) int __stdcall GetGeoInfoA(_In_ GEOID Location, _In_ GEOTYPE GeoType, _Out_writes_opt_(cchData) LPSTR lpGeoData, _In_ int cchData, _In_ LANGID LangId)
+fn	GetGeoInfoW	dll=kernel32 x86=20	__declspec(dllimport) int __stdcall GetGeoInfoW(_In_ GEOID Location, _In_ GEOTYPE GeoType, _Out_writes_opt_(cchData) LPWSTR lpGeoData, _In_ int cchData, _In_ LANGID LangId)
+fn	GetGeoInfoEx	dll=kernel32 x86=16	__declspec(dllimport) int __stdcall GetGeoInfoEx(_In_ PWSTR location, _In_ GEOTYPE geoType, _Out_writes_opt_(geoDataCount) PWSTR geoData, _In_ int geoDataCount)
+fn	EnumSystemGeoID	dll=kernel32 x86=12	__declspec(dllimport) BOOL __stdcall EnumSystemGeoID(_In_ GEOCLASS GeoClass, _In_ GEOID ParentGeoId, _In_ GEO_ENUMPROC lpGeoEnumProc)
+fn	EnumSystemGeoNames	dll=kernel32 x86=12	__declspec(dllimport) BOOL __stdcall EnumSystemGeoNames(_In_ GEOCLASS geoClass, _In_ GEO_ENUMNAMEPROC geoEnumProc, _In_opt_ LPARAM data)
+fn	GetUserGeoID	dll=kernel32 x86=4	__declspec(dllimport) GEOID __stdcall GetUserGeoID(_In_ GEOCLASS GeoClass)
+fn	GetUserDefaultGeoName	dll=kernel32 x86=8	__declspec(dllimport) int __stdcall GetUserDefaultGeoName(_Out_writes_z_(geoNameCount) LPWSTR geoName, _In_ int geoNameCount)
+fn	SetUserGeoID	dll=kernel32 x86=4	__declspec(dllimport) BOOL __stdcall SetUserGeoID(_In_ GEOID GeoId)
+fn	SetUserGeoName	dll=kernel32 x86=4	__declspec(dllimport) BOOL __stdcall SetUserGeoName(_In_ PWSTR geoName)
+fn	ConvertDefaultLocale	dll=kernel32 x86=4	__declspec(dllimport) LCID __stdcall ConvertDefaultLocale(_In_ LCID Locale)
+fn	GetSystemDefaultUILanguage	dll=kernel32 x86=0	__declspec(dllimport) LANGID __stdcall GetSystemDefaultUILanguage(void)
+fn	GetThreadLocale	dll=kernel32 x86=0	__declspec(dllimport) LCID __stdcall GetThreadLocale(void)
+fn	SetThreadLocale	dll=kernel32 x86=4	__declspec(dllimport) BOOL __stdcall SetThreadLocale(_In_ LCID Locale)
+fn	GetUserDefaultUILanguage	dll=kernel32 x86=0	__declspec(dllimport) LANGID __stdcall GetUserDefaultUILanguage(void)
+fn	GetUserDefaultLangID	dll=kernel32 x86=0	__declspec(dllimport) LANGID __stdcall GetUserDefaultLangID(void)
+fn	GetSystemDefaultLangID	dll=kernel32 x86=0	__declspec(dllimport) LANGID __stdcall GetSystemDefaultLangID(void)
+fn	GetSystemDefaultLCID	dll=kernel32 x86=0	__declspec(dllimport) LCID __stdcall GetSystemDefaultLCID(void)
+fn	GetUserDefaultLCID	dll=kernel32 x86=0	__declspec(dllimport) LCID __stdcall GetUserDefaultLCID(void)
+fn	SetThreadUILanguage	dll=kernel32 x86=4	__declspec(dllimport) LANGID __stdcall SetThreadUILanguage(_In_ LANGID LangId)
+fn	GetThreadUILanguage	dll=kernel32 x86=0	__declspec(dllimport) LANGID __stdcall GetThreadUILanguage(void)
+fn	GetProcessPreferredUILanguages	dll=kernel32 x86=16	__declspec(dllimport) BOOL __stdcall GetProcessPreferredUILanguages(_In_ DWORD dwFlags, _Out_ PULONG pulNumLanguages, _Out_writes_opt_(*pcchLanguagesBuffer) PZZWSTR pwszLanguagesBuffer, _Inout_ PULONG pcchLanguagesBuffer)
+fn	SetProcessPreferredUILanguages	dll=kernel32 x86=12	__declspec(dllimport) BOOL __stdcall SetProcessPreferredUILanguages(_In_ DWORD dwFlags, _In_opt_ PCZZWSTR pwszLanguagesBuffer, _Out_opt_ PULONG pulNumLanguages)
+fn	GetUserPreferredUILanguages	dll=kernel32 x86=16	__declspec(dllimport) BOOL __stdcall GetUserPreferredUILanguages(_In_ DWORD dwFlags, _Out_ PULONG pulNumLanguages, _Out_writes_opt_(*pcchLanguagesBuffer) PZZWSTR pwszLanguagesBuffer, _Inout_ PULONG pcchLanguagesBuffer)
+fn	GetSystemPreferredUILanguages	dll=kernel32 x86=16	__declspec(dllimport) BOOL __stdcall GetSystemPreferredUILanguages(_In_ DWORD dwFlags, _Out_ PULONG pulNumLanguages, _Out_writes_opt_(*pcchLanguagesBuffer) PZZWSTR pwszLanguagesBuffer, _Inout_ PULONG pcchLanguagesBuffer)
+fn	GetThreadPreferredUILanguages	dll=kernel32 x86=16	__declspec(dllimport) BOOL __stdcall GetThreadPreferredUILanguages(_In_ DWORD dwFlags, _Out_ PULONG pulNumLanguages, _Out_writes_opt_(*pcchLanguagesBuffer) PZZWSTR pwszLanguagesBuffer, _Inout_ PULONG pcchLanguagesBuffer)
+fn	SetThreadPreferredUILanguages	dll=kernel32 x86=12	__declspec(dllimport) BOOL __stdcall SetThreadPreferredUILanguages(_In_ DWORD dwFlags, _In_opt_ PCZZWSTR pwszLanguagesBuffer, _Out_opt_ PULONG pulNumLanguages)
+fn	GetFileMUIInfo	dll=kernel32 x86=16	__declspec(dllimport) _Success_(return != 0) BOOL __stdcall GetFileMUIInfo(DWORD dwFlags, _In_ PCWSTR pcwszFilePath, _Inout_updates_bytes_to_opt_(*pcbFileMUIInfo, *pcbFileMUIInfo) PFILEMUIINFO pFileMUIInfo, _Inout_ DWORD *pcbFileMUIInfo)
+fn	GetFileMUIPath	dll=kernel32 x86=28	__declspec(dllimport) BOOL __stdcall GetFileMUIPath(_In_ DWORD dwFlags, _In_ PCWSTR pcwszFilePath, _Inout_updates_opt_(*pcchLanguage) PWSTR pwszLanguage, _Inout_ PULONG pcchLanguage, _Out_writes_opt_(*pcchFileMUIPath) PWSTR pwszFileMUIPath, _Inout_ PULONG pcchFileMUIPath, _Inout_ PULONGLONG pululEnumerator)
+fn	GetUILanguageInfo	dll=kernel32 x86=20	__declspec(dllimport) BOOL __stdcall GetUILanguageInfo(_In_ DWORD dwFlags, _In_ PCZZWSTR pwmszLanguage, _Out_writes_opt_(*pcchFallbackLanguages) PZZWSTR pwszFallbackLanguages, _Inout_opt_ PDWORD pcchFallbackLanguages, _Out_ PDWORD pAttributes)
+fn	SetThreadPreferredUILanguages2	dll=kernel32 x86=16	__declspec(dllimport) BOOL __stdcall SetThreadPreferredUILanguages2(_In_ ULONG flags, _In_opt_ PCZZWSTR languages, _Out_opt_ PULONG numLanguagesSet, _Out_opt_ HSAVEDUILANGUAGES *snapshot)
+fn	RestoreThreadPreferredUILanguages	dll=kernel32 x86=4	__declspec(dllimport) void __stdcall RestoreThreadPreferredUILanguages(_In_ const HSAVEDUILANGUAGES snapshot)
+fn	NotifyUILanguageChange	dll=kernel32 x86=20	__declspec(dllimport) BOOL __stdcall NotifyUILanguageChange(_In_ DWORD dwFlags, _In_opt_ PCWSTR pcwstrNewLanguage, _In_opt_ PCWSTR pcwstrPreviousLanguage, _In_ DWORD dwReserved, _Out_opt_ PDWORD pdwStatusRtrn)
+fn	GetStringTypeExA	dll=kernel32 x86=20	__declspec(dllimport) BOOL __stdcall GetStringTypeExA(_In_ LCID Locale, _In_ DWORD dwInfoType, _In_reads_(cchSrc) LPCSTR lpSrcStr, _In_ int cchSrc, _Out_writes_(cchSrc) LPWORD lpCharType)
+fn	GetStringTypeA	dll=kernel32 x86=20	__declspec(dllimport) BOOL __stdcall GetStringTypeA(_In_ LCID Locale, _In_ DWORD dwInfoType, _In_reads_(cchSrc) LPCSTR lpSrcStr, _In_ int cchSrc, _Out_ LPWORD lpCharType)
+fn	FoldStringA	dll=kernel32 x86=20	__declspec(dllimport) int __stdcall FoldStringA(_In_ DWORD dwMapFlags, _In_reads_(cchSrc) LPCSTR lpSrcStr, _In_ int cchSrc, _Out_writes_opt_(cchDest) LPSTR lpDestStr, _In_ int cchDest)
+fn	EnumSystemLocalesA	dll=kernel32 x86=8	__declspec(dllimport) BOOL __stdcall EnumSystemLocalesA(_In_ LOCALE_ENUMPROCA lpLocaleEnumProc, _In_ DWORD dwFlags)
+fn	EnumSystemLocalesW	dll=kernel32 x86=8	__declspec(dllimport) BOOL __stdcall EnumSystemLocalesW(_In_ LOCALE_ENUMPROCW lpLocaleEnumProc, _In_ DWORD dwFlags)
+fn	EnumSystemLanguageGroupsA	dll=kernel32 x86=12	__declspec(dllimport) BOOL __stdcall EnumSystemLanguageGroupsA(_In_ LANGUAGEGROUP_ENUMPROCA lpLanguageGroupEnumProc, _In_ DWORD dwFlags, _In_ LONG_PTR lParam)
+fn	EnumSystemLanguageGroupsW	dll=kernel32 x86=12	__declspec(dllimport) BOOL __stdcall EnumSystemLanguageGroupsW(_In_ LANGUAGEGROUP_ENUMPROCW lpLanguageGroupEnumProc, _In_ DWORD dwFlags, _In_ LONG_PTR lParam)
+fn	EnumLanguageGroupLocalesA	dll=kernel32 x86=16	__declspec(dllimport) BOOL __stdcall EnumLanguageGroupLocalesA(_In_ LANGGROUPLOCALE_ENUMPROCA lpLangGroupLocaleEnumProc, _In_ LGRPID LanguageGroup, _In_ DWORD dwFlags, _In_ LONG_PTR lParam)
+fn	EnumLanguageGroupLocalesW	dll=kernel32 x86=16	__declspec(dllimport) BOOL __stdcall EnumLanguageGroupLocalesW(_In_ LANGGROUPLOCALE_ENUMPROCW lpLangGroupLocaleEnumProc, _In_ LGRPID LanguageGroup, _In_ DWORD dwFlags, _In_ LONG_PTR lParam)
+fn	EnumUILanguagesA	dll=kernel32 x86=12	__declspec(dllimport) BOOL __stdcall EnumUILanguagesA(_In_ UILANGUAGE_ENUMPROCA lpUILanguageEnumProc, _In_ DWORD dwFlags, _In_ LONG_PTR lParam)
+fn	EnumUILanguagesW	dll=kernel32 x86=12	__declspec(dllimport) BOOL __stdcall EnumUILanguagesW(_In_ UILANGUAGE_ENUMPROCW lpUILanguageEnumProc, _In_ DWORD dwFlags, _In_ LONG_PTR lParam)
+fn	EnumSystemCodePagesA	dll=kernel32 x86=8	__declspec(dllimport) BOOL __stdcall EnumSystemCodePagesA(_In_ CODEPAGE_ENUMPROCA lpCodePageEnumProc, _In_ DWORD dwFlags)
+fn	EnumSystemCodePagesW	dll=kernel32 x86=8	__declspec(dllimport) BOOL __stdcall EnumSystemCodePagesW(_In_ CODEPAGE_ENUMPROCW lpCodePageEnumProc, _In_ DWORD dwFlags)
+fn	IdnToAscii	dll=normaliz x86=20	__declspec(dllimport) int __stdcall IdnToAscii(_In_ DWORD dwFlags, _In_reads_(cchUnicodeChar) LPCWSTR lpUnicodeCharStr, _In_ int cchUnicodeChar, _Out_writes_opt_(cchASCIIChar) LPWSTR lpASCIICharStr, _In_ int cchASCIIChar)
+fn	IdnToUnicode	dll=normaliz x86=20	__declspec(dllimport) int __stdcall IdnToUnicode(_In_ DWORD dwFlags, _In_reads_(cchASCIIChar) LPCWSTR lpASCIICharStr, _In_ int cchASCIIChar, _Out_writes_opt_(cchUnicodeChar) LPWSTR lpUnicodeCharStr, _In_ int cchUnicodeChar)
+fn	IdnToNameprepUnicode	x86=20 no=it is in several DLLs, kernel32.dll and normaliz.dll	__declspec(dllimport) int __stdcall IdnToNameprepUnicode(_In_ DWORD dwFlags, _In_reads_(cchUnicodeChar) LPCWSTR lpUnicodeCharStr, _In_ int cchUnicodeChar, _Out_writes_opt_(cchNameprepChar) LPWSTR lpNameprepCharStr, _In_ int cchNameprepChar)
+fn	NormalizeString	x86=20 no=it is in several DLLs, kernel32.dll and normaliz.dll	__declspec(dllimport) int __stdcall NormalizeString(_In_ NORM_FORM NormForm, _In_reads_(cwSrcLength) LPCWSTR lpSrcString, _In_ int cwSrcLength, _Out_writes_opt_(cwDstLength) LPWSTR lpDstString, _In_ int cwDstLength)
+fn	IsNormalizedString	x86=12 no=it is in several DLLs, kernel32.dll and normaliz.dll	__declspec(dllimport) BOOL __stdcall IsNormalizedString(_In_ NORM_FORM NormForm, _In_reads_(cwLength) LPCWSTR lpString, _In_ int cwLength)
+fn	VerifyScripts	dll=kernel32 x86=20	__declspec(dllimport) BOOL __stdcall VerifyScripts(_In_ DWORD dwFlags, _In_ LPCWSTR lpLocaleScripts, _In_ int cchLocaleScripts, _In_ LPCWSTR lpTestScripts, _In_ int cchTestScripts)
+fn	GetStringScripts	dll=kernel32 x86=20	__declspec(dllimport) int __stdcall GetStringScripts(_In_ DWORD dwFlags, _In_ LPCWSTR lpString, _In_ int cchString, _Out_writes_opt_(cchScripts) LPWSTR lpScripts, _In_ int cchScripts)
+fn	GetLocaleInfoEx	dll=kernel32 x86=16	__declspec(dllimport) int __stdcall GetLocaleInfoEx(_In_opt_ LPCWSTR lpLocaleName, _In_ LCTYPE LCType, _Out_writes_to_opt_(cchData, return) LPWSTR lpLCData, _In_ int cchData)
+fn	GetCalendarInfoEx	dll=kernel32 x86=28	__declspec(dllimport) int __stdcall GetCalendarInfoEx(_In_opt_ LPCWSTR lpLocaleName, _In_ CALID Calendar, _In_opt_ LPCWSTR lpReserved, _In_ CALTYPE CalType, _Out_writes_opt_(cchData) LPWSTR lpCalData, _In_ int cchData, _Out_opt_ LPDWORD lpValue)
+fn	GetNumberFormatEx	dll=kernel32 x86=24	__declspec(dllimport) int __stdcall GetNumberFormatEx(_In_opt_ LPCWSTR lpLocaleName, _In_ DWORD dwFlags, _In_ LPCWSTR lpValue, _In_opt_ const NUMBERFMTW *lpFormat, _Out_writes_opt_(cchNumber) LPWSTR lpNumberStr, _In_ int cchNumber)
+fn	GetCurrencyFormatEx	dll=kernel32 x86=24	__declspec(dllimport) int __stdcall GetCurrencyFormatEx(_In_opt_ LPCWSTR lpLocaleName, _In_ DWORD dwFlags, _In_ LPCWSTR lpValue, _In_opt_ const CURRENCYFMTW *lpFormat, _Out_writes_opt_(cchCurrency) LPWSTR lpCurrencyStr, _In_ int cchCurrency)
+fn	GetUserDefaultLocaleName	dll=kernel32 x86=8	__declspec(dllimport) int __stdcall GetUserDefaultLocaleName(_Out_writes_(cchLocaleName) LPWSTR lpLocaleName, _In_ int cchLocaleName)
+fn	GetSystemDefaultLocaleName	dll=kernel32 x86=8	__declspec(dllimport) int __stdcall GetSystemDefaultLocaleName(_Out_writes_(cchLocaleName) LPWSTR lpLocaleName, _In_ int cchLocaleName)
+fn	IsNLSDefinedString	dll=kernel32 x86=20	__declspec(dllimport) BOOL __stdcall IsNLSDefinedString(_In_ NLS_FUNCTION Function, _In_ DWORD dwFlags, _In_ LPNLSVERSIONINFO lpVersionInformation, _In_reads_(cchStr) LPCWSTR lpString, _In_ INT cchStr)
+fn	GetNLSVersionEx	dll=kernel32 x86=12	__declspec(dllimport) BOOL __stdcall GetNLSVersionEx(_In_ NLS_FUNCTION function, _In_opt_ LPCWSTR lpLocaleName, _Inout_ LPNLSVERSIONINFOEX lpVersionInformation)
+fn	IsValidNLSVersion	dll=kernel32 x86=12	__declspec(dllimport) DWORD __stdcall IsValidNLSVersion(_In_ NLS_FUNCTION function, _In_opt_ LPCWSTR lpLocaleName, _In_ LPNLSVERSIONINFOEX lpVersionInformation)
+fn	FindNLSStringEx	dll=kernel32 x86=40	__declspec(dllimport) int __stdcall FindNLSStringEx(_In_opt_ LPCWSTR lpLocaleName, _In_ DWORD dwFindNLSStringFlags, _In_reads_(cchSource) LPCWSTR lpStringSource, _In_ int cchSource, _In_reads_(cchValue) LPCWSTR lpStringValue, _In_ int cchValue, _Out_opt_ LPINT pcchFound, _In_opt_ LPNLSVERSIONINFO lpVersionInformation, _In_opt_ LPVOID lpReserved, _In_opt_ LPARAM sortHandle)
+fn	LCMapStringEx	dll=kernel32 x86=36	__declspec(dllimport) int __stdcall LCMapStringEx(_In_opt_ LPCWSTR lpLocaleName, _In_ DWORD dwMapFlags, _In_reads_(cchSrc) LPCWSTR lpSrcStr, _In_ int cchSrc, _Out_writes_opt_(cchDest) LPWSTR lpDestStr, _In_ int cchDest, _In_opt_ LPNLSVERSIONINFO lpVersionInformation, _In_opt_ LPVOID lpReserved, _In_opt_ LPARAM sortHandle)
+fn	IsValidLocaleName	dll=kernel32 x86=4	__declspec(dllimport) BOOL __stdcall IsValidLocaleName(_In_ LPCWSTR lpLocaleName)
+fn	EnumCalendarInfoExEx	dll=kernel32 x86=24	__declspec(dllimport) BOOL __stdcall EnumCalendarInfoExEx(_In_ CALINFO_ENUMPROCEXEX pCalInfoEnumProcExEx, _In_opt_ LPCWSTR lpLocaleName, _In_ CALID Calendar, _In_opt_ LPCWSTR lpReserved, _In_ CALTYPE CalType, _In_ LPARAM lParam)
+fn	EnumDateFormatsExEx	dll=kernel32 x86=16	__declspec(dllimport) BOOL __stdcall EnumDateFormatsExEx(_In_ DATEFMT_ENUMPROCEXEX lpDateFmtEnumProcExEx, _In_opt_ LPCWSTR lpLocaleName, _In_ DWORD dwFlags, _In_ LPARAM lParam)
+fn	EnumTimeFormatsEx	dll=kernel32 x86=16	__declspec(dllimport) BOOL __stdcall EnumTimeFormatsEx(_In_ TIMEFMT_ENUMPROCEX lpTimeFmtEnumProcEx, _In_opt_ LPCWSTR lpLocaleName, _In_ DWORD dwFlags, _In_ LPARAM lParam)
+fn	EnumSystemLocalesEx	dll=kernel32 x86=16	__declspec(dllimport) BOOL __stdcall EnumSystemLocalesEx(_In_ LOCALE_ENUMPROCEX lpLocaleEnumProcEx, _In_ DWORD dwFlags, _In_ LPARAM lParam, _In_opt_ LPVOID lpReserved)
+fn	ResolveLocaleName	dll=kernel32 x86=12	__declspec(dllimport) int __stdcall ResolveLocaleName(_In_opt_ LPCWSTR lpNameToResolve, _Out_writes_opt_(cchLocaleName) LPWSTR lpLocaleName, _In_ int cchLocaleName)
+type	LGRPID		typedef DWORD LGRPID
+type	LCTYPE		typedef DWORD LCTYPE
+type	CALTYPE		typedef DWORD CALTYPE
+type	CALID		typedef DWORD CALID
+type	CPINFO,LPCPINFO		typedef struct _cpinfo { UINT MaxCharSize; BYTE DefaultChar[2]; BYTE LeadByte[12]; } CPINFO, *LPCPINFO
+type	GEOTYPE		typedef DWORD GEOTYPE
+type	GEOCLASS		typedef DWORD GEOCLASS
+type	GEOID		typedef LONG GEOID
+type	CPINFOEXA,LPCPINFOEXA		typedef struct _cpinfoexA { UINT MaxCharSize; BYTE DefaultChar[2]; BYTE LeadByte[12]; WCHAR UnicodeDefaultChar; UINT CodePage; CHAR CodePageName[260]; } CPINFOEXA, *LPCPINFOEXA
+type	CPINFOEXW,LPCPINFOEXW		typedef struct _cpinfoexW { UINT MaxCharSize; BYTE DefaultChar[2]; BYTE LeadByte[12]; WCHAR UnicodeDefaultChar; UINT CodePage; WCHAR CodePageName[260]; } CPINFOEXW, *LPCPINFOEXW
+type	NUMBERFMTA,LPNUMBERFMTA		typedef struct _numberfmtA { UINT NumDigits; UINT LeadingZero; UINT Grouping; LPSTR lpDecimalSep; LPSTR lpThousandSep; UINT NegativeOrder; } NUMBERFMTA, *LPNUMBERFMTA
+type	NUMBERFMTW,LPNUMBERFMTW		typedef struct _numberfmtW { UINT NumDigits; UINT LeadingZero; UINT Grouping; LPWSTR lpDecimalSep; LPWSTR lpThousandSep; UINT NegativeOrder; } NUMBERFMTW, *LPNUMBERFMTW
+type	CURRENCYFMTA,LPCURRENCYFMTA		typedef struct _currencyfmtA { UINT NumDigits; UINT LeadingZero; UINT Grouping; LPSTR lpDecimalSep; LPSTR lpThousandSep; UINT NegativeOrder; UINT PositiveOrder; LPSTR lpCurrencySymbol; } CURRENCYFMTA, *LPCURRENCYFMTA
+type	CURRENCYFMTW,LPCURRENCYFMTW		typedef struct _currencyfmtW { UINT NumDigits; UINT LeadingZero; UINT Grouping; LPWSTR lpDecimalSep; LPWSTR lpThousandSep; UINT NegativeOrder; UINT PositiveOrder; LPWSTR lpCurrencySymbol; } CURRENCYFMTW, *LPCURRENCYFMTW
+type	NLS_FUNCTION		typedef DWORD NLS_FUNCTION
+type	NLSVERSIONINFO,LPNLSVERSIONINFO		typedef struct _nlsversioninfo { DWORD dwNLSVersionInfoSize; DWORD dwNLSVersion; DWORD dwDefinedVersion; DWORD dwEffectiveId; GUID guidCustomVersion; } NLSVERSIONINFO, *LPNLSVERSIONINFO
+type	NLSVERSIONINFOEX,LPNLSVERSIONINFOEX		typedef struct _nlsversioninfoex { DWORD dwNLSVersionInfoSize; DWORD dwNLSVersion; DWORD dwDefinedVersion; DWORD dwEffectiveId; GUID guidCustomVersion; } NLSVERSIONINFOEX, *LPNLSVERSIONINFOEX
+type	LOCALE_ENUMPROCA		typedef BOOL(__stdcall *LOCALE_ENUMPROCA)(LPSTR)
+type	LOCALE_ENUMPROCW		typedef BOOL(__stdcall *LOCALE_ENUMPROCW)(LPWSTR)
+type	NORM_FORM		typedef enum _NORM_FORM { NormalizationOther = 0, NormalizationC = 0x1, NormalizationD = 0x2, NormalizationKC = 0x5, NormalizationKD = 0x6 } NORM_FORM
+type	LANGUAGEGROUP_ENUMPROCA		typedef BOOL(__stdcall *LANGUAGEGROUP_ENUMPROCA)(LGRPID, LPSTR, LPSTR, DWORD, LONG_PTR)
+type	LANGGROUPLOCALE_ENUMPROCA		typedef BOOL(__stdcall *LANGGROUPLOCALE_ENUMPROCA)(LGRPID, LCID, LPSTR, LONG_PTR)
+type	UILANGUAGE_ENUMPROCA		typedef BOOL(__stdcall *UILANGUAGE_ENUMPROCA)(LPSTR, LONG_PTR)
+type	CODEPAGE_ENUMPROCA		typedef BOOL(__stdcall *CODEPAGE_ENUMPROCA)(LPSTR)
+type	DATEFMT_ENUMPROCA		typedef BOOL(__stdcall *DATEFMT_ENUMPROCA)(LPSTR)
+type	DATEFMT_ENUMPROCEXA		typedef BOOL(__stdcall *DATEFMT_ENUMPROCEXA)(LPSTR, CALID)
+type	TIMEFMT_ENUMPROCA		typedef BOOL(__stdcall *TIMEFMT_ENUMPROCA)(LPSTR)
+type	CALINFO_ENUMPROCA		typedef BOOL(__stdcall *CALINFO_ENUMPROCA)(LPSTR)
+type	CALINFO_ENUMPROCEXA		typedef BOOL(__stdcall *CALINFO_ENUMPROCEXA)(LPSTR, CALID)
+type	LANGUAGEGROUP_ENUMPROCW		typedef BOOL(__stdcall *LANGUAGEGROUP_ENUMPROCW)(LGRPID, LPWSTR, LPWSTR, DWORD, LONG_PTR)
+type	LANGGROUPLOCALE_ENUMPROCW		typedef BOOL(__stdcall *LANGGROUPLOCALE_ENUMPROCW)(LGRPID, LCID, LPWSTR, LONG_PTR)
+type	UILANGUAGE_ENUMPROCW		typedef BOOL(__stdcall *UILANGUAGE_ENUMPROCW)(LPWSTR, LONG_PTR)
+type	CODEPAGE_ENUMPROCW		typedef BOOL(__stdcall *CODEPAGE_ENUMPROCW)(LPWSTR)
+type	DATEFMT_ENUMPROCW		typedef BOOL(__stdcall *DATEFMT_ENUMPROCW)(LPWSTR)
+type	DATEFMT_ENUMPROCEXW		typedef BOOL(__stdcall *DATEFMT_ENUMPROCEXW)(LPWSTR, CALID)
+type	TIMEFMT_ENUMPROCW		typedef BOOL(__stdcall *TIMEFMT_ENUMPROCW)(LPWSTR)
+type	CALINFO_ENUMPROCW		typedef BOOL(__stdcall *CALINFO_ENUMPROCW)(LPWSTR)
+type	CALINFO_ENUMPROCEXW		typedef BOOL(__stdcall *CALINFO_ENUMPROCEXW)(LPWSTR, CALID)
+type	GEO_ENUMPROC		typedef BOOL(__stdcall *GEO_ENUMPROC)(GEOID)
+type	GEO_ENUMNAMEPROC		typedef BOOL(__stdcall *GEO_ENUMNAMEPROC)(PWSTR, LPARAM)
+type	FILEMUIINFO,PFILEMUIINFO		typedef struct _FILEMUIINFO { DWORD dwSize; DWORD dwVersion; DWORD dwFileType; BYTE pChecksum[16]; BYTE pServiceChecksum[16]; DWORD dwLanguageNameOffset; DWORD dwTypeIDMainSize; DWORD dwTypeIDMainOffset; DWORD dwTypeNameMainOffset; DWORD dwTypeIDMUISize; DWORD dwTypeIDMUIOffset; DWORD dwTypeNameMUIOffset; BYTE abBuffer[8]; } FILEMUIINFO, *PFILEMUIINFO
+type	struct HSAVEDUILANGUAGES__		struct HSAVEDUILANGUAGES__ { int unused; }
+type	HSAVEDUILANGUAGES		typedef struct HSAVEDUILANGUAGES__ *HSAVEDUILANGUAGES
+type	CALINFO_ENUMPROCEXEX		typedef BOOL(__stdcall *CALINFO_ENUMPROCEXEX)(LPWSTR, CALID, LPWSTR, LPARAM)
+type	DATEFMT_ENUMPROCEXEX		typedef BOOL(__stdcall *DATEFMT_ENUMPROCEXEX)(LPWSTR, CALID, LPARAM)
+type	TIMEFMT_ENUMPROCEX		typedef BOOL(__stdcall *TIMEFMT_ENUMPROCEX)(LPWSTR, LPARAM)
+type	LOCALE_ENUMPROCEX		typedef BOOL(__stdcall *LOCALE_ENUMPROCEX)(LPWSTR, DWORD, LPARAM)
+const	MAX_LEADBYTES	12
+const	MAX_DEFAULTCHAR	2
+const	HIGH_SURROGATE_START	55296
+const	HIGH_SURROGATE_END	56319
+const	LOW_SURROGATE_START	56320
+const	LOW_SURROGATE_END	57343
+const	MB_PRECOMPOSED	1
+const	MB_COMPOSITE	2
+const	MB_USEGLYPHCHARS	4
+const	MB_ERR_INVALID_CHARS	8
+const	WC_COMPOSITECHECK	512
+const	WC_DISCARDNS	16
+const	WC_SEPCHARS	32
+const	WC_DEFAULTCHAR	64
+const	WC_ERR_INVALID_CHARS	128
+const	WC_NO_BEST_FIT_CHARS	1024
+const	CT_CTYPE1	1
+const	CT_CTYPE2	2
+const	CT_CTYPE3	4
+const	C1_UPPER	1
+const	C1_LOWER	2
+const	C1_DIGIT	4
+const	C1_SPACE	8
+const	C1_PUNCT	16
+const	C1_CNTRL	32
+const	C1_BLANK	64
+const	C1_XDIGIT	128
+const	C1_ALPHA	256
+const	C1_DEFINED	512
+const	C2_LEFTTORIGHT	1
+const	C2_RIGHTTOLEFT	2
+const	C2_EUROPENUMBER	3
+const	C2_EUROPESEPARATOR	4
+const	C2_EUROPETERMINATOR	5
+const	C2_ARABICNUMBER	6
+const	C2_COMMONSEPARATOR	7
+const	C2_BLOCKSEPARATOR	8
+const	C2_SEGMENTSEPARATOR	9
+const	C2_WHITESPACE	10
+const	C2_OTHERNEUTRAL	11
+const	C2_NOTAPPLICABLE	0
+const	C3_NONSPACING	1
+const	C3_DIACRITIC	2
+const	C3_VOWELMARK	4
+const	C3_SYMBOL	8
+const	C3_KATAKANA	16
+const	C3_HIRAGANA	32
+const	C3_HALFWIDTH	64
+const	C3_FULLWIDTH	128
+const	C3_IDEOGRAPH	256
+const	C3_KASHIDA	512
+const	C3_LEXICAL	1024
+const	C3_HIGHSURROGATE	2048
+const	C3_LOWSURROGATE	4096
+const	C3_ALPHA	32768
+const	C3_NOTAPPLICABLE	0
+const	NORM_IGNORECASE	1
+const	NORM_IGNORENONSPACE	2
+const	NORM_IGNORESYMBOLS	4
+const	LINGUISTIC_IGNORECASE	16
+const	LINGUISTIC_IGNOREDIACRITIC	32
+const	NORM_IGNOREKANATYPE	65536
+const	NORM_IGNOREWIDTH	131072
+const	NORM_LINGUISTIC_CASING	134217728
+const	MAP_FOLDCZONE	16
+const	MAP_PRECOMPOSED	32
+const	MAP_COMPOSITE	64
+const	MAP_FOLDDIGITS	128
+const	MAP_EXPAND_LIGATURES	8192
+const	LCMAP_LOWERCASE	256
+const	LCMAP_UPPERCASE	512
+const	LCMAP_TITLECASE	768
+const	LCMAP_SORTKEY	1024
+const	LCMAP_BYTEREV	2048
+const	LCMAP_HIRAGANA	1048576
+const	LCMAP_KATAKANA	2097152
+const	LCMAP_HALFWIDTH	4194304
+const	LCMAP_FULLWIDTH	8388608
+const	LCMAP_LINGUISTIC_CASING	16777216
+const	LCMAP_SIMPLIFIED_CHINESE	33554432
+const	LCMAP_TRADITIONAL_CHINESE	67108864
+const	LCMAP_SORTHANDLE	536870912
+const	LCMAP_HASH	262144
+const	FIND_STARTSWITH	1048576
+const	FIND_ENDSWITH	2097152
+const	FIND_FROMSTART	4194304
+const	FIND_FROMEND	8388608
+const	LGRPID_INSTALLED	1
+const	LGRPID_SUPPORTED	2
+const	LCID_INSTALLED	1
+const	LCID_SUPPORTED	2
+const	LCID_ALTERNATE_SORTS	4
+const	LOCALE_ALL	0
+const	LOCALE_WINDOWS	1
+const	LOCALE_SUPPLEMENTAL	2
+const	LOCALE_ALTERNATE_SORTS	4
+const	LOCALE_REPLACEMENT	8
+const	LOCALE_NEUTRALDATA	16
+const	LOCALE_SPECIFICDATA	32
+const	CP_INSTALLED	1
+const	CP_SUPPORTED	2
+const	SORT_STRINGSORT	4096
+const	SORT_DIGITSASNUMBERS	8
+const	CSTR_LESS_THAN	1
+const	CSTR_EQUAL	2
+const	CSTR_GREATER_THAN	3
+const	CP_ACP	0
+const	CP_OEMCP	1
+const	CP_MACCP	2
+const	CP_THREAD_ACP	3
+const	CP_SYMBOL	42
+const	CP_UTF7	65000
+const	CP_UTF8	65001
+const	CTRY_DEFAULT	0
+const	CTRY_ALBANIA	355
+const	CTRY_ALGERIA	213
+const	CTRY_ARGENTINA	54
+const	CTRY_ARMENIA	374
+const	CTRY_AUSTRALIA	61
+const	CTRY_AUSTRIA	43
+const	CTRY_AZERBAIJAN	994
+const	CTRY_BAHRAIN	973
+const	CTRY_BELARUS	375
+const	CTRY_BELGIUM	32
+const	CTRY_BELIZE	501
+const	CTRY_BOLIVIA	591
+const	CTRY_BRAZIL	55
+const	CTRY_BRUNEI_DARUSSALAM	673
+const	CTRY_BULGARIA	359
+const	CTRY_CANADA	2
+const	CTRY_CARIBBEAN	1
+const	CTRY_CHILE	56
+const	CTRY_COLOMBIA	57
+const	CTRY_COSTA_RICA	506
+const	CTRY_CROATIA	385
+const	CTRY_CZECH	420
+const	CTRY_DENMARK	45
+const	CTRY_DOMINICAN_REPUBLIC	1
+const	CTRY_ECUADOR	593
+const	CTRY_EGYPT	20
+const	CTRY_EL_SALVADOR	503
+const	CTRY_ESTONIA	372
+const	CTRY_FAEROE_ISLANDS	298
+const	CTRY_FINLAND	358
+const	CTRY_FRANCE	33
+const	CTRY_GEORGIA	995
+const	CTRY_GERMANY	49
+const	CTRY_GREECE	30
+const	CTRY_GUATEMALA	502
+const	CTRY_HONDURAS	504
+const	CTRY_HONG_KONG	852
+const	CTRY_HUNGARY	36
+const	CTRY_ICELAND	354
+const	CTRY_INDIA	91
+const	CTRY_INDONESIA	62
+const	CTRY_IRAN	981
+const	CTRY_IRAQ	964
+const	CTRY_IRELAND	353
+const	CTRY_ISRAEL	972
+const	CTRY_ITALY	39
+const	CTRY_JAMAICA	1
+const	CTRY_JAPAN	81
+const	CTRY_JORDAN	962
+const	CTRY_KAZAKSTAN	7
+const	CTRY_KENYA	254
+const	CTRY_KUWAIT	965
+const	CTRY_KYRGYZSTAN	996
+const	CTRY_LATVIA	371
+const	CTRY_LEBANON	961
+const	CTRY_LIBYA	218
+const	CTRY_LIECHTENSTEIN	41
+const	CTRY_LITHUANIA	370
+const	CTRY_LUXEMBOURG	352
+const	CTRY_MACAU	853
+const	CTRY_MACEDONIA	389
+const	CTRY_MALAYSIA	60
+const	CTRY_MALDIVES	960
+const	CTRY_MEXICO	52
+const	CTRY_MONACO	33
+const	CTRY_MONGOLIA	976
+const	CTRY_MOROCCO	212
+const	CTRY_NETHERLANDS	31
+const	CTRY_NEW_ZEALAND	64
+const	CTRY_NICARAGUA	505
+const	CTRY_NORWAY	47
+const	CTRY_OMAN	968
+const	CTRY_PAKISTAN	92
+const	CTRY_PANAMA	507
+const	CTRY_PARAGUAY	595
+const	CTRY_PERU	51
+const	CTRY_PHILIPPINES	63
+const	CTRY_POLAND	48
+const	CTRY_PORTUGAL	351
+const	CTRY_PRCHINA	86
+const	CTRY_PUERTO_RICO	1
+const	CTRY_QATAR	974
+const	CTRY_ROMANIA	40
+const	CTRY_RUSSIA	7
+const	CTRY_SAUDI_ARABIA	966
+const	CTRY_SERBIA	381
+const	CTRY_SINGAPORE	65
+const	CTRY_SLOVAK	421
+const	CTRY_SLOVENIA	386
+const	CTRY_SOUTH_AFRICA	27
+const	CTRY_SOUTH_KOREA	82
+const	CTRY_SPAIN	34
+const	CTRY_SWEDEN	46
+const	CTRY_SWITZERLAND	41
+const	CTRY_SYRIA	963
+const	CTRY_TAIWAN	886
+const	CTRY_TATARSTAN	7
+const	CTRY_THAILAND	66
+const	CTRY_TRINIDAD_Y_TOBAGO	1
+const	CTRY_TUNISIA	216
+const	CTRY_TURKEY	90
+const	CTRY_UAE	971
+const	CTRY_UKRAINE	380
+const	CTRY_UNITED_KINGDOM	44
+const	CTRY_UNITED_STATES	1
+const	CTRY_URUGUAY	598
+const	CTRY_UZBEKISTAN	7
+const	CTRY_VENEZUELA	58
+const	CTRY_VIET_NAM	84
+const	CTRY_YEMEN	967
+const	CTRY_ZIMBABWE	263
+const	LOCALE_NOUSEROVERRIDE	2147483648
+const	LOCALE_USE_CP_ACP	1073741824
+const	LOCALE_RETURN_NUMBER	536870912
+const	LOCALE_RETURN_GENITIVE_NAMES	268435456
+const	LOCALE_ALLOW_NEUTRAL_NAMES	134217728
+const	LOCALE_SLOCALIZEDDISPLAYNAME	2
+const	LOCALE_SENGLISHDISPLAYNAME	114
+const	LOCALE_SNATIVEDISPLAYNAME	115
+const	LOCALE_SLOCALIZEDLANGUAGENAME	111
+const	LOCALE_SENGLISHLANGUAGENAME	4097
+const	LOCALE_SNATIVELANGUAGENAME	4
+const	LOCALE_SLOCALIZEDCOUNTRYNAME	6
+const	LOCALE_SENGLISHCOUNTRYNAME	4098
+const	LOCALE_SNATIVECOUNTRYNAME	8
+const	LOCALE_IDIALINGCODE	5
+const	LOCALE_SLIST	12
+const	LOCALE_IMEASURE	13
+const	LOCALE_SDECIMAL	14
+const	LOCALE_STHOUSAND	15
+const	LOCALE_SGROUPING	16
+const	LOCALE_IDIGITS	17
+const	LOCALE_ILZERO	18
+const	LOCALE_INEGNUMBER	4112
+const	LOCALE_SNATIVEDIGITS	19
+const	LOCALE_SCURRENCY	20
+const	LOCALE_SINTLSYMBOL	21
+const	LOCALE_SMONDECIMALSEP	22
+const	LOCALE_SMONTHOUSANDSEP	23
+const	LOCALE_SMONGROUPING	24
+const	LOCALE_ICURRDIGITS	25
+const	LOCALE_ICURRENCY	27
+const	LOCALE_INEGCURR	28
+const	LOCALE_SSHORTDATE	31
+const	LOCALE_SLONGDATE	32
+const	LOCALE_STIMEFORMAT	4099
+const	LOCALE_SAM	40
+const	LOCALE_SPM	41
+const	LOCALE_ICALENDARTYPE	4105
+const	LOCALE_IOPTIONALCALENDAR	4107
+const	LOCALE_IFIRSTDAYOFWEEK	4108
+const	LOCALE_IFIRSTWEEKOFYEAR	4109
+const	LOCALE_SDAYNAME1	42
+const	LOCALE_SDAYNAME2	43
+const	LOCALE_SDAYNAME3	44
+const	LOCALE_SDAYNAME4	45
+const	LOCALE_SDAYNAME5	46
+const	LOCALE_SDAYNAME6	47
+const	LOCALE_SDAYNAME7	48
+const	LOCALE_SABBREVDAYNAME1	49
+const	LOCALE_SABBREVDAYNAME2	50
+const	LOCALE_SABBREVDAYNAME3	51
+const	LOCALE_SABBREVDAYNAME4	52
+const	LOCALE_SABBREVDAYNAME5	53
+const	LOCALE_SABBREVDAYNAME6	54
+const	LOCALE_SABBREVDAYNAME7	55
+const	LOCALE_SMONTHNAME1	56
+const	LOCALE_SMONTHNAME2	57
+const	LOCALE_SMONTHNAME3	58
+const	LOCALE_SMONTHNAME4	59
+const	LOCALE_SMONTHNAME5	60
+const	LOCALE_SMONTHNAME6	61
+const	LOCALE_SMONTHNAME7	62
+const	LOCALE_SMONTHNAME8	63
+const	LOCALE_SMONTHNAME9	64
+const	LOCALE_SMONTHNAME10	65
+const	LOCALE_SMONTHNAME11	66
+const	LOCALE_SMONTHNAME12	67
+const	LOCALE_SMONTHNAME13	4110
+const	LOCALE_SABBREVMONTHNAME1	68
+const	LOCALE_SABBREVMONTHNAME2	69
+const	LOCALE_SABBREVMONTHNAME3	70
+const	LOCALE_SABBREVMONTHNAME4	71
+const	LOCALE_SABBREVMONTHNAME5	72
+const	LOCALE_SABBREVMONTHNAME6	73
+const	LOCALE_SABBREVMONTHNAME7	74
+const	LOCALE_SABBREVMONTHNAME8	75
+const	LOCALE_SABBREVMONTHNAME9	76
+const	LOCALE_SABBREVMONTHNAME10	77
+const	LOCALE_SABBREVMONTHNAME11	78
+const	LOCALE_SABBREVMONTHNAME12	79
+const	LOCALE_SABBREVMONTHNAME13	4111
+const	LOCALE_SPOSITIVESIGN	80
+const	LOCALE_SNEGATIVESIGN	81
+const	LOCALE_IPOSSIGNPOSN	82
+const	LOCALE_INEGSIGNPOSN	83
+const	LOCALE_IPOSSYMPRECEDES	84
+const	LOCALE_IPOSSEPBYSPACE	85
+const	LOCALE_INEGSYMPRECEDES	86
+const	LOCALE_INEGSEPBYSPACE	87
+const	LOCALE_FONTSIGNATURE	88
+const	LOCALE_SISO639LANGNAME	89
+const	LOCALE_SISO3166CTRYNAME	90
+const	LOCALE_IPAPERSIZE	4106
+const	LOCALE_SENGCURRNAME	4103
+const	LOCALE_SNATIVECURRNAME	4104
+const	LOCALE_SYEARMONTH	4102
+const	LOCALE_SSORTNAME	4115
+const	LOCALE_IDIGITSUBSTITUTION	4116
+const	LOCALE_SNAME	92
+const	LOCALE_SDURATION	93
+const	LOCALE_SSHORTESTDAYNAME1	96
+const	LOCALE_SSHORTESTDAYNAME2	97
+const	LOCALE_SSHORTESTDAYNAME3	98
+const	LOCALE_SSHORTESTDAYNAME4	99
+const	LOCALE_SSHORTESTDAYNAME5	100
+const	LOCALE_SSHORTESTDAYNAME6	101
+const	LOCALE_SSHORTESTDAYNAME7	102
+const	LOCALE_SISO639LANGNAME2	103
+const	LOCALE_SISO3166CTRYNAME2	104
+const	LOCALE_SNAN	105
+const	LOCALE_SPOSINFINITY	106
+const	LOCALE_SNEGINFINITY	107
+const	LOCALE_SSCRIPTS	108
+const	LOCALE_SPARENT	109
+const	LOCALE_SCONSOLEFALLBACKNAME	110
+const	LOCALE_IREADINGLAYOUT	112
+const	LOCALE_INEUTRAL	113
+const	LOCALE_INEGATIVEPERCENT	116
+const	LOCALE_IPOSITIVEPERCENT	117
+const	LOCALE_SPERCENT	118
+const	LOCALE_SPERMILLE	119
+const	LOCALE_SMONTHDAY	120
+const	LOCALE_SSHORTTIME	121
+const	LOCALE_SOPENTYPELANGUAGETAG	122
+const	LOCALE_SSORTLOCALE	123
+const	LOCALE_SRELATIVELONGDATE	124
+const	LOCALE_ICONSTRUCTEDLOCALE	125
+const	LOCALE_SSHORTESTAM	126
+const	LOCALE_SSHORTESTPM	127
+const	LOCALE_IUSEUTF8LEGACYACP	1638
+const	LOCALE_IUSEUTF8LEGACYOEMCP	2457
+const	LOCALE_IDEFAULTCODEPAGE	11
+const	LOCALE_IDEFAULTANSICODEPAGE	4100
+const	LOCALE_IDEFAULTMACCODEPAGE	4113
+const	LOCALE_IDEFAULTEBCDICCODEPAGE	4114
+const	LOCALE_ILANGUAGE	1
+const	LOCALE_SABBREVLANGNAME	3
+const	LOCALE_SABBREVCTRYNAME	7
+const	LOCALE_IGEOID	91
+const	LOCALE_IDEFAULTLANGUAGE	9
+const	LOCALE_IDEFAULTCOUNTRY	10
+const	LOCALE_IINTLCURRDIGITS	26
+const	LOCALE_SDATE	29
+const	LOCALE_STIME	30
+const	LOCALE_IDATE	33
+const	LOCALE_ILDATE	34
+const	LOCALE_ITIME	35
+const	LOCALE_ITIMEMARKPOSN	4101
+const	LOCALE_ICENTURY	36
+const	LOCALE_ITLZERO	37
+const	LOCALE_IDAYLZERO	38
+const	LOCALE_IMONLZERO	39
+const	LOCALE_SKEYBOARDSTOINSTALL	94
+const	LOCALE_SLANGUAGE	2
+const	LOCALE_SLANGDISPLAYNAME	111
+const	LOCALE_SENGLANGUAGE	4097
+const	LOCALE_SNATIVELANGNAME	4
+const	LOCALE_SCOUNTRY	6
+const	LOCALE_SENGCOUNTRY	4098
+const	LOCALE_SNATIVECTRYNAME	8
+const	LOCALE_ICOUNTRY	5
+const	LOCALE_S1159	40
+const	LOCALE_S2359	41
+const	TIME_NOMINUTESORSECONDS	1
+const	TIME_NOSECONDS	2
+const	TIME_NOTIMEMARKER	4
+const	TIME_FORCE24HOURFORMAT	8
+const	DATE_SHORTDATE	1
+const	DATE_LONGDATE	2
+const	DATE_USE_ALT_CALENDAR	4
+const	DATE_YEARMONTH	8
+const	DATE_LTRREADING	16
+const	DATE_RTLREADING	32
+const	DATE_AUTOLAYOUT	64
+const	DATE_MONTHDAY	128
+const	CAL_NOUSEROVERRIDE	2147483648
+const	CAL_USE_CP_ACP	1073741824
+const	CAL_RETURN_NUMBER	536870912
+const	CAL_RETURN_GENITIVE_NAMES	268435456
+const	CAL_ICALINTVALUE	1
+const	CAL_SCALNAME	2
+const	CAL_IYEAROFFSETRANGE	3
+const	CAL_SERASTRING	4
+const	CAL_SSHORTDATE	5
+const	CAL_SLONGDATE	6
+const	CAL_SDAYNAME1	7
+const	CAL_SDAYNAME2	8
+const	CAL_SDAYNAME3	9
+const	CAL_SDAYNAME4	10
+const	CAL_SDAYNAME5	11
+const	CAL_SDAYNAME6	12
+const	CAL_SDAYNAME7	13
+const	CAL_SABBREVDAYNAME1	14
+const	CAL_SABBREVDAYNAME2	15
+const	CAL_SABBREVDAYNAME3	16
+const	CAL_SABBREVDAYNAME4	17
+const	CAL_SABBREVDAYNAME5	18
+const	CAL_SABBREVDAYNAME6	19
+const	CAL_SABBREVDAYNAME7	20
+const	CAL_SMONTHNAME1	21
+const	CAL_SMONTHNAME2	22
+const	CAL_SMONTHNAME3	23
+const	CAL_SMONTHNAME4	24
+const	CAL_SMONTHNAME5	25
+const	CAL_SMONTHNAME6	26
+const	CAL_SMONTHNAME7	27
+const	CAL_SMONTHNAME8	28
+const	CAL_SMONTHNAME9	29
+const	CAL_SMONTHNAME10	30
+const	CAL_SMONTHNAME11	31
+const	CAL_SMONTHNAME12	32
+const	CAL_SMONTHNAME13	33
+const	CAL_SABBREVMONTHNAME1	34
+const	CAL_SABBREVMONTHNAME2	35
+const	CAL_SABBREVMONTHNAME3	36
+const	CAL_SABBREVMONTHNAME4	37
+const	CAL_SABBREVMONTHNAME5	38
+const	CAL_SABBREVMONTHNAME6	39
+const	CAL_SABBREVMONTHNAME7	40
+const	CAL_SABBREVMONTHNAME8	41
+const	CAL_SABBREVMONTHNAME9	42
+const	CAL_SABBREVMONTHNAME10	43
+const	CAL_SABBREVMONTHNAME11	44
+const	CAL_SABBREVMONTHNAME12	45
+const	CAL_SABBREVMONTHNAME13	46
+const	CAL_SYEARMONTH	47
+const	CAL_ITWODIGITYEARMAX	48
+const	CAL_SSHORTESTDAYNAME1	49
+const	CAL_SSHORTESTDAYNAME2	50
+const	CAL_SSHORTESTDAYNAME3	51
+const	CAL_SSHORTESTDAYNAME4	52
+const	CAL_SSHORTESTDAYNAME5	53
+const	CAL_SSHORTESTDAYNAME6	54
+const	CAL_SSHORTESTDAYNAME7	55
+const	CAL_SMONTHDAY	56
+const	CAL_SABBREVERASTRING	57
+const	CAL_SRELATIVELONGDATE	58
+const	CAL_SENGLISHERANAME	59
+const	CAL_SENGLISHABBREVERANAME	60
+const	CAL_SJAPANESEERAFIRSTYEAR	61
+const	ENUM_ALL_CALENDARS	4294967295
+const	CAL_GREGORIAN	1
+const	CAL_GREGORIAN_US	2
+const	CAL_JAPAN	3
+const	CAL_TAIWAN	4
+const	CAL_KOREA	5
+const	CAL_HIJRI	6
+const	CAL_THAI	7
+const	CAL_HEBREW	8
+const	CAL_GREGORIAN_ME_FRENCH	9
+const	CAL_GREGORIAN_ARABIC	10
+const	CAL_GREGORIAN_XLIT_ENGLISH	11
+const	CAL_GREGORIAN_XLIT_FRENCH	12
+const	CAL_PERSIAN	22
+const	CAL_UMALQURA	23
+const	LGRPID_WESTERN_EUROPE	1
+const	LGRPID_CENTRAL_EUROPE	2
+const	LGRPID_BALTIC	3
+const	LGRPID_GREEK	4
+const	LGRPID_CYRILLIC	5
+const	LGRPID_TURKIC	6
+const	LGRPID_TURKISH	6
+const	LGRPID_JAPANESE	7
+const	LGRPID_KOREAN	8
+const	LGRPID_TRADITIONAL_CHINESE	9
+const	LGRPID_SIMPLIFIED_CHINESE	10
+const	LGRPID_THAI	11
+const	LGRPID_HEBREW	12
+const	LGRPID_ARABIC	13
+const	LGRPID_VIETNAMESE	14
+const	LGRPID_INDIC	15
+const	LGRPID_GEORGIAN	16
+const	LGRPID_ARMENIAN	17
+const	MUI_LANGUAGE_ID	4
+const	MUI_LANGUAGE_NAME	8
+const	MUI_MERGE_SYSTEM_FALLBACK	16
+const	MUI_MERGE_USER_FALLBACK	32
+const	MUI_UI_FALLBACK	48
+const	MUI_THREAD_LANGUAGES	64
+const	MUI_CONSOLE_FILTER	256
+const	MUI_COMPLEX_SCRIPT_FILTER	512
+const	MUI_RESET_FILTERS	1
+const	MUI_USER_PREFERRED_UI_LANGUAGES	16
+const	MUI_USE_INSTALLED_LANGUAGES	32
+const	MUI_USE_SEARCH_ALL_LANGUAGES	64
+const	MUI_LANG_NEUTRAL_PE_FILE	256
+const	MUI_NON_LANG_NEUTRAL_FILE	512
+const	MUI_MACHINE_LANGUAGE_SETTINGS	1024
+const	MUI_FILETYPE_NOT_LANGUAGE_NEUTRAL	1
+const	MUI_FILETYPE_LANGUAGE_NEUTRAL_MAIN	2
+const	MUI_FILETYPE_LANGUAGE_NEUTRAL_MUI	4
+const	MUI_QUERY_TYPE	1
+const	MUI_QUERY_CHECKSUM	2
+const	MUI_QUERY_LANGUAGE_NAME	4
+const	MUI_QUERY_RESOURCE_TYPES	8
+const	MUI_FILEINFO_VERSION	1
+const	MUI_FULL_LANGUAGE	1
+const	MUI_PARTIAL_LANGUAGE	2
+const	MUI_LIP_LANGUAGE	4
+const	MUI_LANGUAGE_INSTALLED	32
+const	MUI_LANGUAGE_LICENSED	64
+const	GEOID_NOT_AVAILABLE	-1
+const	SORTING_PARADIGM_NLS	0
+const	SORTING_PARADIGM_ICU	16777216
+const	IDN_ALLOW_UNASSIGNED	1
+const	IDN_USE_STD3_ASCII_RULES	2
+const	IDN_EMAIL_ADDRESS	4
+const	IDN_RAW_PUNYCODE	8
+const	VS_ALLOW_LATIN	1
+const	GSS_ALLOW_INHERITED_COMMON	1
+const	MUI_FORMAT_REG_COMPAT	1
+const	MUI_FORMAT_INF_COMPAT	2
+const	MUI_VERIFY_FILE_EXISTS	4
+const	MUI_SKIP_STRING_CACHE	8
+const	MUI_IMMUTABLE_LOOKUP	16
+const	COMPARE_STRING	1
+const	GEO_NATION	1
+const	GEO_LATITUDE	2
+const	GEO_LONGITUDE	3
+const	GEO_ISO2	4
+const	GEO_ISO3	5
+const	GEO_RFC1766	6
+const	GEO_LCID	7
+const	GEO_FRIENDLYNAME	8
+const	GEO_OFFICIALNAME	9
+const	GEO_TIMEZONES	10
+const	GEO_OFFICIALLANGUAGES	11
+const	GEO_ISO_UN_NUMBER	12
+const	GEO_PARENT	13
+const	GEO_DIALINGCODE	14
+const	GEO_CURRENCYCODE	15
+const	GEO_CURRENCYSYMBOL	16
+const	GEO_NAME	17
+const	GEO_ID	18
+const	GEOCLASS_NATION	16
+const	GEOCLASS_REGION	14
+const	GEOCLASS_ALL	0
+const	NormalizationOther	0
+const	NormalizationC	1
+const	NormalizationD	2
+const	NormalizationKC	5
+const	NormalizationKD	6

@@ -1,0 +1,34 @@
+// mrmresourceindexer.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/mrmresourceindexer.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/mrmresourceindexer {
+    use windows/basetsd
+    use windows/minwindef
+    use windows/winnt
+    pub set MrmDumpType = -2^31..2^31-1
+    pub set MrmPlatformVersion = -2^31..2^31-1
+    pub set MrmResourceIndexerHandle = record { handle ∈ basetsd.ULONG_PTR }
+    repr MrmResourceIndexerHandle c(handle)
+    pub fn MrmFreeMemory(data ∈ minwindef.BYTE inout) (r ∈ winnt.HRESULT) { host expr call MrmFreeMemory(&data) stdcall lib "mrmsupport" }
+    pub MrmPlatformVersion_Default = 0
+    pub MrmPlatformVersion_Windows10_0_0_0 = 17432576
+    pub MrmPlatformVersion_Windows10_0_0_5 = 17432581
+    pub MrmPackagingModeStandaloneFile = 0
+    pub MrmPackagingModeAutoSplit = 1
+    pub MrmPackagingModeResourcePack = 2
+    pub MrmPackagingOptionsNone = 0
+    pub MrmPackagingOptionsOmitSchemaFromResourcePacks = 1
+    pub MrmPackagingOptionsSplitLanguageVariants = 2
+    pub MrmDumpType_Basic = 0
+    pub MrmDumpType_Detailed = 1
+    pub MrmDumpType_Schema = 2
+    pub MrmResourceIndexerMessageSeverityVerbose = 0
+    pub MrmResourceIndexerMessageSeverityInfo = 1
+    pub MrmResourceIndexerMessageSeverityWarning = 2
+    pub MrmResourceIndexerMessageSeverityError = 3
+    pub MrmIndexerFlagsNone = 0
+    pub MrmIndexerFlagsAutoMerge = 1
+    pub MrmIndexerFlagsCreateContentChecksum = 2
+}
+// left out, MrmResourceIndexerHandle by value, and it holds a pointer: MrmCreateResourceFile, MrmCreateResourceFileInMemory, MrmCreateResourceFileWithChecksum, MrmDestroyIndexerAndMessages, MrmIndexEmbeddedData, MrmIndexFile, MrmIndexFileAutoQualifiers, MrmIndexResourceContainerAutoQualifiers, MrmIndexString, MrmPeekResourceIndexerMessages
+// left out, UTF-16 text: MrmCreateConfig, MrmCreateResourceIndexer, MrmCreateResourceIndexerFromPreviousPriData, MrmCreateResourceIndexerFromPreviousPriFile, MrmCreateResourceIndexerFromPreviousSchemaData, MrmCreateResourceIndexerFromPreviousSchemaFile, MrmCreateResourceIndexerWithFlags, MrmDumpPriFile, MrmDumpPriFileInMemory, MrmGetPriFileContentChecksum
+// left out, a pointer whose direction the header does not say: MrmCreateConfigInMemory, MrmDumpPriDataInMemory

@@ -1,0 +1,407 @@
+// sspi.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/sspi.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/sspi {
+    use windows/basetsd
+    use windows/minwindef
+    use windows/ncrypt
+    use windows/ntsecapi
+    use windows/winnt
+    pub set SECURITY_INTEGER = -2^63..2^63-1
+    pub set SECURITY_PACKAGE_OPTIONS = record { Size ∈ minwindef.DWORD, Type ∈ minwindef.DWORD, Flags ∈ minwindef.DWORD, SignatureSize ∈ minwindef.DWORD, Signature ∈ basetsd.ULONG_PTR }
+    repr SECURITY_PACKAGE_OPTIONS c(Size, Type, Flags, SignatureSize, Signature)
+    pub set SecBuffer = record { cbBuffer ∈ minwindef.DWORD, BufferType ∈ minwindef.DWORD, pvBuffer ∈ basetsd.ULONG_PTR }
+    repr SecBuffer c(cbBuffer, BufferType, pvBuffer)
+    pub set SecBufferDesc = record { ulVersion ∈ minwindef.DWORD, cBuffers ∈ minwindef.DWORD, pBuffers ∈ basetsd.ULONG_PTR }
+    repr SecBufferDesc c(ulVersion, cBuffers, pBuffers)
+    pub set SecPkgContext_Bindings = record { BindingsLength ∈ minwindef.DWORD, Bindings ∈ basetsd.ULONG_PTR }
+    repr SecPkgContext_Bindings c(BindingsLength, Bindings)
+    pub fn AcquireCredentialsHandleA(pszPrincipal ∈ String, pszPackage ∈ String, fCredentialUse ∈ minwindef.DWORD, pvLogonId ∈ Option(ptr), pAuthData ∈ Option(ptr), pGetKeyFn ∈ Option(ptr), pvGetKeyArgument ∈ Option(ptr)) (phCredential ∈ ntsecapi.SecHandle, ptsExpiry ∈ SECURITY_INTEGER, r ∈ ncrypt.SECURITY_STATUS) where nulfree(pszPrincipal) && nulfree(pszPackage) { host expr call AcquireCredentialsHandleA(pszPrincipal, pszPackage, fCredentialUse, pvLogonId, pAuthData, pGetKeyFn, pvGetKeyArgument, &phCredential, &ptsExpiry) stdcall lib "secur32" }
+    pub fn AcquireCredentialsHandleA_null(pszPackage ∈ String, fCredentialUse ∈ minwindef.DWORD, pvLogonId ∈ Option(ptr), pAuthData ∈ Option(ptr), pGetKeyFn ∈ Option(ptr), pvGetKeyArgument ∈ Option(ptr)) (phCredential ∈ ntsecapi.SecHandle, ptsExpiry ∈ SECURITY_INTEGER, r ∈ ncrypt.SECURITY_STATUS) where nulfree(pszPackage) { host expr call AcquireCredentialsHandleA(NULL, pszPackage, fCredentialUse, pvLogonId, pAuthData, pGetKeyFn, pvGetKeyArgument, &phCredential, &ptsExpiry) stdcall lib "secur32" }
+    pub fn FreeCredentialsHandle(phCredential ∈ ntsecapi.SecHandle) (r ∈ ncrypt.SECURITY_STATUS) { host expr call FreeCredentialsHandle(&phCredential) stdcall lib "secur32" }
+    pub fn AddCredentialsA(hCredentials ∈ ntsecapi.SecHandle, pszPrincipal ∈ String, pszPackage ∈ String, fCredentialUse ∈ minwindef.DWORD, pAuthData ∈ Option(ptr), pGetKeyFn ∈ Option(ptr), pvGetKeyArgument ∈ Option(ptr)) (ptsExpiry ∈ SECURITY_INTEGER, r ∈ ncrypt.SECURITY_STATUS) where nulfree(pszPrincipal) && nulfree(pszPackage) { host expr call AddCredentialsA(&hCredentials, pszPrincipal, pszPackage, fCredentialUse, pAuthData, pGetKeyFn, pvGetKeyArgument, &ptsExpiry) stdcall lib "secur32" }
+    pub fn AddCredentialsA_null(hCredentials ∈ ntsecapi.SecHandle, pszPackage ∈ String, fCredentialUse ∈ minwindef.DWORD, pAuthData ∈ Option(ptr), pGetKeyFn ∈ Option(ptr), pvGetKeyArgument ∈ Option(ptr)) (ptsExpiry ∈ SECURITY_INTEGER, r ∈ ncrypt.SECURITY_STATUS) where nulfree(pszPackage) { host expr call AddCredentialsA(&hCredentials, NULL, pszPackage, fCredentialUse, pAuthData, pGetKeyFn, pvGetKeyArgument, &ptsExpiry) stdcall lib "secur32" }
+    pub fn InitializeSecurityContextA(phCredential ∈ Option(ptr), phContext ∈ Option(ptr), pszTargetName ∈ Option(ptr), fContextReq ∈ minwindef.DWORD, Reserved1 ∈ minwindef.DWORD, TargetDataRep ∈ minwindef.DWORD, pInput ∈ Option(ptr), Reserved2 ∈ minwindef.DWORD, phNewContext ∈ Option(ptr), pOutput ∈ Option(ptr)) (pfContextAttr ∈ minwindef.DWORD, ptsExpiry ∈ SECURITY_INTEGER, r ∈ ncrypt.SECURITY_STATUS) { host expr call InitializeSecurityContextA(phCredential, phContext, pszTargetName, fContextReq, Reserved1, TargetDataRep, pInput, Reserved2, phNewContext, pOutput, &pfContextAttr, &ptsExpiry) stdcall lib "secur32" }
+    pub fn InitializeSecurityContextA_phCredential(phCredential ∈ ntsecapi.SecHandle, phContext ∈ Option(ptr), pszTargetName ∈ Option(ptr), fContextReq ∈ minwindef.DWORD, Reserved1 ∈ minwindef.DWORD, TargetDataRep ∈ minwindef.DWORD, pInput ∈ Option(ptr), Reserved2 ∈ minwindef.DWORD, phNewContext ∈ Option(ptr), pOutput ∈ Option(ptr)) (pfContextAttr ∈ minwindef.DWORD, ptsExpiry ∈ SECURITY_INTEGER, r ∈ ncrypt.SECURITY_STATUS) { host expr call InitializeSecurityContextA(&phCredential, phContext, pszTargetName, fContextReq, Reserved1, TargetDataRep, pInput, Reserved2, phNewContext, pOutput, &pfContextAttr, &ptsExpiry) stdcall lib "secur32" }
+    pub fn InitializeSecurityContextA_phContext(phCredential ∈ Option(ptr), phContext ∈ ntsecapi.SecHandle, pszTargetName ∈ Option(ptr), fContextReq ∈ minwindef.DWORD, Reserved1 ∈ minwindef.DWORD, TargetDataRep ∈ minwindef.DWORD, pInput ∈ Option(ptr), Reserved2 ∈ minwindef.DWORD, phNewContext ∈ Option(ptr), pOutput ∈ Option(ptr)) (pfContextAttr ∈ minwindef.DWORD, ptsExpiry ∈ SECURITY_INTEGER, r ∈ ncrypt.SECURITY_STATUS) { host expr call InitializeSecurityContextA(phCredential, &phContext, pszTargetName, fContextReq, Reserved1, TargetDataRep, pInput, Reserved2, phNewContext, pOutput, &pfContextAttr, &ptsExpiry) stdcall lib "secur32" }
+    pub fn InitializeSecurityContextA_phNewContext(phCredential ∈ Option(ptr), phContext ∈ Option(ptr), pszTargetName ∈ Option(ptr), fContextReq ∈ minwindef.DWORD, Reserved1 ∈ minwindef.DWORD, TargetDataRep ∈ minwindef.DWORD, pInput ∈ Option(ptr), Reserved2 ∈ minwindef.DWORD, phNewContext ∈ ntsecapi.SecHandle inout, pOutput ∈ Option(ptr)) (pfContextAttr ∈ minwindef.DWORD, ptsExpiry ∈ SECURITY_INTEGER, r ∈ ncrypt.SECURITY_STATUS) { host expr call InitializeSecurityContextA(phCredential, phContext, pszTargetName, fContextReq, Reserved1, TargetDataRep, pInput, Reserved2, &phNewContext, pOutput, &pfContextAttr, &ptsExpiry) stdcall lib "secur32" }
+    pub fn AcceptSecurityContext(phCredential ∈ Option(ptr), phContext ∈ Option(ptr), pInput ∈ Option(ptr), fContextReq ∈ minwindef.DWORD, TargetDataRep ∈ minwindef.DWORD, phNewContext ∈ Option(ptr), pOutput ∈ Option(ptr)) (pfContextAttr ∈ minwindef.DWORD, ptsExpiry ∈ SECURITY_INTEGER, r ∈ ncrypt.SECURITY_STATUS) { host expr call AcceptSecurityContext(phCredential, phContext, pInput, fContextReq, TargetDataRep, phNewContext, pOutput, &pfContextAttr, &ptsExpiry) stdcall lib "secur32" }
+    pub fn AcceptSecurityContext_phCredential(phCredential ∈ ntsecapi.SecHandle, phContext ∈ Option(ptr), pInput ∈ Option(ptr), fContextReq ∈ minwindef.DWORD, TargetDataRep ∈ minwindef.DWORD, phNewContext ∈ Option(ptr), pOutput ∈ Option(ptr)) (pfContextAttr ∈ minwindef.DWORD, ptsExpiry ∈ SECURITY_INTEGER, r ∈ ncrypt.SECURITY_STATUS) { host expr call AcceptSecurityContext(&phCredential, phContext, pInput, fContextReq, TargetDataRep, phNewContext, pOutput, &pfContextAttr, &ptsExpiry) stdcall lib "secur32" }
+    pub fn AcceptSecurityContext_phContext(phCredential ∈ Option(ptr), phContext ∈ ntsecapi.SecHandle, pInput ∈ Option(ptr), fContextReq ∈ minwindef.DWORD, TargetDataRep ∈ minwindef.DWORD, phNewContext ∈ Option(ptr), pOutput ∈ Option(ptr)) (pfContextAttr ∈ minwindef.DWORD, ptsExpiry ∈ SECURITY_INTEGER, r ∈ ncrypt.SECURITY_STATUS) { host expr call AcceptSecurityContext(phCredential, &phContext, pInput, fContextReq, TargetDataRep, phNewContext, pOutput, &pfContextAttr, &ptsExpiry) stdcall lib "secur32" }
+    pub fn AcceptSecurityContext_phNewContext(phCredential ∈ Option(ptr), phContext ∈ Option(ptr), pInput ∈ Option(ptr), fContextReq ∈ minwindef.DWORD, TargetDataRep ∈ minwindef.DWORD, phNewContext ∈ ntsecapi.SecHandle inout, pOutput ∈ Option(ptr)) (pfContextAttr ∈ minwindef.DWORD, ptsExpiry ∈ SECURITY_INTEGER, r ∈ ncrypt.SECURITY_STATUS) { host expr call AcceptSecurityContext(phCredential, phContext, pInput, fContextReq, TargetDataRep, &phNewContext, pOutput, &pfContextAttr, &ptsExpiry) stdcall lib "secur32" }
+    pub fn ImpersonateSecurityContext(phContext ∈ ntsecapi.SecHandle) (r ∈ ncrypt.SECURITY_STATUS) { host expr call ImpersonateSecurityContext(&phContext) stdcall lib "secur32" }
+    pub fn RevertSecurityContext(phContext ∈ ntsecapi.SecHandle) (r ∈ ncrypt.SECURITY_STATUS) { host expr call RevertSecurityContext(&phContext) stdcall lib "secur32" }
+    pub fn DeleteSecurityContext(phContext ∈ ntsecapi.SecHandle) (r ∈ ncrypt.SECURITY_STATUS) { host expr call DeleteSecurityContext(&phContext) stdcall lib "secur32" }
+    pub fn QueryContextAttributesExA(phContext ∈ ntsecapi.SecHandle, ulAttribute ∈ minwindef.DWORD, pBuffer ∈ Array(0..255) inout) (r ∈ ncrypt.SECURITY_STATUS) where len(pBuffer) <= 2^32-1 { host expr call QueryContextAttributesExA(&phContext, ulAttribute, pBuffer, len(pBuffer)) stdcall lib "sspicli" }
+    pub fn SetContextAttributesA(phContext ∈ ntsecapi.SecHandle, ulAttribute ∈ minwindef.DWORD, pBuffer ∈ Array(0..255)) (r ∈ ncrypt.SECURITY_STATUS) where len(pBuffer) <= 2^32-1 ensure pBuffer' == pBuffer { host expr call SetContextAttributesA(&phContext, ulAttribute, pBuffer, len(pBuffer)) stdcall lib "secur32" }
+    pub fn QueryCredentialsAttributesExA(phCredential ∈ ntsecapi.SecHandle, ulAttribute ∈ minwindef.DWORD, pBuffer ∈ Array(0..255) inout) (r ∈ ncrypt.SECURITY_STATUS) where len(pBuffer) <= 2^32-1 { host expr call QueryCredentialsAttributesExA(&phCredential, ulAttribute, pBuffer, len(pBuffer)) stdcall lib "sspicli" }
+    pub fn SetCredentialsAttributesA(phCredential ∈ ntsecapi.SecHandle, ulAttribute ∈ minwindef.DWORD, pBuffer ∈ Array(0..255)) (r ∈ ncrypt.SECURITY_STATUS) where len(pBuffer) <= 2^32-1 ensure pBuffer' == pBuffer { host expr call SetCredentialsAttributesA(&phCredential, ulAttribute, pBuffer, len(pBuffer)) stdcall lib "secur32" }
+    pub fn SecAllocateAndSetIPAddress(lpIpAddress ∈ Array(0..255)) (FreeCallContext ∈ minwindef.INT, r ∈ ncrypt.SECURITY_STATUS) where len(lpIpAddress) <= 2^32-1 ensure lpIpAddress' == lpIpAddress { host expr call SecAllocateAndSetIPAddress(lpIpAddress, len(lpIpAddress), &FreeCallContext) stdcall lib "sspicli" }
+    pub fn SecAllocateAndSetCallTarget(lpIpAddress ∈ Array(0..255), TargetName ∈ Option(ptr)) (FreeCallContext ∈ minwindef.INT, r ∈ ncrypt.SECURITY_STATUS) where len(lpIpAddress) <= 2^32-1 ensure lpIpAddress' == lpIpAddress { host expr call SecAllocateAndSetCallTarget(lpIpAddress, len(lpIpAddress), TargetName, &FreeCallContext) stdcall lib "sspicli" }
+    pub fn SecFreeCallContext() () { host stmt call SecFreeCallContext stdcall lib "sspicli" }
+    pub fn SaslInitializeSecurityContextA(phCredential ∈ Option(ptr), phContext ∈ Option(ptr), pszTargetName ∈ String, fContextReq ∈ minwindef.DWORD, Reserved1 ∈ minwindef.DWORD, TargetDataRep ∈ minwindef.DWORD, pInput ∈ Option(ptr), Reserved2 ∈ minwindef.DWORD, phNewContext ∈ Option(ptr), pOutput ∈ Option(ptr)) (pfContextAttr ∈ minwindef.DWORD, ptsExpiry ∈ SECURITY_INTEGER, r ∈ ncrypt.SECURITY_STATUS) where nulfree(pszTargetName) { host expr call SaslInitializeSecurityContextA(phCredential, phContext, pszTargetName, fContextReq, Reserved1, TargetDataRep, pInput, Reserved2, phNewContext, pOutput, &pfContextAttr, &ptsExpiry) stdcall lib "secur32" }
+    pub fn SaslInitializeSecurityContextA_null(phCredential ∈ Option(ptr), phContext ∈ Option(ptr), fContextReq ∈ minwindef.DWORD, Reserved1 ∈ minwindef.DWORD, TargetDataRep ∈ minwindef.DWORD, pInput ∈ Option(ptr), Reserved2 ∈ minwindef.DWORD, phNewContext ∈ Option(ptr), pOutput ∈ Option(ptr)) (pfContextAttr ∈ minwindef.DWORD, ptsExpiry ∈ SECURITY_INTEGER, r ∈ ncrypt.SECURITY_STATUS) { host expr call SaslInitializeSecurityContextA(phCredential, phContext, NULL, fContextReq, Reserved1, TargetDataRep, pInput, Reserved2, phNewContext, pOutput, &pfContextAttr, &ptsExpiry) stdcall lib "secur32" }
+    pub fn SaslInitializeSecurityContextA_phCredential(phCredential ∈ ntsecapi.SecHandle, phContext ∈ Option(ptr), pszTargetName ∈ String, fContextReq ∈ minwindef.DWORD, Reserved1 ∈ minwindef.DWORD, TargetDataRep ∈ minwindef.DWORD, pInput ∈ Option(ptr), Reserved2 ∈ minwindef.DWORD, phNewContext ∈ Option(ptr), pOutput ∈ Option(ptr)) (pfContextAttr ∈ minwindef.DWORD, ptsExpiry ∈ SECURITY_INTEGER, r ∈ ncrypt.SECURITY_STATUS) where nulfree(pszTargetName) { host expr call SaslInitializeSecurityContextA(&phCredential, phContext, pszTargetName, fContextReq, Reserved1, TargetDataRep, pInput, Reserved2, phNewContext, pOutput, &pfContextAttr, &ptsExpiry) stdcall lib "secur32" }
+    pub fn SaslInitializeSecurityContextA_phContext(phCredential ∈ Option(ptr), phContext ∈ ntsecapi.SecHandle, pszTargetName ∈ String, fContextReq ∈ minwindef.DWORD, Reserved1 ∈ minwindef.DWORD, TargetDataRep ∈ minwindef.DWORD, pInput ∈ Option(ptr), Reserved2 ∈ minwindef.DWORD, phNewContext ∈ Option(ptr), pOutput ∈ Option(ptr)) (pfContextAttr ∈ minwindef.DWORD, ptsExpiry ∈ SECURITY_INTEGER, r ∈ ncrypt.SECURITY_STATUS) where nulfree(pszTargetName) { host expr call SaslInitializeSecurityContextA(phCredential, &phContext, pszTargetName, fContextReq, Reserved1, TargetDataRep, pInput, Reserved2, phNewContext, pOutput, &pfContextAttr, &ptsExpiry) stdcall lib "secur32" }
+    pub fn SaslInitializeSecurityContextA_phNewContext(phCredential ∈ Option(ptr), phContext ∈ Option(ptr), pszTargetName ∈ String, fContextReq ∈ minwindef.DWORD, Reserved1 ∈ minwindef.DWORD, TargetDataRep ∈ minwindef.DWORD, pInput ∈ Option(ptr), Reserved2 ∈ minwindef.DWORD, phNewContext ∈ ntsecapi.SecHandle inout, pOutput ∈ Option(ptr)) (pfContextAttr ∈ minwindef.DWORD, ptsExpiry ∈ SECURITY_INTEGER, r ∈ ncrypt.SECURITY_STATUS) where nulfree(pszTargetName) { host expr call SaslInitializeSecurityContextA(phCredential, phContext, pszTargetName, fContextReq, Reserved1, TargetDataRep, pInput, Reserved2, &phNewContext, pOutput, &pfContextAttr, &ptsExpiry) stdcall lib "secur32" }
+    pub fn SaslAcceptSecurityContext(phCredential ∈ Option(ptr), phContext ∈ Option(ptr), pInput ∈ Option(ptr), fContextReq ∈ minwindef.DWORD, TargetDataRep ∈ minwindef.DWORD, phNewContext ∈ Option(ptr), pOutput ∈ Option(ptr)) (pfContextAttr ∈ minwindef.DWORD, ptsExpiry ∈ SECURITY_INTEGER, r ∈ ncrypt.SECURITY_STATUS) { host expr call SaslAcceptSecurityContext(phCredential, phContext, pInput, fContextReq, TargetDataRep, phNewContext, pOutput, &pfContextAttr, &ptsExpiry) stdcall lib "secur32" }
+    pub fn SaslAcceptSecurityContext_phCredential(phCredential ∈ ntsecapi.SecHandle, phContext ∈ Option(ptr), pInput ∈ Option(ptr), fContextReq ∈ minwindef.DWORD, TargetDataRep ∈ minwindef.DWORD, phNewContext ∈ Option(ptr), pOutput ∈ Option(ptr)) (pfContextAttr ∈ minwindef.DWORD, ptsExpiry ∈ SECURITY_INTEGER, r ∈ ncrypt.SECURITY_STATUS) { host expr call SaslAcceptSecurityContext(&phCredential, phContext, pInput, fContextReq, TargetDataRep, phNewContext, pOutput, &pfContextAttr, &ptsExpiry) stdcall lib "secur32" }
+    pub fn SaslAcceptSecurityContext_phContext(phCredential ∈ Option(ptr), phContext ∈ ntsecapi.SecHandle, pInput ∈ Option(ptr), fContextReq ∈ minwindef.DWORD, TargetDataRep ∈ minwindef.DWORD, phNewContext ∈ Option(ptr), pOutput ∈ Option(ptr)) (pfContextAttr ∈ minwindef.DWORD, ptsExpiry ∈ SECURITY_INTEGER, r ∈ ncrypt.SECURITY_STATUS) { host expr call SaslAcceptSecurityContext(phCredential, &phContext, pInput, fContextReq, TargetDataRep, phNewContext, pOutput, &pfContextAttr, &ptsExpiry) stdcall lib "secur32" }
+    pub fn SaslAcceptSecurityContext_phNewContext(phCredential ∈ Option(ptr), phContext ∈ Option(ptr), pInput ∈ Option(ptr), fContextReq ∈ minwindef.DWORD, TargetDataRep ∈ minwindef.DWORD, phNewContext ∈ ntsecapi.SecHandle inout, pOutput ∈ Option(ptr)) (pfContextAttr ∈ minwindef.DWORD, ptsExpiry ∈ SECURITY_INTEGER, r ∈ ncrypt.SECURITY_STATUS) { host expr call SaslAcceptSecurityContext(phCredential, phContext, pInput, fContextReq, TargetDataRep, &phNewContext, pOutput, &pfContextAttr, &ptsExpiry) stdcall lib "secur32" }
+    pub fn SspiFreeAuthIdentity(AuthData ∈ Option(ptr)) () { host stmt call SspiFreeAuthIdentity stdcall lib "secur32" }
+    pub fn SspiZeroAuthIdentity(AuthData ∈ Option(ptr)) () { host stmt call SspiZeroAuthIdentity stdcall lib "secur32" }
+    pub fn SspiLocalFree(DataBuffer ∈ Option(ptr)) () { host stmt call SspiLocalFree stdcall lib "secur32" }
+    pub fn SspiCompareAuthIdentities(AuthIdentity1 ∈ Option(ptr), AuthIdentity2 ∈ Option(ptr)) (SameSuppliedUser ∈ winnt.BOOLEAN, SameSuppliedIdentity ∈ winnt.BOOLEAN, r ∈ ncrypt.SECURITY_STATUS) { host expr call SspiCompareAuthIdentities(AuthIdentity1, AuthIdentity2, &SameSuppliedUser, &SameSuppliedIdentity) stdcall lib "secur32" }
+    pub fn SspiIsPromptingNeeded(ErrorOrNtStatus ∈ minwindef.DWORD) (r ∈ winnt.BOOLEAN) { host expr call SspiIsPromptingNeeded stdcall lib "credui" }
+    pub fn AddSecurityPackageA(pszPackageName ∈ String, pOptions ∈ Option(ptr)) (r ∈ ncrypt.SECURITY_STATUS) where nulfree(pszPackageName) { host expr call AddSecurityPackageA stdcall lib "secur32" }
+    pub fn DeleteSecurityPackageA(pszPackageName ∈ String) (r ∈ ncrypt.SECURITY_STATUS) where nulfree(pszPackageName) { host expr call DeleteSecurityPackageA stdcall lib "secur32" }
+    pub ISSP_LEVEL = 32
+    pub ISSP_MODE = 1
+    pub SECPKG_FLAG_INTEGRITY = 1
+    pub SECPKG_FLAG_PRIVACY = 2
+    pub SECPKG_FLAG_TOKEN_ONLY = 4
+    pub SECPKG_FLAG_DATAGRAM = 8
+    pub SECPKG_FLAG_CONNECTION = 16
+    pub SECPKG_FLAG_MULTI_REQUIRED = 32
+    pub SECPKG_FLAG_CLIENT_ONLY = 64
+    pub SECPKG_FLAG_EXTENDED_ERROR = 128
+    pub SECPKG_FLAG_IMPERSONATION = 256
+    pub SECPKG_FLAG_ACCEPT_WIN32_NAME = 512
+    pub SECPKG_FLAG_STREAM = 1024
+    pub SECPKG_FLAG_NEGOTIABLE = 2048
+    pub SECPKG_FLAG_GSS_COMPATIBLE = 4096
+    pub SECPKG_FLAG_LOGON = 8192
+    pub SECPKG_FLAG_ASCII_BUFFERS = 16384
+    pub SECPKG_FLAG_FRAGMENT = 32768
+    pub SECPKG_FLAG_MUTUAL_AUTH = 65536
+    pub SECPKG_FLAG_DELEGATION = 131072
+    pub SECPKG_FLAG_READONLY_WITH_CHECKSUM = 262144
+    pub SECPKG_FLAG_RESTRICTED_TOKENS = 524288
+    pub SECPKG_FLAG_NEGO_EXTENDER = 1048576
+    pub SECPKG_FLAG_NEGOTIABLE2 = 2097152
+    pub SECPKG_FLAG_APPCONTAINER_PASSTHROUGH = 4194304
+    pub SECPKG_FLAG_APPCONTAINER_CHECKS = 8388608
+    pub SECPKG_FLAG_CREDENTIAL_ISOLATION_ENABLED = 16777216
+    pub SECPKG_FLAG_APPLY_LOOPBACK = 33554432
+    pub SECPKG_ID_NONE = 65535
+    pub SECPKG_CALLFLAGS_APPCONTAINER = 1
+    pub SECPKG_CALLFLAGS_APPCONTAINER_AUTHCAPABLE = 2
+    pub SECPKG_CALLFLAGS_FORCE_SUPPLIED = 4
+    pub SECPKG_CALLFLAGS_APPCONTAINER_UPNCAPABLE = 8
+    pub SECBUFFER_VERSION = 0
+    pub SECBUFFER_EMPTY = 0
+    pub SECBUFFER_DATA = 1
+    pub SECBUFFER_TOKEN = 2
+    pub SECBUFFER_PKG_PARAMS = 3
+    pub SECBUFFER_MISSING = 4
+    pub SECBUFFER_EXTRA = 5
+    pub SECBUFFER_STREAM_TRAILER = 6
+    pub SECBUFFER_STREAM_HEADER = 7
+    pub SECBUFFER_NEGOTIATION_INFO = 8
+    pub SECBUFFER_PADDING = 9
+    pub SECBUFFER_STREAM = 10
+    pub SECBUFFER_MECHLIST = 11
+    pub SECBUFFER_MECHLIST_SIGNATURE = 12
+    pub SECBUFFER_TARGET = 13
+    pub SECBUFFER_CHANNEL_BINDINGS = 14
+    pub SECBUFFER_CHANGE_PASS_RESPONSE = 15
+    pub SECBUFFER_TARGET_HOST = 16
+    pub SECBUFFER_ALERT = 17
+    pub SECBUFFER_APPLICATION_PROTOCOLS = 18
+    pub SECBUFFER_SRTP_PROTECTION_PROFILES = 19
+    pub SECBUFFER_SRTP_MASTER_KEY_IDENTIFIER = 20
+    pub SECBUFFER_TOKEN_BINDING = 21
+    pub SECBUFFER_PRESHARED_KEY = 22
+    pub SECBUFFER_PRESHARED_KEY_IDENTITY = 23
+    pub SECBUFFER_DTLS_MTU = 24
+    pub SECBUFFER_SEND_GENERIC_TLS_EXTENSION = 25
+    pub SECBUFFER_SUBSCRIBE_GENERIC_TLS_EXTENSION = 26
+    pub SECBUFFER_FLAGS = 27
+    pub SECBUFFER_TRAFFIC_SECRETS = 28
+    pub SECBUFFER_CERTIFICATE_REQUEST_CONTEXT = 29
+    pub SECBUFFER_CHANNEL_BINDINGS_RESULT = 30
+    pub SECBUFFER_APP_SESSION_STATE = 31
+    pub SECBUFFER_SESSION_TICKET = 32
+    pub SECBUFFER_ATTRMASK = 4026531840
+    pub SECBUFFER_READONLY = 2147483648
+    pub SECBUFFER_READONLY_WITH_CHECKSUM = 268435456
+    pub SECBUFFER_RESERVED = 1610612736
+    pub SEC_CHANNEL_BINDINGS_EX_MAGIC = 1480933955
+    pub SEC_CHANNEL_BINDINGS_AUDIT_BINDINGS = 1
+    pub SEC_CHANNEL_BINDINGS_VALID_FLAGS = 1
+    pub SEC_CHANNEL_BINDINGS_RESULT_CLIENT_SUPPORT = 1
+    pub SEC_CHANNEL_BINDINGS_RESULT_ABSENT = 2
+    pub SEC_CHANNEL_BINDINGS_RESULT_NOTVALID_MISMATCH = 4
+    pub SEC_CHANNEL_BINDINGS_RESULT_NOTVALID_MISSING = 8
+    pub SEC_CHANNEL_BINDINGS_RESULT_VALID_MATCHED = 16
+    pub SEC_CHANNEL_BINDINGS_RESULT_VALID_PROXY = 32
+    pub SEC_CHANNEL_BINDINGS_RESULT_VALID_MISSING = 64
+    pub SEC_CHANNEL_BINDINGS_RESULT_VALID = 112
+    pub SEC_CHANNEL_BINDINGS_RESULT_NOTVALID = 12
+    pub SECURITY_NATIVE_DREP = 16
+    pub SECURITY_NETWORK_DREP = 0
+    pub SECPKG_CRED_INBOUND = 1
+    pub SECPKG_CRED_OUTBOUND = 2
+    pub SECPKG_CRED_BOTH = 3
+    pub SECPKG_CRED_DEFAULT = 4
+    pub SECPKG_CRED_RESERVED = 4026531840
+    pub SECPKG_CRED_AUTOLOGON_RESTRICTED = 16
+    pub SECPKG_CRED_PROCESS_POLICY_ONLY = 32
+    pub SECPKG_CRED_KERB_ANCHOR_DS_VERSION = 64
+    pub ISC_REQ_DELEGATE = 1
+    pub ISC_REQ_MUTUAL_AUTH = 2
+    pub ISC_REQ_REPLAY_DETECT = 4
+    pub ISC_REQ_SEQUENCE_DETECT = 8
+    pub ISC_REQ_CONFIDENTIALITY = 16
+    pub ISC_REQ_USE_SESSION_KEY = 32
+    pub ISC_REQ_PROMPT_FOR_CREDS = 64
+    pub ISC_REQ_USE_SUPPLIED_CREDS = 128
+    pub ISC_REQ_ALLOCATE_MEMORY = 256
+    pub ISC_REQ_USE_DCE_STYLE = 512
+    pub ISC_REQ_DATAGRAM = 1024
+    pub ISC_REQ_CONNECTION = 2048
+    pub ISC_REQ_CALL_LEVEL = 4096
+    pub ISC_REQ_FRAGMENT_SUPPLIED = 8192
+    pub ISC_REQ_EXTENDED_ERROR = 16384
+    pub ISC_REQ_STREAM = 32768
+    pub ISC_REQ_INTEGRITY = 65536
+    pub ISC_REQ_IDENTIFY = 131072
+    pub ISC_REQ_NULL_SESSION = 262144
+    pub ISC_REQ_MANUAL_CRED_VALIDATION = 524288
+    pub ISC_REQ_RESERVED1 = 1048576
+    pub ISC_REQ_FRAGMENT_TO_FIT = 2097152
+    pub ISC_REQ_FORWARD_CREDENTIALS = 4194304
+    pub ISC_REQ_NO_INTEGRITY = 8388608
+    pub ISC_REQ_USE_HTTP_STYLE = 16777216
+    pub ISC_REQ_UNVERIFIED_TARGET_NAME = 536870912
+    pub ISC_REQ_CONFIDENTIALITY_ONLY = 1073741824
+    pub ISC_REQ_MESSAGES = 4294967296
+    pub ISC_REQ_DEFERRED_CRED_VALIDATION = 8589934592
+    pub ISC_REQ_NO_POST_HANDSHAKE_AUTH = 17179869184
+    pub ISC_REQ_REUSE_SESSION_TICKETS = 34359738368
+    pub ISC_REQ_EXPLICIT_SESSION = 68719476736
+    pub ISC_RET_DELEGATE = 1
+    pub ISC_RET_MUTUAL_AUTH = 2
+    pub ISC_RET_REPLAY_DETECT = 4
+    pub ISC_RET_SEQUENCE_DETECT = 8
+    pub ISC_RET_CONFIDENTIALITY = 16
+    pub ISC_RET_USE_SESSION_KEY = 32
+    pub ISC_RET_USED_COLLECTED_CREDS = 64
+    pub ISC_RET_USED_SUPPLIED_CREDS = 128
+    pub ISC_RET_ALLOCATED_MEMORY = 256
+    pub ISC_RET_USED_DCE_STYLE = 512
+    pub ISC_RET_DATAGRAM = 1024
+    pub ISC_RET_CONNECTION = 2048
+    pub ISC_RET_INTERMEDIATE_RETURN = 4096
+    pub ISC_RET_CALL_LEVEL = 8192
+    pub ISC_RET_EXTENDED_ERROR = 16384
+    pub ISC_RET_STREAM = 32768
+    pub ISC_RET_INTEGRITY = 65536
+    pub ISC_RET_IDENTIFY = 131072
+    pub ISC_RET_NULL_SESSION = 262144
+    pub ISC_RET_MANUAL_CRED_VALIDATION = 524288
+    pub ISC_RET_RESERVED1 = 1048576
+    pub ISC_RET_FRAGMENT_ONLY = 2097152
+    pub ISC_RET_FORWARD_CREDENTIALS = 4194304
+    pub ISC_RET_USED_HTTP_STYLE = 16777216
+    pub ISC_RET_NO_ADDITIONAL_TOKEN = 33554432
+    pub ISC_RET_REAUTHENTICATION = 134217728
+    pub ISC_RET_CONFIDENTIALITY_ONLY = 1073741824
+    pub ISC_RET_MESSAGES = 4294967296
+    pub ISC_RET_DEFERRED_CRED_VALIDATION = 8589934592
+    pub ISC_RET_NO_POST_HANDSHAKE_AUTH = 17179869184
+    pub ISC_RET_REUSE_SESSION_TICKETS = 34359738368
+    pub ISC_RET_EXPLICIT_SESSION = 68719476736
+    pub ASC_REQ_DELEGATE = 1
+    pub ASC_REQ_MUTUAL_AUTH = 2
+    pub ASC_REQ_REPLAY_DETECT = 4
+    pub ASC_REQ_SEQUENCE_DETECT = 8
+    pub ASC_REQ_CONFIDENTIALITY = 16
+    pub ASC_REQ_USE_SESSION_KEY = 32
+    pub ASC_REQ_SESSION_TICKET = 64
+    pub ASC_REQ_ALLOCATE_MEMORY = 256
+    pub ASC_REQ_USE_DCE_STYLE = 512
+    pub ASC_REQ_DATAGRAM = 1024
+    pub ASC_REQ_CONNECTION = 2048
+    pub ASC_REQ_CALL_LEVEL = 4096
+    pub ASC_REQ_FRAGMENT_SUPPLIED = 8192
+    pub ASC_REQ_EXTENDED_ERROR = 32768
+    pub ASC_REQ_STREAM = 65536
+    pub ASC_REQ_INTEGRITY = 131072
+    pub ASC_REQ_LICENSING = 262144
+    pub ASC_REQ_IDENTIFY = 524288
+    pub ASC_REQ_ALLOW_NULL_SESSION = 1048576
+    pub ASC_REQ_ALLOW_NON_USER_LOGONS = 2097152
+    pub ASC_REQ_ALLOW_CONTEXT_REPLAY = 4194304
+    pub ASC_REQ_FRAGMENT_TO_FIT = 8388608
+    pub ASC_REQ_NO_TOKEN = 16777216
+    pub ASC_REQ_PROXY_BINDINGS = 67108864
+    pub ASC_REQ_ALLOW_MISSING_BINDINGS = 268435456
+    pub ASC_REQ_MESSAGES = 4294967296
+    pub ASC_REQ_EXPLICIT_SESSION = 68719476736
+    pub ASC_RET_DELEGATE = 1
+    pub ASC_RET_MUTUAL_AUTH = 2
+    pub ASC_RET_REPLAY_DETECT = 4
+    pub ASC_RET_SEQUENCE_DETECT = 8
+    pub ASC_RET_CONFIDENTIALITY = 16
+    pub ASC_RET_USE_SESSION_KEY = 32
+    pub ASC_RET_SESSION_TICKET = 64
+    pub ASC_RET_ALLOCATED_MEMORY = 256
+    pub ASC_RET_USED_DCE_STYLE = 512
+    pub ASC_RET_DATAGRAM = 1024
+    pub ASC_RET_CONNECTION = 2048
+    pub ASC_RET_CALL_LEVEL = 8192
+    pub ASC_RET_THIRD_LEG_FAILED = 16384
+    pub ASC_RET_EXTENDED_ERROR = 32768
+    pub ASC_RET_STREAM = 65536
+    pub ASC_RET_INTEGRITY = 131072
+    pub ASC_RET_LICENSING = 262144
+    pub ASC_RET_IDENTIFY = 524288
+    pub ASC_RET_NULL_SESSION = 1048576
+    pub ASC_RET_ALLOW_NON_USER_LOGONS = 2097152
+    pub ASC_RET_ALLOW_CONTEXT_REPLAY = 4194304
+    pub ASC_RET_FRAGMENT_ONLY = 8388608
+    pub ASC_RET_NO_TOKEN = 16777216
+    pub ASC_RET_NO_ADDITIONAL_TOKEN = 33554432
+    pub ASC_RET_MESSAGES = 4294967296
+    pub ASC_RET_REUSE_SESSION_TICKETS = 34359738368
+    pub ASC_RET_EXPLICIT_SESSION = 68719476736
+    pub SECPKG_CRED_ATTR_NAMES = 1
+    pub SECPKG_CRED_ATTR_SSI_PROVIDER = 2
+    pub SECPKG_CRED_ATTR_KDC_PROXY_SETTINGS = 3
+    pub SECPKG_CRED_ATTR_KDC_NETWORK_SETTINGS = 3
+    pub SECPKG_CRED_ATTR_CERT = 4
+    pub SECPKG_CRED_ATTR_PAC_BYPASS = 5
+    pub KDC_PROXY_SETTINGS_V1 = 1
+    pub KDC_NETWORK_SETTINGS_V2 = 2
+    pub KDC_PROXY_SETTINGS_FLAGS_FORCEPROXY = 1
+    pub KDC_NETWORK_SETTINGS_FLAGS_FORCEPROXY = 1
+    pub KDC_NETWORK_SETTINGS_FLAGS_CONFIGURE_PROXY = 2147483648
+    pub KDC_NETWORK_SETTINGS_FLAGS_CONFIGURE_DISCOVERY = 1073741824
+    pub KDC_NETWORK_DISCOVERY_FLAGS_DS13_REQUIRED = 2147483648
+    pub SECPKG_ATTR_SIZES = 0
+    pub SECPKG_ATTR_NAMES = 1
+    pub SECPKG_ATTR_LIFESPAN = 2
+    pub SECPKG_ATTR_DCE_INFO = 3
+    pub SECPKG_ATTR_STREAM_SIZES = 4
+    pub SECPKG_ATTR_KEY_INFO = 5
+    pub SECPKG_ATTR_AUTHORITY = 6
+    pub SECPKG_ATTR_PROTO_INFO = 7
+    pub SECPKG_ATTR_PASSWORD_EXPIRY = 8
+    pub SECPKG_ATTR_SESSION_KEY = 9
+    pub SECPKG_ATTR_PACKAGE_INFO = 10
+    pub SECPKG_ATTR_USER_FLAGS = 11
+    pub SECPKG_ATTR_NEGOTIATION_INFO = 12
+    pub SECPKG_ATTR_NATIVE_NAMES = 13
+    pub SECPKG_ATTR_FLAGS = 14
+    pub SECPKG_ATTR_USE_VALIDATED = 15
+    pub SECPKG_ATTR_CREDENTIAL_NAME = 16
+    pub SECPKG_ATTR_TARGET_INFORMATION = 17
+    pub SECPKG_ATTR_ACCESS_TOKEN = 18
+    pub SECPKG_ATTR_TARGET = 19
+    pub SECPKG_ATTR_AUTHENTICATION_ID = 20
+    pub SECPKG_ATTR_LOGOFF_TIME = 21
+    pub SECPKG_ATTR_NEGO_KEYS = 22
+    pub SECPKG_ATTR_PROMPTING_NEEDED = 24
+    pub SECPKG_ATTR_UNIQUE_BINDINGS = 25
+    pub SECPKG_ATTR_ENDPOINT_BINDINGS = 26
+    pub SECPKG_ATTR_CLIENT_SPECIFIED_TARGET = 27
+    pub SECPKG_ATTR_LAST_CLIENT_TOKEN_STATUS = 30
+    pub SECPKG_ATTR_NEGO_PKG_INFO = 31
+    pub SECPKG_ATTR_NEGO_STATUS = 32
+    pub SECPKG_ATTR_CONTEXT_DELETED = 33
+    pub SECPKG_ATTR_DTLS_MTU = 34
+    pub SECPKG_ATTR_DATAGRAM_SIZES = 4
+    pub SECPKG_ATTR_SUBJECT_SECURITY_ATTRIBUTES = 128
+    pub SECPKG_ATTR_APPLICATION_PROTOCOL = 35
+    pub SECPKG_ATTR_NEGOTIATED_TLS_EXTENSIONS = 36
+    pub SECPKG_ATTR_IS_LOOPBACK = 37
+    pub SECPKG_ATTR_NEGO_INFO_FLAG_NO_KERBEROS = 1
+    pub SECPKG_ATTR_NEGO_INFO_FLAG_NO_NTLM = 2
+    pub SECPKG_NEGOTIATION_COMPLETE = 0
+    pub SECPKG_NEGOTIATION_OPTIMISTIC = 1
+    pub SECPKG_NEGOTIATION_IN_PROGRESS = 2
+    pub SECPKG_NEGOTIATION_DIRECT = 3
+    pub SECPKG_NEGOTIATION_TRY_MULTICRED = 4
+    pub MAX_PROTOCOL_ID_SIZE = 255
+    pub SECPKG_CONTEXT_EXPORT_RESET_NEW = 1
+    pub SECPKG_CONTEXT_EXPORT_DELETE_OLD = 2
+    pub SECPKG_CONTEXT_EXPORT_TO_KERNEL = 4
+    pub SECQOP_WRAP_NO_ENCRYPT = 2147483649
+    pub SECQOP_WRAP_OOB_DATA = 1073741824
+    pub SECURITY_SUPPORT_PROVIDER_INTERFACE_VERSION = 1
+    pub SECURITY_SUPPORT_PROVIDER_INTERFACE_VERSION_2 = 2
+    pub SECURITY_SUPPORT_PROVIDER_INTERFACE_VERSION_3 = 3
+    pub SECURITY_SUPPORT_PROVIDER_INTERFACE_VERSION_4 = 4
+    pub SECURITY_SUPPORT_PROVIDER_INTERFACE_VERSION_5 = 5
+    pub SASL_OPTION_SEND_SIZE = 1
+    pub SASL_OPTION_RECV_SIZE = 2
+    pub SASL_OPTION_AUTHZ_STRING = 3
+    pub SASL_OPTION_AUTHZ_PROCESSING = 4
+    pub SEC_WINNT_AUTH_IDENTITY_VERSION_2 = 513
+    pub SEC_WINNT_AUTH_IDENTITY_VERSION = 512
+    pub SEC_WINNT_AUTH_IDENTITY_FLAGS_PROCESS_ENCRYPTED = 16
+    pub SEC_WINNT_AUTH_IDENTITY_FLAGS_SYSTEM_PROTECTED = 32
+    pub SEC_WINNT_AUTH_IDENTITY_FLAGS_USER_PROTECTED = 64
+    pub SEC_WINNT_AUTH_IDENTITY_FLAGS_SYSTEM_ENCRYPTED = 128
+    pub SEC_WINNT_AUTH_IDENTITY_FLAGS_RESERVED = 65536
+    pub SEC_WINNT_AUTH_IDENTITY_FLAGS_NULL_USER = 131072
+    pub SEC_WINNT_AUTH_IDENTITY_FLAGS_NULL_DOMAIN = 262144
+    pub SEC_WINNT_AUTH_IDENTITY_FLAGS_ID_PROVIDER = 524288
+    pub SEC_WINNT_AUTH_IDENTITY_FLAGS_SSPIPFC_USE_MASK = 4278190080
+    pub SEC_WINNT_AUTH_IDENTITY_FLAGS_SSPIPFC_CREDPROV_DO_NOT_SAVE = 2147483648
+    pub SEC_WINNT_AUTH_IDENTITY_FLAGS_SSPIPFC_SAVE_CRED_BY_CALLER = 2147483648
+    pub SEC_WINNT_AUTH_IDENTITY_FLAGS_SSPIPFC_SAVE_CRED_CHECKED = 1073741824
+    pub SEC_WINNT_AUTH_IDENTITY_FLAGS_SSPIPFC_NO_CHECKBOX = 536870912
+    pub SEC_WINNT_AUTH_IDENTITY_FLAGS_SSPIPFC_CREDPROV_DO_NOT_LOAD = 268435456
+    pub SEC_WINNT_AUTH_IDENTITY_FLAGS_VALID_SSPIPFC_FLAGS = 4026531840
+    pub SSPIPFC_CREDPROV_DO_NOT_SAVE = 1
+    pub SSPIPFC_SAVE_CRED_BY_CALLER = 1
+    pub SSPIPFC_NO_CHECKBOX = 2
+    pub SSPIPFC_CREDPROV_DO_NOT_LOAD = 4
+    pub SSPIPFC_USE_CREDUIBROKER = 8
+    pub SSPIPFC_VALID_FLAGS = 15
+    pub SEC_WINNT_AUTH_IDENTITY_ENCRYPT_SAME_LOGON = 1
+    pub SEC_WINNT_AUTH_IDENTITY_ENCRYPT_SAME_PROCESS = 2
+    pub SEC_WINNT_AUTH_IDENTITY_ENCRYPT_FOR_SYSTEM = 4
+    pub SEC_WINNT_AUTH_IDENTITY_MARSHALLED = 4
+    pub SEC_WINNT_AUTH_IDENTITY_ONLY = 8
+    pub SECPKG_OPTIONS_TYPE_UNKNOWN = 0
+    pub SECPKG_OPTIONS_TYPE_LSA = 1
+    pub SECPKG_OPTIONS_TYPE_SSPI = 2
+    pub SECPKG_OPTIONS_PERMANENT = 1
+    pub SecApplicationProtocolNegotiationExt_None = 0
+    pub SecApplicationProtocolNegotiationExt_NPN = 1
+    pub SecApplicationProtocolNegotiationExt_ALPN = 2
+    pub SecTrafficSecret_None = 0
+    pub SecTrafficSecret_Client = 1
+    pub SecTrafficSecret_Server = 2
+    pub SecPkgCredClass_None = 0
+    pub SecPkgCredClass_Ephemeral = 10
+    pub SecPkgCredClass_PersistedGeneric = 20
+    pub SecPkgCredClass_PersistedSpecific = 30
+    pub SecPkgCredClass_Explicit = 40
+    pub SecPkgAttrLastClientTokenYes = 0
+    pub SecPkgAttrLastClientTokenNo = 1
+    pub SecPkgAttrLastClientTokenMaybe = 2
+    pub SecApplicationProtocolNegotiationStatus_None = 0
+    pub SecApplicationProtocolNegotiationStatus_Success = 1
+    pub SecApplicationProtocolNegotiationStatus_SelectedClientOnly = 2
+    pub SecFull = 0
+    pub SecService = 1
+    pub SecTree = 2
+    pub SecDirectory = 3
+    pub SecObject = 4
+    pub Sasl_AuthZIDForbidden = 0
+    pub Sasl_AuthZIDProcessed = 1
+}
+// left out, SecBuffer: it holds an address, and a program has none to give: ImportSecurityContextA
+// left out, SecBufferDesc: it holds an address, and a program has none to give: ApplyControlToken, CompleteAuthToken, DecryptMessage, EncryptMessage, MakeSignature, SaslIdentifyPackageA, VerifySignature
+// left out, SecPkgContext_Bindings: it holds an address, and a program has none to give: SspiSetChannelBindingFlags
+// left out, UTF-16 text: SspiExcludePackage, SspiGetTargetHostName
+// left out, a pointer to what the header does not say: FreeContextBuffer, QueryContextAttributesA, QueryCredentialsAttributesA, SaslGetContextOption, SaslSetContextOption
+// left out, a pointer whose direction the header does not say: EnumerateSecurityPackagesA, QuerySecurityPackageInfoA, SaslEnumerateProfilesA, SaslGetProfilePackageA, SspiEncodeStringsAsAuthIdentity, SspiPromptForCredentialsA, SspiUnmarshalAuthIdentity
+// left out, an address answered through a pointer: ExportSecurityContext, QuerySecurityContextToken
+// left out, an address, PSEC_WINNT_AUTH_IDENTITY_OPAQUE: SspiCopyAuthIdentity, SspiDecryptAuthIdentity, SspiDecryptAuthIdentityEx, SspiEncodeAuthIdentityAsStrings, SspiEncryptAuthIdentity, SspiEncryptAuthIdentityEx, SspiIsAuthIdentityEncrypted, SspiMarshalAuthIdentity, SspiPrepareForCredRead, SspiPrepareForCredWrite, SspiValidateAuthIdentity
+// left out, characters, and the header does not say where they end: ChangeAccountPasswordA
+// left out, it answers an address: InitSecurityInterfaceA
+// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): AcquireCredentialsHandleW, AddCredentialsW, AddSecurityPackageW, ChangeAccountPasswordW, DeleteSecurityPackageW, EnumerateSecurityPackagesW, ImportSecurityContextW, InitSecurityInterfaceW, InitializeSecurityContextW, QueryContextAttributesExW, QueryContextAttributesW, QueryCredentialsAttributesExW, QueryCredentialsAttributesW, QuerySecurityPackageInfoW, SaslEnumerateProfilesW, SaslGetProfilePackageW, SaslIdentifyPackageW, SaslInitializeSecurityContextW, SetContextAttributesW, SetCredentialsAttributesW, SspiPromptForCredentialsW

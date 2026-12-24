@@ -1,0 +1,30 @@
+fn	WdsTransportClientInitialize	dll=wdstptc x86=0	DWORD __stdcall WdsTransportClientInitialize(void)
+fn	WdsTransportClientInitializeSession	dll=wdstptc x86=12	DWORD __stdcall WdsTransportClientInitializeSession(_In_ PWDS_TRANSPORTCLIENT_REQUEST pSessionRequest, _In_ PVOID pCallerData, _Out_ PHANDLE hSessionKey)
+fn	WdsTransportClientRegisterCallback	dll=wdstptc x86=12	DWORD __stdcall WdsTransportClientRegisterCallback(_In_ HANDLE hSessionKey, _In_ TRANSPORTCLIENT_CALLBACK_ID CallbackId, _In_ PVOID pfnCallback)
+fn	WdsTransportClientStartSession	dll=wdstptc x86=4	DWORD __stdcall WdsTransportClientStartSession(_In_ HANDLE hSessionKey)
+fn	WdsTransportClientCompleteReceive	dll=wdstptc x86=12	DWORD __stdcall WdsTransportClientCompleteReceive(_In_ HANDLE hSessionKey, _In_ ULONG ulSize, _In_ PULARGE_INTEGER pullOffset)
+fn	WdsTransportClientCancelSession	dll=wdstptc x86=4	DWORD __stdcall WdsTransportClientCancelSession(_In_ HANDLE hSessionKey)
+fn	WdsTransportClientCancelSessionEx	dll=wdstptc x86=8	DWORD __stdcall WdsTransportClientCancelSessionEx(_In_ HANDLE hSessionKey, _In_ DWORD dwErrorCode)
+fn	WdsTransportClientWaitForCompletion	dll=wdstptc x86=8	DWORD __stdcall WdsTransportClientWaitForCompletion(_In_ HANDLE hSessionKey, _In_ ULONG uTimeout)
+fn	WdsTransportClientQueryStatus	dll=wdstptc x86=12	DWORD __stdcall WdsTransportClientQueryStatus(_In_ HANDLE hSessionKey, _Out_ PULONG puStatus, _Out_ PULONG puErrorCode)
+fn	WdsTransportClientCloseSession	dll=wdstptc x86=4	DWORD __stdcall WdsTransportClientCloseSession(_In_ HANDLE hSessionKey)
+fn	WdsTransportClientAddRefBuffer	dll=wdstptc x86=4	DWORD __stdcall WdsTransportClientAddRefBuffer(_In_ PVOID pvBuffer)
+fn	WdsTransportClientReleaseBuffer	dll=wdstptc x86=4	DWORD __stdcall WdsTransportClientReleaseBuffer(_In_ PVOID pvBuffer)
+fn	WdsTransportClientShutdown	dll=wdstptc x86=0	DWORD __stdcall WdsTransportClientShutdown(void)
+type	TRANSPORTCLIENT_CALLBACK_ID,PTRANSPORTCLIENT_CALLBACK_ID		typedef enum _TRANSPORTCLIENT_CALLBACK_ID { WDS_TRANSPORTCLIENT_SESSION_START = 0, WDS_TRANSPORTCLIENT_RECEIVE_CONTENTS, WDS_TRANSPORTCLIENT_SESSION_COMPLETE, WDS_TRANSPORTCLIENT_RECEIVE_METADATA, WDS_TRANSPORTCLIENT_SESSION_STARTEX, WDS_TRANSPORTCLIENT_SESSION_NEGOTIATE, WDS_TRANSPORTCLIENT_MAX_CALLBACKS, } TRANSPORTCLIENT_CALLBACK_ID, *PTRANSPORTCLIENT_CALLBACK_ID
+type	WDS_TRANSPORTCLIENT_REQUEST,PWDS_TRANSPORTCLIENT_REQUEST		typedef struct _WDS_TRANSPORTCLIENT_REQUEST { ULONG ulLength; ULONG ulApiVersion; ULONG ulAuthLevel; LPCWSTR pwszServer; LPCWSTR pwszNamespace; LPCWSTR pwszObjectName; ULONG ulCacheSize; ULONG ulProtocol; PVOID pvProtocolData; ULONG ulProtocolDataLength; } WDS_TRANSPORTCLIENT_REQUEST, *PWDS_TRANSPORTCLIENT_REQUEST
+const	WDS_TRANSPORTCLIENT_CURRENT_API_VERSION	1
+const	WDS_TRANSPORTCLIENT_PROTOCOL_MULTICAST	1
+const	WDS_TRANSPORTCLIENT_AUTH	1
+const	WDS_TRANSPORTCLIENT_NO_AUTH	2
+const	WDS_TRANSPORTCLIENT_NO_CACHE	0
+const	WDS_TRANSPORTCLIENT_STATUS_IN_PROGRESS	1
+const	WDS_TRANSPORTCLIENT_STATUS_SUCCESS	2
+const	WDS_TRANSPORTCLIENT_STATUS_FAILURE	3
+const	WDS_TRANSPORTCLIENT_SESSION_START	0
+const	WDS_TRANSPORTCLIENT_RECEIVE_CONTENTS	1
+const	WDS_TRANSPORTCLIENT_SESSION_COMPLETE	2
+const	WDS_TRANSPORTCLIENT_RECEIVE_METADATA	3
+const	WDS_TRANSPORTCLIENT_SESSION_STARTEX	4
+const	WDS_TRANSPORTCLIENT_SESSION_NEGOTIATE	5
+const	WDS_TRANSPORTCLIENT_MAX_CALLBACKS	6

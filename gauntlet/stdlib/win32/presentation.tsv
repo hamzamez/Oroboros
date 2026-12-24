@@ -1,0 +1,1 @@
+fn	CreatePresentationFactory	dll=dcomp x86=12	extern HRESULT __stdcall CreatePresentationFactory(_In_ IUnknown *d3dDevice, _In_ const IID *const riid, void **presentationFactory)

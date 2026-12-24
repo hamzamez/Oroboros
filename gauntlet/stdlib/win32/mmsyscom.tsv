@@ -1,0 +1,6 @@
+type	MMVERSION		typedef UINT MMVERSION
+type	MMRESULT		typedef _Return_type_success_(return == 0) UINT MMRESULT
+type	LPUINT		typedef UINT *LPUINT
+type	MMTIME,PMMTIME,NPMMTIME,LPMMTIME	pack=1	typedef struct mmtime_tag { UINT wType; union { DWORD ms; DWORD sample; DWORD cb; DWORD ticks; struct { BYTE hour; BYTE min; BYTE sec; BYTE frame; BYTE fps; BYTE dummy; BYTE pad[2]; } smpte; struct { DWORD songptrpos; } midi; } u; } MMTIME, *PMMTIME, *NPMMTIME, *LPMMTIME
+type	struct HDRVR__	pack=1	struct HDRVR__ { int unused; }
+type	HDRVR		typedef struct HDRVR__ *HDRVR

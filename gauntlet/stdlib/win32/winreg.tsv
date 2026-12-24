@@ -1,0 +1,145 @@
+fn	RegCloseKey	dll=advapi32 x86=4	__declspec(dllimport) LSTATUS __stdcall RegCloseKey(_In_ HKEY hKey)
+fn	RegOverridePredefKey	dll=advapi32 x86=8	__declspec(dllimport) LSTATUS __stdcall RegOverridePredefKey(_In_ HKEY hKey, _In_opt_ HKEY hNewHKey)
+fn	RegOpenUserClassesRoot	dll=advapi32 x86=16	__declspec(dllimport) LSTATUS __stdcall RegOpenUserClassesRoot(_In_ HANDLE hToken, _Reserved_ DWORD dwOptions, _In_ REGSAM samDesired, _Out_ PHKEY phkResult)
+fn	RegOpenCurrentUser	dll=advapi32 x86=8	__declspec(dllimport) LSTATUS __stdcall RegOpenCurrentUser(_In_ REGSAM samDesired, _Out_ PHKEY phkResult)
+fn	RegDisablePredefinedCache	dll=advapi32 x86=0	__declspec(dllimport) LSTATUS __stdcall RegDisablePredefinedCache(void)
+fn	RegDisablePredefinedCacheEx	dll=advapi32 x86=0	__declspec(dllimport) LSTATUS __stdcall RegDisablePredefinedCacheEx(void)
+fn	RegConnectRegistryA	dll=advapi32 x86=12	__declspec(dllimport) LSTATUS __stdcall RegConnectRegistryA(_In_opt_ LPCSTR lpMachineName, _In_ HKEY hKey, _Out_ PHKEY phkResult)
+fn	RegConnectRegistryW	dll=advapi32 x86=12	__declspec(dllimport) LSTATUS __stdcall RegConnectRegistryW(_In_opt_ LPCWSTR lpMachineName, _In_ HKEY hKey, _Out_ PHKEY phkResult)
+fn	RegConnectRegistryExA	dll=advapi32 x86=16	__declspec(dllimport) LSTATUS __stdcall RegConnectRegistryExA(_In_opt_ LPCSTR lpMachineName, _In_ HKEY hKey, _In_ ULONG Flags, _Out_ PHKEY phkResult)
+fn	RegConnectRegistryExW	dll=advapi32 x86=16	__declspec(dllimport) LSTATUS __stdcall RegConnectRegistryExW(_In_opt_ LPCWSTR lpMachineName, _In_ HKEY hKey, _In_ ULONG Flags, _Out_ PHKEY phkResult)
+fn	RegCreateKeyA	dll=advapi32 x86=12	__declspec(dllimport) LSTATUS __stdcall RegCreateKeyA(_In_ HKEY hKey, _In_opt_ LPCSTR lpSubKey, _Out_ PHKEY phkResult)
+fn	RegCreateKeyW	dll=advapi32 x86=12	__declspec(dllimport) LSTATUS __stdcall RegCreateKeyW(_In_ HKEY hKey, _In_opt_ LPCWSTR lpSubKey, _Out_ PHKEY phkResult)
+fn	RegCreateKeyExA	dll=advapi32 x86=36	__declspec(dllimport) LSTATUS __stdcall RegCreateKeyExA(_In_ HKEY hKey, _In_ LPCSTR lpSubKey, _Reserved_ DWORD Reserved, _In_opt_ LPSTR lpClass, _In_ DWORD dwOptions, _In_ REGSAM samDesired, _In_opt_ const LPSECURITY_ATTRIBUTES lpSecurityAttributes, _Out_ PHKEY phkResult, _Out_opt_ LPDWORD lpdwDisposition)
+fn	RegCreateKeyExW	dll=advapi32 x86=36	__declspec(dllimport) LSTATUS __stdcall RegCreateKeyExW(_In_ HKEY hKey, _In_ LPCWSTR lpSubKey, _Reserved_ DWORD Reserved, _In_opt_ LPWSTR lpClass, _In_ DWORD dwOptions, _In_ REGSAM samDesired, _In_opt_ const LPSECURITY_ATTRIBUTES lpSecurityAttributes, _Out_ PHKEY phkResult, _Out_opt_ LPDWORD lpdwDisposition)
+fn	RegCreateKeyTransactedA	dll=advapi32 x86=44	__declspec(dllimport) LSTATUS __stdcall RegCreateKeyTransactedA(_In_ HKEY hKey, _In_ LPCSTR lpSubKey, _Reserved_ DWORD Reserved, _In_opt_ LPSTR lpClass, _In_ DWORD dwOptions, _In_ REGSAM samDesired, _In_opt_ const LPSECURITY_ATTRIBUTES lpSecurityAttributes, _Out_ PHKEY phkResult, _Out_opt_ LPDWORD lpdwDisposition, _In_ HANDLE hTransaction, _Reserved_ PVOID pExtendedParemeter)
+fn	RegCreateKeyTransactedW	dll=advapi32 x86=44	__declspec(dllimport) LSTATUS __stdcall RegCreateKeyTransactedW(_In_ HKEY hKey, _In_ LPCWSTR lpSubKey, _Reserved_ DWORD Reserved, _In_opt_ LPWSTR lpClass, _In_ DWORD dwOptions, _In_ REGSAM samDesired, _In_opt_ const LPSECURITY_ATTRIBUTES lpSecurityAttributes, _Out_ PHKEY phkResult, _Out_opt_ LPDWORD lpdwDisposition, _In_ HANDLE hTransaction, _Reserved_ PVOID pExtendedParemeter)
+fn	RegDeleteKeyA	dll=advapi32 x86=8	__declspec(dllimport) LSTATUS __stdcall RegDeleteKeyA(_In_ HKEY hKey, _In_ LPCSTR lpSubKey)
+fn	RegDeleteKeyW	dll=advapi32 x86=8	__declspec(dllimport) LSTATUS __stdcall RegDeleteKeyW(_In_ HKEY hKey, _In_ LPCWSTR lpSubKey)
+fn	RegDeleteKeyExA	dll=advapi32 x86=16	__declspec(dllimport) LSTATUS __stdcall RegDeleteKeyExA(_In_ HKEY hKey, _In_ LPCSTR lpSubKey, _In_ REGSAM samDesired, _Reserved_ DWORD Reserved)
+fn	RegDeleteKeyExW	dll=advapi32 x86=16	__declspec(dllimport) LSTATUS __stdcall RegDeleteKeyExW(_In_ HKEY hKey, _In_ LPCWSTR lpSubKey, _In_ REGSAM samDesired, _Reserved_ DWORD Reserved)
+fn	RegDeleteKeyTransactedA	dll=advapi32 x86=24	__declspec(dllimport) LSTATUS __stdcall RegDeleteKeyTransactedA(_In_ HKEY hKey, _In_ LPCSTR lpSubKey, _In_ REGSAM samDesired, _Reserved_ DWORD Reserved, _In_ HANDLE hTransaction, _Reserved_ PVOID pExtendedParameter)
+fn	RegDeleteKeyTransactedW	dll=advapi32 x86=24	__declspec(dllimport) LSTATUS __stdcall RegDeleteKeyTransactedW(_In_ HKEY hKey, _In_ LPCWSTR lpSubKey, _In_ REGSAM samDesired, _Reserved_ DWORD Reserved, _In_ HANDLE hTransaction, _Reserved_ PVOID pExtendedParameter)
+fn	RegDisableReflectionKey	dll=advapi32 x86=4	__declspec(dllimport) LONG __stdcall RegDisableReflectionKey(_In_ HKEY hBase)
+fn	RegEnableReflectionKey	dll=advapi32 x86=4	__declspec(dllimport) LONG __stdcall RegEnableReflectionKey(_In_ HKEY hBase)
+fn	RegQueryReflectionKey	dll=advapi32 x86=8	__declspec(dllimport) LONG __stdcall RegQueryReflectionKey(_In_ HKEY hBase, _Out_ BOOL *bIsReflectionDisabled)
+fn	RegDeleteValueA	dll=advapi32 x86=8	__declspec(dllimport) LSTATUS __stdcall RegDeleteValueA(_In_ HKEY hKey, _In_opt_ LPCSTR lpValueName)
+fn	RegDeleteValueW	dll=advapi32 x86=8	__declspec(dllimport) LSTATUS __stdcall RegDeleteValueW(_In_ HKEY hKey, _In_opt_ LPCWSTR lpValueName)
+fn	RegEnumKeyA	dll=advapi32 x86=16	__declspec(dllimport) LSTATUS __stdcall RegEnumKeyA(_In_ HKEY hKey, _In_ DWORD dwIndex, _Out_writes_opt_(cchName) LPSTR lpName, _In_ DWORD cchName)
+fn	RegEnumKeyW	dll=advapi32 x86=16	__declspec(dllimport) LSTATUS __stdcall RegEnumKeyW(_In_ HKEY hKey, _In_ DWORD dwIndex, _Out_writes_opt_(cchName) LPWSTR lpName, _In_ DWORD cchName)
+fn	RegEnumKeyExA	dll=advapi32 x86=32	__declspec(dllimport) LSTATUS __stdcall RegEnumKeyExA(_In_ HKEY hKey, _In_ DWORD dwIndex, _Out_writes_to_opt_(*lpcchName, *lpcchName + 1) LPSTR lpName, _Inout_ LPDWORD lpcchName, _Reserved_ LPDWORD lpReserved, _Out_writes_to_opt_(*lpcchClass, *lpcchClass + 1) LPSTR lpClass, _Inout_opt_ LPDWORD lpcchClass, _Out_opt_ PFILETIME lpftLastWriteTime)
+fn	RegEnumKeyExW	dll=advapi32 x86=32	__declspec(dllimport) LSTATUS __stdcall RegEnumKeyExW(_In_ HKEY hKey, _In_ DWORD dwIndex, _Out_writes_to_opt_(*lpcchName, *lpcchName + 1) LPWSTR lpName, _Inout_ LPDWORD lpcchName, _Reserved_ LPDWORD lpReserved, _Out_writes_to_opt_(*lpcchClass, *lpcchClass + 1) LPWSTR lpClass, _Inout_opt_ LPDWORD lpcchClass, _Out_opt_ PFILETIME lpftLastWriteTime)
+fn	RegEnumValueA	dll=advapi32 x86=32	__declspec(dllimport) LSTATUS __stdcall RegEnumValueA(_In_ HKEY hKey, _In_ DWORD dwIndex, _Out_writes_to_opt_(*lpcchValueName, *lpcchValueName + 1) LPSTR lpValueName, _Inout_ LPDWORD lpcchValueName, _Reserved_ LPDWORD lpReserved, _Out_opt_ LPDWORD lpType, _Out_writes_bytes_to_opt_(*lpcbData, *lpcbData) LPBYTE lpData, _Inout_opt_ LPDWORD lpcbData)
+fn	RegEnumValueW	dll=advapi32 x86=32	__declspec(dllimport) LSTATUS __stdcall RegEnumValueW(_In_ HKEY hKey, _In_ DWORD dwIndex, _Out_writes_to_opt_(*lpcchValueName, *lpcchValueName + 1) LPWSTR lpValueName, _Inout_ LPDWORD lpcchValueName, _Reserved_ LPDWORD lpReserved, _Out_opt_ LPDWORD lpType, _Out_writes_bytes_to_opt_(*lpcbData, *lpcbData) LPBYTE lpData, _Inout_opt_ LPDWORD lpcbData)
+fn	RegFlushKey	dll=advapi32 x86=4	__declspec(dllimport) LSTATUS __stdcall RegFlushKey(_In_ HKEY hKey)
+fn	RegGetKeySecurity	dll=advapi32 x86=16	__declspec(dllimport) LSTATUS __stdcall RegGetKeySecurity(_In_ HKEY hKey, _In_ SECURITY_INFORMATION SecurityInformation, _Out_writes_bytes_opt_(*lpcbSecurityDescriptor) PSECURITY_DESCRIPTOR pSecurityDescriptor, _Inout_ LPDWORD lpcbSecurityDescriptor)
+fn	RegLoadKeyA	dll=advapi32 x86=12	__declspec(dllimport) LSTATUS __stdcall RegLoadKeyA(_In_ HKEY hKey, _In_opt_ LPCSTR lpSubKey, _In_ LPCSTR lpFile)
+fn	RegLoadKeyW	dll=advapi32 x86=12	__declspec(dllimport) LSTATUS __stdcall RegLoadKeyW(_In_ HKEY hKey, _In_opt_ LPCWSTR lpSubKey, _In_ LPCWSTR lpFile)
+fn	RegNotifyChangeKeyValue	dll=advapi32 x86=20	__declspec(dllimport) LSTATUS __stdcall RegNotifyChangeKeyValue(_In_ HKEY hKey, _In_ BOOL bWatchSubtree, _In_ DWORD dwNotifyFilter, _In_opt_ HANDLE hEvent, _In_ BOOL fAsynchronous)
+fn	RegOpenKeyA	dll=advapi32 x86=12	__declspec(dllimport) LSTATUS __stdcall RegOpenKeyA(_In_ HKEY hKey, _In_opt_ LPCSTR lpSubKey, _Out_ PHKEY phkResult)
+fn	RegOpenKeyW	dll=advapi32 x86=12	__declspec(dllimport) LSTATUS __stdcall RegOpenKeyW(_In_ HKEY hKey, _In_opt_ LPCWSTR lpSubKey, _Out_ PHKEY phkResult)
+fn	RegOpenKeyExA	dll=advapi32 x86=20	__declspec(dllimport) LSTATUS __stdcall RegOpenKeyExA(_In_ HKEY hKey, _In_opt_ LPCSTR lpSubKey, _In_opt_ DWORD ulOptions, _In_ REGSAM samDesired, _Out_ PHKEY phkResult)
+fn	RegOpenKeyExW	dll=advapi32 x86=20	__declspec(dllimport) LSTATUS __stdcall RegOpenKeyExW(_In_ HKEY hKey, _In_opt_ LPCWSTR lpSubKey, _In_opt_ DWORD ulOptions, _In_ REGSAM samDesired, _Out_ PHKEY phkResult)
+fn	RegOpenKeyTransactedA	dll=advapi32 x86=28	__declspec(dllimport) LSTATUS __stdcall RegOpenKeyTransactedA(_In_ HKEY hKey, _In_opt_ LPCSTR lpSubKey, _In_opt_ DWORD ulOptions, _In_ REGSAM samDesired, _Out_ PHKEY phkResult, _In_ HANDLE hTransaction, _Reserved_ PVOID pExtendedParemeter)
+fn	RegOpenKeyTransactedW	dll=advapi32 x86=28	__declspec(dllimport) LSTATUS __stdcall RegOpenKeyTransactedW(_In_ HKEY hKey, _In_opt_ LPCWSTR lpSubKey, _In_opt_ DWORD ulOptions, _In_ REGSAM samDesired, _Out_ PHKEY phkResult, _In_ HANDLE hTransaction, _Reserved_ PVOID pExtendedParemeter)
+fn	RegQueryInfoKeyA	dll=advapi32 x86=48	__declspec(dllimport) LSTATUS __stdcall RegQueryInfoKeyA(_In_ HKEY hKey, _Out_writes_to_opt_(*lpcchClass, *lpcchClass + 1) LPSTR lpClass, _Inout_opt_ LPDWORD lpcchClass, _Reserved_ LPDWORD lpReserved, _Out_opt_ LPDWORD lpcSubKeys, _Out_opt_ LPDWORD lpcbMaxSubKeyLen, _Out_opt_ LPDWORD lpcbMaxClassLen, _Out_opt_ LPDWORD lpcValues, _Out_opt_ LPDWORD lpcbMaxValueNameLen, _Out_opt_ LPDWORD lpcbMaxValueLen, _Out_opt_ LPDWORD lpcbSecurityDescriptor, _Out_opt_ PFILETIME lpftLastWriteTime)
+fn	RegQueryInfoKeyW	dll=advapi32 x86=48	__declspec(dllimport) LSTATUS __stdcall RegQueryInfoKeyW(_In_ HKEY hKey, _Out_writes_to_opt_(*lpcchClass, *lpcchClass + 1) LPWSTR lpClass, _Inout_opt_ LPDWORD lpcchClass, _Reserved_ LPDWORD lpReserved, _Out_opt_ LPDWORD lpcSubKeys, _Out_opt_ LPDWORD lpcbMaxSubKeyLen, _Out_opt_ LPDWORD lpcbMaxClassLen, _Out_opt_ LPDWORD lpcValues, _Out_opt_ LPDWORD lpcbMaxValueNameLen, _Out_opt_ LPDWORD lpcbMaxValueLen, _Out_opt_ LPDWORD lpcbSecurityDescriptor, _Out_opt_ PFILETIME lpftLastWriteTime)
+fn	RegQueryValueA	dll=advapi32 x86=16	__declspec(dllimport) LSTATUS __stdcall RegQueryValueA(_In_ HKEY hKey, _In_opt_ LPCSTR lpSubKey, _Out_writes_bytes_to_opt_(*lpcbData, *lpcbData) LPSTR lpData, _Inout_opt_ PLONG lpcbData)
+fn	RegQueryValueW	dll=advapi32 x86=16	__declspec(dllimport) LSTATUS __stdcall RegQueryValueW(_In_ HKEY hKey, _In_opt_ LPCWSTR lpSubKey, _Out_writes_bytes_to_opt_(*lpcbData, *lpcbData) LPWSTR lpData, _Inout_opt_ PLONG lpcbData)
+fn	RegQueryMultipleValuesA	dll=advapi32 x86=20	__declspec(dllimport) LSTATUS __stdcall RegQueryMultipleValuesA(_In_ HKEY hKey, _Out_writes_(num_vals) PVALENTA val_list, _In_ DWORD num_vals, _Out_writes_bytes_to_opt_(*ldwTotsize, *ldwTotsize) LPSTR lpValueBuf, _Inout_opt_ LPDWORD ldwTotsize)
+fn	RegQueryMultipleValuesW	dll=advapi32 x86=20	__declspec(dllimport) LSTATUS __stdcall RegQueryMultipleValuesW(_In_ HKEY hKey, _Out_writes_(num_vals) PVALENTW val_list, _In_ DWORD num_vals, _Out_writes_bytes_to_opt_(*ldwTotsize, *ldwTotsize) LPWSTR lpValueBuf, _Inout_opt_ LPDWORD ldwTotsize)
+fn	RegQueryValueExA	dll=advapi32 x86=24	__declspec(dllimport) LSTATUS __stdcall RegQueryValueExA(_In_ HKEY hKey, _In_opt_ LPCSTR lpValueName, _Reserved_ LPDWORD lpReserved, _Out_opt_ LPDWORD lpType, _Out_writes_bytes_to_opt_(*lpcbData, *lpcbData) LPBYTE lpData, LPDWORD lpcbData)
+fn	RegQueryValueExW	dll=advapi32 x86=24	__declspec(dllimport) LSTATUS __stdcall RegQueryValueExW(_In_ HKEY hKey, _In_opt_ LPCWSTR lpValueName, _Reserved_ LPDWORD lpReserved, _Out_opt_ LPDWORD lpType, _Out_writes_bytes_to_opt_(*lpcbData, *lpcbData) LPBYTE lpData, LPDWORD lpcbData)
+fn	RegReplaceKeyA	dll=advapi32 x86=16	__declspec(dllimport) LSTATUS __stdcall RegReplaceKeyA(_In_ HKEY hKey, _In_opt_ LPCSTR lpSubKey, _In_ LPCSTR lpNewFile, _In_ LPCSTR lpOldFile)
+fn	RegReplaceKeyW	dll=advapi32 x86=16	__declspec(dllimport) LSTATUS __stdcall RegReplaceKeyW(_In_ HKEY hKey, _In_opt_ LPCWSTR lpSubKey, _In_ LPCWSTR lpNewFile, _In_ LPCWSTR lpOldFile)
+fn	RegRestoreKeyA	dll=advapi32 x86=12	__declspec(dllimport) LSTATUS __stdcall RegRestoreKeyA(_In_ HKEY hKey, _In_ LPCSTR lpFile, _In_ DWORD dwFlags)
+fn	RegRestoreKeyW	dll=advapi32 x86=12	__declspec(dllimport) LSTATUS __stdcall RegRestoreKeyW(_In_ HKEY hKey, _In_ LPCWSTR lpFile, _In_ DWORD dwFlags)
+fn	RegRenameKey	dll=advapi32 x86=12	__declspec(dllimport) LSTATUS __stdcall RegRenameKey(_In_ HKEY hKey, _In_opt_ LPCWSTR lpSubKeyName, _In_ LPCWSTR lpNewKeyName)
+fn	RegSaveKeyA	dll=advapi32 x86=12	__declspec(dllimport) LSTATUS __stdcall RegSaveKeyA(_In_ HKEY hKey, _In_ LPCSTR lpFile, _In_opt_ const LPSECURITY_ATTRIBUTES lpSecurityAttributes)
+fn	RegSaveKeyW	dll=advapi32 x86=12	__declspec(dllimport) LSTATUS __stdcall RegSaveKeyW(_In_ HKEY hKey, _In_ LPCWSTR lpFile, _In_opt_ const LPSECURITY_ATTRIBUTES lpSecurityAttributes)
+fn	RegSetKeySecurity	dll=advapi32 x86=12	__declspec(dllimport) LSTATUS __stdcall RegSetKeySecurity(_In_ HKEY hKey, _In_ SECURITY_INFORMATION SecurityInformation, _In_ PSECURITY_DESCRIPTOR pSecurityDescriptor)
+fn	RegSetValueA	dll=advapi32 x86=20	__declspec(dllimport) LSTATUS __stdcall RegSetValueA(_In_ HKEY hKey, _In_opt_ LPCSTR lpSubKey, _In_ DWORD dwType, _In_reads_bytes_opt_(cbData) LPCSTR lpData, _In_ DWORD cbData)
+fn	RegSetValueW	dll=advapi32 x86=20	__declspec(dllimport) LSTATUS __stdcall RegSetValueW(_In_ HKEY hKey, _In_opt_ LPCWSTR lpSubKey, _In_ DWORD dwType, _In_reads_bytes_opt_(cbData) LPCWSTR lpData, _In_ DWORD cbData)
+fn	RegSetValueExA	dll=advapi32 x86=24	__declspec(dllimport) LSTATUS __stdcall RegSetValueExA(_In_ HKEY hKey, _In_opt_ LPCSTR lpValueName, _Reserved_ DWORD Reserved, _In_ DWORD dwType, _In_reads_bytes_opt_(cbData) const BYTE *lpData, _In_ DWORD cbData)
+fn	RegSetValueExW	dll=advapi32 x86=24	__declspec(dllimport) LSTATUS __stdcall RegSetValueExW(_In_ HKEY hKey, _In_opt_ LPCWSTR lpValueName, _Reserved_ DWORD Reserved, _In_ DWORD dwType, _In_reads_bytes_opt_(cbData) const BYTE *lpData, _In_ DWORD cbData)
+fn	RegUnLoadKeyA	dll=advapi32 x86=8	__declspec(dllimport) LSTATUS __stdcall RegUnLoadKeyA(_In_ HKEY hKey, _In_opt_ LPCSTR lpSubKey)
+fn	RegUnLoadKeyW	dll=advapi32 x86=8	__declspec(dllimport) LSTATUS __stdcall RegUnLoadKeyW(_In_ HKEY hKey, _In_opt_ LPCWSTR lpSubKey)
+fn	RegDeleteKeyValueA	dll=advapi32 x86=12	__declspec(dllimport) LSTATUS __stdcall RegDeleteKeyValueA(_In_ HKEY hKey, _In_opt_ LPCSTR lpSubKey, _In_opt_ LPCSTR lpValueName)
+fn	RegDeleteKeyValueW	dll=advapi32 x86=12	__declspec(dllimport) LSTATUS __stdcall RegDeleteKeyValueW(_In_ HKEY hKey, _In_opt_ LPCWSTR lpSubKey, _In_opt_ LPCWSTR lpValueName)
+fn	RegSetKeyValueA	dll=advapi32 x86=24	__declspec(dllimport) LSTATUS __stdcall RegSetKeyValueA(_In_ HKEY hKey, _In_opt_ LPCSTR lpSubKey, _In_opt_ LPCSTR lpValueName, _In_ DWORD dwType, _In_reads_bytes_opt_(cbData) LPCVOID lpData, _In_ DWORD cbData)
+fn	RegSetKeyValueW	dll=advapi32 x86=24	__declspec(dllimport) LSTATUS __stdcall RegSetKeyValueW(_In_ HKEY hKey, _In_opt_ LPCWSTR lpSubKey, _In_opt_ LPCWSTR lpValueName, _In_ DWORD dwType, _In_reads_bytes_opt_(cbData) LPCVOID lpData, _In_ DWORD cbData)
+fn	RegDeleteTreeA	dll=advapi32 x86=8	__declspec(dllimport) LSTATUS __stdcall RegDeleteTreeA(_In_ HKEY hKey, _In_opt_ LPCSTR lpSubKey)
+fn	RegDeleteTreeW	dll=advapi32 x86=8	__declspec(dllimport) LSTATUS __stdcall RegDeleteTreeW(_In_ HKEY hKey, _In_opt_ LPCWSTR lpSubKey)
+fn	RegCopyTreeA	dll=advapi32 x86=12	__declspec(dllimport) LSTATUS __stdcall RegCopyTreeA(_In_ HKEY hKeySrc, _In_opt_ LPCSTR lpSubKey, _In_ HKEY hKeyDest)
+fn	RegGetValueA	dll=advapi32 x86=28	__declspec(dllimport) LSTATUS __stdcall RegGetValueA(_In_ HKEY hkey, _In_opt_ LPCSTR lpSubKey, _In_opt_ LPCSTR lpValue, _In_ DWORD dwFlags, _Out_opt_ LPDWORD pdwType, _Out_writes_bytes_to_opt_(*pcbData, *pcbData) PVOID pvData, _Inout_opt_ LPDWORD pcbData)
+fn	RegGetValueW	dll=advapi32 x86=28	__declspec(dllimport) LSTATUS __stdcall RegGetValueW(_In_ HKEY hkey, _In_opt_ LPCWSTR lpSubKey, _In_opt_ LPCWSTR lpValue, _In_ DWORD dwFlags, _Out_opt_ LPDWORD pdwType, _Out_writes_bytes_to_opt_(*pcbData, *pcbData) PVOID pvData, _Inout_opt_ LPDWORD pcbData)
+fn	RegCopyTreeW	dll=advapi32 x86=12	__declspec(dllimport) LSTATUS __stdcall RegCopyTreeW(_In_ HKEY hKeySrc, _In_opt_ LPCWSTR lpSubKey, _In_ HKEY hKeyDest)
+fn	RegLoadMUIStringA	dll=advapi32 x86=28	__declspec(dllimport) LSTATUS __stdcall RegLoadMUIStringA(_In_ HKEY hKey, _In_opt_ LPCSTR pszValue, _Out_writes_bytes_opt_(cbOutBuf) LPSTR pszOutBuf, _In_ DWORD cbOutBuf, _Out_opt_ LPDWORD pcbData, _In_ DWORD Flags, _In_opt_ LPCSTR pszDirectory)
+fn	RegLoadMUIStringW	dll=advapi32 x86=28	__declspec(dllimport) LSTATUS __stdcall RegLoadMUIStringW(_In_ HKEY hKey, _In_opt_ LPCWSTR pszValue, _Out_writes_bytes_opt_(cbOutBuf) LPWSTR pszOutBuf, _In_ DWORD cbOutBuf, _Out_opt_ LPDWORD pcbData, _In_ DWORD Flags, _In_opt_ LPCWSTR pszDirectory)
+fn	RegLoadAppKeyA	dll=advapi32 x86=20	__declspec(dllimport) LSTATUS __stdcall RegLoadAppKeyA(_In_ LPCSTR lpFile, _Out_ PHKEY phkResult, _In_ REGSAM samDesired, _In_ DWORD dwOptions, _Reserved_ DWORD Reserved)
+fn	RegLoadAppKeyW	dll=advapi32 x86=20	__declspec(dllimport) LSTATUS __stdcall RegLoadAppKeyW(_In_ LPCWSTR lpFile, _Out_ PHKEY phkResult, _In_ REGSAM samDesired, _In_ DWORD dwOptions, _Reserved_ DWORD Reserved)
+fn	InitiateSystemShutdownA	dll=advapi32 x86=20	_SA_annotes3(SAL_name, "__drv_preferredFunction", "", "2") _GrouP_(_Pre_ _SA_annotes2(SAL_preferredFunction, "InitiateSystemShutdownEx", "Legacy API. Rearchitect to avoid Reboot") _SAL_nop_impl_) __declspec(dllimport) BOOL __stdcall InitiateSystemShutdownA(_In_opt_ LPSTR lpMachineName, _In_opt_ LPSTR lpMessage, _In_ DWORD dwTimeout, _In_ BOOL bForceAppsClosed, _In_ BOOL bRebootAfterShutdown)
+fn	InitiateSystemShutdownW	dll=advapi32 x86=20	_SA_annotes3(SAL_name, "__drv_preferredFunction", "", "2") _GrouP_(_Pre_ _SA_annotes2(SAL_preferredFunction, "InitiateSystemShutdownEx", "Legacy API. Rearchitect to avoid Reboot") _SAL_nop_impl_) __declspec(dllimport) BOOL __stdcall InitiateSystemShutdownW(_In_opt_ LPWSTR lpMachineName, _In_opt_ LPWSTR lpMessage, _In_ DWORD dwTimeout, _In_ BOOL bForceAppsClosed, _In_ BOOL bRebootAfterShutdown)
+fn	AbortSystemShutdownA	dll=advapi32 x86=4	__declspec(dllimport) BOOL __stdcall AbortSystemShutdownA(_In_opt_ LPSTR lpMachineName)
+fn	AbortSystemShutdownW	dll=advapi32 x86=4	__declspec(dllimport) BOOL __stdcall AbortSystemShutdownW(_In_opt_ LPWSTR lpMachineName)
+fn	InitiateSystemShutdownExA	dll=advapi32 x86=24	_SA_annotes3(SAL_name, "__drv_preferredFunction", "", "2") _GrouP_(_Pre_ _SA_annotes2(SAL_preferredFunction, "a design alternative", "Rearchitect to avoid Reboot") _SAL_nop_impl_) __declspec(dllimport) BOOL __stdcall InitiateSystemShutdownExA(_In_opt_ LPSTR lpMachineName, _In_opt_ LPSTR lpMessage, _In_ DWORD dwTimeout, _In_ BOOL bForceAppsClosed, _In_ BOOL bRebootAfterShutdown, _In_ DWORD dwReason)
+fn	InitiateSystemShutdownExW	dll=advapi32 x86=24	_SA_annotes3(SAL_name, "__drv_preferredFunction", "", "2") _GrouP_(_Pre_ _SA_annotes2(SAL_preferredFunction, "a design alternative", "Rearchitect to avoid Reboot") _SAL_nop_impl_) __declspec(dllimport) BOOL __stdcall InitiateSystemShutdownExW(_In_opt_ LPWSTR lpMachineName, _In_opt_ LPWSTR lpMessage, _In_ DWORD dwTimeout, _In_ BOOL bForceAppsClosed, _In_ BOOL bRebootAfterShutdown, _In_ DWORD dwReason)
+fn	InitiateShutdownA	dll=advapi32 x86=20	__declspec(dllimport) DWORD __stdcall InitiateShutdownA(_In_opt_ LPSTR lpMachineName, _In_opt_ LPSTR lpMessage, _In_ DWORD dwGracePeriod, _In_ DWORD dwShutdownFlags, _In_ DWORD dwReason)
+fn	InitiateShutdownW	dll=advapi32 x86=20	__declspec(dllimport) DWORD __stdcall InitiateShutdownW(_In_opt_ LPWSTR lpMachineName, _In_opt_ LPWSTR lpMessage, _In_ DWORD dwGracePeriod, _In_ DWORD dwShutdownFlags, _In_ DWORD dwReason)
+fn	CheckForHiberboot	dll=advapi32 x86=8	__declspec(dllimport) DWORD __stdcall CheckForHiberboot(_Inout_ PBOOLEAN pHiberboot, _In_ BOOLEAN bClearFlag)
+fn	RegSaveKeyExA	dll=advapi32 x86=16	__declspec(dllimport) LSTATUS __stdcall RegSaveKeyExA(_In_ HKEY hKey, _In_ LPCSTR lpFile, _In_opt_ const LPSECURITY_ATTRIBUTES lpSecurityAttributes, _In_ DWORD Flags)
+fn	RegSaveKeyExW	dll=advapi32 x86=16	__declspec(dllimport) LSTATUS __stdcall RegSaveKeyExW(_In_ HKEY hKey, _In_ LPCWSTR lpFile, _In_opt_ const LPSECURITY_ATTRIBUTES lpSecurityAttributes, _In_ DWORD Flags)
+type	LSTATUS		typedef _Return_type_success_(return == 0L) LONG LSTATUS
+type	REGSAM		typedef ACCESS_MASK REGSAM
+type	VALENTA,PVALENTA		typedef struct value_entA { LPSTR ve_valuename; DWORD ve_valuelen; DWORD_PTR ve_valueptr; DWORD ve_type; } VALENTA, *PVALENTA
+type	VALENTW,PVALENTW		typedef struct value_entW { LPWSTR ve_valuename; DWORD ve_valuelen; DWORD_PTR ve_valueptr; DWORD ve_type; } VALENTW, *PVALENTW
+const	RRF_RT_REG_NONE	1
+const	RRF_RT_REG_SZ	2
+const	RRF_RT_REG_EXPAND_SZ	4
+const	RRF_RT_REG_BINARY	8
+const	RRF_RT_REG_DWORD	16
+const	RRF_RT_REG_MULTI_SZ	32
+const	RRF_RT_REG_QWORD	64
+const	RRF_RT_DWORD	24
+const	RRF_RT_QWORD	72
+const	RRF_RT_ANY	65535
+const	RRF_SUBKEY_WOW6464KEY	65536
+const	RRF_SUBKEY_WOW6432KEY	131072
+const	RRF_WOW64_MASK	196608
+const	RRF_NOEXPAND	268435456
+const	RRF_ZEROONFAILURE	536870912
+const	REG_PROCESS_APPKEY	1
+const	REG_USE_CURRENT_SECURITY_CONTEXT	2
+const	PROVIDER_KEEPS_VALUE_LENGTH	1
+const	REG_MUI_STRING_TRUNCATE	1
+const	REG_SECURE_CONNECTION	1
+const	REG_ALLOW_TRANSPORT_FALLBACK	2
+const	REG_ALLOW_UNSECURE_CONNECTION	4
+const	REASON_SWINSTALL	196610
+const	REASON_HWINSTALL	65538
+const	REASON_SERVICEHANG	196613
+const	REASON_UNSTABLE	327686
+const	REASON_SWHWRECONF	196612
+const	REASON_OTHER	0
+const	REASON_UNKNOWN	255
+const	REASON_LEGACY_API	2147942400
+const	REASON_PLANNED_FLAG	2147483648
+const	MAX_SHUTDOWN_TIMEOUT	315360000
+const	SHUTDOWN_FORCE_OTHERS	1
+const	SHUTDOWN_FORCE_SELF	2
+const	SHUTDOWN_RESTART	4
+const	SHUTDOWN_POWEROFF	8
+const	SHUTDOWN_NOREBOOT	16
+const	SHUTDOWN_GRACE_OVERRIDE	32
+const	SHUTDOWN_INSTALL_UPDATES	64
+const	SHUTDOWN_RESTARTAPPS	128
+const	SHUTDOWN_SKIP_SVC_PRESHUTDOWN	256
+const	SHUTDOWN_HYBRID	512
+const	SHUTDOWN_RESTART_BOOTOPTIONS	1024
+const	SHUTDOWN_SOFT_REBOOT	2048
+const	SHUTDOWN_MOBILE_UI	4096
+const	SHUTDOWN_ARSO	8192
+const	SHUTDOWN_CHECK_SAFE_FOR_SERVER	16384
+const	SHUTDOWN_VAIL_CONTAINER	32768
+const	SHUTDOWN_SYSTEM_INITIATED	65536
+const	SHUTDOWN_UPDATE_POWEROFF	131072

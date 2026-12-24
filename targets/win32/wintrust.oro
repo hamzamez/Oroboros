@@ -1,0 +1,152 @@
+// wintrust.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/wintrust.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/wintrust {
+    use windows/basetsd
+    use windows/guiddef
+    use windows/minwindef
+    use windows/windef
+    use windows/winnt
+    pub set CRYPT_REGISTER_ACTIONID = record { sInitProvider ∈ CRYPT_TRUST_REG_ENTRY, sObjectProvider ∈ CRYPT_TRUST_REG_ENTRY, sSignatureProvider ∈ CRYPT_TRUST_REG_ENTRY, sCertificateProvider ∈ CRYPT_TRUST_REG_ENTRY, sCertificatePolicyProvider ∈ CRYPT_TRUST_REG_ENTRY, sFinalPolicyProvider ∈ CRYPT_TRUST_REG_ENTRY, sTestPolicyProvider ∈ CRYPT_TRUST_REG_ENTRY, sCleanupProvider ∈ CRYPT_TRUST_REG_ENTRY }
+    repr CRYPT_REGISTER_ACTIONID c(cbStruct ∈ minwindef.DWORD = size, sInitProvider, sObjectProvider, sSignatureProvider, sCertificateProvider, sCertificatePolicyProvider, sFinalPolicyProvider, sTestPolicyProvider, sCleanupProvider)
+    pub set CRYPT_TRUST_REG_ENTRY = record { pwszDLLName ∈ basetsd.ULONG_PTR, pwszFunctionName ∈ basetsd.ULONG_PTR }
+    repr CRYPT_TRUST_REG_ENTRY c(cbStruct ∈ minwindef.DWORD = size, pwszDLLName, pwszFunctionName)
+    pub set HCATADMIN = winnt.HANDLE
+    pub fn WintrustSetRegPolicyFlags(dwPolicyFlags ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call WintrustSetRegPolicyFlags stdcall lib "wintrust" }
+    pub fn WintrustRemoveActionID(pgActionID ∈ guiddef.GUID) (r ∈ minwindef.BOOL) { host expr call WintrustRemoveActionID(&pgActionID) stdcall lib "wintrust" }
+    pub fn OpenPersonalTrustDBDialogEx(hwndParent ∈ Option(windef.HWND), dwFlags ∈ minwindef.DWORD, pvReserved ∈ Option(ptr)) (r ∈ minwindef.BOOL) { host expr call OpenPersonalTrustDBDialogEx stdcall lib "wintrust" }
+    pub fn OpenPersonalTrustDBDialog(hwndParent ∈ Option(windef.HWND)) (r ∈ minwindef.BOOL) { host expr call OpenPersonalTrustDBDialog stdcall lib "wintrust" }
+    pub fn WintrustSetDefaultIncludePEPageHashes(fIncludePEPageHashes ∈ minwindef.BOOL) () { host stmt call WintrustSetDefaultIncludePEPageHashes stdcall lib "wintrust" }
+    pub WINTRUST_MAX_HEADER_BYTES_TO_MAP_DEFAULT = 10485760
+    pub WINTRUST_MAX_HASH_BYTES_TO_MAP_DEFAULT = 1048576
+    pub WTD_UI_ALL = 1
+    pub WTD_UI_NONE = 2
+    pub WTD_UI_NOBAD = 3
+    pub WTD_UI_NOGOOD = 4
+    pub WTD_REVOKE_NONE = 0
+    pub WTD_REVOKE_WHOLECHAIN = 1
+    pub WTD_CHOICE_FILE = 1
+    pub WTD_CHOICE_CATALOG = 2
+    pub WTD_CHOICE_BLOB = 3
+    pub WTD_CHOICE_SIGNER = 4
+    pub WTD_CHOICE_CERT = 5
+    pub WTD_CHOICE_DETACHED_SIG = 6
+    pub WTD_STATEACTION_IGNORE = 0
+    pub WTD_STATEACTION_VERIFY = 1
+    pub WTD_STATEACTION_CLOSE = 2
+    pub WTD_STATEACTION_AUTO_CACHE = 3
+    pub WTD_STATEACTION_AUTO_CACHE_FLUSH = 4
+    pub WTD_PROV_FLAGS_MASK = 65535
+    pub WTD_USE_IE4_TRUST_FLAG = 1
+    pub WTD_NO_IE4_CHAIN_FLAG = 2
+    pub WTD_NO_POLICY_USAGE_FLAG = 4
+    pub WTD_USE_LOCAL_MACHINE_CERTS = 8
+    pub WTD_REVOCATION_CHECK_NONE = 16
+    pub WTD_REVOCATION_CHECK_END_CERT = 32
+    pub WTD_REVOCATION_CHECK_CHAIN = 64
+    pub WTD_REVOCATION_CHECK_CHAIN_EXCLUDE_ROOT = 128
+    pub WTD_SAFER_FLAG = 256
+    pub WTD_HASH_ONLY_FLAG = 512
+    pub WTD_USE_DEFAULT_OSVER_CHECK = 1024
+    pub WTD_LIFETIME_SIGNING_FLAG = 2048
+    pub WTD_CACHE_ONLY_URL_RETRIEVAL = 4096
+    pub WTD_DISABLE_MD2_MD4 = 8192
+    pub WTD_MOTW = 16384
+    pub WTD_CODE_INTEGRITY_DRIVER_MODE = 32768
+    pub WTD_UICONTEXT_EXECUTE = 0
+    pub WTD_UICONTEXT_INSTALL = 1
+    pub WSS_VERIFY_SPECIFIC = 1
+    pub WSS_GET_SECONDARY_SIG_COUNT = 2
+    pub WSS_VERIFY_SEALING = 4
+    pub WSS_INPUT_FLAG_MASK = 7
+    pub WSS_OUT_SEALING_STATUS_VERIFIED = 2147483648
+    pub WSS_OUT_HAS_SEALING_INTENT = 1073741824
+    pub WSS_OUT_FILE_SUPPORTS_SEAL = 536870912
+    pub WSS_OUTPUT_FLAG_MASK = 3758096384
+    pub WINTRUST_DETACHED_SIG_CHOICE_HANDLE = 1
+    pub WINTRUST_DETACHED_SIG_CHOICE_BLOB = 2
+    pub WTCI_DONT_OPEN_STORES = 1
+    pub WTCI_OPEN_ONLY_ROOT = 2
+    pub WTCI_USE_LOCAL_MACHINE = 4
+    pub WTPF_TRUSTTEST = 32
+    pub WTPF_TESTCANBEVALID = 128
+    pub WTPF_IGNOREEXPIRATION = 256
+    pub WTPF_IGNOREREVOKATION = 512
+    pub WTPF_OFFLINEOK_IND = 1024
+    pub WTPF_OFFLINEOK_COM = 2048
+    pub WTPF_OFFLINEOKNBU_IND = 4096
+    pub WTPF_OFFLINEOKNBU_COM = 8192
+    pub WTPF_VERIFY_V1_OFF = 65536
+    pub WTPF_IGNOREREVOCATIONONTS = 131072
+    pub WTPF_ALLOWONLYPERTRUST = 262144
+    pub TRUSTERROR_STEP_WVTPARAMS = 0
+    pub TRUSTERROR_STEP_FILEIO = 2
+    pub TRUSTERROR_STEP_SIP = 3
+    pub TRUSTERROR_STEP_SIPSUBJINFO = 5
+    pub TRUSTERROR_STEP_CATALOGFILE = 6
+    pub TRUSTERROR_STEP_CERTSTORE = 7
+    pub TRUSTERROR_STEP_MESSAGE = 8
+    pub TRUSTERROR_STEP_MSG_SIGNERCOUNT = 9
+    pub TRUSTERROR_STEP_MSG_INNERCNTTYPE = 10
+    pub TRUSTERROR_STEP_MSG_INNERCNT = 11
+    pub TRUSTERROR_STEP_MSG_STORE = 12
+    pub TRUSTERROR_STEP_MSG_SIGNERINFO = 13
+    pub TRUSTERROR_STEP_MSG_SIGNERCERT = 14
+    pub TRUSTERROR_STEP_MSG_CERTCHAIN = 15
+    pub TRUSTERROR_STEP_MSG_COUNTERSIGINFO = 16
+    pub TRUSTERROR_STEP_MSG_COUNTERSIGCERT = 17
+    pub TRUSTERROR_STEP_VERIFY_MSGHASH = 18
+    pub TRUSTERROR_STEP_VERIFY_MSGINDIRECTDATA = 19
+    pub TRUSTERROR_STEP_FINAL_WVTINIT = 30
+    pub TRUSTERROR_STEP_FINAL_INITPROV = 31
+    pub TRUSTERROR_STEP_FINAL_OBJPROV = 32
+    pub TRUSTERROR_STEP_FINAL_SIGPROV = 33
+    pub TRUSTERROR_STEP_FINAL_CERTPROV = 34
+    pub TRUSTERROR_STEP_FINAL_CERTCHKPROV = 35
+    pub TRUSTERROR_STEP_FINAL_POLICYPROV = 36
+    pub TRUSTERROR_STEP_FINAL_UIPROV = 37
+    pub TRUSTERROR_MAX_STEPS = 38
+    pub CPD_CHOICE_SIP = 1
+    pub CPD_USE_NT5_CHAIN_FLAG = 2147483648
+    pub CPD_REVOCATION_CHECK_NONE = 65536
+    pub CPD_REVOCATION_CHECK_END_CERT = 131072
+    pub CPD_REVOCATION_CHECK_CHAIN = 262144
+    pub CPD_REVOCATION_CHECK_CHAIN_EXCLUDE_ROOT = 524288
+    pub CPD_RETURN_LOWER_QUALITY_CHAINS = 1048576
+    pub CPD_RFC3161v21 = 2097152
+    pub CPD_UISTATE_MODE_PROMPT = 0
+    pub CPD_UISTATE_MODE_BLOCK = 1
+    pub CPD_UISTATE_MODE_ALLOW = 2
+    pub CPD_UISTATE_MODE_MASK = 3
+    pub WSS_OBJTRUST_SUPPORT = 1
+    pub WSS_SIGTRUST_SUPPORT = 2
+    pub WSS_CERTTRUST_SUPPORT = 4
+    pub SGNR_TYPE_TIMESTAMP = 16
+    pub CERT_CONFIDENCE_SIG = 268435456
+    pub CERT_CONFIDENCE_TIME = 16777216
+    pub CERT_CONFIDENCE_TIMENEST = 1048576
+    pub CERT_CONFIDENCE_AUTHIDEXT = 65536
+    pub CERT_CONFIDENCE_HYGIENE = 4096
+    pub CERT_CONFIDENCE_HIGHEST = 286330880
+    pub WT_CURRENT_VERSION = 512
+    pub WT_ADD_ACTION_ID_RET_RESULT_FLAG = 1
+    pub DWACTION_ALLOCANDFILL = 1
+    pub DWACTION_FREE = 2
+    pub SPC_UUID_LENGTH = 16
+    pub SPC_URL_LINK_CHOICE = 1
+    pub SPC_MONIKER_LINK_CHOICE = 2
+    pub SPC_FILE_LINK_CHOICE = 3
+    pub WIN_CERT_REVISION_1_0 = 256
+    pub WIN_CERT_REVISION_2_0 = 512
+    pub WIN_CERT_TYPE_X509 = 1
+    pub WIN_CERT_TYPE_PKCS_SIGNED_DATA = 2
+    pub WIN_CERT_TYPE_RESERVED_1 = 3
+    pub WIN_CERT_TYPE_TS_STACK_SIGNED = 4
+    pub WT_TRUSTDBDIALOG_NO_UI_FLAG = 1
+    pub WT_TRUSTDBDIALOG_ONLY_PUB_TAB_FLAG = 2
+    pub WT_TRUSTDBDIALOG_WRITE_LEGACY_REG_FLAG = 256
+    pub WT_TRUSTDBDIALOG_WRITE_IEAK_STORE_FLAG = 512
+}
+// left out, CRYPT_REGISTER_ACTIONID: it holds an address, and a program has none to give: WintrustAddActionID
+// left out, a pointer whose direction the header does not say: WTHelperCertCheckValidSignature, WTHelperCertIsSelfSigned, WTHelperGetProvCertFromChain, WTHelperGetProvPrivateDataFromChain, WTHelperGetProvSignerFromChain, WinVerifyTrust, WinVerifyTrustEx, WintrustGetRegPolicyFlags, WintrustLoadFunctionPointers
+// left out, characters, and the header does not say where they end: WintrustAddDefaultForUsage, WintrustGetDefaultForUsage
+// left out, it answers an address: WTHelperProvDataFromStateData

@@ -1,0 +1,107 @@
+// rpcndr.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/rpcndr.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/rpcndr {
+    use windows/basetsd
+    use windows/minwindef
+    use windows/rpc
+    use windows/rpcdce
+    pub set PNDR_ASYNC_MESSAGE = host "_NDR_ASYNC_MESSAGE*"
+    pub set PNDR_CORRELATION_INFO = host "_NDR_CORRELATION_INFO*"
+    pub set RPC_SS_THREAD_HANDLE = host "RPC_SS_THREAD_HANDLE__*"
+    pub set XLAT_SIDE = -2^31..2^31-1
+    pub fn RpcSsDisableAllocate() () { host stmt call RpcSsDisableAllocate stdcall lib "rpcrt4" }
+    pub fn RpcSsEnableAllocate() () { host stmt call RpcSsEnableAllocate stdcall lib "rpcrt4" }
+    pub fn RpcSsGetThreadHandle() (r ∈ Option(RPC_SS_THREAD_HANDLE)) { host expr call RpcSsGetThreadHandle stdcall lib "rpcrt4" niche NULL }
+    pub fn RpcSsSetThreadHandle(Id ∈ RPC_SS_THREAD_HANDLE) () { host stmt call RpcSsSetThreadHandle stdcall lib "rpcrt4" }
+    pub fn RpcSmDisableAllocate() (r ∈ rpc.RPC_STATUS) { host expr call RpcSmDisableAllocate stdcall lib "rpcrt4" }
+    pub fn RpcSmEnableAllocate() (r ∈ rpc.RPC_STATUS) { host expr call RpcSmEnableAllocate stdcall lib "rpcrt4" }
+    pub fn RpcSmGetThreadHandle() (pStatus ∈ rpc.RPC_STATUS, r ∈ Option(RPC_SS_THREAD_HANDLE)) { host expr call RpcSmGetThreadHandle(&pStatus) stdcall lib "rpcrt4" niche NULL }
+    pub fn RpcSmSetThreadHandle(Id ∈ RPC_SS_THREAD_HANDLE) (r ∈ rpc.RPC_STATUS) { host expr call RpcSmSetThreadHandle stdcall lib "rpcrt4" }
+    pub NDR_CHAR_REP_MASK = 15
+    pub NDR_INT_REP_MASK = 240
+    pub NDR_FLOAT_REP_MASK = 65280
+    pub NDR_LITTLE_ENDIAN = 16
+    pub NDR_BIG_ENDIAN = 0
+    pub NDR_IEEE_FLOAT = 0
+    pub NDR_VAX_FLOAT = 256
+    pub NDR_IBM_FLOAT = 768
+    pub NDR_ASCII_CHAR = 0
+    pub NDR_EBCDIC_CHAR = 1
+    pub NDR_LOCAL_DATA_REPRESENTATION = 16
+    pub NDR_LOCAL_ENDIAN = 16
+    pub TARGET_IS_NT1012_OR_LATER = 1
+    pub TARGET_IS_NT102_OR_LATER = 1
+    pub TARGET_IS_NT100_OR_LATER = 1
+    pub TARGET_IS_NT63_OR_LATER = 1
+    pub TARGET_IS_NT62_OR_LATER = 1
+    pub TARGET_IS_NT61_OR_LATER = 1
+    pub TARGET_IS_NT60_OR_LATER = 1
+    pub TARGET_IS_NT51_OR_LATER = 1
+    pub TARGET_IS_NT50_OR_LATER = 1
+    pub TARGET_IS_NT40_OR_LATER = 1
+    pub TARGET_IS_NT351_OR_WIN95_OR_LATER = 1
+    pub cbNDRContext = 20
+    pub USER_MARSHAL_CB_SIGNATURE = 1431523907
+    pub USER_CALL_IS_ASYNC = 256
+    pub USER_CALL_NEW_CORRELATION_DESC = 512
+    pub USER_MARSHALUNMARSHAL_DONT_CLEANUP_UNMARSHALLED_OBJECT = 32768
+    pub MIDL_WINRT_TYPE_SERIALIZATION_INFO_CURRENT_VERSION = 1
+    pub USER_MARSHAL_FC_BYTE = 1
+    pub USER_MARSHAL_FC_CHAR = 2
+    pub USER_MARSHAL_FC_SMALL = 3
+    pub USER_MARSHAL_FC_USMALL = 4
+    pub USER_MARSHAL_FC_WCHAR = 5
+    pub USER_MARSHAL_FC_SHORT = 6
+    pub USER_MARSHAL_FC_USHORT = 7
+    pub USER_MARSHAL_FC_LONG = 8
+    pub USER_MARSHAL_FC_ULONG = 9
+    pub USER_MARSHAL_FC_FLOAT = 10
+    pub USER_MARSHAL_FC_HYPER = 11
+    pub USER_MARSHAL_FC_DOUBLE = 12
+    pub USER_MARSHAL_CB_BUFFER_SIZE = 0
+    pub USER_MARSHAL_CB_MARSHALL = 1
+    pub USER_MARSHAL_CB_UNMARSHALL = 2
+    pub USER_MARSHAL_CB_FREE = 3
+    pub IDL_CS_NO_CONVERT = 0
+    pub IDL_CS_IN_PLACE_CONVERT = 1
+    pub IDL_CS_NEW_BUFFER_CONVERT = 2
+    pub XLAT_SERVER = 1
+    pub XLAT_CLIENT = 2
+    pub SYSTEM_HANDLE_FILE = 0
+    pub SYSTEM_HANDLE_SEMAPHORE = 1
+    pub SYSTEM_HANDLE_EVENT = 2
+    pub SYSTEM_HANDLE_MUTEX = 3
+    pub SYSTEM_HANDLE_PROCESS = 4
+    pub SYSTEM_HANDLE_TOKEN = 5
+    pub SYSTEM_HANDLE_SECTION = 6
+    pub SYSTEM_HANDLE_REG_KEY = 7
+    pub SYSTEM_HANDLE_THREAD = 8
+    pub SYSTEM_HANDLE_COMPOSITION_OBJECT = 9
+    pub SYSTEM_HANDLE_SOCKET = 10
+    pub SYSTEM_HANDLE_JOB = 11
+    pub SYSTEM_HANDLE_PIPE = 12
+    pub SYSTEM_HANDLE_MAX = 12
+    pub SYSTEM_HANDLE_INVALID = 255
+    pub MidlInterceptionInfoVersionOne = 1
+    pub MidlWinrtTypeSerializationInfoVersionOne = 1
+    pub STUB_UNMARSHAL = 0
+    pub STUB_CALL_SERVER = 1
+    pub STUB_MARSHAL = 2
+    pub STUB_CALL_SERVER_NO_HRESULT = 3
+    pub PROXY_CALCSIZE = 0
+    pub PROXY_GETBUFFER = 1
+    pub PROXY_MARSHAL = 2
+    pub PROXY_SENDRECEIVE = 3
+    pub PROXY_UNMARSHAL = 4
+}
+// left out, MIDL_STUB_MESSAGE: MIDL_STUB_MESSAGE has a field of bits: NdrContextHandleInitialize, NdrServerContextNewUnmarshall
+// left out, NDR_SCONTEXT: its field pad is an array of what is no byte, and only bytes are held inside a record: NDRSContextMarshall, NDRSContextMarshall2, NDRSContextMarshallEx
+// left out, NDR_USER_MARSHAL_INFO: it holds a union no one member of which says it whole: NdrGetUserMarshalInfo
+// left out, a COM interface: NdrCreateServerInterfaceFromStub, NdrDcomAsyncStubCall
+// left out, a pointer to what the header does not say: NDRCContextMarshall, NDRCContextUnmarshall, NDRSContextUnmarshall, NDRSContextUnmarshallEx, NdrOleFree, NdrRpcSmClientFree, NdrRpcSsDefaultFree, RpcSmClientFree, RpcSmFree, RpcSsFree
+// left out, a pointer whose direction the header does not say: NdrAllocate, NdrAsyncServerCall, NdrByteCountPointerBufferSize, NdrByteCountPointerFree, NdrByteCountPointerMarshall, NdrByteCountPointerUnmarshall, NdrClearOutParameters, NdrClientContextMarshall, NdrClientContextUnmarshall, NdrClientInitialize, NdrClientInitializeNew, NdrComplexArrayBufferSize, NdrComplexArrayFree, NdrComplexArrayMarshall, NdrComplexArrayMemorySize, NdrComplexArrayUnmarshall, NdrComplexStructBufferSize, NdrComplexStructFree, NdrComplexStructMarshall, NdrComplexStructMemorySize, NdrComplexStructUnmarshall, NdrConformantArrayBufferSize, NdrConformantArrayFree, NdrConformantArrayMarshall, NdrConformantArrayMemorySize, NdrConformantArrayUnmarshall, NdrConformantStringBufferSize, NdrConformantStringMarshall, NdrConformantStringMemorySize, NdrConformantStringUnmarshall, NdrConformantStructBufferSize, NdrConformantStructFree, NdrConformantStructMarshall, NdrConformantStructMemorySize, NdrConformantStructUnmarshall, NdrConformantVaryingArrayBufferSize, NdrConformantVaryingArrayFree, NdrConformantVaryingArrayMarshall, NdrConformantVaryingArrayMemorySize, NdrConformantVaryingArrayUnmarshall, NdrConformantVaryingStructBufferSize, NdrConformantVaryingStructFree, NdrConformantVaryingStructMarshall, NdrConformantVaryingStructMemorySize, NdrConformantVaryingStructUnmarshall, NdrContextHandleSize, NdrConvert, NdrConvert2, NdrCorrelationFree, NdrCorrelationInitialize, NdrCorrelationPass, NdrEncapsulatedUnionBufferSize, NdrEncapsulatedUnionFree, NdrEncapsulatedUnionMarshall, NdrEncapsulatedUnionMemorySize, NdrEncapsulatedUnionUnmarshall, NdrFixedArrayBufferSize, NdrFixedArrayFree, NdrFixedArrayMarshall, NdrFixedArrayMemorySize, NdrFixedArrayUnmarshall, NdrFreeBuffer, NdrFullPointerXlatFree, NdrGetBuffer, NdrGetDcomProtocolVersion, NdrInterfacePointerBufferSize, NdrInterfacePointerFree, NdrInterfacePointerMarshall, NdrInterfacePointerMemorySize, NdrInterfacePointerUnmarshall, NdrMapCommAndFaultStatus, NdrNonConformantStringBufferSize, NdrNonConformantStringMarshall, NdrNonConformantStringMemorySize, NdrNonConformantStringUnmarshall, NdrNonEncapsulatedUnionBufferSize, NdrNonEncapsulatedUnionFree, NdrNonEncapsulatedUnionMarshall, NdrNonEncapsulatedUnionMemorySize, NdrNonEncapsulatedUnionUnmarshall, NdrNsGetBuffer, NdrNsSendReceive, NdrPartialIgnoreClientBufferSize, NdrPartialIgnoreClientMarshall, NdrPartialIgnoreServerInitialize, NdrPartialIgnoreServerUnmarshall, NdrPointerBufferSize, NdrPointerFree, NdrPointerMarshall, NdrPointerMemorySize, NdrPointerUnmarshall, NdrRangeUnmarshall, NdrRpcSmSetClientToOsf, NdrRpcSsDisableAllocate, NdrRpcSsEnableAllocate, NdrSendReceive, NdrServerCall2, NdrServerContextMarshall, NdrServerContextNewMarshall, NdrServerContextUnmarshall, NdrServerInitialize, NdrServerInitializeMarshall, NdrServerInitializeNew, NdrServerInitializePartial, NdrServerInitializeUnmarshall, NdrSimpleStructBufferSize, NdrSimpleStructFree, NdrSimpleStructMarshall, NdrSimpleStructMemorySize, NdrSimpleStructUnmarshall, NdrSimpleTypeMarshall, NdrSimpleTypeUnmarshall, NdrStubCall2, NdrUserMarshalBufferSize, NdrUserMarshalFree, NdrUserMarshalMarshall, NdrUserMarshalMemorySize, NdrUserMarshalSimpleTypeConvert, NdrUserMarshalUnmarshall, NdrVaryingArrayBufferSize, NdrVaryingArrayFree, NdrVaryingArrayMarshall, NdrVaryingArrayMemorySize, NdrVaryingArrayUnmarshall, NdrXmitOrRepAsBufferSize, NdrXmitOrRepAsFree, NdrXmitOrRepAsMarshall, NdrXmitOrRepAsMemorySize, NdrXmitOrRepAsUnmarshall, RpcUserFree
+// left out, an address answered through a pointer: RpcSmDestroyClientContext, RpcSmSetClientAllocFree, RpcSmSwapClientAllocFree, RpcSsDestroyClientContext, RpcSsSetClientAllocFree, RpcSsSwapClientAllocFree
+// left out, an address, NDR_CCONTEXT: NDRCContextBinding
+// left out, it answers an address: NDRSContextUnmarshall2, NdrFullPointerXlatInit, NdrOleAllocate, NdrRpcSmClientAllocate, NdrRpcSsDefaultAllocate, RpcSmAllocate, RpcSsAllocate
+// left out, it takes any number of arguments: NdrAsyncClientCall, NdrClientCall2, NdrDcomAsyncClientCall
+// left out, only x86_64 has it, and a module here is of both: Ndr64AsyncClientCall, Ndr64AsyncServerCall64, Ndr64AsyncServerCallAll, Ndr64DcomAsyncClientCall, Ndr64DcomAsyncStubCall, NdrClientCall3, NdrServerCallAll, NdrServerCallNdr64, NdrStubCall3

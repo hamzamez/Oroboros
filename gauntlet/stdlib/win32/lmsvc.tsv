@@ -1,0 +1,4 @@
+fn	NetServiceControl	dll=netapi32 x86=20	DWORD __stdcall NetServiceControl(_In_opt_ LPCWSTR servername, _In_ LPCWSTR service, _In_ DWORD opcode, _In_ DWORD arg, LPBYTE *bufptr)
+fn	NetServiceEnum	dll=netapi32 x86=28	DWORD __stdcall NetServiceEnum(_In_opt_ LPCWSTR servername, _In_ DWORD level, LPBYTE *bufptr, _In_ DWORD prefmaxlen, _Out_ LPDWORD entriesread, _Out_ LPDWORD totalentries, _Inout_opt_ LPDWORD resume_handle)
+fn	NetServiceGetInfo	dll=netapi32 x86=16	DWORD __stdcall NetServiceGetInfo(_In_opt_ LPCWSTR servername, _In_ LPCWSTR service, _In_ DWORD level, LPBYTE *bufptr)
+fn	NetServiceInstall	dll=netapi32 x86=20	DWORD __stdcall NetServiceInstall(_In_opt_ LPCWSTR servername, _In_ LPCWSTR service, _In_ DWORD argc, _In_reads_(argc) LPCWSTR argv[], LPBYTE *bufptr)

@@ -1,0 +1,35 @@
+// dhcpv6csdk.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/dhcpv6csdk.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/dhcpv6csdk {
+    use windows/minwindef
+    pub fn Dhcpv6CApiCleanup() () { host stmt call Dhcpv6CApiCleanup stdcall lib "dhcpcsvc6" }
+    pub DHCPV6_OPTION_CLIENTID = 1
+    pub DHCPV6_OPTION_SERVERID = 2
+    pub DHCPV6_OPTION_IA_NA = 3
+    pub DHCPV6_OPTION_IA_TA = 4
+    pub DHCPV6_OPTION_ORO = 6
+    pub DHCPV6_OPTION_PREFERENCE = 7
+    pub DHCPV6_OPTION_UNICAST = 12
+    pub DHCPV6_OPTION_RAPID_COMMIT = 14
+    pub DHCPV6_OPTION_USER_CLASS = 15
+    pub DHCPV6_OPTION_VENDOR_CLASS = 16
+    pub DHCPV6_OPTION_VENDOR_OPTS = 17
+    pub DHCPV6_OPTION_RECONF_MSG = 19
+    pub DHCPV6_OPTION_SIP_SERVERS_NAMES = 21
+    pub DHCPV6_OPTION_SIP_SERVERS_ADDRS = 22
+    pub DHCPV6_OPTION_DNS_SERVERS = 23
+    pub DHCPV6_OPTION_DOMAIN_LIST = 24
+    pub DHCPV6_OPTION_IA_PD = 25
+    pub DHCPV6_OPTION_NIS_SERVERS = 27
+    pub DHCPV6_OPTION_NISP_SERVERS = 28
+    pub DHCPV6_OPTION_NIS_DOMAIN_NAME = 29
+    pub DHCPV6_OPTION_NISP_DOMAIN_NAME = 30
+    pub DHCPV6_OPTION_CAPTIVE_PORTAL = 103
+    pub DHCPV6_OPTION_DNR = 144
+    pub STATUS_NO_ERROR = 0
+    pub STATUS_UNSPECIFIED_FAILURE = 1
+    pub STATUS_NO_BINDING = 3
+    pub STATUS_NOPREFIX_AVAIL = 6
+}
+// left out, UTF-16 text: Dhcpv6ReleasePrefix, Dhcpv6RenewPrefix, Dhcpv6RequestPrefix
+// left out, a pointer whose direction the header does not say: Dhcpv6CApiInitialize, Dhcpv6RequestParams

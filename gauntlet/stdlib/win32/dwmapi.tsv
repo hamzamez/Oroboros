@@ -1,0 +1,141 @@
+fn	DwmDefWindowProc	dll=dwmapi x86=20	extern __declspec(dllimport) BOOL __stdcall DwmDefWindowProc(_In_ HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam, _Out_ LRESULT *plResult)
+fn	DwmEnableBlurBehindWindow	dll=dwmapi x86=8	extern __declspec(dllimport) HRESULT __stdcall DwmEnableBlurBehindWindow(HWND hWnd, _In_ const DWM_BLURBEHIND *pBlurBehind)
+fn	DwmEnableComposition	dll=dwmapi x86=4	extern __declspec(dllimport) HRESULT __stdcall DwmEnableComposition(UINT uCompositionAction)
+fn	DwmEnableMMCSS	dll=dwmapi x86=4	extern __declspec(dllimport) HRESULT __stdcall DwmEnableMMCSS(BOOL fEnableMMCSS)
+fn	DwmExtendFrameIntoClientArea	dll=dwmapi x86=8	extern __declspec(dllimport) HRESULT __stdcall DwmExtendFrameIntoClientArea(HWND hWnd, _In_ const MARGINS *pMarInset)
+fn	DwmGetColorizationColor	dll=dwmapi x86=8	extern __declspec(dllimport) HRESULT __stdcall DwmGetColorizationColor(_Out_ DWORD *pcrColorization, _Out_ BOOL *pfOpaqueBlend)
+fn	DwmGetCompositionTimingInfo	dll=dwmapi x86=8	extern __declspec(dllimport) HRESULT __stdcall DwmGetCompositionTimingInfo(HWND hwnd, _Out_ DWM_TIMING_INFO *pTimingInfo)
+fn	DwmGetWindowAttribute	dll=dwmapi x86=16	extern __declspec(dllimport) HRESULT __stdcall DwmGetWindowAttribute(HWND hwnd, DWORD dwAttribute, _Out_writes_bytes_(cbAttribute) PVOID pvAttribute, DWORD cbAttribute)
+fn	DwmIsCompositionEnabled	dll=dwmapi x86=4	extern __declspec(dllimport) HRESULT __stdcall DwmIsCompositionEnabled(_Out_ BOOL *pfEnabled)
+fn	DwmModifyPreviousDxFrameDuration	dll=dwmapi x86=12	extern __declspec(dllimport) HRESULT __stdcall DwmModifyPreviousDxFrameDuration(HWND hwnd, INT cRefreshes, BOOL fRelative)
+fn	DwmQueryThumbnailSourceSize	dll=dwmapi x86=8	extern __declspec(dllimport) HRESULT __stdcall DwmQueryThumbnailSourceSize(HTHUMBNAIL hThumbnail, _Out_ PSIZE pSize)
+fn	DwmRegisterThumbnail	dll=dwmapi x86=12	extern __declspec(dllimport) HRESULT __stdcall DwmRegisterThumbnail(HWND hwndDestination, HWND hwndSource, _Out_ PHTHUMBNAIL phThumbnailId)
+fn	DwmSetDxFrameDuration	dll=dwmapi x86=8	extern __declspec(dllimport) HRESULT __stdcall DwmSetDxFrameDuration(HWND hwnd, INT cRefreshes)
+fn	DwmSetPresentParameters	dll=dwmapi x86=8	extern __declspec(dllimport) HRESULT __stdcall DwmSetPresentParameters(HWND hwnd, _Inout_ DWM_PRESENT_PARAMETERS *pPresentParams)
+fn	DwmSetWindowAttribute	dll=dwmapi x86=16	extern __declspec(dllimport) HRESULT __stdcall DwmSetWindowAttribute(HWND hwnd, DWORD dwAttribute, _In_reads_bytes_(cbAttribute) LPCVOID pvAttribute, DWORD cbAttribute)
+fn	DwmUnregisterThumbnail	dll=dwmapi x86=4	extern __declspec(dllimport) HRESULT __stdcall DwmUnregisterThumbnail(HTHUMBNAIL hThumbnailId)
+fn	DwmUpdateThumbnailProperties	dll=dwmapi x86=8	extern __declspec(dllimport) HRESULT __stdcall DwmUpdateThumbnailProperties(HTHUMBNAIL hThumbnailId, _In_ const DWM_THUMBNAIL_PROPERTIES *ptnProperties)
+fn	DwmSetIconicThumbnail	dll=dwmapi x86=12	extern __declspec(dllimport) HRESULT __stdcall DwmSetIconicThumbnail(HWND hwnd, HBITMAP hbmp, DWORD dwSITFlags)
+fn	DwmSetIconicLivePreviewBitmap	dll=dwmapi x86=16	extern __declspec(dllimport) HRESULT __stdcall DwmSetIconicLivePreviewBitmap(HWND hwnd, HBITMAP hbmp, _In_opt_ POINT *pptClient, DWORD dwSITFlags)
+fn	DwmInvalidateIconicBitmaps	dll=dwmapi x86=4	extern __declspec(dllimport) HRESULT __stdcall DwmInvalidateIconicBitmaps(HWND hwnd)
+fn	DwmAttachMilContent	dll=dwmapi x86=4	extern __declspec(dllimport) HRESULT __stdcall DwmAttachMilContent(_In_ HWND hwnd)
+fn	DwmDetachMilContent	dll=dwmapi x86=4	extern __declspec(dllimport) HRESULT __stdcall DwmDetachMilContent(_In_ HWND hwnd)
+fn	DwmFlush	dll=dwmapi x86=0	extern __declspec(dllimport) HRESULT __stdcall DwmFlush()
+fn	DwmGetGraphicsStreamTransformHint	dll=dwmapi x86=8	extern __declspec(dllimport) HRESULT __stdcall DwmGetGraphicsStreamTransformHint(UINT uIndex, _Out_ MilMatrix3x2D *pTransform)
+fn	DwmGetGraphicsStreamClient	dll=dwmapi x86=8	extern __declspec(dllimport) HRESULT __stdcall DwmGetGraphicsStreamClient(UINT uIndex, _Out_ UUID *pClientUuid)
+fn	DwmGetTransportAttributes	dll=dwmapi x86=12	extern __declspec(dllimport) HRESULT __stdcall DwmGetTransportAttributes(_Out_writes_(1) BOOL *pfIsRemoting, _Out_writes_(1) BOOL *pfIsConnected, _Out_writes_(1) DWORD *pDwGeneration)
+fn	DwmTransitionOwnedWindow	dll=dwmapi x86=8	extern __declspec(dllimport) HRESULT __stdcall DwmTransitionOwnedWindow(HWND hwnd, enum DWMTRANSITION_OWNEDWINDOW_TARGET target)
+fn	DwmRenderGesture	dll=dwmapi x86=16	extern __declspec(dllimport) HRESULT __stdcall DwmRenderGesture(_In_ enum GESTURE_TYPE gt, _In_ UINT cContacts, _In_reads_(cContacts) const DWORD *pdwPointerID, _In_reads_(cContacts) const POINT *pPoints)
+fn	DwmTetherContact	dll=dwmapi x86=16	extern __declspec(dllimport) HRESULT __stdcall DwmTetherContact(DWORD dwPointerID, BOOL fEnable, POINT ptTether)
+fn	DwmShowContact	dll=dwmapi x86=8	extern __declspec(dllimport) HRESULT __stdcall DwmShowContact(DWORD dwPointerID, enum DWM_SHOWCONTACT eShowContact)
+fn	DwmGetUnmetTabRequirements	dll=dwmapi x86=8	extern __declspec(dllimport) HRESULT __stdcall DwmGetUnmetTabRequirements(_In_opt_ HWND appWindow, _Out_ enum DWM_TAB_WINDOW_REQUIREMENTS *value)
+type	DWM_BLURBEHIND,PDWM_BLURBEHIND	pack=1	typedef struct _DWM_BLURBEHIND { DWORD dwFlags; BOOL fEnable; HRGN hRgnBlur; BOOL fTransitionOnMaximized; } DWM_BLURBEHIND, *PDWM_BLURBEHIND
+type	HTHUMBNAIL		typedef HANDLE HTHUMBNAIL
+type	PHTHUMBNAIL		typedef HTHUMBNAIL *PHTHUMBNAIL
+type	DWM_THUMBNAIL_PROPERTIES,PDWM_THUMBNAIL_PROPERTIES	pack=1	typedef struct _DWM_THUMBNAIL_PROPERTIES { DWORD dwFlags; RECT rcDestination; RECT rcSource; BYTE opacity; BOOL fVisible; BOOL fSourceClientAreaOnly; } DWM_THUMBNAIL_PROPERTIES, *PDWM_THUMBNAIL_PROPERTIES
+type	DWM_FRAME_COUNT		typedef ULONGLONG DWM_FRAME_COUNT
+type	QPC_TIME		typedef ULONGLONG QPC_TIME
+type	UNSIGNED_RATIO	pack=1	typedef struct _UNSIGNED_RATIO { UINT32 uiNumerator; UINT32 uiDenominator; } UNSIGNED_RATIO
+type	DWM_TIMING_INFO	pack=1	typedef struct _DWM_TIMING_INFO { UINT32 cbSize; UNSIGNED_RATIO rateRefresh; QPC_TIME qpcRefreshPeriod; UNSIGNED_RATIO rateCompose; QPC_TIME qpcVBlank; DWM_FRAME_COUNT cRefresh; UINT cDXRefresh; QPC_TIME qpcCompose; DWM_FRAME_COUNT cFrame; UINT cDXPresent; DWM_FRAME_COUNT cRefreshFrame; DWM_FRAME_COUNT cFrameSubmitted; UINT cDXPresentSubmitted; DWM_FRAME_COUNT cFrameConfirmed; UINT cDXPresentConfirmed; DWM_FRAME_COUNT cRefreshConfirmed; UINT cDXRefreshConfirmed; DWM_FRAME_COUNT cFramesLate; UINT cFramesOutstanding; DWM_FRAME_COUNT cFrameDisplayed; QPC_TIME qpcFrameDisplayed; DWM_FRAME_COUNT cRefreshFrameDisplayed; DWM_FRAME_COUNT cFrameComplete; QPC_TIME qpcFrameComplete; DWM_FRAME_COUNT cFramePending; QPC_TIME qpcFramePending; DWM_FRAME_COUNT cFramesDisplayed; DWM_FRAME_COUNT cFramesComplete; DWM_FRAME_COUNT cFramesPending; DWM_FRAME_COUNT cFramesAvailable; DWM_FRAME_COUNT cFramesDropped; DWM_FRAME_COUNT cFramesMissed; DWM_FRAME_COUNT cRefreshNextDisplayed; DWM_FRAME_COUNT cRefreshNextPresented; DWM_FRAME_COUNT cRefreshesDisplayed; DWM_FRAME_COUNT cRefreshesPresented; DWM_FRAME_COUNT cRefreshStarted; ULONGLONG cPixelsReceived; ULONGLONG cPixelsDrawn; DWM_FRAME_COUNT cBuffersEmpty; } DWM_TIMING_INFO
+type	DWM_SOURCE_FRAME_SAMPLING		typedef enum { DWM_SOURCE_FRAME_SAMPLING_POINT, DWM_SOURCE_FRAME_SAMPLING_COVERAGE, DWM_SOURCE_FRAME_SAMPLING_LAST } DWM_SOURCE_FRAME_SAMPLING
+type	DWM_PRESENT_PARAMETERS	pack=1	typedef struct _DWM_PRESENT_PARAMETERS { UINT32 cbSize; BOOL fQueue; DWM_FRAME_COUNT cRefreshStart; UINT cBuffer; BOOL fUseSourceRate; UNSIGNED_RATIO rateSource; UINT cRefreshesPerFrame; DWM_SOURCE_FRAME_SAMPLING eSampling; } DWM_PRESENT_PARAMETERS
+type	MilMatrix3x2D	pack=1	typedef struct _MilMatrix3x2D { DOUBLE S_11; DOUBLE S_12; DOUBLE S_21; DOUBLE S_22; DOUBLE DX; DOUBLE DY; } MilMatrix3x2D
+type	enum DWMTRANSITION_OWNEDWINDOW_TARGET		enum DWMTRANSITION_OWNEDWINDOW_TARGET { DWMTRANSITION_OWNEDWINDOW_NULL = - 1, DWMTRANSITION_OWNEDWINDOW_REPOSITION = 0, }
+type	enum GESTURE_TYPE		enum GESTURE_TYPE { GT_PEN_TAP = 0, GT_PEN_DOUBLETAP = 1, GT_PEN_RIGHTTAP = 2, GT_PEN_PRESSANDHOLD = 3, GT_PEN_PRESSANDHOLDABORT = 4, GT_TOUCH_TAP = 5, GT_TOUCH_DOUBLETAP = 6, GT_TOUCH_RIGHTTAP = 7, GT_TOUCH_PRESSANDHOLD = 8, GT_TOUCH_PRESSANDHOLDABORT = 9, GT_TOUCH_PRESSANDTAP = 10, }
+type	enum DWM_SHOWCONTACT		enum DWM_SHOWCONTACT { DWMSC_DOWN = 0x00000001, DWMSC_UP = 0x00000002, DWMSC_DRAG = 0x00000004, DWMSC_HOLD = 0x00000008, DWMSC_PENBARREL = 0x00000010, DWMSC_NONE = 0x00000000, DWMSC_ALL = 0xFFFFFFFF }
+type	enum DWM_TAB_WINDOW_REQUIREMENTS		enum DWM_TAB_WINDOW_REQUIREMENTS { DWMTWR_NONE = 0x0000, DWMTWR_IMPLEMENTED_BY_SYSTEM = 0x0001, DWMTWR_WINDOW_RELATIONSHIP = 0x0002, DWMTWR_WINDOW_STYLES = 0x0004, DWMTWR_WINDOW_REGION = 0x0008, DWMTWR_WINDOW_DWM_ATTRIBUTES = 0x0010, DWMTWR_WINDOW_MARGINS = 0x0020, DWMTWR_TABBING_ENABLED = 0x0040, DWMTWR_USER_POLICY = 0x0080, DWMTWR_GROUP_POLICY = 0x0100, DWMTWR_APP_COMPAT = 0x0200 }
+const	DWM_BB_ENABLE	1
+const	DWM_BB_BLURREGION	2
+const	DWM_BB_TRANSITIONONMAXIMIZED	4
+const	DWMWA_COLOR_DEFAULT	4294967295
+const	DWMWA_COLOR_NONE	4294967294
+const	DWM_CLOAKED_APP	1
+const	DWM_CLOAKED_SHELL	2
+const	DWM_CLOAKED_INHERITED	4
+const	DWM_TNP_RECTDESTINATION	1
+const	DWM_TNP_RECTSOURCE	2
+const	DWM_TNP_OPACITY	4
+const	DWM_TNP_VISIBLE	8
+const	DWM_TNP_SOURCECLIENTAREAONLY	16
+const	DWM_FRAME_DURATION_DEFAULT	-1
+const	DWM_EC_DISABLECOMPOSITION	0
+const	DWM_EC_ENABLECOMPOSITION	1
+const	DWM_SIT_DISPLAYFRAME	1
+const	DWMWA_NCRENDERING_ENABLED	1
+const	DWMWA_NCRENDERING_POLICY	2
+const	DWMWA_TRANSITIONS_FORCEDISABLED	3
+const	DWMWA_ALLOW_NCPAINT	4
+const	DWMWA_CAPTION_BUTTON_BOUNDS	5
+const	DWMWA_NONCLIENT_RTL_LAYOUT	6
+const	DWMWA_FORCE_ICONIC_REPRESENTATION	7
+const	DWMWA_FLIP3D_POLICY	8
+const	DWMWA_EXTENDED_FRAME_BOUNDS	9
+const	DWMWA_HAS_ICONIC_BITMAP	10
+const	DWMWA_DISALLOW_PEEK	11
+const	DWMWA_EXCLUDED_FROM_PEEK	12
+const	DWMWA_CLOAK	13
+const	DWMWA_CLOAKED	14
+const	DWMWA_FREEZE_REPRESENTATION	15
+const	DWMWA_PASSIVE_UPDATE_MODE	16
+const	DWMWA_USE_HOSTBACKDROPBRUSH	17
+const	DWMWA_USE_IMMERSIVE_DARK_MODE	20
+const	DWMWA_WINDOW_CORNER_PREFERENCE	33
+const	DWMWA_BORDER_COLOR	34
+const	DWMWA_CAPTION_COLOR	35
+const	DWMWA_TEXT_COLOR	36
+const	DWMWA_VISIBLE_FRAME_BORDER_THICKNESS	37
+const	DWMWA_SYSTEMBACKDROP_TYPE	38
+const	DWMWA_REDIRECTIONBITMAP_ALPHA	39
+const	DWMWA_BORDER_MARGINS	40
+const	DWMWA_LAST	41
+const	DWMWCP_DEFAULT	0
+const	DWMWCP_DONOTROUND	1
+const	DWMWCP_ROUND	2
+const	DWMWCP_ROUNDSMALL	3
+const	DWMSBT_AUTO	0
+const	DWMSBT_NONE	1
+const	DWMSBT_MAINWINDOW	2
+const	DWMSBT_TRANSIENTWINDOW	3
+const	DWMSBT_TABBEDWINDOW	4
+const	DWMNCRP_USEWINDOWSTYLE	0
+const	DWMNCRP_DISABLED	1
+const	DWMNCRP_ENABLED	2
+const	DWMNCRP_LAST	3
+const	DWMFLIP3D_DEFAULT	0
+const	DWMFLIP3D_EXCLUDEBELOW	1
+const	DWMFLIP3D_EXCLUDEABOVE	2
+const	DWMFLIP3D_LAST	3
+const	DWM_SOURCE_FRAME_SAMPLING_POINT	0
+const	DWM_SOURCE_FRAME_SAMPLING_COVERAGE	1
+const	DWM_SOURCE_FRAME_SAMPLING_LAST	2
+const	DWMTRANSITION_OWNEDWINDOW_NULL	-1
+const	DWMTRANSITION_OWNEDWINDOW_REPOSITION	0
+const	GT_PEN_TAP	0
+const	GT_PEN_DOUBLETAP	1
+const	GT_PEN_RIGHTTAP	2
+const	GT_PEN_PRESSANDHOLD	3
+const	GT_PEN_PRESSANDHOLDABORT	4
+const	GT_TOUCH_TAP	5
+const	GT_TOUCH_DOUBLETAP	6
+const	GT_TOUCH_RIGHTTAP	7
+const	GT_TOUCH_PRESSANDHOLD	8
+const	GT_TOUCH_PRESSANDHOLDABORT	9
+const	GT_TOUCH_PRESSANDTAP	10
+const	DWMSC_DOWN	1
+const	DWMSC_UP	2
+const	DWMSC_DRAG	4
+const	DWMSC_HOLD	8
+const	DWMSC_PENBARREL	16
+const	DWMSC_NONE	0
+const	DWMSC_ALL	-1
+const	DWMTWR_NONE	0
+const	DWMTWR_IMPLEMENTED_BY_SYSTEM	1
+const	DWMTWR_WINDOW_RELATIONSHIP	2
+const	DWMTWR_WINDOW_STYLES	4
+const	DWMTWR_WINDOW_REGION	8
+const	DWMTWR_WINDOW_DWM_ATTRIBUTES	16
+const	DWMTWR_WINDOW_MARGINS	32
+const	DWMTWR_TABBING_ENABLED	64
+const	DWMTWR_USER_POLICY	128
+const	DWMTWR_GROUP_POLICY	256
+const	DWMTWR_APP_COMPAT	512

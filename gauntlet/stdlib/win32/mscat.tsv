@@ -1,0 +1,76 @@
+fn	CryptCATOpen	dll=wintrust x86=20	extern HANDLE __stdcall CryptCATOpen(_In_ LPWSTR pwszFileName, DWORD fdwOpenFlags, HCRYPTPROV hProv, DWORD dwPublicVersion, DWORD dwEncodingType)
+fn	CryptCATClose	dll=wintrust x86=4	extern BOOL __stdcall CryptCATClose(HANDLE hCatalog)
+fn	CryptCATStoreFromHandle	dll=wintrust x86=4	extern CRYPTCATSTORE *__stdcall CryptCATStoreFromHandle(HANDLE hCatalog)
+fn	CryptCATHandleFromStore	dll=wintrust x86=4	extern HANDLE __stdcall CryptCATHandleFromStore(CRYPTCATSTORE *pCatStore)
+fn	CryptCATPersistStore	dll=wintrust x86=4	extern BOOL __stdcall CryptCATPersistStore(HANDLE hCatalog)
+fn	CryptCATGetCatAttrInfo	dll=wintrust x86=8	extern CRYPTCATATTRIBUTE *__stdcall CryptCATGetCatAttrInfo(HANDLE hCatalog, _In_ LPWSTR pwszReferenceTag)
+fn	CryptCATPutCatAttrInfo	dll=wintrust x86=20	extern CRYPTCATATTRIBUTE *__stdcall CryptCATPutCatAttrInfo(HANDLE hCatalog, _In_ LPWSTR pwszReferenceTag, DWORD dwAttrTypeAndAction, DWORD cbData, BYTE *pbData)
+fn	CryptCATEnumerateCatAttr	dll=wintrust x86=8	extern CRYPTCATATTRIBUTE *__stdcall CryptCATEnumerateCatAttr(HANDLE hCatalog, CRYPTCATATTRIBUTE *pPrevAttr)
+fn	CryptCATGetMemberInfo	dll=wintrust x86=8	extern CRYPTCATMEMBER *__stdcall CryptCATGetMemberInfo(HANDLE hCatalog, _In_ LPWSTR pwszReferenceTag)
+fn	CryptCATAllocSortedMemberInfo	dll=wintrust x86=8	extern CRYPTCATMEMBER *__stdcall CryptCATAllocSortedMemberInfo(HANDLE hCatalog, _In_ LPWSTR pwszReferenceTag)
+fn	CryptCATFreeSortedMemberInfo	dll=wintrust x86=8	extern void __stdcall CryptCATFreeSortedMemberInfo(HANDLE hCatalog, CRYPTCATMEMBER *pCatMember)
+fn	CryptCATGetAttrInfo	dll=wintrust x86=12	extern CRYPTCATATTRIBUTE *__stdcall CryptCATGetAttrInfo(HANDLE hCatalog, CRYPTCATMEMBER *pCatMember, _In_ LPWSTR pwszReferenceTag)
+fn	CryptCATPutMemberInfo	dll=wintrust x86=28	extern CRYPTCATMEMBER *__stdcall CryptCATPutMemberInfo(HANDLE hCatalog, _In_opt_ LPWSTR pwszFileName, _In_ LPWSTR pwszReferenceTag, GUID *pgSubjectType, DWORD dwCertVersion, DWORD cbSIPIndirectData, BYTE *pbSIPIndirectData)
+fn	CryptCATPutAttrInfo	dll=wintrust x86=24	extern CRYPTCATATTRIBUTE *__stdcall CryptCATPutAttrInfo(HANDLE hCatalog, CRYPTCATMEMBER *pCatMember, _In_ LPWSTR pwszReferenceTag, DWORD dwAttrTypeAndAction, DWORD cbData, BYTE *pbData)
+fn	CryptCATEnumerateMember	dll=wintrust x86=8	extern CRYPTCATMEMBER *__stdcall CryptCATEnumerateMember(HANDLE hCatalog, CRYPTCATMEMBER *pPrevMember)
+fn	CryptCATEnumerateAttr	dll=wintrust x86=12	extern CRYPTCATATTRIBUTE *__stdcall CryptCATEnumerateAttr(HANDLE hCatalog, CRYPTCATMEMBER *pCatMember, CRYPTCATATTRIBUTE *pPrevAttr)
+fn	CryptCATCDFOpen	dll=wintrust x86=8	extern CRYPTCATCDF *__stdcall CryptCATCDFOpen(_In_ LPWSTR pwszFilePath, _In_opt_ PFN_CDF_PARSE_ERROR_CALLBACK pfnParseError)
+fn	CryptCATCDFClose	dll=wintrust x86=4	extern BOOL __stdcall CryptCATCDFClose(CRYPTCATCDF *pCDF)
+fn	CryptCATCDFEnumCatAttributes	dll=wintrust x86=12	extern CRYPTCATATTRIBUTE *__stdcall CryptCATCDFEnumCatAttributes(CRYPTCATCDF *pCDF, CRYPTCATATTRIBUTE *pPrevAttr, PFN_CDF_PARSE_ERROR_CALLBACK pfnParseError)
+fn	CryptCATCDFEnumMembers	dll=wintrust x86=12	extern CRYPTCATMEMBER *__stdcall CryptCATCDFEnumMembers(CRYPTCATCDF *pCDF, CRYPTCATMEMBER *pPrevMember, PFN_CDF_PARSE_ERROR_CALLBACK pfnParseError)
+fn	CryptCATCDFEnumAttributes	dll=wintrust x86=16	extern CRYPTCATATTRIBUTE *__stdcall CryptCATCDFEnumAttributes(CRYPTCATCDF *pCDF, CRYPTCATMEMBER *pMember, CRYPTCATATTRIBUTE *pPrevAttr, PFN_CDF_PARSE_ERROR_CALLBACK pfnParseError)
+fn	IsCatalogFile	dll=wintrust x86=8	extern BOOL __stdcall IsCatalogFile(HANDLE hFile, _In_opt_z_ WCHAR *pwszFileName)
+fn	CryptCATAdminAcquireContext	dll=wintrust x86=12	_Success_(return != 0) extern BOOL __stdcall CryptCATAdminAcquireContext(_Out_ HCATADMIN *phCatAdmin, _In_opt_ const GUID *pgSubsystem, _Reserved_ DWORD dwFlags)
+fn	CryptCATAdminAcquireContext2	dll=wintrust x86=20	_Success_(return != 0) extern BOOL __stdcall CryptCATAdminAcquireContext2(_Out_ HCATADMIN *phCatAdmin, _In_opt_ const GUID *pgSubsystem, _In_opt_ PCWSTR pwszHashAlgorithm, _In_opt_ PCCERT_STRONG_SIGN_PARA pStrongHashPolicy, _Reserved_ DWORD dwFlags)
+fn	CryptCATAdminReleaseContext	dll=wintrust x86=8	extern BOOL __stdcall CryptCATAdminReleaseContext(HCATADMIN hCatAdmin, DWORD dwFlags)
+fn	CryptCATAdminReleaseCatalogContext	dll=wintrust x86=12	extern BOOL __stdcall CryptCATAdminReleaseCatalogContext(HCATADMIN hCatAdmin, HCATINFO hCatInfo, DWORD dwFlags)
+fn	CryptCATAdminEnumCatalogFromHash	dll=wintrust x86=20	extern HCATINFO __stdcall CryptCATAdminEnumCatalogFromHash(_In_ HCATADMIN hCatAdmin, _In_reads_bytes_(cbHash) BYTE *pbHash, _In_ DWORD cbHash, _Reserved_ DWORD dwFlags, _Inout_opt_ HCATINFO *phPrevCatInfo)
+fn	CryptCATAdminCalcHashFromFileHandle	dll=wintrust x86=16	_Success_(return != 0) extern BOOL __stdcall CryptCATAdminCalcHashFromFileHandle(_In_ HANDLE hFile, _Inout_ DWORD *pcbHash, _Out_writes_bytes_to_opt_(*pcbHash, *pcbHash) BYTE *pbHash, _Reserved_ DWORD dwFlags)
+fn	CryptCATAdminCalcHashFromFileHandle2	dll=wintrust x86=20	_Success_(return != 0) extern BOOL __stdcall CryptCATAdminCalcHashFromFileHandle2(_In_ HCATADMIN hCatAdmin, _In_ HANDLE hFile, _Inout_ DWORD *pcbHash, _Out_writes_bytes_to_opt_(*pcbHash, *pcbHash) BYTE *pbHash, _Reserved_ DWORD dwFlags)
+fn	CryptCATAdminAddCatalog	dll=wintrust x86=16	extern HCATINFO __stdcall CryptCATAdminAddCatalog(_In_ HCATADMIN hCatAdmin, _In_ PWSTR pwszCatalogFile, _In_opt_ PWSTR pwszSelectBaseName, _In_ DWORD dwFlags)
+fn	CryptCATAdminRemoveCatalog	dll=wintrust x86=12	extern BOOL __stdcall CryptCATAdminRemoveCatalog(HCATADMIN hCatAdmin, LPCWSTR pwszCatalogFile, DWORD dwFlags)
+fn	CryptCATCatalogInfoFromContext	dll=wintrust x86=12	_Success_(return != 0) extern BOOL __stdcall CryptCATCatalogInfoFromContext(_In_ HCATINFO hCatInfo, _Inout_ CATALOG_INFO *psCatInfo, _In_ DWORD dwFlags)
+fn	CryptCATAdminResolveCatalogPath	dll=wintrust x86=16	_Success_(return != 0) extern BOOL __stdcall CryptCATAdminResolveCatalogPath(_In_ HCATADMIN hCatAdmin, _In_z_ WCHAR *pwszCatalogFile, _Inout_ CATALOG_INFO *psCatInfo, _In_ DWORD dwFlags)
+fn	CryptCATAdminPauseServiceForBackup	dll=wintrust x86=8	extern BOOL __stdcall CryptCATAdminPauseServiceForBackup(DWORD dwFlags, BOOL fResume)
+type	CRYPTCATSTORE	pack=8	typedef struct CRYPTCATSTORE_ { DWORD cbStruct; DWORD dwPublicVersion; LPWSTR pwszP7File; HCRYPTPROV hProv; DWORD dwEncodingType; DWORD fdwStoreFlags; HANDLE hReserved; HANDLE hAttrs; HCRYPTMSG hCryptMsg; HANDLE hSorted; } CRYPTCATSTORE
+type	CRYPTCATMEMBER	pack=8	typedef struct CRYPTCATMEMBER_ { DWORD cbStruct; LPWSTR pwszReferenceTag; LPWSTR pwszFileName; GUID gSubjectType; DWORD fdwMemberFlags; struct SIP_INDIRECT_DATA_ *pIndirectData; DWORD dwCertVersion; DWORD dwReserved; HANDLE hReserved; CRYPT_ATTR_BLOB sEncodedIndirectData; CRYPT_ATTR_BLOB sEncodedMemberInfo; } CRYPTCATMEMBER
+type	CRYPTCATATTRIBUTE	pack=8	typedef struct CRYPTCATATTRIBUTE_ { DWORD cbStruct; LPWSTR pwszReferenceTag; DWORD dwAttrTypeAndAction; DWORD cbValue; BYTE *pbValue; DWORD dwReserved; } CRYPTCATATTRIBUTE
+type	CRYPTCATCDF	pack=8	typedef struct CRYPTCATCDF_ { DWORD cbStruct; HANDLE hFile; DWORD dwCurFilePos; DWORD dwLastMemberOffset; BOOL fEOF; LPWSTR pwszResultDir; HANDLE hCATStore; } CRYPTCATCDF
+type	CATALOG_INFO	pack=8	typedef struct CATALOG_INFO_ { DWORD cbStruct; _Field_z_ WCHAR wszCatalogFile[260]; } CATALOG_INFO
+type	HCATINFO		typedef HANDLE HCATINFO
+type	PFN_CDF_PARSE_ERROR_CALLBACK		typedef void(__stdcall *PFN_CDF_PARSE_ERROR_CALLBACK)(DWORD dwErrorArea, DWORD dwLocalError, WCHAR *pwszLine)
+const	CRYPTCAT_MAX_MEMBERTAG	128
+const	CRYPTCAT_VERSION_1	256
+const	CRYPTCAT_VERSION_2	512
+const	CRYPTCAT_OPEN_CREATENEW	1
+const	CRYPTCAT_OPEN_ALWAYS	2
+const	CRYPTCAT_OPEN_EXISTING	4
+const	CRYPTCAT_OPEN_EXCLUDE_PAGE_HASHES	65536
+const	CRYPTCAT_OPEN_INCLUDE_PAGE_HASHES	131072
+const	CRYPTCAT_OPEN_VERIFYSIGHASH	268435456
+const	CRYPTCAT_OPEN_NO_CONTENT_HCRYPTMSG	536870912
+const	CRYPTCAT_OPEN_SORTED	1073741824
+const	CRYPTCAT_OPEN_FLAGS_MASK	4294901760
+const	CRYPTCAT_MEMBER_SORTED	1073741824
+const	CRYPTCAT_ATTR_AUTHENTICATED	268435456
+const	CRYPTCAT_ATTR_UNAUTHENTICATED	536870912
+const	CRYPTCAT_ATTR_NAMEASCII	1
+const	CRYPTCAT_ATTR_NAMEOBJID	2
+const	CRYPTCAT_ATTR_DATAASCII	65536
+const	CRYPTCAT_ATTR_DATABASE64	131072
+const	CRYPTCAT_ATTR_DATAREPLACE	262144
+const	CRYPTCAT_ATTR_NO_AUTO_COMPAT_ENTRY	16777216
+const	CRYPTCAT_E_AREA_HEADER	0
+const	CRYPTCAT_E_AREA_MEMBER	65536
+const	CRYPTCAT_E_AREA_ATTRIBUTE	131072
+const	CRYPTCAT_E_CDF_UNSUPPORTED	1
+const	CRYPTCAT_E_CDF_DUPLICATE	2
+const	CRYPTCAT_E_CDF_TAGNOTFOUND	4
+const	CRYPTCAT_E_CDF_MEMBER_FILE_PATH	65537
+const	CRYPTCAT_E_CDF_MEMBER_INDIRECTDATA	65538
+const	CRYPTCAT_E_CDF_MEMBER_FILENOTFOUND	65540
+const	CRYPTCAT_E_CDF_BAD_GUID_CONV	131073
+const	CRYPTCAT_E_CDF_ATTR_TOOFEWVALUES	131074
+const	CRYPTCAT_E_CDF_ATTR_TYPECOMBO	131076
+const	CRYPTCAT_ADDCATALOG_NONE	0
+const	CRYPTCAT_ADDCATALOG_HARDLINK	1

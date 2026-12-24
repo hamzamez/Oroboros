@@ -1,0 +1,23 @@
+fn	DirectSoundCreate	dll=dsound x86=12	extern _Check_return_ HRESULT __stdcall DirectSoundCreate(_In_opt_ LPCGUID pcGuidDevice, LPDIRECTSOUND *ppDS, _Pre_null_ LPUNKNOWN pUnkOuter)
+fn	DirectSoundEnumerateA	dll=dsound x86=8	extern HRESULT __stdcall DirectSoundEnumerateA(_In_ LPDSENUMCALLBACKA pDSEnumCallback, _In_opt_ LPVOID pContext)
+fn	DirectSoundEnumerateW	dll=dsound x86=8	extern HRESULT __stdcall DirectSoundEnumerateW(_In_ LPDSENUMCALLBACKW pDSEnumCallback, _In_opt_ LPVOID pContext)
+fn	DirectSoundCaptureCreate	dll=dsound x86=12	extern HRESULT __stdcall DirectSoundCaptureCreate(_In_opt_ LPCGUID pcGuidDevice, LPDIRECTSOUNDCAPTURE *ppDSC, _Pre_null_ LPUNKNOWN pUnkOuter)
+fn	DirectSoundCaptureEnumerateA	dll=dsound x86=8	extern HRESULT __stdcall DirectSoundCaptureEnumerateA(_In_ LPDSENUMCALLBACKA pDSEnumCallback, _In_opt_ LPVOID pContext)
+fn	DirectSoundCaptureEnumerateW	dll=dsound x86=8	extern HRESULT __stdcall DirectSoundCaptureEnumerateW(_In_ LPDSENUMCALLBACKW pDSEnumCallback, _In_opt_ LPVOID pContext)
+fn	DirectSoundCreate8	dll=dsound x86=12	extern HRESULT __stdcall DirectSoundCreate8(_In_opt_ LPCGUID pcGuidDevice, LPDIRECTSOUND8 *ppDS8, _Pre_null_ LPUNKNOWN pUnkOuter)
+fn	DirectSoundCaptureCreate8	dll=dsound x86=12	extern HRESULT __stdcall DirectSoundCaptureCreate8(_In_opt_ LPCGUID pcGuidDevice, LPDIRECTSOUNDCAPTURE8 *ppDSC8, _Pre_null_ LPUNKNOWN pUnkOuter)
+fn	DirectSoundFullDuplexCreate	dll=dsound x86=40	extern HRESULT __stdcall DirectSoundFullDuplexCreate(_In_opt_ LPCGUID pcGuidCaptureDevice, _In_opt_ LPCGUID pcGuidRenderDevice, _In_ LPCDSCBUFFERDESC pcDSCBufferDesc, _In_ LPCDSBUFFERDESC pcDSBufferDesc, HWND hWnd, DWORD dwLevel, LPDIRECTSOUNDFULLDUPLEX *ppDSFD, LPDIRECTSOUNDCAPTUREBUFFER8 *ppDSCBuffer8, LPDIRECTSOUNDBUFFER8 *ppDSBuffer8, _Pre_null_ LPUNKNOWN pUnkOuter)
+type	LPDIRECTSOUND		typedef struct IDirectSound *LPDIRECTSOUND
+type	LPDIRECTSOUNDCAPTURE		typedef struct IDirectSoundCapture *LPDIRECTSOUNDCAPTURE
+type	LPDIRECTSOUNDFULLDUPLEX		typedef struct IDirectSoundFullDuplex *LPDIRECTSOUNDFULLDUPLEX
+type	LPDIRECTSOUND8		typedef struct IDirectSound8 *LPDIRECTSOUND8
+type	LPDIRECTSOUNDBUFFER8		typedef struct IDirectSoundBuffer8 *LPDIRECTSOUNDBUFFER8
+type	LPDIRECTSOUNDCAPTURE8		typedef struct IDirectSoundCapture *LPDIRECTSOUNDCAPTURE8
+type	LPDIRECTSOUNDCAPTUREBUFFER8		typedef struct IDirectSoundCaptureBuffer8 *LPDIRECTSOUNDCAPTUREBUFFER8
+type	DSCEFFECTDESC,LPDSCEFFECTDESC		typedef struct _DSCEFFECTDESC { DWORD dwSize; DWORD dwFlags; GUID guidDSCFXClass; GUID guidDSCFXInstance; DWORD dwReserved1; DWORD dwReserved2; } DSCEFFECTDESC, *LPDSCEFFECTDESC
+type	DSBUFFERDESC,LPDSBUFFERDESC		typedef struct _DSBUFFERDESC { DWORD dwSize; DWORD dwFlags; DWORD dwBufferBytes; DWORD dwReserved; LPWAVEFORMATEX lpwfxFormat; GUID guid3DAlgorithm; } DSBUFFERDESC, *LPDSBUFFERDESC
+type	LPCDSBUFFERDESC		typedef const DSBUFFERDESC *LPCDSBUFFERDESC
+type	DSCBUFFERDESC,LPDSCBUFFERDESC		typedef struct _DSCBUFFERDESC { DWORD dwSize; DWORD dwFlags; DWORD dwBufferBytes; DWORD dwReserved; LPWAVEFORMATEX lpwfxFormat; DWORD dwFXCount; LPDSCEFFECTDESC lpDSCFXDesc; } DSCBUFFERDESC, *LPDSCBUFFERDESC
+type	LPCDSCBUFFERDESC		typedef const DSCBUFFERDESC *LPCDSCBUFFERDESC
+type	LPDSENUMCALLBACKA		typedef BOOL(__stdcall *LPDSENUMCALLBACKA)(LPGUID, LPCSTR, LPCSTR, LPVOID)
+type	LPDSENUMCALLBACKW		typedef BOOL(__stdcall *LPDSENUMCALLBACKW)(LPGUID, LPCWSTR, LPCWSTR, LPVOID)

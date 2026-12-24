@@ -1,0 +1,61 @@
+fn	Tbsi_Context_Create	dll=tbs x86=8	TBS_RESULT __stdcall Tbsi_Context_Create(_In_ PCTBS_CONTEXT_PARAMS pContextParams, _Out_ PTBS_HCONTEXT phContext)
+fn	Tbsi_Tpm_Vendor_Maintenance_Mode	dll=tbs x86=8	TBS_RESULT __stdcall Tbsi_Tpm_Vendor_Maintenance_Mode(_In_ PCTBS_CONTEXT_PARAMS pContextParams, _Out_ PTBS_HCONTEXT phContext)
+fn	Tbsip_Context_Close	dll=tbs x86=4	TBS_RESULT __stdcall Tbsip_Context_Close(_In_ TBS_HCONTEXT hContext)
+fn	Tbsip_Submit_Command	dll=tbs x86=28	TBS_RESULT __stdcall Tbsip_Submit_Command(_In_ TBS_HCONTEXT hContext, _In_ TBS_COMMAND_LOCALITY Locality, _In_ TBS_COMMAND_PRIORITY Priority, _In_reads_bytes_(cbCommand) PCBYTE pabCommand, _In_ UINT32 cbCommand, _Out_writes_bytes_(*pcbResult) PBYTE pabResult, _Inout_ PUINT32 pcbResult)
+fn	Tbsip_Cancel_Commands	dll=tbs x86=4	TBS_RESULT __stdcall Tbsip_Cancel_Commands(_In_ TBS_HCONTEXT hContext)
+fn	Tbsi_Physical_Presence_Command	dll=tbs x86=20	TBS_RESULT __stdcall Tbsi_Physical_Presence_Command(_In_ TBS_HCONTEXT hContext, _In_reads_bytes_(cbInput) PCBYTE pabInput, _In_ UINT32 cbInput, _Out_writes_bytes_(*pcbOutput) PBYTE pabOutput, _Out_ PUINT32 pcbOutput)
+fn	Tbsi_Get_TCG_Log	dll=tbs x86=12	_Success_(return == 0) TBS_RESULT __stdcall Tbsi_Get_TCG_Log(_In_ TBS_HCONTEXT hContext, _Out_writes_bytes_to_opt_(*pOutputBufLen, *pOutputBufLen) PBYTE pOutputBuf, _Inout_ PUINT32 pOutputBufLen)
+fn	Tbsi_GetDeviceInfo	dll=tbs x86=8	TBS_RESULT __stdcall Tbsi_GetDeviceInfo(_In_ UINT32 Size, _Out_writes_bytes_(Size) PVOID Info)
+fn	Tbsi_Get_OwnerAuth	dll=tbs x86=16	_Success_(return == 0) TBS_RESULT __stdcall Tbsi_Get_OwnerAuth(_In_ TBS_HCONTEXT hContext, _In_ TBS_OWNERAUTH_TYPE ownerauthType, _Out_writes_bytes_to_opt_(*pOutputBufLen, *pOutputBufLen) PBYTE pOutputBuf, _Inout_ PUINT32 pOutputBufLen)
+fn	Tbsi_Revoke_Attestation	dll=tbs x86=0	TBS_RESULT __stdcall Tbsi_Revoke_Attestation()
+fn	GetDeviceID	x86=8 no=it is in several DLLs, dsound.dll and tbs.dll	HRESULT GetDeviceID(_Out_writes_bytes_to_opt_(cbWindowsAIK, *pcbResult) PBYTE pbWindowsAIK, _In_ UINT32 cbWindowsAIK, _Out_ PUINT32 pcbResult, _Out_opt_ BOOL *pfProtectedByTPM)
+fn	GetDeviceIDString	dll=tbs x86=16	HRESULT GetDeviceIDString(_Out_writes_to_opt_(cchWindowsAIK, *pcchResult) PWSTR pszWindowsAIK, _In_ UINT32 cchWindowsAIK, _Out_ PUINT32 pcchResult, _Out_opt_ BOOL *pfProtectedByTPM)
+fn	Tbsi_Create_Windows_Key	dll=tbs x86=4	TBS_RESULT __stdcall Tbsi_Create_Windows_Key(TBS_HANDLE keyHandle)
+fn	Tbsi_Get_TCG_Log_Ex	dll=tbs x86=12	_Success_(return == 0) TBS_RESULT __stdcall Tbsi_Get_TCG_Log_Ex(_In_ UINT32 logType, _Out_writes_bytes_opt_(*pcbOutput) PBYTE pbOutput, _Inout_ PUINT32 pcbOutput)
+type	PCBYTE		typedef const BYTE *PCBYTE
+type	TBS_RESULT		typedef UINT32 TBS_RESULT
+type	TBS_HCONTEXT,PTBS_HCONTEXT		typedef PVOID TBS_HCONTEXT, *PTBS_HCONTEXT
+type	TBS_COMMAND_PRIORITY		typedef UINT32 TBS_COMMAND_PRIORITY
+type	TBS_COMMAND_LOCALITY		typedef UINT32 TBS_COMMAND_LOCALITY
+type	TBS_OWNERAUTH_TYPE		typedef UINT32 TBS_OWNERAUTH_TYPE
+type	TBS_HANDLE		typedef UINT32 TBS_HANDLE
+type	TBS_CONTEXT_PARAMS,PTBS_CONTEXT_PARAMS		typedef struct tdTBS_CONTEXT_PARAMS { UINT32 version; } TBS_CONTEXT_PARAMS, *PTBS_CONTEXT_PARAMS
+type	PCTBS_CONTEXT_PARAMS		typedef const TBS_CONTEXT_PARAMS *PCTBS_CONTEXT_PARAMS
+const	TBS_CONTEXT_VERSION_ONE	1
+const	TBS_COMMAND_PRIORITY_LOW	100
+const	TBS_COMMAND_PRIORITY_NORMAL	200
+const	TBS_COMMAND_PRIORITY_HIGH	300
+const	TBS_COMMAND_PRIORITY_SYSTEM	400
+const	TBS_COMMAND_PRIORITY_MAX	2147483648
+const	TBS_COMMAND_LOCALITY_ZERO	0
+const	TBS_COMMAND_LOCALITY_ONE	1
+const	TBS_COMMAND_LOCALITY_TWO	2
+const	TBS_COMMAND_LOCALITY_THREE	3
+const	TBS_COMMAND_LOCALITY_FOUR	4
+const	TBS_SUCCESS	0
+const	TBS_IN_OUT_BUF_SIZE_MAX	262144
+const	TBS_OWNERAUTH_TYPE_FULL	1
+const	TBS_OWNERAUTH_TYPE_ADMIN	2
+const	TBS_OWNERAUTH_TYPE_USER	3
+const	TBS_OWNERAUTH_TYPE_ENDORSEMENT	4
+const	TBS_OWNERAUTH_TYPE_ENDORSEMENT_20	12
+const	TBS_OWNERAUTH_TYPE_STORAGE_20	13
+const	TBS_CONTEXT_VERSION_TWO	2
+const	TPM_WNF_INFO_CLEAR_SUCCESSFUL	1
+const	TPM_WNF_INFO_OWNERSHIP_SUCCESSFUL	2
+const	TPM_WNF_INFO_NO_REBOOT_REQUIRED	1
+const	TPM_VERSION_UNKNOWN	0
+const	TPM_VERSION_12	1
+const	TPM_VERSION_20	2
+const	TPM_IFTYPE_UNKNOWN	0
+const	TPM_IFTYPE_1	1
+const	TPM_IFTYPE_TRUSTZONE	2
+const	TPM_IFTYPE_HW	3
+const	TPM_IFTYPE_EMULATOR	4
+const	TPM_IFTYPE_SPB	5
+const	TBS_TCGLOG_SRTM_CURRENT	0
+const	TBS_TCGLOG_DRTM_CURRENT	1
+const	TBS_TCGLOG_SRTM_BOOT	2
+const	TBS_TCGLOG_SRTM_RESUME	3
+const	TBS_TCGLOG_DRTM_BOOT	4
+const	TBS_TCGLOG_DRTM_RESUME	5

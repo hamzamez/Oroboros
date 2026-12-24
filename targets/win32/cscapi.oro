@@ -1,0 +1,9 @@
+// cscapi.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/cscapi.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/cscapi {
+    use windows/minwindef
+    pub fn OfflineFilesEnable(bEnable ∈ minwindef.BOOL) (pbRebootRequired ∈ minwindef.BOOL, r ∈ minwindef.DWORD) { host expr call OfflineFilesEnable(bEnable, &pbRebootRequired) stdcall lib "cscapi" }
+    pub fn OfflineFilesStart() (r ∈ minwindef.DWORD) { host expr call OfflineFilesStart stdcall lib "cscapi" }
+    pub fn OfflineFilesQueryStatus() (pbActive ∈ minwindef.BOOL, pbEnabled ∈ minwindef.BOOL, r ∈ minwindef.DWORD) { host expr call OfflineFilesQueryStatus(&pbActive, &pbEnabled) stdcall lib "cscapi" }
+    pub fn OfflineFilesQueryStatusEx() (pbActive ∈ minwindef.BOOL, pbEnabled ∈ minwindef.BOOL, pbAvailable ∈ minwindef.BOOL, r ∈ minwindef.DWORD) { host expr call OfflineFilesQueryStatusEx(&pbActive, &pbEnabled, &pbAvailable) stdcall lib "cscapi" }
+}

@@ -1,0 +1,16 @@
+type	IMarshal		typedef struct IMarshal IMarshal
+type	IActivationFilter		typedef struct IActivationFilter IActivationFilter
+type	IMalloc		typedef struct IMalloc IMalloc
+type	IStream		typedef struct IStream IStream
+type	IChannelHook		typedef struct IChannelHook IChannelHook
+type	ISurrogate		typedef struct ISurrogate ISurrogate
+type	IAgileReference		typedef struct IAgileReference IAgileReference
+type	COSERVERINFO	pack=8	typedef struct _COSERVERINFO { DWORD dwReserved1; LPWSTR pwszName; COAUTHINFO *pAuthInfo; DWORD dwReserved2; } COSERVERINFO
+type	LPMARSHAL		typedef IMarshal *LPMARSHAL
+type	LPMALLOC		typedef IMalloc *LPMALLOC
+type	MULTI_QI	pack=8	typedef struct tagMULTI_QI { const IID *pIID; IUnknown *pItf; HRESULT hr; } MULTI_QI
+type	LPSTREAM		typedef _SA_annotes3(SAL_name, "__RPC_unique_pointer", "", "1.2") _Group_(_Maybenull_ _SAL_nop_impl_) IStream *LPSTREAM
+type	SOLE_AUTHENTICATION_SERVICE	pack=8	typedef struct tagSOLE_AUTHENTICATION_SERVICE { DWORD dwAuthnSvc; DWORD dwAuthzSvc; OLECHAR *pPrincipalName; HRESULT hr; } SOLE_AUTHENTICATION_SERVICE
+type	LPSURROGATE		typedef _SA_annotes3(SAL_name, "__RPC_unique_pointer", "", "1.2") _Group_(_Maybenull_ _SAL_nop_impl_) ISurrogate *LPSURROGATE
+type	APTTYPEQUALIFIER		typedef enum _APTTYPEQUALIFIER { APTTYPEQUALIFIER_NONE = 0, APTTYPEQUALIFIER_IMPLICIT_MTA = 1, APTTYPEQUALIFIER_NA_ON_MTA = 2, APTTYPEQUALIFIER_NA_ON_STA = 3, APTTYPEQUALIFIER_NA_ON_IMPLICIT_MTA = 4, APTTYPEQUALIFIER_NA_ON_MAINSTA = 5, APTTYPEQUALIFIER_APPLICATION_STA = 6, APTTYPEQUALIFIER_RESERVED_1 = 7 } APTTYPEQUALIFIER
+type	APTTYPE		typedef enum _APTTYPE { APTTYPE_CURRENT = - 1, APTTYPE_STA = 0, APTTYPE_MTA = 1, APTTYPE_NA = 2, APTTYPE_MAINSTA = 3 } APTTYPE

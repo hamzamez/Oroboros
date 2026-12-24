@@ -1,0 +1,40 @@
+fn	MesEncodeIncrementalHandleCreate	dll=rpcrt4 x86=16	RPC_STATUS __stdcall MesEncodeIncrementalHandleCreate(void *UserState, MIDL_ES_ALLOC AllocFn, MIDL_ES_WRITE WriteFn, handle_t *pHandle)
+fn	MesDecodeIncrementalHandleCreate	dll=rpcrt4 x86=12	RPC_STATUS __stdcall MesDecodeIncrementalHandleCreate(void *UserState, MIDL_ES_READ ReadFn, handle_t *pHandle)
+fn	MesIncrementalHandleReset	dll=rpcrt4 x86=24	RPC_STATUS __stdcall MesIncrementalHandleReset(handle_t Handle, void *UserState, MIDL_ES_ALLOC AllocFn, MIDL_ES_WRITE WriteFn, MIDL_ES_READ ReadFn, MIDL_ES_CODE Operation)
+fn	MesEncodeFixedBufferHandleCreate	dll=rpcrt4 x86=16	RPC_STATUS __stdcall MesEncodeFixedBufferHandleCreate(_Out_writes_bytes_(BufferSize) char *pBuffer, _In_ unsigned long BufferSize, _Out_ unsigned long *pEncodedSize, _Out_ handle_t *pHandle)
+fn	MesEncodeDynBufferHandleCreate	dll=rpcrt4 x86=12	RPC_STATUS __stdcall MesEncodeDynBufferHandleCreate(char **pBuffer, _Out_ unsigned long *pEncodedSize, _Out_ handle_t *pHandle)
+fn	MesDecodeBufferHandleCreate	dll=rpcrt4 x86=12	RPC_STATUS __stdcall MesDecodeBufferHandleCreate(_In_reads_bytes_(BufferSize) char *Buffer, _In_ unsigned long BufferSize, _Out_ handle_t *pHandle)
+fn	MesBufferHandleReset	dll=rpcrt4 x86=24	RPC_STATUS __stdcall MesBufferHandleReset(_In_ handle_t Handle, _In_ unsigned long HandleStyle, _In_ MIDL_ES_CODE Operation, _In_opt_ char **pBuffer, _In_ unsigned long BufferSize, _Out_opt_ unsigned long *pEncodedSize)
+fn	MesHandleFree	dll=rpcrt4 x86=4	RPC_STATUS __stdcall MesHandleFree(handle_t Handle)
+fn	MesInqProcEncodingId	dll=rpcrt4 x86=12	RPC_STATUS __stdcall MesInqProcEncodingId(handle_t Handle, PRPC_SYNTAX_IDENTIFIER pInterfaceId, unsigned long *pProcNum)
+fn	NdrMesSimpleTypeAlignSize	dll=rpcrt4 x86=4	size_t __stdcall NdrMesSimpleTypeAlignSize(handle_t)
+fn	NdrMesSimpleTypeDecode	dll=rpcrt4 x86=12	void __stdcall NdrMesSimpleTypeDecode(handle_t Handle, void *pObject, short Size)
+fn	NdrMesSimpleTypeEncode	dll=rpcrt4 x86=16	void __stdcall NdrMesSimpleTypeEncode(handle_t Handle, const MIDL_STUB_DESC *pStubDesc, const void *pObject, short Size)
+fn	NdrMesTypeAlignSize	dll=rpcrt4 x86=16	size_t __stdcall NdrMesTypeAlignSize(handle_t Handle, const MIDL_STUB_DESC *pStubDesc, PFORMAT_STRING pFormatString, const void *pObject)
+fn	NdrMesTypeEncode	dll=rpcrt4 x86=16	void __stdcall NdrMesTypeEncode(handle_t Handle, const MIDL_STUB_DESC *pStubDesc, PFORMAT_STRING pFormatString, const void *pObject)
+fn	NdrMesTypeDecode	dll=rpcrt4 x86=16	void __stdcall NdrMesTypeDecode(handle_t Handle, const MIDL_STUB_DESC *pStubDesc, PFORMAT_STRING pFormatString, void *pObject)
+fn	NdrMesTypeAlignSize2	dll=rpcrt4 x86=20	size_t __stdcall NdrMesTypeAlignSize2(handle_t Handle, const MIDL_TYPE_PICKLING_INFO *pPicklingInfo, const MIDL_STUB_DESC *pStubDesc, PFORMAT_STRING pFormatString, const void *pObject)
+fn	NdrMesTypeEncode2	dll=rpcrt4 x86=20	void __stdcall NdrMesTypeEncode2(handle_t Handle, const MIDL_TYPE_PICKLING_INFO *pPicklingInfo, const MIDL_STUB_DESC *pStubDesc, PFORMAT_STRING pFormatString, const void *pObject)
+fn	NdrMesTypeDecode2	dll=rpcrt4 x86=20	void __stdcall NdrMesTypeDecode2(handle_t Handle, const MIDL_TYPE_PICKLING_INFO *pPicklingInfo, const MIDL_STUB_DESC *pStubDesc, PFORMAT_STRING pFormatString, void *pObject)
+fn	NdrMesTypeFree2	dll=rpcrt4 x86=20	void __stdcall NdrMesTypeFree2(handle_t Handle, const MIDL_TYPE_PICKLING_INFO *pPicklingInfo, const MIDL_STUB_DESC *pStubDesc, PFORMAT_STRING pFormatString, void *pObject)
+fn	NdrMesProcEncodeDecode	dll=rpcrt4 x86=c	void __cdecl NdrMesProcEncodeDecode(handle_t Handle, const MIDL_STUB_DESC *pStubDesc, PFORMAT_STRING pFormatString, ...)
+fn	NdrMesProcEncodeDecode2	dll=rpcrt4 x86=c	CLIENT_CALL_RETURN __cdecl NdrMesProcEncodeDecode2(handle_t Handle, const MIDL_STUB_DESC *pStubDesc, PFORMAT_STRING pFormatString, ...)
+fn	NdrMesTypeAlignSize3	dll=rpcrt4 x86=none	size_t __stdcall NdrMesTypeAlignSize3(handle_t Handle, const MIDL_TYPE_PICKLING_INFO *pPicklingInfo, const MIDL_STUBLESS_PROXY_INFO *pProxyInfo, const unsigned long *ArrTypeOffset[], unsigned long nTypeIndex, const void *pObject)
+fn	NdrMesTypeEncode3	dll=rpcrt4 x86=none	void __stdcall NdrMesTypeEncode3(handle_t Handle, const MIDL_TYPE_PICKLING_INFO *pPicklingInfo, const MIDL_STUBLESS_PROXY_INFO *pProxyInfo, const unsigned long *ArrTypeOffset[], unsigned long nTypeIndex, const void *pObject)
+fn	NdrMesTypeDecode3	dll=rpcrt4 x86=none	void __stdcall NdrMesTypeDecode3(handle_t Handle, const MIDL_TYPE_PICKLING_INFO *pPicklingInfo, const MIDL_STUBLESS_PROXY_INFO *pProxyInfo, const unsigned long *ArrTypeOffset[], unsigned long nTypeIndex, void *pObject)
+fn	NdrMesTypeFree3	dll=rpcrt4 x86=none	void __stdcall NdrMesTypeFree3(handle_t Handle, const MIDL_TYPE_PICKLING_INFO *pPicklingInfo, const MIDL_STUBLESS_PROXY_INFO *pProxyInfo, const unsigned long *ArrTypeOffset[], unsigned long nTypeIndex, void *pObject)
+fn	NdrMesProcEncodeDecode3	dll=rpcrt4 x86=none	CLIENT_CALL_RETURN __cdecl NdrMesProcEncodeDecode3(handle_t Handle, const MIDL_STUBLESS_PROXY_INFO *pProxyInfo, unsigned long nProcNum, void *pReturnValue, ...)
+fn	NdrMesSimpleTypeDecodeAll	dll=rpcrt4 x86=none	void __stdcall NdrMesSimpleTypeDecodeAll(handle_t Handle, const MIDL_STUBLESS_PROXY_INFO *pProxyInfo, void *pObject, short Size)
+fn	NdrMesSimpleTypeEncodeAll	dll=rpcrt4 x86=none	void __stdcall NdrMesSimpleTypeEncodeAll(handle_t Handle, const MIDL_STUBLESS_PROXY_INFO *pProxyInfo, const void *pObject, short Size)
+fn	NdrMesSimpleTypeAlignSizeAll	dll=rpcrt4 x86=none	size_t __stdcall NdrMesSimpleTypeAlignSizeAll(handle_t Handle, const MIDL_STUBLESS_PROXY_INFO *pProxyInfo)
+type	MIDL_ES_CODE		typedef enum { MES_ENCODE, MES_DECODE, MES_ENCODE_NDR64 } MIDL_ES_CODE
+type	MIDL_ES_ALLOC		typedef void(__stdcall *MIDL_ES_ALLOC)(void *state, char **pbuffer, unsigned int *psize)
+type	MIDL_ES_WRITE		typedef void(__stdcall *MIDL_ES_WRITE)(void *state, char *buffer, unsigned int size)
+type	MIDL_ES_READ		typedef void(__stdcall *MIDL_ES_READ)(void *state, char **pbuffer, unsigned int *psize)
+type	MIDL_TYPE_PICKLING_INFO,PMIDL_TYPE_PICKLING_INFO		typedef struct _MIDL_TYPE_PICKLING_INFO { unsigned long Version; unsigned long Flags; UINT_PTR Reserved[3]; } MIDL_TYPE_PICKLING_INFO, *PMIDL_TYPE_PICKLING_INFO
+const	MES_ENCODE	0
+const	MES_DECODE	1
+const	MES_ENCODE_NDR64	2
+const	MES_INCREMENTAL_HANDLE	0
+const	MES_FIXED_BUFFER_HANDLE	1
+const	MES_DYNAMIC_BUFFER_HANDLE	2

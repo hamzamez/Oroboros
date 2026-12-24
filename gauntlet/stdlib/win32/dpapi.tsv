@@ -1,0 +1,27 @@
+fn	CryptProtectData	dll=crypt32 x86=28	BOOL __stdcall CryptProtectData(_In_ DATA_BLOB *pDataIn, _In_opt_ LPCWSTR szDataDescr, _In_opt_ DATA_BLOB *pOptionalEntropy, _Reserved_ PVOID pvReserved, _In_opt_ CRYPTPROTECT_PROMPTSTRUCT *pPromptStruct, _In_ DWORD dwFlags, _Out_ DATA_BLOB *pDataOut)
+fn	CryptUnprotectData	dll=crypt32 x86=28	BOOL __stdcall CryptUnprotectData(_In_ DATA_BLOB *pDataIn, LPWSTR *ppszDataDescr, _In_opt_ DATA_BLOB *pOptionalEntropy, _Reserved_ PVOID pvReserved, _In_opt_ CRYPTPROTECT_PROMPTSTRUCT *pPromptStruct, _In_ DWORD dwFlags, _Out_ DATA_BLOB *pDataOut)
+fn	CryptUpdateProtectedState	dll=crypt32 x86=20	BOOL __stdcall CryptUpdateProtectedState(_In_opt_ PSID pOldSid, _In_opt_ LPCWSTR pwszOldPassword, _In_ DWORD dwFlags, _Out_opt_ DWORD *pdwSuccessCount, _Out_opt_ DWORD *pdwFailureCount)
+fn	CryptProtectMemory	dll=crypt32 x86=12	BOOL __stdcall CryptProtectMemory(_Inout_ LPVOID pDataIn, _In_ DWORD cbDataIn, _In_ DWORD dwFlags)
+fn	CryptUnprotectMemory	dll=crypt32 x86=12	BOOL __stdcall CryptUnprotectMemory(_Inout_ LPVOID pDataIn, _In_ DWORD cbDataIn, _In_ DWORD dwFlags)
+type	CRYPTPROTECT_PROMPTSTRUCT,PCRYPTPROTECT_PROMPTSTRUCT		typedef struct _CRYPTPROTECT_PROMPTSTRUCT { DWORD cbSize; DWORD dwPromptFlags; HWND hwndApp; LPCWSTR szPrompt; } CRYPTPROTECT_PROMPTSTRUCT, *PCRYPTPROTECT_PROMPTSTRUCT
+const	dwFORCE_KEY_PROTECTION_DISABLED	0
+const	dwFORCE_KEY_PROTECTION_USER_SELECT	1
+const	dwFORCE_KEY_PROTECTION_HIGH	2
+const	CRYPTPROTECT_PROMPT_ON_UNPROTECT	1
+const	CRYPTPROTECT_PROMPT_ON_PROTECT	2
+const	CRYPTPROTECT_PROMPT_RESERVED	4
+const	CRYPTPROTECT_PROMPT_STRONG	8
+const	CRYPTPROTECT_PROMPT_REQUIRE_STRONG	16
+const	CRYPTPROTECT_UI_FORBIDDEN	1
+const	CRYPTPROTECT_LOCAL_MACHINE	4
+const	CRYPTPROTECT_CRED_SYNC	8
+const	CRYPTPROTECT_AUDIT	16
+const	CRYPTPROTECT_NO_RECOVERY	32
+const	CRYPTPROTECT_VERIFY_PROTECTION	64
+const	CRYPTPROTECT_CRED_REGENERATE	128
+const	CRYPTPROTECT_FIRST_RESERVED_FLAGVAL	268435455
+const	CRYPTPROTECT_LAST_RESERVED_FLAGVAL	4294967295
+const	CRYPTPROTECTMEMORY_BLOCK_SIZE	16
+const	CRYPTPROTECTMEMORY_SAME_PROCESS	0
+const	CRYPTPROTECTMEMORY_CROSS_PROCESS	1
+const	CRYPTPROTECTMEMORY_SAME_LOGON	2

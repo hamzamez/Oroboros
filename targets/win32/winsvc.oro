@@ -1,0 +1,241 @@
+// winsvc.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/winsvc.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/winsvc {
+    use windows/basetsd
+    use windows/minwindef
+    use windows/winnt
+    pub set SC_ENUM_TYPE = -2^31..2^31-1
+    pub set SC_HANDLE = host "SC_HANDLE__*"
+    pub set SC_STATUS_TYPE = -2^31..2^31-1
+    pub set SERVICE_DIRECTORY_TYPE = -2^31..2^31-1
+    pub set SERVICE_NOTIFY_2A = record { dwVersion ∈ minwindef.DWORD, pfnNotifyCallback ∈ basetsd.ULONG_PTR, pContext ∈ basetsd.ULONG_PTR, dwNotificationStatus ∈ minwindef.DWORD, ServiceStatus ∈ SERVICE_STATUS_PROCESS, dwNotificationTriggered ∈ minwindef.DWORD, pszServiceNames ∈ basetsd.ULONG_PTR }
+    repr SERVICE_NOTIFY_2A c(dwVersion, pfnNotifyCallback, pContext, dwNotificationStatus, ServiceStatus, dwNotificationTriggered, pszServiceNames)
+    pub set SERVICE_REGISTRY_STATE_TYPE = -2^31..2^31-1
+    pub set SERVICE_SHARED_DIRECTORY_TYPE = -2^31..2^31-1
+    pub set SERVICE_SHARED_REGISTRY_STATE_TYPE = -2^31..2^31-1
+    pub set SERVICE_STATUS = record { dwServiceType ∈ minwindef.DWORD, dwCurrentState ∈ minwindef.DWORD, dwControlsAccepted ∈ minwindef.DWORD, dwWin32ExitCode ∈ minwindef.DWORD, dwServiceSpecificExitCode ∈ minwindef.DWORD, dwCheckPoint ∈ minwindef.DWORD, dwWaitHint ∈ minwindef.DWORD }
+    repr SERVICE_STATUS c(dwServiceType, dwCurrentState, dwControlsAccepted, dwWin32ExitCode, dwServiceSpecificExitCode, dwCheckPoint, dwWaitHint)
+    pub set SERVICE_STATUS_HANDLE = host "SERVICE_STATUS_HANDLE__*"
+    pub set SERVICE_STATUS_PROCESS = record { dwServiceType ∈ minwindef.DWORD, dwCurrentState ∈ minwindef.DWORD, dwControlsAccepted ∈ minwindef.DWORD, dwWin32ExitCode ∈ minwindef.DWORD, dwServiceSpecificExitCode ∈ minwindef.DWORD, dwCheckPoint ∈ minwindef.DWORD, dwWaitHint ∈ minwindef.DWORD, dwProcessId ∈ minwindef.DWORD, dwServiceFlags ∈ minwindef.DWORD }
+    repr SERVICE_STATUS_PROCESS c(dwServiceType, dwCurrentState, dwControlsAccepted, dwWin32ExitCode, dwServiceSpecificExitCode, dwCheckPoint, dwWaitHint, dwProcessId, dwServiceFlags)
+    pub set SERVICE_TABLE_ENTRYA = record { lpServiceName ∈ basetsd.ULONG_PTR, lpServiceProc ∈ basetsd.ULONG_PTR }
+    repr SERVICE_TABLE_ENTRYA c(lpServiceName, lpServiceProc)
+    pub fn ChangeServiceConfigA(hService ∈ SC_HANDLE, dwServiceType ∈ minwindef.DWORD, dwStartType ∈ minwindef.DWORD, dwErrorControl ∈ minwindef.DWORD, lpBinaryPathName ∈ String, lpLoadOrderGroup ∈ String, lpDependencies ∈ String, lpServiceStartName ∈ String, lpPassword ∈ String, lpDisplayName ∈ String) (lpdwTagId ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where nulfree(lpBinaryPathName) && nulfree(lpLoadOrderGroup) && nulfree(lpDependencies) && nulfree(lpServiceStartName) && nulfree(lpPassword) && nulfree(lpDisplayName) { host expr call ChangeServiceConfigA(hService, dwServiceType, dwStartType, dwErrorControl, lpBinaryPathName, lpLoadOrderGroup, &lpdwTagId, lpDependencies, lpServiceStartName, lpPassword, lpDisplayName) stdcall lib "advapi32" }
+    pub fn ChangeServiceConfigA_null(hService ∈ SC_HANDLE, dwServiceType ∈ minwindef.DWORD, dwStartType ∈ minwindef.DWORD, dwErrorControl ∈ minwindef.DWORD) (lpdwTagId ∈ minwindef.DWORD, r ∈ minwindef.BOOL) { host expr call ChangeServiceConfigA(hService, dwServiceType, dwStartType, dwErrorControl, NULL, NULL, &lpdwTagId, NULL, NULL, NULL, NULL) stdcall lib "advapi32" }
+    pub fn ChangeServiceConfig2A(hService ∈ SC_HANDLE, dwInfoLevel ∈ minwindef.DWORD, lpInfo ∈ Option(ptr)) (r ∈ minwindef.BOOL) { host expr call ChangeServiceConfig2A stdcall lib "advapi32" }
+    pub fn CloseServiceHandle(hSCObject ∈ SC_HANDLE) (r ∈ minwindef.BOOL) { host expr call CloseServiceHandle stdcall lib "advapi32" }
+    pub fn ControlService(hService ∈ SC_HANDLE, dwControl ∈ minwindef.DWORD) (lpServiceStatus ∈ SERVICE_STATUS, r ∈ minwindef.BOOL) { host expr call ControlService(hService, dwControl, &lpServiceStatus) stdcall lib "advapi32" }
+    pub fn CreateServiceA(hSCManager ∈ SC_HANDLE, lpServiceName ∈ String, lpDisplayName ∈ String, dwDesiredAccess ∈ minwindef.DWORD, dwServiceType ∈ minwindef.DWORD, dwStartType ∈ minwindef.DWORD, dwErrorControl ∈ minwindef.DWORD, lpBinaryPathName ∈ String, lpLoadOrderGroup ∈ String, lpDependencies ∈ String, lpServiceStartName ∈ String, lpPassword ∈ String) (lpdwTagId ∈ minwindef.DWORD, r ∈ Option(SC_HANDLE)) where nulfree(lpServiceName) && nulfree(lpDisplayName) && nulfree(lpBinaryPathName) && nulfree(lpLoadOrderGroup) && nulfree(lpDependencies) && nulfree(lpServiceStartName) && nulfree(lpPassword) { host expr call CreateServiceA(hSCManager, lpServiceName, lpDisplayName, dwDesiredAccess, dwServiceType, dwStartType, dwErrorControl, lpBinaryPathName, lpLoadOrderGroup, &lpdwTagId, lpDependencies, lpServiceStartName, lpPassword) stdcall lib "advapi32" niche NULL }
+    pub fn CreateServiceA_null(hSCManager ∈ SC_HANDLE, lpServiceName ∈ String, dwDesiredAccess ∈ minwindef.DWORD, dwServiceType ∈ minwindef.DWORD, dwStartType ∈ minwindef.DWORD, dwErrorControl ∈ minwindef.DWORD) (lpdwTagId ∈ minwindef.DWORD, r ∈ Option(SC_HANDLE)) where nulfree(lpServiceName) { host expr call CreateServiceA(hSCManager, lpServiceName, NULL, dwDesiredAccess, dwServiceType, dwStartType, dwErrorControl, NULL, NULL, &lpdwTagId, NULL, NULL, NULL) stdcall lib "advapi32" niche NULL }
+    pub fn DeleteService(hService ∈ SC_HANDLE) (r ∈ minwindef.BOOL) { host expr call DeleteService stdcall lib "advapi32" }
+    pub fn EnumDependentServicesA(hService ∈ SC_HANDLE, dwServiceState ∈ minwindef.DWORD, lpServices ∈ Array(0..255) inout) (pcbBytesNeeded ∈ minwindef.DWORD, lpServicesReturned ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where len(lpServices) <= 2^32-1 { host expr call EnumDependentServicesA(hService, dwServiceState, lpServices, len(lpServices), &pcbBytesNeeded, &lpServicesReturned) stdcall lib "advapi32" }
+    pub fn EnumServicesStatusA(hSCManager ∈ SC_HANDLE, dwServiceType ∈ minwindef.DWORD, dwServiceState ∈ minwindef.DWORD, lpServices ∈ Array(0..255) inout, lpResumeHandle ∈ Option(ptr)) (pcbBytesNeeded ∈ minwindef.DWORD, lpServicesReturned ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where len(lpServices) <= 2^32-1 { host expr call EnumServicesStatusA(hSCManager, dwServiceType, dwServiceState, lpServices, len(lpServices), &pcbBytesNeeded, &lpServicesReturned, lpResumeHandle) stdcall lib "advapi32" }
+    pub fn EnumServicesStatusA_lpResumeHandle(hSCManager ∈ SC_HANDLE, dwServiceType ∈ minwindef.DWORD, dwServiceState ∈ minwindef.DWORD, lpServices ∈ Array(0..255) inout, lpResumeHandle ∈ minwindef.DWORD inout) (pcbBytesNeeded ∈ minwindef.DWORD, lpServicesReturned ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where len(lpServices) <= 2^32-1 { host expr call EnumServicesStatusA(hSCManager, dwServiceType, dwServiceState, lpServices, len(lpServices), &pcbBytesNeeded, &lpServicesReturned, &lpResumeHandle) stdcall lib "advapi32" }
+    pub fn EnumServicesStatusExA(hSCManager ∈ SC_HANDLE, InfoLevel ∈ SC_ENUM_TYPE, dwServiceType ∈ minwindef.DWORD, dwServiceState ∈ minwindef.DWORD, lpServices ∈ Array(0..255) inout, lpResumeHandle ∈ Option(ptr), pszGroupName ∈ String) (pcbBytesNeeded ∈ minwindef.DWORD, lpServicesReturned ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where len(lpServices) <= 2^32-1 && nulfree(pszGroupName) { host expr call EnumServicesStatusExA(hSCManager, InfoLevel, dwServiceType, dwServiceState, lpServices, len(lpServices), &pcbBytesNeeded, &lpServicesReturned, lpResumeHandle, pszGroupName) stdcall lib "advapi32" }
+    pub fn EnumServicesStatusExA_null(hSCManager ∈ SC_HANDLE, InfoLevel ∈ SC_ENUM_TYPE, dwServiceType ∈ minwindef.DWORD, dwServiceState ∈ minwindef.DWORD, lpServices ∈ Array(0..255) inout, lpResumeHandle ∈ Option(ptr)) (pcbBytesNeeded ∈ minwindef.DWORD, lpServicesReturned ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where len(lpServices) <= 2^32-1 { host expr call EnumServicesStatusExA(hSCManager, InfoLevel, dwServiceType, dwServiceState, lpServices, len(lpServices), &pcbBytesNeeded, &lpServicesReturned, lpResumeHandle, NULL) stdcall lib "advapi32" }
+    pub fn EnumServicesStatusExA_lpResumeHandle(hSCManager ∈ SC_HANDLE, InfoLevel ∈ SC_ENUM_TYPE, dwServiceType ∈ minwindef.DWORD, dwServiceState ∈ minwindef.DWORD, lpServices ∈ Array(0..255) inout, lpResumeHandle ∈ minwindef.DWORD inout, pszGroupName ∈ String) (pcbBytesNeeded ∈ minwindef.DWORD, lpServicesReturned ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where len(lpServices) <= 2^32-1 && nulfree(pszGroupName) { host expr call EnumServicesStatusExA(hSCManager, InfoLevel, dwServiceType, dwServiceState, lpServices, len(lpServices), &pcbBytesNeeded, &lpServicesReturned, &lpResumeHandle, pszGroupName) stdcall lib "advapi32" }
+    pub fn GetServiceKeyNameA(hSCManager ∈ SC_HANDLE, lpDisplayName ∈ String, lpServiceName ∈ Array(0..255) inout, lpcchBuffer ∈ minwindef.DWORD inout) (r ∈ minwindef.BOOL) where nulfree(lpDisplayName) && lpcchBuffer <= len(lpServiceName) { host expr call GetServiceKeyNameA(hSCManager, lpDisplayName, lpServiceName, &lpcchBuffer) stdcall lib "advapi32" }
+    pub fn GetServiceDisplayNameA(hSCManager ∈ SC_HANDLE, lpServiceName ∈ String, lpDisplayName ∈ Array(0..255) inout, lpcchBuffer ∈ minwindef.DWORD inout) (r ∈ minwindef.BOOL) where nulfree(lpServiceName) && lpcchBuffer <= len(lpDisplayName) { host expr call GetServiceDisplayNameA(hSCManager, lpServiceName, lpDisplayName, &lpcchBuffer) stdcall lib "advapi32" }
+    pub fn NotifyBootConfigStatus(BootAcceptable ∈ minwindef.BOOL) (r ∈ minwindef.BOOL) { host expr call NotifyBootConfigStatus stdcall lib "advapi32" }
+    pub fn OpenSCManagerA(lpMachineName ∈ String, lpDatabaseName ∈ String, dwDesiredAccess ∈ minwindef.DWORD) (r ∈ Option(SC_HANDLE)) where nulfree(lpMachineName) && nulfree(lpDatabaseName) { host expr call OpenSCManagerA stdcall lib "advapi32" niche NULL }
+    pub fn OpenSCManagerA_null(dwDesiredAccess ∈ minwindef.DWORD) (r ∈ Option(SC_HANDLE)) { host expr call OpenSCManagerA(NULL, NULL, dwDesiredAccess) stdcall lib "advapi32" niche NULL }
+    pub fn OpenServiceA(hSCManager ∈ SC_HANDLE, lpServiceName ∈ String, dwDesiredAccess ∈ minwindef.DWORD) (r ∈ Option(SC_HANDLE)) where nulfree(lpServiceName) { host expr call OpenServiceA stdcall lib "advapi32" niche NULL }
+    pub fn QueryServiceConfigA(hService ∈ SC_HANDLE, lpServiceConfig ∈ Array(0..255) inout) (pcbBytesNeeded ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where len(lpServiceConfig) <= 2^32-1 { host expr call QueryServiceConfigA(hService, lpServiceConfig, len(lpServiceConfig), &pcbBytesNeeded) stdcall lib "advapi32" }
+    pub fn QueryServiceConfig2A(hService ∈ SC_HANDLE, dwInfoLevel ∈ minwindef.DWORD, lpBuffer ∈ Array(0..255) inout) (pcbBytesNeeded ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where len(lpBuffer) <= 2^32-1 { host expr call QueryServiceConfig2A(hService, dwInfoLevel, lpBuffer, len(lpBuffer), &pcbBytesNeeded) stdcall lib "advapi32" }
+    pub fn QueryServiceLockStatusA(hSCManager ∈ SC_HANDLE, lpLockStatus ∈ Array(0..255) inout) (pcbBytesNeeded ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where len(lpLockStatus) <= 2^32-1 { host expr call QueryServiceLockStatusA(hSCManager, lpLockStatus, len(lpLockStatus), &pcbBytesNeeded) stdcall lib "advapi32" }
+    pub fn QueryServiceObjectSecurity(hService ∈ SC_HANDLE, dwSecurityInformation ∈ winnt.SECURITY_INFORMATION, lpSecurityDescriptor ∈ Array(0..255) inout) (pcbBytesNeeded ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where len(lpSecurityDescriptor) <= 2^32-1 { host expr call QueryServiceObjectSecurity(hService, dwSecurityInformation, lpSecurityDescriptor, len(lpSecurityDescriptor), &pcbBytesNeeded) stdcall lib "advapi32" }
+    pub fn QueryServiceStatus(hService ∈ SC_HANDLE) (lpServiceStatus ∈ SERVICE_STATUS, r ∈ minwindef.BOOL) { host expr call QueryServiceStatus(hService, &lpServiceStatus) stdcall lib "advapi32" }
+    pub fn QueryServiceStatusEx(hService ∈ SC_HANDLE, InfoLevel ∈ SC_STATUS_TYPE, lpBuffer ∈ Array(0..255) inout) (pcbBytesNeeded ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where len(lpBuffer) <= 2^32-1 { host expr call QueryServiceStatusEx(hService, InfoLevel, lpBuffer, len(lpBuffer), &pcbBytesNeeded) stdcall lib "advapi32" }
+    pub fn SetServiceStatus(hServiceStatus ∈ SERVICE_STATUS_HANDLE, lpServiceStatus ∈ SERVICE_STATUS) (r ∈ minwindef.BOOL) { host expr call SetServiceStatus(hServiceStatus, &lpServiceStatus) stdcall lib "advapi32" }
+    pub fn WaitServiceState(hService ∈ SC_HANDLE, dwNotify ∈ minwindef.DWORD, dwTimeout ∈ minwindef.DWORD, hCancelEvent ∈ Option(winnt.HANDLE)) (r ∈ minwindef.DWORD) { host expr call WaitServiceState stdcall lib "advapi32" }
+    pub SC_GROUP_IDENTIFIERW = 43
+    pub SC_GROUP_IDENTIFIERA = 43
+    pub SC_GROUP_IDENTIFIER = 43
+    pub SERVICE_NO_CHANGE = 4294967295
+    pub SERVICE_ACTIVE = 1
+    pub SERVICE_INACTIVE = 2
+    pub SERVICE_STATE_ALL = 3
+    pub SERVICE_CONTROL_STOP = 1
+    pub SERVICE_CONTROL_PAUSE = 2
+    pub SERVICE_CONTROL_CONTINUE = 3
+    pub SERVICE_CONTROL_INTERROGATE = 4
+    pub SERVICE_CONTROL_SHUTDOWN = 5
+    pub SERVICE_CONTROL_PARAMCHANGE = 6
+    pub SERVICE_CONTROL_NETBINDADD = 7
+    pub SERVICE_CONTROL_NETBINDREMOVE = 8
+    pub SERVICE_CONTROL_NETBINDENABLE = 9
+    pub SERVICE_CONTROL_NETBINDDISABLE = 10
+    pub SERVICE_CONTROL_DEVICEEVENT = 11
+    pub SERVICE_CONTROL_HARDWAREPROFILECHANGE = 12
+    pub SERVICE_CONTROL_POWEREVENT = 13
+    pub SERVICE_CONTROL_SESSIONCHANGE = 14
+    pub SERVICE_CONTROL_PRESHUTDOWN = 15
+    pub SERVICE_CONTROL_TIMECHANGE = 16
+    pub SERVICE_CONTROL_TRIGGEREVENT = 32
+    pub SERVICE_CONTROL_LOWRESOURCES = 96
+    pub SERVICE_CONTROL_SYSTEMLOWRESOURCES = 97
+    pub SERVICE_STOPPED = 1
+    pub SERVICE_START_PENDING = 2
+    pub SERVICE_STOP_PENDING = 3
+    pub SERVICE_RUNNING = 4
+    pub SERVICE_CONTINUE_PENDING = 5
+    pub SERVICE_PAUSE_PENDING = 6
+    pub SERVICE_PAUSED = 7
+    pub SERVICE_ACCEPT_STOP = 1
+    pub SERVICE_ACCEPT_PAUSE_CONTINUE = 2
+    pub SERVICE_ACCEPT_SHUTDOWN = 4
+    pub SERVICE_ACCEPT_PARAMCHANGE = 8
+    pub SERVICE_ACCEPT_NETBINDCHANGE = 16
+    pub SERVICE_ACCEPT_HARDWAREPROFILECHANGE = 32
+    pub SERVICE_ACCEPT_POWEREVENT = 64
+    pub SERVICE_ACCEPT_SESSIONCHANGE = 128
+    pub SERVICE_ACCEPT_PRESHUTDOWN = 256
+    pub SERVICE_ACCEPT_TIMECHANGE = 512
+    pub SERVICE_ACCEPT_TRIGGEREVENT = 1024
+    pub SERVICE_ACCEPT_USER_LOGOFF = 2048
+    pub SERVICE_ACCEPT_LOWRESOURCES = 8192
+    pub SERVICE_ACCEPT_SYSTEMLOWRESOURCES = 16384
+    pub SC_MANAGER_CONNECT = 1
+    pub SC_MANAGER_CREATE_SERVICE = 2
+    pub SC_MANAGER_ENUMERATE_SERVICE = 4
+    pub SC_MANAGER_LOCK = 8
+    pub SC_MANAGER_QUERY_LOCK_STATUS = 16
+    pub SC_MANAGER_MODIFY_BOOT_CONFIG = 32
+    pub SC_MANAGER_ALL_ACCESS = 983103
+    pub SERVICE_QUERY_CONFIG = 1
+    pub SERVICE_CHANGE_CONFIG = 2
+    pub SERVICE_QUERY_STATUS = 4
+    pub SERVICE_ENUMERATE_DEPENDENTS = 8
+    pub SERVICE_START = 16
+    pub SERVICE_STOP = 32
+    pub SERVICE_PAUSE_CONTINUE = 64
+    pub SERVICE_INTERROGATE = 128
+    pub SERVICE_USER_DEFINED_CONTROL = 256
+    pub SERVICE_ALL_ACCESS = 983551
+    pub SERVICE_RUNS_IN_SYSTEM_PROCESS = 1
+    pub SERVICE_CONFIG_DESCRIPTION = 1
+    pub SERVICE_CONFIG_FAILURE_ACTIONS = 2
+    pub SERVICE_CONFIG_DELAYED_AUTO_START_INFO = 3
+    pub SERVICE_CONFIG_FAILURE_ACTIONS_FLAG = 4
+    pub SERVICE_CONFIG_SERVICE_SID_INFO = 5
+    pub SERVICE_CONFIG_REQUIRED_PRIVILEGES_INFO = 6
+    pub SERVICE_CONFIG_PRESHUTDOWN_INFO = 7
+    pub SERVICE_CONFIG_TRIGGER_INFO = 8
+    pub SERVICE_CONFIG_PREFERRED_NODE = 9
+    pub SERVICE_CONFIG_LAUNCH_PROTECTED = 12
+    pub SERVICE_NOTIFY_STATUS_CHANGE_1 = 1
+    pub SERVICE_NOTIFY_STATUS_CHANGE_2 = 2
+    pub SERVICE_NOTIFY_STATUS_CHANGE = 2
+    pub SERVICE_NOTIFY_STOPPED = 1
+    pub SERVICE_NOTIFY_START_PENDING = 2
+    pub SERVICE_NOTIFY_STOP_PENDING = 4
+    pub SERVICE_NOTIFY_RUNNING = 8
+    pub SERVICE_NOTIFY_CONTINUE_PENDING = 16
+    pub SERVICE_NOTIFY_PAUSE_PENDING = 32
+    pub SERVICE_NOTIFY_PAUSED = 64
+    pub SERVICE_NOTIFY_CREATED = 128
+    pub SERVICE_NOTIFY_DELETED = 256
+    pub SERVICE_NOTIFY_DELETE_PENDING = 512
+    pub SERVICE_STOP_REASON_FLAG_MIN = 0
+    pub SERVICE_STOP_REASON_FLAG_UNPLANNED = 268435456
+    pub SERVICE_STOP_REASON_FLAG_CUSTOM = 536870912
+    pub SERVICE_STOP_REASON_FLAG_PLANNED = 1073741824
+    pub SERVICE_STOP_REASON_FLAG_MAX = 2147483648
+    pub SERVICE_STOP_REASON_MAJOR_MIN = 0
+    pub SERVICE_STOP_REASON_MAJOR_OTHER = 65536
+    pub SERVICE_STOP_REASON_MAJOR_HARDWARE = 131072
+    pub SERVICE_STOP_REASON_MAJOR_OPERATINGSYSTEM = 196608
+    pub SERVICE_STOP_REASON_MAJOR_SOFTWARE = 262144
+    pub SERVICE_STOP_REASON_MAJOR_APPLICATION = 327680
+    pub SERVICE_STOP_REASON_MAJOR_NONE = 393216
+    pub SERVICE_STOP_REASON_MAJOR_MAX = 458752
+    pub SERVICE_STOP_REASON_MAJOR_MIN_CUSTOM = 4194304
+    pub SERVICE_STOP_REASON_MAJOR_MAX_CUSTOM = 16711680
+    pub SERVICE_STOP_REASON_MINOR_MIN = 0
+    pub SERVICE_STOP_REASON_MINOR_OTHER = 1
+    pub SERVICE_STOP_REASON_MINOR_MAINTENANCE = 2
+    pub SERVICE_STOP_REASON_MINOR_INSTALLATION = 3
+    pub SERVICE_STOP_REASON_MINOR_UPGRADE = 4
+    pub SERVICE_STOP_REASON_MINOR_RECONFIG = 5
+    pub SERVICE_STOP_REASON_MINOR_HUNG = 6
+    pub SERVICE_STOP_REASON_MINOR_UNSTABLE = 7
+    pub SERVICE_STOP_REASON_MINOR_DISK = 8
+    pub SERVICE_STOP_REASON_MINOR_NETWORKCARD = 9
+    pub SERVICE_STOP_REASON_MINOR_ENVIRONMENT = 10
+    pub SERVICE_STOP_REASON_MINOR_HARDWARE_DRIVER = 11
+    pub SERVICE_STOP_REASON_MINOR_OTHERDRIVER = 12
+    pub SERVICE_STOP_REASON_MINOR_SERVICEPACK = 13
+    pub SERVICE_STOP_REASON_MINOR_SOFTWARE_UPDATE = 14
+    pub SERVICE_STOP_REASON_MINOR_SECURITYFIX = 15
+    pub SERVICE_STOP_REASON_MINOR_SECURITY = 16
+    pub SERVICE_STOP_REASON_MINOR_NETWORK_CONNECTIVITY = 17
+    pub SERVICE_STOP_REASON_MINOR_WMI = 18
+    pub SERVICE_STOP_REASON_MINOR_SERVICEPACK_UNINSTALL = 19
+    pub SERVICE_STOP_REASON_MINOR_SOFTWARE_UPDATE_UNINSTALL = 20
+    pub SERVICE_STOP_REASON_MINOR_SECURITYFIX_UNINSTALL = 21
+    pub SERVICE_STOP_REASON_MINOR_MMC = 22
+    pub SERVICE_STOP_REASON_MINOR_NONE = 23
+    pub SERVICE_STOP_REASON_MINOR_MEMOTYLIMIT = 24
+    pub SERVICE_STOP_REASON_MINOR_MAX = 25
+    pub SERVICE_STOP_REASON_MINOR_MIN_CUSTOM = 256
+    pub SERVICE_STOP_REASON_MINOR_MAX_CUSTOM = 65535
+    pub SERVICE_CONTROL_STATUS_REASON_INFO = 1
+    pub SERVICE_SID_TYPE_NONE = 0
+    pub SERVICE_SID_TYPE_UNRESTRICTED = 1
+    pub SERVICE_SID_TYPE_RESTRICTED = 3
+    pub SERVICE_TRIGGER_TYPE_DEVICE_INTERFACE_ARRIVAL = 1
+    pub SERVICE_TRIGGER_TYPE_IP_ADDRESS_AVAILABILITY = 2
+    pub SERVICE_TRIGGER_TYPE_DOMAIN_JOIN = 3
+    pub SERVICE_TRIGGER_TYPE_FIREWALL_PORT_EVENT = 4
+    pub SERVICE_TRIGGER_TYPE_GROUP_POLICY = 5
+    pub SERVICE_TRIGGER_TYPE_NETWORK_ENDPOINT = 6
+    pub SERVICE_TRIGGER_TYPE_CUSTOM_SYSTEM_STATE_CHANGE = 7
+    pub SERVICE_TRIGGER_TYPE_CUSTOM = 20
+    pub SERVICE_TRIGGER_TYPE_AGGREGATE = 30
+    pub SERVICE_TRIGGER_DATA_TYPE_BINARY = 1
+    pub SERVICE_TRIGGER_DATA_TYPE_STRING = 2
+    pub SERVICE_TRIGGER_DATA_TYPE_LEVEL = 3
+    pub SERVICE_TRIGGER_DATA_TYPE_KEYWORD_ANY = 4
+    pub SERVICE_TRIGGER_DATA_TYPE_KEYWORD_ALL = 5
+    pub SERVICE_START_REASON_DEMAND = 1
+    pub SERVICE_START_REASON_AUTO = 2
+    pub SERVICE_START_REASON_TRIGGER = 4
+    pub SERVICE_START_REASON_RESTART_ON_FAILURE = 8
+    pub SERVICE_START_REASON_DELAYEDAUTO = 16
+    pub SERVICE_DYNAMIC_INFORMATION_LEVEL_START_REASON = 1
+    pub SERVICE_LAUNCH_PROTECTED_NONE = 0
+    pub SERVICE_LAUNCH_PROTECTED_WINDOWS = 1
+    pub SERVICE_LAUNCH_PROTECTED_WINDOWS_LIGHT = 2
+    pub SERVICE_LAUNCH_PROTECTED_ANTIMALWARE_LIGHT = 3
+    pub SERVICE_TRIGGER_ACTION_SERVICE_START = 1
+    pub SERVICE_TRIGGER_ACTION_SERVICE_STOP = 2
+    pub SC_ACTION_NONE = 0
+    pub SC_ACTION_RESTART = 1
+    pub SC_ACTION_REBOOT = 2
+    pub SC_ACTION_RUN_COMMAND = 3
+    pub SC_ACTION_OWN_RESTART = 4
+    pub SC_STATUS_PROCESS_INFO = 0
+    pub SC_ENUM_PROCESS_INFO = 0
+    pub SC_EVENT_DATABASE_CHANGE = 0
+    pub SC_EVENT_PROPERTY_CHANGE = 1
+    pub SC_EVENT_STATUS_CHANGE = 2
+    pub ServiceRegistryStateParameters = 0
+    pub ServiceRegistryStatePersistent = 1
+    pub MaxServiceRegistryStateType = 2
+    pub ServiceDirectoryPersistentState = 0
+    pub ServiceDirectoryTypeMax = 1
+    pub ServiceSharedRegistryPersistentState = 0
+    pub ServiceSharedDirectoryPersistentState = 0
+}
+// left out, SERVICE_NOTIFY_2A: it holds an address, and a program has none to give: NotifyServiceStatusChangeA
+// left out, SERVICE_TABLE_ENTRYA: it holds an address, and a program has none to give: StartServiceCtrlDispatcherA
+// left out, UTF-16 text: GetServiceDirectory, GetSharedServiceDirectory
+// left out, a handle answered through a pointer: GetServiceRegistryStateKey, GetSharedServiceRegistryStateKey
+// left out, a pointer to what the header does not say: ControlServiceExA
+// left out, a pointer whose direction the header does not say: QueryServiceDynamicInformation
+// left out, a table of addresses: StartServiceA
+// left out, an address, PSECURITY_DESCRIPTOR: SetServiceObjectSecurity
+// left out, an address, SC_LOCK: UnlockServiceDatabase
+// left out, it answers an address: LockServiceDatabase
+// left out, it is given a function, and SAL does not say until when the host calls it: RegisterServiceCtrlHandlerA, RegisterServiceCtrlHandlerExA
+// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): ChangeServiceConfig2W, ChangeServiceConfigW, ControlServiceExW, CreateServiceW, EnumDependentServicesW, EnumServicesStatusExW, EnumServicesStatusW, GetServiceDisplayNameW, GetServiceKeyNameW, NotifyServiceStatusChangeW, OpenSCManagerW, OpenServiceW, QueryServiceConfig2W, QueryServiceConfigW, QueryServiceLockStatusW, RegisterServiceCtrlHandlerExW, RegisterServiceCtrlHandlerW, StartServiceCtrlDispatcherW, StartServiceW

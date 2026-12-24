@@ -1,0 +1,9 @@
+// systemtopologyapi.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/systemtopologyapi.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/systemtopologyapi {
+    use windows/minwindef
+    pub fn GetNumaHighestNodeNumber() (HighestNodeNumber ∈ minwindef.ULONG, r ∈ minwindef.BOOL) { host expr call GetNumaHighestNodeNumber(&HighestNodeNumber) stdcall lib "kernel32" }
+    pub fn GetNumaProximityNodeEx(ProximityId ∈ minwindef.ULONG) (NodeNumber ∈ minwindef.USHORT, r ∈ minwindef.BOOL) { host expr call GetNumaProximityNodeEx(ProximityId, &NodeNumber) stdcall lib "kernel32" }
+}
+// left out, GROUP_AFFINITY: its field Reserved is an array of WORD, and only bytes are held inside a record: GetNumaNodeProcessorMaskEx
+// left out, a table of GROUP_AFFINITY, and a C table here is of bytes: GetNumaNodeProcessorMask2

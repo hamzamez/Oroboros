@@ -1,0 +1,8 @@
+// profinfo.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/profinfo.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/profinfo {
+    use windows/minwindef
+    use windows/winnt
+    pub set PROFILEINFOA = record { dwSize ∈ minwindef.DWORD, dwFlags ∈ minwindef.DWORD, lpUserName ∈ Option(String), lpProfilePath ∈ Option(String), lpDefaultPath ∈ Option(String), lpServerName ∈ Option(String), lpPolicyPath ∈ Option(String), hProfile ∈ Option(winnt.HANDLE) }
+    repr PROFILEINFOA c(dwSize, dwFlags, lpUserName, lpProfilePath, lpDefaultPath, lpServerName, lpPolicyPath, hProfile)
+}

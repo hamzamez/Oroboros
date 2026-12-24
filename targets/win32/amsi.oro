@@ -1,0 +1,45 @@
+// amsi.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/amsi.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/amsi {
+    use windows/minwindef
+    use windows/winnt
+    pub set AMSI_RESULT = -2^31..2^31-1
+    pub set HAMSICONTEXT = host "HAMSICONTEXT__*"
+    pub set HAMSISESSION = host "HAMSISESSION__*"
+    pub fn AmsiUninitialize(amsiContext ∈ HAMSICONTEXT) () { host stmt call AmsiUninitialize stdcall lib "amsi" }
+    pub fn AmsiCloseSession(amsiContext ∈ HAMSICONTEXT, amsiSession ∈ HAMSISESSION) () { host stmt call AmsiCloseSession stdcall lib "amsi" }
+    pub fn AmsiScanBuffer(amsiContext ∈ HAMSICONTEXT, buffer ∈ Array(0..255), contentName ∈ Option(ptr), amsiSession ∈ Option(HAMSISESSION)) (result ∈ AMSI_RESULT, r ∈ winnt.HRESULT) where len(buffer) <= 2^32-1 ensure buffer' == buffer { host expr call AmsiScanBuffer(amsiContext, buffer, len(buffer), contentName, amsiSession, &result) stdcall lib "amsi" }
+    pub fn AmsiNotifyOperation(amsiContext ∈ HAMSICONTEXT, buffer ∈ Array(0..255), contentName ∈ Option(ptr)) (result ∈ AMSI_RESULT, r ∈ winnt.HRESULT) where len(buffer) <= 2^32-1 ensure buffer' == buffer { host expr call AmsiNotifyOperation(amsiContext, buffer, len(buffer), contentName, &result) stdcall lib "amsi" }
+    pub AMSI_RESULT_CLEAN = 0
+    pub AMSI_RESULT_NOT_DETECTED = 1
+    pub AMSI_RESULT_BLOCKED_BY_ADMIN_START = 16384
+    pub AMSI_RESULT_BLOCKED_BY_ADMIN_END = 20479
+    pub AMSI_RESULT_DETECTED = 32768
+    pub AMSI_ATTRIBUTE_APP_NAME = 0
+    pub AMSI_ATTRIBUTE_CONTENT_NAME = 1
+    pub AMSI_ATTRIBUTE_CONTENT_SIZE = 2
+    pub AMSI_ATTRIBUTE_CONTENT_ADDRESS = 3
+    pub AMSI_ATTRIBUTE_SESSION = 4
+    pub AMSI_ATTRIBUTE_REDIRECT_CHAIN_SIZE = 5
+    pub AMSI_ATTRIBUTE_REDIRECT_CHAIN_ADDRESS = 6
+    pub AMSI_ATTRIBUTE_ALL_SIZE = 7
+    pub AMSI_ATTRIBUTE_ALL_ADDRESS = 8
+    pub AMSI_ATTRIBUTE_QUIET = 9
+    pub AMSI_UAC_REQUEST_TYPE_EXE = 0
+    pub AMSI_UAC_REQUEST_TYPE_COM = 1
+    pub AMSI_UAC_REQUEST_TYPE_MSI = 2
+    pub AMSI_UAC_REQUEST_TYPE_AX = 3
+    pub AMSI_UAC_REQUEST_TYPE_PACKAGED_APP = 4
+    pub AMSI_UAC_REQUEST_TYPE_MAX = 5
+    pub AMSI_UAC_TRUST_STATE_TRUSTED = 0
+    pub AMSI_UAC_TRUST_STATE_UNTRUSTED = 1
+    pub AMSI_UAC_TRUST_STATE_BLOCKED = 2
+    pub AMSI_UAC_TRUST_STATE_MAX = 3
+    pub AMSI_UAC_MSI_ACTION_INSTALL = 0
+    pub AMSI_UAC_MSI_ACTION_UNINSTALL = 1
+    pub AMSI_UAC_MSI_ACTION_UPDATE = 2
+    pub AMSI_UAC_MSI_ACTION_MAINTENANCE = 3
+    pub AMSI_UAC_MSI_ACTION_MAX = 4
+}
+// left out, UTF-16 text: AmsiInitialize, AmsiScanString
+// left out, a handle answered through a pointer: AmsiOpenSession

@@ -1,0 +1,8 @@
+fn	DMORegister	dll=msdmo x86=32	extern HRESULT __stdcall DMORegister(LPCWSTR szName, const IID *const clsidDMO, const GUID *const guidCategory, DWORD dwFlags, DWORD cInTypes, const DMO_PARTIAL_MEDIATYPE *pInTypes, DWORD cOutTypes, const DMO_PARTIAL_MEDIATYPE *pOutTypes)
+fn	DMOUnregister	dll=msdmo x86=8	extern HRESULT __stdcall DMOUnregister(const IID *const clsidDMO, const GUID *const guidCategory)
+fn	DMOEnum	dll=msdmo x86=28	extern HRESULT __stdcall DMOEnum(const GUID *const guidCategory, DWORD dwFlags, DWORD cInTypes, const DMO_PARTIAL_MEDIATYPE *pInTypes, DWORD cOutTypes, const DMO_PARTIAL_MEDIATYPE *pOutTypes, IEnumDMO **ppEnum)
+fn	DMOGetTypes	dll=msdmo x86=28	extern HRESULT __stdcall DMOGetTypes(const IID *const clsidDMO, unsigned long ulInputTypesRequested, unsigned long *pulInputTypesSupplied, DMO_PARTIAL_MEDIATYPE *pInputTypes, unsigned long ulOutputTypesRequested, unsigned long *pulOutputTypesSupplied, DMO_PARTIAL_MEDIATYPE *pOutputTypes)
+fn	DMOGetName	dll=msdmo x86=8	extern HRESULT __stdcall DMOGetName(const IID *const clsidDMO, _Out_writes_(80) WCHAR szName[80])
+type	DMO_PARTIAL_MEDIATYPE,PDMO_PARTIAL_MEDIATYPE		typedef struct _DMO_PARTIAL_MEDIATYPE { GUID type; GUID subtype; } DMO_PARTIAL_MEDIATYPE, *PDMO_PARTIAL_MEDIATYPE
+const	DMO_REGISTERF_IS_KEYED	1
+const	DMO_ENUMF_INCLUDE_KEYED	1

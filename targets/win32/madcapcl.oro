@@ -1,0 +1,12 @@
+// madcapcl.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/madcapcl.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/madcapcl {
+    use windows/minwindef
+    pub set IP_ADDR_FAMILY = 0..2^16-1
+    pub fn McastApiCleanup() () { host stmt call McastApiCleanup stdcall lib "dhcpcsvc" }
+    pub MCAST_CLIENT_ID_LEN = 17
+    pub MCAST_API_CURRENT_VERSION = 1
+    pub MCAST_API_VERSION_0 = 0
+    pub MCAST_API_VERSION_1 = 1
+}
+// left out, a pointer whose direction the header does not say: McastApiStartup, McastEnumerateScopes, McastGenUID, McastReleaseAddress, McastRenewAddress, McastRequestAddress

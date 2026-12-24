@@ -1,0 +1,40 @@
+// objbase.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/objbase.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/objbase {
+    use windows/guiddef
+    use windows/minwindef
+    use windows/windef
+    use windows/winnt
+    pub set COMSD = -2^31..2^31-1
+    pub fn CoBuildVersion() (r ∈ minwindef.DWORD) { host expr call CoBuildVersion stdcall lib "ole32" }
+    pub fn CoInitialize(pvReserved ∈ Option(ptr)) (r ∈ winnt.HRESULT) { host expr call CoInitialize stdcall lib "ole32" }
+    pub fn CoRevokeMallocSpy() (r ∈ winnt.HRESULT) { host expr call CoRevokeMallocSpy stdcall lib "ole32" }
+    pub fn CoRevokeInitializeSpy(uliCookie ∈ winnt.ULARGE_INTEGER) (r ∈ winnt.HRESULT) { host expr call CoRevokeInitializeSpy stdcall lib "ole32" }
+    pub fn CoFreeLibrary(hInst ∈ minwindef.HINSTANCE) () { host stmt call CoFreeLibrary stdcall lib "ole32" }
+    pub fn CoFreeAllLibraries() () { host stmt call CoFreeAllLibraries stdcall lib "ole32" }
+    pub fn DcomChannelSetHResult(pvReserved ∈ Option(ptr), pulReserved ∈ Option(ptr), appsHR ∈ winnt.HRESULT) (r ∈ winnt.HRESULT) { host expr call DcomChannelSetHResult stdcall lib "ole32" }
+    pub fn DcomChannelSetHResult_pulReserved(pvReserved ∈ Option(ptr), pulReserved ∈ minwindef.ULONG inout, appsHR ∈ winnt.HRESULT) (r ∈ winnt.HRESULT) { host expr call DcomChannelSetHResult(pvReserved, &pulReserved, appsHR) stdcall lib "ole32" }
+    pub fn CoIsOle1Class(rclsid ∈ guiddef.GUID) (r ∈ minwindef.BOOL) { host expr call CoIsOle1Class(&rclsid) stdcall lib "ole32" }
+    pub fn CoFileTimeToDosDateTime(lpFileTime ∈ minwindef.FILETIME) (lpDosDate ∈ minwindef.WORD, lpDosTime ∈ minwindef.WORD, r ∈ minwindef.BOOL) { host expr call CoFileTimeToDosDateTime(&lpFileTime, &lpDosDate, &lpDosTime) stdcall lib "ole32" }
+    pub fn CoDosDateTimeToFileTime(nDosDate ∈ minwindef.WORD, nDosTime ∈ minwindef.WORD) (lpFileTime ∈ minwindef.FILETIME, r ∈ minwindef.BOOL) { host expr call CoDosDateTimeToFileTime(nDosDate, nDosTime, &lpFileTime) stdcall lib "ole32" }
+    pub fn CoTreatAsClass(clsidOld ∈ guiddef.GUID, clsidNew ∈ guiddef.GUID) (r ∈ winnt.HRESULT) { host expr call CoTreatAsClass(&clsidOld, &clsidNew) stdcall lib "ole32" }
+    pub MARSHALINTERFACE_MIN = 500
+    pub ASYNC_MODE_COMPATIBILITY = 1
+    pub ASYNC_MODE_DEFAULT = 0
+    pub STGTY_REPEAT = 256
+    pub STG_TOEND = 4294967295
+    pub STG_LAYOUT_SEQUENTIAL = 0
+    pub STG_LAYOUT_INTERLEAVED = 1
+    pub COINIT_APARTMENTTHREADED = 2
+    pub COINIT_MULTITHREADED = 0
+    pub COINIT_DISABLE_OLE1DDE = 4
+    pub COINIT_SPEED_OVER_MEMORY = 8
+    pub SD_LAUNCHPERMISSIONS = 0
+    pub SD_ACCESSPERMISSIONS = 1
+    pub SD_LAUNCHRESTRICTIONS = 2
+    pub SD_ACCESSRESTRICTIONS = 3
+}
+// left out, UTF-16 text: CoGetInstanceFromFile, CoGetObject, CoLoadLibrary, CreateFileMoniker, CreateItemMoniker, CreateStdProgressIndicator, GetClassFile, StgGetIFillLockBytesOnFile, StgOpenLayoutDocfile
+// left out, a COM interface: BindMoniker, CoAllowSetForegroundWindow, CoGetInstanceFromIStorage, CoInstall, CoRegisterChannelHook, CoRegisterInitializeSpy, CoRegisterMallocSpy, MkParseDisplayName, MonikerCommonPrefixWith, MonikerRelativePathTo, StgGetIFillLockBytesOnILockBytes, StgOpenAsyncDocfileOnIFillLockBytes
+// left out, a pointer whose direction the header does not say: CoGetSystemSecurityPermissions, CoRegisterMessageFilter, CreateAntiMoniker, CreateBindCtx, CreateClassMoniker, CreateDataAdviseHolder, CreateGenericComposite, CreateObjrefMoniker, CreatePointerMoniker, GetRunningObjectTable
+// left out, an address answered through a pointer: CreateDataCache

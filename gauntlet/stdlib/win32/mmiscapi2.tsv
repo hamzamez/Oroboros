@@ -1,0 +1,10 @@
+fn	timeSetEvent	dll=winmm x86=20	__declspec(dllimport) MMRESULT __stdcall timeSetEvent(_In_ UINT uDelay, _In_ UINT uResolution, _In_ LPTIMECALLBACK fptc, _In_ DWORD_PTR dwUser, _In_ UINT fuEvent)
+fn	timeKillEvent	dll=winmm x86=4	__declspec(dllimport) MMRESULT __stdcall timeKillEvent(_In_ UINT uTimerID)
+type	TIMECALLBACK		typedef void(__stdcall TIMECALLBACK)(UINT uTimerID, UINT uMsg, DWORD_PTR dwUser, DWORD_PTR dw1, DWORD_PTR dw2)
+type	LPTIMECALLBACK		typedef TIMECALLBACK *LPTIMECALLBACK
+const	TIME_ONESHOT	0
+const	TIME_PERIODIC	1
+const	TIME_CALLBACK_FUNCTION	0
+const	TIME_CALLBACK_EVENT_SET	16
+const	TIME_CALLBACK_EVENT_PULSE	32
+const	TIME_KILL_SYNCHRONOUS	256

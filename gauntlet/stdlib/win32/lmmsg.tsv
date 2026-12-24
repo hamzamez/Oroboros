@@ -1,0 +1,5 @@
+fn	NetMessageNameAdd	dll=netapi32 x86=8	DWORD __stdcall NetMessageNameAdd(_In_opt_ LPCWSTR servername, _In_ LPCWSTR msgname)
+fn	NetMessageNameEnum	dll=netapi32 x86=28	DWORD __stdcall NetMessageNameEnum(_In_opt_ LPCWSTR servername, _In_ DWORD level, _In_ LPBYTE *bufptr, _In_ DWORD prefmaxlen, _Out_ LPDWORD entriesread, _Out_ LPDWORD totalentries, _Out_ LPDWORD resume_handle)
+fn	NetMessageNameGetInfo	dll=netapi32 x86=16	DWORD __stdcall NetMessageNameGetInfo(_In_opt_ LPCWSTR servername, _In_ LPCWSTR msgname, _In_ DWORD level, _In_ LPBYTE *bufptr)
+fn	NetMessageNameDel	dll=netapi32 x86=8	DWORD __stdcall NetMessageNameDel(_In_opt_ LPCWSTR servername, _In_ LPCWSTR msgname)
+fn	NetMessageBufferSend	dll=netapi32 x86=20	DWORD __stdcall NetMessageBufferSend(_In_opt_ LPCWSTR servername, _In_ LPCWSTR msgname, _In_ LPCWSTR fromname, _In_ LPBYTE buf, _In_ DWORD buflen)

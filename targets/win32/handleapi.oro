@@ -5,3 +5,12 @@ module windows/handleapi {
 
     pub fn CloseHandle(h ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) { host expr call CloseHandle stdcall lib "kernel32" }
 }
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/handleapi {
+    use windows/minwindef
+    use windows/winnt
+    pub fn CompareObjectHandles(hFirstObjectHandle ∈ winnt.HANDLE, hSecondObjectHandle ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) { host expr call CompareObjectHandles stdcall lib "api-ms-win-core-handle-l1-1-0" }
+    pub fn GetHandleInformation(hObject ∈ winnt.HANDLE) (lpdwFlags ∈ minwindef.DWORD, r ∈ minwindef.BOOL) { host expr call GetHandleInformation(hObject, &lpdwFlags) stdcall lib "kernel32" }
+    pub fn SetHandleInformation(hObject ∈ winnt.HANDLE, dwMask ∈ minwindef.DWORD, dwFlags ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call SetHandleInformation stdcall lib "kernel32" }
+}
+// left out, a pointer whose direction the header does not say: DuplicateHandle

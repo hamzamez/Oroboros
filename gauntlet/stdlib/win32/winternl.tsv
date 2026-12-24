@@ -1,0 +1,147 @@
+fn	NtClose	dll=ntdll x86=4	NTSTATUS __stdcall NtClose(HANDLE Handle)
+fn	NtCreateFile	dll=ntdll x86=44	NTSTATUS __stdcall NtCreateFile(PHANDLE FileHandle, ACCESS_MASK DesiredAccess, POBJECT_ATTRIBUTES ObjectAttributes, PIO_STATUS_BLOCK IoStatusBlock, PLARGE_INTEGER AllocationSize, ULONG FileAttributes, ULONG ShareAccess, ULONG CreateDisposition, ULONG CreateOptions, PVOID EaBuffer, ULONG EaLength)
+fn	NtOpenFile	dll=ntdll x86=24	NTSTATUS __stdcall NtOpenFile(PHANDLE FileHandle, ACCESS_MASK DesiredAccess, POBJECT_ATTRIBUTES ObjectAttributes, PIO_STATUS_BLOCK IoStatusBlock, ULONG ShareAccess, ULONG OpenOptions)
+fn	NtRenameKey	dll=ntdll x86=8	NTSTATUS __stdcall NtRenameKey(_In_ HANDLE KeyHandle, _In_ PUNICODE_STRING NewName)
+fn	NtNotifyChangeMultipleKeys	dll=ntdll x86=48	NTSTATUS __stdcall NtNotifyChangeMultipleKeys(_In_ HANDLE MasterKeyHandle, _In_opt_ ULONG Count, _In_reads_opt_(Count) OBJECT_ATTRIBUTES SubordinateObjects[], _In_opt_ HANDLE Event, _In_opt_ PIO_APC_ROUTINE ApcRoutine, _In_opt_ PVOID ApcContext, _Out_ PIO_STATUS_BLOCK IoStatusBlock, _In_ ULONG CompletionFilter, _In_ BOOLEAN WatchTree, _Out_writes_bytes_opt_(BufferSize) PVOID Buffer, _In_ ULONG BufferSize, _In_ BOOLEAN Asynchronous)
+fn	NtQueryMultipleValueKey	dll=ntdll x86=24	NTSTATUS __stdcall NtQueryMultipleValueKey(_In_ HANDLE KeyHandle, _Inout_updates_(EntryCount) PKEY_VALUE_ENTRY ValueEntries, _In_ ULONG EntryCount, _Out_writes_bytes_(*BufferLength) PVOID ValueBuffer, _Inout_ PULONG BufferLength, _Out_opt_ PULONG RequiredBufferLength)
+fn	NtSetInformationKey	dll=ntdll x86=16	NTSTATUS __stdcall NtSetInformationKey(_In_ HANDLE KeyHandle, _In_ _Strict_type_match_ KEY_SET_INFORMATION_CLASS KeySetInformationClass, _In_reads_bytes_(KeySetInformationLength) PVOID KeySetInformation, _In_ ULONG KeySetInformationLength)
+fn	NtDeviceIoControlFile	dll=ntdll x86=40	NTSTATUS __stdcall NtDeviceIoControlFile(HANDLE FileHandle, HANDLE Event, PIO_APC_ROUTINE ApcRoutine, PVOID ApcContext, PIO_STATUS_BLOCK IoStatusBlock, ULONG IoControlCode, PVOID InputBuffer, ULONG InputBufferLength, PVOID OutputBuffer, ULONG OutputBufferLength)
+fn	NtWaitForSingleObject	dll=ntdll x86=12	NTSTATUS __stdcall NtWaitForSingleObject(HANDLE Handle, BOOLEAN Alertable, PLARGE_INTEGER Timeout)
+fn	RtlIsNameLegalDOS8Dot3	dll=ntdll x86=12	BOOLEAN __stdcall RtlIsNameLegalDOS8Dot3(PUNICODE_STRING Name, POEM_STRING OemName, PBOOLEAN NameContainsSpaces)
+fn	RtlNtStatusToDosError	dll=ntdll x86=4	ULONG __stdcall RtlNtStatusToDosError(NTSTATUS Status)
+fn	NtQueryInformationProcess	dll=ntdll x86=20	NTSTATUS __stdcall NtQueryInformationProcess(HANDLE ProcessHandle, PROCESSINFOCLASS ProcessInformationClass, PVOID ProcessInformation, ULONG ProcessInformationLength, PULONG ReturnLength)
+fn	NtQueryInformationThread	dll=ntdll x86=20	NTSTATUS __stdcall NtQueryInformationThread(HANDLE ThreadHandle, THREADINFOCLASS ThreadInformationClass, PVOID ThreadInformation, ULONG ThreadInformationLength, PULONG ReturnLength)
+fn	NtSetInformationThread	dll=ntdll x86=16	NTSTATUS __stdcall NtSetInformationThread(_In_ HANDLE ThreadHandle, _In_ THREADINFOCLASS ThreadInformationClass, _In_reads_bytes_(ThreadInformationLength) PVOID ThreadInformation, _In_ ULONG ThreadInformationLength)
+fn	NtQueryObject	dll=ntdll x86=20	__declspec(dllimport) NTSTATUS __stdcall NtQueryObject(_In_opt_ HANDLE Handle, _In_ OBJECT_INFORMATION_CLASS ObjectInformationClass, _Out_writes_bytes_opt_(ObjectInformationLength) PVOID ObjectInformation, _In_ ULONG ObjectInformationLength, _Out_opt_ PULONG ReturnLength)
+fn	NtQuerySystemInformation	dll=ntdll x86=16	NTSTATUS __stdcall NtQuerySystemInformation(SYSTEM_INFORMATION_CLASS SystemInformationClass, PVOID SystemInformation, ULONG SystemInformationLength, PULONG ReturnLength)
+fn	NtQuerySystemTime	dll=ntdll x86=4	NTSTATUS __stdcall NtQuerySystemTime(PLARGE_INTEGER SystemTime)
+fn	NtQueryTimerResolution	dll=ntdll x86=12	NTSTATUS __stdcall NtQueryTimerResolution(_Out_ PULONG MaximumTime, _Out_ PULONG MinimumTime, _Out_ PULONG CurrentTime)
+fn	RtlLocalTimeToSystemTime	dll=ntdll x86=8	NTSTATUS __stdcall RtlLocalTimeToSystemTime(PLARGE_INTEGER LocalTime, PLARGE_INTEGER SystemTime)
+fn	RtlTimeToSecondsSince1970	dll=ntdll x86=8	BOOLEAN __stdcall RtlTimeToSecondsSince1970(PLARGE_INTEGER Time, PULONG ElapsedSeconds)
+fn	RtlFreeAnsiString	dll=ntdll x86=4	void __stdcall RtlFreeAnsiString(PANSI_STRING AnsiString)
+fn	RtlFreeUnicodeString	dll=ntdll x86=4	void __stdcall RtlFreeUnicodeString(PUNICODE_STRING UnicodeString)
+fn	RtlFreeOemString	dll=ntdll x86=4	void __stdcall RtlFreeOemString(POEM_STRING OemString)
+fn	RtlInitString	dll=ntdll x86=8	void __stdcall RtlInitString(PSTRING DestinationString, PCSZ SourceString)
+fn	RtlInitStringEx	dll=ntdll x86=8	NTSTATUS __stdcall RtlInitStringEx(PSTRING DestinationString, PCSZ SourceString)
+fn	RtlInitAnsiString	dll=ntdll x86=8	void __stdcall RtlInitAnsiString(PANSI_STRING DestinationString, PCSZ SourceString)
+fn	RtlInitAnsiStringEx	dll=ntdll x86=8	NTSTATUS __stdcall RtlInitAnsiStringEx(PANSI_STRING DestinationString, PCSZ SourceString)
+fn	RtlInitUnicodeString	dll=ntdll x86=8	void __stdcall RtlInitUnicodeString(PUNICODE_STRING DestinationString, PCWSTR SourceString)
+fn	RtlAnsiStringToUnicodeString	dll=ntdll x86=12	NTSTATUS __stdcall RtlAnsiStringToUnicodeString(PUNICODE_STRING DestinationString, PCANSI_STRING SourceString, BOOLEAN AllocateDestinationString)
+fn	RtlUnicodeStringToAnsiString	dll=ntdll x86=12	NTSTATUS __stdcall RtlUnicodeStringToAnsiString(PANSI_STRING DestinationString, PCUNICODE_STRING SourceString, BOOLEAN AllocateDestinationString)
+fn	RtlUnicodeStringToOemString	dll=ntdll x86=12	NTSTATUS __stdcall RtlUnicodeStringToOemString(POEM_STRING DestinationString, PCUNICODE_STRING SourceString, BOOLEAN AllocateDestinationString)
+fn	RtlUnicodeToMultiByteSize	dll=ntdll x86=12	NTSTATUS __stdcall RtlUnicodeToMultiByteSize(_Out_ PULONG BytesInMultiByteString, _In_reads_bytes_(BytesInUnicodeString) PWCH UnicodeString, _In_ ULONG BytesInUnicodeString)
+fn	RtlCharToInteger	dll=ntdll x86=12	NTSTATUS __stdcall RtlCharToInteger(PCSZ String, ULONG Base, PULONG Value)
+fn	RtlConvertSidToUnicodeString	dll=ntdll x86=12	NTSTATUS __stdcall RtlConvertSidToUnicodeString(PUNICODE_STRING UnicodeString, PSID Sid, BOOLEAN AllocateDestinationString)
+fn	RtlUniform	dll=ntdll x86=4	ULONG __stdcall RtlUniform(PULONG Seed)
+type	PCSZ		typedef const char *PCSZ
+type	STRING		typedef struct _STRING { USHORT Length; USHORT MaximumLength; PCHAR Buffer; } STRING
+type	PSTRING		typedef STRING *PSTRING
+type	PANSI_STRING		typedef PSTRING PANSI_STRING
+type	PCANSI_STRING		typedef PSTRING PCANSI_STRING
+type	POEM_STRING		typedef PSTRING POEM_STRING
+type	UNICODE_STRING		typedef struct _UNICODE_STRING { USHORT Length; USHORT MaximumLength; PWSTR Buffer; } UNICODE_STRING
+type	PUNICODE_STRING		typedef UNICODE_STRING *PUNICODE_STRING
+type	PCUNICODE_STRING		typedef const UNICODE_STRING *PCUNICODE_STRING
+type	IO_STATUS_BLOCK,PIO_STATUS_BLOCK		typedef struct _IO_STATUS_BLOCK { union { NTSTATUS Status; PVOID Pointer; }; ULONG_PTR Information; } IO_STATUS_BLOCK, *PIO_STATUS_BLOCK
+type	PIO_APC_ROUTINE		typedef void(__stdcall *PIO_APC_ROUTINE)(PVOID ApcContext, PIO_STATUS_BLOCK IoStatusBlock, ULONG Reserved)
+type	PROCESSINFOCLASS		typedef enum _PROCESSINFOCLASS { ProcessBasicInformation = 0, ProcessDebugPort = 7, ProcessWow64Information = 26, ProcessImageFileName = 27, ProcessBreakOnTermination = 29 } PROCESSINFOCLASS
+type	THREADINFOCLASS		typedef enum _THREADINFOCLASS { ThreadIsIoPending = 16, ThreadNameInformation = 38 } THREADINFOCLASS
+type	SYSTEM_INFORMATION_CLASS		typedef enum _SYSTEM_INFORMATION_CLASS { SystemBasicInformation = 0, SystemPerformanceInformation = 2, SystemTimeOfDayInformation = 3, SystemProcessInformation = 5, SystemProcessorPerformanceInformation = 8, SystemInterruptInformation = 23, SystemExceptionInformation = 33, SystemRegistryQuotaInformation = 37, SystemLookasideInformation = 45, SystemCodeIntegrityInformation = 103, SystemPolicyInformation = 134, SystemBasicProcessInformation = 252, SystemHandleCountInformation = 253, } SYSTEM_INFORMATION_CLASS
+type	OBJECT_INFORMATION_CLASS		typedef enum _OBJECT_INFORMATION_CLASS { ObjectBasicInformation = 0, ObjectTypeInformation = 2 } OBJECT_INFORMATION_CLASS
+type	KEY_VALUE_ENTRY,PKEY_VALUE_ENTRY		typedef struct _KEY_VALUE_ENTRY { PUNICODE_STRING ValueName; ULONG DataLength; ULONG DataOffset; ULONG Type; } KEY_VALUE_ENTRY, *PKEY_VALUE_ENTRY
+type	KEY_SET_INFORMATION_CLASS		typedef enum _KEY_SET_INFORMATION_CLASS { KeyWriteTimeInformation, KeyWow64FlagsInformation, KeyControlFlagsInformation, KeySetVirtualizationInformation, KeySetDebugInformation, KeySetHandleTagsInformation, MaxKeySetInfoClass } KEY_SET_INFORMATION_CLASS
+const	CODEINTEGRITY_OPTION_ENABLED	1
+const	CODEINTEGRITY_OPTION_TESTSIGN	2
+const	CODEINTEGRITY_OPTION_UMCI_ENABLED	4
+const	CODEINTEGRITY_OPTION_UMCI_AUDITMODE_ENABLED	8
+const	CODEINTEGRITY_OPTION_UMCI_EXCLUSIONPATHS_ENABLED	16
+const	CODEINTEGRITY_OPTION_TEST_BUILD	32
+const	CODEINTEGRITY_OPTION_PREPRODUCTION_BUILD	64
+const	CODEINTEGRITY_OPTION_DEBUGMODE_ENABLED	128
+const	CODEINTEGRITY_OPTION_FLIGHT_BUILD	256
+const	CODEINTEGRITY_OPTION_FLIGHTING_ENABLED	512
+const	CODEINTEGRITY_OPTION_HVCI_KMCI_ENABLED	1024
+const	CODEINTEGRITY_OPTION_HVCI_KMCI_AUDITMODE_ENABLED	2048
+const	CODEINTEGRITY_OPTION_HVCI_KMCI_STRICTMODE_ENABLED	4096
+const	CODEINTEGRITY_OPTION_HVCI_IUM_ENABLED	8192
+const	LOGONID_CURRENT	4294967295
+const	OBJ_INHERIT	2
+const	OBJ_PERMANENT	16
+const	OBJ_EXCLUSIVE	32
+const	OBJ_CASE_INSENSITIVE	64
+const	OBJ_OPENIF	128
+const	OBJ_OPENLINK	256
+const	OBJ_KERNEL_HANDLE	512
+const	OBJ_FORCE_ACCESS_CHECK	1024
+const	OBJ_IGNORE_IMPERSONATED_DEVICEMAP	2048
+const	OBJ_DONT_REPARSE	4096
+const	OBJ_VALID_ATTRIBUTES	8178
+const	FILE_SUPERSEDE	0
+const	FILE_OPEN	1
+const	FILE_CREATE	2
+const	FILE_OPEN_IF	3
+const	FILE_OVERWRITE	4
+const	FILE_OVERWRITE_IF	5
+const	FILE_MAXIMUM_DISPOSITION	5
+const	FILE_DIRECTORY_FILE	1
+const	FILE_WRITE_THROUGH	2
+const	FILE_SEQUENTIAL_ONLY	4
+const	FILE_NO_INTERMEDIATE_BUFFERING	8
+const	FILE_SYNCHRONOUS_IO_ALERT	16
+const	FILE_SYNCHRONOUS_IO_NONALERT	32
+const	FILE_NON_DIRECTORY_FILE	64
+const	FILE_CREATE_TREE_CONNECTION	128
+const	FILE_COMPLETE_IF_OPLOCKED	256
+const	FILE_NO_EA_KNOWLEDGE	512
+const	FILE_OPEN_REMOTE_INSTANCE	1024
+const	FILE_RANDOM_ACCESS	2048
+const	FILE_DELETE_ON_CLOSE	4096
+const	FILE_OPEN_BY_FILE_ID	8192
+const	FILE_OPEN_FOR_BACKUP_INTENT	16384
+const	FILE_NO_COMPRESSION	32768
+const	FILE_OPEN_REQUIRING_OPLOCK	65536
+const	FILE_RESERVE_OPFILTER	1048576
+const	FILE_OPEN_REPARSE_POINT	2097152
+const	FILE_OPEN_NO_RECALL	4194304
+const	FILE_OPEN_FOR_FREE_SPACE_QUERY	8388608
+const	FILE_VALID_OPTION_FLAGS	16777215
+const	FILE_VALID_PIPE_OPTION_FLAGS	50
+const	FILE_VALID_MAILSLOT_OPTION_FLAGS	50
+const	FILE_VALID_SET_FLAGS	54
+const	FILE_SUPERSEDED	0
+const	FILE_OPENED	1
+const	FILE_CREATED	2
+const	FILE_OVERWRITTEN	3
+const	FILE_EXISTS	4
+const	FILE_DOES_NOT_EXIST	5
+const	FileDirectoryInformation	1
+const	ProcessBasicInformation	0
+const	ProcessDebugPort	7
+const	ProcessWow64Information	26
+const	ProcessImageFileName	27
+const	ProcessBreakOnTermination	29
+const	ThreadIsIoPending	16
+const	ThreadNameInformation	38
+const	SystemBasicInformation	0
+const	SystemPerformanceInformation	2
+const	SystemTimeOfDayInformation	3
+const	SystemProcessInformation	5
+const	SystemProcessorPerformanceInformation	8
+const	SystemInterruptInformation	23
+const	SystemExceptionInformation	33
+const	SystemRegistryQuotaInformation	37
+const	SystemLookasideInformation	45
+const	SystemCodeIntegrityInformation	103
+const	SystemPolicyInformation	134
+const	SystemBasicProcessInformation	252
+const	SystemHandleCountInformation	253
+const	ObjectBasicInformation	0
+const	ObjectTypeInformation	2
+const	KeyWriteTimeInformation	0
+const	KeyWow64FlagsInformation	1
+const	KeyControlFlagsInformation	2
+const	KeySetVirtualizationInformation	3
+const	KeySetDebugInformation	4
+const	KeySetHandleTagsInformation	5
+const	MaxKeySetInfoClass	6
+const	WinStationInformation	8

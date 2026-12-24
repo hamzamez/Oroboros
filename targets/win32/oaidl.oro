@@ -1,0 +1,17 @@
+// oaidl.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/oaidl.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/oaidl {
+    use windows/basetsd
+    use windows/minwindef
+    use windows/winnt
+    pub set CALLCONV = -2^31..2^31-1
+    pub set DISPPARAMS = record { rgvarg ∈ basetsd.ULONG_PTR, rgdispidNamedArgs ∈ basetsd.ULONG_PTR, cArgs ∈ minwindef.UINT, cNamedArgs ∈ minwindef.UINT }
+    repr DISPPARAMS c(rgvarg, rgdispidNamedArgs, cArgs, cNamedArgs)
+    pub set SAFEARRAYBOUND = record { cElements ∈ minwindef.ULONG, lLbound ∈ winnt.LONG }
+    repr SAFEARRAYBOUND c(cElements, lLbound)
+    pub set SYSKIND = -2^31..2^31-1
+}
+// left out, VARIANT: it differs between x86_64 and i686: VARIANT_UserFree, VARIANT_UserSize
+// left out, a count written SAL_name: BSTR_UserMarshal, BSTR_UserUnmarshal, VARIANT_UserMarshal, VARIANT_UserUnmarshal
+// left out, an address answered through a pointer: BSTR_UserFree, BSTR_UserSize
+// left out, only x86_64 has it, and a module here is of both: BSTR_UserFree64, BSTR_UserMarshal64, BSTR_UserSize64, BSTR_UserUnmarshal64, VARIANT_UserFree64, VARIANT_UserMarshal64, VARIANT_UserSize64, VARIANT_UserUnmarshal64

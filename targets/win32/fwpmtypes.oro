@@ -1,0 +1,31 @@
+// fwpmtypes.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/fwpmtypes.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/fwpmtypes {
+    use windows/basetsd
+    use windows/fwptypes
+    use windows/guiddef
+    pub set FWPM_CALLOUT0 = record { calloutKey ∈ guiddef.GUID, displayData ∈ fwptypes.FWPM_DISPLAY_DATA0, flags ∈ basetsd.UINT32, providerKey ∈ basetsd.ULONG_PTR, providerData ∈ fwptypes.FWP_BYTE_BLOB, applicableLayer ∈ guiddef.GUID, calloutId ∈ basetsd.UINT32 }
+    repr FWPM_CALLOUT0 c(calloutKey, displayData, flags, providerKey, providerData, applicableLayer, calloutId)
+    pub set FWPM_CALLOUT_SUBSCRIPTION0 = record { enumTemplate ∈ basetsd.ULONG_PTR, flags ∈ basetsd.UINT32, sessionKey ∈ guiddef.GUID }
+    repr FWPM_CALLOUT_SUBSCRIPTION0 c(enumTemplate, flags, sessionKey)
+    pub set FWPM_CONNECTION_SUBSCRIPTION0 = record { enumTemplate ∈ basetsd.ULONG_PTR, flags ∈ basetsd.UINT32, sessionKey ∈ guiddef.GUID }
+    repr FWPM_CONNECTION_SUBSCRIPTION0 c(enumTemplate, flags, sessionKey)
+    pub set FWPM_ENGINE_OPTION = -2^31..2^31-1
+    pub set FWPM_FILTER_SUBSCRIPTION0 = record { enumTemplate ∈ basetsd.ULONG_PTR, flags ∈ basetsd.UINT32, sessionKey ∈ guiddef.GUID }
+    repr FWPM_FILTER_SUBSCRIPTION0 c(enumTemplate, flags, sessionKey)
+    pub set FWPM_NET_EVENT_SUBSCRIPTION0 = record { enumTemplate ∈ basetsd.ULONG_PTR, flags ∈ basetsd.UINT32, sessionKey ∈ guiddef.GUID }
+    repr FWPM_NET_EVENT_SUBSCRIPTION0 c(enumTemplate, flags, sessionKey)
+    pub set FWPM_PROVIDER0 = record { providerKey ∈ guiddef.GUID, displayData ∈ fwptypes.FWPM_DISPLAY_DATA0, flags ∈ basetsd.UINT32, providerData ∈ fwptypes.FWP_BYTE_BLOB, serviceName ∈ basetsd.ULONG_PTR }
+    repr FWPM_PROVIDER0 c(providerKey, displayData, flags, providerData, serviceName)
+    pub set FWPM_PROVIDER_CONTEXT_SUBSCRIPTION0 = record { enumTemplate ∈ basetsd.ULONG_PTR, flags ∈ basetsd.UINT32, sessionKey ∈ guiddef.GUID }
+    repr FWPM_PROVIDER_CONTEXT_SUBSCRIPTION0 c(enumTemplate, flags, sessionKey)
+    pub set FWPM_PROVIDER_CONTEXT_TYPE = -2^31..2^31-1
+    pub set FWPM_PROVIDER_SUBSCRIPTION0 = record { enumTemplate ∈ basetsd.ULONG_PTR, flags ∈ basetsd.UINT32, sessionKey ∈ guiddef.GUID }
+    repr FWPM_PROVIDER_SUBSCRIPTION0 c(enumTemplate, flags, sessionKey)
+    pub set FWPM_SUBLAYER0 = record { subLayerKey ∈ guiddef.GUID, displayData ∈ fwptypes.FWPM_DISPLAY_DATA0, flags ∈ basetsd.UINT32, providerKey ∈ basetsd.ULONG_PTR, providerData ∈ fwptypes.FWP_BYTE_BLOB, weight ∈ basetsd.UINT16 }
+    repr FWPM_SUBLAYER0 c(subLayerKey, displayData, flags, providerKey, providerData, weight)
+    pub set FWPM_SUBLAYER_SUBSCRIPTION0 = record { enumTemplate ∈ basetsd.ULONG_PTR, flags ∈ basetsd.UINT32, sessionKey ∈ guiddef.GUID }
+    repr FWPM_SUBLAYER_SUBSCRIPTION0 c(enumTemplate, flags, sessionKey)
+    pub set FWPM_VSWITCH_EVENT_SUBSCRIPTION0 = record { flags ∈ basetsd.UINT32, sessionKey ∈ guiddef.GUID }
+    repr FWPM_VSWITCH_EVENT_SUBSCRIPTION0 c(flags, sessionKey)
+}

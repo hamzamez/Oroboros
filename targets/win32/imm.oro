@@ -1,0 +1,283 @@
+// imm.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/imm.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/imm {
+    use windows/minwindef
+    use windows/windef
+    use windows/wingdi
+    use windows/winnt
+    pub set CANDIDATEFORM = record { dwIndex ∈ minwindef.DWORD, dwStyle ∈ minwindef.DWORD, ptCurrentPos ∈ windef.POINT, rcArea ∈ windef.RECT }
+    repr CANDIDATEFORM c(dwIndex, dwStyle, ptCurrentPos, rcArea)
+    pub set COMPOSITIONFORM = record { dwStyle ∈ minwindef.DWORD, ptCurrentPos ∈ windef.POINT, rcArea ∈ windef.RECT }
+    repr COMPOSITIONFORM c(dwStyle, ptCurrentPos, rcArea)
+    pub set HIMC = host "HIMC__*"
+    pub set HIMCC = host "HIMCC__*"
+    pub set IMCENUMPROC = fn(a1 ∈ HIMC, a2 ∈ minwindef.LPARAM) (r ∈ minwindef.BOOL)
+    repr IMCENUMPROC c(a1, a2) stdcall
+    pub set IMEMENUITEMINFOA = record { fType ∈ minwindef.UINT, fState ∈ minwindef.UINT, wID ∈ minwindef.UINT, hbmpChecked ∈ Option(windef.HBITMAP), hbmpUnchecked ∈ Option(windef.HBITMAP), dwItemData ∈ minwindef.DWORD, szString ∈ Array(0..255), hbmpItem ∈ Option(windef.HBITMAP) }
+    repr IMEMENUITEMINFOA c(cbSize ∈ minwindef.UINT = size, fType, fState, wID, hbmpChecked, hbmpUnchecked, dwItemData, szString[80], hbmpItem)
+    pub fn ImmInstallIMEA(lpszIMEFileName ∈ String, lpszLayoutText ∈ String) (r ∈ Option(minwindef.HKL)) where nulfree(lpszIMEFileName) && nulfree(lpszLayoutText) { host expr call ImmInstallIMEA stdcall lib "imm32" niche NULL }
+    pub fn ImmGetDefaultIMEWnd(a1 ∈ windef.HWND) (r ∈ Option(windef.HWND)) { host expr call ImmGetDefaultIMEWnd stdcall lib "imm32" niche NULL }
+    pub fn ImmGetDescriptionA(a1 ∈ minwindef.HKL, lpszDescription ∈ Array(0..255) inout) (r ∈ minwindef.UINT) where len(lpszDescription) <= 2^32-1 { host expr call ImmGetDescriptionA(a1, lpszDescription, len(lpszDescription)) stdcall lib "imm32" }
+    pub fn ImmGetIMEFileNameA(a1 ∈ minwindef.HKL, lpszFileName ∈ Array(0..255) inout) (r ∈ minwindef.UINT) where len(lpszFileName) <= 2^32-1 { host expr call ImmGetIMEFileNameA(a1, lpszFileName, len(lpszFileName)) stdcall lib "imm32" }
+    pub fn ImmGetProperty(a1 ∈ minwindef.HKL, a2 ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) { host expr call ImmGetProperty stdcall lib "imm32" }
+    pub fn ImmIsIME(a1 ∈ minwindef.HKL) (r ∈ minwindef.BOOL) { host expr call ImmIsIME stdcall lib "imm32" }
+    pub fn ImmSimulateHotKey(a1 ∈ windef.HWND, a2 ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call ImmSimulateHotKey stdcall lib "imm32" }
+    pub fn ImmCreateContext() (r ∈ Option(HIMC)) { host expr call ImmCreateContext stdcall lib "imm32" niche NULL }
+    pub fn ImmDestroyContext(a1 ∈ HIMC) (r ∈ minwindef.BOOL) { host expr call ImmDestroyContext stdcall lib "imm32" }
+    pub fn ImmGetContext(a1 ∈ windef.HWND) (r ∈ Option(HIMC)) { host expr call ImmGetContext stdcall lib "imm32" niche NULL }
+    pub fn ImmReleaseContext(a1 ∈ windef.HWND, a2 ∈ HIMC) (r ∈ minwindef.BOOL) { host expr call ImmReleaseContext stdcall lib "imm32" }
+    pub fn ImmAssociateContext(a1 ∈ windef.HWND, a2 ∈ HIMC) (r ∈ Option(HIMC)) { host expr call ImmAssociateContext stdcall lib "imm32" niche NULL }
+    pub fn ImmAssociateContextEx(a1 ∈ windef.HWND, a2 ∈ HIMC, a3 ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call ImmAssociateContextEx stdcall lib "imm32" }
+    pub fn ImmGetCompositionStringA(a1 ∈ HIMC, a2 ∈ minwindef.DWORD, lpBuf ∈ Array(0..255) inout) (r ∈ winnt.LONG) where len(lpBuf) <= 2^32-1 { host expr call ImmGetCompositionStringA(a1, a2, lpBuf, len(lpBuf)) stdcall lib "imm32" }
+    pub fn ImmSetCompositionStringA(a1 ∈ HIMC, dwIndex ∈ minwindef.DWORD, lpComp ∈ Array(0..255), lpRead ∈ Array(0..255)) (r ∈ minwindef.BOOL) where len(lpComp) <= 2^32-1 && len(lpRead) <= 2^32-1 ensure lpComp' == lpComp && lpRead' == lpRead { host expr call ImmSetCompositionStringA(a1, dwIndex, lpComp, len(lpComp), lpRead, len(lpRead)) stdcall lib "imm32" }
+    pub fn ImmGetCandidateListCountA(a1 ∈ HIMC) (lpdwListCount ∈ minwindef.DWORD, r ∈ minwindef.DWORD) { host expr call ImmGetCandidateListCountA(a1, &lpdwListCount) stdcall lib "imm32" }
+    pub fn ImmGetCandidateListA(a1 ∈ HIMC, deIndex ∈ minwindef.DWORD, lpCandList ∈ Array(0..255) inout) (r ∈ minwindef.DWORD) where len(lpCandList) <= 2^32-1 { host expr call ImmGetCandidateListA(a1, deIndex, lpCandList, len(lpCandList)) stdcall lib "imm32" }
+    pub fn ImmGetGuideLineA(a1 ∈ HIMC, dwIndex ∈ minwindef.DWORD, lpBuf ∈ Array(0..255) inout) (r ∈ minwindef.DWORD) where len(lpBuf) <= 2^32-1 { host expr call ImmGetGuideLineA(a1, dwIndex, lpBuf, len(lpBuf)) stdcall lib "imm32" }
+    pub fn ImmGetConversionStatus(a1 ∈ HIMC) (lpfdwConversion ∈ minwindef.DWORD, lpfdwSentence ∈ minwindef.DWORD, r ∈ minwindef.BOOL) { host expr call ImmGetConversionStatus(a1, &lpfdwConversion, &lpfdwSentence) stdcall lib "imm32" }
+    pub fn ImmSetConversionStatus(a1 ∈ HIMC, a2 ∈ minwindef.DWORD, a3 ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call ImmSetConversionStatus stdcall lib "imm32" }
+    pub fn ImmGetOpenStatus(a1 ∈ HIMC) (r ∈ minwindef.BOOL) { host expr call ImmGetOpenStatus stdcall lib "imm32" }
+    pub fn ImmSetOpenStatus(a1 ∈ HIMC, a2 ∈ minwindef.BOOL) (r ∈ minwindef.BOOL) { host expr call ImmSetOpenStatus stdcall lib "imm32" }
+    pub fn ImmGetCompositionFontA(a1 ∈ HIMC) (lplf ∈ wingdi.LOGFONTA, r ∈ minwindef.BOOL) { host expr call ImmGetCompositionFontA(a1, &lplf) stdcall lib "imm32" }
+    pub fn ImmSetCompositionFontA(a1 ∈ HIMC, lplf ∈ wingdi.LOGFONTA) (r ∈ minwindef.BOOL) { host expr call ImmSetCompositionFontA(a1, &lplf) stdcall lib "imm32" }
+    pub fn ImmGetConversionListA(a1 ∈ minwindef.HKL, a2 ∈ HIMC, lpSrc ∈ String, lpDst ∈ Array(0..255) inout, uFlag ∈ minwindef.UINT) (r ∈ minwindef.DWORD) where nulfree(lpSrc) && len(lpDst) <= 2^32-1 { host expr call ImmGetConversionListA(a1, a2, lpSrc, lpDst, len(lpDst), uFlag) stdcall lib "imm32" }
+    pub fn ImmNotifyIME(a1 ∈ HIMC, dwAction ∈ minwindef.DWORD, dwIndex ∈ minwindef.DWORD, dwValue ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call ImmNotifyIME stdcall lib "imm32" }
+    pub fn ImmGetStatusWindowPos(a1 ∈ HIMC) (lpptPos ∈ windef.POINT, r ∈ minwindef.BOOL) { host expr call ImmGetStatusWindowPos(a1, &lpptPos) stdcall lib "imm32" }
+    pub fn ImmSetStatusWindowPos(a1 ∈ HIMC, lpptPos ∈ windef.POINT) (r ∈ minwindef.BOOL) { host expr call ImmSetStatusWindowPos(a1, &lpptPos) stdcall lib "imm32" }
+    pub fn ImmGetCompositionWindow(a1 ∈ HIMC) (lpCompForm ∈ COMPOSITIONFORM, r ∈ minwindef.BOOL) { host expr call ImmGetCompositionWindow(a1, &lpCompForm) stdcall lib "imm32" }
+    pub fn ImmSetCompositionWindow(a1 ∈ HIMC, lpCompForm ∈ COMPOSITIONFORM) (r ∈ minwindef.BOOL) { host expr call ImmSetCompositionWindow(a1, &lpCompForm) stdcall lib "imm32" }
+    pub fn ImmGetCandidateWindow(a1 ∈ HIMC, a2 ∈ minwindef.DWORD) (lpCandidate ∈ CANDIDATEFORM, r ∈ minwindef.BOOL) { host expr call ImmGetCandidateWindow(a1, a2, &lpCandidate) stdcall lib "imm32" }
+    pub fn ImmSetCandidateWindow(a1 ∈ HIMC, lpCandidate ∈ CANDIDATEFORM) (r ∈ minwindef.BOOL) { host expr call ImmSetCandidateWindow(a1, &lpCandidate) stdcall lib "imm32" }
+    pub fn ImmIsUIMessageA(a1 ∈ windef.HWND, a2 ∈ minwindef.UINT, a3 ∈ minwindef.WPARAM, a4 ∈ minwindef.LPARAM) (r ∈ minwindef.BOOL) { host expr call ImmIsUIMessageA stdcall lib "imm32" }
+    pub fn ImmGetVirtualKey(a1 ∈ windef.HWND) (r ∈ minwindef.UINT) { host expr call ImmGetVirtualKey stdcall lib "imm32" }
+    pub fn ImmRegisterWordA(a1 ∈ minwindef.HKL, lpszReading ∈ String, a3 ∈ minwindef.DWORD, lpszRegister ∈ String) (r ∈ minwindef.BOOL) where nulfree(lpszReading) && nulfree(lpszRegister) { host expr call ImmRegisterWordA stdcall lib "imm32" }
+    pub fn ImmUnregisterWordA(a1 ∈ minwindef.HKL, lpszReading ∈ String, a3 ∈ minwindef.DWORD, lpszUnregister ∈ String) (r ∈ minwindef.BOOL) where nulfree(lpszReading) && nulfree(lpszUnregister) { host expr call ImmUnregisterWordA stdcall lib "imm32" }
+    pub fn ImmDisableIME(a1 ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call ImmDisableIME stdcall lib "imm32" }
+    pub fn ImmGetImeMenuItemsA(a1 ∈ HIMC, a2 ∈ minwindef.DWORD, a3 ∈ minwindef.DWORD, lpImeMenu ∈ Array(0..255) inout) (lpImeParentMenu ∈ IMEMENUITEMINFOA, r ∈ minwindef.DWORD) where len(lpImeMenu) <= 2^32-1 { host expr call ImmGetImeMenuItemsA(a1, a2, a3, &lpImeParentMenu, lpImeMenu, len(lpImeMenu)) stdcall lib "imm32" }
+    pub fn ImmDisableTextFrameService(idThread ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call ImmDisableTextFrameService stdcall lib "imm32" }
+    pub fn ImmDisableLegacyIME() (r ∈ minwindef.BOOL) { host expr call ImmDisableLegacyIME stdcall lib "imm32" }
+    pub STYLE_DESCRIPTION_SIZE = 32
+    pub IMEMENUITEM_STRING_SIZE = 80
+    pub IMC_GETCANDIDATEPOS = 7
+    pub IMC_SETCANDIDATEPOS = 8
+    pub IMC_GETCOMPOSITIONFONT = 9
+    pub IMC_SETCOMPOSITIONFONT = 10
+    pub IMC_GETCOMPOSITIONWINDOW = 11
+    pub IMC_SETCOMPOSITIONWINDOW = 12
+    pub IMC_GETSTATUSWINDOWPOS = 15
+    pub IMC_SETSTATUSWINDOWPOS = 16
+    pub IMC_CLOSESTATUSWINDOW = 33
+    pub IMC_OPENSTATUSWINDOW = 34
+    pub NI_OPENCANDIDATE = 16
+    pub NI_CLOSECANDIDATE = 17
+    pub NI_SELECTCANDIDATESTR = 18
+    pub NI_CHANGECANDIDATELIST = 19
+    pub NI_FINALIZECONVERSIONRESULT = 20
+    pub NI_COMPOSITIONSTR = 21
+    pub NI_SETCANDIDATE_PAGESTART = 22
+    pub NI_SETCANDIDATE_PAGESIZE = 23
+    pub NI_IMEMENUSELECTED = 24
+    pub ISC_SHOWUICANDIDATEWINDOW = 1
+    pub ISC_SHOWUICOMPOSITIONWINDOW = 2147483648
+    pub ISC_SHOWUIGUIDELINE = 1073741824
+    pub ISC_SHOWUIALLCANDIDATEWINDOW = 15
+    pub ISC_SHOWUIALL = 3221225487
+    pub CPS_COMPLETE = 1
+    pub CPS_CONVERT = 2
+    pub CPS_REVERT = 3
+    pub CPS_CANCEL = 4
+    pub MOD_LEFT = 32768
+    pub MOD_RIGHT = 16384
+    pub MOD_ON_KEYUP = 2048
+    pub MOD_IGNORE_ALL_MODIFIER = 1024
+    pub IME_CHOTKEY_IME_NONIME_TOGGLE = 16
+    pub IME_CHOTKEY_SHAPE_TOGGLE = 17
+    pub IME_CHOTKEY_SYMBOL_TOGGLE = 18
+    pub IME_JHOTKEY_CLOSE_OPEN = 48
+    pub IME_KHOTKEY_SHAPE_TOGGLE = 80
+    pub IME_KHOTKEY_HANJACONVERT = 81
+    pub IME_KHOTKEY_ENGLISH = 82
+    pub IME_THOTKEY_IME_NONIME_TOGGLE = 112
+    pub IME_THOTKEY_SHAPE_TOGGLE = 113
+    pub IME_THOTKEY_SYMBOL_TOGGLE = 114
+    pub IME_HOTKEY_DSWITCH_FIRST = 256
+    pub IME_HOTKEY_DSWITCH_LAST = 287
+    pub IME_HOTKEY_PRIVATE_FIRST = 512
+    pub IME_ITHOTKEY_RESEND_RESULTSTR = 512
+    pub IME_ITHOTKEY_PREVIOUS_COMPOSITION = 513
+    pub IME_ITHOTKEY_UISTYLE_TOGGLE = 514
+    pub IME_ITHOTKEY_RECONVERTSTRING = 515
+    pub IME_HOTKEY_PRIVATE_LAST = 543
+    pub GCS_COMPREADSTR = 1
+    pub GCS_COMPREADATTR = 2
+    pub GCS_COMPREADCLAUSE = 4
+    pub GCS_COMPSTR = 8
+    pub GCS_COMPATTR = 16
+    pub GCS_COMPCLAUSE = 32
+    pub GCS_CURSORPOS = 128
+    pub GCS_DELTASTART = 256
+    pub GCS_RESULTREADSTR = 512
+    pub GCS_RESULTREADCLAUSE = 1024
+    pub GCS_RESULTSTR = 2048
+    pub GCS_RESULTCLAUSE = 4096
+    pub CS_INSERTCHAR = 8192
+    pub CS_NOMOVECARET = 16384
+    pub IMEVER_0310 = 196618
+    pub IMEVER_0400 = 262144
+    pub IME_PROP_AT_CARET = 65536
+    pub IME_PROP_SPECIAL_UI = 131072
+    pub IME_PROP_CANDLIST_START_FROM_1 = 262144
+    pub IME_PROP_UNICODE = 524288
+    pub IME_PROP_COMPLETE_ON_UNSELECT = 1048576
+    pub UI_CAP_2700 = 1
+    pub UI_CAP_ROT90 = 2
+    pub UI_CAP_ROTANY = 4
+    pub SCS_CAP_COMPSTR = 1
+    pub SCS_CAP_MAKEREAD = 2
+    pub SCS_CAP_SETRECONVERTSTRING = 4
+    pub SELECT_CAP_CONVERSION = 1
+    pub SELECT_CAP_SENTENCE = 2
+    pub GGL_LEVEL = 1
+    pub GGL_INDEX = 2
+    pub GGL_STRING = 3
+    pub GGL_PRIVATE = 4
+    pub GL_LEVEL_NOGUIDELINE = 0
+    pub GL_LEVEL_FATAL = 1
+    pub GL_LEVEL_ERROR = 2
+    pub GL_LEVEL_WARNING = 3
+    pub GL_LEVEL_INFORMATION = 4
+    pub GL_ID_UNKNOWN = 0
+    pub GL_ID_NOMODULE = 1
+    pub GL_ID_NODICTIONARY = 16
+    pub GL_ID_CANNOTSAVE = 17
+    pub GL_ID_NOCONVERT = 32
+    pub GL_ID_TYPINGERROR = 33
+    pub GL_ID_TOOMANYSTROKE = 34
+    pub GL_ID_READINGCONFLICT = 35
+    pub GL_ID_INPUTREADING = 36
+    pub GL_ID_INPUTRADICAL = 37
+    pub GL_ID_INPUTCODE = 38
+    pub GL_ID_INPUTSYMBOL = 39
+    pub GL_ID_CHOOSECANDIDATE = 40
+    pub GL_ID_REVERSECONVERSION = 41
+    pub GL_ID_PRIVATE_FIRST = 32768
+    pub GL_ID_PRIVATE_LAST = 65535
+    pub IGP_GETIMEVERSION = 4294967292
+    pub IGP_PROPERTY = 4
+    pub IGP_CONVERSION = 8
+    pub IGP_SENTENCE = 12
+    pub IGP_UI = 16
+    pub IGP_SETCOMPSTR = 20
+    pub IGP_SELECT = 24
+    pub SCS_SETSTR = 9
+    pub SCS_CHANGEATTR = 18
+    pub SCS_CHANGECLAUSE = 36
+    pub SCS_SETRECONVERTSTRING = 65536
+    pub SCS_QUERYRECONVERTSTRING = 131072
+    pub ATTR_INPUT = 0
+    pub ATTR_TARGET_CONVERTED = 1
+    pub ATTR_CONVERTED = 2
+    pub ATTR_TARGET_NOTCONVERTED = 3
+    pub ATTR_INPUT_ERROR = 4
+    pub ATTR_FIXEDCONVERTED = 5
+    pub CFS_DEFAULT = 0
+    pub CFS_RECT = 1
+    pub CFS_POINT = 2
+    pub CFS_FORCE_POSITION = 32
+    pub CFS_CANDIDATEPOS = 64
+    pub CFS_EXCLUDE = 128
+    pub GCL_CONVERSION = 1
+    pub GCL_REVERSECONVERSION = 2
+    pub GCL_REVERSE_LENGTH = 3
+    pub IME_CMODE_HANGEUL = 1
+    pub IME_CMODE_SOFTKBD = 128
+    pub IME_CMODE_NOCONVERSION = 256
+    pub IME_CMODE_EUDC = 512
+    pub IME_CMODE_SYMBOL = 1024
+    pub IME_CMODE_FIXED = 2048
+    pub IME_CMODE_RESERVED = 4026531840
+    pub IME_SMODE_NONE = 0
+    pub IME_SMODE_PLAURALCLAUSE = 1
+    pub IME_SMODE_SINGLECONVERT = 2
+    pub IME_SMODE_AUTOMATIC = 4
+    pub IME_SMODE_PHRASEPREDICT = 8
+    pub IME_SMODE_CONVERSATION = 16
+    pub IME_SMODE_RESERVED = 61440
+    pub IME_CAND_UNKNOWN = 0
+    pub IME_CAND_READ = 1
+    pub IME_CAND_CODE = 2
+    pub IME_CAND_MEANING = 3
+    pub IME_CAND_RADICAL = 4
+    pub IME_CAND_STROKE = 5
+    pub IMN_CLOSESTATUSWINDOW = 1
+    pub IMN_OPENSTATUSWINDOW = 2
+    pub IMN_CHANGECANDIDATE = 3
+    pub IMN_CLOSECANDIDATE = 4
+    pub IMN_OPENCANDIDATE = 5
+    pub IMN_SETCONVERSIONMODE = 6
+    pub IMN_SETSENTENCEMODE = 7
+    pub IMN_SETOPENSTATUS = 8
+    pub IMN_SETCANDIDATEPOS = 9
+    pub IMN_SETCOMPOSITIONFONT = 10
+    pub IMN_SETCOMPOSITIONWINDOW = 11
+    pub IMN_SETSTATUSWINDOWPOS = 12
+    pub IMN_GUIDELINE = 13
+    pub IMN_PRIVATE = 14
+    pub IMR_COMPOSITIONWINDOW = 1
+    pub IMR_CANDIDATEWINDOW = 2
+    pub IMR_COMPOSITIONFONT = 3
+    pub IMR_RECONVERTSTRING = 4
+    pub IMR_CONFIRMRECONVERTSTRING = 5
+    pub IMR_QUERYCHARPOSITION = 6
+    pub IMR_DOCUMENTFEED = 7
+    pub IMM_ERROR_NODATA = -1
+    pub IMM_ERROR_GENERAL = -2
+    pub IME_CONFIG_GENERAL = 1
+    pub IME_CONFIG_REGISTERWORD = 2
+    pub IME_CONFIG_SELECTDICTIONARY = 3
+    pub IME_ESC_QUERY_SUPPORT = 3
+    pub IME_ESC_RESERVED_FIRST = 4
+    pub IME_ESC_RESERVED_LAST = 2047
+    pub IME_ESC_PRIVATE_FIRST = 2048
+    pub IME_ESC_PRIVATE_LAST = 4095
+    pub IME_ESC_SEQUENCE_TO_INTERNAL = 4097
+    pub IME_ESC_GET_EUDC_DICTIONARY = 4099
+    pub IME_ESC_SET_EUDC_DICTIONARY = 4100
+    pub IME_ESC_MAX_KEY = 4101
+    pub IME_ESC_IME_NAME = 4102
+    pub IME_ESC_SYNC_HOTKEY = 4103
+    pub IME_ESC_HANJA_MODE = 4104
+    pub IME_ESC_AUTOMATA = 4105
+    pub IME_ESC_PRIVATE_HOTKEY = 4106
+    pub IME_ESC_GETHELPFILENAME = 4107
+    pub IME_REGWORD_STYLE_EUDC = 1
+    pub IME_REGWORD_STYLE_USER_FIRST = 2147483648
+    pub IME_REGWORD_STYLE_USER_LAST = 4294967295
+    pub IACE_CHILDREN = 1
+    pub IACE_DEFAULT = 16
+    pub IACE_IGNORENOCONTEXT = 32
+    pub IGIMIF_RIGHTMENU = 1
+    pub IGIMII_CMODE = 1
+    pub IGIMII_SMODE = 2
+    pub IGIMII_CONFIGURE = 4
+    pub IGIMII_TOOLS = 8
+    pub IGIMII_HELP = 16
+    pub IGIMII_OTHER = 32
+    pub IGIMII_INPUTTOOLS = 64
+    pub IMFT_RADIOCHECK = 1
+    pub IMFT_SEPARATOR = 2
+    pub IMFT_SUBMENU = 4
+    pub IMFS_GRAYED = 3
+    pub IMFS_DISABLED = 3
+    pub IMFS_CHECKED = 8
+    pub IMFS_HILITE = 128
+    pub IMFS_ENABLED = 0
+    pub IMFS_UNCHECKED = 0
+    pub IMFS_UNHILITE = 0
+    pub IMFS_DEFAULT = 4096
+    pub SOFTKEYBOARD_TYPE_T1 = 1
+    pub SOFTKEYBOARD_TYPE_C1 = 2
+}
+// left out, a pointer whose direction the header does not say: ImmConfigureIMEA, ImmEscapeA
+// left out, a table of STYLEBUFA, and a C table here is of bytes: ImmGetRegisterWordStyleA
+// left out, it is given a function, and SAL does not say until when the host calls it: ImmEnumInputContext, ImmEnumRegisterWordA
+// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): ImmConfigureIMEW, ImmEnumRegisterWordW, ImmEscapeW, ImmGetCandidateListCountW, ImmGetCandidateListW, ImmGetCompositionFontW, ImmGetCompositionStringW, ImmGetConversionListW, ImmGetDescriptionW, ImmGetGuideLineW, ImmGetIMEFileNameW, ImmGetImeMenuItemsW, ImmGetRegisterWordStyleW, ImmInstallIMEW, ImmIsUIMessageW, ImmRegisterWordW, ImmSetCompositionFontW, ImmSetCompositionStringW, ImmUnregisterWordW

@@ -1,0 +1,52 @@
+fn	ImmGetHotKey	dll=imm32 x86=16	BOOL __stdcall ImmGetHotKey(DWORD, _Out_ LPUINT lpuModifiers, _Out_ LPUINT lpuVKey, _Out_ LPHKL phKL)
+fn	ImmSetHotKey	dll=imm32 x86=16	BOOL __stdcall ImmSetHotKey(DWORD, UINT, UINT, HKL)
+fn	ImmGenerateMessage	dll=imm32 x86=4	BOOL __stdcall ImmGenerateMessage(HIMC)
+fn	ImmRequestMessageA	dll=imm32 x86=12	LRESULT __stdcall ImmRequestMessageA(HIMC, WPARAM, LPARAM)
+fn	ImmRequestMessageW	dll=imm32 x86=12	LRESULT __stdcall ImmRequestMessageW(HIMC, WPARAM, LPARAM)
+fn	ImmCreateSoftKeyboard	dll=imm32 x86=16	HWND __stdcall ImmCreateSoftKeyboard(UINT, HWND, int, int)
+fn	ImmDestroySoftKeyboard	dll=imm32 x86=4	BOOL __stdcall ImmDestroySoftKeyboard(HWND)
+fn	ImmShowSoftKeyboard	dll=imm32 x86=8	BOOL __stdcall ImmShowSoftKeyboard(HWND, int)
+fn	ImmLockIMC	dll=imm32 x86=4	LPINPUTCONTEXT __stdcall ImmLockIMC(HIMC)
+fn	ImmUnlockIMC	dll=imm32 x86=4	BOOL __stdcall ImmUnlockIMC(HIMC)
+fn	ImmGetIMCLockCount	dll=imm32 x86=4	DWORD __stdcall ImmGetIMCLockCount(HIMC)
+fn	ImmCreateIMCC	dll=imm32 x86=4	HIMCC __stdcall ImmCreateIMCC(DWORD)
+fn	ImmDestroyIMCC	dll=imm32 x86=4	HIMCC __stdcall ImmDestroyIMCC(HIMCC)
+fn	ImmLockIMCC	dll=imm32 x86=4	LPVOID __stdcall ImmLockIMCC(HIMCC)
+fn	ImmUnlockIMCC	dll=imm32 x86=4	BOOL __stdcall ImmUnlockIMCC(HIMCC)
+fn	ImmGetIMCCLockCount	dll=imm32 x86=4	DWORD __stdcall ImmGetIMCCLockCount(HIMCC)
+fn	ImmReSizeIMCC	dll=imm32 x86=8	HIMCC __stdcall ImmReSizeIMCC(HIMCC, DWORD)
+fn	ImmGetIMCCSize	dll=imm32 x86=4	DWORD __stdcall ImmGetIMCCSize(HIMCC)
+type	INPUTCONTEXT,PINPUTCONTEXT,NPINPUTCONTEXT,LPINPUTCONTEXT		typedef struct tagINPUTCONTEXT { HWND hWnd; BOOL fOpen; POINT ptStatusWndPos; POINT ptSoftKbdPos; DWORD fdwConversion; DWORD fdwSentence; union { LOGFONTA A; LOGFONTW W; } lfFont; COMPOSITIONFORM cfCompForm; CANDIDATEFORM cfCandForm[4]; HIMCC hCompStr; HIMCC hCandInfo; HIMCC hGuideLine; HIMCC hPrivate; DWORD dwNumMsgBuf; HIMCC hMsgBuf; DWORD fdwInit; DWORD dwReserve[3]; } INPUTCONTEXT, *PINPUTCONTEXT, *NPINPUTCONTEXT, *LPINPUTCONTEXT
+const	IMMGWLP_IMC	0
+const	IMC_SETCONVERSIONMODE	2
+const	IMC_SETSENTENCEMODE	4
+const	IMC_SETOPENSTATUS	6
+const	IMC_GETSOFTKBDFONT	17
+const	IMC_SETSOFTKBDFONT	18
+const	IMC_GETSOFTKBDPOS	19
+const	IMC_SETSOFTKBDPOS	20
+const	IMC_GETSOFTKBDSUBTYPE	21
+const	IMC_SETSOFTKBDSUBTYPE	22
+const	IMC_SETSOFTKBDDATA	24
+const	NI_CONTEXTUPDATED	3
+const	IME_SYSINFO_WINLOGON	1
+const	GCS_COMP	56
+const	GCS_COMPREAD	7
+const	GCS_RESULT	6144
+const	GCS_RESULTREAD	1536
+const	INIT_STATUSWNDPOS	1
+const	INIT_CONVERSION	2
+const	INIT_SENTENCE	4
+const	INIT_LOGFONT	8
+const	INIT_COMPFORM	16
+const	INIT_SOFTKBDPOS	32
+const	IME_PROP_END_UNLOAD	1
+const	IME_PROP_KBD_CHAR_FIRST	2
+const	IME_PROP_IGNORE_UPKEYS	4
+const	IME_PROP_NEED_ALTKEY	8
+const	IME_PROP_NO_KEYS_ON_CLOSE	16
+const	IME_PROP_ACCEPT_WIDE_VKEY	32
+const	UI_CAP_SOFTKBD	65536
+const	IMN_SOFTKBDDESTROYED	17
+const	IME_UI_CLASS_NAME_SIZE	16
+const	IME_ESC_STRING_BUFFER_SIZE	80

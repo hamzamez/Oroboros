@@ -1,0 +1,8 @@
+fn	DoMsCtfMonitor	dll=msctfmonitor x86=8	extern BOOL __stdcall DoMsCtfMonitor(DWORD dwFlags, HANDLE hEventForServiceStop)
+fn	InitLocalMsCtfMonitor	dll=msctfmonitor x86=4	extern HRESULT __stdcall InitLocalMsCtfMonitor(DWORD dwFlags)
+fn	UninitLocalMsCtfMonitor	dll=msctfmonitor x86=0	extern HRESULT __stdcall UninitLocalMsCtfMonitor()
+const	DCM_FLAGS_TASKENG	1
+const	DCM_FLAGS_CTFMON	2
+const	DCM_FLAGS_LOCALTHREADTSF	4
+const	ILMCM_CHECKLAYOUTANDTIPENABLED	1
+const	ILMCM_LANGUAGEBAROFF	2

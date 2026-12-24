@@ -1,0 +1,18 @@
+// ipmib.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/ipmib.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/ipmib {
+    use windows/ifdef
+    use windows/minwindef
+    pub set MIBICMPINFO = record { icmpInStats ∈ MIBICMPSTATS, icmpOutStats ∈ MIBICMPSTATS }
+    repr MIBICMPINFO c(icmpInStats, icmpOutStats)
+    pub set MIBICMPSTATS = record { dwMsgs ∈ minwindef.DWORD, dwErrors ∈ minwindef.DWORD, dwDestUnreachs ∈ minwindef.DWORD, dwTimeExcds ∈ minwindef.DWORD, dwParmProbs ∈ minwindef.DWORD, dwSrcQuenchs ∈ minwindef.DWORD, dwRedirects ∈ minwindef.DWORD, dwEchos ∈ minwindef.DWORD, dwEchoReps ∈ minwindef.DWORD, dwTimestamps ∈ minwindef.DWORD, dwTimestampReps ∈ minwindef.DWORD, dwAddrMasks ∈ minwindef.DWORD, dwAddrMaskReps ∈ minwindef.DWORD }
+    repr MIBICMPSTATS c(dwMsgs, dwErrors, dwDestUnreachs, dwTimeExcds, dwParmProbs, dwSrcQuenchs, dwRedirects, dwEchos, dwEchoReps, dwTimestamps, dwTimestampReps, dwAddrMasks, dwAddrMaskReps)
+    pub set MIB_ICMP = record { stats ∈ MIBICMPINFO }
+    repr MIB_ICMP c(stats)
+    pub set MIB_IPFORWARDROW = record { dwForwardDest ∈ minwindef.DWORD, dwForwardMask ∈ minwindef.DWORD, dwForwardPolicy ∈ minwindef.DWORD, dwForwardNextHop ∈ minwindef.DWORD, dwForwardIfIndex ∈ ifdef.IF_INDEX, dwForwardType ∈ minwindef.DWORD, dwForwardProto ∈ minwindef.DWORD, dwForwardAge ∈ minwindef.DWORD, dwForwardNextHopAS ∈ minwindef.DWORD, dwForwardMetric1 ∈ minwindef.DWORD, dwForwardMetric2 ∈ minwindef.DWORD, dwForwardMetric3 ∈ minwindef.DWORD, dwForwardMetric4 ∈ minwindef.DWORD, dwForwardMetric5 ∈ minwindef.DWORD }
+    repr MIB_IPFORWARDROW c(dwForwardDest, dwForwardMask, dwForwardPolicy, dwForwardNextHop, dwForwardIfIndex, dwForwardType, dwForwardProto, dwForwardAge, dwForwardNextHopAS, dwForwardMetric1, dwForwardMetric2, dwForwardMetric3, dwForwardMetric4, dwForwardMetric5)
+    pub set MIB_IPNETROW_LH = record { dwIndex ∈ ifdef.IF_INDEX, dwPhysAddrLen ∈ minwindef.DWORD, bPhysAddr ∈ Array(0..255), dwAddr ∈ minwindef.DWORD, dwType ∈ minwindef.DWORD }
+    repr MIB_IPNETROW_LH c(dwIndex, dwPhysAddrLen, bPhysAddr[8], dwAddr, dwType)
+    pub set MIB_IPSTATS_LH = record { dwForwarding ∈ minwindef.DWORD, dwDefaultTTL ∈ minwindef.DWORD, dwInReceives ∈ minwindef.DWORD, dwInHdrErrors ∈ minwindef.DWORD, dwInAddrErrors ∈ minwindef.DWORD, dwForwDatagrams ∈ minwindef.DWORD, dwInUnknownProtos ∈ minwindef.DWORD, dwInDiscards ∈ minwindef.DWORD, dwInDelivers ∈ minwindef.DWORD, dwOutRequests ∈ minwindef.DWORD, dwRoutingDiscards ∈ minwindef.DWORD, dwOutDiscards ∈ minwindef.DWORD, dwOutNoRoutes ∈ minwindef.DWORD, dwReasmTimeout ∈ minwindef.DWORD, dwReasmReqds ∈ minwindef.DWORD, dwReasmOks ∈ minwindef.DWORD, dwReasmFails ∈ minwindef.DWORD, dwFragOks ∈ minwindef.DWORD, dwFragFails ∈ minwindef.DWORD, dwFragCreates ∈ minwindef.DWORD, dwNumIf ∈ minwindef.DWORD, dwNumAddr ∈ minwindef.DWORD, dwNumRoutes ∈ minwindef.DWORD }
+    repr MIB_IPSTATS_LH c(dwForwarding, dwDefaultTTL, dwInReceives, dwInHdrErrors, dwInAddrErrors, dwForwDatagrams, dwInUnknownProtos, dwInDiscards, dwInDelivers, dwOutRequests, dwRoutingDiscards, dwOutDiscards, dwOutNoRoutes, dwReasmTimeout, dwReasmReqds, dwReasmOks, dwReasmFails, dwFragOks, dwFragFails, dwFragCreates, dwNumIf, dwNumAddr, dwNumRoutes)
+}

@@ -1,0 +1,8 @@
+// isolatedwindowsenvironmentutils.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/isolatedwindowsenvironmentutils.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/isolatedwindowsenvironmentutils {
+    use windows/minwindef
+    use windows/winnt
+    pub fn IsProcessInIsolatedWindowsEnvironment() (isProcessInIsolatedWindowsEnvironment ∈ minwindef.BOOL, r ∈ winnt.HRESULT) { host expr call IsProcessInIsolatedWindowsEnvironment(&isProcessInIsolatedWindowsEnvironment) stdcall lib "isolatedwindowsenvironmentutils" }
+    pub fn IsCrossIsolatedEnvironmentClipboardContent() (isCrossIsolatedEnvironmentClipboardContent ∈ minwindef.BOOL, r ∈ winnt.HRESULT) { host expr call IsCrossIsolatedEnvironmentClipboardContent(&isCrossIsolatedEnvironmentClipboardContent) stdcall lib "isolatedwindowsenvironmentutils" }
+}

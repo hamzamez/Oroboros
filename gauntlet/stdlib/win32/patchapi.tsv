@@ -1,0 +1,75 @@
+fn	CreatePatchFileA	dll=mspatchc x86=20	BOOL __stdcall CreatePatchFileA(_In_opt_ LPCSTR OldFileName, _In_ LPCSTR NewFileName, _In_ LPCSTR PatchFileName, _In_ ULONG OptionFlags, _In_opt_ PPATCH_OPTION_DATA OptionData)
+fn	CreatePatchFileW	dll=mspatchc x86=20	BOOL __stdcall CreatePatchFileW(_In_opt_ LPCWSTR OldFileName, _In_ LPCWSTR NewFileName, _In_ LPCWSTR PatchFileName, _In_ ULONG OptionFlags, _In_opt_ PPATCH_OPTION_DATA OptionData)
+fn	CreatePatchFileByHandles	dll=mspatchc x86=20	BOOL __stdcall CreatePatchFileByHandles(_In_opt_ HANDLE OldFileHandle, _In_ HANDLE NewFileHandle, _In_ HANDLE PatchFileHandle, _In_ ULONG OptionFlags, _In_opt_ PPATCH_OPTION_DATA OptionData)
+fn	CreatePatchFileExA	dll=mspatchc x86=32	BOOL __stdcall CreatePatchFileExA(_In_ ULONG OldFileCount, _In_reads_(OldFileCount) PPATCH_OLD_FILE_INFO_A OldFileInfoArray, _In_ LPCSTR NewFileName, _In_ LPCSTR PatchFileName, _In_ ULONG OptionFlags, _In_opt_ PPATCH_OPTION_DATA OptionData, _In_opt_ PPATCH_PROGRESS_CALLBACK ProgressCallback, _In_opt_ PVOID CallbackContext)
+fn	CreatePatchFileExW	dll=mspatchc x86=32	BOOL __stdcall CreatePatchFileExW(_In_ ULONG OldFileCount, _In_reads_(OldFileCount) PPATCH_OLD_FILE_INFO_W OldFileInfoArray, _In_ LPCWSTR NewFileName, _In_ LPCWSTR PatchFileName, _In_ ULONG OptionFlags, _In_opt_ PPATCH_OPTION_DATA OptionData, _In_opt_ PPATCH_PROGRESS_CALLBACK ProgressCallback, _In_opt_ PVOID CallbackContext)
+fn	CreatePatchFileByHandlesEx	dll=mspatchc x86=32	BOOL __stdcall CreatePatchFileByHandlesEx(_In_ ULONG OldFileCount, _In_reads_(OldFileCount) PPATCH_OLD_FILE_INFO_H OldFileInfoArray, _In_ HANDLE NewFileHandle, _In_ HANDLE PatchFileHandle, _In_ ULONG OptionFlags, _In_opt_ PPATCH_OPTION_DATA OptionData, _In_opt_ PPATCH_PROGRESS_CALLBACK ProgressCallback, _In_opt_ PVOID CallbackContext)
+fn	ExtractPatchHeaderToFileA	dll=mspatchc x86=8	BOOL __stdcall ExtractPatchHeaderToFileA(_In_ LPCSTR PatchFileName, _In_ LPCSTR PatchHeaderFileName)
+fn	ExtractPatchHeaderToFileW	dll=mspatchc x86=8	BOOL __stdcall ExtractPatchHeaderToFileW(_In_ LPCWSTR PatchFileName, _In_ LPCWSTR PatchHeaderFileName)
+fn	ExtractPatchHeaderToFileByHandles	dll=mspatchc x86=8	BOOL __stdcall ExtractPatchHeaderToFileByHandles(_In_ HANDLE PatchFileHandle, _In_ HANDLE PatchHeaderFileHandle)
+fn	TestApplyPatchToFileA	dll=mspatcha x86=12	BOOL __stdcall TestApplyPatchToFileA(_In_ LPCSTR PatchFileName, _In_ LPCSTR OldFileName, _In_ ULONG ApplyOptionFlags)
+fn	TestApplyPatchToFileW	dll=mspatcha x86=12	BOOL __stdcall TestApplyPatchToFileW(_In_ LPCWSTR PatchFileName, _In_ LPCWSTR OldFileName, _In_ ULONG ApplyOptionFlags)
+fn	TestApplyPatchToFileByHandles	dll=mspatcha x86=12	BOOL __stdcall TestApplyPatchToFileByHandles(_In_ HANDLE PatchFileHandle, _In_ HANDLE OldFileHandle, _In_ ULONG ApplyOptionFlags)
+fn	TestApplyPatchToFileByBuffers	dll=mspatcha x86=24	BOOL __stdcall TestApplyPatchToFileByBuffers(_In_reads_bytes_(PatchFileSize) PBYTE PatchFileBuffer, _In_ ULONG PatchFileSize, _In_reads_bytes_opt_(OldFileSize) PBYTE OldFileBuffer, _In_ ULONG OldFileSize, _Out_opt_ ULONG *NewFileSize, _In_ ULONG ApplyOptionFlags)
+fn	ApplyPatchToFileA	dll=mspatcha x86=16	BOOL __stdcall ApplyPatchToFileA(_In_ LPCSTR PatchFileName, _In_opt_ LPCSTR OldFileName, _In_ LPCSTR NewFileName, _In_ ULONG ApplyOptionFlags)
+fn	ApplyPatchToFileW	dll=mspatcha x86=16	BOOL __stdcall ApplyPatchToFileW(_In_ LPCWSTR PatchFileName, _In_opt_ LPCWSTR OldFileName, _In_ LPCWSTR NewFileName, _In_ ULONG ApplyOptionFlags)
+fn	ApplyPatchToFileByHandles	dll=mspatcha x86=16	BOOL __stdcall ApplyPatchToFileByHandles(_In_ HANDLE PatchFileHandle, _In_opt_ HANDLE OldFileHandle, _In_ HANDLE NewFileHandle, _In_ ULONG ApplyOptionFlags)
+fn	ApplyPatchToFileExA	dll=mspatcha x86=24	BOOL __stdcall ApplyPatchToFileExA(_In_ LPCSTR PatchFileName, _In_opt_ LPCSTR OldFileName, _In_ LPCSTR NewFileName, _In_ ULONG ApplyOptionFlags, _In_opt_ PPATCH_PROGRESS_CALLBACK ProgressCallback, _In_opt_ PVOID CallbackContext)
+fn	ApplyPatchToFileExW	dll=mspatcha x86=24	BOOL __stdcall ApplyPatchToFileExW(_In_ LPCWSTR PatchFileName, _In_opt_ LPCWSTR OldFileName, _In_ LPCWSTR NewFileName, _In_ ULONG ApplyOptionFlags, _In_opt_ PPATCH_PROGRESS_CALLBACK ProgressCallback, _In_opt_ PVOID CallbackContext)
+fn	ApplyPatchToFileByHandlesEx	dll=mspatcha x86=24	BOOL __stdcall ApplyPatchToFileByHandlesEx(_In_ HANDLE PatchFileHandle, _In_opt_ HANDLE OldFileHandle, _In_ HANDLE NewFileHandle, _In_ ULONG ApplyOptionFlags, _In_opt_ PPATCH_PROGRESS_CALLBACK ProgressCallback, _In_opt_ PVOID CallbackContext)
+fn	ApplyPatchToFileByBuffers	dll=mspatcha x86=44	_Success_(return != 0) BOOL __stdcall ApplyPatchToFileByBuffers(_In_reads_bytes_(PatchFileSize) PBYTE PatchFileMapped, _In_ ULONG PatchFileSize, _In_reads_bytes_opt_(OldFileSize) PBYTE OldFileMapped, _In_ ULONG OldFileSize, _Inout_ PBYTE *NewFileBuffer, _In_ ULONG NewFileBufferSize, _Out_opt_ ULONG *NewFileActualSize, _Out_opt_ FILETIME *NewFileTime, _In_ ULONG ApplyOptionFlags, _In_opt_ PPATCH_PROGRESS_CALLBACK ProgressCallback, _In_opt_ PVOID CallbackContext)
+fn	GetFilePatchSignatureA	dll=mspatcha x86=36	BOOL __stdcall GetFilePatchSignatureA(_In_ LPCSTR FileName, _In_ ULONG OptionFlags, _In_opt_ PVOID OptionData, _In_ ULONG IgnoreRangeCount, _In_reads_opt_(IgnoreRangeCount) PPATCH_IGNORE_RANGE IgnoreRangeArray, _In_ ULONG RetainRangeCount, _In_reads_opt_(RetainRangeCount) PPATCH_RETAIN_RANGE RetainRangeArray, _In_ ULONG SignatureBufferSize, _Out_writes_bytes_(SignatureBufferSize) LPSTR SignatureBuffer)
+fn	GetFilePatchSignatureW	dll=mspatcha x86=36	BOOL __stdcall GetFilePatchSignatureW(_In_ LPCWSTR FileName, _In_ ULONG OptionFlags, _In_opt_ PVOID OptionData, _In_ ULONG IgnoreRangeCount, _In_reads_opt_(IgnoreRangeCount) PPATCH_IGNORE_RANGE IgnoreRangeArray, _In_ ULONG RetainRangeCount, _In_reads_opt_(RetainRangeCount) PPATCH_RETAIN_RANGE RetainRangeArray, _In_ ULONG SignatureBufferSize, _Out_writes_bytes_(SignatureBufferSize) LPWSTR SignatureBuffer)
+fn	GetFilePatchSignatureByHandle	dll=mspatcha x86=36	BOOL __stdcall GetFilePatchSignatureByHandle(_In_ HANDLE FileHandle, _In_ ULONG OptionFlags, _In_opt_ PVOID OptionData, _In_ ULONG IgnoreRangeCount, _In_reads_opt_(IgnoreRangeCount) PPATCH_IGNORE_RANGE IgnoreRangeArray, _In_ ULONG RetainRangeCount, _In_reads_opt_(RetainRangeCount) PPATCH_RETAIN_RANGE RetainRangeArray, _In_ ULONG SignatureBufferSize, _Out_writes_bytes_(SignatureBufferSize) LPSTR SignatureBuffer)
+fn	GetFilePatchSignatureByBuffer	dll=mspatcha x86=40	BOOL __stdcall GetFilePatchSignatureByBuffer(_Inout_updates_bytes_(FileSize) PBYTE FileBufferWritable, _In_ ULONG FileSize, _In_ ULONG OptionFlags, _In_opt_ PVOID OptionData, _In_ ULONG IgnoreRangeCount, _In_reads_opt_(IgnoreRangeCount) PPATCH_IGNORE_RANGE IgnoreRangeArray, _In_ ULONG RetainRangeCount, _In_reads_opt_(RetainRangeCount) PPATCH_RETAIN_RANGE RetainRangeArray, _In_ ULONG SignatureBufferSize, _Out_writes_bytes_(SignatureBufferSize) LPSTR SignatureBuffer)
+fn	NormalizeFileForPatchSignature	dll=mspatcha x86=40	INT __stdcall NormalizeFileForPatchSignature(_Inout_updates_bytes_(FileSize) PVOID FileBuffer, _In_ ULONG FileSize, _In_ ULONG OptionFlags, _In_opt_ PATCH_OPTION_DATA *OptionData, _In_ ULONG NewFileCoffBase, _In_ ULONG NewFileCoffTime, _In_ ULONG IgnoreRangeCount, _In_reads_opt_(IgnoreRangeCount) PPATCH_IGNORE_RANGE IgnoreRangeArray, _In_ ULONG RetainRangeCount, _In_reads_opt_(RetainRangeCount) PPATCH_RETAIN_RANGE RetainRangeArray)
+type	PATCH_PROGRESS_CALLBACK		typedef BOOL(__stdcall PATCH_PROGRESS_CALLBACK)(PVOID CallbackContext, ULONG CurrentPosition, ULONG MaximumPosition)
+type	PPATCH_PROGRESS_CALLBACK		typedef PATCH_PROGRESS_CALLBACK *PPATCH_PROGRESS_CALLBACK
+type	PATCH_SYMLOAD_CALLBACK		typedef BOOL(__stdcall PATCH_SYMLOAD_CALLBACK)(ULONG WhichFile, LPCSTR SymbolFileName, ULONG SymType, ULONG SymbolFileCheckSum, ULONG SymbolFileTimeDate, ULONG ImageFileCheckSum, ULONG ImageFileTimeDate, PVOID CallbackContext)
+type	PPATCH_SYMLOAD_CALLBACK		typedef PATCH_SYMLOAD_CALLBACK *PPATCH_SYMLOAD_CALLBACK
+type	PATCH_IGNORE_RANGE,PPATCH_IGNORE_RANGE		typedef struct _PATCH_IGNORE_RANGE { ULONG OffsetInOldFile; ULONG LengthInBytes; } PATCH_IGNORE_RANGE, *PPATCH_IGNORE_RANGE
+type	PATCH_RETAIN_RANGE,PPATCH_RETAIN_RANGE		typedef struct _PATCH_RETAIN_RANGE { ULONG OffsetInOldFile; ULONG LengthInBytes; ULONG OffsetInNewFile; } PATCH_RETAIN_RANGE, *PPATCH_RETAIN_RANGE
+type	PATCH_OLD_FILE_INFO_A,PPATCH_OLD_FILE_INFO_A		typedef struct _PATCH_OLD_FILE_INFO_A { ULONG SizeOfThisStruct; LPCSTR OldFileName; ULONG IgnoreRangeCount; PPATCH_IGNORE_RANGE IgnoreRangeArray; ULONG RetainRangeCount; PPATCH_RETAIN_RANGE RetainRangeArray; } PATCH_OLD_FILE_INFO_A, *PPATCH_OLD_FILE_INFO_A
+type	PATCH_OLD_FILE_INFO_W,PPATCH_OLD_FILE_INFO_W		typedef struct _PATCH_OLD_FILE_INFO_W { ULONG SizeOfThisStruct; LPCWSTR OldFileName; ULONG IgnoreRangeCount; PPATCH_IGNORE_RANGE IgnoreRangeArray; ULONG RetainRangeCount; PPATCH_RETAIN_RANGE RetainRangeArray; } PATCH_OLD_FILE_INFO_W, *PPATCH_OLD_FILE_INFO_W
+type	PATCH_OLD_FILE_INFO_H,PPATCH_OLD_FILE_INFO_H		typedef struct _PATCH_OLD_FILE_INFO_H { ULONG SizeOfThisStruct; HANDLE OldFileHandle; ULONG IgnoreRangeCount; PPATCH_IGNORE_RANGE IgnoreRangeArray; ULONG RetainRangeCount; PPATCH_RETAIN_RANGE RetainRangeArray; } PATCH_OLD_FILE_INFO_H, *PPATCH_OLD_FILE_INFO_H
+type	PATCH_INTERLEAVE_MAP,PPATCH_INTERLEAVE_MAP		typedef struct _PATCH_INTERLEAVE_MAP { ULONG CountRanges; struct { ULONG OldOffset; ULONG OldLength; ULONG NewLength; } Range[1]; } PATCH_INTERLEAVE_MAP, *PPATCH_INTERLEAVE_MAP
+type	PATCH_OPTION_DATA,PPATCH_OPTION_DATA		typedef struct _PATCH_OPTION_DATA { ULONG SizeOfThisStruct; ULONG SymbolOptionFlags; LPCSTR NewFileSymbolPath; LPCSTR *OldFileSymbolPathArray; ULONG ExtendedOptionFlags; PPATCH_SYMLOAD_CALLBACK SymLoadCallback; PVOID SymLoadContext; PPATCH_INTERLEAVE_MAP *InterleaveMapArray; ULONG MaxLzxWindowSize; } PATCH_OPTION_DATA, *PPATCH_OPTION_DATA
+const	PATCH_OPTION_USE_BEST	0
+const	PATCH_OPTION_USE_LZX_BEST	3
+const	PATCH_OPTION_USE_LZX_A	1
+const	PATCH_OPTION_USE_LZX_B	2
+const	PATCH_OPTION_USE_LZX_LARGE	4
+const	PATCH_OPTION_NO_BINDFIX	65536
+const	PATCH_OPTION_NO_LOCKFIX	131072
+const	PATCH_OPTION_NO_REBASE	262144
+const	PATCH_OPTION_FAIL_IF_SAME_FILE	524288
+const	PATCH_OPTION_FAIL_IF_BIGGER	1048576
+const	PATCH_OPTION_NO_CHECKSUM	2097152
+const	PATCH_OPTION_NO_RESTIMEFIX	4194304
+const	PATCH_OPTION_NO_TIMESTAMP	8388608
+const	PATCH_OPTION_SIGNATURE_MD5	16777216
+const	PATCH_OPTION_INTERLEAVE_FILES	1073741824
+const	PATCH_OPTION_RESERVED1	2147483648
+const	PATCH_OPTION_VALID_FLAGS	3237937159
+const	PATCH_SYMBOL_NO_IMAGEHLP	1
+const	PATCH_SYMBOL_NO_FAILURES	2
+const	PATCH_SYMBOL_UNDECORATED_TOO	4
+const	PATCH_SYMBOL_RESERVED1	2147483648
+const	PATCH_TRANSFORM_PE_RESOURCE_2	256
+const	PATCH_TRANSFORM_PE_IRELOC_2	512
+const	APPLY_OPTION_FAIL_IF_EXACT	1
+const	APPLY_OPTION_FAIL_IF_CLOSE	2
+const	APPLY_OPTION_TEST_ONLY	4
+const	APPLY_OPTION_VALID_FLAGS	7
+const	ERROR_PATCH_ENCODE_FAILURE	3222155521
+const	ERROR_PATCH_INVALID_OPTIONS	3222155522
+const	ERROR_PATCH_SAME_FILE	3222155523
+const	ERROR_PATCH_RETAIN_RANGES_DIFFER	3222155524
+const	ERROR_PATCH_BIGGER_THAN_COMPRESSED	3222155525
+const	ERROR_PATCH_IMAGEHLP_FAILURE	3222155526
+const	ERROR_PATCH_DECODE_FAILURE	3222159617
+const	ERROR_PATCH_CORRUPT	3222159618
+const	ERROR_PATCH_NEWER_FORMAT	3222159619
+const	ERROR_PATCH_WRONG_FILE	3222159620
+const	ERROR_PATCH_NOT_NECESSARY	3222159621
+const	ERROR_PATCH_NOT_AVAILABLE	3222159622

@@ -1,0 +1,93 @@
+fn	EcOpenSubscriptionEnum	dll=wecapi x86=4	EC_HANDLE __stdcall EcOpenSubscriptionEnum(DWORD Flags)
+fn	EcEnumNextSubscription	dll=wecapi x86=16	BOOL __stdcall EcEnumNextSubscription(EC_HANDLE SubscriptionEnum, DWORD SubscriptionNameBufferSize, _Out_writes_to_opt_(SubscriptionNameBufferSize, *SubscriptionNameBufferUsed) LPWSTR SubscriptionNameBuffer, _Out_ PDWORD SubscriptionNameBufferUsed)
+fn	EcOpenSubscription	dll=wecapi x86=12	EC_HANDLE __stdcall EcOpenSubscription(LPCWSTR SubscriptionName, DWORD AccessMask, DWORD Flags)
+fn	EcSetSubscriptionProperty	dll=wecapi x86=16	BOOL __stdcall EcSetSubscriptionProperty(EC_HANDLE Subscription, EC_SUBSCRIPTION_PROPERTY_ID PropertyId, DWORD Flags, PEC_VARIANT PropertyValue)
+fn	EcGetSubscriptionProperty	dll=wecapi x86=24	BOOL __stdcall EcGetSubscriptionProperty(EC_HANDLE Subscription, EC_SUBSCRIPTION_PROPERTY_ID PropertyId, DWORD Flags, DWORD PropertyValueBufferSize, PEC_VARIANT PropertyValueBuffer, _Out_ PDWORD PropertyValueBufferUsed)
+fn	EcSaveSubscription	dll=wecapi x86=8	BOOL __stdcall EcSaveSubscription(EC_HANDLE Subscription, DWORD Flags)
+fn	EcDeleteSubscription	dll=wecapi x86=8	BOOL __stdcall EcDeleteSubscription(LPCWSTR SubscriptionName, DWORD Flags)
+fn	EcGetObjectArraySize	dll=wecapi x86=8	BOOL __stdcall EcGetObjectArraySize(EC_OBJECT_ARRAY_PROPERTY_HANDLE ObjectArray, _Out_ PDWORD ObjectArraySize)
+fn	EcSetObjectArrayProperty	dll=wecapi x86=20	BOOL __stdcall EcSetObjectArrayProperty(EC_OBJECT_ARRAY_PROPERTY_HANDLE ObjectArray, EC_SUBSCRIPTION_PROPERTY_ID PropertyId, DWORD ArrayIndex, DWORD Flags, PEC_VARIANT PropertyValue)
+fn	EcGetObjectArrayProperty	dll=wecapi x86=28	BOOL __stdcall EcGetObjectArrayProperty(EC_OBJECT_ARRAY_PROPERTY_HANDLE ObjectArray, EC_SUBSCRIPTION_PROPERTY_ID PropertyId, DWORD ArrayIndex, DWORD Flags, DWORD PropertyValueBufferSize, PEC_VARIANT PropertyValueBuffer, _Out_ PDWORD PropertyValueBufferUsed)
+fn	EcInsertObjectArrayElement	dll=wecapi x86=8	BOOL __stdcall EcInsertObjectArrayElement(EC_OBJECT_ARRAY_PROPERTY_HANDLE ObjectArray, DWORD ArrayIndex)
+fn	EcRemoveObjectArrayElement	dll=wecapi x86=8	BOOL __stdcall EcRemoveObjectArrayElement(EC_OBJECT_ARRAY_PROPERTY_HANDLE ObjectArray, DWORD ArrayIndex)
+fn	EcGetSubscriptionRunTimeStatus	dll=wecapi x86=28	BOOL __stdcall EcGetSubscriptionRunTimeStatus(LPCWSTR SubscriptionName, EC_SUBSCRIPTION_RUNTIME_STATUS_INFO_ID StatusInfoId, LPCWSTR EventSourceName, DWORD Flags, DWORD StatusValueBufferSize, PEC_VARIANT StatusValueBuffer, _Out_ PDWORD StatusValueBufferUsed)
+fn	EcRetrySubscription	dll=wecapi x86=12	BOOL __stdcall EcRetrySubscription(LPCWSTR SubscriptionName, LPCWSTR EventSourceName, DWORD Flags)
+fn	EcClose	dll=wecapi x86=4	BOOL __stdcall EcClose(EC_HANDLE Object)
+type	EC_HANDLE		typedef HANDLE EC_HANDLE
+type	EC_OBJECT_ARRAY_PROPERTY_HANDLE		typedef HANDLE EC_OBJECT_ARRAY_PROPERTY_HANDLE
+type	EC_SUBSCRIPTION_PROPERTY_ID		typedef enum _EC_SUBSCRIPTION_PROPERTY_ID { EcSubscriptionEnabled = 0, EcSubscriptionEventSources, EcSubscriptionEventSourceAddress, EcSubscriptionEventSourceEnabled, EcSubscriptionEventSourceUserName, EcSubscriptionEventSourcePassword, EcSubscriptionDescription, EcSubscriptionURI, EcSubscriptionConfigurationMode, EcSubscriptionExpires, EcSubscriptionQuery, EcSubscriptionTransportName, EcSubscriptionTransportPort, EcSubscriptionDeliveryMode, EcSubscriptionDeliveryMaxItems, EcSubscriptionDeliveryMaxLatencyTime, EcSubscriptionHeartbeatInterval, EcSubscriptionLocale, EcSubscriptionContentFormat, EcSubscriptionLogFile, EcSubscriptionPublisherName, EcSubscriptionCredentialsType, EcSubscriptionCommonUserName, EcSubscriptionCommonPassword, EcSubscriptionHostName, EcSubscriptionReadExistingEvents, EcSubscriptionDialect, EcSubscriptionType, EcSubscriptionAllowedIssuerCAs, EcSubscriptionAllowedSubjects, EcSubscriptionDeniedSubjects, EcSubscriptionAllowedSourceDomainComputers, EcSubscriptionPropertyIdEND } EC_SUBSCRIPTION_PROPERTY_ID
+type	EC_SUBSCRIPTION_RUNTIME_STATUS_INFO_ID		typedef enum _EC_SUBSCRIPTION_RUNTIME_STATUS_INFO_ID { EcSubscriptionRunTimeStatusActive = 0, EcSubscriptionRunTimeStatusLastError, EcSubscriptionRunTimeStatusLastErrorMessage, EcSubscriptionRunTimeStatusLastErrorTime, EcSubscriptionRunTimeStatusNextRetryTime, EcSubscriptionRunTimeStatusEventSources, EcSubscriptionRunTimeStatusLastHeartbeatTime, EcSubscriptionRunTimeStatusInfoIdEND } EC_SUBSCRIPTION_RUNTIME_STATUS_INFO_ID
+type	EC_VARIANT,PEC_VARIANT		typedef struct _EC_VARIANT { union { BOOL BooleanVal; UINT32 UInt32Val; ULONGLONG DateTimeVal; LPCWSTR StringVal; PBYTE BinaryVal; BOOL *BooleanArr; INT32 *Int32Arr; LPWSTR *StringArr; EC_OBJECT_ARRAY_PROPERTY_HANDLE PropertyHandleVal; }; DWORD Count; DWORD Type; } EC_VARIANT, *PEC_VARIANT
+const	EC_VARIANT_TYPE_MASK	127
+const	EC_VARIANT_TYPE_ARRAY	128
+const	EC_READ_ACCESS	1
+const	EC_WRITE_ACCESS	2
+const	EC_OPEN_ALWAYS	0
+const	EC_CREATE_NEW	1
+const	EC_OPEN_EXISTING	2
+const	EcSubscriptionEnabled	0
+const	EcSubscriptionEventSources	1
+const	EcSubscriptionEventSourceAddress	2
+const	EcSubscriptionEventSourceEnabled	3
+const	EcSubscriptionEventSourceUserName	4
+const	EcSubscriptionEventSourcePassword	5
+const	EcSubscriptionDescription	6
+const	EcSubscriptionURI	7
+const	EcSubscriptionConfigurationMode	8
+const	EcSubscriptionExpires	9
+const	EcSubscriptionQuery	10
+const	EcSubscriptionTransportName	11
+const	EcSubscriptionTransportPort	12
+const	EcSubscriptionDeliveryMode	13
+const	EcSubscriptionDeliveryMaxItems	14
+const	EcSubscriptionDeliveryMaxLatencyTime	15
+const	EcSubscriptionHeartbeatInterval	16
+const	EcSubscriptionLocale	17
+const	EcSubscriptionContentFormat	18
+const	EcSubscriptionLogFile	19
+const	EcSubscriptionPublisherName	20
+const	EcSubscriptionCredentialsType	21
+const	EcSubscriptionCommonUserName	22
+const	EcSubscriptionCommonPassword	23
+const	EcSubscriptionHostName	24
+const	EcSubscriptionReadExistingEvents	25
+const	EcSubscriptionDialect	26
+const	EcSubscriptionType	27
+const	EcSubscriptionAllowedIssuerCAs	28
+const	EcSubscriptionAllowedSubjects	29
+const	EcSubscriptionDeniedSubjects	30
+const	EcSubscriptionAllowedSourceDomainComputers	31
+const	EcSubscriptionPropertyIdEND	32
+const	EcSubscriptionCredDefault	0
+const	EcSubscriptionCredNegotiate	1
+const	EcSubscriptionCredDigest	2
+const	EcSubscriptionCredBasic	3
+const	EcSubscriptionCredLocalMachine	4
+const	EcSubscriptionTypeSourceInitiated	0
+const	EcSubscriptionTypeCollectorInitiated	1
+const	EcSubscriptionRunTimeStatusActive	0
+const	EcSubscriptionRunTimeStatusLastError	1
+const	EcSubscriptionRunTimeStatusLastErrorMessage	2
+const	EcSubscriptionRunTimeStatusLastErrorTime	3
+const	EcSubscriptionRunTimeStatusNextRetryTime	4
+const	EcSubscriptionRunTimeStatusEventSources	5
+const	EcSubscriptionRunTimeStatusLastHeartbeatTime	6
+const	EcSubscriptionRunTimeStatusInfoIdEND	7
+const	EcVarTypeNull	0
+const	EcVarTypeBoolean	1
+const	EcVarTypeUInt32	2
+const	EcVarTypeDateTime	3
+const	EcVarTypeString	4
+const	EcVarObjectArrayPropertyHandle	5
+const	EcConfigurationModeNormal	0
+const	EcConfigurationModeCustom	1
+const	EcConfigurationModeMinLatency	2
+const	EcConfigurationModeMinBandwidth	3
+const	EcDeliveryModePull	1
+const	EcDeliveryModePush	2
+const	EcContentFormatEvents	1
+const	EcContentFormatRenderedText	2
+const	EcRuntimeStatusActiveStatusDisabled	1
+const	EcRuntimeStatusActiveStatusActive	2
+const	EcRuntimeStatusActiveStatusInactive	3
+const	EcRuntimeStatusActiveStatusTrying	4

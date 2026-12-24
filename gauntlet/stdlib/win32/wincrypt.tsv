@@ -1,0 +1,2063 @@
+fn	CryptAcquireContextA	dll=advapi32 x86=20	__declspec(dllimport) BOOL __stdcall CryptAcquireContextA(_Out_ HCRYPTPROV *phProv, _In_opt_ LPCSTR szContainer, _In_opt_ LPCSTR szProvider, _In_ DWORD dwProvType, _In_ DWORD dwFlags)
+fn	CryptAcquireContextW	dll=advapi32 x86=20	__declspec(dllimport) BOOL __stdcall CryptAcquireContextW(_Out_ HCRYPTPROV *phProv, _In_opt_ LPCWSTR szContainer, _In_opt_ LPCWSTR szProvider, _In_ DWORD dwProvType, _In_ DWORD dwFlags)
+fn	CryptReleaseContext	dll=advapi32 x86=8	__declspec(dllimport) BOOL __stdcall CryptReleaseContext(_In_ HCRYPTPROV hProv, _In_ DWORD dwFlags)
+fn	CryptGenKey	dll=advapi32 x86=16	__declspec(dllimport) BOOL __stdcall CryptGenKey(_In_ HCRYPTPROV hProv, _In_ ALG_ID Algid, _In_ DWORD dwFlags, _Out_ HCRYPTKEY *phKey)
+fn	CryptDeriveKey	dll=advapi32 x86=20	__declspec(dllimport) BOOL __stdcall CryptDeriveKey(_In_ HCRYPTPROV hProv, _In_ ALG_ID Algid, _In_ HCRYPTHASH hBaseData, _In_ DWORD dwFlags, _Out_ HCRYPTKEY *phKey)
+fn	CryptDestroyKey	dll=advapi32 x86=4	__declspec(dllimport) BOOL __stdcall CryptDestroyKey(_In_ HCRYPTKEY hKey)
+fn	CryptSetKeyParam	dll=advapi32 x86=16	__declspec(dllimport) BOOL __stdcall CryptSetKeyParam(_In_ HCRYPTKEY hKey, _In_ DWORD dwParam, _In_ const BYTE *pbData, _In_ DWORD dwFlags)
+fn	CryptGetKeyParam	dll=advapi32 x86=20	__declspec(dllimport) BOOL __stdcall CryptGetKeyParam(_In_ HCRYPTKEY hKey, _In_ DWORD dwParam, _Out_writes_bytes_to_opt_(*pdwDataLen, *pdwDataLen) BYTE *pbData, _Inout_ DWORD *pdwDataLen, _In_ DWORD dwFlags)
+fn	CryptSetHashParam	dll=advapi32 x86=16	__declspec(dllimport) BOOL __stdcall CryptSetHashParam(_In_ HCRYPTHASH hHash, _In_ DWORD dwParam, _In_ const BYTE *pbData, _In_ DWORD dwFlags)
+fn	CryptGetHashParam	dll=advapi32 x86=20	__declspec(dllimport) BOOL __stdcall CryptGetHashParam(_In_ HCRYPTHASH hHash, _In_ DWORD dwParam, _Out_writes_bytes_to_opt_(*pdwDataLen, *pdwDataLen) BYTE *pbData, _Inout_ DWORD *pdwDataLen, _In_ DWORD dwFlags)
+fn	CryptSetProvParam	dll=advapi32 x86=16	__declspec(dllimport) BOOL __stdcall CryptSetProvParam(_In_ HCRYPTPROV hProv, _In_ DWORD dwParam, _In_ const BYTE *pbData, _In_ DWORD dwFlags)
+fn	CryptGetProvParam	dll=advapi32 x86=20	__declspec(dllimport) BOOL __stdcall CryptGetProvParam(_In_ HCRYPTPROV hProv, _In_ DWORD dwParam, _Out_writes_bytes_to_opt_(*pdwDataLen, *pdwDataLen) BYTE *pbData, _Inout_ DWORD *pdwDataLen, _In_ DWORD dwFlags)
+fn	CryptGenRandom	dll=advapi32 x86=12	__declspec(dllimport) BOOL __stdcall CryptGenRandom(_In_ HCRYPTPROV hProv, _In_ DWORD dwLen, _Inout_updates_bytes_(dwLen) BYTE *pbBuffer)
+fn	CryptGetUserKey	dll=advapi32 x86=12	__declspec(dllimport) BOOL __stdcall CryptGetUserKey(_In_ HCRYPTPROV hProv, _In_ DWORD dwKeySpec, _Out_ HCRYPTKEY *phUserKey)
+fn	CryptExportKey	dll=advapi32 x86=24	__declspec(dllimport) BOOL __stdcall CryptExportKey(_In_ HCRYPTKEY hKey, _In_ HCRYPTKEY hExpKey, _In_ DWORD dwBlobType, _In_ DWORD dwFlags, _Out_writes_bytes_to_opt_(*pdwDataLen, *pdwDataLen) BYTE *pbData, _Inout_ DWORD *pdwDataLen)
+fn	CryptImportKey	dll=advapi32 x86=24	__declspec(dllimport) BOOL __stdcall CryptImportKey(_In_ HCRYPTPROV hProv, _In_reads_bytes_(dwDataLen) const BYTE *pbData, _In_ DWORD dwDataLen, _In_ HCRYPTKEY hPubKey, _In_ DWORD dwFlags, _Out_ HCRYPTKEY *phKey)
+fn	CryptEncrypt	dll=advapi32 x86=28	__declspec(dllimport) _Success_(0 != return) BOOL __stdcall CryptEncrypt(_In_ HCRYPTKEY hKey, _In_ HCRYPTHASH hHash, _In_ BOOL Final, _In_ DWORD dwFlags, _Inout_updates_bytes_to_opt_(dwBufLen, *pdwDataLen) BYTE *pbData, _Inout_ DWORD *pdwDataLen, _In_ DWORD dwBufLen)
+fn	CryptDecrypt	dll=advapi32 x86=24	__declspec(dllimport) _Success_(0 != return) BOOL __stdcall CryptDecrypt(_In_ HCRYPTKEY hKey, _In_ HCRYPTHASH hHash, _In_ BOOL Final, _In_ DWORD dwFlags, _Inout_updates_bytes_to_(*pdwDataLen, *pdwDataLen) BYTE *pbData, _Inout_ DWORD *pdwDataLen)
+fn	CryptCreateHash	dll=advapi32 x86=20	__declspec(dllimport) BOOL __stdcall CryptCreateHash(_In_ HCRYPTPROV hProv, _In_ ALG_ID Algid, _In_ HCRYPTKEY hKey, _In_ DWORD dwFlags, _Out_ HCRYPTHASH *phHash)
+fn	CryptHashData	dll=advapi32 x86=16	__declspec(dllimport) BOOL __stdcall CryptHashData(_In_ HCRYPTHASH hHash, _In_reads_bytes_(dwDataLen) const BYTE *pbData, _In_ DWORD dwDataLen, _In_ DWORD dwFlags)
+fn	CryptHashSessionKey	dll=advapi32 x86=12	__declspec(dllimport) BOOL __stdcall CryptHashSessionKey(_In_ HCRYPTHASH hHash, _In_ HCRYPTKEY hKey, _In_ DWORD dwFlags)
+fn	CryptDestroyHash	dll=advapi32 x86=4	__declspec(dllimport) BOOL __stdcall CryptDestroyHash(_In_ HCRYPTHASH hHash)
+fn	CryptSignHashA	dll=advapi32 x86=24	__declspec(dllimport) BOOL __stdcall CryptSignHashA(_In_ HCRYPTHASH hHash, _In_ DWORD dwKeySpec, _In_opt_ LPCSTR szDescription, _In_ DWORD dwFlags, _Out_writes_bytes_to_opt_(*pdwSigLen, *pdwSigLen) BYTE *pbSignature, _Inout_ DWORD *pdwSigLen)
+fn	CryptSignHashW	dll=advapi32 x86=24	__declspec(dllimport) BOOL __stdcall CryptSignHashW(_In_ HCRYPTHASH hHash, _In_ DWORD dwKeySpec, _In_opt_ LPCWSTR szDescription, _In_ DWORD dwFlags, _Out_writes_bytes_to_opt_(*pdwSigLen, *pdwSigLen) BYTE *pbSignature, _Inout_ DWORD *pdwSigLen)
+fn	CryptVerifySignatureA	dll=advapi32 x86=24	__declspec(dllimport) BOOL __stdcall CryptVerifySignatureA(_In_ HCRYPTHASH hHash, _In_reads_bytes_(dwSigLen) const BYTE *pbSignature, _In_ DWORD dwSigLen, _In_ HCRYPTKEY hPubKey, _In_opt_ LPCSTR szDescription, _In_ DWORD dwFlags)
+fn	CryptVerifySignatureW	dll=advapi32 x86=24	__declspec(dllimport) BOOL __stdcall CryptVerifySignatureW(_In_ HCRYPTHASH hHash, _In_reads_bytes_(dwSigLen) const BYTE *pbSignature, _In_ DWORD dwSigLen, _In_ HCRYPTKEY hPubKey, _In_opt_ LPCWSTR szDescription, _In_ DWORD dwFlags)
+fn	CryptSetProviderA	dll=advapi32 x86=8	__declspec(dllimport) BOOL __stdcall CryptSetProviderA(_In_ LPCSTR pszProvName, _In_ DWORD dwProvType)
+fn	CryptSetProviderW	dll=advapi32 x86=8	__declspec(dllimport) BOOL __stdcall CryptSetProviderW(_In_ LPCWSTR pszProvName, _In_ DWORD dwProvType)
+fn	CryptSetProviderExA	dll=advapi32 x86=16	__declspec(dllimport) BOOL __stdcall CryptSetProviderExA(_In_ LPCSTR pszProvName, _In_ DWORD dwProvType, _Reserved_ DWORD *pdwReserved, _In_ DWORD dwFlags)
+fn	CryptSetProviderExW	dll=advapi32 x86=16	__declspec(dllimport) BOOL __stdcall CryptSetProviderExW(_In_ LPCWSTR pszProvName, _In_ DWORD dwProvType, _Reserved_ DWORD *pdwReserved, _In_ DWORD dwFlags)
+fn	CryptGetDefaultProviderA	dll=advapi32 x86=20	__declspec(dllimport) _Success_(0 != return) BOOL __stdcall CryptGetDefaultProviderA(_In_ DWORD dwProvType, _Reserved_ DWORD *pdwReserved, _In_ DWORD dwFlags, _Out_writes_bytes_to_opt_(*pcbProvName, *pcbProvName) LPSTR pszProvName, _Inout_ DWORD *pcbProvName)
+fn	CryptGetDefaultProviderW	dll=advapi32 x86=20	__declspec(dllimport) _Success_(0 != return) BOOL __stdcall CryptGetDefaultProviderW(_In_ DWORD dwProvType, _Reserved_ DWORD *pdwReserved, _In_ DWORD dwFlags, _Out_writes_bytes_to_opt_(*pcbProvName, *pcbProvName) LPWSTR pszProvName, _Inout_ DWORD *pcbProvName)
+fn	CryptEnumProviderTypesA	dll=advapi32 x86=24	__declspec(dllimport) _Success_(0 != return) BOOL __stdcall CryptEnumProviderTypesA(_In_ DWORD dwIndex, _Reserved_ DWORD *pdwReserved, _In_ DWORD dwFlags, _Out_ DWORD *pdwProvType, _Out_writes_bytes_to_opt_(*pcbTypeName, *pcbTypeName) LPSTR szTypeName, _Inout_ DWORD *pcbTypeName)
+fn	CryptEnumProviderTypesW	dll=advapi32 x86=24	__declspec(dllimport) _Success_(0 != return) BOOL __stdcall CryptEnumProviderTypesW(_In_ DWORD dwIndex, _Reserved_ DWORD *pdwReserved, _In_ DWORD dwFlags, _Out_ DWORD *pdwProvType, _Out_writes_bytes_to_opt_(*pcbTypeName, *pcbTypeName) LPWSTR szTypeName, _Inout_ DWORD *pcbTypeName)
+fn	CryptEnumProvidersA	dll=advapi32 x86=24	__declspec(dllimport) _Success_(0 != return) BOOL __stdcall CryptEnumProvidersA(_In_ DWORD dwIndex, _Reserved_ DWORD *pdwReserved, _In_ DWORD dwFlags, _Out_ DWORD *pdwProvType, _Out_writes_bytes_to_opt_(*pcbProvName, *pcbProvName) LPSTR szProvName, _Inout_ DWORD *pcbProvName)
+fn	CryptEnumProvidersW	dll=advapi32 x86=24	__declspec(dllimport) _Success_(0 != return) BOOL __stdcall CryptEnumProvidersW(_In_ DWORD dwIndex, _Reserved_ DWORD *pdwReserved, _In_ DWORD dwFlags, _Out_ DWORD *pdwProvType, _Out_writes_bytes_to_opt_(*pcbProvName, *pcbProvName) LPWSTR szProvName, _Inout_ DWORD *pcbProvName)
+fn	CryptContextAddRef	dll=advapi32 x86=12	__declspec(dllimport) BOOL __stdcall CryptContextAddRef(_In_ HCRYPTPROV hProv, _Reserved_ DWORD *pdwReserved, _In_ DWORD dwFlags)
+fn	CryptDuplicateKey	dll=advapi32 x86=16	__declspec(dllimport) BOOL __stdcall CryptDuplicateKey(_In_ HCRYPTKEY hKey, _Reserved_ DWORD *pdwReserved, _In_ DWORD dwFlags, _Out_ HCRYPTKEY *phKey)
+fn	CryptDuplicateHash	dll=advapi32 x86=16	__declspec(dllimport) BOOL __stdcall CryptDuplicateHash(_In_ HCRYPTHASH hHash, _Reserved_ DWORD *pdwReserved, _In_ DWORD dwFlags, _Out_ HCRYPTHASH *phHash)
+fn	CryptFormatObject	dll=crypt32 x86=36	__declspec(dllimport) BOOL __stdcall CryptFormatObject(_In_ DWORD dwCertEncodingType, _In_ DWORD dwFormatType, _In_ DWORD dwFormatStrType, _In_opt_ void *pFormatStruct, _In_opt_ LPCSTR lpszStructType, _In_reads_bytes_(cbEncoded) const BYTE *pbEncoded, _In_ DWORD cbEncoded, void *pbFormat, _Inout_ DWORD *pcbFormat)
+fn	CryptEncodeObjectEx	dll=crypt32 x86=28	__declspec(dllimport) BOOL __stdcall CryptEncodeObjectEx(_In_ DWORD dwCertEncodingType, _In_ LPCSTR lpszStructType, _In_ const void *pvStructInfo, _In_ DWORD dwFlags, _In_opt_ PCRYPT_ENCODE_PARA pEncodePara, _Out_opt_ void *pvEncoded, _Inout_ DWORD *pcbEncoded)
+fn	CryptEncodeObject	dll=crypt32 x86=20	__declspec(dllimport) BOOL __stdcall CryptEncodeObject(_In_ DWORD dwCertEncodingType, _In_ LPCSTR lpszStructType, _In_ const void *pvStructInfo, _Out_writes_bytes_to_opt_(*pcbEncoded, *pcbEncoded) BYTE *pbEncoded, _Inout_ DWORD *pcbEncoded)
+fn	CryptDecodeObjectEx	dll=crypt32 x86=32	__declspec(dllimport) BOOL __stdcall CryptDecodeObjectEx(_In_ DWORD dwCertEncodingType, _In_ LPCSTR lpszStructType, _In_reads_bytes_(cbEncoded) const BYTE *pbEncoded, _In_ DWORD cbEncoded, _In_ DWORD dwFlags, _In_opt_ PCRYPT_DECODE_PARA pDecodePara, _Out_opt_ void *pvStructInfo, _Inout_ DWORD *pcbStructInfo)
+fn	CryptDecodeObject	dll=crypt32 x86=28	__declspec(dllimport) BOOL __stdcall CryptDecodeObject(_In_ DWORD dwCertEncodingType, _In_ LPCSTR lpszStructType, _In_reads_bytes_(cbEncoded) const BYTE *pbEncoded, _In_ DWORD cbEncoded, _In_ DWORD dwFlags, _Out_writes_bytes_to_opt_(*pcbStructInfo, *pcbStructInfo) void *pvStructInfo, _Inout_ DWORD *pcbStructInfo)
+fn	CryptInstallOIDFunctionAddress	dll=crypt32 x86=24	__declspec(dllimport) BOOL __stdcall CryptInstallOIDFunctionAddress(_In_opt_ HMODULE hModule, _In_ DWORD dwEncodingType, _In_ LPCSTR pszFuncName, _In_ DWORD cFuncEntry, _In_reads_(cFuncEntry) const CRYPT_OID_FUNC_ENTRY rgFuncEntry[], _In_ DWORD dwFlags)
+fn	CryptInitOIDFunctionSet	dll=crypt32 x86=8	__declspec(dllimport) HCRYPTOIDFUNCSET __stdcall CryptInitOIDFunctionSet(_In_ LPCSTR pszFuncName, _In_ DWORD dwFlags)
+fn	CryptGetOIDFunctionAddress	dll=crypt32 x86=24	__declspec(dllimport) _Success_(return != 0) BOOL __stdcall CryptGetOIDFunctionAddress(_In_ HCRYPTOIDFUNCSET hFuncSet, _In_ DWORD dwEncodingType, _In_ LPCSTR pszOID, _In_ DWORD dwFlags, void **ppvFuncAddr, _Out_ HCRYPTOIDFUNCADDR *phFuncAddr)
+fn	CryptGetDefaultOIDDllList	dll=crypt32 x86=16	__declspec(dllimport) _Success_(return != 0) BOOL __stdcall CryptGetDefaultOIDDllList(_In_ HCRYPTOIDFUNCSET hFuncSet, _In_ DWORD dwEncodingType, _Out_writes_to_opt_(*pcchDllList, *pcchDllList) _Post_ _NullNull_terminated_ WCHAR *pwszDllList, _Inout_ DWORD *pcchDllList)
+fn	CryptGetDefaultOIDFunctionAddress	dll=crypt32 x86=24	__declspec(dllimport) _Success_(return != 0) BOOL __stdcall CryptGetDefaultOIDFunctionAddress(_In_ HCRYPTOIDFUNCSET hFuncSet, _In_ DWORD dwEncodingType, _In_opt_ LPCWSTR pwszDll, _In_ DWORD dwFlags, void **ppvFuncAddr, _Inout_ HCRYPTOIDFUNCADDR *phFuncAddr)
+fn	CryptFreeOIDFunctionAddress	dll=crypt32 x86=8	__declspec(dllimport) BOOL __stdcall CryptFreeOIDFunctionAddress(_In_ HCRYPTOIDFUNCADDR hFuncAddr, _In_ DWORD dwFlags)
+fn	CryptRegisterOIDFunction	dll=crypt32 x86=20	__declspec(dllimport) BOOL __stdcall CryptRegisterOIDFunction(_In_ DWORD dwEncodingType, _In_ LPCSTR pszFuncName, _In_ LPCSTR pszOID, _In_opt_ LPCWSTR pwszDll, _In_opt_ LPCSTR pszOverrideFuncName)
+fn	CryptUnregisterOIDFunction	dll=crypt32 x86=12	__declspec(dllimport) BOOL __stdcall CryptUnregisterOIDFunction(_In_ DWORD dwEncodingType, _In_ LPCSTR pszFuncName, _In_ LPCSTR pszOID)
+fn	CryptRegisterDefaultOIDFunction	dll=crypt32 x86=16	__declspec(dllimport) BOOL __stdcall CryptRegisterDefaultOIDFunction(_In_ DWORD dwEncodingType, _In_ LPCSTR pszFuncName, _In_ DWORD dwIndex, _In_ LPCWSTR pwszDll)
+fn	CryptUnregisterDefaultOIDFunction	dll=crypt32 x86=12	__declspec(dllimport) BOOL __stdcall CryptUnregisterDefaultOIDFunction(_In_ DWORD dwEncodingType, _In_ LPCSTR pszFuncName, _In_ LPCWSTR pwszDll)
+fn	CryptSetOIDFunctionValue	dll=crypt32 x86=28	__declspec(dllimport) BOOL __stdcall CryptSetOIDFunctionValue(_In_ DWORD dwEncodingType, _In_ LPCSTR pszFuncName, _In_ LPCSTR pszOID, _In_opt_ LPCWSTR pwszValueName, _In_ DWORD dwValueType, _In_reads_bytes_opt_(cbValueData) const BYTE *pbValueData, _In_ DWORD cbValueData)
+fn	CryptGetOIDFunctionValue	dll=crypt32 x86=28	__declspec(dllimport) BOOL __stdcall CryptGetOIDFunctionValue(_In_ DWORD dwEncodingType, _In_ LPCSTR pszFuncName, _In_ LPCSTR pszOID, _In_opt_ LPCWSTR pwszValueName, _Out_opt_ DWORD *pdwValueType, _Out_writes_bytes_to_opt_(*pcbValueData, *pcbValueData) BYTE *pbValueData, _Inout_opt_ DWORD *pcbValueData)
+fn	CryptEnumOIDFunction	dll=crypt32 x86=24	__declspec(dllimport) BOOL __stdcall CryptEnumOIDFunction(_In_ DWORD dwEncodingType, _In_opt_ LPCSTR pszFuncName, _In_opt_ LPCSTR pszOID, _In_ DWORD dwFlags, _Inout_opt_ void *pvArg, PFN_CRYPT_ENUM_OID_FUNC pfnEnumOIDFunc)
+fn	CryptFindOIDInfo	dll=crypt32 x86=12	__declspec(dllimport) PCCRYPT_OID_INFO __stdcall CryptFindOIDInfo(_In_ DWORD dwKeyType, _In_ void *pvKey, _In_ DWORD dwGroupId)
+fn	CryptRegisterOIDInfo	dll=crypt32 x86=8	__declspec(dllimport) BOOL __stdcall CryptRegisterOIDInfo(_In_ PCCRYPT_OID_INFO pInfo, _In_ DWORD dwFlags)
+fn	CryptUnregisterOIDInfo	dll=crypt32 x86=4	__declspec(dllimport) BOOL __stdcall CryptUnregisterOIDInfo(_In_ PCCRYPT_OID_INFO pInfo)
+fn	CryptEnumOIDInfo	dll=crypt32 x86=16	__declspec(dllimport) BOOL __stdcall CryptEnumOIDInfo(_In_ DWORD dwGroupId, _In_ DWORD dwFlags, _Inout_opt_ void *pvArg, PFN_CRYPT_ENUM_OID_INFO pfnEnumOIDInfo)
+fn	CryptFindLocalizedName	dll=crypt32 x86=4	__declspec(dllimport) LPCWSTR __stdcall CryptFindLocalizedName(_In_ LPCWSTR pwszCryptName)
+fn	CryptMsgOpenToEncode	dll=crypt32 x86=24	__declspec(dllimport) HCRYPTMSG __stdcall CryptMsgOpenToEncode(_In_ DWORD dwMsgEncodingType, _In_ DWORD dwFlags, _In_ DWORD dwMsgType, _In_ void const *pvMsgEncodeInfo, _In_opt_ LPSTR pszInnerContentObjID, _In_opt_ PCMSG_STREAM_INFO pStreamInfo)
+fn	CryptMsgCalculateEncodedLength	dll=crypt32 x86=24	__declspec(dllimport) DWORD __stdcall CryptMsgCalculateEncodedLength(_In_ DWORD dwMsgEncodingType, _In_ DWORD dwFlags, _In_ DWORD dwMsgType, _In_ void const *pvMsgEncodeInfo, _In_opt_ LPSTR pszInnerContentObjID, _In_ DWORD cbData)
+fn	CryptMsgOpenToDecode	dll=crypt32 x86=24	__declspec(dllimport) HCRYPTMSG __stdcall CryptMsgOpenToDecode(_In_ DWORD dwMsgEncodingType, _In_ DWORD dwFlags, _In_ DWORD dwMsgType, _In_opt_ HCRYPTPROV_LEGACY hCryptProv, _Reserved_ PCERT_INFO pRecipientInfo, _In_opt_ PCMSG_STREAM_INFO pStreamInfo)
+fn	CryptMsgDuplicate	dll=crypt32 x86=4	__declspec(dllimport) HCRYPTMSG __stdcall CryptMsgDuplicate(_In_opt_ HCRYPTMSG hCryptMsg)
+fn	CryptMsgClose	dll=crypt32 x86=4	__declspec(dllimport) BOOL __stdcall CryptMsgClose(_In_opt_ HCRYPTMSG hCryptMsg)
+fn	CryptMsgUpdate	dll=crypt32 x86=16	__declspec(dllimport) BOOL __stdcall CryptMsgUpdate(_In_ HCRYPTMSG hCryptMsg, _In_reads_bytes_opt_(cbData) const BYTE *pbData, _In_ DWORD cbData, _In_ BOOL fFinal)
+fn	CryptMsgGetParam	dll=crypt32 x86=20	__declspec(dllimport) BOOL __stdcall CryptMsgGetParam(_In_ HCRYPTMSG hCryptMsg, _In_ DWORD dwParamType, _In_ DWORD dwIndex, _Out_writes_bytes_to_opt_(*pcbData, *pcbData) void *pvData, _Inout_ DWORD *pcbData)
+fn	CryptMsgControl	dll=crypt32 x86=16	__declspec(dllimport) BOOL __stdcall CryptMsgControl(_In_ HCRYPTMSG hCryptMsg, _In_ DWORD dwFlags, _In_ DWORD dwCtrlType, _In_opt_ void const *pvCtrlPara)
+fn	CryptMsgVerifyCountersignatureEncoded	dll=crypt32 x86=28	BOOL __stdcall CryptMsgVerifyCountersignatureEncoded(_In_opt_ HCRYPTPROV_LEGACY hCryptProv, _In_ DWORD dwEncodingType, _In_reads_bytes_(cbSignerInfo) PBYTE pbSignerInfo, _In_ DWORD cbSignerInfo, _In_reads_bytes_(cbSignerInfoCountersignature) PBYTE pbSignerInfoCountersignature, _In_ DWORD cbSignerInfoCountersignature, _In_ PCERT_INFO pciCountersigner)
+fn	CryptMsgVerifyCountersignatureEncodedEx	dll=crypt32 x86=40	BOOL __stdcall CryptMsgVerifyCountersignatureEncodedEx(_In_opt_ HCRYPTPROV_LEGACY hCryptProv, _In_ DWORD dwEncodingType, _In_reads_bytes_(cbSignerInfo) PBYTE pbSignerInfo, _In_ DWORD cbSignerInfo, _In_reads_bytes_(cbSignerInfoCountersignature) PBYTE pbSignerInfoCountersignature, _In_ DWORD cbSignerInfoCountersignature, _In_ DWORD dwSignerType, _In_ void *pvSigner, _In_ DWORD dwFlags, _Inout_opt_ void *pvExtra)
+fn	CryptMsgCountersign	dll=crypt32 x86=16	BOOL __stdcall CryptMsgCountersign(_In_ HCRYPTMSG hCryptMsg, _In_ DWORD dwIndex, _In_ DWORD cCountersigners, _In_reads_(cCountersigners) PCMSG_SIGNER_ENCODE_INFO rgCountersigners)
+fn	CryptMsgCountersignEncoded	dll=crypt32 x86=28	BOOL __stdcall CryptMsgCountersignEncoded(_In_ DWORD dwEncodingType, _In_reads_bytes_(cbSignerInfo) PBYTE pbSignerInfo, _In_ DWORD cbSignerInfo, _In_ DWORD cCountersigners, _In_reads_(cCountersigners) PCMSG_SIGNER_ENCODE_INFO rgCountersigners, _Out_writes_bytes_to_opt_(*pcbCountersignature, *pcbCountersignature) PBYTE pbCountersignature, _Inout_ PDWORD pcbCountersignature)
+fn	CertOpenStore	dll=crypt32 x86=20	__declspec(dllimport) _Must_inspect_result_ HCERTSTORE __stdcall CertOpenStore(_In_ LPCSTR lpszStoreProvider, _In_ DWORD dwEncodingType, _In_opt_ HCRYPTPROV_LEGACY hCryptProv, _In_ DWORD dwFlags, _In_opt_ const void *pvPara)
+fn	CertDuplicateStore	dll=crypt32 x86=4	__declspec(dllimport) HCERTSTORE __stdcall CertDuplicateStore(_In_ HCERTSTORE hCertStore)
+fn	CertSaveStore	dll=crypt32 x86=24	__declspec(dllimport) BOOL __stdcall CertSaveStore(_In_ HCERTSTORE hCertStore, _In_ DWORD dwEncodingType, _In_ DWORD dwSaveAs, _In_ DWORD dwSaveTo, _Inout_ void *pvSaveToPara, _In_ DWORD dwFlags)
+fn	CertCloseStore	dll=crypt32 x86=8	__declspec(dllimport) BOOL __stdcall CertCloseStore(_In_opt_ HCERTSTORE hCertStore, _In_ DWORD dwFlags)
+fn	CertGetSubjectCertificateFromStore	dll=crypt32 x86=12	__declspec(dllimport) PCCERT_CONTEXT __stdcall CertGetSubjectCertificateFromStore(_In_ HCERTSTORE hCertStore, _In_ DWORD dwCertEncodingType, _In_ PCERT_INFO pCertId)
+fn	CertEnumCertificatesInStore	dll=crypt32 x86=8	__declspec(dllimport) PCCERT_CONTEXT __stdcall CertEnumCertificatesInStore(_In_ HCERTSTORE hCertStore, _In_opt_ PCCERT_CONTEXT pPrevCertContext)
+fn	CertFindCertificateInStore	dll=crypt32 x86=24	__declspec(dllimport) PCCERT_CONTEXT __stdcall CertFindCertificateInStore(_In_ HCERTSTORE hCertStore, _In_ DWORD dwCertEncodingType, _In_ DWORD dwFindFlags, _In_ DWORD dwFindType, _In_opt_ const void *pvFindPara, _In_opt_ PCCERT_CONTEXT pPrevCertContext)
+fn	CertGetIssuerCertificateFromStore	dll=crypt32 x86=16	__declspec(dllimport) PCCERT_CONTEXT __stdcall CertGetIssuerCertificateFromStore(_In_ HCERTSTORE hCertStore, _In_ PCCERT_CONTEXT pSubjectContext, _In_opt_ PCCERT_CONTEXT pPrevIssuerContext, _Inout_ DWORD *pdwFlags)
+fn	CertVerifySubjectCertificateContext	dll=crypt32 x86=12	__declspec(dllimport) BOOL __stdcall CertVerifySubjectCertificateContext(_In_ PCCERT_CONTEXT pSubject, _In_opt_ PCCERT_CONTEXT pIssuer, _Inout_ DWORD *pdwFlags)
+fn	CertDuplicateCertificateContext	dll=crypt32 x86=4	__declspec(dllimport) PCCERT_CONTEXT __stdcall CertDuplicateCertificateContext(_In_opt_ PCCERT_CONTEXT pCertContext)
+fn	CertCreateCertificateContext	dll=crypt32 x86=12	__declspec(dllimport) PCCERT_CONTEXT __stdcall CertCreateCertificateContext(_In_ DWORD dwCertEncodingType, _In_reads_bytes_(cbCertEncoded) const BYTE *pbCertEncoded, _In_ DWORD cbCertEncoded)
+fn	CertFreeCertificateContext	dll=crypt32 x86=4	__declspec(dllimport) BOOL __stdcall CertFreeCertificateContext(_In_opt_ PCCERT_CONTEXT pCertContext)
+fn	CertSetCertificateContextProperty	dll=crypt32 x86=16	__declspec(dllimport) BOOL __stdcall CertSetCertificateContextProperty(_In_ PCCERT_CONTEXT pCertContext, _In_ DWORD dwPropId, _In_ DWORD dwFlags, _In_opt_ const void *pvData)
+fn	CertGetCertificateContextProperty	dll=crypt32 x86=16	__declspec(dllimport) BOOL __stdcall CertGetCertificateContextProperty(_In_ PCCERT_CONTEXT pCertContext, _In_ DWORD dwPropId, _Out_writes_bytes_to_opt_(*pcbData, *pcbData) void *pvData, _Inout_ DWORD *pcbData)
+fn	CertEnumCertificateContextProperties	dll=crypt32 x86=8	__declspec(dllimport) DWORD __stdcall CertEnumCertificateContextProperties(_In_ PCCERT_CONTEXT pCertContext, _In_ DWORD dwPropId)
+fn	CertCreateCTLEntryFromCertificateContextProperties	dll=crypt32 x86=28	__declspec(dllimport) _Success_(return != 0) BOOL __stdcall CertCreateCTLEntryFromCertificateContextProperties(_In_ PCCERT_CONTEXT pCertContext, _In_ DWORD cOptAttr, _In_reads_opt_(cOptAttr) PCRYPT_ATTRIBUTE rgOptAttr, _In_ DWORD dwFlags, _Reserved_ void *pvReserved, _Out_writes_bytes_to_opt_(*pcbCtlEntry, *pcbCtlEntry) PCTL_ENTRY pCtlEntry, _Inout_ DWORD *pcbCtlEntry)
+fn	CertSetCertificateContextPropertiesFromCTLEntry	dll=crypt32 x86=12	__declspec(dllimport) BOOL __stdcall CertSetCertificateContextPropertiesFromCTLEntry(_In_ PCCERT_CONTEXT pCertContext, _In_ PCTL_ENTRY pCtlEntry, _In_ DWORD dwFlags)
+fn	CertGetCRLFromStore	dll=crypt32 x86=16	__declspec(dllimport) PCCRL_CONTEXT __stdcall CertGetCRLFromStore(_In_ HCERTSTORE hCertStore, _In_opt_ PCCERT_CONTEXT pIssuerContext, _In_opt_ PCCRL_CONTEXT pPrevCrlContext, _Inout_ DWORD *pdwFlags)
+fn	CertEnumCRLsInStore	dll=crypt32 x86=8	__declspec(dllimport) PCCRL_CONTEXT __stdcall CertEnumCRLsInStore(_In_ HCERTSTORE hCertStore, _In_opt_ PCCRL_CONTEXT pPrevCrlContext)
+fn	CertFindCRLInStore	dll=crypt32 x86=24	__declspec(dllimport) PCCRL_CONTEXT __stdcall CertFindCRLInStore(_In_ HCERTSTORE hCertStore, _In_ DWORD dwCertEncodingType, _In_ DWORD dwFindFlags, _In_ DWORD dwFindType, _In_opt_ const void *pvFindPara, _In_opt_ PCCRL_CONTEXT pPrevCrlContext)
+fn	CertDuplicateCRLContext	dll=crypt32 x86=4	__declspec(dllimport) PCCRL_CONTEXT __stdcall CertDuplicateCRLContext(_In_opt_ PCCRL_CONTEXT pCrlContext)
+fn	CertCreateCRLContext	dll=crypt32 x86=12	__declspec(dllimport) PCCRL_CONTEXT __stdcall CertCreateCRLContext(_In_ DWORD dwCertEncodingType, _In_reads_bytes_(cbCrlEncoded) const BYTE *pbCrlEncoded, _In_ DWORD cbCrlEncoded)
+fn	CertFreeCRLContext	dll=crypt32 x86=4	__declspec(dllimport) BOOL __stdcall CertFreeCRLContext(_In_opt_ PCCRL_CONTEXT pCrlContext)
+fn	CertSetCRLContextProperty	dll=crypt32 x86=16	__declspec(dllimport) BOOL __stdcall CertSetCRLContextProperty(_In_ PCCRL_CONTEXT pCrlContext, _In_ DWORD dwPropId, _In_ DWORD dwFlags, _In_opt_ const void *pvData)
+fn	CertGetCRLContextProperty	dll=crypt32 x86=16	__declspec(dllimport) BOOL __stdcall CertGetCRLContextProperty(_In_ PCCRL_CONTEXT pCrlContext, _In_ DWORD dwPropId, _Out_writes_bytes_to_opt_(*pcbData, *pcbData) void *pvData, _Inout_ DWORD *pcbData)
+fn	CertEnumCRLContextProperties	dll=crypt32 x86=8	__declspec(dllimport) DWORD __stdcall CertEnumCRLContextProperties(_In_ PCCRL_CONTEXT pCrlContext, _In_ DWORD dwPropId)
+fn	CertFindCertificateInCRL	dll=crypt32 x86=20	__declspec(dllimport) BOOL __stdcall CertFindCertificateInCRL(_In_ PCCERT_CONTEXT pCert, _In_ PCCRL_CONTEXT pCrlContext, _In_ DWORD dwFlags, _Reserved_ void *pvReserved, PCRL_ENTRY *ppCrlEntry)
+fn	CertIsValidCRLForCertificate	dll=crypt32 x86=16	__declspec(dllimport) BOOL __stdcall CertIsValidCRLForCertificate(_In_ PCCERT_CONTEXT pCert, _In_ PCCRL_CONTEXT pCrl, _In_ DWORD dwFlags, _Reserved_ void *pvReserved)
+fn	CertAddEncodedCertificateToStore	dll=crypt32 x86=24	__declspec(dllimport) _Success_(return != 0) BOOL __stdcall CertAddEncodedCertificateToStore(_In_opt_ HCERTSTORE hCertStore, _In_ DWORD dwCertEncodingType, _In_reads_bytes_(cbCertEncoded) const BYTE *pbCertEncoded, _In_ DWORD cbCertEncoded, _In_ DWORD dwAddDisposition, PCCERT_CONTEXT *ppCertContext)
+fn	CertAddCertificateContextToStore	dll=crypt32 x86=16	__declspec(dllimport) _Success_(return != 0) BOOL __stdcall CertAddCertificateContextToStore(_In_opt_ HCERTSTORE hCertStore, _In_ PCCERT_CONTEXT pCertContext, _In_ DWORD dwAddDisposition, PCCERT_CONTEXT *ppStoreContext)
+fn	CertAddSerializedElementToStore	dll=crypt32 x86=32	__declspec(dllimport) _Success_(return != 0) BOOL __stdcall CertAddSerializedElementToStore(_In_opt_ HCERTSTORE hCertStore, _In_reads_bytes_(cbElement) const BYTE *pbElement, _In_ DWORD cbElement, _In_ DWORD dwAddDisposition, _In_ DWORD dwFlags, _In_ DWORD dwContextTypeFlags, _Out_opt_ DWORD *pdwContextType, const void **ppvContext)
+fn	CertDeleteCertificateFromStore	dll=crypt32 x86=4	__declspec(dllimport) BOOL __stdcall CertDeleteCertificateFromStore(_In_ PCCERT_CONTEXT pCertContext)
+fn	CertAddEncodedCRLToStore	dll=crypt32 x86=24	__declspec(dllimport) _Success_(return != 0) BOOL __stdcall CertAddEncodedCRLToStore(_In_opt_ HCERTSTORE hCertStore, _In_ DWORD dwCertEncodingType, _In_reads_bytes_(cbCrlEncoded) const BYTE *pbCrlEncoded, _In_ DWORD cbCrlEncoded, _In_ DWORD dwAddDisposition, PCCRL_CONTEXT *ppCrlContext)
+fn	CertAddCRLContextToStore	dll=crypt32 x86=16	__declspec(dllimport) _Success_(return != 0) BOOL __stdcall CertAddCRLContextToStore(_In_opt_ HCERTSTORE hCertStore, _In_ PCCRL_CONTEXT pCrlContext, _In_ DWORD dwAddDisposition, PCCRL_CONTEXT *ppStoreContext)
+fn	CertDeleteCRLFromStore	dll=crypt32 x86=4	__declspec(dllimport) BOOL __stdcall CertDeleteCRLFromStore(_In_ PCCRL_CONTEXT pCrlContext)
+fn	CertSerializeCertificateStoreElement	dll=crypt32 x86=16	__declspec(dllimport) BOOL __stdcall CertSerializeCertificateStoreElement(_In_ PCCERT_CONTEXT pCertContext, _In_ DWORD dwFlags, _Out_writes_bytes_to_opt_(*pcbElement, *pcbElement) BYTE *pbElement, _Inout_ DWORD *pcbElement)
+fn	CertSerializeCRLStoreElement	dll=crypt32 x86=16	__declspec(dllimport) BOOL __stdcall CertSerializeCRLStoreElement(_In_ PCCRL_CONTEXT pCrlContext, _In_ DWORD dwFlags, _Out_writes_bytes_to_opt_(*pcbElement, *pcbElement) BYTE *pbElement, _Inout_ DWORD *pcbElement)
+fn	CertDuplicateCTLContext	dll=crypt32 x86=4	__declspec(dllimport) PCCTL_CONTEXT __stdcall CertDuplicateCTLContext(_In_opt_ PCCTL_CONTEXT pCtlContext)
+fn	CertCreateCTLContext	dll=crypt32 x86=12	__declspec(dllimport) PCCTL_CONTEXT __stdcall CertCreateCTLContext(_In_ DWORD dwMsgAndCertEncodingType, _In_reads_bytes_(cbCtlEncoded) const BYTE *pbCtlEncoded, _In_ DWORD cbCtlEncoded)
+fn	CertFreeCTLContext	dll=crypt32 x86=4	__declspec(dllimport) BOOL __stdcall CertFreeCTLContext(_In_opt_ PCCTL_CONTEXT pCtlContext)
+fn	CertSetCTLContextProperty	dll=crypt32 x86=16	__declspec(dllimport) BOOL __stdcall CertSetCTLContextProperty(_In_ PCCTL_CONTEXT pCtlContext, _In_ DWORD dwPropId, _In_ DWORD dwFlags, _In_opt_ const void *pvData)
+fn	CertGetCTLContextProperty	dll=crypt32 x86=16	__declspec(dllimport) BOOL __stdcall CertGetCTLContextProperty(_In_ PCCTL_CONTEXT pCtlContext, _In_ DWORD dwPropId, _Out_writes_bytes_to_opt_(*pcbData, *pcbData) void *pvData, _Inout_ DWORD *pcbData)
+fn	CertEnumCTLContextProperties	dll=crypt32 x86=8	__declspec(dllimport) DWORD __stdcall CertEnumCTLContextProperties(_In_ PCCTL_CONTEXT pCtlContext, _In_ DWORD dwPropId)
+fn	CertEnumCTLsInStore	dll=crypt32 x86=8	__declspec(dllimport) PCCTL_CONTEXT __stdcall CertEnumCTLsInStore(_In_ HCERTSTORE hCertStore, _In_opt_ PCCTL_CONTEXT pPrevCtlContext)
+fn	CertFindSubjectInCTL	dll=crypt32 x86=20	__declspec(dllimport) PCTL_ENTRY __stdcall CertFindSubjectInCTL(_In_ DWORD dwEncodingType, _In_ DWORD dwSubjectType, _In_ void *pvSubject, _In_ PCCTL_CONTEXT pCtlContext, _In_ DWORD dwFlags)
+fn	CertFindCTLInStore	dll=crypt32 x86=24	__declspec(dllimport) PCCTL_CONTEXT __stdcall CertFindCTLInStore(_In_ HCERTSTORE hCertStore, _In_ DWORD dwMsgAndCertEncodingType, _In_ DWORD dwFindFlags, _In_ DWORD dwFindType, _In_opt_ const void *pvFindPara, _In_opt_ PCCTL_CONTEXT pPrevCtlContext)
+fn	CertAddEncodedCTLToStore	dll=crypt32 x86=24	__declspec(dllimport) _Success_(return != 0) BOOL __stdcall CertAddEncodedCTLToStore(_In_opt_ HCERTSTORE hCertStore, _In_ DWORD dwMsgAndCertEncodingType, _In_reads_bytes_(cbCtlEncoded) const BYTE *pbCtlEncoded, _In_ DWORD cbCtlEncoded, _In_ DWORD dwAddDisposition, PCCTL_CONTEXT *ppCtlContext)
+fn	CertAddCTLContextToStore	dll=crypt32 x86=16	__declspec(dllimport) _Success_(return != 0) BOOL __stdcall CertAddCTLContextToStore(_In_opt_ HCERTSTORE hCertStore, _In_ PCCTL_CONTEXT pCtlContext, _In_ DWORD dwAddDisposition, PCCTL_CONTEXT *ppStoreContext)
+fn	CertSerializeCTLStoreElement	dll=crypt32 x86=16	__declspec(dllimport) BOOL __stdcall CertSerializeCTLStoreElement(_In_ PCCTL_CONTEXT pCtlContext, _In_ DWORD dwFlags, _Out_writes_bytes_to_opt_(*pcbElement, *pcbElement) BYTE *pbElement, _Inout_ DWORD *pcbElement)
+fn	CertDeleteCTLFromStore	dll=crypt32 x86=4	__declspec(dllimport) BOOL __stdcall CertDeleteCTLFromStore(_In_ PCCTL_CONTEXT pCtlContext)
+fn	CertAddCertificateLinkToStore	dll=crypt32 x86=16	__declspec(dllimport) _Success_(return != 0) BOOL __stdcall CertAddCertificateLinkToStore(_In_ HCERTSTORE hCertStore, _In_ PCCERT_CONTEXT pCertContext, _In_ DWORD dwAddDisposition, PCCERT_CONTEXT *ppStoreContext)
+fn	CertAddCRLLinkToStore	dll=crypt32 x86=16	__declspec(dllimport) _Success_(return != 0) BOOL __stdcall CertAddCRLLinkToStore(_In_ HCERTSTORE hCertStore, _In_ PCCRL_CONTEXT pCrlContext, _In_ DWORD dwAddDisposition, PCCRL_CONTEXT *ppStoreContext)
+fn	CertAddCTLLinkToStore	dll=crypt32 x86=16	__declspec(dllimport) _Success_(return != 0) BOOL __stdcall CertAddCTLLinkToStore(_In_ HCERTSTORE hCertStore, _In_ PCCTL_CONTEXT pCtlContext, _In_ DWORD dwAddDisposition, PCCTL_CONTEXT *ppStoreContext)
+fn	CertAddStoreToCollection	dll=crypt32 x86=16	__declspec(dllimport) BOOL __stdcall CertAddStoreToCollection(_In_ HCERTSTORE hCollectionStore, _In_opt_ HCERTSTORE hSiblingStore, _In_ DWORD dwUpdateFlags, _In_ DWORD dwPriority)
+fn	CertRemoveStoreFromCollection	dll=crypt32 x86=8	__declspec(dllimport) void __stdcall CertRemoveStoreFromCollection(_In_ HCERTSTORE hCollectionStore, _In_ HCERTSTORE hSiblingStore)
+fn	CertControlStore	dll=crypt32 x86=16	__declspec(dllimport) BOOL __stdcall CertControlStore(_In_ HCERTSTORE hCertStore, _In_ DWORD dwFlags, _In_ DWORD dwCtrlType, _In_opt_ void const *pvCtrlPara)
+fn	CertSetStoreProperty	dll=crypt32 x86=16	__declspec(dllimport) BOOL __stdcall CertSetStoreProperty(_In_ HCERTSTORE hCertStore, _In_ DWORD dwPropId, _In_ DWORD dwFlags, _In_opt_ const void *pvData)
+fn	CertGetStoreProperty	dll=crypt32 x86=16	__declspec(dllimport) _Success_(return != 0) BOOL __stdcall CertGetStoreProperty(_In_ HCERTSTORE hCertStore, _In_ DWORD dwPropId, _Out_writes_bytes_to_opt_(*pcbData, *pcbData) void *pvData, _Inout_ DWORD *pcbData)
+fn	CertCreateContext	dll=crypt32 x86=24	__declspec(dllimport) const void *__stdcall CertCreateContext(_In_ DWORD dwContextType, _In_ DWORD dwEncodingType, _In_reads_bytes_(cbEncoded) const BYTE *pbEncoded, _In_ DWORD cbEncoded, _In_ DWORD dwFlags, _In_opt_ PCERT_CREATE_CONTEXT_PARA pCreatePara)
+fn	CertRegisterSystemStore	dll=crypt32 x86=16	__declspec(dllimport) BOOL __stdcall CertRegisterSystemStore(_In_ const void *pvSystemStore, _In_ DWORD dwFlags, _In_opt_ PCERT_SYSTEM_STORE_INFO pStoreInfo, _Reserved_ void *pvReserved)
+fn	CertRegisterPhysicalStore	dll=crypt32 x86=20	__declspec(dllimport) BOOL __stdcall CertRegisterPhysicalStore(_In_ const void *pvSystemStore, _In_ DWORD dwFlags, _In_ LPCWSTR pwszStoreName, _In_ PCERT_PHYSICAL_STORE_INFO pStoreInfo, _Reserved_ void *pvReserved)
+fn	CertUnregisterSystemStore	dll=crypt32 x86=8	__declspec(dllimport) BOOL __stdcall CertUnregisterSystemStore(_In_ const void *pvSystemStore, _In_ DWORD dwFlags)
+fn	CertUnregisterPhysicalStore	dll=crypt32 x86=12	__declspec(dllimport) BOOL __stdcall CertUnregisterPhysicalStore(_In_ const void *pvSystemStore, _In_ DWORD dwFlags, _In_ LPCWSTR pwszStoreName)
+fn	CertEnumSystemStoreLocation	dll=crypt32 x86=12	__declspec(dllimport) BOOL __stdcall CertEnumSystemStoreLocation(_In_ DWORD dwFlags, _Inout_opt_ void *pvArg, PFN_CERT_ENUM_SYSTEM_STORE_LOCATION pfnEnum)
+fn	CertEnumSystemStore	dll=crypt32 x86=16	__declspec(dllimport) BOOL __stdcall CertEnumSystemStore(_In_ DWORD dwFlags, _In_opt_ void *pvSystemStoreLocationPara, _Inout_opt_ void *pvArg, PFN_CERT_ENUM_SYSTEM_STORE pfnEnum)
+fn	CertEnumPhysicalStore	dll=crypt32 x86=16	__declspec(dllimport) BOOL __stdcall CertEnumPhysicalStore(_In_ const void *pvSystemStore, _In_ DWORD dwFlags, _Inout_opt_ void *pvArg, PFN_CERT_ENUM_PHYSICAL_STORE pfnEnum)
+fn	CertGetEnhancedKeyUsage	dll=crypt32 x86=16	__declspec(dllimport) BOOL __stdcall CertGetEnhancedKeyUsage(_In_ PCCERT_CONTEXT pCertContext, _In_ DWORD dwFlags, _Out_writes_bytes_to_opt_(*pcbUsage, *pcbUsage) PCERT_ENHKEY_USAGE pUsage, _Inout_ DWORD *pcbUsage)
+fn	CertSetEnhancedKeyUsage	dll=crypt32 x86=8	__declspec(dllimport) BOOL __stdcall CertSetEnhancedKeyUsage(_In_ PCCERT_CONTEXT pCertContext, _In_opt_ PCERT_ENHKEY_USAGE pUsage)
+fn	CertAddEnhancedKeyUsageIdentifier	dll=crypt32 x86=8	__declspec(dllimport) BOOL __stdcall CertAddEnhancedKeyUsageIdentifier(_In_ PCCERT_CONTEXT pCertContext, _In_ LPCSTR pszUsageIdentifier)
+fn	CertRemoveEnhancedKeyUsageIdentifier	dll=crypt32 x86=8	__declspec(dllimport) BOOL __stdcall CertRemoveEnhancedKeyUsageIdentifier(_In_ PCCERT_CONTEXT pCertContext, _In_ LPCSTR pszUsageIdentifier)
+fn	CertGetValidUsages	dll=crypt32 x86=20	__declspec(dllimport) _Success_(return != 0) BOOL __stdcall CertGetValidUsages(_In_ DWORD cCerts, _In_reads_(cCerts) PCCERT_CONTEXT *rghCerts, _Out_ int *cNumOIDs, _Out_writes_bytes_to_opt_(*pcbOIDs, *pcbOIDs) LPSTR *rghOIDs, _Inout_ DWORD *pcbOIDs)
+fn	CryptMsgGetAndVerifySigner	dll=crypt32 x86=24	__declspec(dllimport) _Success_(return == 1) BOOL __stdcall CryptMsgGetAndVerifySigner(_In_ HCRYPTMSG hCryptMsg, _In_ DWORD cSignerStore, _In_reads_opt_(cSignerStore) HCERTSTORE *rghSignerStore, _In_ DWORD dwFlags, PCCERT_CONTEXT *ppSigner, _Inout_opt_ DWORD *pdwSignerIndex)
+fn	CryptMsgSignCTL	dll=crypt32 x86=28	__declspec(dllimport) BOOL __stdcall CryptMsgSignCTL(_In_ DWORD dwMsgEncodingType, _In_reads_bytes_(cbCtlContent) BYTE *pbCtlContent, _In_ DWORD cbCtlContent, _In_ PCMSG_SIGNED_ENCODE_INFO pSignInfo, _In_ DWORD dwFlags, _Out_writes_bytes_to_opt_(*pcbEncoded, *pcbEncoded) BYTE *pbEncoded, _Inout_ DWORD *pcbEncoded)
+fn	CryptMsgEncodeAndSignCTL	dll=crypt32 x86=24	__declspec(dllimport) BOOL __stdcall CryptMsgEncodeAndSignCTL(_In_ DWORD dwMsgEncodingType, _In_ PCTL_INFO pCtlInfo, _In_ PCMSG_SIGNED_ENCODE_INFO pSignInfo, _In_ DWORD dwFlags, _Out_writes_bytes_to_opt_(*pcbEncoded, *pcbEncoded) BYTE *pbEncoded, _Inout_ DWORD *pcbEncoded)
+fn	CertFindSubjectInSortedCTL	dll=crypt32 x86=20	__declspec(dllimport) BOOL __stdcall CertFindSubjectInSortedCTL(_In_ PCRYPT_DATA_BLOB pSubjectIdentifier, _In_ PCCTL_CONTEXT pCtlContext, _In_ DWORD dwFlags, _Reserved_ void *pvReserved, _Out_opt_ PCRYPT_DER_BLOB pEncodedAttributes)
+fn	CertEnumSubjectInSortedCTL	dll=crypt32 x86=16	__declspec(dllimport) BOOL __stdcall CertEnumSubjectInSortedCTL(_In_ PCCTL_CONTEXT pCtlContext, _Inout_ void **ppvNextSubject, _Out_opt_ PCRYPT_DER_BLOB pSubjectIdentifier, _Out_opt_ PCRYPT_DER_BLOB pEncodedAttributes)
+fn	CertVerifyCTLUsage	dll=crypt32 x86=28	__declspec(dllimport) BOOL __stdcall CertVerifyCTLUsage(_In_ DWORD dwEncodingType, _In_ DWORD dwSubjectType, _In_ void *pvSubject, _In_ PCTL_USAGE pSubjectUsage, _In_ DWORD dwFlags, _In_opt_ PCTL_VERIFY_USAGE_PARA pVerifyUsagePara, _Inout_ PCTL_VERIFY_USAGE_STATUS pVerifyUsageStatus)
+fn	CertVerifyRevocation	dll=crypt32 x86=28	__declspec(dllimport) BOOL __stdcall CertVerifyRevocation(_In_ DWORD dwEncodingType, _In_ DWORD dwRevType, _In_ DWORD cContext, _In_reads_(cContext) PVOID rgpvContext[], _In_ DWORD dwFlags, _In_opt_ PCERT_REVOCATION_PARA pRevPara, _Inout_ PCERT_REVOCATION_STATUS pRevStatus)
+fn	CertCompareIntegerBlob	dll=crypt32 x86=8	BOOL __stdcall CertCompareIntegerBlob(_In_ PCRYPT_INTEGER_BLOB pInt1, _In_ PCRYPT_INTEGER_BLOB pInt2)
+fn	CertCompareCertificate	dll=crypt32 x86=12	__declspec(dllimport) BOOL __stdcall CertCompareCertificate(_In_ DWORD dwCertEncodingType, _In_ PCERT_INFO pCertId1, _In_ PCERT_INFO pCertId2)
+fn	CertCompareCertificateName	dll=crypt32 x86=12	__declspec(dllimport) BOOL __stdcall CertCompareCertificateName(_In_ DWORD dwCertEncodingType, _In_ PCERT_NAME_BLOB pCertName1, _In_ PCERT_NAME_BLOB pCertName2)
+fn	CertIsRDNAttrsInCertificateName	dll=crypt32 x86=16	__declspec(dllimport) BOOL __stdcall CertIsRDNAttrsInCertificateName(_In_ DWORD dwCertEncodingType, _In_ DWORD dwFlags, _In_ PCERT_NAME_BLOB pCertName, _In_ PCERT_RDN pRDN)
+fn	CertComparePublicKeyInfo	dll=crypt32 x86=12	__declspec(dllimport) BOOL __stdcall CertComparePublicKeyInfo(_In_ DWORD dwCertEncodingType, _In_ PCERT_PUBLIC_KEY_INFO pPublicKey1, _In_ PCERT_PUBLIC_KEY_INFO pPublicKey2)
+fn	CertGetPublicKeyLength	dll=crypt32 x86=8	__declspec(dllimport) DWORD __stdcall CertGetPublicKeyLength(_In_ DWORD dwCertEncodingType, _In_ PCERT_PUBLIC_KEY_INFO pPublicKey)
+fn	CryptVerifyCertificateSignature	dll=crypt32 x86=20	__declspec(dllimport) _Must_inspect_result_ BOOL __stdcall CryptVerifyCertificateSignature(_In_opt_ HCRYPTPROV_LEGACY hCryptProv, _In_ DWORD dwCertEncodingType, _In_reads_bytes_(cbEncoded) const BYTE *pbEncoded, _In_ DWORD cbEncoded, _In_ PCERT_PUBLIC_KEY_INFO pPublicKey)
+fn	CryptVerifyCertificateSignatureEx	dll=crypt32 x86=32	__declspec(dllimport) _Must_inspect_result_ BOOL __stdcall CryptVerifyCertificateSignatureEx(_In_opt_ HCRYPTPROV_LEGACY hCryptProv, _In_ DWORD dwCertEncodingType, _In_ DWORD dwSubjectType, _In_ void *pvSubject, _In_ DWORD dwIssuerType, _In_opt_ void *pvIssuer, _In_ DWORD dwFlags, _Inout_opt_ void *pvExtra)
+fn	CertIsStrongHashToSign	dll=crypt32 x86=12	__declspec(dllimport) BOOL __stdcall CertIsStrongHashToSign(_In_ PCCERT_STRONG_SIGN_PARA pStrongSignPara, _In_ LPCWSTR pwszCNGHashAlgid, _In_opt_ PCCERT_CONTEXT pSigningCert)
+fn	CryptHashToBeSigned	dll=crypt32 x86=24	__declspec(dllimport) BOOL __stdcall CryptHashToBeSigned(_In_opt_ HCRYPTPROV_LEGACY hCryptProv, _In_ DWORD dwCertEncodingType, _In_reads_bytes_(cbEncoded) const BYTE *pbEncoded, _In_ DWORD cbEncoded, _Out_writes_bytes_to_opt_(*pcbComputedHash, *pcbComputedHash) BYTE *pbComputedHash, _Inout_ DWORD *pcbComputedHash)
+fn	CryptHashCertificate	dll=crypt32 x86=28	__declspec(dllimport) BOOL __stdcall CryptHashCertificate(_In_opt_ HCRYPTPROV_LEGACY hCryptProv, _In_ ALG_ID Algid, _In_ DWORD dwFlags, _In_reads_bytes_(cbEncoded) const BYTE *pbEncoded, _In_ DWORD cbEncoded, _Out_writes_bytes_to_opt_(*pcbComputedHash, *pcbComputedHash) BYTE *pbComputedHash, _Inout_ DWORD *pcbComputedHash)
+fn	CryptHashCertificate2	dll=crypt32 x86=28	__declspec(dllimport) _Success_(return != 0) BOOL __stdcall CryptHashCertificate2(_In_ LPCWSTR pwszCNGHashAlgid, _In_ DWORD dwFlags, _Reserved_ void *pvReserved, _In_reads_bytes_opt_(cbEncoded) const BYTE *pbEncoded, _In_ DWORD cbEncoded, _Out_writes_bytes_to_opt_(*pcbComputedHash, *pcbComputedHash) BYTE *pbComputedHash, _Inout_ DWORD *pcbComputedHash)
+fn	CryptSignCertificate	dll=crypt32 x86=36	__declspec(dllimport) BOOL __stdcall CryptSignCertificate(_In_opt_ HCRYPTPROV_OR_NCRYPT_KEY_HANDLE hCryptProvOrNCryptKey, _In_opt_ DWORD dwKeySpec, _In_ DWORD dwCertEncodingType, _In_reads_bytes_(cbEncodedToBeSigned) const BYTE *pbEncodedToBeSigned, _In_ DWORD cbEncodedToBeSigned, _In_ PCRYPT_ALGORITHM_IDENTIFIER pSignatureAlgorithm, _In_opt_ const void *pvHashAuxInfo, _Out_writes_bytes_to_opt_(*pcbSignature, *pcbSignature) BYTE *pbSignature, _Inout_ DWORD *pcbSignature)
+fn	CryptSignAndEncodeCertificate	dll=crypt32 x86=36	__declspec(dllimport) BOOL __stdcall CryptSignAndEncodeCertificate(_In_opt_ HCRYPTPROV_OR_NCRYPT_KEY_HANDLE hCryptProvOrNCryptKey, _In_opt_ DWORD dwKeySpec, _In_ DWORD dwCertEncodingType, _In_ LPCSTR lpszStructType, _In_ const void *pvStructInfo, _In_ PCRYPT_ALGORITHM_IDENTIFIER pSignatureAlgorithm, _In_opt_ const void *pvHashAuxInfo, _Out_writes_bytes_to_opt_(*pcbEncoded, *pcbEncoded) BYTE *pbEncoded, _Inout_ DWORD *pcbEncoded)
+fn	CertVerifyTimeValidity	dll=crypt32 x86=8	__declspec(dllimport) LONG __stdcall CertVerifyTimeValidity(_In_opt_ LPFILETIME pTimeToVerify, _In_ PCERT_INFO pCertInfo)
+fn	CertVerifyCRLTimeValidity	dll=crypt32 x86=8	__declspec(dllimport) LONG __stdcall CertVerifyCRLTimeValidity(_In_opt_ LPFILETIME pTimeToVerify, _In_ PCRL_INFO pCrlInfo)
+fn	CertVerifyValidityNesting	dll=crypt32 x86=8	__declspec(dllimport) BOOL __stdcall CertVerifyValidityNesting(_In_ PCERT_INFO pSubjectInfo, _In_ PCERT_INFO pIssuerInfo)
+fn	CertVerifyCRLRevocation	dll=crypt32 x86=16	__declspec(dllimport) BOOL __stdcall CertVerifyCRLRevocation(_In_ DWORD dwCertEncodingType, _In_ PCERT_INFO pCertId, _In_ DWORD cCrlInfo, _In_reads_(cCrlInfo) PCRL_INFO rgpCrlInfo[])
+fn	CertAlgIdToOID	dll=crypt32 x86=4	__declspec(dllimport) LPCSTR __stdcall CertAlgIdToOID(_In_ DWORD dwAlgId)
+fn	CertOIDToAlgId	dll=crypt32 x86=4	__declspec(dllimport) DWORD __stdcall CertOIDToAlgId(_In_ LPCSTR pszObjId)
+fn	CertFindExtension	dll=crypt32 x86=12	__declspec(dllimport) PCERT_EXTENSION __stdcall CertFindExtension(_In_ LPCSTR pszObjId, _In_ DWORD cExtensions, _In_reads_(cExtensions) CERT_EXTENSION rgExtensions[])
+fn	CertFindAttribute	dll=crypt32 x86=12	__declspec(dllimport) PCRYPT_ATTRIBUTE __stdcall CertFindAttribute(_In_ LPCSTR pszObjId, _In_ DWORD cAttr, _In_reads_(cAttr) CRYPT_ATTRIBUTE rgAttr[])
+fn	CertFindRDNAttr	dll=crypt32 x86=8	__declspec(dllimport) PCERT_RDN_ATTR __stdcall CertFindRDNAttr(_In_ LPCSTR pszObjId, _In_ PCERT_NAME_INFO pName)
+fn	CertGetIntendedKeyUsage	dll=crypt32 x86=16	__declspec(dllimport) BOOL __stdcall CertGetIntendedKeyUsage(_In_ DWORD dwCertEncodingType, _In_ PCERT_INFO pCertInfo, _Out_writes_bytes_all_(cbKeyUsage) BYTE *pbKeyUsage, _In_ DWORD cbKeyUsage)
+fn	CryptInstallDefaultContext	dll=crypt32 x86=24	__declspec(dllimport) BOOL __stdcall CryptInstallDefaultContext(_In_ HCRYPTPROV hCryptProv, _In_ DWORD dwDefaultType, _In_opt_ const void *pvDefaultPara, _In_ DWORD dwFlags, _Reserved_ void *pvReserved, _Out_ HCRYPTDEFAULTCONTEXT *phDefaultContext)
+fn	CryptUninstallDefaultContext	dll=crypt32 x86=12	__declspec(dllimport) BOOL __stdcall CryptUninstallDefaultContext(_In_opt_ HCRYPTDEFAULTCONTEXT hDefaultContext, _In_ DWORD dwFlags, _Reserved_ void *pvReserved)
+fn	CryptExportPublicKeyInfo	dll=crypt32 x86=20	__declspec(dllimport) BOOL __stdcall CryptExportPublicKeyInfo(_In_ HCRYPTPROV_OR_NCRYPT_KEY_HANDLE hCryptProvOrNCryptKey, _In_opt_ DWORD dwKeySpec, _In_ DWORD dwCertEncodingType, _Out_writes_bytes_to_opt_(*pcbInfo, *pcbInfo) PCERT_PUBLIC_KEY_INFO pInfo, _Inout_ DWORD *pcbInfo)
+fn	CryptExportPublicKeyInfoEx	dll=crypt32 x86=32	__declspec(dllimport) BOOL __stdcall CryptExportPublicKeyInfoEx(_In_ HCRYPTPROV_OR_NCRYPT_KEY_HANDLE hCryptProvOrNCryptKey, _In_opt_ DWORD dwKeySpec, _In_ DWORD dwCertEncodingType, _In_opt_ LPSTR pszPublicKeyObjId, _In_ DWORD dwFlags, _In_opt_ void *pvAuxInfo, _Out_writes_bytes_to_opt_(*pcbInfo, *pcbInfo) PCERT_PUBLIC_KEY_INFO pInfo, _Inout_ DWORD *pcbInfo)
+fn	CryptExportPublicKeyInfoFromBCryptKeyHandle	dll=crypt32 x86=28	__declspec(dllimport) BOOL __stdcall CryptExportPublicKeyInfoFromBCryptKeyHandle(_In_ BCRYPT_KEY_HANDLE hBCryptKey, _In_ DWORD dwCertEncodingType, _In_opt_ LPSTR pszPublicKeyObjId, _In_ DWORD dwFlags, _In_opt_ void *pvAuxInfo, _Out_writes_bytes_to_opt_(*pcbInfo, *pcbInfo) PCERT_PUBLIC_KEY_INFO pInfo, _Inout_ DWORD *pcbInfo)
+fn	CryptImportPublicKeyInfo	dll=crypt32 x86=16	__declspec(dllimport) BOOL __stdcall CryptImportPublicKeyInfo(_In_ HCRYPTPROV hCryptProv, _In_ DWORD dwCertEncodingType, _In_ PCERT_PUBLIC_KEY_INFO pInfo, _Out_ HCRYPTKEY *phKey)
+fn	CryptImportPublicKeyInfoEx	dll=crypt32 x86=28	__declspec(dllimport) BOOL __stdcall CryptImportPublicKeyInfoEx(_In_ HCRYPTPROV hCryptProv, _In_ DWORD dwCertEncodingType, _In_ PCERT_PUBLIC_KEY_INFO pInfo, _In_ ALG_ID aiKeyAlg, _In_ DWORD dwFlags, _In_opt_ void *pvAuxInfo, _Out_ HCRYPTKEY *phKey)
+fn	CryptImportPublicKeyInfoEx2	dll=crypt32 x86=20	__declspec(dllimport) BOOL __stdcall CryptImportPublicKeyInfoEx2(_In_ DWORD dwCertEncodingType, _In_ PCERT_PUBLIC_KEY_INFO pInfo, _In_ DWORD dwFlags, _In_opt_ void *pvAuxInfo, _Out_ BCRYPT_KEY_HANDLE *phKey)
+fn	CryptAcquireCertificatePrivateKey	dll=crypt32 x86=24	__declspec(dllimport) BOOL __stdcall CryptAcquireCertificatePrivateKey(_In_ PCCERT_CONTEXT pCert, _In_ DWORD dwFlags, _In_opt_ void *pvParameters, _Out_ HCRYPTPROV_OR_NCRYPT_KEY_HANDLE *phCryptProvOrNCryptKey, _Out_opt_ DWORD *pdwKeySpec, _Out_opt_ BOOL *pfCallerFreeProvOrNCryptKey)
+fn	CryptFindCertificateKeyProvInfo	dll=crypt32 x86=12	__declspec(dllimport) BOOL __stdcall CryptFindCertificateKeyProvInfo(_In_ PCCERT_CONTEXT pCert, _In_ DWORD dwFlags, _Reserved_ void *pvReserved)
+fn	CryptImportPKCS8	dll=crypt32 x86=36	__declspec(dllimport) BOOL __stdcall CryptImportPKCS8(_In_ CRYPT_PKCS8_IMPORT_PARAMS sPrivateKeyAndParams, _In_ DWORD dwFlags, _Out_opt_ HCRYPTPROV *phCryptProv, _In_opt_ void *pvAuxInfo)
+fn	CryptExportPKCS8	dll=crypt32 x86=28	__declspec(dllimport) BOOL __stdcall CryptExportPKCS8(_In_ HCRYPTPROV hCryptProv, _In_ DWORD dwKeySpec, _In_ LPSTR pszPrivateKeyObjId, _In_ DWORD dwFlags, _In_opt_ void *pvAuxInfo, _Out_writes_bytes_opt_(*pcbPrivateKeyBlob) BYTE *pbPrivateKeyBlob, _Inout_ DWORD *pcbPrivateKeyBlob)
+fn	CryptHashPublicKeyInfo	dll=crypt32 x86=28	__declspec(dllimport) BOOL __stdcall CryptHashPublicKeyInfo(_In_opt_ HCRYPTPROV_LEGACY hCryptProv, _In_ ALG_ID Algid, _In_ DWORD dwFlags, _In_ DWORD dwCertEncodingType, _In_ PCERT_PUBLIC_KEY_INFO pInfo, _Out_writes_bytes_to_opt_(*pcbComputedHash, *pcbComputedHash) BYTE *pbComputedHash, _Inout_ DWORD *pcbComputedHash)
+fn	CertRDNValueToStrA	dll=crypt32 x86=16	__declspec(dllimport) DWORD __stdcall CertRDNValueToStrA(_In_ DWORD dwValueType, _In_ PCERT_RDN_VALUE_BLOB pValue, _Out_writes_to_opt_(csz, return) LPSTR psz, _In_ DWORD csz)
+fn	CertRDNValueToStrW	dll=crypt32 x86=16	__declspec(dllimport) DWORD __stdcall CertRDNValueToStrW(_In_ DWORD dwValueType, _In_ PCERT_RDN_VALUE_BLOB pValue, _Out_writes_to_opt_(csz, return) LPWSTR psz, _In_ DWORD csz)
+fn	CertNameToStrA	dll=crypt32 x86=20	__declspec(dllimport) DWORD __stdcall CertNameToStrA(_In_ DWORD dwCertEncodingType, _In_ PCERT_NAME_BLOB pName, _In_ DWORD dwStrType, _Out_writes_to_opt_(csz, return) LPSTR psz, _In_ DWORD csz)
+fn	CertNameToStrW	dll=crypt32 x86=20	__declspec(dllimport) DWORD __stdcall CertNameToStrW(_In_ DWORD dwCertEncodingType, _In_ PCERT_NAME_BLOB pName, _In_ DWORD dwStrType, _Out_writes_to_opt_(csz, return) LPWSTR psz, _In_ DWORD csz)
+fn	CertStrToNameA	dll=crypt32 x86=28	__declspec(dllimport) BOOL __stdcall CertStrToNameA(_In_ DWORD dwCertEncodingType, _In_ LPCSTR pszX500, _In_ DWORD dwStrType, _Reserved_ void *pvReserved, _Out_writes_bytes_to_opt_(*pcbEncoded, *pcbEncoded) BYTE *pbEncoded, _Inout_ DWORD *pcbEncoded, LPCSTR *ppszError)
+fn	CertStrToNameW	dll=crypt32 x86=28	__declspec(dllimport) BOOL __stdcall CertStrToNameW(_In_ DWORD dwCertEncodingType, _In_ LPCWSTR pszX500, _In_ DWORD dwStrType, _Reserved_ void *pvReserved, _Out_writes_bytes_to_opt_(*pcbEncoded, *pcbEncoded) BYTE *pbEncoded, _Inout_ DWORD *pcbEncoded, LPCWSTR *ppszError)
+fn	CertGetNameStringA	dll=crypt32 x86=24	__declspec(dllimport) DWORD __stdcall CertGetNameStringA(_In_ PCCERT_CONTEXT pCertContext, _In_ DWORD dwType, _In_ DWORD dwFlags, _In_opt_ void *pvTypePara, _Out_writes_to_opt_(cchNameString, return) LPSTR pszNameString, _In_ DWORD cchNameString)
+fn	CertGetNameStringW	dll=crypt32 x86=24	__declspec(dllimport) DWORD __stdcall CertGetNameStringW(_In_ PCCERT_CONTEXT pCertContext, _In_ DWORD dwType, _In_ DWORD dwFlags, _In_opt_ void *pvTypePara, _Out_writes_to_opt_(cchNameString, return) LPWSTR pszNameString, _In_ DWORD cchNameString)
+fn	CryptSignMessage	dll=crypt32 x86=28	__declspec(dllimport) BOOL __stdcall CryptSignMessage(_In_ PCRYPT_SIGN_MESSAGE_PARA pSignPara, _In_ BOOL fDetachedSignature, _In_ DWORD cToBeSigned, _In_reads_opt_(cToBeSigned) const BYTE *rgpbToBeSigned[], _In_reads_(cToBeSigned) DWORD rgcbToBeSigned[], _Out_writes_bytes_to_opt_(*pcbSignedBlob, *pcbSignedBlob) BYTE *pbSignedBlob, _Inout_ DWORD *pcbSignedBlob)
+fn	CryptVerifyMessageSignature	dll=crypt32 x86=28	__declspec(dllimport) BOOL __stdcall CryptVerifyMessageSignature(_In_ PCRYPT_VERIFY_MESSAGE_PARA pVerifyPara, _In_ DWORD dwSignerIndex, _In_reads_bytes_(cbSignedBlob) const BYTE *pbSignedBlob, _In_ DWORD cbSignedBlob, _Out_writes_bytes_to_opt_(*pcbDecoded, *pcbDecoded) BYTE *pbDecoded, _Inout_opt_ DWORD *pcbDecoded, PCCERT_CONTEXT *ppSignerCert)
+fn	CryptGetMessageSignerCount	dll=crypt32 x86=12	__declspec(dllimport) LONG __stdcall CryptGetMessageSignerCount(_In_ DWORD dwMsgEncodingType, _In_reads_bytes_(cbSignedBlob) const BYTE *pbSignedBlob, _In_ DWORD cbSignedBlob)
+fn	CryptGetMessageCertificates	dll=crypt32 x86=20	__declspec(dllimport) HCERTSTORE __stdcall CryptGetMessageCertificates(_In_ DWORD dwMsgAndCertEncodingType, _In_opt_ HCRYPTPROV_LEGACY hCryptProv, _In_ DWORD dwFlags, _In_reads_bytes_(cbSignedBlob) const BYTE *pbSignedBlob, _In_ DWORD cbSignedBlob)
+fn	CryptVerifyDetachedMessageSignature	dll=crypt32 x86=32	__declspec(dllimport) BOOL __stdcall CryptVerifyDetachedMessageSignature(_In_ PCRYPT_VERIFY_MESSAGE_PARA pVerifyPara, _In_ DWORD dwSignerIndex, _In_reads_bytes_(cbDetachedSignBlob) const BYTE *pbDetachedSignBlob, _In_ DWORD cbDetachedSignBlob, _In_ DWORD cToBeSigned, _In_reads_(cToBeSigned) const BYTE *rgpbToBeSigned[], _In_reads_(cToBeSigned) DWORD rgcbToBeSigned[], PCCERT_CONTEXT *ppSignerCert)
+fn	CryptEncryptMessage	dll=crypt32 x86=28	__declspec(dllimport) BOOL __stdcall CryptEncryptMessage(_In_ PCRYPT_ENCRYPT_MESSAGE_PARA pEncryptPara, _In_ DWORD cRecipientCert, _In_reads_(cRecipientCert) PCCERT_CONTEXT rgpRecipientCert[], _In_reads_bytes_opt_(cbToBeEncrypted) const BYTE *pbToBeEncrypted, _In_ DWORD cbToBeEncrypted, _Out_writes_bytes_to_opt_(*pcbEncryptedBlob, *pcbEncryptedBlob) BYTE *pbEncryptedBlob, _Inout_ DWORD *pcbEncryptedBlob)
+fn	CryptDecryptMessage	dll=crypt32 x86=24	__declspec(dllimport) BOOL __stdcall CryptDecryptMessage(_In_ PCRYPT_DECRYPT_MESSAGE_PARA pDecryptPara, _In_reads_bytes_(cbEncryptedBlob) const BYTE *pbEncryptedBlob, _In_ DWORD cbEncryptedBlob, _Out_writes_bytes_to_opt_(*pcbDecrypted, *pcbDecrypted) BYTE *pbDecrypted, _Inout_opt_ DWORD *pcbDecrypted, PCCERT_CONTEXT *ppXchgCert)
+fn	CryptSignAndEncryptMessage	dll=crypt32 x86=32	__declspec(dllimport) BOOL __stdcall CryptSignAndEncryptMessage(_In_ PCRYPT_SIGN_MESSAGE_PARA pSignPara, _In_ PCRYPT_ENCRYPT_MESSAGE_PARA pEncryptPara, _In_ DWORD cRecipientCert, _In_reads_(cRecipientCert) PCCERT_CONTEXT rgpRecipientCert[], _In_reads_bytes_(cbToBeSignedAndEncrypted) const BYTE *pbToBeSignedAndEncrypted, _In_ DWORD cbToBeSignedAndEncrypted, _Out_writes_bytes_to_opt_(*pcbSignedAndEncryptedBlob, *pcbSignedAndEncryptedBlob) BYTE *pbSignedAndEncryptedBlob, _Inout_ DWORD *pcbSignedAndEncryptedBlob)
+fn	CryptDecryptAndVerifyMessageSignature	dll=crypt32 x86=36	__declspec(dllimport) BOOL __stdcall CryptDecryptAndVerifyMessageSignature(_In_ PCRYPT_DECRYPT_MESSAGE_PARA pDecryptPara, _In_ PCRYPT_VERIFY_MESSAGE_PARA pVerifyPara, _In_ DWORD dwSignerIndex, _In_reads_bytes_(cbEncryptedBlob) const BYTE *pbEncryptedBlob, _In_ DWORD cbEncryptedBlob, _Out_writes_bytes_to_opt_(*pcbDecrypted, *pcbDecrypted) BYTE *pbDecrypted, _Inout_opt_ DWORD *pcbDecrypted, PCCERT_CONTEXT *ppXchgCert, PCCERT_CONTEXT *ppSignerCert)
+fn	CryptDecodeMessage	dll=crypt32 x86=52	__declspec(dllimport) BOOL __stdcall CryptDecodeMessage(_In_ DWORD dwMsgTypeFlags, _In_opt_ PCRYPT_DECRYPT_MESSAGE_PARA pDecryptPara, _In_opt_ PCRYPT_VERIFY_MESSAGE_PARA pVerifyPara, _In_ DWORD dwSignerIndex, _In_reads_bytes_(cbEncodedBlob) const BYTE *pbEncodedBlob, _In_ DWORD cbEncodedBlob, _In_ DWORD dwPrevInnerContentType, _Out_opt_ DWORD *pdwMsgType, _Out_opt_ DWORD *pdwInnerContentType, _Out_writes_bytes_to_opt_(*pcbDecoded, *pcbDecoded) BYTE *pbDecoded, _Inout_opt_ DWORD *pcbDecoded, PCCERT_CONTEXT *ppXchgCert, PCCERT_CONTEXT *ppSignerCert)
+fn	CryptHashMessage	dll=crypt32 x86=36	__declspec(dllimport) BOOL __stdcall CryptHashMessage(_In_ PCRYPT_HASH_MESSAGE_PARA pHashPara, _In_ BOOL fDetachedHash, _In_ DWORD cToBeHashed, _In_reads_(cToBeHashed) const BYTE *rgpbToBeHashed[], _In_reads_(cToBeHashed) DWORD rgcbToBeHashed[], _Out_writes_bytes_to_opt_(*pcbHashedBlob, *pcbHashedBlob) BYTE *pbHashedBlob, _Inout_opt_ DWORD *pcbHashedBlob, _Out_writes_bytes_to_opt_(*pcbComputedHash, *pcbComputedHash) BYTE *pbComputedHash, _Inout_opt_ DWORD *pcbComputedHash)
+fn	CryptVerifyMessageHash	dll=crypt32 x86=28	__declspec(dllimport) BOOL __stdcall CryptVerifyMessageHash(_In_ PCRYPT_HASH_MESSAGE_PARA pHashPara, _In_reads_bytes_(cbHashedBlob) BYTE *pbHashedBlob, _In_ DWORD cbHashedBlob, _Out_writes_bytes_to_opt_(*pcbToBeHashed, *pcbToBeHashed) BYTE *pbToBeHashed, _Inout_opt_ DWORD *pcbToBeHashed, _Out_writes_bytes_to_opt_(*pcbComputedHash, *pcbComputedHash) BYTE *pbComputedHash, _Inout_opt_ DWORD *pcbComputedHash)
+fn	CryptVerifyDetachedMessageHash	dll=crypt32 x86=32	__declspec(dllimport) BOOL __stdcall CryptVerifyDetachedMessageHash(_In_ PCRYPT_HASH_MESSAGE_PARA pHashPara, _In_reads_bytes_(cbDetachedHashBlob) BYTE *pbDetachedHashBlob, _In_ DWORD cbDetachedHashBlob, _In_ DWORD cToBeHashed, _In_reads_(cToBeHashed) const BYTE *rgpbToBeHashed[], _In_reads_(cToBeHashed) DWORD rgcbToBeHashed[], _Out_writes_bytes_to_opt_(*pcbComputedHash, *pcbComputedHash) BYTE *pbComputedHash, _Inout_opt_ DWORD *pcbComputedHash)
+fn	CryptSignMessageWithKey	dll=crypt32 x86=20	__declspec(dllimport) BOOL __stdcall CryptSignMessageWithKey(_In_ PCRYPT_KEY_SIGN_MESSAGE_PARA pSignPara, _In_reads_bytes_(cbToBeSigned) const BYTE *pbToBeSigned, _In_ DWORD cbToBeSigned, _Out_writes_bytes_to_opt_(*pcbSignedBlob, *pcbSignedBlob) BYTE *pbSignedBlob, _Inout_ DWORD *pcbSignedBlob)
+fn	CryptVerifyMessageSignatureWithKey	dll=crypt32 x86=24	__declspec(dllimport) BOOL __stdcall CryptVerifyMessageSignatureWithKey(_In_ PCRYPT_KEY_VERIFY_MESSAGE_PARA pVerifyPara, _In_opt_ PCERT_PUBLIC_KEY_INFO pPublicKeyInfo, _In_reads_bytes_(cbSignedBlob) const BYTE *pbSignedBlob, _In_ DWORD cbSignedBlob, _Out_writes_bytes_to_opt_(*pcbDecoded, *pcbDecoded) BYTE *pbDecoded, _Inout_opt_ DWORD *pcbDecoded)
+fn	CertOpenSystemStoreA	dll=crypt32 x86=8	__declspec(dllimport) HCERTSTORE __stdcall CertOpenSystemStoreA(_In_opt_ HCRYPTPROV_LEGACY hProv, _In_ LPCSTR szSubsystemProtocol)
+fn	CertOpenSystemStoreW	dll=crypt32 x86=8	__declspec(dllimport) HCERTSTORE __stdcall CertOpenSystemStoreW(_In_opt_ HCRYPTPROV_LEGACY hProv, _In_ LPCWSTR szSubsystemProtocol)
+fn	CertAddEncodedCertificateToSystemStoreA	dll=crypt32 x86=12	__declspec(dllimport) BOOL __stdcall CertAddEncodedCertificateToSystemStoreA(_In_ LPCSTR szCertStoreName, _In_reads_bytes_(cbCertEncoded) const BYTE *pbCertEncoded, _In_ DWORD cbCertEncoded)
+fn	CertAddEncodedCertificateToSystemStoreW	dll=crypt32 x86=12	__declspec(dllimport) BOOL __stdcall CertAddEncodedCertificateToSystemStoreW(_In_ LPCWSTR szCertStoreName, _In_reads_bytes_(cbCertEncoded) const BYTE *pbCertEncoded, _In_ DWORD cbCertEncoded)
+fn	FindCertsByIssuer	dll=wintrust x86=28	HRESULT __stdcall FindCertsByIssuer(_Out_writes_bytes_to_opt_(*pcbCertChains, *pcbCertChains) PCERT_CHAIN pCertChains, _Inout_ DWORD *pcbCertChains, _Out_ DWORD *pcCertChains, _In_reads_bytes_opt_(cbEncodedIssuerName) BYTE *pbEncodedIssuerName, _In_ DWORD cbEncodedIssuerName, _In_opt_ LPCWSTR pwszPurpose, _In_ DWORD dwKeySpec)
+fn	CryptQueryObject	dll=crypt32 x86=44	__declspec(dllimport) BOOL __stdcall CryptQueryObject(_In_ DWORD dwObjectType, _In_ const void *pvObject, _In_ DWORD dwExpectedContentTypeFlags, _In_ DWORD dwExpectedFormatTypeFlags, _In_ DWORD dwFlags, _Out_opt_ DWORD *pdwMsgAndCertEncodingType, _Out_opt_ DWORD *pdwContentType, _Out_opt_ DWORD *pdwFormatType, _Out_opt_ HCERTSTORE *phCertStore, _Out_opt_ HCRYPTMSG *phMsg, const void **ppvContext)
+fn	CryptMemAlloc	dll=crypt32 x86=4	__declspec(dllimport) LPVOID __stdcall CryptMemAlloc(_In_ ULONG cbSize)
+fn	CryptMemRealloc	dll=crypt32 x86=8	__declspec(dllimport) LPVOID __stdcall CryptMemRealloc(_In_opt_ LPVOID pv, _In_ ULONG cbSize)
+fn	CryptMemFree	dll=crypt32 x86=4	__declspec(dllimport) void __stdcall CryptMemFree(_In_opt_ LPVOID pv)
+fn	CryptCreateAsyncHandle	dll=crypt32 x86=8	__declspec(dllimport) BOOL __stdcall CryptCreateAsyncHandle(_In_ DWORD dwFlags, _Out_ PHCRYPTASYNC phAsync)
+fn	CryptSetAsyncParam	dll=crypt32 x86=16	__declspec(dllimport) BOOL __stdcall CryptSetAsyncParam(_In_ HCRYPTASYNC hAsync, _In_ LPSTR pszParamOid, _In_opt_ LPVOID pvParam, PFN_CRYPT_ASYNC_PARAM_FREE_FUNC pfnFree)
+fn	CryptGetAsyncParam	dll=crypt32 x86=16	__declspec(dllimport) BOOL __stdcall CryptGetAsyncParam(_In_ HCRYPTASYNC hAsync, _In_ LPSTR pszParamOid, LPVOID *ppvParam, PFN_CRYPT_ASYNC_PARAM_FREE_FUNC *ppfnFree)
+fn	CryptCloseAsyncHandle	dll=crypt32 x86=4	__declspec(dllimport) BOOL __stdcall CryptCloseAsyncHandle(_In_opt_ HCRYPTASYNC hAsync)
+fn	CryptRetrieveObjectByUrlA	dll=cryptnet x86=36	__declspec(dllimport) _Success_(return == 1) BOOL __stdcall CryptRetrieveObjectByUrlA(_In_ LPCSTR pszUrl, _In_opt_ LPCSTR pszObjectOid, _In_ DWORD dwRetrievalFlags, _In_ DWORD dwTimeout, LPVOID *ppvObject, _In_opt_ HCRYPTASYNC hAsyncRetrieve, _In_opt_ PCRYPT_CREDENTIALS pCredentials, _In_opt_ LPVOID pvVerify, _Inout_opt_ PCRYPT_RETRIEVE_AUX_INFO pAuxInfo)
+fn	CryptRetrieveObjectByUrlW	dll=cryptnet x86=36	__declspec(dllimport) _Success_(return == 1) BOOL __stdcall CryptRetrieveObjectByUrlW(_In_ LPCWSTR pszUrl, _In_opt_ LPCSTR pszObjectOid, _In_ DWORD dwRetrievalFlags, _In_ DWORD dwTimeout, LPVOID *ppvObject, _In_opt_ HCRYPTASYNC hAsyncRetrieve, _In_opt_ PCRYPT_CREDENTIALS pCredentials, _In_opt_ LPVOID pvVerify, _Inout_opt_ PCRYPT_RETRIEVE_AUX_INFO pAuxInfo)
+fn	CryptInstallCancelRetrieval	dll=cryptnet x86=16	__declspec(dllimport) BOOL __stdcall CryptInstallCancelRetrieval(PFN_CRYPT_CANCEL_RETRIEVAL pfnCancel, _In_opt_ const void *pvArg, _In_ DWORD dwFlags, _Reserved_ void *pvReserved)
+fn	CryptUninstallCancelRetrieval	dll=cryptnet x86=8	__declspec(dllimport) BOOL __stdcall CryptUninstallCancelRetrieval(_In_ DWORD dwFlags, _Reserved_ void *pvReserved)
+fn	CryptGetObjectUrl	dll=cryptnet x86=32	__declspec(dllimport) BOOL __stdcall CryptGetObjectUrl(_In_ LPCSTR pszUrlOid, _In_ LPVOID pvPara, _In_ DWORD dwFlags, _Out_writes_bytes_to_opt_(*pcbUrlArray, *pcbUrlArray) PCRYPT_URL_ARRAY pUrlArray, _Inout_ DWORD *pcbUrlArray, _Out_writes_bytes_to_opt_(*pcbUrlInfo, *pcbUrlInfo) PCRYPT_URL_INFO pUrlInfo, _Inout_opt_ DWORD *pcbUrlInfo, _Reserved_ LPVOID pvReserved)
+fn	CertCreateSelfSignCertificate	dll=crypt32 x86=32	__declspec(dllimport) PCCERT_CONTEXT __stdcall CertCreateSelfSignCertificate(_In_opt_ HCRYPTPROV_OR_NCRYPT_KEY_HANDLE hCryptProvOrNCryptKey, _In_ PCERT_NAME_BLOB pSubjectIssuerBlob, _In_ DWORD dwFlags, _In_opt_ PCRYPT_KEY_PROV_INFO pKeyProvInfo, _In_opt_ PCRYPT_ALGORITHM_IDENTIFIER pSignatureAlgorithm, _In_opt_ PSYSTEMTIME pStartTime, _In_opt_ PSYSTEMTIME pEndTime, _In_opt_ PCERT_EXTENSIONS pExtensions)
+fn	CryptGetKeyIdentifierProperty	dll=crypt32 x86=28	__declspec(dllimport) BOOL __stdcall CryptGetKeyIdentifierProperty(_In_ const CRYPT_HASH_BLOB *pKeyIdentifier, _In_ DWORD dwPropId, _In_ DWORD dwFlags, _In_opt_ LPCWSTR pwszComputerName, _Reserved_ void *pvReserved, _Out_writes_bytes_to_opt_(*pcbData, *pcbData) void *pvData, _Inout_ DWORD *pcbData)
+fn	CryptSetKeyIdentifierProperty	dll=crypt32 x86=24	__declspec(dllimport) BOOL __stdcall CryptSetKeyIdentifierProperty(_In_ const CRYPT_HASH_BLOB *pKeyIdentifier, _In_ DWORD dwPropId, _In_ DWORD dwFlags, _In_opt_ LPCWSTR pwszComputerName, _Reserved_ void *pvReserved, _In_opt_ const void *pvData)
+fn	CryptEnumKeyIdentifierProperties	dll=crypt32 x86=28	__declspec(dllimport) BOOL __stdcall CryptEnumKeyIdentifierProperties(_In_opt_ const CRYPT_HASH_BLOB *pKeyIdentifier, _In_ DWORD dwPropId, _In_ DWORD dwFlags, _In_opt_ LPCWSTR pwszComputerName, _Reserved_ void *pvReserved, _Inout_opt_ void *pvArg, PFN_CRYPT_ENUM_KEYID_PROP pfnEnum)
+fn	CryptCreateKeyIdentifierFromCSP	dll=crypt32 x86=32	__declspec(dllimport) BOOL __stdcall CryptCreateKeyIdentifierFromCSP(_In_ DWORD dwCertEncodingType, _In_opt_ LPCSTR pszPubKeyOID, _In_reads_bytes_(cbPubKeyStruc) const PUBLICKEYSTRUC *pPubKeyStruc, _In_ DWORD cbPubKeyStruc, _In_ DWORD dwFlags, _Reserved_ void *pvReserved, _Out_writes_bytes_to_opt_(*pcbHash, *pcbHash) BYTE *pbHash, _Inout_ DWORD *pcbHash)
+fn	CertCreateCertificateChainEngine	dll=crypt32 x86=8	__declspec(dllimport) _Success_(return != 0) BOOL __stdcall CertCreateCertificateChainEngine(_In_ PCERT_CHAIN_ENGINE_CONFIG pConfig, _Out_ HCERTCHAINENGINE *phChainEngine)
+fn	CertFreeCertificateChainEngine	dll=crypt32 x86=4	__declspec(dllimport) void __stdcall CertFreeCertificateChainEngine(_In_opt_ HCERTCHAINENGINE hChainEngine)
+fn	CertResyncCertificateChainEngine	dll=crypt32 x86=4	__declspec(dllimport) BOOL __stdcall CertResyncCertificateChainEngine(_In_opt_ HCERTCHAINENGINE hChainEngine)
+fn	CertGetCertificateChain	dll=crypt32 x86=32	__declspec(dllimport) _Success_(return != 0) BOOL __stdcall CertGetCertificateChain(_In_opt_ HCERTCHAINENGINE hChainEngine, _In_ PCCERT_CONTEXT pCertContext, _In_opt_ LPFILETIME pTime, _In_opt_ HCERTSTORE hAdditionalStore, _In_ PCERT_CHAIN_PARA pChainPara, _In_ DWORD dwFlags, _Reserved_ LPVOID pvReserved, _Out_ PCCERT_CHAIN_CONTEXT *ppChainContext)
+fn	CertFreeCertificateChain	dll=crypt32 x86=4	__declspec(dllimport) void __stdcall CertFreeCertificateChain(_In_ PCCERT_CHAIN_CONTEXT pChainContext)
+fn	CertDuplicateCertificateChain	dll=crypt32 x86=4	__declspec(dllimport) PCCERT_CHAIN_CONTEXT __stdcall CertDuplicateCertificateChain(_In_ PCCERT_CHAIN_CONTEXT pChainContext)
+fn	CertFindChainInStore	dll=crypt32 x86=24	__declspec(dllimport) PCCERT_CHAIN_CONTEXT __stdcall CertFindChainInStore(_In_ HCERTSTORE hCertStore, _In_ DWORD dwCertEncodingType, _In_ DWORD dwFindFlags, _In_ DWORD dwFindType, _In_opt_ const void *pvFindPara, _In_opt_ PCCERT_CHAIN_CONTEXT pPrevChainContext)
+fn	CertVerifyCertificateChainPolicy	dll=crypt32 x86=16	__declspec(dllimport) BOOL __stdcall CertVerifyCertificateChainPolicy(_In_ LPCSTR pszPolicyOID, _In_ PCCERT_CHAIN_CONTEXT pChainContext, _In_ PCERT_CHAIN_POLICY_PARA pPolicyPara, _Inout_ PCERT_CHAIN_POLICY_STATUS pPolicyStatus)
+fn	CryptStringToBinaryA	dll=crypt32 x86=28	_Success_(return) __declspec(dllimport) BOOL __stdcall CryptStringToBinaryA(LPCSTR pszString, _In_ DWORD cchString, _In_ DWORD dwFlags, _Out_writes_bytes_to_opt_(*pcbBinary, *pcbBinary) BYTE *pbBinary, _Inout_ DWORD *pcbBinary, _Out_opt_ DWORD *pdwSkip, _Out_opt_ DWORD *pdwFlags)
+fn	CryptStringToBinaryW	dll=crypt32 x86=28	_Success_(return) __declspec(dllimport) BOOL __stdcall CryptStringToBinaryW(LPCWSTR pszString, _In_ DWORD cchString, _In_ DWORD dwFlags, _Out_writes_bytes_to_opt_(*pcbBinary, *pcbBinary) BYTE *pbBinary, _Inout_ DWORD *pcbBinary, _Out_opt_ DWORD *pdwSkip, _Out_opt_ DWORD *pdwFlags)
+fn	CryptBinaryToStringA	dll=crypt32 x86=20	_Success_(return) __declspec(dllimport) BOOL __stdcall CryptBinaryToStringA(_In_reads_bytes_(cbBinary) const BYTE *pbBinary, _In_ DWORD cbBinary, _In_ DWORD dwFlags, _Out_writes_to_opt_(*pcchString, *pcchString) LPSTR pszString, _Inout_ DWORD *pcchString)
+fn	CryptBinaryToStringW	dll=crypt32 x86=20	_Success_(return) __declspec(dllimport) BOOL __stdcall CryptBinaryToStringW(_In_reads_bytes_(cbBinary) const BYTE *pbBinary, _In_ DWORD cbBinary, _In_ DWORD dwFlags, _Out_writes_to_opt_(*pcchString, *pcchString) LPWSTR pszString, _Inout_ DWORD *pcchString)
+fn	PFXImportCertStore	dll=crypt32 x86=12	__declspec(dllimport) HCERTSTORE __stdcall PFXImportCertStore(_In_ CRYPT_DATA_BLOB *pPFX, _In_ LPCWSTR szPassword, _In_ DWORD dwFlags)
+fn	PFXIsPFXBlob	dll=crypt32 x86=4	__declspec(dllimport) BOOL __stdcall PFXIsPFXBlob(_In_ CRYPT_DATA_BLOB *pPFX)
+fn	PFXVerifyPassword	dll=crypt32 x86=12	__declspec(dllimport) BOOL __stdcall PFXVerifyPassword(_In_ CRYPT_DATA_BLOB *pPFX, _In_ LPCWSTR szPassword, _In_ DWORD dwFlags)
+fn	PFXExportCertStoreEx	dll=crypt32 x86=20	__declspec(dllimport) BOOL __stdcall PFXExportCertStoreEx(_In_ HCERTSTORE hStore, _Inout_ CRYPT_DATA_BLOB *pPFX, _In_ LPCWSTR szPassword, _In_ void *pvPara, _In_ DWORD dwFlags)
+fn	PFXExportCertStore	dll=crypt32 x86=16	__declspec(dllimport) BOOL __stdcall PFXExportCertStore(_In_ HCERTSTORE hStore, _Inout_ CRYPT_DATA_BLOB *pPFX, _In_ LPCWSTR szPassword, _In_ DWORD dwFlags)
+fn	CertOpenServerOcspResponse	dll=crypt32 x86=12	__declspec(dllimport) HCERT_SERVER_OCSP_RESPONSE __stdcall CertOpenServerOcspResponse(_In_ PCCERT_CHAIN_CONTEXT pChainContext, _In_ DWORD dwFlags, _In_opt_ PCERT_SERVER_OCSP_RESPONSE_OPEN_PARA pOpenPara)
+fn	CertAddRefServerOcspResponse	dll=crypt32 x86=4	__declspec(dllimport) void __stdcall CertAddRefServerOcspResponse(_In_opt_ HCERT_SERVER_OCSP_RESPONSE hServerOcspResponse)
+fn	CertCloseServerOcspResponse	dll=crypt32 x86=8	__declspec(dllimport) void __stdcall CertCloseServerOcspResponse(_In_opt_ HCERT_SERVER_OCSP_RESPONSE hServerOcspResponse, _In_ DWORD dwFlags)
+fn	CertGetServerOcspResponseContext	dll=crypt32 x86=12	__declspec(dllimport) PCCERT_SERVER_OCSP_RESPONSE_CONTEXT __stdcall CertGetServerOcspResponseContext(_In_ HCERT_SERVER_OCSP_RESPONSE hServerOcspResponse, _In_ DWORD dwFlags, _Reserved_ LPVOID pvReserved)
+fn	CertAddRefServerOcspResponseContext	dll=crypt32 x86=4	__declspec(dllimport) void __stdcall CertAddRefServerOcspResponseContext(_In_opt_ PCCERT_SERVER_OCSP_RESPONSE_CONTEXT pServerOcspResponseContext)
+fn	CertFreeServerOcspResponseContext	dll=crypt32 x86=4	__declspec(dllimport) void __stdcall CertFreeServerOcspResponseContext(_In_opt_ PCCERT_SERVER_OCSP_RESPONSE_CONTEXT pServerOcspResponseContext)
+fn	CertRetrieveLogoOrBiometricInfo	dll=crypt32 x86=36	__declspec(dllimport) _Success_(return != 0) BOOL __stdcall CertRetrieveLogoOrBiometricInfo(_In_ PCCERT_CONTEXT pCertContext, _In_ LPCSTR lpszLogoOrBiometricType, _In_ DWORD dwRetrievalFlags, _In_ DWORD dwTimeout, _In_ DWORD dwFlags, _Reserved_ void *pvReserved, BYTE **ppbData, _Out_ DWORD *pcbData, LPWSTR *ppwszMimeType)
+fn	CertSelectCertificateChains	dll=crypt32 x86=32	__declspec(dllimport) _Success_(return != 0) BOOL __stdcall CertSelectCertificateChains(_In_opt_ LPCGUID pSelectionContext, _In_ DWORD dwFlags, _In_opt_ PCCERT_SELECT_CHAIN_PARA pChainParameters, _In_ DWORD cCriteria, _In_reads_opt_(cCriteria) PCCERT_SELECT_CRITERIA rgpCriteria, _In_ HCERTSTORE hStore, _Out_ PDWORD pcSelection, PCCERT_CHAIN_CONTEXT **pprgpSelection)
+fn	CertFreeCertificateChainList	dll=crypt32 x86=4	__declspec(dllimport) void __stdcall CertFreeCertificateChainList(_In_ PCCERT_CHAIN_CONTEXT *prgpSelection)
+fn	CryptRetrieveTimeStamp	dll=crypt32 x86=40	BOOL __stdcall CryptRetrieveTimeStamp(_In_ LPCWSTR wszUrl, DWORD dwRetrievalFlags, DWORD dwTimeout, _In_ LPCSTR pszHashId, _In_opt_ const CRYPT_TIMESTAMP_PARA *pPara, _In_reads_bytes_(cbData) const BYTE *pbData, DWORD cbData, PCRYPT_TIMESTAMP_CONTEXT *ppTsContext, PCCERT_CONTEXT *ppTsSigner, _Out_opt_ HCERTSTORE *phStore)
+fn	CryptVerifyTimeStampSignature	dll=crypt32 x86=32	_Success_(return == 1) BOOL __stdcall CryptVerifyTimeStampSignature(_In_reads_bytes_(cbTSContentInfo) const BYTE *pbTSContentInfo, DWORD cbTSContentInfo, _In_reads_bytes_opt_(cbData) const BYTE *pbData, DWORD cbData, _In_opt_ HCERTSTORE hAdditionalStore, PCRYPT_TIMESTAMP_CONTEXT *ppTsContext, PCCERT_CONTEXT *ppTsSigner, _Out_opt_ HCERTSTORE *phStore)
+fn	CertIsWeakHash	dll=crypt32 x86=24	__declspec(dllimport) BOOL __stdcall CertIsWeakHash(_In_ DWORD dwHashUseType, _In_ LPCWSTR pwszCNGHashAlgid, _In_ DWORD dwChainFlags, _In_opt_ PCCERT_CHAIN_CONTEXT pSignerChainContext, _In_opt_ LPFILETIME pTimeStamp, _In_opt_ LPCWSTR pwszFileName)
+type	ALG_ID		typedef unsigned int ALG_ID
+type	HCRYPTPROV		typedef ULONG_PTR HCRYPTPROV
+type	HCRYPTKEY		typedef ULONG_PTR HCRYPTKEY
+type	HCRYPTHASH		typedef ULONG_PTR HCRYPTHASH
+type	BLOBHEADER,PUBLICKEYSTRUC		typedef struct _PUBLICKEYSTRUC { BYTE bType; BYTE bVersion; WORD reserved; ALG_ID aiKeyAlg; } BLOBHEADER, PUBLICKEYSTRUC
+type	CRYPT_INTEGER_BLOB,PCRYPT_INTEGER_BLOB,CRYPT_UINT_BLOB,PCRYPT_UINT_BLOB,CRYPT_OBJID_BLOB,PCRYPT_OBJID_BLOB,CERT_NAME_BLOB,PCERT_NAME_BLOB,CERT_RDN_VALUE_BLOB,PCERT_RDN_VALUE_BLOB,CERT_BLOB,PCERT_BLOB,CRL_BLOB,PCRL_BLOB,DATA_BLOB,PDATA_BLOB,CRYPT_DATA_BLOB,PCRYPT_DATA_BLOB,CRYPT_HASH_BLOB,PCRYPT_HASH_BLOB,CRYPT_DIGEST_BLOB,PCRYPT_DIGEST_BLOB,CRYPT_DER_BLOB,PCRYPT_DER_BLOB,CRYPT_ATTR_BLOB,PCRYPT_ATTR_BLOB		typedef struct _CRYPTOAPI_BLOB { DWORD cbData; _Field_size_bytes_(cbData) BYTE *pbData; } CRYPT_INTEGER_BLOB, *PCRYPT_INTEGER_BLOB, CRYPT_UINT_BLOB, *PCRYPT_UINT_BLOB, CRYPT_OBJID_BLOB, *PCRYPT_OBJID_BLOB, CERT_NAME_BLOB, *PCERT_NAME_BLOB, CERT_RDN_VALUE_BLOB, *PCERT_RDN_VALUE_BLOB, CERT_BLOB, *PCERT_BLOB, CRL_BLOB, *PCRL_BLOB, DATA_BLOB, *PDATA_BLOB, CRYPT_DATA_BLOB, *PCRYPT_DATA_BLOB, CRYPT_HASH_BLOB, *PCRYPT_HASH_BLOB, CRYPT_DIGEST_BLOB, *PCRYPT_DIGEST_BLOB, CRYPT_DER_BLOB, *PCRYPT_DER_BLOB, CRYPT_ATTR_BLOB, *PCRYPT_ATTR_BLOB
+type	HCRYPTPROV_OR_NCRYPT_KEY_HANDLE		typedef ULONG_PTR HCRYPTPROV_OR_NCRYPT_KEY_HANDLE
+type	HCRYPTPROV_LEGACY		typedef ULONG_PTR HCRYPTPROV_LEGACY
+type	CRYPT_BIT_BLOB,PCRYPT_BIT_BLOB		typedef struct _CRYPT_BIT_BLOB { DWORD cbData; BYTE *pbData; DWORD cUnusedBits; } CRYPT_BIT_BLOB, *PCRYPT_BIT_BLOB
+type	CRYPT_ALGORITHM_IDENTIFIER,PCRYPT_ALGORITHM_IDENTIFIER		typedef struct _CRYPT_ALGORITHM_IDENTIFIER { LPSTR pszObjId; CRYPT_OBJID_BLOB Parameters; } CRYPT_ALGORITHM_IDENTIFIER, *PCRYPT_ALGORITHM_IDENTIFIER
+type	CERT_EXTENSION,PCERT_EXTENSION		typedef struct _CERT_EXTENSION { LPSTR pszObjId; BOOL fCritical; CRYPT_OBJID_BLOB Value; } CERT_EXTENSION, *PCERT_EXTENSION
+type	CRYPT_ATTRIBUTE_TYPE_VALUE,PCRYPT_ATTRIBUTE_TYPE_VALUE		typedef struct _CRYPT_ATTRIBUTE_TYPE_VALUE { LPSTR pszObjId; CRYPT_OBJID_BLOB Value; } CRYPT_ATTRIBUTE_TYPE_VALUE, *PCRYPT_ATTRIBUTE_TYPE_VALUE
+type	CRYPT_ATTRIBUTE,PCRYPT_ATTRIBUTE		typedef struct _CRYPT_ATTRIBUTE { LPSTR pszObjId; DWORD cValue; PCRYPT_ATTR_BLOB rgValue; } CRYPT_ATTRIBUTE, *PCRYPT_ATTRIBUTE
+type	CRYPT_ATTRIBUTES,PCRYPT_ATTRIBUTES		typedef struct _CRYPT_ATTRIBUTES { DWORD cAttr; PCRYPT_ATTRIBUTE rgAttr; } CRYPT_ATTRIBUTES, *PCRYPT_ATTRIBUTES
+type	CERT_RDN_ATTR,PCERT_RDN_ATTR		typedef struct _CERT_RDN_ATTR { LPSTR pszObjId; DWORD dwValueType; CERT_RDN_VALUE_BLOB Value; } CERT_RDN_ATTR, *PCERT_RDN_ATTR
+type	CERT_RDN,PCERT_RDN		typedef struct _CERT_RDN { DWORD cRDNAttr; PCERT_RDN_ATTR rgRDNAttr; } CERT_RDN, *PCERT_RDN
+type	CERT_NAME_INFO,PCERT_NAME_INFO		typedef struct _CERT_NAME_INFO { DWORD cRDN; PCERT_RDN rgRDN; } CERT_NAME_INFO, *PCERT_NAME_INFO
+type	CERT_PUBLIC_KEY_INFO,PCERT_PUBLIC_KEY_INFO		typedef struct _CERT_PUBLIC_KEY_INFO { CRYPT_ALGORITHM_IDENTIFIER Algorithm; CRYPT_BIT_BLOB PublicKey; } CERT_PUBLIC_KEY_INFO, *PCERT_PUBLIC_KEY_INFO
+type	CRYPT_PRIVATE_KEY_INFO,PCRYPT_PRIVATE_KEY_INFO		typedef struct _CRYPT_PRIVATE_KEY_INFO { DWORD Version; CRYPT_ALGORITHM_IDENTIFIER Algorithm; CRYPT_DER_BLOB PrivateKey; PCRYPT_ATTRIBUTES pAttributes; } CRYPT_PRIVATE_KEY_INFO, *PCRYPT_PRIVATE_KEY_INFO
+type	PCRYPT_DECRYPT_PRIVATE_KEY_FUNC		typedef BOOL(__stdcall *PCRYPT_DECRYPT_PRIVATE_KEY_FUNC)(_In_ CRYPT_ALGORITHM_IDENTIFIER Algorithm, _In_ CRYPT_DATA_BLOB EncryptedPrivateKey, _Out_writes_bytes_opt_(*pcbClearTextKey) BYTE *pbClearTextKey, _Inout_ DWORD *pcbClearTextKey, _In_ LPVOID pVoidDecryptFunc)
+type	PCRYPT_RESOLVE_HCRYPTPROV_FUNC		typedef BOOL(__stdcall *PCRYPT_RESOLVE_HCRYPTPROV_FUNC)(CRYPT_PRIVATE_KEY_INFO *pPrivateKeyInfo, HCRYPTPROV *phCryptProv, LPVOID pVoidResolveFunc)
+type	CRYPT_PKCS8_IMPORT_PARAMS,PCRYPT_PKCS8_IMPORT_PARAMS,CRYPT_PRIVATE_KEY_BLOB_AND_PARAMS,PCRYPT_PRIVATE_KEY_BLOB_AND_PARAMS		typedef struct _CRYPT_PKCS8_IMPORT_PARAMS { CRYPT_DIGEST_BLOB PrivateKey; PCRYPT_RESOLVE_HCRYPTPROV_FUNC pResolvehCryptProvFunc; LPVOID pVoidResolveFunc; PCRYPT_DECRYPT_PRIVATE_KEY_FUNC pDecryptPrivateKeyFunc; LPVOID pVoidDecryptFunc; } CRYPT_PKCS8_IMPORT_PARAMS, *PCRYPT_PKCS8_IMPORT_PARAMS, CRYPT_PRIVATE_KEY_BLOB_AND_PARAMS, *PCRYPT_PRIVATE_KEY_BLOB_AND_PARAMS
+type	CERT_INFO,PCERT_INFO		typedef struct _CERT_INFO { DWORD dwVersion; CRYPT_INTEGER_BLOB SerialNumber; CRYPT_ALGORITHM_IDENTIFIER SignatureAlgorithm; CERT_NAME_BLOB Issuer; FILETIME NotBefore; FILETIME NotAfter; CERT_NAME_BLOB Subject; CERT_PUBLIC_KEY_INFO SubjectPublicKeyInfo; CRYPT_BIT_BLOB IssuerUniqueId; CRYPT_BIT_BLOB SubjectUniqueId; DWORD cExtension; PCERT_EXTENSION rgExtension; } CERT_INFO, *PCERT_INFO
+type	CRL_ENTRY,PCRL_ENTRY		typedef struct _CRL_ENTRY { CRYPT_INTEGER_BLOB SerialNumber; FILETIME RevocationDate; DWORD cExtension; PCERT_EXTENSION rgExtension; } CRL_ENTRY, *PCRL_ENTRY
+type	CRL_INFO,PCRL_INFO		typedef struct _CRL_INFO { DWORD dwVersion; CRYPT_ALGORITHM_IDENTIFIER SignatureAlgorithm; CERT_NAME_BLOB Issuer; FILETIME ThisUpdate; FILETIME NextUpdate; DWORD cCRLEntry; PCRL_ENTRY rgCRLEntry; DWORD cExtension; PCERT_EXTENSION rgExtension; } CRL_INFO, *PCRL_INFO
+type	CTL_USAGE,PCTL_USAGE,CERT_ENHKEY_USAGE,PCERT_ENHKEY_USAGE		typedef struct _CTL_USAGE { DWORD cUsageIdentifier; LPSTR *rgpszUsageIdentifier; } CTL_USAGE, *PCTL_USAGE, CERT_ENHKEY_USAGE, *PCERT_ENHKEY_USAGE
+type	CTL_ENTRY,PCTL_ENTRY		typedef struct _CTL_ENTRY { CRYPT_DATA_BLOB SubjectIdentifier; DWORD cAttribute; PCRYPT_ATTRIBUTE rgAttribute; } CTL_ENTRY, *PCTL_ENTRY
+type	CTL_INFO,PCTL_INFO		typedef struct _CTL_INFO { DWORD dwVersion; CTL_USAGE SubjectUsage; CRYPT_DATA_BLOB ListIdentifier; CRYPT_INTEGER_BLOB SequenceNumber; FILETIME ThisUpdate; FILETIME NextUpdate; CRYPT_ALGORITHM_IDENTIFIER SubjectAlgorithm; DWORD cCTLEntry; PCTL_ENTRY rgCTLEntry; DWORD cExtension; PCERT_EXTENSION rgExtension; } CTL_INFO, *PCTL_INFO
+type	PFN_CRYPT_ALLOC		typedef LPVOID(__stdcall *PFN_CRYPT_ALLOC)(_In_ size_t cbSize)
+type	PFN_CRYPT_FREE		typedef void(__stdcall *PFN_CRYPT_FREE)(_In_ LPVOID pv)
+type	CRYPT_ENCODE_PARA,PCRYPT_ENCODE_PARA		typedef struct _CRYPT_ENCODE_PARA { DWORD cbSize; PFN_CRYPT_ALLOC pfnAlloc; PFN_CRYPT_FREE pfnFree; } CRYPT_ENCODE_PARA, *PCRYPT_ENCODE_PARA
+type	CRYPT_DECODE_PARA,PCRYPT_DECODE_PARA		typedef struct _CRYPT_DECODE_PARA { DWORD cbSize; PFN_CRYPT_ALLOC pfnAlloc; PFN_CRYPT_FREE pfnFree; } CRYPT_DECODE_PARA, *PCRYPT_DECODE_PARA
+type	CERT_EXTENSIONS,PCERT_EXTENSIONS		typedef struct _CERT_EXTENSIONS { DWORD cExtension; PCERT_EXTENSION rgExtension; } CERT_EXTENSIONS, *PCERT_EXTENSIONS
+type	HCRYPTOIDFUNCSET		typedef void *HCRYPTOIDFUNCSET
+type	HCRYPTOIDFUNCADDR		typedef void *HCRYPTOIDFUNCADDR
+type	CRYPT_OID_FUNC_ENTRY,PCRYPT_OID_FUNC_ENTRY		typedef struct _CRYPT_OID_FUNC_ENTRY { LPCSTR pszOID; void *pvFuncAddr; } CRYPT_OID_FUNC_ENTRY, *PCRYPT_OID_FUNC_ENTRY
+type	PFN_CRYPT_ENUM_OID_FUNC		typedef BOOL(__stdcall *PFN_CRYPT_ENUM_OID_FUNC)(_In_ DWORD dwEncodingType, _In_ LPCSTR pszFuncName, _In_ LPCSTR pszOID, _In_ DWORD cValue, _In_reads_(cValue) const DWORD rgdwValueType[], _In_reads_(cValue) LPCWSTR const rgpwszValueName[], _In_reads_(cValue) const BYTE *const rgpbValueData[], _In_reads_(cValue) const DWORD rgcbValueData[], _Inout_opt_ void *pvArg)
+type	CRYPT_OID_INFO,PCRYPT_OID_INFO		typedef struct _CRYPT_OID_INFO { DWORD cbSize; LPCSTR pszOID; LPCWSTR pwszName; DWORD dwGroupId; union { DWORD dwValue; ALG_ID Algid; DWORD dwLength; }; CRYPT_DATA_BLOB ExtraInfo; } CRYPT_OID_INFO, *PCRYPT_OID_INFO
+type	CCRYPT_OID_INFO,PCCRYPT_OID_INFO		typedef const CRYPT_OID_INFO CCRYPT_OID_INFO, *PCCRYPT_OID_INFO
+type	PFN_CRYPT_ENUM_OID_INFO		typedef BOOL(__stdcall *PFN_CRYPT_ENUM_OID_INFO)(_In_ PCCRYPT_OID_INFO pInfo, _Inout_opt_ void *pvArg)
+type	CERT_STRONG_SIGN_SERIALIZED_INFO,PCERT_STRONG_SIGN_SERIALIZED_INFO		typedef struct _CERT_STRONG_SIGN_SERIALIZED_INFO { DWORD dwFlags; LPWSTR pwszCNGSignHashAlgids; LPWSTR pwszCNGPubKeyMinBitLengths; } CERT_STRONG_SIGN_SERIALIZED_INFO, *PCERT_STRONG_SIGN_SERIALIZED_INFO
+type	CERT_STRONG_SIGN_PARA,PCERT_STRONG_SIGN_PARA		typedef struct _CERT_STRONG_SIGN_PARA { DWORD cbSize; DWORD dwInfoChoice; union { void *pvInfo; PCERT_STRONG_SIGN_SERIALIZED_INFO pSerializedInfo; LPSTR pszOID; }; } CERT_STRONG_SIGN_PARA, *PCERT_STRONG_SIGN_PARA
+type	PCCERT_STRONG_SIGN_PARA		typedef const CERT_STRONG_SIGN_PARA *PCCERT_STRONG_SIGN_PARA
+type	HCRYPTMSG		typedef void *HCRYPTMSG
+type	CMSG_SIGNER_ENCODE_INFO,PCMSG_SIGNER_ENCODE_INFO		typedef struct _CMSG_SIGNER_ENCODE_INFO { DWORD cbSize; PCERT_INFO pCertInfo; union { HCRYPTPROV hCryptProv; NCRYPT_KEY_HANDLE hNCryptKey; }; DWORD dwKeySpec; CRYPT_ALGORITHM_IDENTIFIER HashAlgorithm; void *pvHashAuxInfo; DWORD cAuthAttr; PCRYPT_ATTRIBUTE rgAuthAttr; DWORD cUnauthAttr; PCRYPT_ATTRIBUTE rgUnauthAttr; } CMSG_SIGNER_ENCODE_INFO, *PCMSG_SIGNER_ENCODE_INFO
+type	CMSG_SIGNED_ENCODE_INFO,PCMSG_SIGNED_ENCODE_INFO		typedef struct _CMSG_SIGNED_ENCODE_INFO { DWORD cbSize; DWORD cSigners; PCMSG_SIGNER_ENCODE_INFO rgSigners; DWORD cCertEncoded; PCERT_BLOB rgCertEncoded; DWORD cCrlEncoded; PCRL_BLOB rgCrlEncoded; } CMSG_SIGNED_ENCODE_INFO, *PCMSG_SIGNED_ENCODE_INFO
+type	PFN_CMSG_STREAM_OUTPUT		typedef BOOL(__stdcall *PFN_CMSG_STREAM_OUTPUT)(_In_opt_ const void *pvArg, _In_reads_bytes_opt_(cbData) BYTE *pbData, _In_ DWORD cbData, _In_ BOOL fFinal)
+type	CMSG_STREAM_INFO,PCMSG_STREAM_INFO		typedef struct _CMSG_STREAM_INFO { DWORD cbContent; PFN_CMSG_STREAM_OUTPUT pfnStreamOutput; void *pvArg; } CMSG_STREAM_INFO, *PCMSG_STREAM_INFO
+type	CMSG_SIGNER_INFO,PCMSG_SIGNER_INFO		typedef struct _CMSG_SIGNER_INFO { DWORD dwVersion; CERT_NAME_BLOB Issuer; CRYPT_INTEGER_BLOB SerialNumber; CRYPT_ALGORITHM_IDENTIFIER HashAlgorithm; CRYPT_ALGORITHM_IDENTIFIER HashEncryptionAlgorithm; CRYPT_DATA_BLOB EncryptedHash; CRYPT_ATTRIBUTES AuthAttrs; CRYPT_ATTRIBUTES UnauthAttrs; } CMSG_SIGNER_INFO, *PCMSG_SIGNER_INFO
+type	HCERTSTORE		typedef void *HCERTSTORE
+type	CERT_CONTEXT,PCERT_CONTEXT		typedef struct _CERT_CONTEXT { DWORD dwCertEncodingType; BYTE *pbCertEncoded; DWORD cbCertEncoded; PCERT_INFO pCertInfo; HCERTSTORE hCertStore; } CERT_CONTEXT, *PCERT_CONTEXT
+type	PCCERT_CONTEXT		typedef const CERT_CONTEXT *PCCERT_CONTEXT
+type	CRL_CONTEXT,PCRL_CONTEXT		typedef struct _CRL_CONTEXT { DWORD dwCertEncodingType; BYTE *pbCrlEncoded; DWORD cbCrlEncoded; PCRL_INFO pCrlInfo; HCERTSTORE hCertStore; } CRL_CONTEXT, *PCRL_CONTEXT
+type	PCCRL_CONTEXT		typedef const CRL_CONTEXT *PCCRL_CONTEXT
+type	CTL_CONTEXT,PCTL_CONTEXT		typedef struct _CTL_CONTEXT { DWORD dwMsgAndCertEncodingType; BYTE *pbCtlEncoded; DWORD cbCtlEncoded; PCTL_INFO pCtlInfo; HCERTSTORE hCertStore; HCRYPTMSG hCryptMsg; BYTE *pbCtlContent; DWORD cbCtlContent; } CTL_CONTEXT, *PCTL_CONTEXT
+type	PCCTL_CONTEXT		typedef const CTL_CONTEXT *PCCTL_CONTEXT
+type	CRYPT_KEY_PROV_PARAM,PCRYPT_KEY_PROV_PARAM		typedef struct _CRYPT_KEY_PROV_PARAM { DWORD dwParam; BYTE *pbData; DWORD cbData; DWORD dwFlags; } CRYPT_KEY_PROV_PARAM, *PCRYPT_KEY_PROV_PARAM
+type	CRYPT_KEY_PROV_INFO,PCRYPT_KEY_PROV_INFO		typedef struct _CRYPT_KEY_PROV_INFO { LPWSTR pwszContainerName; LPWSTR pwszProvName; DWORD dwProvType; DWORD dwFlags; DWORD cProvParam; PCRYPT_KEY_PROV_PARAM rgProvParam; DWORD dwKeySpec; } CRYPT_KEY_PROV_INFO, *PCRYPT_KEY_PROV_INFO
+type	PFN_CERT_CREATE_CONTEXT_SORT_FUNC		typedef BOOL(__stdcall *PFN_CERT_CREATE_CONTEXT_SORT_FUNC)(_In_ DWORD cbTotalEncoded, _In_ DWORD cbRemainEncoded, _In_ DWORD cEntry, _Inout_opt_ void *pvSort)
+type	CERT_CREATE_CONTEXT_PARA,PCERT_CREATE_CONTEXT_PARA		typedef struct _CERT_CREATE_CONTEXT_PARA { DWORD cbSize; PFN_CRYPT_FREE pfnFree; void *pvFree; PFN_CERT_CREATE_CONTEXT_SORT_FUNC pfnSort; void *pvSort; } CERT_CREATE_CONTEXT_PARA, *PCERT_CREATE_CONTEXT_PARA
+type	CERT_SYSTEM_STORE_INFO,PCERT_SYSTEM_STORE_INFO		typedef struct _CERT_SYSTEM_STORE_INFO { DWORD cbSize; } CERT_SYSTEM_STORE_INFO, *PCERT_SYSTEM_STORE_INFO
+type	CERT_PHYSICAL_STORE_INFO,PCERT_PHYSICAL_STORE_INFO		typedef struct _CERT_PHYSICAL_STORE_INFO { DWORD cbSize; LPSTR pszOpenStoreProvider; DWORD dwOpenEncodingType; DWORD dwOpenFlags; CRYPT_DATA_BLOB OpenParameters; DWORD dwFlags; DWORD dwPriority; } CERT_PHYSICAL_STORE_INFO, *PCERT_PHYSICAL_STORE_INFO
+type	PFN_CERT_ENUM_SYSTEM_STORE_LOCATION		typedef BOOL(__stdcall *PFN_CERT_ENUM_SYSTEM_STORE_LOCATION)(_In_ LPCWSTR pwszStoreLocation, _In_ DWORD dwFlags, _Reserved_ void *pvReserved, _Inout_opt_ void *pvArg)
+type	PFN_CERT_ENUM_SYSTEM_STORE		typedef BOOL(__stdcall *PFN_CERT_ENUM_SYSTEM_STORE)(_In_ const void *pvSystemStore, _In_ DWORD dwFlags, _In_ PCERT_SYSTEM_STORE_INFO pStoreInfo, _Reserved_ void *pvReserved, _Inout_opt_ void *pvArg)
+type	PFN_CERT_ENUM_PHYSICAL_STORE		typedef BOOL(__stdcall *PFN_CERT_ENUM_PHYSICAL_STORE)(_In_ const void *pvSystemStore, _In_ DWORD dwFlags, _In_ LPCWSTR pwszStoreName, _In_ PCERT_PHYSICAL_STORE_INFO pStoreInfo, _Reserved_ void *pvReserved, _Inout_opt_ void *pvArg)
+type	CTL_VERIFY_USAGE_PARA,PCTL_VERIFY_USAGE_PARA		typedef struct _CTL_VERIFY_USAGE_PARA { DWORD cbSize; CRYPT_DATA_BLOB ListIdentifier; DWORD cCtlStore; HCERTSTORE *rghCtlStore; DWORD cSignerStore; HCERTSTORE *rghSignerStore; } CTL_VERIFY_USAGE_PARA, *PCTL_VERIFY_USAGE_PARA
+type	CTL_VERIFY_USAGE_STATUS,PCTL_VERIFY_USAGE_STATUS		typedef struct _CTL_VERIFY_USAGE_STATUS { DWORD cbSize; DWORD dwError; DWORD dwFlags; PCCTL_CONTEXT *ppCtl; DWORD dwCtlEntryIndex; PCCERT_CONTEXT *ppSigner; DWORD dwSignerIndex; } CTL_VERIFY_USAGE_STATUS, *PCTL_VERIFY_USAGE_STATUS
+type	CERT_REVOCATION_CRL_INFO,PCERT_REVOCATION_CRL_INFO		typedef struct _CERT_REVOCATION_CRL_INFO { DWORD cbSize; PCCRL_CONTEXT pBaseCrlContext; PCCRL_CONTEXT pDeltaCrlContext; PCRL_ENTRY pCrlEntry; BOOL fDeltaCrlEntry; } CERT_REVOCATION_CRL_INFO, *PCERT_REVOCATION_CRL_INFO
+type	CERT_REVOCATION_PARA,PCERT_REVOCATION_PARA		typedef struct _CERT_REVOCATION_PARA { DWORD cbSize; PCCERT_CONTEXT pIssuerCert; DWORD cCertStore; HCERTSTORE *rgCertStore; HCERTSTORE hCrlStore; LPFILETIME pftTimeToUse; } CERT_REVOCATION_PARA, *PCERT_REVOCATION_PARA
+type	CERT_REVOCATION_STATUS,PCERT_REVOCATION_STATUS		typedef struct _CERT_REVOCATION_STATUS { DWORD cbSize; DWORD dwIndex; DWORD dwError; DWORD dwReason; BOOL fHasFreshnessTime; DWORD dwFreshnessTime; } CERT_REVOCATION_STATUS, *PCERT_REVOCATION_STATUS
+type	HCRYPTDEFAULTCONTEXT		typedef void *HCRYPTDEFAULTCONTEXT
+type	PFN_CRYPT_GET_SIGNER_CERTIFICATE		typedef PCCERT_CONTEXT(__stdcall *PFN_CRYPT_GET_SIGNER_CERTIFICATE)(_Inout_opt_ void *pvGetArg, _In_ DWORD dwCertEncodingType, _In_ PCERT_INFO pSignerId, _In_ HCERTSTORE hMsgCertStore)
+type	CRYPT_SIGN_MESSAGE_PARA,PCRYPT_SIGN_MESSAGE_PARA		typedef struct _CRYPT_SIGN_MESSAGE_PARA { DWORD cbSize; DWORD dwMsgEncodingType; PCCERT_CONTEXT pSigningCert; CRYPT_ALGORITHM_IDENTIFIER HashAlgorithm; void *pvHashAuxInfo; DWORD cMsgCert; PCCERT_CONTEXT *rgpMsgCert; DWORD cMsgCrl; PCCRL_CONTEXT *rgpMsgCrl; DWORD cAuthAttr; PCRYPT_ATTRIBUTE rgAuthAttr; DWORD cUnauthAttr; PCRYPT_ATTRIBUTE rgUnauthAttr; DWORD dwFlags; DWORD dwInnerContentType; } CRYPT_SIGN_MESSAGE_PARA, *PCRYPT_SIGN_MESSAGE_PARA
+type	CRYPT_VERIFY_MESSAGE_PARA,PCRYPT_VERIFY_MESSAGE_PARA		typedef struct _CRYPT_VERIFY_MESSAGE_PARA { DWORD cbSize; DWORD dwMsgAndCertEncodingType; HCRYPTPROV_LEGACY hCryptProv; PFN_CRYPT_GET_SIGNER_CERTIFICATE pfnGetSignerCertificate; void *pvGetArg; } CRYPT_VERIFY_MESSAGE_PARA, *PCRYPT_VERIFY_MESSAGE_PARA
+type	CRYPT_ENCRYPT_MESSAGE_PARA,PCRYPT_ENCRYPT_MESSAGE_PARA		typedef struct _CRYPT_ENCRYPT_MESSAGE_PARA { DWORD cbSize; DWORD dwMsgEncodingType; HCRYPTPROV_LEGACY hCryptProv; CRYPT_ALGORITHM_IDENTIFIER ContentEncryptionAlgorithm; void *pvEncryptionAuxInfo; DWORD dwFlags; DWORD dwInnerContentType; } CRYPT_ENCRYPT_MESSAGE_PARA, *PCRYPT_ENCRYPT_MESSAGE_PARA
+type	CRYPT_DECRYPT_MESSAGE_PARA,PCRYPT_DECRYPT_MESSAGE_PARA		typedef struct _CRYPT_DECRYPT_MESSAGE_PARA { DWORD cbSize; DWORD dwMsgAndCertEncodingType; DWORD cCertStore; HCERTSTORE *rghCertStore; } CRYPT_DECRYPT_MESSAGE_PARA, *PCRYPT_DECRYPT_MESSAGE_PARA
+type	CRYPT_HASH_MESSAGE_PARA,PCRYPT_HASH_MESSAGE_PARA		typedef struct _CRYPT_HASH_MESSAGE_PARA { DWORD cbSize; DWORD dwMsgEncodingType; HCRYPTPROV_LEGACY hCryptProv; CRYPT_ALGORITHM_IDENTIFIER HashAlgorithm; void *pvHashAuxInfo; } CRYPT_HASH_MESSAGE_PARA, *PCRYPT_HASH_MESSAGE_PARA
+type	CRYPT_KEY_SIGN_MESSAGE_PARA,PCRYPT_KEY_SIGN_MESSAGE_PARA		typedef struct _CRYPT_KEY_SIGN_MESSAGE_PARA { DWORD cbSize; DWORD dwMsgAndCertEncodingType; union { HCRYPTPROV hCryptProv; NCRYPT_KEY_HANDLE hNCryptKey; }; DWORD dwKeySpec; CRYPT_ALGORITHM_IDENTIFIER HashAlgorithm; void *pvHashAuxInfo; CRYPT_ALGORITHM_IDENTIFIER PubKeyAlgorithm; } CRYPT_KEY_SIGN_MESSAGE_PARA, *PCRYPT_KEY_SIGN_MESSAGE_PARA
+type	CRYPT_KEY_VERIFY_MESSAGE_PARA,PCRYPT_KEY_VERIFY_MESSAGE_PARA		typedef struct _CRYPT_KEY_VERIFY_MESSAGE_PARA { DWORD cbSize; DWORD dwMsgEncodingType; HCRYPTPROV_LEGACY hCryptProv; } CRYPT_KEY_VERIFY_MESSAGE_PARA, *PCRYPT_KEY_VERIFY_MESSAGE_PARA
+type	CERT_CHAIN,PCERT_CHAIN		typedef struct _CERT_CHAIN { DWORD cCerts; PCERT_BLOB certs; CRYPT_KEY_PROV_INFO keyLocatorInfo; } CERT_CHAIN, *PCERT_CHAIN
+type	HCRYPTASYNC,PHCRYPTASYNC		typedef HANDLE HCRYPTASYNC, *PHCRYPTASYNC
+type	PFN_CRYPT_ASYNC_PARAM_FREE_FUNC		typedef void(__stdcall *PFN_CRYPT_ASYNC_PARAM_FREE_FUNC)(_In_ LPSTR pszParamOid, _In_ LPVOID pvParam)
+type	CRYPT_CREDENTIALS,PCRYPT_CREDENTIALS		typedef struct _CRYPT_CREDENTIALS { DWORD cbSize; LPCSTR pszCredentialsOid; LPVOID pvCredentials; } CRYPT_CREDENTIALS, *PCRYPT_CREDENTIALS
+type	CRYPTNET_URL_CACHE_PRE_FETCH_INFO,PCRYPTNET_URL_CACHE_PRE_FETCH_INFO		typedef struct _CRYPTNET_URL_CACHE_PRE_FETCH_INFO { DWORD cbSize; DWORD dwObjectType; DWORD dwError; DWORD dwReserved; FILETIME ThisUpdateTime; FILETIME NextUpdateTime; FILETIME PublishTime; } CRYPTNET_URL_CACHE_PRE_FETCH_INFO, *PCRYPTNET_URL_CACHE_PRE_FETCH_INFO
+type	CRYPTNET_URL_CACHE_FLUSH_INFO,PCRYPTNET_URL_CACHE_FLUSH_INFO		typedef struct _CRYPTNET_URL_CACHE_FLUSH_INFO { DWORD cbSize; DWORD dwExemptSeconds; FILETIME ExpireTime; } CRYPTNET_URL_CACHE_FLUSH_INFO, *PCRYPTNET_URL_CACHE_FLUSH_INFO
+type	CRYPTNET_URL_CACHE_RESPONSE_INFO,PCRYPTNET_URL_CACHE_RESPONSE_INFO		typedef struct _CRYPTNET_URL_CACHE_RESPONSE_INFO { DWORD cbSize; WORD wResponseType; WORD wResponseFlags; FILETIME LastModifiedTime; DWORD dwMaxAge; LPCWSTR pwszETag; DWORD dwProxyId; } CRYPTNET_URL_CACHE_RESPONSE_INFO, *PCRYPTNET_URL_CACHE_RESPONSE_INFO
+type	CRYPT_RETRIEVE_AUX_INFO,PCRYPT_RETRIEVE_AUX_INFO		typedef struct _CRYPT_RETRIEVE_AUX_INFO { DWORD cbSize; FILETIME *pLastSyncTime; DWORD dwMaxUrlRetrievalByteCount; PCRYPTNET_URL_CACHE_PRE_FETCH_INFO pPreFetchInfo; PCRYPTNET_URL_CACHE_FLUSH_INFO pFlushInfo; PCRYPTNET_URL_CACHE_RESPONSE_INFO *ppResponseInfo; LPWSTR pwszCacheFileNamePrefix; LPFILETIME pftCacheResync; BOOL fProxyCacheRetrieval; DWORD dwHttpStatusCode; LPWSTR *ppwszErrorResponseHeaders; PCRYPT_DATA_BLOB *ppErrorContentBlob; } CRYPT_RETRIEVE_AUX_INFO, *PCRYPT_RETRIEVE_AUX_INFO
+type	PFN_CRYPT_CANCEL_RETRIEVAL		typedef BOOL(__stdcall *PFN_CRYPT_CANCEL_RETRIEVAL)(_In_ DWORD dwFlags, _Inout_opt_ void *pvArg)
+type	CRYPT_URL_ARRAY,PCRYPT_URL_ARRAY		typedef struct _CRYPT_URL_ARRAY { DWORD cUrl; LPWSTR *rgwszUrl; } CRYPT_URL_ARRAY, *PCRYPT_URL_ARRAY
+type	CRYPT_URL_INFO,PCRYPT_URL_INFO		typedef struct _CRYPT_URL_INFO { DWORD cbSize; DWORD dwSyncDeltaTime; DWORD cGroup; DWORD *rgcGroupEntry; } CRYPT_URL_INFO, *PCRYPT_URL_INFO
+type	PFN_CRYPT_ENUM_KEYID_PROP		typedef BOOL(__stdcall *PFN_CRYPT_ENUM_KEYID_PROP)(_In_ const CRYPT_HASH_BLOB *pKeyIdentifier, _In_ DWORD dwFlags, _Reserved_ void *pvReserved, _Inout_opt_ void *pvArg, _In_ DWORD cProp, _In_reads_(cProp) DWORD *rgdwPropId, _In_reads_(cProp) void **rgpvData, _In_reads_(cProp) DWORD *rgcbData)
+type	HCERTCHAINENGINE		typedef HANDLE HCERTCHAINENGINE
+type	CERT_CHAIN_ENGINE_CONFIG,PCERT_CHAIN_ENGINE_CONFIG		typedef struct _CERT_CHAIN_ENGINE_CONFIG { DWORD cbSize; HCERTSTORE hRestrictedRoot; HCERTSTORE hRestrictedTrust; HCERTSTORE hRestrictedOther; DWORD cAdditionalStore; HCERTSTORE *rghAdditionalStore; DWORD dwFlags; DWORD dwUrlRetrievalTimeout; DWORD MaximumCachedCertificates; DWORD CycleDetectionModulus; HCERTSTORE hExclusiveRoot; HCERTSTORE hExclusiveTrustedPeople; DWORD dwExclusiveFlags; } CERT_CHAIN_ENGINE_CONFIG, *PCERT_CHAIN_ENGINE_CONFIG
+type	CERT_TRUST_STATUS,PCERT_TRUST_STATUS		typedef struct _CERT_TRUST_STATUS { DWORD dwErrorStatus; DWORD dwInfoStatus; } CERT_TRUST_STATUS, *PCERT_TRUST_STATUS
+type	CERT_REVOCATION_INFO,PCERT_REVOCATION_INFO		typedef struct _CERT_REVOCATION_INFO { DWORD cbSize; DWORD dwRevocationResult; LPCSTR pszRevocationOid; LPVOID pvOidSpecificInfo; BOOL fHasFreshnessTime; DWORD dwFreshnessTime; PCERT_REVOCATION_CRL_INFO pCrlInfo; } CERT_REVOCATION_INFO, *PCERT_REVOCATION_INFO
+type	CERT_TRUST_LIST_INFO,PCERT_TRUST_LIST_INFO		typedef struct _CERT_TRUST_LIST_INFO { DWORD cbSize; PCTL_ENTRY pCtlEntry; PCCTL_CONTEXT pCtlContext; } CERT_TRUST_LIST_INFO, *PCERT_TRUST_LIST_INFO
+type	CERT_CHAIN_ELEMENT,PCERT_CHAIN_ELEMENT		typedef struct _CERT_CHAIN_ELEMENT { DWORD cbSize; PCCERT_CONTEXT pCertContext; CERT_TRUST_STATUS TrustStatus; PCERT_REVOCATION_INFO pRevocationInfo; PCERT_ENHKEY_USAGE pIssuanceUsage; PCERT_ENHKEY_USAGE pApplicationUsage; LPCWSTR pwszExtendedErrorInfo; } CERT_CHAIN_ELEMENT, *PCERT_CHAIN_ELEMENT
+type	CERT_SIMPLE_CHAIN,PCERT_SIMPLE_CHAIN		typedef struct _CERT_SIMPLE_CHAIN { DWORD cbSize; CERT_TRUST_STATUS TrustStatus; DWORD cElement; PCERT_CHAIN_ELEMENT *rgpElement; PCERT_TRUST_LIST_INFO pTrustListInfo; BOOL fHasRevocationFreshnessTime; DWORD dwRevocationFreshnessTime; } CERT_SIMPLE_CHAIN, *PCERT_SIMPLE_CHAIN
+type	CERT_CHAIN_CONTEXT,PCERT_CHAIN_CONTEXT		typedef struct _CERT_CHAIN_CONTEXT CERT_CHAIN_CONTEXT, *PCERT_CHAIN_CONTEXT
+type	PCCERT_CHAIN_CONTEXT		typedef const CERT_CHAIN_CONTEXT *PCCERT_CHAIN_CONTEXT
+type	struct _CERT_CHAIN_CONTEXT		struct _CERT_CHAIN_CONTEXT { DWORD cbSize; CERT_TRUST_STATUS TrustStatus; DWORD cChain; PCERT_SIMPLE_CHAIN *rgpChain; DWORD cLowerQualityChainContext; PCCERT_CHAIN_CONTEXT *rgpLowerQualityChainContext; BOOL fHasRevocationFreshnessTime; DWORD dwRevocationFreshnessTime; DWORD dwCreateFlags; GUID ChainId; }
+type	CERT_USAGE_MATCH,PCERT_USAGE_MATCH		typedef struct _CERT_USAGE_MATCH { DWORD dwType; CERT_ENHKEY_USAGE Usage; } CERT_USAGE_MATCH, *PCERT_USAGE_MATCH
+type	CERT_CHAIN_PARA,PCERT_CHAIN_PARA		typedef struct _CERT_CHAIN_PARA { DWORD cbSize; CERT_USAGE_MATCH RequestedUsage; } CERT_CHAIN_PARA, *PCERT_CHAIN_PARA
+type	CERT_CHAIN_POLICY_PARA,PCERT_CHAIN_POLICY_PARA		typedef struct _CERT_CHAIN_POLICY_PARA { DWORD cbSize; DWORD dwFlags; void *pvExtraPolicyPara; } CERT_CHAIN_POLICY_PARA, *PCERT_CHAIN_POLICY_PARA
+type	CERT_CHAIN_POLICY_STATUS,PCERT_CHAIN_POLICY_STATUS		typedef struct _CERT_CHAIN_POLICY_STATUS { DWORD cbSize; DWORD dwError; LONG lChainIndex; LONG lElementIndex; void *pvExtraPolicyStatus; } CERT_CHAIN_POLICY_STATUS, *PCERT_CHAIN_POLICY_STATUS
+type	HCERT_SERVER_OCSP_RESPONSE		typedef void *HCERT_SERVER_OCSP_RESPONSE
+type	CERT_SERVER_OCSP_RESPONSE_CONTEXT,PCERT_SERVER_OCSP_RESPONSE_CONTEXT		typedef struct _CERT_SERVER_OCSP_RESPONSE_CONTEXT CERT_SERVER_OCSP_RESPONSE_CONTEXT, *PCERT_SERVER_OCSP_RESPONSE_CONTEXT
+type	PCCERT_SERVER_OCSP_RESPONSE_CONTEXT		typedef const CERT_SERVER_OCSP_RESPONSE_CONTEXT *PCCERT_SERVER_OCSP_RESPONSE_CONTEXT
+type	struct _CERT_SERVER_OCSP_RESPONSE_CONTEXT		struct _CERT_SERVER_OCSP_RESPONSE_CONTEXT { DWORD cbSize; BYTE *pbEncodedOcspResponse; DWORD cbEncodedOcspResponse; }
+type	PFN_CERT_SERVER_OCSP_RESPONSE_UPDATE_CALLBACK		typedef void(__stdcall *PFN_CERT_SERVER_OCSP_RESPONSE_UPDATE_CALLBACK)(_In_ PCCERT_CHAIN_CONTEXT pChainContext, _In_ PCCERT_SERVER_OCSP_RESPONSE_CONTEXT pServerOcspResponseContext, _In_ PCCRL_CONTEXT pNewCrlContext, _In_opt_ PCCRL_CONTEXT pPrevCrlContext, _Inout_opt_ PVOID pvArg, _In_ DWORD dwWriteOcspFileError)
+type	CERT_SERVER_OCSP_RESPONSE_OPEN_PARA,PCERT_SERVER_OCSP_RESPONSE_OPEN_PARA		typedef struct _CERT_SERVER_OCSP_RESPONSE_OPEN_PARA { DWORD cbSize; DWORD dwFlags; DWORD *pcbUsedSize; PWSTR pwszOcspDirectory; PFN_CERT_SERVER_OCSP_RESPONSE_UPDATE_CALLBACK pfnUpdateCallback; PVOID pvUpdateCallbackArg; } CERT_SERVER_OCSP_RESPONSE_OPEN_PARA, *PCERT_SERVER_OCSP_RESPONSE_OPEN_PARA
+type	CERT_SELECT_CHAIN_PARA,PCERT_SELECT_CHAIN_PARA		typedef struct _CERT_SELECT_CHAIN_PARA { HCERTCHAINENGINE hChainEngine; PFILETIME pTime; HCERTSTORE hAdditionalStore; PCERT_CHAIN_PARA pChainPara; DWORD dwFlags; } CERT_SELECT_CHAIN_PARA, *PCERT_SELECT_CHAIN_PARA
+type	PCCERT_SELECT_CHAIN_PARA		typedef const CERT_SELECT_CHAIN_PARA *PCCERT_SELECT_CHAIN_PARA
+type	CERT_SELECT_CRITERIA,PCERT_SELECT_CRITERIA		typedef struct _CERT_SELECT_CRITERIA { DWORD dwType; DWORD cPara; _Field_size_(cPara) void **ppPara; } CERT_SELECT_CRITERIA, *PCERT_SELECT_CRITERIA
+type	PCCERT_SELECT_CRITERIA		typedef const CERT_SELECT_CRITERIA *PCCERT_SELECT_CRITERIA
+type	CRYPT_TIMESTAMP_ACCURACY,PCRYPT_TIMESTAMP_ACCURACY		typedef struct _CRYPT_TIMESTAMP_ACCURACY { DWORD dwSeconds; DWORD dwMillis; DWORD dwMicros; } CRYPT_TIMESTAMP_ACCURACY, *PCRYPT_TIMESTAMP_ACCURACY
+type	CRYPT_TIMESTAMP_INFO,PCRYPT_TIMESTAMP_INFO		typedef struct _CRYPT_TIMESTAMP_INFO { DWORD dwVersion; LPSTR pszTSAPolicyId; CRYPT_ALGORITHM_IDENTIFIER HashAlgorithm; CRYPT_DER_BLOB HashedMessage; CRYPT_INTEGER_BLOB SerialNumber; FILETIME ftTime; PCRYPT_TIMESTAMP_ACCURACY pvAccuracy; BOOL fOrdering; CRYPT_DER_BLOB Nonce; CRYPT_DER_BLOB Tsa; DWORD cExtension; _Field_size_(cExtension) PCERT_EXTENSION rgExtension; } CRYPT_TIMESTAMP_INFO, *PCRYPT_TIMESTAMP_INFO
+type	CRYPT_TIMESTAMP_CONTEXT,PCRYPT_TIMESTAMP_CONTEXT		typedef struct _CRYPT_TIMESTAMP_CONTEXT { DWORD cbEncoded; _Field_size_bytes_(cbEncoded) BYTE *pbEncoded; PCRYPT_TIMESTAMP_INFO pTimeStamp; } CRYPT_TIMESTAMP_CONTEXT, *PCRYPT_TIMESTAMP_CONTEXT
+type	CRYPT_TIMESTAMP_PARA,PCRYPT_TIMESTAMP_PARA		typedef struct _CRYPT_TIMESTAMP_PARA { LPCSTR pszTSAPolicyId; BOOL fRequestCerts; CRYPT_INTEGER_BLOB Nonce; DWORD cExtension; _Field_size_(cExtension) PCERT_EXTENSION rgExtension; } CRYPT_TIMESTAMP_PARA, *PCRYPT_TIMESTAMP_PARA
+const	ALG_CLASS_ANY	0
+const	ALG_CLASS_SIGNATURE	8192
+const	ALG_CLASS_MSG_ENCRYPT	16384
+const	ALG_CLASS_DATA_ENCRYPT	24576
+const	ALG_CLASS_HASH	32768
+const	ALG_CLASS_KEY_EXCHANGE	40960
+const	ALG_CLASS_ALL	57344
+const	ALG_TYPE_ANY	0
+const	ALG_TYPE_DSS	512
+const	ALG_TYPE_RSA	1024
+const	ALG_TYPE_BLOCK	1536
+const	ALG_TYPE_STREAM	2048
+const	ALG_TYPE_DH	2560
+const	ALG_TYPE_SECURECHANNEL	3072
+const	ALG_TYPE_ECDH	3584
+const	ALG_TYPE_THIRDPARTY	4096
+const	ALG_SID_ANY	0
+const	ALG_SID_THIRDPARTY_ANY	0
+const	ALG_SID_RSA_ANY	0
+const	ALG_SID_RSA_PKCS	1
+const	ALG_SID_RSA_MSATWORK	2
+const	ALG_SID_RSA_ENTRUST	3
+const	ALG_SID_RSA_PGP	4
+const	ALG_SID_DSS_ANY	0
+const	ALG_SID_DSS_PKCS	1
+const	ALG_SID_DSS_DMS	2
+const	ALG_SID_ECDSA	3
+const	ALG_SID_DES	1
+const	ALG_SID_3DES	3
+const	ALG_SID_DESX	4
+const	ALG_SID_IDEA	5
+const	ALG_SID_CAST	6
+const	ALG_SID_SAFERSK64	7
+const	ALG_SID_SAFERSK128	8
+const	ALG_SID_3DES_112	9
+const	ALG_SID_CYLINK_MEK	12
+const	ALG_SID_RC5	13
+const	ALG_SID_AES_128	14
+const	ALG_SID_AES_192	15
+const	ALG_SID_AES_256	16
+const	ALG_SID_AES	17
+const	ALG_SID_SKIPJACK	10
+const	ALG_SID_TEK	11
+const	CRYPT_MODE_CBCI	6
+const	CRYPT_MODE_CFBP	7
+const	CRYPT_MODE_OFBP	8
+const	CRYPT_MODE_CBCOFM	9
+const	CRYPT_MODE_CBCOFMI	10
+const	ALG_SID_RC2	2
+const	ALG_SID_RC4	1
+const	ALG_SID_SEAL	2
+const	ALG_SID_DH_SANDF	1
+const	ALG_SID_DH_EPHEM	2
+const	ALG_SID_AGREED_KEY_ANY	3
+const	ALG_SID_KEA	4
+const	ALG_SID_ECDH	5
+const	ALG_SID_ECDH_EPHEM	6
+const	ALG_SID_MD2	1
+const	ALG_SID_MD4	2
+const	ALG_SID_MD5	3
+const	ALG_SID_SHA	4
+const	ALG_SID_SHA1	4
+const	ALG_SID_MAC	5
+const	ALG_SID_RIPEMD	6
+const	ALG_SID_RIPEMD160	7
+const	ALG_SID_SSL3SHAMD5	8
+const	ALG_SID_HMAC	9
+const	ALG_SID_TLS1PRF	10
+const	ALG_SID_HASH_REPLACE_OWF	11
+const	ALG_SID_SHA_256	12
+const	ALG_SID_SHA_384	13
+const	ALG_SID_SHA_512	14
+const	ALG_SID_SSL3_MASTER	1
+const	ALG_SID_SCHANNEL_MASTER_HASH	2
+const	ALG_SID_SCHANNEL_MAC_KEY	3
+const	ALG_SID_PCT1_MASTER	4
+const	ALG_SID_SSL2_MASTER	5
+const	ALG_SID_TLS1_MASTER	6
+const	ALG_SID_SCHANNEL_ENC_KEY	7
+const	ALG_SID_ECMQV	1
+const	ALG_SID_EXAMPLE	80
+const	CALG_MD2	32769
+const	CALG_MD4	32770
+const	CALG_MD5	32771
+const	CALG_SHA	32772
+const	CALG_SHA1	32772
+const	CALG_MAC	32773
+const	CALG_RSA_SIGN	9216
+const	CALG_DSS_SIGN	8704
+const	CALG_NO_SIGN	8192
+const	CALG_RSA_KEYX	41984
+const	CALG_DES	26113
+const	CALG_3DES_112	26121
+const	CALG_3DES	26115
+const	CALG_DESX	26116
+const	CALG_RC2	26114
+const	CALG_RC4	26625
+const	CALG_SEAL	26626
+const	CALG_DH_SF	43521
+const	CALG_DH_EPHEM	43522
+const	CALG_AGREEDKEY_ANY	43523
+const	CALG_KEA_KEYX	43524
+const	CALG_HUGHES_MD5	40963
+const	CALG_SKIPJACK	26122
+const	CALG_TEK	26123
+const	CALG_CYLINK_MEK	26124
+const	CALG_SSL3_SHAMD5	32776
+const	CALG_SSL3_MASTER	19457
+const	CALG_SCHANNEL_MASTER_HASH	19458
+const	CALG_SCHANNEL_MAC_KEY	19459
+const	CALG_SCHANNEL_ENC_KEY	19463
+const	CALG_PCT1_MASTER	19460
+const	CALG_SSL2_MASTER	19461
+const	CALG_TLS1_MASTER	19462
+const	CALG_RC5	26125
+const	CALG_HMAC	32777
+const	CALG_TLS1PRF	32778
+const	CALG_HASH_REPLACE_OWF	32779
+const	CALG_AES_128	26126
+const	CALG_AES_192	26127
+const	CALG_AES_256	26128
+const	CALG_AES	26129
+const	CALG_SHA_256	32780
+const	CALG_SHA_384	32781
+const	CALG_SHA_512	32782
+const	CALG_ECDH	43525
+const	CALG_ECDH_EPHEM	44550
+const	CALG_ECMQV	40961
+const	CALG_ECDSA	8707
+const	CALG_NULLCIPHER	24576
+const	CALG_THIRDPARTY_KEY_EXCHANGE	45056
+const	CALG_THIRDPARTY_SIGNATURE	12288
+const	CALG_THIRDPARTY_CIPHER	28672
+const	CALG_THIRDPARTY_HASH	36864
+const	CRYPT_VERIFYCONTEXT	4026531840
+const	CRYPT_NEWKEYSET	8
+const	CRYPT_DELETEKEYSET	16
+const	CRYPT_MACHINE_KEYSET	32
+const	CRYPT_SILENT	64
+const	CRYPT_DEFAULT_CONTAINER_OPTIONAL	128
+const	CRYPT_EXPORTABLE	1
+const	CRYPT_USER_PROTECTED	2
+const	CRYPT_CREATE_SALT	4
+const	CRYPT_UPDATE_KEY	8
+const	CRYPT_NO_SALT	16
+const	CRYPT_PREGEN	64
+const	CRYPT_RECIPIENT	16
+const	CRYPT_INITIATOR	64
+const	CRYPT_ONLINE	128
+const	CRYPT_SF	256
+const	CRYPT_CREATE_IV	512
+const	CRYPT_KEK	1024
+const	CRYPT_DATA_KEY	2048
+const	CRYPT_VOLATILE	4096
+const	CRYPT_SGCKEY	8192
+const	CRYPT_USER_PROTECTED_STRONG	1048576
+const	CRYPT_ARCHIVABLE	16384
+const	CRYPT_FORCE_KEY_PROTECTION_HIGH	32768
+const	RSA1024BIT_KEY	67108864
+const	CRYPT_SERVER	1024
+const	KEY_LENGTH_MASK	4294901760
+const	CRYPT_Y_ONLY	1
+const	CRYPT_SSL2_FALLBACK	2
+const	CRYPT_DESTROYKEY	4
+const	CRYPT_OAEP	64
+const	CRYPT_BLOB_VER3	128
+const	CRYPT_IPSEC_HMAC_KEY	256
+const	CRYPT_DECRYPT_RSA_NO_PADDING_CHECK	32
+const	CRYPT_SECRETDIGEST	1
+const	CRYPT_OWF_REPL_LM_HASH	1
+const	CRYPT_LITTLE_ENDIAN	1
+const	CRYPT_NOHASHOID	1
+const	CRYPT_TYPE2_FORMAT	2
+const	CRYPT_X931_FORMAT	4
+const	CRYPT_MACHINE_DEFAULT	1
+const	CRYPT_USER_DEFAULT	2
+const	CRYPT_DELETE_DEFAULT	4
+const	SIMPLEBLOB	1
+const	PUBLICKEYBLOB	6
+const	PRIVATEKEYBLOB	7
+const	PLAINTEXTKEYBLOB	8
+const	OPAQUEKEYBLOB	9
+const	PUBLICKEYBLOBEX	10
+const	SYMMETRICWRAPKEYBLOB	11
+const	KEYSTATEBLOB	12
+const	AT_KEYEXCHANGE	1
+const	AT_SIGNATURE	2
+const	CRYPT_USERDATA	1
+const	KP_IV	1
+const	KP_SALT	2
+const	KP_PADDING	3
+const	KP_MODE	4
+const	KP_MODE_BITS	5
+const	KP_PERMISSIONS	6
+const	KP_ALGID	7
+const	KP_BLOCKLEN	8
+const	KP_KEYLEN	9
+const	KP_SALT_EX	10
+const	KP_P	11
+const	KP_G	12
+const	KP_Q	13
+const	KP_X	14
+const	KP_Y	15
+const	KP_RA	16
+const	KP_RB	17
+const	KP_INFO	18
+const	KP_EFFECTIVE_KEYLEN	19
+const	KP_SCHANNEL_ALG	20
+const	KP_CLIENT_RANDOM	21
+const	KP_SERVER_RANDOM	22
+const	KP_RP	23
+const	KP_PRECOMP_MD5	24
+const	KP_PRECOMP_SHA	25
+const	KP_CERTIFICATE	26
+const	KP_CLEAR_KEY	27
+const	KP_PUB_EX_LEN	28
+const	KP_PUB_EX_VAL	29
+const	KP_KEYVAL	30
+const	KP_ADMIN_PIN	31
+const	KP_KEYEXCHANGE_PIN	32
+const	KP_SIGNATURE_PIN	33
+const	KP_PREHASH	34
+const	KP_ROUNDS	35
+const	KP_OAEP_PARAMS	36
+const	KP_CMS_KEY_INFO	37
+const	KP_CMS_DH_KEY_INFO	38
+const	KP_PUB_PARAMS	39
+const	KP_VERIFY_PARAMS	40
+const	KP_HIGHEST_VERSION	41
+const	KP_GET_USE_COUNT	42
+const	KP_PIN_ID	43
+const	KP_PIN_INFO	44
+const	PKCS5_PADDING	1
+const	RANDOM_PADDING	2
+const	ZERO_PADDING	3
+const	CRYPT_MODE_CBC	1
+const	CRYPT_MODE_ECB	2
+const	CRYPT_MODE_OFB	3
+const	CRYPT_MODE_CFB	4
+const	CRYPT_MODE_CTS	5
+const	CRYPT_ENCRYPT	1
+const	CRYPT_DECRYPT	2
+const	CRYPT_EXPORT	4
+const	CRYPT_READ	8
+const	CRYPT_WRITE	16
+const	CRYPT_MAC	32
+const	CRYPT_EXPORT_KEY	64
+const	CRYPT_IMPORT_KEY	128
+const	CRYPT_ARCHIVE	256
+const	HP_ALGID	1
+const	HP_HASHVAL	2
+const	HP_HASHSIZE	4
+const	HP_HMAC_INFO	5
+const	HP_TLS1PRF_LABEL	6
+const	HP_TLS1PRF_SEED	7
+const	CRYPT_FAILED	0
+const	CRYPT_SUCCEED	1
+const	PP_ENUMALGS	1
+const	PP_ENUMCONTAINERS	2
+const	PP_IMPTYPE	3
+const	PP_NAME	4
+const	PP_VERSION	5
+const	PP_CONTAINER	6
+const	PP_CHANGE_PASSWORD	7
+const	PP_KEYSET_SEC_DESCR	8
+const	PP_CERTCHAIN	9
+const	PP_KEY_TYPE_SUBTYPE	10
+const	PP_PROVTYPE	16
+const	PP_KEYSTORAGE	17
+const	PP_APPLI_CERT	18
+const	PP_SYM_KEYSIZE	19
+const	PP_SESSION_KEYSIZE	20
+const	PP_UI_PROMPT	21
+const	PP_ENUMALGS_EX	22
+const	PP_ENUMMANDROOTS	25
+const	PP_ENUMELECTROOTS	26
+const	PP_KEYSET_TYPE	27
+const	PP_ADMIN_PIN	31
+const	PP_KEYEXCHANGE_PIN	32
+const	PP_SIGNATURE_PIN	33
+const	PP_SIG_KEYSIZE_INC	34
+const	PP_KEYX_KEYSIZE_INC	35
+const	PP_UNIQUE_CONTAINER	36
+const	PP_SGC_INFO	37
+const	PP_USE_HARDWARE_RNG	38
+const	PP_KEYSPEC	39
+const	PP_ENUMEX_SIGNING_PROT	40
+const	PP_CRYPT_COUNT_KEY_USE	41
+const	PP_USER_CERTSTORE	42
+const	PP_SMARTCARD_READER	43
+const	PP_SMARTCARD_GUID	45
+const	PP_ROOT_CERTSTORE	46
+const	PP_SMARTCARD_READER_ICON	47
+const	CRYPT_FIRST	1
+const	CRYPT_NEXT	2
+const	CRYPT_SGC_ENUM	4
+const	CRYPT_IMPL_HARDWARE	1
+const	CRYPT_IMPL_SOFTWARE	2
+const	CRYPT_IMPL_MIXED	3
+const	CRYPT_IMPL_UNKNOWN	4
+const	CRYPT_IMPL_REMOVABLE	8
+const	CRYPT_SEC_DESCR	1
+const	CRYPT_PSTORE	2
+const	CRYPT_UI_PROMPT	4
+const	CRYPT_FLAG_PCT1	1
+const	CRYPT_FLAG_SSL2	2
+const	CRYPT_FLAG_SSL3	4
+const	CRYPT_FLAG_TLS1	8
+const	CRYPT_FLAG_IPSEC	16
+const	CRYPT_FLAG_SIGNING	32
+const	CRYPT_SGC	1
+const	CRYPT_FASTSGC	2
+const	PP_CLIENT_HWND	1
+const	PP_CONTEXT_INFO	11
+const	PP_KEYEXCHANGE_KEYSIZE	12
+const	PP_SIGNATURE_KEYSIZE	13
+const	PP_KEYEXCHANGE_ALG	14
+const	PP_SIGNATURE_ALG	15
+const	PP_DELETEKEY	24
+const	PP_PIN_PROMPT_STRING	44
+const	PP_SECURE_KEYEXCHANGE_PIN	47
+const	PP_SECURE_SIGNATURE_PIN	48
+const	PP_DISMISS_PIN_UI_SEC	49
+const	PP_IS_PFX_EPHEMERAL	50
+const	PROV_RSA_FULL	1
+const	PROV_RSA_SIG	2
+const	PROV_DSS	3
+const	PROV_FORTEZZA	4
+const	PROV_MS_EXCHANGE	5
+const	PROV_SSL	6
+const	PROV_RSA_SCHANNEL	12
+const	PROV_DSS_DH	13
+const	PROV_EC_ECDSA_SIG	14
+const	PROV_EC_ECNRA_SIG	15
+const	PROV_EC_ECDSA_FULL	16
+const	PROV_EC_ECNRA_FULL	17
+const	PROV_DH_SCHANNEL	18
+const	PROV_SPYRUS_LYNKS	20
+const	PROV_RNG	21
+const	PROV_INTEL_SEC	22
+const	PROV_REPLACE_OWF	23
+const	PROV_RSA_AES	24
+const	MAXUIDLEN	64
+const	cPRIV_KEY_CACHE_MAX_ITEMS_DEFAULT	20
+const	cPRIV_KEY_CACHE_PURGE_INTERVAL_SECONDS_DEFAULT	86400
+const	CUR_BLOB_VERSION	2
+const	SCHANNEL_MAC_KEY	0
+const	SCHANNEL_ENC_KEY	1
+const	INTERNATIONAL_USAGE	1
+const	CERT_RDN_ANY_TYPE	0
+const	CERT_RDN_ENCODED_BLOB	1
+const	CERT_RDN_OCTET_STRING	2
+const	CERT_RDN_NUMERIC_STRING	3
+const	CERT_RDN_PRINTABLE_STRING	4
+const	CERT_RDN_TELETEX_STRING	5
+const	CERT_RDN_T61_STRING	5
+const	CERT_RDN_VIDEOTEX_STRING	6
+const	CERT_RDN_IA5_STRING	7
+const	CERT_RDN_GRAPHIC_STRING	8
+const	CERT_RDN_VISIBLE_STRING	9
+const	CERT_RDN_ISO646_STRING	9
+const	CERT_RDN_GENERAL_STRING	10
+const	CERT_RDN_UNIVERSAL_STRING	11
+const	CERT_RDN_INT4_STRING	11
+const	CERT_RDN_BMP_STRING	12
+const	CERT_RDN_UNICODE_STRING	12
+const	CERT_RDN_UTF8_STRING	13
+const	CERT_RDN_TYPE_MASK	255
+const	CERT_RDN_FLAGS_MASK	4278190080
+const	CERT_RDN_ENABLE_T61_UNICODE_FLAG	2147483648
+const	CERT_RDN_ENABLE_UTF8_UNICODE_FLAG	536870912
+const	CERT_RDN_FORCE_UTF8_UNICODE_FLAG	268435456
+const	CERT_RDN_DISABLE_CHECK_TYPE_FLAG	1073741824
+const	CERT_RDN_DISABLE_IE4_UTF8_FLAG	16777216
+const	CERT_RDN_ENABLE_PUNYCODE_FLAG	33554432
+const	CRYPT_ECC_PRIVATE_KEY_INFO_v1	1
+const	CERT_V1	0
+const	CERT_V2	1
+const	CERT_V3	2
+const	CERT_INFO_VERSION_FLAG	1
+const	CERT_INFO_SERIAL_NUMBER_FLAG	2
+const	CERT_INFO_SIGNATURE_ALGORITHM_FLAG	3
+const	CERT_INFO_ISSUER_FLAG	4
+const	CERT_INFO_NOT_BEFORE_FLAG	5
+const	CERT_INFO_NOT_AFTER_FLAG	6
+const	CERT_INFO_SUBJECT_FLAG	7
+const	CERT_INFO_SUBJECT_PUBLIC_KEY_INFO_FLAG	8
+const	CERT_INFO_ISSUER_UNIQUE_ID_FLAG	9
+const	CERT_INFO_SUBJECT_UNIQUE_ID_FLAG	10
+const	CERT_INFO_EXTENSION_FLAG	11
+const	CRL_V1	0
+const	CRL_V2	1
+const	CERT_BUNDLE_CERTIFICATE	0
+const	CERT_BUNDLE_CRL	1
+const	CERT_REQUEST_V1	0
+const	CERT_KEYGEN_REQUEST_V1	0
+const	CTL_V1	0
+const	CERT_ENCODING_TYPE_MASK	65535
+const	CMSG_ENCODING_TYPE_MASK	4294901760
+const	CRYPT_ASN_ENCODING	1
+const	CRYPT_NDR_ENCODING	2
+const	X509_ASN_ENCODING	1
+const	X509_NDR_ENCODING	2
+const	PKCS_7_ASN_ENCODING	65536
+const	PKCS_7_NDR_ENCODING	131072
+const	CRYPT_FORMAT_STR_MULTI_LINE	1
+const	CRYPT_FORMAT_STR_NO_HEX	16
+const	CRYPT_FORMAT_SIMPLE	1
+const	CRYPT_FORMAT_X509	2
+const	CRYPT_FORMAT_OID	4
+const	CRYPT_FORMAT_RDN_SEMICOLON	256
+const	CRYPT_FORMAT_RDN_CRLF	512
+const	CRYPT_FORMAT_RDN_UNQUOTE	1024
+const	CRYPT_FORMAT_RDN_REVERSE	2048
+const	CRYPT_FORMAT_COMMA	4096
+const	CRYPT_FORMAT_SEMICOLON	256
+const	CRYPT_FORMAT_CRLF	512
+const	CRYPT_ENCODE_NO_SIGNATURE_BYTE_REVERSAL_FLAG	8
+const	CRYPT_ENCODE_ALLOC_FLAG	32768
+const	CRYPT_UNICODE_NAME_ENCODE_ENABLE_T61_UNICODE_FLAG	2147483648
+const	CRYPT_UNICODE_NAME_ENCODE_ENABLE_UTF8_UNICODE_FLAG	536870912
+const	CRYPT_UNICODE_NAME_ENCODE_FORCE_UTF8_UNICODE_FLAG	268435456
+const	CRYPT_UNICODE_NAME_ENCODE_DISABLE_CHECK_TYPE_FLAG	1073741824
+const	CRYPT_SORTED_CTL_ENCODE_HASHED_SUBJECT_IDENTIFIER_FLAG	65536
+const	CRYPT_ENCODE_ENABLE_PUNYCODE_FLAG	131072
+const	CRYPT_ENCODE_ENABLE_UTF8PERCENT_FLAG	262144
+const	CRYPT_ENCODE_ENABLE_IA5CONVERSION_FLAG	393216
+const	CRYPT_DECODE_NOCOPY_FLAG	1
+const	CRYPT_DECODE_TO_BE_SIGNED_FLAG	2
+const	CRYPT_DECODE_SHARE_OID_STRING_FLAG	4
+const	CRYPT_DECODE_NO_SIGNATURE_BYTE_REVERSAL_FLAG	8
+const	CRYPT_DECODE_ALLOC_FLAG	32768
+const	CRYPT_UNICODE_NAME_DECODE_DISABLE_IE4_UTF8_FLAG	16777216
+const	CRYPT_DECODE_ENABLE_PUNYCODE_FLAG	33554432
+const	CRYPT_DECODE_ENABLE_UTF8PERCENT_FLAG	67108864
+const	CRYPT_DECODE_ENABLE_IA5CONVERSION_FLAG	100663296
+const	CRYPT_ENCODE_DECODE_NONE	0
+const	SITE_PIN_RULES_ALL_SUBDOMAINS_FLAG	1
+const	CERT_ROOT_PROGRAM_FLAG_ORG	128
+const	CERT_ROOT_PROGRAM_FLAG_LSC	64
+const	CERT_ROOT_PROGRAM_FLAG_SUBJECT_LOGO	32
+const	CERT_ROOT_PROGRAM_FLAG_OU	16
+const	CERT_ROOT_PROGRAM_FLAG_ADDRESS	8
+const	CERT_UNICODE_RDN_ERR_INDEX_MASK	1023
+const	CERT_UNICODE_RDN_ERR_INDEX_SHIFT	22
+const	CERT_UNICODE_ATTR_ERR_INDEX_MASK	63
+const	CERT_UNICODE_ATTR_ERR_INDEX_SHIFT	16
+const	CERT_UNICODE_VALUE_ERR_INDEX_MASK	65535
+const	CERT_UNICODE_VALUE_ERR_INDEX_SHIFT	0
+const	CERT_DIGITAL_SIGNATURE_KEY_USAGE	128
+const	CERT_NON_REPUDIATION_KEY_USAGE	64
+const	CERT_KEY_ENCIPHERMENT_KEY_USAGE	32
+const	CERT_DATA_ENCIPHERMENT_KEY_USAGE	16
+const	CERT_KEY_AGREEMENT_KEY_USAGE	8
+const	CERT_KEY_CERT_SIGN_KEY_USAGE	4
+const	CERT_OFFLINE_CRL_SIGN_KEY_USAGE	2
+const	CERT_CRL_SIGN_KEY_USAGE	2
+const	CERT_ENCIPHER_ONLY_KEY_USAGE	1
+const	CERT_DECIPHER_ONLY_KEY_USAGE	128
+const	CERT_ALT_NAME_OTHER_NAME	1
+const	CERT_ALT_NAME_RFC822_NAME	2
+const	CERT_ALT_NAME_DNS_NAME	3
+const	CERT_ALT_NAME_X400_ADDRESS	4
+const	CERT_ALT_NAME_DIRECTORY_NAME	5
+const	CERT_ALT_NAME_EDI_PARTY_NAME	6
+const	CERT_ALT_NAME_URL	7
+const	CERT_ALT_NAME_IP_ADDRESS	8
+const	CERT_ALT_NAME_REGISTERED_ID	9
+const	CERT_ALT_NAME_ENTRY_ERR_INDEX_MASK	255
+const	CERT_ALT_NAME_ENTRY_ERR_INDEX_SHIFT	16
+const	CERT_ALT_NAME_VALUE_ERR_INDEX_MASK	65535
+const	CERT_ALT_NAME_VALUE_ERR_INDEX_SHIFT	0
+const	CERT_CA_SUBJECT_FLAG	128
+const	CERT_END_ENTITY_SUBJECT_FLAG	64
+const	CRL_REASON_UNSPECIFIED	0
+const	CRL_REASON_KEY_COMPROMISE	1
+const	CRL_REASON_CA_COMPROMISE	2
+const	CRL_REASON_AFFILIATION_CHANGED	3
+const	CRL_REASON_SUPERSEDED	4
+const	CRL_REASON_CESSATION_OF_OPERATION	5
+const	CRL_REASON_CERTIFICATE_HOLD	6
+const	CRL_REASON_REMOVE_FROM_CRL	8
+const	CRL_REASON_PRIVILEGE_WITHDRAWN	9
+const	CRL_REASON_AA_COMPROMISE	10
+const	CRL_DIST_POINT_NO_NAME	0
+const	CRL_DIST_POINT_FULL_NAME	1
+const	CRL_DIST_POINT_ISSUER_RDN_NAME	2
+const	CRL_REASON_UNUSED_FLAG	128
+const	CRL_REASON_KEY_COMPROMISE_FLAG	64
+const	CRL_REASON_CA_COMPROMISE_FLAG	32
+const	CRL_REASON_AFFILIATION_CHANGED_FLAG	16
+const	CRL_REASON_SUPERSEDED_FLAG	8
+const	CRL_REASON_CESSATION_OF_OPERATION_FLAG	4
+const	CRL_REASON_CERTIFICATE_HOLD_FLAG	2
+const	CRL_REASON_PRIVILEGE_WITHDRAWN_FLAG	1
+const	CRL_REASON_AA_COMPROMISE_FLAG	128
+const	CRL_DIST_POINT_ERR_INDEX_MASK	127
+const	CRL_DIST_POINT_ERR_INDEX_SHIFT	24
+const	CRL_DIST_POINT_ERR_CRL_ISSUER_BIT	2147483648
+const	CROSS_CERT_DIST_POINT_ERR_INDEX_MASK	255
+const	CROSS_CERT_DIST_POINT_ERR_INDEX_SHIFT	24
+const	CERT_EXCLUDED_SUBTREE_BIT	2147483648
+const	SORTED_CTL_EXT_FLAGS_OFFSET	0
+const	SORTED_CTL_EXT_COUNT_OFFSET	4
+const	SORTED_CTL_EXT_MAX_COLLISION_OFFSET	8
+const	SORTED_CTL_EXT_HASH_BUCKET_OFFSET	12
+const	SORTED_CTL_EXT_HASHED_SUBJECT_IDENTIFIER_FLAG	1
+const	CERT_DSS_R_LEN	20
+const	CERT_DSS_S_LEN	20
+const	CERT_DSS_SIGNATURE_LEN	40
+const	CERT_MAX_ASN_ENCODED_DSS_SIGNATURE_LEN	48
+const	CRYPT_X942_COUNTER_BYTE_LENGTH	4
+const	CRYPT_X942_KEY_LENGTH_BYTE_LENGTH	4
+const	CRYPT_X942_PUB_INFO_BYTE_LENGTH	64
+const	CRYPT_ECC_CMS_SHARED_INFO_SUPPPUBINFO_BYTE_LENGTH	4
+const	CRYPT_RC2_40BIT_VERSION	160
+const	CRYPT_RC2_56BIT_VERSION	52
+const	CRYPT_RC2_64BIT_VERSION	120
+const	CRYPT_RC2_128BIT_VERSION	58
+const	PKCS_RSA_SSA_PSS_TRAILER_FIELD_BC	1
+const	NETSCAPE_SSL_CLIENT_AUTH_CERT_TYPE	128
+const	NETSCAPE_SSL_SERVER_AUTH_CERT_TYPE	64
+const	NETSCAPE_SMIME_CERT_TYPE	32
+const	NETSCAPE_SIGN_CERT_TYPE	16
+const	NETSCAPE_SSL_CA_CERT_TYPE	4
+const	NETSCAPE_SMIME_CA_CERT_TYPE	2
+const	NETSCAPE_SIGN_CA_CERT_TYPE	1
+const	CMC_TAGGED_CERT_REQUEST_CHOICE	1
+const	CMC_OTHER_INFO_NO_CHOICE	0
+const	CMC_OTHER_INFO_FAIL_CHOICE	1
+const	CMC_OTHER_INFO_PEND_CHOICE	2
+const	CMC_STATUS_SUCCESS	0
+const	CMC_STATUS_FAILED	2
+const	CMC_STATUS_PENDING	3
+const	CMC_STATUS_NO_SUPPORT	4
+const	CMC_STATUS_CONFIRM_REQUIRED	5
+const	CMC_FAIL_BAD_ALG	0
+const	CMC_FAIL_BAD_MESSAGE_CHECK	1
+const	CMC_FAIL_BAD_REQUEST	2
+const	CMC_FAIL_BAD_TIME	3
+const	CMC_FAIL_BAD_CERT_ID	4
+const	CMC_FAIL_UNSUPORTED_EXT	5
+const	CMC_FAIL_MUST_ARCHIVE_KEYS	6
+const	CMC_FAIL_BAD_IDENTITY	7
+const	CMC_FAIL_POP_REQUIRED	8
+const	CMC_FAIL_POP_FAILED	9
+const	CMC_FAIL_NO_KEY_REUSE	10
+const	CMC_FAIL_INTERNAL_CA_ERROR	11
+const	CMC_FAIL_TRY_LATER	12
+const	CERT_LOGOTYPE_GRAY_SCALE_IMAGE_INFO_CHOICE	1
+const	CERT_LOGOTYPE_COLOR_IMAGE_INFO_CHOICE	2
+const	CERT_LOGOTYPE_NO_IMAGE_RESOLUTION_CHOICE	0
+const	CERT_LOGOTYPE_BITS_IMAGE_RESOLUTION_CHOICE	1
+const	CERT_LOGOTYPE_TABLE_SIZE_IMAGE_RESOLUTION_CHOICE	2
+const	CERT_LOGOTYPE_DIRECT_INFO_CHOICE	1
+const	CERT_LOGOTYPE_INDIRECT_INFO_CHOICE	2
+const	CERT_BIOMETRIC_PREDEFINED_DATA_CHOICE	1
+const	CERT_BIOMETRIC_OID_DATA_CHOICE	2
+const	CERT_BIOMETRIC_PICTURE_TYPE	0
+const	CERT_BIOMETRIC_SIGNATURE_TYPE	1
+const	OCSP_REQUEST_V1	0
+const	OCSP_SUCCESSFUL_RESPONSE	0
+const	OCSP_MALFORMED_REQUEST_RESPONSE	1
+const	OCSP_INTERNAL_ERROR_RESPONSE	2
+const	OCSP_TRY_LATER_RESPONSE	3
+const	OCSP_SIG_REQUIRED_RESPONSE	5
+const	OCSP_UNAUTHORIZED_RESPONSE	6
+const	OCSP_BASIC_GOOD_CERT_STATUS	0
+const	OCSP_BASIC_REVOKED_CERT_STATUS	1
+const	OCSP_BASIC_UNKNOWN_CERT_STATUS	2
+const	OCSP_BASIC_RESPONSE_V1	0
+const	OCSP_BASIC_BY_NAME_RESPONDER_ID	1
+const	OCSP_BASIC_BY_KEY_RESPONDER_ID	2
+const	CRYPT_INSTALL_OID_FUNC_BEFORE_FLAG	1
+const	CRYPT_GET_INSTALLED_OID_FUNC_FLAG	1
+const	CRYPT_REGISTER_FIRST_INDEX	0
+const	CRYPT_REGISTER_LAST_INDEX	4294967295
+const	CRYPT_MATCH_ANY_ENCODING_TYPE	4294967295
+const	CALG_OID_INFO_CNG_ONLY	4294967295
+const	CALG_OID_INFO_PARAMETERS	4294967294
+const	CALG_OID_INFO_PQ	4294967293
+const	CRYPT_HASH_ALG_OID_GROUP_ID	1
+const	CRYPT_ENCRYPT_ALG_OID_GROUP_ID	2
+const	CRYPT_PUBKEY_ALG_OID_GROUP_ID	3
+const	CRYPT_SIGN_ALG_OID_GROUP_ID	4
+const	CRYPT_RDN_ATTR_OID_GROUP_ID	5
+const	CRYPT_EXT_OR_ATTR_OID_GROUP_ID	6
+const	CRYPT_ENHKEY_USAGE_OID_GROUP_ID	7
+const	CRYPT_POLICY_OID_GROUP_ID	8
+const	CRYPT_TEMPLATE_OID_GROUP_ID	9
+const	CRYPT_KDF_OID_GROUP_ID	10
+const	CRYPT_LAST_OID_GROUP_ID	10
+const	CRYPT_FIRST_ALG_OID_GROUP_ID	1
+const	CRYPT_LAST_ALG_OID_GROUP_ID	4
+const	CRYPT_OID_AES_EXTRA_INFO_BIT_LENGTH_INDEX	0
+const	CRYPT_OID_AES_EXTRA_INFO_TYPE_INDEX	1
+const	CRYPT_OID_AES_EXTRA_INFO_MAX_LENGTH	2
+const	CRYPT_OID_AES_EXTRA_INFO_CBC_TYPE	1
+const	CRYPT_OID_AES_EXTRA_INFO_CCM_TYPE	2
+const	CRYPT_OID_AES_EXTRA_INFO_GCM_TYPE	3
+const	CRYPT_OID_AES_EXTRA_INFO_WRAP_TYPE	4
+const	CRYPT_OID_PQ_EXTRA_INFO_FLAGS_INDEX	0
+const	CRYPT_OID_PQ_EXTRA_INFO_PUBLIC_MAGIC_INDEX	1
+const	CRYPT_OID_PQ_EXTRA_INFO_PRIVATE_MAGIC_INDEX	2
+const	CRYPT_OID_PQ_EXTRA_INFO_PUBLIC_KEY_LENGTH_INDEX	3
+const	CRYPT_OID_PQ_EXTRA_INFO_PRIVATE_KEY_LENGTH_INDEX	4
+const	CRYPT_OID_PQ_EXTRA_INFO_SIGNATURE_LENGTH_INDEX	5
+const	CRYPT_OID_PQ_EXTRA_INFO_MAX_LENGTH	6
+const	CRYPT_OID_INHIBIT_SIGNATURE_FORMAT_FLAG	1
+const	CRYPT_OID_USE_PUBKEY_PARA_FOR_PKCS7_FLAG	2
+const	CRYPT_OID_NO_NULL_ALGORITHM_PARA_FLAG	4
+const	CRYPT_OID_PUBKEY_SIGN_ONLY_FLAG	2147483648
+const	CRYPT_OID_PUBKEY_ENCRYPT_ONLY_FLAG	1073741824
+const	CRYPT_OID_USE_CURVE_NAME_FOR_ENCODE_FLAG	536870912
+const	CRYPT_OID_USE_CURVE_PARAMETERS_FOR_ENCODE_FLAG	268435456
+const	CRYPT_OID_PUBKEY_PURE_ONLY_FLAG	134217728
+const	CRYPT_OID_PUBKEY_PREHASH_ONLY_FLAG	67108864
+const	CRYPT_OID_COMPOSITE_ECDSA_FLAG	33554432
+const	CRYPT_OID_INFO_OID_KEY	1
+const	CRYPT_OID_INFO_NAME_KEY	2
+const	CRYPT_OID_INFO_ALGID_KEY	3
+const	CRYPT_OID_INFO_SIGN_KEY	4
+const	CRYPT_OID_INFO_CNG_ALGID_KEY	5
+const	CRYPT_OID_INFO_CNG_SIGN_KEY	6
+const	CRYPT_OID_INFO_OID_KEY_FLAGS_MASK	4294901760
+const	CRYPT_OID_INFO_PUBKEY_SIGN_KEY_FLAG	2147483648
+const	CRYPT_OID_INFO_PUBKEY_ENCRYPT_KEY_FLAG	1073741824
+const	CRYPT_OID_INFO_PUBKEY_PURE_KEY_FLAG	134217728
+const	CRYPT_OID_INFO_PUBKEY_PREHASH_KEY_FLAG	67108864
+const	CRYPT_OID_DISABLE_SEARCH_DS_FLAG	2147483648
+const	CRYPT_OID_INFO_OID_GROUP_BIT_LEN_MASK	268369920
+const	CRYPT_OID_INFO_OID_GROUP_BIT_LEN_SHIFT	16
+const	CRYPT_INSTALL_OID_INFO_BEFORE_FLAG	1
+const	CRYPT_LOCALIZED_NAME_ENCODING_TYPE	0
+const	CERT_STRONG_SIGN_SERIALIZED_INFO_CHOICE	1
+const	CERT_STRONG_SIGN_OID_INFO_CHOICE	2
+const	CERT_STRONG_SIGN_ENABLE_CRL_CHECK	1
+const	CERT_STRONG_SIGN_ENABLE_OCSP_CHECK	2
+const	CMSG_DATA	1
+const	CMSG_SIGNED	2
+const	CMSG_ENVELOPED	3
+const	CMSG_SIGNED_AND_ENVELOPED	4
+const	CMSG_HASHED	5
+const	CMSG_ENCRYPTED	6
+const	CMSG_AUTH_ENVELOPED	7
+const	CMSG_ALL_FLAGS	4294967295
+const	CMSG_DATA_FLAG	2
+const	CMSG_SIGNED_FLAG	4
+const	CMSG_ENVELOPED_FLAG	8
+const	CMSG_SIGNED_AND_ENVELOPED_FLAG	16
+const	CMSG_HASHED_FLAG	32
+const	CMSG_ENCRYPTED_FLAG	64
+const	CMSG_AUTH_ENVELOPED_FLAG	128
+const	CERT_ID_ISSUER_SERIAL_NUMBER	1
+const	CERT_ID_KEY_IDENTIFIER	2
+const	CERT_ID_SHA1_HASH	3
+const	CMSG_KEY_AGREE_EPHEMERAL_KEY_CHOICE	1
+const	CMSG_KEY_AGREE_STATIC_KEY_CHOICE	2
+const	CMSG_MAIL_LIST_HANDLE_KEY_CHOICE	1
+const	CMSG_KEY_TRANS_RECIPIENT	1
+const	CMSG_KEY_AGREE_RECIPIENT	2
+const	CMSG_MAIL_LIST_RECIPIENT	3
+const	CMSG_KEM_RECIPIENT	4
+const	CMSG_SP3_COMPATIBLE_ENCRYPT_FLAG	2147483648
+const	CMSG_RC4_NO_SALT_FLAG	1073741824
+const	CMSG_INDEFINITE_LENGTH	4294967295
+const	CMSG_BARE_CONTENT_FLAG	1
+const	CMSG_LENGTH_ONLY_FLAG	2
+const	CMSG_DETACHED_FLAG	4
+const	CMSG_AUTHENTICATED_ATTRIBUTES_FLAG	8
+const	CMSG_CONTENTS_OCTETS_FLAG	16
+const	CMSG_MAX_LENGTH_FLAG	32
+const	CMSG_CMS_ENCAPSULATED_CONTENT_FLAG	64
+const	CMSG_SIGNED_DATA_NO_SIGN_FLAG	128
+const	CMSG_CRYPT_RELEASE_CONTEXT_FLAG	32768
+const	CMSG_TYPE_PARAM	1
+const	CMSG_CONTENT_PARAM	2
+const	CMSG_BARE_CONTENT_PARAM	3
+const	CMSG_INNER_CONTENT_TYPE_PARAM	4
+const	CMSG_SIGNER_COUNT_PARAM	5
+const	CMSG_SIGNER_INFO_PARAM	6
+const	CMSG_SIGNER_CERT_INFO_PARAM	7
+const	CMSG_SIGNER_HASH_ALGORITHM_PARAM	8
+const	CMSG_SIGNER_AUTH_ATTR_PARAM	9
+const	CMSG_SIGNER_UNAUTH_ATTR_PARAM	10
+const	CMSG_CERT_COUNT_PARAM	11
+const	CMSG_CERT_PARAM	12
+const	CMSG_CRL_COUNT_PARAM	13
+const	CMSG_CRL_PARAM	14
+const	CMSG_ENVELOPE_ALGORITHM_PARAM	15
+const	CMSG_RECIPIENT_COUNT_PARAM	17
+const	CMSG_RECIPIENT_INDEX_PARAM	18
+const	CMSG_RECIPIENT_INFO_PARAM	19
+const	CMSG_HASH_ALGORITHM_PARAM	20
+const	CMSG_HASH_DATA_PARAM	21
+const	CMSG_COMPUTED_HASH_PARAM	22
+const	CMSG_ENCRYPT_PARAM	26
+const	CMSG_ENCRYPTED_DIGEST	27
+const	CMSG_ENCODED_SIGNER	28
+const	CMSG_ENCODED_MESSAGE	29
+const	CMSG_VERSION_PARAM	30
+const	CMSG_ATTR_CERT_COUNT_PARAM	31
+const	CMSG_ATTR_CERT_PARAM	32
+const	CMSG_CMS_RECIPIENT_COUNT_PARAM	33
+const	CMSG_CMS_RECIPIENT_INDEX_PARAM	34
+const	CMSG_CMS_RECIPIENT_ENCRYPTED_KEY_INDEX_PARAM	35
+const	CMSG_CMS_RECIPIENT_INFO_PARAM	36
+const	CMSG_UNPROTECTED_ATTR_PARAM	37
+const	CMSG_SIGNER_CERT_ID_PARAM	38
+const	CMSG_CMS_SIGNER_INFO_PARAM	39
+const	CMSG_SIGNED_DATA_V1	1
+const	CMSG_SIGNED_DATA_V3	3
+const	CMSG_SIGNED_DATA_PKCS_1_5_VERSION	1
+const	CMSG_SIGNED_DATA_CMS_VERSION	3
+const	CMSG_SIGNER_INFO_V1	1
+const	CMSG_SIGNER_INFO_V3	3
+const	CMSG_SIGNER_INFO_PKCS_1_5_VERSION	1
+const	CMSG_SIGNER_INFO_CMS_VERSION	3
+const	CMSG_HASHED_DATA_V0	0
+const	CMSG_HASHED_DATA_V2	2
+const	CMSG_HASHED_DATA_PKCS_1_5_VERSION	0
+const	CMSG_HASHED_DATA_CMS_VERSION	2
+const	CMSG_ENVELOPED_DATA_V0	0
+const	CMSG_ENVELOPED_DATA_V2	2
+const	CMSG_ENVELOPED_DATA_V3	3
+const	CMSG_ENVELOPED_DATA_PKCS_1_5_VERSION	0
+const	CMSG_ENVELOPED_DATA_CMS_VERSION	2
+const	CMSG_ENVELOPED_DATA_ORI_VERSION	3
+const	CMSG_AUTH_ENVELOPED_DATA_V0	0
+const	CMSG_KEY_AGREE_ORIGINATOR_CERT	1
+const	CMSG_KEY_AGREE_ORIGINATOR_PUBLIC_KEY	2
+const	CMSG_ENVELOPED_RECIPIENT_V0	0
+const	CMSG_ENVELOPED_RECIPIENT_V2	2
+const	CMSG_ENVELOPED_RECIPIENT_V3	3
+const	CMSG_ENVELOPED_RECIPIENT_V4	4
+const	CMSG_KEY_TRANS_PKCS_1_5_VERSION	0
+const	CMSG_KEY_TRANS_CMS_VERSION	2
+const	CMSG_KEY_AGREE_VERSION	3
+const	CMSG_MAIL_LIST_VERSION	4
+const	CMSG_KEM_VERSION	0
+const	CMSG_CTRL_VERIFY_SIGNATURE	1
+const	CMSG_CTRL_DECRYPT	2
+const	CMSG_CTRL_VERIFY_HASH	5
+const	CMSG_CTRL_ADD_SIGNER	6
+const	CMSG_CTRL_DEL_SIGNER	7
+const	CMSG_CTRL_ADD_SIGNER_UNAUTH_ATTR	8
+const	CMSG_CTRL_DEL_SIGNER_UNAUTH_ATTR	9
+const	CMSG_CTRL_ADD_CERT	10
+const	CMSG_CTRL_DEL_CERT	11
+const	CMSG_CTRL_ADD_CRL	12
+const	CMSG_CTRL_DEL_CRL	13
+const	CMSG_CTRL_ADD_ATTR_CERT	14
+const	CMSG_CTRL_DEL_ATTR_CERT	15
+const	CMSG_CTRL_KEY_TRANS_DECRYPT	16
+const	CMSG_CTRL_KEY_AGREE_DECRYPT	17
+const	CMSG_CTRL_MAIL_LIST_DECRYPT	18
+const	CMSG_CTRL_VERIFY_SIGNATURE_EX	19
+const	CMSG_CTRL_ADD_CMS_SIGNER_INFO	20
+const	CMSG_CTRL_ENABLE_STRONG_SIGNATURE	21
+const	CMSG_CTRL_KEM_DECRYPT	22
+const	CMSG_VERIFY_SIGNER_PUBKEY	1
+const	CMSG_VERIFY_SIGNER_CERT	2
+const	CMSG_VERIFY_SIGNER_CHAIN	3
+const	CMSG_VERIFY_SIGNER_NULL	4
+const	CMSG_VERIFY_COUNTER_SIGN_ENABLE_STRONG_FLAG	1
+const	CMSG_CONTENT_ENCRYPT_PAD_ENCODED_LEN_FLAG	1
+const	CMSG_CONTENT_ENCRYPT_FREE_PARA_FLAG	1
+const	CMSG_CONTENT_ENCRYPT_FREE_OBJID_FLAG	2
+const	CMSG_CONTENT_ENCRYPT_FREE_ASN1_ENCODE_PARA_FLAG	4
+const	CMSG_CONTENT_ENCRYPT_RELEASE_CONTEXT_FLAG	32768
+const	CMSG_KEY_TRANS_ENCRYPT_FREE_PARA_FLAG	1
+const	CMSG_KEY_TRANS_ENCRYPT_FREE_OBJID_FLAG	2
+const	CMSG_KEY_AGREE_ENCRYPT_FREE_PARA_FLAG	1
+const	CMSG_KEY_AGREE_ENCRYPT_FREE_MATERIAL_FLAG	2
+const	CMSG_KEY_AGREE_ENCRYPT_FREE_PUBKEY_ALG_FLAG	4
+const	CMSG_KEY_AGREE_ENCRYPT_FREE_PUBKEY_PARA_FLAG	8
+const	CMSG_KEY_AGREE_ENCRYPT_FREE_PUBKEY_BITS_FLAG	16
+const	CMSG_KEY_AGREE_ENCRYPT_FREE_OBJID_FLAG	32
+const	CMSG_MAIL_LIST_ENCRYPT_FREE_PARA_FLAG	1
+const	CMSG_MAIL_LIST_ENCRYPT_FREE_OBJID_FLAG	2
+const	CERT_KEY_PROV_HANDLE_PROP_ID	1
+const	CERT_KEY_PROV_INFO_PROP_ID	2
+const	CERT_SHA1_HASH_PROP_ID	3
+const	CERT_MD5_HASH_PROP_ID	4
+const	CERT_HASH_PROP_ID	3
+const	CERT_KEY_CONTEXT_PROP_ID	5
+const	CERT_KEY_SPEC_PROP_ID	6
+const	CERT_IE30_RESERVED_PROP_ID	7
+const	CERT_PUBKEY_HASH_RESERVED_PROP_ID	8
+const	CERT_ENHKEY_USAGE_PROP_ID	9
+const	CERT_CTL_USAGE_PROP_ID	9
+const	CERT_NEXT_UPDATE_LOCATION_PROP_ID	10
+const	CERT_FRIENDLY_NAME_PROP_ID	11
+const	CERT_PVK_FILE_PROP_ID	12
+const	CERT_DESCRIPTION_PROP_ID	13
+const	CERT_ACCESS_STATE_PROP_ID	14
+const	CERT_SIGNATURE_HASH_PROP_ID	15
+const	CERT_SMART_CARD_DATA_PROP_ID	16
+const	CERT_EFS_PROP_ID	17
+const	CERT_FORTEZZA_DATA_PROP_ID	18
+const	CERT_ARCHIVED_PROP_ID	19
+const	CERT_KEY_IDENTIFIER_PROP_ID	20
+const	CERT_AUTO_ENROLL_PROP_ID	21
+const	CERT_PUBKEY_ALG_PARA_PROP_ID	22
+const	CERT_CROSS_CERT_DIST_POINTS_PROP_ID	23
+const	CERT_ISSUER_PUBLIC_KEY_MD5_HASH_PROP_ID	24
+const	CERT_SUBJECT_PUBLIC_KEY_MD5_HASH_PROP_ID	25
+const	CERT_ENROLLMENT_PROP_ID	26
+const	CERT_DATE_STAMP_PROP_ID	27
+const	CERT_ISSUER_SERIAL_NUMBER_MD5_HASH_PROP_ID	28
+const	CERT_SUBJECT_NAME_MD5_HASH_PROP_ID	29
+const	CERT_EXTENDED_ERROR_INFO_PROP_ID	30
+const	CERT_RENEWAL_PROP_ID	64
+const	CERT_ARCHIVED_KEY_HASH_PROP_ID	65
+const	CERT_AUTO_ENROLL_RETRY_PROP_ID	66
+const	CERT_AIA_URL_RETRIEVED_PROP_ID	67
+const	CERT_AUTHORITY_INFO_ACCESS_PROP_ID	68
+const	CERT_BACKED_UP_PROP_ID	69
+const	CERT_OCSP_RESPONSE_PROP_ID	70
+const	CERT_REQUEST_ORIGINATOR_PROP_ID	71
+const	CERT_SOURCE_LOCATION_PROP_ID	72
+const	CERT_SOURCE_URL_PROP_ID	73
+const	CERT_NEW_KEY_PROP_ID	74
+const	CERT_OCSP_CACHE_PREFIX_PROP_ID	75
+const	CERT_SMART_CARD_ROOT_INFO_PROP_ID	76
+const	CERT_NO_AUTO_EXPIRE_CHECK_PROP_ID	77
+const	CERT_NCRYPT_KEY_HANDLE_PROP_ID	78
+const	CERT_HCRYPTPROV_OR_NCRYPT_KEY_HANDLE_PROP_ID	79
+const	CERT_SUBJECT_INFO_ACCESS_PROP_ID	80
+const	CERT_CA_OCSP_AUTHORITY_INFO_ACCESS_PROP_ID	81
+const	CERT_CA_DISABLE_CRL_PROP_ID	82
+const	CERT_ROOT_PROGRAM_CERT_POLICIES_PROP_ID	83
+const	CERT_ROOT_PROGRAM_NAME_CONSTRAINTS_PROP_ID	84
+const	CERT_SUBJECT_OCSP_AUTHORITY_INFO_ACCESS_PROP_ID	85
+const	CERT_SUBJECT_DISABLE_CRL_PROP_ID	86
+const	CERT_CEP_PROP_ID	87
+const	CERT_SIGN_HASH_CNG_ALG_PROP_ID	89
+const	CERT_SCARD_PIN_ID_PROP_ID	90
+const	CERT_SCARD_PIN_INFO_PROP_ID	91
+const	CERT_SUBJECT_PUB_KEY_BIT_LENGTH_PROP_ID	92
+const	CERT_PUB_KEY_CNG_ALG_BIT_LENGTH_PROP_ID	93
+const	CERT_ISSUER_PUB_KEY_BIT_LENGTH_PROP_ID	94
+const	CERT_ISSUER_CHAIN_SIGN_HASH_CNG_ALG_PROP_ID	95
+const	CERT_ISSUER_CHAIN_PUB_KEY_CNG_ALG_BIT_LENGTH_PROP_ID	96
+const	CERT_NO_EXPIRE_NOTIFICATION_PROP_ID	97
+const	CERT_AUTH_ROOT_SHA256_HASH_PROP_ID	98
+const	CERT_NCRYPT_KEY_HANDLE_TRANSFER_PROP_ID	99
+const	CERT_HCRYPTPROV_TRANSFER_PROP_ID	100
+const	CERT_SMART_CARD_READER_PROP_ID	101
+const	CERT_SEND_AS_TRUSTED_ISSUER_PROP_ID	102
+const	CERT_KEY_REPAIR_ATTEMPTED_PROP_ID	103
+const	CERT_DISALLOWED_FILETIME_PROP_ID	104
+const	CERT_ROOT_PROGRAM_CHAIN_POLICIES_PROP_ID	105
+const	CERT_SMART_CARD_READER_NON_REMOVABLE_PROP_ID	106
+const	CERT_SHA256_HASH_PROP_ID	107
+const	CERT_SCEP_SERVER_CERTS_PROP_ID	108
+const	CERT_SCEP_RA_SIGNATURE_CERT_PROP_ID	109
+const	CERT_SCEP_RA_ENCRYPTION_CERT_PROP_ID	110
+const	CERT_SCEP_CA_CERT_PROP_ID	111
+const	CERT_SCEP_SIGNER_CERT_PROP_ID	112
+const	CERT_SCEP_NONCE_PROP_ID	113
+const	CERT_SCEP_ENCRYPT_HASH_CNG_ALG_PROP_ID	114
+const	CERT_SCEP_FLAGS_PROP_ID	115
+const	CERT_SCEP_GUID_PROP_ID	116
+const	CERT_SERIALIZABLE_KEY_CONTEXT_PROP_ID	117
+const	CERT_ISOLATED_KEY_PROP_ID	118
+const	CERT_SERIAL_CHAIN_PROP_ID	119
+const	CERT_KEY_CLASSIFICATION_PROP_ID	120
+const	CERT_OCSP_MUST_STAPLE_PROP_ID	121
+const	CERT_DISALLOWED_ENHKEY_USAGE_PROP_ID	122
+const	CERT_NONCOMPLIANT_ROOT_URL_PROP_ID	123
+const	CERT_PIN_SHA256_HASH_PROP_ID	124
+const	CERT_CLR_DELETE_KEY_PROP_ID	125
+const	CERT_NOT_BEFORE_FILETIME_PROP_ID	126
+const	CERT_NOT_BEFORE_ENHKEY_USAGE_PROP_ID	127
+const	CERT_DISALLOWED_CA_FILETIME_PROP_ID	128
+const	CERT_SHA1_SHA256_HASH_PROP_ID	129
+const	CERT_FIRST_RESERVED_PROP_ID	130
+const	CERT_LAST_RESERVED_PROP_ID	32767
+const	CERT_FIRST_USER_PROP_ID	32768
+const	CERT_LAST_USER_PROP_ID	65535
+const	CERT_ACCESS_STATE_WRITE_PERSIST_FLAG	1
+const	CERT_ACCESS_STATE_SYSTEM_STORE_FLAG	2
+const	CERT_ACCESS_STATE_LM_SYSTEM_STORE_FLAG	4
+const	CERT_ACCESS_STATE_GP_SYSTEM_STORE_FLAG	8
+const	CERT_ACCESS_STATE_SHARED_USER_FLAG	16
+const	CERT_SET_KEY_PROV_HANDLE_PROP_ID	1
+const	CERT_SET_KEY_CONTEXT_PROP_ID	1
+const	CERT_NCRYPT_KEY_SPEC	4294967295
+const	CERT_STORE_SIGNATURE_FLAG	1
+const	CERT_STORE_TIME_VALIDITY_FLAG	2
+const	CERT_STORE_REVOCATION_FLAG	4
+const	CERT_STORE_NO_CRL_FLAG	65536
+const	CERT_STORE_NO_ISSUER_FLAG	131072
+const	CERT_STORE_BASE_CRL_FLAG	256
+const	CERT_STORE_DELTA_CRL_FLAG	512
+const	CERT_STORE_NO_CRYPT_RELEASE_FLAG	1
+const	CERT_STORE_SET_LOCALIZED_NAME_FLAG	2
+const	CERT_STORE_DEFER_CLOSE_UNTIL_LAST_FREE_FLAG	4
+const	CERT_STORE_DELETE_FLAG	16
+const	CERT_STORE_UNSAFE_PHYSICAL_FLAG	32
+const	CERT_STORE_SHARE_STORE_FLAG	64
+const	CERT_STORE_SHARE_CONTEXT_FLAG	128
+const	CERT_STORE_MANIFOLD_FLAG	256
+const	CERT_STORE_ENUM_ARCHIVED_FLAG	512
+const	CERT_STORE_UPDATE_KEYID_FLAG	1024
+const	CERT_STORE_BACKUP_RESTORE_FLAG	2048
+const	CERT_STORE_READONLY_FLAG	32768
+const	CERT_STORE_OPEN_EXISTING_FLAG	16384
+const	CERT_STORE_CREATE_NEW_FLAG	8192
+const	CERT_STORE_MAXIMUM_ALLOWED_FLAG	4096
+const	CERT_SYSTEM_STORE_MASK	4294901760
+const	CERT_SYSTEM_STORE_RELOCATE_FLAG	2147483648
+const	CERT_SYSTEM_STORE_UNPROTECTED_FLAG	1073741824
+const	CERT_SYSTEM_STORE_DEFER_READ_FLAG	536870912
+const	CERT_SYSTEM_STORE_LOCATION_MASK	16711680
+const	CERT_SYSTEM_STORE_LOCATION_SHIFT	16
+const	CERT_SYSTEM_STORE_CURRENT_USER_ID	1
+const	CERT_SYSTEM_STORE_LOCAL_MACHINE_ID	2
+const	CERT_SYSTEM_STORE_CURRENT_SERVICE_ID	4
+const	CERT_SYSTEM_STORE_SERVICES_ID	5
+const	CERT_SYSTEM_STORE_USERS_ID	6
+const	CERT_SYSTEM_STORE_CURRENT_USER_GROUP_POLICY_ID	7
+const	CERT_SYSTEM_STORE_LOCAL_MACHINE_GROUP_POLICY_ID	8
+const	CERT_SYSTEM_STORE_LOCAL_MACHINE_ENTERPRISE_ID	9
+const	CERT_SYSTEM_STORE_LOCAL_MACHINE_WCOS_ID	10
+const	CERT_SYSTEM_STORE_CURRENT_USER	65536
+const	CERT_SYSTEM_STORE_LOCAL_MACHINE	131072
+const	CERT_SYSTEM_STORE_CURRENT_SERVICE	262144
+const	CERT_SYSTEM_STORE_SERVICES	327680
+const	CERT_SYSTEM_STORE_USERS	393216
+const	CERT_SYSTEM_STORE_CURRENT_USER_GROUP_POLICY	458752
+const	CERT_SYSTEM_STORE_LOCAL_MACHINE_GROUP_POLICY	524288
+const	CERT_SYSTEM_STORE_LOCAL_MACHINE_ENTERPRISE	589824
+const	CERT_SYSTEM_STORE_LOCAL_MACHINE_WCOS	655360
+const	CERT_PROT_ROOT_DISABLE_CURRENT_USER_FLAG	1
+const	CERT_PROT_ROOT_INHIBIT_ADD_AT_INIT_FLAG	2
+const	CERT_PROT_ROOT_INHIBIT_PURGE_LM_FLAG	4
+const	CERT_PROT_ROOT_DISABLE_LM_AUTH_FLAG	8
+const	CERT_PROT_ROOT_ONLY_LM_GPT_FLAG	8
+const	CERT_PROT_ROOT_DISABLE_NT_AUTH_REQUIRED_FLAG	16
+const	CERT_PROT_ROOT_DISABLE_NOT_DEFINED_NAME_CONSTRAINT_FLAG	32
+const	CERT_PROT_ROOT_DISABLE_PEER_TRUST	65536
+const	CERT_TRUST_PUB_ALLOW_TRUST_MASK	3
+const	CERT_TRUST_PUB_ALLOW_END_USER_TRUST	0
+const	CERT_TRUST_PUB_ALLOW_MACHINE_ADMIN_TRUST	1
+const	CERT_TRUST_PUB_ALLOW_ENTERPRISE_ADMIN_TRUST	2
+const	CERT_TRUST_PUB_CHECK_PUBLISHER_REV_FLAG	256
+const	CERT_TRUST_PUB_CHECK_TIMESTAMP_REV_FLAG	512
+const	CERT_AUTH_ROOT_AUTO_UPDATE_DISABLE_UNTRUSTED_ROOT_LOGGING_FLAG	1
+const	CERT_AUTH_ROOT_AUTO_UPDATE_DISABLE_PARTIAL_CHAIN_LOGGING_FLAG	2
+const	CERT_AUTO_UPDATE_DISABLE_RANDOM_QUERY_STRING_FLAG	4
+const	CERT_REGISTRY_STORE_REMOTE_FLAG	65536
+const	CERT_REGISTRY_STORE_SERIALIZED_FLAG	131072
+const	CERT_REGISTRY_STORE_CLIENT_GPT_FLAG	2147483648
+const	CERT_REGISTRY_STORE_LM_GPT_FLAG	16777216
+const	CERT_REGISTRY_STORE_ROAMING_FLAG	262144
+const	CERT_REGISTRY_STORE_MY_IE_DIRTY_FLAG	524288
+const	CERT_REGISTRY_STORE_EXTERNAL_FLAG	1048576
+const	CERT_FILE_STORE_COMMIT_ENABLE_FLAG	65536
+const	CERT_LDAP_STORE_SIGN_FLAG	65536
+const	CERT_LDAP_STORE_AREC_EXCLUSIVE_FLAG	131072
+const	CERT_LDAP_STORE_OPENED_FLAG	262144
+const	CERT_LDAP_STORE_UNBIND_FLAG	524288
+const	CERT_STORE_PROV_EXTERNAL_FLAG	1
+const	CERT_STORE_PROV_DELETED_FLAG	2
+const	CERT_STORE_PROV_NO_PERSIST_FLAG	4
+const	CERT_STORE_PROV_SYSTEM_STORE_FLAG	8
+const	CERT_STORE_PROV_LM_SYSTEM_STORE_FLAG	16
+const	CERT_STORE_PROV_GP_SYSTEM_STORE_FLAG	32
+const	CERT_STORE_PROV_SHARED_USER_FLAG	64
+const	CERT_STORE_PROV_CLOSE_FUNC	0
+const	CERT_STORE_PROV_READ_CERT_FUNC	1
+const	CERT_STORE_PROV_WRITE_CERT_FUNC	2
+const	CERT_STORE_PROV_DELETE_CERT_FUNC	3
+const	CERT_STORE_PROV_SET_CERT_PROPERTY_FUNC	4
+const	CERT_STORE_PROV_READ_CRL_FUNC	5
+const	CERT_STORE_PROV_WRITE_CRL_FUNC	6
+const	CERT_STORE_PROV_DELETE_CRL_FUNC	7
+const	CERT_STORE_PROV_SET_CRL_PROPERTY_FUNC	8
+const	CERT_STORE_PROV_READ_CTL_FUNC	9
+const	CERT_STORE_PROV_WRITE_CTL_FUNC	10
+const	CERT_STORE_PROV_DELETE_CTL_FUNC	11
+const	CERT_STORE_PROV_SET_CTL_PROPERTY_FUNC	12
+const	CERT_STORE_PROV_CONTROL_FUNC	13
+const	CERT_STORE_PROV_FIND_CERT_FUNC	14
+const	CERT_STORE_PROV_FREE_FIND_CERT_FUNC	15
+const	CERT_STORE_PROV_GET_CERT_PROPERTY_FUNC	16
+const	CERT_STORE_PROV_FIND_CRL_FUNC	17
+const	CERT_STORE_PROV_FREE_FIND_CRL_FUNC	18
+const	CERT_STORE_PROV_GET_CRL_PROPERTY_FUNC	19
+const	CERT_STORE_PROV_FIND_CTL_FUNC	20
+const	CERT_STORE_PROV_FREE_FIND_CTL_FUNC	21
+const	CERT_STORE_PROV_GET_CTL_PROPERTY_FUNC	22
+const	CERT_STORE_PROV_WRITE_ADD_FLAG	1
+const	CERT_STORE_SAVE_AS_STORE	1
+const	CERT_STORE_SAVE_AS_PKCS7	2
+const	CERT_STORE_SAVE_AS_PKCS12	3
+const	CERT_STORE_SAVE_TO_FILE	1
+const	CERT_STORE_SAVE_TO_MEMORY	2
+const	CERT_STORE_SAVE_TO_FILENAME_A	3
+const	CERT_STORE_SAVE_TO_FILENAME_W	4
+const	CERT_STORE_SAVE_TO_FILENAME	4
+const	CERT_CLOSE_STORE_FORCE_FLAG	1
+const	CERT_CLOSE_STORE_CHECK_FLAG	2
+const	CERT_COMPARE_MASK	65535
+const	CERT_COMPARE_SHIFT	16
+const	CERT_COMPARE_ANY	0
+const	CERT_COMPARE_SHA1_HASH	1
+const	CERT_COMPARE_NAME	2
+const	CERT_COMPARE_ATTR	3
+const	CERT_COMPARE_MD5_HASH	4
+const	CERT_COMPARE_PROPERTY	5
+const	CERT_COMPARE_PUBLIC_KEY	6
+const	CERT_COMPARE_HASH	1
+const	CERT_COMPARE_NAME_STR_A	7
+const	CERT_COMPARE_NAME_STR_W	8
+const	CERT_COMPARE_KEY_SPEC	9
+const	CERT_COMPARE_ENHKEY_USAGE	10
+const	CERT_COMPARE_CTL_USAGE	10
+const	CERT_COMPARE_SUBJECT_CERT	11
+const	CERT_COMPARE_ISSUER_OF	12
+const	CERT_COMPARE_EXISTING	13
+const	CERT_COMPARE_SIGNATURE_HASH	14
+const	CERT_COMPARE_KEY_IDENTIFIER	15
+const	CERT_COMPARE_CERT_ID	16
+const	CERT_COMPARE_CROSS_CERT_DIST_POINTS	17
+const	CERT_COMPARE_PUBKEY_MD5_HASH	18
+const	CERT_COMPARE_SUBJECT_INFO_ACCESS	19
+const	CERT_COMPARE_HASH_STR	20
+const	CERT_COMPARE_HAS_PRIVATE_KEY	21
+const	CERT_COMPARE_SHA256_HASH	22
+const	CERT_COMPARE_SHA1_SHA256_HASH	23
+const	CERT_FIND_ANY	0
+const	CERT_FIND_SHA1_HASH	65536
+const	CERT_FIND_SHA256_HASH	1441792
+const	CERT_FIND_SHA1_SHA256_HASH	1507328
+const	CERT_FIND_MD5_HASH	262144
+const	CERT_FIND_SIGNATURE_HASH	917504
+const	CERT_FIND_KEY_IDENTIFIER	983040
+const	CERT_FIND_HASH	65536
+const	CERT_FIND_PROPERTY	327680
+const	CERT_FIND_PUBLIC_KEY	393216
+const	CERT_FIND_SUBJECT_NAME	131079
+const	CERT_FIND_SUBJECT_ATTR	196615
+const	CERT_FIND_ISSUER_NAME	131076
+const	CERT_FIND_ISSUER_ATTR	196612
+const	CERT_FIND_SUBJECT_STR_A	458759
+const	CERT_FIND_SUBJECT_STR_W	524295
+const	CERT_FIND_SUBJECT_STR	524295
+const	CERT_FIND_ISSUER_STR_A	458756
+const	CERT_FIND_ISSUER_STR_W	524292
+const	CERT_FIND_ISSUER_STR	524292
+const	CERT_FIND_KEY_SPEC	589824
+const	CERT_FIND_ENHKEY_USAGE	655360
+const	CERT_FIND_CTL_USAGE	655360
+const	CERT_FIND_SUBJECT_CERT	720896
+const	CERT_FIND_ISSUER_OF	786432
+const	CERT_FIND_EXISTING	851968
+const	CERT_FIND_CERT_ID	1048576
+const	CERT_FIND_CROSS_CERT_DIST_POINTS	1114112
+const	CERT_FIND_PUBKEY_MD5_HASH	1179648
+const	CERT_FIND_SUBJECT_INFO_ACCESS	1245184
+const	CERT_FIND_HASH_STR	1310720
+const	CERT_FIND_HAS_PRIVATE_KEY	1376256
+const	CERT_FIND_OPTIONAL_ENHKEY_USAGE_FLAG	1
+const	CERT_FIND_EXT_ONLY_ENHKEY_USAGE_FLAG	2
+const	CERT_FIND_PROP_ONLY_ENHKEY_USAGE_FLAG	4
+const	CERT_FIND_NO_ENHKEY_USAGE_FLAG	8
+const	CERT_FIND_OR_ENHKEY_USAGE_FLAG	16
+const	CERT_FIND_VALID_ENHKEY_USAGE_FLAG	32
+const	CERT_FIND_OPTIONAL_CTL_USAGE_FLAG	1
+const	CERT_FIND_EXT_ONLY_CTL_USAGE_FLAG	2
+const	CERT_FIND_PROP_ONLY_CTL_USAGE_FLAG	4
+const	CERT_FIND_NO_CTL_USAGE_FLAG	8
+const	CERT_FIND_OR_CTL_USAGE_FLAG	16
+const	CERT_FIND_VALID_CTL_USAGE_FLAG	32
+const	CERT_SET_PROPERTY_IGNORE_PERSIST_ERROR_FLAG	2147483648
+const	CERT_SET_PROPERTY_INHIBIT_PERSIST_FLAG	1073741824
+const	CTL_ENTRY_FROM_PROP_CHAIN_FLAG	1
+const	CRL_FIND_ANY	0
+const	CRL_FIND_ISSUED_BY	1
+const	CRL_FIND_EXISTING	2
+const	CRL_FIND_ISSUED_FOR	3
+const	CRL_FIND_ISSUED_BY_AKI_FLAG	1
+const	CRL_FIND_ISSUED_BY_SIGNATURE_FLAG	2
+const	CRL_FIND_ISSUED_BY_DELTA_FLAG	4
+const	CRL_FIND_ISSUED_BY_BASE_FLAG	8
+const	CRL_FIND_ISSUED_FOR_SET_STRONG_PROPERTIES_FLAG	16
+const	CERT_STORE_ADD_NEW	1
+const	CERT_STORE_ADD_USE_EXISTING	2
+const	CERT_STORE_ADD_REPLACE_EXISTING	3
+const	CERT_STORE_ADD_ALWAYS	4
+const	CERT_STORE_ADD_REPLACE_EXISTING_INHERIT_PROPERTIES	5
+const	CERT_STORE_ADD_NEWER	6
+const	CERT_STORE_ADD_NEWER_INHERIT_PROPERTIES	7
+const	CERT_STORE_CERTIFICATE_CONTEXT	1
+const	CERT_STORE_CRL_CONTEXT	2
+const	CERT_STORE_CTL_CONTEXT	3
+const	CERT_STORE_ALL_CONTEXT_FLAG	4294967295
+const	CERT_STORE_CERTIFICATE_CONTEXT_FLAG	2
+const	CERT_STORE_CRL_CONTEXT_FLAG	4
+const	CERT_STORE_CTL_CONTEXT_FLAG	8
+const	CTL_ANY_SUBJECT_TYPE	1
+const	CTL_CERT_SUBJECT_TYPE	2
+const	CTL_FIND_ANY	0
+const	CTL_FIND_SHA1_HASH	1
+const	CTL_FIND_MD5_HASH	2
+const	CTL_FIND_USAGE	3
+const	CTL_FIND_SUBJECT	4
+const	CTL_FIND_EXISTING	5
+const	CTL_FIND_NO_LIST_ID_CBDATA	4294967295
+const	CTL_FIND_SAME_USAGE_FLAG	1
+const	CERT_STORE_CTRL_RESYNC	1
+const	CERT_STORE_CTRL_NOTIFY_CHANGE	2
+const	CERT_STORE_CTRL_COMMIT	3
+const	CERT_STORE_CTRL_AUTO_RESYNC	4
+const	CERT_STORE_CTRL_CANCEL_NOTIFY	5
+const	CERT_STORE_CTRL_INHIBIT_DUPLICATE_HANDLE_FLAG	1
+const	CERT_STORE_CTRL_COMMIT_FORCE_FLAG	1
+const	CERT_STORE_CTRL_COMMIT_CLEAR_FLAG	2
+const	CERT_STORE_LOCALIZED_NAME_PROP_ID	4096
+const	CERT_CREATE_CONTEXT_NOCOPY_FLAG	1
+const	CERT_CREATE_CONTEXT_SORTED_FLAG	2
+const	CERT_CREATE_CONTEXT_NO_HCRYPTMSG_FLAG	4
+const	CERT_CREATE_CONTEXT_NO_ENTRY_FLAG	8
+const	CERT_PHYSICAL_STORE_ADD_ENABLE_FLAG	1
+const	CERT_PHYSICAL_STORE_OPEN_DISABLE_FLAG	2
+const	CERT_PHYSICAL_STORE_REMOTE_OPEN_DISABLE_FLAG	4
+const	CERT_PHYSICAL_STORE_INSERT_COMPUTER_NAME_ENABLE_FLAG	8
+const	CERT_PHYSICAL_STORE_PREDEFINED_ENUM_FLAG	1
+const	CMSG_TRUSTED_SIGNER_FLAG	1
+const	CMSG_SIGNER_ONLY_FLAG	2
+const	CMSG_USE_SIGNER_INDEX_FLAG	4
+const	CMSG_CMS_ENCAPSULATED_CTL_FLAG	32768
+const	CMSG_ENCODE_SORTED_CTL_FLAG	1
+const	CMSG_ENCODE_HASHED_SUBJECT_IDENTIFIER_FLAG	2
+const	CERT_VERIFY_INHIBIT_CTL_UPDATE_FLAG	1
+const	CERT_VERIFY_TRUSTED_SIGNERS_FLAG	2
+const	CERT_VERIFY_NO_TIME_CHECK_FLAG	4
+const	CERT_VERIFY_ALLOW_MORE_USAGE_FLAG	8
+const	CERT_VERIFY_UPDATED_CTL_FLAG	1
+const	CERT_CONTEXT_REVOCATION_TYPE	1
+const	CERT_VERIFY_REV_CHAIN_FLAG	1
+const	CERT_VERIFY_CACHE_ONLY_BASED_REVOCATION	2
+const	CERT_VERIFY_REV_ACCUMULATIVE_TIMEOUT_FLAG	4
+const	CERT_VERIFY_REV_SERVER_OCSP_FLAG	8
+const	CERT_VERIFY_REV_NO_OCSP_FAILOVER_TO_CRL_FLAG	16
+const	CERT_VERIFY_REV_SERVER_OCSP_WIRE_ONLY_FLAG	32
+const	CERT_UNICODE_IS_RDN_ATTRS_FLAG	1
+const	CERT_CASE_INSENSITIVE_IS_RDN_ATTRS_FLAG	2
+const	CRYPT_VERIFY_CERT_SIGN_SUBJECT_BLOB	1
+const	CRYPT_VERIFY_CERT_SIGN_SUBJECT_CERT	2
+const	CRYPT_VERIFY_CERT_SIGN_SUBJECT_CRL	3
+const	CRYPT_VERIFY_CERT_SIGN_SUBJECT_OCSP_BASIC_SIGNED_RESPONSE	4
+const	CRYPT_VERIFY_CERT_SIGN_ISSUER_PUBKEY	1
+const	CRYPT_VERIFY_CERT_SIGN_ISSUER_CERT	2
+const	CRYPT_VERIFY_CERT_SIGN_ISSUER_CHAIN	3
+const	CRYPT_VERIFY_CERT_SIGN_ISSUER_NULL	4
+const	CRYPT_VERIFY_CERT_SIGN_DISABLE_MD2_MD4_FLAG	1
+const	CRYPT_VERIFY_CERT_SIGN_SET_STRONG_PROPERTIES_FLAG	2
+const	CRYPT_VERIFY_CERT_SIGN_RETURN_STRONG_PROPERTIES_FLAG	4
+const	CRYPT_VERIFY_CERT_SIGN_CHECK_WEAK_HASH_FLAG	8
+const	CRYPT_DEFAULT_CONTEXT_AUTO_RELEASE_FLAG	1
+const	CRYPT_DEFAULT_CONTEXT_PROCESS_FLAG	2
+const	CRYPT_DEFAULT_CONTEXT_CERT_SIGN_OID	1
+const	CRYPT_DEFAULT_CONTEXT_MULTI_CERT_SIGN_OID	2
+const	CRYPT_ACQUIRE_CACHE_FLAG	1
+const	CRYPT_ACQUIRE_USE_PROV_INFO_FLAG	2
+const	CRYPT_ACQUIRE_COMPARE_KEY_FLAG	4
+const	CRYPT_ACQUIRE_NO_HEALING	8
+const	CRYPT_ACQUIRE_SILENT_FLAG	64
+const	CRYPT_ACQUIRE_WINDOW_HANDLE_FLAG	128
+const	CRYPT_ACQUIRE_NCRYPT_KEY_FLAGS_MASK	458752
+const	CRYPT_ACQUIRE_ALLOW_NCRYPT_KEY_FLAG	65536
+const	CRYPT_ACQUIRE_PREFER_NCRYPT_KEY_FLAG	131072
+const	CRYPT_ACQUIRE_ONLY_NCRYPT_KEY_FLAG	262144
+const	CRYPT_FIND_USER_KEYSET_FLAG	1
+const	CRYPT_FIND_MACHINE_KEYSET_FLAG	2
+const	CRYPT_FIND_SILENT_KEYSET_FLAG	64
+const	CRYPT_DELETE_KEYSET	16
+const	CERT_SIMPLE_NAME_STR	1
+const	CERT_OID_NAME_STR	2
+const	CERT_X500_NAME_STR	3
+const	CERT_XML_NAME_STR	4
+const	CERT_NAME_STR_SEMICOLON_FLAG	1073741824
+const	CERT_NAME_STR_NO_PLUS_FLAG	536870912
+const	CERT_NAME_STR_NO_QUOTING_FLAG	268435456
+const	CERT_NAME_STR_CRLF_FLAG	134217728
+const	CERT_NAME_STR_COMMA_FLAG	67108864
+const	CERT_NAME_STR_REVERSE_FLAG	33554432
+const	CERT_NAME_STR_FORWARD_FLAG	16777216
+const	CERT_NAME_STR_DISABLE_IE4_UTF8_FLAG	65536
+const	CERT_NAME_STR_ENABLE_T61_UNICODE_FLAG	131072
+const	CERT_NAME_STR_ENABLE_UTF8_UNICODE_FLAG	262144
+const	CERT_NAME_STR_FORCE_UTF8_DIR_STR_FLAG	524288
+const	CERT_NAME_STR_DISABLE_UTF8_DIR_STR_FLAG	1048576
+const	CERT_NAME_STR_ENABLE_PUNYCODE_FLAG	2097152
+const	CERT_NAME_EMAIL_TYPE	1
+const	CERT_NAME_RDN_TYPE	2
+const	CERT_NAME_ATTR_TYPE	3
+const	CERT_NAME_SIMPLE_DISPLAY_TYPE	4
+const	CERT_NAME_FRIENDLY_DISPLAY_TYPE	5
+const	CERT_NAME_DNS_TYPE	6
+const	CERT_NAME_URL_TYPE	7
+const	CERT_NAME_UPN_TYPE	8
+const	CERT_NAME_ISSUER_FLAG	1
+const	CERT_NAME_DISABLE_IE4_UTF8_FLAG	65536
+const	CERT_NAME_SEARCH_ALL_NAMES_FLAG	2
+const	CRYPT_MESSAGE_BARE_CONTENT_OUT_FLAG	1
+const	CRYPT_MESSAGE_ENCAPSULATED_CONTENT_OUT_FLAG	2
+const	CRYPT_MESSAGE_KEYID_SIGNER_FLAG	4
+const	CRYPT_MESSAGE_SILENT_KEYSET_FLAG	64
+const	CRYPT_MESSAGE_KEYID_RECIPIENT_FLAG	4
+const	CRYPT_MESSAGE_REQUIRE_OAEP_FLAG	256
+const	CRYPT_MESSAGE_REQUIRE_AUTH_FLAG	512
+const	CERT_QUERY_OBJECT_FILE	1
+const	CERT_QUERY_OBJECT_BLOB	2
+const	CERT_QUERY_CONTENT_CERT	1
+const	CERT_QUERY_CONTENT_CTL	2
+const	CERT_QUERY_CONTENT_CRL	3
+const	CERT_QUERY_CONTENT_SERIALIZED_STORE	4
+const	CERT_QUERY_CONTENT_SERIALIZED_CERT	5
+const	CERT_QUERY_CONTENT_SERIALIZED_CTL	6
+const	CERT_QUERY_CONTENT_SERIALIZED_CRL	7
+const	CERT_QUERY_CONTENT_PKCS7_SIGNED	8
+const	CERT_QUERY_CONTENT_PKCS7_UNSIGNED	9
+const	CERT_QUERY_CONTENT_PKCS7_SIGNED_EMBED	10
+const	CERT_QUERY_CONTENT_PKCS10	11
+const	CERT_QUERY_CONTENT_PFX	12
+const	CERT_QUERY_CONTENT_CERT_PAIR	13
+const	CERT_QUERY_CONTENT_PFX_AND_LOAD	14
+const	CERT_QUERY_CONTENT_FLAG_CERT	2
+const	CERT_QUERY_CONTENT_FLAG_CTL	4
+const	CERT_QUERY_CONTENT_FLAG_CRL	8
+const	CERT_QUERY_CONTENT_FLAG_SERIALIZED_STORE	16
+const	CERT_QUERY_CONTENT_FLAG_SERIALIZED_CERT	32
+const	CERT_QUERY_CONTENT_FLAG_SERIALIZED_CTL	64
+const	CERT_QUERY_CONTENT_FLAG_SERIALIZED_CRL	128
+const	CERT_QUERY_CONTENT_FLAG_PKCS7_SIGNED	256
+const	CERT_QUERY_CONTENT_FLAG_PKCS7_UNSIGNED	512
+const	CERT_QUERY_CONTENT_FLAG_PKCS7_SIGNED_EMBED	1024
+const	CERT_QUERY_CONTENT_FLAG_PKCS10	2048
+const	CERT_QUERY_CONTENT_FLAG_PFX	4096
+const	CERT_QUERY_CONTENT_FLAG_CERT_PAIR	8192
+const	CERT_QUERY_CONTENT_FLAG_PFX_AND_LOAD	16384
+const	CERT_QUERY_CONTENT_FLAG_ALL	16382
+const	CERT_QUERY_CONTENT_FLAG_ALL_ISSUER_CERT	818
+const	CERT_QUERY_FORMAT_BINARY	1
+const	CERT_QUERY_FORMAT_BASE64_ENCODED	2
+const	CERT_QUERY_FORMAT_ASN_ASCII_HEX_ENCODED	3
+const	CERT_QUERY_FORMAT_FLAG_BINARY	2
+const	CERT_QUERY_FORMAT_FLAG_BASE64_ENCODED	4
+const	CERT_QUERY_FORMAT_FLAG_ASN_ASCII_HEX_ENCODED	8
+const	CERT_QUERY_FORMAT_FLAG_ALL	14
+const	CRYPT_RETRIEVE_MULTIPLE_OBJECTS	1
+const	CRYPT_CACHE_ONLY_RETRIEVAL	2
+const	CRYPT_WIRE_ONLY_RETRIEVAL	4
+const	CRYPT_DONT_CACHE_RESULT	8
+const	CRYPT_ASYNC_RETRIEVAL	16
+const	CRYPT_STICKY_CACHE_RETRIEVAL	4096
+const	CRYPT_LDAP_SCOPE_BASE_ONLY_RETRIEVAL	8192
+const	CRYPT_OFFLINE_CHECK_RETRIEVAL	16384
+const	CRYPT_LDAP_INSERT_ENTRY_ATTRIBUTE	32768
+const	CRYPT_LDAP_SIGN_RETRIEVAL	65536
+const	CRYPT_NO_AUTH_RETRIEVAL	131072
+const	CRYPT_LDAP_AREC_EXCLUSIVE_RETRIEVAL	262144
+const	CRYPT_AIA_RETRIEVAL	524288
+const	CRYPT_HTTP_POST_RETRIEVAL	1048576
+const	CRYPT_PROXY_CACHE_RETRIEVAL	2097152
+const	CRYPT_NOT_MODIFIED_RETRIEVAL	4194304
+const	CRYPT_ENABLE_SSL_REVOCATION_RETRIEVAL	8388608
+const	CRYPT_RANDOM_QUERY_STRING_RETRIEVAL	67108864
+const	CRYPT_ENABLE_FILE_RETRIEVAL	134217728
+const	CRYPT_CREATE_NEW_FLUSH_ENTRY	268435456
+const	CRYPT_VERIFY_CONTEXT_SIGNATURE	32
+const	CRYPT_VERIFY_DATA_HASH	64
+const	CRYPT_KEEP_TIME_VALID	128
+const	CRYPT_DONT_VERIFY_SIGNATURE	256
+const	CRYPT_DONT_CHECK_TIME_VALIDITY	512
+const	CRYPT_CHECK_FRESHNESS_TIME_VALIDITY	1024
+const	CRYPT_ACCUMULATIVE_TIMEOUT	2048
+const	CRYPT_OCSP_ONLY_RETRIEVAL	16777216
+const	CRYPT_NO_OCSP_FAILOVER_TO_CRL_RETRIEVAL	33554432
+const	CRYPTNET_URL_CACHE_PRE_FETCH_NONE	0
+const	CRYPTNET_URL_CACHE_PRE_FETCH_BLOB	1
+const	CRYPTNET_URL_CACHE_PRE_FETCH_CRL	2
+const	CRYPTNET_URL_CACHE_PRE_FETCH_OCSP	3
+const	CRYPTNET_URL_CACHE_PRE_FETCH_AUTOROOT_CAB	5
+const	CRYPTNET_URL_CACHE_PRE_FETCH_DISALLOWED_CERT_CAB	6
+const	CRYPTNET_URL_CACHE_PRE_FETCH_PIN_RULES_CAB	7
+const	CRYPTNET_URL_CACHE_DEFAULT_FLUSH	0
+const	CRYPTNET_URL_CACHE_DISABLE_FLUSH	4294967295
+const	CRYPTNET_URL_CACHE_RESPONSE_NONE	0
+const	CRYPTNET_URL_CACHE_RESPONSE_HTTP	1
+const	CRYPTNET_URL_CACHE_RESPONSE_VALIDATED	32768
+const	CRYPT_RETRIEVE_MAX_ERROR_CONTENT_LENGTH	4096
+const	CRYPT_GET_URL_FROM_PROPERTY	1
+const	CRYPT_GET_URL_FROM_EXTENSION	2
+const	CRYPT_GET_URL_FROM_UNAUTH_ATTRIBUTE	4
+const	CRYPT_GET_URL_FROM_AUTH_ATTRIBUTE	8
+const	CERT_CREATE_SELFSIGN_NO_SIGN	1
+const	CERT_CREATE_SELFSIGN_NO_KEY_INFO	2
+const	CRYPT_KEYID_MACHINE_FLAG	32
+const	CRYPT_KEYID_ALLOC_FLAG	32768
+const	CRYPT_KEYID_DELETE_FLAG	16
+const	CRYPT_KEYID_SET_NEW_FLAG	8192
+const	CERT_CHAIN_MAX_URL_RETRIEVAL_BYTE_COUNT_DEFAULT	104857600
+const	CERT_CHAIN_MAX_AIA_URL_COUNT_IN_CERT_DEFAULT	5
+const	CERT_CHAIN_MAX_AIA_URL_RETRIEVAL_COUNT_PER_CHAIN_DEFAULT	3
+const	CERT_CHAIN_MAX_AIA_URL_RETRIEVAL_BYTE_COUNT_DEFAULT	100000
+const	CERT_CHAIN_MAX_AIA_URL_RETRIEVAL_CERT_COUNT_DEFAULT	10
+const	CERT_CHAIN_OCSP_VALIDITY_SECONDS_DEFAULT	43200
+const	CERT_CHAIN_MAX_SSL_TIME_UPDATED_EVENT_COUNT_DEFAULT	5
+const	CERT_CHAIN_MAX_SSL_TIME_UPDATED_EVENT_COUNT_DISABLE	4294967295
+const	CERT_CHAIN_ENABLE_MD2_MD4_FLAG	1
+const	CERT_CHAIN_ENABLE_WEAK_RSA_ROOT_FLAG	2
+const	CERT_CHAIN_ENABLE_WEAK_LOGGING_FLAG	4
+const	CERT_CHAIN_ENABLE_ONLY_WEAK_LOGGING_FLAG	8
+const	CERT_CHAIN_MIN_RSA_PUB_KEY_BIT_LENGTH_DEFAULT	1023
+const	CERT_CHAIN_MIN_RSA_PUB_KEY_BIT_LENGTH_DISABLE	4294967295
+const	CERT_CHAIN_MIN_WEAK_RSA_PUB_KEY_BIT_LENGTH_DEFAULT	2047
+const	CERT_CHAIN_MIN_WEAK_RSA_PUB_KEY_BIT_LENGTH_DISABLE	4294967295
+const	CERT_CHAIN_MIN_TELEMETRY_RSA_PUB_KEY_BIT_LENGTH_DEFAULT	2047
+const	CERT_CHAIN_MIN_TELEMETRY_RSA_PUB_KEY_BIT_LENGTH_DISABLE	4294967295
+const	CERT_CHAIN_WEAK_RSA_PUB_KEY_TIME_DEFAULT	129067776000000000
+const	CERT_CHAIN_MIN_PUB_KEY_BIT_LENGTH_DISABLE	4294967295
+const	CERT_CHAIN_ENABLE_WEAK_SETTINGS_FLAG	2147483648
+const	CERT_CHAIN_DISABLE_ECC_PARA_FLAG	16
+const	CERT_CHAIN_DISABLE_ALL_EKU_WEAK_FLAG	65536
+const	CERT_CHAIN_ENABLE_ALL_EKU_HYGIENE_FLAG	131072
+const	CERT_CHAIN_DISABLE_OPT_IN_SERVER_AUTH_WEAK_FLAG	262144
+const	CERT_CHAIN_DISABLE_SERVER_AUTH_WEAK_FLAG	1048576
+const	CERT_CHAIN_ENABLE_SERVER_AUTH_HYGIENE_FLAG	2097152
+const	CERT_CHAIN_DISABLE_CODE_SIGNING_WEAK_FLAG	4194304
+const	CERT_CHAIN_DISABLE_MOTW_CODE_SIGNING_WEAK_FLAG	8388608
+const	CERT_CHAIN_ENABLE_CODE_SIGNING_HYGIENE_FLAG	16777216
+const	CERT_CHAIN_ENABLE_MOTW_CODE_SIGNING_HYGIENE_FLAG	33554432
+const	CERT_CHAIN_DISABLE_TIMESTAMP_WEAK_FLAG	67108864
+const	CERT_CHAIN_DISABLE_MOTW_TIMESTAMP_WEAK_FLAG	134217728
+const	CERT_CHAIN_ENABLE_TIMESTAMP_HYGIENE_FLAG	268435456
+const	CERT_CHAIN_ENABLE_MOTW_TIMESTAMP_HYGIENE_FLAG	536870912
+const	CERT_CHAIN_MOTW_IGNORE_AFTER_TIME_WEAK_FLAG	1073741824
+const	CERT_CHAIN_DISABLE_FILE_HASH_WEAK_FLAG	4096
+const	CERT_CHAIN_DISABLE_MOTW_FILE_HASH_WEAK_FLAG	8192
+const	CERT_CHAIN_DISABLE_TIMESTAMP_HASH_WEAK_FLAG	16384
+const	CERT_CHAIN_DISABLE_MOTW_TIMESTAMP_HASH_WEAK_FLAG	32768
+const	CERT_CHAIN_DISABLE_WEAK_FLAGS	215285776
+const	CERT_CHAIN_DISABLE_FILE_HASH_WEAK_FLAGS	12288
+const	CERT_CHAIN_DISABLE_TIMESTAMP_HASH_WEAK_FLAGS	49152
+const	CERT_CHAIN_ENABLE_HYGIENE_FLAGS	857866240
+const	CERT_CHAIN_MOTW_WEAK_FLAGS	1786773504
+const	CERT_CHAIN_OPT_IN_WEAK_FLAGS	262144
+const	CERT_CHAIN_AUTO_CURRENT_USER	1
+const	CERT_CHAIN_AUTO_LOCAL_MACHINE	2
+const	CERT_CHAIN_AUTO_IMPERSONATED	3
+const	CERT_CHAIN_AUTO_PROCESS_INFO	4
+const	CERT_CHAIN_AUTO_PINRULE_INFO	5
+const	CERT_CHAIN_AUTO_NETWORK_INFO	6
+const	CERT_CHAIN_AUTO_SERIAL_LOCAL_MACHINE	7
+const	CERT_CHAIN_AUTO_HPKP_RULE_INFO	8
+const	CERT_CHAIN_AUTO_FLUSH_DISABLE_FLAG	1
+const	CERT_CHAIN_AUTO_LOG_CREATE_FLAG	2
+const	CERT_CHAIN_AUTO_LOG_FREE_FLAG	4
+const	CERT_CHAIN_AUTO_LOG_FLUSH_FLAG	8
+const	CERT_CHAIN_AUTO_LOG_FLAGS	14
+const	CERT_CHAIN_AUTO_FLUSH_FIRST_DELTA_SECONDS_DEFAULT	300
+const	CERT_CHAIN_AUTO_FLUSH_NEXT_DELTA_SECONDS_DEFAULT	1800
+const	CERT_SRV_OCSP_RESP_MIN_VALIDITY_SECONDS_DEFAULT	600
+const	CERT_SRV_OCSP_RESP_URL_RETRIEVAL_TIMEOUT_MILLISECONDS_DEFAULT	15000
+const	CERT_SRV_OCSP_RESP_MAX_BEFORE_NEXT_UPDATE_SECONDS_DEFAULT	14400
+const	CERT_SRV_OCSP_RESP_MIN_BEFORE_NEXT_UPDATE_SECONDS_DEFAULT	120
+const	CERT_SRV_OCSP_RESP_MIN_AFTER_NEXT_UPDATE_SECONDS_DEFAULT	60
+const	CERT_SRV_OCSP_RESP_MIN_SYNC_CERT_FILE_SECONDS_DEFAULT	5
+const	CERT_SRV_OCSP_RESP_MAX_SYNC_CERT_FILE_SECONDS_DEFAULT	3600
+const	CRYPTNET_MAX_CACHED_OCSP_PER_CRL_COUNT_DEFAULT	500
+const	CRYPTNET_OCSP_AFTER_CRL_DISABLE	4294967295
+const	CRYPTNET_URL_CACHE_DEFAULT_FLUSH_EXEMPT_SECONDS_DEFAULT	2419200
+const	CRYPTNET_PRE_FETCH_MIN_MAX_AGE_SECONDS_DEFAULT	3600
+const	CRYPTNET_PRE_FETCH_MAX_MAX_AGE_SECONDS_DEFAULT	1209600
+const	CRYPTNET_PRE_FETCH_MIN_OCSP_VALIDITY_PERIOD_SECONDS_DEFAULT	1209600
+const	CRYPTNET_PRE_FETCH_AFTER_PUBLISH_PRE_FETCH_DIVISOR_DEFAULT	10
+const	CRYPTNET_PRE_FETCH_BEFORE_NEXT_UPDATE_PRE_FETCH_DIVISOR_DEFAULT	20
+const	CRYPTNET_PRE_FETCH_MIN_BEFORE_NEXT_UPDATE_PRE_FETCH_PERIOD_SECONDS_DEFAULT	3600
+const	CRYPTNET_PRE_FETCH_VALIDITY_PERIOD_AFTER_NEXT_UPDATE_PRE_FETCH_DIVISOR_DEFAULT	10
+const	CRYPTNET_PRE_FETCH_MAX_AFTER_NEXT_UPDATE_PRE_FETCH_PERIOD_SECONDS_DEFAULT	14400
+const	CRYPTNET_PRE_FETCH_MIN_AFTER_NEXT_UPDATE_PRE_FETCH_PERIOD_SECONDS_DEFAULT	1800
+const	CRYPTNET_PRE_FETCH_AFTER_CURRENT_TIME_PRE_FETCH_PERIOD_SECONDS_DEFAULT	1800
+const	CRYPTNET_PRE_FETCH_TRIGGER_PERIOD_SECONDS_DEFAULT	600
+const	CRYPTNET_PRE_FETCH_TRIGGER_DISABLE	4294967295
+const	CRYPTNET_PRE_FETCH_SCAN_AFTER_TRIGGER_DELAY_SECONDS_DEFAULT	60
+const	CRYPTNET_PRE_FETCH_RETRIEVAL_TIMEOUT_SECONDS_DEFAULT	300
+const	CRYPTNET_CRL_PRE_FETCH_TIMEOUT_SECONDS_DEFAULT	300
+const	CRYPTNET_CRL_PRE_FETCH_MAX_AGE_SECONDS_DEFAULT	7200
+const	CRYPTNET_CRL_PRE_FETCH_MAX_AGE_SECONDS_MIN	300
+const	CRYPTNET_CRL_PRE_FETCH_PUBLISH_BEFORE_NEXT_UPDATE_SECONDS_DEFAULT	3600
+const	CRYPTNET_CRL_PRE_FETCH_PUBLISH_RANDOM_INTERVAL_SECONDS_DEFAULT	300
+const	CRYPTNET_CRL_PRE_FETCH_MIN_BEFORE_NEXT_UPDATE_SECONDS_DEFAULT	300
+const	CRYPTNET_CRL_PRE_FETCH_MIN_AFTER_NEXT_UPDATE_SECONDS_DEFAULT	300
+const	CERT_CHAIN_URL_RETRIEVAL_TIMEOUT_MILLISECONDS_DEFAULT	15000
+const	CERT_CHAIN_REV_ACCUMULATIVE_URL_RETRIEVAL_TIMEOUT_MILLISECONDS_DEFAULT	20000
+const	CRYPTNET_CACHED_OCSP_SWITCH_TO_CRL_COUNT_DEFAULT	50
+const	CRYPTNET_CRL_BEFORE_OCSP_ENABLE	4294967295
+const	CERT_CHAIN_OPTION_DISABLE_AIA_URL_RETRIEVAL	2
+const	CERT_CHAIN_OPTION_ENABLE_SIA_URL_RETRIEVAL	4
+const	CERT_CHAIN_CROSS_CERT_DOWNLOAD_INTERVAL_HOURS_DEFAULT	168
+const	CERT_CHAIN_CRL_VALIDITY_EXT_PERIOD_HOURS_DEFAULT	12
+const	CERT_CHAIN_CACHE_END_CERT	1
+const	CERT_CHAIN_THREAD_STORE_SYNC	2
+const	CERT_CHAIN_CACHE_ONLY_URL_RETRIEVAL	4
+const	CERT_CHAIN_USE_LOCAL_MACHINE_STORE	8
+const	CERT_CHAIN_ENABLE_CACHE_AUTO_UPDATE	16
+const	CERT_CHAIN_ENABLE_SHARE_STORE	32
+const	CERT_CHAIN_EXCLUSIVE_ENABLE_CA_FLAG	1
+const	CERT_TRUST_NO_ERROR	0
+const	CERT_TRUST_IS_NOT_TIME_VALID	1
+const	CERT_TRUST_IS_NOT_TIME_NESTED	2
+const	CERT_TRUST_IS_REVOKED	4
+const	CERT_TRUST_IS_NOT_SIGNATURE_VALID	8
+const	CERT_TRUST_IS_NOT_VALID_FOR_USAGE	16
+const	CERT_TRUST_IS_UNTRUSTED_ROOT	32
+const	CERT_TRUST_REVOCATION_STATUS_UNKNOWN	64
+const	CERT_TRUST_IS_CYCLIC	128
+const	CERT_TRUST_INVALID_EXTENSION	256
+const	CERT_TRUST_INVALID_POLICY_CONSTRAINTS	512
+const	CERT_TRUST_INVALID_BASIC_CONSTRAINTS	1024
+const	CERT_TRUST_INVALID_NAME_CONSTRAINTS	2048
+const	CERT_TRUST_HAS_NOT_SUPPORTED_NAME_CONSTRAINT	4096
+const	CERT_TRUST_HAS_NOT_DEFINED_NAME_CONSTRAINT	8192
+const	CERT_TRUST_HAS_NOT_PERMITTED_NAME_CONSTRAINT	16384
+const	CERT_TRUST_HAS_EXCLUDED_NAME_CONSTRAINT	32768
+const	CERT_TRUST_IS_OFFLINE_REVOCATION	16777216
+const	CERT_TRUST_NO_ISSUANCE_CHAIN_POLICY	33554432
+const	CERT_TRUST_IS_EXPLICIT_DISTRUST	67108864
+const	CERT_TRUST_HAS_NOT_SUPPORTED_CRITICAL_EXT	134217728
+const	CERT_TRUST_HAS_WEAK_SIGNATURE	1048576
+const	CERT_TRUST_HAS_WEAK_HYGIENE	2097152
+const	CERT_TRUST_HAS_MIN_TELEMETRY_RSA	4194304
+const	CERT_TRUST_HAS_MIN_WEAK_RSA	8388608
+const	CERT_TRUST_IS_PARTIAL_CHAIN	65536
+const	CERT_TRUST_CTL_IS_NOT_TIME_VALID	131072
+const	CERT_TRUST_CTL_IS_NOT_SIGNATURE_VALID	262144
+const	CERT_TRUST_CTL_IS_NOT_VALID_FOR_USAGE	524288
+const	CERT_TRUST_HAS_EXACT_MATCH_ISSUER	1
+const	CERT_TRUST_HAS_KEY_MATCH_ISSUER	2
+const	CERT_TRUST_HAS_NAME_MATCH_ISSUER	4
+const	CERT_TRUST_IS_SELF_SIGNED	8
+const	CERT_TRUST_AUTO_UPDATE_CA_REVOCATION	16
+const	CERT_TRUST_AUTO_UPDATE_END_REVOCATION	32
+const	CERT_TRUST_NO_OCSP_FAILOVER_TO_CRL	64
+const	CERT_TRUST_IS_KEY_ROLLOVER	128
+const	CERT_TRUST_SSL_HANDSHAKE_OCSP	262144
+const	CERT_TRUST_SSL_TIME_VALID_OCSP	524288
+const	CERT_TRUST_SSL_RECONNECT_OCSP	1048576
+const	CERT_TRUST_HAS_PREFERRED_ISSUER	256
+const	CERT_TRUST_HAS_ISSUANCE_CHAIN_POLICY	512
+const	CERT_TRUST_HAS_VALID_NAME_CONSTRAINTS	1024
+const	CERT_TRUST_IS_PEER_TRUSTED	2048
+const	CERT_TRUST_HAS_CRL_VALIDITY_EXTENDED	4096
+const	CERT_TRUST_IS_FROM_EXCLUSIVE_TRUST_STORE	8192
+const	CERT_TRUST_IS_CA_TRUSTED	16384
+const	CERT_TRUST_HAS_AUTO_UPDATE_WEAK_SIGNATURE	32768
+const	CERT_TRUST_HAS_ALLOW_WEAK_SIGNATURE	131072
+const	CERT_TRUST_BEFORE_DISALLOWED_CA_FILETIME	2097152
+const	CERT_TRUST_IS_COMPLEX_CHAIN	65536
+const	CERT_TRUST_SSL_TIME_VALID	16777216
+const	CERT_TRUST_NO_TIME_CHECK	33554432
+const	USAGE_MATCH_TYPE_AND	0
+const	USAGE_MATCH_TYPE_OR	1
+const	CERT_CHAIN_STRONG_SIGN_DISABLE_END_CHECK_FLAG	1
+const	CERT_CHAIN_REVOCATION_CHECK_END_CERT	268435456
+const	CERT_CHAIN_REVOCATION_CHECK_CHAIN	536870912
+const	CERT_CHAIN_REVOCATION_CHECK_CHAIN_EXCLUDE_ROOT	1073741824
+const	CERT_CHAIN_REVOCATION_CHECK_CACHE_ONLY	2147483648
+const	CERT_CHAIN_REVOCATION_ACCUMULATIVE_TIMEOUT	134217728
+const	CERT_CHAIN_REVOCATION_CHECK_OCSP_CERT	67108864
+const	CERT_CHAIN_DISABLE_PASS1_QUALITY_FILTERING	64
+const	CERT_CHAIN_RETURN_LOWER_QUALITY_CONTEXTS	128
+const	CERT_CHAIN_DISABLE_AUTH_ROOT_AUTO_UPDATE	256
+const	CERT_CHAIN_TIMESTAMP_TIME	512
+const	CERT_CHAIN_ENABLE_PEER_TRUST	1024
+const	CERT_CHAIN_DISABLE_MY_PEER_TRUST	2048
+const	CERT_CHAIN_DISABLE_MD2_MD4	4096
+const	CERT_CHAIN_DISABLE_AIA	8192
+const	CERT_CHAIN_HAS_MOTW	16384
+const	CERT_CHAIN_ONLY_ADDITIONAL_AND_AUTH_ROOT	32768
+const	CERT_CHAIN_OPT_IN_WEAK_SIGNATURE	65536
+const	CERT_CHAIN_ENABLE_DISALLOWED_CA	131072
+const	CERT_CHAIN_FIND_BY_ISSUER	1
+const	CERT_CHAIN_FIND_BY_ISSUER_COMPARE_KEY_FLAG	1
+const	CERT_CHAIN_FIND_BY_ISSUER_COMPLEX_CHAIN_FLAG	2
+const	CERT_CHAIN_FIND_BY_ISSUER_CACHE_ONLY_URL_FLAG	4
+const	CERT_CHAIN_FIND_BY_ISSUER_LOCAL_MACHINE_FLAG	8
+const	CERT_CHAIN_FIND_BY_ISSUER_NO_KEY_FLAG	16384
+const	CERT_CHAIN_FIND_BY_ISSUER_CACHE_ONLY_FLAG	32768
+const	CERT_CHAIN_POLICY_IGNORE_NOT_TIME_VALID_FLAG	1
+const	CERT_CHAIN_POLICY_IGNORE_CTL_NOT_TIME_VALID_FLAG	2
+const	CERT_CHAIN_POLICY_IGNORE_NOT_TIME_NESTED_FLAG	4
+const	CERT_CHAIN_POLICY_IGNORE_INVALID_BASIC_CONSTRAINTS_FLAG	8
+const	CERT_CHAIN_POLICY_IGNORE_ALL_NOT_TIME_VALID_FLAGS	7
+const	CERT_CHAIN_POLICY_ALLOW_UNKNOWN_CA_FLAG	16
+const	CERT_CHAIN_POLICY_IGNORE_WRONG_USAGE_FLAG	32
+const	CERT_CHAIN_POLICY_IGNORE_INVALID_NAME_FLAG	64
+const	CERT_CHAIN_POLICY_IGNORE_INVALID_POLICY_FLAG	128
+const	CERT_CHAIN_POLICY_IGNORE_END_REV_UNKNOWN_FLAG	256
+const	CERT_CHAIN_POLICY_IGNORE_CTL_SIGNER_REV_UNKNOWN_FLAG	512
+const	CERT_CHAIN_POLICY_IGNORE_CA_REV_UNKNOWN_FLAG	1024
+const	CERT_CHAIN_POLICY_IGNORE_ROOT_REV_UNKNOWN_FLAG	2048
+const	CERT_CHAIN_POLICY_IGNORE_ALL_REV_UNKNOWN_FLAGS	3840
+const	CERT_CHAIN_POLICY_ALLOW_TESTROOT_FLAG	32768
+const	CERT_CHAIN_POLICY_TRUST_TESTROOT_FLAG	16384
+const	CERT_CHAIN_POLICY_IGNORE_NOT_SUPPORTED_CRITICAL_EXT_FLAG	8192
+const	CERT_CHAIN_POLICY_IGNORE_PEER_TRUST_FLAG	4096
+const	CERT_CHAIN_POLICY_IGNORE_WEAK_SIGNATURE_FLAG	134217728
+const	AUTHTYPE_CLIENT	1
+const	AUTHTYPE_SERVER	2
+const	BASIC_CONSTRAINTS_CERT_CHAIN_POLICY_CA_FLAG	2147483648
+const	BASIC_CONSTRAINTS_CERT_CHAIN_POLICY_END_ENTITY_FLAG	1073741824
+const	MICROSOFT_ROOT_CERT_CHAIN_POLICY_ENABLE_TEST_ROOT_FLAG	65536
+const	MICROSOFT_ROOT_CERT_CHAIN_POLICY_CHECK_APPLICATION_ROOT_FLAG	131072
+const	MICROSOFT_ROOT_CERT_CHAIN_POLICY_DISABLE_FLIGHT_ROOT_FLAG	262144
+const	SSL_F12_ERROR_TEXT_LENGTH	256
+const	CERT_CHAIN_POLICY_SSL_F12_SUCCESS_LEVEL	0
+const	CERT_CHAIN_POLICY_SSL_F12_WARNING_LEVEL	1
+const	CERT_CHAIN_POLICY_SSL_F12_ERROR_LEVEL	2
+const	CERT_CHAIN_POLICY_SSL_F12_NONE_CATEGORY	0
+const	CERT_CHAIN_POLICY_SSL_F12_WEAK_CRYPTO_CATEGORY	1
+const	CERT_CHAIN_POLICY_SSL_F12_ROOT_PROGRAM_CATEGORY	2
+const	SSL_HPKP_PKP_HEADER_INDEX	0
+const	SSL_HPKP_PKP_RO_HEADER_INDEX	1
+const	SSL_HPKP_HEADER_COUNT	2
+const	SSL_KEY_PIN_ERROR_TEXT_LENGTH	512
+const	CERT_CHAIN_POLICY_SSL_KEY_PIN_MISMATCH_ERROR	-2
+const	CERT_CHAIN_POLICY_SSL_KEY_PIN_MITM_ERROR	-1
+const	CERT_CHAIN_POLICY_SSL_KEY_PIN_SUCCESS	0
+const	CERT_CHAIN_POLICY_SSL_KEY_PIN_MITM_WARNING	1
+const	CERT_CHAIN_POLICY_SSL_KEY_PIN_MISMATCH_WARNING	2
+const	CERT_CHAIN_POLICY_CT_ERROR_UNDECODABLE_SCT_EXTENSION	-112
+const	CERT_CHAIN_POLICY_CT_ERROR_UNRETRIEVABLE_SCT_EXTENSION	-111
+const	CERT_CHAIN_POLICY_CT_ERROR_MISSING_SCT_EXTENSION	-110
+const	CERT_CHAIN_POLICY_CT_ERROR_INVALID_ISSUER_CERT	-101
+const	CERT_CHAIN_POLICY_CT_ERROR_INVALID_SUBJECT_CERT	-100
+const	CERT_CHAIN_POLICY_CT_ERROR_CANNOT_VALIDATE_SCT	-50
+const	CERT_CHAIN_POLICY_CT_ERROR_SCT_VALIDATION_STATUS_INSUFFICIENT	-4
+const	CERT_CHAIN_POLICY_CT_ERROR_SCT_VALIDATION_STATUS_UNKNOWN_VERSION	-3
+const	CERT_CHAIN_POLICY_CT_ERROR_SCT_VALIDATION_STATUS_UNKNOWN_LOG	-2
+const	CERT_CHAIN_POLICY_CT_ERROR_SCT_VALIDATION_STATUS_INVALID	-1
+const	CERT_CHAIN_POLICY_CT_SUCCESS_SCT_VALIDIDATION_STATUS_VALID	0
+const	CERT_CHAIN_POLICY_CT_WARNING_OUT_OF_MEMORY	1
+const	CERT_CHAIN_POLICY_CT_WARNING_BEFORE_CODE_SIGNING_CT_LOGGING	2
+const	CERT_CHAIN_POLICY_CT_WARNING_NOT_THIRD_PARTY_CERT	3
+const	CERT_CHAIN_POLICY_CT_WARNING_EXPIRED_ROOT_CTL	4
+const	CERT_CHAIN_POLICY_CT_WARNING_INVALID_CHAIN_CONTEXT	50
+const	CERT_CHAIN_POLICY_CT_WARNING_NOT_SUPPORTED_CA	51
+const	CERT_CHAIN_POLICY_CT_WARNING_MISSING_ROOT_CTL	52
+const	CERT_CHAIN_POLICY_CT_WARNING_MISSING_CT_EXT	60
+const	CERT_CHAIN_POLICY_CT_WARNING_INVALID_CT_EXT	61
+const	CERT_CHAIN_POLICY_CT_WARNING_UNABLE_TO_DECODE_EXT	62
+const	CERT_CHAIN_POLICY_CT_WARNING_UNABLE_TO_DECODE_PARAMETERS	70
+const	CERT_CHAIN_POLICY_CT_WARNING_INVALID_TEMP_FILE	80
+const	CERT_CHAIN_POLICY_CT_WARNING_CANNOT_CREATE_TEMP_FILE	81
+const	CERT_CHAIN_POLICY_CT_WARNING_CANNOT_WRITE_TEMP_FILE	82
+const	CERT_CHAIN_POLICY_CT_WARNING_CANNOT_LOAD_CTLOG_STORE_FILE	83
+const	CERT_CHAIN_POLICY_CT_WARNING_FAILED_INIT	90
+const	CERT_CHAIN_POLICY_CT_WARNING_HASHING_ERROR	200
+const	CERT_CHAIN_POLICY_CT_WARNING_INVALID_STR	201
+const	CERT_CHAIN_POLICY_CT_WARNING_CANNOT_CREATE_POLICY	300
+const	CRYPT_STRING_BASE64HEADER	0
+const	CRYPT_STRING_BASE64	1
+const	CRYPT_STRING_BINARY	2
+const	CRYPT_STRING_BASE64REQUESTHEADER	3
+const	CRYPT_STRING_HEX	4
+const	CRYPT_STRING_HEXASCII	5
+const	CRYPT_STRING_BASE64_ANY	6
+const	CRYPT_STRING_ANY	7
+const	CRYPT_STRING_HEX_ANY	8
+const	CRYPT_STRING_BASE64X509CRLHEADER	9
+const	CRYPT_STRING_HEXADDR	10
+const	CRYPT_STRING_HEXASCIIADDR	11
+const	CRYPT_STRING_HEXRAW	12
+const	CRYPT_STRING_BASE64URI	13
+const	CRYPT_STRING_ENCODEMASK	255
+const	CRYPT_STRING_RESERVED100	256
+const	CRYPT_STRING_RESERVED200	512
+const	CRYPT_STRING_PERCENTESCAPE	134217728
+const	CRYPT_STRING_HASHDATA	268435456
+const	CRYPT_STRING_STRICT	536870912
+const	CRYPT_STRING_NOCRLF	1073741824
+const	CRYPT_STRING_NOCR	2147483648
+const	PKCS12_IMPORT_SILENT	64
+const	CRYPT_USER_KEYSET	4096
+const	PKCS12_PREFER_CNG_KSP	256
+const	PKCS12_ALWAYS_CNG_KSP	512
+const	PKCS12_ONLY_CERTIFICATES	1024
+const	PKCS12_ONLY_NOT_ENCRYPTED_CERTIFICATES	2048
+const	PKCS12_ALLOW_OVERWRITE_KEY	16384
+const	PKCS12_NO_PERSIST_KEY	32768
+const	PKCS12_VIRTUAL_ISOLATION_KEY	65536
+const	PKCS12_IMPORT_RESERVED_MASK	4294901760
+const	PKCS12_NAMED_NO_PERSIST_KEY	131072
+const	PKCS12_OBJECT_LOCATOR_ALL_IMPORT_FLAGS	33360
+const	PKCS12_ONLY_CERTIFICATES_PROVIDER_TYPE	0
+const	REPORT_NO_PRIVATE_KEY	1
+const	REPORT_NOT_ABLE_TO_EXPORT_PRIVATE_KEY	2
+const	EXPORT_PRIVATE_KEYS	4
+const	PKCS12_INCLUDE_EXTENDED_PROPERTIES	16
+const	PKCS12_PROTECT_TO_DOMAIN_SIDS	32
+const	PKCS12_EXPORT_SILENT	64
+const	PKCS12_EXPORT_PBES2_PARAMS	128
+const	PKCS12_DISABLE_ENCRYPT_CERTIFICATES	256
+const	PKCS12_ENCRYPT_CERTIFICATES	512
+const	PKCS12_EXPORT_ECC_CURVE_PARAMETERS	4096
+const	PKCS12_EXPORT_ECC_CURVE_OID	8192
+const	PKCS12_EXPORT_RESERVED_MASK	4294901760
+const	CERT_SERVER_OCSP_RESPONSE_OPEN_PARA_READ_FLAG	1
+const	CERT_SERVER_OCSP_RESPONSE_OPEN_PARA_WRITE_FLAG	2
+const	CERT_SERVER_OCSP_RESPONSE_ASYNC_FLAG	1
+const	CERT_SELECT_MAX_PARA	500
+const	CERT_SELECT_BY_ENHKEY_USAGE	1
+const	CERT_SELECT_BY_KEY_USAGE	2
+const	CERT_SELECT_BY_POLICY_OID	3
+const	CERT_SELECT_BY_PROV_NAME	4
+const	CERT_SELECT_BY_EXTENSION	5
+const	CERT_SELECT_BY_SUBJECT_HOST_NAME	6
+const	CERT_SELECT_BY_ISSUER_ATTR	7
+const	CERT_SELECT_BY_SUBJECT_ATTR	8
+const	CERT_SELECT_BY_ISSUER_NAME	9
+const	CERT_SELECT_BY_PUBLIC_KEY	10
+const	CERT_SELECT_BY_TLS_SIGNATURES	11
+const	CERT_SELECT_BY_ISSUER_DISPLAYNAME	12
+const	CERT_SELECT_BY_FRIENDLYNAME	13
+const	CERT_SELECT_BY_THUMBPRINT	14
+const	CERT_SELECT_LAST	11
+const	CERT_SELECT_MAX	33
+const	CERT_SELECT_ALLOW_EXPIRED	1
+const	CERT_SELECT_TRUSTED_ROOT	2
+const	CERT_SELECT_DISALLOW_SELFSIGNED	4
+const	CERT_SELECT_HAS_PRIVATE_KEY	8
+const	CERT_SELECT_HAS_KEY_FOR_SIGNATURE	16
+const	CERT_SELECT_HAS_KEY_FOR_KEY_EXCHANGE	32
+const	CERT_SELECT_HARDWARE_ONLY	64
+const	CERT_SELECT_ALLOW_DUPLICATES	128
+const	CERT_SELECT_IGNORE_AUTOSELECT	256
+const	TIMESTAMP_VERSION	1
+const	TIMESTAMP_STATUS_GRANTED	0
+const	TIMESTAMP_STATUS_GRANTED_WITH_MODS	1
+const	TIMESTAMP_STATUS_REJECTED	2
+const	TIMESTAMP_STATUS_WAITING	3
+const	TIMESTAMP_STATUS_REVOCATION_WARNING	4
+const	TIMESTAMP_STATUS_REVOKED	5
+const	TIMESTAMP_FAILURE_BAD_ALG	0
+const	TIMESTAMP_FAILURE_BAD_REQUEST	2
+const	TIMESTAMP_FAILURE_BAD_FORMAT	5
+const	TIMESTAMP_FAILURE_TIME_NOT_AVAILABLE	14
+const	TIMESTAMP_FAILURE_POLICY_NOT_SUPPORTED	15
+const	TIMESTAMP_FAILURE_EXTENSION_NOT_SUPPORTED	16
+const	TIMESTAMP_FAILURE_INFO_NOT_AVAILABLE	17
+const	TIMESTAMP_FAILURE_SYSTEM_FAILURE	25
+const	TIMESTAMP_DONT_HASH_DATA	1
+const	TIMESTAMP_VERIFY_CONTEXT_SIGNATURE	32
+const	TIMESTAMP_NO_AUTH_RETRIEVAL	131072
+const	CRYPT_OBJECT_LOCATOR_SPN_NAME_TYPE	1
+const	CRYPT_OBJECT_LOCATOR_LAST_RESERVED_NAME_TYPE	32
+const	CRYPT_OBJECT_LOCATOR_FIRST_RESERVED_USER_NAME_TYPE	33
+const	CRYPT_OBJECT_LOCATOR_LAST_RESERVED_USER_NAME_TYPE	65535
+const	CRYPT_OBJECT_LOCATOR_RELEASE_SYSTEM_SHUTDOWN	1
+const	CRYPT_OBJECT_LOCATOR_RELEASE_SERVICE_STOP	2
+const	CRYPT_OBJECT_LOCATOR_RELEASE_PROCESS_EXIT	3
+const	CRYPT_OBJECT_LOCATOR_RELEASE_DLL_UNLOAD	4
+const	CERT_FILE_HASH_USE_TYPE	1
+const	CERT_TIMESTAMP_HASH_USE_TYPE	2
+const	KeyTypeOther	0
+const	KeyTypeVirtualSmartCard	1
+const	KeyTypePhysicalSmartCard	2
+const	KeyTypePassport	3
+const	KeyTypePassportRemote	4
+const	KeyTypePassportSmartCard	5
+const	KeyTypeHardware	6
+const	KeyTypeSoftware	7
+const	KeyTypeSelfSigned	8

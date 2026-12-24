@@ -1,0 +1,408 @@
+// dhcpsapi.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/dhcpsapi.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/dhcpsapi {
+    use windows/basetsd
+    use windows/minwindef
+    use windows/winnt
+    pub set DATE_TIME = record { dwLowDateTime ∈ minwindef.DWORD, dwHighDateTime ∈ minwindef.DWORD }
+    repr DATE_TIME c(dwLowDateTime, dwHighDateTime)
+    pub set DHCPV6_STATELESS_PARAMS = record { Status ∈ minwindef.BOOL, PurgeInterval ∈ minwindef.DWORD }
+    repr DHCPV6_STATELESS_PARAMS c(Status, PurgeInterval)
+    pub set DHCP_ADDR_PATTERN = record { MatchHWType ∈ minwindef.BOOL, HWType ∈ minwindef.BYTE, IsWildcard ∈ minwindef.BOOL, Length ∈ minwindef.BYTE, Pattern ∈ Array(0..255) }
+    repr DHCP_ADDR_PATTERN c(MatchHWType, HWType, IsWildcard, Length, Pattern[255])
+    pub set DHCP_ATTRIB_ID = 0..2^32-1
+    pub set DHCP_BINARY_DATA = record { DataLength ∈ minwindef.DWORD, Data ∈ basetsd.ULONG_PTR }
+    repr DHCP_BINARY_DATA c(DataLength, Data)
+    pub set DHCP_CLIENT_INFO_EX = record { ClientIpAddress ∈ DHCP_IP_ADDRESS, SubnetMask ∈ DHCP_IP_MASK, ClientHardwareAddress ∈ DHCP_BINARY_DATA, ClientName ∈ basetsd.ULONG_PTR, ClientComment ∈ basetsd.ULONG_PTR, ClientLeaseExpires ∈ DATE_TIME, OwnerHost ∈ DHCP_HOST_INFO, bClientType ∈ minwindef.BYTE, AddressState ∈ minwindef.BYTE, Status ∈ QuarantineStatus, ProbationEnds ∈ DATE_TIME, QuarantineCapable ∈ minwindef.BOOL, FilterStatus ∈ minwindef.DWORD, PolicyName ∈ basetsd.ULONG_PTR, Properties ∈ basetsd.ULONG_PTR }
+    repr DHCP_CLIENT_INFO_EX c(ClientIpAddress, SubnetMask, ClientHardwareAddress, ClientName, ClientComment, ClientLeaseExpires, OwnerHost, bClientType, AddressState, Status, ProbationEnds, QuarantineCapable, FilterStatus, PolicyName, Properties)
+    pub set DHCP_CLIENT_INFO_PB = record { ClientIpAddress ∈ DHCP_IP_ADDRESS, SubnetMask ∈ DHCP_IP_MASK, ClientHardwareAddress ∈ DHCP_BINARY_DATA, ClientName ∈ basetsd.ULONG_PTR, ClientComment ∈ basetsd.ULONG_PTR, ClientLeaseExpires ∈ DATE_TIME, OwnerHost ∈ DHCP_HOST_INFO, bClientType ∈ minwindef.BYTE, AddressState ∈ minwindef.BYTE, Status ∈ QuarantineStatus, ProbationEnds ∈ DATE_TIME, QuarantineCapable ∈ minwindef.BOOL, FilterStatus ∈ minwindef.DWORD, PolicyName ∈ basetsd.ULONG_PTR }
+    repr DHCP_CLIENT_INFO_PB c(ClientIpAddress, SubnetMask, ClientHardwareAddress, ClientName, ClientComment, ClientLeaseExpires, OwnerHost, bClientType, AddressState, Status, ProbationEnds, QuarantineCapable, FilterStatus, PolicyName)
+    pub set DHCP_CLIENT_INFO_V6 = record { ClientIpAddress ∈ DHCP_IPV6_ADDRESS, ClientDUID ∈ DHCP_BINARY_DATA, AddressType ∈ minwindef.DWORD, IAID ∈ minwindef.DWORD, ClientName ∈ basetsd.ULONG_PTR, ClientComment ∈ basetsd.ULONG_PTR, ClientValidLeaseExpires ∈ DATE_TIME, ClientPrefLeaseExpires ∈ DATE_TIME, OwnerHost ∈ DHCP_HOST_INFO_V6 }
+    repr DHCP_CLIENT_INFO_V6 c(ClientIpAddress, ClientDUID, AddressType, IAID, ClientName, ClientComment, ClientValidLeaseExpires, ClientPrefLeaseExpires, OwnerHost)
+    pub set DHCP_FAILOVER_MODE = -2^31..2^31-1
+    pub set DHCP_FAILOVER_RELATIONSHIP = record { PrimaryServer ∈ DHCP_IP_ADDRESS, SecondaryServer ∈ DHCP_IP_ADDRESS, Mode ∈ DHCP_FAILOVER_MODE, ServerType ∈ DHCP_FAILOVER_SERVER, State ∈ FSM_STATE, PrevState ∈ FSM_STATE, Mclt ∈ minwindef.DWORD, SafePeriod ∈ minwindef.DWORD, RelationshipName ∈ basetsd.ULONG_PTR, PrimaryServerName ∈ basetsd.ULONG_PTR, SecondaryServerName ∈ basetsd.ULONG_PTR, pScopes ∈ basetsd.ULONG_PTR, Percentage ∈ minwindef.BYTE, SharedSecret ∈ basetsd.ULONG_PTR }
+    repr DHCP_FAILOVER_RELATIONSHIP c(PrimaryServer, SecondaryServer, Mode, ServerType, State, PrevState, Mclt, SafePeriod, RelationshipName, PrimaryServerName, SecondaryServerName, pScopes, Percentage, SharedSecret)
+    pub set DHCP_FAILOVER_SERVER = -2^31..2^31-1
+    pub set DHCP_FILTER_ADD_INFO = record { AddrPatt ∈ DHCP_ADDR_PATTERN, Comment ∈ basetsd.ULONG_PTR, ListType ∈ DHCP_FILTER_LIST_TYPE }
+    repr DHCP_FILTER_ADD_INFO c(AddrPatt, Comment, ListType)
+    pub set DHCP_FILTER_GLOBAL_INFO = record { EnforceAllowList ∈ minwindef.BOOL, EnforceDenyList ∈ minwindef.BOOL }
+    repr DHCP_FILTER_GLOBAL_INFO c(EnforceAllowList, EnforceDenyList)
+    pub set DHCP_FILTER_LIST_TYPE = -2^31..2^31-1
+    pub set DHCP_FORCE_FLAG = -2^31..2^31-1
+    pub set DHCP_HOST_INFO = record { IpAddress ∈ DHCP_IP_ADDRESS, NetBiosName ∈ basetsd.ULONG_PTR, HostName ∈ basetsd.ULONG_PTR }
+    repr DHCP_HOST_INFO c(IpAddress, NetBiosName, HostName)
+    pub set DHCP_HOST_INFO_V6 = record { IpAddress ∈ DHCP_IPV6_ADDRESS, NetBiosName ∈ basetsd.ULONG_PTR, HostName ∈ basetsd.ULONG_PTR }
+    repr DHCP_HOST_INFO_V6 c(IpAddress, NetBiosName, HostName)
+    pub set DHCP_IPV6_ADDRESS = record { HighOrderBits ∈ winnt.ULONGLONG, LowOrderBits ∈ winnt.ULONGLONG }
+    repr DHCP_IPV6_ADDRESS c(HighOrderBits, LowOrderBits)
+    pub set DHCP_IP_ADDRESS = 0..2^32-1
+    pub set DHCP_IP_MASK = 0..2^32-1
+    pub set DHCP_OPTION_ID = 0..2^32-1
+    pub set DHCP_POLICY = record { PolicyName ∈ basetsd.ULONG_PTR, IsGlobalPolicy ∈ minwindef.BOOL, Subnet ∈ DHCP_IP_ADDRESS, ProcessingOrder ∈ minwindef.DWORD, Conditions ∈ basetsd.ULONG_PTR, Expressions ∈ basetsd.ULONG_PTR, Ranges ∈ basetsd.ULONG_PTR, Description ∈ basetsd.ULONG_PTR, Enabled ∈ minwindef.BOOL }
+    repr DHCP_POLICY c(PolicyName, IsGlobalPolicy, Subnet, ProcessingOrder, Conditions, Expressions, Ranges, Description, Enabled)
+    pub set DHCP_POLICY_ARRAY = record { NumElements ∈ minwindef.DWORD, Elements ∈ basetsd.ULONG_PTR }
+    repr DHCP_POLICY_ARRAY c(NumElements, Elements)
+    pub set DHCP_POLICY_EX = record { PolicyName ∈ basetsd.ULONG_PTR, IsGlobalPolicy ∈ minwindef.BOOL, Subnet ∈ DHCP_IP_ADDRESS, ProcessingOrder ∈ minwindef.DWORD, Conditions ∈ basetsd.ULONG_PTR, Expressions ∈ basetsd.ULONG_PTR, Ranges ∈ basetsd.ULONG_PTR, Description ∈ basetsd.ULONG_PTR, Enabled ∈ minwindef.BOOL, Properties ∈ basetsd.ULONG_PTR }
+    repr DHCP_POLICY_EX c(PolicyName, IsGlobalPolicy, Subnet, ProcessingOrder, Conditions, Expressions, Ranges, Description, Enabled, Properties)
+    pub set DHCP_POLICY_EX_ARRAY = record { NumElements ∈ minwindef.DWORD, Elements ∈ basetsd.ULONG_PTR }
+    repr DHCP_POLICY_EX_ARRAY c(NumElements, Elements)
+    pub set DHCP_PROPERTY_ARRAY = record { NumElements ∈ minwindef.DWORD, Elements ∈ basetsd.ULONG_PTR }
+    repr DHCP_PROPERTY_ARRAY c(NumElements, Elements)
+    pub set DHCP_PROPERTY_ID = -2^31..2^31-1
+    pub set DHCP_PROPERTY_TYPE = -2^31..2^31-1
+    pub set DHCP_RESUME_HANDLE = 0..2^32-1
+    pub set DHCP_SEARCH_INFO_TYPE = -2^31..2^31-1
+    pub set DHCP_SUBNET_ELEMENT_TYPE = -2^31..2^31-1
+    pub set DHCP_SUBNET_ELEMENT_TYPE_V6 = -2^31..2^31-1
+    pub set DHCP_SUBNET_INFO_VQ = record { SubnetAddress ∈ DHCP_IP_ADDRESS, SubnetMask ∈ DHCP_IP_MASK, SubnetName ∈ basetsd.ULONG_PTR, SubnetComment ∈ basetsd.ULONG_PTR, PrimaryHost ∈ DHCP_HOST_INFO, SubnetState ∈ DHCP_SUBNET_STATE, QuarantineOn ∈ minwindef.DWORD, Reserved1 ∈ minwindef.DWORD, Reserved2 ∈ minwindef.DWORD, Reserved3 ∈ basetsd.INT64, Reserved4 ∈ basetsd.INT64 }
+    repr DHCP_SUBNET_INFO_VQ c(SubnetAddress, SubnetMask, SubnetName, SubnetComment, PrimaryHost, SubnetState, QuarantineOn, Reserved1, Reserved2, Reserved3, Reserved4)
+    pub set DHCP_SUBNET_STATE = -2^31..2^31-1
+    pub set FSM_STATE = -2^31..2^31-1
+    pub set QuarantineStatus = -2^31..2^31-1
+    pub fn DhcpDeleteFilterV4(ServerIpAddress ∈ Option(ptr), DeleteFilterInfo ∈ DHCP_ADDR_PATTERN) (r ∈ minwindef.DWORD) { host expr call DhcpDeleteFilterV4(ServerIpAddress, &DeleteFilterInfo) stdcall lib "dhcpsapi" }
+    pub fn DhcpSetFilterV4(ServerIpAddress ∈ Option(ptr), GlobalFilterInfo ∈ DHCP_FILTER_GLOBAL_INFO) (r ∈ minwindef.DWORD) { host expr call DhcpSetFilterV4(ServerIpAddress, &GlobalFilterInfo) stdcall lib "dhcpsapi" }
+    pub fn DhcpGetFilterV4(ServerIpAddress ∈ Option(ptr)) (GlobalFilterInfo ∈ DHCP_FILTER_GLOBAL_INFO, r ∈ minwindef.DWORD) { host expr call DhcpGetFilterV4(ServerIpAddress, &GlobalFilterInfo) stdcall lib "dhcpsapi" }
+    pub fn DhcpDeleteSubnet(ServerIpAddress ∈ Option(ptr), SubnetAddress ∈ DHCP_IP_ADDRESS, ForceFlag ∈ DHCP_FORCE_FLAG) (r ∈ minwindef.DWORD) { host expr call DhcpDeleteSubnet stdcall lib "dhcpsapi" }
+    pub fn DhcpRemoveOption(ServerIpAddress ∈ Option(ptr), OptionID ∈ DHCP_OPTION_ID) (r ∈ minwindef.DWORD) { host expr call DhcpRemoveOption stdcall lib "dhcpsapi" }
+    pub fn DhcpSetSuperScopeV4(ServerIpAddress ∈ Option(ptr), SubnetAddress ∈ DHCP_IP_ADDRESS, SuperScopeName ∈ Option(ptr), ChangeExisting ∈ minwindef.BOOL) (r ∈ minwindef.DWORD) { host expr call DhcpSetSuperScopeV4 lib "dhcpsapi" }
+    pub fn DhcpRemoveOptionV5(ServerIpAddress ∈ Option(ptr), Flags ∈ minwindef.DWORD, OptionID ∈ DHCP_OPTION_ID, ClassName ∈ Option(ptr), VendorName ∈ Option(ptr)) (r ∈ minwindef.DWORD) { host expr call DhcpRemoveOptionV5 lib "dhcpsapi" }
+    pub fn DhcpRemoveOptionV6(ServerIpAddress ∈ Option(ptr), Flags ∈ minwindef.DWORD, OptionID ∈ DHCP_OPTION_ID, ClassName ∈ Option(ptr), VendorName ∈ Option(ptr)) (r ∈ minwindef.DWORD) { host expr call DhcpRemoveOptionV6 stdcall lib "dhcpsapi" }
+    pub fn DhcpDsInit() (r ∈ minwindef.DWORD) { host expr call DhcpDsInit lib "dhcpsapi" }
+    pub fn DhcpDsCleanup() () { host stmt call DhcpDsCleanup lib "dhcpsapi" }
+    pub fn DhcpServerRedoAuthorization(ServerIpAddr ∈ Option(ptr), dwReserved ∈ minwindef.ULONG) (r ∈ minwindef.DWORD) { host expr call DhcpServerRedoAuthorization lib "dhcpsapi" }
+    pub fn DhcpAuditLogSetParams(ServerIpAddress ∈ Option(ptr), Flags ∈ minwindef.DWORD, AuditLogDir ∈ Option(ptr), DiskCheckInterval ∈ minwindef.DWORD, MaxLogFilesSize ∈ minwindef.DWORD, MinSpaceOnDisk ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) { host expr call DhcpAuditLogSetParams lib "dhcpsapi" }
+    pub fn DhcpServerSetDnsRegCredentials(ServerIpAddress ∈ Option(ptr), Uname ∈ Option(ptr), Domain ∈ Option(ptr), Passwd ∈ Option(ptr)) (r ∈ minwindef.DWORD) { host expr call DhcpServerSetDnsRegCredentials lib "dhcpsapi" }
+    pub fn DhcpServerSetDnsRegCredentialsV5(ServerIpAddress ∈ Option(ptr), Uname ∈ Option(ptr), Domain ∈ Option(ptr), Passwd ∈ Option(ptr)) (r ∈ minwindef.DWORD) { host expr call DhcpServerSetDnsRegCredentialsV5 lib "dhcpsapi" }
+    pub fn DhcpDeleteSubnetV6(ServerIpAddress ∈ Option(ptr), SubnetAddress ∈ DHCP_IPV6_ADDRESS, ForceFlag ∈ DHCP_FORCE_FLAG) (r ∈ minwindef.DWORD) { host expr call DhcpDeleteSubnetV6 stdcall lib "dhcpsapi" }
+    pub fn DhcpSetSubnetDelayOffer(ServerIpAddress ∈ Option(ptr), SubnetAddress ∈ DHCP_IP_ADDRESS, TimeDelayInMilliseconds ∈ minwindef.USHORT) (r ∈ minwindef.DWORD) { host expr call DhcpSetSubnetDelayOffer stdcall lib "dhcpsapi" }
+    pub fn DhcpAddSecurityGroup(pServer ∈ Option(ptr)) (r ∈ minwindef.DWORD) { host expr call DhcpAddSecurityGroup stdcall lib "dhcpsapi" }
+    pub fn DhcpV4FailoverGetSystemTime(ServerIpAddress ∈ Option(ptr)) (pTime ∈ minwindef.DWORD, pMaxAllowedDeltaTime ∈ minwindef.DWORD, r ∈ minwindef.DWORD) { host expr call DhcpV4FailoverGetSystemTime(ServerIpAddress, &pTime, &pMaxAllowedDeltaTime) stdcall lib "dhcpsapi" }
+    pub fn DhcpV4FailoverGetAddressStatus(ServerIpAddress ∈ Option(ptr), SubnetAddress ∈ DHCP_IP_ADDRESS, pStatus ∈ minwindef.DWORD inout) (r ∈ minwindef.DWORD) { host expr call DhcpV4FailoverGetAddressStatus(ServerIpAddress, SubnetAddress, &pStatus) stdcall lib "dhcpsapi" }
+    pub fn DhcpV4QueryPolicyEnforcement(ServerIpAddress ∈ Option(ptr), fGlobalPolicy ∈ minwindef.BOOL, SubnetAddress ∈ DHCP_IP_ADDRESS) (Enabled ∈ minwindef.BOOL, r ∈ minwindef.DWORD) { host expr call DhcpV4QueryPolicyEnforcement(ServerIpAddress, fGlobalPolicy, SubnetAddress, &Enabled) stdcall lib "dhcpsapi" }
+    pub fn DhcpV4SetPolicyEnforcement(ServerIpAddress ∈ Option(ptr), fGlobalPolicy ∈ minwindef.BOOL, SubnetAddress ∈ DHCP_IP_ADDRESS, Enable ∈ minwindef.BOOL) (r ∈ minwindef.DWORD) { host expr call DhcpV4SetPolicyEnforcement stdcall lib "dhcpsapi" }
+    pub fn DhcpV6SetStatelessStoreParams(ServerIpAddress ∈ Option(ptr), fServerLevel ∈ minwindef.BOOL, SubnetAddress ∈ DHCP_IPV6_ADDRESS, FieldModified ∈ minwindef.DWORD, Params ∈ DHCPV6_STATELESS_PARAMS) (r ∈ minwindef.DWORD) { host expr call DhcpV6SetStatelessStoreParams(ServerIpAddress, fServerLevel, SubnetAddress, FieldModified, &Params) stdcall lib "dhcpsapi" }
+    pub ERROR_DHCP_REGISTRY_INIT_FAILED = 20000
+    pub ERROR_DHCP_DATABASE_INIT_FAILED = 20001
+    pub ERROR_DHCP_RPC_INIT_FAILED = 20002
+    pub ERROR_DHCP_NETWORK_INIT_FAILED = 20003
+    pub ERROR_DHCP_SUBNET_EXITS = 20004
+    pub ERROR_DHCP_SUBNET_NOT_PRESENT = 20005
+    pub ERROR_DHCP_PRIMARY_NOT_FOUND = 20006
+    pub ERROR_DHCP_ELEMENT_CANT_REMOVE = 20007
+    pub ERROR_DHCP_OPTION_EXITS = 20009
+    pub ERROR_DHCP_OPTION_NOT_PRESENT = 20010
+    pub ERROR_DHCP_ADDRESS_NOT_AVAILABLE = 20011
+    pub ERROR_DHCP_RANGE_FULL = 20012
+    pub ERROR_DHCP_JET_ERROR = 20013
+    pub ERROR_DHCP_CLIENT_EXISTS = 20014
+    pub ERROR_DHCP_INVALID_DHCP_MESSAGE = 20015
+    pub ERROR_DHCP_INVALID_DHCP_CLIENT = 20016
+    pub ERROR_DHCP_SERVICE_PAUSED = 20017
+    pub ERROR_DHCP_NOT_RESERVED_CLIENT = 20018
+    pub ERROR_DHCP_RESERVED_CLIENT = 20019
+    pub ERROR_DHCP_RANGE_TOO_SMALL = 20020
+    pub ERROR_DHCP_IPRANGE_EXITS = 20021
+    pub ERROR_DHCP_RESERVEDIP_EXITS = 20022
+    pub ERROR_DHCP_INVALID_RANGE = 20023
+    pub ERROR_DHCP_RANGE_EXTENDED = 20024
+    pub ERROR_EXTEND_TOO_SMALL = 20025
+    pub WARNING_EXTENDED_LESS = 20026
+    pub ERROR_DHCP_JET_CONV_REQUIRED = 20027
+    pub ERROR_SERVER_INVALID_BOOT_FILE_TABLE = 20028
+    pub ERROR_SERVER_UNKNOWN_BOOT_FILE_NAME = 20029
+    pub ERROR_DHCP_SUPER_SCOPE_NAME_TOO_LONG = 20030
+    pub ERROR_DHCP_IP_ADDRESS_IN_USE = 20032
+    pub ERROR_DHCP_LOG_FILE_PATH_TOO_LONG = 20033
+    pub ERROR_DHCP_UNSUPPORTED_CLIENT = 20034
+    pub ERROR_DHCP_JET97_CONV_REQUIRED = 20036
+    pub ERROR_DHCP_ROGUE_INIT_FAILED = 20037
+    pub ERROR_DHCP_ROGUE_SAMSHUTDOWN = 20038
+    pub ERROR_DHCP_ROGUE_NOT_AUTHORIZED = 20039
+    pub ERROR_DHCP_ROGUE_DS_UNREACHABLE = 20040
+    pub ERROR_DHCP_ROGUE_DS_CONFLICT = 20041
+    pub ERROR_DHCP_ROGUE_NOT_OUR_ENTERPRISE = 20042
+    pub ERROR_DHCP_ROGUE_STANDALONE_IN_DS = 20043
+    pub ERROR_DHCP_CLASS_NOT_FOUND = 20044
+    pub ERROR_DHCP_CLASS_ALREADY_EXISTS = 20045
+    pub ERROR_DHCP_SCOPE_NAME_TOO_LONG = 20046
+    pub ERROR_DHCP_DEFAULT_SCOPE_EXITS = 20047
+    pub ERROR_DHCP_CANT_CHANGE_ATTRIBUTE = 20048
+    pub ERROR_DHCP_IPRANGE_CONV_ILLEGAL = 20049
+    pub ERROR_DHCP_NETWORK_CHANGED = 20050
+    pub ERROR_DHCP_CANNOT_MODIFY_BINDINGS = 20051
+    pub ERROR_DHCP_SUBNET_EXISTS = 20052
+    pub ERROR_DHCP_MSCOPE_EXISTS = 20053
+    pub ERROR_MSCOPE_RANGE_TOO_SMALL = 20054
+    pub ERROR_DHCP_EXEMPTION_EXISTS = 20055
+    pub ERROR_DHCP_EXEMPTION_NOT_PRESENT = 20056
+    pub ERROR_DHCP_INVALID_PARAMETER_OPTION32 = 20057
+    pub ERROR_DDS_NO_DS_AVAILABLE = 20070
+    pub ERROR_DDS_NO_DHCP_ROOT = 20071
+    pub ERROR_DDS_UNEXPECTED_ERROR = 20072
+    pub ERROR_DDS_TOO_MANY_ERRORS = 20073
+    pub ERROR_DDS_DHCP_SERVER_NOT_FOUND = 20074
+    pub ERROR_DDS_OPTION_ALREADY_EXISTS = 20075
+    pub ERROR_DDS_OPTION_DOES_NOT_EXIST = 20076
+    pub ERROR_DDS_CLASS_EXISTS = 20077
+    pub ERROR_DDS_CLASS_DOES_NOT_EXIST = 20078
+    pub ERROR_DDS_SERVER_ALREADY_EXISTS = 20079
+    pub ERROR_DDS_SERVER_DOES_NOT_EXIST = 20080
+    pub ERROR_DDS_SERVER_ADDRESS_MISMATCH = 20081
+    pub ERROR_DDS_SUBNET_EXISTS = 20082
+    pub ERROR_DDS_SUBNET_HAS_DIFF_SSCOPE = 20083
+    pub ERROR_DDS_SUBNET_NOT_PRESENT = 20084
+    pub ERROR_DDS_RESERVATION_NOT_PRESENT = 20085
+    pub ERROR_DDS_RESERVATION_CONFLICT = 20086
+    pub ERROR_DDS_POSSIBLE_RANGE_CONFLICT = 20087
+    pub ERROR_DDS_RANGE_DOES_NOT_EXIST = 20088
+    pub ERROR_DHCP_DELETE_BUILTIN_CLASS = 20089
+    pub ERROR_DHCP_INVALID_SUBNET_PREFIX = 20091
+    pub ERROR_DHCP_INVALID_DELAY = 20092
+    pub ERROR_DHCP_LINKLAYER_ADDRESS_EXISTS = 20093
+    pub ERROR_DHCP_LINKLAYER_ADDRESS_RESERVATION_EXISTS = 20094
+    pub ERROR_DHCP_LINKLAYER_ADDRESS_DOES_NOT_EXIST = 20095
+    pub ERROR_DHCP_HARDWARE_ADDRESS_TYPE_ALREADY_EXEMPT = 20101
+    pub ERROR_DHCP_UNDEFINED_HARDWARE_ADDRESS_TYPE = 20102
+    pub ERROR_DHCP_OPTION_TYPE_MISMATCH = 20103
+    pub ERROR_DHCP_POLICY_BAD_PARENT_EXPR = 20104
+    pub ERROR_DHCP_POLICY_EXISTS = 20105
+    pub ERROR_DHCP_POLICY_RANGE_EXISTS = 20106
+    pub ERROR_DHCP_POLICY_RANGE_BAD = 20107
+    pub ERROR_DHCP_RANGE_INVALID_IN_SERVER_POLICY = 20108
+    pub ERROR_DHCP_INVALID_POLICY_EXPRESSION = 20109
+    pub ERROR_DHCP_INVALID_PROCESSING_ORDER = 20110
+    pub ERROR_DHCP_POLICY_NOT_FOUND = 20111
+    pub ERROR_SCOPE_RANGE_POLICY_RANGE_CONFLICT = 20112
+    pub ERROR_DHCP_FO_SCOPE_ALREADY_IN_RELATIONSHIP = 20113
+    pub ERROR_DHCP_FO_RELATIONSHIP_EXISTS = 20114
+    pub ERROR_DHCP_FO_RELATIONSHIP_DOES_NOT_EXIST = 20115
+    pub ERROR_DHCP_FO_SCOPE_NOT_IN_RELATIONSHIP = 20116
+    pub ERROR_DHCP_FO_RELATION_IS_SECONDARY = 20117
+    pub ERROR_DHCP_FO_NOT_SUPPORTED = 20118
+    pub ERROR_DHCP_FO_TIME_OUT_OF_SYNC = 20119
+    pub ERROR_DHCP_FO_STATE_NOT_NORMAL = 20120
+    pub ERROR_DHCP_NO_ADMIN_PERMISSION = 20121
+    pub ERROR_DHCP_SERVER_NOT_REACHABLE = 20122
+    pub ERROR_DHCP_SERVER_NOT_RUNNING = 20123
+    pub ERROR_DHCP_SERVER_NAME_NOT_RESOLVED = 20124
+    pub ERROR_DHCP_FO_RELATIONSHIP_NAME_TOO_LONG = 20125
+    pub ERROR_DHCP_REACHED_END_OF_SELECTION = 20126
+    pub ERROR_DHCP_FO_ADDSCOPE_LEASES_NOT_SYNCED = 20127
+    pub ERROR_DHCP_FO_MAX_RELATIONSHIPS = 20128
+    pub ERROR_DHCP_FO_IPRANGE_TYPE_CONV_ILLEGAL = 20129
+    pub ERROR_DHCP_FO_MAX_ADD_SCOPES = 20130
+    pub ERROR_DHCP_FO_BOOT_NOT_SUPPORTED = 20131
+    pub ERROR_DHCP_FO_RANGE_PART_OF_REL = 20132
+    pub ERROR_DHCP_FO_SCOPE_SYNC_IN_PROGRESS = 20133
+    pub ERROR_DHCP_FO_FEATURE_NOT_SUPPORTED = 20134
+    pub ERROR_DHCP_POLICY_FQDN_RANGE_UNSUPPORTED = 20135
+    pub ERROR_DHCP_POLICY_FQDN_OPTION_UNSUPPORTED = 20136
+    pub ERROR_DHCP_POLICY_EDIT_FQDN_UNSUPPORTED = 20137
+    pub ERROR_DHCP_NAP_NOT_SUPPORTED = 20138
+    pub ERROR_LAST_DHCP_SERVER_ERROR = 20139
+    pub DHCP_SUBNET_INFO_VQ_FLAG_QUARANTINE = 1
+    pub MAX_PATTERN_LENGTH = 255
+    pub MAC_ADDRESS_LENGTH = 6
+    pub HWTYPE_ETHERNET_10MB = 1
+    pub FILTER_STATUS_NONE = 1
+    pub FILTER_STATUS_FULL_MATCH_IN_ALLOW_LIST = 2
+    pub FILTER_STATUS_FULL_MATCH_IN_DENY_LIST = 4
+    pub FILTER_STATUS_WILDCARD_MATCH_IN_ALLOW_LIST = 8
+    pub FILTER_STATUS_WILDCARD_MATCH_IN_DENY_LIST = 16
+    pub Set_APIProtocolSupport = 1
+    pub Set_DatabaseName = 2
+    pub Set_DatabasePath = 4
+    pub Set_BackupPath = 8
+    pub Set_BackupInterval = 16
+    pub Set_DatabaseLoggingFlag = 32
+    pub Set_RestoreFlag = 64
+    pub Set_DatabaseCleanupInterval = 128
+    pub Set_DebugFlag = 256
+    pub Set_PingRetries = 512
+    pub Set_BootFileTable = 1024
+    pub Set_AuditLogState = 2048
+    pub Set_QuarantineON = 4096
+    pub Set_QuarantineDefFail = 8192
+    pub CLIENT_TYPE_UNSPECIFIED = 0
+    pub CLIENT_TYPE_DHCP = 1
+    pub CLIENT_TYPE_BOOTP = 2
+    pub CLIENT_TYPE_BOTH = 3
+    pub CLIENT_TYPE_RESERVATION_FLAG = 4
+    pub CLIENT_TYPE_NONE = 100
+    pub Set_UnicastFlag = 1
+    pub Set_RapidCommitFlag = 2
+    pub Set_PreferredLifetime = 4
+    pub Set_ValidLifetime = 8
+    pub Set_T1 = 16
+    pub Set_T2 = 32
+    pub Set_PreferredLifetimeIATA = 64
+    pub Set_ValidLifetimeIATA = 128
+    pub V5_ADDRESS_STATE_OFFERED = 0
+    pub V5_ADDRESS_STATE_ACTIVE = 1
+    pub V5_ADDRESS_STATE_DECLINED = 2
+    pub V5_ADDRESS_STATE_DOOM = 3
+    pub V5_ADDRESS_BIT_DELETED = 128
+    pub V5_ADDRESS_BIT_UNREGISTERED = 64
+    pub V5_ADDRESS_BIT_BOTH_REC = 32
+    pub V5_ADDRESS_EX_BIT_DISABLE_PTR_RR = 1
+    pub DNS_FLAG_ENABLED = 1
+    pub DNS_FLAG_UPDATE_DOWNLEVEL = 2
+    pub DNS_FLAG_CLEANUP_EXPIRED = 4
+    pub DNS_FLAG_UPDATE_BOTH_ALWAYS = 16
+    pub DNS_FLAG_UPDATE_DHCID = 32
+    pub DNS_FLAG_DISABLE_PTR_UPDATE = 64
+    pub DNS_FLAG_HAS_DNS_SUFFIX = 128
+    pub DHCP_OPT_ENUM_IGNORE_VENDOR = 1
+    pub DHCP_OPT_ENUM_USE_CLASSNAME = 2
+    pub DHCP_FLAGS_DONT_ACCESS_DS = 1
+    pub DHCP_FLAGS_DONT_DO_RPC = 2
+    pub DHCP_FLAGS_OPTION_IS_VENDOR = 3
+    pub DHCP_ATTRIB_BOOL_IS_ROGUE = 1
+    pub DHCP_ATTRIB_BOOL_IS_DYNBOOTP = 2
+    pub DHCP_ATTRIB_BOOL_IS_PART_OF_DSDC = 3
+    pub DHCP_ATTRIB_BOOL_IS_BINDING_AWARE = 4
+    pub DHCP_ATTRIB_BOOL_IS_ADMIN = 5
+    pub DHCP_ATTRIB_ULONG_RESTORE_STATUS = 6
+    pub DHCP_ATTRIB_TYPE_BOOL = 1
+    pub DHCP_ATTRIB_TYPE_ULONG = 2
+    pub DHCP_ENDPOINT_FLAG_CANT_MODIFY = 1
+    pub QUARANTIN_OPTION_BASE = 43220
+    pub QUARANTINE_SCOPE_QUARPROFILE_OPTION = 43221
+    pub QUARANTINE_CONFIG_OPTION = 43222
+    pub ADDRESS_TYPE_IANA = 0
+    pub ADDRESS_TYPE_IATA = 1
+    pub SCOPE_STATE_ENABLED = 0
+    pub SCOPE_STATE_DISABLED = 1
+    pub DHCP_MIN_DELAY = 0
+    pub DHCP_MAX_DELAY = 1000
+    pub DHCP_FAILOVER_DELETE_SCOPES = 1
+    pub DHCP_FAILOVER_MAX_NUM_ADD_SCOPES = 400
+    pub DHCP_FAILOVER_MAX_NUM_REL = 31
+    pub MCLT = 1
+    pub SAFEPERIOD = 2
+    pub CHANGESTATE = 4
+    pub PERCENTAGE = 8
+    pub MODE = 16
+    pub PREVSTATE = 32
+    pub SHAREDSECRET = 64
+    pub DhcpFullForce = 0
+    pub DhcpNoForce = 1
+    pub DhcpFailoverForce = 2
+    pub DhcpSubnetEnabled = 0
+    pub DhcpSubnetDisabled = 1
+    pub DhcpSubnetEnabledSwitched = 2
+    pub DhcpSubnetDisabledSwitched = 3
+    pub DhcpSubnetInvalidState = 4
+    pub DhcpIpRanges = 0
+    pub DhcpSecondaryHosts = 1
+    pub DhcpReservedIps = 2
+    pub DhcpExcludedIpRanges = 3
+    pub DhcpIpUsedClusters = 4
+    pub DhcpIpRangesDhcpOnly = 5
+    pub DhcpIpRangesDhcpBootp = 6
+    pub DhcpIpRangesBootpOnly = 7
+    pub Deny = 0
+    pub Allow = 1
+    pub DhcpByteOption = 0
+    pub DhcpWordOption = 1
+    pub DhcpDWordOption = 2
+    pub DhcpDWordDWordOption = 3
+    pub DhcpIpAddressOption = 4
+    pub DhcpStringDataOption = 5
+    pub DhcpBinaryDataOption = 6
+    pub DhcpEncapsulatedDataOption = 7
+    pub DhcpIpv6AddressOption = 8
+    pub DhcpUnaryElementTypeOption = 0
+    pub DhcpArrayTypeOption = 1
+    pub DhcpDefaultOptions = 0
+    pub DhcpGlobalOptions = 1
+    pub DhcpSubnetOptions = 2
+    pub DhcpReservedOptions = 3
+    pub DhcpMScopeOptions = 4
+    pub DhcpDefaultOptions6 = 0
+    pub DhcpScopeOptions6 = 1
+    pub DhcpReservedOptions6 = 2
+    pub DhcpGlobalOptions6 = 3
+    pub NOQUARANTINE = 0
+    pub RESTRICTEDACCESS = 1
+    pub DROPPACKET = 2
+    pub PROBATION = 3
+    pub EXEMPT = 4
+    pub DEFAULTQUARSETTING = 5
+    pub NOQUARINFO = 6
+    pub DhcpClientIpAddress = 0
+    pub DhcpClientHardwareAddress = 1
+    pub DhcpClientName = 2
+    pub DhcpPropTypeByte = 0
+    pub DhcpPropTypeWord = 1
+    pub DhcpPropTypeDword = 2
+    pub DhcpPropTypeString = 3
+    pub DhcpPropTypeBinary = 4
+    pub DhcpPropIdPolicyDnsSuffix = 0
+    pub DhcpPropIdClientAddressStateEx = 1
+    pub DhcpRegistryFix = 0
+    pub DhcpDatabaseFix = 1
+    pub Dhcpv6IpRanges = 0
+    pub Dhcpv6ReservedIps = 1
+    pub Dhcpv6ExcludedIpRanges = 2
+    pub Dhcpv6ClientIpAddress = 0
+    pub Dhcpv6ClientDUID = 1
+    pub Dhcpv6ClientName = 2
+    pub DhcpAttrHWAddr = 0
+    pub DhcpAttrOption = 1
+    pub DhcpAttrSubOption = 2
+    pub DhcpAttrFqdn = 3
+    pub DhcpAttrFqdnSingleLabel = 4
+    pub DhcpCompEqual = 0
+    pub DhcpCompNotEqual = 1
+    pub DhcpCompBeginsWith = 2
+    pub DhcpCompNotBeginWith = 3
+    pub DhcpCompEndsWith = 4
+    pub DhcpCompNotEndWith = 5
+    pub DhcpLogicalOr = 0
+    pub DhcpLogicalAnd = 1
+    pub DhcpUpdatePolicyName = 1
+    pub DhcpUpdatePolicyOrder = 2
+    pub DhcpUpdatePolicyExpr = 4
+    pub DhcpUpdatePolicyRanges = 8
+    pub DhcpUpdatePolicyDescr = 16
+    pub DhcpUpdatePolicyStatus = 32
+    pub DhcpUpdatePolicyDnsSuffix = 64
+    pub DhcpStatelessPurgeInterval = 1
+    pub DhcpStatelessStatus = 2
+    pub LoadBalance = 0
+    pub HotStandby = 1
+    pub PrimaryServer = 0
+    pub SecondaryServer = 1
+    pub NO_STATE = 0
+    pub INIT = 1
+    pub STARTUP = 2
+    pub NORMAL = 3
+    pub COMMUNICATION_INT = 4
+    pub PARTNER_DOWN = 5
+    pub POTENTIAL_CONFLICT = 6
+    pub CONFLICT_DONE = 7
+    pub RESOLUTION_INT = 8
+    pub RECOVER = 9
+    pub RECOVER_WAIT = 10
+    pub RECOVER_DONE = 11
+    pub PAUSED = 12
+    pub SHUTDOWN = 13
+}
+// left out, DHCP_CLIENT_INFO_EX: it holds an address, and a program has none to give: DhcpV4CreateClientInfoEx
+// left out, DHCP_CLIENT_INFO_PB: it holds an address, and a program has none to give: DhcpV4CreateClientInfo
+// left out, DHCP_CLIENT_INFO_V6: it holds an address, and a program has none to give: DhcpV6CreateClientInfo
+// left out, DHCP_FAILOVER_RELATIONSHIP: it holds an address, and a program has none to give: DhcpV4FailoverAddScopeToRelationship, DhcpV4FailoverCreateRelationship, DhcpV4FailoverDeleteScopeFromRelationship, DhcpV4FailoverSetRelationship
+// left out, DHCP_FILTER_ADD_INFO: it holds an address, and a program has none to give: DhcpAddFilterV4
+// left out, DHCP_POLICY: it holds an address, and a program has none to give: DhcpHlprAddV4PolicyCondition, DhcpHlprAddV4PolicyExpr, DhcpHlprAddV4PolicyRange, DhcpHlprFreeV4Policy, DhcpHlprIsV4PolicySingleUC, DhcpHlprIsV4PolicyValid, DhcpHlprIsV4PolicyWellFormed, DhcpHlprModifyV4PolicyExpr, DhcpHlprResetV4PolicyExpr, DhcpV4CreatePolicy
+// left out, DHCP_POLICY_ARRAY: it holds an address, and a program has none to give: DhcpHlprFreeV4PolicyArray
+// left out, DHCP_POLICY_EX: it holds an address, and a program has none to give: DhcpHlprFreeV4PolicyEx, DhcpV4CreatePolicyEx
+// left out, DHCP_POLICY_EX_ARRAY: it holds an address, and a program has none to give: DhcpHlprFreeV4PolicyExArray
+// left out, DHCP_PROPERTY: it holds a union no one member of which says it whole: DhcpHlprFreeV4DhcpProperty
+// left out, DHCP_PROPERTY_ARRAY: it holds an address, and a program has none to give: DhcpHlprFindV4DhcpProperty, DhcpHlprFreeV4DhcpPropertyArray
+// left out, DHCP_SEARCH_INFO: it holds a union no one member of which says it whole: DhcpV4FailoverGetClientInfo, DhcpV4GetClientInfo, DhcpV4GetClientInfoEx
+// left out, DHCP_SUBNET_INFO_VQ: it holds an address, and a program has none to give: DhcpCreateSubnetVQ, DhcpSetSubnetInfoVQ
+// left out, UTF-16 text: DhcpDeleteClass, DhcpDeleteClassV6, DhcpDeleteSuperScopeV4, DhcpHlprCreateV4Policy, DhcpHlprCreateV4PolicyEx, DhcpServerBackupDatabase, DhcpServerQueryDnsRegCredentials, DhcpServerRestoreDatabase, DhcpV4AddPolicyRange, DhcpV4DeletePolicy, DhcpV4FailoverDeleteRelationship, DhcpV4FailoverGetRelationship, DhcpV4FailoverTriggerAddrAllocation, DhcpV4GetPolicy, DhcpV4GetPolicyEx, DhcpV4RemovePolicyRange, DhcpV4SetPolicy, DhcpV4SetPolicyEx
+// left out, a pointer whose direction the header does not say: DhcpAddServer, DhcpAddSubnetElement, DhcpAddSubnetElementV4, DhcpAddSubnetElementV5, DhcpAddSubnetElementV6, DhcpAuditLogGetParams, DhcpCreateClass, DhcpCreateClassV6, DhcpCreateClientInfo, DhcpCreateClientInfoV4, DhcpCreateClientInfoVQ, DhcpCreateOption, DhcpCreateOptionV5, DhcpCreateOptionV6, DhcpCreateSubnet, DhcpCreateSubnetV6, DhcpDeleteClientInfo, DhcpDeleteClientInfoV6, DhcpDeleteServer, DhcpEnumClassesV6, DhcpEnumOptionValues, DhcpEnumOptionValuesV5, DhcpEnumOptionValuesV6, DhcpEnumOptions, DhcpEnumOptionsV5, DhcpEnumOptionsV6, DhcpEnumServers, DhcpEnumSubnetClients, DhcpEnumSubnetClientsFilterStatusInfo, DhcpEnumSubnetClientsV4, DhcpEnumSubnetClientsV5, DhcpEnumSubnetClientsV6, DhcpEnumSubnetClientsVQ, DhcpEnumSubnetElements, DhcpEnumSubnetElementsV4, DhcpEnumSubnetElementsV5, DhcpEnumSubnetElementsV6, DhcpEnumSubnetsV6, DhcpGetAllOptionValues, DhcpGetAllOptionValuesV6, DhcpGetAllOptions, DhcpGetAllOptionsV6, DhcpGetClassInfo, DhcpGetClientInfo, DhcpGetClientInfoV4, DhcpGetClientInfoV6, DhcpGetClientInfoVQ, DhcpGetClientOptions, DhcpGetMibInfo, DhcpGetMibInfoV5, DhcpGetMibInfoV6, DhcpGetOptionInfo, DhcpGetOptionInfoV5, DhcpGetOptionInfoV6, DhcpGetOptionValue, DhcpGetOptionValueV5, DhcpGetOptionValueV6, DhcpGetServerBindingInfo, DhcpGetServerBindingInfoV6, DhcpGetServerSpecificStrings, DhcpGetSubnetDelayOffer, DhcpGetSubnetInfo, DhcpGetSubnetInfoV6, DhcpGetSuperScopeInfoV4, DhcpGetThreadOptions, DhcpGetVersion, DhcpModifyClass, DhcpModifyClassV6, DhcpRemoveOptionValue, DhcpRemoveOptionValueV5, DhcpRemoveOptionValueV6, DhcpRemoveSubnetElement, DhcpRemoveSubnetElementV4, DhcpRemoveSubnetElementV5, DhcpRemoveSubnetElementV6, DhcpRpcFreeMemory, DhcpScanDatabase, DhcpServerAuditlogParamsFree, DhcpServerGetConfig, DhcpServerGetConfigV4, DhcpServerGetConfigV6, DhcpServerGetConfigVQ, DhcpServerQueryAttribute, DhcpServerQueryAttributes, DhcpServerSetConfig, DhcpServerSetConfigV4, DhcpServerSetConfigV6, DhcpServerSetConfigVQ, DhcpSetClientInfo, DhcpSetClientInfoV4, DhcpSetClientInfoV6, DhcpSetClientInfoVQ, DhcpSetOptionInfo, DhcpSetOptionInfoV5, DhcpSetOptionInfoV6, DhcpSetOptionValue, DhcpSetOptionValueV5, DhcpSetOptionValueV6, DhcpSetOptionValues, DhcpSetOptionValuesV5, DhcpSetServerBindingInfo, DhcpSetServerBindingInfoV6, DhcpSetSubnetInfo, DhcpSetSubnetInfoV6, DhcpSetThreadOptions, DhcpV4GetAllOptionValues, DhcpV4GetOptionValue, DhcpV4RemoveOptionValue, DhcpV4SetOptionValue, DhcpV4SetOptionValues
+// left out, an address answered through a pointer: DhcpEnumFilterV4, DhcpEnumSubnets, DhcpGetSubnetInfoVQ, DhcpV4EnumPolicies, DhcpV4EnumPoliciesEx, DhcpV4EnumSubnetClients, DhcpV4EnumSubnetClientsEx, DhcpV4EnumSubnetReservations, DhcpV4FailoverEnumRelationship, DhcpV4FailoverGetScopeRelationship, DhcpV4FailoverGetScopeStatistics, DhcpV4GetFreeIPAddress, DhcpV6GetFreeIPAddress, DhcpV6GetStatelessStatistics, DhcpV6GetStatelessStoreParams
+// left out, it is in several DLLs, dhcpcsvc.dll and dhcpsapi.dll: DhcpEnumClasses

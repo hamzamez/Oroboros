@@ -1,0 +1,9 @@
+fn	IsGamingFullScreenExperienceSupported	dll=api-ms-win-gaming-experience-l1-1-0 x86=0	BOOL __stdcall IsGamingFullScreenExperienceSupported()
+fn	IsGamingFullScreenExperienceActive	dll=api-ms-win-gaming-experience-l1-1-0 x86=0	BOOL __stdcall IsGamingFullScreenExperienceActive()
+fn	CanSetGamingFullScreenExperience	dll=api-ms-win-gaming-experience-l1-1-0 x86=0	BOOL __stdcall CanSetGamingFullScreenExperience()
+fn	SetGamingFullScreenExperience	dll=api-ms-win-gaming-experience-l1-1-0 x86=4	HRESULT __stdcall SetGamingFullScreenExperience(_In_ BOOL active)
+fn	RegisterGamingFullScreenExperienceChangeNotification	dll=api-ms-win-gaming-experience-l1-1-0 x86=12	HRESULT __stdcall RegisterGamingFullScreenExperienceChangeNotification(_In_ PGAMING_FULL_SCREEN_EXPERIENCE_CHANGE_ROUTINE routine, _In_opt_ PVOID context, _Out_ GAMING_FULL_SCREEN_EXPERIENCE_REGISTRATION *registration)
+fn	UnregisterGamingFullScreenExperienceChangeNotification	dll=api-ms-win-gaming-experience-l1-1-0 x86=4	void __stdcall UnregisterGamingFullScreenExperienceChangeNotification(_Inout_ GAMING_FULL_SCREEN_EXPERIENCE_REGISTRATION registration)
+type	PGAMING_FULL_SCREEN_EXPERIENCE_CHANGE_ROUTINE		typedef void(__stdcall *PGAMING_FULL_SCREEN_EXPERIENCE_CHANGE_ROUTINE)(_In_ PVOID context)
+type	struct GAMING_FULL_SCREEN_EXPERIENCE_REGISTRATION__		struct GAMING_FULL_SCREEN_EXPERIENCE_REGISTRATION__ { int unused; }
+type	GAMING_FULL_SCREEN_EXPERIENCE_REGISTRATION		typedef struct GAMING_FULL_SCREEN_EXPERIENCE_REGISTRATION__ *GAMING_FULL_SCREEN_EXPERIENCE_REGISTRATION

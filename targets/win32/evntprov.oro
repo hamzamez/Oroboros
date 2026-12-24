@@ -1,0 +1,68 @@
+// evntprov.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/evntprov.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/evntprov {
+    use windows/basetsd
+    use windows/guiddef
+    use windows/minwindef
+    use windows/winnt
+    pub set EVENT_DESCRIPTOR = record { Id ∈ minwindef.USHORT, Version ∈ minwindef.UCHAR, Channel ∈ minwindef.UCHAR, Level ∈ minwindef.UCHAR, Opcode ∈ minwindef.UCHAR, Task ∈ minwindef.USHORT, Keyword ∈ winnt.ULONGLONG }
+    repr EVENT_DESCRIPTOR c(Id, Version, Channel, Level, Opcode, Task, Keyword)
+    pub set EVENT_INFO_CLASS = -2^31..2^31-1
+    pub set REGHANDLE = 0..2^64-1
+    pub fn EventRegister(ProviderId ∈ guiddef.GUID, EnableCallback ∈ Option(ptr), CallbackContext ∈ Option(ptr)) (RegHandle ∈ winnt.ULONGLONG, r ∈ minwindef.ULONG) { host expr call EventRegister(&ProviderId, EnableCallback, CallbackContext, &RegHandle) stdcall lib "advapi32" }
+    pub fn EventUnregister(RegHandle ∈ REGHANDLE) (r ∈ minwindef.ULONG) { host expr call EventUnregister stdcall lib "advapi32" }
+    pub fn EventSetInformation(RegHandle ∈ REGHANDLE, InformationClass ∈ EVENT_INFO_CLASS, EventInformation ∈ Array(0..255)) (r ∈ minwindef.ULONG) where len(EventInformation) <= 2^32-1 ensure EventInformation' == EventInformation { host expr call EventSetInformation(RegHandle, InformationClass, EventInformation, len(EventInformation)) stdcall lib "advapi32" }
+    pub fn EventEnabled(RegHandle ∈ REGHANDLE, EventDescriptor ∈ EVENT_DESCRIPTOR) (r ∈ winnt.BOOLEAN) { host expr call EventEnabled(RegHandle, &EventDescriptor) stdcall lib "advapi32" }
+    pub fn EventProviderEnabled(RegHandle ∈ REGHANDLE, Level ∈ minwindef.UCHAR, Keyword ∈ winnt.ULONGLONG) (r ∈ winnt.BOOLEAN) { host expr call EventProviderEnabled stdcall lib "advapi32" }
+    pub fn EventWrite(RegHandle ∈ REGHANDLE, EventDescriptor ∈ EVENT_DESCRIPTOR, UserDataCount ∈ minwindef.ULONG, UserData ∈ Option(ptr)) (r ∈ minwindef.ULONG) where 0 <= UserDataCount && UserDataCount <= 128 { host expr call EventWrite(RegHandle, &EventDescriptor, UserDataCount, UserData) stdcall lib "advapi32" }
+    pub fn EventWriteTransfer(RegHandle ∈ REGHANDLE, EventDescriptor ∈ EVENT_DESCRIPTOR, ActivityId ∈ Option(ptr), RelatedActivityId ∈ Option(ptr), UserDataCount ∈ minwindef.ULONG, UserData ∈ Option(ptr)) (r ∈ minwindef.ULONG) where 0 <= UserDataCount && UserDataCount <= 128 { host expr call EventWriteTransfer(RegHandle, &EventDescriptor, ActivityId, RelatedActivityId, UserDataCount, UserData) stdcall lib "advapi32" }
+    pub fn EventWriteTransfer_ActivityId(RegHandle ∈ REGHANDLE, EventDescriptor ∈ EVENT_DESCRIPTOR, ActivityId ∈ guiddef.GUID, RelatedActivityId ∈ Option(ptr), UserDataCount ∈ minwindef.ULONG, UserData ∈ Option(ptr)) (r ∈ minwindef.ULONG) where 0 <= UserDataCount && UserDataCount <= 128 { host expr call EventWriteTransfer(RegHandle, &EventDescriptor, &ActivityId, RelatedActivityId, UserDataCount, UserData) stdcall lib "advapi32" }
+    pub fn EventWriteTransfer_RelatedActivityId(RegHandle ∈ REGHANDLE, EventDescriptor ∈ EVENT_DESCRIPTOR, ActivityId ∈ Option(ptr), RelatedActivityId ∈ guiddef.GUID, UserDataCount ∈ minwindef.ULONG, UserData ∈ Option(ptr)) (r ∈ minwindef.ULONG) where 0 <= UserDataCount && UserDataCount <= 128 { host expr call EventWriteTransfer(RegHandle, &EventDescriptor, ActivityId, &RelatedActivityId, UserDataCount, UserData) stdcall lib "advapi32" }
+    pub fn EventWriteEx(RegHandle ∈ REGHANDLE, EventDescriptor ∈ EVENT_DESCRIPTOR, Filter ∈ basetsd.ULONG64, Flags ∈ minwindef.ULONG, ActivityId ∈ Option(ptr), RelatedActivityId ∈ Option(ptr), UserDataCount ∈ minwindef.ULONG, UserData ∈ Option(ptr)) (r ∈ minwindef.ULONG) where 0 <= UserDataCount && UserDataCount <= 128 { host expr call EventWriteEx(RegHandle, &EventDescriptor, Filter, Flags, ActivityId, RelatedActivityId, UserDataCount, UserData) stdcall lib "advapi32" }
+    pub fn EventWriteEx_ActivityId(RegHandle ∈ REGHANDLE, EventDescriptor ∈ EVENT_DESCRIPTOR, Filter ∈ basetsd.ULONG64, Flags ∈ minwindef.ULONG, ActivityId ∈ guiddef.GUID, RelatedActivityId ∈ Option(ptr), UserDataCount ∈ minwindef.ULONG, UserData ∈ Option(ptr)) (r ∈ minwindef.ULONG) where 0 <= UserDataCount && UserDataCount <= 128 { host expr call EventWriteEx(RegHandle, &EventDescriptor, Filter, Flags, &ActivityId, RelatedActivityId, UserDataCount, UserData) stdcall lib "advapi32" }
+    pub fn EventWriteEx_RelatedActivityId(RegHandle ∈ REGHANDLE, EventDescriptor ∈ EVENT_DESCRIPTOR, Filter ∈ basetsd.ULONG64, Flags ∈ minwindef.ULONG, ActivityId ∈ Option(ptr), RelatedActivityId ∈ guiddef.GUID, UserDataCount ∈ minwindef.ULONG, UserData ∈ Option(ptr)) (r ∈ minwindef.ULONG) where 0 <= UserDataCount && UserDataCount <= 128 { host expr call EventWriteEx(RegHandle, &EventDescriptor, Filter, Flags, ActivityId, &RelatedActivityId, UserDataCount, UserData) stdcall lib "advapi32" }
+    pub fn EventActivityIdControl(ControlCode ∈ minwindef.ULONG, ActivityId ∈ guiddef.GUID inout) (r ∈ minwindef.ULONG) { host expr call EventActivityIdControl(ControlCode, &ActivityId) stdcall lib "advapi32" }
+    pub EVENT_MIN_LEVEL = 0
+    pub EVENT_MAX_LEVEL = 255
+    pub EVENT_ACTIVITY_CTRL_GET_ID = 1
+    pub EVENT_ACTIVITY_CTRL_SET_ID = 2
+    pub EVENT_ACTIVITY_CTRL_CREATE_ID = 3
+    pub EVENT_ACTIVITY_CTRL_GET_SET_ID = 4
+    pub EVENT_ACTIVITY_CTRL_CREATE_SET_ID = 5
+    pub MAX_EVENT_DATA_DESCRIPTORS = 128
+    pub MAX_EVENT_FILTER_DATA_SIZE = 1024
+    pub MAX_EVENT_FILTER_PAYLOAD_SIZE = 4096
+    pub MAX_EVENT_FILTER_EVENT_NAME_SIZE = 4096
+    pub MAX_EVENT_FILTERS_COUNT = 13
+    pub MAX_EVENT_FILTER_PID_COUNT = 8
+    pub MAX_EVENT_FILTER_EVENT_ID_COUNT = 64
+    pub EVENT_FILTER_TYPE_NONE = 0
+    pub EVENT_FILTER_TYPE_SCHEMATIZED = 2147483648
+    pub EVENT_FILTER_TYPE_SYSTEM_FLAGS = 2147483649
+    pub EVENT_FILTER_TYPE_TRACEHANDLE = 2147483650
+    pub EVENT_FILTER_TYPE_PID = 2147483652
+    pub EVENT_FILTER_TYPE_EXECUTABLE_NAME = 2147483656
+    pub EVENT_FILTER_TYPE_PACKAGE_ID = 2147483664
+    pub EVENT_FILTER_TYPE_PACKAGE_APP_ID = 2147483680
+    pub EVENT_FILTER_TYPE_PAYLOAD = 2147483904
+    pub EVENT_FILTER_TYPE_EVENT_ID = 2147484160
+    pub EVENT_FILTER_TYPE_EVENT_NAME = 2147484672
+    pub EVENT_FILTER_TYPE_STACKWALK = 2147487744
+    pub EVENT_FILTER_TYPE_STACKWALK_NAME = 2147491840
+    pub EVENT_FILTER_TYPE_STACKWALK_LEVEL_KW = 2147500032
+    pub EVENT_FILTER_TYPE_CONTAINER = 2147516416
+    pub EVENT_DATA_DESCRIPTOR_TYPE_NONE = 0
+    pub EVENT_DATA_DESCRIPTOR_TYPE_EVENT_METADATA = 1
+    pub EVENT_DATA_DESCRIPTOR_TYPE_PROVIDER_METADATA = 2
+    pub EVENT_DATA_DESCRIPTOR_TYPE_TIMESTAMP_OVERRIDE = 3
+    pub EVENT_DATA_DESCRIPTOR_TYPE_RESERVED1 = 4
+    pub EVENT_WRITE_FLAG_NO_FAULTING = 1
+    pub EVENT_WRITE_FLAG_INPRIVATE = 2
+    pub EventProviderBinaryTrackInfo = 0
+    pub EventProviderSetReserved1 = 1
+    pub EventProviderSetTraits = 2
+    pub EventProviderUseDescriptorType = 3
+    pub EventProviderSetReserved2 = 4
+    pub MaxEventInfo = 5
+}
+// left out, UTF-16 text: EventWriteString

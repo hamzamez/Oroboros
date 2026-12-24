@@ -1,0 +1,40 @@
+fn	NetworkIsolationSetupAppContainerBinaries	dll=api-ms-win-net-isolation-l1-1-0 x86=28	HRESULT __stdcall NetworkIsolationSetupAppContainerBinaries(_In_ PSID applicationContainerSid, _In_ LPCWSTR packageFullName, _In_ LPCWSTR packageFolder, _In_ LPCWSTR displayName, _In_ BOOL bBinariesFullyComputed, _In_reads_(binariesCount) LPCWSTR *binaries, _In_ DWORD binariesCount)
+fn	NetworkIsolationRegisterForAppContainerChanges	dll=api-ms-win-net-isolation-l1-1-0 x86=16	DWORD __stdcall NetworkIsolationRegisterForAppContainerChanges(_In_ DWORD flags, _In_ PAC_CHANGES_CALLBACK_FN callback, _In_opt_ PVOID context, _Out_ HANDLE *registrationObject)
+fn	NetworkIsolationUnregisterForAppContainerChanges	dll=api-ms-win-net-isolation-l1-1-0 x86=4	DWORD __stdcall NetworkIsolationUnregisterForAppContainerChanges(_In_ HANDLE registrationObject)
+fn	NetworkIsolationFreeAppContainers	dll=api-ms-win-net-isolation-l1-1-0 x86=4	DWORD __stdcall NetworkIsolationFreeAppContainers(_In_ PINET_FIREWALL_APP_CONTAINER pPublicAppCs)
+fn	NetworkIsolationEnumAppContainers	dll=api-ms-win-net-isolation-l1-1-0 x86=12	DWORD __stdcall NetworkIsolationEnumAppContainers(_In_ DWORD Flags, _Out_ DWORD *pdwNumPublicAppCs, PINET_FIREWALL_APP_CONTAINER *ppPublicAppCs)
+fn	NetworkIsolationGetAppContainerConfig	dll=api-ms-win-net-isolation-l1-1-0 x86=8	DWORD __stdcall NetworkIsolationGetAppContainerConfig(_Out_ DWORD *pdwNumPublicAppCs, PSID_AND_ATTRIBUTES *appContainerSids)
+fn	NetworkIsolationSetAppContainerConfig	dll=api-ms-win-net-isolation-l1-1-0 x86=8	DWORD __stdcall NetworkIsolationSetAppContainerConfig(_In_ DWORD dwNumPublicAppCs, _In_reads_(dwNumPublicAppCs) PSID_AND_ATTRIBUTES appContainerSids)
+fn	NetworkIsolationDiagnoseConnectFailureAndGetInfo	dll=api-ms-win-net-isolation-l1-1-0 x86=8	DWORD __stdcall NetworkIsolationDiagnoseConnectFailureAndGetInfo(_In_ LPCWSTR wszServerName, _Out_ NETISO_ERROR_TYPE *netIsoError)
+type	INET_FIREWALL_AC_CREATION_TYPE		typedef enum _INET_FIREWALL_AC_CREATION_TYPE { INET_FIREWALL_AC_NONE = 0x00, INET_FIREWALL_AC_PACKAGE_ID_ONLY = 0x01, INET_FIREWALL_AC_BINARY = 0x02, INET_FIREWALL_AC_MAX = 0x04 } INET_FIREWALL_AC_CREATION_TYPE
+type	INET_FIREWALL_AC_CHANGE_TYPE		typedef enum _INET_FIREWALL_AC_CHANGE_TYPE { INET_FIREWALL_AC_CHANGE_INVALID = 0, INET_FIREWALL_AC_CHANGE_CREATE = 1, INET_FIREWALL_AC_CHANGE_DELETE = 2, INET_FIREWALL_AC_CHANGE_MAX = 3 } INET_FIREWALL_AC_CHANGE_TYPE
+type	INET_FIREWALL_AC_CAPABILITIES,PINET_FIREWALL_AC_CAPABILITIES		typedef struct _INET_FIREWALL_AC_CAPABILITIES { DWORD count; SID_AND_ATTRIBUTES *capabilities; } INET_FIREWALL_AC_CAPABILITIES, *PINET_FIREWALL_AC_CAPABILITIES
+type	INET_FIREWALL_AC_BINARIES,PINET_FIREWALL_AC_BINARIES		typedef struct _INET_FIREWALL_AC_BINARIES { DWORD count; LPWSTR *binaries; } INET_FIREWALL_AC_BINARIES, *PINET_FIREWALL_AC_BINARIES
+type	INET_FIREWALL_AC_CHANGE,PINET_FIREWALL_AC_CHANGE		typedef struct _INET_FIREWALL_AC_CHANGE { INET_FIREWALL_AC_CHANGE_TYPE changeType; INET_FIREWALL_AC_CREATION_TYPE createType; SID *appContainerSid; SID *userSid; LPWSTR displayName; union { INET_FIREWALL_AC_CAPABILITIES capabilities; INET_FIREWALL_AC_BINARIES binaries; }; } INET_FIREWALL_AC_CHANGE, *PINET_FIREWALL_AC_CHANGE
+type	INET_FIREWALL_APP_CONTAINER,PINET_FIREWALL_APP_CONTAINER		typedef struct _INET_FIREWALL_APP_CONTAINER { SID *appContainerSid; SID *userSid; LPWSTR appContainerName; LPWSTR displayName; LPWSTR description; INET_FIREWALL_AC_CAPABILITIES capabilities; INET_FIREWALL_AC_BINARIES binaries; LPWSTR workingDirectory; LPWSTR packageFullName; } INET_FIREWALL_APP_CONTAINER, *PINET_FIREWALL_APP_CONTAINER
+type	PAC_CHANGES_CALLBACK_FN		typedef void(__stdcall *PAC_CHANGES_CALLBACK_FN)(_In_opt_ void *context, _In_ const INET_FIREWALL_AC_CHANGE *pChange)
+type	NETISO_ERROR_TYPE		typedef enum _NETISO_ERROR_TYPE { NETISO_ERROR_TYPE_NONE = 0x00, NETISO_ERROR_TYPE_PRIVATE_NETWORK = 0x01, NETISO_ERROR_TYPE_INTERNET_CLIENT = 0x02, NETISO_ERROR_TYPE_INTERNET_CLIENT_SERVER = 0x03, NETISO_ERROR_TYPE_MAX = 0x04 } NETISO_ERROR_TYPE
+const	NETISO_GEID_FOR_WDAG	1
+const	NETISO_GEID_FOR_NEUTRAL_AWARE	2
+const	NETISO_FLAG_FORCE_COMPUTE_BINARIES	1
+const	NETISO_FLAG_MAX	2
+const	INET_FIREWALL_AC_NONE	0
+const	INET_FIREWALL_AC_PACKAGE_ID_ONLY	1
+const	INET_FIREWALL_AC_BINARY	2
+const	INET_FIREWALL_AC_MAX	4
+const	INET_FIREWALL_AC_CHANGE_INVALID	0
+const	INET_FIREWALL_AC_CHANGE_CREATE	1
+const	INET_FIREWALL_AC_CHANGE_DELETE	2
+const	INET_FIREWALL_AC_CHANGE_MAX	3
+const	NETISO_ERROR_TYPE_NONE	0
+const	NETISO_ERROR_TYPE_PRIVATE_NETWORK	1
+const	NETISO_ERROR_TYPE_INTERNET_CLIENT	2
+const	NETISO_ERROR_TYPE_INTERNET_CLIENT_SERVER	3
+const	NETISO_ERROR_TYPE_MAX	4
+const	FW_DYNAMIC_KEYWORD_ORIGIN_INVALID	0
+const	FW_DYNAMIC_KEYWORD_ORIGIN_LOCAL	1
+const	FW_DYNAMIC_KEYWORD_ORIGIN_MDM	2
+const	FW_DYNAMIC_KEYWORD_ADDRESS_FLAGS_AUTO_RESOLVE	1
+const	FW_DYNAMIC_KEYWORD_ADDRESS_ENUM_FLAGS_AUTO_RESOLVE	1
+const	FW_DYNAMIC_KEYWORD_ADDRESS_ENUM_FLAGS_NON_AUTO_RESOLVE	2
+const	FW_DYNAMIC_KEYWORD_ADDRESS_ENUM_FLAGS_ALL	3

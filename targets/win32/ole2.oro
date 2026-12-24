@@ -1,0 +1,42 @@
+// ole2.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/ole2.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/ole2 {
+    use windows/basetsd
+    use windows/guiddef
+    use windows/minwindef
+    use windows/oleidl
+    use windows/windef
+    use windows/winnt
+    use windows/wtypes
+    pub set OLESTREAM = record { lpstbl ∈ basetsd.ULONG_PTR }
+    repr OLESTREAM c(lpstbl)
+    pub fn OleBuildVersion() (r ∈ minwindef.DWORD) { host expr call OleBuildVersion stdcall lib "ole32" }
+    pub fn OleUninitialize() () { host stmt call OleUninitialize stdcall lib "ole32" }
+    pub fn RevokeDragDrop(hwnd ∈ windef.HWND) (r ∈ winnt.HRESULT) { host expr call RevokeDragDrop stdcall lib "ole32" }
+    pub fn OleFlushClipboard() (r ∈ winnt.HRESULT) { host expr call OleFlushClipboard stdcall lib "ole32" }
+    pub fn OleDestroyMenuDescriptor(holemenu ∈ oleidl.HOLEMENU) (r ∈ winnt.HRESULT) { host expr call OleDestroyMenuDescriptor stdcall lib "ole32" }
+    pub fn OleDuplicateData(hSrc ∈ winnt.HANDLE, cfFormat ∈ wtypes.CLIPFORMAT, uiFlags ∈ minwindef.UINT) (r ∈ Option(winnt.HANDLE)) { host expr call OleDuplicateData stdcall lib "ole32" niche NULL }
+    pub fn OleGetIconOfClass(rclsid ∈ guiddef.GUID, lpszLabel ∈ Option(ptr), fUseTypeAsLabel ∈ minwindef.BOOL) (r ∈ Option(minwindef.HGLOBAL)) { host expr call OleGetIconOfClass(&rclsid, lpszLabel, fUseTypeAsLabel) stdcall lib "ole32" niche NULL }
+    pub fn OleSetAutoConvert(clsidOld ∈ guiddef.GUID, clsidNew ∈ guiddef.GUID) (r ∈ winnt.HRESULT) { host expr call OleSetAutoConvert(&clsidOld, &clsidNew) stdcall lib "ole32" }
+    pub E_DRAW = -2147221184
+    pub DATA_E_FORMATETC = -2147221404
+    pub OLEIVERB_PRIMARY = 0
+    pub OLEIVERB_SHOW = -1
+    pub OLEIVERB_OPEN = -2
+    pub OLEIVERB_HIDE = -3
+    pub OLEIVERB_UIACTIVATE = -4
+    pub OLEIVERB_INPLACEACTIVATE = -5
+    pub OLEIVERB_DISCARDUNDOSTATE = -6
+    pub EMBDHLP_INPROC_HANDLER = 0
+    pub EMBDHLP_INPROC_SERVER = 1
+    pub EMBDHLP_CREATENOW = 0
+    pub EMBDHLP_DELAYCREATE = 65536
+    pub OLECREATE_LEAVERUNNING = 1
+    pub OLESTREAM_CONVERSION_DEFAULT = 0
+    pub OLESTREAM_CONVERSION_DISABLEOLELINK = 1
+}
+// left out, OLESTREAM: it holds an address, and a program has none to give: OleConvertOLESTREAMToIStorage2, OleConvertOLESTREAMToIStorageEx2
+// left out, UTF-16 text: OleCreateFromFile, OleCreateFromFileEx, OleCreateLinkToFile, OleCreateLinkToFileEx, OleGetIconOfFile, OleMetafilePictFromIconAndLabel
+// left out, a COM interface: DoDragDrop, OleConvertIStorageToOLESTREAM, OleConvertIStorageToOLESTREAMEx, OleCreateDefaultHandler, OleCreateEmbeddingHelper, OleCreateFromData, OleCreateFromDataEx, OleCreateLink, OleCreateLinkEx, OleCreateLinkFromData, OleCreateLinkFromDataEx, OleCreateStaticFromData, OleDoAutoConvert, OleDraw, OleIsCurrentClipboard, OleIsRunning, OleLoad, OleLoadFromStream, OleLockRunning, OleNoteObjectVisible, OleQueryCreateFromData, OleQueryLinkFromData, OleRun, OleSave, OleSaveToStream, OleSetClipboard, OleSetContainedObject, OleSetMenuDescriptor, OleTranslateAccelerator, ReadFmtUserTypeStg, RegisterDragDrop, SetConvertStg, WriteFmtUserTypeStg
+// left out, a pointer whose direction the header does not say: IsAccelerator, OleConvertOLESTREAMToIStorage, OleConvertOLESTREAMToIStorageEx, OleCreate, OleCreateEx, OleCreateMenuDescriptor, OleGetAutoConvert, OleGetClipboard, OleGetClipboardWithEnterpriseInfo, OleInitialize, OleRegEnumFormatEtc, OleRegEnumVerbs, OleRegGetMiscStatus, OleRegGetUserType, ReleaseStgMedium
+// left out, an address answered through a pointer: CreateOleAdviseHolder

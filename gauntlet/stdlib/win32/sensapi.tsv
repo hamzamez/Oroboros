@@ -1,0 +1,4 @@
+fn	IsDestinationReachableA	dll=sensapi x86=8	BOOL __stdcall IsDestinationReachableA(LPCSTR lpszDestination, LPQOCINFO lpQOCInfo)
+fn	IsDestinationReachableW	dll=sensapi x86=8	BOOL __stdcall IsDestinationReachableW(LPCWSTR lpszDestination, LPQOCINFO lpQOCInfo)
+fn	IsNetworkAlive	dll=sensapi x86=4	BOOL __stdcall IsNetworkAlive(LPDWORD lpdwFlags)
+type	QOCINFO,LPQOCINFO		typedef struct tagQOCINFO { DWORD dwSize; DWORD dwFlags; DWORD dwInSpeed; DWORD dwOutSpeed; } QOCINFO, *LPQOCINFO

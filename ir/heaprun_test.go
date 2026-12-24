@@ -3,6 +3,8 @@ package ir
 import (
 	"errors"
 	"fmt"
+	"hash/fnv"
+	"io"
 	"math/big"
 	"strings"
 	"sync"
@@ -19,6 +21,7 @@ type heap struct {
 	bits  int
 	steps int              // the run's regions, every call's together (interp's budget)
 	funcs map[string]*Func // the program's functions, each run by its body (runOwnedIn)
+	addrs []cval           // the texts whose address a map's cell holds, each by its number from 1
 }
 
 // heapTable is the longest table a run makes: the corpus's sieves and counters, 10^6 and their like, within a test's memory.
@@ -136,7 +139,9 @@ func (h *heap) stmt(in *interp, s *Stmt) bool {
 	case OStorage:
 		return one(cval{at: a(0).at, ptr: true})
 	case OLen:
-		if t := a(0); t.els != nil {
+		t := a(0)
+		h.read(t, "a read of its length") // which stands before its first element
+		if t.els != nil {
 			return one(intv(int64(len(t.els))))
 		}
 	case OFreeze, OThe:
@@ -248,9 +253,31 @@ func (h *heap) call(in *interp, s *Stmt, a func(int) cval, one func(cval) bool) 
 	case "discard":
 		h.empty(a(0), "a discard")
 		return one(cval{b: true})
-	case "map-grow":
+	case "llvm/str.address": // A TEXT'S ADDRESS IS A NUMBER, as a map's cell holds a key: the place of the text among those whose address was taken, from 1
+		h.addrs = append(h.addrs, a(0))
+		return one(intv(int64(len(h.addrs))))
+	case "llvm.pointer":
+		return one(cval{ptr: true, i: a(0).i})
+	case "llvm/str.at":
+		if x := a(0).i; x != nil && x.IsInt64() && x.Sign() > 0 && x.Int64() <= int64(len(h.addrs)) {
+			return one(h.addrs[x.Int64()-1])
+		}
+		return one(h.text("", ""))
+	case "release-keys": // lang.oro's maps_drop: each slot's key, and not the table
+		t, s := a(0), a(1).i.Int64()
+		h.read(t, "the release of its keys")
+		for i := int64(0); i+s < int64(len(t.arr)); i += s {
+			if t.arr[i].Sign() != 0 {
+				if e := h.addrs[t.arr[i+1].Int64()-1]; len(e.arr) > 0 {
+					h.empty(e, "its map's release")
+				}
+			}
+		}
+		return one(cval{b: true})
+	case "map-grow", "maps-grow":
 		// A MAP'S GROWTH (ADR 0215), lang.oro's mapw_grow on the heap: where its slots are more than half full, a table of twice
 		// as many, each key put again at its first free slot from its own (linear probing, a key its own hash), and t given back
+		texts := s.Name == "maps-grow"
 		t, s := a(0), a(1).i.Int64()
 		h.read(t, "a map's growth")
 		at := func(x int64) *big.Int {
@@ -272,7 +299,13 @@ func (h *heap) call(in *interp, s *Stmt, a func(int) cval, one func(cval) bool) 
 			if at(s*i).Sign() == 0 {
 				continue
 			}
-			hk := new(big.Int).And(at(s*i+1), big.NewInt(m-1)).Int64()
+			key := at(s*i + 1)
+			if texts { // a text's own is its bytes' FNV-1a (maps_hash)
+				f := fnv.New32a()
+				io.WriteString(f, bytesOf(h.addrs[key.Int64()-1]))
+				key = big.NewInt(int64(f.Sum32()))
+			}
+			hk := new(big.Int).And(key, big.NewInt(m-1)).Int64()
 			x := int64(0)
 			for p := int64(0); p < m; p++ {
 				if y := (hk + p) & (m - 1); u.arr[s*y].Sign() == 0 {

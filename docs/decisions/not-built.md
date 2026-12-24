@@ -500,6 +500,9 @@ whose objects never change (`image.Rectangle`, a compiled `Regexp`) and an acces
 **A function the host runs later that asks for itself again**, `fn tick(t ∈ F64) () { ignore(window.requestAnimationFrame(tick)) }`, is refused as recursive (ADR 0014), though each run ends before the next begins, and a process that sends to itself is the same: **hamza**, with concurrency; `setInterval` until then. ECMAScript's own library (`js/`) is declared by
 hand with no account of it downloaded to compare with.
 
+**one-zero** (numbers.md §6.3, 2026-12-24): a table of doubles lent to a host shows it each element as held, so an element that is 0 and held as −0 prints `-0`; and a host's operator written by its name, ``go.`f*` ``, keeps the sign of a zero in
+its result, which is of the host's set. Taking each element to +0 where it is stored costs a sum in the inner loop of every program that fills a table, and only where the table goes to a host is it seen: **measure**, then decide.
+
 **`unsafe.Pointer` on Go** (hamza, 2026-12-23: not now): `reflect.NewAt`, `Value.UnsafePointer`, the four of sync/atomic, `runtime.SetCgoTraceback`, syscall's raw records. Windows' logic of an address ([pointers-research](../pointers-research.md)) applies by half. That p points at a t is a claim a declaration could state,
 `where at(p) == t`, and Go's collector keeps what p names, so no address is stale. Which place of the program's a write through p changes is not known: on Windows an address is an offset in a region that has a name, and here nothing names the variable it is of, so after such a write no fact of any place could stand. What is missing is that name, given by whoever makes the pointer. sync/atomic's four have `atomic.Pointer[T]` in their place, declared: **trigger**.
 

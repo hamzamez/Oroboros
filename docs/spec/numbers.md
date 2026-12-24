@@ -285,6 +285,11 @@ two zeros beside F64's values. **F64 ⊆ it**, an axiom of each target's file, s
 and an integer as `round(F64, n)`. What a host's function answers is in the host's set, unless its documentation says
 the answer is finite (`rand.Float64`, `Math.PI`, WebIDL's `double`), which is then F64.
 
+**A host is given the one zero** (`ir/onezero.go`). F64 has one 0 and a host's double two, so a number that may be held as −0 is
+given as `x + 0`, which is +0 there and x elsewhere (IEEE 754 §6.3): to a host's function, to a value of the host's own set, by a
+function the host runs, and as an exported result. It was `math.Signbit(z)` true where z == 0. A host's own operator written by
+its name (``go.`f*` ``) is given the number as it is held, and so are a table's elements.
+
 The language's operations and its `==` read no host's double, NaN being in no order and not equal to itself. The refusal
 names the way back, **the decode `num.of_double(x)`**, an `Option(F64)`: none at NaN and ±∞, and −0 read as 0.
 

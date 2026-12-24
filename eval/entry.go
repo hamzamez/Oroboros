@@ -275,6 +275,12 @@ func (p *Program) Entry(name, irName string) (f *ir.Func, sig *core.Sig, err err
 		if !more {
 			if f != nil {
 				f.Process = slices.Contains(p.started, name)
+				f.Within = func(line int32) string {
+					if in := p.Resolved.Within(line, name); in != name {
+						return in
+					}
+					return ""
+				}
 			}
 			return f, sig, err
 		}

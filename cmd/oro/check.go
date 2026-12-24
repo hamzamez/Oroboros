@@ -105,7 +105,11 @@ func provenOn(whole bool, targetDir, src, target, path string, verbose bool) (bo
 	}
 	total, held, loops, halts := 0, 0, 0, 0
 	var order, endless []string
+	var all []eval.Unit
 	for _, u := range us {
+		all = append(append(all, u), u.Started...)
+	}
+	for _, u := range all {
 		leg := u.Leg
 		total += leg.Ops
 		held += leg.Proven

@@ -39,6 +39,13 @@ func ShowParam(def, param string) string {
 		}
 		return ShowName(n) + ", held by the function given to " + ShowName(def) + ","
 	}
+	if tag, of := strings.CutPrefix(param, "m"); of && (def == "send" || def == "watch") && (tag == "" || tag[0] == '\'') { // no parameter anyone wrote (the book's finding 360)
+		what := map[string]string{"send": "the message sent", "watch": "the message a watch asks for"}[def]
+		if tag == "" {
+			return what
+		}
+		return "what `" + tag + "` carries in " + what
+	}
 	return ShowName(def) + "'s parameter " + ShowName(param)
 }
 

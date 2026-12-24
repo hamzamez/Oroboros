@@ -29,7 +29,8 @@ type Unit struct {
 	def   string
 	entry bool
 	// Leg is what the decision proved of the entry, every instance counted (`oro check` reads it)
-	Leg *ir.Legality
+	Leg     *ir.Legality
+	Started []Unit // the processes made into this entry's one function, each as it was decided
 }
 
 // outlineAt is the size below which a block is spliced back: every block where the printer is not LLVM's, for now.

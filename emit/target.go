@@ -135,6 +135,8 @@ type Prim struct {
 	// New are the results, by component, whose memory the call gives, `ensure r ↦
 	// _`: no other name has it (window.go, ADR 0191). −1 is the whole result.
 	New []int
+	// Endless is said of a function of the program with a loop not proven to end, its own or one it calls (ir.StepsEnd)
+	Endless bool
 	// WritesHeld is said of a function of the program that gives a call a reference to a cell of an object it was given (ir/keptin.go)
 	WritesHeld bool
 	// Back are the parameters, by name, whose view the call gives back, `ensure

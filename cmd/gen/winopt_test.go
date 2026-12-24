@@ -53,7 +53,7 @@ func TestAnOptionalArgumentBesideACell(t *testing.T) {
 	ask("of the reference", at(wellKnown, "67"), "which does not follow here")
 	eval.PlantReferenceOwed = false
 	emit.PlantSegmentOptionLost = true
-	ask("the place not moved", at(encrypt, "16"), "an integer literal is read as a table")
+	ask("the place not moved", at(encrypt, "16"), "but ptr is required here")
 	emit.PlantSegmentOptionLost = false
 }
 

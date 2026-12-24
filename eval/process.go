@@ -1,6 +1,7 @@
 package eval
 
 import (
+	"fmt"
 	"strconv"
 
 	"github.com/hamzamez/oroboros/core"
@@ -271,6 +272,9 @@ func scheduled(tg *emit.Target, prefix string, out []Unit) ([]Unit, error) {
 	}
 	fs := map[string]*ir.Func{}
 	for _, u := range out {
+		if err := ir.StepsEnd(tg, u.Func); err != nil {
+			return nil, fmt.Errorf("%s, %w", core.ShowName(u.Local), err)
+		}
 		fs[u.def] = u.Func
 	}
 	if err := (&Unlowered{prefix, out}).ToP(tg); err != nil {
@@ -287,6 +291,11 @@ func scheduled(tg *emit.Target, prefix string, out []Unit) ([]Unit, error) {
 		}
 		u.Func = f
 		kept = append(kept, u)
+	}
+	for _, u := range out { // what was decided of each process, said once
+		if !u.entry && len(kept) > 0 {
+			kept[0].Started = append(kept[0].Started, u)
+		}
 	}
 	return kept, nil
 }

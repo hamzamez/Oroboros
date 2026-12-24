@@ -284,6 +284,11 @@ func (f *Func) at(s *Stmt) string {
 	if s == nil || s.Line <= 0 || PlantStatementLineUnsaid {
 		return f.Name
 	}
+	if f.Within != nil {
+		if in := f.Within(s.Line); in != "" { // the definition its line is in, as the evaluator's own refusals say it (the book's finding 364)
+			return core.ShowName(in) + ", " + core.Where(s.Line, in)
+		}
+	}
 	return f.Name + ", " + core.Where(s.Line, strings.TrimPrefix(f.Name, "claim-")) // a definition's proof is named so (eval/define.go)
 }
 
@@ -369,6 +374,8 @@ type Func struct {
 	claims int
 	// Process says it is what a process does, so its crash is the process's and no operation of the target's: the scheduler's jump (RealizeOps, schedule.go). In memory only.
 	Process bool
+	// Within is the definition a line is written in, as a refusal names it: staging inlines, and what is refused in a definition is in the entry point that calls it. nil for one read from its text
+	Within func(line int32) string
 	// Every is given each claim not proven, where a refused program is asked for every refusal (eval/others.go); nil, the first is the function's
 	Every func(error)
 	// copies are the definitions' bodies staged in it, each at its call (copies.go). In memory only.

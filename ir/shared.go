@@ -261,6 +261,40 @@ func (w *waits) stmt(s *Stmt) {
 // PlantAloneUnasked lets an object another call may be using be changed as if it were held alone (TestACallThatMayOverlapHoldsWhatIsShared).
 var PlantCaptureUnasked, PlantPutInUnasked, PlantStepMayWait, PlantAloneUnasked bool
 
+// StepsEnd refuses a process one of whose steps is not proven to end (spec/processes.md §9): between two messages a process has the one thread its others wait for (kept-research §8 item 4), so
+// a step without an end holds every one of them, for ever. A loop round a `receive` owes the end of a round (sct.go's stepEdges), and any other its own.
+func StepsEnd(tg *emit.Target, f *Func) error {
+	if at := endlessAt(tg, f); at != "" && !PlantStepWithoutEnd {
+		return fmt.Errorf("%s: a process has a step that is not proven to end, and every other process waits for it (spec/processes.md §9). Give the loop a bound it counts to, "+
+			"`i >= n` and not `i == n`, or take a message in each round", at)
+	}
+	return nil
+}
+
+// endlessAt is where f's first loop not proven to end is, its own or one of a function of the program it calls: "" where each ends.
+func endlessAt(tg *emit.Target, f *Func) string {
+	at := ""
+	f.Walk(func(r *Region) {
+		for i := range r.Stmts {
+			s := &r.Stmts[i]
+			if at != "" {
+				return
+			}
+			if s.Op == OLoop && !s.Halts {
+				at = core.Where(s.Line, f.Name)
+			} else if s.Op == OCall {
+				if p, ok := tg.Prims.Get(s.Name); ok && p.Program && p.Endless {
+					at = core.Where(s.Line, f.Name) + ", in " + core.ShowName(s.Name)
+				}
+			}
+		}
+	})
+	return at
+}
+
+// PlantStepWithoutEnd lets a process run a step not proven to end, as before (TestAProgramWhoseStepMayNotEndIsRefused).
+var PlantStepWithoutEnd bool
+
 // crosses refuses to give a process, when it is started or in a message, what two may not hold at once (spec/processes.md §2): who sends keeps what it had.
 func crosses(tg *emit.Target, f *Func) error {
 	var err error

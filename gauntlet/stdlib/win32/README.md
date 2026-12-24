@@ -1,6 +1,6 @@
 # What Win32's declarations are read off
 
-`targets/win32` declares 5,840 functions of the Windows SDK's headers off this folder, beside the 131 declarations a person wrote (2026-12-24). This folder is the evidence, a row a name, and what a person says beside it. COM is set aside: no interface, no method.
+`targets/win32` declares 5,831 functions of the Windows SDK's headers off this folder, beside the 131 declarations a person wrote (2026-12-24). This folder is the evidence, a row a name, and what a person says beside it. COM is set aside: no interface, no method.
 
 | file | what it has |
 |---|---|

@@ -1,0 +1,123 @@
+// One page over a socket (winsock2.h): got from a server, or served once.
+//
+//	web get ADDRESS PORT PATH OUT     PATH of the HTTP server at ADDRESS, an IPv4 or an IPv6 address in numbers, into the file OUT
+//	web serve FILE                    FILE, to the first who asks at 127.0.0.1 and the port it says
+//
+// A socket is a stream of bytes: what a send took, or a recv gave, is any part of what is left, so each is a loop. HTTP/1.0 ends a page where the server closes.
+use llvm/str
+use os
+use result
+use win/print
+use windows/processthreadsapi
+use windows/winsock2
+use windows/ws2def
+use windows/ws2tcpip
+
+fn stop(why) { ignore(print.print_str("web: " ++ why)); processthreadsapi.ExitProcess(1) }
+
+fn failed(what) { stop(what ++ ", error " ++ decimal(winsock2.WSAGetLastError())) }
+
+// the socket address of an address in numbers and a port: a family, the port high byte first, and the address (ws2def.h)
+fn sockaddr(text ∈ String, port ∈ 0..2^16-1) where nulfree(text) {
+    var four := array { 0 : i ∈ 0..15 }
+    var six := array { 0 : i ∈ 0..15 }
+    if winsock2.htons(1) != 256 { stop("this machine puts the high byte first") }
+    if ws2tcpip.inet_pton(ws2def.AF_INET, text, four) == 1 {
+        alloc(array { if i == 0 { ws2def.AF_INET } else if i == 2 { port / 256 } else if i == 3 { port mod 256 } else if i >= 4 && i < 8 { four[i - 4] } else { 0 } : i ∈ 0..15 })
+    } else if ws2tcpip.inet_pton(ws2def.AF_INET6, text, six) == 1 {
+        alloc(array { if i == 0 { ws2def.AF_INET6 } else if i == 2 { port / 256 } else if i == 3 { port mod 256 } else if i >= 8 && i < 24 { six[i - 8] } else { 0 } : i ∈ 0..27 })
+    } else { stop("no address in numbers: " ++ text) }
+}
+
+fn number(s ∈ String) (r ∈ 0..2^16-1) {
+    b = str.utf8(s)
+    loop i = 0, n = 0 {
+        i >= len(b) && i > 0 && n < 2^16 -> n
+        i >= len(b) || b[i] < 48 || b[i] > 57 || n >= 2^16 -> { stop("no port: " ++ s); 0 }
+        else -> again(i + 1, n * 10 + b[i] - 48)
+    }
+}
+
+// all of b, sent
+fn sent(s, b ∈ Array(0..255)) {
+    loop i = 0 {
+        i >= len(b) -> ()
+        else -> {
+            n = winsock2.send(s, b[i:(if i + 2^20 < len(b) { i + 2^20 } else { len(b) })], 0)
+            if n < 1 || i + n > len(b) { failed("not sent") } else { again(i + n) }
+        }
+    }
+}
+
+// how long the head of an answer is, its empty line in it, or 0
+fn head(b, n) {
+    loop i = 0 {
+        i + 4 > n || i + 4 > len(b) -> 0
+        b[i] == 13 && b[i + 1] == 10 && b[i + 2] == 13 && b[i + 3] == 10 -> i + 4
+        else -> again(i + 1)
+    }
+}
+
+fn get(address ∈ String, port, path ∈ String, out) where nulfree(address) {
+    a = sockaddr(address, port)
+    s = winsock2.socket(a[0], ws2def.SOCK_STREAM, ws2def.IPPROTO_TCP)
+    if winsock2.connect(s, a) != 0 { failed("no connection") }
+    sent(s, str.utf8("GET " ++ path ++ " HTTP/1.0\r\nHost: " ++ address ++ "\r\n\r\n"))
+    var b := array { 0 : i ∈ 0..2^24-1 }
+    n = loop i = 0 {
+        i >= len(b) -> stop("more than 16 MB")
+        else -> {
+            r = winsock2.recv(s, b[i:len(b)], 0)
+            if r < 0 || i + r > len(b) { failed("not received") } else if r == 0 { i } else { again(i + r) }
+        }
+    }
+    ignore(winsock2.closesocket(s))
+    h = head(b, n)
+    if h < 13 || h > n || n > len(b) { stop("no answer of HTTP") }
+    else if b[9] != 50 || b[10] != 48 || b[11] != 48 { stop("the server says " ++ str.text_ascii(alloc(array { if b[9 + k] < 128 { b[9 + k] } else { 63 } : k ∈ 0..2 }))) }
+    else {
+        case os.WriteFile(out, b[h:n]) {
+            result.'ok(u) -> { ignore(u); ignore(print.print_str(out)) }
+            result.'err(e) -> { ignore(e); stop("cannot write " ++ out) }
+        }
+    }
+}
+
+fn serve(path) {
+    page = case os.ReadFile(path) {
+        result.'ok(b) -> b
+        result.'err(e) -> { ignore(e); stop("cannot read " ++ path) }
+    }
+    s = winsock2.socket(ws2def.AF_INET, ws2def.SOCK_STREAM, ws2def.IPPROTO_TCP)
+    if winsock2.bind(s, sockaddr("127.0.0.1", 0)) != 0 || winsock2.listen(s, 1) != 0 { failed("nothing to listen at") }
+    var a := array { 0 : i ∈ 0..15 }
+    var n := 16
+    if winsock2.getsockname(s, a, n) != 0 { failed("no name") }
+    ignore(print.print_str("port " ++ decimal(a[2] * 256 + a[3])))
+    var from := array { 0 : i ∈ 0..15 }
+    var m := 16
+    c = winsock2.accept(s, from, m)
+    ignore(winsock2.closesocket(s))
+    var q := array { 0 : i ∈ 0..2^16-1 }
+    loop i = 0 {
+        else -> {
+            r = winsock2.recv(c, q[i:len(q)], 0)
+            if r < 1 || i + r > len(q) { failed("no question") } else if head(q, i + r) > 0 { () } else if i + r >= len(q) { stop("too long a question") } else { again(i + r) }
+        }
+    }
+    sent(c, str.utf8("HTTP/1.0 200 OK\r\nContent-Length: " ++ decimal(len(page)) ++ "\r\n\r\n"))
+    sent(c, page)
+    ignore(winsock2.shutdown(c, winsock2.SD_SEND))
+    ignore(winsock2.closesocket(c))
+}
+
+export fn main() {
+    a = os.Args()
+    var w := array { 0 : i ∈ 0..407 }
+    if winsock2.WSAStartup(514, w) != 0 { stop("no Winsock 2.2") }
+    if len(a) == 6 && a[1] == "get" {
+        if !nulfree(a[2]) { stop("no address") } else { get(a[2], number(a[3]), a[4], a[5]) }
+    } else if len(a) == 3 && a[1] == "serve" { serve(a[2]) }
+    else { stop("get ADDRESS PORT PATH OUT, or serve FILE") }
+    ignore(winsock2.WSACleanup())
+}

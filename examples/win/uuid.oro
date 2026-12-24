@@ -1,0 +1,48 @@
+// UUIDs, made and read. Given nothing, it makes one no one else has, of the random kind. Given texts, it reads each and says it as RFC 9562 writes it, its version, and for one of version 1 the day it was made.
+use os
+use win/print
+use llvm/str
+use windows/guiddef
+use windows/minwinbase
+use windows/rpcdce
+use windows/timezoneapi
+
+fn letter(d ∈ 0..15) (0..127) { if d < 10 { 48 + d } else { 87 + d } }
+
+// n in hexadecimal, w digits of it
+fn hex(n ∈ 0..2^32-1, w ∈ 1..8) (String) { str.text_ascii(alloc(array { letter((n >> (4 * (w - 1 - k))) & 15) : k ∈ 0..w-1 })) }
+
+fn written(u) (String) {
+    b = u.Data4
+    hex(u.Data1, 8) ++ "-" ++ hex(u.Data2, 4) ++ "-" ++ hex(u.Data3, 4) ++ "-" ++ hex(b[0], 2) ++ hex(b[1], 2) ++ "-" ++
+        hex(b[2], 2) ++ hex(b[3], 2) ++ hex(b[4], 2) ++ hex(b[5], 2) ++ hex(b[6], 2) ++ hex(b[7], 2)
+}
+
+// the ticks between 1582-10-15, where a UUID's time begins, and 1601-01-01, where Windows's does
+gap = 5748192000000000
+
+fn made(u) (String) {
+    ticks = ((u.Data3 & 4095) * 2^48 + u.Data2 * 2^32 + u.Data1) - gap
+    if ticks < 0 { " of before 1601" } else {
+        (t, ok) = timezoneapi.FileTimeToSystemTime(record { dwLowDateTime : ticks % 2^32, dwHighDateTime : ticks / 2^32 })
+        if ok == 0 { "" } else { " of " ++ decimal(t.wYear) ++ "-" ++ (if t.wMonth < 10 { "0" } else { "" }) ++ decimal(t.wMonth) ++ "-" ++ (if t.wDay < 10 { "0" } else { "" }) ++ decimal(t.wDay) }
+    }
+}
+
+fn read(s) (String) {
+    if !nulfree(s) { "no UUID" } else {
+        (u, r) = rpcdce.UuidFromStringA(s)
+        v = u.Data3 / 4096
+        if r != 0 { "no UUID" } else { written(u) ++ " version " ++ decimal(v) ++ (if v == 1 { made(u) } else { "" }) }
+    }
+}
+
+export fn main() {
+    given = os.Args()
+    if len(given) < 2 {
+        (u, r) = rpcdce.UuidCreate()
+        ignore(print.print_str(if r == 0 { written(u) } else { "none was made" }))
+    } else {
+        loop i = 1 { i >= len(given) -> (); else -> { ignore(print.print_str(read(given[i]))); again(i + 1) } }
+    }
+}

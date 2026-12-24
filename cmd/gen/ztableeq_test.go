@@ -32,7 +32,7 @@ func TestTheDiagonalOfAnExportsTableOfZ(t *testing.T) {
 	emit.PlantDiagonalOfWordsOnly = true
 	_, err = onGo(t, src("Int"))
 	emit.PlantDiagonalOfWordsOnly = false
-	if err == nil || !strings.Contains(err.Error(), "does not verify") {
-		t.Errorf("no diagonal at a table of ℤ: %v, want the verifier's refusal: the case cannot fail", err)
+	if err == nil || !strings.Contains(err.Error(), "but a number is required here") {
+		t.Errorf("no diagonal at a table of ℤ: %v, want a table refused where a word is taken: the case cannot fail", err)
 	}
 }

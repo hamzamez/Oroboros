@@ -84,7 +84,7 @@ var setPlaces = []struct{ name, result, body, takes string }{
 	{"param table of text", "", "gu(□)", "tableS"},
 	{"param map", "", "gm(□)", "map"},
 	{"param map unread", "", "gn(□)", ""},
-	{"param option", "", "go(□)", "option"},
+	{"param option", "", "go(□)", "option|int"},
 	{"param record", "", "gr(□)", "record"},
 	{"param unread", "", "gx(□)", "int"},
 	{"payload", "", "case mk(□) { 'full(x) -> x; 'empty -> 0 }", "int"},

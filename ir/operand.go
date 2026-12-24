@@ -3,6 +3,7 @@ package ir
 import (
 	"fmt"
 	"strconv"
+	"strings"
 
 	"github.com/hamzamez/oroboros/core"
 	"github.com/hamzamez/oroboros/emit"
@@ -64,7 +65,7 @@ func setSaid(ty string) string {
 	if valueKind(ty) == "integer" {
 		return "Int"
 	}
-	return core.ShowSet(ty)
+	return strings.ReplaceAll(core.ShowSet(ty), "(..)", "(Int)")
 }
 
 // takes says the place x flows into.

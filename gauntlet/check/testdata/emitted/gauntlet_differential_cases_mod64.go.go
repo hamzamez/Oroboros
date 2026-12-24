@@ -4,28 +4,30 @@ package gauntlet
 
 import "math/big"
 
+var oroGentblf95db4a5e680f055___int = []int{0, 12345678901234567, 9223372036854775807, 4611686018427387904}
+
 func GenRun(v0 int) int {
-	v5 := []int{0, 12345678901234567, 9223372036854775807, 4611686018427387904}
-	v9 := (big.NewInt(int64(2)))
-	v12 := (big.NewInt(int64(1)))
-	v13 := (new(big.Int).Add((new(big.Int).Mul((big.NewInt(int64(v5[v0]))), v9)), v12))
-	v20 := []int{0, 12345678901234567, 9223372036854775807, 4611686018427387904}
-	v24 := (big.NewInt(int64(2)))
-	v27 := (big.NewInt(int64(1)))
-	v28 := (new(big.Int).Add((new(big.Int).Mul((big.NewInt(int64(v20[(3 - v0)]))), v24)), v27))
-	v31 := (big.NewInt(int64(3)))
-	v34 := (big.NewInt(int64(18446)))
-	v36 := (big.NewInt(int64(1000000000000000)))
-	v37 := (new(big.Int).Mul(v34, v36))
-	v39 := (big.NewInt(int64(744073709551615)))
-	v40 := (new(big.Int).Add(v37, v39))
-	v46 := (big.NewInt(int64(18446)))
-	v48 := (big.NewInt(int64(1000000000000000)))
-	v49 := (new(big.Int).Mul(v46, v48))
-	v51 := (big.NewInt(int64(744073709551615)))
-	v52 := (new(big.Int).Add(v49, v51))
-	v55 := (big.NewInt(int64(1000000007)))
-	v59 := (big.NewInt(int64(1000000009)))
-	return ((int((new(big.Int).Mod((new(big.Int).And((new(big.Int).Quo((new(big.Int).Mul(v13, v28)), v31)), v40)), v55)).Int64())) + (int((new(big.Int).Mod((new(big.Int).And((new(big.Int).Rsh((new(big.Int).Mul(v13, v28)), uint(5))), v52)), v59)).Int64())))
+	v1 := oroGentblf95db4a5e680f055___int
+	v5 := (big.NewInt(int64(2)))
+	v8 := (big.NewInt(int64(1)))
+	v9 := (new(big.Int).Add((new(big.Int).Mul((big.NewInt(int64(v1[v0]))), v5)), v8))
+	v12 := oroGentblf95db4a5e680f055___int
+	v16 := (big.NewInt(int64(2)))
+	v19 := (big.NewInt(int64(1)))
+	v20 := (new(big.Int).Add((new(big.Int).Mul((big.NewInt(int64(v12[(3 - v0)]))), v16)), v19))
+	v23 := (big.NewInt(int64(3)))
+	v26 := (big.NewInt(int64(18446)))
+	v28 := (big.NewInt(int64(1000000000000000)))
+	v29 := (new(big.Int).Mul(v26, v28))
+	v31 := (big.NewInt(int64(744073709551615)))
+	v32 := (new(big.Int).Add(v29, v31))
+	v38 := (big.NewInt(int64(18446)))
+	v40 := (big.NewInt(int64(1000000000000000)))
+	v41 := (new(big.Int).Mul(v38, v40))
+	v43 := (big.NewInt(int64(744073709551615)))
+	v44 := (new(big.Int).Add(v41, v43))
+	v47 := (big.NewInt(int64(1000000007)))
+	v51 := (big.NewInt(int64(1000000009)))
+	return ((int((new(big.Int).Mod((new(big.Int).And((new(big.Int).Quo((new(big.Int).Mul(v9, v20)), v23)), v32)), v47)).Int64())) + (int((new(big.Int).Mod((new(big.Int).And((new(big.Int).Rsh((new(big.Int).Mul(v9, v20)), uint(5))), v44)), v51)).Int64())))
 }
 

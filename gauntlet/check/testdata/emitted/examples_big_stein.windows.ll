@@ -1952,20 +1952,20 @@ entry:
 
 define nonnull dereferenceable(8) align 8 ptr @gen_main() #0 {
 entry:
-  %v5 = call ptr @nat.render(ptr @.num.1)
-  %v6 = getelementptr i8, ptr %v5, i64 0
-  %v7 = load i64, ptr %v6
-  %v8 = call i64 @"win/print.write~4ce98bf281"(ptr %v6, ptr %v5)
-  %v9 = call i64 @"win/print.write~76a6a97a8b"()
-  %v23 = call ptr @nat.render(ptr @.num.2)
-  %v24 = getelementptr i8, ptr %v23, i64 0
-  %v25 = load i64, ptr %v24
-  %v26 = call i64 @"win/print.write~4ce98bf281"(ptr %v24, ptr %v23)
-  %v27 = call i64 @"win/print.write~76a6a97a8b"()
-  %v29 = getelementptr i8, ptr @.str.1, i64 0
+  %v7 = call ptr @nat.render(ptr @.num.1)
+  %v8 = getelementptr i8, ptr %v7, i64 0
+  %v9 = load i64, ptr %v8
+  %v10 = call i64 @"win/print.write~4ce98bf281"(ptr %v8, ptr %v7)
+  %v12 = call i64 @"win/print.write~7635cf7e2b"(ptr @orotbl4568ab18181c7f18_i8)
+  %v28 = call ptr @nat.render(ptr @.num.2)
+  %v29 = getelementptr i8, ptr %v28, i64 0
   %v30 = load i64, ptr %v29
-  %v31 = call i64 @"win/print.write~3039689f36"(ptr %v29)
-  %v32 = call i64 @"win/print.write~76a6a97a8b"()
+  %v31 = call i64 @"win/print.write~4ce98bf281"(ptr %v29, ptr %v28)
+  %v33 = call i64 @"win/print.write~7635cf7e2b"(ptr @orotbl4568ab18181c7f18_i8)
+  %v37 = getelementptr i8, ptr @.str.1, i64 0
+  %v38 = load i64, ptr %v37
+  %v39 = call i64 @"win/print.write~3039689f36"(ptr %v37)
+  %v41 = call i64 @"win/print.write~7635cf7e2b"(ptr @orotbl4568ab18181c7f18_i8)
   ret ptr @.str.1
 }
 
@@ -100641,20 +100641,20 @@ entry:
   ret i64 0
 }
 
-define internal i64 @"win/print.write~76a6a97a8b"() #0 {
+define internal i64 @"win/print.write~7635cf7e2b"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
 entry:
   %.cell2 = alloca i32
   %.c1 = trunc i64 4294967285 to i32
-  %v1 = call ptr @GetStdHandle(i32 %.c1)
+  %v2 = call ptr @GetStdHandle(i32 %.c1)
   store i32 0, ptr %.cell2
-  %v2 = getelementptr i8, ptr %.cell2, i64 0
-  %.c3 = getelementptr inbounds i8, ptr @orotbl4568ab18181c7f18_i8, i64 8
+  %v3 = getelementptr i8, ptr %.cell2, i64 0
+  %.c3 = getelementptr inbounds i8, ptr %v0, i64 8
   %.c4 = getelementptr inbounds i8, ptr %.c3, i64 0
   %.c5 = sub i64 1, 0
   %.c6 = trunc i64 %.c5 to i32
-  %.c7 = call i32 @WriteFile(ptr %v1, ptr %.c4, i32 %.c6, ptr %v2, ptr null)
+  %.c7 = call i32 @WriteFile(ptr %v2, ptr %.c4, i32 %.c6, ptr %v3, ptr null)
   %v6 = sext i32 %.c7 to i64
-  %.c8 = load i32, ptr %v2
+  %.c8 = load i32, ptr %v3
   %v7 = zext i32 %.c8 to i64
   ret i64 0
 }

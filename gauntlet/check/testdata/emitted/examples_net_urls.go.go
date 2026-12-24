@@ -8,8 +8,6 @@ import "log"
 import "net/url"
 import "os"
 
-var oroGentbl6f4fbaffcc718fc8___any = []any{1099511627776}
-
 func GenMain() int {
 	v0 := (os.Args)
 	log.SetFlags(0)
@@ -30,8 +28,7 @@ func GenMain() int {
 				var v23 int
 				for ; ; v24 = (v24 + 1) {
 					if (v24 >= 1099511627776) {
-						v30 := oroGentbl6f4fbaffcc718fc8___any
-						log.Printf("more than %d lines", v30...)
+						log.Printf("more than %d lines", 1099511627776)
 						v23 = 1
 						break
 					}

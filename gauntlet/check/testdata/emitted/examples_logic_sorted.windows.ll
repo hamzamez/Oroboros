@@ -2,7 +2,6 @@
 
 target triple = "x86_64-pc-windows-msvc"
 
-@orotbld9bbadeb1cc64d02_i8 = private unnamed_addr constant { i64, [4 x i8] } { i64 4, [4 x i8] [i8 1, i8 3, i8 5, i8 8] }, align 8
 @orotblf1762ea766a0d3c6_i8 = private unnamed_addr constant { i64, [20 x i8] } { i64 20, [20 x i8] [i8 45, i8 57, i8 50, i8 50, i8 51, i8 51, i8 55, i8 50, i8 48, i8 51, i8 54, i8 56, i8 53, i8 52, i8 55, i8 55, i8 53, i8 56, i8 48, i8 56] }, align 8
 declare dllimport i32 @HeapFree(ptr, i32, ptr)
 declare dllimport i32 @WriteFile(ptr, ptr, i32, ptr, ptr)
@@ -14,17 +13,9 @@ declare void @llvm.trap()
 
 define range(i64 1, 9) i64 @gen_main() #0 {
 entry:
-  %.d1 = getelementptr inbounds i8, ptr @orotbld9bbadeb1cc64d02_i8, i64 8
-  %.e2 = getelementptr inbounds i8, ptr %.d1, i64 0
-  %.b3 = load i8, ptr %.e2
-  %v2 = zext i8 %.b3 to i64
-  %v3 = call i64 @"io.print_int#kept"(i64 %v2)
-  %.d5 = getelementptr inbounds i8, ptr @orotbld9bbadeb1cc64d02_i8, i64 8
-  %.e6 = getelementptr inbounds i8, ptr %.d5, i64 3
-  %.b7 = load i8, ptr %.e6
-  %v6 = zext i8 %.b7 to i64
-  %v7 = call i64 @"io.print_int#kept"(i64 %v6)
-  ret i64 %v7
+  %v1 = call i64 @"io.print_int#kept"(i64 1)
+  %v3 = call i64 @"io.print_int#kept"(i64 8)
+  ret i64 %v3
 }
 
 define internal range(i64 1, 9) i64 @"io.print_int#kept"(i64 range(i64 1, 9) %v0) #0 {

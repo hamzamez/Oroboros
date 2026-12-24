@@ -139,7 +139,8 @@ func GenMain() int {
 										break
 									}
 									v243 := (color.GrayModel)
-									v246, v247 := color.Color((v243.Convert((v15.At((v22 + v234), (v23 + v225)))))).(color.Gray)
+									v245 := (v243.Convert((v15.At((v22 + v234), (v23 + v225)))))
+									v246, v247 := color.Color(v245).(color.Gray)
 									var v248 int
 									if v247 {
 										v248 = int(v246.Y)

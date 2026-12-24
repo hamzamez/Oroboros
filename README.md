@@ -122,8 +122,8 @@ rejected and why.
 | | how | the numbers |
 |---|---|---|
 | **as fast as hand-written code** | seven benchmark programs against hand-written Go, JavaScript, Java, and C compiled by the same compiler, each the same algorithm | generated over hand-written: **1.001** on Go, **0.965** on JavaScript, **1.012** on Java, **0.978** on Windows ([gauntlet-2026-11-16](gauntlet/results/gauntlet-2026-11-16.md)); word frequency on Windows in the language's own map **1.08×**, the generic tally **0.98×** ([zerofill](gauntlet/results/zerofill-2026-12-07.md)) |
-| **no integer silently overflows** | an interval analysis against each platform's word; unproven means held as the integer itself, reported, or refused | **8,854 of 8,856** integer operations in the corpus proven, each counted once where the program writes it; the two left are a host map's count |
-| **loops stop** | size-change termination | **1,833 of 1,893** loops proven, each once; the rest read input, count through numbers past the word, or shrink a range from both ends, in ways the check does not see |
+| **no integer silently overflows** | an interval analysis against each platform's word; unproven means held as the integer itself, reported, or refused | **9,507 of 9,509** integer operations in the corpus proven, each counted once where the program writes it; the two left are a host map's count |
+| **loops stop** | size-change termination | **1,939 of 2,007** loops proven, each once; the rest read input, count through numbers past the word, or shrink a range from both ends, in ways the check does not see |
 | **every platform agrees** | 112 test programs built and run on every platform that accepts them, each required to print the same, correct answer | [gauntlet/differential/](gauntlet/differential/) |
 | **each rule is tested broken** | a fault is planted in every rule that decides what is legal, and its test must fail | over 600 faults, each named in the result that planted it in in [gauntlet/results/](gauntlet/results/) |
 | **nothing drifts by accident** | every emitted file, proof count and error message, on five platform targets, compared with a committed baseline | `go run ./cmd/check` |
@@ -159,7 +159,7 @@ against the SDK's prototypes.
 
 ## Current work
 
-*Updated 2026-12-23.* [docs/assessment-2026-12-23b.md](docs/assessment-2026-12-23b.md) scored the last round and kept this plan. Each
+*Updated 2026-12-24.* [docs/assessment-2026-12-24.md](docs/assessment-2026-12-24.md) scored the last round and kept this plan. Each
 earlier plan, and how it ended, is in the assessments in [docs/](docs/). The order is dependence's: a wrong answer first.
 
 The plan is **concurrency**. Its meaning is decided and nothing of it is built: a program is processes that send each other messages;
@@ -178,7 +178,7 @@ one may die and the others go on; and a program says nothing of threads, sizes o
 6. **Go's own concurrency**, in Go's layer: `go f()`, channels, `select`.
 7. **A platform's own files read as the language's trees**, before items 3 to 6. A double is written as its shortest decimal on every
    platform, Windows too ([f64text](gauntlet/results/f64text-2026-12-23.md)).
-8. **The platforms' libraries whole**, beside the rest: what is left of Go's, then the browser's, then Windows'.
+8. **The platforms' libraries whole**, beside the rest. Go's is at 9,289 of 9,433 names and the browser's is done; Windows' is being done.
 9. **The book's findings** as they come. A program's mistakes are told all at once ([others](gauntlet/results/others-2026-12-23.md)).
 
 Its first item is done: a value of the wrong set is refused wherever a program puts it, asked of 1,501 programs, every place by every

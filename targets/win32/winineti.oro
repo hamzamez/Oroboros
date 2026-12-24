@@ -26,6 +26,8 @@ module windows/winineti {
     pub set HTTP_PUSH_WAIT_HANDLE = host "HTTP_PUSH_WAIT_HANDLE__*"
     pub set HTTP_PUSH_WAIT_TYPE = -2^31..2^31-1
     pub set HTTP_WEB_SOCKET_BUFFER_TYPE = -2^31..2^31-1
+    pub set INTERNET_CACHE_CONTAINER_INFOA = record { dwCacheVersion ∈ minwindef.DWORD, lpszName ∈ basetsd.ULONG_PTR, lpszCachePrefix ∈ basetsd.ULONG_PTR, lpszVolumeLabel ∈ basetsd.ULONG_PTR, lpszVolumeTitle ∈ basetsd.ULONG_PTR }
+    repr INTERNET_CACHE_CONTAINER_INFOA c(dwCacheVersion, lpszName, lpszCachePrefix, lpszVolumeLabel, lpszVolumeTitle)
     pub set URLCACHE_ENTRY_INFO = record { pwszSourceUrlName ∈ basetsd.ULONG_PTR, pwszLocalFileName ∈ basetsd.ULONG_PTR, dwCacheEntryType ∈ minwindef.DWORD, dwUseCount ∈ minwindef.DWORD, dwHitRate ∈ minwindef.DWORD, dwSizeLow ∈ minwindef.DWORD, dwSizeHigh ∈ minwindef.DWORD, ftLastModifiedTime ∈ minwindef.FILETIME, ftExpireTime ∈ minwindef.FILETIME, ftLastAccessTime ∈ minwindef.FILETIME, ftLastSyncTime ∈ minwindef.FILETIME, pbHeaderInfo ∈ basetsd.ULONG_PTR, cbHeaderInfoSize ∈ minwindef.DWORD, pbExtraData ∈ basetsd.ULONG_PTR, cbExtraDataSize ∈ minwindef.DWORD }
     repr URLCACHE_ENTRY_INFO c(pwszSourceUrlName, pwszLocalFileName, dwCacheEntryType, dwUseCount, dwHitRate, dwSizeLow, dwSizeHigh, ftLastModifiedTime, ftExpireTime, ftLastAccessTime, ftLastSyncTime, pbHeaderInfo, cbHeaderInfoSize, pbExtraData, cbExtraDataSize)
     pub set URLCACHE_HANDLE = host "URLCACHE_HANDLE__*"

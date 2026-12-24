@@ -4,6 +4,8 @@ module windows/mmeapi {
     use windows/basetsd
     use windows/minwindef
     use windows/mmsyscom
+    pub set AUXCAPSA = record { wMid ∈ minwindef.WORD, wPid ∈ minwindef.WORD, vDriverVersion ∈ mmsyscom.MMVERSION, szPname ∈ Array(0..255), wTechnology ∈ minwindef.WORD, wReserved1 ∈ minwindef.WORD, dwSupport ∈ minwindef.DWORD }
+    repr AUXCAPSA c(wMid, wPid, vDriverVersion, szPname[32], wTechnology, wReserved1, dwSupport) pack(1)
     pub set HMIDI = host "HMIDI__*"
     pub set HMIDIIN = host "HMIDIIN__*"
     pub set HMIDIOUT = host "HMIDIOUT__*"
@@ -12,10 +14,20 @@ module windows/mmeapi {
     pub set HMIXEROBJ = host "HMIXEROBJ__*"
     pub set HWAVEIN = host "HWAVEIN__*"
     pub set HWAVEOUT = host "HWAVEOUT__*"
+    pub set MIDIINCAPSA = record { wMid ∈ minwindef.WORD, wPid ∈ minwindef.WORD, vDriverVersion ∈ mmsyscom.MMVERSION, szPname ∈ Array(0..255), dwSupport ∈ minwindef.DWORD }
+    repr MIDIINCAPSA c(wMid, wPid, vDriverVersion, szPname[32], dwSupport) pack(1)
+    pub set MIDIOUTCAPSA = record { wMid ∈ minwindef.WORD, wPid ∈ minwindef.WORD, vDriverVersion ∈ mmsyscom.MMVERSION, szPname ∈ Array(0..255), wTechnology ∈ minwindef.WORD, wVoices ∈ minwindef.WORD, wNotes ∈ minwindef.WORD, wChannelMask ∈ minwindef.WORD, dwSupport ∈ minwindef.DWORD }
+    repr MIDIOUTCAPSA c(wMid, wPid, vDriverVersion, szPname[32], wTechnology, wVoices, wNotes, wChannelMask, dwSupport) pack(1)
+    pub set MIXERCAPSA = record { wMid ∈ minwindef.WORD, wPid ∈ minwindef.WORD, vDriverVersion ∈ mmsyscom.MMVERSION, szPname ∈ Array(0..255), fdwSupport ∈ minwindef.DWORD, cDestinations ∈ minwindef.DWORD }
+    repr MIXERCAPSA c(wMid, wPid, vDriverVersion, szPname[32], fdwSupport, cDestinations) pack(1)
     pub set MIXERLINECONTROLSA = record { dwLineID ∈ minwindef.DWORD, dwControlID ∈ minwindef.DWORD, cControls ∈ minwindef.DWORD, cbmxctrl ∈ minwindef.DWORD, pamxctrl ∈ basetsd.ULONG_PTR }
     repr MIXERLINECONTROLSA c(cbStruct ∈ minwindef.DWORD = size, dwLineID, dwControlID, cControls, cbmxctrl, pamxctrl) pack(1)
     pub set WAVEFORMATEX = record { wFormatTag ∈ minwindef.WORD, nChannels ∈ minwindef.WORD, nSamplesPerSec ∈ minwindef.DWORD, nAvgBytesPerSec ∈ minwindef.DWORD, nBlockAlign ∈ minwindef.WORD, wBitsPerSample ∈ minwindef.WORD, cbSize ∈ minwindef.WORD }
     repr WAVEFORMATEX c(wFormatTag, nChannels, nSamplesPerSec, nAvgBytesPerSec, nBlockAlign, wBitsPerSample, cbSize) pack(1)
+    pub set WAVEHDR = record { lpData ∈ basetsd.ULONG_PTR, dwBufferLength ∈ minwindef.DWORD, dwBytesRecorded ∈ minwindef.DWORD, dwUser ∈ basetsd.DWORD_PTR, dwFlags ∈ minwindef.DWORD, dwLoops ∈ minwindef.DWORD, lpNext ∈ basetsd.ULONG_PTR, reserved ∈ basetsd.DWORD_PTR }
+    repr WAVEHDR c(lpData, dwBufferLength, dwBytesRecorded, dwUser, dwFlags, dwLoops, lpNext, reserved) pack(1)
+    pub set WAVEINCAPSA = record { wMid ∈ minwindef.WORD, wPid ∈ minwindef.WORD, vDriverVersion ∈ mmsyscom.MMVERSION, szPname ∈ Array(0..255), dwFormats ∈ minwindef.DWORD, wChannels ∈ minwindef.WORD, wReserved1 ∈ minwindef.WORD }
+    repr WAVEINCAPSA c(wMid, wPid, vDriverVersion, szPname[32], dwFormats, wChannels, wReserved1) pack(1)
     pub set WAVEOUTCAPSA = record { wMid ∈ minwindef.WORD, wPid ∈ minwindef.WORD, vDriverVersion ∈ mmsyscom.MMVERSION, szPname ∈ Array(0..255), dwFormats ∈ minwindef.DWORD, wChannels ∈ minwindef.WORD, wReserved1 ∈ minwindef.WORD, dwSupport ∈ minwindef.DWORD }
     repr WAVEOUTCAPSA c(wMid, wPid, vDriverVersion, szPname[32], dwFormats, wChannels, wReserved1, dwSupport) pack(1)
     pub fn waveOutGetNumDevs() (r ∈ minwindef.UINT) { host expr call waveOutGetNumDevs stdcall lib "winmm" }

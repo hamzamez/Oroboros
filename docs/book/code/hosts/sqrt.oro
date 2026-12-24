@@ -1,0 +1,20 @@
+use double
+use go/math
+use io
+use num
+
+fn show(x) {
+    case num.of_double(x) {
+        'some(d) -> io.print_line(double.decimal(d))
+        'none    -> io.print_line("no number")
+    }
+}
+
+export fn main() {
+    show(math.Sqrt(2))
+    show(math.Sqrt(0 - 1))
+    show(math.Inf(1))
+    show(math.Copysign(0, 0 - 1))
+    show(math.Floor(2.5))
+    io.print_line(double.decimal(math.Pi()))
+}

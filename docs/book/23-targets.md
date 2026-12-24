@@ -1435,6 +1435,131 @@ export fn main() {
 string, a Boolean or a double has one Go type and needs no saying. `Unmarshal` goes the other way. It is given a *place*,
 the cell `n`, and reads from the note that it holds an integer.
 
+### A double that may be no number
+
+Chapter 9 made `F64` a set of numbers: no NaN, no infinity, one zero. Go's `float64` has all three, and Go's functions
+answer in it. The declaration of `math.Sqrt` says whose set it is:
+
+<!-- part targets/go/math.oro -->
+```oro
+    pub fn Sqrt(x ∈ float64) (float64) pure { host expr "math.Sqrt(${x})" import "math" }
+```
+
+`float64` there is Go's own set, and it is not `F64`. So what `Sqrt` answers is not a number yet, and the language's
+`==` is refused of it:
+
+<!-- file docs/book/code/hosts/no-sqrt.oro -->
+```oro
+use go/fmt
+use go/math
+
+export fn main() {
+    x = math.Sqrt(2)
+    if x == 2 { fmt.Println("two") } else { fmt.Println("not two") }
+}
+```
+
+<!-- build go docs/book/code/hosts/no-sqrt.oro -->
+```
+oro: main, line 6: `go/math`.Sqrt(`…`) is the host's go.float64, which may be NaN or an infinity and is no number until it is read as one: `case num.of_double(`go/math`.Sqrt(`…`)) { 'some(x) -> …; 'none -> … }`, or the host's own operations
+```
+
+It would have been easy to compare and say nothing. But NaN is not equal to itself, so with it in the set `x == x` can
+be false, and every law of chapter 5 that a proof leans on goes with it. The refusal writes the way through.
+**`num.of_double`** reads a host's double and answers `'some` of a number, or `'none`:
+
+<!-- file docs/book/code/hosts/sqrt.oro -->
+```oro
+use double
+use go/math
+use io
+use num
+
+fn show(x) {
+    case num.of_double(x) {
+        'some(d) -> io.print_line(double.decimal(d))
+        'none    -> io.print_line("no number")
+    }
+}
+
+export fn main() {
+    show(math.Sqrt(2))
+    show(math.Sqrt(0 - 1))
+    show(math.Inf(1))
+    show(math.Copysign(0, 0 - 1))
+    show(math.Floor(2.5))
+    io.print_line(double.decimal(math.Pi()))
+}
+```
+
+<!-- run go docs/book/code/hosts/sqrt.oro -->
+```
+1.4142135623730951
+no number
+no number
+0
+2
+3.141592653589793
+```
+
+- The root of 2 is a number, and `d` in its arm is an `F64`, which `double.decimal` prints (§9.11).
+- The root of −1 is Go's NaN, and `math.Inf(1)` its infinity. Each is `'none`, and the program had to say what it does
+  then: there is no arm to forget, since a `case` covers every tag (chapter 11).
+- `math.Copysign(0, 0 - 1)` is Go's zero with a minus sign. It is read as 0, the one zero `F64` has.
+- `math.Floor(2.5)` is the double 2, and its text has no point.
+- `math.Pi()` needed no reading. Its declaration answers `F64`, because a constant cannot be NaN:
+
+<!-- part targets/go/math.oro -->
+```oro
+    pub fn Pi() (F64) pure { host expr "math.Pi" import "math" }
+```
+
+What `num.of_double` does in Go is one comparison, `math.Abs(x) <= math.MaxFloat64`, which NaN and both infinities
+fail. After it the value is a double of chapter 9, with every obligation and every guarantee that chapter gave one.
+
+### The host's text, in a table
+
+Chapter 10 said a host's string is the host's, `go.bytestring`, and that `go.text` brings one into `String`. The same
+holds of each entry of a table of them. `strings.Fields` cuts a text at its spaces and answers a table of Go's strings:
+
+<!-- file docs/book/code/hosts/no-fields.oro -->
+```oro
+use go/strings
+use io
+
+export fn main() {
+    words = strings.Fields("one two  three")
+    if len(words) > 1 { io.print_line(words[1] ++ "!") } else { io.print_line("too few") }
+}
+```
+
+<!-- build go docs/book/code/hosts/no-fields.oro -->
+```
+oro: main, line 6: in argument 1 of concat: `go/strings`.Fields("one two  three")[1] is the host's go.bytestring, but String is required here: go.text(…) is a host's text as one
+```
+
+Reading it out of the table did not change whose it is. With `go.text`:
+
+<!-- file docs/book/code/hosts/fields.oro -->
+```oro
+use go
+use go/strings
+use io
+
+export fn main() {
+    words = strings.Fields("one two  three")
+    if len(words) > 1 { io.print_line(go.text(words[1]) ++ "!") } else { io.print_line("too few") }
+}
+```
+
+<!-- run go docs/book/code/hosts/fields.oro -->
+```
+two!
+```
+
+The `if` is not decoration. How many words `Fields` finds is Go's to say, so `words[1]` owes the proof that there is a
+second one, as every read of a table does (chapter 14), and without the test the program is refused for that instead.
+
 ### A host that fails by throwing
 
 Go hands a failure back as a value, and chapter 17's `result` is read straight off it. Java does not: a method that
@@ -1629,6 +1754,8 @@ program, which hosts a given program is native to.
 - **Language names mean the same everywhere. A host's own names carry no such claim.**
 - **A function given to a host may be kept by it**, unless the declaration says it comes back,
   `ensure f' ↦ _`. A kept function's state is a `var` of `main`'s own block.
+- **A host's double is no number until it is read**: `num.of_double(x)` is `'some` of an `F64`, or `'none`
+  at NaN and the infinities. A host's text stays the host's when it is read out of a table, and `go.text` brings it in.
 - **A target may name its machine**: `windows-v3` is `windows` with `cpu "x86-64-v3"`, faster
   and runnable on fewer machines.
 

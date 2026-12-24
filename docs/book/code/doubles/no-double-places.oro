@@ -1,0 +1,6 @@
+use io
+use num
+
+export fn main() {
+    io.print_line(num.decimal(round(F64, 0.1), 2))
+}

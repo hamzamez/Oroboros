@@ -158,6 +158,12 @@ Last of that day (L204), ADR 0271 was accepted and its three items are taught. �
 `'rect(3, 4)` and matched as `'rect(w, h)`, with the pair given whole and a circle given two numbers as its edges; §11.8 and §11.10
 write it so too. §11.12 names another module's set, `shapes.Shape`, after the bare name is refused. §4.6 shows that what a block
 defines ends at its brace, and that its own name hides its file's.
+On 2026-12-24 (L206) a double got a text and a host's double a way in. §9.11 ends with "A double's text": `num.decimal` of a
+double refused, the rule of the shortest decimal with Steele and White, Python and Java for its history, `double.decimal` on
+three targets, and the text read back by an exact comparison; its closing "nothing prints a double yet" is gone. §23.7 has "A
+double that may be no number", Go's `math.Sqrt` refused under `==` and read by `num.of_double`, and "The host's text, in a table".
+The compiler's session had changed nine quoted refusals to name the function their line is in (L205), and chapter 23's browser
+declarations; the sentences beside them needed nothing.
 
 **The findings below name chapters and sections by the numbers of 2026-11-23**; the result
 documents and the ADRs keep the numbers of their day. Nothing specified and not built gets a
@@ -1797,19 +1803,37 @@ Rereading every chapter against the compiler of 2026-12-15 (`5dea4490`) found th
      line 8, the program is refused *main, line 5: a pattern of 3 name(s) takes apart a value of 2 components: a product is its
      components, each named once (products.md)*. The pattern is `area`'s and on line 8; line 5 is `area`'s header, and `main` is
      only where it is called from. `'rect((w, h, d))` says the same. The chapter shows the value of three parts, whose refusal
-     is exact, and not this pattern. (`repro/finding-354/`.)
+     is exact, and not this pattern. (`repro/finding-354/`.) **Fixed** (2026-12-23, L205): *area, line 8*. A refusal names
+     the function its line is in, and nine quoted refusals of eight chapters changed a name with it.
 355. **A set that is not `pub` is refused from another module as if it did not exist** (2026-12-23, §11.12): with `set Side =
      0..1000` in `shapes.oro` and no `pub`, `fn double(n ∈ shapes.Side)` in a file that uses `shapes` is refused *its header's
      parameter n names shapes.Side, which is no set: not one of the language's and not declared by target go … Declare it, import
      the module that does, or correct the name*. The module is imported and the name is correct; what is missing is `pub`. A
      function gets the exact words (§4.4): *module geometry defines twice and does not make it `pub`*. A name `shapes` never had,
      `shapes.Nope`, is refused in the same words as the private one. The chapter says the private one in a sentence.
-     (`repro/finding-355/`.)
+     (`repro/finding-355/`.) **Fixed in part** (2026-12-23, L205): *module shapes defines the set Side and does not make it
+     `pub`*; what is left is finding 359.
 356. **A header that names no set is followed by a refusal that only follows from it** (2026-12-23, §11.12): `fn double(n ∈ Side)
      (0..2000) { n * 2 }`, with no `Side` anywhere, is told twice: *double: its header's parameter n names Side, which is no set
      …*, and then *double, line 3: the body does not establish 0 <= result && result <= 2000; its result is [-inf, +inf]*. The
      second is true only because the first left `n` with no set, and §0.3 says a mistake that follows from another is not told.
      The chapter's refused header answers `0..4` from constants, so it prints the first line alone. (`repro/finding-356/`.)
+     **Fixed** (2026-12-23, L205): a refused header's result is no longer asked.
+357. **An integer past the word is not rounded onto `F64` while compiling** (2026-12-24, §9.11): `round(F64, 2^70)` is refused,
+     *round(F64, `1180591620717411303424`) must be within ±2^53, where it is one: not proven (it is in
+     [1.1805916207174113e+21, 1.1805916207174113e+21])*, and so are `10^21` and `9223372036854775808`. Each is a constant, and
+     2⁷⁰ is a double exactly. `round(F64, 1e21)`, the same number as `10^21` written as a decimal, folds and prints `1e+21`, and
+     so do `2^53 + 1` and `9223372036854775807`: the line is `int64`'s end, which is no line of the language's. The chapter
+     writes its large doubles as decimals. (`repro/finding-357/`.)
+358. **A double given to `num.decimal` is refused in the library's own words** (2026-12-24, §9.11):
+     `num.decimal(round(F64, 0.1), 2)` is refused *main: x * 100 is a number of N made from doubles and not rounded …*. `x` and
+     `* 100` are `num.decimal`'s, no line is said, and nothing says that `num.decimal` takes no double or that
+     `double.decimal` is a double's text. The chapter quotes it and explains whose `x * 100` it is. (`repro/finding-358/`.)
+359. **A private set is said private only where its module has another that is `pub`** (2026-12-24, §11.12): with `set Level =
+     0..100` and `pub fn room` in `tanks.oro`, `fn twice(l ∈ tanks.Level)` in a file that uses `tanks` is still refused *names
+     tanks.Level, which is no set … Declare it, import the module that does, or correct the name*. Add `pub set Other = 0..5`
+     to `tanks.oro` and the same line is refused *module tanks defines the set Level and does not make it `pub`*, L205's good
+     message. The chapter says a private set is refused and quotes neither. (`repro/finding-359/`.)
 
 A chapter is also allowed to teach something that is not about this language. Chapter 3's last
 section is Church encodings, because the compiler's own vector type turns out to be one; chapter

@@ -78,6 +78,7 @@ func TestAHostsDoubleIsNoNumber(t *testing.T) {
 		{"one arm of two, in order", of("if (if n < 3 { x } else { y }) < 1 { 1 } else { 2 }", "Int"), late},
 		{"an entry beside a number", of("t = array { x, y }; if t[n % 2] < 1 { 1 } else { 2 }", "Int"), late},
 		{"an entry that is the number", of("t = array { x, y }; if t[0] < 1 { 1 } else { 2 }", "Int"), ""},
+		{"integers in a table of them", "use go\nuse go/sort\nexport fn f(n ∈ 0..9) (Bool) { sort.Float64sAreSorted(array { 1, n, 3 }) }", ""},
 		{"kept beside a number", of("t = array { x, y, 1.5, 2 }; t[n % 4]", "go.float64"), ""},
 		{"answered as the host's", of("y", "go.float64"), ""},
 		{"a number where the host's is wanted", of("math.Max(x, 1)", "go.float64"), ""},

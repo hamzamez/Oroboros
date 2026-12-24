@@ -49,9 +49,15 @@ func inChrome(t *testing.T, name, script string, handle map[string]http.HandlerF
 	defer srv.Close()
 	chromes <- struct{}{}
 	defer func() { <-chromes }()
-	b, err := program(chrome, "--headless=new", "--disable-gpu", "--no-first-run", "--user-data-dir="+filepath.Join(dir, "profile"),
-		"--virtual-time-budget=5000", "--dump-dom", srv.URL+"/").Output()
-	if err != nil && !errors.Is(err, exec.ErrWaitDelay) { // Chrome ended well, and a child of its held the output a little longer: the page is whole
+	return chromeOf(t, chrome, dir, srv.URL+"/", "--virtual-time-budget=5000")
+}
+
+// chromeOf is a page as Chrome leaves it, headless, its profile in dir. Where Chrome ends well and a child of its holds the output a little longer, the page is whole.
+func chromeOf(t *testing.T, chrome, dir, url string, flags ...string) string {
+	t.Helper()
+	args := append([]string{"--headless=new", "--disable-gpu", "--no-first-run", "--user-data-dir=" + filepath.Join(dir, "profile")}, flags...)
+	b, err := program(chrome, append(args, "--dump-dom", url)...).Output()
+	if err != nil && !errors.Is(err, exec.ErrWaitDelay) {
 		t.Fatalf("Chrome: %v", err)
 	}
 	time.Sleep(500 * time.Millisecond) // Chrome's children let the profile go

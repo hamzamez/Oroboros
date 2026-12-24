@@ -26,17 +26,17 @@ fn say(id ∈ String, s ∈ String) () {
     }
 }
 
-fn rad(d) { js.fmul(d, js.fdiv(Math.PI(), 180)) }
-fn hav(a) { s = Math.sin(js.fdiv(a, 2)); js.fmul(s, s) }
+fn rad(d) { js.`f*`(d, js.`f/`(Math.PI(), 180)) }
+fn hav(a) { s = Math.sin(js.`f/`(a, 2)); js.`f*`(s, s) }
 
 // metres between two places, each its latitude and longitude
-fn metres(f1 ∈ F64, l1 ∈ F64, f2 ∈ F64, l2 ∈ F64) (F64) {
-    c = js.fmul(Math.cos(rad(f1)), Math.cos(rad(f2)))
-    h = js.fadd(hav(rad(js.fsub(f2, f1))), js.fmul(c, hav(rad(js.fsub(l2, l1)))))
-    js.fmul(12742000, Math.atan2(Math.sqrt(h), Math.sqrt(js.fsub(1, Math.min(1, h)))))
+fn metres(f1 ∈ js.number, l1 ∈ js.number, f2 ∈ js.number, l2 ∈ js.number) (js.number) {
+    c = js.`f*`(Math.cos(rad(f1)), Math.cos(rad(f2)))
+    h = js.`f+`(hav(rad(js.f_(f2, f1))), js.`f*`(c, hav(rad(js.f_(l2, l1)))))
+    js.`f*`(12742000, Math.atan2(Math.sqrt(h), Math.sqrt(js.f_(1, Math.min(1, h)))))
 }
 
-fn whole(x ∈ F64) (String) {
+fn whole(x ∈ js.number) (String) {
     y = Math.round(x)
     if js.safe(y) { decimal(js.word_of(y)) } else { "?" }
 }

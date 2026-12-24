@@ -54,6 +54,8 @@ The old pass, which followed host's doubles through the IR, had the case of a lo
 - √2, √−1, +∞, −0 read by one program on Go, Java and JavaScript: `1.41…`, none, none, `0`, on all three. A map, a variant and a table of the host's doubles run on the three.
 - Every hand declaration against its host; the browser's 8,763 members against WebIDL and TypeScript.
 - The corpus on four targets: two programs refused, `table/dot` and `native/filter-go`, whose headers said `F64` of a sum Go computed. Each now says `go.float64`.
+- Ten pages of the browser were refused, which my sweep had not in its list and the check found: `Math.floor`, `parseFloat`, a video's time answer `js.number`. `js.safe` and `js.word_of` take one now, `js` has its own `f+`, `f*` and the rest as Go and Java have, and six headers say `js.number`.
+  An integer in a table of doubles is a double, as at a parameter.
 
 ## Paid and bought
 

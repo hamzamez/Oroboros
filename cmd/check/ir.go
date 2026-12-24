@@ -192,7 +192,8 @@ func (c *checker) ir() result {
 // 1887: examples/native/report-win.oro brings 23, 15 of them on windows, `double.decimal`'s products of two words, whose ends the text gives apart; the entries of static data are
 // read at their index since, 62 fewer (f64text-2026-12-23).
 // 1898: teams 9 and sums 4 on Go, a callback's variables by its claim, a row's place by i*size + k < len, which is between values, and what a map holds by its set (golib3-tools-2026-12-23).
-const mostOwed = 1898
+// 1938: the browser's pages, chart 12, mandel 9, tone 8, filter 7, hash 5, a number the host's `safe` decodes and its products, a digest's half bytes; servrpc 1 (hostdouble-2026-12-24).
+const mostOwed = 1938
 
 func countEmittedN(outs []outcome) int {
 	n := 0

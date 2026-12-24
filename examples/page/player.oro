@@ -29,7 +29,7 @@ fn say(id ∈ String, s ∈ String) () {
 }
 
 // 3:07, and a dash for a length nobody knows: before the file is read it is no number, and of a radio it has no end
-fn clock(t ∈ F64) (String) {
+fn clock(t ∈ js.number) (String) {
     s = Math.floor(t)
     if js.safe(s) { n = js.word_of(s); if n < 0 { "-" } else { decimal(n / 60) ++ ":" ++ (if n % 60 < 10 { "0" } else { "" }) ++ decimal(n % 60) } } else { "-" }
 }

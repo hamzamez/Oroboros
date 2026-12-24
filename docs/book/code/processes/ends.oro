@@ -1,0 +1,16 @@
+use go
+use io
+
+set Msg = 'square(0..81) ∪ 'stop
+
+export fn main() () receive Msg {
+    me = self
+    loop k = 1 {
+        k > 3 -> ()
+        else -> { go.go(fn() { send(me, 'square(k * k)) }); again(k + 1) }
+    }
+    loop sum = 0, n = 0 {
+        n >= 3 -> ignore(io.print_int(sum))
+        else -> receive { 'square(s) -> again(sum + s, n + 1) }
+    }
+}

@@ -927,8 +927,8 @@ is that map.
 A table of who is connected, a cache of answers, a list of jobs still to do: each of these
 loses entries as well as gaining them. A map that could only grow would have to keep a mark
 for "gone" beside every value, and would count the gone among its keys for ever. So a key can
-be taken out. `remove(m, k)` is a function of the language that is lent the map, as an `inout`
-parameter is:
+be taken out, with `remove(m, k)`. It is written as a call because it is one: `remove` is a
+function of the language, and it is *lent* the map, as `bump` was lent it in §16.5.
 
 <!-- file docs/book/code/state/remove.oro -->
 ```oro
@@ -961,12 +961,40 @@ export fn main() {
 - **`remove(room, "bob")`** takes the key out. The map has two keys, and a lookup of `"bob"`
   answers `'none`, exactly as if it had never been stored.
 - **`remove(room, "dan")`** removes a key that is not there, and nothing happens. It is not a
-  failure and it is not refused. "Make sure this key is absent" is what the statement means,
+  failure and it is not refused. "Make sure this key is absent" is what the call means,
   and it is true afterwards either way. A program that needs to know whether the key *was*
   there asks first, with a `case` on `m[k]`.
 
-Like a store, it changes a map, so it wants a map that can change. One that is a value is
-refused:
+If `remove` could be written in this language, its header would be this one, for every kind of
+key `K` and of value `V`:
+
+```oro
+fn remove(m ∈ Map(K, V) inout, k ∈ K) ()
+```
+
+It answers nothing. All it does is in the word `inout`: the map it was lent is, afterwards, the
+same map without `k`. And the header's two claims are checked as any header's are. The key is
+one of the map's kind of key:
+
+<!-- file docs/book/code/state/no-remove-key.oro -->
+```oro
+use io
+
+export fn main() {
+    var room := map(8)
+    room["ada"] := 1
+    remove(room, 7)
+    io.print_int(len(room))
+}
+```
+
+<!-- gen go docs/book/code/state/no-remove-key.oro -->
+```
+oro: main, line 6: a key is Int, and every key of this map is in String
+```
+
+And the map is one that can be lent, which is to say one that can change. A map that is a value
+is refused:
 
 <!-- file docs/book/code/state/no-remove-value.oro -->
 ```oro
@@ -984,6 +1012,87 @@ export fn main() { io.print_int(without(map { "ada" : 1, "bob" : 1 }, "bob")) }
 ```
 oro: without, line 4: `remove` takes an entry out of a map a `var` holds, and what is given here, a map, is a value, which never changes: a name bound with `=`, or a parameter without `inout` (ADR 0047)
 ```
+
+The message names the two ways out. A parameter *with* `inout` is a map that was lent to you,
+and what was lent to you, you may lend on. So the question the list above left open, "was the
+key there?", is a function of four lines:
+
+<!-- file docs/book/code/state/leaves.oro -->
+```oro
+use io
+
+fn leaves(room ∈ Map(String, Int) inout, who ∈ String) (Bool) {
+    was = case room[who] { 'some(_) -> true; 'none -> false }
+    remove(room, who)
+    was
+}
+
+export fn main() {
+    var room := map(8)
+    room["ada"] := 1
+    room["bob"] := 1
+    io.print_line(if leaves(room, "bob") { "bob left" } else { "bob was not here" })
+    io.print_line(if leaves(room, "dan") { "dan left" } else { "dan was not here" })
+    io.print_int(len(room))
+}
+```
+
+<!-- run go docs/book/code/state/leaves.oro -->
+```
+bob left
+dan was not here
+1
+```
+
+`main` lends its `room` to `leaves`, and `leaves` lends it to `remove`. There is one map all
+the way down, and it is `main`'s.
+
+### Two edges
+
+**The map is named.** `remove` takes the name of a `var`, or of an `inout` parameter. A map
+that is one part of a record is not lent to it yet:
+
+<!-- file docs/book/code/state/no-remove-field.oro -->
+```oro
+use io
+
+export fn main() {
+    var club := record { name : "chess", members : map { 1 : 10, 2 : 20 } }
+    remove(club.members, 1)
+    io.print_int(len(club.members))
+}
+```
+
+<!-- gen go docs/book/code/state/no-remove-field.oro -->
+```
+oro: main, line 5: `remove` is lent a map a `var` holds, by its name, and is given a key, `remove(m, k)` (docs/spec/maps.md §3.4); what is given here in the map's place is a map
+```
+
+Read the message for its first half. `club.members` is a map, as the last words say, but it is
+not the *name* of a `var`: the `var` is `club`. Until this is built, a map that loses keys
+lives in a `var` of its own, beside the record and not inside it.
+
+**`remove` is a name, and not a word of the language.** `if` and `loop` are words: no program
+can have a function called `loop`. `remove` is a function that happens to be there already, so
+a program with a `remove` of its own means its own:
+
+<!-- file docs/book/code/state/own-remove.oro -->
+```oro
+use io
+
+// what is left of n marbles when k are taken, and never less than none
+fn remove(n ∈ 0..100, k ∈ 0..100) (0..100) { if n >= k { n - k } else { 0 } }
+
+export fn main() { io.print_int(remove(10, 3)) }
+```
+
+<!-- run go docs/book/code/state/own-remove.oro -->
+```
+7
+```
+
+In that file a key cannot be taken out of a map, because `remove` is the marbles' now. A program
+that wants both gives its own function another name.
 
 ### Does the room come back?
 
@@ -1089,8 +1198,9 @@ oro: digits: its header's parameter m has its map's keys in 0..9, and a map's ke
   the input, or under `len(m) < c`.
 - **Ask the map the question whose answer you want next.** Two Sum looks up the number that
   would complete the one in hand, and one pass replaces every pair.
-- **`remove(m, k)` takes a key out, and does nothing where it is absent.** It is not known to
-  make room: a store after it wants its guard.
+- **`remove(m, k)` takes a key out, and does nothing where it is absent.** It is a function
+  that is lent the map, so the map is a `var` or an `inout` parameter, given by its name. It
+  is not known to make room: a store after it wants its guard.
 - **A value read back is bounded by what was stored**, so a count kept in a map needs no guard
   where the loop that counts is the loop that bounds it.
 - **Two maps are equal when they hold the same keys with the same values.**
@@ -1107,6 +1217,8 @@ Not built, each waiting for a program that needs it:
 - **A map with no bound at all.**
 - **That a key is there, as a fact.** So a `remove` is not known to make room (§16.6), and a
   store under a key just looked up is still asked for room.
+- **A key taken out of a map that is a part of a record** (§16.6): `remove` is lent a map by
+  its name.
 - **A number with a point as a map's value** (chapter 9).
 - **A map of pairs handed to an entry point by its host.** One of integers or text is: Go's own
   `map[string]int` is a `Map(String, Int)`.
@@ -1115,8 +1227,9 @@ Not built, each waiting for a program that needs it:
 The decisions behind the chapter, each with what was rejected: a map is state in a scope, as a
 buffer is ([ADR 0058](../decisions/0058-a-map-buffer-is-a-state-binder-holding-a-map.md)); its
 capacity is a claim about how many keys it holds
-([0121](../decisions/0121-a-maps-capacity-is-a-claim-on-its-len.md)); a key is removed by a statement, total
-([0279](../decisions/0279-a-key-is-removed-by-writing-that-it-is-absent.md)); on the hosts without a
+([0121](../decisions/0121-a-maps-capacity-is-a-claim-on-its-len.md)); to remove a key is total, and means that the key is absent
+([0279](../decisions/0279-a-key-is-removed-by-writing-that-it-is-absent.md)), and it is done by a function that is lent the map
+([0288](../decisions/0288-a-key-is-removed-by-a-function-that-is-lent-the-map.md)); on the hosts without a
 map it is a table of cells, made after everything is proven
 ([0120](../decisions/0120-a-map-on-the-llvm-layer-is-realized-after-the-decision.md)), which
 grows with what it holds

@@ -1,0 +1,3 @@
+use time
+
+export fn since(t ∈ 0..2^43-1) (Nat) { time.now() - t }

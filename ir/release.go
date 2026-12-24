@@ -2,6 +2,7 @@ package ir
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 
 	"github.com/hamzamez/oroboros/core"
@@ -79,7 +80,7 @@ type relCtx struct {
 	keysIn      []keyMove
 	borrows     []borrowExt
 	dropOf      map[V]int
-	borrowOf    map[V]V       // a String read out of a table's cell: its owner, the table
+	borrowOf    map[V][]V     // a String read out of a table's cell: its owner, the table, or each table that lent that one what it holds
 	elemRead    []elemAt      // each String read out of a table of Strings, a borrow where the table owns its elements
 	strIn       []keyMove     // each String moved into a table of Strings that owns its elements
 	strOwns     map[V]bool    // the classes of tables of Strings whose every element stored is a word or the empty literal
@@ -377,10 +378,19 @@ func (c *relCtx) apply(m modes, s *Stmt, at loc, add func(V, use), edge func(to,
 		}
 		return
 	}
-	if c.borrowOf == nil {
-		c.borrowOf = map[V]V{}
+	c.lentBy(m.lent, c.rootOf(m.lender))
+}
+
+// lentBy says that owner lends e, beside whoever does already; it is false where that was known.
+func (c *relCtx) lentBy(e, owner V) bool {
+	if slices.Contains(c.borrowOf[e], owner) {
+		return false
 	}
-	c.borrowOf[m.lent] = c.rootOf(m.lender)
+	if c.borrowOf == nil {
+		c.borrowOf = map[V][]V{}
+	}
+	c.borrowOf[e] = append(c.borrowOf[e], owner)
+	return true
 }
 
 // A TABLE OF STRINGS OWNS ITS WORDS (containment-research §7, plan item 14): where every String stored into a table's class
@@ -437,45 +447,56 @@ func (c *relCtx) containStrings() {
 	}
 	for _, e := range c.elemRead {
 		if c.strOwns[find(c.rootOf(e.tab))] && (!PlantStrElemUnborrowed || c.w11) {
-			c.lend(e)
+			c.lentBy(e.res, c.rootOf(e.tab))
 		}
 	}
 	// A TABLE LENDS WHAT IT WAS LENT: `keys(m)[0]` is m's still, and a word of a table the caller gave is the caller's. One whose words are neither its own nor another's here
 	// lends nothing: each was kept where it was put. A word lent may be put in a table that then lends too, so this is asked again until nothing is added.
+	// WHO LENDS IT IS WHO LENT THE TABLE ITS WORDS, and not the table, which may end before the word does: said to be the table's, `ks = keys(m)`, whose words are moved about in it
+	// as they are sorted, was used after each move of it, and given back by nobody (threeleaks-2026-12-24).
 	if PlantLentIsNotLentOn && !c.w11 {
 		return
 	}
-	lends := map[V]bool{} // the classes that hold another's
+	lenders := map[V][]V{} // of each class of tables that holds another's, whose
 	for _, p := range c.f.Params {
-		lends[find(c.rootOf(p))] = true
+		cls := find(c.rootOf(p))
+		lenders[cls] = append(lenders[cls], c.rootOf(p))
 	}
 	for changed := true; changed; {
 		changed = false
-		lent := map[V]bool{}
-		for b := range c.borrowOf {
-			lent[find(b)] = true
+		lent := map[V][]V{}
+		for _, b := range sorted(c.borrowOf) {
+			for _, o := range c.borrowOf[b] {
+				if !slices.Contains(lent[find(b)], o) {
+					lent[find(b)] = append(lent[find(b)], o)
+				}
+			}
 		}
 		for _, st := range c.stored {
-			if cls := find(c.rootOf(st.via)); lent[find(st.a)] && !lends[cls] {
-				lends[cls], changed = true, true
+			cls := find(c.rootOf(st.via))
+			for _, o := range lent[find(st.a)] {
+				if !slices.Contains(lenders[cls], o) {
+					lenders[cls], changed = append(lenders[cls], o), true
+				}
 			}
 		}
 		for _, e := range c.elemRead {
-			if _, ok := c.borrowOf[e.res]; !ok && lends[find(c.rootOf(e.tab))] {
-				c.lend(e)
-				changed = true
+			cls := find(c.rootOf(e.tab))
+			if c.strOwns[cls] {
+				continue // its own
+			}
+			for _, o := range lenders[cls] {
+				if PlantLentByTheHolder && !c.w11 {
+					o = c.rootOf(e.tab)
+				}
+				changed = c.lentBy(e.res, o) || changed
 			}
 		}
 	}
 }
 
-// lend has a table lend an element read out of it.
-func (c *relCtx) lend(e elemAt) {
-	if c.borrowOf == nil {
-		c.borrowOf = map[V]V{}
-	}
-	c.borrowOf[e.res] = c.rootOf(e.tab)
-}
+// PlantLentByTheHolder says a word read out of a table of others' words is that table's, as before: keys(m) was given back by nobody (TestATableOfAnothersWordsIsGivenBack).
+var PlantLentByTheHolder bool
 
 // PlantLentIsNotLentOn has a table lend a word only where it owns it, as before: a key read out of `keys(m)` was read after m was given back (TestAKeyOfKeysIsTheMaps).
 var PlantLentIsNotLentOn bool
@@ -635,6 +656,9 @@ func (c *relCtx) classes() func(V) V {
 // owning its words may then not be found by its drop, or another class taken for it (TestAClassIsNamedByItsLeastMember).
 var PlantClassRootByOrder bool
 
+// PlantOneOwnerOfAChoice keeps one owner of a word that is one table's or another's, as before: `if c { a[1] } else { b[2] }` was read after b was given back (TestAWordOfOneOfTwoTablesIsBoths).
+var PlantOneOwnerOfAChoice bool
+
 // extendBorrows makes each borrow out of a table a use of the table (containment-research §2). A borrow's class, the
 // values the moves' edges join it to (an `if` joining it with a literal, a loop carrying it), is no storage of the owner,
 // so nothing in it moves the owner; each use of it is the owner's use, an escape the owner's escape. A borrow stored into
@@ -645,13 +669,21 @@ func (c *relCtx) extendBorrows() {
 		return
 	}
 	find := c.classes()
-	owner := map[V]V{} // a borrow class: its owner
-	for b, t := range c.borrowOf {
-		owner[find(b)] = t
+	owners := map[V][]V{} // a borrow class: its owners, for a word that is one of two tables' is both's
+	for _, b := range sorted(c.borrowOf) {
+		cls := find(b)
+		for _, t := range c.borrowOf[b] {
+			if PlantOneOwnerOfAChoice && !c.w11 {
+				owners[cls] = nil
+			}
+			if !slices.Contains(owners[cls], t) {
+				owners[cls] = append(owners[cls], t)
+			}
+		}
 	}
 	for _, st := range c.stored {
-		t, ok := owner[find(st.a)]
-		if !ok || PlantKeyReadUnborrowed && !c.w11 {
+		ts := owners[find(st.a)]
+		if len(ts) == 0 || PlantKeyReadUnborrowed && !c.w11 {
 			continue
 		}
 		for k, u := range c.uses[st.a] {
@@ -659,17 +691,21 @@ func (c *relCtx) extendBorrows() {
 				c.uses[st.a][k].kind = useBorrow
 			}
 		}
-		c.borrows = append(c.borrows, borrowExt{t, st.via})
+		for _, t := range ts {
+			c.borrows = append(c.borrows, borrowExt{t, st.via})
+		}
 	}
 	// a borrowed String whose address a map's cell holds: the map is a borrower of its owner
 	for _, k := range c.keysIn {
-		if t, ok := owner[find(k.k)]; ok {
+		for _, t := range owners[find(k.k)] {
 			c.borrows = append(c.borrows, borrowExt{t, k.tab})
 		}
 	}
 	vias := map[V][]V{} // each owner's classes of uses: its borrows' and its borrowers'
-	for cls, t := range owner {
-		vias[t] = append(vias[t], cls)
+	for _, cls := range sorted(owners) {
+		for _, t := range owners[cls] {
+			vias[t] = append(vias[t], cls)
+		}
 	}
 	for _, b := range c.borrows {
 		vias[b.owner] = append(vias[b.owner], find(c.rootOf(b.via)))

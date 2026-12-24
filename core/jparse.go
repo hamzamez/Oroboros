@@ -704,6 +704,9 @@ func (p *parser) itemUnlined() ([]Decl, map[string][]string, error) {
 		// A NOTATION IS A DEFINITION (ADR 0251 item 2) whose last parameter is a block's text; what makes it a keyword is the
 		// line `pub notation NAME` an importer reads, so here it is a definition as `fn`'s
 		p.next()
+		if t := p.peek(); t.kind == tIdent && formWords[t.text] && !PlantFormWordDefined {
+			return nil, nil, p.errorf("a definition named `%s`: the word begins a form of the language, so nothing could call it; choose another name", t.text)
+		}
 		name := p.name()
 		claimAt := p.nextAt()
 		lam, err := p.lamHeader(false)
@@ -4353,3 +4356,9 @@ func (p *parser) notation(callee string) (Expr, error) {
 	call := &Apply{Fn: &Var{Name: callee}, Args: append(args, &Lit{T: Str(b.text)})}
 	return &Apply{Fn: &Var{Name: NotationName}, Args: []Expr{&Lit{T: Int(int64(b.first))}, &Lit{T: Int(int64(b.indent))}, call}}, nil
 }
+
+// formWords are the words that begin a form wherever they stand, so that a definition so named is called by nothing: `case(3)` reads as a `case`. The words that are Σ_L's own names, `if` and `loop` among them, are refused as such where a module is resolved.
+var formWords = map[string]bool{"fn": true, "var": true, "case": true, "try": true, "expect": true, "again": true}
+
+// PlantFormWordDefined lets a definition be named by a word that begins a form, as before: `fn case(n) …` was accepted and called by nothing (TestADefinitionIsNoFormsWord).
+var PlantFormWordDefined bool

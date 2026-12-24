@@ -283,14 +283,19 @@ func (e *ev) slotOf(l int, set, host string) slot {
 }
 
 // plainSet is a set of a value whose set nothing says, where its kind has one.
-func (e *ev) plainSet(v Val) string {
+func (e *ev) plainSet(v Val, name string) string {
 	switch e.sortOf(v) {
 	case "int":
 		return fmt.Sprintf("int %d %d", e.tg.Word.Lo, e.tg.Word.Hi)
 	case "bool":
 		return "bool"
 	}
-	e.refuse("a callback's state is given a set where it is lent, `s ∈ S inout`, and this one is lent nowhere (ADR 0133)")
+	of := ""
+	switch s := e.sortOf(v); s {
+	case "table", "map", "record":
+		of = ", which holds a " + s
+	}
+	e.refuse("a function the host keeps touches %s, a `var`%s: what such a function reads and writes later is a number, a Bool, or a value of a set that is said where the `var` is lent, `s ∈ S inout` (ADR 0133), and this one is lent nowhere", name, of)
 	return ""
 }
 
@@ -397,7 +402,7 @@ func (e *ev) statics(f Val, d core.CallbackDecl) ([]int, map[int]slot) {
 		}
 		if set == "" {
 			if _, is := e.store[l].(slot); !is {
-				set = e.plainSet(e.store[l])
+				set = e.plainSet(e.store[l], e.placeName[l])
 				plain = true
 			}
 		}

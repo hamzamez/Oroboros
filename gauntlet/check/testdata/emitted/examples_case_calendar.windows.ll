@@ -10,165 +10,23 @@ declare dllimport ptr @GetProcessHeap()
 declare dllimport ptr @GetStdHandle(i32)
 declare dllimport ptr @HeapAlloc(ptr, i32, i64)
 declare void @llvm.trap()
-@.str.0 = private unnamed_addr constant { i64, [2 x i8] } { i64 1, [2 x i8] c"\0A\00" }, align 8
-@.str.1 = private unnamed_addr constant { i64, [9 x i8] } { i64 8, [9 x i8] c"Saturday\00" }, align 8
-@.str.2 = private unnamed_addr constant { i64, [7 x i8] } { i64 6, [7 x i8] c"Sunday\00" }, align 8
-@.str.3 = private unnamed_addr constant { i64, [7 x i8] } { i64 6, [7 x i8] c"Monday\00" }, align 8
-@.str.4 = private unnamed_addr constant { i64, [8 x i8] } { i64 7, [8 x i8] c"Tuesday\00" }, align 8
-@.str.5 = private unnamed_addr constant { i64, [10 x i8] } { i64 9, [10 x i8] c"Wednesday\00" }, align 8
-@.str.6 = private unnamed_addr constant { i64, [9 x i8] } { i64 8, [9 x i8] c"Thursday\00" }, align 8
-@.str.7 = private unnamed_addr constant { i64, [7 x i8] } { i64 6, [7 x i8] c"Friday\00" }, align 8
-
-define internal range(i64 28, 32) i64 @"days~74d7e195c7"(i64 range(i64 1, 13) %v0, i64 range(i64 2000, 2031) %v1) #0 {
-entry:
-  %.s6 = alloca i1
-  %.s10 = alloca i64
-  %.s15 = alloca i64
-  %.s20 = alloca i64
-  %.s25 = alloca i64
-  %.s30 = alloca i64
-  %.s35 = alloca i64
-  %v3 = icmp eq i64 %v0, 2
-  br i1 %v3, label %.then2, label %.else3
-.then2:
-  %v6 = call i1 @"leap~a10952a6d2"(i64 %v1)
-  store i1 %v6, ptr %.s6
-  br label %.join4
-.else3:
-  store i1 false, ptr %.s6
-  br label %.join4
-.join4:
-  %v4 = load i1, ptr %.s6
-  br i1 %v4, label %.then7, label %.else8
-.then7:
-  store i64 29, ptr %.s10
-  br label %.join9
-.else8:
-  %v13 = icmp eq i64 %v0, 2
-  br i1 %v13, label %.then12, label %.else13
-.then12:
-  store i64 28, ptr %.s15
-  br label %.join14
-.else13:
-  %v19 = icmp eq i64 %v0, 4
-  br i1 %v19, label %.then17, label %.else18
-.then17:
-  store i64 30, ptr %.s20
-  br label %.join19
-.else18:
-  %v25 = icmp eq i64 %v0, 6
-  br i1 %v25, label %.then22, label %.else23
-.then22:
-  store i64 30, ptr %.s25
-  br label %.join24
-.else23:
-  %v31 = icmp eq i64 %v0, 9
-  br i1 %v31, label %.then27, label %.else28
-.then27:
-  store i64 30, ptr %.s30
-  br label %.join29
-.else28:
-  %v37 = icmp eq i64 %v0, 11
-  br i1 %v37, label %.then32, label %.else33
-.then32:
-  store i64 30, ptr %.s35
-  br label %.join34
-.else33:
-  store i64 31, ptr %.s35
-  br label %.join34
-.join34:
-  %v38 = load i64, ptr %.s35
-  store i64 %v38, ptr %.s30
-  br label %.join29
-.join29:
-  %v32 = load i64, ptr %.s30
-  store i64 %v32, ptr %.s25
-  br label %.join24
-.join24:
-  %v26 = load i64, ptr %.s25
-  store i64 %v26, ptr %.s20
-  br label %.join19
-.join19:
-  %v20 = load i64, ptr %.s20
-  store i64 %v20, ptr %.s15
-  br label %.join14
-.join14:
-  %v14 = load i64, ptr %.s15
-  store i64 %v14, ptr %.s10
-  br label %.join9
-.join9:
-  %v9 = load i64, ptr %.s10
-  ret i64 %v9
-}
+@.str.0 = private unnamed_addr constant { i64, [7 x i8] } { i64 6, [7 x i8] c"Monday\00" }, align 8
+@.str.1 = private unnamed_addr constant { i64, [7 x i8] } { i64 6, [7 x i8] c"Friday\00" }, align 8
+@.str.2 = private unnamed_addr constant { i64, [2 x i8] } { i64 1, [2 x i8] c"\0A\00" }, align 8
 
 define nonnull dereferenceable(8) align 8 ptr @gen_main() #0 {
 entry:
-  %.s3 = alloca i64
-  %.s4 = alloca i64
-  %.s5 = alloca i64
-  %.s19 = alloca i64
-  %.s27 = alloca i64
-  %.s28 = alloca i64
-  store i64 0, ptr %.s3
-  store i64 0, ptr %.s4
-  store i64 0, ptr %.s5
-  br label %.head1
-.head1:
-  %v5 = load i64, ptr %.s3
-  %v6 = load i64, ptr %.s4
-  %v7 = load i64, ptr %.s5
-  %v9 = icmp samesign slt i64 %v5, 372
-  br i1 %v9, label %.then7, label %.else8
-.then7:
-  %v12 = add nuw nsw i64 %v5, 1
-  %v14 = sdiv i64 %v5, 12
-  %v16 = add nuw nsw i64 2000, %v14
-  %v18 = srem i64 %v5, 12
-  %v20 = add nuw nsw i64 %v18, 1
-  %v22 = call i64 @"zeller#kept"(i64 %v16, i64 %v20, i64 13)
-  %v24 = icmp eq i64 %v22, 6
-  br i1 %v24, label %.then16, label %.else17
-.then16:
-  store i64 1, ptr %.s19
-  br label %.join18
-.else17:
-  store i64 0, ptr %.s19
-  br label %.join18
-.join18:
-  %v25 = load i64, ptr %.s19
-  %v30 = add nuw nsw i64 %v6, %v25
-  %v32 = srem i64 %v5, 12
-  %v34 = add nuw nsw i64 %v32, 1
-  %v36 = sdiv i64 %v5, 12
-  %v38 = add nuw nsw i64 2000, %v36
-  %v39 = call i64 @"days~74d7e195c7"(i64 %v34, i64 %v38)
-  %v40 = add nuw nsw i64 %v7, %v39
-  store i64 %v12, ptr %.s3
-  store i64 %v30, ptr %.s4
-  store i64 %v40, ptr %.s5
-  br label %.head1
-.else8:
-  store i64 %v6, ptr %.s27
-  store i64 %v7, ptr %.s28
-  br label %.exit2
-.exit2:
-  %v3 = load i64, ptr %.s27
-  %v4 = load i64, ptr %.s28
-  %v42 = call i64 @"io.print_int#kept"(i64 %v3)
-  %v43 = call i64 @"io.print_int#kept"(i64 %v4)
-  %v47 = call i64 @"zeller#kept"(i64 2026, i64 11, i64 23)
-  %v48 = call ptr @"name~0f8458a593"(i64 %v47)
-  %v49 = getelementptr i8, ptr %v48, i64 0
-  %v50 = load i64, ptr %v49
-  %v51 = call i64 @"win/print.write~3039689f36"(ptr %v49)
-  %v53 = call i64 @"win/print.write~7635cf7e2b"(ptr @orotbl4568ab18181c7f18_i8)
-  %v57 = call i64 @"zeller#kept"(i64 1582, i64 10, i64 15)
-  %v58 = call ptr @"name~0f8458a593"(i64 %v57)
-  %v59 = getelementptr i8, ptr %v58, i64 0
-  %v60 = load i64, ptr %v59
-  %v61 = call i64 @"win/print.write~3039689f36"(ptr %v59)
-  %v63 = call i64 @"win/print.write~7635cf7e2b"(ptr @orotbl4568ab18181c7f18_i8)
-  ret ptr %v58
+  %v5 = call i64 @"io.print_int#kept"(i64 53)
+  %v6 = call i64 @"io.print_int#kept"(i64 11323)
+  %v12 = getelementptr i8, ptr @.str.0, i64 0
+  %v13 = load i64, ptr %v12
+  %v14 = call i64 @"win/print.write~3039689f36"(ptr %v12)
+  %v16 = call i64 @"win/print.write~7635cf7e2b"(ptr @orotbl4568ab18181c7f18_i8)
+  %v22 = getelementptr i8, ptr @.str.1, i64 0
+  %v23 = load i64, ptr %v22
+  %v24 = call i64 @"win/print.write~3039689f36"(ptr %v22)
+  %v26 = call i64 @"win/print.write~7635cf7e2b"(ptr @orotbl4568ab18181c7f18_i8)
+  ret ptr @.str.1
 }
 
 define internal range(i64 0, 11533) i64 @"io.print_int#kept"(i64 range(i64 0, 11533) %v0) #0 {
@@ -1458,7 +1316,7 @@ entry:
   %.s22 = alloca i64
   %.s32 = alloca ptr
   %v2 = getelementptr i8, ptr %v0, i64 0
-  %v3 = getelementptr i8, ptr @.str.0, i64 0
+  %v3 = getelementptr i8, ptr @.str.2, i64 0
   %v4 = load i64, ptr %v2
   %v5 = load i64, ptr %v3
   %v6 = add nuw nsw i64 %v4, %v5
@@ -1717,118 +1575,6 @@ entry:
   ret ptr %v7
 }
 
-define internal i1 @"leap~a10952a6d2"(i64 range(i64 2000, 2031) %v0) #0 {
-entry:
-  %.s11 = alloca i1
-  %.s12 = alloca i1
-  %.s16 = alloca i1
-  %v2 = urem i64 %v0, 4
-  %v4 = icmp eq i64 %v2, 0
-  br i1 %v4, label %.then3, label %.else4
-.then3:
-  %v8 = srem i64 %v0, 100
-  %v10 = icmp eq i64 %v8, 0
-  br i1 %v10, label %.then8, label %.else9
-.then8:
-  store i1 false, ptr %.s11
-  br label %.join10
-.else9:
-  store i1 true, ptr %.s11
-  br label %.join10
-.join10:
-  %v11 = load i1, ptr %.s11
-  store i1 %v11, ptr %.s12
-  br label %.join5
-.else4:
-  store i1 false, ptr %.s12
-  br label %.join5
-.join5:
-  %v5 = load i1, ptr %.s12
-  br i1 %v5, label %.then13, label %.else14
-.then13:
-  store i1 true, ptr %.s16
-  br label %.join15
-.else14:
-  %v22 = srem i64 %v0, 400
-  %v24 = icmp eq i64 %v22, 0
-  store i1 %v24, ptr %.s16
-  br label %.join15
-.join15:
-  %v18 = load i1, ptr %.s16
-  ret i1 %v18
-}
-
-define internal nonnull dereferenceable(8) align 8 ptr @"name~0f8458a593"(i64 range(i64 0, 7) %v0) #0 {
-entry:
-  %.s5 = alloca ptr
-  %.s10 = alloca ptr
-  %.s15 = alloca ptr
-  %.s20 = alloca ptr
-  %.s25 = alloca ptr
-  %.s30 = alloca ptr
-  %v2 = icmp eq i64 %v0, 0
-  br i1 %v2, label %.then2, label %.else3
-.then2:
-  store ptr @.str.1, ptr %.s5
-  br label %.join4
-.else3:
-  %v8 = icmp eq i64 %v0, 1
-  br i1 %v8, label %.then7, label %.else8
-.then7:
-  store ptr @.str.2, ptr %.s10
-  br label %.join9
-.else8:
-  %v14 = icmp eq i64 %v0, 2
-  br i1 %v14, label %.then12, label %.else13
-.then12:
-  store ptr @.str.3, ptr %.s15
-  br label %.join14
-.else13:
-  %v20 = icmp eq i64 %v0, 3
-  br i1 %v20, label %.then17, label %.else18
-.then17:
-  store ptr @.str.4, ptr %.s20
-  br label %.join19
-.else18:
-  %v26 = icmp eq i64 %v0, 4
-  br i1 %v26, label %.then22, label %.else23
-.then22:
-  store ptr @.str.5, ptr %.s25
-  br label %.join24
-.else23:
-  %v32 = icmp eq i64 %v0, 5
-  br i1 %v32, label %.then27, label %.else28
-.then27:
-  store ptr @.str.6, ptr %.s30
-  br label %.join29
-.else28:
-  store ptr @.str.7, ptr %.s30
-  br label %.join29
-.join29:
-  %v33 = load ptr, ptr %.s30
-  store ptr %v33, ptr %.s25
-  br label %.join24
-.join24:
-  %v27 = load ptr, ptr %.s25
-  store ptr %v27, ptr %.s20
-  br label %.join19
-.join19:
-  %v21 = load ptr, ptr %.s20
-  store ptr %v21, ptr %.s15
-  br label %.join14
-.join14:
-  %v15 = load ptr, ptr %.s15
-  store ptr %v15, ptr %.s10
-  br label %.join9
-.join9:
-  %v9 = load ptr, ptr %.s10
-  store ptr %v9, ptr %.s5
-  br label %.join4
-.join4:
-  %v3 = load ptr, ptr %.s5
-  ret ptr %v3
-}
-
 define internal i1 @"win/print.print_int#kept"(i64 range(i64 0, 11533) %v0) #0 {
 entry:
   %v1 = call ptr @"lang.render~95589f1c04"(i64 %v0)
@@ -1970,49 +1716,6 @@ entry:
   %v41 = load i64, ptr %v39
   %v43 = call i64 @"lang.release~4354df7f1d"(i64 %v41, ptr %v40)
   ret i1 %v12
-}
-
-define internal range(i64 0, 7) i64 @"zeller#kept"(i64 range(i64 1582, 2031) %v0, i64 range(i64 1, 13) %v1, i64 range(i64 13, 24) %v2) #0 {
-entry:
-  %.s6 = alloca i64
-  %.s12 = alloca i64
-  %v4 = icmp samesign slt i64 %v1, 3
-  br i1 %v4, label %.then2, label %.else3
-.then2:
-  %v8 = sub nuw nsw i64 %v0, 1
-  store i64 %v8, ptr %.s6
-  br label %.join4
-.else3:
-  store i64 %v0, ptr %.s6
-  br label %.join4
-.join4:
-  %v5 = load i64, ptr %.s6
-  %v11 = icmp samesign slt i64 %v1, 3
-  br i1 %v11, label %.then8, label %.else9
-.then8:
-  %v15 = add nuw nsw i64 %v1, 12
-  store i64 %v15, ptr %.s12
-  br label %.join10
-.else9:
-  store i64 %v1, ptr %.s12
-  br label %.join10
-.join10:
-  %v12 = load i64, ptr %.s12
-  %v18 = srem i64 %v5, 100
-  %v20 = sdiv i64 %v5, 100
-  %v22 = add nuw nsw i64 %v12, 1
-  %v24 = mul nuw nsw i64 13, %v22
-  %v26 = sdiv i64 %v24, 5
-  %v27 = add nuw nsw i64 %v2, %v26
-  %v28 = add nuw nsw i64 %v27, %v18
-  %v30 = udiv i64 %v18, 4
-  %v31 = add nuw nsw i64 %v28, %v30
-  %v33 = udiv i64 %v20, 4
-  %v34 = add nuw nsw i64 %v31, %v33
-  %v36 = mul nuw nsw i64 5, %v20
-  %v37 = add nuw nsw i64 %v34, %v36
-  %v39 = srem i64 %v37, 7
-  ret i64 %v39
 }
 
 attributes #0 = { nounwind "no-builtins" }

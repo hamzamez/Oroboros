@@ -29,7 +29,7 @@ entry:
   %.s60 = alloca i1
   %v1 = load i64, ptr %v0
   %v3 = icmp samesign slt i64 %v1, 1048576
-  %.agg2 = call { i64, i64, ptr } @"grammar.machine~4681e14b22"(ptr %v0)
+  %.agg2 = call { i64, i64, ptr } @"grammar.machine~cfef72770b"(ptr %v0)
   %v4 = extractvalue { i64, i64, ptr } %.agg2, 0
   %v5 = extractvalue { i64, i64, ptr } %.agg2, 1
   %v6 = extractvalue { i64, i64, ptr } %.agg2, 2
@@ -151,7 +151,7 @@ entry:
   ret i64 %v11
 }
 
-define internal { i64, i64, ptr } @"grammar.machine~4681e14b22"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
+define internal { i64, i64, ptr } @"grammar.machine~cfef72770b"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
 entry:
   %.s10 = alloca i64
   %.s11 = alloca i64

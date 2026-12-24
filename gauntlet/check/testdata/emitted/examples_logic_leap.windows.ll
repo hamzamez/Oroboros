@@ -13,55 +13,11 @@ declare void @llvm.trap()
 
 define range(i64 0, 2) i64 @gen_main() #0 {
 entry:
-  %.s5 = alloca i64
-  %.s11 = alloca i64
-  %.s17 = alloca i64
-  %.s23 = alloca i64
-  %v1 = call i1 @"leap~6b9cb85860"(i64 1900)
-  br i1 %v1, label %.then2, label %.else3
-.then2:
-  store i64 1, ptr %.s5
-  br label %.join4
-.else3:
-  store i64 0, ptr %.s5
-  br label %.join4
-.join4:
-  %v2 = load i64, ptr %.s5
-  %v5 = call i64 @"io.print_int#kept"(i64 %v2)
-  %v7 = call i1 @"leap~6b9cb85860"(i64 2000)
-  br i1 %v7, label %.then8, label %.else9
-.then8:
-  store i64 1, ptr %.s11
-  br label %.join10
-.else9:
-  store i64 0, ptr %.s11
-  br label %.join10
-.join10:
-  %v8 = load i64, ptr %.s11
-  %v11 = call i64 @"io.print_int#kept"(i64 %v8)
-  %v13 = call i1 @"leap~6b9cb85860"(i64 2024)
-  br i1 %v13, label %.then14, label %.else15
-.then14:
-  store i64 1, ptr %.s17
-  br label %.join16
-.else15:
-  store i64 0, ptr %.s17
-  br label %.join16
-.join16:
-  %v14 = load i64, ptr %.s17
-  %v17 = call i64 @"io.print_int#kept"(i64 %v14)
-  %v19 = call i1 @"leap~6b9cb85860"(i64 2023)
-  br i1 %v19, label %.then20, label %.else21
-.then20:
-  store i64 1, ptr %.s23
-  br label %.join22
-.else21:
-  store i64 0, ptr %.s23
-  br label %.join22
-.join22:
-  %v20 = load i64, ptr %.s23
-  %v23 = call i64 @"io.print_int#kept"(i64 %v20)
-  ret i64 %v23
+  %v2 = call i64 @"io.print_int#kept"(i64 0)
+  %v5 = call i64 @"io.print_int#kept"(i64 1)
+  %v8 = call i64 @"io.print_int#kept"(i64 1)
+  %v11 = call i64 @"io.print_int#kept"(i64 0)
+  ret i64 %v11
 }
 
 define internal range(i64 0, 2) i64 @"io.print_int#kept"(i64 range(i64 0, 2) %v0) #0 {
@@ -1608,47 +1564,6 @@ entry:
 .join6:
   %v7 = load ptr, ptr %.s8
   ret ptr %v7
-}
-
-define internal i1 @"leap~6b9cb85860"(i64 range(i64 1900, 2025) %v0) #0 {
-entry:
-  %.s11 = alloca i1
-  %.s15 = alloca i1
-  %.s18 = alloca i1
-  %v2 = urem i64 %v0, 4
-  %v4 = icmp eq i64 %v2, 0
-  br i1 %v4, label %.then3, label %.else4
-.then3:
-  %v8 = srem i64 %v0, 100
-  %v10 = icmp eq i64 %v8, 0
-  br i1 %v10, label %.then8, label %.else9
-.then8:
-  store i1 false, ptr %.s11
-  br label %.join10
-.else9:
-  store i1 true, ptr %.s11
-  br label %.join10
-.join10:
-  %v11 = load i1, ptr %.s11
-  br i1 %v11, label %.then12, label %.else13
-.then12:
-  store i1 true, ptr %.s15
-  br label %.join14
-.else13:
-  %v21 = srem i64 %v0, 400
-  %v23 = icmp eq i64 %v21, 0
-  store i1 %v23, ptr %.s15
-  br label %.join14
-.join14:
-  %v16 = load i1, ptr %.s15
-  store i1 %v16, ptr %.s18
-  br label %.join5
-.else4:
-  store i1 false, ptr %.s18
-  br label %.join5
-.join5:
-  %v5 = load i1, ptr %.s18
-  ret i1 %v5
 }
 
 define internal i1 @"win/print.print_int#kept"(i64 range(i64 0, 2) %v0) #0 {

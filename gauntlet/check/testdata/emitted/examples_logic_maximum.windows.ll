@@ -13,11 +13,11 @@ declare void @llvm.trap()
 
 define i64 @gen_main() #0 {
 entry:
-  %v3 = call ptr @"lang.render~6d32b61c49"()
-  %v5 = call ptr @"lang.cat~890ed12ce7"(ptr %v3)
-  %v6 = getelementptr i8, ptr %v5, i64 0
-  %v7 = load i64, ptr %v6
-  %v8 = call i64 @"win/print.write~b5cbc869e5"(ptr %v6, ptr %v5)
+  %v1 = call ptr @"lang.render~6d32b61c49"()
+  %v3 = call ptr @"lang.cat~890ed12ce7"(ptr %v1)
+  %v4 = getelementptr i8, ptr %v3, i64 0
+  %v5 = load i64, ptr %v4
+  %v6 = call i64 @"win/print.write~b5cbc869e5"(ptr %v4, ptr %v3)
   ret i64 9
 }
 

@@ -6,7 +6,7 @@ declare dllimport ptr @GetProcessHeap()
 declare dllimport ptr @HeapAlloc(ptr, i32, i64)
 declare void @llvm.trap()
 
-define internal nonnull dereferenceable(8) align 8 ptr @"fill_into~0fd7042681"(ptr noalias nonnull dereferenceable(8) align 8 %v0, i64 range(i64 0, 140737488355318) %v1, ptr nonnull dereferenceable(8) align 8 %v2) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"fill_into~e2995d7972"(ptr noalias nonnull dereferenceable(8) align 8 %v0, i64 range(i64 0, 140737488355318) %v1, ptr nonnull dereferenceable(8) align 8 %v2) #0 {
 entry:
   %.s3 = alloca i64
   %.s4 = alloca ptr
@@ -23,7 +23,7 @@ entry:
   store ptr %v6, ptr %.s8
   br label %.exit2
 .else7:
-  %v12 = call double @"window~2d11bfc758"(ptr %v2, i64 %v5)
+  %v12 = call double @"window~5a13cd5921"(ptr %v2, i64 %v5)
   %v14 = fdiv double %v12, 0x4008000000000000
   %.d11 = getelementptr inbounds i8, ptr %v6, i64 8
   %.e12 = getelementptr inbounds double, ptr %.d11, i64 %v5
@@ -265,7 +265,7 @@ entry:
   ret ptr %v17
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"materialize~67090b2ebf"(i64 range(i64 0, 140737488355318) %v0, ptr nonnull dereferenceable(8) align 8 %v1) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"materialize~324ca40095"(i64 range(i64 0, 140737488355318) %v0, ptr nonnull dereferenceable(8) align 8 %v1) #0 {
 entry:
   %.s4 = alloca i64
   %.s5 = alloca ptr
@@ -284,7 +284,7 @@ entry:
   store ptr %v8, ptr %.s9
   br label %.exit3
 .else8:
-  %v14 = call double @"window~2d11bfc758"(ptr %v1, i64 %v7)
+  %v14 = call double @"window~5a13cd5921"(ptr %v1, i64 %v7)
   %v16 = fdiv double %v14, 0x4008000000000000
   %.d12 = getelementptr inbounds i8, ptr %v8, i64 8
   %.e13 = getelementptr inbounds double, ptr %.d12, i64 %v7
@@ -302,7 +302,7 @@ define nonnull dereferenceable(8) align 8 ptr @native_smooth(ptr nonnull derefer
 entry:
   %v4 = load i64, ptr %v0
   %v6 = sub nuw nsw i64 %v4, 2
-  %v7 = call ptr @"materialize~67090b2ebf"(i64 %v6, ptr %v0)
+  %v7 = call ptr @"materialize~324ca40095"(i64 %v6, ptr %v0)
   ret ptr %v7
 }
 
@@ -310,11 +310,11 @@ define nonnull dereferenceable(8) align 8 ptr @native_smooth_into(ptr noalias no
 entry:
   %v8 = load i64, ptr %v1
   %v10 = sub nuw nsw i64 %v8, 2
-  %v11 = call ptr @"fill_into~0fd7042681"(ptr %v0, i64 %v10, ptr %v1)
+  %v11 = call ptr @"fill_into~e2995d7972"(ptr %v0, i64 %v10, ptr %v1)
   ret ptr %v11
 }
 
-define internal double @"window~2d11bfc758"(ptr nonnull dereferenceable(8) align 8 %v0, i64 range(i64 0, 140737488355317) %v1) #0 {
+define internal double @"window~5a13cd5921"(ptr nonnull dereferenceable(8) align 8 %v0, i64 range(i64 0, 140737488355317) %v1) #0 {
 entry:
   %.d1 = getelementptr inbounds i8, ptr %v0, i64 8
   %.e2 = getelementptr inbounds double, ptr %.d1, i64 %v1

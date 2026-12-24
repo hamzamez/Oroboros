@@ -5,11 +5,11 @@ target triple = "x86_64-pc-windows-msvc"
 
 define double @native_dot(ptr nonnull dereferenceable(8) align 8 %v0, ptr nonnull dereferenceable(8) align 8 %v1) #0 {
 entry:
-  %v6 = call double @"sum~ccf24ba5f8"(ptr %v0, ptr %v1)
+  %v6 = call double @"sum~132cd3aff0"(ptr %v0, ptr %v1)
   ret double %v6
 }
 
-define internal double @"sum~ccf24ba5f8"(ptr nonnull dereferenceable(8) align 8 %v0, ptr nonnull dereferenceable(8) align 8 %v1) #0 {
+define internal double @"sum~132cd3aff0"(ptr nonnull dereferenceable(8) align 8 %v0, ptr nonnull dereferenceable(8) align 8 %v1) #0 {
 entry:
   %.s3 = alloca double
   %.s4 = alloca i64

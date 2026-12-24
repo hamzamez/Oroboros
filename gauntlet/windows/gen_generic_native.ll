@@ -1107,7 +1107,7 @@ entry:
 
 define double @native_sum_of(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
 entry:
-  %v2 = call double @"reduce_over~cd4ed30a49"(ptr %v0)
+  %v2 = call double @"reduce_over~1de65bd844"(ptr %v0)
   ret double %v2
 }
 
@@ -3295,7 +3295,7 @@ entry:
   ret ptr %v6
 }
 
-define internal double @"reduce_over~cd4ed30a49"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
+define internal double @"reduce_over~1de65bd844"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
 entry:
   %.s3 = alloca double
   %.s4 = alloca i64

@@ -15,7 +15,7 @@ module windows/errhandlingapi {
     pub fn GetErrorMode() (r ∈ minwindef.UINT) { host expr call GetErrorMode stdcall lib "kernel32" }
     pub fn SetErrorMode(uMode ∈ minwindef.UINT) (r ∈ minwindef.UINT) { host expr call SetErrorMode stdcall lib "kernel32" }
     pub fn RaiseFailFastException(pExceptionRecord ∈ Option(ptr), pContextRecord ∈ Option(ptr), dwFlags ∈ minwindef.DWORD) () { host stmt call RaiseFailFastException stdcall lib "kernel32" }
-    pub fn FatalAppExitA(uAction ∈ minwindef.UINT, lpMessageText ∈ String) () where nulfree(lpMessageText) { host stmt call FatalAppExitA stdcall lib "kernel32" }
+    pub fn FatalAppExitA(uAction ∈ minwindef.UINT, lpMessageText ∈ String) () where nulfree(lpMessageText) ensure lpMessageText' ↦ _ { host stmt call FatalAppExitA stdcall lib "kernel32" }
     pub fn GetThreadErrorMode() (r ∈ minwindef.DWORD) { host expr call GetThreadErrorMode stdcall lib "kernel32" }
     pub fn SetThreadErrorMode(dwNewMode ∈ minwindef.DWORD, lpOldMode ∈ Option(ptr)) (r ∈ minwindef.BOOL) { host expr call SetThreadErrorMode stdcall lib "kernel32" }
     pub fn SetThreadErrorMode_lpOldMode(dwNewMode ∈ minwindef.DWORD, lpOldMode ∈ minwindef.DWORD inout) (r ∈ minwindef.BOOL) { host expr call SetThreadErrorMode(dwNewMode, &lpOldMode) stdcall lib "kernel32" }

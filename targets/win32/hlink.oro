@@ -5,7 +5,7 @@ module windows/hlink {
     use windows/windef
     use windows/winnt
     pub fn HlinkSetSpecialReference(uReference ∈ minwindef.ULONG, pwzReference ∈ Array(0..255)) (r ∈ winnt.HRESULT) where len(pwzReference) >= 2 && len(pwzReference) % 2 == 0 && pwzReference[len(pwzReference)-1] == 0 && pwzReference[len(pwzReference)-2] == 0 ensure pwzReference' == pwzReference { host expr call HlinkSetSpecialReference stdcall lib "hlink" }
-    pub fn HlinkIsShortcut(pwzFileName ∈ Array(0..255)) (r ∈ winnt.HRESULT) where len(pwzFileName) >= 2 && len(pwzFileName) % 2 == 0 && pwzFileName[len(pwzFileName)-1] == 0 && pwzFileName[len(pwzFileName)-2] == 0 ensure pwzFileName' == pwzFileName { host expr call HlinkIsShortcut stdcall lib "hlink" }
+    pub fn HlinkIsShortcut(pwzFileName ∈ Array(0..255)) (r ∈ winnt.HRESULT) where len(pwzFileName) >= 2 && len(pwzFileName) % 2 == 0 && pwzFileName[len(pwzFileName)-1] == 0 && pwzFileName[len(pwzFileName)-2] == 0 ensure pwzFileName' == pwzFileName && pwzFileName' ↦ _ { host expr call HlinkIsShortcut stdcall lib "hlink" }
     pub HLINK_E_FIRST = -2147221248
     pub HLINK_S_FIRST = 262400
     pub HLINK_S_DONTHIDE = 262400

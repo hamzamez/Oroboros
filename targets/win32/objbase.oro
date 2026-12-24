@@ -10,7 +10,7 @@ module windows/objbase {
     pub fn CoInitialize(pvReserved ∈ Option(ptr)) (r ∈ winnt.HRESULT) { host expr call CoInitialize stdcall lib "ole32" }
     pub fn CoRevokeMallocSpy() (r ∈ winnt.HRESULT) { host expr call CoRevokeMallocSpy stdcall lib "ole32" }
     pub fn CoRevokeInitializeSpy(uliCookie ∈ winnt.ULARGE_INTEGER) (r ∈ winnt.HRESULT) { host expr call CoRevokeInitializeSpy stdcall lib "ole32" }
-    pub fn CoLoadLibrary(lpszLibName ∈ Array(0..255), bAutoFree ∈ minwindef.BOOL) (r ∈ Option(minwindef.HINSTANCE)) where len(lpszLibName) >= 2 && len(lpszLibName) % 2 == 0 && lpszLibName[len(lpszLibName)-1] == 0 && lpszLibName[len(lpszLibName)-2] == 0 ensure lpszLibName' == lpszLibName { host expr call CoLoadLibrary stdcall lib "ole32" niche NULL }
+    pub fn CoLoadLibrary(lpszLibName ∈ Array(0..255), bAutoFree ∈ minwindef.BOOL) (r ∈ Option(minwindef.HINSTANCE)) where len(lpszLibName) >= 2 && len(lpszLibName) % 2 == 0 && lpszLibName[len(lpszLibName)-1] == 0 && lpszLibName[len(lpszLibName)-2] == 0 ensure lpszLibName' == lpszLibName && lpszLibName' ↦ _ { host expr call CoLoadLibrary stdcall lib "ole32" niche NULL }
     pub fn CoFreeLibrary(hInst ∈ minwindef.HINSTANCE) () { host stmt call CoFreeLibrary stdcall lib "ole32" }
     pub fn CoFreeAllLibraries() () { host stmt call CoFreeAllLibraries stdcall lib "ole32" }
     pub fn DcomChannelSetHResult(pvReserved ∈ Option(ptr), pulReserved ∈ Option(ptr), appsHR ∈ winnt.HRESULT) (r ∈ winnt.HRESULT) { host expr call DcomChannelSetHResult stdcall lib "ole32" }
@@ -20,7 +20,7 @@ module windows/objbase {
     pub fn CoDosDateTimeToFileTime(nDosDate ∈ minwindef.WORD, nDosTime ∈ minwindef.WORD) (lpFileTime ∈ minwindef.FILETIME, r ∈ minwindef.BOOL) { host expr call CoDosDateTimeToFileTime(nDosDate, nDosTime, &lpFileTime) stdcall lib "ole32" }
     pub fn CoRegisterMessageFilter(lpMessageFilter ∈ Option(ptr), lplpMessageFilter ∈ Option(ptr)) (r ∈ winnt.HRESULT) { host expr call CoRegisterMessageFilter stdcall lib "ole32" }
     pub fn CoTreatAsClass(clsidOld ∈ guiddef.GUID, clsidNew ∈ guiddef.GUID) (r ∈ winnt.HRESULT) { host expr call CoTreatAsClass(&clsidOld, &clsidNew) stdcall lib "ole32" }
-    pub fn GetClassFile(szFilename ∈ Array(0..255)) (pclsid ∈ guiddef.GUID, r ∈ winnt.HRESULT) where len(szFilename) >= 2 && len(szFilename) % 2 == 0 && szFilename[len(szFilename)-1] == 0 && szFilename[len(szFilename)-2] == 0 ensure szFilename' == szFilename { host expr call GetClassFile(szFilename, &pclsid) stdcall lib "ole32" }
+    pub fn GetClassFile(szFilename ∈ Array(0..255)) (pclsid ∈ guiddef.GUID, r ∈ winnt.HRESULT) where len(szFilename) >= 2 && len(szFilename) % 2 == 0 && szFilename[len(szFilename)-1] == 0 && szFilename[len(szFilename)-2] == 0 ensure szFilename' == szFilename && szFilename' ↦ _ { host expr call GetClassFile(szFilename, &pclsid) stdcall lib "ole32" }
     pub MARSHALINTERFACE_MIN = 500
     pub ASYNC_MODE_COMPATIBILITY = 1
     pub ASYNC_MODE_DEFAULT = 0

@@ -9,7 +9,7 @@ module windows/jobapi2 {
 
     // The two by their prototypes, for a class with no member here: its struct's bytes. They type the members (ADR 0141).
     pub fn QueryInformationJobObject(h ∈ Option(winnt.HANDLE), class ∈ winnt.JOBOBJECTINFOCLASS, info ∈ Array(0..255) inout, n ∈ minwindef.DWORD, got ∈ Option(ptr)) (r ∈ minwindef.BOOL) where n <= len(info) { host expr call QueryInformationJobObject stdcall lib "kernel32" }
-    pub fn SetInformationJobObject(h ∈ winnt.HANDLE, class ∈ winnt.JOBOBJECTINFOCLASS, info ∈ Array(0..255), n ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where n <= len(info) ensure info' == info { host expr call SetInformationJobObject stdcall lib "kernel32" }
+    pub fn SetInformationJobObject(h ∈ winnt.HANDLE, class ∈ winnt.JOBOBJECTINFOCLASS, info ∈ Array(0..255), n ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where n <= len(info) ensure info' == info && info' ↦ _ { host expr call SetInformationJobObject stdcall lib "kernel32" }
 
     // what the job's processes have used, those that have ended too
     pub fn QueryInformationJobObject_accounting(h ∈ winnt.HANDLE) (a ∈ winnt.JOBOBJECT_BASIC_ACCOUNTING_INFORMATION, r ∈ minwindef.BOOL) {
@@ -32,9 +32,9 @@ module windows/jobapi2 {
     repr JOBOBJECT_IO_RATE_CONTROL_INFORMATION c(MaxIops, MaxBandwidth, ReservationIops, VolumeName, BaseIoSize, ControlFlags)
     pub fn AssignProcessToJobObject(hJob ∈ winnt.HANDLE, hProcess ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) { host expr call AssignProcessToJobObject stdcall lib "kernel32" }
     pub fn TerminateJobObject(hJob ∈ winnt.HANDLE, uExitCode ∈ minwindef.UINT) (r ∈ minwindef.BOOL) { host expr call TerminateJobObject stdcall lib "kernel32" }
-    pub fn CreateJobObjectW(lpJobAttributes ∈ Option(ptr), lpName ∈ Array(0..255)) (r ∈ Option(winnt.HANDLE)) where len(lpName) >= 2 && len(lpName) % 2 == 0 && lpName[len(lpName)-1] == 0 && lpName[len(lpName)-2] == 0 ensure lpName' == lpName { host expr call CreateJobObjectW stdcall lib "kernel32" niche NULL }
+    pub fn CreateJobObjectW(lpJobAttributes ∈ Option(ptr), lpName ∈ Array(0..255)) (r ∈ Option(winnt.HANDLE)) where len(lpName) >= 2 && len(lpName) % 2 == 0 && lpName[len(lpName)-1] == 0 && lpName[len(lpName)-2] == 0 ensure lpName' == lpName && lpName' ↦ _ { host expr call CreateJobObjectW stdcall lib "kernel32" niche NULL }
     pub fn CreateJobObjectW_null(lpJobAttributes ∈ Option(ptr)) (r ∈ Option(winnt.HANDLE)) { host expr call CreateJobObjectW(lpJobAttributes, NULL) stdcall lib "kernel32" niche NULL }
-    pub fn OpenJobObjectW(dwDesiredAccess ∈ minwindef.DWORD, bInheritHandle ∈ minwindef.BOOL, lpName ∈ Array(0..255)) (r ∈ Option(winnt.HANDLE)) where len(lpName) >= 2 && len(lpName) % 2 == 0 && lpName[len(lpName)-1] == 0 && lpName[len(lpName)-2] == 0 ensure lpName' == lpName { host expr call OpenJobObjectW stdcall lib "kernel32" niche NULL }
+    pub fn OpenJobObjectW(dwDesiredAccess ∈ minwindef.DWORD, bInheritHandle ∈ minwindef.BOOL, lpName ∈ Array(0..255)) (r ∈ Option(winnt.HANDLE)) where len(lpName) >= 2 && len(lpName) % 2 == 0 && lpName[len(lpName)-1] == 0 && lpName[len(lpName)-2] == 0 ensure lpName' == lpName && lpName' ↦ _ { host expr call OpenJobObjectW stdcall lib "kernel32" niche NULL }
 }
 // left out, JOBOBJECT_IO_RATE_CONTROL_INFORMATION: it holds an address, and a program has none to give: SetIoRateControlInformationJobObject
 // left out, a pointer to what the header does not say: FreeMemoryJobObject

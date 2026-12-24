@@ -1,0 +1,1437 @@
+# What Win32 does, once it has answered, with a table or a text it was given (README.md, "What is lent").
+# a function, its parameters, a verdict, why, where. The verdicts: lends, `P' ↦ _` is claimed; keeps until G; keeps; silent, looked at and not claimed; before, claimed by hand before this file.
+# why: a rule of README.md's by its letter (A, C, P, G, NET, COM), or `page: ` and what the function's page says. where: the page read, a rule's where the rule needs one, or -.
+# A function with no row here and no `back` in prose*.tsv is not settled, and its tables are taken to be kept.
+aclapi.GetNamedSecurityInfoA	pObjectName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+aclapi.SetNamedSecurityInfoA	pObjectName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+aclapi.TreeResetNamedSecurityInfoA	pObjectName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+aclapi.TreeSetNamedSecurityInfoA	pObjectName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+advpub.GetVersionFromFileA	lpszFilename	lends	C: makes a path or reads one	-
+advpub.GetVersionFromFileExA	lpszFilename	lends	C: makes a path or reads one	-
+advpub.TranslateInfStringA	pszInfFilename,pszInstallSection,pszTranslateKey,pszTranslateSection	lends	C: makes a path or reads one	-
+advpub.TranslateInfStringExA	pszInfFilename,pszTranslateKey,pszTranslateSection	lends	C: makes a path or reads one	-
+apiquery2.GetApiSetModuleBaseName	contractName	lends	C: looks up	-
+apiquery2.IsApiSetImplemented	Contract	lends	C: looks up	-
+appmodel.CheckIsMSIXPackage	packageFullName	lends	C: reads a package's name	-
+appmodel.FindPackagesByPackageFamily	packageFamilyName	lends	C: reads a package's name	-
+appmodel.FormatApplicationUserModelId	packageFamilyName,packageRelativeApplicationId	lends	C: reads a package's name	-
+appmodel.GetPackagePathByFullName	packageFullName	lends	C: reads a package's name	-
+appmodel.GetPackagePathByFullName2	packageFullName	lends	C: reads a package's name	-
+appmodel.GetPackagesByPackageFamily	packageFamilyName	lends	C: reads a package's name	-
+appmodel.GetStagedPackageOrigin	packageFullName	lends	C: reads a package's name	-
+appmodel.GetStagedPackageOrigin2	packageFullName	lends	C: reads a package's name	-
+appmodel.GetStagedPackagePathByFullName	packageFullName	lends	C: reads a package's name	-
+appmodel.GetStagedPackagePathByFullName2	packageFullName	lends	C: reads a package's name	-
+appmodel.PackageFamilyNameFromFullName	packageFullName	lends	C: reads a package's name	-
+appmodel.PackageIdFromFullName	packageFullName	lends	C: reads a package's name	-
+appmodel.PackageNameAndPublisherIdFromFamilyName	packageFamilyName	lends	C: reads a package's name	-
+appmodel.ParseApplicationUserModelId	applicationUserModelId	lends	C: reads a package's name	-
+appmodel.VerifyApplicationUserModelId	applicationUserModelId	lends	C: reads a package's name	-
+appmodel.VerifyPackageFamilyName	packageFamilyName	lends	C: reads a package's name	-
+appmodel.VerifyPackageFullName	packageFullName	lends	C: reads a package's name	-
+appmodel.VerifyPackageRelativeApplicationId	packageRelativeApplicationId	lends	C: reads a package's name	-
+atacct.GetNetScheduleAccountInformation	pwszServerName	lends	NET	https://learn.microsoft.com/en-us/windows/win32/netmgmt/network-management-function-buffers
+atacct.SetNetScheduleAccountInformation	pwszAccount,pwszPassword,pwszServerName	lends	NET	https://learn.microsoft.com/en-us/windows/win32/netmgmt/network-management-function-buffers
+bcrypt.BCryptCreateHash	pbHashObject	keeps until BCryptDestroyHash	the hash lives in it	https://learn.microsoft.com/en-us/windows/win32/api/bcrypt/nf-bcrypt-bcryptcreatehash
+bcrypt.BCryptDecapsulate	pbCipherText	lends	C: signs, checks, hashes or ciphers into a buffer	-
+bcrypt.BCryptDeriveKey	pwszKDF	lends	C: signs, checks, hashes or ciphers into a buffer	-
+bcrypt.BCryptEnumContextFunctionProviders	pszContext,pszFunction	lends	C: looks up	-
+bcrypt.BCryptEnumContextFunctions	pszContext	lends	C: looks up	-
+bcrypt.BCryptExportKey	pszBlobType	lends	C: signs, checks, hashes or ciphers into a buffer	-
+bcrypt.BCryptGenerateSymmetricKey	pbKeyObject	keeps until BCryptDestroyKey	the key lives in it	https://learn.microsoft.com/en-us/windows/win32/api/bcrypt/nf-bcrypt-bcryptgeneratesymmetrickey
+bcrypt.BCryptGetProperty	pszProperty	lends	C: signs, checks, hashes or ciphers into a buffer	-
+bcrypt.BCryptImportKey	pbKeyObject	keeps until BCryptDestroyKey	the key lives in it	https://learn.microsoft.com/en-us/windows/win32/api/bcrypt/nf-bcrypt-bcryptimportkey
+bcrypt.BCryptImportKeyPair	pbInput,pszBlobType	silent	the page does not say	https://learn.microsoft.com/en-us/windows/win32/api/bcrypt/nf-bcrypt-bcryptimportkeypair
+bcrypt.BCryptQueryContextConfiguration	pszContext	lends	C: looks up	-
+bcrypt.BCryptQueryContextFunctionConfiguration	pszContext,pszFunction	lends	C: looks up	-
+bcrypt.BCryptQueryContextFunctionProperty	pszContext,pszFunction,pszProperty	lends	C: looks up	-
+bcrypt.BCryptQueryProviderRegistration	pszProvider	lends	C: looks up	-
+bcrypt.BCryptResolveProviders	pszContext,pszFunction,pszProvider	lends	C: looks up	-
+bcrypt.BCryptSignHash	pbInput	lends	C: signs, checks, hashes or ciphers into a buffer	-
+bcrypt.BCryptVerifySignature	pbHash,pbSignature	lends	C: signs, checks, hashes or ciphers into a buffer	-
+cfgmgr32.CM_Add_IDA	pszID	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+cfgmgr32.CM_Add_ID_ExA	pszID	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+cfgmgr32.CM_Connect_MachineA	UNCServerName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+cfgmgr32.CM_Create_DevNodeA	pDeviceID	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+cfgmgr32.CM_Create_DevNode_ExA	pDeviceID	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+cfgmgr32.CM_Delete_Device_Interface_KeyA	pszDeviceInterface	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+cfgmgr32.CM_Delete_Device_Interface_Key_ExA	pszDeviceInterface	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+cfgmgr32.CM_Get_DevNode_Custom_PropertyA	pszCustomPropertyName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+cfgmgr32.CM_Get_DevNode_Custom_Property_ExA	pszCustomPropertyName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+cfgmgr32.CM_Get_Device_ID_ListA	pszFilter	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+cfgmgr32.CM_Get_Device_ID_List_ExA	pszFilter	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+cfgmgr32.CM_Get_Device_ID_List_SizeA	pszFilter	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+cfgmgr32.CM_Get_Device_ID_List_Size_ExA	pszFilter	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+cfgmgr32.CM_Get_Device_Interface_AliasA	pszDeviceInterface	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+cfgmgr32.CM_Get_Device_Interface_Alias_ExA	pszDeviceInterface	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+cfgmgr32.CM_Get_Device_Interface_ListA	pDeviceID	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+cfgmgr32.CM_Get_Device_Interface_List_ExA	pDeviceID	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+cfgmgr32.CM_Get_Device_Interface_List_SizeA	pDeviceID	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+cfgmgr32.CM_Get_Device_Interface_List_Size_ExA	pDeviceID	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+cfgmgr32.CM_Get_Device_Interface_PropertyW	pszDeviceInterface	lends	C: looks up	-
+cfgmgr32.CM_Get_Device_Interface_Property_ExW	pszDeviceInterface	lends	C: looks up	-
+cfgmgr32.CM_Get_Device_Interface_Property_KeysW	pszDeviceInterface	lends	C: looks up	-
+cfgmgr32.CM_Get_Device_Interface_Property_Keys_ExW	pszDeviceInterface	lends	C: looks up	-
+cfgmgr32.CM_Get_HW_Prof_FlagsA	pDeviceID	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+cfgmgr32.CM_Get_HW_Prof_Flags_ExA	pDeviceID	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+cfgmgr32.CM_Locate_DevNodeA	pDeviceID	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+cfgmgr32.CM_Locate_DevNode_ExA	pDeviceID	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+cfgmgr32.CM_Open_Class_KeyA	pszClassName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+cfgmgr32.CM_Open_Class_Key_ExA	pszClassName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+cfgmgr32.CM_Open_Device_Interface_KeyA	pszDeviceInterface	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+cfgmgr32.CM_Open_Device_Interface_Key_ExA	pszDeviceInterface	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+cfgmgr32.CM_Register_Device_InterfaceA	pszReference	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+cfgmgr32.CM_Register_Device_Interface_ExA	pszReference	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+cfgmgr32.CM_Set_HW_Prof_FlagsA	pDeviceID	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+cfgmgr32.CM_Set_HW_Prof_Flags_ExA	pDeviceID	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+cfgmgr32.CM_Unregister_Device_InterfaceA	pszDeviceInterface	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+cfgmgr32.CM_Unregister_Device_Interface_ExA	pszDeviceInterface	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+clusapi.AddClusterGroupDependencyEx	lpszReason	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
+clusapi.AddClusterGroupSetDependencyEx	lpszReason	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
+clusapi.AddClusterGroupToGroupSetDependencyEx	lpszReason	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
+clusapi.AddClusterResourceDependencyEx	lpszReason	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
+clusapi.AddClusterResourceNodeEx	lpszReason	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
+clusapi.AddClusterStorageNode	lpszClusterStorageNodeDescription,lpszClusterStorageNodeLocation,lpszNodeName	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
+clusapi.AddCrossClusterGroupSetDependency	lpRemoteClusterName,lpRemoteGroupSetName	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
+clusapi.ChangeClusterResourceGroupEx2	lpszReason	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
+clusapi.ClusterAddGroupToAffinityRule	ruleName	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
+clusapi.ClusterAddGroupToGroupSetWithDomainsEx	lpszReason	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
+clusapi.ClusterAffinityRuleControl	affinityRuleName,lpInBuffer	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
+clusapi.ClusterControl	lpInBuffer	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
+clusapi.ClusterControlEx	lpInBuffer,lpszReason	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
+clusapi.ClusterCreateAffinityRule	ruleName	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
+clusapi.ClusterGroupControl	lpInBuffer	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
+clusapi.ClusterGroupControlEx	lpInBuffer,lpszReason	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
+clusapi.ClusterGroupSetControl	lpInBuffer	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
+clusapi.ClusterGroupSetControlEx	lpInBuffer,lpszReason	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
+clusapi.ClusterNetInterfaceControl	lpInBuffer	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
+clusapi.ClusterNetInterfaceControlEx	lpInBuffer,lpszReason	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
+clusapi.ClusterNetworkControl	lpInBuffer	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
+clusapi.ClusterNetworkControlEx	lpInBuffer,lpszReason	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
+clusapi.ClusterNodeControl	lpInBuffer	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
+clusapi.ClusterNodeControlEx	lpInBuffer,lpszReason	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
+clusapi.ClusterNodeReplacement	lpszNodeNameCurrent,lpszNodeNameNew	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
+clusapi.ClusterRegDeleteKey	lpszSubKey	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
+clusapi.ClusterRegDeleteKeyEx	lpSubKey,lpszReason	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
+clusapi.ClusterRegDeleteValue	lpszValueName	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
+clusapi.ClusterRegDeleteValueEx	lpszReason,lpszValueName	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
+clusapi.ClusterRegQueryValue	lpszValueName	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
+clusapi.ClusterRegSetKeySecurityEx	lpszReason	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
+clusapi.ClusterRemoveAffinityRule	ruleName	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
+clusapi.ClusterRemoveGroupFromAffinityRule	ruleName	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
+clusapi.ClusterRemoveGroupFromGroupSetEx	lpszReason	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
+clusapi.ClusterResourceControl	lpInBuffer	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
+clusapi.ClusterResourceControlAsUser	lpInBuffer	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
+clusapi.ClusterResourceControlAsUserEx	lpInBuffer,lpszReason	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
+clusapi.ClusterResourceControlEx	lpInBuffer,lpszReason	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
+clusapi.ClusterResourceTypeControl	lpInBuffer,lpszResourceTypeName	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
+clusapi.ClusterResourceTypeControlAsUser	lpInBuffer,lpszResourceTypeName	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
+clusapi.ClusterResourceTypeControlAsUserEx	lpInBuffer,lpszReason,lpszResourceTypeName	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
+clusapi.ClusterResourceTypeControlEx	lpInBuffer,lpszReason,lpszResourceTypeName	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
+clusapi.ClusterSetAccountAccess	szAccountSID	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
+clusapi.ClusterSharedVolumeSetSnapshotState	lpszVolumeName	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
+clusapi.CreateClusterResourceType	lpszDisplayName,lpszResourceTypeDll,lpszResourceTypeName	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
+clusapi.CreateClusterResourceTypeEx	lpszDisplayName,lpszReason,lpszResourceTypeDll,lpszResourceTypeName	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
+clusapi.DeleteClusterGroupEx	lpszReason	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
+clusapi.DeleteClusterGroupSetEx	lpszReason	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
+clusapi.DeleteClusterResourceEx	lpszReason	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
+clusapi.DeleteClusterResourceType	lpszResourceTypeName	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
+clusapi.DeleteClusterResourceTypeEx	lpszReason,lpszTypeName	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
+clusapi.DestroyClusterGroupEx	lpszReason	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
+clusapi.EvictClusterNodeEx2	lpszReason	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
+clusapi.FailClusterResourceEx	lpszReason	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
+clusapi.GetClusterNetInterface	lpszNetworkName,lpszNodeName	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
+clusapi.MoveClusterGroupEx	lpInBuffer	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
+clusapi.MoveClusterGroupEx2	lpInBuffer,lpszReason	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
+clusapi.OfflineClusterGroupEx	lpInBuffer	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
+clusapi.OfflineClusterGroupEx2	lpszReason	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
+clusapi.OfflineClusterResourceEx	lpInBuffer	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
+clusapi.OfflineClusterResourceEx2	lpInBuffer,lpszReason	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
+clusapi.OnlineClusterGroupEx	lpInBuffer	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
+clusapi.OnlineClusterGroupEx2	lpInBuffer,lpszReason	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
+clusapi.OnlineClusterResourceEx	lpInBuffer	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
+clusapi.OnlineClusterResourceEx2	lpInBuffer,lpszReason	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
+clusapi.PauseClusterNodeEx2	lpszReason	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
+clusapi.RemoveClusterGroupDependencyEx	lpszReason	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
+clusapi.RemoveClusterGroupSetDependencyEx	lpszReason	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
+clusapi.RemoveClusterGroupToGroupSetDependencyEx	lpszReason	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
+clusapi.RemoveClusterResourceDependencyEx	lpszReason	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
+clusapi.RemoveClusterResourceNodeEx	lpszReason	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
+clusapi.RemoveClusterStorageNode	lpszClusterStorageEnclosureName	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
+clusapi.RemoveCrossClusterGroupSetDependency	lpRemoteClusterName,lpRemoteGroupSetName	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
+clusapi.RestartClusterResourceEx	lpszReason	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
+clusapi.ResumeClusterNodeEx2	lpszReason	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
+clusapi.SetClusterGroupName	lpszGroupName	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
+clusapi.SetClusterGroupNameEx	lpszGroupName,lpszReason	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
+clusapi.SetClusterGroupSetDependencyExpression	lpszDependencyExprssion	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
+clusapi.SetClusterGroupSetDependencyExpressionEx	lpszDependencyExpression,lpszReason	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
+clusapi.SetClusterName	lpszNewClusterName	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
+clusapi.SetClusterNameEx	lpszNewClusterName,lpszReason	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
+clusapi.SetClusterNetworkName	lpszName	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
+clusapi.SetClusterNetworkNameEx	lpszName,lpszReason	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
+clusapi.SetClusterQuorumResource	lpszDeviceName	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
+clusapi.SetClusterQuorumResourceEx	lpszDeviceName,lpszReason	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
+clusapi.SetClusterResourceDependencyExpression	lpszDependencyExpression	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
+clusapi.SetClusterResourceName	lpszResourceName	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
+clusapi.SetClusterResourceNameEx	lpszReason,lpszResourceName	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
+clusapi.SetClusterServiceAccountPassword	lpszClusterName,lpszNewPassword	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
+clusapi.SetGroupDependencyExpression	lpszDependencyExpression	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
+clusapi.SetGroupDependencyExpressionEx	lpszDependencyExpression,lpszReason	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
+combaseapi.CLSIDFromProgID	lpszProgID	lends	COM	https://learn.microsoft.com/en-us/windows/win32/com/memory-management-rules
+combaseapi.CLSIDFromProgIDEx	lpszProgID	lends	COM	https://learn.microsoft.com/en-us/windows/win32/com/memory-management-rules
+combaseapi.CLSIDFromString	lpsz	lends	COM	https://learn.microsoft.com/en-us/windows/win32/com/memory-management-rules
+combaseapi.CoInvalidateRemoteMachineBindings	pszMachineName	lends	COM	https://learn.microsoft.com/en-us/windows/win32/com/memory-management-rules
+combaseapi.IIDFromString	lpsz	lends	COM	https://learn.microsoft.com/en-us/windows/win32/com/memory-management-rules
+coml2api.PropStgNameToFmtId	oszName	lends	COM	https://learn.microsoft.com/en-us/windows/win32/com/memory-management-rules
+coml2api.StgIsStorageFile	pwcsName	lends	COM	https://learn.microsoft.com/en-us/windows/win32/com/memory-management-rules
+coml2api.StgSetTimes	lpszName	lends	COM	https://learn.microsoft.com/en-us/windows/win32/com/memory-management-rules
+commctrl.CreateStatusWindowA	lpszText	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+commctrl.DrawStatusTextA	pszText	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+commctrl.ImageList_LoadImageA	lpbmp	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+commdlg.GetFileTitleA	a1	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+consoleapi.WriteConsoleA	lpBuffer	lends	P: the console's server	https://learn.microsoft.com/en-us/windows/console/definitions
+consoleapi2.SetConsoleTitleA	lpConsoleTitle	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+consoleapi2.WriteConsoleInputA	lpBuffer	lends	P: the console's server	https://learn.microsoft.com/en-us/windows/console/definitions
+consoleapi2.WriteConsoleOutputA	lpBuffer	lends	P: the console's server	https://learn.microsoft.com/en-us/windows/console/definitions
+consoleapi2.WriteConsoleOutputAttribute	lpAttribute	lends	P: the console's server	https://learn.microsoft.com/en-us/windows/console/definitions
+consoleapi2.WriteConsoleOutputCharacterA	lpCharacter	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+consoleapi3.AddConsoleAliasA	ExeName,Source,Target	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+consoleapi3.ExpungeConsoleCommandHistoryA	ExeName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+consoleapi3.GetConsoleAliasA	ExeName,Source	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+consoleapi3.GetConsoleAliasesA	ExeName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+consoleapi3.GetConsoleAliasesLengthA	ExeName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+consoleapi3.GetConsoleCommandHistoryA	ExeName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+consoleapi3.GetConsoleCommandHistoryLengthA	ExeName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+consoleapi3.SetConsoleNumberOfCommandsA	ExeName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+datetimeapi.GetDateFormatA	p	before	claimed by hand before this file, its reason not looked for again	-
+datetimeapi.GetDateFormatEx	lpFormat,lpLocaleName	lends	C: formats or compares by a locale	-
+datetimeapi.GetDurationFormatEx	lpFormat,lpLocaleName	lends	C: formats or compares by a locale	-
+datetimeapi.GetTimeFormatA	p	before	claimed by hand before this file, its reason not looked for again	-
+datetimeapi.GetTimeFormatEx	lpFormat,lpLocaleName	lends	C: formats or compares by a locale	-
+davclnt.DavGetHTTPFromUNCPath	UncPath	lends	C: makes a path or reads one	-
+davclnt.DavGetTheLockOwnerOfTheFile	FileName	lends	C: makes a path or reads one	-
+davclnt.DavGetUNCFromHTTPPath	Url	lends	C: makes a path or reads one	-
+ddeml.DdeAddData	pSrc	lends	page: the data is copied to the object	https://learn.microsoft.com/en-us/windows/win32/api/ddeml/nf-ddeml-ddeadddata
+ddeml.DdeCreateDataHandle	pSrc	lends	page: the data is copied to the object	https://learn.microsoft.com/en-us/windows/win32/api/ddeml/nf-ddeml-ddecreatedatahandle
+ddeml.DdeCreateStringHandleA	psz	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+debugapi.OutputDebugStringA	lpOutputString	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+dhcpsapi.DhcpAddSecurityGroup	pServer	lends	P: the DHCP server, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-dhcpm/69bb809b-b758-4ca8-b6a6-e8c8a292e14c
+dhcpsapi.DhcpAuditLogSetParams	AuditLogDir,ServerIpAddress	lends	P: the DHCP server, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-dhcpm/69bb809b-b758-4ca8-b6a6-e8c8a292e14c
+dhcpsapi.DhcpDeleteClass	ClassName,ServerIpAddress	lends	P: the DHCP server, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-dhcpm/69bb809b-b758-4ca8-b6a6-e8c8a292e14c
+dhcpsapi.DhcpDeleteClassV6	ClassName,ServerIpAddress	lends	P: the DHCP server, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-dhcpm/69bb809b-b758-4ca8-b6a6-e8c8a292e14c
+dhcpsapi.DhcpDeleteFilterV4	ServerIpAddress	lends	P: the DHCP server, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-dhcpm/69bb809b-b758-4ca8-b6a6-e8c8a292e14c
+dhcpsapi.DhcpDeleteSubnet	ServerIpAddress	lends	P: the DHCP server, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-dhcpm/69bb809b-b758-4ca8-b6a6-e8c8a292e14c
+dhcpsapi.DhcpDeleteSubnetV6	ServerIpAddress	lends	P: the DHCP server, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-dhcpm/69bb809b-b758-4ca8-b6a6-e8c8a292e14c
+dhcpsapi.DhcpDeleteSuperScopeV4	ServerIpAddress,SuperScopeName	lends	P: the DHCP server, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-dhcpm/69bb809b-b758-4ca8-b6a6-e8c8a292e14c
+dhcpsapi.DhcpGetFilterV4	ServerIpAddress	lends	P: the DHCP server, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-dhcpm/69bb809b-b758-4ca8-b6a6-e8c8a292e14c
+dhcpsapi.DhcpRemoveOption	ServerIpAddress	lends	P: the DHCP server, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-dhcpm/69bb809b-b758-4ca8-b6a6-e8c8a292e14c
+dhcpsapi.DhcpRemoveOptionV5	ClassName,ServerIpAddress,VendorName	lends	P: the DHCP server, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-dhcpm/69bb809b-b758-4ca8-b6a6-e8c8a292e14c
+dhcpsapi.DhcpRemoveOptionV6	ClassName,ServerIpAddress,VendorName	lends	P: the DHCP server, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-dhcpm/69bb809b-b758-4ca8-b6a6-e8c8a292e14c
+dhcpsapi.DhcpServerBackupDatabase	Path,ServerIpAddress	lends	P: the DHCP server, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-dhcpm/69bb809b-b758-4ca8-b6a6-e8c8a292e14c
+dhcpsapi.DhcpServerQueryDnsRegCredentials	ServerIpAddress	lends	P: the DHCP server, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-dhcpm/69bb809b-b758-4ca8-b6a6-e8c8a292e14c
+dhcpsapi.DhcpServerRedoAuthorization	ServerIpAddr	lends	P: the DHCP server, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-dhcpm/69bb809b-b758-4ca8-b6a6-e8c8a292e14c
+dhcpsapi.DhcpServerRestoreDatabase	Path,ServerIpAddress	lends	P: the DHCP server, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-dhcpm/69bb809b-b758-4ca8-b6a6-e8c8a292e14c
+dhcpsapi.DhcpServerSetDnsRegCredentials	Domain,Passwd,ServerIpAddress,Uname	lends	P: the DHCP server, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-dhcpm/69bb809b-b758-4ca8-b6a6-e8c8a292e14c
+dhcpsapi.DhcpServerSetDnsRegCredentialsV5	Domain,Passwd,ServerIpAddress,Uname	lends	P: the DHCP server, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-dhcpm/69bb809b-b758-4ca8-b6a6-e8c8a292e14c
+dhcpsapi.DhcpSetFilterV4	ServerIpAddress	lends	P: the DHCP server, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-dhcpm/69bb809b-b758-4ca8-b6a6-e8c8a292e14c
+dhcpsapi.DhcpSetSubnetDelayOffer	ServerIpAddress	lends	P: the DHCP server, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-dhcpm/69bb809b-b758-4ca8-b6a6-e8c8a292e14c
+dhcpsapi.DhcpSetSuperScopeV4	ServerIpAddress,SuperScopeName	lends	P: the DHCP server, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-dhcpm/69bb809b-b758-4ca8-b6a6-e8c8a292e14c
+dhcpsapi.DhcpV4AddPolicyRange	PolicyName,ServerIpAddress	lends	P: the DHCP server, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-dhcpm/69bb809b-b758-4ca8-b6a6-e8c8a292e14c
+dhcpsapi.DhcpV4DeletePolicy	PolicyName,ServerIpAddress	lends	P: the DHCP server, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-dhcpm/69bb809b-b758-4ca8-b6a6-e8c8a292e14c
+dhcpsapi.DhcpV4FailoverDeleteRelationship	ServerIpAddress,pRelationshipName	lends	P: the DHCP server, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-dhcpm/69bb809b-b758-4ca8-b6a6-e8c8a292e14c
+dhcpsapi.DhcpV4FailoverGetAddressStatus	ServerIpAddress	lends	P: the DHCP server, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-dhcpm/69bb809b-b758-4ca8-b6a6-e8c8a292e14c
+dhcpsapi.DhcpV4FailoverGetSystemTime	ServerIpAddress	lends	P: the DHCP server, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-dhcpm/69bb809b-b758-4ca8-b6a6-e8c8a292e14c
+dhcpsapi.DhcpV4FailoverTriggerAddrAllocation	ServerIpAddress,pFailRelName	lends	P: the DHCP server, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-dhcpm/69bb809b-b758-4ca8-b6a6-e8c8a292e14c
+dhcpsapi.DhcpV4QueryPolicyEnforcement	ServerIpAddress	lends	P: the DHCP server, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-dhcpm/69bb809b-b758-4ca8-b6a6-e8c8a292e14c
+dhcpsapi.DhcpV4RemovePolicyRange	PolicyName,ServerIpAddress	lends	P: the DHCP server, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-dhcpm/69bb809b-b758-4ca8-b6a6-e8c8a292e14c
+dhcpsapi.DhcpV4SetPolicyEnforcement	ServerIpAddress	lends	P: the DHCP server, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-dhcpm/69bb809b-b758-4ca8-b6a6-e8c8a292e14c
+dhcpsapi.DhcpV6SetStatelessStoreParams	ServerIpAddress	lends	P: the DHCP server, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-dhcpm/69bb809b-b758-4ca8-b6a6-e8c8a292e14c
+diagnosticdataquery.DdqIsDiagnosticRecordSampledIn	eventName,providerName	lends	C: looks up	-
+dsgetdc.DsDeregisterDnsHostRecordsA	DnsDomainName,DnsHostName,ServerName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+dsgetdc.DsGetDcOpenA	DnsForestName,DnsName,SiteName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+dsgetdc.DsValidateSubnetNameA	SubnetName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+dsparse.DsCrackSpn2A	pszSpn	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+dsparse.DsCrackSpnA	pszSpn	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+dsparse.DsCrackUnquotedMangledRdnA	pszRDN	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+dsparse.DsIsMangledDnA	pszDn	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+dsparse.DsIsMangledRdnValueA	pszRdn	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+dsparse.DsMakeSpnA	InstanceName,Referrer,ServiceClass,ServiceName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+dsparse.DsQuoteRdnValueA	psUnquotedRdnValue	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+dsparse.DsUnquoteRdnValueA	psQuotedRdnValue	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+errhandlingapi.FatalAppExitA	lpMessageText	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+esent.JetGetColumnInfoA	pColumnNameOrId,szTableName	lends	C: looks up	-
+esent.JetGetDatabaseFileInfoA	szDatabaseName	lends	C: looks up	-
+esent.JetGetIndexInfoA	szIndexName,szTableName	lends	C: looks up	-
+esent.JetGetObjectInfoA	szContainerName,szObjectName	lends	C: looks up	-
+esent.JetGetTableColumnInfoA	szColumnName	lends	C: looks up	-
+esent.JetGetTableIndexInfoA	szIndexName	lends	C: looks up	-
+evntrace.ControlTraceA	InstanceName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+evntrace.EnumerateTraceGuidsEx	InBuffer	lends	P: event tracing, in the kernel	https://learn.microsoft.com/en-us/windows/win32/etw/about-event-tracing
+evntrace.FlushTraceA	InstanceName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+evntrace.QueryTraceA	InstanceName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+evntrace.StartTraceA	InstanceName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+evntrace.StopTraceA	InstanceName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+evntrace.TraceSetInformation	TraceInformation	lends	P: event tracing, in the kernel	https://learn.microsoft.com/en-us/windows/win32/etw/about-event-tracing
+evntrace.UpdateTraceA	InstanceName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+fileapi.CreateDirectory2A	lpPathName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+fileapi.CreateFile2	lpFileName	lends	P: files	https://learn.microsoft.com/en-us/windows-hardware/drivers/kernel/using-buffered-i-o
+fileapi.CreateFile3	lpFileName	lends	P: files	https://learn.microsoft.com/en-us/windows-hardware/drivers/kernel/using-buffered-i-o
+fileapi.CreateFileA	p	before	claimed by hand before this file, its reason not looked for again	-
+fileapi.DefineDosDeviceW	lpDeviceName,lpTargetPath	lends	P: files	https://learn.microsoft.com/en-us/windows-hardware/drivers/kernel/using-buffered-i-o
+fileapi.DeleteFile2A	lpFileName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+fileapi.DeleteFileA	p	before	claimed by hand before this file, its reason not looked for again	-
+fileapi.DeleteVolumeMountPointW	lpszVolumeMountPoint	lends	P: files	https://learn.microsoft.com/en-us/windows-hardware/drivers/kernel/using-buffered-i-o
+fileapi.FindFirstFileA	p	before	claimed by hand before this file, its reason not looked for again	-
+fileapi.FindFirstFileExA	p	before	claimed by hand before this file, its reason not looked for again	-
+fileapi.GetCompressedFileSizeA	lpFileName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+fileapi.GetDiskFreeSpaceA	lpRootPathName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+fileapi.GetDiskSpaceInformationA	rootPath	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+fileapi.GetFileAttributesExA	p	before	claimed by hand before this file, its reason not looked for again	-
+fileapi.GetFullPathNameA	p	before	claimed by hand before this file, its reason not looked for again	-
+fileapi.GetShortPathNameW	lpszLongPath	lends	C: looks up	-
+fileapi.GetVolumeNameForVolumeMountPointW	lpszVolumeMountPoint	lends	C: looks up	-
+fileapi.GetVolumePathNameW	lpszFileName	lends	C: looks up	-
+fileapi.GetVolumePathNamesForVolumeNameW	lpszVolumeName	lends	C: looks up	-
+fileapi.QueryDosDeviceW	lpDeviceName	lends	C: looks up	-
+fileapi.ReadFileEx	lpBuffer	keeps until its completion routine is called	the buffer must be valid for the whole read	https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-readfileex
+fileapi.RemoveDirectory2A	lpPathName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+fileapi.WriteFile	s	before	claimed by hand before this file, its reason not looked for again	-
+fileapi.WriteFileEx	lpBuffer	keeps until its completion routine is called	the buffer must be valid for the whole write	https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-writefileex
+fileapifromapp.CopyFileFromAppW	lpExistingFileName,lpNewFileName	lends	P: files	https://learn.microsoft.com/en-us/windows-hardware/drivers/kernel/using-buffered-i-o
+fileapifromapp.CreateDirectoryFromAppW	lpPathName	lends	P: files	https://learn.microsoft.com/en-us/windows-hardware/drivers/kernel/using-buffered-i-o
+fileapifromapp.CreateFile2FromAppW	lpFileName	lends	P: files	https://learn.microsoft.com/en-us/windows-hardware/drivers/kernel/using-buffered-i-o
+fileapifromapp.CreateFileFromAppW	lpFileName	lends	P: files	https://learn.microsoft.com/en-us/windows-hardware/drivers/kernel/using-buffered-i-o
+fileapifromapp.DeleteFileFromAppW	lpFileName	lends	P: files	https://learn.microsoft.com/en-us/windows-hardware/drivers/kernel/using-buffered-i-o
+fileapifromapp.MoveFileFromAppW	lpExistingFileName,lpNewFileName	lends	P: files	https://learn.microsoft.com/en-us/windows-hardware/drivers/kernel/using-buffered-i-o
+fileapifromapp.RemoveDirectoryFromAppW	lpPathName	lends	P: files	https://learn.microsoft.com/en-us/windows-hardware/drivers/kernel/using-buffered-i-o
+fileapifromapp.ReplaceFileFromAppW	lpBackupFileName,lpReplacedFileName,lpReplacementFileName	lends	P: files	https://learn.microsoft.com/en-us/windows-hardware/drivers/kernel/using-buffered-i-o
+fileapifromapp.SetFileAttributesFromAppW	lpFileName	lends	P: files	https://learn.microsoft.com/en-us/windows-hardware/drivers/kernel/using-buffered-i-o
+fltuser.FilterAttach	lpFilterName,lpInstanceName,lpVolumeName	lends	P: the filter manager, a driver	https://learn.microsoft.com/en-us/windows-hardware/drivers/ifs/filter-manager-concepts
+fltuser.FilterAttachAtAltitude	lpAltitude,lpFilterName,lpInstanceName,lpVolumeName	lends	P: the filter manager, a driver	https://learn.microsoft.com/en-us/windows-hardware/drivers/ifs/filter-manager-concepts
+fltuser.FilterDetach	lpFilterName,lpInstanceName,lpVolumeName	lends	P: the filter manager, a driver	https://learn.microsoft.com/en-us/windows-hardware/drivers/ifs/filter-manager-concepts
+fltuser.FilterGetDosName	lpVolumeName	lends	P: the filter manager, a driver	https://learn.microsoft.com/en-us/windows-hardware/drivers/ifs/filter-manager-concepts
+fltuser.FilterLoad	lpFilterName	lends	P: the filter manager, a driver	https://learn.microsoft.com/en-us/windows-hardware/drivers/ifs/filter-manager-concepts
+fltuser.FilterUnload	lpFilterName	lends	P: the filter manager, a driver	https://learn.microsoft.com/en-us/windows-hardware/drivers/ifs/filter-manager-concepts
+hidpi.HidP_GetButtonArray	Report	lends	C: reads or fills a report given beside it	-
+hidpi.HidP_GetScaledUsageValue	Report	lends	C: reads or fills a report given beside it	-
+hidpi.HidP_GetUsageValue	Report	lends	C: reads or fills a report given beside it	-
+hidpi.HidP_GetUsageValueArray	Report	lends	C: reads or fills a report given beside it	-
+hidpi.HidP_GetUsagesEx	Report	lends	C: reads or fills a report given beside it	-
+hidpi.HidP_SetButtonArray	ButtonData	lends	C: reads or fills a report given beside it	-
+hidpi.HidP_SetData	Report	lends	C: reads or fills a report given beside it	-
+hidpi.HidP_SetUsageValueArray	UsageValue	lends	C: reads or fills a report given beside it	-
+hidpi.HidP_SetUsages	Report	lends	C: reads or fills a report given beside it	-
+hidpi.HidP_UnsetUsages	Report	lends	C: reads or fills a report given beside it	-
+hidpi.HidP_UsageListDifference	CurrentUsageList,PreviousUsageList	lends	C: reads or fills a report given beside it	-
+hlink.HlinkIsShortcut	pwzFileName	lends	C: makes a path or reads one	-
+http.HttpQueryServiceConfiguration	pInput	lends	page: a query answered in the caller's buffer; its overlapped form is reserved	https://learn.microsoft.com/en-us/windows/win32/api/http/nf-http-httpqueryserviceconfiguration
+icm.CMCheckColorsInGamut	lpaRGBTriple	lends	C: measures	-
+icm.EnumColorProfilesA	pMachineName	lends	C: looks up	-
+icm.GetColorDirectoryA	pMachineName	lends	C: looks up	-
+icm.WcsCheckColors	pInputData	lends	C: measures	-
+icm.WcsGetDefaultColorProfile	pDeviceName	lends	C: looks up	-
+icm.WcsGetDefaultColorProfileSize	pDeviceName	lends	C: looks up	-
+icm.WcsGetUsePerUserProfiles	pDeviceName	lends	C: looks up	-
+icm.WcsTranslateColors	pInputData	lends	C: measures	-
+icmpapi.IcmpSendEcho2	RequestData	silent	with an event it answers before it is done	https://learn.microsoft.com/en-us/windows/win32/api/icmpapi/nf-icmpapi-icmpsendecho2
+imagehlp.FindFileInSearchPath	FileName,SearchPathA	lends	C: makes a path or reads one	-
+imagehlp.MakeSureDirectoryPathExists	DirPath	lends	P: files	https://learn.microsoft.com/en-us/windows-hardware/drivers/kernel/using-buffered-i-o
+imagehlp.MapFileAndCheckSumA	Filename	lends	C: sums a file	-
+imagehlp.SearchTreeForFile	InputPathName,RootPath	lends	C: makes a path or reads one	-
+imagehlp.SearchTreeForFileW	InputPathName,RootPath	lends	C: makes a path or reads one	-
+imagehlp.SymMatchString	expression,string	lends	C: converts a text	-
+imagehlp.SymMatchStringA	expression,string	lends	C: converts a text	-
+imagehlp.SymSrvGetFileIndexInfo	File	lends	C: makes a path or reads one	-
+imagehlp.SymSrvGetFileIndexInfoW	File	lends	C: makes a path or reads one	-
+imagehlp.SymSrvGetFileIndexString	File,SrvPath	lends	C: makes a path or reads one	-
+imagehlp.SymSrvGetFileIndexStringW	File,SrvPath	lends	C: makes a path or reads one	-
+imagehlp.SymSrvGetFileIndexes	File	lends	C: makes a path or reads one	-
+imagehlp.SymSrvGetFileIndexesW	File	lends	C: makes a path or reads one	-
+imagehlp.UnDecorateSymbolName	name	lends	C: converts a text	-
+imagehlp.UnDecorateSymbolNameW	name	lends	C: converts a text	-
+imm.ImmGetConversionListA	lpSrc	lends	C: looks up	-
+ioapiset.DeviceIoControl	lpInBuffer	silent	a handle opened for overlapped work may answer before the driver has done	https://learn.microsoft.com/en-us/windows/win32/api/ioapiset/nf-ioapiset-deviceiocontrol
+ip2string.RtlIpv4StringToAddressExA	AddressString	lends	C: reads an address's text or writes it	-
+ip2string.RtlIpv6AddressToStringA	Addr	lends	C: reads an address's text or writes it	-
+ip2string.RtlIpv6AddressToStringExA	Address	lends	C: reads an address's text or writes it	-
+ip2string.RtlIpv6StringToAddressExA	AddressString	lends	C: reads an address's text or writes it	-
+iphlpapi.GetAdapterIndex	AdapterName	lends	C: looks up	-
+jobapi2.CreateJobObjectW	lpName	lends	P: a kernel object's name	https://learn.microsoft.com/en-us/windows/win32/sync/object-names
+jobapi2.OpenJobObjectW	lpName	lends	P: a kernel object's name	https://learn.microsoft.com/en-us/windows/win32/sync/object-names
+jobapi2.SetInformationJobObject	info	lends	P: a kernel object's state	https://learn.microsoft.com/en-us/windows/win32/sysinfo/kernel-objects
+ktmw32.CreateResourceManager	Description	lends	P: transactions, in the kernel	https://learn.microsoft.com/en-us/windows/win32/ktm/kernel-transaction-manager-portal
+ktmw32.CreateTransaction	Description	lends	P: transactions, in the kernel	https://learn.microsoft.com/en-us/windows/win32/ktm/kernel-transaction-manager-portal
+ktmw32.CreateTransactionManager	LogFileName	lends	P: transactions, in the kernel	https://learn.microsoft.com/en-us/windows/win32/ktm/kernel-transaction-manager-portal
+ktmw32.OpenTransactionManager	LogFileName	lends	P: transactions, in the kernel	https://learn.microsoft.com/en-us/windows/win32/ktm/kernel-transaction-manager-portal
+ktmw32.SetEnlistmentRecoveryInformation	Buffer	lends	P: transactions, in the kernel	https://learn.microsoft.com/en-us/windows/win32/ktm/kernel-transaction-manager-portal
+ktmw32.SetTransactionInformation	Description	lends	P: transactions, in the kernel	https://learn.microsoft.com/en-us/windows/win32/ktm/kernel-transaction-manager-portal
+libloaderapi.FindResourceExW	lpName,lpType	lends	C: looks up	-
+libloaderapi.FindResourceW	lpName,lpType	lends	C: looks up	-
+libloaderapi.FindStringOrdinal	lpStringSource,lpStringValue	lends	C: formats or compares by a locale	-
+libloaderapi.GetModuleHandleA	p	before	claimed by hand before this file, its reason not looked for again	-
+libloaderapi.GetModuleHandleExA	lpModuleName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+libloaderapi.LoadLibraryA	p	before	claimed by hand before this file, its reason not looked for again	-
+libloaderapi.LoadLibraryExA	lpLibFileName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+libloaderapi2.QueryOptionalDelayLoadedAPI	lpDllName,lpProcName	lends	C: looks up	-
+lmaccess.NetAccessDel	resource,servername	lends	NET	https://learn.microsoft.com/en-us/windows/win32/netmgmt/network-management-function-buffers
+lmaccess.NetAddServiceAccount	AccountName,Password,ServerName	lends	NET	https://learn.microsoft.com/en-us/windows/win32/netmgmt/network-management-function-buffers
+lmaccess.NetGroupAddUser	GroupName,servername,username	lends	NET	https://learn.microsoft.com/en-us/windows/win32/netmgmt/network-management-function-buffers
+lmaccess.NetGroupDel	groupname,servername	lends	NET	https://learn.microsoft.com/en-us/windows/win32/netmgmt/network-management-function-buffers
+lmaccess.NetGroupDelUser	GroupName,Username,servername	lends	NET	https://learn.microsoft.com/en-us/windows/win32/netmgmt/network-management-function-buffers
+lmaccess.NetIsServiceAccount	AccountName,ServerName	lends	NET	https://learn.microsoft.com/en-us/windows/win32/netmgmt/network-management-function-buffers
+lmaccess.NetIsServiceAccount2	AccountName,ServerName	lends	NET	https://learn.microsoft.com/en-us/windows/win32/netmgmt/network-management-function-buffers
+lmaccess.NetLocalGroupAddMember	groupname,servername	lends	NET	https://learn.microsoft.com/en-us/windows/win32/netmgmt/network-management-function-buffers
+lmaccess.NetLocalGroupDel	groupname,servername	lends	NET	https://learn.microsoft.com/en-us/windows/win32/netmgmt/network-management-function-buffers
+lmaccess.NetLocalGroupDelMember	groupname,servername	lends	NET	https://learn.microsoft.com/en-us/windows/win32/netmgmt/network-management-function-buffers
+lmaccess.NetRemoveServiceAccount	AccountName,ServerName	lends	NET	https://learn.microsoft.com/en-us/windows/win32/netmgmt/network-management-function-buffers
+lmaccess.NetUserChangePassword	domainname,newpassword,oldpassword,username	lends	NET	https://learn.microsoft.com/en-us/windows/win32/netmgmt/network-management-function-buffers
+lmaccess.NetUserDel	servername,username	lends	NET	https://learn.microsoft.com/en-us/windows/win32/netmgmt/network-management-function-buffers
+lmat.NetScheduleJobDel	Servername	lends	NET	https://learn.microsoft.com/en-us/windows/win32/netmgmt/network-management-function-buffers
+lmaudit.NetAuditClear	backupfile,server,service	lends	NET	https://learn.microsoft.com/en-us/windows/win32/netmgmt/network-management-function-buffers
+lmdfs.NetDfsAdd	Comment,DfsEntryPath,ServerName,ShareName	lends	P: the DFS server, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-dfsnm/95a506a8-cae6-4c42-b19d-9c1ed1223979
+lmdfs.NetDfsAddFtRoot	Comment,FtDfsName,RootShare,ServerName	lends	P: the DFS server, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-dfsnm/95a506a8-cae6-4c42-b19d-9c1ed1223979
+lmdfs.NetDfsAddRootTarget	pComment,pDfsPath,pTargetPath	lends	P: the DFS server, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-dfsnm/95a506a8-cae6-4c42-b19d-9c1ed1223979
+lmdfs.NetDfsAddStdRoot	Comment,RootShare,ServerName	lends	P: the DFS server, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-dfsnm/95a506a8-cae6-4c42-b19d-9c1ed1223979
+lmdfs.NetDfsGetFtContainerSecurity	DomainName	lends	P: the DFS server, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-dfsnm/95a506a8-cae6-4c42-b19d-9c1ed1223979
+lmdfs.NetDfsGetSecurity	DfsEntryPath	lends	P: the DFS server, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-dfsnm/95a506a8-cae6-4c42-b19d-9c1ed1223979
+lmdfs.NetDfsGetStdContainerSecurity	MachineName	lends	P: the DFS server, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-dfsnm/95a506a8-cae6-4c42-b19d-9c1ed1223979
+lmdfs.NetDfsMove	NewDfsEntryPath,OldDfsEntryPath	lends	P: the DFS server, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-dfsnm/95a506a8-cae6-4c42-b19d-9c1ed1223979
+lmdfs.NetDfsRemove	DfsEntryPath,ServerName,ShareName	lends	P: the DFS server, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-dfsnm/95a506a8-cae6-4c42-b19d-9c1ed1223979
+lmdfs.NetDfsRemoveFtRoot	FtDfsName,RootShare,ServerName	lends	P: the DFS server, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-dfsnm/95a506a8-cae6-4c42-b19d-9c1ed1223979
+lmdfs.NetDfsRemoveFtRootForced	DomainName,FtDfsName,RootShare,ServerName	lends	P: the DFS server, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-dfsnm/95a506a8-cae6-4c42-b19d-9c1ed1223979
+lmdfs.NetDfsRemoveRootTarget	pDfsPath,pTargetPath	lends	P: the DFS server, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-dfsnm/95a506a8-cae6-4c42-b19d-9c1ed1223979
+lmdfs.NetDfsRemoveStdRoot	RootShare,ServerName	lends	P: the DFS server, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-dfsnm/95a506a8-cae6-4c42-b19d-9c1ed1223979
+lmdfs.NetDfsSetFtContainerSecurity	DomainName	lends	P: the DFS server, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-dfsnm/95a506a8-cae6-4c42-b19d-9c1ed1223979
+lmdfs.NetDfsSetSecurity	DfsEntryPath	lends	P: the DFS server, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-dfsnm/95a506a8-cae6-4c42-b19d-9c1ed1223979
+lmdfs.NetDfsSetStdContainerSecurity	MachineName	lends	P: the DFS server, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-dfsnm/95a506a8-cae6-4c42-b19d-9c1ed1223979
+lmjoin.NetAddAlternateComputerName	AlternateName,DomainAccount,DomainAccountPassword,Server	lends	NET	https://learn.microsoft.com/en-us/windows/win32/netmgmt/network-management-function-buffers
+lmjoin.NetGetJoinInformation	lpServer	lends	NET	https://learn.microsoft.com/en-us/windows/win32/netmgmt/network-management-function-buffers
+lmjoin.NetJoinDomain	lpAccount,lpDomain,lpMachineAccountOU,lpPassword,lpServer	lends	NET	https://learn.microsoft.com/en-us/windows/win32/netmgmt/network-management-function-buffers
+lmjoin.NetProvisionComputerAccount	lpDcName,lpDomain,lpMachineAccountOU,lpMachineName	lends	NET	https://learn.microsoft.com/en-us/windows/win32/netmgmt/network-management-function-buffers
+lmjoin.NetRemoveAlternateComputerName	AlternateName,DomainAccount,DomainAccountPassword,Server	lends	NET	https://learn.microsoft.com/en-us/windows/win32/netmgmt/network-management-function-buffers
+lmjoin.NetRenameMachineInDomain	lpAccount,lpNewMachineName,lpPassword,lpServer	lends	NET	https://learn.microsoft.com/en-us/windows/win32/netmgmt/network-management-function-buffers
+lmjoin.NetRequestOfflineDomainJoin	lpWindowsPath,pProvisionBinData	lends	NET	https://learn.microsoft.com/en-us/windows/win32/netmgmt/network-management-function-buffers
+lmjoin.NetRequestProvisioningPackageInstall	lpWindowsPath,pPackageBinData	lends	NET	https://learn.microsoft.com/en-us/windows/win32/netmgmt/network-management-function-buffers
+lmjoin.NetSetPrimaryComputerName	DomainAccount,DomainAccountPassword,PrimaryName,Server	lends	NET	https://learn.microsoft.com/en-us/windows/win32/netmgmt/network-management-function-buffers
+lmjoin.NetUnjoinDomain	lpAccount,lpPassword,lpServer	lends	NET	https://learn.microsoft.com/en-us/windows/win32/netmgmt/network-management-function-buffers
+lmjoin.NetValidateName	lpAccount,lpName,lpPassword,lpServer	lends	NET	https://learn.microsoft.com/en-us/windows/win32/netmgmt/network-management-function-buffers
+lmmsg.NetMessageNameAdd	msgname,servername	lends	NET	https://learn.microsoft.com/en-us/windows/win32/netmgmt/network-management-function-buffers
+lmmsg.NetMessageNameDel	msgname,servername	lends	NET	https://learn.microsoft.com/en-us/windows/win32/netmgmt/network-management-function-buffers
+lmserver.NetServerComputerNameAdd	EmulatedDomainName,EmulatedServerName,ServerName	lends	NET	https://learn.microsoft.com/en-us/windows/win32/netmgmt/network-management-function-buffers
+lmserver.NetServerComputerNameDel	EmulatedServerName,ServerName	lends	NET	https://learn.microsoft.com/en-us/windows/win32/netmgmt/network-management-function-buffers
+lmshare.NetFileClose	servername	lends	NET	https://learn.microsoft.com/en-us/windows/win32/netmgmt/network-management-function-buffers
+lmshare.NetSessionDel	UncClientName,servername,username	lends	NET	https://learn.microsoft.com/en-us/windows/win32/netmgmt/network-management-function-buffers
+lmshare.NetShareCheck	device,servername	lends	NET	https://learn.microsoft.com/en-us/windows/win32/netmgmt/network-management-function-buffers
+lmshare.NetShareDel	netname,servername	lends	NET	https://learn.microsoft.com/en-us/windows/win32/netmgmt/network-management-function-buffers
+lmshare.NetShareDelSticky	netname,servername	lends	NET	https://learn.microsoft.com/en-us/windows/win32/netmgmt/network-management-function-buffers
+lmuse.NetUseDel	UncServerName,UseName	lends	NET	https://learn.microsoft.com/en-us/windows/win32/netmgmt/network-management-function-buffers
+lmuse.NetUseEnum	UncServerName	lends	NET	https://learn.microsoft.com/en-us/windows/win32/netmgmt/network-management-function-buffers
+lmwksta.NetWkstaGetInfo	servername	lends	NET	https://learn.microsoft.com/en-us/windows/win32/netmgmt/network-management-function-buffers
+lmwksta.NetWkstaTransportDel	servername,transportname	lends	NET	https://learn.microsoft.com/en-us/windows/win32/netmgmt/network-management-function-buffers
+lmwksta.NetWkstaUserEnum	servername	lends	NET	https://learn.microsoft.com/en-us/windows/win32/netmgmt/network-management-function-buffers
+lzexpand.GetExpandedNameA	lpszSource	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+lzexpand.LZOpenFileA	lpFileName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+memoryapi.CreateFileMapping2	Name	lends	P: a kernel object's name	https://learn.microsoft.com/en-us/windows/win32/sync/object-names
+memoryapi.CreateFileMappingFromApp	Name	lends	P: a kernel object's name	https://learn.microsoft.com/en-us/windows/win32/sync/object-names
+memoryapi.CreateFileMappingNumaW	lpName	lends	P: a kernel object's name	https://learn.microsoft.com/en-us/windows/win32/sync/object-names
+memoryapi.CreateFileMappingW	lpName	lends	P: a kernel object's name	https://learn.microsoft.com/en-us/windows/win32/sync/object-names
+memoryapi.OpenFileMappingFromApp	Name	lends	P: a kernel object's name	https://learn.microsoft.com/en-us/windows/win32/sync/object-names
+memoryapi.OpenFileMappingW	lpName	lends	P: a kernel object's name	https://learn.microsoft.com/en-us/windows/win32/sync/object-names
+mfapi.MFCalculateBitmapImageSize	pBMIH	lends	C: measures	-
+mfapi.MFValidateMediaTypeSize	pBlock	lends	C: measures	-
+midles.MesDecodeBufferHandleCreate	Buffer	keeps until MesHandleFree	the handle decodes from it; the page names no call	-
+mmeapi.waveOutPrepareHeader	pwh	keeps until waveOutUnprepareHeader	the driver must be done with the buffer first	https://learn.microsoft.com/en-us/windows/win32/api/mmeapi/nf-mmeapi-waveoutunprepareheader
+mmeapi.waveOutWrite	pwh	keeps until waveOutUnprepareHeader	the driver must be done with the buffer first	https://learn.microsoft.com/en-us/windows/win32/api/mmeapi/nf-mmeapi-waveoutunprepareheader
+mmiscapi.mmioStringToFOURCCA	sz	lends	C: converts a text	-
+mprapi.MprAdminInterfaceGetCredentials	lpwsInterfaceName,lpwsServer	lends	P: the router administered	https://learn.microsoft.com/en-us/windows/win32/api/mprapi/nf-mprapi-mpradminserverconnect
+mprapi.MprAdminInterfaceSetCredentials	lpwsDomainName,lpwsInterfaceName,lpwsPassword,lpwsServer,lpwsUserName	lends	P: the router administered	https://learn.microsoft.com/en-us/windows/win32/api/mprapi/nf-mprapi-mpradminserverconnect
+mprapi.MprAdminIsServiceRunning	lpwsServerName	lends	P: the router administered	https://learn.microsoft.com/en-us/windows/win32/api/mprapi/nf-mprapi-mpradminserverconnect
+mprapi.MprAdminSendUserMessage	lpwszMessage	lends	P: the router administered	https://learn.microsoft.com/en-us/windows/win32/api/mprapi/nf-mprapi-mpradminserverconnect
+mrmresourceindexer.MrmGetPriFileContentChecksum	priFile	lends	C: sums a file	-
+mscat.IsCatalogFile	pwszFileName	lends	C: makes a path or reads one	-
+msdelta.ApplyDeltaA	lpDeltaName,lpSourceName,lpTargetName	lends	P: files	https://learn.microsoft.com/en-us/windows-hardware/drivers/kernel/using-buffered-i-o
+msdelta.GetDeltaInfoA	lpDeltaName	lends	C: sums a file	-
+msdelta.GetDeltaSignatureA	lpSourceName	lends	C: sums a file	-
+msi.MsiAdvertiseProductA	szPackagePath,szScriptfilePath,szTransforms	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+msi.MsiAdvertiseProductExA	szPackagePath,szScriptfilePath,szTransforms	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+msi.MsiAdvertiseScriptA	szScriptFile	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+msi.MsiApplyMultiplePatchesA	szPatchPackages,szProductCode,szPropertiesList	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+msi.MsiApplyPatchA	szCommandLine,szInstallPackage,szPatchPackage	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+msi.MsiBeginTransactionA	szName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+msi.MsiCollectUserInfoA	szProduct	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+msi.MsiConfigureFeatureA	szFeature,szProduct	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+msi.MsiConfigureProductA	szProduct	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+msi.MsiConfigureProductExA	szCommandLine,szProduct	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+msi.MsiEnableLogA	szLogFile	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+msi.MsiEnumClientsA	szComponent	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+msi.MsiEnumClientsExA	szComponent,szUserSid	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+msi.MsiEnumComponentQualifiersA	szComponent	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+msi.MsiEnumComponentsExA	szUserSid	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+msi.MsiEnumFeaturesA	szProduct	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+msi.MsiEnumPatchesA	szProduct	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+msi.MsiEnumPatchesExA	szProductCode,szUserSid	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+msi.MsiEnumProductsExA	szProductCode,szUserSid	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+msi.MsiEnumRelatedProductsA	lpUpgradeCode	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+msi.MsiExtractPatchXMLDataA	szPatchPath	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+msi.MsiGetComponentPathA	szComponent,szProduct	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+msi.MsiGetComponentPathExA	szComponentCode,szProductCode,szUserSid	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+msi.MsiGetFeatureInfoA	szFeature	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+msi.MsiGetFeatureUsageA	szFeature,szProduct	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+msi.MsiGetFileHashA	szFilePath	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+msi.MsiGetFileSignatureInformationA	szSignedObjectPath	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+msi.MsiGetFileVersionA	szFilePath	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+msi.MsiGetPatchInfoA	szAttribute,szPatch	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+msi.MsiGetPatchInfoExA	szPatchCode,szProductCode,szProperty,szUserSid	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+msi.MsiGetProductCodeA	szComponent	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+msi.MsiGetProductInfoA	szAttribute,szProduct	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+msi.MsiGetProductInfoExA	szProductCode,szProperty,szUserSid	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+msi.MsiGetProductInfoFromScriptA	szScriptFile	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+msi.MsiGetProductPropertyA	szProperty	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+msi.MsiGetShortcutTargetA	szShortcutPath	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+msi.MsiGetUserInfoA	szProduct	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+msi.MsiInstallMissingComponentA	szComponent,szProduct	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+msi.MsiInstallMissingFileA	szFile,szProduct	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+msi.MsiInstallProductA	szCommandLine,szPackagePath	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+msi.MsiIsProductElevatedA	szProduct	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+msi.MsiLocateComponentA	szComponent	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+msi.MsiNotifySidChangeA	pNewSid,pOldSid	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+msi.MsiOpenPackageA	szPackagePath	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+msi.MsiOpenPackageExA	szPackagePath	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+msi.MsiOpenProductA	szProduct	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+msi.MsiProcessAdvertiseScriptA	szIconFolder,szScriptFile	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+msi.MsiProvideAssemblyA	szAppContext,szAssemblyName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+msi.MsiProvideComponentA	szComponent,szFeature,szProduct	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+msi.MsiProvideQualifiedComponentA	szCategory,szQualifier	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+msi.MsiProvideQualifiedComponentExA	szCategory,szProduct,szQualifier	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+msi.MsiQueryComponentStateA	szComponentCode,szProductCode,szUserSid	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+msi.MsiQueryFeatureStateA	szFeature,szProduct	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+msi.MsiQueryFeatureStateExA	szFeature,szProductCode,szUserSid	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+msi.MsiQueryProductStateA	szProduct	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+msi.MsiReinstallFeatureA	szFeature,szProduct	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+msi.MsiReinstallProductA	szProduct	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+msi.MsiRemovePatchesA	szPatchList,szProductCode,szPropertyList	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+msi.MsiSourceListAddMediaDiskA	szDiskPrompt,szProductCodeOrPatchCode,szUserSid,szVolumeLabel	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+msi.MsiSourceListAddSourceA	szProduct,szSource,szUserName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+msi.MsiSourceListAddSourceExA	szProductCodeOrPatchCode,szSource,szUserSid	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+msi.MsiSourceListClearAllA	szProduct,szUserName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+msi.MsiSourceListClearAllExA	szProductCodeOrPatchCode,szUserSid	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+msi.MsiSourceListClearMediaDiskA	szProductCodeOrPatchCode,szUserSid	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+msi.MsiSourceListClearSourceA	szProductCodeOrPatchCode,szSource,szUserSid	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+msi.MsiSourceListEnumMediaDisksA	szProductCodeOrPatchCode,szUserSid	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+msi.MsiSourceListEnumSourcesA	szProductCodeOrPatchCode,szUserSid	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+msi.MsiSourceListForceResolutionA	szProduct,szUserName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+msi.MsiSourceListForceResolutionExA	szProductCodeOrPatchCode,szUserSid	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+msi.MsiSourceListGetInfoA	szProductCodeOrPatchCode,szProperty,szUserSid	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+msi.MsiSourceListSetInfoA	szProductCodeOrPatchCode,szProperty,szUserSid,szValue	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+msi.MsiUseFeatureA	szFeature,szProduct	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+msi.MsiUseFeatureExA	szFeature,szProduct	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+msi.MsiVerifyPackageA	szPackagePath	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+msiquery.MsiCreateTransformSummaryInfoA	szTransformFile	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+msiquery.MsiDatabaseApplyTransformA	szTransformFile	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+msiquery.MsiDatabaseExportA	szFileName,szFolderPath,szTableName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+msiquery.MsiDatabaseGenerateTransformA	szTransformFile	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+msiquery.MsiDatabaseGetPrimaryKeysA	szTableName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+msiquery.MsiDatabaseImportA	szFileName,szFolderPath	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+msiquery.MsiDatabaseIsTablePersistentA	szTableName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+msiquery.MsiDatabaseMergeA	szTableName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+msiquery.MsiDatabaseOpenViewA	szQuery	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+msiquery.MsiDoActionA	szAction	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+msiquery.MsiEnumComponentCostsA	szComponent	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+msiquery.MsiEvaluateConditionA	szCondition	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+msiquery.MsiGetComponentStateA	szComponent	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+msiquery.MsiGetFeatureCostA	szFeature	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+msiquery.MsiGetFeatureStateA	szFeature	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+msiquery.MsiGetFeatureValidStatesA	szFeature	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+msiquery.MsiGetPropertyA	szName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+msiquery.MsiGetSourcePathA	szFolder	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+msiquery.MsiGetSummaryInformationA	szDatabasePath	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+msiquery.MsiGetTargetPathA	szFolder	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+msiquery.MsiOpenDatabaseA	szDatabasePath	before	claimed by hand before this file, its reason not looked for again	-
+msiquery.MsiPreviewBillboardA	szBillboard,szControlName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+msiquery.MsiPreviewDialogA	szDialogName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+msiquery.MsiRecordSetStreamA	szFilePath	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+msiquery.MsiRecordSetStringA	szValue	lends	page: copies the string into the field	https://learn.microsoft.com/en-us/windows/win32/api/msiquery/nf-msiquery-msirecordsetstringa
+msiquery.MsiSequenceA	szTable	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+msiquery.MsiSetComponentStateA	szComponent	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+msiquery.MsiSetFeatureAttributesA	szFeature	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+msiquery.MsiSetFeatureStateA	szFeature	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+msiquery.MsiSetPropertyA	szName,szValue	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+msiquery.MsiSetTargetPathA	szFolder,szFolderPath	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+namedpipeapi.CallNamedPipeW	lpInBuffer,lpNamedPipeName	lends	page: connects, writes, reads and closes in the one call	https://learn.microsoft.com/en-us/windows/win32/api/namedpipeapi/nf-namedpipeapi-callnamedpipew
+namedpipeapi.CreateNamedPipeW	lpName	lends	P: a kernel object's name	https://learn.microsoft.com/en-us/windows/win32/sync/object-names
+namedpipeapi.TransactNamedPipe	lpInBuffer	silent	a pipe opened for overlapped work may answer before it is done	https://learn.microsoft.com/en-us/windows/win32/api/namedpipeapi/nf-namedpipeapi-transactnamedpipe
+namedpipeapi.WaitNamedPipeW	lpNamedPipeName	lends	P: a kernel object's name	https://learn.microsoft.com/en-us/windows/win32/sync/object-names
+ncrypt.NCryptDecapsulate	pbCipherText	lends	C: signs, checks, hashes or ciphers into a buffer	-
+ncrypt.NCryptDecrypt	pbInput	lends	C: signs, checks, hashes or ciphers into a buffer	-
+ncrypt.NCryptDeriveKey	pwszKDF	lends	C: signs, checks, hashes or ciphers into a buffer	-
+ncrypt.NCryptEncrypt	pbInput	lends	C: signs, checks, hashes or ciphers into a buffer	-
+ncrypt.NCryptExportKey	pszBlobType	lends	C: signs, checks, hashes or ciphers into a buffer	-
+ncrypt.NCryptGetProperty	pszProperty	lends	C: signs, checks, hashes or ciphers into a buffer	-
+ncrypt.NCryptIsAlgSupported	pszAlgId	lends	C: signs, checks, hashes or ciphers into a buffer	-
+ncrypt.NCryptSignHash	pbHashValue	lends	C: signs, checks, hashes or ciphers into a buffer	-
+ncrypt.NCryptVerifyClaim	pbClaimBlob	lends	C: signs, checks, hashes or ciphers into a buffer	-
+ncrypt.NCryptVerifySignature	pbHashValue,pbSignature	lends	C: signs, checks, hashes or ciphers into a buffer	-
+ncryptprotect.NCryptQueryProtectionDescriptorName	pwszName	lends	C: looks up	-
+netioapi.ConvertInterfaceAliasToLuid	InterfaceAlias	lends	C: looks up	-
+netioapi.ConvertInterfaceNameToLuidA	InterfaceName	lends	C: looks up	-
+netioapi.GetBestRoute2	DestinationAddress,SourceAddress	lends	C: looks up	-
+netioapi.if_nametoindex	InterfaceName	lends	C: looks up	-
+newdev.DiInstallDriverA	InfPath	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+newdev.DiUninstallDriverA	InfPath	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+newdev.UpdateDriverForPlugAndPlayDevicesA	FullInfPath,HardwareId	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+npapi.WNetSetLastErrorA	lpError,lpProviders	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+ntdsapi.DsAddSidHistoryA	DstDomain,DstPrincipal,SrcDomain,SrcDomainController,SrcPrincipal	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+ntdsapi.DsBindA	DnsDomainName,DomainControllerName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+ntdsapi.DsBindByInstanceA	Annotation,DnsDomainName,ServerName,ServicePrincipalName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+ntdsapi.DsBindToISTGA	SiteName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+ntdsapi.DsBindWithCredA	DnsDomainName,DomainControllerName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+ntdsapi.DsBindWithSpnA	DnsDomainName,DomainControllerName,ServicePrincipalName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+ntdsapi.DsBindWithSpnExA	DnsDomainName,DomainControllerName,ServicePrincipalName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+ntdsapi.DsClientMakeSpnForTargetServerA	ServiceClass,ServiceName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+ntdsapi.DsInheritSecurityIdentityA	DstPrincipal,SrcPrincipal	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+ntdsapi.DsMakePasswordCredentialsA	Domain,Password,User	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+ntdsapi.DsRemoveDsDomainA	DomainDN	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+ntdsapi.DsRemoveDsServerA	DomainDN,ServerDN	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+ntdsapi.DsReplicaAddA	NameContext,SourceDsaAddress,SourceDsaDn,TransportDn	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+ntdsapi.DsReplicaDelA	DsaSrc,NameContext	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+ntdsapi.DsReplicaModifyA	NameContext,SourceDsaAddress	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+ntdsapi.DsReplicaSyncA	NameContext	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+ntdsapi.DsReplicaUpdateRefsA	DsaDest,NameContext	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+ntdsapi.DsReplicaVerifyObjectsA	NameContext	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+ntdsapi.DsServerRegisterSpnA	ServiceClass,UserObjectDN	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+ntsecapi.AuditSetGlobalSaclA	ObjectTypeName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+objbase.CoLoadLibrary	lpszLibName	lends	COM	https://learn.microsoft.com/en-us/windows/win32/com/memory-management-rules
+objbase.GetClassFile	szFilename	lends	COM	https://learn.microsoft.com/en-us/windows/win32/com/memory-management-rules
+ole2.OleGetIconOfClass	lpszLabel	lends	COM	https://learn.microsoft.com/en-us/windows/win32/com/memory-management-rules
+ole2.OleGetIconOfFile	lpszPath	lends	COM	https://learn.microsoft.com/en-us/windows/win32/com/memory-management-rules
+ole2.OleMetafilePictFromIconAndLabel	lpszLabel,lpszSourceFile	lends	COM	https://learn.microsoft.com/en-us/windows/win32/com/memory-management-rules
+ole2.WriteFmtUserTypeStg	lpszUserType	lends	COM	https://learn.microsoft.com/en-us/windows/win32/com/memory-management-rules
+oleauto.LHashValOfNameSysA	szName	lends	COM	https://learn.microsoft.com/en-us/windows/win32/com/memory-management-rules
+oleauto.SysAllocString	psz	lends	page: copies the string	https://learn.microsoft.com/en-us/windows/win32/api/oleauto/nf-oleauto-sysallocstring
+oleauto.SysAllocStringByteLen	psz	lends	page: the string to copy	https://learn.microsoft.com/en-us/windows/win32/api/oleauto/nf-oleauto-sysallocstringbytelen
+oleauto.SysAllocStringLen	strIn	lends	page: copies the characters	https://learn.microsoft.com/en-us/windows/win32/api/oleauto/nf-oleauto-sysallocstringlen
+oleauto.VarBoolFromStr	strIn	lends	COM	https://learn.microsoft.com/en-us/windows/win32/com/memory-management-rules
+oleauto.VarCyFromStr	strIn	lends	COM	https://learn.microsoft.com/en-us/windows/win32/com/memory-management-rules
+oleauto.VarDecFromStr	strIn	lends	COM	https://learn.microsoft.com/en-us/windows/win32/com/memory-management-rules
+oleauto.VarI1FromStr	strIn	lends	COM	https://learn.microsoft.com/en-us/windows/win32/com/memory-management-rules
+oleauto.VarI2FromStr	strIn	lends	COM	https://learn.microsoft.com/en-us/windows/win32/com/memory-management-rules
+oleauto.VarI4FromStr	strIn	lends	COM	https://learn.microsoft.com/en-us/windows/win32/com/memory-management-rules
+oleauto.VarI8FromStr	strIn	lends	COM	https://learn.microsoft.com/en-us/windows/win32/com/memory-management-rules
+oleauto.VarTokenizeFormatString	pstrFormat	lends	COM	https://learn.microsoft.com/en-us/windows/win32/com/memory-management-rules
+oleauto.VarUI1FromStr	strIn	lends	COM	https://learn.microsoft.com/en-us/windows/win32/com/memory-management-rules
+oleauto.VarUI2FromStr	strIn	lends	COM	https://learn.microsoft.com/en-us/windows/win32/com/memory-management-rules
+oleauto.VarUI4FromStr	strIn	lends	COM	https://learn.microsoft.com/en-us/windows/win32/com/memory-management-rules
+oleauto.VarUI8FromStr	strIn	lends	COM	https://learn.microsoft.com/en-us/windows/win32/com/memory-management-rules
+patchapi.ApplyPatchToFileA	NewFileName,OldFileName,PatchFileName	lends	P: files	https://learn.microsoft.com/en-us/windows-hardware/drivers/kernel/using-buffered-i-o
+patchapi.ApplyPatchToFileExA	NewFileName,OldFileName,PatchFileName	lends	P: files	https://learn.microsoft.com/en-us/windows-hardware/drivers/kernel/using-buffered-i-o
+patchapi.CreatePatchFileA	NewFileName,OldFileName,PatchFileName	lends	P: files	https://learn.microsoft.com/en-us/windows-hardware/drivers/kernel/using-buffered-i-o
+patchapi.ExtractPatchHeaderToFileA	PatchFileName,PatchHeaderFileName	lends	P: files	https://learn.microsoft.com/en-us/windows-hardware/drivers/kernel/using-buffered-i-o
+patchapi.GetFilePatchSignatureA	FileName,IgnoreRangeArray,RetainRangeArray	lends	C: sums a file	-
+patchapi.GetFilePatchSignatureByBuffer	IgnoreRangeArray,RetainRangeArray	lends	C: sums a file	-
+patchapi.GetFilePatchSignatureByHandle	IgnoreRangeArray,RetainRangeArray	lends	C: sums a file	-
+patchapi.NormalizeFileForPatchSignature	IgnoreRangeArray,RetainRangeArray	lends	C: sums a file	-
+patchapi.TestApplyPatchToFileA	OldFileName,PatchFileName	lends	C: sums a file	-
+patchapi.TestApplyPatchToFileByBuffers	OldFileBuffer,PatchFileBuffer	lends	C: sums a file	-
+pathcch.PathAllocCanonicalize	pszPathIn	lends	C: makes a path or reads one	-
+pathcch.PathAllocCombine	pszMore,pszPathIn	lends	C: makes a path or reads one	-
+pathcch.PathCchAddExtension	pszExt	lends	C: makes a path or reads one	-
+pathcch.PathCchAppend	pszMore	lends	C: makes a path or reads one	-
+pathcch.PathCchAppendEx	pszMore	lends	C: makes a path or reads one	-
+pathcch.PathCchCanonicalize	pszPathIn	lends	C: makes a path or reads one	-
+pathcch.PathCchCanonicalizeEx	pszPathIn	lends	C: makes a path or reads one	-
+pathcch.PathCchCombine	pszMore,pszPathIn	lends	C: makes a path or reads one	-
+pathcch.PathCchCombineEx	pszMore,pszPathIn	lends	C: makes a path or reads one	-
+pathcch.PathCchIsRoot	pszPath	lends	C: makes a path or reads one	-
+pathcch.PathCchRenameExtension	pszExt	lends	C: makes a path or reads one	-
+pdh.PdhAddCounterA	szFullCounterPath	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+pdh.PdhAddEnglishCounterA	szFullCounterPath	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+pdh.PdhBindInputDataSourceA	LogFileNameList	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+pdh.PdhConnectMachineA	szMachineName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+pdh.PdhCreateSQLTablesA	szDataSource	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+pdh.PdhEnumLogSetNamesA	szDataSource	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+pdh.PdhEnumMachinesA	szDataSource	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+pdh.PdhEnumObjectItemsA	szDataSource,szMachineName,szObjectName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+pdh.PdhEnumObjectItemsHA	szMachineName,szObjectName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+pdh.PdhEnumObjectsA	szDataSource,szMachineName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+pdh.PdhEnumObjectsHA	szMachineName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+pdh.PdhExpandCounterPathA	szWildCardPath	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+pdh.PdhExpandWildCardPathA	szDataSource,szWildCardPath	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+pdh.PdhExpandWildCardPathHA	szWildCardPath	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+pdh.PdhGetDataSourceTimeRangeA	szDataSource	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+pdh.PdhGetDefaultPerfCounterA	szDataSource,szMachineName,szObjectName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+pdh.PdhGetDefaultPerfCounterHA	szMachineName,szObjectName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+pdh.PdhGetDefaultPerfObjectA	szDataSource,szMachineName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+pdh.PdhGetDefaultPerfObjectHA	szMachineName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+pdh.PdhLookupPerfIndexByNameA	szMachineName,szNameBuffer	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+pdh.PdhLookupPerfNameByIndexA	szMachineName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+pdh.PdhOpenLogA	szLogFileName,szUserCaption	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+pdh.PdhOpenQueryA	szDataSource	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+pdh.PdhParseCounterPathA	szFullPathBuffer	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+pdh.PdhParseInstanceNameA	szInstanceString	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+pdh.PdhUpdateLogA	szUserString	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+pdh.PdhValidatePathA	szFullPathBuffer	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+pdh.PdhValidatePathExA	szFullPathBuffer	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+pdh.PdhVerifySQLDBA	szDataSource	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+playsoundapi.PlaySoundA	pszSound	keeps until the sound has played	with SND_MEMORY and SND_ASYNC it is the sound itself	https://learn.microsoft.com/en-us/previous-versions/dd743680(v=vs.85)
+playsoundapi.sndPlaySoundA	pszSound	keeps until the sound has played	as PlaySoundA, whose page says it	https://learn.microsoft.com/en-us/previous-versions/dd743680(v=vs.85)
+processenv.GetEnvironmentVariableA	k	before	claimed by hand before this file, its reason not looked for again	-
+processenv.NeedCurrentDirectoryForExePathA	ExeName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+processenv.SetCurrentDirectoryA	lpPathName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+processenv.SetEnvironmentVariableA	lpName,lpValue	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+processthreadsapi.CreateProcessA	lpApplicationName,lpCurrentDirectory	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+processthreadsapi.CreateProcessAsUserA	lpApplicationName,lpCurrentDirectory	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+processthreadsapi.SetProcessDefaultCpuSets	CpuSetIds	lends	P: a kernel object's state	https://learn.microsoft.com/en-us/windows/win32/sysinfo/kernel-objects
+processthreadsapi.SetProcessInformation	ProcessInformation	lends	page: its example writes over the structure and gives it again	https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-setprocessinformation
+processthreadsapi.SetProcessMitigationPolicy	lpBuffer	lends	P: a kernel object's state	https://learn.microsoft.com/en-us/windows/win32/sysinfo/kernel-objects
+processthreadsapi.SetThreadDescription	lpThreadDescription	lends	P: a kernel object's state	https://learn.microsoft.com/en-us/windows/win32/sysinfo/kernel-objects
+processthreadsapi.SetThreadInformation	ThreadInformation	lends	P: a kernel object's state	https://learn.microsoft.com/en-us/windows/win32/sysinfo/kernel-objects
+processthreadsapi.SetThreadSelectedCpuSets	CpuSetIds	lends	P: a kernel object's state	https://learn.microsoft.com/en-us/windows/win32/sysinfo/kernel-objects
+processthreadsapi.UpdateProcThreadAttribute	lpValue	keeps until DeleteProcThreadAttributeList	the value must persist until the list is destroyed	https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-updateprocthreadattribute
+projectedfslib.PrjDoesNameContainWildCards	fileName	lends	C: makes a path or reads one	-
+projectedfslib.PrjFileNameCompare	fileName1,fileName2	lends	C: makes a path or reads one	-
+projectedfslib.PrjFileNameMatch	fileNameToCheck,pattern	lends	C: makes a path or reads one	-
+projectedfslib.PrjGetOnDiskFileState	destinationFileName	lends	C: makes a path or reads one	-
+propsys.PSGetPropertyKeyFromName	pszName	lends	C: converts a text	-
+propsys.PSPropertyKeyFromString	pszString	lends	C: converts a text	-
+ras.RasCreatePhonebookEntryA	a2	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+ras.RasDeleteEntryA	a1,a2	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+ras.RasDeleteSubEntryA	pszEntry,pszPhonebook	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+ras.RasEditPhonebookEntryA	a2,a3	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+ras.RasEnumEntriesW	a1,a2	lends	C: looks up	-
+ras.RasGetAutodialAddressW	a1	lends	C: looks up	-
+ras.RasGetCredentialsA	a1,a2	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+ras.RasGetCustomAuthDataA	pszEntry,pszPhonebook	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+ras.RasGetEapUserDataW	pszEntry,pszPhonebook	lends	C: looks up	-
+ras.RasGetEntryDialParamsA	a1	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+ras.RasGetEntryPropertiesW	a1,a2	lends	C: looks up	-
+ras.RasGetSubEntryPropertiesW	a1,a2	lends	C: looks up	-
+ras.RasRenameEntryA	a1,a2,a3	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+ras.RasSetCredentialsA	a1,a2	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+ras.RasSetCustomAuthDataA	pszEntry,pszPhonebook	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+ras.RasSetEntryDialParamsA	a1	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+ras.RasValidateEntryNameA	a1,a2	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+resapi.ClusterIsPathOnSharedVolume	lpszPathName	lends	C: makes a path or reads one	-
+resapi.ResUtilCreateDirectoryTree	pszPath	lends	P: files	https://learn.microsoft.com/en-us/windows-hardware/drivers/kernel/using-buffered-i-o
+resapi.ResUtilFindDwordProperty	pPropertyList,pszPropertyName	lends	C: looks up	-
+resapi.ResUtilFindFileTimeProperty	pPropertyList,pszPropertyName	lends	C: looks up	-
+resapi.ResUtilFindLongProperty	pPropertyList,pszPropertyName	lends	C: looks up	-
+resapi.ResUtilFindULargeIntegerProperty	pPropertyList,pszPropertyName	lends	C: looks up	-
+resapi.ResUtilGetDwordValue	pszValueName	lends	C: looks up	-
+resapi.ResUtilGetQwordValue	pszValueName	lends	C: looks up	-
+resapi.ResUtilIsPathValid	pszPath	lends	C: makes a path or reads one	-
+resapi.ResUtilResourceTypesEqual	lpszResourceTypeName	lends	C: looks up	-
+resapi.ResUtilVerifyPrivatePropertyList	pInPropertyList	lends	C: looks up	-
+richedit.CreateWindowExA	t	before	claimed by hand before this file, its reason not looked for again	-
+richedit.SendMessageA	s	before	claimed by hand before this file, its reason not looked for again	-
+rpcdce.RpcBindingFromStringBindingA	StringBinding	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+rpcdce.RpcBindingSetAuthInfoA	ServerPrincName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+rpcdce.RpcBindingSetAuthInfoExA	ServerPrincName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+rpcdce.RpcNetworkIsProtseqValidA	Protseq	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+rpcdce.RpcServerRegisterAuthInfoA	ServerPrincName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+rpcdce.RpcServerUseProtseqA	Protseq	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+rpcdce.RpcServerUseProtseqEpA	Endpoint,Protseq	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+rpcdce.RpcServerUseProtseqEpExA	Endpoint,Protseq	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+rpcdce.RpcServerUseProtseqExA	Protseq	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+rpcdce.RpcServerUseProtseqIfA	Protseq	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+rpcdce.RpcServerUseProtseqIfExA	Protseq	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+rpcdce.RpcStringBindingComposeA	Endpoint,NetworkAddr,ObjUuid,Options,ProtSeq	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+rpcdce.RpcStringBindingParseA	StringBinding	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+rpcdce.UuidFromStringA	StringUuid	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+rpcdcep.I_RpcNsBindingSetEntryNameA	EntryName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+rpcnsi.RpcNsBindingExportA	EntryName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+rpcnsi.RpcNsBindingExportPnPA	EntryName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+rpcnsi.RpcNsBindingImportBeginA	EntryName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+rpcnsi.RpcNsBindingLookupBeginA	EntryName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+rpcnsi.RpcNsBindingUnexportA	EntryName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+rpcnsi.RpcNsBindingUnexportPnPA	EntryName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+rpcnsi.RpcNsEntryObjectInqBeginA	EntryName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+rpcnsi.RpcNsGroupDeleteA	GroupName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+rpcnsi.RpcNsGroupMbrAddA	GroupName,MemberName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+rpcnsi.RpcNsGroupMbrInqBeginA	GroupName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+rpcnsi.RpcNsGroupMbrRemoveA	GroupName,MemberName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+rpcnsi.RpcNsMgmtBindingUnexportA	EntryName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+rpcnsi.RpcNsMgmtEntryCreateA	EntryName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+rpcnsi.RpcNsMgmtEntryDeleteA	EntryName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+rpcnsi.RpcNsProfileDeleteA	ProfileName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+rpcnsi.RpcNsProfileEltAddA	Annotation,MemberName,ProfileName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+rpcnsi.RpcNsProfileEltInqBeginA	MemberName,ProfileName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+rpcnsi.RpcNsProfileEltRemoveA	MemberName,ProfileName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+sddl.ConvertStringSecurityDescriptorToSecurityDescriptorA	StringSecurityDescriptor	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+sddl.ConvertStringSidToSidA	StringSid	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+secext.TranslateNameA	lpAccountName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+securitybaseapi.AddAccessAllowedAce	pSid	before	claimed by hand before this file, its reason not looked for again	-
+securitybaseapi.AddAccessAllowedAceEx	pSid	before	claimed by hand before this file, its reason not looked for again	-
+securitybaseapi.AddAccessDeniedAce	pSid	before	claimed by hand before this file, its reason not looked for again	-
+securitybaseapi.AddAccessDeniedAceEx	pSid	before	claimed by hand before this file, its reason not looked for again	-
+securitybaseapi.AddAce	pAceList	before	claimed by hand before this file, its reason not looked for again	-
+securitybaseapi.CheckTokenMembership	SidToCheck	before	claimed by hand before this file, its reason not looked for again	-
+securitybaseapi.CopySid	pSourceSid	before	claimed by hand before this file, its reason not looked for again	-
+securitybaseapi.CreateRestrictedToken	PrivilegesToDelete	lends	P: a kernel object's state	https://learn.microsoft.com/en-us/windows/win32/sysinfo/kernel-objects
+securitybaseapi.EqualSid	pSid1,pSid2	before	claimed by hand before this file, its reason not looked for again	-
+securitybaseapi.GetAclInformation	pAcl	before	claimed by hand before this file, its reason not looked for again	-
+securitybaseapi.GetFileSecurityW	lpFileName	lends	C: looks up	-
+securitybaseapi.GetLengthSid	pSid	before	claimed by hand before this file, its reason not looked for again	-
+securitybaseapi.IsValidAcl	pAcl	before	claimed by hand before this file, its reason not looked for again	-
+securitybaseapi.IsValidSid	pSid	before	claimed by hand before this file, its reason not looked for again	-
+securitybaseapi.IsWellKnownSid	pSid	before	claimed by hand before this file, its reason not looked for again	-
+securitybaseapi.SetAclInformation	pAclInformation	before	claimed by hand before this file, its reason not looked for again	-
+securitybaseapi.SetFileSecurityW	lpFileName	lends	P: files	https://learn.microsoft.com/en-us/windows-hardware/drivers/kernel/using-buffered-i-o
+securitybaseapi.SetTokenInformation	TokenInformation	lends	P: a kernel object's state	https://learn.microsoft.com/en-us/windows/win32/sysinfo/kernel-objects
+setupapi.InstallHinfSectionA	CommandLine	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+setupapi.SetupAddInstallSectionToDiskSpaceListA	SectionName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+setupapi.SetupAddSectionToDiskSpaceListA	SectionName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+setupapi.SetupAddToDiskSpaceListA	TargetFilespec	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+setupapi.SetupAddToSourceListA	Source	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+setupapi.SetupAdjustDiskSpaceListA	DriveRoot	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+setupapi.SetupBackupErrorA	DialogTitle,SourceFile,TargetFile	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+setupapi.SetupConfigureWmiFromInfSectionA	SectionName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+setupapi.SetupCopyErrorA	DialogTitle,DiskName,PathToSource,SourceFile,TargetPathFile	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+setupapi.SetupCopyOEMInfA	OEMSourceMediaLocation,SourceInfFileName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+setupapi.SetupDecompressOrCopyFileA	SourceFileName,TargetFileName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+setupapi.SetupDeleteErrorA	DialogTitle,File	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+setupapi.SetupDiBuildClassInfoListExA	MachineName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+setupapi.SetupDiClassGuidsFromNameA	ClassName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+setupapi.SetupDiClassGuidsFromNameExA	ClassName,MachineName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+setupapi.SetupDiClassNameFromGuidExA	MachineName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+setupapi.SetupDiCreateDevRegKeyA	InfSectionName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+setupapi.SetupDiCreateDeviceInfoA	DeviceDescription,DeviceName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+setupapi.SetupDiCreateDeviceInfoListExA	MachineName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+setupapi.SetupDiCreateDeviceInterfaceA	ReferenceString	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+setupapi.SetupDiCreateDeviceInterfaceRegKeyA	InfSectionName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+setupapi.SetupDiGetActualSectionToInstallA	InfSectionName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+setupapi.SetupDiGetActualSectionToInstallExA	InfSectionName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+setupapi.SetupDiGetClassDescriptionExA	MachineName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+setupapi.SetupDiGetClassDevsA	Enumerator	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+setupapi.SetupDiGetClassDevsExA	Enumerator,MachineName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+setupapi.SetupDiGetClassImageListExA	MachineName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+setupapi.SetupDiGetClassRegistryPropertyA	MachineName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+setupapi.SetupDiGetCustomDevicePropertyA	CustomPropertyName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+setupapi.SetupDiGetHwProfileFriendlyNameExA	MachineName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+setupapi.SetupDiGetHwProfileListExA	MachineName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+setupapi.SetupDiGetINFClassA	InfName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+setupapi.SetupDiInstallClassA	InfFileName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+setupapi.SetupDiInstallClassExA	InfFileName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+setupapi.SetupDiOpenClassRegKeyExA	MachineName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+setupapi.SetupDiOpenDeviceInfoA	DeviceInstanceId	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+setupapi.SetupDiOpenDeviceInterfaceA	DevicePath	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+setupapi.SetupDiSetClassRegistryPropertyA	MachineName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+setupapi.SetupFindFirstLineA	Key,Section	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+setupapi.SetupGetFileCompressionInfoExA	ActualSourceFileNameBuffer,SourceFileName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+setupapi.SetupGetInfDriverStoreLocationA	FileName,LocaleName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+setupapi.SetupGetInfFileListA	DirectoryPath	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+setupapi.SetupGetInfPublishedNameA	DriverStoreLocation	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+setupapi.SetupGetLineByIndexA	Section	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+setupapi.SetupGetLineCountA	Section	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+setupapi.SetupGetLineTextA	Key,Section	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+setupapi.SetupGetSourceFileLocationA	FileName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+setupapi.SetupGetSourceFileSizeA	FileName,Section	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+setupapi.SetupGetTargetPathA	Section	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+setupapi.SetupInitializeFileLogA	LogFileName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+setupapi.SetupInstallFileA	DestinationName,SourceFile,SourcePathRoot	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+setupapi.SetupInstallFileExA	DestinationName,SourceFile,SourcePathRoot	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+setupapi.SetupInstallFilesFromInfSectionA	SectionName,SourceRootPath	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+setupapi.SetupInstallFromInfSectionA	SectionName,SourceRootPath	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+setupapi.SetupInstallServicesFromInfSectionA	SectionName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+setupapi.SetupInstallServicesFromInfSectionExA	SectionName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+setupapi.SetupLogErrorA	MessageString	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+setupapi.SetupLogFileA	DiskDescription,DiskTagfile,LogSectionName,OtherInfo,SourceFilename,TargetFilename	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+setupapi.SetupOpenAppendInfFileA	FileName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+setupapi.SetupOpenInfFileA	FileName,InfClass	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+setupapi.SetupPrepareQueueForRestoreA	BackupPath	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+setupapi.SetupPromptForDiskA	DialogTitle,DiskName,FileSought,PathToSource,TagFile	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+setupapi.SetupQueryFileLogA	LogSectionName,TargetFilename	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+setupapi.SetupQuerySpaceRequiredOnDriveA	DriveSpec	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+setupapi.SetupQueueCopyA	SourceDescription,SourceFilename,SourcePath,SourceRootPath,SourceTagfile,TargetDirectory,TargetFilename	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+setupapi.SetupQueueCopySectionA	Section,SourceRootPath	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+setupapi.SetupQueueDefaultCopyA	SourceFilename,SourceRootPath,TargetFilename	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+setupapi.SetupQueueDeleteA	PathPart1,PathPart2	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+setupapi.SetupQueueDeleteSectionA	Section	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+setupapi.SetupQueueRenameA	SourceFilename,SourcePath,TargetFilename,TargetPath	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+setupapi.SetupQueueRenameSectionA	Section	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+setupapi.SetupRemoveFileLogEntryA	LogSectionName,TargetFilename	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+setupapi.SetupRemoveFromDiskSpaceListA	TargetFilespec	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+setupapi.SetupRemoveFromSourceListA	Source	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+setupapi.SetupRemoveInstallSectionFromDiskSpaceListA	SectionName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+setupapi.SetupRemoveSectionFromDiskSpaceListA	SectionName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+setupapi.SetupRenameErrorA	DialogTitle,SourceFile,TargetFile	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+setupapi.SetupSetDirectoryIdA	Directory	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+setupapi.SetupSetDirectoryIdExA	Directory	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+setupapi.SetupSetFileQueueAlternatePlatformA	AlternateDefaultCatalogFile	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+setupapi.SetupSetPlatformPathOverrideA	Override	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+setupapi.SetupUninstallOEMInfA	InfFileName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+setupapi.SetupVerifyInfFileA	InfName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+sfc.SfcIsFileProtected	ProtFileName	lends	C: makes a path or reads one	-
+sfc.SfcIsKeyProtected	SubKeyName	lends	C: makes a path or reads one	-
+shellapi.ExtractIconExA	lpszFile	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+shellapi.IsLFNDriveA	pszPath	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+shellapi.SHEmptyRecycleBinA	pszRootPath	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+shellapi.SHGetDriveMedia	pszDrive	lends	C: makes a path or reads one	-
+shellapi.SHGetFileInfoA	pszPath	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+shellapi.SHGetLocalizedName	pszPath	lends	C: makes a path or reads one	-
+shellapi.SHGetNewLinkInfoA	pszDir,pszLinkTo	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+shellapi.SHGetUnreadMailCountW	pszMailAddress	lends	C: looks up	-
+shellapi.SHInvokePrinterCommandA	lpBuf1,lpBuf2	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+shellapi.SHIsFileAvailableOffline	pwszPath	lends	C: makes a path or reads one	-
+shellapi.SHRemoveLocalizedName	pszPath	lends	P: files	https://learn.microsoft.com/en-us/windows-hardware/drivers/kernel/using-buffered-i-o
+shellapi.SHSetLocalizedName	pszPath,pszResModule	lends	P: files	https://learn.microsoft.com/en-us/windows-hardware/drivers/kernel/using-buffered-i-o
+shellapi.ShellAboutA	szApp,szOtherStuff	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+shellapi.ShellExecuteA	a,d,f,op	before	claimed by hand before this file, its reason not looked for again	-
+shlobj.PathIsSlowA	pszFile	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+shlobj_core.ILCreateFromPathA	pszPath	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+shlobj_core.PathCleanupSpec	pszDir	lends	C: makes a path or reads one	-
+shlobj_core.PathIsExe	pszPath	lends	C: makes a path or reads one	-
+shlobj_core.PathMakeUniqueName	pszDir,pszLongPlate,pszTemplate	lends	C: makes a path or reads one	-
+shlobj_core.PathYetAnotherMakeUniqueName	pszFileSpec,pszPath,pszShort	lends	C: makes a path or reads one	-
+shlobj_core.SHCLSIDFromString	psz	lends	C: converts a text	-
+shlobj_core.SHCreateDirectory	pszPath	lends	P: files	https://learn.microsoft.com/en-us/windows-hardware/drivers/kernel/using-buffered-i-o
+shlobj_core.SHCreateDirectoryExA	pszPath	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+shlobj_core.SHDefExtractIconA	pszIconFile	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+shlobj_core.SHGetFolderPathAndSubDirA	pszSubDir	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+shlobj_core.SHGetIconOverlayIndexA	pszIconPath	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+shlobj_core.SHPathPrepareForWriteA	pszPath	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+shlobj_core.SHSetFolderPathA	pszPath	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+shlobj_core.SHUpdateImageA	pszHashItem	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+shlobj_core.Shell_GetCachedImageIndexA	pszIconPath	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+shlobj_core.Win32DeleteFile	pszPath	lends	P: files	https://learn.microsoft.com/en-us/windows-hardware/drivers/kernel/using-buffered-i-o
+shlwapi.AssocIsDangerous	pszAssoc	lends	C: makes a path or reads one	-
+shlwapi.AssocQueryKeyA	pszAssoc,pszExtra	lends	C: makes a path or reads one	-
+shlwapi.AssocQueryStringByKeyA	pszExtra	lends	C: makes a path or reads one	-
+shlwapi.IntlStrEqWorkerA	lpString1,lpString2	lends	C: formats or compares by a locale	-
+shlwapi.ParseURLA	pcszURL	silent	the PARSEDURL it answers holds addresses, and the page does not say of what	https://learn.microsoft.com/en-us/windows/win32/api/shlwapi/nf-shlwapi-parseurla
+shlwapi.PathAddExtensionA	pszExt	before	claimed by hand before this file, its reason not looked for again	-
+shlwapi.PathAppendA	pszMore	before	claimed by hand before this file, its reason not looked for again	-
+shlwapi.PathCreateFromUrlAlloc	pszIn	lends	C: makes a path or reads one	-
+shlwapi.PathGetDriveNumberA	pszPath	before	claimed by hand before this file, its reason not looked for again	-
+shlwapi.PathIsContentTypeA	pszContentType,pszPath	lends	C: makes a path or reads one	-
+shlwapi.PathIsLFNFileSpecA	pszName	lends	C: makes a path or reads one	-
+shlwapi.PathIsNetworkPathA	pszPath	lends	C: makes a path or reads one	-
+shlwapi.PathIsSystemFolderA	pszPath	lends	C: makes a path or reads one	-
+shlwapi.PathIsUNCServerShareA	pszPath	lends	C: makes a path or reads one	-
+shlwapi.PathMakeSystemFolderA	pszPath	lends	P: files	https://learn.microsoft.com/en-us/windows-hardware/drivers/kernel/using-buffered-i-o
+shlwapi.PathRenameExtensionA	pszExt	before	claimed by hand before this file, its reason not looked for again	-
+shlwapi.PathUnmakeSystemFolderA	pszPath	lends	P: files	https://learn.microsoft.com/en-us/windows-hardware/drivers/kernel/using-buffered-i-o
+shlwapi.SHAnsiToAnsi	pszSrc	lends	C: converts a text	-
+shlwapi.SHAnsiToUnicode	pszSrc	lends	C: converts a text	-
+shlwapi.SHCopyKeyA	pszSrcSubKey	lends	P: the registry	https://learn.microsoft.com/en-us/windows/win32/sysinfo/registry-hives
+shlwapi.SHDeleteEmptyKeyA	pszSubKey	lends	P: the registry	https://learn.microsoft.com/en-us/windows/win32/sysinfo/registry-hives
+shlwapi.SHDeleteKeyA	pszSubKey	lends	P: the registry	https://learn.microsoft.com/en-us/windows/win32/sysinfo/registry-hives
+shlwapi.SHDeleteValueA	pszSubKey,pszValue	lends	P: the registry	https://learn.microsoft.com/en-us/windows/win32/sysinfo/registry-hives
+shlwapi.SHGetValueA	pszSubKey,pszValue	lends	C: looks up	-
+shlwapi.SHLoadIndirectString	pszSource	lends	C: makes a path or reads one	-
+shlwapi.SHQueryValueExA	pszValue	lends	C: looks up	-
+shlwapi.SHRegDeleteEmptyUSKeyA	pszSubKey	lends	P: the registry	https://learn.microsoft.com/en-us/windows/win32/sysinfo/registry-hives
+shlwapi.SHRegDeleteUSValueA	pszValue	lends	P: the registry	https://learn.microsoft.com/en-us/windows/win32/sysinfo/registry-hives
+shlwapi.SHRegGetBoolUSValueA	pszSubKey,pszValue	lends	C: looks up	-
+shlwapi.SHRegGetIntW	pwzKey	lends	C: looks up	-
+shlwapi.SHRegGetPathA	pcszSubKey,pcszValue	lends	C: looks up	-
+shlwapi.SHRegGetUSValueA	pszSubKey,pszValue,pvDefaultData	lends	C: looks up	-
+shlwapi.SHRegGetValueA	pszSubKey,pszValue	lends	C: looks up	-
+shlwapi.SHRegGetValueFromHKCUHKLM	pwszKey,pwszValue	lends	C: looks up	-
+shlwapi.SHRegQueryUSValueA	pszValue,pvDefaultData	lends	C: looks up	-
+shlwapi.SHRegSetPathA	pcszPath,pcszSubKey,pcszValue	lends	P: the registry	https://learn.microsoft.com/en-us/windows/win32/sysinfo/registry-hives
+shlwapi.SHRegSetUSValueA	pszSubKey,pszValue,pvData	lends	P: the registry	https://learn.microsoft.com/en-us/windows/win32/sysinfo/registry-hives
+shlwapi.SHRegWriteUSValueA	pszValue,pvData	lends	P: the registry	https://learn.microsoft.com/en-us/windows/win32/sysinfo/registry-hives
+shlwapi.SHSetValueA	pszSubKey,pszValue,pvData	lends	P: the registry	https://learn.microsoft.com/en-us/windows/win32/sysinfo/registry-hives
+shlwapi.SHUnicodeToAnsi	pwszSrc	lends	C: converts a text	-
+shlwapi.SHUnicodeToUnicode	pwzSrc	lends	C: converts a text	-
+shlwapi.StrCatBuffA	pszSrc	lends	C: converts a text	-
+shlwapi.StrCatChainW	pszSrc	lends	C: converts a text	-
+shlwapi.StrCmpIW	psz1,psz2	lends	C: formats or compares by a locale	-
+shlwapi.StrCmpLogicalW	psz1,psz2	lends	C: formats or compares by a locale	-
+shlwapi.StrCmpNCA	pszStr1,pszStr2	lends	C: formats or compares by a locale	-
+shlwapi.StrCmpNICA	pszStr1,pszStr2	lends	C: formats or compares by a locale	-
+shlwapi.StrCmpW	psz1,psz2	lends	C: formats or compares by a locale	-
+shlwapi.StrIsIntlEqualA	pszString1,pszString2	lends	C: formats or compares by a locale	-
+shlwapi.StrNCatA	psz2	lends	C: converts a text	-
+shlwapi.UrlFixupW	pcszUrl	lends	C: reads a URL	-
+shlwapi.UrlGetPartA	pszIn	lends	C: reads a URL	-
+shlwapi.UrlHashA	pszUrl	lends	C: reads a URL	-
+slpublic.SLGetPolicyInformationDWORD	pwszValueName	lends	C: looks up	-
+slpublic.SLGetWindowsInformationDWORD	pwszValueName	lends	C: looks up	-
+slpublic.SLQueryLicenseValueFromApp	valueName	lends	C: looks up	-
+sql.SQLBindCol	TargetValue	keeps until the column is bound to another or unbound	valid while the binding is in effect	https://learn.microsoft.com/en-us/sql/odbc/reference/syntax/sqlbindcol-function
+sspi.AcquireCredentialsHandleA	pszPackage,pszPrincipal	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+sspi.AddCredentialsA	pszPackage,pszPrincipal	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+sspi.AddSecurityPackageA	pszPackageName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+sspi.DeleteSecurityPackageA	pszPackageName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+sspi.SaslInitializeSecurityContextA	pszTargetName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+sspi.SspiPromptForCredentialsA	pszPackage,pszTargetName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+statehelpers.GetRegistryValueWithFallbackW	pwszFallbackSubKey,pwszPrimarySubKey,pwszValue	lends	C: looks up	-
+stringapiset.CompareStringEx	lpLocaleName,lpString1,lpString2	lends	C: formats or compares by a locale	-
+stringapiset.CompareStringOrdinal	lpString1,lpString2	lends	C: formats or compares by a locale	-
+stringapiset.CompareStringW	lpString1,lpString2	lends	C: formats or compares by a locale	-
+stringapiset.GetStringTypeExW	lpSrcStr	lends	C: formats or compares by a locale	-
+stringapiset.GetStringTypeW	lpSrcStr	lends	C: formats or compares by a locale	-
+synchapi.CreateEventExA	lpName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+synchapi.CreateMutexExA	lpName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+synchapi.CreateSemaphoreExW	lpName	lends	P: a kernel object's name	https://learn.microsoft.com/en-us/windows/win32/sync/object-names
+synchapi.CreateSemaphoreW	lpName	lends	P: a kernel object's name	https://learn.microsoft.com/en-us/windows/win32/sync/object-names
+synchapi.CreateWaitableTimerExW	lpTimerName	lends	P: a kernel object's name	https://learn.microsoft.com/en-us/windows/win32/sync/object-names
+synchapi.CreateWaitableTimerW	lpTimerName	lends	P: a kernel object's name	https://learn.microsoft.com/en-us/windows/win32/sync/object-names
+synchapi.OpenEventA	lpName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+synchapi.OpenMutexW	lpName	lends	P: a kernel object's name	https://learn.microsoft.com/en-us/windows/win32/sync/object-names
+synchapi.OpenSemaphoreW	lpName	lends	P: a kernel object's name	https://learn.microsoft.com/en-us/windows/win32/sync/object-names
+synchapi.OpenWaitableTimerW	lpTimerName	lends	P: a kernel object's name	https://learn.microsoft.com/en-us/windows/win32/sync/object-names
+sysinfoapi.DnsHostnameToComputerNameExW	Hostname	lends	C: formats or compares by a locale	-
+sysinfoapi.SetComputerNameA	lpComputerName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+sysinfoapi.SetComputerNameExA	lpBuffer	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+t2embapi.TTCharToUnicode	pucCharCodes	lends	C: converts a text	-
+t2embapi.TTIsEmbeddingEnabledForFacename	lpszFacename	lends	C: looks up	-
+tapi.lineMakeCallA	lphCall	keeps until LINE_REPLY	written when the call is made, later	https://learn.microsoft.com/en-us/windows/win32/api/tapi/nf-tapi-linemakecalla
+urlmon.CoInternetCombineUrl	pwzBaseUrl,pwzRelativeUrl	lends	C: reads a URL	-
+urlmon.CoInternetCompareUrl	pwzUrl1,pwzUrl2	lends	C: reads a URL	-
+urlmon.CoInternetGetProtocolFlags	pwzUrl	lends	C: reads a URL	-
+urlmon.CoInternetIsFeatureEnabledForUrl	szURL	lends	C: reads a URL	-
+urlmon.CoInternetIsFeatureZoneElevationEnabled	szFromURL,szToURL	lends	C: reads a URL	-
+urlmon.CoInternetParseUrl	pwzUrl	lends	C: reads a URL	-
+urlmon.CoInternetQueryInfo	pwzUrl	lends	C: reads a URL	-
+urlmon.CompareSecurityIds	pbSecurityId1,pbSecurityId2	lends	C: compares or sums bytes	-
+urlmon.FindMediaTypeClass	szType	lends	C: reads a URL	-
+urlmon.GetClassFileOrMime	pBuffer,szFilename,szMime	lends	C: reads a URL	-
+urlmon.IsLoggingEnabledA	pszUrl	lends	C: reads a URL	-
+urlmon.IsValidURL	szURL	lends	C: reads a URL	-
+userenv.DeleteProfileA	lpComputerName,lpProfilePath,lpSidString	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+userenv.ExpandEnvironmentStringsForUserA	lpSrc	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+usp10.ScriptApplyLogicalWidth	piAdvance,piDx,psa,psva,pwLogClust	lends	C: breaks and shapes a text	-
+usp10.ScriptBreak	psa,pwcChars	lends	C: breaks and shapes a text	-
+usp10.ScriptGetLogicalWidths	piGlyphWidth,psa,psva,pwLogClust	lends	C: breaks and shapes a text	-
+usp10.ScriptIsComplex	pwcInChars	lends	C: breaks and shapes a text	-
+usp10.ScriptItemize	psControl,psState,pwcInChars	lends	C: breaks and shapes a text	-
+usp10.ScriptItemizeOpenType	pwcInChars	lends	C: breaks and shapes a text	-
+usp10.ScriptJustify	piAdvance,psva	lends	C: breaks and shapes a text	-
+usp10.ScriptLayout	pbLevel	lends	C: breaks and shapes a text	-
+usp10.ScriptXtoCP	piAdvance,psa,psva,pwLogClust	lends	C: breaks and shapes a text	-
+uxtheme.GetThemeDocumentationProperty	pszPropertyName,pszThemeName	lends	C: looks up	-
+uxtheme.GetThemeTextExtent	pszText	lends	C: measures	-
+uxtheme.SetWindowTheme	pszSubAppName,pszSubIdList	silent	the window keeps the names for its next themes	https://learn.microsoft.com/en-us/windows/win32/api/uxtheme/nf-uxtheme-setwindowtheme
+webservices.WsVerifyXmlNCName	ncNameChars	lends	C: converts a text	-
+winbase.AccessCheckAndAuditAlarmA	ObjectName,ObjectTypeName,SubsystemName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winbase.AddAtomA	lpString	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winbase.BackupEventLogA	lpBackupFileName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winbase.BeginUpdateResourceA	pFileName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winbase.BuildCommDCBA	lpDef	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winbase.BuildCommDCBAndTimeoutsA	lpDef	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winbase.CheckNameLegalDOS8Dot3A	lpName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winbase.ClearEventLogA	lpBackupFileName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winbase.CopyFile2	pwszExistingFileName,pwszNewFileName	lends	P: files	https://learn.microsoft.com/en-us/windows-hardware/drivers/kernel/using-buffered-i-o
+winbase.CopyFileExA	lpExistingFileName,lpNewFileName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winbase.CopyFileTransactedA	lpExistingFileName,lpNewFileName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winbase.CreateBoundaryDescriptorA	Name	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winbase.CreateDirectoryExA	lpNewDirectory,lpTemplateDirectory	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winbase.CreateDirectoryTransactedA	lpNewDirectory,lpTemplateDirectory	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winbase.CreateFileMappingNumaA	lpName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winbase.CreateFileTransactedA	lpFileName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winbase.CreateHardLinkTransactedA	lpExistingFileName,lpFileName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winbase.CreateJobObjectA	lpName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winbase.CreateMailslotA	lpName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winbase.CreateSemaphoreA	lpName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winbase.CreateSemaphoreExA	lpName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winbase.CreateSymbolicLinkA	lpSymlinkFileName,lpTargetFileName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winbase.CreateSymbolicLinkTransactedA	lpSymlinkFileName,lpTargetFileName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winbase.CreateWaitableTimerA	lpTimerName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winbase.CreateWaitableTimerExA	lpTimerName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winbase.DecryptFileA	lpFileName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winbase.DefineDosDeviceA	lpDeviceName,lpTargetPath	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winbase.DeleteFileTransactedA	lpFileName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winbase.DeleteVolumeMountPointA	lpszVolumeMountPoint	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winbase.DnsHostnameToComputerNameA	Hostname	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winbase.EncryptFileA	lpFileName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winbase.FileEncryptionStatusA	lpFileName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winbase.FindActCtxSectionStringA	lpStringToFind	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winbase.FindAtomA	lpString	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winbase.FindFirstVolumeMountPointA	lpszRootPathName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winbase.FindResourceA	lpName,lpType	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winbase.FindResourceExA	lpName,lpType	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winbase.GetCompressedFileSizeTransactedA	lpFileName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winbase.GetDefaultCommConfigA	lpszName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winbase.GetFileInformationByName	FileName	lends	C: looks up	-
+winbase.GetFileSecurityA	lpFileName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winbase.GetFirmwareEnvironmentVariableA	lpGuid,lpName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winbase.GetFirmwareEnvironmentVariableExA	lpGuid,lpName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winbase.GetFullPathNameTransactedA	lpFileName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winbase.GetLongPathNameTransactedA	lpszShortPath	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winbase.GetPrivateProfileIntA	lpAppName,lpFileName,lpKeyName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winbase.GetPrivateProfileSectionA	lpAppName,lpFileName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winbase.GetPrivateProfileSectionNamesA	lpFileName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winbase.GetPrivateProfileStructA	lpszKey,lpszSection,szFile	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winbase.GetProfileIntA	lpAppName,lpKeyName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winbase.GetProfileSectionA	lpAppName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winbase.GetProfileStringA	lpAppName,lpDefault,lpKeyName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winbase.GetShortPathNameA	lpszLongPath	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winbase.GetVolumePathNameA	lpszFileName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winbase.GetVolumePathNamesForVolumeNameA	lpszVolumeName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winbase.GlobalAddAtomA	lpString	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winbase.GlobalAddAtomExA	lpString	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winbase.GlobalFindAtomA	lpString	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winbase.IsBadStringPtrA	lpsz	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winbase.LogonUserA	lpszDomain,lpszPassword,lpszUsername	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winbase.LogonUserExA	lpszDomain,lpszPassword,lpszUsername	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winbase.LookupAccountNameA	lpAccountName,lpSystemName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winbase.LookupAccountSidA	lpSystemName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winbase.LookupPrivilegeDisplayNameA	lpName,lpSystemName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winbase.LookupPrivilegeNameA	lpSystemName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winbase.LookupPrivilegeValueA	lpName,lpSystemName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winbase.MoveFileTransactedA	lpExistingFileName,lpNewFileName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winbase.MoveFileWithProgressA	lpExistingFileName,lpNewFileName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winbase.OpenBackupEventLogA	lpFileName,lpUNCServerName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winbase.OpenEventLogA	lpSourceName,lpUNCServerName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winbase.OpenFile	lpFileName	lends	P: files	https://learn.microsoft.com/en-us/windows-hardware/drivers/kernel/using-buffered-i-o
+winbase.OpenFileMappingA	lpName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winbase.OpenJobObjectA	lpName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winbase.OpenMutexA	lpName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winbase.OpenSemaphoreA	lpName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winbase.OpenWaitableTimerA	lpTimerName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winbase.QueryDosDeviceA	lpDeviceName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winbase.RegisterEventSourceA	lpSourceName,lpUNCServerName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winbase.RemoveDirectoryTransactedA	lpPathName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winbase.ReplaceFileA	lpBackupFileName,lpReplacedFileName,lpReplacementFileName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winbase.ReportEventA	lpRawData	lends	P: the event log's service	https://learn.microsoft.com/en-us/windows/win32/eventlog/event-logging
+winbase.SetDefaultCommConfigA	lpszName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winbase.SetDllDirectoryA	lpPathName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winbase.SetEnvironmentStringsA	NewEnvironment	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winbase.SetFileAttributesTransactedA	lpFileName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winbase.SetFileSecurityA	lpFileName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winbase.SetFileShortNameA	lpShortName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winbase.SetFirmwareEnvironmentVariableA	lpGuid,lpName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winbase.SetFirmwareEnvironmentVariableExA	lpGuid,lpName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winbase.SetVolumeLabelA	lpRootPathName,lpVolumeName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winbase.SetVolumeMountPointA	lpszVolumeMountPoint,lpszVolumeName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winbase.UpdateResourceA	lpName,lpType	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winbase.WaitNamedPipeA	lpNamedPipeName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winbase.WritePrivateProfileSectionA	lpAppName,lpFileName,lpString	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winbase.WritePrivateProfileStringA	lpAppName,lpFileName,lpKeyName,lpString	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winbase.WriteProfileSectionA	lpAppName,lpString	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winbase.WriteProfileStringA	lpAppName,lpKeyName,lpString	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winbase._hwrite	lpBuffer	lends	P: files	https://learn.microsoft.com/en-us/windows-hardware/drivers/kernel/using-buffered-i-o
+winbase._lcreat	lpPathName	lends	P: files	https://learn.microsoft.com/en-us/windows-hardware/drivers/kernel/using-buffered-i-o
+winbase._lopen	lpPathName	lends	P: files	https://learn.microsoft.com/en-us/windows-hardware/drivers/kernel/using-buffered-i-o
+winbase._lwrite	lpBuffer	lends	P: files	https://learn.microsoft.com/en-us/windows-hardware/drivers/kernel/using-buffered-i-o
+winbase.lstrcmpA	lpString1,lpString2	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winbase.lstrcmpiA	lpString1,lpString2	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+wincodec.WICMapSchemaToName	pwzSchema	lends	C: converts a text	-
+wincodec.WICMapShortNameToGuid	wzName	lends	C: converts a text	-
+wincred.CredDeleteA	TargetName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+wincred.CredIsMarshaledCredentialA	MarshaledCredential	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+wincred.CredIsProtectedA	pszProtectedCredentials	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+wincred.CredPackAuthenticationBufferA	pszPassword,pszUserName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+wincred.CredProtectA	pszCredentials	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+wincred.CredRenameA	NewTargetName,OldTargetName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+wincred.CredUICmdLinePromptForCredentialsA	pszTargetName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+wincred.CredUIConfirmCredentialsA	pszTargetName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+wincred.CredUIParseUserNameA	userName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+wincred.CredUIPromptForCredentialsA	pszTargetName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+wincred.CredUnprotectA	pszProtectedCredentials	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+wincrypt.CertAddEncodedCRLToStore	pbCrlEncoded	lends	page: copies the CRL	https://learn.microsoft.com/en-us/windows/win32/api/wincrypt/nf-wincrypt-certaddencodedcrltostore
+wincrypt.CertAddEncodedCTLToStore	pbCtlEncoded	lends	page: copies the CTL	https://learn.microsoft.com/en-us/windows/win32/api/wincrypt/nf-wincrypt-certaddencodedctltostore
+wincrypt.CertAddEncodedCertificateToSystemStoreA	szCertStoreName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+wincrypt.CertCreateCRLContext	pbCrlEncoded	lends	page: copies the encoded CRL	https://learn.microsoft.com/en-us/windows/win32/api/wincrypt/nf-wincrypt-certcreatecrlcontext
+wincrypt.CertCreateCTLContext	pbCtlEncoded	lends	page: copies the encoded CTL	https://learn.microsoft.com/en-us/windows/win32/api/wincrypt/nf-wincrypt-certcreatectlcontext
+wincrypt.CertIsWeakHash	pwszCNGHashAlgid,pwszFileName	lends	C: signs, checks, hashes or ciphers into a buffer	-
+wincrypt.CertOIDToAlgId	pszObjId	lends	C: converts a text	-
+wincrypt.CertOpenSystemStoreA	szSubsystemProtocol	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+wincrypt.CertStrToNameA	pszX500	silent	on an error it answers an address in the text	-
+wincrypt.CryptAcquireContextA	szContainer,szProvider	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+wincrypt.CryptBinaryToStringA	pbBinary	lends	C: converts a text	-
+wincrypt.CryptDecodeObject	lpszStructType	lends	C: names the structure	-
+wincrypt.CryptDecodeObject	pbEncoded	keeps until the decoded structure is given back	with CRYPT_DECODE_NOCOPY_FLAG what is decoded points into it	https://learn.microsoft.com/en-us/windows/win32/api/wincrypt/nf-wincrypt-cryptdecodeobject
+wincrypt.CryptDecodeObjectEx	lpszStructType	lends	C: names the structure	-
+wincrypt.CryptDecodeObjectEx	pbEncoded	keeps until the decoded structure is given back	with CRYPT_DECODE_NOCOPY_FLAG what is decoded points into it	https://learn.microsoft.com/en-us/windows/win32/api/wincrypt/nf-wincrypt-cryptdecodeobjectex
+wincrypt.CryptFormatObject	lpszStructType,pbEncoded	lends	C: converts a text	-
+wincrypt.CryptGetMessageSignerCount	pbSignedBlob	lends	C: signs, checks, hashes or ciphers into a buffer	-
+wincrypt.CryptHashCertificate	pbEncoded	lends	C: signs, checks, hashes or ciphers into a buffer	-
+wincrypt.CryptHashCertificate2	pbEncoded,pwszCNGHashAlgid	lends	C: signs, checks, hashes or ciphers into a buffer	-
+wincrypt.CryptHashData	pbData	lends	page: its example gives one buffer again and again, overwritten between	https://learn.microsoft.com/en-us/windows/win32/seccrypto/example-c-program--creating-an-md-5-hash-from-file-content
+wincrypt.CryptHashToBeSigned	pbEncoded	lends	C: signs, checks, hashes or ciphers into a buffer	-
+wincrypt.CryptMsgUpdate	pbData	silent	the page does not say	https://learn.microsoft.com/en-us/windows/win32/api/wincrypt/nf-wincrypt-cryptmsgupdate
+wincrypt.CryptSetProviderA	pszProvName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+wincrypt.CryptSetProviderExA	pszProvName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+wincrypt.CryptSignHashA	szDescription	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+wincrypt.CryptStringToBinaryA	pszString	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+wincrypt.CryptVerifyMessageSignatureWithKey	pbSignedBlob	lends	C: signs, checks, hashes or ciphers into a buffer	-
+wincrypt.CryptVerifySignatureA	pbSignature	lends	C: signs, checks, hashes or ciphers into a buffer	-
+wincrypt.CryptVerifySignatureA	szDescription	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winddi.EngMultiByteToUnicodeN	MultiByteString	lends	C: converts a text	-
+winddi.EngMultiByteToWideChar	MultiByteString	lends	C: converts a text	-
+winddi.EngUnicodeToMultiByteN	UnicodeString	lends	C: converts a text	-
+winddi.EngWideCharToMultiByte	WideCharString	lends	C: converts a text	-
+windns.DnsNameCompare_A	pName1,pName2	lends	C: reads an address's text or writes it	-
+windns.DnsQueryConfig	pwsAdapterName	lends	C: looks up	-
+windns.DnsValidateName_A	pszName	lends	C: reads an address's text or writes it	-
+windns.DnsValidateName_UTF8	pszName	lends	C: reads an address's text or writes it	-
+winefs.DuplicateEncryptionInfoFile	DstFileName,SrcFileName	lends	P: files	https://learn.microsoft.com/en-us/windows-hardware/drivers/kernel/using-buffered-i-o
+winefs.EncryptionDisable	DirPath	lends	P: files	https://learn.microsoft.com/en-us/windows-hardware/drivers/kernel/using-buffered-i-o
+winevt.EvtArchiveExportedLog	LogFilePath	lends	P: the event log's service	https://learn.microsoft.com/en-us/windows/win32/eventlog/event-logging
+winevt.EvtClearLog	ChannelPath,TargetFilePath	lends	P: the event log's service	https://learn.microsoft.com/en-us/windows/win32/eventlog/event-logging
+winevt.EvtExportLog	Path,Query,TargetFilePath	lends	P: the event log's service	https://learn.microsoft.com/en-us/windows/win32/eventlog/event-logging
+wingdi.AddFontResourceExA	name	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+wingdi.CheckColorsInGamut	lpRGBTriple	lends	C: measures	-
+wingdi.CopyEnhMetaFileA	lpFileName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+wingdi.CopyMetaFileA	a2	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+wingdi.CreateBitmap	lpBits	silent	the page does not say the bits are copied	https://learn.microsoft.com/en-us/windows/win32/api/wingdi/nf-wingdi-createbitmap
+wingdi.CreateDCA	pszPort,pwszDevice,pwszDriver	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+wingdi.CreateEnhMetaFileA	lpDesc,lpFilename	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+wingdi.CreateFontA	pszFaceName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+wingdi.CreateICA	pszDevice,pszDriver,pszPort	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+wingdi.CreateMetaFileA	pszFile	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+wingdi.CreatePalette	plpal	silent	the page does not say the entries are copied	https://learn.microsoft.com/en-us/windows/win32/api/wingdi/nf-wingdi-createpalette
+wingdi.CreateScalableFontResourceA	lpszFile,lpszFont,lpszPath	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+wingdi.ExtTextOutA	lpString	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+wingdi.GetCharABCWidthsI	pgi	lends	C: measures	-
+wingdi.GetCharWidthI	pgi	lends	C: measures	-
+wingdi.GetEnhMetaFileA	lpName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+wingdi.GetGlyphIndicesA	lpstr	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+wingdi.GetGlyphIndicesW	lpstr	lends	C: measures	-
+wingdi.GetMetaFileA	lpName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+wingdi.GetTextExtentExPointI	lpwszString	lends	C: measures	-
+wingdi.GetTextExtentExPointW	lpszString	lends	C: measures	-
+wingdi.GetTextExtentPoint32A	s	before	claimed by hand before this file, its reason not looked for again	-
+wingdi.GetTextExtentPoint32W	lpString	lends	C: measures	-
+wingdi.GetTextExtentPointI	pgiIn	lends	C: measures	-
+wingdi.GetTextExtentPointW	lpString	lends	C: measures	-
+wingdi.Polygon	apt	silent	GDI may gather calls and draw later; the pages do not say the points are copied	https://learn.microsoft.com/en-us/windows/win32/api/wingdi/nf-wingdi-gdiflush
+wingdi.RemoveFontResourceExA	name	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+wingdi.SetDIBits	lpBits	lends	G	https://learn.microsoft.com/en-us/windows/win32/api/wingdi/nf-wingdi-gdisetbatchlimit
+wingdi.SetDIBitsToDevice	lpvBits	lends	G	https://learn.microsoft.com/en-us/windows/win32/api/wingdi/nf-wingdi-gdisetbatchlimit
+wingdi.SetICMProfileA	lpFileName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+wingdi.StretchDIBits	lpBits	lends	G	https://learn.microsoft.com/en-us/windows/win32/api/wingdi/nf-wingdi-gdisetbatchlimit
+wingdi.TextOutA	s	before	claimed by hand before this file, its reason not looked for again	-
+wingdi.UpdateICMRegKeyA	lpszCMID,lpszFileName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winhttp.WinHttpAddRequestHeaders	lpszHeaders	lends	page: copies the headers	https://learn.microsoft.com/en-us/windows/win32/api/winhttp/nf-winhttp-winhttpaddrequestheaders
+winhttp.WinHttpConnect	pswzServerName	silent	the handle needs the name later, and the page does not say it is copied	https://learn.microsoft.com/en-us/windows/win32/api/winhttp/nf-winhttp-winhttpconnect
+winhttp.WinHttpQueryHeaders	pwszName	lends	C: looks up	-
+winhttp.WinHttpReadData	lpBuffer	keeps until the read completes	asynchronous, told by its callback	https://learn.microsoft.com/en-us/windows/win32/api/winhttp/nf-winhttp-winhttpreaddata
+winhttp.WinHttpSendRequest	lpOptional	keeps until WinHttpReceiveResponse or WinHttpCloseHandle	the data must be there until the response is received	https://learn.microsoft.com/en-us/windows/win32/api/winhttp/nf-winhttp-winhttpsendrequest
+winhttp.WinHttpTimeToSystemTime	pwszTime	lends	C: converts a text	-
+winhttp.WinHttpWriteData	lpBuffer	keeps until the write completes	asynchronous, told by its callback	https://learn.microsoft.com/en-us/windows/win32/api/winhttp/nf-winhttp-winhttpwritedata
+wininet.CreateMD5SSOHash	pszChallengeInfo,pwszRealm,pwszTarget	lends	C: reads a URL	-
+wininet.GetUrlCacheEntryInfoA	lpszUrlName	lends	C: reads a URL	-
+wininet.GetUrlCacheEntryInfoExA	lpszUrl	lends	C: reads a URL	-
+wininet.GopherGetLocatorTypeA	lpszLocator	lends	C: reads a URL	-
+wininet.HttpIsHostHstsEnabled	pcwszUrl	lends	C: reads a URL	-
+wininet.InternetCrackUrlA	lpszUrl	keeps until the URL_COMPONENTS is read no more	the components it answers may be addresses in the URL	https://learn.microsoft.com/en-us/windows/win32/api/wininet/nf-wininet-internetcrackurla
+wininet.InternetGetCookieA	lpszCookieName,lpszUrl	lends	C: reads a URL	-
+wininet.InternetGetPerSiteCookieDecisionA	pchHostName	lends	C: reads a URL	-
+wininet.InternetTimeToSystemTime	lpszTime	lends	C: converts a text	-
+wininet.InternetTimeToSystemTimeA	lpszTime	lends	C: converts a text	-
+winineti.IsHostInProxyBypassList	lpszHost	lends	C: reads a URL	-
+winineti.IsUrlCacheEntryExpiredA	lpszUrlName	lends	C: reads a URL	-
+winldap.LdapUTF8ToUnicode	lpSrcStr	lends	C: converts a text	-
+winldap.LdapUnicodeToUTF8	lpSrcStr	lends	C: converts a text	-
+winldap.ldap_check_filterA	SearchFilter	lends	C: converts a text	-
+winldap.ldap_compare_s	attr,dn,value	lends	page: a synchronous compare, answered by its result	https://learn.microsoft.com/en-us/windows/win32/api/winldap/nf-winldap-ldap_compare_s
+winldap.ldap_compare_sA	attr,dn,value	lends	page: a synchronous compare, answered by its result	https://learn.microsoft.com/en-us/windows/win32/api/winldap/nf-winldap-ldap_compare_s
+winldap.ldap_delete_s	dn	lends	page: does not return until it is complete	https://learn.microsoft.com/en-us/windows/win32/api/winldap/nf-winldap-ldap_delete_s
+winldap.ldap_delete_sA	dn	lends	page: does not return until it is complete	https://learn.microsoft.com/en-us/windows/win32/api/winldap/nf-winldap-ldap_delete_s
+winldap.ldap_escape_filter_element	sourceFilterElement	lends	C: converts a text	-
+winldap.ldap_escape_filter_elementA	sourceFilterElement	lends	C: converts a text	-
+winnetwk.WNetAddConnection2A	lpPassword,lpUserName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winnetwk.WNetAddConnection3A	lpPassword,lpUserName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winnetwk.WNetAddConnectionA	lpLocalName,lpPassword,lpRemoteName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winnetwk.WNetCancelConnection2A	lpName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winnetwk.WNetCancelConnectionA	lpName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winnetwk.WNetGetConnectionA	lpLocalName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winnetwk.WNetGetNetworkInformationA	lpProvider	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winnetwk.WNetGetUniversalNameA	lpLocalPath	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winnetwk.WNetGetUserA	lpName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winnetwk.WNetUseConnectionA	lpPassword,lpUserId	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winnls.CompareStringA	lpString1,lpString2	lends	C: formats or compares by a locale	-
+winnls.FindNLSString	lpStringSource,lpStringValue	lends	C: formats or compares by a locale	-
+winnls.FindNLSStringEx	lpLocaleName,lpStringSource,lpStringValue	lends	C: formats or compares by a locale	-
+winnls.FoldStringA	lpSrcStr	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winnls.GetCalendarInfoEx	lpLocaleName	lends	C: formats or compares by a locale	-
+winnls.GetCurrencyFormatA	lpValue	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winnls.GetCurrencyFormatEx	lpLocaleName,lpValue	lends	C: formats or compares by a locale	-
+winnls.GetDurationFormat	lpFormat	lends	C: formats or compares by a locale	-
+winnls.GetFileMUIInfo	pcwszFilePath	lends	C: formats or compares by a locale	-
+winnls.GetFileMUIPath	pcwszFilePath	lends	C: formats or compares by a locale	-
+winnls.GetGeoInfoEx	location	lends	C: formats or compares by a locale	-
+winnls.GetLocaleInfoEx	lpLocaleName	lends	C: formats or compares by a locale	-
+winnls.GetNLSVersionEx	lpLocaleName	lends	C: formats or compares by a locale	-
+winnls.GetNumberFormatA	lpValue	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winnls.GetNumberFormatEx	lpLocaleName,lpValue	lends	C: formats or compares by a locale	-
+winnls.GetStringScripts	lpString	lends	C: formats or compares by a locale	-
+winnls.GetStringTypeA	lpSrcStr	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winnls.GetStringTypeExA	lpSrcStr	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winnls.GetUILanguageInfo	pwmszLanguage	lends	C: formats or compares by a locale	-
+winnls.IsNLSDefinedString	lpString	lends	C: formats or compares by a locale	-
+winnls.IsNormalizedString	lpString	lends	C: formats or compares by a locale	-
+winnls.IsValidLocaleName	lpLocaleName	lends	C: formats or compares by a locale	-
+winnls.IsValidNLSVersion	lpLocaleName	lends	C: formats or compares by a locale	-
+winnls.LCMapStringA	lpSrcStr	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winnls.LocaleNameToLCID	lpName	lends	C: formats or compares by a locale	-
+winnls.ResolveLocaleName	lpNameToResolve	lends	C: formats or compares by a locale	-
+winnls.SetCalendarInfoA	lpCalData	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winnls.SetLocaleInfoA	lpLCData	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winnls.VerifyScripts	lpLocaleScripts,lpTestScripts	lends	C: formats or compares by a locale	-
+winnt.RtlCompareMemory	Source1,Source2	lends	C: compares or sums bytes	-
+winnt.RtlCrc32	Buffer	lends	C: compares or sums bytes	-
+winnt.RtlCrc64	Buffer	lends	C: compares or sums bytes	-
+winnt.RtlIsZeroMemory	Buffer	lends	C: compares or sums bytes	-
+winnt.RtlMoveMemory	s	before	claimed by hand before this file, its reason not looked for again	-
+winreg.AbortSystemShutdownA	lpMachineName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winreg.InitiateShutdownA	lpMachineName,lpMessage	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winreg.InitiateSystemShutdownA	lpMachineName,lpMessage	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winreg.InitiateSystemShutdownExA	lpMachineName,lpMessage	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winreg.RegConnectRegistryA	lpMachineName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winreg.RegConnectRegistryExA	lpMachineName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winreg.RegCopyTreeA	lpSubKey	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winreg.RegCreateKeyA	lpSubKey	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winreg.RegCreateKeyExA	lpClass,lpSubKey	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winreg.RegCreateKeyTransactedA	lpClass,lpSubKey	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winreg.RegDeleteKeyA	lpSubKey	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winreg.RegDeleteKeyExA	lpSubKey	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winreg.RegDeleteKeyTransactedA	lpSubKey	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winreg.RegDeleteKeyValueA	lpSubKey,lpValueName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winreg.RegDeleteTreeA	lpSubKey	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winreg.RegDeleteValueA	lpValueName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winreg.RegLoadAppKeyA	lpFile	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winreg.RegLoadKeyA	lpFile,lpSubKey	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winreg.RegLoadMUIStringA	pszDirectory,pszValue	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winreg.RegOpenKeyA	lpSubKey	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winreg.RegOpenKeyTransactedA	lpSubKey	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winreg.RegQueryValueA	lpSubKey	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winreg.RegRenameKey	lpNewKeyName,lpSubKeyName	lends	P: the registry	https://learn.microsoft.com/en-us/windows/win32/sysinfo/registry-hives
+winreg.RegReplaceKeyA	lpNewFile,lpOldFile,lpSubKey	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winreg.RegRestoreKeyA	lpFile	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winreg.RegSaveKeyA	lpFile	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winreg.RegSaveKeyExA	lpFile	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winreg.RegSetValueA	lpData,lpSubKey	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winreg.RegUnLoadKeyA	lpSubKey	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winsafer.SaferiIsExecutableFileType	szFullPathname	lends	C: makes a path or reads one	-
+winscard.SCardAddReaderToGroupA	szGroupName,szReaderName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winscard.SCardConnectA	szReader	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winscard.SCardForgetCardTypeA	szCardName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winscard.SCardForgetReaderA	szReaderName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winscard.SCardForgetReaderGroupA	szGroupName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winscard.SCardGetCardTypeProviderNameA	szCardName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winscard.SCardGetDeviceTypeIdA	szReaderName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winscard.SCardGetProviderIdA	szCard	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winscard.SCardGetReaderDeviceInstanceIdA	szReaderName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winscard.SCardGetReaderIconA	szReaderName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winscard.SCardIntroduceReaderA	szDeviceName,szReaderName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winscard.SCardIntroduceReaderGroupA	szGroupName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winscard.SCardListInterfacesA	szCard	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winscard.SCardListReadersWithDeviceInstanceIdA	szDeviceInstanceId	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winscard.SCardRemoveReaderFromGroupA	szGroupName,szReaderName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winscard.SCardSetCardTypeProviderNameA	szCardName,szProvider	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winscard.SCardTransmit	pbSendBuffer	lends	page: the card's answer to it is the call's answer	https://learn.microsoft.com/en-us/windows/win32/api/winscard/nf-winscard-scardtransmit
+winscard.SCardWriteCacheA	LookupName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winsock2.WSAAddressToStringA	lpsaAddress	lends	C: reads an address's text or writes it	-
+winsock2.WSAConnect	name	silent	only of a blocking socket does the page say it is done at the answer	https://learn.microsoft.com/en-us/windows/win32/api/winsock2/nf-winsock2-wsaconnect
+winsock2.WSAConnectByNameA	nodename,servicename	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winsock2.WSASend	lpBuffers	keeps until the send completes	overlapped: valid for the whole send	https://learn.microsoft.com/en-us/windows/win32/api/winsock2/nf-winsock2-wsasend
+winsock2.WSAStringToAddressA	AddressString	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winsock2.bind	name	lends	page: once bound, the address is no longer needed	https://learn.microsoft.com/en-us/windows/win32/winsock/binding-a-socket
+winsock2.connect	name	silent	a nonblocking connect goes on after it answers, and the page does not say on what	https://learn.microsoft.com/en-us/windows/win32/api/winsock2/nf-winsock2-connect
+winsock2.inet_addr	cp	lends	C: reads an address's text or writes it	-
+winsock2.sendto	buf,to	lends	page: waits where the transport has no room to hold the data, so holds it	https://learn.microsoft.com/en-us/windows/win32/api/winsock2/nf-winsock2-sendto
+winsock2.setsockopt	optval	lends	P: the socket's state, which processes may share	https://learn.microsoft.com/en-us/windows/win32/api/winsock2/nf-winsock2-wsaduplicatesocketw
+winsvc.ChangeServiceConfigA	lpBinaryPathName,lpDependencies,lpDisplayName,lpLoadOrderGroup,lpPassword,lpServiceStartName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winsvc.CreateServiceA	lpBinaryPathName,lpDependencies,lpDisplayName,lpLoadOrderGroup,lpPassword,lpServiceName,lpServiceStartName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winsvc.EnumServicesStatusExA	pszGroupName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winsvc.GetServiceDisplayNameA	lpServiceName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winsvc.GetServiceKeyNameA	lpDisplayName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winsvc.OpenSCManagerA	lpDatabaseName,lpMachineName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winternl.NtSetInformationKey	KeySetInformation	lends	P: a kernel object's state	https://learn.microsoft.com/en-us/windows/win32/sysinfo/kernel-objects
+winternl.NtSetInformationThread	ThreadInformation	lends	P: a kernel object's state	https://learn.microsoft.com/en-us/windows/win32/sysinfo/kernel-objects
+winternl.RtlUnicodeToMultiByteSize	UnicodeString	lends	C: converts a text	-
+winusb.WinUsb_WritePipe	Buffer	lends	page: without an OVERLAPPED, which no program can give, it is synchronous	https://learn.microsoft.com/en-us/windows/win32/api/winusb/nf-winusb-winusb_writepipe
+winuser.AppendMenuA	t	before	claimed by hand before this file, its reason not looked for again	-
+winuser.ChangeDisplaySettingsExA	lpszDeviceName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winuser.ChangeMenuA	lpszNewItem	keeps	as InsertMenuA	https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-insertmenua
+winuser.CharToOemBuffA	lpszSrc	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winuser.CreateAcceleratorTableA	paccel	lends	P: a user object, which every process sees	https://learn.microsoft.com/en-us/windows/win32/sysinfo/user-objects
+winuser.CreateDesktopA	lpszDesktop	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winuser.CreateDesktopExA	lpszDesktop	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winuser.CreateDialogParamA	lpTemplateName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winuser.CreateIcon	lpbANDbits,lpbXORbits	lends	P: a user object, which every process sees	https://learn.microsoft.com/en-us/windows/win32/sysinfo/user-objects
+winuser.CreateIconFromResource	presbits	lends	P: a user object, which every process sees	https://learn.microsoft.com/en-us/windows/win32/sysinfo/user-objects
+winuser.CreateIconFromResourceEx	presbits	lends	P: a user object, which every process sees	https://learn.microsoft.com/en-us/windows/win32/sysinfo/user-objects
+winuser.CreateMDIWindowA	lpClassName,lpWindowName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winuser.CreateWindowExA	c,t	before	claimed by hand before this file, its reason not looked for again	-
+winuser.CreateWindowStationA	lpwinsta	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winuser.DialogBoxIndirectParamA	t	before	claimed by hand before this file, its reason not looked for again	-
+winuser.DialogBoxParamA	lpTemplateName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winuser.DrawTextA	lpchText	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winuser.DrawTextExA	lpchText	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winuser.EnumDisplaySettingsA	d	before	claimed by hand before this file, its reason not looked for again	-
+winuser.EnumDisplaySettingsExA	lpszDeviceName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winuser.EvaluateProximityToPolygon	controlPolygon	lends	C: measures	-
+winuser.GetClassInfoA	lpClassName	silent	the record it answers names the class by an address, whose is not said	-
+winuser.GetClassInfoExA	lpszClass	silent	the record it answers names the class by an address, whose is not said	-
+winuser.GetPriorityClipboardFormat	paFormatPriorityList	lends	C: measures	-
+winuser.GetPropA	lpString	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winuser.GetRawPointerDeviceData	pProperties	lends	C: measures	-
+winuser.GetTabbedTextExtentA	lpString	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winuser.GetTabbedTextExtentA	lpnTabStopPositions	lends	C: measures	-
+winuser.InsertMenuA	lpNewItem	keeps	with MF_OWNERDRAW it is the item's own value, not a text	https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-insertmenua
+winuser.LoadAcceleratorsA	lpTableName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winuser.LoadBitmapA	lpBitmapName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winuser.LoadCursorA	lpCursorName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winuser.LoadIconA	lpIconName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winuser.LoadKeyboardLayoutA	pwszKLID	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winuser.LoadMenuA	lpMenuName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winuser.LookupIconIdFromDirectory	presbits	lends	C: measures	-
+winuser.LookupIconIdFromDirectoryEx	presbits	lends	C: measures	-
+winuser.MessageBoxA	c,t	before	claimed by hand before this file, its reason not looked for again	-
+winuser.MessageBoxExA	lpCaption,lpText	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winuser.ModifyMenuA	lpNewItem	keeps	as InsertMenuA	https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-insertmenua
+winuser.OemToCharBuffA	lpszSrc	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winuser.OpenDesktopA	lpszDesktop	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winuser.OpenWindowStationA	lpszWinSta	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winuser.PrivateExtractIconsA	szFileName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winuser.RegisterClipboardFormatA	lpszFormat	before	claimed by hand before this file, its reason not looked for again	-
+winuser.RegisterWindowMessageA	s	before	claimed by hand before this file, its reason not looked for again	-
+winuser.RemovePropA	lpString	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winuser.SendInput	pInputs	lends	P: the system's input stream	https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-sendinput
+winuser.SetDlgItemTextA	s	before	claimed by hand before this file, its reason not looked for again	-
+winuser.SetKeyboardState	lpKeyState	lends	page: copies the states	https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-setkeyboardstate
+winuser.SetPropA	lpString	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winuser.SetSysColors	lpaElements,lpaRgbValues	lends	page: its example gives one array twice, changed between	https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-setsyscolors
+winuser.SetUserObjectInformationA	pvInfo	lends	P: a user object, which every process sees	https://learn.microsoft.com/en-us/windows/win32/sysinfo/user-objects
+winuser.SetWindowTextA	t	before	claimed by hand before this file, its reason not looked for again	-
+winuser.ShutdownBlockReasonCreate	pwszReason	lends	P: a user object, which every process sees	https://learn.microsoft.com/en-us/windows/win32/sysinfo/user-objects
+winuser.TabbedTextOutA	lpString	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winuser.TabbedTextOutA	lpnTabStopPositions	lends	G	https://learn.microsoft.com/en-us/windows/win32/api/wingdi/nf-wingdi-gdisetbatchlimit
+winuser.ToAscii	lpKeyState	lends	C: translates a key by its states	-
+winuser.ToAsciiEx	lpKeyState	lends	C: translates a key by its states	-
+winuser.ToUnicode	lpKeyState	lends	C: translates a key by its states	-
+winuser.ToUnicodeEx	lpKeyState	lends	C: translates a key by its states	-
+winuser.UnregisterClassA	c	before	claimed by hand before this file, its reason not looked for again	-
+winuser.WinHelpA	lpszHelp	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winver.GetFileVersionInfoExA	lpwstrFilename	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winver.GetFileVersionInfoSizeExA	lpwstrFilename	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winver.VerFindFileA	szAppDir,szFileName,szWinDir	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winver.VerInstallFileA	szCurDir,szDestDir,szDestFileName,szSrcDir,szSrcFileName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+wlanapi.WlanDeleteProfile	strProfileName	lends	P: the WLAN service	https://learn.microsoft.com/en-us/windows/win32/api/wlanapi/nf-wlanapi-wlanopenhandle
+wlanapi.WlanDeviceServiceCommand	pInBuffer	lends	P: the WLAN service	https://learn.microsoft.com/en-us/windows/win32/api/wlanapi/nf-wlanapi-wlanopenhandle
+wlanapi.WlanHostedNetworkSetProperty	pvData	lends	P: the WLAN service	https://learn.microsoft.com/en-us/windows/win32/api/wlanapi/nf-wlanapi-wlanopenhandle
+wlanapi.WlanHostedNetworkSetSecondaryKey	pucKeyData	lends	P: the WLAN service	https://learn.microsoft.com/en-us/windows/win32/api/wlanapi/nf-wlanapi-wlanopenhandle
+wlanapi.WlanIhvControl	pInBuffer	lends	P: the WLAN service	https://learn.microsoft.com/en-us/windows/win32/api/wlanapi/nf-wlanapi-wlanopenhandle
+wlanapi.WlanRenameProfile	strNewProfileName,strOldProfileName	lends	P: the WLAN service	https://learn.microsoft.com/en-us/windows/win32/api/wlanapi/nf-wlanapi-wlanopenhandle
+wlanapi.WlanSaveTemporaryProfile	strAllUserProfileSecurity,strProfileName	lends	P: the WLAN service	https://learn.microsoft.com/en-us/windows/win32/api/wlanapi/nf-wlanapi-wlanopenhandle
+wlanapi.WlanSetAutoConfigParameter	pData	lends	P: the WLAN service	https://learn.microsoft.com/en-us/windows/win32/api/wlanapi/nf-wlanapi-wlanopenhandle
+wlanapi.WlanSetInterface	pData	lends	P: the WLAN service	https://learn.microsoft.com/en-us/windows/win32/api/wlanapi/nf-wlanapi-wlanopenhandle
+wlanapi.WlanSetProfile	strAllUserProfileSecurity,strProfileXml	lends	P: the WLAN service	https://learn.microsoft.com/en-us/windows/win32/api/wlanapi/nf-wlanapi-wlanopenhandle
+wlanapi.WlanSetProfileCustomUserData	pData,strProfileName	lends	P: the WLAN service	https://learn.microsoft.com/en-us/windows/win32/api/wlanapi/nf-wlanapi-wlanopenhandle
+wlanapi.WlanSetProfileEapUserData	pbEapUserData,strProfileName	lends	P: the WLAN service	https://learn.microsoft.com/en-us/windows/win32/api/wlanapi/nf-wlanapi-wlanopenhandle
+wlanapi.WlanSetProfileEapXmlUserData	strEapXmlUserData,strProfileName	lends	P: the WLAN service	https://learn.microsoft.com/en-us/windows/win32/api/wlanapi/nf-wlanapi-wlanopenhandle
+wlanapi.WlanSetProfilePosition	strProfileName	lends	P: the WLAN service	https://learn.microsoft.com/en-us/windows/win32/api/wlanapi/nf-wlanapi-wlanopenhandle
+wlanapi.WlanSetSecuritySettings	strModifiedSDDL	lends	P: the WLAN service	https://learn.microsoft.com/en-us/windows/win32/api/wlanapi/nf-wlanapi-wlanopenhandle
+wldp.WldpGetApplicationSettingBoolean	id,setting	lends	C: looks up	-
+wldp.WldpGetApplicationSettingStringList	id,setting	lends	C: looks up	-
+wldp.WldpGetApplicationSettingStringSet	id,setting	lends	C: looks up	-
+wofapi.WofIsExternalFile	FilePath	lends	C: makes a path or reads one	-
+ws2spi.WSCGetApplicationCategory	Extra,Path	lends	C: looks up	-
+ws2tcpip.GetNameInfoW	pSockaddr	lends	C: reads an address's text or writes it	-
+ws2tcpip.getnameinfo	pSockaddr	lends	C: reads an address's text or writes it	-
+wtsapi32.WTSConnectSessionA	pPassword	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+wtsapi32.WTSCreateListenerA	pListenerName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+wtsapi32.WTSGetListenerSecurityA	pListenerName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+wtsapi32.WTSOpenServerA	pServerName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+wtsapi32.WTSOpenServerExA	pServerName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+wtsapi32.WTSQueryListenerConfigA	pListenerName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+wtsapi32.WTSSendMessageA	pMessage,pTitle	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+wtsapi32.WTSSetListenerSecurityA	pListenerName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+wtsapi32.WTSSetUserConfigA	pBuffer,pServerName,pUserName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+wtsapi32.WTSStartRemoteControlSessionA	pTargetServerName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings

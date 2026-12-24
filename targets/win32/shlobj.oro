@@ -6,7 +6,7 @@ module windows/shlobj {
     use windows/urlmon
     use windows/windef
     pub fn SHChangeNotifyRegisterThread(status ∈ shlobj_core.SCNRT_STATUS) () { host stmt call SHChangeNotifyRegisterThread stdcall lib "shell32" }
-    pub fn PathIsSlowA(pszFile ∈ String, dwAttr ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where nulfree(pszFile) { host expr call PathIsSlowA stdcall lib "shell32" }
+    pub fn PathIsSlowA(pszFile ∈ String, dwAttr ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where nulfree(pszFile) ensure pszFile' ↦ _ { host expr call PathIsSlowA stdcall lib "shell32" }
     pub fn SHCreatePropSheetExtArray(hKey ∈ minwindef.HKEY, pszSubKey ∈ Array(0..255), max_iface ∈ minwindef.UINT) (r ∈ Option(shlobj_core.HPSXA)) where len(pszSubKey) >= 2 && len(pszSubKey) % 2 == 0 && pszSubKey[len(pszSubKey)-1] == 0 && pszSubKey[len(pszSubKey)-2] == 0 ensure pszSubKey' == pszSubKey { host expr call SHCreatePropSheetExtArray stdcall lib "shell32" niche NULL }
     pub fn SHCreatePropSheetExtArray_null(hKey ∈ minwindef.HKEY, max_iface ∈ minwindef.UINT) (r ∈ Option(shlobj_core.HPSXA)) { host expr call SHCreatePropSheetExtArray(hKey, NULL, max_iface) stdcall lib "shell32" niche NULL }
     pub fn SoftwareUpdateMessageBox(hWnd ∈ Option(windef.HWND), pszDistUnit ∈ Array(0..255), dwFlags ∈ minwindef.DWORD) (psdi ∈ urlmon.SOFTDISTINFO, r ∈ minwindef.DWORD) where len(pszDistUnit) >= 2 && len(pszDistUnit) % 2 == 0 && pszDistUnit[len(pszDistUnit)-1] == 0 && pszDistUnit[len(pszDistUnit)-2] == 0 ensure pszDistUnit' == pszDistUnit { host expr call SoftwareUpdateMessageBox(hWnd, pszDistUnit, dwFlags, &psdi) stdcall lib "shdocvw" }

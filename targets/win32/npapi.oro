@@ -12,7 +12,7 @@ module windows/npapi {
     pub fn NPGetConnectionPerformance(lpRemoteName ∈ Array(0..255)) (lpNetConnectInfo ∈ winnetwk.NETCONNECTINFOSTRUCT, r ∈ minwindef.DWORD) where len(lpRemoteName) >= 2 && len(lpRemoteName) % 2 == 0 && lpRemoteName[len(lpRemoteName)-1] == 0 && lpRemoteName[len(lpRemoteName)-2] == 0 ensure lpRemoteName' == lpRemoteName { host expr call NPGetConnectionPerformance(lpRemoteName, &lpNetConnectInfo) stdcall lib "ntlanman" }
     pub fn NPOpenEnum(dwScope ∈ minwindef.DWORD, dwType ∈ minwindef.DWORD, dwUsage ∈ minwindef.DWORD, lpNetResource ∈ Option(ptr)) (lphEnum ∈ Option(winnt.HANDLE), r ∈ minwindef.DWORD) { host expr call NPOpenEnum(dwScope, dwType, dwUsage, lpNetResource, &lphEnum) stdcall lib "davclnt" }
     pub fn NPEnumResource(hEnum ∈ winnt.HANDLE, lpcCount ∈ minwindef.DWORD inout, lpBuffer ∈ Array(0..255) inout, lpBufferSize ∈ minwindef.DWORD inout) (r ∈ minwindef.DWORD) where lpBufferSize <= len(lpBuffer) { host expr call NPEnumResource(hEnum, &lpcCount, lpBuffer, &lpBufferSize) stdcall lib "davclnt" }
-    pub fn WNetSetLastErrorA(err ∈ minwindef.DWORD, lpError ∈ String, lpProviders ∈ String) () where nulfree(lpError) && nulfree(lpProviders) { host stmt call WNetSetLastErrorA lib "mpr" }
+    pub fn WNetSetLastErrorA(err ∈ minwindef.DWORD, lpError ∈ String, lpProviders ∈ String) () where nulfree(lpError) && nulfree(lpProviders) ensure lpError' ↦ _ && lpProviders' ↦ _ { host stmt call WNetSetLastErrorA lib "mpr" }
     pub WNGETCON_CONNECTED = 0
     pub WNGETCON_DISCONNECTED = 1
     pub WNNC_SPEC_VERSION = 1

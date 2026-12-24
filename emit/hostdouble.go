@@ -47,7 +47,7 @@ var PlantFloatUnowed bool
 
 // isDouble says that ty is one of the host's floating sets, the double's or a narrower one's.
 func (tg *Target) isDouble(ty string) bool {
-	return tg.IsHostDouble(ty) || tg.Memory[ty] != "" && !PlantCellOfADoubleUntyped
+	return tg.IsHostDouble(ty) && !PlantCellOfADoubleUntyped
 }
 
 // PlantCellOfADoubleUntyped takes C's `float` for an interface, since F64 is below it, so the cell a call writes one in has no type (TestACFunctionTakesAFloat).

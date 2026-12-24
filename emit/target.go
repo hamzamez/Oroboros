@@ -1008,8 +1008,8 @@ func (tg *Target) cellForms() {
 					}
 					tg.optionPrims(rec)
 				} else if e := core.CellElem(p.Args[i]); e != "" {
-					if _, _, ok := core.IntRangeBig(e); ok {
-						s, some = e, true
+					if _, _, ok := core.IntRangeBig(e); ok || tg.isDouble(e) {
+						s, some = e, true // and a host's double, which what it writes there may be none of F64's
 					}
 				}
 			}

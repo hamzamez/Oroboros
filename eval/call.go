@@ -51,6 +51,11 @@ func (e *ev) placesCall(f Val, name string, as []Val, lent []int, results int, c
 			args = append(args, out{s})
 		}
 	}
+	if g, ok := f.(glob); ok { // an integer beside a place is a double where one is wanted, as in a call that lends none
+		if p, ok := e.tg.Prims.Get(g.name); ok {
+			e.asDoubles(p, args)
+		}
+	}
 	e.apart(name, args)
 	given := e.reads_(args)
 	if g, ok := f.(glob); ok {
@@ -142,7 +147,9 @@ func (e *ev) placesCall(f Val, name string, as []Val, lent []int, results int, c
 					e.ownBuffer(a)
 				}
 			}
-			s := ir.Stmt{Op: ir.OCellRef, Args: []ir.V{e.atom(e.in(e.read(a), ty, core.ClaimDef, said))}}
+			v := e.asDouble(e.read(a), ty)
+			e.owesFormat(v, ty, core.ClaimDef, said)
+			s := ir.Stmt{Op: ir.OCellRef, Args: []ir.V{e.atom(e.in(v, ty, core.ClaimDef, said))}}
 			r := e.one(s)
 			if ty != "" {
 				e.b.Declare(r.v, "cell "+ty)
@@ -596,6 +603,23 @@ func (e *ev) host(name string, p emit.Prim, as []Val) []ir.V {
 		}
 	}
 	return res
+}
+
+// asDoubles makes each integer given to a host's function a double where that is what it takes.
+func (e *ev) asDoubles(p emit.Prim, as []Val) {
+	if e.logic != nil || e.cur.closed || p.Form == "" && p.CSym == "" || PlantIntegerNoDouble {
+		return
+	}
+	for i := range as {
+		if i >= len(p.Args) {
+			return
+		}
+		switch as[i].(type) {
+		case place, out: // the cell's, made with its reference
+		default:
+			as[i] = e.asDouble(as[i], p.Args[i])
+		}
+	}
 }
 
 // PlantIntegerNoDouble gives a host its F64 an integer as it is, as before (TestAnIntegerIsADoubleToAHost).
@@ -1268,13 +1292,7 @@ func (e *ev) prim(name string, as []Val) Val {
 	}
 	// AN INTEGER IS A DOUBLE WHERE IT IS WITHIN ±2^53, F64 being a set of numbers and no other sort: at a host's F64 it is given as round(F64, n), which is n, its bound the obligation that a rounding of an integer has (numbers.md §5). A constant was
 	// converted, and one known when the program runs reached the verifier (golib's workers, browser-draw). PlantIntegerNoDouble.
-	if e.logic == nil && !e.cur.closed && (p.Form != "" || p.CSym != "") && !PlantIntegerNoDouble {
-		for i := range as {
-			if i < len(p.Args) {
-				as[i] = e.asDouble(as[i], p.Args[i])
-			}
-		}
-	}
+	e.asDoubles(p, as)
 	e.owes(name, p, as)
 	if l, ok := first(as).(lit); ok && name == "utf8-encode" && l.t.Kind == core.KStr {
 		return bytesOf(l.t.Str)

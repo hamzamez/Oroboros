@@ -1646,7 +1646,7 @@ func (p *printer) cCall(q emit.Prim, s *ir.Stmt) {
 			return
 		}
 		cell := p.val(s.Args[at])
-		if n := lay.Size; n == 1 || n == 2 || n == 4 || n == 8 {
+		if n := lay.Size; (n == 1 || n == 2 || n == 4 || n == 8) && !PlantStructAnsweredByAddress {
 			ret, into = fmt.Sprintf("i%d", 8*n), cell
 		} else {
 			if q.CConv == "stdcall" && p.x86() {
@@ -1705,6 +1705,9 @@ func (p *printer) cCall(q emit.Prim, s *ir.Stmt) {
 		p.line("%%v%d = %s", s.Res[0], call)
 	}
 }
+
+// PlantStructAnsweredByAddress has C write every struct it answers through a hidden argument, whatever its size (TestACFunctionAnswersAStruct).
+var PlantStructAnsweredByAddress bool
 
 // x86 says that the triple is i686's.
 func (p *printer) x86() bool {

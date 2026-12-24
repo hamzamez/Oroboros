@@ -178,6 +178,9 @@ func (tg *Target) readSpecs() error {
 	return nil
 }
 
+// PlantPromiseTakesItsResultsLibrary drops an import a declaration's result is said by, once a promise speaks through it too (TestAClaimOnAResultThatMayFail).
+var PlantPromiseTakesItsResultsLibrary bool
+
 // importsOfPromises takes out of each module the imports that its promises alone speak through: the names are the library's own now (libraryNames), and an import left would load the library, and prove it, in every program that uses the module, for a promise it says nothing of.
 func (tg *Target) importsOfPromises() {
 	speaks := map[string]bool{} // module and path, by an `ensure`
@@ -209,6 +212,17 @@ func (tg *Target) importsOfPromises() {
 	sets := map[string]string{} // each module's declared sets, where an import may be a set's
 	for n, p := range tg.Prims.All() {
 		sets[moduleOf(n)] += " " + strings.Join(append(append([]string{p.Result}, p.Results...), p.Args...), " ")
+		if p.Retract != nil && !PlantPromiseTakesItsResultsLibrary { // `result.Result((), error)`, which a promise of `result.'ok` speaks of too
+			in := p.RetractIn
+			if in == "" {
+				in = moduleOf(n)
+			}
+			aliases := map[string]bool{}
+			of(aliases, "", p.Retract)
+			for a := range aliases { // as it is written, by the import's alias
+				sets[in] += " " + a[1:] + "."
+			}
+		}
 	}
 	for mod, fs := range tg.Defs {
 		var kept []core.Form

@@ -1595,6 +1595,15 @@ const ResultName = "result"
 // named result is renamed to ResultName. The `#` keeps a program from writing it.
 func ResultComponent(j int) string { return ResultName + "#" + strconv.Itoa(j) }
 
+// ResultWhole names the j-th component as the header writes it, where that is a variant: ResultComponent counts what a result is held in, a variant's tag and its slots each.
+func ResultWhole(j int) string { return ResultName + "#whole" + strconv.Itoa(j) }
+
+// PlantTagIsALabel reads `result.'ok` as a field of a value named result (TestAClaimOnAResultThatMayFail).
+var PlantTagIsALabel bool
+
+// PlantVariantResultFlat reads a claim on a variant's result of its tag alone (TestAClaimOnAResultThatMayFail).
+var PlantVariantResultFlat bool
+
 // prodHoldsBuffer is ADR 0020's rule 6 for a product element: a buffer may not
 // be a field of a table's element any more than the element itself.
 func prodHoldsBuffer(ty string) bool {

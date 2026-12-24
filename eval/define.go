@@ -576,6 +576,9 @@ func (e *ev) ofResult(name string, sig *core.Sig, t *core.Term, as, before []Val
 		// A SUM AMONG THE RESULTS IS ITS TAG AND ITS SLOTS (the book's finding 150): the signature's results are flattened so
 		// (core/reduce.go), its `ensure` naming the places, and the value, a sum one component of it, is flattened to match
 		comps := t.vs
+		for j, x := range comps {
+			ns, vs = append(ns, core.ResultWhole(j)), append(vs, x)
+		}
 		if len(sig.Results) > len(comps) && !PlantSumComponentWhole {
 			var flat []Val
 			for _, x := range comps {

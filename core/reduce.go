@@ -863,9 +863,8 @@ func loadResolved(forms []Form, resolve Resolver, th TargetTheory) (*Program, []
 						return nil, nil, nil, err
 					}
 					places[ResultComponent(j)] = ResultComponent(len(flat))
-					if inst != nil && mentionsName(sig.Ensures, ResultComponent(j)) {
-						return nil, nil, nil, fmt.Errorf("%s's `ensure` names a result that is a variant, %s, whose value is its "+
-							"tag and its slots: a claim on it is not built", ShowName(q), ShowSet(r))
+					if inst != nil && !PlantVariantResultFlat { // a claim on a variant is on the value, whose tag and slots are its parts
+						places[ResultComponent(j)] = ResultWhole(j)
 					}
 					if inst == nil {
 						whole = append(whole, r)
@@ -881,6 +880,14 @@ func loadResolved(forms []Form, resolve Resolver, th TargetTheory) (*Program, []
 				if changed {
 					sig.Results, sig.Tags, sig.Whole = flat, tags, whole
 					sig.Ensures = renameFree(sig.Ensures, places)
+					said := map[string]string{} // and what a refusal says of each
+					for k, n := range sig.Said {
+						if to, ok := places[k]; ok {
+							k = to
+						}
+						said[k] = n
+					}
+					sig.Said = said
 				}
 				continue
 			}
@@ -1504,7 +1511,7 @@ func (m *Module) resolveName(t *Term, bound map[string]bool, mods []*Module) (*T
 		// an enclosing abstraction is projected, r.l is (#get "l" r), and a
 		// module is qualified. One namespace (spec/typevalues.md §2), so a
 		// local binder shadows an import's alias as it shadows any name.
-		if bound[alias] && !PlantProjectionAsImport {
+		if bound[alias] && !PlantProjectionAsImport && !(strings.HasPrefix(rest, "'") && !PlantTagIsALabel) { // no label is a tag: `result.'ok` in a claim is the module's
 			r := Name(alias)
 			for _, l := range strings.Split(rest, ".") {
 				r = &Term{Kind: KApp, Kids: []*Term{Name(GetName), Str(l), r}}

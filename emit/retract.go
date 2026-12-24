@@ -265,6 +265,20 @@ func (tg *Target) retract(q string) error {
 			return err
 		}
 	}
+	// WHAT IT PROMISES OF A RESULT THAT MAY FAIL is of the value, and the raw call answers the host's: r of it, `if e == nil { 'ok(()) } else { 'err(e) }`, stands there.
+	if p.Ensures != nil && !PlantPromiseOfTheRawError {
+		sub := map[string]*core.Term{}
+		for j, e := range sh.elems {
+			if e.payload != nil || e.option != "" {
+				at := 0
+				sub[core.ResultComponent(j)] = e.build([]string{core.ResultComponent(j)}, &at)
+			}
+		}
+		if len(sub) > 0 {
+			raw.Ensures = core.Rename2(p.Ensures, sub)
+			tg.SetPrim(raw.Name, raw)
+		}
+	}
 	// THE DEFINITION: NAME applies r to the raw call's values.
 	params := make([]string, len(p.Args))
 	for i := range params {
@@ -345,6 +359,9 @@ func (tg *Target) retract(q string) error {
 	}
 	return nil
 }
+
+// PlantPromiseOfTheRawError leaves a promise of a result that may fail over the host's error, which says nothing (TestAClaimOnAResultThatMayFail).
+var PlantPromiseOfTheRawError bool
 
 // retracted is what the definition of a raw call was made from.
 type retracted struct {

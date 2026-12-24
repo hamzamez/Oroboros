@@ -124,8 +124,8 @@ rejected and why.
 | | how | the numbers |
 |---|---|---|
 | **as fast as hand-written code** | seven benchmark programs against hand-written Go, JavaScript, Java, and C compiled by the same compiler, each the same algorithm | generated over hand-written: **1.001** on Go, **0.965** on JavaScript, **1.012** on Java, **0.978** on Windows ([gauntlet-2026-11-16](gauntlet/results/gauntlet-2026-11-16.md)); word frequency on Windows in the language's own map **1.08×**, the generic tally **0.98×** ([zerofill](gauntlet/results/zerofill-2026-12-07.md)) |
-| **no integer silently overflows** | an interval analysis against each platform's word; unproven means held as the integer itself, reported, or refused | **11,691 of 11,693** integer operations in the corpus proven, each counted once where the program writes it; the two left are a host map's count |
-| **loops stop** | size-change termination | **2,696 of 2,777** loops proven, each once; the rest read input, count through numbers past the word, or shrink a range from both ends, in ways the check does not see |
+| **no integer silently overflows** | an interval analysis against each platform's word; unproven means held as the integer itself, reported, or refused | **12,044 of 12,046** integer operations in the corpus proven, each counted once where the program writes it; the two left are a host map's count |
+| **loops stop** | size-change termination | **2,937 of 3,019** loops proven, each once; the rest read input, count through numbers past the word, or shrink a range from both ends, in ways the check does not see |
 | **every platform agrees** | 127 test programs built and run on every platform that accepts them, each required to print the same, correct answer | [gauntlet/differential/](gauntlet/differential/) |
 | **each rule is tested broken** | a fault is planted in every rule that decides what is legal, and its test must fail | over 600 faults, each named in the result that planted it in in [gauntlet/results/](gauntlet/results/) |
 | **nothing drifts by accident** | every emitted file, proof count and error message, on five platform targets, compared with a committed baseline | `go run ./cmd/check` |
@@ -140,23 +140,19 @@ list of functions:
 | Win32 | 91.2% | 43.3%, and 37.5% callable *and* linkable; up to 47.9% as structs are declared ([hostpin](gauntlet/results/hostpin-2026-12-01.md)) |
 
 "Declarable" is not "supported". A Go package is supported when every function a program needs is
-declared by hand, with its preconditions, and checked against the package's source: 9,297 of the
-9,433 names in 170 packages so far ([golib3](gauntlet/results/golib3-refl-2026-12-23.md)). On Windows,
-131 declarations are written by hand and 5,821 drafted from the SDK's headers, each checked
-against its prototype ([wintwo](gauntlet/results/wintwo-2026-12-24.md)).
+declared by hand, with its preconditions, and checked against the package's source: 9,305 of the
+9,439 names in 171 packages so far ([golib3](gauntlet/results/golib3-refl-2026-12-23.md)). On Windows,
+131 declarations are written by hand and 6,447 drafted from the SDK's headers, each checked
+against its prototype ([winthree](gauntlet/results/winthree-2026-12-24.md)).
 
 ## What is not built yet
 
-- **Most of each standard library** is not declared yet; each package comes in with a program that
-  needs it.
+- **The rest of Windows' libraries**: what takes a COM object, a function Windows keeps, or text in UTF-16.
 - **No recursion**, by design: balanced divide and conquer is a loop over levels, and recursive data
   is a table with positions in it.
-- **No concurrency.** A function a platform calls during a call (a predicate, an action) and a window
-  procedure are built; a platform's calls on another thread, and a function a platform hands back,
-  are not.
-- **Windows** cannot yet print floating-point numbers (the fifth benchmark waits on it).
-- **The browser** is a target of its own (a page's elements and events by their own names), with
-  most of its API still to declare; Android's toolkit is researched, not built.
+- **Processes between threads.** A program is processes that send each other messages, on one thread; on Go, `go f()` and
+  Go's channels run on as many as Go gives them.
+- **Android's toolkit** is researched, not built.
 - **No packaging**: nothing is versioned or released, and there is no package manager.
 
 ## Current work
@@ -170,11 +166,14 @@ program says nothing of threads, sizes or copies ([ADR 0270](docs/decisions/0270
 1. **Processes** are built on every platform ([processes](gauntlet/results/processes-2026-12-24.md)): `start`, `send`, `receive`, an address and
    `watch`; a supervisor and a clock in the library; and Go's own `go f()`, channels and `select` in Go's layer. Left: measuring them against
    programs written by hand, Erlang and [Tokio](gauntlet/results/conc-tokio-2026-12-23.md).
-2. **The browser as its readers want it**, from a review by the book's author: one declaration where the web's standard has one function.
-3. **The Go target's review**, by the same reader. Its wrong answers are mended ([reviewfaults](gauntlet/results/reviewfaults-2026-12-24.md)).
-4. **Methods a platform calls on the program's own value**: a reader or a writer of yours given to Go ([methods-research](docs/methods-research.md)).
+2. **The browser as its readers want it**, from a review by the book's author: one declaration where the web's standard has one function,
+   its options written as a record ([dictionaries](gauntlet/results/dictionaries-2026-12-24.md)). Left: saying of each function whether it may throw.
+3. **The Go target's review**, by the same reader, is answered ([gostyle](gauntlet/results/gostyle-2026-12-24.md)), and what 6,052 declarations
+   say of Go's functions is asked of those functions in each check ([ensured](gauntlet/results/ensured-2026-12-24.md)).
+4. **Methods a platform calls on the program's own value**: a reader, a writer, a flag, or something Go sorts or keeps as a heap, may be yours
+   ([objects](gauntlet/results/objects-2026-12-24.md)). Left: a logger's handler, and Windows' COM.
 5. **A platform's own files read as the language's trees** ([targettrees](gauntlet/results/targettrees-2026-12-24.md)). Left: names resolved in one way.
-6. **The platforms' libraries whole**. Go's is at 9,297 of 9,433 names, the browser's is done, and Windows' has 5,821 functions of the SDK's headers.
+6. **The platforms' libraries whole**. Go's is at 9,305 of 9,439 names, the browser's is done, and Windows' has 6,447 functions of the SDK's headers.
 7. **The book's findings** as they come. A program's mistakes are told all at once ([others](gauntlet/results/others-2026-12-23.md)).
 
 One item is done: a value of the wrong set is refused wherever a program puts it, asked of 1,501 programs, every place by every

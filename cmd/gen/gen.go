@@ -64,12 +64,12 @@ func Run(o Options) error {
 	return err
 }
 
-// compile compiles o.Src on the part of the target it mentions, and where that is refused on the whole, whose refusal is the program's (emit/loadpart.go). What a part's compile noted is dropped with it, and `again` forgets what else it recorded.
+// compile compiles o.Src on the part of the target it mentions, and where the part does not load on the whole, whose refusal is the target's (emit/loadpart.go). What a part's compile noted is dropped with it, and `again` forgets what else it recorded.
 func compile(o Options, again func()) error {
 	var notes []string
 	note := func(n string) { notes = append(notes, n) }
 	part, err := runOn(false, note, o)
-	if err != nil && part && !emit.PlantPartRefusalStands {
+	if err != nil && part {
 		notes = nil
 		again()
 		of := err

@@ -8,6 +8,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -51,7 +52,7 @@ func indexOf(dirs []string) *partIndex {
 	b, _ := os.ReadFile(ix.file)
 	for l := range bytes.Lines(b) {
 		f := strings.Split(strings.TrimSuffix(string(l), "\n"), "\t")
-		if len(f) != 4 || !strings.Contains(f[3], ";") { // as it was written before it said who takes a kind
+		if len(f) != 4 || strings.Count(f[3], ";") != 2 { // as it was written before it said who takes a kind, or what an axiom says of another module's set
 			continue
 		}
 		size, _ := strconv.ParseInt(f[1], 10, 64)
@@ -90,29 +91,56 @@ func (ix *partIndex) modules(p string, e fs.DirEntry) (ms []string, takers []tak
 		}
 		text = string(b)
 		if ms, only := modulesAlone(text); only {
-			m = strings.Join(ms, " ") + ";" + strings.Join(takersIn(text), " ")
+			m = strings.Join(ms, " ") + ";" + strings.Join(takersIn(text), " ") + ";" + strings.Join(abovesIn(text, ms), " ")
 		} else {
-			m = ";"
+			m = ";;"
 		}
 		ix.new = true
 	}
 	ix.seen[k] = m
 	of, by, _ := strings.Cut(m, ";")
+	by, ups, _ := strings.Cut(by, ";")
+	for _, t := range strings.Fields(ups) {
+		if x := strings.Split(t, "|"); len(x) == 3 {
+			takers = append(takers, taker{kind: x[0], module: x[1], of: x[2], above: true})
+		}
+	}
 	for _, t := range strings.Fields(by) {
 		if x := strings.Split(t, "|"); len(x) == 3 {
-			takers = append(takers, taker{x[0], x[1], x[2]})
+			takers = append(takers, taker{kind: x[0], module: x[1], name: x[2]})
 		}
 	}
 	return strings.Fields(of), takers, text
 }
 
 // taker is a call that takes a kind of object, `where p ↦ _`: the kind's word, the call's module and its name.
-type taker struct{ kind, module, name string }
+type taker struct {
+	kind, module, name string
+	above              bool   // or an axiom in module's file of the set kind of the module of
+	of                 string // its module
+}
 
 var (
 	reTaken = regexp.MustCompile("([\\w`-]+) ↦ _")
 	reGiven = regexp.MustCompile("ensure [^{]*[\\w`] ↦ _")
 )
+
+var reElsewhere = regexp.MustCompile("(?m)^axiom `([^`]+)`\\.(\\S+) ⊆ (.*)$")
+
+// abovesIn are the axioms at a file's margin of a set of no module of its own, `set|module here|its module`: what opens the module here where the set is kept.
+func abovesIn(text string, ms []string) (out []string) {
+	for _, x := range reElsewhere.FindAllStringSubmatch(text, -1) {
+		if slices.Contains(ms, x[1]) {
+			continue
+		}
+		for _, m := range ms { // the one whose set it is put in, as parse gives the axiom to it
+			if strings.Contains(x[3], "`"+m+"`.") {
+				out = append(out, lastWord(x[2])+"|"+m+"|"+x[1])
+			}
+		}
+	}
+	return out
+}
 
 // takersIn are a file of modules' takers, `kind|module|name`: whoever is given an object and never gives it up is refused by there being one (ADR 0261), so a part of a target that gives one has who takes it,
 // though the program that forgets to call it does not mention it (TestADeviceContextIsGivenBack).

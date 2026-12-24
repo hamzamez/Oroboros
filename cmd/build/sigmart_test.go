@@ -236,6 +236,9 @@ func TestEveryGeneratorIsClosedByItsTriplesRuntime(t *testing.T) {
 // ownLibrary says n's declaration names the DLL that has s: LLVM's sine is the C library's where the triple has no instruction for it (targets/llvm/floating.oro).
 func ownLibrary(tg *emit.Target, n, s string) bool {
 	p, ok := tg.Prims.Get(n)
+	if strings.HasPrefix(tg.Triple, "i686") { // a C name's own underscore
+		s = strings.TrimPrefix(s, "_")
+	}
 	return ok && p.Lib != "" && regexp.MustCompile(`(?m)^declare dllimport [^@]*@`+s+`\(`).MatchString(p.Import)
 }
 

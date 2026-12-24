@@ -39,7 +39,7 @@ tested by `core/comment_test.go` and the J reader's tests.
 
 | status | count |
 |---|---:|
-| `specified` — a spec states it | 178 |
+| `specified` — a spec states it | 179 |
 | `recorded` — only research, a result document or code comments | 25 |
 | `reserved` — refused, and specified as owed | 1 |
 | `refused` — an old spelling, refused naming the new one | 4 |
@@ -64,7 +64,7 @@ Statuses, as the test reads them:
 j.md §1.4 is the list, and it is not repeated here: **reserved** words (`fn set array map var
 loop again case if else try expect assert use module provides pub export axiom true false`),
 **contextual** ones, keywords only where the grammar takes them (`where ensure invariant pure index
-variadic inout out as host expr stmt import lib checked jump comma_ok success relevant`), and
+variadic inout out as host expr stmt import lib checked jump comma_ok success relevant optional`), and
 **the model's data words** of a target file (`repr`, `backend`, …, j.md §2.12).
 
 The reservation itself is not built: J's reader takes a word as a keyword only where its grammar meets it, so
@@ -233,6 +233,7 @@ and `emit/constend.go`, which load them. The whole grammar is
 | `pure` | specified | [effects.md](effects.md) |
 | `throws` | specified — a host declaration whose host signals failure by throwing: a Kleisli arrow A → B + E of the exception monad, its template the call alone, its result `result(B, error)`, run by the target's `repr throws host expr "…${call}…"` once the target is glued (ADR 0222) | [target-files.md](target-files.md) §3 |
 | `variadic` | specified — the host function takes a list as its last parameter, f : X × T* → B: the parameter a table, the template spreading it (`%s...`); a call's trailing arguments are the list | [variadic.md](variadic.md) |
+| `optional` | specified — after a host parameter's set: a call may leave it out, and each after it is too; the call's length says which of the family f_k it is | [target-files.md](target-files.md), [ADR 0280](../decisions/0280-a-hosts-function-may-be-given-fewer-arguments.md) |
 | `callback-set` | specified — the reader's form of a named claim, `set Q = fn(x ∈ S, …) (r ∈ R)`, read (callback-set Q (x "S")… (r "R")): a callback type, its set `callback Q` (ADR 0053, 0133); `fn(x ∈ S, …) ()` a callback whose value its host ignores, the unit's (forEach, a VOID callback), read (#result "prod()") | [ADR 0133](../decisions/0133-the-window-procedure-is-a-lambda-at-the-hosts-field-over-a-cell-in-scope.md), [llvm.md](llvm.md) §6c |
 | `calls` | specified — a callback claim's count, `set Q = fn(…) (r ∈ R) calls K`, K a set of naturals written as a range (`1`, `0..1`, `0..`), the host's promise of how many times it applies the λ: a name used in the λ is used k times its use there (ADR 0143); the default `0..` | [ADR 0143](../decisions/0143-a-callback-during-the-call-is-a-region-and-its-markers-are-the-hosts-promises.md) |
 | `ordered` | specified — a callback claim's promise that the host's activations come one after another, in a sequence that is its answer or that its documentation fixes (ADR 0143, 0192): an effect in the λ, a cell written or a host's IO, is admitted only under it, or under a count of at most one (Theorem D) | [ADR 0143](../decisions/0143-a-callback-during-the-call-is-a-region-and-its-markers-are-the-hosts-promises.md) |

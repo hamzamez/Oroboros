@@ -158,6 +158,15 @@ A C function, by its prototype: `host expr call WriteFile(h, s, len(s), &n, NULL
 
 What a call asks, proven at each, and what is known after one whose `where` was proven. An `ensure` a host makes is its documentation's sentence, kept with it in the tooling.
 
+### `optional`
+
+After a parameter's set, and after each one's that follows it: a call may leave it out ([ADR 0280](../decisions/0280-a-hosts-function-may-be-given-fewer-arguments.md)).
+
+    pub fn open(url ∈ String optional, target ∈ String optional) () { host stmt "document.open(${url}, ${target})" }
+
+`document.open()`, `document.open(u)` and `document.open(u, t)` are the host's calls with as many. In the text those that may be left out are the last before a `)`. A conjunct of `where` or `ensure` that names one is not there when it is not given.
+What the call answers, `throws` and `pure` hold at every count: where the host's do not, there are two declarations.
+
 ### `index`, `variadic`, `comma_ok`, `niche`
 
 A read of a container the host may drop its own check of; a host's list of arguments, given as a table ([variadic.md](variadic.md)); an `Option` the host gives as a value and a flag

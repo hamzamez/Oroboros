@@ -244,7 +244,7 @@ export fn main() () {
 
 <!-- gen go docs/book/code/processes/no-big-add.oro -->
 ```
-oro: feed, line 5: send's parameter `m'add` is declared in 0..100, and a call passes 150
+oro: feed, line 5: what `'add` carries in the message sent is declared in 0..100, and a call passes 150
 ```
 
 This is worth a moment. In most languages with messages, a message is checked when it
@@ -757,7 +757,7 @@ export fn main() () receive 0..100 {
 
 <!-- gen go docs/book/code/processes/no-mean.oro -->
 ```
-oro: processes-mean, line 10: send's parameter m is in 0..100, which is not proven here
+oro: processes-mean, line 10: the message sent is in 0..100, which is not proven here
   known: count <= 1000, 0 <= sum, 0 < count
   false at: count = 1, sum = 101
 ```

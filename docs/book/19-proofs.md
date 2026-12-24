@@ -231,7 +231,7 @@ export fn main() {
 
 <!-- gen go docs/book/code/claims/no-assert.oro -->
 ```
-oro: main, line 5: an `assert` does not follow at its point: 2 * m == lo + hi
+oro: mid, line 5: an `assert` does not follow at its point: 2 * m == lo + hi
   known: 0 <= k, k <= 3
   false at: k = 1
 ```
@@ -457,7 +457,7 @@ first position *not* in the part still to search, and `m - 1` has not been looke
 
 <!-- gen go docs/book/code/claims/no-bsearch.oro -->
 ```
-oro: main, line 7: a loop's invariant does not hold at every iteration: it is not kept by every `again`, 0 <= lo && lo <= hi && hi <= len(a) && (∀ k ∈ 0..lo - 1 : a(k) < t) && (∀ k ∈ hi..len(a) - 1 : t < a(k))
+oro: search, line 7: a loop's invariant does not hold at every iteration: it is not kept by every `again`, 0 <= lo && lo <= hi && hi <= len(a) && (∀ k ∈ 0..lo - 1 : a(k) < t) && (∀ k ∈ hi..len(a) - 1 : t < a(k))
   known: 0 <= lo, lo <= 0, lo < hi, 0 < hi, hi <= 6
 ```
 
@@ -513,7 +513,7 @@ export fn main() {
 
 <!-- gen go docs/book/code/claims/no-pmax.oro -->
 ```
-oro: main, line 9: a loop's invariant does not hold at every iteration: it is not kept by every `again`, ∀ j ∈ 0..i - 1 : m(j) >= t(j)
+oro: pmax, line 9: a loop's invariant does not hold at every iteration: it is not kept by every `again`, ∀ j ∈ 0..i - 1 : m(j) >= t(j)
   known: 0 < i, i <= 4
   false at: i = 2
 ```
@@ -584,7 +584,7 @@ export fn main() { io.print_int(last_zero(array { 3, 1, 0 })) }
 
 <!-- gen go docs/book/code/claims/no-zero.oro -->
 ```
-oro: main, line 4: an `assert` is false: ∃ i ∈ 0..len(a) - 2 : a(i) == 0
+oro: last_zero, line 4: an `assert` is false: ∃ i ∈ 0..len(a) - 2 : a(i) == 0
 ```
 
 Over the whole table, the last position is the range's end, and there the `where` gives the 0:
@@ -1385,7 +1385,7 @@ export fn main() {
 
 <!-- gen go docs/book/code/claims/no-small.oro -->
 ```
-oro: main, line 4: an `assert` does not follow at its point: ∀ i ∈ 0..len(t) - 1 : t(i) <= 9
+oro: first, line 4: an `assert` does not follow at its point: ∀ i ∈ 0..len(t) - 1 : t(i) <= 9
   known: 2 < 3 * n, 3 * n <= 60
   false at: n = 4
 ```

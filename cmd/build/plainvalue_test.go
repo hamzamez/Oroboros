@@ -87,25 +87,22 @@ export fn main() {
 func TestAPairIsNoOption(t *testing.T) {
 	planted.Beside(t)
 	const f = "fn f(x ∈ Option(Int)) (Int) { case x { 'some(k) -> k; 'none -> -10 } }\n"
-	cases := []struct {
-		src   string
-		plant *bool
-	}{
-		{"use io\nuse go/os\n" + f + "export fn main() {\n    n = len(os.Args())\n    m = if n > 90 { (n, 7) } else { (n - 1, 5) }\n    io.print_int(f(m))\n}\n", &eval.PlantJoinedPairOfNothing},
-		{"use io\nuse go/unicode/utf8\n" + f + "export fn main() { io.print_int(f(utf8.DecodeRuneInString(\"abc\"))) }\n", &eval.PlantHostPairOfNothing},
+	cases := []string{
+		"use io\nuse go/os\n" + f + "export fn main() {\n    n = len(os.Args())\n    m = if n > 90 { (n, 7) } else { (n - 1, 5) }\n    io.print_int(f(m))\n}\n",
+		"use io\nuse go/unicode/utf8\n" + f + "export fn main() { io.print_int(f(utf8.DecodeRuneInString(\"abc\"))) }\n",
 	}
-	for _, c := range cases {
-		if _, err := buildOnly(t, c.src, "go"); err == nil || !strings.Contains(err.Error(), "f's x is (Int, Int), but Option(Int) is required here") {
-			t.Errorf("%s\n%v; want the pair refused", c.src, err)
+	for _, src := range cases {
+		if _, err := buildOnly(t, src, "go"); err == nil || !strings.Contains(err.Error(), "f's x is (Int, Int), but Option(Int) is required here") {
+			t.Errorf("%s\n%v; want the pair refused", src, err)
 		}
 	}
 	if !planted.Due(t) {
 		return
 	}
-	for _, c := range cases {
-		*c.plant = true
-		_, err := buildOnly(t, c.src, "go")
-		*c.plant = false
+	for k, plant := range []*bool{&eval.PlantJoinedPairOfNothing, &eval.PlantHostPairOfNothing} {
+		*plant = true
+		_, err := buildOnly(t, cases[k], "go")
+		*plant = false
 		if err != nil {
 			t.Errorf("planted: %v, want the pair taken", err)
 		}

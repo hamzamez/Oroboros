@@ -73,7 +73,7 @@ In `gauntlet/stdlib/win32draft_test.go`, each refusing something planted first:
 - `TestWin32sEvidenceIsTheSDKs`: the rows of functions and types are what the headers say.
 - `TestWin32sDraftsAreClangs`: on x86_64 and i686, clang gives each function the signature the loader reads in its declaration, each constant its value, each record its size, its alignment and its fields' offsets. clang reads the headers itself, and none of the generator's work.
 - `TestWin32DeclarationsAreTheirPrototypes` (`win32hand_test.go`): what a person wrote.
-- `win32programs_test.go`: programs of `examples/win`, their answers against Go's or a count by hand, on both targets.
+- `cmd/build/win32programs_test.go`: programs of `examples/win`, their answers against Go's or a count by hand, on both targets.
 
 ## Not read
 

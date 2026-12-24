@@ -949,7 +949,7 @@ export fn main() {
 
 <!-- gen go docs/book/code/integers/no-share-run.oro -->
 ```
-oro: main, line 3: `/` requires people != 0, which does not follow here
+oro: share, line 3: `/` requires people != 0, which does not follow here
   known: people <= 4, 0 <= people
   false at: people = 0
 ```

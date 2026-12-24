@@ -3,6 +3,7 @@ package ir
 import (
 	"fmt"
 	"math/big"
+	"regexp"
 	"strings"
 
 	"github.com/hamzamez/oroboros/core"
@@ -506,8 +507,14 @@ func noWorse(b, a *Legality) bool {
 
 // named is err said of the function name, once: a pass that refuses a statement has said it, with the statement's line.
 func named(name string, err error) error {
-	if s := err.Error(); strings.HasPrefix(s, name+", ") || strings.HasPrefix(s, name+": ") {
+	if s := err.Error(); strings.HasPrefix(s, name+", ") || strings.HasPrefix(s, name+": ") || opensAtALine.MatchString(s) && !PlantLineNamedTwice {
 		return err
 	}
 	return fmt.Errorf("%s: %w", name, err)
 }
+
+// opensAtALine is a refusal that opens with the definition its line is in, which may be another than the function it was met in (Func.at).
+var opensAtALine = regexp.MustCompile(`^[^ :]+, line \d+`)
+
+// PlantLineNamedTwice names the function a refusal was met in before the definition its line is in, `main: report, line 26` (TestARefusalNamesTheFunctionItsLineIsIn).
+var PlantLineNamedTwice bool

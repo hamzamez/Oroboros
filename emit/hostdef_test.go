@@ -110,7 +110,7 @@ func TestHostDeclarationsAreDefinitions(t *testing.T) {
 			for _, m := range core.HostLam(def).Claim.ResultModes {
 				modes[m]++
 			}
-			if r := core.HostSig(def).Kids[3].String(); strings.Contains(r, "buffer") && core.HostLam(def).Claim.ResultModes == nil {
+			if r := core.HostSig(def).Kids[3].String(); strings.Contains(r, "(buffer ") && core.HostLam(def).Claim.ResultModes == nil {
 				deep++ // a buffer inside a result's set deeper than a component keeps its former
 			}
 			n++

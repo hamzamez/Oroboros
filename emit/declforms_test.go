@@ -811,6 +811,18 @@ func TestAThrowingCallIsRun(t *testing.T) {
 	if _, err := load(base + decl); err == nil || !strings.Contains(err.Error(), "states no run") {
 		t.Errorf("a throwing declaration on a target with no run: want a refusal naming it, got %v", err)
 	}
+	// a call of no value, T = 1: its error is all it gives, and its run is its own
+	none := "module m {\n    use result\n    pub fn h(a ∈ Int) (result.Result((), error)) throws { host stmt \"H(${a})\" }\n}\n"
+	if _, err := load(base + run + none); err == nil || !strings.Contains(err.Error(), "repr throws host stmt") {
+		t.Errorf("a throwing call of no value on a target with no run of one: want a refusal naming it, got %v", err)
+	}
+	tg, err = load(base + run + "repr throws host stmt \"try { ${call}; ${r}0 = null; } catch (Exception e) { ${r}0 = e; }\"\n" + none)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if p := tg.Prims.At(RawName("m.h")); p.Form != "try { H(%s); %r0 = null; } catch (Exception e) { %r0 = e; }" || p.Call != "H(%s)" || p.Kind != "expr" {
+		t.Errorf("a call of no value: form %q, call %q, kind %s", p.Form, p.Call, p.Kind)
+	}
 	bare := "module m {\n    pub fn g(a ∈ Int) (Int) throws { host expr \"G(${a})\" }\n}\n"
 	if _, err := load(base + run + bare); err == nil || !strings.Contains(err.Error(), "no result(B, error)") {
 		t.Errorf("a throwing declaration whose result is no coproduct: want a refusal, got %v", err)

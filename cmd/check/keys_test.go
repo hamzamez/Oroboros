@@ -527,6 +527,7 @@ func TestEveryCommentReadIsADirective(t *testing.T) {
 		{`gauntlet/stdlib/winhdr/fn.go: "// left out, "`, "J the generator writes"},
 		{`cmd/build/win_link_test.go: "//other.example/z"`, "a link with no scheme"},
 		{`ir/changed_test.go: "//[^\\n]*"`, "a program's comments, blanked before its claims are mutated"},
+		{`cmd/gen/edited_test.go: "// a comment\n\n"`, "an edit of a program, a line above it that means nothing"},
 		{`ir/java/double.go: "// THE QUOTIENT OF A 128-BIT NATURAL`, "Java the printer writes"},
 	}
 	exempted := func(f string) (string, bool) {

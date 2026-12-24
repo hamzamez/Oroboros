@@ -1,0 +1,133 @@
+// Notes a person keeps in the browser, from one visit to the next: localStorage holds one text,
+// the JSON list of the notes. The text is anyone's of the same site, so one that is no list is
+// taken as none, and it is read again before each change, since another tab may have written it;
+// that tab is told by the storage event, and draws again. A browser may refuse the store, as it
+// does a page in a sandbox, and the page then says so. The page is notes.html beside this file:
+//
+//   oro build -target=browser -o=notes.mjs examples/page/notes.oro
+//
+// A full store throws at setItem, which no declaration says yet: a call that throws and answers
+// nothing is not built. The note is then neither kept nor shown.
+use browser
+use browser/document
+use browser/window
+use browser/Element
+use browser/Event
+use browser/EventTarget
+use browser/HTMLButtonElement
+use browser/HTMLInputElement
+use browser/Node
+use browser/Storage
+use js
+use js/Array as jsarray
+use js/Error
+use js/JSON
+use js/Number
+use result
+
+key = "notes"
+
+fn say(id ∈ String, s ∈ String) () {
+    case document.getElementById(id) {
+        'none -> ()
+        'some(e) -> Node.set_textContent(e, s)
+    }
+}
+
+// what the store holds, a list whatever was written
+fn notes(store ∈ browser.Storage) {
+    case Storage.getItem(store, key) {
+        'none -> js.Array(0)
+        'some(t) -> case JSON.parse(t) {
+            result.'ok(list) -> if jsarray.isArray(list) { list } else { js.Array(0) }
+            result.'err(e) -> { ignore(e); js.Array(0) }
+        }
+    }
+}
+
+fn keep(store ∈ browser.Storage, list) () { Storage.setItem(store, key, JSON.stringify(list)) }
+
+fn without(list, gone ∈ 0..9999) {
+    left = js.Array(0)
+    loop i = 0 {
+        i < 10000 && js.`<`(i, js.len(list)) -> {
+            if i == gone { () } else { ignore(jsarray.push(left, js.at(list, i))) }
+            again(i + 1)
+        }
+        else -> left
+    }
+}
+
+// each note, and a button that says which it is
+fn draw(store ∈ browser.Storage) () {
+    say("notes", "")
+    list = notes(store)
+    case document.getElementById("notes") {
+        'none -> ()
+        'some(ol) -> loop i = 0 {
+            i < 10000 && js.`<`(i, js.len(list)) -> {
+                li = document.createElement("li")
+                Node.set_textContent(li, js.String(js.at(list, i)) ++ " ")
+                button = document.createElement("button")
+                Node.set_textContent(button, "Drop")
+                Element.setAttribute(button, "value", decimal(i))
+                ignore(Node.appendChild(li, button))
+                ignore(Node.appendChild(ol, li))
+                again(i + 1)
+            }
+            else -> ()
+        }
+    }
+}
+
+fn add(store ∈ browser.Storage, box ∈ browser.HTMLInputElement) () {
+    text = HTMLInputElement.value(box)
+    if text == "" { () } else {
+        list = notes(store)
+        ignore(jsarray.push(list, text))
+        keep(store, list)
+        HTMLInputElement.set_value(box, "")
+        draw(store)
+    }
+}
+
+// the note whose button was pressed, or none where the press was beside one
+fn dropped(e ∈ browser.Event) (Option(0..9999)) {
+    case Event.target(e) {
+        'none -> 'none
+        'some(t) -> case `browser.as`(browser.HTMLButtonElement)(t) {
+            'none -> 'none
+            'some(b) -> {
+                x = Number.parseFloat(HTMLButtonElement.value(b))
+                if js.safe(x) { i = js.word_of(x); if i >= 0 && i < 10000 { 'some(i) } else { 'none } } else { 'none }
+            }
+        }
+    }
+}
+
+fn on(id ∈ String, type ∈ String, f ∈ browser.EventListener) () {
+    case document.getElementById(id) {
+        'none -> ()
+        'some(e) -> EventTarget.addEventListener(e, type, f)
+    }
+}
+
+export fn main() {
+    case window.localStorage() {
+        result.'err(e) -> say("why", "this browser keeps nothing for this page: " ++ Error.name(e))
+        result.'ok(store) -> {
+            draw(store)
+            on("notes", "click", fn(e) {
+                case dropped(e) { 'none -> (); 'some(i) -> { keep(store, without(notes(store), i)); draw(store) } }
+            })
+            on("add", "submit", fn(e) {
+                Event.preventDefault(e)
+                case document.getElementById("text") {
+                    'none -> ()
+                    'some(t) -> case `browser.as`(browser.HTMLInputElement)(t) { 'none -> (); 'some(box) -> add(store, box) }
+                }
+            })
+            EventTarget.addEventListener(window.self(), "storage", fn(_) { draw(store) })
+        }
+    }
+}

@@ -1363,6 +1363,7 @@ module browser/ValidityStateFlags {
 }
 
 module browser/Window {
+    use result
     pub fn orientation(self ∈ browser.Window) (-32768..32767) { host expr "${self}.orientation" }
     pub fn set_onorientationchange(self ∈ browser.Window, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.onorientationchange = ${value}" }
     pub fn set_onorientationchange_null(self ∈ browser.Window) () { host stmt "${self}.onorientationchange = null" }
@@ -1777,8 +1778,8 @@ module browser/Window {
     pub fn crypto(self ∈ browser.Window) (browser.Crypto) { host expr "${self}.crypto" }
     pub fn requestAnimationFrame(self ∈ browser.Window, callback ∈ browser.FrameRequestCallback) (0..2^32-1) { host expr "${self}.requestAnimationFrame(${callback})" }
     pub fn cancelAnimationFrame(self ∈ browser.Window, handle ∈ 0..2^32-1) () { host stmt "${self}.cancelAnimationFrame(${handle})" }
-    pub fn sessionStorage(self ∈ browser.Window) (browser.Storage) { host expr "${self}.sessionStorage" }
-    pub fn localStorage(self ∈ browser.Window) (browser.Storage) { host expr "${self}.localStorage" }
+    pub fn sessionStorage(self ∈ browser.Window) (result.Result(browser.Storage, js.Error)) throws { host expr "${self}.sessionStorage" }
+    pub fn localStorage(self ∈ browser.Window) (result.Result(browser.Storage, js.Error)) throws { host expr "${self}.localStorage" }
 }
 
 module browser/WindowPostMessageOptions {

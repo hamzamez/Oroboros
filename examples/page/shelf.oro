@@ -1,0 +1,101 @@
+// A shelf of books, asked of the page's own server and shown: a JSON file is a list of books,
+// { "title": …, "year": … }, and the year may be missing. What can go wrong is shown where it
+// goes wrong: no answer, one cut short, an answer that is no file, a text that is no JSON, a
+// JSON that is no list. An answer may come after a later one was asked for, and is then not shown: each question
+// has a number, and only the last one's answer counts. The page is shelf.html beside this file:
+//
+//   oro build -target=browser -o=shelf.mjs examples/page/shelf.oro
+use browser
+use browser/document
+use browser/window
+use browser/EventTarget
+use browser/HTMLSelectElement
+use browser/Node
+use browser/Promise
+use browser/Response
+use js
+use js/Array as jsarray
+use js/Error
+use js/JSON
+use js/Number
+use result
+
+fn say(id ∈ String, s ∈ String) () {
+    case document.getElementById(id) {
+        'none -> ()
+        'some(e) -> Node.set_textContent(e, s)
+    }
+}
+
+// a JSON value's member that is a text, and one that is a whole number
+fn text(v, name ∈ String) (Option(String)) {
+    x = js.get(v, name)
+    if js.typeof(x) == "string" { 'some(js.String(x)) } else { 'none }
+}
+
+fn whole(v, name ∈ String) (Option(js.Word)) {
+    x = Number.parseFloat(js.String(js.get(v, name)))
+    if js.safe(x) { 'some(js.word_of(x)) } else { 'none }
+}
+
+fn is_object(v) { js.typeof(v) == "object" && js.`!==`(v, js.null()) }
+
+fn line(book) {
+    case text(book, "title") {
+        'none -> "a book without a title"
+        'some(t) -> case whole(book, "year") { 'none -> t; 'some(y) -> t ++ ", " ++ decimal(y) }
+    }
+}
+
+fn show(answer ∈ String) () {
+    say("books", "")
+    case JSON.parse(answer) {
+        result.'err(e) -> say("why", "the shelf is no JSON: " ++ Error.name(e))
+        result.'ok(list) -> if !jsarray.isArray(list) { say("why", "the shelf is no list") } else {
+            say("why", "")
+            case document.getElementById("books") {
+                'none -> ()
+                'some(ul) -> loop i = 0 {
+                    i < 1000 && js.`<`(i, js.len(list)) -> {
+                        book = js.at(list, i)
+                        li = document.createElement("li")
+                        Node.set_textContent(li, if is_object(book) { line(book) } else { "no book" })
+                        ignore(Node.appendChild(ul, li))
+                        again(i + 1)
+                    }
+                    else -> ()
+                }
+            }
+        }
+    }
+}
+
+fn next(turn ∈ 0..2^53-1 inout) () {
+    t = turn
+    turn := if t < 2^53 - 1 { t + 1 } else { 0 }
+}
+
+fn ask(turn ∈ 0..2^53-1 inout, shelf ∈ String) () {
+    next(turn)
+    mine = turn
+    Promise.then2(browser.Response)(window.fetch_String(shelf), fn(r) {
+        if Response.ok(r) {
+            Promise.then2(String)(Response.text(r), fn(t) { if turn == mine { show(t) } else { () } },
+                fn(_) { if turn == mine { say("why", "the answer is cut short") } else { () } })
+        } else if turn == mine { say("why", "the server says " ++ decimal(Response.status(r))) } else { () }
+    }, fn(_) { if turn == mine { say("why", "no answer") } else { () } })
+}
+
+export fn main() {
+    var turn := 0
+    case document.getElementById("shelf") {
+        'none -> ()
+        'some(e) -> case `browser.as`(browser.HTMLSelectElement)(e) {
+            'none -> ()
+            'some(menu) -> {
+                EventTarget.addEventListener(menu, "change", fn(_) { ask(turn, HTMLSelectElement.value(menu)) })
+                ask(turn, HTMLSelectElement.value(menu))
+            }
+        }
+    }
+}

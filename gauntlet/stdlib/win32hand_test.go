@@ -105,8 +105,10 @@ func TestWin32DeclarationsAreTheirPrototypes(t *testing.T) {
 		// prototype's set at its position.
 		if p.CSym != "" && strings.HasPrefix(n, "windows/") && written(n) && isMember(n, p) {
 			g, ok := sdkByCSym(tg, p.CSym)
-			if _, macro := win32Exempt["windows/winnt."+p.CSym]; !ok && macro {
-				continue // a reader of what a message lends: a macro in the SDK, checked by its prototype here
+			_, macro := win32Exempt["windows/winnt."+p.CSym]
+			_, unread := win32Exempt[moduleOfName(n)+"."+p.CSym]
+			if !ok && (macro || unread) {
+				continue // a reader of what a message lends: a macro in the SDK, checked by its prototype here; or a member of what the survey cannot read, exempt by its reason
 			}
 			if !ok {
 				t.Errorf("%s is a member of %s's family, and the SDK declares no %s", n, p.CSym, p.CSym)
@@ -245,16 +247,18 @@ func lacksPrototype(tg *emit.Target, n string) bool {
 
 // win32Exempt: the hand declarations the generator cannot produce, each with why.
 var win32Exempt = map[string]string{
-	"windows/winnt.RtlZeroMemory":  "winnt.h writes it as a macro over memset; kernel32 exports the function",
-	"windows/winnt.MoveMemory":     "RtlMoveMemory by its C prototype, addresses, what a target's own terms call (ADR 0200)",
-	"windows/winnt.Copy":           "RtlMoveMemory from an address, a target's own",
-	"windows/winnt.lstrcpy":        "lstrcpynA from an address, a target's own",
-	"windows/winnt.lstrlen":        "lstrlenA of an address, a target's own",
-	"windows/winbase.LockedText":   "lstrcpynA from a locked block, whose address is a kind of its own (ADR 0261 item 6)",
-	"windows/winbase.LockedLength": "lstrlenA of a locked block",
-	"windows/winnt.RtlMoveMemory":  "winnt.h writes it as a macro over memmove; kernel32 exports the function",
-	"windows/fileapi.ReadFile":     "the survey cannot resolve LPOVERLAPPED's typedef",
-	"windows/heapapi.HeapFree":     "the survey cannot resolve the `__drv_freesMem(Mem) LPVOID` parameter",
+	"windows/fileapi.GetFileAttributesExA":  "the survey does not read SAL's sizeof(T), a parenthesis inside another; TestWin32sDraftsAreClangs asks clang of it",
+	"windows/psapi.K32GetProcessMemoryInfo": "the survey does not see psapi.h's K32 names, each a macro over the plain one; TestWin32sDraftsAreClangs asks clang of it",
+	"windows/winnt.RtlZeroMemory":           "winnt.h writes it as a macro over memset; kernel32 exports the function",
+	"windows/winnt.MoveMemory":              "RtlMoveMemory by its C prototype, addresses, what a target's own terms call (ADR 0200)",
+	"windows/winnt.Copy":                    "RtlMoveMemory from an address, a target's own",
+	"windows/winnt.lstrcpy":                 "lstrcpynA from an address, a target's own",
+	"windows/winnt.lstrlen":                 "lstrlenA of an address, a target's own",
+	"windows/winbase.LockedText":            "lstrcpynA from a locked block, whose address is a kind of its own (ADR 0261 item 6)",
+	"windows/winbase.LockedLength":          "lstrlenA of a locked block",
+	"windows/winnt.RtlMoveMemory":           "winnt.h writes it as a macro over memmove; kernel32 exports the function",
+	"windows/fileapi.ReadFile":              "the survey cannot resolve LPOVERLAPPED's typedef",
+	"windows/heapapi.HeapFree":              "the survey cannot resolve the `__drv_freesMem(Mem) LPVOID` parameter",
 	"windows/fileapi.SetFilePointerEx": "LARGE_INTEGER by value, a union the survey counts as a struct; " +
 		"its eight bytes cross as an i64 does on both triples",
 	"windows/winuser.PtInRect": "POINT by value, which the survey refuses; its passing is the ABI's, measured " +

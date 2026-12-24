@@ -55,195 +55,197 @@ export function genMain() {
 		if ((v47 === 1)) {
 		} else {
 			const v64 = (v48.value);
-			const v66 = (v4.createShader((WebGL2RenderingContext.VERTEX_SHADER)));
-			let v68;
+			const v65 = (v64.toWellFormed());
+			const v67 = (v4.createShader((WebGL2RenderingContext.VERTEX_SHADER)));
 			let v69;
 			let v70;
-			if ((v66 === null)) {
-				v68 = 1;
-				v69 = null;
-				v70 = "the context is lost";
+			let v71;
+			if ((v67 === null)) {
+				v69 = 1;
+				v70 = null;
+				v71 = "the context is lost";
 			} else {
-				v4.shaderSource(v66, "#version 300 es\nout vec2 p; void main() { p = vec2(gl_VertexID / 2, gl_VertexID % 2) * 2.0; gl_Position = vec4(p * 2.0 - 1.0, 0, 1); }");
-				v4.compileShader(v66);
-				const v80 = (v4.getShaderParameter(v66, (WebGL2RenderingContext.COMPILE_STATUS)));
-				if ((v80 === true)) {
-					v68 = 0;
-					v69 = v66;
-					v70 = "";
+				v4.shaderSource(v67, "#version 300 es\nout vec2 p; void main() { p = vec2(gl_VertexID / 2, gl_VertexID % 2) * 2.0; gl_Position = vec4(p * 2.0 - 1.0, 0, 1); }");
+				v4.compileShader(v67);
+				const v81 = (v4.getShaderParameter(v67, (WebGL2RenderingContext.COMPILE_STATUS)));
+				if ((v81 === true)) {
+					v69 = 0;
+					v70 = v67;
+					v71 = "";
 				} else {
-					const v85 = (v4.getShaderInfoLog(v66));
-					v68 = 1;
-					v69 = null;
-					v70 = ((v85 === null) ? "the context is lost" : v85);
+					const v86 = (v4.getShaderInfoLog(v67));
+					v69 = 1;
+					v70 = null;
+					v71 = ((v86 === null) ? "the context is lost" : (v86.toWellFormed()));
 				}
 			}
-			let v95;
-			let v96;
 			let v97;
-			if ((v68 === 0)) {
-				const v103 = (("precision highp float; in vec2 p; out vec4 o; void main() { o = vec4(" + v64) + ", 1); }");
-				const v104 = (v4.createShader((WebGL2RenderingContext.FRAGMENT_SHADER)));
-				let v106;
-				let v107;
+			let v98;
+			let v99;
+			if ((v69 === 0)) {
+				const v105 = (("precision highp float; in vec2 p; out vec4 o; void main() { o = vec4(" + v65) + ", 1); }");
+				const v106 = (v4.createShader((WebGL2RenderingContext.FRAGMENT_SHADER)));
 				let v108;
-				if ((v104 === null)) {
-					v106 = 1;
-					v107 = null;
-					v108 = "the context is lost";
+				let v109;
+				let v110;
+				if ((v106 === null)) {
+					v108 = 1;
+					v109 = null;
+					v110 = "the context is lost";
 				} else {
-					v4.shaderSource(v104, ("#version 300 es\n" + v103));
-					v4.compileShader(v104);
-					const v119 = (v4.getShaderParameter(v104, (WebGL2RenderingContext.COMPILE_STATUS)));
-					if ((v119 === true)) {
-						v106 = 0;
-						v107 = v104;
-						v108 = "";
+					v4.shaderSource(v106, ("#version 300 es\n" + v105));
+					v4.compileShader(v106);
+					const v121 = (v4.getShaderParameter(v106, (WebGL2RenderingContext.COMPILE_STATUS)));
+					if ((v121 === true)) {
+						v108 = 0;
+						v109 = v106;
+						v110 = "";
 					} else {
-						const v124 = (v4.getShaderInfoLog(v104));
-						v106 = 1;
-						v107 = null;
-						v108 = ((v124 === null) ? "the context is lost" : v124);
+						const v126 = (v4.getShaderInfoLog(v106));
+						v108 = 1;
+						v109 = null;
+						v110 = ((v126 === null) ? "the context is lost" : (v126.toWellFormed()));
 					}
 				}
-				if ((v106 === 0)) {
-					const v135 = (v4.createProgram());
-					v4.attachShader(v135, v69);
-					v4.attachShader(v135, v107);
-					v4.linkProgram(v135);
-					const v140 = (v4.getProgramParameter(v135, (WebGL2RenderingContext.LINK_STATUS)));
-					if ((v140 === true)) {
-						v95 = 0;
-						v96 = v135;
-						v97 = "";
+				if ((v108 === 0)) {
+					const v138 = (v4.createProgram());
+					v4.attachShader(v138, v70);
+					v4.attachShader(v138, v109);
+					v4.linkProgram(v138);
+					const v143 = (v4.getProgramParameter(v138, (WebGL2RenderingContext.LINK_STATUS)));
+					if ((v143 === true)) {
+						v97 = 0;
+						v98 = v138;
+						v99 = "";
 					} else {
-						const v145 = (v4.getProgramInfoLog(v135));
-						v95 = 1;
-						v96 = null;
-						v97 = ((v145 === null) ? "the context is lost" : v145);
+						const v148 = (v4.getProgramInfoLog(v138));
+						v97 = 1;
+						v98 = null;
+						v99 = ((v148 === null) ? "the context is lost" : (v148.toWellFormed()));
 					}
 				} else {
-					v95 = 1;
-					v96 = null;
-					v97 = v108;
+					v97 = 1;
+					v98 = null;
+					v99 = v110;
 				}
 			} else {
-				v95 = 1;
-				v96 = null;
-				v97 = v70;
+				v97 = 1;
+				v98 = null;
+				v99 = v71;
 			}
-			if ((v95 === 1)) {
-				const v163 = (document.getElementById("why"));
-				if ((v163 === null)) {
+			if ((v97 === 1)) {
+				const v167 = (document.getElementById("why"));
+				if ((v167 === null)) {
 				} else {
-					v163.textContent = v97;
+					v167.textContent = v99;
 				}
 			} else {
-				v4.useProgram(v96);
+				v4.useProgram(v98);
 				v4.drawArrays((WebGL2RenderingContext.TRIANGLES), 0, 3);
-				const v175 = (document.getElementById("why"));
-				if ((v175 === null)) {
+				const v179 = (document.getElementById("why"));
+				if ((v179 === null)) {
 				} else {
-					v175.textContent = "";
+					v179.textContent = "";
 				}
 			}
-			const v182 = (v183) => {
-				const v184 = (v48.value);
-				const v186 = (v4.createShader((WebGL2RenderingContext.VERTEX_SHADER)));
-				let v188;
-				let v189;
-				let v190;
-				if ((v186 === null)) {
-					v188 = 1;
-					v189 = null;
-					v190 = "the context is lost";
+			const v186 = (v187) => {
+				const v188 = (v48.value);
+				const v189 = (v188.toWellFormed());
+				const v191 = (v4.createShader((WebGL2RenderingContext.VERTEX_SHADER)));
+				let v193;
+				let v194;
+				let v195;
+				if ((v191 === null)) {
+					v193 = 1;
+					v194 = null;
+					v195 = "the context is lost";
 				} else {
-					v4.shaderSource(v186, "#version 300 es\nout vec2 p; void main() { p = vec2(gl_VertexID / 2, gl_VertexID % 2) * 2.0; gl_Position = vec4(p * 2.0 - 1.0, 0, 1); }");
-					v4.compileShader(v186);
-					const v200 = (v4.getShaderParameter(v186, (WebGL2RenderingContext.COMPILE_STATUS)));
-					if ((v200 === true)) {
-						v188 = 0;
-						v189 = v186;
-						v190 = "";
+					v4.shaderSource(v191, "#version 300 es\nout vec2 p; void main() { p = vec2(gl_VertexID / 2, gl_VertexID % 2) * 2.0; gl_Position = vec4(p * 2.0 - 1.0, 0, 1); }");
+					v4.compileShader(v191);
+					const v205 = (v4.getShaderParameter(v191, (WebGL2RenderingContext.COMPILE_STATUS)));
+					if ((v205 === true)) {
+						v193 = 0;
+						v194 = v191;
+						v195 = "";
 					} else {
-						const v205 = (v4.getShaderInfoLog(v186));
-						v188 = 1;
-						v189 = null;
-						v190 = ((v205 === null) ? "the context is lost" : v205);
+						const v210 = (v4.getShaderInfoLog(v191));
+						v193 = 1;
+						v194 = null;
+						v195 = ((v210 === null) ? "the context is lost" : (v210.toWellFormed()));
 					}
 				}
-				let v215;
-				let v216;
-				let v217;
-				if ((v188 === 0)) {
-					const v223 = (("precision highp float; in vec2 p; out vec4 o; void main() { o = vec4(" + v184) + ", 1); }");
-					const v224 = (v4.createShader((WebGL2RenderingContext.FRAGMENT_SHADER)));
-					let v226;
-					let v227;
-					let v228;
-					if ((v224 === null)) {
-						v226 = 1;
-						v227 = null;
-						v228 = "the context is lost";
+				let v221;
+				let v222;
+				let v223;
+				if ((v193 === 0)) {
+					const v229 = (("precision highp float; in vec2 p; out vec4 o; void main() { o = vec4(" + v189) + ", 1); }");
+					const v230 = (v4.createShader((WebGL2RenderingContext.FRAGMENT_SHADER)));
+					let v232;
+					let v233;
+					let v234;
+					if ((v230 === null)) {
+						v232 = 1;
+						v233 = null;
+						v234 = "the context is lost";
 					} else {
-						v4.shaderSource(v224, ("#version 300 es\n" + v223));
-						v4.compileShader(v224);
-						const v239 = (v4.getShaderParameter(v224, (WebGL2RenderingContext.COMPILE_STATUS)));
-						if ((v239 === true)) {
-							v226 = 0;
-							v227 = v224;
-							v228 = "";
+						v4.shaderSource(v230, ("#version 300 es\n" + v229));
+						v4.compileShader(v230);
+						const v245 = (v4.getShaderParameter(v230, (WebGL2RenderingContext.COMPILE_STATUS)));
+						if ((v245 === true)) {
+							v232 = 0;
+							v233 = v230;
+							v234 = "";
 						} else {
-							const v244 = (v4.getShaderInfoLog(v224));
-							v226 = 1;
-							v227 = null;
-							v228 = ((v244 === null) ? "the context is lost" : v244);
+							const v250 = (v4.getShaderInfoLog(v230));
+							v232 = 1;
+							v233 = null;
+							v234 = ((v250 === null) ? "the context is lost" : (v250.toWellFormed()));
 						}
 					}
-					if ((v226 === 0)) {
-						const v255 = (v4.createProgram());
-						v4.attachShader(v255, v189);
-						v4.attachShader(v255, v227);
-						v4.linkProgram(v255);
-						const v260 = (v4.getProgramParameter(v255, (WebGL2RenderingContext.LINK_STATUS)));
-						if ((v260 === true)) {
-							v215 = 0;
-							v216 = v255;
-							v217 = "";
+					if ((v232 === 0)) {
+						const v262 = (v4.createProgram());
+						v4.attachShader(v262, v194);
+						v4.attachShader(v262, v233);
+						v4.linkProgram(v262);
+						const v267 = (v4.getProgramParameter(v262, (WebGL2RenderingContext.LINK_STATUS)));
+						if ((v267 === true)) {
+							v221 = 0;
+							v222 = v262;
+							v223 = "";
 						} else {
-							const v265 = (v4.getProgramInfoLog(v255));
-							v215 = 1;
-							v216 = null;
-							v217 = ((v265 === null) ? "the context is lost" : v265);
+							const v272 = (v4.getProgramInfoLog(v262));
+							v221 = 1;
+							v222 = null;
+							v223 = ((v272 === null) ? "the context is lost" : (v272.toWellFormed()));
 						}
 					} else {
-						v215 = 1;
-						v216 = null;
-						v217 = v228;
+						v221 = 1;
+						v222 = null;
+						v223 = v234;
 					}
 				} else {
-					v215 = 1;
-					v216 = null;
-					v217 = v190;
+					v221 = 1;
+					v222 = null;
+					v223 = v195;
 				}
-				if ((v215 === 1)) {
-					const v283 = (document.getElementById("why"));
-					if ((v283 === null)) {
+				if ((v221 === 1)) {
+					const v291 = (document.getElementById("why"));
+					if ((v291 === null)) {
 					} else {
-						v283.textContent = v217;
+						v291.textContent = v223;
 					}
 				} else {
-					v4.useProgram(v216);
+					v4.useProgram(v222);
 					v4.drawArrays((WebGL2RenderingContext.TRIANGLES), 0, 3);
-					const v295 = (document.getElementById("why"));
-					if ((v295 === null)) {
+					const v303 = (document.getElementById("why"));
+					if ((v303 === null)) {
 					} else {
-						v295.textContent = "";
+						v303.textContent = "";
 					}
 				}
 				return;
 			};
-			v48.addEventListener("input", v182);
+			v48.addEventListener("input", v186);
 		}
 	}
 	return;

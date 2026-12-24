@@ -14,7 +14,7 @@ import "slices"
 import "syscall"
 import "time"
 
-func GenMain() int {
+func GenMain() {
 	v3 := (flag.Int("n", 0, "how many times to run it; 0 is without end"))
 	flag.Parse()
 	v5 := (slices.Clone(flag.Args()))
@@ -168,6 +168,5 @@ func GenMain() int {
 		v17 = v32
 	}
 	os.Exit(v17)
-	return v17
 }
 

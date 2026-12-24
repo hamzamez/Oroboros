@@ -13,11 +13,11 @@ export function genMain() {
 		}
 		break;
 	}
-	const v20 = orotbl281ca558946ab237_Uint8Array;
-	let v22 = 0;
-	for (;; v22 = (v22 + 1)) {
-		if ((v22 < v20.length)) {
-			console.log((String(v20[v22])));
+	const v21 = orotbl281ca558946ab237_Uint8Array;
+	let v23 = 0;
+	for (;; v23 = (v23 + 1)) {
+		if ((v23 < v21.length)) {
+			console.log((String(v21[v23])));
 			continue;
 		}
 		return;

@@ -9,7 +9,7 @@ import "net/rpc"
 import "net/rpc/jsonrpc"
 import "os"
 
-func GenMain() int {
+func GenMain() {
 	var v36c any
 	var v52c any
 	v0 := (os.Args)
@@ -88,6 +88,5 @@ func GenMain() int {
 		v11 = v40
 	}
 	os.Exit(v11)
-	return v11
 }
 

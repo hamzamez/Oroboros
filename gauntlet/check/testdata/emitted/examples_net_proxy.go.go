@@ -12,7 +12,7 @@ import "net/url"
 import "os"
 import "time"
 
-func GenMain() int {
+func GenMain() {
 	v3 := (flag.String("a", "127.0.0.1:8080", "the address"))
 	v4 := int(int64(time.Second))
 	v6 := (30 * v4)
@@ -47,17 +47,16 @@ func GenMain() int {
 				log.Println(v45)
 			}
 			os.Exit(1)
-			return 1
+		} else {
+			v64 := (os.Stderr)
+			fmt.Fprintln(v64, "usage: proxy [-a ADDRESS] [-t TIME] [-max BYTES] http://HOST")
+			flag.PrintDefaults()
+			os.Exit(2)
 		}
-		v64 := (os.Stderr)
-		fmt.Fprintln(v64, "usage: proxy [-a ADDRESS] [-t TIME] [-max BYTES] http://HOST")
-		flag.PrintDefaults()
+	} else {
+		v73 := (os.Stderr)
+		fmt.Fprintln(v73, "proxy:", v18)
 		os.Exit(2)
-		return 2
 	}
-	v73 := (os.Stderr)
-	fmt.Fprintln(v73, "proxy:", v18)
-	os.Exit(2)
-	return 2
 }
 

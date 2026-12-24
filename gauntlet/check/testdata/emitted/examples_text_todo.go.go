@@ -10,7 +10,7 @@ import "text/scanner"
 import "unicode"
 import "unicode/utf8"
 
-func GenMain() int {
+func GenMain() {
 	v0 := (os.Args)
 	v1 := len(v0)
 	v3 := (v1 < 2)
@@ -48,79 +48,78 @@ func GenMain() int {
 					if (v66 == v67) {
 						break
 					}
-					v73 := int(scanner.Comment)
-					if (v66 == v73) {
-						v79 := int((v59.Position).Line)
-						v81 := (strings.Split((v59.TokenText()), "\n"))
-						var v83 int = 0
-						for ; ; v83 = (v83 + 1) {
-							if (v83 >= len(v81)) {
+					v74 := int((v59.Position).Line)
+					v75 := int(scanner.Comment)
+					if ((v66 == v75) && (v74 > 0)) {
+						v91 := (strings.Split((v59.TokenText()), "\n"))
+						var v93 int = 0
+						for ; ; v93 = (v93 + 1) {
+							if (v93 >= len(v91)) {
 								break
 							}
-							v96 := (strings.TrimSuffix((strings.TrimSpace((strings.TrimLeft((strings.TrimSpace(v81[v83])), "/* \t")))), "*/"))
-							var v100 int = 0
-							var v98 string
-							var v99 string
-							for ; ; v100 = (v100 + 1) {
-								if (v100 >= 4) {
-									v98, v99 = "", ""
+							v106 := (strings.TrimSuffix((strings.TrimSpace((strings.TrimLeft((strings.TrimSpace(v91[v93])), "/* \t")))), "*/"))
+							var v110 int = 0
+							var v108 string
+							var v109 string
+							for ; ; v110 = (v110 + 1) {
+								if (v110 >= 4) {
+									v108, v109 = "", ""
 									break
 								}
-								v108, v109 := strings.CutPrefix(v96, v41[v100])
-								v110h, _ := utf8.DecodeRuneInString(v108)
-								v110 := int(v110h)
-								if (v109 && ((!(unicode.IsLetter(int32(v110)))) && (!(v110 == 95)))) {
-									v98, v99 = v41[v100], (strings.TrimSpace((strings.TrimLeft(v108, ": "))))
+								v118, v119 := strings.CutPrefix(v106, v41[v110])
+								v120h, _ := utf8.DecodeRuneInString(v118)
+								v120 := int(v120h)
+								if (v119 && ((!(unicode.IsLetter(int32(v120)))) && (!(v120 == 95)))) {
+									v108, v109 = v41[v110], (strings.TrimSpace((strings.TrimLeft(v118, ": "))))
 									break
 								}
 								continue
 							}
-							if (v98 == "") {
+							if (v108 == "") {
 							} else {
-								fmt.Fprintf(v14, "%s:%d\t%s\t%s\n", v51, ((uint64(v79) + uint64(v83))), v98, v99)
+								fmt.Fprintf(v14, "%s:%d\t%s\t%s\n", v51, ((uint64(v74) + uint64(v93))), v108, v109)
 							}
 							continue
 						}
 					}
-					v148 := int(v59.Scan())
-					v66 = v148
+					v156 := int(v59.Scan())
+					v66 = v156
 					continue
 				}
 				v52.Close()
-				var v153 int
+				var v161 int
 				if (int(v59.ErrorCount) > 0) {
-					v153 = 1
+					v161 = 1
 				} else {
-					v153 = 0
+					v161 = 0
 				}
-				v55 = v153
+				v55 = v161
 			} else {
-				v160 := (os.Stderr)
-				fmt.Fprintln(v160, "todo:", v53)
+				v168 := (os.Stderr)
+				fmt.Fprintln(v168, "todo:", v53)
 				v55 = 1
 			}
-			var v170 int
+			var v178 int
 			if (v55 == 1) {
-				v170 = 1
+				v178 = 1
 			} else {
-				v170 = v44
+				v178 = v44
 			}
-			v44 = v170
+			v44 = v178
 			continue
 		}
-		v174 := (v14.Flush())
-		v175 := (v174 == nil)
-		var v176 int
-		if v175 {
-			v176 = v44
+		v182 := (v14.Flush())
+		v183 := (v182 == nil)
+		var v184 int
+		if v183 {
+			v184 = v44
 		} else {
-			v181 := (os.Stderr)
-			fmt.Fprintln(v181, "todo:", v174)
-			v176 = 1
+			v189 := (os.Stderr)
+			fmt.Fprintln(v189, "todo:", v182)
+			v184 = 1
 		}
-		v4 = v176
+		v4 = v184
 	}
 	os.Exit(v4)
-	return v4
 }
 

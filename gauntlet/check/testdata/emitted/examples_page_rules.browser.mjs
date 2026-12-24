@@ -30,7 +30,7 @@ export function genMain() {
 						const v38 = (document.getElementById("why"));
 						if ((v38 === null)) {
 						} else {
-							const v42 = (v24.message);
+							const v42 = (String(v24?.message ?? ""));
 							v38.textContent = v42;
 						}
 					}
@@ -48,8 +48,7 @@ export function genMain() {
 							const v60 = (document.createElement("li"));
 							const v61 = (v55.cssText);
 							v60.textContent = v61;
-							const v63 = [v60];
-							v4.append(...v63);
+							v4.append(v60);
 						}
 						continue;
 					}
@@ -110,8 +109,7 @@ export function genMain() {
 							const v124 = (document.createElement("li"));
 							const v125 = (v119.cssText);
 							v124.textContent = v125;
-							const v127 = [v124];
-							v4.append(...v127);
+							v4.append(v124);
 						}
 						continue;
 					}

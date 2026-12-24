@@ -10,7 +10,7 @@ import "net/http/cgi"
 import "os"
 import "strings"
 
-func GenMain() int {
+func GenMain() {
 	v0, v1 := cgi.Request()
 	if (v1 == nil) {
 		v5 := (v0.Method)
@@ -142,11 +142,10 @@ func GenMain() int {
 			v24 = v188
 		}
 		os.Exit(v24)
-		return v24
+	} else {
+		v196 := (os.Stderr)
+		fmt.Fprintln(v196, "lookup:", v1)
+		os.Exit(1)
 	}
-	v196 := (os.Stderr)
-	fmt.Fprintln(v196, "lookup:", v1)
-	os.Exit(1)
-	return 1
 }
 

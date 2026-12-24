@@ -2,6 +2,7 @@
 
 const orotbl9ec5ea2706316fb8_Uint8Array = Uint8Array.of(53, 51, 48, 48, 55, 48, 48, 48, 48, 54, 48, 48, 49, 57, 53, 48, 48, 48, 48, 57, 56, 48, 48, 48, 48, 54, 48, 56, 48, 48, 48, 54, 48, 48, 48, 51, 52, 48, 48, 56, 48, 51, 48, 48, 49, 55, 48, 48, 48, 50, 48, 48, 48, 54, 48, 54, 48, 48, 48, 48, 50, 56, 48, 48, 48, 48, 52, 49, 57, 48, 48, 53, 48, 48, 48, 48, 56, 48, 48, 55, 57);
 const orotblb980b1cfb3d62327_Uint8Array = Uint8Array.of(5, 3, 0, 0, 7, 0, 0, 0, 0, 6, 0, 0, 1, 9, 5, 0, 0, 0, 0, 9, 8, 0, 0, 0, 0, 6, 0, 8, 0, 0, 0, 6, 0, 0, 0, 3, 4, 0, 0, 8, 0, 3, 0, 0, 1, 7, 0, 0, 0, 2, 0, 0, 0, 6, 0, 6, 0, 0, 0, 0, 2, 8, 0, 0, 0, 0, 4, 1, 9, 0, 0, 5, 0, 0, 0, 0, 8, 0, 0, 7, 9);
+let oro_utf8 = new TextDecoder("utf-8", { ignoreBOM: true });
 
 export function genMain() {
 	const n1 = 81;
@@ -140,40 +141,40 @@ export function genMain() {
 				e8 = (v222[v232][v239] + 48);
 				v238[v239] = e8;
 			}
-			console.log((new TextDecoder().decode(Uint8Array.from(v238.slice(0, (0) + (9))))));
+			console.log((oro_utf8.decode(v238.subarray(0, (0) + (9)))));
 			continue;
 		}
-		let v254 = 0;
-		let v255 = 1;
-		let v256 = 0;
-		let v253;
+		let v255 = 0;
+		let v256 = 1;
+		let v257 = 0;
+		let v254;
 		for (;;) {
-			if ((v254 >= 27)) {
-				v253 = true;
+			if ((v255 >= 27)) {
+				v254 = true;
 				break;
 			}
-			if ((v255 > 9)) {
-				v254 = (v254 + 1);
-				v255 = 1;
-				v256 = 0;
-				continue;
-			}
-			if ((v256 >= 9)) {
-				v253 = false;
-				break;
-			}
-			const v277 = ((v254 < 9) ? v222[v254][v256] : ((v254 < 18) ? v222[v256][(v254 - 9)] : v222[((((Math.trunc((v254 - 18) / 3) + 0)) * 3) + ((Math.trunc(v256 / 3) + 0)))][((((((v254 - 18) % 3) + 0)) * 3) + (((v256 % 3) + 0)))]));
-			if ((v277 === v255)) {
+			if ((v256 > 9)) {
 				v255 = (v255 + 1);
-				v256 = 0;
+				v256 = 1;
+				v257 = 0;
 				continue;
 			}
-			v256 = (v256 + 1);
+			if ((v257 >= 9)) {
+				v254 = false;
+				break;
+			}
+			const v278 = ((v255 < 9) ? v222[v255][v257] : ((v255 < 18) ? v222[v257][(v255 - 9)] : v222[((((Math.trunc((v255 - 18) / 3) + 0)) * 3) + ((Math.trunc(v257 / 3) + 0)))][((((((v255 - 18) % 3) + 0)) * 3) + (((v257 % 3) + 0)))]));
+			if ((v278 === v256)) {
+				v256 = (v256 + 1);
+				v257 = 0;
+				continue;
+			}
+			v257 = (v257 + 1);
 			continue;
 		}
-		const v321 = (v253 ? "solved" : "not solved");
-		console.log(v321);
-		return v321;
+		const v322 = (v254 ? "solved" : "not solved");
+		console.log(v322);
+		return v322;
 	}
 	console.log("none");
 	return "none";

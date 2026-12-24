@@ -12,7 +12,7 @@ import "fmt"
 import "math/big"
 import "os"
 
-func GenMain() int {
+func GenMain() {
 	v0 := (os.Args)
 	v1 := len(v0)
 	v3 := (v1 == 2)
@@ -188,6 +188,5 @@ func GenMain() int {
 		v4 = v85
 	}
 	os.Exit(v4)
-	return v4
 }
 

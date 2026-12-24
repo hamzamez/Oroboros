@@ -11,7 +11,7 @@ import "os"
 import "strconv"
 import "strings"
 
-func GenMain() int {
+func GenMain() {
 	var v77c any
 	v0 := (os.Args)
 	v1 := len(v0)
@@ -163,11 +163,10 @@ func GenMain() int {
 			v16 = v31
 		}
 		os.Exit(v16)
-		return v16
+	} else {
+		v174 := (os.Stderr)
+		fmt.Fprintln(v174, "use: servrpc ADDRESS CONNECTIONS")
+		os.Exit(2)
 	}
-	v174 := (os.Stderr)
-	fmt.Fprintln(v174, "use: servrpc ADDRESS CONNECTIONS")
-	os.Exit(2)
-	return 2
 }
 

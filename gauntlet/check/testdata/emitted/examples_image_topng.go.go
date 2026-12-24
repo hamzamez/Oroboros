@@ -11,7 +11,7 @@ import "image/png"
 import "io"
 import "os"
 
-func GenMain() int {
+func GenMain() {
 	v2 := func(v3 io.Reader) (image.Image, error) {
 		v4, v5 := io.ReadAll(v3)
 		var v7 int
@@ -396,6 +396,5 @@ func GenMain() int {
 		v796 = 2
 	}
 	os.Exit(v796)
-	return v796
 }
 

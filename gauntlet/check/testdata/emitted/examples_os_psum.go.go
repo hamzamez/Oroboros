@@ -13,7 +13,7 @@ import "slices"
 import "sync"
 import "sync/atomic"
 
-func GenMain() int {
+func GenMain() {
 	v0 := int(runtime.NumCPU())
 	v3 := (flag.Int("j", v0, "how many files are read at once"))
 	flag.Parse()
@@ -24,84 +24,83 @@ func GenMain() int {
 		v17 := (os.Stderr)
 		fmt.Fprintln(v17, "usage: psum [-j N] FILE...")
 		os.Exit(2)
-		return 2
-	}
-	v26 := (new(atomic.Int64))
-	v27 := (new(atomic.Int64))
-	v28 := (new(sync.Map))
-	v29 := (new(sync.WaitGroup))
-	var v31 int = 0
-	for ; ; v31 = (v31 + 1) {
-		if ((v31 >= v6) || (v31 >= len(v5))) {
-			break
-		}
-		v43 := func()  {
-			v45 := int(v26.Add(int64(1)))
-			var v46 int = v45
-			for {
-				if ((v46 < 1) || (len(v5) < v46)) {
-					break
-				}
-				v59, v60 := os.Open(v5[(v46 - 1)])
-				var v62 int
-				var v63 string
-				var v64 error
-				if (v60 == nil) {
-					v67 := (sha256.New())
-					_, v69 := io.Copy(v67, v59)
-					v59.Close()
-					if (v69 == nil) {
-						v74 := make([]byte, 0)
-						v75 := (v67.Sum(v74))
-						v76 := (hex.EncodeToString(v75))
-						v62, v63, v64 = 0, v76, nil
-					} else {
-						v62, v63, v64 = 1, "", v69
-					}
-				} else {
-					v62, v63, v64 = 1, "", v60
-				}
-				if (v62 == 0) {
-					v28.Store((v46 - 1), v63)
-				} else {
-					v93 := (os.Stderr)
-					fmt.Fprintln(v93, "psum:", v64)
-					v27.Add(int64(1))
-				}
-				v101 := int(v26.Add(int64(1)))
-				v46 = v101
-				continue
-			}
-			return
-		}
-		v29.Go(v43)
-		continue
-	}
-	v29.Wait()
-	var v108 int = 0
-	for ; ; v108 = (v108 + 1) {
-		v109 := len(v5)
-		if (v108 >= v109) {
-			break
-		}
-		v115, v116 := v28.Load(v108)
-		if v116 {
-			v119, v120 := any(v115).(string)
-			if v120 {
-				fmt.Printf("%s  %s\n", v119, v5[v108])
-			}
-		}
-		continue
-	}
-	v131 := int(v27.Load())
-	v133 := (v131 > 0)
-	var v134 int
-	if v133 {
-		v134 = 1
 	} else {
-		v134 = 0
+		v26 := (new(atomic.Int64))
+		v27 := (new(atomic.Int64))
+		v28 := (new(sync.Map))
+		v29 := (new(sync.WaitGroup))
+		var v31 int = 0
+		for ; ; v31 = (v31 + 1) {
+			if ((v31 >= v6) || (v31 >= len(v5))) {
+				break
+			}
+			v43 := func()  {
+				v45 := int(v26.Add(int64(1)))
+				var v46 int = v45
+				for {
+					if ((v46 < 1) || (len(v5) < v46)) {
+						break
+					}
+					v59, v60 := os.Open(v5[(v46 - 1)])
+					var v62 int
+					var v63 string
+					var v64 error
+					if (v60 == nil) {
+						v67 := (sha256.New())
+						_, v69 := io.Copy(v67, v59)
+						v59.Close()
+						if (v69 == nil) {
+							v74 := make([]byte, 0)
+							v75 := (v67.Sum(v74))
+							v76 := (hex.EncodeToString(v75))
+							v62, v63, v64 = 0, v76, nil
+						} else {
+							v62, v63, v64 = 1, "", v69
+						}
+					} else {
+						v62, v63, v64 = 1, "", v60
+					}
+					if (v62 == 0) {
+						v28.Store((v46 - 1), v63)
+					} else {
+						v93 := (os.Stderr)
+						fmt.Fprintln(v93, "psum:", v64)
+						v27.Add(int64(1))
+					}
+					v101 := int(v26.Add(int64(1)))
+					v46 = v101
+					continue
+				}
+				return
+			}
+			v29.Go(v43)
+			continue
+		}
+		v29.Wait()
+		var v108 int = 0
+		for ; ; v108 = (v108 + 1) {
+			v109 := len(v5)
+			if (v108 >= v109) {
+				break
+			}
+			v115, v116 := v28.Load(v108)
+			if v116 {
+				v119, v120 := any(v115).(string)
+				if v120 {
+					fmt.Printf("%s  %s\n", v119, v5[v108])
+				}
+			}
+			continue
+		}
+		v131 := int(v27.Load())
+		v133 := (v131 > 0)
+		var v134 int
+		if v133 {
+			v134 = 1
+		} else {
+			v134 = 0
+		}
+		os.Exit(v134)
 	}
-	os.Exit(v134)
-	return v134
 }
 

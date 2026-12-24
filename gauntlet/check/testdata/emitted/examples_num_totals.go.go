@@ -9,7 +9,7 @@ import "math/bits"
 import "os"
 import "strconv"
 
-func GenMain() int {
+func GenMain() {
 	v0 := (os.Stdin)
 	v1 := (bufio.NewScanner(v0))
 	v2 := (bufio.ScanWords)
@@ -73,6 +73,5 @@ func GenMain() int {
 		break
 	}
 	os.Exit(v9)
-	return v9
 }
 

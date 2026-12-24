@@ -15,7 +15,7 @@ import "os"
 import "strconv"
 import "strings"
 
-func GenMain() int {
+func GenMain() {
 	v0 := (os.Stdin)
 	v1 := (bufio.NewReader(v0))
 	v2, v3 := mail.ReadMessage(v1)
@@ -256,11 +256,10 @@ func GenMain() int {
 			v271 = 1
 		}
 		os.Exit(v271)
-		return v271
+	} else {
+		v285 := (os.Stderr)
+		fmt.Fprintln(v285, "parts:", v3)
+		os.Exit(1)
 	}
-	v285 := (os.Stderr)
-	fmt.Fprintln(v285, "parts:", v3)
-	os.Exit(1)
-	return 1
 }
 

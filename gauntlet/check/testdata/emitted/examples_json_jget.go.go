@@ -10,7 +10,56 @@ import "os"
 import "strconv"
 import "unicode/utf8"
 
-func GenMain() int {
+func oroGentext(s string) string {
+	if utf8.ValidString(s) {
+		return s
+	}
+	b := make([]byte, 0, len(s)+8)
+	for i := 0; i < len(s); {
+		c := s[i]
+		if c < 0x80 {
+			b = append(b, c)
+			i++
+			continue
+		}
+		n, lo, hi := 0, byte(0x80), byte(0xBF)
+		switch {
+		case c >= 0xC2 && c <= 0xDF:
+			n = 1
+		case c == 0xE0:
+			n, lo = 2, 0xA0
+		case c == 0xED:
+			n, hi = 2, 0x9F
+		case c >= 0xE1 && c <= 0xEF:
+			n = 2
+		case c == 0xF0:
+			n, lo = 3, 0x90
+		case c == 0xF4:
+			n, hi = 3, 0x8F
+		case c >= 0xF1 && c <= 0xF3:
+			n = 3
+		}
+		j, ok := i+1, n > 0
+		for k := 0; ok && k < n; k++ {
+			if j >= len(s) || s[j] < lo || s[j] > hi {
+				ok = false
+				break
+			}
+			j++
+			lo, hi = 0x80, 0xBF
+		}
+		if ok {
+			b = append(b, s[i:j]...)
+		} else {
+			b = append(b, "\uFFFD"...)
+		}
+		i = j
+	}
+	return string(b)
+}
+
+
+func GenMain() {
 	v0 := (os.Args)
 	v1 := len(v0)
 	v3 := (v1 > 1)
@@ -282,59 +331,52 @@ func GenMain() int {
 								v439 = false
 							}
 							if ((!v439) && (v235 <= v431)) {
-								var n460 int = (v431 - v235)
-								v460 := make([]byte, n460)
-								for v461 := 0; v461 < n460; v461++ {
-									var e460 int
-									e460 = int(v47[(v235 + v461)])
-									v460[v461] = byte(e460)
-								}
-								json.Compact(v75, v460)
+								json.Compact(v75, v47[v235:v431])
 								v75.WriteTo(v68)
 							}
 							v68.WriteByte(uint8(10))
-							var v471 int
+							var v466 int
 							if (v101 < 4294967296) {
-								v471 = (v101 + 1)
+								v466 = (v101 + 1)
 							} else {
-								v471 = v101
+								v466 = v101
 							}
-							v100, v101, v103 = false, v471, v143
+							v100, v101, v103 = false, v466, v143
 							continue
 						}
 						v100, v103 = false, v143
 						continue
 					}
-					v478 := (v68.Flush())
-					v479 := (v478 == nil)
-					var v482 int
+					v473 := (v68.Flush())
+					v474 := (v473 == nil)
+					var v477 int
 					if (v96 == 1) {
-						v488 := (os.Stderr)
-						fmt.Fprintln(v488, "jget:", ((func(s string) string { if utf8.ValidString(s) { return s }; b := make([]byte, 0, len(s)+8); for i := 0; i < len(s); { c := s[i]; if c < 0x80 { b = append(b, c); i++; continue }; n, lo, hi := 0, byte(0x80), byte(0xBF); switch { case c >= 0xC2 && c <= 0xDF: n = 1; case c == 0xE0: n, lo = 2, 0xA0; case c == 0xED: n, hi = 2, 0x9F; case c >= 0xE1 && c <= 0xEF: n = 2; case c == 0xF0: n, lo = 3, 0x90; case c == 0xF4: n, hi = 3, 0x8F; case c >= 0xF1 && c <= 0xF3: n = 3 }; j := i + 1; ok := n > 0; for k := 0; ok && k < n; k++ { if j >= len(s) || s[j] < lo || s[j] > hi { ok = false; break }; j++; lo, hi = 0x80, 0xBF }; if ok { b = append(b, s[i:j]...) } else { b = append(b, "\uFFFD"...) }; i = j }; return string(b) }(v0[v12])) + ":"), v98)
-						v482 = 2
+						v483 := (os.Stderr)
+						fmt.Fprintln(v483, "jget:", ((oroGentext(v0[v12])) + ":"), v98)
+						v477 = 2
 					} else {
-						var v495 int
-						if v479 {
-							var v499 int
+						var v490 int
+						if v474 {
+							var v494 int
 							if (v97 > 0) {
-								v499 = 0
+								v494 = 0
 							} else {
-								v499 = 1
+								v494 = 1
 							}
-							v495 = v499
+							v490 = v494
 						} else {
-							v505 := (os.Stderr)
-							fmt.Fprintln(v505, "jget:", "the output:", v478)
-							v495 = 2
+							v500 := (os.Stderr)
+							fmt.Fprintln(v500, "jget:", "the output:", v473)
+							v490 = 2
 						}
-						v482 = v495
+						v477 = v490
 					}
-					v56 = v482
+					v56 = v477
 				}
 				v50 = v56
 			} else {
-				v514 := (os.Stderr)
-				fmt.Fprintln(v514, "jget:", "the file:", v48)
+				v509 := (os.Stderr)
+				fmt.Fprintln(v509, "jget:", "the file:", v48)
 				v50 = 2
 			}
 			v35 = v50
@@ -342,6 +384,5 @@ func GenMain() int {
 		v18 = v35
 	}
 	os.Exit(v18)
-	return v18
 }
 

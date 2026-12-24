@@ -43,48 +43,48 @@ export function genMain() {
 		continue;
 	}
 	console.log(v61);
-	const v88 = new Uint8Array(1000000);
-	let v91 = 0;
-	let v92 = v88;
-	for (;; v91 = (v91 + 1)) {
-		if ((v91 >= 1000000)) {
+	const v89 = new Uint8Array(1000000);
+	let v92 = 0;
+	let v93 = v89;
+	for (;; v92 = (v92 + 1)) {
+		if ((v92 >= 1000000)) {
 			break;
 		}
-		v92[v91] = 1;
+		v93[v92] = 1;
 		continue;
 	}
-	let v103 = 2;
-	let v104 = v92;
-	for (;; v103 = (v103 + 1)) {
-		if (((v103 * v103) >= 1000000)) {
+	let v104 = 2;
+	let v105 = v93;
+	for (;; v104 = (v104 + 1)) {
+		if (((v104 * v104) >= 1000000)) {
 			break;
 		}
-		if ((v104[v103] === 0)) {
+		if ((v105[v104] === 0)) {
 			continue;
 		}
-		let v127 = (v103 * v103);
-		let v128 = v104;
+		let v128 = (v104 * v104);
+		let v129 = v105;
 		for (;;) {
-			if ((v127 >= 1000000)) {
+			if ((v128 >= 1000000)) {
 				break;
 			}
-			v128[v127] = 0;
-			v127 = (v127 + v103);
+			v129[v128] = 0;
+			v128 = (v128 + v104);
 			continue;
 		}
-		v104 = v128;
+		v105 = v129;
 		continue;
 	}
-	let v147 = 2;
-	let v148 = 0;
-	for (;; v147 = (v147 + 1)) {
-		if ((v147 >= v104.length)) {
+	let v148 = 2;
+	let v149 = 0;
+	for (;; v148 = (v148 + 1)) {
+		if ((v148 >= v105.length)) {
 			break;
 		}
-		v148 = (v148 + v104[v147]);
+		v149 = (v149 + v105[v148]);
 		continue;
 	}
-	console.log((String(v148)));
+	console.log((String(v149)));
 	return;
 }
 

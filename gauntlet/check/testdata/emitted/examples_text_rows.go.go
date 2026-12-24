@@ -9,7 +9,7 @@ import "html/template"
 import "io"
 import "os"
 
-func GenMain() int {
+func GenMain() {
 	var v45c any
 	v0 := (os.Args)
 	v1 := len(v0)
@@ -117,6 +117,5 @@ func GenMain() int {
 		v4 = 2
 	}
 	os.Exit(v4)
-	return v4
 }
 

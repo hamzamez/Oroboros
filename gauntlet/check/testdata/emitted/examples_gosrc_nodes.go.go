@@ -9,7 +9,7 @@ import "go/scanner"
 import "go/token"
 import "os"
 
-func GenMain() int {
+func GenMain() {
 	v0 := (os.Args)
 	v2 := make([]int, 7)
 	var v5 int = 0
@@ -144,6 +144,5 @@ func GenMain() int {
 	}
 	fmt.Println("functions", v20[0], "methods", v20[1], "literals", v20[2], "types", v20[3], "calls", v20[4], "statements", v20[5], "nodes", v20[6])
 	os.Exit(v21)
-	return v21
 }
 

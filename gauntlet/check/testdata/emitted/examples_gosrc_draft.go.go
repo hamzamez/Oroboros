@@ -11,7 +11,7 @@ import "os"
 import "path/filepath"
 import "strings"
 
-func GenMain() int {
+func GenMain() {
 	v0 := (os.Args)
 	v1 := len(v0)
 	v3 := (v1 < 2)
@@ -19,138 +19,137 @@ func GenMain() int {
 		v5 := (os.Stderr)
 		fmt.Fprintln(v5, "usage: draft DIR [NAME=FILE | -NAME]...")
 		os.Exit(2)
-		return 2
-	}
-	v13 := (func() *build.Context { c := build.Default; return &c }())
-	v14 := func(v15 string) ([]fs.FileInfo, error) {
-		v16, v17 := ioutil.ReadDir(v15)
-		if (v17 == nil) {
-			v21 := make([]int, len(v16))
-			var v26 int = 0
-			var v27 int = 0
-			v28 := v21
-			for ; ; v26 = (v26 + 1) {
-				if (v26 >= len(v16)) {
+	} else {
+		v13 := (func() *build.Context { c := build.Default; return &c }())
+		v14 := func(v15 string) ([]fs.FileInfo, error) {
+			v16, v17 := ioutil.ReadDir(v15)
+			if (v17 == nil) {
+				v21 := make([]int, len(v16))
+				var v26 int = 0
+				var v27 int = 0
+				v28 := v21
+				for ; ; v26 = (v26 + 1) {
+					if (v26 >= len(v16)) {
+						break
+					}
+					v39 := (v16[v26].Name())
+					var v42 int = 2
+					var v41 bool
+					for ; ; v42 = (v42 + 1) {
+						v43 := len(v0)
+						if (v42 >= v43) {
+							v41 = false
+							break
+						}
+						v52, v53 := strings.CutPrefix(v0[v42], "-")
+						if (v53 && ((v52 == v39))) {
+							v41 = true
+							break
+						}
+						continue
+					}
+					if v41 {
+						continue
+					}
+					v28[v27] = v26
+					v27 = (v27 + 1)
+					continue
+				}
+				var n68 int = v27
+				v68 := make([]fs.FileInfo, n68)
+				for v69 := 0; v69 < n68; v69++ {
+					var e68 fs.FileInfo
+					e68 = v16[v28[v69]]
+					v68[v69] = e68
+				}
+				return v68, nil
+			}
+			v75 := (*new([]fs.FileInfo))
+			return v75, v17
+		}
+		v13.ReadDir = v14
+		v77 := func(v78 string) (io.ReadCloser, error) {
+			v79 := (filepath.Base(v78))
+			var v83 int = 2
+			var v81 int
+			var v82 string
+			for ; ; v83 = (v83 + 1) {
+				v84 := len(v0)
+				if (v83 >= v84) {
+					v81, v82 = 1, ""
 					break
 				}
-				v39 := (v16[v26].Name())
-				var v42 int = 2
-				var v41 bool
-				for ; ; v42 = (v42 + 1) {
-					v43 := len(v0)
-					if (v42 >= v43) {
-						v41 = false
-						break
-					}
-					v52, v53 := strings.CutPrefix(v0[v42], "-")
-					if (v53 && ((v52 == v39))) {
-						v41 = true
-						break
-					}
-					continue
+				v94, v95, v96 := strings.Cut(v0[v83], "=")
+				if (v96 && ((v94 == v79))) {
+					v81, v82 = 0, v95
+					break
 				}
-				if v41 {
-					continue
-				}
-				v28[v27] = v26
-				v27 = (v27 + 1)
 				continue
 			}
-			var n68 int = v27
-			v68 := make([]fs.FileInfo, n68)
-			for v69 := 0; v69 < n68; v69++ {
-				var e68 fs.FileInfo
-				e68 = v16[v28[v69]]
-				v68[v69] = e68
+			var v105 int
+			var v106 *os.File
+			var v107 error
+			if (v81 == 0) {
+				v109, v110 := os.Open(v82)
+				if (v110 == nil) {
+					v105, v106, v107 = 0, v109, nil
+				} else {
+					v105, v106, v107 = 1, nil, v110
+				}
+			} else {
+				v119, v120 := os.Open(v78)
+				if (v120 == nil) {
+					v105, v106, v107 = 0, v119, nil
+				} else {
+					v105, v106, v107 = 1, nil, v120
+				}
 			}
-			return v68, nil
+			if (v105 == 0) {
+				return v106, nil
+			}
+			v133 := (*new(io.ReadCloser))
+			return v133, v107
 		}
-		v75 := (*new([]fs.FileInfo))
-		return v75, v17
-	}
-	v13.ReadDir = v14
-	v77 := func(v78 string) (io.ReadCloser, error) {
-		v79 := (filepath.Base(v78))
-		var v83 int = 2
-		var v81 int
-		var v82 string
-		for ; ; v83 = (v83 + 1) {
-			v84 := len(v0)
-			if (v83 >= v84) {
-				v81, v82 = 1, ""
+		v13.OpenFile = v77
+		v136 := v0[1]
+		v138, v139 := v13.ImportDir(v136, build.ImportMode(0))
+		fmt.Println("package", (v138.Name))
+		v145 := (v138.GoFiles)
+		var v147 int = 0
+		for ; ; v147 = (v147 + 1) {
+			if (v147 >= len(v145)) {
 				break
 			}
-			v94, v95, v96 := strings.Cut(v0[v83], "=")
-			if (v96 && ((v94 == v79))) {
-				v81, v82 = 0, v95
-				break
-			}
+			fmt.Println("file", v145[v147])
 			continue
 		}
-		var v105 int
-		var v106 *os.File
-		var v107 error
-		if (v81 == 0) {
-			v109, v110 := os.Open(v82)
-			if (v110 == nil) {
-				v105, v106, v107 = 0, v109, nil
-			} else {
-				v105, v106, v107 = 1, nil, v110
+		v160 := (v138.TestGoFiles)
+		var v162 int = 0
+		for ; ; v162 = (v162 + 1) {
+			if (v162 >= len(v160)) {
+				break
 			}
+			fmt.Println("test", v160[v162])
+			continue
+		}
+		v175 := (v138.Imports)
+		var v177 int = 0
+		for ; ; v177 = (v177 + 1) {
+			if (v177 >= len(v175)) {
+				break
+			}
+			fmt.Println("import", v175[v177])
+			continue
+		}
+		var v190 int
+		if (v139 == nil) {
+			v190 = 0
 		} else {
-			v119, v120 := os.Open(v78)
-			if (v120 == nil) {
-				v105, v106, v107 = 0, v119, nil
-			} else {
-				v105, v106, v107 = 1, nil, v120
-			}
+			v192 := (os.Stderr)
+			fmt.Fprintln(v192, v139)
+			v190 = 1
 		}
-		if (v105 == 0) {
-			return v106, nil
-		}
-		v133 := (*new(io.ReadCloser))
-		return v133, v107
+		os.Exit(v190)
 	}
-	v13.OpenFile = v77
-	v136 := v0[1]
-	v138, v139 := v13.ImportDir(v136, build.ImportMode(0))
-	fmt.Println("package", (v138.Name))
-	v145 := (v138.GoFiles)
-	var v147 int = 0
-	for ; ; v147 = (v147 + 1) {
-		if (v147 >= len(v145)) {
-			break
-		}
-		fmt.Println("file", v145[v147])
-		continue
-	}
-	v160 := (v138.TestGoFiles)
-	var v162 int = 0
-	for ; ; v162 = (v162 + 1) {
-		if (v162 >= len(v160)) {
-			break
-		}
-		fmt.Println("test", v160[v162])
-		continue
-	}
-	v175 := (v138.Imports)
-	var v177 int = 0
-	for ; ; v177 = (v177 + 1) {
-		if (v177 >= len(v175)) {
-			break
-		}
-		fmt.Println("import", v175[v177])
-		continue
-	}
-	var v190 int
-	if (v139 == nil) {
-		v190 = 0
-	} else {
-		v192 := (os.Stderr)
-		fmt.Fprintln(v192, v139)
-		v190 = 1
-	}
-	os.Exit(v190)
-	return v190
 }
 

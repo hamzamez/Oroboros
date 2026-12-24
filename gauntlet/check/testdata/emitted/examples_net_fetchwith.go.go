@@ -12,7 +12,7 @@ import "strconv"
 import "strings"
 import "time"
 
-func GenMain() int {
+func GenMain() {
 	var v39c int
 	v0 := (os.Args)
 	v1 := len(v0)
@@ -201,6 +201,5 @@ func GenMain() int {
 		v4 = 2
 	}
 	os.Exit(v4)
-	return v4
 }
 

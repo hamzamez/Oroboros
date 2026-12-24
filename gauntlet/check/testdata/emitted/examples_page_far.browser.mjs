@@ -5,15 +5,15 @@ export function genMain() {
 	if ((v2 === null)) {
 	} else {
 		const v5 = (v6) => {
-			const v7 = (({}));
-			v7.timeout = 10000;
-			const v11 = (document.getElementById("far"));
-			if ((v11 === null)) {
+			const v8 = (document.getElementById("far"));
+			if ((v8 === null)) {
 			} else {
-				v11.textContent = "asking";
+				v8.textContent = "asking";
 			}
-			const v15 = (window.navigator);
-			const v16 = (v15.geolocation);
+			const v12 = (window.navigator);
+			const v13 = (v12.geolocation);
+			const v14 = (({}));
+			v14.timeout = 10000;
 			const v17 = (v18) => {
 				const v19 = (v18.coords);
 				const v20 = (v19.latitude);
@@ -21,28 +21,28 @@ export function genMain() {
 				const v42 = (Math.sin((((48.8584 - v20) * ((Math.PI) / 180)) / 2)));
 				const v51 = (Math.sin((((2.2945 - v21) * ((Math.PI) / 180)) / 2)));
 				const v54 = ((v42 * v42) + (((Math.cos((v20 * ((Math.PI) / 180)))) * (Math.cos((48.8584 * ((Math.PI) / 180))))) * (v51 * v51)));
-				const v64 = (Math.round((1.2742e+07 * (Math.atan2((Math.sqrt(v54)), (Math.sqrt((1 - (Math.min(1, v54))))))))));
-				const v72 = (v19.accuracy);
-				const v74 = (Math.round((v72 + 0)));
-				const v80 = ((((Number.isSafeInteger(v64)) ? (String((v64 + 0))) : "?") + " m, give or take ") + ((Number.isSafeInteger(v74)) ? (String((v74 + 0))) : "?"));
-				const v82 = (document.getElementById("far"));
-				if ((v82 === null)) {
+				const v65 = (Math.round((1.2742e+07 * (Math.atan2((Math.sqrt(v54)), (Math.sqrt((1 - (Math.min(1, v54))))))))));
+				const v73 = (v19.accuracy);
+				const v75 = (Math.round((v73 + 0)));
+				const v81 = ((((Number.isSafeInteger(v65)) ? (String((v65 + 0))) : "?") + " m, give or take ") + ((Number.isSafeInteger(v75)) ? (String((v75 + 0))) : "?"));
+				const v83 = (document.getElementById("far"));
+				if ((v83 === null)) {
 				} else {
-					v82.textContent = v80;
+					v83.textContent = v81;
 				}
 				return;
 			};
-			const v86 = (v87) => {
-				const v88 = (v87.code);
-				const v91 = ((v88 === (GeolocationPositionError.PERMISSION_DENIED)) ? "you have not said where you are" : ((v88 === (GeolocationPositionError.TIMEOUT)) ? "nothing knew where you are in time" : "nothing knows where you are"));
-				const v107 = (document.getElementById("far"));
-				if ((v107 === null)) {
+			const v87 = (v88) => {
+				const v89 = (v88.code);
+				const v92 = ((v89 === (GeolocationPositionError.PERMISSION_DENIED)) ? "you have not said where you are" : ((v89 === (GeolocationPositionError.TIMEOUT)) ? "nothing knew where you are in time" : "nothing knows where you are"));
+				const v108 = (document.getElementById("far"));
+				if ((v108 === null)) {
 				} else {
-					v107.textContent = v91;
+					v108.textContent = v92;
 				}
 				return;
 			};
-			v16.getCurrentPosition(v17, v86, v7);
+			v13.getCurrentPosition(v17, v87, v14);
 			return;
 		};
 		v2.addEventListener("click", v5);

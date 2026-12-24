@@ -88,108 +88,108 @@ export function genMain() {
 		continue;
 	}
 	console.log((String(v77)));
-	let v131 = 1267650600228229401496703205377n;
-	let v132 = 0;
-	let v130;
-	for (;; v132 = (v132 + 1)) {
-		if ((v132 >= 5000)) {
-			v130 = v132;
+	let v132 = 1267650600228229401496703205377n;
+	let v133 = 0;
+	let v131;
+	for (;; v133 = (v133 + 1)) {
+		if ((v133 >= 5000)) {
+			v131 = v133;
 			break;
 		}
-		let v140;
 		let v141;
-		if (((v131 <= (BigInt(9007199254740991))))) {
-			const v142 = (Number(v131));
-			if ((v142 >= -9007199254740991)) {
-				const r3 = v8[v142];
-				const v146 = r3 === undefined ? 1 : 0;
-				const v147 = r3 ?? 0;
-				v140 = v146;
+		let v142;
+		if (((v132 <= (BigInt(9007199254740991))))) {
+			const v143 = (Number(v132));
+			if ((v143 >= -9007199254740991)) {
+				const r3 = v8[v143];
+				const v147 = r3 === undefined ? 1 : 0;
+				const v148 = r3 ?? 0;
 				v141 = v147;
+				v142 = v148;
 			} else {
-				v140 = 1;
-				v141 = 0;
+				v141 = 1;
+				v142 = 0;
 			}
 		} else {
-			v140 = 1;
-			v141 = 0;
+			v141 = 1;
+			v142 = 0;
 		}
-		if ((v140 === 0)) {
-			v130 = (v132 + v141);
+		if ((v141 === 0)) {
+			v131 = (v133 + v142);
 			break;
 		}
-		v131 = (((Number(v131 % BigInt(2))) === 0) ? ((v131 / (BigInt(2)))) : (((((BigInt(3)) * v131)) + (BigInt(1)))));
+		v132 = (((Number(v132 % BigInt(2))) === 0) ? ((v132 / (BigInt(2)))) : (((((BigInt(3)) * v132)) + (BigInt(1)))));
 		continue;
 	}
-	console.log((String(v130)));
-	let v204 = 265613988875874769338781322035779626829233452653394495974574961739092490901302182994384699044001n;
-	let v205 = 0;
-	let v203;
-	for (;; v205 = (v205 + 1)) {
-		if ((v205 >= 5000)) {
-			v203 = v205;
+	console.log((String(v131)));
+	let v206 = 265613988875874769338781322035779626829233452653394495974574961739092490901302182994384699044001n;
+	let v207 = 0;
+	let v205;
+	for (;; v207 = (v207 + 1)) {
+		if ((v207 >= 5000)) {
+			v205 = v207;
 			break;
 		}
-		let v213;
-		let v214;
-		if (((v204 <= (BigInt(9007199254740991))))) {
-			const v215 = (Number(v204));
-			if ((v215 >= -9007199254740991)) {
-				const r4 = v8[v215];
-				const v219 = r4 === undefined ? 1 : 0;
-				const v220 = r4 ?? 0;
-				v213 = v219;
-				v214 = v220;
+		let v215;
+		let v216;
+		if (((v206 <= (BigInt(9007199254740991))))) {
+			const v217 = (Number(v206));
+			if ((v217 >= -9007199254740991)) {
+				const r4 = v8[v217];
+				const v221 = r4 === undefined ? 1 : 0;
+				const v222 = r4 ?? 0;
+				v215 = v221;
+				v216 = v222;
 			} else {
-				v213 = 1;
-				v214 = 0;
+				v215 = 1;
+				v216 = 0;
 			}
 		} else {
-			v213 = 1;
-			v214 = 0;
+			v215 = 1;
+			v216 = 0;
 		}
-		if ((v213 === 0)) {
-			v203 = (v205 + v214);
+		if ((v215 === 0)) {
+			v205 = (v207 + v216);
 			break;
 		}
-		v204 = (((Number(v204 % BigInt(2))) === 0) ? ((v204 / (BigInt(2)))) : (((((BigInt(3)) * v204)) + (BigInt(1)))));
+		v206 = (((Number(v206 % BigInt(2))) === 0) ? ((v206 / (BigInt(2)))) : (((((BigInt(3)) * v206)) + (BigInt(1)))));
 		continue;
 	}
-	console.log((String(v203)));
-	let v260 = (((((BigInt(18446)) * (BigInt(1000000000000000)))) + (BigInt(744073709551615))));
-	let v261 = 0;
-	let v259;
-	for (;; v261 = (v261 + 1)) {
-		if ((v261 >= 5000)) {
-			v259 = v261;
+	console.log((String(v205)));
+	let v263 = (((((BigInt(18446)) * (BigInt(1000000000000000)))) + (BigInt(744073709551615))));
+	let v264 = 0;
+	let v262;
+	for (;; v264 = (v264 + 1)) {
+		if ((v264 >= 5000)) {
+			v262 = v264;
 			break;
 		}
-		let v269;
-		let v270;
-		if (((v260 <= (BigInt(9007199254740991))))) {
-			const v271 = (Number(v260));
-			if ((v271 >= -9007199254740991)) {
-				const r5 = v8[v271];
-				const v275 = r5 === undefined ? 1 : 0;
-				const v276 = r5 ?? 0;
-				v269 = v275;
-				v270 = v276;
+		let v272;
+		let v273;
+		if (((v263 <= (BigInt(9007199254740991))))) {
+			const v274 = (Number(v263));
+			if ((v274 >= -9007199254740991)) {
+				const r5 = v8[v274];
+				const v278 = r5 === undefined ? 1 : 0;
+				const v279 = r5 ?? 0;
+				v272 = v278;
+				v273 = v279;
 			} else {
-				v269 = 1;
-				v270 = 0;
+				v272 = 1;
+				v273 = 0;
 			}
 		} else {
-			v269 = 1;
-			v270 = 0;
+			v272 = 1;
+			v273 = 0;
 		}
-		if ((v269 === 0)) {
-			v259 = (v261 + v270);
+		if ((v272 === 0)) {
+			v262 = (v264 + v273);
 			break;
 		}
-		v260 = (((Number(v260 % BigInt(2))) === 0) ? ((v260 / (BigInt(2)))) : (((((BigInt(3)) * v260)) + (BigInt(1)))));
+		v263 = (((Number(v263 % BigInt(2))) === 0) ? ((v263 / (BigInt(2)))) : (((((BigInt(3)) * v263)) + (BigInt(1)))));
 		continue;
 	}
-	console.log((String(v259)));
+	console.log((String(v262)));
 	return;
 }
 

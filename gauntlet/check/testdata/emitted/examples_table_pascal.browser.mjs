@@ -23,59 +23,59 @@ export function genMain() {
 		continue;
 	}
 	console.log((String(v9[100])));
-	const v37 = new Array(101).fill(0n);
-	v37[0] = (BigInt(1));
-	let v44 = 1;
-	let v45 = v37;
-	for (;; v44 = (v44 + 1)) {
-		if ((v44 > 100)) {
+	const v38 = new Array(101).fill(0n);
+	v38[0] = (BigInt(1));
+	let v45 = 1;
+	let v46 = v38;
+	for (;; v45 = (v45 + 1)) {
+		if ((v45 > 100)) {
 			break;
 		}
-		let v51 = v44;
 		let v52 = v45;
+		let v53 = v46;
 		for (;;) {
-			if ((v51 < 1)) {
+			if ((v52 < 1)) {
 				break;
 			}
-			v52[v51] = ((v52[v51] + v52[(v51 - 1)]));
-			v51 = (v51 - 1);
+			v53[v52] = ((v53[v52] + v53[(v52 - 1)]));
+			v52 = (v52 - 1);
 			continue;
 		}
-		v45 = v52;
+		v46 = v53;
 		continue;
 	}
-	let v72 = 0;
-	let v73 = (BigInt(0));
-	for (;; v72 = (v72 + 1)) {
-		if ((v72 >= v45.length)) {
+	let v73 = 0;
+	let v74 = (BigInt(0));
+	for (;; v73 = (v73 + 1)) {
+		if ((v73 >= v46.length)) {
 			break;
 		}
-		v73 = ((v73 + v45[v72]));
+		v74 = ((v74 + v46[v73]));
 		continue;
 	}
-	console.log((String(v73)));
-	const v87 = new Array(201).fill(0n);
-	v87[0] = (BigInt(1));
-	let v94 = 1;
-	let v95 = v87;
-	for (;; v94 = (v94 + 1)) {
-		if ((v94 > 200)) {
+	console.log((String(v74)));
+	const v89 = new Array(201).fill(0n);
+	v89[0] = (BigInt(1));
+	let v96 = 1;
+	let v97 = v89;
+	for (;; v96 = (v96 + 1)) {
+		if ((v96 > 200)) {
 			break;
 		}
-		let v101 = v94;
-		let v102 = v95;
-		for (;; v101 = (v101 + 1)) {
-			if (((v101 > 200) || (v101 < v94))) {
+		let v103 = v96;
+		let v104 = v97;
+		for (;; v103 = (v103 + 1)) {
+			if (((v103 > 200) || (v103 < v96))) {
 				break;
 			}
-			v102[v101] = ((v102[v101] + v102[(v101 - v94)]));
+			v104[v103] = ((v104[v103] + v104[(v103 - v96)]));
 			continue;
 		}
-		v95 = v102;
+		v97 = v104;
 		continue;
 	}
-	const v124 = (String(v95[200]));
-	console.log(v124);
-	return v124;
+	const v126 = (String(v97[200]));
+	console.log(v126);
+	return v126;
 }
 

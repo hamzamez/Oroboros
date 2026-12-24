@@ -8,7 +8,7 @@ import "fmt"
 import "os"
 import "regexp"
 
-func GenMain() int {
+func GenMain() {
 	v0 := (os.Args)
 	var v11 bool = false
 	var v12 bool = false
@@ -173,6 +173,5 @@ func GenMain() int {
 		v59 = v77
 	}
 	os.Exit(v59)
-	return v59
 }
 

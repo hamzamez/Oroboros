@@ -7,7 +7,7 @@ import "debug/elf"
 import "fmt"
 import "os"
 
-func GenMain() int {
+func GenMain() {
 	v0 := (os.Args)
 	v1 := len(v0)
 	v3 := (v1 == 2)
@@ -155,11 +155,10 @@ func GenMain() int {
 			v10 = 1
 		}
 		os.Exit(v10)
-		return v10
+	} else {
+		v193 := (os.Stderr)
+		fmt.Fprintln(v193, "usage: decls FILE")
+		os.Exit(2)
 	}
-	v193 := (os.Stderr)
-	fmt.Fprintln(v193, "usage: decls FILE")
-	os.Exit(2)
-	return 2
 }
 

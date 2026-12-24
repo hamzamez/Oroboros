@@ -37,8 +37,7 @@ export function genMain() {
 								const v42 = (v38.textContent);
 								if ((v42 === null)) {
 								} else {
-									const v46 = [v42];
-									v38.replaceWith(...v46);
+									v38.replaceWith(v42);
 								}
 							}
 							return;

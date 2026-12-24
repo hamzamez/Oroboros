@@ -9,7 +9,7 @@ import "io"
 import "os"
 import "strings"
 
-func GenMain() int {
+func GenMain() {
 	v0 := (os.Args)
 	v1 := len(v0)
 	v3 := (v1 < 2)
@@ -266,6 +266,5 @@ func GenMain() int {
 		v30 = 2
 	}
 	os.Exit(v30)
-	return v30
 }
 

@@ -38,145 +38,145 @@ export function genMain() {
 							const v75 = Uint32Array.of(1179011410, v51, 1163280727, 544501094, 16, 65537, 44100, 88200, 1048578, 1635017060, v53);
 							v62 = ((((v75[(v59 >> 2)] >> (8 * (v59 & 3)))) & 255));
 						} else {
-							const v96 = (Math.round(((Math.min(1, (Math.max(-1, v39[((v59 - 44) >> 1)])))) * 32767)));
-							let v98;
-							if ((Number.isSafeInteger(v96))) {
-								const v99 = (v96 + 0);
-								v98 = ((v99 < -32767) ? -32767 : ((v99 > 32767) ? 32767 : v99));
+							const v98 = (Math.round(((Math.min(1, (Math.max(-1, v39[((v59 - 44) >> 1)])))) * 32767)));
+							let v100;
+							if ((Number.isSafeInteger(v98))) {
+								const v101 = (v98 + 0);
+								v100 = ((v101 < -32767) ? -32767 : ((v101 > 32767) ? 32767 : v101));
 							} else {
-								v98 = 0;
+								v100 = 0;
 							}
-							v62 = ((((v98 >> (8 * (v59 & 1)))) & 255));
+							v62 = ((((v100 >> (8 * (v59 & 1)))) & 255));
 						}
 						e2 = v62;
 						v58[v59] = e2;
 					}
-					const v120 = [v58];
-					const v121 = (new Blob(v120, v44));
-					const v122 = (URL.createObjectURL(v121));
-					const v124 = (document.getElementById("play"));
-					if ((v124 === null)) {
+					const v122 = [v58];
+					const v123 = (new Blob(v122, v44));
+					const v124 = (URL.createObjectURL(v123));
+					const v126 = (document.getElementById("play"));
+					if ((v126 === null)) {
 					} else {
-						const v126 = (((x) => typeof HTMLMediaElement === "function" && x instanceof HTMLMediaElement ? x : null)(v124));
-						if ((v126 === null)) {
+						const v128 = (((x) => typeof HTMLMediaElement === "function" && x instanceof HTMLMediaElement ? x : null)(v126));
+						if ((v128 === null)) {
 						} else {
-							v126.src = v122;
+							v128.src = v124;
 						}
 					}
-					const v130 = (document.getElementById("keep"));
-					if ((v130 === null)) {
+					const v132 = (document.getElementById("keep"));
+					if ((v132 === null)) {
 					} else {
-						const v132 = (((x) => typeof HTMLAnchorElement === "function" && x instanceof HTMLAnchorElement ? x : null)(v130));
-						if ((v132 === null)) {
+						const v134 = (((x) => typeof HTMLAnchorElement === "function" && x instanceof HTMLAnchorElement ? x : null)(v132));
+						if ((v134 === null)) {
 						} else {
-							v132.href = v122;
+							v134.href = v124;
 						}
 					}
-					const v142 = ((((String(v8)) + " Hz, ") + (String(v39.length))) + " samples");
-					const v144 = (document.getElementById("state"));
-					if ((v144 === null)) {
+					const v144 = ((((String(v8)) + " Hz, ") + (String(v39.length))) + " samples");
+					const v146 = (document.getElementById("state"));
+					if ((v146 === null)) {
 					} else {
-						v144.textContent = v142;
+						v146.textContent = v144;
 					}
 				}
 				return;
 			};
-			const v149 = (v150) => {
-				const v152 = (document.getElementById("state"));
-				if ((v152 === null)) {
+			const v151 = (v152) => {
+				const v154 = (document.getElementById("state"));
+				if ((v154 === null)) {
 				} else {
-					v152.textContent = "not rendered";
+					v154.textContent = "not rendered";
 				}
 				return;
 			};
-			v35.then(v36, v149);
-			const v159 = (v160) => {
-				const v161 = (v3.selectedIndex);
-				const v164 = ((v161 === 0) ? 196 : ((v161 === 1) ? 440 : 659));
-				const v178 = (new OfflineAudioContext(1, 44100, 44100));
-				const v179 = (v178.createOscillator());
-				const v180 = (v178.createGain());
-				const v181 = (v179.frequency);
-				v181.value = (v164);
-				const v184 = (v180.gain);
-				v184.value = 0.5;
-				(v179.connect(v180));
-				const v188 = (v178.destination);
-				(v180.connect(v188));
-				v179.start();
-				const v191 = (v178.startRendering());
-				const v192 = (v193) => {
-					const v195 = (v193.getChannelData(0));
-					if ((v195.length <= 1048576)) {
-						const v200 = (({}));
-						v200.type = "audio/wav";
-						const v203 = v195.length;
-						const v207 = (36 + (2 * v203));
-						const v209 = (2 * v203);
-						const n3 = (44 + (2 * v203));
-						const v214 = new Uint8Array(n3);
-						for (let v215 = 0; v215 < n3; v215++) {
+			v35.then(v36, v151);
+			const v161 = (v162) => {
+				const v163 = (v3.selectedIndex);
+				const v166 = ((v163 === 0) ? 196 : ((v163 === 1) ? 440 : 659));
+				const v180 = (new OfflineAudioContext(1, 44100, 44100));
+				const v181 = (v180.createOscillator());
+				const v182 = (v180.createGain());
+				const v183 = (v181.frequency);
+				v183.value = (v166);
+				const v186 = (v182.gain);
+				v186.value = 0.5;
+				(v181.connect(v182));
+				const v190 = (v180.destination);
+				(v182.connect(v190));
+				v181.start();
+				const v193 = (v180.startRendering());
+				const v194 = (v195) => {
+					const v197 = (v195.getChannelData(0));
+					if ((v197.length <= 1048576)) {
+						const v202 = (({}));
+						v202.type = "audio/wav";
+						const v205 = v197.length;
+						const v209 = (36 + (2 * v205));
+						const v211 = (2 * v205);
+						const n3 = (44 + (2 * v205));
+						const v216 = new Uint8Array(n3);
+						for (let v217 = 0; v217 < n3; v217++) {
 							let e4;
-							let v218;
-							if ((v215 < 44)) {
-								const v231 = Uint32Array.of(1179011410, v207, 1163280727, 544501094, 16, 65537, 44100, 88200, 1048578, 1635017060, v209);
-								v218 = ((((v231[(v215 >> 2)] >> (8 * (v215 & 3)))) & 255));
+							let v220;
+							if ((v217 < 44)) {
+								const v233 = Uint32Array.of(1179011410, v209, 1163280727, 544501094, 16, 65537, 44100, 88200, 1048578, 1635017060, v211);
+								v220 = ((((v233[(v217 >> 2)] >> (8 * (v217 & 3)))) & 255));
 							} else {
-								const v252 = (Math.round(((Math.min(1, (Math.max(-1, v195[((v215 - 44) >> 1)])))) * 32767)));
-								let v254;
-								if ((Number.isSafeInteger(v252))) {
-									const v255 = (v252 + 0);
-									v254 = ((v255 < -32767) ? -32767 : ((v255 > 32767) ? 32767 : v255));
+								const v256 = (Math.round(((Math.min(1, (Math.max(-1, v197[((v217 - 44) >> 1)])))) * 32767)));
+								let v258;
+								if ((Number.isSafeInteger(v256))) {
+									const v259 = (v256 + 0);
+									v258 = ((v259 < -32767) ? -32767 : ((v259 > 32767) ? 32767 : v259));
 								} else {
-									v254 = 0;
+									v258 = 0;
 								}
-								v218 = ((((v254 >> (8 * (v215 & 1)))) & 255));
+								v220 = ((((v258 >> (8 * (v217 & 1)))) & 255));
 							}
-							e4 = v218;
-							v214[v215] = e4;
+							e4 = v220;
+							v216[v217] = e4;
 						}
-						const v276 = [v214];
-						const v277 = (new Blob(v276, v200));
-						const v278 = (URL.createObjectURL(v277));
-						const v280 = (document.getElementById("play"));
-						if ((v280 === null)) {
+						const v280 = [v216];
+						const v281 = (new Blob(v280, v202));
+						const v282 = (URL.createObjectURL(v281));
+						const v284 = (document.getElementById("play"));
+						if ((v284 === null)) {
 						} else {
-							const v282 = (((x) => typeof HTMLMediaElement === "function" && x instanceof HTMLMediaElement ? x : null)(v280));
-							if ((v282 === null)) {
+							const v286 = (((x) => typeof HTMLMediaElement === "function" && x instanceof HTMLMediaElement ? x : null)(v284));
+							if ((v286 === null)) {
 							} else {
-								v282.src = v278;
+								v286.src = v282;
 							}
 						}
-						const v286 = (document.getElementById("keep"));
-						if ((v286 === null)) {
+						const v290 = (document.getElementById("keep"));
+						if ((v290 === null)) {
 						} else {
-							const v288 = (((x) => typeof HTMLAnchorElement === "function" && x instanceof HTMLAnchorElement ? x : null)(v286));
-							if ((v288 === null)) {
+							const v292 = (((x) => typeof HTMLAnchorElement === "function" && x instanceof HTMLAnchorElement ? x : null)(v290));
+							if ((v292 === null)) {
 							} else {
-								v288.href = v278;
+								v292.href = v282;
 							}
 						}
-						const v298 = ((((String(v164)) + " Hz, ") + (String(v195.length))) + " samples");
-						const v300 = (document.getElementById("state"));
-						if ((v300 === null)) {
+						const v302 = ((((String(v166)) + " Hz, ") + (String(v197.length))) + " samples");
+						const v304 = (document.getElementById("state"));
+						if ((v304 === null)) {
 						} else {
-							v300.textContent = v298;
+							v304.textContent = v302;
 						}
 					}
 					return;
 				};
-				const v305 = (v306) => {
-					const v308 = (document.getElementById("state"));
-					if ((v308 === null)) {
+				const v309 = (v310) => {
+					const v312 = (document.getElementById("state"));
+					if ((v312 === null)) {
 					} else {
-						v308.textContent = "not rendered";
+						v312.textContent = "not rendered";
 					}
 					return;
 				};
-				v191.then(v192, v305);
+				v193.then(v194, v309);
 				return;
 			};
-			v3.addEventListener("change", v159);
+			v3.addEventListener("change", v161);
 		}
 	}
 	return;

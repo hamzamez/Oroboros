@@ -13,7 +13,7 @@ import "net/http/pprof"
 import "os"
 import "time"
 
-func GenMain() int {
+func GenMain() {
 	v3 := (flag.String("a", "127.0.0.1:8080", "the address"))
 	v7 := (flag.String("cgi", "", "a program that answers what is under /cgi/"))
 	v11 := (flag.String("env", "", "a variable of the server's that program is given"))
@@ -63,12 +63,11 @@ func GenMain() int {
 			log.Println(v62)
 		}
 		os.Exit(1)
-		return 1
+	} else {
+		v83 := (os.Stderr)
+		fmt.Fprintln(v83, "usage: serve [-a ADDRESS] [-cgi PROGRAM [-env NAME]] DIR")
+		flag.PrintDefaults()
+		os.Exit(2)
 	}
-	v83 := (os.Stderr)
-	fmt.Fprintln(v83, "usage: serve [-a ADDRESS] [-cgi PROGRAM [-env NAME]] DIR")
-	flag.PrintDefaults()
-	os.Exit(2)
-	return 2
 }
 

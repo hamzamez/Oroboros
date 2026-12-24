@@ -8,7 +8,7 @@ import "log"
 import "net/url"
 import "os"
 
-func GenMain() int {
+func GenMain() {
 	v0 := (os.Args)
 	log.SetFlags(0)
 	log.SetPrefix("urls: ")
@@ -66,19 +66,18 @@ func GenMain() int {
 				}
 				v18.Flush()
 				os.Exit(v23)
-				return v23
+			} else {
+				v74 := v0[1]
+				log.Printf("%s is no absolute URL", v74)
+				os.Exit(2)
 			}
-			v74 := v0[1]
-			log.Printf("%s is no absolute URL", v74)
+		} else {
+			log.Println(v12)
 			os.Exit(2)
-			return 2
 		}
-		log.Println(v12)
+	} else {
+		log.Println("usage: urls BASE")
 		os.Exit(2)
-		return 2
 	}
-	log.Println("usage: urls BASE")
-	os.Exit(2)
-	return 2
 }
 

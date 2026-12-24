@@ -8,7 +8,7 @@ import "go/token"
 import "os"
 import "strings"
 
-func GenMain() int {
+func GenMain() {
 	v0 := (os.Args)
 	v2 := make([]constant.Value, 1000)
 	var v5 int = 0
@@ -147,6 +147,5 @@ func GenMain() int {
 		v275 = 1
 	}
 	os.Exit(v275)
-	return v275
 }
 

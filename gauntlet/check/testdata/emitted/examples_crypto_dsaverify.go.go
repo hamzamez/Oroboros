@@ -13,7 +13,7 @@ import "io"
 import "math/big"
 import "os"
 
-func GenMain() int {
+func GenMain() {
 	v0 := (os.Args)
 	v1 := len(v0)
 	v3 := (v1 == 4)
@@ -223,6 +223,5 @@ func GenMain() int {
 		v23 = v73
 	}
 	os.Exit(v23)
-	return v23
 }
 

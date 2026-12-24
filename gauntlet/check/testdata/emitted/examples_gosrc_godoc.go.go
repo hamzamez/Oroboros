@@ -11,7 +11,7 @@ import "go/token"
 import "os"
 import "path/filepath"
 
-func GenMain() int {
+func GenMain() {
 	v0 := (os.Args)
 	v1 := len(v0)
 	v3 := (v1 == 2)
@@ -321,11 +321,10 @@ func GenMain() int {
 			v11 = 1
 		}
 		os.Exit(v11)
-		return v11
+	} else {
+		v420 := (os.Stderr)
+		fmt.Fprintln(v420, "usage: godoc DIR")
+		os.Exit(2)
 	}
-	v420 := (os.Stderr)
-	fmt.Fprintln(v420, "usage: godoc DIR")
-	os.Exit(2)
-	return 2
 }
 

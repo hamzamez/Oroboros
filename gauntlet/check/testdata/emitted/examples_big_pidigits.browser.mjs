@@ -25,10 +25,10 @@ export function genMain() {
 			v14 = (v46 ? "" : v39);
 			continue;
 		}
-		const v71 = ((2 * v12) + 1);
-		v10 = (((((((BigInt(2)) * v9)) + v10)) * (BigInt(v71))));
+		const v72 = ((2 * v12) + 1);
+		v10 = (((((((BigInt(2)) * v9)) + v10)) * (BigInt(v72))));
 		v9 = ((v9 * (BigInt(v12))));
-		v11 = ((v11 * (BigInt(v71))));
+		v11 = ((v11 * (BigInt(v72))));
 		v12 = (v12 + 1);
 		continue;
 	}

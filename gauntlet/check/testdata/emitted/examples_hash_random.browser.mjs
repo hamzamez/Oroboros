@@ -18,44 +18,44 @@ export function genMain() {
 			continue;
 		}
 		console.log((String(v15)));
-		let v52 = 0;
-		let v53 = (BigInt(42));
-		for (;; v52 = (v52 + 1)) {
-			if ((v52 >= v1)) {
+		let v53 = 0;
+		let v54 = (BigInt(42));
+		for (;; v53 = (v53 + 1)) {
+			if ((v53 >= v1)) {
 				break;
 			}
-			v53 = ((function(oroA, oroM){ const r = oroA % oroM; return r < 0n ? r + oroM : r; })(((((v53 * 47026247687942121848144207491837523525n)) + 117397592171526113268558934119004209487n)), 340282366920938463463374607431768211456n));
+			v54 = ((function(oroA, oroM){ const r = oroA % oroM; return r < 0n ? r + oroM : r; })(((((v54 * 47026247687942121848144207491837523525n)) + 117397592171526113268558934119004209487n)), 340282366920938463463374607431768211456n));
 			continue;
 		}
-		const v101 = ((((v53 >> BigInt(64))) ^ ((function(oroA, oroM){ const r = oroA % oroM; return r < 0n ? r + oroM : r; })(v53, 18446744073709551616n))));
-		const v104 = (Number(((v53 >> BigInt(122)))));
-		console.log((String(((((((v101 >> BigInt(v104))) | ((v101 << BigInt(((((((64 | 0) - (v104 | 0)) | 0)) & 63))))))) & 18446744073709551615n)))));
+		const v102 = ((((v54 >> BigInt(64))) ^ ((function(oroA, oroM){ const r = oroA % oroM; return r < 0n ? r + oroM : r; })(v54, 18446744073709551616n))));
+		const v105 = (Number(((v54 >> BigInt(122)))));
+		console.log((String(((((((v102 >> BigInt(v105))) | ((v102 << BigInt(((((((64 | 0) - (v105 | 0)) | 0)) & 63))))))) & 18446744073709551615n)))));
 		continue;
 	}
-	let v128 = 0;
-	let v129 = (((((BigInt(11400)) * (BigInt(1000000000000000)))) + (BigInt(714819323198485))));
-	let v127;
-	for (;; v128 = (v128 + 1)) {
-		if ((v128 >= 1000000)) {
-			v127 = ((v129 >> BigInt(64)));
+	let v130 = 0;
+	let v131 = (((((BigInt(11400)) * (BigInt(1000000000000000)))) + (BigInt(714819323198485))));
+	let v129;
+	for (;; v130 = (v130 + 1)) {
+		if ((v130 >= 1000000)) {
+			v129 = ((v131 >> BigInt(64)));
 			break;
 		}
-		v129 = ((function(oroA, oroM){ const r = oroA % oroM; return r < 0n ? r + oroM : r; })(((v129 * (((((BigInt(15750)) * (BigInt(1000000000000000)))) + (BigInt(249268501108917)))))), 340282366920938463463374607431768211456n));
+		v131 = ((function(oroA, oroM){ const r = oroA % oroM; return r < 0n ? r + oroM : r; })(((v131 * (((((BigInt(15750)) * (BigInt(1000000000000000)))) + (BigInt(249268501108917)))))), 340282366920938463463374607431768211456n));
 		continue;
 	}
-	console.log((String(v127)));
-	let v163 = 0;
-	let v164 = (BigInt(42));
-	for (;; v163 = (v163 + 1)) {
-		if ((v163 >= 1000000)) {
+	console.log((String(v129)));
+	let v166 = 0;
+	let v167 = (BigInt(42));
+	for (;; v166 = (v166 + 1)) {
+		if ((v166 >= 1000000)) {
 			break;
 		}
-		v164 = ((function(oroA, oroM){ const r = oroA % oroM; return r < 0n ? r + oroM : r; })(((((v164 * 47026247687942121848144207491837523525n)) + 117397592171526113268558934119004209487n)), 340282366920938463463374607431768211456n));
+		v167 = ((function(oroA, oroM){ const r = oroA % oroM; return r < 0n ? r + oroM : r; })(((((v167 * 47026247687942121848144207491837523525n)) + 117397592171526113268558934119004209487n)), 340282366920938463463374607431768211456n));
 		continue;
 	}
-	const v211 = ((((v164 >> BigInt(64))) ^ ((function(oroA, oroM){ const r = oroA % oroM; return r < 0n ? r + oroM : r; })(v164, 18446744073709551616n))));
-	const v214 = (Number(((v164 >> BigInt(122)))));
-	console.log((String(((((((v211 >> BigInt(v214))) | ((v211 << BigInt(((((((64 | 0) - (v214 | 0)) | 0)) & 63))))))) & 18446744073709551615n)))));
+	const v214 = ((((v167 >> BigInt(64))) ^ ((function(oroA, oroM){ const r = oroA % oroM; return r < 0n ? r + oroM : r; })(v167, 18446744073709551616n))));
+	const v217 = (Number(((v167 >> BigInt(122)))));
+	console.log((String(((((((v214 >> BigInt(v217))) | ((v214 << BigInt(((((((64 | 0) - (v217 | 0)) | 0)) & 63))))))) & 18446744073709551615n)))));
 	return;
 }
 

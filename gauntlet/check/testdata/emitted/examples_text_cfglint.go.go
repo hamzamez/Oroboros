@@ -10,7 +10,7 @@ import "unicode"
 
 var oroGengenMain_slot1_0 int
 
-func GenMain() int {
+func GenMain() {
 	oroGengenMain_slot1_0 = 0
 	v2 := (os.Args)
 	var v6 int = 1
@@ -50,165 +50,158 @@ func GenMain() int {
 			v80 := (v78 < 9007199254740992)
 			var v81 int
 			if v80 {
-				v83 := int(oroGengenMain_slot1_0)
-				v85 := (v83 + 1)
-				v81 = v85
+				v84 := (v78 + 1)
+				v81 = v84
 			} else {
-				v87 := int(oroGengenMain_slot1_0)
-				v81 = v87
+				v81 = v78
 			}
 			oroGengenMain_slot1_0 = v81
 			return
 		}
 		v37.Error = v70
-		var v92 int = 0
+		var v90 int = 0
 		for {
-			v93 := int(v37.Scan())
-			v94 := int(scanner.EOF)
-			if (v93 == v94) {
-				if ((!(v92 == 0)) && (!(v92 == 4))) {
-					var v122 string
-					if (v92 == 0) {
-						v122 = "a name"
+			v91 := int(v37.Scan())
+			v92 := int(scanner.EOF)
+			if (v91 == v92) {
+				if ((!(v90 == 0)) && (!(v90 == 4))) {
+					var v120 string
+					if (v90 == 0) {
+						v120 = "a name"
 					} else {
-						var v128 string
-						if (v92 == 1) {
-							v128 = "="
+						var v126 string
+						if (v90 == 1) {
+							v126 = "="
 						} else {
-							var v134 string
-							if (v92 == 2) {
-								v134 = "a value"
+							var v132 string
+							if (v90 == 2) {
+								v132 = "a value"
 							} else {
-								v134 = ";"
+								v132 = ";"
 							}
-							v128 = v134
+							v126 = v132
 						}
-						v122 = v128
+						v120 = v126
 					}
-					fmt.Printf("%s: %s\n", ((v37.Pos()).String()), (fmt.Sprintf("the file ends where %s was to be", v122)))
-					v146 := int(oroGengenMain_slot1_0)
-					v148 := (v146 < 9007199254740992)
-					var v149 int
-					if v148 {
-						v151 := int(oroGengenMain_slot1_0)
-						v153 := (v151 + 1)
-						v149 = v153
+					fmt.Printf("%s: %s\n", ((v37.Pos()).String()), (fmt.Sprintf("the file ends where %s was to be", v120)))
+					v144 := int(oroGengenMain_slot1_0)
+					v146 := (v144 < 9007199254740992)
+					var v147 int
+					if v146 {
+						v150 := (v144 + 1)
+						v147 = v150
 					} else {
-						v155 := int(oroGengenMain_slot1_0)
-						v149 = v155
+						v147 = v144
 					}
-					oroGengenMain_slot1_0 = v149
+					oroGengenMain_slot1_0 = v147
 				}
 				break
 			}
-			if (v92 == 4) {
-				var v164 int
-				if (v93 == 59) {
-					v164 = 0
+			if (v90 == 4) {
+				var v160 int
+				if (v91 == 59) {
+					v160 = 0
 				} else {
-					v164 = 4
+					v160 = 4
 				}
-				v92 = v164
+				v90 = v160
 				continue
 			}
-			var v172 bool
-			if (v92 == 0) {
-				v174 := int(scanner.Ident)
-				v172 = (v93 == v174)
+			var v168 bool
+			if (v90 == 0) {
+				v170 := int(scanner.Ident)
+				v168 = (v91 == v170)
 			} else {
-				var v179 bool
-				if (v92 == 1) {
-					v179 = (v93 == 61)
+				var v175 bool
+				if (v90 == 1) {
+					v175 = (v91 == 61)
 				} else {
-					var v186 bool
-					if (v92 == 2) {
-						v188 := int(scanner.Ident)
-						v186 = ((v93 == v188) || ((v93 == int(scanner.Int)) || ((v93 == int(scanner.Float)) || ((v93 == int(scanner.String)) || (v93 == int(scanner.RawString))))))
+					var v182 bool
+					if (v90 == 2) {
+						v184 := int(scanner.Ident)
+						v182 = ((v91 == v184) || ((v91 == int(scanner.Int)) || ((v91 == int(scanner.Float)) || ((v91 == int(scanner.String)) || (v91 == int(scanner.RawString))))))
 					} else {
-						v186 = (v93 == 59)
+						v182 = (v91 == 59)
 					}
-					v179 = v186
+					v175 = v182
 				}
-				v172 = v179
+				v168 = v175
 			}
-			if v172 {
-				var v227 int
-				if (v92 == 3) {
-					v227 = 0
+			if v168 {
+				var v223 int
+				if (v90 == 3) {
+					v223 = 0
 				} else {
-					v227 = (v92 + 1)
+					v223 = (v90 + 1)
 				}
-				v92 = v227
+				v90 = v223
 				continue
 			}
-			var v237 string
-			if (v92 == 0) {
-				v237 = "a name"
+			var v233 string
+			if (v90 == 0) {
+				v233 = "a name"
 			} else {
-				var v243 string
-				if (v92 == 1) {
-					v243 = "="
+				var v239 string
+				if (v90 == 1) {
+					v239 = "="
 				} else {
-					var v249 string
-					if (v92 == 2) {
-						v249 = "a value"
+					var v245 string
+					if (v90 == 2) {
+						v245 = "a value"
 					} else {
-						v249 = ";"
+						v245 = ";"
 					}
-					v243 = v249
+					v239 = v245
 				}
-				v237 = v243
+				v233 = v239
 			}
-			fmt.Printf("%s: %s\n", ((v37.Position).String()), (fmt.Sprintf("%s where %s was to be", (v37.TokenText()), v237)))
-			v261 := int(oroGengenMain_slot1_0)
-			v263 := (v261 < 9007199254740992)
-			var v264 int
-			if v263 {
-				v266 := int(oroGengenMain_slot1_0)
-				v268 := (v266 + 1)
-				v264 = v268
+			fmt.Printf("%s: %s\n", ((v37.Position).String()), (fmt.Sprintf("%s where %s was to be", (v37.TokenText()), v233)))
+			v257 := int(oroGengenMain_slot1_0)
+			v259 := (v257 < 9007199254740992)
+			var v260 int
+			if v259 {
+				v263 := (v257 + 1)
+				v260 = v263
 			} else {
-				v270 := int(oroGengenMain_slot1_0)
-				v264 = v270
+				v260 = v257
 			}
-			oroGengenMain_slot1_0 = v264
-			var v274 int
-			if (v93 == 59) {
-				v274 = 0
+			oroGengenMain_slot1_0 = v260
+			var v268 int
+			if (v91 == 59) {
+				v268 = 0
 			} else {
-				v274 = 4
+				v268 = 4
 			}
-			v92 = v274
+			v90 = v268
 			continue
 		}
 		v18.Close()
 		continue
 	}
-	v282 := len(v2)
-	v284 := (v282 < 2)
-	var v285 int
-	if v284 {
-		v287 := (os.Stderr)
-		fmt.Fprintln(v287, "usage: cfglint FILE...")
-		v285 = 2
+	v276 := len(v2)
+	v278 := (v276 < 2)
+	var v279 int
+	if v278 {
+		v281 := (os.Stderr)
+		fmt.Fprintln(v281, "usage: cfglint FILE...")
+		v279 = 2
 	} else {
-		var v294 int
+		var v288 int
 		if v7 {
-			v295 := int(oroGengenMain_slot1_0)
-			v297 := (v295 > 0)
-			var v298 int
-			if v297 {
-				v298 = 1
+			v289 := int(oroGengenMain_slot1_0)
+			v291 := (v289 > 0)
+			var v292 int
+			if v291 {
+				v292 = 1
 			} else {
-				v298 = 0
+				v292 = 0
 			}
-			v294 = v298
+			v288 = v292
 		} else {
-			v294 = 2
+			v288 = 2
 		}
-		v285 = v294
+		v279 = v288
 	}
-	os.Exit(v285)
-	return v285
+	os.Exit(v279)
 }
 

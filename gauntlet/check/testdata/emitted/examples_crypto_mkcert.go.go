@@ -21,7 +21,7 @@ import "time"
 var oroGenBig0, _ = new(big.Int).SetString("340282366920938463463374607431768211456", 10)
 var oroGenBig1, _ = new(big.Int).SetString("0", 10)
 
-func GenMain() int {
+func GenMain() {
 	v0 := (os.Args)
 	v1 := len(v0)
 	v3 := (v1 == 4)
@@ -733,6 +733,5 @@ func GenMain() int {
 		v12 = v144
 	}
 	os.Exit(v12)
-	return v12
 }
 

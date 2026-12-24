@@ -21,27 +21,27 @@ export function genMain() {
 		v17 = v5[v17];
 		continue;
 	}
-	let v48 = 0;
-	let v49 = 8;
-	let v50 = v5;
+	let v49 = 0;
+	let v50 = 8;
+	let v51 = v5;
 	for (;;) {
-		if ((v48 === 8)) {
+		if ((v49 === 8)) {
 			break;
 		}
-		const v62 = v50[v48];
-		v50[v48] = v49;
-		v49 = v48;
-		v48 = v62;
+		const v63 = v51[v49];
+		v51[v49] = v50;
+		v50 = v49;
+		v49 = v63;
 		continue;
 	}
-	let v72 = v49;
-	let v73 = 0;
-	for (;; v73 = (v73 + 1)) {
-		if (((v72 === 8) || (v73 >= 8))) {
+	let v73 = v50;
+	let v74 = 0;
+	for (;; v74 = (v74 + 1)) {
+		if (((v73 === 8) || (v74 >= 8))) {
 			return;
 		}
-		console.log((String(v72)));
-		v72 = v50[v72];
+		console.log((String(v73)));
+		v73 = v51[v73];
 		continue;
 	}
 }

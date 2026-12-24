@@ -7,7 +7,7 @@ import "fmt"
 import "io"
 import "os"
 
-func GenMain() int {
+func GenMain() {
 	v0 := (os.Args)
 	var v3 int = 1
 	var v2 bool
@@ -92,6 +92,5 @@ func GenMain() int {
 		v36 = v86
 	}
 	os.Exit(v36)
-	return v36
 }
 

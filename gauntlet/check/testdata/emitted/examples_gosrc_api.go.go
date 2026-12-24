@@ -13,7 +13,7 @@ import "os"
 import "path/filepath"
 import "strings"
 
-func GenMain() int {
+func GenMain() {
 	v0 := (os.Args)
 	v1 := len(v0)
 	v3 := (v1 == 2)
@@ -205,11 +205,10 @@ func GenMain() int {
 			v12 = 1
 		}
 		os.Exit(v12)
-		return v12
+	} else {
+		v242 := (os.Stderr)
+		fmt.Fprintln(v242, "usage: api DIR")
+		os.Exit(2)
 	}
-	v242 := (os.Stderr)
-	fmt.Fprintln(v242, "usage: api DIR")
-	os.Exit(2)
-	return 2
 }
 

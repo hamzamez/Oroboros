@@ -65,62 +65,62 @@ export function genMain() {
 			}
 			if ((v42 === 0)) {
 				const v54 = (v28.value);
-				const v55 = (v43.value);
-				const v57 = new Uint16Array(24);
-				let v60 = 0;
-				let v61 = v57;
-				for (;; v60 = (v60 + 1)) {
-					if ((v60 >= 24)) {
+				const v56 = (v43.value);
+				const v59 = new Uint16Array(24);
+				let v62 = 0;
+				let v63 = v59;
+				for (;; v62 = (v62 + 1)) {
+					if ((v62 >= 24)) {
 						break;
 					}
-					v61[v60] = 0;
+					v63[v62] = 0;
 					continue;
 				}
-				const v70 = (new TextEncoder().encode(v54));
-				let v77 = 0;
-				let v78 = 0;
+				const v72 = (new TextEncoder().encode((v54.toWellFormed())));
 				let v79 = 0;
-				let v80 = false;
-				let v81 = v61;
-				let v75;
-				for (;; v77 = (v77 + 1)) {
-					if (((v77 < v70.length) && (v78 < 24))) {
-						const v96 = v70[v77];
-						if (((48 <= v96) && (v96 <= 57))) {
-							const v114 = (((v79 * 10) + v96) - 48);
-							v79 = ((9999 < v114) ? 9999 : v114);
-							v80 = true;
+				let v80 = 0;
+				let v81 = 0;
+				let v82 = false;
+				let v83 = v63;
+				let v77;
+				for (;; v79 = (v79 + 1)) {
+					if (((v79 < v72.length) && (v80 < 24))) {
+						const v98 = v72[v79];
+						if (((48 <= v98) && (v98 <= 57))) {
+							const v116 = (((v81 * 10) + v98) - 48);
+							v81 = ((9999 < v116) ? 9999 : v116);
+							v82 = true;
 							continue;
 						}
-						let v122;
-						if (v80) {
-							v81[v78] = v79;
-							v122 = v81;
+						let v124;
+						if (v82) {
+							v83[v80] = v81;
+							v124 = v83;
 						} else {
-							v122 = v81;
+							v124 = v83;
 						}
-						v78 = (v80 ? (v78 + 1) : v78);
-						v79 = 0;
-						v80 = false;
-						v81 = v122;
+						v80 = (v82 ? (v80 + 1) : v80);
+						v81 = 0;
+						v82 = false;
+						v83 = v124;
 						continue;
 					}
-					if ((v80 && (v78 < 24))) {
-						v81[v78] = v79;
-						v75 = (v78 + 1);
+					if ((v82 && (v80 < 24))) {
+						v83[v80] = v81;
+						v77 = (v80 + 1);
 						break;
 					}
-					v75 = v78;
+					v77 = v80;
 					break;
 				}
-				let v145 = 0;
-				let v146 = 1;
 				let v147 = 0;
-				for (;; v145 = (v145 + 1)) {
-					if ((v145 < v75)) {
-						const v153 = v81[v145];
-						v146 = ((v146 < v153) ? v153 : v146);
-						v147 = (v147 + v81[v145]);
+				let v148 = 1;
+				let v149 = 0;
+				for (;; v147 = (v147 + 1)) {
+					if ((v147 < v77)) {
+						const v155 = v83[v147];
+						v148 = ((v148 < v155) ? v155 : v148);
+						v149 = (v149 + v83[v147]);
 						continue;
 					}
 					break;
@@ -128,85 +128,85 @@ export function genMain() {
 				v4.clearRect(0, 0, 400, 220);
 				v4.textAlign = ("center");
 				v4.font = "12px sans-serif";
-				v4.fillStyle = v55;
-				if ((v75 > 0)) {
-					const v178 = ((Math.trunc(400 / v75) + 0));
-					let v180 = 0;
-					for (;; v180 = (v180 + 1)) {
-						if ((v180 < v75)) {
-							const v187 = ((Math.trunc((v81[v180] * 180) / v146) + 0));
-							v4.fillRect((((v180 * v178) + (v178 >> 3))), ((200 - v187)), ((v178 - (v178 >> 2))), (v187));
-							v4.fillText((String(v81[v180])), (((v180 * v178) + (v178 >> 1))), (((200 - v187) - 4)));
+				v4.fillStyle = (v56.toWellFormed());
+				if ((v77 > 0)) {
+					const v180 = ((Math.trunc(400 / v77) + 0));
+					let v182 = 0;
+					for (;; v182 = (v182 + 1)) {
+						if ((v182 < v77)) {
+							const v189 = ((Math.trunc((v83[v182] * 180) / v148) + 0));
+							v4.fillRect((((v182 * v180) + (v180 >> 3))), ((200 - v189)), ((v180 - (v180 >> 2))), (v189));
+							v4.fillText((String(v83[v182])), (((v182 * v180) + (v180 >> 1))), (((200 - v189) - 4)));
 							continue;
 						}
 						break;
 					}
-					const v226 = (200 - (((v147 * 180)) / ((v75 * v146))));
-					const v229 = [4, 4];
-					v4.setLineDash(v229);
+					const v228 = (200 - (((v149 * 180)) / ((v77 * v148))));
+					const v231 = [4, 4];
+					v4.setLineDash(v231);
 					v4.beginPath();
-					v4.moveTo(0, v226);
-					v4.lineTo(400, v226);
+					v4.moveTo(0, v228);
+					v4.lineTo(400, v228);
 					v4.stroke();
 				}
-				const v239 = (v240) => {
-					const v241 = (v28.value);
-					const v242 = (v43.value);
-					const v244 = new Uint16Array(24);
-					let v247 = 0;
-					let v248 = v244;
-					for (;; v247 = (v247 + 1)) {
-						if ((v247 >= 24)) {
+				const v241 = (v242) => {
+					const v243 = (v28.value);
+					const v245 = (v43.value);
+					const v248 = new Uint16Array(24);
+					let v251 = 0;
+					let v252 = v248;
+					for (;; v251 = (v251 + 1)) {
+						if ((v251 >= 24)) {
 							break;
 						}
-						v248[v247] = 0;
+						v252[v251] = 0;
 						continue;
 					}
-					const v257 = (new TextEncoder().encode(v241));
-					let v264 = 0;
-					let v265 = 0;
-					let v266 = 0;
-					let v267 = false;
-					let v268 = v248;
-					let v262;
-					for (;; v264 = (v264 + 1)) {
-						if (((v264 < v257.length) && (v265 < 24))) {
-							const v283 = v257[v264];
-							if (((48 <= v283) && (v283 <= 57))) {
-								const v301 = (((v266 * 10) + v283) - 48);
-								v266 = ((9999 < v301) ? 9999 : v301);
-								v267 = true;
+					const v261 = (new TextEncoder().encode((v243.toWellFormed())));
+					let v268 = 0;
+					let v269 = 0;
+					let v270 = 0;
+					let v271 = false;
+					let v272 = v252;
+					let v266;
+					for (;; v268 = (v268 + 1)) {
+						if (((v268 < v261.length) && (v269 < 24))) {
+							const v287 = v261[v268];
+							if (((48 <= v287) && (v287 <= 57))) {
+								const v305 = (((v270 * 10) + v287) - 48);
+								v270 = ((9999 < v305) ? 9999 : v305);
+								v271 = true;
 								continue;
 							}
-							let v309;
-							if (v267) {
-								v268[v265] = v266;
-								v309 = v268;
+							let v313;
+							if (v271) {
+								v272[v269] = v270;
+								v313 = v272;
 							} else {
-								v309 = v268;
+								v313 = v272;
 							}
-							v265 = (v267 ? (v265 + 1) : v265);
-							v266 = 0;
-							v267 = false;
-							v268 = v309;
+							v269 = (v271 ? (v269 + 1) : v269);
+							v270 = 0;
+							v271 = false;
+							v272 = v313;
 							continue;
 						}
-						if ((v267 && (v265 < 24))) {
-							v268[v265] = v266;
-							v262 = (v265 + 1);
+						if ((v271 && (v269 < 24))) {
+							v272[v269] = v270;
+							v266 = (v269 + 1);
 							break;
 						}
-						v262 = v265;
+						v266 = v269;
 						break;
 					}
-					let v332 = 0;
-					let v333 = 1;
-					let v334 = 0;
-					for (;; v332 = (v332 + 1)) {
-						if ((v332 < v262)) {
-							const v340 = v268[v332];
-							v333 = ((v333 < v340) ? v340 : v333);
-							v334 = (v334 + v268[v332]);
+					let v336 = 0;
+					let v337 = 1;
+					let v338 = 0;
+					for (;; v336 = (v336 + 1)) {
+						if ((v336 < v266)) {
+							const v344 = v272[v336];
+							v337 = ((v337 < v344) ? v344 : v337);
+							v338 = (v338 + v272[v336]);
 							continue;
 						}
 						break;
@@ -214,88 +214,88 @@ export function genMain() {
 					v4.clearRect(0, 0, 400, 220);
 					v4.textAlign = ("center");
 					v4.font = "12px sans-serif";
-					v4.fillStyle = v242;
-					if ((v262 > 0)) {
-						const v365 = ((Math.trunc(400 / v262) + 0));
-						let v367 = 0;
-						for (;; v367 = (v367 + 1)) {
-							if ((v367 < v262)) {
-								const v374 = ((Math.trunc((v268[v367] * 180) / v333) + 0));
-								v4.fillRect((((v367 * v365) + (v365 >> 3))), ((200 - v374)), ((v365 - (v365 >> 2))), (v374));
-								v4.fillText((String(v268[v367])), (((v367 * v365) + (v365 >> 1))), (((200 - v374) - 4)));
+					v4.fillStyle = (v245.toWellFormed());
+					if ((v266 > 0)) {
+						const v369 = ((Math.trunc(400 / v266) + 0));
+						let v371 = 0;
+						for (;; v371 = (v371 + 1)) {
+							if ((v371 < v266)) {
+								const v378 = ((Math.trunc((v272[v371] * 180) / v337) + 0));
+								v4.fillRect((((v371 * v369) + (v369 >> 3))), ((200 - v378)), ((v369 - (v369 >> 2))), (v378));
+								v4.fillText((String(v272[v371])), (((v371 * v369) + (v369 >> 1))), (((200 - v378) - 4)));
 								continue;
 							}
 							break;
 						}
-						const v413 = (200 - (((v334 * 180)) / ((v262 * v333))));
-						const v416 = [4, 4];
-						v4.setLineDash(v416);
+						const v417 = (200 - (((v338 * 180)) / ((v266 * v337))));
+						const v420 = [4, 4];
+						v4.setLineDash(v420);
 						v4.beginPath();
-						v4.moveTo(0, v413);
-						v4.lineTo(400, v413);
+						v4.moveTo(0, v417);
+						v4.lineTo(400, v417);
 						v4.stroke();
 					}
 					return;
 				};
-				v28.addEventListener("input", v239);
-				const v428 = (v429) => {
-					const v430 = (v28.value);
-					const v431 = (v43.value);
-					const v433 = new Uint16Array(24);
-					let v436 = 0;
-					let v437 = v433;
-					for (;; v436 = (v436 + 1)) {
-						if ((v436 >= 24)) {
+				v28.addEventListener("input", v241);
+				const v432 = (v433) => {
+					const v434 = (v28.value);
+					const v436 = (v43.value);
+					const v439 = new Uint16Array(24);
+					let v442 = 0;
+					let v443 = v439;
+					for (;; v442 = (v442 + 1)) {
+						if ((v442 >= 24)) {
 							break;
 						}
-						v437[v436] = 0;
+						v443[v442] = 0;
 						continue;
 					}
-					const v446 = (new TextEncoder().encode(v430));
-					let v453 = 0;
-					let v454 = 0;
-					let v455 = 0;
-					let v456 = false;
-					let v457 = v437;
-					let v451;
-					for (;; v453 = (v453 + 1)) {
-						if (((v453 < v446.length) && (v454 < 24))) {
-							const v472 = v446[v453];
-							if (((48 <= v472) && (v472 <= 57))) {
-								const v490 = (((v455 * 10) + v472) - 48);
-								v455 = ((9999 < v490) ? 9999 : v490);
-								v456 = true;
+					const v452 = (new TextEncoder().encode((v434.toWellFormed())));
+					let v459 = 0;
+					let v460 = 0;
+					let v461 = 0;
+					let v462 = false;
+					let v463 = v443;
+					let v457;
+					for (;; v459 = (v459 + 1)) {
+						if (((v459 < v452.length) && (v460 < 24))) {
+							const v478 = v452[v459];
+							if (((48 <= v478) && (v478 <= 57))) {
+								const v496 = (((v461 * 10) + v478) - 48);
+								v461 = ((9999 < v496) ? 9999 : v496);
+								v462 = true;
 								continue;
 							}
-							let v498;
-							if (v456) {
-								v457[v454] = v455;
-								v498 = v457;
+							let v504;
+							if (v462) {
+								v463[v460] = v461;
+								v504 = v463;
 							} else {
-								v498 = v457;
+								v504 = v463;
 							}
-							v454 = (v456 ? (v454 + 1) : v454);
-							v455 = 0;
-							v456 = false;
-							v457 = v498;
+							v460 = (v462 ? (v460 + 1) : v460);
+							v461 = 0;
+							v462 = false;
+							v463 = v504;
 							continue;
 						}
-						if ((v456 && (v454 < 24))) {
-							v457[v454] = v455;
-							v451 = (v454 + 1);
+						if ((v462 && (v460 < 24))) {
+							v463[v460] = v461;
+							v457 = (v460 + 1);
 							break;
 						}
-						v451 = v454;
+						v457 = v460;
 						break;
 					}
-					let v521 = 0;
-					let v522 = 1;
-					let v523 = 0;
-					for (;; v521 = (v521 + 1)) {
-						if ((v521 < v451)) {
-							const v529 = v457[v521];
-							v522 = ((v522 < v529) ? v529 : v522);
-							v523 = (v523 + v457[v521]);
+					let v527 = 0;
+					let v528 = 1;
+					let v529 = 0;
+					for (;; v527 = (v527 + 1)) {
+						if ((v527 < v457)) {
+							const v535 = v463[v527];
+							v528 = ((v528 < v535) ? v535 : v528);
+							v529 = (v529 + v463[v527]);
 							continue;
 						}
 						break;
@@ -303,30 +303,30 @@ export function genMain() {
 					v4.clearRect(0, 0, 400, 220);
 					v4.textAlign = ("center");
 					v4.font = "12px sans-serif";
-					v4.fillStyle = v431;
-					if ((v451 > 0)) {
-						const v554 = ((Math.trunc(400 / v451) + 0));
-						let v556 = 0;
-						for (;; v556 = (v556 + 1)) {
-							if ((v556 < v451)) {
-								const v563 = ((Math.trunc((v457[v556] * 180) / v522) + 0));
-								v4.fillRect((((v556 * v554) + (v554 >> 3))), ((200 - v563)), ((v554 - (v554 >> 2))), (v563));
-								v4.fillText((String(v457[v556])), (((v556 * v554) + (v554 >> 1))), (((200 - v563) - 4)));
+					v4.fillStyle = (v436.toWellFormed());
+					if ((v457 > 0)) {
+						const v560 = ((Math.trunc(400 / v457) + 0));
+						let v562 = 0;
+						for (;; v562 = (v562 + 1)) {
+							if ((v562 < v457)) {
+								const v569 = ((Math.trunc((v463[v562] * 180) / v528) + 0));
+								v4.fillRect((((v562 * v560) + (v560 >> 3))), ((200 - v569)), ((v560 - (v560 >> 2))), (v569));
+								v4.fillText((String(v463[v562])), (((v562 * v560) + (v560 >> 1))), (((200 - v569) - 4)));
 								continue;
 							}
 							break;
 						}
-						const v602 = (200 - (((v523 * 180)) / ((v451 * v522))));
-						const v605 = [4, 4];
-						v4.setLineDash(v605);
+						const v608 = (200 - (((v529 * 180)) / ((v457 * v528))));
+						const v611 = [4, 4];
+						v4.setLineDash(v611);
 						v4.beginPath();
-						v4.moveTo(0, v602);
-						v4.lineTo(400, v602);
+						v4.moveTo(0, v608);
+						v4.lineTo(400, v608);
 						v4.stroke();
 					}
 					return;
 				};
-				v43.addEventListener("input", v428);
+				v43.addEventListener("input", v432);
 			}
 		}
 	}

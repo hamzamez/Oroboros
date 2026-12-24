@@ -12,7 +12,7 @@ import "io"
 import "os"
 import "testing/iotest"
 
-func GenMain() int {
+func GenMain() {
 	v0 := (os.Args)
 	v1 := len(v0)
 	v3 := (v1 == 2)
@@ -166,16 +166,15 @@ func GenMain() int {
 				v240 = 0
 			}
 			os.Exit(v240)
-			return v240
+		} else {
+			v248 := (os.Stderr)
+			fmt.Fprintln(v248, "cuts:", v8)
+			os.Exit(1)
 		}
-		v248 := (os.Stderr)
-		fmt.Fprintln(v248, "cuts:", v8)
-		os.Exit(1)
-		return 1
+	} else {
+		v256 := (os.Stderr)
+		fmt.Fprintln(v256, "usage: cuts FILE.gz")
+		os.Exit(2)
 	}
-	v256 := (os.Stderr)
-	fmt.Fprintln(v256, "usage: cuts FILE.gz")
-	os.Exit(2)
-	return 2
 }
 

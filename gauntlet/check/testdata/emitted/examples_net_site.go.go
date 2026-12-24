@@ -11,7 +11,7 @@ import "net/url"
 import "os"
 import "strings"
 
-func GenMain() int {
+func GenMain() {
 	v0 := (os.Args)
 	v1 := len(v0)
 	v3 := (v1 == 2)
@@ -99,11 +99,10 @@ func GenMain() int {
 		}
 		v12.Flush()
 		os.Exit(v17)
-		return v17
+	} else {
+		v104 := (os.Stderr)
+		fmt.Fprintln(v104, "usage: site DIR < PATHS")
+		os.Exit(2)
 	}
-	v104 := (os.Stderr)
-	fmt.Fprintln(v104, "usage: site DIR < PATHS")
-	os.Exit(2)
-	return 2
 }
 

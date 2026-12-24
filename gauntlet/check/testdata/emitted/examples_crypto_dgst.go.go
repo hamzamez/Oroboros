@@ -16,7 +16,7 @@ import "fmt"
 import "io"
 import "os"
 
-func GenMain() int {
+func GenMain() {
 	v0 := (os.Args)
 	v1 := len(v0)
 	v3 := (v1 == 5)
@@ -491,6 +491,5 @@ func GenMain() int {
 		v12 = v395
 	}
 	os.Exit(v12)
-	return v12
 }
 

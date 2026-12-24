@@ -39,23 +39,23 @@ export function genMain() {
 										const v55 = (document.createElement("li"));
 										const v56 = (v50.getCueAsHTML());
 										const v57 = (v56.textContent);
-										const v65 = (v50.startTime);
-										const v67 = (Math.floor((v65 + 0)));
-										let v69;
-										if ((Number.isSafeInteger(v67))) {
-											const v70 = (v67 + 0);
-											const v73 = ((v70 < 0) ? "?" : ((((String(((Math.trunc(v70 / 60) + 0)))) + ":") + (((((v70 % 60) + 0)) < 10) ? "0" : "")) + (String((((v70 % 60) + 0))))));
-											v69 = v73;
+										const v66 = (v50.startTime);
+										const v68 = (Math.floor((v66 + 0)));
+										let v70;
+										if ((Number.isSafeInteger(v68))) {
+											const v71 = (v68 + 0);
+											const v74 = ((v71 < 0) ? "?" : ((((String(((Math.trunc(v71 / 60) + 0)))) + ":") + (((((v71 % 60) + 0)) < 10) ? "0" : "")) + (String((((v71 % 60) + 0))))));
+											v70 = v74;
 										} else {
-											v69 = "?";
+											v70 = "?";
 										}
-										v55.textContent = ((v69 + " ") + ((v57 === null) ? "" : v57));
-										const v102 = (v103) => {
-											const v104 = (v50.startTime);
-											v11.currentTime = (v104 + 0);
+										v55.textContent = ((v70 + " ") + ((v57 === null) ? "" : (v57.toWellFormed())));
+										const v103 = (v104) => {
+											const v105 = (v50.startTime);
+											v11.currentTime = (v105 + 0);
 											return;
 										};
-										v55.addEventListener("click", v102);
+										v55.addEventListener("click", v103);
 										(v24.appendChild(v55));
 									}
 									continue;
@@ -65,15 +65,15 @@ export function genMain() {
 						return;
 					};
 					v15.addEventListener("load", v21);
-					const v115 = (v116) => {
-						const v118 = (document.getElementById("state"));
-						if ((v118 === null)) {
+					const v116 = (v117) => {
+						const v119 = (document.getElementById("state"));
+						if ((v119 === null)) {
 						} else {
-							v118.textContent = "no subtitles";
+							v119.textContent = "no subtitles";
 						}
 						return;
 					};
-					v15.addEventListener("error", v115);
+					v15.addEventListener("error", v116);
 					v19.mode = ("hidden");
 				}
 			}

@@ -11,7 +11,7 @@ import "strconv"
 import "strings"
 import "time"
 
-func GenMain() int {
+func GenMain() {
 	v0 := (os.Args)
 	v1 := len(v0)
 	v3 := (v1 == 5)
@@ -193,6 +193,5 @@ func GenMain() int {
 		v27 = v77
 	}
 	os.Exit(v27)
-	return v27
 }
 

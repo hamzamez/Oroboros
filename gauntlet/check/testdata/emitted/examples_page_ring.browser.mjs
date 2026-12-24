@@ -50,90 +50,90 @@ export function genMain() {
 									v71 = "";
 								} else {
 									const v75 = (v69.textContent);
-									v71 = ((v75 === null) ? "" : v75);
+									v71 = ((v75 === null) ? "" : (v75.toWellFormed()));
 								}
 								v63 = v71;
 							}
 							v57 = v63;
 						}
-						const v81 = (new TextEncoder().encode(v57));
-						let v85 = 0;
+						const v82 = (new TextEncoder().encode(v57));
 						let v86 = 0;
-						for (;; v85 = (v85 + 1)) {
-							if (((v85 < v81.length) && (v86 < 10000))) {
-								const v101 = v81[v85];
-								if (((48 <= v101) && (v101 <= 57))) {
-									v86 = (((v86 * 10) + v101) - 48);
+						let v87 = 0;
+						for (;; v86 = (v86 + 1)) {
+							if (((v86 < v82.length) && (v87 < 10000))) {
+								const v102 = v82[v86];
+								if (((48 <= v102) && (v102 <= 57))) {
+									v87 = (((v87 * 10) + v102) - 48);
 									continue;
 								}
 								break;
 							}
 							break;
 						}
-						v45[v43] = v86;
-						v44 = (v44 + v86);
+						v45[v43] = v87;
+						v44 = (v44 + v87);
 						continue;
 					}
 					break;
 				}
 				if (((0 < v44) && (v44 <= 6399936))) {
-					let v137 = 0;
 					let v138 = 0;
-					for (;; v137 = (v137 + 1)) {
-						if (((v137 < v43) && (v45[v137] <= v44))) {
-							if ((v45[v137] > 0)) {
-								const v154 = (v23.item(v137));
-								let v156;
-								if ((v154 === null)) {
-									v156 = "";
+					let v139 = 0;
+					for (;; v138 = (v138 + 1)) {
+						if (((v138 < v43) && (v45[v138] <= v44))) {
+							if ((v45[v138] > 0)) {
+								const v155 = (v23.item(v138));
+								let v157;
+								if ((v155 === null)) {
+									v157 = "";
 								} else {
-									const v160 = (((x) => typeof HTMLTableRowElement === "function" && x instanceof HTMLTableRowElement ? x : null)(v154));
-									let v162;
-									if ((v160 === null)) {
-										v162 = "";
+									const v161 = (((x) => typeof HTMLTableRowElement === "function" && x instanceof HTMLTableRowElement ? x : null)(v155));
+									let v163;
+									if ((v161 === null)) {
+										v163 = "";
 									} else {
-										const v166 = (v160.cells);
-										const v168 = (v166.item(0));
-										let v170;
-										if ((v168 === null)) {
-											v170 = "";
+										const v167 = (v161.cells);
+										const v169 = (v167.item(0));
+										let v171;
+										if ((v169 === null)) {
+											v171 = "";
 										} else {
-											const v174 = (v168.textContent);
-											v170 = ((v174 === null) ? "" : v174);
+											const v175 = (v169.textContent);
+											v171 = ((v175 === null) ? "" : (v175.toWellFormed()));
 										}
-										v162 = v170;
+										v163 = v171;
 									}
-									v156 = v162;
+									v157 = v163;
 								}
-								const v180 = v45[v137];
-								const v186 = (document.createElementNS("http://www.w3.org/2000/svg", "circle"));
-								const v189 = (document.createElementNS("http://www.w3.org/2000/svg", "title"));
-								const v190 = (((x) => typeof SVGCircleElement === "function" && x instanceof SVGCircleElement ? x : null)(v186));
-								if ((v190 === null)) {
+								const v182 = v45[v138];
+								const v188 = (document.createElementNS("http://www.w3.org/2000/svg", "circle"));
+								const v191 = (document.createElementNS("http://www.w3.org/2000/svg", "title"));
+								const v192 = (((x) => typeof SVGCircleElement === "function" && x instanceof SVGCircleElement ? x : null)(v188));
+								if ((v192 === null)) {
 								} else {
-									const v194 = (v190.cx);
-									const v195 = (v194.baseVal);
-									v195.value = 50;
-									const v198 = (v190.cy);
-									const v199 = (v198.baseVal);
-									v199.value = 50;
-									const v202 = (v190.r);
-									const v203 = (v202.baseVal);
-									v203.value = 40;
+									const v196 = (v192.cx);
+									const v197 = (v196.baseVal);
+									v197.value = 50;
+									const v200 = (v192.cy);
+									const v201 = (v200.baseVal);
+									v201.value = 50;
+									const v204 = (v192.r);
+									const v205 = (v204.baseVal);
+									v205.value = 40;
 								}
-								let v208;
-								try { v186.setAttribute("pathLength", (String(v44))); v208 = null; } catch ($oroE) { v208 = $oroE; }
-								let v216;
-								try { v186.setAttribute("stroke-dasharray", (((String(v180)) + " ") + (String((v44 - v180))))); v216 = null; } catch ($oroE) { v216 = $oroE; }
-								let v221;
-								try { v186.setAttribute("stroke-dashoffset", ("-" + (String(v138)))); v221 = null; } catch ($oroE) { v221 = $oroE; }
-								let v228;
-								try { v186.setAttribute("stroke", (("hsl(" + (String(((Math.trunc((v137 * 360) / v43) + 0))))) + " 70% 50%)")); v228 = null; } catch ($oroE) { v228 = $oroE; }
-								v189.textContent = (((((((v156 + ": ") + (String(v180))) + " of ") + (String(v44))) + ", ") + (String(((Math.trunc(((200 * v180) + v44) / (2 * v44)) + 0))))) + "%");
-								(v186.appendChild(v189));
-								(v16.appendChild(v186));
+								let v210;
+								try { v188.setAttribute("pathLength", (String(v44))); v210 = null; } catch ($oroE) { v210 = $oroE; }
+								let v218;
+								try { v188.setAttribute("stroke-dasharray", (((String(v182)) + " ") + (String((v44 - v182))))); v218 = null; } catch ($oroE) { v218 = $oroE; }
+								let v223;
+								try { v188.setAttribute("stroke-dashoffset", ("-" + (String(v139)))); v223 = null; } catch ($oroE) { v223 = $oroE; }
+								let v230;
+								try { v188.setAttribute("stroke", (("hsl(" + (String(((Math.trunc((v138 * 360) / v43) + 0))))) + " 70% 50%)")); v230 = null; } catch ($oroE) { v230 = $oroE; }
+								v191.textContent = (((((((v157 + ": ") + (String(v182))) + " of ") + (String(v44))) + ", ") + (String(((Math.trunc(((200 * v182) + v44) / (2 * v44)) + 0))))) + "%");
+								(v188.appendChild(v191));
+								(v16.appendChild(v188));
 							}
-							v138 = (v138 + v45[v137]);
+							v139 = (v139 + v45[v138]);
 							continue;
 						}
 						break;

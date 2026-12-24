@@ -58,107 +58,107 @@ export function genMain() {
 				const v48 = (v4.getShaderInfoLog(v31));
 				v33 = 1;
 				v34 = null;
-				v35 = ((v48 === null) ? "the context is lost" : v48);
+				v35 = ((v48 === null) ? "the context is lost" : (v48.toWellFormed()));
 			}
 		}
-		let v56;
 		let v57;
 		let v58;
+		let v59;
 		if ((v33 === 0)) {
-			const v61 = (v4.createShader((WebGLRenderingContext.FRAGMENT_SHADER)));
-			let v63;
+			const v62 = (v4.createShader((WebGLRenderingContext.FRAGMENT_SHADER)));
 			let v64;
 			let v65;
-			if ((v61 === null)) {
-				v63 = 1;
-				v64 = null;
-				v65 = "the context is lost";
+			let v66;
+			if ((v62 === null)) {
+				v64 = 1;
+				v65 = null;
+				v66 = "the context is lost";
 			} else {
-				v4.shaderSource(v61, "precision mediump float; void main() { gl_FragColor = vec4(1.0, 0.5, 0.0, 1.0); }");
-				v4.compileShader(v61);
-				const v73 = (v4.getShaderParameter(v61, (WebGLRenderingContext.COMPILE_STATUS)));
-				if ((v73 === true)) {
-					v63 = 0;
-					v64 = v61;
-					v65 = "";
+				v4.shaderSource(v62, "precision mediump float; void main() { gl_FragColor = vec4(1.0, 0.5, 0.0, 1.0); }");
+				v4.compileShader(v62);
+				const v74 = (v4.getShaderParameter(v62, (WebGLRenderingContext.COMPILE_STATUS)));
+				if ((v74 === true)) {
+					v64 = 0;
+					v65 = v62;
+					v66 = "";
 				} else {
-					const v78 = (v4.getShaderInfoLog(v61));
-					v63 = 1;
-					v64 = null;
-					v65 = ((v78 === null) ? "the context is lost" : v78);
+					const v79 = (v4.getShaderInfoLog(v62));
+					v64 = 1;
+					v65 = null;
+					v66 = ((v79 === null) ? "the context is lost" : (v79.toWellFormed()));
 				}
 			}
-			if ((v63 === 0)) {
-				const v87 = (v4.createProgram());
-				v4.attachShader(v87, v34);
-				v4.attachShader(v87, v64);
-				v4.linkProgram(v87);
-				const v92 = (v4.getProgramParameter(v87, (WebGLRenderingContext.LINK_STATUS)));
-				if ((v92 === true)) {
-					v56 = 0;
-					v57 = v87;
-					v58 = "";
+			if ((v64 === 0)) {
+				const v89 = (v4.createProgram());
+				v4.attachShader(v89, v34);
+				v4.attachShader(v89, v65);
+				v4.linkProgram(v89);
+				const v94 = (v4.getProgramParameter(v89, (WebGLRenderingContext.LINK_STATUS)));
+				if ((v94 === true)) {
+					v57 = 0;
+					v58 = v89;
+					v59 = "";
 				} else {
-					const v97 = (v4.getProgramInfoLog(v87));
-					v56 = 1;
-					v57 = null;
-					v58 = ((v97 === null) ? "the context is lost" : v97);
+					const v99 = (v4.getProgramInfoLog(v89));
+					v57 = 1;
+					v58 = null;
+					v59 = ((v99 === null) ? "the context is lost" : (v99.toWellFormed()));
 				}
 			} else {
-				v56 = 1;
-				v57 = null;
-				v58 = v65;
+				v57 = 1;
+				v58 = null;
+				v59 = v66;
 			}
 		} else {
-			v56 = 1;
-			v57 = null;
-			v58 = v35;
+			v57 = 1;
+			v58 = null;
+			v59 = v35;
 		}
-		if ((v56 === 1)) {
-			const v113 = (document.getElementById("why"));
-			if ((v113 === null)) {
+		if ((v57 === 1)) {
+			const v116 = (document.getElementById("why"));
+			if ((v116 === null)) {
 			} else {
-				v113.textContent = v58;
+				v116.textContent = v59;
 			}
 		} else {
-			const v118 = (v4.createBuffer());
-			v4.bindBuffer((WebGLRenderingContext.ARRAY_BUFFER), v118);
-			const v122 = orotbl32bdbb127c7802dd_Uint8Array;
-			v4.bufferData((WebGLRenderingContext.ARRAY_BUFFER), v122, (WebGLRenderingContext.STATIC_DRAW));
-			v4.useProgram(v57);
-			const v126 = (v4.getAttribLocation(v57, "at"));
-			if ((v126 >= 0)) {
-				v4.enableVertexAttribArray(v126);
-				v4.vertexAttribPointer(v126, 2, (WebGLRenderingContext.BYTE), true, 0, 0);
+			const v121 = (v4.createBuffer());
+			v4.bindBuffer((WebGLRenderingContext.ARRAY_BUFFER), v121);
+			const v125 = orotbl32bdbb127c7802dd_Uint8Array;
+			v4.bufferData((WebGLRenderingContext.ARRAY_BUFFER), v125, (WebGLRenderingContext.STATIC_DRAW));
+			v4.useProgram(v58);
+			const v129 = (v4.getAttribLocation(v58, "at"));
+			if ((v129 >= 0)) {
+				v4.enableVertexAttribArray(v129);
+				v4.vertexAttribPointer(v129, 2, (WebGLRenderingContext.BYTE), true, 0, 0);
 			}
 			v4.clearColor(0, 0, 0, 1);
 			v4.clear((WebGLRenderingContext.COLOR_BUFFER_BIT));
 			v4.drawArrays((WebGLRenderingContext.TRIANGLES), 0, 3);
-			const v150 = new Uint8Array(16384);
-			let v153 = 0;
-			let v154 = v150;
-			for (;; v153 = (v153 + 1)) {
-				if ((v153 >= 16384)) {
+			const v153 = new Uint8Array(16384);
+			let v156 = 0;
+			let v157 = v153;
+			for (;; v156 = (v156 + 1)) {
+				if ((v156 >= 16384)) {
 					break;
 				}
-				v154[v153] = 0;
+				v157[v156] = 0;
 				continue;
 			}
-			v4.readPixels(0, 0, 64, 64, (WebGLRenderingContext.RGBA), (WebGLRenderingContext.UNSIGNED_BYTE), v154);
-			let v173 = 0;
-			let v174 = 0;
-			for (;; v173 = (v173 + 1)) {
-				if ((v173 < 4096)) {
-					v174 = ((v154[(4 * v173)] > 0) ? (v174 + 1) : v174);
+			v4.readPixels(0, 0, 64, 64, (WebGLRenderingContext.RGBA), (WebGLRenderingContext.UNSIGNED_BYTE), v157);
+			let v176 = 0;
+			let v177 = 0;
+			for (;; v176 = (v176 + 1)) {
+				if ((v176 < 4096)) {
+					v177 = ((v157[(4 * v176)] > 0) ? (v177 + 1) : v177);
 					continue;
 				}
 				break;
 			}
-			const v191 = (String(v174));
-			const v193 = (document.getElementById("covered"));
-			if ((v193 === null)) {
+			const v194 = (String(v177));
+			const v196 = (document.getElementById("covered"));
+			if ((v196 === null)) {
 			} else {
-				v193.textContent = v191;
+				v196.textContent = v194;
 			}
 		}
 	}

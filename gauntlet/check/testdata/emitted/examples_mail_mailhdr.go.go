@@ -11,7 +11,7 @@ import "os"
 import "strings"
 import "time"
 
-func GenMain() int {
+func GenMain() {
 	v0 := (os.Stdin)
 	v1, v2 := mail.ReadMessage(v0)
 	if (v2 == nil) {
@@ -132,11 +132,10 @@ func GenMain() int {
 			v145 = 0
 		}
 		os.Exit(v145)
-		return v145
+	} else {
+		v153 := (os.Stderr)
+		fmt.Fprintln(v153, "mailhdr:", v2)
+		os.Exit(1)
 	}
-	v153 := (os.Stderr)
-	fmt.Fprintln(v153, "mailhdr:", v2)
-	os.Exit(1)
-	return 1
 }
 

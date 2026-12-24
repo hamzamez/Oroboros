@@ -15,7 +15,7 @@ import "sync"
 var oroGengenMain_slot1_0 int
 var oroGengenMain_slot1_mu sync.Mutex
 
-func GenMain() int {
+func GenMain() {
 	var v23c slog.Level
 	var v84c slog.Level
 	oroGengenMain_slot1_0 = 0
@@ -40,45 +40,45 @@ func GenMain() int {
 	if v25 {
 		v29 := (*v17)
 		v31 := (strings.Split(v29, ","))
-		v32 := (new(slog.HandlerOptions))
-		v32.Level = v26
-		v34 := func(v35 []string, v36 slog.Attr) slog.Attr {
-			var v40 slog.Attr
-			if (len(v35) == 0) {
-				var v45 slog.Attr
-				if ((v36.Key) == "time") {
-					v46 := ((slog.Attr{}))
-					v45 = v46
+		v32 := (os.Stdout)
+		v33 := (new(slog.HandlerOptions))
+		v33.Level = v26
+		v35 := func(v36 []string, v37 slog.Attr) slog.Attr {
+			var v41 slog.Attr
+			if (len(v36) == 0) {
+				var v46 slog.Attr
+				if ((v37.Key) == "time") {
+					v47 := ((slog.Attr{}))
+					v46 = v47
 				} else {
-					v45 = v36
+					v46 = v37
 				}
-				v40 = v45
+				v41 = v46
 			} else {
-				var v50 slog.Attr
-				if (slices.Contains(v31, (v36.Key))) {
+				var v51 slog.Attr
+				if (slices.Contains(v31, (v37.Key))) {
 					oroGengenMain_slot1_mu.Lock()
-					v52 := int(oroGengenMain_slot1_0)
-					v54 := (v52 < 9007199254740992)
-					var v55 int
-					if v54 {
-						v58 := (v52 + 1)
-						v55 = v58
+					v53 := int(oroGengenMain_slot1_0)
+					v55 := (v53 < 9007199254740992)
+					var v56 int
+					if v55 {
+						v59 := (v53 + 1)
+						v56 = v59
 					} else {
-						v55 = v52
+						v56 = v53
 					}
-					oroGengenMain_slot1_0 = v55
+					oroGengenMain_slot1_0 = v56
 					oroGengenMain_slot1_mu.Unlock()
-					v50 = (slog.String((v36.Key), "hidden"))
+					v51 = (slog.String((v37.Key), "hidden"))
 				} else {
-					v50 = v36
+					v51 = v37
 				}
-				v40 = v50
+				v41 = v51
 			}
-			return v40
+			return v41
 		}
-		v32.ReplaceAttr = v34
-		v66 := (os.Stdout)
-		v67 := (slog.NewJSONHandler(v66, v32))
+		v33.ReplaceAttr = v35
+		v67 := (slog.NewJSONHandler(v32, v33))
 		v68 := (slog.New(v67))
 		v70 := (v68.WithGroup("line"))
 		v71 := (os.Stdin)
@@ -165,6 +165,5 @@ func GenMain() int {
 		v27 = 2
 	}
 	os.Exit(v27)
-	return v27
 }
 

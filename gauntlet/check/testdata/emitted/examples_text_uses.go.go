@@ -11,7 +11,7 @@ import "slices"
 import "strings"
 import "text/template/parse"
 
-func GenMain() int {
+func GenMain() {
 	v0 := (os.Args)
 	v1 := len(v0)
 	v3 := (v1 < 2)
@@ -542,6 +542,5 @@ func GenMain() int {
 		v4 = v842
 	}
 	os.Exit(v4)
-	return v4
 }
 

@@ -10,7 +10,7 @@ import "math/rand/v2"
 import "os"
 import "strconv"
 
-func GenMain() int {
+func GenMain() {
 	v0 := (os.Args)
 	v1 := len(v0)
 	v3 := (v1 < 4)
@@ -205,6 +205,5 @@ func GenMain() int {
 		v11 = v45
 	}
 	os.Exit(v11)
-	return v11
 }
 

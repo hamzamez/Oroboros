@@ -10,7 +10,7 @@ import "io/fs"
 import "os"
 import "path/filepath"
 
-func GenMain() int {
+func GenMain() {
 	var v11c int
 	v0 := (os.Args)
 	v1 := len(v0)
@@ -141,11 +141,10 @@ func GenMain() int {
 			v152 = 1
 		}
 		os.Exit(v152)
-		return v152
+	} else {
+		v165 := (os.Stderr)
+		fmt.Fprintln(v165, "tarc:", "usage: tarc DIR")
+		os.Exit(2)
 	}
-	v165 := (os.Stderr)
-	fmt.Fprintln(v165, "tarc:", "usage: tarc DIR")
-	os.Exit(2)
-	return 2
 }
 

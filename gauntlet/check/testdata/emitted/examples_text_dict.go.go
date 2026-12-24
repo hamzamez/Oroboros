@@ -10,7 +10,7 @@ import "os"
 import "strconv"
 import "strings"
 
-func GenMain() int {
+func GenMain() {
 	v0 := (os.Args)
 	v1 := len(v0)
 	v3 := (v1 < 4)
@@ -196,6 +196,5 @@ func GenMain() int {
 		v27 = v41
 	}
 	os.Exit(v27)
-	return v27
 }
 

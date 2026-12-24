@@ -45,7 +45,7 @@ Of 158 packages of Go's library (its Go tools left out), read by a program over 
 | `io.Reader`, `io.Writer`, `context.Context` | 103, 82, 81 |
 | interfaces of one method | 75 of 167 |
 
-These functions are declared already and take Go's own values. So this adds few names to the count (9,297 of 9,433) and widens what 460 of them can be given.
+These functions are declared already and take Go's own values. So this adds few names to the count (9,305 of 9,439) and widens what 460 of them can be given.
 
 ## 3. What it is
 

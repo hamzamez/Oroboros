@@ -8,7 +8,7 @@ import "database/sql/driver"
 import "fmt"
 import "os"
 
-func GenMain() int {
+func GenMain() {
 	v0 := (os.Args)
 	v1 := len(v0)
 	v3 := (v1 == 3)
@@ -207,6 +207,5 @@ func GenMain() int {
 		v21 = v258
 	}
 	os.Exit(v21)
-	return v21
 }
 

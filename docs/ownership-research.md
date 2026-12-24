@@ -116,11 +116,12 @@ The most memory each program held. It is no timing, and the machine was shared:
 
 So a `var` is given back when its process ends and not when it dies; a message's table and a process's arguments are never given back.
 
-Correct programs refused, found on the way:
+Found on the way, correct programs refused, and one that should be:
 
 - **A definition that sends, called twice, does not build on windows**: `mail#kept: (call #self:… ) has no template on target windows`. It is kept as a function, which the pass over processes does not see. Go prints `40 60`.
 - A process on windows that computes past the word: `nat.rem: a process has a step that is not proven to end`. Go runs it.
 - A message `'n(0..2^200-1)`: the processes' one function does not verify (W5), on both.
+- **Accepted, and it leaks**: a host's object that must be given up (`where p ↦ _`), answered to the program inside a `Result` and never given up. Given without the `Result` it is refused (W19). [com-research](com-research.md) §2 has the programs.
 - `keys(m)` of a `var` map with an `again` after it: *a map buffer around a jump*.
 
 ## 4. The algebra

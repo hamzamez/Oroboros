@@ -199,8 +199,9 @@ func questions(t *testing.T, target string, tg *emit.Target, m *winhdr.Model) (o
 	if err != nil {
 		t.Fatal(err)
 	}
-	rowed := map[string]bool{}
+	rowed, headered, drafted := map[string]bool{}, map[string]bool{}, map[string]bool{} // the functions and headers read, and the records asked of as drafted
 	for _, r := range rows {
+		headered[r.Header] = true
 		rowed[r.Header+"."+r.Name] = r.Kind == "fn"
 	}
 	seen := map[string]bool{}
@@ -230,6 +231,7 @@ func questions(t *testing.T, target string, tg *emit.Target, m *winhdr.Model) (o
 		if _, ok := tg.Layouts[in]; !ok {
 			continue
 		}
+		drafted[in] = true
 		labels, offs, size, align, err := tg.FieldLayout(in)
 		if err != nil {
 			t.Fatalf("%s: %v", n, err)
@@ -249,6 +251,32 @@ func questions(t *testing.T, target string, tg *emit.Target, m *winhdr.Model) (o
 		mod, base, _ := strings.Cut(n, ".")
 		out = append(out, question{mod, base, b.String(), ""})
 	}
+	// AND EACH RECORD A PERSON WROTE, of a header read: two fields of one length put one for the other pass every other test there is
+	for _, n := range slices.Sorted(maps.Keys(tg.Layouts)) {
+		q, ok := strings.CutPrefix(n, "windows/")
+		mod, base, _ := strings.Cut(q, ".")
+		if !ok || strings.Contains(q, "#") || drafted[n] || !headered[mod] {
+			continue
+		}
+		c := func(s string) string {
+			s = strings.ReplaceAll(strings.Trim(s, "`"), "-", "_")
+			if as := handSaid[s]; as != "" {
+				return as
+			}
+			return s
+		}
+		base = c(base)
+		labels, offs, size, align, err := tg.FieldLayout(n)
+		if err != nil {
+			t.Fatalf("%s: %v", n, err)
+		}
+		var b strings.Builder
+		fmt.Fprintf(&b, `_Static_assert(sizeof(%s) == %d, "size"); _Static_assert(_Alignof(%s) == %d, "alignment");`, base, size, base, align)
+		for i, l := range labels {
+			fmt.Fprintf(&b, ` _Static_assert(__builtin_offsetof(%s, %s) == %d, "%s");`, base, c(l), offs[i], l)
+		}
+		out = append(out, question{mod, base, b.String(), ""})
+	}
 	fs, _ := filepath.Glob(filepath.Join(root, "targets", "win32", "*.oro"))
 	for _, f := range fs {
 		b, err := os.ReadFile(f)
@@ -263,6 +291,9 @@ func questions(t *testing.T, target string, tg *emit.Target, m *winhdr.Model) (o
 	}
 	return out
 }
+
+// handSaid is what C calls the few names a person gave otherwise: a field of an array's, taken apart.
+var handSaid = map[string]string{"COPYDATA": "COPYDATASTRUCT", "HashPart1": "dwData[0]", "HashPart2": "dwData[1]", "HashPart3": "dwData[2]", "HashPart4": "dwData[3]"}
 
 func constant(mod, name, v string) question {
 	if v[0] == '-' {
@@ -563,6 +594,7 @@ func TestWin32sDraftsAreClangs(t *testing.T) {
 		add("GetTickCount64", swap("i64(", "void("))
 		add("SYSTEM_INFO", swap("== 4", "== 8"))
 		add("SYSTEM_POWER_STATUS", swap(") == 12", ") == 16"))
+		add("JOBOBJECT_BASIC_ACCOUNTING_INFORMATION", swap("TotalUserTime) == 0", "TotalUserTime) == 8")) // written by hand
 		plants = append(plants, constant("winerror", "ERROR_FILE_NOT_FOUND", "3"), constant("winnt", "GENERIC_READ", "-2147483648"), constant("winnt", "GENERIC_READER", "1"))
 		want := len(plants)
 		if on == "x86" { // x86_64 has one convention

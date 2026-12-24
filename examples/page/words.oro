@@ -1,0 +1,98 @@
+// The words of a page that hold what is typed, marked. The page's text is walked, not its
+// elements, so a word is found wherever it stands; each place it stands is a range, and a
+// `mark` is put around it. Before each search the old marks are taken out and the texts
+// they cut are made whole again.
+//
+//   oro build -target=browser -o=words.mjs examples/page/words.oro
+use browser
+use browser/document
+use browser/CharacterData
+use browser/Element
+use browser/EventTarget
+use browser/HTMLInputElement
+use browser/Node
+use browser/NodeList
+use browser/Range
+use browser/Text
+use browser/TreeWalker
+use js/String
+use result
+
+fn clear(all ∈ browser.Element) () {
+    case Element.querySelectorAll(all, "mark") {
+        result.'err(_) -> ()
+        result.'ok(marks) -> NodeList.forEach(marks, fn(m) {
+            case `browser.as`(browser.Element)(m) {
+                'none -> ()
+                'some(mark) -> case Node.textContent(mark) { 'none -> (); 'some(s) -> Element.replaceWith_Strings(mark, s) }
+            }
+        })
+    }
+    Node.normalize(all)
+}
+
+texts = 4    // NodeFilter.SHOW_TEXT
+
+// where `wanted`, m characters as the page counts them, first stands in t from k on
+fn find(t ∈ browser.Text, wanted ∈ String, m ∈ 1..2^32-1) (Option(0..2^32-1)) {
+    n = CharacterData.length(t)
+    loop k = 0 {
+        k + m > n -> 'none
+        String.toLowerCase(CharacterData.substringData(t, k, m)) == wanted -> 'some(k)
+        else -> again(k + 1)
+    }
+}
+
+// each place marked, and how many there are, to a thousand
+fn mark(all ∈ browser.Element, wanted ∈ String) (0..1000) {
+    m = CharacterData.length(document.createTextNode(wanted))
+    walk = document.createTreeWalker2(all, texts)
+    if m == 0 { 0 } else {
+        loop n = 0 {
+            n >= 1000 -> n
+            else -> case TreeWalker.nextNode(walk) {
+                'none -> n
+                'some(node) -> case `browser.as`(browser.Text)(node) {
+                    'none -> again(n)
+                    'some(t) -> case find(t, wanted, m) {
+                        'none -> again(n)
+                        'some(k) -> {
+                            place = document.createRange()
+                            Range.setStart(place, t, k)
+                            Range.setEnd(place, t, k + m)
+                            around = document.createElement("mark")
+                            Range.surroundContents(place, around)
+                            case Node.lastChild(around) { 'none -> (); 'some(l) -> TreeWalker.set_currentNode(walk, l) }
+                            again(n + 1)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+fn say(id ∈ String, s ∈ String) () {
+    case document.getElementById(id) { 'none -> (); 'some(e) -> Node.set_textContent(e, s) }
+}
+
+export fn main() {
+    case document.querySelector("article") {
+        result.'ok('some(all)) -> case document.getElementById("word") {
+            'none -> ()
+            'some(e) -> case `browser.as`(browser.HTMLInputElement)(e) {
+                'none -> ()
+                'some(box) -> EventTarget.addEventListener(box, "input", fn(_) {
+                    clear(all)
+                    n = mark(all, String.toLowerCase(HTMLInputElement.value(box)))
+                    say("count", if n == 0 { "" } else { decimal(n) })
+                    case Element.querySelector(all, "mark") {
+                        result.'ok('some(first)) -> Element.scrollIntoView(first)
+                        else -> ()
+                    }
+                })
+            }
+        }
+        else -> ()
+    }
+}

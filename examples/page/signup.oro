@@ -1,0 +1,102 @@
+// A form checked as it is typed. The page says what each field asks, by `required`, `type`,
+// `min` and `pattern`; the browser decides whether it holds; and the program says why not,
+// beside the field, once the field has been written in. What two fields say together the
+// page cannot state, so the program does, as an error of its own of the second field.
+//
+//   oro build -target=browser -o=signup.mjs examples/page/signup.oro
+use browser
+use browser/document
+use browser/Element
+use browser/Event
+use browser/EventTarget
+use browser/HTMLButtonElement
+use browser/HTMLCollection
+use browser/HTMLFormElement
+use browser/HTMLInputElement
+use browser/Node
+use browser/ValidityState
+
+fn input(id ∈ String, f ∈ fn(e ∈ browser.HTMLInputElement) ()) () {
+    case document.getElementById(id) {
+        'none -> ()
+        'some(e) -> case `browser.as`(browser.HTMLInputElement)(e) { 'none -> (); 'some(i) -> f(i) }
+    }
+}
+
+// what is wrong with a field, in words of this page's, or "" where nothing is
+fn why(i ∈ browser.HTMLInputElement) (String) {
+    v = HTMLInputElement.validity(i)
+    case {
+        ValidityState.valid(v) -> ""
+        ValidityState.valueMissing(v) -> "write something"
+        ValidityState.typeMismatch(v) -> "this is no " ++ HTMLInputElement.type(i)
+        ValidityState.rangeUnderflow(v) -> HTMLInputElement.min(i) ++ " or more"
+        ValidityState.patternMismatch(v) -> HTMLInputElement.placeholder(i)
+        else -> HTMLInputElement.validationMessage(i)
+    }
+}
+
+// each field has its words in the element after it
+fn tell(i ∈ browser.HTMLInputElement) () {
+    said = why(i)
+    Element.set_ariaInvalid(i, if said == "" { "false" } else { "true" })
+    case Element.nextElementSibling(i) {
+        'none -> ()
+        'some(p) -> Node.set_textContent(p, said)
+    }
+}
+
+fn same() () {
+    input("secret", fn(a) {
+        input("again", fn(b) {
+            HTMLInputElement.setCustomValidity(b, if HTMLInputElement.value(a) == HTMLInputElement.value(b) { "" } else { "not the same" })
+        })
+    })
+}
+
+// may the form go? Asked of each field, since the form's own checkValidity tells the page
+// of each that may not.
+fn ready(f ∈ browser.HTMLFormElement) (Bool) {
+    all = HTMLFormElement.elements(f)
+    n = HTMLCollection.length(all)
+    loop k = 0 {
+        k >= n -> true
+        else -> case HTMLCollection.item(all, k) {
+            'none -> again(k + 1)
+            'some(e) -> case `browser.as`(browser.HTMLInputElement)(e) {
+                'none -> again(k + 1)
+                'some(i) -> if ValidityState.valid(HTMLInputElement.validity(i)) { again(k + 1) } else { false }
+            }
+        }
+    }
+}
+
+fn button(f ∈ browser.HTMLFormElement) () {
+    case document.getElementById("go") {
+        'none -> ()
+        'some(e) -> case `browser.as`(browser.HTMLButtonElement)(e) {
+            'none -> ()
+            'some(b) -> HTMLButtonElement.set_disabled(b, !ready(f))
+        }
+    }
+}
+
+export fn main() {
+    case document.getElementById("signup") {
+        'none -> ()
+        'some(e) -> case `browser.as`(browser.HTMLFormElement)(e) {
+            'none -> ()
+            'some(form) -> {
+                EventTarget.addEventListener(form, "input", fn(ev) {
+                    same()
+                    case Event.target(ev) {
+                        'none -> ()
+                        'some(t) -> case `browser.as`(browser.HTMLInputElement)(t) { 'none -> (); 'some(i) -> tell(i) }
+                    }
+                    button(form)
+                })
+                button(form)
+            }
+        }
+    }
+}

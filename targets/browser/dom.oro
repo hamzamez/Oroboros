@@ -533,6 +533,7 @@ module browser/DocumentType {
 }
 
 module browser/Element {
+    use result
     pub fn part(self ∈ browser.Element) (browser.DOMTokenList) { host expr "${self}.part" }
     pub fn computedStyleMap(self ∈ browser.Element) (browser.StylePropertyMapReadOnly) { host expr "${self}.computedStyleMap()" }
     pub fn getClientRects(self ∈ browser.Element) (browser.DOMRectList) { host expr "${self}.getClientRects()" }
@@ -599,8 +600,8 @@ module browser/Element {
     pub fn attachShadow(self ∈ browser.Element, init ∈ browser.ShadowRootInit) (browser.ShadowRoot) { host expr "${self}.attachShadow(${init})" }
     pub fn shadowRoot(self ∈ browser.Element) (Option(browser.ShadowRoot)) { host expr "${self}.shadowRoot" }
     pub fn customElementRegistry(self ∈ browser.Element) (Option(browser.CustomElementRegistry)) { host expr "${self}.customElementRegistry" }
-    pub fn closest(self ∈ browser.Element, selectors ∈ String) (Option(browser.Element)) { host expr "${self}.closest(${selectors})" }
-    pub fn matches(self ∈ browser.Element, selectors ∈ String) (Bool) { host expr "${self}.matches(${selectors})" }
+    pub fn closest(self ∈ browser.Element, selectors ∈ String) (result.Result(Option(browser.Element), js.Error)) throws { host expr "${self}.closest(${selectors})" }
+    pub fn matches(self ∈ browser.Element, selectors ∈ String) (result.Result(Bool, js.Error)) throws { host expr "${self}.matches(${selectors})" }
     pub fn webkitMatchesSelector(self ∈ browser.Element, selectors ∈ String) (Bool) { host expr "${self}.webkitMatchesSelector(${selectors})" }
     pub fn getElementsByTagName(self ∈ browser.Element, qualifiedName ∈ String) (browser.HTMLCollection) { host expr "${self}.getElementsByTagName(${qualifiedName})" }
     pub fn getElementsByTagNameNS(self ∈ browser.Element, namespace ∈ String, localName ∈ String) (browser.HTMLCollection) { host expr "${self}.getElementsByTagNameNS(${namespace}, ${localName})" }
@@ -642,8 +643,8 @@ module browser/Element {
     pub fn replaceChildren_Strings(self ∈ browser.Element, nodes ∈ Array(String)) () variadic ensure nodes' == nodes && nodes' ↦ _ { host stmt "${self}.replaceChildren(...${nodes})" }
     pub fn moveBefore(self ∈ browser.Element, node ∈ browser.Node, child ∈ browser.Node) () { host stmt "${self}.moveBefore(${node}, ${child})" }
     pub fn moveBefore_null(self ∈ browser.Element, node ∈ browser.Node) () { host stmt "${self}.moveBefore(${node}, null)" }
-    pub fn querySelector(self ∈ browser.Element, selectors ∈ String) (Option(browser.Element)) { host expr "${self}.querySelector(${selectors})" }
-    pub fn querySelectorAll(self ∈ browser.Element, selectors ∈ String) (browser.NodeList) { host expr "${self}.querySelectorAll(${selectors})" }
+    pub fn querySelector(self ∈ browser.Element, selectors ∈ String) (result.Result(Option(browser.Element), js.Error)) throws { host expr "${self}.querySelector(${selectors})" }
+    pub fn querySelectorAll(self ∈ browser.Element, selectors ∈ String) (result.Result(browser.NodeList, js.Error)) throws { host expr "${self}.querySelectorAll(${selectors})" }
     pub fn previousElementSibling(self ∈ browser.Element) (Option(browser.Element)) { host expr "${self}.previousElementSibling" }
     pub fn nextElementSibling(self ∈ browser.Element) (Option(browser.Element)) { host expr "${self}.nextElementSibling" }
     pub fn before(self ∈ browser.Element, nodes ∈ Array(browser.Node)) () variadic ensure nodes' == nodes && nodes' ↦ _ { host stmt "${self}.before(...${nodes})" }

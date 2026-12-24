@@ -1,0 +1,11 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Sign up</title>
+<form id="signup" novalidate>
+<p><label for="email">Email</label> <input id="email" type="email" required><output></output></p>
+<p><label for="age">Age</label> <input id="age" type="number" min="18" required><output></output></p>
+<p><label for="secret">Password</label> <input id="secret" type="password" pattern=".{8,}" placeholder="eight letters or more" required><output></output></p>
+<p><label for="again">Again</label> <input id="again" type="password" required><output></output></p>
+<button id="go">sign up</button>
+</form>
+<script type="module" src="signup.mjs"></script>

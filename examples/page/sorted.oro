@@ -1,0 +1,92 @@
+// A table sorted by the head that is clicked: once upwards, again downwards. A column of
+// numbers says so in the page, `data-kind="number"`; any other is text. The rows are the
+// page's own elements, put back in another order, so what they hold goes with them. Rows
+// alike in a column keep the order they had, whichever way the column goes.
+//
+//   oro build -target=browser -o=sorted.mjs examples/page/sorted.oro
+use browser
+use browser/document
+use browser/Element
+use browser/EventTarget
+use browser/HTMLCollection
+use browser/HTMLTableCellElement
+use browser/HTMLTableElement
+use browser/Node
+use browser/NodeList
+use js
+use js/Number
+use js/String
+use order
+use sort
+use result
+
+fn text(row ∈ browser.Element, column ∈ 0..1000) (String) {
+    case HTMLCollection.item(Element.children(row), column) {
+        'none -> ""
+        'some(cell) -> case Node.textContent(cell) { 'none -> ""; 'some(s) -> String.trim(s) }
+    }
+}
+
+// a whole number as it is written with commas, and 0 where there is none, or one past 10^15
+fn number(s ∈ String) (-10^15..10^15) {
+    x = Number.parseFloat(String.replaceAll(s, ",", ""))
+    if js.safe(x) { n = js.word_of(x); if -10^15 <= n && n <= 10^15 { n } else { 0 } } else { 0 }
+}
+
+fn arrange(body ∈ browser.Element, column ∈ 0..1000, numbers ∈ Bool, down ∈ Bool) () {
+    rows = Element.children(body)
+    all = array { HTMLCollection.item(rows, k) : k ∈ 0..HTMLCollection.length(rows) - 1 }
+    words = array { case all[k] { 'none -> ""; 'some(r) -> text(r, column) } : k ∈ 0..len(all) - 1 }
+    counts = array { if numbers { number(words[k]) } else { 0 } : k ∈ 0..len(words) - 1 }
+    at = array { k : k ∈ 0..len(all) - 1 }
+    sorted = case {
+        numbers && down -> sort.by(at, fn(a, b) { counts[b] - counts[a] })
+        numbers -> sort.by(at, fn(a, b) { counts[a] - counts[b] })
+        down -> sort.by(at, fn(a, b) { order.compare_strings(words[b], words[a]) })
+        else -> sort.by(at, fn(a, b) { order.compare_strings(words[a], words[b]) })
+    }
+    loop k = 0 {
+        k >= len(sorted) -> ()
+        else -> {
+            case all[sorted[k]] { 'none -> (); 'some(r) -> Element.append(body, r) }
+            again(k + 1)
+        }
+    }
+}
+
+fn click(cities ∈ browser.HTMLTableElement, head ∈ browser.HTMLTableCellElement) () {
+    down = Element.ariaSort(head) == 'some("ascending")
+    case document.querySelectorAll("th") {
+        result.'err(_) -> ()
+        result.'ok(heads) -> NodeList.forEach(heads, fn(h) {
+            case `browser.as`(browser.Element)(h) { 'none -> (); 'some(e) -> Element.set_ariaSort_null(e) }
+        })
+    }
+    Element.set_ariaSort(head, if down { "descending" } else { "ascending" })
+    numbers = Element.getAttribute(head, "data-kind") == 'some("number")
+    column = HTMLTableCellElement.cellIndex(head)
+    if 0 <= column && column <= 1000 {
+        case HTMLCollection.item(HTMLTableElement.tBodies(cities), 0) {
+            'none -> ()
+            'some(body) -> arrange(body, column, numbers, down)
+        }
+    } else { () }
+}
+
+export fn main() {
+    case document.getElementById("cities") {
+        'none -> ()
+        'some(e) -> case `browser.as`(browser.HTMLTableElement)(e) {
+            'none -> ()
+            'some(cities) -> case document.querySelectorAll("#cities th") {
+                result.'err(_) -> ()
+                result.'ok(heads) -> NodeList.forEach(heads, fn(h) {
+                    case `browser.as`(browser.HTMLTableCellElement)(h) {
+                        'none -> ()
+                        'some(head) -> EventTarget.addEventListener(head, "click", fn(_) { click(cities, head) })
+                    }
+                })
+            }
+        }
+    }
+}

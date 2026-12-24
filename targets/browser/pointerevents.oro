@@ -7,10 +7,10 @@ module browser/MouseEvent {
     pub fn offsetY(self ∈ browser.MouseEvent) (F64) { host expr "${self}.offsetY" }
     pub fn new(type ∈ String) (browser.MouseEvent) { host expr "new MouseEvent(${type})" }
     pub fn new2(type ∈ String, eventInitDict ∈ browser.MouseEventInit) (browser.MouseEvent) { host expr "new MouseEvent(${type}, ${eventInitDict})" }
-    pub fn screenX(self ∈ browser.MouseEvent) (-2^31..2^31-1) { host expr "${self}.screenX" }
-    pub fn screenY(self ∈ browser.MouseEvent) (-2^31..2^31-1) { host expr "${self}.screenY" }
-    pub fn clientX(self ∈ browser.MouseEvent) (-2^31..2^31-1) { host expr "${self}.clientX" }
-    pub fn clientY(self ∈ browser.MouseEvent) (-2^31..2^31-1) { host expr "${self}.clientY" }
+    pub fn screenX(self ∈ browser.MouseEvent) (F64) { host expr "${self}.screenX" }
+    pub fn screenY(self ∈ browser.MouseEvent) (F64) { host expr "${self}.screenY" }
+    pub fn clientX(self ∈ browser.MouseEvent) (F64) { host expr "${self}.clientX" }
+    pub fn clientY(self ∈ browser.MouseEvent) (F64) { host expr "${self}.clientY" }
     pub fn layerX(self ∈ browser.MouseEvent) (-2^31..2^31-1) { host expr "${self}.layerX" }
     pub fn layerY(self ∈ browser.MouseEvent) (-2^31..2^31-1) { host expr "${self}.layerY" }
     pub fn ctrlKey(self ∈ browser.MouseEvent) (Bool) { host expr "${self}.ctrlKey" }

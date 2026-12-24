@@ -1,0 +1,15 @@
+MouseEvent.clientX answers	new PointerEvent("pointermove", {clientX: 10.5}).clientX	10.5
+MouseEvent.clientY answers	new PointerEvent("pointermove", {clientY: 10.5}).clientY	10.5
+MouseEvent.screenX answers	new PointerEvent("pointermove", {screenX: 10.5}).screenX	10.5
+MouseEvent.screenY answers	new PointerEvent("pointermove", {screenY: 10.5}).screenY	10.5
+Element.matches throws	document.body.matches("li[")	SyntaxError
+Element.closest throws	document.body.closest("li[")	SyntaxError
+Element.querySelector throws	document.body.querySelector("li[")	SyntaxError
+Element.querySelectorAll throws	document.body.querySelector("li[")	SyntaxError
+CSSStyleSheet.insertRule throws	new CSSStyleSheet().insertRule("h1 {} h2 {}")	SyntaxError
+CSSStyleSheet.insertRule2 throws	new CSSStyleSheet().insertRule("h1 {} h2 {}", 0)	SyntaxError
+CSSStyleSheet.addRule1 throws	new CSSStyleSheet().addRule("h1[")	SyntaxError
+CSSStyleSheet.addRule2 throws	new CSSStyleSheet().addRule("h1[", "color: red")	SyntaxError
+CSSStyleSheet.addRule3 throws	new CSSStyleSheet().addRule("h1[", "color: red", 0)	SyntaxError
+CSSGroupingRule.insertRule throws	(() => { const s = new CSSStyleSheet(); s.insertRule("@media all {}"); return s.cssRules[0].insertRule("h1") })()	SyntaxError
+CSSGroupingRule.insertRule2 throws	(() => { const s = new CSSStyleSheet(); s.insertRule("@media all {}"); return s.cssRules[0].insertRule("h1", 0) })()	SyntaxError

@@ -1,0 +1,76 @@
+// A drawer pulled by its handle, with a finger, a pen or a mouse, which the browser gives
+// as one thing, a pointer. While it is held the handle has every event of that pointer,
+// wherever it goes; let go, the drawer opens if it is half out and shuts if it is not. A
+// key opens and shuts it too, for one who has no pointer.
+//
+//   oro build -target=browser -o=drawer.mjs examples/page/drawer.oro
+use browser
+use browser/CSSStyleDeclaration
+use browser/document
+use browser/Element
+use browser/Event
+use browser/HTMLElement
+use browser/KeyboardEvent
+use browser/MouseEvent
+use browser/PointerEvent
+use js
+use js/Math
+
+width = 200
+
+// a place on the page in whole pixels; a pointer may be between two of them
+fn whole(x ∈ F64) (-10^6..10^6) {
+    r = Math.round(x)
+    if js.safe(r) { n = js.word_of(r); if -10^6 <= n && n <= 10^6 { n } else { 0 } } else { 0 }
+}
+
+// how much of the drawer shows, put on the page
+fn show(drawer ∈ browser.HTMLElement, out ∈ 0..200 inout) () {
+    now = out
+    CSSStyleDeclaration.setProperty(HTMLElement.style(drawer), "transform", "translateX(" ++ decimal(now - width) ++ "px)")
+    Element.set_ariaHidden(drawer, if now == 0 { "true" } else { "false" })
+}
+
+fn html(id ∈ String, f ∈ fn(e ∈ browser.HTMLElement) ()) () {
+    case document.getElementById(id) {
+        'none -> ()
+        'some(e) -> case `browser.as`(browser.HTMLElement)(e) { 'none -> (); 'some(h) -> f(h) }
+    }
+}
+
+// taken hold of at x: from there on what shows is the pointer's place less `from`
+fn take(from ∈ -10^7..10^7 inout, x ∈ -10^6..10^6, out ∈ 0..200 inout) () { shown = out; from := x - shown }
+
+fn pull(from ∈ -10^7..10^7 inout, x ∈ -10^6..10^6, out ∈ 0..200 inout) () {
+    d = x - from
+    out := if d < 0 { 0 } else { if d > width { width } else { d } }
+}
+
+// let go: open if it is half out, or shut
+fn settle(out ∈ 0..200 inout) () { shown = out; out := if 2 * shown > width { width } else { 0 } }
+
+fn turn(out ∈ 0..200 inout) () { shown = out; out := if shown == 0 { width } else { 0 } }
+
+export fn main() {
+    html("drawer", fn(drawer) {
+        html("handle", fn(handle) {
+            var held := false    // by a pointer
+            var from := 0
+            var out := 0
+            HTMLElement.set_onpointerdown(handle, fn(e) {
+                Element.setPointerCapture(handle, PointerEvent.pointerId(e))
+                take(from, whole(MouseEvent.clientX(e)), out)
+                held := true
+            })
+            HTMLElement.set_onpointermove(handle, fn(e) {
+                if held { pull(from, whole(MouseEvent.clientX(e)), out); show(drawer, out) } else { () }
+            })
+            HTMLElement.set_onlostpointercapture(handle, fn(_) { held := false; settle(out); show(drawer, out) })
+            HTMLElement.set_onkeydown(handle, fn(e) {
+                key = KeyboardEvent.key(e)
+                if key == "Enter" || key == " " { Event.preventDefault(e); turn(out); show(drawer, out) } else { () }
+            })
+            show(drawer, out)
+        })
+    })
+}

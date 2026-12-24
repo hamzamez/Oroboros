@@ -149,7 +149,13 @@ func (c *relCtx) callModes(s *Stmt, m *modes, all func(mode), first func(mode, V
 	case p.Program && !PlantCallArgsEscape:
 		// A PROGRAM FUNCTION'S CALL IS THE FRAME RULE (ADR 0101): its arguments are lent it and what it answers is made here; W13 checks the callee returns no argument of its own. A text is
 		// made here where the callee makes it on every path (Prim.Made): another may answer a literal, static data, and its text is nobody's
+		// The frame rule is of what the callee gives back: what it gives to one that keeps it, a host or a message, is kept (Prim.Holds)
 		all(borrows)
+		for j, holds := range p.Holds {
+			if holds && j < len(m.args) && !(PlantProgramKeepsNothing && !c.w11) {
+				m.args[j].mode = keeps
+			}
+		}
 		for k, v := range s.Res {
 			if c.table(v) && (!isText(v) || k < len(p.Made) && p.Made[k] && !PlantAnsweredTextsUnowned) {
 				m.made = append(m.made, v)
@@ -215,6 +221,39 @@ func answersMade(tg *emit.Target, f *Func) []bool {
 	}
 	return out
 }
+
+// holdsOf says of each of f's parameters that f may keep it, or a part of it: that it is where no one of f follows it, a host's or a message's, put in a table, or another name's that is. What f answers is no such
+// place: a table answered is none of f's parameters (W13), and what one answered holds of a parameter's is the caller's to ask (filled).
+func holdsOf(tg *emit.Target, f *Func) []bool {
+	c := newRelCtx(tg, f)
+	find := c.classes()
+	kept := map[V]bool{}
+	for v, us := range c.uses {
+		for _, u := range us {
+			if u.kind == useEscape {
+				kept[find(v)] = true
+			}
+		}
+	}
+	for _, ks := range [][]keyMove{c.keysIn, c.strIn} {
+		for _, k := range ks {
+			kept[find(c.rootOf(k.k))] = true
+		}
+	}
+	var out []bool
+	for j, p := range f.Params {
+		if c.table(p) && kept[find(c.rootOf(p))] {
+			if out == nil {
+				out = make([]bool, len(f.Params))
+			}
+			out[j] = true
+		}
+	}
+	return out
+}
+
+// PlantProgramKeepsNothing takes a function of the program to keep nothing it is given, as before: a table given by it to a host that keeps it was given back (TestADefinitionKeepsWhatItsHostDoes).
+var PlantProgramKeepsNothing bool
 
 // madeHere says whether a value is made in the function on every path: born here, or a join of such values.
 func (c *relCtx) madeHere() func(v V) bool {

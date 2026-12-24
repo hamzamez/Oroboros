@@ -22,6 +22,9 @@ type Lent struct{ Writes, Keeps bool }
 // Lent is parameter i's row of the signature. A parameter past the declared ones, a variadic's list written out, is unsaid.
 func (p Prim) Lent(i int) Lent {
 	if p.Program {
+		if i < len(p.Holds) && p.Holds[i] {
+			return Lent{Keeps: true}
+		}
 		return Lent{} // the frame rule: what a function of the program is lent it reads and gives back (ADR 0101, W13)
 	}
 	if containsInt(p.InStructs, i) {

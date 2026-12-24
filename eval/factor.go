@@ -284,6 +284,9 @@ func calleesFirst(calls []ir.BlockCall) []string {
 
 // keepDefs stages each definition of ks as a function at its hull, callees first, and takes it through the passes: what refuses
 // there is inlined (P4). It answers the definitions kept.
+// PlantSendsKept keeps a definition that sends as a function, as before: called twice, it had no text on windows (TestADefinitionThatSendsIsCalledTwice).
+var PlantSendsKept bool
+
 func (p *Program) keepDefs(ks map[string]keptDef, order []string, sigs []*core.Sig, small int) error {
 	p.kept = map[string]keptDef{}
 	for _, def := range order {
@@ -312,6 +315,10 @@ func (p *Program) keepDefs(ks map[string]keptDef, order []string, sigs []*core.S
 		f, sig, err := p.Entry(def, k.name)
 		p.factored = false
 		p.typesOf = nil
+		if err == nil && ir.OfAProcess(p.Target, f) && !PlantSendsKept {
+			// WHAT A PROCESS DOES IS ITS OWN: its address, its sends and its receives are the scheduler's, one function's (ir/schedule.go), so a definition that has one is written out where it is called
+			err = fmt.Errorf("%s sends, or asks its process's address", core.ShowName(def))
+		}
 		if err == nil {
 			ir.HoldNodes(f, p.proven)
 		}

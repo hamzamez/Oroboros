@@ -423,6 +423,18 @@ func sendsIn(tg *emit.Target, r *Region) (name string, line int32) {
 	return name, line
 }
 
+// OfAProcess says that f does what only a process may: one of its operations is a process's.
+func OfAProcess(tg *emit.Target, f *Func) bool {
+	of := false
+	f.Walk(func(r *Region) {
+		for i := range r.Stmts {
+			s := &r.Stmts[i]
+			of = of || s.Op == OCall && tg.Prims.At(s.Name).Kind == emit.ProcessKind
+		}
+	})
+	return of
+}
+
 // PlantOutsideSends lets a function the host keeps do what is a process's, as before (TestWhatIsDoneOutsideAProcess).
 var PlantOutsideSends bool
 

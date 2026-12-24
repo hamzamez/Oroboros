@@ -4,7 +4,7 @@ package ir
 
 import "github.com/hamzamez/oroboros/core"
 
-// 791 planted faults, registered so that a memo can key on the active ones.
+// 794 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("ir", map[string]any{
 		"PlantAStoreIsNoVersion":            &PlantAStoreIsNoVersion,
@@ -312,6 +312,7 @@ func init() {
 		"PlantJoinMovesTwice":               &PlantJoinMovesTwice,
 		"PlantJoinOfHostsExact":             &PlantJoinOfHostsExact,
 		"PlantJoinsForBuffersAlone":         &PlantJoinsForBuffersAlone,
+		"PlantKeptCapturesLent":             &PlantKeptCapturesLent,
 		"PlantKeptTableOwn":                 &PlantKeptTableOwn,
 		"PlantKeptTableUnwritten":           &PlantKeptTableUnwritten,
 		"PlantKernelWordsExpanded":          &PlantKernelWordsExpanded,
@@ -343,6 +344,7 @@ func init() {
 		"PlantLengthsApart":                 &PlantLengthsApart,
 		"PlantLentAnswerUndecided":          &PlantLentAnswerUndecided,
 		"PlantLentFactFromOperand":          &PlantLentFactFromOperand,
+		"PlantLentIsNotLentOn":              &PlantLentIsNotLentOn,
 		"PlantLentLengthUnknown":            &PlantLentLengthUnknown,
 		"PlantLentMarkCompared":             &PlantLentMarkCompared,
 		"PlantLentParamsFixed":              &PlantLentParamsFixed,
@@ -522,6 +524,7 @@ func init() {
 		"PlantProductUnbounded":             &PlantProductUnbounded,
 		"PlantProductUnexpanded":            &PlantProductUnexpanded,
 		"PlantProductsApart":                &PlantProductsApart,
+		"PlantProgramKeepsNothing":          &PlantProgramKeepsNothing,
 		"PlantPromiseOfAnElementUnread":     &PlantPromiseOfAnElementUnread,
 		"PlantPromisePastTheTable":          &PlantPromisePastTheTable,
 		"PlantProofPruned":                  &PlantProofPruned,

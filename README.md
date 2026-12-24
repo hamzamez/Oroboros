@@ -168,7 +168,7 @@ program says nothing of threads, sizes or copies ([ADR 0270](docs/decisions/0270
    programs written by hand, Erlang and [Tokio](gauntlet/results/conc-tokio-2026-12-23.md).
 2. **Who has a table, and when it ends** ([ownership](docs/ownership-research.md)). On Windows, where nothing collects what a program drops, a
    table sent to another process is never given back; it is to be counted, and ended by its last reader.
-3. **The browser's calls that may throw** say so: by the condition that avoids it, or by an answer that says it failed. 140 are left.
+3. **The browser's calls that may throw** say so: by the condition that avoids it, or by an answer that says it failed. 146 are left.
 4. **Methods a platform calls on the program's own value**: a reader, a writer, a flag, or something Go sorts or keeps as a heap, may be yours
    ([objects](gauntlet/results/objects-2026-12-24.md)). Left: a logger's handler, and Windows' COM.
 5. **A platform's own files read as the language's trees** ([targettrees](gauntlet/results/targettrees-2026-12-24.md)). Left: names resolved in one way.

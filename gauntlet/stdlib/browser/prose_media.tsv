@@ -29,6 +29,7 @@ MediaSession.setActionHandler throws	navigator.mediaSession.setActionHandler('to
 MediaSession.setActionHandler_null throws	navigator.mediaSession.setActionHandler('togglescreenshare', null)	TypeError
 MediaSession.setPositionState1 throws	navigator.mediaSession.setPositionState({duration: document.createElement('audio').duration})	TypeError
 MediaSource.addSourceBuffer throws	new MediaSource().addSourceBuffer('video/xyz')	NotSupportedError
+MediaStreamAudioDestinationNode.new throws	new MediaStreamAudioDestinationNode(new AudioContext(), {channelCount: 100})	NotSupportedError
 MediaStreamAudioSourceNode.new throws	new MediaStreamAudioSourceNode(new AudioContext(), {mediaStream: new MediaStream()})	InvalidStateError
 SourceBuffer.appendBuffer throws	(async () => { const m = new MediaSource(), v = document.createElement('video'); v.src = URL.createObjectURL(m); await new Promise(r => m.onsourceopen = r); const b = m.addSourceBuffer('video/webm;codecs="vp8"'); m.removeSourceBuffer(b); b.appendBuffer(new Uint8Array(1)) })()	InvalidStateError
 SourceBuffer.changeType throws	(async () => { const m = new MediaSource(), v = document.createElement('video'); v.src = URL.createObjectURL(m); await new Promise(r => m.onsourceopen = r); const b = m.addSourceBuffer('video/webm;codecs="vp8"'); b.changeType('video/xyz') })()	NotSupportedError

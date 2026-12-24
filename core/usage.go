@@ -1,6 +1,7 @@
 package core
 
 import (
+	"maps"
 	"strconv"
 	"strings"
 )
@@ -76,6 +77,7 @@ func (a Usage) Relevant() bool { return a.Ended || a.Lo >= 1 }
 type UsageEnv struct {
 	Defs     map[string]*Lam
 	consumed map[string]Usage
+	open     map[string]bool // those being worked out, true once one of them is asked for
 }
 
 // PlantTagReadAsDefinition reads a tag applied as the definition of its spelling (TestATagIsNoDefinitionsCall).
@@ -86,22 +88,39 @@ var PlantTagReadAsDefinition bool
 func (u *UsageEnv) ParamUsage(name string, j int) Usage {
 	key := name + "/" + strconv.Itoa(j)
 	if v, ok := u.consumed[key]; ok {
+		if _, on := u.open[key]; on {
+			u.open[key] = true
+		}
 		return v
 	}
 	if u.consumed == nil {
-		u.consumed = map[string]Usage{}
+		u.consumed, u.open = map[string]Usage{}, map[string]bool{}
 	}
+	// A DEFINITION THAT NAMES ITSELF (ADR 0289) is the least fixed point, from ∅, no path yet: what a call of itself adds is what the paths found so far say. The hull's upper end may rise at
+	// each round, so it is given up after three.
 	l := u.Defs[name]
-	v := u.Of(l.Params[j], l.Body, false)
-	for _, b := range l.Borrows {
-		if b == l.Params[j] {
-			// A BORROWED PARAMETER IS HANDED BACK on every path, the λ's value
-			// carrying it (ADR 0052 item 3, spec/local.md §2.1).
-			v = v.Plus(once)
+	u.consumed[key], u.open[key] = ended, false
+	defer delete(u.open, key)
+	for round := 0; ; round++ {
+		was := maps.Clone(u.consumed)
+		v := u.Of(l.Params[j], l.Body, false)
+		for _, b := range l.Borrows {
+			if b == l.Params[j] {
+				// A BORROWED PARAMETER IS HANDED BACK on every path, the λ's value
+				// carrying it (ADR 0052 item 3, spec/local.md §2.1).
+				v = v.Plus(once)
+			}
 		}
+		if v = v.Join(was[key]); v == was[key] || !u.open[key] { // the last found, or one that names itself nowhere
+			u.consumed[key] = v
+			return v
+		}
+		if round >= 3 {
+			v.Hi = -1
+		}
+		u.consumed = was // what it was found under is asked again
+		u.consumed[key] = v
 	}
-	u.consumed[key] = v
-	return v
 }
 
 // Of is 𝒰ₓ(t). outer is set once the walk has entered the body of a loop that x

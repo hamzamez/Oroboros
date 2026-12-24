@@ -1065,11 +1065,11 @@ export fn main() {
 
 <!-- gen go docs/book/code/state/no-remove-field.oro -->
 ```
-oro: main, line 5: `remove` is lent a map a `var` holds, by its name, and is given a key, `remove(m, k)` (docs/spec/maps.md §3.4); what is given here in the map's place is a map
+oro: main, line 5: `remove` is lent a map by the name of the `var` that holds it, `remove(m, k)` (docs/spec/maps.md §3.4), and this map is given by none: a record's part is not lent yet, and `remove` is given to nobody as a value
 ```
 
-Read the message for its first half. `club.members` is a map, as the last words say, but it is
-not the *name* of a `var`: the `var` is `club`. Until this is built, a map that loses keys
+`club.members` is a map, but it is not the *name* of a `var`: the `var` is `club`, and the
+map is a part of the record it holds. Until this is built, a map that loses keys
 lives in a `var` of its own, beside the record and not inside it.
 
 **`remove` is a name, and not a word of the language.** `if` and `loop` are words: no program

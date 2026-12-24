@@ -301,7 +301,7 @@ export fn main() () receive M { me = self; ignore(time.AfterFunc(1000, fn() { BO
 	with := func(body string) string { return strings.Replace(timer, "BODY", body, 1) }
 	why := "in a function the host calls later, or on another thread"
 	refused(t, "a timer's", with("send(me, 'tick)"), "")
-	refused(t, "for later, from there", with("send(me, 'tick, 5)"), "`send` "+why)
+	refused(t, "for later, from there", with("send(me, 'tick, 5)"), "`send(a, m, ms)` "+why)
 	refused(t, "one of another set", with("send(me, 'tock)"), "'tock")
 	refused(t, "a buffer of Go's", "use go/bytes\nuse go/time\nset M = 'b(bytes.Buffer) ∪ 'no\nexport fn main() () receive M { me = self; ignore(time.AfterFunc(1000, fn() { send(me, 'b(bytes.NewBufferString(\"a\"))) })); receive { 'no -> () } }",
 		"send gives another process a value, `go/bytes`.Buffer")

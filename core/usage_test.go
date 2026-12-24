@@ -50,8 +50,13 @@ func TestTreeUsageOnTheShapesRelevanceTurnsOn(t *testing.T) {
 		{`loop s = c { s == 0 -> r; else -> again(1) }`, true}, // the only arm that ends uses r
 		{`loop s = c { s == 0 -> r; else -> 7 }`, false},
 		{`{ var b := array { 0 : _ ∈ 0..r-1 }; f(b) }`, true},
+		// one that names itself (ADR 0289): what its other paths do
+		{`if c { r } else { h(r, c) }`, true},
+		{`if c { 7 } else { h(r, c) }`, false},
+		{`if c { keep(r) } else { again2(r, c) }`, true},
+		{`h(r, c)`, true}, // which ends on no path
 	} {
-		src := "fn drop(x) { 0 }\nfn keep(x) { x }\nfn h(r, c) { " + c.body + " }"
+		src := "fn drop(x) { 0 }\nfn keep(x) { x }\nfn again2(x, c) { h(x, c) }\nfn h(r, c) { " + c.body + " }"
 		decls, err := ReadProgram(src, "", ".", ".")
 		if err != nil {
 			t.Fatalf("%s: %v", src, err)

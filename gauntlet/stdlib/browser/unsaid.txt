@@ -14,6 +14,7 @@ DocumentFragment.prepend	tree	(new DocumentFragment()).prepend(...[document.crea
 DocumentFragment.replaceChildren	tree	document.createDocumentFragment().replaceChildren(...[document])	HierarchyRequestError
 Element.after	tree	(() => { const d = document.implementation.createHTMLDocument("a"); d.documentElement.after(d.createElement("p")) })()	HierarchyRequestError
 Element.append	tree	document.body.append(document.createElement("div").attachShadow({mode: "open"}), document)	HierarchyRequestError
+Element.before	tree	document.documentElement.before(document.createElement("p"))	HierarchyRequestError
 Element.insertAdjacentElement	tree	document.documentElement.insertAdjacentElement("afterend", document.createElement("p"))	HierarchyRequestError
 Element.prepend	tree	document.createElement("font").prepend(...[document])	HierarchyRequestError
 Element.replaceChildren	tree	((new AudioContext()).createMediaElementSource(document.createElement("audio")).mediaElement).replaceChildren(...[Document.parseHTML("a").createAttributeNS("http://a.test/", "a"), document.createElementNS("http://www.w3.org/2000/svg", "feDiffuseLighting")])	HierarchyRequestError
@@ -49,7 +50,10 @@ EventTarget.dispatchEvent	state	document.createElement("h1").dispatchEvent(docum
 HTMLCanvasElement.getContext	state	(() => { const c = document.createElement("canvas"); c.transferControlToOffscreen(); return c })().getContext("")	InvalidStateError
 HTMLCanvasElement.set_height	state	(() => { const c = document.createElement("canvas"); c.transferControlToOffscreen(); return c })().height = 1	InvalidStateError
 HTMLCanvasElement.set_width	state	(() => { const c = document.createElement("canvas"); c.transferControlToOffscreen(); return c })().width = 1	InvalidStateError
+HTMLInputElement.set_maxLength	state	(() => { const i = document.createElement("input"); i.minLength = 1; i.maxLength = 0 })()	IndexSizeError
+HTMLInputElement.set_minLength	state	(() => { const i = document.createElement("input"); i.maxLength = 0; i.minLength = 1 })()	IndexSizeError
 HTMLInputElement.set_value	state	(Object.assign(document.createElement("input"), {type: "file"})).value = "1"	InvalidStateError
+HTMLTextAreaElement.set_maxLength	state	(() => { const i = document.createElement("textarea"); i.minLength = 1; i.maxLength = 0 })()	IndexSizeError
 HTMLTextAreaElement.set_minLength	state	(async () => { const $o = document.createElement("textarea"); $o.maxLength = 0; $o.minLength = 1 })()	IndexSizeError
 IDBRequest.error	state	indexedDB.open("a").error	InvalidStateError
 IDBRequest.result	state	indexedDB.open("a").result	InvalidStateError
@@ -58,6 +62,7 @@ NodeIterator.nextNode	state	(() => { const i = document.createNodeIterator(docum
 OffscreenCanvas.getContext	state	(() => { const o = new OffscreenCanvas(1, 1); structuredClone(o, {transfer: [o]}); o.getContext("2d") })()	InvalidStateError
 OffscreenCanvasRenderingContext2D.putImageData	state	(() => { const i = new ImageData(1, 1); structuredClone(i.data.buffer, {transfer: [i.data.buffer]}); new OffscreenCanvas(1, 1).getContext("2d").putImageData(i, 0, 0) })()	InvalidStateError
 Range.createContextualFragment	state	(() => { const r = document.implementation.createDocument(null, "a").createRange(); r.createContextualFragment("<") })()	SyntaxError
+SourceBuffer.buffered	state	(async () => { const m = new MediaSource(), v = document.createElement("video"); v.src = URL.createObjectURL(m); await new Promise(k => m.onsourceopen = k); const b = m.addSourceBuffer("video/webm; codecs=vp8"); m.removeSourceBuffer(b); b.buffered })()	InvalidStateError
 TreeWalker.nextNode	state	(() => { const i = document.createTreeWalker(document, 1, () => i.nextNode()); i.nextNode() })()	InvalidStateError
 Location.href	site	(async () => { const f = document.createElement("iframe"); f.src = "data:text/html,a"; await new Promise(k => { f.onload = k; document.body.append(f) }); return f.contentWindow.location.href })()	SecurityError
 Navigator.getGamepads	site	(async () => { const f = document.createElement("iframe"); f.allow = "gamepad 'none'"; await new Promise(k => { f.onload = k; document.body.append(f) }); f.contentWindow.navigator.getGamepads() })()	SecurityError
@@ -94,6 +99,7 @@ GPURenderPassEncoder.setViewport	float	(await (async d => d.createCommandEncoder
 HighlightRegistry.highlightsFromPoint	float	CSS.highlights.highlightsFromPoint(1e300, 1)	TypeError
 PannerNode.setOrientation	float	(new OfflineAudioContext(1, 8, 44100)).createPanner().setOrientation(1e300, 1, 1)	TypeError
 PannerNode.setPosition	float	(new AudioContext()).createPanner().setPosition(-1e300, 1, 1)	TypeError
+PointerEvent.new	float	new PointerEvent("a", {tangentialPressure: 1e300})	TypeError
 SVGAnimatedNumber.set_baseVal	float	(document.createElementNS("http://www.w3.org/2000/svg", "feOffset").dx).baseVal = 1e300	TypeError
 SVGAnimationElement.beginElementAt	float	document.createElementNS("http://www.w3.org/2000/svg", "set").beginElementAt(1e300)	TypeError
 SVGAnimationElement.endElementAt	float	document.createElementNS("http://www.w3.org/2000/svg", "set").endElementAt(1e300)	TypeError

@@ -507,7 +507,8 @@ module browser/MediaElementAudioSourceOptions {
 }
 
 module browser/MediaStreamAudioDestinationNode {
-    pub fn new(context ∈ browser.AudioContext, options ∈ browser.AudioNodeOptions optional) (browser.MediaStreamAudioDestinationNode) { host expr "new MediaStreamAudioDestinationNode(${context}, ${options})" }
+    use result
+    pub fn new(context ∈ browser.AudioContext, options ∈ browser.AudioNodeOptions optional) (result.Result(browser.MediaStreamAudioDestinationNode, js.Error)) throws { host expr "new MediaStreamAudioDestinationNode(${context}, ${options})" }
     pub fn stream(self ∈ browser.MediaStreamAudioDestinationNode) (browser.MediaStream) { host expr "${self}.stream" }
 }
 

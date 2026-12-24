@@ -265,17 +265,7 @@ func needsDoubles(f *Func) bool {
 // declare reads each parameter's and result's F64 ∩ [lo, hi], and makes the
 // type the double's, which is the set's representation.
 func (d *doubles) declare() {
-	bounds := func(ty string) (rv, string, bool) {
-		if b, ok := f64Bounds(ty); ok {
-			return b, core.F64Name, true
-		}
-		if e := core.ArrayElem(ty); e != "" {
-			if b, ok := f64Bounds(e); ok {
-				return b, strings.TrimSuffix(ty, e) + core.F64Name, true
-			}
-		}
-		return rv{}, ty, false
-	}
+	bounds := doubleBounds
 	for _, p := range d.f.Params {
 		if b, ty, ok := bounds(d.f.Types[p]); ok {
 			d.declared[p] = b
@@ -295,6 +285,19 @@ func (d *doubles) declare() {
 			d.f.Types[v] = nty
 		}
 	}
+}
+
+// doubleBounds is the interval of F64 ∩ [lo, hi], a value's set or its table's elements', and the type with the double in its place.
+func doubleBounds(ty string) (rv, string, bool) {
+	if b, ok := f64Bounds(ty); ok {
+		return b, core.F64Name, true
+	}
+	if e := core.ArrayElem(ty); e != "" {
+		if b, ok := f64Bounds(e); ok {
+			return b, strings.TrimSuffix(ty, e) + core.F64Name, true
+		}
+	}
+	return rv{}, ty, false
 }
 
 // f64Bounds is F64 ∩ [lo, hi]'s interval, with outward double ends.
@@ -1344,6 +1347,9 @@ func (a *dfacts) stmt(s *Stmt) {
 		for _, v := range s.Res {
 			a.set(v, rvF64)
 		}
+		if !PlantHostDoubleUnbounded {
+			a.stated(s)
+		}
 	case ONeg:
 		if res >= 0 {
 			a.set(res, negRV(a.get(s.Args[0])))
@@ -1412,6 +1418,90 @@ func (a *dfacts) stmt(s *Stmt) {
 		}
 	}
 }
+
+// stated narrows what a call answers to what its declaration says of it: its set's ends, and each end its `ensure` gives a result, `lo <= r`, `r < x`, by constants and by what it was given. It is a fact as an integer's
+// is (componentEnsures), the call's `where` having been proven.
+func (a *dfacts) stated(s *Stmt) {
+	p := a.d.tg.Prims.At(s.Name)
+	for j, v := range s.Res {
+		ty := p.Result
+		if j < len(p.Results) {
+			ty = p.Results[j]
+		}
+		if b, _, ok := doubleBounds(ty); ok && a.relevant(v) {
+			a.set(v, a.get(v).meet(b))
+		}
+	}
+	answer := func(t *core.Term) (V, bool) {
+		if t.Kind == core.KName {
+			for j, v := range s.Res {
+				if t.Name == core.ResultComponent(j) || t.Name == core.ResultName && len(s.Res) == 1 {
+					return v, a.d.isDouble(v)
+				}
+			}
+		}
+		return 0, false
+	}
+	var side func(t *core.Term) (rv, bool)
+	side = func(t *core.Term) (rv, bool) {
+		if q, ok := ratOfLit(t); ok {
+			return rv{lo: ratDown(q), hi: ratUp(q)}, true
+		}
+		if v, ok := answer(t); ok {
+			return a.get(v), true
+		}
+		for i, n := range p.Names {
+			if t.Kind == core.KName && t.Name == n && i < len(s.Args) && (a.d.isDouble(s.Args[i]) || a.d.isInt(s.Args[i])) {
+				return a.get(s.Args[i]), true
+			}
+		}
+		if t.Kind == core.KApp && t.Op().Kind == core.KName && len(t.Args()) == 2 { // an end computed, `r <= 2 * x`
+			x, ok1 := side(t.Args()[0])
+			y, ok2 := side(t.Args()[1])
+			if ok1 && ok2 {
+				switch t.Op().Name {
+				case "+":
+					return addRV(x, y), true
+				case "-":
+					return subRV(x, y), true
+				case "*":
+					return mulRV(x, y), true
+				case core.QuoName:
+					return quoRV(x, y)
+				}
+			}
+		}
+		return rv{}, false
+	}
+	var walk func(t *core.Term)
+	walk = func(t *core.Term) {
+		if t == nil || t.Kind != core.KApp || t.Op().Kind != core.KName {
+			return
+		}
+		xs := t.Args()
+		if t.Op().Name == "if" && len(xs) == 3 && xs[2].Kind == core.KBool && !xs[2].IsTrue() { // φ and ψ
+			walk(xs[0])
+			walk(xs[1])
+			return
+		}
+		rels := map[string][2]string{"<": {"lt", "gt"}, "<=": {"le", "ge"}, ">": {"gt", "lt"}, ">=": {"ge", "le"}, "=": {"eq", "eq"}}
+		rel, ok := rels[t.Op().Name]
+		if !ok || len(xs) != 2 {
+			return
+		}
+		for k := range xs {
+			if v, ok := answer(xs[k]); ok {
+				if o, ok := side(xs[1-k]); ok {
+					a.set(v, narrowRV(a.get(v), rel[k], o))
+				}
+			}
+		}
+	}
+	walk(p.Ensures)
+}
+
+// PlantHostDoubleUnbounded takes a double a host answers for any, whatever is declared of it, as before (TestWhatAHostSaysOfADoubleIsKnown).
+var PlantHostDoubleUnbounded bool
 
 // loop is a loop's facts: a post-fixpoint by Kleene iteration, widened to
 // F64's ⊤ after three rounds, then each accumulator bounded by the loop's trip

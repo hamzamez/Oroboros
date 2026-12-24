@@ -229,6 +229,7 @@ func newCtx(tg *emit.Target, f *Func, w11, objects bool) *relCtx {
 	for _, y := range yieldsOf(f.Body) {
 		answers[y] = true
 	}
+	kept := KeptFns(tg, f)
 	var walk func(r *Region)
 	walk = func(r *Region) {
 		for _, p := range r.Params {
@@ -262,6 +263,10 @@ func newCtx(tg *emit.Target, f *Func, w11, objects bool) *relCtx {
 					}
 					c.loopOf[sub] = true
 				}
+			}
+			// WHAT A FUNCTION THE HOST KEEPS CAPTURES IS KEPT WITH IT: it runs after the call it is given to, at a time no one here knows
+			if s.Op == OFn && kept[s.Res[0]] && !(PlantKeptCapturesLent && !c.w11) {
+				free(s.Sub[0], func(v V) { add(v, use{at: at, kind: useEscape}) })
 			}
 			switch s.Op {
 			case OLoop:
@@ -432,13 +437,52 @@ func (c *relCtx) containStrings() {
 	}
 	for _, e := range c.elemRead {
 		if c.strOwns[find(c.rootOf(e.tab))] && (!PlantStrElemUnborrowed || c.w11) {
-			if c.borrowOf == nil {
-				c.borrowOf = map[V]V{}
+			c.lend(e)
+		}
+	}
+	// A TABLE LENDS WHAT IT WAS LENT: `keys(m)[0]` is m's still, and a word of a table the caller gave is the caller's. One whose words are neither its own nor another's here
+	// lends nothing: each was kept where it was put. A word lent may be put in a table that then lends too, so this is asked again until nothing is added.
+	if PlantLentIsNotLentOn && !c.w11 {
+		return
+	}
+	lends := map[V]bool{} // the classes that hold another's
+	for _, p := range c.f.Params {
+		lends[find(c.rootOf(p))] = true
+	}
+	for changed := true; changed; {
+		changed = false
+		lent := map[V]bool{}
+		for b := range c.borrowOf {
+			lent[find(b)] = true
+		}
+		for _, st := range c.stored {
+			if cls := find(c.rootOf(st.via)); lent[find(st.a)] && !lends[cls] {
+				lends[cls], changed = true, true
 			}
-			c.borrowOf[e.res] = c.rootOf(e.tab)
+		}
+		for _, e := range c.elemRead {
+			if _, ok := c.borrowOf[e.res]; !ok && lends[find(c.rootOf(e.tab))] {
+				c.lend(e)
+				changed = true
+			}
 		}
 	}
 }
+
+// lend has a table lend an element read out of it.
+func (c *relCtx) lend(e elemAt) {
+	if c.borrowOf == nil {
+		c.borrowOf = map[V]V{}
+	}
+	c.borrowOf[e.res] = c.rootOf(e.tab)
+}
+
+// PlantLentIsNotLentOn has a table lend a word only where it owns it, as before: a key read out of `keys(m)` was read after m was given back (TestAKeyOfKeysIsTheMaps).
+var PlantLentIsNotLentOn bool
+
+// PlantKeptCapturesLent takes what a function the host keeps captures for lent to the call it is given to, as before: a number it holds was written over by the next round
+// (TestWhatAKeptFunctionHoldsIsItsOwn).
+var PlantKeptCapturesLent bool
 
 // EVERY WAY INTO A TABLE IS READ (ownfill-2026-12-12). A table owns what it holds where each thing in it was moved in, so what filled it is known whole: a store; the
 // elements a rule yields and a literal lists, which were read as escapes of their own and never as the table's; and where its storage came from a call, nothing is

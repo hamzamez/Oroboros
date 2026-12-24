@@ -1465,6 +1465,9 @@ func (p *printer) call(s *ir.Stmt) {
 	p.expand(q.Form, q.Kind, s.Res, s.Args)
 }
 
+// PlantNoTableIsEight gives a host the address 8 for a table there is none of, as before (TestNoTableIsNull).
+var PlantNoTableIsEight bool
+
 // cCall prints a C function's call by its prototype (ADR 0094, llvm.md §6a):
 // out ∘ F ∘ (in × … × in), each map the C ABI's for the declared set on this
 // triple. `trunc` is exact on a narrow integer's set and `sext`/`zext` its
@@ -1511,7 +1514,14 @@ func (p *printer) cCall(q emit.Prim, s *ir.Stmt) {
 			v = r
 		case "cstr", "elems":
 			r := "%" + p.fresh("c")
-			p.line("%s = getelementptr inbounds i8, ptr %s, i64 8", r, v)
+			if containsIdx(q.OptArgs, i) && !PlantNoTableIsEight { // no table is C's NULL, and not the 8 its bytes would begin at
+				no, at := "%"+p.fresh("c"), "%"+p.fresh("c")
+				p.line("%s = icmp eq ptr %s, null", no, v)
+				p.line("%s = getelementptr i8, ptr %s, i64 8", at, v)
+				p.line("%s = select i1 %s, ptr null, ptr %s", r, no, at)
+			} else {
+				p.line("%s = getelementptr inbounds i8, ptr %s, i64 8", r, v)
+			}
 			v = r
 		}
 		tys = append(tys, ll)
@@ -1620,8 +1630,12 @@ func (p *printer) cCall(q emit.Prim, s *ir.Stmt) {
 	if q.CConv == "stdcall" && (strings.HasPrefix(p.tg.Triple, "i686-") || strings.HasPrefix(p.tg.Triple, "i386-")) {
 		cc = "x86_stdcallcc "
 	}
-	p.tg.Printed().LLVMImports[fmt.Sprintf("declare %s%s%s @%s(%s)", storage, cc, ret, q.CSym, strings.Join(tys, ", "))] = true
-	call := fmt.Sprintf("call %s%s @%s(%s)", cc, ret, q.CSym, strings.Join(ops, ", "))
+	sym := p.tg.CName(q)
+	if sym != q.CSym {
+		sym = strconv.Quote(sym)
+	}
+	p.tg.Printed().LLVMImports[fmt.Sprintf("declare %s%s%s @%s(%s)", storage, cc, ret, sym, strings.Join(tys, ", "))] = true
+	call := fmt.Sprintf("call %s%s @%s(%s)", cc, ret, sym, strings.Join(ops, ", "))
 	// A CALLBACK WITH NO CONTEXT WORD finds E through its slot (fn.go):
 	// written here, and restored after, so a nested call sees its own
 	var restore []string

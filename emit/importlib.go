@@ -37,7 +37,7 @@ func (tg *Target) ImportDefs(triple, code string) ([]ImportDef, error) {
 	by := map[string][]string{}
 	for _, m := range declareRe.FindAllStringSubmatch(code, -1) {
 		sym, params := m[1], m[2]
-		dll, err := tg.dllOf(sym)
+		dll, export, err := tg.dllOf(sym)
 		if err != nil {
 			return nil, err
 		}
@@ -51,6 +51,9 @@ func (tg *Target) ImportDefs(triple, code string) ([]ImportDef, error) {
 				n -= 4
 			}
 			name = fmt.Sprintf("%s@%d", sym, n)
+		}
+		if export != sym {
+			name = fmt.Sprintf("%q == %s", name, export)
 		}
 		by[dll] = append(by[dll], name)
 	}
@@ -112,31 +115,79 @@ var PlantRuntimeDLLUnlinked bool
 // fails (TestAnImportLibraryIsAFunctionOfTheProgram).
 var PlantDecorationShort bool
 
-// dllOf is the DLL whose export sym is: the `lib` of the declarations calling
-// it, one DLL for all of them, or the target's one `link` library for a
-// declaration with none.
-func (tg *Target) dllOf(sym string) (string, error) {
-	lib := ""
+// A DLL'S FUNCTION IS A PAIR, THE DLL AND THE NAME IT EXPORTS (ADR 0169): raylib and user32 each export CloseWindow, and they are two functions. The module names one by its export alone, as C does, and
+// by both, `user32!CloseWindow`, where the target has two of the name: its import library then says which export that is, so a program may call either, or both.
+
+// CName is the name q's function has in the module.
+func (tg *Target) CName(q Prim) string {
+	names := tg.Printed().LLVMNames
+	key := q.CSym + "!" + q.Lib
+	if n, ok := names[key]; ok {
+		return n
+	}
+	n := q.CSym
+	if mine, err := tg.libOf(q); err == nil && !PlantSymbolIsItsName {
+		for _, p := range tg.Prims.All() {
+			if p.CSym != q.CSym {
+				continue
+			}
+			if l, err := tg.libOf(p); err == nil && l != mine {
+				n = mine + "!" + q.CSym
+				break
+			}
+		}
+	}
+	names[key] = n
+	return n
+}
+
+// PlantSymbolIsItsName names a DLL's function by its export alone, as before: a program calling raylib's CloseWindow was refused, user32 having one (TestTwoDLLsExportOneName).
+var PlantSymbolIsItsName bool
+
+// libOf is the DLL of a declaration that calls a C function: its `lib`, or the target's one `link` library.
+func (tg *Target) libOf(p Prim) (string, error) {
+	if p.Lib != "" {
+		return strings.ToLower(p.Lib), nil
+	}
+	if len(tg.Link) != 1 {
+		return "", fmt.Errorf("%s is declared with no `lib`, and the target links %d libraries, so no DLL is its (ADR 0169)", p.CSym, len(tg.Link))
+	}
+	return strings.ToLower(tg.Link[0]), nil
+}
+
+// dllOf is the DLL whose export sym is, and the export's name: said in the symbol where two have it (CName), and otherwise the `lib` of the declarations calling it, one DLL for all of them. A template
+// whose `import` declares the symbol itself says its `lib` as they do.
+func (tg *Target) dllOf(sym string) (lib, export string, err error) {
+	if dll, name, ok := strings.Cut(sym, "!"); ok {
+		return dll, name, nil
+	}
 	for _, p := range tg.Prims.All() {
-		if p.CSym != sym {
+		if p.CSym != sym && !(p.CSym == "" && p.Lib != "" && importsSymbol(p.Import, sym)) {
 			continue
 		}
-		l := p.Lib
-		if l == "" {
-			if len(tg.Link) != 1 {
-				return "", fmt.Errorf("%s is declared with no `lib`, and the target links %d libraries, so no DLL is its (ADR 0169)", sym, len(tg.Link))
-			}
-			l = tg.Link[0]
+		l, err := tg.libOf(p)
+		if err != nil {
+			return "", "", err
 		}
-		if lib != "" && !strings.EqualFold(lib, l) {
-			return "", fmt.Errorf("%s is declared in two DLLs, %s and %s (ADR 0169)", sym, lib, l)
+		if lib != "" && lib != l {
+			return "", "", fmt.Errorf("%s is declared in two DLLs, %s and %s (ADR 0169)", sym, min(lib, l), max(lib, l))
 		}
 		lib = l
 	}
 	if lib == "" {
-		return "", fmt.Errorf("%s is imported, and no declaration of the target names its DLL (ADR 0169)", sym)
+		return "", "", fmt.Errorf("%s is imported, and no declaration of the target names its DLL (ADR 0169)", sym)
 	}
-	return strings.ToLower(lib), nil
+	return lib, sym, nil
+}
+
+// importsSymbol says that a template's `import` declares sym as a DLL's.
+func importsSymbol(text, sym string) bool {
+	for _, m := range declareRe.FindAllStringSubmatch(text, -1) {
+		if m[1] == sym {
+			return true
+		}
+	}
+	return false
 }
 
 var byvalRe = regexp.MustCompile(`^ptr byval\(\[(\d+) x i8\]\)`)

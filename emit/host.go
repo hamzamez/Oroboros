@@ -17,6 +17,7 @@ type Printed struct {
 	// The module lines an LLVM program's templates named (a `declare`, a global, a helper's `define`), each written once; its string literals' globals, by content (ir/llvm, docs/spec/llvm.md §6); and the calls the program makes of
 	// the target's `window` and `console` ones. The import libraries are the module's own declarations' DLLs, derived from its text (ImportDefs, ADR 0169).
 	LLVMImports map[string]bool
+	LLVMNames   map[string]string // each C function's name in the module, by its symbol and its DLL (CName)
 	LLVMStrings map[string]string
 	LLVMCalls   map[string]bool
 	// The hosts' constants of ℤ (ADR 0157), each made once in its file, keyed by its decimal, and a read of it is its name: Go's package-level *big.Int, the Java class's static BigInteger, windows' numerals in read-only data (each key
@@ -41,7 +42,7 @@ func (tg *Target) Printed() *Printed {
 // PrintAnew begins a program on a target that has printed another, as a test does that loads once.
 func (tg *Target) PrintAnew() {
 	tg.printed = &Printed{Imports: map[string]bool{}, JSImports: map[string]bool{}, JavaImports: map[string]bool{}, JSGlobals: map[string]bool{}, JavaRecords: map[string]string{},
-		LLVMImports: map[string]bool{}, LLVMStrings: map[string]string{}, LLVMCalls: map[string]bool{}, GoBigConsts: map[string]string{}, JavaBigConsts: map[string]string{}, LLVMNumerals: map[string][2]string{},
+		LLVMImports: map[string]bool{}, LLVMNames: map[string]string{}, LLVMStrings: map[string]string{}, LLVMCalls: map[string]bool{}, GoBigConsts: map[string]string{}, JavaBigConsts: map[string]string{}, LLVMNumerals: map[string][2]string{},
 		GoTableDecls: map[string]bool{}, JavaTableDecls: map[string]bool{}}
 }
 

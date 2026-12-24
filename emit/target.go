@@ -83,6 +83,8 @@ type Prim struct {
 	// Made says, of each result of a program function, that the function makes it on every path, so the caller owns what it is answered (ownheap-2026-12-15): a text is a birth of
 	// the call only where its callee says so, since another may answer a literal, which is static data.
 	Made []bool
+	// Holds says, of each parameter of a program function, that the function may keep it or a part of it, having given it to one that does (ir's holdsOf); nil where it keeps none.
+	Holds []bool
 	// Factored says a program function is a definition kept at the hull of its calls (eval's factor.go): each call's arguments
 	// were proven in its parameters' sets, and its results in its `ensure`, where the program was decided with it inlined, so no
 	// call owes them again and each believes them (factor-research §2).
@@ -5766,7 +5768,7 @@ func (tg *Target) memberOfFamily(n string, q Prim, args []CArg) error {
 	var base *Prim
 	names := make([]string, 0)
 	for m, b := range tg.Prims.All() {
-		if b.CSym == q.CSym && !b.cargsWritten && !strings.HasSuffix(m, "#seg") {
+		if b.CSym == q.CSym && strings.EqualFold(b.Lib, q.Lib) && !b.cargsWritten && !strings.HasSuffix(m, "#seg") {
 			names = append(names, m)
 		}
 	}

@@ -1,6 +1,6 @@
 # What Win32's declarations are read off
 
-`targets/win32` declares 5,698 functions of the Windows SDK's headers off this folder, beside the 131 declarations a person wrote (2026-12-24). This folder is the evidence, a row a name, and what a person says beside it. COM is set aside: no interface, no method.
+`targets/win32` declares 5,887 functions of the Windows SDK's headers off this folder, beside the 131 declarations a person wrote (2026-12-24). This folder is the evidence, a row a name, and what a person says beside it. COM is set aside: no interface, no method.
 
 | file | what it has |
 |---|---|
@@ -26,7 +26,7 @@ A declaration is a function of its row, of the types' rows and of `prose.tsv`, a
 | `_In_reads_(n) BYTE *p, DWORD n` | one table, `p ∈ Array(0..255)`, and `len(p)` where `n` stood, with `len(p) <= 2^32-1` |
 | … whose count is `SIZE_T` | the table and the count, `where n <= len(p)`: `len` as a C integer has one width, and `SIZE_T` two |
 | `_Out_writes_(n)`, `_Inout_updates_(n)` | the same, `inout` |
-| `_Out_ T *r` | a result, `&r`, before the function's own |
+| `_Out_ T *r` | a result, `&r`, before the function's own; of a handle, `Option(HANDLE)`, NULL where the host wrote none |
 | `_Inout_ T *x` | a cell, `x ∈ T inout` |
 | `const T *x` with `_In_`, T a struct | a record, `&x` |
 | `_In_opt_`, `_Inout_opt_` of a string or a record | two declarations: `F`, given it or its address, and `F_null` or `F_x`, for the other |

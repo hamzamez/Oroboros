@@ -445,7 +445,7 @@ declaration's parameters and results:
 | `"RICHEDIT50W"` | a C string constant, its bytes and a NUL, where the prototype has a C string: the member a C function indexes by a name (ADR 0201); a NUL in it is refused | the constant's address |
 | an integer parameter where the prototype has a pointer | the pointer it carries, a message's lParam (ADR 0200) | `inttoptr` |
 | `&x`, x a parameter whose set is a C struct | &x of a fresh copy of x's encoding, `const T*` (ADR 0130) | the copy's address, `ptr` |
-| `&r`, r a result | the address of a fresh cell of r's set, which r is after the call (ADR 0131) | an `alloca`, read after the call |
+| `&r`, r a result | the address of a fresh cell of r's set, which r is after the call (ADR 0131); of `Option(K)`, K a handle, a cell that starts NULL, and `'none` is NULL read back | an `alloca`, read after the call |
 | `&b[lo]`, b a byte table, lo ∈ ℕ ∩ W, `where` lo ≤ len(b) | &b[lo] | `getelementptr inbounds i8, ptr s, i64 8`, then `getelementptr inbounds i8, ptr %c, i64 lo` |
 | `NULL` | C's null pointer | `ptr null` |
 | `k`, an integer, in a family's member (ADR 0141) | the constant, of the prototype's parameter set at its position, within it | `iw k`, w that set's width |

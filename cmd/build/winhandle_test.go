@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"github.com/hamzamez/oroboros/eval"
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // A HANDLE A HOST WRITES IS A RESULT, AND MAY BE NONE (windows-2026-12-24): CreatePipe answers its two ends, each written by `&r`, and what is put in one comes out of the other; DuplicateHandle of what is no handle of the process writes none. A cell starts NULL, and NULL is no handle, so the
@@ -35,6 +36,9 @@ func TestAHandleAHostWritesMayBeNone(t *testing.T) {
 	}
 	if got := run(); got != "3309 0" {
 		t.Errorf("a pipe's ends, and a handle of nothing: %q", got)
+	}
+	if !planted.Due(t) {
+		return
 	}
 	eval.PlantOutHandleNeverNull = true
 	defer func() { eval.PlantOutHandleNeverNull = false }()

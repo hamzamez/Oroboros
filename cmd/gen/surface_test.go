@@ -172,6 +172,9 @@ func TestATargetsModuleMayHoldAnUnderscore(t *testing.T) {
 	if _, err := surfaceGen(t, "windows", files); err != nil {
 		t.Fatalf("a_b.W: %v", err)
 	}
+	if !planted.Due(t) {
+		return
+	}
 	core.PlantAliasRaw = true
 	defer func() { core.PlantAliasRaw = false }()
 	if _, err := surfaceGen(t, "windows", files); err == nil || !strings.Contains(err.Error(), "a_b.W") {

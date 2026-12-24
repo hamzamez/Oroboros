@@ -1,0 +1,87 @@
+// A mirror: the camera's picture on the page, how large it is and what the camera is called, and a
+// photograph at a click. Nobody owes a page the camera: the person may refuse, there may be none, or
+// another program may hold it, and each is said in words. The browser's Promise answers a stream or
+// a reason, an error whose name says which.
+use browser
+use browser/CanvasRenderingContext2D
+use browser/EventTarget
+use browser/HTMLCanvasElement
+use browser/HTMLMediaElement
+use browser/HTMLVideoElement
+use browser/MediaDevices
+use browser/MediaStream
+use browser/MediaStreamConstraints
+use browser/MediaStreamTrack
+use browser/Navigator
+use browser/Node
+use browser/Promise
+use browser/document
+use browser/window
+use js
+use js/Error
+
+fn say(id ∈ String, s ∈ String) () {
+    case document.getElementById(id) {
+        'none -> ()
+        'some(e) -> Node.set_textContent(e, s)
+    }
+}
+
+fn why(reason ∈ browser.Value) (String) {
+    case `browser.as`(js.Error)(reason) {
+        'none -> "no camera"
+        'some(e) -> {
+            n = Error.name(e)
+            if n == "NotAllowedError" { "you have not let this page use the camera" }
+            else if n == "NotFoundError" { "there is no camera" }
+            else if n == "NotReadableError" { "another program has the camera" }
+            else { "no camera: " ++ Error.message(e) }
+        }
+    }
+}
+
+fn picture(film ∈ browser.HTMLVideoElement, c ∈ browser.HTMLCanvasElement) () {
+    (w, h) = (HTMLVideoElement.videoWidth(film), HTMLVideoElement.videoHeight(film))
+    if w == 0 { () } else {
+        HTMLCanvasElement.set_width(c, w)
+        HTMLCanvasElement.set_height(c, h)
+        case HTMLCanvasElement.getContext(c, "2d") {
+            'none -> ()
+            'some(x) -> case `browser.as`(browser.CanvasRenderingContext2D)(x) {
+                'none -> ()
+                'some(g) -> CanvasRenderingContext2D.drawImage_HTMLVideoElement(g, film, 0, 0)
+            }
+        }
+    }
+}
+
+fn open(film ∈ browser.HTMLVideoElement) () {
+    ask = MediaStreamConstraints.new()
+    MediaStreamConstraints.set_video(ask, true)
+    p = MediaDevices.getUserMedia1(Navigator.mediaDevices(window.navigator()), ask)
+    `Promise.then2`(browser.MediaStream)(p, fn(s) {
+        HTMLMediaElement.set_srcObject(film, s)
+        t = MediaStream.getVideoTracks(s)
+        say("state", if len(t) == 0 { "" } else { MediaStreamTrack.label(t[0]) })
+        `Promise.then`(browser.Value)(HTMLMediaElement.play(film), fn(_) { say("size", decimal(HTMLVideoElement.videoWidth(film)) ++ " by " ++ decimal(HTMLVideoElement.videoHeight(film))) })
+    }, fn(e) { say("state", why(e)) })
+}
+
+export fn main() {
+    case document.getElementById("film") {
+        'none -> ()
+        'some(f) -> case `browser.as`(browser.HTMLVideoElement)(f) {
+            'none -> ()
+            'some(film) -> {
+                open(film)
+                case document.getElementById("photo") {
+                    'none -> ()
+                    'some(k) -> case `browser.as`(browser.HTMLCanvasElement)(k) {
+                        'none -> ()
+                        'some(c) -> EventTarget.addEventListener(film, "click", fn(_) { picture(film, c) })
+                    }
+                }
+            }
+        }
+    }
+}

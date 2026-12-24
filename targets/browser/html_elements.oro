@@ -1017,6 +1017,14 @@ module browser/HTMLMarqueeElement {
     pub fn stop(self ∈ browser.HTMLMarqueeElement) () { host stmt "${self}.stop()" }
 }
 
+// A film or a sound. What it does is told by its events, and `paused`, `ended`, `currentTime` read
+// where it is; `duration` is no number until "loadedmetadata" and infinite of what has no end, so ask
+// js.safe of its floor. play's Promise is refused, NotAllowedError, where the person has not touched the
+// page. A file that fails is no throw: "error", and `error` says which of four. canPlayType answers
+// "probably", "maybe" or the empty text.
+//
+// Not declared: a `volume` outside 0 to 1, IndexSizeError; a `playbackRate` the browser does not play,
+// NotSupportedError, in Chrome below 1/16 and above 16. fastSeek is not Chrome's: set_currentTime is all's.
 module browser/HTMLMediaElement {
     pub fn sinkId(self ∈ browser.HTMLMediaElement) (String) { host expr "${self}.sinkId" }
     pub fn setSinkId(self ∈ browser.HTMLMediaElement, sinkId ∈ String) (browser.Promise(browser.Value)) { host expr "${self}.setSinkId(${sinkId})" }

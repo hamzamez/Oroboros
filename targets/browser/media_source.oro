@@ -1,3 +1,11 @@
+// MEDIA SOURCE. A film the page feeds: a MediaSource is given to a video by its object URL or as its
+// srcObject, "sourceopen" says it may be fed, and each SourceBuffer takes pieces of one kind of file in
+// any order, what each holds being placed by the times written in it. One piece at a time: `updating`
+// is true until "updateend".
+//
+// A kind this browser reads not is an error, and so is a piece with no room for it, QuotaExceededError,
+// which a right program meets on a long film: `remove` what was watched, and append again. Not declared:
+// a piece while the last is `updating`, endOfStream where the source is not open.
 module browser/AppendMode {
     pub fn segments() (browser.AppendMode) pure { host expr "\"segments\"" }
     pub fn sequence() (browser.AppendMode) pure { host expr "\"sequence\"" }
@@ -9,6 +17,7 @@ module browser/EndOfStreamError {
 }
 
 module browser/MediaSource {
+    use result
     pub fn new() (browser.MediaSource) { host expr "new MediaSource()" }
     pub fn sourceBuffers(self ∈ browser.MediaSource) (browser.SourceBufferList) { host expr "${self}.sourceBuffers" }
     pub fn activeSourceBuffers(self ∈ browser.MediaSource) (browser.SourceBufferList) { host expr "${self}.activeSourceBuffers" }
@@ -22,7 +31,7 @@ module browser/MediaSource {
     pub fn set_onsourceclose(self ∈ browser.MediaSource, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.onsourceclose = ${value}" }
     pub fn set_onsourceclose_null(self ∈ browser.MediaSource) () { host stmt "${self}.onsourceclose = null" }
     pub fn canConstructInDedicatedWorker() (Bool) { host expr "MediaSource.canConstructInDedicatedWorker" }
-    pub fn addSourceBuffer(self ∈ browser.MediaSource, type ∈ String) (browser.SourceBuffer) { host expr "${self}.addSourceBuffer(${type})" }
+    pub fn addSourceBuffer(self ∈ browser.MediaSource, type ∈ String) (result.Result(browser.SourceBuffer, js.Error)) throws { host expr "${self}.addSourceBuffer(${type})" }
     pub fn removeSourceBuffer(self ∈ browser.MediaSource, sourceBuffer ∈ browser.SourceBuffer) () { host stmt "${self}.removeSourceBuffer(${sourceBuffer})" }
     pub fn endOfStream(self ∈ browser.MediaSource) () { host stmt "${self}.endOfStream()" }
     pub fn endOfStream1(self ∈ browser.MediaSource, error ∈ browser.EndOfStreamError) () { host stmt "${self}.endOfStream(${error})" }
@@ -38,6 +47,7 @@ module browser/ReadyState {
 }
 
 module browser/SourceBuffer {
+    use result
     pub fn mode(self ∈ browser.SourceBuffer) (browser.AppendMode) { host expr "${self}.mode" }
     pub fn set_mode(self ∈ browser.SourceBuffer, value ∈ browser.AppendMode) () { host stmt "${self}.mode = ${value}" }
     pub fn updating(self ∈ browser.SourceBuffer) (Bool) { host expr "${self}.updating" }
@@ -58,9 +68,9 @@ module browser/SourceBuffer {
     pub fn set_onerror_null(self ∈ browser.SourceBuffer) () { host stmt "${self}.onerror = null" }
     pub fn set_onabort(self ∈ browser.SourceBuffer, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.onabort = ${value}" }
     pub fn set_onabort_null(self ∈ browser.SourceBuffer) () { host stmt "${self}.onabort = null" }
-    pub fn appendBuffer(self ∈ browser.SourceBuffer, data ∈ Array(0..255)) () { host stmt "${self}.appendBuffer(${data})" }
+    pub fn appendBuffer(self ∈ browser.SourceBuffer, data ∈ Array(0..255)) (result.Result((), js.Error)) throws { host stmt "${self}.appendBuffer(${data})" }
     pub fn abort(self ∈ browser.SourceBuffer) () { host stmt "${self}.abort()" }
-    pub fn changeType(self ∈ browser.SourceBuffer, type ∈ String) () { host stmt "${self}.changeType(${type})" }
+    pub fn changeType(self ∈ browser.SourceBuffer, type ∈ String) (result.Result((), js.Error)) throws { host stmt "${self}.changeType(${type})" }
     pub fn remove(self ∈ browser.SourceBuffer, start ∈ F64, end ∈ F64) () { host stmt "${self}.remove(${start}, ${end})" }
 }
 

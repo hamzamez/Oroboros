@@ -1,3 +1,5 @@
+// A SMALL WINDOW OVER ALL OTHERS that a video plays in, one a page. It is asked for at a press of the
+// person's, and refused by the Promise: InvalidStateError before the video's size is known.
 module browser/PictureInPictureEvent {
     pub fn new(type ∈ String, eventInitDict ∈ browser.PictureInPictureEventInit) (browser.PictureInPictureEvent) { host expr "new PictureInPictureEvent(${type}, ${eventInitDict})" }
     pub fn pictureInPictureWindow(self ∈ browser.PictureInPictureEvent) (browser.PictureInPictureWindow) { host expr "${self}.pictureInPictureWindow" }

@@ -1,0 +1,86 @@
+// What each way of writing a film makes of the same second: for each codec, how many bytes twenty-five
+// frames of a moving square take in this browser, or that it does not write that one.
+//
+// An encoder is a machine with a queue: frames go in, chunks come out later, in the order of the
+// frames, and flush's Promise answers once everything that went in has come out. So the bytes of a
+// codec are the sum over its chunks, and it is known at the flush.
+use browser
+use browser/CanvasRenderingContext2D
+use browser/Element
+use browser/EncodedVideoChunk
+use browser/HTMLCanvasElement
+use browser/Node
+use browser/Promise
+use browser/VideoEncoder
+use browser/VideoEncoderConfig
+use browser/VideoEncoderInit
+use browser/VideoEncoderSupport
+use browser/VideoFrame
+use browser/VideoFrameInit
+use browser/document
+
+fn say(e ∈ browser.Element, s ∈ String) () { Node.set_textContent(e, s) }
+
+fn add(n ∈ 0..2^50 inout, k ∈ 0..2^32) () { m = n; n := if m < 2^49 { m + k } else { m } }
+
+// the k-th of the frames, forty thousand millionths of a second after the last
+fn frame(c ∈ browser.HTMLCanvasElement, g ∈ browser.CanvasRenderingContext2D, k ∈ 0..24) (browser.VideoFrame) {
+    CanvasRenderingContext2D.set_fillStyle(g, "white")
+    CanvasRenderingContext2D.fillRect(g, 0, 0, 320, 240)
+    CanvasRenderingContext2D.set_fillStyle(g, "teal")
+    CanvasRenderingContext2D.fillRect(g, 10 * k, 100, 60, 60)
+    i = VideoFrameInit.new()
+    VideoFrameInit.set_timestamp(i, 40000 * k)
+    VideoFrame.new2_HTMLCanvasElement(c, i)
+}
+
+fn write(e ∈ browser.VideoEncoder, c ∈ browser.HTMLCanvasElement, g ∈ browser.CanvasRenderingContext2D) () {
+    loop k = 0 {
+        k >= 25 -> ()
+        else -> { f = frame(c, g, k); VideoEncoder.encode(e, f); VideoFrame.close(f); again(k + 1) }
+    }
+}
+
+fn measure(name ∈ String, codec ∈ String, n ∈ 0..2^50 inout, c ∈ browser.HTMLCanvasElement, g ∈ browser.CanvasRenderingContext2D) () {
+    case document.getElementById(name) {
+        'none -> ()
+        'some(cell) -> {
+            how = VideoEncoderConfig.new(codec, 320, 240)
+            VideoEncoderConfig.set_bitrate(how, 200000)
+            `Promise.then2`(browser.VideoEncoderSupport)(VideoEncoder.isConfigSupported(how), fn(s) {
+                if VideoEncoderSupport.supported(s) == 'some(true) {
+                    e = VideoEncoder.new(VideoEncoderInit.new(fn(chunk, _) { add(n, EncodedVideoChunk.byteLength(chunk)) }, fn(_) { say(cell, "failed") }))
+                    VideoEncoder.configure(e, how)
+                    write(e, c, g)
+                    `Promise.then`(browser.Value)(VideoEncoder.flush(e), fn(_) { say(cell, decimal(n)); VideoEncoder.close(e) })
+                } else { say(cell, "not here") }
+            }, fn(_) { say(cell, "no such codec") })
+        }
+    }
+}
+
+export fn main() {
+    var vp8 := 0
+    var vp9 := 0
+    var av1 := 0
+    var none := 0
+    case `browser.as`(browser.HTMLCanvasElement)(document.createElement("canvas")) {
+        'none -> ()
+        'some(c) -> {
+            HTMLCanvasElement.set_width(c, 320)
+            HTMLCanvasElement.set_height(c, 240)
+            case HTMLCanvasElement.getContext(c, "2d") {
+                'none -> ()
+                'some(x) -> case `browser.as`(browser.CanvasRenderingContext2D)(x) {
+                    'none -> ()
+                    'some(g) -> {
+                        measure("vp8", "vp8", vp8, c, g)
+                        measure("vp9", "vp09.00.10.08", vp9, c, g)
+                        measure("av1", "av01.0.04M.08", av1, c, g)
+                        measure("theora", "theora", none, c, g)
+                    }
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,67 @@
+// How far a visitor is from the shop, asked at a click, or why it is not known. The browser asks the
+// person before it says where they are, and calls one of the two functions it is given: with a position,
+// or with an error whose code is one of three. A position is a latitude and a longitude in degrees and
+// how many metres it may be off.
+//
+// The distance is the great circle's by the haversine, h = sin²(Δφ/2) + cos φ₁ cos φ₂ sin²(Δλ/2) and
+// 2R asin √h, which keeps its digits where two points are near (Sinnott 1984).
+use browser
+use browser/EventTarget
+use browser/Geolocation
+use browser/GeolocationCoordinates
+use browser/GeolocationPosition
+use browser/GeolocationPositionError
+use browser/Navigator
+use browser/Node
+use browser/PositionOptions
+use browser/document
+use browser/window
+use js
+use js/Math
+
+fn say(id ∈ String, s ∈ String) () {
+    case document.getElementById(id) {
+        'none -> ()
+        'some(e) -> Node.set_textContent(e, s)
+    }
+}
+
+fn rad(d) { js.fmul(d, js.fdiv(Math.PI(), 180)) }
+fn hav(a) { s = Math.sin(js.fdiv(a, 2)); js.fmul(s, s) }
+
+// metres between two places, each its latitude and longitude
+fn metres(f1 ∈ F64, l1 ∈ F64, f2 ∈ F64, l2 ∈ F64) (F64) {
+    c = js.fmul(Math.cos(rad(f1)), Math.cos(rad(f2)))
+    h = js.fadd(hav(rad(js.fsub(f2, f1))), js.fmul(c, hav(rad(js.fsub(l2, l1)))))
+    js.fmul(12742000, Math.atan2(Math.sqrt(h), Math.sqrt(js.fsub(1, Math.min(1, h)))))
+}
+
+fn whole(x ∈ F64) (String) {
+    y = Math.round(x)
+    if js.safe(y) { decimal(js.word_of(y)) } else { "?" }
+}
+
+fn found(p ∈ browser.GeolocationPosition) () {
+    c = GeolocationPosition.coords(p)
+    d = metres(GeolocationCoordinates.latitude(c), GeolocationCoordinates.longitude(c), round(F64, 48.8584), round(F64, 2.2945))
+    say("far", whole(d) ++ " m, give or take " ++ whole(GeolocationCoordinates.accuracy(c)))
+}
+
+fn why(e ∈ browser.GeolocationPositionError) () {
+    k = GeolocationPositionError.code(e)
+    say("far", if k == GeolocationPositionError.PERMISSION_DENIED() { "you have not said where you are" }
+        else if k == GeolocationPositionError.TIMEOUT() { "nothing knew where you are in time" }
+        else { "nothing knows where you are" })
+}
+
+export fn main() {
+    case document.getElementById("ask") {
+        'none -> ()
+        'some(b) -> EventTarget.addEventListener(b, "click", fn(_) {
+            o = PositionOptions.new()
+            PositionOptions.set_timeout(o, 10000)
+            say("far", "asking")
+            Geolocation.getCurrentPosition3(Navigator.geolocation(window.navigator()), fn(p) { found(p) }, fn(e) { why(e) }, o)
+        })
+    }
+}

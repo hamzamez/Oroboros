@@ -1,3 +1,5 @@
+// WHICH WAY THE SCREEN IS. lock's Promise is refused where the page does not fill the screen, and
+// everywhere on a machine whose screen does not turn.
 module browser/OrientationLockType {
     pub fn any() (browser.OrientationLockType) pure { host expr "\"any\"" }
     pub fn natural() (browser.OrientationLockType) pure { host expr "\"natural\"" }

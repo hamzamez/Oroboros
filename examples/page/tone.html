@@ -1,0 +1,11 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Tone</title>
+<label>Note <select id="note">
+<option value="196">G3, a violin's lowest string</option>
+<option value="440" selected>A4, the note an orchestra tunes to</option>
+<option value="659">E5, a violin's highest string</option>
+</select></label>
+<p><audio id="play" controls></audio> <a id="keep" download="tone.wav">Keep it</a></p>
+<p id="state"></p>
+<script type="module" src="tone.mjs"></script>

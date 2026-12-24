@@ -1,3 +1,5 @@
+// KEEPING THE SCREEN LIT. A lock lives until release() or until the page is hidden, when the browser
+// takes it back and says "release"; ask again once the page is seen. A refusal is the Promise's.
 module browser/WakeLock {
     pub fn request(self ∈ browser.WakeLock) (browser.Promise(browser.WakeLockSentinel)) { host expr "${self}.request()" }
     pub fn request1(self ∈ browser.WakeLock, type ∈ browser.WakeLockType) (browser.Promise(browser.WakeLockSentinel)) { host expr "${self}.request(${type})" }

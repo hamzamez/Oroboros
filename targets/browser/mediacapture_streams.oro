@@ -1,3 +1,11 @@
+// CAMERA AND MICROPHONE. A MediaStream is a set of tracks, each a camera's or a microphone's or a
+// canvas's, live until stop() or until the device is gone. getUserMedia1 asks the person, and its
+// Promise is refused by name: NotAllowedError, NotFoundError where there is no such device,
+// NotReadableError where another program holds it, OverconstrainedError where none is as asked. It may
+// also never answer, while the person does not. getUserMedia with nothing asked for is always refused.
+//
+// What is asked for is a wish: read what was given with getSettings. A device's label is empty until
+// the person has said yes. A page that came by plain http from another machine has no mediaDevices.
 module browser/ConstrainBooleanOrDOMStringParameters {
     pub fn new() (browser.ConstrainBooleanOrDOMStringParameters) { host expr "({})" }
     pub fn exact(self ∈ browser.ConstrainBooleanOrDOMStringParameters) (Option(browser.Value)) { host expr "(${self}.exact ?? null)" }
